@@ -257,6 +257,25 @@ func TestHeadlineArg_LeavesTheChaptersEntriesOut(t *testing.T) {
 	assert.NotContains(t, parts, `Name: "falsehood"`, "the chapter's is not")
 }
 
+// TestHeadlineArg_AnAuthoredEntrySpellsTheChapters: a landed entry
+// whose own table spells an entry of the chapter's is read under the
+// chapter's table, as the registry read it (FamilyVocab.AbbrevTable),
+// and keeps its literal as written.
+func TestHeadlineArg_AnAuthoredEntrySpellsTheChapters(t *testing.T) {
+	chapterTable := dsl.Abbrev{{Name: "falsehood", Text: "⊥"}}
+	chapter := &FamilyVocab{Abbrev: map[string]bool{"falsehood": true}, AbbrevTable: chapterTable}
+	own := dsl.Abbrev{{Name: "both", Text: "«falsehood» ∧ «falsehood»"}}
+	const headline = "∀p:bool. p ∨ «both»"
+	authored := &dsl.Statement{Binders: "∀p:bool.", Conclusion: "p ∨ «both»", Abbrev: own}
+	e := headlineEmitter(t, headline, authored, append(slices.Clone(chapterTable), own...), "both")
+	e.opts.FamilyVocab = chapter
+	got := e.headlineArg("\t")
+	assert.Len(t, regexp.MustCompile(`Name:`).FindAllString(got, -1), 1, got)
+	assert.Contains(t, got, `{Name: "both", Text: "«falsehood» ∧ «falsehood»"}`, "the author's entry, as written")
+	assert.NotContains(t, got, `Name: "falsehood"`, "the chapter's entry is not declared")
+	assert.Equal(t, own, authored.Abbrev, "the author's literal is left as written")
+}
+
 // The structure supplies a law's prefix; the body's own table must
 // still be declared when the proof, rather than its headline, uses it.
 func TestLawArg_DeclaresTheProofsAbbreviations(t *testing.T) {

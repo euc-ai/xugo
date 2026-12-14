@@ -40,7 +40,29 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
 	"github.com/euc-ai/xugo/library/proofs/vector/vec_space"
 	"github.com/euc-ai/xugo/library/registry"
+	"github.com/euc-ai/xugo/prover/proof"
 )
+
+// readPlaneModelQ reads an integral plane model bound as Q off its structure
+// fact, declaring the carrier letter M for Q.ambient: the fact that its
+// ambient field is a field, and its parts as terms. The chapter binds the
+// model as Q, P naming a point here.
+func readPlaneModelQ(a *Argument, model Fact) plane_model.PlaneModelParts {
+	a.Carrier[on.M]("Q.ambient")
+	return plane_model.PlaneModelParts{
+		Ambient: proof.ReadAs(
+			field.FieldFact[on.M]{},
+			plane_model.PlaneModelAmbientField.Entry(),
+			plane_model.PlaneModelAmbientField.Entry().StatementProp(),
+			model),
+		Functions: a.TermAs[Set[A]]("Q.functions"),
+		Constants: a.TermAs[Set[A]]("Q.constants"),
+		Parameter: a.TermAs[A]("Q.parameter"),
+		Generator: a.TermAs[A]("Q.generator"),
+		Equation:  a.TermAs[Fun[Nat, A]]("Q.equation"),
+		Weight:    a.TermAs[Nat]("Q.weight"),
+	}
+}
 
 // PlaneModelHasCertificate — a plane model carries a Bezout certificate over
 // k[t]. F lies over k[t] and is separable over its fraction field k(t), so it has
@@ -48,37 +70,33 @@ import (
 // a(t) of a nonzero a over k.
 var PlaneModelHasCertificate = planeModelHasCertificateThm{family.Add(registry.ProofEntry{
 	Name: "PlaneModelHasCertificate",
-	Key:  "prop_ac6d6198aca1a345",
+	Key:  "prop_6c03d7effe1464f0",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:field_on(A). ∀K k:set(A). ∀t z:A. ∀F:(num → A). ∀b:num.",
-		Hypotheses: []string{
-			"subfield(M, K)",
-			"integral_plane_model(restrict_field(M, K), k, t, z, F, b)",
-		},
-		Conclusion: "∃a U V:(num → A). plane_good_certificate(«rbAmbientRing», k, t, F, a, U, V)",
+		Binders: "∀Q:integral_plane_model(A).",
+		Conclusion: "∃a U V:(num → A). " +
+			"    plane_good_certificate(«rbAmbientRing», Q.constants, Q.parameter, Q.equation, a, U, V)",
 		Abbrev: Abbrev{
-			{Name: "rational", Text: "field_adjoin(restrict_field(M, K), k, {t})"},
-			{Name: "polynomials", Text: "polynomial_image(field_ring(restrict_field(M, K)), k, t)"},
+			{Name: "rational", Text: "field_adjoin(restrict_field(Q.ambient, Q.functions), " +
+				"    Q.constants, " +
+				"    {Q.parameter})"},
+			{Name: "polynomials", Text: "polynomial_image( " +
+				"    field_ring(restrict_field(Q.ambient, Q.functions)), Q.constants, Q.parameter)"},
 		},
-	}, func(
-		a *Argument,
-		M field.FieldFact[on.M],
-		K, k *Expr[Set[A]],
-		t, z *Expr[A],
-		F *Arrow[Nat, A],
-		b *Expr[Nat],
-		inField, model Fact,
-	) {
-		functionOps := a.TermAs[FieldOps[A]]("restrict_field(M, K)")
-		functionRing := a.TermAs[RingOps[A]]("field_ring(restrict_field(M, K))")
+	}, func(a *Argument, model Fact) {
+		Q := readPlaneModelQ(a, model)
+		inField := plane_model.PlaneModelFunctionsSubfield.Read(model).AsFact()
+		functionOps := a.TermAs[FieldOps[A]]("restrict_field(Q.ambient, Q.functions)")
+		functionRing := a.TermAs[RingOps[A]]("field_ring(restrict_field(Q.ambient, Q.functions))")
 		rational := a.TermAs[Set[A]]("«rational»")
 		polynomials := a.TermAs[Set[A]]("«polynomials»")
 		functionField := a.Have(
 			"K is a field under the operations of M",
-			"field_on(restrict_field(M, K))",
-			By(inField, field.SubfieldFieldOn.Read(M).At(K)))
+			"field_on(restrict_field(Q.ambient, Q.functions))",
+			By(inField, field.SubfieldFieldOn.Read(Q.Ambient).At(Q.Functions)))
 		data := a.Conjuncts(
-			a.Unfolded(model, plane_model.IntegralPlaneModelDef),
+			a.Unfolded(model, plane_model.IntegralPlaneModel),
+			"the ambient field is a field",
+			"K is a subfield of it",
 			"K is regular over k",
 			"t lies in K",
 			"t is transcendental over k",
@@ -89,18 +107,22 @@ var PlaneModelHasCertificate = planeModelHasCertificateThm{family.Add(registry.P
 			"F has positive degree",
 			"the weight is positive",
 			"the lower coefficients of F are polynomials in t")
-		regular, tInK, separable := data[0], data[1], data[6]
-		tMember := a.MemberOf[on.Any](t, tInK)
+		regular, tInK, separable := data[2], data[3], data[8]
+		tMember := a.MemberOf[on.Any](Q.Parameter, tInK)
 		kField := a.Have(
 			"k is a subfield of K",
-			"subfield(restrict_field(M, K), k)",
-			By(regular, function_field.RegularFunctionFieldDef.At(functionOps, k, K)))
+			"subfield(restrict_field(Q.ambient, Q.functions), Q.constants)",
+			By(regular, function_field.RegularFunctionFieldDef.At(functionOps, Q.Constants, Q.Functions)))
 		rationalField := a.Have(
 			"k(t) is a subfield of K",
-			"subfield(restrict_field(M, K), «rational»)",
-			By(kField, tInK, algebraic_element.AdjoinElementSubfield.Read(functionField).At(k, tMember)))
+			"subfield(restrict_field(Q.ambient, Q.functions), «rational»)",
+			By(
+				kField,
+				tInK,
+				algebraic_element.AdjoinElementSubfield.Read(functionField).At(Q.Constants, tMember)))
 		polynomialFacts := a.Conjuncts(
-			GroupPremises(kField, algebraic_element.PolynomialImageRing.Read(functionField).At(k, tMember)),
+			GroupPremises(
+				kField, algebraic_element.PolynomialImageRing.Read(functionField).At(Q.Constants, tMember)),
 			"k[t] is a subring of K",
 			"it holds k",
 			"it holds t",
@@ -108,21 +130,24 @@ var PlaneModelHasCertificate = planeModelHasCertificateThm{family.Add(registry.P
 		polynomialsSubring, polynomialsInRational := polynomialFacts[0], polynomialFacts[3]
 		values := a.Have(
 			"k[t] is the set of the values at t of the polynomials over k",
-			"∀u:A. u ∈ «polynomials» ⇔ ∃p:(num → A). polynomial_over(k, p) ∧ u = polynomial_eval(p, t)",
+			"∀u:A. "+
+				"    u ∈ «polynomials» ⇔ "+
+				"    ∃p:(num → A). polynomial_over(Q.constants, p) ∧ u = polynomial_eval(p, Q.parameter)",
 			Unfold(algebraic_element.PolynomialImageDef),
 			SetTac())
 		rationalFieldOn := a.Have(
 			"k(t) is a field under the same operations",
-			"field_on(restrict_field(restrict_field(M, K), «rational»))",
+			"field_on(restrict_field(restrict_field(Q.ambient, Q.functions), «rational»))",
 			By(rationalField, field.SubfieldFieldOn.Read(functionField).At(rational)))
 		restricted := a.Have(
 			"the ring of that field is the restricted ring",
-			"restrict_ring(field_ring(restrict_field(M, K)), «rational») = "+
-				"field_ring(restrict_field(restrict_field(M, K), «rational»))",
+			"restrict_ring(field_ring(restrict_field(Q.ambient, Q.functions)), «rational») = "+
+				"field_ring(restrict_field(restrict_field(Q.ambient, Q.functions), «rational»))",
 			Cite(field.RestrictFieldRing))
 		subringOfRational := a.Have(
 			"k[t] is a subring of k(t)",
-			"subring(field_ring(restrict_field(restrict_field(M, K), «rational»)), «polynomials»)",
+			"subring(field_ring(restrict_field(restrict_field(Q.ambient, Q.functions), «rational»)), "+
+				"    «polynomials»)",
 			Simp(Rev(restricted)),
 			By(
 				polynomialsSubring,
@@ -130,35 +155,36 @@ var PlaneModelHasCertificate = planeModelHasCertificateThm{family.Add(registry.P
 				comm_ring.SubringRestrict.At(functionRing, polynomials, rational)))
 		fractions := a.Have(
 			"k(t) is its fraction field",
-			"fraction_field_carrier(field_ring(restrict_field(restrict_field(M, K), «rational»)), "+
+			"fraction_field_carrier( "+
+				"    field_ring(restrict_field(restrict_field(Q.ambient, Q.functions), «rational»)), "+
 				"    «polynomials»)",
 			Simp(Rev(restricted)),
 			By(
 				kField,
 				tMember,
-				integral_element.RationalFunctionsFractionField.Read(functionField).At(k, tMember)))
+				integral_element.RationalFunctionsFractionField.Read(functionField).At(Q.Constants, tMember)))
 		separableInRational := a.Have(
 			"F is separable in the field k(t)",
-			"polynomial_separable(field_ring(restrict_field(restrict_field(M, K), «rational»)), F)",
+			"polynomial_separable( "+
+				"    field_ring(restrict_field(restrict_field(Q.ambient, Q.functions), «rational»)), Q.equation)",
 			Simp(Rev(restricted)),
 			By(separable))
 		c, U, V, bezout := a.Obtain3As[A, Fun[Nat, A], Fun[Nat, A]](
 			"F and its derivative combine over k[t] to a nonzero constant c of k[t]",
 			"∃c:A. ∃U V:(num → A). "+
 				"    c ∈ «polynomials» ∧ "+
-				"    c ≠ M.zero ∧ "+
+				"    c ≠ Q.ambient.zero ∧ "+
 				"    polynomial_over(«polynomials», U) ∧ "+
 				"    polynomial_over(«polynomials», V) ∧ "+
-				"    fun_add(polynomial_mul(U, F), polynomial_mul(V, polynomial_derivative(F))) = "+
-				"    (λn:num. COND(n = 0, c, M.zero))",
+				"    fun_add(polynomial_mul(U, Q.equation), "+
+				"        polynomial_mul(V, polynomial_derivative(Q.equation))) = "+
+				"    (λn:num. COND(n = 0, c, Q.ambient.zero))",
 			By(
 				subringOfRational,
 				fractions,
-				inField,
-				model,
-				plane_model.PlaneModelOverPolynomials.Read(M).At(K, k, t, z, F, b),
+				Read(plane_model.PlaneModelOverPolynomials, model),
 				separableInRational,
-				good_localization.SeparablePolynomialGoodOpen.Read(rationalFieldOn).At(polynomials, F)))
+				good_localization.SeparablePolynomialGoodOpen.Read(rationalFieldOn).At(polynomials, Q.Equation)))
 		parts := a.Conjuncts(
 			bezout,
 			"c lies in k[t]",
@@ -170,7 +196,7 @@ var PlaneModelHasCertificate = planeModelHasCertificateThm{family.Add(registry.P
 			parts[0], parts[1], parts[2], parts[3], parts[4]
 		denominator, valueData := a.ObtainAs[Fun[Nat, A]](
 			"write c as the value at t of a polynomial a over k",
-			"∃a:(num → A). polynomial_over(k, a) ∧ c = polynomial_eval(a, t)",
+			"∃a:(num → A). polynomial_over(Q.constants, a) ∧ c = polynomial_eval(a, Q.parameter)",
 			By(constantIn, values.At(c)))
 		value := a.Conjuncts(
 			valueData,
@@ -187,20 +213,20 @@ var PlaneModelHasCertificate = planeModelHasCertificateThm{family.Add(registry.P
 				polynomial_evaluation.EvalVecZero.Read(field.RingOn.Read(functionField)).At(tMember)))
 		constantInField := a.Have(
 			"c lies in k[t], inside K, so in M",
-			"c ∈ M.carrier",
+			"c ∈ Q.ambient.carrier",
 			BySets(
 				constantIn,
 				polynomialsSubring,
 				inField,
 				comm_ring.SubringSubset.At(functionRing, polynomials),
-				field.SubfieldSubset.At(a.TermAs[FieldOps[A]]("M"), K)))
+				field.SubfieldSubset.At(a.TermAs[FieldOps[A]]("Q.ambient"), Q.Functions)))
 		cm := a.MemberOf[on.M](c, constantInField)
-		ring := field.RingOn.Read(M)
-		productU := a.TermAs[Fun[Nat, A]]("polynomial_mul(U, F)")
-		productV := a.TermAs[Fun[Nat, A]]("polynomial_mul(V, polynomial_derivative(F))")
+		ring := field.RingOn.Read(Q.Ambient)
+		productU := a.TermAs[Fun[Nat, A]]("polynomial_mul(U, Q.equation)")
+		productV := a.TermAs[Fun[Nat, A]]("polynomial_mul(V, polynomial_derivative(Q.equation))")
 		identity := a.Have(
 			"so U·F + V·F′ is c times the unit polynomial",
-			"vec_add(polynomial_mul(U, F), polynomial_mul(V, polynomial_derivative(F))) = "+
+			"vec_add(polynomial_mul(U, Q.equation), polynomial_mul(V, polynomial_derivative(Q.equation))) = "+
 				"vec_scalar_mul(c, basis_vector(0))",
 			Derive(func(b *Argument) {
 				b.Do(Funext())
@@ -210,7 +236,7 @@ var PlaneModelHasCertificate = planeModelHasCertificateThm{family.Add(registry.P
 					"each coefficient of the combination is c times that of the unit polynomial",
 					By(
 						combination,
-						function_module.FunAddDef.At(b.TermAs[Op[A]]("M.add"), productU, productV, n),
+						function_module.FunAddDef.At(b.TermAs[Op[A]]("Q.ambient.add"), productU, productV, n),
 						comm_ring.MulRightZeroOn.Read(ring).At(cm),
 						comm_monoid.RightIdentityOn.Read(comm_ring.MulMonoidOn.Read(ring)).At(cm)))
 			}))
@@ -235,88 +261,88 @@ var PlaneModelHasCertificate = planeModelHasCertificateThm{family.Add(registry.P
 // the points of the extended chart are those of the chart itself in l.
 var PlaneModelChartBound = planeModelChartBoundThm{family.Add(registry.ProofEntry{
 	Name: "PlaneModelChartBound",
-	Key:  "prop_35e29eee013e36dd",
+	Key:  "prop_90ee1e9da5396597",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:field_on(A). " +
-			"∀K k:set(A). " +
-			"∀t z:A. " +
-			"∀F:(num → A). " +
-			"∀b:num. " +
-			"∀l:set(A). " +
-			"∀a U V:(num → A). " +
-			"∀s:num.",
+		Binders: "∀Q:integral_plane_model(A). ∀l:set(A). ∀a U V:(num → A). ∀s:num.",
 		Hypotheses: []string{
-			"subfield(M, K)",
-			"integral_plane_model(restrict_field(M, K), k, t, z, F, b)",
-			"subfield(M, l)",
+			"subfield(Q.ambient, l)",
 			"finite(l)",
-			"k ⊆ l",
-			"plane_good_certificate(«rbAmbientRing», k, t, F, a, U, V)",
+			"Q.constants ⊆ l",
+			"plane_good_certificate(«rbAmbientRing», Q.constants, Q.parameter, Q.equation, a, U, V)",
 			"card(l) = s * s",
 			"«genus» * «genus» + 3 * «genus» + 1 < s",
 		},
 		Conclusion: "card(«below») ≤ s * s + (2 * «genus» + 1) * s + «badPoints»",
 		Abbrev: Abbrev{
-			{Name: "chart", Text: "plane_chart_zero(«rbAmbientRing», k, t, z)"},
-			{Name: "infinity", Text: "plane_chart_one(restrict_field(M, K), k, t, z, b)"},
-			{Name: "overlap", Text: "ring_away(«rbAmbientRing», «chart», t)"},
-			{Name: "genus", Text: "curve_genus(«rbAmbientRing», k, «chart», «infinity», «overlap»)"},
-			{Name: "below", Text: "algebra_points(restrict_ring(field_ring(M), «chart»), " +
-				"    restrict_ring(field_ring(M), l), " +
-				"    k, " +
+			{Name: "chart", Text: "plane_chart_zero(«rbAmbientRing», Q.constants, Q.parameter, Q.generator)"},
+			{Name: "infinity", Text: "plane_chart_one(restrict_field(Q.ambient, Q.functions), " +
+				"    Q.constants, " +
+				"    Q.parameter, " +
+				"    Q.generator, " +
+				"    Q.weight)"},
+			{Name: "overlap", Text: "ring_away(«rbAmbientRing», «chart», Q.parameter)"},
+			{Name: "genus", Text: "curve_genus(«rbAmbientRing», Q.constants, «chart», «infinity», «overlap»)"},
+			{Name: "below", Text: "algebra_points(restrict_ring(field_ring(Q.ambient), «chart»), " +
+				"    restrict_ring(field_ring(Q.ambient), l), " +
+				"    Q.constants, " +
 				"    λx:A. x)"},
-			{Name: "badPoints", Text: "polynomial_degree(F) * (polynomial_degree(a) + 1)"},
-			{Name: "lChart", Text: "constant_chart(field_ring(M), l, «chart»)"},
-			{Name: "lInfinity", Text: "constant_chart(field_ring(M), l, «infinity»)"},
-			{Name: "lOverlap", Text: "constant_chart(field_ring(M), l, «overlap»)"},
-			{Name: "lGenus", Text: "curve_genus(restrict_ring(field_ring(M), constant_composite(M, K, l)), " +
+			{Name: "badPoints", Text: "polynomial_degree(Q.equation) * (polynomial_degree(a) + 1)"},
+			{Name: "lChart", Text: "constant_chart(field_ring(Q.ambient), l, «chart»)"},
+			{Name: "lInfinity", Text: "constant_chart(field_ring(Q.ambient), l, «infinity»)"},
+			{Name: "lOverlap", Text: "constant_chart(field_ring(Q.ambient), l, «overlap»)"},
+			{Name: "lGenus", Text: "curve_genus( " +
+				"    restrict_ring(field_ring(Q.ambient), constant_composite(Q.ambient, Q.functions, l)), " +
 				"    l, " +
 				"    «lChart», " +
 				"    «lInfinity», " +
 				"    «lOverlap»)"},
 			{Name: "pointsOn", Text: "λX:set(A). " +
-				"    algebra_points(restrict_ring(field_ring(M), X), restrict_ring(field_ring(M), l), l, λx:A. x)"},
-			{Name: "good", Text: "{φ:A → A | φ ∈ «pointsOn»(«lChart») ∧ φ(polynomial_eval(a, t)) ≠ M.zero}"},
-			{Name: "kernel", Text: "λφ:(A → A). {x:A | x ∈ «lChart» ∧ φ(x) = M.zero}"},
+				"    algebra_points(restrict_ring(field_ring(Q.ambient), X), " +
+				"        restrict_ring(field_ring(Q.ambient), l), " +
+				"        l, " +
+				"        λx:A. x)"},
+			{Name: "good", Text: "{φ:A → A | " +
+				"    φ ∈ «pointsOn»(«lChart») ∧ φ(polynomial_eval(a, Q.parameter)) ≠ Q.ambient.zero}"},
+			{Name: "kernel", Text: "λφ:(A → A). {x:A | x ∈ «lChart» ∧ φ(x) = Q.ambient.zero}"},
 			{Name: "regularPoint", Text: "λφ:(A → A). " +
 				"    («kernel»(φ), " +
-				"        «lInfinity» ∩ ideal_span(restrict_ring(field_ring(M), «lOverlap»), «kernel»(φ)))"},
+				"        «lInfinity» ∩ ideal_span(restrict_ring(field_ring(Q.ambient), «lOverlap»), «kernel»(φ)))"},
 			{Name: "regular", Text: "{P:prod(set(A), set(A)) | " +
-				"    biaffine_regular_point(restrict_ring(field_ring(M), constant_composite(M, K, l)), " +
+				"    biaffine_regular_point( " +
+				"        restrict_ring(field_ring(Q.ambient), constant_composite(Q.ambient, Q.functions, l)), " +
 				"        l, " +
 				"        «lChart», " +
 				"        «lInfinity», " +
 				"        «lOverlap», " +
 				"        P)}"},
-			{Name: "count", Text: "curve_rational_point_count(field_ring(M), " +
+			{Name: "count", Text: "curve_rational_point_count(field_ring(Q.ambient), " +
 				"    l, " +
 				"    l, " +
 				"    «lChart», " +
 				"    «lInfinity», " +
 				"    «lOverlap»)"},
 			{Name: "toChart", Text: "λφ:(A → A). λx:A. " +
-				"    COND(x ∈ «lInfinity», φ(x), restrict_ring(field_ring(M), l).zero)"},
+				"    COND(x ∈ «lInfinity», φ(x), restrict_ring(field_ring(Q.ambient), l).zero)"},
 			{Name: "away", Text: "{ψ:A → A | " +
-				"    ψ ∈ «pointsOn»(«lInfinity») ∧ ring_unit(restrict_ring(field_ring(M), l), ψ(M.inv(t)))}"},
+				"    ψ ∈ «pointsOn»(«lInfinity») ∧ " +
+				"    ring_unit(restrict_ring(field_ring(Q.ambient), l), ψ(Q.ambient.inv(Q.parameter)))}"},
 		},
 	}, func(
 		arg *Argument,
-		M field.FieldFact[on.M],
-		K, k *Expr[Set[A]],
-		t, z *Expr[A],
-		F *Arrow[Nat, A],
-		b *Expr[Nat],
+		model Fact,
 		l *Expr[Set[A]],
 		a, U, V *Arrow[Nat, A],
 		s *Expr[Nat],
-		inField, model, lField, finiteL, kInL, certificate, squareSize, large Fact,
+		lField, finiteL, kInL, certificate, squareSize, large Fact,
 	) {
-		ops := arg.TermAs[FieldOps[A]]("M")
-		fieldRing := arg.TermAs[RingOps[A]]("field_ring(M)")
+		Q := readPlaneModelQ(arg, model)
+		inField := plane_model.PlaneModelFunctionsSubfield.Read(model).AsFact()
+		ops := arg.TermAs[FieldOps[A]]("Q.ambient")
+		fieldRing := arg.TermAs[RingOps[A]]("field_ring(Q.ambient)")
 		chart := arg.TermAs[Set[A]]("«chart»")
 		infinity := arg.TermAs[Set[A]]("«infinity»")
 		overlap := arg.TermAs[Set[A]]("«overlap»")
-		composite := arg.TermAs[Set[A]]("constant_composite(M, K, l)")
+		composite := arg.TermAs[Set[A]]("constant_composite(Q.ambient, Q.functions, l)")
 		lChart := arg.TermAs[Set[A]]("«lChart»")
 		lInfinity := arg.TermAs[Set[A]]("«lInfinity»")
 		lOverlap := arg.TermAs[Set[A]]("«lOverlap»")
@@ -331,48 +357,42 @@ var PlaneModelChartBound = planeModelChartBoundThm{family.Add(registry.ProofEntr
 		// Regularity and the curve survive the extension of constants to l.
 		regularAmbient := arg.Have(
 			"K is regular over k inside M",
-			"regular_function_field(M, k, K)",
-			By(inField, model, plane_model.PlaneModelInAmbient.Read(M).At(K, k, t, z, F, b)))
+			"regular_function_field(Q.ambient, Q.constants, Q.functions)",
+			By(Read(plane_model.PlaneModelInAmbient, model)))
 		finiteOverK := arg.Have(
 			"l is finite over k",
-			"finite_extension(M, k, l)",
+			"finite_extension(Q.ambient, Q.constants, l)",
 			By(
 				regularAmbient,
 				lField,
 				kInL,
 				finiteL,
-				function_field.RegularFunctionFieldDef.At(ops, k, K),
-				finite_field.FiniteSubfieldSize.Read(M).At(k, l)))
+				function_field.RegularFunctionFieldDef.At(ops, Q.Constants, Q.Functions),
+				finite_field.FiniteSubfieldSize.Read(Q.Ambient).At(Q.Constants, l)))
 		regularComposite := arg.Have(
 			"the composite is regular over l",
-			"regular_function_field(M, l, constant_composite(M, K, l))",
+			"regular_function_field(Q.ambient, l, constant_composite(Q.ambient, Q.functions, l))",
 			By(
 				regularAmbient,
 				lField,
 				kInL,
 				finiteOverK,
-				constant_composite.RegularConstantExtension.Read(M).At(k, K, l)))
+				constant_composite.RegularConstantExtension.Read(Q.Ambient).At(Q.Constants, Q.Functions, l)))
 		compositeField := arg.Have(
 			"so it is a subfield of M",
-			"subfield(M, constant_composite(M, K, l))",
+			"subfield(Q.ambient, constant_composite(Q.ambient, Q.functions, l))",
 			By(regularComposite, function_field.RegularFunctionFieldDef.At(ops, l, composite)))
 		extended := arg.Conjuncts(
 			arg.Have(
 				"the extended charts are a curve over l, of the genus of the model",
-				"curve_over_line(restrict_field(M, constant_composite(M, K, l)), "+
+				"curve_over_line(restrict_field(Q.ambient, constant_composite(Q.ambient, Q.functions, l)), "+
 					"    l, "+
-					"    t, "+
+					"    Q.parameter, "+
 					"    «lChart», "+
 					"    «lInfinity», "+
 					"    «lOverlap») ∧ "+
 					"«lGenus» = «genus»",
-				By(
-					inField,
-					model,
-					lField,
-					kInL,
-					finiteOverK,
-					plane_model.PlaneModelBaseChange.Read(M).At(K, k, t, z, F, b, l))),
+				By(lField, kInL, finiteOverK, At(Read(plane_model.PlaneModelBaseChange, model), l))),
 			"the extended charts are a curve over l",
 			"of the genus of the model")
 		curveL, genusEqual := extended[0], extended[1]
@@ -381,8 +401,8 @@ var PlaneModelChartBound = planeModelChartBoundThm{family.Add(registry.ProofEntr
 		// composite as a field of its own.
 		compositeFieldOn := arg.Have(
 			"the composite is a field under the operations of M",
-			"field_on(restrict_field(M, constant_composite(M, K, l)))",
-			By(compositeField, field.SubfieldFieldOn.Read(M).At(composite)))
+			"field_on(restrict_field(Q.ambient, constant_composite(Q.ambient, Q.functions, l)))",
+			By(compositeField, field.SubfieldFieldOn.Read(Q.Ambient).At(composite)))
 		bombieri := arg.Conjuncts(
 			arg.Have(
 				"so Bombieri bounds the regular points by s² + (2g + 1)s",
@@ -394,7 +414,8 @@ var PlaneModelChartBound = planeModelChartBoundThm{family.Add(registry.ProofEntr
 					squareSize,
 					large,
 					arg.Simplified(
-						BombieriUpperRegularPoints.Read(compositeFieldOn).At(l, lChart, lInfinity, lOverlap, t, s),
+						BombieriUpperRegularPoints.Read(compositeFieldOn).At(
+							l, lChart, lInfinity, lOverlap, Q.Parameter, s),
 						curve_constant_extension.InAmbient))),
 			"the regular points are finite",
 			"and at most s² + (2g + 1)s")
@@ -405,13 +426,15 @@ var PlaneModelChartBound = planeModelChartBoundThm{family.Add(registry.ProofEntr
 			By(
 				curveL,
 				set_order.SubsetTrans,
-				algebraic_curve.CurveOverItsLine.Read(compositeFieldOn).At(l, lChart, lInfinity, lOverlap, t)))
+				algebraic_curve.CurveOverItsLine.Read(compositeFieldOn).At(
+					l, lChart, lInfinity, lOverlap, Q.Parameter)))
 		finitePoints := arg.Conjuncts(
 			GroupPremises(
 				compositeField,
 				extended[0],
 				finiteL,
-				curve_point_count.CurvePointSetsFinite.Read(M).At(composite, l, lChart, lInfinity, lOverlap, t, l)),
+				curve_point_count.CurvePointSetsFinite.Read(Q.Ambient).At(
+					composite, l, lChart, lInfinity, lOverlap, Q.Parameter, l)),
 			"the extended chart has finitely many points",
 			"so has the second chart",
 			"so has the overlap")
@@ -426,22 +449,20 @@ var PlaneModelChartBound = planeModelChartBoundThm{family.Add(registry.ProofEntr
 				parts := c.Conjuncts(
 					c.Have(
 						"φ is a point of the extended chart at which a(t) survives",
-						"φ ∈ «pointsOn»(«lChart») ∧ φ(polynomial_eval(a, t)) ≠ M.zero",
+						"φ ∈ «pointsOn»(«lChart») ∧ φ(polynomial_eval(a, Q.parameter)) ≠ Q.ambient.zero",
 						BySets(c.Assume())),
 					"φ is a point of the extended chart",
 					"a(t) survives there")
 				c.Show(
 					"the Bezout identity makes it regular",
 					BySets(
-						inField,
-						model,
 						lField,
 						kInL,
 						finiteOverK,
 						certificate,
 						parts[0],
 						parts[1],
-						plane_model.PlaneRegularPointsFromBezout.Read(M).At(K, k, t, z, F, b, l, a, U, V, φ)))
+						At(Read(plane_model.PlaneRegularPointsFromBezout, model), l, a, U, V, φ)))
 			}))
 		injective := arg.Have(
 			"the regular point determines the point, its first component being the kernel",
@@ -474,7 +495,9 @@ var PlaneModelChartBound = planeModelChartBoundThm{family.Add(registry.ProofEntr
 				injective,
 				finiteChart,
 				finite_set.FiniteRestrict.At(
-					pointsOnChart, arg.TermAs[Fun[Fun[A, A], Bool]]("λφ:(A → A). φ(polynomial_eval(a, t)) ≠ M.zero")),
+					pointsOnChart,
+					arg.TermAs[Fun[Fun[A, A], Bool]](
+						"λφ:(A → A). φ(polynomial_eval(a, Q.parameter)) ≠ Q.ambient.zero")),
 				finiteRegular,
 				toRegular,
 				set_image.ImageSubsetIff.At(regularPoint, good, regular),
@@ -486,7 +509,8 @@ var PlaneModelChartBound = planeModelChartBoundThm{family.Add(registry.ProofEntr
 			GroupPremises(
 				compositeField,
 				extended[0],
-				curve_point_count.OverlapPointsAway.Read(M).At(composite, l, lChart, lInfinity, lOverlap, t, l)),
+				curve_point_count.OverlapPointsAway.Read(Q.Ambient).At(
+					composite, l, lChart, lInfinity, lOverlap, Q.Parameter, l)),
 			"restriction from the overlap to the second chart is injective",
 			"its image is the points away from infinity")
 		overlapCount := arg.Have(
@@ -508,15 +532,21 @@ var PlaneModelChartBound = planeModelChartBoundThm{family.Add(registry.ProofEntr
 		// The points of the extended chart are those of the chart itself.
 		curve := arg.Have(
 			"the charts of the model are a curve over the line",
-			"curve_over_line(restrict_field(M, K), k, t, «chart», «infinity», «overlap»)",
-			By(inField, model, plane_model.PlaneEquationBiaffineCurve.Read(M).At(K, k, t, z, F, b)))
+			"curve_over_line(restrict_field(Q.ambient, Q.functions), "+
+				"    Q.constants, "+
+				"    Q.parameter, "+
+				"    «chart», "+
+				"    «infinity», "+
+				"    «overlap»)",
+			By(Read(plane_model.PlaneEquationBiaffineCurve, model)))
 		charts := arg.Have(
 			"so the chart is a subring of M lying between k and K",
-			"subring(field_ring(M), «chart») ∧ k ⊆ «chart» ∧ «chart» ⊆ K",
+			"subring(field_ring(Q.ambient), «chart») ∧ Q.constants ⊆ «chart» ∧ «chart» ⊆ Q.functions",
 			By(
 				inField,
 				curve,
-				algebraic_curve.CurveOverLineChartsInField.Read(M).At(K, k, chart, infinity, overlap, t)))
+				algebraic_curve.CurveOverLineChartsInField.Read(Q.Ambient).At(
+					Q.Functions, Q.Constants, chart, infinity, overlap, Q.Parameter)))
 		finiteBelow := arg.Have(
 			"and it has finitely many points in l",
 			"finite(«below»)",
@@ -524,7 +554,8 @@ var PlaneModelChartBound = planeModelChartBoundThm{family.Add(registry.ProofEntr
 				inField,
 				curve,
 				finiteL,
-				curve_point_count.CurvePointSetsFinite.Read(M).At(K, k, chart, infinity, overlap, t, l)))
+				curve_point_count.CurvePointSetsFinite.Read(Q.Ambient).At(
+					Q.Functions, Q.Constants, chart, infinity, overlap, Q.Parameter, l)))
 		chartCount := arg.Have(
 			"extending the constants to l keeps the number of points of the chart",
 			"card(«below») = card(«pointsOn»(«lChart»))",
@@ -536,7 +567,8 @@ var PlaneModelChartBound = planeModelChartBoundThm{family.Add(registry.ProofEntr
 				charts,
 				finiteBelow,
 				set_order.SubsetRefl.At(l),
-				constant_splitting.ConstantChartPointCount.Read(M).At(K, k, l, chart, l)))
+				constant_splitting.ConstantChartPointCount.Read(Q.Ambient).At(
+					Q.Functions, Q.Constants, l, chart, l)))
 		chartBelowCount := arg.Have(
 			"the count is |A₀| + |A₁| - |A₀₁|, and |A₀₁| ≤ |A₁|, so the extended chart has at most the count",
 			"card(«pointsOn»(«lChart»)) ≤ «count»",
@@ -544,13 +576,11 @@ var PlaneModelChartBound = planeModelChartBoundThm{family.Add(registry.ProofEntr
 			ByArith(overlapCount, awayCount))
 		countBound := arg.Conjuncts(
 			GroupPremises(
-				inField,
-				model,
 				lField,
 				finiteL,
 				kInL,
 				certificate,
-				plane_model.PlaneGoodOpenUniformBadPointBound.Read(M).At(K, k, t, z, F, b, l, a, U, V)),
+				At(Read(plane_model.PlaneGoodOpenUniformBadPointBound, model), l, a, U, V)),
 			"the good points are among those counted",
 			"and the count exceeds them by the bad fibres, at most d(e + 1)")
 		arg.Show(
@@ -567,39 +597,32 @@ var PlaneModelChartBound = planeModelChartBoundThm{family.Add(registry.ProofEntr
 // and at least one, which absorbs d(e + 1).
 var IntegralPlaneModelSquareFieldUpperBound = integralPlaneModelSquareFieldUpperBoundThm{family.Add(registry.ProofEntry{
 	Name: "IntegralPlaneModelSquareFieldUpperBound",
-	Key:  "prop_a0cdd125eae83b79",
+	Key:  "prop_bb6e444c3c29f85f",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:field_on(A). ∀K k:set(A). ∀t z:A. ∀F:(num → A). ∀b:num.",
-		Hypotheses: []string{
-			"subfield(M, K)",
-			"integral_plane_model(restrict_field(M, K), k, t, z, F, b)",
-		},
+		Binders: "∀Q:integral_plane_model(A).",
 		Conclusion: "∃B Q₀:num. ∀l:set(A). ∀s:num. " +
-			"    subfield(M, l) ∧ finite(l) ∧ k ⊆ l ∧ card(l) = s * s ∧ Q₀ ≤ card(l) ⇒ " +
-			"    card(algebra_points(restrict_ring(field_ring(M), «chart»), " +
-			"            restrict_ring(field_ring(M), l), " +
-			"            k, " +
+			"    subfield(Q.ambient, l) ∧ finite(l) ∧ Q.constants ⊆ l ∧ card(l) = s * s ∧ Q₀ ≤ card(l) ⇒ " +
+			"    card(algebra_points(restrict_ring(field_ring(Q.ambient), «chart»), " +
+			"            restrict_ring(field_ring(Q.ambient), l), " +
+			"            Q.constants, " +
 			"            λx:A. x)) ≤ " +
 			"    card(l) + B * s",
 		Abbrev: Abbrev{
-			{Name: "chart", Text: "plane_chart_zero(«rbAmbientRing», k, t, z)"},
-			{Name: "infinity", Text: "plane_chart_one(restrict_field(M, K), k, t, z, b)"},
-			{Name: "overlap", Text: "ring_away(«rbAmbientRing», «chart», t)"},
-			{Name: "genus", Text: "curve_genus(«rbAmbientRing», k, «chart», «infinity», «overlap»)"},
+			{Name: "chart", Text: "plane_chart_zero(«rbAmbientRing», Q.constants, Q.parameter, Q.generator)"},
+			{Name: "infinity", Text: "plane_chart_one(restrict_field(Q.ambient, Q.functions), " +
+				"    Q.constants, " +
+				"    Q.parameter, " +
+				"    Q.generator, " +
+				"    Q.weight)"},
+			{Name: "overlap", Text: "ring_away(«rbAmbientRing», «chart», Q.parameter)"},
+			{Name: "genus", Text: "curve_genus(«rbAmbientRing», Q.constants, «chart», «infinity», «overlap»)"},
 			{Name: "size", Text: "«genus» * «genus» + 3 * «genus» + 2"},
-			{Name: "badPointsOf", Text: "λp:(num → A). polynomial_degree(F) * (polynomial_degree(p) + 1)"},
+			{Name: "badPointsOf", Text: "λp:(num → A). " +
+				"    polynomial_degree(Q.equation) * (polynomial_degree(p) + 1)"},
 		},
-	}, func(
-		arg *Argument,
-		M field.FieldFact[on.M],
-		K, k *Expr[Set[A]],
-		t, z *Expr[A],
-		F *Arrow[Nat, A],
-		b *Expr[Nat],
-		inField, model Fact,
-	) {
+	}, func(arg *Argument, model Fact) {
 		a, U, V, certificate := arg.Unpack3As[Fun[Nat, A], Fun[Nat, A], Fun[Nat, A]](
-			GroupPremises(inField, model, PlaneModelHasCertificate.Read(M).At(K, k, t, z, F, b)),
+			GroupPremises(Read(PlaneModelHasCertificate, model)),
 			"a",
 			"U",
 			"V")
@@ -637,21 +660,19 @@ var IntegralPlaneModelSquareFieldUpperBound = integralPlaneModelSquareFieldUpper
 			ByArith(atLeastSize))
 		chartBound := arg.Have(
 			"Bombieri over l bounds the chart",
-			"card(algebra_points(restrict_ring(field_ring(M), «chart»), "+
-				"        restrict_ring(field_ring(M), l), "+
-				"        k, "+
+			"card(algebra_points(restrict_ring(field_ring(Q.ambient), «chart»), "+
+				"        restrict_ring(field_ring(Q.ambient), l), "+
+				"        Q.constants, "+
 				"        λx:A. x)) ≤ "+
 				"s * s + (2 * «genus» + 1) * s + «badPointsOf»(a)",
 			By(
-				inField,
-				model,
 				lField,
 				finiteL,
 				kInL,
 				certificate,
 				squareSize,
 				large,
-				PlaneModelChartBound.Read(M).At(K, k, t, z, F, b, l, a, U, V, s)))
+				At(Read(PlaneModelChartBound, model), l, a, U, V, s)))
 		arg.Show(
 			"and s, at least one, absorbs d(e + 1) into B·s",
 			ByArith(
@@ -722,11 +743,11 @@ var PlaneEquationSquareFieldUpperBound = planeEquationSquareFieldUpperBoundThm{f
 			"a finite field is perfect",
 			"perfect_field(restrict_field(M, k))",
 			By(finiteK, perfect_field.FiniteFieldIsPerfect.Read(constants)))
-		z, b, generic := a.Obtain2As[A, Nat](
+		z, _, generic := a.Obtain2As[A, Nat](
 			"t is a parameter of the generic model of the equation",
 			"∃z:A. ∃b:num. "+
 				"    z ∈ M.carrier ∧ "+
-				"    integral_plane_model(restrict_field(M, «generic»(z)), k, t, z, «f», b) ∧ "+
+				"    integral_plane_model(mk_plane(M, «generic»(z), k, t, z, «f», b)) ∧ "+
 				"    polynomial_degree(«f») = polynomial_degree(λi:num. M.zero, F)",
 			By(
 				M,
@@ -757,16 +778,12 @@ var PlaneEquationSquareFieldUpperBound = planeEquationSquareFieldUpperBoundThm{f
 				rationalField,
 				zData[0],
 				algebraic_element.AdjoinElementSubfield.Read(M).At(rational, a.MemberOf[on.M](z, zData[0]))))
-		K := a.TermAs[Set[A]]("«generic»(z)")
-		f := a.TermAs[Fun[Nat, A]]("«f»")
 		B, Q0, bound := a.Unpack2As[Nat, Nat](
-			GroupPremises(
-				M, genericField, zData[1], IntegralPlaneModelSquareFieldUpperBound.At(ops, K, k, t, z, f, b)),
+			Read(IntegralPlaneModelSquareFieldUpperBound, zData[1]),
 			"B",
 			"Q₀")
 		curve := a.Conjuncts(
-			GroupPremises(
-				M, genericField, zData[1], plane_model.PlaneEquationBiaffineCurve.At(ops, K, k, t, z, f, b)),
+			Read(plane_model.PlaneEquationBiaffineCurve, zData[1]),
 			"the charts make a curve over the line",
 			"the powers of z are a basis of the chart")
 		a.Take(B)
@@ -800,14 +817,11 @@ var PlaneEquationSquareFieldUpperBound = planeEquationSquareFieldUpperBoundThm{f
 					"the solution is a point of the chart",
 					"∃φ:(A → A). φ ∈ «points» ∧ φ(t) = fst(p) ∧ φ(z) = snd(p)",
 					By(
-						M,
-						genericField,
-						zData[1],
 						equation,
 						given[0],
 						given[2],
 						solution,
-						plane_model.PlaneSolutionPoint.At(ops, K, k, l, t, z, F, b, x, y)))
+						At(Read(plane_model.PlaneSolutionPoint, zData[1]), l, F, x, y)))
 				c.Show(
 					"its values at t and z are the two coordinates of p",
 					BySets(point, pairs.PairEta.At(p)))

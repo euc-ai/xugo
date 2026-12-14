@@ -2268,19 +2268,13 @@ var FreePushforwardCompose = freePushforwardComposeThm{family.Add(registry.Proof
 	}),
 })}
 
-// FreePushforwardIdentity — the pushforward along a map that fixes each
-// point of S is the identity on the free module on S; the identity map is
-// one.
+// FreePushforwardIdentity — if a map fixes each point of S, its
+// pushforward is the identity on the free module on S, since it fixes
+// each generator.
 var FreePushforwardIdentity = freePushforwardIdentityThm{family.Add(registry.ProofEntry{
 	Name: "FreePushforwardIdentity",
 	Key:  "prop_78054363be180cf7",
-	Deps: []registry.EntryLike{
-		FreePushforwardHom,
-		FreePushforwardDelta,
-		FreeLiftUnique,
-		module_homomorphism.HomIdentity,
-	},
-	Build: family.Card(Statement{
+	Build: family.Theorem(Statement{
 		Binders: "∀R:ring_ops(A). ∀S:set(I). ∀k:(I → I). ∀u:(I → A).",
 		Hypotheses: []string{
 			"module_on(R, free_module_record(R, S))",
@@ -2288,10 +2282,44 @@ var FreePushforwardIdentity = freePushforwardIdentityThm{family.Add(registry.Pro
 			"u ∈ finite_supp(R.zero, R.carrier, S)",
 		},
 		Conclusion: "free_pushforward(R, k, u) = u",
-	},
-		"the pushforward along k takes the generator at each point x of S to the "+
-			"generator at k(x) = x (FreePushforwardDelta), so it agrees with the identity "+
-			"homomorphism on every generator, and so on the free module (FreeLiftUnique)"),
+	}, func(
+		a *Argument,
+		R *Expr[RingOps[A]],
+		S *Expr[Set[I]],
+		k *Arrow[I, I],
+		u *Arrow[I, A],
+		chains, fixed, uIn Fact,
+	) {
+		ring := module.RingOn.Read(chains)
+		push := a.Have(
+			"since k fixes each point of S, its pushforward is an endomorphism",
+			"module_homomorphism(R, "+
+				"    free_module_record(R, S), "+
+				"    free_module_record(R, S), "+
+				"    free_pushforward(R, k))",
+			By(fixed, FreePushforwardHom.Read(ring).At(S, S, k)))
+		generators := a.Have(
+			"the pushforward agrees with the identity on each generator",
+			"∀x:I. x ∈ S ⇒ free_pushforward(R, k, delta_at(x)) = identity_map(delta_at(x))",
+			Derive(func(b *Argument) {
+				x := b.FixAs[I]("x")
+				xIn := b.Assume()
+				b.Show(
+					"the generator at x goes to the generator at k(x), and k(x) is x",
+					By(xIn, fixed.At(x), FreePushforwardDelta.Read(ring).At(k, x), functions.IdentityApply))
+			}))
+		pushforward := a.TermAs[Fun[Fun[I, A], Fun[I, A]]]("free_pushforward(R, k)")
+		identity := a.TermAs[Fun[Fun[I, A], Fun[I, A]]]("identity_map")
+		a.Show(
+			"the two homomorphisms agree on u by uniqueness of the extension from the generators",
+			By(
+				push,
+				generators,
+				uIn,
+				module_homomorphism.HomIdentity.Read(chains),
+				FreeLiftUnique.Read(chains).At(S, pushforward, identity, u),
+				functions.IdentityApply))
+	}),
 })}
 
 // FreeHomRestrict — a homomorphism of all chains that carries the chains

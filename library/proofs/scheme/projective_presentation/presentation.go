@@ -216,14 +216,7 @@ var SmoothProjectiveBiaffinePresentation = smoothProjectiveBiaffinePresentationT
 			avoid := a.Have(
 				"where F vanishes on the curve, so does Xⱼ: the point lies "+
 					"over the field of q^s elements, and H does not vanish there",
-				Statement{
-					Binders: "∀z:(num → A).",
-					Hypotheses: []string{
-						"z ∈ projective_equation_points(field_ring(M), k, M.carrier, n, E)",
-						"«valueAt»(z, F) = M.zero",
-					},
-					Conclusion: "«valueAt»(z, H) ≠ M.zero",
-				},
+				"∀z:(num → A). z ∈ «equationPoints» ∧ «valueAt»(z, F) = M.zero ⇒ «valueAt»(z, H) ≠ M.zero",
 				Derive(func(b *Argument) {
 					z := b.FixAs[Fun[Nat, A]]("z")
 					assumed := b.Conjuncts(
@@ -256,9 +249,7 @@ var SmoothProjectiveBiaffinePresentation = smoothProjectiveBiaffinePresentationT
 				"∃G:((num → num) → A). "+
 					"    homogeneous_polynomial(«hilbertCoefficients», n, r, G) ∧ "+
 					"    «at»(G) ≠ M.zero ∧ "+
-					"    (∀z:(num → A). "+
-					"        z ∈ projective_equation_points(field_ring(M), k, M.carrier, n, E) ⇒ "+
-					"        «valueAt»(z, F) ≠ M.zero ∨ «valueAt»(z, G) ≠ M.zero)",
+					"    (∀z:(num → A). z ∈ «equationPoints» ⇒ «valueAt»(z, F) ≠ M.zero ∨ «valueAt»(z, G) ≠ M.zero)",
 				Derive(func(b *Argument) {
 					vanishes := b.Assuming(
 						b.TermAs[Bool]("«at»(H) = M.zero"),
@@ -325,7 +316,7 @@ var SmoothProjectiveBiaffinePresentation = smoothProjectiveBiaffinePresentationT
 						"where F vanishes on the curve, H + F takes the value of H, which is not zero",
 						Statement{
 							Binders:    "∀z:(num → A).",
-							Hypotheses: []string{"z ∈ projective_equation_points(field_ring(M), k, M.carrier, n, E)"},
+							Hypotheses: []string{"z ∈ «equationPoints»"},
 							Conclusion: "«valueAt»(z, F) ≠ M.zero ∨ «valueAt»(z, fun_add(H, F)) ≠ M.zero",
 						},
 						Derive(func(d *Argument) {

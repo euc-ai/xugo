@@ -12,7 +12,7 @@ import (
 
 var IntegralZeroDimension = integralZeroDimensionThm{family.Add(registry.ProofEntry{
 	Name: "IntegralZeroDimension",
-	Key:  "prop_9f6d318f933104e8",
+	Key:  "prop_a09241e075d9c1f0",
 	Reading: "Every point has the canonical positive sign in this atlas convention. Empty support " +
 		"gives the empty sum zero, and no separate negative orientation exists in dimension zero. " +
 		"Smooth scalar-function membership includes the underlying manifold and exterior normalization. " +
@@ -32,14 +32,15 @@ var IntegralZeroDimension = integralZeroDimensionThm{family.Add(registry.ProofEn
 		vec_integral.VecIntegralDef,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)). ∀f:(A → real).",
+		Binders: "∀M:manifold_ops(A). ∀f:(A → real).",
 		Hypotheses: []string{
-			"smooth_manifold_function⟨0⟩(T, 𝒜, f)",
-			"compact_in(T, function_support(T, &0, f))",
+			"M.dim = 0",
+			"smooth_manifold_function(M, f)",
+			"compact_in(M.topology, function_support(M.topology, &0, f))",
 		},
-		Conclusion: "finite(function_support(T, &0, f)) ∧ " +
-			"manifold_form_integral⟨0⟩(T, 𝒜, manifold_function_form⟨0⟩(T, 𝒜, f)) = " +
-			"Σ_{x∈function_support(T, &0, f)} f(x)",
+		Conclusion: "finite(function_support(M.topology, &0, f)) ∧ " +
+			"manifold_form_integral(M, manifold_function_form(M, f)) = " +
+			"Σ_{x∈function_support(M.topology, &0, f)} f(x)",
 	},
 		"A zero-dimensional chart has empty or singleton domain, so the manifold is "+
 			"discrete and a compact support is finite. The zero-dimensional Euclidean "+

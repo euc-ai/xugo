@@ -5,161 +5,150 @@ import (
 )
 
 var SpinAtlasDef = spinAtlasDefThm{family.Define(registry.DefEntry{
-	Name:  "SpinAtlasDef",
-	Key:   "prop_3bf46060c9c8eff1",
+	Name: "SpinAtlasDef",
+	Key:  "prop_f77f5cf073c9199c",
+	Deps: []registry.EntryLike{
+		SpinStructureOpsData.Fields[0],
+		SpinStructureOpsData.Fields[1],
+		SpinStructureOpsData.Fields[2],
+		SpinStructureOpsData.Fields[3],
+		SpinStructureOpsData.Fields[4],
+		SpinStructureOpsData.Fields[5],
+		SpinStructureOpsData.Fields[6],
+	},
 	Const: "spin_atlas",
-	Type: "num → " +
-		"num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
-		"(A → num → real) → " +
-		"num → " +
-		"(num → set(A)) → " +
-		"(num → A → num → num → real) → " +
-		"(num → num → A → num → real) → " +
-		"bool",
+	Type:  "manifold_ops(A) → spin_structure_ops(A) → bool",
 	Equations: []string{
-		"∀m N L:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀f:(A → num → real). " +
-			"∀U:(num → set(A)). " +
-			"∀F:(num → A → num → num → real). " +
-			"∀g:(num → num → A → num → real). " +
-			"    spin_atlas(m, N, T, 𝒜, f, L, U, F, g) ⇔ " +
-			"    oriented_manifold⟨2 * m⟩(T, 𝒜) ∧ " +
-			"    smooth_manifold_embedding⟨2 * m, N⟩(T, " +
-			"        𝒜, " +
-			"        euclidean_topology(N), " +
-			"        euclidean_atlas({x:(num → real) | vec⟨N⟩(&0, x)}), " +
-			"        f) ∧ " +
-			"    (∀x:A. x ∈ ⋃T ⇒ ∃i:num. i < L ∧ x ∈ U(i)) ∧ " +
+		"∀M:manifold_ops(A). ∀σ:spin_structure_ops(A). " +
+			"    spin_atlas(M, σ) ⇔ " +
+			"    oriented_manifold_on(M) ∧ " +
+			"    M.dim = 2 * σ.half_dim ∧ " +
+			"    smooth_manifold_embedding(M, euclidean_manifold(σ.ambient_dim), σ.embedding) ∧ " +
+			"    (∀x:A. x ∈ ⋃M.topology ⇒ ∃i:num. i < σ.count ∧ x ∈ σ.cover(i)) ∧ " +
 			"    (∀i:num. " +
-			"        i < L ⇒ " +
-			"        smooth_projection_frame(2 * m, " +
-			"            2 * m, " +
-			"            T, " +
-			"            𝒜, " +
-			"            embedding_complex_tangent(2 * m, N, T, 𝒜, f), " +
-			"            U(i), " +
-			"            λx:A. λa:num. λb:num. complex_of_real(F(i, x, a, b))) ∧ " +
+			"        i < σ.count ⇒ " +
+			"        smooth_projection_frame(M, " +
+			"            embedding_complex_tangent(M, σ.ambient_dim, σ.embedding), " +
+			"            2 * σ.half_dim, " +
+			"            σ.cover(i), " +
+			"            λx:A. λa:num. λb:num. complex_of_real(σ.frame(i, x, a, b))) ∧ " +
 			"        (∀c:prod(set(A), A → num → real). ∀x:A. " +
-			"            positive_manifold_chart⟨2 * m⟩(T, 𝒜, c) ∧ x ∈ fst(c) ∩ U(i) ⇒ " +
+			"            positive_manifold_chart(M, c) ∧ x ∈ fst(c) ∩ σ.cover(i) ⇒ " +
 			"            &0 < " +
 			"            determinant(real_ring, " +
-			"                2 * m, " +
+			"                2 * σ.half_dim, " +
 			"                λa:num. λb:num. " +
-			"                    COND(a < 2 * m ∧ b < 2 * m, " +
-			"                        real_sum({h:num | h < N}, " +
+			"                    COND(a < 2 * σ.half_dim ∧ b < 2 * σ.half_dim, " +
+			"                        real_sum({h:num | h < σ.ambient_dim}, " +
 			"                            λh:num. " +
-			"                                F(i, x, h, a) * " +
-			"                                vec_jacobian_matrix⟨2 * m, N⟩(f ∘ inverse_on(fst(c), snd(c)), " +
+			"                                σ.frame(i, x, h, a) * " +
+			"                                vec_jacobian_matrix⟨2 * σ.half_dim, σ.ambient_dim⟩( " +
+			"                                    σ.embedding ∘ inverse_on(fst(c), snd(c)), " +
 			"                                    snd(c)(x), " +
 			"                                    h, " +
 			"                                    b)), " +
 			"                        &0)))) ∧ " +
 			"    (∀i j:num. " +
-			"        i < L ∧ j < L ⇒ " +
+			"        i < σ.count ∧ j < σ.count ⇒ " +
 			"        (∀a:num. " +
-			"            smooth_manifold_function⟨2 * m⟩(subtopology(T, U(i) ∩ U(j)), " +
-			"                open_submanifold_atlas⟨2 * m⟩(T, 𝒜, U(i) ∩ U(j)), " +
-			"                λx:A. g(i, j, x, a))) ∧ " +
+			"            smooth_manifold_function(open_submanifold(M, σ.cover(i) ∩ σ.cover(j)), " +
+			"                λx:A. σ.transition(i, j, x, a))) ∧ " +
 			"        (∀x:A. " +
-			"            x ∈ U(i) ∩ U(j) ⇒ " +
-			"            spin_element(2 * m, g(i, j, x)) ∧ " +
+			"            x ∈ σ.cover(i) ∩ σ.cover(j) ⇒ " +
+			"            spin_element(2 * σ.half_dim, σ.transition(i, j, x)) ∧ " +
 			"            (∀a b:num. " +
-			"                spin_vector_action(2 * m, g(i, j, x), a, b) = " +
-			"                COND(a < 2 * m ∧ b < 2 * m, " +
-			"                    real_sum({h:num | h < N}, λh:num. F(i, x, h, a) * F(j, x, h, b)), " +
+			"                spin_vector_action(2 * σ.half_dim, σ.transition(i, j, x), a, b) = " +
+			"                COND(a < 2 * σ.half_dim ∧ b < 2 * σ.half_dim, " +
+			"                    real_sum({h:num | h < σ.ambient_dim}, " +
+			"                        λh:num. σ.frame(i, x, h, a) * σ.frame(j, x, h, b)), " +
 			"                    &0)))) ∧ " +
 			"    (∀i j k:num. ∀x:A. " +
-			"        i < L ∧ j < L ∧ k < L ∧ x ∈ U(i) ∩ U(j) ∩ U(k) ⇒ " +
-			"        clifford_product(2 * m, g(i, j, x), g(j, k, x)) = g(i, k, x))",
+			"        i < σ.count ∧ j < σ.count ∧ k < σ.count ∧ x ∈ σ.cover(i) ∩ σ.cover(j) ∩ σ.cover(k) ⇒ " +
+			"        clifford_product(2 * σ.half_dim, σ.transition(i, j, x), σ.transition(j, k, x)) = " +
+			"        σ.transition(i, k, x))",
 	},
 })}
 
 var spinorRealizationDef = spinorRealizationDefThm{family.Define(registry.DefEntry{
-	Name:  "spinorRealizationDef",
-	Key:   "prop_c9ca072a14fe8b9b",
-	Deps:  []registry.EntryLike{SpinAtlasDef},
+	Name: "spinorRealizationDef",
+	Key:  "prop_5116cbf10df52893",
+	Deps: []registry.EntryLike{
+		SpinAtlasDef,
+		SpinStructureOpsData.Fields[0],
+		SpinStructureOpsData.Fields[3],
+		SpinStructureOpsData.Fields[4],
+		SpinStructureOpsData.Fields[6],
+		SpinStructureOpsData.Fields[7],
+		SpinStructureOpsData.Fields[8],
+	},
 	Const: "spinor_realization",
-	Type: "num → " +
-		"num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
-		"(A → num → real) → " +
-		"num → " +
-		"(num → set(A)) → " +
-		"(num → A → num → num → real) → " +
-		"(num → num → A → num → real) → " +
-		"prod(num, A → num → num → complex) → " +
-		"(num → A → num → num → complex) → " +
-		"bool",
+	Type:  "manifold_ops(A) → spin_structure_ops(A) → bool",
 	Equations: []string{
-		"∀m N L:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀f:(A → num → real). " +
-			"∀U:(num → set(A)). " +
-			"∀F:(num → A → num → num → real). " +
-			"∀g:(num → num → A → num → real). " +
-			"∀S:prod(num, A → num → num → complex). " +
-			"∀W:(num → A → num → num → complex). " +
-			"    spinor_realization(m, N, T, 𝒜, f, L, U, F, g, S, W) ⇔ " +
-			"    spin_atlas(m, N, T, 𝒜, f, L, U, F, g) ∧ " +
-			"    smooth_projection_bundle(2 * m, fst(S), T, 𝒜, snd(S)) ∧ " +
-			"    (∀i:num. i < L ⇒ smooth_projection_frame(2 * m, nat_pow(2, m), T, 𝒜, S, U(i), W(i))) ∧ " +
+		"∀M:manifold_ops(A). ∀σ:spin_structure_ops(A). " +
+			"    spinor_realization(M, σ) ⇔ " +
+			"    spin_atlas(M, σ) ∧ " +
+			"    smooth_projection_bundle(M, σ.bundle) ∧ " +
+			"    (∀i:num. " +
+			"        i < σ.count ⇒ " +
+			"        smooth_projection_frame(M, " +
+			"            σ.bundle, " +
+			"            nat_pow(2, σ.half_dim), " +
+			"            σ.cover(i), " +
+			"            σ.spinor_frame(i))) ∧ " +
 			"    (∀i j:num. ∀x:A. ∀a b:num. " +
-			"        i < L ∧ j < L ∧ x ∈ U(i) ∩ U(j) ⇒ " +
-			"        W(j, x, a, b) = " +
+			"        i < σ.count ∧ j < σ.count ∧ x ∈ σ.cover(i) ∩ σ.cover(j) ⇒ " +
+			"        σ.spinor_frame(j, x, a, b) = " +
 			"        module_sum(complex_add, " +
 			"            complex_of_real(&0), " +
-			"            {h:num | h < nat_pow(2, m)}, " +
-			"            λh:num. W(i, x, a, h) * spinor_representation(m, g(i, j, x), h, b)))",
+			"            {h:num | h < nat_pow(2, σ.half_dim)}, " +
+			"            λh:num. " +
+			"                σ.spinor_frame(i, x, a, h) * " +
+			"                spinor_representation(σ.half_dim, σ.transition(i, j, x), h, b)))",
 	},
 })}
 
 var ParityDef = parityDefThm{family.Define(registry.DefEntry{
-	Name:  "ParityDef",
-	Key:   "prop_359c1365a3e57426",
+	Name: "ParityDef",
+	Key:  "prop_987f7cd6affc7eeb",
+	Deps: []registry.EntryLike{
+		SpinStructureOpsData.Fields[0],
+		SpinStructureOpsData.Fields[3],
+		SpinStructureOpsData.Fields[4],
+		SpinStructureOpsData.Fields[7],
+		SpinStructureOpsData.Fields[8],
+	},
 	Const: "spinor_parity",
-	Type: "num → " +
-		"set(set(A)) → " +
-		"num → " +
-		"(num → set(A)) → " +
-		"prod(num, A → num → num → complex) → " +
-		"(num → A → num → num → complex) → " +
-		"num → " +
-		"prod(num, A → num → num → complex)",
+	Type:  "manifold_ops(A) → spin_structure_ops(A) → num → projection_bundle_ops(A)",
 	Equations: []string{
-		"∀m L e:num. " +
-			"∀T:set(set(A)). " +
-			"∀U:(num → set(A)). " +
-			"∀S:prod(num, A → num → num → complex). " +
-			"∀W:(num → A → num → num → complex). " +
-			"    spinor_parity(m, T, L, U, S, W, e) = " +
-			"    (fst(S), " +
+		"∀M:manifold_ops(A). ∀σ:spin_structure_ops(A). ∀e:num. " +
+			"    spinor_parity(M, σ, e) = " +
+			"    mk_projection_bundle(σ.bundle.size, " +
 			"        λx:A. λa:num. λc:num. " +
-			"            COND(x ∈ ⋃T, " +
+			"            COND(x ∈ ⋃M.topology, " +
 			"                module_sum(complex_add, " +
 			"                    complex_of_real(&0), " +
-			"                    {b:num | b < nat_pow(2, m) ∧ nat_mod(card(exterior_mask(m, b)), 2) = e}, " +
+			"                    {b:num | " +
+			"                        b < nat_pow(2, σ.half_dim) ∧ " +
+			"                        nat_mod(card(exterior_mask(σ.half_dim, b)), 2) = e}, " +
 			"                    λb:num. " +
-			"                        W((εi:num. i < L ∧ x ∈ U(i)), x, a, b) * " +
-			"                        complex_conj(W((εi:num. i < L ∧ x ∈ U(i)), x, c, b))), " +
+			"                        σ.spinor_frame((εi:num. i < σ.count ∧ x ∈ σ.cover(i)), x, a, b) * " +
+			"                        complex_conj( " +
+			"                            σ.spinor_frame((εi:num. i < σ.count ∧ x ∈ σ.cover(i)), x, c, b))), " +
 			"                complex_of_real(&0)))",
 	},
 })}
 
 var localSpinConnectionDef = localSpinConnectionDefThm{family.Define(registry.DefEntry{
-	Name:  "localSpinConnectionDef",
-	Key:   "prop_b99725c4c47563a4",
+	Name: "localSpinConnectionDef",
+	Key:  "prop_6e6b0246ab005410",
+	Deps: []registry.EntryLike{
+		SpinStructureOpsData.Fields[0],
+		SpinStructureOpsData.Fields[1],
+		SpinStructureOpsData.Fields[5],
+	},
 	Const: "spin_local_connection",
-	Type: "num → " +
-		"num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
-		"(num → A → num → num → real) → " +
+	Type: "manifold_ops(A) → " +
+		"spin_structure_ops(A) → " +
 		"num → " +
 		"num → " +
 		"num → " +
@@ -168,151 +157,123 @@ var localSpinConnectionDef = localSpinConnectionDefThm{family.Define(registry.De
 		"(num → num → real) → " +
 		"complex",
 	Equations: []string{
-		"∀m N:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀F:(num → A → num → num → real). " +
+		"∀M:manifold_ops(A). " +
+			"∀σ:spin_structure_ops(A). " +
 			"∀i p q:num. " +
 			"∀c:prod(set(A), A → num → real). " +
 			"∀y:(num → real). " +
 			"∀V:(num → num → real). " +
-			"    spin_local_connection(m, N, T, 𝒜, F, i, p, q, c, y, V) = " +
+			"    spin_local_connection(M, σ, i, p, q, c, y, V) = " +
 			"    module_sum(complex_add, " +
 			"        complex_of_real(&0), " +
-			"        {a:num | a < 2 * m}, " +
+			"        {a:num | a < 2 * σ.half_dim}, " +
 			"        λa:num. " +
 			"            module_sum(complex_add, " +
 			"                complex_of_real(&0), " +
-			"                {b:num | b < 2 * m}, " +
+			"                {b:num | b < 2 * σ.half_dim}, " +
 			"                λb:num. " +
-			"                    complex_of_real(-(real_sum({h:num | h < N}, " +
+			"                    complex_of_real(-(real_sum({h:num | h < σ.ambient_dim}, " +
 			"                                λh:num. " +
-			"                                    manifold_form_wedge⟨2 * m⟩(T, " +
-			"                                        𝒜, " +
+			"                                    manifold_form_wedge(M, " +
 			"                                        0, " +
 			"                                        1, " +
-			"                                        manifold_function_form⟨2 * m⟩(T, " +
-			"                                            𝒜, " +
-			"                                            λx:A. F(i, x, h, a)), " +
-			"                                        manifold_exterior_derivative⟨2 * m⟩(T, " +
-			"                                            𝒜, " +
+			"                                        manifold_function_form(M, λx:A. σ.frame(i, x, h, a)), " +
+			"                                        manifold_exterior_derivative(M, " +
 			"                                            0, " +
-			"                                            manifold_function_form⟨2 * m⟩(T, " +
-			"                                                𝒜, " +
-			"                                                λx:A. F(i, x, h, b))))(c, y, V))) / " +
+			"                                            manifold_function_form(M, " +
+			"                                                λx:A. σ.frame(i, x, h, b))))(c, y, V))) / " +
 			"                        &4) * " +
 			"                    matrix_mul(complex_add, " +
 			"                        complex_mul, " +
-			"                        nat_pow(2, m), " +
-			"                        spinor_generator(m, a), " +
-			"                        spinor_generator(m, b), " +
+			"                        nat_pow(2, σ.half_dim), " +
+			"                        spinor_generator(σ.half_dim, a), " +
+			"                        spinor_generator(σ.half_dim, b), " +
 			"                        p, " +
 			"                        q)))",
 	},
 })}
 
 var SpinConnectionDef = spinConnectionDefThm{family.Define(registry.DefEntry{
-	Name:  "SpinConnectionDef",
-	Key:   "prop_19f874fd26e83963",
-	Deps:  []registry.EntryLike{spinorRealizationDef, localSpinConnectionDef},
+	Name: "SpinConnectionDef",
+	Key:  "prop_fd4d5502a40abcff",
+	Deps: []registry.EntryLike{
+		spinorRealizationDef,
+		localSpinConnectionDef,
+		SpinStructureOpsData.Fields[3],
+		SpinStructureOpsData.Fields[4],
+		SpinStructureOpsData.Fields[7],
+		SpinStructureOpsData.Fields[8],
+		SpinStructureOpsData.Fields[9],
+	},
 	Const: "spinor_connection",
-	Type: "num → " +
-		"num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
-		"(A → num → real) → " +
-		"num → " +
-		"(num → set(A)) → " +
-		"(num → A → num → num → real) → " +
-		"(num → num → A → num → real) → " +
-		"prod(num, A → num → num → complex) → " +
-		"(num → A → num → num → complex) → " +
-		"(num → num → prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex) → " +
-		"bool",
+	Type:  "manifold_ops(A) → spin_structure_ops(A) → bool",
 	Equations: []string{
-		"∀m N L:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀f:(A → num → real). " +
-			"∀U:(num → set(A)). " +
-			"∀F:(num → A → num → num → real). " +
-			"∀g:(num → num → A → num → real). " +
-			"∀S:prod(num, A → num → num → complex). " +
-			"∀W:(num → A → num → num → complex). " +
-			"∀Γ:(num → num → prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex). " +
-			"    spinor_connection(m, N, T, 𝒜, f, L, U, F, g, S, W, Γ) ⇔ " +
-			"    spinor_realization(m, N, T, 𝒜, f, L, U, F, g, S, W) ∧ " +
-			"    projection_connection(2 * m, T, 𝒜, S, Γ) ∧ " +
+		"∀M:manifold_ops(A). ∀σ:spin_structure_ops(A). " +
+			"    spinor_connection(M, σ) ⇔ " +
+			"    spinor_realization(M, σ) ∧ " +
+			"    projection_connection(M, σ.bundle, σ.connection) ∧ " +
 			"    (∀i p q:num. ∀c:prod(set(A), A → num → real). ∀y:(num → real). ∀V:(num → num → real). " +
-			"        i < L ∧ compatible_chart⟨2 * m⟩(T, 𝒜, c) ∧ fst(c) ⊆ U(i) ∧ y ∈ image(snd(c), fst(c)) ⇒ " +
+			"        i < σ.count ∧ " +
+			"        compatible_chart(M, c) ∧ " +
+			"        fst(c) ⊆ σ.cover(i) ∧ " +
+			"        y ∈ image(snd(c), fst(c)) ⇒ " +
 			"        module_sum(complex_add, " +
 			"            complex_of_real(&0), " +
-			"            {a:num | a < fst(S)}, " +
+			"            {a:num | a < σ.bundle.size}, " +
 			"            λa:num. " +
-			"                complex_form_wedge(2 * m, " +
-			"                    T, " +
-			"                    𝒜, " +
+			"                complex_form_wedge(M, " +
 			"                    0, " +
 			"                    1, " +
-			"                    chern_matrix_function(2 * m, " +
-			"                        T, " +
-			"                        𝒜, " +
-			"                        (λx:A. λa:num. λb:num. complex_conj(W(i, x, b, a))))(p, a), " +
-			"                    complex_form_derivative(2 * m, " +
-			"                        T, " +
-			"                        𝒜, " +
+			"                    chern_matrix_function(M, " +
+			"                        (λx:A. λa:num. λb:num. complex_conj(σ.spinor_frame(i, x, b, a))))(p, " +
+			"                        a), " +
+			"                    complex_form_derivative(M, " +
 			"                        0, " +
-			"                        chern_matrix_function(2 * m, T, 𝒜, W(i))(a, q)))(c, y, V) + " +
+			"                        chern_matrix_function(M, σ.spinor_frame(i))(a, q)))(c, y, V) + " +
 			"                module_sum(complex_add, " +
 			"                    complex_of_real(&0), " +
-			"                    {b:num | b < fst(S)}, " +
+			"                    {b:num | b < σ.bundle.size}, " +
 			"                    λb:num. " +
-			"                        complex_form_wedge(2 * m, " +
-			"                            T, " +
-			"                            𝒜, " +
+			"                        complex_form_wedge(M, " +
 			"                            0, " +
 			"                            1, " +
-			"                            chern_matrix_function(2 * m, " +
-			"                                T, " +
-			"                                𝒜, " +
-			"                                (λx:A. λa:num. λb:num. complex_conj(W(i, x, b, a))))(p, a), " +
-			"                            complex_form_wedge(2 * m, " +
-			"                                T, " +
-			"                                𝒜, " +
+			"                            chern_matrix_function(M, " +
+			"                                (λx:A. λa:num. λb:num. " +
+			"                                    complex_conj(σ.spinor_frame(i, x, b, a))))(p, a), " +
+			"                            complex_form_wedge(M, " +
 			"                                1, " +
 			"                                0, " +
-			"                                Γ(a, b), " +
-			"                                chern_matrix_function(2 * m, T, 𝒜, W(i))(b, q)))(c, y, V))) = " +
-			"        spin_local_connection(m, N, T, 𝒜, F, i, p, q, c, y, V))",
+			"                                σ.connection(a, b), " +
+			"                                chern_matrix_function(M, σ.spinor_frame(i))(b, q)))(c, " +
+			"                            y, " +
+			"                            V))) = " +
+			"        spin_local_connection(M, σ, i, p, q, c, y, V))",
 	},
 })}
 
 var FrameVectorDef = frameVectorDefThm{family.Define(registry.DefEntry{
-	Name:  "FrameVectorDef",
-	Key:   "prop_afc8cad005ec7fc",
+	Name: "FrameVectorDef",
+	Key:  "prop_7b38d1262fad05d8",
+	Deps: []registry.EntryLike{
+		SpinStructureOpsData.Fields[1],
+		SpinStructureOpsData.Fields[2],
+		SpinStructureOpsData.Fields[5],
+	},
 	Const: "spin_frame_vector",
-	Type: "num → " +
+	Type: "manifold_ops(A) → " +
+		"spin_structure_ops(A) → " +
 		"num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
-		"(A → num → real) → " +
-		"(A → num → num → real) → " +
 		"A → " +
 		"num → " +
 		"prod(set(A), A → num → real) → " +
 		"num → " +
 		"real",
 	Equations: []string{
-		"∀n N:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀f:(A → num → real). " +
-			"∀F:(A → num → num → real). " +
-			"∀x:A. " +
-			"∀j:num. " +
-			"    spin_frame_vector(n, N, T, 𝒜, f, F, x, j) = " +
+		"∀M:manifold_ops(A). ∀σ:spin_structure_ops(A). ∀i:num. ∀x:A. ∀j:num. " +
+			"    spin_frame_vector(M, σ, i, x, j) = " +
 			"    εv:(prod(set(A), A → num → real) → num → real). " +
-			"        tangent_vector_on⟨n⟩(T, 𝒜, x, v) ∧ " +
-			"        manifold_euclidean_differential⟨n, N⟩(T, 𝒜, f, x, v) = (λi:num. F(x, i, j))",
+			"        tangent_vector_on(M, x, v) ∧ " +
+			"        manifold_euclidean_differential(M, σ.ambient_dim, σ.embedding, x, v) = " +
+			"        (λa:num. σ.frame(i, x, a, j))",
 	},
 })}

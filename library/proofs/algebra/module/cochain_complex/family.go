@@ -10,6 +10,7 @@ package cochain_complex
 import (
 	_ "embed"
 
+	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -19,4 +20,6 @@ var familyCNF []byte
 // family is the family handle. The recorder derives
 // cochain_complex/cochain_complex.cnf.pb from the name's basename, and the
 // registered entry prefix is `cochain_complex.<Member>`.
-var family = registry.NewFamily("algebra/module/cochain_complex", familyCNF)
+var family = registry.NewFamily("algebra/module/cochain_complex", familyCNF).WithAbbrev(Abbrev{
+	{Name: "paddedDegree", Text: "λj:num. complex_module(quotient_complex(Q, N), j)"},
+})

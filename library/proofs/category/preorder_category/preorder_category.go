@@ -77,12 +77,7 @@ var PreorderCategory = preorderCategoryThm{family.Add(registry.ProofEntry{
 var PreorderCategoryThin = preorderCategoryThinThm{family.Add(registry.ProofEntry{
 	Name: "PreorderCategoryThin",
 	Key:  "prop_7347bc2d6264c230",
-	Deps: []registry.EntryLike{
-		PreorderCategoryDef,
-		category.CategoryFromHomDef,
-		category.MorphismTripleData.Ext,
-	},
-	Build: family.Card(Statement{
+	Build: family.Theorem(Statement{
 		Binders: "∀R:(A → A → bool). ∀c:set(A). ∀t t':morphism_triple(A, bool).",
 		Hypotheses: []string{
 			"t ∈ category_morphisms(preorder_category(R, c))",
@@ -91,7 +86,24 @@ var PreorderCategoryThin = preorderCategoryThinThm{family.Add(registry.ProofEntr
 			"t.target = t'.target",
 		},
 		Conclusion: "t = t'",
-	},
-		"record extensionality: the frames agree, and both "+
-			"data are ⊤, the only member of a nonempty hom set"),
+	}, func(
+		a *Argument,
+		R *Arrow2[A, A, Bool],
+		c *Expr[Set[A]],
+		t, tPrime *Expr[MorphismTriple[A, Bool]],
+		inCategory, primeInCategory, sameSource, sameTarget Fact,
+	) {
+		truthDatum := a.Have(
+			"every morphism carries the datum ⊤",
+			"∀u:morphism_triple(A, bool). u ∈ preorder_category(R, c).morphisms ⇒ u.map = ⊤",
+			Simp(
+				Fwd(PreorderCategoryDef),
+				Fwd(category.CategoryFromHomDef),
+				Fwd(category.CategoryMorphismsDef)),
+			BySets())
+		a.Show(
+			"the triples agree in source, target, and datum",
+			Simp(Fwd(category.MorphismTripleData.Ext)),
+			By(sameSource, sameTarget, inCategory, truthDatum.At(t), primeInCategory, truthDatum.At(tPrime)))
+	}),
 })}

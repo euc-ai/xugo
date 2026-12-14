@@ -29,6 +29,11 @@
 package relations
 
 import (
+	_ "github.com/euc-ai/xugo/library/proofs/relations/graph/certified_separator"
+	_ "github.com/euc-ai/xugo/library/proofs/relations/graph/disk_compression"
+	_ "github.com/euc-ai/xugo/library/proofs/relations/graph/greedy_basis_tree"
+	_ "github.com/euc-ai/xugo/library/proofs/relations/graph/port_map"
+
 	_ "github.com/euc-ai/xugo/library/proofs/relations/graph/hypercube"
 	// The properties a relation can have — reflexive, symmetric,
 	// transitive, and their conjunction — with the classes of an

@@ -7,6 +7,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/analysis/hilbert_space"
 	"github.com/euc-ai/xugo/library/proofs/analysis/sequence_hilbert"
 	"github.com/euc-ai/xugo/library/proofs/analysis/torus_fourier"
+	"github.com/euc-ai/xugo/library/proofs/complex/unordered_sum"
 	"github.com/euc-ai/xugo/library/proofs/topology/complete_metric"
 	"github.com/euc-ai/xugo/library/proofs/vector/vec_integral"
 	"github.com/euc-ai/xugo/library/proofs/vector/vec_smooth"
@@ -197,9 +198,9 @@ var SmoothMultiplier = smoothMultiplierThm{family.Add(registry.ProofEntry{
 		SobolevHilbert,
 		torus_fourier.LatticeSummable,
 		sequence_hilbert.NormSquaredFiniteSup,
-		sequence_hilbert.SumAbsolute,
-		sequence_hilbert.SumLinear,
-		sequence_hilbert.SumIterated,
+		unordered_sum.SumAbsolute,
+		unordered_sum.SumLinear,
+		unordered_sum.SumIterated,
 	},
 	Build: family.Card(
 		Statement{
@@ -229,7 +230,7 @@ var MultiplierRealization = multiplierRealizationThm{family.Add(registry.ProofEn
 		torus_fourier.SmoothCoefficientsRapid,
 		torus_fourier.RapidSynthesis,
 		torus_fourier.LatticeSummable,
-		sequence_hilbert.SumIterated,
+		unordered_sum.SumIterated,
 	},
 	Build: family.Card(
 		Statement{
@@ -396,7 +397,7 @@ var CutoffZeroExtension = cutoffZeroExtensionThm{family.Add(registry.ProofEntry{
 		hilbert_space.InnerProductNorm,
 		complete_metric.ClosureIffSequential,
 		vec_smooth.SmoothMul,
-		sequence_hilbert.FiniteSum,
+		unordered_sum.FiniteSum,
 	},
 	Build: family.Card(
 		Statement{
@@ -426,7 +427,7 @@ var PeriodizedZeroExtensionSmooth = periodizedZeroExtensionSmoothThm{family.Add(
 	Name: "PeriodizedZeroExtensionSmooth",
 	Key:  "prop_e36fce57deec8302",
 	Deps: []registry.EntryLike{
-		sequence_hilbert.FiniteSum,
+		unordered_sum.FiniteSum,
 		vec_smooth.SmoothCompose,
 		vec_smooth.SmoothLocal,
 	},

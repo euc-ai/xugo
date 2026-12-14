@@ -4,7 +4,7 @@
 // modules that reads a class from any representative (GodementCofaces). It
 // is built degree by degree through the families of germs: at 0 it is the
 // unit of the functor of families of germs (GodementFirstCofaceMap), at 1 of
-// degree 0 the second coface (godementSecondCofaceMap), and at j + 1 of a
+// degree 0 the second coface (GodementSecondCofaceMap), and at j + 1 of a
 // positive degree the coface j one degree down applied on every subtree
 // (godementPositiveCofaceMap, GodementShiftCofaceGerms); GodementCofaceViaGerms
 // turns each family-of-germs description into a map of classes.
@@ -73,7 +73,7 @@ var GodementCofaces = godementCofacesThm{family.Add(registry.ProofEntry{
 			"each index is a point",
 			"the coefficient presheaf")
 		first := At(GodementFirstCofaceMap, R, C, J, X, P, a, F, res)
-		one := At(godementSecondCofaceMap, R, C, J, X, P, a, F, res)
+		one := GodementSecondCofaceMap.At(R, C, J, X, P, a, F, res)
 		shift := At(godementPositiveCofaceMap, R, C, J, X, P, a, F, res)
 		n := b.FixAs[Nat]("n")
 		b.Induct(n)
@@ -1315,11 +1315,11 @@ var godementSecondCofaceSubtree = godementSecondCofaceSubtreeThm{family.Add(regi
 	}),
 })}
 
-// godementSecondCofaceMap — the coface 1 on classes of degree 0 is a map of presheaves of modules
-// and acts on representatives.
-var godementSecondCofaceMap = godementSecondCofaceMapThm{family.Add(registry.ProofEntry{
-	Name: "godementSecondCofaceMap",
-	Key:  "prop_907737243696973c",
+// GodementSecondCofaceMap — the coface 1 on classes of degree 0 is a map of presheaves of modules
+// and acts on representatives. Its germ comparison is induced by the augmentation.
+var GodementSecondCofaceMap = godementSecondCofaceMapThm{family.Add(registry.ProofEntry{
+	Name: "GodementSecondCofaceMap",
+	Key:  "prop_feeb253947db7ead",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:ring_ops(B). " +
 			"∀C:category_ops(A,M). " +
@@ -1339,7 +1339,10 @@ var godementSecondCofaceMap = godementSecondCofaceMapThm{family.Add(registry.Pro
 			"(∀U:A. ∀τ:(prod(num,num→prod(I,Z))→prod(A,prod(Z,D))). " +
 			"    U∈C.objects ∧ τ∈godement_trees(C,X,P,F,0,U) ⇒ " +
 			"    «secondCofaceMap»(U,godement_class(R,C,X,P,a,F,res,0,U,τ))=godement_class( " +
-			"        R,C,X,P,a,F,res,0+1,U,godement_coface(U,1,τ)))",
+			"        R,C,X,P,a,F,res,0+1,U,godement_coface(U,1,τ))) ∧ " +
+			"(∀U:A. ∀γ:set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D))). " +
+			"    U ∈ C.objects ∧ γ ∈ «godementTerm»(0, U).carrier ⇒ " +
+			"    «readOne»(U, «secondCofaceMap»(U, γ)) = «throughUnit»(U, γ))",
 		Abbrev: Abbrev{
 			{Name: "germFactors", Text: "λq:prod(I,Z). site_stalk(C,P(fst(q)),a(fst(q)),F,res)"},
 			{Name: "germFamilies", Text: "godement_sheaf(C,X,P,a,F,res)"},
@@ -1373,23 +1376,47 @@ var godementSecondCofaceMap = godementSecondCofaceMapThm{family.Add(registry.Pro
 				"    indexed_module_map(godement_lifts(X,P, U),«zeroFactors»,«stalkUnit»)"},
 			{Name: "throughUnit", Text: "λU:A. λγ:set(prod(num,num→prod(I,Z))→prod(A,prod(Z,D))). " +
 				"    «unitFamilyMap»(U,«readLeaves»(U,γ))"},
+			{
+				Name: "firstSubtreeClass", Text: "λτ:(prod(num,num→prod(I,Z))→prod(A,prod(Z,D))). λq:prod(I,Z). " +
+					"    godement_class(R,C,X,P,a,F,res,0,fst(τ(«singlePath»(q))), " +
+					"        λc:prod(num,num→prod(I,Z)). τ(«prependLift»(q,c)))"},
 			{Name: "treeAtFirst", Text: "λU:A. λτ:(prod(num,num→prod(I,Z))→prod(A,prod(Z,D))). λq:prod(I,Z). " +
-				"    COND( " +
-				"        q∈godement_lifts(X,P, U),site_germ(C,P(fst(q)),a(fst(q)),λW:A. «godementTerm»(0, W).carrier,«godementRestriction»(0),fst(τ(«singlePath»(q))),fst(snd(τ(«singlePath»(q)))) ,godement_class(R,C,X,P,a,F,res,0,fst(τ(«singlePath»(q))),λc:prod(num,num→prod(I,Z)). τ(«prependLift»(q,c)))),«zeroFactors»( " +
-				"            q).zero)"},
+				"    COND(q ∈ godement_lifts(X,P,U), " +
+				"        site_germ(C,P(fst(q)),a(fst(q)), " +
+				"            λW:A. «godementTerm»(0, W).carrier, " +
+				"            «godementRestriction»(0), " +
+				"            fst(τ(«singlePath»(q))), " +
+				"            fst(snd(τ(«singlePath»(q)))), " +
+				"            «firstSubtreeClass»(τ,q)), " +
+				"        «zeroFactors»(q).zero)"},
 			{Name: "flatRoot", Text: "λk:num. " +
 				"λt:(prod(num,num→prod(I,Z))→prod(A,prod(Z,D))). " +
 				"λc:prod(num,num→prod(I,Z)). " +
 				"    (fst(t(c)),fst(snd(t(c))),godement_class( " +
 				"            R,C,X,P,a,F,res,k,fst(t(c)),λd:prod(num,num→prod(I,Z)). t(«prependLift»(snd(c,0),d))))"},
-			{Name: "flatGerms", Text: "λk:num. " +
-				"λU:A. " +
-				"λt:(prod(num,num→prod(I,Z))→prod(A,prod(Z,D))). " +
-				"λq:prod(I,Z). " +
-				"    COND( " +
-				"        q∈godement_lifts(X,P,U),site_germ(C,P(fst(q)),a(fst(q)),λW:A. godement_module(R,C,X,P,a,F,res,k,W).carrier,godement_restriction(R,C,X,P,a,F,res,k),fst(«flatRoot»(k,t,«singlePath»(q))),fst(snd(«flatRoot»(k,t,«singlePath»(q)))),snd(snd(«flatRoot»(k,t,«singlePath»(q))))),site_stalk( " +
-				"            C,P(fst(q)),a(fst(q)),godement_module(R,C,X,P,a,F,res,k),godement_restriction( " +
-				"                R,C,X,P,a,F,res,k)).zero)"},
+			{Name: "leafAtRoot", Text: "λt:(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D))). " +
+				"λq:prod(I, Z). " +
+				"    site_germ(C, " +
+				"        P(fst(q)), " +
+				"        a(fst(q)), " +
+				"        λW:A. «godementTerm»(0, W).carrier, " +
+				"        «godementRestriction»(0), " +
+				"        fst(«flatRoot»(0, t, «singlePath»(q))), " +
+				"        fst(snd(«flatRoot»(0, t, «singlePath»(q)))), " +
+				"        snd(snd(«flatRoot»(0, t, «singlePath»(q)))))"},
+			{Name: "flatGerms", Text: "λU:A. " +
+				"λt:(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D))). " +
+				"λq:prod(I, Z). " +
+				"    COND(q ∈ godement_lifts(X, P, U), «leafAtRoot»(t, q), «zeroFactors»(q).zero)"},
+			{Name: "readOne", Text: "λU:A. " +
+				"λγ:set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D))). " +
+				"λq:prod(I, Z). " +
+				"    COND(q ∈ godement_lifts(X, P, U), " +
+				"        ⋃{«leafAtRoot»(t, q):set( " +
+				"                prod(A, prod(Z, set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D)))))) | " +
+				"            t:prod(num, num → prod(I, Z)) → prod(A, prod(Z, D)) | " +
+				"            t ∈ γ}, " +
+				"        «zeroFactors»(q).zero)"},
 		},
 	}, func(
 		b *Argument,
@@ -1611,20 +1638,15 @@ var godementSecondCofaceMap = godementSecondCofaceMapThm{family.Add(registry.Pro
 					"U ∈ C.objects",
 					"τ ∈ godement_trees(C, X, P, F, 0, U)",
 				},
-				Conclusion: "«flatGerms»(0, U, godement_coface(U, 1, τ)) = " +
+				Conclusion: "«flatGerms»(U, godement_coface(U, 1, τ)) = " +
 					"«throughUnit»(U, godement_class(R, C, X, P, a, F, res, 0, U, τ))",
 			},
 			Simp(Fwd(pairs.Fst), Fwd(pairs.Snd), Fwd(carrier.SingleEntry)),
 			By(formula))
 		all := b.Simplified(GroupPremises(h[0], h[1], h[2], bound, composite, flat, germs))
-		laws := b.Conjuncts(
-			all,
-			"the second coface is a map of module presheaves",
-			"its value is the class of the chosen coface",
-			"its germ comparison")
 		b.Show(
-			"the second coface is induced by the augmentation on the germ families",
-			By(laws[0], laws[1]))
+			"read the coface on classes, representatives and germ families",
+			By(all))
 	}),
 })}
 

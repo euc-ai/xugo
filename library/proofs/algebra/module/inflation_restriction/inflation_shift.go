@@ -225,7 +225,12 @@ var quotientInvariantsExact = quotientInvariantsExactThm{family.Add(registry.Pro
 			"in degree zero every class of N comes from P, H having no first cohomology in M",
 			"image(cohomology_map(«cochainsN», «project», 0), cohomology(«cochainsP», 0)) = "+
 				"cohomology(«cochainsN», 0)",
-			By(row, vanishes, Read(cohomology_long_exact.CohomologyProjectionOnto, row).At(zero)))
+			By(
+				row,
+				vanishes,
+				a.Unfolded(
+					Read(cohomology_long_exact.CohomologyProjectionOnto, row).At(zero),
+					cochain_complex.CochainExactAtDef)))
 		subP, subN :=
 			group_module.GroupModuleHomTarget.Read(inclusionK),
 			group_module.GroupModuleHomTarget.Read(projectionK)
@@ -1750,8 +1755,16 @@ var inflationRestrictionDegreeShift = inflationRestrictionDegreeShiftThm{family.
 				shortExact[0],
 				ambient[5],
 				ambient[6],
-				At(cohomology_long_exact.CoconnectingOnto, R, leftG, middleG, rightG, include, project, n),
-				At(cohomology_long_exact.CoconnectingInjective, R, leftG, middleG, rightG, include, project, n)))
+				a.Unfolded(
+					GroupPremises(
+						shortExact[0],
+						At(cohomology_long_exact.CoconnectingOnto, R, leftG, middleG, rightG, include, project, n)),
+					cochain_complex.CochainExactAtDef),
+				a.Unfolded(
+					GroupPremises(
+						shortExact[0],
+						At(cohomology_long_exact.CoconnectingInjective, R, leftG, middleG, rightG, include, project, n)),
+					cochain_complex.CochainExactAtDef)))
 		subgroupCohomology := a.Have(
 			"the subgroup connecting map is injective and carries zero to zero",
 			"injective_on(cohomology(«rightSubgroupCochains»,n),«subgroupConnecting») ∧ "+
@@ -1761,7 +1774,11 @@ var inflationRestrictionDegreeShift = inflationRestrictionDegreeShiftThm{family.
 			By(
 				shortExact[1],
 				ambient[7],
-				At(cohomology_long_exact.CoconnectingInjective, R, leftH, middleH, rightH, include, project, n),
+				a.Unfolded(
+					GroupPremises(
+						shortExact[1],
+						At(cohomology_long_exact.CoconnectingInjective, R, leftH, middleH, rightH, include, project, n)),
+					cochain_complex.CochainExactAtDef),
 				At(cohomology_long_exact.CoconnectingZero, R, leftH, middleH, rightH, include, project, n),
 				cohomology_long_exact.ShortExactCochainQuotientComplex.Read(shortExact[1]),
 				At(cochain_complex.CohomologyZeroClass, R, rightH, n)))
@@ -1772,7 +1789,11 @@ var inflationRestrictionDegreeShift = inflationRestrictionDegreeShiftThm{family.
 			By(
 				shortExact[2],
 				ambient[8],
-				At(cohomology_long_exact.CoconnectingOnto, R, leftQ, middleQ, rightQ, includeQ, projectQ, n)))
+				a.Unfolded(
+					GroupPremises(
+						shortExact[2],
+						At(cohomology_long_exact.CoconnectingOnto, R, leftQ, middleQ, rightQ, includeQ, projectQ, n)),
+					cochain_complex.CochainExactAtDef)))
 		squares := a.Have(
 			"the connecting maps commute with inflation and restriction",
 			"(∀s:set((num→set(C))→E). "+

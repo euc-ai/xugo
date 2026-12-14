@@ -12,6 +12,7 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
+	"github.com/euc-ai/xugo/library/proofs/scheme/plane_model"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
 )
@@ -23,8 +24,9 @@ import (
 // family reads it from there, so the Go type is ONE type wherever a
 // signature spells it. A proof file of this family names them bare.
 type (
-	FieldOps[X TypePhantom] = field.FieldOps[X]
-	RingOps[X TypePhantom]  = module_record.RingOps[X]
+	FieldOps[X TypePhantom]   = field.FieldOps[X]
+	PlaneModel[X TypePhantom] = plane_model.PlaneModel[X]
+	RingOps[X TypePhantom]    = module_record.RingOps[X]
 )
 
 type bombieriUpperRegularPointsThm struct{ entry *registry.ProofEntry }
@@ -318,23 +320,16 @@ func (th integralPlaneModelSquareFieldUpperBoundThm) Inst[Type0 TypePhantom]() F
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integralPlaneModelSquareFieldUpperBoundThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k Typed[Set[Type0]], t, z Typed[Type0], F Typed[Fun[Nat, Type0]], b Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(M, K, k, t, z, F, b)
+func (th integralPlaneModelSquareFieldUpperBoundThm) At[Type0 TypePhantom](Q Typed[PlaneModel[Type0]]) Fact {
+	return th.Inst[Type0]().At(Q)
 }
 
-type integralPlaneModelSquareFieldUpperBoundReading[Car0 on.Carrier] struct{ fact Fact }
+type integralPlaneModelSquareFieldUpperBoundReading struct{ fact Fact }
 
-func (th integralPlaneModelSquareFieldUpperBoundReading[Car0]) AsFact() Fact { return th.fact }
+func (th integralPlaneModelSquareFieldUpperBoundReading) AsFact() Fact { return th.fact }
 
-func (th integralPlaneModelSquareFieldUpperBoundThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) integralPlaneModelSquareFieldUpperBoundReading[Car0] {
-	return integralPlaneModelSquareFieldUpperBoundReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th integralPlaneModelSquareFieldUpperBoundReading[Car0]) At[Type0 TypePhantom](K, k Typed[Set[Type0]], t, z Typed[Type0], F Typed[Fun[Nat, Type0]], b Typed[Nat]) Fact {
-	return th.fact.At(K, k, t, z, F, b)
+func (th integralPlaneModelSquareFieldUpperBoundThm) Read(instance any) integralPlaneModelSquareFieldUpperBoundReading {
+	return integralPlaneModelSquareFieldUpperBoundReading{fact: Read(th.entry, instance)}
 }
 
 type planeEquationSquareFieldUpperBoundThm struct{ entry *registry.ProofEntry }
@@ -380,23 +375,20 @@ func (th planeModelChartBoundThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th planeModelChartBoundThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k Typed[Set[Type0]], t, z Typed[Type0], F Typed[Fun[Nat, Type0]], b Typed[Nat], l Typed[Set[Type0]], a, U, V Typed[Fun[Nat, Type0]], s Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(M, K, k, t, z, F, b, l, a, U, V, s)
+func (th planeModelChartBoundThm) At[Type0 TypePhantom](Q Typed[PlaneModel[Type0]], l Typed[Set[Type0]], a, U, V Typed[Fun[Nat, Type0]], s Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(Q, l, a, U, V, s)
 }
 
-type planeModelChartBoundReading[Car0 on.Carrier] struct{ fact Fact }
+type planeModelChartBoundReading struct{ fact Fact }
 
-func (th planeModelChartBoundReading[Car0]) AsFact() Fact { return th.fact }
+func (th planeModelChartBoundReading) AsFact() Fact { return th.fact }
 
-func (th planeModelChartBoundThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) planeModelChartBoundReading[Car0] {
-	return planeModelChartBoundReading[Car0]{fact: Read(th.entry, instance)}
+func (th planeModelChartBoundThm) Read(instance any) planeModelChartBoundReading {
+	return planeModelChartBoundReading{fact: Read(th.entry, instance)}
 }
 
-func (th planeModelChartBoundReading[Car0]) At[Type0 TypePhantom](K, k Typed[Set[Type0]], t, z Typed[Type0], F Typed[Fun[Nat, Type0]], b Typed[Nat], l Typed[Set[Type0]], a, U, V Typed[Fun[Nat, Type0]], s Typed[Nat]) Fact {
-	return th.fact.At(K, k, t, z, F, b, l, a, U, V, s)
+func (th planeModelChartBoundReading) At[Type0 TypePhantom](l Typed[Set[Type0]], a, U, V Typed[Fun[Nat, Type0]], s Typed[Nat]) Fact {
+	return th.fact.At(l, a, U, V, s)
 }
 
 type planeModelHasCertificateThm struct{ entry *registry.ProofEntry }
@@ -411,23 +403,16 @@ func (th planeModelHasCertificateThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th planeModelHasCertificateThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k Typed[Set[Type0]], t, z Typed[Type0], F Typed[Fun[Nat, Type0]], b Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(M, K, k, t, z, F, b)
+func (th planeModelHasCertificateThm) At[Type0 TypePhantom](Q Typed[PlaneModel[Type0]]) Fact {
+	return th.Inst[Type0]().At(Q)
 }
 
-type planeModelHasCertificateReading[Car0 on.Carrier] struct{ fact Fact }
+type planeModelHasCertificateReading struct{ fact Fact }
 
-func (th planeModelHasCertificateReading[Car0]) AsFact() Fact { return th.fact }
+func (th planeModelHasCertificateReading) AsFact() Fact { return th.fact }
 
-func (th planeModelHasCertificateThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) planeModelHasCertificateReading[Car0] {
-	return planeModelHasCertificateReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th planeModelHasCertificateReading[Car0]) At[Type0 TypePhantom](K, k Typed[Set[Type0]], t, z Typed[Type0], F Typed[Fun[Nat, Type0]], b Typed[Nat]) Fact {
-	return th.fact.At(K, k, t, z, F, b)
+func (th planeModelHasCertificateThm) Read(instance any) planeModelHasCertificateReading {
+	return planeModelHasCertificateReading{fact: Read(th.entry, instance)}
 }
 
 type tensorDimensionExcessThm struct{ entry *registry.ProofEntry }

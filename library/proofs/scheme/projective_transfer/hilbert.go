@@ -543,7 +543,7 @@ var CarriedHilbertFunction = carriedHilbertFunctionThm{family.Add(registry.Proof
 		},
 		Conclusion: "(∀d:num. " +
 			"    projective_hilbert_function(field_ring(N), image(ι, k), n, image(«carried», E), d) = " +
-			"    projective_hilbert_function(field_ring(M), k, n, E, d)) ∧ " +
+			"    «hilbert»(d)) ∧ " +
 			"projective_equation_genus(field_ring(N), image(ι, k), n, image(«carried», E)) = " +
 			"projective_equation_genus(field_ring(M), k, n, E)",
 	}, func(
@@ -599,7 +599,7 @@ var CarriedHilbertFunction = carriedHilbertFunctionThm{family.Add(registry.Proof
 				"of the ideal's forms of degree d, and those dimensions agree",
 			"∀d:num. "+
 				"    projective_hilbert_function(field_ring(N), image(ι, k), n, image(«carried», E), d) = "+
-				"    projective_hilbert_function(field_ring(M), k, n, E, d)",
+				"    «hilbert»(d)",
 			a.ForEach(func(d *Expr[Nat]) Action {
 				return ByArith(
 					M,

@@ -57,11 +57,9 @@ var InverseInjective = inverseInjectiveThm{family.Add(registry.ProofEntry{
 })}
 
 // VecDerivativeUnique — a map has at most one derivative at a point: two
-// derivatives agree at every n-vector u. Each coordinate of L(u) below m,
-// and of K(u), is the derivative at 0 of the coordinate of f along the
-// line through c in the direction u (DirectionalDerivative), and a real
-// function has one derivative (real_derivative.DerivativeUnique); two
-// m-vectors that agree below m are equal (vec_space.Extensionality).
+// derivatives agree at every n-vector u. The map agrees with itself on the
+// segment from c to c + u, so its two derivatives at c agree at u
+// (DerivativeSegmentAgree).
 var VecDerivativeUnique = vecDerivativeUniqueThm{family.Add(registry.ProofEntry{
 	Name: "VecDerivativeUnique",
 	Key:  "prop_e8cbe4645e5635b9",
@@ -81,45 +79,85 @@ var VecDerivativeUnique = vecDerivativeUniqueThm{family.Add(registry.ProofEntry{
 			c, u *Vec[Real, DimN],
 			ofL, ofK, member Fact,
 		) {
+			a.Show(
+				"f agrees with itself on the segment from c to c + u",
+				By(ofL, ofK, DerivativeSegmentAgree.At(f, f, L, K, c, proof.Inhabit(u, member))))
+		}),
+})}
+
+// DerivativeSegmentAgree — two maps that agree on the segment from c to
+// c + w have derivatives at c that agree at w, whether or not they agree
+// anywhere else near c. Below m, L(w)(i) − K(w)(i) is the derivative at 0 of
+// the difference of the i-th coordinates of f and g along the line through c
+// in the direction w (DirectionalDerivative), which vanishes on [0, 1]; and a
+// function vanishing on [0, 1] has derivative 0 at 0
+// (real_derivative.FlatDerivativeZero).
+var DerivativeSegmentAgree = derivativeSegmentAgreeThm{family.Add(registry.ProofEntry{
+	Name: "DerivativeSegmentAgree",
+	Key:  "prop_c0c740536a419b0c",
+	Build: family.Theorem(Statement{
+		Binders: "∀n m:num. ∀f g L K:((num → real) → (num → real)). ∀c w:(num → real).",
+		Hypotheses: []string{
+			"vec_derivative_at⟨n, m⟩(f, c, L)",
+			"vec_derivative_at⟨n, m⟩(g, c, K)",
+			"vec⟨n⟩(w)",
+			"∀t:real. &0 ≤ t ∧ t ≤ &1 ⇒ f(c + t • w) = g(c + t • w)",
+		},
+		Conclusion: "L(w) = K(w)",
+	},
+		func(
+			a *Argument,
+			n, m *Expr[Nat],
+			f, g, L, K *VecFun[Real, DimN, DimM],
+			c, w *Vec[Real, DimN],
+			ofF, ofG, member, agree Fact,
+		) {
 			valuesL := a.Have(
 				"L takes the n-vectors to m-vectors",
 				"∀v:(num → real). vec⟨n⟩(v) ⇒ vec⟨m⟩(L(v))",
-				By(a.Unfolded(ofL, VecDerivativeAtDef)))
+				By(a.Unfolded(ofF, VecDerivativeAtDef)))
 			valuesK := a.Have(
 				"and so does K",
 				"∀v:(num → real). vec⟨n⟩(v) ⇒ vec⟨m⟩(K(v))",
-				By(a.Unfolded(ofK, VecDerivativeAtDef)))
-			direction := proof.Inhabit(u, member)
-			imageL := L.Apply(u)
-			imageK := K.Apply(u)
+				By(a.Unfolded(ofG, VecDerivativeAtDef)))
+			direction := proof.Inhabit(w, member)
 			inL := a.Have(
-				"L(u) is an m-vector",
-				"vec⟨m⟩(L(u))",
-				By(valuesL.At(u), member))
+				"L(w) is an m-vector",
+				"vec⟨m⟩(L(w))",
+				By(valuesL.At(w), member))
 			inK := a.Have(
-				"and so is K(u)",
-				"vec⟨m⟩(K(u))",
-				By(valuesK.At(u), member))
+				"and so is K(w)",
+				"vec⟨m⟩(K(w))",
+				By(valuesK.At(w), member))
 			coordinates := a.Have(
-				"L(u) and K(u) agree below m",
-				"∀i:num. i < m ⇒ L(u)(i) = K(u)(i)",
+				"L(w) and K(w) agree below m",
+				"∀i:num. i < m ⇒ L(w)(i) = K(w)(i)",
 				Derive(func(b *Argument) {
 					i := b.FixAs[Nat]("i")
 					below := b.Assume()
-					b.Show(
-						"each is the derivative at 0 of the i-th coordinate "+
-							"of f along the line through c in the direction u",
+					slope := b.Have(
+						"along the line through c in the direction w the difference of the "+
+							"i-th coordinates of f and g has derivative L(w)(i) − K(w)(i) at 0",
+						"real_derivative_at(λt:real. f(c + t • w)(i) - g(c + t • w)(i), &0, L(w)(i) - K(w)(i))",
 						By(
-							real_derivative.DerivativeUnique.At(
-								b.TermAs[Fun[Real, Real]]("λt:real. f(c + t • u)(i)"),
-								b.TermAs[Real]("&0"),
-								b.TermAs[Real]("L(u)(i)"),
-								b.TermAs[Real]("K(u)(i)")),
-							ofL,
+							ofF,
+							ofG,
 							below,
 							DirectionalDerivative.At(i, f, L, c, direction),
-							ofK,
-							DirectionalDerivative.At(i, f, K, c, direction)))
+							DirectionalDerivative.At(i, g, K, c, direction),
+							real_derivative.DerivativeSub))
+					vanishes := b.Have(
+						"and it vanishes on [0, 1], where f and g agree",
+						"∀t:real. &0 ≤ t ∧ t ≤ &1 ⇒ f(c + t • w)(i) - g(c + t • w)(i) = &0",
+						ByArith(agree))
+					b.Show(
+						"so that derivative is 0",
+						ByArith(
+							slope,
+							vanishes,
+							real_derivative.FlatDerivativeZero.At(
+								b.TermAs[Fun[Real, Real]]("λt:real. f(c + t • w)(i) - g(c + t • w)(i)"),
+								b.TermAs[Real]("L(w)(i) - K(w)(i)"))))
 				}))
 			a.Show(
 				"two m-vectors that agree below m are equal",
@@ -127,8 +165,8 @@ var VecDerivativeUnique = vecDerivativeUniqueThm{family.Add(registry.ProofEntry{
 					coordinates,
 					vec_space.Extensionality.At(
 						a.TermAs[Real]("&0"),
-						proof.Inhabit(imageL, inL),
-						proof.Inhabit(imageK, inK))))
+						proof.Inhabit(L.Apply(w), inL),
+						proof.Inhabit(K.Apply(w), inK))))
 		}),
 })}
 

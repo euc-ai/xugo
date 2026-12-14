@@ -38,7 +38,7 @@ import (
 // WeilConjecturesOfAgreeingCounts — the predicate weil_conjectures reads its
 // count function at positive m only: two count functions N and N₁ that agree
 // past 0 satisfy it together, with the same q, g and P. The proof moves each
-// clause through the agreement: the four coefficient clauses do not read the
+// clause through the agreement: the five coefficient clauses do not read the
 // counts; the coefficient sequences N(m)/m and N₁(m)/m are one function, both
 // zero at 0, so the exponential identity is read through that equation; and
 // the power sums and the Hasse-Weil bound are stated at positive m, where the
@@ -134,7 +134,7 @@ var WeilConjecturesOfAgreeingCounts = weilConjecturesOfAgreeingCountsThm{family.
 					By(agree, rootParts[2]))
 				b.Take(spectrum)
 				b.Show(
-					"the roots keep their first two properties",
+					"the roots keep their product and their moduli, and their power sums give the counts N₁",
 					By(rootParts[0], rootParts[1], powerSums))
 			}))
 		bound := a.Have(
@@ -159,9 +159,9 @@ var WeilConjecturesOfAgreeingCounts = weilConjecturesOfAgreeingCountsThm{family.
 			Simp(Fwd(sameCoefficients)),
 			By(parts[4]))
 		a.Show(
-			"each clause holds at N₁: four never read the counts, the "+
+			"each clause holds at N₁: five never read the counts, the "+
 				"rest read them past 0 or through the coefficient sequences",
-			Simp(Fwd(WeilConjecturesDef)),
+			Unfold(WeilConjecturesDef),
 			By(parts[0], parts[1], parts[2], parts[3], zeta, parts[5], roots, bound))
 	}),
 })}
@@ -174,11 +174,10 @@ var WeilConjecturesOfAgreeingCounts = weilConjecturesOfAgreeingCountsThm{family.
 // functional equation give the coefficient facts in ℤ, P a polynomial among
 // them. The embedding of ℤ in ℝ is a ring homomorphism: it carries the integer
 // recurrence of the effective counts to ℝ, where, ℝ having characteristic zero,
-// it gives the exponential (formal_series.FormalExpOfCounts read at
-// real_field.FieldOn), and the integer product (1 − T)(1 − qT)·Z(T) that defines
-// P to the real one. The trace formula supplies the reciprocal roots and the
-// Riemann hypothesis their moduli, and the predicate is closed from its
-// definition.
+// it gives the exponential, and the integer product (1 − T)(1 − qT)·Z(T) that
+// defines P to the real one. The complex factorization supplies the reciprocal
+// roots, the power-sum formula their power sums and the Riemann hypothesis their
+// moduli, and the predicate is closed from its definition.
 var FullWeilConjecturesCurves = fullWeilConjecturesCurvesThm{family.Add(registry.ProofEntry{
 	Name: "FullWeilConjecturesCurves",
 	Key:  "prop_6ec2119dfbe52d1c",
@@ -361,13 +360,9 @@ var FullWeilConjecturesCurves = fullWeilConjecturesCurvesThm{family.Add(registry
 				"(λn:num. real_of_int(«numerator»(n)))",
 			Simp(Rev(exponential)),
 			By(product))
-		trace := arg.Conjuncts(
-			curve_zeta.CurvePointCountTraceFormula.Read(x),
-			"P has a family of 2g reciprocal roots",
-			"and every such family computes the point counts and the base changes of P")
 		roots := arg.Have(
-			"take such a family: P read in ℂ is its product, the Riemann "+
-				"hypothesis gives its moduli and the trace formula its power sums",
+			"P has a family of 2g reciprocal roots: take one; the Riemann "+
+				"hypothesis gives its moduli, the power-sum formula its power sums",
 			"∃a:(num → complex). "+
 				"    (λn:num. complex_of_real(real_of_int(«numerator»(n)))) = "+
 				"    reciprocal_product(2 * «genus», a) ∧ "+
@@ -378,31 +373,25 @@ var FullWeilConjecturesCurves = fullWeilConjecturesCurvesThm{family.Add(registry
 				"        complex_sub(complex_of_real(real_of_num(card(X.constants) ^ m + 1)), "+
 				"            finite_power_sum(2 * «genus», a, m)))",
 			Derive(func(b *Argument) {
-				a, reciprocal := b.UnpackAs[Fun[Nat, Complex]](trace[0], "a")
-				factors := b.Conjuncts(
-					b.Unfolded(reciprocal, curve_zeta.CurveReciprocalRootsDef),
-					"no reciprocal root is zero",
-					"P is the product of the 2g factors 1 − a(i)T")
+				a, reciprocal := b.UnpackAs[Fun[Nat, Complex]](CurveReciprocalRootsExist.Read(x), "a")
+				factored := b.Conjuncts(
+					b.Unfolded(reciprocal, CurveReciprocalRootsDef),
+					"the roots are nonzero",
+					"and the numerator, embedded in ℂ, is their reciprocal product")
 				moduli := b.Conjuncts(
 					GroupPremises(
 						reciprocal, RiemannHypothesisGeneralCurves.Read(x).At(a)),
 					"each reciprocal root has modulus √q",
 					"each zero of P has modulus 1/√q")
-				counting := b.Conjuncts(
-					GroupPremises(reciprocal, trace[1].At(a)),
-					"the point counts are q^m + 1 less the power sums",
-					"the product of the roots is q^g",
-					"over each extension the numerator has their powers as reciprocal roots",
-					"their reversed polynomial vanishes at each of them")
 				b.Take(a)
 				b.Show(
 					"these roots have all three properties",
-					By(factors[1], moduli[0], counting[0]))
+					By(factored[1], moduli[0], reciprocal, PointCountPowerSum.Read(x)))
 			}))
 		weil := arg.Have(
 			"these facts, with the bound in every extension, are the Weil conjectures for the curve",
 			"weil_conjectures(card(X.constants), «genus», «count», «numerator»)",
-			Simp(Fwd(WeilConjecturesDef)),
+			Unfold(WeilConjecturesDef),
 			By(
 				rationality[1],
 				rationality[0],
@@ -500,10 +489,11 @@ var FullWeilProjectiveEquationCurves = fullWeilProjectiveEquationCurvesThm{famil
 			"of the curve's genus",
 			"and its evaluation points are the curve's projective points")
 		x, ambientM, constantsK, genus, carried := data[0], data[1], data[2], data[3], data[4]
-		parts := smooth_curve.ReadGeometricCurve(a, x)
-		K, A0, A1, A01, t := parts.Functions, parts.Chart0, parts.Chart1, parts.Overlap, parts.Coordinate
-		subK := a.Simplified(parts.Subfield, Fwd(ambientM))
-		smooth := a.Simplified(parts.Smooth, Fwd(ambientM), Fwd(constantsK))
+		curveX := smooth_curve.ReadGeometricCurve(a, x)
+		K, A0, A1, A01, t :=
+			curveX.Functions, curveX.Chart0, curveX.Chart1, curveX.Overlap, curveX.Coordinate
+		subK := a.Simplified(curveX.Subfield, Fwd(ambientM))
+		smooth := a.Simplified(curveX.Smooth, Fwd(ambientM), Fwd(constantsK))
 		smoothDatum := a.Unfolded(smooth, smooth_curve.SmoothFiniteFieldCurveDef)
 		count := a.Have(
 			"over each extension the curve counts the projective points",
@@ -647,7 +637,7 @@ var WeilConjecturesOverFiniteFields = weilConjecturesOverFiniteFieldsThm{family.
 			"                    E)), " +
 			"        P)",
 		Abbrev: Abbrev{
-			{Name: "carriedForms", Text: "λι:(A → B). image(λP:((num → num) → A). λm:(num → num). ι(P(m)), E)"},
+			{Name: "carriedForms", Text: "λι:(A → B). image(λf:((num → num) → A). λm:(num → num). ι(f(m)), E)"},
 		},
 	}, func(
 		a *Argument,

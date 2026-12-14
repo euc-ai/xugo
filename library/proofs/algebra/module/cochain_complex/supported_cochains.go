@@ -23,6 +23,27 @@ import (
 	"github.com/euc-ai/xugo/library/registry"
 )
 
+// SupportedComplexDef — supported_complex(M, d) puts the value of d(n)
+// at degree n + 1 and uses the zero of each module at every other degree.
+var SupportedComplexDef = supportedComplexDefThm{family.Define(registry.DefEntry{
+	Name:  "SupportedComplexDef",
+	Key:   "prop_9438999815e0447d",
+	Const: "supported_complex",
+	Type:  "(num → module_ops(A, B)) → (num → B → B) → complex_ops(A, num → B)",
+	Equations: []string{
+		"∀M:(num → module_ops(A, B)). ∀d:(num → B → B). " +
+			"    supported_complex(M, d) = " +
+			"    pack_complex(λu:(num → B). λv:(num → B). λj:num. M(j).add(u(j), v(j)), " +
+			"        λj:num. M(j).zero, " +
+			"        λu:(num → B). λj:num. M(j).neg(u(j)), " +
+			"        λc:A. λu:(num → B). λj:num. M(j).smul(c, u(j)), " +
+			"        λn:num. {u:(num → B) | u(n) ∈ M(n).carrier ∧ (∀j:num. j ≠ n ⇒ u(j) = M(j).zero)}, " +
+			"        λn:num. λu:(num → B). λj:num. COND(j = n + 1, d(n, u(n)), M(j).zero))",
+	},
+	Reading: "The degree modules may have different operations. A cochain in degree n has a single " +
+		"active coordinate, and the pointwise operations give a common ambient type for the whole complex.",
+})}
+
 // SupportedCochainModule — for modules M(j), the families u with u(n) ∈ M(n)
 // and u(j) the zero of M(j) at every other degree form, under the operations
 // of the M(j) degree by degree, a module that evaluation at n carries
@@ -324,7 +345,7 @@ var SupportedCochainModule = supportedCochainModuleThm{family.Add(registry.Proof
 // of the lifts: the data AlternatingCofaceComplex and CofaceCochainMap read.
 var SupportedCofaces = supportedCofacesThm{family.Add(registry.ProofEntry{
 	Name: "SupportedCofaces",
-	Key:  "prop_791a78880fecb632",
+	Key:  "prop_1309320086eb4d7a",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:ring_ops(A). " +
 			"∀M:(num → module_ops(A, B)). " +
@@ -340,20 +361,20 @@ var SupportedCofaces = supportedCofacesThm{family.Add(registry.ProofEntry{
 				"        0 .. n + 1, " +
 				"        λi:num. M(n + 1).smul(alternating_sign(i), δ(n, i, x)))",
 		},
-		Conclusion: "(∀n:num. module_on(R, complex_module(«complex», n))) ∧ " +
+		Conclusion: "(∀n:num. module_on(R, complex_module(supported_complex(M, d), n))) ∧ " +
 			"(∀n i:num. " +
 			"    i ≤ n + 1 ⇒ " +
 			"    module_homomorphism(R, " +
-			"        complex_module(«complex», n), " +
-			"        complex_module(«complex», n + 1), " +
+			"        complex_module(supported_complex(M, d), n), " +
+			"        complex_module(supported_complex(M, d), n + 1), " +
 			"        «lift»(n, i))) ∧ " +
 			"(∀n:num. ∀u:(num → B). " +
-			"    u ∈ «complex».terms(n) ⇒ " +
-			"    «complex».d(n, u) = " +
-			"    module_sum(«complex».add, " +
-			"        «complex».zero, " +
+			"    u ∈ supported_complex(M, d).terms(n) ⇒ " +
+			"    supported_complex(M, d).d(n, u) = " +
+			"    module_sum(supported_complex(M, d).add, " +
+			"        supported_complex(M, d).zero, " +
 			"        0 .. n + 1, " +
-			"        λi:num. «complex».smul(alternating_sign(i), «lift»(n, i, u))))",
+			"        λi:num. supported_complex(M, d).smul(alternating_sign(i), «lift»(n, i, u))))",
 		Abbrev: Abbrev{
 			{Name: "carrier", Text: "λn:num. " +
 				"    {u:(num → B) | u(n) ∈ M(n).carrier ∧ (∀j:num. j ≠ n ⇒ u(j) = M(j).zero)}"},
@@ -363,12 +384,6 @@ var SupportedCofaces = supportedCofacesThm{family.Add(registry.ProofEntry{
 			{Name: "scale", Text: "λc:A. λu:(num → B). λj:num. M(j).smul(c, u(j))"},
 			{Name: "supported", Text: "λn:num. mk_module(«add», «zero», «neg», «scale», «carrier»(n))"},
 			{Name: "embed", Text: "λn:num. λv:B. λj:num. COND(j = n, v, M(j).zero)"},
-			{Name: "complex", Text: "pack_complex(«add», " +
-				"    «zero», " +
-				"    «neg», " +
-				"    «scale», " +
-				"    «carrier», " +
-				"    λn:num. λu:(num → B). «embed»(n + 1, d(n, u(n))))"},
 			{Name: "lift", Text: "λn:num. λi:num. λu:(num → B). «embed»(n + 1, δ(n, i, u(n)))"},
 		},
 	}, func(
@@ -396,11 +411,12 @@ var SupportedCofaces = supportedCofacesThm{family.Add(registry.ProofEntry{
 		ops := b.Have(
 			"in each degree the complex is the module of supported cochains",
 			"∀n:num. "+
-				"    complex_module(«complex», n) = «supported»(n) ∧ "+
-				"    «complex».add = «add» ∧ "+
-				"    «complex».zero = «zero» ∧ "+
-				"    «complex».smul = «scale»",
+				"    complex_module(supported_complex(M, d), n) = «supported»(n) ∧ "+
+				"    supported_complex(M, d).add = «add» ∧ "+
+				"    supported_complex(M, d).zero = «zero» ∧ "+
+				"    supported_complex(M, d).smul = «scale»",
 			Simp(
+				Fwd(SupportedComplexDef),
 				Fwd(chain_complex.ComplexModuleDef),
 				Fwd(chain_complex.ComplexAddDef),
 				Fwd(chain_complex.ComplexZeroDef),
@@ -421,7 +437,7 @@ var SupportedCofaces = supportedCofacesThm{family.Add(registry.ProofEntry{
 			}))
 		terms := b.Have(
 			"each degree of the complex is a module",
-			"∀n:num. module_on(R, complex_module(«complex», n))",
+			"∀n:num. module_on(R, complex_module(supported_complex(M, d), n))",
 			Derive(func(c *Argument) {
 				n := c.FixAs[Nat]("n")
 				c.Show(
@@ -436,8 +452,8 @@ var SupportedCofaces = supportedCofacesThm{family.Add(registry.ProofEntry{
 					"i ≤ n + 1",
 				},
 				Conclusion: "module_homomorphism(R, " +
-					"    complex_module(«complex», n), " +
-					"    complex_module(«complex», n + 1), " +
+					"    complex_module(supported_complex(M, d), n), " +
+					"    complex_module(supported_complex(M, d), n + 1), " +
 					"    «lift»(n, i))",
 			},
 			Derive(func(c *Argument) {
@@ -485,13 +501,13 @@ var SupportedCofaces = supportedCofacesThm{family.Add(registry.ProofEntry{
 			Statement{
 				Binders: "∀n:num. ∀u:(num → B).",
 				Hypotheses: []string{
-					"u ∈ «complex».terms(n)",
+					"u ∈ supported_complex(M, d).terms(n)",
 				},
-				Conclusion: "«complex».d(n, u) = " +
-					"module_sum(«complex».add, " +
-					"    «complex».zero, " +
+				Conclusion: "supported_complex(M, d).d(n, u) = " +
+					"module_sum(supported_complex(M, d).add, " +
+					"    supported_complex(M, d).zero, " +
 					"    0 .. n + 1, " +
-					"    λi:num. «complex».smul(alternating_sign(i), «lift»(n, i, u)))",
+					"    λi:num. supported_complex(M, d).smul(alternating_sign(i), «lift»(n, i, u)))",
 			},
 			Derive(func(c *Argument) {
 				n := c.FixAs[Nat]("n")
@@ -501,7 +517,7 @@ var SupportedCofaces = supportedCofacesThm{family.Add(registry.ProofEntry{
 				value := c.Have(
 					"the value at n is a vector of degree n",
 					"u(n) ∈ M(n).carrier",
-					BySets(in))
+					BySets(c.Simplified(in, Fwd(SupportedComplexDef), Fwd(chain_complex.ComplexTermsDef))))
 				faces := c.Have(
 					"its cofaces are vectors of degree n + 1",
 					"∀i:num. i ∈ 0 .. n + 1 ⇒ δ(n, i, u(n)) ∈ M(n + 1).carrier",
@@ -518,7 +534,7 @@ var SupportedCofaces = supportedCofacesThm{family.Add(registry.ProofEntry{
 						Leg(
 							c.TermAs[Fun[Nat, B]]("«embed»(n + 1, d(n, u(n)))"),
 							"the differential puts d(n, u(n)) at n + 1",
-							Simp(Fwd(chain_complex.ComplexDifferentialDef)),
+							Simp(Fwd(SupportedComplexDef), Fwd(chain_complex.ComplexDifferentialDef)),
 							Basic()),
 						Leg(
 							c.TermAs[Fun[Nat, B]]("«embed»(n + 1, "+
@@ -563,7 +579,7 @@ var SupportedCofaces = supportedCofacesThm{family.Add(registry.ProofEntry{
 // their own in each degree, carried on one type.
 var SupportedCofaceComplex = supportedCofaceComplexThm{family.Add(registry.ProofEntry{
 	Name: "SupportedCofaceComplex",
-	Key:  "prop_ef236e87fb95dc2b",
+	Key:  "prop_62c2b927c57935d1",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:ring_ops(A). " +
 			"∀M:(num → module_ops(A, B)). " +
@@ -581,21 +597,9 @@ var SupportedCofaceComplex = supportedCofaceComplexThm{family.Add(registry.Proof
 				"        0 .. n + 1, " +
 				"        λi:num. M(n + 1).smul(alternating_sign(i), δ(n, i, x)))",
 		},
-		Conclusion: "cochain_complex(R, «complex»)",
+		Conclusion: "cochain_complex(R, supported_complex(M, d))",
 		Abbrev: Abbrev{
-			{Name: "carrier", Text: "λn:num. " +
-				"    {u:(num → B) | u(n) ∈ M(n).carrier ∧ (∀j:num. j ≠ n ⇒ u(j) = M(j).zero)}"},
-			{Name: "add", Text: "λu:(num → B). λv:(num → B). λj:num. M(j).add(u(j), v(j))"},
-			{Name: "zero", Text: "λj:num. M(j).zero"},
-			{Name: "neg", Text: "λu:(num → B). λj:num. M(j).neg(u(j))"},
-			{Name: "scale", Text: "λc:A. λu:(num → B). λj:num. M(j).smul(c, u(j))"},
 			{Name: "embed", Text: "λn:num. λv:B. λj:num. COND(j = n, v, M(j).zero)"},
-			{Name: "complex", Text: "pack_complex(«add», " +
-				"    «zero», " +
-				"    «neg», " +
-				"    «scale», " +
-				"    «carrier», " +
-				"    λn:num. λu:(num → B). «embed»(n + 1, d(n, u(n))))"},
 			{Name: "lift", Text: "λn:num. λi:num. λu:(num → B). «embed»(n + 1, δ(n, i, u(n)))"},
 		},
 	}, func(
@@ -616,7 +620,7 @@ var SupportedCofaceComplex = supportedCofaceComplexThm{family.Add(registry.Proof
 			Statement{
 				Binders: "∀n i j:num. ∀u:(num → B).",
 				Hypotheses: []string{
-					"u ∈ «complex».terms(n)",
+					"u ∈ supported_complex(M, d).terms(n)",
 					"i < j",
 					"j ≤ n + 2",
 				},
@@ -629,7 +633,7 @@ var SupportedCofaceComplex = supportedCofaceComplexThm{family.Add(registry.Proof
 				value := c.Have(
 					"the value at n is a vector of degree n",
 					"u(n) ∈ M(n).carrier",
-					BySets(given))
+					BySets(c.Simplified(given, Fwd(SupportedComplexDef), Fwd(chain_complex.ComplexTermsDef))))
 				c.Show(
 					"both sides put the two composites of the identity at n + 2",
 					By(given, value, identities.At(n, i, j, c.TermAs[B]("u(n)"))))
@@ -643,7 +647,7 @@ var SupportedCofaceComplex = supportedCofaceComplexThm{family.Add(registry.Proof
 				lifted[2],
 				AlternatingCofaceComplex.At(
 					R,
-					b.TermAs[ComplexOps[A, Fun[Nat, B]]]("«complex»"),
+					b.TermAs[ComplexOps[A, Fun[Nat, B]]]("supported_complex(M, d)"),
 					b.TermAs[Fun3[Nat, Nat, Fun[Nat, B], Fun[Nat, B]]]("«lift»"))))
 	}),
 })}
@@ -655,7 +659,7 @@ var SupportedCofaceComplex = supportedCofaceComplexThm{family.Add(registry.Proof
 // as a supported complex is cited by its own name.
 var SupportedCofaceCochainMap = supportedCofaceCochainMapThm{family.Add(registry.ProofEntry{
 	Name: "SupportedCofaceCochainMap",
-	Key:  "prop_225c684feac3546a",
+	Key:  "prop_9afdc8aabfe14ce8",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:ring_ops(A). " +
 			"∀M:(num → module_ops(A, B)). " +
@@ -669,8 +673,8 @@ var SupportedCofaceCochainMap = supportedCofaceCochainMapThm{family.Add(registry
 			"∀Q:complex_ops(A, num → B). " +
 			"∀Q':complex_ops(A, num → C).",
 		Hypotheses: []string{
-			"Q = «source»",
-			"Q' = «target»",
+			"Q = supported_complex(M, d)",
+			"Q' = supported_complex(N, e)",
 			"∀n i:num. i ≤ n + 1 ⇒ module_homomorphism(R, M(n), M(n + 1), δ(n, i))",
 			"∀n i:num. i ≤ n + 1 ⇒ module_homomorphism(R, N(n), N(n + 1), ε(n, i))",
 			"∀n:num. module_homomorphism(R, M(n), N(n), φ(n))",
@@ -702,12 +706,6 @@ var SupportedCofaceCochainMap = supportedCofaceCochainMapThm{family.Add(registry
 				"        λu:(num → B). λj:num. M(j).neg(u(j)), " +
 				"        λc:A. λu:(num → B). λj:num. M(j).smul(c, u(j)), " +
 				"        «sourceCarrier»(n))"},
-			{Name: "source", Text: "pack_complex(λu:(num → B). λv:(num → B). λj:num. M(j).add(u(j), v(j)), " +
-				"    λj:num. M(j).zero, " +
-				"    λu:(num → B). λj:num. M(j).neg(u(j)), " +
-				"    λc:A. λu:(num → B). λj:num. M(j).smul(c, u(j)), " +
-				"    «sourceCarrier», " +
-				"    λn:num. λu:(num → B). «sourceEmbed»(n + 1, d(n, u(n))))"},
 			{Name: "sourceLift", Text: "λn:num. λi:num. λu:(num → B). «sourceEmbed»(n + 1, δ(n, i, u(n)))"},
 			{Name: "targetCarrier", Text: "λn:num. " +
 				"    {v:(num → C) | v(n) ∈ N(n).carrier ∧ (∀j:num. j ≠ n ⇒ v(j) = N(j).zero)}"},
@@ -718,12 +716,6 @@ var SupportedCofaceCochainMap = supportedCofaceCochainMapThm{family.Add(registry
 				"        λu:(num → C). λj:num. N(j).neg(u(j)), " +
 				"        λc:A. λu:(num → C). λj:num. N(j).smul(c, u(j)), " +
 				"        «targetCarrier»(n))"},
-			{Name: "target", Text: "pack_complex(λu:(num → C). λv:(num → C). λj:num. N(j).add(u(j), v(j)), " +
-				"    λj:num. N(j).zero, " +
-				"    λu:(num → C). λj:num. N(j).neg(u(j)), " +
-				"    λc:A. λu:(num → C). λj:num. N(j).smul(c, u(j)), " +
-				"    «targetCarrier», " +
-				"    λn:num. λv:(num → C). «targetEmbed»(n + 1, e(n, v(n))))"},
 			{Name: "targetLift", Text: "λn:num. λi:num. λv:(num → C). «targetEmbed»(n + 1, ε(n, i, v(n)))"},
 		},
 	}, func(
@@ -771,7 +763,11 @@ var SupportedCofaceCochainMap = supportedCofaceCochainMapThm{family.Add(registry
 			}))
 		linear := b.Have(
 			"Φ is linear in every degree",
-			"∀n:num. module_homomorphism(R, complex_module(«source», n), complex_module(«target», n), Φ)",
+			"∀n:num. "+
+				"    module_homomorphism(R, "+
+				"        complex_module(supported_complex(M, d), n), "+
+				"        complex_module(supported_complex(N, e), n), "+
+				"        Φ)",
 			Derive(func(c *Argument) {
 				n := c.FixAs[Nat]("n")
 				S := c.TermAs[ModuleOps[A, Fun[Nat, B]]]("«sourceSupported»(n)")
@@ -779,9 +775,10 @@ var SupportedCofaceCochainMap = supportedCofaceCochainMapThm{family.Add(registry
 				read := c.TermAs[Fun[Fun[Nat, B], B]]("λu:(num → B). u(n)")
 				ops := c.Have(
 					"the degrees of the two complexes are the modules of supported cochains",
-					"complex_module(«source», n) = «sourceSupported»(n) ∧ "+
-						"complex_module(«target», n) = «targetSupported»(n)",
+					"complex_module(supported_complex(M, d), n) = «sourceSupported»(n) ∧ "+
+						"complex_module(supported_complex(N, e), n) = «targetSupported»(n)",
 					Simp(
+						Fwd(SupportedComplexDef),
 						Fwd(chain_complex.ComplexModuleDef),
 						Fwd(chain_complex.ComplexAddDef),
 						Fwd(chain_complex.ComplexZeroDef),
@@ -850,7 +847,7 @@ var SupportedCofaceCochainMap = supportedCofaceCochainMapThm{family.Add(registry
 			Statement{
 				Binders: "∀n i:num. ∀u:(num → B).",
 				Hypotheses: []string{
-					"u ∈ «source».terms(n)",
+					"u ∈ supported_complex(M, d).terms(n)",
 					"i ≤ n + 1",
 				},
 				Conclusion: "Φ(«sourceLift»(n, i, u)) = «targetLift»(n, i, Φ(u))",
@@ -862,7 +859,7 @@ var SupportedCofaceCochainMap = supportedCofaceCochainMapThm{family.Add(registry
 				value := c.Have(
 					"the value at n is a vector of degree n",
 					"u(n) ∈ M(n).carrier",
-					BySets(given))
+					BySets(c.Simplified(given, Fwd(SupportedComplexDef), Fwd(chain_complex.ComplexTermsDef))))
 				square := c.Have(
 					"φ commutes with the coface at u(n)",
 					"φ(n + 1, δ(n, i, u(n))) = ε(n, i, φ(n, u(n)))",
@@ -886,8 +883,8 @@ var SupportedCofaceCochainMap = supportedCofaceCochainMapThm{family.Add(registry
 				target[2],
 				CofaceCochainMap.At(
 					R,
-					b.TermAs[ComplexOps[A, Fun[Nat, B]]]("«source»"),
-					b.TermAs[ComplexOps[A, Fun[Nat, C]]]("«target»"),
+					b.TermAs[ComplexOps[A, Fun[Nat, B]]]("supported_complex(M, d)"),
+					b.TermAs[ComplexOps[A, Fun[Nat, C]]]("supported_complex(N, e)"),
 					b.TermAs[Fun3[Nat, Nat, Fun[Nat, B], Fun[Nat, B]]]("«sourceLift»"),
 					b.TermAs[Fun3[Nat, Nat, Fun[Nat, C], Fun[Nat, C]]]("«targetLift»"),
 					b.TermAs[Fun2[Nat, Fun[Nat, B], Fun[Nat, C]]]("λn:num. Φ"))))

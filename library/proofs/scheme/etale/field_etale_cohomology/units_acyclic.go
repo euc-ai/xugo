@@ -301,7 +301,13 @@ var FieldUnitsAcyclic = fieldUnitsAcyclicThm{family.Add(registry.ProofEntry{
 						unitsComplex,
 						galoisIsomorphic,
 						unitsExact,
-						At(cochain_complex.IsomorphicCohomologyExact, intRing, stalkQ, unitsQ, n)))
+						b.Unfolded(
+							GroupPremises(
+								stalkComplex,
+								unitsComplex,
+								galoisIsomorphic,
+								At(cochain_complex.IsomorphicCohomologyExact, intRing, stalkQ, unitsQ, n)),
+							cochain_complex.CochainExactAtDef)))
 				siteIsomorphic := b.Conjuncts(
 					GroupPremises(
 						closed,
@@ -323,7 +329,9 @@ var FieldUnitsAcyclic = fieldUnitsAcyclicThm{family.Add(registry.ProofEntry{
 						sheaf_cohomology.SheafCohomologyDef.At(
 							intRing, etale, points, lifts, pushes, units, restriction, E, n),
 						galois_cohomology.GaloisCohomologyDef.At(intRing, ambient, E, stalk, action, n),
-						At(cochain_complex.IsomorphicCohomologyExact, intRing, godementQ, stalkQ, n)))
+						At(cochain_complex.IsomorphicCohomologyExact, intRing, godementQ, stalkQ, n),
+						cochain_complex.CochainExactAtDef.At(godementQ, n),
+						cochain_complex.CochainExactAtDef.At(stalkQ, n)))
 			}))
 		a.Show(
 			"the Čech cohomology of a covering family is that of the sheaf, which vanishes in positive degrees",
@@ -414,7 +422,9 @@ var FieldUnitsAcyclic = fieldUnitsAcyclicThm{family.Add(registry.ProofEntry{
 						godementComplexes,
 						leray,
 						godementExact,
-						At(cochain_complex.IsomorphicCohomologyExact, intRing, cechQ, godementQ, n)))
+						b.Unfolded(
+							At(cochain_complex.IsomorphicCohomologyExact, intRing, cechQ, godementQ, n),
+							cochain_complex.CochainExactAtDef)))
 			}))
 	}),
 })}

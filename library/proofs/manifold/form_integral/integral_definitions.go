@@ -31,85 +31,70 @@ var chartIntegralDef = chartIntegralDefThm{family.Define(registry.DefEntry{
 
 var integralPartitionDef = integralPartitionDefThm{family.Define(registry.DefEntry{
 	Name:  "integralPartitionDef",
-	Key:   "prop_67254ec4ef841f40",
+	Key:   "prop_28c87103f9f90d72",
 	Const: "manifold_integral_partition",
-	Type: "num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
+	Type: "manifold_ops(A) → " +
 		"set(A) → " +
 		"num → " +
 		"(num → prod(set(A), A → num → real)) → " +
 		"(num → A → real) → " +
 		"bool",
-	Dim:  "n",
 	Deps: []registry.EntryLike{PositiveChartDef},
 	Reading: "The partition is one on an open neighbourhood of K. Each active weight has compact " +
 		"support inside its assigned positive chart. Indices i >= N are unused, and K empty admits N = 0.",
 	Equations: []string{
-		"∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
+		"∀M:manifold_ops(A). " +
 			"∀K:set(A). " +
 			"∀N:num. " +
 			"∀c:(num → prod(set(A), A → num → real)). " +
 			"∀ψ:(num → A → real). " +
-			"    manifold_integral_partition⟨n⟩(T, 𝒜, K, N, c, ψ) ⇔ " +
-			"    manifold_partition_of_unity⟨n⟩(T, 𝒜, K, «positive domains», N, ψ) ∧ " +
+			"    manifold_integral_partition(M, K, N, c, ψ) ⇔ " +
+			"    manifold_partition_of_unity(M, K, «positive domains»(M), N, ψ) ∧ " +
 			"    (∀i:num. " +
 			"        i < N ⇒ " +
-			"        positive_manifold_chart⟨n⟩(T, 𝒜, c(i)) ∧ function_support(T, &0, ψ(i)) ⊆ fst(c(i)))",
+			"        positive_manifold_chart(M, c(i)) ∧ function_support(M.topology, &0, ψ(i)) ⊆ fst(c(i)))",
 	},
 })}
 
 var HasIntegralDef = hasIntegralDefThm{family.Define(registry.DefEntry{
 	Name:  "HasIntegralDef",
-	Key:   "prop_18dda0a647cc4cb4",
+	Key:   "prop_2f1905d9a45f6db7",
 	Const: "has_manifold_form_integral",
-	Type: "num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
+	Type: "manifold_ops(A) → " +
 		"(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real) → " +
 		"real → " +
 		"bool",
-	Dim:  "n",
-	Deps: []registry.EntryLike{OrientedManifoldDef, integralPartitionDef, chartIntegralDef},
+	Deps: []registry.EntryLike{OrientedManifoldOn, integralPartitionDef, chartIntegralDef},
 	Reading: "An integral value is witnessed by one finite positive-chart partition " +
 		"of the compact support. Existence and independence of this witness are separate " +
 		"cards; the definition does not quantify over an empty collection of decompositions.",
 	Equations: []string{
-		"∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
+		"∀M:manifold_ops(A). " +
 			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
 			"∀I:real. " +
-			"    has_manifold_form_integral⟨n⟩(T, 𝒜, ω, I) ⇔ " +
-			"    oriented_manifold⟨n⟩(T, 𝒜) ∧ " +
-			"    manifold_form_on⟨n⟩(T, 𝒜, n, ω) ∧ " +
-			"    compact_in(T, manifold_form_support⟨n⟩(T, 𝒜, ω)) ∧ " +
+			"    has_manifold_form_integral(M, ω, I) ⇔ " +
+			"    oriented_manifold_on(M) ∧ " +
+			"    manifold_form_on(M, M.dim, ω) ∧ " +
+			"    compact_in(M.topology, manifold_form_support(M, ω)) ∧ " +
 			"    (∃N:num. ∃c:(num → prod(set(A), A → num → real)). ∃ψ:(num → A → real). " +
-			"        manifold_integral_partition⟨n⟩(T, 𝒜, manifold_form_support⟨n⟩(T, 𝒜, ω), N, c, ψ) ∧ " +
-			"        I = Σ_{i<N} manifold_chart_integral⟨n⟩(c(i), manifold_form_weight⟨n⟩(T, 𝒜, ψ(i), ω)))",
+			"        manifold_integral_partition(M, manifold_form_support(M, ω), N, c, ψ) ∧ " +
+			"        I = Σ_{i<N} manifold_chart_integral⟨M.dim⟩(c(i), manifold_form_weight(M, ψ(i), ω)))",
 	},
 })}
 
 var IntegralDef = integralDefThm{family.Define(registry.DefEntry{
 	Name:  "IntegralDef",
-	Key:   "prop_3d530a805ed75076",
+	Key:   "prop_66d60fbafb5b1a34",
 	Const: "manifold_form_integral",
-	Type: "num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
+	Type: "manifold_ops(A) → " +
 		"(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real) → " +
 		"real",
-	Dim:  "n",
 	Deps: []registry.EntryLike{HasIntegralDef},
 	Reading: "The epsilon operator is characterized only for compactly supported top-degree forms " +
 		"on an oriented manifold. For other inputs no integral value or convergence claim is asserted.",
 	Equations: []string{
-		"∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
+		"∀M:manifold_ops(A). " +
 			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-			"    manifold_form_integral⟨n⟩(T, 𝒜, ω) = εI:real. has_manifold_form_integral⟨n⟩(T, 𝒜, ω, I)",
+			"    manifold_form_integral(M, ω) = εI:real. has_manifold_form_integral(M, ω, I)",
 	},
 })}

@@ -1,27 +1,33 @@
-// Compactness supplies the geometric retraction for homogeneous bases and self-product Künneth.
+// Compactness supplies a finite smooth good cover for homogeneous bases,
+// the Künneth comparison, and self-product external-product spanning.
 
 package de_rham_kunneth
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/cochain_complex"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/linear_independence"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/submodule"
+	"github.com/euc-ai/xugo/library/proofs/manifold/de_rham"
 	"github.com/euc-ai/xugo/library/proofs/manifold/de_rham_cover"
-	"github.com/euc-ai/xugo/library/proofs/manifold/manifold_embedding"
+	"github.com/euc-ai/xugo/library/proofs/manifold/de_rham_product"
+	"github.com/euc-ai/xugo/library/proofs/manifold/good_cover"
+	"github.com/euc-ai/xugo/library/proofs/manifold/smooth_manifold"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
 var CompactManifoldHomogeneousBasis = compactManifoldHomogeneousBasisThm{family.Add(registry.ProofEntry{
 	Name: "CompactManifoldHomogeneousBasis",
-	Key:  "prop_2c96b8aaa81ce666",
+	Key:  "prop_365e9483f5b9e361",
 	Deps: []registry.EntryLike{de_rham_cover.CompactManifoldFiniteCohomology, HomogeneousBasisExists},
 	Build: family.Card(Statement{
-		Binders: "∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)).",
+		Binders: "∀M:smooth_manifold_on(A).",
 		Hypotheses: []string{
-			"smooth_manifold⟨n⟩(T, 𝒜)",
-			"compact_in(T, ⋃T)",
+			"compact_in(M.topology, ⋃M.topology)",
 		},
 		Conclusion: "∃E:set(prod(num, " +
 			"            set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real))). " +
-			"    de_rham_homogeneous_basis⟨n⟩(T, 𝒜, E)",
+			"    de_rham_homogeneous_basis(M, E)",
 	},
 		"Apply CompactManifoldFiniteCohomology in every degree and then HomogeneousBasisExists. "+
 			"The vanishing above the manifold dimension makes the degree-tagged union finite."),
@@ -29,62 +35,69 @@ var CompactManifoldHomogeneousBasis = compactManifoldHomogeneousBasisThm{family.
 
 var CompactManifoldKunnethComparison = compactManifoldKunnethComparisonThm{family.Add(registry.ProofEntry{
 	Name: "CompactManifoldKunnethComparison",
-	Key:  "prop_bc6dd08f9c82cf01",
+	Key:  "prop_851cc25fc5c118b5",
 	Reading: "Only the first factor is assumed compact. The second factor can be any smooth " +
 		"manifold with the supplied finite homogeneous cohomology basis, including the empty one.",
 	Deps: []registry.EntryLike{
-		manifold_embedding.CompactEuclideanRetract,
-		CompactEuclideanRetractKunneth,
+		good_cover.CountableSmoothGoodCover,
+		GoodCoverKunneth,
+		KunnethNaturality,
+		smooth_manifold.OpenSubmanifold,
+		smooth_manifold.WholeOpenSubmanifoldAtlas,
+		smooth_manifold.CompatibleAtlasInvariant,
+		smooth_manifold.SmoothMapIdentity,
+		de_rham.Complex,
+		de_rham.PullbackCochain,
+		cochain_complex.CohomologyMapIdentity,
+		cochain_complex.CohomologyMapCompose,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n m k:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀S:set(set(B)). " +
-			"∀ℬ:set(prod(set(B), B → num → real)). " +
+		Binders: "∀M:smooth_manifold_on(A). " +
+			"∀N:smooth_manifold_on(B). " +
+			"∀k:num. " +
 			"∀E:set(prod(num, set(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real))).",
 		Hypotheses: []string{
-			"smooth_manifold⟨n⟩(T, 𝒜)",
-			"compact_in(T, ⋃T)",
-			"de_rham_homogeneous_basis⟨m⟩(S, ℬ, E)",
+			"compact_in(M.topology, ⋃M.topology)",
+			"de_rham_homogeneous_basis(N, E)",
 		},
 		Conclusion: "module_isomorphism(real_ring, " +
-			"    de_rham_kunneth_module⟨n⟩(T, 𝒜, k, E), " +
-			"    de_rham_cohomology_module⟨n + m⟩(product_topology(T, S), " +
-			"        smooth_product_atlas⟨n, m⟩(𝒜, ℬ), " +
-			"        k), " +
-			"    de_rham_kunneth_map⟨n, m⟩(T, 𝒜, S, ℬ, k, E))",
+			"    de_rham_kunneth_module(M, k, E), " +
+			"    de_rham_cohomology_module(product_manifold(M, N), k), " +
+			"    de_rham_kunneth_map(M, N, k, E))",
 	},
-		"Choose the first factor’s Euclidean neighbourhood retraction with "+
-			"CompactEuclideanRetract. CompactEuclideanRetractKunneth then "+
-			"applies to that data and the supplied basis of the second factor."),
+		"CountableSmoothGoodCover for the trivial cover {⋃M.topology} extracts a finite smooth "+
+			"good cover 𝒮 of ⋃M.topology, and GoodCoverKunneth gives the comparison isomorphism on "+
+			"open_submanifold(M, ⋃M.topology). Because open_submanifold(M, ⋃M.topology) has the "+
+			"same topology and compatible charts as M (WholeOpenSubmanifoldAtlas, "+
+			"CompatibleAtlasInvariant), its de Rham complex and product with N coincide with those "+
+			"of M via smooth identity maps and KunnethNaturality."),
 })}
 
 var CompactManifoldKunneth = compactManifoldKunnethThm{family.Add(registry.ProofEntry{
 	Name: "CompactManifoldKunneth",
-	Key:  "prop_a40df6d04203cd5c",
+	Key:  "prop_c4ac860ed85c956f",
 	Reading: "The span denotes finite linear combinations, so this is the finite-product " +
 		"expansion of every self-product class. Both factor degrees are explicit nonnegative " +
-		"numbers summing to k. No orientation, connectedness or supplied embedding is " +
-		"required. A spanning product is the class of a wedge of projection pullbacks of " +
-		"closed representatives of its factors, by ExternalProductClass and ClassRepresentative.",
+		"numbers summing to k. No orientation, connectedness or supplied embedding is required. A " +
+		"spanning product is the class of a wedge of projection pullbacks of closed " +
+		"representatives of its factors, by ExternalProductClass and CohomologyClassRepresentative.",
 	Deps: []registry.EntryLike{
-		manifold_embedding.CompactEuclideanRetract,
-		CompactEuclideanRetractSelfProductSpan,
+		CompactManifoldHomogeneousBasis,
+		CompactManifoldKunnethComparison,
+		KunnethMapDef,
+		de_rham_product.ExternalProductBilinear,
+		submodule.SpanSubmodule,
+		submodule.SubmoduleModuleSum,
+		linear_independence.SpanCombinations,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n k:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)).",
+		Binders: "∀M:smooth_manifold_on(A). ∀k:num.",
 		Hypotheses: []string{
-			"smooth_manifold⟨n⟩(T, 𝒜)",
-			"compact_in(T, ⋃T)",
+			"compact_in(M.topology, ⋃M.topology)",
 		},
-		Conclusion: "de_rham_cohomology_module⟨n + n⟩(product_topology(T, T), " +
-			"    smooth_product_atlas⟨n, n⟩(𝒜, 𝒜), " +
-			"    k).carrier = " +
+		Conclusion: "de_rham_cohomology_module(product_manifold(M, M), k).carrier = " +
 			"module_span(real_ring, " +
-			"    de_rham_cohomology_module⟨n + n⟩(product_topology(T, T), " +
-			"        smooth_product_atlas⟨n, n⟩(𝒜, 𝒜), " +
-			"        k), " +
+			"    de_rham_cohomology_module(product_manifold(M, M), k), " +
 			"    {z:set(prod(set(prod(A, A)), prod(A, A) → num → real) → " +
 			"            (num → real) → " +
 			"            (num → num → real) → " +
@@ -92,10 +105,12 @@ var CompactManifoldKunneth = compactManifoldKunnethThm{family.Add(registry.Proof
 			"        ∃p q:num. " +
 			"        ∃s t:set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
 			"            p + q = k ∧ " +
-			"            s ∈ de_rham_cohomology_module⟨n⟩(T, 𝒜, p).carrier ∧ " +
-			"            t ∈ de_rham_cohomology_module⟨n⟩(T, 𝒜, q).carrier ∧ " +
-			"            z = de_rham_external_product⟨n, n⟩(T, 𝒜, T, 𝒜, p, q, s, t)})",
+			"            s ∈ de_rham_cohomology_module(M, p).carrier ∧ " +
+			"            t ∈ de_rham_cohomology_module(M, q).carrier ∧ " +
+			"            z = de_rham_external_product(M, M, p, q, s, t)})",
 	},
-		"Choose the Euclidean neighbourhood retraction with CompactEuclideanRetract "+
-			"and apply CompactEuclideanRetractSelfProductSpan to it."),
+		"CompactManifoldHomogeneousBasis supplies a finite homogeneous basis E of M. Surjectivity "+
+			"of CompactManifoldKunnethComparison writes each self-product class as a finite sum of "+
+			"external products, hence in the indicated span. Conversely, ExternalProductBilinear puts "+
+			"every generator in the target carrier, which is a submodule and contains its span."),
 })}

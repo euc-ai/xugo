@@ -26,6 +26,20 @@ type (
 	Complex = complex_field.Complex
 )
 
+// Z is the statement letter this family's statements bind beyond
+// the shared A–E: the phantom of the HOL type variable :Z, declared
+// here for every proof file of the family.
+type Z struct{}
+
+func (Z) Reify() HolType { return MakeVarType("Z") }
+
+// The record fields' projection equations, each under the name its
+// field registers: what a Deps list, a Simp rule and a cite spell.
+var (
+	ProjectionBundleMatrixDef = projectionBundleMatrixDefThm{ProjectionBundleOpsData.Fields[1]}
+	ProjectionBundleSizeDef   = projectionBundleSizeDefThm{ProjectionBundleOpsData.Fields[0]}
+)
+
 type homotopicPullbacksThm struct{ entry *registry.ProofEntry }
 
 func (th homotopicPullbacksThm) Entry() *registry.ProofEntry { return th.entry }
@@ -38,7 +52,7 @@ func (th homotopicPullbacksThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th homotopicPullbacksThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], f, g Typed[Fun[Type0, Type1]], P Typed[Prod[Nat, Fun3[Type1, Nat, Nat, Complex]]]) Fact {
+func (th homotopicPullbacksThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], f, g Typed[Fun[Type0, Type1]], P Typed[ProjectionBundleOps[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, S, f, g, P)
 }
 
@@ -53,7 +67,7 @@ func (th homotopicPullbacksThm) Read[S interface {
 	return homotopicPullbacksReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th homotopicPullbacksReading[Car0]) At[Type0, Type1 TypePhantom](S Typed[Set[Set[Type1]]], f, g Typed[Fun[Type0, Type1]], P Typed[Prod[Nat, Fun3[Type1, Nat, Nat, Complex]]]) Fact {
+func (th homotopicPullbacksReading[Car0]) At[Type0, Type1 TypePhantom](S Typed[Set[Set[Type1]]], f, g Typed[Fun[Type0, Type1]], P Typed[ProjectionBundleOps[Type1]]) Fact {
 	return th.fact.At(S, f, g, P)
 }
 
@@ -73,7 +87,7 @@ func (th inverseDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th inverseDefThm) At[Type0 TypePhantom](K Typed[Set[Type0]], P, Q Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]], U, V Typed[Fun3[Type0, Nat, Nat, Complex]]) Fact {
+func (th inverseDefThm) At[Type0 TypePhantom](K Typed[Set[Type0]], P, Q Typed[ProjectionBundleOps[Type0]], U, V Typed[Fun3[Type0, Nat, Nat, Complex]]) Fact {
 	return th.Inst[Type0]().At(K, P, Q, U, V)
 }
 
@@ -93,7 +107,7 @@ func (th isomorphicDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th isomorphicDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], P, Q Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]]) Fact {
+func (th isomorphicDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], P, Q Typed[ProjectionBundleOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, P, Q)
 }
 
@@ -109,7 +123,7 @@ func (th isomorphismEquivalenceThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th isomorphismEquivalenceThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], P, Q, R Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]]) Fact {
+func (th isomorphismEquivalenceThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], P, Q, R Typed[ProjectionBundleOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, P, Q, R)
 }
 
@@ -121,7 +135,7 @@ func (th isomorphismEquivalenceThm) Read(instance any) isomorphismEquivalenceRea
 	return isomorphismEquivalenceReading{fact: Read(th.entry, instance)}
 }
 
-func (th isomorphismEquivalenceReading) At[Type0 TypePhantom](Q, R Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]]) Fact {
+func (th isomorphismEquivalenceReading) At[Type0 TypePhantom](Q, R Typed[ProjectionBundleOps[Type0]]) Fact {
 	return th.fact.At(Q, R)
 }
 
@@ -139,8 +153,24 @@ func (th mapDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th mapDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], P, Q Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]], U Typed[Fun3[Type0, Nat, Nat, Complex]]) Fact {
+func (th mapDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], P, Q Typed[ProjectionBundleOps[Type0]], U Typed[Fun3[Type0, Nat, Nat, Complex]]) Fact {
 	return th.Inst[Type0]().At(T, P, Q, U)
+}
+
+type mkProjectionBundleInjectiveThm struct{ entry *registry.ProofEntry }
+
+func (th mkProjectionBundleInjectiveThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th mkProjectionBundleInjectiveThm) DepName() string { return th.entry.Name }
+
+func (th mkProjectionBundleInjectiveThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th mkProjectionBundleInjectiveThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th mkProjectionBundleInjectiveThm) At[Type0 TypePhantom](a0 Typed[Nat], a1 Typed[Fun3[Type0, Nat, Nat, Complex]], a0_ Typed[Nat], a1_ Typed[Fun3[Type0, Nat, Nat, Complex]]) Fact {
+	return th.Inst[Type0]().At(a0, a1, a0_, a1_)
 }
 
 type pointIsomorphicIffRankThm struct{ entry *registry.ProofEntry }
@@ -155,7 +185,7 @@ func (th pointIsomorphicIffRankThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pointIsomorphicIffRankThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], x Typed[Type0], P, Q Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]]) Fact {
+func (th pointIsomorphicIffRankThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], x Typed[Type0], P, Q Typed[ProjectionBundleOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, x, P, Q)
 }
 
@@ -167,8 +197,96 @@ func (th pointIsomorphicIffRankThm) Read(instance any) pointIsomorphicIffRankRea
 	return pointIsomorphicIffRankReading{fact: Read(th.entry, instance)}
 }
 
-func (th pointIsomorphicIffRankReading) At[Type0 TypePhantom](x Typed[Type0], Q Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]]) Fact {
+func (th pointIsomorphicIffRankReading) At[Type0 TypePhantom](x Typed[Type0], Q Typed[ProjectionBundleOps[Type0]]) Fact {
 	return th.fact.At(x, Q)
+}
+
+type projectionBundleMatrixDefThm struct{ entry *registry.ProofEntry }
+
+func (th projectionBundleMatrixDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th projectionBundleMatrixDefThm) DepName() string { return th.entry.Name }
+
+func (th projectionBundleMatrixDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th projectionBundleMatrixDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th projectionBundleMatrixDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th projectionBundleMatrixDefThm) At[Type0 TypePhantom](a Typed[Nat], b Typed[Fun3[Type0, Nat, Nat, Complex]]) Fact {
+	return th.Inst[Type0]().At(a, b)
+}
+
+type projectionBundleOpsEqThm struct{ entry *registry.ProofEntry }
+
+func (th projectionBundleOpsEqThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th projectionBundleOpsEqThm) DepName() string { return th.entry.Name }
+
+func (th projectionBundleOpsEqThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th projectionBundleOpsEqThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th projectionBundleOpsEqThm) At[Type0 TypePhantom](u, v Typed[ProjectionBundleOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(u, v)
+}
+
+type projectionBundleOpsInductionThm struct{ entry *registry.ProofEntry }
+
+func (th projectionBundleOpsInductionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th projectionBundleOpsInductionThm) DepName() string { return th.entry.Name }
+
+func (th projectionBundleOpsInductionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th projectionBundleOpsInductionThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th projectionBundleOpsInductionThm) At[Type0 TypePhantom](P Typed[Set[ProjectionBundleOps[Type0]]], x Typed[ProjectionBundleOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(P, x)
+}
+
+type projectionBundleOpsRecursionThm struct{ entry *registry.ProofEntry }
+
+func (th projectionBundleOpsRecursionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th projectionBundleOpsRecursionThm) DepName() string { return th.entry.Name }
+
+func (th projectionBundleOpsRecursionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th projectionBundleOpsRecursionThm) Inst(bindA, bindZ TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindZ)
+}
+
+func (th projectionBundleOpsRecursionThm) At[Type0, Type1 TypePhantom](mk_projection_bundle_ Typed[Fun2[Nat, Fun3[Type0, Nat, Nat, Complex], Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindZ[Type1]()).At(mk_projection_bundle_)
+}
+
+type projectionBundleSizeDefThm struct{ entry *registry.ProofEntry }
+
+func (th projectionBundleSizeDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th projectionBundleSizeDefThm) DepName() string { return th.entry.Name }
+
+func (th projectionBundleSizeDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th projectionBundleSizeDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th projectionBundleSizeDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th projectionBundleSizeDefThm) At[Type0 TypePhantom](a Typed[Nat], b Typed[Fun3[Type0, Nat, Nat, Complex]]) Fact {
+	return th.Inst[Type0]().At(a, b)
 }
 
 type projectionDefThm struct{ entry *registry.ProofEntry }
@@ -187,7 +305,7 @@ func (th projectionDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th projectionDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], P Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]]) Fact {
+func (th projectionDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], P Typed[ProjectionBundleOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, P)
 }
 
@@ -203,7 +321,7 @@ func (th projectionsCloseIsomorphicThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th projectionsCloseIsomorphicThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], P, Q Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]]) Fact {
+func (th projectionsCloseIsomorphicThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], P, Q Typed[ProjectionBundleOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, P, Q)
 }
 
@@ -215,7 +333,7 @@ func (th projectionsCloseIsomorphicThm) Read(instance any) projectionsCloseIsomo
 	return projectionsCloseIsomorphicReading{fact: Read(th.entry, instance)}
 }
 
-func (th projectionsCloseIsomorphicReading) At[Type0 TypePhantom](Q Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]]) Fact {
+func (th projectionsCloseIsomorphicReading) At[Type0 TypePhantom](Q Typed[ProjectionBundleOps[Type0]]) Fact {
 	return th.fact.At(Q)
 }
 
@@ -231,7 +349,7 @@ func (th pullbackBundleThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th pullbackBundleThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], f Typed[Fun[Type0, Type1]], P Typed[Prod[Nat, Fun3[Type1, Nat, Nat, Complex]]]) Fact {
+func (th pullbackBundleThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], f Typed[Fun[Type0, Type1]], P Typed[ProjectionBundleOps[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, S, f, P)
 }
 
@@ -246,7 +364,7 @@ func (th pullbackBundleThm) Read[S interface {
 	return pullbackBundleReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th pullbackBundleReading[Car0]) At[Type0, Type1 TypePhantom](S Typed[Set[Set[Type1]]], f Typed[Fun[Type0, Type1]], P Typed[Prod[Nat, Fun3[Type1, Nat, Nat, Complex]]]) Fact {
+func (th pullbackBundleReading[Car0]) At[Type0, Type1 TypePhantom](S Typed[Set[Set[Type1]]], f Typed[Fun[Type0, Type1]], P Typed[ProjectionBundleOps[Type1]]) Fact {
 	return th.fact.At(S, f, P)
 }
 
@@ -266,7 +384,7 @@ func (th pullbackDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th pullbackDefThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], f Typed[Fun[Type0, Type1]], P Typed[Prod[Nat, Fun3[Type1, Nat, Nat, Complex]]]) Fact {
+func (th pullbackDefThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], f Typed[Fun[Type0, Type1]], P Typed[ProjectionBundleOps[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, f, P)
 }
 
@@ -284,7 +402,7 @@ func (th rankDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th rankDefThm) At[Type0 TypePhantom](P Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]], x Typed[Type0]) Fact {
+func (th rankDefThm) At[Type0 TypePhantom](P Typed[ProjectionBundleOps[Type0]], x Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(P, x)
 }
 
@@ -300,7 +418,7 @@ func (th rankTraceThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th rankTraceThm) At[Type0 TypePhantom](P Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]], x Typed[Type0]) Fact {
+func (th rankTraceThm) At[Type0 TypePhantom](P Typed[ProjectionBundleOps[Type0]], x Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(P, x)
 }
 
@@ -316,7 +434,7 @@ func (th sumBundleThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th sumBundleThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], P, Q Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]]) Fact {
+func (th sumBundleThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], P, Q Typed[ProjectionBundleOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, P, Q)
 }
 
@@ -328,7 +446,7 @@ func (th sumBundleThm) Read(instance any) sumBundleReading {
 	return sumBundleReading{fact: Read(th.entry, instance)}
 }
 
-func (th sumBundleReading) At[Type0 TypePhantom](Q Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]]) Fact {
+func (th sumBundleReading) At[Type0 TypePhantom](Q Typed[ProjectionBundleOps[Type0]]) Fact {
 	return th.fact.At(Q)
 }
 
@@ -346,7 +464,7 @@ func (th sumDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th sumDefThm) At[Type0 TypePhantom](P, Q Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]]) Fact {
+func (th sumDefThm) At[Type0 TypePhantom](P, Q Typed[ProjectionBundleOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(P, Q)
 }
 
@@ -362,7 +480,7 @@ func (th sumIsomorphismThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th sumIsomorphismThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], P, Q, R, S Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]]) Fact {
+func (th sumIsomorphismThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], P, Q, R, S Typed[ProjectionBundleOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, P, Q, R, S)
 }
 
@@ -374,7 +492,7 @@ func (th sumIsomorphismThm) Read(instance any) sumIsomorphismReading {
 	return sumIsomorphismReading{fact: Read(th.entry, instance)}
 }
 
-func (th sumIsomorphismReading) At[Type0 TypePhantom](R, S Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]]) Fact {
+func (th sumIsomorphismReading) At[Type0 TypePhantom](R, S Typed[ProjectionBundleOps[Type0]]) Fact {
 	return th.fact.At(R, S)
 }
 
@@ -390,7 +508,7 @@ func (th tensorBundleThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th tensorBundleThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], P, Q Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]]) Fact {
+func (th tensorBundleThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], P, Q Typed[ProjectionBundleOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, P, Q)
 }
 
@@ -402,7 +520,7 @@ func (th tensorBundleThm) Read(instance any) tensorBundleReading {
 	return tensorBundleReading{fact: Read(th.entry, instance)}
 }
 
-func (th tensorBundleReading) At[Type0 TypePhantom](Q Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]]) Fact {
+func (th tensorBundleReading) At[Type0 TypePhantom](Q Typed[ProjectionBundleOps[Type0]]) Fact {
 	return th.fact.At(Q)
 }
 
@@ -422,7 +540,7 @@ func (th tensorDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th tensorDefThm) At[Type0 TypePhantom](P, Q Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]]) Fact {
+func (th tensorDefThm) At[Type0 TypePhantom](P, Q Typed[ProjectionBundleOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(P, Q)
 }
 
@@ -438,7 +556,7 @@ func (th tensorIsomorphismThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th tensorIsomorphismThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], P, Q, R, S Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]]) Fact {
+func (th tensorIsomorphismThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], P, Q, R, S Typed[ProjectionBundleOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, P, Q, R, S)
 }
 
@@ -450,7 +568,7 @@ func (th tensorIsomorphismThm) Read(instance any) tensorIsomorphismReading {
 	return tensorIsomorphismReading{fact: Read(th.entry, instance)}
 }
 
-func (th tensorIsomorphismReading) At[Type0 TypePhantom](R, S Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]]) Fact {
+func (th tensorIsomorphismReading) At[Type0 TypePhantom](R, S Typed[ProjectionBundleOps[Type0]]) Fact {
 	return th.fact.At(R, S)
 }
 
@@ -470,7 +588,7 @@ func (th totalSpaceDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th totalSpaceDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], P Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]]) Fact {
+func (th totalSpaceDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], P Typed[ProjectionBundleOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, P)
 }
 
@@ -486,7 +604,7 @@ func (th totalSpaceLocallyCompactThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th totalSpaceLocallyCompactThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], P Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]]) Fact {
+func (th totalSpaceLocallyCompactThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], P Typed[ProjectionBundleOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, P)
 }
 
@@ -514,7 +632,7 @@ func (th totalTopologyDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th totalTopologyDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], P Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]]) Fact {
+func (th totalTopologyDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], P Typed[ProjectionBundleOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, P)
 }
 

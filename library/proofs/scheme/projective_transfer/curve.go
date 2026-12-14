@@ -228,7 +228,7 @@ var CarriedSmoothCurve = carriedSmoothCurveThm{family.Add(registry.ProofEntry{
 				"the carried equations have the Hilbert function of E",
 				"∀d:num. "+
 					"    projective_hilbert_function(field_ring(N), image(ι, k), n, image(«carried», E), d) = "+
-					"    projective_hilbert_function(field_ring(M), k, n, E, d)",
+					"    «hilbert»(d)",
 				By(M, N, hom, subK, equationsOverK, CarriedHilbertFunction.At(fieldM, fieldN, ι, k, n, E)))
 			linearGrowth := a.Have(
 				"so one genus, degree and bound serve both Hilbert functions",
@@ -239,9 +239,7 @@ var CarriedSmoothCurve = carriedSmoothCurveThm{family.Add(registry.ProofEntry{
 					"        projective_hilbert_function(field_ring(N), image(ι, k), n, image(«carried», E), d) + "+
 					"        g = "+
 					"        e * d + 1)) ⇔ "+
-					"(∃g e b:num. "+
-					"    0 < e ∧ "+
-					"    (∀d:num. b ≤ d ⇒ projective_hilbert_function(field_ring(M), k, n, E, d) + g = e * d + 1))",
+					"(∃g e b:num. 0 < e ∧ (∀d:num. b ≤ d ⇒ «hilbert»(d) + g = e * d + 1))",
 				Simp(Fwd(hilbert)),
 				Refl())
 			equationsOverM := a.Have(
@@ -265,7 +263,7 @@ var CarriedSmoothCurve = carriedSmoothCurveThm{family.Add(registry.ProofEntry{
 					"        N.carrier, "+
 					"        n, "+
 					"        image(«carried», E))) ⇔ "+
-					"(∃x:(num → A). x ∈ projective_equation_points(field_ring(M), k, M.carrier, n, E))",
+					"(∃x:(num → A). x ∈ «equationPoints»)",
 				By(
 					M,
 					N,
@@ -288,7 +286,7 @@ var CarriedSmoothCurve = carriedSmoothCurveThm{family.Add(registry.ProofEntry{
 					"    1 = "+
 					"    n) ⇔ "+
 					"(∀x:(num → A). "+
-					"    x ∈ projective_equation_points(field_ring(M), k, M.carrier, n, E) ⇒ "+
+					"    x ∈ «equationPoints» ⇒ "+
 					"    module_dim(field_ring(M), "+
 					"        restrict_module(«space», module_span(field_ring(M), «space», «gradients»(x, E)))) + "+
 					"    1 = "+

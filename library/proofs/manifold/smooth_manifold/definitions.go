@@ -4,6 +4,7 @@
 package smooth_manifold
 
 import (
+	. "github.com/euc-ai/xugo/library/authoring"
 	_ "github.com/euc-ai/xugo/library/proofs/sets/functions"
 	_ "github.com/euc-ai/xugo/library/proofs/topology/continuous"
 	_ "github.com/euc-ai/xugo/library/proofs/topology/countability"
@@ -28,11 +29,80 @@ var ChartDef = chartDefThm{family.Define(registry.DefEntry{
 			"    manifold_chart⟨n⟩(T, c) ⇔ " +
 			"    is_topology(T) ∧ " +
 			"    fst(c) ∈ T ∧ " +
-			"    image(snd(c), fst(c)) ∈ euclidean_topology(n) ∧ " +
+			"    «chart image»(c) ∈ euclidean_topology(n) ∧ " +
 			"    homeomorphic_map(subtopology(T, fst(c)), " +
-			"        subtopology(euclidean_topology(n), image(snd(c), fst(c))), " +
+			"        subtopology(euclidean_topology(n), «chart image»(c)), " +
 			"        snd(c))",
 	},
+})}
+
+// ChartDomainOpen — the domain of a chart is open.
+var ChartDomainOpen = chartDomainOpenThm{family.Add(registry.ProofEntry{
+	Name: "ChartDomainOpen",
+	Key:  "prop_db7ca67697104523",
+	Build: family.Theorem(Statement{
+		Binders:    "∀n:num. ∀T:set(set(A)). ∀c:prod(set(A), A → num → real).",
+		Hypotheses: []string{"manifold_chart⟨n⟩(T, c)"},
+		Conclusion: "fst(c) ∈ T",
+	},
+		func(
+			a *Argument,
+			n *Expr[Nat],
+			T *Expr[Set[Set[A]]],
+			c *Expr[Prod[Set[A], Fun2[A, Nat, Real]]],
+			chart Fact,
+		) {
+			a.Show(
+				"a chart's domain is open",
+				By(chart, ChartDef.At(n, T, c)))
+		}),
+})}
+
+// ChartImageOpen — the coordinate image of a chart is Euclidean open.
+var ChartImageOpen = chartImageOpenThm{family.Add(registry.ProofEntry{
+	Name: "ChartImageOpen",
+	Key:  "prop_f659bf9c9577d46f",
+	Build: family.Theorem(Statement{
+		Binders:    "∀n:num. ∀T:set(set(A)). ∀c:prod(set(A), A → num → real).",
+		Hypotheses: []string{"manifold_chart⟨n⟩(T, c)"},
+		Conclusion: "«chart image»(c) ∈ euclidean_topology(n)",
+	},
+		func(
+			a *Argument,
+			n *Expr[Nat],
+			T *Expr[Set[Set[A]]],
+			c *Expr[Prod[Set[A], Fun2[A, Nat, Real]]],
+			chart Fact,
+		) {
+			a.Show(
+				"a chart's image is open",
+				By(chart, ChartDef.At(n, T, c)))
+		}),
+})}
+
+// ChartHomeomorphism — a chart maps its domain homeomorphically onto its
+// coordinate image, each with the subspace topology.
+var ChartHomeomorphism = chartHomeomorphismThm{family.Add(registry.ProofEntry{
+	Name: "ChartHomeomorphism",
+	Key:  "prop_6911535bfe3b089e",
+	Build: family.Theorem(Statement{
+		Binders:    "∀n:num. ∀T:set(set(A)). ∀c:prod(set(A), A → num → real).",
+		Hypotheses: []string{"manifold_chart⟨n⟩(T, c)"},
+		Conclusion: "homeomorphic_map(subtopology(T, fst(c)), " +
+			"    subtopology(euclidean_topology(n), «chart image»(c)), " +
+			"    snd(c))",
+	},
+		func(
+			a *Argument,
+			n *Expr[Nat],
+			T *Expr[Set[Set[A]]],
+			c *Expr[Prod[Set[A], Fun2[A, Nat, Real]]],
+			chart Fact,
+		) {
+			a.Show(
+				"a chart is a homeomorphism onto its image",
+				By(chart, ChartDef.At(n, T, c)))
+		}),
 })}
 
 // AtlasDef — a covering family of charts with smooth transitions.
@@ -56,79 +126,108 @@ var AtlasDef = atlasDefThm{family.Define(registry.DefEntry{
 	},
 })}
 
-// CompatibleChartDef — a chart whose transitions with the atlas are
+// CompatibleChartDef — a chart whose transitions with the atlas of M are
 // smooth in both directions.
 var CompatibleChartDef = compatibleChartDefThm{family.Define(registry.DefEntry{
 	Name:  "CompatibleChartDef",
-	Key:   "prop_5a512504f6a0f60b",
+	Key:   "prop_fd1a652fbd6befc6",
 	Const: "compatible_chart",
-	Type: "num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
-		"prod(set(A), A → num → real) → " +
-		"bool",
-	Dim:  "n",
-	Deps: []registry.EntryLike{ChartDef},
+	Type:  "manifold_ops(A) → prod(set(A), A → num → real) → bool",
+	Deps: []registry.EntryLike{
+		ChartDef,
+		ManifoldOpsData.Fields[0],
+		ManifoldOpsData.Fields[1],
+		ManifoldOpsData.Fields[2],
+	},
 	Equations: []string{
-		"∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)). ∀c:prod(set(A), A → num → real). " +
-			"    compatible_chart⟨n⟩(T, 𝒜, c) ⇔ " +
-			"    manifold_chart⟨n⟩(T, c) ∧ " +
+		"∀M:manifold_ops(A). ∀c:prod(set(A), A → num → real). " +
+			"    compatible_chart(M, c) ⇔ " +
+			"    manifold_chart⟨M.dim⟩(M.topology, c) ∧ " +
 			"    (∀d:prod(set(A), A → num → real). " +
-			"        d ∈ 𝒜 ⇒ " +
-			"        vec_smooth_map_on⟨n, n⟩(«overlap»(c, d), «transition»(c, d)) ∧ " +
-			"        vec_smooth_map_on⟨n, n⟩(«overlap»(d, c), «transition»(d, c)))",
+			"        d ∈ M.atlas ⇒ " +
+			"        vec_smooth_map_on⟨M.dim, M.dim⟩(«overlap»(c, d), «transition»(c, d)) ∧ " +
+			"        vec_smooth_map_on⟨M.dim, M.dim⟩(«overlap»(d, c), «transition»(d, c)))",
 	},
 })}
 
-// ManifoldDef — a Hausdorff, second countable space with a smooth atlas.
-var ManifoldDef = manifoldDefThm{family.Define(registry.DefEntry{
-	Name:  "ManifoldDef",
-	Key:   "prop_be1978ecdee10cce",
-	Const: "smooth_manifold",
-	Type:  "num → set(set(A)) → set(prod(set(A), A → num → real)) → bool",
-	Dim:   "n",
-	Deps:  []registry.EntryLike{AtlasDef},
-	Reading: "Dimension is fixed over the whole carrier, including " +
-		"disconnected spaces. The empty space is allowed in every dimension; " +
-		"dimension zero uses the singleton carrier of zero-padded zero-vectors.",
-	Equations: []string{
-		"∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)). " +
-			"    smooth_manifold⟨n⟩(T, 𝒜) ⇔ " +
-			"    is_topology(T) ∧ hausdorff(T) ∧ second_countable_space(T) ∧ smooth_atlas⟨n⟩(T, 𝒜)",
+// CompatibleChartIsChart — a chart compatible with M is a chart of M's
+// dimension on M's topology.
+var CompatibleChartIsChart = compatibleChartIsChartThm{family.Add(registry.ProofEntry{
+	Name: "CompatibleChartIsChart",
+	Key:  "prop_bdba1c551f2b947b",
+	Build: family.Theorem(Statement{
+		Binders:    "∀M:manifold_ops(A). ∀c:prod(set(A), A → num → real).",
+		Hypotheses: []string{"compatible_chart(M, c)"},
+		Conclusion: "manifold_chart⟨M.dim⟩(M.topology, c)",
 	},
+		func(
+			a *Argument,
+			M *Expr[ManifoldOps[A]],
+			c *Expr[Prod[Set[A], Fun2[A, Nat, Real]]],
+			compatible Fact,
+		) {
+			a.Show(
+				"compatibility begins with being a chart",
+				By(compatible, CompatibleChartDef.At(M, c)))
+		}),
 })}
 
 // SmoothMapDef — a continuous carrier map smooth in every atlas pair.
 var SmoothMapDef = smoothMapDefThm{family.Define(registry.DefEntry{
 	Name:  "SmoothMapDef",
-	Key:   "prop_a4ada29e93c0eb37",
+	Key:   "prop_dc586aca379ecf6f",
 	Const: "smooth_manifold_map",
-	Type: "num → " +
-		"num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
-		"set(set(B)) → " +
-		"set(prod(set(B), B → num → real)) → " +
-		"(A → B) → " +
-		"bool",
-	Deps: []registry.EntryLike{ManifoldDef},
-	Reading: "Continuity includes the carrier map and makes each source-chart " +
-		"preimage of a target chart open. This is essential even when m=0, where the scalar " +
-		"smoothness conditions are vacuous. No value outside the source carrier is prescribed.",
-	Dimensions: []string{"n", "m"},
-	Equations: []string{
-		"∀n m:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀S:set(set(B)). " +
-			"∀ℬ:set(prod(set(B), B → num → real)). " +
-			"∀f:(A → B). " +
-			"    smooth_manifold_map⟨n, m⟩(T, 𝒜, S, ℬ, f) ⇔ " +
-			"    smooth_manifold⟨n⟩(T, 𝒜) ∧ " +
-			"    smooth_manifold⟨m⟩(S, ℬ) ∧ " +
-			"    continuous_map(T, S, f) ∧ " +
-			"    (∀c:prod(set(A), A → num → real). ∀d:prod(set(B), B → num → real). " +
-			"        c ∈ 𝒜 ∧ d ∈ ℬ ⇒ " +
-			"        vec_smooth_map_on⟨n, m⟩(«map domain»(c, d, f), «coordinate map»(c, d, f)))",
+	Type:  "manifold_ops(A) → manifold_ops(B) → (A → B) → bool",
+	Deps: []registry.EntryLike{
+		SmoothManifoldOn,
+		ManifoldOpsData.Fields[0],
+		ManifoldOpsData.Fields[1],
+		ManifoldOpsData.Fields[2],
 	},
+	Reading: "Continuity includes the carrier map and makes each source-chart preimage " +
+		"of a target chart open. This is essential even when N.dim=0, where the scalar " +
+		"smoothness conditions are vacuous. No value outside the source carrier is prescribed.",
+	Equations: []string{
+		"∀M:manifold_ops(A). ∀N:manifold_ops(B). ∀f:(A → B). " +
+			"    smooth_manifold_map(M, N, f) ⇔ " +
+			"    smooth_manifold_on(M) ∧ " +
+			"    smooth_manifold_on(N) ∧ " +
+			"    continuous_map(M.topology, N.topology, f) ∧ " +
+			"    (∀c:prod(set(A), A → num → real). ∀d:prod(set(B), B → num → real). " +
+			"        c ∈ M.atlas ∧ d ∈ N.atlas ⇒ " +
+			"        vec_smooth_map_on⟨M.dim, N.dim⟩(«map domain»(c, d, f), «coordinate map»(c, d, f)))",
+	},
+})}
+
+// SmoothMapManifolds — the source and target of a smooth map are smooth
+// manifolds.
+var SmoothMapManifolds = smoothMapManifoldsThm{family.Add(registry.ProofEntry{
+	Name: "SmoothMapManifolds",
+	Key:  "prop_3ed00b02004212bb",
+	Build: family.Theorem(Statement{
+		Binders:    "∀M:manifold_ops(A). ∀N:manifold_ops(B). ∀f:(A → B).",
+		Hypotheses: []string{"smooth_manifold_map(M, N, f)"},
+		Conclusion: "smooth_manifold_on(M) ∧ smooth_manifold_on(N)",
+	},
+		func(a *Argument, M *Expr[ManifoldOps[A]], N *Expr[ManifoldOps[B]], f *Arrow[A, B], smooth Fact) {
+			a.Show(
+				"a smooth map is between smooth manifolds",
+				By(smooth, SmoothMapDef.At(M, N, f)))
+		}),
+})}
+
+// SmoothMapContinuous — a smooth map is continuous.
+var SmoothMapContinuous = smoothMapContinuousThm{family.Add(registry.ProofEntry{
+	Name: "SmoothMapContinuous",
+	Key:  "prop_1aa1717f9805b541",
+	Build: family.Theorem(Statement{
+		Binders:    "∀M:manifold_ops(A). ∀N:manifold_ops(B). ∀f:(A → B).",
+		Hypotheses: []string{"smooth_manifold_map(M, N, f)"},
+		Conclusion: "continuous_map(M.topology, N.topology, f)",
+	},
+		func(a *Argument, M *Expr[ManifoldOps[A]], N *Expr[ManifoldOps[B]], f *Arrow[A, B], smooth Fact) {
+			a.Show(
+				"a smooth map is continuous",
+				By(smooth, SmoothMapDef.At(M, N, f)))
+		}),
 })}

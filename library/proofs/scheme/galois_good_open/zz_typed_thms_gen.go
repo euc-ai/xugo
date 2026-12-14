@@ -29,6 +29,24 @@ type (
 	RingOps[X TypePhantom]     = module_record.RingOps[X]
 )
 
+// Z is the statement letter this family's statements bind beyond
+// the shared A–E: the phantom of the HOL type variable :Z, declared
+// here for every proof file of the family.
+type Z struct{}
+
+func (Z) Reify() HolType { return MakeVarType("Z") }
+
+// The record fields' projection equations, each under the name its
+// field registers: what a Deps list, a Simp rule and a cite spell.
+var (
+	GoodOpenAmbientDef     = goodOpenAmbientDefThm{GoodOpenData.Fields[0]}
+	GoodOpenChartDef       = goodOpenChartDefThm{GoodOpenData.Fields[4]}
+	GoodOpenConstantsDef   = goodOpenConstantsDefThm{GoodOpenData.Fields[1]}
+	GoodOpenDenominatorDef = goodOpenDenominatorDefThm{GoodOpenData.Fields[5]}
+	GoodOpenFunctionsDef   = goodOpenFunctionsDefThm{GoodOpenData.Fields[2]}
+	GoodOpenParameterDef   = goodOpenParameterDefThm{GoodOpenData.Fields[3]}
+)
+
 type automorphismKeepsAwayThm struct{ entry *registry.ProofEntry }
 
 func (th automorphismKeepsAwayThm) Entry() *registry.ProofEntry { return th.entry }
@@ -134,23 +152,20 @@ func (th chartAwayFactsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chartAwayFactsThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, L, C Typed[Set[Type0]], t Typed[Type0], a, c Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(M, k, L, C, t, a, c)
+func (th chartAwayFactsThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]], c Typed[Fun[Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(U, c)
 }
 
-type chartAwayFactsReading[Car0 on.Carrier] struct{ fact Fact }
+type chartAwayFactsReading struct{ fact Fact }
 
-func (th chartAwayFactsReading[Car0]) AsFact() Fact { return th.fact }
+func (th chartAwayFactsReading) AsFact() Fact { return th.fact }
 
-func (th chartAwayFactsThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) chartAwayFactsReading[Car0] {
-	return chartAwayFactsReading[Car0]{fact: Read(th.entry, instance)}
+func (th chartAwayFactsThm) Read(instance any) chartAwayFactsReading {
+	return chartAwayFactsReading{fact: Read(th.entry, instance)}
 }
 
-func (th chartAwayFactsReading[Car0]) At[Type0 TypePhantom](k, L, C Typed[Set[Type0]], t Typed[Type0], a, c Typed[Fun[Nat, Type0]]) Fact {
-	return th.fact.At(k, L, C, t, a, c)
+func (th chartAwayFactsReading) At[Type0 TypePhantom](c Typed[Fun[Nat, Type0]]) Fact {
+	return th.fact.At(c)
 }
 
 type evaluationActionComposeThm struct{ entry *registry.ProofEntry }
@@ -298,24 +313,20 @@ func (th fibreAwayReading[Car0]) At[Type0 TypePhantom](k, D Typed[Set[Type0]], t
 	return th.fact.At(k, D, t, x, c)
 }
 
-type galoisGoodOpenDefThm struct{ entry *registry.ProofEntry }
+type galoisGoodOpenThm struct{ *registry.Structure }
 
-func (th galoisGoodOpenDefThm) Entry() *registry.ProofEntry { return th.entry }
+func (th galoisGoodOpenThm) Entry() *registry.ProofEntry { return th.ProofEntry }
 
-func (th galoisGoodOpenDefThm) DepName() string { return th.entry.Name }
+func (th galoisGoodOpenThm) DepName() string { return th.ProofEntry.Name }
 
-func (th galoisGoodOpenDefThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th galoisGoodOpenThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th galoisGoodOpenDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
+func (th galoisGoodOpenThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.ProofEntry)
 }
 
-func (th galoisGoodOpenDefThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th galoisGoodOpenDefThm) At[Type0 TypePhantom](R Typed[FieldOps[Type0]], k, L, C Typed[Set[Type0]], t Typed[Type0], a Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(R, k, L, C, t, a)
+func (th galoisGoodOpenThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]]) Fact {
+	return th.Inst[Type0]().At(U)
 }
 
 type galoisGoodOpenLocalizeThm struct{ entry *registry.ProofEntry }
@@ -330,23 +341,20 @@ func (th galoisGoodOpenLocalizeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th galoisGoodOpenLocalizeThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, L, C Typed[Set[Type0]], t Typed[Type0], a, c Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(M, k, L, C, t, a, c)
+func (th galoisGoodOpenLocalizeThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]], c Typed[Fun[Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(U, c)
 }
 
-type galoisGoodOpenLocalizeReading[Car0 on.Carrier] struct{ fact Fact }
+type galoisGoodOpenLocalizeReading struct{ fact Fact }
 
-func (th galoisGoodOpenLocalizeReading[Car0]) AsFact() Fact { return th.fact }
+func (th galoisGoodOpenLocalizeReading) AsFact() Fact { return th.fact }
 
-func (th galoisGoodOpenLocalizeThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) galoisGoodOpenLocalizeReading[Car0] {
-	return galoisGoodOpenLocalizeReading[Car0]{fact: Read(th.entry, instance)}
+func (th galoisGoodOpenLocalizeThm) Read(instance any) galoisGoodOpenLocalizeReading {
+	return galoisGoodOpenLocalizeReading{fact: Read(th.entry, instance)}
 }
 
-func (th galoisGoodOpenLocalizeReading[Car0]) At[Type0 TypePhantom](k, L, C Typed[Set[Type0]], t Typed[Type0], a, c Typed[Fun[Nat, Type0]]) Fact {
-	return th.fact.At(k, L, C, t, a, c)
+func (th galoisGoodOpenLocalizeReading) At[Type0 TypePhantom](c Typed[Fun[Nat, Type0]]) Fact {
+	return th.fact.At(c)
 }
 
 type geometricEvaluationPointsDefThm struct{ entry *registry.ProofEntry }
@@ -417,23 +425,68 @@ func (th goodFibreAwayThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th goodFibreAwayThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, L, C Typed[Set[Type0]], t, x Typed[Type0], a, c Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(M, k, L, C, t, x, a, c)
+func (th goodFibreAwayThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]], x Typed[Type0], c Typed[Fun[Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(U, x, c)
 }
 
-type goodFibreAwayReading[Car0 on.Carrier] struct{ fact Fact }
+type goodFibreAwayReading struct{ fact Fact }
 
-func (th goodFibreAwayReading[Car0]) AsFact() Fact { return th.fact }
+func (th goodFibreAwayReading) AsFact() Fact { return th.fact }
 
-func (th goodFibreAwayThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) goodFibreAwayReading[Car0] {
-	return goodFibreAwayReading[Car0]{fact: Read(th.entry, instance)}
+func (th goodFibreAwayThm) Read(instance any) goodFibreAwayReading {
+	return goodFibreAwayReading{fact: Read(th.entry, instance)}
 }
 
-func (th goodFibreAwayReading[Car0]) At[Type0 TypePhantom](k, L, C Typed[Set[Type0]], t, x Typed[Type0], a, c Typed[Fun[Nat, Type0]]) Fact {
-	return th.fact.At(k, L, C, t, x, a, c)
+func (th goodFibreAwayReading) At[Type0 TypePhantom](x Typed[Type0], c Typed[Fun[Nat, Type0]]) Fact {
+	return th.fact.At(x, c)
+}
+
+type goodOpenAmbientDefThm struct{ entry *registry.ProofEntry }
+
+func (th goodOpenAmbientDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th goodOpenAmbientDefThm) DepName() string { return th.entry.Name }
+
+func (th goodOpenAmbientDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th goodOpenAmbientDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th goodOpenAmbientDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th goodOpenAmbientDefThm) At[Type0 TypePhantom](a Typed[FieldOps[Type0]], b, c Typed[Set[Type0]], d Typed[Type0], e Typed[Set[Type0]], f Typed[Fun[Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(a, b, c, d, e, f)
+}
+
+type goodOpenAmbientFieldThm struct{ entry *registry.ProofEntry }
+
+func (th goodOpenAmbientFieldThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th goodOpenAmbientFieldThm) DepName() string { return th.entry.Name }
+
+func (th goodOpenAmbientFieldThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th goodOpenAmbientFieldThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th goodOpenAmbientFieldThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]]) Fact {
+	return th.Inst[Type0]().At(U)
+}
+
+type goodOpenAmbientFieldReading struct{ fact Fact }
+
+func (th goodOpenAmbientFieldReading) AsFact() Fact { return th.fact }
+
+func (th goodOpenAmbientFieldReading) InstanceOf(proof.AnyStructure, on.Any) {}
+
+func (th goodOpenAmbientFieldReading) InstanceOf2(proof.AnyStructure, on.Any, on.Any) {}
+
+func (th goodOpenAmbientFieldThm) Read(instance any) goodOpenAmbientFieldReading {
+	return goodOpenAmbientFieldReading{fact: Read(th.entry, instance)}
 }
 
 type goodOpenAutomorphismsKeepChartThm struct{ entry *registry.ProofEntry }
@@ -448,8 +501,8 @@ func (th goodOpenAutomorphismsKeepChartThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th goodOpenAutomorphismsKeepChartThm) At[Type0 TypePhantom](R Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], t Typed[Type0], C Typed[Set[Type0]], a Typed[Fun[Nat, Type0]], s Typed[Permutation[Type0]]) Fact {
-	return th.Inst[Type0]().At(R, k, L, t, C, a, s)
+func (th goodOpenAutomorphismsKeepChartThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]], s Typed[Permutation[Type0]]) Fact {
+	return th.Inst[Type0]().At(U, s)
 }
 
 type goodOpenAutomorphismsKeepChartReading struct{ fact Fact }
@@ -464,6 +517,26 @@ func (th goodOpenAutomorphismsKeepChartReading) At[Type0 TypePhantom](s Typed[Pe
 	return th.fact.At(s)
 }
 
+type goodOpenChartDefThm struct{ entry *registry.ProofEntry }
+
+func (th goodOpenChartDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th goodOpenChartDefThm) DepName() string { return th.entry.Name }
+
+func (th goodOpenChartDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th goodOpenChartDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th goodOpenChartDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th goodOpenChartDefThm) At[Type0 TypePhantom](a Typed[FieldOps[Type0]], b, c Typed[Set[Type0]], d Typed[Type0], e Typed[Set[Type0]], f Typed[Fun[Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(a, b, c, d, e, f)
+}
+
 type goodOpenChartFiniteThm struct{ entry *registry.ProofEntry }
 
 func (th goodOpenChartFiniteThm) Entry() *registry.ProofEntry { return th.entry }
@@ -476,8 +549,8 @@ func (th goodOpenChartFiniteThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th goodOpenChartFiniteThm) At[Type0 TypePhantom](R Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], t Typed[Type0], C Typed[Set[Type0]], a Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(R, k, L, t, C, a)
+func (th goodOpenChartFiniteThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]]) Fact {
+	return th.Inst[Type0]().At(U)
 }
 
 type goodOpenChartFiniteReading struct{ fact Fact }
@@ -500,8 +573,8 @@ func (th goodOpenChartHoldsBaseThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th goodOpenChartHoldsBaseThm) At[Type0 TypePhantom](R Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], t Typed[Type0], C Typed[Set[Type0]], a Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(R, k, L, t, C, a)
+func (th goodOpenChartHoldsBaseThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]]) Fact {
+	return th.Inst[Type0]().At(U)
 }
 
 type goodOpenChartHoldsBaseReading struct{ fact Fact }
@@ -524,8 +597,8 @@ func (th goodOpenChartInFieldThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th goodOpenChartInFieldThm) At[Type0 TypePhantom](R Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], t Typed[Type0], C Typed[Set[Type0]], a Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(R, k, L, t, C, a)
+func (th goodOpenChartInFieldThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]]) Fact {
+	return th.Inst[Type0]().At(U)
 }
 
 type goodOpenChartInFieldReading struct{ fact Fact }
@@ -548,8 +621,8 @@ func (th goodOpenChartInvertsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th goodOpenChartInvertsThm) At[Type0 TypePhantom](R Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], t Typed[Type0], C Typed[Set[Type0]], a Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(R, k, L, t, C, a)
+func (th goodOpenChartInvertsThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]]) Fact {
+	return th.Inst[Type0]().At(U)
 }
 
 type goodOpenChartInvertsReading struct{ fact Fact }
@@ -572,8 +645,8 @@ func (th goodOpenChartRingThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th goodOpenChartRingThm) At[Type0 TypePhantom](R Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], t Typed[Type0], C Typed[Set[Type0]], a Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(R, k, L, t, C, a)
+func (th goodOpenChartRingThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]]) Fact {
+	return th.Inst[Type0]().At(U)
 }
 
 type goodOpenChartRingReading struct{ fact Fact }
@@ -600,23 +673,36 @@ func (th goodOpenChartSubringThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th goodOpenChartSubringThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, L, C Typed[Set[Type0]], t Typed[Type0], a Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(M, k, L, C, t, a)
+func (th goodOpenChartSubringThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]]) Fact {
+	return th.Inst[Type0]().At(U)
 }
 
-type goodOpenChartSubringReading[Car0 on.Carrier] struct{ fact Fact }
+type goodOpenChartSubringReading struct{ fact Fact }
 
-func (th goodOpenChartSubringReading[Car0]) AsFact() Fact { return th.fact }
+func (th goodOpenChartSubringReading) AsFact() Fact { return th.fact }
 
-func (th goodOpenChartSubringThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) goodOpenChartSubringReading[Car0] {
-	return goodOpenChartSubringReading[Car0]{fact: Read(th.entry, instance)}
+func (th goodOpenChartSubringThm) Read(instance any) goodOpenChartSubringReading {
+	return goodOpenChartSubringReading{fact: Read(th.entry, instance)}
 }
 
-func (th goodOpenChartSubringReading[Car0]) At[Type0 TypePhantom](k, L, C Typed[Set[Type0]], t Typed[Type0], a Typed[Fun[Nat, Type0]]) Fact {
-	return th.fact.At(k, L, C, t, a)
+type goodOpenConstantsDefThm struct{ entry *registry.ProofEntry }
+
+func (th goodOpenConstantsDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th goodOpenConstantsDefThm) DepName() string { return th.entry.Name }
+
+func (th goodOpenConstantsDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th goodOpenConstantsDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th goodOpenConstantsDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th goodOpenConstantsDefThm) At[Type0 TypePhantom](a Typed[FieldOps[Type0]], b, c Typed[Set[Type0]], d Typed[Type0], e Typed[Set[Type0]], f Typed[Fun[Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(a, b, c, d, e, f)
 }
 
 type goodOpenConstantsFiniteThm struct{ entry *registry.ProofEntry }
@@ -631,8 +717,8 @@ func (th goodOpenConstantsFiniteThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th goodOpenConstantsFiniteThm) At[Type0 TypePhantom](R Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], t Typed[Type0], C Typed[Set[Type0]], a Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(R, k, L, t, C, a)
+func (th goodOpenConstantsFiniteThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]]) Fact {
+	return th.Inst[Type0]().At(U)
 }
 
 type goodOpenConstantsFiniteReading struct{ fact Fact }
@@ -655,23 +741,16 @@ func (th goodOpenConstantsInChartThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th goodOpenConstantsInChartThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, L, C Typed[Set[Type0]], t Typed[Type0], a Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(M, k, L, C, t, a)
+func (th goodOpenConstantsInChartThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]]) Fact {
+	return th.Inst[Type0]().At(U)
 }
 
-type goodOpenConstantsInChartReading[Car0 on.Carrier] struct{ fact Fact }
+type goodOpenConstantsInChartReading struct{ fact Fact }
 
-func (th goodOpenConstantsInChartReading[Car0]) AsFact() Fact { return th.fact }
+func (th goodOpenConstantsInChartReading) AsFact() Fact { return th.fact }
 
-func (th goodOpenConstantsInChartThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) goodOpenConstantsInChartReading[Car0] {
-	return goodOpenConstantsInChartReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th goodOpenConstantsInChartReading[Car0]) At[Type0 TypePhantom](k, L, C Typed[Set[Type0]], t Typed[Type0], a Typed[Fun[Nat, Type0]]) Fact {
-	return th.fact.At(k, L, C, t, a)
+func (th goodOpenConstantsInChartThm) Read(instance any) goodOpenConstantsInChartReading {
+	return goodOpenConstantsInChartReading{fact: Read(th.entry, instance)}
 }
 
 type goodOpenConstantsInFieldThm struct{ entry *registry.ProofEntry }
@@ -686,8 +765,8 @@ func (th goodOpenConstantsInFieldThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th goodOpenConstantsInFieldThm) At[Type0 TypePhantom](R Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], t Typed[Type0], C Typed[Set[Type0]], a Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(R, k, L, t, C, a)
+func (th goodOpenConstantsInFieldThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]]) Fact {
+	return th.Inst[Type0]().At(U)
 }
 
 type goodOpenConstantsInFieldReading struct{ fact Fact }
@@ -710,23 +789,16 @@ func (th goodOpenConstantsInPolynomialsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th goodOpenConstantsInPolynomialsThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, L, C Typed[Set[Type0]], t Typed[Type0], a Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(M, k, L, C, t, a)
+func (th goodOpenConstantsInPolynomialsThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]]) Fact {
+	return th.Inst[Type0]().At(U)
 }
 
-type goodOpenConstantsInPolynomialsReading[Car0 on.Carrier] struct{ fact Fact }
+type goodOpenConstantsInPolynomialsReading struct{ fact Fact }
 
-func (th goodOpenConstantsInPolynomialsReading[Car0]) AsFact() Fact { return th.fact }
+func (th goodOpenConstantsInPolynomialsReading) AsFact() Fact { return th.fact }
 
-func (th goodOpenConstantsInPolynomialsThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) goodOpenConstantsInPolynomialsReading[Car0] {
-	return goodOpenConstantsInPolynomialsReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th goodOpenConstantsInPolynomialsReading[Car0]) At[Type0 TypePhantom](k, L, C Typed[Set[Type0]], t Typed[Type0], a Typed[Fun[Nat, Type0]]) Fact {
-	return th.fact.At(k, L, C, t, a)
+func (th goodOpenConstantsInPolynomialsThm) Read(instance any) goodOpenConstantsInPolynomialsReading {
+	return goodOpenConstantsInPolynomialsReading{fact: Read(th.entry, instance)}
 }
 
 type goodOpenConstantsInRationalThm struct{ entry *registry.ProofEntry }
@@ -741,8 +813,8 @@ func (th goodOpenConstantsInRationalThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th goodOpenConstantsInRationalThm) At[Type0 TypePhantom](R Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], t Typed[Type0], C Typed[Set[Type0]], a Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(R, k, L, t, C, a)
+func (th goodOpenConstantsInRationalThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]]) Fact {
+	return th.Inst[Type0]().At(U)
 }
 
 type goodOpenConstantsInRationalReading struct{ fact Fact }
@@ -765,8 +837,8 @@ func (th goodOpenConstantsSubfieldThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th goodOpenConstantsSubfieldThm) At[Type0 TypePhantom](R Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], t Typed[Type0], C Typed[Set[Type0]], a Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(R, k, L, t, C, a)
+func (th goodOpenConstantsSubfieldThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]]) Fact {
+	return th.Inst[Type0]().At(U)
 }
 
 type goodOpenConstantsSubfieldReading struct{ fact Fact }
@@ -775,6 +847,26 @@ func (th goodOpenConstantsSubfieldReading) AsFact() Fact { return th.fact }
 
 func (th goodOpenConstantsSubfieldThm) Read(instance any) goodOpenConstantsSubfieldReading {
 	return goodOpenConstantsSubfieldReading{fact: Read(th.entry, instance)}
+}
+
+type goodOpenDenominatorDefThm struct{ entry *registry.ProofEntry }
+
+func (th goodOpenDenominatorDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th goodOpenDenominatorDefThm) DepName() string { return th.entry.Name }
+
+func (th goodOpenDenominatorDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th goodOpenDenominatorDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th goodOpenDenominatorDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th goodOpenDenominatorDefThm) At[Type0 TypePhantom](a Typed[FieldOps[Type0]], b, c Typed[Set[Type0]], d Typed[Type0], e Typed[Set[Type0]], f Typed[Fun[Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(a, b, c, d, e, f)
 }
 
 type goodOpenDenominatorInChartThm struct{ entry *registry.ProofEntry }
@@ -789,23 +881,16 @@ func (th goodOpenDenominatorInChartThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th goodOpenDenominatorInChartThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, L, C Typed[Set[Type0]], t Typed[Type0], a Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(M, k, L, C, t, a)
+func (th goodOpenDenominatorInChartThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]]) Fact {
+	return th.Inst[Type0]().At(U)
 }
 
-type goodOpenDenominatorInChartReading[Car0 on.Carrier] struct{ fact Fact }
+type goodOpenDenominatorInChartReading struct{ fact Fact }
 
-func (th goodOpenDenominatorInChartReading[Car0]) AsFact() Fact { return th.fact }
+func (th goodOpenDenominatorInChartReading) AsFact() Fact { return th.fact }
 
-func (th goodOpenDenominatorInChartThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) goodOpenDenominatorInChartReading[Car0] {
-	return goodOpenDenominatorInChartReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th goodOpenDenominatorInChartReading[Car0]) At[Type0 TypePhantom](k, L, C Typed[Set[Type0]], t Typed[Type0], a Typed[Fun[Nat, Type0]]) Fact {
-	return th.fact.At(k, L, C, t, a)
+func (th goodOpenDenominatorInChartThm) Read(instance any) goodOpenDenominatorInChartReading {
+	return goodOpenDenominatorInChartReading{fact: Read(th.entry, instance)}
 }
 
 type goodOpenDenominatorInPolynomialsThm struct{ entry *registry.ProofEntry }
@@ -820,8 +905,8 @@ func (th goodOpenDenominatorInPolynomialsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th goodOpenDenominatorInPolynomialsThm) At[Type0 TypePhantom](R Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], t Typed[Type0], C Typed[Set[Type0]], a Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(R, k, L, t, C, a)
+func (th goodOpenDenominatorInPolynomialsThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]]) Fact {
+	return th.Inst[Type0]().At(U)
 }
 
 type goodOpenDenominatorInPolynomialsReading struct{ fact Fact }
@@ -844,23 +929,16 @@ func (th goodOpenDenominatorInRationalThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th goodOpenDenominatorInRationalThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, L, C Typed[Set[Type0]], t Typed[Type0], a Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(M, k, L, C, t, a)
+func (th goodOpenDenominatorInRationalThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]]) Fact {
+	return th.Inst[Type0]().At(U)
 }
 
-type goodOpenDenominatorInRationalReading[Car0 on.Carrier] struct{ fact Fact }
+type goodOpenDenominatorInRationalReading struct{ fact Fact }
 
-func (th goodOpenDenominatorInRationalReading[Car0]) AsFact() Fact { return th.fact }
+func (th goodOpenDenominatorInRationalReading) AsFact() Fact { return th.fact }
 
-func (th goodOpenDenominatorInRationalThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) goodOpenDenominatorInRationalReading[Car0] {
-	return goodOpenDenominatorInRationalReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th goodOpenDenominatorInRationalReading[Car0]) At[Type0 TypePhantom](k, L, C Typed[Set[Type0]], t Typed[Type0], a Typed[Fun[Nat, Type0]]) Fact {
-	return th.fact.At(k, L, C, t, a)
+func (th goodOpenDenominatorInRationalThm) Read(instance any) goodOpenDenominatorInRationalReading {
+	return goodOpenDenominatorInRationalReading{fact: Read(th.entry, instance)}
 }
 
 type goodOpenDenominatorInverseInChartThm struct{ entry *registry.ProofEntry }
@@ -875,23 +953,16 @@ func (th goodOpenDenominatorInverseInChartThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th goodOpenDenominatorInverseInChartThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, L, C Typed[Set[Type0]], t Typed[Type0], a Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(M, k, L, C, t, a)
+func (th goodOpenDenominatorInverseInChartThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]]) Fact {
+	return th.Inst[Type0]().At(U)
 }
 
-type goodOpenDenominatorInverseInChartReading[Car0 on.Carrier] struct{ fact Fact }
+type goodOpenDenominatorInverseInChartReading struct{ fact Fact }
 
-func (th goodOpenDenominatorInverseInChartReading[Car0]) AsFact() Fact { return th.fact }
+func (th goodOpenDenominatorInverseInChartReading) AsFact() Fact { return th.fact }
 
-func (th goodOpenDenominatorInverseInChartThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) goodOpenDenominatorInverseInChartReading[Car0] {
-	return goodOpenDenominatorInverseInChartReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th goodOpenDenominatorInverseInChartReading[Car0]) At[Type0 TypePhantom](k, L, C Typed[Set[Type0]], t Typed[Type0], a Typed[Fun[Nat, Type0]]) Fact {
-	return th.fact.At(k, L, C, t, a)
+func (th goodOpenDenominatorInverseInChartThm) Read(instance any) goodOpenDenominatorInverseInChartReading {
+	return goodOpenDenominatorInverseInChartReading{fact: Read(th.entry, instance)}
 }
 
 type goodOpenDenominatorInverseInRationalThm struct{ entry *registry.ProofEntry }
@@ -906,23 +977,16 @@ func (th goodOpenDenominatorInverseInRationalThm) Inst[Type0 TypePhantom]() Fact
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th goodOpenDenominatorInverseInRationalThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, L, C Typed[Set[Type0]], t Typed[Type0], a Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(M, k, L, C, t, a)
+func (th goodOpenDenominatorInverseInRationalThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]]) Fact {
+	return th.Inst[Type0]().At(U)
 }
 
-type goodOpenDenominatorInverseInRationalReading[Car0 on.Carrier] struct{ fact Fact }
+type goodOpenDenominatorInverseInRationalReading struct{ fact Fact }
 
-func (th goodOpenDenominatorInverseInRationalReading[Car0]) AsFact() Fact { return th.fact }
+func (th goodOpenDenominatorInverseInRationalReading) AsFact() Fact { return th.fact }
 
-func (th goodOpenDenominatorInverseInRationalThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) goodOpenDenominatorInverseInRationalReading[Car0] {
-	return goodOpenDenominatorInverseInRationalReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th goodOpenDenominatorInverseInRationalReading[Car0]) At[Type0 TypePhantom](k, L, C Typed[Set[Type0]], t Typed[Type0], a Typed[Fun[Nat, Type0]]) Fact {
-	return th.fact.At(k, L, C, t, a)
+func (th goodOpenDenominatorInverseInRationalThm) Read(instance any) goodOpenDenominatorInverseInRationalReading {
+	return goodOpenDenominatorInverseInRationalReading{fact: Read(th.entry, instance)}
 }
 
 type goodOpenDenominatorNonzeroThm struct{ entry *registry.ProofEntry }
@@ -937,8 +1001,8 @@ func (th goodOpenDenominatorNonzeroThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th goodOpenDenominatorNonzeroThm) At[Type0 TypePhantom](R Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], t Typed[Type0], C Typed[Set[Type0]], a Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(R, k, L, t, C, a)
+func (th goodOpenDenominatorNonzeroThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]]) Fact {
+	return th.Inst[Type0]().At(U)
 }
 
 type goodOpenDenominatorNonzeroReading struct{ fact Fact }
@@ -961,8 +1025,8 @@ func (th goodOpenDenominatorOverThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th goodOpenDenominatorOverThm) At[Type0 TypePhantom](R Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], t Typed[Type0], C Typed[Set[Type0]], a Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(R, k, L, t, C, a)
+func (th goodOpenDenominatorOverThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]]) Fact {
+	return th.Inst[Type0]().At(U)
 }
 
 type goodOpenDenominatorOverReading struct{ fact Fact }
@@ -985,8 +1049,8 @@ func (th goodOpenDenominatorValueNonzeroThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th goodOpenDenominatorValueNonzeroThm) At[Type0 TypePhantom](R Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], t Typed[Type0], C Typed[Set[Type0]], a Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(R, k, L, t, C, a)
+func (th goodOpenDenominatorValueNonzeroThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]]) Fact {
+	return th.Inst[Type0]().At(U)
 }
 
 type goodOpenDenominatorValueNonzeroReading struct{ fact Fact }
@@ -995,6 +1059,22 @@ func (th goodOpenDenominatorValueNonzeroReading) AsFact() Fact { return th.fact 
 
 func (th goodOpenDenominatorValueNonzeroThm) Read(instance any) goodOpenDenominatorValueNonzeroReading {
 	return goodOpenDenominatorValueNonzeroReading{fact: Read(th.entry, instance)}
+}
+
+type goodOpenEqThm struct{ entry *registry.ProofEntry }
+
+func (th goodOpenEqThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th goodOpenEqThm) DepName() string { return th.entry.Name }
+
+func (th goodOpenEqThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th goodOpenEqThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th goodOpenEqThm) At[Type0 TypePhantom](u, v Typed[GoodOpen[Type0]]) Fact {
+	return th.Inst[Type0]().At(u, v)
 }
 
 type goodOpenFibresTorsorsThm struct{ entry *registry.ProofEntry }
@@ -1009,8 +1089,8 @@ func (th goodOpenFibresTorsorsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th goodOpenFibresTorsorsThm) At[Type0 TypePhantom](R Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], t Typed[Type0], C Typed[Set[Type0]], a Typed[Fun[Nat, Type0]], x Typed[Type0]) Fact {
-	return th.Inst[Type0]().At(R, k, L, t, C, a, x)
+func (th goodOpenFibresTorsorsThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]], x Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(U, x)
 }
 
 type goodOpenFibresTorsorsReading struct{ fact Fact }
@@ -1037,8 +1117,8 @@ func (th goodOpenFieldSubfieldThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th goodOpenFieldSubfieldThm) At[Type0 TypePhantom](R Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], t Typed[Type0], C Typed[Set[Type0]], a Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(R, k, L, t, C, a)
+func (th goodOpenFieldSubfieldThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]]) Fact {
+	return th.Inst[Type0]().At(U)
 }
 
 type goodOpenFieldSubfieldReading struct{ fact Fact }
@@ -1061,8 +1141,8 @@ func (th goodOpenFiniteExtensionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th goodOpenFiniteExtensionThm) At[Type0 TypePhantom](R Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], t Typed[Type0], C Typed[Set[Type0]], a Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(R, k, L, t, C, a)
+func (th goodOpenFiniteExtensionThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]]) Fact {
+	return th.Inst[Type0]().At(U)
 }
 
 type goodOpenFiniteExtensionReading struct{ fact Fact }
@@ -1085,8 +1165,8 @@ func (th goodOpenFractionFieldThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th goodOpenFractionFieldThm) At[Type0 TypePhantom](R Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], t Typed[Type0], C Typed[Set[Type0]], a Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(R, k, L, t, C, a)
+func (th goodOpenFractionFieldThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]]) Fact {
+	return th.Inst[Type0]().At(U)
 }
 
 type goodOpenFractionFieldReading struct{ fact Fact }
@@ -1095,6 +1175,26 @@ func (th goodOpenFractionFieldReading) AsFact() Fact { return th.fact }
 
 func (th goodOpenFractionFieldThm) Read(instance any) goodOpenFractionFieldReading {
 	return goodOpenFractionFieldReading{fact: Read(th.entry, instance)}
+}
+
+type goodOpenFunctionsDefThm struct{ entry *registry.ProofEntry }
+
+func (th goodOpenFunctionsDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th goodOpenFunctionsDefThm) DepName() string { return th.entry.Name }
+
+func (th goodOpenFunctionsDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th goodOpenFunctionsDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th goodOpenFunctionsDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th goodOpenFunctionsDefThm) At[Type0 TypePhantom](a Typed[FieldOps[Type0]], b, c Typed[Set[Type0]], d Typed[Type0], e Typed[Set[Type0]], f Typed[Fun[Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(a, b, c, d, e, f)
 }
 
 type goodOpenGaloisThm struct{ entry *registry.ProofEntry }
@@ -1109,8 +1209,8 @@ func (th goodOpenGaloisThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th goodOpenGaloisThm) At[Type0 TypePhantom](R Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], t Typed[Type0], C Typed[Set[Type0]], a Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(R, k, L, t, C, a)
+func (th goodOpenGaloisThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]]) Fact {
+	return th.Inst[Type0]().At(U)
 }
 
 type goodOpenGaloisReading struct{ fact Fact }
@@ -1133,23 +1233,52 @@ func (th goodOpenGroupFiniteThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th goodOpenGroupFiniteThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, L, C Typed[Set[Type0]], t Typed[Type0], a Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(M, k, L, C, t, a)
+func (th goodOpenGroupFiniteThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]]) Fact {
+	return th.Inst[Type0]().At(U)
 }
 
-type goodOpenGroupFiniteReading[Car0 on.Carrier] struct{ fact Fact }
+type goodOpenGroupFiniteReading struct{ fact Fact }
 
-func (th goodOpenGroupFiniteReading[Car0]) AsFact() Fact { return th.fact }
+func (th goodOpenGroupFiniteReading) AsFact() Fact { return th.fact }
 
-func (th goodOpenGroupFiniteThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) goodOpenGroupFiniteReading[Car0] {
-	return goodOpenGroupFiniteReading[Car0]{fact: Read(th.entry, instance)}
+func (th goodOpenGroupFiniteThm) Read(instance any) goodOpenGroupFiniteReading {
+	return goodOpenGroupFiniteReading{fact: Read(th.entry, instance)}
 }
 
-func (th goodOpenGroupFiniteReading[Car0]) At[Type0 TypePhantom](k, L, C Typed[Set[Type0]], t Typed[Type0], a Typed[Fun[Nat, Type0]]) Fact {
-	return th.fact.At(k, L, C, t, a)
+type goodOpenInductionThm struct{ entry *registry.ProofEntry }
+
+func (th goodOpenInductionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th goodOpenInductionThm) DepName() string { return th.entry.Name }
+
+func (th goodOpenInductionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th goodOpenInductionThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th goodOpenInductionThm) At[Type0 TypePhantom](P Typed[Set[GoodOpen[Type0]]], x Typed[GoodOpen[Type0]]) Fact {
+	return th.Inst[Type0]().At(P, x)
+}
+
+type goodOpenParameterDefThm struct{ entry *registry.ProofEntry }
+
+func (th goodOpenParameterDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th goodOpenParameterDefThm) DepName() string { return th.entry.Name }
+
+func (th goodOpenParameterDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th goodOpenParameterDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th goodOpenParameterDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th goodOpenParameterDefThm) At[Type0 TypePhantom](a Typed[FieldOps[Type0]], b, c Typed[Set[Type0]], d Typed[Type0], e Typed[Set[Type0]], f Typed[Fun[Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(a, b, c, d, e, f)
 }
 
 type goodOpenParameterInThm struct{ entry *registry.ProofEntry }
@@ -1164,8 +1293,8 @@ func (th goodOpenParameterInThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th goodOpenParameterInThm) At[Type0 TypePhantom](R Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], t Typed[Type0], C Typed[Set[Type0]], a Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(R, k, L, t, C, a)
+func (th goodOpenParameterInThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]]) Fact {
+	return th.Inst[Type0]().At(U)
 }
 
 type goodOpenParameterInReading struct{ fact Fact }
@@ -1188,23 +1317,16 @@ func (th goodOpenParameterInChartThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th goodOpenParameterInChartThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, L, C Typed[Set[Type0]], t Typed[Type0], a Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(M, k, L, C, t, a)
+func (th goodOpenParameterInChartThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]]) Fact {
+	return th.Inst[Type0]().At(U)
 }
 
-type goodOpenParameterInChartReading[Car0 on.Carrier] struct{ fact Fact }
+type goodOpenParameterInChartReading struct{ fact Fact }
 
-func (th goodOpenParameterInChartReading[Car0]) AsFact() Fact { return th.fact }
+func (th goodOpenParameterInChartReading) AsFact() Fact { return th.fact }
 
-func (th goodOpenParameterInChartThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) goodOpenParameterInChartReading[Car0] {
-	return goodOpenParameterInChartReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th goodOpenParameterInChartReading[Car0]) At[Type0 TypePhantom](k, L, C Typed[Set[Type0]], t Typed[Type0], a Typed[Fun[Nat, Type0]]) Fact {
-	return th.fact.At(k, L, C, t, a)
+func (th goodOpenParameterInChartThm) Read(instance any) goodOpenParameterInChartReading {
+	return goodOpenParameterInChartReading{fact: Read(th.entry, instance)}
 }
 
 type goodOpenParameterInPolynomialsThm struct{ entry *registry.ProofEntry }
@@ -1219,23 +1341,16 @@ func (th goodOpenParameterInPolynomialsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th goodOpenParameterInPolynomialsThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, L, C Typed[Set[Type0]], t Typed[Type0], a Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(M, k, L, C, t, a)
+func (th goodOpenParameterInPolynomialsThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]]) Fact {
+	return th.Inst[Type0]().At(U)
 }
 
-type goodOpenParameterInPolynomialsReading[Car0 on.Carrier] struct{ fact Fact }
+type goodOpenParameterInPolynomialsReading struct{ fact Fact }
 
-func (th goodOpenParameterInPolynomialsReading[Car0]) AsFact() Fact { return th.fact }
+func (th goodOpenParameterInPolynomialsReading) AsFact() Fact { return th.fact }
 
-func (th goodOpenParameterInPolynomialsThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) goodOpenParameterInPolynomialsReading[Car0] {
-	return goodOpenParameterInPolynomialsReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th goodOpenParameterInPolynomialsReading[Car0]) At[Type0 TypePhantom](k, L, C Typed[Set[Type0]], t Typed[Type0], a Typed[Fun[Nat, Type0]]) Fact {
-	return th.fact.At(k, L, C, t, a)
+func (th goodOpenParameterInPolynomialsThm) Read(instance any) goodOpenParameterInPolynomialsReading {
+	return goodOpenParameterInPolynomialsReading{fact: Read(th.entry, instance)}
 }
 
 type goodOpenParameterInRationalThm struct{ entry *registry.ProofEntry }
@@ -1250,8 +1365,8 @@ func (th goodOpenParameterInRationalThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th goodOpenParameterInRationalThm) At[Type0 TypePhantom](R Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], t Typed[Type0], C Typed[Set[Type0]], a Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(R, k, L, t, C, a)
+func (th goodOpenParameterInRationalThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]]) Fact {
+	return th.Inst[Type0]().At(U)
 }
 
 type goodOpenParameterInRationalReading struct{ fact Fact }
@@ -1274,8 +1389,8 @@ func (th goodOpenParameterTranscendentalThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th goodOpenParameterTranscendentalThm) At[Type0 TypePhantom](R Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], t Typed[Type0], C Typed[Set[Type0]], a Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(R, k, L, t, C, a)
+func (th goodOpenParameterTranscendentalThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]]) Fact {
+	return th.Inst[Type0]().At(U)
 }
 
 type goodOpenParameterTranscendentalReading struct{ fact Fact }
@@ -1298,23 +1413,16 @@ func (th goodOpenPolynomialsInChartThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th goodOpenPolynomialsInChartThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, L, C Typed[Set[Type0]], t Typed[Type0], a Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(M, k, L, C, t, a)
+func (th goodOpenPolynomialsInChartThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]]) Fact {
+	return th.Inst[Type0]().At(U)
 }
 
-type goodOpenPolynomialsInChartReading[Car0 on.Carrier] struct{ fact Fact }
+type goodOpenPolynomialsInChartReading struct{ fact Fact }
 
-func (th goodOpenPolynomialsInChartReading[Car0]) AsFact() Fact { return th.fact }
+func (th goodOpenPolynomialsInChartReading) AsFact() Fact { return th.fact }
 
-func (th goodOpenPolynomialsInChartThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) goodOpenPolynomialsInChartReading[Car0] {
-	return goodOpenPolynomialsInChartReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th goodOpenPolynomialsInChartReading[Car0]) At[Type0 TypePhantom](k, L, C Typed[Set[Type0]], t Typed[Type0], a Typed[Fun[Nat, Type0]]) Fact {
-	return th.fact.At(k, L, C, t, a)
+func (th goodOpenPolynomialsInChartThm) Read(instance any) goodOpenPolynomialsInChartReading {
+	return goodOpenPolynomialsInChartReading{fact: Read(th.entry, instance)}
 }
 
 type goodOpenPolynomialsSubringThm struct{ entry *registry.ProofEntry }
@@ -1329,23 +1437,16 @@ func (th goodOpenPolynomialsSubringThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th goodOpenPolynomialsSubringThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, L, C Typed[Set[Type0]], t Typed[Type0], a Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(M, k, L, C, t, a)
+func (th goodOpenPolynomialsSubringThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]]) Fact {
+	return th.Inst[Type0]().At(U)
 }
 
-type goodOpenPolynomialsSubringReading[Car0 on.Carrier] struct{ fact Fact }
+type goodOpenPolynomialsSubringReading struct{ fact Fact }
 
-func (th goodOpenPolynomialsSubringReading[Car0]) AsFact() Fact { return th.fact }
+func (th goodOpenPolynomialsSubringReading) AsFact() Fact { return th.fact }
 
-func (th goodOpenPolynomialsSubringThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) goodOpenPolynomialsSubringReading[Car0] {
-	return goodOpenPolynomialsSubringReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th goodOpenPolynomialsSubringReading[Car0]) At[Type0 TypePhantom](k, L, C Typed[Set[Type0]], t Typed[Type0], a Typed[Fun[Nat, Type0]]) Fact {
-	return th.fact.At(k, L, C, t, a)
+func (th goodOpenPolynomialsSubringThm) Read(instance any) goodOpenPolynomialsSubringReading {
+	return goodOpenPolynomialsSubringReading{fact: Read(th.entry, instance)}
 }
 
 type goodOpenRationalInFieldThm struct{ entry *registry.ProofEntry }
@@ -1360,8 +1461,8 @@ func (th goodOpenRationalInFieldThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th goodOpenRationalInFieldThm) At[Type0 TypePhantom](R Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], t Typed[Type0], C Typed[Set[Type0]], a Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(R, k, L, t, C, a)
+func (th goodOpenRationalInFieldThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]]) Fact {
+	return th.Inst[Type0]().At(U)
 }
 
 type goodOpenRationalInFieldReading struct{ fact Fact }
@@ -1384,23 +1485,32 @@ func (th goodOpenRationalSubfieldThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th goodOpenRationalSubfieldThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, L, C Typed[Set[Type0]], t Typed[Type0], a Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(M, k, L, C, t, a)
+func (th goodOpenRationalSubfieldThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]]) Fact {
+	return th.Inst[Type0]().At(U)
 }
 
-type goodOpenRationalSubfieldReading[Car0 on.Carrier] struct{ fact Fact }
+type goodOpenRationalSubfieldReading struct{ fact Fact }
 
-func (th goodOpenRationalSubfieldReading[Car0]) AsFact() Fact { return th.fact }
+func (th goodOpenRationalSubfieldReading) AsFact() Fact { return th.fact }
 
-func (th goodOpenRationalSubfieldThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) goodOpenRationalSubfieldReading[Car0] {
-	return goodOpenRationalSubfieldReading[Car0]{fact: Read(th.entry, instance)}
+func (th goodOpenRationalSubfieldThm) Read(instance any) goodOpenRationalSubfieldReading {
+	return goodOpenRationalSubfieldReading{fact: Read(th.entry, instance)}
 }
 
-func (th goodOpenRationalSubfieldReading[Car0]) At[Type0 TypePhantom](k, L, C Typed[Set[Type0]], t Typed[Type0], a Typed[Fun[Nat, Type0]]) Fact {
-	return th.fact.At(k, L, C, t, a)
+type goodOpenRecursionThm struct{ entry *registry.ProofEntry }
+
+func (th goodOpenRecursionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th goodOpenRecursionThm) DepName() string { return th.entry.Name }
+
+func (th goodOpenRecursionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th goodOpenRecursionThm) Inst(bindA, bindZ TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindZ)
+}
+
+func (th goodOpenRecursionThm) At[Type0, Type1 TypePhantom](mk_good_chart_ Typed[Fun[FieldOps[Type0], Fun[Set[Type0], Fun[Set[Type0], Fun3[Type0, Set[Type0], Fun[Nat, Type0], Type1]]]]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindZ[Type1]()).At(mk_good_chart_)
 }
 
 type goodOpenRegularThm struct{ entry *registry.ProofEntry }
@@ -1415,8 +1525,8 @@ func (th goodOpenRegularThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th goodOpenRegularThm) At[Type0 TypePhantom](R Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], t Typed[Type0], C Typed[Set[Type0]], a Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(R, k, L, t, C, a)
+func (th goodOpenRegularThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]]) Fact {
+	return th.Inst[Type0]().At(U)
 }
 
 type goodOpenRegularReading struct{ fact Fact }
@@ -1439,23 +1549,20 @@ func (th groupKeepsChartThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th groupKeepsChartThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, L, C Typed[Set[Type0]], t Typed[Type0], a Typed[Fun[Nat, Type0]], s Typed[Permutation[Type0]]) Fact {
-	return th.Inst[Type0]().At(M, k, L, C, t, a, s)
+func (th groupKeepsChartThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]], s Typed[Permutation[Type0]]) Fact {
+	return th.Inst[Type0]().At(U, s)
 }
 
-type groupKeepsChartReading[Car0 on.Carrier] struct{ fact Fact }
+type groupKeepsChartReading struct{ fact Fact }
 
-func (th groupKeepsChartReading[Car0]) AsFact() Fact { return th.fact }
+func (th groupKeepsChartReading) AsFact() Fact { return th.fact }
 
-func (th groupKeepsChartThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) groupKeepsChartReading[Car0] {
-	return groupKeepsChartReading[Car0]{fact: Read(th.entry, instance)}
+func (th groupKeepsChartThm) Read(instance any) groupKeepsChartReading {
+	return groupKeepsChartReading{fact: Read(th.entry, instance)}
 }
 
-func (th groupKeepsChartReading[Car0]) At[Type0 TypePhantom](k, L, C Typed[Set[Type0]], t Typed[Type0], a Typed[Fun[Nat, Type0]], s Typed[Permutation[Type0]]) Fact {
-	return th.fact.At(k, L, C, t, a, s)
+func (th groupKeepsChartReading) At[Type0 TypePhantom](s Typed[Permutation[Type0]]) Fact {
+	return th.fact.At(s)
 }
 
 type invariantChartAwayThm struct{ entry *registry.ProofEntry }
@@ -1538,6 +1645,22 @@ func (th invariantChartFactsThm) Read[S interface {
 
 func (th invariantChartFactsReading[Car0]) At[Type0 TypePhantom](K, L, C Typed[Set[Type0]], H Typed[Set[Permutation[Type0]]]) Fact {
 	return th.fact.At(K, L, C, H)
+}
+
+type mkGoodChartInjectiveThm struct{ entry *registry.ProofEntry }
+
+func (th mkGoodChartInjectiveThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th mkGoodChartInjectiveThm) DepName() string { return th.entry.Name }
+
+func (th mkGoodChartInjectiveThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th mkGoodChartInjectiveThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th mkGoodChartInjectiveThm) At[Type0 TypePhantom](a0 Typed[FieldOps[Type0]], a1, a2 Typed[Set[Type0]], a3 Typed[Type0], a4 Typed[Set[Type0]], a5 Typed[Fun[Nat, Type0]], a0_ Typed[FieldOps[Type0]], a1_, a2_ Typed[Set[Type0]], a3_ Typed[Type0], a4_ Typed[Set[Type0]], a5_ Typed[Fun[Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(a0, a1, a2, a3, a4, a5, a0_, a1_, a2_, a3_, a4_, a5_)
 }
 
 type pointAtPolynomialValueThm struct{ entry *registry.ProofEntry }

@@ -549,6 +549,62 @@ func (th godementPaddedCycleThm) At[Type0, Type1, Type2, Type3, Type4, Type5 Typ
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5]()).At(R, C, X, P, a, F, res, U, n, s)
 }
 
+type godementRestrictionCochainMapThm struct{ entry *registry.ProofEntry }
+
+func (th godementRestrictionCochainMapThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th godementRestrictionCochainMapThm) DepName() string { return th.entry.Name }
+
+func (th godementRestrictionCochainMapThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th godementRestrictionCochainMapThm) Inst(bindB, bindA, bindM, bindI, bindZ, bindD TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD)
+}
+
+func (th godementRestrictionCochainMapThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], g Typed[Type2]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5]()).At(R, C, J, X, P, a, F, res, g)
+}
+
+type godementRestrictionCochainMapReading struct{ fact Fact }
+
+func (th godementRestrictionCochainMapReading) AsFact() Fact { return th.fact }
+
+func (th godementRestrictionCochainMapThm) Read(instance any) godementRestrictionCochainMapReading {
+	return godementRestrictionCochainMapReading{fact: Read(th.entry, instance)}
+}
+
+func (th godementRestrictionCochainMapReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], g *Member[Type2, on.Any]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(R, X, P, a, F, res, g), g)
+}
+
+type godementSecondCofaceMapThm struct{ entry *registry.ProofEntry }
+
+func (th godementSecondCofaceMapThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th godementSecondCofaceMapThm) DepName() string { return th.entry.Name }
+
+func (th godementSecondCofaceMapThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th godementSecondCofaceMapThm) Inst(bindB, bindA, bindM, bindI, bindZ, bindD TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD)
+}
+
+func (th godementSecondCofaceMapThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5]()).At(R, C, J, X, P, a, F, res)
+}
+
+type godementSecondCofaceMapReading struct{ fact Fact }
+
+func (th godementSecondCofaceMapReading) AsFact() Fact { return th.fact }
+
+func (th godementSecondCofaceMapThm) Read(instance any) godementSecondCofaceMapReading {
+	return godementSecondCofaceMapReading{fact: Read(th.entry, instance)}
+}
+
+func (th godementSecondCofaceMapReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]]) Fact {
+	return th.fact.At(R, X, P, a, F, res)
+}
+
 type godementSecondCofaceUnitThm struct{ entry *registry.ProofEntry }
 
 func (th godementSecondCofaceUnitThm) Entry() *registry.ProofEntry { return th.entry }
@@ -1127,34 +1183,6 @@ func (th godementRestrictionOfCofaceClassThm) Read(instance any) godementRestric
 
 func (th godementRestrictionOfCofaceClassReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], n Typed[Nat], f *Member[Type2, on.Any], j Typed[Nat], τ Typed[Fun[Prod[Nat, Fun[Nat, Prod[Type3, Type4]]], Prod[Type1, Prod[Type4, Type5]]]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(R, X, P, a, F, res, n, f, j, τ), f)
-}
-
-type godementSecondCofaceMapThm struct{ entry *registry.ProofEntry }
-
-func (th godementSecondCofaceMapThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th godementSecondCofaceMapThm) DepName() string { return th.entry.Name }
-
-func (th godementSecondCofaceMapThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th godementSecondCofaceMapThm) Inst(bindB, bindA, bindM, bindI, bindZ, bindD TypeBinding) Fact {
-	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD)
-}
-
-func (th godementSecondCofaceMapThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]]) Fact {
-	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5]()).At(R, C, J, X, P, a, F, res)
-}
-
-type godementSecondCofaceMapReading struct{ fact Fact }
-
-func (th godementSecondCofaceMapReading) AsFact() Fact { return th.fact }
-
-func (th godementSecondCofaceMapThm) Read(instance any) godementSecondCofaceMapReading {
-	return godementSecondCofaceMapReading{fact: Read(th.entry, instance)}
-}
-
-func (th godementSecondCofaceMapReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]]) Fact {
-	return th.fact.At(R, X, P, a, F, res)
 }
 
 type godementSecondCofaceSubtreeThm struct{ entry *registry.ProofEntry }

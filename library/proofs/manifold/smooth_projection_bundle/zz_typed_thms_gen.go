@@ -10,6 +10,8 @@ import (
 	"github.com/euc-ai/xugo/core"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
+	"github.com/euc-ai/xugo/library/proofs/manifold/smooth_manifold"
+	"github.com/euc-ai/xugo/library/proofs/topology/projection_bundle"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
 )
@@ -21,20 +23,10 @@ import (
 // family reads it from there, so the Go type is ONE type wherever a
 // signature spells it. A proof file of this family names them bare.
 type (
-	Complex = complex_field.Complex
+	Complex                            = complex_field.Complex
+	ManifoldOps[X TypePhantom]         = smooth_manifold.ManifoldOps[X]
+	ProjectionBundleOps[X TypePhantom] = projection_bundle.ProjectionBundleOps[X]
 )
-
-type realifiedDeterminantThm struct{ entry *registry.ProofEntry }
-
-func (th realifiedDeterminantThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th realifiedDeterminantThm) DepName() string { return th.entry.Name }
-
-func (th realifiedDeterminantThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th realifiedDeterminantThm) At(k Typed[Nat], M Typed[Fun2[Nat, Nat, Complex]]) Fact {
-	return At(th.entry, k, M)
-}
 
 type smoothBundleContinuousThm struct{ entry *registry.ProofEntry }
 
@@ -48,8 +40,8 @@ func (th smoothBundleContinuousThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th smoothBundleContinuousThm) At[Type0 TypePhantom](n, r Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], P Typed[Fun3[Type0, Nat, Nat, Complex]]) Fact {
-	return th.Inst[Type0]().At(n, r, T, 𝒜, P)
+func (th smoothBundleContinuousThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E Typed[ProjectionBundleOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(M, E)
 }
 
 type smoothBundleContinuousReading struct{ fact Fact }
@@ -76,8 +68,8 @@ func (th smoothBundleMapDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th smoothBundleMapDefThm) At[Type0 TypePhantom](n, r, t Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], P, Q, B Typed[Fun3[Type0, Nat, Nat, Complex]]) Fact {
-	return th.Inst[Type0]().At(n, r, t, T, 𝒜, P, Q, B)
+func (th smoothBundleMapDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E, F Typed[ProjectionBundleOps[Type0]], B Typed[Fun3[Type0, Nat, Nat, Complex]]) Fact {
+	return th.Inst[Type0]().At(M, E, F, B)
 }
 
 type smoothNormalizedInverseThm struct{ entry *registry.ProofEntry }
@@ -88,8 +80,8 @@ func (th smoothNormalizedInverseThm) DepName() string { return th.entry.Name }
 
 func (th smoothNormalizedInverseThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th smoothNormalizedInverseThm) At(d, r, q Typed[Nat], U Typed[Set[Fun[Nat, Real]]], P, Q, M, V Typed[Fun3[Fun[Nat, Real], Nat, Nat, Complex]], k, l Typed[Nat]) Fact {
-	return At(th.entry, d, r, q, U, P, Q, M, V, k, l)
+func (th smoothNormalizedInverseThm) At(d Typed[Nat], U Typed[Set[Fun[Nat, Real]]], E, F Typed[ProjectionBundleOps[Fun[Nat, Real]]], M, V Typed[Fun3[Fun[Nat, Real], Nat, Nat, Complex]], k, l Typed[Nat]) Fact {
+	return At(th.entry, d, U, E, F, M, V, k, l)
 }
 
 type smoothNormalizedInverseReading struct{ fact Fact }
@@ -100,8 +92,8 @@ func (th smoothNormalizedInverseThm) Read(instance any) smoothNormalizedInverseR
 	return smoothNormalizedInverseReading{fact: Read(th.entry, instance)}
 }
 
-func (th smoothNormalizedInverseReading) At(d, q Typed[Nat], U Typed[Set[Fun[Nat, Real]]], P, Q, M, V Typed[Fun3[Fun[Nat, Real], Nat, Nat, Complex]], l Typed[Nat]) Fact {
-	return th.fact.At(d, q, U, P, Q, M, V, l)
+func (th smoothNormalizedInverseReading) At(d, k, l Typed[Nat]) Fact {
+	return th.fact.At(d, k, l)
 }
 
 type smoothProjectionDefThm struct{ entry *registry.ProofEntry }
@@ -120,6 +112,6 @@ func (th smoothProjectionDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th smoothProjectionDefThm) At[Type0 TypePhantom](n, r Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], P Typed[Fun3[Type0, Nat, Nat, Complex]]) Fact {
-	return th.Inst[Type0]().At(n, r, T, 𝒜, P)
+func (th smoothProjectionDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E Typed[ProjectionBundleOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(M, E)
 }

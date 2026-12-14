@@ -25,78 +25,86 @@ import (
 	"github.com/euc-ai/xugo/library/registry"
 )
 
-// GoodPointKeepsDenominator — a point of a ring holding the constants, t and
-// the inverse of a(t) does not kill a(t): it fixes the coefficients of a, so
-// it carries a(t) to the value of a at the image of t, and a ring map keeps a
-// unit from vanishing, one not being zero.
+// GoodPointKeepsDenominator — on a good open, a point of a ring holding the
+// constants k, the parameter t and the inverse of a(t), a the denominator, does
+// not kill a(t): it fixes the coefficients of a, so it carries a(t) to the
+// value of a at the image of t, and a ring map keeps a unit from vanishing, one
+// not being zero.
 var GoodPointKeepsDenominator = goodPointKeepsDenominatorThm{family.Add(registry.ProofEntry{
 	Name: "GoodPointKeepsDenominator",
-	Key:  "prop_e810e734a44d8fac",
+	Key:  "prop_cc5914fc95e704eb",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:field_on(A). ∀k L:set(A). ∀t:A. ∀C:set(A). ∀a:(num → A). ∀S U:set(A). ∀e:(A → A).",
+		Binders: "∀U:galois_good_open(A). ∀S V:set(A). ∀e:(A → A).",
 		Hypotheses: []string{
-			"galois_good_open(M, k, L, t, C, a)",
-			"k ⊆ S",
-			"t ∈ S",
-			"M.inv(polynomial_eval(a, t)) ∈ S",
-			"e ∈ algebra_points(«source», «target», k, λx:A. x)",
+			"U.constants ⊆ S",
+			"U.parameter ∈ S",
+			"U.ambient.inv(polynomial_eval(U.denominator, U.parameter)) ∈ S",
+			"e ∈ algebra_points(«source», «target», U.constants, λx:A. x)",
 		},
-		Conclusion: "polynomial_eval(a, e(t)) ≠ M.zero",
+		Conclusion: "polynomial_eval(U.denominator, e(U.parameter)) ≠ U.ambient.zero",
 		Abbrev: Abbrev{
-			{Name: "source", Text: "restrict_ring(field_ring(M), S)"},
-			{Name: "target", Text: "restrict_ring(field_ring(M), U)"},
+			{Name: "source", Text: "restrict_ring(field_ring(U.ambient), S)"},
+			{Name: "target", Text: "restrict_ring(field_ring(U.ambient), V)"},
 		},
 	}, func(
 		arg *Argument,
-		M field.FieldFact[on.M],
-		k, L *Expr[Set[A]],
-		t *Expr[A],
-		C *Expr[Set[A]],
-		a *Arrow[Nat, A],
-		S, U *Expr[Set[A]],
+		good Fact,
+		S, V *Expr[Set[A]],
 		e *Arrow[A, A],
-		good, kInS, tInS, inverseInS, point Fact,
+		kInS, tInS, inverseInS, point Fact,
 	) {
+		U := galois_good_open.ReadGoodOpen(arg, good)
 		source := arg.TermAs[RingOps[A]]("«source»")
 		target := arg.TermAs[RingOps[A]]("«target»")
-		zero := arg.TermAs[A]("M.zero")
-		value := arg.TermAs[A]("polynomial_eval(a, t)")
-		inverse := arg.TermAs[A]("M.inv(polynomial_eval(a, t))")
+		zero := arg.TermAs[A]("U.ambient.zero")
+		value := arg.TermAs[A]("polynomial_eval(U.denominator, U.parameter)")
+		inverse := arg.TermAs[A]("U.ambient.inv(polynomial_eval(U.denominator, U.parameter))")
 		valueIn := arg.MemberOf[on.M](value, arg.Have(
 			"a(t) lies in the chart, inside L, inside M",
-			"polynomial_eval(a, t) ∈ M.carrier",
+			"polynomial_eval(U.denominator, U.parameter) ∈ U.ambient.carrier",
 			BySets(
-				good,
-				galois_good_open.GoodOpenDenominatorInChart.Read(M).At(k, L, C, t, a),
-				galois_good_open.GoodOpenChartInField.Read(good),
-				field.SubfieldSubset.Read(galois_good_open.GoodOpenFieldSubfield.Read(good)))))
+				Read(galois_good_open.GoodOpenDenominatorInChart, good),
+				Read(galois_good_open.GoodOpenChartInField, good),
+				field.SubfieldSubset.Read(Read(galois_good_open.GoodOpenFieldSubfield, good)))))
 		inverted := arg.Have(
 			"a(t) is nonzero, so its inverse inverts it",
-			"polynomial_eval(a, t) * M.inv(polynomial_eval(a, t)) = M.one",
+			"polynomial_eval(U.denominator, U.parameter) * "+
+				"U.ambient.inv(polynomial_eval(U.denominator, U.parameter)) = "+
+				"U.ambient.one",
 			By(
-				galois_good_open.GoodOpenDenominatorValueNonzero.Read(good),
-				field.MulRightInverseOn.Read(M).At(valueIn)))
+				Read(galois_good_open.GoodOpenDenominatorValueNonzero, good),
+				field.MulRightInverseOn.Read(U.Ambient).At(valueIn)))
 		hom := arg.Have(
 			"e is a ring map",
 			"ring_homomorphism(«source», «target», e)",
 			By(
 				point,
-				algebra_points.AlgebraPointsMember.At(source, target, k, arg.TermAs[Fun[A, A]]("λx:A. x"), e)))
-		overK := galois_good_open.GoodOpenDenominatorOver.Read(good)
+				algebra_points.AlgebraPointsMember.At(
+					source, target, U.Constants, arg.TermAs[Fun[A, A]]("λx:A. x"), e)))
+		overK := Read(galois_good_open.GoodOpenDenominatorOver, good)
 		overS := arg.Have(
 			"a is a polynomial over S",
-			"polynomial_over(S, a)",
-			By(kInS, overK, polynomial.PolynomialOverMono.At(zero, k, S, a)))
+			"polynomial_over(S, U.denominator)",
+			By(kInS, overK, polynomial.PolynomialOverMono.At(zero, U.Constants, S, U.Denominator)))
 		sourceRing := ring_homomorphism.Source.Read(hom)
 		targetRing := ring_homomorphism.Target.Read(hom)
 		valueInS := arg.Have(
 			"a(t) lies in S",
-			"polynomial_eval(a, t) ∈ S",
-			By(overS, tInS, polynomial_evaluation.EvalIn.Read(sourceRing).AsFact().At(a, t)))
+			"polynomial_eval(U.denominator, U.parameter) ∈ S",
+			By(
+				overS,
+				tInS,
+				polynomial_evaluation.EvalIn.Read(sourceRing).AsFact().At(U.Denominator, U.Parameter)))
 		carried := arg.Have(
 			"e fixes the coefficients of a, so it carries a(t) to the value of a at e(t)",
-			"e(polynomial_eval(a, t)) = polynomial_eval(a, e(t))",
-			By(kInS, tInS, overK, point, galois_good_open.PointAtPolynomialValue.Read(M).At(k, S, U, t, a, e)))
+			"e(polynomial_eval(U.denominator, U.parameter)) = polynomial_eval(U.denominator, e(U.parameter))",
+			By(
+				kInS,
+				tInS,
+				overK,
+				point,
+				galois_good_open.PointAtPolynomialValue.Read(U.Ambient).At(
+					U.Constants, S, V, U.Parameter, U.Denominator, e)))
 		arg.Show(
 			"if that value vanished, e would send one to zero",
 			Derive(func(b *Argument) {
@@ -104,13 +112,12 @@ var GoodPointKeepsDenominator = goodPointKeepsDenominatorThm{family.Add(registry
 				b.Show(
 					"but one is not zero",
 					By(
-						Normalized,
 						vanishes,
 						carried,
 						inverted,
 						valueInS,
 						inverseInS,
-						field.OneNotZeroOn.Read(M),
+						field.OneNotZeroOn.Read(U.Ambient),
 						ring_homomorphism.MapOne.Read(hom),
 						ring_homomorphism.MapMul.Read(hom).AsFact().At(value, inverse),
 						ring_homomorphism.MapIn.Read(hom).AsFact().At(inverse),
@@ -251,39 +258,38 @@ var PointFrobenius = pointFrobeniusThm{family.Add(registry.ProofEntry{
 	}),
 })}
 
-// GoodPointBase — a geometric point sends t to a good base point: its values
-// are algebraic over k, and it does not kill a(t), the inverse of which lies
-// in the chart.
+// GoodPointBase — a geometric point of a good open's chart sends the parameter
+// t to a good base point: its values are algebraic over the constants k, and it
+// does not kill a(t), a the denominator, the inverse of which lies in the
+// chart.
 var GoodPointBase = goodPointBaseThm{family.Add(registry.ProofEntry{
 	Name: "GoodPointBase",
-	Key:  "prop_41d761c00c38c025",
+	Key:  "prop_1577f48f5cd1cba6",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:field_on(A). ∀k L:set(A). ∀t:A. ∀C:set(A). ∀a:(num → A). ∀ev:(A → A).",
+		Binders: "∀U:galois_good_open(A). ∀ev:(A → A).",
 		Hypotheses: []string{
-			"galois_good_open(M, k, L, t, C, a)",
-			"ev ∈ geometric_evaluation_points(M, k, C)",
+			"ev ∈ geometric_evaluation_points(U.ambient, U.constants, U.chart)",
 		},
-		Conclusion: "ev(t) ∈ algebraic_elements(M, k) ∧ polynomial_eval(a, ev(t)) ≠ M.zero",
+		Conclusion: "ev(U.parameter) ∈ algebraic_elements(U.ambient, U.constants) ∧ " +
+			"polynomial_eval(U.denominator, ev(U.parameter)) ≠ U.ambient.zero",
 		Abbrev: Abbrev{
-			{Name: "chart", Text: "restrict_ring(field_ring(M), C)"},
-			{Name: "closed", Text: "restrict_ring(field_ring(M), algebraic_elements(M, k))"},
+			{Name: "chart", Text: "restrict_ring(field_ring(U.ambient), U.chart)"},
+			{Name: "closed", Text: "restrict_ring(field_ring(U.ambient), " +
+				"    algebraic_elements(U.ambient, U.constants))"},
 		},
 	}, func(
 		arg *Argument,
-		M field.FieldFact[on.M],
-		k, L *Expr[Set[A]],
-		t *Expr[A],
-		C *Expr[Set[A]],
-		a *Arrow[Nat, A],
+		good Fact,
 		ev *Arrow[A, A],
-		good, point Fact,
+		point Fact,
 	) {
+		U := galois_good_open.ReadGoodOpen(arg, good)
 		chart := arg.TermAs[RingOps[A]]("«chart»")
 		closed := arg.TermAs[RingOps[A]]("«closed»")
-		closure := arg.TermAs[Set[A]]("algebraic_elements(M, k)")
+		closure := arg.TermAs[Set[A]]("algebraic_elements(U.ambient, U.constants)")
 		asPoint := arg.Have(
 			"ev is a point of the chart with values algebraic over k",
-			"ev ∈ algebra_points(«chart», «closed», k, λx:A. x)",
+			"ev ∈ algebra_points(«chart», «closed», U.constants, λx:A. x)",
 			Simp(Rev(galois_good_open.GeometricEvaluationPointsDef)),
 			By(point))
 		ringMap := arg.Have(
@@ -291,124 +297,129 @@ var GoodPointBase = goodPointBaseThm{family.Add(registry.ProofEntry{
 			"ring_homomorphism(«chart», «closed», ev)",
 			By(
 				asPoint,
-				algebra_points.AlgebraPointsMember.At(chart, closed, k, arg.TermAs[Fun[A, A]]("λx:A. x"), ev)))
+				algebra_points.AlgebraPointsMember.At(
+					chart, closed, U.Constants, arg.TermAs[Fun[A, A]]("λx:A. x"), ev)))
 		arg.Show(
 			"it keeps a(t) from vanishing, and sends t into the values",
 			By(
-				good,
-				galois_good_open.GoodOpenConstantsInChart.Read(M).At(k, L, C, t, a),
-				galois_good_open.GoodOpenParameterInChart.Read(M).At(k, L, C, t, a),
-				galois_good_open.GoodOpenDenominatorInverseInChart.Read(M).At(k, L, C, t, a),
+				Read(galois_good_open.GoodOpenConstantsInChart, good),
+				Read(galois_good_open.GoodOpenParameterInChart, good),
+				Read(galois_good_open.GoodOpenDenominatorInverseInChart, good),
 				asPoint,
-				ring_homomorphism.MapIn.Read(ringMap).AsFact().At(t),
-				GoodPointKeepsDenominator.Read(M).At(k, L, t, C, a, C, closure, ev)))
+				ring_homomorphism.MapIn.Read(ringMap).AsFact().At(U.Parameter),
+				At(Read(GoodPointKeepsDenominator, good), U.Chart, closure, ev)))
 	}),
 })}
 
-// RationalPointOverGoodBase — a rational point of the chart lies on the fibre
-// over its value at t, and that value is a rational base point that is good:
-// it is algebraic over k and a does not vanish there, a geometric point sending
-// t to a good base point, and the power fixes it.
+// RationalPointOverGoodBase — a rational point of a good open's chart lies on
+// the fibre over its value at the parameter t, and that value is a rational
+// base point that is good: it is algebraic over k and a does not vanish there,
+// a geometric point sending t to a good base point, and the power fixes it.
 var RationalPointOverGoodBase = rationalPointOverGoodBaseThm{family.Add(registry.ProofEntry{
 	Name: "RationalPointOverGoodBase",
-	Key:  "prop_2c0149e3b8e8f2",
+	Key:  "prop_3d486b2063a2b082",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:field_on(A). ∀k L:set(A). ∀t:A. ∀C:set(A). ∀a:(num → A). ∀m:num. ∀ev:(A → A).",
+		Binders: "∀U:galois_good_open(A). ∀m:num. ∀ev:(A → A).",
 		Hypotheses: []string{
-			"galois_good_open(M, k, L, t, C, a)",
 			"ev ∈ «rational»",
 		},
-		Conclusion: "ev ∈ geometric_fibre(M, k, C, t, ev(t)) ∧ " +
-			"ev(t) ∈ algebraic_elements(M, k) ∧ " +
-			"monoid_pow(M.mul, M.one, ev(t), card(k) ^ m) = ev(t) ∧ " +
-			"polynomial_eval(a, ev(t)) ≠ M.zero",
+		Conclusion: "ev ∈ " +
+			"geometric_fibre(U.ambient, U.constants, U.chart, U.parameter, ev(U.parameter)) ∧ " +
+			"ev(U.parameter) ∈ algebraic_elements(U.ambient, U.constants) ∧ " +
+			"monoid_pow(U.ambient.mul, U.ambient.one, ev(U.parameter), card(U.constants) ^ m) = " +
+			"ev(U.parameter) ∧ " +
+			"polynomial_eval(U.denominator, ev(U.parameter)) ≠ U.ambient.zero",
 		Abbrev: Abbrev{
 			{Name: "rational", Text: "{e:(A → A) | " +
-				"    e ∈ geometric_evaluation_points(M, k, C) ∧ " +
-				"    monoid_pow(M.mul, M.one, e(t), card(k) ^ m) = e(t)}"},
+				"    e ∈ geometric_evaluation_points(U.ambient, U.constants, U.chart) ∧ " +
+				"    monoid_pow(U.ambient.mul, U.ambient.one, e(U.parameter), card(U.constants) ^ m) = " +
+				"    e(U.parameter)}"},
 		},
 	}, func(
 		arg *Argument,
-		M field.FieldFact[on.M],
-		k, L *Expr[Set[A]],
-		t *Expr[A],
-		C *Expr[Set[A]],
-		a *Arrow[Nat, A],
+		good Fact,
 		m *Expr[Nat],
 		ev *Arrow[A, A],
-		good, rational Fact,
+		rational Fact,
 	) {
-		fieldM := arg.TermAs[FieldOps[A]]("M")
+		U := galois_good_open.ReadGoodOpen(arg, good)
+		ambient := arg.TermAs[FieldOps[A]]("U.ambient")
 		point := arg.Conjuncts(
 			arg.Have(
 				"ev is a geometric point with fixed value at t",
-				"ev ∈ geometric_evaluation_points(M, k, C) ∧ monoid_pow(M.mul, M.one, ev(t), card(k) ^ m) = ev(t)",
+				"ev ∈ geometric_evaluation_points(U.ambient, U.constants, U.chart) ∧ "+
+					"monoid_pow(U.ambient.mul, U.ambient.one, ev(U.parameter), card(U.constants) ^ m) = "+
+					"ev(U.parameter)",
 				BySets(rational)),
 			"ev is a geometric point",
 			"its value at t is fixed")
 		base := arg.Have(
 			"it sends t to a good base point",
-			"ev(t) ∈ algebraic_elements(M, k) ∧ polynomial_eval(a, ev(t)) ≠ M.zero",
-			By(good, point[0], GoodPointBase.Read(M).At(k, L, t, C, a, ev)))
+			"ev(U.parameter) ∈ algebraic_elements(U.ambient, U.constants) ∧ "+
+				"polynomial_eval(U.denominator, ev(U.parameter)) ≠ U.ambient.zero",
+			By(point[0], At(Read(GoodPointBase, good), ev)))
 		arg.Show(
 			"so ev lies on the fibre over that point",
 			BySets(
 				point[0],
 				point[1],
 				base,
-				galois_good_open.GeometricFibreDef.At(fieldM, k, C, t, ev.Apply(t))))
+				galois_good_open.GeometricFibreDef.At(
+					ambient, U.Constants, U.Chart, U.Parameter, ev.Apply(U.Parameter))))
 	}),
 })}
 
-// RationalPointsFreeAction — the automorphism group acts freely on the
-// geometric points whose value at t is fixed by the power card(k)^m: each such
-// point lies over a good base point, on a fibre the group acts on freely, the
-// action keeps the fibre and so the value at t, and these fibres are finitely
-// many finite sets.
+// RationalPointsFreeAction — the automorphism group of a good open, of L over
+// k(t), acts freely on the geometric points of its chart whose value at t is
+// fixed by the power card(k)^m: each such point lies over a good base point, on
+// a fibre the group acts on freely, the action keeps the fibre and so the value
+// at t, and these fibres are finitely many finite sets.
 var RationalPointsFreeAction = rationalPointsFreeActionThm{family.Add(registry.ProofEntry{
 	Name: "RationalPointsFreeAction",
-	Key:  "prop_9cda8c8b2f2bebca",
+	Key:  "prop_b13a72028b63b7e",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:field_on(A). ∀k L:set(A). ∀t:A. ∀C:set(A). ∀a:(num → A). ∀m:num.",
+		Binders: "∀U:galois_good_open(A). ∀m:num.",
 		Hypotheses: []string{
-			"algebraically_closed_field(M)",
-			"galois_good_open(M, k, L, t, C, a)",
+			"algebraically_closed_field(U.ambient)",
 			"0 < m",
 		},
-		Conclusion: "free_finite_action(galois_group(M, field_adjoin(M, k, {t}), L), " +
+		Conclusion: "free_finite_action( " +
+			"    galois_group(U.ambient, field_adjoin(U.ambient, U.constants, {U.parameter}), U.functions), " +
 			"    «rational», " +
-			"    evaluation_action(field_ring(M), C))",
+			"    evaluation_action(field_ring(U.ambient), U.chart))",
 		Abbrev: Abbrev{
-			{Name: "G", Text: "field_automorphisms(M, field_adjoin(M, k, {t}), L)"},
+			{Name: "G", Text: "field_automorphisms(U.ambient, " +
+				"    field_adjoin(U.ambient, U.constants, {U.parameter}), " +
+				"    U.functions)"},
 			{Name: "rational", Text: "{ev:(A → A) | " +
-				"    ev ∈ geometric_evaluation_points(M, k, C) ∧ " +
-				"    monoid_pow(M.mul, M.one, ev(t), card(k) ^ m) = ev(t)}"},
-			{Name: "fibre", Text: "λx:A. geometric_fibre(M, k, C, t, x)"},
+				"    ev ∈ geometric_evaluation_points(U.ambient, U.constants, U.chart) ∧ " +
+				"    monoid_pow(U.ambient.mul, U.ambient.one, ev(U.parameter), card(U.constants) ^ m) = " +
+				"    ev(U.parameter)}"},
+			{Name: "fibre", Text: "λx:A. geometric_fibre(U.ambient, U.constants, U.chart, U.parameter, x)"},
 			{Name: "base", Text: "{x:A | " +
-				"    x ∈ algebraic_elements(M, k) ∧ " +
-				"    monoid_pow(M.mul, M.one, x, card(k) ^ m) = x ∧ " +
-				"    polynomial_eval(a, x) ≠ M.zero}"},
+				"    x ∈ algebraic_elements(U.ambient, U.constants) ∧ " +
+				"    monoid_pow(U.ambient.mul, U.ambient.one, x, card(U.constants) ^ m) = x ∧ " +
+				"    polynomial_eval(U.denominator, x) ≠ U.ambient.zero}"},
 		},
 	}, func(
 		arg *Argument,
-		M field.FieldFact[on.M],
-		k, L *Expr[Set[A]],
-		t *Expr[A],
-		C *Expr[Set[A]],
-		a *Arrow[Nat, A],
+		good Fact,
 		m *Expr[Nat],
-		closedField, good, positive Fact,
+		closedField, positive Fact,
 	) {
-		fieldM := arg.TermAs[FieldOps[A]]("M")
-		ringM := arg.TermAs[RingOps[A]]("field_ring(M)")
-		adjoinedField := arg.TermAs[Set[A]]("field_adjoin(M, k, {t})")
+		U := galois_good_open.ReadGoodOpen(arg, good)
+		ambient := arg.TermAs[FieldOps[A]]("U.ambient")
+		fieldRing := arg.TermAs[RingOps[A]]("field_ring(U.ambient)")
+		adjoinedField := arg.TermAs[Set[A]]("field_adjoin(U.ambient, U.constants, {U.parameter})")
 		rational := arg.TermAs[Set[Fun[A, A]]]("«rational»")
 		base := arg.TermAs[Set[A]]("«base»")
 		fibre := arg.TermAs[Fun[A, Set[Fun[A, A]]]]("«fibre»")
-		order := arg.TermAs[Nat]("card(k)")
+		order := arg.TermAs[Nat]("card(U.constants)")
 		fibreMember := arg.Have(
 			"a map lies on the fibre over x when it is a geometric point sending t to x",
-			"∀x:A. ∀ev:(A → A). ev ∈ «fibre»(x) ⇔ ev ∈ geometric_evaluation_points(M, k, C) ∧ ev(t) = x",
+			"∀x:A. ∀ev:(A → A). "+
+				"    ev ∈ «fibre»(x) ⇔ "+
+				"    ev ∈ geometric_evaluation_points(U.ambient, U.constants, U.chart) ∧ ev(U.parameter) = x",
 			BySets(galois_good_open.GeometricFibreDef))
 		overBase := arg.Have(
 			"a rational point lies on the fibre over a good "+
@@ -416,28 +427,29 @@ var RationalPointsFreeAction = rationalPointsFreeActionThm{family.Add(registry.P
 			Statement{
 				Binders:    "∀ev:(A → A).",
 				Hypotheses: []string{"ev ∈ «rational»"},
-				Conclusion: "ev ∈ «fibre»(ev(t)) ∧ " +
-					"ev(t) ∈ «base» ∧ " +
-					"free_finite_action(galois_group(M, field_adjoin(M, k, {t}), L), " +
-					"    «fibre»(ev(t)), " +
-					"    evaluation_action(field_ring(M), C))",
+				Conclusion: "ev ∈ «fibre»(ev(U.parameter)) ∧ " +
+					"ev(U.parameter) ∈ «base» ∧ " +
+					"free_finite_action( " +
+					"    galois_group(U.ambient, field_adjoin(U.ambient, U.constants, {U.parameter}), U.functions), " +
+					"    «fibre»(ev(U.parameter)), " +
+					"    evaluation_action(field_ring(U.ambient), U.chart))",
 			},
 			Derive(func(b *Argument) {
 				ev := b.FixAs[Fun[A, A]]("ev")
 				over := b.Conjuncts(
-					GroupPremises(good, b.Assume(), RationalPointOverGoodBase.Read(M).At(k, L, t, C, a, m, ev)),
+					GroupPremises(b.Assume(), At(Read(RationalPointOverGoodBase, good), m, ev)),
 					"ev lies on the fibre over its value at t",
 					"that value is algebraic over k",
 					"the power fixes it",
 					"a does not vanish there")
-				onFibre := galois_good_open.ReadGoodFibre(b, good, b.TermAs[A]("ev(t)"), over[1], over[3])
+				onFibre := galois_good_open.ReadGoodFibre(b, good, b.TermAs[A]("ev(U.parameter)"), over[1], over[3])
 				b.Show(
 					"ev lies on the fibre through itself",
 					BySets(over[0], over[1], over[2], over[3], onFibre.Free))
 			}))
 		staysRational := arg.Have(
 			"a point of the fibre through a rational point is rational, with the same value at t",
-			"∀ev ew:(A → A). ev ∈ «rational» ∧ ew ∈ «fibre»(ev(t)) ⇒ ew ∈ «rational»",
+			"∀ev ew:(A → A). ev ∈ «rational» ∧ ew ∈ «fibre»(ev(U.parameter)) ⇒ ew ∈ «rational»",
 			Derive(func(b *Argument) {
 				b.FixAs[Fun[A, A]]("ev")
 				ew := b.FixAs[Fun[A, A]]("ew")
@@ -447,20 +459,23 @@ var RationalPointsFreeAction = rationalPointsFreeActionThm{family.Add(registry.P
 					"ew lies on its fibre")
 				b.Show(
 					"the condition reads the value at t alone",
-					BySets(given[0], given[1], fibreMember.At(b.TermAs[A]("ev(t)"), ew)))
+					BySets(given[0], given[1], fibreMember.At(b.TermAs[A]("ev(U.parameter)"), ew)))
 			}))
 		onRational := arg.Have(
 			"the action laws hold at a rational point, and keep it rational",
 			Statement{
 				Binders:    "∀ev:(A → A).",
 				Hypotheses: []string{"ev ∈ «rational»"},
-				Conclusion: "evaluation_action(field_ring(M), C, permutation_identity, ev) = ev ∧ " +
+				Conclusion: "evaluation_action(field_ring(U.ambient), U.chart, permutation_identity, ev) = ev ∧ " +
 					"(∀g h:permutation(A). " +
 					"    g ∈ «G» ∧ h ∈ «G» ⇒ " +
-					"    evaluation_action(field_ring(M), C, g, ev) ∈ «rational» ∧ " +
-					"    evaluation_action(field_ring(M), C, permutation_compose(g, h), ev) = " +
-					"    evaluation_action(field_ring(M), C, g, evaluation_action(field_ring(M), C, h, ev)) ∧ " +
-					"    (evaluation_action(field_ring(M), C, g, ev) = ev ⇒ g = permutation_identity))",
+					"    evaluation_action(field_ring(U.ambient), U.chart, g, ev) ∈ «rational» ∧ " +
+					"    evaluation_action(field_ring(U.ambient), U.chart, permutation_compose(g, h), ev) = " +
+					"    evaluation_action(field_ring(U.ambient), " +
+					"        U.chart, " +
+					"        g, " +
+					"        evaluation_action(field_ring(U.ambient), U.chart, h, ev)) ∧ " +
+					"    (evaluation_action(field_ring(U.ambient), U.chart, g, ev) = ev ⇒ g = permutation_identity))",
 			},
 			Derive(func(b *Argument) {
 				ev := b.FixAs[Fun[A, A]]("ev")
@@ -480,7 +495,7 @@ var RationalPointsFreeAction = rationalPointsFreeActionThm{family.Add(registry.P
 				unit, laws := free[3], free[4]
 				identity := b.Have(
 					"the identity leaves ev where it is",
-					"evaluation_action(field_ring(M), C, permutation_identity, ev) = ev",
+					"evaluation_action(field_ring(U.ambient), U.chart, permutation_identity, ev) = ev",
 					By(on[0], unit.At(ev)))
 				translated := b.Have(
 					"elements of the group keep ev rational and multiply freely",
@@ -490,10 +505,13 @@ var RationalPointsFreeAction = rationalPointsFreeActionThm{family.Add(registry.P
 							"g ∈ «G»",
 							"h ∈ «G»",
 						},
-						Conclusion: "evaluation_action(field_ring(M), C, g, ev) ∈ «rational» ∧ " +
-							"evaluation_action(field_ring(M), C, permutation_compose(g, h), ev) = " +
-							"evaluation_action(field_ring(M), C, g, evaluation_action(field_ring(M), C, h, ev)) ∧ " +
-							"(evaluation_action(field_ring(M), C, g, ev) = ev ⇒ g = permutation_identity)",
+						Conclusion: "evaluation_action(field_ring(U.ambient), U.chart, g, ev) ∈ «rational» ∧ " +
+							"evaluation_action(field_ring(U.ambient), U.chart, permutation_compose(g, h), ev) = " +
+							"evaluation_action(field_ring(U.ambient), " +
+							"    U.chart, " +
+							"    g, " +
+							"    evaluation_action(field_ring(U.ambient), U.chart, h, ev)) ∧ " +
+							"(evaluation_action(field_ring(U.ambient), U.chart, g, ev) = ev ⇒ g = permutation_identity)",
 					},
 					Derive(func(c *Argument) {
 						g := c.FixAs[symmetric_group.Permutation[A]]("g")
@@ -501,17 +519,21 @@ var RationalPointsFreeAction = rationalPointsFreeActionThm{family.Add(registry.P
 						inG := c.Assume()
 						law := c.Have(
 							"the fibre through ev carries the laws",
-							"evaluation_action(field_ring(M), C, g, ev) ∈ «fibre»(ev(t)) ∧ "+
-								"evaluation_action(field_ring(M), C, permutation_compose(g, h), ev) = "+
-								"evaluation_action(field_ring(M), C, g, evaluation_action(field_ring(M), C, h, ev)) ∧ "+
-								"(evaluation_action(field_ring(M), C, g, ev) = ev ⇒ g = permutation_identity)",
+							"evaluation_action(field_ring(U.ambient), U.chart, g, ev) ∈ «fibre»(ev(U.parameter)) ∧ "+
+								"evaluation_action(field_ring(U.ambient), U.chart, permutation_compose(g, h), ev) = "+
+								"evaluation_action(field_ring(U.ambient), "+
+								"    U.chart, "+
+								"    g, "+
+								"    evaluation_action(field_ring(U.ambient), U.chart, h, ev)) ∧ "+
+								"(evaluation_action(field_ring(U.ambient), U.chart, g, ev) = ev ⇒ g = permutation_identity)",
 							By(inG, on[0], laws.At(g, h, ev)))
 						c.Show(
 							"and its points are rational",
 							By(
 								law,
 								evIn,
-								staysRational.At(ev, c.TermAs[Fun[A, A]]("evaluation_action(field_ring(M), C, g, ev)"))))
+								staysRational.At(
+									ev, c.TermAs[Fun[A, A]]("evaluation_action(field_ring(U.ambient), U.chart, g, ev)"))))
 					}))
 				b.Show(
 					"which is the claim",
@@ -519,23 +541,23 @@ var RationalPointsFreeAction = rationalPointsFreeActionThm{family.Add(registry.P
 			}))
 		endomorphism := arg.Conjuncts(
 			GroupPremises(
-				galois_good_open.GoodOpenConstantsSubfield.Read(good),
-				galois_good_open.GoodOpenConstantsFinite.Read(good),
+				Read(galois_good_open.GoodOpenConstantsSubfield, good),
+				Read(galois_good_open.GoodOpenConstantsFinite, good),
 				positive,
-				finite_field.FiniteSubfieldPowerEndomorphism.Read(M).At(k, m)),
+				finite_field.FiniteSubfieldPowerEndomorphism.Read(U.Ambient).At(U.Constants, m)),
 			"the power map is a ring endomorphism",
 			"the power exceeds one",
 			"and is zero in M")
 		fixedPoints := arg.Have(
 			"the points fixed by the power are finitely many",
-			"finite(finite_constants(field_ring(M), card(k), m))",
-			By(endomorphism[1], finite_field.FiniteConstantsBound.Read(M).At(order, m)))
+			"finite(finite_constants(field_ring(U.ambient), card(U.constants), m))",
+			By(endomorphism[1], finite_field.FiniteConstantsBound.Read(U.Ambient).At(order, m)))
 		baseInFixed := arg.Have(
 			"a good base point is a point of M fixed by the power",
-			"«base» ⊆ finite_constants(field_ring(M), card(k), m)",
+			"«base» ⊆ finite_constants(field_ring(U.ambient), card(U.constants), m)",
 			BySets(
-				algebraic_element.AlgebraicElementsDef.At(fieldM, k),
-				finite_field.FiniteConstantsDef.At(ringM, order, m)))
+				algebraic_element.AlgebraicElementsDef.At(ambient, U.Constants),
+				finite_field.FiniteConstantsDef.At(fieldRing, order, m)))
 		finiteBase := arg.Have(
 			"so the good base points are finitely many",
 			"finite(«base»)",
@@ -543,7 +565,7 @@ var RationalPointsFreeAction = rationalPointsFreeActionThm{family.Add(registry.P
 				fixedPoints,
 				baseInFixed,
 				finite_set.FiniteSubset.At(
-					base, arg.TermAs[Set[A]]("finite_constants(field_ring(M), card(k), m)"))))
+					base, arg.TermAs[Set[A]]("finite_constants(field_ring(U.ambient), card(U.constants), m)"))))
 		finiteFibres := arg.Have(
 			"and the fibre over each is finite, the group acting on it",
 			"∀x:A. x ∈ «base» ⇒ finite(«fibre»(x))",
@@ -552,7 +574,8 @@ var RationalPointsFreeAction = rationalPointsFreeActionThm{family.Add(registry.P
 				xIn := b.Assume()
 				goodBase := b.Have(
 					"x is a good base point",
-					"x ∈ algebraic_elements(M, k) ∧ polynomial_eval(a, x) ≠ M.zero",
+					"x ∈ algebraic_elements(U.ambient, U.constants) ∧ "+
+						"polynomial_eval(U.denominator, x) ≠ U.ambient.zero",
 					BySets(xIn))
 				onFibre := galois_good_open.ReadGoodFibre(b, good, x, goodBase)
 				b.Show(
@@ -583,7 +606,11 @@ var RationalPointsFreeAction = rationalPointsFreeActionThm{family.Add(registry.P
 				finite_set.FiniteSubset.At(rational, arg.TermAs[Set[Fun[A, A]]]("⋃image(«fibre», «base»)"))))
 		identity := arg.Have(
 			"the identity fixes each rational point",
-			"∀ev:(A → A). ev ∈ «rational» ⇒ evaluation_action(field_ring(M), C, permutation_identity, ev) = ev",
+			Statement{
+				Binders:    "∀ev:(A → A).",
+				Hypotheses: []string{"ev ∈ «rational»"},
+				Conclusion: "evaluation_action(field_ring(U.ambient), U.chart, permutation_identity, ev) = ev",
+			},
 			Derive(func(b *Argument) {
 				ev := b.FixAs[Fun[A, A]]("ev")
 				evIn := b.Assume()
@@ -596,10 +623,13 @@ var RationalPointsFreeAction = rationalPointsFreeActionThm{family.Add(registry.P
 			Statement{
 				Binders:    "∀g h:permutation(A). ∀ev:(A → A).",
 				Hypotheses: []string{"g ∈ «G»", "h ∈ «G»", "ev ∈ «rational»"},
-				Conclusion: "evaluation_action(field_ring(M), C, g, ev) ∈ «rational» ∧ " +
-					"evaluation_action(field_ring(M), C, permutation_compose(g, h), ev) = " +
-					"evaluation_action(field_ring(M), C, g, evaluation_action(field_ring(M), C, h, ev)) ∧ " +
-					"(evaluation_action(field_ring(M), C, g, ev) = ev ⇒ g = permutation_identity)",
+				Conclusion: "evaluation_action(field_ring(U.ambient), U.chart, g, ev) ∈ «rational» ∧ " +
+					"evaluation_action(field_ring(U.ambient), U.chart, permutation_compose(g, h), ev) = " +
+					"evaluation_action(field_ring(U.ambient), " +
+					"    U.chart, " +
+					"    g, " +
+					"    evaluation_action(field_ring(U.ambient), U.chart, h, ev)) ∧ " +
+					"(evaluation_action(field_ring(U.ambient), U.chart, g, ev) = ev ⇒ g = permutation_identity)",
 			},
 			Derive(func(b *Argument) {
 				g := b.FixAs[symmetric_group.Permutation[A]]("g")
@@ -622,102 +652,99 @@ var RationalPointsFreeAction = rationalPointsFreeActionThm{family.Add(registry.P
 			"which are the conditions of a free finite action",
 			Unfold(twisted_counting.FreeFiniteActionDef),
 			By(
-				field_automorphism.GaloisGroupOn.Read(M).At(adjoinedField, L),
-				good,
-				galois_good_open.GoodOpenGroupFinite.Read(M).At(k, L, C, t, a),
+				field_automorphism.GaloisGroupOn.Read(U.Ambient).At(adjoinedField, U.Functions),
+				Read(galois_good_open.GoodOpenGroupFinite, good),
 				finiteRational,
 				identity,
 				laws))
 	}),
 })}
 
-// GoodGroupFixesChartData — the automorphism group fixes k(t) pointwise, so it
-// fixes the constants, t and the inverse of a(t), which lie there.
+// GoodGroupFixesChartData — the automorphism group of a good open, of L over
+// k(t), fixes k(t) pointwise, so it fixes the constants k, the parameter t and
+// the inverse of a(t), which lie there.
 var GoodGroupFixesChartData = goodGroupFixesChartDataThm{family.Add(registry.ProofEntry{
 	Name: "GoodGroupFixesChartData",
-	Key:  "prop_8b4206a7db82fa4f",
+	Key:  "prop_8f912638fee7db28",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:field_on(A). ∀k L:set(A). ∀t:A. ∀C:set(A). ∀a:(num → A). ∀s:permutation(A).",
+		Binders: "∀U:galois_good_open(A). ∀s:permutation(A).",
 		Hypotheses: []string{
-			"galois_good_open(M, k, L, t, C, a)",
-			"s ∈ field_automorphisms(M, field_adjoin(M, k, {t}), L)",
+			"s ∈ " +
+				"field_automorphisms(U.ambient, field_adjoin(U.ambient, U.constants, {U.parameter}), U.functions)",
 		},
-		Conclusion: "(∀x:A. x ∈ k ⇒ permutation_map(s, x) = x) ∧ " +
-			"permutation_map(s, t) = t ∧ " +
-			"permutation_map(s, M.inv(polynomial_eval(a, t))) = M.inv(polynomial_eval(a, t))",
+		Conclusion: "(∀x:A. x ∈ U.constants ⇒ permutation_map(s, x) = x) ∧ " +
+			"permutation_map(s, U.parameter) = U.parameter ∧ " +
+			"permutation_map(s, U.ambient.inv(polynomial_eval(U.denominator, U.parameter))) = " +
+			"U.ambient.inv(polynomial_eval(U.denominator, U.parameter))",
 	}, func(
 		arg *Argument,
-		M field.FieldFact[on.M],
-		k, L *Expr[Set[A]],
-		t *Expr[A],
-		C *Expr[Set[A]],
-		a *Arrow[Nat, A],
+		good Fact,
 		s *Expr[symmetric_group.Permutation[A]],
-		good, sIn Fact,
+		sIn Fact,
 	) {
-		fieldM := arg.TermAs[FieldOps[A]]("M")
-		adjoinedField := arg.TermAs[Set[A]]("field_adjoin(M, k, {t})")
+		U := galois_good_open.ReadGoodOpen(arg, good)
+		ambient := arg.TermAs[FieldOps[A]]("U.ambient")
+		adjoinedField := arg.TermAs[Set[A]]("field_adjoin(U.ambient, U.constants, {U.parameter})")
 		fixed := arg.Have(
 			"s fixes k(t) pointwise",
-			"∀x:A. x ∈ field_adjoin(M, k, {t}) ⇒ permutation_map(s, x) = x",
-			BySets(sIn, field_automorphism.FieldAutomorphismsDef.At(fieldM, adjoinedField, L)))
+			"∀x:A. x ∈ field_adjoin(U.ambient, U.constants, {U.parameter}) ⇒ permutation_map(s, x) = x",
+			BySets(sIn, field_automorphism.FieldAutomorphismsDef.At(ambient, adjoinedField, U.Functions)))
 		arg.Show(
 			"and k(t) holds the constants, t and the inverse of a(t)",
 			BySets(
 				fixed,
-				galois_good_open.GoodOpenConstantsInRational.Read(good),
-				galois_good_open.GoodOpenParameterInRational.Read(good),
-				good,
-				galois_good_open.GoodOpenDenominatorInverseInRational.Read(M).At(k, L, C, t, a)))
+				Read(galois_good_open.GoodOpenConstantsInRational, good),
+				Read(galois_good_open.GoodOpenParameterInRational, good),
+				Read(galois_good_open.GoodOpenDenominatorInverseInRational, good)))
 	}),
 })}
 
-// TwistedEvaluationsAreMoved — the evaluations twisted by s are the rational
-// points the power map moves as the inverse of s does: at t a twisted
-// evaluation has a value fixed by the power, s fixing t, and off the chart both
-// sides of the motion vanish, a power of zero being zero.
+// TwistedEvaluationsAreMoved — on a good open, the evaluations of its chart
+// twisted by s are the rational points the power map moves as the inverse of s
+// does: at t a twisted evaluation has a value fixed by the power, s fixing t,
+// and off the chart both sides of the motion vanish, a power of zero being
+// zero.
 var TwistedEvaluationsAreMoved = twistedEvaluationsAreMovedThm{family.Add(registry.ProofEntry{
 	Name: "TwistedEvaluationsAreMoved",
-	Key:  "prop_e2cb3f121163d566",
+	Key:  "prop_152b09d2e6346816",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:field_on(A). " +
-			"∀k L:set(A). " +
-			"∀t:A. " +
-			"∀C:set(A). " +
-			"∀a:(num → A). " +
-			"∀m:num. " +
-			"∀s:permutation(A).",
+		Binders: "∀U:galois_good_open(A). ∀m:num. ∀s:permutation(A).",
 		Hypotheses: []string{
-			"galois_good_open(M, k, L, t, C, a)",
 			"0 < m",
-			"s ∈ field_automorphisms(M, field_adjoin(M, k, {t}), L)",
+			"s ∈ " +
+				"field_automorphisms(U.ambient, field_adjoin(U.ambient, U.constants, {U.parameter}), U.functions)",
 		},
 		Conclusion: "«twisted» = " +
 			"{ev:(A → A) | " +
 			"    ev ∈ «rational» ∧ " +
-			"    «frobenius»(ev) = evaluation_action(field_ring(M), C, permutation_inverse(s), ev)}",
+			"    «frobenius»(ev) = " +
+			"    evaluation_action(field_ring(U.ambient), U.chart, permutation_inverse(s), ev)}",
 		Abbrev: Abbrev{
-			{Name: "twisted", Text: "twisted_evaluations(M, k, C, card(k) ^ m, s)"},
+			{Name: "twisted", Text: "twisted_evaluations(U.ambient, " +
+				"    U.constants, " +
+				"    U.chart, " +
+				"    card(U.constants) ^ m, " +
+				"    s)"},
 			{Name: "rational", Text: "{ev:(A → A) | " +
-				"    ev ∈ geometric_evaluation_points(M, k, C) ∧ " +
-				"    monoid_pow(M.mul, M.one, ev(t), card(k) ^ m) = ev(t)}"},
-			{Name: "frobenius", Text: "λev:(A → A). λy:A. monoid_pow(M.mul, M.one, ev(y), card(k) ^ m)"},
-			{Name: "chart", Text: "restrict_ring(field_ring(M), C)"},
-			{Name: "closed", Text: "restrict_ring(field_ring(M), algebraic_elements(M, k))"},
+				"    ev ∈ geometric_evaluation_points(U.ambient, U.constants, U.chart) ∧ " +
+				"    monoid_pow(U.ambient.mul, U.ambient.one, ev(U.parameter), card(U.constants) ^ m) = " +
+				"    ev(U.parameter)}"},
+			{Name: "frobenius", Text: "λev:(A → A). λy:A. " +
+				"    monoid_pow(U.ambient.mul, U.ambient.one, ev(y), card(U.constants) ^ m)"},
+			{Name: "chart", Text: "restrict_ring(field_ring(U.ambient), U.chart)"},
+			{Name: "closed", Text: "restrict_ring(field_ring(U.ambient), " +
+				"    algebraic_elements(U.ambient, U.constants))"},
 		},
 	}, func(
 		arg *Argument,
-		M field.FieldFact[on.M],
-		k, L *Expr[Set[A]],
-		t *Expr[A],
-		C *Expr[Set[A]],
-		a *Arrow[Nat, A],
+		good Fact,
 		m *Expr[Nat],
 		s *Expr[symmetric_group.Permutation[A]],
-		good, positive, sIn Fact,
+		positive, sIn Fact,
 	) {
-		fieldM := arg.TermAs[FieldOps[A]]("M")
-		ringM := arg.TermAs[RingOps[A]]("field_ring(M)")
+		U := galois_good_open.ReadGoodOpen(arg, good)
+		ambient := arg.TermAs[FieldOps[A]]("U.ambient")
+		fieldRing := arg.TermAs[RingOps[A]]("field_ring(U.ambient)")
 		chart := arg.TermAs[RingOps[A]]("«chart»")
 		closed := arg.TermAs[RingOps[A]]("«closed»")
 		inverse := arg.TermAs[symmetric_group.Permutation[A]]("permutation_inverse(s)")
@@ -726,25 +753,31 @@ var TwistedEvaluationsAreMoved = twistedEvaluationsAreMovedThm{family.Add(regist
 				"whose powers on the chart are its values at the images under s",
 			"∀ev:(A → A). "+
 				"    ev ∈ «twisted» ⇔ "+
-				"    ev ∈ geometric_evaluation_points(M, k, C) ∧ "+
-				"    (∀x:A. x ∈ C ⇒ monoid_pow(M.mul, M.one, ev(x), card(k) ^ m) = ev(permutation_map(s, x)))",
-			BySets(TwistedEvaluationsDef.At(fieldM, k, C, arg.TermAs[Nat]("card(k) ^ m"), s)))
+				"    ev ∈ geometric_evaluation_points(U.ambient, U.constants, U.chart) ∧ "+
+				"    (∀x:A. "+
+				"        x ∈ U.chart ⇒ "+
+				"        monoid_pow(U.ambient.mul, U.ambient.one, ev(x), card(U.constants) ^ m) = "+
+				"        ev(permutation_map(s, x)))",
+			BySets(TwistedEvaluationsDef.At(
+				ambient, U.Constants, U.Chart, arg.TermAs[Nat]("card(U.constants) ^ m"), s)))
 		endomorphism := arg.Have(
 			"the power map is a ring endomorphism of M",
-			"ring_homomorphism(field_ring(M), field_ring(M), frobenius_power(field_ring(M), card(k) ^ m))",
+			"ring_homomorphism(field_ring(U.ambient), "+
+				"    field_ring(U.ambient), "+
+				"    frobenius_power(field_ring(U.ambient), card(U.constants) ^ m))",
 			By(
-				galois_good_open.GoodOpenConstantsSubfield.Read(good),
-				galois_good_open.GoodOpenConstantsFinite.Read(good),
+				Read(galois_good_open.GoodOpenConstantsSubfield, good),
+				Read(galois_good_open.GoodOpenConstantsFinite, good),
 				positive,
-				finite_field.FiniteSubfieldPowerEndomorphism.Read(M).At(k, m)))
+				finite_field.FiniteSubfieldPowerEndomorphism.Read(U.Ambient).At(U.Constants, m)))
 		zeroPower := arg.Have(
 			"so the power of zero is zero",
-			"monoid_pow(M.mul, M.one, M.zero, card(k) ^ m) = M.zero",
-			By(Normalized, ring_homomorphism.MapZero.Read(endomorphism), finite_field.FrobeniusPowerDef))
+			"monoid_pow(U.ambient.mul, U.ambient.one, U.ambient.zero, card(U.constants) ^ m) = U.ambient.zero",
+			By(ring_homomorphism.MapZero.Read(endomorphism), finite_field.FrobeniusPowerDef))
 		fixesT := arg.Have(
 			"s fixes t",
-			"permutation_map(s, t) = t",
-			By(good, sIn, GoodGroupFixesChartData.Read(M).At(k, L, t, C, a, s)))
+			"permutation_map(s, U.parameter) = U.parameter",
+			By(sIn, At(Read(GoodGroupFixesChartData, good), s)))
 		twice := arg.Have(
 			"inverting s twice returns s",
 			"permutation_inverse(permutation_inverse(s)) = s",
@@ -756,7 +789,8 @@ var TwistedEvaluationsAreMoved = twistedEvaluationsAreMovedThm{family.Add(regist
 				"    ev ∈ "+
 				"    {ev:(A → A) | "+
 				"        ev ∈ «rational» ∧ "+
-				"        «frobenius»(ev) = evaluation_action(field_ring(M), C, permutation_inverse(s), ev)}",
+				"        «frobenius»(ev) = "+
+				"        evaluation_action(field_ring(U.ambient), U.chart, permutation_inverse(s), ev)}",
 			Derive(func(b *Argument) {
 				ev := b.FixAs[Fun[A, A]]("ev")
 				b.Iff()
@@ -766,35 +800,40 @@ var TwistedEvaluationsAreMoved = twistedEvaluationsAreMovedThm{family.Add(regist
 						parts := c.Conjuncts(
 							c.Have(
 								"ev is a geometric point with its twist",
-								"ev ∈ geometric_evaluation_points(M, k, C) ∧ "+
-									"(∀x:A. x ∈ C ⇒ monoid_pow(M.mul, M.one, ev(x), card(k) ^ m) = ev(permutation_map(s, x)))",
+								"ev ∈ geometric_evaluation_points(U.ambient, U.constants, U.chart) ∧ "+
+									"(∀x:A. "+
+									"    x ∈ U.chart ⇒ "+
+									"    monoid_pow(U.ambient.mul, U.ambient.one, ev(x), card(U.constants) ^ m) = "+
+									"    ev(permutation_map(s, x)))",
 								By(twisted.At(ev), inTwisted)),
 							"ev is a geometric point",
 							"its twist holds on the chart")
 						twist := parts[1]
 						atT := c.Have(
 							"its value at t is fixed, s fixing t",
-							"monoid_pow(M.mul, M.one, ev(t), card(k) ^ m) = ev(t)",
-							By(good, galois_good_open.GoodOpenParameterInChart.Read(M).At(k, L, C, t, a), twist.At(t), fixesT))
+							"monoid_pow(U.ambient.mul, U.ambient.one, ev(U.parameter), card(U.constants) ^ m) = "+
+								"ev(U.parameter)",
+							By(Read(galois_good_open.GoodOpenParameterInChart, good), twist.At(U.Parameter), fixesT))
 						asPoint := c.Have(
 							"ev is a point of the chart with values algebraic over k",
-							"ev ∈ algebra_points(«chart», «closed», k, λx:A. x)",
+							"ev ∈ algebra_points(«chart», «closed», U.constants, λx:A. x)",
 							Simp(Rev(galois_good_open.GeometricEvaluationPointsDef)),
 							By(parts[0]))
 						off := c.Have(
 							"ev vanishes off the chart",
-							"∀y:A. y ∉ C ⇒ ev(y) = M.zero",
+							"∀y:A. y ∉ U.chart ⇒ ev(y) = U.ambient.zero",
 							By(
 								asPoint,
-								algebra_points.AlgebraPointsMember.At(chart, closed, k, c.TermAs[Fun[A, A]]("λx:A. x"), ev)))
+								algebra_points.AlgebraPointsMember.At(
+									chart, closed, U.Constants, c.TermAs[Fun[A, A]]("λx:A. x"), ev)))
 						moved := c.Have(
 							"and the power map moves it as the inverse of s",
-							"«frobenius»(ev) = evaluation_action(field_ring(M), C, permutation_inverse(s), ev)",
+							"«frobenius»(ev) = evaluation_action(field_ring(U.ambient), U.chart, permutation_inverse(s), ev)",
 							Funext(),
 							Derive(func(d *Argument) {
 								y := d.FixAs[A]("y")
-								action := galois_good_open.EvaluationActionDef.At(ringM, C, inverse, ev, y)
-								d.Cases(d.Term("y ∈ C"))
+								action := galois_good_open.EvaluationActionDef.At(fieldRing, U.Chart, inverse, ev, y)
+								d.Cases(d.Term("y ∈ U.chart"))
 								d.When(
 									"on the chart this is the twist at y",
 									func(e *Argument, inside Fact) {
@@ -820,27 +859,32 @@ var TwistedEvaluationsAreMoved = twistedEvaluationsAreMovedThm{family.Add(regist
 						parts := c.Conjuncts(
 							c.Have(
 								"ev is a geometric point the power map moves",
-								"ev ∈ geometric_evaluation_points(M, k, C) ∧ "+
-									"monoid_pow(M.mul, M.one, ev(t), card(k) ^ m) = ev(t) ∧ "+
-									"«frobenius»(ev) = evaluation_action(field_ring(M), C, permutation_inverse(s), ev)",
+								"ev ∈ geometric_evaluation_points(U.ambient, U.constants, U.chart) ∧ "+
+									"monoid_pow(U.ambient.mul, U.ambient.one, ev(U.parameter), card(U.constants) ^ m) = "+
+									"ev(U.parameter) ∧ "+
+									"«frobenius»(ev) = evaluation_action(field_ring(U.ambient), U.chart, permutation_inverse(s), ev)",
 								BySets(inMoved)),
 							"ev is a geometric point",
 							"its value at t is fixed",
 							"the power map moves it as the inverse of s")
 						twist := c.Have(
 							"read at a point of the chart, the motion is the twist",
-							"∀x:A. x ∈ C ⇒ monoid_pow(M.mul, M.one, ev(x), card(k) ^ m) = ev(permutation_map(s, x))",
+							Statement{
+								Binders:    "∀x:A.",
+								Hypotheses: []string{"x ∈ U.chart"},
+								Conclusion: "monoid_pow(U.ambient.mul, U.ambient.one, ev(x), card(U.constants) ^ m) = " +
+									"ev(permutation_map(s, x))",
+							},
 							Derive(func(d *Argument) {
 								x := d.FixAs[A]("x")
 								xIn := d.Assume()
 								d.Show(
 									"the action reads ev at the inverse of the inverse of s",
 									By(
-										Normalized,
 										xIn,
 										twice,
 										parts[2],
-										galois_good_open.EvaluationActionDef.At(ringM, C, inverse, ev, x)))
+										galois_good_open.EvaluationActionDef.At(fieldRing, U.Chart, inverse, ev, x)))
 							}))
 						c.Show(
 							"so ev is twisted by s",
@@ -853,146 +897,146 @@ var TwistedEvaluationsAreMoved = twistedEvaluationsAreMovedThm{family.Add(regist
 	}),
 })}
 
-// TwistedEvaluationsFinite — the evaluations twisted by s are finitely many:
-// they are among the rational points.
+// TwistedEvaluationsFinite — on a good open, the evaluations of its chart
+// twisted by s are finitely many: they are among the rational points.
 var TwistedEvaluationsFinite = twistedEvaluationsFiniteThm{family.Add(registry.ProofEntry{
 	Name: "TwistedEvaluationsFinite",
-	Key:  "prop_c40f0404deffa14a",
+	Key:  "prop_28785f24dcfb0c0b",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:field_on(A). " +
-			"∀k L:set(A). " +
-			"∀t:A. " +
-			"∀C:set(A). " +
-			"∀a:(num → A). " +
-			"∀m:num. " +
-			"∀s:permutation(A).",
+		Binders: "∀U:galois_good_open(A). ∀m:num. ∀s:permutation(A).",
 		Hypotheses: []string{
-			"algebraically_closed_field(M)",
-			"galois_good_open(M, k, L, t, C, a)",
+			"algebraically_closed_field(U.ambient)",
 			"0 < m",
-			"s ∈ field_automorphisms(M, field_adjoin(M, k, {t}), L)",
+			"s ∈ " +
+				"field_automorphisms(U.ambient, field_adjoin(U.ambient, U.constants, {U.parameter}), U.functions)",
 		},
-		Conclusion: "finite(twisted_evaluations(M, k, C, card(k) ^ m, s))",
+		Conclusion: "finite( " +
+			"    twisted_evaluations(U.ambient, U.constants, U.chart, card(U.constants) ^ m, s))",
 		Abbrev: Abbrev{
 			{Name: "rational", Text: "{ev:(A → A) | " +
-				"    ev ∈ geometric_evaluation_points(M, k, C) ∧ " +
-				"    monoid_pow(M.mul, M.one, ev(t), card(k) ^ m) = ev(t)}"},
-			{Name: "frobenius", Text: "λev:(A → A). λy:A. monoid_pow(M.mul, M.one, ev(y), card(k) ^ m)"},
+				"    ev ∈ geometric_evaluation_points(U.ambient, U.constants, U.chart) ∧ " +
+				"    monoid_pow(U.ambient.mul, U.ambient.one, ev(U.parameter), card(U.constants) ^ m) = " +
+				"    ev(U.parameter)}"},
+			{Name: "frobenius", Text: "λev:(A → A). λy:A. " +
+				"    monoid_pow(U.ambient.mul, U.ambient.one, ev(y), card(U.constants) ^ m)"},
 		},
 	}, func(
 		arg *Argument,
-		M field.FieldFact[on.M],
-		k, L *Expr[Set[A]],
-		t *Expr[A],
-		C *Expr[Set[A]],
-		a *Arrow[Nat, A],
+		good Fact,
 		m *Expr[Nat],
 		s *Expr[symmetric_group.Permutation[A]],
-		closedField, good, positive, sIn Fact,
+		closedField, positive, sIn Fact,
 	) {
 		rational := arg.TermAs[Set[Fun[A, A]]]("«rational»")
 		free := arg.Have(
 			"the group acts freely on the finite set of rational points",
-			"free_finite_action(galois_group(M, field_adjoin(M, k, {t}), L), "+
+			"free_finite_action( "+
+				"    galois_group(U.ambient, field_adjoin(U.ambient, U.constants, {U.parameter}), U.functions), "+
 				"    «rational», "+
-				"    evaluation_action(field_ring(M), C))",
-			By(closedField, good, positive, RationalPointsFreeAction.Read(M).At(k, L, t, C, a, m)))
+				"    evaluation_action(field_ring(U.ambient), U.chart))",
+			By(closedField, positive, At(Read(RationalPointsFreeAction, good), m)))
 		finiteRational := arg.Have(
 			"so the rational points are finitely many",
 			"finite(«rational»)",
 			By(arg.Unfolded(free, twisted_counting.FreeFiniteActionDef)))
 		arg.Show(
 			"and the twisted evaluations are moved rational points",
-			GroupPremises(good, positive, sIn, TwistedEvaluationsAreMoved.Read(M).At(k, L, t, C, a, m, s)).Rw(),
+			GroupPremises(positive, sIn, At(Read(TwistedEvaluationsAreMoved, good), m, s)).Rw(),
 			By(
 				finiteRational,
 				finite_set.FiniteRestrict.At(
 					rational,
 					arg.TermAs[Set[Fun[A, A]]](
-						"λev:(A → A). «frobenius»(ev) = evaluation_action(field_ring(M), C, permutation_inverse(s), ev)"))))
+						"λev:(A → A). "+
+							"    «frobenius»(ev) = "+
+							"    evaluation_action(field_ring(U.ambient), U.chart, permutation_inverse(s), ev)"))))
 	}),
 })}
 
-// TwistedEvaluationCountByInvariant — summed over a subgroup H, the twisted
-// evaluations number card(H) for each value of r at a rational point whose
-// value the power map does not change, r being a map on the rational points
-// that tells the H-orbits apart: the group acts freely on the rational points,
-// the power map commutes with the action and keeps them, and the evaluations
-// twisted by s are the rational points the power map moves as the inverse of s.
+// TwistedEvaluationCountByInvariant — summed over a subgroup H of the group of
+// a good open, the twisted evaluations of its chart number card(H) for each
+// value of r at a rational point whose value the power map does not change, r
+// being a map on the rational points that tells the H-orbits apart: the group
+// acts freely on the rational points, the power map commutes with the action
+// and keeps them, and the evaluations twisted by s are the rational points the
+// power map moves as the inverse of s.
 var TwistedEvaluationCountByInvariant = twistedEvaluationCountByInvariantThm{family.Add(registry.ProofEntry{
 	Name: "TwistedEvaluationCountByInvariant",
-	Key:  "prop_3c778ccb02cf50b2",
+	Key:  "prop_a50143a8a08bc3d3",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:field_on(A). " +
-			"∀k L:set(A). " +
-			"∀t:A. " +
-			"∀C:set(A). " +
-			"∀a:(num → A). " +
-			"∀H:set(permutation(A)). " +
-			"∀m:num. " +
-			"∀r:((A → A) → B).",
+		Binders: "∀U:galois_good_open(A). ∀H:set(permutation(A)). ∀m:num. ∀r:((A → A) → B).",
 		Hypotheses: []string{
-			"algebraically_closed_field(M)",
-			"galois_good_open(M, k, L, t, C, a)",
-			"subgroup(galois_group(M, field_adjoin(M, k, {t}), L), H)",
+			"algebraically_closed_field(U.ambient)",
+			"subgroup( " +
+				"    galois_group(U.ambient, field_adjoin(U.ambient, U.constants, {U.parameter}), U.functions), H)",
 			"0 < m",
 			"∀ev ew:(A → A). " +
 				"    ev ∈ «rational» ∧ ew ∈ «rational» ⇒ " +
-				"    (r(ev) = r(ew) ⇔ ∃h:permutation(A). h ∈ H ∧ evaluation_action(field_ring(M), C, h, ev) = ew)",
+				"    (r(ev) = r(ew) ⇔ " +
+				"        ∃h:permutation(A). h ∈ H ∧ evaluation_action(field_ring(U.ambient), U.chart, h, ev) = ew)",
 		},
-		Conclusion: "nat_sum(H, λs:permutation(A). twisted_evaluation_count(M, k, C, card(k) ^ m, s)) = " +
+		Conclusion: "nat_sum(H, " +
+			"    λs:permutation(A). " +
+			"        twisted_evaluation_count(U.ambient, U.constants, U.chart, card(U.constants) ^ m, s)) = " +
 			"card(H) * card({r(ev) | ev:(A → A) | ev ∈ «rational» ∧ r(«frobenius»(ev)) = r(ev)})",
 		Abbrev: Abbrev{
-			{Name: "G", Text: "field_automorphisms(M, field_adjoin(M, k, {t}), L)"},
+			{Name: "G", Text: "field_automorphisms(U.ambient, " +
+				"    field_adjoin(U.ambient, U.constants, {U.parameter}), " +
+				"    U.functions)"},
 			{Name: "rational", Text: "{ev:(A → A) | " +
-				"    ev ∈ geometric_evaluation_points(M, k, C) ∧ " +
-				"    monoid_pow(M.mul, M.one, ev(t), card(k) ^ m) = ev(t)}"},
-			{Name: "frobenius", Text: "λev:(A → A). λy:A. monoid_pow(M.mul, M.one, ev(y), card(k) ^ m)"},
+				"    ev ∈ geometric_evaluation_points(U.ambient, U.constants, U.chart) ∧ " +
+				"    monoid_pow(U.ambient.mul, U.ambient.one, ev(U.parameter), card(U.constants) ^ m) = " +
+				"    ev(U.parameter)}"},
+			{Name: "frobenius", Text: "λev:(A → A). λy:A. " +
+				"    monoid_pow(U.ambient.mul, U.ambient.one, ev(y), card(U.constants) ^ m)"},
 			{Name: "movedAs", Text: "λg:permutation(A). " +
 				"    {ev:(A → A) | " +
-				"        ev ∈ «rational» ∧ «frobenius»(ev) = evaluation_action(field_ring(M), C, g, ev)}"},
-			{Name: "chart", Text: "restrict_ring(field_ring(M), C)"},
-			{Name: "closed", Text: "restrict_ring(field_ring(M), algebraic_elements(M, k))"},
+				"        ev ∈ «rational» ∧ " +
+				"        «frobenius»(ev) = evaluation_action(field_ring(U.ambient), U.chart, g, ev)}"},
+			{Name: "chart", Text: "restrict_ring(field_ring(U.ambient), U.chart)"},
+			{Name: "closed", Text: "restrict_ring(field_ring(U.ambient), " +
+				"    algebraic_elements(U.ambient, U.constants))"},
 		},
 	}, func(
 		arg *Argument,
-		M field.FieldFact[on.M],
-		k, L *Expr[Set[A]],
-		t *Expr[A],
-		C *Expr[Set[A]],
-		a *Arrow[Nat, A],
+		good Fact,
 		H *Expr[Set[symmetric_group.Permutation[A]]],
 		m *Expr[Nat],
 		r *Arrow[Fun[A, A], B],
-		closedField, good, subgroup, positive, separates Fact,
+		closedField, subgroup, positive, separates Fact,
 	) {
-		fieldM := arg.TermAs[FieldOps[A]]("M")
-		ringM := arg.TermAs[RingOps[A]]("field_ring(M)")
+		U := galois_good_open.ReadGoodOpen(arg, good)
+		ambient := arg.TermAs[FieldOps[A]]("U.ambient")
+		fieldRing := arg.TermAs[RingOps[A]]("field_ring(U.ambient)")
 		chart := arg.TermAs[RingOps[A]]("«chart»")
-		closure := arg.TermAs[Set[A]]("algebraic_elements(M, k)")
+		closure := arg.TermAs[Set[A]]("algebraic_elements(U.ambient, U.constants)")
 		groupTerm := arg.TermAs[group.GroupOps[symmetric_group.Permutation[A]]](
-			"galois_group(M, field_adjoin(M, k, {t}), L)")
+			"galois_group(U.ambient, field_adjoin(U.ambient, U.constants, {U.parameter}), U.functions)")
 		endomorphism := arg.Have(
 			"the power map is a ring endomorphism of M",
-			"ring_homomorphism(field_ring(M), field_ring(M), frobenius_power(field_ring(M), card(k) ^ m))",
+			"ring_homomorphism(field_ring(U.ambient), "+
+				"    field_ring(U.ambient), "+
+				"    frobenius_power(field_ring(U.ambient), card(U.constants) ^ m))",
 			By(
-				galois_good_open.GoodOpenConstantsSubfield.Read(good),
-				galois_good_open.GoodOpenConstantsFinite.Read(good),
+				Read(galois_good_open.GoodOpenConstantsSubfield, good),
+				Read(galois_good_open.GoodOpenConstantsFinite, good),
 				positive,
-				finite_field.FiniteSubfieldPowerEndomorphism.Read(M).At(k, m)))
+				finite_field.FiniteSubfieldPowerEndomorphism.Read(U.Ambient).At(U.Constants, m)))
 		zeroPower := arg.Have(
 			"so the power of zero is zero",
-			"monoid_pow(M.mul, M.one, M.zero, card(k) ^ m) = M.zero",
-			By(Normalized, ring_homomorphism.MapZero.Read(endomorphism), finite_field.FrobeniusPowerDef))
+			"monoid_pow(U.ambient.mul, U.ambient.one, U.ambient.zero, card(U.constants) ^ m) = U.ambient.zero",
+			By(ring_homomorphism.MapZero.Read(endomorphism), finite_field.FrobeniusPowerDef))
 		free := arg.Have(
 			"the group acts freely on the rational points",
-			"free_finite_action(galois_group(M, field_adjoin(M, k, {t}), L), "+
+			"free_finite_action( "+
+				"    galois_group(U.ambient, field_adjoin(U.ambient, U.constants, {U.parameter}), U.functions), "+
 				"    «rational», "+
-				"    evaluation_action(field_ring(M), C))",
-			By(closedField, good, positive, RationalPointsFreeAction.Read(M).At(k, L, t, C, a, m)))
+				"    evaluation_action(field_ring(U.ambient), U.chart))",
+			By(closedField, positive, At(Read(RationalPointsFreeAction, good), m)))
 		groupOn := arg.Have(
 			"so the group is a group on its set",
-			"group_on(galois_group(M, field_adjoin(M, k, {t}), L))",
+			"group_on( "+
+				"    galois_group(U.ambient, field_adjoin(U.ambient, U.constants, {U.parameter}), U.functions))",
 			By(arg.Unfolded(free, twisted_counting.FreeFiniteActionDef)))
 		inG := arg.Have(
 			"H lies in the group",
@@ -1003,8 +1047,8 @@ var TwistedEvaluationCountByInvariant = twistedEvaluationCountByInvariantThm{fam
 			Statement{
 				Binders:    "∀g:permutation(A). ∀ev:(A → A).",
 				Hypotheses: []string{"g ∈ H", "ev ∈ «rational»"},
-				Conclusion: "«frobenius»(evaluation_action(field_ring(M), C, g, ev)) = " +
-					"evaluation_action(field_ring(M), C, g, «frobenius»(ev))",
+				Conclusion: "«frobenius»(evaluation_action(field_ring(U.ambient), U.chart, g, ev)) = " +
+					"evaluation_action(field_ring(U.ambient), U.chart, g, «frobenius»(ev))",
 			},
 			Derive(func(b *Argument) {
 				g := b.FixAs[symmetric_group.Permutation[A]]("g")
@@ -1013,9 +1057,9 @@ var TwistedEvaluationCountByInvariant = twistedEvaluationCountByInvariantThm{fam
 				powered := b.TermAs[Fun[A, A]]("«frobenius»(ev)")
 				b.Do(Funext())
 				y := b.FixAs[A]("y")
-				before := galois_good_open.EvaluationActionDef.At(ringM, C, g, ev, y)
-				after := galois_good_open.EvaluationActionDef.At(ringM, C, g, powered, y)
-				b.Cases(b.Term("y ∈ C"))
+				before := galois_good_open.EvaluationActionDef.At(fieldRing, U.Chart, g, ev, y)
+				after := galois_good_open.EvaluationActionDef.At(fieldRing, U.Chart, g, powered, y)
+				b.Cases(b.Term("y ∈ U.chart"))
 				b.When(
 					"on the chart both sides are the power of ev at the inverse of g",
 					func(c *Argument, inside Fact) {
@@ -1033,8 +1077,8 @@ var TwistedEvaluationCountByInvariant = twistedEvaluationCountByInvariantThm{fam
 			}))
 		closureInside := arg.Have(
 			"the values lie in M",
-			"algebraic_elements(M, k) ⊆ M.carrier",
-			BySets(algebraic_element.AlgebraicElementsDef.At(fieldM, k)))
+			"algebraic_elements(U.ambient, U.constants) ⊆ U.ambient.carrier",
+			BySets(algebraic_element.AlgebraicElementsDef.At(ambient, U.Constants)))
 		keepsRational := arg.Have(
 			"the power map keeps the rational points",
 			"∀ev:(A → A). ev ∈ «rational» ⇒ «frobenius»(ev) ∈ «rational»",
@@ -1044,30 +1088,32 @@ var TwistedEvaluationCountByInvariant = twistedEvaluationCountByInvariantThm{fam
 				parts := b.Conjuncts(
 					b.Have(
 						"ev is a geometric point with fixed value at t",
-						"ev ∈ geometric_evaluation_points(M, k, C) ∧ monoid_pow(M.mul, M.one, ev(t), card(k) ^ m) = ev(t)",
+						"ev ∈ geometric_evaluation_points(U.ambient, U.constants, U.chart) ∧ "+
+							"monoid_pow(U.ambient.mul, U.ambient.one, ev(U.parameter), card(U.constants) ^ m) = "+
+							"ev(U.parameter)",
 						BySets(evIn)),
 					"ev is a geometric point",
 					"its value at t is fixed")
 				asPoint := b.Have(
 					"ev is a point of the chart with values algebraic over k",
-					"ev ∈ algebra_points(«chart», «closed», k, λx:A. x)",
+					"ev ∈ algebra_points(«chart», «closed», U.constants, λx:A. x)",
 					Simp(Rev(galois_good_open.GeometricEvaluationPointsDef)),
 					By(parts[0]))
 				powered := b.Have(
 					"so is its power",
-					"(λy:A. monoid_pow(M.mul, M.one, ev(y), card(k) ^ m)) ∈ "+
-						"algebra_points(«chart», «closed», k, λx:A. x)",
+					"(λy:A. monoid_pow(U.ambient.mul, U.ambient.one, ev(y), card(U.constants) ^ m)) ∈ "+
+						"algebra_points(«chart», «closed», U.constants, λx:A. x)",
 					By(
 						closedField,
-						galois_good_open.GoodOpenConstantsSubfield.Read(good),
-						galois_good_open.GoodOpenConstantsFinite.Read(good),
+						Read(galois_good_open.GoodOpenConstantsSubfield, good),
+						Read(galois_good_open.GoodOpenConstantsFinite, good),
 						positive,
 						closureInside,
 						asPoint,
-						PointFrobenius.Read(M).At(k, closure, m, chart, ev)))
+						PointFrobenius.Read(U.Ambient).At(U.Constants, closure, m, chart, ev)))
 				geometric := b.Have(
 					"which is a geometric point",
-					"«frobenius»(ev) ∈ geometric_evaluation_points(M, k, C)",
+					"«frobenius»(ev) ∈ geometric_evaluation_points(U.ambient, U.constants, U.chart)",
 					Simp(Fwd(galois_good_open.GeometricEvaluationPointsDef)),
 					By(powered))
 				b.Show(
@@ -1088,7 +1134,7 @@ var TwistedEvaluationCountByInvariant = twistedEvaluationCountByInvariantThm{fam
 					H,
 					arg.TermAs[Set[Fun[A, A]]]("«rational»"),
 					arg.TermAs[Fun2[symmetric_group.Permutation[A], Fun[A, A], Fun[A, A]]](
-						"evaluation_action(field_ring(M), C)"),
+						"evaluation_action(field_ring(U.ambient), U.chart)"),
 					arg.TermAs[Fun[Fun[A, A], Fun[A, A]]]("«frobenius»"),
 					r)))
 		inverted := arg.Have(
@@ -1107,7 +1153,11 @@ var TwistedEvaluationCountByInvariant = twistedEvaluationCountByInvariantThm{fam
 			Statement{
 				Binders:    "∀s:permutation(A).",
 				Hypotheses: []string{"s ∈ H"},
-				Conclusion: "twisted_evaluation_count(M, k, C, card(k) ^ m, s) = " +
+				Conclusion: "twisted_evaluation_count(U.ambient, " +
+					"    U.constants, " +
+					"    U.chart, " +
+					"    card(U.constants) ^ m, " +
+					"    s) = " +
 					"card(«movedAs»(permutation_inverse(s)))",
 			},
 			Derive(func(b *Argument) {
@@ -1120,20 +1170,22 @@ var TwistedEvaluationCountByInvariant = twistedEvaluationCountByInvariantThm{fam
 				b.Show(
 					"the twisted evaluations are those moved rational points",
 					Simp(Fwd(TwistedEvaluationCountDef)),
-					GroupPremises(
-						good, positive, inGroup, TwistedEvaluationsAreMoved.Read(M).At(k, L, t, C, a, m, s)).Rw(),
+					GroupPremises(positive, inGroup, At(Read(TwistedEvaluationsAreMoved, good), m, s)).Rw(),
 					Basic())
 			}))
 		sameSum := arg.Have(
 			"so the sum of the counts is the sum over the inverses",
-			"nat_sum(H, λs:permutation(A). twisted_evaluation_count(M, k, C, card(k) ^ m, s)) = "+
+			"nat_sum(H, "+
+				"    λs:permutation(A). "+
+				"        twisted_evaluation_count(U.ambient, U.constants, U.chart, card(U.constants) ^ m, s)) = "+
 				"nat_sum(H, λg:permutation(A). card(«movedAs»(permutation_inverse(g))))",
 			By(
 				termwise,
 				nat_sum.Congruence.At(
 					H,
 					arg.TermAs[Fun[symmetric_group.Permutation[A], Nat]](
-						"λs:permutation(A). twisted_evaluation_count(M, k, C, card(k) ^ m, s)"),
+						"λs:permutation(A). "+
+							"    twisted_evaluation_count(U.ambient, U.constants, U.chart, card(U.constants) ^ m, s)"),
 					arg.TermAs[Fun[symmetric_group.Permutation[A], Nat]](
 						"λg:permutation(A). card(«movedAs»(permutation_inverse(g)))"))))
 		arg.Show(
@@ -1142,110 +1194,105 @@ var TwistedEvaluationCountByInvariant = twistedEvaluationCountByInvariantThm{fam
 	}),
 })}
 
-// GoodActionKeepsT — the automorphism group does not move the value at t: it
-// and the inverses of its elements fix t, a point of the chart.
+// GoodActionKeepsT — the automorphism group of a good open does not move the
+// value at its parameter t: it and the inverses of its elements fix t, a point
+// of the chart.
 var GoodActionKeepsT = goodActionKeepsTThm{family.Add(registry.ProofEntry{
 	Name: "GoodActionKeepsT",
-	Key:  "prop_ee7571cdf885ce3f",
+	Key:  "prop_aec3d416fa408bf8",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:field_on(A). " +
-			"∀k L:set(A). " +
-			"∀t:A. " +
-			"∀C:set(A). " +
-			"∀a:(num → A). " +
-			"∀s:permutation(A). " +
-			"∀ev:(A → A).",
+		Binders: "∀U:galois_good_open(A). ∀s:permutation(A). ∀ev:(A → A).",
 		Hypotheses: []string{
-			"galois_good_open(M, k, L, t, C, a)",
-			"s ∈ field_automorphisms(M, field_adjoin(M, k, {t}), L)",
+			"s ∈ " +
+				"field_automorphisms(U.ambient, field_adjoin(U.ambient, U.constants, {U.parameter}), U.functions)",
 		},
-		Conclusion: "evaluation_action(field_ring(M), C, s, ev, t) = ev(t)",
+		Conclusion: "evaluation_action(field_ring(U.ambient), U.chart, s, ev, U.parameter) = " +
+			"ev(U.parameter)",
 	}, func(
 		arg *Argument,
-		M field.FieldFact[on.M],
-		k, L *Expr[Set[A]],
-		t *Expr[A],
-		C *Expr[Set[A]],
-		a *Arrow[Nat, A],
+		good Fact,
 		s *Expr[symmetric_group.Permutation[A]],
 		ev *Arrow[A, A],
-		good, sIn Fact,
+		sIn Fact,
 	) {
-		ringM := arg.TermAs[RingOps[A]]("field_ring(M)")
+		U := galois_good_open.ReadGoodOpen(arg, good)
+		ringM := arg.TermAs[RingOps[A]]("field_ring(U.ambient)")
 		fixes := arg.Have(
 			"s fixes t",
-			"permutation_map(s, t) = t",
-			By(good, sIn, GoodGroupFixesChartData.Read(M).At(k, L, t, C, a, s)))
+			"permutation_map(s, U.parameter) = U.parameter",
+			By(sIn, At(Read(GoodGroupFixesChartData, good), s)))
 		inverseFixes := arg.Have(
 			"so its inverse does",
-			"permutation_map(permutation_inverse(s), t) = t",
-			By(Normalized, fixes, symmetric_group.MapInverse.At(s, t)))
+			"permutation_map(permutation_inverse(s), U.parameter) = U.parameter",
+			By(Normalized, fixes, symmetric_group.MapInverse.At(s, U.Parameter)))
 		arg.Show(
 			"the action reads ev at the inverse of s, and t lies in the chart",
 			By(
-				Normalized,
-				good,
-				galois_good_open.GoodOpenParameterInChart.Read(M).At(k, L, C, t, a),
+				Read(galois_good_open.GoodOpenParameterInChart, good),
 				inverseFixes,
-				galois_good_open.EvaluationActionDef.At(ringM, C, s, ev, t)))
+				galois_good_open.EvaluationActionDef.At(ringM, U.Chart, s, ev, U.Parameter)))
 	}),
 })}
 
-// GoodFibreTwistCountOverBase — summed over the whole automorphism group, the
-// twisted evaluations number the group's size for each good base point fixed by
-// the power: the value at t tells the orbits of the group apart, the fibres
-// being torsors, and every good base point is hit, its fibre having as many
-// points as the group.
+// GoodFibreTwistCountOverBase — summed over the whole automorphism group of a
+// good open, the twisted evaluations of its chart number the group's size for
+// each good base point fixed by the power: the value at t tells the orbits of
+// the group apart, the fibres being torsors, and every good base point is hit,
+// its fibre having as many points as the group.
 var GoodFibreTwistCountOverBase = goodFibreTwistCountOverBaseThm{family.Add(registry.ProofEntry{
 	Name: "GoodFibreTwistCountOverBase",
-	Key:  "prop_3df5943eea1a5081",
+	Key:  "prop_99b411165a652ec8",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:field_on(A). ∀k L:set(A). ∀t:A. ∀C:set(A). ∀a:(num → A). ∀m:num.",
+		Binders: "∀U:galois_good_open(A). ∀m:num.",
 		Hypotheses: []string{
-			"algebraically_closed_field(M)",
-			"galois_good_open(M, k, L, t, C, a)",
+			"algebraically_closed_field(U.ambient)",
 			"0 < m",
 		},
 		Conclusion: "nat_sum(«G», " +
-			"    λs:permutation(A). twisted_evaluation_count(M, k, C, card(k) ^ m, s)) = " +
-			"card(«G») * good_base_count(field_ring(M), k, a, card(k) ^ m)",
+			"    λs:permutation(A). " +
+			"        twisted_evaluation_count(U.ambient, U.constants, U.chart, card(U.constants) ^ m, s)) = " +
+			"card(«G») * " +
+			"good_base_count(field_ring(U.ambient), U.constants, U.denominator, card(U.constants) ^ m)",
 		Abbrev: Abbrev{
-			{Name: "G", Text: "field_automorphisms(M, field_adjoin(M, k, {t}), L)"},
+			{Name: "G", Text: "field_automorphisms(U.ambient, " +
+				"    field_adjoin(U.ambient, U.constants, {U.parameter}), " +
+				"    U.functions)"},
 			{Name: "rational", Text: "{ev:(A → A) | " +
-				"    ev ∈ geometric_evaluation_points(M, k, C) ∧ " +
-				"    monoid_pow(M.mul, M.one, ev(t), card(k) ^ m) = ev(t)}"},
-			{Name: "fibre", Text: "λx:A. geometric_fibre(M, k, C, t, x)"},
+				"    ev ∈ geometric_evaluation_points(U.ambient, U.constants, U.chart) ∧ " +
+				"    monoid_pow(U.ambient.mul, U.ambient.one, ev(U.parameter), card(U.constants) ^ m) = " +
+				"    ev(U.parameter)}"},
+			{Name: "fibre", Text: "λx:A. geometric_fibre(U.ambient, U.constants, U.chart, U.parameter, x)"},
 			{Name: "good", Text: "{x:A | " +
-				"    x ∈ M.carrier ∧ " +
-				"    monoid_pow(M.mul, M.one, x, card(k) ^ m) = x ∧ " +
-				"    polynomial_eval(a, x) ≠ M.zero}"},
+				"    x ∈ U.ambient.carrier ∧ " +
+				"    monoid_pow(U.ambient.mul, U.ambient.one, x, card(U.constants) ^ m) = x ∧ " +
+				"    polynomial_eval(U.denominator, x) ≠ U.ambient.zero}"},
 		},
 	}, func(
 		arg *Argument,
-		M field.FieldFact[on.M],
-		k, L *Expr[Set[A]],
-		t *Expr[A],
-		C *Expr[Set[A]],
-		a *Arrow[Nat, A],
+		good Fact,
 		m *Expr[Nat],
-		closedField, good, positive Fact,
+		closedField, positive Fact,
 	) {
-		fieldM := arg.TermAs[FieldOps[A]]("M")
-		ringM := arg.TermAs[RingOps[A]]("field_ring(M)")
+		U := galois_good_open.ReadGoodOpen(arg, good)
+		ambient := arg.TermAs[FieldOps[A]]("U.ambient")
+		fieldRing := arg.TermAs[RingOps[A]]("field_ring(U.ambient)")
 		G := arg.TermAs[Set[symmetric_group.Permutation[A]]]("«G»")
-		order := arg.TermAs[Nat]("card(k)")
-		power := arg.TermAs[Nat]("card(k) ^ m")
+		order := arg.TermAs[Nat]("card(U.constants)")
+		power := arg.TermAs[Nat]("card(U.constants) ^ m")
 		fibreMember := arg.Have(
 			"a map lies on the fibre over x when it is a geometric point sending t to x",
-			"∀x:A. ∀ev:(A → A). ev ∈ «fibre»(x) ⇔ ev ∈ geometric_evaluation_points(M, k, C) ∧ ev(t) = x",
+			"∀x:A. ∀ev:(A → A). "+
+				"    ev ∈ «fibre»(x) ⇔ "+
+				"    ev ∈ geometric_evaluation_points(U.ambient, U.constants, U.chart) ∧ ev(U.parameter) = x",
 			BySets(galois_good_open.GeometricFibreDef))
-		subfieldK := galois_good_open.GoodOpenConstantsSubfield.Read(good)
+		subfieldK := Read(galois_good_open.GoodOpenConstantsSubfield, good)
 		free := arg.Have(
 			"the group acts freely on the rational points",
-			"free_finite_action(galois_group(M, field_adjoin(M, k, {t}), L), "+
+			"free_finite_action( "+
+				"    galois_group(U.ambient, field_adjoin(U.ambient, U.constants, {U.parameter}), U.functions), "+
 				"    «rational», "+
-				"    evaluation_action(field_ring(M), C))",
-			By(closedField, good, positive, RationalPointsFreeAction.Read(M).At(k, L, t, C, a, m)))
+				"    evaluation_action(field_ring(U.ambient), U.chart))",
+			By(closedField, positive, At(Read(RationalPointsFreeAction, good), m)))
 		facts := arg.Conjuncts(
 			arg.Unfolded(free, twisted_counting.FreeFiniteActionDef),
 			"the group is a group on its set",
@@ -1256,15 +1303,17 @@ var GoodFibreTwistCountOverBase = goodFibreTwistCountOverBaseThm{family.Add(regi
 		groupOn, finiteG := facts[0], facts[1]
 		subgroupG := arg.Have(
 			"the whole group is a subgroup of itself",
-			"subgroup(galois_group(M, field_adjoin(M, k, {t}), L), «G»)",
+			"subgroup( "+
+				"    galois_group(U.ambient, field_adjoin(U.ambient, U.constants, {U.parameter}), U.functions), "+
+				"    «G»)",
 			By(group.CarrierSubgroupOn.Read(groupOn)))
 		separates := arg.Have(
 			"two rational points have one value at t exactly when the group moves one to the other",
 			Statement{
 				Binders:    "∀ev ew:(A → A).",
 				Hypotheses: []string{"ev ∈ «rational»", "ew ∈ «rational»"},
-				Conclusion: "ev(t) = ew(t) ⇔ " +
-					"∃h:permutation(A). h ∈ «G» ∧ evaluation_action(field_ring(M), C, h, ev) = ew",
+				Conclusion: "ev(U.parameter) = ew(U.parameter) ⇔ " +
+					"∃h:permutation(A). h ∈ «G» ∧ evaluation_action(field_ring(U.ambient), U.chart, h, ev) = ew",
 			},
 			Derive(func(b *Argument) {
 				ev := b.FixAs[Fun[A, A]]("ev")
@@ -1278,16 +1327,16 @@ var GoodFibreTwistCountOverBase = goodFibreTwistCountOverBaseThm{family.Add(regi
 					"both lie on the fibre over that value, a torsor",
 					func(c *Argument, same Fact) {
 						over := c.Conjuncts(
-							GroupPremises(good, given[0], RationalPointOverGoodBase.Read(M).At(k, L, t, C, a, m, ev)),
+							GroupPremises(given[0], At(Read(RationalPointOverGoodBase, good), m, ev)),
 							"ev lies on its fibre",
 							"its value at t is algebraic",
 							"the power fixes it",
 							"a does not vanish there")
 						sameFibre := c.Have(
 							"ew lies on the fibre through ev",
-							"ew ∈ «fibre»(ev(t))",
-							BySets(same, given[1], fibreMember.At(c.TermAs[A]("ev(t)"), ew)))
-						torsor := galois_good_open.ReadGoodFibre(c, good, c.TermAs[A]("ev(t)"), over[1], over[3])
+							"ew ∈ «fibre»(ev(U.parameter))",
+							BySets(same, given[1], fibreMember.At(c.TermAs[A]("ev(U.parameter)"), ew)))
+						torsor := galois_good_open.ReadGoodFibre(c, good, c.TermAs[A]("ev(U.parameter)"), over[1], over[3])
 						c.Show(
 							"any two of its points are translates",
 							By(over[0], sameFibre, torsor.Transitive.At(ev, ew)))
@@ -1302,22 +1351,25 @@ var GoodFibreTwistCountOverBase = goodFibreTwistCountOverBaseThm{family.Add(regi
 							"h moves ev to ew")
 						c.Show(
 							"ew(t) is the value at t of a translate of ev",
-							By(Normalized, good, parts[0], parts[1], GoodActionKeepsT.Read(M).At(k, L, t, C, a, h, ev)))
+							By(Normalized, parts[0], parts[1], At(Read(GoodActionKeepsT, good), h, ev)))
 					})
 			}))
 		notOne := arg.Have(
 			"the power exceeds one, so it is not one",
-			"card(k) ^ m ≠ 1",
+			"card(U.constants) ^ m ≠ 1",
 			ByArith(
 				subfieldK,
-				galois_good_open.GoodOpenConstantsFinite.Read(good),
+				Read(galois_good_open.GoodOpenConstantsFinite, good),
 				positive,
-				finite_field.FiniteSubfieldPowerEndomorphism.Read(M).At(k, m)))
+				finite_field.FiniteSubfieldPowerEndomorphism.Read(U.Ambient).At(U.Constants, m)))
 		hit := arg.Have(
 			"the values at t of rational points are the good points fixed by the power",
 			"∀x:A. "+
 				"    (∃ev:(A → A). "+
-				"        (ev ∈ «rational» ∧ monoid_pow(M.mul, M.one, ev(t), card(k) ^ m) = ev(t)) ∧ x = ev(t)) ⇔ "+
+				"        (ev ∈ «rational» ∧ "+
+				"            monoid_pow(U.ambient.mul, U.ambient.one, ev(U.parameter), card(U.constants) ^ m) = "+
+				"            ev(U.parameter)) ∧ "+
+				"        x = ev(U.parameter)) ⇔ "+
 				"    x ∈ «good»",
 			Derive(func(b *Argument) {
 				x := b.FixAs[A]("x")
@@ -1335,8 +1387,8 @@ var GoodFibreTwistCountOverBase = goodFibreTwistCountOverBaseThm{family.Add(regi
 							"so x lies in M, is fixed by the power, and a does not vanish there",
 							BySets(
 								parts[2],
-								GroupPremises(good, parts[0], RationalPointOverGoodBase.Read(M).At(k, L, t, C, a, m, ev)),
-								algebraic_element.AlgebraicElementsDef.At(fieldM, k)))
+								GroupPremises(parts[0], At(Read(RationalPointOverGoodBase, good), m, ev)),
+								algebraic_element.AlgebraicElementsDef.At(ambient, U.Constants)))
 					})
 				b.Backward(
 					"a good point has a fibre as large as the group, so a point on it",
@@ -1344,23 +1396,34 @@ var GoodFibreTwistCountOverBase = goodFibreTwistCountOverBaseThm{family.Add(regi
 						facts := c.Conjuncts(
 							c.Have(
 								"x is a point of M fixed by the power, where a does not vanish",
-								"x ∈ M.carrier ∧ monoid_pow(M.mul, M.one, x, card(k) ^ m) = x ∧ polynomial_eval(a, x) ≠ M.zero",
+								"x ∈ U.ambient.carrier ∧ "+
+									"monoid_pow(U.ambient.mul, U.ambient.one, x, card(U.constants) ^ m) = x ∧ "+
+									"polynomial_eval(U.denominator, x) ≠ U.ambient.zero",
 								BySets(inGood)),
 							"x lies in M",
 							"the power fixes x",
 							"a does not vanish at x")
 						fixedPoint := c.Have(
 							"x is a fixed point of the power",
-							"x ∈ finite_constants(field_ring(M), card(k), m)",
-							BySets(facts[0], facts[1], finite_field.FiniteConstantsDef.At(ringM, order, m)))
+							"x ∈ finite_constants(field_ring(U.ambient), card(U.constants), m)",
+							BySets(facts[0], facts[1], finite_field.FiniteConstantsDef.At(fieldRing, order, m)))
 						algebraic := c.Have(
 							"so it is algebraic over k",
-							"algebraic_over(M, k, x)",
-							By(subfieldK, notOne, fixedPoint, finite_field.FiniteConstantsAlgebraic.Read(M).At(k, order, m, x)))
+							"algebraic_over(U.ambient, U.constants, x)",
+							By(
+								subfieldK,
+								notOne,
+								fixedPoint,
+								finite_field.FiniteConstantsAlgebraic.Read(U.Ambient).At(U.Constants, order, m, x)))
 						goodBase := c.Have(
 							"so x is a good base point",
-							"x ∈ algebraic_elements(M, k) ∧ polynomial_eval(a, x) ≠ M.zero",
-							BySets(facts[0], algebraic, facts[2], algebraic_element.AlgebraicElementsDef.At(fieldM, k)))
+							"x ∈ algebraic_elements(U.ambient, U.constants) ∧ "+
+								"polynomial_eval(U.denominator, x) ≠ U.ambient.zero",
+							BySets(
+								facts[0],
+								algebraic,
+								facts[2],
+								algebraic_element.AlgebraicElementsDef.At(ambient, U.Constants)))
 						torsor := galois_good_open.ReadGoodFibre(c, good, x, goodBase)
 						finiteFibre := c.Have(
 							"the fibre is finite",
@@ -1385,7 +1448,7 @@ var GoodFibreTwistCountOverBase = goodFibreTwistCountOverBaseThm{family.Add(regi
 									BySets(emptyGroup, group.OneIn.Read(groupOn)))
 							}))
 						ev, onFibre := c.ObtainAs[Fun[A, A]](
-							"so the fibre holds a point",
+							"so the fibre holds U.denominator point",
 							"∃ev:(A → A). ev ∈ «fibre»(x)",
 							BySets(nonempty))
 						c.Take(ev)
@@ -1396,114 +1459,125 @@ var GoodFibreTwistCountOverBase = goodFibreTwistCountOverBaseThm{family.Add(regi
 			}))
 		values := arg.Have(
 			"so the values of the rational points are the good points",
-			"{ev(t) | ev:(A → A) | ev ∈ «rational» ∧ monoid_pow(M.mul, M.one, ev(t), card(k) ^ m) = ev(t)} = "+
+			"{ev(U.parameter) | "+
+				"    ev:(A → A) | "+
+				"    ev ∈ «rational» ∧ "+
+				"    monoid_pow(U.ambient.mul, U.ambient.one, ev(U.parameter), card(U.constants) ^ m) = "+
+				"    ev(U.parameter)} = "+
 				"«good»",
 			BySets(hit))
 		counted := arg.Have(
 			"the count read on the value at t",
-			"nat_sum(«G», λs:permutation(A). twisted_evaluation_count(M, k, C, card(k) ^ m, s)) = "+
+			"nat_sum(«G», "+
+				"    λs:permutation(A). "+
+				"        twisted_evaluation_count(U.ambient, U.constants, U.chart, card(U.constants) ^ m, s)) = "+
 				"card(«G») * "+
-				"card({ev(t) | "+
+				"card({ev(U.parameter) | "+
 				"        ev:(A → A) | "+
-				"        ev ∈ «rational» ∧ monoid_pow(M.mul, M.one, ev(t), card(k) ^ m) = ev(t)})",
+				"        ev ∈ «rational» ∧ "+
+				"        monoid_pow(U.ambient.mul, U.ambient.one, ev(U.parameter), card(U.constants) ^ m) = "+
+				"        ev(U.parameter)})",
 			By(
 				closedField,
-				good,
 				subgroupG,
 				positive,
 				separates,
-				TwistedEvaluationCountByInvariant.Read(M).At(
-					k, L, t, C, a, G, m, arg.TermAs[Fun[Fun[A, A], A]]("λe:(A → A). e(t)"))))
+				At(Read(TwistedEvaluationCountByInvariant, good),
+					G, m, arg.TermAs[Fun[Fun[A, A], A]]("λe:(A → A). e(U.parameter)"))))
 		arg.Show(
 			"and the good points are what the base count counts",
-			By(arg.Simplified(counted, Fwd(values)), GoodBaseCountDef.At(ringM, k, a, power)))
+			By(
+				arg.Simplified(counted, Fwd(values)),
+				GoodBaseCountDef.At(fieldRing, U.Constants, U.Denominator, power)))
 	}),
 })}
 
-// GoodFibreTwistCountOverChart — summed over a subgroup H, the twisted
-// evaluations number card(H) for each point of the invariant chart with values
-// in the field of the power: restriction to the invariant chart tells the
-// H-orbits apart, by the agreement clause of the good open; the restriction of
-// a rational point is a point of the chart, with values fixed by the power
-// exactly when the power map does not change it; and every such point comes by
-// restriction from a point of the fibre under it, by the image clause.
+// GoodFibreTwistCountOverChart — summed over a subgroup H of the group of a
+// good open, the twisted evaluations of its chart number card(H) for each point
+// of the invariant chart with values in the field of the power: restriction to
+// the invariant chart tells the H-orbits apart, by the agreement clause of the
+// good open; the restriction of a rational point is a point of the chart, with
+// values fixed by the power exactly when the power map does not change it; and
+// every such point comes by restriction from a point of the fibre under it, by
+// the image clause.
 var GoodFibreTwistCountOverChart = goodFibreTwistCountOverChartThm{family.Add(registry.ProofEntry{
 	Name: "GoodFibreTwistCountOverChart",
-	Key:  "prop_4c2ca21920b08205",
+	Key:  "prop_58fd13d68177aa0f",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:field_on(A). " +
-			"∀k L:set(A). " +
-			"∀t:A. " +
-			"∀C:set(A). " +
-			"∀a:(num → A). " +
-			"∀H:set(permutation(A)). " +
-			"∀m:num.",
+		Binders: "∀U:galois_good_open(A). ∀H:set(permutation(A)). ∀m:num.",
 		Hypotheses: []string{
-			"algebraically_closed_field(M)",
-			"galois_good_open(M, k, L, t, C, a)",
-			"subgroup(galois_group(M, field_adjoin(M, k, {t}), L), H)",
+			"algebraically_closed_field(U.ambient)",
+			"subgroup( " +
+				"    galois_group(U.ambient, field_adjoin(U.ambient, U.constants, {U.parameter}), U.functions), H)",
 			"0 < m",
 		},
-		Conclusion: "nat_sum(H, λs:permutation(A). twisted_evaluation_count(M, k, C, card(k) ^ m, s)) = " +
+		Conclusion: "nat_sum(H, " +
+			"    λs:permutation(A). " +
+			"        twisted_evaluation_count(U.ambient, U.constants, U.chart, card(U.constants) ^ m, s)) = " +
 			"card(H) * card(«chartPoints»)",
 		Abbrev: Abbrev{
-			{Name: "G", Text: "field_automorphisms(M, field_adjoin(M, k, {t}), L)"},
+			{Name: "G", Text: "field_automorphisms(U.ambient, " +
+				"    field_adjoin(U.ambient, U.constants, {U.parameter}), " +
+				"    U.functions)"},
 			{Name: "rational", Text: "{ev:(A → A) | " +
-				"    ev ∈ geometric_evaluation_points(M, k, C) ∧ " +
-				"    monoid_pow(M.mul, M.one, ev(t), card(k) ^ m) = ev(t)}"},
-			{Name: "frobenius", Text: "λev:(A → A). λy:A. monoid_pow(M.mul, M.one, ev(y), card(k) ^ m)"},
-			{Name: "fibre", Text: "λx:A. geometric_fibre(M, k, C, t, x)"},
-			{Name: "restriction", Text: "λev:(A → A). λy:A. COND(y ∈ invariant_chart(C, H), ev(y), M.zero)"},
-			{Name: "invariant", Text: "restrict_ring(field_ring(M), invariant_chart(C, H))"},
-			{Name: "closed", Text: "restrict_ring(field_ring(M), algebraic_elements(M, k))"},
-			{Name: "constantRing", Text: "restrict_ring(field_ring(M), " +
-				"    finite_constants(field_ring(M), card(k), m))"},
-			{Name: "chartPoints", Text: "algebra_points(«invariant», «constantRing», k, λx:A. x)"},
+				"    ev ∈ geometric_evaluation_points(U.ambient, U.constants, U.chart) ∧ " +
+				"    monoid_pow(U.ambient.mul, U.ambient.one, ev(U.parameter), card(U.constants) ^ m) = " +
+				"    ev(U.parameter)}"},
+			{Name: "frobenius", Text: "λev:(A → A). λy:A. " +
+				"    monoid_pow(U.ambient.mul, U.ambient.one, ev(y), card(U.constants) ^ m)"},
+			{Name: "fibre", Text: "λx:A. geometric_fibre(U.ambient, U.constants, U.chart, U.parameter, x)"},
+			{Name: "restriction", Text: "λev:(A → A). λy:A. " +
+				"    COND(y ∈ invariant_chart(U.chart, H), ev(y), U.ambient.zero)"},
+			{Name: "invariant", Text: "restrict_ring(field_ring(U.ambient), invariant_chart(U.chart, H))"},
+			{Name: "closed", Text: "restrict_ring(field_ring(U.ambient), " +
+				"    algebraic_elements(U.ambient, U.constants))"},
+			{Name: "constantRing", Text: "restrict_ring(field_ring(U.ambient), " +
+				"    finite_constants(field_ring(U.ambient), card(U.constants), m))"},
+			{Name: "chartPoints", Text: "algebra_points(«invariant», «constantRing», U.constants, λx:A. x)"},
 		},
 	}, func(
 		arg *Argument,
-		M field.FieldFact[on.M],
-		k, L *Expr[Set[A]],
-		t *Expr[A],
-		C *Expr[Set[A]],
-		a *Arrow[Nat, A],
+		good Fact,
 		H *Expr[Set[symmetric_group.Permutation[A]]],
 		m *Expr[Nat],
-		closedField, good, subgroup, positive Fact,
+		closedField, subgroup, positive Fact,
 	) {
-		fieldM := arg.TermAs[FieldOps[A]]("M")
-		ringM := arg.TermAs[RingOps[A]]("field_ring(M)")
-		order := arg.TermAs[Nat]("card(k)")
-		invariantChart := arg.TermAs[Set[A]]("invariant_chart(C, H)")
+		U := galois_good_open.ReadGoodOpen(arg, good)
+		ambient := arg.TermAs[FieldOps[A]]("U.ambient")
+		fieldRing := arg.TermAs[RingOps[A]]("field_ring(U.ambient)")
+		order := arg.TermAs[Nat]("card(U.constants)")
+		invariantChart := arg.TermAs[Set[A]]("invariant_chart(U.chart, H)")
 		invariant := arg.TermAs[RingOps[A]]("«invariant»")
 		constantRing := arg.TermAs[RingOps[A]]("«constantRing»")
-		closure := arg.TermAs[Set[A]]("algebraic_elements(M, k)")
-		fixedSet := arg.TermAs[Set[A]]("finite_constants(field_ring(M), card(k), m)")
+		closure := arg.TermAs[Set[A]]("algebraic_elements(U.ambient, U.constants)")
+		fixedSet := arg.TermAs[Set[A]]("finite_constants(field_ring(U.ambient), card(U.constants), m)")
 		identity := arg.TermAs[Fun[A, A]]("λx:A. x")
 		groupTerm := arg.TermAs[group.GroupOps[symmetric_group.Permutation[A]]](
-			"galois_group(M, field_adjoin(M, k, {t}), L)")
+			"galois_group(U.ambient, field_adjoin(U.ambient, U.constants, {U.parameter}), U.functions)")
 		restriction := arg.TermAs[Fun[Fun[A, A], Fun[A, A]]]("«restriction»")
 		fibreMember := arg.Have(
 			"a map lies on the fibre over x when it is a geometric point sending t to x",
-			"∀x:A. ∀ev:(A → A). ev ∈ «fibre»(x) ⇔ ev ∈ geometric_evaluation_points(M, k, C) ∧ ev(t) = x",
+			"∀x:A. ∀ev:(A → A). "+
+				"    ev ∈ «fibre»(x) ⇔ "+
+				"    ev ∈ geometric_evaluation_points(U.ambient, U.constants, U.chart) ∧ ev(U.parameter) = x",
 			BySets(galois_good_open.GeometricFibreDef))
 		invariantFibreMember := arg.Have(
 			"a map lies on the fibre of the invariant chart over z when it "+
 				"is a point of that chart with algebraic values sending t to z",
 			"∀z:A. ∀f:(A → A). "+
-				"    f ∈ geometric_fibre(M, k, invariant_chart(C, H), t, z) ⇔ "+
-				"    f ∈ algebra_points(«invariant», «closed», k, λx:A. x) ∧ f(t) = z",
+				"    f ∈ geometric_fibre(U.ambient, U.constants, invariant_chart(U.chart, H), U.parameter, z) ⇔ "+
+				"    f ∈ algebra_points(«invariant», «closed», U.constants, λx:A. x) ∧ f(U.parameter) = z",
 			BySets(
 				galois_good_open.GeometricFibreDef,
-				galois_good_open.GeometricEvaluationPointsDef.At(fieldM, k, invariantChart)))
+				galois_good_open.GeometricEvaluationPointsDef.At(ambient, U.Constants, invariantChart)))
 		subfieldK := arg.Have(
 			"k is a subfield",
-			"subfield(M, k)",
-			By(galois_good_open.GoodOpenConstantsSubfield.Read(good)))
+			"subfield(U.ambient, U.constants)",
+			By(Read(galois_good_open.GoodOpenConstantsSubfield, good)))
 		finiteK := arg.Have(
 			"k is finite",
-			"finite(k)",
-			By(galois_good_open.GoodOpenConstantsFinite.Read(good)))
+			"finite(U.constants)",
+			By(Read(galois_good_open.GoodOpenConstantsFinite, good)))
 		inG := arg.Have(
 			"H lies in the group",
 			"∀h:permutation(A). h ∈ H ⇒ h ∈ «G»",
@@ -1513,9 +1587,10 @@ var GoodFibreTwistCountOverChart = goodFibreTwistCountOverChartThm{family.Add(re
 			Statement{
 				Binders:    "∀s:permutation(A).",
 				Hypotheses: []string{"s ∈ H"},
-				Conclusion: "(∀x:A. x ∈ k ⇒ permutation_map(s, x) = x) ∧ " +
-					"permutation_map(s, t) = t ∧ " +
-					"permutation_map(s, M.inv(polynomial_eval(a, t))) = M.inv(polynomial_eval(a, t))",
+				Conclusion: "(∀x:A. x ∈ U.constants ⇒ permutation_map(s, x) = x) ∧ " +
+					"permutation_map(s, U.parameter) = U.parameter ∧ " +
+					"permutation_map(s, U.ambient.inv(polynomial_eval(U.denominator, U.parameter))) = " +
+					"U.ambient.inv(polynomial_eval(U.denominator, U.parameter))",
 			},
 			Derive(func(b *Argument) {
 				s := b.FixAs[symmetric_group.Permutation[A]]("s")
@@ -1526,22 +1601,23 @@ var GoodFibreTwistCountOverChart = goodFibreTwistCountOverChartThm{family.Add(re
 					By(sIn, inG))
 				b.Show(
 					"which fixes them",
-					By(good, inGroup, GoodGroupFixesChartData.Read(M).At(k, L, t, C, a, s)))
+					By(inGroup, At(Read(GoodGroupFixesChartData, good), s)))
 			}))
 		inChart := arg.Have(
 			"the invariant chart is the part of the chart H fixes",
-			"∀x:A. x ∈ invariant_chart(C, H) ⇔ x ∈ C ∧ (∀s:permutation(A). s ∈ H ⇒ permutation_map(s, x) = x)",
-			BySets(galois_good_open.InvariantChartDef.At(C, H)))
+			"∀x:A. "+
+				"    x ∈ invariant_chart(U.chart, H) ⇔ "+
+				"    x ∈ U.chart ∧ (∀s:permutation(A). s ∈ H ⇒ permutation_map(s, x) = x)",
+			BySets(galois_good_open.InvariantChartDef.At(U.Chart, H)))
 		chartData := arg.Have(
 			"so it holds the constants, t and the inverse of a(t)",
-			"k ⊆ invariant_chart(C, H) ∧ "+
-				"t ∈ invariant_chart(C, H) ∧ "+
-				"M.inv(polynomial_eval(a, t)) ∈ invariant_chart(C, H)",
+			"U.constants ⊆ invariant_chart(U.chart, H) ∧ "+
+				"U.parameter ∈ invariant_chart(U.chart, H) ∧ "+
+				"U.ambient.inv(polynomial_eval(U.denominator, U.parameter)) ∈ invariant_chart(U.chart, H)",
 			BySets(
-				good,
-				galois_good_open.GoodOpenConstantsInChart.Read(M).At(k, L, C, t, a),
-				galois_good_open.GoodOpenParameterInChart.Read(M).At(k, L, C, t, a),
-				galois_good_open.GoodOpenDenominatorInverseInChart.Read(M).At(k, L, C, t, a),
+				Read(galois_good_open.GoodOpenConstantsInChart, good),
+				Read(galois_good_open.GoodOpenParameterInChart, good),
+				Read(galois_good_open.GoodOpenDenominatorInverseInChart, good),
 				fixed,
 				inChart))
 		onChart := arg.Conjuncts(
@@ -1557,7 +1633,7 @@ var GoodFibreTwistCountOverChart = goodFibreTwistCountOverChartThm{family.Add(re
 				Binders:    "∀ev ew:(A → A).",
 				Hypotheses: []string{"ev ∈ «rational»", "ew ∈ «rational»"},
 				Conclusion: "«restriction»(ev) = «restriction»(ew) ⇔ " +
-					"∃h:permutation(A). h ∈ H ∧ evaluation_action(field_ring(M), C, h, ev) = ew",
+					"∃h:permutation(A). h ∈ H ∧ evaluation_action(field_ring(U.ambient), U.chart, h, ev) = ew",
 			},
 			Derive(func(b *Argument) {
 				ev := b.FixAs[Fun[A, A]]("ev")
@@ -1567,12 +1643,12 @@ var GoodFibreTwistCountOverChart = goodFibreTwistCountOverChartThm{family.Add(re
 					"ev is rational",
 					"ew is rational")
 				over := b.Conjuncts(
-					GroupPremises(good, given[0], RationalPointOverGoodBase.Read(M).At(k, L, t, C, a, m, ev)),
+					GroupPremises(given[0], At(Read(RationalPointOverGoodBase, good), m, ev)),
 					"ev lies on its fibre",
 					"its value at t is algebraic",
 					"the power fixes it",
 					"a does not vanish there")
-				torsor := galois_good_open.ReadGoodFibre(b, good, b.TermAs[A]("ev(t)"), over[1], over[3])
+				torsor := galois_good_open.ReadGoodFibre(b, good, b.TermAs[A]("ev(U.parameter)"), over[1], over[3])
 				readings := b.Conjuncts(
 					GroupPremises(subgroup, torsor.Quotients.At(H)),
 					"restriction carries the fibre onto the points of the invariant chart over ev(t)",
@@ -1584,7 +1660,7 @@ var GoodFibreTwistCountOverChart = goodFibreTwistCountOverChartThm{family.Add(re
 					func(c *Argument, same Fact) {
 						agree := c.Have(
 							"ev and ew agree on the invariant chart",
-							"∀y:A. y ∈ invariant_chart(C, H) ⇒ ev(y) = ew(y)",
+							"∀y:A. y ∈ invariant_chart(U.chart, H) ⇒ ev(y) = ew(y)",
 							Derive(func(d *Argument) {
 								d.FixAs[A]("y")
 								yIn := d.Assume()
@@ -1594,12 +1670,12 @@ var GoodFibreTwistCountOverChart = goodFibreTwistCountOverChartThm{family.Add(re
 							}))
 						atT := c.Have(
 							"so they agree at t",
-							"ev(t) = ew(t)",
-							By(tInD, agree.At(t)))
+							"ev(U.parameter) = ew(U.parameter)",
+							By(tInD, agree.At(U.Parameter)))
 						sameFibre := c.Have(
 							"and ew lies on the fibre through ev",
-							"ew ∈ «fibre»(ev(t))",
-							BySets(atT, given[1], fibreMember.At(c.TermAs[A]("ev(t)"), ew)))
+							"ew ∈ «fibre»(ev(U.parameter))",
+							BySets(atT, given[1], fibreMember.At(c.TermAs[A]("ev(U.parameter)"), ew)))
 						c.Show(
 							"the agreement clause gives the element of H",
 							By(over[0], sameFibre, agree, agreement.At(ev, ew)))
@@ -1618,22 +1694,22 @@ var GoodFibreTwistCountOverChart = goodFibreTwistCountOverChartThm{family.Add(re
 							By(parts[0], inG))
 						atT := c.Have(
 							"which keeps the value at t",
-							"ev(t) = ew(t)",
-							By(Normalized, good, inGroup, parts[1], GoodActionKeepsT.Read(M).At(k, L, t, C, a, h, ev)))
+							"ev(U.parameter) = ew(U.parameter)",
+							By(Normalized, inGroup, parts[1], At(Read(GoodActionKeepsT, good), h, ev)))
 						sameFibre := c.Have(
 							"so ew lies on the fibre through ev",
-							"ew ∈ «fibre»(ev(t))",
-							BySets(atT, given[1], fibreMember.At(c.TermAs[A]("ev(t)"), ew)))
+							"ew ∈ «fibre»(ev(U.parameter))",
+							BySets(atT, given[1], fibreMember.At(c.TermAs[A]("ev(U.parameter)"), ew)))
 						agree := c.Have(
 							"and the agreement clause makes them agree on the invariant chart",
-							"∀y:A. y ∈ invariant_chart(C, H) ⇒ ev(y) = ew(y)",
+							"∀y:A. y ∈ invariant_chart(U.chart, H) ⇒ ev(y) = ew(y)",
 							By(over[0], sameFibre, translated, agreement.At(ev, ew)))
 						c.Show(
 							"so they have one restriction",
 							Funext(),
 							Derive(func(d *Argument) {
 								y := d.FixAs[A]("y")
-								d.Cases(d.Term("y ∈ invariant_chart(C, H)"))
+								d.Cases(d.Term("y ∈ invariant_chart(U.chart, H)"))
 								d.When(
 									"on the invariant chart they agree",
 									func(e *Argument, inside Fact) {
@@ -1653,70 +1729,80 @@ var GoodFibreTwistCountOverChart = goodFibreTwistCountOverChartThm{family.Add(re
 			}))
 		counted := arg.Have(
 			"the count read on the restriction",
-			"nat_sum(H, λs:permutation(A). twisted_evaluation_count(M, k, C, card(k) ^ m, s)) = "+
+			"nat_sum(H, "+
+				"    λs:permutation(A). "+
+				"        twisted_evaluation_count(U.ambient, U.constants, U.chart, card(U.constants) ^ m, s)) = "+
 				"card(H) * "+
 				"card({«restriction»(ev) | "+
 				"        ev:(A → A) | "+
 				"        ev ∈ «rational» ∧ «restriction»(«frobenius»(ev)) = «restriction»(ev)})",
 			By(
 				closedField,
-				good,
 				subgroup,
 				positive,
 				separates,
-				TwistedEvaluationCountByInvariant.Read(M).At(k, L, t, C, a, H, m, restriction)))
+				At(Read(TwistedEvaluationCountByInvariant, good), H, m, restriction)))
 		subringFixed := arg.Have(
 			"the fixed points of the power form a subfield, so a subring",
-			"subring(field_ring(M), finite_constants(field_ring(M), card(k), m))",
+			"subring(field_ring(U.ambient), finite_constants(field_ring(U.ambient), card(U.constants), m))",
 			By(
 				closedField,
 				subfieldK,
 				finiteK,
 				positive,
-				finite_field.FiniteConstantsSubfield.Read(M).At(k, m),
-				field.SubfieldSubring.Read(M)))
+				finite_field.FiniteConstantsSubfield.Read(U.Ambient).At(U.Constants, m),
+				field.SubfieldSubring.Read(U.Ambient)))
 		subringClosure := arg.Have(
 			"the algebraic points form a subfield, so a subring",
-			"subring(field_ring(M), algebraic_elements(M, k))",
+			"subring(field_ring(U.ambient), algebraic_elements(U.ambient, U.constants))",
 			By(
 				subfieldK,
-				algebraic_element.AlgebraicElementsSubfield.Read(M).At(k),
-				field.SubfieldSubring.Read(M)))
+				algebraic_element.AlgebraicElementsSubfield.Read(U.Ambient).At(U.Constants),
+				field.SubfieldSubring.Read(U.Ambient)))
 		notOne := arg.Have(
 			"the power exceeds one, so it is not one",
-			"card(k) ^ m ≠ 1",
+			"card(U.constants) ^ m ≠ 1",
 			ByArith(
 				subfieldK,
 				finiteK,
 				positive,
-				finite_field.FiniteSubfieldPowerEndomorphism.Read(M).At(k, m)))
+				finite_field.FiniteSubfieldPowerEndomorphism.Read(U.Ambient).At(U.Constants, m)))
 		fixedIff := arg.Have(
 			"the fixed points are the points of M the power fixes",
 			"∀y:A. "+
-				"    y ∈ finite_constants(field_ring(M), card(k), m) ⇔ "+
-				"    y ∈ M.carrier ∧ monoid_pow(M.mul, M.one, y, card(k) ^ m) = y",
-			BySets(finite_field.FiniteConstantsDef.At(ringM, order, m)))
+				"    y ∈ finite_constants(field_ring(U.ambient), card(U.constants), m) ⇔ "+
+				"    y ∈ U.ambient.carrier ∧ "+
+				"    monoid_pow(U.ambient.mul, U.ambient.one, y, card(U.constants) ^ m) = y",
+			BySets(finite_field.FiniteConstantsDef.At(fieldRing, order, m)))
 		fixedInside := arg.Have(
 			"they lie in M",
-			"finite_constants(field_ring(M), card(k), m) ⊆ M.carrier",
+			"finite_constants(field_ring(U.ambient), card(U.constants), m) ⊆ U.ambient.carrier",
 			BySets(fixedIff))
 		closureInside := arg.Have(
 			"as do the algebraic points",
-			"algebraic_elements(M, k) ⊆ M.carrier",
-			BySets(algebraic_element.AlgebraicElementsDef.At(fieldM, k)))
+			"algebraic_elements(U.ambient, U.constants) ⊆ U.ambient.carrier",
+			BySets(algebraic_element.AlgebraicElementsDef.At(ambient, U.Constants)))
 		fixedAlgebraic := arg.Have(
 			"a point fixed by the power is algebraic over k",
-			"∀y:A. y ∈ finite_constants(field_ring(M), card(k), m) ⇒ y ∈ algebraic_elements(M, k)",
+			Statement{
+				Binders:    "∀y:A.",
+				Hypotheses: []string{"y ∈ finite_constants(field_ring(U.ambient), card(U.constants), m)"},
+				Conclusion: "y ∈ algebraic_elements(U.ambient, U.constants)",
+			},
 			Derive(func(b *Argument) {
 				y := b.FixAs[A]("y")
 				yIn := b.Assume()
 				algebraic := b.Have(
 					"the power not being one",
-					"algebraic_over(M, k, y)",
-					By(subfieldK, notOne, yIn, finite_field.FiniteConstantsAlgebraic.Read(M).At(k, order, m, y)))
+					"algebraic_over(U.ambient, U.constants, y)",
+					By(
+						subfieldK,
+						notOne,
+						yIn,
+						finite_field.FiniteConstantsAlgebraic.Read(U.Ambient).At(U.Constants, order, m, y)))
 				b.Show(
 					"and it lies in M",
-					BySets(yIn, algebraic, fixedIff, algebraic_element.AlgebraicElementsDef.At(fieldM, k)))
+					BySets(yIn, algebraic, fixedIff, algebraic_element.AlgebraicElementsDef.At(ambient, U.Constants)))
 			}))
 		hit := arg.Have(
 			"the restrictions the power map does not change are the "+
@@ -1740,12 +1826,12 @@ var GoodFibreTwistCountOverChart = goodFibreTwistCountOverChartThm{family.Add(re
 							"the power map does not change its restriction",
 							"e is that restriction")
 						over := c.Conjuncts(
-							GroupPremises(good, parts[0], RationalPointOverGoodBase.Read(M).At(k, L, t, C, a, m, ev)),
+							GroupPremises(parts[0], At(Read(RationalPointOverGoodBase, good), m, ev)),
 							"ev lies on its fibre",
 							"its value at t is algebraic",
 							"the power fixes it",
 							"a does not vanish there")
-						torsor := galois_good_open.ReadGoodFibre(c, good, c.TermAs[A]("ev(t)"), over[1], over[3])
+						torsor := galois_good_open.ReadGoodFibre(c, good, c.TermAs[A]("ev(U.parameter)"), over[1], over[3])
 						readings := c.Conjuncts(
 							GroupPremises(subgroup, torsor.Quotients.At(H)),
 							"restriction carries the fibre onto the points of the invariant chart over ev(t)",
@@ -1753,56 +1839,59 @@ var GoodFibreTwistCountOverChart = goodFibreTwistCountOverChartThm{family.Add(re
 						restricted := c.TermAs[Fun[A, A]]("«restriction»(ev)")
 						inImage := c.Have(
 							"the restriction of ev lies in the image of the fibre",
-							"«restriction»(ev) ∈ image(«restriction», «fibre»(ev(t)))",
-							By(over[0], set_image.FunInImage.At(restriction, c.TermAs[Set[Fun[A, A]]]("«fibre»(ev(t))"), ev)))
+							"«restriction»(ev) ∈ image(«restriction», «fibre»(ev(U.parameter)))",
+							By(
+								over[0],
+								set_image.FunInImage.At(restriction, c.TermAs[Set[Fun[A, A]]]("«fibre»(ev(U.parameter))"), ev)))
 						chartPoint := c.Have(
 							"so it is a point of the invariant chart with algebraic values",
-							"«restriction»(ev) ∈ algebra_points(«invariant», «closed», k, λx:A. x)",
+							"«restriction»(ev) ∈ algebra_points(«invariant», «closed», U.constants, λx:A. x)",
 							BySets(
 								c.Simplified(inImage, Fwd(readings[0])),
-								invariantFibreMember.At(c.TermAs[A]("ev(t)"), restricted)))
+								invariantFibreMember.At(c.TermAs[A]("ev(U.parameter)"), restricted)))
 						ringMap := c.Have(
 							"so it is a ring map to the algebraic points",
 							"ring_homomorphism(«invariant», «closed», «restriction»(ev))",
 							By(
 								chartPoint,
 								algebra_points.AlgebraPointsMember.At(
-									invariant, c.TermAs[RingOps[A]]("«closed»"), k, identity, restricted)))
+									invariant, c.TermAs[RingOps[A]]("«closed»"), U.Constants, identity, restricted)))
 						valuesFixed := c.Have(
 							"its values are fixed by the power",
 							Statement{
 								Binders: "∀y:A.",
 								Hypotheses: []string{
-									"y ∈ invariant_chart(C, H)",
+									"y ∈ invariant_chart(U.chart, H)",
 								},
-								Conclusion: "«restriction»(ev, y) ∈ finite_constants(field_ring(M), card(k), m)",
+								Conclusion: "«restriction»(ev, y) ∈ finite_constants(field_ring(U.ambient), card(U.constants), m)",
 							},
 							Derive(func(d *Argument) {
 								y := d.FixAs[A]("y")
 								yIn := d.Assume()
 								inClosure := d.Have(
 									"the value at y is algebraic",
-									"«restriction»(ev, y) ∈ algebraic_elements(M, k)",
+									"«restriction»(ev, y) ∈ algebraic_elements(U.ambient, U.constants)",
 									By(yIn, ring_homomorphism.MapIn.Read(ringMap).AsFact().At(y)))
 								power := d.Have(
 									"and the power map does not change it",
-									"monoid_pow(M.mul, M.one, «restriction»(ev, y), card(k) ^ m) = «restriction»(ev, y)",
+									"monoid_pow(U.ambient.mul, U.ambient.one, «restriction»(ev, y), card(U.constants) ^ m) = "+
+										"«restriction»(ev, y)",
 									By(yIn, parts[1]))
 								d.Show(
 									"so it is a point of M fixed by the power",
-									BySets(inClosure, power, fixedIff, algebraic_element.AlgebraicElementsDef.At(fieldM, k)))
+									BySets(inClosure, power, fixedIff, algebraic_element.AlgebraicElementsDef.At(ambient, U.Constants)))
 							}))
 						point := c.Have(
 							"so it is a point with values fixed by the power",
 							"«restriction»(ev) ∈ «chartPoints»",
 							By(
-								field.RingOn.Read(M),
+								field.RingOn.Read(U.Ambient),
 								closureInside,
 								subringFixed,
 								valuesFixed,
 								chartPoint,
 								algebra_points.AlgebraPointsChangeTarget.At(
-									ringM, invariant, k, identity, restricted, closure, fixedSet)))
+									fieldRing, invariant, U.Constants, identity, restricted, closure, fixedSet)))
 						c.Show(
 							"and e is that restriction",
 							parts[2].Rw(),
@@ -1815,14 +1904,20 @@ var GoodFibreTwistCountOverChart = goodFibreTwistCountOverChartThm{family.Add(re
 							c.Have(
 								"e is a ring map to the fixed points, vanishing off the invariant chart",
 								"ring_homomorphism(«invariant», «constantRing», e) ∧ "+
-									"(∀y:A. y ∉ invariant_chart(C, H) ⇒ e(y) = M.zero)",
-								By(inPoints, algebra_points.AlgebraPointsMember.At(invariant, constantRing, k, identity, e))),
+									"(∀y:A. y ∉ invariant_chart(U.chart, H) ⇒ e(y) = U.ambient.zero)",
+								By(
+									inPoints,
+									algebra_points.AlgebraPointsMember.At(invariant, constantRing, U.Constants, identity, e))),
 							"e is a ring map to the fixed points",
 							"e vanishes off the invariant chart")
 						ringMap := opened[0]
 						valuesFixed := c.Have(
 							"its values on the invariant chart are fixed by the power",
-							"∀y:A. y ∈ invariant_chart(C, H) ⇒ e(y) ∈ finite_constants(field_ring(M), card(k), m)",
+							Statement{
+								Binders:    "∀y:A.",
+								Hypotheses: []string{"y ∈ invariant_chart(U.chart, H)"},
+								Conclusion: "e(y) ∈ finite_constants(field_ring(U.ambient), card(U.constants), m)",
+							},
 							Derive(func(d *Argument) {
 								y := d.FixAs[A]("y")
 								yIn := d.Assume()
@@ -1832,7 +1927,7 @@ var GoodFibreTwistCountOverChart = goodFibreTwistCountOverChartThm{family.Add(re
 							}))
 						valuesClosed := c.Have(
 							"so they are algebraic",
-							"∀y:A. y ∈ invariant_chart(C, H) ⇒ e(y) ∈ algebraic_elements(M, k)",
+							"∀y:A. y ∈ invariant_chart(U.chart, H) ⇒ e(y) ∈ algebraic_elements(U.ambient, U.constants)",
 							Derive(func(d *Argument) {
 								y := d.FixAs[A]("y")
 								yIn := d.Assume()
@@ -1842,65 +1937,69 @@ var GoodFibreTwistCountOverChart = goodFibreTwistCountOverChartThm{family.Add(re
 							}))
 						keepsDenominator := c.Have(
 							"e does not kill a(t), whose inverse lies in the invariant chart",
-							"polynomial_eval(a, e(t)) ≠ M.zero",
+							"polynomial_eval(U.denominator, e(U.parameter)) ≠ U.ambient.zero",
 							By(
-								good,
 								kInD,
 								tInD,
 								inverseInD,
 								inPoints,
-								GoodPointKeepsDenominator.Read(M).At(k, L, t, C, a, invariantChart, fixedSet, e)))
+								At(Read(GoodPointKeepsDenominator, good), invariantChart, fixedSet, e)))
 						closurePoint := c.Have(
 							"e is a point of the invariant chart with algebraic values",
-							"e ∈ algebra_points(«invariant», «closed», k, λx:A. x)",
+							"e ∈ algebra_points(«invariant», «closed», U.constants, λx:A. x)",
 							By(
-								field.RingOn.Read(M),
+								field.RingOn.Read(U.Ambient),
 								fixedInside,
 								subringClosure,
 								valuesClosed,
 								inPoints,
-								algebra_points.AlgebraPointsChangeTarget.At(ringM, invariant, k, identity, e, fixedSet, closure)))
+								algebra_points.AlgebraPointsChangeTarget.At(
+									fieldRing, invariant, U.Constants, identity, e, fixedSet, closure)))
 						goodBase := c.Have(
 							"e(t) is a good base point",
-							"e(t) ∈ algebraic_elements(M, k) ∧ polynomial_eval(a, e(t)) ≠ M.zero",
-							By(tInD, valuesClosed.At(t), keepsDenominator))
-						torsor := galois_good_open.ReadGoodFibre(c, good, c.TermAs[A]("e(t)"), goodBase)
+							"e(U.parameter) ∈ algebraic_elements(U.ambient, U.constants) ∧ "+
+								"polynomial_eval(U.denominator, e(U.parameter)) ≠ U.ambient.zero",
+							By(tInD, valuesClosed.At(U.Parameter), keepsDenominator))
+						torsor := galois_good_open.ReadGoodFibre(c, good, c.TermAs[A]("e(U.parameter)"), goodBase)
 						readings := c.Conjuncts(
 							GroupPremises(subgroup, torsor.Quotients.At(H)),
 							"restriction carries the fibre onto the points of the invariant chart over e(t)",
 							"points of the fibre agree on the invariant chart exactly when H moves one to the other")
 						onItself := c.Have(
 							"e is a point of the invariant chart over e(t)",
-							"e ∈ geometric_fibre(M, k, invariant_chart(C, H), t, e(t))",
-							By(closurePoint, invariantFibreMember.At(c.TermAs[A]("e(t)"), e)))
+							"e ∈ "+
+								"geometric_fibre(U.ambient, U.constants, invariant_chart(U.chart, H), U.parameter, e(U.parameter))",
+							By(closurePoint, invariantFibreMember.At(c.TermAs[A]("e(U.parameter)"), e)))
 						inImage := c.Have(
 							"so e lies in the image of the fibre under it",
-							"e ∈ image(«restriction», «fibre»(e(t)))",
+							"e ∈ image(«restriction», «fibre»(e(U.parameter)))",
 							readings[0].Rw(),
 							By(onItself))
 						ev, lifted := c.ObtainAs[Fun[A, A]](
-							"so e is the restriction of a point of that fibre",
-							"∃ev:(A → A). e = «restriction»(ev) ∧ ev ∈ «fibre»(e(t))",
-							By(inImage, set_basic.InImage.At(restriction, c.TermAs[Set[Fun[A, A]]]("«fibre»(e(t))"), e)))
+							"so e is the restriction of U.denominator point of that fibre",
+							"∃ev:(A → A). e = «restriction»(ev) ∧ ev ∈ «fibre»(e(U.parameter))",
+							By(
+								inImage,
+								set_basic.InImage.At(restriction, c.TermAs[Set[Fun[A, A]]]("«fibre»(e(U.parameter))"), e)))
 						parts := c.Conjuncts(
 							lifted,
 							"e is the restriction of ev",
 							"ev lies on the fibre under e")
 						fixedAtT := c.Have(
 							"the power fixes e(t)",
-							"monoid_pow(M.mul, M.one, e(t), card(k) ^ m) = e(t)",
-							By(tInD, valuesFixed.At(t), fixedIff.At(c.TermAs[A]("e(t)"))))
+							"monoid_pow(U.ambient.mul, U.ambient.one, e(U.parameter), card(U.constants) ^ m) = e(U.parameter)",
+							By(tInD, valuesFixed.At(U.Parameter), fixedIff.At(c.TermAs[A]("e(U.parameter)"))))
 						rational := c.Have(
 							"so ev is rational",
 							"ev ∈ «rational»",
-							BySets(parts[1], fixedAtT, fibreMember.At(c.TermAs[A]("e(t)"), ev)))
+							BySets(parts[1], fixedAtT, fibreMember.At(c.TermAs[A]("e(U.parameter)"), ev)))
 						unchanged := c.Have(
 							"and the power map does not change its restriction, the values of e being fixed",
 							"«restriction»(«frobenius»(ev)) = «restriction»(ev)",
 							Funext(),
 							Derive(func(d *Argument) {
 								y := d.FixAs[A]("y")
-								d.Cases(d.Term("y ∈ invariant_chart(C, H)"))
+								d.Cases(d.Term("y ∈ invariant_chart(U.chart, H)"))
 								d.When(
 									"on the invariant chart ev is e, whose values are fixed",
 									func(g *Argument, inside Fact) {
@@ -1910,7 +2009,7 @@ var GoodFibreTwistCountOverChart = goodFibreTwistCountOverChartThm{family.Add(re
 											By(inside, parts[0]))
 										fixedValue := g.Have(
 											"which the power fixes",
-											"monoid_pow(M.mul, M.one, e(y), card(k) ^ m) = e(y)",
+											"monoid_pow(U.ambient.mul, U.ambient.one, e(y), card(U.constants) ^ m) = e(y)",
 											By(inside, valuesFixed.At(y), fixedIff.At(g.TermAs[A]("e(y)"))))
 										g.Show(
 											"the restriction of the power is the power of the restriction",
@@ -1943,59 +2042,57 @@ var GoodFibreTwistCountOverChart = goodFibreTwistCountOverChartThm{family.Add(re
 	}),
 })}
 
-// GoodFibreTwistCounting — the exact good-fibre counts over a finite field: the
-// twisted evaluations of the Frobenius power, summed over the automorphism
-// group, count the good base points the power fixes; summed over a subgroup H,
-// they count the points of the invariant chart with values in the field of the
-// power. Both are the fixed-orbit formula for the free action on the rational
-// points, read on the invariant that tells the orbits apart: the value at t for
-// the whole group, the restriction to the invariant chart for H.
+// GoodFibreTwistCounting — the exact good-fibre counts of a good open over a
+// finite field: the twisted evaluations of its chart for the Frobenius power,
+// summed over the automorphism group, count the good base points the power
+// fixes; summed over a subgroup H, they count the points of the invariant chart
+// with values in the field of the power. Both are the fixed-orbit formula for
+// the free action on the rational points, read on the invariant that tells the
+// orbits apart: the value at t for the whole group, the restriction to the
+// invariant chart for H.
 var GoodFibreTwistCounting = goodFibreTwistCountingThm{family.Add(registry.ProofEntry{
 	Name: "GoodFibreTwistCounting",
-	Key:  "prop_16e9fedb14421293",
+	Key:  "prop_1c43a5d25fb85393",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:field_on(A). " +
-			"∀k L:set(A). " +
-			"∀t:A. " +
-			"∀C:set(A). " +
-			"∀a:(num → A). " +
-			"∀H:set(permutation(A)). " +
-			"∀m:num.",
+		Binders: "∀U:galois_good_open(A). ∀H:set(permutation(A)). ∀m:num.",
 		Hypotheses: []string{
-			"algebraically_closed_field(M)",
-			"galois_good_open(M, k, L, t, C, a)",
-			"subgroup(galois_group(M, field_adjoin(M, k, {t}), L), H)",
+			"algebraically_closed_field(U.ambient)",
+			"subgroup( " +
+				"    galois_group(U.ambient, field_adjoin(U.ambient, U.constants, {U.parameter}), U.functions), H)",
 			"0 < m",
 		},
-		Conclusion: "nat_sum(field_automorphisms(M, field_adjoin(M, k, {t}), L), " +
-			"    λs:permutation(A). twisted_evaluation_count(M, k, C, card(k) ^ m, s)) = " +
-			"card(field_automorphisms(M, field_adjoin(M, k, {t}), L)) * " +
-			"good_base_count(field_ring(M), k, a, card(k) ^ m) ∧ " +
-			"nat_sum(H, λs:permutation(A). twisted_evaluation_count(M, k, C, card(k) ^ m, s)) = " +
+		Conclusion: "nat_sum(field_automorphisms(U.ambient, " +
+			"        field_adjoin(U.ambient, U.constants, {U.parameter}), " +
+			"        U.functions), " +
+			"    λs:permutation(A). " +
+			"        twisted_evaluation_count(U.ambient, U.constants, U.chart, card(U.constants) ^ m, s)) = " +
+			"card(field_automorphisms(U.ambient, " +
+			"        field_adjoin(U.ambient, U.constants, {U.parameter}), " +
+			"        U.functions)) * " +
+			"good_base_count(field_ring(U.ambient), U.constants, U.denominator, card(U.constants) ^ m) ∧ " +
+			"nat_sum(H, " +
+			"    λs:permutation(A). " +
+			"        twisted_evaluation_count(U.ambient, U.constants, U.chart, card(U.constants) ^ m, s)) = " +
 			"card(H) * " +
-			"card(algebra_points(restrict_ring(field_ring(M), invariant_chart(C, H)), " +
-			"        restrict_ring(field_ring(M), finite_constants(field_ring(M), card(k), m)), " +
-			"        k, " +
+			"card(algebra_points(restrict_ring(field_ring(U.ambient), invariant_chart(U.chart, H)), " +
+			"        restrict_ring(field_ring(U.ambient), " +
+			"            finite_constants(field_ring(U.ambient), card(U.constants), m)), " +
+			"        U.constants, " +
 			"        λx:A. x))",
 	}, func(
 		arg *Argument,
-		M field.FieldFact[on.M],
-		k, L *Expr[Set[A]],
-		t *Expr[A],
-		C *Expr[Set[A]],
-		a *Arrow[Nat, A],
+		good Fact,
 		H *Expr[Set[symmetric_group.Permutation[A]]],
 		m *Expr[Nat],
-		closedField, good, subgroup, positive Fact,
+		closedField, subgroup, positive Fact,
 	) {
 		arg.Show(
 			"the whole group counts the good base points, and H the points of its invariant chart",
 			By(
 				closedField,
-				good,
 				subgroup,
 				positive,
-				GoodFibreTwistCountOverBase.Read(M).At(k, L, t, C, a, m),
-				GoodFibreTwistCountOverChart.Read(M).At(k, L, t, C, a, H, m)))
+				At(Read(GoodFibreTwistCountOverBase, good), m),
+				At(Read(GoodFibreTwistCountOverChart, good), H, m)))
 	}),
 })}

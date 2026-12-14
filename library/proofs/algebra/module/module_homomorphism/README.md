@@ -33,6 +33,7 @@ are part of the self-contained notion of homomorphism.
 | `HomImageSubmodule` | the image of a submodule is a submodule |
 | `HomPreimageSubmodule` | the preimage `preimage_on(M.carrier, f, T)` of a submodule `T` of the target is a submodule of the source |
 | `HomCompose` | the composite of two homomorphisms is linear |
+| `HomDescends` | If p from M onto N and h from M to L are linear and k(p(x)) = h(x) on M, then k from N to L is linear. |
 | `HomIdentity` | the identity is linear |
 | `ZeroMapHom` | the map sending everything to zero is linear |
 | `ScalingLinearOverSubring` | for M a module over S, scaling by c ∈ S is linear over every subring T ⊆ S |
@@ -48,7 +49,6 @@ are part of the self-contained notion of homomorphism.
 | `ProjectionHom` | projection onto a quotient is linear |
 | `ProjectionKernel` | the projection's kernel is the submodule |
 | `ProductModuleOn` | `product_module(M, N)` is a module, and `u ↦ (u, 0)`, `n ↦ (0, n)`, `z ↦ fst(z)` are homomorphisms |
-| `HomomorphismRestricts` | a homomorphism restricts to a homomorphism between submodules it carries into one another |
 
 ## Maps out of quotients
 
@@ -118,10 +118,8 @@ recognized from them.
 | `IsomorphismRestricts` | an isomorphism restricts to an isomorphism between submodules it carries onto each other |
 | `ModuleKernelTransportIsomorphism` | an isomorphism f of modules M ≅ M' carries the kernel of d : M → N onto the kernel of d' : M' → N' when g ∘ d = d' ∘ f for a one-to-one linear g : N → N' |
 | `IsomorphismKeepsTorsion` | an isomorphism carries the elements a scalar kills onto the elements it kills |
-| `IsomorphismScalarKernel` | an isomorphism carries the kernel of a map that agrees with a scalar onto the elements that scalar kills |
 | `CommonKernelIsomorphism` | two homomorphisms onto, from one module and with one kernel, induce an isomorphism of their targets carrying the image of a point under the first to its image under the second |
 | `CommonKernelPreimageIsomorphism` | for two homomorphisms onto, from one module and with one kernel, the second after a choice of preimage under the first, `g ∘ inverse_on(X.carrier, f)`, is an isomorphism of their targets, and the choice does not matter: `g(inverse_on(X.carrier, f, f(x))) = g(x)` |
-| `CommonImageIsomorphism` | two one-to-one homomorphisms into one module with the same image induce an isomorphism between their sources, through which the first is the second |
 
 ## Exactness
 

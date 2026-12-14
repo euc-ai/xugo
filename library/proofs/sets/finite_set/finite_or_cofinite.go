@@ -52,6 +52,28 @@ var FiniteOrCofiniteCongruence = finiteOrCofiniteCongruenceThm{family.Add(regist
 	})),
 })}
 
+// FiniteOrCofiniteComplement — a predicate is finite or cofinite in T exactly
+// when the points of T where it holds are finitely many or leave finitely
+// many points of T out: the points of T where it fails are the rest of T.
+var FiniteOrCofiniteComplement = finiteOrCofiniteComplementThm{family.Add(registry.ProofEntry{
+	Name: "FiniteOrCofiniteComplement",
+	Key:  "prop_5fe54ccd58e0441f",
+	Build: family.Theorem(Statement{
+		Binders: "∀T:set(A). ∀p:(A → bool).",
+		Conclusion: "finite_or_cofinite_in(T, p) ⇔ " +
+			"finite({x:A | x ∈ T ∧ p(x)}) ∨ finite(T ∖ {x:A | x ∈ T ∧ p(x)})",
+	}, func(a *Argument, T *Expr[Set[A]], p *Arrow[A, Bool]) {
+		complement := a.Have(
+			"the points of T where p fails are the rest of T",
+			"T ∖ {x:A | x ∈ T ∧ p(x)} = {x:A | x ∈ T ∧ ¬p(x)}",
+			BySets())
+		a.Show(
+			"so the definition reads",
+			complement.Rw(),
+			By(FiniteOrCofiniteInDef.At(T, p)))
+	}),
+})}
+
 // FiniteOrCofiniteAnd — the conjunction of two predicates finite or cofinite
 // in T is finite or cofinite in T: it holds only where both conjuncts hold,
 // so a conjunct holding finitely often bounds it, and it fails only where

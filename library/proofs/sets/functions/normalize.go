@@ -130,6 +130,34 @@ var NormalizeOnEqIff = normalizeOnEqIffThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// NormalizeOnDefaultIff — a normalized map is the constant default exactly
+// when the map takes the default at every point of S: on S the normalized
+// map is the map, and off S it is the default already.
+var NormalizeOnDefaultIff = normalizeOnDefaultIffThm{family.Add(registry.ProofEntry{
+	Name: "NormalizeOnDefaultIff",
+	Key:  "prop_d6f531d9652e291b",
+	Build: family.Theorem("∀S:set(A). ∀z:B. ∀f:(A → B). "+
+		"    normalize_on(S, z, f) = (λx:A. z) ⇔ (∀x:A. x ∈ S ⇒ f(x) = z)",
+		func(a *Argument, S *Expr[Set[A]], z *Expr[B], f *Arrow[A, B]) {
+			a.Iff()
+			a.Forward(
+				"at a point of S the normalized map is the map's value",
+				func(b *Argument, constant Fact) {
+					b.Show(
+						"so the map takes the default there",
+						By(constant, NormalizeOnIn))
+				})
+			a.Backward(
+				"off S the normalized map is the default by definition, and on S the map is",
+				func(b *Argument, takes Fact) {
+					b.Show(
+						"so the normalized map is the constant default",
+						Funext(),
+						By(takes, NormalizeOnDef))
+				})
+		}),
+})}
+
 // NormalizedEqIff — two maps already normalized on S with the same
 // default are equal exactly when they agree on S: each map is its own
 // normalization, so their equality is that of their normalizations.

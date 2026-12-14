@@ -25,7 +25,7 @@ import (
 // first cohomology of Q' with the image of the projection as its kernel.
 var FirstCohomologyOfAcyclicMiddle = firstCohomologyOfAcyclicMiddleThm{family.Add(registry.ProofEntry{
 	Name: "FirstCohomologyOfAcyclicMiddle",
-	Key:  "prop_1545b6e6edc812e4",
+	Key:  "prop_e677d100f2b17a06",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:ring_ops(A). " +
 			"∀Q':complex_ops(A, B). " +
@@ -40,7 +40,7 @@ var FirstCohomologyOfAcyclicMiddle = firstCohomologyOfAcyclicMiddleThm{family.Ad
 			"∀w:(F → set(D)).",
 		Hypotheses: []string{
 			"short_exact_cochain_complexes(R, Q', Q, Q'', i, p)",
-			"cocycles(Q, 1) = coboundaries(Q, 1)",
+			"cochain_exact_at(Q, 1)",
 			"module_homomorphism(R, V, W, f)",
 			"module_isomorphism(R, V, cohomology_module(Q, 0), v)",
 			"module_isomorphism(R, W, cohomology_module(Q'', 0), w)",
@@ -149,7 +149,7 @@ var FirstCohomologyOfAcyclicMiddle = firstCohomologyOfAcyclicMiddleThm{family.Ad
 // is the cokernel of f (FirstCohomologyOfAcyclicMiddle).
 var FirstCohomologyComparison = firstCohomologyComparisonThm{family.Add(registry.ProofEntry{
 	Name: "FirstCohomologyComparison",
-	Key:  "prop_eb8573745805b763",
+	Key:  "prop_bb51c39aa9ff0948",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:ring_ops(A). " +
 			"∀Q':complex_ops(A, B). " +
@@ -172,8 +172,8 @@ var FirstCohomologyComparison = firstCohomologyComparisonThm{family.Add(registry
 		Hypotheses: []string{
 			"short_exact_cochain_complexes(R, Q', Q, Q'', i, p)",
 			"short_exact_cochain_complexes(R, P', P, P'', j, q)",
-			"cocycles(Q, 1) = coboundaries(Q, 1)",
-			"cocycles(P, 1) = coboundaries(P, 1)",
+			"cochain_exact_at(Q, 1)",
+			"cochain_exact_at(P, 1)",
 			"module_homomorphism(R, V, W, f)",
 			"module_isomorphism(R, V, cohomology_module(Q, 0), v)",
 			"module_isomorphism(R, W, cohomology_module(Q'', 0), w)",
@@ -231,7 +231,7 @@ var FirstCohomologyComparison = firstCohomologyComparisonThm{family.Add(registry
 // (CoconnectingIsomorphism).
 var CoconnectingComparison = coconnectingComparisonThm{family.Add(registry.ProofEntry{
 	Name: "CoconnectingComparison",
-	Key:  "prop_24294ebf98a6f194",
+	Key:  "prop_c87677ce5650bb80",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:ring_ops(A). " +
 			"∀Q':complex_ops(A, B). " +
@@ -248,10 +248,10 @@ var CoconnectingComparison = coconnectingComparisonThm{family.Add(registry.Proof
 		Hypotheses: []string{
 			"short_exact_cochain_complexes(R, Q', Q, Q'', i, p)",
 			"short_exact_cochain_complexes(R, P', P, P'', j, q)",
-			"cocycles(Q, m) = coboundaries(Q, m)",
-			"cocycles(Q, m + 1) = coboundaries(Q, m + 1)",
-			"cocycles(P, m) = coboundaries(P, m)",
-			"cocycles(P, m + 1) = coboundaries(P, m + 1)",
+			"cochain_exact_at(Q, m)",
+			"cochain_exact_at(Q, m + 1)",
+			"cochain_exact_at(P, m)",
+			"cochain_exact_at(P, m + 1)",
 			"module_isomorphic(R, cohomology_module(Q'', m), cohomology_module(P'', m))",
 		},
 		Conclusion: "module_isomorphic(R, cohomology_module(Q', m + 1), cohomology_module(P', m + 1))",
@@ -312,7 +312,7 @@ var CoconnectingComparison = coconnectingComparisonThm{family.Add(registry.Proof
 // k + 1.
 var PositiveCohomologyComparisonInduction = positiveCohomologyComparisonInductionThm{family.Add(registry.ProofEntry{
 	Name: "PositiveCohomologyComparisonInduction",
-	Key:  "prop_ce67a618eb2b4b74",
+	Key:  "prop_22dd2314340f85cd",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:ring_ops(A). " +
 			"∀Q:(num → complex_ops(A, B)). " +
@@ -327,8 +327,8 @@ var PositiveCohomologyComparisonInduction = positiveCohomologyComparisonInductio
 		Hypotheses: []string{
 			"∀l:num. short_exact_cochain_complexes(R, Q(l), I(l), Q(l + 1), i(l), p(l))",
 			"∀l:num. short_exact_cochain_complexes(R, P(l), J(l), P(l + 1), j(l), q(l))",
-			"∀l m:num. 0 < m ⇒ cocycles(I(l), m) = coboundaries(I(l), m)",
-			"∀l m:num. 0 < m ⇒ cocycles(J(l), m) = coboundaries(J(l), m)",
+			"∀l m:num. 0 < m ⇒ cochain_exact_at(I(l), m)",
+			"∀l m:num. 0 < m ⇒ cochain_exact_at(J(l), m)",
 			"∀l:num. module_isomorphic(R, cohomology_module(Q(l), 1), cohomology_module(P(l), 1))",
 		},
 		Conclusion: "module_isomorphic(R, cohomology_module(Q(k), n + 1), cohomology_module(P(k), n + 1))",

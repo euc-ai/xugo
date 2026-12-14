@@ -1162,6 +1162,37 @@ func (th sheafComplexMapTermMapReading[Car0]) At(j Typed[Nat]) Fact {
 	return th.fact.At(j)
 }
 
+type sheafComplexRestrictionCochainMapThm struct{ entry *registry.ProofEntry }
+
+func (th sheafComplexRestrictionCochainMapThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th sheafComplexRestrictionCochainMapThm) DepName() string { return th.entry.Name }
+
+func (th sheafComplexRestrictionCochainMapThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th sheafComplexRestrictionCochainMapThm) Inst(bindB, bindA, bindM, bindH TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindA, bindM, bindH)
+}
+
+func (th sheafComplexRestrictionCochainMapThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], E Typed[Fun[Type1, ComplexOps[Type0, Type3]]], r Typed[Fun3[Nat, Type2, Type3, Type3]], g Typed[Type2]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindH[Type3]()).At(R, C, J, E, r, g)
+}
+
+type sheafComplexRestrictionCochainMapReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th sheafComplexRestrictionCochainMapReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th sheafComplexRestrictionCochainMapThm) Read[S interface {
+	proof.StructurePhantom
+	SiteSheafComplexDefStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) sheafComplexRestrictionCochainMapReading[Car0] {
+	return sheafComplexRestrictionCochainMapReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th sheafComplexRestrictionCochainMapReading[Car0]) At[Type2 TypePhantom](g *Member[Type2, on.Any]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(g), g)
+}
+
 type sheafComplexTermSheafThm struct{ entry *registry.ProofEntry }
 
 func (th sheafComplexTermSheafThm) Entry() *registry.ProofEntry { return th.entry }
@@ -1605,6 +1636,26 @@ func (th shortExactSubSheafThm) Read(instance any) shortExactSubSheafReading {
 	return shortExactSubSheafReading{fact: Read(th.entry, instance)}
 }
 
+type siteLocallyExactDefThm struct{ entry *registry.ProofEntry }
+
+func (th siteLocallyExactDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th siteLocallyExactDefThm) DepName() string { return th.entry.Name }
+
+func (th siteLocallyExactDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th siteLocallyExactDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th siteLocallyExactDefThm) Inst(bindA, bindM, bindB, bindH TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindM, bindB, bindH)
+}
+
+func (th siteLocallyExactDefThm) At[Type0, Type1, Type2, Type3 TypePhantom](C Typed[CategoryOps[Type0, Type1]], J Typed[Fun2[Type0, Set[Type1], Bool]], E Typed[Fun[Type0, ComplexOps[Type2, Type3]]], r Typed[Fun3[Nat, Type1, Type3, Type3]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1](), TypeBinder.BindB[Type2](), TypeBinder.BindH[Type3]()).At(C, J, E, r)
+}
+
 type sitePresheafDefThm struct{ *registry.Structure }
 
 func (th sitePresheafDefThm) Entry() *registry.ProofEntry { return th.ProofEntry }
@@ -1654,6 +1705,22 @@ func (th siteResolutionDefThm) Inst(bindB, bindA, bindM, bindD, bindH TypeBindin
 }
 
 func (th siteResolutionDefThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], F Typed[Fun[Type1, ModuleOps[Type0, Type3]]], res Typed[Fun2[Type2, Type3, Type3]], E Typed[Fun[Type1, ComplexOps[Type0, Type4]]], r Typed[Fun3[Nat, Type2, Type4, Type4]], ε Typed[Fun2[Type1, Type3, Type4]]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindD[Type3](), TypeBinder.BindH[Type4]()).At(R, C, J, F, res, E, r, ε)
+}
+
+type siteResolutionLocallyExactThm struct{ entry *registry.ProofEntry }
+
+func (th siteResolutionLocallyExactThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th siteResolutionLocallyExactThm) DepName() string { return th.entry.Name }
+
+func (th siteResolutionLocallyExactThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th siteResolutionLocallyExactThm) Inst(bindB, bindA, bindM, bindD, bindH TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindA, bindM, bindD, bindH)
+}
+
+func (th siteResolutionLocallyExactThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], F Typed[Fun[Type1, ModuleOps[Type0, Type3]]], res Typed[Fun2[Type2, Type3, Type3]], E Typed[Fun[Type1, ComplexOps[Type0, Type4]]], r Typed[Fun3[Nat, Type2, Type4, Type4]], ε Typed[Fun2[Type1, Type3, Type4]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindD[Type3](), TypeBinder.BindH[Type4]()).At(R, C, J, F, res, E, r, ε)
 }
 

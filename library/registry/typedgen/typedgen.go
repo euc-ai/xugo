@@ -1205,7 +1205,10 @@ func renderReading(b *strings.Builder, w wrapper) {
 	if w.readingInstance {
 		renderUntypedInstance(b, readType)
 	}
-	fmt.Fprintf(b, "func (th %s) Read(instance any) %s {\n\treturn %s{fact: proof.Read(th.entry, instance)}\n}\n\n",
+	// A wrapper reads through the authoring surface's Read, which reads a
+	// wrapper passed as the instance as the entry it wraps: the typed
+	// spelling and `Read(<wrapper>, instance)` are one value.
+	fmt.Fprintf(b, "func (th %s) Read(instance any) %s {\n\treturn %s{fact: Read(th.entry, instance)}\n}\n\n",
 		w.typeName, readType, readType)
 	if len(w.slots) == w.components {
 		return
@@ -1302,9 +1305,10 @@ func renderTypedReading(b *strings.Builder, w wrapper) {
 	if w.readingInstance {
 		renderUntypedInstance(b, readType+"["+carParams+"]")
 	}
-	construct := fmt.Sprintf("%s[%s]{fact: proof.Read(th.entry, instance)}", readType, carParams)
+	// Read is the authoring surface's, as for an untyped reading above.
+	construct := fmt.Sprintf("%s[%s]{fact: Read(th.entry, instance)}", readType, carParams)
 	if closure {
-		construct = fmt.Sprintf("%s[%s]{fact: proof.Read(th.entry, instance), entry: th.entry, instance: instance}", readType, carParams)
+		construct = fmt.Sprintf("%s[%s]{fact: Read(th.entry, instance), entry: th.entry, instance: instance}", readType, carParams)
 	}
 	fmt.Fprintf(b, "func (th %s) Read%s(instance %s) %s[%s] {\n\treturn %s\n}\n\n",
 		w.typeName, typeParams, instanceType, readType, carParams, construct)

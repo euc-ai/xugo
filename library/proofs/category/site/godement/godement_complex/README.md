@@ -9,8 +9,9 @@ Every theorem member is proved. To read their exact statements and dependencies,
 | Member | Status | Statement and purpose |
 |---|---|---|
 | `GodementDifferentialDef` | definition | The differential of the resolution on classes of trees: the alternating sum of the classes of the cofaces. |
-| `GodementComplexDef` | definition | The complex of sections over an object of the Godement resolution, every degree on one host type. |
+| `GodementComplexDef` | definition | The supported complex of the Godement terms over an object, with the alternating coface differential. |
 | `GodementComplexes` | theorem | Over every object the sections of the terms of the resolution form a cochain complex. |
+| `GodementRestrictionCochainMap` | theorem | Restriction along a morphism is a cochain map between the corresponding Godement complexes of sections. |
 | `GodementCochainCoordinates` | theorem | The coordinates of the complex of sections over U. |
 | `GodementLocallyExact` | theorem | The complex of sections is exact at every point: over a pointed neighbourhood of a lift, a cocycle of positive degree restricts to a coboundary. |
 | `GodementExactOnCover` | theorem | For a conservative family of points, a cocycle of positive degree is a coboundary on a covering family. |
@@ -28,6 +29,7 @@ Every theorem member is proved. To read their exact statements and dependencies,
 | `GodementSecondZeroCofaceLeaves` | theorem | The coface 1 of a tree of degree 0 keeps its value at a chain of one lift q, and at the chain q, r keeps the object and section of the root at q with the lift of r. |
 | `GodementSecondZeroCofaceGerms` | theorem | The subtree germs of the coface 1 of a tree of degree 0 are, at each lift, the germs of the unit at the root of the tree. |
 | `GodementSecondCofaceUnit` | theorem | Below a lift q, the subtree of the coface 1 of a tree of degree 0 has the class of the unit of the section at the root of q. |
+| `GodementSecondCofaceMap` | theorem | The second coface in degree zero acts on representatives and induces the augmentation on families of germs. |
 | `GodementShiftCofaceGerms` | theorem | The root germs of the coface j + 1 of a tree of degree n + 1 are the stalk maps of the coface j of degree n applied to the root germs of the tree. |
 | `GodementCofaces` | theorem | For every degree n and every j ≤ n + 1, the coface j on classes of degree n is a map of presheaves of modules, and on the class of a tree it is the class of the coface tree. |
 | `GodementDegreeEvaluation` | theorem | The isomorphism between the supported cochain term and its active class. |

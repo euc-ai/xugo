@@ -1623,13 +1623,17 @@ var godementSupportedZeroCycle = godementSupportedZeroCycleThm{family.Add(regist
 			"«termComplex».d(0,γ,1)=godement_differential(R,C,X,P,a,F,res,0,U,γ(0))",
 			Simp(
 				Fwd(godement_complex.GodementComplexDef),
+				Fwd(cochain_complex.SupportedComplexDef),
 				Fwd(chain_complex.ComplexDifferentialDef),
 				Fwd(succ)),
 			Basic())
 		zeroAt := b.Have(
 			"the cochain zero at one is the zero class",
 			"«termComplex».zero(1)=«termLevel»(1).zero",
-			Simp(Fwd(godement_complex.GodementComplexDef), Fwd(chain_complex.ComplexZeroDef)),
+			Simp(
+				Fwd(godement_complex.GodementComplexDef),
+				Fwd(cochain_complex.SupportedComplexDef),
+				Fwd(chain_complex.ComplexZeroDef)),
 			Basic())
 		membership := b.Have(
 			"a zero cocycle is a zero cochain killed by the differential",
@@ -1676,6 +1680,7 @@ var godementSupportedZeroCycle = godementSupportedZeroCycleThm{family.Add(regist
 									"both cochains have the zero class",
 									Simp(
 										Fwd(godement_complex.GodementComplexDef),
+										Fwd(cochain_complex.SupportedComplexDef),
 										Fwd(chain_complex.ComplexDifferentialDef),
 										Fwd(chain_complex.ComplexZeroDef),
 										Fwd(succ),

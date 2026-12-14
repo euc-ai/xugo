@@ -6,60 +6,48 @@ import (
 
 var compactInverseDef = compactInverseDefThm{family.Define(registry.DefEntry{
 	Name:  "compactInverseDef",
-	Key:   "prop_5ab4d0fcec7219bf",
+	Key:   "prop_cd3975a9be1cb128",
 	Const: "k_to_kc",
-	Type: "set(set(A)) → " +
-		"set(prod(prod(num, A → num → num → complex), prod(num, A → num → num → complex))) → " +
-		"set(prod(prod(num, A → num → num → complex), " +
-		"        prod(prod(num, A → num → num → complex), A → num → num → complex)))",
+	Type:  "set(set(A)) → set(virtual_bundle(A)) → set(relative_triple(A))",
 	Equations: []string{
-		"∀T:set(set(A)). " +
-			"∀C:set(prod(prod(num, A → num → num → complex), prod(num, A → num → num → complex))). " +
+		"∀T:set(set(A)). ∀C:set(virtual_bundle(A)). " +
 			"    k_to_kc(T, C) = " +
-			"    induced_map( " +
-			"        λv:prod(prod(num, A → num → num → complex), prod(num, A → num → num → complex)). " +
-			"            kc_class(T, (fst(v), (snd(v), λx:A. λi:num. λj:num. complex_of_real(&0)))), " +
+			"    induced_map(λv:virtual_bundle(A). " +
+			"            kc_class(T, mk_kc_triple(v.pos, v.neg, λx:A. λi:num. λj:num. complex_of_real(&0))), " +
 			"        C)",
 	},
 })}
 
 var bottTripleDef = bottTripleDefThm{family.Define(registry.DefEntry{
 	Name:  "bottTripleDef",
-	Key:   "prop_254abfd13e80680e",
+	Key:   "prop_1a09e3883262d52f",
 	Const: "bott_triple",
-	Type: "prod(prod(num, complex → num → num → complex), " +
-		"    prod(prod(num, complex → num → num → complex), complex → num → num → complex))",
+	Type:  "relative_triple(complex)",
 	Equations: []string{
 		"bott_triple = " +
-			"(projection_trivial(complex_topology, 1), " +
-			"    (projection_trivial(complex_topology, 1), " +
-			"        λz:complex. λi:num. λj:num. COND(i = 0 ∧ j = 0, z, complex_of_real(&0))))",
+			"mk_kc_triple(projection_trivial(complex_topology, 1), " +
+			"    projection_trivial(complex_topology, 1), " +
+			"    λz:complex. λi:num. λj:num. COND(i = 0 ∧ j = 0, z, complex_of_real(&0)))",
 	},
 })}
 
 var BottClassDef = bottClassDefThm{family.Define(registry.DefEntry{
-	Name:  "BottClassDef",
-	Key:   "prop_61dfe01fdf3a4691",
-	Deps:  []registry.EntryLike{bottTripleDef},
-	Const: "bott_class",
-	Type: "set(prod(prod(num, complex → num → num → complex), " +
-		"        prod(prod(num, complex → num → num → complex), complex → num → num → complex)))",
+	Name:      "BottClassDef",
+	Key:       "prop_2ee16f6addbc4884",
+	Deps:      []registry.EntryLike{bottTripleDef},
+	Const:     "bott_class",
+	Type:      "set(relative_triple(complex))",
 	Equations: []string{"bott_class = kc_class(complex_topology, bott_triple)"},
 })}
 
 var BottMapDef = bottMapDefThm{family.Define(registry.DefEntry{
 	Name:  "BottMapDef",
-	Key:   "prop_3935598fcb4b37e5",
+	Key:   "prop_9d416d95ccd4a202",
 	Deps:  []registry.EntryLike{compactInverseDef, BottClassDef},
 	Const: "bott_map",
-	Type: "set(set(A)) → " +
-		"set(prod(prod(num, A → num → num → complex), prod(num, A → num → num → complex))) → " +
-		"set(prod(prod(num, prod(A, complex) → num → num → complex), " +
-		"        prod(prod(num, prod(A, complex) → num → num → complex), " +
-		"            prod(A, complex) → num → num → complex)))",
+	Type:  "set(set(A)) → set(virtual_bundle(A)) → set(relative_triple(prod(A, complex)))",
 	Equations: []string{
-		"∀T:set(set(A)). " +
-			"∀a:set(prod(prod(num, A → num → num → complex), prod(num, A → num → num → complex))). " +
+		"∀T:set(set(A)). ∀a:set(virtual_bundle(A)). " +
 			"    bott_map(T, a) = kc_external(T, complex_topology, k_to_kc(T, a), bott_class)",
 	},
 })}
@@ -74,7 +62,7 @@ var circleDef = circleDefThm{family.Define(registry.DefEntry{
 
 var clutchingDef = clutchingDefThm{family.Define(registry.DefEntry{
 	Name:  "clutchingDef",
-	Key:   "prop_494745d7f091929f",
+	Key:   "prop_c3c53296ca0fe065",
 	Deps:  []registry.EntryLike{circleDef},
 	Const: "bott_clutching",
 	Type:  "set(set(A)) → num → (A → complex → num → num → complex) → bool",
@@ -98,24 +86,22 @@ var clutchingDef = clutchingDefThm{family.Define(registry.DefEntry{
 
 var clutchingTripleDef = clutchingTripleDefThm{family.Define(registry.DefEntry{
 	Name:  "clutchingTripleDef",
-	Key:   "prop_15f6001abb259f0",
+	Key:   "prop_667f7a936e800b06",
 	Const: "bott_clutching_triple",
 	Type: "set(set(A)) → " +
 		"num → " +
 		"(A → complex → num → num → complex) → " +
-		"prod(prod(num, prod(A, complex) → num → num → complex), " +
-		"    prod(prod(num, prod(A, complex) → num → num → complex), " +
-		"        prod(A, complex) → num → num → complex))",
+		"relative_triple(prod(A, complex))",
 	Equations: []string{
 		"∀T:set(set(A)). ∀r:num. ∀g:(A → complex → num → num → complex). " +
 			"    bott_clutching_triple(T, r, g) = " +
-			"    (projection_trivial(product_topology(T, complex_topology), r), " +
-			"        (projection_trivial(product_topology(T, complex_topology), r), " +
-			"            λp:prod(A, complex). λi:num. λj:num. " +
-			"                COND(fst(p) ∈ ⋃T ∧ snd(p) ≠ complex_of_real(&0) ∧ i < r ∧ j < r, " +
-			"                    complex_of_real(|snd(p)|) * " +
-			"                    g(fst(p), snd(p) / complex_of_real(|snd(p)|), i, j), " +
-			"                    complex_of_real(&0))))",
+			"    mk_kc_triple(projection_trivial(product_topology(T, complex_topology), r), " +
+			"        projection_trivial(product_topology(T, complex_topology), r), " +
+			"        λp:prod(A, complex). λi:num. λj:num. " +
+			"            COND(fst(p) ∈ ⋃T ∧ snd(p) ≠ complex_of_real(&0) ∧ i < r ∧ j < r, " +
+			"                complex_of_real(|snd(p)|) * " +
+			"                g(fst(p), snd(p) / complex_of_real(|snd(p)|), i, j), " +
+			"                complex_of_real(&0)))",
 	},
 })}
 
@@ -248,69 +234,20 @@ var companionDef = companionDefThm{family.Define(registry.DefEntry{
 	},
 })}
 
-var iterateDef = iterateDefThm{family.Define(registry.DefEntry{
-	Name:  "iterateDef",
-	Key:   "prop_60510a6fa2a5c87c",
-	Const: "bott_matrix_iterate",
-	Type:  "num → (A → num → num → complex) → A → num → (num → complex) → num → complex",
-	Equations: []string{
-		"∀r:num. ∀C:(A → num → num → complex). ∀x:A. ∀v:(num → complex). " +
-			"    bott_matrix_iterate(r, C, x, 0, v) = v",
-		"∀r:num. ∀C:(A → num → num → complex). ∀x:A. ∀k:num. ∀v:(num → complex). " +
-			"    bott_matrix_iterate(r, C, x, suc(k), v) = " +
-			"    λi:num. " +
-			"        COND(i < r, " +
-			"            module_sum(complex_add, " +
-			"                complex_of_real(&0), " +
-			"                {j:num | j < r}, " +
-			"                λj:num. C(x, i, j) * bott_matrix_iterate(r, C, x, k, v, j)), " +
-			"            complex_of_real(&0))",
-	},
-})}
-
 var insideProjectionDef = insideProjectionDefThm{family.Define(registry.DefEntry{
 	Name:  "insideProjectionDef",
-	Key:   "prop_26d5026e5b7c0c7",
-	Deps:  []registry.EntryLike{iterateDef},
+	Key:   "prop_c5d18a4710d6eb8",
 	Const: "bott_inside_projection",
-	Type:  "set(set(A)) → num → (A → num → num → complex) → prod(num, A → num → num → complex)",
+	Type:  "set(set(A)) → num → (A → num → num → complex) → projection_bundle_ops(A)",
 	Equations: []string{
 		"∀T:set(set(A)). ∀r:num. ∀C:(A → num → num → complex). " +
 			"    bott_inside_projection(T, r, C) = " +
-			"    (r, " +
-			"        λx:A. " +
-			"            COND(x ∈ ⋃T, " +
-			"                εQ:(num → num → complex). " +
-			"                    (∀i j:num. " +
-			"                        Q(i, j) = " +
-			"                        COND(i < r ∧ j < r, complex_conj(Q(j, i)), complex_of_real(&0))) ∧ " +
-			"                    (∀i j:num. " +
-			"                        i < r ∧ j < r ⇒ " +
-			"                        module_sum(complex_add, " +
-			"                            complex_of_real(&0), " +
-			"                            {l:num | l < r}, " +
-			"                            λl:num. Q(i, l) * Q(l, j)) = " +
-			"                        Q(i, j)) ∧ " +
-			"                    (∀v:(num → complex). " +
-			"                        (∀i:num. r ≤ i ⇒ v(i) = complex_of_real(&0)) ⇒ " +
-			"                        ((∀i:num. " +
-			"                                i < r ⇒ " +
-			"                                module_sum(complex_add, " +
-			"                                    complex_of_real(&0), " +
-			"                                    {j:num | j < r}, " +
-			"                                    λj:num. Q(i, j) * v(j)) = " +
-			"                                v(i)) ⇔ " +
-			"                            (∀ε:real. " +
-			"                                &0 < ε ⇒ " +
-			"                                ∃K:num. ∀k:num. " +
-			"                                    K ≤ k ⇒ " +
-			"                                    real_sum({i:num | i < r}, " +
-			"                                        λi:num. " +
-			"                                            real_pow(|bott_matrix_iterate(r, C, x, k, v, i)|, " +
-			"                                                2)) < " +
-			"                                    ε))), " +
-			"                λi:num. λj:num. complex_of_real(&0)))",
+			"    mk_projection_bundle(r, " +
+			"        λx:A. λi:num. λj:num. " +
+			"            COND(x ∈ ⋃T, riesz_orthogonal_projection(r, C(x), i, j), complex_of_real(&0)))",
 	},
+	Reading: "Pulls back the orthogonalized Riesz spectral projection onto the generalized " +
+		"eigenspaces of C(x) inside the unit circle, padded with zeros off the base carrier.",
 })}
 
 var polynomializationDef = polynomializationDefThm{family.Define(registry.DefEntry{
@@ -349,47 +286,32 @@ var polynomializationDef = polynomializationDefThm{family.Define(registry.DefEnt
 
 var clutchingIndexDef = clutchingIndexDefThm{family.Define(registry.DefEntry{
 	Name:  "clutchingIndexDef",
-	Key:   "prop_ec8f1b6827be5328",
+	Key:   "prop_3dcc26dc1e0b60a6",
 	Deps:  []registry.EntryLike{companionDef, insideProjectionDef, polynomializationDef},
 	Const: "bott_clutching_index",
-	Type: "set(set(A)) → " +
-		"num → " +
-		"(A → complex → num → num → complex) → " +
-		"set(prod(prod(num, A → num → num → complex), prod(num, A → num → num → complex)))",
+	Type:  "set(set(A)) → num → (A → complex → num → num → complex) → set(virtual_bundle(A))",
 	Equations: []string{
 		"∀T:set(set(A)). ∀r:num. ∀g:(A → complex → num → num → complex). " +
 			"    bott_clutching_index(T, r, g) = " +
-			"    εv:set(prod(prod(num, A → num → num → complex), prod(num, A → num → num → complex))). " +
-			"    ∃N d:num. " +
-			"    ∃c:real. " +
-			"    ∃a:(A → num → num → num → complex). " +
+			"    εv:set(virtual_bundle(A)). ∃N d:num. ∃c:real. ∃a:(A → num → num → num → complex). " +
 			"        bott_polynomialization(T, r, g, N, d, c, a) ∧ " +
 			"        v = " +
 			"        k_class(T, " +
-			"            (bott_inside_projection(T, r * d, bott_companion(T, r, d, a)), " +
+			"            mk_virtual(bott_inside_projection(T, r * d, bott_companion(T, r, d, a)), " +
 			"                projection_trivial(T, N * r)))",
 	},
 })}
 
 var clutchingInverseDef = clutchingInverseDefThm{family.Define(registry.DefEntry{
 	Name:  "clutchingInverseDef",
-	Key:   "prop_507f1139530e4f9b",
+	Key:   "prop_d10059651a9ad949",
 	Deps:  []registry.EntryLike{clutchingDef, clutchingTripleDef, clutchingIndexDef},
 	Const: "bott_inverse",
-	Type: "set(set(A)) → " +
-		"set(prod(prod(num, prod(A, complex) → num → num → complex), " +
-		"        prod(prod(num, prod(A, complex) → num → num → complex), " +
-		"            prod(A, complex) → num → num → complex))) → " +
-		"set(prod(prod(num, A → num → num → complex), prod(num, A → num → num → complex)))",
+	Type:  "set(set(A)) → set(relative_triple(prod(A, complex))) → set(virtual_bundle(A))",
 	Equations: []string{
-		"∀T:set(set(A)). " +
-			"∀a:set(prod(prod(num, prod(A, complex) → num → num → complex), " +
-			"            prod(prod(num, prod(A, complex) → num → num → complex), " +
-			"                prod(A, complex) → num → num → complex))). " +
+		"∀T:set(set(A)). ∀a:set(relative_triple(prod(A, complex))). " +
 			"    bott_inverse(T, a) = " +
-			"    εv:set(prod(prod(num, A → num → num → complex), prod(num, A → num → num → complex))). " +
-			"    ∃r:num. " +
-			"    ∃g:(A → complex → num → num → complex). " +
+			"    εv:set(virtual_bundle(A)). ∃r:num. ∃g:(A → complex → num → num → complex). " +
 			"        bott_clutching(T, r, g) ∧ " +
 			"        a = kc_class(product_topology(T, complex_topology), bott_clutching_triple(T, r, g)) ∧ " +
 			"        v = bott_clutching_index(T, r, g)",
@@ -398,19 +320,12 @@ var clutchingInverseDef = clutchingInverseDefThm{family.Define(registry.DefEntry
 
 var compactSupportBottDef = compactSupportBottDefThm{family.Define(registry.DefEntry{
 	Name:  "compactSupportBottDef",
-	Key:   "prop_c03f75fb2306f269",
+	Key:   "prop_6d42b3981a9ebd59",
 	Deps:  []registry.EntryLike{BottClassDef},
 	Const: "kc_bott_map",
-	Type: "set(set(A)) → " +
-		"set(prod(prod(num, A → num → num → complex), " +
-		"        prod(prod(num, A → num → num → complex), A → num → num → complex))) → " +
-		"set(prod(prod(num, prod(A, complex) → num → num → complex), " +
-		"        prod(prod(num, prod(A, complex) → num → num → complex), " +
-		"            prod(A, complex) → num → num → complex)))",
+	Type:  "set(set(A)) → set(relative_triple(A)) → set(relative_triple(prod(A, complex)))",
 	Equations: []string{
-		"∀T:set(set(A)). " +
-			"∀a:set(prod(prod(num, A → num → num → complex), " +
-			"            prod(prod(num, A → num → num → complex), A → num → num → complex))). " +
+		"∀T:set(set(A)). ∀a:set(relative_triple(A)). " +
 			"    kc_bott_map(T, a) = kc_external(T, complex_topology, a, bott_class)",
 	},
 })}

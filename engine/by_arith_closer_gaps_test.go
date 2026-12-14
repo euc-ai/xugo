@@ -203,7 +203,7 @@ func TestByArith_EquationUnderAProduct(t *testing.T) {
 // product of two premises; read at the definition the same goal is a
 // polynomial in the difference's terms, which the products pass does not
 // find. Each premise is a hypothesis of its own, as a proof's Have and
-// Let leave them (elliptic_hasse_weil.RiemannHypothesisElliptic).
+// Let leave them.
 func TestByArith_ANamedTermIsDecidedAsWritten(t *testing.T) {
 	if testing.Short() {
 		t.Skip("needs the corpus and the production bundles")

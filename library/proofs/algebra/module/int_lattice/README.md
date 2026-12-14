@@ -73,3 +73,5 @@ sums of copies of its members and their negatives, is a submodule.
 | `degreeZeroExpansion` | an integer combination of points of T whose coefficients sum to zero is the sum, over its support, of its coefficients times the differences δ_q − δ_b from any base point b |
 | `exceptionalDifference` | under a submodule N holding the differences at the ordinary points, the difference at p lies in N once N holds l times it and a relation of degree zero with coefficient −(l·k + 1) at p that vanishes at the other exceptional points |
 | `DegreeZeroSubmodule` | a submodule of the free ℤ-module on T holds every combination of degree zero once it holds δ_p − δ_b at every ordinary point and, at each exceptional point p, l·(δ_p − δ_b) and a degree-zero relation with coefficient −(l·k + 1) at p that vanishes at the other exceptional points |
+| `DegreeZeroCombinationsSubmodule` | the integer combinations of degree zero on T form a submodule of the free ℤ-module on T. |
+| `PointDifferenceDegreeZero` | δ_p − δ_b for two points of T is a combination of degree zero on T. |

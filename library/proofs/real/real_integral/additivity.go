@@ -1,6 +1,7 @@
 // additivity.go — the integral is additive over intervals: integrals over
-// two adjacent intervals add up to the integral over their union, and the
-// oriented integral of a continuous function adds over any three points.
+// two adjacent intervals add up to the integral over their union, the
+// integral over a single point vanishes, and the oriented integral of a
+// continuous function adds over any three points.
 
 package real_integral
 
@@ -638,6 +639,29 @@ var IntegralReverse = integralReverseThm{family.Add(registry.ProofEntry{
 						Unfold(RealIntegralDef),
 						By(wide, ordered))
 				})
+		}),
+})}
+
+// IntegralOverPoint — the integral over a single point vanishes: between a
+// and a the function is its value at a, a constant, whose integral is that
+// value times the length 0.
+var IntegralOverPoint = integralOverPointThm{family.Add(registry.ProofEntry{
+	Name: "IntegralOverPoint",
+	Key:  "prop_210290693f46c2d7",
+	Build: family.Theorem("∀f:(real → real). ∀a:real. real_integral(f, a, a) = &0",
+		func(arg *Argument, f *Arrow[Real, Real], a *Expr[Real]) {
+			constant := arg.TermAs[Fun[Real, Real]]("λx:real. f(a)")
+			agree := arg.Have(
+				"between a and a the function is its value at a",
+				"∀x:real. min(a, a) ≤ x ∧ x ≤ max(a, a) ⇒ f(x) = f(a)",
+				ByArith())
+			arg.Show(
+				"so its integral is that of the constant f(a), which is f(a)·0",
+				ByArith(
+					agree,
+					IntegralCongruence.At(f, constant, a, a),
+					HasIntegralConst.At(a, a, arg.TermAs[Real]("f(a)")),
+					HasIntegralValue.At(constant, a, a, arg.TermAs[Real]("f(a) * (a - a)"))))
 		}),
 })}
 

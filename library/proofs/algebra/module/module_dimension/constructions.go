@@ -1,6 +1,6 @@
 // constructions.go — the dimension of a module built from others: the
-// product of two modules and the dual of one, each by exhibiting a basis
-// of the constructed module and counting it.
+// product of two modules, the dual of a finite-dimensional module, and
+// the converse that a module with finite-dimensional dual is finite-dimensional.
 
 package module_dimension
 
@@ -11,6 +11,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/free_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/hom_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/linear_independence"
@@ -924,4 +925,225 @@ var DualDim = dualDimThm{family.Add(registry.ProofEntry{
 				"the dual is finite-dimensional, and both dimensions are card(E)",
 				By(Normalized, dualDimension, moduleDimension, sameCount))
 		}),
+})}
+
+// DualFiniteDimensional — over a field, a module whose full algebraic dual is
+// finite-dimensional is itself finite-dimensional, of the same dimension.
+var DualFiniteDimensional = dualFiniteDimensionalThm{family.Add(registry.ProofEntry{
+	Name: "DualFiniteDimensional",
+	Key:  "prop_b23bf8f8ad29b2fb",
+	Reading: "The converse of DualDim: if hom_module(R, M, regular_module(R)) is finite-dimensional " +
+		"over the field R, then M is finite-dimensional and both have the same dimension. In " +
+		"particular, a zero dual forces M to have dimension zero and hence carrier {M.zero} (DimZero).",
+	Build: family.Theorem(module.ModuleOn.Statement(Statement{
+		Binders: "∀inv:(A → A).",
+		Hypotheses: []string{
+			"ring_subfield(R, inv, R.carrier)",
+			"finite_dimensional(R, hom_module(R, M, regular_module(R)))",
+		},
+		Conclusion: "finite_dimensional(R, M) ∧ " +
+			"module_dim(R, M) = module_dim(R, hom_module(R, M, regular_module(R)))",
+		Abbrev: Abbrev{
+			{Name: "dual", Text: "hom_module(R, M, regular_module(R))"},
+			{Name: "basis functions", Text: "function_module(regular_module(R), E)"},
+			{Name: "restriction", Text: "λφ:(B → A). λe:B. COND(e ∈ E, φ(e), R.zero)"},
+		},
+	}), func(a *Argument, ambient module.ModuleFact[on.R, on.M], inv *Arrow[A, A], hypotheses Fact) {
+		R := a.TermAs[RingOps[A]]("R")
+		M := a.TermAs[ModuleOps[A, B]]("M")
+		scalars := a.TermAs[ModuleOps[A, A]]("regular_module(R)")
+		dual := a.TermAs[ModuleOps[A, Fun[B, A]]]("«dual»")
+		maps := a.TermAs[Set[Fun[B, A]]]("hom_set(R, M, regular_module(R))")
+		given := a.Conjuncts(
+			hypotheses,
+			"the scalars form a field",
+			"the dual is finite-dimensional")
+		scalarsField, finiteDual := given[0], given[1]
+		E, basis := a.ObtainAs[Set[B]](
+			"choose a basis E of M",
+			"∃E:set(B). module_basis(R, M, E)",
+			By(scalarsField, linear_independence.BasisExists.Read(ambient).At(inv)))
+		scalarsOn := a.Have(
+			"R is a module over itself",
+			"module_on(R, regular_module(R))",
+			By(module.RegularModuleOn.Read(module.RingOn.Read(ambient))))
+		dualOn := a.Have(
+			"the dual is a module over R",
+			"module_on(R, «dual»)",
+			By(ambient, scalarsOn, hom_module.HomSetModuleOn.At(R, M, scalars)))
+
+		evaluations := a.Have(
+			"evaluation at a basis element is linear on the dual",
+			"∀e:B. e ∈ E ⇒ module_homomorphism(R, «dual», regular_module(R), λφ:(B → A). φ(e))",
+			Derive(func(b *Argument) {
+				e := b.FixAs[B]("e")
+				eIn := b.Assume()
+				values := b.Have(
+					"each functional takes a scalar value at e, which belongs to M",
+					"∀φ:(B → A). φ ∈ hom_set(R, M, regular_module(R)) ⇒ φ(e) ∈ R.carrier",
+					Derive(func(c *Argument) {
+						φ := c.FixAs[Fun[B, A]]("φ")
+						member := c.Assume()
+						c.Show(
+							"linearity gives the scalar value on M",
+							By(
+								eIn,
+								member,
+								basis,
+								linear_independence.BasisInCarrier.At(R, M, E),
+								set_basic.SubsetDef,
+								hom_module.InHomSet.At(R, M, scalars, φ),
+								module_homomorphism.HomIn.At(R, M, scalars, φ, e)))
+					}))
+				pointwise := b.Simplified(
+					dualOn,
+					Fwd(hom_module.HomModuleDef),
+					Fwd(function_module.FunAddDef),
+					Fwd(function_module.FunSmulDef))
+				b.Show(
+					"addition and scaling of functionals are pointwise",
+					Simp(
+						Fwd(module_homomorphism.ModuleHomomorphismDef),
+						Fwd(hom_module.HomModuleDef),
+						Fwd(module_record.ModCarrierDef),
+						Fwd(module_record.ModAddDef),
+						Fwd(module_record.ModSmulDef),
+						Fwd(function_module.FunAddDef),
+						Fwd(function_module.FunSmulDef)),
+					By(values, scalarsOn, pointwise))
+			}))
+		functionsOnE := a.TermAs[ModuleOps[A, Fun[B, A]]]("«basis functions»")
+		restrict := a.TermAs[Fun[Fun[B, A], Fun[B, A]]]("«restriction»")
+		restricted := a.Have(
+			"the evaluations assemble into the linear restriction to E",
+			"module_homomorphism(R, «dual», «basis functions», «restriction»)",
+			By(
+				evaluations,
+				dualOn,
+				scalarsOn,
+				function_module.PaddedFamilyHom.At(
+					R, dual, scalars, E, a.TermAs[Fun2[B, Fun[B, A], A]]("λe:B. λφ:(B → A). φ(e)"))))
+		onto := a.Have(
+			"every scalar-valued function on E extends to a functional on M",
+			"image(«restriction», «dual».carrier) = «basis functions».carrier",
+			Simp(Fwd(set_basic.Extension)),
+			Derive(func(b *Argument) {
+				x := b.FixAs[Fun[B, A]]("x")
+				b.Iff()
+				b.Forward(
+					"linear restriction maps into the functions on E",
+					func(c *Argument, member Fact) {
+						image := c.TermAs[Set[Fun[B, A]]]("image(«restriction», «dual».carrier)")
+						c.Show(
+							"the image is contained in the target carrier",
+							By(
+								member,
+								restricted,
+								module_homomorphism.ImageSubmodule.At(R, dual, functionsOnE, restrict),
+								submodule.SubmoduleSubset.At(R, functionsOnE, image),
+								set_basic.SubsetDef))
+					})
+				b.Backward(
+					"prescribe the given values on the basis and extend linearly",
+					func(c *Argument, xIn Fact) {
+						scalarValues := c.Have(
+							"the prescribed values on E lie in R",
+							"∀e:B. e ∈ E ⇒ x(e) ∈ R.carrier",
+							Derive(func(d *Argument) {
+								e := d.FixAs[B]("e")
+								d.Assume()
+								d.Show(
+									"a function on E takes its values in R",
+									By(xIn, function_module.FunctionModuleValueIn.At(scalars, E, x, e)))
+							}))
+						g, extension := c.ObtainAs[Fun[B, A]](
+							"extend x on E to a linear map g",
+							"∃g:(B → A). module_homomorphism(R, M, regular_module(R), g) ∧ (∀e:B. e ∈ E ⇒ g(e) = x(e))",
+							By(
+								ambient,
+								scalarsOn,
+								basis,
+								scalarValues,
+								free_module.BasisLinearExtension.Read(ambient).At(scalars, E, x)))
+						φ, padded := c.LetAs[Fun[B, A]]("φ", "λu:B. COND(u ∈ M.carrier, g(u), R.zero)")
+						functional := c.Have(
+							"the extension padded by zero off M lies in the dual",
+							"φ ∈ hom_set(R, M, regular_module(R))",
+							By(
+								padded,
+								extension,
+								hom_module.InHomSet.At(R, M, scalars, φ),
+								module_homomorphism.HomCongruence.At(R, M, scalars, g, φ)))
+						values := c.Have(
+							"restricting the extension recovers x",
+							"«restriction»(φ) = x",
+							Funext(),
+							Derive(func(d *Argument) {
+								d.FixAs[B]("e")
+								d.Show(
+									"the functions agree on E, which lies in M, and vanish off E",
+									BySets(
+										Normalized,
+										padded,
+										extension,
+										xIn,
+										basis,
+										linear_independence.BasisInCarrier.At(R, M, E),
+										function_module.FunModuleDef.At(
+											d.TermAs[A]("R.zero"), d.TermAs[Set[A]]("R.carrier"), E)))
+							}))
+						c.Show(
+							"x is the restriction of a member of the dual",
+							By(functional, values, set_basic.InImage.At(restrict, maps, x)))
+					})
+			}))
+
+		finiteFunctions := a.Have(
+			"the functions on E are a linear image of the finite-dimensional dual",
+			"finite_dimensional(R, «basis functions»)",
+			By(
+				onto,
+				restricted,
+				scalarsField,
+				finiteDual,
+				ImageDim.At(R, inv, dual, functionsOnE, restrict),
+				module_record.RestrictModuleCarrier.At(functionsOnE)))
+		finiteFree := a.Have(
+			"the free module on E is the finite-dimensional submodule of finitely supported functions",
+			"finite_dimensional(R, free_module_record(R, E))",
+			Derive(func(b *Argument) {
+				finiteSupport := b.TermAs[Set[Fun[B, A]]]("finite_supp(R.zero, R.carrier, E)")
+				freeRecord := b.Have(
+					"restricting to finite support gives the free module on E",
+					"restrict_module(«basis functions», finite_supp(R.zero, R.carrier, E)) = free_module_record(R, E)",
+					Simp(
+						Fwd(module_record.RestrictModuleDef),
+						Fwd(function_module.FunctionModuleDef),
+						Fwd(free_module.FreeModuleRecordDef)),
+					Refl())
+				b.Show(
+					"a submodule of a finite-dimensional module is finite-dimensional",
+					By(
+						freeRecord,
+						finiteFunctions,
+						scalarsField,
+						scalarsOn,
+						function_module.FiniteSuppSubmodule.Read(scalarsOn).At(E),
+						function_module.FunModuleOn.Read(scalarsOn).At(E),
+						SubmoduleDim.At(R, functionsOnE, inv, finiteSupport)))
+			}))
+		lift := a.TermAs[Fun[Fun[B, A], B]]("free_lift(R.zero, M.add, M.zero, M.smul, λu:B. u)")
+		finiteM := a.Have(
+			"the basis E identifies M with the free module on E, so M is finite-dimensional",
+			"finite_dimensional(R, M)",
+			By(
+				basis,
+				finiteFree,
+				scalarsField,
+				free_module.BasisFreeLiftIsomorphism.Read(ambient).At(E),
+				IsomorphismDim.At(R, a.TermAs[ModuleOps[A, Fun[B, A]]]("free_module_record(R, E)"), inv, M, lift)))
+		a.Show(
+			"M is finite-dimensional and its dimension equals the dual's",
+			By(finiteM, scalarsField, DualDim.Read(ambient).At(inv)))
+	}),
 })}

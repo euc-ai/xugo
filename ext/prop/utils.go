@@ -366,7 +366,11 @@ func subscriptVarsRewrite(
 				}
 				Assert(subscriptDashRe.MatchString(string(name)))
 			}
-			for s.HasName(name) && avoid(name) {
+			// A binder its body does not mention is moved off every
+			// avoided name here: the body never comes to hold the new
+			// name, so no later visit has an occurrence to move it by.
+			vacuous := !s.HasFree(x)
+			for (vacuous || s.HasName(name)) && avoid(name) {
 				name = utils.NextName(name)
 			}
 			if name != x.Name() {

@@ -21,6 +21,8 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/real/real_field"
 	"github.com/euc-ai/xugo/library/proofs/real/real_ring"
 	"github.com/euc-ai/xugo/library/proofs/simplicial/simplicial_chain"
+	"github.com/euc-ai/xugo/library/proofs/simplicial/singular_homology"
+	"github.com/euc-ai/xugo/library/proofs/simplicial/singular_set"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -191,5 +193,28 @@ var UniversalCoefficient = universalCoefficientThm{family.Add(registry.ProofEntr
 						a.TermAs[module_record.ModuleOps[Real, Real]]("regular_module(real_ring)"),
 						a.TermAs[Fun[Real, Real]]("real_field_ops.inv"),
 						k)))
+		}),
+})}
+
+// TopologicalUniversalCoefficient — evaluation identifies the real singular
+// cohomology of a space with the full algebraic dual of its real singular
+// homology by applying UniversalCoefficient to its singular simplicial set.
+var TopologicalUniversalCoefficient = topologicalUniversalCoefficientThm{family.Add(registry.ProofEntry{
+	Name: "TopologicalUniversalCoefficient",
+	Key:  "prop_6c70462f88874024",
+	Build: family.Theorem(
+		"∀T:set(set(A)). ∀k:num. "+
+			"    module_isomorphism(real_ring, "+
+			"        cohomology_module(singular_cochain_complex(T), k), "+
+			"        hom_module(real_ring, "+
+			"            homology_module(singular_complex(real_ring, T), k), "+
+			"            regular_module(real_ring)), "+
+			"        singular_cohomology_evaluation(singular_set(T), k))",
+		func(a *Argument, T *Expr[Set[Set[A]]], k *Expr[Nat]) {
+			K := a.TermAs[SimplicialOps[singularSimplex]]("singular_set(T)")
+			a.Show(
+				"the singular chains and cochains are those of the singular simplicial set",
+				Simp(Fwd(ComplexDef), Fwd(singular_homology.SingularComplexDef)),
+				By(singular_set.SingularSimplicialSet.At(T), UniversalCoefficient.At(K, k)))
 		}),
 })}

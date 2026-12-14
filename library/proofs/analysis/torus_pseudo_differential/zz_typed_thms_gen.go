@@ -62,18 +62,6 @@ func (th coordinateChangeReading) At(m Typed[Int], χ, ω Typed[Fun[Fun[Nat, Rea
 	return th.fact.At(m, χ, ω, a, h)
 }
 
-type derivativeDefThm struct{ entry *registry.ProofEntry }
-
-func (th derivativeDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th derivativeDefThm) DepName() string { return th.entry.Name }
-
-func (th derivativeDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th derivativeDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
 type firstOrderQuantizationThm struct{ entry *registry.ProofEntry }
 
 func (th firstOrderQuantizationThm) Entry() *registry.ProofEntry { return th.entry }

@@ -1,6 +1,6 @@
 # de_rham_thom — fibre-compact Thom forms and geometric pushforward
 
-The Thom form is a closed fibre-proper form whose actual fibre integral is one. It is not chosen by an inverse identity on cohomology. Wedging it with a pulled-back compact form defines the cohomological Thom map. Fibre integration supplies its inverse as a theorem; the construction uses local compact radial forms and the relative de Rham gluing argument. Base vectors precede the complex-oriented fibre vectors.
+For a smooth manifold `M : manifold_ops(A)` and a smooth rank-`r` bundle `E : projection_bundle_ops(A)`, the Thom form is a closed fibre-proper `2r`-form on `projection_total_manifold(M, E, r)` whose actual fibre integral is one. It is not chosen by an inverse identity on cohomology. Wedging it with a pulled-back compact form defines the cohomological Thom map `compact_de_rham_thom(M, E, r, k)`. Fibre integration `compact_de_rham_fiber(M, E, r, k)` supplies its inverse as a theorem; the construction uses local compact radial forms and the relative de Rham gluing argument. Base vectors precede the complex-oriented fibre vectors.
 
 ## Members
 

@@ -5,6 +5,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/analysis/sequence_hilbert"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_power_series"
 	"github.com/euc-ai/xugo/library/proofs/complex/path_integral"
+	"github.com/euc-ai/xugo/library/proofs/complex/unordered_sum"
 	"github.com/euc-ai/xugo/library/proofs/real/real_integral"
 	"github.com/euc-ai/xugo/library/proofs/real/real_uniform_convergence"
 	"github.com/euc-ai/xugo/library/proofs/topology/complete_metric"
@@ -101,8 +102,8 @@ var SummableSynthesis = summableSynthesisThm{family.Add(registry.ProofEntry{
 		TorusIntegralLinear,
 		TorusIntegralBound,
 		FrequencyBlocksFinite,
-		sequence_hilbert.SumAbsolute,
-		sequence_hilbert.SumLinear,
+		unordered_sum.SumAbsolute,
+		unordered_sum.SumLinear,
 		real_uniform_convergence.UniformLimitDerivative,
 		real_valued.UniformLimitContinuous,
 		vec_smooth.PartialDerivativeValue,
@@ -301,9 +302,9 @@ var UniformFourierConvergence = uniformFourierConvergenceThm{family.Add(registry
 	Deps: []registry.EntryLike{
 		LatticeSummable,
 		FrequencyBlocksFinite,
-		sequence_hilbert.SumAbsolute,
-		sequence_hilbert.SumLinear,
-		sequence_hilbert.FiniteSum,
+		unordered_sum.SumAbsolute,
+		unordered_sum.SumLinear,
+		unordered_sum.FiniteSum,
 	},
 	Build: family.Card(
 		Statement{
@@ -359,7 +360,7 @@ var TrigonometricApproximation = trigonometricApproximationThm{family.Add(regist
 		TorusIntegralBound,
 		complete_metric.HeineCantor,
 		euclidean_topology.BoxCompact,
-		sequence_hilbert.FiniteSum,
+		unordered_sum.FiniteSum,
 	},
 	Build: family.Card(
 		Statement{

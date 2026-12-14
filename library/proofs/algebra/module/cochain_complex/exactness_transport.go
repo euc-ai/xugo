@@ -23,7 +23,7 @@ import (
 // coboundary of P.
 var CochainMapTransportsExactness = cochainMapTransportsExactnessThm{family.Add(registry.ProofEntry{
 	Name: "CochainMapTransportsExactness",
-	Key:  "prop_db6f547bac687f40",
+	Key:  "prop_304029b749d5209a",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:ring_ops(A). ∀Q:complex_ops(A, B). ∀P:complex_ops(A, C). ∀f:(num → B → C). ∀n:num.",
 		Hypotheses: []string{
@@ -32,9 +32,9 @@ var CochainMapTransportsExactness = cochainMapTransportsExactnessThm{family.Add(
 			"cochain_map(R, Q, P, f)",
 			"image(f(n), Q.terms(n)) = P.terms(n)",
 			"injective_on(Q.terms(n + 1), f(n + 1))",
-			"cocycles(Q, n) = coboundaries(Q, n)",
+			"cochain_exact_at(Q, n)",
 		},
-		Conclusion: "cocycles(P, n) = coboundaries(P, n)",
+		Conclusion: "cochain_exact_at(P, n)",
 	}, func(
 		a *Argument,
 		R *Expr[RingOps[A]],
@@ -45,6 +45,7 @@ var CochainMapTransportsExactness = cochainMapTransportsExactnessThm{family.Add(
 		source, target, mapFact, onto, injective, exact Fact,
 	) {
 		succ := a.TermAs[Nat]("n + 1")
+		every := a.Unfolded(exact, CochainExactAtDef)
 		hom := a.Have(
 			"the cochain map is linear in the successor degree",
 			"module_homomorphism(R, complex_module(Q, n + 1), complex_module(P, n + 1), f(n + 1))",
@@ -90,7 +91,7 @@ var CochainMapTransportsExactness = cochainMapTransportsExactnessThm{family.Add(
 				bound := b.Have(
 					"u is a source coboundary by exactness",
 					"u ∈ coboundaries(Q, n)",
-					exact.RwRev(),
+					every.RwRev(),
 					By(pull))
 				push := b.Have(
 					"the cochain map sends coboundaries to coboundaries",
@@ -102,6 +103,7 @@ var CochainMapTransportsExactness = cochainMapTransportsExactnessThm{family.Add(
 			}))
 		a.Show(
 			"cocycles and coboundaries agree in the target degree",
+			Unfold(CochainExactAtDef),
 			By(inside, At(CoboundariesSubsetCocycles.Read(target), n), set_order.SubsetAntisym))
 	}),
 })}

@@ -483,6 +483,29 @@
       ]
     },
     {
+      "id": "dedekind-zeta-functions-and-the-extended-riemann-hypothesis",
+      "heading": "Dedekind zeta functions and the extended Riemann hypothesis",
+      "opening": "In the strip 0 < Re s < 1, the functional equation pairs zeros of a Dedekind zeta function at s and 1 − s. The extended Riemann hypothesis places them all on the line Re s = ½. Over ℚ this gives the classical Riemann hypothesis. The same line appears for Hecke L-functions attached to characters of cyclic extensions.",
+      "rows": [
+        {
+          "member": "algebra/field/number_field/dedekind_zeta.ZetaFunctionalEquation",
+          "what": "the functional equation for the completed Dedekind zeta function, Λ_K(s) = Λ_K(1 − s), with simple poles only at 0 and 1"
+        },
+        {
+          "member": "algebra/field/number_field/dedekind_critical_line.DedekindCriticalLine",
+          "what": "the extended Riemann hypothesis for number fields, placing every zero of ζ_K in the open critical strip on Re s = ½"
+        },
+        {
+          "member": "algebra/field/number_field/dedekind_critical_line.RiemannHypothesis",
+          "what": "the Riemann hypothesis that every zero of the Riemann zeta function in the open critical strip has real part ½"
+        },
+        {
+          "member": "algebra/field/number_field/dedekind_critical_line.CyclicHeckeCriticalLine",
+          "what": "for a character of a cyclic extension of number fields, every zero of the associated Hecke L-function in the open critical strip has real part ½"
+        }
+      ]
+    },
+    {
       "id": "free-algebras-derivations-and-differentials",
       "heading": "Free algebras, derivations and differentials",
       "opening": "The free commutative algebra on a set of variables, modelled on finitely supported functions of monomials and carried into a host type along an embedding; derivations and the module of Kähler differentials with its universal property, free on the variables of a free algebra, with the first fundamental exact sequence and the differentials of a monic presentation; square-zero extensions of an algebra by a module, two lifts into one differing by a derivation. The commutative algebra the cotangent complex is built from.",
@@ -798,7 +821,7 @@
           "what": "the de Rham, Čech and singular cohomology of an open set of a manifold meet in sheaf cohomology: on a cover whose finite intersections carry no de Rham cohomology in positive degrees, a good cover among them, each maps isomorphically onto the cohomology of the locally constant real functions, compatibly with integration and with refining the cover"
         },
         {
-          "member": "manifold/de_rham_comparison.TopologicalGaussBonnetChern",
+          "member": "manifold/euler_class.TopologicalGaussBonnetChern",
           "what": "the Gauss–Bonnet–Chern theorem: on a compact oriented Riemannian manifold of even dimension, the integral of the Euler form is the Euler characteristic of the space"
         },
         {
@@ -1008,25 +1031,6 @@
       ]
     },
     {
-      "id": "the-riemann-hypothesis-for-elliptic-curves",
-      "heading": "The Riemann hypothesis for elliptic curves",
-      "opening": "Over a finite field k with q elements, a smooth Weierstrass cubic is a smooth finite curve of genus one, read inside its own function field: its two charts are integrally closed, and its closed points and their residue degrees are those of a smooth curve at the Weierstrass charts. The Hasse–Weil bound of the Weil conjectures, read at the closed points of the curve inside a closed field holding its function field, gives the Riemann hypothesis for every extension degree at once, and m = 1 is Hasse's theorem.",
-      "rows": [
-        {
-          "member": "scheme/closed_point.WeierstrassSmoothFiniteCurve",
-          "what": "the Weierstrass datum is a smooth finite curve over k with coordinate x"
-        },
-        {
-          "member": "scheme/elliptic_hasse_weil.RiemannHypothesisElliptic",
-          "what": "the Riemann hypothesis for elliptic curves: (q^m + 1 − N_m)² ≤ 4q^m for every m ≥ 1, the genus-one case"
-        },
-        {
-          "member": "scheme/elliptic_hasse_weil.HasseTheorem",
-          "what": "Hasse's theorem: (q + 1 − N)² ≤ 4q, the case m = 1"
-        }
-      ]
-    },
-    {
       "id": "the-weil-conjectures-for-curves-over-finite-fields",
       "heading": "The Weil conjectures for curves over finite fields",
       "opening": "For a smooth, projective, geometrically irreducible curve of genus g over a field with q elements, held by two charts: the effective-divisor series is the Euler product over the closed points and has the extension counts N_m as its logarithmic derivative; Riemann–Roch makes it P(T)/((1 − T)(1 − qT)) with P an integer polynomial of degree 2g, P(0) = 1, the functional equation q^g pₙ = qⁿ p₂g₋ₙ, and a divisor of degree one; Bombieri's bound from one-point pole spaces and a Frobenius tensor map, carried to every extension through constant twists and good fibres, bounds every reciprocal root of P by √q, which is the Riemann hypothesis for curves and the Hasse–Weil bound |N_m − qᵐ − 1| ≤ 2g · q^(m/2); the same for a smooth projective curve cut out by homogeneous equations over any finite subfield k of any algebraically closed field M, with no hypothesis but M and the curve's own. Such a curve is carried along M into the algebraic closure of M(x), where its two-chart presentation lives: its genus, its point counts and the size of k are read over k and kept, and its geometric conditions (a prime ideal, a point, the Jacobian rank) cross by elementarity. The line X₂ = 0 of the projective plane is a proved instance; the Weierstrass cubic is a stated one. The complex numbers enter only to split P.",
@@ -1048,8 +1052,12 @@
           "what": "the functional equation: P has degree 2g and top coefficient q^g, and q^g · pₙ = qⁿ · p₂g₋ₙ"
         },
         {
-          "member": "scheme/curve_zeta.CurvePointCountTraceFormula",
-          "what": "the trace formula: N_m = qᵐ + 1 − Σ αᵢᵐ over the 2g reciprocal roots of P, whose product is q^g"
+          "member": "scheme/weil_curve.PointCountPowerSum",
+          "what": "the trace formula: N_m = qᵐ + 1 − Σ αᵢᵐ over the 2g reciprocal roots of P"
+        },
+        {
+          "member": "scheme/weil_curve.CurveReciprocalRootsProduct",
+          "what": "the product of the 2g reciprocal roots is q^g"
         },
         {
           "member": "scheme/rational_point_bound.BombieriUpperRegularPoints",

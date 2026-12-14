@@ -10,6 +10,8 @@ import (
 	"github.com/euc-ai/xugo/core"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
+	"github.com/euc-ai/xugo/library/proofs/manifold/smooth_manifold"
+	"github.com/euc-ai/xugo/library/proofs/topology/projection_bundle"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
 )
@@ -21,7 +23,31 @@ import (
 // family reads it from there, so the Go type is ONE type wherever a
 // signature spells it. A proof file of this family names them bare.
 type (
-	Complex = complex_field.Complex
+	Complex                            = complex_field.Complex
+	ManifoldOps[X TypePhantom]         = smooth_manifold.ManifoldOps[X]
+	ProjectionBundleOps[X TypePhantom] = projection_bundle.ProjectionBundleOps[X]
+)
+
+// Z is the statement letter this family's statements bind beyond
+// the shared A–E: the phantom of the HOL type variable :Z, declared
+// here for every proof file of the family.
+type Z struct{}
+
+func (Z) Reify() HolType { return MakeVarType("Z") }
+
+// The record fields' projection equations, each under the name its
+// field registers: what a Deps list, a Simp rule and a cite spell.
+var (
+	SpinAmbientDimDef     = spinAmbientDimDefThm{SpinStructureOpsData.Fields[1]}
+	SpinBundleDef         = spinBundleDefThm{SpinStructureOpsData.Fields[7]}
+	SpinConnectionFormDef = spinConnectionFormDefThm{SpinStructureOpsData.Fields[9]}
+	SpinCountDef          = spinCountDefThm{SpinStructureOpsData.Fields[3]}
+	SpinCoverDef          = spinCoverDefThm{SpinStructureOpsData.Fields[4]}
+	SpinEmbeddingDef      = spinEmbeddingDefThm{SpinStructureOpsData.Fields[2]}
+	SpinFrameDef          = spinFrameDefThm{SpinStructureOpsData.Fields[5]}
+	SpinHalfDimDef        = spinHalfDimDefThm{SpinStructureOpsData.Fields[0]}
+	SpinSpinorFrameDef    = spinSpinorFrameDefThm{SpinStructureOpsData.Fields[8]}
+	SpinTransitionDef     = spinTransitionDefThm{SpinStructureOpsData.Fields[6]}
 )
 
 type frameVectorThm struct{ entry *registry.ProofEntry }
@@ -36,8 +62,8 @@ func (th frameVectorThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th frameVectorThm) At[Type0 TypePhantom](m, N, L Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], f Typed[Fun2[Type0, Nat, Real]], U Typed[Fun2[Nat, Type0, Bool]], F Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Real]]], g Typed[Fun[Nat, Fun3[Nat, Type0, Nat, Real]]], i, j Typed[Nat], x Typed[Type0]) Fact {
-	return th.Inst[Type0]().At(m, N, L, T, 𝒜, f, U, F, g, i, j, x)
+func (th frameVectorThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], σ Typed[SpinStructureOps[Type0]], i, j Typed[Nat], x Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(M, σ, i, j, x)
 }
 
 type frameVectorReading struct{ fact Fact }
@@ -68,8 +94,8 @@ func (th frameVectorDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th frameVectorDefThm) At[Type0 TypePhantom](n, N Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], f Typed[Fun2[Type0, Nat, Real]], F Typed[Fun3[Type0, Nat, Nat, Real]], x Typed[Type0], j Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(n, N, T, 𝒜, f, F, x, j)
+func (th frameVectorDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], σ Typed[SpinStructureOps[Type0]], i Typed[Nat], x Typed[Type0], j Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(M, σ, i, x, j)
 }
 
 type gradedSpinorBundlesThm struct{ entry *registry.ProofEntry }
@@ -84,8 +110,8 @@ func (th gradedSpinorBundlesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th gradedSpinorBundlesThm) At[Type0 TypePhantom](m, N, L Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], f Typed[Fun2[Type0, Nat, Real]], U Typed[Fun2[Nat, Type0, Bool]], F Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Real]]], g Typed[Fun[Nat, Fun3[Nat, Type0, Nat, Real]]], S Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]], W Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Complex]]]) Fact {
-	return th.Inst[Type0]().At(m, N, L, T, 𝒜, f, U, F, g, S, W)
+func (th gradedSpinorBundlesThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], σ Typed[SpinStructureOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(M, σ)
 }
 
 type gradedSpinorBundlesReading struct{ fact Fact }
@@ -94,6 +120,22 @@ func (th gradedSpinorBundlesReading) AsFact() Fact { return th.fact }
 
 func (th gradedSpinorBundlesThm) Read(instance any) gradedSpinorBundlesReading {
 	return gradedSpinorBundlesReading{fact: Read(th.entry, instance)}
+}
+
+type mkSpinStructureInjectiveThm struct{ entry *registry.ProofEntry }
+
+func (th mkSpinStructureInjectiveThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th mkSpinStructureInjectiveThm) DepName() string { return th.entry.Name }
+
+func (th mkSpinStructureInjectiveThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th mkSpinStructureInjectiveThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th mkSpinStructureInjectiveThm) At[Type0 TypePhantom](a0, a1 Typed[Nat], a2 Typed[Fun2[Type0, Nat, Real]], a3 Typed[Nat], a4 Typed[Fun2[Nat, Type0, Bool]], a5 Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Real]]], a6 Typed[Fun[Nat, Fun3[Nat, Type0, Nat, Real]]], a7 Typed[ProjectionBundleOps[Type0]], a8 Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Complex]]], a9 Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]], a0_, a1_ Typed[Nat], a2_ Typed[Fun2[Type0, Nat, Real]], a3_ Typed[Nat], a4_ Typed[Fun2[Nat, Type0, Bool]], a5_ Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Real]]], a6_ Typed[Fun[Nat, Fun3[Nat, Type0, Nat, Real]]], a7_ Typed[ProjectionBundleOps[Type0]], a8_ Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Complex]]], a9_ Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]]) Fact {
+	return th.Inst[Type0]().At(a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a0_, a1_, a2_, a3_, a4_, a5_, a6_, a7_, a8_, a9_)
 }
 
 type parityDefThm struct{ entry *registry.ProofEntry }
@@ -112,8 +154,28 @@ func (th parityDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th parityDefThm) At[Type0 TypePhantom](m, L, e Typed[Nat], T Typed[Set[Set[Type0]]], U Typed[Fun2[Nat, Type0, Bool]], S Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]], W Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Complex]]]) Fact {
-	return th.Inst[Type0]().At(m, L, e, T, U, S, W)
+func (th parityDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], σ Typed[SpinStructureOps[Type0]], e Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(M, σ, e)
+}
+
+type spinAmbientDimDefThm struct{ entry *registry.ProofEntry }
+
+func (th spinAmbientDimDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th spinAmbientDimDefThm) DepName() string { return th.entry.Name }
+
+func (th spinAmbientDimDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th spinAmbientDimDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th spinAmbientDimDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th spinAmbientDimDefThm) At[Type0 TypePhantom](a, b Typed[Nat], c Typed[Fun2[Type0, Nat, Real]], d Typed[Nat], e Typed[Fun2[Nat, Type0, Bool]], f Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Real]]], g Typed[Fun[Nat, Fun3[Nat, Type0, Nat, Real]]], h Typed[ProjectionBundleOps[Type0]], i Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Complex]]], j Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]]) Fact {
+	return th.Inst[Type0]().At(a, b, c, d, e, f, g, h, i, j)
 }
 
 type spinAtlasDefThm struct{ entry *registry.ProofEntry }
@@ -132,8 +194,28 @@ func (th spinAtlasDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th spinAtlasDefThm) At[Type0 TypePhantom](m, N, L Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], f Typed[Fun2[Type0, Nat, Real]], U Typed[Fun2[Nat, Type0, Bool]], F Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Real]]], g Typed[Fun[Nat, Fun3[Nat, Type0, Nat, Real]]]) Fact {
-	return th.Inst[Type0]().At(m, N, L, T, 𝒜, f, U, F, g)
+func (th spinAtlasDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], σ Typed[SpinStructureOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(M, σ)
+}
+
+type spinBundleDefThm struct{ entry *registry.ProofEntry }
+
+func (th spinBundleDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th spinBundleDefThm) DepName() string { return th.entry.Name }
+
+func (th spinBundleDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th spinBundleDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th spinBundleDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th spinBundleDefThm) At[Type0 TypePhantom](a, b Typed[Nat], c Typed[Fun2[Type0, Nat, Real]], d Typed[Nat], e Typed[Fun2[Nat, Type0, Bool]], f Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Real]]], g Typed[Fun[Nat, Fun3[Nat, Type0, Nat, Real]]], h Typed[ProjectionBundleOps[Type0]], i Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Complex]]], j Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]]) Fact {
+	return th.Inst[Type0]().At(a, b, c, d, e, f, g, h, i, j)
 }
 
 type spinConnectionDefThm struct{ entry *registry.ProofEntry }
@@ -152,8 +234,8 @@ func (th spinConnectionDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th spinConnectionDefThm) At[Type0 TypePhantom](m, N, L Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], f Typed[Fun2[Type0, Nat, Real]], U Typed[Fun2[Nat, Type0, Bool]], F Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Real]]], g Typed[Fun[Nat, Fun3[Nat, Type0, Nat, Real]]], S Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]], W Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Complex]]], Γ Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]]) Fact {
-	return th.Inst[Type0]().At(m, N, L, T, 𝒜, f, U, F, g, S, W, Γ)
+func (th spinConnectionDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], σ Typed[SpinStructureOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(M, σ)
 }
 
 type spinConnectionExistsThm struct{ entry *registry.ProofEntry }
@@ -168,8 +250,8 @@ func (th spinConnectionExistsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th spinConnectionExistsThm) At[Type0 TypePhantom](m, N, L Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], f Typed[Fun2[Type0, Nat, Real]], U Typed[Fun2[Nat, Type0, Bool]], F Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Real]]], g Typed[Fun[Nat, Fun3[Nat, Type0, Nat, Real]]], S Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]], W Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Complex]]]) Fact {
-	return th.Inst[Type0]().At(m, N, L, T, 𝒜, f, U, F, g, S, W)
+func (th spinConnectionExistsThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], σ Typed[SpinStructureOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(M, σ)
 }
 
 type spinConnectionExistsReading struct{ fact Fact }
@@ -178,6 +260,214 @@ func (th spinConnectionExistsReading) AsFact() Fact { return th.fact }
 
 func (th spinConnectionExistsThm) Read(instance any) spinConnectionExistsReading {
 	return spinConnectionExistsReading{fact: Read(th.entry, instance)}
+}
+
+type spinConnectionFormDefThm struct{ entry *registry.ProofEntry }
+
+func (th spinConnectionFormDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th spinConnectionFormDefThm) DepName() string { return th.entry.Name }
+
+func (th spinConnectionFormDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th spinConnectionFormDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th spinConnectionFormDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th spinConnectionFormDefThm) At[Type0 TypePhantom](a, b Typed[Nat], c Typed[Fun2[Type0, Nat, Real]], d Typed[Nat], e Typed[Fun2[Nat, Type0, Bool]], f Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Real]]], g Typed[Fun[Nat, Fun3[Nat, Type0, Nat, Real]]], h Typed[ProjectionBundleOps[Type0]], i Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Complex]]], j Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]]) Fact {
+	return th.Inst[Type0]().At(a, b, c, d, e, f, g, h, i, j)
+}
+
+type spinCountDefThm struct{ entry *registry.ProofEntry }
+
+func (th spinCountDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th spinCountDefThm) DepName() string { return th.entry.Name }
+
+func (th spinCountDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th spinCountDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th spinCountDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th spinCountDefThm) At[Type0 TypePhantom](a, b Typed[Nat], c Typed[Fun2[Type0, Nat, Real]], d Typed[Nat], e Typed[Fun2[Nat, Type0, Bool]], f Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Real]]], g Typed[Fun[Nat, Fun3[Nat, Type0, Nat, Real]]], h Typed[ProjectionBundleOps[Type0]], i Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Complex]]], j Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]]) Fact {
+	return th.Inst[Type0]().At(a, b, c, d, e, f, g, h, i, j)
+}
+
+type spinCoverDefThm struct{ entry *registry.ProofEntry }
+
+func (th spinCoverDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th spinCoverDefThm) DepName() string { return th.entry.Name }
+
+func (th spinCoverDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th spinCoverDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th spinCoverDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th spinCoverDefThm) At[Type0 TypePhantom](a, b Typed[Nat], c Typed[Fun2[Type0, Nat, Real]], d Typed[Nat], e Typed[Fun2[Nat, Type0, Bool]], f Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Real]]], g Typed[Fun[Nat, Fun3[Nat, Type0, Nat, Real]]], h Typed[ProjectionBundleOps[Type0]], i Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Complex]]], j Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]]) Fact {
+	return th.Inst[Type0]().At(a, b, c, d, e, f, g, h, i, j)
+}
+
+type spinEmbeddingDefThm struct{ entry *registry.ProofEntry }
+
+func (th spinEmbeddingDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th spinEmbeddingDefThm) DepName() string { return th.entry.Name }
+
+func (th spinEmbeddingDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th spinEmbeddingDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th spinEmbeddingDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th spinEmbeddingDefThm) At[Type0 TypePhantom](a, b Typed[Nat], c Typed[Fun2[Type0, Nat, Real]], d Typed[Nat], e Typed[Fun2[Nat, Type0, Bool]], f Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Real]]], g Typed[Fun[Nat, Fun3[Nat, Type0, Nat, Real]]], h Typed[ProjectionBundleOps[Type0]], i Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Complex]]], j Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]]) Fact {
+	return th.Inst[Type0]().At(a, b, c, d, e, f, g, h, i, j)
+}
+
+type spinFrameDefThm struct{ entry *registry.ProofEntry }
+
+func (th spinFrameDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th spinFrameDefThm) DepName() string { return th.entry.Name }
+
+func (th spinFrameDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th spinFrameDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th spinFrameDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th spinFrameDefThm) At[Type0 TypePhantom](a, b Typed[Nat], c Typed[Fun2[Type0, Nat, Real]], d Typed[Nat], e Typed[Fun2[Nat, Type0, Bool]], f Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Real]]], g Typed[Fun[Nat, Fun3[Nat, Type0, Nat, Real]]], h Typed[ProjectionBundleOps[Type0]], i Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Complex]]], j Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]]) Fact {
+	return th.Inst[Type0]().At(a, b, c, d, e, f, g, h, i, j)
+}
+
+type spinHalfDimDefThm struct{ entry *registry.ProofEntry }
+
+func (th spinHalfDimDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th spinHalfDimDefThm) DepName() string { return th.entry.Name }
+
+func (th spinHalfDimDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th spinHalfDimDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th spinHalfDimDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th spinHalfDimDefThm) At[Type0 TypePhantom](a, b Typed[Nat], c Typed[Fun2[Type0, Nat, Real]], d Typed[Nat], e Typed[Fun2[Nat, Type0, Bool]], f Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Real]]], g Typed[Fun[Nat, Fun3[Nat, Type0, Nat, Real]]], h Typed[ProjectionBundleOps[Type0]], i Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Complex]]], j Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]]) Fact {
+	return th.Inst[Type0]().At(a, b, c, d, e, f, g, h, i, j)
+}
+
+type spinSpinorFrameDefThm struct{ entry *registry.ProofEntry }
+
+func (th spinSpinorFrameDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th spinSpinorFrameDefThm) DepName() string { return th.entry.Name }
+
+func (th spinSpinorFrameDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th spinSpinorFrameDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th spinSpinorFrameDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th spinSpinorFrameDefThm) At[Type0 TypePhantom](a, b Typed[Nat], c Typed[Fun2[Type0, Nat, Real]], d Typed[Nat], e Typed[Fun2[Nat, Type0, Bool]], f Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Real]]], g Typed[Fun[Nat, Fun3[Nat, Type0, Nat, Real]]], h Typed[ProjectionBundleOps[Type0]], i Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Complex]]], j Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]]) Fact {
+	return th.Inst[Type0]().At(a, b, c, d, e, f, g, h, i, j)
+}
+
+type spinStructureOpsEqThm struct{ entry *registry.ProofEntry }
+
+func (th spinStructureOpsEqThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th spinStructureOpsEqThm) DepName() string { return th.entry.Name }
+
+func (th spinStructureOpsEqThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th spinStructureOpsEqThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th spinStructureOpsEqThm) At[Type0 TypePhantom](u, v Typed[SpinStructureOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(u, v)
+}
+
+type spinStructureOpsInductionThm struct{ entry *registry.ProofEntry }
+
+func (th spinStructureOpsInductionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th spinStructureOpsInductionThm) DepName() string { return th.entry.Name }
+
+func (th spinStructureOpsInductionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th spinStructureOpsInductionThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th spinStructureOpsInductionThm) At[Type0 TypePhantom](P Typed[Set[SpinStructureOps[Type0]]], x Typed[SpinStructureOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(P, x)
+}
+
+type spinStructureOpsRecursionThm struct{ entry *registry.ProofEntry }
+
+func (th spinStructureOpsRecursionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th spinStructureOpsRecursionThm) DepName() string { return th.entry.Name }
+
+func (th spinStructureOpsRecursionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th spinStructureOpsRecursionThm) Inst(bindA, bindZ TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindZ)
+}
+
+func (th spinStructureOpsRecursionThm) At[Type0, Type1 TypePhantom](mk_spin_structure_ Typed[Fun[Nat, Fun[Nat, Fun[Fun2[Type0, Nat, Real], Fun[Nat, Fun[Fun2[Nat, Type0, Bool], Fun[Fun[Nat, Fun3[Type0, Nat, Nat, Real]], Fun[Fun[Nat, Fun3[Nat, Type0, Nat, Real]], Fun3[ProjectionBundleOps[Type0], Fun[Nat, Fun3[Type0, Nat, Nat, Complex]], Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]], Type1]]]]]]]]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindZ[Type1]()).At(mk_spin_structure_)
+}
+
+type spinTransitionDefThm struct{ entry *registry.ProofEntry }
+
+func (th spinTransitionDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th spinTransitionDefThm) DepName() string { return th.entry.Name }
+
+func (th spinTransitionDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th spinTransitionDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th spinTransitionDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th spinTransitionDefThm) At[Type0 TypePhantom](a, b Typed[Nat], c Typed[Fun2[Type0, Nat, Real]], d Typed[Nat], e Typed[Fun2[Nat, Type0, Bool]], f Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Real]]], g Typed[Fun[Nat, Fun3[Nat, Type0, Nat, Real]]], h Typed[ProjectionBundleOps[Type0]], i Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Complex]]], j Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]]) Fact {
+	return th.Inst[Type0]().At(a, b, c, d, e, f, g, h, i, j)
 }
 
 type spinorBundleExistsThm struct{ entry *registry.ProofEntry }
@@ -192,8 +482,8 @@ func (th spinorBundleExistsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th spinorBundleExistsThm) At[Type0 TypePhantom](m, N, L Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], f Typed[Fun2[Type0, Nat, Real]], U Typed[Fun2[Nat, Type0, Bool]], F Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Real]]], g Typed[Fun[Nat, Fun3[Nat, Type0, Nat, Real]]]) Fact {
-	return th.Inst[Type0]().At(m, N, L, T, 𝒜, f, U, F, g)
+func (th spinorBundleExistsThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], σ Typed[SpinStructureOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(M, σ)
 }
 
 type spinorBundleExistsReading struct{ fact Fact }
@@ -220,8 +510,8 @@ func (th localSpinConnectionDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th localSpinConnectionDefThm) At[Type0 TypePhantom](m, N Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], F Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Real]]], i, p, q Typed[Nat], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], y Typed[Fun[Nat, Real]], V Typed[Fun2[Nat, Nat, Real]]) Fact {
-	return th.Inst[Type0]().At(m, N, T, 𝒜, F, i, p, q, c, y, V)
+func (th localSpinConnectionDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], σ Typed[SpinStructureOps[Type0]], i, p, q Typed[Nat], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], y Typed[Fun[Nat, Real]], V Typed[Fun2[Nat, Nat, Real]]) Fact {
+	return th.Inst[Type0]().At(M, σ, i, p, q, c, y, V)
 }
 
 type spinorRealizationDefThm struct{ entry *registry.ProofEntry }
@@ -240,6 +530,6 @@ func (th spinorRealizationDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th spinorRealizationDefThm) At[Type0 TypePhantom](m, N, L Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], f Typed[Fun2[Type0, Nat, Real]], U Typed[Fun2[Nat, Type0, Bool]], F Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Real]]], g Typed[Fun[Nat, Fun3[Nat, Type0, Nat, Real]]], S Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]], W Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Complex]]]) Fact {
-	return th.Inst[Type0]().At(m, N, L, T, 𝒜, f, U, F, g, S, W)
+func (th spinorRealizationDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], σ Typed[SpinStructureOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(M, σ)
 }

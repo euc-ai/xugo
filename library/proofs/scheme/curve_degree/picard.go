@@ -12,7 +12,6 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/abelian_group"
-	"github.com/euc-ai/xugo/library/proofs/algebra/group/abelian_torsion"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group_homomorphism"
@@ -758,101 +757,6 @@ var PicGroups = picGroupsThm{family.Add(registry.ProofEntry{
 				abelian_group.GroupOn.At(pic),
 				group.SubgroupGroupOn.At(pic, picZeroCarrier)))
 	}),
-})}
-
-// TorsionInPicZero — on a curve a class of pairs killed by a positive n has
-// degree zero. An invertible representative P of the class has its n-th
-// power in the class of the structure pair, so Pⁿ is a nonzero multiple of
-// (A₀, A₁) and has degree zero; that degree is n times the degree of P
-// (PairPowerDegree), so P has degree zero.
-var TorsionInPicZero = torsionInPicZeroThm{family.Add(registry.ProofEntry{
-	Name: "TorsionInPicZero",
-	Key:  "prop_1c96fdfd5228b99f",
-	Build: family.Theorem(Statement{
-		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀n:num. ∀X:set(prod(set(A), set(A))).",
-		Hypotheses: []string{
-			"«wcDatum»",
-			"0 < n",
-			"X ∈ group_torsion(«pic», n)",
-		},
-		Conclusion: "X ∈ curve_pic_zero_group(field_ring(L), k, A₀, A₁, A₀₁).carrier",
-		Abbrev: Abbrev{
-			{Name: "pic", Text: "curve_pic_group(field_ring(L), A₀, A₁, A₀₁)"},
-			{Name: "invertiblePairs", Text: "{M:prod(set(A), set(A)) | «wdInvertible»(M)}"},
-			{Name: "pairPower", Text: "monoid_pow(«wdMul», (A₀, A₁))"},
-		},
-	},
-		func(
-			a *Argument,
-			L field.FieldFact[on.L],
-			k, A0, A1, A01 *Expr[Set[A]],
-			t *Expr[A],
-			n *Expr[Nat],
-			X *Expr[Set[_LatticePair]],
-			curve, positive, torsion Fact,
-		) {
-			datum := algebraic_curve.CurveLatticeData.Read(L).At(k, A0, A1, A01, t)
-			pic := a.TermAs[group.GroupOps[Set[_LatticePair]]]("«pic»")
-			trivial := a.Have(
-				"the n-th power of X is trivial in the group of classes",
-				"X ∈ «pic».carrier ∧ monoid_pow(«pic».mul, «pic».one, X, n) = «pic».one",
-				BySets(torsion, abelian_torsion.GroupTorsionDef.At(pic, n)))
-			closed := a.Have(
-				"a nonzero multiple of an invertible pair is invertible",
-				Statement{
-					Binders: "∀M N:prod(set(A), set(A)).",
-					Hypotheses: []string{
-						"M ∈ «invertiblePairs»",
-						"curve_pair_multiple(field_ring(L), M, N)",
-					},
-					Conclusion: "N ∈ «invertiblePairs»",
-				},
-				By(curve, datum, PairMultipleInvertible.Read(L).AsFact().At(A0, A1, A01, t)))
-			P, represented := a.ObtainAs[_LatticePair](
-				"take an invertible representative P of X",
-				"∃P:prod(set(A), set(A)). X = curve_pair_class(field_ring(L), P) ∧ «wdInvertible»(P)",
-				BySets(
-					closed,
-					trivial,
-					equivalence.InQuotientOnClosed.At(
-						a.TermAs[Set[_LatticePair]]("«invertiblePairs»"),
-						a.TermAs[Fun2[_LatticePair, _LatticePair, Bool]]("curve_pair_multiple(field_ring(L))"),
-						X),
-					CurvePairClassDef))
-			structure, power := a.TermAs[_LatticePair]("(A₀, A₁)"), a.TermAs[_LatticePair]("«pairPower»(P, n)")
-			powers := a.Conjuncts(
-				GroupPremises(curve, represented, PairPowerDegree.Read(L).At(k, A0, A1, A01, t, P, n)),
-				"the n-th power of P is invertible",
-				"of n times the degree of P")
-			invertible := a.Have(
-				"the structure pair and the n-th power are invertible",
-				"«wdInvertible»((A₀, A₁)) ∧ «wdInvertible»(«pairPower»(P, n))",
-				By(datum, curve, powers[0]))
-			same := a.Have(
-				"the power represents the class of the structure pair",
-				"curve_pair_class(field_ring(L), «pairPower»(P, n)) = curve_pair_class(field_ring(L), (A₀, A₁))",
-				By(datum, curve, represented, trivial, PairClassPow.Read(L).At(A0, A1, A01, t, P, n)))
-			scalar, scaled := a.ObtainAs[A](
-				"the power is a nonzero multiple of the structure pair",
-				"∃a:A. a ∈ L.carrier ∧ a ≠ L.zero ∧ «pairPower»(P, n) = lattice_pair_scale(L.mul, a, (A₀, A₁))",
-				By(datum, curve, invertible, same, PairClassEqIff.Read(L).At(A0, A1, A01, t, structure, power)))
-			zero := a.Have(
-				"so it has degree zero, as the structure pair has",
-				"«wdDegree»(«pairPower»(P, n)) = &0",
-				By(
-					curve,
-					invertible,
-					scaled,
-					DegreeScale.Read(L).AsFact().At(k, A0, A1, A01, t, scalar, structure),
-					DegreeStructure.Read(L).At(k, A0, A1, A01)))
-			degree := a.Have(
-				"n times the degree of P is zero, and n is positive",
-				"«wdDegree»(P) = &0",
-				ByArith(positive, powers[1], zero))
-			a.Show(
-				"P is an invertible pair of degree zero representing X",
-				By(curve, represented, degree, InPicZero.Read(L).At(k, A0, A1, A01, t, X)))
-		}),
 })}
 
 // CurvePointClassDef — `curve_point_class(L, A₀, A₁, E, P)`: the class of

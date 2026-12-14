@@ -14,8 +14,9 @@ var familyCNF []byte
 // family is the family handle. Its table names the terms of a curve X, bound once
 // as ∀X:geometric_curve_on(A): the ring of its function field, its genus, the
 // numerator of its zeta function, its effective-divisor series, its point counts,
-// and the size q of its constants. A statement that binds X further in, as the
-// presentations do, writes the term out.
+// the size q of its constants read in ℝ, and the families of reciprocal roots of
+// its numerator. A statement that binds X further in, as the presentations do, writes
+// the term out.
 var family = registry.NewFamily("scheme/weil_curve", familyCNF).WithCoerceDomain(
 	proof.RealDomain).WithOuterAbbrev(
 	geometric_curve.ChapterAbbrev).WithAbbrev(Abbrev{
@@ -37,4 +38,6 @@ var family = registry.NewFamily("scheme/weil_curve", familyCNF).WithCoerceDomain
 		"    X.chart1, " +
 		"    X.overlap)"},
 	{Name: "q", Text: "real_of_num(card(X.constants))"},
+	{Name: "reciprocalRoots", Text: "λa:(num → complex). " +
+		"    curve_reciprocal_roots(«functionRing», X.constants, X.chart0, X.chart1, X.overlap, a)"},
 })

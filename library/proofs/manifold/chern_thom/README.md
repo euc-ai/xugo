@@ -1,8 +1,8 @@
 # chern_thom — Chern–Thom comparison with the fixed Koszul convention
 
-The Koszul complex uses Lambda E, even to odd, and on a line its map is z. With ch=tr exp(-F/(2 pi i)), its fibre character is $(-1)^r\operatorname{Td}(E^{\ast})^{-1}$. The formula below is supported correctly: on a noncompact base it applies to the Thom image of a compact K class, not to the bare Koszul triple.
+For a smooth manifold `M : manifold_ops(A)` and a smooth rank-`r` bundle `E : projection_bundle_ops(A)`, the Koszul complex uses `Λ E`, even to odd, and on a line its map is `z`. With `ch = tr exp(-F/(2 pi i))`, its fibre character is `(-1)^r Td(E*)^{-1}`. The formula below is supported correctly: on a noncompact base it applies to the Thom image of a compact K class `a : set(relative_triple(A))`, not to the bare Koszul triple.
 
-The line calculation uses an angular form and a compact radial cutoff. Higher rank follows by projective pullback injection, the actual tautological splitting, multiplicativity and base change of fibre integration. This comparison is independent of both analytic and topological numerical indices.
+The line calculation uses the Euclidean angular transgression form, normalized angular volume, and smooth radial cutoff from [angular_form](../../vector/angular_form/README.md). Higher rank follows by projective pullback injection, the actual tautological splitting, multiplicativity and base change of fibre integration. This comparison is independent of both analytic and topological numerical indices.
 
 ## Members
 

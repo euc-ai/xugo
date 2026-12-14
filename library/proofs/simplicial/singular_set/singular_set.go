@@ -1,17 +1,20 @@
-// singular_set.go — the singular simplicial set: the singular simplices
-// form a simplicial set; a continuous map induces a simplicial map,
-// functorially; the singular simplices of a subspace are the space's with
-// image inside it, so its singular set is the space's restricted to them;
-// the simplices small for a family of sets, each with its image inside a
-// member, form a simplicial set; the vertices are the constant maps at the
-// points of the space; and it is a Kan complex, a horn of singular
-// simplices being filled through a retraction of the standard simplex onto
-// its horn. Its homotopy groups are simplicial/homotopy_group's, and the
-// first is the fundamental group.
+// singular_set.go — the singular simplicial set. A face of a singular simplex
+// of degree n + 1, or n + 2, reads it through a coface, normalized off the
+// standard simplex one dimension down (SingularFace, SingularFacePlusTwo). The
+// singular simplices form a simplicial set, and a continuous map induces a
+// simplicial map, functorially. The singular simplices of a subspace are the
+// space's with image inside it, so its singular set is the space's restricted
+// to them. The simplices small for a family of sets, each with its image
+// inside a member, form a simplicial set. The vertices are the constant maps
+// at the points of the space, and it is a Kan complex, a horn of singular
+// simplices being filled through a retraction of the standard simplex onto its
+// horn. Its homotopy groups are simplicial/homotopy_group's, and the first is
+// the fundamental group.
 
 package singular_set
 
 import (
+	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
@@ -111,6 +114,42 @@ var SingularPrecompose = singularPrecomposeThm{family.Add(registry.ProofEntry{
 					continuous.NormalizeHomSetIff.At(spaceM, T, a.TermAs[Fun[point, A]]("σ ∘ g")),
 					SingularSimplicesDef.At(T, m),
 					euclidean_simplex.SimplexSpace.At(m)))
+		}),
+})}
+
+// SingularFace — the i-th face of a singular (n + 1)-simplex is the simplex
+// read through the i-th coface, normalized off Δⁿ: the face map of the
+// singular set at degree n + 1, its normalizing simplex Δ⁽ⁿ⁺¹⁾⁻¹ being Δⁿ.
+var SingularFace = singularFaceThm{family.Add(registry.ProofEntry{
+	Name: "SingularFace",
+	Key:  "prop_3aad12818e010360",
+	Build: family.Theorem(
+		"∀T:set(set(A)). ∀n i:num. ∀σ:((num → real) → A). "+
+			"    singular_set(T).d(n + 1, i, σ) = "+
+			"    normalize_on(euclidean_simplex(n), junk, σ ∘ euclidean_coface(i))",
+		func(a *Argument, T *Expr[Set[Set[A]]], n, i *Expr[Nat], σ *Arrow[point, A]) {
+			a.Show(
+				"the face map reads σ through δⁱ, normalized off Δ⁽ⁿ⁺¹⁾⁻¹ = Δⁿ",
+				Simp(Fwd(SingularSetDef), Fwd(simplicial_set.SimplicialFaceDef)),
+				ByArith())
+		}),
+})}
+
+// SingularFacePlusTwo — the same reading of the i-th face of a singular
+// (n + 2)-simplex, normalized off Δⁿ⁺¹, at the degree n + 2 a simplicial
+// identity spells.
+var SingularFacePlusTwo = singularFacePlusTwoThm{family.Add(registry.ProofEntry{
+	Name: "SingularFacePlusTwo",
+	Key:  "prop_7032605d211df0e4",
+	Build: family.Theorem(
+		"∀T:set(set(A)). ∀n i:num. ∀σ:((num → real) → A). "+
+			"    singular_set(T).d(n + 2, i, σ) = "+
+			"    normalize_on(euclidean_simplex(n + 1), junk, σ ∘ euclidean_coface(i))",
+		func(a *Argument, T *Expr[Set[Set[A]]], n, i *Expr[Nat], σ *Arrow[point, A]) {
+			a.Show(
+				"the face map reads σ through δⁱ, normalized off Δ⁽ⁿ⁺²⁾⁻¹ = Δⁿ⁺¹",
+				Simp(Fwd(SingularSetDef), Fwd(simplicial_set.SimplicialFaceDef)),
+				ByArith())
 		}),
 })}
 
@@ -319,30 +358,144 @@ var SingularSimplicialSet = singularSimplicialSetThm{family.Add(registry.ProofEn
 })}
 
 // SingularMapSimplicial — a continuous map induces a simplicial map of the
-// singular simplicial sets.
+// singular simplicial sets by postcomposing on each simplex and normalizing.
 var SingularMapSimplicial = singularMapSimplicialThm{family.Add(registry.ProofEntry{
 	Name: "SingularMapSimplicial",
 	Key:  "prop_7f60ddf8ba6747c8",
 	Reading: "Continuity of f is read only to make f ∘ σ a singular " +
 		"simplex; faces and degeneracies commute with singular_map for any f.",
-	Deps: []registry.EntryLike{
-		SingularSimplicialSet,
-		SingularMapDef,
-		simplicial_set.SimplicialMap,
-		continuous.NormalizeHomSetIff,
-		continuous.Compose,
-		euclidean_simplex.SimplexSpace,
-	},
-	Build: family.Card(Statement{
+	Build: family.Theorem(Statement{
 		Binders: "∀T:set(set(A)). ∀S:set(set(B)). ∀f:(A → B).",
 		Hypotheses: []string{
 			"continuous_map(T, S, f)",
 		},
 		Conclusion: "simplicial_map(singular_set(T), singular_set(S), singular_map(f))",
+		Abbrev: Abbrev{
+			{Name: "simplex space", Text: "λk:num. " +
+				"    subtopology(euclidean_topology(k + 1), euclidean_simplex(k))"},
+		},
 	},
-		"f after a singular simplex, normalized off the simplex, the points of its subspace "+
-			"of ℝⁿ⁺¹ (SimplexSpace), is a singular simplex (Compose, NormalizeHomSetIff), and "+
-			"postcomposing with f commutes with precomposing with a coface or a codegeneracy"),
+		func(
+			a *Argument,
+			T *Expr[Set[Set[A]]],
+			S *Expr[Set[Set[B]]],
+			f *Arrow[A, B],
+			fContinuous continuous.ContinuousMapFact[on.T, on.S],
+		) {
+			simplices := a.Have(
+				"f after a singular simplex of T, normalized off the simplex, is a singular simplex of S",
+				Statement{
+					Binders:    "∀k:num. ∀σ:((num → real) → A).",
+					Hypotheses: []string{"σ ∈ singular_simplices(T, k)"},
+					Conclusion: "singular_map(f, k, σ) ∈ singular_simplices(S, k)",
+				},
+				Derive(func(b *Argument) {
+					k := b.FixAs[Nat]("k")
+					σ := b.FixAs[Fun[point, A]]("σ")
+					singular := b.Assume()
+					space := b.TermAs[Set[Set[point]]]("«simplex space»(k)")
+					composite := b.Have(
+						"f after σ is continuous on the simplex",
+						"continuous_map(«simplex space»(k), S, f ∘ σ)",
+						By(
+							singular,
+							fContinuous,
+							SingularSimplicesMember.At(T, k, σ),
+							continuous.Compose.At(space, T, σ, S, f)))
+					b.Show(
+						"normalizing the composite off the simplex gives a singular simplex",
+						Simp(Fwd(SingularMapDef)),
+						By(
+							composite,
+							SingularSimplicesDef.At(S, k),
+							euclidean_simplex.SimplexSpace.At(k),
+							continuous.NormalizeHomSetIff.At(space, S, b.TermAs[Fun[point, B]]("f ∘ σ"))))
+				}))
+			a.Show(
+				"the map carries simplices between the two singular "+
+					"simplicial sets and commutes with faces and degeneracies",
+				By(
+					simplices,
+					SingularSimplicialSet.At(T),
+					SingularSimplicialSet.At(S),
+					SingularSetDef,
+					At(SingularMapFace, T, S, f),
+					At(SingularMapDegeneracy, T, S, f),
+					simplicial_set.SimplicialMap.At(
+						a.TermAs[simplicial_set.SimplicialOps[Fun[point, A]]]("singular_set(T)"),
+						a.TermAs[simplicial_set.SimplicialOps[Fun[point, B]]]("singular_set(S)"),
+						a.TermAs[Fun2[Nat, Fun[point, A], Fun[point, B]]]("singular_map(f)"))))
+		}),
+})}
+
+// SingularMapFace — postcomposing with any map commutes with the faces of
+// singular simplices: on Δᵏ both sides are f after σ after the coface, which
+// carries Δᵏ into Δᵏ⁺¹, where normalizing off Δᵏ⁺¹ is not seen, and both are
+// junk off Δᵏ.
+var SingularMapFace = singularMapFaceThm{family.Add(registry.ProofEntry{
+	Name: "SingularMapFace",
+	Key:  "prop_daa07c554d860880",
+	Build: family.Theorem("∀T:set(set(A)). "+
+		"∀S:set(set(B)). "+
+		"∀f:(A → B). "+
+		"∀k i:num. "+
+		"∀σ:((num → real) → A). "+
+		"    singular_map(f, k, singular_set(T).d(k + 1, i, σ)) = "+
+		"    singular_set(S).d(k + 1, i, singular_map(f, k + 1, σ))",
+		func(
+			a *Argument,
+			T *Expr[Set[Set[A]]],
+			S *Expr[Set[Set[B]]],
+			f *Arrow[A, B],
+			k, i *Expr[Nat],
+			σ *Arrow[point, A],
+		) {
+			degree := a.Have(
+				"a face of a (k + 1)-simplex is a k-simplex",
+				"k + 1 - 1 = k",
+				ByArith())
+			a.Show(
+				"normalizing f after σ off Δᵏ⁺¹ is not seen on Δᵏ through the coface",
+				Simp(Fwd(SingularSetDef), Fwd(SingularMapDef), Fwd(degree)),
+				Simp(
+					Fwd(functions.NormalizeOnComposeInner),
+					Fwd(functions.NormalizeOnEqIff),
+					Fwd(functions.ComposeApply)),
+				By(euclidean_simplex.CofaceSimplex, functions.NormalizeOnIn))
+		}),
+})}
+
+// SingularMapDegeneracy — postcomposing with any map commutes with the
+// degeneracies of singular simplices: on Δᵏ⁺¹ both sides are f after σ after
+// the i-th codegeneracy, i ≤ k, which carries Δᵏ⁺¹ into Δᵏ, where normalizing
+// off Δᵏ is not seen, and both are junk off Δᵏ⁺¹.
+var SingularMapDegeneracy = singularMapDegeneracyThm{family.Add(registry.ProofEntry{
+	Name: "SingularMapDegeneracy",
+	Key:  "prop_a7a609263287d379",
+	Build: family.Theorem(Statement{
+		Binders:    "∀T:set(set(A)). ∀S:set(set(B)). ∀f:(A → B). ∀k i:num. ∀σ:((num → real) → A).",
+		Hypotheses: []string{"i ≤ k"},
+		Conclusion: "singular_map(f, k + 1, singular_set(T).s(k, i, σ)) = " +
+			"singular_set(S).s(k, i, singular_map(f, k, σ))",
+	},
+		func(
+			a *Argument,
+			T *Expr[Set[Set[A]]],
+			S *Expr[Set[Set[B]]],
+			f *Arrow[A, B],
+			k, i *Expr[Nat],
+			σ *Arrow[point, A],
+			index Fact,
+		) {
+			a.Show(
+				"normalizing f after σ off Δᵏ is not seen on Δᵏ⁺¹ through the codegeneracy",
+				Simp(Fwd(SingularSetDef), Fwd(SingularMapDef)),
+				Simp(
+					Fwd(functions.NormalizeOnComposeInner),
+					Fwd(functions.NormalizeOnEqIff),
+					Fwd(functions.ComposeApply)),
+				By(index, euclidean_simplex.CodegeneracySimplex, functions.NormalizeOnIn))
+		}),
 })}
 
 // SingularMapIdentity — the identity map induces the identity on singular

@@ -443,6 +443,49 @@ func TestStripQuant1_ConclusionOnly(t *testing.T) {
 		"single-binder strip must not touch ∃-hyps")
 }
 
+// TestStrip_VacuousBinderIsFixedApartFromTheHypotheses: a binder its body
+// does not mention is fixed at a variable the sequent holds nowhere, as a
+// binder the body mentions is. `∀x. ⊤` and `∀x. P(c)` under a hypothesis
+// about x_0 strip, the single strip and the full one, and an `∃x. P(c)`
+// hypothesis beside a conclusion about x_0 is eliminated.
+func TestStrip_VacuousBinderIsFixedApartFromTheHypotheses(t *testing.T) {
+	defer goleak.VerifyNone(t)
+
+	x := Var("x", TypeA)
+	x0 := Var("x_0", TypeA)
+	c := Var("c", TypeA)
+	P := Var("P", MakeFun(TypeA, TypeBool))
+	Q := Var("Q", MakeFun(TypeA, TypeBool))
+
+	for _, body := range []Term{T, P.Apply(c).Core()} {
+		goal := MakeProp(ForAll(x)(ext.WrapTerm(body)).Core(), Q.Apply(x0).Core())
+
+		fixed, ok := StripQuant1Fixes(goal, nil)
+		require.True(t, ok)
+		assert.False(t, goal.HasFreeName(fixed.Name()),
+			"the strip fixes %s, a name the sequent holds free", fixed.Name())
+
+		sg := StripQuant1Tactic(goal)
+		require.NotNil(t, sg, "the single strip applies to %s", ext.PrintTerm(goal.Conclusion()))
+		require.Equal(t, 1, sg.Size())
+		assert.True(t, sg.ChildGoal(0).Conclusion().AlphaEquals(body))
+		assertSubGoals(t, sg, goal)
+
+		full := StripQuantTactic(goal)
+		require.NotNil(t, full, "the full strip applies to %s", ext.PrintTerm(goal.Conclusion()))
+		require.Equal(t, 1, full.Size())
+		assert.True(t, full.ChildGoal(0).Conclusion().AlphaEquals(body))
+		assertSubGoals(t, full, goal)
+	}
+
+	witnessed := MakeProp(Q.Apply(x0).Core(), Exists(x)(P.Apply(c)).Core())
+	eliminated := hypExistsTacticAt(witnessed, 0)
+	require.NotNil(t, eliminated)
+	require.Equal(t, 1, eliminated.Size())
+	assert.True(t, eliminated.ChildGoal(0).HasHyp(P.Apply(c).Core()))
+	assertSubGoals(t, eliminated, witnessed)
+}
+
 // TestStripQuant1_NameCompatibleWithFullStrip: n successive single
 // strips mint exactly the Skolem names ONE StripQuantTactic call
 // mints for the same prefix (the name-compatibility contract in the

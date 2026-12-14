@@ -19,7 +19,8 @@ negative of ∫ from a to b.
 
 **Partitions.** Fine partitions exist: a nondegenerate ⟦a, b⟧ is cut into
 N + 1 equal pieces, N from Archimedes (`UniformFinePartition`), and a
-point is one piece of length 0. An interval over which f has an
+point is one piece of length 0, and the integral over a point vanishes
+(`IntegralOverPoint`). An interval over which f has an
 integral is ordered (`HasIntegralOrdered`). Two integrals over one interval share a mesh
 (`CommonMesh`), and that one fact gives uniqueness, the sum and the
 order of integrals. The value reads the integral off by uniqueness.
@@ -54,6 +55,8 @@ after the other, are a partition of their union whose Riemann sum is the
 sum of theirs (`PartitionJoin`); joined on both sides to fixed fine
 partitions of ⟦a, c⟧ and ⟦d, b⟧, two partitions of ⟦c, d⟧ carry the
 Cauchy criterion from ⟦a, b⟧ down to ⟦c, d⟧ (`IntegrableSubinterval`).
+A function continuous on ⟦l, r⟧ has its integral over every ⟦a, b⟧
+inside, being continuous there (`SubintervalHasIntegral`).
 
 **Integrability up to finitely many points.** Two
 functions that agree on ⟦a, b⟧ have the same integrals
@@ -79,7 +82,10 @@ the hypothesis supplies I, and the theorem identifies it. Finitely many
 points where F has no derivative f change nothing
 (`NewtonLeibnizOffFinite`): by induction on them, splitting the
 interval at one inside. A continuous f with antiderivative F
-has integral F(b) − F(a) (`NewtonLeibnizContinuous`). Integration by
+has integral F(b) − F(a) (`NewtonLeibnizContinuous`), and so does f
+when every increment of F over a short interval is f, at any point
+between, times the length, up to η times it: then f and F are continuous
+and F has derivative f inside (`IncrementIntegral`). Integration by
 parts is Newton–Leibniz applied to f·g. The integral of a continuous f,
 read as a function of its upper bound, has derivative f inside the
 interval (`IntegralDerivative`): near x the integral over a short span
@@ -88,6 +94,9 @@ is f(x) times the span's length up to ε/2 times that length
 that span. Substitution is Newton–Leibniz applied to the composite of
 that antiderivative with g; g is taken strictly inside ⟬l, r⟭, so the
 antiderivative has a derivative wherever the chain rule meets it.
+Reflecting ⟦0, a⟧ in its midpoint keeps a continuous function's integral
+(`IntegralReflection`), the affine substitution t = a − s with the
+bounds reversed.
 
 In the table «partition»(a, b, n, p), «finePartition»(a, b, δ, n, p, t),
 «riemannSum»(f, n, p, t) and «sumsWithin»(f, a, b, δ, ε) are the
@@ -134,6 +143,7 @@ chapter's abbreviations (family.go).
 | `IntegrableCauchy` | `(∃I. real_has_integral(f, a, b, I)) ⇔ a ≤ b ∧ ∀ε. &0 < ε ⇒ ∃δ. &0 < δ ∧ «sumsWithin»(f, a, b, δ, ε)` |
 | `ContinuousIntegrable` | `a ≤ b ∧ real_continuous_on(⟦a, b⟧, f) ⇒ ∃I. real_has_integral(f, a, b, I)` |
 | `ContinuousHasIntegral` | `a ≤ b ∧ real_continuous_on(⟦a, b⟧, f) ⇒ real_has_integral(f, a, b, real_integral(f, a, b))` |
+| `SubintervalHasIntegral` | `real_continuous_on(⟦l, r⟧, f) ∧ l ≤ a ∧ a ≤ b ∧ b ≤ r ⇒ real_has_integral(f, a, b, real_integral(f, a, b))` |
 | `IncreasingSumBracket` | `real_increasing_on(⟦a, b⟧, f)`, a partition finer than δ ⇒ the sum tagged at left ends ≤ `«riemannSum»(f, n, p, t)` ≤ the sum tagged at right ends, which differ by at most `δ · (f(b) − f(a))` |
 | `IncreasingIntegrable` | `a ≤ b ∧ real_increasing_on(⟦a, b⟧, f) ⇒ ∃I. real_has_integral(f, a, b, I)` |
 | `DecreasingIntegrable` | `a ≤ b ∧ real_decreasing_on(⟦a, b⟧, f) ⇒ ∃I. real_has_integral(f, a, b, I)` |
@@ -143,16 +153,19 @@ chapter's abbreviations (family.go).
 | `IntegrableSubinterval` | `real_has_integral(f, a, b, I) ∧ a ≤ c ∧ c ≤ d ∧ d ≤ b ⇒ ∃J. real_has_integral(f, c, d, J)` |
 | `IntegralAdditiveOrdered` | `a ≤ b ∧ b ≤ c ∧ real_has_integral(f, a, b, I) ∧ real_has_integral(f, b, c, J) ⇒ real_integral(f, a, b) + real_integral(f, b, c) = real_integral(f, a, c)` |
 | `IntegralReverse` | `real_has_integral(f, a, b, I) ⇒ real_integral(f, b, a) = −real_integral(f, a, b)` |
+| `IntegralOverPoint` | `real_integral(f, a, a) = &0` |
 | `IntegralAdditive` | `real_continuous_on(⟦l, r⟧, f)` ∧ a, b, c in ⟦l, r⟧ `⇒ real_integral(f, a, b) + real_integral(f, b, c) = real_integral(f, a, c)` |
 | `NonnegIntegralZeroVanishes` | `a < b ∧ real_continuous_on(⟦a, b⟧, f) ∧ (∀t. a ≤ t ∧ t ≤ b ⇒ &0 ≤ f(t)) ∧ real_integral(f, a, b) = &0 ∧ a ≤ x ∧ x ≤ b ⇒ f(x) = &0` — were f(x) > 0, continuity would keep f above f(x)/2 on a stretch of positive length about x, and the integral, split there, would be positive |
 | `NewtonLeibniz` | `real_continuous_on(⟦a, b⟧, F) ∧ (∀x. a < x ∧ x < b ⇒ real_derivative_at(F, x, f(x))) ∧ real_has_integral(f, a, b, I) ⇒ I = F(b) − F(a)` |
 | `NewtonLeibnizOffFinite` | `finite(k) ∧ real_continuous_on(⟦a, b⟧, F) ∧ (∀t. a < t ∧ t < b ∧ t ∉ k ⇒ real_derivative_at(F, t, f(t))) ∧ real_has_integral(f, a, b, I) ⇒ I = F(b) − F(a)` |
 | `NewtonLeibnizContinuous` | `a ≤ b ∧ real_continuous_on(⟦a, b⟧, f) ∧ real_continuous_on(⟦a, b⟧, F) ∧ (∀x. a < x ∧ x < b ⇒ real_derivative_at(F, x, f(x))) ⇒ real_has_integral(f, a, b, F(b) − F(a))` |
+| `IncrementIntegral` | `a ≤ b ∧ (∀η. &0 < η ⇒ ∃δ. &0 < δ ∧ ∀x c y. a ≤ x ∧ x ≤ c ∧ c ≤ y ∧ y ≤ b ∧ y − x < δ ⇒ \|F(y) − F(x) − f(c) · (y − x)\| ≤ η · (y − x)) ⇒ real_has_integral(f, a, b, F(b) − F(a))` |
 | `IntegrationByParts` | `a ≤ b ∧ (∀x. a ≤ x ∧ x ≤ b ⇒ real_derivative_at(f, x, f'(x)) ∧ real_derivative_at(g, x, g'(x))) ∧ real_continuous_on(⟦a, b⟧, f') ∧ real_continuous_on(⟦a, b⟧, g') ⇒ real_integral(λx. f(x) · g'(x), a, b) = f(b) · g(b) − f(a) · g(a) − real_integral(λx. f'(x) · g(x), a, b)` |
 | `IntegralDerivative` | `real_continuous_on(⟦a, b⟧, f) ∧ a < x ∧ x < b ⇒ real_derivative_at(λy. real_integral(f, a, y), x, f(x))` |
 | `IntegralContinuousOn` | `real_continuous_on(⟦a, b⟧, f) ∧ a ≤ c ∧ c ≤ b ⇒ real_continuous_on(⟦a, b⟧, λy. real_integral(f, c, y))` |
 | `IntegralAffineSubstitution` | `real_continuous_on(⟦l, r⟧, f) ∧ l ≤ β ∧ β ≤ r ∧ l ≤ β + α ∧ β + α ≤ r ⇒ real_integral(λt. f(β + α * t) * α, &0, &1) = real_integral(f, β, β + α)` |
 | `RiemannIntegralAffineChange` | `real_continuous_on(⟦c, d⟧, f) ∧ l ≤ u ∧ c ≤ p + q * l ∧ p + q * l ≤ d ∧ c ≤ p + q * u ∧ p + q * u ≤ d ⇒ real_integral(λy. f(p + q * y) * q, l, u) = real_integral(f, p + q * l, p + q * u)`, q of either sign |
+| `IntegralReflection` | `&0 ≤ a ∧ real_continuous_on(⟦&0, a⟧, f) ⇒ real_continuous_on(⟦&0, a⟧, λt. f(a − t)) ∧ real_integral(λt. f(a − t), &0, a) = real_integral(f, &0, a)` |
 | `IntegralSubstitution` | `a ≤ b ∧ (∀t. a ≤ t ∧ t ≤ b ⇒ real_derivative_at(g, t, g'(t)) ∧ l < g(t) ∧ g(t) < r) ∧ real_continuous_on(⟦a, b⟧, g') ∧ real_continuous_on(⟦l, r⟧, f) ⇒ real_integral(λt. f(g(t)) · g'(t), a, b) = real_integral(f, g(a), g(b))` |
 | `DerivativeUnderIntegral` | `&0 < d ∧ (∀s. \|s - t\| < d ⇒ real_has_integral(F(s), a, b, real_integral(F(s), a, b))) ∧ real_has_integral(G(t), a, b, real_integral(G(t), a, b)) ∧ (∀h x. \|h\| < d ∧ a ≤ x ∧ x ≤ b ⇒ \|F(t + h, x) - F(t, x) - G(t, x) * h\| ≤ K * h ^ 2) ⇒ real_derivative_at(λs. real_integral(F(s), a, b), t, real_integral(G(t), a, b))` |
 | `UniformSmoothApproximation` | `real_uniformly_continuous_on(𝕌, f)`, f bounded and `&0 < ε` ⇒ some D(0) with derivatives D(1), D(2), D(3), the four bounded together, lies within ε of f everywhere |

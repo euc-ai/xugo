@@ -448,7 +448,11 @@ var GroupFirstCohomologyCokernel = groupFirstCohomologyCokernelThm{family.Add(re
 			"module_isomorphic(R, "+
 				"    quotient_module(«zeroCocycles», image(«projection»(0), cocycles(«complex», 0))), "+
 				"    cohomology_module(«subcomplex», 1))",
-			By(cochainSequence, acyclic, cohomology_long_exact.CohomologyOneCokernel))
+			By(
+				cochainSequence,
+				acyclic,
+				cochain_complex.CochainExactAtDef,
+				cohomology_long_exact.CohomologyOneCokernel))
 		middleZero := a.Conjuncts(
 			a.Unfolded(
 				GroupPremises(middleModule, At(GroupCohomologyZero, R, G, M, act)),

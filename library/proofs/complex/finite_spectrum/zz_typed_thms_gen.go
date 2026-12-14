@@ -241,18 +241,6 @@ func (th productModulusAtBoundReading) At(a Typed[Fun[Nat, Complex]], c Typed[Re
 	return th.fact.At(a, c)
 }
 
-type reciprocalDenominatorInverseThm struct{ entry *registry.ProofEntry }
-
-func (th reciprocalDenominatorInverseThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th reciprocalDenominatorInverseThm) DepName() string { return th.entry.Name }
-
-func (th reciprocalDenominatorInverseThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th reciprocalDenominatorInverseThm) At(q Typed[Nat]) Fact {
-	return At(th.entry, q)
-}
-
 type reciprocalLinearConvolutionThm struct{ entry *registry.ProofEntry }
 
 func (th reciprocalLinearConvolutionThm) Entry() *registry.ProofEntry { return th.entry }
@@ -263,18 +251,6 @@ func (th reciprocalLinearConvolutionThm) AsFact() Fact { return proof.NamedFact(
 
 func (th reciprocalLinearConvolutionThm) At(r Typed[Complex], p Typed[Fun[Nat, Complex]], n Typed[Nat]) Fact {
 	return At(th.entry, r, p, n)
-}
-
-type reciprocalLinearGeometricInverseThm struct{ entry *registry.ProofEntry }
-
-func (th reciprocalLinearGeometricInverseThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th reciprocalLinearGeometricInverseThm) DepName() string { return th.entry.Name }
-
-func (th reciprocalLinearGeometricInverseThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th reciprocalLinearGeometricInverseThm) At(r Typed[Complex]) Fact {
-	return At(th.entry, r)
 }
 
 type reciprocalLinearRecurrenceThm struct{ entry *registry.ProofEntry }
@@ -341,30 +317,6 @@ func (th reciprocalProductDefThm) At(s Typed[Nat], a Typed[Fun[Nat, Complex]]) F
 	return At(th.entry, s, a)
 }
 
-type reciprocalProductLogDerivativeThm struct{ entry *registry.ProofEntry }
-
-func (th reciprocalProductLogDerivativeThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th reciprocalProductLogDerivativeThm) DepName() string { return th.entry.Name }
-
-func (th reciprocalProductLogDerivativeThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th reciprocalProductLogDerivativeThm) At(q, s Typed[Nat], a, c Typed[Fun[Nat, Complex]]) Fact {
-	return At(th.entry, q, s, a, c)
-}
-
-type reciprocalProductOfCountsThm struct{ entry *registry.ProofEntry }
-
-func (th reciprocalProductOfCountsThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th reciprocalProductOfCountsThm) DepName() string { return th.entry.Name }
-
-func (th reciprocalProductOfCountsThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th reciprocalProductOfCountsThm) At(q, s Typed[Nat], a, c Typed[Fun[Nat, Complex]]) Fact {
-	return At(th.entry, q, s, a, c)
-}
-
 type reciprocalProductOverThm struct{ entry *registry.ProofEntry }
 
 func (th reciprocalProductOverThm) Entry() *registry.ProofEntry { return th.entry }
@@ -411,30 +363,6 @@ func (th reciprocalProductZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th reciprocalProductZeroThm) At(s Typed[Nat], a Typed[Fun[Nat, Complex]], z Typed[Complex]) Fact {
 	return At(th.entry, s, a, z)
-}
-
-type reciprocalReverseRootThm struct{ entry *registry.ProofEntry }
-
-func (th reciprocalReverseRootThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th reciprocalReverseRootThm) DepName() string { return th.entry.Name }
-
-func (th reciprocalReverseRootThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th reciprocalReverseRootThm) At(s, i Typed[Nat], a Typed[Fun[Nat, Complex]]) Fact {
-	return At(th.entry, s, i, a)
-}
-
-type reciprocalReverseRootReading struct{ fact Fact }
-
-func (th reciprocalReverseRootReading) AsFact() Fact { return th.fact }
-
-func (th reciprocalReverseRootThm) Read(instance any) reciprocalReverseRootReading {
-	return reciprocalReverseRootReading{fact: Read(th.entry, instance)}
-}
-
-func (th reciprocalReverseRootReading) At(a Typed[Fun[Nat, Complex]]) Fact {
-	return th.fact.At(a)
 }
 
 type rootOfUnityRatiosKilledByPowerThm struct{ entry *registry.ProofEntry }

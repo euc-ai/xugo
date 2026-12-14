@@ -1,8 +1,8 @@
 # pseudo_differential — pseudo-differential operators on closed projection bundles
 
-A principal symbol is a smooth homogeneous map on the punctured cotangent bundle, written in the ambient coordinates of two smooth projection bundles. A pseudo-differential operator is a finite localized torus quantization with that symbol, plus an operator improving every integer Sobolev order. Local symbols use continuous covariables before integer-frequency sampling.
+A principal symbol is a smooth homogeneous map on the punctured cotangent bundle `cotangent_punctured(M)` of a smooth manifold `M : manifold_ops(A)`, written in the ambient coordinates of two smooth projection bundles `E, F : projection_bundle_ops(A)`. A pseudo-differential operator is a finite localized torus quantization with that symbol, plus an operator improving every integer Sobolev order. Local symbols use continuous covariables before integer-frequency sampling.
 
-The source and target Sobolev spaces are the existing sequence closures. A realization is the unique normalized bounded extension of the action on smooth sections. Ellipticity concerns image fibres and is vacuous on the empty punctured fibre in dimension zero, where the spaces of sections over a closed manifold are finite dimensional.
+The source and target Sobolev spaces are the sequence closures indexed by `localization_index` from [sobolev_section](../sobolev_section/README.md). A realization `ps_realization(M, E, F, L, m, s, D)` is the unique normalized bounded extension of the action on smooth sections. Ellipticity concerns image fibres over `cotangent_manifold(M)` and is vacuous on the empty punctured fibre in dimension zero, where the spaces of sections over a closed manifold are finite dimensional.
 
 ## Members
 

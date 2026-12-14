@@ -2,6 +2,7 @@ package fredholm
 
 import (
 	_ "embed"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/group/group_homomorphism"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/module_dimension"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	_ "github.com/euc-ai/xugo/library/proofs/analysis/bounded_operator"

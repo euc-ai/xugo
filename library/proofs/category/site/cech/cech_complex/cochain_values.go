@@ -382,6 +382,7 @@ var CechExactTransport = cechExactTransportThm{family.Add(registry.ProofEntry{
 				forward,
 				returns,
 				h[4],
+				cochain_complex.CochainExactAtDef,
 				Read(cochain_complex.RetractAcyclic, target).At(
 					a.TermAs[chain_complex.ComplexOps[B, FCo]]("«source»"),
 					a.TermAs[Fun2[Nat, GCo, FCo]]("λk:num. site_cech_map(C, F, S, «inverse»)"),

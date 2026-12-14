@@ -22,23 +22,18 @@ import (
 // «map domain»; a countable union of null sets is null.
 var ManifoldSard = manifoldSardThm{family.Add(registry.ProofEntry{
 	Name: "ManifoldSard",
-	Key:  "prop_426c50e90a5c0a6d",
+	Key:  "prop_39a861c4dfaa4a4b",
 	Reading: "No compactness is needed: f is any smooth map, and no part of the source is singled " +
 		"out. The claim covers all critical values, the image of every critical point, not of those " +
 		"in one chart. A zero-dimensional target has none: there every coordinate differential is onto.",
 	Build: family.Sections(Statement{
-		Binders: "∀n m:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀S:set(set(B)). " +
-			"∀ℬ:set(prod(set(B), B → num → real)). " +
-			"∀f:(A → B).",
+		Binders: "∀M:manifold_ops(A). ∀N:manifold_ops(B). ∀f:(A → B).",
 		Hypotheses: []string{
-			"smooth_manifold_map⟨n, m⟩(T, 𝒜, S, ℬ, f)",
+			"smooth_manifold_map(M, N, f)",
 		},
-		Conclusion: "manifold_null_set⟨m⟩(S, ℬ, image(f, «critical points»))",
+		Conclusion: "manifold_null_set(N, image(f, «critical points»))",
 		Abbrev: Abbrev{
-			{Name: "critical points", Text: "{x:A | manifold_critical_point⟨n, m⟩(T, 𝒜, S, ℬ, f, x)}"},
+			{Name: "critical points", Text: "{x:A | manifold_critical_point(M, N, f, x)}"},
 			{Name: "chart critical values", Text: "λd:prod(set(B), B → num → real). " +
 				"    image(snd(d), image(f, «critical points») ∩ fst(d))"},
 			{Name: "patch values", Text: "λd:prod(set(B), B → num → real). λU:set(A). " +
@@ -56,48 +51,46 @@ var ManifoldSard = manifoldSardThm{family.Add(registry.ProofEntry{
 			// coordinate map (CriticalPointCoordinate), smooth on an open domain
 			// (CoordinateMapSmooth), so Euclidean Sard makes the patch null.
 			chartPairSard := ctx.Lemma(Statement{
-				Binders: "∀n m:num. " +
-					"∀T:set(set(A)). " +
-					"∀𝒜:set(prod(set(A), A → num → real)). " +
-					"∀S:set(set(B)). " +
-					"∀ℬ:set(prod(set(B), B → num → real)). " +
+				Binders: "∀M:manifold_ops(A). " +
+					"∀N:manifold_ops(B). " +
 					"∀f:(A → B). " +
 					"∀c:prod(set(A), A → num → real). " +
 					"∀d:prod(set(B), B → num → real).",
 				Hypotheses: []string{
-					"smooth_manifold_map⟨n, m⟩(T, 𝒜, S, ℬ, f)",
-					"compatible_chart⟨n⟩(T, 𝒜, c)",
-					"compatible_chart⟨m⟩(S, ℬ, d)",
+					"smooth_manifold_map(M, N, f)",
+					"compatible_chart(M, c)",
+					"compatible_chart(N, d)",
 				},
-				Conclusion: "vec_null_set⟨m⟩(«patch values»(d, fst(c)))",
+				Conclusion: "vec_null_set⟨N.dim⟩(«patch values»(d, fst(c)))",
 				Abbrev: Abbrev{
 					{Name: "coordinate critical values", Text: "image(«coordinate map»(c, d, f), " +
 						"    {u:num → real | " +
-						"        u ∈ «map domain»(c, d, f) ∧ vec_critical_point⟨n, m⟩(«coordinate map»(c, d, f), u)})"},
+						"        u ∈ «map domain»(c, d, f) ∧ " +
+						"        vec_critical_point⟨M.dim, N.dim⟩(«coordinate map»(c, d, f), u)})"},
 				},
 			}, func(
 				a *Argument,
-				n, m *Expr[Nat],
-				T *Expr[Set[Set[A]]],
-				𝒜 *Expr[Set[sourceChart]],
-				S *Expr[Set[Set[B]]],
-				ℬ *Expr[Set[targetChart]],
+				M *Expr[smooth_manifold.ManifoldOps[A]],
+				N *Expr[smooth_manifold.ManifoldOps[B]],
 				f *Arrow[A, B],
 				c *Expr[sourceChart],
 				d *Expr[targetChart],
 				smoothMap, sourceCompatible, targetCompatible Fact,
 			) {
+				n := a.TermAs[Nat]("M.dim")
+				m := a.TermAs[Nat]("N.dim")
+				T := a.TermAs[Set[Set[A]]]("M.topology")
 				chart := a.Have(
 					"The compatible source chart is a chart",
-					"manifold_chart⟨n⟩(T, c)",
-					By(sourceCompatible, smooth_manifold.CompatibleChartDef.At(n, T, 𝒜, c)),
+					"manifold_chart⟨M.dim⟩(M.topology, c)",
+					By(sourceCompatible, smooth_manifold.CompatibleChartDef.At(M, c)),
 				)
 				coordinates := a.Conjuncts(
 					GroupPremises(
 						smoothMap,
 						sourceCompatible,
 						targetCompatible,
-						smooth_manifold.CoordinateMapSmooth.At(n, m, T, 𝒜, S, ℬ, f, c, d)),
+						smooth_manifold.CoordinateMapSmooth.At(M, N, f, c, d)),
 					"The active coordinate domain is Euclidean open",
 					"The coordinate expression is smooth on the active domain")
 				domainOpen, coordinateSmooth := coordinates[0], coordinates[1]
@@ -111,11 +104,7 @@ var ManifoldSard = manifoldSardThm{family.Add(registry.ProofEntry{
 						inPatch := atY.Assume()
 						x, criticalPreimage := atY.ObtainAs[A](
 							"The coordinate value comes from a critical point in the two chart domains",
-							"∃x:A. "+
-								"    manifold_critical_point⟨n, m⟩(T, 𝒜, S, ℬ, f, x) ∧ "+
-								"    x ∈ fst(c) ∧ "+
-								"    f(x) ∈ fst(d) ∧ "+
-								"    y = snd(d)(f(x))",
+							"∃x:A. manifold_critical_point(M, N, f, x) ∧ x ∈ fst(c) ∧ f(x) ∈ fst(d) ∧ y = snd(d)(f(x))",
 							BySets(inPatch),
 							Named("x"),
 						)
@@ -133,7 +122,7 @@ var ManifoldSard = manifoldSardThm{family.Add(registry.ProofEntry{
 						)
 						critical := atY.Have(
 							"The source coordinate is critical for the coordinate map",
-							"vec_critical_point⟨n, m⟩(«coordinate map»(c, d, f), snd(c)(x))",
+							"vec_critical_point⟨M.dim, N.dim⟩(«coordinate map»(c, d, f), snd(c)(x))",
 							By(
 								point[0],
 								point[1],
@@ -141,7 +130,7 @@ var ManifoldSard = manifoldSardThm{family.Add(registry.ProofEntry{
 								sourceCompatible,
 								targetCompatible,
 								smoothMap,
-								CriticalPointCoordinate.At(n, m, T, 𝒜, S, ℬ, f, x, c, d)),
+								CriticalPointCoordinate.At(M, N, f, x, c, d)),
 						)
 						verifiedValue := atY.Have(
 							"The coordinate map takes the source coordinate to the patch value",
@@ -177,14 +166,12 @@ var ManifoldSard = manifoldSardThm{family.Add(registry.ProofEntry{
 
 			return ctx.Theorem(headline, func(
 				a *Argument,
-				n, m *Expr[Nat],
-				T *Expr[Set[Set[A]]],
-				𝒜 *Expr[Set[sourceChart]],
-				S *Expr[Set[Set[B]]],
-				ℬ *Expr[Set[targetChart]],
+				M *Expr[smooth_manifold.ManifoldOps[A]],
+				N *Expr[smooth_manifold.ManifoldOps[B]],
 				f *Arrow[A, B],
 				smoothMap Fact,
 			) {
+				m := a.TermAs[Nat]("N.dim")
 				a.Do(Unfold(NullSetDef))
 				mapProperties := a.Conjuncts(
 					a.Unfolded(smoothMap, smooth_manifold.SmoothMapDef),
@@ -196,19 +183,19 @@ var ManifoldSard = manifoldSardThm{family.Add(registry.ProofEntry{
 				sourceManifold, continuousMap := mapProperties[0], mapProperties[2]
 				criticalInSource := a.Have(
 					"Critical points lie in the source",
-					"«critical points» ⊆ ⋃T",
+					"«critical points» ⊆ ⋃M.topology",
 					Simp(Fwd(set_basic.SubsetDef)),
 					Derive(func(b *Argument) {
 						x := b.FixAs[A]("x")
 						critical := b.Assume()
 						b.Show(
 							"The critical point belongs to the carrier",
-							BySets(critical, CriticalPointDef.At(n, m, T, 𝒜, S, ℬ, f, x)))
+							BySets(critical, CriticalPointDef.At(M, N, f, x)))
 					}),
 				)
 				valuesInTarget := a.Have(
 					"Continuity sends critical points into the target",
-					"image(f, «critical points») ⊆ ⋃S",
+					"image(f, «critical points») ⊆ ⋃N.topology",
 					Simp(Fwd(set_basic.SubsetDef)),
 					Derive(func(b *Argument) {
 						b.FixAs[B]("y")
@@ -226,10 +213,10 @@ var ManifoldSard = manifoldSardThm{family.Add(registry.ProofEntry{
 				)
 				sourceAtlas := a.Have(
 					"The source carries the given smooth atlas",
-					"smooth_atlas⟨n⟩(T, 𝒜)",
-					By(sourceManifold, smooth_manifold.ManifoldDef.At(n, T, 𝒜)))
+					"smooth_atlas⟨M.dim⟩(M.topology, M.atlas)",
+					By(sourceManifold, smooth_manifold.SmoothManifoldOn.At(M)))
 				D, covering := a.UnpackAs[Set[Set[A]]](
-					GroupPremises(sourceManifold, smooth_manifold.CountableAtlasDomains.At(n, T, 𝒜)), "D")
+					GroupPremises(sourceManifold, smooth_manifold.CountableAtlasDomains.At(M)), "D")
 				cover := a.Conjuncts(
 					covering,
 					"The selected domains come from the atlas",
@@ -241,8 +228,8 @@ var ManifoldSard = manifoldSardThm{family.Add(registry.ProofEntry{
 					"Critical values are null in every compatible target chart",
 					Statement{
 						Binders:    "∀d:prod(set(B), B → num → real).",
-						Hypotheses: []string{"compatible_chart⟨m⟩(S, ℬ, d)"},
-						Conclusion: "vec_null_set⟨m⟩(«chart critical values»(d))",
+						Hypotheses: []string{"compatible_chart(N, d)"},
+						Conclusion: "vec_null_set⟨N.dim⟩(«chart critical values»(d))",
 					},
 					Derive(func(b *Argument) {
 						d := b.FixAs[targetChart]("d")
@@ -261,7 +248,7 @@ var ManifoldSard = manifoldSardThm{family.Add(registry.ProofEntry{
 						)
 						patchesNull := b.Have(
 							"Each coordinate patch is null",
-							"∀V:set(num → real). V ∈ «patch family»(d, D) ⇒ vec_null_set⟨m⟩(V)",
+							"∀V:set(num → real). V ∈ «patch family»(d, D) ⇒ vec_null_set⟨N.dim⟩(V)",
 							Derive(func(atV *Argument) {
 								atV.FixAs[Set[Fun[Nat, Real]]]("V")
 								inFamily := atV.Assume()
@@ -277,7 +264,7 @@ var ManifoldSard = manifoldSardThm{family.Add(registry.ProofEntry{
 									"The domain is selected")
 								c, chartDomain := atV.ObtainAs[sourceChart](
 									"Choose an atlas chart on the selected domain",
-									"∃c:prod(set(A), A → num → real). U = fst(c) ∧ c ∈ 𝒜",
+									"∃c:prod(set(A), A → num → real). U = fst(c) ∧ c ∈ M.atlas",
 									BySets(patchParts[1], cover[0]),
 									Named("c"),
 								)
@@ -294,8 +281,8 @@ var ManifoldSard = manifoldSardThm{family.Add(registry.ProofEntry{
 										targetCompatible,
 										chartParts[1],
 										sourceAtlas,
-										smooth_manifold.AtlasMemberCompatible.At(n, T, 𝒜, c),
-										At(chartPairSard, n, m, T, 𝒜, S, ℬ, f, c, d)))
+										smooth_manifold.AtlasMemberCompatible.At(M, c),
+										At(chartPairSard, M, N, f, c, d)))
 							}),
 						)
 						b.Show(
@@ -319,7 +306,7 @@ var ManifoldSard = manifoldSardThm{family.Add(registry.ProofEntry{
 
 var RegularValuesDense = regularValuesDenseThm{family.Add(registry.ProofEntry{
 	Name: "RegularValuesDense",
-	Key:  "prop_8ad36ff4e7ddae98",
+	Key:  "prop_7eb1038ca3a8b73d",
 	Reading: "Density is relative to the whole target carrier. Smooth maps need not be onto, and " +
 		"target points with empty fibers are included; the empty target satisfies the equality too.",
 	Deps: []registry.EntryLike{
@@ -330,16 +317,11 @@ var RegularValuesDense = regularValuesDenseThm{family.Add(registry.ProofEntry{
 		topological_space.DenseMeetsOpen,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n m:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀S:set(set(B)). " +
-			"∀ℬ:set(prod(set(B), B → num → real)). " +
-			"∀f:(A → B).",
+		Binders: "∀M:manifold_ops(A). ∀N:manifold_ops(B). ∀f:(A → B).",
 		Hypotheses: []string{
-			"smooth_manifold_map⟨n, m⟩(T, 𝒜, S, ℬ, f)",
+			"smooth_manifold_map(M, N, f)",
 		},
-		Conclusion: "closure(S, {y:B | manifold_regular_value⟨n, m⟩(T, 𝒜, S, ℬ, f, y)}) = ⋃S",
+		Conclusion: "closure(N.topology, {y:B | manifold_regular_value(M, N, f, y)}) = ⋃N.topology",
 	},
 		"RegularValueIff identifies the regular values with the complement of the "+
 			"critical-value image inside the target carrier. If a nonempty open set missed "+

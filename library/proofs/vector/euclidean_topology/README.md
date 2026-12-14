@@ -59,6 +59,7 @@ a real one (`WithCoerceDomain(RealDomain)`).
 | `EuclideanSpaceOpen` | `{u \| vec⟨n⟩(u)} ∈ euclidean_topology(n)` — ℝⁿ is open in itself |
 | `OpenSubsetSpace` | `u ∈ euclidean_topology(n) ⇒ u ⊆ {x \| vec⟨n⟩(x)}` — an open set holds only n-vectors |
 | `ConstantContinuous` | `continuous_map(euclidean_topology(n), real_topology, λx. c)` — a constant map to the line is continuous |
+| `ContinuousThroughMap` | `continuous_map(euclidean_topology(m), euclidean_topology(n), P) ∧ (∀x. x ∈ K ⇒ P(x) ∈ U) ∧ continuous_map(subtopology(euclidean_topology(n), U), real_topology, f) ⇒ continuous_map(subtopology(euclidean_topology(m), K), real_topology, λx. f(P(x)))` |
 
 An exhaustion of ℝⁿ by countably many compact sets (`CompactExhaustion`) makes it Lindelöf, and the metric
 space theorem turns that into a countable base. Its open subspaces
@@ -81,7 +82,18 @@ its values in ℝⁿ and its n coordinates are continuous. The
 chapter's table names «append»(a, t), the tuple a with its coordinate n
 set to t, which appends t to an n-vector a; appending is continuous from
 ℝⁿ × ℝ to ℝⁿ⁺¹, its coordinates being the second projection and the
-coordinates of the first. The unit cube is ℝⁿ met with the n slabs
+coordinates of the first. So a function continuous at the points of a
+set W of ℝⁿ⁺¹ is continuous along each slice t ↦ «append»(y, t) that W
+holds over an interval. Appending one parameter to two points keeps their
+distance. The cylinder over a compact set K, the image of K × ⟦a, b⟧ under
+appending, is compact; so about a point x of an open set U, where W holds
+the cylinder over U, a closed ball about x lies in U and a compact set
+inside W holds the cylinder over that ball. Joining a pair of vectors
+block after block, the first m coordinates those of the first and the
+next n those of the second, is a homeomorphism of ℝᵐ × ℝⁿ onto ℝᵐ⁺ⁿ:
+each coordinate of the join is a coordinate of one factor, and the two
+blocks of a vector, each padded with 0, are its continuous inverse.
+The unit cube is ℝⁿ met with the n slabs
 0 ≤ x(i) ≤ 1, each the preimage of ⟦0, 1⟧ under a continuous coordinate,
 so it is closed; it holds the zero vector, so it is not empty.
 
@@ -94,6 +106,11 @@ so it is closed; it holds the zero vector, so it is not empty.
 | `AppendTruncation` | `vec⟨n + 1⟩(a) ∧ a(n) = t ⇒` the truncation of a to its first n coordinates is an n-vector, and `«append»` of it and t is a |
 | `AppendCoordinateContinuous` | `continuous_map(product_topology(euclidean_topology(n), real_topology), euclidean_topology(n + 1), λp. «append»(fst(p), snd(p)))` |
 | `AppendContinuous` | appending is continuous in each variable: x ↦ «append»(x, t) from ℝⁿ into ℝⁿ⁺¹ at each t, and t ↦ «append»(x, t) from the line into ℝⁿ⁺¹ at each n-vector x |
+| `AppendSliceContinuous` | `vec⟨n⟩(y)`, W holding `«append»(y, t)` for t ∈ ⟦a, b⟧, G continuous at the points of W `⇒ real_continuous_on(⟦a, b⟧, λt. G(«append»(y, t)))` |
+| `AppendDistance` | `‖«append»(y, t) - «append»(x, t)‖_(n + 1) = ‖y - x‖_n` |
+| `AppendCylinderCompact` | `compact_in(euclidean_topology(n), K) ⇒ compact_in(euclidean_topology(n + 1), image(λp. «append»(fst(p), snd(p)), set_cross(K, ⟦a, b⟧)))` |
+| `CompactCylinderAbout` | U open, W holding every `«append»(y, t)` with y ∈ U and t ∈ ⟦0, 1⟧, `x ∈ U ⇒ ∃ρ T.` ρ > 0, the closed ball of radius ρ about x inside U, T compact in ℝⁿ⁺¹ inside W holding `«append»(y, t)` for y in that ball and t ∈ ⟦0, 1⟧ |
+| `BlockHomeomorphism` | joining a pair of vectors block after block, the first m coordinates from the first and the next n from the second, is a homeomorphism of ℝᵐ × ℝⁿ onto ℝᵐ⁺ⁿ |
 | `CubeClosed` | `closed_in(euclidean_topology(n), unit_cube(n))` |
 | `CubeNonempty` | `unit_cube(n) ≠ ∅` — the zero vector lies in the cube |
 
@@ -104,20 +121,13 @@ active coordinate. The bound functions may have arbitrary tails;
 the points in the box are zero-padded n-vectors. At n = 0 there are
 no active coordinates and every box is the singleton zero vector.
 
-Boxes are open, and their pairwise intersections are boxes
-with maximum lower and minimum upper bounds, including empty intersections.
-A sufficiently small box around any point of an open set stays inside it.
-Thus a compact K inside an open U has a finite box cover whose union
-lies in U; empty K permits the empty cover. This surrounds compact
-images in Euclidean space without asserting anything about contractibility
-of the intersections with those images.
+Boxes are open, and a sufficiently small box around any point of an
+open set stays inside it.
 
 | Member | Statement |
 |---|---|
 | `OpenBoxOpen` | Every coordinatewise open box is Euclidean open |
-| `OpenBoxIntersection` | Intersections take maximum lower and minimum upper bounds — card |
 | `OpenBoxBasis` | Every point of an open set lies in a box contained in that set |
-| `CompactOpenBoxCover` | A compact set inside an open set has a finite subordinate box cover — card |
 
 ## Finite grids (grid.go)
 
@@ -200,6 +210,9 @@ is compact. The norm is continuous, two norms differing by at most the
 distance between the vectors. Conversely a compact set is closed, ℝⁿ
 being Hausdorff, and bounded, its norms being a compact set of reals:
 the compact sets of ℝⁿ are exactly its closed bounded sets. So the
+closed ball of radius r about an n-vector c, the closed ball of the
+metric, is closed and its points have norm at most ‖c‖ + r, so it is
+compact; the
 closed unit ball Dⁿ, the points
 whose norm lies in ⟦0, 1⟧, is closed and compact, and the unit sphere Sⁿ,
 the points of ℝⁿ⁺¹ of norm exactly 1, is closed inside $D^{n+1}$ and
@@ -208,7 +221,10 @@ An open set of ℝⁿ is the union of an increasing sequence of compact sets,
 each inside the interior of the next: the points of norm at most j whose
 ball of radius 1/(j + 1) stays in the set. Each coordinate, a continuous
 real function, takes a least and a greatest value on a nonempty compact
-set. A compact plane set with two distinct points has a pair at the
+set. A real function continuous at every point of a compact set K, or
+continuous on K as a subspace, is uniformly continuous on K (Heine–Cantor):
+K with the distance is a compact metric space whose topology is that of K
+in ℝⁿ (`complete_metric.HeineCantor`). A compact plane set with two distinct points has a pair at the
 greatest distance, and a similarity of the plane turns that pair into the
 set's only contacts with the two vertical sides of a rectangle, at one
 height.
@@ -221,13 +237,18 @@ height.
 | `HeineBorel` | `closed_in(euclidean_topology(n), k) ∧ (∀x. x ∈ k ⇒ ‖x‖_n ≤ B) ⇒ compact_in(euclidean_topology(n), k)` |
 | `CompactIffClosedBounded` | `compact_in(euclidean_topology(n), k) ⇔ closed_in(euclidean_topology(n), k) ∧ ∃B. ∀x. x ∈ k ⇒ ‖x‖_n ≤ B` |
 | `CompactCoordinateExtremes` | `compact_in(euclidean_topology(n), k) ∧ k ≠ ∅ ⇒ ∃m M. m ∈ k ∧ M ∈ k ∧ (∀x. x ∈ k ⇒ m(i) ≤ x(i) ∧ x(i) ≤ M(i))` |
+| `CompactUniformlyContinuous` | f continuous at every point of a compact K of ℝⁿ, `&0 < ε ⇒ ∃δ. &0 < δ ∧ ∀y z. y ∈ K ∧ z ∈ K ∧ ‖y - z‖_n < δ ⇒ \|f(y) - f(z)\| < ε` |
+| `CompactSubspaceUniformlyContinuous` | f a continuous map from a compact K of ℝⁿ, as a subspace, to the line, `&0 < ε ⇒ ∃δ. &0 < δ ∧ ∀y z. y ∈ K ∧ z ∈ K ∧ ‖y - z‖_n < δ ⇒ \|f(y) - f(z)\| < ε` |
 | `CompactExhaustion` | `U ∈ euclidean_topology(n) ⇒ ∃K.` each K(j) compact, `K(j) ⊆ U ∧ K(j) ⊆ interior(euclidean_topology(n), K(j + 1))`, and every point of U in some K(j) |
 | `NormContinuous` | `continuous_map(euclidean_topology(n), real_topology, λx. ‖x‖_n)` |
 | `BallCompact` | `compact_in(euclidean_topology(n), euclidean_ball(n))` |
+| `ClosedBallCompact` | `vec⟨n⟩(c) ⇒ compact_in(euclidean_topology(n), {y \| vec⟨n⟩(y) ∧ ‖y - c‖_n ≤ r})` |
 | `CompactPlaneRectangleOrientation` | a compact plane set with two distinct points is carried by a plane similarity into a rectangle whose top and bottom lie strictly beyond its image, with a farthest pair of its points as the image's only contacts with the left and right sides, at the same height |
 | `SphereSubsetBall` | `euclidean_sphere(n) ⊆ euclidean_ball(n + 1)` |
 | `BallMinusSphere` | `euclidean_ball(n + 1) ∖ euclidean_sphere(n) = {u \| vec⟨n + 1⟩(u) ∧ ‖u‖_(n + 1) < &1}` |
 | `SphereCompact` | `compact_in(euclidean_topology(n + 1), euclidean_sphere(n))` |
+| `OpenBoxConvex` | An open box of ℝⁿ is convex |
+| `CombinationContinuous` | A combination f(x)•u(x) + g(x)•v(x) of continuous maps into ℝⁿ with continuous real coefficients is continuous |
 
 Framework mechanics (family manifest, shared CNF cache, replay) are
 family.go's header and the constitution's.

@@ -214,3 +214,9 @@ round the circle is 2πi times the zeros less the poles inside.
 
 Framework mechanics (family manifest, shared CNF cache, replay) are
 family.go's header and the constitution's.
+
+## Further results
+
+| Member | Statement |
+|---|---|
+| `RectangleIndex` | [P31](../../../erh_card_graph.md#p31) The four oriented sides of a positively oriented nondegenerate rectangle form a closed path of winding number one at every interior point. — card |

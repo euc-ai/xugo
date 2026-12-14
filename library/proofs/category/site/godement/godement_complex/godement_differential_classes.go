@@ -96,7 +96,10 @@ var GodementDifferentialClassIn = godementDifferentialClassInThm{family.Add(regi
 		padded := b.Have(
 			"the cochain image pads the section differential",
 			"«Q».d(n,«pad»)=«paddedDiff»",
-			Simp(Fwd(GodementComplexDef), Fwd(chain_complex.ComplexDifferentialDef)),
+			Simp(
+				Fwd(GodementComplexDef),
+				Fwd(cochain_complex.SupportedComplexDef),
+				Fwd(chain_complex.ComplexDifferentialDef)),
 			By(read))
 		out := b.Have(
 			"the coboundary carries it to the padded differential, a cochain of degree n plus one",
@@ -265,7 +268,11 @@ var godementClassPackedZero = godementClassPackedZeroThm{family.Add(registry.Pro
 		b.Forward(
 			"equality of cochains implies equality in degree n",
 			func(c *Argument, eq Fact) {
-				value := c.Simplified(eq, Fwd(GodementComplexDef), Fwd(chain_complex.ComplexZeroDef))
+				value := c.Simplified(
+					eq,
+					Fwd(GodementComplexDef),
+					Fwd(cochain_complex.SupportedComplexDef),
+					Fwd(chain_complex.ComplexZeroDef))
 				c.Show(
 					"evaluate at the degree of the insertion",
 					By(value))
@@ -281,7 +288,12 @@ var godementClassPackedZero = godementClassPackedZeroThm{family.Add(registry.Pro
 					func(d *Argument, on Fact) {
 						d.Show(
 							"evaluate the inserted zero at degree n",
-							Simp(Fwd(GodementComplexDef), Fwd(chain_complex.ComplexZeroDef), Fwd(on), Fwd(zero)),
+							Simp(
+								Fwd(GodementComplexDef),
+								Fwd(cochain_complex.SupportedComplexDef),
+								Fwd(chain_complex.ComplexZeroDef),
+								Fwd(on),
+								Fwd(zero)),
 							Basic())
 					})
 				c.Otherwise(
@@ -289,7 +301,11 @@ var godementClassPackedZero = godementClassPackedZeroThm{family.Add(registry.Pro
 					func(d *Argument, off Fact) {
 						d.Show(
 							"evaluate the inactive entry",
-							Simp(Fwd(GodementComplexDef), Fwd(chain_complex.ComplexZeroDef), Fwd(off)),
+							Simp(
+								Fwd(GodementComplexDef),
+								Fwd(cochain_complex.SupportedComplexDef),
+								Fwd(chain_complex.ComplexZeroDef),
+								Fwd(off)),
 							Basic())
 					})
 			})
@@ -959,6 +975,7 @@ var GodementDifferentialLinear = godementDifferentialLinearThm{family.Add(regist
 			Simp(
 				Fwd(functions.ComposeApply),
 				Fwd(GodementComplexDef),
+				Fwd(cochain_complex.SupportedComplexDef),
 				Fwd(chain_complex.ComplexDifferentialDef)),
 			Basic())
 		b.Show(

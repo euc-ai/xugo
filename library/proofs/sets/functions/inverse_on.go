@@ -259,3 +259,72 @@ var InverseOnUnique = inverseOnUniqueThm{family.Add(registry.ProofEntry{
 				By(Normalized, recoverImage, chosenIn, leftInverseOnImage))
 		}),
 })}
+
+// InverseOnIdentity — the identity is injective, so its inverse on a set
+// returns each point of the set.
+var InverseOnIdentity = inverseOnIdentityThm{family.Add(registry.ProofEntry{
+	Name: "InverseOnIdentity",
+	Key:  "prop_f582aa03214adb79",
+	Build: family.Theorem(Statement{
+		Binders: "∀s:set(A). ∀x:A.",
+		Hypotheses: []string{
+			"x ∈ s",
+		},
+		Conclusion: "inverse_on(s, identity_map, x) = x",
+	},
+		func(a *Argument, s *Expr[Set[A]], x *Expr[A], inS Fact) {
+			a.Show(
+				"the identity is injective on s and sends x to x",
+				By(
+					inS,
+					IdentityInjective.At(s),
+					InverseOnLeft.At(s, a.TermAs[Fun[A, A]]("identity_map"), x),
+					IdentityApply))
+		}),
+})}
+
+// InverseOnSubset — on a smaller domain the inverse agrees: a point y of
+// the image of t is f(x) for a point x of t, and both inverses return x,
+// f being injective on s and so on t.
+var InverseOnSubset = inverseOnSubsetThm{family.Add(registry.ProofEntry{
+	Name: "InverseOnSubset",
+	Key:  "prop_a9f428979c3caf53",
+	Build: family.Theorem(Statement{
+		Binders: "∀s t:set(A). ∀f:(A → B). ∀y:B.",
+		Hypotheses: []string{
+			"injective_on(s, f)",
+			"t ⊆ s",
+			"y ∈ image(f, t)",
+		},
+		Conclusion: "inverse_on(t, f, y) = inverse_on(s, f, y)",
+	},
+		func(a *Argument, s, t *Expr[Set[A]], f *Arrow[A, B], y *Expr[B], hypotheses Fact) {
+			given := a.Conjuncts(
+				hypotheses,
+				"f is injective on s",
+				"t lies in s",
+				"y lies in the image of t")
+			x, preimage := a.ObtainAs[A](
+				"y is f(x) for a point x of t",
+				"∃x:A. y = f(x) ∧ x ∈ t",
+				By(given[2], set_basic.InImage))
+			injectiveT := a.Have(
+				"f is injective on t",
+				"injective_on(t, f)",
+				By(given[0], given[1], InjectiveOnSubset.At(f, t, s)))
+			inS := a.Have(
+				"x lies in s",
+				"x ∈ s",
+				BySets(preimage, given[1]))
+			a.Show(
+				"both inverses return x",
+				By(
+					Normalized,
+					preimage,
+					given[0],
+					inS,
+					injectiveT,
+					InverseOnLeft.At(t, f, x),
+					InverseOnLeft.At(s, f, x)))
+		}),
+})}

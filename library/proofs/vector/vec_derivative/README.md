@@ -58,6 +58,7 @@ the triangle inequality adding the two errors.
 |---|---|
 | `InverseInjective` | `vec_inverse_on⟨n⟩(L, K) ∧ vec⟨n⟩(u) ∧ vec⟨n⟩(v) ∧ K(u) = K(v) ⇒ u = v` |
 | `VecDerivativeUnique` | `vec_derivative_at⟨n, m⟩(f, c, L) ∧ vec_derivative_at⟨n, m⟩(f, c, K) ∧ vec⟨n⟩(u) ⇒ L(u) = K(u)` |
+| `DerivativeSegmentAgree` | `vec_derivative_at⟨n, m⟩(f, c, L) ∧ vec_derivative_at⟨n, m⟩(g, c, K) ∧ vec⟨n⟩(w) ∧ (∀t. &0 ≤ t ∧ t ≤ &1 ⇒ f(c + t • w) = g(c + t • w)) ⇒ L(w) = K(w)`: maps agreeing on a segment from c have equal derivatives along it |
 | `VecDerivativeIncrementBound` | `vec_derivative_at⟨n, m⟩(f, c, L) ⇒ ∃δ. &0 < δ ∧ ∀x. vec⟨n⟩(x) ∧ ‖x - c‖_n < δ ⇒ ‖f(x) - f(c)‖_m ≤ (vec_op_norm⟨n, m⟩(L) + &1) * ‖x - c‖_n` |
 | `VecDerivativeContinuous` | `vec_derivative_at⟨n, m⟩(f, c, L) ⇒ vec_continuous_at⟨n, m⟩(f, c)` |
 | `VecDerivativeExactIncrement` | `vec⟨n⟩(c) ∧ vec_linear(L) ∧ (∀u. vec⟨n⟩(u) ⇒ vec⟨m⟩(L(u))) ∧ (∀x. f(x) - f(c) = L(x - c)) ⇒ vec_derivative_at⟨n, m⟩(f, c, L)` |
@@ -95,11 +96,14 @@ The derivative determines the partial derivatives: each is a coordinate
 of L(e_j), the derivative along the line in the direction e_j
 (`PartialFromDerivative`). A partial derivative at a point of a
 coordinate line is the derivative along that line, read at any parameter
-(`PartialAlongLine`). With all partials existing near c and continuous at
+(`PartialAlongLine`), so the mean value inequality holds along a
+coordinate line: where the partials along j at the points p + σ·e_j,
+|σ| < r, stay within η of c, the increment from p to p + s·e_j differs
+from c·s by at most η·|s| (`PartialMeanValueNearSlope`). With all partials existing near c and continuous at
 c, the increment of a real function on ℝⁿ is ⟪D(c), x − c⟫ to within
 ε‖x − c‖: the proof walks from c to x one coordinate at a time and bounds
-each step by the mean value inequality against the slope D(c)(k)
-(`real_derivative.MeanValueNearSlope`), finitely many radii met in one common radius
+each step by the mean value inequality along e_k against the slope D(c)(k)
+(`PartialMeanValueNearSlope`), finitely many radii met in one common radius
 (`real_order_ring.CommonRadius`). Applied to each coordinate of a map
 into ℝᵐ, this gives the derivative $u \mapsto (⟪D(c)(i), u⟫)_{i<m}$. Mixed
 partials agree at c (Schwarz) when they exist on a small square about c
@@ -111,6 +115,7 @@ and h²·Dji(c) to within εh² read along e_j first.
 | member | statement |
 |---|---|
 | `PartialAlongLine` | `partial_derivative_at(f, j, x + s • basis_vector(j), d) ⇔ real_derivative_at(λt. f(x + t • basis_vector(j)), s, d)` |
+| `PartialMeanValueNearSlope` | partial derivative D(σ) of H along j at p + σ·e_j with `\|D(σ) - c\| ≤ η` for `\|σ\| < r`, `\|s\| < r ⇒ \|H(p + s • basis_vector(j)) - H(p) - c * s\| ≤ η * \|s\|` |
 | `PartialFromDerivative` | `vec_derivative_at⟨n, m⟩(f, c, L) ∧ j < n ∧ i < m ⇒ partial_derivative_at(λx. f(x)(i), j, c, L(basis_vector(j))(i))` |
 | `ContinuousPartialsIncrement` | `vec⟨n⟩(c) ∧ &0 < r ∧` the partials D(x)(j) of f near c, each continuous at c, `∧ &0 < ε ⇒ ∃δ. &0 < δ ∧ ∀x. vec⟨n⟩(x) ∧ ‖x − c‖_n < δ ⇒ \|f(x) − f(c) − ⟪D(c), x − c⟫_n\| ≤ ε * ‖x − c‖_n` |
 | `ContinuousPartialsDerivative` | `vec⟨n⟩(c) ∧ &0 < r ∧` the partials D(x)(i)(j) of the coordinates f(·)(i) near c, each continuous at c, `⇒ vec_derivative_at⟨n, m⟩(f, c, λu. λi. COND(i < m, ⟪D(c)(i), u⟫_n, &0))` |

@@ -5,6 +5,7 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	_ "github.com/euc-ai/xugo/library/proofs/analysis/l2_space"
 	_ "github.com/euc-ai/xugo/library/proofs/analysis/sequence_hilbert"
+	_ "github.com/euc-ai/xugo/library/proofs/complex/unordered_sum"
 	"github.com/euc-ai/xugo/library/registry"
 )
 

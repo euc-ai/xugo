@@ -1538,6 +1538,37 @@ func (th interiorDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], s Typed
 	return th.Inst[Type0]().At(T, s)
 }
 
+type interiorInOpenSubtopologyThm struct{ entry *registry.ProofEntry }
+
+func (th interiorInOpenSubtopologyThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th interiorInOpenSubtopologyThm) DepName() string { return th.entry.Name }
+
+func (th interiorInOpenSubtopologyThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th interiorInOpenSubtopologyThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th interiorInOpenSubtopologyThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], u, s Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(T, u, s)
+}
+
+type interiorInOpenSubtopologyReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th interiorInOpenSubtopologyReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th interiorInOpenSubtopologyThm) Read[S interface {
+	proof.StructurePhantom
+	IsTopologyStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) interiorInOpenSubtopologyReading[Car0] {
+	return interiorInOpenSubtopologyReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th interiorInOpenSubtopologyReading[Car0]) At[Type0 TypePhantom](u *Member[Set[Type0], Car0], s Typed[Set[Type0]]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(u, s), u)
+}
+
 type interiorMaximalThm struct{ entry *registry.ProofEntry }
 
 func (th interiorMaximalThm) Entry() *registry.ProofEntry { return th.entry }
@@ -2216,6 +2247,30 @@ func (th subtopologySpaceThm) Inst[Type0 TypePhantom]() Fact {
 
 func (th subtopologySpaceThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], s Typed[Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, s)
+}
+
+type subtopologySpaceOfOpenThm struct{ entry *registry.ProofEntry }
+
+func (th subtopologySpaceOfOpenThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th subtopologySpaceOfOpenThm) DepName() string { return th.entry.Name }
+
+func (th subtopologySpaceOfOpenThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th subtopologySpaceOfOpenThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th subtopologySpaceOfOpenThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], U Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(T, U)
+}
+
+type subtopologySpaceOfOpenReading struct{ fact Fact }
+
+func (th subtopologySpaceOfOpenReading) AsFact() Fact { return th.fact }
+
+func (th subtopologySpaceOfOpenThm) Read(instance any) subtopologySpaceOfOpenReading {
+	return subtopologySpaceOfOpenReading{fact: Read(th.entry, instance)}
 }
 
 type subtopologySpaceOfSubsetThm struct{ entry *registry.ProofEntry }

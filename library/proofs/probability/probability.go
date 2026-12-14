@@ -2,6 +2,9 @@
 package probability
 
 import (
+	_ "github.com/euc-ai/xugo/library/proofs/probability/entropy_budget"
+	_ "github.com/euc-ai/xugo/library/proofs/probability/finite_probability"
+
 	_ "github.com/euc-ai/xugo/library/proofs/probability/black_scholes"
 	_ "github.com/euc-ai/xugo/library/proofs/probability/central_limit"
 	_ "github.com/euc-ai/xugo/library/proofs/probability/conditional_distribution"

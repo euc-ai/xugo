@@ -11,6 +11,7 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/symmetric_group"
+	"github.com/euc-ai/xugo/library/proofs/scheme/galois_good_open"
 	"github.com/euc-ai/xugo/library/proofs/scheme/smooth_curve"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -25,6 +26,7 @@ import (
 type (
 	CurveModel[X TypePhantom]  = smooth_curve.CurveModel[X]
 	FieldOps[X TypePhantom]    = field.FieldOps[X]
+	GoodOpen[X TypePhantom]    = galois_good_open.GoodOpen[X]
 	Permutation[X TypePhantom] = symmetric_group.Permutation[X]
 )
 
@@ -197,23 +199,20 @@ func (th invariantChartCountAgreesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th invariantChartCountAgreesThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], L, C Typed[Set[Type0]], a Typed[Fun[Nat, Type0]], H Typed[Set[Permutation[Type0]]]) Fact {
-	return th.Inst[Type0]().At(M, K, k, A_0, A_1, A_01, t, L, C, a, H)
+func (th invariantChartCountAgreesThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]], K, A_0, A_1, A_01 Typed[Set[Type0]], H Typed[Set[Permutation[Type0]]]) Fact {
+	return th.Inst[Type0]().At(U, K, A_0, A_1, A_01, H)
 }
 
-type invariantChartCountAgreesReading[Car0 on.Carrier] struct{ fact Fact }
+type invariantChartCountAgreesReading struct{ fact Fact }
 
-func (th invariantChartCountAgreesReading[Car0]) AsFact() Fact { return th.fact }
+func (th invariantChartCountAgreesReading) AsFact() Fact { return th.fact }
 
-func (th invariantChartCountAgreesThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) invariantChartCountAgreesReading[Car0] {
-	return invariantChartCountAgreesReading[Car0]{fact: Read(th.entry, instance)}
+func (th invariantChartCountAgreesThm) Read(instance any) invariantChartCountAgreesReading {
+	return invariantChartCountAgreesReading{fact: Read(th.entry, instance)}
 }
 
-func (th invariantChartCountAgreesReading[Car0]) At[Type0 TypePhantom](K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], L, C Typed[Set[Type0]], a Typed[Fun[Nat, Type0]], H Typed[Set[Permutation[Type0]]]) Fact {
-	return th.fact.At(K, k, A_0, A_1, A_01, t, L, C, a, H)
+func (th invariantChartCountAgreesReading) At[Type0 TypePhantom](K, A_0, A_1, A_01 Typed[Set[Type0]], H Typed[Set[Permutation[Type0]]]) Fact {
+	return th.fact.At(K, A_0, A_1, A_01, H)
 }
 
 type invariantChartFiniteThm struct{ entry *registry.ProofEntry }
@@ -228,23 +227,20 @@ func (th invariantChartFiniteThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th invariantChartFiniteThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, L Typed[Set[Type0]], t Typed[Type0], C Typed[Set[Type0]], a Typed[Fun[Nat, Type0]], H Typed[Set[Permutation[Type0]]]) Fact {
-	return th.Inst[Type0]().At(M, K, k, L, t, C, a, H)
+func (th invariantChartFiniteThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]], K Typed[Set[Type0]], H Typed[Set[Permutation[Type0]]]) Fact {
+	return th.Inst[Type0]().At(U, K, H)
 }
 
-type invariantChartFiniteReading[Car0 on.Carrier] struct{ fact Fact }
+type invariantChartFiniteReading struct{ fact Fact }
 
-func (th invariantChartFiniteReading[Car0]) AsFact() Fact { return th.fact }
+func (th invariantChartFiniteReading) AsFact() Fact { return th.fact }
 
-func (th invariantChartFiniteThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) invariantChartFiniteReading[Car0] {
-	return invariantChartFiniteReading[Car0]{fact: Read(th.entry, instance)}
+func (th invariantChartFiniteThm) Read(instance any) invariantChartFiniteReading {
+	return invariantChartFiniteReading{fact: Read(th.entry, instance)}
 }
 
-func (th invariantChartFiniteReading[Car0]) At[Type0 TypePhantom](K, k, L Typed[Set[Type0]], t Typed[Type0], C Typed[Set[Type0]], a Typed[Fun[Nat, Type0]], H Typed[Set[Permutation[Type0]]]) Fact {
-	return th.fact.At(K, k, L, t, C, a, H)
+func (th invariantChartFiniteReading) At[Type0 TypePhantom](K Typed[Set[Type0]], H Typed[Set[Permutation[Type0]]]) Fact {
+	return th.fact.At(K, H)
 }
 
 type invariantChartFractionsThm struct{ entry *registry.ProofEntry }
@@ -259,23 +255,20 @@ func (th invariantChartFractionsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th invariantChartFractionsThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, L Typed[Set[Type0]], t Typed[Type0], C Typed[Set[Type0]], a Typed[Fun[Nat, Type0]], H Typed[Set[Permutation[Type0]]]) Fact {
-	return th.Inst[Type0]().At(M, K, k, L, t, C, a, H)
+func (th invariantChartFractionsThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]], K Typed[Set[Type0]], H Typed[Set[Permutation[Type0]]]) Fact {
+	return th.Inst[Type0]().At(U, K, H)
 }
 
-type invariantChartFractionsReading[Car0 on.Carrier] struct{ fact Fact }
+type invariantChartFractionsReading struct{ fact Fact }
 
-func (th invariantChartFractionsReading[Car0]) AsFact() Fact { return th.fact }
+func (th invariantChartFractionsReading) AsFact() Fact { return th.fact }
 
-func (th invariantChartFractionsThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) invariantChartFractionsReading[Car0] {
-	return invariantChartFractionsReading[Car0]{fact: Read(th.entry, instance)}
+func (th invariantChartFractionsThm) Read(instance any) invariantChartFractionsReading {
+	return invariantChartFractionsReading{fact: Read(th.entry, instance)}
 }
 
-func (th invariantChartFractionsReading[Car0]) At[Type0 TypePhantom](K, k, L Typed[Set[Type0]], t Typed[Type0], C Typed[Set[Type0]], a Typed[Fun[Nat, Type0]], H Typed[Set[Permutation[Type0]]]) Fact {
-	return th.fact.At(K, k, L, t, C, a, H)
+func (th invariantChartFractionsReading) At[Type0 TypePhantom](K Typed[Set[Type0]], H Typed[Set[Permutation[Type0]]]) Fact {
+	return th.fact.At(K, H)
 }
 
 type invariantChartPointsNearPowerThm struct{ entry *registry.ProofEntry }
@@ -290,23 +283,20 @@ func (th invariantChartPointsNearPowerThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th invariantChartPointsNearPowerThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], t Typed[Type0], C Typed[Set[Type0]], a Typed[Fun[Nat, Type0]], H Typed[Set[Permutation[Type0]]]) Fact {
-	return th.Inst[Type0]().At(M, k, L, t, C, a, H)
+func (th invariantChartPointsNearPowerThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]], H Typed[Set[Permutation[Type0]]], r Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(U, H, r)
 }
 
-type invariantChartPointsNearPowerReading[Car0 on.Carrier] struct{ fact Fact }
+type invariantChartPointsNearPowerReading struct{ fact Fact }
 
-func (th invariantChartPointsNearPowerReading[Car0]) AsFact() Fact { return th.fact }
+func (th invariantChartPointsNearPowerReading) AsFact() Fact { return th.fact }
 
-func (th invariantChartPointsNearPowerThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) invariantChartPointsNearPowerReading[Car0] {
-	return invariantChartPointsNearPowerReading[Car0]{fact: Read(th.entry, instance)}
+func (th invariantChartPointsNearPowerThm) Read(instance any) invariantChartPointsNearPowerReading {
+	return invariantChartPointsNearPowerReading{fact: Read(th.entry, instance)}
 }
 
-func (th invariantChartPointsNearPowerReading[Car0]) At[Type0 TypePhantom](k, L Typed[Set[Type0]], t Typed[Type0], C Typed[Set[Type0]], a Typed[Fun[Nat, Type0]], H Typed[Set[Permutation[Type0]]]) Fact {
-	return th.fact.At(k, L, t, C, a, H)
+func (th invariantChartPointsNearPowerReading) At[Type0 TypePhantom](H Typed[Set[Permutation[Type0]]], r Typed[Nat]) Fact {
+	return th.fact.At(H, r)
 }
 
 type invariantChartRingThm struct{ entry *registry.ProofEntry }
@@ -321,23 +311,20 @@ func (th invariantChartRingThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th invariantChartRingThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, L Typed[Set[Type0]], t Typed[Type0], C Typed[Set[Type0]], a Typed[Fun[Nat, Type0]], H Typed[Set[Permutation[Type0]]]) Fact {
-	return th.Inst[Type0]().At(M, K, k, L, t, C, a, H)
+func (th invariantChartRingThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]], K Typed[Set[Type0]], H Typed[Set[Permutation[Type0]]]) Fact {
+	return th.Inst[Type0]().At(U, K, H)
 }
 
-type invariantChartRingReading[Car0 on.Carrier] struct{ fact Fact }
+type invariantChartRingReading struct{ fact Fact }
 
-func (th invariantChartRingReading[Car0]) AsFact() Fact { return th.fact }
+func (th invariantChartRingReading) AsFact() Fact { return th.fact }
 
-func (th invariantChartRingThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) invariantChartRingReading[Car0] {
-	return invariantChartRingReading[Car0]{fact: Read(th.entry, instance)}
+func (th invariantChartRingThm) Read(instance any) invariantChartRingReading {
+	return invariantChartRingReading{fact: Read(th.entry, instance)}
 }
 
-func (th invariantChartRingReading[Car0]) At[Type0 TypePhantom](K, k, L Typed[Set[Type0]], t Typed[Type0], C Typed[Set[Type0]], a Typed[Fun[Nat, Type0]], H Typed[Set[Permutation[Type0]]]) Fact {
-	return th.fact.At(K, k, L, t, C, a, H)
+func (th invariantChartRingReading) At[Type0 TypePhantom](K Typed[Set[Type0]], H Typed[Set[Permutation[Type0]]]) Fact {
+	return th.fact.At(K, H)
 }
 
 type invariantPointsOverBaseThm struct{ entry *registry.ProofEntry }
@@ -352,23 +339,20 @@ func (th invariantPointsOverBaseThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th invariantPointsOverBaseThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, L Typed[Set[Type0]], t Typed[Type0], C Typed[Set[Type0]], a Typed[Fun[Nat, Type0]], H Typed[Set[Permutation[Type0]]], l Typed[Set[Type0]], y Typed[Type0]) Fact {
-	return th.Inst[Type0]().At(M, K, k, L, t, C, a, H, l, y)
+func (th invariantPointsOverBaseThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]], K Typed[Set[Type0]], H Typed[Set[Permutation[Type0]]], l Typed[Set[Type0]], y Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(U, K, H, l, y)
 }
 
-type invariantPointsOverBaseReading[Car0 on.Carrier] struct{ fact Fact }
+type invariantPointsOverBaseReading struct{ fact Fact }
 
-func (th invariantPointsOverBaseReading[Car0]) AsFact() Fact { return th.fact }
+func (th invariantPointsOverBaseReading) AsFact() Fact { return th.fact }
 
-func (th invariantPointsOverBaseThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) invariantPointsOverBaseReading[Car0] {
-	return invariantPointsOverBaseReading[Car0]{fact: Read(th.entry, instance)}
+func (th invariantPointsOverBaseThm) Read(instance any) invariantPointsOverBaseReading {
+	return invariantPointsOverBaseReading{fact: Read(th.entry, instance)}
 }
 
-func (th invariantPointsOverBaseReading[Car0]) At[Type0 TypePhantom](K, k, L Typed[Set[Type0]], t Typed[Type0], C Typed[Set[Type0]], a Typed[Fun[Nat, Type0]], H Typed[Set[Permutation[Type0]]], l Typed[Set[Type0]], y Typed[Type0]) Fact {
-	return th.fact.At(K, k, L, t, C, a, H, l, y)
+func (th invariantPointsOverBaseReading) At[Type0 TypePhantom](K Typed[Set[Type0]], H Typed[Set[Permutation[Type0]]], l Typed[Set[Type0]], y Typed[Type0]) Fact {
+	return th.fact.At(K, H, l, y)
 }
 
 type planeChartMeetsInvariantChartThm struct{ entry *registry.ProofEntry }
@@ -383,23 +367,20 @@ func (th planeChartMeetsInvariantChartThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th planeChartMeetsInvariantChartThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, L Typed[Set[Type0]], t Typed[Type0], C Typed[Set[Type0]], a Typed[Fun[Nat, Type0]], H Typed[Set[Permutation[Type0]]], z Typed[Type0], F Typed[Fun[Nat, Type0]], b Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(M, K, k, L, t, C, a, H, z, F, b)
+func (th planeChartMeetsInvariantChartThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]], K Typed[Set[Type0]], H Typed[Set[Permutation[Type0]]], z Typed[Type0], F Typed[Fun[Nat, Type0]], b Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(U, K, H, z, F, b)
 }
 
-type planeChartMeetsInvariantChartReading[Car0 on.Carrier] struct{ fact Fact }
+type planeChartMeetsInvariantChartReading struct{ fact Fact }
 
-func (th planeChartMeetsInvariantChartReading[Car0]) AsFact() Fact { return th.fact }
+func (th planeChartMeetsInvariantChartReading) AsFact() Fact { return th.fact }
 
-func (th planeChartMeetsInvariantChartThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) planeChartMeetsInvariantChartReading[Car0] {
-	return planeChartMeetsInvariantChartReading[Car0]{fact: Read(th.entry, instance)}
+func (th planeChartMeetsInvariantChartThm) Read(instance any) planeChartMeetsInvariantChartReading {
+	return planeChartMeetsInvariantChartReading{fact: Read(th.entry, instance)}
 }
 
-func (th planeChartMeetsInvariantChartReading[Car0]) At[Type0 TypePhantom](K, k, L Typed[Set[Type0]], t Typed[Type0], C Typed[Set[Type0]], a Typed[Fun[Nat, Type0]], H Typed[Set[Permutation[Type0]]], z Typed[Type0], F Typed[Fun[Nat, Type0]], b Typed[Nat]) Fact {
-	return th.fact.At(K, k, L, t, C, a, H, z, F, b)
+func (th planeChartMeetsInvariantChartReading) At[Type0 TypePhantom](K Typed[Set[Type0]], H Typed[Set[Permutation[Type0]]], z Typed[Type0], F Typed[Fun[Nat, Type0]], b Typed[Nat]) Fact {
+	return th.fact.At(K, H, z, F, b)
 }
 
 type quotientTwoSidedCoarseBoundThm struct{ entry *registry.ProofEntry }
@@ -414,23 +395,20 @@ func (th quotientTwoSidedCoarseBoundThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th quotientTwoSidedCoarseBoundThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], L, C Typed[Set[Type0]], a Typed[Fun[Nat, Type0]], H Typed[Set[Permutation[Type0]]]) Fact {
-	return th.Inst[Type0]().At(M, K, k, A_0, A_1, A_01, t, L, C, a, H)
+func (th quotientTwoSidedCoarseBoundThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]], K, A_0, A_1, A_01 Typed[Set[Type0]], H Typed[Set[Permutation[Type0]]], r Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(U, K, A_0, A_1, A_01, H, r)
 }
 
-type quotientTwoSidedCoarseBoundReading[Car0 on.Carrier] struct{ fact Fact }
+type quotientTwoSidedCoarseBoundReading struct{ fact Fact }
 
-func (th quotientTwoSidedCoarseBoundReading[Car0]) AsFact() Fact { return th.fact }
+func (th quotientTwoSidedCoarseBoundReading) AsFact() Fact { return th.fact }
 
-func (th quotientTwoSidedCoarseBoundThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) quotientTwoSidedCoarseBoundReading[Car0] {
-	return quotientTwoSidedCoarseBoundReading[Car0]{fact: Read(th.entry, instance)}
+func (th quotientTwoSidedCoarseBoundThm) Read(instance any) quotientTwoSidedCoarseBoundReading {
+	return quotientTwoSidedCoarseBoundReading{fact: Read(th.entry, instance)}
 }
 
-func (th quotientTwoSidedCoarseBoundReading[Car0]) At[Type0 TypePhantom](K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], L, C Typed[Set[Type0]], a Typed[Fun[Nat, Type0]], H Typed[Set[Permutation[Type0]]]) Fact {
-	return th.fact.At(K, k, A_0, A_1, A_01, t, L, C, a, H)
+func (th quotientTwoSidedCoarseBoundReading) At[Type0 TypePhantom](K, A_0, A_1, A_01 Typed[Set[Type0]], H Typed[Set[Permutation[Type0]]], r Typed[Nat]) Fact {
+	return th.fact.At(K, A_0, A_1, A_01, H, r)
 }
 
 type separatingModelCoarseBoundThm struct{ entry *registry.ProofEntry }
@@ -445,8 +423,8 @@ func (th separatingModelCoarseBoundThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th separatingModelCoarseBoundThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, L Typed[Set[Type0]], u Typed[Type0], H Typed[Set[Permutation[Type0]]]) Fact {
-	return th.Inst[Type0]().At(M, K, k, L, u, H)
+func (th separatingModelCoarseBoundThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, L Typed[Set[Type0]], u Typed[Type0], H Typed[Set[Permutation[Type0]]], r Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(M, K, k, L, u, H, r)
 }
 
 type separatingModelCoarseBoundReading[Car0 on.Carrier] struct{ fact Fact }
@@ -460,20 +438,8 @@ func (th separatingModelCoarseBoundThm) Read[S interface {
 	return separatingModelCoarseBoundReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th separatingModelCoarseBoundReading[Car0]) At[Type0 TypePhantom](K, k, L Typed[Set[Type0]], u Typed[Type0], H Typed[Set[Permutation[Type0]]]) Fact {
-	return th.fact.At(K, k, L, u, H)
-}
-
-type countNearComparedCountThm struct{ entry *registry.ProofEntry }
-
-func (th countNearComparedCountThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th countNearComparedCountThm) DepName() string { return th.entry.Name }
-
-func (th countNearComparedCountThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th countNearComparedCountThm) At(a, b, Q, E Typed[Nat], B Typed[Real]) Fact {
-	return At(th.entry, a, b, Q, E, B)
+func (th separatingModelCoarseBoundReading[Car0]) At[Type0 TypePhantom](K, k, L Typed[Set[Type0]], u Typed[Type0], H Typed[Set[Permutation[Type0]]], r Typed[Nat]) Fact {
+	return th.fact.At(K, k, L, u, H, r)
 }
 
 type subgroupAverageBoundsThm struct{ entry *registry.ProofEntry }
@@ -484,6 +450,6 @@ func (th subgroupAverageBoundsThm) DepName() string { return th.entry.Name }
 
 func (th subgroupAverageBoundsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th subgroupAverageBoundsThm) At(gc, h, rc, SH, SG, SR, n, g, q, b, p, d Typed[Real]) Fact {
+func (th subgroupAverageBoundsThm) At(gc, h, rc, SH, SG, SR, n, g, q, b, p, d Typed[Nat]) Fact {
 	return At(th.entry, gc, h, rc, SH, SG, SR, n, g, q, b, p, d)
 }

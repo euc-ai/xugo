@@ -203,15 +203,3 @@ func (th nearestPointVariationalThm) Read(instance any) nearestPointVariationalR
 func (th nearestPointVariationalReading) At[DimN DimPhantom](x, y *Vec[Real, DimN]) Fact {
 	return th.fact.At(proof.SameDimension(x.Dim(), y.Dim()), x, y)
 }
-
-type openBoxConvexThm struct{ entry *registry.ProofEntry }
-
-func (th openBoxConvexThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th openBoxConvexThm) DepName() string { return th.entry.Name }
-
-func (th openBoxConvexThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th openBoxConvexThm) At[DimN DimPhantom](a, b *Vec[Real, DimN]) Fact {
-	return At(th.entry, proof.SameDimension(a.Dim(), b.Dim()), a, b)
-}

@@ -17,8 +17,9 @@ import (
 
 var ClosedTorus = closedTorusThm{family.Add(registry.ProofEntry{
 	Name: "ClosedTorus",
-	Key:  "prop_42c4f08ab19fda71",
+	Key:  "prop_d70cf4851c1cca5c",
 	Deps: []registry.EntryLike{
+		TorusManifoldDef,
 		product_topology.IndexedProductCarrier,
 		product_topology.Tychonoff,
 		complex_topology.CircleCompact,
@@ -44,9 +45,9 @@ var ClosedTorus = closedTorusThm{family.Add(registry.ProofEntry{
 	},
 	Build: family.Card(
 		"∀n:num. "+
-			"    smooth_manifold⟨n⟩(smooth_torus_topology(n), smooth_torus_atlas(n)) ∧ "+
-			"    compact_in(smooth_torus_topology(n), ⋃smooth_torus_topology(n)) ∧ "+
-			"    ⋃smooth_torus_topology(n) = smooth_torus_carrier(n)",
+			"    smooth_manifold_on(torus_manifold(n)) ∧ "+
+			"    compact_in(torus_manifold(n).topology, ⋃torus_manifold(n).topology) ∧ "+
+			"    ⋃torus_manifold(n).topology = smooth_torus_carrier(n)",
 		"The carrier is the product of n unit circles (IndexedProductCarrier): compact by Tychonoff "+
 			"over CircleCompact carried in by the identity (IndexedContinuousIff, ImageCompact, "+
 			"CompactInSubtopology), Hausdorff (IndexedHausdorff, HausdorffSubtopology), and second "+
@@ -94,16 +95,14 @@ var CubeDiffeomorphism = cubeDiffeomorphismThm{family.Add(registry.ProofEntry{
 
 var EuclideanOpenEmbedding = euclideanOpenEmbeddingThm{family.Add(registry.ProofEntry{
 	Name: "EuclideanOpenEmbedding",
-	Key:  "prop_ba58231130b3a7de",
+	Key:  "prop_399451174ba89694",
 	Deps: []registry.EntryLike{ClosedTorus, CubeDiffeomorphism},
 	Build: family.Card(
 		"∀n:num. "+
-			"    smooth_manifold_embedding⟨n, n⟩(euclidean_topology(n), "+
-			"        euclidean_atlas({x:(num → real) | vec⟨n⟩(&0, x)}), "+
-			"        smooth_torus_topology(n), "+
-			"        smooth_torus_atlas(n), "+
+			"    smooth_manifold_embedding(euclidean_manifold(n), "+
+			"        torus_manifold(n), "+
 			"        torus_euclidean_map(n)) ∧ "+
-			"    image(torus_euclidean_map(n), {x:(num → real) | vec⟨n⟩(&0, x)}) ∈ smooth_torus_topology(n)",
+			"    image(torus_euclidean_map(n), {x:(num → real) | vec⟨n⟩(&0, x)}) ∈ torus_manifold(n).topology",
 		"The angular exponential is a diffeomorphism from the half-period cube onto the "+
 			"product of positive-real semicircles; compose with the cube diffeomorphism."),
 })}

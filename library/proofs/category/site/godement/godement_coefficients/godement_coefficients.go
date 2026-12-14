@@ -12,7 +12,6 @@ package godement_coefficients
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/group/group_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/cochain_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
@@ -2120,6 +2119,64 @@ var godementCoefficientTerms = godementCoefficientTermsThm{family.Add(registry.P
 	}),
 })}
 
+// GodementCoefficientTermMap gives the map of presheaves induced by a change of
+// coefficients in each Godement degree.
+var GodementCoefficientTermMap = godementCoefficientTermMapThm{family.Add(registry.ProofEntry{
+	Name: "GodementCoefficientTermMap",
+	Key:  "prop_48491352fe69cc96",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:ring_ops(B). " +
+			"∀C:category_ops(A, M). " +
+			"∀X:set(I). " +
+			"∀P:(I → A → Z → bool). " +
+			"∀a:(I → M → Z → Z). " +
+			"∀F:(A → module_ops(B, D)). " +
+			"∀res:(M → D → D). " +
+			"∀G:(A → module_ops(B, E)). " +
+			"∀res':(M → E → E). " +
+			"∀φ:(A → D → E). " +
+			"∀J:(A → set(set(M))). " +
+			"∀n:num.",
+		Hypotheses: []string{
+			"coverage(C, J)",
+			"«sitePoints»",
+			"module_site_presheaf(R, C, F, res)",
+			"module_site_presheaf(R, C, G, res')",
+			"site_sheaf_map(R, C, F, res, G, res', φ)",
+		},
+		Conclusion: "site_sheaf_map(R, " +
+			"    C, " +
+			"    «godementTerm»(n), " +
+			"    «godementRestriction»(n), " +
+			"    «targetTerm»(n), " +
+			"    «targetRestrictionAt»(n), " +
+			"    «classMap»(n))",
+		Abbrev: Abbrev{
+			{Name: "targetRestrictionAt", Text: "godement_restriction(R,C,X,P,a,G,res')"},
+		},
+	},
+		func(
+			arg *Argument,
+			R *Expr[RingOps[B]],
+			C *Expr[CategoryOps[A, M]],
+			X *Expr[Set[I]],
+			P *Expr[Fun3[I, A, Z, Bool]],
+			a *Expr[Fun3[I, M, Z, Z]],
+			F *Arrow[A, ModuleOps[B, D]],
+			res *Arrow2[M, D, D],
+			G *Arrow[A, ModuleOps[B, E]],
+			resPrime *Arrow2[M, E, E],
+			φ *Arrow2[A, D, E],
+			J *Arrow2[A, Set[M], Bool],
+			n *Expr[Nat],
+			h Fact,
+		) {
+			arg.Show(
+				"the degreewise coefficient construction commutes with restriction",
+				By(h, At(godementCoefficientTerms, R, C, X, P, a, F, res, G, resPrime, φ, J, n)))
+		}),
+})}
+
 // GodementCoefficientTermAt evaluates the all-degree coefficient theorem at one object.
 var GodementCoefficientTermAt = godementCoefficientTermAtThm{family.Add(registry.ProofEntry{
 	Name: "GodementCoefficientTermAt",
@@ -2752,181 +2809,14 @@ var GodementCycleCoefficientSheafMap = godementCycleCoefficientSheafMapThm{famil
 		J *Arrow2[A, Set[M], Bool],
 		coverage, points, sourcePresheaf, targetPresheaf, coefficients Fact,
 	) {
-		one, two := b.Ctx().Nat(1), b.Ctx().Nat(2)
-		laws := func(k *Expr[Nat]) []Fact {
-			return b.Conjuncts(
-				GroupPremises(
-					coverage,
-					points,
-					sourcePresheaf,
-					targetPresheaf,
-					coefficients,
-					At(GodementCoefficientResolution, R, C, X, P, a, F, res, G, r, φ, J, k)),
-				"the source term sheaf",
-				"the target term sheaf",
-				"the objectwise cochain maps",
-				"linearity and evaluation",
-				"the term morphism")
-		}
-		degreeOne, degreeTwo := laws(one), laws(two)
-		term := b.Conjuncts(
-			b.Unfolded(degreeOne[4], site.SiteSheafMapDef),
-			"linearity over each object",
-			"naturality on each restriction arrow")
-		term2Linear := site.SheafMapLinear.Read(degreeTwo[4]).AsFact()
-		suc := b.Have(
-			"the successor of one is two",
-			"1+1=2",
+		successor := b.Have(
+			"one has successor two",
+			"1 + 1 = 2",
 			ByArith())
-		carrierF := b.Have(
-			"a source cycle belongs to the degree-one class carrier",
-			Statement{
-				Binders: "∀W:A. ∀s:set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D))).",
-				Hypotheses: []string{
-					"s ∈ «ZF»(W).carrier",
-				},
-				Conclusion: "s ∈ «godementTerm»(1, W).carrier",
-			},
-			Simp(
-				Fwd(module_record.RestrictModuleDef),
-				Fwd(module_record.ModCarrierDef),
-				Fwd(group_homomorphism.InKernel)),
-			Derive(func(c *Argument) {
-				c.FixAs[A]("W")
-				c.FixAs[treeClass]("s")
-				c.Show(
-					"read membership in the source carrier",
-					By(c.Assume()))
-			}))
+		cycleMap := GroupPremises(coverage, points, sourcePresheaf, targetPresheaf, coefficients,
+			GodementCoefficientCycleMap.At(R, C, J, X, P, a, F, res, G, r, φ, b.TermAs[Nat]("1")))
 		b.Show(
-			"the coefficient map restricts to a morphism of cycle sheaves",
-			Simp(Fwd(site.SiteSheafMapDef)),
-			SplitConjAll(
-				Case(
-					"each restricted coefficient map is linear",
-					Derive(func(c *Argument) {
-						W := c.FixAs[A]("W")
-						obj := c.Assume()
-						sF1, sF2 :=
-							c.TermAs[ModuleOps[B, treeClass]]("«godementTerm»(1,W)"),
-							c.TermAs[ModuleOps[B, treeClass]]("«godementTerm»(2,W)")
-						sG1, sG2 :=
-							c.TermAs[ModuleOps[B, targetTreeClass]]("«targetTerm»(1,W)"),
-							c.TermAs[ModuleOps[B, targetTreeClass]]("«targetTerm»(2,W)")
-						dF, dG :=
-							c.TermAs[Fun[treeClass, treeClass]]("«godementDifferential»(1,W)"),
-							c.TermAs[Fun[targetTreeClass, targetTreeClass]]("«targetDiff»(1,W)")
-						map1 := c.TermAs[Fun[treeClass, targetTreeClass]]("«termMap»(1,W)")
-						CF, CG := c.TermAs[Set[treeClass]]("«cyclesF»(W)"), c.TermAs[Set[targetTreeClass]]("«cyclesG»(W)")
-						linearF := c.Have(
-							"the source differential is linear",
-							"module_homomorphism(R,«godementTerm»(1,W),«godementTerm»(2,W),«godementDifferential»(1,W))",
-							By(
-								coverage,
-								points,
-								sourcePresheaf,
-								obj,
-								suc,
-								At(godement_complex.GodementDifferentialLinear, R, C, J, X, P, a, F, res, one, W)))
-						linearG := c.Have(
-							"the target differential is linear",
-							"module_homomorphism(R,«targetTerm»(1,W),«targetTerm»(2,W),«targetDiff»(1,W))",
-							By(
-								coverage,
-								points,
-								targetPresheaf,
-								obj,
-								suc,
-								At(godement_complex.GodementDifferentialLinear, R, C, J, X, P, a, G, r, one, W)))
-						hF := c.Have(
-							"the source cycles form a submodule",
-							"submodule(R,«godementTerm»(1,W),«cyclesF»(W))",
-							By(linearF, module_homomorphism.KernelSubmodule.At(R, sF1, sF2, dF)))
-						hG := c.Have(
-							"the target cycles form a submodule",
-							"submodule(R,«targetTerm»(1,W),«cyclesG»(W))",
-							By(linearG, module_homomorphism.KernelSubmodule.At(R, sG1, sG2, dG)))
-						lin1 := c.Have(
-							"the degree-one term map is linear",
-							"module_homomorphism(R,«godementTerm»(1,W),«targetTerm»(1,W),«termMap»(1,W))",
-							By(obj, term[0].At(W)))
-						lin2 := c.Have(
-							"the degree-two term map is linear",
-							"module_homomorphism(R,«godementTerm»(2,W),«targetTerm»(2,W),«termMap»(2,W))",
-							By(obj, term2Linear.At(W)))
-						into := c.Have(
-							"the degree-one term map sends cycles to cycles",
-							Statement{
-								Binders: "∀s:set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D))).",
-								Hypotheses: []string{
-									"s ∈ «cyclesF»(W)",
-								},
-								Conclusion: "«termMap»(1, W, s) ∈ «cyclesG»(W)",
-							},
-							Derive(func(d *Argument) {
-								s := d.FixAs[treeClass]("s")
-								in := d.Assume()
-								data := d.Have(
-									"the source term contains the cycle and its differential is zero",
-									"s∈«godementTerm»(1,W).carrier ∧ «godementDifferential»(1,W,s)=«godementTerm»(2,W).zero",
-									By(
-										in,
-										group_homomorphism.InKernel.At(
-											d.TermAs[treeClass]("«godementTerm»(2,W).zero"),
-											d.TermAs[Set[treeClass]]("«godementTerm»(1,W).carrier"),
-											dF,
-											s)))
-								parts := d.Conjuncts(
-									data,
-									"the source carrier",
-									"the vanishing differential")
-								square := d.Have(
-									"the class differential commutes with the coefficient map",
-									"«termMap»(2,W,«godementDifferential»(1,W,s))=«targetDiff»(1,W,«termMap»(1,W,s))",
-									By(
-										coverage,
-										points,
-										sourcePresheaf,
-										targetPresheaf,
-										coefficients,
-										obj,
-										parts[0],
-										suc,
-										At(GodementClassCoefficientSquare, R, C, X, P, a, F, res, G, r, φ, J, one, W, s)))
-								member := d.Have(
-									"the mapped cycle lies in the target degree-one classes",
-									"«termMap»(1,W,s)∈«targetTerm»(1,W).carrier",
-									By(parts[0], module_homomorphism.HomIn.Read(lin1).AsFact().At(s)))
-								killed := d.Have(
-									"the target differential of the mapped cycle vanishes",
-									"«targetDiff»(1,W,«termMap»(1,W,s))=«targetTerm»(2,W).zero",
-									By(square, parts[1], module_homomorphism.HomZero.Read(lin2).AsFact()))
-								d.Show(
-									"the mapped cycle belongs to the target kernel",
-									By(
-										member,
-										killed,
-										group_homomorphism.InKernel.At(
-											d.TermAs[targetTreeClass]("«targetTerm»(2,W).zero"),
-											d.TermAs[Set[targetTreeClass]]("«targetTerm»(1,W).carrier"),
-											dG,
-											d.TermAs[targetTreeClass]("«termMap»(1,W,s)"))))
-							}))
-						c.Show(
-							"restrict the linear map to the two cycle submodules",
-							By(lin1, hF, hG, into, module_homomorphism.HomRestrict.At(R, sF1, sG1, map1, CF, CG)))
-					})),
-				Case(
-					"naturality is the degree-one restriction law on cycles",
-					Derive(func(c *Argument) {
-						f, s := c.FixAs[M]("f"), c.FixAs[treeClass]("s")
-						in := c.Conjuncts(
-							c.Assume(),
-							"the restriction arrow",
-							"the source cycle")
-						c.Show(
-							"the source cycle lies in the source term",
-							By(in[0], in[1], carrierF.At(c.TermAs[A]("C.target(f)"), s), term[1].At(f, s)))
-					}))))
+			"restrict the coefficient map to degree-one cycles",
+			By(b.Simplified(cycleMap, Fwd(successor))))
 	}),
 })}

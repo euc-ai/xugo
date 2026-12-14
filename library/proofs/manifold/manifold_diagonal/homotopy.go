@@ -1,4 +1,4 @@
-// Scaling the affine tangent step gives a smooth homotopy between the neighbourhood projections.
+// Scaling tangent fibers by a smooth step gives a homotopy inside the disk bundle D_δ.
 
 package manifold_diagonal
 
@@ -6,81 +6,54 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/manifold/smooth_manifold"
 	"github.com/euc-ai/xugo/library/proofs/manifold/tangent"
+	"github.com/euc-ai/xugo/library/proofs/vector/euclidean"
 	"github.com/euc-ai/xugo/library/proofs/vector/vec_smooth"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
 var DiagonalHomotopy = diagonalHomotopyThm{family.Add(registry.ProofEntry{
 	Name: "DiagonalHomotopy",
-	Key:  "prop_91b0661119de7f98",
-	Reading: "Once the disk diffeomorphism and strip containment are supplied, no " +
-		"compactness is needed. Endpoint equations are only on W, and the time domain is an open " +
-		"Euclidean one-set containing the entire closed unit interval. The inverse is evaluated " +
-		"only on its actual target W. The endpoints use r after i equal to the identity and the " +
-		"diagonal map after its inverse equal to the identity; no identity i after r is required.",
+	Key:  "prop_fd9fe11905465334",
+	Reading: "Fiber scaling stays inside D_δ for all real time parameters t, so " +
+		"the time manifold is the whole line euclidean_manifold(1) with no ambient " +
+		"strip constraint. At t = 0 every point maps to the zero section (which Φ " +
+		"sends to the diagonal), and at t = 1 the map is the identity on D_δ.",
 	Deps: []registry.EntryLike{
 		diagonalHomotopyDef,
-		diagonalMapDef,
-		tangent.EuclideanDifferentialBundleSmooth,
-		tangent.TangentProjection,
-		smooth_manifold.DiffeomorphismDef,
-		smooth_manifold.SmoothProductProjections,
-		smooth_manifold.SmoothProductPair,
-		smooth_manifold.SmoothMapCompose,
+		EmbeddedTangentDiskDef,
+		EmbeddedTangentDiskOpen,
+		tangent.TangentManifold,
+		tangent.TangentModule,
+		tangent.TangentChartInverse,
+		tangent.ZeroSectionDef,
+		tangent.EuclideanDifferentialLinear,
+		smooth_manifold.OpenSubmanifold,
+		smooth_manifold.ProductManifold,
+		smooth_manifold.SmoothMapCompatibleCharts,
 		smooth_manifold.SmoothMapRestrict,
-		smooth_manifold.SmoothMapEuclidean,
-		vec_smooth.SmoothAdd,
+		euclidean.NormSmul,
+		vec_smooth.SmoothStep,
+		vec_smooth.SmoothConst,
+		vec_smooth.SmoothSub,
 		vec_smooth.SmoothMul,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n N:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀i:(A → num → real). " +
-			"∀U:set(num → real). " +
-			"∀r:((num → real) → A). " +
-			"∀δ:real. " +
-			"∀W:set(prod(A, A)).",
-		Hypotheses: []string{
-			"smooth_manifold_embedding⟨n, N⟩(T, " +
-				"    𝒜, " +
-				"    euclidean_topology(N), " +
-				"    euclidean_atlas({y:num → real | vec⟨N⟩(y)}), " +
-				"    i)",
-			"U ∈ euclidean_topology(N)",
-			"image(i, ⋃T) ⊆ U",
-			"smooth_manifold_map⟨N, n⟩(subtopology(euclidean_topology(N), U), euclidean_atlas(U), T, 𝒜, r)",
-			"∀x:A. x ∈ ⋃T ⇒ r(i(x)) = x",
-			"&0 < δ",
-			"W ∈ product_topology(T, T)",
-			"smooth_manifold_diffeomorphism⟨2 * n⟩(«disk topology»(δ), " +
-				"    «disk atlas»(δ), " +
-				"    «diagonal target topology»(W), " +
-				"    «diagonal target atlas»(W), " +
-				"    diagonal_neighbourhood_map⟨n, N⟩(T, 𝒜, i, r))",
-			"∀p:prod(A, prod(set(A), A → num → real) → num → real). ∀t:(num → real). " +
-				"    p ∈ embedded_tangent_disk⟨n, N⟩(T, 𝒜, i, δ) ∧ t ∈ «diagonal time strip» ⇒ " +
-				"    (λj:num. " +
-				"        i(fst(p), j) + " +
-				"        t(0) * manifold_euclidean_differential⟨n, N⟩(T, 𝒜, i)(fst(p), snd(p))(j)) ∈ " +
-				"    U",
-		},
-		Conclusion: "smooth_manifold_map⟨2 * n + 1, n⟩(product_topology(«diagonal target topology»(W), " +
-			"        subtopology(euclidean_topology(1), «diagonal time strip»)), " +
-			"    smooth_product_atlas⟨2 * n, 1⟩(«diagonal target atlas»(W), " +
-			"        euclidean_atlas(«diagonal time strip»)), " +
-			"    T, " +
-			"    𝒜, " +
-			"    diagonal_neighbourhood_homotopy⟨n, N⟩(T, 𝒜, i, r, δ)) ∧ " +
-			"(∀z:prod(A, A). " +
-			"    z ∈ W ⇒ " +
-			"    diagonal_neighbourhood_homotopy⟨n, N⟩(T, 𝒜, i, r, δ)((z, (λj:num. &0))) = fst(z) ∧ " +
-			"    diagonal_neighbourhood_homotopy⟨n, N⟩(T, 𝒜, i, r, δ)((z, (λj:num. COND(j = 0, &1, &0)))) = " +
-			"    snd(z))",
+		Binders:    "∀M:manifold_ops(A). ∀N:num. ∀i:(A → num → real). ∀δ:real.",
+		Hypotheses: []string{"smooth_manifold_map(M, euclidean_manifold(N), i)", "&0 < δ"},
+		Conclusion: "∃θ:(real → real). " +
+			"    smooth_manifold_map(product_manifold(«disk manifold»(M, N, i, δ), euclidean_manifold(1)), " +
+			"        «disk manifold»(M, N, i, δ), " +
+			"        diagonal_disk_homotopy(θ)) ∧ " +
+			"    (∀p:prod(A, prod(set(A), A → num → real) → num → real). " +
+			"        p ∈ embedded_tangent_disk(M, N, i, δ) ⇒ " +
+			"        diagonal_disk_homotopy(θ, (p, (λj:num. &0))) = tangent_zero_section(fst(p)) ∧ " +
+			"        diagonal_disk_homotopy(θ, (p, (λj:num. COND(j = 0, &1, &0)))) = p)",
 	},
-		"Compose the inverse diagonal diffeomorphism with the smooth base projection and "+
-			"Euclidean differential, then form the affine step using the time coordinate. The "+
-			"explicit strip containment allows smooth corestriction into U and composition "+
-			"with r. At time zero the retraction identity gives the first projection, and at "+
-			"time one the inverse equation for the diagonal map gives the second."),
+		"Apply vec_smooth.SmoothStep with 0 < 1 to obtain ρ : ℝ → [0, 1] with ρ(t) = 1 for t "+
+			"≤ 0 and ρ(t) = 0 for t ≥ 1, and set θ(t) = 1 − ρ(t), so θ(0) = 0, θ(1) = 1, and 0 ≤ "+
+			"θ(t) ≤ 1. For (x, v) ∈ D_δ, TangentModule keeps (x, θ(t(0)) · v) in "+
+			"tangent_bundle(M), and EuclideanDifferentialLinear with NormSmul gives ‖di_x(θ(t(0)) "+
+			"· v)‖_N = θ(t(0)) ‖di_x(v)‖_N < δ, so the map lands in D_δ for all t ∈ ℝ. In lifted "+
+			"tangent coordinates it reads ((y, u), t) ↦ (y, θ(t(0)) u), which is smooth by "+
+			"SmoothStep and SmoothMul. Evaluating at t = 0 and t = 1 gives the two endpoints."),
 })}

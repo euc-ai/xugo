@@ -12,7 +12,7 @@ import (
 
 var EulerRepresentativeExistsUnique = eulerRepresentativeExistsUniqueThm{family.Add(registry.ProofEntry{
 	Name: "EulerRepresentativeExistsUnique",
-	Key:  "prop_7bb55b3fc814afb1",
+	Key:  "prop_af13743eb3bdfab8",
 	Deps: []registry.EntryLike{
 		eulerRepresentativeDef,
 		PositiveFrameExists,
@@ -29,15 +29,13 @@ var EulerRepresentativeExistsUnique = eulerRepresentativeExistsUniqueThm{family.
 		"orientation-reversing or disconnected charts; only incompatible charts are " +
 		"zeroed. Empty chart domains and the empty manifold require no separate choice data.",
 	Build: family.Card(Statement{
-		Binders: "∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
+		Binders: "∀M:oriented_manifold_on(A). " +
 			"∀g:(prod(set(A), A → num → real) → (num → real) → num → num → real).",
-		Hypotheses: []string{"oriented_manifold⟨n⟩(T, 𝒜)", "riemannian_metric⟨n⟩(T, 𝒜, g)"},
+		Hypotheses: []string{"riemannian_metric_on(M, g)"},
 		Conclusion: "∃ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-			"    riemannian_euler_representative⟨n⟩(T, 𝒜, g, ω) ∧ " +
+			"    riemannian_euler_representative(M, g, ω) ∧ " +
 			"    (∀η:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-			"        riemannian_euler_representative⟨n⟩(T, 𝒜, g, η) ⇒ η = ω)",
+			"        riemannian_euler_representative(M, g, η) ⇒ η = ω)",
 	},
 		"Choose a positive frame on each original atlas chart; local form "+
 			"membership and positive-overlap equality supply FormAtlasExtension. Cover "+
@@ -47,37 +45,33 @@ var EulerRepresentativeExistsUnique = eulerRepresentativeExistsUniqueThm{family.
 
 var EulerForm = eulerFormThm{family.Add(registry.ProofEntry{
 	Name: "EulerForm",
-	Key:  "prop_359535cd81f94f5a",
+	Key:  "prop_a23970cdeedd5344",
 	Deps: []registry.EntryLike{EulerFormDef, eulerRepresentativeDef, EulerRepresentativeExistsUnique},
 	Build: family.Card(Statement{
-		Binders: "∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
+		Binders: "∀M:oriented_manifold_on(A). " +
 			"∀g:(prod(set(A), A → num → real) → (num → real) → num → num → real).",
-		Hypotheses: []string{"oriented_manifold⟨n⟩(T, 𝒜)", "riemannian_metric⟨n⟩(T, 𝒜, g)"},
-		Conclusion: "manifold_form_on⟨n⟩(T, 𝒜, n, riemannian_euler_form⟨n⟩(T, 𝒜, g))",
+		Hypotheses: []string{"riemannian_metric_on(M, g)"},
+		Conclusion: "manifold_form_on(M, M.dim, riemannian_euler_form(M, g))",
 	},
 		"The guarded choice in EulerFormDef selects an Euler representative by existence "+
-			"and uniqueness. Its defining form conjunct gives the normalized global n-form."),
+			"and uniqueness. Its defining form conjunct gives the normalized global M.dim-form."),
 })}
 
 var EulerPositiveChart = eulerPositiveChartThm{family.Add(registry.ProofEntry{
 	Name: "EulerPositiveChart",
-	Key:  "prop_fa7a4cb0d2fab3c9",
+	Key:  "prop_9337d4353302257c",
 	Deps: []registry.EntryLike{EulerFormDef, eulerRepresentativeDef, EulerRepresentativeExistsUnique},
 	Build: family.Card(Statement{
-		Binders: "∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
+		Binders: "∀M:oriented_manifold_on(A). " +
 			"∀g:(prod(set(A), A → num → real) → (num → real) → num → num → real). " +
 			"∀c:prod(set(A), A → num → real). " +
 			"∀E:((num → real) → num → num → real).",
 		Hypotheses: []string{
-			"oriented_manifold⟨n⟩(T, 𝒜)",
-			"riemannian_positive_frame⟨n⟩(T, 𝒜, g, c, E)",
-			"positive_manifold_chart⟨n⟩(T, 𝒜, c)",
+			"riemannian_positive_frame(M, g, c, E)",
+			"positive_manifold_chart(M, c)",
 		},
-		Conclusion: "riemannian_euler_form⟨n⟩(T, 𝒜, g)(c) = riemannian_local_euler_form⟨n⟩(g, c, E)",
+		Conclusion: "riemannian_euler_form(M, g)(c) = " +
+			"riemannian_local_euler_form⟨M.dim⟩(«chart image»(c), g(c), E)",
 	},
 		"The chosen representative satisfies its chart equation for every positive chart and every "+
 			"positive frame there. PositiveFrameDef supplies the metric premise needed for the choice guard."),
@@ -85,8 +79,8 @@ var EulerPositiveChart = eulerPositiveChartThm{family.Add(registry.ProofEntry{
 
 var EulerClosed = eulerClosedThm{family.Add(registry.ProofEntry{
 	Name: "EulerClosed",
-	Key:  "prop_1e5c058cc09cb01",
-	Reading: "A dimension count: an n-form on an n-manifold has an exterior " +
+	Key:  "prop_ca2b3a66c4d55cbb",
+	Reading: "A dimension count: an M.dim-form on an M.dim-manifold has an exterior " +
 		"derivative of degree above the dimension. Nothing of the curvature is read.",
 	Deps: []registry.EntryLike{
 		EulerForm,
@@ -94,21 +88,19 @@ var EulerClosed = eulerClosedThm{family.Add(registry.ProofEntry{
 		differential_form.FormAboveDimension,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
+		Binders: "∀M:oriented_manifold_on(A). " +
 			"∀g:(prod(set(A), A → num → real) → (num → real) → num → num → real).",
-		Hypotheses: []string{"oriented_manifold⟨n⟩(T, 𝒜)", "riemannian_metric⟨n⟩(T, 𝒜, g)"},
-		Conclusion: "manifold_exterior_derivative⟨n⟩(T, 𝒜, n, riemannian_euler_form⟨n⟩(T, 𝒜, g)) = " +
+		Hypotheses: []string{"riemannian_metric_on(M, g)"},
+		Conclusion: "manifold_exterior_derivative(M, M.dim, riemannian_euler_form(M, g)) = " +
 			"(λc:prod(set(A), A → num → real). «zero»)",
 	},
-		"EulerForm makes the Euler form a manifold n-form. Its exterior derivative is an "+
-			"(n+1)-form by ExteriorDerivativeForm, hence the zero family by FormAboveDimension."),
+		"EulerForm makes the Euler form a manifold M.dim-form. Its exterior derivative is an "+
+			"(M.dim+1)-form by ExteriorDerivativeForm, hence the zero family by FormAboveDimension."),
 })}
 
 var EulerOdd = eulerOddThm{family.Add(registry.ProofEntry{
 	Name: "EulerOdd",
-	Key:  "prop_a2dbd8c89dfd0cdf",
+	Key:  "prop_796fc3d1c8756512",
 	Deps: []registry.EntryLike{
 		EulerForm,
 		EulerPositiveChart,
@@ -120,12 +112,10 @@ var EulerOdd = eulerOddThm{family.Add(registry.ProofEntry{
 		differential_form.FormModule,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
+		Binders: "∀M:oriented_manifold_on(A). " +
 			"∀g:(prod(set(A), A → num → real) → (num → real) → num → num → real).",
-		Hypotheses: []string{"oriented_manifold⟨n⟩(T, 𝒜)", "riemannian_metric⟨n⟩(T, 𝒜, g)", "¬nat_even(n)"},
-		Conclusion: "riemannian_euler_form⟨n⟩(T, 𝒜, g) = (λc:prod(set(A), A → num → real). «zero»)",
+		Hypotheses: []string{"riemannian_metric_on(M, g)", "¬nat_even(M.dim)"},
+		Conclusion: "riemannian_euler_form(M, g) = (λc:prod(set(A), A → num → real). «zero»)",
 	},
 		"On each original positive chart the odd-order Pfaffian is zero, regardless of the "+
 			"chosen frame. FormExt then identifies the global Euler form with the zero family."),
@@ -133,7 +123,7 @@ var EulerOdd = eulerOddThm{family.Add(registry.ProofEntry{
 
 var EulerZeroDimension = eulerZeroDimensionThm{family.Add(registry.ProofEntry{
 	Name: "EulerZeroDimension",
-	Key:  "prop_f611b3b7d8da9ab9",
+	Key:  "prop_a6d1649d6d3b9141",
 	Deps: []registry.EntryLike{
 		MetricDef,
 		EulerForm,
@@ -149,11 +139,10 @@ var EulerZeroDimension = eulerZeroDimensionThm{family.Add(registry.ProofEntry{
 	Reading: "This uses the canonical positive orientation encoded by zero-dimensional " +
 		"atlases. On an empty manifold the normalized unit is itself the zero family.",
 	Build: family.Card(Statement{
-		Binders: "∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
+		Binders: "∀M:manifold_ops(A). " +
 			"∀g:(prod(set(A), A → num → real) → (num → real) → num → num → real).",
-		Hypotheses: []string{"riemannian_metric⟨0⟩(T, 𝒜, g)"},
-		Conclusion: "riemannian_euler_form⟨0⟩(T, 𝒜, g) = manifold_form_unit⟨0⟩(T, 𝒜)",
+		Hypotheses: []string{"M.dim = 0", "riemannian_metric_on(M, g)"},
+		Conclusion: "riemannian_euler_form(M, g) = manifold_form_unit(M)",
 	},
 		"Every zero-dimensional smooth atlas is oriented and every compatible chart "+
 			"is positive. The empty Pfaffian is the normalized unit, independent of "+

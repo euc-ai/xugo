@@ -514,6 +514,30 @@ func (th inverseOnDefThm) At[Type0, Type1 TypePhantom](c Typed[Set[Type0]], f Ty
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(c, f, y)
 }
 
+type inverseOnIdentityThm struct{ entry *registry.ProofEntry }
+
+func (th inverseOnIdentityThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th inverseOnIdentityThm) DepName() string { return th.entry.Name }
+
+func (th inverseOnIdentityThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th inverseOnIdentityThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th inverseOnIdentityThm) At[Type0 TypePhantom](s Typed[Set[Type0]], x Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(s, x)
+}
+
+type inverseOnIdentityReading struct{ fact Fact }
+
+func (th inverseOnIdentityReading) AsFact() Fact { return th.fact }
+
+func (th inverseOnIdentityThm) Read(instance any) inverseOnIdentityReading {
+	return inverseOnIdentityReading{fact: Read(th.entry, instance)}
+}
+
 type inverseOnImageThm struct{ entry *registry.ProofEntry }
 
 func (th inverseOnImageThm) Entry() *registry.ProofEntry { return th.entry }
@@ -614,6 +638,34 @@ func (th inverseOnRightThm) At[Type0, Type1 TypePhantom](c Typed[Set[Type0]], f 
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(c, f, y)
 }
 
+type inverseOnSubsetThm struct{ entry *registry.ProofEntry }
+
+func (th inverseOnSubsetThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th inverseOnSubsetThm) DepName() string { return th.entry.Name }
+
+func (th inverseOnSubsetThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th inverseOnSubsetThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th inverseOnSubsetThm) At[Type0, Type1 TypePhantom](s, t Typed[Set[Type0]], f Typed[Fun[Type0, Type1]], y Typed[Type1]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(s, t, f, y)
+}
+
+type inverseOnSubsetReading struct{ fact Fact }
+
+func (th inverseOnSubsetReading) AsFact() Fact { return th.fact }
+
+func (th inverseOnSubsetThm) Read(instance any) inverseOnSubsetReading {
+	return inverseOnSubsetReading{fact: Read(th.entry, instance)}
+}
+
+func (th inverseOnSubsetReading) At[Type0, Type1 TypePhantom](t Typed[Set[Type0]], y Typed[Type1]) Fact {
+	return th.fact.At(t, y)
+}
+
 type inverseOnUniqueThm struct{ entry *registry.ProofEntry }
 
 func (th inverseOnUniqueThm) Entry() *registry.ProofEntry { return th.entry }
@@ -677,6 +729,22 @@ func (th normalizeOnDefThm) Inst(bindA, bindB TypeBinding) Fact {
 }
 
 func (th normalizeOnDefThm) At[Type0, Type1 TypePhantom](S Typed[Set[Type0]], z Typed[Type1], f Typed[Fun[Type0, Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(S, z, f)
+}
+
+type normalizeOnDefaultIffThm struct{ entry *registry.ProofEntry }
+
+func (th normalizeOnDefaultIffThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th normalizeOnDefaultIffThm) DepName() string { return th.entry.Name }
+
+func (th normalizeOnDefaultIffThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th normalizeOnDefaultIffThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th normalizeOnDefaultIffThm) At[Type0, Type1 TypePhantom](S Typed[Set[Type0]], z Typed[Type1], f Typed[Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(S, z, f)
 }
 

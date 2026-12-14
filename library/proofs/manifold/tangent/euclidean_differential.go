@@ -12,33 +12,28 @@ import (
 
 var EuclideanDifferentialCoordinate = euclideanDifferentialCoordinateThm{family.Add(registry.ProofEntry{
 	Name: "EuclideanDifferentialCoordinate",
-	Key:  "prop_8a95c749d9f6596c",
+	Key:  "prop_e6325a878e6133c9",
 	Deps: []registry.EntryLike{
 		EuclideanDifferentialDef,
 		DifferentialCoordinate,
-		smooth_manifold.EuclideanManifold,
+		smooth_manifold.EuclideanOpenManifold,
 		smooth_manifold.AtlasMemberCompatible,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n N:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
+		Binders: "∀M:manifold_ops(A). " +
+			"∀N:num. " +
 			"∀i:(A → num → real). " +
 			"∀x:A. " +
 			"∀v:(prod(set(A), A → num → real) → num → real). " +
 			"∀c:prod(set(A), A → num → real).",
 		Hypotheses: []string{
-			"smooth_manifold_map⟨n, N⟩(T, " +
-				"    𝒜, " +
-				"    euclidean_topology(N), " +
-				"    euclidean_atlas({y:num → real | vec⟨N⟩(y)}), " +
-				"    i)",
-			"tangent_vector_on⟨n⟩(T, 𝒜, x, v)",
-			"compatible_chart⟨n⟩(T, 𝒜, c)",
+			"smooth_manifold_map(M, euclidean_manifold(N), i)",
+			"tangent_vector_on(M, x, v)",
+			"compatible_chart(M, c)",
 			"x ∈ fst(c)",
 		},
-		Conclusion: "manifold_euclidean_differential⟨n, N⟩(T, 𝒜, i)(x, v) = " +
-			"matrix_act⟨n⟩(vec_jacobian_matrix⟨n, N⟩(i ∘ inverse_on(fst(c), snd(c)), snd(c)(x)), v(c))",
+		Conclusion: "manifold_euclidean_differential(M, N, i)(x, v) = " +
+			"matrix_act⟨M.dim⟩(vec_jacobian_matrix⟨M.dim, N⟩(i ∘ inverse_on(fst(c), snd(c)), snd(c)(x)), v(c))",
 	},
 		"Apply DifferentialCoordinate with the target global identity chart. Its coordinate "+
 			"function is identity, so the coordinate map reduces to i after the inverse source chart."),
@@ -46,7 +41,7 @@ var EuclideanDifferentialCoordinate = euclideanDifferentialCoordinateThm{family.
 
 var EuclideanDifferentialLinear = euclideanDifferentialLinearThm{family.Add(registry.ProofEntry{
 	Name: "EuclideanDifferentialLinear",
-	Key:  "prop_c18b15db7a77ca20",
+	Key:  "prop_7884a366850ba73c",
 	Reading: "The source carrier consists of normalized tangent families and the target " +
 		"carrier of normalized N-vectors. Linearity is not asserted on arbitrary chart families.",
 	Deps: []registry.EntryLike{
@@ -56,23 +51,15 @@ var EuclideanDifferentialLinear = euclideanDifferentialLinearThm{family.Add(regi
 		module_homomorphism.HomCompose,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n N:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀i:(A → num → real). " +
-			"∀x:A.",
+		Binders: "∀M:manifold_ops(A). ∀N:num. ∀i:(A → num → real). ∀x:A.",
 		Hypotheses: []string{
-			"smooth_manifold_map⟨n, N⟩(T, " +
-				"    𝒜, " +
-				"    euclidean_topology(N), " +
-				"    euclidean_atlas({y:num → real | vec⟨N⟩(y)}), " +
-				"    i)",
-			"x ∈ ⋃T",
+			"smooth_manifold_map(M, euclidean_manifold(N), i)",
+			"x ∈ ⋃M.topology",
 		},
 		Conclusion: "module_homomorphism(real_ring, " +
-			"    tangent_module⟨n⟩(T, 𝒜, x), " +
+			"    tangent_module(M, x), " +
 			"    function_module(regular_module(real_ring), {j:num | j < N}), " +
-			"    manifold_euclidean_differential⟨n, N⟩(T, 𝒜, i)(x))",
+			"    manifold_euclidean_differential(M, N, i)(x))",
 	},
 		"Compose DifferentialLinear with evaluation in the global identity "+
 			"chart of Euclidean space. TangentChartIsomorphism identifies this "+
@@ -81,7 +68,7 @@ var EuclideanDifferentialLinear = euclideanDifferentialLinearThm{family.Add(regi
 
 var EuclideanDifferentialInjective = euclideanDifferentialInjectiveThm{family.Add(registry.ProofEntry{
 	Name: "EuclideanDifferentialInjective",
-	Key:  "prop_a76da709e055d147",
+	Key:  "prop_77f4f88e89ee68f5",
 	Reading: "The immersion hypothesis is required: a constant map can kill " +
 		"every nonzero tangent vector. Zero-dimensional source fibers are singletons.",
 	Deps: []registry.EntryLike{
@@ -90,21 +77,13 @@ var EuclideanDifferentialInjective = euclideanDifferentialInjectiveThm{family.Ad
 		TangentChartIsomorphism,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n N:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀i:(A → num → real). " +
-			"∀x:A.",
+		Binders: "∀M:manifold_ops(A). ∀N:num. ∀i:(A → num → real). ∀x:A.",
 		Hypotheses: []string{
-			"smooth_manifold_immersion⟨n, N⟩(T, " +
-				"    𝒜, " +
-				"    euclidean_topology(N), " +
-				"    euclidean_atlas({y:num → real | vec⟨N⟩(y)}), " +
-				"    i)",
-			"x ∈ ⋃T",
+			"smooth_manifold_immersion(M, euclidean_manifold(N), i)",
+			"x ∈ ⋃M.topology",
 		},
-		Conclusion: "injective_on(tangent_module⟨n⟩(T, 𝒜, x).carrier, " +
-			"    manifold_euclidean_differential⟨n, N⟩(T, 𝒜, i)(x))",
+		Conclusion: "injective_on(tangent_module(M, x).carrier, " +
+			"    manifold_euclidean_differential(M, N, i)(x))",
 	},
 		"ImmersionDifferentialIff gives injectivity of the intrinsic differential. Compose "+
 			"it with the injective evaluation isomorphism in the global Euclidean chart."),
@@ -112,7 +91,7 @@ var EuclideanDifferentialInjective = euclideanDifferentialInjectiveThm{family.Ad
 
 var EuclideanDifferentialBundleSmooth = euclideanDifferentialBundleSmoothThm{family.Add(registry.ProofEntry{
 	Name: "EuclideanDifferentialBundleSmooth",
-	Key:  "prop_b236050d2937dc8c",
+	Key:  "prop_1a739abab2fb3bb1",
 	Deps: []registry.EntryLike{
 		EuclideanDifferentialDef,
 		TangentMapSmooth,
@@ -124,20 +103,14 @@ var EuclideanDifferentialBundleSmooth = euclideanDifferentialBundleSmoothThm{fam
 		vec_smooth.LinearSmoothMap,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n N:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)). ∀i:(A → num → real).",
+		Binders: "∀M:manifold_ops(A). ∀N:num. ∀i:(A → num → real).",
 		Hypotheses: []string{
-			"smooth_manifold_map⟨n, N⟩(T, " +
-				"    𝒜, " +
-				"    euclidean_topology(N), " +
-				"    euclidean_atlas({y:num → real | vec⟨N⟩(y)}), " +
-				"    i)",
+			"smooth_manifold_map(M, euclidean_manifold(N), i)",
 		},
-		Conclusion: "smooth_manifold_map⟨2 * n, N⟩(tangent_topology⟨n⟩(T, 𝒜), " +
-			"    tangent_atlas⟨n⟩(T, 𝒜), " +
-			"    euclidean_topology(N), " +
-			"    euclidean_atlas({y:num → real | vec⟨N⟩(y)}), " +
+		Conclusion: "smooth_manifold_map(tangent_manifold(M), " +
+			"    euclidean_manifold(N), " +
 			"    (λp:prod(A, prod(set(A), A → num → real) → num → real). " +
-			"        manifold_euclidean_differential⟨n, N⟩(T, 𝒜, i)(fst(p), snd(p))))",
+			"        manifold_euclidean_differential(M, N, i)(fst(p), snd(p))))",
 	},
 		"TangentMapSmooth gives a smooth map to the Euclidean tangent bundle. Its "+
 			"global lifted identity chart identifies the fiber evaluation with projection "+

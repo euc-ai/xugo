@@ -151,6 +151,7 @@ visible in one place: it carries a hypothesis its existence half does not.
 | `OrthogonalDecomposition` | `∃y z. y ∈ vec_span(k, e) ∧ (∀w. w ∈ vec_span(k, e) ⇒ ⟪z, w⟫_n = &0) ∧ x = y + z` — the theorem, in the form a reader wants: it speaks of the subspace, not of the family presenting it |
 | `DecompositionUnique` | at ANY `vec_subspace` confined to the n-vectors, the two parts are determined. Everything turns on the difference of the two candidate subspace parts: it lies in the subspace, so both orthogonal parts pair to zero against it, hence it pairs to zero against itself and definiteness makes it the zero vector |
 | `SpanDecomposition` | existence and uniqueness in ONE statement, at the span of a family of n-vectors. `OrthogonalDecomposition` supplies the pair with no hypothesis at all; `DecompositionUnique` compares any second pair with it, read at the span — which needs only that a span is a subspace (`vec_space.SpanSubspace`) and that a span of n-vectors is made of n-vectors (`vec_space.SpanVec`), the one place the hypothesis on the family is spent |
+| `SubspaceComplementProjection` | for any set S of sequences, a padded symmetric idempotent n × n matrix projects ℝⁿ onto `{u \| vec⟨n⟩(u) ∧ ∀w ∈ S. ⟪u, w⟫_n = &0}` — card |
 
 ## The bound (bounded.go)
 

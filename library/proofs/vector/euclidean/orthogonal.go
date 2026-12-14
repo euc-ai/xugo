@@ -30,9 +30,11 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/abelian_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_dimension"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/real/real_field"
 	"github.com/euc-ai/xugo/library/proofs/real/real_ring"
+	_ "github.com/euc-ai/xugo/library/proofs/sets/set_image"
 	"github.com/euc-ai/xugo/library/proofs/vector/dot"
 	"github.com/euc-ai/xugo/library/proofs/vector/vec_space"
 	"github.com/euc-ai/xugo/library/registry"
@@ -538,4 +540,41 @@ var SpanDecomposition = spanDecompositionThm{family.Add(registry.ProofEntry{
 					})),
 			))
 		}),
+})}
+
+// SubspaceComplementProjection — for any set S of sequences, there is a
+// padded symmetric idempotent n × n matrix projecting ℝⁿ onto the orthogonal
+// complement of S.
+var SubspaceComplementProjection = subspaceComplementProjectionThm{family.Add(registry.ProofEntry{
+	Name: "SubspaceComplementProjection",
+	Key:  "prop_ea2081049cc64198",
+	Reading: "No subspace or zero-tail hypothesis is asked of S: the pairing ⟪u, w⟫_n " +
+		"reads only the first n coordinates of w, and the orthogonal complement of S in ℝⁿ is " +
+		"the orthogonal complement of the finite-dimensional span of its truncated vectors. At " +
+		"n = 0 the zero matrix projects {0} onto itself; for empty S the identity matrix works.",
+	Deps: []registry.EntryLike{
+		SpanDecomposition,
+		DotIsSum,
+		module_dimension.FreeModuleDim,
+		module_dimension.SubmoduleDim,
+		module_dimension.FiniteDimensionalBasis,
+	},
+	Build: family.Card(Statement{
+		Binders: "∀n:num. ∀S:set(num → real).",
+		Conclusion: "∃R:(num → num → real). " +
+			"    (∀i j:num. n ≤ i ∨ n ≤ j ⇒ R(i, j) = &0) ∧ " +
+			"    (∀i j:num. R(i, j) = R(j, i)) ∧ " +
+			"    (∀i j:num. i < n ∧ j < n ⇒ Σ_{k<n} R(i, k) * R(k, j) = R(i, j)) ∧ " +
+			"    image(λu:(num → real). λi:num. COND(i < n, Σ_{j<n} R(i, j) * u(j), &0), " +
+			"        {u:(num → real) | vec⟨n⟩(u)}) = " +
+			"    {u:(num → real) | vec⟨n⟩(u) ∧ (∀w:(num → real). w ∈ S ⇒ ⟪u, w⟫_n = &0)}",
+	},
+		"Truncating each w ∈ S to its first n coordinates preserves ⟪u, w⟫_n and generates a subspace "+
+			"of ℝⁿ, which is finite-dimensional (module_dimension.FreeModuleDim, SubmoduleDim) and hence "+
+			"has a finite basis e₀, …, e_{k−1} (FiniteDimensionalBasis) spanning the same subspace with the "+
+			"same orthogonal complement S⊥. By SpanDecomposition every x ∈ ℝⁿ splits uniquely as y + z with "+
+			"y in that span and z ∈ S⊥. Uniqueness makes P(x) = z linear on ℝⁿ, idempotent, self-adjoint "+
+			"(⟪P(x), x'⟫_n = ⟪z, z'⟫_n = ⟪x, P(x')⟫_n), and surjective onto S⊥. Reading P on the standard "+
+			"basis gives the padded matrix R(i, j) = COND(i < n ∧ j < n, P(basis_vector(j))(i), &0); "+
+			"symmetry, idempotence and the image identity follow from those of P via DotIsSum."),
 })}

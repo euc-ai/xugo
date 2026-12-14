@@ -107,6 +107,7 @@ var GodementDegreeEvaluation = godementDegreeEvaluationThm{family.Add(registry.P
 			Simp(
 				Fwd(chain_complex.ComplexModuleDef),
 				Fwd(GodementComplexDef),
+				Fwd(cochain_complex.SupportedComplexDef),
 				Fwd(module_record.ModAddDef),
 				Fwd(module_record.ModSmulDef),
 				Fwd(chain_complex.ComplexAddDef),

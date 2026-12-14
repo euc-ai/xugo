@@ -55,6 +55,8 @@ them, and P = Q. So their number is 1 modulo p (Sylow III).
 | `ConjugateIsSylow` | A conjugate of a Sylow p-subgroup is a Sylow p-subgroup |
 | `PSubgroupInNormalSylow` | A normal Sylow p-subgroup of a finite group holds every p-subgroup |
 | `AbelianPrimaryPartSylow` | In a finite abelian group the p-primary part is the Sylow p-subgroup: each member of p-power order lies in the Sylow p-subgroup, which is normal, and the order of that subgroup, a power of p, kills its members |
+| `PrimaryFixedPointCount` | When the r-th iterate of an endomorphism of an abelian group has finitely many fixed points, those of ℓ-power order number the ℓ-part of their count: they are the Sylow ℓ-subgroup of the finite fixed-point subgroup. |
+| `PrimaryFixedPointTower` | If each point of ℓ-power order is fixed by a positive iterate, the positive iterates fix finitely many points, and for m > 0 and c the numbers of points fixed at the levels u·m·ℓ^j, u prime to ℓ, have ℓ-adic valuation c + d·j, then the points of ℓ-power order fixed at the levels m·ℓ^j number ℓ^(c + d·j) and exhaust the ℓ-primary part. |
 
 ## Sylow III: the number of Sylow subgroups
 

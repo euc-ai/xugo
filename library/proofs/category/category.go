@@ -41,6 +41,7 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/category/site/sheaf_cohomology_transport"
 	_ "github.com/euc-ai/xugo/library/proofs/category/site/site"
 	_ "github.com/euc-ai/xugo/library/proofs/category/site/site_isomorphism"
+	_ "github.com/euc-ai/xugo/library/proofs/category/site/site_kummer_cohomology"
 	_ "github.com/euc-ai/xugo/library/proofs/category/site/site_points"
 	_ "github.com/euc-ai/xugo/library/proofs/category/yoneda"
 )

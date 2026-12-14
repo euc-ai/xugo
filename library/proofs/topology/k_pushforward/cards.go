@@ -9,7 +9,7 @@ import (
 
 var PushforwardHomomorphism = pushforwardHomomorphismThm{family.Add(registry.ProofEntry{
 	Name: "PushforwardHomomorphism",
-	Key:  "prop_af158ed5466121e7",
+	Key:  "prop_b2551349c5eef8b8",
 	Deps: []registry.EntryLike{
 		k_thom.ThomHomomorphism,
 		k_compact_support.OpenExtensionHomomorphism,
@@ -18,7 +18,7 @@ var PushforwardHomomorphism = pushforwardHomomorphismThm{family.Add(registry.Pro
 	Build: family.Card(Statement{
 		Binders: "∀T:set(set(A)). " +
 			"∀S:set(set(B)). " +
-			"∀P:prod(num, A → num → num → complex). " +
+			"∀P:projection_bundle_ops(A). " +
 			"∀j:(A → B). " +
 			"∀h:(prod(A, num → complex) → B).",
 		Hypotheses: []string{
@@ -38,16 +38,15 @@ var PushforwardHomomorphism = pushforwardHomomorphismThm{family.Add(registry.Pro
 
 var TubeRestrictionIndependent = tubeRestrictionIndependentThm{family.Add(registry.ProofEntry{
 	Name: "TubeRestrictionIndependent",
-	Key:  "prop_45de71d659d7ac10",
+	Key:  "prop_bf4eb47eb813b301",
 	Deps: []registry.EntryLike{k_compact_support.OpenExtensionComposition, k_compact_support.Excision},
 	Build: family.Card(Statement{
 		Binders: "∀T:set(set(A)). " +
 			"∀S:set(set(B)). " +
-			"∀P:prod(num, A → num → num → complex). " +
+			"∀P:projection_bundle_ops(A). " +
 			"∀j:(A → B). " +
 			"∀h k:(prod(A, num → complex) → B). " +
-			"∀a:set(prod(prod(num, A → num → num → complex), " +
-			"            prod(prod(num, A → num → num → complex), A → num → num → complex))).",
+			"∀a:set(relative_triple(A)).",
 		Hypotheses: []string{
 			"is_topology(T)",
 			"locally_compact_space(T)",

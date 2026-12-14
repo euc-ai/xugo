@@ -1,24 +1,29 @@
 // smooth.go — smooth functions: the constants and the coordinates are
-// smooth, sums, products, reciprocals of a function without zeros, square
-// roots of a positive function and composites are smooth, and smoothness,
-// of a function and of a map alike, passes to subsets, across agreement on
-// an open set, and is decided near each point; it is kept by the partial
-// derivatives, and a smooth map is of class C¹. A linear map is smooth
-// with its own matrix for its Jacobian.
+// smooth; sums, finite sums, products, reciprocals of a function without
+// zeros and composites are smooth; smoothness, of a function and of a map
+// alike, passes to subsets, across agreement on an open set, and is decided
+// near each point; a smooth function or map is continuous on its set as a
+// subspace of ℝⁿ, and a map smooth on all of ℝᵐ is continuous outright;
+// smoothness is kept by the partial derivatives, and a smooth map is of class
+// C¹. A linear map is smooth, with its own matrix for its Jacobian. That the square root of a smooth positive function is smooth
+// is stated here as a card, its proof open.
 
 package vec_smooth
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/iterate/real/real_product"
+	"github.com/euc-ai/xugo/library/proofs/iterate/real/real_sum"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/real/real_derivative"
 	"github.com/euc-ai/xugo/library/proofs/real/real_pow"
+	"github.com/euc-ai/xugo/library/proofs/real/real_ring"
 	"github.com/euc-ai/xugo/library/proofs/real/real_rpow"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
+	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
 	"github.com/euc-ai/xugo/library/proofs/topology/continuous"
-	"github.com/euc-ai/xugo/library/proofs/vector/euclidean"
+	"github.com/euc-ai/xugo/library/proofs/topology/topological_space"
 	"github.com/euc-ai/xugo/library/proofs/vector/euclidean_topology"
 	"github.com/euc-ai/xugo/library/proofs/vector/matrix"
 	"github.com/euc-ai/xugo/library/proofs/vector/vec_derivative"
@@ -34,7 +39,7 @@ var SmoothConst = smoothConstThm{family.Add(registry.ProofEntry{
 	Reading: "U a set of n-vectors is load-bearing: " +
 		"every class asks continuity at the points of U in ℝⁿ.",
 	Build: family.Theorem(Statement{
-		Binders: "∀n:num. ∀U:((num → real) → bool). ∀c:real.",
+		Binders: "∀n:num. ∀U:set(num → real). ∀c:real.",
 		Hypotheses: []string{
 			"U ⊆ {u:num → real | vec⟨n⟩(u)}",
 		},
@@ -65,7 +70,7 @@ var SmoothCoordinate = smoothCoordinateThm{family.Add(registry.ProofEntry{
 	Reading: "Any i: for i ≥ n the coordinate is 0 on ℝⁿ, and still " +
 		"its partial derivatives along each coordinate j < n are e_j(i) = 0.",
 	Build: family.Theorem(Statement{
-		Binders: "∀n:num. ∀U:((num → real) → bool). ∀i:num.",
+		Binders: "∀n:num. ∀U:set(num → real). ∀i:num.",
 		Hypotheses: []string{
 			"U ⊆ {u:num → real | vec⟨n⟩(u)}",
 		},
@@ -153,13 +158,45 @@ var SmoothCoordinate = smoothCoordinateThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// SmoothCoordinateBlock — reading m consecutive coordinates starting at k
+// gives a smooth map into ℝᵐ on any set of n-vectors. Each coordinate is
+// smooth even when its index reaches the zero padding of the input.
+var SmoothCoordinateBlock = smoothCoordinateBlockThm{family.Add(registry.ProofEntry{
+	Name: "SmoothCoordinateBlock",
+	Key:  "prop_f8e5f54ca2068225",
+	Build: family.Theorem(Statement{
+		Binders:    "∀n k m:num. ∀U:set(num → real).",
+		Hypotheses: []string{"U ⊆ {x:num → real | vec⟨n⟩(x)}"},
+		Conclusion: "vec_smooth_map_on⟨n, m⟩(U, λx:(num → real). λi:num. COND(i < m, x(k + i), &0))",
+	},
+		func(a *Argument, n, k, m *Expr[Nat], U *Expr[Set[Fun[Nat, Real]]], vectors Fact) {
+			a.Do(
+				Simp(Fwd(SmoothMapOnDef)),
+				SplitConj(
+					Case(
+						"the block vanishes from m on",
+						Unfold(vec_space.VecDef),
+						ByArith()),
+					Case(
+						"each coordinate below m is a coordinate of the input",
+						Derive(func(b *Argument) {
+							b.FixAs[Nat]("i")
+							below := b.Assume()
+							b.Show(
+								"coordinate k + i is smooth on U",
+								Simp(Fwd(below)),
+								By(vectors, SmoothCoordinate))
+						}))))
+		}),
+})}
+
 // SmoothAdd — a sum of smooth functions is smooth: at every class, a sum
 // of functions of that class is of that class.
 var SmoothAdd = smoothAddThm{family.Add(registry.ProofEntry{
 	Name: "SmoothAdd",
 	Key:  "prop_e263c6e60ca2175f",
 	Build: family.Theorem(Statement{
-		Binders: "∀n:num. ∀U:((num → real) → bool). ∀g h:((num → real) → real).",
+		Binders: "∀n:num. ∀U:set(num → real). ∀g h:((num → real) → real).",
 		Hypotheses: []string{
 			"U ∈ euclidean_topology(n)",
 			"vec_smooth_on⟨n⟩(U, g)",
@@ -189,7 +226,7 @@ var SmoothMul = smoothMulThm{family.Add(registry.ProofEntry{
 	Name: "SmoothMul",
 	Key:  "prop_29027bc0bf7c978f",
 	Build: family.Theorem(Statement{
-		Binders: "∀n:num. ∀U:((num → real) → bool). ∀g h:((num → real) → real).",
+		Binders: "∀n:num. ∀U:set(num → real). ∀g h:((num → real) → real).",
 		Hypotheses: []string{
 			"U ∈ euclidean_topology(n)",
 			"vec_smooth_on⟨n⟩(U, g)",
@@ -220,7 +257,7 @@ var SmoothSub = smoothSubThm{family.Add(registry.ProofEntry{
 	Name: "SmoothSub",
 	Key:  "prop_31916d76ed1b90a5",
 	Build: family.Theorem(Statement{
-		Binders: "∀n:num. ∀U:((num → real) → bool). ∀g h:((num → real) → real).",
+		Binders: "∀n:num. ∀U:set(num → real). ∀g h:((num → real) → real).",
 		Hypotheses: []string{
 			"U ∈ euclidean_topology(n)",
 			"vec_smooth_on⟨n⟩(U, g)",
@@ -265,7 +302,7 @@ var SmoothSum = smoothSumThm{family.Add(registry.ProofEntry{
 	Name: "SmoothSum",
 	Key:  "prop_3df9cb4426958b75",
 	Build: family.Theorem(Statement{
-		Binders: "∀n:num. ∀U:((num → real) → bool). ∀N:num. ∀h:(num → (num → real) → real).",
+		Binders: "∀n:num. ∀U:set(num → real). ∀N:num. ∀h:(num → (num → real) → real).",
 		Hypotheses: []string{
 			"U ∈ euclidean_topology(n)",
 			"∀i:num. i < N ⇒ vec_smooth_on⟨n⟩(U, h(i))",
@@ -285,6 +322,89 @@ var SmoothSum = smoothSumThm{family.Add(registry.ProofEntry{
 				"at every class, each h(i), i < N, is of that class on U, and so is their sum",
 				Simp(Fwd(SmoothOnDef)),
 				By(ContinuouslyDifferentiableSum, isOpen, everyClass))
+		}),
+})}
+
+// SmoothSetSum — a sum of smooth functions over a finite index set is
+// smooth: enumerate s without repetition (num_segment.FiniteEnumeration),
+// reindex the sum by the enumeration (real_sum.Image), and SmoothSum applies
+// to the sum over the indices below card(s), each listed function being
+// smooth because its index lies in s.
+var SmoothSetSum = smoothSetSumThm{family.Add(registry.ProofEntry{
+	Name: "SmoothSetSum",
+	Key:  "prop_65ca6bbe54cca15a",
+	Build: family.Theorem(Statement{
+		Binders: "∀n:num. ∀U:set(num → real). ∀s:set(A). ∀h:(A → (num → real) → real).",
+		Hypotheses: []string{
+			"U ∈ euclidean_topology(n)",
+			"finite(s)",
+			"∀i:A. i ∈ s ⇒ vec_smooth_on⟨n⟩(U, h(i))",
+		},
+		Conclusion: "vec_smooth_on⟨n⟩(U, λx:(num → real). Σ_{i∈s} h(i)(x))",
+	},
+		func(
+			a *Argument,
+			n *Expr[Nat],
+			U *Expr[Set[Fun[Nat, Real]]],
+			s *Expr[Set[A]],
+			h *Arrow2[A, Fun[Nat, Real], Real],
+			openU, finiteS, smoothEach Fact,
+		) {
+			type point = Fun[Nat, Real]
+			e, enumeration := a.ObtainAs[Fun[Nat, A]](
+				"enumerate s without repetition",
+				"∃e:(num → A). "+
+					"    (∀k:num. k < card(s) ⇒ e(k) ∈ s) ∧ "+
+					"    (∀i:A. i ∈ s ⇒ ∃k:num. k < card(s) ∧ e(k) = i) ∧ "+
+					"    injective_on({k:num | k < card(s)}, e)",
+				By(finiteS, num_segment.FiniteEnumeration.At(s)),
+				Named("e"))
+			image := a.Have(
+				"the indices below card(s) enumerate exactly s",
+				"image(e, {k:num | k < card(s)}) = s",
+				BySets(enumeration))
+			reindexed := a.Have(
+				"the sum over s is the sum over its enumeration",
+				"∀x:(num → real). Σ_{i∈s} h(i)(x) = Σ_{k<card(s)} h(e(k))(x)",
+				Derive(func(b *Argument) {
+					b.FixAs[point]("x")
+					b.Show(
+						"reindex by the injective enumeration",
+						By(
+							enumeration,
+							image,
+							real_sum.Image.At(
+								b.TermAs[Set[Nat]]("{k:num | k < card(s)}"),
+								e,
+								b.TermAs[Fun[A, Real]]("λi:A. h(i)(x)")),
+							functions.ComposeApply))
+				}))
+			listed := a.Conjuncts(
+				enumeration,
+				"each listed index lies in s",
+				"the list reaches all of s",
+				"the list has no repetitions")[0]
+			smoothListed := a.Have(
+				"each listed function is smooth, its index lying in s",
+				"∀k:num. k < card(s) ⇒ vec_smooth_on⟨n⟩(U, h(e(k)))",
+				Derive(func(b *Argument) {
+					k := b.FixAs[Nat]("k")
+					below := b.Assume()
+					b.Show(
+						"e(k) lies in s",
+						By(below, listed.At(k), smoothEach.At(b.TermAs[A]("e(k)"))))
+				}))
+			a.Show(
+				"so the sum over the indices below card(s) is smooth, by SmoothSum",
+				Simp(Fwd(reindexed)),
+				By(
+					openU,
+					smoothListed,
+					SmoothSum.At(
+						n,
+						U,
+						a.TermAs[Nat]("card(s)"),
+						a.TermAs[Fun2[Nat, point, Real]]("λk:num. λx:(num → real). h(e(k))(x)"))))
 		}),
 })}
 
@@ -355,7 +475,7 @@ var SmoothCompose = smoothComposeThm{family.Add(registry.ProofEntry{
 	Key:  "prop_3c84e2731247a4bb",
 	Build: family.Theorem(Statement{
 		Binders: "∀n m:num. " +
-			"∀U V:((num → real) → bool). " +
+			"∀U V:set(num → real). " +
 			"∀f:((num → real) → num → real). " +
 			"∀g:((num → real) → real).",
 		Hypotheses: []string{
@@ -397,7 +517,7 @@ var SmoothMapCompose = smoothMapComposeThm{family.Add(registry.ProofEntry{
 	Name: "SmoothMapCompose",
 	Key:  "prop_6355dc251c9a8ef7",
 	Build: family.Theorem(Statement{
-		Binders: "∀n m k:num. ∀U V:((num → real) → bool). ∀f h:((num → real) → num → real).",
+		Binders: "∀n m k:num. ∀U V:set(num → real). ∀f h:((num → real) → num → real).",
 		Hypotheses: []string{
 			"U ∈ euclidean_topology(n)",
 			"V ∈ euclidean_topology(m)",
@@ -438,6 +558,63 @@ var SmoothMapCompose = smoothMapComposeThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// SmoothMapConcat — joining the coordinates of two smooth maps on the
+// same set gives a smooth map. Each coordinate comes from one of the
+// two maps, and the result vanishes beyond the two blocks.
+var SmoothMapConcat = smoothMapConcatThm{family.Add(registry.ProofEntry{
+	Name: "SmoothMapConcat",
+	Key:  "prop_fb40942b12cb9d40",
+	Build: family.Theorem(Statement{
+		Binders:    "∀k m n:num. ∀U:set(num → real). ∀F G:((num → real) → num → real).",
+		Hypotheses: []string{"vec_smooth_map_on⟨k, m⟩(U, F)", "vec_smooth_map_on⟨k, n⟩(U, G)"},
+		Conclusion: "vec_smooth_map_on⟨k, m + n⟩(U, " +
+			"    λx:(num → real). λi:num. COND(i < m, F(x, i), COND(i < m + n, G(x, i - m), &0)))",
+	},
+		func(
+			a *Argument,
+			k, m, n *Expr[Nat],
+			U *Expr[Set[Fun[Nat, Real]]],
+			F *VecFun[Real, DimK, DimM],
+			G *VecFun[Real, DimK, DimN],
+			smoothF, smoothG Fact,
+		) {
+			a.Do(
+				Simp(Fwd(SmoothMapOnDef)),
+				SplitConj(
+					Case(
+						"the values vanish from m + n on",
+						Unfold(vec_space.VecDef),
+						ByArith()),
+					Case(
+						"each coordinate in either block is smooth",
+						Derive(func(b *Argument) {
+							b.FixAs[Nat]("i")
+							inRange := b.Assume()
+							b.Cases(b.Term("i < m"))
+							b.When(
+								"the first block reads coordinate i of F",
+								func(c *Argument, below Fact) {
+									c.Show(
+										"this coordinate is smooth on U",
+										Simp(Fwd(below)),
+										By(below, smoothF, SmoothMapOnDef))
+								})
+							b.Otherwise(
+								"the second block reads coordinate i − m of G",
+								func(c *Argument, notBelow Fact) {
+									shifted := c.Have(
+										"the shifted index lies below n",
+										"i - m < n",
+										ByArith(notBelow, inRange))
+									c.Show(
+										"this coordinate is smooth on U",
+										Simp(Fwd(notBelow), Fwd(inRange)),
+										By(shifted, smoothG, SmoothMapOnDef))
+								})
+						}))))
+		}),
+})}
+
 // SmoothComposeReal — a function of one variable with derivatives of all
 // orders, applied to a smooth function, gives a smooth function: at every
 // class, D(0) after a function of that class is of that class
@@ -450,8 +627,8 @@ var SmoothComposeReal = smoothComposeRealThm{family.Add(registry.ProofEntry{
 		"read only at the points g(x). U open is load-bearing through the congruence the induction uses.",
 	Build: family.Theorem(Statement{
 		Binders: "∀n:num. " +
-			"∀U:((num → real) → bool). " +
-			"∀s:(real → bool). " +
+			"∀U:set(num → real). " +
+			"∀s:set(real). " +
 			"∀D:(num → real → real). " +
 			"∀g:((num → real) → real).",
 		Hypotheses: []string{
@@ -488,7 +665,7 @@ var SmoothReciprocal = smoothReciprocalThm{family.Add(registry.ProofEntry{
 	Name: "SmoothReciprocal",
 	Key:  "prop_286d0c015544b694",
 	Build: family.Theorem(Statement{
-		Binders: "∀n:num. ∀U:((num → real) → bool). ∀g:((num → real) → real).",
+		Binders: "∀n:num. ∀U:set(num → real). ∀g:((num → real) → real).",
 		Hypotheses: []string{
 			"U ∈ euclidean_topology(n)",
 			"vec_smooth_on⟨n⟩(U, g)",
@@ -564,7 +741,7 @@ var SmoothSqrt = smoothSqrtThm{family.Add(registry.ProofEntry{
 	Key:  "prop_5dd1734ae09c101b",
 	Deps: []registry.EntryLike{SmoothComposeReal, real_rpow.RpowDerivativeBase, real_rpow.RpowSqrt},
 	Build: family.Card(Statement{
-		Binders: "∀n:num. ∀U:((num → real) → bool). ∀g:((num → real) → real).",
+		Binders: "∀n:num. ∀U:set(num → real). ∀g:((num → real) → real).",
 		Hypotheses: []string{
 			"U ∈ euclidean_topology(n)",
 			"vec_smooth_on⟨n⟩(U, g)",
@@ -583,7 +760,7 @@ var SmoothSubset = smoothSubsetThm{family.Add(registry.ProofEntry{
 	Name: "SmoothSubset",
 	Key:  "prop_48f16ddf1e9078ac",
 	Build: family.Theorem(Statement{
-		Binders: "∀n:num. ∀U V:((num → real) → bool). ∀g:((num → real) → real).",
+		Binders: "∀n:num. ∀U V:set(num → real). ∀g:((num → real) → real).",
 		Hypotheses: []string{
 			"V ⊆ U",
 			"vec_smooth_on⟨n⟩(U, g)",
@@ -819,6 +996,148 @@ var VecSmoothMapLocal = vecSmoothMapLocalThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// SmoothOnContinuous — a function smooth on a set U is continuous on U as a
+// subspace of ℝⁿ: its class-0 clause is continuity in ℝⁿ at each point of U,
+// which passes to the subspace.
+var SmoothOnContinuous = smoothOnContinuousThm{family.Add(registry.ProofEntry{
+	Name: "SmoothOnContinuous",
+	Key:  "prop_5a9c403588a2263d",
+	Build: family.Theorem(Statement{
+		Binders:    "∀n:num. ∀U:set(num → real). ∀g:((num → real) → real).",
+		Hypotheses: []string{"vec_smooth_on⟨n⟩(U, g)"},
+		Conclusion: "continuous_map(subtopology(euclidean_topology(n), U), real_topology, g)",
+	}, func(
+		a *Argument,
+		n *Expr[Nat],
+		U *Expr[Set[Fun[Nat, Real]]],
+		g *Arrow[Fun[Nat, Real], Real],
+		smooth Fact,
+	) {
+		euclidean := a.TermAs[Set[Set[Fun[Nat, Real]]]]("euclidean_topology(n)")
+		reals := a.TermAs[Set[Set[Real]]]("real_topology")
+		class0 := a.Have(
+			"g is of class C⁰ on U",
+			"vec_continuously_differentiable_on⟨n⟩(U, 0, g)",
+			By(smooth, SmoothOnDef))
+		ambient := a.Have(
+			"so it is continuous in ℝⁿ at each point of U",
+			"∀x:(num → real). x ∈ U ⇒ continuous_map_at(euclidean_topology(n), real_topology, g, x)",
+			By(class0, ContinuouslyDifferentiableOnDef))
+		atPoints := a.Have(
+			"and continuous in the subspace at each of its points",
+			Statement{
+				Binders:    "∀x:(num → real).",
+				Hypotheses: []string{"x ∈ ⋃subtopology(euclidean_topology(n), U)"},
+				Conclusion: "continuous_map_at(subtopology(euclidean_topology(n), U), real_topology, g, x)",
+			},
+			Derive(func(b *Argument) {
+				x := b.FixAs[Fun[Nat, Real]]("x")
+				point := b.Assume()
+				inU := b.Have(
+					"x is a point of U",
+					"x ∈ U",
+					BySets(point, topological_space.SubtopologySpace.At(euclidean, U)))
+				b.Show(
+					"continuity at x in ℝⁿ passes to the subspace",
+					By(inU, ambient.At(x), continuous.FromSubtopologyAt.At(euclidean, reals, g, U, x)))
+			}))
+		a.Show(
+			"continuity at every point of the subspace, a topological space, is continuity on it",
+			By(
+				topological_space.SubtopologyTopology,
+				euclidean_topology.EuclideanTopology.At(n),
+				atPoints,
+				continuous.ContinuousIffAt.At(
+					a.TermAs[Set[Set[Fun[Nat, Real]]]]("subtopology(euclidean_topology(n), U)"),
+					reals,
+					g)))
+	}),
+})}
+
+// VecSmoothMapContinuous — a map smooth on a set U is continuous from U, with
+// the subspace topology it takes from ℝⁿ, into ℝᵐ: it takes the points of U
+// to m-vectors, and each of its coordinates, smooth on U, is continuous on the
+// subspace (SmoothOnContinuous), which is continuity into ℝᵐ read by
+// coordinates (euclidean_topology.ContinuousIffCoordinates).
+var VecSmoothMapContinuous = vecSmoothMapContinuousThm{family.Add(registry.ProofEntry{
+	Name: "VecSmoothMapContinuous",
+	Key:  "prop_108027fabc5affcb",
+	Build: family.Theorem(Statement{
+		Binders:    "∀n m:num. ∀U:set(num → real). ∀F:((num → real) → num → real).",
+		Hypotheses: []string{"vec_smooth_map_on⟨n, m⟩(U, F)"},
+		Conclusion: "continuous_map(subtopology(euclidean_topology(n), U), euclidean_topology(m), F)",
+	},
+		func(
+			a *Argument,
+			n, m *Expr[Nat],
+			U *Expr[Set[Fun[Nat, Real]]],
+			F *Arrow2[Fun[Nat, Real], Nat, Real],
+			smooth Fact,
+		) {
+			ambient := a.TermAs[Set[Set[Fun[Nat, Real]]]]("euclidean_topology(n)")
+			subspace := a.TermAs[Set[Set[Fun[Nat, Real]]]]("subtopology(euclidean_topology(n), U)")
+			parts := a.Conjuncts(
+				a.Unfolded(smooth, SmoothMapOnDef),
+				"F takes U into the m-vectors",
+				"each coordinate of F is smooth on U")
+			values := a.Have(
+				"the points of the subspace lie in U, so F takes them to m-vectors",
+				"∀x:(num → real). x ∈ ⋃subtopology(euclidean_topology(n), U) ⇒ vec⟨m⟩(F(x))",
+				BySets(parts[0], topological_space.SubtopologySpace.At(ambient, U)))
+			coordinates := a.Have(
+				"each coordinate of F, smooth on U, is continuous on the subspace",
+				Statement{
+					Binders:    "∀i:num.",
+					Hypotheses: []string{"i < m"},
+					Conclusion: "continuous_map(subtopology(euclidean_topology(n), U), " +
+						"    real_topology, " +
+						"    λy:(num → real). F(y, i))",
+				},
+				Derive(func(b *Argument) {
+					b.FixAs[Nat]("i")
+					below := b.Assume()
+					b.Show(
+						"a function smooth on U is continuous on the subspace",
+						By(
+							below,
+							parts[1],
+							SmoothOnContinuous.At(n, U, b.TermAs[Fun[Fun[Nat, Real], Real]]("λy:(num → real). F(y, i)"))))
+				}))
+			a.Show(
+				"a map with m-vector values and continuous coordinates is continuous into ℝᵐ",
+				By(
+					values,
+					coordinates,
+					euclidean_topology.EuclideanTopology.At(n),
+					topological_space.SubtopologyTopology.At(ambient, U),
+					euclidean_topology.ContinuousIffCoordinates.At(m, subspace, F)))
+		}),
+})}
+
+// SmoothMapContinuous — a map smooth on all of ℝᵐ is continuous from ℝᵐ to
+// ℝⁿ: it is continuous on the subspace ℝᵐ of itself
+// (VecSmoothMapContinuous), which is the whole space.
+var SmoothMapContinuous = smoothMapContinuousThm{family.Add(registry.ProofEntry{
+	Name: "SmoothMapContinuous",
+	Key:  "prop_828f265b879ad187",
+	Build: family.Theorem(Statement{
+		Binders: "∀m n:num. ∀F:((num → real) → num → real).",
+		Hypotheses: []string{
+			"vec_smooth_map_on⟨m, n⟩({x:num → real | vec⟨m⟩(x)}, F)",
+		},
+		Conclusion: "continuous_map(euclidean_topology(m), euclidean_topology(n), F)",
+	}, func(a *Argument, m, n *Expr[Nat], F *VecFun[Real, DimM, DimN], smooth Fact) {
+		a.Show(
+			"continuous on ℝᵐ as a subspace of itself",
+			By(
+				smooth,
+				VecSmoothMapContinuous.At(
+					a.TermAs[Set[Fun[Nat, Real]]]("{x:num → real | vec⟨m⟩(x)}"), F),
+				euclidean_topology.EuclideanSpace.At(m),
+				topological_space.SubtopologySelf.At(a.TermAs[Set[Set[Fun[Nat, Real]]]]("euclidean_topology(m)"))))
+	}),
+})}
+
 // SmoothPartial — the partial derivatives of a smooth function are smooth
 // and are its derivatives at every point: ContinuouslyDifferentiablePartial
 // at each class k + 1 of g.
@@ -901,23 +1220,112 @@ var VecSmoothMapClassOne = vecSmoothMapClassOneThm{family.Add(registry.ProofEntr
 		}),
 })}
 
+// LinearCoordinatePartial — a coordinate of a linear map has constant
+// partial derivatives, at every sequence c and not only at the n-vectors:
+// linearity holds on all sequences, so along e_j through c the i-th
+// coordinate of L is L(c)(i) + t·L(e_j)(i), whose increment from 0 to t is
+// exactly t·L(e_j)(i).
+var LinearCoordinatePartial = linearCoordinatePartialThm{family.Add(registry.ProofEntry{
+	Name: "LinearCoordinatePartial",
+	Key:  "prop_92f35cdf9d23d8ff",
+	Build: family.Theorem(Statement{
+		Binders: "∀L:((num → real) → num → real). ∀i j:num. ∀c:(num → real).",
+		Hypotheses: []string{
+			"vec_linear(L)",
+		},
+		Conclusion: "partial_derivative_at(λx:(num → real). L(x)(i), j, c, L(basis_vector(j))(i))",
+	},
+		func(
+			a *Argument,
+			L *Expr[Fun2[Fun[Nat, Real], Nat, Real]],
+			i, j *Expr[Nat],
+			c *Expr[Fun[Nat, Real]],
+			linear Fact,
+		) {
+			type point = Fun[Nat, Real]
+			direction := a.TermAs[point]("basis_vector(j)")
+			laws := a.Conjuncts(
+				a.Unfolded(linear, vec_space.VecLinearDef),
+				"L carries sums to sums",
+				"and scalar multiples to scalar multiples")
+			line := a.Have(
+				"along e_j through c the i-th coordinate of L moves by t·L(e_j)(i)",
+				"∀t:real. L(c + t • basis_vector(j))(i) = L(c)(i) + t * L(basis_vector(j))(i)",
+				Derive(func(b *Argument) {
+					t := b.FixAs[Real]("t")
+					b.Show(
+						"L(c + t·e_j) = L(c) + t • L(e_j), read at coordinate i",
+						laws[0].At(c, b.TermAs[point]("t • basis_vector(j)")).Rw(),
+						laws[1].At(t, direction).Rw(),
+						Simp(Fwd(vec_space.VecAddDef), Fwd(vec_space.VecScalarMulDef)),
+						Refl())
+				}))
+			increment := a.Have(
+				"given ε, every step s moves the i-th coordinate of L from c along e_j by exactly L(e_j)(i)·s",
+				Statement{
+					Binders: "∀ε:real.",
+					Hypotheses: []string{
+						"&0 < ε",
+					},
+					Conclusion: "∃δ:real. " +
+						"    &0 < δ ∧ " +
+						"    ∀s:real. " +
+						"        &0 < |s| ∧ |s| < δ ⇒ " +
+						"        |L(c + s • basis_vector(j))(i) - L(c)(i) - L(basis_vector(j))(i) * s| < ε * |s|",
+				},
+				Derive(func(b *Argument) {
+					b.FixAs[Real]("ε")
+					positive := b.Assume()
+					b.Take(b.TermAs[Real]("&1"))
+					b.Show(
+						"δ = 1 serves, the increment being exact",
+						SplitConj(
+							Case(
+								"1 is positive",
+								ByArith()),
+							Case(
+								"and the increment from 0 to s is exactly L(e_j)(i)·s",
+								Derive(func(c *Argument) {
+									s := c.FixAs[Real]("s")
+									step := c.Assume()
+									c.Show(
+										"so its distance from L(e_j)(i)·s is 0, below ε·|s|",
+										ByArith(line.At(s), positive, step))
+								}))))
+				}))
+			start := a.Have(
+				"the line through c along e_j passes c at 0",
+				"c + &0 • basis_vector(j) = c",
+				Funext(),
+				Unfold(vec_space.VecAddDef),
+				Unfold(vec_space.VecScalarMulDef),
+				ByArith())
+			a.Show(
+				"which is the derivative of t ↦ L(c + t·e_j)(i) at 0",
+				Simp(
+					Fwd(vec_derivative.PartialDerivativeAtDef),
+					Fwd(real_derivative.DerivativeIncrement),
+					Fwd(real_ring.SubRightZero)),
+				start.Rw(),
+				By(increment))
+		}),
+})}
+
 // LinearSmoothMap — a linear map of ℝⁿ into ℝᵐ is smooth, and its Jacobian
-// matrix at every point is its matrix.
+// matrix at every point is its matrix. By LinearCoordinatePartial the
+// partial derivative of each coordinate along j is the constant L(e_j)(i);
+// the coordinates are continuous, L being continuous on ℝⁿ
+// (euclidean_topology.LinearContinuous). So each coordinate below m is of
+// class k + 1 on U, its partial derivatives being constants, of class k, and
+// with it of class k, for every k; and the Jacobian entry (i, j) is
+// L(e_j)(i), which is matrix_of's, L(e_j) vanishing from coordinate m on.
 var LinearSmoothMap = linearSmoothMapThm{family.Add(registry.ProofEntry{
 	Name: "LinearSmoothMap",
 	Key:  "prop_2dff3a129ae7dd7",
 	Reading: "vec_linear is linearity on all sequences, so along every " +
 		"line L moves by a constant vector and no openness of U is needed.",
-	Deps: []registry.EntryLike{
-		SmoothMapOnDef,
-		JacobianMatrixDef,
-		SmoothConst,
-		PartialDerivativeValue,
-		matrix.MatrixOfDef,
-		euclidean.LinearBasisEstimate,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀n m:num. ∀U:((num → real) → bool). ∀L:((num → real) → num → real).",
+	Build: family.Theorem(Statement{
+		Binders: "∀n m:num. ∀U:set(num → real). ∀L:((num → real) → num → real).",
 		Hypotheses: []string{
 			"U ⊆ {u:num → real | vec⟨n⟩(u)}",
 			"vec_linear(L)",
@@ -926,8 +1334,144 @@ var LinearSmoothMap = linearSmoothMapThm{family.Add(registry.ProofEntry{
 		Conclusion: "vec_smooth_map_on⟨n, m⟩(U, L) ∧ " +
 			"∀x:(num → real). x ∈ U ⇒ vec_jacobian_matrix⟨n, m⟩(L, x) = matrix_of(n, L)",
 	},
-		"L(c + t·e_j)(i) = L(c)(i) + t·L(e_j)(i), so ∂ⱼ of the i-th coordinate is the constant "+
-			"L(e_j)(i) (SmoothConst, PartialDerivativeValue), which is matrix_of's entry, both "+
-			"being 0 for i ≥ m since L(e_j) is an m-vector; continuity from |L(y)(i) − L(x)(i)| = "+
-			"|L(y − x)(i)| bounded by a multiple of ‖y − x‖_n (euclidean.LinearBasisEstimate)"),
+		func(
+			a *Argument,
+			n, m *Expr[Nat],
+			U *Expr[Set[Fun[Nat, Real]]],
+			L *VecFun[Real, DimN, DimM],
+			inSpace, linear, maps Fact,
+		) {
+			type point = Fun[Nat, Real]
+			zero := a.TermAs[Real]("&0")
+			one := a.TermAs[Real]("&1")
+			space := a.TermAs[Set[Set[point]]]("euclidean_topology(n)")
+			reals := a.TermAs[Set[Set[Real]]]("real_topology")
+			derivative := a.Have(
+				"along e_j the i-th coordinate of L moves at the "+
+					"rate L(e_j)(i), its partial derivative at every point",
+				"∀i j:num. ∀x:(num → real). "+
+					"    partial_derivative_at(λy:(num → real). L(y)(i), j, x, L(basis_vector(j))(i))",
+				Derive(func(b *Argument) {
+					i := b.FixAs[Nat]("i")
+					j := b.FixAs[Nat]("j")
+					x := b.FixAs[point]("x")
+					b.Show(
+						"by LinearCoordinatePartial",
+						By(linear, LinearCoordinatePartial.At(L, i, j, x)))
+				}))
+			constant := a.Have(
+				"so ∂ⱼ of the i-th coordinate of L is the constant L(e_j)(i)",
+				"∀i j:num. "+
+					"    partial_derivative(λx:(num → real). L(x)(i), j) = (λx:(num → real). L(basis_vector(j))(i))",
+				Funext(),
+				By(derivative, PartialDerivativeValue))
+			continuity := a.Have(
+				"each coordinate below m is continuous at the points of U, L being continuous on ℝⁿ",
+				Statement{
+					Binders: "∀i:num.",
+					Hypotheses: []string{
+						"i < m",
+					},
+					Conclusion: "∀x:(num → real). " +
+						"    x ∈ U ⇒ continuous_map_at(euclidean_topology(n), real_topology, λy:(num → real). L(y)(i), x)",
+				},
+				Derive(func(b *Argument) {
+					b.FixAs[Nat]("i")
+					below := b.Assume()
+					b.FixAs[point]("x")
+					inU := b.Assume()
+					coordinate := b.TermAs[Fun[point, Real]]("λy:(num → real). L(y)(i)")
+					onSpace := b.Have(
+						"the i-th coordinate of L is continuous on ℝⁿ",
+						"continuous_map(euclidean_topology(n), real_topology, λy:(num → real). L(y)(i))",
+						By(
+							maps,
+							below,
+							linear,
+							euclidean_topology.LinearContinuous.At(n, m, L),
+							euclidean_topology.ContinuousIffCoordinates.At(m, space, L),
+							euclidean_topology.EuclideanTopology.At(n)))
+					xInSpace := b.Have(
+						"x is a point of ℝⁿ",
+						"x ∈ ⋃euclidean_topology(n)",
+						BySets(inU, inSpace, euclidean_topology.EuclideanSpace.At(n)))
+					b.Show(
+						"so it is continuous at x",
+						By(
+							xInSpace,
+							onSpace,
+							euclidean_topology.EuclideanTopology.At(n),
+							continuous.ContinuousIffAt.At(space, reals, coordinate)))
+				}))
+			classes := a.Have(
+				"so each coordinate below m is of every class on U",
+				"∀k i:num. i < m ⇒ vec_continuously_differentiable_on⟨n⟩(U, k, λx:(num → real). L(x)(i))",
+				Derive(func(b *Argument) {
+					k := b.FixAs[Nat]("k")
+					i := b.FixAs[Nat]("i")
+					below := b.Assume()
+					classSuc := b.Have(
+						"the coordinate is of class k + 1 on U: continuous, with its partial "+
+							"derivatives everywhere, each the constant L(e_j)(i), of class k",
+						"vec_continuously_differentiable_on⟨n⟩(U, suc(k), λx:(num → real). L(x)(i))",
+						Simp(Fwd(ContinuouslyDifferentiableOnDef)),
+						Simp(Fwd(constant)),
+						By(continuity.At(i), below, derivative, inSpace, At(ContinuouslyDifferentiableConst, n, U, k)))
+					b.Show(
+						"so it is of class k, k being at most k + 1",
+						ByArith(
+							classSuc,
+							ContinuouslyDifferentiableMono.At(
+								n, U, k, b.TermAs[Nat]("suc(k)"), b.TermAs[Fun[point, Real]]("λx:(num → real). L(x)(i)"))))
+				}))
+			smoothMap := a.Have(
+				"L carries U into ℝᵐ and its coordinates below m are smooth on U",
+				"vec_smooth_map_on⟨n, m⟩(U, L)",
+				Simp(Fwd(SmoothMapOnDef), Fwd(SmoothOnDef)),
+				SplitConj(
+					Case(
+						"L(x) is an m-vector for x ∈ U ⊆ ℝⁿ",
+						BySets(maps, inSpace)),
+					Case(
+						"each coordinate below m is of every class",
+						By(classes))))
+			jacobian := a.Have(
+				"the Jacobian entry (i, j) is L(e_j)(i) for i < m "+
+					"and j < n and 0 otherwise, which is matrix_of's entry",
+				"∀x:(num → real). vec_jacobian_matrix⟨n, m⟩(L, x) = matrix_of(n, L)",
+				Derive(func(b *Argument) {
+					b.FixAs[point]("x")
+					b.Do(Funext())
+					i := b.FixAs[Nat]("i")
+					j := b.FixAs[Nat]("j")
+					b.Do(Simp(Fwd(JacobianMatrixDef), Fwd(matrix.MatrixOfDef)))
+					b.Cases(b.Term("j < n"))
+					b.When(
+						"for j < n both entries are L(e_j)(i) below m, and from m on L(e_j), an m-vector, vanishes",
+						func(c *Argument, below Fact) {
+							column := c.Have(
+								"L(e_j) vanishes from coordinate m on",
+								"∀i:num. m ≤ i ⇒ L(basis_vector(j))(i) = &0",
+								By(
+									maps.At(c.TermAs[point]("basis_vector(j)")),
+									below,
+									vec_space.VecBasisVector.At(zero, one, n, j),
+									vec_space.VecDef.At(zero, c.VecAs[Real, DimM]("L(basis_vector(j))"))))
+							c.Show(
+								"the two conditionals agree",
+								constant.At(i, j).Rw(),
+								ByArith(column.At(i), below))
+						})
+					b.Otherwise(
+						"for j ≥ n both entries are 0",
+						func(c *Argument, notBelow Fact) {
+							c.Show(
+								"both conditionals take their else branch",
+								ByArith(notBelow))
+						})
+				}))
+			a.Show(
+				"so L is a smooth map whose Jacobian is its matrix",
+				By(smoothMap, jacobian))
+		}),
 })}

@@ -1,5 +1,6 @@
-// Canonical atlases on Euclidean open sets, open submanifolds and
-// products. Product coordinates concatenate two finite blocks.
+// Canonical manifold records on Euclidean spaces, Euclidean open sets,
+// open submanifolds and products. Product coordinates concatenate two
+// finite blocks.
 
 package smooth_manifold
 
@@ -14,49 +15,79 @@ var EuclideanAtlasDef = euclideanAtlasDefThm{family.Define(registry.DefEntry{
 	Equations: []string{"∀U:set(num → real). euclidean_atlas(U) = {(U, identity_map)}"},
 })}
 
-// OpenAtlasDef — all compatible charts whose domains lie in U.
-var OpenAtlasDef = openAtlasDefThm{family.Define(registry.DefEntry{
-	Name:  "OpenAtlasDef",
-	Key:   "prop_4971e452a2303235",
-	Const: "open_submanifold_atlas",
-	Type: "num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
-		"set(A) → " +
-		"set(prod(set(A), A → num → real))",
-	Dim:  "n",
-	Deps: []registry.EntryLike{CompatibleChartDef},
+// EuclideanManifoldDef — R^n with its Euclidean topology and identity chart.
+var EuclideanManifoldDef = euclideanManifoldDefThm{family.Define(registry.DefEntry{
+	Name:  "EuclideanManifoldDef",
+	Key:   "prop_c434b6630edbc460",
+	Const: "euclidean_manifold",
+	Type:  "num → manifold_ops(num → real)",
+	Deps:  []registry.EntryLike{EuclideanAtlasDef, ManifoldOpsData.Inj},
 	Equations: []string{
-		"∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)). ∀U:set(A). " +
-			"    open_submanifold_atlas⟨n⟩(T, 𝒜, U) = " +
-			"    {c:prod(set(A), A → num → real) | compatible_chart⟨n⟩(T, 𝒜, c) ∧ fst(c) ⊆ U}",
+		"∀n:num. " +
+			"    euclidean_manifold(n) = " +
+			"    mk_manifold(n, euclidean_topology(n), euclidean_atlas({x:(num → real) | vec⟨n⟩(&0, x)}))",
 	},
 })}
 
-// ProductAtlasDef — chart pairs with n source coordinates followed
-// by m target coordinates and a zero tail after n+m.
-var ProductAtlasDef = productAtlasDefThm{family.Define(registry.DefEntry{
-	Name:  "ProductAtlasDef",
-	Key:   "prop_6f9b948ad4ee72d7",
-	Const: "smooth_product_atlas",
-	Type: "num → " +
-		"num → " +
-		"set(prod(set(A), A → num → real)) → " +
-		"set(prod(set(B), B → num → real)) → " +
-		"set(prod(set(prod(A, B)), prod(A, B) → num → real))",
-	Reading: "The suffix holds the two factor dimensions; the resulting chart has dimension n+m. " +
-		"The shifted index i-n is read only in the second block. Both factor dimensions may be zero.",
-	Dimensions: []string{"n", "m"},
+// EuclideanOpenManifoldDef — an open subset U of R^n with the identity chart.
+var EuclideanOpenManifoldDef = euclideanOpenManifoldDefThm{family.Define(registry.DefEntry{
+	Name:  "EuclideanOpenManifoldDef",
+	Key:   "prop_270e36e40914ac22",
+	Const: "euclidean_open_manifold",
+	Type:  "num → set(num → real) → manifold_ops(num → real)",
+	Deps:  []registry.EntryLike{EuclideanAtlasDef, ManifoldOpsData.Inj},
 	Equations: []string{
-		"∀n m:num. ∀𝒜:set(prod(set(A), A → num → real)). ∀ℬ:set(prod(set(B), B → num → real)). " +
-			"    smooth_product_atlas⟨n, m⟩(𝒜, ℬ) = " +
-			"    {e:prod(set(prod(A, B)), prod(A, B) → num → real) | " +
-			"        ∃c:prod(set(A), A → num → real). ∃d:prod(set(B), B → num → real). " +
-			"            c ∈ 𝒜 ∧ " +
-			"            d ∈ ℬ ∧ " +
-			"            e = " +
-			"            (set_cross(fst(c), fst(d)), " +
-			"                λp:prod(A, B). λi:num. " +
-			"                    COND(i < n, snd(c)(fst(p), i), COND(i < n + m, snd(d)(snd(p), i - n), &0)))}",
+		"∀n:num. ∀U:set(num → real). " +
+			"    euclidean_open_manifold(n, U) = " +
+			"    mk_manifold(n, subtopology(euclidean_topology(n), U), euclidean_atlas(U))",
+	},
+})}
+
+// OpenSubmanifoldDef — the open submanifold on U carrying all compatible
+// charts whose domains lie in U.
+var OpenSubmanifoldDef = openSubmanifoldDefThm{family.Define(registry.DefEntry{
+	Name:  "OpenSubmanifoldDef",
+	Key:   "prop_b07677fac65506b0",
+	Const: "open_submanifold",
+	Type:  "manifold_ops(A) → set(A) → manifold_ops(A)",
+	Deps: []registry.EntryLike{
+		CompatibleChartDef,
+		ManifoldOpsData.Fields[0],
+		ManifoldOpsData.Fields[1],
+	},
+	Equations: []string{
+		"∀M:manifold_ops(A). ∀U:set(A). " +
+			"    open_submanifold(M, U) = " +
+			"    mk_manifold(M.dim, " +
+			"        subtopology(M.topology, U), " +
+			"        {c:prod(set(A), A → num → real) | compatible_chart(M, c) ∧ fst(c) ⊆ U})",
+	},
+})}
+
+// ProductManifoldDef — the product manifold, carrying the products of an atlas
+// chart of M and an atlas chart of N: the first block of a point's coordinates
+// holds the M-chart's coordinates, the second block the N-chart's, and the
+// rest are 0.
+var ProductManifoldDef = productManifoldDefThm{family.Define(registry.DefEntry{
+	Name:  "ProductManifoldDef",
+	Key:   "prop_6ace41dcadded812",
+	Const: "product_manifold",
+	Type:  "manifold_ops(A) → manifold_ops(B) → manifold_ops(prod(A, B))",
+	Reading: "The product dimension is M.dim + N.dim. A product chart's first block of coordinates " +
+		"is the M-chart's and its second block the N-chart's, the shifted index i - M.dim read only " +
+		"there; its coordinates from M.dim + N.dim on are 0. Either factor dimension may be zero.",
+	Deps: []registry.EntryLike{
+		ManifoldOpsData.Fields[0],
+		ManifoldOpsData.Fields[1],
+		ManifoldOpsData.Fields[2],
+	},
+	Equations: []string{
+		"∀M:manifold_ops(A). ∀N:manifold_ops(B). " +
+			"    product_manifold(M, N) = " +
+			"    mk_manifold(M.dim + N.dim, " +
+			"        product_topology(M.topology, N.topology), " +
+			"        {e:prod(set(prod(A, B)), prod(A, B) → num → real) | " +
+			"            ∃c:prod(set(A), A → num → real). ∃d:prod(set(B), B → num → real). " +
+			"                c ∈ M.atlas ∧ d ∈ N.atlas ∧ e = «product chart»(M, N, c, d)})",
 	},
 })}

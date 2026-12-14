@@ -2,32 +2,26 @@ package sheaf_cech_comparison
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/cochain_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/cohomology_long_exact"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/category/site/cech/cech_complex"
+	"github.com/euc-ai/xugo/library/proofs/category/site/cech/first_cech_sequence"
 	"github.com/euc-ai/xugo/library/proofs/category/site/godement/godement_germ_families"
-	"github.com/euc-ai/xugo/library/proofs/category/site/sheaf_cohomology"
 	"github.com/euc-ai/xugo/library/proofs/category/site/site"
-	"github.com/euc-ai/xugo/library/proofs/category/site/site_points"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
-// cartanRowOnto — on a site with decomposable coverage and conservative
-// points, a short exact sequence of sheaves 0 → F → G → H → 0 whose left sheaf
-// is Čech-acyclic is onto on sections over every object: the first Godement
-// cohomology of F vanishes, so the long exact sequence makes the degree-zero
-// map onto, and degree zero is the sections.
+// cartanRowOnto — if the kernel of a short exact sequence of sheaves is
+// Čech-acyclic, the projection is onto on sections. Degree one on covers
+// of the given object suffices to correct and glue local lifts.
 var cartanRowOnto = cartanRowOntoThm{family.Add(registry.ProofEntry{
-	Name: "cartanRowOnto", Key: "prop_4dcd03f6508edd78",
+	Name: "cartanRowOnto",
+	Key:  "prop_1eb3c5741f5cb9c",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:ring_ops(B). " +
 			"∀C:category_ops(A, M). " +
 			"∀J:(A → set(set(M))). " +
-			"∀X:set(I). " +
-			"∀P:(I → A → set(Z)). " +
-			"∀a:(I → M → Z → Z). " +
 			"∀F:(A → module_ops(B, D)). " +
 			"∀res:(M → D → D). " +
 			"∀G:(A → module_ops(B, E)). " +
@@ -38,30 +32,20 @@ var cartanRowOnto = cartanRowOntoThm{family.Add(registry.ProofEntry{
 			"∀p:(A → E → H). " +
 			"∀U:A.",
 		Hypotheses: []string{
-			"decomposable_coverage(C, J)",
-			"conservative_points(C, J, X, P, a)",
+			"coverage(C, J)",
 			"site_short_exact(R, C, J, F, res, G, rest, H, rH, i, p)",
 			"cech_acyclic(R, C, J, F, res)",
 			"U ∈ C.objects",
 		},
 		Conclusion: "image(p(U), G(U).carrier) = H(U).carrier",
 		Abbrev: Abbrev{
-			{Name: "Q0", Text: "λU:A. godement_complex(R, C, X, P, a, F, res, U)"},
-			{Name: "Q1", Text: "λU:A. godement_complex(R, C, X, P, a, G, rest, U)"},
-			{Name: "Q2", Text: "λU:A. godement_complex(R, C, X, P, a, H, rH, U)"},
-			{Name: "qi", Text: "λU:A. λn:num. godement_complex_map(R, C, X, P, a, G, rest, U, i)"},
-			{Name: "qp", Text: "λU:A. λn:num. godement_complex_map(R, C, X, P, a, H, rH, U, p)"},
-			{Name: "cmp1", Text: "λU:A. godement_section_class(R, C, X, P, a, G, rest, U)"},
-			{Name: "cmp2", Text: "λU:A. godement_section_class(R, C, X, P, a, H, rH, U)"},
+			{Name: "Q", Text: "site_cech_complex(R, C, F, res)"},
 		},
 	}, func(
 		b *Argument,
 		R *Expr[RingOps[B]],
 		C *Expr[CategoryOps[A, M]],
 		J *Arrow2[A, Set[M], Bool],
-		X *Expr[Set[I]],
-		P *Expr[Fun3[I, A, Z, Bool]],
-		a *Expr[Fun3[I, M, Z, Z]],
 		F *Arrow[A, ModuleOps[B, D]],
 		res *Arrow2[M, D, D],
 		G *Arrow[A, ModuleOps[B, E]],
@@ -71,103 +55,26 @@ var cartanRowOnto = cartanRowOntoThm{family.Add(registry.ProofEntry{
 		i *Arrow2[A, D, E],
 		p *Arrow2[A, E, site.H],
 		U *Expr[A],
-		given Fact,
+		coverage, short, acyclic, object Fact,
 	) {
-		type Q1 = leraySheafCochain[E]
-		type Q2 = leraySheafCochain[site.H]
-		h := b.Conjuncts(
-			given,
-			"decomposable coverage",
-			"conservative points",
-			"the short exact row",
-			"Čech acyclicity on the left",
-			"the object")
-		eachPoint := site_points.ConservativePointsArePoints.Read(h[1]).AsFact()
-		cover := cech_complex.DecomposableCoverageCoverage.Read(h[0])
-		firstSheaf := site.ShortExactSubSheaf.Read(h[2])
-		middleSheaf := site.ShortExactSheaf.Read(h[2])
-		lastSheaf := site.ShortExactQuotientSheaf.Read(h[2])
-		projection := site.ShortExactProjection.Read(h[2])
-		object := h[4]
-		q1, q2 :=
-			b.TermAs[chain_complex.ComplexOps[B, Q1]]("«Q1»(U)"),
-			b.TermAs[chain_complex.ComplexOps[B, Q2]]("«Q2»(U)")
-		cmp1, cmp2 := b.TermAs[Fun[E, Set[Q1]]]("«cmp1»(U)"), b.TermAs[Fun[site.H, Set[Q2]]]("«cmp2»(U)")
-		section := b.TermAs[Fun[E, site.H]]("p(U)")
-		exact := b.Have(
-			"the Godement resolutions give a short exact row of section complexes",
-			"short_exact_cochain_complexes(R,«Q0»(U),«Q1»(U),«Q2»(U),«qi»(U),«qp»(U))",
-			By(
-				cover,
-				eachPoint,
-				h[2],
-				object,
-				At(sheaf_cohomology.SheafCohomologyLongExact, R, C, J, X, P, a, F, res, G, rest, H, rH, i, p, U)))
-		firstVanishes := b.Have(
-			"the left sheaf has no first cohomology",
-			"cocycles(«Q0»(U),1)=coboundaries(«Q0»(U),1)",
-			By(h[0], h[1], firstSheaf, h[3], object, At(cechAcyclicFirstExact, R, C, J, X, P, a, F, res, U)))
-		classesOnto := b.Have(
-			"so the projection is onto the degree-zero classes of the last complex",
-			"image(cohomology_map(«Q2»(U),«qp»(U),0),cohomology_module(«Q1»(U),0).carrier)=cohomology_module( "+
-				"    «Q2»(U),0).carrier",
-			By(
-				firstVanishes,
-				cochain_complex.CohomologyClassCarrier.At(q1, b.TermAs[Nat]("0")),
-				cochain_complex.CohomologyClassCarrier.At(q2, b.TermAs[Nat]("0")),
-				cohomology_long_exact.CohomologyProjectionOnto.Read(exact).At(b.TermAs[Nat]("0"))))
-		linear := b.Have(
-			"the section projection is linear",
-			"module_homomorphism(R,G(U),H(U),p(U))",
-			By(object, site.SheafMapLinear.Read(projection).AsFact().At(U)))
-		degreeZeroMiddle := b.Have(
-			"degree zero of the middle complex identifies with its sections",
-			"module_isomorphism(R,G(U),cohomology_module(«Q1»(U),0),«cmp1»(U))",
-			By(
-				cover,
-				h[1],
-				middleSheaf,
-				object,
-				At(sheaf_cohomology.GodementZeroSections, R, C, J, X, P, a, G, rest, U)))
-		degreeZeroLast := b.Have(
-			"degree zero of the last complex identifies with its sections",
-			"module_isomorphism(R,H(U),cohomology_module(«Q2»(U),0),«cmp2»(U))",
-			By(
-				cover,
-				h[1],
-				lastSheaf,
-				object,
-				At(sheaf_cohomology.GodementZeroSections, R, C, J, X, P, a, H, rH, U)))
-		square := b.Have(
-			"the induced degree-zero map identifies with the section projection",
-			"∀s:E. s∈G(U).carrier ⇒ «cmp2»(U,p(U,s))=cohomology_map(«Q2»(U),«qp»(U),0,«cmp1»(U,s))",
-			By(
-				cover,
-				h[1],
-				middleSheaf,
-				lastSheaf,
-				projection,
-				object,
-				At(sheaf_cohomology.GodementZeroSectionsNaturality, R, C, J, X, P, a, G, rest, H, rH, p, U)))
+		vanishing := b.Unfolded(acyclic, godement_germ_families.CechAcyclicDef)
+		first := b.Have(
+			"the kernel has vanishing first Čech cohomology on every cover of U",
+			"∀S:set(M). S ∈ J(U) ⇒ cocycles(«Q»(S), 1) = coboundaries(«Q»(S), 1)",
+			Derive(func(c *Argument) {
+				S := c.FixAs[Set[M]]("S")
+				c.Show(
+					"apply acyclicity in degree one",
+					By(object, c.Assume(), vanishing.At(U, S, c.Ctx().Nat(1))))
+			}))
 		b.Show(
-			"the section projection is onto, as its degree-zero classes are",
+			"each quotient section lifts over U",
 			By(
-				linear,
-				degreeZeroMiddle,
-				degreeZeroLast,
-				square,
-				classesOnto,
-				At(
-					module_homomorphism.OntoAcrossIsomorphisms,
-					R,
-					G.Apply(U),
-					H.Apply(U),
-					b.Term("cohomology_module(«Q1»(U),0)"),
-					b.Term("cohomology_module(«Q2»(U),0)"),
-					section,
-					b.Term("cohomology_map(«Q2»(U),«qp»(U),0)"),
-					cmp1,
-					cmp2)))
+				coverage,
+				short,
+				object,
+				first,
+				first_cech_sequence.CechFirstVanishingSectionsOnto.At(R, C, J, F, res, G, rest, H, rH, i, p, U)))
 	}),
 })}
 
@@ -312,7 +219,9 @@ var cartanCechRowStep = cartanCechRowStepThm{family.Add(registry.ProofEntry{
 						positive,
 						middleAcyclic.At(U, S, m),
 						leftAcyclic.At(U, S, c.TermAs[Nat]("m+1")),
-						cohomology_long_exact.CoconnectingVanishing.Read(exact).At(m)))
+						c.Unfolded(
+							cohomology_long_exact.CoconnectingVanishing.Read(exact).At(m),
+							cochain_complex.CochainExactAtDef)))
 			}))
 	}),
 })}

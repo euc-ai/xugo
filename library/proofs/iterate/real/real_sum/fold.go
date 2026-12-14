@@ -128,6 +128,32 @@ var BelowClauses = belowClausesThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// SumBelowPeelFirst — a sum over the numbers below k + 1 is its first term
+// plus the sum of the others, counted from 0 again: by induction on k, the
+// last term peeled off both sides.
+var SumBelowPeelFirst = sumBelowPeelFirstThm{family.Add(registry.ProofEntry{
+	Name: "SumBelowPeelFirst",
+	Key:  "prop_533f1e8dc3540629",
+	Build: family.Theorem(
+		"∀k:num. ∀f:(num → real). Σ_{i<k + 1} f(i) = f(0) + Σ_{i<k} f(i + 1)",
+		func(a *Argument, k *Expr[Nat]) {
+			a.Induct(k)
+			a.Base(
+				"below 1 the sum is the one term f(0)",
+				Simp(Rev(nat_arith.Add1), Fwd(BelowClauses)),
+				ByArith())
+			a.Step(
+				"the last term peeled off both sides of the hypothesis at k",
+				func(b *Argument, ih Fact) {
+					peeled := b.Simplified(ih, Rev(nat_arith.Add1), Fwd(BelowClauses))
+					b.Show(
+						"the sums below k + 2 and k + 1 differ by their last terms",
+						Simp(Rev(nat_arith.Add1), Fwd(BelowClauses)),
+						ByArith(peeled))
+				})
+		}),
+})}
+
 // Congruence — a sum sees the summand only on the index set, so two
 // summands agreeing there give the same sum.
 var Congruence = congruenceThm{family.Add(registry.ProofEntry{

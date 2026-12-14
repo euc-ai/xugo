@@ -1045,37 +1045,6 @@ func (th mulNegNegOnReading[Car0]) At[Type0 TypePhantom](x, y *Member[Type0, Car
 	return WithMembers(th.fact.At(x, y), x, y)
 }
 
-type mulOntoSubringIffThm struct{ entry *registry.ProofEntry }
-
-func (th mulOntoSubringIffThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th mulOntoSubringIffThm) DepName() string { return th.entry.Name }
-
-func (th mulOntoSubringIffThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th mulOntoSubringIffThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th mulOntoSubringIffThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], S Typed[Set[Type0]], u Typed[Type0]) Fact {
-	return th.Inst[Type0]().At(R, S, u)
-}
-
-type mulOntoSubringIffReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th mulOntoSubringIffReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th mulOntoSubringIffThm) Read[S interface {
-	proof.StructurePhantom
-	CommRingStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) mulOntoSubringIffReading[Car0] {
-	return mulOntoSubringIffReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th mulOntoSubringIffReading[Car0]) At[Type0 TypePhantom](S Typed[Set[Type0]], u *Member[Type0, Car0]) proof.PremiseGroup {
-	return WithMembers(th.fact.At(S, u), u)
-}
-
 type mulRightNegThm struct{ entry *registry.ProofEntry }
 
 func (th mulRightNegThm) Entry() *registry.ProofEntry { return th.entry }

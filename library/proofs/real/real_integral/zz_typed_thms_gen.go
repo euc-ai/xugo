@@ -529,6 +529,30 @@ func (th increasingSumBracketThm) At(f Typed[Fun[Real, Real]], a, b, δ Typed[Re
 	return At(th.entry, f, a, b, δ, n, p, t)
 }
 
+type incrementIntegralThm struct{ entry *registry.ProofEntry }
+
+func (th incrementIntegralThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th incrementIntegralThm) DepName() string { return th.entry.Name }
+
+func (th incrementIntegralThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th incrementIntegralThm) At(F, f Typed[Fun[Real, Real]], a, b Typed[Real]) Fact {
+	return At(th.entry, F, f, a, b)
+}
+
+type incrementIntegralReading struct{ fact Fact }
+
+func (th incrementIntegralReading) AsFact() Fact { return th.fact }
+
+func (th incrementIntegralThm) Read(instance any) incrementIntegralReading {
+	return incrementIntegralReading{fact: Read(th.entry, instance)}
+}
+
+func (th incrementIntegralReading) At(F, f Typed[Fun[Real, Real]]) Fact {
+	return th.fact.At(F, f)
+}
+
 type integrableBoundedThm struct{ entry *registry.ProofEntry }
 
 func (th integrableBoundedThm) Entry() *registry.ProofEntry { return th.entry }
@@ -763,6 +787,30 @@ func (th integralDerivativeThm) Read(instance any) integralDerivativeReading {
 
 func (th integralDerivativeReading) At(f Typed[Fun[Real, Real]], b Typed[Real]) Fact {
 	return th.fact.At(f, b)
+}
+
+type integralOverPointThm struct{ entry *registry.ProofEntry }
+
+func (th integralOverPointThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th integralOverPointThm) DepName() string { return th.entry.Name }
+
+func (th integralOverPointThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th integralOverPointThm) At(f Typed[Fun[Real, Real]], a Typed[Real]) Fact {
+	return At(th.entry, f, a)
+}
+
+type integralReflectionThm struct{ entry *registry.ProofEntry }
+
+func (th integralReflectionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th integralReflectionThm) DepName() string { return th.entry.Name }
+
+func (th integralReflectionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th integralReflectionThm) At(f Typed[Fun[Real, Real]], a Typed[Real]) Fact {
+	return At(th.entry, f, a)
 }
 
 type integralReverseThm struct{ entry *registry.ProofEntry }
@@ -1207,6 +1255,30 @@ func (th riemannSumsCloseThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th riemannSumsCloseThm) At(f, g Typed[Fun[Real, Real]], a, b, η Typed[Real], n Typed[Nat], p, t Typed[Fun[Nat, Real]]) Fact {
 	return At(th.entry, f, g, a, b, η, n, p, t)
+}
+
+type subintervalHasIntegralThm struct{ entry *registry.ProofEntry }
+
+func (th subintervalHasIntegralThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th subintervalHasIntegralThm) DepName() string { return th.entry.Name }
+
+func (th subintervalHasIntegralThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th subintervalHasIntegralThm) At(f Typed[Fun[Real, Real]], l, r, a, b Typed[Real]) Fact {
+	return At(th.entry, f, l, r, a, b)
+}
+
+type subintervalHasIntegralReading struct{ fact Fact }
+
+func (th subintervalHasIntegralReading) AsFact() Fact { return th.fact }
+
+func (th subintervalHasIntegralThm) Read(instance any) subintervalHasIntegralReading {
+	return subintervalHasIntegralReading{fact: Read(th.entry, instance)}
+}
+
+func (th subintervalHasIntegralReading) At(f Typed[Fun[Real, Real]], r, b Typed[Real]) Fact {
+	return th.fact.At(f, r, b)
 }
 
 type uniformFinePartitionThm struct{ entry *registry.ProofEntry }

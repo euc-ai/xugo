@@ -183,6 +183,34 @@ func (th lerayAcyclicCoverReading) At[Type0, Type1, Type2, Type3, Type4, Type5 T
 	return WithMembers(th.fact.At(R, X, P, a, F, res, U, S, p), U)
 }
 
+type lerayComparisonCoefficientsThm struct{ entry *registry.ProofEntry }
+
+func (th lerayComparisonCoefficientsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th lerayComparisonCoefficientsThm) DepName() string { return th.entry.Name }
+
+func (th lerayComparisonCoefficientsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th lerayComparisonCoefficientsThm) Inst(bindB, bindA, bindM, bindI, bindZ, bindD, bindE TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD, bindE)
+}
+
+func (th lerayComparisonCoefficientsThm) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U Typed[Type1], S Typed[Set[Type2]], G Typed[Fun[Type1, ModuleOps[Type0, Type6]]], res_ Typed[Fun2[Type2, Type6, Type6]], φ Typed[Fun2[Type1, Type5, Type6]], k Typed[Nat], c Typed[Set[Fun[Prod[Nat, Fun[Nat, Prod[Type2, Type2]]], Type5]]]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5](), TypeBinder.BindE[Type6]()).At(R, C, J, X, P, a, F, res, U, S, G, res_, φ, k, c)
+}
+
+type lerayComparisonCoefficientsReading struct{ fact Fact }
+
+func (th lerayComparisonCoefficientsReading) AsFact() Fact { return th.fact }
+
+func (th lerayComparisonCoefficientsThm) Read(instance any) lerayComparisonCoefficientsReading {
+	return lerayComparisonCoefficientsReading{fact: Read(th.entry, instance)}
+}
+
+func (th lerayComparisonCoefficientsReading) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U *Member[Type1, on.Any], S Typed[Set[Type2]], G Typed[Fun[Type1, ModuleOps[Type0, Type6]]], res_ Typed[Fun2[Type2, Type6, Type6]], φ Typed[Fun2[Type1, Type5, Type6]], k Typed[Nat], c Typed[Set[Fun[Prod[Nat, Fun[Nat, Prod[Type2, Type2]]], Type5]]]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(R, X, P, a, F, res, U, S, G, res_, φ, k, c), U)
+}
+
 type lerayComparisonDefThm struct{ entry *registry.ProofEntry }
 
 func (th lerayComparisonDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -211,12 +239,12 @@ func (th lerayComparisonRefinementThm) DepName() string { return th.entry.Name }
 
 func (th lerayComparisonRefinementThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lerayComparisonRefinementThm) Inst(bindB, bindA, bindM, bindI, bindZ, bindD, bindE TypeBinding) Fact {
-	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD, bindE)
+func (th lerayComparisonRefinementThm) Inst(bindB, bindA, bindM, bindI, bindZ, bindD TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD)
 }
 
-func (th lerayComparisonRefinementThm) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U Typed[Type1], S Typed[Set[Type2]], k Typed[Nat], c Typed[Set[Fun[Prod[Nat, Fun[Nat, Prod[Type2, Type2]]], Type5]]]) Fact {
-	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5](), TypeBinder.BindE[Type6]()).At(R, C, J, X, P, a, F, res, U, S, k, c)
+func (th lerayComparisonRefinementThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U Typed[Type1], S, T Typed[Set[Type2]], ρ Typed[Fun[Type2, Prod[Type2, Type2]]], k Typed[Nat], c Typed[Set[Fun[Prod[Nat, Fun[Nat, Prod[Type2, Type2]]], Type5]]]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5]()).At(R, C, J, X, P, a, F, res, U, S, T, ρ, k, c)
 }
 
 type lerayComparisonRefinementReading struct{ fact Fact }
@@ -227,8 +255,8 @@ func (th lerayComparisonRefinementThm) Read(instance any) lerayComparisonRefinem
 	return lerayComparisonRefinementReading{fact: Read(th.entry, instance)}
 }
 
-func (th lerayComparisonRefinementReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U *Member[Type1, on.Any], S Typed[Set[Type2]], k Typed[Nat], c Typed[Set[Fun[Prod[Nat, Fun[Nat, Prod[Type2, Type2]]], Type5]]]) proof.PremiseGroup {
-	return WithMembers(th.fact.At(R, X, P, a, F, res, U, S, k, c), U)
+func (th lerayComparisonRefinementReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U *Member[Type1, on.Any], S, T Typed[Set[Type2]], ρ Typed[Fun[Type2, Prod[Type2, Type2]]], k Typed[Nat], c Typed[Set[Fun[Prod[Nat, Fun[Nat, Prod[Type2, Type2]]], Type5]]]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(R, X, P, a, F, res, U, S, T, ρ, k, c), U)
 }
 
 type lerayRefinementIsomorphismThm struct{ entry *registry.ProofEntry }
@@ -371,12 +399,12 @@ func (th cartanRowOntoThm) DepName() string { return th.entry.Name }
 
 func (th cartanRowOntoThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cartanRowOntoThm) Inst(bindB, bindA, bindM, bindI, bindZ, bindD, bindE, bindH TypeBinding) Fact {
-	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD, bindE, bindH)
+func (th cartanRowOntoThm) Inst(bindB, bindA, bindM, bindD, bindE, bindH TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindA, bindM, bindD, bindE, bindH)
 }
 
-func (th cartanRowOntoThm) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6, Type7 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], G Typed[Fun[Type1, ModuleOps[Type0, Type6]]], rest Typed[Fun2[Type2, Type6, Type6]], H Typed[Fun[Type1, ModuleOps[Type0, Type7]]], rH Typed[Fun2[Type2, Type7, Type7]], i Typed[Fun2[Type1, Type5, Type6]], p Typed[Fun2[Type1, Type6, Type7]], U Typed[Type1]) Fact {
-	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5](), TypeBinder.BindE[Type6](), TypeBinder.BindH[Type7]()).At(R, C, J, X, P, a, F, res, G, rest, H, rH, i, p, U)
+func (th cartanRowOntoThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], F Typed[Fun[Type1, ModuleOps[Type0, Type3]]], res Typed[Fun2[Type2, Type3, Type3]], G Typed[Fun[Type1, ModuleOps[Type0, Type4]]], rest Typed[Fun2[Type2, Type4, Type4]], H Typed[Fun[Type1, ModuleOps[Type0, Type5]]], rH Typed[Fun2[Type2, Type5, Type5]], i Typed[Fun2[Type1, Type3, Type4]], p Typed[Fun2[Type1, Type4, Type5]], U Typed[Type1]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindD[Type3](), TypeBinder.BindE[Type4](), TypeBinder.BindH[Type5]()).At(R, C, J, F, res, G, rest, H, rH, i, p, U)
 }
 
 type cartanRowOntoReading struct{ fact Fact }
@@ -387,36 +415,8 @@ func (th cartanRowOntoThm) Read(instance any) cartanRowOntoReading {
 	return cartanRowOntoReading{fact: Read(th.entry, instance)}
 }
 
-func (th cartanRowOntoReading) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6, Type7 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], G Typed[Fun[Type1, ModuleOps[Type0, Type6]]], rest Typed[Fun2[Type2, Type6, Type6]], H Typed[Fun[Type1, ModuleOps[Type0, Type7]]], rH Typed[Fun2[Type2, Type7, Type7]], i Typed[Fun2[Type1, Type5, Type6]], p Typed[Fun2[Type1, Type6, Type7]], U *Member[Type1, on.Any]) proof.PremiseGroup {
-	return WithMembers(th.fact.At(R, X, P, a, F, res, G, rest, H, rH, i, p, U), U)
-}
-
-type cechAcyclicFirstExactThm struct{ entry *registry.ProofEntry }
-
-func (th cechAcyclicFirstExactThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th cechAcyclicFirstExactThm) DepName() string { return th.entry.Name }
-
-func (th cechAcyclicFirstExactThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th cechAcyclicFirstExactThm) Inst(bindB, bindA, bindM, bindI, bindZ, bindD TypeBinding) Fact {
-	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD)
-}
-
-func (th cechAcyclicFirstExactThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U Typed[Type1]) Fact {
-	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5]()).At(R, C, J, X, P, a, F, res, U)
-}
-
-type cechAcyclicFirstExactReading struct{ fact Fact }
-
-func (th cechAcyclicFirstExactReading) AsFact() Fact { return th.fact }
-
-func (th cechAcyclicFirstExactThm) Read(instance any) cechAcyclicFirstExactReading {
-	return cechAcyclicFirstExactReading{fact: Read(th.entry, instance)}
-}
-
-func (th cechAcyclicFirstExactReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U *Member[Type1, on.Any]) proof.PremiseGroup {
-	return WithMembers(th.fact.At(R, X, P, a, F, res, U), U)
+func (th cartanRowOntoReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], F Typed[Fun[Type1, ModuleOps[Type0, Type3]]], res Typed[Fun2[Type2, Type3, Type3]], G Typed[Fun[Type1, ModuleOps[Type0, Type4]]], rest Typed[Fun2[Type2, Type4, Type4]], H Typed[Fun[Type1, ModuleOps[Type0, Type5]]], rH Typed[Fun2[Type2, Type5, Type5]], i Typed[Fun2[Type1, Type3, Type4]], p Typed[Fun2[Type1, Type4, Type5]], U *Member[Type1, on.Any]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(R, F, res, G, rest, H, rH, i, p, U), U)
 }
 
 type cechComparisonFromConnectingThm struct{ entry *registry.ProofEntry }
@@ -943,6 +943,34 @@ func (th lerayCechTowerOnSectionsReading) At[Type0, Type1, Type2, Type3, Type4, 
 	return WithMembers(th.fact.At(R, X, P, a, F, res, U, S, n), U)
 }
 
+type lerayCycleSectionPreimageThm struct{ entry *registry.ProofEntry }
+
+func (th lerayCycleSectionPreimageThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th lerayCycleSectionPreimageThm) DepName() string { return th.entry.Name }
+
+func (th lerayCycleSectionPreimageThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th lerayCycleSectionPreimageThm) Inst(bindB, bindA, bindM, bindI, bindZ, bindD TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD)
+}
+
+func (th lerayCycleSectionPreimageThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U Typed[Type1], S Typed[Set[Type2]], n Typed[Nat], c Typed[Set[Fun[Prod[Nat, Fun[Nat, Prod[Type2, Type2]]], Type5]]]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5]()).At(R, C, J, X, P, a, F, res, U, S, n, c)
+}
+
+type lerayCycleSectionPreimageReading struct{ fact Fact }
+
+func (th lerayCycleSectionPreimageReading) AsFact() Fact { return th.fact }
+
+func (th lerayCycleSectionPreimageThm) Read(instance any) lerayCycleSectionPreimageReading {
+	return lerayCycleSectionPreimageReading{fact: Read(th.entry, instance)}
+}
+
+func (th lerayCycleSectionPreimageReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U *Member[Type1, on.Any], S Typed[Set[Type2]], n Typed[Nat], c Typed[Set[Fun[Prod[Nat, Fun[Nat, Prod[Type2, Type2]]], Type5]]]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(R, X, P, a, F, res, U, S, n, c), U)
+}
+
 type lerayGodementTowerOnSectionsThm struct{ entry *registry.ProofEntry }
 
 func (th lerayGodementTowerOnSectionsThm) Entry() *registry.ProofEntry { return th.entry }
@@ -969,4 +997,88 @@ func (th lerayGodementTowerOnSectionsThm) Read(instance any) lerayGodementTowerO
 
 func (th lerayGodementTowerOnSectionsReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U *Member[Type1, on.Any], n Typed[Nat]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(R, X, P, a, F, res, U, n), U)
+}
+
+type lerayOrdinarySectionPreimageThm struct{ entry *registry.ProofEntry }
+
+func (th lerayOrdinarySectionPreimageThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th lerayOrdinarySectionPreimageThm) DepName() string { return th.entry.Name }
+
+func (th lerayOrdinarySectionPreimageThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th lerayOrdinarySectionPreimageThm) Inst(bindB, bindA, bindM, bindD TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindA, bindM, bindD)
+}
+
+func (th lerayOrdinarySectionPreimageThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], F Typed[Fun[Type1, ModuleOps[Type0, Type3]]], res Typed[Fun2[Type2, Type3, Type3]], U Typed[Type1], S Typed[Set[Type2]], c Typed[Set[Fun[Prod[Nat, Fun[Nat, Prod[Type2, Type2]]], Type3]]]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindD[Type3]()).At(R, C, J, F, res, U, S, c)
+}
+
+type lerayOrdinarySectionPreimageReading struct{ fact Fact }
+
+func (th lerayOrdinarySectionPreimageReading) AsFact() Fact { return th.fact }
+
+func (th lerayOrdinarySectionPreimageThm) Read(instance any) lerayOrdinarySectionPreimageReading {
+	return lerayOrdinarySectionPreimageReading{fact: Read(th.entry, instance)}
+}
+
+func (th lerayOrdinarySectionPreimageReading) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], F Typed[Fun[Type1, ModuleOps[Type0, Type3]]], res Typed[Fun2[Type2, Type3, Type3]], U *Member[Type1, on.Any], S Typed[Set[Type2]], c Typed[Set[Fun[Prod[Nat, Fun[Nat, Prod[Type2, Type2]]], Type3]]]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(R, F, res, U, S, c), U)
+}
+
+type leraySectionEvaluationThm struct{ entry *registry.ProofEntry }
+
+func (th leraySectionEvaluationThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th leraySectionEvaluationThm) DepName() string { return th.entry.Name }
+
+func (th leraySectionEvaluationThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th leraySectionEvaluationThm) Inst(bindB, bindA, bindM, bindI, bindZ, bindD TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD)
+}
+
+func (th leraySectionEvaluationThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U Typed[Type1], S Typed[Set[Type2]], s Typed[Type5]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5]()).At(R, C, J, X, P, a, F, res, U, S, s)
+}
+
+type leraySectionEvaluationReading struct{ fact Fact }
+
+func (th leraySectionEvaluationReading) AsFact() Fact { return th.fact }
+
+func (th leraySectionEvaluationThm) Read(instance any) leraySectionEvaluationReading {
+	return leraySectionEvaluationReading{fact: Read(th.entry, instance)}
+}
+
+func (th leraySectionEvaluationReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U *Member[Type1, on.Any], S Typed[Set[Type2]], s Typed[Type5]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(R, X, P, a, F, res, U, S, s), U)
+}
+
+type lerayTowerEvaluationThm struct{ entry *registry.ProofEntry }
+
+func (th lerayTowerEvaluationThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th lerayTowerEvaluationThm) DepName() string { return th.entry.Name }
+
+func (th lerayTowerEvaluationThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th lerayTowerEvaluationThm) Inst(bindB, bindA, bindM, bindI, bindZ, bindD TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD)
+}
+
+func (th lerayTowerEvaluationThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U Typed[Type1], S Typed[Set[Type2]], n Typed[Nat], s Typed[Set[Fun[Prod[Nat, Fun[Nat, Prod[Type3, Type4]]], Prod[Type1, Prod[Type4, Type5]]]]]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5]()).At(R, C, J, X, P, a, F, res, U, S, n, s)
+}
+
+type lerayTowerEvaluationReading struct{ fact Fact }
+
+func (th lerayTowerEvaluationReading) AsFact() Fact { return th.fact }
+
+func (th lerayTowerEvaluationThm) Read(instance any) lerayTowerEvaluationReading {
+	return lerayTowerEvaluationReading{fact: Read(th.entry, instance)}
+}
+
+func (th lerayTowerEvaluationReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U *Member[Type1, on.Any], S Typed[Set[Type2]], n Typed[Nat], s Typed[Set[Fun[Prod[Nat, Fun[Nat, Prod[Type3, Type4]]], Prod[Type1, Prod[Type4, Type5]]]]]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(R, X, P, a, F, res, U, S, n, s), U)
 }

@@ -1,7 +1,6 @@
 package fixed_twist_models
 
 import (
-	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/algebraic_element"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/constant_field_extension"
@@ -36,10 +35,16 @@ type _fixedTwistChart struct {
 	constantsClosed, ringC, CInL, kInC, ringAway, awayInTwist, kInAway, charts, positiveOrder Fact
 }
 
-// readFixedTwistChart reads FixedTwistChartData apart at one twist.
-func readFixedTwistChart(a *Argument, closed, models, inGroup, data Fact) _fixedTwistChart {
+// readFixedTwistChart reads FixedTwistChartData apart at the twist s of the
+// models.
+func readFixedTwistChart(
+	a *Argument,
+	models Fact,
+	s *Expr[Permutation[A]],
+	closed, inGroup Fact,
+) _fixedTwistChart {
 	clauses := a.Conjuncts(
-		GroupPremises(closed, models, inGroup, data),
+		GroupPremises(closed, inGroup, At(Read(FixedTwistChartData, models), s)),
 		"k is a subfield",
 		"k is finite",
 		"L is regular over k",
@@ -87,14 +92,13 @@ type _fixedTwistModels struct {
 	good, twists Fact
 }
 
-// readFixedTwistModels reads fixed_twist_models apart through its definition:
-// the good open the models live over, and the model of each twist field.
-func readFixedTwistModels(a *Argument, models Fact) _fixedTwistModels {
-	clauses := a.Conjuncts(
-		a.Unfolded(models, FixedTwistModelsDef),
-		"the models live over a good open",
-		"each twist field has its model")
-	return _fixedTwistModels{clauses[0], clauses[1]}
+// readFixedTwistModels reads fixed_twist_models apart through its axioms: the
+// good open the models live over, and the model of each twist field.
+func readFixedTwistModels(models Fact) _fixedTwistModels {
+	return _fixedTwistModels{
+		FixedTwistModelsGoodOpen.Read(models).AsFact(),
+		FixedTwistModelsAt.Read(models).AsFact(),
+	}
 }
 
 // FixedTwistChartData — where the rings of one twist of fixed models sit. L and
@@ -108,85 +112,85 @@ func readFixedTwistModels(a *Argument, models Fact) _fixedTwistModels {
 // clause says D and C have one chart over l.
 var FixedTwistChartData = fixedTwistChartDataThm{family.Add(registry.ProofEntry{
 	Name: "FixedTwistChartData",
-	Key:  "prop_d2e86e1300ec46e9",
+	Key:  "prop_a7b53f7f24ef8f54",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:field_on(A). " +
-			"∀k L:set(A). " +
-			"∀t:A. " +
-			"∀C:set(A). " +
-			"∀a:(num → A). " +
-			"∀z:(permutation(A) → A). " +
-			"∀F:(permutation(A) → num → A). " +
-			"∀b:(permutation(A) → num). " +
-			"∀s:permutation(A).",
+		Binders: "∀T:fixed_twist_models(A). ∀s:permutation(A).",
 		Hypotheses: []string{
-			"algebraically_closed_field(M)",
-			"fixed_twist_models(M, k, L, t, C, a, z, F, b)",
-			"s ∈ field_automorphisms(M, «base», L)",
+			"algebraically_closed_field(U.ambient)",
+			"s ∈ field_automorphisms(U.ambient, «base», U.functions)",
 		},
-		Conclusion: "subfield(M, k) ∧ " +
-			"finite(k) ∧ " +
-			"regular_function_field(M, k, L) ∧ " +
-			"regular_function_field(M, k, «field») ∧ " +
-			"subfield(M, «constants») ∧ " +
-			"k ⊆ «constants» ∧ " +
-			"finite_extension(M, k, «constants») ∧ " +
-			"subfield(M, «composite») ∧ " +
-			"L ⊆ «composite» ∧ " +
+		Conclusion: "subfield(U.ambient, U.constants) ∧ " +
+			"finite(U.constants) ∧ " +
+			"regular_function_field(U.ambient, U.constants, U.functions) ∧ " +
+			"regular_function_field(U.ambient, U.constants, «field») ∧ " +
+			"subfield(U.ambient, «constants») ∧ " +
+			"U.constants ⊆ «constants» ∧ " +
+			"finite_extension(U.ambient, U.constants, «constants») ∧ " +
+			"subfield(U.ambient, «composite») ∧ " +
+			"U.functions ⊆ «composite» ∧ " +
 			"«constants» ⊆ «composite» ∧ " +
-			"(∀c:A. c ∈ «constants» ⇒ monoid_pow(M.mul, M.one, c, card(k)) ∈ «constants») ∧ " +
-			"subring(field_ring(M), C) ∧ " +
-			"C ⊆ L ∧ " +
-			"k ⊆ C ∧ " +
-			"subring(field_ring(M), «away») ∧ " +
+			"(∀c:A. " +
+			"    c ∈ «constants» ⇒ " +
+			"    monoid_pow(U.ambient.mul, U.ambient.one, c, card(U.constants)) ∈ «constants») ∧ " +
+			"subring(field_ring(U.ambient), U.chart) ∧ " +
+			"U.chart ⊆ U.functions ∧ " +
+			"U.constants ⊆ U.chart ∧ " +
+			"subring(field_ring(U.ambient), «away») ∧ " +
 			"«away» ⊆ «field» ∧ " +
-			"k ⊆ «away» ∧ " +
-			"constant_chart(field_ring(M), «constants», «away») = " +
-			"constant_chart(field_ring(M), «constants», C) ∧ " +
+			"U.constants ⊆ «away» ∧ " +
+			"constant_chart(field_ring(U.ambient), «constants», «away») = " +
+			"constant_chart(field_ring(U.ambient), «constants», U.chart) ∧ " +
 			"0 < permutation_order(s)",
 		Abbrev: Abbrev{
-			{Name: "base", Text: "field_adjoin(M, k, {t})"},
-			{Name: "constants", Text: "finite_constants(field_ring(M), card(k), permutation_order(s))"},
-			{Name: "composite", Text: "constant_composite(M, L, «constants»)"},
-			{Name: "field", Text: "constant_twist_field(M, k, L, s)"},
-			{Name: "affine", Text: "plane_chart_zero(restrict_ring(field_ring(M), «field»), k, t, z(s))"},
-			{Name: "secondChart", Text: "plane_chart_one(restrict_field(M, «field»), k, t, z(s), b(s))"},
-			{Name: "overlap", Text: "ring_away(restrict_ring(field_ring(M), «field»), «affine», t)"},
-			{Name: "polynomialsInTwist", Text: "polynomial_image(field_ring(restrict_field(M, «field»)), " +
-				"    k, " +
-				"    t)"},
-			{Name: "away", Text: "ring_away(field_ring(M), «affine», polynomial_eval(a, t))"},
+			{Name: "base", Text: "field_adjoin(U.ambient, U.constants, {U.parameter})"},
+			{Name: "constants", Text: "finite_constants(field_ring(U.ambient), " +
+				"    card(U.constants), " +
+				"    permutation_order(s))"},
+			{Name: "composite", Text: "constant_composite(U.ambient, U.functions, «constants»)"},
+			{Name: "field", Text: "constant_twist_field(U.ambient, U.constants, U.functions, s)"},
+			{Name: "affine", Text: "plane_chart_zero(restrict_ring(field_ring(U.ambient), «field»), " +
+				"    U.constants, " +
+				"    U.parameter, " +
+				"    T.generator(s))"},
+			{Name: "secondChart", Text: "plane_chart_one(restrict_field(U.ambient, «field»), " +
+				"    U.constants, " +
+				"    U.parameter, " +
+				"    T.generator(s), " +
+				"    T.weight(s))"},
+			{Name: "overlap", Text: "ring_away(restrict_ring(field_ring(U.ambient), «field»), " +
+				"    «affine», " +
+				"    U.parameter)"},
+			{Name: "polynomialsInTwist", Text: "polynomial_image( " +
+				"    field_ring(restrict_field(U.ambient, «field»)), U.constants, U.parameter)"},
+			{Name: "away", Text: "ring_away(field_ring(U.ambient), " +
+				"    «affine», " +
+				"    polynomial_eval(U.denominator, U.parameter))"},
 		},
 	}, func(
 		arg *Argument,
-		M field.FieldFact[on.M],
-		k, L *Expr[Set[A]],
-		t *Expr[A],
-		C *Expr[Set[A]],
-		a *Arrow[Nat, A],
-		z *Arrow[Permutation[A], A],
-		F *Arrow2[Permutation[A], Nat, A],
-		b *Arrow[Permutation[A], Nat],
+		models Fact,
 		s *Expr[Permutation[A]],
-		closed, models, inGroup Fact,
+		closed, inGroup Fact,
 	) {
-		fieldM := arg.TermAs[FieldOps[A]]("M")
-		R := arg.TermAs[module_record.RingOps[A]]("field_ring(M)")
+		opened := readFixedTwistModels(models)
+		good, twists := opened.good, opened.twists
+		U := galois_good_open.ReadGoodOpen(arg, good)
+		M, k, L, t := U.Ambient, U.Constants, U.Functions, U.Parameter
+		fieldM := arg.TermAs[FieldOps[A]]("U.ambient")
+		R := arg.TermAs[module_record.RingOps[A]]("field_ring(U.ambient)")
 		twist := arg.TermAs[Set[A]]("«field»")
 		affine := arg.TermAs[Set[A]]("«affine»")
 		secondChart := arg.TermAs[Set[A]]("«secondChart»")
 		overlap := arg.TermAs[Set[A]]("«overlap»")
-		onTwist := arg.TermAs[module_record.RingOps[A]]("restrict_ring(field_ring(M), «field»)")
-		value := arg.TermAs[A]("polynomial_eval(a, t)")
+		onTwist := arg.TermAs[module_record.RingOps[A]]("restrict_ring(field_ring(U.ambient), «field»)")
+		value := arg.TermAs[A]("polynomial_eval(U.denominator, U.parameter)")
 		base := arg.TermAs[Set[A]]("«base»")
 		order := arg.TermAs[Nat]("permutation_order(s)")
-		opened := readFixedTwistModels(arg, models)
-		good, twists := opened.good, opened.twists
 		regular, finiteK :=
 			galois_good_open.GoodOpenRegular.Read(good), galois_good_open.GoodOpenConstantsFinite.Read(good)
 		regularTwist := arg.Have(
 			"the twist field is regular over k by descent",
-			"regular_function_field(M, k, «field»)",
+			"regular_function_field(U.ambient, U.constants, «field»)",
 			By(
 				closed,
 				regular,
@@ -198,11 +202,11 @@ var FixedTwistChartData = fixedTwistChartDataThm{family.Add(registry.ProofEntry{
 				constant_twist.CyclicConstantTwistDescent.Read(M).At(k, L, t, s)))
 		subfieldTwist := arg.Have(
 			"so it is a subfield",
-			"subfield(M, «field»)",
+			"subfield(U.ambient, «field»)",
 			By(regularTwist, function_field.RegularFunctionFieldDef.At(fieldM, k, twist)))
 		twistField := arg.Have(
 			"a field under the operations of M",
-			"field_on(restrict_field(M, «field»))",
+			"field_on(restrict_field(U.ambient, «field»))",
 			By(subfieldTwist, field.SubfieldFieldOn.Read(M).At(twist)))
 		modelData := arg.Conjuncts(
 			GroupPremises(inGroup, twists.At(s)),
@@ -210,17 +214,18 @@ var FixedTwistChartData = fixedTwistChartDataThm{family.Add(registry.ProofEntry{
 			"C and D have one chart over l")
 		curve := arg.Have(
 			"the model's two charts make a curve over the line",
-			"curve_over_line(restrict_field(M, «field»), k, t, «affine», «secondChart», «overlap»)",
-			By(
-				subfieldTwist,
-				modelData[0],
-				plane_model.PlaneEquationBiaffineCurve.Read(M).At(
-					twist, k, t, arg.TermAs[A]("z(s)"), arg.TermAs[Fun[Nat, A]]("F(s)"), arg.TermAs[Nat]("b(s)"))))
+			"curve_over_line(restrict_field(U.ambient, «field»), "+
+				"    U.constants, "+
+				"    U.parameter, "+
+				"    «affine», "+
+				"    «secondChart», "+
+				"    «overlap»)",
+			By(subfieldTwist, modelData[0], Read(plane_model.PlaneEquationBiaffineCurve, modelData[0])))
 		affineData := arg.Conjuncts(
 			arg.Have(
 				"so the affine chart is a subring of the twist field holding k[t], which holds k",
-				"subring(field_ring(restrict_field(M, «field»)), «affine») ∧ "+
-					"k ⊆ «polynomialsInTwist» ∧ "+
+				"subring(field_ring(restrict_field(U.ambient, «field»)), «affine») ∧ "+
+					"U.constants ⊆ «polynomialsInTwist» ∧ "+
 					"«polynomialsInTwist» ⊆ «affine»",
 				By(
 					curve,
@@ -231,7 +236,7 @@ var FixedTwistChartData = fixedTwistChartDataThm{family.Add(registry.ProofEntry{
 		subringInTwist, kInPolynomials, polynomialsInAffine := affineData[0], affineData[1], affineData[2]
 		subringInRestriction := arg.Have(
 			"read inside the ring on the twist field",
-			"subring(restrict_ring(field_ring(M), «field»), «affine»)",
+			"subring(restrict_ring(field_ring(U.ambient), «field»), «affine»)",
 			By(subringInTwist, field.RestrictFieldRing.At(fieldM, twist)))
 		affineInTwist := arg.Have(
 			"the affine chart lies in the twist field",
@@ -239,11 +244,11 @@ var FixedTwistChartData = fixedTwistChartDataThm{family.Add(registry.ProofEntry{
 			By(comm_ring.SubringSubset.Read(subringInRestriction)))
 		affineInCarrier := arg.Have(
 			"and in M",
-			"«affine» ⊆ M.carrier",
+			"«affine» ⊆ U.ambient.carrier",
 			BySets(affineInTwist, subfieldTwist, field.SubfieldSubset.At(fieldM, twist)))
 		subringAffine := arg.Have(
 			"so the affine chart is a subring of M",
-			"subring(field_ring(M), «affine»)",
+			"subring(field_ring(U.ambient), «affine»)",
 			By(
 				affineInCarrier,
 				subringInRestriction,
@@ -251,13 +256,14 @@ var FixedTwistChartData = fixedTwistChartDataThm{family.Add(registry.ProofEntry{
 				comm_ring.SubringDef.At(onTwist, affine)))
 		inPolynomials := arg.Have(
 			"a(t) is the value of a polynomial over k",
-			"polynomial_eval(a, t) ∈ polynomial_image(field_ring(M), k, t)",
+			"polynomial_eval(U.denominator, U.parameter) ∈ "+
+				"polynomial_image(field_ring(U.ambient), U.constants, U.parameter)",
 			BySets(
 				galois_good_open.GoodOpenDenominatorOver.Read(good),
 				algebraic_element.PolynomialImageDef.At(R, k, t)))
 		valueInAffine := arg.Have(
 			"so it lies in the affine chart",
-			"polynomial_eval(a, t) ∈ «affine»",
+			"polynomial_eval(U.denominator, U.parameter) ∈ «affine»",
 			BySets(
 				inPolynomials,
 				polynomialsInAffine,
@@ -265,7 +271,7 @@ var FixedTwistChartData = fixedTwistChartDataThm{family.Add(registry.ProofEntry{
 		away := arg.Conjuncts(
 			arg.Have(
 				"inverting a(t) in the affine chart gives a subring D of the twist field holding it",
-				"subring(field_ring(M), «away») ∧ «affine» ⊆ «away» ∧ «away» ⊆ «field»",
+				"subring(field_ring(U.ambient), «away») ∧ «affine» ⊆ «away» ∧ «away» ⊆ «field»",
 				By(
 					subringAffine,
 					subfieldTwist,
@@ -278,14 +284,13 @@ var FixedTwistChartData = fixedTwistChartDataThm{family.Add(registry.ProofEntry{
 			"it lies in the twist field")
 		kInAway := arg.Have(
 			"it holds k",
-			"k ⊆ «away»",
+			"U.constants ⊆ «away»",
 			BySets(kInPolynomials, polynomialsInAffine, away[1]))
 		positive := arg.Have(
 			"the order of s is positive",
 			"0 < permutation_order(s)",
 			By(
-				good,
-				galois_good_open.GoodOpenRationalSubfield.Read(M).At(k, L, C, t, a),
+				galois_good_open.GoodOpenRationalSubfield.Read(good),
 				galois_good_open.GoodOpenFieldSubfield.Read(good),
 				galois_good_open.GoodOpenRationalInField.Read(good),
 				galois_good_open.GoodOpenFiniteExtension.Read(good),
@@ -294,11 +299,11 @@ var FixedTwistChartData = fixedTwistChartDataThm{family.Add(registry.ProofEntry{
 		constants := arg.Conjuncts(
 			arg.Have(
 				"l is a subfield of finite degree over k, which it holds, and sits with L inside their composite",
-				"subfield(M, «constants») ∧ "+
-					"k ⊆ «constants» ∧ "+
-					"finite_extension(M, k, «constants») ∧ "+
-					"subfield(M, «composite») ∧ "+
-					"L ⊆ «composite» ∧ "+
+				"subfield(U.ambient, «constants») ∧ "+
+					"U.constants ⊆ «constants» ∧ "+
+					"finite_extension(U.ambient, U.constants, «constants») ∧ "+
+					"subfield(U.ambient, «composite») ∧ "+
+					"U.functions ⊆ «composite» ∧ "+
 					"«constants» ⊆ «composite»",
 				By(
 					M,
@@ -315,11 +320,17 @@ var FixedTwistChartData = fixedTwistChartDataThm{family.Add(registry.ProofEntry{
 			"it holds l")
 		ringOnConstants := arg.Have(
 			"l is a ring under the operations of M",
-			"comm_ring_on(restrict_ring(field_ring(M), «constants»))",
+			"comm_ring_on(restrict_ring(field_ring(U.ambient), «constants»))",
 			By(constants[0], field.SubfieldCommRing.Read(M).At(arg.TermAs[Set[A]]("«constants»"))))
 		closedUnderPower := arg.Have(
 			"so it holds the powers of its members",
-			"∀c:A. c ∈ «constants» ⇒ monoid_pow(M.mul, M.one, c, card(k)) ∈ «constants»",
+			Statement{
+				Binders: "∀c:A.",
+				Hypotheses: []string{
+					"c ∈ «constants»",
+				},
+				Conclusion: "monoid_pow(U.ambient.mul, U.ambient.one, c, card(U.constants)) ∈ «constants»",
+			},
 			By(comm_monoid.PowIn.Read(comm_ring.MulMonoidOn.Read(ringOnConstants))))
 		arg.Show(
 			"these are the clauses",
@@ -335,10 +346,9 @@ var FixedTwistChartData = fixedTwistChartDataThm{family.Add(registry.ProofEntry{
 				constants[4],
 				constants[5],
 				closedUnderPower,
-				good,
-				galois_good_open.GoodOpenChartSubring.Read(M).At(k, L, C, t, a),
+				galois_good_open.GoodOpenChartSubring.Read(good),
 				galois_good_open.GoodOpenChartInField.Read(good),
-				galois_good_open.GoodOpenConstantsInChart.Read(M).At(k, L, C, t, a),
+				galois_good_open.GoodOpenConstantsInChart.Read(good),
 				away[0],
 				away[2],
 				kInAway,
@@ -355,58 +365,52 @@ var FixedTwistChartData = fixedTwistChartDataThm{family.Add(registry.ProofEntry{
 // (constant_splitting.ConstantChartGenerated).
 var FixedTwistActsOnChart = fixedTwistActsOnChartThm{family.Add(registry.ProofEntry{
 	Name: "FixedTwistActsOnChart",
-	Key:  "prop_5fdc27c74f18e890",
+	Key:  "prop_aeacfbaffaef392e",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:field_on(A). " +
-			"∀k L:set(A). " +
-			"∀t:A. " +
-			"∀C:set(A). " +
-			"∀a:(num → A). " +
-			"∀z:(permutation(A) → A). " +
-			"∀F:(permutation(A) → num → A). " +
-			"∀b:(permutation(A) → num). " +
-			"∀s:permutation(A).",
+		Binders: "∀T:fixed_twist_models(A). ∀s:permutation(A).",
 		Hypotheses: []string{
-			"algebraically_closed_field(M)",
-			"fixed_twist_models(M, k, L, t, C, a, z, F, b)",
-			"s ∈ field_automorphisms(M, «base», L)",
+			"algebraically_closed_field(U.ambient)",
+			"s ∈ field_automorphisms(U.ambient, «base», U.functions)",
 		},
 		Conclusion: "ring_homomorphism(«onChart», «onChart», permutation_map(«twist»)) ∧ " +
-			"(∀c:A. c ∈ «constants» ⇒ permutation_map(«twist», c) = monoid_pow(M.mul, M.one, c, card(k))) ∧ " +
+			"(∀c:A. " +
+			"    c ∈ «constants» ⇒ " +
+			"    permutation_map(«twist», c) = " +
+			"    monoid_pow(U.ambient.mul, U.ambient.one, c, card(U.constants))) ∧ " +
 			"(∀x:A. " +
-			"    x ∈ C ⇒ permutation_map(«twist», x) = permutation_map(s, x) ∧ permutation_map(s, x) ∈ C) ∧ " +
+			"    x ∈ U.chart ⇒ " +
+			"    permutation_map(«twist», x) = permutation_map(s, x) ∧ permutation_map(s, x) ∈ U.chart) ∧ " +
 			"(∀y:A. y ∈ «away» ⇒ permutation_map(«twist», y) = y)",
 		Abbrev: Abbrev{
-			{Name: "base", Text: "field_adjoin(M, k, {t})"},
-			{Name: "constants", Text: "finite_constants(field_ring(M), card(k), permutation_order(s))"},
-			{Name: "composite", Text: "constant_composite(M, L, «constants»)"},
-			{Name: "onComposite", Text: "restrict_ring(field_ring(M), «composite»)"},
-			{Name: "twist", Text: "constant_twist_automorphism(M, k, L, s)"},
-			{Name: "away", Text: "ring_away(field_ring(M), " +
-				"    plane_chart_zero(restrict_ring(field_ring(M), constant_twist_field(M, k, L, s)), " +
-				"        k, " +
-				"        t, " +
-				"        z(s)), " +
-				"    polynomial_eval(a, t))"},
-			{Name: "chart", Text: "constant_chart(field_ring(M), «constants», C)"},
-			{Name: "onChart", Text: "restrict_ring(field_ring(M), «chart»)"},
+			{Name: "base", Text: "field_adjoin(U.ambient, U.constants, {U.parameter})"},
+			{Name: "constants", Text: "finite_constants(field_ring(U.ambient), " +
+				"    card(U.constants), " +
+				"    permutation_order(s))"},
+			{Name: "composite", Text: "constant_composite(U.ambient, U.functions, «constants»)"},
+			{Name: "onComposite", Text: "restrict_ring(field_ring(U.ambient), «composite»)"},
+			{Name: "twist", Text: "constant_twist_automorphism(U.ambient, U.constants, U.functions, s)"},
+			{Name: "away", Text: "ring_away(field_ring(U.ambient), " +
+				"    plane_chart_zero(restrict_ring(field_ring(U.ambient), " +
+				"            constant_twist_field(U.ambient, U.constants, U.functions, s)), " +
+				"        U.constants, " +
+				"        U.parameter, " +
+				"        T.generator(s)), " +
+				"    polynomial_eval(U.denominator, U.parameter))"},
+			{Name: "chart", Text: "constant_chart(field_ring(U.ambient), «constants», U.chart)"},
+			{Name: "onChart", Text: "restrict_ring(field_ring(U.ambient), «chart»)"},
 			{Name: "keptByTwist", Text: "preimage_on(«chart», permutation_map(«twist»), «chart»)"},
 		},
 	}, func(
 		arg *Argument,
-		M field.FieldFact[on.M],
-		k, L *Expr[Set[A]],
-		t *Expr[A],
-		C *Expr[Set[A]],
-		a *Arrow[Nat, A],
-		z *Arrow[Permutation[A], A],
-		F *Arrow2[Permutation[A], Nat, A],
-		b *Arrow[Permutation[A], Nat],
+		models Fact,
 		s *Expr[Permutation[A]],
-		closed, models, inGroup Fact,
+		closed, inGroup Fact,
 	) {
-		fieldM := arg.TermAs[FieldOps[A]]("M")
-		R := arg.TermAs[module_record.RingOps[A]]("field_ring(M)")
+		good := readFixedTwistModels(models).good
+		U := galois_good_open.ReadGoodOpen(arg, good)
+		M, k, L, t, C := U.Ambient, U.Constants, U.Functions, U.Parameter, U.Chart
+		fieldM := arg.TermAs[FieldOps[A]]("U.ambient")
+		R := arg.TermAs[module_record.RingOps[A]]("field_ring(U.ambient)")
 		base := arg.TermAs[Set[A]]("«base»")
 		constants := arg.TermAs[Set[A]]("«constants»")
 		composite := arg.TermAs[Set[A]]("«composite»")
@@ -415,9 +419,7 @@ var FixedTwistActsOnChart = fixedTwistActsOnChartThm{family.Add(registry.ProofEn
 		onChart := arg.TermAs[module_record.RingOps[A]]("«onChart»")
 		twist := arg.TermAs[Permutation[A]]("«twist»")
 		twistMap := arg.TermAs[Fun[A, A]]("permutation_map(«twist»)")
-		data := readFixedTwistChart(
-			arg, closed, models, inGroup, FixedTwistChartData.Read(M).At(k, L, t, C, a, z, F, b, s))
-		good := readFixedTwistModels(arg, models).good
+		data := readFixedTwistChart(arg, models, s, closed, inGroup)
 		acts := arg.Conjuncts(
 			GroupPremises(
 				closed,
@@ -439,11 +441,11 @@ var FixedTwistActsOnChart = fixedTwistActsOnChartThm{family.Add(registry.ProofEn
 		automorphism, onL, onConstants, onTwistField := acts[4], acts[5], acts[6], acts[7]
 		image := arg.Have(
 			"s carries C onto itself",
-			"image(permutation_map(s), C) = C",
+			"image(permutation_map(s), U.chart) = U.chart",
 			By(inGroup, galois_good_open.GoodOpenAutomorphismsKeepChart.Read(good).At(s)))
 		keeps := arg.Have(
 			"so s keeps C",
-			"∀x:A. x ∈ C ⇒ permutation_map(s, x) ∈ C",
+			"∀x:A. x ∈ U.chart ⇒ permutation_map(s, x) ∈ U.chart",
 			BySets(image))
 		ringMap := arg.Have(
 			"the twist is a ring map on the composite",
@@ -456,7 +458,7 @@ var FixedTwistActsOnChart = fixedTwistActsOnChartThm{family.Add(registry.ProofEn
 				field_automorphism.AutomorphismRingHomomorphism.Read(M).At(base, composite, twist)))
 		intoM := arg.Have(
 			"with values in M",
-			"ring_homomorphism(«onComposite», field_ring(M), permutation_map(«twist»))",
+			"ring_homomorphism(«onComposite», field_ring(U.ambient), permutation_map(«twist»))",
 			By(
 				ringMap,
 				data.subfieldComposite,
@@ -466,7 +468,7 @@ var FixedTwistActsOnChart = fixedTwistActsOnChartThm{family.Add(registry.ProofEn
 		chartData := arg.Conjuncts(
 			arg.Have(
 				"the chart is a subring holding l and C",
-				"subring(field_ring(M), «chart») ∧ «constants» ⊆ «chart» ∧ C ⊆ «chart»",
+				"subring(field_ring(U.ambient), «chart») ∧ «constants» ⊆ «chart» ∧ U.chart ⊆ «chart»",
 				By(
 					data.regular,
 					data.subfieldConstants,
@@ -482,7 +484,9 @@ var FixedTwistActsOnChart = fixedTwistActsOnChartThm{family.Add(registry.ProofEn
 		subringChart, constantsInChart, CInChart := chartData[0], chartData[1], chartData[2]
 		overConstants := arg.Have(
 			"the composite is a submodule over l",
-			"submodule(restrict_ring(field_ring(M), «constants»), regular_module(field_ring(M)), «composite»)",
+			"submodule(restrict_ring(field_ring(U.ambient), «constants»), "+
+				"    regular_module(field_ring(U.ambient)), "+
+				"    «composite»)",
 			By(
 				data.subfieldComposite,
 				field.SubfieldSubring.Read(M),
@@ -490,7 +494,7 @@ var FixedTwistActsOnChart = fixedTwistActsOnChartThm{family.Add(registry.ProofEn
 				fractional_ideal.SubringSubmodule.Read(M).At(constants, composite)))
 		CInComposite := arg.Have(
 			"holding C, which lies in L",
-			"C ⊆ «composite»",
+			"U.chart ⊆ «composite»",
 			BySets(data.CInL, data.LInComposite))
 		chartInComposite := arg.Have(
 			"so it holds the chart",
@@ -509,7 +513,7 @@ var FixedTwistActsOnChart = fixedTwistActsOnChartThm{family.Add(registry.ProofEn
 				comm_ring.SubringDef.At(R, chart)))
 		onChartMap := arg.Have(
 			"so the twist is a ring map on the chart",
-			"ring_homomorphism(«onChart», field_ring(M), permutation_map(«twist»))",
+			"ring_homomorphism(«onChart», field_ring(U.ambient), permutation_map(«twist»))",
 			By(
 				intoM,
 				subringInComposite,
@@ -528,7 +532,7 @@ var FixedTwistActsOnChart = fixedTwistActsOnChartThm{family.Add(registry.ProofEn
 			BySets(constantsInChart, onConstants, data.constantsClosed))
 		holdsC := arg.Have(
 			"and C, where the twist is s",
-			"C ⊆ «keptByTwist»",
+			"U.chart ⊆ «keptByTwist»",
 			BySets(CInChart, data.CInL, onL, keeps))
 		cover := arg.Have(
 			"so it is the whole chart",
@@ -560,7 +564,13 @@ var FixedTwistActsOnChart = fixedTwistActsOnChartThm{family.Add(registry.ProofEn
 				ring_homomorphism.RingHomCorestrict.At(onChart, R, twistMap, chart)))
 		onC := arg.Have(
 			"on C the twist is s, which keeps C",
-			"∀x:A. x ∈ C ⇒ permutation_map(«twist», x) = permutation_map(s, x) ∧ permutation_map(s, x) ∈ C",
+			Statement{
+				Binders: "∀x:A.",
+				Hypotheses: []string{
+					"x ∈ U.chart",
+				},
+				Conclusion: "permutation_map(«twist», x) = permutation_map(s, x) ∧ permutation_map(s, x) ∈ U.chart",
+			},
 			BySets(data.CInL, onL, keeps))
 		onAway := arg.Have(
 			"and the chart with a(t) inverted lies in the twist field, which it fixes",
@@ -581,31 +591,19 @@ var FixedTwistActsOnChart = fixedTwistActsOnChartThm{family.Add(registry.ProofEn
 // (constant_splitting.ConstantChartMapsAgree).
 var TwistEquationSpreads = twistEquationSpreadsThm{family.Add(registry.ProofEntry{
 	Name: "TwistEquationSpreads",
-	Key:  "prop_59ba1a71e532c348",
+	Key:  "prop_9f5d6813802cafa4",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:field_on(A). " +
-			"∀k L:set(A). " +
-			"∀t:A. " +
-			"∀C:set(A). " +
-			"∀a:(num → A). " +
-			"∀z:(permutation(A) → A). " +
-			"∀F:(permutation(A) → num → A). " +
-			"∀b:(permutation(A) → num). " +
-			"∀s:permutation(A). " +
-			"∀m:num. " +
-			"∀K S:set(A). " +
-			"∀ψ:(A → A). " +
-			"∀y:A.",
+		Binders: "∀T:fixed_twist_models(A). ∀s:permutation(A). ∀m:num. ∀K S:set(A). ∀ψ:(A → A). ∀y:A.",
 		Hypotheses: []string{
-			"algebraically_closed_field(M)",
-			"fixed_twist_models(M, k, L, t, C, a, z, F, b)",
-			"s ∈ field_automorphisms(M, field_adjoin(M, k, {t}), L)",
+			"algebraically_closed_field(U.ambient)",
+			"s ∈ " +
+				"field_automorphisms(U.ambient, field_adjoin(U.ambient, U.constants, {U.parameter}), U.functions)",
 			"0 < m",
 			"permutation_order(s) ∣ m - 1",
-			"regular_function_field(M, k, K)",
-			"subring(field_ring(M), S)",
+			"regular_function_field(U.ambient, U.constants, K)",
+			"subring(field_ring(U.ambient), S)",
 			"S ⊆ K",
-			"k ⊆ S",
+			"U.constants ⊆ S",
 			"«chartOfS» = «chart»",
 			"ψ ∈ «points»",
 			"∀x:A. x ∈ S ⇒ «power»(x) = ψ(permutation_map(«twist», x))",
@@ -613,48 +611,45 @@ var TwistEquationSpreads = twistEquationSpreadsThm{family.Add(registry.ProofEntr
 		},
 		Conclusion: "«power»(y) = ψ(permutation_map(«twist», y))",
 		Abbrev: Abbrev{
-			{Name: "constants", Text: "finite_constants(field_ring(M), card(k), permutation_order(s))"},
-			{Name: "twist", Text: "constant_twist_automorphism(M, k, L, s)"},
-			{Name: "chart", Text: "constant_chart(field_ring(M), «constants», C)"},
-			{Name: "chartOfS", Text: "constant_chart(field_ring(M), «constants», S)"},
-			{Name: "onChart", Text: "restrict_ring(field_ring(M), «chart»)"},
-			{Name: "onChartOfS", Text: "restrict_ring(field_ring(M), «chartOfS»)"},
-			{Name: "points", Text: "algebra_points(«onChart», field_ring(M), «constants», λx:A. x)"},
-			{Name: "power", Text: "λv:A. monoid_pow(M.mul, M.one, ψ(v), card(k) ^ m)"},
+			{Name: "constants", Text: "finite_constants(field_ring(U.ambient), " +
+				"    card(U.constants), " +
+				"    permutation_order(s))"},
+			{Name: "twist", Text: "constant_twist_automorphism(U.ambient, U.constants, U.functions, s)"},
+			{Name: "chart", Text: "constant_chart(field_ring(U.ambient), «constants», U.chart)"},
+			{Name: "chartOfS", Text: "constant_chart(field_ring(U.ambient), «constants», S)"},
+			{Name: "onChart", Text: "restrict_ring(field_ring(U.ambient), «chart»)"},
+			{Name: "onChartOfS", Text: "restrict_ring(field_ring(U.ambient), «chartOfS»)"},
+			{Name: "points", Text: "algebra_points(«onChart», field_ring(U.ambient), «constants», λx:A. x)"},
+			{Name: "power", Text: "λv:A. " +
+				"    monoid_pow(U.ambient.mul, U.ambient.one, ψ(v), card(U.constants) ^ m)"},
 			{Name: "twisted", Text: "λv:A. ψ(permutation_map(«twist», v))"},
-			{Name: "whole", Text: "restrict_ring(field_ring(M), M.carrier)"},
+			{Name: "whole", Text: "restrict_ring(field_ring(U.ambient), U.ambient.carrier)"},
 		},
 	}, func(
 		arg *Argument,
-		M field.FieldFact[on.M],
-		k, L *Expr[Set[A]],
-		t *Expr[A],
-		C *Expr[Set[A]],
-		a *Arrow[Nat, A],
-		z *Arrow[Permutation[A], A],
-		F *Arrow2[Permutation[A], Nat, A],
-		b *Arrow[Permutation[A], Nat],
+		models Fact,
 		s *Expr[Permutation[A]],
 		m *Expr[Nat],
 		K, S *Expr[Set[A]],
 		ψ *Arrow[A, A],
 		y *Expr[A],
-		closed, models, inGroup, positive, divides, regularK, subringS, SInK, kInS, charts, point, onS, yIn Fact,
+		closed, inGroup, positive, divides, regularK, subringS, SInK, kInS, charts, point, onS, yIn Fact,
 	) {
-		R := arg.TermAs[module_record.RingOps[A]]("field_ring(M)")
+		U := galois_good_open.ReadGoodOpen(arg, readFixedTwistModels(models).good)
+		M, k := U.Ambient, U.Constants
+		R := arg.TermAs[module_record.RingOps[A]]("field_ring(U.ambient)")
 		constants := arg.TermAs[Set[A]]("«constants»")
 		onChart := arg.TermAs[module_record.RingOps[A]]("«onChart»")
-		carrier := arg.TermAs[Set[A]]("M.carrier")
+		carrier := arg.TermAs[Set[A]]("U.ambient.carrier")
 		identity := arg.TermAs[Fun[A, A]]("λx:A. x")
 		twistMap := arg.TermAs[Fun[A, A]]("permutation_map(«twist»)")
 		power := arg.TermAs[Fun[A, A]]("«power»")
 		twisted := arg.TermAs[Fun[A, A]]("«twisted»")
-		size := arg.TermAs[Nat]("card(k)")
+		size := arg.TermAs[Nat]("card(U.constants)")
 		order := arg.TermAs[Nat]("permutation_order(s)")
-		data := readFixedTwistChart(
-			arg, closed, models, inGroup, FixedTwistChartData.Read(M).At(k, L, t, C, a, z, F, b, s))
+		data := readFixedTwistChart(arg, models, s, closed, inGroup)
 		acts := arg.Conjuncts(
-			GroupPremises(closed, models, inGroup, FixedTwistActsOnChart.Read(M).At(k, L, t, C, a, z, F, b, s)),
+			GroupPremises(closed, inGroup, At(Read(FixedTwistActsOnChart, models), s)),
 			"the twist is a ring endomorphism of the chart",
 			"it is the q-th power on l",
 			"it is s on C",
@@ -662,9 +657,9 @@ var TwistEquationSpreads = twistEquationSpreadsThm{family.Add(registry.ProofEntr
 		pointData := arg.Conjuncts(
 			arg.Have(
 				"ψ is a ring map fixing l and vanishing off the chart",
-				"ring_homomorphism(«onChart», field_ring(M), ψ) ∧ "+
+				"ring_homomorphism(«onChart», field_ring(U.ambient), ψ) ∧ "+
 					"(∀x:A. x ∈ «constants» ⇒ ψ(x) = x) ∧ "+
-					"(∀x:A. x ∉ «chart» ⇒ ψ(x) = M.zero)",
+					"(∀x:A. x ∉ «chart» ⇒ ψ(x) = U.ambient.zero)",
 				By(point, algebra_points.AlgebraPointsMember.At(onChart, R, constants, identity, ψ))),
 			"ψ is a ring map",
 			"it fixes l",
@@ -672,31 +667,31 @@ var TwistEquationSpreads = twistEquationSpreadsThm{family.Add(registry.ProofEntr
 		hom, fixes, off := pointData[0], pointData[1], pointData[2]
 		twistedMap := arg.Have(
 			"y ↦ ψ(φ y) is a ring map on the chart",
-			"ring_homomorphism(«onChart», field_ring(M), «twisted»)",
+			"ring_homomorphism(«onChart», field_ring(U.ambient), «twisted»)",
 			By(acts[0], hom, ring_homomorphism.RingHomCompose.At(onChart, onChart, R, twistMap, ψ)))
 		fixesK := arg.Have(
 			"ψ fixes k, which lies in l",
-			"∀x:A. x ∈ k ⇒ ψ(x) = x",
+			"∀x:A. x ∈ U.constants ⇒ ψ(x) = x",
 			BySets(data.kInConstants, fixes))
 		whole := arg.Have(
 			"M is M restricted to its own carrier",
-			"«whole» = field_ring(M)",
+			"«whole» = field_ring(U.ambient)",
 			By(module_record.RestrictRingCarrier.At(R)))
 		overM := arg.Have(
 			"so ψ is a point over k in M",
-			"ψ ∈ algebra_points(«onChart», field_ring(M), k, λx:A. x)",
+			"ψ ∈ algebra_points(«onChart», field_ring(U.ambient), U.constants, λx:A. x)",
 			By(hom, fixesK, off, algebra_points.AlgebraPointsMember.At(onChart, R, k, identity, ψ)))
 		overK := arg.Have(
 			"read in that ring",
-			"ψ ∈ algebra_points(«onChart», «whole», k, λx:A. x)",
+			"ψ ∈ algebra_points(«onChart», «whole», U.constants, λx:A. x)",
 			By(whole, overM))
 		carrierInside := arg.Have(
 			"the values are taken in M itself, a set inside M",
-			"M.carrier ⊆ M.carrier",
+			"U.ambient.carrier ⊆ U.ambient.carrier",
 			BySets())
 		powerPoint := arg.Have(
 			"so is its Q-th power",
-			"«power» ∈ algebra_points(«onChart», «whole», k, λx:A. x)",
+			"«power» ∈ algebra_points(«onChart», «whole», U.constants, λx:A. x)",
 			By(
 				closed,
 				data.subfieldK,
@@ -707,7 +702,7 @@ var TwistEquationSpreads = twistEquationSpreadsThm{family.Add(registry.ProofEntr
 				twisted_count.PointFrobenius.Read(M).At(k, carrier, m, onChart, ψ)))
 		powerMap := arg.Have(
 			"y ↦ ψ(y)^Q is a ring map on the chart",
-			"ring_homomorphism(«onChart», field_ring(M), «power»)",
+			"ring_homomorphism(«onChart», field_ring(U.ambient), «power»)",
 			By(whole, powerPoint, algebra_points.AlgebraPointsMember.At(onChart, R, k, identity, power)))
 		agreeOnConstants := arg.Have(
 			"the two maps agree on l",
@@ -715,10 +710,11 @@ var TwistEquationSpreads = twistEquationSpreadsThm{family.Add(registry.ProofEntr
 			Derive(func(d *Argument) {
 				c := d.FixAs[A]("c")
 				in := d.Assume()
-				qth := d.TermAs[A]("monoid_pow(M.mul, M.one, c, card(k))")
+				qth := d.TermAs[A]("monoid_pow(U.ambient.mul, U.ambient.one, c, card(U.constants))")
 				shifted := d.Have(
 					"on l the Q-th power is the q-th power",
-					"monoid_pow(M.mul, M.one, c, card(k) ^ m) = monoid_pow(M.mul, M.one, c, card(k))",
+					"monoid_pow(U.ambient.mul, U.ambient.one, c, card(U.constants) ^ m) = "+
+						"monoid_pow(U.ambient.mul, U.ambient.one, c, card(U.constants))",
 					By(
 						field.RingOn.Read(M),
 						positive,
@@ -731,11 +727,11 @@ var TwistEquationSpreads = twistEquationSpreadsThm{family.Add(registry.ProofEntr
 			}))
 		powerOnS := arg.Have(
 			"read on the chart of S, y ↦ ψ(y)^Q is a ring map",
-			"ring_homomorphism(«onChartOfS», field_ring(M), «power»)",
+			"ring_homomorphism(«onChartOfS», field_ring(U.ambient), «power»)",
 			By(charts, powerMap))
 		twistedOnS := arg.Have(
 			"and so is y ↦ ψ(φ y)",
-			"ring_homomorphism(«onChartOfS», field_ring(M), «twisted»)",
+			"ring_homomorphism(«onChartOfS», field_ring(U.ambient), «twisted»)",
 			By(charts, twistedMap))
 		yInS := arg.Have(
 			"and y lies in it",
@@ -767,66 +763,58 @@ var TwistEquationSpreads = twistEquationSpreadsThm{family.Add(registry.ProofEntr
 // that ψ takes its values in F_Q; it spreads from D to B (TwistEquationSpreads).
 var FixedTwistPointsOfAway = fixedTwistPointsOfAwayThm{family.Add(registry.ProofEntry{
 	Name: "FixedTwistPointsOfAway",
-	Key:  "prop_d6d49b0b8b21e68a",
+	Key:  "prop_5850bcf49416f493",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:field_on(A). " +
-			"∀k L:set(A). " +
-			"∀t:A. " +
-			"∀C:set(A). " +
-			"∀a:(num → A). " +
-			"∀z:(permutation(A) → A). " +
-			"∀F:(permutation(A) → num → A). " +
-			"∀b:(permutation(A) → num). " +
-			"∀s:permutation(A). " +
-			"∀m:num.",
+		Binders: "∀T:fixed_twist_models(A). ∀s:permutation(A). ∀m:num.",
 		Hypotheses: []string{
-			"algebraically_closed_field(M)",
-			"fixed_twist_models(M, k, L, t, C, a, z, F, b)",
-			"s ∈ field_automorphisms(M, field_adjoin(M, k, {t}), L)",
+			"algebraically_closed_field(U.ambient)",
+			"s ∈ " +
+				"field_automorphisms(U.ambient, field_adjoin(U.ambient, U.constants, {U.parameter}), U.functions)",
 			"0 < m",
 			"permutation_order(s) ∣ m - 1",
 		},
 		Conclusion: "injective_on(«fixed», «restriction») ∧ " +
 			"image(«restriction», «fixed») = «rationalPoints»",
 		Abbrev: Abbrev{
-			{Name: "constants", Text: "finite_constants(field_ring(M), card(k), permutation_order(s))"},
-			{Name: "twist", Text: "constant_twist_automorphism(M, k, L, s)"},
-			{Name: "field", Text: "constant_twist_field(M, k, L, s)"},
-			{Name: "away", Text: "ring_away(field_ring(M), " +
-				"    plane_chart_zero(restrict_ring(field_ring(M), «field»), k, t, z(s)), " +
-				"    polynomial_eval(a, t))"},
-			{Name: "chart", Text: "constant_chart(field_ring(M), «constants», C)"},
-			{Name: "onChart", Text: "restrict_ring(field_ring(M), «chart»)"},
-			{Name: "points", Text: "algebra_points(«onChart», field_ring(M), «constants», λx:A. x)"},
+			{Name: "constants", Text: "finite_constants(field_ring(U.ambient), " +
+				"    card(U.constants), " +
+				"    permutation_order(s))"},
+			{Name: "twist", Text: "constant_twist_automorphism(U.ambient, U.constants, U.functions, s)"},
+			{Name: "field", Text: "constant_twist_field(U.ambient, U.constants, U.functions, s)"},
+			{Name: "away", Text: "ring_away(field_ring(U.ambient), " +
+				"    plane_chart_zero(restrict_ring(field_ring(U.ambient), «field»), " +
+				"        U.constants, " +
+				"        U.parameter, " +
+				"        T.generator(s)), " +
+				"    polynomial_eval(U.denominator, U.parameter))"},
+			{Name: "chart", Text: "constant_chart(field_ring(U.ambient), «constants», U.chart)"},
+			{Name: "onChart", Text: "restrict_ring(field_ring(U.ambient), «chart»)"},
+			{Name: "points", Text: "algebra_points(«onChart», field_ring(U.ambient), «constants», λx:A. x)"},
 			{Name: "fixed", Text: "{ψ:A → A | " +
 				"    ψ ∈ «points» ∧ " +
 				"    (∀y:A. " +
 				"        y ∈ «chart» ⇒ " +
-				"        monoid_pow(M.mul, M.one, ψ(y), card(k) ^ m) = ψ(permutation_map(«twist», y)))}"},
-			{Name: "restriction", Text: "λψ:A → A. λx:A. COND(x ∈ «away», ψ(x), M.zero)"},
-			{Name: "onAway", Text: "restrict_ring(field_ring(M), «away»)"},
-			{Name: "rational", Text: "finite_constants(field_ring(M), card(k), m)"},
-			{Name: "pointsInM", Text: "algebra_points(«onAway», field_ring(M), k, λx:A. x)"},
+				"        monoid_pow(U.ambient.mul, U.ambient.one, ψ(y), card(U.constants) ^ m) = " +
+				"        ψ(permutation_map(«twist», y)))}"},
+			{Name: "restriction", Text: "λψ:A → A. λx:A. COND(x ∈ «away», ψ(x), U.ambient.zero)"},
+			{Name: "onAway", Text: "restrict_ring(field_ring(U.ambient), «away»)"},
+			{Name: "rational", Text: "finite_constants(field_ring(U.ambient), card(U.constants), m)"},
+			{Name: "pointsInM", Text: "algebra_points(«onAway», field_ring(U.ambient), U.constants, λx:A. x)"},
 			{Name: "rationalPoints", Text: "algebra_points(«onAway», " +
-				"    restrict_ring(field_ring(M), «rational»), " +
-				"    k, " +
+				"    restrict_ring(field_ring(U.ambient), «rational»), " +
+				"    U.constants, " +
 				"    λx:A. x)"},
 		},
 	}, func(
 		arg *Argument,
-		M field.FieldFact[on.M],
-		k, L *Expr[Set[A]],
-		t *Expr[A],
-		C *Expr[Set[A]],
-		a *Arrow[Nat, A],
-		z *Arrow[Permutation[A], A],
-		F *Arrow2[Permutation[A], Nat, A],
-		b *Arrow[Permutation[A], Nat],
+		models Fact,
 		s *Expr[Permutation[A]],
 		m *Expr[Nat],
-		closed, models, inGroup, positive, divides Fact,
+		closed, inGroup, positive, divides Fact,
 	) {
-		R := arg.TermAs[module_record.RingOps[A]]("field_ring(M)")
+		U := galois_good_open.ReadGoodOpen(arg, readFixedTwistModels(models).good)
+		M, k := U.Ambient, U.Constants
+		R := arg.TermAs[module_record.RingOps[A]]("field_ring(U.ambient)")
 		twistField := arg.TermAs[Set[A]]("«field»")
 		constants := arg.TermAs[Set[A]]("«constants»")
 		away := arg.TermAs[Set[A]]("«away»")
@@ -839,18 +827,17 @@ var FixedTwistPointsOfAway = fixedTwistPointsOfAwayThm{family.Add(registry.Proof
 		rationalPoints := arg.TermAs[Set[Fun[A, A]]]("«rationalPoints»")
 		restriction := arg.TermAs[Fun[Fun[A, A], Fun[A, A]]]("«restriction»")
 		identity := arg.TermAs[Fun[A, A]]("λx:A. x")
-		size := arg.TermAs[Nat]("card(k)")
-		data := readFixedTwistChart(
-			arg, closed, models, inGroup, FixedTwistChartData.Read(M).At(k, L, t, C, a, z, F, b, s))
+		size := arg.TermAs[Nat]("card(U.constants)")
+		data := readFixedTwistChart(arg, models, s, closed, inGroup)
 		acts := arg.Conjuncts(
-			GroupPremises(closed, models, inGroup, FixedTwistActsOnChart.Read(M).At(k, L, t, C, a, z, F, b, s)),
+			GroupPremises(closed, inGroup, At(Read(FixedTwistActsOnChart, models), s)),
 			"the twist is a ring endomorphism of the chart",
 			"it is the q-th power on l",
 			"it is s on C",
 			"it fixes D")
 		subfieldRational := arg.Have(
 			"F_Q is a subfield of M",
-			"subfield(M, «rational»)",
+			"subfield(U.ambient, «rational»)",
 			By(
 				closed,
 				data.subfieldK,
@@ -859,11 +846,11 @@ var FixedTwistPointsOfAway = fixedTwistPointsOfAwayThm{family.Add(registry.Proof
 				finite_field.FiniteConstantsSubfield.Read(M).At(k, m)))
 		subringRational := arg.Have(
 			"so a subring",
-			"subring(field_ring(M), «rational»)",
+			"subring(field_ring(U.ambient), «rational»)",
 			By(subfieldRational, field.SubfieldSubring.Read(M)))
 		awayIsChart := arg.Have(
 			"D lies in the chart of D",
-			"«away» ⊆ constant_chart(field_ring(M), «constants», «away»)",
+			"«away» ⊆ constant_chart(field_ring(U.ambient), «constants», «away»)",
 			By(
 				data.regularTwist,
 				data.subfieldConstants,
@@ -928,7 +915,7 @@ var FixedTwistPointsOfAway = fixedTwistPointsOfAwayThm{family.Add(registry.Proof
 				restricted := d.TermAs[Fun[A, A]]("«restriction»(ψ)")
 				hom := d.Have(
 					"ψ is a ring map on the chart",
-					"ring_homomorphism(«onChart», field_ring(M), ψ)",
+					"ring_homomorphism(«onChart», field_ring(U.ambient), ψ)",
 					By(point, algebra_points.AlgebraPointsMember.At(onChart, R, constants, identity, ψ)))
 				below := d.Have(
 					"its restriction is a point of D in M",
@@ -940,7 +927,8 @@ var FixedTwistPointsOfAway = fixedTwistPointsOfAwayThm{family.Add(registry.Proof
 						Binders:    "∀x:A.",
 						Hypotheses: []string{"x ∈ «away»"},
 						Conclusion: "ψ(x) ∈ «rational» ⇔ " +
-							"monoid_pow(M.mul, M.one, ψ(x), card(k) ^ m) = ψ(permutation_map(«twist», x))",
+							"monoid_pow(U.ambient.mul, U.ambient.one, ψ(x), card(U.constants) ^ m) = " +
+							"ψ(permutation_map(«twist», x))",
 					},
 					Derive(func(e *Argument) {
 						x := e.FixAs[A]("x")
@@ -951,7 +939,7 @@ var FixedTwistPointsOfAway = fixedTwistPointsOfAwayThm{family.Add(registry.Proof
 							BySets(inAway, awayInChart))
 						value := e.Have(
 							"so ψ(x) lies in M",
-							"ψ(x) ∈ M.carrier",
+							"ψ(x) ∈ U.ambient.carrier",
 							By(inChart, ring_homomorphism.MapIn.Read(hom)))
 						e.Show(
 							"F_Q is the points of M the Q-th power fixes, and φ x = x",
@@ -963,7 +951,14 @@ var FixedTwistPointsOfAway = fixedTwistPointsOfAwayThm{family.Add(registry.Proof
 					func(e *Argument, inFixed Fact) {
 						equation := e.Have(
 							"ψ satisfies the equation on the chart",
-							"∀y:A. y ∈ «chart» ⇒ monoid_pow(M.mul, M.one, ψ(y), card(k) ^ m) = ψ(permutation_map(«twist», y))",
+							Statement{
+								Binders: "∀y:A.",
+								Hypotheses: []string{
+									"y ∈ «chart»",
+								},
+								Conclusion: "monoid_pow(U.ambient.mul, U.ambient.one, ψ(y), card(U.constants) ^ m) = " +
+									"ψ(permutation_map(«twist», y))",
+							},
 							BySets(inFixed))
 						values := e.Have(
 							"so its restriction has values in F_Q",
@@ -992,7 +987,14 @@ var FixedTwistPointsOfAway = fixedTwistPointsOfAwayThm{family.Add(registry.Proof
 							By(inRational, retarget.At(restricted)))
 						onA := e.Have(
 							"so the equation holds on D",
-							"∀x:A. x ∈ «away» ⇒ monoid_pow(M.mul, M.one, ψ(x), card(k) ^ m) = ψ(permutation_map(«twist», x))",
+							Statement{
+								Binders: "∀x:A.",
+								Hypotheses: []string{
+									"x ∈ «away»",
+								},
+								Conclusion: "monoid_pow(U.ambient.mul, U.ambient.one, ψ(x), card(U.constants) ^ m) = " +
+									"ψ(permutation_map(«twist», x))",
+							},
 							Derive(func(f *Argument) {
 								x := f.FixAs[A]("x")
 								inAway := f.Assume()
@@ -1002,7 +1004,14 @@ var FixedTwistPointsOfAway = fixedTwistPointsOfAwayThm{family.Add(registry.Proof
 							}))
 						everywhere := e.Have(
 							"and spreads to the chart",
-							"∀y:A. y ∈ «chart» ⇒ monoid_pow(M.mul, M.one, ψ(y), card(k) ^ m) = ψ(permutation_map(«twist», y))",
+							Statement{
+								Binders: "∀y:A.",
+								Hypotheses: []string{
+									"y ∈ «chart»",
+								},
+								Conclusion: "monoid_pow(U.ambient.mul, U.ambient.one, ψ(y), card(U.constants) ^ m) = " +
+									"ψ(permutation_map(«twist», y))",
+							},
 							Derive(func(f *Argument) {
 								y := f.FixAs[A]("y")
 								inChart := f.Assume()
@@ -1010,7 +1019,6 @@ var FixedTwistPointsOfAway = fixedTwistPointsOfAwayThm{family.Add(registry.Proof
 									"by TwistEquationSpreads at D",
 									By(
 										closed,
-										models,
 										inGroup,
 										positive,
 										divides,
@@ -1022,7 +1030,7 @@ var FixedTwistPointsOfAway = fixedTwistPointsOfAwayThm{family.Add(registry.Proof
 										point,
 										onA,
 										inChart,
-										TwistEquationSpreads.Read(M).At(k, L, t, C, a, z, F, b, s, m, twistField, away, ψ, y)))
+										At(Read(TwistEquationSpreads, models), s, m, twistField, away, ψ, y)))
 							}))
 						e.Show(
 							"which puts ψ in W",
@@ -1050,73 +1058,70 @@ var FixedTwistPointsOfAway = fixedTwistPointsOfAwayThm{family.Add(registry.Proof
 // (constant_splitting.ConstantPointValues): its restriction is a geometric point of C.
 var FixedTwistPointsOfGoodOpen = fixedTwistPointsOfGoodOpenThm{family.Add(registry.ProofEntry{
 	Name: "FixedTwistPointsOfGoodOpen",
-	Key:  "prop_f3471c09e13c7dc3",
+	Key:  "prop_1674ace89c624c04",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:field_on(A). " +
-			"∀k L:set(A). " +
-			"∀t:A. " +
-			"∀C:set(A). " +
-			"∀a:(num → A). " +
-			"∀z:(permutation(A) → A). " +
-			"∀F:(permutation(A) → num → A). " +
-			"∀b:(permutation(A) → num). " +
-			"∀s:permutation(A). " +
-			"∀m:num.",
+		Binders: "∀T:fixed_twist_models(A). ∀s:permutation(A). ∀m:num.",
 		Hypotheses: []string{
-			"algebraically_closed_field(M)",
-			"fixed_twist_models(M, k, L, t, C, a, z, F, b)",
-			"s ∈ field_automorphisms(M, field_adjoin(M, k, {t}), L)",
+			"algebraically_closed_field(U.ambient)",
+			"s ∈ " +
+				"field_automorphisms(U.ambient, field_adjoin(U.ambient, U.constants, {U.parameter}), U.functions)",
 			"0 < m",
 			"permutation_order(s) ∣ m - 1",
 		},
 		Conclusion: "injective_on(«fixed», «restriction») ∧ image(«restriction», «fixed») = «twisted»",
 		Abbrev: Abbrev{
-			{Name: "constants", Text: "finite_constants(field_ring(M), card(k), permutation_order(s))"},
-			{Name: "twist", Text: "constant_twist_automorphism(M, k, L, s)"},
-			{Name: "field", Text: "constant_twist_field(M, k, L, s)"},
-			{Name: "away", Text: "ring_away(field_ring(M), " +
-				"    plane_chart_zero(restrict_ring(field_ring(M), «field»), k, t, z(s)), " +
-				"    polynomial_eval(a, t))"},
-			{Name: "chart", Text: "constant_chart(field_ring(M), «constants», C)"},
-			{Name: "chartOfAway", Text: "constant_chart(field_ring(M), «constants», «away»)"},
-			{Name: "onChart", Text: "restrict_ring(field_ring(M), «chart»)"},
-			{Name: "points", Text: "algebra_points(«onChart», field_ring(M), «constants», λx:A. x)"},
-			{Name: "pointsOfAway", Text: "algebra_points(restrict_ring(field_ring(M), «chartOfAway»), " +
-				"    field_ring(M), " +
+			{Name: "constants", Text: "finite_constants(field_ring(U.ambient), " +
+				"    card(U.constants), " +
+				"    permutation_order(s))"},
+			{Name: "twist", Text: "constant_twist_automorphism(U.ambient, U.constants, U.functions, s)"},
+			{Name: "field", Text: "constant_twist_field(U.ambient, U.constants, U.functions, s)"},
+			{Name: "away", Text: "ring_away(field_ring(U.ambient), " +
+				"    plane_chart_zero(restrict_ring(field_ring(U.ambient), «field»), " +
+				"        U.constants, " +
+				"        U.parameter, " +
+				"        T.generator(s)), " +
+				"    polynomial_eval(U.denominator, U.parameter))"},
+			{Name: "chart", Text: "constant_chart(field_ring(U.ambient), «constants», U.chart)"},
+			{Name: "chartOfAway", Text: "constant_chart(field_ring(U.ambient), «constants», «away»)"},
+			{Name: "onChart", Text: "restrict_ring(field_ring(U.ambient), «chart»)"},
+			{Name: "points", Text: "algebra_points(«onChart», field_ring(U.ambient), «constants», λx:A. x)"},
+			{Name: "pointsOfAway", Text: "algebra_points( " +
+				"    restrict_ring(field_ring(U.ambient), «chartOfAway»), " +
+				"    field_ring(U.ambient), " +
 				"    «constants», " +
 				"    λx:A. x)"},
 			{Name: "fixed", Text: "{ψ:A → A | " +
 				"    ψ ∈ «points» ∧ " +
 				"    (∀y:A. " +
 				"        y ∈ «chart» ⇒ " +
-				"        monoid_pow(M.mul, M.one, ψ(y), card(k) ^ m) = ψ(permutation_map(«twist», y)))}"},
-			{Name: "restriction", Text: "λψ:A → A. λx:A. COND(x ∈ C, ψ(x), M.zero)"},
-			{Name: "onC", Text: "restrict_ring(field_ring(M), C)"},
-			{Name: "rational", Text: "finite_constants(field_ring(M), card(k), m)"},
-			{Name: "pointsInM", Text: "algebra_points(«onC», field_ring(M), k, λx:A. x)"},
-			{Name: "twisted", Text: "twisted_evaluations(M, k, C, card(k) ^ m, s)"},
+				"        monoid_pow(U.ambient.mul, U.ambient.one, ψ(y), card(U.constants) ^ m) = " +
+				"        ψ(permutation_map(«twist», y)))}"},
+			{Name: "restriction", Text: "λψ:A → A. λx:A. COND(x ∈ U.chart, ψ(x), U.ambient.zero)"},
+			{Name: "onC", Text: "restrict_ring(field_ring(U.ambient), U.chart)"},
+			{Name: "rational", Text: "finite_constants(field_ring(U.ambient), card(U.constants), m)"},
+			{Name: "pointsInM", Text: "algebra_points(«onC», field_ring(U.ambient), U.constants, λx:A. x)"},
+			{Name: "twisted", Text: "twisted_evaluations(U.ambient, " +
+				"    U.constants, " +
+				"    U.chart, " +
+				"    card(U.constants) ^ m, " +
+				"    s)"},
 		},
 	}, func(
 		arg *Argument,
-		M field.FieldFact[on.M],
-		k, L *Expr[Set[A]],
-		t *Expr[A],
-		C *Expr[Set[A]],
-		a *Arrow[Nat, A],
-		z *Arrow[Permutation[A], A],
-		F *Arrow2[Permutation[A], Nat, A],
-		b *Arrow[Permutation[A], Nat],
+		models Fact,
 		s *Expr[Permutation[A]],
 		m *Expr[Nat],
-		closed, models, inGroup, positive, divides Fact,
+		closed, inGroup, positive, divides Fact,
 	) {
-		fieldM := arg.TermAs[FieldOps[A]]("M")
-		R := arg.TermAs[module_record.RingOps[A]]("field_ring(M)")
+		U := galois_good_open.ReadGoodOpen(arg, readFixedTwistModels(models).good)
+		M, k, L, C := U.Ambient, U.Constants, U.Functions, U.Chart
+		fieldM := arg.TermAs[FieldOps[A]]("U.ambient")
+		R := arg.TermAs[module_record.RingOps[A]]("field_ring(U.ambient)")
 		twistField := arg.TermAs[Set[A]]("«field»")
 		constants := arg.TermAs[Set[A]]("«constants»")
 		away := arg.TermAs[Set[A]]("«away»")
 		chartOfAway := arg.TermAs[Set[A]]("«chartOfAway»")
-		closure := arg.TermAs[Set[A]]("algebraic_elements(M, k)")
+		closure := arg.TermAs[Set[A]]("algebraic_elements(U.ambient, U.constants)")
 		order := arg.TermAs[Nat]("permutation_order(s)")
 		onChart := arg.TermAs[module_record.RingOps[A]]("«onChart»")
 		onC := arg.TermAs[module_record.RingOps[A]]("«onC»")
@@ -1126,11 +1131,10 @@ var FixedTwistPointsOfGoodOpen = fixedTwistPointsOfGoodOpenThm{family.Add(regist
 		twisted := arg.TermAs[Set[Fun[A, A]]]("«twisted»")
 		restriction := arg.TermAs[Fun[Fun[A, A], Fun[A, A]]]("«restriction»")
 		identity := arg.TermAs[Fun[A, A]]("λx:A. x")
-		size := arg.TermAs[Nat]("card(k)")
-		data := readFixedTwistChart(
-			arg, closed, models, inGroup, FixedTwistChartData.Read(M).At(k, L, t, C, a, z, F, b, s))
+		size := arg.TermAs[Nat]("card(U.constants)")
+		data := readFixedTwistChart(arg, models, s, closed, inGroup)
 		acts := arg.Conjuncts(
-			GroupPremises(closed, models, inGroup, FixedTwistActsOnChart.Read(M).At(k, L, t, C, a, z, F, b, s)),
+			GroupPremises(closed, inGroup, At(Read(FixedTwistActsOnChart, models), s)),
 			"the twist is a ring endomorphism of the chart",
 			"it is the q-th power on l",
 			"it is s on C",
@@ -1141,11 +1145,11 @@ var FixedTwistPointsOfGoodOpen = fixedTwistPointsOfGoodOpenThm{family.Add(regist
 			"they hold k")
 		rationalInClosure := arg.Have(
 			"they hold F_Q",
-			"«rational» ⊆ algebraic_elements(M, k)",
+			"«rational» ⊆ algebraic_elements(U.ambient, U.constants)",
 			By(data.subfieldK, data.finiteK, positive, finite_field.FiniteConstantsInClosure.Read(M).At(k, m)))
 		constantsInClosure := arg.Have(
 			"and l",
-			"«constants» ⊆ algebraic_elements(M, k)",
+			"«constants» ⊆ algebraic_elements(U.ambient, U.constants)",
 			By(
 				data.subfieldK,
 				data.finiteK,
@@ -1153,11 +1157,11 @@ var FixedTwistPointsOfGoodOpen = fixedTwistPointsOfGoodOpenThm{family.Add(regist
 				finite_field.FiniteConstantsInClosure.Read(M).At(k, order)))
 		subringClosure := arg.Have(
 			"so they form a subring",
-			"subring(field_ring(M), algebraic_elements(M, k))",
+			"subring(field_ring(U.ambient), algebraic_elements(U.ambient, U.constants))",
 			By(closureField[0], field.SubfieldSubring.Read(M)))
 		CInChart := arg.Have(
 			"C lies in the chart",
-			"C ⊆ «chart»",
+			"U.chart ⊆ «chart»",
 			By(
 				data.regular,
 				data.subfieldConstants,
@@ -1207,8 +1211,8 @@ var FixedTwistPointsOfGoodOpen = fixedTwistPointsOfGoodOpenThm{family.Add(regist
 		evaluations := arg.Have(
 			"a geometric point of C is a point of C in M with values in the closure",
 			"∀e:(A → A). "+
-				"    e ∈ geometric_evaluation_points(M, k, C) ⇔ "+
-				"    e ∈ «pointsInM» ∧ (∀x:A. x ∈ C ⇒ e(x) ∈ algebraic_elements(M, k))",
+				"    e ∈ geometric_evaluation_points(U.ambient, U.constants, U.chart) ⇔ "+
+				"    e ∈ «pointsInM» ∧ (∀x:A. x ∈ U.chart ⇒ e(x) ∈ algebraic_elements(U.ambient, U.constants))",
 			arg.ForEach(func(e *Expr[Fun[A, A]]) Action {
 				return By(
 					subringClosure,
@@ -1221,9 +1225,13 @@ var FixedTwistPointsOfGoodOpen = fixedTwistPointsOfGoodOpenThm{family.Add(regist
 				"Q-th powers on C are its values at the images under s",
 			"∀e:(A → A). "+
 				"    e ∈ «twisted» ⇔ "+
-				"    e ∈ geometric_evaluation_points(M, k, C) ∧ "+
-				"    (∀x:A. x ∈ C ⇒ monoid_pow(M.mul, M.one, e(x), card(k) ^ m) = e(permutation_map(s, x)))",
-			BySets(twisted_count.TwistedEvaluationsDef.At(fieldM, k, C, arg.TermAs[Nat]("card(k) ^ m"), s)))
+				"    e ∈ geometric_evaluation_points(U.ambient, U.constants, U.chart) ∧ "+
+				"    (∀x:A. "+
+				"        x ∈ U.chart ⇒ "+
+				"        monoid_pow(U.ambient.mul, U.ambient.one, e(x), card(U.constants) ^ m) = "+
+				"        e(permutation_map(s, x)))",
+			BySets(
+				twisted_count.TwistedEvaluationsDef.At(fieldM, k, C, arg.TermAs[Nat]("card(U.constants) ^ m"), s)))
 		fixedInPoints := arg.Have(
 			"W lies among the points of the chart",
 			"«fixed» ⊆ «points»",
@@ -1241,7 +1249,7 @@ var FixedTwistPointsOfGoodOpen = fixedTwistPointsOfGoodOpenThm{family.Add(regist
 				restricted := d.TermAs[Fun[A, A]]("«restriction»(ψ)")
 				hom := d.Have(
 					"ψ is a ring map on the chart",
-					"ring_homomorphism(«onChart», field_ring(M), ψ)",
+					"ring_homomorphism(«onChart», field_ring(U.ambient), ψ)",
 					By(point, algebra_points.AlgebraPointsMember.At(onChart, R, constants, identity, ψ)))
 				below := d.Have(
 					"its restriction is a point of C in M",
@@ -1251,7 +1259,7 @@ var FixedTwistPointsOfGoodOpen = fixedTwistPointsOfGoodOpenThm{family.Add(regist
 					"on C the restriction is ψ, s keeps C, and φ is s there",
 					Statement{
 						Binders:    "∀x:A.",
-						Hypotheses: []string{"x ∈ C"},
+						Hypotheses: []string{"x ∈ U.chart"},
 						Conclusion: "«restriction»(ψ, x) = ψ(x) ∧ " +
 							"«restriction»(ψ, permutation_map(s, x)) = ψ(permutation_map(«twist», x))",
 					},
@@ -1260,7 +1268,7 @@ var FixedTwistPointsOfGoodOpen = fixedTwistPointsOfGoodOpenThm{family.Add(regist
 						inC := e.Assume()
 						e.Show(
 							"both restrictions take their first branch",
-							By(Normalized, inC, acts[2].At(x)))
+							By(inC, acts[2].At(x)))
 					}))
 				d.Iff()
 				d.Forward(
@@ -1268,11 +1276,18 @@ var FixedTwistPointsOfGoodOpen = fixedTwistPointsOfGoodOpenThm{family.Add(regist
 					func(e *Argument, inFixed Fact) {
 						equation := e.Have(
 							"ψ satisfies the equation on the chart",
-							"∀y:A. y ∈ «chart» ⇒ monoid_pow(M.mul, M.one, ψ(y), card(k) ^ m) = ψ(permutation_map(«twist», y))",
+							Statement{
+								Binders: "∀y:A.",
+								Hypotheses: []string{
+									"y ∈ «chart»",
+								},
+								Conclusion: "monoid_pow(U.ambient.mul, U.ambient.one, ψ(y), card(U.constants) ^ m) = " +
+									"ψ(permutation_map(«twist», y))",
+							},
 							BySets(inFixed))
 						intoClosure := e.Have(
 							"ψ takes D into the closure: φ fixes D, so ψ takes it into F_Q",
-							"∀x:A. x ∈ «away» ⇒ ψ(x) ∈ algebraic_elements(M, k)",
+							"∀x:A. x ∈ «away» ⇒ ψ(x) ∈ algebraic_elements(U.ambient, U.constants)",
 							Derive(func(f *Argument) {
 								x := f.FixAs[A]("x")
 								inAway := f.Assume()
@@ -1282,7 +1297,7 @@ var FixedTwistPointsOfGoodOpen = fixedTwistPointsOfGoodOpenThm{family.Add(regist
 									BySets(inAway, awayInChart))
 								value := f.Have(
 									"so ψ(x) lies in M",
-									"ψ(x) ∈ M.carrier",
+									"ψ(x) ∈ U.ambient.carrier",
 									By(inChart, ring_homomorphism.MapIn.Read(hom)))
 								inRational := f.Have(
 									"and the Q-th power fixes it",
@@ -1300,7 +1315,7 @@ var FixedTwistPointsOfGoodOpen = fixedTwistPointsOfGoodOpenThm{family.Add(regist
 							}))
 						onAway := e.Have(
 							"that is, its image",
-							"image(ψ, «away») ⊆ algebraic_elements(M, k)",
+							"image(ψ, «away») ⊆ algebraic_elements(U.ambient, U.constants)",
 							By(intoClosure, set_image.ImageSubsetIff.At(ψ, away, closure)))
 						pointOfAway := e.Have(
 							"ψ is a point of the chart of D",
@@ -1308,7 +1323,7 @@ var FixedTwistPointsOfGoodOpen = fixedTwistPointsOfGoodOpenThm{family.Add(regist
 							By(data.charts, point))
 						onChartOfAway := e.Have(
 							"so it takes that chart into the closure",
-							"image(ψ, «chartOfAway») ⊆ algebraic_elements(M, k)",
+							"image(ψ, «chartOfAway») ⊆ algebraic_elements(U.ambient, U.constants)",
 							By(
 								data.regularTwist,
 								data.subfieldConstants,
@@ -1324,11 +1339,11 @@ var FixedTwistPointsOfGoodOpen = fixedTwistPointsOfGoodOpenThm{family.Add(regist
 								constant_splitting.ConstantPointValues.Read(M).At(twistField, k, constants, away, closure, ψ)))
 						valuesOnChart := e.Have(
 							"which is to say, point by point",
-							"∀y:A. y ∈ «chartOfAway» ⇒ ψ(y) ∈ algebraic_elements(M, k)",
+							"∀y:A. y ∈ «chartOfAway» ⇒ ψ(y) ∈ algebraic_elements(U.ambient, U.constants)",
 							By(onChartOfAway, set_image.ImageSubsetIff.At(ψ, chartOfAway, closure)))
 						values := e.Have(
 							"so the restriction of ψ has values in the closure",
-							"∀x:A. x ∈ C ⇒ «restriction»(ψ, x) ∈ algebraic_elements(M, k)",
+							"∀x:A. x ∈ U.chart ⇒ «restriction»(ψ, x) ∈ algebraic_elements(U.ambient, U.constants)",
 							Derive(func(f *Argument) {
 								x := f.FixAs[A]("x")
 								inC := f.Assume()
@@ -1344,8 +1359,11 @@ var FixedTwistPointsOfGoodOpen = fixedTwistPointsOfGoodOpenThm{family.Add(regist
 							"and satisfies the twist equation",
 							Statement{
 								Binders:    "∀x:A.",
-								Hypotheses: []string{"x ∈ C"},
-								Conclusion: "monoid_pow(M.mul, M.one, «restriction»(ψ, x), card(k) ^ m) = " +
+								Hypotheses: []string{"x ∈ U.chart"},
+								Conclusion: "monoid_pow(U.ambient.mul, " +
+									"    U.ambient.one, " +
+									"    «restriction»(ψ, x), " +
+									"    card(U.constants) ^ m) = " +
 									"«restriction»(ψ, permutation_map(s, x))",
 							},
 							Derive(func(f *Argument) {
@@ -1371,15 +1389,25 @@ var FixedTwistPointsOfGoodOpen = fixedTwistPointsOfGoodOpenThm{family.Add(regist
 							Statement{
 								Binders: "∀x:A.",
 								Hypotheses: []string{
-									"x ∈ C",
+									"x ∈ U.chart",
 								},
-								Conclusion: "monoid_pow(M.mul, M.one, «restriction»(ψ, x), card(k) ^ m) = " +
+								Conclusion: "monoid_pow(U.ambient.mul, " +
+									"    U.ambient.one, " +
+									"    «restriction»(ψ, x), " +
+									"    card(U.constants) ^ m) = " +
 									"«restriction»(ψ, permutation_map(s, x))",
 							},
 							BySets(inTwisted, twistedMember.At(restricted)))
 						onCEquation := e.Have(
 							"so the equation holds on C",
-							"∀x:A. x ∈ C ⇒ monoid_pow(M.mul, M.one, ψ(x), card(k) ^ m) = ψ(permutation_map(«twist», x))",
+							Statement{
+								Binders: "∀x:A.",
+								Hypotheses: []string{
+									"x ∈ U.chart",
+								},
+								Conclusion: "monoid_pow(U.ambient.mul, U.ambient.one, ψ(x), card(U.constants) ^ m) = " +
+									"ψ(permutation_map(«twist», x))",
+							},
 							Derive(func(f *Argument) {
 								x := f.FixAs[A]("x")
 								inC := f.Assume()
@@ -1389,7 +1417,14 @@ var FixedTwistPointsOfGoodOpen = fixedTwistPointsOfGoodOpenThm{family.Add(regist
 							}))
 						everywhere := e.Have(
 							"and spreads to the chart",
-							"∀y:A. y ∈ «chart» ⇒ monoid_pow(M.mul, M.one, ψ(y), card(k) ^ m) = ψ(permutation_map(«twist», y))",
+							Statement{
+								Binders: "∀y:A.",
+								Hypotheses: []string{
+									"y ∈ «chart»",
+								},
+								Conclusion: "monoid_pow(U.ambient.mul, U.ambient.one, ψ(y), card(U.constants) ^ m) = " +
+									"ψ(permutation_map(«twist», y))",
+							},
 							Derive(func(f *Argument) {
 								y := f.FixAs[A]("y")
 								inChart := f.Assume()
@@ -1397,7 +1432,6 @@ var FixedTwistPointsOfGoodOpen = fixedTwistPointsOfGoodOpenThm{family.Add(regist
 									"by TwistEquationSpreads at C",
 									By(
 										closed,
-										models,
 										inGroup,
 										positive,
 										divides,
@@ -1408,7 +1442,7 @@ var FixedTwistPointsOfGoodOpen = fixedTwistPointsOfGoodOpenThm{family.Add(regist
 										point,
 										onCEquation,
 										inChart,
-										TwistEquationSpreads.Read(M).At(k, L, t, C, a, z, F, b, s, m, L, C, ψ, y)))
+										At(Read(TwistEquationSpreads, models), s, m, L, C, ψ, y)))
 							}))
 						e.Show(
 							"which puts ψ in W",
@@ -1436,113 +1470,102 @@ var FixedTwistPointsOfGoodOpen = fixedTwistPointsOfGoodOpenThm{family.Add(regist
 // evaluations are finitely many (twisted_count.TwistedEvaluationsFinite), so W is finite.
 var FixedTwistPointCorrespondence = fixedTwistPointCorrespondenceThm{family.Add(registry.ProofEntry{
 	Name: "FixedTwistPointCorrespondence",
-	Key:  "prop_8f5a9ae7035e7168",
+	Key:  "prop_6d916c6f730a6280",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:field_on(A). " +
-			"∀k L:set(A). " +
-			"∀t:A. " +
-			"∀C:set(A). " +
-			"∀a:(num → A). " +
-			"∀z:(permutation(A) → A). " +
-			"∀F:(permutation(A) → num → A). " +
-			"∀b:(permutation(A) → num). " +
-			"∀s:permutation(A). " +
-			"∀m:num.",
+		Binders: "∀T:fixed_twist_models(A). ∀s:permutation(A). ∀m:num.",
 		Hypotheses: []string{
-			"algebraically_closed_field(M)",
-			"fixed_twist_models(M, k, L, t, C, a, z, F, b)",
-			"s ∈ field_automorphisms(M, field_adjoin(M, k, {t}), L)",
+			"algebraically_closed_field(U.ambient)",
+			"s ∈ " +
+				"field_automorphisms(U.ambient, field_adjoin(U.ambient, U.constants, {U.parameter}), U.functions)",
 			"0 < m",
 			"permutation_order(s) ∣ m - 1",
 		},
-		Conclusion: "card(algebra_points(restrict_ring(field_ring(M), " +
-			"            ring_away(field_ring(M), " +
-			"                plane_chart_zero( " +
-			"                    restrict_ring(field_ring(M), constant_twist_field(M, k, L, s)), " +
-			"                    k, " +
-			"                    t, " +
-			"                    z(s)), " +
-			"                polynomial_eval(a, t))), " +
-			"        restrict_ring(field_ring(M), finite_constants(field_ring(M), card(k), m)), " +
-			"        k, " +
+		Conclusion: "card(algebra_points(restrict_ring(field_ring(U.ambient), " +
+			"            ring_away(field_ring(U.ambient), " +
+			"                plane_chart_zero(restrict_ring(field_ring(U.ambient), " +
+			"                        constant_twist_field(U.ambient, U.constants, U.functions, s)), " +
+			"                    U.constants, " +
+			"                    U.parameter, " +
+			"                    T.generator(s)), " +
+			"                polynomial_eval(U.denominator, U.parameter))), " +
+			"        restrict_ring(field_ring(U.ambient), " +
+			"            finite_constants(field_ring(U.ambient), card(U.constants), m)), " +
+			"        U.constants, " +
 			"        λx:A. x)) = " +
-			"twisted_evaluation_count(M, k, C, card(k) ^ m, s)",
+			"twisted_evaluation_count(U.ambient, U.constants, U.chart, card(U.constants) ^ m, s)",
 		Abbrev: Abbrev{
-			{Name: "constants", Text: "finite_constants(field_ring(M), card(k), permutation_order(s))"},
-			{Name: "twist", Text: "constant_twist_automorphism(M, k, L, s)"},
-			{Name: "away", Text: "ring_away(field_ring(M), " +
-				"    plane_chart_zero(restrict_ring(field_ring(M), constant_twist_field(M, k, L, s)), " +
-				"        k, " +
-				"        t, " +
-				"        z(s)), " +
-				"    polynomial_eval(a, t))"},
-			{Name: "chart", Text: "constant_chart(field_ring(M), «constants», C)"},
-			{Name: "points", Text: "algebra_points(restrict_ring(field_ring(M), «chart»), " +
-				"    field_ring(M), " +
+			{Name: "constants", Text: "finite_constants(field_ring(U.ambient), " +
+				"    card(U.constants), " +
+				"    permutation_order(s))"},
+			{Name: "twist", Text: "constant_twist_automorphism(U.ambient, U.constants, U.functions, s)"},
+			{Name: "away", Text: "ring_away(field_ring(U.ambient), " +
+				"    plane_chart_zero(restrict_ring(field_ring(U.ambient), " +
+				"            constant_twist_field(U.ambient, U.constants, U.functions, s)), " +
+				"        U.constants, " +
+				"        U.parameter, " +
+				"        T.generator(s)), " +
+				"    polynomial_eval(U.denominator, U.parameter))"},
+			{Name: "chart", Text: "constant_chart(field_ring(U.ambient), «constants», U.chart)"},
+			{Name: "points", Text: "algebra_points(restrict_ring(field_ring(U.ambient), «chart»), " +
+				"    field_ring(U.ambient), " +
 				"    «constants», " +
 				"    λx:A. x)"},
 			{Name: "fixed", Text: "{ψ:A → A | " +
 				"    ψ ∈ «points» ∧ " +
 				"    (∀y:A. " +
 				"        y ∈ «chart» ⇒ " +
-				"        monoid_pow(M.mul, M.one, ψ(y), card(k) ^ m) = ψ(permutation_map(«twist», y)))}"},
-			{Name: "restrictionToAway", Text: "λψ:A → A. λx:A. COND(x ∈ «away», ψ(x), M.zero)"},
-			{Name: "restrictionToC", Text: "λψ:A → A. λx:A. COND(x ∈ C, ψ(x), M.zero)"},
-			{Name: "rationalPoints", Text: "algebra_points(restrict_ring(field_ring(M), «away»), " +
-				"    restrict_ring(field_ring(M), finite_constants(field_ring(M), card(k), m)), " +
-				"    k, " +
+				"        monoid_pow(U.ambient.mul, U.ambient.one, ψ(y), card(U.constants) ^ m) = " +
+				"        ψ(permutation_map(«twist», y)))}"},
+			{Name: "restrictionToAway", Text: "λψ:A → A. λx:A. COND(x ∈ «away», ψ(x), U.ambient.zero)"},
+			{Name: "restrictionToC", Text: "λψ:A → A. λx:A. COND(x ∈ U.chart, ψ(x), U.ambient.zero)"},
+			{Name: "rationalPoints", Text: "algebra_points(restrict_ring(field_ring(U.ambient), «away»), " +
+				"    restrict_ring(field_ring(U.ambient), " +
+				"        finite_constants(field_ring(U.ambient), card(U.constants), m)), " +
+				"    U.constants, " +
 				"    λx:A. x)"},
-			{Name: "twisted", Text: "twisted_evaluations(M, k, C, card(k) ^ m, s)"},
+			{Name: "twisted", Text: "twisted_evaluations(U.ambient, " +
+				"    U.constants, " +
+				"    U.chart, " +
+				"    card(U.constants) ^ m, " +
+				"    s)"},
 		},
 	}, func(
 		arg *Argument,
-		M field.FieldFact[on.M],
-		k, L *Expr[Set[A]],
-		t *Expr[A],
-		C *Expr[Set[A]],
-		a *Arrow[Nat, A],
-		z *Arrow[Permutation[A], A],
-		F *Arrow2[Permutation[A], Nat, A],
-		b *Arrow[Permutation[A], Nat],
+		models Fact,
 		s *Expr[Permutation[A]],
 		m *Expr[Nat],
-		closed, models, inGroup, positive, divides Fact,
+		closed, inGroup, positive, divides Fact,
 	) {
-		fieldM := arg.TermAs[FieldOps[A]]("M")
+		good := readFixedTwistModels(models).good
+		U := galois_good_open.ReadGoodOpen(arg, good)
+		k, C := U.Constants, U.Chart
+		fieldM := arg.TermAs[FieldOps[A]]("U.ambient")
 		fixed := arg.TermAs[Set[Fun[A, A]]]("«fixed»")
 		toAway := arg.TermAs[Fun[Fun[A, A], Fun[A, A]]]("«restrictionToAway»")
 		toC := arg.TermAs[Fun[Fun[A, A], Fun[A, A]]]("«restrictionToC»")
-		power := arg.TermAs[Nat]("card(k) ^ m")
-		good := readFixedTwistModels(arg, models).good
+		power := arg.TermAs[Nat]("card(U.constants) ^ m")
 		ofAway := arg.Conjuncts(
 			GroupPremises(
 				closed,
-				models,
 				inGroup,
 				positive,
 				divides,
-				FixedTwistPointsOfAway.Read(M).At(k, L, t, C, a, z, F, b, s, m)),
+				At(Read(FixedTwistPointsOfAway, models), s, m)),
 			"restriction to D is one-to-one on W",
 			"it carries W onto the points of D in F_Q")
 		ofC := arg.Conjuncts(
 			GroupPremises(
 				closed,
-				models,
 				inGroup,
 				positive,
 				divides,
-				FixedTwistPointsOfGoodOpen.Read(M).At(k, L, t, C, a, z, F, b, s, m)),
+				At(Read(FixedTwistPointsOfGoodOpen, models), s, m)),
 			"restriction to C is one-to-one on W",
 			"it carries W onto the twisted evaluations")
 		finiteTwisted := arg.Have(
 			"the twisted evaluations are finitely many",
 			"finite(«twisted»)",
-			By(
-				closed,
-				good,
-				positive,
-				inGroup,
-				twisted_count.TwistedEvaluationsFinite.Read(M).At(k, L, t, C, a, m, s)))
+			By(closed, positive, inGroup, At(Read(twisted_count.TwistedEvaluationsFinite, good), m, s)))
 		finiteFixed := arg.Have(
 			"so W is finite, restriction to C being one-to-one on it",
 			"finite(«fixed»)",

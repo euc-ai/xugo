@@ -15,7 +15,7 @@ import (
 
 var TangentChartImage = tangentChartImageThm{family.Add(registry.ProofEntry{
 	Name: "TangentChartImage",
-	Key:  "prop_a46a1cc3c425ed33",
+	Key:  "prop_6653b7fb68bfc66c",
 	Deps: []registry.EntryLike{
 		TangentChartDef,
 		TangentFromChart,
@@ -24,22 +24,19 @@ var TangentChartImage = tangentChartImageThm{family.Add(registry.ProofEntry{
 		functions.InverseOnRight,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀c:prod(set(A), A → num → real).",
-		Hypotheses: []string{"smooth_manifold⟨n⟩(T, 𝒜)", "compatible_chart⟨n⟩(T, 𝒜, c)"},
-		Conclusion: "image(snd(«lift»(c)), fst(«lift»(c))) = " +
-			"{z:(num → real) | vec⟨2 * n⟩(z) ∧ «base block»(z) ∈ image(snd(c), fst(c))}",
+		Binders:    "∀M:smooth_manifold_on(A). ∀c:prod(set(A), A → num → real).",
+		Hypotheses: []string{"compatible_chart(M, c)"},
+		Conclusion: "image(snd(«lift»(M, c)), fst(«lift»(M, c))) = " +
+			"{z:(num → real) | vec⟨2 * M.dim⟩(z) ∧ «base block»(M.dim, z) ∈ image(snd(c), fst(c))}",
 	},
 		"The forward inclusion reads the two blocks of an induced coordinate vector. Conversely recover "+
 			"the base point with the chart inverse and propagate the padded fiber block by TangentFromChart. "+
-			"The two block projections and concatenation then recover the given padded 2n-vector."),
+			"The two block projections and concatenation then recover the given padded 2*M.dim-vector."),
 })}
 
 var TangentChartInverse = tangentChartInverseThm{family.Add(registry.ProofEntry{
 	Name: "TangentChartInverse",
-	Key:  "prop_6a6fc6a85cee50bb",
+	Key:  "prop_32a3c569dc05b8c8",
 	Deps: []registry.EntryLike{
 		TangentChartImage,
 		TangentFromChart,
@@ -47,23 +44,17 @@ var TangentChartInverse = tangentChartInverseThm{family.Add(registry.ProofEntry{
 		functions.InverseOnUnique,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀c:prod(set(A), A → num → real). " +
-			"∀z:(num → real).",
+		Binders: "∀M:smooth_manifold_on(A). ∀c:prod(set(A), A → num → real). ∀z:(num → real).",
 		Hypotheses: []string{
-			"smooth_manifold⟨n⟩(T, 𝒜)",
-			"compatible_chart⟨n⟩(T, 𝒜, c)",
-			"z ∈ image(snd(«lift»(c)), fst(«lift»(c)))",
+			"compatible_chart(M, c)",
+			"z ∈ image(snd(«lift»(M, c)), fst(«lift»(M, c)))",
 		},
-		Conclusion: "inverse_on(fst(«lift»(c)), snd(«lift»(c)), z) = " +
-			"(inverse_on(fst(c), snd(c), «base block»(z)), " +
-			"    tangent_from_chart⟨n⟩(T, " +
-			"        𝒜, " +
+		Conclusion: "inverse_on(fst(«lift»(M, c)), snd(«lift»(M, c)), z) = " +
+			"(inverse_on(fst(c), snd(c), «base block»(M.dim, z)), " +
+			"    tangent_from_chart(M, " +
 			"        c, " +
-			"        inverse_on(fst(c), snd(c), «base block»(z)), " +
-			"        «fiber block»(z)))",
+			"        inverse_on(fst(c), snd(c), «base block»(M.dim, z)), " +
+			"        «fiber block»(M.dim, z)))",
 	},
 		"The displayed pair belongs to the induced chart domain and maps back to z by "+
 			"TangentFromChart and the base inverse identities. Equality of induced coordinates "+
@@ -73,7 +64,7 @@ var TangentChartInverse = tangentChartInverseThm{family.Add(registry.ProofEntry{
 
 var TangentChartTransition = tangentChartTransitionThm{family.Add(registry.ProofEntry{
 	Name: "TangentChartTransition",
-	Key:  "prop_fa441372174e669f",
+	Key:  "prop_d9cd5f27f282085e",
 	Reading: "The coordinate formula is asserted only on the overlap image of the " +
 		"two induced charts. There the base block lies in the original chart overlap, so " +
 		"both the chosen inverse and transition Jacobian have the required local meaning.",
@@ -84,21 +75,18 @@ var TangentChartTransition = tangentChartTransitionThm{family.Add(registry.Proof
 		functions.InverseOnRight,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀c d:prod(set(A), A → num → real). " +
-			"∀z:(num → real).",
+		Binders: "∀M:smooth_manifold_on(A). ∀c d:prod(set(A), A → num → real). ∀z:(num → real).",
 		Hypotheses: []string{
-			"smooth_manifold⟨n⟩(T, 𝒜)",
-			"compatible_chart⟨n⟩(T, 𝒜, c)",
-			"compatible_chart⟨n⟩(T, 𝒜, d)",
-			"z ∈ image(snd(«lift»(c)), fst(«lift»(c)) ∩ fst(«lift»(d)))",
+			"compatible_chart(M, c)",
+			"compatible_chart(M, d)",
+			"z ∈ image(snd(«lift»(M, c)), fst(«lift»(M, c)) ∩ fst(«lift»(M, d)))",
 		},
-		Conclusion: "«lift transition»(c, d, z) = " +
-			"«join»(«transition»(c, d, «base block»(z)), " +
-			"    matrix_act⟨n⟩(vec_jacobian_matrix⟨n, n⟩(«transition»(c, d), «base block»(z)), " +
-			"        «fiber block»(z)))",
+		Conclusion: "«lift transition»(M, c, d, z) = " +
+			"«join»(M.dim, " +
+			"    «transition»(c, d, «base block»(M.dim, z)), " +
+			"    matrix_act⟨M.dim⟩( " +
+			"        vec_jacobian_matrix⟨M.dim, M.dim⟩(«transition»(c, d), «base block»(M.dim, z)), " +
+			"        «fiber block»(M.dim, z)))",
 	},
 		"Use TangentChartInverse to recover the base point and tangent vector from z. The first "+
 			"output block is the original transition; the second is exactly its Jacobian acting on "+
@@ -107,14 +95,13 @@ var TangentChartTransition = tangentChartTransitionThm{family.Add(registry.Proof
 
 var TangentManifold = tangentManifoldThm{family.Add(registry.ProofEntry{
 	Name: "TangentManifold",
-	Key:  "prop_caab1c8331f66ecf",
+	Key:  "prop_e461a7f98f571dbc",
 	Reading: "Hausdorffness separates different base points using the base topology and " +
 		"separates vectors over one point inside a common induced chart. Second countability " +
 		"comes from a countable covering subatlas of the base, not from countability of the " +
-		"full compatible-chart set. The empty manifold and n=0 are included.",
+		"full compatible-chart set. The empty manifold and M.dim=0 are included.",
 	Deps: []registry.EntryLike{
-		TangentTopologyDef,
-		TangentAtlasDef,
+		TangentManifoldDef,
 		TangentChartImage,
 		TangentChartInverse,
 		TangentChartTransition,
@@ -131,10 +118,9 @@ var TangentManifold = tangentManifoldThm{family.Add(registry.ProofEntry{
 		vec_smooth.LinearSmoothMap,
 	},
 	Build: family.Card(Statement{
-		Binders:    "∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)).",
-		Hypotheses: []string{"smooth_manifold⟨n⟩(T, 𝒜)"},
-		Conclusion: "smooth_manifold⟨2 * n⟩(tangent_topology⟨n⟩(T, 𝒜), tangent_atlas⟨n⟩(T, 𝒜)) ∧ " +
-			"⋃tangent_topology⟨n⟩(T, 𝒜) = tangent_bundle⟨n⟩(T, 𝒜)",
+		Binders: "∀M:smooth_manifold_on(A).",
+		Conclusion: "smooth_manifold_on(tangent_manifold(M)) ∧ " +
+			"⋃tangent_manifold(M).topology = tangent_bundle(M)",
 	},
 		"The image and inverse formulas give bijective induced charts onto open base-image "+
 			"cylinders. Their transition (y,u)↦(tau(y),D tau(y)u) and its inverse are smooth by "+
@@ -146,7 +132,7 @@ var TangentManifold = tangentManifoldThm{family.Add(registry.ProofEntry{
 
 var TangentProjection = tangentProjectionThm{family.Add(registry.ProofEntry{
 	Name: "TangentProjection",
-	Key:  "prop_db219c44fc9ca52b",
+	Key:  "prop_936ea8426ea033f",
 	Deps: []registry.EntryLike{
 		TangentManifold,
 		TangentChartInverse,
@@ -155,13 +141,8 @@ var TangentProjection = tangentProjectionThm{family.Add(registry.ProofEntry{
 		vec_smooth.SmoothMapCompose,
 	},
 	Build: family.Card(Statement{
-		Binders:    "∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)).",
-		Hypotheses: []string{"smooth_manifold⟨n⟩(T, 𝒜)"},
-		Conclusion: "smooth_manifold_map⟨2 * n, n⟩(tangent_topology⟨n⟩(T, 𝒜), " +
-			"    tangent_atlas⟨n⟩(T, 𝒜), " +
-			"    T, " +
-			"    𝒜, " +
-			"    fst)",
+		Binders:    "∀M:smooth_manifold_on(A).",
+		Conclusion: "smooth_manifold_map(tangent_manifold(M), M, fst)",
 	},
 		"In an aligned base chart the projection is the padded first-block linear map. "+
 			"For another target chart it composes that projection with the base transition "+
@@ -170,7 +151,7 @@ var TangentProjection = tangentProjectionThm{family.Add(registry.ProofEntry{
 
 var TangentZeroSection = tangentZeroSectionThm{family.Add(registry.ProofEntry{
 	Name: "TangentZeroSection",
-	Key:  "prop_e9ba430f3142cfde",
+	Key:  "prop_2dcf3bd61b5e30aa",
 	Deps: []registry.EntryLike{
 		ZeroSectionDef,
 		TangentModule,
@@ -180,13 +161,8 @@ var TangentZeroSection = tangentZeroSectionThm{family.Add(registry.ProofEntry{
 		vec_smooth.SmoothMapCompose,
 	},
 	Build: family.Card(Statement{
-		Binders:    "∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)).",
-		Hypotheses: []string{"smooth_manifold⟨n⟩(T, 𝒜)"},
-		Conclusion: "smooth_manifold_map⟨n, 2 * n⟩(T, " +
-			"    𝒜, " +
-			"    tangent_topology⟨n⟩(T, 𝒜), " +
-			"    tangent_atlas⟨n⟩(T, 𝒜), " +
-			"    tangent_zero_section)",
+		Binders:    "∀M:smooth_manifold_on(A).",
+		Conclusion: "smooth_manifold_map(M, tangent_manifold(M), tangent_zero_section)",
 	},
 		"The zero vector belongs to every fiber over a carrier point. In each "+
 			"induced chart the zero section has coordinate expression y↦(tau(y),0), "+

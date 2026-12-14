@@ -961,6 +961,34 @@ func (th simpleGraphOnThm) At[Type0 TypePhantom](V Typed[Set[Type0]], R Typed[Fu
 	return th.Inst[Type0]().At(V, R)
 }
 
+type spanningForestThm struct{ entry *registry.ProofEntry }
+
+func (th spanningForestThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th spanningForestThm) DepName() string { return th.entry.Name }
+
+func (th spanningForestThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th spanningForestThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th spanningForestThm) At[Type0 TypePhantom](V Typed[Set[Type0]], R Typed[Fun2[Type0, Type0, Bool]]) Fact {
+	return th.Inst[Type0]().At(V, R)
+}
+
+type spanningForestReading struct{ fact Fact }
+
+func (th spanningForestReading) AsFact() Fact { return th.fact }
+
+func (th spanningForestThm) Read(instance any) spanningForestReading {
+	return spanningForestReading{fact: Read(th.entry, instance)}
+}
+
+func (th spanningForestReading) At[Type0 TypePhantom](R Typed[Fun2[Type0, Type0, Bool]]) Fact {
+	return th.fact.At(R)
+}
+
 type symmetricThm struct{ entry *registry.ProofEntry }
 
 func (th symmetricThm) Entry() *registry.ProofEntry { return th.entry }

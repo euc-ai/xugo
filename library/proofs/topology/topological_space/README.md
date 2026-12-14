@@ -170,7 +170,7 @@ is everything.
 | `ClosedIffClosure` | `closed_in(s) ⇔ s ⊆ ⋃T ∧ closure(s) = s` |
 | `ClosureUnion` | `s ⊆ ⋃T ∧ t ⊆ ⋃T ⇒ closure(s ∪ t) = closure(s) ∪ closure(t)` — card |
 | `InteriorClosureComplement` | `s ⊆ ⋃T ⇒ interior(s) = ⋃T ∖ closure(⋃T ∖ s)` |
-| `OpenInterClosure` | `u ∈ T ∧ s ⊆ ⋃T ⇒ u ∩ closure(s) ⊆ closure(u ∩ s)` — card |
+| `OpenInterClosure` | `u ∈ T ∧ s ⊆ ⋃T ⇒ u ∩ closure(s) ⊆ closure(u ∩ s)` |
 | `DenseMeetsOpen` | `s ⊆ ⋃T ⇒ (closure(s) = ⋃T ⇔ ∀u. u ∈ T ∧ ¬(u = ∅) ⇒ ¬(u ∩ s = ∅))` |
 
 ## Limit points and the frontier (frontier.go)
@@ -272,8 +272,9 @@ open sets of T cut down to s; its closed sets are the closed sets cut
 down likewise, and the closure of a subset of s there is its closure
 in the space cut to s. The subspace on the whole space is the space,
 and a subspace of a subspace is the subspace on the meet. In an open
-subspace the open sets are the open sets of T inside it, and in a
-closed subspace the closed sets are the closed sets of T inside it.
+subspace the open sets are the open sets of T inside it, and a subset
+has the same interior there as in the space; in a closed subspace the
+closed sets are the closed sets of T inside it.
 What a subset of a subspace keeps of its compactness or connectedness
 is the `compact` and `connected` chapters'.
 
@@ -283,6 +284,7 @@ is the `compact` and `connected` chapters'.
 | `SubtopologyInduced` | `subtopology(T, s) = induced_topology(⋃T ∩ s, T, identity_map)` |
 | `SubtopologySpace` | `⋃subtopology(T, s) = ⋃T ∩ s` — the subspace's points are the points of the space in s |
 | `SubtopologySpaceOfSubset` | `s ⊆ ⋃T ⇒ ⋃subtopology(T, s) = s` — a subspace on a set of points of the space has that set for its points |
+| `SubtopologySpaceOfOpen` | `U ∈ T ⇒ ⋃subtopology(T, U) = U` — an open set is the carrier of its subspace |
 | `TraceOpen` | `u ∈ T ⇒ u ∩ s ∈ subtopology(T, s)` — the trace of an open set is open in the subspace |
 | `OpenInSubtopology` | `t ∈ subtopology(T, s) ⇔ ∃u. t = u ∩ s ∧ u ∈ T` — and every open set of the subspace is such a trace |
 | `SubtopologyTopology` | `is_topology(subtopology(s))` — induced along the identity on `⋃T ∩ s` |
@@ -290,9 +292,10 @@ is the `compact` and `connected` chapters'.
 | `SubtopologySelf` | `subtopology(T, ⋃T) = T` |
 | `SubtopologySubtopology` | `subtopology(subtopology(T, s), t) = subtopology(T, s ∩ t)` |
 | `OpenInOpenSubtopology` | `s ∈ T ⇒ (t ∈ subtopology(s) ⇔ t ∈ T ∧ t ⊆ s)` |
+| `InteriorInOpenSubtopology` | `u ∈ T ∧ s ⊆ u ⇒ interior(subtopology(u), s) = interior(s)` |
 | `ClosedInClosedSubtopology` | `closed_in(s) ⇒ (closed_in(subtopology(s), c) ⇔ closed_in(c) ∧ c ⊆ s)` |
 | `ClosedInSubtopologyInsideClosed` | `closed_in(subtopology(s), c) ∧ closed_in(d) ∧ c ⊆ d ∧ d ⊆ s ⇒ closed_in(c)` |
-| `ClosureSubtopology` | `s ⊆ ⋃T ∧ t ⊆ s ⇒ closure(subtopology(s), t) = closure(t) ∩ s` — card |
+| `ClosureSubtopology` | `t ⊆ ⋃T ∩ s ⇒ closure(subtopology(s), t) = closure(t) ∩ s` |
 
 ## Separation
 

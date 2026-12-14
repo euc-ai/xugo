@@ -58,7 +58,6 @@ hypothesis (`x ∈ F.carrier ⇒ x ≠ F.zero ⇒ F.inv(x) * x = F.one`).
 | `RingOn` | `comm_ring_on(field_ring(F))` |
 | `InvIn` | `x ∈ F.carrier ⇒ F.inv(x) ∈ F.carrier` |
 | `DivIn` | `x ∈ F.carrier ∧ y ∈ F.carrier ⇒ x / y ∈ F.carrier` |
-| `PrimeToCharacteristicFactors` | if `(l·n)·1 ≠ 0` then `n·1 ≠ 0` and `l·1 ≠ 0`, the multiples of one taken in the field's sum |
 
 | whole type | on a set | statement |
 |---|---|---|

@@ -2,6 +2,8 @@ package thom_form
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/cochain_complex"
 	"github.com/euc-ai/xugo/library/proofs/manifold/de_rham"
 	"github.com/euc-ai/xugo/library/proofs/manifold/de_rham_betti"
 	"github.com/euc-ai/xugo/library/proofs/manifold/de_rham_cover"
@@ -14,13 +16,13 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/manifold/smooth_manifold"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
-	"github.com/euc-ai/xugo/library/proofs/vector/vec_form"
+	"github.com/euc-ai/xugo/library/proofs/vector/angular_form"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
 var DiagonalFormExists = diagonalFormExistsThm{family.Add(registry.ProofEntry{
 	Name: "DiagonalFormExists",
-	Key:  "prop_ea4ef58565a30489",
+	Key:  "prop_cf23405a05a1c348",
 	Deps: []registry.EntryLike{
 		riemannian.RiemannianMetricExists,
 		manifold_embedding.CompactTubularRetraction,
@@ -33,13 +35,13 @@ var DiagonalFormExists = diagonalFormExistsThm{family.Add(registry.ProofEntry{
 		"and a compact base slice; it does not invoke Poincaré duality or odd Euler vanishing.",
 	Build: family.Card(
 		Statement{
-			Binders:    "∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)).",
-			Hypotheses: []string{"oriented_manifold⟨n⟩(T, 𝒜)", "compact_in(T, ⋃T)"},
+			Binders:    "∀M:oriented_manifold_on(A).",
+			Hypotheses: []string{"compact_in(M.topology, ⋃M.topology)"},
 			Conclusion: "∃η:(prod(set(prod(A, A)), prod(A, A) → num → real) → " +
 				"        (num → real) → " +
 				"        (num → num → real) → " +
 				"        real). " +
-				"    manifold_diagonal_form⟨n⟩(T, 𝒜, η)",
+				"    manifold_diagonal_form(M, η)",
 		},
 		"Transport a compact vertical Thom form through a tangent-disk diagonal chart and extend "+
 			"by zero. Even positive rank uses angular transgression; odd rank is obtained by applying "+
@@ -51,54 +53,50 @@ var DiagonalFormExists = diagonalFormExistsThm{family.Add(registry.ProofEntry{
 
 var DiagonalEulerForm = diagonalEulerFormThm{family.Add(registry.ProofEntry{
 	Name: "DiagonalEulerForm",
-	Key:  "prop_f4c2272f10df3933",
+	Key:  "prop_ca137431d950444a",
 	Deps: []registry.EntryLike{
+		manifold_embedding.CompactSmoothEmbedding,
 		manifold_embedding.CompactTubularRetraction,
+		manifold_diagonal.DiagonalNeighbourhood,
 		ThomSupportInEmbeddedDisk,
-		radialCutoffExists,
+		angular_form.RadialCutoffExists,
 		ThomClosed,
 		ThomFiberIntegral,
 		ThomZeroSection,
+		differential_form.ExtendZeroForm,
+		differential_form.ExtendZeroExteriorDerivative,
 		manifold_diagonal.DiagonalFiberIntegral,
 		manifold_diagonal.DiagonalNeighbourhoodCohomology,
 	},
 	Build: family.Card(
 		Statement{
-			Binders: "∀n:num. " +
-				"∀T:set(set(A)). " +
-				"∀𝒜:set(prod(set(A), A → num → real)). " +
+			Binders: "∀M:oriented_manifold_on(A). " +
 				"∀g:(prod(set(A), A → num → real) → (num → real) → num → num → real). " +
 				"∀m:num.",
 			Hypotheses: []string{
-				"oriented_manifold⟨n⟩(T, 𝒜)",
-				"riemannian_metric⟨n⟩(T, 𝒜, g)",
-				"n = 2 * m + 2",
-				"compact_in(T, ⋃T)",
+				"riemannian_metric_on(M, g)",
+				"M.dim = 2 * m + 2",
+				"compact_in(M.topology, ⋃M.topology)",
 			},
 			Conclusion: "∃η:(prod(set(prod(A, A)), prod(A, A) → num → real) → " +
 				"        (num → real) → " +
 				"        (num → num → real) → " +
 				"        real). " +
-				"    manifold_diagonal_form⟨n⟩(T, 𝒜, η) ∧ " +
-				"    manifold_form_pullback⟨n, 2 * n⟩(T, " +
-				"        𝒜, " +
-				"        product_topology(T, T), " +
-				"        smooth_product_atlas⟨n, n⟩(𝒜, 𝒜), " +
-				"        n, " +
-				"        (λx:A. (x, x)), " +
-				"        η) = " +
-				"    riemannian_euler_form⟨n⟩(T, 𝒜, g)",
+				"    manifold_diagonal_form(M, η) ∧ " +
+				"    manifold_form_pullback(M, product_manifold(M, M), M.dim, (λx:A. (x, x)), η) = " +
+				"    riemannian_euler_form(M, g)",
 		},
-		"Choose a tubular diagonal chart and a cutoff supported strictly inside its tangent "+
-			"disk. Transport U, extend by zero, and use Δ=Φ∘s₀ for the Euler restriction."),
+		"Use CompactTubularRetraction and DiagonalNeighbourhood to obtain a tangent-disk diagonal "+
+			"diffeomorphism Φ : D_δ → W, and choose a radial cutoff (angular_form.RadialCutoffExists) "+
+			"supported strictly inside D_δ (ThomSupportInEmbeddedDisk). Transport the Thom form U "+
+			"through Φ⁻¹, extend by zero to M × M, verify fiber integral 1 via DiagonalFiberIntegral "+
+			"and projection agreement on W via DiagonalNeighbourhoodCohomology, and use Δ = Φ ∘ s₀ "+
+			"with ThomZeroSection for the Euler pullback."),
 })}
 
-// chartsOn and formOn are the phantoms of an atlas of a manifold whose points
-// have type X and of a coordinate family of forms on it.
-type (
-	chartsOn[X TypePhantom] = Set[Prod[Set[X], Fun2[X, Nat, Real]]]
-	formOn[X TypePhantom]   = Fun3[Prod[Set[X], Fun2[X, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]
-)
+// formOn is the phantom of a coordinate family of forms on a manifold whose
+// points have type X.
+type formOn[X TypePhantom] = Fun3[Prod[Set[X], Fun2[X, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]
 
 // DiagonalReproducing — integrating the second-factor pullback of a closed form
 // against a diagonal form over the fiber gives back its de Rham class. On the open
@@ -108,136 +106,73 @@ type (
 // projection formula and π₊η = 1 return α from π₁*α ∧ η, and π₊ commutes with d.
 var DiagonalReproducing = diagonalReproducingThm{family.Add(registry.ProofEntry{
 	Name: "DiagonalReproducing",
-	Key:  "prop_f13ba68e2537eb3d",
+	Key:  "prop_5156642158ad5b31",
 	Build: family.Sections(
 		Statement{
-			Binders: "∀n:num. " +
-				"∀T:set(set(A)). " +
-				"∀𝒜:set(prod(set(A), A → num → real)). " +
+			Binders: "∀M:manifold_ops(A). " +
 				"∀η:(prod(set(prod(A, A)), prod(A, A) → num → real) → (num → real) → (num → num → real) → real). " +
 				"∀p:num. " +
 				"∀α:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
 			Hypotheses: []string{
-				"manifold_diagonal_form⟨n⟩(T, 𝒜, η)",
-				"α ∈ cocycles(de_rham_complex⟨n⟩(T, 𝒜), p)",
+				"manifold_diagonal_form(M, η)",
+				"α ∈ cocycles(de_rham_complex(M), p)",
 			},
-			Conclusion: "de_rham_class⟨n⟩(T, 𝒜, p, «π₊»(p, «π₂*α ∧ η»(p))) = de_rham_class⟨n⟩(T, 𝒜, p, α)",
+			Conclusion: "de_rham_class(M, p, «π₊»(p, «π₂*α ∧ η»(p))) = de_rham_class(M, p, α)",
 			Abbrev: Abbrev{
-				{Name: "W topology", Text: "subtopology(product_topology(T, T), W)"},
-				{Name: "W atlas", Text: "open_submanifold_atlas⟨2 * n⟩(product_topology(T, T), " +
-					"    smooth_product_atlas⟨n, n⟩(𝒜, 𝒜), " +
-					"    W)"},
-				{Name: "π₁*α", Text: "λk:num. " +
-					"    manifold_form_pullback⟨2 * n, n⟩(product_topology(T, T), " +
-					"        smooth_product_atlas⟨n, n⟩(𝒜, 𝒜), " +
-					"        T, " +
-					"        𝒜, " +
-					"        k, " +
-					"        fst, " +
-					"        α)"},
-				{Name: "π₂*α", Text: "λk:num. " +
-					"    manifold_form_pullback⟨2 * n, n⟩(product_topology(T, T), " +
-					"        smooth_product_atlas⟨n, n⟩(𝒜, 𝒜), " +
-					"        T, " +
-					"        𝒜, " +
-					"        k, " +
-					"        snd, " +
-					"        α)"},
-				{Name: "π₁*α on W", Text: "λk:num. " +
-					"    manifold_form_pullback⟨2 * n, n⟩(«W topology», «W atlas», T, 𝒜, k, fst, α)"},
-				{Name: "π₂*α on W", Text: "λk:num. " +
-					"    manifold_form_pullback⟨2 * n, n⟩(«W topology», «W atlas», T, 𝒜, k, snd, α)"},
+				{Name: "W manifold", Text: "open_submanifold(product_manifold(M, M), W)"},
+				{Name: "π₁*α", Text: "λk:num. manifold_form_pullback(product_manifold(M, M), M, k, fst, α)"},
+				{Name: "π₂*α", Text: "λk:num. manifold_form_pullback(product_manifold(M, M), M, k, snd, α)"},
+				{Name: "π₁*α on W", Text: "λk:num. manifold_form_pullback(«W manifold», M, k, fst, α)"},
+				{Name: "π₂*α on W", Text: "λk:num. manifold_form_pullback(«W manifold», M, k, snd, α)"},
 				{Name: "π₁*α ∧ η", Text: "λk:num. " +
-					"    manifold_form_wedge⟨2 * n⟩(product_topology(T, T), " +
-					"        smooth_product_atlas⟨n, n⟩(𝒜, 𝒜), " +
-					"        k, " +
-					"        n, " +
-					"        «π₁*α»(k), " +
-					"        η)"},
+					"    manifold_form_wedge(product_manifold(M, M), k, M.dim, «π₁*α»(k), η)"},
 				{Name: "π₂*α ∧ η", Text: "λk:num. " +
-					"    manifold_form_wedge⟨2 * n⟩(product_topology(T, T), " +
-					"        smooth_product_atlas⟨n, n⟩(𝒜, 𝒜), " +
-					"        k, " +
-					"        n, " +
-					"        «π₂*α»(k), " +
-					"        η)"},
-				{Name: "η on W", Text: "manifold_form_restrict⟨2 * n⟩(product_topology(T, T), " +
-					"    smooth_product_atlas⟨n, n⟩(𝒜, 𝒜), " +
-					"    W, " +
-					"    η)"},
+					"    manifold_form_wedge(product_manifold(M, M), k, M.dim, «π₂*α»(k), η)"},
+				{Name: "η on W", Text: "manifold_form_restrict(product_manifold(M, M), W, η)"},
 				{Name: "π₊", Text: "λk:num. " +
 					"λω:(prod(set(prod(A, A)), prod(A, A) → num → real) → (num → real) → (num → num → real) → real). " +
-					"    manifold_fiber_integral⟨n, n⟩(T, 𝒜, T, 𝒜, k, ω)"},
+					"    manifold_fiber_integral(M, M, k, ω)"},
 				{Name: "d on W", Text: "λk:num. " +
 					"λω:(prod(set(prod(A, A)), prod(A, A) → num → real) → (num → real) → (num → num → real) → real). " +
-					"    manifold_exterior_derivative⟨2 * n⟩(«W topology», «W atlas», k, ω)"},
+					"    manifold_exterior_derivative(«W manifold», k, ω)"},
 				{Name: "d on M × M", Text: "λk:num. " +
 					"λω:(prod(set(prod(A, A)), prod(A, A) → num → real) → (num → real) → (num → num → real) → real). " +
-					"    manifold_exterior_derivative⟨2 * n⟩(product_topology(T, T), " +
-					"        smooth_product_atlas⟨n, n⟩(𝒜, 𝒜), " +
-					"        k, " +
-					"        ω)"},
+					"    manifold_exterior_derivative(product_manifold(M, M), k, ω)"},
 				{Name: "· ∧ η on W", Text: "λk:num. " +
 					"λω:(prod(set(prod(A, A)), prod(A, A) → num → real) → (num → real) → (num → num → real) → real). " +
-					"    manifold_form_wedge⟨2 * n⟩(«W topology», «W atlas», k, n, ω, «η on W»)"},
+					"    manifold_form_wedge(«W manifold», k, M.dim, ω, «η on W»)"},
 				{Name: "· ∧ η extended", Text: "λk:num. " +
 					"λω:(prod(set(prod(A, A)), prod(A, A) → num → real) → (num → real) → (num → num → real) → real). " +
-					"    manifold_form_extend_zero⟨2 * n⟩(product_topology(T, T), " +
-					"        smooth_product_atlas⟨n, n⟩(𝒜, 𝒜), " +
-					"        W, " +
-					"        «· ∧ η on W»(k, ω))"},
+					"    manifold_form_extend_zero(product_manifold(M, M), W, «· ∧ η on W»(k, ω))"},
 			},
 		},
 		func(ctx *Script, headline string) *GoalStackNode {
 			pullbackOnW := ctx.Lemma(Statement{
-				Binders: "∀n:num. " +
-					"∀T:set(set(A)). " +
-					"∀𝒜:set(prod(set(A), A → num → real)). " +
+				Binders: "∀M:manifold_ops(A). " +
 					"∀η:(prod(set(prod(A, A)), prod(A, A) → num → real) → (num → real) → (num → num → real) → real). " +
 					"∀W:set(prod(A, A)). " +
 					"∀f:(prod(A, A) → A). " +
 					"∀p:num. " +
 					"∀α:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
 				Hypotheses: []string{
-					"W ∈ product_topology(T, T)",
-					"manifold_form_support⟨2 * n⟩(product_topology(T, T), smooth_product_atlas⟨n, n⟩(𝒜, 𝒜), η) ⊆ W",
-					"manifold_form_on⟨2 * n⟩(product_topology(T, T), smooth_product_atlas⟨n, n⟩(𝒜, 𝒜), n, η)",
-					"smooth_manifold_map⟨2 * n, n⟩(product_topology(T, T), smooth_product_atlas⟨n, n⟩(𝒜, 𝒜), T, 𝒜, f)",
-					"α ∈ cocycles(de_rham_complex⟨n⟩(T, 𝒜), p)",
+					"W ∈ product_manifold(M, M).topology",
+					"manifold_form_support(product_manifold(M, M), η) ⊆ W",
+					"manifold_form_on(product_manifold(M, M), M.dim, η)",
+					"smooth_manifold_map(product_manifold(M, M), M, f)",
+					"α ∈ cocycles(de_rham_complex(M), p)",
 				},
-				Conclusion: "smooth_manifold_map⟨2 * n, n⟩(«W topology», «W atlas», T, 𝒜, f) ∧ " +
-					"manifold_form_on⟨2 * n⟩(«W topology», «W atlas», p, «f*α on W») ∧ " +
-					"«d on W»(p, «f*α on W») = " +
-					"(λc:prod(set(prod(A, A)), prod(A, A) → num → real). λy:(num → real). λP:(num → num → real). " +
-					"    &0) ∧ " +
+				Conclusion: "smooth_manifold_map(«W manifold», M, f) ∧ " +
+					"«f*α on W» ∈ cocycles(de_rham_complex(«W manifold»), p) ∧ " +
+					"manifold_form_on(«W manifold», p, «f*α on W») ∧ " +
 					"«f*α ∧ η» = «· ∧ η extended»(p, «f*α on W»)",
 				Abbrev: Abbrev{
-					{Name: "f*α", Text: "manifold_form_pullback⟨2 * n, n⟩(product_topology(T, T), " +
-						"    smooth_product_atlas⟨n, n⟩(𝒜, 𝒜), " +
-						"    T, " +
-						"    𝒜, " +
-						"    p, " +
-						"    f, " +
-						"    α)"},
-					{Name: "f*α on W", Text: "manifold_form_pullback⟨2 * n, n⟩(«W topology», " +
-						"    «W atlas», " +
-						"    T, " +
-						"    𝒜, " +
-						"    p, " +
-						"    f, " +
-						"    α)"},
-					{Name: "f*α ∧ η", Text: "manifold_form_wedge⟨2 * n⟩(product_topology(T, T), " +
-						"    smooth_product_atlas⟨n, n⟩(𝒜, 𝒜), " +
-						"    p, " +
-						"    n, " +
-						"    «f*α», " +
-						"    η)"},
+					{Name: "f*α", Text: "manifold_form_pullback(product_manifold(M, M), M, p, f, α)"},
+					{Name: "f*α on W", Text: "manifold_form_pullback(«W manifold», M, p, f, α)"},
+					{Name: "f*α ∧ η", Text: "manifold_form_wedge(product_manifold(M, M), p, M.dim, «f*α», η)"},
 				},
 			}, func(
 				a *Argument,
-				n *Expr[Nat],
-				T *Expr[Set[Set[A]]],
-				𝒜 *Expr[chartsOn[A]],
+				M *Expr[smooth_manifold.ManifoldOps[A]],
 				η *Expr[formOn[Prod[A, A]]],
 				W *Expr[Set[Prod[A, A]]],
 				f *Arrow[Prod[A, A], A],
@@ -245,40 +180,32 @@ var DiagonalReproducing = diagonalReproducingThm{family.Add(registry.ProofEntry{
 				α *Expr[formOn[A]],
 				open, support, ηForm, fSmooth, cocycle Fact,
 			) {
-				twoN := a.TermAs[Nat]("2 * n")
-				productTop := a.TermAs[Set[Set[Prod[A, A]]]]("product_topology(T, T)")
-				productAtlas := a.TermAs[chartsOn[Prod[A, A]]]("smooth_product_atlas⟨n, n⟩(𝒜, 𝒜)")
-				wTop := a.TermAs[Set[Set[Prod[A, A]]]]("«W topology»")
-				wAtlas := a.TermAs[chartsOn[Prod[A, A]]]("«W atlas»")
+				prodM := a.TermAs[smooth_manifold.ManifoldOps[Prod[A, A]]]("product_manifold(M, M)")
+				wMan := a.TermAs[smooth_manifold.ManifoldOps[Prod[A, A]]]("«W manifold»")
 				fα := a.TermAs[formOn[Prod[A, A]]]("«f*α»")
 				fαOnW := a.TermAs[formOn[Prod[A, A]]]("«f*α on W»")
 				inclusion := a.Have(
 					"the inclusion of W in M × M is smooth",
-					"smooth_manifold_map⟨2 * n, 2 * n⟩(«W topology», "+
-						"    «W atlas», "+
-						"    product_topology(T, T), "+
-						"    smooth_product_atlas⟨n, n⟩(𝒜, 𝒜), "+
-						"    identity_map)",
+					"smooth_manifold_map(«W manifold», product_manifold(M, M), identity_map)",
 					By(fSmooth, smooth_manifold.SmoothMapDef, open, smooth_manifold.SmoothOpenInclusion))
 				fOnW := a.Have(
 					"so f restricts to a smooth map on W",
-					"smooth_manifold_map⟨2 * n, n⟩(«W topology», «W atlas», T, 𝒜, f)",
+					"smooth_manifold_map(«W manifold», M, f)",
 					By(
+						Normalized,
 						inclusion,
 						fSmooth,
-						smooth_manifold.SmoothMapCompose.At(twoN, twoN, n, wTop, wAtlas, productTop, productAtlas, T, 𝒜,
+						smooth_manifold.SmoothMapCompose.At(wMan, prodM, M,
 							a.TermAs[Fun[Prod[A, A], Prod[A, A]]]("identity_map"), f),
 						functions.ComposeIdentity.At(f)))
-				onW := a.Have(
-					"(f*α)|W, the pullback of α along f on W, is a closed p-form there",
-					"manifold_form_on⟨2 * n⟩(«W topology», «W atlas», p, «f*α on W») ∧ "+
-						"«d on W»(p, «f*α on W») = "+
-						"(λc:prod(set(prod(A, A)), prod(A, A) → num → real). λy:(num → real). λP:(num → num → real). &0)",
-					By(
-						fOnW,
-						cocycle,
-						de_rham.PullbackCocycle.At(twoN, n, p, wTop, wAtlas, T, 𝒜, f, α),
-						de_rham.CocycleClosedForm.At(twoN, wTop, wAtlas, p, fαOnW)))
+				cocycleOnW := a.Have(
+					"(f*α)|W is a p-cocycle on W",
+					"«f*α on W» ∈ cocycles(de_rham_complex(«W manifold»), p)",
+					By(fOnW, cocycle, de_rham.PullbackCocycle.At(wMan, M, p, f, α)))
+				formOnW := a.Have(
+					"so it is a p-form on W",
+					"manifold_form_on(«W manifold», p, «f*α on W»)",
+					By(cocycleOnW, de_rham.CocycleClosedForm.At(wMan, p, fαOnW)))
 				wedge := a.Have(
 					"f*α ∧ η is the extension by zero of its part on W, the wedge of the restrictions",
 					"«f*α ∧ η» = «· ∧ η extended»(p, «f*α on W»)",
@@ -288,20 +215,18 @@ var DiagonalReproducing = diagonalReproducingThm{family.Add(registry.ProofEntry{
 						ηForm,
 						open,
 						support,
-						de_rham.CocycleClosedForm.At(n, T, 𝒜, p, α),
-						differential_form.PullbackForm.At(twoN, n, p, productTop, productAtlas, T, 𝒜, f, α),
-						differential_form.WedgeRestrictExtendZero.At(twoN, p, n, productTop, productAtlas, W, fα, η),
-						differential_form.RestrictionPullback.At(twoN, n, p, productTop, productAtlas, T, 𝒜, W, f, α)))
+						de_rham.CocycleClosedForm.At(M, p, α),
+						differential_form.PullbackForm.At(prodM, M, p, f, α),
+						differential_form.WedgeRestrictExtendZero.At(prodM, p, a.TermAs[Nat]("M.dim"), W, fα, η),
+						differential_form.RestrictionPullback.At(prodM, M, p, W, f, α)))
 				a.Show(
 					"f restricts to W, where f*α is a closed p-form, and f*α ∧ η extends its part on W by zero",
-					By(fOnW, onW, wedge))
+					By(fOnW, cocycleOnW, formOnW, wedge))
 			})
 
 			return ctx.Theorem(headline, func(
 				a *Argument,
-				n *Expr[Nat],
-				T *Expr[Set[Set[A]]],
-				𝒜 *Expr[chartsOn[A]],
+				M *Expr[smooth_manifold.ManifoldOps[A]],
 				η *Expr[formOn[Prod[A, A]]],
 				p *Expr[Nat],
 				α *Expr[formOn[A]],
@@ -311,7 +236,7 @@ var DiagonalReproducing = diagonalReproducingThm{family.Add(registry.ProofEntry{
 					a.Unfolded(diagonal, DiagonalFormDef),
 					"M is oriented",
 					"M is compact",
-					"η is an n-cocycle of M × M",
+					"η is an M.dim-cocycle of M × M",
 					"η integrates to one over the fiber",
 					"η is supported in an open W on which the two projections agree in cohomology")
 				oriented, compact, ηCocycle, unit := parts[0], parts[1], parts[2], parts[3]
@@ -323,44 +248,30 @@ var DiagonalReproducing = diagonalReproducingThm{family.Add(registry.ProofEntry{
 					"the two projections agree in cohomology on W")
 				open, support, agree := nearDiagonal[0], nearDiagonal[1], nearDiagonal[2]
 
-				twoN := a.TermAs[Nat]("2 * n")
-				productTop := a.TermAs[Set[Set[Prod[A, A]]]]("product_topology(T, T)")
-				productAtlas := a.TermAs[chartsOn[Prod[A, A]]]("smooth_product_atlas⟨n, n⟩(𝒜, 𝒜)")
-				wTop := a.TermAs[Set[Set[Prod[A, A]]]]("«W topology»")
-				wAtlas := a.TermAs[chartsOn[Prod[A, A]]]("«W atlas»")
+				prodM := a.TermAs[smooth_manifold.ManifoldOps[Prod[A, A]]]("product_manifold(M, M)")
+				wMan := a.TermAs[smooth_manifold.ManifoldOps[Prod[A, A]]]("«W manifold»")
+				mDim := a.TermAs[Nat]("M.dim")
 				first := a.TermAs[Fun[Prod[A, A], A]]("fst")
 				second := a.TermAs[Fun[Prod[A, A], A]]("snd")
 
-				two := a.Have(
-					"M × M has dimension n + n",
-					"2 * n = n + n",
-					ByArith())
 				smooth := a.Have(
 					"M is smooth",
-					"smooth_manifold⟨n⟩(T, 𝒜)",
-					By(oriented, form_integral.OrientedManifoldDef))
+					"smooth_manifold_on(M)",
+					By(oriented, form_integral.OrientedManifoldSmooth))
 				projections := a.Conjuncts(
 					a.Have(
 						"both projections M × M → M are smooth",
-						"smooth_manifold_map⟨2 * n, n⟩(product_topology(T, T), "+
-							"    smooth_product_atlas⟨n, n⟩(𝒜, 𝒜), "+
-							"    T, "+
-							"    𝒜, "+
-							"    fst) ∧ "+
-							"smooth_manifold_map⟨2 * n, n⟩(product_topology(T, T), "+
-							"    smooth_product_atlas⟨n, n⟩(𝒜, 𝒜), "+
-							"    T, "+
-							"    𝒜, "+
-							"    snd)",
-						By(smooth, two, smooth_manifold.SmoothProductProjections)),
+						"smooth_manifold_map(product_manifold(M, M), M, fst) ∧ "+
+							"smooth_manifold_map(product_manifold(M, M), M, snd)",
+						By(smooth, smooth_manifold.SmoothProductProjections.At(M, M))),
 					"the first projection is smooth",
 					"the second projection is smooth")
 				firstSmooth, secondSmooth := projections[0], projections[1]
 				αParts := a.Conjuncts(
 					a.Have(
 						"α is a closed p-form",
-						"manifold_form_on⟨n⟩(T, 𝒜, p, α) ∧ "+
-							"manifold_exterior_derivative⟨n⟩(T, 𝒜, p, α) = "+
+						"manifold_form_on(M, p, α) ∧ "+
+							"manifold_exterior_derivative(M, p, α) = "+
 							"(λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). &0)",
 						By(cocycle, de_rham.CocycleClosedForm)),
 					"α is a p-form",
@@ -368,48 +279,105 @@ var DiagonalReproducing = diagonalReproducingThm{family.Add(registry.ProofEntry{
 				αForm, αClosed := αParts[0], αParts[1]
 				ηParts := a.Conjuncts(
 					a.Have(
-						"η is a closed n-form on M × M",
-						"manifold_form_on⟨2 * n⟩(product_topology(T, T), smooth_product_atlas⟨n, n⟩(𝒜, 𝒜), n, η) ∧ "+
-							"«d on M × M»(n, η) = "+
+						"η is a closed M.dim-form on M × M",
+						"manifold_form_on(product_manifold(M, M), M.dim, η) ∧ "+
+							"«d on M × M»(M.dim, η) = "+
 							"(λc:prod(set(prod(A, A)), prod(A, A) → num → real). λy:(num → real). λP:(num → num → real). &0)",
 						By(ηCocycle, de_rham.CocycleClosedForm)),
-					"η is an n-form",
+					"η is an M.dim-form",
 					"η is closed")
 				ηForm, ηClosed := ηParts[0], ηParts[1]
 				firstParts := a.Conjuncts(
 					GroupPremises(
-						open, support, ηForm, firstSmooth, cocycle, At(pullbackOnW, n, T, 𝒜, η, W, first, p, α)),
+						open, support, ηForm, firstSmooth, cocycle, At(pullbackOnW, M, η, W, first, p, α)),
 					"the first projection restricts to a smooth map on W",
+					"π₁*α is a p-cocycle on W",
 					"π₁*α is a p-form on W",
-					"π₁*α is closed on W",
 					"π₁*α ∧ η is the extension by zero of its part on W")
-				firstOnW, firstFormOnW, firstClosedOnW, firstExtended :=
+				firstOnW, firstCocycleOnW, firstFormOnW, firstExtended :=
 					firstParts[0], firstParts[1], firstParts[2], firstParts[3]
 				secondParts := a.Conjuncts(
 					GroupPremises(
-						open, support, ηForm, secondSmooth, cocycle, At(pullbackOnW, n, T, 𝒜, η, W, second, p, α)),
+						open, support, ηForm, secondSmooth, cocycle, At(pullbackOnW, M, η, W, second, p, α)),
 					"so does the second projection",
+					"π₂*α is a p-cocycle on W",
 					"π₂*α is a p-form on W",
-					"π₂*α is closed on W",
 					"π₂*α ∧ η is the extension by zero of its part on W")
-				secondOnW, secondFormOnW, secondClosedOnW, secondExtended :=
+				secondOnW, secondCocycleOnW, _, secondExtended :=
 					secondParts[0], secondParts[1], secondParts[2], secondParts[3]
+
+				complexM := a.Have(
+					"the de Rham complex of M is a cochain complex",
+					"cochain_complex(real_ring, de_rham_complex(M))",
+					By(smooth, de_rham.Complex))
+				complexW := a.Have(
+					"the de Rham complex of W is a cochain complex",
+					"cochain_complex(real_ring, de_rham_complex(«W manifold»))",
+					By(firstOnW, smooth_manifold.SmoothMapDef, de_rham.Complex))
+				deRhamM := a.TermAs[chain_complex.ComplexOps[Real, formOn[A]]]("de_rham_complex(M)")
+				deRhamW := a.TermAs[chain_complex.ComplexOps[Real, formOn[Prod[A, A]]]](
+					"de_rham_complex(«W manifold»)")
+				classInCarrier := a.Have(
+					"the class of α lies in the p-th de Rham cohomology carrier of M",
+					"de_rham_class(M, p, α) ∈ de_rham_cohomology_module(M, p).carrier",
+					By(
+						Normalized,
+						cocycle,
+						de_rham.ClassDef.At(M, p, α),
+						de_rham.CohomologyModuleDef.At(M, p),
+						cochain_complex.CohomologyClassCarrier.At(deRhamM, p),
+						cochain_complex.CocycleOwnClass.Read(complexM).At(p, α)))
+				firstPullbackClass := a.Have(
+					"pulling the class of α back along π₁ on W gives the class of π₁*α on W",
+					"de_rham_pullback(«W manifold», M, p, fst)(de_rham_class(M, p, α)) = "+
+						"de_rham_class(«W manifold», p, «π₁*α on W»(p))",
+					By(
+						complexW,
+						firstOnW,
+						cocycle,
+						de_rham.PullbackDef.At(wMan, M, p, first, a.TermAs[Set[formOn[A]]]("de_rham_class(M, p, α)")),
+						de_rham.ClassDef.At(M, p, α),
+						de_rham.ClassDef.At(wMan, p, a.TermAs[formOn[Prod[A, A]]]("«π₁*α on W»(p)")),
+						de_rham.PullbackCochain.At(wMan, M, first),
+						cochain_complex.CohomologyMapCoset.Read(complexM).At(
+							deRhamW,
+							a.TermAs[Fun2[Nat, formOn[A], formOn[Prod[A, A]]]](
+								"λq:num. manifold_form_pullback(«W manifold», M, q, fst)"),
+							p,
+							α)))
+				secondPullbackClass := a.Have(
+					"and pulling it back along π₂ on W gives the class of π₂*α on W",
+					"de_rham_pullback(«W manifold», M, p, snd)(de_rham_class(M, p, α)) = "+
+						"de_rham_class(«W manifold», p, «π₂*α on W»(p))",
+					By(
+						complexW,
+						secondOnW,
+						cocycle,
+						de_rham.PullbackDef.At(wMan, M, p, second, a.TermAs[Set[formOn[A]]]("de_rham_class(M, p, α)")),
+						de_rham.ClassDef.At(M, p, α),
+						de_rham.ClassDef.At(wMan, p, a.TermAs[formOn[Prod[A, A]]]("«π₂*α on W»(p)")),
+						de_rham.PullbackCochain.At(wMan, M, second),
+						cochain_complex.CohomologyMapCoset.Read(complexM).At(
+							deRhamW,
+							a.TermAs[Fun2[Nat, formOn[A], formOn[Prod[A, A]]]](
+								"λq:num. manifold_form_pullback(«W manifold», M, q, snd)"),
+							p,
+							α)))
 				classes := a.Have(
 					"on W the two pullbacks of α have one class",
-					"de_rham_class⟨2 * n⟩(«W topology», «W atlas», p, «π₁*α on W»(p)) = "+
-						"de_rham_class⟨2 * n⟩(«W topology», «W atlas», p, «π₂*α on W»(p))",
+					"de_rham_class(«W manifold», p, «π₁*α on W»(p)) = de_rham_class(«W manifold», p, «π₂*α on W»(p))",
 					By(
-						agree.At(p, a.Term("de_rham_class⟨n⟩(T, 𝒜, p, α)")),
-						αForm,
-						αClosed,
-						firstOnW,
-						secondOnW,
-						de_rham.ClassMember.At(n, T, 𝒜, p, α),
-						de_rham.PullbackClass.At(twoN, n, wTop, wAtlas, T, 𝒜, p, first, α),
-						de_rham.PullbackClass.At(twoN, n, wTop, wAtlas, T, 𝒜, p, second, α)))
+						agree.At(p, a.Term("de_rham_class(M, p, α)")),
+						classInCarrier,
+						firstPullbackClass,
+						secondPullbackClass))
 				ηHorizontal := a.TermAs[Nat]("0")
+				ηForm0 := a.Have(
+					"writing the degree of η as 0 + M.dim",
+					"manifold_form_on(product_manifold(M, M), 0 + M.dim, η)",
+					By(Normalized, ηForm, nat_arith.AddLeftZeroClause.At(mDim)))
 				reproduce := a.Have(
-					"η is purely vertical, of degree 0 + n, so the "+
+					"η is purely vertical, of degree 0 + M.dim, so the "+
 						"projection formula and π₊η = 1 return α from π₁*α ∧ η",
 					"«π₊»(p, «π₁*α ∧ η»(p)) = α",
 					By(
@@ -417,30 +385,35 @@ var DiagonalReproducing = diagonalReproducingThm{family.Add(registry.ProofEntry{
 						oriented,
 						compact,
 						αForm,
-						ηForm,
-						two,
+						ηForm0,
 						unit,
-						form_integral.FiberIntegralProjectionFormula.At(n, n, T, 𝒜, T, 𝒜, p, ηHorizontal, α, η),
+						form_integral.FiberIntegralProjectionFormula.At(M, M, p, ηHorizontal, α, η),
 						nat_arith.AddZero.At(p),
-						nat_arith.AddLeftZeroClause.At(n),
-						differential_form.WedgeUnit.At(n, p, T, 𝒜, α)))
+						nat_arith.AddLeftZeroClause.At(mDim),
+						differential_form.WedgeUnit.At(M, p, α)))
 
 				a.Cases(a.Term("p = 0"))
 				a.When(
 					"in degree zero the two pullbacks agree on W, so the two wedges agree",
 					func(b *Argument, zero Fact) {
 						b.Do(zero.Rw())
-						equal := b.Have(
-							"the classes of closed 0-forms on W agree only when the forms do",
-							"«π₁*α on W»(0) = «π₂*α on W»(0)",
+						first0 := b.TermAs[formOn[Prod[A, A]]]("«π₁*α on W»(0)")
+						second0 := b.TermAs[formOn[Prod[A, A]]]("«π₂*α on W»(0)")
+						singletons := b.Have(
+							"the classes of closed 0-forms on W are singletons",
+							"{«π₁*α on W»(0)} = {«π₂*α on W»(0)}",
 							By(
 								classes,
-								firstFormOnW,
-								secondFormOnW,
-								firstClosedOnW,
-								secondClosedOnW,
-								de_rham.ClassEqualZero.At(twoN, wTop, wAtlas,
-									b.TermAs[formOn[Prod[A, A]]]("«π₁*α on W»(0)"), b.TermAs[formOn[Prod[A, A]]]("«π₂*α on W»(0)"))))
+								firstCocycleOnW,
+								secondCocycleOnW,
+								de_rham.ClassDef.At(wMan, b.TermAs[Nat]("0"), first0),
+								de_rham.ClassDef.At(wMan, b.TermAs[Nat]("0"), second0),
+								cochain_complex.DegreeZeroClassSingleton.Read(complexW).At(first0),
+								cochain_complex.DegreeZeroClassSingleton.Read(complexW).At(second0)))
+						equal := b.Have(
+							"so the two 0-forms agree",
+							"«π₁*α on W»(0) = «π₂*α on W»(0)",
+							BySets(singletons))
 						b.Show(
 							"π₂*α ∧ η = π₁*α ∧ η, which integrates to α",
 							By(reproduce, firstExtended, secondExtended, equal))
@@ -455,20 +428,31 @@ var DiagonalReproducing = diagonalReproducingThm{family.Add(registry.ProofEntry{
 						b.Do(successor.Rw())
 						firstK := b.TermAs[formOn[Prod[A, A]]]("«π₁*α on W»(k + 1)")
 						secondK := b.TermAs[formOn[Prod[A, A]]]("«π₂*α on W»(k + 1)")
-						β, primitive := b.ObtainAs[formOn[Prod[A, A]]](
-							"on W the two pullbacks differ by dβ for a k-form β",
-							"∃β:(prod(set(prod(A, A)), prod(A, A) → num → real) → (num → real) → (num → num → real) → real). "+
-								"    manifold_form_on⟨2 * n⟩(«W topology», «W atlas», k, β) ∧ "+
-								"    «d on W»(k, β) = "+
-								"    (λc:prod(set(prod(A, A)), prod(A, A) → num → real). λy:(num → real). λP:(num → num → real). "+
-								"        «π₂*α on W»(k + 1, c, y, P) - «π₁*α on W»(k + 1, c, y, P))",
+						diffCoboundary := b.Have(
+							"the difference of the two pullbacks on W is a (k + 1)-coboundary",
+							"de_rham_complex(«W manifold»).add(«π₂*α on W»(k + 1), "+
+								"    de_rham_complex(«W manifold»).neg(«π₁*α on W»(k + 1))) ∈ "+
+								"coboundaries(de_rham_complex(«W manifold»), k + 1)",
 							By(
 								classes,
-								firstFormOnW,
-								secondFormOnW,
-								firstClosedOnW,
-								secondClosedOnW,
-								de_rham.ClassEqualSucc.At(twoN, wTop, wAtlas, k, secondK, firstK)))
+								firstCocycleOnW,
+								secondCocycleOnW,
+								de_rham.ClassDef.At(wMan, b.TermAs[Nat]("k + 1"), firstK),
+								de_rham.ClassDef.At(wMan, b.TermAs[Nat]("k + 1"), secondK),
+								cochain_complex.CohomologyClassDifference.Read(complexW).At(
+									b.TermAs[Nat]("k + 1"), secondK, firstK)))
+						β, primitive := b.ObtainAs[formOn[Prod[A, A]]](
+							"so it is dβ for some k-form β on W",
+							"∃β:(prod(set(prod(A, A)), prod(A, A) → num → real) → (num → real) → (num → num → real) → real). "+
+								"    manifold_form_on(«W manifold», k, β) ∧ "+
+								"    «d on W»(k, β) = "+
+								"    (λc:prod(set(prod(A, A)), prod(A, A) → num → real). λy:(num → real). λP:(num → num → real). "+
+								"        «π₂*α on W»(k + 1, c, y, P) + -«π₁*α on W»(k + 1, c, y, P))",
+							BySets(
+								b.Simplified(
+									diffCoboundary,
+									Fwd(cochain_complex.CoboundariesSucc.Read(complexW)),
+									Fwd(de_rham.ComplexDef))))
 						βParts := b.Conjuncts(
 							primitive,
 							"β is a k-form on W",
@@ -497,9 +481,9 @@ var DiagonalReproducing = diagonalReproducingThm{family.Add(registry.ProofEntry{
 								βForm,
 								ηForm,
 								open,
-								differential_form.ExteriorDerivativeForm.At(twoN, k, wTop, wAtlas, β),
-								differential_form.FormRestrict.At(twoN, n, productTop, productAtlas, W, η),
-								differential_form.WedgeAddLeft.At(twoN, b.TermAs[Nat]("k + 1"), n, wTop, wAtlas, firstK, dβ,
+								differential_form.ExteriorDerivativeForm.At(wMan, k, β),
+								differential_form.FormRestrict.At(prodM, mDim, W, η),
+								differential_form.WedgeAddLeft.At(wMan, b.TermAs[Nat]("k + 1"), mDim, firstK, dβ,
 									b.TermAs[formOn[Prod[A, A]]]("«η on W»"))))
 						extension := b.Conjuncts(
 							GroupPremises(
@@ -508,15 +492,15 @@ var DiagonalReproducing = diagonalReproducingThm{family.Add(registry.ProofEntry{
 								ηClosed,
 								support,
 								βForm,
-								differential_form.ExtendZeroWedgeClosed.At(twoN, k, n, productTop, productAtlas, W, β, η)),
-							"β ∧ η extends by zero to a (k + n)-form γ on M × M",
+								differential_form.ExtendZeroWedgeClosed.At(prodM, k, mDim, W, β, η)),
+							"β ∧ η extends by zero to a (k + M.dim)-form γ on M × M",
 							"and dγ is the extension by zero of dβ ∧ η")
 						γForm, γDerivative := extension[0], extension[1]
 						exact := b.Have(
 							"on M × M, π₂*α ∧ η = π₁*α ∧ η + dγ",
 							"«π₂*α ∧ η»(k + 1) = "+
 								"(λc:prod(set(prod(A, A)), prod(A, A) → num → real). λy:(num → real). λP:(num → num → real). "+
-								"    «π₁*α ∧ η»(k + 1, c, y, P) + «d on M × M»(k + n, «· ∧ η extended»(k, β), c, y, P))",
+								"    «π₁*α ∧ η»(k + 1, c, y, P) + «d on M × M»(k + M.dim, «· ∧ η extended»(k, β), c, y, P))",
 							CalcEq(
 								Leg(
 									b.Term("«· ∧ η extended»(k + 1, «π₂*α on W»(k + 1))"),
@@ -529,8 +513,7 @@ var DiagonalReproducing = diagonalReproducingThm{family.Add(registry.ProofEntry{
 									"on W, π₂*α = π₁*α + dβ",
 									sumOnW.Rw()),
 								Leg(
-									b.Term("manifold_form_extend_zero⟨2 * n⟩(product_topology(T, T), "+
-										"    smooth_product_atlas⟨n, n⟩(𝒜, 𝒜), "+
+									b.Term("manifold_form_extend_zero(product_manifold(M, M), "+
 										"    W, "+
 										"    λc:prod(set(prod(A, A)), prod(A, A) → num → real). λy:(num → real). λP:(num → num → real). "+
 										"        «· ∧ η on W»(k + 1, «π₁*α on W»(k + 1), c, y, P) + "+
@@ -554,68 +537,49 @@ var DiagonalReproducing = diagonalReproducingThm{family.Add(registry.ProofEntry{
 									"and the second is dγ",
 									γDerivative.RwRev())))
 						degree := b.Have(
-							"dγ has degree k + n + 1, which is k + 1 + n",
-							"k + n + 1 = k + 1 + n",
+							"dγ has degree k + M.dim + 1, which is k + 1 + M.dim",
+							"k + M.dim + 1 = k + 1 + M.dim",
 							ByArith())
 						summandForms := b.Have(
-							"π₁*α ∧ η and dγ are (k + 1 + n)-forms",
-							"manifold_form_on⟨2 * n⟩(product_topology(T, T), "+
-								"    smooth_product_atlas⟨n, n⟩(𝒜, 𝒜), "+
-								"    k + 1 + n, "+
-								"    «π₁*α ∧ η»(k + 1)) ∧ "+
-								"manifold_form_on⟨2 * n⟩(product_topology(T, T), "+
-								"    smooth_product_atlas⟨n, n⟩(𝒜, 𝒜), "+
-								"    k + 1 + n, "+
-								"    «d on M × M»(k + n, «· ∧ η extended»(k, β)))",
+							"π₁*α ∧ η and dγ are (k + 1 + M.dim)-forms",
+							"manifold_form_on(product_manifold(M, M), k + 1 + M.dim, «π₁*α ∧ η»(k + 1)) ∧ "+
+								"manifold_form_on(product_manifold(M, M), "+
+								"    k + 1 + M.dim, "+
+								"    «d on M × M»(k + M.dim, «· ∧ η extended»(k, β)))",
 							By(
 								degree,
 								firstSmooth,
 								αForm,
 								ηForm,
 								γForm,
-								differential_form.PullbackForm.At(
-									twoN, n, b.TermAs[Nat]("k + 1"), productTop, productAtlas, T, 𝒜, first, α),
-								differential_form.WedgeForm.At(twoN, b.TermAs[Nat]("k + 1"), n, productTop, productAtlas,
+								differential_form.PullbackForm.At(prodM, M, b.TermAs[Nat]("k + 1"), first, α),
+								differential_form.WedgeForm.At(prodM, b.TermAs[Nat]("k + 1"), mDim,
 									b.TermAs[formOn[Prod[A, A]]]("«π₁*α»(k + 1)"), η),
-								differential_form.ExteriorDerivativeForm.At(
-									twoN, b.TermAs[Nat]("k + n"), productTop, productAtlas, γ)))
+								differential_form.ExteriorDerivativeForm.At(prodM, b.TermAs[Nat]("k + M.dim"), γ)))
 						integrated := b.Have(
 							"π₊(π₂*α ∧ η) = π₊(π₁*α ∧ η) + π₊(dγ), fiber integration being additive",
 							"«π₊»(k + 1, «π₂*α ∧ η»(k + 1)) = "+
 								"(λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). "+
 								"    «π₊»(k + 1, «π₁*α ∧ η»(k + 1), c, y, P) + "+
-								"    «π₊»(k + 1, «d on M × M»(k + n, «· ∧ η extended»(k, β)), c, y, P))",
+								"    «π₊»(k + 1, «d on M × M»(k + M.dim, «· ∧ η extended»(k, β)), c, y, P))",
 							exact.Rw(),
 							By(
 								smooth,
 								oriented,
 								compact,
-								two,
 								summandForms,
-								form_integral.FiberIntegralAdd.At(n, n, b.TermAs[Nat]("k + 1"), T, 𝒜, T, 𝒜,
+								form_integral.FiberIntegralAdd.At(M, M, b.TermAs[Nat]("k + 1"),
 									b.TermAs[formOn[Prod[A, A]]]("«π₁*α ∧ η»(k + 1)"),
-									b.TermAs[formOn[Prod[A, A]]]("«d on M × M»(k + n, «· ∧ η extended»(k, β))"))))
+									b.TermAs[formOn[Prod[A, A]]]("«d on M × M»(k + M.dim, «· ∧ η extended»(k, β))"))))
 						commute := b.Have(
 							"π₊ commutes with d",
-							"manifold_exterior_derivative⟨n⟩(T, 𝒜, k, «π₊»(k, «· ∧ η extended»(k, β))) = "+
-								"«π₊»(k + 1, «d on M × M»(k + n, «· ∧ η extended»(k, β)))",
-							By(
-								smooth,
-								oriented,
-								compact,
-								two,
-								γForm,
-								form_integral.FiberIntegralExteriorDerivative.At(n, n, k, T, 𝒜, T, 𝒜, γ)))
+							"manifold_exterior_derivative(M, k, «π₊»(k, «· ∧ η extended»(k, β))) = "+
+								"«π₊»(k + 1, «d on M × M»(k + M.dim, «· ∧ η extended»(k, β)))",
+							By(smooth, oriented, compact, γForm, form_integral.FiberIntegralExteriorDerivative.At(M, M, k, γ)))
 						integratedγForm := b.Have(
 							"π₊γ is a k-form on M",
-							"manifold_form_on⟨n⟩(T, 𝒜, k, «π₊»(k, «· ∧ η extended»(k, β)))",
-							By(
-								smooth,
-								oriented,
-								compact,
-								two,
-								γForm,
-								form_integral.FiberIntegralForm.At(n, n, k, T, 𝒜, T, 𝒜, γ)))
+							"manifold_form_on(M, k, «π₊»(k, «· ∧ η extended»(k, β)))",
+							By(smooth, oriented, compact, γForm, form_integral.FiberIntegralForm.At(M, M, k, γ)))
 						b.Show(
 							"so π₊(π₂*α ∧ η) = α + d(π₊γ), which is cohomologous to α",
 							integrated.Rw(),
@@ -625,7 +589,7 @@ var DiagonalReproducing = diagonalReproducingThm{family.Add(registry.ProofEntry{
 								αForm,
 								αClosed,
 								integratedγForm,
-								de_rham.ClassAddExact.At(n, k, T, 𝒜, α, b.TermAs[formOn[A]]("«π₊»(k, «· ∧ η extended»(k, β))"))))
+								de_rham.ClassAddExact.At(M, k, α, b.TermAs[formOn[A]]("«π₊»(k, «· ∧ η extended»(k, β))"))))
 					})
 			})
 		}),
@@ -633,29 +597,21 @@ var DiagonalReproducing = diagonalReproducingThm{family.Add(registry.ProofEntry{
 
 var IntegralPairingRepresentatives = integralPairingRepresentativesThm{family.Add(registry.ProofEntry{
 	Name: "IntegralPairingRepresentatives",
-	Key:  "prop_491002b458325b05",
+	Key:  "prop_ce01bc38942b6b9e",
 	Deps: []registry.EntryLike{pairingDef, form_integral.ManifoldStokes},
 	Build: family.Card(
 		Statement{
-			Binders: "∀n:num. " +
-				"∀T:set(set(A)). " +
-				"∀𝒜:set(prod(set(A), A → num → real)). " +
+			Binders: "∀M:oriented_manifold_on(A). " +
 				"∀p q:num. " +
 				"∀α β:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
 			Hypotheses: []string{
-				"oriented_manifold⟨n⟩(T, 𝒜)",
-				"compact_in(T, ⋃T)",
-				"p + q = n",
-				"α ∈ cocycles(de_rham_complex⟨n⟩(T, 𝒜), p)",
-				"β ∈ cocycles(de_rham_complex⟨n⟩(T, 𝒜), q)",
+				"compact_in(M.topology, ⋃M.topology)",
+				"p + q = M.dim",
+				"α ∈ cocycles(de_rham_complex(M), p)",
+				"β ∈ cocycles(de_rham_complex(M), q)",
 			},
-			Conclusion: "de_rham_integral_pairing⟨n⟩(T, " +
-				"    𝒜, " +
-				"    p, " +
-				"    q, " +
-				"    de_rham_class⟨n⟩(T, 𝒜, p, α), " +
-				"    de_rham_class⟨n⟩(T, 𝒜, q, β)) = " +
-				"manifold_form_integral⟨n⟩(T, 𝒜, manifold_form_wedge⟨n⟩(T, 𝒜, p, q, α, β))",
+			Conclusion: "de_rham_integral_pairing(M, p, q, de_rham_class(M, p, α), de_rham_class(M, q, β)) = " +
+				"manifold_form_integral(M, manifold_form_wedge(M, p, q, α, β))",
 		},
 		"Changing a closed representative by an exact form changes the top "+
 			"wedge by an exact form. Compact Stokes makes its integral zero."),
@@ -663,7 +619,7 @@ var IntegralPairingRepresentatives = integralPairingRepresentativesThm{family.Ad
 
 var DiagonalPairingNondegenerate = diagonalPairingNondegenerateThm{family.Add(registry.ProofEntry{
 	Name: "DiagonalPairingNondegenerate",
-	Key:  "prop_40919ed4fe037373",
+	Key:  "prop_3c8e8f3e71841788",
 	Deps: []registry.EntryLike{
 		DiagonalFormExists,
 		DiagonalReproducing,
@@ -672,21 +628,17 @@ var DiagonalPairingNondegenerate = diagonalPairingNondegenerateThm{family.Add(re
 	},
 	Build: family.Card(
 		Statement{
-			Binders: "∀n:num. " +
-				"∀T:set(set(A)). " +
-				"∀𝒜:set(prod(set(A), A → num → real)). " +
+			Binders: "∀M:oriented_manifold_on(A). " +
 				"∀p q:num. " +
 				"∀s:set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
 			Hypotheses: []string{
-				"oriented_manifold⟨n⟩(T, 𝒜)",
-				"compact_in(T, ⋃T)",
-				"p + q = n",
-				"s ∈ de_rham_cohomology_module⟨n⟩(T, 𝒜, p).carrier",
+				"compact_in(M.topology, ⋃M.topology)",
+				"p + q = M.dim",
+				"s ∈ de_rham_cohomology_module(M, p).carrier",
 				"∀t:set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-					"    t ∈ de_rham_cohomology_module⟨n⟩(T, 𝒜, q).carrier ⇒ " +
-					"    de_rham_integral_pairing⟨n⟩(T, 𝒜, p, q, s, t) = &0",
+					"    t ∈ de_rham_cohomology_module(M, q).carrier ⇒ de_rham_integral_pairing(M, p, q, s, t) = &0",
 			},
-			Conclusion: "s = de_rham_cohomology_module⟨n⟩(T, 𝒜, p).zero",
+			Conclusion: "s = de_rham_cohomology_module(M, p).zero",
 		},
 		"Expand a diagonal form by Künneth and apply the reproducing identity. Each coefficient "+
 			"is an integral pairing against the complementary-degree factor, and all vanish."),
@@ -694,7 +646,7 @@ var DiagonalPairingNondegenerate = diagonalPairingNondegenerateThm{family.Add(re
 
 var DiagonalTrace = diagonalTraceThm{family.Add(registry.ProofEntry{
 	Name: "DiagonalTrace",
-	Key:  "prop_bc87ce88989d08e2",
+	Key:  "prop_8def09d0478a017d",
 	Deps: []registry.EntryLike{
 		DiagonalDegreeTrace,
 		de_rham_kunneth.CompactManifoldKunneth,
@@ -704,93 +656,37 @@ var DiagonalTrace = diagonalTraceThm{family.Add(registry.ProofEntry{
 		"past a degree-p first-factor form: (−1)^(p²)=(−1)^p, in every dimension.",
 	Build: family.Card(
 		Statement{
-			Binders: "∀n:num. " +
-				"∀T:set(set(A)). " +
-				"∀𝒜:set(prod(set(A), A → num → real)). " +
+			Binders: "∀M:manifold_ops(A). " +
 				"∀η:(prod(set(prod(A, A)), prod(A, A) → num → real) → (num → real) → (num → num → real) → real).",
-			Hypotheses: []string{"manifold_diagonal_form⟨n⟩(T, 𝒜, η)"},
-			Conclusion: "manifold_form_integral⟨n⟩(T, " +
-				"    𝒜, " +
-				"    manifold_form_pullback⟨n, 2 * n⟩(T, " +
-				"        𝒜, " +
-				"        product_topology(T, T), " +
-				"        smooth_product_atlas⟨n, n⟩(𝒜, 𝒜), " +
-				"        n, " +
-				"        (λx:A. (x, x)), " +
-				"        η)) = " +
-				"de_rham_euler⟨n⟩(T, 𝒜)",
+			Hypotheses: []string{"manifold_diagonal_form(M, η)"},
+			Conclusion: "manifold_form_integral(M, " +
+				"    manifold_form_pullback(M, product_manifold(M, M), M.dim, (λx:A. (x, x)), η)) = " +
+				"de_rham_euler(M)",
 		},
 		"A Künneth expansion of η expresses the identity in degree p as rank-one "+
 			"operators with sign (−1)^p. Their traces are the corresponding integrals. "+
 			"Summing with alternating signs gives the integral of the diagonal pullback."),
 })}
 
-var GaussBonnetChernZero = gaussBonnetChernZeroThm{family.Add(registry.ProofEntry{
-	Name: "GaussBonnetChernZero",
-	Key:  "prop_16bf8a681f340441",
-	Deps: []registry.EntryLike{riemannian.EulerZeroDimension, de_rham_betti.EulerDef},
-	Build: family.Card(
-		Statement{
-			Binders: "∀n:num. " +
-				"∀T:set(set(A)). " +
-				"∀𝒜:set(prod(set(A), A → num → real)). " +
-				"∀g:(prod(set(A), A → num → real) → (num → real) → num → num → real).",
-			Hypotheses: []string{
-				"n = 0",
-				"oriented_manifold⟨n⟩(T, 𝒜)",
-				"riemannian_metric⟨n⟩(T, 𝒜, g)",
-				"compact_in(T, ⋃T)",
-			},
-			Conclusion: "manifold_form_integral⟨n⟩(T, 𝒜, riemannian_euler_form⟨n⟩(T, 𝒜, g)) = " +
-				"de_rham_euler⟨n⟩(T, 𝒜)",
-		},
-		"A compact zero-manifold is a finite discrete set. The empty Pfaffian is one at each "+
-			"point, and only degree-zero cohomology contributes, with dimension the number of points."),
-})}
-
-var GaussBonnetChern = gaussBonnetChernThm{family.Add(registry.ProofEntry{
-	Name: "GaussBonnetChern",
-	Key:  "prop_530a853a80680efb",
-	Deps: []registry.EntryLike{DiagonalEulerForm, DiagonalTrace, GaussBonnetChernZero},
-	Build: family.Card(
-		Statement{
-			Binders: "∀n:num. " +
-				"∀T:set(set(A)). " +
-				"∀𝒜:set(prod(set(A), A → num → real)). " +
-				"∀g:(prod(set(A), A → num → real) → (num → real) → num → num → real). " +
-				"∀m:num.",
-			Hypotheses: []string{
-				"oriented_manifold⟨n⟩(T, 𝒜)",
-				"riemannian_metric⟨n⟩(T, 𝒜, g)",
-				"n = 2 * m",
-				"compact_in(T, ⋃T)",
-			},
-			Conclusion: "manifold_form_integral⟨n⟩(T, 𝒜, riemannian_euler_form⟨n⟩(T, 𝒜, g)) = " +
-				"de_rham_euler⟨n⟩(T, 𝒜)",
-		},
-		"For m=0 use the finite zero-manifold calculation. In positive even "+
-			"dimension take the diagonal Euler form and apply its trace identity."),
-})}
-
 var PoincareDuality = poincareDualityThm{family.Add(registry.ProofEntry{
 	Name: "PoincareDuality",
-	Key:  "prop_7c0c66be0ca0c3a1",
+	Key:  "prop_dacc76ba1db9cf95",
 	Deps: []registry.EntryLike{
 		IntegralPairingRepresentatives,
 		DiagonalPairingNondegenerate,
 		de_rham_cover.CompactManifoldFiniteCohomology,
 	},
-	Reading: "Both degrees are explicit with p + q=n, avoiding natural " +
-		"- number subtraction outside its valid range. The target consists " +
-		"of linear functionals normalized to zero off the cohomology carrier.",
+	Reading: "Both degrees are explicit with p + q=M.dim, avoiding natural " +
+		"- number subtraction outside its valid range. The target consists of " +
+		"linear functionals normalized to zero off the cohomology carrier.",
 	Build: family.Card(
 		Statement{
-			Binders:    "∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)). ∀p q:num.",
-			Hypotheses: []string{"oriented_manifold⟨n⟩(T, 𝒜)", "compact_in(T, ⋃T)", "p + q = n"},
+			Binders:    "∀M:oriented_manifold_on(A). ∀p q:num.",
+			Hypotheses: []string{"compact_in(M.topology, ⋃M.topology)", "p + q = M.dim"},
 			Conclusion: "module_isomorphism(real_ring, " +
-				"    de_rham_cohomology_module⟨n⟩(T, 𝒜, p), " +
-				"    hom_module(real_ring, de_rham_cohomology_module⟨n⟩(T, 𝒜, q), regular_module(real_ring)), " +
-				"    de_rham_duality_map⟨n⟩(T, 𝒜, p, q))",
+				"    de_rham_cohomology_module(M, p), " +
+				"    hom_module(real_ring, de_rham_cohomology_module(M, q), regular_module(real_ring)), " +
+				"    de_rham_duality_map(M, p, q))",
 		},
 		"Stokes gives a bilinear pairing; the diagonal argument makes it nondegenerate in each "+
 			"slot. Finite dimensionality turns the injection into the full dual into an isomorphism."),
@@ -798,47 +694,14 @@ var PoincareDuality = poincareDualityThm{family.Add(registry.ProofEntry{
 
 var OddEulerZero = oddEulerZeroThm{family.Add(registry.ProofEntry{
 	Name: "OddEulerZero",
-	Key:  "prop_ce033100886f4437",
+	Key:  "prop_75bc6a87ed235e69",
 	Deps: []registry.EntryLike{PoincareDuality, de_rham_betti.EulerDef},
 	Build: family.Card(
 		Statement{
-			Binders:    "∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)). ∀m:num.",
-			Hypotheses: []string{"oriented_manifold⟨n⟩(T, 𝒜)", "compact_in(T, ⋃T)", "n = 2 * m + 1"},
-			Conclusion: "de_rham_euler⟨n⟩(T, 𝒜) = &0",
+			Binders:    "∀M:oriented_manifold_on(A). ∀m:num.",
+			Hypotheses: []string{"compact_in(M.topology, ⋃M.topology)", "M.dim = 2 * m + 1"},
+			Conclusion: "de_rham_euler(M) = &0",
 		},
 		"Poincaré duality equates complementary Betti numbers. In odd dimension the "+
 			"paired terms have opposite signs and the finite alternating sum vanishes."),
-})}
-
-var EulerMetricIndependent = eulerMetricIndependentThm{family.Add(registry.ProofEntry{
-	Name: "EulerMetricIndependent",
-	Key:  "prop_ef2fc58bf4bdb219",
-	Deps: []registry.EntryLike{
-		vec_form.PfaffianCurvatureClosed,
-		de_rham.HomotopyOperator,
-		riemannian.EulerZeroDimension,
-	},
-	Reading: "Compactness is not needed. The connection on the cylinder is the " +
-		"interpolated connection on the pulled-back rank-n tangent bundle, not the " +
-		"Levi-Civita connection of its (n + 1) - dimensional tangent bundle.",
-	Build: family.Card(
-		Statement{
-			Binders: "∀n:num. " +
-				"∀T:set(set(A)). " +
-				"∀𝒜:set(prod(set(A), A → num → real)). " +
-				"∀g:(prod(set(A), A → num → real) → (num → real) → num → num → real). " +
-				"∀m:num. " +
-				"∀h:(prod(set(A), A → num → real) → (num → real) → num → num → real).",
-			Hypotheses: []string{
-				"oriented_manifold⟨n⟩(T, 𝒜)",
-				"riemannian_metric⟨n⟩(T, 𝒜, g)",
-				"n = 2 * m",
-				"riemannian_metric⟨n⟩(T, 𝒜, h)",
-			},
-			Conclusion: "de_rham_class⟨n⟩(T, 𝒜, n, riemannian_euler_form⟨n⟩(T, 𝒜, g)) = " +
-				"de_rham_class⟨n⟩(T, 𝒜, n, riemannian_euler_form⟨n⟩(T, 𝒜, h))",
-		},
-		"Interpolate the positive metrics and compare their orthonormal frame connections "+
-			"on the cylinder. The curvature Pfaffian is closed there, so the homotopy operator "+
-			"gives an exact difference of the endpoint Euler forms; rank zero is immediate."),
 })}

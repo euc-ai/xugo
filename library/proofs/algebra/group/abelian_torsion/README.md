@@ -17,7 +17,6 @@ To read the exact statements and dependencies, run `xugo query family algebra/gr
 | `GroupPrimaryPartSubgroup` | theorem | The p-primary part of an abelian group is a subgroup, the union of its growing p^i-torsion subgroups. |
 | `HomomorphismKeepsTorsion` | theorem | A homomorphism of groups carries the n-torsion of its source into the n-torsion of its target. |
 | `HomomorphismKeepsPrimaryPart` | theorem | A homomorphism of groups carries the p-primary part of its source into the p-primary part of its target. |
-| `InjectiveHomomorphismPrimaryPart` | theorem | A one-to-one homomorphism of groups puts a point in the p-primary part of its target exactly when the point has p-power order. |
 | `TorsionLayerInclusion` | theorem | The m-torsion of a group lies in its n-torsion when m divides n. |
 | `RestrictGroupTorsion` | theorem | Restricting a group to a part of its carrier that holds its n-torsion keeps the n-torsion. |
 | `PrimaryTorsionLayer` | theorem | Restricting a group to its ℓ-primary part keeps each ℓ^j-torsion layer. |
@@ -30,6 +29,7 @@ To read the exact statements and dependencies, run `xugo query family algebra/gr
 | `PowerImagesDescend` | theorem | The images of the ℓ^j-th powers of a group descend with j. |
 | `FiniteKernelInTorsionLayer` | theorem | In a group whose members have ℓ-power order, a finite kernel of a map on a part of the group is its kernel on that part cut to every high enough ℓ^k-torsion layer; the divisible part is the part it is read at. |
 | `TorsionPowerIndex` | theorem | In an abelian group whose members have finite order and whose ℓ-torsion is finite, the ℓ-th powers have finite index. |
+| `InfiniteFibreModuloPowers` | theorem | A map from an infinite set into a torsion abelian group with finite $\ell$-torsion has a point $r$ at which infinitely many points $p$ have $f(p) \cdot f(r)^{-1}$ an $\ell$-th power. |
 | `FixedPowerStep` | theorem | For an endomorphism f of an abelian group fixing the ℓ²-torsion, and x whose difference x⁻¹·f(x) has ℓ-power order, the ℓ-th iterate of f fixes x exactly when f fixes x^ℓ. |
 | `PrimePowerIterateSplit` | theorem | On the ℓ-torsion, where an endomorphism f is the identity plus an endomorphism q (f(z) = z·q(z)), the ℓ^k-th iterate of f is the identity plus the ℓ^k-th iterate of q. |
 | `LinearGrowthFiniteLayer` | theorem | If the fixed points of the ℓ^k-th iterate of an endomorphism have order at most $\ell^{c + r \cdot k}$ and exhaust the ℓ-torsion, the ℓ-torsion is finite. |

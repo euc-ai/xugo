@@ -1,7 +1,7 @@
 // open_sets.go — continuity read by open sets: a function continuous on s
 // is exactly a continuous map from the subspace s to the line, on the whole
-// line a continuous map of the line, and a real polynomial function is a
-// continuous map of the line.
+// line a continuous map of the line, so continuity on s sees only the values
+// on s; and a real polynomial function is a continuous map of the line.
 
 package real_continuous
 
@@ -455,6 +455,36 @@ var ContinuousMapIffPointwise = continuousMapIffPointwiseThm{family.Add(registry
 					))
 				})
 		}),
+})}
+
+// ContinuousOnCongruence — continuity on a set sees only the values there: a
+// function agreeing on s with a function continuous on s is continuous on s.
+// Read as continuous maps from the subspace s of the line, this is the
+// topological congruence, the points of the subspace being those of s.
+var ContinuousOnCongruence = continuousOnCongruenceThm{family.Add(registry.ProofEntry{
+	Name: "ContinuousOnCongruence",
+	Key:  "prop_434725c776f4c99d",
+	Build: family.Theorem(Statement{
+		Binders: "∀s:set(real). ∀f g:(real → real).",
+		Hypotheses: []string{
+			"real_continuous_on(s, f)",
+			"∀x:real. x ∈ s ⇒ f(x) = g(x)",
+		},
+		Conclusion: "real_continuous_on(s, g)",
+	}, func(a *Argument, s *Expr[Set[Real]], f, g *Arrow[Real, Real], continuity, agree Fact) {
+		line := a.TermAs[Set[Set[Real]]]("real_topology")
+		asMap := a.Have(
+			"f is a continuous map on s as a subspace of the line",
+			"continuous_map(subtopology(real_topology, s), real_topology, f)",
+			By(continuity, ContinuousOnIffMap.At(f, s)))
+		onPoints := a.Have(
+			"the points of that subspace are those of s",
+			"∀x:real. x ∈ ⋃subtopology(real_topology, s) ⇒ f(x) = g(x)",
+			BySets(agree, topological_space.SubtopologySpace.At(line, s)))
+		a.Show(
+			"so g, agreeing with f there, is a continuous map too",
+			By(asMap, onPoints, continuous.Eq, ContinuousOnIffMap.At(g, s)))
+	}),
 })}
 
 // PolynomialFunctionContinuous — a real polynomial function is continuous on the

@@ -2,17 +2,6 @@ package fredholm
 
 import "github.com/euc-ai/xugo/library/registry"
 
-var KernelDef = kernelDefThm{family.Define(registry.DefEntry{
-	Name:  "KernelDef",
-	Key:   "prop_9a4188a445182b0",
-	Const: "hilbert_kernel",
-	Type:  "module_ops(complex, A) → module_ops(complex, B) → (A → B) → set(A)",
-	Equations: []string{
-		"∀M:module_ops(complex, A). ∀N:module_ops(complex, B). ∀T:(A → B). " +
-			"    hilbert_kernel(M, N, T) = {x:A | x ∈ M.carrier ∧ T(x) = N.zero}",
-	},
-})}
-
 var CokernelDef = cokernelDefThm{family.Define(registry.DefEntry{
 	Name:  "CokernelDef",
 	Key:   "prop_c711cf93924370f5",
@@ -26,7 +15,7 @@ var CokernelDef = cokernelDefThm{family.Define(registry.DefEntry{
 
 var FredholmDef = fredholmDefThm{family.Define(registry.DefEntry{
 	Name:  "FredholmDef",
-	Key:   "prop_42796d8f6a2a16f5",
+	Key:   "prop_1cf44390a3735320",
 	Const: "fredholm_operator",
 	Type: "module_ops(complex, A) → " +
 		"(A → A → complex) → " +
@@ -34,7 +23,7 @@ var FredholmDef = fredholmDefThm{family.Define(registry.DefEntry{
 		"(B → B → complex) → " +
 		"(A → B) → " +
 		"bool",
-	Deps: []registry.EntryLike{KernelDef, CokernelDef},
+	Deps: []registry.EntryLike{CokernelDef},
 	Equations: []string{
 		"∀M:module_ops(complex, A). " +
 			"∀p:(A → A → complex). " +
@@ -46,21 +35,22 @@ var FredholmDef = fredholmDefThm{family.Define(registry.DefEntry{
 			"    complex_hilbert_space(N, q) ∧ " +
 			"    bounded_operator(M, hilbert_norm(p), N, hilbert_norm(q), T) ∧ " +
 			"    closed_in(norm_topology(N, hilbert_norm(q)), image(T, M.carrier)) ∧ " +
-			"    finite_dimensional(complex_ring, restrict_module(M, hilbert_kernel(M, N, T))) ∧ " +
+			"    finite_dimensional(complex_ring, restrict_module(M, group_kernel(N.zero, M.carrier, T))) ∧ " +
 			"    finite_dimensional(complex_ring, restrict_module(N, hilbert_cokernel(M, N, q, T)))",
 	},
 })}
 
 var IndexDef = indexDefThm{family.Define(registry.DefEntry{
 	Name:  "IndexDef",
-	Key:   "prop_1e12738067e51a3b",
+	Key:   "prop_d12ca85e8eda13bd",
 	Const: "fredholm_index",
 	Type:  "module_ops(complex, A) → module_ops(complex, B) → (B → B → complex) → (A → B) → int",
-	Deps:  []registry.EntryLike{KernelDef, CokernelDef},
+	Deps:  []registry.EntryLike{CokernelDef},
 	Equations: []string{
 		"∀M:module_ops(complex, A). ∀N:module_ops(complex, B). ∀q:(B → B → complex). ∀T:(A → B). " +
 			"    fredholm_index(M, N, q, T) = " +
-			"    int_of_num(module_dim(complex_ring, restrict_module(M, hilbert_kernel(M, N, T)))) - " +
+			"    int_of_num( " +
+			"        module_dim(complex_ring, restrict_module(M, group_kernel(N.zero, M.carrier, T)))) - " +
 			"    int_of_num(module_dim(complex_ring, restrict_module(N, hilbert_cokernel(M, N, q, T))))",
 	},
 })}

@@ -226,37 +226,6 @@ func (th factorThroughSurjectionHomReading[Car0, Car1]) At[Type0, Type1, Type2 T
 	return th.fact.At(H, r, s)
 }
 
-type fiberProductAbelianGroupOnThm struct{ entry *registry.ProofEntry }
-
-func (th fiberProductAbelianGroupOnThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th fiberProductAbelianGroupOnThm) DepName() string { return th.entry.Name }
-
-func (th fiberProductAbelianGroupOnThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th fiberProductAbelianGroupOnThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
-	return Inst(th.entry, bindA, bindB, bindC)
-}
-
-func (th fiberProductAbelianGroupOnThm) At[Type0, Type1, Type2 TypePhantom](G Typed[GroupOps[Type0]], H Typed[GroupOps[Type1]], D Typed[GroupOps[Type2]], f Typed[Fun[Type0, Type2]], h Typed[Fun[Type1, Type2]]) Fact {
-	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(G, H, D, f, h)
-}
-
-type fiberProductAbelianGroupOnReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th fiberProductAbelianGroupOnReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th fiberProductAbelianGroupOnThm) Read[S interface {
-	proof.StructurePhantom
-	abelian_group.AbelianGroupStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) fiberProductAbelianGroupOnReading[Car0] {
-	return fiberProductAbelianGroupOnReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th fiberProductAbelianGroupOnReading[Car0]) At[Type0, Type1, Type2 TypePhantom](H Typed[GroupOps[Type1]], D Typed[GroupOps[Type2]], f Typed[Fun[Type0, Type2]], h Typed[Fun[Type1, Type2]]) Fact {
-	return th.fact.At(H, D, f, h)
-}
-
 type fibreFiniteThm struct{ entry *registry.ProofEntry }
 
 func (th fibreFiniteThm) Entry() *registry.ProofEntry { return th.entry }

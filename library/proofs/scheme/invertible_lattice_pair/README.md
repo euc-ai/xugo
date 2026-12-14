@@ -73,8 +73,6 @@ to N are the multiplications by the sections of N · M⁻¹.
 | `InvertibleLatticeInverse` | M⁻¹ is invertible, M · M⁻¹ = (A₀, A₁) and (M⁻¹)⁻¹ = M |
 | `InvertiblePairsGroup` | the invertible pairs are an abelian group under the product, with unit (A₀, A₁) and inverse M⁻¹: `invertible_pair_group` is an abelian group |
 | `InvertibleLatticeScale` | for a ≠ zero, a · M is invertible iff M is |
-| `PrincipalPairHomomorphism` | u ↦ u · (A₀, A₁) is a homomorphism from the units of L to the group of invertible pairs |
-| `CommonUnitsFixStructurePair` | the units of the ring of functions regular on both charts are the nonzero u with u · (A₀, A₁) = (A₀, A₁) |
 | `ScaleFixedInCharts` | a member a of the field with a · M = M for an invertible pair M lies in both charts |
 
 ### Maps out of an invertible pair
@@ -98,7 +96,6 @@ to N are the multiplications by the sections of N · M⁻¹.
 | `LatticePairImageComponents` | The charts of a transported pair are the images of the charts |
 | `LatticePairImageScale` | A ring endomorphism of the field carries a scaled pair to its transport scaled by the image of the scalar |
 | `LatticePairImageMul` | A ring endomorphism carrying both charts onto themselves carries a product of pairs to the product of their transports |
-| `LatticePairImagePow` | For two biaffine charts, such an endomorphism carries a power of an invertible pair to the same power of its transport |
 | `LatticePairImageInjective` | A map one-to-one on a set transports distinct pairs of its subsets to distinct pairs |
 | `InvertiblePairImage` | A ring endomorphism keeping the two charts and their overlap carries an invertible pair to an invertible pair |
 | `InvertiblePairsImage` | A chart automorphism of the field permutes the invertible pairs |

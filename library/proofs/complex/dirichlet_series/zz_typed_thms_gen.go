@@ -408,6 +408,18 @@ func (th dominatedSeriesHolomorphicThm) At(g Typed[Fun2[Nat, Complex, Complex]],
 	return At(th.entry, g, C)
 }
 
+type landauSingularityThm struct{ entry *registry.ProofEntry }
+
+func (th landauSingularityThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th landauSingularityThm) DepName() string { return th.entry.Name }
+
+func (th landauSingularityThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th landauSingularityThm) At(a Typed[Fun[Nat, Real]], c Typed[Real]) Fact {
+	return At(th.entry, a, c)
+}
+
 type logBoundedAbsolutelySummableThm struct{ entry *registry.ProofEntry }
 
 func (th logBoundedAbsolutelySummableThm) Entry() *registry.ProofEntry { return th.entry }

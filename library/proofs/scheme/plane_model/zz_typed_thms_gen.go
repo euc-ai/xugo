@@ -27,6 +27,25 @@ type (
 	RingOps[X TypePhantom]  = module_record.RingOps[X]
 )
 
+// Z is the statement letter this family's statements bind beyond
+// the shared A–E: the phantom of the HOL type variable :Z, declared
+// here for every proof file of the family.
+type Z struct{}
+
+func (Z) Reify() HolType { return MakeVarType("Z") }
+
+// The record fields' projection equations, each under the name its
+// field registers: what a Deps list, a Simp rule and a cite spell.
+var (
+	PlaneModelAmbientDef   = planeModelAmbientDefThm{PlaneModelData.Fields[0]}
+	PlaneModelConstantsDef = planeModelConstantsDefThm{PlaneModelData.Fields[2]}
+	PlaneModelEquationDef  = planeModelEquationDefThm{PlaneModelData.Fields[5]}
+	PlaneModelFunctionsDef = planeModelFunctionsDefThm{PlaneModelData.Fields[1]}
+	PlaneModelGeneratorDef = planeModelGeneratorDefThm{PlaneModelData.Fields[4]}
+	PlaneModelParameterDef = planeModelParameterDefThm{PlaneModelData.Fields[3]}
+	PlaneModelWeightDef    = planeModelWeightDefThm{PlaneModelData.Fields[6]}
+)
+
 type absoluteEquationGenericModelThm struct{ entry *registry.ProofEntry }
 
 func (th absoluteEquationGenericModelThm) Entry() *registry.ProofEntry { return th.entry }
@@ -90,43 +109,36 @@ func (th functionFieldModelsAgreeOffFiniteSetThm) Inst[Type0 TypePhantom]() Fact
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th functionFieldModelsAgreeOffFiniteSetThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, A_0, A_1, A_01 Typed[Set[Type0]], t, z Typed[Type0], F Typed[Fun[Nat, Type0]], b Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(M, K, k, A_0, A_1, A_01, t, z, F, b)
+func (th functionFieldModelsAgreeOffFiniteSetThm) At[Type0 TypePhantom](P Typed[PlaneModel[Type0]], A_0, A_1, A_01 Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(P, A_0, A_1, A_01)
 }
 
-type functionFieldModelsAgreeOffFiniteSetReading[Car0 on.Carrier] struct{ fact Fact }
+type functionFieldModelsAgreeOffFiniteSetReading struct{ fact Fact }
 
-func (th functionFieldModelsAgreeOffFiniteSetReading[Car0]) AsFact() Fact { return th.fact }
+func (th functionFieldModelsAgreeOffFiniteSetReading) AsFact() Fact { return th.fact }
 
-func (th functionFieldModelsAgreeOffFiniteSetThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) functionFieldModelsAgreeOffFiniteSetReading[Car0] {
-	return functionFieldModelsAgreeOffFiniteSetReading[Car0]{fact: Read(th.entry, instance)}
+func (th functionFieldModelsAgreeOffFiniteSetThm) Read(instance any) functionFieldModelsAgreeOffFiniteSetReading {
+	return functionFieldModelsAgreeOffFiniteSetReading{fact: Read(th.entry, instance)}
 }
 
-func (th functionFieldModelsAgreeOffFiniteSetReading[Car0]) At[Type0 TypePhantom](K, k, A_0, A_1, A_01 Typed[Set[Type0]], t, z Typed[Type0], F Typed[Fun[Nat, Type0]], b Typed[Nat]) Fact {
-	return th.fact.At(K, k, A_0, A_1, A_01, t, z, F, b)
+func (th functionFieldModelsAgreeOffFiniteSetReading) At[Type0 TypePhantom](A_0, A_1, A_01 Typed[Set[Type0]]) Fact {
+	return th.fact.At(A_0, A_1, A_01)
 }
 
-type integralPlaneModelDefThm struct{ entry *registry.ProofEntry }
+type integralPlaneModelThm struct{ *registry.Structure }
 
-func (th integralPlaneModelDefThm) Entry() *registry.ProofEntry { return th.entry }
+func (th integralPlaneModelThm) Entry() *registry.ProofEntry { return th.ProofEntry }
 
-func (th integralPlaneModelDefThm) DepName() string { return th.entry.Name }
+func (th integralPlaneModelThm) DepName() string { return th.ProofEntry.Name }
 
-func (th integralPlaneModelDefThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th integralPlaneModelThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th integralPlaneModelDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
+func (th integralPlaneModelThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.ProofEntry)
 }
 
-func (th integralPlaneModelDefThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th integralPlaneModelDefThm) At[Type0 TypePhantom](R Typed[FieldOps[Type0]], k Typed[Set[Type0]], t, z Typed[Type0], F Typed[Fun[Nat, Type0]], b Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(R, k, t, z, F, b)
+func (th integralPlaneModelThm) At[Type0 TypePhantom](P Typed[PlaneModel[Type0]]) Fact {
+	return th.Inst[Type0]().At(P)
 }
 
 type integralPlaneModelExistsThm struct{ entry *registry.ProofEntry }
@@ -160,6 +172,22 @@ func (th integralPlaneModelExistsReading[Car0]) At[Type0 TypePhantom](K, k Typed
 	return th.fact.At(K, k, t)
 }
 
+type mkPlaneInjectiveThm struct{ entry *registry.ProofEntry }
+
+func (th mkPlaneInjectiveThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th mkPlaneInjectiveThm) DepName() string { return th.entry.Name }
+
+func (th mkPlaneInjectiveThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th mkPlaneInjectiveThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th mkPlaneInjectiveThm) At[Type0 TypePhantom](a0 Typed[FieldOps[Type0]], a1, a2 Typed[Set[Type0]], a3, a4 Typed[Type0], a5 Typed[Fun[Nat, Type0]], a6 Typed[Nat], a0_ Typed[FieldOps[Type0]], a1_, a2_ Typed[Set[Type0]], a3_, a4_ Typed[Type0], a5_ Typed[Fun[Nat, Type0]], a6_ Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(a0, a1, a2, a3, a4, a5, a6, a0_, a1_, a2_, a3_, a4_, a5_, a6_)
+}
+
 type planeChartFibreBoundThm struct{ entry *registry.ProofEntry }
 
 func (th planeChartFibreBoundThm) Entry() *registry.ProofEntry { return th.entry }
@@ -172,23 +200,20 @@ func (th planeChartFibreBoundThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th planeChartFibreBoundThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, l Typed[Set[Type0]], t, z Typed[Type0], F Typed[Fun[Nat, Type0]], b Typed[Nat], y Typed[Type0]) Fact {
-	return th.Inst[Type0]().At(M, K, k, l, t, z, F, b, y)
+func (th planeChartFibreBoundThm) At[Type0 TypePhantom](P Typed[PlaneModel[Type0]], l Typed[Set[Type0]], y Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(P, l, y)
 }
 
-type planeChartFibreBoundReading[Car0 on.Carrier] struct{ fact Fact }
+type planeChartFibreBoundReading struct{ fact Fact }
 
-func (th planeChartFibreBoundReading[Car0]) AsFact() Fact { return th.fact }
+func (th planeChartFibreBoundReading) AsFact() Fact { return th.fact }
 
-func (th planeChartFibreBoundThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) planeChartFibreBoundReading[Car0] {
-	return planeChartFibreBoundReading[Car0]{fact: Read(th.entry, instance)}
+func (th planeChartFibreBoundThm) Read(instance any) planeChartFibreBoundReading {
+	return planeChartFibreBoundReading{fact: Read(th.entry, instance)}
 }
 
-func (th planeChartFibreBoundReading[Car0]) At[Type0 TypePhantom](K, k, l Typed[Set[Type0]], t, z Typed[Type0], F Typed[Fun[Nat, Type0]], b Typed[Nat], y Typed[Type0]) Fact {
-	return th.fact.At(K, k, l, t, z, F, b, y)
+func (th planeChartFibreBoundReading) At[Type0 TypePhantom](l Typed[Set[Type0]], y Typed[Type0]) Fact {
+	return th.fact.At(l, y)
 }
 
 type planeChartOneBasisThm struct{ entry *registry.ProofEntry }
@@ -203,23 +228,16 @@ func (th planeChartOneBasisThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th planeChartOneBasisThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k Typed[Set[Type0]], t, z Typed[Type0], F Typed[Fun[Nat, Type0]], b Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(M, K, k, t, z, F, b)
+func (th planeChartOneBasisThm) At[Type0 TypePhantom](P Typed[PlaneModel[Type0]]) Fact {
+	return th.Inst[Type0]().At(P)
 }
 
-type planeChartOneBasisReading[Car0 on.Carrier] struct{ fact Fact }
+type planeChartOneBasisReading struct{ fact Fact }
 
-func (th planeChartOneBasisReading[Car0]) AsFact() Fact { return th.fact }
+func (th planeChartOneBasisReading) AsFact() Fact { return th.fact }
 
-func (th planeChartOneBasisThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) planeChartOneBasisReading[Car0] {
-	return planeChartOneBasisReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th planeChartOneBasisReading[Car0]) At[Type0 TypePhantom](K, k Typed[Set[Type0]], t, z Typed[Type0], F Typed[Fun[Nat, Type0]], b Typed[Nat]) Fact {
-	return th.fact.At(K, k, t, z, F, b)
+func (th planeChartOneBasisThm) Read(instance any) planeChartOneBasisReading {
+	return planeChartOneBasisReading{fact: Read(th.entry, instance)}
 }
 
 type planeChartOneDefThm struct{ entry *registry.ProofEntry }
@@ -321,23 +339,16 @@ func (th planeChartsMeetThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th planeChartsMeetThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k Typed[Set[Type0]], t, z Typed[Type0], F Typed[Fun[Nat, Type0]], b Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(M, K, k, t, z, F, b)
+func (th planeChartsMeetThm) At[Type0 TypePhantom](P Typed[PlaneModel[Type0]]) Fact {
+	return th.Inst[Type0]().At(P)
 }
 
-type planeChartsMeetReading[Car0 on.Carrier] struct{ fact Fact }
+type planeChartsMeetReading struct{ fact Fact }
 
-func (th planeChartsMeetReading[Car0]) AsFact() Fact { return th.fact }
+func (th planeChartsMeetReading) AsFact() Fact { return th.fact }
 
-func (th planeChartsMeetThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) planeChartsMeetReading[Car0] {
-	return planeChartsMeetReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th planeChartsMeetReading[Car0]) At[Type0 TypePhantom](K, k Typed[Set[Type0]], t, z Typed[Type0], F Typed[Fun[Nat, Type0]], b Typed[Nat]) Fact {
-	return th.fact.At(K, k, t, z, F, b)
+func (th planeChartsMeetThm) Read(instance any) planeChartsMeetReading {
+	return planeChartsMeetReading{fact: Read(th.entry, instance)}
 }
 
 type planeCountNearChartThm struct{ entry *registry.ProofEntry }
@@ -352,23 +363,20 @@ func (th planeCountNearChartThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th planeCountNearChartThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k Typed[Set[Type0]], t, z Typed[Type0], F Typed[Fun[Nat, Type0]], b Typed[Nat], l Typed[Set[Type0]]) Fact {
-	return th.Inst[Type0]().At(M, K, k, t, z, F, b, l)
+func (th planeCountNearChartThm) At[Type0 TypePhantom](P Typed[PlaneModel[Type0]], l Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(P, l)
 }
 
-type planeCountNearChartReading[Car0 on.Carrier] struct{ fact Fact }
+type planeCountNearChartReading struct{ fact Fact }
 
-func (th planeCountNearChartReading[Car0]) AsFact() Fact { return th.fact }
+func (th planeCountNearChartReading) AsFact() Fact { return th.fact }
 
-func (th planeCountNearChartThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) planeCountNearChartReading[Car0] {
-	return planeCountNearChartReading[Car0]{fact: Read(th.entry, instance)}
+func (th planeCountNearChartThm) Read(instance any) planeCountNearChartReading {
+	return planeCountNearChartReading{fact: Read(th.entry, instance)}
 }
 
-func (th planeCountNearChartReading[Car0]) At[Type0 TypePhantom](K, k Typed[Set[Type0]], t, z Typed[Type0], F Typed[Fun[Nat, Type0]], b Typed[Nat], l Typed[Set[Type0]]) Fact {
-	return th.fact.At(K, k, t, z, F, b, l)
+func (th planeCountNearChartReading) At[Type0 TypePhantom](l Typed[Set[Type0]]) Fact {
+	return th.fact.At(l)
 }
 
 type planeEquationBiaffineCurveThm struct{ entry *registry.ProofEntry }
@@ -383,23 +391,16 @@ func (th planeEquationBiaffineCurveThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th planeEquationBiaffineCurveThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k Typed[Set[Type0]], t, z Typed[Type0], F Typed[Fun[Nat, Type0]], b Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(M, K, k, t, z, F, b)
+func (th planeEquationBiaffineCurveThm) At[Type0 TypePhantom](P Typed[PlaneModel[Type0]]) Fact {
+	return th.Inst[Type0]().At(P)
 }
 
-type planeEquationBiaffineCurveReading[Car0 on.Carrier] struct{ fact Fact }
+type planeEquationBiaffineCurveReading struct{ fact Fact }
 
-func (th planeEquationBiaffineCurveReading[Car0]) AsFact() Fact { return th.fact }
+func (th planeEquationBiaffineCurveReading) AsFact() Fact { return th.fact }
 
-func (th planeEquationBiaffineCurveThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) planeEquationBiaffineCurveReading[Car0] {
-	return planeEquationBiaffineCurveReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th planeEquationBiaffineCurveReading[Car0]) At[Type0 TypePhantom](K, k Typed[Set[Type0]], t, z Typed[Type0], F Typed[Fun[Nat, Type0]], b Typed[Nat]) Fact {
-	return th.fact.At(K, k, t, z, F, b)
+func (th planeEquationBiaffineCurveThm) Read(instance any) planeEquationBiaffineCurveReading {
+	return planeEquationBiaffineCurveReading{fact: Read(th.entry, instance)}
 }
 
 type planeEquationCountDefThm struct{ entry *registry.ProofEntry }
@@ -454,23 +455,68 @@ func (th planeGoodOpenUniformBadPointBoundThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th planeGoodOpenUniformBadPointBoundThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k Typed[Set[Type0]], t, z Typed[Type0], F Typed[Fun[Nat, Type0]], b Typed[Nat], l Typed[Set[Type0]], a, U, V Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(M, K, k, t, z, F, b, l, a, U, V)
+func (th planeGoodOpenUniformBadPointBoundThm) At[Type0 TypePhantom](P Typed[PlaneModel[Type0]], l Typed[Set[Type0]], a, U, V Typed[Fun[Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(P, l, a, U, V)
 }
 
-type planeGoodOpenUniformBadPointBoundReading[Car0 on.Carrier] struct{ fact Fact }
+type planeGoodOpenUniformBadPointBoundReading struct{ fact Fact }
 
-func (th planeGoodOpenUniformBadPointBoundReading[Car0]) AsFact() Fact { return th.fact }
+func (th planeGoodOpenUniformBadPointBoundReading) AsFact() Fact { return th.fact }
 
-func (th planeGoodOpenUniformBadPointBoundThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) planeGoodOpenUniformBadPointBoundReading[Car0] {
-	return planeGoodOpenUniformBadPointBoundReading[Car0]{fact: Read(th.entry, instance)}
+func (th planeGoodOpenUniformBadPointBoundThm) Read(instance any) planeGoodOpenUniformBadPointBoundReading {
+	return planeGoodOpenUniformBadPointBoundReading{fact: Read(th.entry, instance)}
 }
 
-func (th planeGoodOpenUniformBadPointBoundReading[Car0]) At[Type0 TypePhantom](K, k Typed[Set[Type0]], t, z Typed[Type0], F Typed[Fun[Nat, Type0]], b Typed[Nat], l Typed[Set[Type0]], a, U, V Typed[Fun[Nat, Type0]]) Fact {
-	return th.fact.At(K, k, t, z, F, b, l, a, U, V)
+func (th planeGoodOpenUniformBadPointBoundReading) At[Type0 TypePhantom](l Typed[Set[Type0]], a, U, V Typed[Fun[Nat, Type0]]) Fact {
+	return th.fact.At(l, a, U, V)
+}
+
+type planeModelAmbientDefThm struct{ entry *registry.ProofEntry }
+
+func (th planeModelAmbientDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th planeModelAmbientDefThm) DepName() string { return th.entry.Name }
+
+func (th planeModelAmbientDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th planeModelAmbientDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th planeModelAmbientDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th planeModelAmbientDefThm) At[Type0 TypePhantom](a Typed[FieldOps[Type0]], b, c Typed[Set[Type0]], d, e Typed[Type0], f Typed[Fun[Nat, Type0]], g Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(a, b, c, d, e, f, g)
+}
+
+type planeModelAmbientFieldThm struct{ entry *registry.ProofEntry }
+
+func (th planeModelAmbientFieldThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th planeModelAmbientFieldThm) DepName() string { return th.entry.Name }
+
+func (th planeModelAmbientFieldThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th planeModelAmbientFieldThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th planeModelAmbientFieldThm) At[Type0 TypePhantom](P Typed[PlaneModel[Type0]]) Fact {
+	return th.Inst[Type0]().At(P)
+}
+
+type planeModelAmbientFieldReading struct{ fact Fact }
+
+func (th planeModelAmbientFieldReading) AsFact() Fact { return th.fact }
+
+func (th planeModelAmbientFieldReading) InstanceOf(proof.AnyStructure, on.Any) {}
+
+func (th planeModelAmbientFieldReading) InstanceOf2(proof.AnyStructure, on.Any, on.Any) {}
+
+func (th planeModelAmbientFieldThm) Read(instance any) planeModelAmbientFieldReading {
+	return planeModelAmbientFieldReading{fact: Read(th.entry, instance)}
 }
 
 type planeModelArithmeticGenusThm struct{ entry *registry.ProofEntry }
@@ -485,23 +531,16 @@ func (th planeModelArithmeticGenusThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th planeModelArithmeticGenusThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k Typed[Set[Type0]], t, z Typed[Type0], F Typed[Fun[Nat, Type0]], b Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(M, K, k, t, z, F, b)
+func (th planeModelArithmeticGenusThm) At[Type0 TypePhantom](P Typed[PlaneModel[Type0]]) Fact {
+	return th.Inst[Type0]().At(P)
 }
 
-type planeModelArithmeticGenusReading[Car0 on.Carrier] struct{ fact Fact }
+type planeModelArithmeticGenusReading struct{ fact Fact }
 
-func (th planeModelArithmeticGenusReading[Car0]) AsFact() Fact { return th.fact }
+func (th planeModelArithmeticGenusReading) AsFact() Fact { return th.fact }
 
-func (th planeModelArithmeticGenusThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) planeModelArithmeticGenusReading[Car0] {
-	return planeModelArithmeticGenusReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th planeModelArithmeticGenusReading[Car0]) At[Type0 TypePhantom](K, k Typed[Set[Type0]], t, z Typed[Type0], F Typed[Fun[Nat, Type0]], b Typed[Nat]) Fact {
-	return th.fact.At(K, k, t, z, F, b)
+func (th planeModelArithmeticGenusThm) Read(instance any) planeModelArithmeticGenusReading {
+	return planeModelArithmeticGenusReading{fact: Read(th.entry, instance)}
 }
 
 type planeModelBaseChangeThm struct{ entry *registry.ProofEntry }
@@ -516,23 +555,140 @@ func (th planeModelBaseChangeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th planeModelBaseChangeThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k Typed[Set[Type0]], t, z Typed[Type0], F Typed[Fun[Nat, Type0]], b Typed[Nat], l Typed[Set[Type0]]) Fact {
-	return th.Inst[Type0]().At(M, K, k, t, z, F, b, l)
+func (th planeModelBaseChangeThm) At[Type0 TypePhantom](P Typed[PlaneModel[Type0]], l Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(P, l)
 }
 
-type planeModelBaseChangeReading[Car0 on.Carrier] struct{ fact Fact }
+type planeModelBaseChangeReading struct{ fact Fact }
 
-func (th planeModelBaseChangeReading[Car0]) AsFact() Fact { return th.fact }
+func (th planeModelBaseChangeReading) AsFact() Fact { return th.fact }
 
-func (th planeModelBaseChangeThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) planeModelBaseChangeReading[Car0] {
-	return planeModelBaseChangeReading[Car0]{fact: Read(th.entry, instance)}
+func (th planeModelBaseChangeThm) Read(instance any) planeModelBaseChangeReading {
+	return planeModelBaseChangeReading{fact: Read(th.entry, instance)}
 }
 
-func (th planeModelBaseChangeReading[Car0]) At[Type0 TypePhantom](K, k Typed[Set[Type0]], t, z Typed[Type0], F Typed[Fun[Nat, Type0]], b Typed[Nat], l Typed[Set[Type0]]) Fact {
-	return th.fact.At(K, k, t, z, F, b, l)
+func (th planeModelBaseChangeReading) At[Type0 TypePhantom](l Typed[Set[Type0]]) Fact {
+	return th.fact.At(l)
+}
+
+type planeModelConstantsDefThm struct{ entry *registry.ProofEntry }
+
+func (th planeModelConstantsDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th planeModelConstantsDefThm) DepName() string { return th.entry.Name }
+
+func (th planeModelConstantsDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th planeModelConstantsDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th planeModelConstantsDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th planeModelConstantsDefThm) At[Type0 TypePhantom](a Typed[FieldOps[Type0]], b, c Typed[Set[Type0]], d, e Typed[Type0], f Typed[Fun[Nat, Type0]], g Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(a, b, c, d, e, f, g)
+}
+
+type planeModelEqThm struct{ entry *registry.ProofEntry }
+
+func (th planeModelEqThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th planeModelEqThm) DepName() string { return th.entry.Name }
+
+func (th planeModelEqThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th planeModelEqThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th planeModelEqThm) At[Type0 TypePhantom](u, v Typed[PlaneModel[Type0]]) Fact {
+	return th.Inst[Type0]().At(u, v)
+}
+
+type planeModelEquationDefThm struct{ entry *registry.ProofEntry }
+
+func (th planeModelEquationDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th planeModelEquationDefThm) DepName() string { return th.entry.Name }
+
+func (th planeModelEquationDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th planeModelEquationDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th planeModelEquationDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th planeModelEquationDefThm) At[Type0 TypePhantom](a Typed[FieldOps[Type0]], b, c Typed[Set[Type0]], d, e Typed[Type0], f Typed[Fun[Nat, Type0]], g Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(a, b, c, d, e, f, g)
+}
+
+type planeModelFunctionsDefThm struct{ entry *registry.ProofEntry }
+
+func (th planeModelFunctionsDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th planeModelFunctionsDefThm) DepName() string { return th.entry.Name }
+
+func (th planeModelFunctionsDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th planeModelFunctionsDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th planeModelFunctionsDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th planeModelFunctionsDefThm) At[Type0 TypePhantom](a Typed[FieldOps[Type0]], b, c Typed[Set[Type0]], d, e Typed[Type0], f Typed[Fun[Nat, Type0]], g Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(a, b, c, d, e, f, g)
+}
+
+type planeModelFunctionsSubfieldThm struct{ entry *registry.ProofEntry }
+
+func (th planeModelFunctionsSubfieldThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th planeModelFunctionsSubfieldThm) DepName() string { return th.entry.Name }
+
+func (th planeModelFunctionsSubfieldThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th planeModelFunctionsSubfieldThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th planeModelFunctionsSubfieldThm) At[Type0 TypePhantom](P Typed[PlaneModel[Type0]]) Fact {
+	return th.Inst[Type0]().At(P)
+}
+
+type planeModelFunctionsSubfieldReading struct{ fact Fact }
+
+func (th planeModelFunctionsSubfieldReading) AsFact() Fact { return th.fact }
+
+func (th planeModelFunctionsSubfieldThm) Read(instance any) planeModelFunctionsSubfieldReading {
+	return planeModelFunctionsSubfieldReading{fact: Read(th.entry, instance)}
+}
+
+type planeModelGeneratorDefThm struct{ entry *registry.ProofEntry }
+
+func (th planeModelGeneratorDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th planeModelGeneratorDefThm) DepName() string { return th.entry.Name }
+
+func (th planeModelGeneratorDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th planeModelGeneratorDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th planeModelGeneratorDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th planeModelGeneratorDefThm) At[Type0 TypePhantom](a Typed[FieldOps[Type0]], b, c Typed[Set[Type0]], d, e Typed[Type0], f Typed[Fun[Nat, Type0]], g Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(a, b, c, d, e, f, g)
 }
 
 type planeModelInAmbientThm struct{ entry *registry.ProofEntry }
@@ -547,23 +703,32 @@ func (th planeModelInAmbientThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th planeModelInAmbientThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k Typed[Set[Type0]], t, z Typed[Type0], F Typed[Fun[Nat, Type0]], b Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(M, K, k, t, z, F, b)
+func (th planeModelInAmbientThm) At[Type0 TypePhantom](P Typed[PlaneModel[Type0]]) Fact {
+	return th.Inst[Type0]().At(P)
 }
 
-type planeModelInAmbientReading[Car0 on.Carrier] struct{ fact Fact }
+type planeModelInAmbientReading struct{ fact Fact }
 
-func (th planeModelInAmbientReading[Car0]) AsFact() Fact { return th.fact }
+func (th planeModelInAmbientReading) AsFact() Fact { return th.fact }
 
-func (th planeModelInAmbientThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) planeModelInAmbientReading[Car0] {
-	return planeModelInAmbientReading[Car0]{fact: Read(th.entry, instance)}
+func (th planeModelInAmbientThm) Read(instance any) planeModelInAmbientReading {
+	return planeModelInAmbientReading{fact: Read(th.entry, instance)}
 }
 
-func (th planeModelInAmbientReading[Car0]) At[Type0 TypePhantom](K, k Typed[Set[Type0]], t, z Typed[Type0], F Typed[Fun[Nat, Type0]], b Typed[Nat]) Fact {
-	return th.fact.At(K, k, t, z, F, b)
+type planeModelInductionThm struct{ entry *registry.ProofEntry }
+
+func (th planeModelInductionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th planeModelInductionThm) DepName() string { return th.entry.Name }
+
+func (th planeModelInductionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th planeModelInductionThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th planeModelInductionThm) At[Type0 TypePhantom](P Typed[Set[PlaneModel[Type0]]], x Typed[PlaneModel[Type0]]) Fact {
+	return th.Inst[Type0]().At(P, x)
 }
 
 type planeModelOverPolynomialsThm struct{ entry *registry.ProofEntry }
@@ -578,23 +743,52 @@ func (th planeModelOverPolynomialsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th planeModelOverPolynomialsThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k Typed[Set[Type0]], t, z Typed[Type0], F Typed[Fun[Nat, Type0]], b Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(M, K, k, t, z, F, b)
+func (th planeModelOverPolynomialsThm) At[Type0 TypePhantom](P Typed[PlaneModel[Type0]]) Fact {
+	return th.Inst[Type0]().At(P)
 }
 
-type planeModelOverPolynomialsReading[Car0 on.Carrier] struct{ fact Fact }
+type planeModelOverPolynomialsReading struct{ fact Fact }
 
-func (th planeModelOverPolynomialsReading[Car0]) AsFact() Fact { return th.fact }
+func (th planeModelOverPolynomialsReading) AsFact() Fact { return th.fact }
 
-func (th planeModelOverPolynomialsThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) planeModelOverPolynomialsReading[Car0] {
-	return planeModelOverPolynomialsReading[Car0]{fact: Read(th.entry, instance)}
+func (th planeModelOverPolynomialsThm) Read(instance any) planeModelOverPolynomialsReading {
+	return planeModelOverPolynomialsReading{fact: Read(th.entry, instance)}
 }
 
-func (th planeModelOverPolynomialsReading[Car0]) At[Type0 TypePhantom](K, k Typed[Set[Type0]], t, z Typed[Type0], F Typed[Fun[Nat, Type0]], b Typed[Nat]) Fact {
-	return th.fact.At(K, k, t, z, F, b)
+type planeModelParameterDefThm struct{ entry *registry.ProofEntry }
+
+func (th planeModelParameterDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th planeModelParameterDefThm) DepName() string { return th.entry.Name }
+
+func (th planeModelParameterDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th planeModelParameterDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th planeModelParameterDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th planeModelParameterDefThm) At[Type0 TypePhantom](a Typed[FieldOps[Type0]], b, c Typed[Set[Type0]], d, e Typed[Type0], f Typed[Fun[Nat, Type0]], g Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(a, b, c, d, e, f, g)
+}
+
+type planeModelRecursionThm struct{ entry *registry.ProofEntry }
+
+func (th planeModelRecursionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th planeModelRecursionThm) DepName() string { return th.entry.Name }
+
+func (th planeModelRecursionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th planeModelRecursionThm) Inst(bindA, bindZ TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindZ)
+}
+
+func (th planeModelRecursionThm) At[Type0, Type1 TypePhantom](mk_plane_ Typed[Fun[FieldOps[Type0], Fun[Set[Type0], Fun[Set[Type0], Fun[Type0, Fun3[Type0, Fun[Nat, Type0], Nat, Type1]]]]]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindZ[Type1]()).At(mk_plane_)
 }
 
 type planeModelRelationThm struct{ entry *registry.ProofEntry }
@@ -609,23 +803,36 @@ func (th planeModelRelationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th planeModelRelationThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k Typed[Set[Type0]], t, z Typed[Type0], F Typed[Fun[Nat, Type0]], b Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(M, K, k, t, z, F, b)
+func (th planeModelRelationThm) At[Type0 TypePhantom](P Typed[PlaneModel[Type0]]) Fact {
+	return th.Inst[Type0]().At(P)
 }
 
-type planeModelRelationReading[Car0 on.Carrier] struct{ fact Fact }
+type planeModelRelationReading struct{ fact Fact }
 
-func (th planeModelRelationReading[Car0]) AsFact() Fact { return th.fact }
+func (th planeModelRelationReading) AsFact() Fact { return th.fact }
 
-func (th planeModelRelationThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) planeModelRelationReading[Car0] {
-	return planeModelRelationReading[Car0]{fact: Read(th.entry, instance)}
+func (th planeModelRelationThm) Read(instance any) planeModelRelationReading {
+	return planeModelRelationReading{fact: Read(th.entry, instance)}
 }
 
-func (th planeModelRelationReading[Car0]) At[Type0 TypePhantom](K, k Typed[Set[Type0]], t, z Typed[Type0], F Typed[Fun[Nat, Type0]], b Typed[Nat]) Fact {
-	return th.fact.At(K, k, t, z, F, b)
+type planeModelWeightDefThm struct{ entry *registry.ProofEntry }
+
+func (th planeModelWeightDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th planeModelWeightDefThm) DepName() string { return th.entry.Name }
+
+func (th planeModelWeightDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th planeModelWeightDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th planeModelWeightDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th planeModelWeightDefThm) At[Type0 TypePhantom](a Typed[FieldOps[Type0]], b, c Typed[Set[Type0]], d, e Typed[Type0], f Typed[Fun[Nat, Type0]], g Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(a, b, c, d, e, f, g)
 }
 
 type planeRegularPointsFromBezoutThm struct{ entry *registry.ProofEntry }
@@ -640,23 +847,20 @@ func (th planeRegularPointsFromBezoutThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th planeRegularPointsFromBezoutThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k Typed[Set[Type0]], t, z Typed[Type0], F Typed[Fun[Nat, Type0]], b Typed[Nat], l Typed[Set[Type0]], a, U, V Typed[Fun[Nat, Type0]], phi Typed[Fun[Type0, Type0]]) Fact {
-	return th.Inst[Type0]().At(M, K, k, t, z, F, b, l, a, U, V, phi)
+func (th planeRegularPointsFromBezoutThm) At[Type0 TypePhantom](P Typed[PlaneModel[Type0]], l Typed[Set[Type0]], a, U, V Typed[Fun[Nat, Type0]], phi Typed[Fun[Type0, Type0]]) Fact {
+	return th.Inst[Type0]().At(P, l, a, U, V, phi)
 }
 
-type planeRegularPointsFromBezoutReading[Car0 on.Carrier] struct{ fact Fact }
+type planeRegularPointsFromBezoutReading struct{ fact Fact }
 
-func (th planeRegularPointsFromBezoutReading[Car0]) AsFact() Fact { return th.fact }
+func (th planeRegularPointsFromBezoutReading) AsFact() Fact { return th.fact }
 
-func (th planeRegularPointsFromBezoutThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) planeRegularPointsFromBezoutReading[Car0] {
-	return planeRegularPointsFromBezoutReading[Car0]{fact: Read(th.entry, instance)}
+func (th planeRegularPointsFromBezoutThm) Read(instance any) planeRegularPointsFromBezoutReading {
+	return planeRegularPointsFromBezoutReading{fact: Read(th.entry, instance)}
 }
 
-func (th planeRegularPointsFromBezoutReading[Car0]) At[Type0 TypePhantom](K, k Typed[Set[Type0]], t, z Typed[Type0], F Typed[Fun[Nat, Type0]], b Typed[Nat], l Typed[Set[Type0]], a, U, V Typed[Fun[Nat, Type0]], phi Typed[Fun[Type0, Type0]]) Fact {
-	return th.fact.At(K, k, t, z, F, b, l, a, U, V, phi)
+func (th planeRegularPointsFromBezoutReading) At[Type0 TypePhantom](l Typed[Set[Type0]], a, U, V Typed[Fun[Nat, Type0]], phi Typed[Fun[Type0, Type0]]) Fact {
+	return th.fact.At(l, a, U, V, phi)
 }
 
 type planeScaledMinimalPolynomialThm struct{ entry *registry.ProofEntry }
@@ -671,23 +875,16 @@ func (th planeScaledMinimalPolynomialThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th planeScaledMinimalPolynomialThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k Typed[Set[Type0]], t, z Typed[Type0], F Typed[Fun[Nat, Type0]], b Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(M, K, k, t, z, F, b)
+func (th planeScaledMinimalPolynomialThm) At[Type0 TypePhantom](P Typed[PlaneModel[Type0]]) Fact {
+	return th.Inst[Type0]().At(P)
 }
 
-type planeScaledMinimalPolynomialReading[Car0 on.Carrier] struct{ fact Fact }
+type planeScaledMinimalPolynomialReading struct{ fact Fact }
 
-func (th planeScaledMinimalPolynomialReading[Car0]) AsFact() Fact { return th.fact }
+func (th planeScaledMinimalPolynomialReading) AsFact() Fact { return th.fact }
 
-func (th planeScaledMinimalPolynomialThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) planeScaledMinimalPolynomialReading[Car0] {
-	return planeScaledMinimalPolynomialReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th planeScaledMinimalPolynomialReading[Car0]) At[Type0 TypePhantom](K, k Typed[Set[Type0]], t, z Typed[Type0], F Typed[Fun[Nat, Type0]], b Typed[Nat]) Fact {
-	return th.fact.At(K, k, t, z, F, b)
+func (th planeScaledMinimalPolynomialThm) Read(instance any) planeScaledMinimalPolynomialReading {
+	return planeScaledMinimalPolynomialReading{fact: Read(th.entry, instance)}
 }
 
 type planeSolutionPointThm struct{ entry *registry.ProofEntry }
@@ -702,23 +899,20 @@ func (th planeSolutionPointThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th planeSolutionPointThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, l Typed[Set[Type0]], t, z Typed[Type0], F Typed[Fun2[Nat, Nat, Type0]], b Typed[Nat], x, y Typed[Type0]) Fact {
-	return th.Inst[Type0]().At(M, K, k, l, t, z, F, b, x, y)
+func (th planeSolutionPointThm) At[Type0 TypePhantom](P Typed[PlaneModel[Type0]], l Typed[Set[Type0]], F Typed[Fun2[Nat, Nat, Type0]], x, y Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(P, l, F, x, y)
 }
 
-type planeSolutionPointReading[Car0 on.Carrier] struct{ fact Fact }
+type planeSolutionPointReading struct{ fact Fact }
 
-func (th planeSolutionPointReading[Car0]) AsFact() Fact { return th.fact }
+func (th planeSolutionPointReading) AsFact() Fact { return th.fact }
 
-func (th planeSolutionPointThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) planeSolutionPointReading[Car0] {
-	return planeSolutionPointReading[Car0]{fact: Read(th.entry, instance)}
+func (th planeSolutionPointThm) Read(instance any) planeSolutionPointReading {
+	return planeSolutionPointReading{fact: Read(th.entry, instance)}
 }
 
-func (th planeSolutionPointReading[Car0]) At[Type0 TypePhantom](K, k, l Typed[Set[Type0]], t, z Typed[Type0], F Typed[Fun2[Nat, Nat, Type0]], b Typed[Nat], x, y Typed[Type0]) Fact {
-	return th.fact.At(K, k, l, t, z, F, b, x, y)
+func (th planeSolutionPointReading) At[Type0 TypePhantom](l Typed[Set[Type0]], F Typed[Fun2[Nat, Nat, Type0]], x, y Typed[Type0]) Fact {
+	return th.fact.At(l, F, x, y)
 }
 
 type planeStructurePairFreeThm struct{ entry *registry.ProofEntry }
@@ -733,23 +927,20 @@ func (th planeStructurePairFreeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th planeStructurePairFreeThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k Typed[Set[Type0]], t, z Typed[Type0], F Typed[Fun[Nat, Type0]], b Typed[Nat], N Typed[Fun[Type0, Int]]) Fact {
-	return th.Inst[Type0]().At(M, K, k, t, z, F, b, N)
+func (th planeStructurePairFreeThm) At[Type0 TypePhantom](P Typed[PlaneModel[Type0]], N Typed[Fun[Type0, Int]]) Fact {
+	return th.Inst[Type0]().At(P, N)
 }
 
-type planeStructurePairFreeReading[Car0 on.Carrier] struct{ fact Fact }
+type planeStructurePairFreeReading struct{ fact Fact }
 
-func (th planeStructurePairFreeReading[Car0]) AsFact() Fact { return th.fact }
+func (th planeStructurePairFreeReading) AsFact() Fact { return th.fact }
 
-func (th planeStructurePairFreeThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) planeStructurePairFreeReading[Car0] {
-	return planeStructurePairFreeReading[Car0]{fact: Read(th.entry, instance)}
+func (th planeStructurePairFreeThm) Read(instance any) planeStructurePairFreeReading {
+	return planeStructurePairFreeReading{fact: Read(th.entry, instance)}
 }
 
-func (th planeStructurePairFreeReading[Car0]) At[Type0 TypePhantom](K, k Typed[Set[Type0]], t, z Typed[Type0], F Typed[Fun[Nat, Type0]], b Typed[Nat], N Typed[Fun[Type0, Int]]) Fact {
-	return th.fact.At(K, k, t, z, F, b, N)
+func (th planeStructurePairFreeReading) At[Type0 TypePhantom](N Typed[Fun[Type0, Int]]) Fact {
+	return th.fact.At(N)
 }
 
 type scaledMonicEquationThm struct{ entry *registry.ProofEntry }
@@ -764,23 +955,16 @@ func (th scaledMonicEquationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th scaledMonicEquationThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k Typed[Set[Type0]], t, z Typed[Type0], F Typed[Fun[Nat, Type0]], b Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(M, K, k, t, z, F, b)
+func (th scaledMonicEquationThm) At[Type0 TypePhantom](P Typed[PlaneModel[Type0]]) Fact {
+	return th.Inst[Type0]().At(P)
 }
 
-type scaledMonicEquationReading[Car0 on.Carrier] struct{ fact Fact }
+type scaledMonicEquationReading struct{ fact Fact }
 
-func (th scaledMonicEquationReading[Car0]) AsFact() Fact { return th.fact }
+func (th scaledMonicEquationReading) AsFact() Fact { return th.fact }
 
-func (th scaledMonicEquationThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) scaledMonicEquationReading[Car0] {
-	return scaledMonicEquationReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th scaledMonicEquationReading[Car0]) At[Type0 TypePhantom](K, k Typed[Set[Type0]], t, z Typed[Type0], F Typed[Fun[Nat, Type0]], b Typed[Nat]) Fact {
-	return th.fact.At(K, k, t, z, F, b)
+func (th scaledMonicEquationThm) Read(instance any) scaledMonicEquationReading {
+	return scaledMonicEquationReading{fact: Read(th.entry, instance)}
 }
 
 type secondChartRegularThm struct{ entry *registry.ProofEntry }

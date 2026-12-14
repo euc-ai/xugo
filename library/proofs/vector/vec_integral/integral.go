@@ -139,6 +139,38 @@ var IntegralScale = integralScaleThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// CutOffIntegralScale — an integrand that is r times another, both cut off to
+// zero outside one set S, integrates to r times the other's integral: cut off
+// outside S, h is r times g cut off there, and the integral of a multiple is
+// the multiple of the integral.
+var CutOffIntegralScale = cutOffIntegralScaleThm{family.Add(registry.ProofEntry{
+	Name: "CutOffIntegralScale",
+	Key:  "prop_dd499601e1e62d16",
+	Build: family.Theorem(Statement{
+		Binders:    "∀n:num. ∀r:real. ∀S:((num → real) → bool). ∀h g:((num → real) → real).",
+		Hypotheses: []string{"∀x:(num → real). h(x) = r * g(x)"},
+		Conclusion: "vec_integral⟨n⟩(λx:(num → real). COND(S(x), h(x), &0)) = " +
+			"r * vec_integral⟨n⟩(λx:(num → real). COND(S(x), g(x), &0))",
+	},
+		func(
+			a *Argument,
+			n *Expr[Nat],
+			r *Expr[Real],
+			S *Arrow[Fun[Nat, Real], Bool],
+			h, g *Arrow[Fun[Nat, Real], Real],
+			multiple Fact,
+		) {
+			integrands := a.Have(
+				"cut off outside S, h is r times g cut off there",
+				"(λx:(num → real). COND(S(x), h(x), &0)) = (λx:(num → real). r * COND(S(x), g(x), &0))",
+				Funext(),
+				ByArith(multiple))
+			a.Show(
+				"and the integral of a multiple is the multiple of the integral",
+				By(integrands, IntegralScale))
+		}),
+})}
+
 // IntegralZero — a function that vanishes at every n-vector has integral 0.
 // It has the integral of the zero function (IntegralCongruence), and the
 // zero function is 0 times itself, so its integral is 0 times its integral

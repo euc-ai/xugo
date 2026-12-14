@@ -9,7 +9,6 @@ package curve_etale_cohomology
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
-	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/symmetric_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/category/category"
@@ -27,40 +26,11 @@ import (
 type (
 	CurveModel[X TypePhantom]        = smooth_curve.CurveModel[X]
 	FieldOps[X TypePhantom]          = field.FieldOps[X]
-	GroupOps[X TypePhantom]          = group.GroupOps[X]
 	ModuleOps[X, Y TypePhantom]      = module_record.ModuleOps[X, Y]
 	MorphismTriple[X, Y TypePhantom] = category.MorphismTriple[X, Y]
 	Permutation[X TypePhantom]       = symmetric_group.Permutation[X]
 	RingOps[X TypePhantom]           = module_record.RingOps[X]
 )
-
-type adicFirstCohomologyIsCechThm struct{ entry *registry.ProofEntry }
-
-func (th adicFirstCohomologyIsCechThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th adicFirstCohomologyIsCechThm) DepName() string { return th.entry.Name }
-
-func (th adicFirstCohomologyIsCechThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th adicFirstCohomologyIsCechThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th adicFirstCohomologyIsCechThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], l Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(X, l)
-}
-
-type adicFirstCohomologyIsCechReading struct{ fact Fact }
-
-func (th adicFirstCohomologyIsCechReading) AsFact() Fact { return th.fact }
-
-func (th adicFirstCohomologyIsCechThm) Read(instance any) adicFirstCohomologyIsCechReading {
-	return adicFirstCohomologyIsCechReading{fact: Read(th.entry, instance)}
-}
-
-func (th adicFirstCohomologyIsCechReading) At(l Typed[Nat]) Fact {
-	return th.fact.At(l)
-}
 
 type chartAutomorphismGodementTransportThm struct{ entry *registry.ProofEntry }
 
@@ -88,62 +58,6 @@ func (th chartAutomorphismGodementTransportThm) Read(instance any) chartAutomorp
 
 func (th chartAutomorphismGodementTransportReading) At[Type0 TypePhantom](G Typed[Fun[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], ModuleOps[Int, Type0]]], p Typed[Permutation[Type0]]) Fact {
 	return th.fact.At(G, p)
-}
-
-type curveAdicCohomologyThm struct{ entry *registry.ProofEntry }
-
-func (th curveAdicCohomologyThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th curveAdicCohomologyThm) DepName() string { return th.entry.Name }
-
-func (th curveAdicCohomologyThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th curveAdicCohomologyThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th curveAdicCohomologyThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], l Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(X, l)
-}
-
-type curveAdicCohomologyReading struct{ fact Fact }
-
-func (th curveAdicCohomologyReading) AsFact() Fact { return th.fact }
-
-func (th curveAdicCohomologyThm) Read(instance any) curveAdicCohomologyReading {
-	return curveAdicCohomologyReading{fact: Read(th.entry, instance)}
-}
-
-func (th curveAdicCohomologyReading) At(l Typed[Nat]) Fact {
-	return th.fact.At(l)
-}
-
-type curveCohomologyTrivialIffExactThm struct{ entry *registry.ProofEntry }
-
-func (th curveCohomologyTrivialIffExactThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th curveCohomologyTrivialIffExactThm) DepName() string { return th.entry.Name }
-
-func (th curveCohomologyTrivialIffExactThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th curveCohomologyTrivialIffExactThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th curveCohomologyTrivialIffExactThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], G Typed[Fun[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], ModuleOps[Int, Type0]]], U Typed[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]]], n Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(X, G, U, n)
-}
-
-type curveCohomologyTrivialIffExactReading struct{ fact Fact }
-
-func (th curveCohomologyTrivialIffExactReading) AsFact() Fact { return th.fact }
-
-func (th curveCohomologyTrivialIffExactThm) Read(instance any) curveCohomologyTrivialIffExactReading {
-	return curveCohomologyTrivialIffExactReading{fact: Read(th.entry, instance)}
-}
-
-func (th curveCohomologyTrivialIffExactReading) At[Type0 TypePhantom](G Typed[Fun[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], ModuleOps[Int, Type0]]], U Typed[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]]], n Typed[Nat]) Fact {
-	return th.fact.At(G, U, n)
 }
 
 type divisorsAcyclicThm struct{ entry *registry.ProofEntry }
@@ -198,90 +112,6 @@ func (th etaleCohomologyOfCurveReading) At(l Typed[Nat]) Fact {
 	return th.fact.At(l)
 }
 
-type etaleCohomologyOfRootsOfUnityThm struct{ entry *registry.ProofEntry }
-
-func (th etaleCohomologyOfRootsOfUnityThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th etaleCohomologyOfRootsOfUnityThm) DepName() string { return th.entry.Name }
-
-func (th etaleCohomologyOfRootsOfUnityThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th etaleCohomologyOfRootsOfUnityThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th etaleCohomologyOfRootsOfUnityThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], n Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(X, n)
-}
-
-type etaleCohomologyOfRootsOfUnityReading struct{ fact Fact }
-
-func (th etaleCohomologyOfRootsOfUnityReading) AsFact() Fact { return th.fact }
-
-func (th etaleCohomologyOfRootsOfUnityThm) Read(instance any) etaleCohomologyOfRootsOfUnityReading {
-	return etaleCohomologyOfRootsOfUnityReading{fact: Read(th.entry, instance)}
-}
-
-func (th etaleCohomologyOfRootsOfUnityReading) At(n Typed[Nat]) Fact {
-	return th.fact.At(n)
-}
-
-type etaleCohomologyOfUnitsThm struct{ entry *registry.ProofEntry }
-
-func (th etaleCohomologyOfUnitsThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th etaleCohomologyOfUnitsThm) DepName() string { return th.entry.Name }
-
-func (th etaleCohomologyOfUnitsThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th etaleCohomologyOfUnitsThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th etaleCohomologyOfUnitsThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], U Typed[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]]], n Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(X, U, n)
-}
-
-type etaleCohomologyOfUnitsReading struct{ fact Fact }
-
-func (th etaleCohomologyOfUnitsReading) AsFact() Fact { return th.fact }
-
-func (th etaleCohomologyOfUnitsThm) Read(instance any) etaleCohomologyOfUnitsReading {
-	return etaleCohomologyOfUnitsReading{fact: Read(th.entry, instance)}
-}
-
-func (th etaleCohomologyOfUnitsReading) At[Type0 TypePhantom](U Typed[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]]], n Typed[Nat]) Fact {
-	return th.fact.At(U, n)
-}
-
-type kummerConnectingTransportThm struct{ entry *registry.ProofEntry }
-
-func (th kummerConnectingTransportThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th kummerConnectingTransportThm) DepName() string { return th.entry.Name }
-
-func (th kummerConnectingTransportThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th kummerConnectingTransportThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th kummerConnectingTransportThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], n Typed[Nat], p Typed[Permutation[Type0]], κ Typed[Set[Fun2[Nat, Fun[Prod[Nat, Fun[Nat, Prod[Set[Type0], Fun[Type0, Type0]]]], Prod[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Prod[Fun[Type0, Type0], Type0]]], Bool]]]) Fact {
-	return th.Inst[Type0]().At(X, n, p, κ)
-}
-
-type kummerConnectingTransportReading struct{ fact Fact }
-
-func (th kummerConnectingTransportReading) AsFact() Fact { return th.fact }
-
-func (th kummerConnectingTransportThm) Read(instance any) kummerConnectingTransportReading {
-	return kummerConnectingTransportReading{fact: Read(th.entry, instance)}
-}
-
-func (th kummerConnectingTransportReading) At[Type0 TypePhantom](n Typed[Nat], p Typed[Permutation[Type0]], κ Typed[Set[Fun2[Nat, Fun[Prod[Nat, Fun[Nat, Prod[Set[Type0], Fun[Type0, Type0]]]], Prod[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Prod[Fun[Type0, Type0], Type0]]], Bool]]]) Fact {
-	return th.fact.At(n, p, κ)
-}
-
 type rationalUnitsAcyclicThm struct{ entry *registry.ProofEntry }
 
 func (th rationalUnitsAcyclicThm) Entry() *registry.ProofEntry { return th.entry }
@@ -304,150 +134,6 @@ func (th rationalUnitsAcyclicReading) AsFact() Fact { return th.fact }
 
 func (th rationalUnitsAcyclicThm) Read(instance any) rationalUnitsAcyclicReading {
 	return rationalUnitsAcyclicReading{fact: Read(th.entry, instance)}
-}
-
-type rootsCohomologyTowerThm struct{ entry *registry.ProofEntry }
-
-func (th rootsCohomologyTowerThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th rootsCohomologyTowerThm) DepName() string { return th.entry.Name }
-
-func (th rootsCohomologyTowerThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th rootsCohomologyTowerThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th rootsCohomologyTowerThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], l, d Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(X, l, d)
-}
-
-type rootsCohomologyTowerReading struct{ fact Fact }
-
-func (th rootsCohomologyTowerReading) AsFact() Fact { return th.fact }
-
-func (th rootsCohomologyTowerThm) Read(instance any) rootsCohomologyTowerReading {
-	return rootsCohomologyTowerReading{fact: Read(th.entry, instance)}
-}
-
-func (th rootsCohomologyTowerReading) At(l, d Typed[Nat]) Fact {
-	return th.fact.At(l, d)
-}
-
-type rootsOfUnityComparisonTransportThm struct{ entry *registry.ProofEntry }
-
-func (th rootsOfUnityComparisonTransportThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th rootsOfUnityComparisonTransportThm) DepName() string { return th.entry.Name }
-
-func (th rootsOfUnityComparisonTransportThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th rootsOfUnityComparisonTransportThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th rootsOfUnityComparisonTransportThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], n Typed[Nat], p Typed[Permutation[Type0]], κ Typed[Set[Fun2[Nat, Fun[Prod[Nat, Fun[Nat, Prod[Set[Type0], Fun[Type0, Type0]]]], Prod[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Prod[Fun[Type0, Type0], Type0]]], Bool]]]) Fact {
-	return th.Inst[Type0]().At(X, n, p, κ)
-}
-
-type rootsOfUnityComparisonTransportReading struct{ fact Fact }
-
-func (th rootsOfUnityComparisonTransportReading) AsFact() Fact { return th.fact }
-
-func (th rootsOfUnityComparisonTransportThm) Read(instance any) rootsOfUnityComparisonTransportReading {
-	return rootsOfUnityComparisonTransportReading{fact: Read(th.entry, instance)}
-}
-
-func (th rootsOfUnityComparisonTransportReading) At[Type0 TypePhantom](n Typed[Nat], p Typed[Permutation[Type0]], κ Typed[Set[Fun2[Nat, Fun[Prod[Nat, Fun[Nat, Prod[Set[Type0], Fun[Type0, Type0]]]], Prod[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Prod[Fun[Type0, Type0], Type0]]], Bool]]]) Fact {
-	return th.fact.At(n, p, κ)
-}
-
-type rootsOfUnityFirstCohomologyThm struct{ entry *registry.ProofEntry }
-
-func (th rootsOfUnityFirstCohomologyThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th rootsOfUnityFirstCohomologyThm) DepName() string { return th.entry.Name }
-
-func (th rootsOfUnityFirstCohomologyThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th rootsOfUnityFirstCohomologyThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th rootsOfUnityFirstCohomologyThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], n Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(X, n)
-}
-
-type rootsOfUnityFirstCohomologyReading struct{ fact Fact }
-
-func (th rootsOfUnityFirstCohomologyReading) AsFact() Fact { return th.fact }
-
-func (th rootsOfUnityFirstCohomologyThm) Read(instance any) rootsOfUnityFirstCohomologyReading {
-	return rootsOfUnityFirstCohomologyReading{fact: Read(th.entry, instance)}
-}
-
-func (th rootsOfUnityFirstCohomologyReading) At(n Typed[Nat]) Fact {
-	return th.fact.At(n)
-}
-
-type rootsOfUnityMultipleInThm struct{ entry *registry.ProofEntry }
-
-func (th rootsOfUnityMultipleInThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th rootsOfUnityMultipleInThm) DepName() string { return th.entry.Name }
-
-func (th rootsOfUnityMultipleInThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th rootsOfUnityMultipleInThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th rootsOfUnityMultipleInThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], U Typed[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]]], n, l Typed[Nat], u Typed[Type0]) Fact {
-	return th.Inst[Type0]().At(F, U, n, l, u)
-}
-
-type rootsOfUnityRootInThm struct{ entry *registry.ProofEntry }
-
-func (th rootsOfUnityRootInThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th rootsOfUnityRootInThm) DepName() string { return th.entry.Name }
-
-func (th rootsOfUnityRootInThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th rootsOfUnityRootInThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th rootsOfUnityRootInThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], U Typed[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]]], n, l Typed[Nat], u Typed[Type0]) Fact {
-	return th.Inst[Type0]().At(F, U, n, l, u)
-}
-
-type rootsOfUnitySequenceExactThm struct{ entry *registry.ProofEntry }
-
-func (th rootsOfUnitySequenceExactThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th rootsOfUnitySequenceExactThm) DepName() string { return th.entry.Name }
-
-func (th rootsOfUnitySequenceExactThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th rootsOfUnitySequenceExactThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th rootsOfUnitySequenceExactThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], n, l Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(X, n, l)
-}
-
-type rootsOfUnitySequenceExactReading struct{ fact Fact }
-
-func (th rootsOfUnitySequenceExactReading) AsFact() Fact { return th.fact }
-
-func (th rootsOfUnitySequenceExactThm) Read(instance any) rootsOfUnitySequenceExactReading {
-	return rootsOfUnitySequenceExactReading{fact: Read(th.entry, instance)}
-}
-
-func (th rootsOfUnitySequenceExactReading) At(n, l Typed[Nat]) Fact {
-	return th.fact.At(n, l)
 }
 
 type unitsComparisonTransportThm struct{ entry *registry.ProofEntry }
@@ -516,32 +202,4 @@ func (th unitsScalarPowerThm) Inst[Type0 TypePhantom]() Fact {
 
 func (th unitsScalarPowerThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], U Typed[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]]], n Typed[Nat], s Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(F, U, n, s)
-}
-
-type rootsTransportIsomorphismThm struct{ entry *registry.ProofEntry }
-
-func (th rootsTransportIsomorphismThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th rootsTransportIsomorphismThm) DepName() string { return th.entry.Name }
-
-func (th rootsTransportIsomorphismThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th rootsTransportIsomorphismThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th rootsTransportIsomorphismThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], n Typed[Nat], p Typed[Permutation[Type0]], d Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(X, n, p, d)
-}
-
-type rootsTransportIsomorphismReading struct{ fact Fact }
-
-func (th rootsTransportIsomorphismReading) AsFact() Fact { return th.fact }
-
-func (th rootsTransportIsomorphismThm) Read(instance any) rootsTransportIsomorphismReading {
-	return rootsTransportIsomorphismReading{fact: Read(th.entry, instance)}
-}
-
-func (th rootsTransportIsomorphismReading) At[Type0 TypePhantom](n Typed[Nat], p Typed[Permutation[Type0]], d Typed[Nat]) Fact {
-	return th.fact.At(n, p, d)
 }

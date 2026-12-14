@@ -243,6 +243,7 @@ a compact space onto a Hausdorff space is a homeomorphism.
 | `ClosedBijectionHomeomorphism` | `continuous_map(T, S, f) ∧ (∀c. closed_in(T, c) ⇒ closed_in(S, image(f, c))) ∧ image(f, ⋃T) = ⋃S ∧ injective_on(⋃T, f) ⇒ homeomorphic_map(T, S, f)` |
 | `CompactHausdorffClosedMap` | `is_topology(S) ∧ hausdorff(S) ∧ compact_in(T, ⋃T) ∧ continuous_map(T, S, f) ∧ closed_in(T, c) ⇒ closed_in(S, image(f, c))` |
 | `CompactHausdorffHomeomorphism` | `is_topology(S) ∧ hausdorff(S) ∧ compact_in(T, ⋃T) ∧ continuous_map(T, S, f) ∧ image(f, ⋃T) = ⋃S ∧ injective_on(⋃T, f) ⇒ homeomorphic_map(T, S, f)` |
+| `CompactLocallyInjectiveNeighbourhood` | `is_topology(T) ∧ hausdorff(S) ∧ continuous_map(T, S, f) ∧ compact_in(T, K) ∧ injective_on(K, f) ∧ (∀x. x ∈ K ⇒ ∃U. U ∈ T ∧ x ∈ U ∧ injective_on(U, f)) ⇒ ∃W. W ∈ T ∧ K ⊆ W ∧ injective_on(W, f)` — card |
 
 ## What a homeomorphism preserves
 

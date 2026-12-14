@@ -16,7 +16,7 @@ import (
 
 var OrientedDiffeomorphismInverse = orientedDiffeomorphismInverseThm{family.Add(registry.ProofEntry{
 	Name: "OrientedDiffeomorphismInverse",
-	Key:  "prop_2f85e5eba5253fb8",
+	Key:  "prop_dad988c949a021f8",
 	Reading: "Only carrier inverse equations are used. Neither inverse_on nor its iterated " +
 		"inverse is required to agree with a chosen total map off the relevant carrier.",
 	Deps: []registry.EntryLike{
@@ -27,14 +27,9 @@ var OrientedDiffeomorphismInverse = orientedDiffeomorphismInverseThm{family.Add(
 		vec_smooth.PartialDerivativeLocal,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀S:set(set(B)). " +
-			"∀ℬ:set(prod(set(B), B → num → real)). " +
-			"∀f:(A → B).",
-		Hypotheses: []string{"oriented_diffeomorphism⟨n⟩(T, 𝒜, S, ℬ, f)"},
-		Conclusion: "oriented_diffeomorphism⟨n⟩(S, ℬ, T, 𝒜, inverse_on(⋃T, f))",
+		Binders:    "∀M:manifold_ops(A). ∀N:manifold_ops(B). ∀f:(A → B).",
+		Hypotheses: []string{"oriented_diffeomorphism(M, N, f)"},
+		Conclusion: "oriented_diffeomorphism(N, M, inverse_on(⋃M.topology, f))",
 	},
 		"The carrier inverse is a homeomorphism and smooth by definition; its inverse "+
 			"agrees with f on the carrier. Local coordinate composition with the forward "+
@@ -44,7 +39,7 @@ var OrientedDiffeomorphismInverse = orientedDiffeomorphismInverseThm{family.Add(
 
 var DiffeomorphismPullbackSupport = diffeomorphismPullbackSupportThm{family.Add(registry.ProofEntry{
 	Name: "DiffeomorphismPullbackSupport",
-	Key:  "prop_e716639a63e813b",
+	Key:  "prop_d3b8b30d8547f6b2",
 	Reading: "Invertibility of the tangent maps gives equality of nonzero loci in every degree; the " +
 		"homeomorphism transports their closures. For degrees above the dimension both supports are empty.",
 	Deps: []registry.EntryLike{
@@ -57,20 +52,17 @@ var DiffeomorphismPullbackSupport = diffeomorphismPullbackSupportThm{family.Add(
 		function_support.SupportHomeomorphism,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀S:set(set(B)). " +
-			"∀ℬ:set(prod(set(B), B → num → real)). " +
+		Binders: "∀M:manifold_ops(A). " +
+			"∀N:manifold_ops(B). " +
 			"∀f:(A → B). " +
 			"∀k:num. " +
 			"∀ω:(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real).",
 		Hypotheses: []string{
-			"oriented_diffeomorphism⟨n⟩(T, 𝒜, S, ℬ, f)",
-			"manifold_form_on⟨n⟩(S, ℬ, k, ω)",
+			"oriented_diffeomorphism(M, N, f)",
+			"manifold_form_on(N, k, ω)",
 		},
-		Conclusion: "manifold_form_support⟨n⟩(T, 𝒜, manifold_form_pullback⟨n, n⟩(T, 𝒜, S, ℬ, k, f, ω)) = " +
-			"preimage_on(⋃T, f, manifold_form_support⟨n⟩(S, ℬ, ω))",
+		Conclusion: "manifold_form_support(M, manifold_form_pullback(M, N, k, f, ω)) = " +
+			"preimage_on(⋃M.topology, f, manifold_form_support(N, ω))",
 	},
 		"The local pullback formula shows that zero target values give zero source values. "+
 			"Pulling back again by the smooth inverse gives the converse, so the nonzero base "+
@@ -80,7 +72,7 @@ var DiffeomorphismPullbackSupport = diffeomorphismPullbackSupportThm{family.Add(
 
 var IntegralDiffeomorphism = integralDiffeomorphismThm{family.Add(registry.ProofEntry{
 	Name: "IntegralDiffeomorphism",
-	Key:  "prop_ac14ebc6c7eedd28",
+	Key:  "prop_959a62ed162ab8af",
 	Reading: "Compactness of the pulled-back support follows from the " +
 		"homeomorphism. No properness claim is made for a general smooth map, " +
 		"whose pullback of a compactly supported form need not have compact support.",
@@ -99,22 +91,17 @@ var IntegralDiffeomorphism = integralDiffeomorphismThm{family.Add(registry.Proof
 		continuous.ImageCompact,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀S:set(set(B)). " +
-			"∀ℬ:set(prod(set(B), B → num → real)). " +
+		Binders: "∀M:manifold_ops(A). " +
+			"∀N:manifold_ops(B). " +
 			"∀f:(A → B). " +
 			"∀ω:(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real).",
 		Hypotheses: []string{
-			"oriented_diffeomorphism⟨n⟩(T, 𝒜, S, ℬ, f)",
-			"manifold_form_on⟨n⟩(S, ℬ, n, ω)",
-			"compact_in(S, manifold_form_support⟨n⟩(S, ℬ, ω))",
+			"oriented_diffeomorphism(M, N, f)",
+			"manifold_form_on(N, N.dim, ω)",
+			"compact_in(N.topology, manifold_form_support(N, ω))",
 		},
-		Conclusion: "manifold_form_integral⟨n⟩(T, " +
-			"    𝒜, " +
-			"    manifold_form_pullback⟨n, n⟩(T, 𝒜, S, ℬ, n, f, ω)) = " +
-			"manifold_form_integral⟨n⟩(S, ℬ, ω)",
+		Conclusion: "manifold_form_integral(M, manifold_form_pullback(M, N, N.dim, f, ω)) = " +
+			"manifold_form_integral(N, ω)",
 	},
 		"The inverse homeomorphism makes the pulled-back support compact. Refine a finite partition so "+
 			"each source summand and its image lie in positive source and target charts. PullbackCoordinate "+

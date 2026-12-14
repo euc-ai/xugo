@@ -356,34 +356,6 @@ func (th godementIsomorphicGermFamiliesCechAcyclicReading) At[Type0, Type1, Type
 	return th.fact.At(R, X, P, a, F, res, G, rest, φ)
 }
 
-type godementSecondCofaceComparisonThm struct{ entry *registry.ProofEntry }
-
-func (th godementSecondCofaceComparisonThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th godementSecondCofaceComparisonThm) DepName() string { return th.entry.Name }
-
-func (th godementSecondCofaceComparisonThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th godementSecondCofaceComparisonThm) Inst(bindB, bindA, bindM, bindI, bindZ, bindD TypeBinding) Fact {
-	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD)
-}
-
-func (th godementSecondCofaceComparisonThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U Typed[Type1], x Typed[Set[Fun[Prod[Nat, Fun[Nat, Prod[Type3, Type4]]], Prod[Type1, Prod[Type4, Type5]]]]]) Fact {
-	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5]()).At(R, C, J, X, P, a, F, res, U, x)
-}
-
-type godementSecondCofaceComparisonReading struct{ fact Fact }
-
-func (th godementSecondCofaceComparisonReading) AsFact() Fact { return th.fact }
-
-func (th godementSecondCofaceComparisonThm) Read(instance any) godementSecondCofaceComparisonReading {
-	return godementSecondCofaceComparisonReading{fact: Read(th.entry, instance)}
-}
-
-func (th godementSecondCofaceComparisonReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U *Member[Type1, on.Any], x Typed[Set[Fun[Prod[Nat, Fun[Nat, Prod[Type3, Type4]]], Prod[Type1, Prod[Type4, Type5]]]]]) proof.PremiseGroup {
-	return WithMembers(th.fact.At(R, X, P, a, F, res, U, x), U)
-}
-
 type godementShiftedCofaceComparisonThm struct{ entry *registry.ProofEntry }
 
 func (th godementShiftedCofaceComparisonThm) Entry() *registry.ProofEntry { return th.entry }

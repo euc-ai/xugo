@@ -1245,7 +1245,9 @@ var fieldEtaleAbsoluteTransportExactness = fieldEtaleAbsoluteTransportExactnessT
 				onto,
 				injective,
 				exact,
-				cochain_complex.CochainMapTransportsExactness.At(R, Q1, Q2, mapsQ, n)))
+				cochain_complex.CochainMapTransportsExactness.At(R, Q1, Q2, mapsQ, n),
+				cochain_complex.CochainExactAtDef.At(Q1, n),
+				cochain_complex.CochainExactAtDef.At(Q2, n)))
 	}),
 })}
 
@@ -1859,7 +1861,9 @@ var fieldEtaleCechAcyclicGalois = fieldEtaleCechAcyclicGaloisThm{family.Add(regi
 						onto,
 						inj,
 						exactCech,
-						At(cochain_complex.CochainMapTransportsExactness, R, Q, P, f, n)))
+						At(cochain_complex.CochainMapTransportsExactness, R, Q, P, f, n),
+						cochain_complex.CochainExactAtDef.At(Q, n),
+						cochain_complex.CochainExactAtDef.At(P, n)))
 			}))
 		subE := a.Have(
 			"E is a subfield of M",

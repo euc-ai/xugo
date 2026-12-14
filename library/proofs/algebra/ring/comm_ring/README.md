@@ -86,7 +86,6 @@ on `S` is an instance of the ring's on `R.carrier`.
 | `SubringRestrict` | `subring(R, S) ∧ S ⊆ T ⇒ subring(restrict_ring(R, T), S)` |
 | `SubringRingOn` | `subring(R, S) ⇔ S ⊆ R.carrier ∧ comm_ring_on(restrict_ring(R, S))` |
 | `CarrierSubring` | `subring(R, R.carrier)` |
-| `MulOntoSubringIff` | multiplication by u maps a subring S onto itself exactly when u is a unit of S |
 | `SubringOfRestrict` | `X ⊆ R.carrier ∧ subring(restrict_ring(R, X), P) ⇒ subring(R, P)` |
 | `ChainUnionSubring` | the union of a nonempty chain of subrings is a subring |
 

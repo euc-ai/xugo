@@ -1,5 +1,7 @@
-// partials.go — partial derivatives: the derivative determines them,
-// continuous partials make a derivative, and mixed partials commute.
+// partials.go — partial derivatives: along a coordinate line they are the
+// derivatives of the line, so the mean value inequality holds there; the
+// derivative determines them, continuous partials make a derivative, and
+// mixed partials commute.
 
 package vec_derivative
 
@@ -124,6 +126,77 @@ var PartialAlongLine = partialAlongLineThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// PartialMeanValueNearSlope — the mean value inequality along a coordinate
+// line: where H has the partial derivative D(σ) along j at every point p +
+// σ·e_j with |σ| < r, each within η of c, the increment of H from p to p +
+// s·e_j differs from c·s by at most η·|s|. On (−r, r) the line σ ↦ H(p +
+// σ·e_j) has derivative D(σ) at σ (PartialAlongLine), and
+// real_derivative.MeanValueNearSlope bounds its increment from 0 to s.
+var PartialMeanValueNearSlope = partialMeanValueNearSlopeThm{family.Add(registry.ProofEntry{
+	Name: "PartialMeanValueNearSlope",
+	Key:  "prop_c7b4476409d0bd44",
+	Build: family.Theorem(Statement{
+		Binders: "∀H:((num → real) → real). ∀j:num. ∀p:(num → real). ∀D:(real → real). ∀c r η s:real.",
+		Hypotheses: []string{
+			"∀σ:real. |σ| < r ⇒ partial_derivative_at(H, j, p + σ • basis_vector(j), D(σ))",
+			"∀σ:real. |σ| < r ⇒ |D(σ) - c| ≤ η",
+			"|s| < r",
+		},
+		Conclusion: "|H(p + s • basis_vector(j)) - H(p) - c * s| ≤ η * |s|",
+	},
+		func(
+			a *Argument,
+			H *Arrow[Fun[Nat, Real], Real],
+			j *Expr[Nat],
+			p *Arrow[Nat, Real],
+			D *Arrow[Real, Real],
+			c, r, η, s *Expr[Real],
+			partials, near, small Fact,
+		) {
+			derivatives := a.Have(
+				"on (−r, r) the line through p along e_j has derivative D(σ) at σ, the partial derivative there",
+				"∀σ:real. -r < σ ∧ σ < r ⇒ real_derivative_at(λτ:real. H(p + τ • basis_vector(j)), σ, D(σ))",
+				Derive(func(b *Argument) {
+					σ := b.FixAs[Real]("σ")
+					inside := b.Assume()
+					b.Show(
+						"|σ| < r, and the partial derivative at p + σ·e_j is the line's derivative at σ",
+						ByArith(partials.At(σ), inside, PartialAlongLine.At(H, j, p, σ, D.Apply(σ))))
+				}))
+			slopes := a.Have(
+				"each of them within η of c",
+				"∀σ:real. -r < σ ∧ σ < r ⇒ |D(σ) - c| ≤ η",
+				ByArith(near))
+			start := a.Have(
+				"the line passes p at 0",
+				"p + &0 • basis_vector(j) = p",
+				Funext(),
+				Unfold(vec_space.VecAddDef),
+				Unfold(vec_space.VecScalarMulDef),
+				ByArith())
+			ends := a.Have(
+				"0 and s lie in (−r, r)",
+				"-r < &0 ∧ &0 < r ∧ -r < s ∧ s < r",
+				ByArith(small))
+			a.Show(
+				"so the mean value inequality on (−r, r) bounds the increment from 0 to s",
+				ByArith(
+					derivatives,
+					slopes,
+					start,
+					ends,
+					real_derivative.MeanValueNearSlope.At(
+						a.TermAs[Fun[Real, Real]]("λτ:real. H(p + τ • basis_vector(j))"),
+						D,
+						a.TermAs[Real]("-r"),
+						r,
+						c,
+						η,
+						a.TermAs[Real]("&0"),
+						s)))
+		}),
+})}
+
 // PartialFromDerivative — the derivative determines the partial
 // derivatives: the j-th partial derivative of the i-th coordinate of f at
 // c is the i-th coordinate of L(e_j). The partial derivative is the
@@ -173,12 +246,12 @@ var PartialFromDerivative = partialFromDerivativeThm{family.Add(registry.ProofEn
 // one coordinate at a time: Y(k) agrees with x below k and with c from k
 // on, so Y(0) = c, Y(n) = x, and the k-th step adds
 // (x(k) − c(k))·e_k. A point on the k-th step differs from c by at most δ in
-// each coordinate, so lies within n·δ < min(ρ, r) of c. On that step
-// t ↦ f(Y(k) + t·e_k) has the partial along k as its derivative
-// (PartialAlongLine), within η of D(c)(k), so the mean value inequality
-// against the slope D(c)(k) bounds the step's increment less
-// D(c)(k)·(x(k) − c(k)) by η|x(k) − c(k)| ≤ η‖x − c‖. The n steps add up to
-// f(x) − f(c) less ⟪D(c), x − c⟫, to within n·η‖x − c‖ ≤ ε‖x − c‖.
+// each coordinate, so lies within n·δ < min(ρ, r) of c. On that step f
+// has its partial along k at every point, within η of D(c)(k), so the mean
+// value inequality along e_k (PartialMeanValueNearSlope) bounds the step's
+// increment less D(c)(k)·(x(k) − c(k)) by η|x(k) − c(k)| ≤ η‖x − c‖. The
+// n steps add up to f(x) − f(c) less ⟪D(c), x − c⟫, to within
+// n·η‖x − c‖ ≤ ε‖x − c‖.
 var ContinuousPartialsIncrement = continuousPartialsIncrementThm{family.Add(registry.ProofEntry{
 	Name: "ContinuousPartialsIncrement",
 	Key:  "prop_7d8929d8f775f427",
@@ -326,12 +399,6 @@ var ContinuousPartialsIncrement = continuousPartialsIncrementThm{family.Add(regi
 									Unfold(vec_space.BasisVectorDef),
 									b.ForEach(func(i *Expr[Nat]) Action { return Chain(CondRewrite(), ByArith()) }))
 							}))
-						rest := b.Have(
-							"a step of 0 stays put",
-							"∀k:num. Y(k) + &0 • basis_vector(k) = Y(k)",
-							b.ForEach(func(k *Expr[Nat]) Action {
-								return Chain(Funext(), Unfold(vec_space.VecAddDef), Unfold(vec_space.VecScalarMulDef), ByArith())
-							}))
 						near := b.Have(
 							"on the k-th step, a point within δ of Y(k) is an n-vector within ρ and within r of c",
 							Statement{
@@ -404,19 +471,16 @@ var ContinuousPartialsIncrement = continuousPartialsIncrementThm{family.Add(regi
 							Derive(func(d *Argument) {
 								k := d.FixAs[Nat]("k")
 								below := d.Assume()
-								line := d.TermAs[Fun[Real, Real]]("λs:real. f(Y(k) + s • basis_vector(k))")
 								slope := d.TermAs[Fun[Real, Real]]("λs:real. D(Y(k) + s • basis_vector(k))(k)")
 								base := d.TermAs[Fun[Nat, Real]]("Y(k)")
-								derivative := d.Have(
-									"on ⟬−δ, δ⟭ the line through Y(k) along e_k carries f with the partial along k as its derivative",
+								onStep := d.Have(
+									"within δ of Y(k) along e_k, f has its partial along k",
 									Statement{
-										Binders: "∀t:real.",
-										Hypotheses: []string{
-											"-δ < t",
-											"t < δ",
-										},
-										Conclusion: "real_derivative_at(λs:real. f(Y(k) + s • basis_vector(k)), " +
-											"    t, " +
+										Binders:    "∀t:real.",
+										Hypotheses: []string{"|t| < δ"},
+										Conclusion: "partial_derivative_at(f, " +
+											"    k, " +
+											"    Y(k) + t • basis_vector(k), " +
 											"    D(Y(k) + t • basis_vector(k))(k))",
 									},
 									Derive(func(e *Argument) {
@@ -424,17 +488,12 @@ var ContinuousPartialsIncrement = continuousPartialsIncrementThm{family.Add(regi
 										inside := e.Assume()
 										point := e.TermAs[Fun[Nat, Real]]("Y(k) + t • basis_vector(k)")
 										e.Show(
-											"the point lies within r of c, where f has its partial along k",
-											By(
-												partials.At(point, k),
-												near.At(k, t),
-												below,
-												inside,
-												PartialAlongLine.At(f, k, base, t, e.TermAs[Real]("D(Y(k) + t • basis_vector(k))(k)"))))
+											"the point lies within r of c",
+											ByArith(partials.At(point, k), near.At(k, t), below, inside))
 									}))
 								bound := d.Have(
 									"and there the partial along k is within η of D(c)(k)",
-									"∀t:real. -δ < t ∧ t < δ ⇒ |D(Y(k) + t • basis_vector(k))(k) - D(c)(k)| ≤ η",
+									"∀t:real. |t| < δ ⇒ |D(Y(k) + t • basis_vector(k))(k) - D(c)(k)| ≤ η",
 									Derive(func(e *Argument) {
 										t := e.FixAs[Real]("t")
 										inside := e.Assume()
@@ -443,31 +502,25 @@ var ContinuousPartialsIncrement = continuousPartialsIncrementThm{family.Add(regi
 											"the point lies within ρ of c",
 											ByArith(commonParts[1].At(point, k), near.At(k, t), below, inside))
 									}))
-								ends := d.Have(
-									"both 0 and x(k) − c(k) lie in ⟬−δ, δ⟭",
-									"-δ < &0 ∧ &0 < δ ∧ -δ < x(k) - c(k) ∧ x(k) - c(k) < δ",
-									ByArith(coordsClose.At(k), below, δPos))
 								h := d.TermAs[Real]("x(k) - c(k)")
 								moved := d.Have(
-									"so by the mean value inequality against the slope D(c)(k) the "+
-										"step moves f by D(c)(k)·(x(k) − c(k)), to within η|x(k) − c(k)|",
-									"|f(Y(k) + (x(k) - c(k)) • basis_vector(k)) - "+
-										"f(Y(k) + &0 • basis_vector(k)) - "+
-										"D(c)(k) * (x(k) - c(k) - &0)| ≤ "+
-										"η * |x(k) - c(k) - &0|",
+									"so by the mean value inequality along e_k the step moves "+
+										"f by D(c)(k)·(x(k) − c(k)), to within η|x(k) − c(k)|",
+									"|f(Y(k) + (x(k) - c(k)) • basis_vector(k)) - f(Y(k)) - D(c)(k) * (x(k) - c(k))| ≤ "+
+										"η * |x(k) - c(k)|",
 									By(
-										derivative,
+										onStep,
 										bound,
-										ends,
-										real_derivative.MeanValueNearSlope.At(
-											line, slope, d.TermAs[Real]("-δ"), δ, d.TermAs[Real]("D(c)(k)"), η, zero, h)))
+										coordsClose.At(k),
+										below,
+										PartialMeanValueNearSlope.At(f, k, base, slope, d.TermAs[Real]("D(c)(k)"), δ, η, h)))
 								coordinate := d.Have(
 									"|x(k) − c(k)| is at most ‖x − c‖",
 									"|x(k) - c(k)| ≤ ‖x - c‖_n",
 									ByArith(below, euclidean.ComponentLeNorm.At(k, xc), vec_space.VecSubDef.At(sub, x, c, k)))
 								d.Show(
-									"the step takes Y(k) to Y(suc k), and a step of 0 stays at Y(k)",
-									ByArith(d.Simplified(moved, Fwd(steps), Fwd(rest), Fwd(real_ring.SubRightZero)), coordinate, ηPos))
+									"the step takes Y(k) to Y(suc k)",
+									ByArith(d.Simplified(moved, Fwd(steps)), coordinate, ηPos))
 							}))
 						summand := b.TermAs[Fun[Nat, Real]]("λj:num. D(c)(j) * (x(j) - c(j))")
 						walk := b.Have(

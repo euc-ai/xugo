@@ -29,16 +29,12 @@ type (
 	RingOps[X TypePhantom]        = module_record.RingOps[X]
 )
 
-// M and Z are the statement letters this family's statements bind
-// beyond the shared A–E: each the phantom of the HOL type variable of
-// its name, declared here for every proof file of the family.
-type (
-	M struct{}
-	Z struct{}
-)
+// M is the statement letter this family's statements bind beyond
+// the shared A–E: the phantom of the HOL type variable :M, declared
+// here for every proof file of the family.
+type M struct{}
 
 func (M) Reify() HolType { return MakeVarType("M") }
-func (Z) Reify() HolType { return MakeVarType("Z") }
 
 type cechMapRefinementThm struct{ entry *registry.ProofEntry }
 
@@ -493,62 +489,6 @@ func (th firstCohomologyMapClassThm) Read(instance any) firstCohomologyMapClassR
 
 func (th firstCohomologyMapClassReading) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R Typed[RingOps[Type0]], F Typed[Fun[Type1, ModuleOps[Type0, Type3]]], res Typed[Fun2[Type2, Type3, Type3]], U *Member[Type1, on.Any], G Typed[Fun[Type1, ModuleOps[Type0, Type4]]], r Typed[Fun2[Type2, Type4, Type4]], φ Typed[Fun2[Type1, Type3, Type4]], S Typed[Set[Type2]], c Typed[Fun[Prod[Nat, Fun[Nat, Prod[Type2, Type2]]], Type3]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(R, F, res, U, G, r, φ, S, c), U)
-}
-
-type firstCohomologyMapComposeThm struct{ entry *registry.ProofEntry }
-
-func (th firstCohomologyMapComposeThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th firstCohomologyMapComposeThm) DepName() string { return th.entry.Name }
-
-func (th firstCohomologyMapComposeThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th firstCohomologyMapComposeThm) Inst(bindB, bindA, bindM, bindD, bindE, bindZ TypeBinding) Fact {
-	return Inst(th.entry, bindB, bindA, bindM, bindD, bindE, bindZ)
-}
-
-func (th firstCohomologyMapComposeThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], F Typed[Fun[Type1, ModuleOps[Type0, Type3]]], res Typed[Fun2[Type2, Type3, Type3]], G Typed[Fun[Type1, ModuleOps[Type0, Type4]]], r Typed[Fun2[Type2, Type4, Type4]], L Typed[Fun[Type1, ModuleOps[Type0, Type5]]], v Typed[Fun2[Type2, Type5, Type5]], φ Typed[Fun2[Type1, Type3, Type4]], ψ Typed[Fun2[Type1, Type4, Type5]], U Typed[Type1], γ Typed[Set[Prod[Set[Type2], Fun[Prod[Nat, Fun[Nat, Prod[Type2, Type2]]], Type3]]]]) Fact {
-	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindD[Type3](), TypeBinder.BindE[Type4](), TypeBinder.BindZ[Type5]()).At(R, C, J, F, res, G, r, L, v, φ, ψ, U, γ)
-}
-
-type firstCohomologyMapComposeReading struct{ fact Fact }
-
-func (th firstCohomologyMapComposeReading) AsFact() Fact { return th.fact }
-
-func (th firstCohomologyMapComposeThm) Read(instance any) firstCohomologyMapComposeReading {
-	return firstCohomologyMapComposeReading{fact: Read(th.entry, instance)}
-}
-
-func (th firstCohomologyMapComposeReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], F Typed[Fun[Type1, ModuleOps[Type0, Type3]]], res Typed[Fun2[Type2, Type3, Type3]], G Typed[Fun[Type1, ModuleOps[Type0, Type4]]], r Typed[Fun2[Type2, Type4, Type4]], L Typed[Fun[Type1, ModuleOps[Type0, Type5]]], v Typed[Fun2[Type2, Type5, Type5]], φ Typed[Fun2[Type1, Type3, Type4]], ψ Typed[Fun2[Type1, Type4, Type5]], U *Member[Type1, on.Any], γ Typed[Set[Prod[Set[Type2], Fun[Prod[Nat, Fun[Nat, Prod[Type2, Type2]]], Type3]]]]) proof.PremiseGroup {
-	return WithMembers(th.fact.At(R, F, res, G, r, L, v, φ, ψ, U, γ), U)
-}
-
-type firstCohomologyMapIntoThm struct{ entry *registry.ProofEntry }
-
-func (th firstCohomologyMapIntoThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th firstCohomologyMapIntoThm) DepName() string { return th.entry.Name }
-
-func (th firstCohomologyMapIntoThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th firstCohomologyMapIntoThm) Inst(bindB, bindA, bindM, bindD, bindE TypeBinding) Fact {
-	return Inst(th.entry, bindB, bindA, bindM, bindD, bindE)
-}
-
-func (th firstCohomologyMapIntoThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], F Typed[Fun[Type1, ModuleOps[Type0, Type3]]], res Typed[Fun2[Type2, Type3, Type3]], G Typed[Fun[Type1, ModuleOps[Type0, Type4]]], r Typed[Fun2[Type2, Type4, Type4]], φ Typed[Fun2[Type1, Type3, Type4]], U Typed[Type1], γ Typed[Set[Prod[Set[Type2], Fun[Prod[Nat, Fun[Nat, Prod[Type2, Type2]]], Type3]]]]) Fact {
-	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindD[Type3](), TypeBinder.BindE[Type4]()).At(R, C, J, F, res, G, r, φ, U, γ)
-}
-
-type firstCohomologyMapIntoReading struct{ fact Fact }
-
-func (th firstCohomologyMapIntoReading) AsFact() Fact { return th.fact }
-
-func (th firstCohomologyMapIntoThm) Read(instance any) firstCohomologyMapIntoReading {
-	return firstCohomologyMapIntoReading{fact: Read(th.entry, instance)}
-}
-
-func (th firstCohomologyMapIntoReading) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R Typed[RingOps[Type0]], F Typed[Fun[Type1, ModuleOps[Type0, Type3]]], res Typed[Fun2[Type2, Type3, Type3]], G Typed[Fun[Type1, ModuleOps[Type0, Type4]]], r Typed[Fun2[Type2, Type4, Type4]], φ Typed[Fun2[Type1, Type3, Type4]], U *Member[Type1, on.Any], γ Typed[Set[Prod[Set[Type2], Fun[Prod[Nat, Fun[Nat, Prod[Type2, Type2]]], Type3]]]]) proof.PremiseGroup {
-	return WithMembers(th.fact.At(R, F, res, G, r, φ, U, γ), U)
 }
 
 type firstCohomologyMapLinearThm struct{ entry *registry.ProofEntry }

@@ -4,19 +4,17 @@
 
 package tangent
 
-import "github.com/euc-ai/xugo/library/registry"
+import (
+	"github.com/euc-ai/xugo/library/registry"
+)
 
 // DifferentialDef — the fiber differential as a normalized target family.
 var DifferentialDef = differentialDefThm{family.Define(registry.DefEntry{
 	Name:  "DifferentialDef",
-	Key:   "prop_b7147e4f054fb7e5",
+	Key:   "prop_3c47ed096c032917",
 	Const: "manifold_differential",
-	Type: "num → " +
-		"num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
-		"set(set(B)) → " +
-		"set(prod(set(B), B → num → real)) → " +
+	Type: "manifold_ops(A) → " +
+		"manifold_ops(B) → " +
 		"(A → B) → " +
 		"A → " +
 		"(prod(set(A), A → num → real) → num → real) → " +
@@ -27,22 +25,18 @@ var DifferentialDef = differentialDefThm{family.Define(registry.DefEntry{
 		"manifold and x lies in its carrier. Target components are zero on " +
 		"incompatible charts and charts missing f(x); DifferentialCoordinate supplies " +
 		"the formula for any active source chart, so consumers need not use the choice.",
-	Dimensions: []string{"n", "m"},
 	Equations: []string{
-		"∀n m:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀S:set(set(B)). " +
-			"∀ℬ:set(prod(set(B), B → num → real)). " +
+		"∀M:manifold_ops(A). " +
+			"∀N:manifold_ops(B). " +
 			"∀f:(A → B). " +
 			"∀x:A. " +
 			"∀v:(prod(set(A), A → num → real) → num → real). " +
 			"∀d:prod(set(B), B → num → real). " +
-			"    manifold_differential⟨n, m⟩(T, 𝒜, S, ℬ, f, x, v, d) = " +
-			"    COND(compatible_chart⟨m⟩(S, ℬ, d) ∧ f(x) ∈ fst(d), " +
-			"        matrix_act⟨n⟩(vec_jacobian_matrix⟨n, m⟩(«coordinate map»(«source chart», d, f), " +
-			"                snd(«source chart»)(x)), " +
-			"            v(«source chart»)), " +
+			"    manifold_differential(M, N, f, x, v, d) = " +
+			"    COND(compatible_chart(N, d) ∧ f(x) ∈ fst(d), " +
+			"        matrix_act⟨M.dim⟩(vec_jacobian_matrix⟨M.dim, N.dim⟩( " +
+			"                «coordinate map»(«source chart»(M, x), d, f), snd(«source chart»(M, x))(x)), " +
+			"            v(«source chart»(M, x))), " +
 			"        λi:num. &0)",
 	},
 })}
@@ -50,63 +44,48 @@ var DifferentialDef = differentialDefThm{family.Define(registry.DefEntry{
 // TangentMapDef — the map on paired total spaces induced by a base map.
 var TangentMapDef = tangentMapDefThm{family.Define(registry.DefEntry{
 	Name:  "TangentMapDef",
-	Key:   "prop_c53b4bb2fd73a22f",
+	Key:   "prop_64bd153e0b435fb2",
 	Const: "tangent_map",
-	Type: "num → " +
-		"num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
-		"set(set(B)) → " +
-		"set(prod(set(B), B → num → real)) → " +
+	Type: "manifold_ops(A) → " +
+		"manifold_ops(B) → " +
 		"(A → B) → " +
 		"prod(A, prod(set(A), A → num → real) → num → real) → " +
 		"prod(B, prod(set(B), B → num → real) → num → real)",
-	Deps:       []registry.EntryLike{DifferentialDef},
-	Dimensions: []string{"n", "m"},
+	Deps: []registry.EntryLike{DifferentialDef},
 	Equations: []string{
-		"∀n m:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀S:set(set(B)). " +
-			"∀ℬ:set(prod(set(B), B → num → real)). " +
+		"∀M:manifold_ops(A). " +
+			"∀N:manifold_ops(B). " +
 			"∀f:(A → B). " +
 			"∀p:prod(A, prod(set(A), A → num → real) → num → real). " +
-			"    tangent_map⟨n, m⟩(T, 𝒜, S, ℬ, f, p) = " +
-			"    (f(fst(p)), manifold_differential⟨n, m⟩(T, 𝒜, S, ℬ, f, fst(p), snd(p)))",
+			"    tangent_map(M, N, f, p) = (f(fst(p)), manifold_differential(M, N, f, fst(p), snd(p)))",
 	},
 })}
 
 // EuclideanDifferentialDef — the differential of a map into ℝᴺ as an N-vector.
 var EuclideanDifferentialDef = euclideanDifferentialDefThm{family.Define(registry.DefEntry{
 	Name:  "EuclideanDifferentialDef",
-	Key:   "prop_51ea156ee11a7a2b",
+	Key:   "prop_daf0943d22120a9e",
 	Const: "manifold_euclidean_differential",
-	Type: "num → " +
+	Type: "manifold_ops(A) → " +
 		"num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
 		"(A → num → real) → " +
 		"A → " +
 		"(prod(set(A), A → num → real) → num → real) → " +
 		"num → " +
 		"real",
-	Dimensions: []string{"n", "N"},
 	Reading: "Evaluate the Euclidean-target tangent family in its global " +
 		"identity chart. On genuine tangent vectors of a smooth map this is a " +
 		"normalized N-vector; no tangent-family representative is chosen.",
 	Deps: []registry.EntryLike{DifferentialDef},
 	Equations: []string{
-		"∀n N:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
+		"∀M:manifold_ops(A). " +
+			"∀N:num. " +
 			"∀i:(A → num → real). " +
 			"∀x:A. " +
 			"∀v:(prod(set(A), A → num → real) → num → real). " +
-			"    manifold_euclidean_differential⟨n, N⟩(T, 𝒜, i)(x, v) = " +
-			"    manifold_differential⟨n, N⟩(T, " +
-			"        𝒜, " +
-			"        euclidean_topology(N), " +
-			"        euclidean_atlas({y:num → real | vec⟨N⟩(y)}), " +
+			"    manifold_euclidean_differential(M, N, i)(x, v) = " +
+			"    manifold_differential(M, " +
+			"        euclidean_manifold(N), " +
 			"        i, " +
 			"        x, " +
 			"        v, " +

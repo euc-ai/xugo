@@ -14,7 +14,7 @@ import (
 
 var ChartIntegralChange = chartIntegralChangeThm{family.Add(registry.ProofEntry{
 	Name: "ChartIntegralChange",
-	Key:  "prop_52895d78d31dada1",
+	Key:  "prop_ff0679f1db1d44d6",
 	Reading: "The common support must lie inside both chart domains. Positivity " +
 		"supplies the sign: Euclidean change of variables uses an absolute " +
 		"Jacobian, while the top-form transition uses its signed determinant.",
@@ -28,20 +28,17 @@ var ChartIntegralChange = chartIntegralChangeThm{family.Add(registry.ProofEntry{
 		vec_integral.ChangeOfVariables,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
+		Binders: "∀M:oriented_manifold_on(A). " +
 			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
 			"∀c d:prod(set(A), A → num → real).",
 		Hypotheses: []string{
-			"oriented_manifold⟨n⟩(T, 𝒜)",
-			"manifold_form_on⟨n⟩(T, 𝒜, n, ω)",
-			"compact_in(T, manifold_form_support⟨n⟩(T, 𝒜, ω))",
-			"positive_manifold_chart⟨n⟩(T, 𝒜, c)",
-			"positive_manifold_chart⟨n⟩(T, 𝒜, d)",
-			"manifold_form_support⟨n⟩(T, 𝒜, ω) ⊆ fst(c) ∩ fst(d)",
+			"manifold_form_on(M, M.dim, ω)",
+			"compact_in(M.topology, manifold_form_support(M, ω))",
+			"positive_manifold_chart(M, c)",
+			"positive_manifold_chart(M, d)",
+			"manifold_form_support(M, ω) ⊆ fst(c) ∩ fst(d)",
 		},
-		Conclusion: "manifold_chart_integral⟨n⟩(c, ω) = manifold_chart_integral⟨n⟩(d, ω)",
+		Conclusion: "manifold_chart_integral⟨M.dim⟩(c, ω) = manifold_chart_integral⟨M.dim⟩(d, ω)",
 	},
 		"The top-degree overlap equation relates the two identity-frame coefficients by the "+
 			"transition determinant. PositiveTransition makes that determinant equal to its "+
@@ -51,11 +48,11 @@ var ChartIntegralChange = chartIntegralChangeThm{family.Add(registry.ProofEntry{
 
 var IntegralPartitionExists = integralPartitionExistsThm{family.Add(registry.ProofEntry{
 	Name: "IntegralPartitionExists",
-	Key:  "prop_741e331ad222c778",
+	Key:  "prop_272103f29f7f6002",
 	Deps: []registry.EntryLike{
 		integralPartitionDef,
 		AtlasMemberPositive,
-		OrientedManifoldDef,
+		OrientedManifoldOn,
 		PositiveChartDef,
 		smooth_manifold.PartitionOfUnity,
 		smooth_manifold.PartitionOfUnityDef,
@@ -63,10 +60,10 @@ var IntegralPartitionExists = integralPartitionExistsThm{family.Add(registry.Pro
 		smooth_manifold.AtlasDef,
 	},
 	Build: family.Card(Statement{
-		Binders:    "∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)). ∀K:set(A).",
-		Hypotheses: []string{"oriented_manifold⟨n⟩(T, 𝒜)", "compact_in(T, K)"},
+		Binders:    "∀M:oriented_manifold_on(A). ∀K:set(A).",
+		Hypotheses: []string{"compact_in(M.topology, K)"},
 		Conclusion: "∃N:num. ∃c:(num → prod(set(A), A → num → real)). ∃ψ:(num → A → real). " +
-			"    manifold_integral_partition⟨n⟩(T, 𝒜, K, N, c, ψ)",
+			"    manifold_integral_partition(M, K, N, c, ψ)",
 	},
 		"Positive chart domains form an open cover because they include every original chart domain. "+
 			"Apply the compact partition theorem to that cover, then select for each active weight a "+
@@ -75,7 +72,7 @@ var IntegralPartitionExists = integralPartitionExistsThm{family.Add(registry.Pro
 
 var IntegralPartitionIndependent = integralPartitionIndependentThm{family.Add(registry.ProofEntry{
 	Name: "IntegralPartitionIndependent",
-	Key:  "prop_b78458e592ef77cf",
+	Key:  "prop_5c31f5dde8084870",
 	Reading: "No individual partition term is assumed to have support in every other " +
 		"chart. Only the doubly weighted term lies in the relevant chart intersection. " +
 		"The refinement is finite and uses no measure-theoretic interchange theorem. " +
@@ -94,21 +91,18 @@ var IntegralPartitionIndependent = integralPartitionIndependentThm{family.Add(re
 		vec_integral.CcRapid,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
+		Binders: "∀M:oriented_manifold_on(A). " +
 			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
 			"∀N L:num. " +
 			"∀c d:(num → prod(set(A), A → num → real)). " +
 			"∀ψ χ:(num → A → real).",
 		Hypotheses: []string{
-			"oriented_manifold⟨n⟩(T, 𝒜)",
-			"manifold_form_on⟨n⟩(T, 𝒜, n, ω)",
-			"manifold_integral_partition⟨n⟩(T, 𝒜, manifold_form_support⟨n⟩(T, 𝒜, ω), N, c, ψ)",
-			"manifold_integral_partition⟨n⟩(T, 𝒜, manifold_form_support⟨n⟩(T, 𝒜, ω), L, d, χ)",
+			"manifold_form_on(M, M.dim, ω)",
+			"manifold_integral_partition(M, manifold_form_support(M, ω), N, c, ψ)",
+			"manifold_integral_partition(M, manifold_form_support(M, ω), L, d, χ)",
 		},
-		Conclusion: "Σ_{i<N} manifold_chart_integral⟨n⟩(c(i), manifold_form_weight⟨n⟩(T, 𝒜, ψ(i), ω)) = " +
-			"Σ_{i<L} manifold_chart_integral⟨n⟩(d(i), manifold_form_weight⟨n⟩(T, 𝒜, χ(i), ω))",
+		Conclusion: "Σ_{i<N} manifold_chart_integral⟨M.dim⟩(c(i), manifold_form_weight(M, ψ(i), ω)) = " +
+			"Σ_{i<L} manifold_chart_integral⟨M.dim⟩(d(i), manifold_form_weight(M, χ(i), ω))",
 	},
 		"Refine both finite decompositions by the products ψ_i χ_j. Each refined form has compact "+
 			"support in the intersection of its two assigned positive chart domains, so ChartIntegralChange "+
@@ -118,19 +112,16 @@ var IntegralPartitionIndependent = integralPartitionIndependentThm{family.Add(re
 
 var HasIntegralExists = hasIntegralExistsThm{family.Add(registry.ProofEntry{
 	Name: "HasIntegralExists",
-	Key:  "prop_dac0794e5c7c7eea",
+	Key:  "prop_8f2d85564b618ca",
 	Deps: []registry.EntryLike{HasIntegralDef, IntegralPartitionExists},
 	Build: family.Card(Statement{
-		Binders: "∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
+		Binders: "∀M:oriented_manifold_on(A). " +
 			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
 		Hypotheses: []string{
-			"oriented_manifold⟨n⟩(T, 𝒜)",
-			"manifold_form_on⟨n⟩(T, 𝒜, n, ω)",
-			"compact_in(T, manifold_form_support⟨n⟩(T, 𝒜, ω))",
+			"manifold_form_on(M, M.dim, ω)",
+			"compact_in(M.topology, manifold_form_support(M, ω))",
 		},
-		Conclusion: "∃I:real. has_manifold_form_integral⟨n⟩(T, 𝒜, ω, I)",
+		Conclusion: "∃I:real. has_manifold_form_integral(M, ω, I)",
 	},
 		"Choose a finite positive-chart partition of the compact support. "+
 			"Its coordinate integral sum is a witness for the defining relation."),
@@ -138,17 +129,15 @@ var HasIntegralExists = hasIntegralExistsThm{family.Add(registry.ProofEntry{
 
 var HasIntegralUnique = hasIntegralUniqueThm{family.Add(registry.ProofEntry{
 	Name: "HasIntegralUnique",
-	Key:  "prop_6b9bbce88f750722",
+	Key:  "prop_bfce639170c3689b",
 	Deps: []registry.EntryLike{HasIntegralDef, IntegralPartitionIndependent},
 	Build: family.Card(Statement{
-		Binders: "∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
+		Binders: "∀M:manifold_ops(A). " +
 			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
 			"∀I J:real.",
 		Hypotheses: []string{
-			"has_manifold_form_integral⟨n⟩(T, 𝒜, ω, I)",
-			"has_manifold_form_integral⟨n⟩(T, 𝒜, ω, J)",
+			"has_manifold_form_integral(M, ω, I)",
+			"has_manifold_form_integral(M, ω, J)",
 		},
 		Conclusion: "I = J",
 	},
@@ -158,19 +147,16 @@ var HasIntegralUnique = hasIntegralUniqueThm{family.Add(registry.ProofEntry{
 
 var IntegralSpec = integralSpecThm{family.Add(registry.ProofEntry{
 	Name: "IntegralSpec",
-	Key:  "prop_e46f228a32faa9f1",
+	Key:  "prop_3bc48d49f1b3c288",
 	Deps: []registry.EntryLike{IntegralDef, HasIntegralExists},
 	Build: family.Card(Statement{
-		Binders: "∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
+		Binders: "∀M:oriented_manifold_on(A). " +
 			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
 		Hypotheses: []string{
-			"oriented_manifold⟨n⟩(T, 𝒜)",
-			"manifold_form_on⟨n⟩(T, 𝒜, n, ω)",
-			"compact_in(T, manifold_form_support⟨n⟩(T, 𝒜, ω))",
+			"manifold_form_on(M, M.dim, ω)",
+			"compact_in(M.topology, manifold_form_support(M, ω))",
 		},
-		Conclusion: "has_manifold_form_integral⟨n⟩(T, 𝒜, ω, manifold_form_integral⟨n⟩(T, 𝒜, ω))",
+		Conclusion: "has_manifold_form_integral(M, ω, manifold_form_integral(M, ω))",
 	},
 		"HasIntegralExists supplies a witness for the epsilon predicate. "+
 			"Choice therefore makes the selected scalar an integral value."),
@@ -178,16 +164,14 @@ var IntegralSpec = integralSpecThm{family.Add(registry.ProofEntry{
 
 var IntegralValue = integralValueThm{family.Add(registry.ProofEntry{
 	Name: "IntegralValue",
-	Key:  "prop_5dcfb0d42713ece2",
+	Key:  "prop_80ed850e1068349",
 	Deps: []registry.EntryLike{HasIntegralDef, IntegralSpec, HasIntegralUnique},
 	Build: family.Card(Statement{
-		Binders: "∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
+		Binders: "∀M:manifold_ops(A). " +
 			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
 			"∀I:real.",
-		Hypotheses: []string{"has_manifold_form_integral⟨n⟩(T, 𝒜, ω, I)"},
-		Conclusion: "manifold_form_integral⟨n⟩(T, 𝒜, ω) = I",
+		Hypotheses: []string{"has_manifold_form_integral(M, ω, I)"},
+		Conclusion: "manifold_form_integral(M, ω) = I",
 	},
 		"The relation supplies the orientation, form and compactness hypotheses for IntegralSpec. "+
 			"Its selected value and I satisfy the same relation, so uniqueness equates them."),
@@ -195,7 +179,7 @@ var IntegralValue = integralValueThm{family.Add(registry.ProofEntry{
 
 var IntegralByPartition = integralByPartitionThm{family.Add(registry.ProofEntry{
 	Name: "IntegralByPartition",
-	Key:  "prop_cf57d642e03fbbe9",
+	Key:  "prop_3901a0d8d5c18457",
 	Deps: []registry.EntryLike{
 		integralPartitionDef,
 		HasIntegralDef,
@@ -205,22 +189,19 @@ var IntegralByPartition = integralByPartitionThm{family.Add(registry.ProofEntry{
 		compact.ClosedSubsetCompact,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
+		Binders: "∀M:oriented_manifold_on(A). " +
 			"∀K:set(A). " +
 			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
 			"∀N:num. " +
 			"∀c:(num → prod(set(A), A → num → real)). " +
 			"∀ψ:(num → A → real).",
 		Hypotheses: []string{
-			"oriented_manifold⟨n⟩(T, 𝒜)",
-			"manifold_form_on⟨n⟩(T, 𝒜, n, ω)",
-			"manifold_integral_partition⟨n⟩(T, 𝒜, K, N, c, ψ)",
-			"manifold_form_support⟨n⟩(T, 𝒜, ω) ⊆ K",
+			"manifold_form_on(M, M.dim, ω)",
+			"manifold_integral_partition(M, K, N, c, ψ)",
+			"manifold_form_support(M, ω) ⊆ K",
 		},
-		Conclusion: "manifold_form_integral⟨n⟩(T, 𝒜, ω) = " +
-			"Σ_{i<N} manifold_chart_integral⟨n⟩(c(i), manifold_form_weight⟨n⟩(T, 𝒜, ψ(i), ω))",
+		Conclusion: "manifold_form_integral(M, ω) = " +
+			"Σ_{i<N} manifold_chart_integral⟨M.dim⟩(c(i), manifold_form_weight(M, ψ(i), ω))",
 	},
 		"The form support is a closed subset of compact K, hence compact. A partition equal to one "+
 			"near K is also a partition near that support, with the same assigned charts and weights. "+

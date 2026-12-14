@@ -1554,6 +1554,34 @@ func (th subsetsSumToggleOddReading) At[Type0 TypePhantom](f Typed[Fun[Set[Type0
 	return th.fact.At(f)
 }
 
+type sumBelowPeelFirstThm struct{ entry *registry.ProofEntry }
+
+func (th sumBelowPeelFirstThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th sumBelowPeelFirstThm) DepName() string { return th.entry.Name }
+
+func (th sumBelowPeelFirstThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th sumBelowPeelFirstThm) At(k Typed[Nat], f Typed[Fun[Nat, Real]]) Fact {
+	return At(th.entry, k, f)
+}
+
+type sumInvolutionCancelsThm struct{ entry *registry.ProofEntry }
+
+func (th sumInvolutionCancelsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th sumInvolutionCancelsThm) DepName() string { return th.entry.Name }
+
+func (th sumInvolutionCancelsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th sumInvolutionCancelsThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th sumInvolutionCancelsThm) At[Type0 TypePhantom](s Typed[Set[Type0]], g Typed[Fun[Type0, Type0]], f Typed[Fun[Type0, Real]]) Fact {
+	return th.Inst[Type0]().At(s, g, f)
+}
+
 type summationByPartsThm struct{ entry *registry.ProofEntry }
 
 func (th summationByPartsThm) Entry() *registry.ProofEntry { return th.entry }

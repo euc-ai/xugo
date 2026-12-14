@@ -134,6 +134,7 @@ between g(c) − r and g(c) + r.
 | `ContinuousOnIffMap` | `real_continuous_on(s, f) ⇔ continuous_map(subtopology(s), real_topology, f)` |
 | `ContinuousOnUnivIffMap` | `real_continuous_on(𝕌, f) ⇔ continuous_map(real_topology, real_topology, f)` |
 | `ContinuousMapIffPointwise` | `continuous_map(real_topology, real_topology, f) ⇔ ∀c. real_continuous_at(f, c)` |
+| `ContinuousOnCongruence` | `real_continuous_on(s, f) ∧ (∀x. x ∈ s ⇒ f(x) = g(x)) ⇒ real_continuous_on(s, g)`: continuity on s sees only the values on s |
 | `PolynomialFunctionContinuous` | `polynomial_function(f) ⇒ continuous_map(real_topology, real_topology, f)` |
 | `ContinuousImageConnected` | `real_continuous_on(s, f) ∧ connected_in(s) ⇒ connected_in(image(f, s))` |
 | `ContinuousImageCompact` | `real_continuous_on(s, f) ∧ compact_in(s) ⇒ compact_in(image(f, s))` |

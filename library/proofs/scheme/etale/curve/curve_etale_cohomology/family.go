@@ -27,12 +27,12 @@ var familyCNF []byte
 // `curve_etale_cohomology.<Member>`.
 //
 // The statements read under curve_etale_site's table, for the site of the
-// geometric curve, curve_tate_module's, for the classes of degree zero,
-// the Kummer classes and the Tate module, and the tables of the curve
-// families below it: the curve is bound once as X. The table adds the
-// cohomology of a sheaf of functions at the curve in every degree, the
-// Frobenius on it, and its ℓ-adic limits; an entry that depends on a
-// sheaf, a level or an automorphism is a function of it.
+// geometric curve, curve_tate_module's, for the classes of degree zero and
+// the Tate module, and the tables of the curve families below it: the
+// curve is bound once as X. The table adds the cohomology of a sheaf of
+// functions at the curve in every degree, the Frobenius on it, and its
+// ℓ-adic limits; an entry that depends on a sheaf, a level or an
+// automorphism is a function of it.
 var family = registry.NewFamily(
 	"scheme/etale/curve/curve_etale_cohomology", familyCNF).WithOuterAbbrev(
 	curve_etale_site.ChapterAbbrev,
@@ -82,8 +82,7 @@ var family = registry.NewFamily(
 		"                «geometricBase», " +
 		"                «powerMap»(l)), " +
 		"        d)"},
-	// The comparison of the first Godement and Čech cohomology of G at the curve, and the comparisons
-	// level by level on sequences of classes of the l^j-th roots of unity.
+	// The comparison of the first Godement and Čech cohomology of G at the curve.
 	{Name: "comparison", Text: "λG:(prod(set(A), prod(set(A), set(A))) → module_ops(int, A)). " +
 		"    sheaf_cech_comparison(int_ring, " +
 		"        «etaleSite», " +
@@ -94,13 +93,6 @@ var family = registry.NewFamily(
 		"        G, " +
 		"        «pullback», " +
 		"        «geometricBase»)"},
-	{Name: "comparisons", Text: "λl:num. " +
-		"λs:(num → " +
-		"        set(num → " +
-		"            set(prod(num, num → prod(set(A), A → A)) → " +
-		"                prod(prod(set(A), prod(set(A), set(A))), prod(A → A, A))))). " +
-		"λj:num. " +
-		"    «comparison»(«roots»(l, j), s(j))"},
 	// The class in degree zero of the Godement cochain a section of G over the curve augments to.
 	{Name: "sectionClass", Text: "λG:(prod(set(A), prod(set(A), set(A))) → module_ops(int, A)). " +
 		"    godement_section_class(int_ring, " +
@@ -113,34 +105,6 @@ var family = registry.NewFamily(
 		"        «geometricBase»)"},
 	// The cohomology of the units at the curve in degree n.
 	{Name: "unitsCohomology", Text: "λn:num. «cohomology»(etale_units(«separableField»), n)"},
-	// The maps of Godement complexes at the curve the Kummer sequence of level n induces, and its
-	// connecting map from the first cohomology of the units to the second of the roots of unity.
-	{Name: "kummerInclusion", Text: "λd:num. " +
-		"    godement_complex_map(int_ring, " +
-		"        «etaleSite», " +
-		"        «places», " +
-		"        «placeLifts», " +
-		"        «liftImage», " +
-		"        etale_units(«separableField»), " +
-		"        «pullback», " +
-		"        «geometricBase», " +
-		"        λU:prod(set(A), prod(set(A), set(A))). λu:A. u)"},
-	{Name: "kummerPower", Text: "λn:num. λd:num. " +
-		"    godement_complex_map(int_ring, " +
-		"        «etaleSite», " +
-		"        «places», " +
-		"        «placeLifts», " +
-		"        «liftImage», " +
-		"        etale_units(«separableField»), " +
-		"        «pullback», " +
-		"        «geometricBase», " +
-		"        «powerMap»(n))"},
-	{Name: "connecting", Text: "λn:num. " +
-		"    coconnecting_hom(«godement»(etale_roots_of_unity(«separableField», n), «geometricBase»), " +
-		"        «godement»(etale_units(«separableField»), «geometricBase»), " +
-		"        «kummerInclusion», " +
-		"        «kummerPower»(n), " +
-		"        1)"},
 	// Its action on the Godement complex of G at the curve, degree by degree, and on the cohomology
 	// of G in degree n.
 	{Name: "cochainTransport", Text: "λp:permutation(A). " +

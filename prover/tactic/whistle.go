@@ -15,11 +15,15 @@ import (
 	"github.com/euc-ai/xugo/ext/skeleton"
 )
 
-// WhistleCutAdvice says what a cut means for the step it cut and what
-// the author changes. It follows a listing of cuts.
-const WhistleCutAdvice = "A cut is a function of the goal it was made at, so every replay of the step meets it again; " +
-	"the step closed on what its search had left. Give the step less to split or to rewrite: name fewer " +
+// WhistleCutRemedy says what the author of a step that met a cut changes.
+const WhistleCutRemedy = "Give the step less to split or to rewrite: name fewer " +
 	"premises, ground a quantified premise at the terms the goal needs, or prove the intermediate fact in a step of its own."
+
+// WhistleCutAdvice says what a cut means for the step it cut, a step
+// that closed, and what the author changes. It follows a listing of
+// cuts.
+const WhistleCutAdvice = "A cut is a function of the goal it was made at, so every replay of the step meets it again; " +
+	"the step closed on what its search had left. " + WhistleCutRemedy
 
 // whistleStatementRunes bounds a statement in a cut's description. A
 // refused case analysis is read at the goal it was entered with, a leaf

@@ -11,30 +11,25 @@ import (
 
 var StructureCoefficientsSmooth = structureCoefficientsSmoothThm{family.Add(registry.ProofEntry{
 	Name: "StructureCoefficientsSmooth",
-	Key:  "prop_2787192f74d09234",
+	Key:  "prop_2b26eb95306eeaa6",
 	Deps: []registry.EntryLike{
 		structureCoefficientsDef,
 		CoframeForm,
-		PositiveFrameDef,
+		LocalFrameDef,
 		vec_form.ExteriorDerivativeForm,
 		vec_form.FormOnDef,
 		vec_smooth.SmoothSum,
 		vec_smooth.SmoothMul,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀g:(prod(set(A), A → num → real) → (num → real) → num → num → real). " +
-			"∀c:prod(set(A), A → num → real). " +
-			"∀E:((num → real) → num → num → real).",
-		Hypotheses: []string{"riemannian_positive_frame⟨n⟩(T, 𝒜, g, c, E)"},
+		Binders:    "∀n:num. ∀U:set(num → real). ∀G E:((num → real) → num → num → real).",
+		Hypotheses: []string{"riemannian_local_frame⟨n⟩(U, G, E)"},
 		Conclusion: "(∀a b d:num. " +
-			"    vec_smooth_on⟨n⟩(«chart image»(c), " +
-			"        λy:(num → real). riemannian_structure_coefficients⟨n⟩(g, c, E, y, a, b, d))) ∧ " +
+			"    vec_smooth_on⟨n⟩(U, " +
+			"        λy:(num → real). riemannian_structure_coefficients⟨n⟩(U, G, E, y, a, b, d))) ∧ " +
 			"(∀y:(num → real). ∀a b d:num. " +
-			"    riemannian_structure_coefficients⟨n⟩(g, c, E, y, a, b, d) = " +
-			"    -riemannian_structure_coefficients⟨n⟩(g, c, E, y, a, d, b))",
+			"    riemannian_structure_coefficients⟨n⟩(U, G, E, y, a, b, d) = " +
+			"    -riemannian_structure_coefficients⟨n⟩(U, G, E, y, a, d, b))",
 	},
 		"The coordinate expansion of dθ has smooth coefficients, and evaluation on smooth frame "+
 			"columns uses finite sums and products. Alternation exchanges the last two indices with "+
@@ -43,7 +38,7 @@ var StructureCoefficientsSmooth = structureCoefficientsSmoothThm{family.Add(regi
 
 var CoframeStructureEquation = coframeStructureEquationThm{family.Add(registry.ProofEntry{
 	Name: "CoframeStructureEquation",
-	Key:  "prop_aed2e8f08da489bf",
+	Key:  "prop_3931a8cb0ade8ee6",
 	Deps: []registry.EntryLike{
 		CoframeTwoFormExpansion,
 		CoframeForm,
@@ -51,35 +46,27 @@ var CoframeStructureEquation = coframeStructureEquationThm{family.Add(registry.P
 		vec_form.ExteriorDerivativeForm,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀g:(prod(set(A), A → num → real) → (num → real) → num → num → real). " +
-			"∀c:prod(set(A), A → num → real). " +
-			"∀E:((num → real) → num → num → real). " +
-			"∀a:num.",
-		Hypotheses: []string{"riemannian_positive_frame⟨n⟩(T, 𝒜, g, c, E)", "a < n"},
-		Conclusion: "vec_exterior_derivative⟨n⟩(«chart image»(c), " +
-			"    1, " +
-			"    riemannian_coframe⟨n⟩(g, c, E, a, 0)) = " +
+		Binders:    "∀n:num. ∀U:set(num → real). ∀G E:((num → real) → num → num → real). ∀a:num.",
+		Hypotheses: []string{"riemannian_local_frame⟨n⟩(U, G, E)", "a < n"},
+		Conclusion: "vec_exterior_derivative⟨n⟩(U, 1, riemannian_coframe⟨n⟩(U, G, E, a, 0)) = " +
 			"(λy:(num → real). λP:(num → num → real). " +
 			"    (&1 / &2) * " +
-			"    (Σ_{b<n} Σ_{d<n} riemannian_structure_coefficients⟨n⟩(g, c, E, y, a, b, d) * " +
-			"        vec_form_wedge⟨n⟩(«chart image»(c), " +
+			"    (Σ_{b<n} Σ_{d<n} riemannian_structure_coefficients⟨n⟩(U, G, E, y, a, b, d) * " +
+			"        vec_form_wedge⟨n⟩(U, " +
 			"            1, " +
 			"            1, " +
-			"            riemannian_coframe⟨n⟩(g, c, E, b, 0), " +
-			"            riemannian_coframe⟨n⟩(g, c, E, d, 0), " +
+			"            riemannian_coframe⟨n⟩(U, G, E, b, 0), " +
+			"            riemannian_coframe⟨n⟩(U, G, E, d, 0), " +
 			"            y, " +
 			"            P)))",
 	},
-		"Apply the two-form expansion to dθ^a. Its values on two frame columns are exactly the defined "+
-			"structure coefficients, and normalization handles points outside the coordinate image."),
+		"Apply the two-form expansion to dθ^a. Its values on two frame columns are exactly "+
+			"the defined structure coefficients, and normalization handles points outside U."),
 })}
 
 var ConnectionSkew = connectionSkewThm{family.Add(registry.ProofEntry{
 	Name: "ConnectionSkew",
-	Key:  "prop_e2252b8c0bd7400f",
+	Key:  "prop_b25fd3f0c813ea49",
 	Deps: []registry.EntryLike{
 		ConnectionDef,
 		StructureCoefficientsSmooth,
@@ -90,14 +77,9 @@ var ConnectionSkew = connectionSkewThm{family.Add(registry.ProofEntry{
 		vec_smooth.SmoothMul,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀g:(prod(set(A), A → num → real) → (num → real) → num → num → real). " +
-			"∀c:prod(set(A), A → num → real). " +
-			"∀E:((num → real) → num → num → real).",
-		Hypotheses: []string{"riemannian_positive_frame⟨n⟩(T, 𝒜, g, c, E)"},
-		Conclusion: "vec_form_skew_matrix_on⟨n⟩(«chart image»(c), 1, n, riemannian_connection⟨n⟩(g, c, E))",
+		Binders:    "∀n:num. ∀U:set(num → real). ∀G E:((num → real) → num → num → real).",
+		Hypotheses: []string{"riemannian_local_frame⟨n⟩(U, G, E)"},
+		Conclusion: "vec_form_skew_matrix_on⟨n⟩(U, 1, n, riemannian_connection⟨n⟩(U, G, E))",
 	},
 		"Smooth structure coefficients multiply the coframe one-forms, giving a "+
 			"normalized matrix of one-forms. Antisymmetry in the last two coefficient indices "+
@@ -106,7 +88,7 @@ var ConnectionSkew = connectionSkewThm{family.Add(registry.ProofEntry{
 
 var ConnectionTorsionFree = connectionTorsionFreeThm{family.Add(registry.ProofEntry{
 	Name: "ConnectionTorsionFree",
-	Key:  "prop_9fe83cacbc3c532",
+	Key:  "prop_d3d3595be7d14b39",
 	Deps: []registry.EntryLike{
 		ConnectionDef,
 		ConnectionSkew,
@@ -116,31 +98,18 @@ var ConnectionTorsionFree = connectionTorsionFreeThm{family.Add(registry.ProofEn
 		vec_form.WedgeDef,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀g:(prod(set(A), A → num → real) → (num → real) → num → num → real). " +
-			"∀c:prod(set(A), A → num → real). " +
-			"∀E:((num → real) → num → num → real).",
-		Hypotheses: []string{"riemannian_positive_frame⟨n⟩(T, 𝒜, g, c, E)"},
+		Binders:    "∀n:num. ∀U:set(num → real). ∀G E:((num → real) → num → num → real).",
+		Hypotheses: []string{"riemannian_local_frame⟨n⟩(U, G, E)"},
 		Conclusion: "(λi:num. λj:num. λy:(num → real). λP:(num → num → real). " +
-			"    vec_form_matrix_derivative⟨n⟩(«chart image»(c), " +
-			"        1, " +
-			"        n, " +
-			"        1, " +
-			"        riemannian_coframe⟨n⟩(g, c, E), " +
-			"        i, " +
-			"        j, " +
-			"        y, " +
-			"        P) + " +
-			"    vec_form_matrix_product⟨n⟩(«chart image»(c), " +
+			"    vec_form_matrix_derivative⟨n⟩(U, 1, n, 1, riemannian_coframe⟨n⟩(U, G, E), i, j, y, P) + " +
+			"    vec_form_matrix_product⟨n⟩(U, " +
 			"        1, " +
 			"        1, " +
 			"        n, " +
 			"        n, " +
 			"        1, " +
-			"        riemannian_connection⟨n⟩(g, c, E), " +
-			"        riemannian_coframe⟨n⟩(g, c, E), " +
+			"        riemannian_connection⟨n⟩(U, G, E), " +
+			"        riemannian_coframe⟨n⟩(U, G, E), " +
 			"        i, " +
 			"        j, " +
 			"        y, " +
@@ -154,7 +123,7 @@ var ConnectionTorsionFree = connectionTorsionFreeThm{family.Add(registry.ProofEn
 
 var ConnectionUnique = connectionUniqueThm{family.Add(registry.ProofEntry{
 	Name: "ConnectionUnique",
-	Key:  "prop_93dad0b4144c8435",
+	Key:  "prop_44d15f6d98cb1da",
 	Deps: []registry.EntryLike{
 		ConnectionTorsionFree,
 		ConnectionSkew,
@@ -168,40 +137,29 @@ var ConnectionUnique = connectionUniqueThm{family.Add(registry.ProofEntry{
 		"matrix-valued form, including the zero-dimensional empty matrix.",
 	Build: family.Card(Statement{
 		Binders: "∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀g:(prod(set(A), A → num → real) → (num → real) → num → num → real). " +
-			"∀c:prod(set(A), A → num → real). " +
-			"∀E:((num → real) → num → num → real). " +
+			"∀U:set(num → real). " +
+			"∀G E:((num → real) → num → num → real). " +
 			"∀B:(num → num → (num → real) → (num → num → real) → real).",
 		Hypotheses: []string{
-			"riemannian_positive_frame⟨n⟩(T, 𝒜, g, c, E)",
-			"vec_form_skew_matrix_on⟨n⟩(«chart image»(c), 1, n, B)",
+			"riemannian_local_frame⟨n⟩(U, G, E)",
+			"vec_form_skew_matrix_on⟨n⟩(U, 1, n, B)",
 			"(λi:num. λj:num. λy:(num → real). λP:(num → num → real). " +
-				"    vec_form_matrix_derivative⟨n⟩(«chart image»(c), " +
-				"        1, " +
-				"        n, " +
-				"        1, " +
-				"        riemannian_coframe⟨n⟩(g, c, E), " +
-				"        i, " +
-				"        j, " +
-				"        y, " +
-				"        P) + " +
-				"    vec_form_matrix_product⟨n⟩(«chart image»(c), " +
+				"    vec_form_matrix_derivative⟨n⟩(U, 1, n, 1, riemannian_coframe⟨n⟩(U, G, E), i, j, y, P) + " +
+				"    vec_form_matrix_product⟨n⟩(U, " +
 				"        1, " +
 				"        1, " +
 				"        n, " +
 				"        n, " +
 				"        1, " +
 				"        B, " +
-				"        riemannian_coframe⟨n⟩(g, c, E), " +
+				"        riemannian_coframe⟨n⟩(U, G, E), " +
 				"        i, " +
 				"        j, " +
 				"        y, " +
 				"        P)) = " +
 				"«zero matrix»",
 		},
-		Conclusion: "B = riemannian_connection⟨n⟩(g, c, E)",
+		Conclusion: "B = riemannian_connection⟨n⟩(U, G, E)",
 	},
 		"Subtract the explicit connection. For the difference, skewness makes its "+
 			"frame coefficients antisymmetric in the first two indices, while zero "+

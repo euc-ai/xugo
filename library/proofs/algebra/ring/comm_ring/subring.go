@@ -6,10 +6,8 @@ package comm_ring
 import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
-	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -213,87 +211,6 @@ var CarrierSubring = carrierSubringThm{family.Add(registry.ProofEntry{
 					"R.carrier is closed under the product",
 					By(MulIn.Read(ring))),
 			))
-		}),
-})}
-
-// MulOntoSubringIff — multiplication by a member u of the carrier maps a
-// subring S onto itself exactly when u is a unit of S: u is the image of
-// one, and one is the image of an inverse; conversely each x of S is u
-// times v·x, for v the inverse of u.
-var MulOntoSubringIff = mulOntoSubringIffThm{family.Add(registry.ProofEntry{
-	Name: "MulOntoSubringIff",
-	Key:  "prop_b9e68f316d7a6894",
-	Build: CommRingOn.Law(Statement{
-		Binders: "∀S:set(A). ∀u:A.",
-		Hypotheses: []string{
-			"subring(R, S)",
-			"u ∈ R.carrier",
-		},
-		Conclusion: "image(R.mul(u), S) = S ⇔ u ∈ S ∧ (∃v:A. v ∈ S ∧ u * v = R.one)",
-	},
-		func(a *Argument, ring CommRingFact[on.R], S *Expr[Set[A]], u *Expr[A], sub, uIn Fact) {
-			inCarrier := SubringSubset.Read(sub)
-			oneIn := SubringOne.Read(sub)
-			monoid := MulMonoidOn.Read(ring)
-			a.Iff()
-			a.Forward(
-				"u is the image of one, and one is the image of an inverse of u",
-				func(b *Argument, onto Fact) {
-					member := b.Have(
-						"the image of one is u",
-						"u ∈ S",
-						By(
-							Normalized,
-							oneIn,
-							onto,
-							uIn,
-							set_image.FunInImage.At(b.TermAs[Fun[A, A]]("R.mul(u)"), S, b.TermAs[A]("R.one")),
-							comm_monoid.RightIdentityOn.Read(monoid).AsFact().At(u)))
-					b.Show(
-						"one has a preimage in S",
-						By(member, oneIn, onto, set_basic.InImage))
-				})
-			a.Backward(
-				"the inverse supplies a preimage for every member of S",
-				func(b *Argument, unit Fact) {
-					parts := b.Conjuncts(
-						unit,
-						"u lies in S",
-						"and has an inverse v in S")
-					v, inverse := b.UnpackAs[A](parts[1], "v")
-					b.Do(Simp(Fwd(set_basic.Extension)))
-					x := b.FixAs[A]("x")
-					b.Do(Simp(Fwd(set_basic.InImage)))
-					b.Iff()
-					b.Forward(
-						"u times a member of S stays in S",
-						func(c *Argument, point Fact) {
-							y, represented := c.UnpackAs[A](point, "y")
-							c.Show(
-								"S is closed under the product",
-								By(Normalized, parts[0], represented, SubringMul.Read(sub).AsFact().At(u, y)))
-						})
-					b.Backward(
-						"x is u times v·x, a product of members of S",
-						func(c *Argument, member Fact) {
-							both := c.Have(
-								"x and v lie in the carrier",
-								"x ∈ R.carrier ∧ v ∈ R.carrier",
-								BySets(member, inverse, inCarrier))
-							c.Show(
-								"v·x lies in S, and u·(v·x) = (u·v)·x = x",
-								Witness(c.TermAs[A]("v * x")),
-								By(
-									Normalized,
-									member,
-									inverse,
-									both,
-									uIn,
-									comm_monoid.AssocOn.Read(monoid).AsFact().At(u, v, x),
-									comm_monoid.LeftIdentityOn.Read(monoid).AsFact().At(x),
-									SubringMul.Read(sub).AsFact().At(v, x)))
-						})
-				})
 		}),
 })}
 

@@ -496,69 +496,6 @@ var ImageLeftCosetMul = imageLeftCosetMulThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
-// ImageCosetWellDefined — a homomorphism f carrying a subgroup N into a
-// subgroup M gives the points of one left coset of N images with one
-// left coset of M: for y in p·N the coset of f(y) is the coset of f(p).
-// G.inv(p) * y lies in N, so its image H.inv(f(p)) * f(y) lies in M, and
-// two cosets of M are equal when the inverse of one representative times
-// the other lies in M.
-var ImageCosetWellDefined = imageCosetWellDefinedThm{family.Add(registry.ProofEntry{
-	Name: "ImageCosetWellDefined",
-	Key:  "prop_cc70bb9a063c3c86",
-	Build: group_homomorphism.GroupHomomorphism.Law(
-		Statement{
-			Binders: "∀N:set(A). ∀M:set(B). ∀p y:A.",
-			Hypotheses: []string{
-				"subgroup(G, N)",
-				"subgroup(H, M)",
-				"∀u:A. u ∈ N ⇒ f(u) ∈ M",
-				"p ∈ G.carrier",
-				"y ∈ left_coset(p, N)",
-			},
-			Conclusion: "left_coset(f(y), M) = left_coset(f(p), M)",
-		},
-		func(
-			a *Argument,
-			hom group_homomorphism.GroupHomomorphismFact[on.G, on.H],
-			N *Expr[Set[A]],
-			M *Expr[Set[B]],
-			p, y *Expr[A],
-			subgroupN, subgroupM, carries, pIn, yInCoset Fact,
-		) {
-			source, target := group_homomorphism.Source.Read(hom), group_homomorphism.Target.Read(hom)
-			nInC := group.SubgroupSubset.Read(subgroupN)
-			yIn := a.Have(
-				"y lies in G.carrier, as the coset of p does",
-				"y ∈ G.carrier",
-				By(pIn, yInCoset, nInC, group.LeftCosetIn.Read(source).AsFact().At(p, N), set_basic.SubsetDef))
-			difference := a.Have(
-				"so G.inv(p) * y lies in N",
-				"G.inv(p) * y ∈ N",
-				By(pIn, yIn, yInCoset, nInC, group.InLeftCosetOn.Read(source).AsFact().At(p, y, N)))
-			inTarget := a.Have(
-				"and its image, H.inv(f(p)) * f(y), lies in M",
-				"H.inv(f(p)) * f(y) ∈ M",
-				By(
-					pIn,
-					yIn,
-					difference,
-					carries.At(a.TermAs[A]("G.inv(p) * y")),
-					group_homomorphism.MapInv.Read(hom).AsFact().At(p),
-					group_homomorphism.MapMul.Read(hom).AsFact().At(a.TermAs[A]("G.inv(p)"), y),
-					group.InvIn.Read(source).AsFact().At(p)))
-			a.Show(
-				"two cosets of M are equal when the inverse of one representative times the other lies in M",
-				By(
-					pIn,
-					yIn,
-					inTarget,
-					subgroupM,
-					group_homomorphism.MapIn.Read(hom).AsFact().At(p),
-					group_homomorphism.MapIn.Read(hom).AsFact().At(y),
-					group.LeftCosetEqOn.Read(target).AsFact().At(a.TermAs[B]("f(p)"), a.TermAs[B]("f(y)"), M)))
-		}),
-})}
-
 // InducedQuotientHom — a homomorphism f carrying a normal subgroup N into
 // a normal subgroup M induces a homomorphism G/N → H/M, which sends a
 // coset X of N to the products of its image with M. The coset map of G

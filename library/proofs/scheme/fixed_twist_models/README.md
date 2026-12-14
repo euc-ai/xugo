@@ -1,12 +1,15 @@
 # fixed_twist_models — common models of the fixed twists and the upper bound
 
-Every twist field of a good open (scheme/constant_twist, scheme/galois_good_open) has a plane model, and one refinement of the good open, by inverting one polynomial c(t), carries a model of every twist at once, each twisted count changing by at most card(G) · deg(c) (`TwistModelsRefineGoodOpen`). On such a common good open the points of a model's affine chart in the field of Q elements are as many as the evaluations of C twisted at Q (`FixedTwistPointCorrespondence`), so the square-field bound for a plane model bounds each twisted count by |k|^m + B √|k|^m, with B and the threshold independent of s and m (`FixedTwistedUpperBound`).
+Every twist field of a good open (scheme/constant_twist, scheme/galois_good_open) has a plane model, and one refinement of the good open, by inverting one polynomial c(t), carries a model of every twist at once — fixed twist models `fixed_twist_models(U, T)`, the good open U with the record T of the models' generators, equations and weights, bound once as `∀T:fixed_twist_models(A).` —, each twisted count changing by at most card(G) · deg(c) (`TwistModelsRefineGoodOpen`). On such a common good open the points of a model's affine chart in the field of Q elements are as many as the evaluations of C twisted at Q (`FixedTwistPointCorrespondence`), so the square-field bound for a plane model bounds each twisted count by |k|^m + B·r^m, card(k) being r², with B and the threshold independent of s and m (`FixedTwistedUpperBound`).
 
 ## Definitions
 
 | Member | Statement |
 |---|---|
-| `FixedTwistModelsDef` | `fixed_twist_models`: field_ops(A) → set(A) → set(A) → A → set(A) → (num → A) → (permutation(A) → A) → (permutation(A) → num → A) → (permutation(A) → num) → bool |
+| `TwistMapsData` | the record `mk_twists(generator, equation, weight)`: for each s in the group, the generator z(s), the equation F(s) and the weight b(s) of a plane model |
+| `FixedTwistModels` | `fixed_twist_models(U, T)`: U is a good open, and each s in the group has an integral plane model of its twist field, `mk_plane(U.ambient, constant_twist_field(…, s), U.constants, U.parameter, T.generator(s), T.equation(s), T.weight(s))`, whose chart with a(t) inverted agrees with U's over the constants of degree ord(s) |
+| `FixedTwistModelsGoodOpen` | The good open of fixed twist models is a good open |
+| `FixedTwistModelsAt` | Each s in the group has a plane model of its twist field whose chart agrees with U's over the constants of degree ord(s) |
 
 ## Common models
 
@@ -34,5 +37,5 @@ Every twist field of a good open (scheme/constant_twist, scheme/galois_good_open
 
 | Member | Statement |
 |---|---|
-| `FixedTwistModelUpperBound` | One twist of fixed models obeys the square-field bound: constants B and Q₀ with the twisted count at most \|k\|^m + B·r when e(s) divides m - 1, \|k\|^m = r² and Q₀ ≤ \|k\|^m |
-| `FixedTwistedUpperBound` | Over a square field and for 2\|G\| dividing m - 1, the twisted count at \|k\|^m is at most \|k\|^m + B √\|k\|^m, with B and the threshold independent of s and m |
+| `FixedTwistModelUpperBound` | One twist of fixed models obeys the square-field bound: constants B and Q₀ with the twisted count at most \|k\|^m + B·r when the order e(s) of s divides m - 1, \|k\|^m = r² and Q₀ ≤ \|k\|^m |
+| `FixedTwistedUpperBound` | Over a field of r² elements and for \|G\| dividing m - 1, the twisted count at \|k\|^m is at most \|k\|^m + B·r^m, with B and the threshold independent of s and m |

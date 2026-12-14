@@ -116,10 +116,14 @@ var lerayCechTowerOnSections = lerayCechTowerOnSectionsThm{family.Add(registry.P
 		cechF := arg.TermAs[chain_complex.ComplexOps[B, cechCochain[D]]]("«lerayCechF»")
 		cechZn1 := arg.TermAs[chain_complex.ComplexOps[B, cechTrees]]("«lerayCechZ»(n + 1)")
 		cechProjection := arg.TermAs[Fun2[Nat, cechTrees, cechTrees]]("«lerayCechProj»(n)")
+		cechExact := arg.Have(
+			"so each Čech complex of the G^k is exact in every positive degree",
+			"∀k m:num. cochain_exact_at(«lerayCechG»(k), m + 1)",
+			By(cechRows[2], cochain_complex.CochainExactAtDef))
 		tower := GroupPremises(
 			cechRows[0],
 			cechRows[1],
-			cechRows[2],
+			cechExact,
 			cohomology_long_exact.CoconnectingTowerIsomorphism.At(
 				R,
 				cechF,
@@ -267,10 +271,14 @@ var lerayGodementTowerOnSections = lerayGodementTowerOnSectionsThm{family.Add(re
 		godementF := arg.TermAs[chain_complex.ComplexOps[B, godementCochain]]("«lerayGodementF»")
 		godementZn1 := arg.TermAs[chain_complex.ComplexOps[B, godementTrees]]("«lerayGodementZ»(n + 1)")
 		godementProjection := arg.TermAs[Fun2[Nat, godementTrees, godementTrees]]("«lerayGodementProj»(n)")
+		godementExact := arg.Have(
+			"so each Godement complex of the G^k is exact in every positive degree",
+			"∀k m:num. cochain_exact_at(«lerayGodementG»(k), m + 1)",
+			By(godementRows[2], cochain_complex.CochainExactAtDef))
 		tower := GroupPremises(
 			godementRows[0],
 			godementRows[1],
-			godementRows[2],
+			godementExact,
 			cohomology_long_exact.CoconnectingTowerIsomorphism.At(
 				R,
 				godementF,

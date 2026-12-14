@@ -1,21 +1,21 @@
 # form_integral — orientation, compact form integrals and Stokes
 
-An oriented manifold is a smooth manifold whose original chart
-transitions have positive Jacobian determinant on every overlap.
-`positive_manifold_chart⟨n⟩(T, 𝒜, c)` selects smoothly compatible charts
-with positive transitions to the original atlas. Positive charts cover
-the manifold and have positive transitions to one another. Completing
-an atlas by its positive charts keeps both its smooth structure and its
-orientation. Replacing it by another positive covering atlas does the
-same.
+An oriented manifold `oriented_manifold_on(M)` is a smooth manifold
+`smooth_manifold_on(M)` whose original chart transitions have positive Jacobian
+determinant on every overlap; `OrientedManifoldSmooth` reads the underlying
+smooth manifold predicate automatically. `positive_manifold_chart(M, c)`
+selects smoothly compatible charts with positive transitions to `M.atlas`.
+Positive charts cover the manifold and have positive transitions to one another.
+Completing an atlas by its positive charts keeps both its smooth structure and
+its orientation. Replacing it by another positive covering atlas does the same.
 
 Forms continue to be indexed by all smoothly compatible charts, as in
 [differential_form](../differential_form/README.md). Positivity selects
 the charts used for integration. On an open subset U,
-`oriented_open_atlas⟨n⟩(T, 𝒜, U)` keeps positive charts with domains in U.
-Its smooth completion is exactly the usual open-submanifold smooth
-structure. The atlas of all compatible charts generally contains both
-orientations and is not itself the oriented atlas for integration.
+`oriented_open_submanifold(M, U)` keeps positive charts with domains in U.
+Its smooth completion is exactly `open_submanifold(M, U)`. The atlas of all
+compatible charts generally contains both orientations and is not itself
+the oriented atlas for integration.
 
 `manifold_chart_integral⟨n⟩(c, ω)` integrates the identity-frame
 coefficient of ω(c) over Euclidean n-space. For a top form with compact
@@ -26,16 +26,16 @@ uses the signed determinant, while Euclidean change of variables uses
 its absolute value. Positivity makes them agree. The support must lie
 inside the intersection for that chart-comparison formula.
 
-A `manifold_integral_partition⟨n⟩(T, 𝒜, K, N, c, ψ)` is a finite
+A `manifold_integral_partition(M, K, N, c, ψ)` is a finite
 partition equal to one near compact K, with each weight compactly
 supported inside its assigned positive chart c(i). Only i < N matters.
 An empty K admits N = 0. Partitions use the compact cutoff construction
 in [smooth_manifold](../smooth_manifold/README.md).
 
-`has_manifold_form_integral⟨n⟩(T, 𝒜, ω, I)` requires orientation, a
+`has_manifold_form_integral(M, ω, I)` requires orientation, a
 top-degree form and compact support, together with one such partition
 of the support whose weighted coordinate integral sum is I.
-`manifold_form_integral⟨n⟩(T, 𝒜, ω)` selects I by epsilon. Existence
+`manifold_form_integral(M, ω)` selects I by epsilon. Existence
 comes from the compact partition theorem; uniqueness compares two
 partitions through their finite product refinement. Each doubly
 weighted term has compact support in the two assigned chart domains,
@@ -46,14 +46,14 @@ The operator is characterized on compactly supported top forms. It is
 linear, equals a single chart integral when the support lies there,
 and respects a change of positive covering atlas. Restriction to an
 open subset containing the support and extension by zero from compact
-submanifold support preserve the integral. The positive open atlas and
-the usual smooth open atlas have the same compatible charts, so the
+submanifold support preserve the integral. `oriented_open_submanifold(M, U)`
+and `open_submanifold(M, U)` have the same compatible charts, so the
 existing normalized form restriction and extension operations apply.
 No convergence statement is attached to the epsilon value on other
 inputs.
 
-An `oriented_diffeomorphism⟨n⟩(T, 𝒜, S, ℬ, f)` is a homeomorphism with
-smooth forward map and smooth carrier inverse, and positive coordinate
+An `oriented_diffeomorphism(M, N, f)` is an equal-dimensional homeomorphism
+with smooth forward map and smooth carrier inverse, and positive coordinate
 Jacobians on open chart-preimage domains. A whole source chart need
 not fit in one target chart. Inversion preserves this predicate.
 Pullback transports form support by carrier-relative preimage; the
@@ -62,16 +62,16 @@ Positive coordinate change of variables gives invariance of the
 top-form integral. This compactness conclusion is not asserted for
 pullback by an arbitrary smooth map.
 
-`reflected_manifold_atlas(𝒜)` reverses the first coordinate in each
-original chart. It has the same smooth compatible charts. In positive
+`reflected_manifold(M)` reverses the first coordinate in each
+original chart of M. It has the same smooth compatible charts. In positive
 dimension its integral is the negative of the original integral. In
 dimension zero the empty determinant is one: every compatible chart is
 positive and reflection fixes the Euclidean carrier. The atlas
 convention gives every point the canonical positive sign, and compact
 zero-form integration is the finite sum of scalar values on support.
-The sign-reversal law explicitly requires n > 0.
+The sign-reversal law explicitly requires `0 < M.dim`.
 
-`ManifoldStokes` is stated in dimension n+1 for a compactly supported
+`ManifoldStokes` is stated in dimension `M.dim = n + 1` for a compactly supported
 n-form η, with integral of dη equal to zero. All charts are open
 Euclidean charts, so these manifolds have no boundary. Localize η by a
 finite positive-chart partition and differentiate the whole finite
@@ -86,22 +86,23 @@ manifold, closed form support is automatically compact.
 
 | Member | Constant |
 |---|---|
-| `OrientedManifoldDef` | `oriented_manifold⟨n⟩(T, 𝒜)` |
-| `PositiveChartDef` | `positive_manifold_chart⟨n⟩(T, 𝒜, c)` |
-| `OrientedOpenAtlasDef` | `oriented_open_atlas⟨n⟩(T, 𝒜, U)` |
-| `reflectedAtlasDef` | `reflected_manifold_atlas(𝒜)` |
+| `OrientedManifoldOn` | `oriented_manifold_on(M)` |
+| `PositiveChartDef` | `positive_manifold_chart(M, c)` |
+| `OrientedOpenSubmanifoldDef` | `oriented_open_submanifold(M, U)` |
+| `reflectedManifoldDef` | `reflected_manifold(M)` |
 | `chartIntegralDef` | `manifold_chart_integral⟨n⟩(c, ω)` |
-| `integralPartitionDef` | `manifold_integral_partition⟨n⟩(T, 𝒜, K, N, c, ψ)` |
-| `HasIntegralDef` | `has_manifold_form_integral⟨n⟩(T, 𝒜, ω, I)` |
-| `IntegralDef` | `manifold_form_integral⟨n⟩(T, 𝒜, ω)` |
-| `OrientedDiffeomorphismDef` | `oriented_diffeomorphism⟨n⟩(T, 𝒜, S, ℬ, f)` |
-| `fiberSliceDef` | `manifold_fiber_slice⟨n, m⟩(T, 𝒜, S, ℬ, k, ω, c, y, P)` |
-| `FiberIntegralDef` | `manifold_fiber_integral⟨n, m⟩(T, 𝒜, S, ℬ, k, ω)` |
+| `integralPartitionDef` | `manifold_integral_partition(M, K, N, c, ψ)` |
+| `HasIntegralDef` | `has_manifold_form_integral(M, ω, I)` |
+| `IntegralDef` | `manifold_form_integral(M, ω)` |
+| `OrientedDiffeomorphismDef` | `oriented_diffeomorphism(M, N, f)` |
+| `fiberSliceDef` | `manifold_fiber_slice(M, N, k, ω, c, y, P)` |
+| `FiberIntegralDef` | `manifold_fiber_integral(M, N, k, ω)` |
 
 ## Orientation cards
 
 | Member | Statement |
 |---|---|
+| `OrientedManifoldSmooth` | An oriented manifold is a smooth manifold |
 | `AtlasMemberPositive` | Every original chart is positive — card |
 | `PositiveTransition` | Positive charts have positive overlap diffeomorphisms — card |
 | `PositiveChartRestrict` | Open restriction preserves a positive chart — card |
@@ -110,7 +111,7 @@ manifold, closed form support is automatically compact.
 | `OrientedOpenSubmanifold` | Positive charts in an open subset orient its usual smooth structure — card |
 | `OrientedEuclidean` | An identity-chart Euclidean open set is oriented — card |
 | `OrientedZeroDimension` | Zero-dimensional smooth manifolds and compatible charts are canonically positive — card |
-| `ReflectedAtlas` | Reflecting charts preserves the smooth structure and gives an oriented atlas — card |
+| `ReflectedAtlas` | Reflecting charts preserves the smooth structure and gives an oriented manifold — card |
 
 ## Integral construction and laws
 
@@ -132,7 +133,7 @@ manifold, closed form support is automatically compact.
 | `IntegralAtlasInvariant` | Changing the positive covering atlas preserves the integral — card |
 | `IntegralRestriction` | Open restriction containing the support preserves the integral — card |
 | `IntegralExtension` | Compactly supported extension by zero preserves the integral — card |
-| `IntegralReverseOrientation` | Reflecting orientation negates the integral when n > 0 — card |
+| `IntegralReverseOrientation` | Reflecting orientation negates the integral when `0 < M.dim` — card |
 | `IntegralZeroDimension` | Compact zero-dimensional integration is a finite point sum — card |
 
 ## Diffeomorphisms and Stokes
@@ -147,17 +148,17 @@ manifold, closed form support is automatically compact.
 
 ## Integration over the second factor
 
-Let `(T, 𝒜)` be an n-dimensional smooth manifold and `(S, ℬ)` a compact
-oriented m-dimensional manifold. Integration over the second factor
-sends a degree k+m form on their product to a degree k form on the
-base. The base need not be compact or oriented, and the product form
-need not have compact support. No orientation of the product is used.
+Let `M` be a smooth manifold and `N` a compact oriented manifold.
+Integration over the second factor sends a degree `k + N.dim` form on
+`product_manifold(M, N)` to a degree `k` form on `M`. The base need not
+be compact or oriented, and the product form need not have compact support.
+No orientation of the product is used.
 
 `manifold_fiber_slice` fixes a base chart c, a coordinate point y and
 k horizontal vectors P. In every compatible fiber chart d it reads
-the product form on the paired chart `(c,d)`, at the concatenated
-point `(y,z)`, with the horizontal columns followed by m vertical
-columns. The matrix has zero cross blocks and zero tails. This gives
+the product form on the paired chart `«product chart»(M, N, c, d)`, at the
+concatenated point `(y,z)`, with the horizontal columns followed by `N.dim`
+vertical columns. The matrix has zero cross blocks and zero tails. This gives
 a normalized top form on the fiber; incompatible charts and exterior
 coordinate values give zero. Invalid base data give the whole zero
 fiber form. Compatible factor charts give compatible product charts
@@ -203,15 +204,16 @@ vertical derivative terms.
 Base pullback commutes with integration even for a nonproper base map
 and unequal base dimensions. Replacing the fiber atlas by a positive
 covering atlas preserves integration; reflecting the fiber orientation
-negates it when m > 0. These statements use whole normalized form
+negates it when `0 < N.dim`. These statements use whole normalized form
 families, so their equalities include all exterior and incompatible
 components.
 
 The output support lies inside the projection of the product support.
 That projection is closed because the fiber is compact; compact product
 support gives compact output support. Equality of supports is not
-claimed, since fiber contributions may cancel. A compact zero-dimensional fiber is a finite positive set of
-points, and integration is the sum of pullbacks along its point sections.
+claimed, since fiber contributions may cancel. A compact zero-dimensional
+fiber is a finite positive set of points, and integration is the sum of
+pullbacks along its point sections.
 
 | Member | Statement |
 |---|---|
@@ -224,7 +226,7 @@ points, and integration is the sum of pullbacks along its point sections.
 | `FiberIntegralFiniteSum` | Fiber integration commutes with finite sums, including the empty sum — card |
 | `FiberIntegralExteriorDerivative` | Exterior differentiation commutes with fiber integration — card |
 | `FiberIntegralProjectionFormula` | A base form wedged on the left passes outside the integral — card |
-| `FiberIntegralRightProjection` | A base p-form on the right contributes the sign $(-1)^{mp}$ — card |
+| `FiberIntegralRightProjection` | A base p-form on the right contributes the sign $(-1)^{N.\mathrm{dim} \cdot p}$ — card |
 | `FiberIntegralProduct` | A product form integrates to its base factor times the fiber integral — card |
 | `FiberIntegralNaturality` | Pullback along a base map commutes with fiber integration — card |
 | `FiberIntegralAtlasInvariant` | Positive fiber-atlas changes preserve the integral — card |
@@ -242,7 +244,7 @@ and nonzero, and their signs agree under positive chart changes. The
 positive-sign locus is therefore open and closed. Invertibility and
 connectedness are both needed to propagate the initial sign.
 An oriented diffeomorphism also restricts to any open and its actual
-image, using the positive open atlases.
+image, using `oriented_open_submanifold`.
 
 [manifold_diagonal](../manifold_diagonal/README.md) applies
 this to the coordinate fiber maps of a diagonal neighbourhood.
@@ -250,4 +252,4 @@ this to the coordinate fiber maps of a diagonal neighbourhood.
 | Member | Statement |
 |---|---|
 | `DiffeomorphismOrientationAtPoint` | positivity at one point propagates along a diffeomorphism from a connected oriented source — card |
-| `OrientedDiffeomorphismOpenRestrict` | positive diffeomorphisms restrict to opens and their images with positive open atlases — card |
+| `OrientedDiffeomorphismOpenRestrict` | positive diffeomorphisms restrict to opens and their images with `oriented_open_submanifold` — card |

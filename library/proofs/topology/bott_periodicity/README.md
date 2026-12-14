@@ -2,7 +2,7 @@
 
 The Bott representative is the relative triple of two trivial complex lines with map z on the complex plane. The product map sends a virtual bundle over a compact Hausdorff base to its external product with that representative. Its normalization fixes the choice between the Bott class and its dual.
 
-The proof route is the Laurent-polynomial proof of Atiyah and Bott: approximate a clutching matrix without losing invertibility, remove negative powers, linearize a monic matrix polynomial, and split the resulting pencil by its inside-circle spectral projection. This construction uses finite-dimensional algebra and complex analysis, independently of Fredholm and pseudo-differential operators.
+The proof route is the Laurent-polynomial proof of Atiyah and Bott: approximate a clutching matrix without losing invertibility (using the tube lemma, single-variable trigonometric approximation at sample points, and a partition of unity), remove negative powers, linearize a monic matrix polynomial, and split the resulting pencil by its inside-circle spectral projection, defined directly by pulling back `cauchy_integral.riesz_orthogonal_projection`. The locally compact compact-support Bott isomorphism follows from the compact case on `compactification.one_point_compactification`.
 
 ## Members
 
@@ -30,15 +30,14 @@ The proof route is the Laurent-polynomial proof of Atiyah and Bott: approximate 
 | `linearLoopDef` | Definition of `bott_linear_loop` |
 | `polynomialCoefficientsDef` | Definition of `bott_polynomial_coefficients` |
 | `companionDef` | Definition of `bott_companion` |
-| `iterateDef` | Definition of `bott_matrix_iterate` |
-| `insideProjectionDef` | Definition of `bott_inside_projection` |
+| `insideProjectionDef` | Definition of `bott_inside_projection` (via `cauchy_integral.riesz_orthogonal_projection`) |
 | `polynomializationDef` | Definition of `bott_polynomialization` |
 | `clutchingIndexDef` | Definition of `bott_clutching_index` |
 | `clutchingInverseDef` | Definition of `bott_inverse` |
 | `compactSupportBottDef` | Definition of `kc_bott_map` |
 | `CompanionInsideBundle` | The companion stable spaces form a continuous projection bundle — card |
 | `CompanionLinearLoop` | The companion of a monic loop invertible on the circle has no eigenvalue there — card |
-| `InsideProjectionBundle` | For a continuous matrix with no eigenvalue on the circle, the stable spaces form a continuous projection bundle — card |
+| `InsideProjectionBundle` | For a continuous matrix with no eigenvalue on the circle, the Riesz inside projection is a continuous projection bundle — card |
 | `PolynomializationExists` | Every clutching matrix admits a normalized monic polynomialization — card |
 | `PolynomializationIndependent` | The corrected companion virtual bundle is independent of polynomialization — card |
 | `ClutchingIndexOnPolynomialization` | The selected clutching index equals the corrected companion virtual bundle — card |

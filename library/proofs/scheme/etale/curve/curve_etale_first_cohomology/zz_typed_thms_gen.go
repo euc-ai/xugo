@@ -3,13 +3,12 @@
 // Typed theorem wrappers. See engine/xugo-engine.md, "The generated wrappers".
 // Regenerate with go generate ./library/proofs.
 
-// Package curve_etale_first_cohomology — the first étale cohomology of a curve over the algebraic closure of a finite field: Hilbert 90 for the rational units, the units' as the classes of invertible pairs, the roots of unity's as the Kummer classes, and the ℓ-adic first cohomology as the Tate module of the classes of degree zero.
+// Package curve_etale_first_cohomology — the first étale cohomology of a curve over the algebraic closure of a finite field: Hilbert 90 for the rational units and the units' as the classes of invertible pairs.
 package curve_etale_first_cohomology
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
-	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/symmetric_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/category/category"
@@ -27,7 +26,6 @@ import (
 type (
 	CurveModel[X TypePhantom]        = smooth_curve.CurveModel[X]
 	FieldOps[X TypePhantom]          = field.FieldOps[X]
-	GroupOps[X TypePhantom]          = group.GroupOps[X]
 	ModuleOps[X, Y TypePhantom]      = module_record.ModuleOps[X, Y]
 	MorphismTriple[X, Y TypePhantom] = category.MorphismTriple[X, Y]
 	Permutation[X TypePhantom]       = symmetric_group.Permutation[X]
@@ -60,34 +58,6 @@ func (th chartAutomorphismDivisorConnectingThm) Read(instance any) chartAutomorp
 
 func (th chartAutomorphismDivisorConnectingReading) At[Type0 TypePhantom](p Typed[Permutation[Type0]], D Typed[Fun[Prod[Set[Type0], Set[Type0]], Int]]) Fact {
 	return th.fact.At(p, D)
-}
-
-type curveAdicFirstCohomologyThm struct{ entry *registry.ProofEntry }
-
-func (th curveAdicFirstCohomologyThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th curveAdicFirstCohomologyThm) DepName() string { return th.entry.Name }
-
-func (th curveAdicFirstCohomologyThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th curveAdicFirstCohomologyThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th curveAdicFirstCohomologyThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], l Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(X, l)
-}
-
-type curveAdicFirstCohomologyReading struct{ fact Fact }
-
-func (th curveAdicFirstCohomologyReading) AsFact() Fact { return th.fact }
-
-func (th curveAdicFirstCohomologyThm) Read(instance any) curveAdicFirstCohomologyReading {
-	return curveAdicFirstCohomologyReading{fact: Read(th.entry, instance)}
-}
-
-func (th curveAdicFirstCohomologyReading) At(l Typed[Nat]) Fact {
-	return th.fact.At(l)
 }
 
 type divisorConnectingOntoThm struct{ entry *registry.ProofEntry }
@@ -218,114 +188,6 @@ func (th geometricBaseUnitRootsReading) At[Type0 TypePhantom](n Typed[Nat], u Ty
 	return th.fact.At(n, u)
 }
 
-type kummerFirstCohomologyThm struct{ entry *registry.ProofEntry }
-
-func (th kummerFirstCohomologyThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th kummerFirstCohomologyThm) DepName() string { return th.entry.Name }
-
-func (th kummerFirstCohomologyThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th kummerFirstCohomologyThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th kummerFirstCohomologyThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]]) Fact {
-	return th.Inst[Type0]().At(X)
-}
-
-type kummerFirstCohomologyReading struct{ fact Fact }
-
-func (th kummerFirstCohomologyReading) AsFact() Fact { return th.fact }
-
-func (th kummerFirstCohomologyThm) Read(instance any) kummerFirstCohomologyReading {
-	return kummerFirstCohomologyReading{fact: Read(th.entry, instance)}
-}
-
-type kummerFirstFrobeniusThm struct{ entry *registry.ProofEntry }
-
-func (th kummerFirstFrobeniusThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th kummerFirstFrobeniusThm) DepName() string { return th.entry.Name }
-
-func (th kummerFirstFrobeniusThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th kummerFirstFrobeniusThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th kummerFirstFrobeniusThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], n Typed[Nat], Φ Typed[Fun2[Set[Prod[Set[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]], Fun[Prod[Nat, Fun[Nat, Prod[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]], MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]]]], Type0]]], Prod[Set[Type0], Set[Type0]], Bool]], ψ Typed[Fun2[Set[Prod[Set[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]], Fun[Prod[Nat, Fun[Nat, Prod[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]], MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]]]], Type0]]], Prod[Prod[Set[Type0], Set[Type0]], Type0], Bool]], p Typed[Permutation[Type0]], γ Typed[Set[Prod[Set[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]], Fun[Prod[Nat, Fun[Nat, Prod[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]], MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]]]], Type0]]]]) Fact {
-	return th.Inst[Type0]().At(X, n, Φ, ψ, p, γ)
-}
-
-type kummerFirstFrobeniusReading struct{ fact Fact }
-
-func (th kummerFirstFrobeniusReading) AsFact() Fact { return th.fact }
-
-func (th kummerFirstFrobeniusThm) Read(instance any) kummerFirstFrobeniusReading {
-	return kummerFirstFrobeniusReading{fact: Read(th.entry, instance)}
-}
-
-func (th kummerFirstFrobeniusReading) At[Type0 TypePhantom](n Typed[Nat], Φ Typed[Fun2[Set[Prod[Set[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]], Fun[Prod[Nat, Fun[Nat, Prod[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]], MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]]]], Type0]]], Prod[Set[Type0], Set[Type0]], Bool]], ψ Typed[Fun2[Set[Prod[Set[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]], Fun[Prod[Nat, Fun[Nat, Prod[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]], MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]]]], Type0]]], Prod[Prod[Set[Type0], Set[Type0]], Type0], Bool]], p Typed[Permutation[Type0]], γ Typed[Set[Prod[Set[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]], Fun[Prod[Nat, Fun[Nat, Prod[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]], MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]]]], Type0]]]]) Fact {
-	return th.fact.At(n, Φ, ψ, p, γ)
-}
-
-type kummerFirstTransitionThm struct{ entry *registry.ProofEntry }
-
-func (th kummerFirstTransitionThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th kummerFirstTransitionThm) DepName() string { return th.entry.Name }
-
-func (th kummerFirstTransitionThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th kummerFirstTransitionThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th kummerFirstTransitionThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], n, l Typed[Nat], Φ Typed[Fun2[Set[Prod[Set[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]], Fun[Prod[Nat, Fun[Nat, Prod[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]], MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]]]], Type0]]], Prod[Set[Type0], Set[Type0]], Bool]], ψ Typed[Fun3[Nat, Set[Prod[Set[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]], Fun[Prod[Nat, Fun[Nat, Prod[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]], MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]]]], Type0]]], Prod[Prod[Set[Type0], Set[Type0]], Type0], Bool]], γ Typed[Set[Prod[Set[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]], Fun[Prod[Nat, Fun[Nat, Prod[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]], MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]]]], Type0]]]]) Fact {
-	return th.Inst[Type0]().At(X, n, l, Φ, ψ, γ)
-}
-
-type kummerFirstTransitionReading struct{ fact Fact }
-
-func (th kummerFirstTransitionReading) AsFact() Fact { return th.fact }
-
-func (th kummerFirstTransitionThm) Read(instance any) kummerFirstTransitionReading {
-	return kummerFirstTransitionReading{fact: Read(th.entry, instance)}
-}
-
-func (th kummerFirstTransitionReading) At[Type0 TypePhantom](n, l Typed[Nat], Φ Typed[Fun2[Set[Prod[Set[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]], Fun[Prod[Nat, Fun[Nat, Prod[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]], MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]]]], Type0]]], Prod[Set[Type0], Set[Type0]], Bool]], ψ Typed[Fun3[Nat, Set[Prod[Set[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]], Fun[Prod[Nat, Fun[Nat, Prod[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]], MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]]]], Type0]]], Prod[Prod[Set[Type0], Set[Type0]], Type0], Bool]], γ Typed[Set[Prod[Set[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]], Fun[Prod[Nat, Fun[Nat, Prod[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]], MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]]]], Type0]]]]) Fact {
-	return th.fact.At(n, l, Φ, ψ, γ)
-}
-
-type kummerIdentificationThm struct{ entry *registry.ProofEntry }
-
-func (th kummerIdentificationThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th kummerIdentificationThm) DepName() string { return th.entry.Name }
-
-func (th kummerIdentificationThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th kummerIdentificationThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th kummerIdentificationThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], n Typed[Nat], Φ Typed[Fun2[Set[Prod[Set[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]], Fun[Prod[Nat, Fun[Nat, Prod[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]], MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]]]], Type0]]], Prod[Set[Type0], Set[Type0]], Bool]]) Fact {
-	return th.Inst[Type0]().At(X, n, Φ)
-}
-
-type kummerIdentificationReading struct{ fact Fact }
-
-func (th kummerIdentificationReading) AsFact() Fact { return th.fact }
-
-func (th kummerIdentificationThm) Read(instance any) kummerIdentificationReading {
-	return kummerIdentificationReading{fact: Read(th.entry, instance)}
-}
-
-func (th kummerIdentificationReading) At[Type0 TypePhantom](n Typed[Nat], Φ Typed[Fun2[Set[Prod[Set[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]], Fun[Prod[Nat, Fun[Nat, Prod[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]], MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]]]], Type0]]], Prod[Set[Type0], Set[Type0]], Bool]]) Fact {
-	return th.fact.At(n, Φ)
-}
-
 type primePowerPrimeToCharacteristicThm struct{ entry *registry.ProofEntry }
 
 func (th primePowerPrimeToCharacteristicThm) Entry() *registry.ProofEntry { return th.entry }
@@ -410,90 +272,6 @@ func (th rationalUnitsFirstVanishingReading) At[Type0 TypePhantom](U Typed[Prod[
 	return th.fact.At(U)
 }
 
-type rootsOfUnityCechTorsionThm struct{ entry *registry.ProofEntry }
-
-func (th rootsOfUnityCechTorsionThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th rootsOfUnityCechTorsionThm) DepName() string { return th.entry.Name }
-
-func (th rootsOfUnityCechTorsionThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th rootsOfUnityCechTorsionThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th rootsOfUnityCechTorsionThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], n Typed[Nat], γ Typed[Set[Prod[Set[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]], Fun[Prod[Nat, Fun[Nat, Prod[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]], MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]]]], Type0]]]]) Fact {
-	return th.Inst[Type0]().At(X, n, γ)
-}
-
-type rootsOfUnityCechTorsionReading struct{ fact Fact }
-
-func (th rootsOfUnityCechTorsionReading) AsFact() Fact { return th.fact }
-
-func (th rootsOfUnityCechTorsionThm) Read(instance any) rootsOfUnityCechTorsionReading {
-	return rootsOfUnityCechTorsionReading{fact: Read(th.entry, instance)}
-}
-
-func (th rootsOfUnityCechTorsionReading) At[Type0 TypePhantom](n Typed[Nat], γ Typed[Set[Prod[Set[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]], Fun[Prod[Nat, Fun[Nat, Prod[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]], MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]]]], Type0]]]]) Fact {
-	return th.fact.At(n, γ)
-}
-
-type rootsOfUnityCechTowerThm struct{ entry *registry.ProofEntry }
-
-func (th rootsOfUnityCechTowerThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th rootsOfUnityCechTowerThm) DepName() string { return th.entry.Name }
-
-func (th rootsOfUnityCechTowerThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th rootsOfUnityCechTowerThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th rootsOfUnityCechTowerThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], l Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(X, l)
-}
-
-type rootsOfUnityCechTowerReading struct{ fact Fact }
-
-func (th rootsOfUnityCechTowerReading) AsFact() Fact { return th.fact }
-
-func (th rootsOfUnityCechTowerThm) Read(instance any) rootsOfUnityCechTowerReading {
-	return rootsOfUnityCechTowerReading{fact: Read(th.entry, instance)}
-}
-
-func (th rootsOfUnityCechTowerReading) At(l Typed[Nat]) Fact {
-	return th.fact.At(l)
-}
-
-type rootsOfUnityFirstInclusionThm struct{ entry *registry.ProofEntry }
-
-func (th rootsOfUnityFirstInclusionThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th rootsOfUnityFirstInclusionThm) DepName() string { return th.entry.Name }
-
-func (th rootsOfUnityFirstInclusionThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th rootsOfUnityFirstInclusionThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th rootsOfUnityFirstInclusionThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], n Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(X, n)
-}
-
-type rootsOfUnityFirstInclusionReading struct{ fact Fact }
-
-func (th rootsOfUnityFirstInclusionReading) AsFact() Fact { return th.fact }
-
-func (th rootsOfUnityFirstInclusionThm) Read(instance any) rootsOfUnityFirstInclusionReading {
-	return rootsOfUnityFirstInclusionReading{fact: Read(th.entry, instance)}
-}
-
-func (th rootsOfUnityFirstInclusionReading) At(n Typed[Nat]) Fact {
-	return th.fact.At(n)
-}
-
 type rootsOfUnityPowerInThm struct{ entry *registry.ProofEntry }
 
 func (th rootsOfUnityPowerInThm) Entry() *registry.ProofEntry { return th.entry }
@@ -508,116 +286,4 @@ func (th rootsOfUnityPowerInThm) Inst[Type0 TypePhantom]() Fact {
 
 func (th rootsOfUnityPowerInThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], U Typed[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]]], n, l Typed[Nat], u Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(F, U, n, l, u)
-}
-
-type rootsOfUnityPowerSheafMapThm struct{ entry *registry.ProofEntry }
-
-func (th rootsOfUnityPowerSheafMapThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th rootsOfUnityPowerSheafMapThm) DepName() string { return th.entry.Name }
-
-func (th rootsOfUnityPowerSheafMapThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th rootsOfUnityPowerSheafMapThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th rootsOfUnityPowerSheafMapThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], n, l Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(X, n, l)
-}
-
-type rootsOfUnityPowerSheafMapReading struct{ fact Fact }
-
-func (th rootsOfUnityPowerSheafMapReading) AsFact() Fact { return th.fact }
-
-func (th rootsOfUnityPowerSheafMapThm) Read(instance any) rootsOfUnityPowerSheafMapReading {
-	return rootsOfUnityPowerSheafMapReading{fact: Read(th.entry, instance)}
-}
-
-func (th rootsOfUnityPowerSheafMapReading) At(n, l Typed[Nat]) Fact {
-	return th.fact.At(n, l)
-}
-
-type rootsOfUnityTransportInclusionThm struct{ entry *registry.ProofEntry }
-
-func (th rootsOfUnityTransportInclusionThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th rootsOfUnityTransportInclusionThm) DepName() string { return th.entry.Name }
-
-func (th rootsOfUnityTransportInclusionThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th rootsOfUnityTransportInclusionThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th rootsOfUnityTransportInclusionThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], n Typed[Nat], p Typed[Permutation[Type0]], γ Typed[Set[Prod[Set[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]], Fun[Prod[Nat, Fun[Nat, Prod[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]], MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]]]], Type0]]]]) Fact {
-	return th.Inst[Type0]().At(X, n, p, γ)
-}
-
-type rootsOfUnityTransportInclusionReading struct{ fact Fact }
-
-func (th rootsOfUnityTransportInclusionReading) AsFact() Fact { return th.fact }
-
-func (th rootsOfUnityTransportInclusionThm) Read(instance any) rootsOfUnityTransportInclusionReading {
-	return rootsOfUnityTransportInclusionReading{fact: Read(th.entry, instance)}
-}
-
-func (th rootsOfUnityTransportInclusionReading) At[Type0 TypePhantom](n Typed[Nat], p Typed[Permutation[Type0]], γ Typed[Set[Prod[Set[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]], Fun[Prod[Nat, Fun[Nat, Prod[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]], MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]]]], Type0]]]]) Fact {
-	return th.fact.At(n, p, γ)
-}
-
-type rootsOfUnityTransportPowerThm struct{ entry *registry.ProofEntry }
-
-func (th rootsOfUnityTransportPowerThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th rootsOfUnityTransportPowerThm) DepName() string { return th.entry.Name }
-
-func (th rootsOfUnityTransportPowerThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th rootsOfUnityTransportPowerThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th rootsOfUnityTransportPowerThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], n, l Typed[Nat], p Typed[Permutation[Type0]], γ Typed[Set[Prod[Set[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]], Fun[Prod[Nat, Fun[Nat, Prod[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]], MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]]]], Type0]]]]) Fact {
-	return th.Inst[Type0]().At(X, n, l, p, γ)
-}
-
-type rootsOfUnityTransportPowerReading struct{ fact Fact }
-
-func (th rootsOfUnityTransportPowerReading) AsFact() Fact { return th.fact }
-
-func (th rootsOfUnityTransportPowerThm) Read(instance any) rootsOfUnityTransportPowerReading {
-	return rootsOfUnityTransportPowerReading{fact: Read(th.entry, instance)}
-}
-
-func (th rootsOfUnityTransportPowerReading) At[Type0 TypePhantom](n, l Typed[Nat], p Typed[Permutation[Type0]], γ Typed[Set[Prod[Set[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]], Fun[Prod[Nat, Fun[Nat, Prod[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]], MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]]]], Type0]]]]) Fact {
-	return th.fact.At(n, l, p, γ)
-}
-
-type unitsFirstPowerThm struct{ entry *registry.ProofEntry }
-
-func (th unitsFirstPowerThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th unitsFirstPowerThm) DepName() string { return th.entry.Name }
-
-func (th unitsFirstPowerThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th unitsFirstPowerThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th unitsFirstPowerThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], n Typed[Nat], γ Typed[Set[Prod[Set[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]], Fun[Prod[Nat, Fun[Nat, Prod[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]], MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]]]], Type0]]]]) Fact {
-	return th.Inst[Type0]().At(X, n, γ)
-}
-
-type unitsFirstPowerReading struct{ fact Fact }
-
-func (th unitsFirstPowerReading) AsFact() Fact { return th.fact }
-
-func (th unitsFirstPowerThm) Read(instance any) unitsFirstPowerReading {
-	return unitsFirstPowerReading{fact: Read(th.entry, instance)}
-}
-
-func (th unitsFirstPowerReading) At[Type0 TypePhantom](n Typed[Nat], γ Typed[Set[Prod[Set[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]], Fun[Prod[Nat, Fun[Nat, Prod[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]], MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]]]], Type0]]]]) Fact {
-	return th.fact.At(n, γ)
 }

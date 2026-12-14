@@ -97,6 +97,8 @@
 package sets
 
 import (
+	_ "github.com/euc-ai/xugo/library/proofs/sets/representative_host"
+
 	_ "github.com/euc-ai/xugo/library/proofs/sets/boolean_function/boolean_degree"
 	_ "github.com/euc-ai/xugo/library/proofs/sets/boolean_function/boolean_function"
 	_ "github.com/euc-ai/xugo/library/proofs/sets/boolean_function/sensitivity"

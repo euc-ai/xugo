@@ -44,9 +44,13 @@ is the fundamental group of the space at the point.
 |---|---|
 | `SingularSimplicesMember` | `σ ∈ singular_simplices(T, n) ⇔ continuous_map(subtopology(euclidean_topology(n + 1), euclidean_simplex(n)), T, σ) ∧ normalize_on(euclidean_simplex(n), junk, σ) = σ`: a singular simplex is a map continuous on Δⁿ and normalized off it |
 | `SingularPrecompose` | g continuous from ℝᵐ⁺¹ to ℝᵖ⁺¹ and carrying Δᵐ into Δᵖ, σ a singular p-simplex ⇒ `normalize_on(euclidean_simplex(m), junk, σ ∘ g) ∈ singular_simplices(T, m)` |
+| `SingularFace` | `singular_set(T).d(n + 1, i, σ) = normalize_on(euclidean_simplex(n), junk, σ ∘ euclidean_coface(i))`: the i-th face of an (n + 1)-simplex read through the i-th coface, normalized off Δⁿ |
+| `SingularFacePlusTwo` | `singular_set(T).d(n + 2, i, σ) = normalize_on(euclidean_simplex(n + 1), junk, σ ∘ euclidean_coface(i))`: the same reading at an (n + 2)-simplex |
 | `InnerNormalizationUnseen` | g carrying Δᵐ into Δᵖ ⇒ `normalize_on(euclidean_simplex(m), junk, normalize_on(euclidean_simplex(p), junk, σ ∘ f) ∘ g) = normalize_on(euclidean_simplex(m), junk, σ ∘ f ∘ g)` |
 | `SingularSimplicialSet` | `simplicial_set(singular_set(T))` |
-| `SingularMapSimplicial` | `continuous_map(T, S, f) ⇒ simplicial_map(singular_set(T), singular_set(S), singular_map(f))` — card |
+| `SingularMapSimplicial` | `continuous_map(T, S, f) ⇒ simplicial_map(singular_set(T), singular_set(S), singular_map(f))` |
+| `SingularMapFace` | `singular_map(f, k, singular_set(T).d(k + 1, i, σ)) = singular_set(S).d(k + 1, i, singular_map(f, k + 1, σ))`: postcomposition commutes with faces, for any map |
+| `SingularMapDegeneracy` | `i ≤ k ⇒ singular_map(f, k + 1, singular_set(T).s(k, i, σ)) = singular_set(S).s(k, i, singular_map(f, k, σ))`: postcomposition commutes with degeneracies, for any map |
 | `SingularMapIdentity` | `σ ∈ singular_simplices(T, n) ⇒ singular_map(identity_map, n, σ) = σ` |
 | `SingularMapCompose` | `singular_map(g ∘ f, n, σ) = singular_map(g, n, singular_map(f, n, σ))` — card |
 | `SubspaceSingularSimplices` | `singular_simplices(subtopology(T, u), n) = {σ \| σ ∈ singular_simplices(T, n) ∧ image(σ, euclidean_simplex(n)) ⊆ u}` |
@@ -61,6 +65,7 @@ is the fundamental group of the space at the point.
 | member | statement |
 |---|---|
 | `SingularSetSubSimplicial` | `simplicial_subset(singular_set(T), singular_set(T))`: the singular set is a simplicial subset of itself, the form in which the local cochains take a set of simplices |
+| `SingularSubsetSimplicial` | `simplicial_subset(singular_set(T), K) ⇒ simplicial_set(K)`: a simplicial subset of the singular set is a simplicial set |
 
 Framework mechanics (family manifest, shared CNF cache, replay) are
 family.go's header and the constitution's.

@@ -759,6 +759,68 @@ func TestApplyClose_HeadConcludesAConjunction(t *testing.T) {
 	}
 }
 
+// A conjunct of the conclusion that is itself a law is read through to
+// its own conclusion: the conditioning stage fixes a goal's ∀-binders
+// and moves its antecedents into the context, so the goal such a
+// conjunct meets is an instance of what the conjunct concludes, with
+// the conjunct's antecedents beside the head's for the context to
+// supply. The head is brought down whole, its conclusion split until
+// the conjunct is resident, and the conjunct applied as a resident law
+// is.
+func TestApplyClose_HeadConcludesAConjunctionOfLaws(t *testing.T) {
+	closes := func(goalText string, strips int) (bool, string, *GoalStackNode) {
+		t.Helper()
+		res := dsl.ParsePropTextInScope(goalText, lawScope())
+		require.Empty(t, res.Errors, "%s: %v", goalText, res.Errors)
+		sec := NewScript(makeStepTestEnv()).Section(res.Prop)
+		for range strips {
+			sec.Do(StripImp())
+		}
+		var claims []*GoalStackNode
+		closed, miss := applyClose(sec, &claims, nil, newRungOpts(t.Context(), antecedentApplies))
+		return closed, miss, sec
+	}
+	const guarded = "(∀n:num. H(n) ⇒ (P(n) ⇒ K(n)) ∧ S)"
+	for name, row := range map[string]struct {
+		goal   string
+		strips int
+	}{
+		"a guarded conjunct": {guarded + " ⇒ H(0) ⇒ P(0) ⇒ K(0)", 3},
+		"a ∀-law conjunct, the head pinned by its antecedent": {"(∀n:num. H(n) ⇒ S ∧ (∀m:num. P(m) ⇒ K(f(m)))) ⇒ H(0) ⇒ P(1) ⇒ K(f(1))", 3},
+		"guarded conjuncts under a second ∀":                  {"(∀n:num. H(n) ⇒ ∀m:num. (P(m) ⇒ K(m)) ∧ (H(m) ⇒ P(n))) ⇒ H(0) ⇒ P(1) ⇒ K(1)", 3},
+		"the second of them, pinned by the context":           {"(∀n:num. H(n) ⇒ ∀m:num. (P(m) ⇒ K(m)) ∧ (H(m) ⇒ P(n))) ⇒ H(0) ⇒ P(0)", 2},
+		"the conjunct whole, the goal with its guard":         {guarded + " ⇒ H(0) ⇒ (P(0) ⇒ K(0))", 2},
+	} {
+		closed, miss, sec := closes(row.goal, row.strips)
+		require.True(t, closed, "%s: %s", name, miss)
+		require.True(t, sec.Proved(), name)
+	}
+
+	closed, miss, _ := closes(guarded+" ⇒ H(0) ⇒ K(0)", 2)
+	require.False(t, closed, "the conjunct's own antecedent is not held")
+	require.Contains(t, miss, "is not in the context", "the miss names the antecedent the context lacks")
+	closed, _, _ = closes(guarded+" ⇒ P(0) ⇒ K(0)", 2)
+	require.False(t, closed, "the head's antecedent is not held")
+
+	// The same law as a NAMED premise: its stated form is installed on
+	// the fire and the conjunct read through on the instance.
+	lemma := core.TestThm(parseForLaw(t, "∀n:num. H(n) ⇒ (P(n) ⇒ K(n)) ∧ S"))
+	res := dsl.ParsePropTextInScope("H(0) ⇒ P(0) ⇒ K(0)", lawScope())
+	require.Empty(t, res.Errors)
+	sec := NewScript(makeStepTestEnv()).Section(res.Prop)
+	sec.Do(StripImp())
+	sec.Do(StripImp())
+	leaves := sec.UnsolvedLeaves()
+	require.Len(t, leaves, 1)
+	var claims []*GoalStackNode
+	ok, miss := applyStatedHead(&claims, leaves[0], applyHead{stated: lemma, describe: "the law"}, newRungOpts(t.Context(), antecedentApplies))
+	require.True(t, ok, "a named premise one of whose conjuncts is a law: %s", miss)
+	for _, l := range sec.UnsolvedLeaves() {
+		require.True(t, l.Goal.NumHyps() == 0 && l.Goal.Conclusion().AlphaEquals(lemma.Conclusion()),
+			"only the premise's own claim is left open")
+	}
+}
+
 // parseForLaw parses a closed statement over lawScope's predicates,
 // ∀-closed over them as a named premise's statement is.
 func parseForLaw(t *testing.T, text string) core.Term {

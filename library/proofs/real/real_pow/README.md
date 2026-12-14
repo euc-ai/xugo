@@ -99,6 +99,7 @@ Public member map:
 | `PowAdd` | $x^{m+n} = x^m \cdot x^n$ |
 | `PowPow` | $(x^m)^n = x^{m \cdot n}$ |
 | `MulPowDistrib` | (x·y)ⁿ = xⁿ · yⁿ |
+| `NegOnePowMulSelf` | (−&1)ⁿ · (−&1)ⁿ = &1 |
 | `InvPow` | (x⁻¹)ⁿ = (xⁿ)⁻¹ |
 | `DivPow` | (x/y)ⁿ = xⁿ / yⁿ |
 | `PowNonneg` | &0 ≤ x ⇒ &0 ≤ xⁿ |

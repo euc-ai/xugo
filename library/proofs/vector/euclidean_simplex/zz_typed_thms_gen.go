@@ -14,6 +14,78 @@ import (
 	"github.com/euc-ai/xugo/prover/proof"
 )
 
+type affineCoordinatesDefThm struct{ entry *registry.ProofEntry }
+
+func (th affineCoordinatesDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th affineCoordinatesDefThm) DepName() string { return th.entry.Name }
+
+func (th affineCoordinatesDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th affineCoordinatesDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th affineCoordinatesDefThm) At(k Typed[Nat], x Typed[Fun[Nat, Real]], i Typed[Nat]) Fact {
+	return At(th.entry, k, x, i)
+}
+
+type affineCoordinatesFaceThm struct{ entry *registry.ProofEntry }
+
+func (th affineCoordinatesFaceThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th affineCoordinatesFaceThm) DepName() string { return th.entry.Name }
+
+func (th affineCoordinatesFaceThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th affineCoordinatesFaceThm) At(k, j Typed[Nat]) Fact {
+	return At(th.entry, k, j)
+}
+
+type affineCoordinatesFaceReading struct{ fact Fact }
+
+func (th affineCoordinatesFaceReading) AsFact() Fact { return th.fact }
+
+func (th affineCoordinatesFaceThm) Read(instance any) affineCoordinatesFaceReading {
+	return affineCoordinatesFaceReading{fact: Read(th.entry, instance)}
+}
+
+type affineCoordinatesFirstFaceThm struct{ entry *registry.ProofEntry }
+
+func (th affineCoordinatesFirstFaceThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th affineCoordinatesFirstFaceThm) DepName() string { return th.entry.Name }
+
+func (th affineCoordinatesFirstFaceThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th affineCoordinatesFirstFaceThm) At(k Typed[Nat]) Fact {
+	return At(th.entry, k)
+}
+
+type affineCoordinatesPrependThm struct{ entry *registry.ProofEntry }
+
+func (th affineCoordinatesPrependThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th affineCoordinatesPrependThm) DepName() string { return th.entry.Name }
+
+func (th affineCoordinatesPrependThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th affineCoordinatesPrependThm) At[DimK DimPhantom](y *Inhabited[Real, DimK]) proof.PremiseGroup {
+	return GroupPremises(y, At(th.entry, proof.SameDimension(y.Dim()), y))
+}
+
+type affineCoordinatesSmoothThm struct{ entry *registry.ProofEntry }
+
+func (th affineCoordinatesSmoothThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th affineCoordinatesSmoothThm) DepName() string { return th.entry.Name }
+
+func (th affineCoordinatesSmoothThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th affineCoordinatesSmoothThm) At(m Typed[Nat]) Fact {
+	return At(th.entry, m)
+}
+
 type codegeneracyCodegeneracyThm struct{ entry *registry.ProofEntry }
 
 func (th codegeneracyCodegeneracyThm) Entry() *registry.ProofEntry { return th.entry }
@@ -138,6 +210,78 @@ func (th codegeneracySimplexReading) At(t Typed[Fun[Nat, Real]]) Fact {
 	return th.fact.At(t)
 }
 
+type codegeneracySumThm struct{ entry *registry.ProofEntry }
+
+func (th codegeneracySumThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th codegeneracySumThm) DepName() string { return th.entry.Name }
+
+func (th codegeneracySumThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th codegeneracySumThm) At(i Typed[Nat], t Typed[Fun[Nat, Real]], n Typed[Nat]) Fact {
+	return At(th.entry, i, t, n)
+}
+
+type codegeneracySumReading struct{ fact Fact }
+
+func (th codegeneracySumReading) AsFact() Fact { return th.fact }
+
+func (th codegeneracySumThm) Read(instance any) codegeneracySumReading {
+	return codegeneracySumReading{fact: Read(th.entry, instance)}
+}
+
+func (th codegeneracySumReading) At(t Typed[Fun[Nat, Real]]) Fact {
+	return th.fact.At(t)
+}
+
+type codegeneracySumBelowThm struct{ entry *registry.ProofEntry }
+
+func (th codegeneracySumBelowThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th codegeneracySumBelowThm) DepName() string { return th.entry.Name }
+
+func (th codegeneracySumBelowThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th codegeneracySumBelowThm) At(i Typed[Nat], t Typed[Fun[Nat, Real]], p Typed[Nat]) Fact {
+	return At(th.entry, i, t, p)
+}
+
+type codegeneracySumBelowReading struct{ fact Fact }
+
+func (th codegeneracySumBelowReading) AsFact() Fact { return th.fact }
+
+func (th codegeneracySumBelowThm) Read(instance any) codegeneracySumBelowReading {
+	return codegeneracySumBelowReading{fact: Read(th.entry, instance)}
+}
+
+func (th codegeneracySumBelowReading) At(t Typed[Fun[Nat, Real]]) Fact {
+	return th.fact.At(t)
+}
+
+type codegeneracyVecThm struct{ entry *registry.ProofEntry }
+
+func (th codegeneracyVecThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th codegeneracyVecThm) DepName() string { return th.entry.Name }
+
+func (th codegeneracyVecThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th codegeneracyVecThm) At(n, i Typed[Nat], t Typed[Fun[Nat, Real]]) Fact {
+	return At(th.entry, n, i, t)
+}
+
+type codegeneracyVecReading struct{ fact Fact }
+
+func (th codegeneracyVecReading) AsFact() Fact { return th.fact }
+
+func (th codegeneracyVecThm) Read(instance any) codegeneracyVecReading {
+	return codegeneracyVecReading{fact: Read(th.entry, instance)}
+}
+
+func (th codegeneracyVecReading) At(t Typed[Fun[Nat, Real]]) Fact {
+	return th.fact.At(t)
+}
+
 type cofaceCofaceThm struct{ entry *registry.ProofEntry }
 
 func (th cofaceCofaceThm) Entry() *registry.ProofEntry { return th.entry }
@@ -210,6 +354,114 @@ func (th cofaceSimplexThm) At(n, i Typed[Nat], t Typed[Fun[Nat, Real]]) Fact {
 	return At(th.entry, n, i, t)
 }
 
+type cofaceSmoothThm struct{ entry *registry.ProofEntry }
+
+func (th cofaceSmoothThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cofaceSmoothThm) DepName() string { return th.entry.Name }
+
+func (th cofaceSmoothThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cofaceSmoothThm) At(k, j Typed[Nat]) Fact {
+	return At(th.entry, k, j)
+}
+
+type cofaceSumThm struct{ entry *registry.ProofEntry }
+
+func (th cofaceSumThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cofaceSumThm) DepName() string { return th.entry.Name }
+
+func (th cofaceSumThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cofaceSumThm) At(i Typed[Nat], t Typed[Fun[Nat, Real]], n Typed[Nat]) Fact {
+	return At(th.entry, i, t, n)
+}
+
+type cofaceSumReading struct{ fact Fact }
+
+func (th cofaceSumReading) AsFact() Fact { return th.fact }
+
+func (th cofaceSumThm) Read(instance any) cofaceSumReading {
+	return cofaceSumReading{fact: Read(th.entry, instance)}
+}
+
+func (th cofaceSumReading) At(t Typed[Fun[Nat, Real]]) Fact {
+	return th.fact.At(t)
+}
+
+type cofaceSumBelowThm struct{ entry *registry.ProofEntry }
+
+func (th cofaceSumBelowThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cofaceSumBelowThm) DepName() string { return th.entry.Name }
+
+func (th cofaceSumBelowThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cofaceSumBelowThm) At(i Typed[Nat], t Typed[Fun[Nat, Real]], p Typed[Nat]) Fact {
+	return At(th.entry, i, t, p)
+}
+
+type cofaceSumBelowReading struct{ fact Fact }
+
+func (th cofaceSumBelowReading) AsFact() Fact { return th.fact }
+
+func (th cofaceSumBelowThm) Read(instance any) cofaceSumBelowReading {
+	return cofaceSumBelowReading{fact: Read(th.entry, instance)}
+}
+
+func (th cofaceSumBelowReading) At(t Typed[Fun[Nat, Real]]) Fact {
+	return th.fact.At(t)
+}
+
+type cofaceVecThm struct{ entry *registry.ProofEntry }
+
+func (th cofaceVecThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cofaceVecThm) DepName() string { return th.entry.Name }
+
+func (th cofaceVecThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cofaceVecThm) At(n, i Typed[Nat], t Typed[Fun[Nat, Real]]) Fact {
+	return At(th.entry, n, i, t)
+}
+
+type coneBaseInSimplexThm struct{ entry *registry.ProofEntry }
+
+func (th coneBaseInSimplexThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th coneBaseInSimplexThm) DepName() string { return th.entry.Name }
+
+func (th coneBaseInSimplexThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th coneBaseInSimplexThm) At(k Typed[Nat], t Typed[Fun[Nat, Real]]) Fact {
+	return At(th.entry, k, t)
+}
+
+type coneContinuousThm struct{ entry *registry.ProofEntry }
+
+func (th coneContinuousThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th coneContinuousThm) DepName() string { return th.entry.Name }
+
+func (th coneContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th coneContinuousThm) At(n, k Typed[Nat], C Typed[Set[Fun[Nat, Real]]], a Typed[Fun[Nat, Real]], F Typed[Fun2[Fun[Nat, Real], Nat, Real]]) Fact {
+	return At(th.entry, n, k, C, a, F)
+}
+
+type coneContinuousReading struct{ fact Fact }
+
+func (th coneContinuousReading) AsFact() Fact { return th.fact }
+
+func (th coneContinuousThm) Read(instance any) coneContinuousReading {
+	return coneContinuousReading{fact: Read(th.entry, instance)}
+}
+
+func (th coneContinuousReading) At(n, k Typed[Nat], a *Member[Fun[Nat, Real], on.Any], F Typed[Fun2[Fun[Nat, Real], Nat, Real]]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(n, k, a, F), a)
+}
+
 type euclideanCodegeneracyDefThm struct{ entry *registry.ProofEntry }
 
 func (th euclideanCodegeneracyDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -270,6 +522,18 @@ func (th hornRetractionThm) At(n, k Typed[Nat]) Fact {
 	return At(th.entry, n, k)
 }
 
+type partialSumLinearThm struct{ entry *registry.ProofEntry }
+
+func (th partialSumLinearThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th partialSumLinearThm) DepName() string { return th.entry.Name }
+
+func (th partialSumLinearThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th partialSumLinearThm) At(p Typed[Nat]) Fact {
+	return At(th.entry, p)
+}
+
 type simplexCompactThm struct{ entry *registry.ProofEntry }
 
 func (th simplexCompactThm) Entry() *registry.ProofEntry { return th.entry }
@@ -294,6 +558,30 @@ func (th simplexConvexThm) At(n Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
+type simplexPartialSumThm struct{ entry *registry.ProofEntry }
+
+func (th simplexPartialSumThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th simplexPartialSumThm) DepName() string { return th.entry.Name }
+
+func (th simplexPartialSumThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th simplexPartialSumThm) At(n, p Typed[Nat], t Typed[Fun[Nat, Real]]) Fact {
+	return At(th.entry, n, p, t)
+}
+
+type simplexReadingThm struct{ entry *registry.ProofEntry }
+
+func (th simplexReadingThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th simplexReadingThm) DepName() string { return th.entry.Name }
+
+func (th simplexReadingThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th simplexReadingThm) At[DimM DimPhantom](x *Vec[Real, DimM]) Fact {
+	return At(th.entry, proof.SameDimension(x.Dim()), x)
+}
+
 type simplexSpaceThm struct{ entry *registry.ProofEntry }
 
 func (th simplexSpaceThm) Entry() *registry.ProofEntry { return th.entry }
@@ -306,6 +594,22 @@ func (th simplexSpaceThm) At(n Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
+type simplexSquashQuotientThm struct{ entry *registry.ProofEntry }
+
+func (th simplexSquashQuotientThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th simplexSquashQuotientThm) DepName() string { return th.entry.Name }
+
+func (th simplexSquashQuotientThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th simplexSquashQuotientThm) InstanceOf(proof.AnyStructure, on.Any) {}
+
+func (th simplexSquashQuotientThm) InstanceOf2(proof.AnyStructure, on.Any, on.Any) {}
+
+func (th simplexSquashQuotientThm) At(k Typed[Nat]) Fact {
+	return At(th.entry, k)
+}
+
 type simplexZeroPointThm struct{ entry *registry.ProofEntry }
 
 func (th simplexZeroPointThm) Entry() *registry.ProofEntry { return th.entry }
@@ -314,86 +618,22 @@ func (th simplexZeroPointThm) DepName() string { return th.entry.Name }
 
 func (th simplexZeroPointThm) AsFact() Fact { return proof.NamedFact(th) }
 
-type codegeneracySumThm struct{ entry *registry.ProofEntry }
+type vertexInSimplexThm struct{ entry *registry.ProofEntry }
 
-func (th codegeneracySumThm) Entry() *registry.ProofEntry { return th.entry }
+func (th vertexInSimplexThm) Entry() *registry.ProofEntry { return th.entry }
 
-func (th codegeneracySumThm) DepName() string { return th.entry.Name }
+func (th vertexInSimplexThm) DepName() string { return th.entry.Name }
 
-func (th codegeneracySumThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th vertexInSimplexThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th codegeneracySumThm) At(i Typed[Nat], t Typed[Fun[Nat, Real]], n Typed[Nat]) Fact {
-	return At(th.entry, i, t, n)
+func (th vertexInSimplexThm) At(n, i Typed[Nat]) Fact {
+	return At(th.entry, n, i)
 }
 
-type codegeneracySumReading struct{ fact Fact }
+type vertexInSimplexReading struct{ fact Fact }
 
-func (th codegeneracySumReading) AsFact() Fact { return th.fact }
+func (th vertexInSimplexReading) AsFact() Fact { return th.fact }
 
-func (th codegeneracySumThm) Read(instance any) codegeneracySumReading {
-	return codegeneracySumReading{fact: Read(th.entry, instance)}
-}
-
-func (th codegeneracySumReading) At(t Typed[Fun[Nat, Real]]) Fact {
-	return th.fact.At(t)
-}
-
-type codegeneracyVecThm struct{ entry *registry.ProofEntry }
-
-func (th codegeneracyVecThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th codegeneracyVecThm) DepName() string { return th.entry.Name }
-
-func (th codegeneracyVecThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th codegeneracyVecThm) At(n, i Typed[Nat], t Typed[Fun[Nat, Real]]) Fact {
-	return At(th.entry, n, i, t)
-}
-
-type codegeneracyVecReading struct{ fact Fact }
-
-func (th codegeneracyVecReading) AsFact() Fact { return th.fact }
-
-func (th codegeneracyVecThm) Read(instance any) codegeneracyVecReading {
-	return codegeneracyVecReading{fact: Read(th.entry, instance)}
-}
-
-func (th codegeneracyVecReading) At(t Typed[Fun[Nat, Real]]) Fact {
-	return th.fact.At(t)
-}
-
-type cofaceSumThm struct{ entry *registry.ProofEntry }
-
-func (th cofaceSumThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th cofaceSumThm) DepName() string { return th.entry.Name }
-
-func (th cofaceSumThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th cofaceSumThm) At(i Typed[Nat], t Typed[Fun[Nat, Real]], n Typed[Nat]) Fact {
-	return At(th.entry, i, t, n)
-}
-
-type cofaceSumReading struct{ fact Fact }
-
-func (th cofaceSumReading) AsFact() Fact { return th.fact }
-
-func (th cofaceSumThm) Read(instance any) cofaceSumReading {
-	return cofaceSumReading{fact: Read(th.entry, instance)}
-}
-
-func (th cofaceSumReading) At(t Typed[Fun[Nat, Real]]) Fact {
-	return th.fact.At(t)
-}
-
-type cofaceVecThm struct{ entry *registry.ProofEntry }
-
-func (th cofaceVecThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th cofaceVecThm) DepName() string { return th.entry.Name }
-
-func (th cofaceVecThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th cofaceVecThm) At(n, i Typed[Nat], t Typed[Fun[Nat, Real]]) Fact {
-	return At(th.entry, n, i, t)
+func (th vertexInSimplexThm) Read(instance any) vertexInSimplexReading {
+	return vertexInSimplexReading{fact: Read(th.entry, instance)}
 }

@@ -203,6 +203,37 @@ func (th supportHomeomorphismReading[Car0]) At[Type0, Type1, Type2 TypePhantom](
 	return th.fact.At(S, z, f, g)
 }
 
+type supportInsideCompactThm struct{ entry *registry.ProofEntry }
+
+func (th supportInsideCompactThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th supportInsideCompactThm) DepName() string { return th.entry.Name }
+
+func (th supportInsideCompactThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th supportInsideCompactThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th supportInsideCompactThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], z Typed[Type1], f Typed[Fun[Type0, Type1]], K Typed[Set[Type0]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, z, f, K)
+}
+
+type supportInsideCompactReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th supportInsideCompactReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th supportInsideCompactThm) Read[S interface {
+	proof.StructurePhantom
+	topological_space.IsTopologyStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) supportInsideCompactReading[Car0] {
+	return supportInsideCompactReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th supportInsideCompactReading[Car0]) At[Type0, Type1 TypePhantom](z Typed[Type1], f Typed[Fun[Type0, Type1]], K Typed[Set[Type0]]) Fact {
+	return th.fact.At(z, f, K)
+}
+
 type supportOutsideThm struct{ entry *registry.ProofEntry }
 
 func (th supportOutsideThm) Entry() *registry.ProofEntry { return th.entry }
@@ -233,21 +264,6 @@ func (th supportProductThm) Inst(bindA, bindB, bindC, bindD TypeBinding) Fact {
 
 func (th supportProductThm) At[Type0, Type1, Type2, Type3 TypePhantom](T Typed[Set[Set[Type0]]], z Typed[Type1], w Typed[Type2], v Typed[Type3], f Typed[Fun[Type0, Type1]], g Typed[Fun[Type0, Type2]], h Typed[Fun2[Type1, Type2, Type3]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2](), TypeBinder.BindD[Type3]()).At(T, z, w, v, f, g, h)
-}
-
-type supportProductReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th supportProductReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th supportProductThm) Read[S interface {
-	proof.StructurePhantom
-	topological_space.IsTopologyStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) supportProductReading[Car0] {
-	return supportProductReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th supportProductReading[Car0]) At[Type0, Type1, Type2, Type3 TypePhantom](z Typed[Type1], w Typed[Type2], v Typed[Type3], f Typed[Fun[Type0, Type1]], g Typed[Fun[Type0, Type2]], h Typed[Fun2[Type1, Type2, Type3]]) Fact {
-	return th.fact.At(z, w, v, f, g, h)
 }
 
 type supportPullbackThm struct{ entry *registry.ProofEntry }

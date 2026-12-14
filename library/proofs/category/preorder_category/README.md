@@ -11,7 +11,7 @@ preorder `≤` on `0 .. n` (`simplex_category.ordinal_category`).
 |---|---|
 | `PreorderCategoryDef` | `preorder_category(R, c)`: `category_from_hom` at `c`, the hom set from `x` to `y` holding `⊤` exactly when `R(x, y)` |
 | `PreorderCategory` | a preorder gives a category |
-| `PreorderCategoryThin` | two morphisms with the same ends are equal — card |
+| `PreorderCategoryThin` | two morphisms with the same ends are equal |
 
 The conventions every proof here follows are `library/proofs/README.md`;
 the rules are `library/chapter_constitution.md`.

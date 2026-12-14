@@ -66,6 +66,7 @@ var mathArguments = map[string][]int{
 	"Axiom":                   {0},
 	"BigOpAs":                 {0},
 	"Card":                    {0},
+	"Carrier":                 {0},
 	"Conjunct":                {0},
 	"FromResident":            {0},
 	"GroundHyp":               {0},

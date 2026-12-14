@@ -462,6 +462,34 @@ func (th matrixIdentityOverReading[Car0]) At(n Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
+type matrixMulAssociativeThm struct{ entry *registry.ProofEntry }
+
+func (th matrixMulAssociativeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th matrixMulAssociativeThm) DepName() string { return th.entry.Name }
+
+func (th matrixMulAssociativeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th matrixMulAssociativeThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th matrixMulAssociativeThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], k, n Typed[Nat], P, Q, T Typed[Fun2[Nat, Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(R, k, n, P, Q, T)
+}
+
+type matrixMulAssociativeReading struct{ fact Fact }
+
+func (th matrixMulAssociativeReading) AsFact() Fact { return th.fact }
+
+func (th matrixMulAssociativeThm) Read(instance any) matrixMulAssociativeReading {
+	return matrixMulAssociativeReading{fact: Read(th.entry, instance)}
+}
+
+func (th matrixMulAssociativeReading) At[Type0 TypePhantom](k, n Typed[Nat], P, Q, T Typed[Fun2[Nat, Nat, Type0]]) Fact {
+	return th.fact.At(k, n, P, Q, T)
+}
+
 type matrixMulDefThm struct{ entry *registry.ProofEntry }
 
 func (th matrixMulDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -1166,6 +1194,26 @@ func (th matrixWorksThm) Read(instance any) matrixWorksReading {
 
 func (th matrixWorksReading) At[Type0 TypePhantom, DimM DimPhantom](f Typed[Fun2[Fun[Nat, Type0], Nat, Type0]], x *Inhabited[Type0, DimM]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(proof.SameDimension(x.Dim()), f, x), x)
+}
+
+type orthogonalMatrixDefThm struct{ entry *registry.ProofEntry }
+
+func (th orthogonalMatrixDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th orthogonalMatrixDefThm) DepName() string { return th.entry.Name }
+
+func (th orthogonalMatrixDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th orthogonalMatrixDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th orthogonalMatrixDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th orthogonalMatrixDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n Typed[Nat], O Typed[Fun2[Nat, Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(R, n, O)
 }
 
 type replaceColumnMatrixOverThm struct{ entry *registry.ProofEntry }

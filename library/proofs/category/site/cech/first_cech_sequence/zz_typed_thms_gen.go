@@ -216,6 +216,34 @@ func (th cechFirstSequenceReading) At[Type0, Type1, Type2, Type3, Type4, Type5 T
 	return WithMembers(th.fact.At(R, F_, res_, F, res, F__, res__, i, p, U), U)
 }
 
+type cechFirstVanishingSectionsOntoThm struct{ entry *registry.ProofEntry }
+
+func (th cechFirstVanishingSectionsOntoThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cechFirstVanishingSectionsOntoThm) DepName() string { return th.entry.Name }
+
+func (th cechFirstVanishingSectionsOntoThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cechFirstVanishingSectionsOntoThm) Inst(bindB, bindA, bindM, bindD, bindE, bindH TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindA, bindM, bindD, bindE, bindH)
+}
+
+func (th cechFirstVanishingSectionsOntoThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], F_ Typed[Fun[Type1, ModuleOps[Type0, Type3]]], res_ Typed[Fun2[Type2, Type3, Type3]], F Typed[Fun[Type1, ModuleOps[Type0, Type4]]], res Typed[Fun2[Type2, Type4, Type4]], F__ Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res__ Typed[Fun2[Type2, Type5, Type5]], i Typed[Fun2[Type1, Type3, Type4]], p Typed[Fun2[Type1, Type4, Type5]], U Typed[Type1]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindD[Type3](), TypeBinder.BindE[Type4](), TypeBinder.BindH[Type5]()).At(R, C, J, F_, res_, F, res, F__, res__, i, p, U)
+}
+
+type cechFirstVanishingSectionsOntoReading struct{ fact Fact }
+
+func (th cechFirstVanishingSectionsOntoReading) AsFact() Fact { return th.fact }
+
+func (th cechFirstVanishingSectionsOntoThm) Read(instance any) cechFirstVanishingSectionsOntoReading {
+	return cechFirstVanishingSectionsOntoReading{fact: Read(th.entry, instance)}
+}
+
+func (th cechFirstVanishingSectionsOntoReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], F_ Typed[Fun[Type1, ModuleOps[Type0, Type3]]], res_ Typed[Fun2[Type2, Type3, Type3]], F Typed[Fun[Type1, ModuleOps[Type0, Type4]]], res Typed[Fun2[Type2, Type4, Type4]], F__ Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res__ Typed[Fun2[Type2, Type5, Type5]], i Typed[Fun2[Type1, Type3, Type4]], p Typed[Fun2[Type1, Type4, Type5]], U *Member[Type1, on.Any]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(R, F_, res_, F, res, F__, res__, i, p, U), U)
+}
+
 type cechLiftConnectingCocycleThm struct{ entry *registry.ProofEntry }
 
 func (th cechLiftConnectingCocycleThm) Entry() *registry.ProofEntry { return th.entry }
@@ -290,6 +318,34 @@ func (th siteConnectingMapDefThm) Inst(bindB, bindA, bindM, bindD, bindE, bindH 
 
 func (th siteConnectingMapDefThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], F_ Typed[Fun[Type1, ModuleOps[Type0, Type3]]], res_ Typed[Fun2[Type2, Type3, Type3]], F Typed[Fun[Type1, ModuleOps[Type0, Type4]]], res Typed[Fun2[Type2, Type4, Type4]], F__ Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res__ Typed[Fun2[Type2, Type5, Type5]], i Typed[Fun2[Type1, Type3, Type4]], p Typed[Fun2[Type1, Type4, Type5]], U Typed[Type1], s Typed[Type5]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindD[Type3](), TypeBinder.BindE[Type4](), TypeBinder.BindH[Type5]()).At(R, C, J, F_, res_, F, res, F__, res__, i, p, U, s)
+}
+
+type cechConnectingBoundaryLiftThm struct{ entry *registry.ProofEntry }
+
+func (th cechConnectingBoundaryLiftThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cechConnectingBoundaryLiftThm) DepName() string { return th.entry.Name }
+
+func (th cechConnectingBoundaryLiftThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cechConnectingBoundaryLiftThm) Inst(bindB, bindA, bindM, bindD, bindE, bindH TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindA, bindM, bindD, bindE, bindH)
+}
+
+func (th cechConnectingBoundaryLiftThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], F_ Typed[Fun[Type1, ModuleOps[Type0, Type3]]], res_ Typed[Fun2[Type2, Type3, Type3]], F Typed[Fun[Type1, ModuleOps[Type0, Type4]]], res Typed[Fun2[Type2, Type4, Type4]], F__ Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res__ Typed[Fun2[Type2, Type5, Type5]], i Typed[Fun2[Type1, Type3, Type4]], p Typed[Fun2[Type1, Type4, Type5]], U Typed[Type1], s Typed[Type5], S Typed[Set[Type2]], c Typed[Fun[Prod[Nat, Fun[Nat, Prod[Type2, Type2]]], Type3]]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindD[Type3](), TypeBinder.BindE[Type4](), TypeBinder.BindH[Type5]()).At(R, C, J, F_, res_, F, res, F__, res__, i, p, U, s, S, c)
+}
+
+type cechConnectingBoundaryLiftReading struct{ fact Fact }
+
+func (th cechConnectingBoundaryLiftReading) AsFact() Fact { return th.fact }
+
+func (th cechConnectingBoundaryLiftThm) Read(instance any) cechConnectingBoundaryLiftReading {
+	return cechConnectingBoundaryLiftReading{fact: Read(th.entry, instance)}
+}
+
+func (th cechConnectingBoundaryLiftReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], F_ Typed[Fun[Type1, ModuleOps[Type0, Type3]]], res_ Typed[Fun2[Type2, Type3, Type3]], F Typed[Fun[Type1, ModuleOps[Type0, Type4]]], res Typed[Fun2[Type2, Type4, Type4]], F__ Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res__ Typed[Fun2[Type2, Type5, Type5]], i Typed[Fun2[Type1, Type3, Type4]], p Typed[Fun2[Type1, Type4, Type5]], U *Member[Type1, on.Any], s Typed[Type5], S Typed[Set[Type2]], c Typed[Fun[Prod[Nat, Fun[Nat, Prod[Type2, Type2]]], Type3]]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(R, F_, res_, F, res, F__, res__, i, p, U, s, S, c), U)
 }
 
 type cechConnectingCorrectedLiftThm struct{ entry *registry.ProofEntry }

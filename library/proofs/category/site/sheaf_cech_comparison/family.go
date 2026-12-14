@@ -93,6 +93,12 @@ var family = registry.NewFamily("category/site/sheaf_cech_comparison", familyCNF
 		"        «lerayCechUnit», " +
 		"        n, " +
 		"        0)"},
+	{Name: "cechZClass", Text: "λk:num. " +
+		"    cech_section_class(R, C, «godementCycleSheaf»(k), «godementRestriction»(k), S)"},
+	{Name: "GodementClassOfCycle", Text: "λk:num. " +
+		"    godement_section_class(R, C, X, P, a, «godementCycleSheaf»(k), «godementRestriction»(k), U)"},
+	{Name: "cechLift", Text: "λn:num. «lerayCechTower»(n) ∘ «cechZClass»(n + 1)"},
+	{Name: "godementLift", Text: "λn:num. «lerayGodementTower»(n) ∘ «GodementClassOfCycle»(n + 1)"},
 	{Name: "comparisonWitness", Text: "λβ:(num → " +
 		"        set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D)))). " +
 		"λS:set(M). " +

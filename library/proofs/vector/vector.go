@@ -70,10 +70,15 @@
 // of unity, and Hadamard's lemma.
 // - vec_form — smooth differential forms on Euclidean open sets, read
 // on matrices of column vectors, with wedge product, exterior derivative
-// and pullback, integration of the time component and matrix-valued
-// form calculus, the commutative ring of even forms, Pfaffians and
-// orthogonal gauge changes of curvature; zero extension fixes equality
-// outside each open domain.
+// and pullback, matrix-valued form calculus, the commutative ring of
+// even forms, Pfaffians and orthogonal gauge changes of curvature; zero
+// extension fixes equality outside each open domain.
+// - form_homotopy — the homotopy operator on these forms, integration of
+// the time component over [0, 1], and the homotopy formula
+// dK + Kd = j₁* − j₀* between the two endpoint slices.
+// - angular_form — the angular transgression of the curvature Pfaffian,
+// the normalized angular volume form in even dimension and smooth radial
+// cutoffs, the local forms a Thom form is assembled from.
 // - vec_integral — the integral over ℝⁿ, one coordinate at a time, of
 // continuous functions of rapid decay: Fubini, the linear changes of
 // variables, the integral of a partial derivative and of a product of
@@ -89,6 +94,10 @@
 // - euclidean_simplex — the standard simplices of ℝⁿ⁺¹, the cofaces and
 // codegeneracies between them with the cosimplicial identities, and the
 // retraction of a simplex onto a horn.
+// - simplex_integral — integration over the reduced simplex: the iterated
+// integral, its additivity, its invariance under moves of coordinates by
+// the triangle Fubini theorem, the coordinate divergence formula, and
+// Stokes's theorem for a k-form on the reduced simplex.
 // - convex_topology — convex sets of ℝⁿ as spaces: contractible, retracts
 // of ℝⁿ by the nearest point, and Brouwer's fixed point theorem on
 // compact convex sets and the ball.
@@ -137,7 +146,9 @@
 // determinant and the one-variable integral, whose partial derivatives,
 // inverse, determinant and parameter integrals it reads; vec_integral
 // sits above vec_smooth and real/lebesgue_integral, its one-variable
-// integral being Lebesgue's. lattice sits above ℤ, at whose ring it
+// integral being Lebesgue's; simplex_integral above vec_integral, vec_form
+// and euclidean_simplex, whose integral, forms and affine coordinates it
+// reads. lattice sits above ℤ, at whose ring it
 // reads the generic chapters, and above euclidean, whose order facts
 // are the ones it carries back to the integer vectors.
 // None of them is a chapter of `cartesian/`: that domain's term-level
@@ -149,6 +160,7 @@
 package vector
 
 import (
+	_ "github.com/euc-ai/xugo/library/proofs/vector/angular_form"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/basis"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/circle"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/convex"
@@ -158,12 +170,14 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/vector/euclidean"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/euclidean_simplex"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/euclidean_topology"
+	_ "github.com/euc-ai/xugo/library/proofs/vector/form_homotopy"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/inverse_function"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/jordan_curve"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/lattice"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/matrix"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/matrix_norm"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/pfaffian"
+	_ "github.com/euc-ai/xugo/library/proofs/vector/simplex_integral"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/sphere"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/standard_quotient_spaces"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor"

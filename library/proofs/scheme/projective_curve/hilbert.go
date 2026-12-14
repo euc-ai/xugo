@@ -796,9 +796,7 @@ var HilbertFunctionCodimension = hilbertFunctionCodimensionThm{family.Add(regist
 			"E ⊆ «polynomials».carrier",
 		},
 		Conclusion: "finite_dimensional(«hilbertCoefficients», «idealForms») ∧ " +
-			"module_dim(«hilbertCoefficients», «idealForms») + " +
-			"projective_hilbert_function(field_ring(M), k, n, E, d) = " +
-			"binomial(d + n, n)",
+			"module_dim(«hilbertCoefficients», «idealForms») + «hilbert»(d) = binomial(d + n, n)",
 		Abbrev: Abbrev{
 			{Name: "forms", Text: "λd:num. " +
 				"    {P:(num → num) → A | homogeneous_polynomial(«hilbertCoefficients», n, d, P)}"},
@@ -846,7 +844,7 @@ var HilbertFunctionCodimension = hilbertFunctionCodimensionThm{family.Add(regist
 			By(subK, field.SubfieldRingSubfield.Read(M).At(k, k)))
 		hilbert := a.Have(
 			"the Hilbert function at d is the dimension of the forms of degree d modulo the ideal's",
-			"projective_hilbert_function(field_ring(M), k, n, E, d) = "+
+			"«hilbert»(d) = "+
 				"module_dim(«hilbertCoefficients», "+
 				"    quotient_module(«formSpace», «forms»(d) ∩ ideal_span(«polynomials», E)))",
 			By(ProjectiveHilbertFunctionDef))
@@ -1007,8 +1005,8 @@ var HyperplaneSectionBound = hyperplaneSectionBoundThm{family.Add(registry.Proof
 				"    polynomial_algebra_mul(«hilbertCoefficients», F, Q) ∈ X",
 		},
 		Conclusion: "module_dim(«hilbertCoefficients», quotient_module(«formSpace»(d), X)) + " +
-			"projective_hilbert_function(field_ring(M), k, n, E, e) ≤ " +
-			"projective_hilbert_function(field_ring(M), k, n, E, d)",
+			"«hilbert»(e) ≤ " +
+			"«hilbert»(d)",
 		Abbrev: Abbrev{
 			{Name: "ideal", Text: "ideal_span(«polynomials», E)"},
 			{Name: "forms", Text: "λd:num. " +
@@ -1133,7 +1131,7 @@ var HyperplaneSectionBound = hyperplaneSectionBoundThm{family.Add(registry.Proof
 			"and the dimensions add")
 		hilbertD := a.Have(
 			"so the Hilbert function at d is the codimension of X plus the dimension of X modulo the ideal",
-			"projective_hilbert_function(field_ring(M), k, n, E, d) = "+
+			"«hilbert»(d) = "+
 				"module_dim(«hilbertCoefficients», quotient_module(«formSpace»(d), X)) + "+
 				"module_dim(«hilbertCoefficients», «quotient»)",
 			By(ProjectiveHilbertFunctionDef, chain[2]))
@@ -1339,7 +1337,7 @@ var HyperplaneSectionBound = hyperplaneSectionBoundThm{family.Add(registry.Proof
 		hilbertE := a.Have(
 			"which is the Hilbert function at e",
 			"module_dim(«hilbertCoefficients», restrict_module(«formSpace»(e), «forms»(e) ∩ «ideal»)) + "+
-				"projective_hilbert_function(field_ring(M), k, n, E, e) = "+
+				"«hilbert»(e) = "+
 				"module_dim(«hilbertCoefficients», «formSpace»(e))",
 			By(subK, equations, dimensionE[1], HilbertFunctionCodimension.Read(M).At(k, n, e, E)))
 		image := a.Have(
@@ -1375,8 +1373,7 @@ var HilbertFunctionBelowCodimension = hilbertFunctionBelowCodimensionThm{family.
 			"submodule(«hilbertCoefficients», «formSpace»(d), X)",
 			"X ⊆ «ideal»",
 		},
-		Conclusion: "projective_hilbert_function(field_ring(M), k, n, E, d) ≤ " +
-			"module_dim(«hilbertCoefficients», quotient_module(«formSpace»(d), X))",
+		Conclusion: "«hilbert»(d) ≤ module_dim(«hilbertCoefficients», quotient_module(«formSpace»(d), X))",
 		Abbrev: Abbrev{
 			{Name: "ideal", Text: "ideal_span(«polynomials», E)"},
 			{Name: "forms", Text: "λd:num. " +
@@ -1477,7 +1474,7 @@ var HilbertFunctionBelowCodimension = hilbertFunctionBelowCodimensionThm{family.
 			"and the dimensions add")
 		hilbert := a.Have(
 			"the Hilbert function at d is the dimension of the forms modulo the ideal",
-			"projective_hilbert_function(field_ring(M), k, n, E, d) = "+
+			"«hilbert»(d) = "+
 				"module_dim(«hilbertCoefficients», quotient_module(«formSpace»(d), «forms»(d) ∩ «ideal»))",
 			By(ProjectiveHilbertFunctionDef))
 		a.Show(

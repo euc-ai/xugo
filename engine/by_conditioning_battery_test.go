@@ -179,6 +179,25 @@ func TestByConditioning_Battery(t *testing.T) {
 		res, took, err = timedApply(sid, gid, TacticReq{Type: "auto"})
 		requireClose(t, "auto on un-denoted set-builder atoms", res, err, took)
 	})
+	heldLaw := "(∀s:(num → bool). F(s) ∧ (∀u:(num → num). R(u, s) ⇒ ∀q:num. (P(q) ⇒ K(u, q)) ∧ (F(g(q)) ⇒ K(h, q))))"
+	heldRow := "∀F:((num → bool) → bool). ∀R:((num → num) → (num → bool) → bool). ∀K:((num → num) → num → bool). " +
+		"∀P:(num → bool). ∀g:(num → num → bool). ∀h:(num → num). " +
+		heldLaw + " ⇒ (∀q:num. K(h, q)) ⇒ (" + heldLaw + " ∧ (∀q:num. K(h, q)))"
+	t.Run("ConjunctAPremiseStates", func(t *testing.T) {
+		s, sid := newRow(t)
+		gid := strip(t, sid, addGoal(t, s, heldRow), "strip_quant", "strip_imp", "strip_imp")
+		res, took, err := timedApply(sid, gid, TacticReq{Type: "by",
+			ByHyps: []ByHypSpec{{HypIndex: idx(0)}, {HypIndex: idx(1)}}})
+		requireClose(t, "by over the two facts that state the goal's conjuncts", res, err, took)
+		var records string
+		for _, d := range res.Diagnostics {
+			if d.Type == DiagByRecords {
+				records = d.Message
+			}
+		}
+		require.Contains(t, records, "Records nothing",
+			"each conjunct closes by assumption before the premise that is a conjunction is split")
+	})
 	advRow := "∀P:(num → bool). (∀x:num. P(x) ⇒ P(suc(x))) ⇒ P(0) ⇒ P(suc(suc(0)))"
 	t.Run("KeepMidSearchInstances", func(t *testing.T) {
 		s, sid := newRow(t)

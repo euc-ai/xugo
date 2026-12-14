@@ -75,6 +75,7 @@ one coordinate at a time, and none of them inducts.
 | `MatrixActLinear` | `vec_linear(matrix_act⟨k⟩(P))` — a coordinate is the form at a FIXED first argument, so linearity of the action is the form's additivity and homogeneity in its SECOND. Nothing about the rows is spent, and no dimension appears |
 | `MatrixMulMatrix` | `matrix⟨n, k⟩(P) ⇒ matrix⟨k, m⟩(Q) ⇒ matrix⟨n, m⟩(matrix_mul(k, P, Q))` — the two conditions vanish on OPPOSITE sides of the form: past n the left factor has no row, past m the right factor's column is the zero vector — which is where the rows of its transpose, an m×k matrix, run out |
 | `MatrixActAssoc` | `matrix_act⟨k⟩(P, matrix_act⟨n⟩(Q, x)) = matrix_act⟨n⟩(matrix_mul(k, P, Q), x)` — acting twice is acting once, by the product; unconditional, and the two bounds stay independent. The interchange of the two sums is never performed in the open: it sits inside `dot.IterateLeft`, which is the fold mechanism's homomorphism law |
+| `MatrixMulAssociative` | `matrix_mul(k, P, matrix_mul(n, Q, T)) = matrix_mul(n, matrix_mul(k, P, Q), T)` — the product of matrices is associative across two inner dimensions, unconditional, k and n independent: column j of Q·T is Q acting on column j of T, so each entry is `MatrixActAssoc` read at a column |
 | `MatrixActIdentity` | `vec⟨n⟩(u) ⇒ matrix_act⟨n⟩(matrix_identity(R, n), u) = u` — the identity matrix fixes every vector of its dimension: below n its i-th row is the basis vector there, which reads u's i-th coordinate, and past n both sides are zero |
 
 ## The matrix of a map
@@ -166,6 +167,7 @@ under it, spelling the same names.
 | `MatrixTraceDef` | `matrix_trace`: ring_ops(A) → num → (num → num → A) → A |
 | `MatrixPowDef` | `matrix_pow`: ring_ops(A) → num → (num → num → A) → num → num → num → A |
 | `AlternatingMatrixDef` | `matrix_alternating`: ring_ops(A) → num → (num → num → A) → bool |
+| `OrthogonalMatrixDef` | `orthogonal_matrix`: ring_ops(A) → num → (num → num → A) → bool — matrix over R satisfying `OᵀO = I` via `matrix_product` |
 
 ### The carrier and its operations
 

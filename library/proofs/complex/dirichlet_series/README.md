@@ -105,3 +105,9 @@ the multiples of exp(G); the multiple is f(1). So for f(1) = 1 and
 
 Framework mechanics (family manifest, shared CNF cache, replay) are
 family.go's header and the constitution's.
+
+## Further results
+
+| Member | Statement |
+|---|---|
+| `LandauSingularity` | [H24](../../../erh_card_graph.md#h24) A Dirichlet series with nonnegative real coefficients and finite convergence abscissa c has no holomorphic continuation through the real point c. — card |

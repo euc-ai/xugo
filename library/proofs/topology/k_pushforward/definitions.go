@@ -6,18 +6,18 @@ import (
 
 var TubularDef = tubularDefThm{family.Define(registry.DefEntry{
 	Name:  "TubularDef",
-	Key:   "prop_1153d0390fc4bb32",
+	Key:   "prop_56e277f0b731f5cd",
 	Const: "k_tubular_presentation",
 	Type: "set(set(A)) → " +
 		"set(set(B)) → " +
-		"prod(num, A → num → num → complex) → " +
+		"projection_bundle_ops(A) → " +
 		"(A → B) → " +
 		"(prod(A, num → complex) → B) → " +
 		"bool",
 	Equations: []string{
 		"∀T:set(set(A)). " +
 			"∀S:set(set(B)). " +
-			"∀P:prod(num, A → num → num → complex). " +
+			"∀P:projection_bundle_ops(A). " +
 			"∀j:(A → B). " +
 			"∀h:(prod(A, num → complex) → B). " +
 			"    k_tubular_presentation(T, S, P, j, h) ⇔ " +
@@ -32,23 +32,20 @@ var TubularDef = tubularDefThm{family.Define(registry.DefEntry{
 
 var PushforwardDef = pushforwardDefThm{family.Define(registry.DefEntry{
 	Name:  "PushforwardDef",
-	Key:   "prop_24fb7800d4f9086b",
+	Key:   "prop_70a78e328410a3f7",
 	Const: "kc_tubular_pushforward",
 	Type: "set(set(A)) → " +
 		"set(set(B)) → " +
-		"prod(num, A → num → num → complex) → " +
+		"projection_bundle_ops(A) → " +
 		"(prod(A, num → complex) → B) → " +
-		"set(prod(prod(num, A → num → num → complex), " +
-		"        prod(prod(num, A → num → num → complex), A → num → num → complex))) → " +
-		"set(prod(prod(num, B → num → num → complex), " +
-		"        prod(prod(num, B → num → num → complex), B → num → num → complex)))",
+		"set(relative_triple(A)) → " +
+		"set(relative_triple(B))",
 	Equations: []string{
 		"∀T:set(set(A)). " +
 			"∀S:set(set(B)). " +
-			"∀P:prod(num, A → num → num → complex). " +
+			"∀P:projection_bundle_ops(A). " +
 			"∀h:(prod(A, num → complex) → B). " +
-			"∀a:set(prod(prod(num, A → num → num → complex), " +
-			"            prod(prod(num, A → num → num → complex), A → num → num → complex))). " +
+			"∀a:set(relative_triple(A)). " +
 			"    kc_tubular_pushforward(T, S, P, h, a) = " +
 			"    kc_open_extension(S, " +
 			"        image(h, projection_total_space(T, P)), " +

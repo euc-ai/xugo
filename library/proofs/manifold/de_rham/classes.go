@@ -1,50 +1,132 @@
-// Closed forms represent cohomology classes, with exact differences and pointwise quotient operations.
+// The de Rham cochain complex, its cocycle/coboundary bridge to closed and exact forms,
+// adding exact forms to classes, and vanishing above the manifold dimension.
 
 package de_rham
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/group/quotient_group"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/cochain_complex"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/submodule"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/manifold/differential_form"
+	"github.com/euc-ai/xugo/library/proofs/manifold/smooth_manifold"
+	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
+	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_monus"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
+// Complex — manifold forms and exterior differentiation form a cochain
+// complex. Its degree modules are the form modules, and the exterior
+// derivative is linear and squares to zero.
 var Complex = complexThm{family.Add(registry.ProofEntry{
 	Name: "Complex",
-	Key:  "prop_e4afe71d114cc467",
-	Reading: "The complex is indexed by nonnegative degrees. Its degree-zero carrier is " +
-		"the zero-form module, and no artificial negative-degree form space is introduced.",
-	Deps: []registry.EntryLike{
-		ComplexDef,
-		differential_form.FormModule,
-		differential_form.ExteriorDerivativeLinear,
-		differential_form.ExteriorDerivativeSquareZero,
-		cochain_complex.CochainComplex,
-	},
-	Build: family.Card(Statement{
-		Binders:    "∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)).",
-		Hypotheses: []string{"smooth_manifold⟨n⟩(T, 𝒜)"},
-		Conclusion: "cochain_complex(real_ring, de_rham_complex⟨n⟩(T, 𝒜))",
-	},
-		"Identify each complex_module with the existing degree-k manifold form module, whose "+
-			"operations are the same pointwise operations. ExteriorDerivativeLinear gives each "+
-			"coboundary homomorphism and ExteriorDerivativeSquareZero gives its square zero."),
+	Key:  "prop_9e00a884a9c0627d",
+	Build: family.Theorem(Statement{
+		Binders:    "∀M:smooth_manifold_on(A).",
+		Conclusion: "cochain_complex(real_ring, de_rham_complex(M))",
+	}, func(a *Argument, smooth Fact) {
+		type chart = Prod[Set[A], Fun2[A, Nat, Real]]
+		type form = Fun3[chart, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]
+		M := a.TermAs[smooth_manifold.ManifoldOps[A]]("M")
+		degrees := a.Have(
+			"in each degree the de Rham complex holds the module of forms",
+			"∀k:num. complex_module(de_rham_complex(M), k) = manifold_form_module(M, k)",
+			Simp(
+				Fwd(differential_form.FormModulePointwise),
+				Fwd(ComplexDef),
+				Fwd(module_record.ModuleOpsData.Ext),
+				Fwd(chain_complex.ComplexModuleDef)),
+			Basic())
+		exterior := a.Have(
+			"the differential in each degree is exterior differentiation",
+			"∀k:num. de_rham_complex(M).d(k) = manifold_exterior_derivative(M, k)",
+			Simp(Fwd(ComplexDef), Fwd(chain_complex.ComplexDifferentialDef)),
+			Basic())
+		a.Show(
+			"the form modules and exterior derivative satisfy the cochain complex laws",
+			Unfold(cochain_complex.CochainComplex),
+			SplitConjAll(
+				Case(
+					"each degree is a real module",
+					a.ForEach(func(k *Expr[Nat]) Action {
+						return By(Normalized, smooth, degrees.At(k), differential_form.FormModule.At(M, k))
+					})),
+				Case(
+					"the exterior derivative is linear into the next degree",
+					Derive(func(b *Argument) {
+						k := b.FixAs[Nat]("k")
+						next := b.TermAs[Nat]("k + 1")
+						b.Show(
+							"linearity between the two form modules",
+							By(
+								Normalized,
+								smooth,
+								degrees.At(k),
+								degrees.At(next),
+								exterior.At(k),
+								differential_form.ExteriorDerivativeLinear.At(M, k)))
+					})),
+				Case(
+					"two successive exterior derivatives vanish",
+					Derive(func(b *Argument) {
+						k := b.FixAs[Nat]("k")
+						ω := b.FixAs[form]("ω")
+						inDegree := b.Assume()
+						b.Show(
+							"the packed differential applies the square-zero law to k-forms",
+							By(inDegree, differential_form.ExteriorDerivativeSquareZero.At(M, k, ω)))
+					}))))
+	}),
 })}
 
-var CohomologyModule = cohomologyModuleThm{family.Add(registry.ProofEntry{
-	Name: "CohomologyModule",
-	Key:  "prop_f1a68a2cea1cfede",
-	Deps: []registry.EntryLike{Complex, CohomologyModuleDef, cochain_complex.CohomologyModuleOn},
-	Build: family.Card(Statement{
-		Binders:    "∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)). ∀k:num.",
-		Hypotheses: []string{"smooth_manifold⟨n⟩(T, 𝒜)"},
-		Conclusion: "module_on(real_ring, de_rham_cohomology_module⟨n⟩(T, 𝒜, k))",
-	},
-		"Apply the generic cohomology-module theorem to the de Rham "+
-			"cochain complex and unfold its named cohomology module."),
+// DeRhamComplexChartInvariant — two smooth manifolds of one dimension with
+// the same compatible charts have the same forms in every degree and the same
+// de Rham complex: a form, its exterior derivative and the operations of the
+// complex read a manifold only through its dimension and its compatible charts.
+var DeRhamComplexChartInvariant = deRhamComplexChartInvariantThm{family.Add(registry.ProofEntry{
+	Name: "DeRhamComplexChartInvariant",
+	Key:  "prop_412e23c98c39f459",
+	Build: family.Theorem(Statement{
+		Binders: "∀M N:manifold_ops(A).",
+		Hypotheses: []string{
+			"smooth_manifold_on(M)",
+			"smooth_manifold_on(N)",
+			"N.dim = M.dim",
+			"∀c:prod(set(A), A → num → real). compatible_chart(N, c) ⇔ compatible_chart(M, c)",
+		},
+		Conclusion: "(∀k:num. " +
+			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
+			"    manifold_form_on(N, k, ω) ⇔ manifold_form_on(M, k, ω)) ∧ " +
+			"de_rham_complex(N) = de_rham_complex(M)",
+	}, func(
+		a *Argument,
+		M, N *Expr[smooth_manifold.ManifoldOps[A]],
+		mSmooth, nSmooth, sameDim, sameCharts Fact,
+	) {
+		charts := a.Have(
+			"N and M have one compatibility predicate",
+			"compatible_chart(N) = compatible_chart(M)",
+			By(sameCharts))
+		a.Show(
+			"a form and the exterior derivative read only the dimension and the compatible charts",
+			SplitConjAll(
+				Case(
+					"so the two manifolds have the same forms",
+					Simp(Fwd(differential_form.FormOnDef)),
+					charts.Rw(),
+					sameDim.Rw(),
+					By(mSmooth, nSmooth)),
+				Case(
+					"and one packed de Rham complex",
+					Simp(
+						Fwd(ComplexDef),
+						Fwd(differential_form.ExteriorDerivativeDef),
+						Fwd(differential_form.FormOnDef)),
+					charts.Rw(),
+					sameDim.Rw(),
+					By(mSmooth, nSmooth))))
+	}),
 })}
 
 // CocycleClosedForm — the degree-k cocycles of the de Rham complex are exactly
@@ -53,18 +135,14 @@ var CohomologyModule = cohomologyModuleThm{family.Add(registry.ProofEntry{
 // zero, so the cocycle set, read at ω, is the two conditions.
 var CocycleClosedForm = cocycleClosedFormThm{family.Add(registry.ProofEntry{
 	Name: "CocycleClosedForm",
-	Key:  "prop_d361f23cd9b0266d",
-	Build: family.Theorem("∀n:num. "+
-		"∀T:set(set(A)). "+
-		"∀𝒜:set(prod(set(A), A → num → real)). "+
+	Key:  "prop_e7dc607bd560b3f",
+	Build: family.Theorem("∀M:manifold_ops(A). "+
 		"∀k:num. "+
 		"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). "+
-		"    ω ∈ cocycles(de_rham_complex⟨n⟩(T, 𝒜), k) ⇔ "+
-		"    manifold_form_on⟨n⟩(T, 𝒜, k, ω) ∧ manifold_exterior_derivative⟨n⟩(T, 𝒜, k, ω) = «zero family»",
+		"    ω ∈ cocycles(de_rham_complex(M), k) ⇔ "+
+		"    manifold_form_on(M, k, ω) ∧ manifold_exterior_derivative(M, k, ω) = «zero family»",
 		func(a *Argument,
-			n *Expr[Nat],
-			T *Expr[Set[Set[A]]],
-			𝒜 *Expr[Set[Prod[Set[A], Fun2[A, Nat, Real]]]],
+			M *Expr[smooth_manifold.ManifoldOps[A]],
 			k *Expr[Nat],
 			ω *Expr[Fun3[Prod[Set[A], Fun2[A, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]],
 		) {
@@ -75,351 +153,187 @@ var CocycleClosedForm = cocycleClosedFormThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
-var ClassMember = classMemberThm{family.Add(registry.ProofEntry{
-	Name: "ClassMember",
-	Key:  "prop_af3b1e0299a96fe6",
-	Reading: "The form predicate includes smooth-manifold membership. Closedness is " +
-		"required: a coset of an arbitrary nonclosed form is not asserted to lie in cohomology.",
-	Deps: []registry.EntryLike{
-		Complex,
-		CohomologyModuleDef,
-		ClassDef,
-		cochain_complex.CocyclesDef,
-		cochain_complex.InCohomology,
-		cochain_complex.CohomologyModuleDef,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀k:num. " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
-		Hypotheses: []string{
-			"manifold_form_on⟨n⟩(T, 𝒜, k, ω)",
-			"manifold_exterior_derivative⟨n⟩(T, 𝒜, k, ω) = «zero family»",
-		},
-		Conclusion: "de_rham_class⟨n⟩(T, 𝒜, k, ω) ∈ de_rham_cohomology_module⟨n⟩(T, 𝒜, k).carrier",
-	},
-		"The form and closedness hypotheses make ω a cocycle of the de Rham complex. InCohomology "+
-			"places its coset in cohomology, which is the carrier of the named quotient module."),
-})}
-
-var ClassRepresentative = classRepresentativeThm{family.Add(registry.ProofEntry{
-	Name: "ClassRepresentative",
-	Key:  "prop_865e4006aad62527",
-	Deps: []registry.EntryLike{
-		Complex,
-		CohomologyModuleDef,
-		ClassDef,
-		cochain_complex.InCohomology,
-		cochain_complex.CocyclesDef,
-		cochain_complex.CohomologyModuleDef,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀k:num. " +
-			"∀s:set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
-		Hypotheses: []string{
-			"smooth_manifold⟨n⟩(T, 𝒜)",
-			"s ∈ de_rham_cohomology_module⟨n⟩(T, 𝒜, k).carrier",
-		},
-		Conclusion: "∃ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-			"    manifold_form_on⟨n⟩(T, 𝒜, k, ω) ∧ " +
-			"    manifold_exterior_derivative⟨n⟩(T, 𝒜, k, ω) = «zero family» ∧ " +
-			"    s = de_rham_class⟨n⟩(T, 𝒜, k, ω)",
-	},
-		"Unfold the named quotient module and use InCohomology to choose a cocycle representative. "+
-			"Expanding the degree carrier and cocycle condition gives a closed normalized manifold form."),
-})}
-
-var ClassAdd = classAddThm{family.Add(registry.ProofEntry{
-	Name: "ClassAdd",
-	Key:  "prop_ccc6a231edc98c18",
-	Reading: "Both representatives are closed, so their cosets lie in the cohomology module whose " +
-		"addition is used. All sums use the pointwise operations of the normalized form host type.",
-	Deps: []registry.EntryLike{
-		Complex,
-		ClassDef,
-		CohomologyModuleDef,
-		cochain_complex.CocyclesSubmodule,
-		cochain_complex.CoboundariesSubsetCocycles,
-		cochain_complex.CoboundariesDef,
-		cochain_complex.CochainCoboundaryHom,
-		module_homomorphism.ImageSubmodule,
-		submodule.SubmoduleRestrict,
-		submodule.ZeroSubmodule,
-		submodule.QuotientModuleDef,
-		quotient_group.LeftCosetMulOn,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀k:num. " +
-			"∀α β:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
-		Hypotheses: []string{
-			"manifold_form_on⟨n⟩(T, 𝒜, k, α)",
-			"manifold_form_on⟨n⟩(T, 𝒜, k, β)",
-			"manifold_exterior_derivative⟨n⟩(T, 𝒜, k, α) = «zero family»",
-			"manifold_exterior_derivative⟨n⟩(T, 𝒜, k, β) = «zero family»",
-		},
-		Conclusion: "de_rham_cohomology_module⟨n⟩(T, 𝒜, k).add(de_rham_class⟨n⟩(T, 𝒜, k, α), " +
-			"    de_rham_class⟨n⟩(T, 𝒜, k, β)) = " +
-			"de_rham_class⟨n⟩(T, " +
-			"    𝒜, " +
-			"    k, " +
-			"    λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). " +
-			"        α(c, y, P) + β(c, y, P))",
-	},
-		"Coboundaries form an additive subgroup of cocycles. The quotient addition is setwise addition "+
-			"of cosets, so LeftCosetMulOn in the additive cocycle group gives the coset of the sum."),
-})}
-
-var ClassScale = classScaleThm{family.Add(registry.ProofEntry{
-	Name: "ClassScale",
-	Key:  "prop_1069b101d2d0fc22",
-	Deps: []registry.EntryLike{
-		Complex,
-		ClassDef,
-		CohomologyModuleDef,
-		cochain_complex.CocyclesSubmodule,
-		cochain_complex.CoboundariesSubsetCocycles,
-		cochain_complex.CoboundariesDef,
-		cochain_complex.CochainCoboundaryHom,
-		module_homomorphism.ImageSubmodule,
-		submodule.SubmoduleRestrict,
-		submodule.ZeroSubmodule,
-		submodule.QuotientSmulCoset,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀k:num. " +
-			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-			"∀a:real.",
-		Hypotheses: []string{
-			"manifold_form_on⟨n⟩(T, 𝒜, k, ω)",
-			"manifold_exterior_derivative⟨n⟩(T, 𝒜, k, ω) = «zero family»",
-		},
-		Conclusion: "de_rham_cohomology_module⟨n⟩(T, 𝒜, k).smul(a, de_rham_class⟨n⟩(T, 𝒜, k, ω)) = " +
-			"de_rham_class⟨n⟩(T, " +
-			"    𝒜, " +
-			"    k, " +
-			"    λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). a * ω(c, y, P))",
-	},
-		"Apply QuotientSmulCoset to the cocycle module and its coboundary submodule. "+
-			"The inherited scalar action is pointwise multiplication of the form by a."),
-})}
-
-var ClassEqualSucc = classEqualSuccThm{family.Add(registry.ProofEntry{
-	Name: "ClassEqualSucc",
-	Key:  "prop_d409aa6b9a95c641",
-	Reading: "Successor degree keeps the primitive in degree k and avoids truncated subtraction at " +
-		"degree zero. The primitive is a whole normalized form, not just locally defined coordinate data.",
-	Deps: []registry.EntryLike{
-		Complex,
-		ClassDef,
-		cochain_complex.CoboundariesSucc,
-		cochain_complex.CocyclesSubmodule,
-		cochain_complex.CoboundariesSubsetCocycles,
-		cochain_complex.CoboundariesDef,
-		cochain_complex.CochainCoboundaryHom,
-		module_homomorphism.ImageSubmodule,
-		submodule.SubmoduleRestrict,
-		submodule.ZeroSubmodule,
-		submodule.SubmoduleCosetEq,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀k:num. " +
-			"∀α β:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
-		Hypotheses: []string{
-			"manifold_form_on⟨n⟩(T, 𝒜, k + 1, α)",
-			"manifold_form_on⟨n⟩(T, 𝒜, k + 1, β)",
-			"manifold_exterior_derivative⟨n⟩(T, 𝒜, k + 1, α) = «zero family»",
-			"manifold_exterior_derivative⟨n⟩(T, 𝒜, k + 1, β) = «zero family»",
-		},
-		Conclusion: "(de_rham_class⟨n⟩(T, 𝒜, k + 1, α) = de_rham_class⟨n⟩(T, 𝒜, k + 1, β) ⇔ " +
+// DeRhamCocyclesCoboundaries — the cocycles are closed forms. The only
+// degree-zero coboundary is zero, and in successor degree the coboundaries
+// are the exterior derivatives of forms in the preceding degree.
+var DeRhamCocyclesCoboundaries = deRhamCocyclesCoboundariesThm{family.Add(registry.ProofEntry{
+	Name: "DeRhamCocyclesCoboundaries",
+	Key:  "prop_957553551330ceb8",
+	Reading: "Bridge between generic cochain complexes and differential forms: cocycles are " +
+		"closed k-forms, degree-zero coboundaries are the singleton zero family, and successor-degree " +
+		"coboundaries are exact forms dη. Together with Complex and PullbackCochain, all cohomology " +
+		"module, class and pullback laws read directly from cochain_complex.",
+	Build: family.Theorem(Statement{
+		Binders: "∀M:manifold_ops(A). ∀k:num.",
+		Conclusion: "cocycles(de_rham_complex(M), k) = " +
+			"{ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real) | " +
+			"    manifold_form_on(M, k, ω) ∧ manifold_exterior_derivative(M, k, ω) = «zero family»} ∧ " +
+			"coboundaries(de_rham_complex(M), 0) = {«zero family»} ∧ " +
+			"coboundaries(de_rham_complex(M), k + 1) = " +
+			"{ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real) | " +
 			"    ∃η:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-			"        manifold_form_on⟨n⟩(T, 𝒜, k, η) ∧ " +
-			"        manifold_exterior_derivative⟨n⟩(T, 𝒜, k, η) = " +
-			"        λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). " +
-			"            α(c, y, P) - β(c, y, P))",
-	},
-		"Two cocycle cosets agree exactly when their difference is a coboundary. "+
-			"In degree k+1, CoboundariesSucc identifies coboundaries with the image "+
-			"of the degree-k exterior derivative, yielding the asserted primitive."),
+			"        manifold_form_on(M, k, η) ∧ ω = manifold_exterior_derivative(M, k, η)}",
+	}, func(a *Argument, M *Expr[smooth_manifold.ManifoldOps[A]], k *Expr[Nat]) {
+		type form = Fun3[Prod[Set[A], Fun2[A, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]
+
+		a.Do(SplitConjAll(
+			Case(
+				"the cocycles are the closed k-forms",
+				Simp(Fwd(set_basic.Extension)),
+				Derive(func(b *Argument) {
+					ω := b.FixAs[form]("ω")
+					b.Show(
+						"membership is the closed-form condition",
+						BySets(CocycleClosedForm.At(M, k, ω)))
+				})),
+			Case(
+				"degree-zero coboundaries consist of the zero family",
+				Simp(Fwd(cochain_complex.CoboundariesDef), Fwd(ComplexDef)),
+				Basic()),
+			Case(
+				"successor-degree coboundaries are exact forms",
+				Derive(func(b *Argument) {
+					// The conditional tests 0 = k + 1, the orientation of normalized AddEqZero.
+					exteriorImage := b.Have(
+						"successor coboundaries are the image of exterior differentiation on k-forms",
+						"coboundaries(de_rham_complex(M), k + 1) = "+
+							"image(manifold_exterior_derivative(M, k), "+
+							"    {η:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real) | "+
+							"        manifold_form_on(M, k, η)})",
+						Simp(
+							Fwd(cochain_complex.CoboundariesDef),
+							Fwd(MakeFact(b.Ctx().DepNormalized(nat_arith.AddEqZero))),
+							Fwd(nat_arith.OneNotZero),
+							Fwd(nat_monus.AddSubCancel),
+							Fwd(ComplexDef)),
+						Basic())
+					b.Show(
+						"membership in the image is existence of a k-form primitive",
+						Simp(Fwd(set_basic.Extension)),
+						Simp(Fwd(exteriorImage), Fwd(set_basic.InImage)),
+						SetTacMembership())
+				}))))
+	}),
 })}
 
 // ClassAddExact — adding an exact form dθ to a closed (k + 1)-form α does
-// not change its de Rham class: α + dθ is a (k + 1)-form, closed since
-// d(α + dθ) = dα + d(dθ) = 0, and it differs from α by dθ, a derivative
-// of the k-form θ.
+// not change its de Rham class: α is a (k + 1)-cocycle, dθ is a
+// (k + 1)-coboundary, and adding a coboundary to a cocycle keeps its coset.
 var ClassAddExact = classAddExactThm{family.Add(registry.ProofEntry{
 	Name: "ClassAddExact",
-	Key:  "prop_daba544e912867a0",
+	Key:  "prop_8e9c0b85b5916b36",
 	Build: family.Theorem(Statement{
-		Binders: "∀n k:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
+		Binders: "∀M:manifold_ops(A). " +
+			"∀k:num. " +
 			"∀α θ:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
 		Hypotheses: []string{
-			"manifold_form_on⟨n⟩(T, 𝒜, k + 1, α)",
-			"manifold_exterior_derivative⟨n⟩(T, 𝒜, k + 1, α) = «zero family»",
-			"manifold_form_on⟨n⟩(T, 𝒜, k, θ)",
+			"manifold_form_on(M, k + 1, α)",
+			"manifold_exterior_derivative(M, k + 1, α) = «zero family»",
+			"manifold_form_on(M, k, θ)",
 		},
-		Conclusion: "de_rham_class⟨n⟩(T, " +
-			"    𝒜, " +
+		Conclusion: "de_rham_class(M, " +
 			"    k + 1, " +
 			"    λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). " +
-			"        α(c, y, P) + manifold_exterior_derivative⟨n⟩(T, 𝒜, k, θ, c, y, P)) = " +
-			"de_rham_class⟨n⟩(T, 𝒜, k + 1, α)",
+			"        α(c, y, P) + manifold_exterior_derivative(M, k, θ, c, y, P)) = " +
+			"de_rham_class(M, k + 1, α)",
 	},
 		func(
 			a *Argument,
-			n, k *Expr[Nat],
-			T *Expr[Set[Set[A]]],
-			𝒜 *Expr[Set[Prod[Set[A], Fun2[A, Nat, Real]]]],
+			M *Expr[smooth_manifold.ManifoldOps[A]],
+			k *Expr[Nat],
 			α, θ *Expr[Fun3[Prod[Set[A], Fun2[A, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]],
 			αForm, αClosed, θForm Fact,
 		) {
-			shifted := a.TermAs[Fun3[Prod[Set[A], Fun2[A, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]](
-				"λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). " +
-					"    α(c, y, P) + manifold_exterior_derivative⟨n⟩(T, 𝒜, k, θ, c, y, P)")
-			dθ := a.TermAs[Fun3[Prod[Set[A], Fun2[A, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]](
-				"manifold_exterior_derivative⟨n⟩(T, 𝒜, k, θ)")
-			dθForm := a.Have(
-				"dθ is a (k + 1)-form",
-				"manifold_form_on⟨n⟩(T, 𝒜, k + 1, manifold_exterior_derivative⟨n⟩(T, 𝒜, k, θ))",
-				By(θForm, differential_form.ExteriorDerivativeForm))
-			squareZero := a.Have(
-				"d(dθ) = 0",
-				"manifold_exterior_derivative⟨n⟩(T, 𝒜, k + 1, manifold_exterior_derivative⟨n⟩(T, 𝒜, k, θ)) = "+
-					"«zero family»",
-				By(θForm, differential_form.ExteriorDerivativeSquareZero))
-			shiftedForm := a.Have(
-				"α + dθ is a (k + 1)-form",
-				"manifold_form_on⟨n⟩(T, "+
-					"    𝒜, "+
-					"    k + 1, "+
-					"    λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). "+
-					"        α(c, y, P) + manifold_exterior_derivative⟨n⟩(T, 𝒜, k, θ, c, y, P))",
-				By(αForm, dθForm, differential_form.FormAdd))
-			additive := a.Have(
-				"d(α + dθ) = dα + d(dθ)",
-				"manifold_exterior_derivative⟨n⟩(T, "+
-					"    𝒜, "+
-					"    k + 1, "+
-					"    λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). "+
-					"        α(c, y, P) + manifold_exterior_derivative⟨n⟩(T, 𝒜, k, θ, c, y, P)) = "+
-					"(λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). "+
-					"    manifold_exterior_derivative⟨n⟩(T, 𝒜, k + 1, α, c, y, P) + "+
-					"    manifold_exterior_derivative⟨n⟩(T, "+
-					"        𝒜, "+
-					"        k + 1, "+
-					"        manifold_exterior_derivative⟨n⟩(T, 𝒜, k, θ), "+
-					"        c, "+
-					"        y, "+
-					"        P))",
+			complexM := a.Have(
+				"the de Rham complex of M is a cochain complex",
+				"cochain_complex(real_ring, de_rham_complex(M))",
+				By(αForm, differential_form.FormOnDef, Complex))
+			αCocycle := a.Have(
+				"α is a (k + 1)-cocycle",
+				"α ∈ cocycles(de_rham_complex(M), k + 1)",
+				By(αForm, αClosed, CocycleClosedForm))
+			dθCoboundary := a.Have(
+				"dθ is a (k + 1)-coboundary",
+				"manifold_exterior_derivative(M, k, θ) ∈ coboundaries(de_rham_complex(M), k + 1)",
+				By(θForm, ComplexDef, cochain_complex.CoboundariesSucc.Read(complexM).At(k), set_basic.InImage))
+			cosetEq := a.Have(
+				"adding a coboundary to a cocycle keeps its coset",
+				"left_coset(de_rham_complex(M).add, "+
+					"    de_rham_complex(M).add(α, manifold_exterior_derivative(M, k, θ)), "+
+					"    coboundaries(de_rham_complex(M), k + 1)) = "+
+					"left_coset(de_rham_complex(M).add, α, coboundaries(de_rham_complex(M), k + 1))",
 				By(
-					αForm,
-					dθForm,
-					differential_form.ExteriorDerivativeAdd.At(n, a.TermAs[Nat]("k + 1"), T, 𝒜, α, dθ)))
-			closed := a.Have(
-				"α + dθ is closed: d(α + dθ) = dα + d(dθ) = 0 + 0",
-				"manifold_exterior_derivative⟨n⟩(T, "+
-					"    𝒜, "+
-					"    k + 1, "+
-					"    λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). "+
-					"        α(c, y, P) + manifold_exterior_derivative⟨n⟩(T, 𝒜, k, θ, c, y, P)) = "+
-					"«zero family»",
-				additive.Rw(),
-				αClosed.Rw(),
-				squareZero.Rw(),
-				ByArith())
-			difference := a.Have(
-				"dθ is the difference of α + dθ and α",
-				"manifold_exterior_derivative⟨n⟩(T, 𝒜, k, θ) = "+
-					"(λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). "+
-					"    (α(c, y, P) + manifold_exterior_derivative⟨n⟩(T, 𝒜, k, θ, c, y, P)) - α(c, y, P))",
-				Funext(),
-				ByArith())
-			primitive := a.Have(
-				"θ is a primitive of the difference",
-				"∃ζ:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). "+
-					"    manifold_form_on⟨n⟩(T, 𝒜, k, ζ) ∧ "+
-					"    manifold_exterior_derivative⟨n⟩(T, 𝒜, k, ζ) = "+
-					"    (λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). "+
-					"        (α(c, y, P) + manifold_exterior_derivative⟨n⟩(T, 𝒜, k, θ, c, y, P)) - α(c, y, P))",
-				Derive(func(b *Argument) {
-					b.Take(θ)
-					b.Show(
-						"θ is a k-form whose derivative is the difference",
-						By(θForm, difference))
-				}))
+					αCocycle,
+					dθCoboundary,
+					cochain_complex.CohomologyClassEq.Read(complexM).At(a.TermAs[Nat]("k + 1"))))
 			a.Show(
-				"two closed forms differing by an exact form have one class",
-				By(shiftedForm, αForm, closed, αClosed, primitive, ClassEqualSucc.At(n, T, 𝒜, k, shifted, α)))
+				"unfolding the class and complex addition gives the pointwise sum",
+				Simp(Fwd(ClassDef), Fwd(ComplexDef)),
+				By(a.Simplified(cosetEq, Fwd(ComplexDef))))
 		}),
 })}
 
-var ClassEqualZero = classEqualZeroThm{family.Add(registry.ProofEntry{
-	Name: "ClassEqualZero",
-	Key:  "prop_54c322b405452fe5",
-	Reading: "Degree-zero coboundaries are the singleton containing the " +
-		"whole zero form. Thus class equality is equality of the closed " +
-		"normalized forms themselves; no degree-minus-one primitive is introduced.",
-	Deps: []registry.EntryLike{
-		Complex,
-		ClassDef,
-		cochain_complex.CoboundariesDef,
-		cochain_complex.CocyclesSubmodule,
-		submodule.SubmoduleCosetEq,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀α β:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
-		Hypotheses: []string{
-			"manifold_form_on⟨n⟩(T, 𝒜, 0, α)",
-			"manifold_form_on⟨n⟩(T, 𝒜, 0, β)",
-			"manifold_exterior_derivative⟨n⟩(T, 𝒜, 0, α) = «zero family»",
-			"manifold_exterior_derivative⟨n⟩(T, 𝒜, 0, β) = «zero family»",
-		},
-		Conclusion: "(de_rham_class⟨n⟩(T, 𝒜, 0, α) = de_rham_class⟨n⟩(T, 𝒜, 0, β) ⇔ α = β)",
-	},
-		"In degree zero the coboundary submodule is exactly the singleton zero "+
-			"form. Equality of the two cocycle cosets therefore says their pointwise "+
-			"difference is zero, which is equality of the normalized forms."),
-})}
-
+// CohomologyAboveDimension — above the manifold dimension, every cocycle is
+// zero, so the zero class is the only element of de Rham cohomology.
 var CohomologyAboveDimension = cohomologyAboveDimensionThm{family.Add(registry.ProofEntry{
-	Name: "CohomologyAboveDimension",
-	Key:  "prop_3073ef3d6bbcead3",
-	Reading: "This is a carrier statement, including empty and zero-dimensional manifolds. " +
-		"It does not assert that the entire host type of sets of forms is a singleton.",
-	Deps: []registry.EntryLike{
-		Complex,
-		CohomologyModule,
-		CohomologyModuleDef,
-		ClassRepresentative,
-		differential_form.FormAboveDimension,
-		cochain_complex.CohomologyModuleDef,
-		submodule.QuotientModuleDef,
-	},
-	Build: family.Card(Statement{
-		Binders:    "∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)). ∀k:num.",
-		Hypotheses: []string{"smooth_manifold⟨n⟩(T, 𝒜)", "n < k"},
-		Conclusion: "de_rham_cohomology_module⟨n⟩(T, 𝒜, k).carrier = " +
-			"{de_rham_cohomology_module⟨n⟩(T, 𝒜, k).zero}",
-	},
-		"Every degree-k form is zero when k exceeds the ambient dimension, "+
-			"so every cohomology class has the zero representative. The module "+
-			"law supplies its zero class, giving exactly the singleton carrier."),
+	Name:    "CohomologyAboveDimension",
+	Key:     "prop_a0e1350510ac97d3",
+	Reading: "The carrier statement applies also to empty and zero-dimensional manifolds.",
+	Build: family.Theorem(Statement{
+		Binders:    "∀M:smooth_manifold_on(A). ∀k:num.",
+		Hypotheses: []string{"M.dim < k"},
+		Conclusion: "de_rham_cohomology_module(M, k).carrier = {de_rham_cohomology_module(M, k).zero}",
+	}, func(a *Argument, smooth Fact, k *Expr[Nat], above Fact) {
+		type chart = Prod[Set[A], Fun2[A, Nat, Real]]
+		type form = Fun3[chart, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]
+		M := a.TermAs[smooth_manifold.ManifoldOps[A]]("M")
+		complex := a.Have(
+			"the de Rham complex is a cochain complex",
+			"cochain_complex(real_ring, de_rham_complex(M))",
+			By(smooth, Complex))
+		a.Do(Simp(Fwd(CohomologyModuleDef), Fwd(cochain_complex.CohomologyClassCarrier)))
+		vanishing := a.Have(
+			"every cocycle in this degree vanishes",
+			Statement{
+				Binders:    "∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+				Hypotheses: []string{"ω ∈ cocycles(de_rham_complex(M), k)"},
+				Conclusion: "ω = de_rham_complex(M).zero",
+			},
+			Derive(func(b *Argument) {
+				ω := b.FixAs[form]("ω")
+				cocycle := b.Assume()
+				b.Show(
+					"the cocycle is a form above the manifold dimension",
+					Simp(Fwd(ComplexDef), Fwd(chain_complex.ComplexZeroDef)),
+					By(above, cocycle, CocycleClosedForm.At(M, k, ω), differential_form.FormAboveDimension.At(M, k, ω)))
+			}))
+		zeroClass := cochain_complex.CohomologyZeroClass.Read(complex).At(k)
+		a.Show(
+			"the class of the zero cocycle is the only class",
+			Simp(Fwd(set_basic.Extension)),
+			Derive(func(b *Argument) {
+				x := b.FixAs[Set[form]]("x")
+				b.Iff()
+				b.Forward(
+					"every class has a representative that vanishes",
+					func(c *Argument, member Fact) {
+						ω, representative := c.ObtainAs[form](
+							"the class is the coset of a cocycle",
+							"∃ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). "+
+								"    x = left_coset(de_rham_complex(M).add, ω, coboundaries(de_rham_complex(M), k)) ∧ "+
+								"    ω ∈ cocycles(de_rham_complex(M), k)",
+							By(member, cochain_complex.InCohomology.Read(complex).At(k, x)))
+						c.Show(
+							"the coset is the zero class",
+							BySets(representative, vanishing.At(ω), zeroClass))
+					})
+				b.Backward(
+					"the coset of zero belongs to cohomology",
+					func(c *Argument, member Fact) {
+						c.Show(
+							"the zero class is in the carrier",
+							BySets(member, zeroClass))
+					})
+			}))
+	}),
 })}

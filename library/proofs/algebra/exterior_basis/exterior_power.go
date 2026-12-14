@@ -8,6 +8,7 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/vector/determinant"
+	"github.com/euc-ai/xugo/library/proofs/vector/matrix"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -95,4 +96,31 @@ var ExteriorPowerTranspose = exteriorPowerTransposeThm{family.Add(registry.Proof
 		"the minor of Pᵀ on (a, b) is the transpose of the minor of P on (b, a), "+
 			"of the same determinant (determinant.DeterminantTranspose, read on the "+
 			"minor's entries below its size), and the guard is symmetric in a and b"),
+})}
+
+// ExteriorOrthogonal — the exterior power of an orthogonal matrix over a
+// commutative ring is orthogonal on the 2ⁿ masks.
+var ExteriorOrthogonal = exteriorOrthogonalThm{family.Add(registry.ProofEntry{
+	Name: "ExteriorOrthogonal",
+	Key:  "prop_ff3c91b4bc7dfaa9",
+	Reading: "Stated generically via matrix.orthogonal_matrix over " +
+		"any commutative ring R, using matrix_product on the 2ⁿ masks.",
+	Deps: []registry.EntryLike{
+		matrix.OrthogonalMatrixDef,
+		ExteriorPowerProduct,
+		ExteriorPowerTranspose,
+		ExteriorPowerIdentity,
+	},
+	Build: family.Card(Statement{
+		Binders: "∀R:ring_ops(A). ∀n:num. ∀O:(num → num → A).",
+		Hypotheses: []string{
+			"comm_ring_on(R)",
+			"orthogonal_matrix(R, n, O)",
+		},
+		Conclusion: "orthogonal_matrix(R, nat_pow(2, n), exterior_power(R, n, O))",
+	},
+		"orthogonal_matrix(R, n, O) says O is an n×n matrix over R with OᵀO = I on the n×n "+
+			"block. The exterior power of the transpose is the transpose "+
+			"(ExteriorPowerTranspose), of a product the product (ExteriorPowerProduct), and of "+
+			"the identity the identity (ExteriorPowerIdentity), so Λ(O)ᵀΛ(O) = I on the 2ⁿ masks."),
 })}

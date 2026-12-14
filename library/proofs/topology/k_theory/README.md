@@ -1,6 +1,6 @@
 # k_theory — virtual differences of finite complex projection bundles
 
-K⁰ is the Grothendieck group of finite projection bundles. A representative is an ordered pair (E,F), read as [E]−[F]. Two pairs are equivalent when E⊕F′ and E′⊕F become isomorphic after addition of the same bundle. Thus cancellation is not assumed for the bundle monoid.
+K⁰ is the Grothendieck group of finite projection bundles. A representative is a `virtual_bundle(A)` record constructed by `mk_virtual(E, F)` with fields `pos` and `neg`, read as [E]−[F]. Two virtual bundles are equivalent when E⊕F′ and E′⊕F become isomorphic after addition of the same bundle. Thus cancellation is not assumed for the bundle monoid.
 
 Addition, multiplication and pullback descend to sets of equivalent representatives. Compact Hausdorff bases give homotopy invariance; the dimension difference at a point identifies its ring with the integers. The relative compact-support theory is a separate chapter.
 
@@ -8,6 +8,7 @@ Addition, multiplication and pullback descend to sets of equivalent representati
 
 | Member | Statement or role |
 |---|---|
+| `VirtualBundleData` | Record `virtual_bundle(A)` with constructor `mk_virtual` and fields `pos`, `neg` |
 | `virtualDef` | Definition of `k_virtual_bundle` |
 | `StableDef` | Definition of `k_stable_equivalent` |
 | `ClassDef` | Definition of `k_class` |

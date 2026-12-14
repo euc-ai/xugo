@@ -726,3 +726,54 @@ var LebesgueIntegralInterval = lebesgueIntegralIntervalThm{family.Add(registry.P
 		})
 	}),
 })}
+
+// LebesgueIntegralCutOff — a function continuous on [0, a], cut off to 0
+// outside it, has its Riemann integral over [0, a] for Lebesgue integral: the
+// cut-off function is continuous on [0, a], where it is the function, and
+// vanishes off it (LebesgueIntegralInterval).
+var LebesgueIntegralCutOff = lebesgueIntegralCutOffThm{family.Add(registry.ProofEntry{
+	Name: "LebesgueIntegralCutOff",
+	Key:  "prop_aeb182a44aaee68",
+	Build: family.Theorem(Statement{
+		Binders: "∀φ:(real → real). ∀a:real.",
+		Hypotheses: []string{
+			"&0 ≤ a",
+			"real_continuous_on(⟦&0, a⟧, φ)",
+		},
+		Conclusion: "lebesgue_integral(λt:real. COND(&0 ≤ t ∧ t ≤ a, φ(t), &0)) = real_integral(φ, &0, a)",
+	}, func(arg *Argument, φ *Arrow[Real, Real], a *Expr[Real], nonnegative, continuity Fact) {
+		zero := arg.TermAs[Real]("&0")
+		segment := arg.TermAs[Set[Real]]("⟦&0, a⟧")
+		cut := arg.TermAs[Fun[Real, Real]]("λt:real. COND(&0 ≤ t ∧ t ≤ a, φ(t), &0)")
+		cutContinuous := arg.Have(
+			"on [0, a] the cut-off function is φ, so it is continuous there",
+			"real_continuous_on(⟦&0, a⟧, λt:real. COND(&0 ≤ t ∧ t ≤ a, φ(t), &0))",
+			By(
+				continuity,
+				At(real_continuous.ContinuousOnCongruence, segment, φ, cut),
+				real_topology.RealClosedIntervalDef))
+		outside := arg.Have(
+			"off [0, a] it vanishes",
+			"∀t:real. t ∉ ⟦&0, a⟧ ⇒ COND(&0 ≤ t ∧ t ≤ a, φ(t), &0) = &0",
+			Derive(func(b *Argument) {
+				b.FixAs[Real]("t")
+				away := b.Assume()
+				b.Show(
+					"t lies off [0, a]",
+					ByArith(away, real_topology.RealClosedIntervalDef))
+			}))
+		within := arg.Have(
+			"on [0, a] it is φ",
+			"∀t:real. min(&0, a) ≤ t ∧ t ≤ max(&0, a) ⇒ COND(&0 ≤ t ∧ t ≤ a, φ(t), &0) = φ(t)",
+			ByArith(nonnegative))
+		arg.Show(
+			"a function continuous on [0, a] and zero off it",
+			By(
+				cutContinuous,
+				outside,
+				within,
+				nonnegative,
+				LebesgueIntegralInterval.At(cut, zero, a),
+				real_integral.IntegralCongruence.At(cut, φ, zero, a)))
+	}),
+})}

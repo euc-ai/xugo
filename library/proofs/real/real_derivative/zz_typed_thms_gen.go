@@ -586,6 +586,18 @@ func (th derivativeZeroConstantReading) At(f Typed[Fun[Real, Real]], b Typed[Rea
 	return th.fact.At(f, b)
 }
 
+type flatDerivativeZeroThm struct{ entry *registry.ProofEntry }
+
+func (th flatDerivativeZeroThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th flatDerivativeZeroThm) DepName() string { return th.entry.Name }
+
+func (th flatDerivativeZeroThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th flatDerivativeZeroThm) At(H Typed[Fun[Real, Real]], h Typed[Real]) Fact {
+	return At(th.entry, H, h)
+}
+
 type increasingDerivativeNonnegThm struct{ entry *registry.ProofEntry }
 
 func (th increasingDerivativeNonnegThm) Entry() *registry.ProofEntry { return th.entry }

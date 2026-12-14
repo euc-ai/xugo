@@ -2,6 +2,7 @@ package index_comparison
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/group_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/analysis/bott_operator"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_topology"
 	"github.com/euc-ai/xugo/library/proofs/manifold/analytic_index"
@@ -21,28 +22,25 @@ import (
 
 var OpenTangentTransport = openTangentTransportThm{family.Add(registry.ProofEntry{
 	Name: "OpenTangentTransport",
-	Key:  "prop_3d384b1a2c9ca079",
+	Key:  "prop_64df398c49751486",
 	Deps: []registry.EntryLike{
 		k_compact_support.OpenExtensionHomomorphism,
 		k_compact_support.ProperPullback,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀S:set(set(B)). " +
-			"∀ℬ:set(prod(set(B), B → num → real)). " +
-			"∀f:(A → B).",
-		Hypotheses: []string{"smooth_manifold_embedding⟨n, n⟩(T, 𝒜, S, ℬ, f)", "image(f, ⋃T) ∈ S"},
-		Conclusion: "image(tangent_map⟨n, n⟩(T, 𝒜, S, ℬ, f), tangent_bundle⟨n⟩(T, 𝒜)) ∈ " +
-			"tangent_topology⟨n⟩(S, ℬ) ∧ " +
-			"homeomorphic_map(tangent_topology⟨n⟩(T, 𝒜), " +
-			"    subtopology(tangent_topology⟨n⟩(S, ℬ), " +
-			"        image(tangent_map⟨n, n⟩(T, 𝒜, S, ℬ, f), tangent_bundle⟨n⟩(T, 𝒜))), " +
-			"    tangent_map⟨n, n⟩(T, 𝒜, S, ℬ, f)) ∧ " +
-			"group_homomorphism(kc_group(tangent_topology⟨n⟩(T, 𝒜)), " +
-			"    kc_group(tangent_topology⟨n⟩(S, ℬ)), " +
-			"    tangent_open_push(n, T, 𝒜, S, ℬ, f))",
+		Binders: "∀M:manifold_ops(A). ∀N:manifold_ops(B). ∀f:(A → B).",
+		Hypotheses: []string{
+			"smooth_manifold_embedding(M, N, f)",
+			"M.dim = N.dim",
+			"image(f, ⋃M.topology) ∈ N.topology",
+		},
+		Conclusion: "image(tangent_map(M, N, f), tangent_bundle(M)) ∈ tangent_manifold(N).topology ∧ " +
+			"homeomorphic_map(tangent_manifold(M).topology, " +
+			"    subtopology(tangent_manifold(N).topology, image(tangent_map(M, N, f), tangent_bundle(M))), " +
+			"    tangent_map(M, N, f)) ∧ " +
+			"group_homomorphism(kc_group(tangent_manifold(M).topology), " +
+			"    kc_group(tangent_manifold(N).topology), " +
+			"    tangent_open_push(M, N, f))",
 	},
 		"An equal-dimensional smooth open embedding is a local diffeomorphism; its "+
 			"differential is a bundle isomorphism onto the open tangent image. "+
@@ -51,9 +49,9 @@ var OpenTangentTransport = openTangentTransportThm{family.Add(registry.ProofEntr
 
 var EuclideanTangentCoordinates = euclideanTangentCoordinatesThm{family.Add(registry.ProofEntry{
 	Name: "EuclideanTangentCoordinates",
-	Key:  "prop_8f671eaf0f2b099f",
+	Key:  "prop_a6bcc9f96de3e575",
 	Deps: []registry.EntryLike{
-		smooth_manifold.EuclideanManifold,
+		smooth_manifold.EuclideanOpenManifold,
 		smooth_manifold.AtlasMemberCompatible,
 		tangent.TangentManifold,
 		tangent.TangentChartImage,
@@ -68,52 +66,41 @@ var EuclideanTangentCoordinates = euclideanTangentCoordinatesThm{family.Add(regi
 	},
 	Build: family.Card(
 		"∀n:num. "+
-			"    homeomorphic_map(tangent_topology⟨n⟩(euclidean_topology(n), "+
-			"            euclidean_atlas({x:(num → real) | vec⟨n⟩(&0, x)})), "+
+			"    homeomorphic_map(tangent_manifold(euclidean_manifold(n)).topology, "+
 			"        complex_coordinate_topology(n), "+
 			"        euclidean_tangent_coordinates(n)) ∧ "+
-			"    kc_proper_map(tangent_topology⟨n⟩(euclidean_topology(n), "+
-			"            euclidean_atlas({x:(num → real) | vec⟨n⟩(&0, x)})), "+
+			"    kc_proper_map(tangent_manifold(euclidean_manifold(n)).topology, "+
 			"        complex_coordinate_topology(n), "+
 			"        euclidean_tangent_coordinates(n))",
-		"The identity chart is compatible (EuclideanManifold, AtlasMemberCompatible) and defined "+
-			"everywhere, so its tangent chart is a homeomorphism of the whole tangent bundle onto "+
-			"ℝ²ⁿ (TangentManifold, TangentChartImage, TangentChartInverse), a tangent vector being "+
-			"its identity-chart component (TangentChartReconstruct, TangentFromChart). The hard step "+
-			"is ℝ²ⁿ ≅ ℂⁿ, complex_topology.CoordinateRealHomeomorphism; the map is the composite "+
-			"(HomeomorphismCompose). Properness is a corollary: the preimage of a compact set is its "+
-			"image under the continuous inverse (HomeomorphismInverse, ImageCompact)."),
+		"The identity chart is compatible (EuclideanOpenManifold, AtlasMemberCompatible) and "+
+			"defined everywhere, so its tangent chart is a homeomorphism of the whole tangent bundle "+
+			"onto ℝ²ⁿ (TangentManifold, TangentChartImage, TangentChartInverse), a tangent vector "+
+			"being its identity-chart component (TangentChartReconstruct, TangentFromChart). The "+
+			"hard step is ℝ²ⁿ ≅ ℂⁿ, complex_topology.CoordinateRealHomeomorphism; the map is the "+
+			"composite (HomeomorphismCompose). Properness is a corollary: the preimage of a compact "+
+			"set is its image under the continuous inverse (HomeomorphismInverse, ImageCompact)."),
 })}
 
 var TangentIndexMetricIndependent = tangentIndexMetricIndependentThm{family.Add(registry.ProofEntry{
 	Name: "TangentIndexMetricIndependent",
-	Key:  "prop_3290de445b6a3864",
+	Key:  "prop_6a9e9914dbbb4777",
 	Deps: []registry.EntryLike{
 		manifold_cotangent.MetricIdentification,
 		analytic_index.IndexClassIndependent,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
+		Binders: "∀M:manifold_ops(A). " +
 			"∀g:(prod(set(A), A → num → real) → (num → real) → num → num → real). " +
-			"∀a:set(prod(prod(num, " +
-			"                prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex), " +
-			"            prod(prod(num, " +
-			"                    prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex), " +
-			"                prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex))).",
+			"∀a:set(relative_triple(prod(A, prod(set(A), A → num → real) → num → real))).",
 		Hypotheses: []string{
-			"smooth_manifold⟨n⟩(T, 𝒜)",
-			"compact_in(T, ⋃T)",
-			"riemannian_metric⟨n⟩(T, 𝒜, g)",
-			"a ∈ (kc_group(tangent_topology⟨n⟩(T, 𝒜))).carrier",
+			"compact_in(M.topology, ⋃M.topology)",
+			"riemannian_metric_on(M, g)",
+			"a ∈ kc_group(tangent_manifold(M).topology).carrier",
 		},
-		Conclusion: "tangent_analytic_index(n, T, 𝒜, a) = " +
-			"analytic_index(n, " +
-			"    T, " +
-			"    𝒜, " +
-			"    kc_pullback(cotangent_topology(n, T, 𝒜), " +
-			"        inverse_on(tangent_bundle⟨n⟩(T, 𝒜), cotangent_metric_flat(n, T, 𝒜, g)), " +
+		Conclusion: "tangent_analytic_index(M, a) = " +
+			"analytic_index(M, " +
+			"    kc_pullback(cotangent_manifold(M).topology, " +
+			"        inverse_on(tangent_bundle(M), cotangent_metric_flat(M, g)), " +
 			"        a))",
 	},
 		"Convex interpolation between positive metrics gives inverse bundle maps with "+
@@ -123,7 +110,7 @@ var TangentIndexMetricIndependent = tangentIndexMetricIndependentThm{family.Add(
 
 var AmbientIndexHomomorphism = ambientIndexHomomorphismThm{family.Add(registry.ProofEntry{
 	Name: "AmbientIndexHomomorphism",
-	Key:  "prop_da255e2d17cf5c78",
+	Key:  "prop_37547c395a53e1fd",
 	Deps: []registry.EntryLike{
 		OpenTangentTransport,
 		EuclideanTangentCoordinates,
@@ -144,7 +131,7 @@ var AmbientIndexHomomorphism = ambientIndexHomomorphismThm{family.Add(registry.P
 
 var BottEmbeddingIndex = bottEmbeddingIndexThm{family.Add(registry.ProofEntry{
 	Name: "BottEmbeddingIndex",
-	Key:  "prop_364f6cdc4335df7e",
+	Key:  "prop_78325807321c43f8",
 	Deps: []registry.EntryLike{
 		TangentIndexMetricIndependent,
 		analytic_index.SymbolClassRealization,
@@ -161,34 +148,24 @@ var BottEmbeddingIndex = bottEmbeddingIndexThm{family.Add(registry.ProofEntry{
 		sobolev_section.LocalizationExists,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n N:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
+		Binders: "∀M:manifold_ops(A). " +
+			"∀N:num. " +
 			"∀f:(A → num → real). " +
 			"∀h:(prod(prod(A, prod(set(A), A → num → real) → num → real), num → complex) → num → complex). " +
-			"∀a:set(prod(prod(num, " +
-			"                prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex), " +
-			"            prod(prod(num, " +
-			"                    prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex), " +
-			"                prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex))).",
+			"∀a:set(relative_triple(prod(A, prod(set(A), A → num → real) → num → real))).",
 		Hypotheses: []string{
-			"smooth_manifold⟨n⟩(T, 𝒜)",
-			"compact_in(T, ⋃T)",
-			"smooth_manifold_embedding⟨n, N⟩(T, " +
-				"    𝒜, " +
-				"    euclidean_topology(N), " +
-				"    euclidean_atlas({x:(num → real) | vec⟨N⟩(&0, x)}), " +
-				"    f)",
-			"index_tangent_tube(n, N, T, 𝒜, f, h)",
-			"a ∈ (kc_group(tangent_topology⟨n⟩(T, 𝒜))).carrier",
+			"compact_in(M.topology, ⋃M.topology)",
+			"smooth_manifold_embedding(M, euclidean_manifold(N), f)",
+			"index_tangent_tube(M, N, f, h)",
+			"a ∈ kc_group(tangent_manifold(M).topology).carrier",
 		},
 		Conclusion: "euclidean_analytic_index(N, " +
-			"    kc_tubular_pushforward(tangent_topology⟨n⟩(T, 𝒜), " +
+			"    kc_tubular_pushforward(tangent_manifold(M).topology, " +
 			"        complex_coordinate_topology(N), " +
-			"        index_tangent_normal(n, N, T, 𝒜, f), " +
+			"        index_tangent_normal(M, N, f), " +
 			"        h, " +
 			"        a)) = " +
-			"tangent_analytic_index(n, T, 𝒜, a)",
+			"tangent_analytic_index(M, a)",
 	},
 		"Use orthogonal normal frames to descend the full Bott graph-domain operator, whose "+
 			"Gaussian kernel line is fixed. Lift the base operator with the induced normal "+
@@ -201,7 +178,7 @@ var BottEmbeddingIndex = bottEmbeddingIndexThm{family.Add(registry.ProofEntry{
 
 var PointAnalyticIndex = pointAnalyticIndexThm{family.Add(registry.ProofEntry{
 	Name: "PointAnalyticIndex",
-	Key:  "prop_2bcaff0416365631",
+	Key:  "prop_faa5557e64e17179",
 	Deps: []registry.EntryLike{
 		TangentIndexMetricIndependent,
 		analytic_index.AnalyticIndexOnOperators,
@@ -210,17 +187,10 @@ var PointAnalyticIndex = pointAnalyticIndexThm{family.Add(registry.ProofEntry{
 		sobolev_section.LocalizationExists,
 	},
 	Build: family.Card(
-		"tangent_analytic_index(0, "+
-			"    euclidean_topology(0), "+
-			"    euclidean_atlas({x:(num → real) | vec⟨0⟩(&0, x)}), "+
-			"    kc_class(tangent_topology⟨0⟩(euclidean_topology(0), "+
-			"            euclidean_atlas({x:(num → real) | vec⟨0⟩(&0, x)})), "+
-			"        (projection_trivial(tangent_topology⟨0⟩(euclidean_topology(0), "+
-			"                    euclidean_atlas({x:(num → real) | vec⟨0⟩(&0, x)})), "+
-			"                1), "+
-			"            projection_trivial(tangent_topology⟨0⟩(euclidean_topology(0), "+
-			"                    euclidean_atlas({x:(num → real) | vec⟨0⟩(&0, x)})), "+
-			"                0), "+
+		"tangent_analytic_index(euclidean_manifold(0), "+
+			"    kc_class(tangent_manifold(euclidean_manifold(0)).topology, "+
+			"        mk_kc_triple(projection_trivial(tangent_manifold(euclidean_manifold(0)).topology, 1), "+
+			"            projection_trivial(tangent_manifold(euclidean_manifold(0)).topology, 0), "+
 			"            λp:prod((num → real), "+
 			"                    prod(set(num → real), (num → real) → num → real) → num → real). "+
 			"            λi:num. "+
@@ -234,7 +204,7 @@ var PointAnalyticIndex = pointAnalyticIndexThm{family.Add(registry.ProofEntry{
 
 var AmbientBottNormalization = ambientBottNormalizationThm{family.Add(registry.ProofEntry{
 	Name: "AmbientBottNormalization",
-	Key:  "prop_226d0967778a24cf",
+	Key:  "prop_5c568b3bd100009",
 	Deps: []registry.EntryLike{
 		BottEmbeddingIndex,
 		PointAnalyticIndex,
@@ -252,37 +222,74 @@ var AmbientBottNormalization = ambientBottNormalizationThm{family.Add(registry.P
 			"the point, which is one, and the pushed unit class is the Bott generator."),
 })}
 
-var AtiyahSingerIndex = atiyahSingerIndexThm{family.Add(registry.ProofEntry{
-	Name: "AtiyahSingerIndex",
-	Key:  "prop_3f25b61762f241c3",
+var EmbeddingIndexComparison = embeddingIndexComparisonThm{family.Add(registry.ProofEntry{
+	Name: "EmbeddingIndexComparison",
+	Key:  "prop_5161ecdabca5e948",
 	Deps: []registry.EntryLike{
 		BottEmbeddingIndex,
 		AmbientBottNormalization,
 		AmbientIndexHomomorphism,
 		TangentIndexMetricIndependent,
-		topological_index.TopologicalIndexOnEmbedding,
 		topological_index.EmbeddingIndexDefined,
-		topological_index.TangentTubeExists,
-		manifold_embedding.CompactSmoothEmbedding,
-		riemannian.RiemannianMetricExists,
+		manifold_cotangent.MetricIdentification,
+		k_compact_support.ProperPullback,
+		k_compact_support.HomeomorphismPullbackIsomorphism,
+		topological_index.GroupZpowDef,
+		group_homomorphism.MapPow,
+		group_homomorphism.MapInv,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀a:set(prod(prod(num, " +
-			"                prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex), " +
-			"            prod(prod(num, " +
-			"                    prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex), " +
-			"                prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex))).",
+		Binders: "∀M:manifold_ops(A). " +
+			"∀N:num. " +
+			"∀f:(A → num → real). " +
+			"∀g:(prod(set(A), A → num → real) → (num → real) → num → num → real). " +
+			"∀h:(prod(prod(A, prod(set(A), A → num → real) → num → real), num → complex) → num → complex). " +
+			"∀a:set(relative_triple(prod(A, prod(set(A), A → num → real) → num → real))).",
 		Hypotheses: []string{
-			"smooth_manifold⟨n⟩(T, 𝒜)",
-			"compact_in(T, ⋃T)",
-			"a ∈ (kc_group(cotangent_topology(n, T, 𝒜))).carrier",
+			"compact_in(M.topology, ⋃M.topology)",
+			"smooth_manifold_embedding(M, euclidean_manifold(N), f)",
+			"riemannian_metric_on(M, g)",
+			"index_tangent_tube(M, N, f, h)",
+			"a ∈ kc_group(cotangent_manifold(M).topology).carrier",
 		},
-		Conclusion: "analytic_index(n, T, 𝒜, a) = topological_index(n, T, 𝒜, a)",
+		Conclusion: "analytic_index(M, a) = " +
+			"embedding_topological_index(M, " +
+			"    N, " +
+			"    f, " +
+			"    h, " +
+			"    kc_pullback(tangent_manifold(M).topology, cotangent_metric_flat(M, g), a))",
 	},
-		"Choose a Euclidean embedding and a metric. Embedding compatibility identifies the analytic "+
-			"index with the ambient index of its Thom pushforward. That class is the Bott multiple of "+
-			"the topological index; additivity and point normalization evaluate it to the same integer."),
+		"Let b be the pullback of a along cotangent_metric_flat(M, g). MetricIdentification, "+
+			"ProperPullback and HomeomorphismPullbackIsomorphism place b in the tangent "+
+			"compact-support group and invert the pullback, so TangentIndexMetricIndependent "+
+			"identifies analytic_index(M, a) with tangent_analytic_index(M, b). BottEmbeddingIndex "+
+			"equates this with euclidean_analytic_index of the tubular pushforward of b, which "+
+			"EmbeddingIndexDefined expresses as the Bott power at embedding_topological_index(M, "+
+			"N, f, h, b). AmbientIndexHomomorphism, GroupZpowDef with MapPow, MapInv and "+
+			"AmbientBottNormalization evaluate that power to the same integer."),
+})}
+
+var AtiyahSingerIndex = atiyahSingerIndexThm{family.Add(registry.ProofEntry{
+	Name: "AtiyahSingerIndex",
+	Key:  "prop_9461eb7903c98ccf",
+	Deps: []registry.EntryLike{
+		EmbeddingIndexComparison,
+		topological_index.IndexDef,
+		manifold_embedding.CompactSmoothEmbedding,
+		riemannian.RiemannianMetricExists,
+		topological_index.TangentTubeExists,
+	},
+	Build: family.Card(Statement{
+		Binders: "∀M:smooth_manifold_on(A). " +
+			"∀a:set(relative_triple(prod(A, prod(set(A), A → num → real) → num → real))).",
+		Hypotheses: []string{
+			"compact_in(M.topology, ⋃M.topology)",
+			"a ∈ kc_group(cotangent_manifold(M).topology).carrier",
+		},
+		Conclusion: "analytic_index(M, a) = topological_index(M, a)",
+	},
+		"CompactSmoothEmbedding, RiemannianMetricExists and TangentTubeExists supply a "+
+			"witness (N, f, g, h) for the choice in topological_index.IndexDef. The chosen value "+
+			"topological_index(M, a) therefore equals embedding_topological_index on some valid "+
+			"embedding data, which EmbeddingIndexComparison equates with analytic_index(M, a)."),
 })}

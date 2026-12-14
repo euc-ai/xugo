@@ -351,6 +351,34 @@ var SnocDecomposition = snocDecompositionThm{family.Add(registry.ProofEntry{
 // Deleting an entry
 // ---------------------------------------------------------------------------
 
+// DeleteIndexBound — a retained coordinate of a face of degree p
+// reads a coordinate of the original tuple of degree p + 1.
+var DeleteIndexBound = deleteIndexBoundThm{family.Add(registry.ProofEntry{
+	Name: "DeleteIndexBound",
+	Key:  "prop_cc4c05b930452d4",
+	Build: family.Theorem(Statement{
+		Binders:    "∀p i j:num.",
+		Hypotheses: []string{"j ≤ p"},
+		Conclusion: "COND(j < i, j, j + 1) ≤ p + 1",
+	}, func(a *Argument, p, i, j *Expr[Nat], bounded Fact) {
+		a.Cases(a.TermAs[Bool]("j < i"))
+		a.When(
+			"before the deletion the index stays put",
+			func(b *Argument, before Fact) {
+				b.Show(
+					"the original bound suffices",
+					ByArith(bounded, before))
+			})
+		a.Otherwise(
+			"the remaining indices shift once",
+			func(b *Argument, after Fact) {
+				b.Show(
+					"increase the index and its bound together",
+					ByArith(bounded, after))
+			})
+	}),
+})}
+
 // DeleteClosed — deleting an entry at a position i ≤ n of a chain of
 // length n + 1 gives a chain of length n.
 var DeleteClosed = deleteClosedThm{family.Add(registry.ProofEntry{

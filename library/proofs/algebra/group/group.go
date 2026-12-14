@@ -15,6 +15,9 @@
 package group
 
 import (
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/group/balanced_monoid"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/group/herbrand_quotient"
+
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/group/abelian_group"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/group/abelian_torsion"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"

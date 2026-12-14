@@ -7,6 +7,7 @@ A function continuous on a closed interval and zero off it is Lebesgue integrabl
 | Entry | Statement |
 | --- | --- |
 | `LebesgueIntegralInterval` | `a ≤ b ∧ real_continuous_on(⟦a, b⟧, f) ∧ (∀x. x ∉ ⟦a, b⟧ ⇒ f(x) = &0) ⇒ lebesgue_integrable(f) ∧ lebesgue_integral(f) = real_integral(f, a, b)` |
+| `LebesgueIntegralCutOff` | `&0 ≤ a ∧ real_continuous_on(⟦&0, a⟧, φ) ⇒ lebesgue_integral(λt. COND(&0 ≤ t ∧ t ≤ a, φ(t), &0)) = real_integral(φ, &0, a)`: φ cut off to 0 outside ⟦0, a⟧ |
 | `LebesgueNonnegIntegralOnInterval` | for `l ≤ u` and f continuous and nonnegative on ⟦l, u⟧, the cut of f to ⟦l, u⟧ embedded in ⟦0, ∞⟧ is measurable and its nonnegative integral is `extended_of_real(real_integral(f, l, u))` |
 | `LebesgueNonnegIntegralByWindows` | For a nonnegative function continuous on each of a sequence of increasing closed intervals covering the line, the nonnegative integral is the supremum of the embedded Riemann integrals over those intervals. |
 | `LebesgueNonnegIntegralBySymmetricWindows` | for f nonnegative and continuous on the line and `&0 < w`, the nonnegative integral of f embedded in ⟦0, ∞⟧ is `extended_sup(image(λn. extended_of_real(real_integral(f, m - w * &n, m + w * &n)), 𝕌))` |

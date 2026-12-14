@@ -3,7 +3,7 @@
 // Typed theorem wrappers. See engine/xugo-engine.md, "The generated wrappers".
 // Regenerate with go generate ./library/proofs.
 
-// Package tate_module — the ℓ-adic Tate module of an abelian group as a module over the ℓ-adic integers, the structure of a group of ℓ-power order with finite ℓ-torsion, and the rank read off the growth of the fixed points of an endomorphism.
+// Package tate_module — the ℓ-adic Tate module of an abelian group as a module over the ℓ-adic integers, the structure of a group of ℓ-power order with finite ℓ-torsion, the rank read off the growth of the fixed points of an endomorphism, and divisibility by ℓ from a presentation by points.
 package tate_module
 
 import (
@@ -56,70 +56,6 @@ func (th adicDeterminantResidueReading) At(k, n Typed[Nat], A Typed[Fun3[Nat, Na
 	return th.fact.At(k, n, A, B)
 }
 
-type adicLimitCarrierThm struct{ entry *registry.ProofEntry }
-
-func (th adicLimitCarrierThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th adicLimitCarrierThm) DepName() string { return th.entry.Name }
-
-func (th adicLimitCarrierThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th adicLimitCarrierThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th adicLimitCarrierThm) At[Type0 TypePhantom](G Typed[Fun[Nat, GroupOps[Type0]]], f Typed[Fun2[Nat, Type0, Type0]], s Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(G, f, s)
-}
-
-type adicLimitIsomorphismThm struct{ entry *registry.ProofEntry }
-
-func (th adicLimitIsomorphismThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th adicLimitIsomorphismThm) DepName() string { return th.entry.Name }
-
-func (th adicLimitIsomorphismThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th adicLimitIsomorphismThm) Inst(bindA, bindB TypeBinding) Fact {
-	return Inst(th.entry, bindA, bindB)
-}
-
-func (th adicLimitIsomorphismThm) At[Type0, Type1 TypePhantom](G Typed[Fun[Nat, GroupOps[Type0]]], f Typed[Fun2[Nat, Type0, Type0]], H Typed[Fun[Nat, GroupOps[Type1]]], g Typed[Fun2[Nat, Type1, Type1]], ψ Typed[Fun[Type0, Type1]], l Typed[Nat]) Fact {
-	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(G, f, H, g, ψ, l)
-}
-
-type adicLimitMapIntoThm struct{ entry *registry.ProofEntry }
-
-func (th adicLimitMapIntoThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th adicLimitMapIntoThm) DepName() string { return th.entry.Name }
-
-func (th adicLimitMapIntoThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th adicLimitMapIntoThm) Inst(bindA, bindB TypeBinding) Fact {
-	return Inst(th.entry, bindA, bindB)
-}
-
-func (th adicLimitMapIntoThm) At[Type0, Type1 TypePhantom](G Typed[Fun[Nat, GroupOps[Type0]]], f Typed[Fun2[Nat, Type0, Type0]], H Typed[Fun[Nat, GroupOps[Type1]]], g Typed[Fun2[Nat, Type1, Type1]], ψ Typed[Fun[Type0, Type1]], s Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(G, f, H, g, ψ, s)
-}
-
-type adicLimitModuleOnThm struct{ entry *registry.ProofEntry }
-
-func (th adicLimitModuleOnThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th adicLimitModuleOnThm) DepName() string { return th.entry.Name }
-
-func (th adicLimitModuleOnThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th adicLimitModuleOnThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th adicLimitModuleOnThm) At[Type0 TypePhantom](G Typed[Fun[Nat, GroupOps[Type0]]], f Typed[Fun2[Nat, Type0, Type0]], l Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(G, f, l)
-}
-
 type adicValuationFromTorsionOrderThm struct{ entry *registry.ProofEntry }
 
 func (th adicValuationFromTorsionOrderThm) Entry() *registry.ProofEntry { return th.entry }
@@ -146,6 +82,34 @@ func (th adicValuationFromTorsionOrderThm) Read(instance any) adicValuationFromT
 
 func (th adicValuationFromTorsionOrderReading) At[Type0 TypePhantom](C Typed[GroupOps[Type0]], k, N Typed[Nat], a Typed[Fun[Nat, Int]], z Typed[Int]) Fact {
 	return th.fact.At(C, k, N, a, z)
+}
+
+type cofiniteFibreDivisibleThm struct{ entry *registry.ProofEntry }
+
+func (th cofiniteFibreDivisibleThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cofiniteFibreDivisibleThm) DepName() string { return th.entry.Name }
+
+func (th cofiniteFibreDivisibleThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cofiniteFibreDivisibleThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th cofiniteFibreDivisibleThm) At[Type0, Type1 TypePhantom](G Typed[GroupOps[Type0]], T Typed[Set[Type1]], b Typed[Type1], cl Typed[Fun[Fun[Type1, Int], Type0]], l Typed[Nat], x Typed[Type0]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(G, T, b, cl, l, x)
+}
+
+type cofiniteFibreDivisibleReading struct{ fact Fact }
+
+func (th cofiniteFibreDivisibleReading) AsFact() Fact { return th.fact }
+
+func (th cofiniteFibreDivisibleThm) Read(instance any) cofiniteFibreDivisibleReading {
+	return cofiniteFibreDivisibleReading{fact: Read(th.entry, instance)}
+}
+
+func (th cofiniteFibreDivisibleReading) At[Type0, Type1 TypePhantom](G Typed[GroupOps[Type0]], T Typed[Set[Type1]], b Typed[Type1], cl Typed[Fun[Fun[Type1, Int], Type0]], x Typed[Type0]) Fact {
+	return th.fact.At(G, T, b, cl, x)
 }
 
 type divisibleTorsionLayersThm struct{ entry *registry.ProofEntry }
@@ -236,6 +200,34 @@ func (th finiteLayerStructureThm) Read(instance any) finiteLayerStructureReading
 
 func (th finiteLayerStructureReading) At[Type0 TypePhantom](G Typed[GroupOps[Type0]]) Fact {
 	return th.fact.At(G)
+}
+
+type fixedPointDeterminantTateRankThm struct{ entry *registry.ProofEntry }
+
+func (th fixedPointDeterminantTateRankThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th fixedPointDeterminantTateRankThm) DepName() string { return th.entry.Name }
+
+func (th fixedPointDeterminantTateRankThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th fixedPointDeterminantTateRankThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th fixedPointDeterminantTateRankThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], φ Typed[Fun[Type0, Type0]], C Typed[Fun2[Nat, Nat, Int]], d, l Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(G, φ, C, d, l)
+}
+
+type fixedPointDeterminantTateRankReading struct{ fact Fact }
+
+func (th fixedPointDeterminantTateRankReading) AsFact() Fact { return th.fact }
+
+func (th fixedPointDeterminantTateRankThm) Read(instance any) fixedPointDeterminantTateRankReading {
+	return fixedPointDeterminantTateRankReading{fact: Read(th.entry, instance)}
+}
+
+func (th fixedPointDeterminantTateRankReading) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], φ Typed[Fun[Type0, Type0]], C Typed[Fun2[Nat, Nat, Int]], d Typed[Nat]) Fact {
+	return th.fact.At(G, φ, C, d)
 }
 
 type groupIntegerModuleAdditiveGroupThm struct{ entry *registry.ProofEntry }
@@ -396,6 +388,22 @@ func (th integerMatrixQuotientTorsionThm) At[Type0 TypePhantom](n, m Typed[Nat],
 	return th.Inst[Type0]().At(n, m, B, V, f, H, π, ψ)
 }
 
+type integerModuleCokernelIsomorphismThm struct{ entry *registry.ProofEntry }
+
+func (th integerModuleCokernelIsomorphismThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th integerModuleCokernelIsomorphismThm) DepName() string { return th.entry.Name }
+
+func (th integerModuleCokernelIsomorphismThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th integerModuleCokernelIsomorphismThm) Inst(bindB, bindE, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindE, bindC)
+}
+
+func (th integerModuleCokernelIsomorphismThm) At[Type0, Type1, Type2 TypePhantom](M Typed[ModuleOps[Int, Type0]], N Typed[ModuleOps[Int, Type1]], G Typed[GroupOps[Type2]], δ Typed[Fun[Type0, Type1]], Φ Typed[Fun[Type0, Type2]], n Typed[Nat]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindE[Type1](), TypeBinder.BindC[Type2]()).At(M, N, G, δ, Φ, n)
+}
+
 type integerModuleIsomorphismGroupsThm struct{ entry *registry.ProofEntry }
 
 func (th integerModuleIsomorphismGroupsThm) Entry() *registry.ProofEntry { return th.entry }
@@ -410,6 +418,22 @@ func (th integerModuleIsomorphismGroupsThm) Inst(bindA, bindB TypeBinding) Fact 
 
 func (th integerModuleIsomorphismGroupsThm) At[Type0, Type1 TypePhantom](M Typed[ModuleOps[Int, Type0]], G Typed[GroupOps[Type1]], f Typed[Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, G, f)
+}
+
+type integerModuleTorsionIsomorphismThm struct{ entry *registry.ProofEntry }
+
+func (th integerModuleTorsionIsomorphismThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th integerModuleTorsionIsomorphismThm) DepName() string { return th.entry.Name }
+
+func (th integerModuleTorsionIsomorphismThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th integerModuleTorsionIsomorphismThm) Inst(bindE, bindB, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindE, bindB, bindC)
+}
+
+func (th integerModuleTorsionIsomorphismThm) At[Type0, Type1, Type2 TypePhantom](M_ Typed[ModuleOps[Int, Type0]], M Typed[ModuleOps[Int, Type1]], G Typed[GroupOps[Type2]], ι Typed[Fun[Type0, Type1]], Φ Typed[Fun[Type1, Type2]], n Typed[Nat]) Fact {
+	return th.Inst(TypeBinder.BindE[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(M_, M, G, ι, Φ, n)
 }
 
 type kernelOrderDeterminantThm struct{ entry *registry.ProofEntry }
@@ -755,22 +779,6 @@ func (th tateModuleTorsionFreeThm) Read[S interface {
 
 func (th tateModuleTorsionFreeReading[Car0]) At(l Typed[Nat]) Fact {
 	return th.fact.At(l)
-}
-
-type torsionEmbeddingAnnihilatesThm struct{ entry *registry.ProofEntry }
-
-func (th torsionEmbeddingAnnihilatesThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th torsionEmbeddingAnnihilatesThm) DepName() string { return th.entry.Name }
-
-func (th torsionEmbeddingAnnihilatesThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th torsionEmbeddingAnnihilatesThm) Inst(bindB, bindC TypeBinding) Fact {
-	return Inst(th.entry, bindB, bindC)
-}
-
-func (th torsionEmbeddingAnnihilatesThm) At[Type0, Type1 TypePhantom](X Typed[ModuleOps[Int, Type0]], G Typed[GroupOps[Type1]], f Typed[Fun[Type0, Type1]], n Typed[Nat], x Typed[Type0]) Fact {
-	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindC[Type1]()).At(X, G, f, n, x)
 }
 
 type divisibleCoordinatesThm struct{ entry *registry.ProofEntry }

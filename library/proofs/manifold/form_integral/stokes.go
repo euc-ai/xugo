@@ -14,7 +14,7 @@ import (
 
 var ManifoldStokes = manifoldStokesThm{family.Add(registry.ProofEntry{
 	Name: "ManifoldStokes",
-	Key:  "prop_7b5c630cb978928d",
+	Key:  "prop_4dcd53bf5fd5d900",
 	Reading: "The manifold has dimension n+1 and the input form degree n, so no natural-number " +
 		"subtraction hides a zero-dimensional case. All manifolds here have charts in open Euclidean " +
 		"sets and hence no boundary. Partition derivative terms remain inside d(ψ_i η); none is " +
@@ -41,19 +41,15 @@ var ManifoldStokes = manifoldStokesThm{family.Add(registry.ProofEntry{
 		vec_smooth.PartialDerivativeLocal,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
+		Binders: "∀M:oriented_manifold_on(A). " +
+			"∀n:num. " +
 			"∀η:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
 		Hypotheses: []string{
-			"oriented_manifold⟨n + 1⟩(T, 𝒜)",
-			"manifold_form_on⟨n + 1⟩(T, 𝒜, n, η)",
-			"compact_in(T, manifold_form_support⟨n + 1⟩(T, 𝒜, η))",
+			"M.dim = n + 1",
+			"manifold_form_on(M, n, η)",
+			"compact_in(M.topology, manifold_form_support(M, η))",
 		},
-		Conclusion: "manifold_form_integral⟨n + 1⟩(T, " +
-			"    𝒜, " +
-			"    manifold_exterior_derivative⟨n + 1⟩(T, 𝒜, n, η)) = " +
-			"&0",
+		Conclusion: "manifold_form_integral(M, manifold_exterior_derivative(M, n, η)) = &0",
 	},
 		"Use a finite positive-chart partition to write η as a sum of compactly supported chart-local "+
 			"forms, then differentiate that entire finite identity. Each summand and its derivative stay "+
@@ -64,27 +60,23 @@ var ManifoldStokes = manifoldStokesThm{family.Add(registry.ProofEntry{
 
 var CompactManifoldStokes = compactManifoldStokesThm{family.Add(registry.ProofEntry{
 	Name: "CompactManifoldStokes",
-	Key:  "prop_e123c6491b7ec794",
+	Key:  "prop_c1a3502c4cec2750",
 	Deps: []registry.EntryLike{
 		ManifoldStokes,
 		differential_form.SupportClosed,
 		compact.ClosedSubsetCompact,
-		OrientedManifoldDef,
+		OrientedManifoldOn,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
+		Binders: "∀M:oriented_manifold_on(A). " +
+			"∀n:num. " +
 			"∀η:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
 		Hypotheses: []string{
-			"oriented_manifold⟨n + 1⟩(T, 𝒜)",
-			"manifold_form_on⟨n + 1⟩(T, 𝒜, n, η)",
-			"compact_in(T, ⋃T)",
+			"M.dim = n + 1",
+			"manifold_form_on(M, n, η)",
+			"compact_in(M.topology, ⋃M.topology)",
 		},
-		Conclusion: "manifold_form_integral⟨n + 1⟩(T, " +
-			"    𝒜, " +
-			"    manifold_exterior_derivative⟨n + 1⟩(T, 𝒜, n, η)) = " +
-			"&0",
+		Conclusion: "manifold_form_integral(M, manifold_exterior_derivative(M, n, η)) = &0",
 	},
 		"The support of η is closed in the compact manifold and therefore "+
 			"compact. ManifoldStokes then applies to this n-form in dimension n+1."),

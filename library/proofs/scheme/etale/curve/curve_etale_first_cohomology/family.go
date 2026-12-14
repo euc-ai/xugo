@@ -11,7 +11,6 @@ import (
 	_ "embed"
 
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/scheme/curve_tate_module"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_sheaves"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_site"
 	"github.com/euc-ai/xugo/library/registry"
@@ -26,16 +25,13 @@ var familyCNF []byte
 // `curve_etale_first_cohomology.<Member>`.
 //
 // The statements read under curve_etale_site's table, for the site of the
-// geometric curve, curve_tate_module's, for the classes of degree zero,
-// the Kummer classes and the Tate module, and curve_etale_sheaves': the
-// curve is bound once as X. The table adds the first Čech cohomology of a
-// sheaf of functions at the curve, the Frobenius on it, and its ℓ-adic
-// limit; an entry that depends on a sheaf, a level or an automorphism is
-// a function of it.
+// geometric curve, and curve_etale_sheaves': the curve is bound once as X.
+// The table adds the first Čech cohomology of a sheaf of functions at the
+// curve and the Frobenius on it; an entry that depends on a sheaf, a level
+// or an automorphism is a function of it.
 var family = registry.NewFamily(
 	"scheme/etale/curve/curve_etale_first_cohomology", familyCNF).WithOuterAbbrev(
 	curve_etale_site.ChapterAbbrev,
-	curve_tate_module.ChapterAbbrev,
 	curve_etale_sheaves.ChapterAbbrev).WithAbbrev(Abbrev{
 	// The first Čech cohomology of a sheaf of functions G over an object U.
 	{Name: "firstCohomology", Text: "λG:(prod(set(A), prod(set(A), set(A))) → module_ops(int, A)). " +
@@ -43,35 +39,8 @@ var family = registry.NewFamily(
 		"    site_first_cohomology(int_ring, «etaleSite», «etaleCovers», G, «pullback», U)"},
 	// The sheaf of the l^j-th roots of unity.
 	{Name: "roots", Text: "λl:num. λj:num. etale_roots_of_unity(«separableField», l ^ j)"},
-	// The first Čech cohomology of the l^j-th roots of unity, and the map the l-th power induces on it.
-	{Name: "cechLevel", Text: "λl:num. λj:num. «firstCohomology»(«roots»(l, j), «geometricBase»)"},
-	{Name: "cechStep", Text: "λl:num. λj:num. " +
-		"    site_first_cohomology_map(int_ring, " +
-		"        «etaleSite», " +
-		"        «etaleCovers», " +
-		"        «roots»(l, j), " +
-		"        «pullback», " +
-		"        «geometricBase», " +
-		"        «powerMap»(l))"},
 	// The first Čech cohomology of the units at the curve.
 	{Name: "unitsFirst", Text: "«firstCohomology»(etale_units(«separableField»), «geometricBase»)"},
-	// The maps the inclusion of the roots of unity in the units and the l-th power of the units induce
-	// on the first Čech cohomology of the units.
-	{Name: "inclusionOnFirst", Text: "site_first_cohomology_map(int_ring, " +
-		"    «etaleSite», " +
-		"    «etaleCovers», " +
-		"    etale_units(«separableField»), " +
-		"    «pullback», " +
-		"    «geometricBase», " +
-		"    λU:prod(set(A), prod(set(A), set(A))). λu:A. u)"},
-	{Name: "powerOnFirst", Text: "λl:num. " +
-		"    site_first_cohomology_map(int_ring, " +
-		"        «etaleSite», " +
-		"        «etaleCovers», " +
-		"        etale_units(«separableField»), " +
-		"        «pullback», " +
-		"        «geometricBase», " +
-		"        «powerMap»(l))"},
 	// The connecting map of the divisor sequence at the curve, from divisors to the first cohomology of the units.
 	{Name: "divisorConnecting", Text: "site_connecting_map(int_ring, " +
 		"    «etaleSite», " +
@@ -111,19 +80,6 @@ var family = registry.NewFamily(
 		"        «transport»(p), " +
 		"        λU:prod(set(A), prod(set(A), set(A))). permutation_map(p), " +
 		"        «geometricBase»)"},
-	// The inverse limit over j of the first Čech cohomology of the l^j-th roots of unity, and the automorphism on it.
-	{Name: "adicFirst", Text: "λl:num. adic_limit_module(«cechLevel»(l), «cechStep»(l))"},
-	{Name: "transportOnAdicFirst", Text: "λp:permutation(A). " +
-		"λl:num. " +
-		"λs:(num → " +
-		"        set(prod(set(morphism_triple(prod(set(A), prod(set(A), set(A))), A → A)), " +
-		"                prod(num, " +
-		"                    num → " +
-		"                    prod(morphism_triple(prod(set(A), prod(set(A), set(A))), A → A), " +
-		"                        morphism_triple(prod(set(A), prod(set(A), set(A))), A → A))) → " +
-		"                A))). " +
-		"λj:num. " +
-		"    «transportOnFirst»(p, «roots»(l, j), s(j))"},
 })
 
 // ChapterAbbrev is the chapter's table as the chapters that read under

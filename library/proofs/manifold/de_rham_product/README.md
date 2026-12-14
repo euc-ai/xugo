@@ -1,20 +1,21 @@
 # de_rham_product — the wedge product of de Rham cohomology classes and their external product on a product manifold
 
 The chapter multiplies de Rham cohomology classes. `de_rham_wedge` is
-the product on one manifold, computed on closed representatives;
+the product on one manifold, computed on representatives via `induced_map`;
 `de_rham_external_product` takes a class on each of two manifolds to a
-class on their product. Both are stated on the cohomology modules of
+class on `product_manifold(M, N)`. Both are stated on the cohomology modules of
 [de_rham](../de_rham/README.md), and neither needs an orientation,
 compactness or a tensor product of modules.
 
 ## Products on cohomology
 
-`de_rham_wedge` multiplies a degree-p class and a degree-q class on the
-same manifold to give a degree-(p+q) class. Its definition chooses closed
-normalized representatives and takes the class of their wedge. The
-representative formula proves that the result is independent of both
-choices. All laws are guarded by cohomology carrier membership; the
-definition gives no meaningful representative specification for arbitrary
+`de_rham_wedge(M, p, q, s, t)` multiplies a degree-p class and a degree-q
+class on the same manifold M to give a degree-(p+q) class. Its definition
+uses `induced_map` on the two cosets to form the class of the wedge of
+selected representatives. Every member of a genuine cohomology class is a
+closed form representing it, and `WedgeClass` proves that the result is
+independent of both choices. All laws are guarded by cohomology carrier
+membership; the definition gives no meaningful specification for arbitrary
 sets of forms outside those carriers.
 
 For well-definedness, change one representative at a time. An exact
@@ -30,13 +31,13 @@ unit. Leibniz applied to `1∧1=1` gives `d1=0`. On an empty manifold this
 unit equals the zero class. Smooth pullback preserves both multiplication
 and the unit, with source and target dimensions allowed to differ.
 
-For classes a and b on two manifolds, their external product is
+For classes a and b on two manifolds M and N, their external product is
 
 $$
 a\times b=\pi_1^\ast a\wedge\pi_2^\ast b.
 $$
 
-It is a class on the product point type and is bilinear in its two
+It is a class on `product_manifold(M, N)` and is bilinear in its two
 arguments. Pullback by f×g applies f* and g* to the two factors. Swapping
 the factors contributes `(-1)^(p*q)` for degrees p and q, independent of
 the manifold dimensions and without any orientation assumptions. For
@@ -55,8 +56,8 @@ wedge. Empty factors and degrees above dimension are included.
 
 | Member | Constant |
 |---|---|
-| `WedgeDef` | `de_rham_wedge⟨n⟩(T, 𝒜, p, q, s, t)` |
-| `ExternalProductDef` | `de_rham_external_product⟨n, m⟩(T, 𝒜, S, ℬ, p, q, s, t)` |
+| `WedgeDef` | `de_rham_wedge(M, p, q, s, t)` |
+| `ExternalProductDef` | `de_rham_external_product(M, N, p, q, s, t)` |
 
 ## The cohomology product
 

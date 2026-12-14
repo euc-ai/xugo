@@ -1,26 +1,21 @@
 package embedding_normal
 
 import (
+	_ "github.com/euc-ai/xugo/library/proofs/manifold/smooth_manifold"
+	_ "github.com/euc-ai/xugo/library/proofs/manifold/tangent"
+	_ "github.com/euc-ai/xugo/library/proofs/topology/projection_bundle"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
 var NormalProjectionDef = normalProjectionDefThm{family.Define(registry.DefEntry{
 	Name:  "NormalProjectionDef",
-	Key:   "prop_7c4361d1454f4bf2",
+	Key:   "prop_d3fadde3849891f7",
 	Const: "embedding_normal_projection",
-	Type: "num → " +
-		"num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
-		"(A → num → real) → " +
-		"A → " +
-		"num → " +
-		"num → " +
-		"real",
+	Type:  "manifold_ops(A) → num → (A → num → real) → A → num → num → real",
 	Equations: []string{
-		"∀n N:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)). ∀f:(A → num → real). ∀x:A. " +
-			"    embedding_normal_projection(n, N, T, 𝒜, f, x) = " +
-			"    COND(x ∈ ⋃T, " +
+		"∀M:manifold_ops(A). ∀N:num. ∀f:(A → num → real). ∀x:A. " +
+			"    embedding_normal_projection(M, N, f, x) = " +
+			"    COND(x ∈ ⋃M.topology, " +
 			"        εR:(num → num → real). " +
 			"            (∀i j:num. N ≤ i ∨ N ≤ j ⇒ R(i, j) = &0) ∧ " +
 			"            (∀i j:num. R(i, j) = R(j, i)) ∧ " +
@@ -33,10 +28,9 @@ var NormalProjectionDef = normalProjectionDefThm{family.Define(registry.DefEntry
 			"            {u:(num → real) | " +
 			"                vec⟨N⟩(&0, u) ∧ " +
 			"                (∀v:(prod(set(A), A → num → real) → num → real). " +
-			"                    tangent_vector_on⟨n⟩(T, 𝒜, x, v) ⇒ " +
+			"                    tangent_vector_on(M, x, v) ⇒ " +
 			"                    real_sum({i:num | i < N}, " +
-			"                        λi:num. " +
-			"                            u(i) * manifold_euclidean_differential⟨n, N⟩(T, 𝒜, f, x, v, i)) = " +
+			"                        λi:num. u(i) * manifold_euclidean_differential(M, N, f, x, v, i)) = " +
 			"                    &0)}, " +
 			"        λi:num. λj:num. &0)",
 	},
@@ -44,43 +38,32 @@ var NormalProjectionDef = normalProjectionDefThm{family.Define(registry.DefEntry
 
 var NormalBundleDef = normalBundleDefThm{family.Define(registry.DefEntry{
 	Name:  "NormalBundleDef",
-	Key:   "prop_ea96145e647bb0db",
+	Key:   "prop_f9e71b90608c63b6",
 	Deps:  []registry.EntryLike{NormalProjectionDef},
 	Const: "embedding_normal_bundle",
-	Type: "num → " +
-		"num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
-		"(A → num → real) → " +
-		"prod(num, A → num → num → complex)",
+	Type:  "manifold_ops(A) → num → (A → num → real) → projection_bundle_ops(A)",
 	Equations: []string{
-		"∀n N:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)). ∀f:(A → num → real). " +
-			"    embedding_normal_bundle(n, N, T, 𝒜, f) = " +
-			"    (N, " +
-			"        λx:A. λi:num. λj:num. " +
-			"            complex_of_real(embedding_normal_projection(n, N, T, 𝒜, f)(x, i, j)))",
+		"∀M:manifold_ops(A). ∀N:num. ∀f:(A → num → real). " +
+			"    embedding_normal_bundle(M, N, f) = " +
+			"    mk_projection_bundle(N, " +
+			"        λx:A. λi:num. λj:num. complex_of_real(embedding_normal_projection(M, N, f)(x, i, j)))",
 	},
 })}
 
 var ComplexTangentDef = complexTangentDefThm{family.Define(registry.DefEntry{
 	Name:  "ComplexTangentDef",
-	Key:   "prop_f3d3a216c274fda4",
+	Key:   "prop_34920e4ed602cbe7",
 	Deps:  []registry.EntryLike{NormalBundleDef},
 	Const: "embedding_complex_tangent",
-	Type: "num → " +
-		"num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
-		"(A → num → real) → " +
-		"prod(num, A → num → num → complex)",
+	Type:  "manifold_ops(A) → num → (A → num → real) → projection_bundle_ops(A)",
 	Equations: []string{
-		"∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)). ∀N:num. ∀f:(A → num → real). " +
-			"    embedding_complex_tangent(n, N, T, 𝒜, f) = " +
-			"    (N, " +
+		"∀M:manifold_ops(A). ∀N:num. ∀f:(A → num → real). " +
+			"    embedding_complex_tangent(M, N, f) = " +
+			"    mk_projection_bundle(N, " +
 			"        λx:A. λi:num. λj:num. " +
-			"            COND(x ∈ ⋃T ∧ i < N ∧ j < N, " +
+			"            COND(x ∈ ⋃M.topology ∧ i < N ∧ j < N, " +
 			"                COND(i = j, complex_of_real(&1), complex_of_real(&0)) - " +
-			"                snd(embedding_normal_bundle(n, N, T, 𝒜, f))(x, i, j), " +
+			"                embedding_normal_bundle(M, N, f).projection(x, i, j), " +
 			"                complex_of_real(&0)))",
 	},
 })}

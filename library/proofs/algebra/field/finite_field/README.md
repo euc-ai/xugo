@@ -80,7 +80,6 @@ binomial divisibility theorem is `nat_prime.PrimeDividesBinomial`.
 | `HalfPowerRootsAreSquares` | When 2≠0, the roots of $x^{\frac{q-1}{2}} = 1$ in a finite field are exactly the nonzero squares. |
 | `FiniteFieldEulerCriterion` | Euler's criterion: when 2≠0, a nonzero element to the power $\frac{q-1}{2}$ is 1 on the squares and −1 off them. |
 | `SquareOrTwistedSquare` | In a finite field with 2≠0, for a nonzero nonsquare e and d≠0, exactly one of d and ed is a square. |
-| `SquareRootsWithTwistTotalTwo` | In a finite field with 2≠0, for a nonzero nonsquare e, every d and its twist ed have two square roots between them. |
 
 ## Structure
 

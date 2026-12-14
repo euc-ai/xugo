@@ -43,6 +43,22 @@ func (th bettiDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], k Typed[Na
 	return th.Inst[Type0]().At(T, k)
 }
 
+type chainHomotopicPullbackThm struct{ entry *registry.ProofEntry }
+
+func (th chainHomotopicPullbackThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th chainHomotopicPullbackThm) DepName() string { return th.entry.Name }
+
+func (th chainHomotopicPullbackThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th chainHomotopicPullbackThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th chainHomotopicPullbackThm) At[Type0, Type1 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], L Typed[SimplicialOps[Fun[Fun[Nat, Real], Type1]]], f, g Typed[Fun[Type0, Type1]], h Typed[Fun3[Nat, Fun[Fun[Fun[Nat, Real], Type0], Real], Fun[Fun[Nat, Real], Type1], Real]], k Typed[Nat], s Typed[Set[Fun[Fun[Fun[Nat, Real], Type1], Real]]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(K, L, f, g, h, k, s)
+}
+
 type coboundaryPairingThm struct{ entry *registry.ProofEntry }
 
 func (th coboundaryPairingThm) Entry() *registry.ProofEntry { return th.entry }
@@ -177,6 +193,22 @@ func (th complexOfDefThm) Inst[Type0 TypePhantom]() Fact {
 
 func (th complexOfDefThm) At[Type0 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]]) Fact {
 	return th.Inst[Type0]().At(K)
+}
+
+type edgeCoboundaryThm struct{ entry *registry.ProofEntry }
+
+func (th edgeCoboundaryThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th edgeCoboundaryThm) DepName() string { return th.entry.Name }
+
+func (th edgeCoboundaryThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th edgeCoboundaryThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th edgeCoboundaryThm) At[Type0 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], c Typed[Fun[Fun[Fun[Nat, Real], Type0], Real]], σ Typed[Fun[Fun[Nat, Real], Type0]]) Fact {
+	return th.Inst[Type0]().At(K, c, σ)
 }
 
 type eulerDefThm struct{ entry *registry.ProofEntry }
@@ -339,6 +371,22 @@ func (th pullbackDefThm) Inst(bindA, bindB TypeBinding) Fact {
 
 func (th pullbackDefThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], f Typed[Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, f)
+}
+
+type pullbackFreeDualThm struct{ entry *registry.ProofEntry }
+
+func (th pullbackFreeDualThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th pullbackFreeDualThm) DepName() string { return th.entry.Name }
+
+func (th pullbackFreeDualThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th pullbackFreeDualThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th pullbackFreeDualThm) At[Type0, Type1 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], f Typed[Fun[Type0, Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(K, f)
 }
 
 type pullbackOfDefThm struct{ entry *registry.ProofEntry }
@@ -525,6 +573,22 @@ func (th subspaceComplexThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], U T
 	return th.Inst[Type0]().At(T, U)
 }
 
+type topologicalUniversalCoefficientThm struct{ entry *registry.ProofEntry }
+
+func (th topologicalUniversalCoefficientThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th topologicalUniversalCoefficientThm) DepName() string { return th.entry.Name }
+
+func (th topologicalUniversalCoefficientThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th topologicalUniversalCoefficientThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th topologicalUniversalCoefficientThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], k Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(T, k)
+}
+
 type universalCoefficientThm struct{ entry *registry.ProofEntry }
 
 func (th universalCoefficientThm) Entry() *registry.ProofEntry { return th.entry }
@@ -567,6 +631,22 @@ func (th boundaryExtendsFaceSumsThm) Inst[Type0 TypePhantom]() Fact {
 
 func (th boundaryExtendsFaceSumsThm) At[Type0 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], S Typed[Set[Fun[Fun[Nat, Real], Type0]]], n Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(K, S, n)
+}
+
+type chainMapPushforwardThm struct{ entry *registry.ProofEntry }
+
+func (th chainMapPushforwardThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th chainMapPushforwardThm) DepName() string { return th.entry.Name }
+
+func (th chainMapPushforwardThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th chainMapPushforwardThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th chainMapPushforwardThm) At[Type0, Type1 TypePhantom](F Typed[Fun3[Nat, Fun[Fun[Nat, Real], Type0], Fun[Nat, Real], Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(F)
 }
 
 type pairingAtGeneratorThm struct{ entry *registry.ProofEntry }

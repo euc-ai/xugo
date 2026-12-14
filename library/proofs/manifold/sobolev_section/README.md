@@ -2,7 +2,7 @@
 
 A bundle is a smooth Hermitian projection of a fixed finite complex coordinate space ([smooth_projection_bundle](../smooth_projection_bundle/README.md)), including locally varying rank on disconnected bases. Smooth sections are normalized ambient-coordinate functions fixed by that projection. A localization record stores finitely many compatible charts and a subordinate smooth partition; their coordinate images lie in the half-period cube.
 
-The fixed ambient host is the space of sequences indexed by a chart number, a fibre-coordinate number and an integer frequency vector. Localizing a smooth section means taking the Fourier coefficients of each cutoff coordinate function. The Sobolev carrier is the closure of these localized smooth sections in the weighted sequence Hilbert space. This defines global sections through sequence data and does not construct L² as a completion of pointwise functions. Different localization records have canonically inverse bounded transition maps. Smooth bundle isomorphisms likewise extend to bounded isomorphisms at every integer order.
+The fixed ambient host is the space of sequences indexed by a `localization_index` record packing a chart number, a fibre-coordinate number and an integer frequency vector. Localizing a smooth section means taking the Fourier coefficients of each cutoff coordinate function. The Sobolev carrier is the closure of these localized smooth sections in the weighted sequence Hilbert space. This defines global sections through sequence data and does not construct L² as a completion of pointwise functions. Different localization records have canonically inverse bounded transition maps. Smooth bundle isomorphisms likewise extend to bounded isomorphisms at every integer order.
 
 The local-to-global cards make density, order inclusions, compactness, cutoff multiplication and regularity explicit. A single order above half the dimension gives finite differentiability; smooth sections correspond to membership in every integer order. Pointwise realization and uniqueness are asserted where that regularity supplies them.
 
@@ -45,7 +45,7 @@ The local-to-global cards make density, order inclusions, compactness, cutoff mu
 | `SectionChartRestriction` | A compactly supported chart cutoff gives a bounded local realization of global Sobolev data — card |
 | `SectionCoordinateOrderCompatible` | Change of localization commutes with the order inclusions — card |
 
-The localization record has the fields `count`, `charts` and `partition`; its constructor is `sobolev_localization_data`.
+The localization record `sobolev_localization(A)` has the fields `count`, `charts` and `partition`; its constructor is `sobolev_localization_data`.
 
 | Member | Statement or role |
 |---|---|
@@ -56,3 +56,15 @@ The localization record has the fields `count`, `charts` and `partition`; its co
 | `LocalizationRecursion` | Recursion on localization records |
 | `LocalizationInjective` | Constructor injectivity |
 | `LocalizationExtensionality` | Equality from equality of fields |
+
+The localization index record `localization_index` packs a chart index, fibre-coordinate index, and integer frequency vector with fields `chart`, `fiber`, and `freq`; its constructor is `mk_loc_index`.
+
+| Member | Statement or role |
+|---|---|
+| `LocIndexChartDef` | The chart index |
+| `LocIndexFiberDef` | The fibre-coordinate index |
+| `LocIndexFreqDef` | The integer frequency vector |
+| `LocalizationIndexInduction` | Induction on localization indices |
+| `LocalizationIndexRecursion` | Recursion on localization indices |
+| `MkLocIndexInjective` | Constructor injectivity |
+| `LocalizationIndexEq` | Equality from equality of fields |

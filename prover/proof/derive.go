@@ -79,6 +79,10 @@ type Argument struct {
 	// variable it denotes within this block. Lazily allocated by
 	// bindSurface; nil for a block that minted nothing.
 	aliases map[string]core.VarTerm
+	// carriers maps a carrier phantom's letter to the term it stands for
+	// within this block, where the statement binds no variable of that
+	// name (Carrier). Lazily allocated; nil for a block that declared none.
+	carriers map[string]_CarrierAt
 	// declared lists the names this block ADDED to the Script's parse
 	// scope (declare): the variables it minted or named. A mint is a
 	// free of this block's goal only — a sibling branch is a different

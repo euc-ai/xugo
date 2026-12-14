@@ -618,7 +618,8 @@ func familyVocabForEmit(family string) *emit.FamilyVocab {
 	if !ok {
 		return vocab
 	}
-	for _, a := range fam.Abbrev() {
+	vocab.AbbrevTable = fam.Abbrev()
+	for _, a := range vocab.AbbrevTable {
 		vocab.Abbrev[a.Name] = true
 	}
 	if fam.VocabSpec() == nil {

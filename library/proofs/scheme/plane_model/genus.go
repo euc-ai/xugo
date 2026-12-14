@@ -39,112 +39,141 @@ import (
 // twisted power t^(−bi) zⁱ is wⁱ.
 var PlaneStructurePairFree = planeStructurePairFreeThm{family.Add(registry.ProofEntry{
 	Name: "PlaneStructurePairFree",
-	Key:  "prop_42beea6853cace2f",
+	Key:  "prop_2fa3b7f8a6cef40c",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:field_on(A). ∀K k:set(A). ∀t z:A. ∀F:(num → A). ∀b:num. ∀N:(A → int).",
+		Binders: "∀P:integral_plane_model(A). ∀N:(A → int).",
 		Hypotheses: []string{
-			"subfield(M, K)",
-			"integral_plane_model(restrict_field(M, K), k, t, z, F, b)",
-			"∀i:num. i < polynomial_degree(F) ⇒ N(monoid_pow(M.mul, M.one, z, i)) = -&(b * i)",
+			"∀i:num. " +
+				"    i < polynomial_degree(P.equation) ⇒ " +
+				"    N(monoid_pow(P.ambient.mul, P.ambient.one, P.generator, i)) = -&(P.weight * i)",
 		},
 		Conclusion: "(«pmChart0», «pmChart1») = " +
-			"projective_line_free_pair(restrict_field(M, K), k, t, «pmPowersZ», N)",
+			"projective_line_free_pair(restrict_field(P.ambient, P.functions), " +
+			"    P.constants, " +
+			"    P.parameter, " +
+			"    «pmPowersZ», " +
+			"    N)",
 		Abbrev: Abbrev{
-			{Name: "ringOver", Text: "restrict_ring(field_ring(restrict_field(M, K)))"},
-			{Name: "vectors", Text: "regular_module(field_ring(restrict_field(M, K)))"},
+			{Name: "ringOver", Text: "restrict_ring(field_ring(restrict_field(P.ambient, P.functions)))"},
+			{Name: "vectors", Text: "regular_module(field_ring(restrict_field(P.ambient, P.functions)))"},
 		},
 	}, func(
 		a *Argument,
-		M field.FieldFact[on.M],
-		K, k *Expr[Set[A]],
-		t, z *Expr[A],
-		F *Arrow[Nat, A],
-		b *Expr[Nat],
+		model Fact,
 		N *Arrow[A, Int],
-		subfieldK, model, twisted Fact,
+		twisted Fact,
 	) {
-		multiplicative := comm_ring.MulMonoidOn.Read(field.RingOn.Read(M))
-		ops, functionField := a.TermAs[FieldOps[A]]("M"), a.TermAs[FieldOps[A]]("restrict_field(M, K)")
+		P := ReadPlaneModel(a, model)
+		subfieldK := PlaneModelFunctionsSubfield.Read(model).AsFact()
+		multiplicative := comm_ring.MulMonoidOn.Read(field.RingOn.Read(P.Ambient))
+		ops, functionField :=
+			a.TermAs[FieldOps[A]]("P.ambient"), a.TermAs[FieldOps[A]]("restrict_field(P.ambient, P.functions)")
 		chart0, chart1, overlap :=
 			a.TermAs[Set[A]]("«pmChart0»"), a.TermAs[Set[A]]("«pmChart1»"), a.TermAs[Set[A]]("«pmOverlap»")
 		line0, line1 := a.TermAs[Set[A]]("«pmPolynomials»"), a.TermAs[Set[A]]("«pmInversePolynomials»")
 		u, w, G :=
-			a.TermAs[A]("M.inv(t)"), a.TermAs[A]("«pmGenerator»"), a.TermAs[Fun[Nat, A]]("«pmScaled»")
+			a.TermAs[A]("P.ambient.inv(P.parameter)"),
+			a.TermAs[A]("«pmGenerator»"),
+			a.TermAs[Fun[Nat, A]]("«pmScaled»")
 		points := a.Conjuncts(
 			a.Have(
 				"read in M, t and z lie in K and in M",
-				"t ∈ K ∧ z ∈ K ∧ t ∈ M.carrier ∧ z ∈ M.carrier",
-				By(subfieldK, model, PlaneModelInAmbient.Read(M).At(K, k, t, z, F, b))),
+				"P.parameter ∈ P.functions ∧ "+
+					"P.generator ∈ P.functions ∧ "+
+					"P.parameter ∈ P.ambient.carrier ∧ "+
+					"P.generator ∈ P.ambient.carrier",
+				By(Read(PlaneModelInAmbient, model))),
 			"t lies in K",
 			"z lies in K",
 			"t lies in M",
 			"z lies in M")
 		tInK, zInK := points[0], points[1]
-		tm, zm := a.MemberOf[on.M](t, points[2]), a.MemberOf[on.M](z, points[3])
-		um := field.InvIn.Read(M).At(tm)
-		scale := comm_monoid.PowIn.Read(multiplicative).At(um, b)
+		tm, zm := a.MemberOf[on.M](P.Parameter, points[2]), a.MemberOf[on.M](P.Generator, points[3])
+		um := field.InvIn.Read(P.Ambient).At(tm)
+		scale := comm_monoid.PowIn.Read(multiplicative).At(um, P.Weight)
 		wInK := a.Have(
 			"w = t^(−b) z lies in K, a subfield holding t and z",
-			"«pmGenerator» ∈ K",
+			"«pmGenerator» ∈ P.functions",
 			By(
 				subfieldK,
 				tInK,
 				zInK,
-				field.SubfieldInv.At(ops, K, t),
-				field.SubfieldPowerIn.Read(M).At(K, u, b),
-				field.SubfieldMul.At(ops, K, a.TermAs[A]("monoid_pow(M.mul, M.one, M.inv(t), b)"), z)))
+				field.SubfieldInv.At(ops, P.Functions, P.Parameter),
+				field.SubfieldPowerIn.Read(P.Ambient).At(P.Functions, u, P.Weight),
+				field.SubfieldMul.At(
+					ops,
+					P.Functions,
+					a.TermAs[A]("monoid_pow(P.ambient.mul, P.ambient.one, P.ambient.inv(P.parameter), P.weight)"),
+					P.Generator)))
 
 		// Each chart is spanned, over its line, by the powers of its generator.
 		function := a.Have(
 			"K is a field under M's operations",
-			"field_on(restrict_field(M, K))",
-			By(subfieldK, field.SubfieldFieldOn.Read(M).At(K)))
+			"field_on(restrict_field(P.ambient, P.functions))",
+			By(subfieldK, field.SubfieldFieldOn.Read(P.Ambient).At(P.Functions)))
 		sameImages := a.Conjuncts(
 			a.Have(
 				"k[t], k[1/t], k[t][z] and k[1/t][w] read in K are those "+
 					"read in M, a polynomial evaluating by the operations alone",
 				"«pmPolynomialsInK» = «pmPolynomials» ∧ "+
-					"polynomial_image(field_ring(restrict_field(M, K)), k, M.inv(t)) = «pmInversePolynomials» ∧ "+
-					"polynomial_image(field_ring(restrict_field(M, K)), «pmPolynomials», z) = «pmImage0» ∧ "+
-					"polynomial_image(field_ring(restrict_field(M, K)), «pmInversePolynomials», «pmGenerator») = "+
+					"polynomial_image(field_ring(restrict_field(P.ambient, P.functions)), "+
+					"    P.constants, "+
+					"    P.ambient.inv(P.parameter)) = "+
+					"«pmInversePolynomials» ∧ "+
+					"polynomial_image(field_ring(restrict_field(P.ambient, P.functions)), "+
+					"    «pmPolynomials», "+
+					"    P.generator) = "+
+					"«pmImage0» ∧ "+
+					"polynomial_image(field_ring(restrict_field(P.ambient, P.functions)), "+
+					"    «pmInversePolynomials», "+
+					"    «pmGenerator») = "+
 					"«pmImage1»",
 				By(
-					algebraic_element.PolynomialsOverRestriction.At(ops, K, k, t),
-					algebraic_element.PolynomialsOverRestriction.At(ops, K, k, u),
-					algebraic_element.PolynomialsOverRestriction.At(ops, K, line0, z),
-					algebraic_element.PolynomialsOverRestriction.At(ops, K, line1, w))),
+					algebraic_element.PolynomialsOverRestriction.At(ops, P.Functions, P.Constants, P.Parameter),
+					algebraic_element.PolynomialsOverRestriction.At(ops, P.Functions, P.Constants, u),
+					algebraic_element.PolynomialsOverRestriction.At(ops, P.Functions, line0, P.Generator),
+					algebraic_element.PolynomialsOverRestriction.At(ops, P.Functions, line1, w))),
 			"k[t] read in K is k[t]",
 			"k[1/t] read in K is k[1/t]",
 			"k[t][z] read in K is k[t][z]",
 			"k[1/t][w] read in K is k[1/t][w]")
 		curve := a.Have(
 			"the charts make K a curve over the line",
-			"curve_over_line(restrict_field(M, K), k, t, «pmChart0», «pmChart1», «pmOverlap»)",
-			By(subfieldK, model, PlaneEquationBiaffineCurve.Read(M).At(K, k, t, z, F, b)))
+			"curve_over_line(restrict_field(P.ambient, P.functions), "+
+				"    P.constants, "+
+				"    P.parameter, "+
+				"    «pmChart0», "+
+				"    «pmChart1», "+
+				"    «pmOverlap»)",
+			By(Read(PlaneEquationBiaffineCurve, model)))
 		lines := a.Have(
 			"so k[t] and k[1/t] are subrings of K",
-			"subring(field_ring(restrict_field(M, K)), «pmPolynomials») ∧ "+
-				"subring(field_ring(restrict_field(M, K)), «pmInversePolynomials»)",
+			"subring(field_ring(restrict_field(P.ambient, P.functions)), «pmPolynomials») ∧ "+
+				"subring(field_ring(restrict_field(P.ambient, P.functions)), «pmInversePolynomials»)",
 			By(
 				curve,
-				algebraic_curve.CurveOverItsLine.Read(function).At(k, chart0, chart1, overlap, t),
+				algebraic_curve.CurveOverItsLine.Read(function).At(
+					P.Constants, chart0, chart1, overlap, P.Parameter),
 				sameImages[0],
 				sameImages[1]))
 		relation := a.Have(
 			"F is monic over k[t] and vanishes at z",
-			"polynomial_over(«pmPolynomials», F) ∧ polynomial_monic(F) ∧ polynomial_eval(F, z) = M.zero",
-			By(subfieldK, model, PlaneModelRelation.Read(M).At(K, k, t, z, F, b)))
+			"polynomial_over(«pmPolynomials», P.equation) ∧ "+
+				"polynomial_monic(P.equation) ∧ "+
+				"polynomial_eval(P.equation, P.generator) = P.ambient.zero",
+			By(Read(PlaneModelRelation, model)))
 		span0 := a.Have(
 			"so chart zero, k[t][z] read in K, is the k[t]-span of the powers of z below deg F",
 			"«pmChart0» = module_span(«ringOver»(«pmPolynomials»), «vectors», «pmPowersZ»)",
 			By(
 				lines,
 				relation,
-				integral_element.IntegralPowerSpan.Read(function).At(line0, a.MemberOf[on.Any](z, zInK), F),
-				PlaneChartsInAmbient.At(ops, K, k, t, z, b),
+				integral_element.IntegralPowerSpan.Read(function).At(
+					line0, a.MemberOf[on.Any](P.Generator, zInK), P.Equation),
+				PlaneChartsInAmbient.At(ops, P.Functions, P.Constants, P.Parameter, P.Generator, P.Weight),
 				sameImages[2]))
 		scaled := a.Conjuncts(
-			GroupPremises(subfieldK, model, ScaledMonicEquation.Read(M).At(K, k, t, z, F, b)),
+			GroupPremises(Read(ScaledMonicEquation, model)),
 			"the scaled equation G of w is over k[1/t]",
 			"G is monic",
 			"w is a root of G",
@@ -154,14 +183,16 @@ var PlaneStructurePairFree = planeStructurePairFreeThm{family.Add(registry.Proof
 			"«pmChart1» = "+
 				"module_span(«ringOver»(«pmInversePolynomials»), "+
 				"    «vectors», "+
-				"    {monoid_pow(M.mul, M.one, «pmGenerator», i) | i:num | i < polynomial_degree(«pmScaled»)})",
+				"    {monoid_pow(P.ambient.mul, P.ambient.one, «pmGenerator», i) | "+
+				"        i:num | "+
+				"        i < polynomial_degree(«pmScaled»)})",
 			By(
 				lines,
 				scaled[0],
 				scaled[1],
 				scaled[2],
 				integral_element.IntegralPowerSpan.Read(function).At(line1, a.MemberOf[on.Any](w, wInK), G),
-				PlaneChartsInAmbient.At(ops, K, k, t, z, b),
+				PlaneChartsInAmbient.At(ops, P.Functions, P.Constants, P.Parameter, P.Generator, P.Weight),
 				sameImages[3]))
 		degree := scaled[3]
 		span1 := a.Have(
@@ -176,10 +207,11 @@ var PlaneStructurePairFree = planeStructurePairFreeThm{family.Add(registry.Proof
 			"t^N(zⁱ) zⁱ = t^(−bi) zⁱ is wⁱ = (t^(−b) z)ⁱ",
 			Statement{
 				Binders:    "∀i:num.",
-				Hypotheses: []string{"i < polynomial_degree(F)"},
-				Conclusion: "laurent_monomial(t, N(monoid_pow(M.mul, M.one, z, i))) * " +
-					"monoid_pow(M.mul, M.one, z, i) = " +
-					"monoid_pow(M.mul, M.one, «pmGenerator», i)",
+				Hypotheses: []string{"i < polynomial_degree(P.equation)"},
+				Conclusion: "laurent_monomial(P.parameter, " +
+					"    N(monoid_pow(P.ambient.mul, P.ambient.one, P.generator, i))) * " +
+					"monoid_pow(P.ambient.mul, P.ambient.one, P.generator, i) = " +
+					"monoid_pow(P.ambient.mul, P.ambient.one, «pmGenerator», i)",
 			},
 			Derive(func(c *Argument) {
 				i := c.FixAs[Nat]("i")
@@ -190,17 +222,17 @@ var PlaneStructurePairFree = planeStructurePairFreeThm{family.Add(registry.Proof
 						below,
 						twisted.At(i),
 						laurent_polynomial.LaurentMonomialOfNum.At(
-							c.TermAs[Op[A]]("M.mul"),
-							c.TermAs[A]("M.one"),
-							c.TermAs[Fun[A, A]]("M.inv"),
-							t,
-							c.TermAs[Nat]("b * i")),
-						comm_monoid.PowPowOn.Read(multiplicative).At(um, b, i),
+							c.TermAs[Op[A]]("P.ambient.mul"),
+							c.TermAs[A]("P.ambient.one"),
+							c.TermAs[Fun[A, A]]("P.ambient.inv"),
+							P.Parameter,
+							c.TermAs[Nat]("P.weight * i")),
+						comm_monoid.PowPowOn.Read(multiplicative).At(um, P.Weight, i),
 						comm_monoid.MulPowOn.Read(multiplicative).At(scale, zm, i)))
 			}))
 		generators := a.Have(
 			"so the twisted powers of z are the powers of w",
-			"{laurent_monomial(t, N(e)) * e | e:A | e ∈ «pmPowersZ»} = «pmPowersW»",
+			"{laurent_monomial(P.parameter, N(e)) * e | e:A | e ∈ «pmPowersZ»} = «pmPowersW»",
 			BySets(twistedPowers))
 		a.Show(
 			"the charts are the spans of the free pair along the powers of z, twisted by N",
@@ -209,7 +241,7 @@ var PlaneStructurePairFree = planeStructurePairFreeThm{family.Add(registry.Proof
 				span1,
 				generators,
 				projective_line_free_pair.ProjectiveLineFreePairDef.At(
-					functionField, k, t, a.TermAs[Set[A]]("«pmPowersZ»"), N),
+					functionField, P.Constants, P.Parameter, a.TermAs[Set[A]]("«pmPowersZ»"), N),
 				sameImages[0],
 				sameImages[1]))
 	}),
@@ -225,50 +257,42 @@ var PlaneStructurePairFree = planeStructurePairFreeThm{family.Add(registry.Proof
 // contributes nothing.
 var PlaneModelArithmeticGenus = planeModelArithmeticGenusThm{family.Add(registry.ProofEntry{
 	Name: "PlaneModelArithmeticGenus",
-	Key:  "prop_d734645375c657ff",
+	Key:  "prop_d7f1e88d95fd9ced",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:field_on(A). ∀K k:set(A). ∀t z:A. ∀F:(num → A). ∀b:num.",
-		Hypotheses: []string{
-			"subfield(M, K)",
-			"integral_plane_model(restrict_field(M, K), k, t, z, F, b)",
-		},
-		Conclusion: "curve_genus(«pmRing», k, «pmChart0», «pmChart1», «pmOverlap») = " +
-			"nat_sum({i:num | 0 < i ∧ i < polynomial_degree(F)}, λi:num. b * i - 1)",
+		Binders: "∀P:integral_plane_model(A).",
+		Conclusion: "curve_genus(«pmRing», P.constants, «pmChart0», «pmChart1», «pmOverlap») = " +
+			"nat_sum({i:num | 0 < i ∧ i < polynomial_degree(P.equation)}, λi:num. P.weight * i - 1)",
 		Abbrev: Abbrev{
-			{Name: "vectors", Text: "regular_module(field_ring(restrict_field(M, K)))"},
-			{Name: "lineRing", Text: "restrict_ring(field_ring(restrict_field(M, K)), " +
-				"    ring_away(field_ring(restrict_field(M, K)), «pmPolynomialsInK», t))"},
-			{Name: "exponents", Text: "{i:num | i < polynomial_degree(F)}"},
-			{Name: "power", Text: "λi:num. monoid_pow(M.mul, M.one, z, i)"},
+			{Name: "vectors", Text: "regular_module(field_ring(restrict_field(P.ambient, P.functions)))"},
+			{Name: "lineRing", Text: "restrict_ring(field_ring(restrict_field(P.ambient, P.functions)), " +
+				"    ring_away(field_ring(restrict_field(P.ambient, P.functions)), " +
+				"        «pmPolynomialsInK», " +
+				"        P.parameter))"},
+			{Name: "exponents", Text: "{i:num | i < polynomial_degree(P.equation)}"},
+			{Name: "power", Text: "λi:num. monoid_pow(P.ambient.mul, P.ambient.one, P.generator, i)"},
 		},
-	}, func(
-		a *Argument,
-		M field.FieldFact[on.M],
-		K, k *Expr[Set[A]],
-		t, z *Expr[A],
-		F *Arrow[Nat, A],
-		b *Expr[Nat],
-		subfieldK, model Fact,
-	) {
-		ops := a.TermAs[FieldOps[A]]("M")
+	}, func(a *Argument, model Fact) {
+		P := ReadPlaneModel(a, model)
+		subfieldK := PlaneModelFunctionsSubfield.Read(model).AsFact()
+		ops := a.TermAs[FieldOps[A]]("P.ambient")
 		chart0, chart1, overlap :=
 			a.TermAs[Set[A]]("«pmChart0»"), a.TermAs[Set[A]]("«pmChart1»"), a.TermAs[Set[A]]("«pmOverlap»")
 		powers, rational := a.TermAs[Set[A]]("«pmPowersZ»"), a.TermAs[Set[A]]("«pmRational»")
-		degree := a.TermAs[Nat]("polynomial_degree(F)")
+		degree := a.TermAs[Nat]("polynomial_degree(P.equation)")
 		exponents := a.TermAs[Set[Nat]]("«exponents»")
 		power := a.TermAs[Fun[Nat, A]]("«power»")
-		summand := a.TermAs[Fun[Nat, Nat]]("λi:num. b * i - 1")
+		summand := a.TermAs[Fun[Nat, Nat]]("λi:num. P.weight * i - 1")
 		ambient := a.Conjuncts(
 			a.Have(
 				"read in M: k is a subfield, t lies in K and in M, z in "+
 					"M, and z is algebraic over k(t) with minimal polynomial F",
-				"subfield(M, k) ∧ "+
-					"t ∈ K ∧ "+
-					"t ∈ M.carrier ∧ "+
-					"z ∈ M.carrier ∧ "+
-					"algebraic_over(M, «pmRational», z) ∧ "+
-					"F = minimal_polynomial(M, «pmRational», z)",
-				By(subfieldK, model, PlaneModelInAmbient.Read(M).At(K, k, t, z, F, b))),
+				"subfield(P.ambient, P.constants) ∧ "+
+					"P.parameter ∈ P.functions ∧ "+
+					"P.parameter ∈ P.ambient.carrier ∧ "+
+					"P.generator ∈ P.ambient.carrier ∧ "+
+					"algebraic_over(P.ambient, «pmRational», P.generator) ∧ "+
+					"P.equation = minimal_polynomial(P.ambient, «pmRational», P.generator)",
+				By(Read(PlaneModelInAmbient, model))),
 			"k is a subfield of M",
 			"t lies in K",
 			"t lies in M",
@@ -276,18 +300,18 @@ var PlaneModelArithmeticGenus = planeModelArithmeticGenusThm{family.Add(registry
 			"z is algebraic over k(t)",
 			"F is its minimal polynomial")
 		tInK := ambient[1]
-		tm, zm := a.MemberOf[on.M](t, ambient[2]), a.MemberOf[on.M](z, ambient[3])
+		tm, zm := a.MemberOf[on.M](P.Parameter, ambient[2]), a.MemberOf[on.M](P.Generator, ambient[3])
 
 		// The powers of z below deg F are distinct: i ↦ zⁱ is one-to-one there.
 		size := a.Have(
 			"the powers of z below deg F, a basis of k(t)(z) over k(t), are deg F in number",
-			"has_size(«pmPowersZ», polynomial_degree(F))",
+			"has_size(«pmPowersZ», polynomial_degree(P.equation))",
 			By(
 				ambient[0],
 				ambient[4],
 				ambient[5],
-				algebraic_element.AdjoinElementSubfield.Read(M).At(k, tm),
-				algebraic_element.AdjoinPowerBasis.Read(M).At(rational, zm)))
+				algebraic_element.AdjoinElementSubfield.Read(P.Ambient).At(P.Constants, tm),
+				algebraic_element.AdjoinPowerBasis.Read(P.Ambient).At(rational, zm)))
 		image := a.Have(
 			"they are the image of i ↦ zⁱ on the numbers below deg F",
 			"«pmPowersZ» = image(«power», «exponents»)",
@@ -305,13 +329,17 @@ var PlaneModelArithmeticGenus = planeModelArithmeticGenusThm{family.Add(registry
 		// The twist: N(zⁱ) = −bi.
 		N, twists := a.ObtainAs[Fun[A, Int]](
 			"some N twists each power zⁱ below deg F by −bi",
-			"∃N:(A → int). ∀i:num. i < polynomial_degree(F) ⇒ N(monoid_pow(M.mul, M.one, z, i)) = -&(b * i)",
+			"∃N:(A → int). ∀i:num. "+
+				"    i < polynomial_degree(P.equation) ⇒ "+
+				"    N(monoid_pow(P.ambient.mul, P.ambient.one, P.generator, i)) = -&(P.weight * i)",
 			Derive(func(c *Argument) {
 				_, index := c.ObtainAs[Fun[A, Nat]](
 					"each power zⁱ below deg F has its exponent i",
-					"∃g:(A → num). ∀i:num. i < polynomial_degree(F) ⇒ g(monoid_pow(M.mul, M.one, z, i)) = i",
+					"∃g:(A → num). ∀i:num. "+
+						"    i < polynomial_degree(P.equation) ⇒ "+
+						"    g(monoid_pow(P.ambient.mul, P.ambient.one, P.generator, i)) = i",
 					By(distinct, functions.InjectiveOnLeftInverse.At(power, exponents)))
-				N, nDef := c.LetAs[Fun[A, Int]]("N", "λe:A. -int_of_num(b * g(e))")
+				N, nDef := c.LetAs[Fun[A, Int]]("N", "λe:A. -int_of_num(P.weight * g(e))")
 				c.Take(N)
 				c.Show(
 					"N(e) is −b times the exponent of e",
@@ -322,37 +350,47 @@ var PlaneModelArithmeticGenus = planeModelArithmeticGenusThm{family.Add(registry
 		// The structure pair is the free pair along the powers of z, independent over k[t].
 		pair := a.Have(
 			"so the structure pair is the free pair along the powers of z, twisted by N",
-			"(«pmChart0», «pmChart1») = projective_line_free_pair(restrict_field(M, K), k, t, «pmPowersZ», N)",
-			By(subfieldK, model, twists, PlaneStructurePairFree.Read(M).At(K, k, t, z, F, b, N)))
+			"(«pmChart0», «pmChart1») = "+
+				"projective_line_free_pair(restrict_field(P.ambient, P.functions), "+
+				"    P.constants, "+
+				"    P.parameter, "+
+				"    «pmPowersZ», "+
+				"    N)",
+			By(twists, At(Read(PlaneStructurePairFree, model), N)))
 		function := a.Have(
 			"K is a field under M's operations",
-			"field_on(restrict_field(M, K))",
-			By(subfieldK, field.SubfieldFieldOn.Read(M).At(K)))
+			"field_on(restrict_field(P.ambient, P.functions))",
+			By(subfieldK, field.SubfieldFieldOn.Read(P.Ambient).At(P.Functions)))
 		biaffine := a.Conjuncts(
-			GroupPremises(subfieldK, model, PlaneEquationBiaffineCurve.Read(M).At(K, k, t, z, F, b)),
+			GroupPremises(Read(PlaneEquationBiaffineCurve, model)),
 			"the charts make K a curve over the line",
 			"chart zero has a finite basis over k[t], the powers of z below deg F")
 		curve, basis := biaffine[0], biaffine[1]
-		line := algebraic_curve.CurveOverItsLine.Read(function).At(k, chart0, chart1, overlap, t)
+		line := algebraic_curve.CurveOverItsLine.Read(function).At(
+			P.Constants, chart0, chart1, overlap, P.Parameter)
 		sameRings := a.Have(
 			"restricted to a set, the ring of K is that of M",
-			"∀X:set(A). restrict_ring(field_ring(restrict_field(M, K)), X) = restrict_ring(field_ring(M), X)",
+			"∀X:set(A). "+
+				"    restrict_ring(field_ring(restrict_field(P.ambient, P.functions)), X) = "+
+				"    restrict_ring(field_ring(P.ambient), X)",
 			Unfold(module_record.RestrictRingDef))
 		sameModules := a.Have(
 			"and so is its regular module",
-			"∀X:set(A). restrict_module(«vectors», X) = restrict_module(regular_module(field_ring(M)), X)",
+			"∀X:set(A). "+
+				"    restrict_module(«vectors», X) = restrict_module(regular_module(field_ring(P.ambient)), X)",
 			Unfold(module_record.RestrictModuleDef))
 		chartInK := a.Have(
 			"chart zero, a subring of K, lies in K",
-			"«pmChart0» ⊆ K",
+			"«pmChart0» ⊆ P.functions",
 			By(
 				curve,
 				line,
 				comm_ring.SubringSubset.At(
-					a.TermAs[module_record.RingOps[A]]("field_ring(restrict_field(M, K))"), chart0)))
+					a.TermAs[module_record.RingOps[A]]("field_ring(restrict_field(P.ambient, P.functions))"), chart0)))
 		independent := a.Have(
 			"so the powers of z are independent over k[t] in K, as they are in chart zero",
-			"module_independent(restrict_ring(field_ring(restrict_field(M, K)), «pmPolynomialsInK»), "+
+			"module_independent( "+
+				"    restrict_ring(field_ring(restrict_field(P.ambient, P.functions)), «pmPolynomialsInK»), "+
 				"    «vectors», "+
 				"    «pmPowersZ»)",
 			By(
@@ -362,19 +400,23 @@ var PlaneModelArithmeticGenus = planeModelArithmeticGenusThm{family.Add(registry
 				a.Unfolded(basis, linear_independence.ModuleBasisDef),
 				linear_independence.IndependentRestrict.At(
 					a.TermAs[module_record.RingOps[A]](
-						"restrict_ring(field_ring(restrict_field(M, K)), «pmPolynomialsInK»)"),
+						"restrict_ring(field_ring(restrict_field(P.ambient, P.functions)), «pmPolynomialsInK»)"),
 					a.TermAs[module_record.ModuleOps[A, A]]("«vectors»"),
 					chart0,
 					powers),
-				algebraic_element.PolynomialsOverRestriction.At(ops, K, k, t)))
+				algebraic_element.PolynomialsOverRestriction.At(ops, P.Functions, P.Constants, P.Parameter)))
 
 		// H¹ on the line.
 		count := a.Have(
 			"along the finite independent powers of z, h¹ of the free pair is the sum of max(−N(e) − 1, 0)",
 			"int_of_num(lattice_pair_h1_dim(«lineRing», "+
-				"        k, "+
+				"        P.constants, "+
 				"        «vectors», "+
-				"        projective_line_free_pair(restrict_field(M, K), k, t, «pmPowersZ», N))) = "+
+				"        projective_line_free_pair(restrict_field(P.ambient, P.functions), "+
+				"            P.constants, "+
+				"            P.parameter, "+
+				"            «pmPowersZ», "+
+				"            N))) = "+
 				"Σ_{e∈«pmPowersZ»} max(-N(e) - &1, &0)",
 			By(
 				curve,
@@ -382,13 +424,14 @@ var PlaneModelArithmeticGenus = planeModelArithmeticGenusThm{family.Add(registry
 				independent,
 				line,
 				projective_line_free_pair.FreeLinePairH1Dim.Read(function).At(
-					k, a.MemberOf[on.Any](t, tInK), powers, N)))
+					P.Constants, a.MemberOf[on.Any](P.Parameter, tInK), powers, N)))
 
 		// The count, read by exponent and in ℕ.
 		sum := a.Have(
 			"the count is the sum of bi − 1 over the positive exponents i below deg F, read in ℤ",
 			"Σ_{e∈«pmPowersZ»} max(-N(e) - &1, &0) = "+
-				"int_of_num(nat_sum({i:num | 0 < i ∧ i < polynomial_degree(F)}, λi:num. b * i - 1))",
+				"int_of_num( "+
+				"    nat_sum({i:num | 0 < i ∧ i < polynomial_degree(P.equation)}, λi:num. P.weight * i - 1))",
 			Derive(func(c *Argument) {
 				truncated := c.Have(
 					"for a natural n, max(n − 1, 0) in ℤ is the truncated difference n ∸ 1",
@@ -419,28 +462,37 @@ var PlaneModelArithmeticGenus = planeModelArithmeticGenusThm{family.Add(registry
 					"each power zⁱ below deg F is in the basis and contributes max(bi − 1, 0) = bi ∸ 1",
 					Statement{
 						Binders:    "∀i:num.",
-						Hypotheses: []string{"i < polynomial_degree(F)"},
-						Conclusion: "monoid_pow(M.mul, M.one, z, i) ∈ «pmPowersZ» ∧ " +
-							"max(-N(monoid_pow(M.mul, M.one, z, i)) - &1, &0) = int_of_num(b * i - 1)",
+						Hypotheses: []string{"i < polynomial_degree(P.equation)"},
+						Conclusion: "monoid_pow(P.ambient.mul, P.ambient.one, P.generator, i) ∈ «pmPowersZ» ∧ " +
+							"max(-N(monoid_pow(P.ambient.mul, P.ambient.one, P.generator, i)) - &1, &0) = " +
+							"int_of_num(P.weight * i - 1)",
 					},
 					Derive(func(d *Argument) {
 						i := d.FixAs[Nat]("i")
 						below := d.Assume()
 						value := d.Have(
 							"zⁱ, twisted by −bi, contributes max(bi − 1, 0)",
-							"max(-N(monoid_pow(M.mul, M.one, z, i)) - &1, &0) = int_of_num(b * i - 1)",
-							ByArith(twists.At(i), below, truncated.At(d.TermAs[Nat]("b * i"))))
+							"max(-N(monoid_pow(P.ambient.mul, P.ambient.one, P.generator, i)) - &1, &0) = "+
+								"int_of_num(P.weight * i - 1)",
+							ByArith(twists.At(i), below, truncated.At(d.TermAs[Nat]("P.weight * i"))))
 						d.Show(
 							"and zⁱ is one of the powers below deg F",
 							BySets(below, value))
 					}))
 				unique := c.Have(
 					"each power in the basis is zⁱ for exactly one i below deg F",
-					"∀y:A. y ∈ «pmPowersZ» ⇒ ∃!i:num. i < polynomial_degree(F) ∧ monoid_pow(M.mul, M.one, z, i) = y",
+					Statement{
+						Binders:    "∀y:A.",
+						Hypotheses: []string{"y ∈ «pmPowersZ»"},
+						Conclusion: "∃!i:num. " +
+							"    i < polynomial_degree(P.equation) ∧ " +
+							"    monoid_pow(P.ambient.mul, P.ambient.one, P.generator, i) = y",
+					},
 					By(distinct, functions.InjectiveOnDef))
 				reindexed := c.Have(
 					"so the sum over the powers is the sum over their exponents",
-					"Σ_{i<polynomial_degree(F)} int_of_num(b * i - 1) = Σ_{e∈«pmPowersZ»} max(-N(e) - &1, &0)",
+					"Σ_{i<polynomial_degree(P.equation)} int_of_num(P.weight * i - 1) = "+
+						"Σ_{e∈«pmPowersZ»} max(-N(e) - &1, &0)",
 					Simp(Fwd(int_sum.IntSumDef)),
 					By(
 						unique,
@@ -450,13 +502,13 @@ var PlaneModelArithmeticGenus = planeModelArithmeticGenusThm{family.Add(registry
 							c.TermAs[Op[Int]]("int_add"),
 							exponents,
 							powers,
-							c.TermAs[Fun[Nat, Int]]("λi:num. b * i - 1"),
+							c.TermAs[Fun[Nat, Int]]("λi:num. P.weight * i - 1"),
 							c.TermAs[Fun[A, Int]]("λe:A. max(-N(e) - &1, &0)"),
 							power)))
 				cast := c.Have(
 					"a sum of naturals read in ℤ is the sum of the readings",
-					"int_of_num(Σ_{i<polynomial_degree(F)} (b * i - 1)) = "+
-						"Σ_{i<polynomial_degree(F)} int_of_num(b * i - 1)",
+					"int_of_num(Σ_{i<polynomial_degree(P.equation)} (P.weight * i - 1)) = "+
+						"Σ_{i<polynomial_degree(P.equation)} int_of_num(P.weight * i - 1)",
 					Simp(Fwd(int_sum.IntSumDef), Fwd(nat_sum.NatSumDef)),
 					By(
 						nat_sum.MonoidalNatAdd,
@@ -471,10 +523,17 @@ var PlaneModelArithmeticGenus = planeModelArithmeticGenusThm{family.Add(registry
 							c.TermAs[Fun[Nat, Int]]("int_of_num"),
 							exponents,
 							summand)))
-				positive := c.TermAs[Set[Nat]]("{i:num | 0 < i ∧ i < polynomial_degree(F)}")
+				positive := c.TermAs[Set[Nat]]("{i:num | 0 < i ∧ i < polynomial_degree(P.equation)}")
 				zeroTerm := c.Have(
 					"the exponent 0 contributes b·0 ∸ 1 = 0",
-					"∀i:num. i < polynomial_degree(F) ∧ ¬(0 < i ∧ i < polynomial_degree(F)) ⇒ b * i - 1 = 0",
+					Statement{
+						Binders: "∀i:num.",
+						Hypotheses: []string{
+							"i < polynomial_degree(P.equation)",
+							"¬(0 < i ∧ i < polynomial_degree(P.equation))",
+						},
+						Conclusion: "P.weight * i - 1 = 0",
+					},
 					Derive(func(d *Argument) {
 						d.FixAs[Nat]("i")
 						outside := d.Assume()
@@ -488,12 +547,12 @@ var PlaneModelArithmeticGenus = planeModelArithmeticGenusThm{family.Add(registry
 					}))
 				among := c.Have(
 					"the positive exponents are among the exponents below deg F",
-					"{i:num | 0 < i ∧ i < polynomial_degree(F)} ⊆ «exponents»",
+					"{i:num | 0 < i ∧ i < polynomial_degree(P.equation)} ⊆ «exponents»",
 					BySets())
 				dropped := c.Have(
 					"so the sum over the positive exponents is the sum over all of them",
-					"nat_sum({i:num | 0 < i ∧ i < polynomial_degree(F)}, λi:num. b * i - 1) = "+
-						"Σ_{i<polynomial_degree(F)} (b * i - 1)",
+					"nat_sum({i:num | 0 < i ∧ i < polynomial_degree(P.equation)}, λi:num. P.weight * i - 1) = "+
+						"Σ_{i<polynomial_degree(P.equation)} (P.weight * i - 1)",
 					By(zeroTerm, among, nat_sum.Superset.At(positive, exponents, summand)))
 				c.Show(
 					"the sum over the powers is the sum over the exponents, the sum "+
@@ -508,24 +567,34 @@ var PlaneModelArithmeticGenus = planeModelArithmeticGenusThm{family.Add(registry
 		onLine := a.Have(
 			"H¹ of the structure pair is one module over the line's overlap k[t, 1/t] and over the curve's",
 			"lattice_pair_h1(«lineRing», «vectors», («pmChart0», «pmChart1»)) = "+
-				"lattice_pair_h1(restrict_ring(field_ring(restrict_field(M, K)), «pmOverlap»), "+
+				"lattice_pair_h1(restrict_ring(field_ring(restrict_field(P.ambient, P.functions)), «pmOverlap»), "+
 				"    «vectors», "+
 				"    («pmChart0», «pmChart1»))",
 			By(
 				curve,
-				algebraic_curve.CurveLatticeData.Read(function).At(k, chart0, chart1, overlap, t),
+				algebraic_curve.CurveLatticeData.Read(function).At(
+					P.Constants, chart0, chart1, overlap, P.Parameter),
 				algebraic_curve.CurvePairOnLine.Read(function).At(
-					k, chart0, chart1, overlap, t, a.TermAs[Prod[Set[A], Set[A]]]("(«pmChart0», «pmChart1»)"))))
+					P.Constants,
+					chart0,
+					chart1,
+					overlap,
+					P.Parameter,
+					a.TermAs[Prod[Set[A], Set[A]]]("(«pmChart0», «pmChart1»)"))))
 		// The Simp reads the goal in M's ring, field_ring(restrict_field(M, K)) as
 		// restrict_ring(field_ring(M), K) and a restriction of a restriction as one;
 		// onLine is spelled in K's ring, and the By reads it by the same two laws.
 		genus := a.Have(
 			"so the genus, h¹ of the structure pair over k, is h¹ of the free pair on the line",
-			"curve_genus(«pmRing», k, «pmChart0», «pmChart1», «pmOverlap») = "+
+			"curve_genus(«pmRing», P.constants, «pmChart0», «pmChart1», «pmOverlap») = "+
 				"lattice_pair_h1_dim(«lineRing», "+
-				"    k, "+
+				"    P.constants, "+
 				"    «vectors», "+
-				"    projective_line_free_pair(restrict_field(M, K), k, t, «pmPowersZ», N))",
+				"    projective_line_free_pair(restrict_field(P.ambient, P.functions), "+
+				"        P.constants, "+
+				"        P.parameter, "+
+				"        «pmPowersZ», "+
+				"        N))",
 			Simp(
 				Fwd(algebraic_curve.CurveGenusDef),
 				Fwd(lattice_pair.LatticePairH1DimDef),

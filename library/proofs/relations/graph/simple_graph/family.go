@@ -8,6 +8,9 @@
 package simple_graph
 
 import (
+	_ "github.com/euc-ai/xugo/library/proofs/sets/finite_set"
+	_ "github.com/euc-ai/xugo/library/proofs/sets/set_basic"
+
 	_ "embed"
 
 	. "github.com/euc-ai/xugo/library/authoring"

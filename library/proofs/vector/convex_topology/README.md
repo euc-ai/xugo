@@ -1,7 +1,6 @@
 # convex_topology — contraction, nearest points, and Brouwer's theorem on compact convex sets and the ball
 
-A coordinatewise open box of ℝⁿ is convex, the empty box among them,
-and so is the closed unit ball. A convex set is path-connected along its
+The closed unit ball and every closed ball of ℝⁿ are convex. A convex set is path-connected along its
 segments, and a nonempty one contracts to any of its points along
 straight lines. A nonempty closed set has a point nearest to any vector:
 the distance attains its minimum on a compact part of the set. In a
@@ -27,7 +26,6 @@ corollary.
 
 | member | statement |
 |---|---|
-| `OpenBoxConvex` | `convex(euclidean_open_box⟨n⟩(a, b))` — card |
 | `BallConvex` | `convex(euclidean_ball(n))` |
 | `ConvexContractible` | `convex(k) ∧ k ≠ ∅ ∧ k ⊆ {u \| vec⟨n⟩(u)} ⇒ contractible_space(subtopology(euclidean_topology(n), k))` |
 | `ConvexPathConnected` | `convex(k) ∧ k ⊆ {u \| vec⟨n⟩(u)} ⇒ path_connected_in(euclidean_topology(n), k)` |

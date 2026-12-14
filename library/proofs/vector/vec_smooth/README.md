@@ -1,4 +1,4 @@
-# vec_smooth — smooth functions on open sets of ℝⁿ: the partial derivative as a function, the classes Cᵏ, smooth maps, the Jacobian, diffeomorphisms and the inverse function theorem, local Lipschitz bounds, ordered partials and their Taylor estimate, bump functions and partitions of unity
+# vec_smooth — smooth functions on open sets of ℝⁿ: the partial derivative as a function, the classes Cᵏ, smooth maps, the Jacobian, diffeomorphisms and the inverse function theorem, local Lipschitz bounds, ordered partials and their Taylor estimate, bump functions and partitions of unity, integrals in a parameter and Hadamard's lemma, smooth matrix families
 
 vec_derivative states derivatives as relations: `partial_derivative_at(f, j, c, d)`
 says the number d is f's partial derivative at c along coordinate j. To
@@ -58,12 +58,18 @@ and the partitions of unity from the bumps.
 |---|---|
 | `PartialDerivativeValue` | `partial_derivative_at(f, j, c, d) ⇒ partial_derivative(f, j, c) = d` |
 | `PartialDerivativeLocal` | f = g at the n-vectors within r of c `⇒` the same partial derivatives at c along j < n |
+| `PartialDerivativeOpenLocal` | Functions agreeing on an open set have the same partial derivatives at its points |
+| `PartialDerivativeConst` | a constant has partial derivative 0: `partial_derivative_at(λx. k, j, c, &0)` |
 | `PartialDerivativeAdd` | `partial_derivative_at(f, j, c, a) ∧ partial_derivative_at(g, j, c, b) ⇒ partial_derivative_at(λx. f(x) + g(x), j, c, a + b)` |
 | `PartialDerivativeMul` | the same `⇒ partial_derivative_at(λx. f(x) * g(x), j, c, a * g(c) + f(c) * b)` |
+| `PartialDerivativeScale` | `partial_derivative_at(g, j, c, d) ⇒ partial_derivative_at(λx. k * g(x), j, c, k * d)` |
+| `PartialDerivativeProduct` | each h(i), i < N, has partial derivative D(i) at c `⇒` Π_{i<N} h(i) has Σ_{l<N} of the product with factor l replaced by D(l) |
+| `PartialDerivativeSum` | each h(i), i < N, has partial derivative D(i) at c `⇒` the sum has Σ_{i<N} D(i) |
+| `PartialDerivativeSetSum` | finite(s), each h(i), i ∈ s, has partial derivative D(i) at c `⇒` the sum over s has Σ_{i∈s} D(i) |
 | `ContinuouslyDifferentiableDerivative` | `vec_continuously_differentiable_map_on⟨n, m⟩(U, 1, f)`, U open, `x ∈ U ⇒ vec_derivative_at⟨n, m⟩(f, x, λu. λi. COND(i < m, ⟪λj. partial_derivative(λy. f(y)(i), j, x), u⟫_n, &0))` |
 | `PartialDerivativeChain` | for f of class C¹ on U open, `vec_continuously_differentiable_map_on⟨n, m⟩(U, 1, f)`, carrying U into V open, and g of class C¹ on V: `partial_derivative_at(λy. g(f(y)), j, x, Σ_{i<m} partial_derivative(g, i, f(x)) * partial_derivative(λy. f(y)(i), j, x))` |
 | `PartialDerivativeComposeReal` | `partial_derivative_at(g, j, c, d) ∧ real_derivative_at(F, g(c), l) ⇒ partial_derivative_at(λx. F(g(x)), j, c, l * d)` |
-| `PartialDerivativeSymmetric` | g of class C² on U open: `partial_derivative(partial_derivative(g, i), j, x) = partial_derivative(partial_derivative(g, j), i, x)` — card |
+| `PartialDerivativeSymmetric` | g of class C² on U open: `partial_derivative(partial_derivative(g, i), j, x) = partial_derivative(partial_derivative(g, j), i, x)` |
 
 ## The classes Cᵏ (classes.go)
 
@@ -101,13 +107,16 @@ local Lipschitz image theorems.
 |---|---|
 | `SmoothConst` | `U ⊆ {u \| vec⟨n⟩(u)} ⇒ vec_smooth_on⟨n⟩(U, λx. c)` |
 | `SmoothCoordinate` | `U ⊆ {u \| vec⟨n⟩(u)} ⇒ vec_smooth_on⟨n⟩(U, λx. x(i))` |
+| `SmoothCoordinateBlock` | On any subset of ℝⁿ, reading m coordinates starting at k with zero padding gives a smooth map into ℝᵐ. |
 | `CoordinateSwap` | exchanging two active coordinates is a smooth linear involution with itself as derivative |
 | `SmoothAdd`, `SmoothMul`, `SmoothSub` | on U open, g and h smooth `⇒` g + h, g·h, g − h smooth |
 | `SmoothSum` | on U open, each h(i), i < N, smooth `⇒` their sum smooth |
+| `SmoothSetSum` | on U open, each h(i), i in a finite s, smooth `⇒` `λx. Σ_{i∈s} h(i)(x)` smooth |
 | `SmoothProduct` | on U open, each h(i), i < N, smooth `⇒` their product `λx. Π_{i<N} h(i)(x)` smooth |
 | `SmoothCongruence` | U open, `g(x) = h(x)` on U, `vec_smooth_on⟨n⟩(U, g) ⇒ vec_smooth_on⟨n⟩(U, h)` |
 | `SmoothCompose` | `vec_smooth_map_on⟨n, m⟩(U, f)` carrying U into V, g smooth on V, U and V open `⇒ vec_smooth_on⟨n⟩(U, λx. g(f(x)))` |
 | `SmoothMapCompose` | the same for maps: `vec_smooth_map_on⟨n, k⟩(U, h ∘ f)` |
+| `SmoothMapConcat` | Smooth maps on the same set into ℝᵐ and ℝⁿ give a smooth map into ℝᵐ⁺ⁿ by joining their coordinates. |
 | `SmoothComposeReal` | D(i + 1) the derivative of D(i) on a set s of ℝ holding g(U), g smooth on U open `⇒ vec_smooth_on⟨n⟩(U, λx. D(0)(g(x)))` |
 | `SmoothReciprocal` | g smooth without zeros on U open `⇒ vec_smooth_on⟨n⟩(U, λx. &1 / g(x))` |
 | `SmoothSqrt` | g smooth and positive on U open `⇒ vec_smooth_on⟨n⟩(U, λx. real_sqrt(g(x)))` — card |
@@ -116,9 +125,13 @@ local Lipschitz image theorems.
 | `VecSmoothMapSubset` | `V ⊆ U ∧ vec_smooth_map_on⟨n, m⟩(U, f) ⇒ vec_smooth_map_on⟨n, m⟩(V, f)` |
 | `VecSmoothMapCongruence` | U open, `f(x) = g(x)` on U, `vec_smooth_map_on⟨n, m⟩(U, f) ⇒ vec_smooth_map_on⟨n, m⟩(U, g)` |
 | `VecSmoothMapLocal` | each point of U in a set V with f smooth on V `⇒ vec_smooth_map_on⟨n, m⟩(U, f)` |
+| `SmoothOnContinuous` | `vec_smooth_on⟨n⟩(U, g) ⇒ continuous_map(subtopology(euclidean_topology(n), U), real_topology, g)` |
+| `VecSmoothMapContinuous` | `vec_smooth_map_on⟨n, m⟩(U, F) ⇒ continuous_map(subtopology(euclidean_topology(n), U), euclidean_topology(m), F)` |
+| `SmoothMapContinuous` | `vec_smooth_map_on⟨m, n⟩({x \| vec⟨m⟩(x)}, F) ⇒ continuous_map(euclidean_topology(m), euclidean_topology(n), F)` — a map smooth on all of ℝᵐ is continuous |
 | `VecSmoothMapClassOne` | `vec_smooth_map_on⟨n, m⟩(U, f) ⇒ vec_continuously_differentiable_map_on⟨n, m⟩(U, 1, f)` |
 | `SmoothPartial` | `vec_smooth_on⟨n⟩(U, g) ∧ j < n ⇒ vec_smooth_on⟨n⟩(U, partial_derivative(g, j))`, and it is the partial derivative at every point of U |
-| `LinearSmoothMap` | L linear, carrying ℝⁿ into ℝᵐ, `U ⊆ {u \| vec⟨n⟩(u)} ⇒ vec_smooth_map_on⟨n, m⟩(U, L)` with `vec_jacobian_matrix⟨n, m⟩(L, x) = matrix_of(n, L)` on U — card |
+| `LinearSmoothMap` | L linear, carrying ℝⁿ into ℝᵐ, `U ⊆ {u \| vec⟨n⟩(u)} ⇒ vec_smooth_map_on⟨n, m⟩(U, L)` with `vec_jacobian_matrix⟨n, m⟩(L, x) = matrix_of(n, L)` on U |
+| `LinearCoordinatePartial` | `vec_linear(L) ⇒ partial_derivative_at(λx. L(x)(i), j, c, L(basis_vector(j))(i))` at every c |
 
 ## Ordered partial derivatives (ordered_partials.go, ordered_partial_bound.go, line.go, ordered_partial_slopes.go, ordered_partial_taylor.go)
 
@@ -156,9 +169,11 @@ of a map.
 | `JacobianChain` | f of class C¹ on U open as a map with m coordinates, carrying U into V open, and h of class C¹ on V as a map with k coordinates: `vec_jacobian_matrix⟨n, k⟩(h ∘ f, x) = matrix_mul(m, vec_jacobian_matrix⟨m, k⟩(h, f(x)), vec_jacobian_matrix⟨n, m⟩(f, x))` |
 | `JacobianMatrixOver` | `matrix_over(real_ring, n, vec_jacobian_matrix⟨n, n⟩(f, x))` |
 | `JacobianIsMatrix` | `matrix⟨m, n⟩(vec_jacobian_matrix⟨n, m⟩(f, x))`: the entries outside the active m × n block are zero |
+| `JacobianOpenLocal` | Maps agreeing on an open set have the same Jacobian matrix at its points |
+| `JacobianConvexLocal` | Maps of class C¹ on an open U that agree on a convex C have Jacobians at x ∈ U ∩ C that agree on every difference u − v of n-vectors of C |
 | `JacobianDeterminantChain` | the hypotheses of `JacobianChain` at n = m = k: `vec_jacobian_determinant⟨n⟩(h ∘ f, x) = vec_jacobian_determinant⟨n⟩(h, f(x)) * vec_jacobian_determinant⟨n⟩(f, x)` |
 | `DiffeomorphismJacobianNonzero` | `vec_diffeomorphic_map⟨n⟩(U, V, f)`, U and V open, `x ∈ U ⇒ vec_jacobian_determinant⟨n⟩(f, x) ≠ &0` — card |
-| `DiffeomorphismInverse` | `vec_diffeomorphic_map⟨n⟩(U, V, f) ⇒ ∃g. vec_diffeomorphic_map⟨n⟩(V, U, g)` inverse to f — card |
+| `DiffeomorphismInverse` | A diffeomorphism `f : U → V` has a diffeomorphic inverse `g : V → U`, with `g(f(x)) = x` on U and `f(g(y)) = y` on V |
 | `SmoothInverseFunction` | `vec_smooth_map_on⟨n, n⟩(U, f)`, U open, `a ∈ U`, `vec_jacobian_determinant⟨n⟩(f, a) ≠ &0 ⇒ ∃V W.` open, `a ∈ V ⊆ U ∧ vec_diffeomorphic_map⟨n⟩(V, W, f)` |
 
 ## Bump functions (bump.go)
@@ -208,20 +223,25 @@ used to extend forms by zero across an open-cover overlap.
 
 | member | statement |
 |---|---|
-| `PartialDerivativeUnderIntegral` | H of class C¹ on W open in ℝⁿ⁺¹ holding every `«append»(y, t)` with y ∈ U open, t ∈ ⟦0, 1⟧, `j < n`, `x ∈ U ⇒` the integral over ⟦0, 1⟧ has the integral of ∂ⱼH for its partial derivative at x — card |
-| `SmoothParameterIntegral` | the same with H smooth `⇒ vec_smooth_on⟨n⟩(U, λy. real_integral(λt. H(«append»(y, t)), &0, &1))` — card |
+| `SliceHasIntegral` | U open, W holding the slices over U, G continuous at the points of W, `y ∈ U ⇒` t ↦ G(«append»(y, t)) has its integral over ⟦0, 1⟧ |
+| `PartialDerivativeUnderIntegral` | H of class C¹ on W holding every `«append»(y, t)` with y ∈ U open, t ∈ ⟦0, 1⟧, `j < n`, `x ∈ U ⇒` the integral over ⟦0, 1⟧ has the integral of ∂ⱼH for its partial derivative at x |
+| `SmoothParameterIntegral` | the same with H smooth `⇒ vec_smooth_on⟨n⟩(U, λy. real_integral(λt. H(«append»(y, t)), &0, &1))` |
+| `ParameterIntegralContinuous` | U open, W holding every `«append»(y, t)` with y ∈ U and t ∈ ⟦0, 1⟧, H of class C⁰ on W `⇒ vec_continuously_differentiable_on⟨n⟩(U, 0, λy. real_integral(λt. H(«append»(y, t)), &0, &1))` |
 | `Hadamard` | U open and convex, `a ∈ U`, g smooth on U `⇒ ∃h.` each h(j) smooth with `h(j)(a) = partial_derivative(g, j, a)` and `g(x) = g(a) + Σ_{j<n} (x(j) - a(j)) * h(j)(x)` on U — card |
+| `TimeLineDerivative` | At a point (x, t) of W, a function of class 1 on W has the derivative ∂ₙ along the time line at t |
+| `TimeLineNewtonLeibniz` | A function of class 1 on a set holding {x} × [0, 1] changes along the time line by the integral of ∂ₙ |
 
 ## Matrix families (matrix.go)
 
 The determinant and adjugate entries are polynomials in the active matrix
-entries. A nowhere-zero determinant makes the cofactor inverse smooth by
+entries, and a determinant is differentiated one column at a time. A nowhere-zero determinant makes the cofactor inverse smooth by
 `SmoothReciprocal`. The size is fixed and entries outside the active block
 are not read; inactive entries of the adjugate and inverse are constant zero.
 
 | Member | Statement |
 |---|---|
 | `SmoothDeterminant` | A matrix family with smooth active entries has smooth determinant |
+| `PartialDerivativeDeterminant` | entries with partial derivatives D at x `⇒` ∂ det = Σ over columns l of the determinant with column l replaced by D's |
 | `SmoothAdjugate` | Every entry of its adjugate is smooth |
 | `SmoothMatrixInverse` | Every entry of the cofactor inverse is smooth where the determinant is nowhere zero |
 

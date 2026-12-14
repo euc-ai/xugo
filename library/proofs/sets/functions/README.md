@@ -170,6 +170,8 @@ point therefore keeps the image guard visible.
 | `InverseOnInjective` | `injective_on(image(f, c), inverse_on(c, f))` |
 | `InverseOnImage` | `injective_on(c, f) ⇒ image(inverse_on(c, f), image(f, c)) = c` |
 | `InverseOnUnique` | `(∀x. x ∈ c ⇒ g(f(x)) = x) ∧ y ∈ image(f, c) ⇒ g(y) = inverse_on(c, f, y)` |
+| `InverseOnIdentity` | `x ∈ s ⇒ inverse_on(s, identity_map, x) = x` |
+| `InverseOnSubset` | `injective_on(s, f) ∧ t ⊆ s ∧ y ∈ image(f, t) ⇒ inverse_on(t, f, y) = inverse_on(s, f, y)` — on a smaller domain the inverse agrees |
 | `TwoSidedInverseBijection` | Carrier-preserving maps inverse on both carriers give `injective_on(c, f) ∧ image(f, c) = c'`. |
 | `TwoReservedTupleValues` | Values on an injectively indexed set extend to a tuple, indexed by any type, with prescribed values at two further coordinates. |
 
@@ -286,6 +288,7 @@ the default; on `S` the inner normalization is invisible.
 | `NormalizeOnIn` | `x ∈ S ⇒ normalize_on(S, z, f, x) = f(x)` |
 | `NormalizeOnOut` | `x ∉ S ⇒ normalize_on(S, z, f, x) = z` |
 | `NormalizeOnEqIff` | `normalize_on(S, z, f) = normalize_on(S, z, g) ⇔ ∀x. x ∈ S ⇒ f(x) = g(x)` |
+| `NormalizeOnDefaultIff` | `normalize_on(S, z, f) = (λx. z) ⇔ ∀x. x ∈ S ⇒ f(x) = z` |
 | `NormalizedEqIff` | `normalize_on(S, z, f) = f ∧ normalize_on(S, z, g) = g ⇒ (f = g ⇔ ∀x. x ∈ S ⇒ f(x) = g(x))` |
 | `NormalizeOnIdempotent` | `normalize_on(S, z, normalize_on(S, z, f)) = normalize_on(S, z, f)` |
 | `NormalizeOnComposeInner` | `normalize_on(S, w, g ∘ normalize_on(S, z, f)) = normalize_on(S, w, g ∘ f)` |

@@ -1,5 +1,5 @@
 // sub_simplicial.go — the singular simplices in the form the local cochains
-// take a set of simplices.
+// take a set of simplices, and a simplicial subset of them a simplicial set.
 
 package singular_set
 
@@ -31,4 +31,27 @@ var SingularSetSubSimplicial = singularSetSubSimplicialThm{family.Add(registry.P
 						"and it is its own restriction to them",
 						By(simplicial_set.RestrictSimplicialSetWhole.At(singular)))))
 		}),
+})}
+
+// SingularSubsetSimplicial — a simplicial subset of the singular set of a
+// space is a simplicial set: the singular set is one (SingularSimplicialSet),
+// and a simplicial subset of a simplicial set is one
+// (simplicial_set.SimplicialSubsetSimplicial).
+var SingularSubsetSimplicial = singularSubsetSimplicialThm{family.Add(registry.ProofEntry{
+	Name: "SingularSubsetSimplicial",
+	Key:  "prop_ab821e42c97ed1e3",
+	Build: family.Theorem(Statement{
+		Binders:    "∀T:set(set(A)). ∀K:simplicial_ops((num → real) → A).",
+		Hypotheses: []string{"simplicial_subset(singular_set(T), K)"},
+		Conclusion: "simplicial_set(K)",
+	}, func(
+		a *Argument,
+		T *Expr[Set[Set[A]]],
+		K *Expr[simplicial_set.SimplicialOps[Fun[Fun[Nat, Real], A]]],
+		inSingular Fact,
+	) {
+		a.Show(
+			"a simplicial subset of the simplicial set of singular simplices",
+			By(inSingular, simplicial_set.SimplicialSubsetSimplicial, SingularSimplicialSet.At(T)))
+	}),
 })}

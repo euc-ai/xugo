@@ -10,36 +10,33 @@ import (
 )
 
 var BettiDef = bettiDefThm{family.Define(registry.DefEntry{
-	Name:       "BettiDef",
-	Key:        "prop_8f88e6363e2b0873",
-	Const:      "de_rham_betti",
-	Type:       "num → set(set(A)) → set(prod(set(A), A → num → real)) → num → num",
-	Dimensions: []string{"n"},
-	Deps:       []registry.EntryLike{},
+	Name:  "BettiDef",
+	Key:   "prop_480060eebe2894ec",
+	Const: "de_rham_betti",
+	Type:  "manifold_ops(A) → num → num",
+	Deps:  []registry.EntryLike{},
 	Reading: "This natural number is the dimension of degree-k cohomology when " +
 		"that module has a finite basis. On a module with no finite basis, module_dim is " +
 		"one fixed unknown number, the same for every such module; an equation of Betti " +
 		"numbers says something about dimension only beside a finiteness hypothesis.",
 	Equations: []string{
-		"∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)). ∀k:num. " +
-			"    de_rham_betti⟨n⟩(T, 𝒜, k) = module_dim(real_ring, de_rham_cohomology_module⟨n⟩(T, 𝒜, k))",
+		"∀M:manifold_ops(A). ∀k:num. " +
+			"    de_rham_betti(M, k) = module_dim(real_ring, de_rham_cohomology_module(M, k))",
 	},
 })}
 
 var EulerDef = eulerDefThm{family.Define(registry.DefEntry{
-	Name:       "EulerDef",
-	Key:        "prop_7f6bc084252b349c",
-	Const:      "de_rham_euler",
-	Type:       "num → set(set(A)) → set(prod(set(A), A → num → real)) → real",
-	Dimensions: []string{"n"},
-	Deps:       []registry.EntryLike{BettiDef},
-	Reading: "The sum includes degree zero and degree n. Its real value is integer-valued " +
+	Name:  "EulerDef",
+	Key:   "prop_4c3d509e88fa55fb",
+	Const: "de_rham_euler",
+	Type:  "manifold_ops(A) → real",
+	Deps:  []registry.EntryLike{BettiDef},
+	Reading: "The sum includes degree zero and degree M.dim. Its real value is integer-valued " +
 		"and can be compared directly with form integrals. Its interpretation as the ordinary de " +
 		"Rham Euler characteristic requires finite-dimensional cohomology in every degree, supplied " +
 		"by compactness for compact manifolds. It is not a compact-support Euler characteristic.",
 	Equations: []string{
-		"∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)). " +
-			"    de_rham_euler⟨n⟩(T, 𝒜) = " +
-			"    real_sum({q:num | q ≤ n}, λq:num. (-&1) ^ q * &de_rham_betti⟨n⟩(T, 𝒜, q))",
+		"∀M:manifold_ops(A). " +
+			"    de_rham_euler(M) = real_sum({q:num | q ≤ M.dim}, λq:num. (-&1) ^ q * &de_rham_betti(M, q))",
 	},
 })}

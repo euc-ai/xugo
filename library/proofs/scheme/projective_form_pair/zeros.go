@@ -58,14 +58,12 @@ var FormValuesBound = formValuesBoundThm{family.Add(registry.ProofEntry{
 			"homogeneous_polynomial(«hilbertCoefficients», n, r, F)",
 			"F ∉ ideal_span(«polynomials», E)",
 			"r ≤ d",
-			"z ∈ projective_equation_points(field_ring(M), k, M.carrier, n, E)",
+			"z ∈ «equationPoints»",
 			"polynomial_algebra_eval(«hilbertCoefficients», field_ring(M), (λa:A. a), z, F) = M.zero",
 		},
 		Conclusion: "submodule(«hilbertCoefficients», regular_module(field_ring(M)), «values»(d)) ∧ " +
 			"finite_dimensional(«hilbertCoefficients», «valueSpace»(d)) ∧ " +
-			"module_dim(«hilbertCoefficients», «valueSpace»(d)) + " +
-			"projective_hilbert_function(field_ring(M), k, n, E, d - r) ≤ " +
-			"projective_hilbert_function(field_ring(M), k, n, E, d)",
+			"module_dim(«hilbertCoefficients», «valueSpace»(d)) + «hilbert»(d - r) ≤ «hilbert»(d)",
 		Abbrev: Abbrev{
 			{Name: "forms", Text: "λd:num. " +
 				"    {P:(num → num) → A | homogeneous_polynomial(«hilbertCoefficients», n, d, P)}"},
@@ -269,8 +267,8 @@ var FormValuesBound = formValuesBoundThm{family.Add(registry.ProofEntry{
 		codimension := a.Have(
 			"so the kernel has codimension at most h(d) − h(d − r)",
 			"module_dim(«hilbertCoefficients», quotient_module(«formSpace»(d), «vanishing»)) + "+
-				"projective_hilbert_function(field_ring(M), k, n, E, d - r) ≤ "+
-				"projective_hilbert_function(field_ring(M), k, n, E, d)",
+				"«hilbert»(d - r) ≤ "+
+				"«hilbert»(d)",
 			By(
 				subK,
 				prime,
@@ -346,7 +344,7 @@ var FormZerosRational = formZerosRationalThm{family.Add(registry.ProofEntry{
 		Conclusion: "∃s:num. " +
 			"    0 < s ∧ " +
 			"    (∀z:(num → A). " +
-			"        z ∈ projective_equation_points(field_ring(M), k, M.carrier, n, E) ∧ " +
+			"        z ∈ «equationPoints» ∧ " +
 			"        polynomial_algebra_eval(«hilbertCoefficients», field_ring(M), (λa:A. a), z, F) = " +
 			"        M.zero ⇒ " +
 			"        (∀i:num. z(i) ∈ finite_constants(field_ring(M), card(k), s)))",
@@ -432,11 +430,11 @@ var FormZerosRational = formZerosRationalThm{family.Add(registry.ProofEntry{
 							ByArith())
 						atD := b.Have(
 							"h(d) + g = e·d + 1",
-							"projective_hilbert_function(field_ring(M), k, n, E, N + e * r + r) + g = e * (N + e * r + r) + 1",
+							"«hilbert»(N + e * r + r) + g = e * (N + e * r + r) + 1",
 							ByArith(growth[1].At(d)))
 						atShift := b.Have(
 							"h(d − r) + g = e·(d − r) + 1",
-							"projective_hilbert_function(field_ring(M), k, n, E, N + e * r) + g = e * (N + e * r) + 1",
+							"«hilbert»(N + e * r) + g = e * (N + e * r) + 1",
 							ByArith(growth[1].At(b.TermAs[Nat]("N + e * r"))))
 						dimension := b.Have(
 							"so the values span at most e·r dimensions",

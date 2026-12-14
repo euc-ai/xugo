@@ -536,6 +536,37 @@ func (s *Site) family(f *index.Family) (*SiteFamily, error) {
 	return family, nil
 }
 
+// TypesetFamily reads the words the pages set of a family as they read
+// them, and returns every error a page would answer with: its gloss and
+// its README's introduction (intro), which the family graph, the
+// family's file and a proof graph's family node set, and each member's
+// description (index.Corpus.Description), which the family's file and a
+// proof graph set beside a unit. A page sets a unit's first member's
+// description; every member's is read here. A formula the typesetter
+// does not know is such an error, naming the formula and what it could
+// not read (tex.go); so are a README and a chapter file that cannot be
+// read. Each error says which text it was read from. None where the
+// pages set every word.
+func TypesetFamily(c *index.Corpus, f *index.Family) []error {
+	var errs []error
+	if _, err := typeset(f.Gloss); err != nil {
+		errs = append(errs, fmt.Errorf("the gloss on its README's title line: %v", err))
+	}
+	if _, err := intro(c, f); err != nil {
+		errs = append(errs, fmt.Errorf("its README's introduction: %v", err))
+	}
+	for _, m := range f.Members {
+		description, err := c.Description(m)
+		if err == nil {
+			_, err = typeset(description)
+		}
+		if err != nil {
+			errs = append(errs, fmt.Errorf("the description of %s, its doc comment or else its README row: %v", m.ID, err))
+		}
+	}
+	return errs
+}
+
 // proofs are the pages of a family's units (SiteProofs), in the units'
 // order as the family's file lists them, drawn side by side, the
 // processors shared out among the units: a family of a hundred units

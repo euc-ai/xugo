@@ -481,35 +481,32 @@ func (th homomorphismKeepsTorsionReading[Car0, Car1]) At[Type0 TypePhantom](n Ty
 	return th.fact.At(n, x)
 }
 
-type injectiveHomomorphismPrimaryPartThm struct{ entry *registry.ProofEntry }
+type infiniteFibreModuloPowersThm struct{ entry *registry.ProofEntry }
 
-func (th injectiveHomomorphismPrimaryPartThm) Entry() *registry.ProofEntry { return th.entry }
+func (th infiniteFibreModuloPowersThm) Entry() *registry.ProofEntry { return th.entry }
 
-func (th injectiveHomomorphismPrimaryPartThm) DepName() string { return th.entry.Name }
+func (th infiniteFibreModuloPowersThm) DepName() string { return th.entry.Name }
 
-func (th injectiveHomomorphismPrimaryPartThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th infiniteFibreModuloPowersThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th injectiveHomomorphismPrimaryPartThm) Inst(bindA, bindB TypeBinding) Fact {
+func (th infiniteFibreModuloPowersThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th injectiveHomomorphismPrimaryPartThm) At[Type0, Type1 TypePhantom](G Typed[GroupOps[Type0]], H Typed[GroupOps[Type1]], f Typed[Fun[Type0, Type1]], p Typed[Nat], x Typed[Type0]) Fact {
-	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(G, H, f, p, x)
+func (th infiniteFibreModuloPowersThm) At[Type0, Type1 TypePhantom](G Typed[GroupOps[Type0]], T Typed[Set[Type1]], f Typed[Fun[Type1, Type0]], l Typed[Nat]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(G, T, f, l)
 }
 
-type injectiveHomomorphismPrimaryPartReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+type infiniteFibreModuloPowersReading struct{ fact Fact }
 
-func (th injectiveHomomorphismPrimaryPartReading[Car0, Car1]) AsFact() Fact { return th.fact }
+func (th infiniteFibreModuloPowersReading) AsFact() Fact { return th.fact }
 
-func (th injectiveHomomorphismPrimaryPartThm) Read[S interface {
-	proof.StructurePhantom
-	group_homomorphism.GroupHomomorphismStructure | proof.AnyStructure
-}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) injectiveHomomorphismPrimaryPartReading[Car0, Car1] {
-	return injectiveHomomorphismPrimaryPartReading[Car0, Car1]{fact: Read(th.entry, instance)}
+func (th infiniteFibreModuloPowersThm) Read(instance any) infiniteFibreModuloPowersReading {
+	return infiniteFibreModuloPowersReading{fact: Read(th.entry, instance)}
 }
 
-func (th injectiveHomomorphismPrimaryPartReading[Car0, Car1]) At[Type0 TypePhantom](p Typed[Nat], x *Member[Type0, Car0]) proof.PremiseGroup {
-	return WithMembers(th.fact.At(p, x), x)
+func (th infiniteFibreModuloPowersReading) At[Type0, Type1 TypePhantom](G Typed[GroupOps[Type0]], T Typed[Set[Type1]], f Typed[Fun[Type1, Type0]]) Fact {
+	return th.fact.At(G, T, f)
 }
 
 type integerResidueHomomorphismThm struct{ entry *registry.ProofEntry }

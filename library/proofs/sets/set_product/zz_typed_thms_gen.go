@@ -173,22 +173,6 @@ func (th imageFstCrossThm) At[Type0, Type1 TypePhantom](s Typed[Set[Type0]], t T
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(s, t)
 }
 
-type imageRelatedPairsThm struct{ entry *registry.ProofEntry }
-
-func (th imageRelatedPairsThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th imageRelatedPairsThm) DepName() string { return th.entry.Name }
-
-func (th imageRelatedPairsThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th imageRelatedPairsThm) Inst(bindA, bindB TypeBinding) Fact {
-	return Inst(th.entry, bindA, bindB)
-}
-
-func (th imageRelatedPairsThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type0]], g Typed[Fun[Type1, Type1]], S Typed[Set[Type0]], T Typed[Set[Type1]], R Typed[Fun2[Type0, Type1, Bool]]) Fact {
-	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, g, S, T, R)
-}
-
 type imageSndCrossThm struct{ entry *registry.ProofEntry }
 
 func (th imageSndCrossThm) Entry() *registry.ProofEntry { return th.entry }

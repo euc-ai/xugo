@@ -169,13 +169,6 @@ var SmoothWeierstrassDef = smoothWeierstrassDefThm{family.Define(registry.DefEnt
 	Deps: []registry.EntryLike{WeierstrassDef},
 })}
 
-// SmoothWeierstrassDatum — a smooth Weierstrass datum is a Weierstrass datum.
-var SmoothWeierstrassDatum = smoothWeierstrassDatumThm{family.Add(registry.ProofEntry{
-	Name:  "SmoothWeierstrassDatum",
-	Key:   "prop_ac6dcf8a8e9e8006",
-	Build: SmoothWeierstrassDef.Entry().Conjunct("weierstrass(F, k, x, y, a, b)"),
-})}
-
 // ---------------------------------------------------------------------------
 // The datum read conjunct by conjunct, x a unit, and the members of the charts
 // ---------------------------------------------------------------------------

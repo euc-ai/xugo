@@ -6,7 +6,6 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/ring/fractional_ideal"
 	_ "github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/algebraic_curve"
-	_ "github.com/euc-ai/xugo/library/proofs/scheme/closed_point"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/elliptic_curve"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/lattice_pair"
 	_ "github.com/euc-ai/xugo/library/proofs/sets/cardinality"

@@ -9,6 +9,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/analysis/torus_fourier"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_power_series"
 	"github.com/euc-ai/xugo/library/proofs/complex/path_integral"
+	"github.com/euc-ai/xugo/library/proofs/complex/unordered_sum"
 	"github.com/euc-ai/xugo/library/proofs/real/real_continuous"
 	"github.com/euc-ai/xugo/library/proofs/real/real_integral"
 	"github.com/euc-ai/xugo/library/proofs/real/real_trigonometry"
@@ -43,7 +44,7 @@ var ToeplitzBounded = toeplitzBoundedThm{family.Add(registry.ProofEntry{
 		path_integral.CircleCharacterIntegral,
 		sequence_hilbert.WeightedHilbert,
 		sequence_hilbert.NormSquaredFiniteSup,
-		sequence_hilbert.SumReindex,
+		unordered_sum.SumReindex,
 		hilbert_space.InnerProductNorm,
 		bounded_operator.BoundedExtension,
 		bounded_operator.OperatorNormBound,
@@ -188,7 +189,7 @@ var ShiftIndex = shiftIndexThm{family.Add(registry.ProofEntry{
 		ToeplitzBounded,
 		path_integral.CircleCharacterIntegral,
 		sequence_hilbert.WeightedHilbert,
-		sequence_hilbert.SumReindex,
+		unordered_sum.SumReindex,
 		sequence_hilbert.NormSquaredFiniteSup,
 		bounded_operator.BoundedAgreeDense,
 	},

@@ -11,9 +11,9 @@ import (
 )
 
 // cartanKernelProjectionOnto — for a Čech-acyclic sheaf on a site with
-// decomposable coverage and conservative points, every Godement differential
-// is onto its kernel sheaf on sections and every kernel sheaf is Čech-acyclic,
-// by induction on the degree along the short exact kernel rows.
+// decomposable coverage and conservative points, the differential dⁿ maps
+// sections onto the kernel of dⁿ⁺¹, and this kernel sheaf Zⁿ⁺¹ is Čech-acyclic.
+// Induct along the short exact kernel rows starting at the augmentation.
 var cartanKernelProjectionOnto = cartanKernelProjectionOntoThm{family.Add(registry.ProofEntry{
 	Name: "cartanKernelProjectionOnto", Key: "prop_4c29be62b8d6f872",
 	Build: family.Theorem(Statement{
@@ -34,33 +34,7 @@ var cartanKernelProjectionOnto = cartanKernelProjectionOntoThm{family.Add(regist
 		},
 		Conclusion: "«global»(n) ∧ «kernelAcyclic»(n + 1)",
 		Abbrev: Abbrev{
-			{Name: "row", Text: "λk:num. " +
-				"    site_short_exact(R, " +
-				"        C, " +
-				"        J, " +
-				"        «godementCycleSheaf»(k), " +
-				"        «godementRestriction»(k), " +
-				"        «godementTerm»(k), " +
-				"        «godementRestriction»(k), " +
-				"        «godementCycleSheaf»(k + 1), " +
-				"        «godementRestriction»(k + 1), " +
-				"        «include», " +
-				"        «godementDifferential»(k))"},
-			{Name: "unit", Text: "godement_unit(R, C, X, P, a, F, res)"},
-			{Name: "augmented", Text: "site_short_exact(R, " +
-				"    C, " +
-				"    J, " +
-				"    F, " +
-				"    res, " +
-				"    «godementTerm»(0), " +
-				"    «godementRestriction»(0), " +
-				"    «godementCycleSheaf»(1), " +
-				"    «godementRestriction»(1), " +
-				"    «unit», " +
-				"    «godementDifferential»(0))"},
 			{Name: "cech", Text: "λk:num. cech_acyclic(R, C, J, «godementTerm»(k), «godementRestriction»(k))"},
-			{Name: "sheaf", Text: "λk:num. " +
-				"    sheaf_acyclic(R, C, X, P, a, «godementTerm»(k), «godementRestriction»(k))"},
 			{Name: "kernelAcyclic", Text: "λk:num. " +
 				"    cech_acyclic(R, C, J, «godementCycleSheaf»(k), «godementRestriction»(k))"},
 			{Name: "global", Text: "λk:num. ∀U:A. " +
@@ -90,39 +64,20 @@ var cartanKernelProjectionOnto = cartanKernelProjectionOntoThm{family.Add(regist
 		eachPoint := site_points.ConservativePointsArePoints.Read(h[1]).AsFact()
 		cover := cech_complex.DecomposableCoverageCoverage.Read(h[0])
 		presheaf := site.ModuleSheafPresheaf.Read(h[2])
-		rows := b.Have(
-			"every kernel inclusion and successor projection form a short exact row",
-			"∀k:num. «row»(k)",
-			Derive(func(c *Argument) {
-				k := c.FixAs[Nat]("k")
-				c.Show(
-					"use the consecutive kernel sequence",
-					By(
-						cover,
-						h[1],
-						presheaf,
-						At(sheaf_cohomology.GodementKernelSequences, R, C, J, X, P, a, F, res, k)))
-			}))
+		exact := b.Conjuncts(
+			GroupPremises(cover, h[1], h[2], sheaf_cohomology.GodementKernelRows.At(R, C, J, X, P, a, F, res)),
+			"the consecutive kernel rows are short exact",
+			"the augmented row is short exact")
+		rows, augmented := exact[0], exact[1]
 		zero := b.TermAs[Nat]("0")
-		augmented := b.Have(
-			"the original sheaf identifies with the degree-zero kernel",
-			"«augmented»",
-			By(
-				cover,
-				h[1],
-				h[2],
-				rows.At(zero),
-				At(sheaf_cohomology.GodementAugmentationShortExact, R, C, J, X, P, a, F, res)))
 		terms := b.Have(
-			"each resolution term is both Čech and sheaf acyclic",
-			"∀k:num. «cech»(k) ∧ «sheaf»(k)",
+			"each resolution term is Čech acyclic",
+			"∀k:num. «cech»(k)",
 			By(
 				h[0],
-				cover,
 				eachPoint,
 				presheaf,
-				At(godement_acyclic.GodementTermsCechAcyclic, R, C, J, X, P, a, F, res),
-				At(godement_acyclic.GodementTermsAcyclic, R, C, J, X, P, a, F, res)))
+				At(godement_acyclic.GodementTermsCechAcyclic, R, C, J, X, P, a, F, res)))
 		b.Induct(n)
 		b.Base(
 			"surjectivity and acyclicity for the augmented row",
@@ -131,18 +86,12 @@ var cartanKernelProjectionOnto = cartanKernelProjectionOntoThm{family.Add(regist
 				r0 := c.TermAs[Fun2[M, treeClass, treeClass]]("«godementRestriction»(0)")
 				H := c.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«godementCycleSheaf»(1)")
 				r1 := c.TermAs[Fun2[M, treeClass, treeClass]]("«godementRestriction»(1)")
-				i := c.TermAs[Fun2[A, D, treeClass]]("«unit»")
+				i := c.TermAs[Fun2[A, D, treeClass]]("godement_unit(R, C, X, P, a, F, res)")
 				p := c.TermAs[Fun2[A, treeClass, treeClass]]("«godementDifferential»(0)")
 				onto := c.Have(
 					"the degree-zero differential is onto the first kernel on sections",
 					"«global»(0)",
-					By(
-						h[0],
-						h[1],
-						augmented,
-						h[3],
-						terms.At(zero),
-						At(cartanRowOnto, R, C, J, X, P, a, F, res, G, r0, H, r1, i, p)))
+					By(cover, augmented, h[3], At(cartanRowOnto, R, C, J, F, res, G, r0, H, r1, i, p)))
 				next := c.Have(
 					"the first term kernel is Čech acyclic",
 					"«kernelAcyclic»(1)",
@@ -171,13 +120,7 @@ var cartanKernelProjectionOnto = cartanKernelProjectionOntoThm{family.Add(regist
 				onto := c.Have(
 					"the next differential is onto the next kernel on sections",
 					"«global»(n+1)",
-					By(
-						h[0],
-						h[1],
-						rows.At(k),
-						ind,
-						terms.At(k),
-						At(cartanRowOnto, R, C, J, X, P, a, F, r, G, r, H, rnext, i, p)))
+					By(cover, rows.At(k), ind, At(cartanRowOnto, R, C, J, F, r, G, r, H, rnext, i, p)))
 				next := c.Have(
 					"the next kernel is Čech acyclic",
 					"«kernelAcyclic»((n+1)+1)",

@@ -1,6 +1,7 @@
 // power_index.go — in an abelian group whose members have finite order and whose ℓ-torsion is finite, the
 // ℓ-th powers have finite index (TorsionPowerIndex): the ℓ-primary part meets every coset of the powers, and
-// in it the divisible part, made of ℓ-th powers, has finite index.
+// in it the divisible part, made of ℓ-th powers, has finite index. So a map from an infinite set into such a
+// group has an infinite fibre modulo the ℓ-th powers (InfiniteFibreModuloPowers).
 
 package abelian_torsion
 
@@ -14,6 +15,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/quotient_group"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -219,5 +221,136 @@ var TorsionPowerIndex = torsionPowerIndexThm{family.Add(registry.ProofEntry{
 				finite_set.FiniteImage.At(
 					a.TermAs[Fun[Set[A], Set[A]]]("«expand»"), a.TermAs[Set[Set[A]]]("«smallCosets»")),
 				finite_set.FiniteSubset.At(target, images)))
+	}),
+})}
+
+// InfiniteFibreModuloPowers — a map f from an infinite set T into a torsion
+// abelian group G with finite ℓ-torsion has a point r of T at which
+// infinitely many points p of T have f(p)·f(r)⁻¹ an ℓ-th power. The ℓ-th
+// powers H have finitely many cosets (TorsionPowerIndex), so
+// p ↦ f(p)·H takes finitely many values on T, and one of its fibres, that of
+// some r, is infinite; f(p)·H = f(r)·H puts f(r)⁻¹·f(p) = f(p)·f(r)⁻¹ in H.
+var InfiniteFibreModuloPowers = infiniteFibreModuloPowersThm{family.Add(registry.ProofEntry{
+	Name: "InfiniteFibreModuloPowers",
+	Key:  "prop_4265def9faaae95b",
+	Build: family.Theorem(Statement{
+		Binders: "∀G:group_ops(A). ∀T:set(B). ∀f:(B → A). ∀l:num.",
+		Hypotheses: []string{
+			"nat_prime(l)",
+			"abelian_group_on(G)",
+			"finite(group_torsion(G, l))",
+			"∀z:A. z ∈ G.carrier ⇒ (∃n:num. 0 < n ∧ monoid_pow(G.mul, G.one, z, n) = G.one)",
+			"¬finite(T)",
+			"∀p:B. p ∈ T ⇒ f(p) ∈ G.carrier",
+		},
+		Conclusion: "∃r:B. r ∈ T ∧ ¬finite(«powerFibre»(r))",
+		Abbrev: Abbrev{
+			// The points p of T with f(p)·f(r)⁻¹ an ℓ-th power, applied as «powerFibre»(r).
+			{Name: "powerFibre", Text: "λr:B. " +
+				"    {p:B | " +
+				"        p ∈ T ∧ " +
+				"        (∃y:A. y ∈ G.carrier ∧ G.mul(f(p), G.inv(f(r))) = monoid_pow(G.mul, G.one, y, l))}"},
+		},
+	}, func(
+		a *Argument,
+		G *Expr[GroupOps[A]],
+		T *Expr[Set[B]],
+		f *Arrow[B, A],
+		l *Expr[Nat],
+		prime Fact,
+		abelian abelian_group.AbelianGroupFact[on.G],
+		finiteTorsion, torsion, infinite, values Fact,
+	) {
+		groupG := abelian_group.GroupOn.Read(abelian)
+		H, hDef := a.LetAs[Set[A]]("H", "image(λy:A. monoid_pow(G.mul, G.one, y, l), G.carrier)")
+		power := a.TermAs[Fun[A, A]]("λy:A. monoid_pow(G.mul, G.one, y, l)")
+		powers := a.Have(
+			"the ℓ-th powers, the image of the ℓ-th power map, form a subgroup H",
+			"subgroup(G, H)",
+			By(
+				hDef,
+				group_homomorphism.PowerHomomorphism.Read(abelian).At(l),
+				group_homomorphism.ImageSubgroup.At(G, G, power)))
+		cosets := a.TermAs[Set[Set[A]]]("left_cosets(G.mul, G.carrier, H)")
+		finiteIndex := a.Have(
+			"G being torsion with finite ℓ-torsion, H has finitely many cosets",
+			"finite(left_cosets(G.mul, G.carrier, H))",
+			By(Normalized, hDef, abelian, prime, torsion, finiteTorsion, TorsionPowerIndex.At(G, l)))
+		C, cDef := a.LetAs[Fun[B, Set[A]]]("C", "λp:B. left_coset(G.mul, f(p), H)")
+		inCosets := a.Have(
+			"each point p of T is sent to the coset C(p) of f(p)",
+			"∀p:B. p ∈ T ⇒ C(p) ∈ left_cosets(G.mul, G.carrier, H)",
+			Derive(func(b *Argument) {
+				p := b.FixAs[B]("p")
+				inT := b.Assume()
+				b.Show(
+					"C(p) is the coset of f(p), a member of G, by the subgroup H",
+					Simp(Fwd(cDef)),
+					By(
+						groupG,
+						powers,
+						group.SubgroupSubset.At(G, H),
+						inT,
+						values.At(p),
+						quotient_group.LeftCosetInLeftCosets.At(G, H, f.Apply(p))))
+			}))
+		finiteImage := a.Have(
+			"so C takes finitely many values on T",
+			"finite(image(C, T))",
+			By(
+				finiteIndex,
+				inCosets,
+				set_image.ImageSubsetIff.At(C, T, cosets),
+				finite_set.FiniteSubset.At(a.TermAs[Set[Set[A]]]("image(C, T)"), cosets)))
+		r, fibre := a.ObtainAs[B](
+			"T being infinite, some fibre of C is infinite: that of a point r",
+			"∃r:B. r ∈ T ∧ ¬finite({p:B | p ∈ T ∧ C(p) = C(r)})",
+			By(infinite, finiteImage, finite_set.InfiniteDef, finite_set.FiniteImageInfinite.At(C, T)))
+		sameCoset := a.Have(
+			"a point of the fibre of r has f(p)·f(r)⁻¹ an ℓ-th power",
+			Statement{
+				Binders:    "∀p:B.",
+				Hypotheses: []string{"p ∈ T", "C(p) = C(r)"},
+				Conclusion: "∃y:A. y ∈ G.carrier ∧ G.mul(f(p), G.inv(f(r))) = monoid_pow(G.mul, G.one, y, l)",
+			},
+			Derive(func(b *Argument) {
+				p := b.FixAs[B]("p")
+				given := b.Assume()
+				fp, fr := f.Apply(p), f.Apply(r)
+				inverse := b.TermAs[A]("G.inv(f(r))")
+				both := b.Have(
+					"f(p) and f(r) lie in G",
+					"f(p) ∈ G.carrier ∧ f(r) ∈ G.carrier",
+					By(given, fibre, values.At(p), values.At(r)))
+				inH := b.Have(
+					"the two cosets agree, so f(r)⁻¹·f(p) lies in H",
+					"G.mul(G.inv(f(r)), f(p)) ∈ H",
+					By(given, cDef, both, groupG, powers, group.LeftCosetEqOn.At(G, fr, fp, H)))
+				commute := b.Have(
+					"G being abelian, f(r)⁻¹·f(p) = f(p)·f(r)⁻¹",
+					"G.mul(G.inv(f(r)), f(p)) = G.mul(f(p), G.inv(f(r)))",
+					By(
+						both,
+						group.InvIn.At(G, fr),
+						groupG,
+						abelian_group.CommOn.Read(abelian).AsFact().At(inverse, fp)))
+				b.Show(
+					"a member of H is an ℓ-th power",
+					By(
+						inH,
+						commute,
+						hDef,
+						set_basic.InImage.At(
+							power, b.TermAs[Set[A]]("G.carrier"), b.TermAs[A]("G.mul(f(p), G.inv(f(r)))"))))
+			}))
+		fibreOfR := a.TermAs[Set[B]]("{p:B | p ∈ T ∧ C(p) = C(r)}")
+		inclusion := a.Have(
+			"so the fibre of r lies in the set of points p of T with f(p)·f(r)⁻¹ an ℓ-th power",
+			"{p:B | p ∈ T ∧ C(p) = C(r)} ⊆ «powerFibre»(r)",
+			BySets(sameCoset))
+		a.Take(r)
+		a.Show(
+			"which is then infinite as well",
+			By(fibre, inclusion, finite_set.FiniteSubset.At(fibreOfR, a.TermAs[Set[B]]("«powerFibre»(r)"))))
 	}),
 })}

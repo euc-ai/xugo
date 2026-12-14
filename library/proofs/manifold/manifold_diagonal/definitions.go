@@ -1,4 +1,5 @@
-// Tangent disks measured by the embedding differential, and the retraction-based diagonal map.
+// Tangent disks measured by the embedding differential, the retraction-based diagonal map,
+// and fiber scaling inside the tangent disk bundle.
 
 package manifold_diagonal
 
@@ -8,92 +9,65 @@ import (
 
 var EmbeddedTangentDiskDef = embeddedTangentDiskDefThm{family.Define(registry.DefEntry{
 	Name:  "EmbeddedTangentDiskDef",
-	Key:   "prop_fbc0e1ca084b0ae5",
+	Key:   "prop_9a6e501a6aa4b4ed",
 	Const: "embedded_tangent_disk",
-	Type: "num → " +
+	Type: "manifold_ops(A) → " +
 		"num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
 		"(A → num → real) → " +
 		"real → " +
 		"set(prod(A, prod(set(A), A → num → real) → num → real))",
-	Dimensions: []string{"n", "N"},
 	Reading: "The radius measures the Euclidean length of the image tangent " +
 		"vector. The set includes the tangent-bundle carrier guard; arbitrary host " +
 		"chart families are excluded. A nonpositive radius gives the empty disk.",
 	Deps: []registry.EntryLike{},
 	Equations: []string{
-		"∀n N:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)). ∀i:(A → num → real). ∀δ:real. " +
-			"    embedded_tangent_disk⟨n, N⟩(T, 𝒜, i, δ) = " +
+		"∀M:manifold_ops(A). ∀N:num. ∀i:(A → num → real). ∀δ:real. " +
+			"    embedded_tangent_disk(M, N, i, δ) = " +
 			"    {p:prod(A, prod(set(A), A → num → real) → num → real) | " +
-			"        p ∈ tangent_bundle⟨n⟩(T, 𝒜) ∧ " +
-			"        ‖manifold_euclidean_differential⟨n, N⟩(T, 𝒜, i)(fst(p), snd(p))‖_N < δ}",
+			"        p ∈ tangent_bundle(M) ∧ ‖manifold_euclidean_differential(M, N, i)(fst(p), snd(p))‖_N < δ}",
 	},
 })}
 
 var diagonalMapDef = diagonalMapDefThm{family.Define(registry.DefEntry{
 	Name:  "diagonalMapDef",
-	Key:   "prop_82b41f56aca102a5",
+	Key:   "prop_4a180580057b8c65",
 	Const: "diagonal_neighbourhood_map",
-	Type: "num → " +
+	Type: "manifold_ops(A) → " +
 		"num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
 		"(A → num → real) → " +
 		"((num → real) → A) → " +
 		"prod(A, prod(set(A), A → num → real) → num → real) → " +
 		"prod(A, A)",
-	Dimensions: []string{"n", "N"},
 	Reading: "The first projection is literally the tangent base point. The " +
 		"second evaluates the supplied retraction at the ambient affine tangent step; " +
 		"smoothness is claimed only where that step stays in the retraction domain.",
 	Deps: []registry.EntryLike{},
 	Equations: []string{
-		"∀n N:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
+		"∀M:manifold_ops(A). " +
+			"∀N:num. " +
 			"∀i:(A → num → real). " +
 			"∀r:((num → real) → A). " +
 			"∀p:prod(A, prod(set(A), A → num → real) → num → real). " +
-			"    diagonal_neighbourhood_map⟨n, N⟩(T, 𝒜, i, r)(p) = " +
+			"    diagonal_neighbourhood_map(M, N, i, r)(p) = " +
 			"    (fst(p), " +
-			"        r(λj:num. " +
-			"                i(fst(p), j) + " +
-			"                manifold_euclidean_differential⟨n, N⟩(T, 𝒜, i)(fst(p), snd(p))(j)))",
+			"        r(λj:num. i(fst(p), j) + manifold_euclidean_differential(M, N, i)(fst(p), snd(p))(j)))",
 	},
 })}
 
 var diagonalHomotopyDef = diagonalHomotopyDefThm{family.Define(registry.DefEntry{
 	Name:  "diagonalHomotopyDef",
-	Key:   "prop_35ee2b7a2f1c87dc",
-	Const: "diagonal_neighbourhood_homotopy",
-	Type: "num → " +
-		"num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
-		"(A → num → real) → " +
-		"((num → real) → A) → " +
-		"real → " +
-		"prod(prod(A, A), num → real) → " +
-		"A",
-	Dimensions: []string{"n", "N"},
-	Reading: "Pull a neighbourhood point back to its tangent-disk point, scale its ambient " +
-		"tangent image by the time coordinate, and retract. The inverse_on value is specified only on " +
-		"the disk map image; the homotopy laws also require all scaled ambient steps to remain in U.",
-	Deps: []registry.EntryLike{EmbeddedTangentDiskDef, diagonalMapDef},
+	Key:   "prop_a5955e189a4f1879",
+	Const: "diagonal_disk_homotopy",
+	Type: "(real → real) → " +
+		"prod(prod(A, prod(set(A), A → num → real) → num → real), num → real) → " +
+		"prod(A, prod(set(A), A → num → real) → num → real)",
+	Reading: "Scale the fiber tangent vector by θ(t(0)) while keeping the base point fixed. " +
+		"When θ takes values in [0, 1], every point of an embedded tangent disk D_δ remains in " +
+		"D_δ for all real time parameters t, avoiding any ambient strip containment requirement.",
+	Deps: []registry.EntryLike{},
 	Equations: []string{
-		"∀n N:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀i:(A → num → real). " +
-			"∀r:((num → real) → A). " +
-			"∀δ:real. " +
-			"∀z:prod(prod(A, A), num → real). " +
-			"    diagonal_neighbourhood_homotopy⟨n, N⟩(T, 𝒜, i, r, δ)(z) = " +
-			"    r(λj:num. " +
-			"            i(fst(«inverse disk point»(fst(z))), j) + " +
-			"            snd(z)(0) * " +
-			"            manifold_euclidean_differential⟨n, N⟩(T, 𝒜, i)(fst(«inverse disk point»(fst(z))), " +
-			"                snd(«inverse disk point»(fst(z))))(j))",
+		"∀θ:(real → real). ∀z:prod(prod(A, prod(set(A), A → num → real) → num → real), num → real). " +
+			"    diagonal_disk_homotopy(θ, z) = " +
+			"    (fst(fst(z)), λc:prod(set(A), A → num → real). λj:num. θ(snd(z)(0)) * snd(fst(z))(c, j))",
 	},
 })}

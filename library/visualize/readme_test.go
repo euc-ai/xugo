@@ -1,10 +1,14 @@
 package visualize
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/require"
+
+	"github.com/euc-ai/xugo/library/index"
 )
 
 // readmeIntro keeps a README's prose up to its first section, in order
@@ -74,4 +78,26 @@ func TestReadmeIntro(t *testing.T) {
 	require.ErrorContains(t, err, "no $$ line closes")
 	_, err = readmeIntro("# t — g\n\nA formula $\\nosuch$ here.\n")
 	require.ErrorContains(t, err, "is no command")
+}
+
+// TypesetFamily reads a family's gloss and its README's introduction as
+// the pages do, and names each text holding a formula the reader does
+// not know, with the formula and the command.
+func TestTypesetFamily(t *testing.T) {
+	root := t.TempDir()
+	readme := "# kummer — the sequence $0 \\to \\mu \\to U$\n\n" +
+		"Let $0 \\to \\mu \\to U \\xrightarrow{n} U \\to 0$ be exact.\n\n## A section\n"
+	require.NoError(t, os.WriteFile(filepath.Join(root, "README.md"), []byte(readme), 0o644))
+	c := &index.Corpus{Root: root}
+
+	errs := TypesetFamily(c, &index.Family{Name: "kummer", Gloss: "the sequence $0 \\to \\mu \\to U$", Readme: "README.md"})
+	require.Len(t, errs, 1)
+	require.ErrorContains(t, errs[0], "its README's introduction")
+	require.ErrorContains(t, errs[0], `$0 \to \mu \to U \xrightarrow{n} U \to 0$`)
+	require.ErrorContains(t, errs[0], `\xrightarrow is no command`)
+
+	errs = TypesetFamily(c, &index.Family{Name: "kummer", Gloss: "the map $U \\xrightarrow{n} U$"})
+	require.Len(t, errs, 1)
+	require.ErrorContains(t, errs[0], "the gloss on its README's title line")
+	require.ErrorContains(t, errs[0], `\xrightarrow is no command`)
 }

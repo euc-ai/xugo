@@ -1,8 +1,9 @@
-// topology.go — the standard simplex as a space: read as a subspace of
-// ℝⁿ⁺¹ its points are the simplex, it is compact, the coface and the
-// codegeneracy are continuous between the Euclidean spaces the standard
-// simplices lie in, and the simplex retracts onto each of its horns, the
-// union of the faces but one.
+// topology.go — the standard simplex as a space. Read as a subspace of ℝⁿ⁺¹
+// its points are the simplex, and it is compact. The coface and the
+// codegeneracy are linear and continuous between the Euclidean spaces the
+// standard simplices lie in, and a partial sum of the coordinates, written as
+// the first coordinate of a point of ℝ¹, is linear. The simplex retracts onto
+// each of its horns, the union of the faces but one.
 
 package euclidean_simplex
 
@@ -188,6 +189,23 @@ var CodegeneracyLinear = codegeneracyLinearThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// PartialSumLinear — the sum of the first p coordinates, written as the
+// first coordinate of a point of ℝ¹, is linear: the sum of a sum of points
+// is the sum of their sums, and of a multiple the multiple of the sum.
+var PartialSumLinear = partialSumLinearThm{family.Add(registry.ProofEntry{
+	Name: "PartialSumLinear",
+	Key:  "prop_4f00581f3826261c",
+	Build: family.Theorem("∀p:num. vec_linear(λu:(num → real). λr:num. COND(r = 0, Σ_{k<p} u(k), &0))",
+		func(a *Argument, p *Expr[Nat]) {
+			a.Show(
+				"coordinate by coordinate a partial sum commutes with sums and multiples",
+				Unfold(vec_space.VecLinearDef),
+				Funext(),
+				Simp(Fwd(vec_space.VecAddDef), Fwd(vec_space.VecScalarMulDef)),
+				ByArith(real_sum.Add, real_sum.ScalarLeft, num_segment.FiniteBelowStrict))
+		}),
+})}
+
 // CofaceContinuous — the coface is continuous from ℝⁿ⁺¹ to ℝⁿ⁺², a linear
 // map carrying (n + 1)-vectors to (n + 2)-vectors.
 var CofaceContinuous = cofaceContinuousThm{family.Add(registry.ProofEntry{
@@ -204,7 +222,7 @@ var CofaceContinuous = cofaceContinuousThm{family.Add(registry.ProofEntry{
 			"a linear map carrying (n + 1)-vectors to (n + 2)-vectors is continuous",
 			By(
 				CofaceLinear.At(i),
-				cofaceVec.AsFact().At(n, i),
+				CofaceVec.AsFact().At(n, i),
 				euclidean_topology.LinearContinuous.At(
 					a.TermAs[Nat]("n + 1"),
 					a.TermAs[Nat]("n + 2"),
@@ -233,7 +251,7 @@ var CodegeneracyContinuous = codegeneracyContinuousThm{family.Add(registry.Proof
 			By(
 				atMostN,
 				CodegeneracyLinear.At(i),
-				codegeneracyVec.AsFact().At(n, i),
+				CodegeneracyVec.AsFact().At(n, i),
 				euclidean_topology.LinearContinuous.At(
 					a.TermAs[Nat]("n + 2"),
 					a.TermAs[Nat]("n + 1"),

@@ -190,6 +190,11 @@ type FamilyVocab struct {
 	// (registry.Family.WithAbbrev): in scope for every text of the
 	// chapter, so a member declares none of them (ownEntries).
 	Abbrev map[string]bool
+	// AbbrevTable is that table itself, its entries in order: the table
+	// a landed entry's own entries were read under when it registered
+	// (registry.BuildSpec.bindChapter), so an entry of the member's may
+	// spell one of the chapter's (authoredStatement).
+	AbbrevTable dsl.Abbrev
 	// Resolves reports whether the process's constant inventory serves
 	// the name — a chapter-minted constant (the family's own or any
 	// other chapter's, `convex`, `empty_set`), which every member scope
@@ -10688,7 +10693,7 @@ func (e *_Emitter) headlineArg(indent string) string {
 	used, spelled := e.usedAbbreviations(), e.spelledAbbreviations()
 	var parts *dsl.Statement
 	if authored := e.opts.StatementParts; authored != nil && text == e.opts.StatementText {
-		parts = authoredStatement(authored, spelled)
+		parts = authoredStatement(authored, spelled, e.chapterTable())
 	} else if parts = e.splitParts(text); parts != nil {
 		parts.Abbrev = spelled
 		if len(parts.Hypotheses) == 0 && len(spelled) == 0 {
@@ -10706,13 +10711,28 @@ func (e *_Emitter) headlineArg(indent string) string {
 	return statementLiteral(parts, indent)
 }
 
+// chapterTable is the chapter's abbreviation table parsed
+// (FamilyVocab.AbbrevTable), nil for a chapter declaring none.
+func (e *_Emitter) chapterTable() *dsl.AbbreviationTable {
+	v := e.opts.FamilyVocab
+	if v == nil {
+		return nil
+	}
+	table, err := dsl.ParseAbbreviations(v.AbbrevTable)
+	if err != nil {
+		panic(fmt.Sprintf("emit: the chapter's abbreviation table does not parse: %v", err))
+	}
+	return table
+}
+
 // authoredStatement is the landed entry's parts with the entries used
 // beyond its table appended, the author's literal left as written. The
-// table is read by parsing it, as the registry read it when the entry
-// registered; an entry both tables declare is one entry, and a name
-// under two texts is an inconsistency.
-func authoredStatement(authored *dsl.Statement, used dsl.Abbrev) *dsl.Statement {
-	declared, err := dsl.ParseAbbreviations(authored.Abbrev)
+// table is read by parsing it under the chapter's, as the registry read
+// it when the entry registered (an entry of the member's may spell one
+// of the chapter's); an entry both tables declare is one entry, and a
+// name under two texts is an inconsistency.
+func authoredStatement(authored *dsl.Statement, used dsl.Abbrev, chapter *dsl.AbbreviationTable) *dsl.Statement {
+	declared, err := chapter.Extend(authored.Abbrev)
 	if err != nil {
 		panic(fmt.Sprintf("emit: the landed entry's abbreviations do not parse: %v", err))
 	}

@@ -392,6 +392,18 @@ func (th principalPartIntegralReading) At(p Typed[Complex], c Typed[Fun[Nat, Com
 	return th.fact.At(p, c, m)
 }
 
+type rectangleIndexThm struct{ entry *registry.ProofEntry }
+
+func (th rectangleIndexThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rectangleIndexThm) DepName() string { return th.entry.Name }
+
+func (th rectangleIndexThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rectangleIndexThm) At(a, b, c, d, z Typed[Complex]) Fact {
+	return At(th.entry, a, b, c, d, z)
+}
+
 type residueAtPoleThm struct{ entry *registry.ProofEntry }
 
 func (th residueAtPoleThm) Entry() *registry.ProofEntry { return th.entry }

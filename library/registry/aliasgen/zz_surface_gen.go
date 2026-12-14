@@ -253,6 +253,8 @@ var surface = map[string]bool{
 	"WithMembers":             true,
 	"WithSource":              true,
 	"Witness":                 true,
+	"_EntryWrapper":           true,
+	"wrappedEntry":            true,
 }
 
 var sameNamedSurface = map[string]bool{
@@ -415,7 +417,6 @@ var sameNamedSurface = map[string]bool{
 	"proof.Proof":                   true,
 	"proof.ProverEnv":               true,
 	"proof.Raw":                     true,
-	"proof.Read":                    true,
 	"proof.RealDomain":              true,
 	"proof.RecordRead":              true,
 	"proof.Refl":                    true,

@@ -118,6 +118,10 @@
 package topology
 
 import (
+	_ "github.com/euc-ai/xugo/library/proofs/topology/cat_comparison"
+	_ "github.com/euc-ai/xugo/library/proofs/topology/metric_ultralimit"
+	_ "github.com/euc-ai/xugo/library/proofs/topology/ultrafilter"
+
 	_ "github.com/euc-ai/xugo/library/proofs/topology/baire_category"
 	_ "github.com/euc-ai/xugo/library/proofs/topology/borel_space"
 	_ "github.com/euc-ai/xugo/library/proofs/topology/bott_periodicity"

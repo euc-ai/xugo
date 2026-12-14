@@ -7,7 +7,9 @@ package proof
 // of the leaf: the goal strip fixes the residual goal's ∀-binders, moves
 // antecedents into hypotheses and splits a conjunctive goal into its
 // conjuncts, each a leaf of its own from there on; the premise split breaks
-// conjunctive hyps into their conjuncts; grounding (the manual's S4)
+// conjunctive hyps into their conjuncts, a conjunct of the goal that the
+// context holds closed by assumption before either split takes the two
+// apart; grounding (the manual's S4)
 // instantiates the wide ∀-hyps at the leaf's own ground terms and keeps
 // them beside their instances, or, where the door asks for the pruned
 // leaf, replaces by its instances each one a match pinned in full (the one
@@ -153,7 +155,9 @@ type conditionOpts struct {
 	// splitConj is the goal strip's split of a conjunctive goal: the
 	// working leaf becomes the first conjunct, and the conjuncts after it
 	// are leaves the door conditions and closes in turn (conditionEach). A
-	// door that closes ONE leaf leaves it off.
+	// door that closes ONE leaf leaves it off. With applyClose, a conjunct
+	// the context holds is closed by assumption before a premise or the
+	// conjunct is taken apart (closeHeldConjuncts).
 	splitConj bool
 }
 
@@ -174,10 +178,15 @@ func (c *conditioner) conditionLeaf(root *GoalStackNode, opts conditionOpts) {
 	c.closed = false
 	c.cut = ""
 	open := len(byWorkingLeaves(root, c.claimLeaves()))
+	// heldFirst is set where the stage closed the first conjunct of the
+	// goal by assumption and went no further: the conjuncts after it are
+	// leaves of the rounds after this one, as they are where a strip
+	// closes none.
+	heldFirst := false
 	defer func() {
 		// The strips add a leaf per conjunct they split off; the leaf
 		// conditioned is closed when fewer are open than they left.
-		c.closed = len(byWorkingLeaves(root, c.claimLeaves())) < open
+		c.closed = heldFirst || len(byWorkingLeaves(root, c.claimLeaves())) < open
 	}()
 	// A leaf whose conclusion is resident is already in perfect
 	// shape — the settac driver closes it by assumption with no key,
@@ -194,8 +203,15 @@ func (c *conditioner) conditionLeaf(root *GoalStackNode, opts conditionOpts) {
 		return
 	}
 	resident := bare.Goal.Conclusion().AlphaEquals
+	// read is the rung's reader for the stage's run over this leaf, with
+	// one table of normal forms: a hypothesis compared here is compared
+	// again before each split below (closeHeldConjuncts).
+	var read rungReader
 	if opts.applyClose {
-		resident = c.rung().reader().resident(bare.Goal.Conclusion())
+		rung := c.rung()
+		rung.normalForms = &rungNormalForms{}
+		read = rung.reader()
+		resident = read.resident(bare.Goal.Conclusion())
 	}
 	if bare.Goal.AnyHyp(resident) {
 		// Lean's `exact h`: the apply rung closes it by assumption, with
@@ -217,8 +233,28 @@ func (c *conditioner) conditionLeaf(root *GoalStackNode, opts conditionOpts) {
 		if leaf == nil {
 			return
 		}
-		if leaf.runStep(_StripQuant1{}) || leaf.runStep(_StripImp{}) ||
-			leaf.runStep(_SplitHypConj{}) {
+		if leaf.runStep(_StripQuant1{}) || leaf.runStep(_StripImp{}) {
+			continue
+		}
+		// A conjunct of the goal that the context holds is closed by
+		// assumption where it stands, before a split takes either apart:
+		// a premise that is a conjunction is about to be installed as its
+		// conjuncts, the ∀-prefix distributed, and a conjunct the strips
+		// then take down to its atoms is no longer the premise to an
+		// α-match, nor always an instance the rung reads back out of the
+		// pieces. So the context is asked before each split of a premise
+		// and before the split of the goal. Where no conjunct is held the
+		// stage goes on in its own order, the premises first.
+		if opts.splitConj && opts.applyClose {
+			if closed, first := closeHeldConjuncts(read, leaf); first {
+				heldFirst = true
+				return
+			} else if closed {
+				split = true
+				continue
+			}
+		}
+		if leaf.runStep(_SplitHypConj{}) {
 			continue
 		}
 		// A conjunctive goal is its conjuncts: splitting loses nothing,
@@ -381,6 +417,85 @@ func (c *conditioner) conditionLeaf(root *GoalStackNode, opts conditionOpts) {
 			}
 		}
 	}
+}
+
+// closeHeldConjuncts closes by assumption every conjunct of leaf's
+// conjunctive goal that leaf's context holds as it stands — as written
+// or in the rung's reading (rungReader.same), a conjunct that is itself
+// a conjunction included. closed reports that it closed one, and first
+// that the goal's first conjunct is among them.
+//
+// The goal is split only as far as the conjuncts it closes lie, by the
+// stage's own split, the outermost ∧ first. A conjunct split off that
+// the context does not hold has its premises split there, to the
+// fixpoint, and is closed where it is one of the conjuncts they leave;
+// else it stands as the sequent the stage's own order, the premises and
+// then the goal, leaves it, so a certificate recorded on that leaf is
+// read back on it. A plan is keyed by the leaf a round opens on, or by
+// the conjunct the round's own split goes on with, after its strips: a
+// conjunct split off here that opens a later round is keyed the first
+// way, unstripped, where the stage's split would have reached it the
+// second way. Where the context holds no conjunct, leaf is left as it
+// is.
+//
+// read is the reader the comparisons are made in. The stage hands one
+// that keeps its normal forms for its run over the leaf, since the
+// hypotheses a split leaves standing are compared again before the next.
+func closeHeldConjuncts(read rungReader, leaf *GoalStackNode) (closed, first bool) {
+	target := leaf.Goal.Conclusion()
+	if _, _, ok := ext.MatchesAND(target); !ok {
+		return false, false
+	}
+	if !holdsConjunct(read, leaf.Goal, target) {
+		return false, false
+	}
+	return true, settleConjuncts(read, leaf)
+}
+
+// holdsConjunct reports whether goal's context holds t, or, where t is a
+// conjunction, one of its conjuncts at any depth.
+func holdsConjunct(read rungReader, goal Prop, t core.Term) bool {
+	if goal.AnyHyp(func(h core.Term) bool { return read.same(h, t) }) {
+		return true
+	}
+	if a, b, ok := ext.MatchesAND(t); ok {
+		return holdsConjunct(read, goal, a) || holdsConjunct(read, goal, b)
+	}
+	return false
+}
+
+// settleConjuncts is closeHeldConjuncts on the leaf n: n is closed by
+// assumption where its context holds its goal, split where it holds a
+// conjunct of it, each conjunct settled in turn, and otherwise has its
+// premises split and is closed where they hold its goal. It reports
+// whether n's first conjunct, n itself where it was not split, was
+// closed.
+func settleConjuncts(read rungReader, n *GoalStackNode) (first bool) {
+	target := n.Goal.Conclusion()
+	if n.Goal.AnyHyp(func(h core.Term) bool { return read.same(h, target) }) {
+		proveByAssumption(n)
+		return true
+	}
+	if holdsConjunct(read, n.Goal, target) {
+		if !n.runStep(_SplitConj{}) {
+			panic(fmt.Sprintf("conditioning stage: the context holds a conjunct of a goal the split refuses (engine invariant): %s",
+				ext.PrintTerm(target)))
+		}
+		for i, conjunct := range n.Children() {
+			if closed := settleConjuncts(read, conjunct); i == 0 {
+				first = closed
+			}
+		}
+		return first
+	}
+	for n != nil && n.runStep(_SplitHypConj{}) {
+		n = readOn(n)
+	}
+	if n != nil && n.Goal.AnyHyp(func(h core.Term) bool { return read.same(h, target) }) {
+		proveByAssumption(n)
+		return true
+	}
+	return false
 }
 
 // conditionEach conditions and closes a standalone door's goal leaf by

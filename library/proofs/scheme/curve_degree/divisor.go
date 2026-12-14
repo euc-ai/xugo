@@ -70,21 +70,6 @@ var CurveDivisorDegreeDef = curveDivisorDegreeDefThm{family.Define(registry.DefE
 	},
 })}
 
-// CurveDivisorDegreeIntDegree — the degree of a divisor is the degree of
-// its multiplicities as an integer function on pairs: both are the sum of
-// the multiplicities over the support.
-var CurveDivisorDegreeIntDegree = curveDivisorDegreeIntDegreeThm{family.Add(registry.ProofEntry{
-	Name: "CurveDivisorDegreeIntDegree",
-	Key:  "prop_f9f54681e4c27ecf",
-	Build: family.Theorem("∀D:(prod(set(A), set(A)) → int). curve_divisor_degree(D) = int_degree(D)",
-		func(a *Argument, D *Arrow[_LatticePair, Int]) {
-			a.Show(
-				"both are the sum of the multiplicities over the support",
-				Simp(Fwd(CurveDivisorDegreeDef), Fwd(int_sum.IntDegreeDef)),
-				Refl())
-		}),
-})}
-
 // CurveDivisorPairDef — `curve_divisor_pair(L, A₀, A₁, A₀₁, D)`, written
 // O(D): the product over the support of D of the powers P^(−D(P)) of its
 // points' ideal pairs, P⁻¹ = O(P) taken D(P) times where D(P) > 0 and P

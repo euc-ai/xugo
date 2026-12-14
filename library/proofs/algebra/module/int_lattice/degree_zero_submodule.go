@@ -1,7 +1,7 @@
 // degree_zero_submodule.go — the integer combinations of degree zero on a
-// set of points: each is a sum of multiples of the differences from a base
-// point, and a submodule holding enough differences and relations holds
-// them all.
+// set of points: they form a submodule, the difference of two points is one,
+// each is a sum of multiples of the differences from a base point, and a
+// submodule holding enough differences and relations holds them all.
 
 package int_lattice
 
@@ -21,6 +21,256 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/registry"
 )
+
+// DegreeZeroCombinationsSubmodule — the integer combinations of degree zero
+// on T form a submodule of the free module on T. The degree of a sum of
+// combinations is the sum of their degrees (int_sum.IntDegreeAdditive), so zero, its
+// own double, has degree zero, and the combinations of degree zero hold the
+// sums and the negatives of their members; over the integers such a subgroup
+// is a submodule (IntSubgroupSubmodule).
+var DegreeZeroCombinationsSubmodule = degreeZeroCombinationsSubmoduleThm{family.Add(registry.ProofEntry{
+	Name: "DegreeZeroCombinationsSubmodule",
+	Key:  "prop_9c0813d16105cc55",
+	Build: family.Theorem(Statement{
+		Binders:    "∀T:set(A).",
+		Conclusion: "submodule(int_ring, free_module_record(int_ring, T), «degreeZero»)",
+		Abbrev: Abbrev{
+			// The integer combinations of degree zero on T.
+			{Name: "degreeZero", Text: "{D:(A → int) | " +
+				"    D ∈ free_module_record(int_ring, T).carrier ∧ int_degree(D) = 0}"},
+		},
+	}, func(a *Argument, T *Expr[Set[A]]) {
+		ring := a.TermAs[RingOps[Int]]("int_ring")
+		V, vDef := a.LetAs[ModuleOps[Int, Fun[A, Int]]]("V", "free_module_record(int_ring, T)")
+		Z, zDef := a.LetAs[Set[Fun[A, Int]]]("Z", "{D:(A → int) | D ∈ V.carrier ∧ int_degree(D) = 0}")
+		additiveGroup := a.TermAs[GroupOps[Fun[A, Int]]]("module_additive_group(V)")
+		zero := a.TermAs[Fun[A, Int]]("V.zero")
+		inZ := a.Have(
+			"a combination of degree zero is a combination whose degree is zero",
+			"∀D:(A → int). D ∈ Z ⇔ D ∈ V.carrier ∧ int_degree(D) = 0",
+			Simp(Fwd(zDef)),
+			BySets())
+		free := a.Have(
+			"the integer combinations on T form a module over the integers",
+			"module_on(int_ring, V)",
+			By(Normalized, vDef, int_ring.CommRingOn, free_module.FreeModuleOn.At(ring, T)))
+		additive := module.AddGroupOn.Read(free)
+		fields := module_record.ModuleAdditiveGroupFields.At(V)
+		pointwise := a.Have(
+			"the free module adds coefficient by coefficient",
+			"∀D E:(A → int). V.add(D, E) = (λx:A. D(x) + E(x))",
+			Simp(
+				Fwd(vDef),
+				Fwd(free_module.FreeModuleRecordDef),
+				Fwd(function_module.FunAddDef),
+				Fwd(int_ring.IntRingDef)),
+			Basic())
+		finitelySupported := a.Have(
+			"a combination has finitely many nonzero coefficients",
+			"∀D:(A → int). D ∈ V.carrier ⇒ finite(fun_support(int_of_num(0), D))",
+			Derive(func(b *Argument) {
+				b.FixAs[Fun[A, Int]]("D")
+				member := b.Assume()
+				b.Show(
+					"the free module on T holds the finitely supported functions",
+					By(member, vDef, free_module.FreeModuleRecordDef, function_module.FiniteSuppMember))
+			}))
+		degrees := a.Have(
+			"the degree of a sum of combinations is the sum of their degrees",
+			Statement{
+				Binders: "∀D E:(A → int).",
+				Hypotheses: []string{
+					"D ∈ V.carrier",
+					"E ∈ V.carrier",
+				},
+				Conclusion: "int_degree(V.add(D, E)) = int_degree(D) + int_degree(E)",
+			},
+			Derive(func(b *Argument) {
+				D, E := b.FixAs[Fun[A, Int]]("D"), b.FixAs[Fun[A, Int]]("E")
+				members := b.Assume()
+				b.Show(
+					"the free module adds coefficient by coefficient",
+					By(
+						Normalized,
+						members,
+						finitelySupported.At(D),
+						finitelySupported.At(E),
+						pointwise.At(D, E),
+						int_sum.IntDegreeAdditive.At(D, E)))
+			}))
+		zeroIn := a.Have(
+			"zero is a combination that added to itself is unchanged",
+			"V.zero ∈ V.carrier ∧ V.add(V.zero, V.zero) = V.zero",
+			By(fields, additive, group.OneIn.At(additiveGroup), group.LeftIdentityOn.At(additiveGroup, zero)))
+		zeroDegree := a.Have(
+			"so zero, its own double, has degree zero",
+			"int_degree(V.zero) = 0",
+			ByArith(zeroIn, degrees.At(zero, zero)))
+		sums := a.Have(
+			"a sum of combinations of degree zero has degree zero",
+			"∀D E:(A → int). D ∈ Z ∧ E ∈ Z ⇒ V.add(D, E) ∈ Z",
+			Derive(func(b *Argument) {
+				D, E := b.FixAs[Fun[A, Int]]("D"), b.FixAs[Fun[A, Int]]("E")
+				given := b.Assume()
+				sum := b.TermAs[Fun[A, Int]]("V.add(D, E)")
+				inV := b.Have(
+					"the sum is a combination",
+					"V.add(D, E) ∈ V.carrier",
+					By(given, inZ.At(D), inZ.At(E), fields, additive, group.MulIn.At(additiveGroup, D, E)))
+				b.Show(
+					"whose degree is the sum of two zeros",
+					ByArith(given, inZ.At(D), inZ.At(E), inZ.At(sum), inV, degrees.At(D, E)))
+			}))
+		negatives := a.Have(
+			"the negative of a combination of degree zero has degree zero",
+			"∀D:(A → int). D ∈ Z ⇒ V.neg(D) ∈ Z",
+			Derive(func(b *Argument) {
+				D := b.FixAs[Fun[A, Int]]("D")
+				given := b.Assume()
+				negative := b.TermAs[Fun[A, Int]]("V.neg(D)")
+				opposite := b.Have(
+					"a combination and its negative cancel",
+					"V.neg(D) ∈ V.carrier ∧ V.add(V.neg(D), D) = V.zero",
+					By(
+						fields,
+						additive,
+						given,
+						inZ.At(D),
+						group.InvIn.At(additiveGroup, D),
+						group.LeftInverseOn.At(additiveGroup, D)))
+				b.Show(
+					"its degree is minus the degree of D",
+					ByArith(given, inZ.At(D), inZ.At(negative), opposite, zeroDegree, degrees.At(negative, D)))
+			}))
+		subgroup := a.Have(
+			"so they form a subgroup of the combinations under addition",
+			"subgroup(module_additive_group(V), Z)",
+			BySets(inZ, fields, zeroIn, zeroDegree, sums, negatives, group.SubgroupDef.At(additiveGroup, Z)))
+		a.Show(
+			"over the integers a subgroup is a submodule",
+			By(vDef, zDef, free, subgroup, IntSubgroupSubmodule.At(V, Z)))
+	}),
+})}
+
+// PointDifferenceDegreeZero — the difference δ_p − δ_b of the generators at
+// two points of T is an integer combination of degree zero on T: it lies in
+// the free module, and it is 1 at p, −1 at b and zero elsewhere, so its
+// coefficients sum to zero, or it vanishes where b = p.
+var PointDifferenceDegreeZero = pointDifferenceDegreeZeroThm{family.Add(registry.ProofEntry{
+	Name: "PointDifferenceDegreeZero",
+	Key:  "prop_63e0dd987ed91cd3",
+	Build: family.Theorem(Statement{
+		Binders:    "∀T:set(A). ∀b p:A.",
+		Hypotheses: []string{"b ∈ T", "p ∈ T"},
+		Conclusion: "«difference»(p) ∈ free_module_record(int_ring, T).carrier ∧ " +
+			"int_degree(«difference»(p)) = 0",
+	}, func(a *Argument, T *Expr[Set[A]], b, p *Expr[A], base, point Fact) {
+		ring := a.TermAs[RingOps[Int]]("int_ring")
+		free := a.Have(
+			"the integer combinations on T form a module over the integers",
+			"module_on(int_ring, free_module_record(int_ring, T))",
+			By(int_ring.CommRingOn, free_module.FreeModuleOn.At(ring, T)))
+		additive := module.AddGroupOn.Read(free)
+		generators := a.Have(
+			"the generators at p and b lie in the free module",
+			"delta_at(int_ring.zero, int_ring.one, p) ∈ free_module_record(int_ring, T).carrier ∧ "+
+				"delta_at(int_ring.zero, int_ring.one, b) ∈ free_module_record(int_ring, T).carrier",
+			By(
+				base,
+				point,
+				free_module.FreeModuleRecordDef,
+				free_module.DeltaAtIn.Read(int_ring.CommRingOn).At(T, p),
+				free_module.DeltaAtIn.Read(int_ring.CommRingOn).At(T, b)))
+		member := a.Have(
+			"so does their difference",
+			"«difference»(p) ∈ free_module_record(int_ring, T).carrier",
+			By(
+				generators,
+				module_record.ModuleAdditiveGroupFields,
+				group.InvIn.Read(additive).AsFact().At(
+					a.TermAs[Fun[A, Int]]("delta_at(int_ring.zero, int_ring.one, b)")),
+				group.MulIn.Read(additive).AsFact().At(
+					a.TermAs[Fun[A, Int]]("delta_at(int_ring.zero, int_ring.one, p)"),
+					a.TermAs[Fun[A, Int]](
+						"free_module_record(int_ring, T).neg(delta_at(int_ring.zero, int_ring.one, b))"))))
+		_, fDef := a.LetAs[Fun[A, Int]]("F", "«difference»(p)")
+		values := a.Have(
+			"read at a point y, F is 1 at p less 1 at b",
+			"∀y:A. "+
+				"    F(y) = COND(y = p, int_of_num(1), int_of_num(0)) + -COND(y = b, int_of_num(1), int_of_num(0))",
+			Simp(
+				Fwd(fDef),
+				Fwd(free_module.FreeModulePointwise),
+				Fwd(free_module.DeltaAtDef),
+				Fwd(int_ring.IntRingDef)),
+			Basic())
+		degree := a.Have(
+			"the coefficients of F sum to zero",
+			"int_degree(F) = 0",
+			Derive(func(c *Argument) {
+				c.Cases(c.TermAs[Bool]("b = p"))
+				c.When(
+					"where b = p the two generators cancel and F is zero",
+					func(d *Argument, same Fact) {
+						vanishes := d.Have(
+							"F vanishes everywhere",
+							"∀y:A. F(y) = int_of_num(0)",
+							d.ForEach(func(y *Expr[A]) Action { return ByArith(same, values.At(y)) }))
+						empty := d.Have(
+							"so its support is empty",
+							"fun_support(int_of_num(0), F) = ∅",
+							BySets(vanishes))
+						d.Show(
+							"and its degree is the sum over no point",
+							By(empty, int_sum.IntDegreeDef, int_sum.IntSumClauses))
+					})
+				c.Otherwise(
+					"otherwise F is 1 at p, −1 at b and zero elsewhere",
+					func(d *Argument, apart Fact) {
+						atPoints := d.Have(
+							"F is 1 at p and −1 at b",
+							"F(p) = int_of_num(1) ∧ F(b) = -int_of_num(1)",
+							ByArith(apart, values.At(p), values.At(b)))
+						elsewhere := d.Have(
+							"and zero at every other point",
+							"∀y:A. y ≠ p ∧ y ≠ b ⇒ F(y) = int_of_num(0)",
+							Derive(func(e *Argument) {
+								y := e.FixAs[A]("y")
+								other := e.Assume()
+								e.Show(
+									"neither generator sits at y",
+									ByArith(other, values.At(y)))
+							}))
+						nonzero := d.Have(
+							"so F does not vanish at p or at b",
+							"F(p) ≠ int_of_num(0) ∧ F(b) ≠ int_of_num(0)",
+							ByArith(atPoints))
+						support := d.Have(
+							"and its support is {p, b}",
+							"fun_support(int_of_num(0), F) = {p, b}",
+							BySets(elsewhere, nonzero))
+						sum := d.Have(
+							"the degree is the sum of the two values",
+							"int_degree(F) = F(p) + F(b)",
+							By(
+								apart,
+								support,
+								int_sum.IntDegreeDef,
+								int_sum.IntSumClauses,
+								finite_set.FiniteRules,
+								int_ring.AddRightIdentity,
+								set_basic.InSing,
+								set_basic.NotInEmpty))
+						d.Show(
+							"which is 1 − 1",
+							ByArith(sum, atPoints))
+					})
+			}))
+		a.Show(
+			"a combination of degree zero",
+			By(fDef, member, degree))
+	}),
+})}
 
 // degreeZeroExpansion — an integer combination D of the points of T whose
 // coefficients sum to zero is the sum of its coefficients times the

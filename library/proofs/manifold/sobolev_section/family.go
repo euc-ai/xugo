@@ -12,6 +12,7 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/manifold/smooth_projection_bundle"
 	_ "github.com/euc-ai/xugo/library/proofs/topology/compact"
 	_ "github.com/euc-ai/xugo/library/proofs/topology/function_support"
+	_ "github.com/euc-ai/xugo/library/proofs/topology/projection_bundle"
 	_ "github.com/euc-ai/xugo/library/proofs/topology/topological_space"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/vec_smooth"
 	"github.com/euc-ai/xugo/library/registry"

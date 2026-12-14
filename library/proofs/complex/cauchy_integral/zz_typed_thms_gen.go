@@ -7,9 +7,11 @@
 package cauchy_integral
 
 import (
+	"github.com/euc-ai/xugo/core"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
+	"github.com/euc-ai/xugo/library/proofs/topology/topological_space"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
 )
@@ -566,6 +568,81 @@ func (th removableSingularityThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th removableSingularityThm) At(f Typed[Fun[Complex, Complex]], c Typed[Complex], R, M Typed[Real]) Fact {
 	return At(th.entry, f, c, R, M)
+}
+
+type rieszIdempotentCommutesThm struct{ entry *registry.ProofEntry }
+
+func (th rieszIdempotentCommutesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rieszIdempotentCommutesThm) DepName() string { return th.entry.Name }
+
+func (th rieszIdempotentCommutesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rieszIdempotentCommutesThm) At(r Typed[Nat], C Typed[Fun2[Nat, Nat, Complex]]) Fact {
+	return At(th.entry, r, C)
+}
+
+type rieszIdempotentContinuousThm struct{ entry *registry.ProofEntry }
+
+func (th rieszIdempotentContinuousThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rieszIdempotentContinuousThm) DepName() string { return th.entry.Name }
+
+func (th rieszIdempotentContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rieszIdempotentContinuousThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th rieszIdempotentContinuousThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], r Typed[Nat], C Typed[Fun3[Type0, Nat, Nat, Complex]], i, j Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(T, r, C, i, j)
+}
+
+type rieszIdempotentContinuousReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th rieszIdempotentContinuousReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th rieszIdempotentContinuousThm) Read[S interface {
+	proof.StructurePhantom
+	topological_space.IsTopologyStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) rieszIdempotentContinuousReading[Car0] {
+	return rieszIdempotentContinuousReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th rieszIdempotentContinuousReading[Car0]) At[Type0 TypePhantom](r Typed[Nat], C Typed[Fun3[Type0, Nat, Nat, Complex]], i, j Typed[Nat]) Fact {
+	return th.fact.At(r, C, i, j)
+}
+
+type rieszIdempotentDefThm struct{ entry *registry.ProofEntry }
+
+func (th rieszIdempotentDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rieszIdempotentDefThm) DepName() string { return th.entry.Name }
+
+func (th rieszIdempotentDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rieszIdempotentDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th rieszIdempotentDefThm) At(r Typed[Nat], C Typed[Fun2[Nat, Nat, Complex]], i, j Typed[Nat]) Fact {
+	return At(th.entry, r, C, i, j)
+}
+
+type rieszOrthogonalProjectionDefThm struct{ entry *registry.ProofEntry }
+
+func (th rieszOrthogonalProjectionDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rieszOrthogonalProjectionDefThm) DepName() string { return th.entry.Name }
+
+func (th rieszOrthogonalProjectionDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rieszOrthogonalProjectionDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th rieszOrthogonalProjectionDefThm) At(r Typed[Nat], C Typed[Fun2[Nat, Nat, Complex]]) Fact {
+	return At(th.entry, r, C)
 }
 
 type segmentIntegralBoundThm struct{ entry *registry.ProofEntry }

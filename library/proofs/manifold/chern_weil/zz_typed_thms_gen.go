@@ -10,6 +10,8 @@ import (
 	"github.com/euc-ai/xugo/core"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
+	"github.com/euc-ai/xugo/library/proofs/manifold/smooth_manifold"
+	"github.com/euc-ai/xugo/library/proofs/topology/projection_bundle"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
 )
@@ -21,27 +23,77 @@ import (
 // family reads it from there, so the Go type is ONE type wherever a
 // signature spells it. A proof file of this family names them bare.
 type (
-	Complex = complex_field.Complex
+	Complex                            = complex_field.Complex
+	ManifoldOps[X TypePhantom]         = smooth_manifold.ManifoldOps[X]
+	ProjectionBundleOps[X TypePhantom] = projection_bundle.ProjectionBundleOps[X]
 )
 
-type chernClassDefThm struct{ entry *registry.ProofEntry }
+type chernCharacterDefThm struct{ entry *registry.ProofEntry }
 
-func (th chernClassDefThm) Entry() *registry.ProofEntry { return th.entry }
+func (th chernCharacterDefThm) Entry() *registry.ProofEntry { return th.entry }
 
-func (th chernClassDefThm) DepName() string { return th.entry.Name }
+func (th chernCharacterDefThm) DepName() string { return th.entry.Name }
 
-func (th chernClassDefThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th chernCharacterDefThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th chernClassDefThm) DefinedConstant() core.ConstTermMeta {
+func (th chernCharacterDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th chernClassDefThm) Inst[Type0 TypePhantom]() Fact {
+func (th chernCharacterDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chernClassDefThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], P Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]], k Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜, P, k)
+func (th chernCharacterDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E Typed[ProjectionBundleOps[Type0]], k Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(M, E, k)
+}
+
+type chernCharacterFormDefThm struct{ entry *registry.ProofEntry }
+
+func (th chernCharacterFormDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th chernCharacterFormDefThm) DepName() string { return th.entry.Name }
+
+func (th chernCharacterFormDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th chernCharacterFormDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th chernCharacterFormDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th chernCharacterFormDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E Typed[ProjectionBundleOps[Type0]], Γ Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]], k Typed[Nat], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], y Typed[Fun[Nat, Real]], V Typed[Fun2[Nat, Nat, Real]]) Fact {
+	return th.Inst[Type0]().At(M, E, Γ, k, c, y, V)
+}
+
+type chernCharacterInThm struct{ entry *registry.ProofEntry }
+
+func (th chernCharacterInThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th chernCharacterInThm) DepName() string { return th.entry.Name }
+
+func (th chernCharacterInThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th chernCharacterInThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th chernCharacterInThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E Typed[ProjectionBundleOps[Type0]], k Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(M, E, k)
+}
+
+type chernCharacterInReading struct{ fact Fact }
+
+func (th chernCharacterInReading) AsFact() Fact { return th.fact }
+
+func (th chernCharacterInThm) Read(instance any) chernCharacterInReading {
+	return chernCharacterInReading{fact: Read(th.entry, instance)}
+}
+
+func (th chernCharacterInReading) At(k Typed[Nat]) Fact {
+	return th.fact.At(k)
 }
 
 type chernClosedThm struct{ entry *registry.ProofEntry }
@@ -56,8 +108,8 @@ func (th chernClosedThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chernClosedThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], P Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]], Γ Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]], k Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜, P, Γ, k)
+func (th chernClosedThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E Typed[ProjectionBundleOps[Type0]], Γ Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]], k Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(M, E, Γ, k)
 }
 
 type chernClosedReading struct{ fact Fact }
@@ -84,8 +136,8 @@ func (th chernConnectionIndependentThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chernConnectionIndependentThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], P Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]], Γ Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]], k Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜, P, Γ, k)
+func (th chernConnectionIndependentThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E Typed[ProjectionBundleOps[Type0]], Γ Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]], k Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(M, E, Γ, k)
 }
 
 type chernConnectionIndependentReading struct{ fact Fact }
@@ -112,28 +164,20 @@ func (th chernDirectSumThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chernDirectSumThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], P, Q Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]], k Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜, P, Q, k)
+func (th chernDirectSumThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E, F Typed[ProjectionBundleOps[Type0]], k Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(M, E, F, k)
 }
 
-type chernFormDefThm struct{ entry *registry.ProofEntry }
+type chernDirectSumReading struct{ fact Fact }
 
-func (th chernFormDefThm) Entry() *registry.ProofEntry { return th.entry }
+func (th chernDirectSumReading) AsFact() Fact { return th.fact }
 
-func (th chernFormDefThm) DepName() string { return th.entry.Name }
-
-func (th chernFormDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th chernFormDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
+func (th chernDirectSumThm) Read(instance any) chernDirectSumReading {
+	return chernDirectSumReading{fact: Read(th.entry, instance)}
 }
 
-func (th chernFormDefThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th chernFormDefThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], P Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]], Γ Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]], k Typed[Nat], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], y Typed[Fun[Nat, Real]], V Typed[Fun2[Nat, Nat, Real]]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜, P, Γ, k, c, y, V)
+func (th chernDirectSumReading) At[Type0 TypePhantom](F Typed[ProjectionBundleOps[Type0]], k Typed[Nat]) Fact {
+	return th.fact.At(F, k)
 }
 
 type chernIsomorphismThm struct{ entry *registry.ProofEntry }
@@ -148,8 +192,8 @@ func (th chernIsomorphismThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chernIsomorphismThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], P, Q Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]], k Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜, P, Q, k)
+func (th chernIsomorphismThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E, F Typed[ProjectionBundleOps[Type0]], k Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(M, E, F, k)
 }
 
 type chernIsomorphismReading struct{ fact Fact }
@@ -160,8 +204,8 @@ func (th chernIsomorphismThm) Read(instance any) chernIsomorphismReading {
 	return chernIsomorphismReading{fact: Read(th.entry, instance)}
 }
 
-func (th chernIsomorphismReading) At[Type0 TypePhantom](n Typed[Nat], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], k Typed[Nat]) Fact {
-	return th.fact.At(n, 𝒜, k)
+func (th chernIsomorphismReading) At[Type0 TypePhantom](F Typed[ProjectionBundleOps[Type0]], k Typed[Nat]) Fact {
+	return th.fact.At(F, k)
 }
 
 type chernNaturalityThm struct{ entry *registry.ProofEntry }
@@ -176,8 +220,8 @@ func (th chernNaturalityThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th chernNaturalityThm) At[Type0, Type1 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], d Typed[Nat], S Typed[Set[Set[Type1]]], ℬ Typed[Set[Prod[Set[Type1], Fun2[Type1, Nat, Real]]]], f Typed[Fun[Type0, Type1]], P Typed[Prod[Nat, Fun3[Type1, Nat, Nat, Complex]]], k Typed[Nat]) Fact {
-	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(n, T, 𝒜, d, S, ℬ, f, P, k)
+func (th chernNaturalityThm) At[Type0, Type1 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[ManifoldOps[Type1]], f Typed[Fun[Type0, Type1]], E Typed[ProjectionBundleOps[Type1]], k Typed[Nat]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, N, f, E, k)
 }
 
 type chernNaturalityReading struct{ fact Fact }
@@ -188,8 +232,8 @@ func (th chernNaturalityThm) Read(instance any) chernNaturalityReading {
 	return chernNaturalityReading{fact: Read(th.entry, instance)}
 }
 
-func (th chernNaturalityReading) At[Type1 TypePhantom](P Typed[Prod[Nat, Fun3[Type1, Nat, Nat, Complex]]], k Typed[Nat]) Fact {
-	return th.fact.At(P, k)
+func (th chernNaturalityReading) At[Type1 TypePhantom](E Typed[ProjectionBundleOps[Type1]], k Typed[Nat]) Fact {
+	return th.fact.At(E, k)
 }
 
 type chernTensorThm struct{ entry *registry.ProofEntry }
@@ -204,8 +248,20 @@ func (th chernTensorThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chernTensorThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], P, Q Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]], k Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜, P, Q, k)
+func (th chernTensorThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E, F Typed[ProjectionBundleOps[Type0]], k Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(M, E, F, k)
+}
+
+type chernTensorReading struct{ fact Fact }
+
+func (th chernTensorReading) AsFact() Fact { return th.fact }
+
+func (th chernTensorThm) Read(instance any) chernTensorReading {
+	return chernTensorReading{fact: Read(th.entry, instance)}
+}
+
+func (th chernTensorReading) At[Type0 TypePhantom](F Typed[ProjectionBundleOps[Type0]], k Typed[Nat]) Fact {
+	return th.fact.At(F, k)
 }
 
 type complexDerivativeDefThm struct{ entry *registry.ProofEntry }
@@ -224,8 +280,8 @@ func (th complexDerivativeDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th complexDerivativeDefThm) At[Type0 TypePhantom, DimN DimPhantom](T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], k Typed[Nat], ω Typed[Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], y *Vec[Real, DimN], V Typed[Fun2[Nat, Nat, Real]]) Fact {
-	return th.Inst[Type0]().At(proof.SameDimension(y.Dim()), T, 𝒜, k, ω, c, y, V)
+func (th complexDerivativeDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], k Typed[Nat], ω Typed[Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], y Typed[Fun[Nat, Real]], V Typed[Fun2[Nat, Nat, Real]]) Fact {
+	return th.Inst[Type0]().At(M, k, ω, c, y, V)
 }
 
 type complexWedgeDefThm struct{ entry *registry.ProofEntry }
@@ -244,8 +300,8 @@ func (th complexWedgeDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th complexWedgeDefThm) At[Type0 TypePhantom, DimN DimPhantom](T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], p, q Typed[Nat], α, β Typed[Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], y *Vec[Real, DimN], V Typed[Fun2[Nat, Nat, Real]]) Fact {
-	return th.Inst[Type0]().At(proof.SameDimension(y.Dim()), T, 𝒜, p, q, α, β, c, y, V)
+func (th complexWedgeDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], p, q Typed[Nat], α, β Typed[Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], y Typed[Fun[Nat, Real]], V Typed[Fun2[Nat, Nat, Real]]) Fact {
+	return th.Inst[Type0]().At(M, p, q, α, β, c, y, V)
 }
 
 type connectionDefThm struct{ entry *registry.ProofEntry }
@@ -264,8 +320,8 @@ func (th connectionDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th connectionDefThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], P Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]], Γ Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜, P, Γ)
+func (th connectionDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E Typed[ProjectionBundleOps[Type0]], Γ Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]]) Fact {
+	return th.Inst[Type0]().At(M, E, Γ)
 }
 
 type curvatureFormThm struct{ entry *registry.ProofEntry }
@@ -280,8 +336,8 @@ func (th curvatureFormThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th curvatureFormThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], P Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]], Γ Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]], i, j Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜, P, Γ, i, j)
+func (th curvatureFormThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E Typed[ProjectionBundleOps[Type0]], Γ Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]], i, j Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(M, E, Γ, i, j)
 }
 
 type curvatureFormReading struct{ fact Fact }
@@ -308,8 +364,16 @@ func (th grassmannConnectionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th grassmannConnectionThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], P Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜, P)
+func (th grassmannConnectionThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E Typed[ProjectionBundleOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(M, E)
+}
+
+type grassmannConnectionReading struct{ fact Fact }
+
+func (th grassmannConnectionReading) AsFact() Fact { return th.fact }
+
+func (th grassmannConnectionThm) Read(instance any) grassmannConnectionReading {
+	return grassmannConnectionReading{fact: Read(th.entry, instance)}
 }
 
 type matrixFunctionDefThm struct{ entry *registry.ProofEntry }
@@ -328,8 +392,8 @@ func (th matrixFunctionDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th matrixFunctionDefThm) At[Type0 TypePhantom, DimN DimPhantom](T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], U Typed[Fun3[Type0, Nat, Nat, Complex]], i, j Typed[Nat], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], y *Vec[Real, DimN], V Typed[Fun2[Nat, Nat, Real]]) Fact {
-	return th.Inst[Type0]().At(proof.SameDimension(y.Dim()), T, 𝒜, U, i, j, c, y, V)
+func (th matrixFunctionDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], U Typed[Fun3[Type0, Nat, Nat, Complex]], i, j Typed[Nat], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], y Typed[Fun[Nat, Real]], V Typed[Fun2[Nat, Nat, Real]]) Fact {
+	return th.Inst[Type0]().At(M, U, i, j, c, y, V)
 }
 
 type matrixProductFormThm struct{ entry *registry.ProofEntry }
@@ -344,8 +408,8 @@ func (th matrixProductFormThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th matrixProductFormThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], r, p, q Typed[Nat], U, W Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]], i, j Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜, r, p, q, U, W, i, j)
+func (th matrixProductFormThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], r, p, q Typed[Nat], U, W Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]], i, j Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(M, r, p, q, U, W, i, j)
 }
 
 type matrixProductFormReading struct{ fact Fact }
@@ -376,8 +440,8 @@ func (th toddClassDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th toddClassDefThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], P Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]], k Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜, P, k)
+func (th toddClassDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E Typed[ProjectionBundleOps[Type0]], k Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(M, E, k)
 }
 
 type toddClosedThm struct{ entry *registry.ProofEntry }
@@ -392,8 +456,8 @@ func (th toddClosedThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th toddClosedThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], P Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]], Γ Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]], k Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜, P, Γ, k)
+func (th toddClosedThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E Typed[ProjectionBundleOps[Type0]], Γ Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]], k Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(M, E, Γ, k)
 }
 
 type toddClosedReading struct{ fact Fact }
@@ -432,8 +496,8 @@ func (th toddConnectionIndependentThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th toddConnectionIndependentThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], P Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]], Γ Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]], k Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜, P, Γ, k)
+func (th toddConnectionIndependentThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E Typed[ProjectionBundleOps[Type0]], Γ Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]], k Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(M, E, Γ, k)
 }
 
 type toddConnectionIndependentReading struct{ fact Fact }
@@ -460,8 +524,20 @@ func (th toddDirectSumThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th toddDirectSumThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], P, Q Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]], k Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜, P, Q, k)
+func (th toddDirectSumThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E, F Typed[ProjectionBundleOps[Type0]], k Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(M, E, F, k)
+}
+
+type toddDirectSumReading struct{ fact Fact }
+
+func (th toddDirectSumReading) AsFact() Fact { return th.fact }
+
+func (th toddDirectSumThm) Read(instance any) toddDirectSumReading {
+	return toddDirectSumReading{fact: Read(th.entry, instance)}
+}
+
+func (th toddDirectSumReading) At[Type0 TypePhantom](F Typed[ProjectionBundleOps[Type0]], k Typed[Nat]) Fact {
+	return th.fact.At(F, k)
 }
 
 type toddFormDefThm struct{ entry *registry.ProofEntry }
@@ -480,8 +556,8 @@ func (th toddFormDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th toddFormDefThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], P Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]], Γ Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜, P, Γ)
+func (th toddFormDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E Typed[ProjectionBundleOps[Type0]], Γ Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]]) Fact {
+	return th.Inst[Type0]().At(M, E, Γ)
 }
 
 type toddIsomorphismThm struct{ entry *registry.ProofEntry }
@@ -496,8 +572,8 @@ func (th toddIsomorphismThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th toddIsomorphismThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], P, Q Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]], k Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜, P, Q, k)
+func (th toddIsomorphismThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E, F Typed[ProjectionBundleOps[Type0]], k Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(M, E, F, k)
 }
 
 type toddIsomorphismReading struct{ fact Fact }
@@ -508,8 +584,8 @@ func (th toddIsomorphismThm) Read(instance any) toddIsomorphismReading {
 	return toddIsomorphismReading{fact: Read(th.entry, instance)}
 }
 
-func (th toddIsomorphismReading) At[Type0 TypePhantom](n Typed[Nat], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], k Typed[Nat]) Fact {
-	return th.fact.At(n, 𝒜, k)
+func (th toddIsomorphismReading) At[Type0 TypePhantom](F Typed[ProjectionBundleOps[Type0]], k Typed[Nat]) Fact {
+	return th.fact.At(F, k)
 }
 
 type toddNaturalityThm struct{ entry *registry.ProofEntry }
@@ -524,8 +600,8 @@ func (th toddNaturalityThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th toddNaturalityThm) At[Type0, Type1 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], d Typed[Nat], S Typed[Set[Set[Type1]]], ℬ Typed[Set[Prod[Set[Type1], Fun2[Type1, Nat, Real]]]], f Typed[Fun[Type0, Type1]], P Typed[Prod[Nat, Fun3[Type1, Nat, Nat, Complex]]], k Typed[Nat]) Fact {
-	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(n, T, 𝒜, d, S, ℬ, f, P, k)
+func (th toddNaturalityThm) At[Type0, Type1 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[ManifoldOps[Type1]], f Typed[Fun[Type0, Type1]], E Typed[ProjectionBundleOps[Type1]], k Typed[Nat]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, N, f, E, k)
 }
 
 type toddNaturalityReading struct{ fact Fact }
@@ -536,8 +612,8 @@ func (th toddNaturalityThm) Read(instance any) toddNaturalityReading {
 	return toddNaturalityReading{fact: Read(th.entry, instance)}
 }
 
-func (th toddNaturalityReading) At[Type1 TypePhantom](P Typed[Prod[Nat, Fun3[Type1, Nat, Nat, Complex]]], k Typed[Nat]) Fact {
-	return th.fact.At(P, k)
+func (th toddNaturalityReading) At[Type1 TypePhantom](E Typed[ProjectionBundleOps[Type1]], k Typed[Nat]) Fact {
+	return th.fact.At(E, k)
 }
 
 type toddRecurrenceThm struct{ entry *registry.ProofEntry }
@@ -552,8 +628,8 @@ func (th toddRecurrenceThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th toddRecurrenceThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], P Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]], Γ Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜, P, Γ)
+func (th toddRecurrenceThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E Typed[ProjectionBundleOps[Type0]], Γ Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]]) Fact {
+	return th.Inst[Type0]().At(M, E, Γ)
 }
 
 type toddSeriesThm struct{ entry *registry.ProofEntry }
@@ -580,8 +656,8 @@ func (th toddTrivialThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th toddTrivialThm) At[Type0 TypePhantom](n, r, k Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]]) Fact {
-	return th.Inst[Type0]().At(n, r, k, T, 𝒜)
+func (th toddTrivialThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], r, k Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(M, r, k)
 }
 
 type toddTrivialReading struct{ fact Fact }
@@ -612,8 +688,8 @@ func (th complexFormDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th complexFormDefThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], k Typed[Nat], ω Typed[Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜, k, ω)
+func (th complexFormDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], k Typed[Nat], ω Typed[Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]) Fact {
+	return th.Inst[Type0]().At(M, k, ω)
 }
 
 type curvatureDefThm struct{ entry *registry.ProofEntry }
@@ -632,8 +708,8 @@ func (th curvatureDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th curvatureDefThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], P Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]], Γ Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]], i, j Typed[Nat], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], y Typed[Fun[Nat, Real]], V Typed[Fun2[Nat, Nat, Real]]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜, P, Γ, i, j, c, y, V)
+func (th curvatureDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E Typed[ProjectionBundleOps[Type0]], Γ Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]], i, j Typed[Nat], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], y Typed[Fun[Nat, Real]], V Typed[Fun2[Nat, Nat, Real]]) Fact {
+	return th.Inst[Type0]().At(M, E, Γ, i, j, c, y, V)
 }
 
 type curvaturePowerDefThm struct{ entry *registry.ProofEntry }
@@ -688,8 +764,8 @@ func (th matrixProductDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th matrixProductDefThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], r, p, q Typed[Nat], U, W Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]], i, j Typed[Nat], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], y Typed[Fun[Nat, Real]], V Typed[Fun2[Nat, Nat, Real]]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜, r, p, q, U, W, i, j, c, y, V)
+func (th matrixProductDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], r, p, q Typed[Nat], U, W Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]], i, j Typed[Nat], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], y Typed[Fun[Nat, Real]], V Typed[Fun2[Nat, Nat, Real]]) Fact {
+	return th.Inst[Type0]().At(M, r, p, q, U, W, i, j, c, y, V)
 }
 
 type realPartDefThm struct{ entry *registry.ProofEntry }

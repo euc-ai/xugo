@@ -40,9 +40,10 @@ cover misses.
 ## The open sets (product_topology.go)
 
 A rectangle of two open sets is open, and the points of the product are
-the pairs of points. The product of two topologies is a topology — its
-one use of an axiom is where the rectangles about a point common to two
-open sets meet in the rectangle of the two meets.
+the pairs of points. The subspace of the product on a rectangle is the
+product of the two subspaces. The product of two topologies is a
+topology — its one use of an axiom is where the rectangles about a point
+common to two open sets meet in the rectangle of the two meets.
 
 There is also a construction from maps: on `X = set_cross(⋃T, ⋃S)`,
 take the union of `induced_topology(X, T, fst)` and
@@ -55,6 +56,7 @@ rectangle, and every rectangle supplies the pointwise open-set test.
 |---|---|
 | `ProductOpenIff` | `w ∈ product_topology(T, S) ⇔ ∀p. p ∈ w ⇒ ∃u. ∃v. u ∈ T ∧ v ∈ S ∧ p ∈ set_cross(u, v) ∧ set_cross(u, v) ⊆ w` |
 | `RectangleOpen` | `u ∈ T ∧ v ∈ S ⇒ set_cross(u, v) ∈ product_topology(T, S)` |
+| `SubtopologyRectangle` | `subtopology(product_topology(T, S), set_cross(u, v)) = product_topology(subtopology(T, u), subtopology(S, v))` |
 | `ProductSpace` | `⋃product_topology(T, S) = set_cross(⋃T, ⋃S)` |
 | `ProductTopology` | `is_topology(T) ∧ is_topology(S) ⇒ is_topology(product_topology(T, S))` |
 | `ProductInducedGenerated` | if `T` and `S` are topologies, their product is `topology_generated_on(X, induced_topology(X, T, fst) ∪ induced_topology(X, S, snd))`, where `X = set_cross(⋃T, ⋃S)` |
@@ -72,8 +74,8 @@ rectangles, each open point by point.
 
 The projections are continuous. A map into a product is continuous
 exactly when its two components are; two continuous maps make a
-continuous map of the products; and pairing with a fixed first
-coordinate is continuous.
+continuous map of the products, and two homeomorphisms a homeomorphism
+of them; and pairing with a fixed first coordinate is continuous.
 
 | member | statement |
 |---|---|
@@ -81,6 +83,7 @@ coordinate is continuous.
 | `SndContinuous` | `continuous_map(product_topology(T, S), S, snd)` |
 | `PairedContinuousIff` | `is_topology(R) ⇒ (continuous_map(R, product_topology(T, S), h) ⇔ continuous_map(R, T, λz. fst(h(z))) ∧ continuous_map(R, S, λz. snd(h(z))))` |
 | `ProductMapContinuous` | `continuous_map(T, U, f) ∧ continuous_map(S, V, g) ⇒ continuous_map(product_topology(T, S), product_topology(U, V), λp. (f(fst(p)), g(snd(p))))` |
+| `ProductHomeomorphism` | `homeomorphic_map(T, U, f) ∧ homeomorphic_map(S, V, g) ⇒ homeomorphic_map(product_topology(T, S), product_topology(U, V), λp. (f(fst(p)), g(snd(p))))` |
 | `SliceRightContinuous` | `is_topology(S) ∧ x ∈ ⋃T ⇒ continuous_map(S, product_topology(T, S), λy. (x, y))` |
 
 ## What a product inherits (properties.go)
@@ -104,7 +107,7 @@ compact factor is a closed map. Two countable bases make a countable base of rec
 | `CompactProduct` | `is_topology(T) ∧ is_topology(S) ∧ compact_in(T, k) ∧ compact_in(S, l) ⇒ compact_in(product_topology(T, S), set_cross(k, l))` |
 | `LocallyCompactProduct` | `is_topology(T) ∧ is_topology(S) ∧ locally_compact_space(T) ∧ locally_compact_space(S) ⇒ locally_compact_space(product_topology(T, S))` |
 | `ProjectionClosedMap` | `is_topology(T) ∧ compact_in(S, ⋃S) ⇒ closed_map(product_topology(T, S), T, fst)` |
-| `SecondCountableProduct` | `second_countable_space(T) ∧ second_countable_space(S) ⇒ second_countable_space(product_topology(T, S))` — card |
+| `SecondCountableProduct` | `second_countable_space(T) ∧ second_countable_space(S) ⇒ second_countable_space(product_topology(T, S))` |
 
 That the product of two path-connected sets is path-connected is
 `path_connected`'s, and that the topology of the product distance is

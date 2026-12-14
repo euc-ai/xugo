@@ -30,7 +30,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/category/site/site"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
-	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -1627,6 +1626,285 @@ var cechFirstSequenceNaturality = cechFirstSequenceNaturalityThm{family.Add(regi
 	}),
 })}
 
+// cechConnectingBoundaryLift — a section of the quotient lifts globally
+// when its local lift has differential i(c) for a coboundary c. Writing
+// c = da, subtract i(a) from the local lift and glue the resulting cocycle.
+var cechConnectingBoundaryLift = cechConnectingBoundaryLiftThm{family.Add(registry.ProofEntry{
+	Name: "cechConnectingBoundaryLift",
+	Key:  "prop_d4992b10485ccbaf",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:ring_ops(B). " +
+			"∀C:category_ops(A, M). " +
+			"∀J:(A → set(set(M))). " +
+			"∀F':(A → module_ops(B, D)). " +
+			"∀res':(M → D → D). " +
+			"∀F:(A → module_ops(B, E)). " +
+			"∀res:(M → E → E). " +
+			"∀F'':(A → module_ops(B, H)). " +
+			"∀res'':(M → H → H). " +
+			"∀i:(A → D → E). " +
+			"∀p:(A → E → H). " +
+			"∀U:A. " +
+			"∀s:H. " +
+			"∀S:set(M). " +
+			"∀c:(prod(num, num → prod(M, M)) → D).",
+		Hypotheses: []string{
+			"coverage(C, J)",
+			"site_short_exact(R, C, J, F', res', F, res, F'', res'', i, p)",
+			"U ∈ C.objects",
+			"s ∈ F''(U).carrier",
+			"S ∈ J(U)",
+			"c ∈ coboundaries(«kernel cech»(S), 1)",
+			"∃b:(prod(num, num → prod(M, M)) → E). " +
+				"    b ∈ «cech»(S).terms(0) ∧ «P»(S, b) = «augQ»(S, s) ∧ «I»(S, c) = «cech»(S).d(0, b)",
+		},
+		Conclusion: "∃x:E. x ∈ F(U).carrier ∧ p(U, x) = s",
+		Abbrev: Abbrev{
+			{Name: "I", Text: "λS:set(M). site_cech_map(C,F,S,i)"},
+			{Name: "P", Text: "λS:set(M). site_cech_map(C,F'',S,p)"},
+			{Name: "augM", Text: "λS:set(M). site_cech_augmentation(C,F,res,S)"},
+			{Name: "augQ", Text: "λS:set(M). site_cech_augmentation(C,F'',res'',S)"},
+		},
+	}, func(
+		e *Argument,
+		R *Expr[RingOps[B]],
+		C *Expr[CategoryOps[A, M]],
+		J *Arrow2[A, Set[M], Bool],
+		FPrime *Arrow[A, ModuleOps[B, D]],
+		resPrime *Arrow2[M, D, D],
+		F *Arrow[A, ModuleOps[B, E]],
+		res *Arrow2[M, E, E],
+		FDoublePrime *Arrow[A, ModuleOps[B, H]],
+		resDoublePrime *Arrow2[M, H, H],
+		i *Arrow2[A, D, E],
+		p *Arrow2[A, E, H],
+		U *Expr[A],
+		s *Expr[H], S *Expr[Set[M]], c *Arrow[overlapTuple, D],
+		coverage, shortExactSheaf, baseObject, section, cover, bound, hasLift Fact,
+	) {
+		type KC = Fun[overlapTuple, D]
+		type MC = Fun[overlapTuple, E]
+		type QC = Fun[overlapTuple, H]
+		middleSheaf := site.ShortExactSheaf.Read(shortExactSheaf).AsFact()
+		quotientSheaf := site.ShortExactQuotientSheaf.Read(shortExactSheaf).AsFact()
+		projection := site.ShortExactProjection.Read(shortExactSheaf).AsFact()
+		pU := e.Simplified(GroupPremises(baseObject, site.SheafMapLinear.Read(projection).AsFact().At(U)))
+		beta, lift := e.UnpackAs[MC](hasLift, "b")
+		zero := e.Ctx().Nat(0)
+		local := e.Conjuncts(
+			GroupPremises(
+				coverage, shortExactSheaf, baseObject,
+				cover,
+				cechFirstSequenceCochains.At(
+					R,
+					C,
+					J,
+					FPrime,
+					resPrime,
+					F,
+					res,
+					FDoublePrime,
+					resDoublePrime,
+					i,
+					p,
+					U,
+					S)),
+			"the cover arrows",
+			"the kernel complex",
+			"the middle complex",
+			"the quotient complex",
+			"the cochain inclusion",
+			"the cochain quotient",
+			"injectivity in every degree",
+			"the inclusion maps to zero",
+			"the degreewise preimage rule")
+		p0 := e.Have(
+			"the quotient is linear in degree zero",
+			"module_homomorphism(R,complex_module(«cech»(S),0),complex_module(«quotient cech»(S),0),«P»(S))",
+			By(cochain_complex.CochainMapHom.Read(local[5]).AsFact().At(zero)))
+		kills := e.Have(
+			"the degree-zero quotient kills the inclusion",
+			Statement{
+				Binders: "∀w:(prod(num, num → prod(M, M)) → D).",
+				Hypotheses: []string{
+					"w ∈ «kernel cech»(S).terms(0)",
+				},
+				Conclusion: "«P»(S, «I»(S, w)) = complex_module(«quotient cech»(S), 0).zero",
+			},
+			Derive(func(f *Argument) {
+				w := f.FixAs[KC]("w")
+				f.Show(
+					"the quotient zero agrees with the cochain zero",
+					By(f.Assume(), local[7].At(zero, w)))
+			}))
+		v, corrected := e.ObtainAs[MC](
+			"subtract the image of a primitive of c to make the lift closed",
+			"∃v:(prod(num,num→prod(M,M))→E). v∈cocycles(«cech»(S),0) ∧ «P»(S,v)=«augQ»(S,s)",
+			By(
+				local[1],
+				local[2],
+				local[4],
+				p0,
+				kills,
+				bound,
+				lift,
+				cechConnectingCorrectedLift.At(
+					R,
+					e.TermAs[chain_complex.ComplexOps[B, KC]]("«kernel cech»(S)"),
+					e.TermAs[chain_complex.ComplexOps[B, MC]]("«cech»(S)"),
+					e.TermAs[ModuleOps[B, QC]]("complex_module(«quotient cech»(S),0)"),
+					e.TermAs[Fun2[Nat, KC, MC]]("λn:num. «I»(S)"),
+					e.TermAs[Fun[MC, QC]]("«P»(S)"),
+					beta,
+					c)))
+		x, global := e.ObtainAs[E](
+			"glue the corrected cocycle to a global section",
+			"∃x:E. x∈F(U).carrier ∧ «augM»(S,x)=v",
+			By(
+				coverage,
+				middleSheaf,
+				baseObject,
+				cover,
+				corrected,
+				cech_complex.CechZeroGlue.At(R, C, J, F, res, U, S, v)))
+		same := e.Have(
+			"the two quotient sections have equal augmentations",
+			"«augQ»(S,p(U,x))=«augQ»(S,s)",
+			By(
+				coverage,
+				baseObject,
+				site.ModuleSheafPresheaf.Read(middleSheaf),
+				site.ModuleSheafPresheaf.Read(quotientSheaf),
+				projection,
+				cover,
+				global,
+				corrected,
+				cech_complex.CechAugmentationNaturality.At(
+					R, C, J, F, res, FDoublePrime, resDoublePrime, p, U, S, x)))
+		inject := e.Have(
+			"the augmentation is injective on quotient sections",
+			"injective_on(F''(U).carrier,«augQ»(S))",
+			By(
+				coverage,
+				baseObject,
+				quotientSheaf,
+				cover,
+				cech_complex.CechZero.At(R, C, J, FDoublePrime, resDoublePrime, U, S),
+				module_homomorphism.ModuleIsomorphismDef))
+		e.Take(x)
+		e.Show(
+			"the glued section maps to the original section",
+			By(
+				section,
+				global,
+				same,
+				module_homomorphism.HomIn.Read(pU).AsFact().At(x),
+				e.Unfolded(inject, functions.InjectiveOnDef).At(e.TermAs[H]("p(U,x)"), s)))
+	}),
+})}
+
+// CechFirstVanishingSectionsOnto — if the first Čech cohomology of the
+// kernel vanishes on each cover of U, every quotient section over U lifts.
+// On the cover admitting local lifts the connecting cocycle is a boundary,
+// so the lifts can be corrected and glued.
+var CechFirstVanishingSectionsOnto = cechFirstVanishingSectionsOntoThm{family.Add(registry.ProofEntry{
+	Name: "CechFirstVanishingSectionsOnto",
+	Key:  "prop_988bde794a6b5bcf",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:ring_ops(B). " +
+			"∀C:category_ops(A, M). " +
+			"∀J:(A → set(set(M))). " +
+			"∀F':(A → module_ops(B, D)). " +
+			"∀res':(M → D → D). " +
+			"∀F:(A → module_ops(B, E)). " +
+			"∀res:(M → E → E). " +
+			"∀F'':(A → module_ops(B, H)). " +
+			"∀res'':(M → H → H). " +
+			"∀i:(A → D → E). " +
+			"∀p:(A → E → H). " +
+			"∀U:A.",
+		Hypotheses: []string{
+			"coverage(C, J)",
+			"site_short_exact(R, C, J, F', res', F, res, F'', res'', i, p)",
+			"U ∈ C.objects",
+			"∀S:set(M). S ∈ J(U) ⇒ cocycles(«kernel cech»(S), 1) = coboundaries(«kernel cech»(S), 1)",
+		},
+		Conclusion: "image(p(U), F(U).carrier) = F''(U).carrier",
+	}, func(
+		b *Argument,
+		R *Expr[RingOps[B]],
+		C *Expr[CategoryOps[A, M]],
+		J *Arrow2[A, Set[M], Bool],
+		FPrime *Arrow[A, ModuleOps[B, D]],
+		resPrime *Arrow2[M, D, D],
+		F *Arrow[A, ModuleOps[B, E]],
+		res *Arrow2[M, E, E],
+		FDoublePrime *Arrow[A, ModuleOps[B, H]],
+		resDoublePrime *Arrow2[M, H, H],
+		i *Arrow2[A, D, E],
+		p *Arrow2[A, E, H],
+		U *Expr[A],
+		coverage, short, object, vanishing Fact,
+	) {
+		projection := site.ShortExactProjection.Read(short)
+		linear := b.Simplified(GroupPremises(object, site.SheafMapLinear.Read(projection).AsFact().At(U)))
+		preimage := b.Have(
+			"each quotient section has a global lift",
+			"∀s:H. s ∈ F''(U).carrier ⇒ ∃x:E. x ∈ F(U).carrier ∧ p(U, x) = s",
+			Derive(func(e *Argument) {
+				s := e.FixAs[H]("s")
+				section := e.Assume()
+				S, c, rep := e.Unpack2As[Set[M], Fun[overlapTuple, D]](
+					GroupPremises(
+						coverage,
+						short,
+						object,
+						section,
+						CechConnectingWitnessExists.At(
+							R, C, J, FPrime, resPrime, F, res, FDoublePrime, resDoublePrime, i, p, U, s)),
+					"S",
+					"c")
+				witness := e.Conjuncts(
+					rep,
+					"S covers U",
+					"c is a first cocycle of the kernel",
+					"a local lift of s has differential i(c)")
+				bound := e.Have(
+					"first cohomology vanishes on S, so c is a coboundary",
+					"c ∈ coboundaries(«kernel cech»(S), 1)",
+					By(witness[0], witness[1], vanishing.At(S)))
+				e.Show(
+					"correct the lift and glue it on S",
+					By(
+						coverage,
+						short,
+						object,
+						section,
+						witness[0],
+						bound,
+						witness[2],
+						cechConnectingBoundaryLift.At(R,
+							C,
+							J,
+							FPrime,
+							resPrime,
+							F,
+							res,
+							FDoublePrime,
+							resDoublePrime,
+							i,
+							p,
+							U,
+							s,
+							S,
+							c)))
+			}))
+		b.Show(
+			"the projection takes sections to sections and reaches every quotient section",
+			BySets(preimage, module_homomorphism.HomIn.Read(linear)))
+	}),
+})}
+
 // cechFirstSequenceSections — F(U) → F”(U) → Ȟ¹(F') is exact: a section of
 // F” has zero connecting class exactly when it is the image of a section
 // of F.
@@ -1683,7 +1961,6 @@ var cechFirstSequenceSections = cechFirstSequenceSectionsThm{family.Add(registry
 	) {
 		type KC = Fun[overlapTuple, D]
 		type MC = Fun[overlapTuple, E]
-		type QC = Fun[overlapTuple, H]
 		type Cl = firstCechClass[D]
 		hypotheses := b.Conjuncts(
 			given,
@@ -1710,39 +1987,8 @@ var cechFirstSequenceSections = cechFirstSequenceSectionsThm{family.Add(registry
 			"module_homomorphism(R,F(U),F''(U),p(U))",
 			By(baseObject, site.SheafMapLinear.Read(projection).AsFact().At(U)))
 		zero, one := b.Ctx().Nat(0), b.Ctx().Nat(1)
-		rows := func(e *Argument, S *Expr[Set[M]], cover Fact) []Fact {
-			return e.Conjuncts(
-				GroupPremises(
-					given,
-					cover,
-					At(
-						cechFirstSequenceCochains,
-						R,
-						C,
-						J,
-						FPrime,
-						resPrime,
-						F,
-						res,
-						FDoublePrime,
-						resDoublePrime,
-						i,
-						p,
-						U,
-						S)),
-				"the cover arrows",
-				"the kernel complex",
-				"the middle complex",
-				"the quotient complex",
-				"the cochain inclusion",
-				"the cochain quotient",
-				"injectivity in every degree",
-				"the inclusion maps to zero",
-				"the degreewise preimage rule")
-		}
 		value := func(S *Expr[Set[M]], s *Expr[H], c *Expr[KC]) Fact {
-			return At(
-				CechConnectingWitnessValue,
+			return CechConnectingWitnessValue.At(
 				R,
 				C,
 				J,
@@ -1777,7 +2023,33 @@ var cechFirstSequenceSections = cechFirstSequenceSectionsThm{family.Add(registry
 					"the identity cover covers the object",
 					"{C.identity(U)}∈J(U)",
 					By(baseObject, identityCovers.At(U)))
-				local := rows(e, S, cover)
+				local := e.Conjuncts(
+					GroupPremises(
+						given,
+						cover,
+						cechFirstSequenceCochains.At(
+							R,
+							C,
+							J,
+							FPrime,
+							resPrime,
+							F,
+							res,
+							FDoublePrime,
+							resDoublePrime,
+							i,
+							p,
+							U,
+							S)),
+					"the cover arrows",
+					"the kernel complex",
+					"the middle complex",
+					"the quotient complex",
+					"the cochain inclusion",
+					"the cochain quotient",
+					"injectivity in every degree",
+					"the inclusion maps to zero",
+					"the degreewise preimage rule")
 				px := e.TermAs[H]("p(U,x)")
 				pxIn := e.Have(
 					"the quotient is a section",
@@ -1858,34 +2130,8 @@ var cechFirstSequenceSections = cechFirstSequenceSectionsThm{family.Add(registry
 			Derive(func(e *Argument) {
 				s := e.FixAs[H]("s")
 				in := e.Assume()
-				S, c, rep := e.Obtain2As[Set[M], KC](
-					"choose the cover and cocycle computing the connection",
-					"∃S:set(M). ∃c:(prod(num,num→prod(M,M))→D). «witness»(s,S,c)",
-					By(
-						given,
-						in,
-						At(
-							CechConnectingWitnessExists,
-							R,
-							C,
-							J,
-							FPrime,
-							resPrime,
-							F,
-							res,
-							FDoublePrime,
-							resDoublePrime,
-							i,
-							p,
-							U,
-							s)))
-				parts := e.Conjuncts(
-					rep,
-					"the cover",
-					"the connecting cocycle",
-					"the lift")
-				beta, lift := e.UnpackAs[MC](parts[2], "b")
-				local := rows(e, S, parts[0])
+				S, c, rep := e.Unpack2As[Set[M], KC](GroupPremises(given, in, CechConnectingWitnessExists.At(
+					R, C, J, FPrime, resPrime, F, res, FDoublePrime, resDoublePrime, i, p, U, s)), "S", "c")
 				bound := e.Have(
 					"the connecting cocycle is a first coboundary",
 					"c∈coboundaries(«kernel cech»(S),1)",
@@ -1896,80 +2142,15 @@ var cechFirstSequenceSections = cechFirstSequenceSectionsThm{family.Add(registry
 						rep,
 						value(S, s, c),
 						first_cech.FirstCechClassBoundary.At(R, C, J, FPrime, resPrime, U, S, c)))
-				p0 := e.Have(
-					"the quotient is linear in degree zero",
-					"module_homomorphism(R,complex_module(«cech»(S),0),complex_module(«quotient cech»(S),0),«P»(S))",
-					By(cochain_complex.CochainMapHom.Read(local[5]).AsFact().At(zero)))
-				kills := e.Have(
-					"the degree-zero quotient kills the inclusion",
-					Statement{
-						Binders: "∀w:(prod(num, num → prod(M, M)) → D).",
-						Hypotheses: []string{
-							"w ∈ «kernel cech»(S).terms(0)",
-						},
-						Conclusion: "«P»(S, «I»(S, w)) = complex_module(«quotient cech»(S), 0).zero",
-					},
-					Derive(func(f *Argument) {
-						w := f.FixAs[KC]("w")
-						f.Show(
-							"the quotient zero agrees with the cochain zero",
-							By(f.Assume(), local[7].At(zero, w)))
-					}))
-				v, corrected := e.ObtainAs[MC](
-					"subtract a cochain boundary lift to make the middle lift closed",
-					"∃v:(prod(num,num→prod(M,M))→E). v∈cocycles(«cech»(S),0) ∧ «P»(S,v)=«augQ»(S,s)",
-					By(
-						local[1],
-						local[2],
-						local[4],
-						p0,
-						kills,
-						bound,
-						lift,
-						At(
-							cechConnectingCorrectedLift,
-							R,
-							e.TermAs[chain_complex.ComplexOps[B, KC]]("«kernel cech»(S)"),
-							e.TermAs[chain_complex.ComplexOps[B, MC]]("«cech»(S)"),
-							e.TermAs[ModuleOps[B, QC]]("complex_module(«quotient cech»(S),0)"),
-							e.TermAs[Fun2[Nat, KC, MC]]("λn:num. «I»(S)"),
-							e.TermAs[Fun[MC, QC]]("«P»(S)"),
-							beta,
-							c)))
-				x, global := e.ObtainAs[E](
-					"glue the corrected cocycle to a global section",
-					"∃x:E. x∈F(U).carrier ∧ «augM»(S,x)=v",
-					By(given, middleSheaf, parts[0], corrected, cech_complex.CechZeroGlue.At(R, C, J, F, res, U, S, v)))
-				same := e.Have(
-					"the two quotient sections have equal augmentations",
-					"«augQ»(S,p(U,x))=«augQ»(S,s)",
-					By(
-						given,
-						pres,
-						projection,
-						parts[0],
-						global,
-						corrected,
-						cech_complex.CechAugmentationNaturality.At(
-							R, C, J, F, res, FDoublePrime, resDoublePrime, p, U, S, x)))
-				inject := e.Have(
-					"the augmentation is injective on quotient sections",
-					"injective_on(F''(U).carrier,«augQ»(S))",
-					By(
-						given,
-						quotientSheaf,
-						parts[0],
-						cech_complex.CechZero.At(R, C, J, FDoublePrime, resDoublePrime, U, S),
-						module_homomorphism.ModuleIsomorphismDef))
-				e.Take(x)
 				e.Show(
-					"the glued section maps to the original section",
+					"correct the local lift and glue it to a global preimage",
 					By(
+						given,
 						in,
-						global,
-						same,
-						module_homomorphism.HomIn.Read(pU).AsFact().At(x),
-						e.Unfolded(inject, functions.InjectiveOnDef).At(e.TermAs[H]("p(U,x)"), s)))
+						rep,
+						bound,
+						cechConnectingBoundaryLift.At(
+							R, C, J, FPrime, resPrime, F, res, FDoublePrime, resDoublePrime, i, p, U, s, S, c)))
 			}))
 		b.Show(
 			"images and kernel agree at the quotient sections",
@@ -4356,9 +4537,6 @@ var CechConnectingWitnessExists = cechConnectingWitnessExistsThm{family.Add(regi
 				"    T∈J(U) ∧ " +
 				"    c∈cocycles(«kernel cech»(T),1) ∧ " +
 				"    (∃b:(prod(num,num→prod(M,M))→E). «lift»(T,b) ∧ site_cech_map(C,F,T,i,c)=«cech»(T).d(0,b))"},
-			{Name: "quotient complex", Text: "site_cech_complex(R,C,F'',res'')"},
-			{Name: "i map", Text: "λS:set(M). site_cech_map(C,F,S,i)"},
-			{Name: "p map", Text: "λS:set(M). site_cech_map(C,F'',S,p)"},
 		},
 	}, func(
 		b *Argument,
@@ -4379,282 +4557,40 @@ var CechConnectingWitnessExists = cechConnectingWitnessExistsThm{family.Add(regi
 	) {
 		type KCo = Fun[overlapTuple, D]
 		type MCo = Fun[overlapTuple, E]
-		type QCo = Fun[overlapTuple, H]
-		hypotheses := b.Conjuncts(
-			given,
-			"the coverage",
-			"the short exact sequence",
-			"the base object",
-			"the quotient section")
-		coverage, shortExactSequence, baseObject, quotientSection :=
-			hypotheses[0], hypotheses[1], hypotheses[2], hypotheses[3]
-		laws := b.Conjuncts(
-			b.Unfolded(shortExactSequence, site.SiteShortExactDef),
-			"the kernel sheaf",
-			"the middle sheaf",
-			"the quotient sheaf",
-			"the inclusion map",
-			"the quotient map",
-			"objectwise injectivity and exactness",
-			"local surjectivity")
-		kernelSheaf, middleSheaf, quotientSheaf, inclusionMap, quotientMap, objectwiseExact :=
-			laws[0], laws[1], laws[2], laws[3], laws[4], laws[5]
-		siteCategory := b.Have(
-			"the site is a category",
-			"category(C)",
-			By(coverage, site.CoverageCategory.At(C, J)))
-		S, v, local := b.Obtain2As[Set[M], MCo](
-			"choose a covering family and a local lift of the section",
-			"∃S:set(M). ∃b:(prod(num,num→prod(M,M))→E). "+
-				"    S∈J(U) ∧ "+
-				"    b∈site_cech_terms(C,F,res,S,0) ∧ "+
-				"    «p map»(S,b)=site_cech_augmentation(C,F'',res'',S,s)",
-			By(
+		S, v, local := b.Unpack2As[Set[M], MCo](
+			GroupPremises(
 				given,
-				At(
-					cechConnectingLocalLift,
-					R,
-					C,
-					J,
-					FPrime,
-					resPrime,
-					F,
-					res,
-					FDoublePrime,
-					resDoublePrime,
-					i,
-					p,
-					U,
-					s)))
-		lift := b.Conjuncts(
-			local,
-			"the lift cover",
-			"the lift is a degree-zero natural cochain",
-			"the lift maps to the quotient section")
-		arrows := b.Have(
-			"the cover is a family of morphisms",
-			"S⊆C.morphisms",
-			Simp(Fwd(set_basic.SubsetDef)),
-			Derive(func(e *Argument) {
-				f := e.FixAs[M]("f")
-				e.Show(
-					"apply the covering arrow law",
-					By(coverage, baseObject, lift[0], e.Assume(), site.CoverageArrows.At(C, J, U, S, f)))
-			}))
-		pre := b.Conjuncts(
-			b.Have(
-				"the sequence terms are presheaves of modules",
-				"module_site_presheaf(R,C,F',res') ∧ "+
-					"module_site_presheaf(R,C,F,res) ∧ "+
-					"module_site_presheaf(R,C,F'',res'')",
-				By(
-					site.ModuleSheafPresheaf.Read(kernelSheaf),
-					site.ModuleSheafPresheaf.Read(middleSheaf),
-					site.ModuleSheafPresheaf.Read(quotientSheaf))),
-			"the kernel presheaf",
-			"the middle presheaf",
-			"the quotient presheaf")
-		complexes := b.Have(
-			"the kernel and middle complexes are cochain complexes",
-			"cochain_complex(R,«kernel cech»(S)) ∧ cochain_complex(R,«cech»(S))",
-			By(
-				arrows,
-				pre[0],
-				pre[1],
-				cech_complex.SiteCechComplex.At(R, C, FPrime, resPrime, S),
-				cech_complex.SiteCechComplex.At(R, C, F, res, S)))
-		qmap := b.Have(
-			"the quotient is a cochain map",
-			"cochain_map(R,«cech»(S),«quotient complex»(S),λm:num. «p map»(S))",
-			By(
-				arrows,
-				quotientMap,
-				pre[1],
-				pre[2],
-				cech_complex.CechCochainMap.At(R, C, F, res, FDoublePrime, resDoublePrime, S, p)))
-		inc := b.Have(
-			"the inclusion is a cochain map",
-			"cochain_map(R,«kernel cech»(S),«cech»(S),λm:num. «i map»(S))",
-			By(
-				arrows,
-				inclusionMap,
-				pre[0],
-				pre[1],
-				cech_complex.CechCochainMap.At(R, C, FPrime, resPrime, F, res, S, i)))
-		zero, one, two := b.Ctx().Nat(0), b.Ctx().Nat(1), b.Ctx().Nat(2)
-		qs := b.TermAs[chain_complex.ComplexOps[B, QCo]]("«quotient complex»(S)")
-		db := b.TermAs[MCo]("«cech»(S).d(0,b)")
-		augCycle := b.Have(
-			"the augmented section is a zero cocycle",
-			"site_cech_augmentation(C,F'',res'',S,s)∈cocycles(«quotient complex»(S),0)",
-			By(
-				coverage,
-				baseObject,
-				quotientSection,
-				pre[2],
-				lift[0],
-				site.CoveringFamilyArrows.At(C, J, U, S),
-				cech_complex.CechAugmentationCocycle.At(R, C, FDoublePrime, resDoublePrime, U, S, s)))
-		support := b.Have(
-			"the lift is supported in degree zero",
-			"b∈«cech»(S).terms(0)",
-			Simp(Fwd(cech_complex.SiteCechComplexTerms)),
-			By(lift[1]))
-		augKills := b.Have(
-			"the quotient differential kills the augmented section",
-			"«quotient complex»(S).d(0,site_cech_augmentation(C,F'',res'',S,s))=«quotient complex»(S).zero",
-			BySets(augCycle, cochain_complex.CocyclesDef.At(qs, zero)))
-		succ := b.Have(
-			"one is the successor of zero",
-			"0+1=1",
-			ByArith())
-		pKills := b.Have(
-			"the quotient map kills the lift differential",
-			"«p map»(S,«cech»(S).d(0,b))=«quotient complex»(S).zero",
-			By(
-				support,
-				lift[2],
-				augKills,
-				succ,
-				cochain_complex.CochainMapSquare.Read(qmap).AsFact().At(zero, v)))
-		dbIn := b.Have(
-			"the differential is a degree-one natural cochain",
-			"«cech»(S).d(0,b)∈site_cech_terms(C,F,res,S,1)",
-			Simp(Fwd(cech_complex.SiteCechComplexDifferential)),
-			By(
-				arrows,
-				pre[1],
-				lift[1],
-				succ,
-				cech_complex.CechDifferentialCochain.At(R, C, F, res, S, zero, v)))
-		c, from := b.ObtainAs[KCo](
-			"lift the degree-one differential through the inclusion",
-			"∃c:(prod(num,num→prod(M,M))→D). c∈site_cech_terms(C,F',res',S,1) ∧ «i map»(S,c)=«cech»(S).d(0,b)",
-			By(
-				shortExactSequence,
-				arrows,
-				pKills,
-				dbIn,
-				At(
-					CechTermKernelPreimage,
-					R,
-					C,
-					J,
-					FPrime,
-					resPrime,
-					F,
-					res,
-					FDoublePrime,
-					resDoublePrime,
-					i,
-					p,
-					S,
-					one,
-					db)))
-		term1 := b.Have(
-			"the kernel preimage is supported in degree one",
-			"c∈«kernel cech»(S).terms(1)",
-			Simp(Fwd(cech_complex.SiteCechComplexTerms)),
-			By(from))
-		tuplewise := b.Have(
-			"over the source of a tuple of degree two the inclusion is injective",
-			Statement{
-				Binders: "∀t:prod(num, num → prod(M, M)).",
-				Hypotheses: []string{
-					"t ∈ overlap_tuples(C, S, 2)",
-				},
-				Conclusion: "injective_on(F'(overlap_source(C, t)).carrier, i(overlap_source(C, t)))",
-			},
-			Derive(func(e *Argument) {
-				t := e.FixAs[overlapTuple]("t")
-				in := e.Assume()
-				e.Show(
-					"the source of the tuple is an object",
-					By(
-						siteCategory,
-						in,
-						cech_complex.OverlapSourceObject.At(C, S, two, t),
-						objectwiseExact.At(e.TermAs[A]("overlap_source(C,t)"))))
-			}))
-		injective := b.Have(
-			"the inclusion in degree two is injective",
-			"injective_on(«kernel cech»(S).terms(2),«i map»(S))",
-			Simp(Fwd(cech_complex.SiteCechComplexTerms)),
-			By(tuplewise, cech_complex.CechDegreeMapInjective.At(C, FPrime, resPrime, F, S, i, two)))
-		kernel := b.Have(
-			"the inclusion has no kernel in degree two",
-			Statement{
-				Binders: "∀x:(prod(num, num → prod(M, M)) → D).",
-				Hypotheses: []string{
-					"x ∈ «kernel cech»(S).terms(2)",
-					"«i map»(S, x) = «cech»(S).zero",
-				},
-				Conclusion: "x = «kernel cech»(S).zero",
-			},
-			Derive(func(e *Argument) {
-				x := e.FixAs[KCo]("x")
-				given := e.Assume()
-				i2 := e.Have(
-					"the inclusion is linear in degree two",
-					"module_homomorphism(R,complex_module(«kernel cech»(S),2),complex_module(«cech»(S),2),«i map»(S))",
-					By(cochain_complex.CochainMapHom.Read(inc).AsFact().At(two)))
-				origin := e.Have(
-					"the zero cochain lies in degree two and maps to zero",
-					"«kernel cech»(S).zero∈«kernel cech»(S).terms(2) ∧ «i map»(S,«kernel cech»(S).zero)=«cech»(S).zero",
-					By(
-						chain_complex.ComplexModuleDef,
-						module_record.ModCarrierDef,
-						module_record.ModZeroDef,
-						group.OneIn.Read(module.AddGroupOn.Read(module_homomorphism.HomSource.Read(i2))),
-						module_homomorphism.HomZero.Read(i2)))
-				e.Show(
-					"injectivity in degree two identifies x with zero",
-					By(
-						given,
-						origin,
-						e.Unfolded(injective, functions.InjectiveOnDef).At(x, e.TermAs[KCo]("«kernel cech»(S).zero"))))
-			}))
-		middle := b.Have(
-			"the middle complex is a cochain complex",
-			"cochain_complex(R,«cech»(S))",
-			By(complexes))
-		kernelComplex := b.Have(
-			"the kernel complex is a cochain complex",
-			"cochain_complex(R,«kernel cech»(S))",
-			By(complexes))
-		boundary := b.Have(
-			"the coboundary of b is a coboundary of degree one",
-			"«cech»(S).d(0,b)∈coboundaries(«cech»(S),1)",
-			By(
-				support,
-				succ,
-				cochain_complex.CoboundariesSucc.Read(middle).AsFact().At(zero),
-				set_image.FunInImage.At(
-					b.TermAs[Fun[MCo, MCo]]("«cech»(S).d(0)"),
-					b.TermAs[Set[MCo]]("«cech»(S).terms(0)"),
-					v)))
-		image := b.Have(
-			"the image of c is a coboundary, hence a cocycle",
-			"«i map»(S,c)∈cocycles(«cech»(S),1)",
-			BySets(from, boundary, cochain_complex.CoboundariesSubsetCocycles.Read(middle).AsFact().At(one)))
-		cycle := b.Have(
-			"the preimage is a cocycle since its image is a coboundary",
-			"c∈cocycles(«kernel cech»(S),1)",
-			By(inc, kernel, term1, image, cochain_complex.TrivialKernelReflectsCocycle.Read(kernelComplex)))
-		witness := b.Have(
-			"the cover and the chosen lift give the connecting witness",
-			"∃w:(prod(num,num→prod(M,M))→E). «lift»(S,w) ∧ «i map»(S,c)=«cech»(S).d(0,w)",
-			Derive(func(e *Argument) {
-				e.Take(v)
-				e.Show(
-					"use the two lift equations",
-					By(local, support, from))
-			}))
+				cechConnectingLocalLift.At(
+					R, C, J, FPrime, resPrime, F, res, FDoublePrime, resDoublePrime, i, p, U, s)),
+			"S",
+			"b")
+		c, cycle := b.UnpackAs[KCo](
+			GroupPremises(
+				given,
+				local,
+				CechLiftConnectingCocycle.At(
+					R, C, J, FPrime, resPrime, F, res, FDoublePrime, resDoublePrime, i, p, U, s, S, v)),
+			"c")
 		b.Take(S)
 		b.Take(c)
 		b.Show(
-			"the section has the constructed witness",
-			By(lift[0], cycle, witness))
+			"the covering family, kernel cocycle and local lift give the witness",
+			SplitConjAll(
+				Case(
+					"the family covers U",
+					By(local)),
+				Case(
+					"c is a kernel cocycle",
+					By(cycle)),
+				Case(
+					"the lift b has coboundary i(c)",
+					Derive(func(e *Argument) {
+						e.Take(v)
+						e.Show(
+							"b lifts the restrictions of s and its differential comes from c",
+							Simp(Fwd(cech_complex.SiteCechComplexTerms)),
+							By(local, cycle))
+					}))))
 	}),
 })}
 

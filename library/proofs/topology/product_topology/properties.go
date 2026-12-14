@@ -18,9 +18,12 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_product"
 	"github.com/euc-ai/xugo/library/proofs/topology/compact"
 	"github.com/euc-ai/xugo/library/proofs/topology/continuous"
+	"github.com/euc-ai/xugo/library/proofs/topology/countability"
 	"github.com/euc-ai/xugo/library/proofs/topology/topological_space"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -873,26 +876,127 @@ var ProjectionClosedMap = projectionClosedMapThm{family.Add(registry.ProofEntry{
 // ---------------------------------------------------------------------------
 
 // SecondCountableProduct — the product of two spaces with countable
-// bases has one.
+// bases has one. The rectangles from pairs of base members are countably
+// many and open. Inside an open rectangle around a point, shrink each
+// side to a base member around the corresponding coordinate.
 var SecondCountableProduct = secondCountableProductThm{family.Add(registry.ProofEntry{
 	Name: "SecondCountableProduct",
 	Key:  "prop_d9a21715a9387106",
-	Deps: []registry.EntryLike{
-		RectangleOpen,
-		ProductOpenIff,
-		cardinal.CountableProduct,
-		cardinal.CountableImage,
-	},
-	Build: family.Card(Statement{
+	Build: family.Theorem(Statement{
 		Binders: "∀T:set(set(A)). ∀S:set(set(B)).",
 		Hypotheses: []string{
 			"second_countable_space(T)",
 			"second_countable_space(S)",
 		},
 		Conclusion: "second_countable_space(product_topology(T, S))",
+		Abbrev: Abbrev{
+			{Name: "rectangleMap", Text: "λq:prod(set(A), set(B)). set_cross(fst(q), snd(q))"},
+		},
 	},
-		"The rectangles of a member of each base are open (RectangleOpen) and countably many, "+
-			"the image of a countable product (cardinal.CountableProduct, cardinal.CountableImage); "+
-			"a point of an open set lies in a rectangle of open sets inside it (ProductOpenIff), "+
-			"and in a rectangle of base members inside that. No axiom enters."),
+		func(a *Argument, T *Expr[Set[Set[A]]], S *Expr[Set[Set[B]]], countableT, countableS Fact) {
+			b1, baseT := a.UnpackAs[Set[Set[A]]](
+				a.Unfolded(countableT, countability.SecondCountableSpaceDef), "b₁")
+			b2, baseS := a.UnpackAs[Set[Set[B]]](
+				a.Unfolded(countableS, countability.SecondCountableSpaceDef), "b₂")
+			first := a.Conjuncts(
+				baseT,
+				"b₁ is countable",
+				"b₁ is a base of T")
+			second := a.Conjuncts(
+				baseS,
+				"b₂ is countable",
+				"b₂ is a base of S")
+			firstBasis := a.Conjuncts(
+				a.Unfolded(first[1], topological_space.TopologyBaseDef),
+				"the members of b₁ are open in T",
+				"b₁ refines each open neighbourhood in T")
+			secondBasis := a.Conjuncts(
+				a.Unfolded(second[1], topological_space.TopologyBaseDef),
+				"the members of b₂ are open in S",
+				"b₂ refines each open neighbourhood in S")
+			rectangleMap := a.TermAs[Fun[Prod[Set[A], Set[B]], Set[Prod[A, B]]]]("«rectangleMap»")
+			basePairs := a.TermAs[Set[Prod[Set[A], Set[B]]]]("set_cross(b₁, b₂)")
+			rectangles := a.TermAs[Set[Set[Prod[A, B]]]]("image(«rectangleMap», set_cross(b₁, b₂))")
+
+			a.Do(Unfold(countability.SecondCountableSpaceDef))
+			a.Take(rectangles)
+			a.Show(
+				"the rectangles from pairs of base members form a countable base",
+				SplitConj(
+					Case(
+						"the rectangles are the image of the countable product of the bases",
+						By(
+							first[0],
+							second[0],
+							cardinal.CountableProduct.At(b1, b2),
+							cardinal.CountableImage.At(rectangleMap, basePairs))),
+					Case(
+						"the rectangles are open and refine every product-open neighbourhood",
+						Unfold(topological_space.TopologyBaseDef),
+						SplitConj(
+							Case(
+								"each pair of base members gives an open rectangle",
+								Simp(Fwd(set_image.ImageSubsetIff)),
+								Derive(func(b *Argument) {
+									q := b.FixAs[Prod[Set[A], Set[B]]]("q")
+									inBasePairs := b.Assume()
+									b.Show(
+										"each side is open because it belongs to the corresponding base",
+										BySets(
+											inBasePairs,
+											firstBasis[0],
+											secondBasis[0],
+											set_product.InCrossProjections.At(b1, b2, q),
+											RectangleOpen.At(T, S, b.TermAs[Set[A]]("fst(q)"), b.TermAs[Set[B]]("snd(q)"))))
+								})),
+							Case(
+								"an open set about p contains a rectangle of base members about p",
+								Derive(func(b *Argument) {
+									w := b.FixAs[Set[Prod[A, B]]]("w")
+									p := b.FixAs[Prod[A, B]]("p")
+									around := b.Conjuncts(
+										b.Assume(),
+										"w is open in the product",
+										"p lies in w")
+									openRectangles := b.Simplified(around[0], Fwd(ProductOpenIff))
+									u, v, wide := b.Obtain2As[Set[A], Set[B]](
+										"the product topology gives an open rectangle u × v about p inside w",
+										"∃u:set(A). ∃v:set(B). u ∈ T ∧ v ∈ S ∧ p ∈ set_cross(u, v) ∧ set_cross(u, v) ⊆ w",
+										By(around[1], openRectangles.At(p)))
+									coordinates := set_product.InCrossProjections.At(u, v, p)
+									r, firstSide := b.ObtainAs[Set[A]](
+										"the first base gives a member r about the first coordinate inside u",
+										"∃r:set(A). r ∈ b₁ ∧ fst(p) ∈ r ∧ r ⊆ u",
+										By(wide, firstBasis[1].At(u, b.TermAs[A]("fst(p)")), coordinates))
+									s, secondSide := b.ObtainAs[Set[B]](
+										"the second base gives a member s about the second coordinate inside v",
+										"∃s:set(B). s ∈ b₂ ∧ snd(p) ∈ s ∧ s ⊆ v",
+										By(wide, secondBasis[1].At(v, b.TermAs[B]("snd(p)")), coordinates))
+									smaller := b.TermAs[Set[Prod[A, B]]]("set_cross(r, s)")
+									b.Take(smaller)
+									b.Show(
+										"r × s is a base rectangle about p inside w",
+										SplitConjAll(
+											Case(
+												"r × s is the rectangle of the pair (r, s) of base members",
+												By(
+													firstSide,
+													secondSide,
+													set_product.InCross.At(b1, b2, r, s),
+													pairs.Fst.At(r, s),
+													pairs.Snd.At(r, s),
+													set_image.FunInImage.At(rectangleMap, basePairs, b.TermAs[Prod[Set[A], Set[B]]]("(r, s)")))),
+											Case(
+												"p lies in r × s because its coordinates lie in the two sides",
+												By(firstSide, secondSide, set_product.InCrossProjections.At(r, s, p))),
+											Case(
+												"r × s lies in u × v, which lies in w",
+												By(
+													firstSide,
+													secondSide,
+													wide,
+													set_product.CrossSubsetIff.At(r, u, s, v),
+													set_order.SubsetTrans.At(smaller, b.TermAs[Set[Prod[A, B]]]("set_cross(u, v)"), w)))))
+								}))))))
+		}),
 })}

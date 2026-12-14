@@ -23,13 +23,14 @@ statements also cover empty carriers and empty support.
 | Member | Statement |
 |---|---|
 | `SupportDef` | `function_support(T, z, f)`: closure of the guarded nonzero locus |
-| `SupportClosed` | Support is closed in a topological space — card |
+| `SupportClosed` | Support is closed in a topological space |
+| `SupportInsideCompact` | A support inside a compact set is compact |
 | `SupportEmpty` | Empty support means the function equals z on the carrier — card |
 | `SupportCongruence` | Carrier agreement gives equal supports — card |
-| `SupportOutside` | A carrier point outside support has value z — card |
-| `SupportClosedBound` | A closed set outside which f equals z bounds support — card |
-| `SupportRestrictOpen` | Open restriction intersects support with the open subset — card |
+| `SupportOutside` | A carrier point outside support has value z |
+| `SupportClosedBound` | A closed set outside which f equals z bounds support |
+| `SupportRestrictOpen` | Open restriction intersects support with the open subset |
 | `SupportExtendZero` | Ambient closedness prevents extension from adding boundary support — card |
-| `SupportProduct` | An operation annihilated by either distinguished input has intersection support — card |
+| `SupportProduct` | If either distinguished input forces the distinguished output, the combined support lies in the intersection of the input supports. |
 | `SupportPullback` | Continuous pullback has support in the preimage of target support — card |
 | `SupportHomeomorphism` | A homeomorphism gives equality in the pullback support formula — card |

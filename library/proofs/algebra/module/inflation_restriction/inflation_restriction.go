@@ -224,7 +224,9 @@ var sameHostInflationRestrictionExact = sameHostInflationRestrictionExactThm{fam
 								By(
 									GroupPremises(low, row[5].At(j)),
 									GroupPremises(ancestor, given[2].At(successorJ)),
-									cohomology_long_exact.CoconnectingVanishing.Read(subgroupRow).AsFact().At(j)))
+									c.Unfolded(
+										cohomology_long_exact.CoconnectingVanishing.Read(subgroupRow).AsFact().At(j),
+										cochain_complex.CochainExactAtDef)))
 						}))
 					previousExact := b.Have(
 						"apply induction to the shifted coefficients",
@@ -1071,7 +1073,11 @@ var InflateVanishing = inflateVanishingThm{family.Add(registry.ProofEntry{
 		target := a.Have(
 			"the subgroup cohomology is the zero class alone",
 			"cohomology(«subCochains», n) = {coboundaries(«subCochains», n)}",
-			By(atN, cochain_complex.CohomologyTrivialIffExact.Read(sub).AsFact().At(n)))
+			By(
+				atN,
+				a.Unfolded(
+					cochain_complex.CohomologyTrivialIffExact.Read(sub).AsFact().At(n),
+					cochain_complex.CochainExactAtDef)))
 		rMap := a.Have(
 			"restriction is a cochain map",
 			"cochain_map(R, «ambientCochains», «subCochains», «restriction»)",
@@ -1154,7 +1160,11 @@ var InflateVanishing = inflateVanishingThm{family.Add(registry.ProofEntry{
 			By(
 				quotientModule,
 				classes,
-				cochain_complex.CohomologyTrivialIffExact.Read(quot).AsFact().At(n),
-				cochain_complex.CohomologyTrivialIffExact.Read(ambient).AsFact().At(n)))
+				a.Unfolded(
+					cochain_complex.CohomologyTrivialIffExact.Read(quot).AsFact().At(n),
+					cochain_complex.CochainExactAtDef),
+				a.Unfolded(
+					cochain_complex.CohomologyTrivialIffExact.Read(ambient).AsFact().At(n),
+					cochain_complex.CochainExactAtDef)))
 	}),
 })}

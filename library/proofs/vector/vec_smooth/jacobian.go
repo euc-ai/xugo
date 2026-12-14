@@ -15,9 +15,11 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/real/real_ring"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
+	"github.com/euc-ai/xugo/library/proofs/vector/convex"
 	"github.com/euc-ai/xugo/library/proofs/vector/determinant"
 	"github.com/euc-ai/xugo/library/proofs/vector/euclidean"
 	"github.com/euc-ai/xugo/library/proofs/vector/matrix"
+	"github.com/euc-ai/xugo/library/proofs/vector/vec_derivative"
 	"github.com/euc-ai/xugo/library/proofs/vector/vec_space"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -261,6 +263,203 @@ var JacobianIsMatrix = jacobianIsMatrixThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// JacobianOpenLocal — two maps that agree on an open set have the same
+// Jacobian matrix at each of its points: inside the m × n block an entry
+// is a partial derivative at x of a coordinate of the map, and the
+// coordinates of the two maps agree on the open set, so
+// PartialDerivativeOpenLocal gives the same entry; outside the block both
+// entries are zero.
+var JacobianOpenLocal = jacobianOpenLocalThm{family.Add(registry.ProofEntry{
+	Name: "JacobianOpenLocal",
+	Key:  "prop_a01f2dbf3ca55a39",
+	Build: family.Theorem(Statement{
+		Binders: "∀n m:num. ∀U:set(num → real). ∀f g:((num → real) → num → real). ∀x:(num → real).",
+		Hypotheses: []string{
+			"U ∈ euclidean_topology(n)",
+			"∀y:(num → real). y ∈ U ⇒ f(y) = g(y)",
+			"x ∈ U",
+		},
+		Conclusion: "vec_jacobian_matrix⟨n, m⟩(f, x) = vec_jacobian_matrix⟨n, m⟩(g, x)",
+	},
+		func(
+			a *Argument,
+			n, m *Expr[Nat],
+			U *Expr[Set[Fun[Nat, Real]]],
+			f, g *VecFun[Real, DimN, DimM],
+			x *Vec[Real, DimN],
+			open, agree, inU Fact,
+		) {
+			a.Do(Funext())
+			i := a.FixAs[Nat]("i")
+			j := a.FixAs[Nat]("j")
+			a.Cases(a.Term("i < m ∧ j < n"))
+			a.When(
+				"inside the block both entries are ∂ⱼ at x of the i-th coordinates, which agree on U",
+				func(b *Argument, inside Fact) {
+					b.Show(
+						"by PartialDerivativeOpenLocal at the two coordinates",
+						By(
+							open,
+							agree,
+							inU,
+							inside,
+							JacobianMatrixDef.At(f, x, i, j),
+							JacobianMatrixDef.At(g, x, i, j),
+							PartialDerivativeOpenLocal.At(
+								n,
+								U,
+								b.TermAs[Fun[Fun[Nat, Real], Real]]("λy:(num → real). f(y)(i)"),
+								b.TermAs[Fun[Fun[Nat, Real], Real]]("λy:(num → real). g(y)(i)"),
+								j,
+								x)))
+				})
+			a.Otherwise(
+				"outside the block both entries are zero",
+				func(b *Argument, outside Fact) {
+					b.Show(
+						"by the definition of the Jacobian matrix",
+						By(Normalized, outside, JacobianMatrixDef.At(f, x, i, j), JacobianMatrixDef.At(g, x, i, j)))
+				})
+		}),
+})}
+
+// JacobianConvexLocal — two maps of class C¹ on an open set U that agree on
+// a convex set C have Jacobians at a point x of U and C that agree on every
+// difference u − v of two n-vectors of C, though C may have no interior and
+// the two Jacobians may differ in the directions that leave it. Each Jacobian
+// acts as the derivative at x (JacobianDerivative); for y in C the segment
+// from x to y lies in C (convex.Segment), where the maps agree, so the two
+// derivatives agree at y − x (vec_derivative.DerivativeSegmentAgree); and
+// u − v = (u − x) − (v − x), on which both linear actions split.
+var JacobianConvexLocal = jacobianConvexLocalThm{family.Add(registry.ProofEntry{
+	Name: "JacobianConvexLocal",
+	Key:  "prop_d39fb8a29c10de33",
+	Build: family.Theorem(Statement{
+		Binders: "∀n m:num. " +
+			"∀U C:set(num → real). " +
+			"∀f g:((num → real) → num → real). " +
+			"∀x u v:(num → real).",
+		Hypotheses: []string{
+			"U ∈ euclidean_topology(n)",
+			"vec_continuously_differentiable_map_on⟨n, m⟩(U, 1, f)",
+			"vec_continuously_differentiable_map_on⟨n, m⟩(U, 1, g)",
+			"convex(C)",
+			"∀y:(num → real). y ∈ C ⇒ f(y) = g(y)",
+			"x ∈ U",
+			"x ∈ C",
+			"u ∈ C",
+			"v ∈ C",
+			"vec⟨n⟩(u)",
+			"vec⟨n⟩(v)",
+		},
+		Conclusion: "«Jf»(u - v) = «Jg»(u - v)",
+		Abbrev: Abbrev{
+			{Name: "Jf", Text: "matrix_act⟨n⟩(vec_jacobian_matrix⟨n, m⟩(f, x))"},
+			{Name: "Jg", Text: "matrix_act⟨n⟩(vec_jacobian_matrix⟨n, m⟩(g, x))"},
+		},
+	}, func(
+		a *Argument,
+		n, m *Expr[Nat],
+		U, C *Expr[Set[Fun[Nat, Real]]],
+		f, g *VecFun[Real, DimN, DimM],
+		x, u, v *Vec[Real, DimN],
+		open, classF, classG, convexity, agree, xInU, xInC, uIn, vIn, uVec, vVec Fact,
+	) {
+		derivativeF := a.Have(
+			"the Jacobian of f at x acts as its derivative",
+			"vec_derivative_at⟨n, m⟩(f, x, «Jf»)",
+			By(open, classF, xInU, JacobianDerivative.At(U, f, x)))
+		derivativeG := a.Have(
+			"and the Jacobian of g as g's",
+			"vec_derivative_at⟨n, m⟩(g, x, «Jg»)",
+			By(open, classG, xInU, JacobianDerivative.At(U, g, x)))
+		point := a.Have(
+			"x is an n-vector",
+			"vec⟨n⟩(x)",
+			By(a.Unfolded(derivativeF, vec_derivative.VecDerivativeAtDef)))
+		jf := a.TermAs[Fun2[Fun[Nat, Real], Nat, Real]]("«Jf»")
+		jg := a.TermAs[Fun2[Fun[Nat, Real], Nat, Real]]("«Jg»")
+		directions := a.Have(
+			"the two Jacobians agree on the direction from x to each n-vector of C",
+			"∀y:(num → real). y ∈ C ∧ vec⟨n⟩(y) ⇒ «Jf»(y - x) = «Jg»(y - x)",
+			Derive(func(b *Argument) {
+				y := b.FixAs[Fun[Nat, Real]]("y")
+				held := b.Conjuncts(
+					b.Assume(),
+					"y lies in C",
+					"y is an n-vector")
+				segment := b.Have(
+					"f and g agree on the segment from x to y, which lies in C",
+					"∀t:real. &0 ≤ t ∧ t ≤ &1 ⇒ f(x + t • (y - x)) = g(x + t • (y - x))",
+					Derive(func(c *Argument) {
+						c.FixAs[Real]("t")
+						between := c.Assume()
+						average := c.Have(
+							"x + t • (y − x) is the average (1 − t) • x + t • y",
+							"x + t • (y - x) = (&1 - t) • x + t • y",
+							Funext(),
+							Simp(Fwd(vec_space.VecAddDef), Fwd(vec_space.VecScalarMulDef), Fwd(vec_space.VecSubDef)),
+							ByArith())
+						inC := c.Have(
+							"which C, being convex, holds",
+							"x + t • (y - x) ∈ C",
+							average.Rw(),
+							By(convexity, xInC, held[0], between, convex.Segment.At(C)))
+						c.Show(
+							"and there f and g agree",
+							By(inC, agree.At(c.TermAs[Fun[Nat, Real]]("x + t • (y - x)"))))
+					}))
+				direction := b.Have(
+					"y − x is an n-vector",
+					"vec⟨n⟩(y - x)",
+					By(held[1], point, At(vec_space.VecSub.Read(real_ring.CommRing), n, y, x)))
+				b.Show(
+					"so the two derivatives agree at y − x",
+					By(
+						segment,
+						direction,
+						derivativeF,
+						derivativeG,
+						At(
+							vec_derivative.DerivativeSegmentAgree, n, m, f, g, jf, jg, x, b.TermAs[Fun[Nat, Real]]("y - x"))))
+			}))
+		difference := a.Have(
+			"u − v is the difference of the directions from x to u and to v",
+			"u - v = (u - x) - (v - x)",
+			Funext(),
+			Simp(Fwd(vec_space.VecSubDef)),
+			ByArith())
+		a.Show(
+			"each Jacobian acts linearly, so it carries u − v to the difference of its values there",
+			difference.Rw(),
+			By(
+				directions.At(u),
+				directions.At(v),
+				uIn,
+				vIn,
+				uVec,
+				vVec,
+				At(
+					matrix.MatrixActLinear.Read(real_ring.CommRing),
+					n,
+					a.TermAs[Fun2[Nat, Nat, Real]]("vec_jacobian_matrix⟨n, m⟩(f, x)")),
+				At(
+					matrix.MatrixActLinear.Read(real_ring.CommRing),
+					n,
+					a.TermAs[Fun2[Nat, Nat, Real]]("vec_jacobian_matrix⟨n, m⟩(g, x)")),
+				At(
+					vec_space.LinearSub.Read(real_ring.CommRing),
+					jf,
+					a.TermAs[Fun[Nat, Real]]("u - x"),
+					a.TermAs[Fun[Nat, Real]]("v - x")),
+				At(
+					vec_space.LinearSub.Read(real_ring.CommRing),
+					jg,
+					a.TermAs[Fun[Nat, Real]]("u - x"),
+					a.TermAs[Fun[Nat, Real]]("v - x"))))
+	}),
+})}
+
 // JacobianDeterminantChain — the Jacobian determinant of a composite is
 // the product of the Jacobian determinants: the Jacobian matrix of h ∘ f
 // is the product of the two Jacobian matrices, which on ℝ, the whole
@@ -365,8 +564,7 @@ var DiffeomorphismJacobianNonzero = diffeomorphismJacobianNonzeroThm{family.Add(
 var DiffeomorphismInverse = diffeomorphismInverseThm{family.Add(registry.ProofEntry{
 	Name: "DiffeomorphismInverse",
 	Key:  "prop_79698e75216953cc",
-	Deps: []registry.EntryLike{DiffeomorphicMapDef},
-	Build: family.Card(Statement{
+	Build: family.Theorem(Statement{
 		Binders: "∀n:num. ∀U V:set(num → real). ∀f:((num → real) → num → real).",
 		Hypotheses: []string{
 			"vec_diffeomorphic_map⟨n⟩(U, V, f)",
@@ -376,5 +574,45 @@ var DiffeomorphismInverse = diffeomorphismInverseThm{family.Add(registry.ProofEn
 			"    (∀x:(num → real). x ∈ U ⇒ g(f(x)) = x) ∧ " +
 			"    ∀y:(num → real). y ∈ V ⇒ f(g(y)) = y",
 	},
-		"the inverse g the definition supplies, with f for its own inverse"),
+		func(
+			a *Argument,
+			n *Expr[Nat],
+			U, V *Expr[Set[Fun[Nat, Real]]],
+			f *VecFun[Real, DimN, DimN],
+			diffeomorphism Fact,
+		) {
+			forward := a.Conjuncts(
+				a.Unfolded(diffeomorphism, DiffeomorphicMapDef),
+				"f is smooth on U",
+				"f maps U into V",
+				"f has a smooth inverse on V")
+			g, inverse := a.UnpackAs[Fun[Fun[Nat, Real], Fun[Nat, Real]]](forward[2], "g")
+			backward := a.Conjuncts(
+				inverse,
+				"g is smooth on V",
+				"on V, g lands in U and f(g(y)) = y",
+				"on U, g(f(x)) = x")
+			smoothF, mapsF := forward[0], forward[1]
+			smoothG, inverseOnV, inverseOnU := backward[0], backward[1], backward[2]
+
+			reverse := a.Have(
+				"g is a diffeomorphism from V to U",
+				"vec_diffeomorphic_map⟨n⟩(V, U, g)",
+				Simp(Fwd(DiffeomorphicMapDef)),
+				SplitConjAll(
+					Case(
+						"g is smooth on V",
+						By(smoothG)),
+					Case(
+						"g maps V into U",
+						By(inverseOnV)),
+					Case(
+						"f is a smooth inverse for g",
+						Witness(f),
+						By(smoothF, mapsF, inverseOnU, inverseOnV))))
+			a.Show(
+				"g is the required diffeomorphism with both inverse identities",
+				Witness(g),
+				By(reverse, inverseOnU, inverseOnV))
+		}),
 })}

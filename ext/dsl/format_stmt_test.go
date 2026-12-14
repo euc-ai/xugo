@@ -442,3 +442,21 @@ func TestFormatStmtTextNestedCoerce(t *testing.T) {
 		}
 	}
 }
+
+// TestFormatStmtText_OutfixFieldSubscript: a dotted record field in an
+// outfix subscript keeps its parentheses (`‖u‖_(M.dim)`), because printed
+// bare as `‖u‖_M.dim` the lexer reads `_M` as the subscript and `.dim` as
+// a field access on the norm.
+func TestFormatStmtText_OutfixFieldSubscript(t *testing.T) {
+	in := "‖u - v‖_(M.dim) < r"
+	got, err := FormatStmtText(in)
+	if err != nil {
+		t.Fatalf("FormatStmtText(%q): %v", in, err)
+	}
+	if got != in {
+		t.Fatalf("FormatStmtText(%q) = %q, want %q", in, got, in)
+	}
+	if again, err := FormatStmtText(got); err != nil || again != got {
+		t.Fatalf("not a fixed point: %q → %q (%v)", got, again, err)
+	}
+}

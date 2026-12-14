@@ -67,6 +67,15 @@ func typeset(text string) (string, error) {
 	return out.String(), failed
 }
 
+// CheckFormula reads a formula in LaTeX as a page sets it, in a line
+// or, where display is set, on a line of its own (texMathML): nil where
+// the reader knows it whole, else an error naming the formula and what
+// the reader could not read in it.
+func CheckFormula(tex string, display bool) error {
+	_, err := texMathML(tex, display)
+	return err
+}
+
 // texMathML reads a formula and writes it as a MathML math element, a
 // block where display is set.
 func texMathML(tex string, display bool) (string, error) {

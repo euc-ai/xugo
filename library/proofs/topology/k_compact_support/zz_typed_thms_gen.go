@@ -11,6 +11,7 @@ import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
+	"github.com/euc-ai/xugo/library/proofs/topology/projection_bundle"
 	"github.com/euc-ai/xugo/library/proofs/topology/topological_space"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -23,7 +24,23 @@ import (
 // family reads it from there, so the Go type is ONE type wherever a
 // signature spells it. A proof file of this family names them bare.
 type (
-	Complex = complex_field.Complex
+	Complex                            = complex_field.Complex
+	ProjectionBundleOps[X TypePhantom] = projection_bundle.ProjectionBundleOps[X]
+)
+
+// Z is the statement letter this family's statements bind beyond
+// the shared A–E: the phantom of the HOL type variable :Z, declared
+// here for every proof file of the family.
+type Z struct{}
+
+func (Z) Reify() HolType { return MakeVarType("Z") }
+
+// The record fields' projection equations, each under the name its
+// field registers: what a Deps list, a Simp rule and a cite spell.
+var (
+	RelativeTripleMapDef    = relativeTripleMapDefThm{RelativeTripleData.Fields[2]}
+	RelativeTripleSourceDef = relativeTripleSourceDefThm{RelativeTripleData.Fields[0]}
+	RelativeTripleTargetDef = relativeTripleTargetDefThm{RelativeTripleData.Fields[1]}
 )
 
 type abelianGroupThm struct{ entry *registry.ProofEntry }
@@ -71,7 +88,7 @@ func (th addDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th addDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], C, D Typed[Set[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Fun3[Type0, Nat, Nat, Complex]]]]]) Fact {
+func (th addDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], C, D Typed[Set[RelativeTriple[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T, C, D)
 }
 
@@ -89,7 +106,7 @@ func (th classDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th classDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], a Typed[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Fun3[Type0, Nat, Nat, Complex]]]]) Fact {
+func (th classDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], a Typed[RelativeTriple[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, a)
 }
 
@@ -136,7 +153,7 @@ func (th compactComparisonDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th compactComparisonDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], C Typed[Set[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Fun3[Type0, Nat, Nat, Complex]]]]]) Fact {
+func (th compactComparisonDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], C Typed[Set[RelativeTriple[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T, C)
 }
 
@@ -152,7 +169,7 @@ func (th compactToKDescendsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th compactToKDescendsThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], a Typed[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Fun3[Type0, Nat, Nat, Complex]]]]) Fact {
+func (th compactToKDescendsThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], a Typed[RelativeTriple[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, a)
 }
 
@@ -167,7 +184,7 @@ func (th compactToKDescendsThm) Read[S interface {
 	return compactToKDescendsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th compactToKDescendsReading[Car0]) At[Type0 TypePhantom](a Typed[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Fun3[Type0, Nat, Nat, Complex]]]]) Fact {
+func (th compactToKDescendsReading[Car0]) At[Type0 TypePhantom](a Typed[RelativeTriple[Type0]]) Fact {
 	return th.fact.At(a)
 }
 
@@ -203,7 +220,7 @@ func (th excisionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th excisionThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], U, K Typed[Set[Type0]], b Typed[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Fun3[Type0, Nat, Nat, Complex]]]]) Fact {
+func (th excisionThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], U, K Typed[Set[Type0]], b Typed[RelativeTriple[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, U, K, b)
 }
 
@@ -218,7 +235,7 @@ func (th excisionThm) Read[S interface {
 	return excisionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th excisionReading[Car0]) At[Type0 TypePhantom](U *Member[Set[Type0], Car0], K Typed[Set[Type0]], b Typed[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Fun3[Type0, Nat, Nat, Complex]]]]) proof.PremiseGroup {
+func (th excisionReading[Car0]) At[Type0 TypePhantom](U *Member[Set[Type0], Car0], K Typed[Set[Type0]], b Typed[RelativeTriple[Type0]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(U, K, b), U)
 }
 
@@ -238,7 +255,7 @@ func (th extensionDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th extensionDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], U Typed[Set[Type0]], a Typed[Set[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Fun3[Type0, Nat, Nat, Complex]]]]]) Fact {
+func (th extensionDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], U Typed[Set[Type0]], a Typed[Set[RelativeTriple[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T, U, a)
 }
 
@@ -254,7 +271,7 @@ func (th externalAdditiveThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th externalAdditiveThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], a, b Typed[Set[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Fun3[Type0, Nat, Nat, Complex]]]]], d Typed[Set[Prod[Prod[Nat, Fun3[Type1, Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Type1, Nat, Nat, Complex]], Fun3[Type1, Nat, Nat, Complex]]]]]) Fact {
+func (th externalAdditiveThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], a, b Typed[Set[RelativeTriple[Type0]]], d Typed[Set[RelativeTriple[Type1]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, S, a, b, d)
 }
 
@@ -269,7 +286,7 @@ func (th externalAdditiveThm) Read[S interface {
 	return externalAdditiveReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th externalAdditiveReading[Car0]) At[Type0, Type1 TypePhantom](S Typed[Set[Set[Type1]]], a, b Typed[Set[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Fun3[Type0, Nat, Nat, Complex]]]]], d Typed[Set[Prod[Prod[Nat, Fun3[Type1, Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Type1, Nat, Nat, Complex]], Fun3[Type1, Nat, Nat, Complex]]]]]) Fact {
+func (th externalAdditiveReading[Car0]) At[Type0, Type1 TypePhantom](S Typed[Set[Set[Type1]]], a, b Typed[Set[RelativeTriple[Type0]]], d Typed[Set[RelativeTriple[Type1]]]) Fact {
 	return th.fact.At(S, a, b, d)
 }
 
@@ -289,7 +306,7 @@ func (th externalDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th externalDefThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], C Typed[Set[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Fun3[Type0, Nat, Nat, Complex]]]]], D Typed[Set[Prod[Prod[Nat, Fun3[Type1, Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Type1, Nat, Nat, Complex]], Fun3[Type1, Nat, Nat, Complex]]]]]) Fact {
+func (th externalDefThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], C Typed[Set[RelativeTriple[Type0]]], D Typed[Set[RelativeTriple[Type1]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, S, C, D)
 }
 
@@ -305,7 +322,7 @@ func (th externalDescendsThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th externalDescendsThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], a Typed[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Fun3[Type0, Nat, Nat, Complex]]]], b Typed[Prod[Prod[Nat, Fun3[Type1, Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Type1, Nat, Nat, Complex]], Fun3[Type1, Nat, Nat, Complex]]]]) Fact {
+func (th externalDescendsThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], a Typed[RelativeTriple[Type0]], b Typed[RelativeTriple[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, S, a, b)
 }
 
@@ -320,7 +337,7 @@ func (th externalDescendsThm) Read[S interface {
 	return externalDescendsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th externalDescendsReading[Car0]) At[Type0, Type1 TypePhantom](S Typed[Set[Set[Type1]]], a Typed[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Fun3[Type0, Nat, Nat, Complex]]]], b Typed[Prod[Prod[Nat, Fun3[Type1, Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Type1, Nat, Nat, Complex]], Fun3[Type1, Nat, Nat, Complex]]]]) Fact {
+func (th externalDescendsReading[Car0]) At[Type0, Type1 TypePhantom](S Typed[Set[Set[Type1]]], a Typed[RelativeTriple[Type0]], b Typed[RelativeTriple[Type1]]) Fact {
 	return th.fact.At(S, a, b)
 }
 
@@ -336,7 +353,7 @@ func (th externalTripleSupportThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th externalTripleSupportThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], a Typed[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Fun3[Type0, Nat, Nat, Complex]]]], b Typed[Prod[Prod[Nat, Fun3[Type1, Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Type1, Nat, Nat, Complex]], Fun3[Type1, Nat, Nat, Complex]]]], K Typed[Set[Type0]], L Typed[Set[Type1]]) Fact {
+func (th externalTripleSupportThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], a Typed[RelativeTriple[Type0]], b Typed[RelativeTriple[Type1]], K Typed[Set[Type0]], L Typed[Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, S, a, b, K, L)
 }
 
@@ -351,7 +368,7 @@ func (th externalTripleSupportThm) Read[S interface {
 	return externalTripleSupportReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th externalTripleSupportReading[Car0]) At[Type0, Type1 TypePhantom](S Typed[Set[Set[Type1]]], a Typed[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Fun3[Type0, Nat, Nat, Complex]]]], b Typed[Prod[Prod[Nat, Fun3[Type1, Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Type1, Nat, Nat, Complex]], Fun3[Type1, Nat, Nat, Complex]]]], K Typed[Set[Type0]], L Typed[Set[Type1]]) Fact {
+func (th externalTripleSupportReading[Car0]) At[Type0, Type1 TypePhantom](S Typed[Set[Set[Type1]]], a Typed[RelativeTriple[Type0]], b Typed[RelativeTriple[Type1]], K Typed[Set[Type0]], L Typed[Set[Type1]]) Fact {
 	return th.fact.At(S, a, b, K, L)
 }
 
@@ -420,7 +437,7 @@ func (th homotopyDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th homotopyDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], a, b Typed[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Fun3[Type0, Nat, Nat, Complex]]]]) Fact {
+func (th homotopyDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], a, b Typed[RelativeTriple[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, a, b)
 }
 
@@ -440,8 +457,24 @@ func (th invertibleAtDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th invertibleAtDefThm) At[Type0 TypePhantom](P, Q Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]], U Typed[Fun3[Type0, Nat, Nat, Complex]], x Typed[Type0]) Fact {
+func (th invertibleAtDefThm) At[Type0 TypePhantom](P, Q Typed[ProjectionBundleOps[Type0]], U Typed[Fun3[Type0, Nat, Nat, Complex]], x Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(P, Q, U, x)
+}
+
+type mkKcTripleInjectiveThm struct{ entry *registry.ProofEntry }
+
+func (th mkKcTripleInjectiveThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th mkKcTripleInjectiveThm) DepName() string { return th.entry.Name }
+
+func (th mkKcTripleInjectiveThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th mkKcTripleInjectiveThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th mkKcTripleInjectiveThm) At[Type0 TypePhantom](a0, a1 Typed[ProjectionBundleOps[Type0]], a2 Typed[Fun3[Type0, Nat, Nat, Complex]], a0_, a1_ Typed[ProjectionBundleOps[Type0]], a2_ Typed[Fun3[Type0, Nat, Nat, Complex]]) Fact {
+	return th.Inst[Type0]().At(a0, a1, a2, a0_, a1_, a2_)
 }
 
 type negateDefThm struct{ entry *registry.ProofEntry }
@@ -460,7 +493,7 @@ func (th negateDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th negateDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], C Typed[Set[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Fun3[Type0, Nat, Nat, Complex]]]]]) Fact {
+func (th negateDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], C Typed[Set[RelativeTriple[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T, C)
 }
 
@@ -476,7 +509,7 @@ func (th openExtensionCompositionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th openExtensionCompositionThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], U, V Typed[Set[Type0]], a Typed[Set[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Fun3[Type0, Nat, Nat, Complex]]]]]) Fact {
+func (th openExtensionCompositionThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], U, V Typed[Set[Type0]], a Typed[Set[RelativeTriple[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T, U, V, a)
 }
 
@@ -491,7 +524,7 @@ func (th openExtensionCompositionThm) Read[S interface {
 	return openExtensionCompositionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th openExtensionCompositionReading[Car0]) At[Type0 TypePhantom](U, V *Member[Set[Type0], Car0], a Typed[Set[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Fun3[Type0, Nat, Nat, Complex]]]]]) proof.PremiseGroup {
+func (th openExtensionCompositionReading[Car0]) At[Type0 TypePhantom](U, V *Member[Set[Type0], Car0], a Typed[Set[RelativeTriple[Type0]]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(U, V, a), U, V)
 }
 
@@ -507,7 +540,7 @@ func (th openExtensionExistsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th openExtensionExistsThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], U Typed[Set[Type0]], a Typed[Set[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Fun3[Type0, Nat, Nat, Complex]]]]]) Fact {
+func (th openExtensionExistsThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], U Typed[Set[Type0]], a Typed[Set[RelativeTriple[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T, U, a)
 }
 
@@ -522,7 +555,7 @@ func (th openExtensionExistsThm) Read[S interface {
 	return openExtensionExistsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th openExtensionExistsReading[Car0]) At[Type0 TypePhantom](U *Member[Set[Type0], Car0], a Typed[Set[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Fun3[Type0, Nat, Nat, Complex]]]]]) proof.PremiseGroup {
+func (th openExtensionExistsReading[Car0]) At[Type0 TypePhantom](U *Member[Set[Type0], Car0], a Typed[Set[RelativeTriple[Type0]]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(U, a), U)
 }
 
@@ -569,7 +602,7 @@ func (th operationsDescendThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th operationsDescendThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], a, b Typed[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Fun3[Type0, Nat, Nat, Complex]]]]) Fact {
+func (th operationsDescendThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], a, b Typed[RelativeTriple[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, a, b)
 }
 
@@ -584,7 +617,7 @@ func (th operationsDescendThm) Read[S interface {
 	return operationsDescendReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th operationsDescendReading[Car0]) At[Type0 TypePhantom](a, b Typed[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Fun3[Type0, Nat, Nat, Complex]]]]) Fact {
+func (th operationsDescendReading[Car0]) At[Type0 TypePhantom](a, b Typed[RelativeTriple[Type0]]) Fact {
 	return th.fact.At(a, b)
 }
 
@@ -604,7 +637,7 @@ func (th productTripleDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th productTripleDefThm) At[Type0 TypePhantom](a, b Typed[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Fun3[Type0, Nat, Nat, Complex]]]]) Fact {
+func (th productTripleDefThm) At[Type0 TypePhantom](a, b Typed[RelativeTriple[Type0]]) Fact {
 	return th.Inst[Type0]().At(a, b)
 }
 
@@ -675,7 +708,7 @@ func (th pullbackDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th pullbackDefThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], f Typed[Fun[Type0, Type1]], C Typed[Set[Prod[Prod[Nat, Fun3[Type1, Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Type1, Nat, Nat, Complex]], Fun3[Type1, Nat, Nat, Complex]]]]]) Fact {
+func (th pullbackDefThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], f Typed[Fun[Type0, Type1]], C Typed[Set[RelativeTriple[Type1]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, f, C)
 }
 
@@ -691,7 +724,7 @@ func (th pullbackDescendsThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th pullbackDescendsThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], f Typed[Fun[Type0, Type1]], a Typed[Prod[Prod[Nat, Fun3[Type1, Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Type1, Nat, Nat, Complex]], Fun3[Type1, Nat, Nat, Complex]]]]) Fact {
+func (th pullbackDescendsThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], f Typed[Fun[Type0, Type1]], a Typed[RelativeTriple[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, S, f, a)
 }
 
@@ -706,7 +739,7 @@ func (th pullbackDescendsThm) Read[S interface {
 	return pullbackDescendsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th pullbackDescendsReading[Car0]) At[Type0, Type1 TypePhantom](S Typed[Set[Set[Type1]]], f Typed[Fun[Type0, Type1]], a Typed[Prod[Prod[Nat, Fun3[Type1, Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Type1, Nat, Nat, Complex]], Fun3[Type1, Nat, Nat, Complex]]]]) Fact {
+func (th pullbackDescendsReading[Car0]) At[Type0, Type1 TypePhantom](S Typed[Set[Set[Type1]]], f Typed[Fun[Type0, Type1]], a Typed[RelativeTriple[Type1]]) Fact {
 	return th.fact.At(S, f, a)
 }
 
@@ -726,7 +759,7 @@ func (th pullbackTripleDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th pullbackTripleDefThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], f Typed[Fun[Type0, Type1]], a Typed[Prod[Prod[Nat, Fun3[Type1, Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Type1, Nat, Nat, Complex]], Fun3[Type1, Nat, Nat, Complex]]]]) Fact {
+func (th pullbackTripleDefThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], f Typed[Fun[Type0, Type1]], a Typed[RelativeTriple[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, f, a)
 }
 
@@ -746,8 +779,116 @@ func (th relationDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th relationDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], a, b Typed[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Fun3[Type0, Nat, Nat, Complex]]]]) Fact {
+func (th relationDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], a, b Typed[RelativeTriple[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, a, b)
+}
+
+type relativeTripleEqThm struct{ entry *registry.ProofEntry }
+
+func (th relativeTripleEqThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th relativeTripleEqThm) DepName() string { return th.entry.Name }
+
+func (th relativeTripleEqThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th relativeTripleEqThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th relativeTripleEqThm) At[Type0 TypePhantom](u, v Typed[RelativeTriple[Type0]]) Fact {
+	return th.Inst[Type0]().At(u, v)
+}
+
+type relativeTripleInductionThm struct{ entry *registry.ProofEntry }
+
+func (th relativeTripleInductionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th relativeTripleInductionThm) DepName() string { return th.entry.Name }
+
+func (th relativeTripleInductionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th relativeTripleInductionThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th relativeTripleInductionThm) At[Type0 TypePhantom](P Typed[Set[RelativeTriple[Type0]]], x Typed[RelativeTriple[Type0]]) Fact {
+	return th.Inst[Type0]().At(P, x)
+}
+
+type relativeTripleMapDefThm struct{ entry *registry.ProofEntry }
+
+func (th relativeTripleMapDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th relativeTripleMapDefThm) DepName() string { return th.entry.Name }
+
+func (th relativeTripleMapDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th relativeTripleMapDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th relativeTripleMapDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th relativeTripleMapDefThm) At[Type0 TypePhantom](a, b Typed[ProjectionBundleOps[Type0]], c Typed[Fun3[Type0, Nat, Nat, Complex]]) Fact {
+	return th.Inst[Type0]().At(a, b, c)
+}
+
+type relativeTripleRecursionThm struct{ entry *registry.ProofEntry }
+
+func (th relativeTripleRecursionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th relativeTripleRecursionThm) DepName() string { return th.entry.Name }
+
+func (th relativeTripleRecursionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th relativeTripleRecursionThm) Inst(bindA, bindZ TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindZ)
+}
+
+func (th relativeTripleRecursionThm) At[Type0, Type1 TypePhantom](mk_kc_triple_ Typed[Fun3[ProjectionBundleOps[Type0], ProjectionBundleOps[Type0], Fun3[Type0, Nat, Nat, Complex], Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindZ[Type1]()).At(mk_kc_triple_)
+}
+
+type relativeTripleSourceDefThm struct{ entry *registry.ProofEntry }
+
+func (th relativeTripleSourceDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th relativeTripleSourceDefThm) DepName() string { return th.entry.Name }
+
+func (th relativeTripleSourceDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th relativeTripleSourceDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th relativeTripleSourceDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th relativeTripleSourceDefThm) At[Type0 TypePhantom](a, b Typed[ProjectionBundleOps[Type0]], c Typed[Fun3[Type0, Nat, Nat, Complex]]) Fact {
+	return th.Inst[Type0]().At(a, b, c)
+}
+
+type relativeTripleTargetDefThm struct{ entry *registry.ProofEntry }
+
+func (th relativeTripleTargetDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th relativeTripleTargetDefThm) DepName() string { return th.entry.Name }
+
+func (th relativeTripleTargetDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th relativeTripleTargetDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th relativeTripleTargetDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th relativeTripleTargetDefThm) At[Type0 TypePhantom](a, b Typed[ProjectionBundleOps[Type0]], c Typed[Fun3[Type0, Nat, Nat, Complex]]) Fact {
+	return th.Inst[Type0]().At(a, b, c)
 }
 
 type supportedDefThm struct{ entry *registry.ProofEntry }
@@ -766,7 +907,7 @@ func (th supportedDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th supportedDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], K Typed[Set[Type0]], a Typed[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Fun3[Type0, Nat, Nat, Complex]]]]) Fact {
+func (th supportedDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], K Typed[Set[Type0]], a Typed[RelativeTriple[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, K, a)
 }
 
@@ -786,7 +927,7 @@ func (th tripleDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th tripleDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], a Typed[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Fun3[Type0, Nat, Nat, Complex]]]]) Fact {
+func (th tripleDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], a Typed[RelativeTriple[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, a)
 }
 
@@ -802,7 +943,7 @@ func (th tripleInverseThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th tripleInverseThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], a Typed[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Fun3[Type0, Nat, Nat, Complex]]]]) Fact {
+func (th tripleInverseThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], a Typed[RelativeTriple[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, a)
 }
 
@@ -826,7 +967,7 @@ func (th tripleSumThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th tripleSumThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], a, b Typed[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Fun3[Type0, Nat, Nat, Complex]]]]) Fact {
+func (th tripleSumThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], a, b Typed[RelativeTriple[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, a, b)
 }
 
@@ -838,7 +979,7 @@ func (th tripleSumThm) Read(instance any) tripleSumReading {
 	return tripleSumReading{fact: Read(th.entry, instance)}
 }
 
-func (th tripleSumReading) At[Type0 TypePhantom](b Typed[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Fun3[Type0, Nat, Nat, Complex]]]]) Fact {
+func (th tripleSumReading) At[Type0 TypePhantom](b Typed[RelativeTriple[Type0]]) Fact {
 	return th.fact.At(b)
 }
 
@@ -878,7 +1019,7 @@ func (th degenerateDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th degenerateDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], a Typed[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Fun3[Type0, Nat, Nat, Complex]]]]) Fact {
+func (th degenerateDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], a Typed[RelativeTriple[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, a)
 }
 
@@ -898,7 +1039,7 @@ func (th externalTripleDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th externalTripleDefThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], a Typed[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Fun3[Type0, Nat, Nat, Complex]]]], b Typed[Prod[Prod[Nat, Fun3[Type1, Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Type1, Nat, Nat, Complex]], Fun3[Type1, Nat, Nat, Complex]]]]) Fact {
+func (th externalTripleDefThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], a Typed[RelativeTriple[Type0]], b Typed[RelativeTriple[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, S, a, b)
 }
 
@@ -918,7 +1059,7 @@ func (th inverseTripleDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th inverseTripleDefThm) At[Type0 TypePhantom](a Typed[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Fun3[Type0, Nat, Nat, Complex]]]]) Fact {
+func (th inverseTripleDefThm) At[Type0 TypePhantom](a Typed[RelativeTriple[Type0]]) Fact {
 	return th.Inst[Type0]().At(a)
 }
 
@@ -936,7 +1077,7 @@ func (th sumDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th sumDefThm) At[Type0 TypePhantom](a, b Typed[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Fun3[Type0, Nat, Nat, Complex]]]]) Fact {
+func (th sumDefThm) At[Type0 TypePhantom](a, b Typed[RelativeTriple[Type0]]) Fact {
 	return th.Inst[Type0]().At(a, b)
 }
 

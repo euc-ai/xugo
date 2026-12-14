@@ -234,7 +234,11 @@ var GodementExactIffTermOnto = godementExactIffTermOntoThm{family.Add(registry.P
 							"its active coordinate is a section of degree n",
 							"θ(n) ∈ «godementTerm»(n, U).carrier",
 							By(input[1], coordinates[0]))
-						pads := d.Simplified(input[0], Fwd(GodementComplexDef), Fwd(chain_complex.ComplexDifferentialDef))
+						pads := d.Simplified(
+							input[0],
+							Fwd(GodementComplexDef),
+							Fwd(cochain_complex.SupportedComplexDef),
+							Fwd(chain_complex.ComplexDifferentialDef))
 						evaluated := d.Have(
 							"the two padded sections agree in their active coordinate",
 							"«pad»(U, n + 1, s)(n + 1) = «pad»(U, n + 1, «godementDifferential»(n, U, θ(n)))(n + 1)",
@@ -302,6 +306,7 @@ var GodementExactIffTermOnto = godementExactIffTermOntoThm{family.Add(registry.P
 						kill := d.Simplified(
 							data[1],
 							Fwd(GodementComplexDef),
+							Fwd(cochain_complex.SupportedComplexDef),
 							Fwd(chain_complex.ComplexDifferentialDef),
 							Fwd(chain_complex.ComplexZeroDef))
 						evaluated := d.Have(

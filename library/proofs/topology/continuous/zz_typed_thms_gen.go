@@ -301,6 +301,37 @@ func (th compactHausdorffHomeomorphismThm) Read[S interface {
 	return compactHausdorffHomeomorphismReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
+type compactLocallyInjectiveNeighbourhoodThm struct{ entry *registry.ProofEntry }
+
+func (th compactLocallyInjectiveNeighbourhoodThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th compactLocallyInjectiveNeighbourhoodThm) DepName() string { return th.entry.Name }
+
+func (th compactLocallyInjectiveNeighbourhoodThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th compactLocallyInjectiveNeighbourhoodThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th compactLocallyInjectiveNeighbourhoodThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], K Typed[Set[Type0]], f Typed[Fun[Type0, Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, S, K, f)
+}
+
+type compactLocallyInjectiveNeighbourhoodReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th compactLocallyInjectiveNeighbourhoodReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th compactLocallyInjectiveNeighbourhoodThm) Read[S interface {
+	proof.StructurePhantom
+	topological_space.IsTopologyStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) compactLocallyInjectiveNeighbourhoodReading[Car0] {
+	return compactLocallyInjectiveNeighbourhoodReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th compactLocallyInjectiveNeighbourhoodReading[Car0]) At[Type0, Type1 TypePhantom](S Typed[Set[Set[Type1]]], K Typed[Set[Type0]], f Typed[Fun[Type0, Type1]]) Fact {
+	return th.fact.At(S, K, f)
+}
+
 type composeThm struct{ entry *registry.ProofEntry }
 
 func (th composeThm) Entry() *registry.ProofEntry { return th.entry }

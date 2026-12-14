@@ -105,6 +105,8 @@ var SplitCoefficientAcyclicity = splitCoefficientAcyclicityThm{family.Add(regist
 				backward,
 				section,
 				vanishing,
-				cochain_complex.RetractAcyclic.Read(source).At(P, fMap, gMap, n)))
+				a.Unfolded(
+					cochain_complex.RetractAcyclic.Read(source).At(P, fMap, gMap, n),
+					cochain_complex.CochainExactAtDef)))
 	}),
 })}

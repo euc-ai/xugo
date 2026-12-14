@@ -87,6 +87,22 @@ func (th constantSumCardinalityMultipleReading) At[Type0 TypePhantom](M Typed[Mo
 	return th.fact.At(M, x)
 }
 
+type degreeZeroCombinationsSubmoduleThm struct{ entry *registry.ProofEntry }
+
+func (th degreeZeroCombinationsSubmoduleThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th degreeZeroCombinationsSubmoduleThm) DepName() string { return th.entry.Name }
+
+func (th degreeZeroCombinationsSubmoduleThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th degreeZeroCombinationsSubmoduleThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th degreeZeroCombinationsSubmoduleThm) At[Type0 TypePhantom](T Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(T)
+}
+
 type degreeZeroSubmoduleThm struct{ entry *registry.ProofEntry }
 
 func (th degreeZeroSubmoduleThm) Entry() *registry.ProofEntry { return th.entry }
@@ -635,6 +651,34 @@ func (th nonzeroScalarInjectiveThm) Read(instance any) nonzeroScalarInjectiveRea
 
 func (th nonzeroScalarInjectiveReading) At[Type0 TypePhantom](M Typed[ModuleOps[Int, Type0]], c Typed[Int]) Fact {
 	return th.fact.At(M, c)
+}
+
+type pointDifferenceDegreeZeroThm struct{ entry *registry.ProofEntry }
+
+func (th pointDifferenceDegreeZeroThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th pointDifferenceDegreeZeroThm) DepName() string { return th.entry.Name }
+
+func (th pointDifferenceDegreeZeroThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th pointDifferenceDegreeZeroThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th pointDifferenceDegreeZeroThm) At[Type0 TypePhantom](T Typed[Set[Type0]], b, p Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(T, b, p)
+}
+
+type pointDifferenceDegreeZeroReading struct{ fact Fact }
+
+func (th pointDifferenceDegreeZeroReading) AsFact() Fact { return th.fact }
+
+func (th pointDifferenceDegreeZeroThm) Read(instance any) pointDifferenceDegreeZeroReading {
+	return pointDifferenceDegreeZeroReading{fact: Read(th.entry, instance)}
+}
+
+func (th pointDifferenceDegreeZeroReading) At[Type0 TypePhantom](p *Member[Type0, on.Any]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(p), p)
 }
 
 type scaledLatticeMembershipThm struct{ entry *registry.ProofEntry }

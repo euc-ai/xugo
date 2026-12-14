@@ -5,6 +5,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_dimension"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
+	"github.com/euc-ai/xugo/library/proofs/complex/complex_matrix"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_topology"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_div_mod"
 	"github.com/euc-ai/xugo/library/proofs/real/real_topology"
@@ -12,13 +13,12 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/topology/continuous"
 	"github.com/euc-ai/xugo/library/proofs/topology/product_topology"
 	"github.com/euc-ai/xugo/library/proofs/topology/topological_space"
-	"github.com/euc-ai/xugo/library/proofs/vector/determinant"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
 var TrivialBundle = trivialBundleThm{family.Add(registry.ProofEntry{
 	Name: "TrivialBundle",
-	Key:  "prop_a842e4983f01a65",
+	Key:  "prop_ed1e572410e46612",
 	Deps: []registry.EntryLike{
 		continuous.Constant,
 		continuous.Eq,
@@ -38,14 +38,14 @@ var TrivialBundle = trivialBundleThm{family.Add(registry.ProofEntry{
 
 var IsomorphismEquivalence = isomorphismEquivalenceThm{family.Add(registry.ProofEntry{
 	Name: "IsomorphismEquivalence",
-	Key:  "prop_90a06157f4daeaf9",
+	Key:  "prop_fea6dfbcc09a9332",
 	Deps: []registry.EntryLike{
 		complex_topology.ContinuousComplexSum,
 		complex_topology.ContinuousComplexMul,
 		finite_sum.ModuleSumSwap,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀T:set(set(A)). ∀P Q R:prod(num, A → num → num → complex).",
+		Binders: "∀T:set(set(A)). ∀P Q R:projection_bundle_ops(A).",
 		Hypotheses: []string{
 			"continuous_projection_bundle(T, P)",
 			"continuous_projection_bundle(T, Q)",
@@ -64,7 +64,7 @@ var IsomorphismEquivalence = isomorphismEquivalenceThm{family.Add(registry.Proof
 
 var SumBundle = sumBundleThm{family.Add(registry.ProofEntry{
 	Name: "SumBundle",
-	Key:  "prop_a4b1167d678a0e6",
+	Key:  "prop_72a8b0c9d6b0456f",
 	Deps: []registry.EntryLike{
 		continuous.Constant,
 		continuous.Eq,
@@ -72,19 +72,19 @@ var SumBundle = sumBundleThm{family.Add(registry.ProofEntry{
 		finite_sum.ModuleSumImage,
 	},
 	Build: family.Card(Statement{
-		Binders:    "∀T:set(set(A)). ∀P Q:prod(num, A → num → num → complex).",
+		Binders:    "∀T:set(set(A)). ∀P Q:projection_bundle_ops(A).",
 		Hypotheses: []string{"continuous_projection_bundle(T, P)", "continuous_projection_bundle(T, Q)"},
 		Conclusion: "continuous_projection_bundle(T, projection_sum(P, Q))",
 	},
 		"The block diagonal projection is continuous, self-adjoint and idempotent. Each entry is an "+
 			"entry of P, a shifted entry of Q or zero (continuous.Constant, continuous.Eq). The sum over "+
-			"k < fst(P) + fst(Q) splits at fst(P) (finite_sum.ModuleSumDisjointUnion), its upper part "+
+			"k < P.size + Q.size splits at P.size (finite_sum.ModuleSumDisjointUnion), its upper part "+
 			"read down by the shift (finite_sum.ModuleSumImage); the off-diagonal blocks contribute zero."),
 })}
 
 var TensorBundle = tensorBundleThm{family.Add(registry.ProofEntry{
 	Name: "TensorBundle",
-	Key:  "prop_d5a9727ed989a1da",
+	Key:  "prop_8266ecd44e2721d1",
 	Deps: []registry.EntryLike{
 		complex_topology.ContinuousComplexMul,
 		continuous.Constant,
@@ -96,28 +96,28 @@ var TensorBundle = tensorBundleThm{family.Add(registry.ProofEntry{
 		complex_field.ConjMul,
 	},
 	Build: family.Card(Statement{
-		Binders:    "∀T:set(set(A)). ∀P Q:prod(num, A → num → num → complex).",
+		Binders:    "∀T:set(set(A)). ∀P Q:projection_bundle_ops(A).",
 		Hypotheses: []string{"continuous_projection_bundle(T, P)", "continuous_projection_bundle(T, Q)"},
 		Conclusion: "continuous_projection_bundle(T, projection_tensor(P, Q))",
 	},
 		"Finite double sums give idempotence of the Kronecker projection; zero ambient "+
 			"dimension gives the zero projection. An entry is a product of an entry of P "+
-			"and one of Q (ContinuousComplexMul). The index k below fst(P)·fst(Q) is the "+
-			"pair (div(k, fst(Q)), rem(k, fst(Q))), a bijection onto the product of the "+
+			"and one of Q (ContinuousComplexMul). The index k below P.size·Q.size is the "+
+			"pair (div(k, Q.size), rem(k, Q.size)), a bijection onto the product of the "+
 			"two ranges (Division, DivMultAdd, ModMultAdd), so the sum over k is the "+
 			"double sum (finite_sum.ModuleSumImage, finite_sum.ModuleSumCross) and factors."),
 })}
 
 var SumIsomorphism = sumIsomorphismThm{family.Add(registry.ProofEntry{
 	Name: "SumIsomorphism",
-	Key:  "prop_1b79b2bda6b5d4d2",
+	Key:  "prop_f61e65fdaccdf695",
 	Deps: []registry.EntryLike{
 		SumBundle,
 		finite_sum.ModuleSumDisjointUnion,
 		finite_sum.ModuleSumImage,
 	},
 	Build: family.Card(Statement{
-		Binders:    "∀T:set(set(A)). ∀P Q R S:prod(num, A → num → num → complex).",
+		Binders:    "∀T:set(set(A)). ∀P Q R S:projection_bundle_ops(A).",
 		Hypotheses: []string{"projection_isomorphic(T, P, Q)", "projection_isomorphic(T, R, S)"},
 		Conclusion: "projection_isomorphic(T, projection_sum(P, R), projection_sum(Q, S))",
 	},
@@ -127,7 +127,7 @@ var SumIsomorphism = sumIsomorphismThm{family.Add(registry.ProofEntry{
 
 var TensorIsomorphism = tensorIsomorphismThm{family.Add(registry.ProofEntry{
 	Name: "TensorIsomorphism",
-	Key:  "prop_e8a43caa160d6224",
+	Key:  "prop_29445dad565063a9",
 	Deps: []registry.EntryLike{
 		TensorBundle,
 		complex_topology.ContinuousComplexMul,
@@ -135,7 +135,7 @@ var TensorIsomorphism = tensorIsomorphismThm{family.Add(registry.ProofEntry{
 		finite_sum.ModuleSumImage,
 	},
 	Build: family.Card(Statement{
-		Binders:    "∀T:set(set(A)). ∀P Q R S:prod(num, A → num → num → complex).",
+		Binders:    "∀T:set(set(A)). ∀P Q R S:projection_bundle_ops(A).",
 		Hypotheses: []string{"projection_isomorphic(T, P, Q)", "projection_isomorphic(T, R, S)"},
 		Conclusion: "projection_isomorphic(T, projection_tensor(P, R), projection_tensor(Q, S))",
 	},
@@ -146,10 +146,10 @@ var TensorIsomorphism = tensorIsomorphismThm{family.Add(registry.ProofEntry{
 
 var PullbackBundle = pullbackBundleThm{family.Add(registry.ProofEntry{
 	Name: "PullbackBundle",
-	Key:  "prop_b081fe3f70dd2c6c",
+	Key:  "prop_afb839ae8c16ebc8",
 	Deps: []registry.EntryLike{continuous.Compose, continuous.Eq, continuous.MapsInto},
 	Build: family.Card(Statement{
-		Binders: "∀T:set(set(A)). ∀S:set(set(B)). ∀f:(A → B). ∀P:prod(num, B → num → num → complex).",
+		Binders: "∀T:set(set(A)). ∀S:set(set(B)). ∀f:(A → B). ∀P:projection_bundle_ops(B).",
 		Hypotheses: []string{
 			"is_topology(T)",
 			"continuous_map(T, S, f)",
@@ -166,7 +166,7 @@ var PullbackBundle = pullbackBundleThm{family.Add(registry.ProofEntry{
 // number at most the ambient dimension.
 var RankTrace = rankTraceThm{family.Add(registry.ProofEntry{
 	Name: "RankTrace",
-	Key:  "prop_63bb63206eda843b",
+	Key:  "prop_3bd7e29cfc50dda",
 	Deps: []registry.EntryLike{
 		module_dimension.IdempotentTraceIsRank,
 		module_dimension.TraceFromBasis,
@@ -174,24 +174,24 @@ var RankTrace = rankTraceThm{family.Add(registry.ProofEntry{
 		module_dimension.DimBasis,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀P:prod(num, A → num → num → complex). ∀x:A.",
+		Binders: "∀P:projection_bundle_ops(A). ∀x:A.",
 		Hypotheses: []string{
 			"∀i j:num. " +
-				"    i < fst(P) ∧ j < fst(P) ⇒ " +
+				"    i < P.size ∧ j < P.size ⇒ " +
 				"    module_sum(complex_add, " +
 				"        complex_of_real(&0), " +
-				"        {k:num | k < fst(P)}, " +
-				"        λk:num. snd(P)(x, i, k) * snd(P)(x, k, j)) = " +
-				"    snd(P)(x, i, j)",
+				"        {k:num | k < P.size}, " +
+				"        λk:num. P.projection(x, i, k) * P.projection(x, k, j)) = " +
+				"    P.projection(x, i, j)",
 		},
-		Conclusion: "projection_rank(P, x) ≤ fst(P) ∧ " +
-			"Σ_{i<fst(P)} re(snd(P, x, i, i)) = &(projection_rank(P, x))",
+		Conclusion: "projection_rank(P, x) ≤ P.size ∧ " +
+			"Σ_{i<P.size} re(P.projection(x, i, i)) = &(projection_rank(P, x))",
 	},
-		"At x the matrix is an idempotent endomorphism of the coordinate space ℂ^fst(P). "+
-			"Its trace, read in the coordinate basis (TraceFromBasis), is the dimension of "+
-			"its image (IdempotentTraceIsRank), at most fst(P), the dimension of ℂ^fst(P) by "+
-			"its coordinate basis (SubmoduleDim, DimBasis); the trace is that whole number, "+
-			"so its real part is too, and the choice in projection_rank picks it."),
+		"At x the matrix is an idempotent endomorphism of the coordinate space ℂ^(P.size). "+
+			"Its trace, read in the coordinate basis (TraceFromBasis), is the dimension of its "+
+			"image (IdempotentTraceIsRank), at most P.size, the dimension of ℂ^(P.size) by its "+
+			"coordinate basis (SubmoduleDim, DimBasis); the trace is that whole number, so its "+
+			"real part is too, and the choice in projection_rank picks it."),
 	Reading: "Only the idempotence of the matrix at x is read: neither continuity, nor " +
 		"the Hermitian symmetry, nor any other point. A projection bundle at a point of " +
 		"its base meets it, and so does a smooth one. It makes projection_rank the " +
@@ -202,7 +202,7 @@ var RankTrace = rankTraceThm{family.Add(registry.ProofEntry{
 // isomorphic exactly when their ranks agree.
 var PointIsomorphicIffRank = pointIsomorphicIffRankThm{family.Add(registry.ProofEntry{
 	Name: "PointIsomorphicIffRank",
-	Key:  "prop_3a57a05464396681",
+	Key:  "prop_a929242a32381888",
 	Deps: []registry.EntryLike{
 		RankTrace,
 		finite_sum.ModuleSumSwap,
@@ -214,7 +214,7 @@ var PointIsomorphicIffRank = pointIsomorphicIffRankThm{family.Add(registry.Proof
 		continuous.Eq,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀T:set(set(A)). ∀x:A. ∀P Q:prod(num, A → num → num → complex).",
+		Binders: "∀T:set(set(A)). ∀x:A. ∀P Q:projection_bundle_ops(A).",
 		Hypotheses: []string{
 			"⋃T = {x}",
 			"continuous_projection_bundle(T, P)",
@@ -239,32 +239,36 @@ var PointIsomorphicIffRank = pointIsomorphicIffRankThm{family.Add(registry.Proof
 // dimension that are uniformly within distance one are isomorphic.
 var ProjectionsCloseIsomorphic = projectionsCloseIsomorphicThm{family.Add(registry.ProofEntry{
 	Name: "ProjectionsCloseIsomorphic",
-	Key:  "prop_75a90d0df175ce0f",
+	Key:  "prop_9f5e4f8fd996eb6b",
 	Deps: []registry.EntryLike{
+		complex_matrix.HermitianPositiveInverse,
 		complex_topology.ContinuousComplexSum,
 		complex_topology.ContinuousComplexMul,
+		complex_topology.ContinuousAtConj,
+		complex_topology.ContinuousOnIffMap,
+		continuous.Compose,
 		finite_sum.ModuleSumSwap,
 		complex_topology.ContinuousComplexInv,
 		complex_topology.ContinuousComplexProduct,
-		determinant.AdjugateIdentity,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀T:set(set(A)). ∀P Q:prod(num, A → num → num → complex).",
+		Binders: "∀T:set(set(A)). ∀P Q:projection_bundle_ops(A).",
 		Hypotheses: []string{
 			"continuous_projection_bundle(T, P)",
 			"continuous_projection_bundle(T, Q)",
-			"fst(Q) = fst(P)",
-			"∀x:A. x ∈ ⋃T ⇒ Σ_{i<fst(P)} Σ_{j<fst(P)} |snd(P, x, i, j) - snd(Q, x, i, j)| ^ 2 < &1",
+			"Q.size = P.size",
+			"∀x:A. x ∈ ⋃T ⇒ Σ_{i<P.size} Σ_{j<P.size} |P.projection(x, i, j) - Q.projection(x, i, j)| ^ 2 < &1",
 		},
 		Conclusion: "projection_isomorphic(T, P, Q)",
 	},
-		"The bound on the sum of squares bounds the operator norm of P(x) − Q(x) below one. Then "+
-			"W = QP + (1 − Q)(1 − P) is invertible, its inverse continuous in x through the adjugate, "+
-			"and WP = QW. U = QP is a map from P to Q, V = PW⁻¹ one back, with VU = P and UV = Q on "+
-			"⋃T; their entries are continuous (ContinuousComplexSum, ContinuousComplexMul). The "+
-			"operator norm is at most the Hilbert–Schmidt norm by Cauchy–Schwarz, and W*W = 1 − (P − "+
-			"Q)², so W is invertible; its inverse is the adjugate over a nowhere-zero determinant "+
-			"(AdjugateIdentity, ContinuousComplexProduct, ContinuousComplexInv)."),
+		"The bound on the sum of squares bounds the operator norm of P(x) − Q(x) below one by "+
+			"Cauchy–Schwarz. Then W = QP + (I − Q)(I − P) satisfies WP = QW and H = W*W = I − (P − "+
+			"Q)² is strictly positive definite Hermitian. HermitianPositiveInverse gives det(H) ≠ "+
+			"0 and the cofactor inverse H⁻¹, whose entries are rational in the continuous entries "+
+			"of H and det(H)⁻¹ (ContinuousComplexSum, ContinuousComplexMul, "+
+			"ContinuousComplexProduct, ContinuousComplexInv, ContinuousAtConj, ContinuousOnIffMap, "+
+			"continuous.Compose). Hence W⁻¹ = H⁻¹W* is a continuous left and right inverse of W; U "+
+			"= QP and V = PW⁻¹ satisfy VU = P and UV = Q on ⋃T (ModuleSumSwap)."),
 	Reading: "The sum of squares is the Hilbert–Schmidt norm, which dominates the " +
 		"operator norm; any bound below one serves. Equal ambient dimension makes the " +
 		"difference a square matrix; the conclusion also forces the two ranks to agree.",
@@ -272,7 +276,7 @@ var ProjectionsCloseIsomorphic = projectionsCloseIsomorphicThm{family.Add(regist
 
 var HomotopicPullbacks = homotopicPullbacksThm{family.Add(registry.ProofEntry{
 	Name: "HomotopicPullbacks",
-	Key:  "prop_3d5ad0c87b25b6a9",
+	Key:  "prop_f969ecfaf56fdb4a",
 	Deps: []registry.EntryLike{
 		ProjectionsCloseIsomorphic,
 		PullbackBundle,
@@ -284,7 +288,7 @@ var HomotopicPullbacks = homotopicPullbacksThm{family.Add(registry.ProofEntry{
 		real_topology.ClosedIntervalCompact,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀T:set(set(A)). ∀S:set(set(B)). ∀f g:(A → B). ∀P:prod(num, B → num → num → complex).",
+		Binders: "∀T:set(set(A)). ∀S:set(set(B)). ∀f g:(A → B). ∀P:projection_bundle_ops(B).",
 		Hypotheses: []string{
 			"is_topology(T)",
 			"compact_in(T, ⋃T)",
@@ -303,7 +307,7 @@ var HomotopicPullbacks = homotopicPullbacksThm{family.Add(registry.ProofEntry{
 
 var TotalSpaceLocallyCompact = totalSpaceLocallyCompactThm{family.Add(registry.ProofEntry{
 	Name: "TotalSpaceLocallyCompact",
-	Key:  "prop_65f44bda1d9f96e0",
+	Key:  "prop_6d70a4e1941e1e",
 	Deps: []registry.EntryLike{
 		product_topology.LocallyCompactProduct,
 		complex_topology.CoordinateLocallyCompact,
@@ -320,7 +324,7 @@ var TotalSpaceLocallyCompact = totalSpaceLocallyCompactThm{family.Add(registry.P
 		complex_topology.ComplexHausdorff,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀T:set(set(A)). ∀P:prod(num, A → num → num → complex).",
+		Binders: "∀T:set(set(A)). ∀P:projection_bundle_ops(A).",
 		Hypotheses: []string{
 			"continuous_projection_bundle(T, P)",
 			"locally_compact_space(T)",
@@ -330,10 +334,11 @@ var TotalSpaceLocallyCompact = totalSpaceLocallyCompactThm{family.Add(registry.P
 			"locally_compact_space(projection_total_topology(T, P)) ∧ " +
 			"hausdorff(projection_total_topology(T, P))",
 	},
-		"The image of a continuous projection is a closed subspace of the base times finite complex "+
-			"coordinates. Its equations P(x)v = v compare continuous functions of (x, v) (FstContinuous, "+
-			"SndContinuous, IndexedProjectionContinuous, ContinuousComplexSum, ContinuousComplexMul) in the "+
-			"Hausdorff plane, so they cut a closed set (HausdorffIffDiagonalClosed). T × ℂ^fst(P) is locally "+
-			"compact and Hausdorff (LocallyCompactProduct, CoordinateLocallyCompact, HausdorffProduct), and "+
-			"so is a closed subspace of it (LocallyCompactClosedSubtopology, HausdorffSubtopology)."),
+		"The image of a continuous projection is a closed subspace of the base times finite "+
+			"complex coordinates. Its equations P(x)v = v compare continuous functions of (x, v) "+
+			"(FstContinuous, SndContinuous, IndexedProjectionContinuous, ContinuousComplexSum, "+
+			"ContinuousComplexMul) in the Hausdorff plane, so they cut a closed set "+
+			"(HausdorffIffDiagonalClosed). T × ℂ^(P.size) is locally compact and Hausdorff "+
+			"(LocallyCompactProduct, CoordinateLocallyCompact, HausdorffProduct), and so is a "+
+			"closed subspace of it (LocallyCompactClosedSubtopology, HausdorffSubtopology)."),
 })}

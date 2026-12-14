@@ -1089,30 +1089,6 @@ func (th rationalPointsOfWeierstrassReading[Car0]) At[Type0 TypePhantom](k Typed
 	return th.fact.At(k, x, y, a, b)
 }
 
-type smoothWeierstrassDatumThm struct{ entry *registry.ProofEntry }
-
-func (th smoothWeierstrassDatumThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th smoothWeierstrassDatumThm) DepName() string { return th.entry.Name }
-
-func (th smoothWeierstrassDatumThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th smoothWeierstrassDatumThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th smoothWeierstrassDatumThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], k Typed[Set[Type0]], x, y, a, b Typed[Type0]) Fact {
-	return th.Inst[Type0]().At(F, k, x, y, a, b)
-}
-
-type smoothWeierstrassDatumReading struct{ fact Fact }
-
-func (th smoothWeierstrassDatumReading) AsFact() Fact { return th.fact }
-
-func (th smoothWeierstrassDatumThm) Read(instance any) smoothWeierstrassDatumReading {
-	return smoothWeierstrassDatumReading{fact: Read(th.entry, instance)}
-}
-
 type smoothWeierstrassDefThm struct{ entry *registry.ProofEntry }
 
 func (th smoothWeierstrassDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -2118,37 +2094,6 @@ func (th weierstrassRingInUniverseThm) Inst(bindA, bindD TypeBinding) Fact {
 
 func (th weierstrassRingInUniverseThm) At[Type0, Type1 TypePhantom](k Typed[RingOps[Type0]], x, y, s, u Typed[Set[Prod[Nat, Type1]]], a, b Typed[Type0]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindD[Type1]()).At(k, x, y, s, u, a, b)
-}
-
-type weierstrassSmoothProjectiveCurveThm struct{ entry *registry.ProofEntry }
-
-func (th weierstrassSmoothProjectiveCurveThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th weierstrassSmoothProjectiveCurveThm) DepName() string { return th.entry.Name }
-
-func (th weierstrassSmoothProjectiveCurveThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th weierstrassSmoothProjectiveCurveThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th weierstrassSmoothProjectiveCurveThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k Typed[Set[Type0]], a, b Typed[Type0]) Fact {
-	return th.Inst[Type0]().At(M, k, a, b)
-}
-
-type weierstrassSmoothProjectiveCurveReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th weierstrassSmoothProjectiveCurveReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th weierstrassSmoothProjectiveCurveThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) weierstrassSmoothProjectiveCurveReading[Car0] {
-	return weierstrassSmoothProjectiveCurveReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th weierstrassSmoothProjectiveCurveReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], a, b Typed[Type0]) Fact {
-	return th.fact.At(k, a, b)
 }
 
 type weierstrassSubfieldThm struct{ entry *registry.ProofEntry }

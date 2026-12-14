@@ -9,6 +9,7 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/cochain_complex"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -90,6 +91,81 @@ var SheafComplexDifferentialMap = sheafComplexDifferentialMapThm{family.Add(regi
 			"    r(j + 1), " +
 			"    λW:A. E(W).d(j))",
 	}),
+})}
+
+// SheafComplexRestrictionCochainMap combines the term restrictions of a
+// sheaf of cochain complexes into the restriction map of its sections.
+var SheafComplexRestrictionCochainMap = sheafComplexRestrictionCochainMapThm{family.Add(registry.ProofEntry{
+	Name: "SheafComplexRestrictionCochainMap",
+	Key:  "prop_d1f06dd801d39dc",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:ring_ops(B). " +
+			"∀C:category_ops(A, M). " +
+			"∀J:(A → set(set(M))). " +
+			"∀E:(A → complex_ops(B, H)). " +
+			"∀r:(num → M → H → H). " +
+			"∀g:M.",
+		Hypotheses: []string{
+			"site_sheaf_complex(R, C, J, E, r)",
+			"g ∈ C.morphisms",
+		},
+		Conclusion: "cochain_map(R, E(C.target(g)), E(C.source(g)), λj:num. r(j, g))",
+	},
+		func(
+			b *Argument,
+			R *Expr[RingOps[B]], C *Expr[CategoryOps[A, M]], J *Arrow2[A, Set[M], Bool],
+			E *Arrow[A, ComplexOps[B, H]], r *Expr[Fun3[Nat, M, H, H]], g *Expr[M], complex, arrow Fact,
+		) {
+			U, V := b.TermAs[A]("C.target(g)"), b.TermAs[A]("C.source(g)")
+			homs := b.Have(
+				"every term restriction is linear",
+				"∀n:num. "+
+					"    module_homomorphism(R, «complexTerm»(n, C.target(g)), «complexTerm»(n, C.source(g)), r(n, g))",
+				Derive(func(d *Argument) {
+					n := d.FixAs[Nat]("n")
+					term := d.Have(
+						"the term is a sheaf of modules",
+						"module_site_sheaf(R, C, J, «complexTerm»(n), r(n))",
+						By(SheafComplexTermSheaf.Read(complex).AsFact().At(n)))
+					presheaf := d.Have(
+						"the term sheaf is a module presheaf",
+						"module_site_presheaf(R, C, «complexTerm»(n), r(n))",
+						By(ModuleSheafPresheaf.Read(term)))
+					d.Show(
+						"the term is a presheaf, so restriction is linear",
+						By(arrow, ModulePresheafLinear.Read(presheaf).AsFact().At(g)))
+				}))
+			squares := b.Have(
+				"the restrictions commute with the differentials",
+				Statement{
+					Binders:    "∀n:num. ∀u:H.",
+					Hypotheses: []string{"u ∈ E(C.target(g)).terms(n)"},
+					Conclusion: "r(n + 1, g, E(C.target(g)).d(n, u)) = E(C.source(g)).d(n, r(n, g, u))",
+				},
+				Derive(func(d *Argument) {
+					n := d.FixAs[Nat]("n")
+					u := d.FixAs[H]("u")
+					supported := d.Assume()
+					section := d.Have(
+						"the vector is a section of the term sheaf",
+						"u ∈ «complexTerm»(n, C.target(g)).carrier",
+						By(supported, chain_complex.ComplexModuleDef.At(E.Apply(U), n), module_record.ModCarrierDef))
+					diff := d.Have(
+						"the differential is a map of term sheaves",
+						"site_sheaf_map(R, C, «complexTerm»(n), r(n), «complexTerm»(n + 1), r(n + 1), λW:A. E(W).d(n))",
+						By(SheafComplexDifferentialMap.Read(complex).AsFact().At(n)))
+					d.Show(
+						"the differential is a map of sheaves",
+						By(arrow, section, SheafMapNatural.Read(diff).AsFact().At(g, u)))
+				}))
+			b.Show(
+				"the linear term restrictions form the cochain map",
+				By(
+					homs,
+					squares,
+					cochain_complex.CochainMapDef.At(
+						R, E.Apply(U), E.Apply(V), b.TermAs[Fun2[Nat, H, H]]("λj:num. r(j, g)"))))
+		}),
 })}
 
 // SiteSheafComplexMapDef — `site_sheaf_complex_map(R, C, E, r, E', r', e)`:
@@ -279,4 +355,58 @@ var ResolutionLocallyExact = resolutionLocallyExactThm{family.Add(registry.Proof
 			"    S ∈ J(W) ∧ " +
 			"    (∀f:M. f ∈ S ⇒ ∃v:H. v ∈ E(C.source(f)).terms(j) ∧ E(C.source(f)).d(j, v) = r(j + 1, f, s))",
 	}),
+})}
+
+// SiteLocallyExactDef — `site_locally_exact(C, J, E, r)`: the sheaf of cochain
+// complexes E, with restrictions r, is exact locally in positive degrees.
+var SiteLocallyExactDef = siteLocallyExactDefThm{family.Define(registry.DefEntry{
+	Name:  "SiteLocallyExactDef",
+	Key:   "prop_669f5010a9a3cb3d",
+	Const: "site_locally_exact",
+	Type: "category_ops(A, M) → " +
+		"(A → set(set(M))) → " +
+		"(A → complex_ops(B, H)) → " +
+		"(num → M → H → H) → " +
+		"bool",
+	Equations: []string{
+		"∀C:category_ops(A, M). ∀J:(A → set(set(M))). ∀E:(A → complex_ops(B, H)). ∀r:(num → M → H → H). " +
+			"    site_locally_exact(C, J, E, r) ⇔ " +
+			"    (∀j:num. ∀W:A. ∀s:H. " +
+			"        W ∈ C.objects ∧ s ∈ cocycles(E(W), j + 1) ⇒ " +
+			"        ∃S:set(M). " +
+			"            S ∈ J(W) ∧ " +
+			"            (∀f:M. " +
+			"                f ∈ S ⇒ " +
+			"                ∃v:H. v ∈ E(C.source(f)).terms(j) ∧ E(C.source(f)).d(j, v) = r(j + 1, f, s)))",
+	},
+	Reading: "Every cocycle of positive degree over an object W is a coboundary on the " +
+		"members of a covering family of W, which may depend on the cocycle: the third clause of a " +
+		"resolution. Nothing asks E to be a sheaf, nor the complexes to be exact over any one object.",
+})}
+
+// SiteResolutionLocallyExact — a resolution is a sheaf of cochain complexes,
+// with the augmentation an isomorphism onto the 0-cocycles, that is exact
+// locally in positive degrees: the third clause of the definition is
+// site_locally_exact.
+var SiteResolutionLocallyExact = siteResolutionLocallyExactThm{family.Add(registry.ProofEntry{
+	Name: "SiteResolutionLocallyExact",
+	Key:  "prop_b027874a2230b9f7",
+	Build: family.Theorem("∀R:ring_ops(B). "+
+		"∀C:category_ops(A, M). "+
+		"∀J:(A → set(set(M))). "+
+		"∀F:(A → module_ops(B, D)). "+
+		"∀res:(M → D → D). "+
+		"∀E:(A → complex_ops(B, H)). "+
+		"∀r:(num → M → H → H). "+
+		"∀ε:(A → D → H). "+
+		"    site_resolution(R, C, J, F, res, E, r, ε) ⇔ "+
+		"    site_sheaf_complex(R, C, J, E, r) ∧ "+
+		"    site_sheaf_isomorphism(R, C, F, res, «resCycles»(0), r(0), ε) ∧ "+
+		"    site_locally_exact(C, J, E, r)",
+		func(a *Argument) {
+			a.Show(
+				"the third clause of a resolution is the unfolded predicate",
+				Simp(Fwd(SiteResolutionDef), Fwd(SiteLocallyExactDef)),
+				Basic())
+		}),
 })}

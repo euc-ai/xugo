@@ -2111,7 +2111,7 @@ var CoconnectingNaturality = coconnectingNaturalityThm{family.Add(registry.Proof
 // p(Z⁰(Q)).
 var CohomologyOneCokernel = cohomologyOneCokernelThm{family.Add(registry.ProofEntry{
 	Name: "CohomologyOneCokernel",
-	Key:  "prop_f0ef4de4ad0db4bd",
+	Key:  "prop_91755304d1e259a6",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:ring_ops(A). " +
 			"∀Q':complex_ops(A, B). " +
@@ -2121,7 +2121,7 @@ var CohomologyOneCokernel = cohomologyOneCokernelThm{family.Add(registry.ProofEn
 			"∀p:(num → C → D).",
 		Hypotheses: []string{
 			"short_exact_cochain_complexes(R, Q', Q, Q'', i, p)",
-			"cocycles(Q, 1) = coboundaries(Q, 1)",
+			"cochain_exact_at(Q, 1)",
 		},
 		Conclusion: "module_isomorphic(R, " +
 			"    quotient_module(«zeroCocycles», image(p(0), cocycles(Q, 0))), " +
@@ -2375,11 +2375,11 @@ var CohomologyOneCokernel = cohomologyOneCokernelThm{family.Add(registry.ProofEn
 // projection.
 var CoconnectingCokernel = coconnectingCokernelThm{family.Add(registry.ProofEntry{
 	Name: "CoconnectingCokernel",
-	Key:  "prop_b8b81222f53fe4b3",
+	Key:  "prop_b3362c74611c7d7",
 	Build: ShortExactCochainComplexes.Law(Statement{
 		Binders: "∀n:num.",
 		Hypotheses: []string{
-			"cocycles(Q, n + 1) = coboundaries(Q, n + 1)",
+			"cochain_exact_at(Q, n + 1)",
 		},
 		Conclusion: "module_isomorphic(R, " +
 			"    quotient_module(cohomology_module(Q'', n), " +

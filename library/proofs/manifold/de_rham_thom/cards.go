@@ -2,6 +2,7 @@ package de_rham_thom
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/manifold/compact_de_rham"
 	"github.com/euc-ai/xugo/library/proofs/manifold/differential_form"
 	"github.com/euc-ai/xugo/library/proofs/manifold/projection_geometry"
 	"github.com/euc-ai/xugo/library/proofs/manifold/smooth_manifold"
@@ -12,33 +13,26 @@ import (
 
 var ThomForm = thomFormThm{family.Add(registry.ProofEntry{
 	Name: "ThomForm",
-	Key:  "prop_84d62507196cad0a",
+	Key:  "prop_9f8ff8391951d33",
 	Deps: []registry.EntryLike{projection_geometry.FiberIntegralExistsUnique},
 	Build: family.Card(Statement{
-		Binders: "∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀r:num. " +
-			"∀P:prod(num, A → num → num → complex).",
+		Binders: "∀M:manifold_ops(A). ∀E:projection_bundle_ops(A). ∀r:num.",
 		Hypotheses: []string{
-			"smooth_projection_bundle(n, fst(P), T, 𝒜, snd(P))",
-			"∀x:A. x ∈ ⋃T ⇒ projection_rank(P, x) = r",
+			"smooth_projection_bundle(M, E)",
+			"∀x:A. x ∈ ⋃M.topology ⇒ projection_rank(E, x) = r",
 		},
-		Conclusion: "manifold_form_on⟨n + 2 * r⟩(projection_total_topology(T, P), " +
-			"    projection_total_atlas(n, r, T, 𝒜, P), " +
+		Conclusion: "manifold_form_on(projection_total_manifold(M, E, r), " +
 			"    2 * r, " +
-			"    projection_thom_form(n, r, T, 𝒜, P)) ∧ " +
-			"projection_fiber_proper(n, r, T, 𝒜, P, projection_thom_form(n, r, T, 𝒜, P)) ∧ " +
-			"manifold_exterior_derivative⟨n + 2 * r⟩(projection_total_topology(T, P), " +
-			"    projection_total_atlas(n, r, T, 𝒜, P), " +
+			"    projection_thom_form(M, E, r)) ∧ " +
+			"projection_fiber_proper(M, E, r, projection_thom_form(M, E, r)) ∧ " +
+			"manifold_exterior_derivative(projection_total_manifold(M, E, r), " +
 			"    2 * r, " +
-			"    projection_thom_form(n, r, T, 𝒜, P)) = " +
+			"    projection_thom_form(M, E, r)) = " +
 			"(λc:prod(set(prod(A, num → complex)), prod(A, num → complex) → num → real). " +
 			"λy:(num → real). " +
 			"λV:(num → num → real). " +
 			"    &0) ∧ " +
-			"projection_fiber_integral(n, r, T, 𝒜, P, 0, projection_thom_form(n, r, T, 𝒜, P)) = " +
-			"manifold_form_unit⟨n⟩(T, 𝒜)",
+			"projection_fiber_integral(M, E, r, 0, projection_thom_form(M, E, r)) = manifold_form_unit(M)",
 	},
 		"Choose normalized radial compact forms in local unitary frames. The relative de Rham "+
 			"gluing construction corrects their differences by compact fibre primitives and gives "+
@@ -47,88 +41,70 @@ var ThomForm = thomFormThm{family.Add(registry.ProofEntry{
 
 var ThomHomomorphism = thomHomomorphismThm{family.Add(registry.ProofEntry{
 	Name: "ThomHomomorphism",
-	Key:  "prop_4a6958b5f0d47435",
-	Deps: []registry.EntryLike{ThomForm},
+	Key:  "prop_9a889323229b8623",
+	Deps: []registry.EntryLike{
+		ThomForm,
+		compact_de_rham.Complex,
+		compact_de_rham.CompactCocyclesCoboundaries,
+	},
 	Build: family.Card(Statement{
-		Binders: "∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀r:num. " +
-			"∀P:prod(num, A → num → num → complex). " +
-			"∀k:num.",
+		Binders: "∀M:manifold_ops(A). ∀E:projection_bundle_ops(A). ∀r k:num.",
 		Hypotheses: []string{
-			"smooth_projection_bundle(n, fst(P), T, 𝒜, snd(P))",
-			"∀x:A. x ∈ ⋃T ⇒ projection_rank(P, x) = r",
+			"smooth_projection_bundle(M, E)",
+			"∀x:A. x ∈ ⋃M.topology ⇒ projection_rank(E, x) = r",
 		},
 		Conclusion: "module_homomorphism(real_ring, " +
-			"    compact_de_rham_module(n, T, 𝒜, k), " +
-			"    compact_de_rham_module(n + 2 * r, " +
-			"        projection_total_topology(T, P), " +
-			"        projection_total_atlas(n, r, T, 𝒜, P), " +
-			"        k + 2 * r), " +
-			"    compact_de_rham_thom(n, r, T, 𝒜, P, k))",
+			"    compact_de_rham_module(M, k), " +
+			"    compact_de_rham_module(projection_total_manifold(M, E, r), k + 2 * r), " +
+			"    compact_de_rham_thom(M, E, r, k))",
 	},
 		"The wedge has support in the fibre-proper Thom support over a compact base "+
-			"support. Closedness and Leibniz make the map descend through compact coboundaries."),
+			"support. Closedness and Leibniz make the map descend through compact coboundaries "+
+			"(compact_de_rham.Complex, compact_de_rham.CompactCocyclesCoboundaries)."),
 })}
 
 var FiberHomomorphism = fiberHomomorphismThm{family.Add(registry.ProofEntry{
 	Name: "FiberHomomorphism",
-	Key:  "prop_a24699e71423813e",
+	Key:  "prop_78e83276184e892f",
 	Deps: []registry.EntryLike{
 		projection_geometry.FiberIntegralCompact,
 		projection_geometry.FiberIntegralDifferential,
 		projection_geometry.FiberIntegralStokes,
+		compact_de_rham.Complex,
+		compact_de_rham.CompactCocyclesCoboundaries,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀r:num. " +
-			"∀P:prod(num, A → num → num → complex). " +
-			"∀k:num.",
+		Binders: "∀M:manifold_ops(A). ∀E:projection_bundle_ops(A). ∀r k:num.",
 		Hypotheses: []string{
-			"smooth_projection_bundle(n, fst(P), T, 𝒜, snd(P))",
-			"∀x:A. x ∈ ⋃T ⇒ projection_rank(P, x) = r",
+			"smooth_projection_bundle(M, E)",
+			"∀x:A. x ∈ ⋃M.topology ⇒ projection_rank(E, x) = r",
 		},
 		Conclusion: "module_homomorphism(real_ring, " +
-			"    compact_de_rham_module(n + 2 * r, " +
-			"        projection_total_topology(T, P), " +
-			"        projection_total_atlas(n, r, T, 𝒜, P), " +
-			"        k + 2 * r), " +
-			"    compact_de_rham_module(n, T, 𝒜, k), " +
-			"    compact_de_rham_fiber(n, r, T, 𝒜, P, k))",
+			"    compact_de_rham_module(projection_total_manifold(M, E, r), k + 2 * r), " +
+			"    compact_de_rham_module(M, k), " +
+			"    compact_de_rham_fiber(M, E, r, k))",
 	},
 		"Fibre integration commutes with d in even fibre dimension and sends compact support "+
 			"to compact support. At degree zero a coboundary has a primitive of degree one below "+
-			"the fibre dimension, whose fibre integral vanishes by FiberIntegralStokes."),
+			"the fibre dimension, whose fibre integral vanishes by FiberIntegralStokes; "+
+			"compact_de_rham.Complex and CompactCocyclesCoboundaries identify the quotient."),
 })}
 
 var ThomLeftInverse = thomLeftInverseThm{family.Add(registry.ProofEntry{
 	Name: "ThomLeftInverse",
-	Key:  "prop_f8d615b76bea23a9",
+	Key:  "prop_24562e9077b4336d",
 	Deps: []registry.EntryLike{ThomHomomorphism, FiberHomomorphism, FiberProjectionFormula},
 	Build: family.Card(Statement{
-		Binders: "∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀r:num. " +
-			"∀P:prod(num, A → num → num → complex). " +
-			"∀k:num. " +
+		Binders: "∀M:manifold_ops(A). " +
+			"∀E:projection_bundle_ops(A). " +
+			"∀r k:num. " +
 			"∀a:set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
 		Hypotheses: []string{
-			"smooth_projection_bundle(n, fst(P), T, 𝒜, snd(P))",
-			"∀x:A. x ∈ ⋃T ⇒ projection_rank(P, x) = r",
-			"a ∈ (compact_de_rham_module(n, T, 𝒜, k)).carrier",
+			"smooth_projection_bundle(M, E)",
+			"∀x:A. x ∈ ⋃M.topology ⇒ projection_rank(E, x) = r",
+			"a ∈ compact_de_rham_module(M, k).carrier",
 		},
-		Conclusion: "compact_de_rham_fiber(n, " +
-			"    r, " +
-			"    T, " +
-			"    𝒜, " +
-			"    P, " +
-			"    k, " +
-			"    compact_de_rham_thom(n, r, T, 𝒜, P, k, a)) = " +
-			"a",
+		Conclusion: "compact_de_rham_fiber(M, E, r, k, compact_de_rham_thom(M, E, r, k, a)) = a",
 	},
 		"The projection formula reduces the integral to the "+
 			"original form multiplied by the fibre integral one."),
@@ -136,36 +112,22 @@ var ThomLeftInverse = thomLeftInverseThm{family.Add(registry.ProofEntry{
 
 var ThomRightInverse = thomRightInverseThm{family.Add(registry.ProofEntry{
 	Name: "ThomRightInverse",
-	Key:  "prop_5c26ebe7942e79c2",
+	Key:  "prop_7563bfbca426982f",
 	Deps: []registry.EntryLike{ThomHomomorphism, FiberHomomorphism},
 	Build: family.Card(Statement{
-		Binders: "∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀r:num. " +
-			"∀P:prod(num, A → num → num → complex). " +
-			"∀k:num. " +
+		Binders: "∀M:manifold_ops(A). " +
+			"∀E:projection_bundle_ops(A). " +
+			"∀r k:num. " +
 			"∀a:set(prod(set(prod(A, num → complex)), prod(A, num → complex) → num → real) → " +
 			"        (num → real) → " +
 			"        (num → num → real) → " +
 			"        real).",
 		Hypotheses: []string{
-			"smooth_projection_bundle(n, fst(P), T, 𝒜, snd(P))",
-			"∀x:A. x ∈ ⋃T ⇒ projection_rank(P, x) = r",
-			"a ∈ " +
-				"(compact_de_rham_module(n + 2 * r, " +
-				"        projection_total_topology(T, P), " +
-				"        projection_total_atlas(n, r, T, 𝒜, P), " +
-				"        k + 2 * r)).carrier",
+			"smooth_projection_bundle(M, E)",
+			"∀x:A. x ∈ ⋃M.topology ⇒ projection_rank(E, x) = r",
+			"a ∈ compact_de_rham_module(projection_total_manifold(M, E, r), k + 2 * r).carrier",
 		},
-		Conclusion: "compact_de_rham_thom(n, " +
-			"    r, " +
-			"    T, " +
-			"    𝒜, " +
-			"    P, " +
-			"    k, " +
-			"    compact_de_rham_fiber(n, r, T, 𝒜, P, k, a)) = " +
-			"a",
+		Conclusion: "compact_de_rham_thom(M, E, r, k, compact_de_rham_fiber(M, E, r, k, a)) = a",
 	},
 		"On a trivialization, the compact Poincare homotopy leaves only the top fibre integral. "+
 			"Glue the relative homotopies over a finite cover of the projected compact support."),
@@ -173,92 +135,67 @@ var ThomRightInverse = thomRightInverseThm{family.Add(registry.ProofEntry{
 
 var LowerDegreeZero = lowerDegreeZeroThm{family.Add(registry.ProofEntry{
 	Name: "LowerDegreeZero",
-	Key:  "prop_b61104c42140d88e",
+	Key:  "prop_4fa67a0899b60606",
 	Deps: []registry.EntryLike{ThomRightInverse},
 	Build: family.Card(Statement{
-		Binders: "∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀r:num. " +
-			"∀P:prod(num, A → num → num → complex). " +
-			"∀k:num. " +
+		Binders: "∀M:manifold_ops(A). " +
+			"∀E:projection_bundle_ops(A). " +
+			"∀r k:num. " +
 			"∀a:set(prod(set(prod(A, num → complex)), prod(A, num → complex) → num → real) → " +
 			"        (num → real) → " +
 			"        (num → num → real) → " +
 			"        real).",
 		Hypotheses: []string{
-			"smooth_projection_bundle(n, fst(P), T, 𝒜, snd(P))",
-			"∀x:A. x ∈ ⋃T ⇒ projection_rank(P, x) = r",
+			"smooth_projection_bundle(M, E)",
+			"∀x:A. x ∈ ⋃M.topology ⇒ projection_rank(E, x) = r",
 			"k < 2 * r",
-			"a ∈ " +
-				"(compact_de_rham_module(n + 2 * r, " +
-				"        projection_total_topology(T, P), " +
-				"        projection_total_atlas(n, r, T, 𝒜, P), " +
-				"        k)).carrier",
+			"a ∈ compact_de_rham_module(projection_total_manifold(M, E, r), k).carrier",
 		},
-		Conclusion: "a = " +
-			"(compact_de_rham_module(n + 2 * r, " +
-			"        projection_total_topology(T, P), " +
-			"        projection_total_atlas(n, r, T, 𝒜, P), " +
-			"        k)).zero",
+		Conclusion: "a = compact_de_rham_module(projection_total_manifold(M, E, r), k).zero",
 	}, "The same compact fibre homotopy has no top-fibre component below the fibre dimension."),
 })}
 
 var ThomFormIndependent = thomFormIndependentThm{family.Add(registry.ProofEntry{
 	Name: "ThomFormIndependent",
-	Key:  "prop_6edd92ca368b55c1",
+	Key:  "prop_efd8ffcbe537f143",
 	Deps: []registry.EntryLike{ThomRightInverse, ThomLeftInverse, FiberProjectionFormula},
 	Build: family.Card(Statement{
-		Binders: "∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀r:num. " +
-			"∀P:prod(num, A → num → num → complex). " +
-			"∀k:num. " +
+		Binders: "∀M:manifold_ops(A). " +
+			"∀E:projection_bundle_ops(A). " +
+			"∀r k:num. " +
 			"∀τ:(prod(set(prod(A, num → complex)), prod(A, num → complex) → num → real) → " +
 			"        (num → real) → " +
 			"        (num → num → real) → " +
 			"        real). " +
 			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
 		Hypotheses: []string{
-			"smooth_projection_bundle(n, fst(P), T, 𝒜, snd(P))",
-			"∀x:A. x ∈ ⋃T ⇒ projection_rank(P, x) = r",
-			"manifold_form_on⟨n + 2 * r⟩(projection_total_topology(T, P), " +
-				"    projection_total_atlas(n, r, T, 𝒜, P), " +
-				"    2 * r, " +
-				"    τ) ∧ " +
-				"projection_fiber_proper(n, r, T, 𝒜, P, τ) ∧ " +
-				"manifold_exterior_derivative⟨n + 2 * r⟩(projection_total_topology(T, P), " +
-				"    projection_total_atlas(n, r, T, 𝒜, P), " +
-				"    2 * r, " +
-				"    τ) = " +
+			"smooth_projection_bundle(M, E)",
+			"∀x:A. x ∈ ⋃M.topology ⇒ projection_rank(E, x) = r",
+			"manifold_form_on(projection_total_manifold(M, E, r), 2 * r, τ) ∧ " +
+				"projection_fiber_proper(M, E, r, τ) ∧ " +
+				"manifold_exterior_derivative(projection_total_manifold(M, E, r), 2 * r, τ) = " +
 				"(λc:prod(set(prod(A, num → complex)), prod(A, num → complex) → num → real). " +
 				"λy:(num → real). " +
 				"λV:(num → num → real). " +
 				"    &0) ∧ " +
-				"projection_fiber_integral(n, r, T, 𝒜, P, 0, τ) = manifold_form_unit⟨n⟩(T, 𝒜)",
-			"manifold_form_on⟨n⟩(T, 𝒜, k, ω)",
-			"compact_in(T, manifold_form_support⟨n⟩(T, 𝒜, ω))",
-			"manifold_exterior_derivative⟨n⟩(T, 𝒜, k, ω) = " +
+				"projection_fiber_integral(M, E, r, 0, τ) = manifold_form_unit(M)",
+			"manifold_form_on(M, k, ω)",
+			"compact_in(M.topology, manifold_form_support(M, ω))",
+			"manifold_exterior_derivative(M, k, ω) = " +
 				"(λc:prod(set(A), A → num → real). λy:(num → real). λV:(num → num → real). &0)",
 		},
-		Conclusion: "compact_de_rham_class(n + 2 * r, " +
-			"    projection_total_topology(T, P), " +
-			"    projection_total_atlas(n, r, T, 𝒜, P), " +
+		Conclusion: "compact_de_rham_class(projection_total_manifold(M, E, r), " +
 			"    k + 2 * r, " +
-			"    manifold_form_wedge⟨n + 2 * r⟩(projection_total_topology(T, P), " +
-			"        projection_total_atlas(n, r, T, 𝒜, P), " +
+			"    manifold_form_wedge(projection_total_manifold(M, E, r), " +
 			"        k, " +
 			"        2 * r, " +
-			"        manifold_form_pullback⟨n + 2 * r, n⟩(projection_total_topology(T, P), " +
-			"            projection_total_atlas(n, r, T, 𝒜, P), " +
-			"            T, " +
-			"            𝒜, " +
+			"        manifold_form_pullback(projection_total_manifold(M, E, r), " +
+			"            M, " +
 			"            k, " +
 			"            λp:prod(A, num → complex). fst(p), " +
 			"            ω), " +
 			"        τ)) = " +
-			"compact_de_rham_thom(n, r, T, 𝒜, P, k, compact_de_rham_class(n, T, 𝒜, k, ω))",
+			"compact_de_rham_thom(M, E, r, k, compact_de_rham_class(M, k, ω))",
 	},
 		"Both compact classes have the same fibre integral by the projection formula "+
 			"and normalization. The two-sided Thom inverse therefore identifies them."),
@@ -266,7 +203,7 @@ var ThomFormIndependent = thomFormIndependentThm{family.Add(registry.ProofEntry{
 
 var FiberProjectionFormula = fiberProjectionFormulaThm{family.Add(registry.ProofEntry{
 	Name: "FiberProjectionFormula",
-	Key:  "prop_ee1864bb9bf6bc6",
+	Key:  "prop_6772a2fd2f221271",
 	Deps: []registry.EntryLike{
 		projection_geometry.FiberIntegralExistsUnique,
 		projection_geometry.FiberIntegrandCompact,
@@ -283,46 +220,35 @@ var FiberProjectionFormula = fiberProjectionFormulaThm{family.Add(registry.Proof
 		vec_integral.IntegralScale,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀r:num. " +
-			"∀P:prod(num, A → num → num → complex). " +
-			"∀k l:num. " +
+		Binders: "∀M:manifold_ops(A). " +
+			"∀E:projection_bundle_ops(A). " +
+			"∀r k l:num. " +
 			"∀α:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
 			"∀ω:(prod(set(prod(A, num → complex)), prod(A, num → complex) → num → real) → " +
 			"        (num → real) → " +
 			"        (num → num → real) → " +
 			"        real).",
 		Hypotheses: []string{
-			"smooth_projection_bundle(n, fst(P), T, 𝒜, snd(P))",
-			"∀x:A. x ∈ ⋃T ⇒ projection_rank(P, x) = r",
-			"manifold_form_on⟨n⟩(T, 𝒜, k, α)",
-			"manifold_form_on⟨n + 2 * r⟩(projection_total_topology(T, P), " +
-				"    projection_total_atlas(n, r, T, 𝒜, P), " +
-				"    l + 2 * r, " +
-				"    ω)",
-			"projection_fiber_proper(n, r, T, 𝒜, P, ω)",
+			"smooth_projection_bundle(M, E)",
+			"∀x:A. x ∈ ⋃M.topology ⇒ projection_rank(E, x) = r",
+			"manifold_form_on(M, k, α)",
+			"manifold_form_on(projection_total_manifold(M, E, r), l + 2 * r, ω)",
+			"projection_fiber_proper(M, E, r, ω)",
 		},
-		Conclusion: "projection_fiber_integral(n, " +
+		Conclusion: "projection_fiber_integral(M, " +
+			"    E, " +
 			"    r, " +
-			"    T, " +
-			"    𝒜, " +
-			"    P, " +
 			"    k + l, " +
-			"    manifold_form_wedge⟨n + 2 * r⟩(projection_total_topology(T, P), " +
-			"        projection_total_atlas(n, r, T, 𝒜, P), " +
+			"    manifold_form_wedge(projection_total_manifold(M, E, r), " +
 			"        k, " +
 			"        l + 2 * r, " +
-			"        manifold_form_pullback⟨n + 2 * r, n⟩(projection_total_topology(T, P), " +
-			"            projection_total_atlas(n, r, T, 𝒜, P), " +
-			"            T, " +
-			"            𝒜, " +
+			"        manifold_form_pullback(projection_total_manifold(M, E, r), " +
+			"            M, " +
 			"            k, " +
 			"            λp:prod(A, num → complex). fst(p), " +
 			"            α), " +
 			"        ω)) = " +
-			"manifold_form_wedge⟨n⟩(T, 𝒜, k, l, α, projection_fiber_integral(n, r, T, 𝒜, P, l, ω))",
+			"manifold_form_wedge(M, k, l, α, projection_fiber_integral(M, E, r, l, ω))",
 	},
 		"The wedge ξ of the pulled-back α with ω is a form of degree k + l + 2r (TotalManifold, "+
 			"PullbackForm, WedgeForm), fibre-proper since its support lies in ω's (WedgeSupport, "+

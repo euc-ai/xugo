@@ -74,40 +74,9 @@ var GodementCoefficientMap = godementCoefficientMapThm{family.Add(registry.Proof
 				"∀t:prod(num, num → prod(I, Z)) → prod(A, prod(Z, E)). " +
 				"    t ∈ godement_trees(C, X, P, G, k, U) ⇒ " +
 				"    «dstCoface»(k, j, U, «dstClass»(k, U, t)) = «dstClass»(k + 1, U, godement_coface(U, j, t))"},
-			// The map of classes of degree k over W: the coefficient map applied to a class put at degree k.
-			// The complexes of sections over U written out: the supported cochains of the degrees.
-			{Name: "sourcePacked", Text: "pack_complex( " +
-				"    λγ:(num → set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D)))). " +
-				"    λδ:(num → set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D)))). " +
-				"    λm:num. " +
-				"        «godementTerm»(m, U).add(γ(m), δ(m)), " +
-				"    λm:num. «godementTerm»(m, U).zero, " +
-				"    λγ:(num → set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D)))). λm:num. " +
-				"        «godementTerm»(m, U).neg(γ(m)), " +
-				"    λu:B. λγ:(num → set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D)))). λm:num. " +
-				"        «godementTerm»(m, U).smul(u, γ(m)), " +
-				"    λn:num. " +
-				"        {γ:num → set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D))) | " +
-				"            γ(n) ∈ «godementTerm»(n, U).carrier ∧ " +
-				"            (∀m:num. m ≠ n ⇒ γ(m) = «godementTerm»(m, U).zero)}, " +
-				"    λn:num. λγ:(num → set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D)))). λm:num. " +
-				"        COND(m = n + 1, «godementDifferential»(n, U, γ(n)), «godementTerm»(m, U).zero))"},
-			{Name: "targetPacked", Text: "pack_complex( " +
-				"    λγ:(num → set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, E)))). " +
-				"    λδ:(num → set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, E)))). " +
-				"    λm:num. " +
-				"        «targetTerm»(m, U).add(γ(m), δ(m)), " +
-				"    λm:num. «targetTerm»(m, U).zero, " +
-				"    λγ:(num → set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, E)))). λm:num. " +
-				"        «targetTerm»(m, U).neg(γ(m)), " +
-				"    λu:B. λγ:(num → set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, E)))). λm:num. " +
-				"        «targetTerm»(m, U).smul(u, γ(m)), " +
-				"    λn:num. " +
-				"        {γ:num → set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, E))) | " +
-				"            γ(n) ∈ «targetTerm»(n, U).carrier ∧ " +
-				"            (∀m:num. m ≠ n ⇒ γ(m) = «targetTerm»(m, U).zero)}, " +
-				"    λn:num. λγ:(num → set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, E)))). λm:num. " +
-				"        COND(m = n + 1, «dstD»(n, U, γ(n)), «targetTerm»(m, U).zero))"},
+			{Name: "sourcePacked", Text: "supported_complex(λm:num. «godementTerm»(m, U), " +
+				"    λn:num. «godementDifferential»(n, U))"},
+			{Name: "targetPacked", Text: "supported_complex(λm:num. «targetTerm»(m, U), λn:num. «dstD»(n, U))"},
 		},
 	}, func(
 		b *Argument,
@@ -454,6 +423,7 @@ var GodementCohomologyExactnessTransport = godementCohomologyExactnessTransportT
 				exact,
 				middle,
 				inj,
+				cochain_complex.CochainExactAtDef,
 				At(cochain_complex.CochainMapTransportsExactness, R, Q, P0, f, n)))
 	}),
 })}

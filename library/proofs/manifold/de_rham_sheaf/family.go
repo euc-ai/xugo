@@ -31,20 +31,48 @@ var family = registry.NewFamily("manifold/de_rham_sheaf", familyCNF).
 	WithCoerceDomain(RealDomain).
 	WithOuterAbbrev(open_site.ChapterAbbrev).
 	WithAbbrev(Abbrev{
+		{Name: "realConstants", Text: "locally_constant_sheaf(M.topology, regular_module(real_ring))"},
 		{Name: "sheafCohomology", Text: "λU:set(A). λk:num. " +
 			"    sheaf_cohomology(real_ring, " +
-			"        open_site(T), " +
-			"        ⋃T, " +
+			"        open_site(M.topology), " +
+			"        ⋃M.topology, " +
 			"        open_site_lifts, " +
 			"        «push», " +
-			"        «constants», " +
+			"        «realConstants», " +
 			"        «constantRestrict», " +
 			"        U, " +
 			"        k)"},
 		{Name: "formRestrict", Text: "λq:num. λf:morphism_triple(set(A), bool). " +
-			"    manifold_form_restrict⟨n⟩(T, 𝒜, f.source)"},
+			"    manifold_form_restrict(M, f.source)"},
 		{Name: "functionForm", Text: "λU:set(A). λf:(A → real). " +
-			"    manifold_function_form⟨n⟩(subtopology(T, U), open_submanifold_atlas⟨n⟩(T, 𝒜, U), f)"},
+			"    manifold_function_form(open_submanifold(M, U), f)"},
+		{Name: "zero", Text: "λx:(num → real). λP:(num → num → real). &0"},
+		{Name: "zero family", Text: "λc:prod(set(A), A → num → real). «zero»"},
+		{Name: "godement", Text: "λW:set(A). " +
+			"    godement_complex(real_ring, " +
+			"        open_site(M.topology), " +
+			"        ⋃M.topology, " +
+			"        open_site_lifts, " +
+			"        «push», " +
+			"        «realConstants», " +
+			"        «constantRestrict», " +
+			"        W)"},
+		{Name: "cycles", Text: "λW:set(A). " +
+			"    restrict_module(complex_module(de_rham_sheaf(M, W), 0), cocycles(de_rham_sheaf(M, W), 0))"},
+		{Name: "cutOff", Text: "λV:set(A). " +
+			"λW:set(A). " +
+			"λω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
+			"    manifold_form_extend_zero(open_submanifold(M, W), " +
+			"        W ∩ V, " +
+			"        manifold_form_weight(open_submanifold(M, W ∩ V), normalize_on(W ∩ V, &0, ψ), ω))"},
+		{Name: "operators", Text: "λf:morphism_triple(set(A), bool). " +
+			"λW:set(A). " +
+			"λω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
+			"    manifold_form_extend_zero(open_submanifold(M, W), " +
+			"        W ∩ f.source, " +
+			"        manifold_form_weight(open_submanifold(M, W ∩ f.source), " +
+			"            normalize_on(W ∩ f.source, &0, φ(f.source)), " +
+			"            ω))"},
 	})
 
 // ChapterAbbrev is the chapter's table, for the families that state over the de Rham sheaf.

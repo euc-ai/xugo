@@ -10,7 +10,7 @@ import (
 	"github.com/euc-ai/xugo/core"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
+	"github.com/euc-ai/xugo/library/proofs/topology/projection_bundle"
 	"github.com/euc-ai/xugo/library/proofs/topology/topological_space"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -23,7 +23,21 @@ import (
 // family reads it from there, so the Go type is ONE type wherever a
 // signature spells it. A proof file of this family names them bare.
 type (
-	Complex = complex_field.Complex
+	ProjectionBundleOps[X TypePhantom] = projection_bundle.ProjectionBundleOps[X]
+)
+
+// Z is the statement letter this family's statements bind beyond
+// the shared A–E: the phantom of the HOL type variable :Z, declared
+// here for every proof file of the family.
+type Z struct{}
+
+func (Z) Reify() HolType { return MakeVarType("Z") }
+
+// The record fields' projection equations, each under the name its
+// field registers: what a Deps list, a Simp rule and a cite spell.
+var (
+	VirtualBundleNegDef = virtualBundleNegDefThm{VirtualBundleData.Fields[1]}
+	VirtualBundlePosDef = virtualBundlePosDefThm{VirtualBundleData.Fields[0]}
 )
 
 type addDefThm struct{ entry *registry.ProofEntry }
@@ -40,7 +54,7 @@ func (th addDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th addDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], C, D Typed[Set[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]]]]) Fact {
+func (th addDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], C, D Typed[Set[VirtualBundle[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T, C, D)
 }
 
@@ -58,7 +72,7 @@ func (th classDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th classDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], v Typed[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]]]) Fact {
+func (th classDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], v Typed[VirtualBundle[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, v)
 }
 
@@ -74,7 +88,7 @@ func (th classEqualityThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th classEqualityThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], u, v Typed[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]]]) Fact {
+func (th classEqualityThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], u, v Typed[VirtualBundle[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, u, v)
 }
 
@@ -89,7 +103,7 @@ func (th classEqualityThm) Read[S interface {
 	return classEqualityReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th classEqualityReading[Car0]) At[Type0 TypePhantom](u, v Typed[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]]]) Fact {
+func (th classEqualityReading[Car0]) At[Type0 TypePhantom](u, v Typed[VirtualBundle[Type0]]) Fact {
 	return th.fact.At(u, v)
 }
 
@@ -136,7 +150,7 @@ func (th homotopyInvarianceThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th homotopyInvarianceThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], f, g Typed[Fun[Type0, Type1]], a Typed[Set[Prod[Prod[Nat, Fun3[Type1, Nat, Nat, Complex]], Prod[Nat, Fun3[Type1, Nat, Nat, Complex]]]]]) Fact {
+func (th homotopyInvarianceThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], f, g Typed[Fun[Type0, Type1]], a Typed[Set[VirtualBundle[Type1]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, S, f, g, a)
 }
 
@@ -151,8 +165,24 @@ func (th homotopyInvarianceThm) Read[S interface {
 	return homotopyInvarianceReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th homotopyInvarianceReading[Car0]) At[Type0, Type1 TypePhantom](S Typed[Set[Set[Type1]]], f, g Typed[Fun[Type0, Type1]], a Typed[Set[Prod[Prod[Nat, Fun3[Type1, Nat, Nat, Complex]], Prod[Nat, Fun3[Type1, Nat, Nat, Complex]]]]]) Fact {
+func (th homotopyInvarianceReading[Car0]) At[Type0, Type1 TypePhantom](S Typed[Set[Set[Type1]]], f, g Typed[Fun[Type0, Type1]], a Typed[Set[VirtualBundle[Type1]]]) Fact {
 	return th.fact.At(S, f, g, a)
+}
+
+type mkVirtualInjectiveThm struct{ entry *registry.ProofEntry }
+
+func (th mkVirtualInjectiveThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th mkVirtualInjectiveThm) DepName() string { return th.entry.Name }
+
+func (th mkVirtualInjectiveThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th mkVirtualInjectiveThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th mkVirtualInjectiveThm) At[Type0 TypePhantom](a0, a1, a0_, a1_ Typed[ProjectionBundleOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(a0, a1, a0_, a1_)
 }
 
 type multiplyDefThm struct{ entry *registry.ProofEntry }
@@ -171,7 +201,7 @@ func (th multiplyDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th multiplyDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], C, D Typed[Set[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]]]]) Fact {
+func (th multiplyDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], C, D Typed[Set[VirtualBundle[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T, C, D)
 }
 
@@ -191,7 +221,7 @@ func (th negateDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th negateDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], C Typed[Set[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]]]]) Fact {
+func (th negateDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], C Typed[Set[VirtualBundle[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T, C)
 }
 
@@ -207,7 +237,7 @@ func (th operationsDescendThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th operationsDescendThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], u, v Typed[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]]]) Fact {
+func (th operationsDescendThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], u, v Typed[VirtualBundle[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, u, v)
 }
 
@@ -222,7 +252,7 @@ func (th operationsDescendThm) Read[S interface {
 	return operationsDescendReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th operationsDescendReading[Car0]) At[Type0 TypePhantom](u, v Typed[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]]]) Fact {
+func (th operationsDescendReading[Car0]) At[Type0 TypePhantom](u, v Typed[VirtualBundle[Type0]]) Fact {
 	return th.fact.At(u, v)
 }
 
@@ -269,7 +299,7 @@ func (th pullbackCompositionThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindC)
 }
 
-func (th pullbackCompositionThm) At[Type0, Type1, Type2 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], U Typed[Set[Set[Type2]]], f Typed[Fun[Type0, Type1]], g Typed[Fun[Type1, Type2]], a Typed[Set[Prod[Prod[Nat, Fun3[Type2, Nat, Nat, Complex]], Prod[Nat, Fun3[Type2, Nat, Nat, Complex]]]]]) Fact {
+func (th pullbackCompositionThm) At[Type0, Type1, Type2 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], U Typed[Set[Set[Type2]]], f Typed[Fun[Type0, Type1]], g Typed[Fun[Type1, Type2]], a Typed[Set[VirtualBundle[Type2]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(T, S, U, f, g, a)
 }
 
@@ -284,7 +314,7 @@ func (th pullbackCompositionThm) Read[S interface {
 	return pullbackCompositionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th pullbackCompositionReading[Car0]) At[Type0, Type1, Type2 TypePhantom](S Typed[Set[Set[Type1]]], U Typed[Set[Set[Type2]]], f Typed[Fun[Type0, Type1]], g Typed[Fun[Type1, Type2]], a Typed[Set[Prod[Prod[Nat, Fun3[Type2, Nat, Nat, Complex]], Prod[Nat, Fun3[Type2, Nat, Nat, Complex]]]]]) Fact {
+func (th pullbackCompositionReading[Car0]) At[Type0, Type1, Type2 TypePhantom](S Typed[Set[Set[Type1]]], U Typed[Set[Set[Type2]]], f Typed[Fun[Type0, Type1]], g Typed[Fun[Type1, Type2]], a Typed[Set[VirtualBundle[Type2]]]) Fact {
 	return th.fact.At(S, U, f, g, a)
 }
 
@@ -304,7 +334,7 @@ func (th pullbackDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th pullbackDefThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], f Typed[Fun[Type0, Type1]], C Typed[Set[Prod[Prod[Nat, Fun3[Type1, Nat, Nat, Complex]], Prod[Nat, Fun3[Type1, Nat, Nat, Complex]]]]]) Fact {
+func (th pullbackDefThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], f Typed[Fun[Type0, Type1]], C Typed[Set[VirtualBundle[Type1]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, f, C)
 }
 
@@ -353,7 +383,7 @@ func (th rankDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th rankDefThm) At[Type0 TypePhantom](C Typed[Set[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]]]], x Typed[Type0]) Fact {
+func (th rankDefThm) At[Type0 TypePhantom](C Typed[Set[VirtualBundle[Type0]]], x Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(C, x)
 }
 
@@ -391,7 +421,7 @@ func (th stableDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th stableDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], u, v Typed[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]]]) Fact {
+func (th stableDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], u, v Typed[VirtualBundle[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, u, v)
 }
 
@@ -415,6 +445,94 @@ func (th stableEquivalenceThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) F
 	return th.Inst[Type0]().At(T)
 }
 
+type virtualBundleEqThm struct{ entry *registry.ProofEntry }
+
+func (th virtualBundleEqThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th virtualBundleEqThm) DepName() string { return th.entry.Name }
+
+func (th virtualBundleEqThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th virtualBundleEqThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th virtualBundleEqThm) At[Type0 TypePhantom](u, v Typed[VirtualBundle[Type0]]) Fact {
+	return th.Inst[Type0]().At(u, v)
+}
+
+type virtualBundleInductionThm struct{ entry *registry.ProofEntry }
+
+func (th virtualBundleInductionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th virtualBundleInductionThm) DepName() string { return th.entry.Name }
+
+func (th virtualBundleInductionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th virtualBundleInductionThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th virtualBundleInductionThm) At[Type0 TypePhantom](P Typed[Set[VirtualBundle[Type0]]], x Typed[VirtualBundle[Type0]]) Fact {
+	return th.Inst[Type0]().At(P, x)
+}
+
+type virtualBundleNegDefThm struct{ entry *registry.ProofEntry }
+
+func (th virtualBundleNegDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th virtualBundleNegDefThm) DepName() string { return th.entry.Name }
+
+func (th virtualBundleNegDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th virtualBundleNegDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th virtualBundleNegDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th virtualBundleNegDefThm) At[Type0 TypePhantom](a, b Typed[ProjectionBundleOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(a, b)
+}
+
+type virtualBundlePosDefThm struct{ entry *registry.ProofEntry }
+
+func (th virtualBundlePosDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th virtualBundlePosDefThm) DepName() string { return th.entry.Name }
+
+func (th virtualBundlePosDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th virtualBundlePosDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th virtualBundlePosDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th virtualBundlePosDefThm) At[Type0 TypePhantom](a, b Typed[ProjectionBundleOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(a, b)
+}
+
+type virtualBundleRecursionThm struct{ entry *registry.ProofEntry }
+
+func (th virtualBundleRecursionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th virtualBundleRecursionThm) DepName() string { return th.entry.Name }
+
+func (th virtualBundleRecursionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th virtualBundleRecursionThm) Inst(bindA, bindZ TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindZ)
+}
+
+func (th virtualBundleRecursionThm) At[Type0, Type1 TypePhantom](mk_virtual_ Typed[Fun2[ProjectionBundleOps[Type0], ProjectionBundleOps[Type0], Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindZ[Type1]()).At(mk_virtual_)
+}
+
 type addRepresentativeDefThm struct{ entry *registry.ProofEntry }
 
 func (th addRepresentativeDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -431,7 +549,7 @@ func (th addRepresentativeDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th addRepresentativeDefThm) At[Type0 TypePhantom](u, v Typed[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]]]) Fact {
+func (th addRepresentativeDefThm) At[Type0 TypePhantom](u, v Typed[VirtualBundle[Type0]]) Fact {
 	return th.Inst[Type0]().At(u, v)
 }
 
@@ -451,7 +569,7 @@ func (th multiplyRepresentativeDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th multiplyRepresentativeDefThm) At[Type0 TypePhantom](u, v Typed[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]]]) Fact {
+func (th multiplyRepresentativeDefThm) At[Type0 TypePhantom](u, v Typed[VirtualBundle[Type0]]) Fact {
 	return th.Inst[Type0]().At(u, v)
 }
 
@@ -471,6 +589,6 @@ func (th virtualDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th virtualDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], v Typed[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]]]) Fact {
+func (th virtualDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], v Typed[VirtualBundle[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, v)
 }

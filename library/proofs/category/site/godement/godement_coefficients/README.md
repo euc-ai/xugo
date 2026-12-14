@@ -9,8 +9,13 @@ Every theorem member is proved. To read their exact statements and dependencies,
 | Member | Status | Statement and purpose |
 |---|---|---|
 | `GodementComplexMapDef` | definition | The map of the complexes of sections of two Godement resolutions that a map of presheaves induces. |
+| `GodementCoefficientTermMap` | theorem | A map of coefficient presheaves induces a map of presheaves in each Godement degree. |
+| `GodementCoefficientCycleMap` | theorem | For a family of site points, a map of coefficients induces a map of the Godement cycle sheaves in every degree, by commutation with the differential on the term modules. |
+| `GodementCoefficientSquare` | theorem | A commuting square of coefficient presheaves induces a commuting square on supported Godement cochains over an object. |
+| `GodementCoefficientRestriction` | theorem | Changing coefficients commutes with restriction on supported Godement cochains. |
 | `GodementCoefficientMap` | theorem | A map of presheaves of modules induces, over every object, a cochain map of the complexes of sections. |
 | `GodementCoefficientComposition` | theorem | The cochain maps a composite of maps of presheaves induces are the composites of the induced cochain maps. |
+| `GodementMapCongruence` | theorem | Two maps of sheaves of modules that agree on every section induce the same map of Godement cochains. |
 | `GodementCoefficientIsomorphism` | theorem | A map of presheaves that is an isomorphism over every object induces an isomorphism on every term of the resolution over every object. |
 | `GodementCochainIsomorphism` | theorem | Such a map induces, over every object, a cochain map of the complexes of sections that is an isomorphism in every degree. |
 | `GodementCohomologyExactnessTransport` | theorem | Exactness of the complex of sections in a degree passes along a map of presheaves that is an isomorphism over every object. |

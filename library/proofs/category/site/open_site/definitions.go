@@ -65,6 +65,21 @@ var OpenSiteCoverageDef = openSiteCoverageDefThm{family.Define(registry.DefEntry
 		"empty family covers the empty set and nothing else, so a sheaf has one section over ∅.",
 })}
 
+// OpenInclusionsDef — `open_inclusions(U, 𝒮)`: the inclusions into U of the
+// members of 𝒮.
+var OpenInclusionsDef = openInclusionsDefThm{family.Define(registry.DefEntry{
+	Name:  "OpenInclusionsDef",
+	Key:   "prop_3085ab0de593f97d",
+	Const: "open_inclusions",
+	Type:  "set(A) → set(set(A)) → set(morphism_triple(set(A), bool))",
+	Equations: []string{
+		"∀U:set(A). ∀𝒮:set(set(A)). open_inclusions(U, 𝒮) = {mk_morphism(V, U, ⊤) | V:set(A) | V ∈ 𝒮}",
+	},
+	Reading: "The family of morphisms of the open site that a family of open " +
+		"sets gives over U. Nothing asks the members to be open or to lie in U; where " +
+		"they are open and their union is U, the family is a covering family of U.",
+})}
+
 // OpenSiteLiftsDef — `open_site_lifts(x, V)`: the lifts of the point x to the
 // open set V, one when x lies in V and none otherwise.
 var OpenSiteLiftsDef = openSiteLiftsDefThm{family.Define(registry.DefEntry{
@@ -98,11 +113,11 @@ var OpenOverlapTupleDef = openOverlapTupleDefThm{family.Define(registry.DefEntry
 			"                (f(j), mk_morphism(⋂{f(i).source:set(A) | i:num | i ≤ p}, f(j).source, ⊤)), " +
 			"                junk))",
 	},
-	Reading: "Entry j pairs the member f(j) with the inclusion of the intersection " +
-		"of the p + 1 sources in the source of f(j). The intersection may be empty; it " +
-		"is an open set when the sources are, so the tuple is an overlap tuple of any " +
-		"family holding the f(j). Every other overlap tuple of those members, from an " +
-		"open set inside the intersection, is pulled back from this one by the inclusion.",
+	Reading: "Entry j pairs the member f(j) with the inclusion of the intersection of the " +
+		"p + 1 sources in the source of f(j). The intersection may be empty; it is open when " +
+		"the sources are open. When the f(j) are inclusions into one open set, they give an " +
+		"overlap tuple over that intersection. Every other overlap tuple of those members, from " +
+		"an open set inside the intersection, is pulled back from this one by the inclusion.",
 })}
 
 // LocallyConstantSheafDef — `locally_constant_sheaf(T, N, U)`: the functions

@@ -9,27 +9,20 @@ package manifold_cotangent
 import (
 	"github.com/euc-ai/xugo/core"
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/manifold/smooth_manifold"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
 )
 
-type atlasDefThm struct{ entry *registry.ProofEntry }
-
-func (th atlasDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th atlasDefThm) DepName() string { return th.entry.Name }
-
-func (th atlasDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th atlasDefThm) DefinedConstant() core.ConstTermMeta { return registry.DefinedConstant(th.entry) }
-
-func (th atlasDefThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th atlasDefThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜)
-}
+// The typedef phantoms of other chapters this family's statements or
+// its proof files name, aliased from the packages that own them: a
+// phantom is declared beside its type's mint (the vocabulary's
+// decentralization rule, ext/holtype_phantom.go), and every other
+// family reads it from there, so the Go type is ONE type wherever a
+// signature spells it. A proof file of this family names them bare.
+type (
+	ManifoldOps[X TypePhantom] = smooth_manifold.ManifoldOps[X]
+)
 
 type bundleDefThm struct{ entry *registry.ProofEntry }
 
@@ -47,8 +40,8 @@ func (th bundleDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th bundleDefThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜)
+func (th bundleDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(M)
 }
 
 type coordinateCovectorThm struct{ entry *registry.ProofEntry }
@@ -63,8 +56,20 @@ func (th coordinateCovectorThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th coordinateCovectorThm) At[Type0 TypePhantom, DimN DimPhantom](T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], x Typed[Type0], u *Inhabited[Real, DimN]) proof.PremiseGroup {
-	return GroupPremises(u, th.Inst[Type0]().At(proof.SameDimension(u.Dim()), T, 𝒜, c, x, u))
+func (th coordinateCovectorThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], x Typed[Type0], u Typed[Fun[Nat, Real]]) Fact {
+	return th.Inst[Type0]().At(M, c, x, u)
+}
+
+type coordinateCovectorReading struct{ fact Fact }
+
+func (th coordinateCovectorReading) AsFact() Fact { return th.fact }
+
+func (th coordinateCovectorThm) Read(instance any) coordinateCovectorReading {
+	return coordinateCovectorReading{fact: Read(th.entry, instance)}
+}
+
+func (th coordinateCovectorReading) At[Type0 TypePhantom](c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], x Typed[Type0], u Typed[Fun[Nat, Real]]) Fact {
+	return th.fact.At(c, x, u)
 }
 
 type coordinateReconstructionThm struct{ entry *registry.ProofEntry }
@@ -79,8 +84,8 @@ func (th coordinateReconstructionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th coordinateReconstructionThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], x Typed[Type0], ξ Typed[Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜, c, x, ξ)
+func (th coordinateReconstructionThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], x Typed[Type0], ξ Typed[Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]]) Fact {
+	return th.Inst[Type0]().At(M, c, x, ξ)
 }
 
 type coordinateReconstructionReading struct{ fact Fact }
@@ -107,8 +112,8 @@ func (th cotangentManifoldThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th cotangentManifoldThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜)
+func (th cotangentManifoldThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(M)
 }
 
 type cotangentManifoldReading struct{ fact Fact }
@@ -117,6 +122,26 @@ func (th cotangentManifoldReading) AsFact() Fact { return th.fact }
 
 func (th cotangentManifoldThm) Read(instance any) cotangentManifoldReading {
 	return cotangentManifoldReading{fact: Read(th.entry, instance)}
+}
+
+type cotangentManifoldDefThm struct{ entry *registry.ProofEntry }
+
+func (th cotangentManifoldDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cotangentManifoldDefThm) DepName() string { return th.entry.Name }
+
+func (th cotangentManifoldDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cotangentManifoldDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th cotangentManifoldDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th cotangentManifoldDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(M)
 }
 
 type covectorDefThm struct{ entry *registry.ProofEntry }
@@ -135,8 +160,8 @@ func (th covectorDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th covectorDefThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], x Typed[Type0], ξ Typed[Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜, x, ξ)
+func (th covectorDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], x Typed[Type0], ξ Typed[Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]]) Fact {
+	return th.Inst[Type0]().At(M, x, ξ)
 }
 
 type fromChartDefThm struct{ entry *registry.ProofEntry }
@@ -155,8 +180,8 @@ func (th fromChartDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fromChartDefThm) At[Type0 TypePhantom, DimN DimPhantom](T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], x Typed[Type0], u *Vec[Real, DimN], d Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], i Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(proof.SameDimension(u.Dim()), T, 𝒜, c, x, u, d, i)
+func (th fromChartDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], x Typed[Type0], u Typed[Fun[Nat, Real]], d Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], i Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(M, c, x, u, d, i)
 }
 
 type metricFlatDefThm struct{ entry *registry.ProofEntry }
@@ -175,8 +200,8 @@ func (th metricFlatDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th metricFlatDefThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], g Typed[Fun[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun3[Fun[Nat, Real], Nat, Nat, Real]]], p Typed[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]]]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜, g, p)
+func (th metricFlatDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], g Typed[Fun[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun3[Fun[Nat, Real], Nat, Nat, Real]]], p Typed[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]]]) Fact {
+	return th.Inst[Type0]().At(M, g, p)
 }
 
 type metricIdentificationThm struct{ entry *registry.ProofEntry }
@@ -191,8 +216,8 @@ func (th metricIdentificationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th metricIdentificationThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], g Typed[Fun[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun3[Fun[Nat, Real], Nat, Nat, Real]]]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜, g)
+func (th metricIdentificationThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], g Typed[Fun[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun3[Fun[Nat, Real], Nat, Nat, Real]]]) Fact {
+	return th.Inst[Type0]().At(M, g)
 }
 
 type metricIdentificationReading struct{ fact Fact }
@@ -215,8 +240,8 @@ func (th projectionSmoothThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th projectionSmoothThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜)
+func (th projectionSmoothThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(M)
 }
 
 type projectionSmoothReading struct{ fact Fact }
@@ -245,26 +270,6 @@ func (th scaleDefThm) At[Type0 TypePhantom](t Typed[Real], p Typed[Prod[Type0, F
 	return th.Inst[Type0]().At(t, p)
 }
 
-type topologyDefThm struct{ entry *registry.ProofEntry }
-
-func (th topologyDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th topologyDefThm) DepName() string { return th.entry.Name }
-
-func (th topologyDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th topologyDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th topologyDefThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th topologyDefThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜)
-}
-
 type chartDefThm struct{ entry *registry.ProofEntry }
 
 func (th chartDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -279,6 +284,6 @@ func (th chartDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chartDefThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜, c)
+func (th chartDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]) Fact {
+	return th.Inst[Type0]().At(M, c)
 }

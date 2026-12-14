@@ -9,15 +9,12 @@ package finite_spectrum
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/formal_series"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
-	"github.com/euc-ai/xugo/library/proofs/real/real_pow"
-	"github.com/euc-ai/xugo/library/proofs/real/tower/real_construction"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
@@ -175,60 +172,6 @@ var ReciprocalLinearConvolution = reciprocalLinearConvolutionThm{family.Add(regi
 		}),
 })}
 
-// ReciprocalLinearGeometricInverse — a reciprocal linear factor times its
-// geometric series is one: the factor is the binomial 1 − rT, which its
-// geometric series inverts over every commutative ring.
-var ReciprocalLinearGeometricInverse = reciprocalLinearGeometricInverseThm{family.Add(registry.ProofEntry{
-	Name: "ReciprocalLinearGeometricInverse",
-	Key:  "prop_3f1658ca9c22276e",
-	Build: family.Theorem(
-		"∀r:complex. polynomial_mul(«linearFactor»(r), «geometric»(r)) = basis_vector(0)",
-		func(arg *Argument, r *Expr[Complex]) {
-			arg.Show(
-				"the factor is the binomial 1 − rT, which the geometric series of r inverts",
-				Simp(Fwd(LinearFactorBinomial)),
-				By(
-					set_basic.InUniv.Inst[Complex](),
-					formal_series.GeometricSeriesInverse.Read(complex_field.CommRingOn).AsFact().At(r)))
-		}),
-})}
-
-// ReciprocalDenominatorInverse — the two geometric series invert the denominator
-// (1 − T)(1 − qT): each inverts its own linear factor, and convolution commutes.
-var ReciprocalDenominatorInverse = reciprocalDenominatorInverseThm{family.Add(registry.ProofEntry{
-	Name: "ReciprocalDenominatorInverse",
-	Key:  "prop_294fcb6aed33f3c5",
-	Build: family.Theorem(
-		"∀q:num. polynomial_mul(«denominatorInverse»(q), «denominator»(q)) = basis_vector(0)",
-		func(arg *Argument, q *Expr[Nat]) {
-			one := arg.TermAs[Complex]("complex_of_real(&1)")
-			qComplex := arg.TermAs[Complex]("complex_of_real(&q)")
-			firstFactor := arg.TermAs[Fun[Nat, Complex]]("«linearFactor»(complex_of_real(&1))")
-			secondFactor := arg.TermAs[Fun[Nat, Complex]]("«linearFactor»(complex_of_real(&q))")
-			firstSeries := arg.TermAs[Fun[Nat, Complex]]("«geometric»(complex_of_real(&1))")
-			secondSeries := arg.TermAs[Fun[Nat, Complex]]("«geometric»(complex_of_real(&q))")
-			denominator := arg.TermAs[Fun[Nat, Complex]]("«denominator»(q)")
-			inverse := arg.TermAs[Fun[Nat, Complex]]("«denominatorInverse»(q)")
-			arg.Show(
-				"the two geometric series invert the denominator's two factors",
-				By(
-					ReciprocalLinearGeometricInverse.At(one),
-					ReciprocalLinearGeometricInverse.At(qComplex),
-					set_basic.InUniv.Inst[Complex](),
-					polynomial.PolynomialMulComm.Read(complex_field.CommRingOn).At(inverse, denominator),
-					polynomial.PolynomialMulAssoc.Read(complex_field.CommRingOn).At(firstFactor, secondFactor, inverse),
-					polynomial.PolynomialMulLeftComm.Read(complex_field.CommRingOn).At(
-						secondFactor, firstSeries, secondSeries),
-					polynomial.PolynomialMulAssoc.Read(complex_field.CommRingOn).At(
-						firstFactor,
-						firstSeries,
-						arg.TermAs[Fun[Nat, Complex]](
-							"polynomial_mul(«linearFactor»(complex_of_real(&q)), «geometric»(complex_of_real(&q)))")),
-					polynomial.PolynomialOneMul.Read(complex_field.CommRingOn).At(
-						arg.TermAs[Fun[Nat, Complex]]("basis_vector(0)"))))
-		}),
-})}
-
 // ReciprocalLinearRecurrence — a reciprocal linear factor has the negative
 // powers of its reciprocal root as its counting sequence, past the zero at
 // n = 0: the factor is the binomial 1 − rT, whose counting sequence that is over
@@ -321,132 +264,4 @@ var ReciprocalProductRecurrence = reciprocalProductRecurrenceThm{family.Add(regi
 					})
 			})
 		}),
-})}
-
-// ReciprocalProductLogDerivative — the logarithmic derivative T·c′/c of a
-// series c is its counting sequence, and here that sequence is qᵐ + 1 minus
-// the m-th power sum. A finite reciprocal product has the negative power sums
-// as its counting sequence, the two invertible denominator factors contribute
-// -1 and -qᵐ, and subtracting theirs leaves that of c.
-var ReciprocalProductLogDerivative = reciprocalProductLogDerivativeThm{family.Add(registry.ProofEntry{
-	Name: "ReciprocalProductLogDerivative",
-	Key:  "prop_adfd6f792a06d03",
-	Build: family.Sections(Statement{
-		Binders:    "∀q s:num. ∀a c:(num → complex).",
-		Hypotheses: []string{"polynomial_mul(«denominator»(q), c) = reciprocal_product(s, a)"},
-		Conclusion: "series_recurrence(complex_ring, " +
-			"    c, " +
-			"    λm:num. COND(m = 0, complex_of_real(&0), &(q ^ m + 1) - finite_power_sum(s, a, m)))",
-		Abbrev: Abbrev{
-			{Name: "denominatorCounts", Text: "λq:num. λn:num. " +
-				"    «linearCounts»(complex_of_real(&1), n) + «linearCounts»(complex_of_real(&q), n)"},
-		},
-	}, func(ctx *Script, headline string) *GoalStackNode {
-		countEmbedding := ctx.Lemma("∀q s:num. ∀a:(num → complex). "+
-			"    (λn:num. «spectrumCounts»(s, a, n) - «denominatorCounts»(q, n)) = "+
-			"    (λn:num. COND(n = 0, complex_of_real(&0), &(q ^ n + 1) - finite_power_sum(s, a, n)))", func(
-			arg *Argument,
-			q, s *Expr[Nat],
-			a *Arrow[Nat, Complex],
-		) {
-			arg.Do(Funext())
-			n := arg.FixAs[Nat]("n")
-			nonzero := arg.Unless(
-				arg.TermAs[Bool]("n = 0"),
-				"both sides have constant coefficient zero",
-				Given(func(arg *Argument, isZero Fact) {
-					arg.Do(ByArith(isZero))
-				}))
-			embedding := arg.Have(
-				"the natural number qⁿ + 1 embeds as the sum of the two complex powers",
-				"&(q ^ n + 1) = complex_of_real(&q) ^ n + &1",
-				By(
-					complex_field.OfRealPow.At(arg.TermAs[Real]("&q"), n),
-					real_pow.OfNumPow.At(q, n),
-					real_construction.OfNumAdd.At(arg.TermAs[Nat]("q ^ n"), arg.TermAs[Nat]("1")),
-					complex_field.OfRealAdd.At(arg.TermAs[Real]("&(q ^ n)"), arg.TermAs[Real]("&1"))))
-			arg.Show(
-				"subtracting the denominator's counting sequence adds the two positive powers",
-				ByArith(nonzero, embedding, comm_monoid.IdentityPow.Read(complex_field.MulMonoid).At(n)))
-		})
-		return ctx.Theorem(headline, func(
-			arg *Argument,
-			q, s *Expr[Nat],
-			a, c *Arrow[Nat, Complex],
-			equation Fact,
-		) {
-			one := arg.TermAs[Complex]("complex_of_real(&1)")
-			qComplex := arg.TermAs[Complex]("complex_of_real(&q)")
-			denominator := arg.Have(
-				"the denominator's counting sequence adds the two negative power sequences",
-				"series_recurrence(complex_ring, «denominator»(q), «denominatorCounts»(q))",
-				By(
-					ReciprocalLinearRecurrence.At(one),
-					ReciprocalLinearRecurrence.At(qComplex),
-					formal_series.RecurrenceProduct.Read(complex_field.CommRingOn)))
-			numerator := arg.Simplified(At(ReciprocalProductRecurrence, s, a), Rev(equation))
-			arg.Do(Simp(Rev(countEmbedding)))
-			arg.Show(
-				"subtract the denominator's counting sequence from the reciprocal product's",
-				By(
-					numerator,
-					denominator,
-					set_basic.InUniv.Inst[Complex](),
-					ReciprocalDenominatorInverse.At(q),
-					formal_series.RecurrenceQuotient.Read(complex_field.CommRingOn)))
-		})
-	}),
-})}
-
-// ReciprocalProductOfCounts — the converse of ReciprocalProductLogDerivative. The
-// two geometric series invert the denominator, so the reciprocal product over the
-// denominator is a series whose product with the denominator is the reciprocal
-// product. That member gives it the counting sequence of c, and over ℂ, an integral
-// domain of characteristic zero, a recurrence determines its series, so c is that
-// quotient.
-var ReciprocalProductOfCounts = reciprocalProductOfCountsThm{family.Add(registry.ProofEntry{
-	Name: "ReciprocalProductOfCounts",
-	Key:  "prop_7a3b2c5dd3a1f161",
-	Build: family.Theorem(Statement{
-		Binders:    "∀q s:num. ∀a c:(num → complex).",
-		Hypotheses: []string{"series_recurrence(complex_ring, c, «counts»(q, s, a))"},
-		Conclusion: "polynomial_mul(«denominator»(q), c) = reciprocal_product(s, a)",
-		Abbrev: Abbrev{
-			{Name: "counts", Text: "λq:num. λs:num. λa:(num → complex). λm:num. " +
-				"    COND(m = 0, complex_of_real(&0), &(q ^ m + 1) - finite_power_sum(s, a, m))"},
-		},
-	}, func(arg *Argument, q, s *Expr[Nat], a, c *Arrow[Nat, Complex], recurrence Fact) {
-		denominator := arg.TermAs[Fun[Nat, Complex]]("«denominator»(q)")
-		inverse := arg.TermAs[Fun[Nat, Complex]]("«denominatorInverse»(q)")
-		product := arg.TermAs[Fun[Nat, Complex]]("reciprocal_product(s, a)")
-		quotient := arg.TermAs[Fun[Nat, Complex]](
-			"polynomial_mul(«denominatorInverse»(q), reciprocal_product(s, a))")
-		cancelled := arg.Have(
-			"the denominator times the quotient is the reciprocal product",
-			"polynomial_mul(«denominator»(q), "+
-				"    polynomial_mul(«denominatorInverse»(q), reciprocal_product(s, a))) = "+
-				"reciprocal_product(s, a)",
-			By(
-				ReciprocalDenominatorInverse.At(q),
-				set_basic.InUniv.Inst[Complex](),
-				polynomial.PolynomialMulComm.Read(complex_field.CommRingOn).At(denominator, inverse),
-				polynomial.PolynomialMulAssoc.Read(complex_field.CommRingOn).At(denominator, inverse, product),
-				polynomial.PolynomialOneMul.Read(complex_field.CommRingOn).At(product)))
-		unique := arg.Have(
-			"c and the quotient share their counting sequence, which determines a series over ℂ",
-			"c = polynomial_mul(«denominatorInverse»(q), reciprocal_product(s, a))",
-			By(
-				recurrence,
-				cancelled,
-				complex_field.ComplexCharacteristicZero,
-				ReciprocalProductLogDerivative,
-				At(
-					formal_series.RecurrenceDeterminesCoefficients.Read(complex_field.ComplexIntegralDomain),
-					c,
-					quotient,
-					arg.TermAs[Fun[Nat, Complex]]("«counts»(q, s, a)"))))
-		arg.Show(
-			"so the denominator times c is the reciprocal product",
-			By(unique, cancelled))
-	}),
 })}

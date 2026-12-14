@@ -285,12 +285,88 @@ func (a *Argument) checkStructureFact(info _StructureFactRuntimeInfo, content co
 	}
 }
 
-// carrierBinder resolves a carrier phantom's binder to the section's
-// own variable for that surface name, panicking — with the legend —
-// when the name is not a binder in scope.
+// _CarrierAt is what a carrier letter stands for where Carrier declared
+// it: the term, and the set its points lie in — the term itself where it
+// is a set, its record's carrier field where it is a record.
+type _CarrierAt struct {
+	term, set core.Term
+}
+
+// Carrier declares, for this block and the blocks it opens, the term the
+// carrier phantom Car's letter stands for, read from text in the block's
+// scope. A typed fact and a typed member name their carrier by a letter
+// that is otherwise a binder of the statement; a structure on a record's
+// field — the ambient field U.ambient of a good open bound as U — has no
+// such binder, and the declaration gives the letter one:
+//
+//	a.Carrier[on.M]("U.ambient")
+//	t := a.MemberOf[on.M](x, xIn)        // xIn: x ∈ U.ambient.carrier
+//
+// The set the letter's points lie in is the term where it is a set and
+// its carrier field where it is a record. A letter that names a binder
+// in scope is refused, and so is a second term for a letter already
+// declared in the block or a block around it; the same term again
+// declares nothing.
+func (a *Argument) Carrier[Car on.Carrier](text string) {
+	var car Car
+	name := car.Binder()
+	if name == "" {
+		panic("Argument.Carrier: on.Any names no carrier letter")
+	}
+	term := a.Term(text).Core()
+	if declared, ok := a.declaredCarrier(name); ok {
+		if !declared.term.Equals(term) {
+			panic(a.withAliasLegend(fmt.Sprintf("Argument.Carrier: the carrier letter %s stands for %s already, not %s",
+				name, ext.PrintTerm(declared.term), ext.PrintTerm(term))))
+		}
+		return
+	}
+	if _, ok := a.surfaceAliases()[name]; ok {
+		panic(fmt.Sprintf("Argument.Carrier: the carrier letter %s names a binder in scope — the binder is its carrier", name))
+	}
+	if _, ok := a.s.ParseScope.Vars[name]; ok {
+		panic(fmt.Sprintf("Argument.Carrier: the carrier letter %s names a binder in scope — the binder is its carrier", name))
+	}
+	set := term
+	if !isSetType(term.Type()) {
+		set = a.Term(text + ".carrier").Core()
+	}
+	if a.carriers == nil {
+		a.carriers = map[string]_CarrierAt{}
+	}
+	a.carriers[name] = _CarrierAt{term: term, set: set}
+}
+
+// declaredCarrier is the term Carrier declared for a letter in this
+// block or a block around it.
+func (a *Argument) declaredCarrier(name string) (_CarrierAt, bool) {
+	for b := a; b != nil; b = b.parent {
+		if c, ok := b.carriers[name]; ok {
+			return c, true
+		}
+	}
+	return _CarrierAt{}, false
+}
+
+// isSetType reports whether ty is a set type, A → bool.
+func isSetType(ty core.HolType) bool {
+	if !ext.IsFunType(ty) {
+		return false
+	}
+	parts := ext.MatchesFun(ty)
+	return len(parts) == 2 && parts[1].Equals(ext.TypeBool)
+}
+
+// carrierBinder resolves a carrier phantom's letter to what it stands
+// for: the term Carrier declared for it, or else the section's own
+// variable for that surface name, panicking — with the legend — when it
+// is neither.
 func (a *Argument) carrierBinder(name string) core.Term {
 	if name == "" {
 		panic("on.Any names no binder — a structure law's closure spells its carrier's letter (on.C, on.M, …)")
+	}
+	if c, ok := a.declaredCarrier(name); ok {
+		return c.term
 	}
 	if v, ok := a.surfaceAliases()[name]; ok {
 		return v
@@ -299,18 +375,20 @@ func (a *Argument) carrierBinder(name string) core.Term {
 		return core.Var(core.TermName(name), ty)
 	}
 	panic(a.withAliasLegend(fmt.Sprintf(
-		"the carrier letter %s is not a binder in scope — a carrier phantom names a binder of the statement", name)))
+		"the carrier letter %s is not a binder in scope — a carrier phantom names a binder of the statement, "+
+			"or a term Argument.Carrier declares for it", name)))
 }
 
-// carrierSet is the set a carrier phantom's binder stands for: the
-// binder itself where it is a set, its record's carrier field where it
-// is a record.
+// carrierSet is the set a carrier phantom's letter stands for: the set
+// Carrier declared, or the binder itself where it is a set and its
+// record's carrier field where it is a record.
 func (a *Argument) carrierSet(name string) core.Term {
+	if c, ok := a.declaredCarrier(name); ok {
+		return c.set
+	}
 	v := a.carrierBinder(name)
-	if ext.IsFunType(v.Type()) {
-		if parts := ext.MatchesFun(v.Type()); len(parts) == 2 && parts[1].Equals(ext.TypeBool) {
-			return v
-		}
+	if isSetType(v.Type()) {
+		return v
 	}
 	return a.Term(name + ".carrier").Core()
 }

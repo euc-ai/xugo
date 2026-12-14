@@ -17,19 +17,6 @@ var CarrierDef = carrierDefThm{family.Define(registry.DefEntry{
 	},
 })}
 
-var TopologyDef = topologyDefThm{family.Define(registry.DefEntry{
-	Name:  "TopologyDef",
-	Key:   "prop_3529b0d591188afb",
-	Deps:  []registry.EntryLike{CarrierDef},
-	Const: "smooth_torus_topology",
-	Type:  "num → set(set(num → complex))",
-	Equations: []string{
-		"∀n:num. " +
-			"    smooth_torus_topology(n) = " +
-			"    subtopology(complex_coordinate_topology(n), smooth_torus_carrier(n))",
-	},
-})}
-
 var chartDef = chartDefThm{family.Define(registry.DefEntry{
 	Name:  "chartDef",
 	Key:   "prop_57311ea59ca64a9",
@@ -47,14 +34,18 @@ var chartDef = chartDefThm{family.Define(registry.DefEntry{
 	},
 })}
 
-var AtlasDef = atlasDefThm{family.Define(registry.DefEntry{
-	Name:  "AtlasDef",
-	Key:   "prop_1b42a78e12120aae",
+var TorusManifoldDef = torusManifoldDefThm{family.Define(registry.DefEntry{
+	Name:  "TorusManifoldDef",
+	Key:   "prop_9e2b0712ec301caf",
+	Const: "torus_manifold",
+	Type:  "num → manifold_ops(num → complex)",
 	Deps:  []registry.EntryLike{CarrierDef, chartDef},
-	Const: "smooth_torus_atlas",
-	Type:  "num → set(prod(set(num → complex), (num → complex) → num → real))",
 	Equations: []string{
-		"∀n:num. smooth_torus_atlas(n) = image(smooth_torus_chart(n), smooth_torus_carrier(n))",
+		"∀n:num. " +
+			"    torus_manifold(n) = " +
+			"    mk_manifold(n, " +
+			"        subtopology(complex_coordinate_topology(n), smooth_torus_carrier(n)), " +
+			"        image(smooth_torus_chart(n), smooth_torus_carrier(n)))",
 	},
 })}
 

@@ -7,6 +7,11 @@
 package dirichlet_series
 
 import (
+	_ "github.com/euc-ai/xugo/library/proofs/complex/complex_abs"
+	_ "github.com/euc-ai/xugo/library/proofs/nat_num/peano"
+	_ "github.com/euc-ai/xugo/library/proofs/real/tower/real_construction"
+	_ "github.com/euc-ai/xugo/library/proofs/sets/set_basic"
+
 	_ "embed"
 
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"

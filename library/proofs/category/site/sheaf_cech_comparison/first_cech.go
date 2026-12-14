@@ -1,15 +1,3 @@
-// The first cohomology of a sheaf is its first Čech cohomology. The
-// connecting map of the row 0 → F → G⁰ → Z¹ → 0 (first_cech_row.go) is onto
-// the first Čech cohomology of F with kernel d(G⁰(U)), so the signed map
-// β ↦ δ(−β(1)) induces an isomorphism from H¹(U, F); the comparison
-// sheaf_cech_comparison takes a class to the Čech class of any comparison
-// witness of a cocycle in it, and that class is the signed connecting value.
-// The comparison is natural in the sheaf, and it carries the connecting map
-// of the long exact sequence to that of Čech cohomology: the two lifts the
-// connecting maps take differ by a primitive (first_cech_lifts.go) that
-// makes the Čech cocycle a comparison witness of the Godement connecting
-// cocycle.
-
 package sheaf_cech_comparison
 
 import (
@@ -36,13 +24,13 @@ import (
 	"github.com/euc-ai/xugo/library/registry"
 )
 
-// FirstCohomologyIsCech — the first cohomology of a sheaf is its first Čech
-// cohomology: the connecting map of the row 0 → F → G⁰ → Z¹ → 0 of the
-// sheaf, the degree-zero Godement term and its degree-one cycles, is onto
-// the first Čech cohomology of F because G⁰ has none, and its kernel is
-// d(G⁰(U)), so it induces an isomorphism from H¹(U, F); this comparison is
-// natural in the sheaf and carries the connecting map of the long exact
-// sequence to that of Čech cohomology.
+// FirstCohomologyIsCech identifies H¹(U, F) with first Čech cohomology.
+// In the augmented row 0 → F → G⁰ → Z¹ → 0, G⁰ is Čech-acyclic. The
+// connecting map δ is therefore onto with kernel d(G⁰(U)), so the signed
+// value δ(−β(1)) depends only on the class of the Godement cocycle β.
+// The identification is natural in F. To compare connecting maps, the
+// difference of the two lifts supplies a primitive making the Čech
+// cocycle a comparison witness for the Godement connecting cocycle.
 var FirstCohomologyIsCech = firstCohomologyIsCechThm{family.Add(registry.ProofEntry{
 	Name: "FirstCohomologyIsCech",
 	Key:  "prop_4bfeafba1292784d",
@@ -2290,7 +2278,10 @@ var godementConnectingData = godementConnectingDataThm{family.Add(registry.Proof
 		d0 := b.Have(
 			"the degree-one entry of the lift differential is the active differential",
 			"«middleComplex»(U).d(0,u,1)=«godementDifferential»(0,U,u(0))",
-			Simp(Fwd(godement_complex.GodementComplexDef), Fwd(chain_complex.ComplexDifferentialDef)),
+			Simp(
+				Fwd(godement_complex.GodementComplexDef),
+				Fwd(cochain_complex.SupportedComplexDef),
+				Fwd(chain_complex.ComplexDifferentialDef)),
 			ByArith())
 		cochainValue := b.Have(
 			"read the degree-one component of the cocycle image",

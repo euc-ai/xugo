@@ -6,8 +6,9 @@
 // where the matrix's rows stop, and it is linear in the vector because
 // the form is linear in its second argument. The product joins the file
 // because it is where the action leads — an n×k matrix after a k×m one
-// is the action of a single n×m matrix, and both facts about the
-// product here are facts about the form.
+// is the action of a single n×m matrix, and the facts about the
+// product here are facts about the form: its associativity is that of
+// the action, read one column at a time.
 //
 // The interchange of the two sums that associativity looks like is
 // never performed in the open. It sits inside `dot.IterateLeft` —
@@ -298,6 +299,41 @@ var MatrixActAssoc = matrixActAssocThm{family.Add(registry.ProofEntry{
 						"and that row against x is the product acting on x, read at i",
 						Unfold(MatrixActDef)),
 				))
+		}),
+})}
+
+// MatrixMulAssociative — the product of matrices over a commutative ring is
+// associative across two inner dimensions: P·(Q·T) = (P·Q)·T, P read on k
+// columns and Q on n. Column j of Q·T is Q acting on column j of T, so entry
+// (i, j) of either side is row i of P against Q acting on that column
+// (MatrixActAssoc).
+var MatrixMulAssociative = matrixMulAssociativeThm{family.Add(registry.ProofEntry{
+	Name: "MatrixMulAssociative",
+	Key:  "prop_be849bbfe3fdf16e",
+	Build: comm_ring.CommRing.Law(
+		"∀k n:num. ∀P Q T:(num → num → A). "+
+			"    matrix_mul(k, P, matrix_mul(n, Q, T)) = matrix_mul(n, matrix_mul(k, P, Q), T)",
+		func(a *Argument, ring Fact, k, n *Expr[Nat], P, Q, T *Arrow2[Nat, Nat, A]) {
+			a.Show(
+				"entry by entry",
+				Funext(),
+				Derive(func(b *Argument) {
+					b.FixAs[Nat]("i")
+					b.FixAs[Nat]("j")
+					column := b.Have(
+						"column j of Q·T is Q acting on column j of T",
+						"transpose(matrix_mul(n, Q, T), j) = matrix_act⟨n⟩(Q, transpose(T, j))",
+						Funext(),
+						Simp(Fwd(TransposeDef), Fwd(MatrixMulDef), Fwd(MatrixActDef)),
+						Basic())
+					b.Show(
+						"so both entries are row i of P against Q acting on column j of T",
+						By(
+							column,
+							MatrixMulDef,
+							MatrixActDef,
+							MatrixActAssoc.Read(ring).At(k, P, Q, b.VecAt[A](n, "transpose(T, j)"))))
+				}))
 		}),
 })}
 

@@ -17,18 +17,19 @@
 // Frame and coordinate changes preserve the normalized curvature Pfaffian
 // on positive overlaps, giving the closed global Euler form.
 // The de Rham complex records graded cohomology products, smooth homotopy
-// invariance and the natural Mayer–Vietoris sequence for two-open covers. Convex factors
-// preserve cohomology; finite box unions and compact Euclidean retracts
-// have finite-dimensional cohomology. Finite homogeneous bases give
-// Künneth comparisons over these box unions and compact retracts, hence
-// over compact smooth manifolds without supplied retraction data.
+// invariance and the natural Mayer–Vietoris sequence for two-open covers.
+// Finite smooth good covers give finite-dimensional cohomology on compact
+// manifolds via the de Rham sheaf and Čech cohomology, and finite homogeneous
+// bases give Künneth comparisons over good covers and compact smooth manifolds.
 // Betti numbers give the integer-valued de Rham Euler characteristic,
 // invariant under smooth homotopy equivalence, additive across finite
 // Mayer–Vietoris covers and multiplicative on compact products.
 // Angular transgression and radial cutoffs give compact tangent Thom forms.
-// Their diagonal kernels give the Euler integral, Poincaré duality and GBC.
-// Smooth singular integration and finite-box descent compare de Rham
-// cohomology with real singular cohomology on compact manifolds.
+// Their diagonal kernels give Poincaré duality and the trace formula.
+// A nowhere-zero tangent field forces the real Euler class to vanish.
+// On compact oriented manifolds its integral gives the Euler characteristic.
+// Smooth singular integration and sheaf resolutions compare de Rham
+// cohomology with real singular cohomology on smooth manifolds.
 // Sobolev sections of smooth projection bundles are represented in finite
 // atlas Fourier coordinates, with equivalent localization norms, compact
 // order inclusions and bounded chart restriction and extension.
@@ -52,6 +53,7 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/manifold/differential_form"
 	_ "github.com/euc-ai/xugo/library/proofs/manifold/dirac_index"
 	_ "github.com/euc-ai/xugo/library/proofs/manifold/embedding_normal"
+	_ "github.com/euc-ai/xugo/library/proofs/manifold/euler_class"
 	_ "github.com/euc-ai/xugo/library/proofs/manifold/form_integral"
 	_ "github.com/euc-ai/xugo/library/proofs/manifold/good_cover"
 	_ "github.com/euc-ai/xugo/library/proofs/manifold/index_comparison"

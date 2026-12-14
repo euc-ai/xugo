@@ -8,8 +8,10 @@
 // ℝⁿ⁺¹ on the unit sphere, are the points of the sphere. The radius reads
 // in the norm spelling too, and so a real function on ℝⁿ is continuous at
 // an n-vector exactly when it has the ε-δ property there. Three readings
-// follow at the end: ℝⁿ is open in itself, an open set holds only
-// n-vectors, and a constant map from ℝⁿ to the line is continuous.
+// follow: ℝⁿ is open in itself, an open set holds only n-vectors, and a
+// constant map from ℝⁿ to the line is continuous; and a real function
+// continuous on a subspace U of ℝⁿ, read through a continuous map from ℝᵐ
+// carrying K into U, is continuous on K.
 
 package euclidean_topology
 
@@ -17,6 +19,7 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/real/real_topology"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinal"
+	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/proofs/topology/compact"
 	"github.com/euc-ai/xugo/library/proofs/topology/continuous"
@@ -422,4 +425,56 @@ var ConstantContinuous = constantContinuousThm{family.Add(registry.ProofEntry{
 					real_topology.RealSpace,
 					set_basic.InUniv))
 		}),
+})}
+
+// ContinuousThroughMap — a function continuous on U ⊆ ℝⁿ, read through a
+// continuous map from ℝᵐ that carries K into U, is continuous on K: the map
+// restricts to a continuous map from K into U, and the composite of
+// continuous maps is continuous.
+var ContinuousThroughMap = continuousThroughMapThm{family.Add(registry.ProofEntry{
+	Name: "ContinuousThroughMap",
+	Key:  "prop_b99c8a3933564f14",
+	Build: family.Theorem(Statement{
+		Binders: "∀m n:num. " +
+			"∀K U:set(num → real). " +
+			"∀P:((num → real) → num → real). " +
+			"∀f:((num → real) → real).",
+		Hypotheses: []string{
+			"continuous_map(euclidean_topology(m), euclidean_topology(n), P)",
+			"∀x:(num → real). x ∈ K ⇒ P(x) ∈ U",
+			"continuous_map(subtopology(euclidean_topology(n), U), real_topology, f)",
+		},
+		Conclusion: "continuous_map(subtopology(euclidean_topology(m), K), " +
+			"    real_topology, " +
+			"    λx:(num → real). f(P(x)))",
+	}, func(
+		a *Argument,
+		m, n *Expr[Nat],
+		K, U *Expr[Set[Fun[Nat, Real]]],
+		P *Arrow[Fun[Nat, Real], Fun[Nat, Real]],
+		f *Arrow[Fun[Nat, Real], Real],
+		mapContinuous, into, continuity Fact,
+	) {
+		type point = Fun[Nat, Real]
+		space := a.TermAs[Set[Set[point]]]("euclidean_topology(m)")
+		target := a.TermAs[Set[Set[point]]]("euclidean_topology(n)")
+		restricted := a.Have(
+			"P restricts to a continuous map from K into U",
+			"continuous_map(subtopology(euclidean_topology(m), K), subtopology(euclidean_topology(n), U), P)",
+			BySets(
+				into,
+				mapContinuous,
+				continuous.FromSubtopology.At(space, target, P, K),
+				continuous.IntoSubtopology.At(
+					a.TermAs[Set[Set[point]]]("subtopology(euclidean_topology(m), K)"), target, P, U),
+				topological_space.SubtopologySpace.At(space, K)))
+		a.Show(
+			"f after P is continuous, as a composite of continuous maps",
+			By(
+				Normalized,
+				restricted,
+				continuity,
+				continuous.Compose.Read(restricted).At(a.TermAs[Set[Set[Real]]]("real_topology"), f),
+				functions.ComposeApply.At(f, P)))
+	}),
 })}

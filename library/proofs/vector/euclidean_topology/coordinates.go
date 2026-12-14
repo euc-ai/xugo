@@ -4,8 +4,15 @@
 // point where they are, its values near the point being n-vectors; so a
 // linear map carrying ℝᵐ into ℝⁿ is continuous, each of its coordinates
 // a sum of constant multiples of coordinates, and appending a coordinate is
-// continuous from ℝⁿ × ℝ to ℝⁿ⁺¹; the unit cube, cut out of ℝⁿ by its
-// coordinates, is closed, and holds the zero vector.
+// continuous from ℝⁿ × ℝ to ℝⁿ⁺¹, so a function continuous at the points
+// of a set W of ℝⁿ⁺¹ is continuous along each slice t ↦ «append»(y, t)
+// that W holds over an interval; appending one parameter to two points
+// keeps their distance; the cylinder over a compact set is compact, and
+// about a point of an open set U, W holding the cylinder over U, a closed
+// ball lies in U and a compact set inside W holds the cylinder over it;
+// ℝᵐ × ℝⁿ is homeomorphic to ℝᵐ⁺ⁿ, a pair of vectors joined block after
+// block; the unit cube, cut out of ℝⁿ by its coordinates, is closed, and
+// holds the zero vector.
 
 package euclidean_topology
 
@@ -13,6 +20,9 @@ import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
+	"github.com/euc-ai/xugo/library/proofs/iterate/real/real_sum"
+	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
+	"github.com/euc-ai/xugo/library/proofs/real/real_continuous"
 	"github.com/euc-ai/xugo/library/proofs/real/real_ring"
 	"github.com/euc-ai/xugo/library/proofs/real/real_sgn_abs"
 	"github.com/euc-ai/xugo/library/proofs/real/real_topology"
@@ -444,6 +454,82 @@ var LinearContinuous = linearContinuousThm{family.Add(registry.ProofEntry{
 	}),
 })}
 
+// CombinationContinuous — a combination f(x)•u(x) + g(x)•v(x) of two
+// continuous maps into ℝⁿ, its coefficients continuous real functions, is
+// continuous: past n both vectors vanish, and so does the combination, and
+// its coordinate i is f(x)·u(x)(i) + g(x)·v(x)(i), a sum of products of
+// continuous real functions.
+var CombinationContinuous = combinationContinuousThm{family.Add(registry.ProofEntry{
+	Name: "CombinationContinuous",
+	Key:  "prop_9bd660dc05c6428f",
+	Build: family.Theorem(Statement{
+		Binders: "∀n:num. ∀T:set(set(A)). ∀f g:(A → real). ∀u v:(A → num → real).",
+		Hypotheses: []string{
+			"is_topology(T)",
+			"continuous_map(T, real_topology, f)",
+			"continuous_map(T, real_topology, g)",
+			"continuous_map(T, euclidean_topology(n), u)",
+			"continuous_map(T, euclidean_topology(n), v)",
+		},
+		Conclusion: "continuous_map(T, euclidean_topology(n), λx:A. f(x) • u(x) + g(x) • v(x))",
+	}, func(
+		a *Argument,
+		n *Expr[Nat],
+		T *Expr[Set[Set[A]]],
+		f, g *Arrow[A, Real],
+		u, v *Arrow[A, Fun[Nat, Real]],
+		topology, fContinuous, gContinuous, uContinuous, vContinuous Fact,
+	) {
+		uCoordinates := a.Conjuncts(
+			a.Simplified(uContinuous, Fwd(ContinuousIffCoordinates)),
+			"u takes its values in ℝⁿ",
+			"each coordinate of u below n is continuous")
+		vCoordinates := a.Conjuncts(
+			a.Simplified(vContinuous, Fwd(ContinuousIffCoordinates)),
+			"v takes its values in ℝⁿ",
+			"each coordinate of v below n is continuous")
+		uVanishes := a.Unfolded(uCoordinates[0], vec_space.VecDef)
+		vVanishes := a.Unfolded(vCoordinates[0], vec_space.VecDef)
+		a.Show(
+			"the combination takes its values in ℝⁿ and its coordinates are continuous",
+			Simp(Fwd(ContinuousIffCoordinates), Fwd(vec_space.VecAddDef), Fwd(vec_space.VecScalarMulDef)),
+			SplitConj(
+				Case(
+					"past n both vectors vanish, and so does the combination",
+					Derive(func(b *Argument) {
+						x := b.FixAs[A]("x")
+						inSpace := b.Assume()
+						b.Do(Unfold(vec_space.VecDef))
+						i := b.FixAs[Nat]("i")
+						past := b.Assume()
+						b.Show(
+							"f(x)·0 + g(x)·0 is 0",
+							ByArith(past, inSpace, uVanishes.At(x, i), vVanishes.At(x, i)))
+					})),
+				Case(
+					"each coordinate is a sum of products of continuous real functions",
+					Derive(func(b *Argument) {
+						b.FixAs[Nat]("i")
+						below := b.Assume()
+						b.Show(
+							"sums and products of continuous real functions are continuous",
+							By(
+								below,
+								topology,
+								fContinuous,
+								gContinuous,
+								uCoordinates[1],
+								vCoordinates[1],
+								real_valued.ContinuousRealAdd.At(
+									T,
+									b.TermAs[Fun[A, Real]]("λx:A. f(x) * u(x)(i)"),
+									b.TermAs[Fun[A, Real]]("λx:A. g(x) * v(x)(i)")),
+								real_valued.ContinuousRealMul.At(T, f, b.TermAs[Fun[A, Real]]("λx:A. u(x)(i)")),
+								real_valued.ContinuousRealMul.At(T, g, b.TermAs[Fun[A, Real]]("λx:A. v(x)(i)"))))
+					}))))
+	}),
+})}
+
 // AppendCoordinateVec — appending a coordinate at n to an n-vector gives an
 // (n + 1)-vector: past n both are zero.
 var AppendCoordinateVec = appendCoordinateVecThm{family.Add(registry.ProofEntry{
@@ -729,6 +815,606 @@ var AppendContinuous = appendContinuousThm{family.Add(registry.ProofEntry{
 	}),
 })}
 
+// AppendSliceContinuous — a function continuous at the points of W is
+// continuous along each slice t ↦ «append»(y, t) that W holds over ⟦a, b⟧:
+// t ↦ «append»(y, t) is continuous from the line into ℝⁿ⁺¹
+// (AppendContinuous), G after it is continuous at each t of ⟦a, b⟧, so on
+// the subspace ⟦a, b⟧, which is continuity on ⟦a, b⟧.
+var AppendSliceContinuous = appendSliceContinuousThm{family.Add(registry.ProofEntry{
+	Name: "AppendSliceContinuous",
+	Key:  "prop_60414eb9f18c3543",
+	Build: family.Theorem(Statement{
+		Binders: "∀n:num. ∀W:set(num → real). ∀G:((num → real) → real). ∀y:(num → real). ∀a b:real.",
+		Hypotheses: []string{
+			"vec⟨n⟩(y)",
+			"∀t:real. a ≤ t ∧ t ≤ b ⇒ «append»(y, t) ∈ W",
+			"∀z:(num → real). z ∈ W ⇒ continuous_map_at(euclidean_topology(n + 1), real_topology, G, z)",
+		},
+		Conclusion: "real_continuous_on(⟦a, b⟧, λt:real. G(«append»(y, t)))",
+	},
+		func(
+			arg *Argument,
+			n *Expr[Nat],
+			W *Expr[Set[Fun[Nat, Real]]],
+			G *Arrow[Fun[Nat, Real], Real],
+			y *Vec[Real, DimN],
+			a, b *Expr[Real],
+			yVec, slice, continuousG Fact,
+		) {
+			type point = Fun[Nat, Real]
+			line := arg.TermAs[Set[Set[Real]]]("real_topology")
+			space := arg.TermAs[Set[Set[point]]]("euclidean_topology(n + 1)")
+			path := arg.TermAs[Fun[Real, point]]("λt:real. «append»(y, t)")
+			composite := arg.TermAs[Fun[Real, Real]]("λt:real. G(«append»(y, t))")
+			interval := arg.TermAs[Set[Real]]("⟦a, b⟧")
+			appending := arg.Conjuncts(
+				AppendContinuous.At(n),
+				"appending is continuous in the point",
+				"and in the parameter, at every n-vector")
+			pathContinuous := arg.Have(
+				"t ↦ «append»(y, t) is continuous from the line into ℝⁿ⁺¹",
+				"continuous_map(real_topology, euclidean_topology(n + 1), λt:real. «append»(y, t))",
+				By(appending[1].At(y), yVec))
+			topology := arg.Have(
+				"the line is a space",
+				"is_topology(real_topology)",
+				Cite(real_topology.RealTopology))
+			pointwise := arg.Have(
+				"G after it is continuous at each t of ⟦a, b⟧, G being continuous at «append»(y, t) ∈ W",
+				Statement{
+					Binders: "∀c:real.",
+					Hypotheses: []string{
+						"a ≤ c",
+						"c ≤ b",
+					},
+					Conclusion: "continuous_map_at(real_topology, real_topology, λt:real. G(«append»(y, t)), c)",
+				},
+				Derive(func(d *Argument) {
+					c := d.FixAs[Real]("c")
+					inside := d.Assume()
+					onLine := d.Have(
+						"c is a point of the line",
+						"c ∈ ⋃real_topology",
+						By(real_topology.RealSpace, set_basic.InUniv))
+					pathAt := d.Have(
+						"t ↦ «append»(y, t) is continuous at c",
+						"continuous_map_at(real_topology, euclidean_topology(n + 1), λt:real. «append»(y, t), c)",
+						By(topology, onLine, pathContinuous, continuous.ContinuousIffAt.At(line, space, path)))
+					d.Show(
+						"and G is continuous at «append»(y, c), a point of W",
+						By(
+							continuousG.At(d.TermAs[point]("«append»(y, c)")),
+							slice.At(c),
+							inside,
+							pathAt,
+							continuous.ComposeAt.At(line, space, line, path, G, c),
+							functions.ComposeApply))
+				}))
+			onInterval := arg.Have(
+				"so it is a continuous map on the subspace ⟦a, b⟧",
+				"continuous_map(subtopology(real_topology, ⟦a, b⟧), real_topology, λt:real. G(«append»(y, t)))",
+				Derive(func(d *Argument) {
+					subspace := d.Have(
+						"⟦a, b⟧ is a space",
+						"is_topology(subtopology(real_topology, ⟦a, b⟧))",
+						By(topological_space.SubtopologyTopology.Read(real_topology.RealTopology)))
+					at := d.Have(
+						"continuous at each of its points",
+						Statement{
+							Binders: "∀x:real.",
+							Hypotheses: []string{
+								"x ∈ ⋃subtopology(real_topology, ⟦a, b⟧)",
+							},
+							Conclusion: "continuous_map_at(subtopology(real_topology, ⟦a, b⟧), " +
+								"    real_topology, " +
+								"    λt:real. G(«append»(y, t)), " +
+								"    x)",
+						},
+						Derive(func(e *Argument) {
+							x := e.FixAs[Real]("x")
+							inSub := e.Assume()
+							inside := e.Have(
+								"x lies in ⟦a, b⟧",
+								"x ∈ ⟦a, b⟧",
+								BySets(inSub, topological_space.SubtopologySpace.At(line, interval)))
+							e.Show(
+								"continuity at x on the line passes to the subspace",
+								By(
+									pointwise.At(x),
+									inside,
+									continuous.FromSubtopologyAt.At(line, line, composite, interval, x),
+									real_topology.ClosedIntervalMembership.At(x, a, b)))
+						}))
+					d.Show(
+						"a map continuous at every point is continuous",
+						By(
+							subspace,
+							at,
+							continuous.ContinuousIffAt.At(
+								d.TermAs[Set[Set[Real]]]("subtopology(real_topology, ⟦a, b⟧)"),
+								line,
+								composite)))
+				}))
+			arg.Show(
+				"which is continuity on ⟦a, b⟧",
+				By(onInterval, real_continuous.ContinuousOnIffMap))
+		}),
+})}
+
+// AppendDistance — appending the same parameter t to two points keeps their
+// distance: «append»(y, t) − «append»(x, t) is y − x below n and t − t = 0 at
+// n, so its sum of squares below n + 1 is that of y − x below n.
+var AppendDistance = appendDistanceThm{family.Add(registry.ProofEntry{
+	Name: "AppendDistance",
+	Key:  "prop_e0e7c49471311243",
+	Build: family.Theorem(Statement{
+		Binders:    "∀n:num. ∀x y:(num → real). ∀t:real.",
+		Conclusion: "‖«append»(y, t) - «append»(x, t)‖_(n + 1) = ‖y - x‖_n",
+	},
+		func(a *Argument, n *Expr[Nat], x, y *Expr[Fun[Nat, Real]], t *Expr[Real]) {
+			squares := a.Have(
+				"below n the coordinates of the difference are those of y − x, and so are their squares",
+				Statement{
+					Binders:    "∀i:num.",
+					Hypotheses: []string{"i < n"},
+					Conclusion: "(«append»(y, t, i) - «append»(x, t, i)) * («append»(y, t, i) - «append»(x, t, i)) = " +
+						"(y(i) - x(i)) * (y(i) - x(i))",
+				},
+				ByArith())
+			a.Show(
+				"so the sum of squares below n + 1 is the one below n, "+
+					"the difference vanishing at n, where both points carry t",
+				Simp(Fwd(euclidean.VecNormDef), Fwd(euclidean.DotIsSum), Fwd(vec_space.VecSubDef)),
+				Simp(Rev(nat_arith.Add1), Fwd(real_sum.BelowClauses)),
+				ByArith(
+					squares,
+					real_sum.Congruence.At(
+						a.TermAs[Set[Nat]]("{i:num | i < n}"),
+						a.TermAs[Fun[Nat, Real]](
+							"λi:num. («append»(y, t, i) - «append»(x, t, i)) * («append»(y, t, i) - «append»(x, t, i))"),
+						a.TermAs[Fun[Nat, Real]]("λi:num. (y(i) - x(i)) * (y(i) - x(i))"))))
+		}),
+})}
+
+// AppendCylinderCompact — appending the parameters of ⟦a, b⟧ to the points
+// of a compact set K of ℝⁿ gives a compact set of ℝⁿ⁺¹: K × ⟦a, b⟧ is
+// compact in ℝⁿ × ℝ, and appending is continuous into ℝⁿ⁺¹.
+var AppendCylinderCompact = appendCylinderCompactThm{family.Add(registry.ProofEntry{
+	Name: "AppendCylinderCompact",
+	Key:  "prop_54cb2f25ff4fe431",
+	Build: family.Theorem(Statement{
+		Binders: "∀n:num. ∀K:set(num → real). ∀a b:real.",
+		Hypotheses: []string{
+			"compact_in(euclidean_topology(n), K)",
+		},
+		Conclusion: "compact_in(euclidean_topology(n + 1), " +
+			"    image(λp:prod(num → real, real). «append»(fst(p), snd(p)), set_cross(K, ⟦a, b⟧)))",
+	},
+		func(arg *Argument, n *Expr[Nat], K *Expr[Set[Fun[Nat, Real]]], a, b *Expr[Real], compactK Fact) {
+			type point = Fun[Nat, Real]
+			interval := arg.TermAs[Set[Real]]("⟦a, b⟧")
+			cylinder := arg.Have(
+				"K × ⟦a, b⟧ is compact in ℝⁿ × ℝ, a product of compact sets",
+				"compact_in(product_topology(euclidean_topology(n), real_topology), set_cross(K, ⟦a, b⟧))",
+				By(
+					compactK,
+					product_topology.CompactProduct.At(
+						arg.TermAs[Set[Set[point]]]("euclidean_topology(n)"),
+						arg.TermAs[Set[Set[Real]]]("real_topology"),
+						K,
+						interval),
+					EuclideanTopology.At(n),
+					real_topology.RealTopology,
+					real_topology.ClosedIntervalCompact.At(a, b)))
+			appending := arg.Have(
+				"appending is continuous from ℝⁿ × ℝ into ℝⁿ⁺¹",
+				"continuous_map(product_topology(euclidean_topology(n), real_topology), "+
+					"    euclidean_topology(n + 1), "+
+					"    λp:prod(num → real, real). «append»(fst(p), snd(p)))",
+				Cite(AppendCoordinateContinuous, n))
+			arg.Show(
+				"so it carries K × ⟦a, b⟧ to a compact set",
+				By(
+					cylinder,
+					continuous.ImageCompact.Read(appending).At(
+						arg.TermAs[Set[Prod[point, Real]]]("set_cross(K, ⟦a, b⟧)"))))
+		}),
+})}
+
+// CompactCylinderAbout — about a point x of an open set U, where W holds
+// every «append»(y, t) with y ∈ U and t ∈ ⟦0, 1⟧, a closed ball lies in U
+// and a compact set T inside W holds the cylinder over it, the points
+// «append»(y, t) with y in the ball and t ∈ ⟦0, 1⟧. U holds an open ball of
+// radius r about x; the closed ball of radius ρ = r/2 lies in it and is
+// compact (ClosedBallCompact), and the cylinder over it is compact
+// (AppendCylinderCompact) and lies in W.
+var CompactCylinderAbout = compactCylinderAboutThm{family.Add(registry.ProofEntry{
+	Name: "CompactCylinderAbout",
+	Key:  "prop_419fa20c9415b033",
+	Build: family.Theorem(Statement{
+		Binders: "∀n:num. ∀U W:set(num → real). ∀x:(num → real).",
+		Hypotheses: []string{
+			"U ∈ euclidean_topology(n)",
+			"∀y:(num → real). ∀t:real. y ∈ U ∧ &0 ≤ t ∧ t ≤ &1 ⇒ «append»(y, t) ∈ W",
+			"x ∈ U",
+		},
+		Conclusion: "∃ρ:real. ∃T:set(num → real). " +
+			"    &0 < ρ ∧ " +
+			"    (∀y:(num → real). vec⟨n⟩(y) ∧ ‖y - x‖_n ≤ ρ ⇒ y ∈ U) ∧ " +
+			"    (∀y:(num → real). ∀t:real. " +
+			"        vec⟨n⟩(y) ∧ ‖y - x‖_n ≤ ρ ∧ &0 ≤ t ∧ t ≤ &1 ⇒ «append»(y, t) ∈ T) ∧ " +
+			"    compact_in(euclidean_topology(n + 1), T) ∧ " +
+			"    (∀z:(num → real). z ∈ T ⇒ z ∈ W)",
+	},
+		func(
+			a *Argument,
+			n *Expr[Nat],
+			U, W *Expr[Set[Fun[Nat, Real]]],
+			x *Vec[Real, DimN],
+			openU, slicesInW, inU Fact,
+		) {
+			type point = Fun[Nat, Real]
+			zero := a.TermAs[Real]("&0")
+			one := a.TermAs[Real]("&1")
+			unit := a.TermAs[Set[Real]]("⟦&0, &1⟧")
+			appending := a.TermAs[Fun[Prod[point, Real], point]](
+				"λp:prod(num → real, real). «append»(fst(p), snd(p))")
+			xVec := a.Have(
+				"x is an n-vector, as every point of the open set U",
+				"vec⟨n⟩(x)",
+				BySets(openU, inU, OpenSubsetSpace.At(n, U)))
+			_, open := a.ObtainAs[Real](
+				"U holds an open ball about x",
+				"∃r:real. &0 < r ∧ ∀y:(num → real). vec⟨n⟩(y) ∧ ‖y - x‖_n < r ⇒ y ∈ U",
+				By(openU, inU, OpenIffNorm),
+				Named("r"))
+			radius := a.Conjuncts(
+				open,
+				"its radius is positive",
+				"and it lies in U")
+			ρ, half := a.LetAs[Real]("ρ", "r / &2")
+			ball := a.TermAs[Set[point]]("{y:num → real | vec⟨n⟩(y) ∧ ‖y - x‖_n ≤ ρ}")
+			cross := a.TermAs[Set[Prod[point, Real]]](
+				"set_cross({y:num → real | vec⟨n⟩(y) ∧ ‖y - x‖_n ≤ ρ}, ⟦&0, &1⟧)")
+			T, TDef := a.LetAs[Set[point]](
+				"T",
+				"image(λp:prod(num → real, real). «append»(fst(p), snd(p)), "+
+					"    set_cross({y:num → real | vec⟨n⟩(y) ∧ ‖y - x‖_n ≤ ρ}, ⟦&0, &1⟧))")
+			inside := a.Have(
+				"the closed ball of radius ρ lies in U, ρ being below r",
+				"∀y:(num → real). vec⟨n⟩(y) ∧ ‖y - x‖_n ≤ ρ ⇒ y ∈ U",
+				Derive(func(b *Argument) {
+					y := b.FixAs[point]("y")
+					near := b.Assume()
+					b.Show(
+						"so within r of x",
+						ByArith(radius[1].At(y), half, radius[0], near))
+				}))
+			onCylinder := a.Have(
+				"T holds «append»(y, t) for y in the closed ball and t ∈ ⟦0, 1⟧",
+				"∀y:(num → real). ∀t:real. vec⟨n⟩(y) ∧ ‖y - x‖_n ≤ ρ ∧ &0 ≤ t ∧ t ≤ &1 ⇒ «append»(y, t) ∈ T",
+				Derive(func(b *Argument) {
+					y := b.FixAs[point]("y")
+					t := b.FixAs[Real]("t")
+					bounds := b.Assume()
+					b.Show(
+						"the image of (y, t), a pair of the ball × ⟦0, 1⟧",
+						By(
+							TDef,
+							bounds,
+							set_image.FunInImage.At(appending, cross, b.TermAs[Prod[point, Real]]("(y, t)")),
+							set_product.InCross.At(ball, unit, y, t),
+							real_topology.ClosedIntervalMembership.At(t, zero, one),
+							pairs.Fst,
+							pairs.Snd))
+				}))
+			compactT := a.Have(
+				"T is compact, the cylinder over a compact closed ball",
+				"compact_in(euclidean_topology(n + 1), T)",
+				TDef.Rw(),
+				By(ClosedBallCompact.At(proof.Inhabit(x, xVec), ρ), AppendCylinderCompact.At(n, ball, zero, one)))
+			inW := a.Have(
+				"T lies in W, the ball lying in U",
+				"∀z:(num → real). z ∈ T ⇒ z ∈ W",
+				Derive(func(b *Argument) {
+					pairsInW := b.Have(
+						"each pair of the ball × ⟦0, 1⟧ appends to a point of W",
+						Statement{
+							Binders: "∀p:prod(num → real, real).",
+							Hypotheses: []string{
+								"p ∈ set_cross({y:num → real | vec⟨n⟩(y) ∧ ‖y - x‖_n ≤ ρ}, ⟦&0, &1⟧)",
+							},
+							Conclusion: "«append»(fst(p), snd(p)) ∈ W",
+						},
+						Derive(func(c *Argument) {
+							p := c.FixAs[Prod[point, Real]]("p")
+							inCross := c.Assume()
+							first := c.TermAs[point]("fst(p)")
+							second := c.TermAs[Real]("snd(p)")
+							c.Show(
+								"fst(p) lies in the ball, inside U, and snd(p) in ⟦0, 1⟧",
+								By(
+									slicesInW.At(first, second),
+									inside.At(first),
+									inCross,
+									set_product.InCrossProjections.At(ball, unit, p),
+									real_topology.ClosedIntervalMembership.At(second, zero, one)))
+						}))
+					b.Show(
+						"T is the image of those pairs",
+						TDef.Rw(),
+						By(pairsInW, set_image.ImageSubsetIff.At(appending, cross, W), set_basic.SubsetDef))
+				}))
+			a.Take(ρ)
+			a.Take(T)
+			a.Show(
+				"ρ and the cylinder T serve",
+				ByArith(half, radius[0], inside, onCylinder, compactT, inW))
+		}),
+})}
+
+// BlockHomeomorphism — ℝᵐ × ℝⁿ is homeomorphic to ℝᵐ⁺ⁿ by joining a pair of
+// vectors block after block: the first m coordinates are those of the first
+// vector, the next n those of the second, and the rest are 0. Each coordinate
+// of the join is a coordinate of one factor, so the join is continuous. Its
+// inverse takes the two blocks of a vector, each padded with 0: continuous by
+// coordinates as well, they undo the join on pairs of vectors, the first
+// vanishing from m on and the second from n on, and the join undoes them on
+// ℝᵐ⁺ⁿ, whose vectors vanish from m + n on.
+var BlockHomeomorphism = blockHomeomorphismThm{family.Add(registry.ProofEntry{
+	Name: "BlockHomeomorphism",
+	Key:  "prop_1b451e331aeed193",
+	Build: family.Theorem(Statement{
+		Binders: "∀m n:num.",
+		Conclusion: "homeomorphic_map(product_topology(euclidean_topology(m), euclidean_topology(n)), " +
+			"    euclidean_topology(m + n), " +
+			"    «join»)",
+		Abbrev: Abbrev{
+			{Name: "join", Text: "λp:prod(num → real, num → real). λi:num. " +
+				"    COND(i < m, fst(p)(i), COND(i < m + n, snd(p)(i - m), &0))"},
+			{Name: "first block", Text: "λy:num → real. λi:num. COND(i < m, y(i), &0)"},
+			{Name: "second block", Text: "λy:num → real. λi:num. COND(i < n, y(m + i), &0)"},
+			{Name: "blocks", Text: "λy:num → real. («first block»(y), «second block»(y))"},
+		},
+	},
+		func(a *Argument, m, n *Expr[Nat]) {
+			first := a.TermAs[Set[Set[Fun[Nat, Real]]]]("euclidean_topology(m)")
+			second := a.TermAs[Set[Set[Fun[Nat, Real]]]]("euclidean_topology(n)")
+			product := a.TermAs[Set[Set[Prod[Fun[Nat, Real], Fun[Nat, Real]]]]](
+				"product_topology(euclidean_topology(m), euclidean_topology(n))")
+			line := a.TermAs[Set[Set[Real]]]("real_topology")
+			joinVector := a.Have(
+				"the join of any pair vanishes from m + n on",
+				"∀p:prod(num → real, num → real). vec⟨m + n⟩(«join»(p))",
+				Unfold(vec_space.VecDef),
+				ByArith())
+			productSpace := a.Have(
+				"ℝᵐ × ℝⁿ is a topological space",
+				"is_topology(product_topology(euclidean_topology(m), euclidean_topology(n)))",
+				By(EuclideanTopology, product_topology.ProductTopology))
+			joinCoordinates := a.Have(
+				"each coordinate of the join below m + n is a coordinate of one factor",
+				Statement{
+					Binders:    "∀i:num.",
+					Hypotheses: []string{"i < m + n"},
+					Conclusion: "continuous_map(product_topology(euclidean_topology(m), euclidean_topology(n)), " +
+						"    real_topology, " +
+						"    λp:prod(num → real, num → real). «join»(p)(i))",
+				},
+				Derive(func(b *Argument) {
+					i := b.FixAs[Nat]("i")
+					inRange := b.Assume()
+					b.Cases(b.Term("i < m"))
+					b.When(
+						"below m it is the coordinate i of the first vector",
+						func(c *Argument, below Fact) {
+							c.Show(
+								"the coordinate i after the first projection is continuous",
+								Simp(Fwd(below)),
+								By(
+									product_topology.FstContinuous.At(first, second),
+									CoordinateContinuous.At(m, i),
+									continuous.Compose.At(
+										product,
+										first,
+										c.TermAs[Fun[Prod[Fun[Nat, Real], Fun[Nat, Real]], Fun[Nat, Real]]]("fst"),
+										line,
+										c.TermAs[Fun[Fun[Nat, Real], Real]]("λx:num → real. x(i)")),
+									functions.ComposeApply))
+						})
+					b.Otherwise(
+						"from m on it is the coordinate i − m of the second vector",
+						func(c *Argument, notBelow Fact) {
+							c.Show(
+								"the coordinate i − m after the second projection is continuous",
+								Simp(Fwd(notBelow), Fwd(inRange)),
+								By(
+									product_topology.SndContinuous.At(first, second),
+									CoordinateContinuous.At(n, c.TermAs[Nat]("i - m")),
+									continuous.Compose.At(
+										product,
+										second,
+										c.TermAs[Fun[Prod[Fun[Nat, Real], Fun[Nat, Real]], Fun[Nat, Real]]]("snd"),
+										line,
+										c.TermAs[Fun[Fun[Nat, Real], Real]]("λx:num → real. x(i - m)")),
+									functions.ComposeApply))
+						})
+				}))
+			joinContinuous := a.Have(
+				"so the join is continuous, by coordinates",
+				"continuous_map(product_topology(euclidean_topology(m), euclidean_topology(n)), "+
+					"    euclidean_topology(m + n), "+
+					"    «join»)",
+				By(productSpace, joinCoordinates, joinVector, ContinuousIffCoordinates))
+			firstBlock := a.Have(
+				"the first block, padded with 0, is continuous from ℝᵐ⁺ⁿ to ℝᵐ",
+				"continuous_map(euclidean_topology(m + n), euclidean_topology(m), «first block»)",
+				Derive(func(b *Argument) {
+					coordinates := b.Have(
+						"below m its coordinate i is the coordinate i of ℝᵐ⁺ⁿ",
+						Statement{
+							Binders:    "∀i:num.",
+							Hypotheses: []string{"i < m"},
+							Conclusion: "continuous_map(euclidean_topology(m + n), " +
+								"    real_topology, " +
+								"    λy:num → real. «first block»(y)(i))",
+						},
+						Derive(func(c *Argument) {
+							c.FixAs[Nat]("i")
+							below := c.Assume()
+							c.Show(
+								"a coordinate is continuous",
+								Simp(Fwd(below)),
+								By(CoordinateContinuous))
+						}))
+					padded := b.Have(
+						"and from m on it vanishes",
+						"∀y:num → real. vec⟨m⟩(«first block»(y))",
+						Unfold(vec_space.VecDef),
+						ByArith())
+					b.Show(
+						"so it is continuous by coordinates",
+						By(padded, coordinates, EuclideanTopology, ContinuousIffCoordinates))
+				}))
+			secondBlock := a.Have(
+				"the second block, padded with 0, is continuous from ℝᵐ⁺ⁿ to ℝⁿ",
+				"continuous_map(euclidean_topology(m + n), euclidean_topology(n), «second block»)",
+				Derive(func(b *Argument) {
+					coordinates := b.Have(
+						"below n its coordinate i is the coordinate m + i of ℝᵐ⁺ⁿ",
+						Statement{
+							Binders:    "∀i:num.",
+							Hypotheses: []string{"i < n"},
+							Conclusion: "continuous_map(euclidean_topology(m + n), " +
+								"    real_topology, " +
+								"    λy:num → real. «second block»(y)(i))",
+						},
+						Derive(func(c *Argument) {
+							c.FixAs[Nat]("i")
+							below := c.Assume()
+							c.Show(
+								"a coordinate is continuous",
+								Simp(Fwd(below)),
+								By(CoordinateContinuous))
+						}))
+					padded := b.Have(
+						"and from n on it vanishes",
+						"∀y:num → real. vec⟨n⟩(«second block»(y))",
+						Unfold(vec_space.VecDef),
+						ByArith())
+					b.Show(
+						"so it is continuous by coordinates",
+						By(padded, coordinates, EuclideanTopology, ContinuousIffCoordinates))
+				}))
+			blocksContinuous := a.Have(
+				"so the two blocks make a continuous map into ℝᵐ × ℝⁿ",
+				"continuous_map(euclidean_topology(m + n), "+
+					"    product_topology(euclidean_topology(m), euclidean_topology(n)), "+
+					"    «blocks»)",
+				// A map into a product is continuous by its components when its
+				// source is a topological space; EuclideanTopology says ℝᵐ⁺ⁿ is one.
+				Simp(
+					Fwd(EuclideanTopology),
+					Fwd(product_topology.PairedContinuousIff),
+					Fwd(pairs.Fst),
+					Fwd(pairs.Snd)),
+				By(firstBlock, secondBlock))
+			blocksOfJoin := a.Have(
+				"the blocks of the join of a pair of vectors are the pair",
+				Statement{
+					Binders:    "∀p:prod(num → real, num → real).",
+					Hypotheses: []string{"p ∈ ⋃product_topology(euclidean_topology(m), euclidean_topology(n))"},
+					Conclusion: "«blocks»(«join»(p)) = p",
+				},
+				Derive(func(b *Argument) {
+					b.FixAs[Prod[Fun[Nat, Real], Fun[Nat, Real]]]("p")
+					inProduct := b.Assume()
+					vectors := b.Have(
+						"p is a pair of an m-vector and an n-vector",
+						"vec⟨m⟩(fst(p)) ∧ vec⟨n⟩(snd(p))",
+						By(b.Simplified(
+							inProduct,
+							Fwd(EuclideanSpace),
+							Fwd(product_topology.ProductSpace),
+							Fwd(set_product.InCrossProjections))))
+					firstBack := b.Have(
+						"below m the join reads the first vector, which vanishes from m on",
+						"«first block»(«join»(p)) = fst(p)",
+						Funext(),
+						ByArith(vectors, vec_space.VecDef))
+					secondBack := b.Have(
+						"from m to m + n it reads the second vector, which vanishes from n on",
+						"«second block»(«join»(p)) = snd(p)",
+						Funext(),
+						ByArith(vectors, vec_space.VecDef))
+					b.Show(
+						"so the blocks are (fst(p), snd(p)), which is p",
+						By(firstBack, secondBack, pairs.PairEta))
+				}))
+			joinOfBlocks := a.Have(
+				"the join of the blocks of a vector of ℝᵐ⁺ⁿ is the vector",
+				"∀y:num → real. y ∈ ⋃euclidean_topology(m + n) ⇒ «join»(«blocks»(y)) = y",
+				Derive(func(b *Argument) {
+					b.FixAs[Fun[Nat, Real]]("y")
+					inSpace := b.Assume()
+					vanishes := b.Unfolded(
+						b.Have(
+							"y is an (m + n)-vector",
+							"vec⟨m + n⟩(y)",
+							By(b.Simplified(inSpace, Fwd(EuclideanSpace)))),
+						vec_space.VecDef)
+					b.Show(
+						"coordinate by coordinate",
+						Simp(Fwd(pairs.Fst), Fwd(pairs.Snd)),
+						Funext(),
+						Derive(func(c *Argument) {
+							i := c.FixAs[Nat]("i")
+							c.Cases(c.Term("i < m"))
+							c.When(
+								"below m both sides are y(i)",
+								func(d *Argument, below Fact) {
+									d.Show(
+										"the first block reads y(i)",
+										By(below))
+								})
+							c.Otherwise(
+								"from m on the join reads the second block",
+								func(d *Argument, notBelow Fact) {
+									d.Cases(d.Term("i < m + n"))
+									d.When(
+										"below m + n, i − m is below n",
+										func(e *Argument, inRange Fact) {
+											e.Show(
+												"so the second block reads y(m + (i − m)), which is y(i)",
+												ByArith(notBelow, inRange))
+										})
+									d.Otherwise(
+										"from m + n on both sides are 0",
+										func(e *Argument, past Fact) {
+											zero := e.Have(
+												"y vanishes at i",
+												"y(i) = &0",
+												ByArith(past, vanishes.At(i)))
+											e.Show(
+												"the join is 0 there",
+												ByArith(notBelow, past, zero))
+										})
+								})
+						}))
+				}))
+			a.Show(
+				"so the join is a homeomorphism, the blocks its inverse",
+				continuous.HomeomorphicMap.Intro(
+					Case(
+						"the join is continuous",
+						By(joinContinuous)),
+					Case(
+						"the blocks are a continuous inverse of it",
+						Witness(a.TermAs[Fun[Fun[Nat, Real], Prod[Fun[Nat, Real], Fun[Nat, Real]]]]("«blocks»")),
+						By(blocksContinuous, blocksOfJoin, joinOfBlocks))))
+		}),
+})}
+
 // CubeClosed — the unit cube is closed in ℝⁿ: it is ℝⁿ met with the n
 // slabs 0 ≤ x(i) ≤ 1, each the preimage of the closed interval ⟦0, 1⟧
 // under a continuous coordinate, and an intersection of closed sets is
@@ -759,7 +1445,7 @@ var CubeClosed = cubeClosedThm{family.Add(registry.ProofEntry{
 			closedSlabs := a.Have(
 				"ℝⁿ and the n slabs 0 ≤ x(i) ≤ 1 are closed",
 				Statement{
-					Binders: "∀c:(num → real) → bool.",
+					Binders: "∀c:set(num → real).",
 					Hypotheses: []string{
 						"c ∈ " +
 							"insert(⋃euclidean_topology(n), " +

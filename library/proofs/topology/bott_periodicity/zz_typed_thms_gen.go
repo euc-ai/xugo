@@ -11,6 +11,8 @@ import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
+	"github.com/euc-ai/xugo/library/proofs/topology/k_compact_support"
+	"github.com/euc-ai/xugo/library/proofs/topology/k_theory"
 	"github.com/euc-ai/xugo/library/proofs/topology/topological_space"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -23,7 +25,9 @@ import (
 // family reads it from there, so the Go type is ONE type wherever a
 // signature spells it. A proof file of this family names them bare.
 type (
-	Complex = complex_field.Complex
+	Complex                       = complex_field.Complex
+	RelativeTriple[X TypePhantom] = k_compact_support.RelativeTriple[X]
+	VirtualBundle[X TypePhantom]  = k_theory.VirtualBundle[X]
 )
 
 type bottClassDefThm struct{ entry *registry.ProofEntry }
@@ -108,7 +112,7 @@ func (th bottMapDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th bottMapDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], a Typed[Set[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]]]]) Fact {
+func (th bottMapDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], a Typed[Set[VirtualBundle[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T, a)
 }
 
@@ -217,7 +221,7 @@ func (th clutchingRepresentationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th clutchingRepresentationThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], a Typed[Set[Prod[Prod[Nat, Fun3[Prod[Type0, Complex], Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Prod[Type0, Complex], Nat, Nat, Complex]], Fun3[Prod[Type0, Complex], Nat, Nat, Complex]]]]]) Fact {
+func (th clutchingRepresentationThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], a Typed[Set[RelativeTriple[Prod[Type0, Complex]]]]) Fact {
 	return th.Inst[Type0]().At(T, a)
 }
 
@@ -232,7 +236,7 @@ func (th clutchingRepresentationThm) Read[S interface {
 	return clutchingRepresentationReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th clutchingRepresentationReading[Car0]) At[Type0 TypePhantom](a Typed[Set[Prod[Prod[Nat, Fun3[Prod[Type0, Complex], Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Prod[Type0, Complex], Nat, Nat, Complex]], Fun3[Prod[Type0, Complex], Nat, Nat, Complex]]]]]) Fact {
+func (th clutchingRepresentationReading[Car0]) At[Type0 TypePhantom](a Typed[Set[RelativeTriple[Prod[Type0, Complex]]]]) Fact {
 	return th.fact.At(a)
 }
 
@@ -279,7 +283,7 @@ func (th compactInverseThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th compactInverseThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], a Typed[Set[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]]]], b Typed[Set[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Fun3[Type0, Nat, Nat, Complex]]]]]) Fact {
+func (th compactInverseThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], a Typed[Set[VirtualBundle[Type0]]], b Typed[Set[RelativeTriple[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T, a, b)
 }
 
@@ -294,7 +298,7 @@ func (th compactInverseThm) Read[S interface {
 	return compactInverseReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th compactInverseReading[Car0]) At[Type0 TypePhantom](a Typed[Set[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]]]], b Typed[Set[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Fun3[Type0, Nat, Nat, Complex]]]]]) Fact {
+func (th compactInverseReading[Car0]) At[Type0 TypePhantom](a Typed[Set[VirtualBundle[Type0]]], b Typed[Set[RelativeTriple[Type0]]]) Fact {
 	return th.fact.At(a, b)
 }
 
@@ -430,7 +434,7 @@ func (th inverseBottNormalizationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th inverseBottNormalizationThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], a Typed[Set[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]]]]) Fact {
+func (th inverseBottNormalizationThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], a Typed[Set[VirtualBundle[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T, a)
 }
 
@@ -445,7 +449,7 @@ func (th inverseBottNormalizationThm) Read[S interface {
 	return inverseBottNormalizationReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th inverseBottNormalizationReading[Car0]) At[Type0 TypePhantom](a Typed[Set[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]]]]) Fact {
+func (th inverseBottNormalizationReading[Car0]) At[Type0 TypePhantom](a Typed[Set[VirtualBundle[Type0]]]) Fact {
 	return th.fact.At(a)
 }
 
@@ -684,7 +688,7 @@ func (th clutchingInverseDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th clutchingInverseDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], a Typed[Set[Prod[Prod[Nat, Fun3[Prod[Type0, Complex], Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Prod[Type0, Complex], Nat, Nat, Complex]], Fun3[Prod[Type0, Complex], Nat, Nat, Complex]]]]]) Fact {
+func (th clutchingInverseDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], a Typed[Set[RelativeTriple[Prod[Type0, Complex]]]]) Fact {
 	return th.Inst[Type0]().At(T, a)
 }
 
@@ -724,7 +728,7 @@ func (th compactInverseDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th compactInverseDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], C Typed[Set[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]]]]) Fact {
+func (th compactInverseDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], C Typed[Set[VirtualBundle[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T, C)
 }
 
@@ -744,7 +748,7 @@ func (th compactSupportBottDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th compactSupportBottDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], a Typed[Set[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Fun3[Type0, Nat, Nat, Complex]]]]]) Fact {
+func (th compactSupportBottDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], a Typed[Set[RelativeTriple[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T, a)
 }
 
@@ -786,22 +790,6 @@ func (th insideProjectionDefThm) Inst[Type0 TypePhantom]() Fact {
 
 func (th insideProjectionDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], r Typed[Nat], C Typed[Fun3[Type0, Nat, Nat, Complex]]) Fact {
 	return th.Inst[Type0]().At(T, r, C)
-}
-
-type iterateDefThm struct{ entry *registry.ProofEntry }
-
-func (th iterateDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th iterateDefThm) DepName() string { return th.entry.Name }
-
-func (th iterateDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th iterateDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th iterateDefThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
 }
 
 type laurentDefThm struct{ entry *registry.ProofEntry }

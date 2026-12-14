@@ -1,5 +1,5 @@
 // subgroups.go — the torsion subgroups of an abelian group: its n-torsion and p-primary part, carried into their
-// counterparts by a homomorphism, and the p-primary part reflected by a one-to-one homomorphism.
+// counterparts by a homomorphism.
 
 package abelian_torsion
 
@@ -11,7 +11,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_divides"
-	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -234,70 +233,5 @@ var HomomorphismKeepsPrimaryPart = homomorphismKeepsPrimaryPartThm{family.Add(re
 		a.Show(
 			"f(x) lies in H and has p-power order",
 			BySets(hom, point, killed, group_homomorphism.MapIn.At(G, H, f, x), GroupPrimaryPartDef.At(H, p)))
-	}),
-})}
-
-// InjectiveHomomorphismPrimaryPart — a one-to-one homomorphism of groups puts a point in the p-primary part of
-// its target exactly when the point lies in the p-primary part of its source: it keeps the p-primary part, and
-// a power of the image is the unit only where the same power of the point has the image of the unit, so is the
-// unit.
-var InjectiveHomomorphismPrimaryPart = injectiveHomomorphismPrimaryPartThm{family.Add(registry.ProofEntry{
-	Name: "InjectiveHomomorphismPrimaryPart",
-	Key:  "prop_9fde6df208076dec",
-	Build: family.Theorem(Statement{
-		Binders:    "∀G:group_ops(A). ∀H:group_ops(B). ∀f:(A → B). ∀p:num. ∀x:A.",
-		Hypotheses: []string{"group_homomorphism(G, H, f)", "injective_on(G.carrier, f)", "x ∈ G.carrier"},
-		Conclusion: "f(x) ∈ group_primary_part(H, p) ⇔ x ∈ group_primary_part(G, p)",
-	}, func(
-		a *Argument,
-		G *Expr[GroupOps[A]],
-		H *Expr[GroupOps[B]],
-		f *Arrow[A, B],
-		p *Expr[Nat],
-		x *Expr[A],
-		hom, injective, point Fact,
-	) {
-		a.Iff()
-		a.Forward(
-			"a power of the image is the unit only if the same power of x is the unit",
-			func(c *Argument, isPrimary Fact) {
-				j, period := c.ObtainAs[Nat](
-					"take a power p^j killing the image",
-					"∃j:num. monoid_pow(H.mul, H.one, f(x), p ^ j) = H.one",
-					BySets(isPrimary, GroupPrimaryPartDef.At(H, p)))
-				n := c.TermAs[Nat]("p ^ j")
-				grp := c.Have(
-					"the source is a group",
-					"group_on(G)",
-					By(group_homomorphism.Source.Read(hom)))
-				inside := c.Have(
-					"the power of x and the unit lie in G",
-					"monoid_pow(G.mul, G.one, x, p ^ j) ∈ G.carrier ∧ G.one ∈ G.carrier",
-					By(point, grp, group.PowIn.At(G, x, n), group.OneIn.At(G)))
-				same := c.Have(
-					"they have the same image",
-					"f(monoid_pow(G.mul, G.one, x, p ^ j)) = f(G.one)",
-					By(
-						hom,
-						point,
-						period,
-						group_homomorphism.MapPow.At(G, H, f, x, n),
-						group_homomorphism.MapOne.At(G, H, f)))
-				killed := c.Have(
-					"so the same power of x is the unit",
-					"∃j:num. monoid_pow(G.mul, G.one, x, p ^ j) = G.one",
-					Witness(j),
-					By(injective, inside, same, functions.InjectiveOnDef.At(c.TermAs[Set[A]]("G.carrier"), f)))
-				c.Show(
-					"x has p-power order",
-					BySets(point, killed, GroupPrimaryPartDef.At(G, p)))
-			})
-		a.Backward(
-			"a homomorphism keeps the p-primary part",
-			func(c *Argument, isPrimary Fact) {
-				c.Show(
-					"the image of a point of p-power order has p-power order",
-					By(hom, isPrimary, HomomorphismKeepsPrimaryPart.At(G, H, f, p, x)))
-			})
 	}),
 })}

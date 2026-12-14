@@ -1,7 +1,8 @@
 // subtopology.go — the topology a subset of the space inherits: each
-// open set cut down to the subset; and connectedness and compactness,
-// which a subset of the subspace has there exactly when it has them in
-// the whole space.
+// open set cut down to the subset. Inside an open subspace the open sets
+// are the open sets of the space inside it, and a subset has the same
+// interior in both; connectedness and compactness a subset of the subspace
+// has there exactly when it has them in the whole space.
 
 package topological_space
 
@@ -52,6 +53,25 @@ var SubtopologySpaceOfSubset = subtopologySpaceOfSubsetThm{family.Add(registry.P
 			a.Show(
 				"the points of the subspace are those of the space in s, and s lies in the space",
 				BySets(inside, SubtopologySpace.At(T, s)))
+		}),
+})}
+
+// SubtopologySpaceOfOpen — an open set is the carrier of its subspace: it
+// lies inside the union of the topology, so SubtopologySpaceOfSubset applies.
+var SubtopologySpaceOfOpen = subtopologySpaceOfOpenThm{family.Add(registry.ProofEntry{
+	Name: "SubtopologySpaceOfOpen",
+	Key:  "prop_386031f568eefb5b",
+	Build: family.Theorem(Statement{
+		Binders: "∀T:set(set(A)). ∀U:set(A).",
+		Hypotheses: []string{
+			"U ∈ T",
+		},
+		Conclusion: "⋃subtopology(T, U) = U",
+	},
+		func(a *Argument, T *Expr[Set[Set[A]]], U *Expr[Set[A]], open Fact) {
+			a.Show(
+				"an open set lies in the space, so it is the carrier of its subspace",
+				By(open, set_order.MemberSubsetUnions.At(T, U), SubtopologySpaceOfSubset.At(T, U)))
 		}),
 })}
 
@@ -311,6 +331,58 @@ var OpenInOpenSubtopology = openInOpenSubtopologyThm{family.Add(registry.ProofEn
 		}),
 })}
 
+// InteriorInOpenSubtopology — inside an open set u, the interior of a subset
+// s of u taken in the subspace on u is its interior in the space: the one
+// is open in the subspace, so in the space, u being open; the other is open
+// in the space and lies in s, so in u, and is open in the subspace. Each is
+// then an open set inside s of the other's topology.
+var InteriorInOpenSubtopology = interiorInOpenSubtopologyThm{family.Add(registry.ProofEntry{
+	Name: "InteriorInOpenSubtopology",
+	Key:  "prop_8def16779bce68c3",
+	Build: IsTopology.Law(Statement{
+		Binders: "∀u s:set(A).",
+		Hypotheses: []string{
+			"u ∈ T",
+			"s ⊆ u",
+		},
+		Conclusion: "interior(subtopology(T, u), s) = interior(T, s)",
+	},
+		func(
+			a *Argument,
+			topology IsTopologyFact[on.T],
+			u, s *Expr[Set[A]],
+			uOpen, inside Fact,
+		) {
+			T := a.TermAs[Set[Set[A]]]("T")
+			uMember := a.MemberOf[on.T](u, uOpen)
+			inner := a.Have(
+				"the interior taken in the subspace is open there, so open in the space, u being open",
+				"interior(subtopology(T, u), s) ∈ T",
+				By(
+					uOpen,
+					InteriorOpen,
+					SubtopologyTopology,
+					OpenInOpenSubtopology.Read(topology).At(
+						uMember,
+						a.TermAs[Set[A]]("interior(subtopology(T, u), s)"))))
+			outer := a.Have(
+				"the interior taken in the space is open and lies in s, so in u: it is open in the subspace",
+				"interior(T, s) ∈ subtopology(T, u)",
+				By(
+					uOpen,
+					inside,
+					InteriorOpen.Read(topology).At(s),
+					InteriorSubset.At(T, s),
+					set_order.SubsetTrans.At(a.TermAs[Set[A]]("interior(T, s)"), s, u),
+					OpenInOpenSubtopology.Read(topology).At(
+						uMember,
+						a.TermAs[Set[A]]("interior(T, s)"))))
+			a.Show(
+				"each interior is an open set inside s of the other topology, so lies in the other",
+				By(inner, outer, set_order.SubsetAntisym, InteriorMaximal, InteriorSubset))
+		}),
+})}
+
 // ClosedInClosedSubtopology — the closed sets of a closed subspace are
 // the closed sets inside it: a closed set of the subspace is the trace
 // d ∩ s of a closed d, the meet of two closed sets, and a closed set
@@ -409,24 +481,81 @@ var ClosedInSubtopologyInsideClosed = closedInSubtopologyInsideClosedThm{family.
 })}
 
 // ClosureSubtopology — the closure in a subspace is the closure in the
-// space, cut to the subspace.
+// space, cut to the subspace. The trace of the ambient closure is closed
+// around t in the subspace. A closed set giving the relative closure
+// as its trace contains t and hence its ambient closure.
 var ClosureSubtopology = closureSubtopologyThm{family.Add(registry.ProofEntry{
 	Name: "ClosureSubtopology",
-	Key:  "prop_8c3d1b3cf7f87f54",
-	Deps: []registry.EntryLike{ClosedInSubtopology, ClosureClosed, ClosureMinimal, SubsetClosure},
-	Build: family.Card(IsTopology.Statement(Statement{
-		Binders: "∀s t:set(A).",
-		Hypotheses: []string{
-			"s ⊆ ⋃T",
-			"t ⊆ s",
-		},
+	Key:  "prop_bc8d83e6ba395882",
+	Build: IsTopology.Law(Statement{
+		Binders:    "∀s t:set(A).",
+		Hypotheses: []string{"t ⊆ ⋃T ∩ s"},
 		Conclusion: "closure(subtopology(T, s), t) = closure(T, t) ∩ s",
+	}, func(
+		a *Argument,
+		T *Expr[Set[Set[A]]],
+		topology IsTopologyFact[on.T],
+		s, t *Expr[Set[A]],
+		tInSubspaceCarrier Fact,
+	) {
+		sub := a.TermAs[Set[Set[A]]]("subtopology(T, s)")
+		ambient := a.TermAs[Set[A]]("closure(T, t)")
+		trace := a.TermAs[Set[A]]("closure(T, t) ∩ s")
+		relative := a.TermAs[Set[A]]("closure(subtopology(T, s), t)")
+		tInSpace := a.Have(
+			"t lies in the ambient space",
+			"t ⊆ ⋃T",
+			BySets(tInSubspaceCarrier))
+		closedAmbient := a.Have(
+			"the ambient closure is closed",
+			"closed_in(T, closure(T, t))",
+			By(tInSpace, ClosureClosed.Read(topology).At(t)))
+		closedTrace := a.Have(
+			"its trace is closed in the subspace",
+			"closed_in(subtopology(T, s), closure(T, t) ∩ s)",
+			Simp(Fwd(ClosedInSubtopology)),
+			Derive(func(b *Argument) {
+				b.Take(ambient)
+				b.Show(
+					"use the ambient closure as the closed set",
+					By(closedAmbient))
+			}))
+		tInTrace := a.Have(
+			"the trace contains t",
+			"t ⊆ closure(T, t) ∩ s",
+			BySets(tInSubspaceCarrier, SubsetClosure.At(T, t)))
+		relativeInside := a.Have(
+			"minimality puts the relative closure in that trace",
+			"closure(subtopology(T, s), t) ⊆ closure(T, t) ∩ s",
+			By(closedTrace, tInTrace, ClosureMinimal.At(sub, t, trace)))
+		tInSub := a.Have(
+			"t lies in the subspace carrier",
+			"t ⊆ ⋃subtopology(T, s)",
+			BySets(tInSubspaceCarrier, SubtopologySpace.At(T, s)))
+		closedRelative := a.Have(
+			"the relative closure is closed in the subspace",
+			"closed_in(subtopology(T, s), closure(subtopology(T, s), t))",
+			By(tInSub, SubtopologyTopology.Read(topology).At(s), ClosureClosed.At(sub, t)))
+		d, traced := a.ObtainAs[Set[A]](
+			"write the relative closure as a trace of a closed ambient set d",
+			"∃d:set(A). closed_in(T, d) ∧ closure(subtopology(T, s), t) = d ∩ s",
+			By(closedRelative, ClosedInSubtopology.At(T, s, relative)))
+		parts := a.Conjuncts(
+			traced,
+			"d is closed",
+			"the relative closure is the trace of d")
+		tInD := a.Have(
+			"t lies in d",
+			"t ⊆ d",
+			BySets(parts[1], SubsetClosure.At(sub, t)))
+		ambientInside := a.Have(
+			"minimality puts the ambient closure in d",
+			"closure(T, t) ⊆ d",
+			By(tInD, parts[0], ClosureMinimal.At(T, t, d)))
+		a.Show(
+			"the trace of the ambient closure also lies in the relative closure",
+			BySets(relativeInside, ambientInside, parts[1]))
 	}),
-		"The closed sets of the subspace are the traces of the closed sets of T "+
-			"(ClosedInSubtopology). The trace of the closure of t is one around t, so the "+
-			"subspace closure lies in it (ClosureClosed, ClosureMinimal at the subspace); a "+
-			"closed d of T whose trace is around t is around t, since t lies in s, so around "+
-			"its closure (ClosureMinimal), and the trace of that closure lies in the trace of d."),
 })}
 
 // HausdorffSubtopology — a subspace of a Hausdorff space is Hausdorff:

@@ -19,40 +19,50 @@ import (
 var familyCNF []byte
 
 // family is the family handle. The table names the two coordinate blocks of a
-// vector of length 2n (a pair of chart points), the weighted chord distance
+// vector of length 2*M.dim (a pair of chart points), the weighted chord distance
 // that the chord minimizer minimizes, and the region about a point where that
 // minimizer is unique and smooth in one chart.
 var family = registry.NewFamily("manifold/good_cover", familyCNF).
 	WithInstance(comm_ring.CommRing, real_ring.CommRing).
 	WithCoerceDomain(RealDomain).
 	WithAbbrev(Abbrev{
-		{Name: "first block", Text: "λw:(num → real). λi:num. COND(i < n, w(i), &0)"},
-		{Name: "second block", Text: "λw:(num → real). λi:num. COND(i < n, w(n + i), &0)"},
-		{Name: "weighted distance", Text: "λp:A. λq:A. λs:real. λz:A. " +
-			"    (&1 - s) * chord_distance⟨n⟩(ρ, c, p, z) + s * chord_distance⟨n⟩(ρ, c, q, z)"},
-		{Name: "minimizer chart", Text: "λW:set(A). λe:prod(set(A), A → num → real). " +
-			"    W ∈ T ∧ " +
+		{Name: "first block", Text: "λn:num. λw:(num → real). λi:num. COND(i < n, w(i), &0)"},
+		{Name: "second block", Text: "λn:num. λw:(num → real). λi:num. COND(i < n, w(n + i), &0)"},
+		{Name: "weighted distance", Text: "λM:manifold_ops(A). " +
+			"λρ:(num → A → real). " +
+			"λc:(num → prod(set(A), A → num → real)). " +
+			"λp:A. " +
+			"λq:A. " +
+			"λs:real. " +
+			"λz:A. " +
+			"    (&1 - s) * chord_distance⟨M.dim⟩(ρ, c, p, z) + s * chord_distance⟨M.dim⟩(ρ, c, q, z)"},
+		{Name: "minimizer chart", Text: "λM:manifold_ops(A). " +
+			"λρ:(num → A → real). " +
+			"λc:(num → prod(set(A), A → num → real)). " +
+			"λW:set(A). " +
+			"λe:prod(set(A), A → num → real). " +
+			"    W ∈ M.topology ∧ " +
 			"    W ⊆ fst(e) ∧ " +
-			"    compatible_chart⟨n⟩(T, 𝒜, e) ∧ " +
+			"    compatible_chart(M, e) ∧ " +
 			"    (∀p q:A. ∀s:real. " +
 			"        p ∈ W ∧ q ∈ W ∧ -(&1 / &2) < s ∧ s < &3 / &2 ⇒ " +
-			"        chord_minimizer⟨n⟩(T, ρ, c, p, q, s) ∈ fst(e) ∧ " +
+			"        chord_minimizer(M, ρ, c, p, q, s) ∈ fst(e) ∧ " +
 			"        (∀z:A. " +
-			"            z ∈ ⋃T ∧ z ≠ chord_minimizer⟨n⟩(T, ρ, c, p, q, s) ⇒ " +
-			"            «weighted distance»(p, q, s, chord_minimizer⟨n⟩(T, ρ, c, p, q, s)) < " +
-			"            «weighted distance»(p, q, s, z))) ∧ " +
-			"    vec_smooth_map_on⟨2 * n + 1, n⟩({w:num → real | " +
-			"            vec⟨2 * n + 1⟩(w) ∧ " +
-			"            «first block»(w) ∈ image(snd(e), W) ∧ " +
-			"            «second block»(w) ∈ image(snd(e), W) ∧ " +
-			"            -(&1 / &2) < w(2 * n) ∧ " +
-			"            w(2 * n) < &3 / &2}, " +
+			"            z ∈ ⋃M.topology ∧ z ≠ chord_minimizer(M, ρ, c, p, q, s) ⇒ " +
+			"            «weighted distance»(M, ρ, c, p, q, s, chord_minimizer(M, ρ, c, p, q, s)) < " +
+			"            «weighted distance»(M, ρ, c, p, q, s, z))) ∧ " +
+			"    vec_smooth_map_on⟨2 * M.dim + 1, M.dim⟩({w:num → real | " +
+			"            vec⟨2 * M.dim + 1⟩(w) ∧ " +
+			"            «first block»(M.dim, w) ∈ image(snd(e), W) ∧ " +
+			"            «second block»(M.dim, w) ∈ image(snd(e), W) ∧ " +
+			"            -(&1 / &2) < w(2 * M.dim) ∧ " +
+			"            w(2 * M.dim) < &3 / &2}, " +
 			"        λw:(num → real). " +
 			"            snd(e, " +
-			"                chord_minimizer⟨n⟩(T, " +
+			"                chord_minimizer(M, " +
 			"                    ρ, " +
 			"                    c, " +
-			"                    inverse_on(fst(e), snd(e), «first block»(w)), " +
-			"                    inverse_on(fst(e), snd(e), «second block»(w)), " +
-			"                    w(2 * n))))"},
+			"                    inverse_on(fst(e), snd(e), «first block»(M.dim, w)), " +
+			"                    inverse_on(fst(e), snd(e), «second block»(M.dim, w)), " +
+			"                    w(2 * M.dim))))"},
 	})

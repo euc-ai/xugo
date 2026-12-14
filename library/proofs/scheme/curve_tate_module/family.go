@@ -11,7 +11,7 @@ import (
 	_ "embed"
 
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/scheme/kummer_pair"
+	"github.com/euc-ai/xugo/library/proofs/scheme/geometric_curve"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -22,12 +22,11 @@ var familyCNF []byte
 // curve_tate_module/curve_tate_module.cnf.pb from the name's basename,
 // and the registered entry prefix is `curve_tate_module.<Member>`.
 //
-// The statements read under kummer_pair's table and, through it,
-// geometric_curve's: the curve is bound once as X and the prime as l. The
-// table adds the curve's genus, the Frobenius on the Tate module, and the
-// classes of degree zero of each level with the ones the Frobenius fixes.
+// The statements read under geometric_curve's table: the curve is bound
+// once as X. The table adds the curve's genus, the Frobenius on the Tate
+// module, and the classes of degree zero each level brings.
 var family = registry.NewFamily("scheme/curve_tate_module", familyCNF).WithOuterAbbrev(
-	kummer_pair.ChapterAbbrev).WithAbbrev(Abbrev{
+	geometric_curve.ChapterAbbrev).WithAbbrev(Abbrev{
 	{Name: "genus", Text: "curve_genus(restrict_ring(field_ring(X.ambient), X.functions), " +
 		"    X.constants, " +
 		"    X.chart0, " +
@@ -35,20 +34,8 @@ var family = registry.NewFamily("scheme/curve_tate_module", familyCNF).WithOuter
 		"    X.overlap)"},
 	// The Frobenius acting on the Tate module of the classes of degree zero, coordinate by coordinate.
 	{Name: "frobeniusOnTate", Text: "tate_module_map(«frobeniusOnClasses»)"},
-	// The classes of degree zero of the level r, and the valuation at ℓ of their number.
-	{Name: "levelCarrier", Text: "λr:num. " +
-		"    curve_pic_zero(«levelRing»(r), " +
-		"        «levelConstants»(r), " +
-		"        «levelChart0»(r), " +
-		"        «levelChart1»(r), " +
-		"        «levelOverlap»(r))"},
-	{Name: "levelValuation", Text: "λr:num. nat_multiplicity(l, card(«levelCarrier»(r)))"},
 	// The geometric classes of degree zero the level r brings.
 	{Name: "levelImage", Text: "λr:num. image(«toGeometricClass», «levelPicZero»(r).carrier)"},
-	// The classes of ℓ-power order the r-th power of the Frobenius fixes.
-	{Name: "primaryFixed", Text: "λr:num. " +
-		"    {C:set(prod(set(A), set(A))) | " +
-		"        C ∈ group_primary_part(«geometricPicZero», l) ∧ «frobeniusPowerOnClasses»(r, C) = C}"},
 })
 
 // ChapterAbbrev is the chapter's table as the chapters that read under

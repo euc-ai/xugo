@@ -655,7 +655,7 @@ var CarriedPointExists = carriedPointExistsThm{family.Add(registry.ProofEntry{
 			"        N.carrier, " +
 			"        n, " +
 			"        image(«carried», E))) ⇔ " +
-			"(∃x:(num → A). x ∈ projective_equation_points(field_ring(M), k, M.carrier, n, E))",
+			"(∃x:(num → A). x ∈ «equationPoints»)",
 	},
 		func(
 			a *Argument,

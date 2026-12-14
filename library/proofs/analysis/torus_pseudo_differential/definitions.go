@@ -33,22 +33,9 @@ var joinDef = joinDefThm{family.Define(registry.DefEntry{
 	},
 })}
 
-var DerivativeDef = derivativeDefThm{family.Define(registry.DefEntry{
-	Name:  "DerivativeDef",
-	Key:   "prop_bdd3083b8b3ba4c3",
-	Const: "ps_derivative_word",
-	Type:  "num → (num → num) → ((num → real) → real) → (num → real) → real",
-	Equations: []string{
-		"∀j:(num → num). ∀f:((num → real) → real). ps_derivative_word(0, j, f) = f",
-		"∀r:num. ∀j:(num → num). ∀f:((num → real) → real). " +
-			"    ps_derivative_word(suc(r), j, f) = partial_derivative(ps_derivative_word(r, j, f), j(r))",
-	},
-})}
-
 var derivativeBoundDef = derivativeBoundDefThm{family.Define(registry.DefEntry{
 	Name:  "derivativeBoundDef",
-	Key:   "prop_1d27d5d300a7cc01",
-	Deps:  []registry.EntryLike{DerivativeDef},
+	Key:   "prop_a8eaf67d92e4e75",
 	Const: "ps_derivative_bound",
 	Type:  "num → int → ((num → real) → complex) → num → real → bool",
 	Equations: []string{
@@ -57,8 +44,8 @@ var derivativeBoundDef = derivativeBoundDefThm{family.Define(registry.DefEntry{
 			"    &0 ≤ C ∧ " +
 			"    ∀r:num. ∀j:(num → num). ∀z:(num → real). " +
 			"        r ≤ N ∧ (∀l:num. l < r ⇒ j(l) < 2 * n) ∧ vec⟨2 * n⟩(&0, z) ⇒ " +
-			"        real_pow(ps_derivative_word(r, j, λw:(num → real). re(a(w)), z), 2) + " +
-			"        real_pow(ps_derivative_word(r, j, λw:(num → real). im(a(w)), z), 2) ≤ " +
+			"        real_pow(ordered_partial_derivative(λw:(num → real). re(a(w)), r, j, z), 2) + " +
+			"        real_pow(ordered_partial_derivative(λw:(num → real). im(a(w)), r, j, z), 2) ≤ " +
 			"        C * " +
 			"        real_zpow(&1 + real_sum({i:num | i < n}, λi:num. real_pow(z(n + i), 2)), " +
 			"            m - int_of_num(card({l:num | l < r ∧ n ≤ j(l)})))",

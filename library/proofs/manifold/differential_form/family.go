@@ -19,10 +19,9 @@ var family = registry.NewFamily("manifold/differential_form", familyCNF).
 	WithCoerceDomain(RealDomain).
 	WithOuterAbbrev(smooth_manifold.ChapterAbbrev, vec_form.ChapterAbbrev).
 	WithAbbrev(Abbrev{
-		{Name: "chart image", Text: "λc:prod(set(A), A → num → real). image(snd(c), fst(c))"},
 		{Name: "zero family", Text: "λc:prod(set(A), A → num → real). «zero»"},
 		{Name: "target chart", Text: "εd:prod(set(B), B → num → real). " +
-			"    compatible_chart⟨m⟩(S, ℬ, d) ∧ f(inverse_on(fst(c), snd(c), y)) ∈ fst(d)"},
+			"    compatible_chart(N, d) ∧ f(inverse_on(fst(c), snd(c), y)) ∈ fst(d)"},
 	})
 
 // ChapterAbbrev supplies coordinate domains and normalized form families

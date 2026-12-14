@@ -117,6 +117,18 @@ func (th compactSupportBoundThm) Read(instance any) compactSupportBoundReading {
 	return compactSupportBoundReading{fact: Read(th.entry, instance)}
 }
 
+type cutOffIntegralScaleThm struct{ entry *registry.ProofEntry }
+
+func (th cutOffIntegralScaleThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cutOffIntegralScaleThm) DepName() string { return th.entry.Name }
+
+func (th cutOffIntegralScaleThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cutOffIntegralScaleThm) At(n Typed[Nat], r Typed[Real], S Typed[Set[Fun[Nat, Real]]], h, g Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+	return At(th.entry, n, r, S, h, g)
+}
+
 type evenRadialIntegralThm struct{ entry *registry.ProofEntry }
 
 func (th evenRadialIntegralThm) Entry() *registry.ProofEntry { return th.entry }

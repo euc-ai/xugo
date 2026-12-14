@@ -34,28 +34,25 @@ import (
 // a witness.
 var CriticalPointCoordinate = criticalPointCoordinateThm{family.Add(registry.ProofEntry{
 	Name: "CriticalPointCoordinate",
-	Key:  "prop_a3ba9c8036d2bd77",
+	Key:  "prop_fb412bcf5dcf3b67",
 	Reading: "Both chart memberships are essential. A source chart need not map wholly into the " +
 		"target chart; the differential comparison takes place near x inside the target-chart preimage.",
 	Build: family.Sections(Statement{
-		Binders: "∀n m:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀S:set(set(B)). " +
-			"∀ℬ:set(prod(set(B), B → num → real)). " +
+		Binders: "∀M:manifold_ops(A). " +
+			"∀N:manifold_ops(B). " +
 			"∀f:(A → B). " +
 			"∀x:A. " +
 			"∀c:prod(set(A), A → num → real). " +
 			"∀d:prod(set(B), B → num → real).",
 		Hypotheses: []string{
-			"smooth_manifold_map⟨n, m⟩(T, 𝒜, S, ℬ, f)",
-			"compatible_chart⟨n⟩(T, 𝒜, c)",
-			"compatible_chart⟨m⟩(S, ℬ, d)",
+			"smooth_manifold_map(M, N, f)",
+			"compatible_chart(M, c)",
+			"compatible_chart(N, d)",
 			"x ∈ fst(c)",
 			"f(x) ∈ fst(d)",
 		},
-		Conclusion: "manifold_critical_point⟨n, m⟩(T, 𝒜, S, ℬ, f, x) ⇔ " +
-			"vec_critical_point⟨n, m⟩(«coordinate map»(c, d, f), snd(c)(x))",
+		Conclusion: "manifold_critical_point(M, N, f, x) ⇔ " +
+			"vec_critical_point⟨M.dim, N.dim⟩(«coordinate map»(c, d, f), snd(c)(x))",
 		Abbrev: Abbrev{
 			{Name: "Jacobian action", Text: "λn:num. " +
 				"λm:num. " +
@@ -122,34 +119,40 @@ var CriticalPointCoordinate = criticalPointCoordinateThm{family.Add(registry.Pro
 					By(openIntersection, equivalent))
 			})
 			coordinateDerivative := ctx.Lemma(Statement{
-				Binders: "∀n m:num. " +
-					"∀T:set(set(A)). " +
-					"∀𝒜:set(prod(set(A), A → num → real)). " +
-					"∀S:set(set(B)). " +
-					"∀ℬ:set(prod(set(B), B → num → real)). " +
+				Binders: "∀M:manifold_ops(A). " +
+					"∀N:manifold_ops(B). " +
 					"∀f:(A → B). " +
 					"∀c:prod(set(A), A → num → real). " +
 					"∀d:prod(set(B), B → num → real). " +
 					"∀z:A.",
 				Hypotheses: []string{
-					"smooth_manifold_map⟨n, m⟩(T, 𝒜, S, ℬ, f)",
-					"compatible_chart⟨n⟩(T, 𝒜, c)",
-					"compatible_chart⟨m⟩(S, ℬ, d)",
+					"smooth_manifold_map(M, N, f)",
+					"compatible_chart(M, c)",
+					"compatible_chart(N, d)",
 					"z ∈ fst(c)",
 					"f(z) ∈ fst(d)",
 				},
-				Conclusion: "vec_derivative_at⟨n, m⟩(«coordinate map»(c, d, f), " +
+				Conclusion: "vec_derivative_at⟨M.dim, N.dim⟩(«coordinate map»(c, d, f), " +
 					"    snd(c, z), " +
-					"    «Jacobian action»(n, m, «coordinate map»(c, d, f), snd(c, z)))",
-			}, func(a *Argument, n, m *Expr[Nat], T *Expr[Set[Set[A]]], 𝒜 *Expr[Set[sourceChart]],
-				S *Expr[Set[Set[B]]], ℬ *Expr[Set[targetChart]], f *Arrow[A, B], c *Expr[sourceChart],
-				d *Expr[targetChart], z *Expr[A], smoothMap, sourceCompatible, targetCompatible, inC, inD Fact) {
+					"    «Jacobian action»(M.dim, N.dim, «coordinate map»(c, d, f), snd(c, z)))",
+			}, func(
+				a *Argument,
+				M *Expr[smooth_manifold.ManifoldOps[A]],
+				N *Expr[smooth_manifold.ManifoldOps[B]],
+				f *Arrow[A, B],
+				c *Expr[sourceChart],
+				d *Expr[targetChart],
+				z *Expr[A],
+				smoothMap, sourceCompatible, targetCompatible, inC, inD Fact,
+			) {
+				n := a.TermAs[Nat]("M.dim")
+				m := a.TermAs[Nat]("N.dim")
 				coordinates := a.Conjuncts(
 					GroupPremises(
 						smoothMap,
 						sourceCompatible,
 						targetCompatible,
-						smooth_manifold.CoordinateMapSmooth.At(n, m, T, 𝒜, S, ℬ, f, c, d)),
+						smooth_manifold.CoordinateMapSmooth.At(M, N, f, c, d)),
 					"The coordinate domain is open",
 					"The coordinate map is smooth on it")
 				preimage := a.TermAs[Set[A]]("«chartPreimage»(c, f, fst(d))")
@@ -162,7 +165,7 @@ var CriticalPointCoordinate = criticalPointCoordinateThm{family.Add(registry.Pro
 					"snd(c, z) ∈ «map domain»(c, d, f)",
 					By(zInPreimage, set_image.FunInImage.At(a.TermAs[Fun2[A, Nat, Real]]("snd(c)"), preimage, z)))
 				domain := a.TermAs[Set[point]]("«map domain»(c, d, f)")
-				coordinateMap := a.VecFunAs[Real, DimN, DimM]("«coordinate map»(c, d, f)")
+				coordinateMap := a.TermAs[vectorMap]("«coordinate map»(c, d, f)")
 				a.Show(
 					"The smooth coordinate map is of class C¹ on its open "+
 						"domain, where its Jacobian acts as its derivative",
@@ -170,8 +173,8 @@ var CriticalPointCoordinate = criticalPointCoordinateThm{family.Add(registry.Pro
 						coordinates[0],
 						coordinates[1],
 						inCoordinates,
-						vec_smooth.VecSmoothMapClassOne.At(domain, coordinateMap),
-						vec_smooth.JacobianDerivative.At(domain, coordinateMap, a.VecAs[Real, DimN]("snd(c, z)"))))
+						At(vec_smooth.VecSmoothMapClassOne, n, m, domain, coordinateMap),
+						At(vec_smooth.JacobianDerivative, n, m, domain, coordinateMap, a.TermAs[point]("snd(c, z)"))))
 			})
 
 			localCompositeDerivative := ctx.Lemma(Statement{
@@ -260,54 +263,52 @@ var CriticalPointCoordinate = criticalPointCoordinateThm{family.Add(registry.Pro
 			// that composite. A chart change is the coordinate map of the identity,
 			// spelled λt. t, not identity_map, so that read at a point it β-reduces.
 			factorsThroughWitness := ctx.Lemma(Statement{
-				Binders: "∀n m:num. " +
-					"∀T:set(set(A)). " +
-					"∀𝒜:set(prod(set(A), A → num → real)). " +
-					"∀S:set(set(B)). " +
-					"∀ℬ:set(prod(set(B), B → num → real)). " +
+				Binders: "∀M:manifold_ops(A). " +
+					"∀N:manifold_ops(B). " +
 					"∀f:(A → B). " +
 					"∀x:A. " +
 					"∀c b:prod(set(A), A → num → real). " +
 					"∀d e:prod(set(B), B → num → real).",
 				Hypotheses: []string{
-					"smooth_manifold_map⟨n, m⟩(T, 𝒜, S, ℬ, f)",
-					"compatible_chart⟨n⟩(T, 𝒜, c)",
-					"compatible_chart⟨n⟩(T, 𝒜, b)",
-					"compatible_chart⟨m⟩(S, ℬ, d)",
-					"compatible_chart⟨m⟩(S, ℬ, e)",
+					"smooth_manifold_map(M, N, f)",
+					"compatible_chart(M, c)",
+					"compatible_chart(M, b)",
+					"compatible_chart(N, d)",
+					"compatible_chart(N, e)",
 					"x ∈ fst(c)",
 					"x ∈ fst(b)",
 					"f(x) ∈ fst(d)",
 					"f(x) ∈ fst(e)",
 				},
-				Conclusion: "vec_derivative_at⟨n, n⟩(«coordinate map»(c, b, λt:A. t), " +
+				Conclusion: "vec_derivative_at⟨M.dim, M.dim⟩(«coordinate map»(c, b, λt:A. t), " +
 					"    snd(c, x), " +
-					"    «Jacobian action»(n, n, «coordinate map»(c, b, λt:A. t), snd(c, x))) ∧ " +
-					"vec_derivative_at⟨n, m⟩(«coordinate map»(b, e, f), " +
+					"    «Jacobian action»(M.dim, M.dim, «coordinate map»(c, b, λt:A. t), snd(c, x))) ∧ " +
+					"vec_derivative_at⟨M.dim, N.dim⟩(«coordinate map»(b, e, f), " +
 					"    snd(b, x), " +
-					"    «Jacobian action»(n, m, «coordinate map»(b, e, f), snd(b, x))) ∧ " +
-					"vec_derivative_at⟨m, m⟩(«coordinate map»(e, d, λt:B. t), " +
+					"    «Jacobian action»(M.dim, N.dim, «coordinate map»(b, e, f), snd(b, x))) ∧ " +
+					"vec_derivative_at⟨N.dim, N.dim⟩(«coordinate map»(e, d, λt:B. t), " +
 					"    snd(e, f(x)), " +
-					"    «Jacobian action»(m, m, «coordinate map»(e, d, λt:B. t), snd(e, f(x)))) ∧ " +
+					"    «Jacobian action»(N.dim, N.dim, «coordinate map»(e, d, λt:B. t), snd(e, f(x)))) ∧ " +
 					"(∀v:(num → real). " +
-					"    vec⟨n⟩(v) ⇒ " +
-					"    «Jacobian action»(n, m, «coordinate map»(c, d, f), snd(c, x))(v) = " +
-					"    («Jacobian action»(m, m, «coordinate map»(e, d, λt:B. t), snd(e, f(x))) ∘ " +
-					"        («Jacobian action»(n, m, «coordinate map»(b, e, f), snd(b, x)) ∘ " +
-					"            «Jacobian action»(n, n, «coordinate map»(c, b, λt:A. t), snd(c, x))))(v))",
+					"    vec⟨M.dim⟩(v) ⇒ " +
+					"    «Jacobian action»(M.dim, N.dim, «coordinate map»(c, d, f), snd(c, x))(v) = " +
+					"    («Jacobian action»(N.dim, N.dim, «coordinate map»(e, d, λt:B. t), snd(e, f(x))) ∘ " +
+					"        («Jacobian action»(M.dim, N.dim, «coordinate map»(b, e, f), snd(b, x)) ∘ " +
+					"            «Jacobian action»(M.dim, M.dim, «coordinate map»(c, b, λt:A. t), snd(c, x))))(v))",
 			}, func(
 				a *Argument,
-				n, m *Expr[Nat],
-				T *Expr[Set[Set[A]]],
-				𝒜 *Expr[Set[sourceChart]],
-				S *Expr[Set[Set[B]]],
-				ℬ *Expr[Set[targetChart]],
+				M *Expr[smooth_manifold.ManifoldOps[A]],
+				N *Expr[smooth_manifold.ManifoldOps[B]],
 				f *Arrow[A, B],
 				x *Expr[A],
 				c, b *Expr[sourceChart],
 				d, e *Expr[targetChart],
 				smoothMap, cCompatible, bCompatible, dCompatible, eCompatible, inC, inB, inD, inE Fact,
 			) {
+				n := a.TermAs[Nat]("M.dim")
+				m := a.TermAs[Nat]("N.dim")
+				T := a.TermAs[Set[Set[A]]]("M.topology")
+				S := a.TermAs[Set[Set[B]]]("N.topology")
 				mapData := a.Conjuncts(
 					a.Unfolded(smoothMap, smooth_manifold.SmoothMapDef),
 					"The source is a smooth manifold",
@@ -317,20 +318,20 @@ var CriticalPointCoordinate = criticalPointCoordinateThm{family.Add(registry.Pro
 				sourceManifold, targetManifold, continuousMap := mapData[0], mapData[1], mapData[2]
 				chartC := a.Have(
 					"The selected source chart is a chart",
-					"manifold_chart⟨n⟩(T, c)",
-					By(cCompatible, smooth_manifold.CompatibleChartDef.At(n, T, 𝒜, c)))
+					"manifold_chart⟨M.dim⟩(M.topology, c)",
+					By(cCompatible, smooth_manifold.CompatibleChartDef.At(M, c)))
 				chartB := a.Have(
 					"The witnessing source chart is a chart",
-					"manifold_chart⟨n⟩(T, b)",
-					By(bCompatible, smooth_manifold.CompatibleChartDef.At(n, T, 𝒜, b)))
+					"manifold_chart⟨M.dim⟩(M.topology, b)",
+					By(bCompatible, smooth_manifold.CompatibleChartDef.At(M, b)))
 				chartD := a.Have(
 					"The selected target chart is a chart",
-					"manifold_chart⟨m⟩(S, d)",
-					By(dCompatible, smooth_manifold.CompatibleChartDef.At(m, S, ℬ, d)))
+					"manifold_chart⟨N.dim⟩(N.topology, d)",
+					By(dCompatible, smooth_manifold.CompatibleChartDef.At(N, d)))
 				chartE := a.Have(
 					"The witnessing target chart is a chart",
-					"manifold_chart⟨m⟩(S, e)",
-					By(eCompatible, smooth_manifold.CompatibleChartDef.At(m, S, ℬ, e)))
+					"manifold_chart⟨N.dim⟩(N.topology, e)",
+					By(eCompatible, smooth_manifold.CompatibleChartDef.At(N, e)))
 				injectiveC := a.Have(
 					"The selected source chart is injective on its domain",
 					"injective_on(fst(c), snd(c))",
@@ -343,14 +344,14 @@ var CriticalPointCoordinate = criticalPointCoordinateThm{family.Add(registry.Pro
 				identityB := a.TermAs[Fun[B, B]]("λt:B. t")
 				smoothIdentityA := a.Have(
 					"The identity is a smooth self-map of the source manifold",
-					"smooth_manifold_map⟨n, n⟩(T, 𝒜, T, 𝒜, λt:A. t)",
+					"smooth_manifold_map(M, M, λt:A. t)",
 					Simp(Rev(functions.IdentityApply.Inst[A]())),
-					By(sourceManifold, smooth_manifold.SmoothMapIdentity.At(n, T, 𝒜)))
+					By(sourceManifold, smooth_manifold.SmoothMapIdentity.At(M)))
 				smoothIdentityB := a.Have(
 					"The identity is a smooth self-map of the target manifold",
-					"smooth_manifold_map⟨m, m⟩(S, ℬ, S, ℬ, λt:B. t)",
+					"smooth_manifold_map(N, N, λt:B. t)",
 					Simp(Rev(functions.IdentityApply.Inst[B]())),
-					By(targetManifold, smooth_manifold.SmoothMapIdentity.At(m, S, ℬ)))
+					By(targetManifold, smooth_manifold.SmoothMapIdentity.At(N)))
 				sourceChangeDerivative := ctx.AtTypeVars(
 					coordinateDerivative, TypeBinder.BindA[A](), TypeBinder.BindB[A]())
 				targetChangeDerivative := ctx.AtTypeVars(
@@ -359,79 +360,79 @@ var CriticalPointCoordinate = criticalPointCoordinateThm{family.Add(registry.Pro
 					coordinateDerivative, TypeBinder.BindA[A](), TypeBinder.BindB[B]())
 				derivativeF := a.Have(
 					"Differentiate the source chart change at the selected coordinates",
-					"vec_derivative_at⟨n, n⟩(«coordinate map»(c, b, λt:A. t), "+
+					"vec_derivative_at⟨M.dim, M.dim⟩(«coordinate map»(c, b, λt:A. t), "+
 						"    snd(c, x), "+
-						"    «Jacobian action»(n, n, «coordinate map»(c, b, λt:A. t), snd(c, x)))",
+						"    «Jacobian action»(M.dim, M.dim, «coordinate map»(c, b, λt:A. t), snd(c, x)))",
 					By(
 						smoothIdentityA,
 						cCompatible,
 						bCompatible,
 						inC,
 						inB,
-						At(sourceChangeDerivative, n, n, T, 𝒜, T, 𝒜, identityA, c, b, x)))
+						At(sourceChangeDerivative, M, M, identityA, c, b, x)))
 				derivativeG := a.Have(
 					"Differentiate the witnessing coordinate map",
-					"vec_derivative_at⟨n, m⟩(«coordinate map»(b, e, f), "+
+					"vec_derivative_at⟨M.dim, N.dim⟩(«coordinate map»(b, e, f), "+
 						"    snd(b, x), "+
-						"    «Jacobian action»(n, m, «coordinate map»(b, e, f), snd(b, x)))",
-					By(smoothMap, bCompatible, eCompatible, inB, inE, At(mapDerivative, n, m, T, 𝒜, S, ℬ, f, b, e, x)))
+						"    «Jacobian action»(M.dim, N.dim, «coordinate map»(b, e, f), snd(b, x)))",
+					By(smoothMap, bCompatible, eCompatible, inB, inE, At(mapDerivative, M, N, f, b, e, x)))
 				derivativeH := a.Have(
 					"Differentiate the target chart change at the witnessing coordinates",
-					"vec_derivative_at⟨m, m⟩(«coordinate map»(e, d, λt:B. t), "+
+					"vec_derivative_at⟨N.dim, N.dim⟩(«coordinate map»(e, d, λt:B. t), "+
 						"    snd(e, f(x)), "+
-						"    «Jacobian action»(m, m, «coordinate map»(e, d, λt:B. t), snd(e, f(x))))",
+						"    «Jacobian action»(N.dim, N.dim, «coordinate map»(e, d, λt:B. t), snd(e, f(x))))",
 					By(
 						smoothIdentityB,
 						eCompatible,
 						dCompatible,
 						inE,
 						inD,
-						At(targetChangeDerivative, m, m, S, ℬ, S, ℬ, identityB, e, d, f.Apply(x))))
+						At(targetChangeDerivative, N, N, identityB, e, d, f.Apply(x))))
 				derivativeQ := a.Have(
 					"Differentiate the selected coordinate map",
-					"vec_derivative_at⟨n, m⟩(«coordinate map»(c, d, f), "+
+					"vec_derivative_at⟨M.dim, N.dim⟩(«coordinate map»(c, d, f), "+
 						"    snd(c, x), "+
-						"    «Jacobian action»(n, m, «coordinate map»(c, d, f), snd(c, x)))",
-					By(smoothMap, cCompatible, dCompatible, inC, inD, At(mapDerivative, n, m, T, 𝒜, S, ℬ, f, c, d, x)))
+						"    «Jacobian action»(M.dim, N.dim, «coordinate map»(c, d, f), snd(c, x)))",
+					By(smoothMap, cCompatible, dCompatible, inC, inD, At(mapDerivative, M, N, f, c, d, x)))
 
 				patch := a.TermAs[Set[A]]("«common chart patch»(c, b, d, e, f)")
 				U := a.TermAs[Set[point]]("image(snd(c), «common chart patch»(c, b, d, e, f))")
 				coordinatesC := a.TermAs[Fun2[A, Nat, Real]]("snd(c)")
 				topologyT := a.Have(
 					"The source carries a topology",
-					"is_topology(T)",
+					"is_topology(M.topology)",
 					By(chartC, smooth_manifold.ChartDef.At(n, T, c)))
 				topologyS := a.Have(
 					"The target carries a topology",
-					"is_topology(S)",
+					"is_topology(N.topology)",
 					By(chartD, smooth_manifold.ChartDef.At(m, S, d)))
 				openB := a.Have(
 					"The witnessing source chart domain is open",
-					"fst(b) ∈ T",
+					"fst(b) ∈ M.topology",
 					By(chartB, smooth_manifold.ChartDef.At(n, T, b)))
 				openD := a.Have(
 					"The selected target chart domain is open",
-					"fst(d) ∈ S",
+					"fst(d) ∈ N.topology",
 					By(chartD, smooth_manifold.ChartDef.At(m, S, d)))
 				openE := a.Have(
 					"The witnessing target chart domain is open",
-					"fst(e) ∈ S",
+					"fst(e) ∈ N.topology",
 					By(chartE, smooth_manifold.ChartDef.At(m, S, e)))
 				targetOverlap := a.TermAs[Set[B]]("fst(d) ∩ fst(e)")
 				openOverlap := a.Have(
 					"The target chart overlap is open",
-					"fst(d) ∩ fst(e) ∈ S",
+					"fst(d) ∩ fst(e) ∈ N.topology",
 					By(topological_space.InterOpen.Read(topologyS).At(
 						proof.MemberOf(a.TermAs[Set[B]]("fst(d)"), openD),
 						proof.MemberOf(a.TermAs[Set[B]]("fst(e)"), openE))))
 				overlapPreimage := a.TermAs[Set[A]]("«chartPreimage»(c, f, fst(d) ∩ fst(e))")
 				preimageOpen := a.Have(
 					"The target overlap has open preimage in the selected source chart",
-					"«chartPreimage»(c, f, fst(d) ∩ fst(e)) ∈ T",
+					"«chartPreimage»(c, f, fst(d) ∩ fst(e)) ∈ M.topology",
 					By(continuousMap, chartC, openOverlap, At(chartPreimageOpen, n, T, S, c, f, targetOverlap)))
 				patchOpen := a.Have(
 					"Intersect with the witnessing source chart to form the common patch",
-					"«common chart patch»(c, b, d, e, f) ∈ T",
+					"«common chart patch»(c, b, d, e, f) ∈ M.topology",
 					By(topological_space.InterOpen.Read(topologyT).At(
 						proof.MemberOf(a.TermAs[Set[A]]("fst(b)"), openB),
 						proof.MemberOf(overlapPreimage, preimageOpen))))
@@ -441,7 +442,7 @@ var CriticalPointCoordinate = criticalPointCoordinateThm{family.Add(registry.Pro
 					BySets())
 				openU := a.Have(
 					"The selected coordinates carry the common patch to an open set",
-					"image(snd(c), «common chart patch»(c, b, d, e, f)) ∈ euclidean_topology(n)",
+					"image(snd(c), «common chart patch»(c, b, d, e, f)) ∈ euclidean_topology(M.dim)",
 					By(chartC, patchOpen, patchSubset, smooth_manifold.ChartOpenImage.At(n, T, c, patch)))
 				xInPatch := a.Have(
 					"Both chart pairs are active at the given point",
@@ -461,26 +462,26 @@ var CriticalPointCoordinate = criticalPointCoordinateThm{family.Add(registry.Pro
 				q := a.TermAs[point]("snd(b, x)")
 				r := a.TermAs[point]("snd(e, f(x))")
 				DF := a.TermAs[vectorMap](
-					"«Jacobian action»(n, n, «coordinate map»(c, b, λt:A. t), snd(c, x))")
-				DG := a.TermAs[vectorMap]("«Jacobian action»(n, m, «coordinate map»(b, e, f), snd(b, x))")
+					"«Jacobian action»(M.dim, M.dim, «coordinate map»(c, b, λt:A. t), snd(c, x))")
+				DG := a.TermAs[vectorMap]("«Jacobian action»(M.dim, N.dim, «coordinate map»(b, e, f), snd(b, x))")
 				DH := a.TermAs[vectorMap](
-					"«Jacobian action»(m, m, «coordinate map»(e, d, λt:B. t), snd(e, f(x)))")
-				DQ := a.TermAs[vectorMap]("«Jacobian action»(n, m, «coordinate map»(c, d, f), snd(c, x))")
+					"«Jacobian action»(N.dim, N.dim, «coordinate map»(e, d, λt:B. t), snd(e, f(x)))")
+				DQ := a.TermAs[vectorMap]("«Jacobian action»(M.dim, N.dim, «coordinate map»(c, d, f), snd(c, x))")
 				DGF := a.TermAs[vectorMap](
-					"«Jacobian action»(n, m, «coordinate map»(b, e, f), snd(b, x)) ∘ " +
-						"«Jacobian action»(n, n, «coordinate map»(c, b, λt:A. t), snd(c, x))")
+					"«Jacobian action»(M.dim, N.dim, «coordinate map»(b, e, f), snd(b, x)) ∘ " +
+						"«Jacobian action»(M.dim, M.dim, «coordinate map»(c, b, λt:A. t), snd(c, x))")
 				DHGF := a.TermAs[vectorMap](
-					"«Jacobian action»(m, m, «coordinate map»(e, d, λt:B. t), snd(e, f(x))) ∘ " +
-						"(«Jacobian action»(n, m, «coordinate map»(b, e, f), snd(b, x)) ∘ " +
-						"    «Jacobian action»(n, n, «coordinate map»(c, b, λt:A. t), snd(c, x)))")
+					"«Jacobian action»(N.dim, N.dim, «coordinate map»(e, d, λt:B. t), snd(e, f(x))) ∘ " +
+						"(«Jacobian action»(M.dim, N.dim, «coordinate map»(b, e, f), snd(b, x)) ∘ " +
+						"    «Jacobian action»(M.dim, M.dim, «coordinate map»(c, b, λt:A. t), snd(c, x)))")
 				composeGF := functions.ComposeApply.At(G, F)
 				pointwise := a.Have(
 					"Evaluate the factorization at every original point of the common patch",
 					Statement{
 						Binders:    "∀z:A.",
 						Hypotheses: []string{"z ∈ «common chart patch»(c, b, d, e, f)"},
-						Conclusion: "vec⟨n⟩(«coordinate map»(c, b, λt:A. t)(snd(c, z))) ∧ " +
-							"vec⟨m⟩((«coordinate map»(b, e, f) ∘ «coordinate map»(c, b, λt:A. t))(snd(c, z))) ∧ " +
+						Conclusion: "vec⟨M.dim⟩(«coordinate map»(c, b, λt:A. t)(snd(c, z))) ∧ " +
+							"vec⟨N.dim⟩((«coordinate map»(b, e, f) ∘ «coordinate map»(c, b, λt:A. t))(snd(c, z))) ∧ " +
 							"«coordinate map»(c, d, f)(snd(c, z)) = " +
 							"«coordinate map»(e, d, λt:B. t)( " +
 							"    («coordinate map»(b, e, f) ∘ «coordinate map»(c, b, λt:A. t))(snd(c, z)))",
@@ -522,11 +523,11 @@ var CriticalPointCoordinate = criticalPointCoordinateThm{family.Add(registry.Pro
 							By(injectiveC, zInC, smooth_manifold.CoordinateMapAtChartPoint.At(c, d, f, z)))
 						vectorB := atZ.Have(
 							"The intermediate source coordinates form a zero-padded vector",
-							"vec⟨n⟩(snd(b, z))",
+							"vec⟨M.dim⟩(snd(b, z))",
 							By(chartB, zInB, smooth_manifold.ChartCoordinateVector.At(n, T, b, z)))
 						vectorE := atZ.Have(
 							"The intermediate target coordinates form a zero-padded vector",
-							"vec⟨m⟩(snd(e, f(z)))",
+							"vec⟨N.dim⟩(snd(e, f(z)))",
 							By(chartE, fzInE, smooth_manifold.ChartCoordinateVector.At(m, S, e, f.Apply(z))))
 						atZ.Do(SplitConjAll(
 							Case(
@@ -544,8 +545,8 @@ var CriticalPointCoordinate = criticalPointCoordinateThm{family.Add(registry.Pro
 					Statement{
 						Binders:    "∀u:(num → real).",
 						Hypotheses: []string{"u ∈ image(snd(c), «common chart patch»(c, b, d, e, f))"},
-						Conclusion: "vec⟨n⟩(«coordinate map»(c, b, λt:A. t)(u)) ∧ " +
-							"vec⟨m⟩((«coordinate map»(b, e, f) ∘ «coordinate map»(c, b, λt:A. t))(u)) ∧ " +
+						Conclusion: "vec⟨M.dim⟩(«coordinate map»(c, b, λt:A. t)(u)) ∧ " +
+							"vec⟨N.dim⟩((«coordinate map»(b, e, f) ∘ «coordinate map»(c, b, λt:A. t))(u)) ∧ " +
 							"«coordinate map»(c, d, f)(u) = " +
 							"«coordinate map»(e, d, λt:B. t)((«coordinate map»(b, e, f) ∘ «coordinate map»(c, b, λt:A. t))(u))",
 					},
@@ -565,10 +566,10 @@ var CriticalPointCoordinate = criticalPointCoordinateThm{family.Add(registry.Pro
 					By(valueF, valueG, composeGF))
 				derivativeGF := a.Have(
 					"Apply the chain rule to the first two maps",
-					"vec_derivative_at⟨n, m⟩(«coordinate map»(b, e, f) ∘ «coordinate map»(c, b, λt:A. t), "+
+					"vec_derivative_at⟨M.dim, N.dim⟩(«coordinate map»(b, e, f) ∘ «coordinate map»(c, b, λt:A. t), "+
 						"    snd(c, x), "+
-						"    «Jacobian action»(n, m, «coordinate map»(b, e, f), snd(b, x)) ∘ "+
-						"    «Jacobian action»(n, n, «coordinate map»(c, b, λt:A. t), snd(c, x)))",
+						"    «Jacobian action»(M.dim, N.dim, «coordinate map»(b, e, f), snd(b, x)) ∘ "+
+						"    «Jacobian action»(M.dim, M.dim, «coordinate map»(c, b, λt:A. t), snd(c, x)))",
 					By(
 						openU,
 						pInU,
@@ -580,11 +581,11 @@ var CriticalPointCoordinate = criticalPointCoordinateThm{family.Add(registry.Pro
 						At(localCompositeDerivative, n, n, m, U, F, G, GF, DF, DG, p, q)))
 				derivativeFactorization := a.Have(
 					"Apply the chain rule and local agreement to the selected map",
-					"vec_derivative_at⟨n, m⟩(«coordinate map»(c, d, f), "+
+					"vec_derivative_at⟨M.dim, N.dim⟩(«coordinate map»(c, d, f), "+
 						"    snd(c, x), "+
-						"    «Jacobian action»(m, m, «coordinate map»(e, d, λt:B. t), snd(e, f(x))) ∘ "+
-						"    («Jacobian action»(n, m, «coordinate map»(b, e, f), snd(b, x)) ∘ "+
-						"        «Jacobian action»(n, n, «coordinate map»(c, b, λt:A. t), snd(c, x))))",
+						"    «Jacobian action»(N.dim, N.dim, «coordinate map»(e, d, λt:B. t), snd(e, f(x))) ∘ "+
+						"    («Jacobian action»(M.dim, N.dim, «coordinate map»(b, e, f), snd(b, x)) ∘ "+
+						"        «Jacobian action»(M.dim, M.dim, «coordinate map»(c, b, λt:A. t), snd(c, x))))",
 					By(
 						openU,
 						pInU,
@@ -607,8 +608,9 @@ var CriticalPointCoordinate = criticalPointCoordinateThm{family.Add(registry.Pro
 
 			return ctx.Theorem(headline, func(
 				a *Argument,
-				n, m *Expr[Nat], T *Expr[Set[Set[A]]], 𝒜 *Expr[Set[sourceChart]],
-				S *Expr[Set[Set[B]]], ℬ *Expr[Set[targetChart]], f *Arrow[A, B],
+				M *Expr[smooth_manifold.ManifoldOps[A]],
+				N *Expr[smooth_manifold.ManifoldOps[B]],
+				f *Arrow[A, B],
 				x *Expr[A], c *Expr[sourceChart], d *Expr[targetChart],
 				smoothMap, cCompatible, dCompatible, inC, inD Fact,
 			) {
@@ -616,6 +618,8 @@ var CriticalPointCoordinate = criticalPointCoordinateThm{family.Add(registry.Pro
 				a.Forward(
 					"Transport a missed vector from the witnessing chart pair",
 					func(forward *Argument, critical Fact) {
+						n := forward.TermAs[Nat]("M.dim")
+						m := forward.TermAs[Nat]("N.dim")
 						criticalData := forward.Conjuncts(
 							forward.Unfolded(critical, CriticalPointDef),
 							"The point lies in the source",
@@ -640,7 +644,7 @@ var CriticalPointCoordinate = criticalPointCoordinateThm{family.Add(registry.Pro
 								inB,
 								inD,
 								inE,
-								At(factorsThroughWitness, n, m, T, 𝒜, S, ℬ, f, x, c, b, d, e)),
+								At(factorsThroughWitness, M, N, f, x, c, b, d, e)),
 							"The source chart change is differentiable",
 							"The witnessing coordinate map is differentiable",
 							"The target chart change is differentiable",
@@ -650,19 +654,20 @@ var CriticalPointCoordinate = criticalPointCoordinateThm{family.Add(registry.Pro
 							"The reverse target derivative undoes the forward target derivative",
 							Statement{
 								Binders:    "∀u:(num → real).",
-								Hypotheses: []string{"vec⟨m⟩(u)"},
-								Conclusion: "«Jacobian action»(m, m, «coordinate map»(d, e, λt:B. t), snd(d, f(x)))( " +
-									"    «Jacobian action»(m, m, «coordinate map»(e, d, λt:B. t), snd(e, f(x)))(u)) = " +
+								Hypotheses: []string{"vec⟨N.dim⟩(u)"},
+								Conclusion: "«Jacobian action»(N.dim, N.dim, «coordinate map»(d, e, λt:B. t), snd(d, f(x)))( " +
+									"    «Jacobian action»(N.dim, N.dim, «coordinate map»(e, d, λt:B. t), snd(e, f(x)))(u)) = " +
 									"u",
 							},
 							By(
 								smoothMap,
-								smooth_manifold.SmoothMapDef.At(n, m, T, 𝒜, S, ℬ, f),
+								smooth_manifold.SmoothMapDef.At(M, N, f),
+								smooth_manifold.SmoothManifoldAtlas,
 								eCompatible,
 								dCompatible,
 								inE,
 								inD,
-								At(smooth_manifold.TransitionDerivativeInverse.Inst[B](), m, S, ℬ, e, d, f.Apply(x))))
+								At(smooth_manifold.TransitionDerivativeInverse.Inst[B](), N, e, d, f.Apply(x))))
 						criticalCoordinates := forward.Conjuncts(
 							forward.Unfolded(witnessData[4], vec_critical_point.CriticalPointDef),
 							"The witnessing source coordinates form a vector",
@@ -673,37 +678,37 @@ var CriticalPointCoordinate = criticalPointCoordinateThm{family.Add(registry.Pro
 							"The missed vector is zero-padded",
 							"No input vector has that image")
 						yVector, missedByDG := missedParts[0], missedParts[1]
-						F := forward.VecFunAs[Real, DimN, DimN]("«coordinate map»(c, b, λt:A. t)")
-						G := forward.VecFunAs[Real, DimN, DimM]("«coordinate map»(b, e, f)")
-						H := forward.VecFunAs[Real, DimM, DimM]("«coordinate map»(e, d, λt:B. t)")
-						p := forward.VecAs[Real, DimN]("snd(c, x)")
-						q := forward.VecAs[Real, DimN]("snd(b, x)")
-						r := forward.VecAs[Real, DimM]("snd(e, f(x))")
-						DF := forward.VecFunAs[Real, DimN, DimN](
-							"«Jacobian action»(n, n, «coordinate map»(c, b, λt:A. t), snd(c, x))")
-						DG := forward.VecFunAs[Real, DimN, DimM](
-							"«Jacobian action»(n, m, «coordinate map»(b, e, f), snd(b, x))")
-						DH := forward.VecFunAs[Real, DimM, DimM](
-							"«Jacobian action»(m, m, «coordinate map»(e, d, λt:B. t), snd(e, f(x)))")
-						DGF := forward.VecFunAs[Real, DimN, DimM](
-							"«Jacobian action»(n, m, «coordinate map»(b, e, f), snd(b, x)) ∘ " +
-								"«Jacobian action»(n, n, «coordinate map»(c, b, λt:A. t), snd(c, x))")
+						F := forward.TermAs[vectorMap]("«coordinate map»(c, b, λt:A. t)")
+						G := forward.TermAs[vectorMap]("«coordinate map»(b, e, f)")
+						H := forward.TermAs[vectorMap]("«coordinate map»(e, d, λt:B. t)")
+						p := forward.TermAs[point]("snd(c, x)")
+						q := forward.TermAs[point]("snd(b, x)")
+						r := forward.TermAs[point]("snd(e, f(x))")
+						DF := forward.TermAs[vectorMap](
+							"«Jacobian action»(M.dim, M.dim, «coordinate map»(c, b, λt:A. t), snd(c, x))")
+						DG := forward.TermAs[vectorMap](
+							"«Jacobian action»(M.dim, N.dim, «coordinate map»(b, e, f), snd(b, x))")
+						DH := forward.TermAs[vectorMap](
+							"«Jacobian action»(N.dim, N.dim, «coordinate map»(e, d, λt:B. t), snd(e, f(x)))")
+						DGF := forward.TermAs[vectorMap](
+							"«Jacobian action»(M.dim, N.dim, «coordinate map»(b, e, f), snd(b, x)) ∘ " +
+								"«Jacobian action»(M.dim, M.dim, «coordinate map»(c, b, λt:A. t), snd(c, x))")
 						targetMissed := forward.TermAs[point](
-							"«Jacobian action»(m, m, «coordinate map»(e, d, λt:B. t), snd(e, f(x)))(y)")
+							"«Jacobian action»(N.dim, N.dim, «coordinate map»(e, d, λt:B. t), snd(e, f(x)))(y)")
 						forward.Show(
 							"The target transition sends the missed vector to a missed vector of the selected map",
 							Unfold(vec_critical_point.CriticalPointDef),
 							SplitConj(
 								Case(
 									"The selected source coordinates form a vector",
-									By(derivativeF, vec_derivative.VecDerivativeAtDef.At(F, p, DF))),
+									By(derivativeF, At(vec_derivative.VecDerivativeAtDef, n, n, F, p, DF))),
 								Case(
 									"Use the image of the missed vector under the target derivative",
 									Witness(targetMissed),
 									SplitConj(
 										Case(
 											"The target derivative preserves zero-padded vectors",
-											By(derivativeH, yVector, vec_derivative.VecDerivativeAtDef.At(H, r, DH))),
+											By(derivativeH, yVector, At(vec_derivative.VecDerivativeAtDef, m, m, H, r, DH))),
 										Case(
 											"An input mapping to it would give an input for the witnessing differential",
 											Derive(func(atV *Argument) {
@@ -712,27 +717,27 @@ var CriticalPointCoordinate = criticalPointCoordinateThm{family.Add(registry.Pro
 												supposed := atV.SupposeNot()
 												hits := atV.Have(
 													"Supposing otherwise, the selected derivative takes v to the image of the missed vector",
-													"«Jacobian action»(n, m, «coordinate map»(c, d, f), snd(c, x))(v) = "+
-														"«Jacobian action»(m, m, «coordinate map»(e, d, λt:B. t), snd(e, f(x)))(y)",
+													"«Jacobian action»(M.dim, N.dim, «coordinate map»(c, d, f), snd(c, x))(v) = "+
+														"«Jacobian action»(N.dim, N.dim, «coordinate map»(e, d, λt:B. t), snd(e, f(x)))(y)",
 													By(supposed))
 												sourceInput := atV.TermAs[point](
-													"«Jacobian action»(n, n, «coordinate map»(c, b, λt:A. t), snd(c, x))(v)")
+													"«Jacobian action»(M.dim, M.dim, «coordinate map»(c, b, λt:A. t), snd(c, x))(v)")
 												w, wDef := atV.LetAs[point](
 													"w",
-													"«Jacobian action»(n, m, «coordinate map»(b, e, f), snd(b, x))( "+
-														"    «Jacobian action»(n, n, «coordinate map»(c, b, λt:A. t), snd(c, x))(v))")
+													"«Jacobian action»(M.dim, N.dim, «coordinate map»(b, e, f), snd(b, x))( "+
+														"    «Jacobian action»(M.dim, M.dim, «coordinate map»(c, b, λt:A. t), snd(c, x))(v))")
 												sourceInputVector := atV.Have(
 													"The source transition derivative preserves zero-padded vectors",
-													"vec⟨n⟩(«Jacobian action»(n, n, «coordinate map»(c, b, λt:A. t), snd(c, x))(v))",
-													By(vVector, derivativeF, vec_derivative.VecDerivativeAtDef.At(F, p, DF)))
+													"vec⟨M.dim⟩(«Jacobian action»(M.dim, M.dim, «coordinate map»(c, b, λt:A. t), snd(c, x))(v))",
+													By(vVector, derivativeF, At(vec_derivative.VecDerivativeAtDef, n, n, F, p, DF)))
 												witnessOutputVector := atV.Have(
 													"The witnessing derivative takes the source change's image of v to a zero-padded vector w",
-													"vec⟨m⟩(w)",
-													By(wDef, sourceInputVector, derivativeG, vec_derivative.VecDerivativeAtDef.At(G, q, DG)))
+													"vec⟨N.dim⟩(w)",
+													By(wDef, sourceInputVector, derivativeG, At(vec_derivative.VecDerivativeAtDef, n, m, G, q, DG)))
 												factorValue := atV.Have(
 													"The factorization takes v through w",
-													"«Jacobian action»(n, m, «coordinate map»(c, d, f), snd(c, x))(v) = "+
-														"«Jacobian action»(m, m, «coordinate map»(e, d, λt:B. t), snd(e, f(x)))(w)",
+													"«Jacobian action»(M.dim, N.dim, «coordinate map»(c, d, f), snd(c, x))(v) = "+
+														"«Jacobian action»(N.dim, N.dim, «coordinate map»(e, d, λt:B. t), snd(e, f(x)))(w)",
 													Simp(Fwd(wDef)),
 													By(vVector, factors.At(v), functions.ComposeApply.At(DH, DGF), functions.ComposeApply.At(DG, DF)))
 												equalBeforeTarget := atV.Have(
@@ -747,17 +752,19 @@ var CriticalPointCoordinate = criticalPointCoordinateThm{family.Add(registry.Pro
 				a.Backward(
 					"The selected active charts are witnesses for intrinsic criticality",
 					func(backward *Argument, critical Fact) {
+						n := backward.TermAs[Nat]("M.dim")
+						T := backward.TermAs[Set[Set[A]]]("M.topology")
 						chartC := backward.Have(
 							"The compatible source chart is a chart",
-							"manifold_chart⟨n⟩(T, c)",
-							By(cCompatible, smooth_manifold.CompatibleChartDef.At(n, T, 𝒜, c)))
+							"manifold_chart⟨M.dim⟩(M.topology, c)",
+							By(cCompatible, smooth_manifold.CompatibleChartDef.At(M, c)))
 						domainOpen := backward.Have(
 							"The source chart domain is open",
-							"fst(c) ∈ T",
+							"fst(c) ∈ M.topology",
 							By(chartC, smooth_manifold.ChartDef.At(n, T, c)))
 						inCarrier := backward.Have(
 							"A point in an open set lies in the carrier",
-							"x ∈ ⋃T",
+							"x ∈ ⋃M.topology",
 							By(
 								inC,
 								domainOpen,
@@ -782,9 +789,9 @@ var CriticalPointCoordinate = criticalPointCoordinateThm{family.Add(registry.Pro
 
 var RegularPointDimensionBound = regularPointDimensionBoundThm{family.Add(registry.ProofEntry{
 	Name: "RegularPointDimensionBound",
-	Key:  "prop_585419e4e54130d1",
-	Reading: "The bound requires an actual regular source point. It is not inferred " +
-		"from a regular target value whose fiber may be empty. When n<m every actual source " +
+	Key:  "prop_499e9c12d3463c30",
+	Reading: "The bound requires an actual regular source point. It is not inferred from a " +
+		"regular target value whose fiber may be empty. When M.dim<N.dim every actual source " +
 		"point is critical, while regular target values can still occur through empty fibers.",
 	Deps: []registry.EntryLike{
 		CriticalPointCoordinate,
@@ -794,43 +801,31 @@ var RegularPointDimensionBound = regularPointDimensionBoundThm{family.Add(regist
 		basis.IndependentBound,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n m:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀S:set(set(B)). " +
-			"∀ℬ:set(prod(set(B), B → num → real)). " +
-			"∀f:(A → B). " +
-			"∀x:A.",
+		Binders: "∀M:manifold_ops(A). ∀N:manifold_ops(B). ∀f:(A → B). ∀x:A.",
 		Hypotheses: []string{
-			"smooth_manifold_map⟨n, m⟩(T, 𝒜, S, ℬ, f)",
-			"x ∈ ⋃T",
-			"¬manifold_critical_point⟨n, m⟩(T, 𝒜, S, ℬ, f, x)",
+			"smooth_manifold_map(M, N, f)",
+			"x ∈ ⋃M.topology",
+			"¬manifold_critical_point(M, N, f, x)",
 		},
-		Conclusion: "m ≤ n",
+		Conclusion: "N.dim ≤ M.dim",
 	},
-		"Choose active source and target charts. By CriticalPointCoordinate the "+
-			"coordinate differential is onto the m-vectors; preimages of the m standard basis "+
-			"vectors form an independent family of n-vectors, so IndependentBound gives m ≤ n."),
+		"Choose active source and target charts. By CriticalPointCoordinate the coordinate "+
+			"differential is onto the N.dim-vectors; preimages of the N.dim standard basis vectors "+
+			"form an independent family of M.dim-vectors, so IndependentBound gives N.dim ≤ M.dim."),
 })}
 
 var RegularValueIff = regularValueIffThm{family.Add(registry.ProofEntry{
 	Name: "RegularValueIff",
-	Key:  "prop_44b5de0749b90602",
+	Key:  "prop_b525fbed10ec77c4",
 	Reading: "Values outside the image of the source carrier are regular " +
 		"whenever they lie in the target carrier. This statement asserts neither " +
 		"surjectivity nor nonempty regular fibers, and reads no smoothness of f.",
 	Deps: []registry.EntryLike{RegularValueDef, CriticalPointDef},
 	Build: family.Card(Statement{
-		Binders: "∀n m:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀S:set(set(B)). " +
-			"∀ℬ:set(prod(set(B), B → num → real)). " +
-			"∀f:(A → B). " +
-			"∀y:B.",
+		Binders:    "∀M:manifold_ops(A). ∀N:manifold_ops(B). ∀f:(A → B). ∀y:B.",
 		Hypotheses: []string{},
-		Conclusion: "manifold_regular_value⟨n, m⟩(T, 𝒜, S, ℬ, f, y) ⇔ " +
-			"y ∈ ⋃S ∧ y ∉ image(f, {x:A | manifold_critical_point⟨n, m⟩(T, 𝒜, S, ℬ, f, x)})",
+		Conclusion: "manifold_regular_value(M, N, f, y) ⇔ " +
+			"y ∈ ⋃N.topology ∧ y ∉ image(f, {x:A | manifold_critical_point(M, N, f, x)})",
 	},
 		"Unfold RegularValueDef and the image membership condition. "+
 			"CriticalPointDef already includes source-carrier membership, so "+

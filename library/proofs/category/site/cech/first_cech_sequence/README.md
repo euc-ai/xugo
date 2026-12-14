@@ -18,4 +18,5 @@ For the exact statements, proof status and dependencies, run `xugo query family 
 | `CechEqualProjectionsDifference` | theorem | Two cochains of the middle term with one image in the quotient differ by the image of a cochain of the kernel. |
 | `CechConnectingOntoKernel` | theorem | When the middle term has no first Čech cohomology at U, the connecting map is linear and onto the first Čech cohomology of the kernel, with kernel the image of the middle sections. |
 | `CechConnectingWitnessExists` | theorem | A section of the quotient has a connecting witness: on a covering family, a lift to the middle sheaf and a 1-cocycle of the kernel mapping to its coboundary. |
+| `CechFirstVanishingSectionsOnto` | theorem | For a short exact sequence of sheaves, if first Čech cohomology of the kernel vanishes on each cover of U, the projection is onto on sections over U. |
 | `CechConnectingWitnessValue` | theorem | The connecting map sends a section of the quotient to the class of the cocycle of any of its connecting witnesses. |

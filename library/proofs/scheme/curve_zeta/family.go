@@ -5,7 +5,6 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/scheme/smooth_curve_riemann_roch"
 	"github.com/euc-ai/xugo/library/registry"
-	"github.com/euc-ai/xugo/prover/proof"
 )
 
 //go:embed curve_zeta.cnf.pb
@@ -26,8 +25,7 @@ type _Divisor = Fun[_LatticePair, Int]
 // algebraically closed X.ambient, and the table's unprefixed names read X's
 // parts; a "pair" is a lattice pair. A member that needs no closed field states
 // the curve at one field L, in smooth_curve's «sc…» names.
-var family = registry.NewFamily("scheme/curve_zeta", familyCNF).WithCoerceDomain(
-	proof.RealDomain).WithOuterAbbrev(
+var family = registry.NewFamily("scheme/curve_zeta", familyCNF).WithOuterAbbrev(
 	smooth_curve_riemann_roch.ChapterAbbrev).WithAbbrev(Abbrev{
 	{Name: "scGenus", Text: "curve_genus(field_ring(L), k, A₀, A₁, A₀₁)"},
 	{Name: "scEffective", Text: "curve_effective_count(field_ring(L), k, A₀, A₁, A₀₁)"},
@@ -58,7 +56,6 @@ var family = registry.NewFamily("scheme/curve_zeta", familyCNF).WithCoerceDomain
 		"    X.chart1, " +
 		"    X.overlap)"},
 	{Name: "zeta", Text: "λn:num. «effective»(n)"},
-	{Name: "complexZeta", Text: "λn:num. complex_of_real(real_of_int(«effective»(int_of_num(n))))"},
 	{Name: "count", Text: "curve_extension_count(field_ring(X.ambient), " +
 		"    X.constants, " +
 		"    X.chart0, " +
@@ -97,26 +94,10 @@ var family = registry.NewFamily("scheme/curve_zeta", familyCNF).WithCoerceDomain
 		"    module_dim(restrict_ring(field_ring(X.ambient), X.constants), " +
 		"        lattice_pair_h0(restrict_module(regular_module(field_ring(X.ambient)), X.functions), " +
 		"            «pair»(D)))"},
-	{Name: "reciprocalRoots", Text: "λa:(num → complex). " +
-		"    curve_reciprocal_roots(«functionRing», X.constants, X.chart0, X.chart1, X.overlap, a)"},
-	{Name: "1−T", Text: "vec_sub(int_sub, " +
-		"    basis_vector(int_of_num(0), int_of_num(1), 0), " +
-		"    basis_vector(int_of_num(0), int_of_num(1), 1))"},
-	{Name: "1−qT", Text: "vec_sub(int_sub, " +
-		"    basis_vector(int_of_num(0), int_of_num(1), 0), " +
-		"    vec_scalar_mul(int_mul, «q», basis_vector(int_of_num(0), int_of_num(1), 1)))"},
 	{Name: "1−Tᵈ", Text: "λd:num. " +
 		"    vec_sub(int_sub, " +
 		"        basis_vector(int_of_num(0), int_of_num(1), 0), " +
 		"        basis_vector(int_of_num(0), int_of_num(1), d))"},
-	{Name: "linearFactor", Text: "λr:complex. λn:num. " +
-		"    COND(n = 0, complex_of_real(&1), COND(n = 1, complex_neg(r), complex_of_real(&0)))"},
-	{Name: "denominator", Text: "λq:num. " +
-		"    polynomial_mul(complex_add, " +
-		"        complex_of_real(&0), " +
-		"        complex_mul, " +
-		"        «linearFactor»(complex_of_real(&1)), " +
-		"        «linearFactor»(complex_of_real(&q)))"},
 	{Name: "constants", Text: "λr:num. finite_constants(field_ring(X.ambient), card(X.constants), r)"},
 	{Name: "constantChart", Text: "λr:num. λS:set(A). " +
 		"    constant_chart(field_ring(X.ambient), «constants»(r), S)"},
@@ -128,12 +109,6 @@ var family = registry.NewFamily("scheme/curve_zeta", familyCNF).WithCoerceDomain
 		"        «constantChart»(r, X.chart1), " +
 		"        «constantChart»(r, X.overlap))"},
 	{Name: "extendedZeta", Text: "λr:num. λn:num. «extendedEffective»(r)(int_of_num(n))"},
-	{Name: "extendedNumerator", Text: "λr:num. " +
-		"    curve_zeta_numerator(restrict_ring(field_ring(X.ambient), «composite»(r)), " +
-		"        «constants»(r), " +
-		"        «constantChart»(r, X.chart0), " +
-		"        «constantChart»(r, X.chart1), " +
-		"        «constantChart»(r, X.overlap))"},
 	{Name: "extendedCount", Text: "λr:num. " +
 		"    curve_extension_count(field_ring(X.ambient), " +
 		"        «constants»(r), " +

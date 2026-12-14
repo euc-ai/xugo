@@ -18,7 +18,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
 	"github.com/euc-ai/xugo/library/proofs/topology/compact"
-	"github.com/euc-ai/xugo/library/proofs/topology/metric_space"
 	"github.com/euc-ai/xugo/library/proofs/topology/topological_space"
 	"github.com/euc-ai/xugo/library/proofs/vector/euclidean"
 	"github.com/euc-ai/xugo/library/proofs/vector/euclidean_topology"
@@ -279,8 +278,8 @@ var SmoothPartitionOfUnity = smoothPartitionOfUnityThm{family.Add(registry.Proof
 	Reading: "K = ∅ is met by N = 0, and then c may be empty. The sum is at " +
 		"most 1 off K as well: SmoothPartitionOfUnityOpen reads it, through the " +
 		"Pair, to keep each complement 1 − (α(k) + β(k)) of its products nonnegative.",
-	Build: family.Sections(Statement{
-		Binders: "∀n:num. ∀K:((num → real) → bool). ∀c:(((num → real) → bool) → bool).",
+	Build: family.Theorem(Statement{
+		Binders: "∀n:num. ∀K:set(num → real). ∀c:set(set(num → real)).",
 		Hypotheses: []string{
 			"compact_in(euclidean_topology(n), K)",
 			"c ⊆ euclidean_topology(n)",
@@ -295,317 +294,270 @@ var SmoothPartitionOfUnity = smoothPartitionOfUnityThm{family.Add(registry.Proof
 			"    (∀x:(num → real). Σ_{i<N} ψ(i)(x) ≤ &1) ∧ " +
 			"    ∀x:(num → real). x ∈ K ⇒ Σ_{i<N} ψ(i)(x) = &1",
 	},
-		func(ctx *Script, headline string) *GoalStackNode {
-			// A closed ball of ℝⁿ is closed, and its points have norm at most
-			// ‖c‖ + r, so it is compact.
-			closedBallCompact := ctx.Lemma(Statement{
-				Binders: "∀n:num. ∀c:(num → real). ∀r:real.",
-				Hypotheses: []string{
-					"vec⟨n⟩(c)",
+		func(
+			a *Argument,
+			n *Expr[Nat],
+			K *Expr[Set[Fun[Nat, Real]]],
+			c *Expr[Set[Set[Fun[Nat, Real]]]],
+			compactK, open, covers Fact,
+		) {
+			space := a.TermAs[Set[Fun[Nat, Real]]]("{u:num → real | vec⟨n⟩(u)}")
+			vectors := a.Have(
+				"the points of K are n-vectors, lying in open sets of ℝⁿ",
+				"∀x:(num → real). x ∈ K ⇒ vec⟨n⟩(x)",
+				BySets(open, covers, euclidean_topology.EuclideanSpace.At(n)))
+			whole := euclidean_topology.EuclideanSpaceOpen.At(n)
+
+			radius := a.Have(
+				"about each point x of K, a member of c holds the n-vectors within 2r of x, for some r > 0",
+				Statement{
+					Binders: "∀x:(num → real).",
+					Hypotheses: []string{
+						"x ∈ K",
+					},
+					Conclusion: "∃r:real. ∃u:set(num → real). " +
+						"    &0 < r ∧ u ∈ c ∧ ∀y:(num → real). vec⟨n⟩(y) ∧ ‖y - x‖_n ≤ &2 * r ⇒ y ∈ u",
 				},
-				Conclusion: "compact_in(euclidean_topology(n), {y:num → real | vec⟨n⟩(y) ∧ ‖y - c‖_n ≤ r})",
-			},
-				func(a *Argument, n *Expr[Nat], c *Vec[Real, DimN], r *Expr[Real], centre Fact) {
-					ball := a.TermAs[Set[Fun[Nat, Real]]]("{y:num → real | vec⟨n⟩(y) ∧ ‖y - c‖_n ≤ r}")
-					bounded := a.Have(
-						"its points have norm at most ‖c‖ + r",
-						"∀x:(num → real). x ∈ {y:num → real | vec⟨n⟩(y) ∧ ‖y - c‖_n ≤ r} ⇒ ‖x‖_n ≤ ‖c‖_n + r",
-						Derive(func(b *Argument) {
-							x := b.VecFixAs[Real, DimN]("x")
-							inBall := b.Assume()
-							b.Show(
-								"‖x‖ is at most ‖c‖ plus the distance from c to x, which is ‖x − c‖ ≤ r",
-								ByArith(
-									inBall,
-									euclidean.NormLeAddDist.At(c, x),
-									euclidean.DistSym.At(c, x),
-									euclidean.VecDistDef.At(x, c)))
-						}))
-					isBall := a.Have(
-						"the set is the closed ball of the metric about c",
-						"{y:num → real | vec⟨n⟩(y) ∧ ‖y - c‖_n ≤ r} = "+
-							"closed_ball({u:num → real | vec⟨n⟩(u)}, vec_dist⟨n⟩, c, r)",
-						Unfold(metric_space.ClosedBallDef),
-						BySets(euclidean.DistSym, euclidean.VecDistDef))
-					closed := a.Have(
-						"a closed ball is closed",
-						"closed_in(euclidean_topology(n), {y:num → real | vec⟨n⟩(y) ∧ ‖y - c‖_n ≤ r})",
-						isBall.Rw(),
-						Unfold(euclidean_topology.EuclideanTopologyDef),
+				Derive(func(b *Argument) {
+					b.VecFixAs[Real, DimN]("x")
+					inK := b.Assume()
+					u, member := b.ObtainAs[Set[Fun[Nat, Real]]](
+						"x lies in a member u of c, which is open",
+						"∃u:set(num → real). u ∈ c ∧ u ∈ euclidean_topology(n) ∧ x ∈ u",
+						BySets(open, covers, inK))
+					_, ball := b.ObtainAs[Real](
+						"so u holds the n-vectors within some δ > 0 of x",
+						"∃δ:real. &0 < δ ∧ ∀y:(num → real). vec⟨n⟩(y) ∧ ‖y - x‖_n < δ ⇒ y ∈ u",
+						By(member, euclidean_topology.OpenIffNorm.At(n, u)))
+					b.Take(b.TermAs[Real]("δ / &3"))
+					b.Take(u)
+					b.Show(
+						"r = δ/3 serves, 2δ/3 being less than δ",
+						ByArith(ball, member))
+				}))
+			_, _, chosen := a.Obtain2As[Fun[Fun[Nat, Real], Real], Fun[Fun[Nat, Real], Set[Fun[Nat, Real]]]](
+				"choose such a radius R(x) and member U(x) of c for every point x of K",
+				"∃R:(num → real) → real. ∃U:(num → real) → set(num → real). ∀x:(num → real). "+
+					"    x ∈ K ⇒ &0 < R(x) ∧ U(x) ∈ c ∧ ∀y:(num → real). vec⟨n⟩(y) ∧ ‖y - x‖_n ≤ &2 * R(x) ⇒ y ∈ U(x)",
+				By(radius))
+			bumps := a.Have(
+				"about each point x of K there is a smooth bump, 1 within R(x) of x and 0 from 2R(x)",
+				Statement{
+					Binders: "∀x:(num → real).",
+					Hypotheses: []string{
+						"x ∈ K",
+					},
+					Conclusion: "∃φ:(num → real) → real. " +
+						"    vec_smooth_on⟨n⟩({u:num → real | vec⟨n⟩(u)}, φ) ∧ " +
+						"    (∀y:(num → real). &0 ≤ φ(y) ∧ φ(y) ≤ &1) ∧ " +
+						"    (∀y:(num → real). vec⟨n⟩(y) ∧ ‖y - x‖_n ≤ R(x) ⇒ φ(y) = &1) ∧ " +
+						"    ∀y:(num → real). vec⟨n⟩(y) ∧ &2 * R(x) ≤ ‖y - x‖_n ⇒ φ(y) = &0",
+				},
+				Derive(func(b *Argument) {
+					x := b.VecFixAs[Real, DimN]("x")
+					inK := b.Assume()
+					b.Show(
+						"a bump about x with the radii R(x) < 2R(x)",
+						ByArith(
+							chosen.At(x),
+							inK,
+							BumpFunction.At(n, x, b.TermAs[Real]("R(x)"), b.TermAs[Real]("&2 * R(x)"))))
+				}))
+			_, bump := a.ObtainAs[Fun2[Fun[Nat, Real], Fun[Nat, Real], Real]](
+				"choose such a bump Φ(x) for every point x of K",
+				"∃Φ:(num → real) → (num → real) → real. ∀x:(num → real). "+
+					"    x ∈ K ⇒ "+
+					"    vec_smooth_on⟨n⟩({u:num → real | vec⟨n⟩(u)}, Φ(x)) ∧ "+
+					"    (∀y:(num → real). &0 ≤ Φ(x, y) ∧ Φ(x, y) ≤ &1) ∧ "+
+					"    (∀y:(num → real). vec⟨n⟩(y) ∧ ‖y - x‖_n ≤ R(x) ⇒ Φ(x, y) = &1) ∧ "+
+					"    ∀y:(num → real). vec⟨n⟩(y) ∧ &2 * R(x) ≤ ‖y - x‖_n ⇒ Φ(x, y) = &0",
+				By(bumps))
+
+			balls := a.Have(
+				"each point x of K lies in the open ball of radius R(x) about it",
+				Statement{
+					Binders: "∀x:(num → real).",
+					Hypotheses: []string{
+						"x ∈ K",
+					},
+					Conclusion: "x ∈ {y:num → real | vec⟨n⟩(y) ∧ dist⟨n⟩(x, y) < R(x)} ∧ " +
+						"{y:num → real | vec⟨n⟩(y) ∧ dist⟨n⟩(x, y) < R(x)} ∈ euclidean_topology(n)",
+				},
+				Derive(func(b *Argument) {
+					x := b.VecFixAs[Real, DimN]("x")
+					inK := b.Assume()
+					isVec := b.Have(
+						"x is an n-vector",
+						"vec⟨n⟩(x)",
+						By(vectors.At(x), inK))
+					b.Show(
+						"x is at distance 0 from itself, and a ball is open",
 						By(
-							centre,
-							euclidean.EuclideanMetric.At(n),
-							metric_space.ClosedBallClosed.At(
-								a.TermAs[Set[Fun[Nat, Real]]]("{u:num → real | vec⟨n⟩(u)}"),
-								a.TermAs[Fun2[Fun[Nat, Real], Fun[Nat, Real], Real]]("vec_dist⟨n⟩"),
-								c,
-								r)))
-					a.Show(
-						"a closed bounded set of ℝⁿ is compact",
-						By(closed, bounded, euclidean_topology.HeineBorel.At(n, ball, a.TermAs[Real]("‖c‖_n + r"))))
-				})
+							chosen.At(x),
+							inK,
+							euclidean.VecDistDef.At(x, x),
+							euclidean.NormSubRefl.At(n, x),
+							euclidean_topology.BallOpen.At(proof.Inhabit(x, isVec), b.TermAs[Real]("R(x)"))))
+				}))
+			N, _, subcover := a.Obtain2As[Nat, Fun[Nat, Fun[Nat, Real]]](
+				"finitely many of the balls cover K, those about Y(0), …, Y(N − 1)",
+				"∃N:num. ∃Y:(num → num → real). "+
+					"    (∀i:num. i < N ⇒ Y(i) ∈ K) ∧ "+
+					"    ∀x:(num → real). "+
+					"        x ∈ K ⇒ ∃i:num. i < N ∧ x ∈ {y:num → real | vec⟨n⟩(y) ∧ dist⟨n⟩(Y(i), y) < R(Y(i))}",
+				By(
+					compactK,
+					balls,
+					compact.CompactPointwiseSubcover.At(
+						a.TermAs[Set[Set[Fun[Nat, Real]]]]("euclidean_topology(n)"),
+						K,
+						a.TermAs[Fun[Fun[Nat, Real], Set[Fun[Nat, Real]]]](
+							"λx:(num → real). {y:num → real | vec⟨n⟩(y) ∧ dist⟨n⟩(x, y) < R(x)}"))))
+			cover := a.Conjuncts(
+				subcover,
+				"the centres Y(i) are points of K",
+				"each point of K lies in a ball about some Y(i)")
+			centres, covered := cover[0], cover[1]
 
-			return ctx.Theorem(headline, func(
-				a *Argument,
-				n *Expr[Nat],
-				K *Expr[Set[Fun[Nat, Real]]],
-				c *Expr[Set[Set[Fun[Nat, Real]]]],
-				compactK, open, covers Fact,
-			) {
-				space := a.TermAs[Set[Fun[Nat, Real]]]("{u:num → real | vec⟨n⟩(u)}")
-				vectors := a.Have(
-					"the points of K are n-vectors, lying in open sets of ℝⁿ",
-					"∀x:(num → real). x ∈ K ⇒ vec⟨n⟩(x)",
-					BySets(open, covers, euclidean_topology.EuclideanSpace.At(n)))
-				whole := euclidean_topology.EuclideanSpaceOpen.At(n)
-
-				radius := a.Have(
-					"about each point x of K, a member of c holds the n-vectors within 2r of x, for some r > 0",
-					Statement{
-						Binders: "∀x:(num → real).",
-						Hypotheses: []string{
-							"x ∈ K",
-						},
-						Conclusion: "∃r:real. ∃u:set(num → real). " +
-							"    &0 < r ∧ u ∈ c ∧ ∀y:(num → real). vec⟨n⟩(y) ∧ ‖y - x‖_n ≤ &2 * r ⇒ y ∈ u",
-					},
-					Derive(func(b *Argument) {
-						b.VecFixAs[Real, DimN]("x")
-						inK := b.Assume()
-						u, member := b.ObtainAs[Set[Fun[Nat, Real]]](
-							"x lies in a member u of c, which is open",
-							"∃u:set(num → real). u ∈ c ∧ u ∈ euclidean_topology(n) ∧ x ∈ u",
-							BySets(open, covers, inK))
-						_, ball := b.ObtainAs[Real](
-							"so u holds the n-vectors within some δ > 0 of x",
-							"∃δ:real. &0 < δ ∧ ∀y:(num → real). vec⟨n⟩(y) ∧ ‖y - x‖_n < δ ⇒ y ∈ u",
-							By(member, euclidean_topology.OpenIffNorm.At(n, u)))
-						b.Take(b.TermAs[Real]("δ / &3"))
-						b.Take(u)
-						b.Show(
-							"r = δ/3 serves, 2δ/3 being less than δ",
-							ByArith(ball, member))
-					}))
-				_, _, chosen := a.Obtain2As[Fun[Fun[Nat, Real], Real], Fun[Fun[Nat, Real], Set[Fun[Nat, Real]]]](
-					"choose such a radius R(x) and member U(x) of c for every point x of K",
-					"∃R:(num → real) → real. ∃U:(num → real) → set(num → real). ∀x:(num → real). "+
-						"    x ∈ K ⇒ &0 < R(x) ∧ U(x) ∈ c ∧ ∀y:(num → real). vec⟨n⟩(y) ∧ ‖y - x‖_n ≤ &2 * R(x) ⇒ y ∈ U(x)",
-					By(radius))
-				bumps := a.Have(
-					"about each point x of K there is a smooth bump, 1 within R(x) of x and 0 from 2R(x)",
-					Statement{
-						Binders: "∀x:(num → real).",
-						Hypotheses: []string{
-							"x ∈ K",
-						},
-						Conclusion: "∃φ:(num → real) → real. " +
-							"    vec_smooth_on⟨n⟩({u:num → real | vec⟨n⟩(u)}, φ) ∧ " +
-							"    (∀y:(num → real). &0 ≤ φ(y) ∧ φ(y) ≤ &1) ∧ " +
-							"    (∀y:(num → real). vec⟨n⟩(y) ∧ ‖y - x‖_n ≤ R(x) ⇒ φ(y) = &1) ∧ " +
-							"    ∀y:(num → real). vec⟨n⟩(y) ∧ &2 * R(x) ≤ ‖y - x‖_n ⇒ φ(y) = &0",
-					},
-					Derive(func(b *Argument) {
-						x := b.VecFixAs[Real, DimN]("x")
-						inK := b.Assume()
-						b.Show(
-							"a bump about x with the radii R(x) < 2R(x)",
-							ByArith(
-								chosen.At(x),
-								inK,
-								BumpFunction.At(n, x, b.TermAs[Real]("R(x)"), b.TermAs[Real]("&2 * R(x)"))))
-					}))
-				_, bump := a.ObtainAs[Fun2[Fun[Nat, Real], Fun[Nat, Real], Real]](
-					"choose such a bump Φ(x) for every point x of K",
-					"∃Φ:(num → real) → (num → real) → real. ∀x:(num → real). "+
-						"    x ∈ K ⇒ "+
-						"    vec_smooth_on⟨n⟩({u:num → real | vec⟨n⟩(u)}, Φ(x)) ∧ "+
-						"    (∀y:(num → real). &0 ≤ Φ(x, y) ∧ Φ(x, y) ≤ &1) ∧ "+
-						"    (∀y:(num → real). vec⟨n⟩(y) ∧ ‖y - x‖_n ≤ R(x) ⇒ Φ(x, y) = &1) ∧ "+
-						"    ∀y:(num → real). vec⟨n⟩(y) ∧ &2 * R(x) ≤ ‖y - x‖_n ⇒ Φ(x, y) = &0",
-					By(bumps))
-
-				balls := a.Have(
-					"each point x of K lies in the open ball of radius R(x) about it",
-					Statement{
-						Binders: "∀x:(num → real).",
-						Hypotheses: []string{
-							"x ∈ K",
-						},
-						Conclusion: "x ∈ {y:num → real | vec⟨n⟩(y) ∧ dist⟨n⟩(x, y) < R(x)} ∧ " +
-							"{y:num → real | vec⟨n⟩(y) ∧ dist⟨n⟩(x, y) < R(x)} ∈ euclidean_topology(n)",
-					},
-					Derive(func(b *Argument) {
-						x := b.VecFixAs[Real, DimN]("x")
-						inK := b.Assume()
-						isVec := b.Have(
-							"x is an n-vector",
-							"vec⟨n⟩(x)",
-							By(vectors.At(x), inK))
-						b.Show(
-							"x is at distance 0 from itself, and a ball is open",
-							By(
-								chosen.At(x),
-								inK,
-								euclidean.VecDistDef.At(x, x),
-								euclidean.NormSubRefl.At(n, x),
-								euclidean_topology.BallOpen.At(proof.Inhabit(x, isVec), b.TermAs[Real]("R(x)"))))
-					}))
-				N, _, subcover := a.Obtain2As[Nat, Fun[Nat, Fun[Nat, Real]]](
-					"finitely many of the balls cover K, those about Y(0), …, Y(N − 1)",
-					"∃N:num. ∃Y:(num → num → real). "+
-						"    (∀i:num. i < N ⇒ Y(i) ∈ K) ∧ "+
-						"    ∀x:(num → real). "+
-						"        x ∈ K ⇒ ∃i:num. i < N ∧ x ∈ {y:num → real | vec⟨n⟩(y) ∧ dist⟨n⟩(Y(i), y) < R(Y(i))}",
+			_, pDef := a.LetAs[Fun2[Nat, Fun[Nat, Real], Real]](
+				"P",
+				"λj:num. λx:(num → real). Π_{k<j} (&1 - Φ(Y(k), x))")
+			psi, psiDef := a.LetAs[Fun2[Nat, Fun[Nat, Real], Real]](
+				"ψ",
+				"λi:num. λx:(num → real). Φ(Y(i), x) * P(i)(x)")
+			bounded := a.Have(
+				"each bump Φ(Y(j)) takes its values in [0, 1]",
+				"∀j:num. ∀x:(num → real). j < N ⇒ &0 ≤ Φ(Y(j), x) ∧ Φ(Y(j), x) ≤ &1",
+				By(centres, bump))
+			smoothBumps := a.Have(
+				"and is smooth on ℝⁿ",
+				"∀j:num. j < N ⇒ vec_smooth_on⟨n⟩({u:num → real | vec⟨n⟩(u)}, Φ(Y(j)))",
+				By(centres, bump))
+			parts := a.Conjuncts(
+				a.Have(
+					"so the products P(j) of the complements 1 − Φ(Y(k)), k < j, telescope",
+					"(∀j:num. j ≤ N ⇒ vec_smooth_on⟨n⟩({u:num → real | vec⟨n⟩(u)}, λx:(num → real). P(j)(x))) ∧ "+
+						"(∀j:num. ∀x:(num → real). j ≤ N ⇒ &0 ≤ P(j)(x)) ∧ "+
+						"(∀x:(num → real). Σ_{j<N} Φ(Y(j), x) * P(j)(x) = &1 - P(N)(x)) ∧ "+
+						"∀m:num. ∀x:(num → real). m < N ∧ Φ(Y(m), x) = &1 ⇒ P(N)(x) = &0",
+					pDef.Rw(),
 					By(
-						compactK,
-						balls,
-						compact.CompactPointwiseSubcover.At(
-							a.TermAs[Set[Set[Fun[Nat, Real]]]]("euclidean_topology(n)"),
-							K,
-							a.TermAs[Fun[Fun[Nat, Real], Set[Fun[Nat, Real]]]](
-								"λx:(num → real). {y:num → real | vec⟨n⟩(y) ∧ dist⟨n⟩(x, y) < R(x)}"))))
-				cover := a.Conjuncts(
-					subcover,
-					"the centres Y(i) are points of K",
-					"each point of K lies in a ball about some Y(i)")
-				centres, covered := cover[0], cover[1]
+						whole,
+						smoothBumps,
+						bounded,
+						SmoothTelescopingProduct.At(
+							n, space, N, a.TermAs[Fun2[Nat, Fun[Nat, Real], Real]]("λj:num. Φ(Y(j))")))),
+				"each P(j), j ≤ N, is smooth on ℝⁿ",
+				"and nonnegative",
+				"the terms Φ(Y(j))·P(j) below N add up to 1 − P(N)",
+				"and P(N) is 0 wherever some Φ(Y(m)), m < N, is 1")
+			smoothP, nonnegP, telescope, vanish := parts[0], parts[1], parts[2], parts[3]
 
-				_, pDef := a.LetAs[Fun2[Nat, Fun[Nat, Real], Real]](
-					"P",
-					"λj:num. λx:(num → real). Π_{k<j} (&1 - Φ(Y(k), x))")
-				psi, psiDef := a.LetAs[Fun2[Nat, Fun[Nat, Real], Real]](
-					"ψ",
-					"λi:num. λx:(num → real). Φ(Y(i), x) * P(i)(x)")
-				bounded := a.Have(
-					"each bump Φ(Y(j)) takes its values in [0, 1]",
-					"∀j:num. ∀x:(num → real). j < N ⇒ &0 ≤ Φ(Y(j), x) ∧ Φ(Y(j), x) ≤ &1",
-					By(centres, bump))
-				smoothBumps := a.Have(
-					"and is smooth on ℝⁿ",
-					"∀j:num. j < N ⇒ vec_smooth_on⟨n⟩({u:num → real | vec⟨n⟩(u)}, Φ(Y(j)))",
-					By(centres, bump))
-				parts := a.Conjuncts(
-					a.Have(
-						"so the products P(j) of the complements 1 − Φ(Y(k)), k < j, telescope",
-						"(∀j:num. j ≤ N ⇒ vec_smooth_on⟨n⟩({u:num → real | vec⟨n⟩(u)}, λx:(num → real). P(j)(x))) ∧ "+
-							"(∀j:num. ∀x:(num → real). j ≤ N ⇒ &0 ≤ P(j)(x)) ∧ "+
-							"(∀x:(num → real). Σ_{j<N} Φ(Y(j), x) * P(j)(x) = &1 - P(N)(x)) ∧ "+
-							"∀m:num. ∀x:(num → real). m < N ∧ Φ(Y(m), x) = &1 ⇒ P(N)(x) = &0",
-						pDef.Rw(),
-						By(
-							whole,
-							smoothBumps,
-							bounded,
-							SmoothTelescopingProduct.At(
-								n, space, N, a.TermAs[Fun2[Nat, Fun[Nat, Real], Real]]("λj:num. Φ(Y(j))")))),
-					"each P(j), j ≤ N, is smooth on ℝⁿ",
-					"and nonnegative",
-					"the terms Φ(Y(j))·P(j) below N add up to 1 − P(N)",
-					"and P(N) is 0 wherever some Φ(Y(m)), m < N, is 1")
-				smoothP, nonnegP, telescope, vanish := parts[0], parts[1], parts[2], parts[3]
-
-				pieces := a.Have(
-					"each ψ(i) is smooth, nonnegative, and has compact support in the member U(Y(i)) of c",
-					Statement{
-						Binders: "∀i:num.",
-						Hypotheses: []string{
-							"i < N",
-						},
-						Conclusion: "vec_smooth_on⟨n⟩({u:num → real | vec⟨n⟩(u)}, ψ(i)) ∧ " +
-							"(∀x:(num → real). &0 ≤ ψ(i, x)) ∧ " +
-							"∃u:set(num → real). u ∈ c ∧ vec_compactly_supported_in⟨n⟩(u, ψ(i))",
+			pieces := a.Have(
+				"each ψ(i) is smooth, nonnegative, and has compact support in the member U(Y(i)) of c",
+				Statement{
+					Binders: "∀i:num.",
+					Hypotheses: []string{
+						"i < N",
 					},
-					Derive(func(b *Argument) {
-						i := b.FixAs[Nat]("i")
-						below := b.Assume()
-						centre := b.VecAs[Real, DimN]("Y(i)")
-						smooth := b.Have(
-							"ψ(i) = Φ(Y(i))·P(i) is a product of smooth functions",
-							"vec_smooth_on⟨n⟩({u:num → real | vec⟨n⟩(u)}, ψ(i))",
-							psiDef.Rw(),
-							ByArith(
-								whole,
-								below,
-								smoothP.At(i),
-								smoothBumps.At(i),
-								SmoothMul.At(
-									n,
-									space,
-									b.TermAs[Fun[Fun[Nat, Real], Real]]("Φ(Y(i))"),
-									b.TermAs[Fun[Fun[Nat, Real], Real]]("λx:(num → real). P(i)(x)"))))
-						nonnegative := b.Have(
-							"ψ(i) is a product of nonnegative numbers",
-							"∀x:(num → real). &0 ≤ ψ(i, x)",
-							b.ForEach(func(x *Expr[Fun[Nat, Real]]) Action {
-								return ByArith(psiDef, below, bounded.At(i, x), nonnegP.At(i, x))
-							}))
-						vanishing := b.Have(
-							"off the closed ball of radius 2R(Y(i)) about Y(i), Φ(Y(i)) and so ψ(i) vanish",
-							Statement{
-								Binders: "∀x:(num → real).",
-								Hypotheses: []string{
-									"vec⟨n⟩(x)",
-									"x ∉ {y:num → real | vec⟨n⟩(y) ∧ ‖y - Y(i)‖_n ≤ &2 * R(Y(i))}",
-								},
-								Conclusion: "ψ(i, x) = &0",
+					Conclusion: "vec_smooth_on⟨n⟩({u:num → real | vec⟨n⟩(u)}, ψ(i)) ∧ " +
+						"(∀x:(num → real). &0 ≤ ψ(i, x)) ∧ " +
+						"∃u:set(num → real). u ∈ c ∧ vec_compactly_supported_in⟨n⟩(u, ψ(i))",
+				},
+				Derive(func(b *Argument) {
+					i := b.FixAs[Nat]("i")
+					below := b.Assume()
+					centre := b.VecAs[Real, DimN]("Y(i)")
+					smooth := b.Have(
+						"ψ(i) = Φ(Y(i))·P(i) is a product of smooth functions",
+						"vec_smooth_on⟨n⟩({u:num → real | vec⟨n⟩(u)}, ψ(i))",
+						psiDef.Rw(),
+						ByArith(
+							whole,
+							below,
+							smoothP.At(i),
+							smoothBumps.At(i),
+							SmoothMul.At(
+								n,
+								space,
+								b.TermAs[Fun[Fun[Nat, Real], Real]]("Φ(Y(i))"),
+								b.TermAs[Fun[Fun[Nat, Real], Real]]("λx:(num → real). P(i)(x)"))))
+					nonnegative := b.Have(
+						"ψ(i) is a product of nonnegative numbers",
+						"∀x:(num → real). &0 ≤ ψ(i, x)",
+						b.ForEach(func(x *Expr[Fun[Nat, Real]]) Action {
+							return ByArith(psiDef, below, bounded.At(i, x), nonnegP.At(i, x))
+						}))
+					vanishing := b.Have(
+						"off the closed ball of radius 2R(Y(i)) about Y(i), Φ(Y(i)) and so ψ(i) vanish",
+						Statement{
+							Binders: "∀x:(num → real).",
+							Hypotheses: []string{
+								"vec⟨n⟩(x)",
+								"x ∉ {y:num → real | vec⟨n⟩(y) ∧ ‖y - Y(i)‖_n ≤ &2 * R(Y(i))}",
 							},
-							b.ForEach(func(x *Expr[Fun[Nat, Real]]) Action {
-								return ByArith(psiDef, below, centres.At(i), bump.At(centre))
-							}))
-						supported := b.Have(
-							"so ψ(i) has compact support in U(Y(i)), which holds that closed ball",
-							"vec_compactly_supported_in⟨n⟩(U(Y(i)), ψ(i))",
-							Unfold(CompactlySupportedInDef),
-							Derive(func(c *Argument) {
-								c.Take(c.TermAs[Set[Fun[Nat, Real]]](
-									"{y:num → real | vec⟨n⟩(y) ∧ ‖y - Y(i)‖_n ≤ &2 * R(Y(i))}"))
-								c.Show(
-									"the closed ball is compact, and lies in U(Y(i))",
-									BySets(
-										vanishing,
-										below,
-										centres.At(i),
-										chosen.At(centre),
-										vectors.At(centre),
-										At(closedBallCompact, n, centre, c.TermAs[Real]("&2 * R(Y(i))"))))
-							}))
-						b.Show(
-							"with U(Y(i)) a member of c",
-							By(smooth, nonnegative, supported, below, centres.At(i), chosen.At(centre)))
-					}))
-				atMostOne := a.Have(
-					"the sum is 1 less a nonnegative product, so at most 1",
-					"∀x:(num → real). Σ_{i<N} ψ(i, x) ≤ &1",
-					a.ForEach(func(x *Expr[Fun[Nat, Real]]) Action {
-						return ByArith(psiDef, telescope.At(x), nonnegP.At(N, x))
-					}))
-				onK := a.Have(
-					"at a point x of K some factor 1 − Φ(Y(j), x) is 0, so the sum is 1",
-					"∀x:(num → real). x ∈ K ⇒ Σ_{i<N} ψ(i, x) = &1",
-					Derive(func(b *Argument) {
-						x := b.VecFixAs[Real, DimN]("x")
-						inK := b.Assume()
-						j, near := b.UnpackAs[Nat](GroupPremises(inK, covered.At(x)), "j")
-						centre := b.VecAs[Real, DimN]("Y(j)")
-						top := b.Have(
-							"x lies within R(Y(j)) of Y(j), where Φ(Y(j)) is 1",
-							"Φ(Y(j), x) = &1",
-							ByArith(
-								near,
-								centres.At(j),
-								bump.At(centre),
-								euclidean.DistSym.At(centre, x),
-								euclidean.VecDistDef.At(x, centre)))
-						b.Show(
-							"so P(N) is 0, and the sum is 1",
-							ByArith(psiDef, telescope.At(x), vanish.At(j, x), top, near))
-					}))
-				a.Take(N)
-				a.Take(psi)
-				a.Show(
-					"so N and ψ are a smooth partition of unity on K subordinate to c",
-					By(pieces, atMostOne, onK))
-			})
+							Conclusion: "ψ(i, x) = &0",
+						},
+						b.ForEach(func(x *Expr[Fun[Nat, Real]]) Action {
+							return ByArith(psiDef, below, centres.At(i), bump.At(centre))
+						}))
+					centreVec := b.Have(
+						"the centre Y(i) is an n-vector, a point of K",
+						"vec⟨n⟩(Y(i))",
+						By(vectors.At(centre), centres.At(i), below))
+					supported := b.Have(
+						"so ψ(i) has compact support in U(Y(i)), which holds that closed ball",
+						"vec_compactly_supported_in⟨n⟩(U(Y(i)), ψ(i))",
+						Unfold(CompactlySupportedInDef),
+						Derive(func(c *Argument) {
+							c.Take(c.TermAs[Set[Fun[Nat, Real]]](
+								"{y:num → real | vec⟨n⟩(y) ∧ ‖y - Y(i)‖_n ≤ &2 * R(Y(i))}"))
+							c.Show(
+								"the closed ball is compact, and lies in U(Y(i))",
+								BySets(
+									vanishing,
+									below,
+									centres.At(i),
+									chosen.At(centre),
+									euclidean_topology.ClosedBallCompact.At(
+										proof.Inhabit(centre, centreVec), c.TermAs[Real]("&2 * R(Y(i))"))))
+						}))
+					b.Show(
+						"with U(Y(i)) a member of c",
+						By(smooth, nonnegative, supported, below, centres.At(i), chosen.At(centre)))
+				}))
+			atMostOne := a.Have(
+				"the sum is 1 less a nonnegative product, so at most 1",
+				"∀x:(num → real). Σ_{i<N} ψ(i, x) ≤ &1",
+				a.ForEach(func(x *Expr[Fun[Nat, Real]]) Action {
+					return ByArith(psiDef, telescope.At(x), nonnegP.At(N, x))
+				}))
+			onK := a.Have(
+				"at a point x of K some factor 1 − Φ(Y(j), x) is 0, so the sum is 1",
+				"∀x:(num → real). x ∈ K ⇒ Σ_{i<N} ψ(i, x) = &1",
+				Derive(func(b *Argument) {
+					x := b.VecFixAs[Real, DimN]("x")
+					inK := b.Assume()
+					j, near := b.UnpackAs[Nat](GroupPremises(inK, covered.At(x)), "j")
+					centre := b.VecAs[Real, DimN]("Y(j)")
+					top := b.Have(
+						"x lies within R(Y(j)) of Y(j), where Φ(Y(j)) is 1",
+						"Φ(Y(j), x) = &1",
+						ByArith(
+							near,
+							centres.At(j),
+							bump.At(centre),
+							euclidean.DistSym.At(centre, x),
+							euclidean.VecDistDef.At(x, centre)))
+					b.Show(
+						"so P(N) is 0, and the sum is 1",
+						ByArith(psiDef, telescope.At(x), vanish.At(j, x), top, near))
+				}))
+			a.Take(N)
+			a.Take(psi)
+			a.Show(
+				"so N and ψ are a smooth partition of unity on K subordinate to c",
+				By(pieces, atMostOne, onK))
 		}),
 })}
 

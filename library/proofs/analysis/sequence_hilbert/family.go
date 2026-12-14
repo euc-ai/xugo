@@ -7,6 +7,7 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/analysis/hilbert_space"
 	_ "github.com/euc-ai/xugo/library/proofs/complex/complex_abs"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
+	_ "github.com/euc-ai/xugo/library/proofs/complex/unordered_sum"
 	_ "github.com/euc-ai/xugo/library/proofs/iterate/real/real_sum"
 	_ "github.com/euc-ai/xugo/library/proofs/real/real_sup_inf"
 	_ "github.com/euc-ai/xugo/library/proofs/sets/functions"

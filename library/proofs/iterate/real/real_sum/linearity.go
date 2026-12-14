@@ -22,6 +22,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/real/tower/real_construction"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
+	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_product"
 	"github.com/euc-ai/xugo/library/registry"
@@ -37,7 +38,10 @@ import (
 // has to argue a sum away argues it down to one of these two. And a
 // term that is not heard is not summed either: the index set may be
 // cut down to the points where the summand is heard at no cost, which
-// is how every member that assumes nothing finite begins.
+// is how every member that assumes nothing finite begins. The last
+// member silences a sum by cancellation instead: a map that undoes
+// itself and pairs each heard term with its negative leaves the sum
+// equal to its own negative.
 
 // Heard — a sum hears only the points where its summand is not zero:
 // restricting the index set to them changes nothing. This is the fold's
@@ -92,6 +96,52 @@ var Zero = zeroThm{family.Add(registry.ProofEntry{
 		func(a *Argument) {
 			a.Do(By(EqZero))
 		}),
+})}
+
+// SumInvolutionCancels — a real sum vanishes when a map g, defined on the
+// terms that do not vanish, sends each of them to a term of the sum with the
+// opposite value and undoes itself there. On the support t of the summand g
+// is a bijection of t onto itself, so reindexing the sum over t by g changes
+// nothing while it turns every term into its negative: the sum over t is its
+// own negative, and it is the whole sum.
+var SumInvolutionCancels = sumInvolutionCancelsThm{family.Add(registry.ProofEntry{
+	Name: "SumInvolutionCancels",
+	Key:  "prop_e1a33f62df0937c1",
+	Build: family.Theorem(Statement{
+		Binders:    "∀s:set(A). ∀g:(A → A). ∀f:(A → real).",
+		Hypotheses: []string{"∀x:A. x ∈ s ∧ f(x) ≠ &0 ⇒ g(x) ∈ s ∧ g(g(x)) = x ∧ f(g(x)) = -f(x)"},
+		Conclusion: "Σ_{x∈s} f(x) = &0",
+	}, func(a *Argument, s *Expr[Set[A]], g *Arrow[A, A], f *Arrow[A, Real], paired Fact) {
+		t, support := a.LetAs[Set[A]]("t", "{x:A | x ∈ s ∧ f(x) ≠ &0}")
+		onto := a.Have(
+			"g maps the support t onto itself: it keeps a term away from zero, and undoes itself",
+			"image(g, t) = t",
+			BySets(paired, support, real_ring.NegEqZero))
+		oneToOne := a.Have(
+			"and one to one, since g undoes itself on t",
+			"injective_on(t, g)",
+			BySets(paired, support, functions.InjectiveOnDef))
+		reversed := a.Have(
+			"on t, g turns each term into its negative",
+			"∀x:A. x ∈ t ⇒ f(g(x)) = -f(x)",
+			BySets(paired, support))
+		reindexed := a.Have(
+			"reindexing the sum over t by the bijection g changes nothing",
+			"Σ_{x∈t} f(g(x)) = Σ_{x∈t} f(x)",
+			By(onto, oneToOne, Image.At(t, g, f), functions.ComposeApply))
+		negated := a.Have(
+			"while it negates every term",
+			"Σ_{x∈t} f(g(x)) = -Σ_{x∈t} f(x)",
+			By(
+				Normalized,
+				reversed,
+				Congruence.At(
+					t, a.TermAs[Fun[A, Real]]("λx:A. f(g(x))"), a.TermAs[Fun[A, Real]]("λx:A. -f(x)")),
+				Neg.At(f, t)))
+		a.Show(
+			"so the sum over t, which is the whole sum, equals its own negative",
+			ByArith(support, reindexed, negated, Heard.At(s, f)))
+	}),
 })}
 
 // ---------------------------------------------------------------------------

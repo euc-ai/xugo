@@ -178,6 +178,37 @@ func (th exteriorBelowDefThm) At(r, a, i Typed[Nat]) Fact {
 	return At(th.entry, r, a, i)
 }
 
+type exteriorOrthogonalThm struct{ entry *registry.ProofEntry }
+
+func (th exteriorOrthogonalThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th exteriorOrthogonalThm) DepName() string { return th.entry.Name }
+
+func (th exteriorOrthogonalThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th exteriorOrthogonalThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th exteriorOrthogonalThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n Typed[Nat], O Typed[Fun2[Nat, Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(R, n, O)
+}
+
+type exteriorOrthogonalReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th exteriorOrthogonalReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th exteriorOrthogonalThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) exteriorOrthogonalReading[Car0] {
+	return exteriorOrthogonalReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th exteriorOrthogonalReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], O Typed[Fun2[Nat, Nat, Type0]]) Fact {
+	return th.fact.At(n, O)
+}
+
 type exteriorPowerIdentityThm struct{ entry *registry.ProofEntry }
 
 func (th exteriorPowerIdentityThm) Entry() *registry.ProofEntry { return th.entry }

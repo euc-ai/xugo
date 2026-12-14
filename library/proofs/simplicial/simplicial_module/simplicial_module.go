@@ -978,44 +978,6 @@ var SimplicialModuleMapChainMap = simplicialModuleMapChainMapThm{family.Add(regi
 			"faces to the alternating sum of their images (HomSum, HomSmul)"),
 })}
 
-// SimplicialModuleHomotopyChainHomotopy — a linear simplicial homotopy H
-// from F to G gives the chain homotopy Σ_{j ≤ n} (−1)^j H(n, j) between
-// the chain maps F and G of the face complexes.
-var SimplicialModuleHomotopyChainHomotopy = simplicialModuleHomotopyChainHomotopyThm{family.Add(registry.ProofEntry{
-	Name: "SimplicialModuleHomotopyChainHomotopy",
-	Key:  "prop_cce2ec8a135858de",
-	Reading: "Only the face identities of H are read; its " +
-		"degeneracy identities play no role in the chain homotopy.",
-	Deps: []registry.EntryLike{
-		SimplicialModuleHomotopy,
-		simplicial_homotopy.SimplicialHomotopy,
-		FaceComplexDef,
-		FaceBoundaryDef,
-		chain_complex.ChainHomotopyDef,
-		chain_complex.ComplexModuleDef,
-		module_homomorphism.HomSum,
-		module_homomorphism.HomSmul,
-		finite_sum.ModuleSumCross,
-		finite_sum.ModuleSumDisjointUnion,
-		finite_sum.ModuleSumImage,
-		group.AlternatingSignDef,
-	},
-	Build: family.Card(
-		SimplicialModuleHomotopy.Statement(
-			"chain_homotopy(R, "+
-				"    face_complex(R, V, M), "+
-				"    face_complex(R, W, N), "+
-				"    F, "+
-				"    G, "+
-				"    λn:num. λx:B. "+
-				"        module_sum(W.add, W.zero, 0 .. n, λj:num. W.smul(alternating_sign(j), H(n, j, x))))"),
-		"the homotopy is linear (HomSum, HomSmul). In ∂h + h∂ on M(n + 1) the terms d_i h_j "+
-			"with i = j and i = j + 1 telescope through d_{j+1} h_{j+1} = d_{j+1} h_j to d_0 h_0 − "+
-			"d_{n+2} h_{n+1} = F − G, and those with i < j and with i > j + 1 cancel the terms of "+
-			"h∂ by d_i h_j = h_{j−1} d_i and d_i h_j = h_j d_{i−1}, the signs opposite; in degree "+
-			"0, d_0 h_0 − d_1 h_0 = F − G (May, Simplicial Objects in Algebraic Topology, §5)"),
-})}
-
 // SimplicialModuleHomotopyEquivalenceChain — linear simplicial maps F and
 // G whose composites are joined to the identities by linear simplicial
 // homotopies are a chain homotopy equivalence of the face complexes.

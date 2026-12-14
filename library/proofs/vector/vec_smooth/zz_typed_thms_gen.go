@@ -3,7 +3,7 @@
 // Typed theorem wrappers. See engine/xugo-engine.md, "The generated wrappers".
 // Regenerate with go generate ./library/proofs.
 
-// Package vec_smooth — smooth functions on open sets of ℝⁿ: the partial derivative as a function, the classes Cᵏ, smooth maps, the Jacobian, diffeomorphisms and the inverse function theorem, local Lipschitz bounds, ordered partials and their Taylor estimate, bump functions and partitions of unity.
+// Package vec_smooth — smooth functions on open sets of ℝⁿ: the partial derivative as a function, the classes Cᵏ, smooth maps, the Jacobian, diffeomorphisms and the inverse function theorem, local Lipschitz bounds, ordered partials and their Taylor estimate, bump functions and partitions of unity, integrals in a parameter and Hadamard's lemma, smooth matrix families.
 package vec_smooth
 
 import (
@@ -570,6 +570,18 @@ func (th jacobianChainReading) At[DimN, DimM, DimK DimPhantom](V Typed[Set[Fun[N
 	return th.fact.At(proof.SameDimension(f.Source()), proof.SameDimension(f.Target(), h.Source()), proof.SameDimension(h.Target()), V, f, h)
 }
 
+type jacobianConvexLocalThm struct{ entry *registry.ProofEntry }
+
+func (th jacobianConvexLocalThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th jacobianConvexLocalThm) DepName() string { return th.entry.Name }
+
+func (th jacobianConvexLocalThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th jacobianConvexLocalThm) At[DimN, DimM DimPhantom](U, C Typed[Set[Fun[Nat, Real]]], f, g *VecFun[Real, DimN, DimM], x *Vec[Real, DimN], u, v *Inhabited[Real, DimN]) proof.PremiseGroup {
+	return GroupPremises(u, v, At(th.entry, proof.SameDimension(f.Source(), g.Source(), x.Dim(), u.Dim(), v.Dim()), proof.SameDimension(f.Target(), g.Target()), U, C, f, g, x, u, v))
+}
+
 type jacobianDerivativeThm struct{ entry *registry.ProofEntry }
 
 func (th jacobianDerivativeThm) Entry() *registry.ProofEntry { return th.entry }
@@ -674,6 +686,42 @@ func (th jacobianMatrixOverThm) At[DimN DimPhantom](f *VecFun[Real, DimN, DimN],
 	return At(th.entry, proof.SameDimension(f.Source(), f.Target(), x.Dim()), f, x)
 }
 
+type jacobianOpenLocalThm struct{ entry *registry.ProofEntry }
+
+func (th jacobianOpenLocalThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th jacobianOpenLocalThm) DepName() string { return th.entry.Name }
+
+func (th jacobianOpenLocalThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th jacobianOpenLocalThm) At[DimN, DimM DimPhantom](U Typed[Set[Fun[Nat, Real]]], f, g *VecFun[Real, DimN, DimM], x *Vec[Real, DimN]) Fact {
+	return At(th.entry, proof.SameDimension(f.Source(), g.Source(), x.Dim()), proof.SameDimension(f.Target(), g.Target()), U, f, g, x)
+}
+
+type jacobianOpenLocalReading struct{ fact Fact }
+
+func (th jacobianOpenLocalReading) AsFact() Fact { return th.fact }
+
+func (th jacobianOpenLocalThm) Read(instance any) jacobianOpenLocalReading {
+	return jacobianOpenLocalReading{fact: Read(th.entry, instance)}
+}
+
+func (th jacobianOpenLocalReading) At[DimN, DimM DimPhantom](f, g *VecFun[Real, DimN, DimM]) Fact {
+	return th.fact.At(proof.SameDimension(f.Source(), g.Source()), proof.SameDimension(f.Target(), g.Target()), f, g)
+}
+
+type linearCoordinatePartialThm struct{ entry *registry.ProofEntry }
+
+func (th linearCoordinatePartialThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th linearCoordinatePartialThm) DepName() string { return th.entry.Name }
+
+func (th linearCoordinatePartialThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th linearCoordinatePartialThm) At(L Typed[Fun2[Fun[Nat, Real], Nat, Real]], i, j Typed[Nat], c Typed[Fun[Nat, Real]]) Fact {
+	return At(th.entry, L, i, j, c)
+}
+
 type linearSmoothMapThm struct{ entry *registry.ProofEntry }
 
 func (th linearSmoothMapThm) Entry() *registry.ProofEntry { return th.entry }
@@ -744,6 +792,18 @@ func (th orderedPartialTowerThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th orderedPartialTowerThm) At(n Typed[Nat], U Typed[Set[Fun[Nat, Real]]], g Typed[Fun[Fun[Nat, Real], Real]]) Fact {
 	return At(th.entry, n, U, g)
+}
+
+type parameterIntegralContinuousThm struct{ entry *registry.ProofEntry }
+
+func (th parameterIntegralContinuousThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th parameterIntegralContinuousThm) DepName() string { return th.entry.Name }
+
+func (th parameterIntegralContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th parameterIntegralContinuousThm) At(n Typed[Nat], U, W Typed[Set[Fun[Nat, Real]]], H Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+	return At(th.entry, n, U, W, H)
 }
 
 type partialDerivativeAddThm struct{ entry *registry.ProofEntry }
@@ -818,6 +878,18 @@ func (th partialDerivativeComposeRealReading) At(F Typed[Fun[Real, Real]], l Typ
 	return th.fact.At(F, l)
 }
 
+type partialDerivativeConstThm struct{ entry *registry.ProofEntry }
+
+func (th partialDerivativeConstThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th partialDerivativeConstThm) DepName() string { return th.entry.Name }
+
+func (th partialDerivativeConstThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th partialDerivativeConstThm) At(j Typed[Nat], c Typed[Fun[Nat, Real]], k Typed[Real]) Fact {
+	return At(th.entry, j, c, k)
+}
+
 type partialDerivativeDefThm struct{ entry *registry.ProofEntry }
 
 func (th partialDerivativeDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -832,6 +904,18 @@ func (th partialDerivativeDefThm) DefinedConstant() core.ConstTermMeta {
 
 func (th partialDerivativeDefThm) At(f Typed[Fun[Fun[Nat, Real], Real]], j Typed[Nat], c Typed[Fun[Nat, Real]]) Fact {
 	return At(th.entry, f, j, c)
+}
+
+type partialDerivativeDeterminantThm struct{ entry *registry.ProofEntry }
+
+func (th partialDerivativeDeterminantThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th partialDerivativeDeterminantThm) DepName() string { return th.entry.Name }
+
+func (th partialDerivativeDeterminantThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th partialDerivativeDeterminantThm) At(k, r Typed[Nat], N Typed[Fun3[Fun[Nat, Real], Nat, Nat, Real]], D Typed[Fun2[Nat, Nat, Real]], x Typed[Fun[Nat, Real]]) Fact {
+	return At(th.entry, k, r, N, D, x)
 }
 
 type partialDerivativeLocalThm struct{ entry *registry.ProofEntry }
@@ -868,6 +952,106 @@ func (th partialDerivativeMulThm) Read(instance any) partialDerivativeMulReading
 
 func (th partialDerivativeMulReading) At(g Typed[Fun[Fun[Nat, Real], Real]], b Typed[Real]) Fact {
 	return th.fact.At(g, b)
+}
+
+type partialDerivativeOpenLocalThm struct{ entry *registry.ProofEntry }
+
+func (th partialDerivativeOpenLocalThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th partialDerivativeOpenLocalThm) DepName() string { return th.entry.Name }
+
+func (th partialDerivativeOpenLocalThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th partialDerivativeOpenLocalThm) At(n Typed[Nat], U Typed[Set[Fun[Nat, Real]]], g, h Typed[Fun[Fun[Nat, Real], Real]], j Typed[Nat], x Typed[Fun[Nat, Real]]) Fact {
+	return At(th.entry, n, U, g, h, j, x)
+}
+
+type partialDerivativeOpenLocalReading struct{ fact Fact }
+
+func (th partialDerivativeOpenLocalReading) AsFact() Fact { return th.fact }
+
+func (th partialDerivativeOpenLocalThm) Read(instance any) partialDerivativeOpenLocalReading {
+	return partialDerivativeOpenLocalReading{fact: Read(th.entry, instance)}
+}
+
+func (th partialDerivativeOpenLocalReading) At(U Typed[Set[Fun[Nat, Real]]], g, h Typed[Fun[Fun[Nat, Real], Real]], x Typed[Fun[Nat, Real]]) Fact {
+	return th.fact.At(U, g, h, x)
+}
+
+type partialDerivativeProductThm struct{ entry *registry.ProofEntry }
+
+func (th partialDerivativeProductThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th partialDerivativeProductThm) DepName() string { return th.entry.Name }
+
+func (th partialDerivativeProductThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th partialDerivativeProductThm) At(N Typed[Nat], h Typed[Fun2[Nat, Fun[Nat, Real], Real]], D Typed[Fun[Nat, Real]], j Typed[Nat], c Typed[Fun[Nat, Real]]) Fact {
+	return At(th.entry, N, h, D, j, c)
+}
+
+type partialDerivativeScaleThm struct{ entry *registry.ProofEntry }
+
+func (th partialDerivativeScaleThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th partialDerivativeScaleThm) DepName() string { return th.entry.Name }
+
+func (th partialDerivativeScaleThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th partialDerivativeScaleThm) At(g Typed[Fun[Fun[Nat, Real], Real]], j Typed[Nat], c Typed[Fun[Nat, Real]], k, d Typed[Real]) Fact {
+	return At(th.entry, g, j, c, k, d)
+}
+
+type partialDerivativeScaleReading struct{ fact Fact }
+
+func (th partialDerivativeScaleReading) AsFact() Fact { return th.fact }
+
+func (th partialDerivativeScaleThm) Read(instance any) partialDerivativeScaleReading {
+	return partialDerivativeScaleReading{fact: Read(th.entry, instance)}
+}
+
+func (th partialDerivativeScaleReading) At(k Typed[Real]) Fact {
+	return th.fact.At(k)
+}
+
+type partialDerivativeSetSumThm struct{ entry *registry.ProofEntry }
+
+func (th partialDerivativeSetSumThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th partialDerivativeSetSumThm) DepName() string { return th.entry.Name }
+
+func (th partialDerivativeSetSumThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th partialDerivativeSetSumThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th partialDerivativeSetSumThm) At[Type0 TypePhantom](s Typed[Set[Type0]], h Typed[Fun2[Type0, Fun[Nat, Real], Real]], D Typed[Fun[Type0, Real]], j Typed[Nat], c Typed[Fun[Nat, Real]]) Fact {
+	return th.Inst[Type0]().At(s, h, D, j, c)
+}
+
+type partialDerivativeSetSumReading struct{ fact Fact }
+
+func (th partialDerivativeSetSumReading) AsFact() Fact { return th.fact }
+
+func (th partialDerivativeSetSumThm) Read(instance any) partialDerivativeSetSumReading {
+	return partialDerivativeSetSumReading{fact: Read(th.entry, instance)}
+}
+
+func (th partialDerivativeSetSumReading) At[Type0 TypePhantom](h Typed[Fun2[Type0, Fun[Nat, Real], Real]], D Typed[Fun[Type0, Real]], j Typed[Nat], c Typed[Fun[Nat, Real]]) Fact {
+	return th.fact.At(h, D, j, c)
+}
+
+type partialDerivativeSumThm struct{ entry *registry.ProofEntry }
+
+func (th partialDerivativeSumThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th partialDerivativeSumThm) DepName() string { return th.entry.Name }
+
+func (th partialDerivativeSumThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th partialDerivativeSumThm) At(N Typed[Nat], h Typed[Fun2[Nat, Fun[Nat, Real], Real]], D Typed[Fun[Nat, Real]], j Typed[Nat], c Typed[Fun[Nat, Real]]) Fact {
+	return At(th.entry, N, h, D, j, c)
 }
 
 type partialDerivativeSymmetricThm struct{ entry *registry.ProofEntry }
@@ -972,6 +1156,30 @@ func (th scalarDerivativeAlongLineThm) AsFact() Fact { return proof.NamedFact(th
 
 func (th scalarDerivativeAlongLineThm) At[DimN DimPhantom](U Typed[Set[Fun[Nat, Real]]], g Typed[Fun[Fun[Nat, Real], Real]], x, w *Inhabited[Real, DimN], t Typed[Real]) proof.PremiseGroup {
 	return GroupPremises(x, w, At(th.entry, proof.SameDimension(x.Dim(), w.Dim()), U, g, x, w, t))
+}
+
+type sliceHasIntegralThm struct{ entry *registry.ProofEntry }
+
+func (th sliceHasIntegralThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th sliceHasIntegralThm) DepName() string { return th.entry.Name }
+
+func (th sliceHasIntegralThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th sliceHasIntegralThm) At(n Typed[Nat], U, W Typed[Set[Fun[Nat, Real]]], G Typed[Fun[Fun[Nat, Real], Real]], y Typed[Fun[Nat, Real]]) Fact {
+	return At(th.entry, n, U, W, G, y)
+}
+
+type sliceHasIntegralReading struct{ fact Fact }
+
+func (th sliceHasIntegralReading) AsFact() Fact { return th.fact }
+
+func (th sliceHasIntegralThm) Read(instance any) sliceHasIntegralReading {
+	return sliceHasIntegralReading{fact: Read(th.entry, instance)}
+}
+
+func (th sliceHasIntegralReading) At(n Typed[Nat], W Typed[Set[Fun[Nat, Real]]], G Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+	return th.fact.At(n, W, G)
 }
 
 type smoothAddThm struct{ entry *registry.ProofEntry }
@@ -1106,6 +1314,18 @@ func (th smoothCoordinateThm) At(n Typed[Nat], U Typed[Set[Fun[Nat, Real]]], i T
 	return At(th.entry, n, U, i)
 }
 
+type smoothCoordinateBlockThm struct{ entry *registry.ProofEntry }
+
+func (th smoothCoordinateBlockThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th smoothCoordinateBlockThm) DepName() string { return th.entry.Name }
+
+func (th smoothCoordinateBlockThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th smoothCoordinateBlockThm) At(n, k, m Typed[Nat], U Typed[Set[Fun[Nat, Real]]]) Fact {
+	return At(th.entry, n, k, m, U)
+}
+
 type smoothDeterminantThm struct{ entry *registry.ProofEntry }
 
 func (th smoothDeterminantThm) Entry() *registry.ProofEntry { return th.entry }
@@ -1190,6 +1410,42 @@ func (th smoothMapComposeReading) At[DimM, DimK DimPhantom](V Typed[Set[Fun[Nat,
 	return th.fact.At(proof.SameDimension(h.Target()), V, h)
 }
 
+type smoothMapConcatThm struct{ entry *registry.ProofEntry }
+
+func (th smoothMapConcatThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th smoothMapConcatThm) DepName() string { return th.entry.Name }
+
+func (th smoothMapConcatThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th smoothMapConcatThm) At[DimK, DimM, DimN DimPhantom](U Typed[Set[Fun[Nat, Real]]], F *VecFun[Real, DimK, DimM], G *VecFun[Real, DimK, DimN]) Fact {
+	return At(th.entry, proof.SameDimension(F.Source(), G.Source()), proof.SameDimension(F.Target()), proof.SameDimension(G.Target()), U, F, G)
+}
+
+type smoothMapConcatReading struct{ fact Fact }
+
+func (th smoothMapConcatReading) AsFact() Fact { return th.fact }
+
+func (th smoothMapConcatThm) Read(instance any) smoothMapConcatReading {
+	return smoothMapConcatReading{fact: Read(th.entry, instance)}
+}
+
+func (th smoothMapConcatReading) At[DimK, DimN DimPhantom](G *VecFun[Real, DimK, DimN]) Fact {
+	return th.fact.At(proof.SameDimension(G.Target()), G)
+}
+
+type smoothMapContinuousThm struct{ entry *registry.ProofEntry }
+
+func (th smoothMapContinuousThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th smoothMapContinuousThm) DepName() string { return th.entry.Name }
+
+func (th smoothMapContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th smoothMapContinuousThm) At[DimM, DimN DimPhantom](F *VecFun[Real, DimM, DimN]) Fact {
+	return At(th.entry, proof.SameDimension(F.Source()), proof.SameDimension(F.Target()), F)
+}
+
 type smoothMapOnDefThm struct{ entry *registry.ProofEntry }
 
 func (th smoothMapOnDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -1240,6 +1496,30 @@ func (th smoothMulThm) Read(instance any) smoothMulReading {
 
 func (th smoothMulReading) At(h Typed[Fun[Fun[Nat, Real], Real]]) Fact {
 	return th.fact.At(h)
+}
+
+type smoothOnContinuousThm struct{ entry *registry.ProofEntry }
+
+func (th smoothOnContinuousThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th smoothOnContinuousThm) DepName() string { return th.entry.Name }
+
+func (th smoothOnContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th smoothOnContinuousThm) At(n Typed[Nat], U Typed[Set[Fun[Nat, Real]]], g Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+	return At(th.entry, n, U, g)
+}
+
+type smoothOnContinuousReading struct{ fact Fact }
+
+func (th smoothOnContinuousReading) AsFact() Fact { return th.fact }
+
+func (th smoothOnContinuousReading) InstanceOf(proof.AnyStructure, on.Any) {}
+
+func (th smoothOnContinuousReading) InstanceOf2(proof.AnyStructure, on.Any, on.Any) {}
+
+func (th smoothOnContinuousThm) Read(instance any) smoothOnContinuousReading {
+	return smoothOnContinuousReading{fact: Read(th.entry, instance)}
 }
 
 type smoothOnDefThm struct{ entry *registry.ProofEntry }
@@ -1360,6 +1640,34 @@ func (th smoothReciprocalReading) AsFact() Fact { return th.fact }
 
 func (th smoothReciprocalThm) Read(instance any) smoothReciprocalReading {
 	return smoothReciprocalReading{fact: Read(th.entry, instance)}
+}
+
+type smoothSetSumThm struct{ entry *registry.ProofEntry }
+
+func (th smoothSetSumThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th smoothSetSumThm) DepName() string { return th.entry.Name }
+
+func (th smoothSetSumThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th smoothSetSumThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th smoothSetSumThm) At[Type0 TypePhantom](n Typed[Nat], U Typed[Set[Fun[Nat, Real]]], s Typed[Set[Type0]], h Typed[Fun2[Type0, Fun[Nat, Real], Real]]) Fact {
+	return th.Inst[Type0]().At(n, U, s, h)
+}
+
+type smoothSetSumReading struct{ fact Fact }
+
+func (th smoothSetSumReading) AsFact() Fact { return th.fact }
+
+func (th smoothSetSumThm) Read(instance any) smoothSetSumReading {
+	return smoothSetSumReading{fact: Read(th.entry, instance)}
+}
+
+func (th smoothSetSumReading) At[Type0 TypePhantom](n Typed[Nat], U Typed[Set[Fun[Nat, Real]]], h Typed[Fun2[Type0, Fun[Nat, Real], Real]]) Fact {
+	return th.fact.At(n, U, h)
 }
 
 type smoothSqrtThm struct{ entry *registry.ProofEntry }
@@ -1490,6 +1798,30 @@ func (th smoothlyContractibleDefThm) At(n Typed[Nat], O Typed[Set[Fun[Nat, Real]
 	return At(th.entry, n, O)
 }
 
+type timeLineDerivativeThm struct{ entry *registry.ProofEntry }
+
+func (th timeLineDerivativeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th timeLineDerivativeThm) DepName() string { return th.entry.Name }
+
+func (th timeLineDerivativeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th timeLineDerivativeThm) At(n Typed[Nat], W Typed[Set[Fun[Nat, Real]]], G Typed[Fun[Fun[Nat, Real], Real]], x Typed[Fun[Nat, Real]], t Typed[Real]) Fact {
+	return At(th.entry, n, W, G, x, t)
+}
+
+type timeLineNewtonLeibnizThm struct{ entry *registry.ProofEntry }
+
+func (th timeLineNewtonLeibnizThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th timeLineNewtonLeibnizThm) DepName() string { return th.entry.Name }
+
+func (th timeLineNewtonLeibnizThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th timeLineNewtonLeibnizThm) At[DimN DimPhantom](W Typed[Set[Fun[Nat, Real]]], G Typed[Fun[Fun[Nat, Real], Real]], x *Inhabited[Real, DimN]) proof.PremiseGroup {
+	return GroupPremises(x, At(th.entry, proof.SameDimension(x.Dim()), W, G, x))
+}
+
 type vecSmoothMapClassOneThm struct{ entry *registry.ProofEntry }
 
 func (th vecSmoothMapClassOneThm) Entry() *registry.ProofEntry { return th.entry }
@@ -1532,6 +1864,30 @@ func (th vecSmoothMapCongruenceThm) Read(instance any) vecSmoothMapCongruenceRea
 
 func (th vecSmoothMapCongruenceReading) At[DimN, DimM DimPhantom](g *VecFun[Real, DimN, DimM]) Fact {
 	return th.fact.At(g)
+}
+
+type vecSmoothMapContinuousThm struct{ entry *registry.ProofEntry }
+
+func (th vecSmoothMapContinuousThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th vecSmoothMapContinuousThm) DepName() string { return th.entry.Name }
+
+func (th vecSmoothMapContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th vecSmoothMapContinuousThm) At[DimN, DimM DimPhantom](U Typed[Set[Fun[Nat, Real]]], F *VecFun[Real, DimN, DimM]) Fact {
+	return At(th.entry, proof.SameDimension(F.Source()), proof.SameDimension(F.Target()), U, F)
+}
+
+type vecSmoothMapContinuousReading struct{ fact Fact }
+
+func (th vecSmoothMapContinuousReading) AsFact() Fact { return th.fact }
+
+func (th vecSmoothMapContinuousReading) InstanceOf(proof.AnyStructure, on.Any) {}
+
+func (th vecSmoothMapContinuousReading) InstanceOf2(proof.AnyStructure, on.Any, on.Any) {}
+
+func (th vecSmoothMapContinuousThm) Read(instance any) vecSmoothMapContinuousReading {
+	return vecSmoothMapContinuousReading{fact: Read(th.entry, instance)}
 }
 
 type vecSmoothMapLocalThm struct{ entry *registry.ProofEntry }

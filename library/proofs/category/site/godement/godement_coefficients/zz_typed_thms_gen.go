@@ -29,19 +29,21 @@ type (
 	RingOps[X TypePhantom]        = module_record.RingOps[X]
 )
 
-// H, I, M and Z are the statement letters this family's statements bind
+// H, I, M, N and Z are the statement letters this family's statements bind
 // beyond the shared A–E: each the phantom of the HOL type variable of
 // its name, declared here for every proof file of the family.
 type (
 	H struct{}
 	I struct{}
 	M struct{}
+	N struct{}
 	Z struct{}
 )
 
 func (H) Reify() HolType { return MakeVarType("H") }
 func (I) Reify() HolType { return MakeVarType("I") }
 func (M) Reify() HolType { return MakeVarType("M") }
+func (N) Reify() HolType { return MakeVarType("N") }
 func (Z) Reify() HolType { return MakeVarType("Z") }
 
 type godementClassCoefficientSquareThm struct{ entry *registry.ProofEntry }
@@ -157,6 +159,34 @@ func (th godementCoefficientCompositionThm) Read(instance any) godementCoefficie
 
 func (th godementCoefficientCompositionReading) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6, Type7 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], G Typed[Fun[Type1, ModuleOps[Type0, Type6]]], res_ Typed[Fun2[Type2, Type6, Type6]], φ Typed[Fun2[Type1, Type5, Type6]], L Typed[Fun[Type1, ModuleOps[Type0, Type7]]], v Typed[Fun2[Type2, Type7, Type7]], ψ Typed[Fun2[Type1, Type6, Type7]], U *Member[Type1, on.Any], n Typed[Nat], γ Typed[Fun2[Nat, Fun[Prod[Nat, Fun[Nat, Prod[Type3, Type4]]], Prod[Type1, Prod[Type4, Type5]]], Bool]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(R, X, P, a, F, res, G, res_, φ, L, v, ψ, U, n, γ), U)
+}
+
+type godementCoefficientCycleMapThm struct{ entry *registry.ProofEntry }
+
+func (th godementCoefficientCycleMapThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th godementCoefficientCycleMapThm) DepName() string { return th.entry.Name }
+
+func (th godementCoefficientCycleMapThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th godementCoefficientCycleMapThm) Inst(bindB, bindA, bindM, bindI, bindZ, bindD, bindE TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD, bindE)
+}
+
+func (th godementCoefficientCycleMapThm) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], G Typed[Fun[Type1, ModuleOps[Type0, Type6]]], res_ Typed[Fun2[Type2, Type6, Type6]], φ Typed[Fun2[Type1, Type5, Type6]], n Typed[Nat]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5](), TypeBinder.BindE[Type6]()).At(R, C, J, X, P, a, F, res, G, res_, φ, n)
+}
+
+type godementCoefficientCycleMapReading struct{ fact Fact }
+
+func (th godementCoefficientCycleMapReading) AsFact() Fact { return th.fact }
+
+func (th godementCoefficientCycleMapThm) Read(instance any) godementCoefficientCycleMapReading {
+	return godementCoefficientCycleMapReading{fact: Read(th.entry, instance)}
+}
+
+func (th godementCoefficientCycleMapReading) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], G Typed[Fun[Type1, ModuleOps[Type0, Type6]]], res_ Typed[Fun2[Type2, Type6, Type6]], φ Typed[Fun2[Type1, Type5, Type6]], n Typed[Nat]) Fact {
+	return th.fact.At(R, X, P, a, F, res, G, res_, φ, n)
 }
 
 type godementCoefficientIsomorphismThm struct{ entry *registry.ProofEntry }
@@ -287,6 +317,62 @@ func (th godementCoefficientResolutionReading) At[Type0, Type1, Type2, Type3, Ty
 	return th.fact.At(R, X, P, a, F, res, G, res_, φ, n)
 }
 
+type godementCoefficientRestrictionThm struct{ entry *registry.ProofEntry }
+
+func (th godementCoefficientRestrictionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th godementCoefficientRestrictionThm) DepName() string { return th.entry.Name }
+
+func (th godementCoefficientRestrictionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th godementCoefficientRestrictionThm) Inst(bindB, bindA, bindM, bindI, bindZ, bindD, bindE TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD, bindE)
+}
+
+func (th godementCoefficientRestrictionThm) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], G Typed[Fun[Type1, ModuleOps[Type0, Type6]]], res_ Typed[Fun2[Type2, Type6, Type6]], φ Typed[Fun2[Type1, Type5, Type6]], J Typed[Fun2[Type1, Set[Type2], Bool]], g Typed[Type2], k Typed[Nat], γ Typed[Fun2[Nat, Fun[Prod[Nat, Fun[Nat, Prod[Type3, Type4]]], Prod[Type1, Prod[Type4, Type5]]], Bool]]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5](), TypeBinder.BindE[Type6]()).At(R, C, X, P, a, F, res, G, res_, φ, J, g, k, γ)
+}
+
+type godementCoefficientRestrictionReading struct{ fact Fact }
+
+func (th godementCoefficientRestrictionReading) AsFact() Fact { return th.fact }
+
+func (th godementCoefficientRestrictionThm) Read(instance any) godementCoefficientRestrictionReading {
+	return godementCoefficientRestrictionReading{fact: Read(th.entry, instance)}
+}
+
+func (th godementCoefficientRestrictionReading) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], G Typed[Fun[Type1, ModuleOps[Type0, Type6]]], res_ Typed[Fun2[Type2, Type6, Type6]], φ Typed[Fun2[Type1, Type5, Type6]], g *Member[Type2, on.Any], k Typed[Nat], γ Typed[Fun2[Nat, Fun[Prod[Nat, Fun[Nat, Prod[Type3, Type4]]], Prod[Type1, Prod[Type4, Type5]]], Bool]]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(R, X, P, a, F, res, G, res_, φ, g, k, γ), g)
+}
+
+type godementCoefficientSquareThm struct{ entry *registry.ProofEntry }
+
+func (th godementCoefficientSquareThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th godementCoefficientSquareThm) DepName() string { return th.entry.Name }
+
+func (th godementCoefficientSquareThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th godementCoefficientSquareThm) Inst(bindB, bindA, bindM, bindI, bindZ, bindD, bindE, bindH, bindN TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD, bindE, bindH, bindN)
+}
+
+func (th godementCoefficientSquareThm) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6, Type7, Type8 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], G Typed[Fun[Type1, ModuleOps[Type0, Type6]]], res_ Typed[Fun2[Type2, Type6, Type6]], L Typed[Fun[Type1, ModuleOps[Type0, Type7]]], r Typed[Fun2[Type2, Type7, Type7]], K Typed[Fun[Type1, ModuleOps[Type0, Type8]]], t Typed[Fun2[Type2, Type8, Type8]], φ Typed[Fun2[Type1, Type5, Type6]], ψ Typed[Fun2[Type1, Type5, Type7]], f Typed[Fun2[Type1, Type6, Type8]], h Typed[Fun2[Type1, Type7, Type8]], J Typed[Fun2[Type1, Set[Type2], Bool]], U Typed[Type1], n Typed[Nat], γ Typed[Fun2[Nat, Fun[Prod[Nat, Fun[Nat, Prod[Type3, Type4]]], Prod[Type1, Prod[Type4, Type5]]], Bool]]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5](), TypeBinder.BindE[Type6](), TypeBinder.BindH[Type7](), TypeBinder.BindN[Type8]()).At(R, C, X, P, a, F, res, G, res_, L, r, K, t, φ, ψ, f, h, J, U, n, γ)
+}
+
+type godementCoefficientSquareReading struct{ fact Fact }
+
+func (th godementCoefficientSquareReading) AsFact() Fact { return th.fact }
+
+func (th godementCoefficientSquareThm) Read(instance any) godementCoefficientSquareReading {
+	return godementCoefficientSquareReading{fact: Read(th.entry, instance)}
+}
+
+func (th godementCoefficientSquareReading) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6, Type7, Type8 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], G Typed[Fun[Type1, ModuleOps[Type0, Type6]]], res_ Typed[Fun2[Type2, Type6, Type6]], L Typed[Fun[Type1, ModuleOps[Type0, Type7]]], r Typed[Fun2[Type2, Type7, Type7]], K Typed[Fun[Type1, ModuleOps[Type0, Type8]]], t Typed[Fun2[Type2, Type8, Type8]], φ Typed[Fun2[Type1, Type5, Type6]], ψ Typed[Fun2[Type1, Type5, Type7]], f Typed[Fun2[Type1, Type6, Type8]], h Typed[Fun2[Type1, Type7, Type8]], U *Member[Type1, on.Any], n Typed[Nat], γ Typed[Fun2[Nat, Fun[Prod[Nat, Fun[Nat, Prod[Type3, Type4]]], Prod[Type1, Prod[Type4, Type5]]], Bool]]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(R, X, P, a, F, res, G, res_, L, r, K, t, φ, ψ, f, h, U, n, γ), U)
+}
+
 type godementCoefficientSubtreesThm struct{ entry *registry.ProofEntry }
 
 func (th godementCoefficientSubtreesThm) Entry() *registry.ProofEntry { return th.entry }
@@ -344,6 +430,34 @@ func (th godementCoefficientTermAtThm) Read(instance any) godementCoefficientTer
 
 func (th godementCoefficientTermAtReading) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], G Typed[Fun[Type1, ModuleOps[Type0, Type6]]], res_ Typed[Fun2[Type2, Type6, Type6]], φ Typed[Fun2[Type1, Type5, Type6]], n Typed[Nat], U *Member[Type1, on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(R, X, P, a, F, res, G, res_, φ, n, U), U)
+}
+
+type godementCoefficientTermMapThm struct{ entry *registry.ProofEntry }
+
+func (th godementCoefficientTermMapThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th godementCoefficientTermMapThm) DepName() string { return th.entry.Name }
+
+func (th godementCoefficientTermMapThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th godementCoefficientTermMapThm) Inst(bindB, bindA, bindM, bindI, bindZ, bindD, bindE TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD, bindE)
+}
+
+func (th godementCoefficientTermMapThm) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], G Typed[Fun[Type1, ModuleOps[Type0, Type6]]], res_ Typed[Fun2[Type2, Type6, Type6]], φ Typed[Fun2[Type1, Type5, Type6]], J Typed[Fun2[Type1, Set[Type2], Bool]], n Typed[Nat]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5](), TypeBinder.BindE[Type6]()).At(R, C, X, P, a, F, res, G, res_, φ, J, n)
+}
+
+type godementCoefficientTermMapReading struct{ fact Fact }
+
+func (th godementCoefficientTermMapReading) AsFact() Fact { return th.fact }
+
+func (th godementCoefficientTermMapThm) Read(instance any) godementCoefficientTermMapReading {
+	return godementCoefficientTermMapReading{fact: Read(th.entry, instance)}
+}
+
+func (th godementCoefficientTermMapReading) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], G Typed[Fun[Type1, ModuleOps[Type0, Type6]]], res_ Typed[Fun2[Type2, Type6, Type6]], φ Typed[Fun2[Type1, Type5, Type6]], n Typed[Nat]) Fact {
+	return th.fact.At(R, X, P, a, F, res, G, res_, φ, n)
 }
 
 type godementCoefficientTreeThm struct{ entry *registry.ProofEntry }
@@ -451,6 +565,34 @@ func (th godementCycleCoefficientSheafMapThm) Read(instance any) godementCycleCo
 
 func (th godementCycleCoefficientSheafMapReading) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], G Typed[Fun[Type1, ModuleOps[Type0, Type6]]], res_ Typed[Fun2[Type2, Type6, Type6]], φ Typed[Fun2[Type1, Type5, Type6]]) Fact {
 	return th.fact.At(R, X, P, a, F, res, G, res_, φ)
+}
+
+type godementMapCongruenceThm struct{ entry *registry.ProofEntry }
+
+func (th godementMapCongruenceThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th godementMapCongruenceThm) DepName() string { return th.entry.Name }
+
+func (th godementMapCongruenceThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th godementMapCongruenceThm) Inst(bindB, bindA, bindM, bindI, bindZ, bindD, bindE TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD, bindE)
+}
+
+func (th godementMapCongruenceThm) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], K Typed[Fun[Type1, ModuleOps[Type0, Type6]]], resK Typed[Fun2[Type2, Type6, Type6]], φ, φ_ Typed[Fun2[Type1, Type5, Type6]], U Typed[Type1], n Typed[Nat], γ Typed[Fun2[Nat, Fun[Prod[Nat, Fun[Nat, Prod[Type3, Type4]]], Prod[Type1, Prod[Type4, Type5]]], Bool]]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5](), TypeBinder.BindE[Type6]()).At(R, C, J, X, P, a, F, res, K, resK, φ, φ_, U, n, γ)
+}
+
+type godementMapCongruenceReading struct{ fact Fact }
+
+func (th godementMapCongruenceReading) AsFact() Fact { return th.fact }
+
+func (th godementMapCongruenceThm) Read(instance any) godementMapCongruenceReading {
+	return godementMapCongruenceReading{fact: Read(th.entry, instance)}
+}
+
+func (th godementMapCongruenceReading) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], K Typed[Fun[Type1, ModuleOps[Type0, Type6]]], resK Typed[Fun2[Type2, Type6, Type6]], φ, φ_ Typed[Fun2[Type1, Type5, Type6]], U *Member[Type1, on.Any], n Typed[Nat], γ Typed[Fun2[Nat, Fun[Prod[Nat, Fun[Nat, Prod[Type3, Type4]]], Prod[Type1, Prod[Type4, Type5]]], Bool]]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(R, X, P, a, F, res, K, resK, φ, φ_, U, n, γ), U)
 }
 
 type godementMappedRepresentativesThm struct{ entry *registry.ProofEntry }

@@ -1,5 +1,5 @@
-// restrictions.go — homomorphisms and isomorphisms restricted to submodules,
-// their common kernels and images, and the torsion an isomorphism keeps.
+// restrictions.go — isomorphisms restricted to submodules, homomorphisms with
+// one kernel, and the torsion an isomorphism keeps.
 
 package module_homomorphism
 
@@ -12,7 +12,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/submodule"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
-	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -340,156 +339,5 @@ var IsomorphismKeepsTorsion = isomorphismKeepsTorsionThm{family.Add(registry.Pro
 							By(killedX, preimage, set_basic.InImage))
 					})
 			}))
-	}),
-})}
-
-// CommonImageIsomorphism — two one-to-one homomorphisms into one module with
-// the same image induce an isomorphism between their sources, through which
-// the first is the second: each is an isomorphism onto the common image, and
-// the first followed by the inverse of the second is the isomorphism.
-var CommonImageIsomorphism = commonImageIsomorphismThm{family.Add(registry.ProofEntry{
-	Name: "CommonImageIsomorphism",
-	Key:  "prop_8e78632c782844b5",
-	Build: family.Theorem(Statement{
-		Binders: "∀R:ring_ops(A). " +
-			"∀X:module_ops(A, B). " +
-			"∀Y:module_ops(A, C). " +
-			"∀W:module_ops(A, D). " +
-			"∀f:(B → D). " +
-			"∀g:(C → D).",
-		Hypotheses: []string{
-			"module_homomorphism(R, X, W, f)",
-			"injective_on(X.carrier, f)",
-			"module_homomorphism(R, Y, W, g)",
-			"injective_on(Y.carrier, g)",
-			"image(f, X.carrier) = image(g, Y.carrier)",
-		},
-		Conclusion: "∃ψ:(B → C). module_isomorphism(R, X, Y, ψ) ∧ (∀x:B. x ∈ X.carrier ⇒ g(ψ(x)) = f(x))",
-	}, func(
-		a *Argument,
-		R *Expr[RingOps[A]],
-		X *Expr[ModuleOps[A, B]],
-		Y *Expr[ModuleOps[A, C]],
-		W *Expr[ModuleOps[A, D]],
-		f *Arrow[B, D],
-		g *Arrow[C, D],
-		fMap, fInjective, gMap, gInjective, images Fact,
-	) {
-		inverse := a.TermAs[Fun[D, C]]("inverse_on(Y.carrier, g)")
-		common := a.TermAs[ModuleOps[A, D]]("restrict_module(W, image(g, Y.carrier))")
-		a.Take(a.Term("inverse_on(Y.carrier, g) ∘ f"))
-		isomorphism := a.Have(
-			"f onto the common image, followed by the inverse of g onto it, is an isomorphism",
-			"module_isomorphism(R, X, Y, inverse_on(Y.carrier, g) ∘ f)",
-			By(
-				images,
-				fInjective,
-				gInjective,
-				fMap,
-				gMap,
-				IsomorphismOntoImage.At(R, X, W, f),
-				IsomorphismOntoImage.At(R, Y, W, g),
-				IsomorphismInverse.At(R, Y, common, g),
-				IsomorphismCompose.At(R, X, common, Y, f, inverse)))
-		factors := a.Have(
-			"and g after it is f, f(x) lying in the image of g",
-			"∀x:B. x ∈ X.carrier ⇒ g((inverse_on(Y.carrier, g) ∘ f)(x)) = f(x)",
-			Derive(func(b *Argument) {
-				x := b.FixAs[B]("x")
-				member := b.Assume()
-				inImage := b.Have(
-					"f(x) lies in the image of g",
-					"f(x) ∈ image(g, Y.carrier)",
-					By(Normalized, images, member, set_image.FunInImage.At(f, b.TermAs[Set[B]]("X.carrier"), x)))
-				b.Show(
-					"g takes the chosen preimage to f(x)",
-					By(
-						inImage,
-						functions.ComposeApply,
-						functions.InverseOnRight.At(b.TermAs[Set[C]]("Y.carrier"), g, f.Apply(x))))
-			}))
-		a.Show(
-			"the composite is the isomorphism",
-			By(isomorphism, factors))
-	}),
-})}
-
-// IsomorphismScalarKernel — an isomorphism of modules carries the kernel of a
-// map that agrees with a scalar onto the elements that scalar kills: the
-// kernel is the elements the scalar kills (IsomorphismKeepsTorsion).
-var IsomorphismScalarKernel = isomorphismScalarKernelThm{family.Add(registry.ProofEntry{
-	Name: "IsomorphismScalarKernel",
-	Key:  "prop_792f2e0eaa12b2f9",
-	Build: family.Theorem(Statement{
-		Binders: "∀R:ring_ops(A). " +
-			"∀X:module_ops(A, B). " +
-			"∀Y:module_ops(A, C). " +
-			"∀f:(B → C). " +
-			"∀h:(B → B). " +
-			"∀r:A.",
-		Hypotheses: []string{
-			"module_isomorphism(R, X, Y, f)",
-			"r ∈ R.carrier",
-			"∀x:B. x ∈ X.carrier ⇒ h(x) = r • x",
-		},
-		Conclusion: "image(f, group_kernel(X.zero, X.carrier, h)) = {y:C | y ∈ Y.carrier ∧ r • y = Y.zero}",
-	}, func(
-		a *Argument,
-		R *Expr[RingOps[A]],
-		X *Expr[ModuleOps[A, B]],
-		Y *Expr[ModuleOps[A, C]],
-		f *Arrow[B, C],
-		h *Arrow[B, B],
-		r *Expr[A],
-		iso, scalar, agrees Fact,
-	) {
-		kernel := a.Have(
-			"the kernel of h is the elements r kills",
-			"group_kernel(X.zero, X.carrier, h) = {x:B | x ∈ X.carrier ∧ r • x = X.zero}",
-			Simp(Fwd(group_homomorphism.GroupKernelDef), Fwd(set_basic.Extension)),
-			StripQuant(),
-			By(Normalized, agrees))
-		a.Show(
-			"which f carries onto the elements r kills",
-			By(kernel, iso, scalar, At(IsomorphismKeepsTorsion, R, X, Y, f, r)))
-	}),
-})}
-
-// HomomorphismRestricts — a homomorphism of modules restricts to submodules
-// it carries into one another: on the smaller sets it is still additive and
-// linear.
-var HomomorphismRestricts = homomorphismRestrictsThm{family.Add(registry.ProofEntry{
-	Name: "HomomorphismRestricts",
-	Key:  "prop_cce509008bcdebdd",
-	Build: family.Theorem(Statement{
-		Binders: "∀R:ring_ops(A). " +
-			"∀X:module_ops(A, B). " +
-			"∀Y:module_ops(A, C). " +
-			"∀f:(B → C). " +
-			"∀S:set(B). " +
-			"∀T:set(C).",
-		Hypotheses: []string{
-			"module_homomorphism(R, X, Y, f)",
-			"module_on(R, restrict_module(X, S))",
-			"module_on(R, restrict_module(Y, T))",
-			"S ⊆ X.carrier",
-			"∀u:B. u ∈ S ⇒ f(u) ∈ T",
-		},
-		Conclusion: "module_homomorphism(R, restrict_module(X, S), restrict_module(Y, T), f)",
-	}, func(
-		a *Argument,
-		R *Expr[RingOps[A]],
-		X *Expr[ModuleOps[A, B]],
-		Y *Expr[ModuleOps[A, C]],
-		f *Arrow[B, C],
-		S *Expr[Set[B]],
-		T *Expr[Set[C]],
-		given Fact,
-	) {
-		unfolded := a.Simplified(given, Fwd(ModuleHomomorphismDef), Fwd(module_record.RestrictModuleDef))
-		a.Show(
-			"on S the map is still additive and linear, and it carries S into T",
-			Simp(Fwd(ModuleHomomorphismDef), Fwd(module_record.RestrictModuleDef)),
-			By(unfolded, set_basic.SubsetDef))
 	}),
 })}

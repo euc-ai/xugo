@@ -6,95 +6,91 @@ import (
 
 var ComplexDef = complexDefThm{family.Define(registry.DefEntry{
 	Name:  "ComplexDef",
-	Key:   "prop_63813c731b90f547",
+	Key:   "prop_3deb6bccbcabf1ea",
 	Const: "compact_de_rham_complex",
-	Type: "num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
+	Type: "manifold_ops(A) → " +
 		"complex_ops(real, prod(set(A), A → num → real) → (num → real) → (num → num → real) → real)",
 	Equations: []string{
-		"∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)). " +
-			"    compact_de_rham_complex(n, T, 𝒜) = " +
-			"    pack_complex((manifold_form_module⟨n⟩(T, 𝒜, 0)).add, " +
-			"        (manifold_form_module⟨n⟩(T, 𝒜, 0)).zero, " +
-			"        (manifold_form_module⟨n⟩(T, 𝒜, 0)).neg, " +
-			"        (manifold_form_module⟨n⟩(T, 𝒜, 0)).smul, " +
+		"∀M:manifold_ops(A). " +
+			"    compact_de_rham_complex(M) = " +
+			"    pack_complex(λα:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
+			"        λβ:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
+			"        λc:prod(set(A), A → num → real). " +
+			"        λy:(num → real). " +
+			"        λP:(num → num → real). " +
+			"            α(c, y, P) + β(c, y, P), " +
+			"        «zero family», " +
+			"        λα:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
+			"        λc:prod(set(A), A → num → real). " +
+			"        λy:(num → real). " +
+			"        λP:(num → num → real). " +
+			"            -α(c, y, P), " +
+			"        λa:real. " +
+			"        λα:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
+			"        λc:prod(set(A), A → num → real). " +
+			"        λy:(num → real). " +
+			"        λP:(num → num → real). " +
+			"            a * α(c, y, P), " +
 			"        λk:num. " +
 			"            {ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real) | " +
-			"                manifold_form_on⟨n⟩(T, 𝒜, k, ω) ∧ " +
-			"                compact_in(T, manifold_form_support⟨n⟩(T, 𝒜, ω))}, " +
-			"        λk:num. manifold_exterior_derivative⟨n⟩(T, 𝒜, k))",
+			"                manifold_form_on(M, k, ω) ∧ " +
+			"                compact_in(M.topology, manifold_form_support(M, ω))}, " +
+			"        λk:num. manifold_exterior_derivative(M, k))",
 	},
 })}
 
 var ModuleDef = moduleDefThm{family.Define(registry.DefEntry{
 	Name:  "ModuleDef",
-	Key:   "prop_f1cde5a8e261360f",
+	Key:   "prop_79ad93a8e65ad162",
 	Deps:  []registry.EntryLike{ComplexDef},
 	Const: "compact_de_rham_module",
-	Type: "num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
+	Type: "manifold_ops(A) → " +
 		"num → " +
 		"module_ops(real, set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real))",
 	Equations: []string{
-		"∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)). ∀k:num. " +
-			"    compact_de_rham_module(n, T, 𝒜, k) = cohomology_module(compact_de_rham_complex(n, T, 𝒜), k)",
+		"∀M:manifold_ops(A). ∀k:num. " +
+			"    compact_de_rham_module(M, k) = cohomology_module(compact_de_rham_complex(M), k)",
 	},
 })}
 
 var ClassDef = classDefThm{family.Define(registry.DefEntry{
 	Name:  "ClassDef",
-	Key:   "prop_fc92f4c5cf5de4c5",
+	Key:   "prop_13677e6e1c83fc4c",
 	Deps:  []registry.EntryLike{ComplexDef},
 	Const: "compact_de_rham_class",
-	Type: "num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
+	Type: "manifold_ops(A) → " +
 		"num → " +
 		"(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real) → " +
 		"set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real)",
 	Equations: []string{
-		"∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
+		"∀M:manifold_ops(A). " +
 			"∀k:num. " +
 			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-			"    compact_de_rham_class(n, T, 𝒜, k, ω) = " +
-			"    left_coset((compact_de_rham_complex(n, T, 𝒜)).add, " +
-			"        ω, " +
-			"        coboundaries(compact_de_rham_complex(n, T, 𝒜), k))",
+			"    compact_de_rham_class(M, k, ω) = " +
+			"    left_coset(compact_de_rham_complex(M).add, ω, coboundaries(compact_de_rham_complex(M), k))",
 	},
 })}
 
 var ProductDef = productDefThm{family.Define(registry.DefEntry{
 	Name:  "ProductDef",
-	Key:   "prop_fbdc3a203986f954",
+	Key:   "prop_af833e7de61faa17",
 	Deps:  []registry.EntryLike{ClassDef},
 	Const: "compact_de_rham_product",
-	Type: "num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
+	Type: "manifold_ops(A) → " +
 		"num → " +
 		"num → " +
 		"set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real) → " +
 		"set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real) → " +
 		"set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real)",
 	Equations: []string{
-		"∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
+		"∀M:manifold_ops(A). " +
 			"∀p q:num. " +
 			"∀a b:set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-			"    compact_de_rham_product(n, T, 𝒜, p, q, a, b) = " +
+			"    compact_de_rham_product(M, p, q, a, b) = " +
 			"    induced_map(λα:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
 			"            induced_map( " +
 			"                λβ:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-			"                    compact_de_rham_class(n, " +
-			"                        T, " +
-			"                        𝒜, " +
-			"                        p + q, " +
-			"                        manifold_form_wedge⟨n⟩(T, 𝒜, p, q, α, β)), " +
+			"                    compact_de_rham_class(M, p + q, manifold_form_wedge(M, p, q, α, β)), " +
 			"                b), " +
 			"        a)",
 	},
@@ -102,80 +98,56 @@ var ProductDef = productDefThm{family.Define(registry.DefEntry{
 
 var PullbackDef = pullbackDefThm{family.Define(registry.DefEntry{
 	Name:  "PullbackDef",
-	Key:   "prop_9ee4f3a7964b2a58",
-	Deps:  []registry.EntryLike{ClassDef},
+	Key:   "prop_a3fabe82b8dcfc75",
+	Deps:  []registry.EntryLike{ComplexDef},
 	Const: "compact_de_rham_pullback",
-	Type: "num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
+	Type: "manifold_ops(A) → " +
+		"manifold_ops(B) → " +
 		"num → " +
-		"set(set(B)) → " +
-		"set(prod(set(B), B → num → real)) → " +
 		"(A → B) → " +
-		"num → " +
 		"set(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real) → " +
 		"set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real)",
 	Equations: []string{
-		"∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀m:num. " +
-			"∀S:set(set(B)). " +
-			"∀ℬ:set(prod(set(B), B → num → real)). " +
-			"∀f:(A → B). " +
+		"∀M:manifold_ops(A). " +
+			"∀N:manifold_ops(B). " +
 			"∀k:num. " +
-			"∀a:set(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real). " +
-			"    compact_de_rham_pullback(n, T, 𝒜, m, S, ℬ, f, k, a) = " +
-			"    induced_map(λω:(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real). " +
-			"            compact_de_rham_class(n, " +
-			"                T, " +
-			"                𝒜, " +
-			"                k, " +
-			"                manifold_form_pullback⟨n, m⟩(T, 𝒜, S, ℬ, k, f, ω)), " +
-			"        a)",
+			"∀f:(A → B). " +
+			"∀s:set(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real). " +
+			"    compact_de_rham_pullback(M, N, k, f, s) = " +
+			"    cohomology_map(compact_de_rham_complex(M), λq:num. manifold_form_pullback(M, N, q, f), k, s)",
 	},
 })}
 
 var ExtensionDef = extensionDefThm{family.Define(registry.DefEntry{
 	Name:  "ExtensionDef",
-	Key:   "prop_52d53a50bb7e32f7",
-	Deps:  []registry.EntryLike{ClassDef},
+	Key:   "prop_a4c83c09dac89b18",
+	Deps:  []registry.EntryLike{ComplexDef},
 	Const: "compact_de_rham_extension",
-	Type: "num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
+	Type: "manifold_ops(A) → " +
 		"set(A) → " +
 		"num → " +
 		"set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real) → " +
 		"set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real)",
 	Equations: []string{
-		"∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
+		"∀M:manifold_ops(A). " +
 			"∀U:set(A). " +
 			"∀k:num. " +
-			"∀a:set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-			"    compact_de_rham_extension(n, T, 𝒜, U, k, a) = " +
-			"    induced_map(λω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-			"            compact_de_rham_class(n, T, 𝒜, k, manifold_form_extend_zero⟨n⟩(T, 𝒜, U, ω)), " +
-			"        a)",
+			"∀s:set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
+			"    compact_de_rham_extension(M, U, k, s) = " +
+			"    cohomology_map(compact_de_rham_complex(M), λq:num. manifold_form_extend_zero(M, U), k, s)",
 	},
 })}
 
 var IntegralDef = integralDefThm{family.Define(registry.DefEntry{
 	Name:  "IntegralDef",
-	Key:   "prop_54a9bccc1e39c32e",
+	Key:   "prop_f96f49fc347fc74d",
 	Const: "compact_de_rham_integral",
-	Type: "num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
+	Type: "manifold_ops(A) → " +
 		"set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real) → " +
 		"real",
 	Equations: []string{
-		"∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀a:set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-			"    compact_de_rham_integral(n, T, 𝒜, a) = induced_map(manifold_form_integral⟨n⟩(T, 𝒜), a)",
+		"∀M:manifold_ops(A). " +
+			"∀s:set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
+			"    compact_de_rham_integral(M, s) = induced_map(manifold_form_integral(M), s)",
 	},
 })}

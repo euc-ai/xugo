@@ -2,13 +2,14 @@ package manifold_cotangent
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/manifold/riemannian"
 	"github.com/euc-ai/xugo/library/proofs/manifold/tangent"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
 var CoordinateCovector = coordinateCovectorThm{family.Add(registry.ProofEntry{
 	Name: "CoordinateCovector",
-	Key:  "prop_770c285121e3cc60",
+	Key:  "prop_705df3792fddbdbd",
 	Deps: []registry.EntryLike{
 		CovectorDef,
 		FromChartDef,
@@ -16,19 +17,13 @@ var CoordinateCovector = coordinateCovectorThm{family.Add(registry.ProofEntry{
 		tangent.TangentFromChart,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀c:prod(set(A), A → num → real). " +
-			"∀x:A. " +
-			"∀u:(num → real).",
+		Binders: "∀M:smooth_manifold_on(A). ∀c:prod(set(A), A → num → real). ∀x:A. ∀u:(num → real).",
 		Hypotheses: []string{
-			"smooth_manifold⟨n⟩(T, 𝒜)",
-			"compatible_chart⟨n⟩(T, 𝒜, c) ∧ x ∈ fst(c)",
-			"vec⟨n⟩(&0, u)",
+			"compatible_chart(M, c) ∧ x ∈ fst(c)",
+			"vec⟨M.dim⟩(&0, u)",
 		},
-		Conclusion: "cotangent_covector(n, T, 𝒜, x, cotangent_from_chart(n, T, 𝒜, c, x, u)) ∧ " +
-			"cotangent_from_chart(n, T, 𝒜, c, x, u, c) = u",
+		Conclusion: "cotangent_covector(M, x, cotangent_from_chart(M, c, x, u)) ∧ " +
+			"cotangent_from_chart(M, c, x, u, c) = u",
 	},
 		"The component in an active chart d is the transpose of the Jacobian of c∘d⁻¹ at d(x) "+
 			"applied to u; no inverse enters. Paired with a tangent vector v it is Σ_j u_j v(c, j), by "+
@@ -39,32 +34,29 @@ var CoordinateCovector = coordinateCovectorThm{family.Add(registry.ProofEntry{
 
 var CoordinateReconstruction = coordinateReconstructionThm{family.Add(registry.ProofEntry{
 	Name: "CoordinateReconstruction",
-	Key:  "prop_3c77bd11b799924e",
+	Key:  "prop_78136810bdef82e8",
 	Deps: []registry.EntryLike{CoordinateCovector},
 	Build: family.Card(Statement{
-		Binders: "∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
+		Binders: "∀M:manifold_ops(A). " +
 			"∀c:prod(set(A), A → num → real). " +
 			"∀x:A. " +
 			"∀ξ:(prod(set(A), A → num → real) → num → real).",
 		Hypotheses: []string{
-			"cotangent_covector(n, T, 𝒜, x, ξ)",
-			"compatible_chart⟨n⟩(T, 𝒜, c) ∧ x ∈ fst(c)",
+			"cotangent_covector(M, x, ξ)",
+			"compatible_chart(M, c) ∧ x ∈ fst(c)",
 		},
-		Conclusion: "cotangent_from_chart(n, T, 𝒜, c, x, ξ(c)) = ξ",
+		Conclusion: "cotangent_from_chart(M, c, x, ξ(c)) = ξ",
 	}, "Every chart value is determined by pairing with the coordinate basis tangent vectors."),
 })}
 
 var CotangentManifold = cotangentManifoldThm{family.Add(registry.ProofEntry{
 	Name: "CotangentManifold",
-	Key:  "prop_8fda2e8210e044db",
-	Deps: []registry.EntryLike{CoordinateCovector, CoordinateReconstruction},
+	Key:  "prop_6906da4f4fd9d85a",
+	Deps: []registry.EntryLike{CotangentManifoldDef, CoordinateCovector, CoordinateReconstruction},
 	Build: family.Card(Statement{
-		Binders:    "∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)).",
-		Hypotheses: []string{"smooth_manifold⟨n⟩(T, 𝒜)"},
-		Conclusion: "smooth_manifold⟨2 * n⟩(cotangent_topology(n, T, 𝒜), cotangent_atlas(n, T, 𝒜)) ∧ " +
-			"⋃cotangent_topology(n, T, 𝒜) = cotangent_bundle(n, T, 𝒜)",
+		Binders: "∀M:smooth_manifold_on(A).",
+		Conclusion: "smooth_manifold_on(cotangent_manifold(M)) ∧ " +
+			"⋃cotangent_manifold(M).topology = cotangent_bundle(M)",
 	},
 		"The induced charts have open cylinder images and smooth inverse-transpose "+
 			"transitions. A countable base subatlas gives second countability; base "+
@@ -73,40 +65,38 @@ var CotangentManifold = cotangentManifoldThm{family.Add(registry.ProofEntry{
 
 var ProjectionSmooth = projectionSmoothThm{family.Add(registry.ProofEntry{
 	Name: "ProjectionSmooth",
-	Key:  "prop_1bb05d599efc30d9",
+	Key:  "prop_359ed205fb12df2c",
 	Deps: []registry.EntryLike{CotangentManifold},
 	Build: family.Card(Statement{
-		Binders:    "∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)).",
-		Hypotheses: []string{"smooth_manifold⟨n⟩(T, 𝒜)"},
-		Conclusion: "smooth_manifold_map⟨2 * n, n⟩(cotangent_topology(n, T, 𝒜), " +
-			"    cotangent_atlas(n, T, 𝒜), " +
-			"    T, " +
-			"    𝒜, " +
+		Binders: "∀M:smooth_manifold_on(A).",
+		Conclusion: "smooth_manifold_map(cotangent_manifold(M), " +
+			"    M, " +
 			"    λp:prod(A, prod(set(A), A → num → real) → num → real). fst(p))",
 	}, "In induced coordinates the bundle projection is the linear first-block map."),
 })}
 
 var MetricIdentification = metricIdentificationThm{family.Add(registry.ProofEntry{
 	Name: "MetricIdentification",
-	Key:  "prop_ba8427bd9986ddac",
-	Deps: []registry.EntryLike{CotangentManifold},
+	Key:  "prop_fee645cbc0e8ea01",
+	Deps: []registry.EntryLike{
+		CotangentManifold,
+		MetricFlatDef,
+		riemannian.MetricDef,
+		tangent.TangentManifold,
+	},
 	Build: family.Card(Statement{
-		Binders: "∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
+		Binders: "∀M:manifold_ops(A). " +
 			"∀g:(prod(set(A), A → num → real) → (num → real) → num → num → real).",
-		Hypotheses: []string{"riemannian_metric⟨n⟩(T, 𝒜, g)"},
-		Conclusion: "smooth_manifold_map⟨2 * n, 2 * n⟩(tangent_topology⟨n⟩(T, 𝒜), " +
-			"    tangent_atlas⟨n⟩(T, 𝒜), " +
-			"    cotangent_topology(n, T, 𝒜), " +
-			"    cotangent_atlas(n, T, 𝒜), " +
-			"    cotangent_metric_flat(n, T, 𝒜, g)) ∧ " +
-			"homeomorphic_map(tangent_topology⟨n⟩(T, 𝒜), " +
-			"    cotangent_topology(n, T, 𝒜), " +
-			"    cotangent_metric_flat(n, T, 𝒜, g)) ∧ " +
-			"kc_proper_map(tangent_topology⟨n⟩(T, 𝒜), " +
-			"    cotangent_topology(n, T, 𝒜), " +
-			"    cotangent_metric_flat(n, T, 𝒜, g))",
+		Hypotheses: []string{"riemannian_metric_on(M, g)"},
+		Conclusion: "smooth_manifold_map(tangent_manifold(M), " +
+			"    cotangent_manifold(M), " +
+			"    cotangent_metric_flat(M, g)) ∧ " +
+			"homeomorphic_map(tangent_manifold(M).topology, " +
+			"    cotangent_manifold(M).topology, " +
+			"    cotangent_metric_flat(M, g)) ∧ " +
+			"kc_proper_map(tangent_manifold(M).topology, " +
+			"    cotangent_manifold(M).topology, " +
+			"    cotangent_metric_flat(M, g))",
 	},
 		"Positive definite metric matrices have smooth inverses. They give inverse bundle "+
 			"maps and hence a homeomorphism, whose compact inverse images prove properness."),

@@ -19,7 +19,7 @@ import (
 // h(n)(u).
 var ContractingHomotopyAcyclic = contractingHomotopyAcyclicThm{family.Add(registry.ProofEntry{
 	Name: "ContractingHomotopyAcyclic",
-	Key:  "prop_5e26c2f0a839ba96",
+	Key:  "prop_7c4ac8cdcb43de0f",
 	Build: CochainComplex.Law(Statement{
 		Binders: "∀h:(num → B → B). ∀n:num.",
 		Hypotheses: []string{
@@ -27,7 +27,7 @@ var ContractingHomotopyAcyclic = contractingHomotopyAcyclicThm{family.Add(regist
 			"h(n + 1)(Q.zero) = Q.zero",
 			"∀u:B. u ∈ Q.terms(n + 1) ⇒ Q.add(Q.d(n)(h(n)(u)), h(n + 1)(Q.d(n + 1)(u))) = u",
 		},
-		Conclusion: "cocycles(Q, n + 1) = coboundaries(Q, n + 1)",
+		Conclusion: "cochain_exact_at(Q, n + 1)",
 	}, func(
 		a *Argument,
 		complexQ CochainComplexFact[on.R],
@@ -67,6 +67,7 @@ var ContractingHomotopyAcyclic = contractingHomotopyAcyclicThm{family.Add(regist
 			}))
 		a.Show(
 			"and every coboundary is a cocycle",
+			Unfold(CochainExactAtDef),
 			BySets(contained, CoboundariesSubsetCocycles.Read(complexQ).At(next)))
 	}),
 })}
@@ -78,7 +79,7 @@ var ContractingHomotopyAcyclic = contractingHomotopyAcyclicThm{family.Add(regist
 // to x as a coboundary.
 var RetractAcyclic = retractAcyclicThm{family.Add(registry.ProofEntry{
 	Name: "RetractAcyclic",
-	Key:  "prop_cc7f8a0c6aea6ad0",
+	Key:  "prop_c64431d7ffe4b50f",
 	Build: CochainComplex.Law(Statement{
 		Binders: "∀Q':complex_ops(A, C). ∀f:(num → B → C). ∀g:(num → C → B). ∀n:num.",
 		Hypotheses: []string{
@@ -86,9 +87,9 @@ var RetractAcyclic = retractAcyclicThm{family.Add(registry.ProofEntry{
 			"cochain_map(Q, Q', f)",
 			"cochain_map(Q', Q, g)",
 			"∀x:C. x ∈ Q'.terms(n) ⇒ f(n)(g(n)(x)) = x",
-			"cocycles(Q, n) = coboundaries(Q, n)",
+			"cochain_exact_at(Q, n)",
 		},
-		Conclusion: "cocycles(Q', n) = coboundaries(Q', n)",
+		Conclusion: "cochain_exact_at(Q', n)",
 	}, func(
 		a *Argument,
 		complexQ CochainComplexFact[on.R],
@@ -100,6 +101,7 @@ var RetractAcyclic = retractAcyclicThm{family.Add(registry.ProofEntry{
 	) {
 		Q := a.TermAs[ComplexOps[A, B]]("Q")
 		retracted := a.TermAs[ComplexOps[A, C]]("Q'")
+		exact := a.Unfolded(vanishing, CochainExactAtDef)
 		contained := a.Have(
 			"every cocycle of Q' in degree n is a coboundary",
 			"cocycles(Q', n) ⊆ coboundaries(Q', n)",
@@ -110,10 +112,7 @@ var RetractAcyclic = retractAcyclicThm{family.Add(registry.ProofEntry{
 				pulled := b.Have(
 					"g(n)(x) is a cocycle of Q, so a coboundary of Q",
 					"g(n)(x) ∈ coboundaries(Q, n)",
-					By(
-						cocycle,
-						vanishing,
-						GroupPremises(complexQ, backward, CochainMapCocycles.Read(retract).At(Q, g, n))))
+					By(cocycle, exact, GroupPremises(complexQ, backward, CochainMapCocycles.Read(retract).At(Q, g, n))))
 				pushed := b.Have(
 					"f(n) carries it to a coboundary of Q'",
 					"f(n)(g(n)(x)) ∈ coboundaries(Q', n)",
@@ -128,6 +127,7 @@ var RetractAcyclic = retractAcyclicThm{family.Add(registry.ProofEntry{
 			}))
 		a.Show(
 			"and every coboundary is a cocycle",
+			Unfold(CochainExactAtDef),
 			BySets(contained, CoboundariesSubsetCocycles.Read(retract).At(n)))
 	}),
 })}

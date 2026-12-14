@@ -10,7 +10,6 @@ package sheaf_cech_comparison
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/group/group_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/cochain_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
@@ -20,9 +19,9 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/category/category"
 	"github.com/euc-ai/xugo/library/proofs/category/site/cech/cech_complex"
 	"github.com/euc-ai/xugo/library/proofs/category/site/cech/first_cech_sequence"
+	"github.com/euc-ai/xugo/library/proofs/category/site/godement/godement_acyclic"
 	"github.com/euc-ai/xugo/library/proofs/category/site/godement/godement_coefficients"
 	"github.com/euc-ai/xugo/library/proofs/category/site/godement/godement_complex"
-	"github.com/euc-ai/xugo/library/proofs/category/site/godement/godement_germ_families"
 	"github.com/euc-ai/xugo/library/proofs/category/site/godement/godement_terms"
 	"github.com/euc-ai/xugo/library/proofs/category/site/sheaf_cohomology"
 	"github.com/euc-ai/xugo/library/proofs/category/site/site"
@@ -380,11 +379,7 @@ var firstCechAugmentationMorphism = firstCechAugmentationMorphismThm{family.Add(
 	}),
 })}
 
-// GodementFirstComparisonRow — over conservative points a sheaf of modules, the
-// degree-zero term of its Godement resolution and the degree-one cycles form a
-// short exact sequence of sheaves 0 → F → G⁰ → Z¹ → 0: the cycles are a sheaf as
-// a kernel, the units are one-to-one onto the kernel of the first differential,
-// and a cycle is locally the differential of a degree-zero class.
+// GodementFirstComparisonRow is the augmented row of the Godement kernel sequences.
 var GodementFirstComparisonRow = godementFirstComparisonRowThm{family.Add(registry.ProofEntry{
 	Name: "GodementFirstComparisonRow",
 	Key:  "prop_ae8ee4815bda11d0",
@@ -420,11 +415,6 @@ var GodementFirstComparisonRow = godementFirstComparisonRowThm{family.Add(regist
 				"        «godementTerm»(1, W).carrier, " +
 				"        «godementDifferential»(1, W))"},
 			{Name: "cycleModule", Text: "λW:A. restrict_module(«godementTerm»(1, W), «cycles»(W))"},
-			{Name: "packOne", Text: "λW:A. " +
-				"λs:set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D))). " +
-				"λm:num. " +
-				"    COND(m = 1, s, «godementTerm»(m, W).zero)"},
-			{Name: "sectionComplex", Text: "godement_complex(R, C, X, P, a, F, res)"},
 		},
 	}, func(
 		b *Argument,
@@ -438,350 +428,20 @@ var GodementFirstComparisonRow = godementFirstComparisonRowThm{family.Add(regist
 		res *Arrow2[M, D, D],
 		coverage, points, sheaf Fact,
 	) {
-		zero, one, two := b.Ctx().Nat(0), b.Ctx().Nat(1), b.Ctx().Nat(2)
-		data := b.Conjuncts(
-			GroupPremises(coverage, points, sheaf, At(firstCechAugmentationData, R, C, J, X, P, a, F, res)),
-			"the differentials are maps of sheaves",
-			"the units are a map of sheaves",
-			"the units are one-to-one",
-			"the units are the kernel of the first differential")
-		differentials, unitMap, unitInjective, unitKernel := data[0], data[1], data[2], data[3]
-		degrees := b.Conjuncts(
-			b.Have(
-				"the first successor degrees",
-				"0 + 1 = 1 ∧ 1 + 1 = 2 ∧ 0 + 1 + 1 = 2",
-				ByArith()),
-			"zero plus one is one",
-			"one plus one is two",
-			"zero plus one plus one is two")
-		firstMap := b.Simplified(differentials.At(zero), Fwd(degrees[0]))
-		secondMap := b.Simplified(differentials.At(one), Fwd(degrees[1]))
-		pre := site.ModuleSheafPresheaf.Read(sheaf)
-		eachPoint := site_points.ConservativePointsArePoints.Read(points).AsFact()
-		u := b.TermAs[Fun2[A, D, treeClass]]("«unitAt»")
-		G0, G1, G2 :=
-			b.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«godementTerm»(0)"),
-			b.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«godementTerm»(1)"),
-			b.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«godementTerm»(2)")
-		r0, r1, r2 :=
-			b.TermAs[Fun2[M, treeClass, treeClass]]("«godementRestriction»(0)"),
-			b.TermAs[Fun2[M, treeClass, treeClass]]("«godementRestriction»(1)"),
-			b.TermAs[Fun2[M, treeClass, treeClass]]("«godementRestriction»(2)")
-		d0, d1 :=
-			b.TermAs[Fun2[A, treeClass, treeClass]]("«godementDifferential»(0)"),
-			b.TermAs[Fun2[A, treeClass, treeClass]]("«godementDifferential»(1)")
-		Z := b.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«cycleModule»")
-		zeroSheaf := b.Have(
-			"the degree-zero term is a sheaf",
-			"module_site_sheaf(R,C,J,«godementTerm»(0),«godementRestriction»(0))",
-			By(
-				coverage,
-				eachPoint,
-				pre,
-				At(godement_terms.GodementLevelsSheaves, R, C, J, X, P, a, F, res, zero)))
-		oneSheaf := b.Have(
-			"the degree-one term is a sheaf",
-			"module_site_sheaf(R,C,J,«godementTerm»(1),«godementRestriction»(1))",
-			By(
-				coverage,
-				eachPoint,
-				pre,
-				At(godement_terms.GodementLevelsSheaves, R, C, J, X, P, a, F, res, one)))
-		twoSheaf := b.Have(
-			"the degree-two term is a sheaf",
-			"module_site_sheaf(R,C,J,«godementTerm»(2),«godementRestriction»(2))",
-			By(
-				coverage,
-				eachPoint,
-				pre,
-				At(godement_terms.GodementLevelsSheaves, R, C, J, X, P, a, F, res, two)))
-		ker := b.Have(
-			"the degree-one cycle modules form a sheaf",
-			"module_site_sheaf(R,C,J,«cycleModule»,«godementRestriction»(1))",
-			By(coverage, oneSheaf, twoSheaf, secondMap, At(site.KernelSheaf, R, C, J, G1, r1, G2, r2, d1)))
-		firstLinear, firstNatural :=
-			site.SheafMapLinear.Read(firstMap).AsFact(), site.SheafMapNatural.Read(firstMap).AsFact()
-		secondLinear := site.SheafMapLinear.Read(secondMap).AsFact()
-		unitLinear := site.SheafMapLinear.Read(unitMap).AsFact()
-		theKernel := b.Have(
-			"the cycle module carrier consists of the degree-one classes killed by the differential",
-			"∀W:A. ∀s:set((prod(num,num→prod(I,Z))→prod(A,prod(Z,D)))). "+
-				"    s∈«cycleModule»(W).carrier ⇔ "+
-				"    s∈«godementTerm»(1,W).carrier ∧ «godementDifferential»(1,W,s)=«godementTerm»(2,W).zero",
-			Simp(
-				Fwd(module_record.RestrictModuleDef),
-				Fwd(module_record.ModCarrierDef),
-				Fwd(group_homomorphism.InKernel)),
-			Basic())
-		linear := b.Have(
-			"the first differential corestricts linearly to the cycles",
-			Statement{
-				Binders: "∀W:A.",
-				Hypotheses: []string{
-					"W ∈ C.objects",
-				},
-				Conclusion: "module_homomorphism(R, " +
-					"    «godementTerm»(0, W), " +
-					"    «cycleModule»(W), " +
-					"    «godementDifferential»(0, W))",
-			},
-			Derive(func(c *Argument) {
-				W := c.FixAs[A]("W")
-				obj := c.Assume()
-				hd := c.Have(
-					"the first differential is linear at the object",
-					"module_homomorphism(R,«godementTerm»(0,W),«godementTerm»(1,W),«godementDifferential»(0,W))",
-					By(obj, firstLinear.At(W)))
-				cycleSub := c.Have(
-					"the degree-one cycles are a submodule",
-					"submodule(R,«godementTerm»(1,W),«cycles»(W))",
-					By(
-						obj,
-						secondLinear.At(W),
-						module_homomorphism.KernelSubmodule.At(
-							R,
-							c.TermAs[ModuleOps[B, treeClass]]("«godementTerm»(1,W)"),
-							c.TermAs[ModuleOps[B, treeClass]]("«godementTerm»(2,W)"),
-							c.TermAs[Fun[treeClass, treeClass]]("«godementDifferential»(1,W)"))))
-				complex := c.Have(
-					"the sections at the object form a cochain complex",
-					"cochain_complex(R,«sectionComplex»(W))",
-					By(
-						coverage,
-						eachPoint,
-						pre,
-						obj,
-						At(godement_complex.GodementComplexes, R, C, J, X, P, a, F, res, W)))
-				into := c.Have(
-					"the first differential takes degree-zero classes into cycles",
-					Statement{
-						Binders: "∀s:set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D))).",
-						Hypotheses: []string{
-							"s ∈ «godementTerm»(0, W).carrier",
-						},
-						Conclusion: "«godementDifferential»(0, W, s) ∈ «cycles»(W)",
-					},
-					Derive(func(d *Argument) {
-						s := d.FixAs[treeClass]("s")
-						in := d.Assume()
-						target := d.Have(
-							"the image lies in the next degree",
-							"«godementDifferential»(0,W,s)∈«godementTerm»(1,W).carrier",
-							By(in, module_homomorphism.HomIn.Read(hd).AsFact().At(s)))
-						killed := d.Have(
-							"the second differential kills the image",
-							"«godementDifferential»(1,W,«godementDifferential»(0,W,s))=«godementTerm»(2,W).zero",
-							By(
-								in,
-								complex,
-								degrees[0],
-								degrees[2],
-								At(godement_complex.GodementClassCoboundaryTwice, R, C, X, P, a, F, res, zero, W, s)))
-						d.Show(
-							"both conditions give membership in the cycles",
-							By(
-								target,
-								killed,
-								group_homomorphism.InKernel.At(
-									d.TermAs[treeClass]("«godementTerm»(2,W).zero"),
-									d.TermAs[Set[treeClass]]("«godementTerm»(1,W).carrier"),
-									d.TermAs[Fun[treeClass, treeClass]]("«godementDifferential»(1,W)"),
-									d.TermAs[treeClass]("«godementDifferential»(0,W,s)"))))
-					}))
-				c.Show(
-					"corestrict the first linear differential",
-					By(
-						hd,
-						cycleSub,
-						into,
-						module_homomorphism.HomCorestrict.At(
-							R,
-							c.TermAs[ModuleOps[B, treeClass]]("«godementTerm»(0,W)"),
-							c.TermAs[ModuleOps[B, treeClass]]("«godementTerm»(1,W)"),
-							c.TermAs[Fun[treeClass, treeClass]]("«godementDifferential»(0,W)"),
-							c.TermAs[Set[treeClass]]("«cycles»(W)"))))
-			}))
-		p := b.Have(
-			"the first differential with target in the cycles is a sheaf map",
-			"site_sheaf_map( "+
-				"    R,C,«godementTerm»(0),«godementRestriction»(0),«cycleModule»,«godementRestriction»(1),«godementDifferential»( "+
-				"        0))",
-			By(linear, firstNatural, site.SiteSheafMapDef.At(R, C, G0, r0, Z, r1, d0)))
-		exact := b.Have(
-			"the units are one-to-one, and their image is the kernel of the first differential",
-			Statement{
-				Binders: "∀W:A.",
-				Hypotheses: []string{
-					"W ∈ C.objects",
-				},
-				Conclusion: "injective_on(F(W).carrier, «unitAt»(W)) ∧ " +
-					"exact_at(«cycleModule»(W).zero, " +
-					"    F(W).carrier, " +
-					"    «godementTerm»(0, W).carrier, " +
-					"    «unitAt»(W), " +
-					"    «godementDifferential»(0, W))",
-			},
-			Derive(func(c *Argument) {
-				W := c.FixAs[A]("W")
-				obj := c.Assume()
-				unitHom := c.Have(
-					"the units over W are linear",
-					"module_homomorphism(R,F(W),«godementTerm»(0,W),«unitAt»(W))",
-					By(obj, unitLinear.At(W)))
-				sameZero := c.Have(
-					"the cycles have the zero of the degree-one term",
-					"«cycleModule»(W).zero=«godementTerm»(1,W).zero",
-					Simp(Fwd(module_record.RestrictModuleDef), Fwd(module_record.ModZeroDef)),
-					Basic())
-				units := c.Have(
-					"a unit is a class the first differential kills",
-					Statement{
-						Binders: "∀x:D.",
-						Hypotheses: []string{
-							"x ∈ F(W).carrier",
-						},
-						Conclusion: "«unitAt»(W, x) ∈ «godementTerm»(0, W).carrier ∧ " +
-							"«godementDifferential»(0, W, «unitAt»(W, x)) = «cycleModule»(W).zero",
-					},
-					Derive(func(d *Argument) {
-						x := d.FixAs[D]("x")
-						in := d.Assume()
-						class := d.Have(
-							"the unit of x is a degree-zero class",
-							"«unitAt»(W,x)∈«godementTerm»(0,W).carrier",
-							By(in, module_homomorphism.HomIn.Read(unitHom).AsFact().At(x)))
-						fromSection := d.Have(
-							"it comes from a section",
-							"∃y:D. y∈F(W).carrier ∧ «unitAt»(W,y)=«unitAt»(W,x)",
-							Derive(func(e *Argument) {
-								e.Take(x)
-								e.Show(
-									"x itself",
-									By(in))
-							}))
-						d.Show(
-							"so the first differential kills it",
-							By(obj, class, fromSection, sameZero, unitKernel.At(W, d.TermAs[treeClass]("«unitAt»(W,x)"))))
-					}))
-				killed := c.Have(
-					"a class the first differential kills is a unit",
-					Statement{
-						Binders: "∀s:set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D))).",
-						Hypotheses: []string{
-							"s ∈ «godementTerm»(0, W).carrier",
-							"«godementDifferential»(0, W, s) = «cycleModule»(W).zero",
-						},
-						Conclusion: "∃x:D. x ∈ F(W).carrier ∧ «unitAt»(W, x) = s",
-					},
-					Derive(func(d *Argument) {
-						s := d.FixAs[treeClass]("s")
-						d.Show(
-							"the units are onto the kernel",
-							By(obj, d.Assume(), sameZero, unitKernel.At(W, s)))
-					}))
-				c.Do(SplitConj(
-					Case(
-						"the units are one-to-one",
-						By(obj, unitInjective.At(W))),
-					Case(
-						"their image is the kernel of the first differential",
-						By(
-							units,
-							killed,
-							module_homomorphism.ExactAtElementwise.At(
-								c.TermAs[treeClass]("«cycleModule»(W).zero"),
-								c.TermAs[Set[D]]("F(W).carrier"),
-								c.TermAs[Set[treeClass]]("«godementTerm»(0,W).carrier"),
-								c.TermAs[Fun[D, treeClass]]("«unitAt»(W)"),
-								c.TermAs[Fun[treeClass, treeClass]]("«godementDifferential»(0,W)"))))))
-			}))
-		local := b.Have(
-			"a section of the cycles lifts over a covering family",
-			Statement{
-				Binders: "∀W:A. ∀s:set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D))).",
-				Hypotheses: []string{
-					"W ∈ C.objects",
-					"s ∈ «cycleModule»(W).carrier",
-				},
-				Conclusion: "∃S:set(M). " +
-					"    S ∈ J(W) ∧ " +
-					"    (∀f:M. " +
-					"        f ∈ S ⇒ " +
-					"        ∃x:set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D))). " +
-					"            x ∈ «godementTerm»(0, C.source(f)).carrier ∧ " +
-					"            «godementDifferential»(0, C.source(f), x) = «godementRestriction»(1, f, s))",
-			},
-			Derive(func(c *Argument) {
-				W, s := c.FixAs[A]("W"), c.FixAs[treeClass]("s")
-				in := c.Conjuncts(
-					c.Assume(),
-					"the object",
-					"the cycle section")
-				data := c.Have(
-					"the cycle is in the term and killed by its differential",
-					"s∈«godementTerm»(1,W).carrier ∧ «godementDifferential»(1,W,s)=«godementTerm»(2,W).zero",
-					By(in[1], theKernel.At(W, s)))
-				beta := c.TermAs[cochainTreeFamily]("«packOne»(W,s)")
-				cocycle := c.Have(
-					"inserting the section gives a cochain cocycle",
-					"«packOne»(W,s)∈cocycles(«sectionComplex»(W),1)",
-					By(
-						data,
-						At(godement_complex.GodementClassPackedCocycle, R, C, X, P, a, F, res, one, W, s),
-						degrees[1]))
-				cover, _, lifts := c.Obtain2As[Set[M], Fun[M, treeClass]](
-					"take a cover with local primitives for the inserted cocycle",
-					"∃S:set(M). ∃v:(M→set((prod(num,num→prod(I,Z))→prod(A,prod(Z,D))))). "+
-						"    S∈J(W) ∧ "+
-						"    (∀f:M. "+
-						"        f∈S ⇒ "+
-						"        v(f)∈«godementTerm»(0,C.source(f)).carrier ∧ "+
-						"        «godementDifferential»(0,C.source(f),v(f))=«godementRestriction»(1,f,s))",
-					By(
-						coverage,
-						points,
-						pre,
-						in[0],
-						cocycle,
-						At(godementCoverLocalValues, R, C, J, X, P, a, F, res, W, beta)))
-				lift := c.Conjuncts(
-					lifts,
-					"the chosen covering family",
-					"the primitive on each arrow")
-				c.Take(cover)
-				c.Do(SplitConj(
-					Case(
-						"use the chosen covering family",
-						By(lift[0])),
-					Case(
-						"the chosen sections are local lifts",
-						Derive(func(d *Argument) {
-							f := d.FixAs[M]("f")
-							in := d.Assume()
-							x := d.TermAs[treeClass]("v(f)")
-							d.Take(x)
-							d.Show(
-								"the primitive gives the local preimage",
-								By(in, lift[1].At(f)))
-						}))))
-			}))
+		successor := b.Have(
+			"one has successor two",
+			"1 + 1 = 2",
+			ByArith())
+		rows := b.Conjuncts(
+			GroupPremises(coverage, points, sheaf,
+				sheaf_cohomology.GodementKernelRows.At(R, C, J, X, P, a, F, res)),
+			"the consecutive kernel rows",
+			"the augmented row")
 		b.Show(
-			"the kernel, linearity and local surjectivity give the short exact sequence of sheaves",
-			By(
-				sheaf,
-				zeroSheaf,
-				ker,
-				unitMap,
-				p,
-				exact,
-				local,
-				site.SiteShortExactDef.At(R, C, J, F, res, G0, r0, Z, r1, u, d0)))
+			"use the augmented row in degrees zero and one",
+			By(b.Simplified(rows[1], Fwd(successor))))
 	}),
 })}
-
-type localPrimitiveClass = Set[Fun[Prod[Nat, Fun[Nat, Prod[I, Z]]], Prod[A, Prod[Z, D]]]]
-
-type localPrimitiveFamily = Fun[Nat, localPrimitiveClass]
 
 // godementCoverLocalValues — a Godement 1-cocycle β over U has, on some
 // covering family, degree-zero primitives whose differentials are the
@@ -826,7 +486,7 @@ var godementCoverLocalValues = godementCoverLocalValuesThm{family.Add(registry.P
 		F *Arrow[A, ModuleOps[B, D]],
 		res *Arrow2[M, D, D],
 		U *Expr[A],
-		β *Arrow[Nat, localPrimitiveClass],
+		β *Arrow[Nat, treeClass],
 		h Fact,
 	) {
 		hs := b.Conjuncts(
@@ -895,10 +555,10 @@ var godementCoverLocalValues = godementCoverLocalValuesThm{family.Add(registry.P
 					"(λm:num. «godementRestriction»(m,f,β(m)))∈image(«resolution»(C.source(f)).d(0),«resolution»( "+
 						"        C.source(f)).terms(0))",
 					By(successorBoundary, cochain_complex.CoboundariesSucc.Read(complex).At(zero)))
-				d := c.TermAs[Fun[localPrimitiveFamily, localPrimitiveFamily]]("«resolution»(C.source(f)).d(0)")
-				terms := c.TermAs[Set[localPrimitiveFamily]]("«resolution»(C.source(f)).terms(0)")
-				value := c.TermAs[localPrimitiveFamily]("λm:num. «godementRestriction»(m,f,β(m))")
-				_, lift := c.ObtainAs[localPrimitiveFamily](
+				d := c.TermAs[Fun[cochainTreeFamily, cochainTreeFamily]]("«resolution»(C.source(f)).d(0)")
+				terms := c.TermAs[Set[cochainTreeFamily]]("«resolution»(C.source(f)).terms(0)")
+				value := c.TermAs[cochainTreeFamily]("λm:num. «godementRestriction»(m,f,β(m))")
+				_, lift := c.ObtainAs[cochainTreeFamily](
 					"choose a degree-zero cochain with the prescribed differential",
 					"∃γ:(num→set((prod(num,num→prod(I,Z))→prod(A,prod(Z,D))))). "+
 						"    (λm:num. «godementRestriction»(m,f,β(m)))=«resolution»(C.source(f)).d(0,γ) ∧ "+
@@ -911,7 +571,10 @@ var godementCoverLocalValues = godementCoverLocalValuesThm{family.Add(registry.P
 				valueIn := c.Have(
 					"the active value of the primitive is a degree-zero section",
 					"γ(0)∈«godementTerm»(0,C.source(f)).carrier",
-					Simp(Fwd(godement_complex.GodementComplexDef), Fwd(chain_complex.ComplexTermsDef)),
+					Simp(
+						Fwd(godement_complex.GodementComplexDef),
+						Fwd(cochain_complex.SupportedComplexDef),
+						Fwd(chain_complex.ComplexTermsDef)),
 					BySets(liftData[1]))
 				read := c.Have(
 					"at degree one the boundary equality gives the direct differential",
@@ -925,23 +588,22 @@ var godementCoverLocalValues = godementCoverLocalValuesThm{family.Add(registry.P
 						readAtOne := e.Simplified(
 							atOne,
 							Fwd(godement_complex.GodementComplexDef),
+							Fwd(cochain_complex.SupportedComplexDef),
 							Fwd(chain_complex.ComplexDifferentialDef),
 							Fwd(successor))
 						e.Show(
 							"the complex differential at degree one is the Godement differential",
 							By(readAtOne))
 					}))
-				c.Take(c.TermAs[localPrimitiveClass]("γ(0)"))
+				c.Take(c.TermAs[treeClass]("γ(0)"))
 				c.Show(
 					"the active value solves the local differential equation",
 					By(valueIn, read))
 			}))
-		v, choice := b.ObtainAs[Fun[M, localPrimitiveClass]](
+		v, choice := b.ObtainAs[Fun[M, treeClass]](
 			"choose a primitive at each member of the cover",
 			"∃v:(M→set((prod(num,num→prod(I,Z))→prod(A,prod(Z,D))))). ∀f:M. f∈S ⇒ «localLift»(f,v(f))",
-			By(
-				preimages,
-				functions.ChooseOn.At(b.TermAs[Fun2[M, localPrimitiveClass, Bool]]("«localLift»"), S)))
+			By(preimages, functions.ChooseOn.At(b.TermAs[Fun2[M, treeClass, Bool]]("«localLift»"), S)))
 		b.Take(S)
 		b.Take(v)
 		b.Show(
@@ -1008,7 +670,7 @@ var godementLocalCechPrimitive = godementLocalCechPrimitiveThm{family.Add(regist
 		F *Arrow[A, ModuleOps[B, D]],
 		res *Arrow2[M, D, D],
 		U *Expr[A],
-		β *Arrow[Nat, localPrimitiveClass],
+		β *Arrow[Nat, treeClass],
 		h Fact,
 	) {
 		hs := b.Conjuncts(
@@ -1027,8 +689,8 @@ var godementLocalCechPrimitive = godementLocalCechPrimitiveThm{family.Add(regist
 			"∀d:num. site_presheaf(C, λW:A. «termAt»(d, W).carrier, «godementRestriction»(d))",
 			Derive(func(c *Argument) {
 				d := c.FixAs[Nat]("d")
-				level := c.TermAs[Fun[A, ModuleOps[B, localPrimitiveClass]]]("«termAt»(d)")
-				restrictions := c.TermAs[Fun2[M, localPrimitiveClass, localPrimitiveClass]](
+				level := c.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«termAt»(d)")
+				restrictions := c.TermAs[Fun2[M, treeClass, treeClass]](
 					"«godementRestriction»(d)")
 				pre := c.Have(
 					"the term is a module presheaf",
@@ -1057,13 +719,16 @@ var godementLocalCechPrimitive = godementLocalCechPrimitiveThm{family.Add(regist
 			BySets(
 				hs[4],
 				cochain_complex.CocyclesDef.At(
-					b.TermAs[chain_complex.ComplexOps[B, localPrimitiveFamily]]("«resolution»(U)"), one)))
+					b.TermAs[chain_complex.ComplexOps[B, cochainTreeFamily]]("«resolution»(U)"), one)))
 		active := b.Have(
 			"the degree-one class is a section",
 			"β(1)∈«godementTerm»(1,U).carrier",
-			Simp(Fwd(godement_complex.GodementComplexDef), Fwd(chain_complex.ComplexTermsDef)),
+			Simp(
+				Fwd(godement_complex.GodementComplexDef),
+				Fwd(cochain_complex.SupportedComplexDef),
+				Fwd(chain_complex.ComplexTermsDef)),
 			BySets(inTerm))
-		S, _, values := b.Obtain2As[Set[M], Fun[M, localPrimitiveClass]](
+		S, _, values := b.Obtain2As[Set[M], Fun[M, treeClass]](
 			"choose local primitives on one cover",
 			"∃S:set(M). ∃v:(M→set((prod(num,num→prod(I,Z))→prod(A,prod(Z,D))))). "+
 				"    S∈J(U) ∧ (∀f:M. f∈S ⇒ «localLift»(f,v(f)))",
@@ -1085,7 +750,7 @@ var godementLocalCechPrimitive = godementLocalCechPrimitiveThm{family.Add(regist
 			"the cover is a family of morphisms",
 			"S⊆C.morphisms",
 			BySets(arrows))
-		cochain, value := b.LetAs[Fun[overlapTuple, localPrimitiveClass]](
+		cochain, value := b.LetAs[Fun[overlapTuple, treeClass]](
 			"w",
 			"λt:prod(num,num→prod(M,M)). "+
 				"    COND( "+
@@ -1127,7 +792,7 @@ var godementLocalCechPrimitive = godementLocalCechPrimitiveThm{family.Add(regist
 					"the source")
 				f := c.TermAs[M]("«member»(t)")
 				g := c.TermAs[M]("«leg»(t)")
-				vf := c.TermAs[localPrimitiveClass]("v(«member»(t))")
+				vf := c.TermAs[treeClass]("v(«member»(t))")
 				c.Show(
 					"apply the carrier restriction law to the chosen section",
 					By(
@@ -1186,7 +851,7 @@ var godementLocalCechPrimitive = godementLocalCechPrimitiveThm{family.Add(regist
 					Simp(Fwd(cech_complex.OverlapPullDef), Fwd(pairs.Snd), Fwd(pairs.Fst), Fwd(index)),
 					Basic())
 				f, g := c.TermAs[M]("«member»(t)"), c.TermAs[M]("«leg»(t)")
-				vf := c.TermAs[localPrimitiveClass]("v(«member»(t))")
+				vf := c.TermAs[treeClass]("v(«member»(t))")
 				comp := c.Have(
 					"restriction along the composite is iterated restriction",
 					"«godementRestriction»(0,C.compose(«leg»(t),h),v(«member»(t))) = "+
@@ -1229,8 +894,8 @@ var godementLocalCechPrimitive = godementLocalCechPrimitiveThm{family.Add(regist
 				natural,
 				cech_complex.InSiteCechTerms.At(
 					C,
-					b.TermAs[Fun[A, ModuleOps[B, localPrimitiveClass]]]("«termAt»(0)"),
-					b.TermAs[Fun2[M, localPrimitiveClass, localPrimitiveClass]]("«godementRestriction»(0)"),
+					b.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«termAt»(0)"),
+					b.TermAs[Fun2[M, treeClass, treeClass]]("«godementRestriction»(0)"),
 					S,
 					zero,
 					cochain)))
@@ -1248,7 +913,7 @@ var godementLocalCechPrimitive = godementLocalCechPrimitiveThm{family.Add(regist
 					"the target",
 					"the source")
 				f, g := c.TermAs[M]("«member»(t)"), c.TermAs[M]("«leg»(t)")
-				vf := c.TermAs[localPrimitiveClass]("v(«member»(t))")
+				vf := c.TermAs[treeClass]("v(«member»(t))")
 				commutes := c.Have(
 					"the differential of the restricted primitive is the restricted differential",
 					"«godementDifferential»(0,overlap_source(C, t),w(t)) = "+
@@ -1679,10 +1344,7 @@ var godementCechComparisonWitness = godementCechComparisonWitnessThm{family.Add(
 	}),
 })}
 
-// godementZeroCechAcyclic — the degree-zero Godement term has no Čech
-// cohomology: reading the germs of the leaves is an isomorphism of presheaves
-// onto the sheaf of families of germs, which has none, and an isomorphism
-// carries the exactness of each Čech complex back.
+// godementZeroCechAcyclic specializes Čech acyclicity of the terms to degree zero.
 var godementZeroCechAcyclic = godementZeroCechAcyclicThm{family.Add(registry.ProofEntry{
 	Name: "godementZeroCechAcyclic",
 	Key:  "prop_41361226e271bfd5",
@@ -1701,20 +1363,6 @@ var godementZeroCechAcyclic = godementZeroCechAcyclicThm{family.Add(registry.Pro
 			"module_site_presheaf(R, C, F, res)",
 		},
 		Conclusion: "cech_acyclic(R, C, J, «godementTerm»(0), «godementRestriction»(0))",
-		Abbrev: Abbrev{
-			{Name: "germFamilies", Text: "godement_sheaf(C, X, P, a, F, res)"},
-			{Name: "germRestriction", Text: "godement_sheaf_restriction(C, X, P, a, F, res)"},
-			{Name: "germsOfLeaves", Text: "λU:A. " +
-				"λγ:set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D))). " +
-				"λq:prod(I, Z). " +
-				"    COND(q ∈ godement_lifts(X, P, U), " +
-				"        ⋃{ " +
-				"            site_germ(C, P(fst(q)), a(fst(q)), λW:A. F(W).carrier, res, fst(τ(«singlePath»(q))), fst(snd(τ(«singlePath»(q)))), snd(snd(τ(«singlePath»(q))))):set( " +
-				"                prod(A, prod(Z, D))) | " +
-				"            τ:prod(num, num → prod(I, Z)) → prod(A, prod(Z, D)) | " +
-				"            τ ∈ γ}, " +
-				"        site_stalk(C, P(fst(q)), a(fst(q)), F, res).zero)"},
-		},
 	}, func(
 		b *Argument,
 		R *Expr[RingOps[B]],
@@ -1725,113 +1373,14 @@ var godementZeroCechAcyclic = godementZeroCechAcyclicThm{family.Add(registry.Pro
 		a *Expr[Fun3[I, M, Z, Z]],
 		F *Arrow[A, ModuleOps[B, D]],
 		res *Arrow2[M, D, D],
-		given Fact,
+		cover, points, presheaf Fact,
 	) {
-		h := b.Conjuncts(
-			given,
-			"the decomposable coverage",
-			"each index is a point",
-			"the coefficient presheaf")
-		coverage := cech_complex.DecomposableCoverageCoverage.Read(h[0])
-		zeroGerms := b.Conjuncts(
-			GroupPremises(
-				coverage, h[1], h[2], At(godement_terms.GodementDegreeZeroGerms, R, C, J, X, P, a, F, res)),
-			"reading the germs of the leaves is an isomorphism over each object",
-			"it commutes with the restrictions")
-		G0, r0 :=
-			b.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«godementTerm»(0)"),
-			b.TermAs[Fun2[M, treeClass, treeClass]]("«godementRestriction»(0)")
-		G, r :=
-			b.TermAs[Fun[A, ModuleOps[B, germFamily]]]("«germFamilies»"),
-			b.TermAs[Fun2[M, germFamily, germFamily]]("«germRestriction»")
-		read := b.TermAs[Fun2[A, treeClass, germFamily]]("«germsOfLeaves»")
-		pre0 := b.Have(
-			"the degree-zero term is a presheaf of modules",
-			"module_site_presheaf(R, C, «godementTerm»(0), «godementRestriction»(0))",
-			By(
-				coverage,
-				h[1],
-				h[2],
-				At(godement_terms.GodementLevelsSheaves, R, C, J, X, P, a, F, res, b.Ctx().Nat(0)),
-				site.ModuleSheafPresheaf.At(R, C, J, G0, r0)))
-		preG := b.Have(
-			"so are the families of germs",
-			"module_site_presheaf(R, C, «germFamilies», «germRestriction»)",
-			By(
-				site.CoverageCategory.Read(coverage).AsFact(),
-				h[1],
-				h[2],
-				At(godement_germ_families.GodementFamiliesPresheaf, R, C, J, X, P, a, F, res)))
-		iso := b.Have(
-			"reading the germs of the leaves is an isomorphism of presheaves",
-			"site_sheaf_isomorphism(R, "+
-				"    C, "+
-				"    «godementTerm»(0), "+
-				"    «godementRestriction»(0), "+
-				"    «germFamilies», "+
-				"    «germRestriction», "+
-				"    «germsOfLeaves»)",
-			Simp(Fwd(site.SiteSheafIsomorphismDef), Fwd(site.SiteSheafMapDef)),
-			SplitConjAll(
-				Case(
-					"it is linear over every object",
-					Derive(func(d *Argument) {
-						W := d.FixAs[A]("W")
-						component := d.Have(
-							"it is an isomorphism over W",
-							"module_isomorphism(R, «godementTerm»(0, W), «germFamilies»(W), «germsOfLeaves»(W))",
-							By(d.Assume(), zeroGerms[0].At(W)))
-						d.Show(
-							"an isomorphism is linear",
-							By(
-								component,
-								module_homomorphism.ModuleIsomorphismDef.At(
-									R,
-									d.TermAs[ModuleOps[B, treeClass]]("«godementTerm»(0, W)"),
-									d.TermAs[ModuleOps[B, germFamily]]("«germFamilies»(W)"),
-									d.TermAs[Fun[treeClass, germFamily]]("«germsOfLeaves»(W)"))))
-					})),
-				Case(
-					"it commutes with the restrictions",
-					By(zeroGerms[1])),
-				Case(
-					"it is an isomorphism over every object",
-					By(zeroGerms[0]))))
-		acyclic := b.Have(
-			"the families of germs have no Čech cohomology",
-			"cech_acyclic(R, C, J, «germFamilies», «germRestriction»)",
-			By(h[0], h[1], h[2], At(godement_germ_families.GodementCechAcyclic, R, C, J, X, P, a, F, res)))
-		germsExact := b.Unfolded(acyclic, godement_germ_families.CechAcyclicDef)
-		b.Do(Unfold(godement_germ_families.CechAcyclicDef))
-		U, S, n := b.FixAs[A]("U"), b.FixAs[Set[M]]("S"), b.FixAs[Nat]("n")
-		cover := b.Conjuncts(
-			b.Assume(),
-			"the object",
-			"the covering family",
-			"the positive degree")
-		arrows := b.Have(
-			"the covering family consists of morphisms",
-			"S ⊆ C.morphisms",
-			Simp(Fwd(set_basic.SubsetDef)),
-			Derive(func(e *Argument) {
-				f := e.FixAs[M]("f")
-				e.Show(
-					"a member of a covering family is a morphism",
-					By(cover[0], cover[1], e.Assume(), site.CoverageArrows.Read(coverage).AsFact().At(U, S, f)))
-			}))
-		exact := b.Have(
-			"the Čech complex of the families of germs on S is exact in degree n",
-			"cocycles(site_cech_complex(R, C, «germFamilies», «germRestriction», S), n) = "+
-				"coboundaries(site_cech_complex(R, C, «germFamilies», «germRestriction», S), n)",
-			By(cover[0], cover[1], cover[2], germsExact.At(U, S, n)))
 		b.Show(
-			"the isomorphism carries the exactness back to the degree-zero term",
+			"use Čech acyclicity of the zeroth term",
 			By(
-				pre0,
-				preG,
-				iso,
-				arrows,
-				exact,
-				At(cech_complex.CechExactTransport, R, C, G0, r0, G, r, read, S, n)))
+				cover,
+				points,
+				presheaf,
+				godement_acyclic.GodementTermsCechAcyclic.At(R, C, J, X, P, a, F, res, b.TermAs[Nat]("0"))))
 	}),
 })}

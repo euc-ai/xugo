@@ -384,6 +384,30 @@ func (th continuousOnComposeReading) At(f Typed[Fun[Real, Real]], t Typed[Set[Re
 	return th.fact.At(f, t)
 }
 
+type continuousOnCongruenceThm struct{ entry *registry.ProofEntry }
+
+func (th continuousOnCongruenceThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th continuousOnCongruenceThm) DepName() string { return th.entry.Name }
+
+func (th continuousOnCongruenceThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th continuousOnCongruenceThm) At(s Typed[Set[Real]], f, g Typed[Fun[Real, Real]]) Fact {
+	return At(th.entry, s, f, g)
+}
+
+type continuousOnCongruenceReading struct{ fact Fact }
+
+func (th continuousOnCongruenceReading) AsFact() Fact { return th.fact }
+
+func (th continuousOnCongruenceThm) Read(instance any) continuousOnCongruenceReading {
+	return continuousOnCongruenceReading{fact: Read(th.entry, instance)}
+}
+
+func (th continuousOnCongruenceReading) At(g Typed[Fun[Real, Real]]) Fact {
+	return th.fact.At(g)
+}
+
 type continuousOnConstThm struct{ entry *registry.ProofEntry }
 
 func (th continuousOnConstThm) Entry() *registry.ProofEntry { return th.entry }

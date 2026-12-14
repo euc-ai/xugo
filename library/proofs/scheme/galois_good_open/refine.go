@@ -29,29 +29,21 @@ import (
 // has every member map the chart onto itself.
 var GroupKeepsChart = groupKeepsChartThm{family.Add(registry.ProofEntry{
 	Name: "GroupKeepsChart",
-	Key:  "prop_884e382a9f8c5f2c",
-	Build: family.Theorem(Statement{
+	Key:  "prop_27ef04f64f433f2c",
+	Build: GaloisGoodOpen.Law(Statement{
 		Abbrev: Abbrev{
-			{Name: "G", Text: "field_automorphisms(M, field_adjoin(M, k, {t}), L)"},
+			{Name: "G", Text: "field_automorphisms(U.ambient, " +
+				"    field_adjoin(U.ambient, U.constants, {U.parameter}), " +
+				"    U.functions)"},
 			{Name: "undo", Text: "permutation_map(permutation_inverse(s))"},
 		},
-		Binders: "∀M:field_on(A). ∀k L C:set(A). ∀t:A. ∀a:(num → A). ∀s:permutation(A).",
-		Hypotheses: []string{
-			"galois_good_open(M, k, L, t, C, a)",
-			"s ∈ «G»",
-		},
+		Binders:    "∀s:permutation(A).",
+		Hypotheses: []string{"s ∈ «G»"},
 		Conclusion: "permutation_inverse(s) ∈ «G» ∧ " +
-			"(∀y:A. y ∈ C ⇒ permutation_map(s, y) ∈ C ∧ «undo»(y) ∈ C)",
-	}, func(
-		arg *Argument,
-		M field.FieldFact[on.M],
-		k, L, C *Expr[Set[A]],
-		t *Expr[A],
-		a *Arrow[Nat, A],
-		s *Expr[symmetric_group.Permutation[A]],
-		good, inG Fact,
-	) {
-		base := arg.TermAs[Set[A]]("field_adjoin(M, k, {t})")
+			"(∀y:A. y ∈ U.chart ⇒ permutation_map(s, y) ∈ U.chart ∧ «undo»(y) ∈ U.chart)",
+	}, func(arg *Argument, good Fact, s *Expr[symmetric_group.Permutation[A]], inG Fact) {
+		U := ReadGoodOpen(arg, good)
+		base := arg.TermAs[Set[A]]("field_adjoin(U.ambient, U.constants, {U.parameter})")
 		automorphisms := arg.TermAs[Set[symmetric_group.Permutation[A]]]("«G»")
 		permutations := arg.TermAs[group.GroupOps[symmetric_group.Permutation[A]]]("permutation_group")
 		inverse := arg.TermAs[symmetric_group.Permutation[A]]("permutation_inverse(s)")
@@ -59,14 +51,14 @@ var GroupKeepsChart = groupKeepsChartThm{family.Add(registry.ProofEntry{
 		subgroupG := arg.Have(
 			"G is a group of permutations",
 			"subgroup(permutation_group, «G»)",
-			By(field_automorphism.AutomorphismsSubgroup.Read(M).AsFact().At(base, L)))
+			By(field_automorphism.AutomorphismsSubgroup.Read(U.Ambient).AsFact().At(base, U.Functions)))
 		inverseIn := arg.Have(
 			"so it holds the inverse of s",
 			"permutation_inverse(s) ∈ «G»",
 			By(inG, subgroupG, group.SubgroupInv.At(permutations, automorphisms, s)))
 		keeps := arg.Have(
 			"a map of C onto C keeps C",
-			"∀y:A. y ∈ C ⇒ permutation_map(s, y) ∈ C ∧ «undo»(y) ∈ C",
+			"∀y:A. y ∈ U.chart ⇒ permutation_map(s, y) ∈ U.chart ∧ «undo»(y) ∈ U.chart",
 			Derive(func(b *Argument) {
 				b.FixAs[A]("y")
 				inC := b.Assume()
@@ -568,28 +560,23 @@ var AutomorphismKeepsAway = automorphismKeepsAwayThm{family.Add(registry.ProofEn
 	}),
 })}
 
-// groupKeepsAway reads, on a good open (C, a) with c(t) inverted, that each
-// member s of G keeps the localization: s keeps C (GroupKeepsChart), and an
-// automorphism keeping C keeps C with c(t) inverted (keepsAway,
-// AutomorphismKeepsAway's second clause). The claim spells the parameters'
-// letters M, k, L, C, t and c.
-func groupKeepsAway(
-	arg *Argument,
-	M field.FieldFact[on.M],
-	k, L, C *Expr[Set[A]],
-	t *Expr[A],
-	a, c *Arrow[Nat, A],
-	good, keepsAway Fact,
-) Fact {
+// groupKeepsAway reads, on a good open U with c(t) inverted in its chart, that
+// each member s of G keeps the localization: s keeps the chart
+// (GroupKeepsChart), and an automorphism keeping the chart keeps it with c(t)
+// inverted (keepsAway, AutomorphismKeepsAway's second clause). The claim spells
+// the good open U and the polynomial c, as the members calling it bind them.
+func groupKeepsAway(arg *Argument, good Fact, c *Arrow[Nat, A], keepsAway Fact) Fact {
 	return arg.Have(
 		"G keeps the localization",
 		Statement{
 			Binders: "∀s:permutation(A). ∀y:A.",
 			Hypotheses: []string{
-				"s ∈ field_automorphisms(M, field_adjoin(M, k, {t}), L)",
-				"y ∈ ring_away(field_ring(M), C, polynomial_eval(c, t))",
+				"s ∈ " +
+					"field_automorphisms(U.ambient, field_adjoin(U.ambient, U.constants, {U.parameter}), U.functions)",
+				"y ∈ ring_away(field_ring(U.ambient), U.chart, polynomial_eval(c, U.parameter))",
 			},
-			Conclusion: "permutation_map(s, y) ∈ ring_away(field_ring(M), C, polynomial_eval(c, t))",
+			Conclusion: "permutation_map(s, y) ∈ " +
+				"ring_away(field_ring(U.ambient), U.chart, polynomial_eval(c, U.parameter))",
 		},
 		Derive(func(b *Argument) {
 			s := b.FixAs[symmetric_group.Permutation[A]]("s")
@@ -600,132 +587,138 @@ func groupKeepsAway(
 				"y lies in the localization")
 			keeps := b.Have(
 				"s keeps C",
-				"∀u:A. u ∈ C ⇒ permutation_map(s, u) ∈ C",
-				By(good, given[0], GroupKeepsChart.Read(M).At(k, L, C, t, a, s)))
+				"∀u:A. u ∈ U.chart ⇒ permutation_map(s, u) ∈ U.chart",
+				By(given[0], Read(GroupKeepsChart, good).At(s)))
 			b.Show(
 				"so it keeps the localization",
 				By(given[0], given[1], keeps, keepsAway.At(s).At(y)))
 		}))
 }
 
-// GoodFibreAway — the fibre of C with c(t) inverted over a good point keeps the
-// torsor structure of the fibre of C. Restriction to C is a bijection of the
+// GoodFibreAway — on a good open U with chart C, the fibre of C with c(t)
+// inverted, over a point good for a and for c, keeps the torsor structure of
+// the fibre of C. Restriction to C is a bijection of the
 // fibres, compatible with the action of G, and a map of a set with an action
 // that is injective and compatible carries each clause back. For a subgroup H,
 // invariant_chart(C[1/c(t)], H) = invariant_chart(C, H)[1/c(t)]
 // (InvariantChartAway), so restriction is a bijection there too.
 var GoodFibreAway = goodFibreAwayThm{family.Add(registry.ProofEntry{
 	Name: "GoodFibreAway",
-	Key:  "prop_401ff03a24ef8ef9",
-	Build: family.Theorem(Statement{
+	Key:  "prop_74896872fbdf30a",
+	Build: GaloisGoodOpen.Law(Statement{
 		Abbrev: Abbrev{
-			{Name: "base", Text: "field_adjoin(M, k, {t})"},
-			{Name: "G", Text: "field_automorphisms(M, «base», L)"},
-			{Name: "away", Text: "ring_away(field_ring(M), C, polynomial_eval(c, t))"},
-			{Name: "fibre", Text: "λX:set(A). geometric_fibre(M, k, X, t, x)"},
-			{Name: "restriction", Text: "λev:(A → A). λy:A. COND(y ∈ C, ev(y), M.zero)"},
+			{Name: "base", Text: "field_adjoin(U.ambient, U.constants, {U.parameter})"},
+			{Name: "G", Text: "field_automorphisms(U.ambient, «base», U.functions)"},
+			{Name: "away", Text: "ring_away(field_ring(U.ambient), U.chart, polynomial_eval(c, U.parameter))"},
+			{Name: "fibre", Text: "λX:set(A). geometric_fibre(U.ambient, U.constants, X, U.parameter, x)"},
+			{Name: "restriction", Text: "λev:(A → A). λy:A. COND(y ∈ U.chart, ev(y), U.ambient.zero)"},
 			{Name: "undo", Text: "λs:permutation(A). permutation_map(permutation_inverse(s))"},
 		},
-		Binders: "∀M:field_on(A). ∀k L C:set(A). ∀t x:A. ∀a c:(num → A).",
+		Binders: "∀x:A. ∀c:(num → A).",
 		Hypotheses: []string{
-			"galois_good_open(M, k, L, t, C, a)",
-			"polynomial_over(k, c)",
-			"polynomial_eval(c, t) ≠ M.zero",
-			"x ∈ algebraic_elements(M, k)",
-			"polynomial_eval(a, x) ≠ M.zero",
-			"polynomial_eval(c, x) ≠ M.zero",
+			"polynomial_over(U.constants, c)",
+			"polynomial_eval(c, U.parameter) ≠ U.ambient.zero",
+			"x ∈ algebraic_elements(U.ambient, U.constants)",
+			"polynomial_eval(U.denominator, x) ≠ U.ambient.zero",
+			"polynomial_eval(c, x) ≠ U.ambient.zero",
 		},
-		Conclusion: "free_finite_action(galois_group(M, «base», L), " +
+		Conclusion: "free_finite_action(galois_group(U.ambient, «base», U.functions), " +
 			"    «fibre»(«away»), " +
-			"    evaluation_action(field_ring(M), «away»)) ∧ " +
+			"    evaluation_action(field_ring(U.ambient), «away»)) ∧ " +
 			"card(«fibre»(«away»)) = card(«G») ∧ " +
 			"(∀ev ew:(A → A). " +
 			"    ev ∈ «fibre»(«away») ∧ ew ∈ «fibre»(«away») ⇒ " +
-			"    ∃s:permutation(A). s ∈ «G» ∧ evaluation_action(field_ring(M), «away», s, ev) = ew) ∧ " +
+			"    ∃s:permutation(A). " +
+			"        s ∈ «G» ∧ evaluation_action(field_ring(U.ambient), «away», s, ev) = ew) ∧ " +
 			"(∀H:set(permutation(A)). " +
-			"    subgroup(galois_group(M, «base», L), H) ⇒ " +
-			"    image((λev:(A → A).(λy:A. COND(y ∈ invariant_chart(«away», H), ev(y), M.zero))), " +
+			"    subgroup(galois_group(U.ambient, «base», U.functions), H) ⇒ " +
+			"    image((λev:(A → A).(λy:A. COND(y ∈ invariant_chart(«away», H), ev(y), U.ambient.zero))), " +
 			"        «fibre»(«away»)) = " +
 			"    «fibre»(invariant_chart(«away», H)) ∧ " +
 			"    (∀ev ew:(A → A). " +
 			"        ev ∈ «fibre»(«away») ∧ ew ∈ «fibre»(«away») ⇒ " +
 			"        ((∀y:A. y ∈ invariant_chart(«away», H) ⇒ ev(y) = ew(y)) ⇔ " +
-			"            ∃s:permutation(A). s ∈ H ∧ evaluation_action(field_ring(M), «away», s, ev) = ew)))",
+			"            ∃s:permutation(A). " +
+			"                s ∈ H ∧ evaluation_action(field_ring(U.ambient), «away», s, ev) = ew)))",
 	}, func(
 		arg *Argument,
-		M field.FieldFact[on.M],
-		k, L, C *Expr[Set[A]],
-		t, x *Expr[A],
-		a, c *Arrow[Nat, A],
-		good, overK, valueNonzero, xInClosure, rootFreeA, rootFreeC Fact,
+		good Fact,
+		x *Expr[A],
+		c *Arrow[Nat, A],
+		overK, valueNonzero, xInClosure, rootFreeA, rootFreeC Fact,
 	) {
-		ops := arg.TermAs[FieldOps[A]]("M")
-		fieldRing := arg.TermAs[RingOps[A]]("field_ring(M)")
-		ring := field.RingOn.Read(M)
+		U := ReadGoodOpen(arg, good)
+		ops := arg.TermAs[FieldOps[A]]("U.ambient")
+		fieldRing := arg.TermAs[RingOps[A]]("field_ring(U.ambient)")
+		ring := field.RingOn.Read(U.Ambient)
 		base := arg.TermAs[Set[A]]("«base»")
-		value := arg.TermAs[A]("polynomial_eval(c, t)")
+		value := arg.TermAs[A]("polynomial_eval(c, U.parameter)")
 		away := arg.TermAs[Set[A]]("«away»")
 		subfieldK := arg.Have(
 			"k is a subfield",
-			"subfield(M, k)",
+			"subfield(U.ambient, U.constants)",
 			By(GoodOpenConstantsSubfield.Read(good)))
 		subfieldL := arg.Have(
 			"L is a subfield",
-			"subfield(M, L)",
+			"subfield(U.ambient, U.functions)",
 			By(GoodOpenFieldSubfield.Read(good)))
 		subfieldBase := arg.Have(
 			"k(t) is a subfield",
-			"subfield(M, «base»)",
-			By(good, GoodOpenRationalSubfield.Read(M).At(k, L, C, t, a)))
+			"subfield(U.ambient, «base»)",
+			By(Read(GoodOpenRationalSubfield, good)))
 		kInBase, tInBase := GoodOpenConstantsInRational.Read(good), GoodOpenParameterInRational.Read(good)
 		baseInL := arg.Have(
 			"k(t) lies in L",
-			"«base» ⊆ L",
+			"«base» ⊆ U.functions",
 			By(GoodOpenRationalInField.Read(good)))
 		subringC := arg.Have(
 			"C is a subring",
-			"subring(field_ring(M), C)",
-			By(good, GoodOpenChartSubring.Read(M).At(k, L, C, t, a)))
+			"subring(field_ring(U.ambient), U.chart)",
+			By(Read(GoodOpenChartSubring, good)))
 		CInL := arg.Have(
 			"C lies in L",
-			"C ⊆ L",
+			"U.chart ⊆ U.functions",
 			By(GoodOpenChartInField.Read(good)))
 		clause := ReadGoodFibre(arg, good, x, xInClosure, rootFreeA)
 		kInC := arg.Have(
 			"k lies in C",
-			"k ⊆ C",
-			By(good, GoodOpenConstantsInChart.Read(M).At(k, L, C, t, a)))
+			"U.constants ⊆ U.chart",
+			By(Read(GoodOpenConstantsInChart, good)))
 		tInC := arg.Have(
 			"t lies in C",
-			"t ∈ C",
-			By(good, GoodOpenParameterInChart.Read(M).At(k, L, C, t, a)))
+			"U.parameter ∈ U.chart",
+			By(Read(GoodOpenParameterInChart, good)))
 		valueInPolynomials := arg.Have(
 			"c(t) lies in k[t]",
-			"polynomial_eval(c, t) ∈ polynomial_image(field_ring(M), k, t)",
-			BySets(overK, algebraic_element.PolynomialImageDef.At(fieldRing, k, t)))
-		tm := GoodParameterInField(arg, t, good)
+			"polynomial_eval(c, U.parameter) ∈ "+
+				"polynomial_image(field_ring(U.ambient), U.constants, U.parameter)",
+			BySets(overK, algebraic_element.PolynomialImageDef.At(fieldRing, U.Constants, U.Parameter)))
+		tm := GoodParameterInField(arg, U.Parameter, good)
 		valueInBase := arg.Have(
 			"so it lies in k(t), which holds k[t]",
-			"polynomial_eval(c, t) ∈ «base»",
-			BySets(valueInPolynomials, subfieldK, algebraic_element.PolynomialImageRing.Read(M).At(k, tm)))
+			"polynomial_eval(c, U.parameter) ∈ «base»",
+			BySets(
+				valueInPolynomials,
+				subfieldK,
+				algebraic_element.PolynomialImageRing.Read(U.Ambient).At(U.Constants, tm)))
 		valueInC := arg.Have(
 			"and in C, which holds k[t]",
-			"polynomial_eval(c, t) ∈ C",
-			BySets(valueInPolynomials, good, GoodOpenPolynomialsInChart.Read(M).At(k, L, C, t, a)))
+			"polynomial_eval(c, U.parameter) ∈ U.chart",
+			BySets(valueInPolynomials, Read(GoodOpenPolynomialsInChart, good)))
 		awayRing := arg.Conjuncts(
 			arg.Have(
 				"C with c(t) inverted is a subring holding C",
-				"C ⊆ «away» ∧ subring(field_ring(M), «away»)",
-				By(ring, subringC, valueInC, ring_away.RingAwaySubring.At(fieldRing, C, value))),
+				"U.chart ⊆ «away» ∧ subring(field_ring(U.ambient), «away»)",
+				By(ring, subringC, valueInC, ring_away.RingAwaySubring.At(fieldRing, U.Chart, value))),
 			"C lies in the localization",
 			"the localization is a subring")
 		kInAway := arg.Have(
 			"k lies in the localization",
-			"k ⊆ «away»",
+			"U.constants ⊆ «away»",
 			BySets(kInC, awayRing[0]))
 		tInAway := arg.Have(
 			"t lies in the localization",
-			"t ∈ «away»",
+			"U.parameter ∈ «away»",
 			BySets(tInC, awayRing[0]))
 		awayKeeps := arg.Conjuncts(
 			GroupPremises(
@@ -735,7 +728,7 @@ var GoodFibreAway = goodFibreAwayThm{family.Add(registry.ProofEntry{
 				CInL,
 				valueInBase,
 				valueNonzero,
-				AutomorphismKeepsAway.Read(M).At(base, L, C, value)),
+				AutomorphismKeepsAway.Read(U.Ambient).At(base, U.Functions, U.Chart, value)),
 			"the localization lies in L",
 			"an automorphism keeping C keeps the localization")
 		bijection := arg.Conjuncts(
@@ -748,20 +741,22 @@ var GoodFibreAway = goodFibreAwayThm{family.Add(registry.ProofEntry{
 				xInClosure,
 				subfieldK,
 				rootFreeC,
-				FibreAway.Read(M).At(k, C, t, x, c)),
+				FibreAway.Read(U.Ambient).At(U.Constants, U.Chart, U.Parameter, x, c)),
 			"restriction is injective on the fibre of the localization",
 			"its image is the fibre of C")
 		fibreMember := arg.Have(
 			"A map lies in the fibre of the localization when it is a geometric point of it over x",
-			"∀ev:(A → A). ev ∈ «fibre»(«away») ⇔ ev ∈ geometric_evaluation_points(M, k, «away») ∧ ev(t) = x",
-			BySets(GeometricFibreDef.At(ops, k, away, t, x)))
+			"∀ev:(A → A). "+
+				"    ev ∈ «fibre»(«away») ⇔ "+
+				"    ev ∈ geometric_evaluation_points(U.ambient, U.constants, «away») ∧ ev(U.parameter) = x",
+			BySets(GeometricFibreDef.At(ops, U.Constants, away, U.Parameter, x)))
 		permutations := arg.TermAs[group.GroupOps[symmetric_group.Permutation[A]]]("permutation_group")
 		automorphisms := arg.TermAs[Set[symmetric_group.Permutation[A]]]("«G»")
 		subgroupG := arg.Have(
 			"G is a group of permutations",
 			"subgroup(permutation_group, «G»)",
-			By(field_automorphism.AutomorphismsSubgroup.Read(M).AsFact().At(base, L)))
-		keepsAway := groupKeepsAway(arg, M, k, L, C, t, a, c, good, awayKeeps[1])
+			By(field_automorphism.AutomorphismsSubgroup.Read(U.Ambient).AsFact().At(base, U.Functions)))
+		keepsAway := groupKeepsAway(arg, good, c, awayKeeps[1])
 		fixesBase := arg.Have(
 			"G fixes k(t)",
 			"∀s:permutation(A). ∀y:A. s ∈ «G» ∧ y ∈ «base» ⇒ permutation_map(s, y) = y",
@@ -774,14 +769,14 @@ var GoodFibreAway = goodFibreAwayThm{family.Add(registry.ProofEntry{
 					"y lies in k(t)")
 				b.Show(
 					"by the definition of G",
-					BySets(given[0], given[1], field_automorphism.FieldAutomorphismsDef.At(ops, base, L)))
+					BySets(given[0], given[1], field_automorphism.FieldAutomorphismsDef.At(ops, base, U.Functions)))
 			}))
 		pointActs := arg.Have(
 			"G moves the fibre of the localization into itself",
 			Statement{
 				Binders:    "∀s:permutation(A). ∀ev:(A → A).",
 				Hypotheses: []string{"s ∈ «G»", "ev ∈ «fibre»(«away»)"},
-				Conclusion: "evaluation_action(field_ring(M), «away», s, ev) ∈ «fibre»(«away»)",
+				Conclusion: "evaluation_action(field_ring(U.ambient), «away», s, ev) ∈ «fibre»(«away»)",
 			},
 			Derive(func(b *Argument) {
 				s := b.FixAs[symmetric_group.Permutation[A]]("s")
@@ -793,15 +788,15 @@ var GoodFibreAway = goodFibreAwayThm{family.Add(registry.ProofEntry{
 				data := b.Conjuncts(
 					b.Have(
 						"ev is a point of the localization over x",
-						"ev ∈ geometric_evaluation_points(M, k, «away») ∧ ev(t) = x",
+						"ev ∈ geometric_evaluation_points(U.ambient, U.constants, «away») ∧ ev(U.parameter) = x",
 						By(given[1], fibreMember.At(ev))),
 					"ev is a point",
-					"ev(t) = x")
+					"ev(U.parameter) = x")
 				inverse := b.TermAs[symmetric_group.Permutation[A]]("permutation_inverse(s)")
 				inverseIn := b.Have(
 					"The inverse of s lies in G",
 					"permutation_inverse(s) ∈ «G»",
-					By(good, given[0], GroupKeepsChart.Read(M).At(k, L, C, t, a, s)))
+					By(given[0], Read(GroupKeepsChart, good).At(s)))
 				keeps := b.Have(
 					"The inverse of s keeps the localization",
 					"∀y:A. y ∈ «away» ⇒ permutation_map(permutation_inverse(s), y) ∈ «away»",
@@ -814,7 +809,8 @@ var GoodFibreAway = goodFibreAwayThm{family.Add(registry.ProofEntry{
 					}))
 				point := b.Have(
 					"The action is a point of the localization",
-					"evaluation_action(field_ring(M), «away», s, ev) ∈ geometric_evaluation_points(M, k, «away»)",
+					"evaluation_action(field_ring(U.ambient), «away», s, ev) ∈ "+
+						"geometric_evaluation_points(U.ambient, U.constants, «away»)",
 					By(
 						subfieldL,
 						kInBase,
@@ -824,14 +820,14 @@ var GoodFibreAway = goodFibreAwayThm{family.Add(registry.ProofEntry{
 						inverseIn,
 						keeps,
 						data[0],
-						EvaluationActionPoint.Read(M).At(k, base, L, away, s, ev)))
+						EvaluationActionPoint.Read(U.Ambient).At(U.Constants, base, U.Functions, away, s, ev)))
 				fixesT := b.Have(
 					"The inverse of s fixes t",
-					"permutation_map(permutation_inverse(s), t) = t",
-					By(inverseIn, tInBase, fixesBase.At(inverse, t)))
+					"permutation_map(permutation_inverse(s), U.parameter) = U.parameter",
+					By(inverseIn, tInBase, fixesBase.At(inverse, U.Parameter)))
 				atT := b.Have(
 					"so the action sends t to x",
-					"evaluation_action(field_ring(M), «away», s, ev, t) = x",
+					"evaluation_action(field_ring(U.ambient), «away», s, ev, U.parameter) = x",
 					Simp(Fwd(EvaluationActionDef)),
 					By(Normalized, tInAway, fixesT, data[1]))
 				b.Show(
@@ -839,15 +835,15 @@ var GoodFibreAway = goodFibreAwayThm{family.Add(registry.ProofEntry{
 					By(
 						point,
 						atT,
-						fibreMember.At(b.TermAs[Fun[A, A]]("evaluation_action(field_ring(M), «away», s, ev)"))))
+						fibreMember.At(b.TermAs[Fun[A, A]]("evaluation_action(field_ring(U.ambient), «away», s, ev)"))))
 			}))
 		intertwines := arg.Have(
 			"Restriction to C carries the action on the localization to the action on C",
 			Statement{
 				Binders:    "∀s:permutation(A). ∀ev:(A → A).",
 				Hypotheses: []string{"s ∈ «G»"},
-				Conclusion: "«restriction»(evaluation_action(field_ring(M), «away», s, ev)) = " +
-					"evaluation_action(field_ring(M), C, s, «restriction»(ev))",
+				Conclusion: "«restriction»(evaluation_action(field_ring(U.ambient), «away», s, ev)) = " +
+					"evaluation_action(field_ring(U.ambient), U.chart, s, «restriction»(ev))",
 			},
 			Derive(func(b *Argument) {
 				s := b.FixAs[symmetric_group.Permutation[A]]("s")
@@ -856,7 +852,7 @@ var GoodFibreAway = goodFibreAwayThm{family.Add(registry.ProofEntry{
 				b.Do(Funext())
 				b.FixAs[A]("y")
 				b.Do(Simp(Fwd(EvaluationActionDef)))
-				b.Cases(b.Term("y ∈ C"))
+				b.Cases(b.Term("y ∈ U.chart"))
 				b.When(
 					"On C both are the point after the inverse of s",
 					func(c *Argument, inC Fact) {
@@ -866,8 +862,8 @@ var GoodFibreAway = goodFibreAwayThm{family.Add(registry.ProofEntry{
 							BySets(inC, awayRing[0]))
 						moved := c.Have(
 							"The inverse of s keeps C",
-							"permutation_map(permutation_inverse(s), y) ∈ C",
-							By(good, inG, inC, GroupKeepsChart.Read(M).At(k, L, C, t, a, s)))
+							"permutation_map(permutation_inverse(s), y) ∈ U.chart",
+							By(inG, inC, Read(GroupKeepsChart, good).At(s)))
 						c.Show(
 							"both sides read ev after the inverse of s",
 							By(inC, inAway, moved))
@@ -885,7 +881,7 @@ var GoodFibreAway = goodFibreAwayThm{family.Add(registry.ProofEntry{
 		determined := arg.Unfolded(bijection[0], functions.InjectiveOnDef)
 		restricts := arg.Have(
 			"The restriction of a point of the fibre lies in the fibre of C",
-			"∀ev:(A → A). ev ∈ «fibre»(«away») ⇒ «restriction»(ev) ∈ «fibre»(C)",
+			"∀ev:(A → A). ev ∈ «fibre»(«away») ⇒ «restriction»(ev) ∈ «fibre»(U.chart)",
 			Derive(func(b *Argument) {
 				ev := b.FixAs[Fun[A, A]]("ev")
 				inFibre := b.Assume()
@@ -907,7 +903,7 @@ var GoodFibreAway = goodFibreAwayThm{family.Add(registry.ProofEntry{
 			}))
 		lifts := arg.Have(
 			"A point of the fibre of C is the restriction of a point of the fibre",
-			"∀e:(A → A). e ∈ «fibre»(C) ⇒ ∃ev:(A → A). e = «restriction»(ev) ∧ ev ∈ «fibre»(«away»)",
+			"∀e:(A → A). e ∈ «fibre»(U.chart) ⇒ ∃ev:(A → A). e = «restriction»(ev) ∧ ev ∈ «fibre»(«away»)",
 			Derive(func(b *Argument) {
 				e := b.FixAs[Fun[A, A]]("e")
 				inFibre := b.Assume()
@@ -947,17 +943,18 @@ var GoodFibreAway = goodFibreAwayThm{family.Add(registry.ProofEntry{
 				Hypotheses: []string{
 					"z ∈ «fibre»(«away»)",
 				},
-				Conclusion: "evaluation_action(field_ring(M), «away», permutation_identity, z) = z",
+				Conclusion: "evaluation_action(field_ring(U.ambient), «away», permutation_identity, z) = z",
 			},
 			Derive(func(b *Argument) {
 				z := b.FixAs[Fun[A, A]]("z")
 				inFibre := b.Assume()
 				identity := b.TermAs[symmetric_group.Permutation[A]]("permutation_identity")
-				moved := b.TermAs[Fun[A, A]]("evaluation_action(field_ring(M), «away», permutation_identity, z)")
+				moved := b.TermAs[Fun[A, A]](
+					"evaluation_action(field_ring(U.ambient), «away», permutation_identity, z)")
 				image := b.TermAs[Fun[A, A]]("«restriction»(z)")
 				below := b.Have(
 					"The action restricts to the action on C, where the identity is trivial",
-					"«restriction»(evaluation_action(field_ring(M), «away», permutation_identity, z)) = "+
+					"«restriction»(evaluation_action(field_ring(U.ambient), «away», permutation_identity, z)) = "+
 						"«restriction»(z)",
 					By(identityIn, restricts.At(z), inFibre, intertwines.At(identity, z), freeFacts[3].At(image)))
 				b.Show(
@@ -969,10 +966,13 @@ var GoodFibreAway = goodFibreAwayThm{family.Add(registry.ProofEntry{
 			Statement{
 				Binders:    "∀g h:permutation(A). ∀z:(A → A).",
 				Hypotheses: []string{"g ∈ «G»", "h ∈ «G»", "z ∈ «fibre»(«away»)"},
-				Conclusion: "evaluation_action(field_ring(M), «away», g, z) ∈ «fibre»(«away») ∧ " +
-					"evaluation_action(field_ring(M), «away», permutation_compose(g, h), z) = " +
-					"evaluation_action(field_ring(M), «away», g, evaluation_action(field_ring(M), «away», h, z)) ∧ " +
-					"(evaluation_action(field_ring(M), «away», g, z) = z ⇒ g = permutation_identity)",
+				Conclusion: "evaluation_action(field_ring(U.ambient), «away», g, z) ∈ «fibre»(«away») ∧ " +
+					"evaluation_action(field_ring(U.ambient), «away», permutation_compose(g, h), z) = " +
+					"evaluation_action(field_ring(U.ambient), " +
+					"    «away», " +
+					"    g, " +
+					"    evaluation_action(field_ring(U.ambient), «away», h, z)) ∧ " +
+					"(evaluation_action(field_ring(U.ambient), «away», g, z) = z ⇒ g = permutation_identity)",
 			},
 			Derive(func(b *Argument) {
 				g := b.FixAs[symmetric_group.Permutation[A]]("g")
@@ -985,28 +985,34 @@ var GoodFibreAway = goodFibreAwayThm{family.Add(registry.ProofEntry{
 					"z lies in the fibre")
 				product := b.TermAs[symmetric_group.Permutation[A]]("permutation_compose(g, h)")
 				image := b.TermAs[Fun[A, A]]("«restriction»(z)")
-				movedByH := b.TermAs[Fun[A, A]]("evaluation_action(field_ring(M), «away», h, z)")
+				movedByH := b.TermAs[Fun[A, A]]("evaluation_action(field_ring(U.ambient), «away», h, z)")
 				movedByProduct := b.TermAs[Fun[A, A]](
-					"evaluation_action(field_ring(M), «away», permutation_compose(g, h), z)")
+					"evaluation_action(field_ring(U.ambient), «away», permutation_compose(g, h), z)")
 				movedTwice := b.TermAs[Fun[A, A]](
-					"evaluation_action(field_ring(M), «away», g, evaluation_action(field_ring(M), «away», h, z))")
+					"evaluation_action(field_ring(U.ambient), " +
+						"    «away», " +
+						"    g, " +
+						"    evaluation_action(field_ring(U.ambient), «away», h, z))")
 				productIn := b.Have(
 					"The product lies in G",
 					"permutation_compose(g, h) ∈ «G»",
 					By(given[0], given[1], subgroupG, group.SubgroupMul.At(permutations, automorphisms, g, h)))
 				imageIn := b.Have(
 					"z restricts to a point of the fibre of C",
-					"«restriction»(z) ∈ «fibre»(C)",
+					"«restriction»(z) ∈ «fibre»(U.chart)",
 					By(given[2], restricts.At(z)))
 				onC := b.Conjuncts(
 					b.Have(
 						"Two of the laws hold on the fibre of C at its restriction",
-						"evaluation_action(field_ring(M), C, permutation_compose(g, h), «restriction»(z)) = "+
-							"evaluation_action(field_ring(M), "+
-							"    C, "+
+						"evaluation_action(field_ring(U.ambient), "+
+							"    U.chart, "+
+							"    permutation_compose(g, h), "+
+							"    «restriction»(z)) = "+
+							"evaluation_action(field_ring(U.ambient), "+
+							"    U.chart, "+
 							"    g, "+
-							"    evaluation_action(field_ring(M), C, h, «restriction»(z))) ∧ "+
-							"(evaluation_action(field_ring(M), C, g, «restriction»(z)) = «restriction»(z) ⇒ "+
+							"    evaluation_action(field_ring(U.ambient), U.chart, h, «restriction»(z))) ∧ "+
+							"(evaluation_action(field_ring(U.ambient), U.chart, g, «restriction»(z)) = «restriction»(z) ⇒ "+
 							"    g = permutation_identity)",
 						By(given[0], given[1], imageIn, freeFacts[4].At(g, h, image))),
 					"the action of a product is the composite on C",
@@ -1014,27 +1020,33 @@ var GoodFibreAway = goodFibreAwayThm{family.Add(registry.ProofEntry{
 				productOnC, fixedOnC := onC[0], onC[1]
 				inFibreH := b.Have(
 					"h moves z inside the fibre",
-					"evaluation_action(field_ring(M), «away», h, z) ∈ «fibre»(«away»)",
+					"evaluation_action(field_ring(U.ambient), «away», h, z) ∈ «fibre»(«away»)",
 					By(given[1], given[2], pointActs.At(h, z)))
 				product1 := b.Have(
 					"The action of the product restricts to the action on C",
-					"«restriction»(evaluation_action(field_ring(M), «away», permutation_compose(g, h), z)) = "+
-						"evaluation_action(field_ring(M), C, permutation_compose(g, h), «restriction»(z))",
+					"«restriction»(evaluation_action(field_ring(U.ambient), «away», permutation_compose(g, h), z)) = "+
+						"evaluation_action(field_ring(U.ambient), U.chart, permutation_compose(g, h), «restriction»(z))",
 					By(productIn, intertwines.At(product, z)))
 				product2 := b.Have(
 					"as does the action of g after h",
-					"«restriction»(evaluation_action(field_ring(M), "+
+					"«restriction»(evaluation_action(field_ring(U.ambient), "+
 						"        «away», "+
 						"        g, "+
-						"        evaluation_action(field_ring(M), «away», h, z))) = "+
-						"evaluation_action(field_ring(M), C, g, evaluation_action(field_ring(M), C, h, «restriction»(z)))",
+						"        evaluation_action(field_ring(U.ambient), «away», h, z))) = "+
+						"evaluation_action(field_ring(U.ambient), "+
+						"    U.chart, "+
+						"    g, "+
+						"    evaluation_action(field_ring(U.ambient), U.chart, h, «restriction»(z)))",
 					GroupPremises(given[0], intertwines.At(g, movedByH)).Rw(),
 					GroupPremises(given[1], intertwines.At(h, z)).Rw(),
 					Basic())
 				composite := b.Have(
 					"so the two actions agree",
-					"evaluation_action(field_ring(M), «away», permutation_compose(g, h), z) = "+
-						"evaluation_action(field_ring(M), «away», g, evaluation_action(field_ring(M), «away», h, z))",
+					"evaluation_action(field_ring(U.ambient), «away», permutation_compose(g, h), z) = "+
+						"evaluation_action(field_ring(U.ambient), "+
+						"    «away», "+
+						"    g, "+
+						"    evaluation_action(field_ring(U.ambient), «away», h, z))",
 					By(
 						productIn,
 						given[0],
@@ -1048,12 +1060,12 @@ var GoodFibreAway = goodFibreAwayThm{family.Add(registry.ProofEntry{
 						determined.At(movedByProduct, movedTwice)))
 				free := b.Have(
 					"A fixed point forces the identity",
-					"evaluation_action(field_ring(M), «away», g, z) = z ⇒ g = permutation_identity",
+					"evaluation_action(field_ring(U.ambient), «away», g, z) = z ⇒ g = permutation_identity",
 					Derive(func(d *Argument) {
 						fixed := d.Assume()
 						below := d.Have(
 							"g fixes the restriction of z",
-							"evaluation_action(field_ring(M), C, g, «restriction»(z)) = «restriction»(z)",
+							"evaluation_action(field_ring(U.ambient), U.chart, g, «restriction»(z)) = «restriction»(z)",
 							GroupPremises(given[0], intertwines.At(g, z)).RwRev(),
 							fixed.Rw(),
 							Basic())
@@ -1067,9 +1079,9 @@ var GoodFibreAway = goodFibreAwayThm{family.Add(registry.ProofEntry{
 			}))
 		freeClause := arg.Have(
 			"G acts freely on the fibre of the localization",
-			"free_finite_action(galois_group(M, «base», L), "+
+			"free_finite_action(galois_group(U.ambient, «base», U.functions), "+
 				"    «fibre»(«away»), "+
-				"    evaluation_action(field_ring(M), «away»))",
+				"    evaluation_action(field_ring(U.ambient), «away»))",
 			Simp(Fwd(twisted_counting.FreeFiniteActionDef)),
 			By(freeFacts[0], freeFacts[1], finiteAway, identityActs, actionLaws))
 		imageCard := arg.Have(
@@ -1086,7 +1098,8 @@ var GoodFibreAway = goodFibreAwayThm{family.Add(registry.ProofEntry{
 			Statement{
 				Binders:    "∀ev ew:(A → A).",
 				Hypotheses: []string{"ev ∈ «fibre»(«away»)", "ew ∈ «fibre»(«away»)"},
-				Conclusion: "∃s:permutation(A). s ∈ «G» ∧ evaluation_action(field_ring(M), «away», s, ev) = ew",
+				Conclusion: "∃s:permutation(A). " +
+					"    s ∈ «G» ∧ evaluation_action(field_ring(U.ambient), «away», s, ev) = ew",
 			},
 			Derive(func(b *Argument) {
 				ev := b.FixAs[Fun[A, A]]("ev")
@@ -1100,39 +1113,42 @@ var GoodFibreAway = goodFibreAwayThm{family.Add(registry.ProofEntry{
 				s, data := b.ObtainAs[symmetric_group.Permutation[A]](
 					"G moves the restriction of ev to that of ew",
 					"∃s:permutation(A). "+
-						"    s ∈ «G» ∧ evaluation_action(field_ring(M), C, s, «restriction»(ev)) = «restriction»(ew)",
+						"    s ∈ «G» ∧ "+
+						"    evaluation_action(field_ring(U.ambient), U.chart, s, «restriction»(ev)) = «restriction»(ew)",
 					By(given[0], given[1], restricts.At(ev), restricts.At(ew), clause.Transitive.At(imageV, imageW)))
 				parts := b.Conjuncts(
 					data,
 					"s lies in G",
 					"s moves the restriction")
-				moved := b.TermAs[Fun[A, A]]("evaluation_action(field_ring(M), «away», s, ev)")
+				moved := b.TermAs[Fun[A, A]]("evaluation_action(field_ring(U.ambient), «away», s, ev)")
 				same := b.Have(
 					"So the restriction of the moved point is that of ew",
-					"«restriction»(evaluation_action(field_ring(M), «away», s, ev)) = «restriction»(ew)",
+					"«restriction»(evaluation_action(field_ring(U.ambient), «away», s, ev)) = «restriction»(ew)",
 					By(parts[0], parts[1], intertwines.At(s, ev)))
 				b.Take(s)
 				b.Show(
 					"and the moved point is ew",
 					By(parts[0], given[0], given[1], pointActs.At(s, ev), same, determined.At(moved, ew)))
 			}))
-		target := arg.TermAs[RingOps[A]]("restrict_ring(field_ring(M), algebraic_elements(M, k))")
-		inverted := arg.TermAs[RingOps[A]]("restrict_ring(field_ring(M), «away»)")
+		target := arg.TermAs[RingOps[A]](
+			"restrict_ring(field_ring(U.ambient), algebraic_elements(U.ambient, U.constants))")
+		inverted := arg.TermAs[RingOps[A]]("restrict_ring(field_ring(U.ambient), «away»)")
 		identityMap := arg.TermAs[Fun[A, A]]("λy:A. y")
 		groupTerm := arg.TermAs[group.GroupOps[symmetric_group.Permutation[A]]](
-			"galois_group(M, «base», L)")
+			"galois_group(U.ambient, «base», U.functions)")
 		subgroupClause := arg.Have(
 			"Each subgroup clause carries over",
 			Statement{
 				Binders:    "∀H:set(permutation(A)).",
-				Hypotheses: []string{"subgroup(galois_group(M, «base», L), H)"},
-				Conclusion: "image((λev:(A → A).(λy:A. COND(y ∈ invariant_chart(«away», H), ev(y), M.zero))), " +
+				Hypotheses: []string{"subgroup(galois_group(U.ambient, «base», U.functions), H)"},
+				Conclusion: "image( " +
+					"    (λev:(A → A).(λy:A. COND(y ∈ invariant_chart(«away», H), ev(y), U.ambient.zero))), " +
 					"    «fibre»(«away»)) = " +
 					"«fibre»(invariant_chart(«away», H)) ∧ " +
 					"(∀ev ew:(A → A). " +
 					"    ev ∈ «fibre»(«away») ∧ ew ∈ «fibre»(«away») ⇒ " +
 					"    ((∀y:A. y ∈ invariant_chart(«away», H) ⇒ ev(y) = ew(y)) ⇔ " +
-					"        ∃s:permutation(A). s ∈ H ∧ evaluation_action(field_ring(M), «away», s, ev) = ew))",
+					"        ∃s:permutation(A). s ∈ H ∧ evaluation_action(field_ring(U.ambient), «away», s, ev) = ew))",
 			},
 			Derive(func(b *Argument) {
 				H := b.FixAs[Set[symmetric_group.Permutation[A]]]("H")
@@ -1144,11 +1160,11 @@ var GoodFibreAway = goodFibreAwayThm{family.Add(registry.ProofEntry{
 				HInG := b.Have(
 					"H lies in G",
 					"H ⊆ «G»",
-					By(subgroupH, field_automorphism.GaloisGroupSubgroup.At(ops, base, L, H)))
+					By(subgroupH, field_automorphism.GaloisGroupSubgroup.At(ops, base, U.Functions, H)))
 				chartAwayEq := b.Have(
 					"The invariants of the localization are the localization of the invariants",
 					"invariant_chart(«away», H) = "+
-						"ring_away(field_ring(M), invariant_chart(C, H), polynomial_eval(c, t))",
+						"ring_away(field_ring(U.ambient), invariant_chart(U.chart, H), polynomial_eval(c, U.parameter))",
 					By(
 						subfieldBase,
 						subfieldL,
@@ -1157,36 +1173,45 @@ var GoodFibreAway = goodFibreAwayThm{family.Add(registry.ProofEntry{
 						HInG,
 						valueInBase,
 						valueNonzero,
-						InvariantChartAway.Read(M).At(base, L, C, H, value)))
+						InvariantChartAway.Read(U.Ambient).At(base, U.Functions, U.Chart, H, value)))
 				chartC := b.Conjuncts(
-					GroupPremises(subfieldL, subringC, CInL, HInG, InvariantChartFacts.Read(M).At(base, L, C, H)),
+					GroupPremises(
+						subfieldL,
+						subringC,
+						CInL,
+						HInG,
+						InvariantChartFacts.Read(U.Ambient).At(base, U.Functions, U.Chart, H)),
 					"the invariants of C are a subring",
 					"they lie in C",
 					"they hold what lies in C and in k(t)")
 				chartL := b.Conjuncts(
 					GroupPremises(
-						subfieldL, awayRing[1], awayKeeps[0], HInG, InvariantChartFacts.Read(M).At(base, L, away, H)),
+						subfieldL,
+						awayRing[1],
+						awayKeeps[0],
+						HInG,
+						InvariantChartFacts.Read(U.Ambient).At(base, U.Functions, away, H)),
 					"the invariants of the localization are a subring",
 					"they lie in the localization",
 					"they hold what lies in the localization and in k(t)")
-				invariants := b.TermAs[Set[A]]("invariant_chart(C, H)")
+				invariants := b.TermAs[Set[A]]("invariant_chart(U.chart, H)")
 				invariantsAway := b.TermAs[Set[A]]("invariant_chart(«away», H)")
 				kInInvariants := b.Have(
 					"k lies in the invariants of C",
-					"k ⊆ invariant_chart(C, H)",
+					"U.constants ⊆ invariant_chart(U.chart, H)",
 					BySets(kInC, kInBase, chartC[2]))
 				tInInvariants := b.Have(
 					"t lies in the invariants of C",
-					"t ∈ invariant_chart(C, H)",
-					By(tInC, tInBase, chartC[2].At(t)))
+					"U.parameter ∈ invariant_chart(U.chart, H)",
+					By(tInC, tInBase, chartC[2].At(U.Parameter)))
 				kInDAway := b.Have(
 					"k lies in the invariants of the localization",
-					"k ⊆ invariant_chart(«away», H)",
+					"U.constants ⊆ invariant_chart(«away», H)",
 					BySets(kInAway, kInBase, chartL[2]))
 				tInDAway := b.Have(
 					"t lies in the invariants of the localization",
-					"t ∈ invariant_chart(«away», H)",
-					By(tInAway, tInBase, chartL[2].At(t)))
+					"U.parameter ∈ invariant_chart(«away», H)",
+					By(tInAway, tInBase, chartL[2].At(U.Parameter)))
 				onInvariants := b.Conjuncts(
 					b.Simplified(
 						GroupPremises(
@@ -1198,27 +1223,27 @@ var GoodFibreAway = goodFibreAwayThm{family.Add(registry.ProofEntry{
 							rootFreeC,
 							kInInvariants,
 							tInInvariants,
-							FibreAway.Read(M).At(k, invariants, t, x, c)),
+							FibreAway.Read(U.Ambient).At(U.Constants, invariants, U.Parameter, x, c)),
 						Rev(chartAwayEq)),
 					"restriction to the invariants of C is injective on the fibre of the localized invariants",
 					"its image is the fibre of the invariants of C")
 				valueInD := b.Have(
 					"c(t) lies in the invariants of C",
-					"polynomial_eval(c, t) ∈ invariant_chart(C, H)",
+					"polynomial_eval(c, U.parameter) ∈ invariant_chart(U.chart, H)",
 					By(valueInC, valueInBase, chartC[2].At(value)))
 				invariantsInAway := b.Have(
 					"The invariants of C lie in the invariants of the localization",
-					"invariant_chart(C, H) ⊆ invariant_chart(«away», H)",
+					"invariant_chart(U.chart, H) ⊆ invariant_chart(«away», H)",
 					chartAwayEq.Rw(),
 					By(ring, chartC[0], valueInD, ring_away.RingAwaySubring.At(fieldRing, invariants, value)))
 				toInvariants := b.TermAs[Fun[Fun[A, A], Fun[A, A]]](
-					"λev:(A → A). λy:A. COND(y ∈ invariant_chart(«away», H), ev(y), M.zero)")
+					"λev:(A → A). λy:A. COND(y ∈ invariant_chart(«away», H), ev(y), U.ambient.zero)")
 				pointRestricted := b.Have(
 					"A point of the fibre restricts to the invariants of the localization",
 					Statement{
 						Binders:    "∀ev:(A → A).",
 						Hypotheses: []string{"ev ∈ «fibre»(«away»)"},
-						Conclusion: "(λy:A. COND(y ∈ invariant_chart(«away», H), ev(y), M.zero)) ∈ " +
+						Conclusion: "(λy:A. COND(y ∈ invariant_chart(«away», H), ev(y), U.ambient.zero)) ∈ " +
 							"«fibre»(invariant_chart(«away», H))",
 					},
 					Derive(func(d *Argument) {
@@ -1227,47 +1252,47 @@ var GoodFibreAway = goodFibreAwayThm{family.Add(registry.ProofEntry{
 						data := d.Conjuncts(
 							d.Have(
 								"ev is a point over x",
-								"ev ∈ geometric_evaluation_points(M, k, «away») ∧ ev(t) = x",
+								"ev ∈ geometric_evaluation_points(U.ambient, U.constants, «away») ∧ ev(U.parameter) = x",
 								By(inFibre, fibreMember.At(ev))),
 							"ev is a point",
-							"ev(t) = x")
+							"ev(U.parameter) = x")
 						inPoints := d.Have(
 							"ev is a point of the localization",
 							"ev ∈ "+
-								"algebra_points(restrict_ring(field_ring(M), «away»), "+
-								"    restrict_ring(field_ring(M), algebraic_elements(M, k)), "+
-								"    k, "+
+								"algebra_points(restrict_ring(field_ring(U.ambient), «away»), "+
+								"    restrict_ring(field_ring(U.ambient), algebraic_elements(U.ambient, U.constants)), "+
+								"    U.constants, "+
 								"    λy:A. y)",
-							By(data[0], GeometricEvaluationPointsDef.At(ops, k, away)))
+							By(data[0], GeometricEvaluationPointsDef.At(ops, U.Constants, away)))
 						subringInside := d.Have(
 							"The invariants are a subring of the localization",
-							"subring(restrict_ring(field_ring(M), «away»), invariant_chart(«away», H))",
+							"subring(restrict_ring(field_ring(U.ambient), «away»), invariant_chart(«away», H))",
 							By(chartL[0], chartL[1], comm_ring.SubringRestrict.At(fieldRing, invariantsAway, away)))
 						restricted := d.Have(
 							"so ev restricts to a point of the invariants",
-							"(λy:A. COND(y ∈ invariant_chart(«away», H), ev(y), M.zero)) ∈ "+
-								"algebra_points(restrict_ring(field_ring(M), invariant_chart(«away», H)), "+
-								"    restrict_ring(field_ring(M), algebraic_elements(M, k)), "+
-								"    k, "+
+							"(λy:A. COND(y ∈ invariant_chart(«away», H), ev(y), U.ambient.zero)) ∈ "+
+								"algebra_points(restrict_ring(field_ring(U.ambient), invariant_chart(«away», H)), "+
+								"    restrict_ring(field_ring(U.ambient), algebraic_elements(U.ambient, U.constants)), "+
+								"    U.constants, "+
 								"    λy:A. y)",
 							By(
 								subringInside,
 								kInDAway,
 								inPoints,
 								module_record.RestrictRingTwice.At(fieldRing, away, invariantsAway),
-								PointRestricts.At(inverted, target, invariantsAway, k, identityMap, ev)))
+								PointRestricts.At(inverted, target, invariantsAway, U.Constants, identityMap, ev)))
 						d.Show(
 							"over x, since t is invariant",
 							BySets(
 								restricted,
 								tInDAway,
 								data[1],
-								GeometricFibreDef.At(ops, k, invariantsAway, t, x),
-								GeometricEvaluationPointsDef.At(ops, k, invariantsAway)))
+								GeometricFibreDef.At(ops, U.Constants, invariantsAway, U.Parameter, x),
+								GeometricEvaluationPointsDef.At(ops, U.Constants, invariantsAway)))
 					}))
 				imageEq := b.Have(
 					"Restriction carries the fibre onto the fibre of the invariants of the localization",
-					"image((λev:(A → A).(λy:A. COND(y ∈ invariant_chart(«away», H), ev(y), M.zero))), "+
+					"image((λev:(A → A).(λy:A. COND(y ∈ invariant_chart(«away», H), ev(y), U.ambient.zero))), "+
 						"    «fibre»(«away»)) = "+
 						"«fibre»(invariant_chart(«away», H))",
 					Simp(Fwd(set_basic.Extension)),
@@ -1280,7 +1305,8 @@ var GoodFibreAway = goodFibreAwayThm{family.Add(registry.ProofEntry{
 								ev, chosen := e.ObtainAs[Fun[A, A]](
 									"ψ restricts a point of the fibre",
 									"∃ev:(A → A). "+
-										"    ψ = (λy:A. COND(y ∈ invariant_chart(«away», H), ev(y), M.zero)) ∧ ev ∈ «fibre»(«away»)",
+										"    ψ = (λy:A. COND(y ∈ invariant_chart(«away», H), ev(y), U.ambient.zero)) ∧ "+
+										"    ev ∈ «fibre»(«away»)",
 									By(inImage, set_basic.InImage.At(toInvariants, fibreAway, ψ)))
 								parts := e.Conjuncts(
 									chosen,
@@ -1294,36 +1320,41 @@ var GoodFibreAway = goodFibreAwayThm{family.Add(registry.ProofEntry{
 							"a point of the invariants extends over C and over the localization",
 							func(e *Argument, inFibre Fact) {
 								toInvariantsOfC := e.TermAs[Fun[Fun[A, A], Fun[A, A]]](
-									"λev:(A → A). λy:A. COND(y ∈ invariant_chart(C, H), ev(y), M.zero)")
-								fibreOfC := e.TermAs[Set[Fun[A, A]]]("«fibre»(C)")
-								p, pIs := e.LetAs[Fun[A, A]]("p", "λy:A. COND(y ∈ invariant_chart(C, H), ψ(y), M.zero)")
+									"λev:(A → A). λy:A. COND(y ∈ invariant_chart(U.chart, H), ev(y), U.ambient.zero)")
+								fibreOfC := e.TermAs[Set[Fun[A, A]]]("«fibre»(U.chart)")
+								p, pIs := e.LetAs[Fun[A, A]](
+									"p", "λy:A. COND(y ∈ invariant_chart(U.chart, H), ψ(y), U.ambient.zero)")
 								restrictsψ := e.Have(
 									"p is the restriction of ψ",
 									"∃g:(A → A). "+
-										"    p = (λy:A. COND(y ∈ invariant_chart(C, H), g(y), M.zero)) ∧ "+
+										"    p = (λy:A. COND(y ∈ invariant_chart(U.chart, H), g(y), U.ambient.zero)) ∧ "+
 										"    g ∈ «fibre»(invariant_chart(«away», H))",
 									Witness(ψ),
 									By(pIs, inFibre))
 								inImageOfAway := e.Have(
 									"so p lies in the image of the fibre of the localized invariants",
 									"p ∈ "+
-										"image((λev:(A → A).(λy:A. COND(y ∈ invariant_chart(C, H), ev(y), M.zero))), "+
+										"image((λev:(A → A).(λy:A. COND(y ∈ invariant_chart(U.chart, H), ev(y), U.ambient.zero))), "+
 										"    «fibre»(invariant_chart(«away», H)))",
 									Simp(Fwd(set_basic.InImage)),
 									By(restrictsψ))
 								inFibreOfC := e.Have(
 									"which is the fibre of the invariants of C",
-									"p ∈ «fibre»(invariant_chart(C, H))",
+									"p ∈ «fibre»(invariant_chart(U.chart, H))",
 									onInvariants[1].RwRev(),
 									By(inImageOfAway))
 								inImageOfC := e.Have(
 									"which is the image of the fibre of C",
-									"p ∈ image((λev:(A → A).(λy:A. COND(y ∈ invariant_chart(C, H), ev(y), M.zero))), «fibre»(C))",
+									"p ∈ "+
+										"image((λev:(A → A).(λy:A. COND(y ∈ invariant_chart(U.chart, H), ev(y), U.ambient.zero))), "+
+										"    «fibre»(U.chart))",
 									atH[0].Rw(),
 									By(inFibreOfC))
 								e0, chosen := e.ObtainAs[Fun[A, A]](
 									"p restricts a point of the fibre of C",
-									"∃e₀:(A → A). p = (λy:A. COND(y ∈ invariant_chart(C, H), e₀(y), M.zero)) ∧ e₀ ∈ «fibre»(C)",
+									"∃e₀:(A → A). "+
+										"    p = (λy:A. COND(y ∈ invariant_chart(U.chart, H), e₀(y), U.ambient.zero)) ∧ "+
+										"    e₀ ∈ «fibre»(U.chart)",
 									By(inImageOfC, set_basic.InImage.At(toInvariantsOfC, fibreOfC, p)))
 								chosenParts := e.Conjuncts(
 									chosen,
@@ -1337,25 +1368,26 @@ var GoodFibreAway = goodFibreAwayThm{family.Add(registry.ProofEntry{
 									lifted,
 									"e₀ restricts h",
 									"h lies in the fibre")
-								φ, φIs := e.LetAs[Fun[A, A]]("φ", "λy:A. COND(y ∈ invariant_chart(«away», H), h(y), M.zero)")
+								φ, φIs := e.LetAs[Fun[A, A]](
+									"φ", "λy:A. COND(y ∈ invariant_chart(«away», H), h(y), U.ambient.zero)")
 								φIn := e.Have(
 									"φ lies in the fibre of the localized invariants",
 									"φ ∈ «fibre»(invariant_chart(«away», H))",
 									By(φIs, liftedParts[1], pointRestricted.At(h)))
 								sameOnD := e.Have(
 									"φ and ψ have the same restriction to the invariants of C",
-									"(λy:A. COND(y ∈ invariant_chart(C, H), φ(y), M.zero)) = "+
-										"(λy:A. COND(y ∈ invariant_chart(C, H), ψ(y), M.zero))",
+									"(λy:A. COND(y ∈ invariant_chart(U.chart, H), φ(y), U.ambient.zero)) = "+
+										"(λy:A. COND(y ∈ invariant_chart(U.chart, H), ψ(y), U.ambient.zero))",
 									Funext(),
 									Derive(func(f *Argument) {
 										f.FixAs[A]("y")
-										f.Cases(f.Term("y ∈ invariant_chart(C, H)"))
+										f.Cases(f.Term("y ∈ invariant_chart(U.chart, H)"))
 										f.When(
 											"On the invariants of C both read h",
 											func(w *Argument, inD Fact) {
 												inC := w.Have(
 													"y lies in C",
-													"y ∈ C",
+													"y ∈ U.chart",
 													BySets(inD, chartC[1]))
 												inAwayD := w.Have(
 													"y lies in the invariants of the localization",
@@ -1391,7 +1423,8 @@ var GoodFibreAway = goodFibreAwayThm{family.Add(registry.ProofEntry{
 									By(φIn, inFibre, sameOnD, e.Unfolded(onInvariants[0], functions.InjectiveOnDef).At(φ, ψ)))
 								witness := e.Have(
 									"ψ restricts h",
-									"∃g:(A → A). ψ = (λy:A. COND(y ∈ invariant_chart(«away», H), g(y), M.zero)) ∧ g ∈ «fibre»(«away»)",
+									"∃g:(A → A). "+
+										"    ψ = (λy:A. COND(y ∈ invariant_chart(«away», H), g(y), U.ambient.zero)) ∧ g ∈ «fibre»(«away»)",
 									Witness(h),
 									By(φIs, same, liftedParts[1]))
 								e.Show(
@@ -1406,7 +1439,7 @@ var GoodFibreAway = goodFibreAwayThm{family.Add(registry.ProofEntry{
 						Binders:    "∀ev ew:(A → A).",
 						Hypotheses: []string{"ev ∈ «fibre»(«away»)", "ew ∈ «fibre»(«away»)"},
 						Conclusion: "(∀y:A. y ∈ invariant_chart(«away», H) ⇒ ev(y) = ew(y)) ⇔ " +
-							"∃s:permutation(A). s ∈ H ∧ evaluation_action(field_ring(M), «away», s, ev) = ew",
+							"∃s:permutation(A). s ∈ H ∧ evaluation_action(field_ring(U.ambient), «away», s, ev) = ew",
 					},
 					Derive(func(d *Argument) {
 						ev := d.FixAs[Fun[A, A]]("ev")
@@ -1423,13 +1456,13 @@ var GoodFibreAway = goodFibreAwayThm{family.Add(registry.ProofEntry{
 							func(e *Argument, agree Fact) {
 								onD := e.Have(
 									"The restrictions agree on the invariants of C",
-									"∀y:A. y ∈ invariant_chart(C, H) ⇒ «restriction»(ev)(y) = «restriction»(ew)(y)",
+									"∀y:A. y ∈ invariant_chart(U.chart, H) ⇒ «restriction»(ev)(y) = «restriction»(ew)(y)",
 									Derive(func(f *Argument) {
 										y := f.FixAs[A]("y")
 										inD := f.Assume()
 										inC := f.Have(
 											"y lies in C",
-											"y ∈ C",
+											"y ∈ U.chart",
 											BySets(inD, chartC[1]))
 										inAwayD := f.Have(
 											"y lies in the invariants of the localization",
@@ -1442,7 +1475,8 @@ var GoodFibreAway = goodFibreAwayThm{family.Add(registry.ProofEntry{
 								s, data := e.ObtainAs[symmetric_group.Permutation[A]](
 									"H moves the restriction of ev to that of ew",
 									"∃s:permutation(A). "+
-										"    s ∈ H ∧ evaluation_action(field_ring(M), C, s, «restriction»(ev)) = «restriction»(ew)",
+										"    s ∈ H ∧ "+
+										"    evaluation_action(field_ring(U.ambient), U.chart, s, «restriction»(ev)) = «restriction»(ew)",
 									By(given[0], given[1], restricts.At(ev), restricts.At(ew), onD, atH[1].At(imageV, imageW)))
 								parts := e.Conjuncts(
 									data,
@@ -1452,10 +1486,10 @@ var GoodFibreAway = goodFibreAwayThm{family.Add(registry.ProofEntry{
 									"s lies in G",
 									"s ∈ «G»",
 									BySets(parts[0], HInG))
-								moved := e.TermAs[Fun[A, A]]("evaluation_action(field_ring(M), «away», s, ev)")
+								moved := e.TermAs[Fun[A, A]]("evaluation_action(field_ring(U.ambient), «away», s, ev)")
 								same := e.Have(
 									"So the restriction of the moved point is that of ew",
-									"«restriction»(evaluation_action(field_ring(M), «away», s, ev)) = «restriction»(ew)",
+									"«restriction»(evaluation_action(field_ring(U.ambient), «away», s, ev)) = «restriction»(ew)",
 									By(sInG, parts[1], intertwines.At(s, ev)))
 								e.Take(s)
 								e.Show(
@@ -1501,121 +1535,202 @@ var GoodFibreAway = goodFibreAwayThm{family.Add(registry.ProofEntry{
 	}),
 })}
 
+// FibreClauseCases are the last five steps of GaloisGoodOpen.Intro: the
+// opening spreads the fibre clause over its parts — the free action, the
+// count, the transitivity, and for each subgroup the image and the agreement
+// on its invariants — and each part is read at the point x its case fixes.
+// fibre(b, x, goodPoint) is the clause's four parts at x as one fact, given
+// goodPoint: x is algebraic over the constants and the denominator does not
+// vanish at it. A case that names a part opens its goal past the part's
+// quantifiers first, so that the part it reads is not the goal itself.
+func FibreClauseCases(fibre func(b *Argument, x *Expr[A], goodPoint Fact) Fact) []any {
+	parts := func(b *Argument, x *Expr[A], goodPoint Fact) []Fact {
+		return b.Conjuncts(
+			fibre(b, x, goodPoint),
+			"the group acts freely on the fibre over x",
+			"the fibre over x has as many points as the group",
+			"any two points of the fibre over x are translates",
+			"the subgroups read their quotients off the fibre over x")
+	}
+	return []any{
+		Case(
+			"over each good point the group acts freely on the fibre",
+			Derive(func(b *Argument) {
+				x := b.FixAs[A]("x")
+				b.Show(
+					"as the fibre clause says at x",
+					By(fibre(b, x, b.Assume())))
+			})),
+		Case(
+			"the fibre has as many points as the group",
+			Derive(func(b *Argument) {
+				x := b.FixAs[A]("x")
+				b.Show(
+					"as the fibre clause says at x",
+					By(fibre(b, x, b.Assume())))
+			})),
+		Case(
+			"any two points of the fibre are translates",
+			Derive(func(b *Argument) {
+				x := b.FixAs[A]("x")
+				goodPoint := b.Assume()
+				ev := b.FixAs[Fun[A, A]]("ev")
+				ew := b.FixAs[Fun[A, A]]("ew")
+				inFibre := b.Assume()
+				b.Show(
+					"as the fibre clause says at x",
+					By(inFibre, parts(b, x, goodPoint)[2].At(ev, ew)))
+			})),
+		Case(
+			"each subgroup's invariant chart has the restricted fibre for its fibre",
+			Derive(func(b *Argument) {
+				x := b.FixAs[A]("x")
+				read := parts(b, x, b.Assume())
+				H := b.FixAs[Set[symmetric_group.Permutation[A]]]("H")
+				b.Show(
+					"as the fibre clause says at x and H",
+					By(b.Assume(), read[3].At(H)))
+			})),
+		Case(
+			"two points agree on the invariants exactly when the subgroup moves one to the other",
+			Derive(func(b *Argument) {
+				x := b.FixAs[A]("x")
+				read := parts(b, x, b.Assume())
+				H := b.FixAs[Set[symmetric_group.Permutation[A]]]("H")
+				subgroupH := b.Assume()
+				ev := b.FixAs[Fun[A, A]]("ev")
+				ew := b.FixAs[Fun[A, A]]("ew")
+				inFibre := b.Assume()
+				quotients := b.Conjuncts(
+					GroupPremises(subgroupH, read[3].At(H)),
+					"restriction carries the fibre onto the fibre of the invariants of H",
+					"two points agree on the invariants of H exactly when H moves one to the other")
+				b.Show(
+					"as the fibre clause says at x and H",
+					By(inFibre, quotients[1].At(ev, ew)))
+			})),
+	}
+}
+
 // GaloisGoodOpenLocalize — inverting c(t) in a good open, for c nonzero over k,
-// leaves a good open with denominator a · c. Each ring clause passes to the
+// leaves a good open: the same field data with the chart C[1/c(t)] and the
+// denominator a · c. Each ring clause passes to the
 // localization, and the fibre clauses are GoodFibreAway, the good points of
 // a · c being good points of a at which c does not vanish.
 var GaloisGoodOpenLocalize = galoisGoodOpenLocalizeThm{family.Add(registry.ProofEntry{
 	Name: "GaloisGoodOpenLocalize",
-	Key:  "prop_a9d4e72bf435e893",
-	Build: family.Theorem(Statement{
+	Key:  "prop_d9adabba5a5cbdd0",
+	Build: GaloisGoodOpen.Law(Statement{
 		Abbrev: Abbrev{
-			{Name: "base", Text: "field_adjoin(M, k, {t})"},
-			{Name: "G", Text: "field_automorphisms(M, «base», L)"},
-			{Name: "polynomials", Text: "polynomial_image(field_ring(M), k, t)"},
-			{Name: "away", Text: "ring_away(field_ring(M), C, polynomial_eval(c, t))"},
+			{Name: "base", Text: "field_adjoin(U.ambient, U.constants, {U.parameter})"},
+			{Name: "G", Text: "field_automorphisms(U.ambient, «base», U.functions)"},
+			{Name: "polynomials", Text: "polynomial_image(field_ring(U.ambient), U.constants, U.parameter)"},
+			{Name: "away", Text: "ring_away(field_ring(U.ambient), U.chart, polynomial_eval(c, U.parameter))"},
 		},
-		Binders: "∀M:field_on(A). ∀k L C:set(A). ∀t:A. ∀a c:(num → A).",
+		Binders: "∀c:(num → A).",
 		Hypotheses: []string{
-			"galois_good_open(M, k, L, t, C, a)",
-			"polynomial_over(k, c)",
+			"polynomial_over(U.constants, c)",
 			"c ≠ vec_zero",
 		},
-		Conclusion: "galois_good_open(M, k, L, t, «away», polynomial_mul(a, c))",
-	}, func(
-		arg *Argument,
-		M field.FieldFact[on.M],
-		k, L, C *Expr[Set[A]],
-		t *Expr[A],
-		a, c *Arrow[Nat, A],
-		good, overK, nonzeroC Fact,
-	) {
-		ops := arg.TermAs[FieldOps[A]]("M")
-		fieldRing := arg.TermAs[RingOps[A]]("field_ring(M)")
-		ring := field.RingOn.Read(M)
+		Conclusion: "galois_good_open(mk_good_chart(U.ambient, " +
+			"        U.constants, " +
+			"        U.functions, " +
+			"        U.parameter, " +
+			"        «away», " +
+			"        polynomial_mul(U.denominator, c)))",
+	}, func(arg *Argument, good Fact, c *Arrow[Nat, A], overK, nonzeroC Fact) {
+		U := ReadGoodOpen(arg, good)
+		ops := arg.TermAs[FieldOps[A]]("U.ambient")
+		fieldRing := arg.TermAs[RingOps[A]]("field_ring(U.ambient)")
+		ring := field.RingOn.Read(U.Ambient)
 		base := arg.TermAs[Set[A]]("«base»")
 		polynomials := arg.TermAs[Set[A]]("«polynomials»")
-		denominator := arg.TermAs[A]("polynomial_eval(a, t)")
-		value := arg.TermAs[A]("polynomial_eval(c, t)")
+		denominator := arg.TermAs[A]("polynomial_eval(U.denominator, U.parameter)")
+		value := arg.TermAs[A]("polynomial_eval(c, U.parameter)")
 		away := arg.TermAs[Set[A]]("«away»")
-		zero := arg.TermAs[A]("M.zero")
-		carrier := arg.TermAs[Set[A]]("M.carrier")
+		zero := arg.TermAs[A]("U.ambient.zero")
+		carrier := arg.TermAs[Set[A]]("U.ambient.carrier")
 		subfieldK, subfieldL := GoodOpenConstantsSubfield.Read(good), GoodOpenFieldSubfield.Read(good)
 		subfieldBase := arg.Have(
 			"k(t) is a subfield",
-			"subfield(M, «base»)",
-			By(good, GoodOpenRationalSubfield.Read(M).At(k, L, C, t, a)))
+			"subfield(U.ambient, «base»)",
+			By(Read(GoodOpenRationalSubfield, good)))
 		subringPolynomials := arg.Have(
 			"k[t] is a subring",
-			"subring(field_ring(M), «polynomials»)",
-			By(good, GoodOpenPolynomialsSubring.Read(M).At(k, L, C, t, a)))
+			"subring(field_ring(U.ambient), «polynomials»)",
+			By(Read(GoodOpenPolynomialsSubring, good)))
 		subringC := arg.Have(
 			"C is a subring",
-			"subring(field_ring(M), C)",
-			By(good, GoodOpenChartSubring.Read(M).At(k, L, C, t, a)))
+			"subring(field_ring(U.ambient), U.chart)",
+			By(Read(GoodOpenChartSubring, good)))
 		denominatorInPolynomials := GoodOpenDenominatorInPolynomials.Read(good)
 		denominatorNonzero := GoodOpenDenominatorValueNonzero.Read(good)
 		LInField := arg.Have(
 			"L lies in M",
-			"L ⊆ M.carrier",
-			By(subfieldL, field.SubfieldSubset.At(ops, L)))
+			"U.functions ⊆ U.ambient.carrier",
+			By(subfieldL, field.SubfieldSubset.At(ops, U.Functions)))
 		kInField := arg.Have(
 			"k lies in M",
-			"k ⊆ M.carrier",
-			By(subfieldK, field.SubfieldSubset.At(ops, k)))
-		tm := arg.MemberOf[on.M](t, arg.Have(
+			"U.constants ⊆ U.ambient.carrier",
+			By(subfieldK, field.SubfieldSubset.At(ops, U.Constants)))
+		tm := arg.MemberOf[on.M](U.Parameter, arg.Have(
 			"t lies in M",
-			"t ∈ M.carrier",
+			"U.parameter ∈ U.ambient.carrier",
 			BySets(GoodOpenParameterIn.Read(good), LInField)))
 		valueNonzero := arg.Have(
 			"c(t) is nonzero",
-			"polynomial_eval(c, t) ≠ M.zero",
+			"polynomial_eval(c, U.parameter) ≠ U.ambient.zero",
 			By(
 				GoodOpenParameterTranscendental.Read(good),
 				overK,
 				nonzeroC,
-				algebraic_element.AlgebraicOverDef.At(ops, k, t)))
+				algebraic_element.AlgebraicOverDef.At(ops, U.Constants, U.Parameter)))
 		valueInPolynomials := arg.Have(
 			"c(t) lies in k[t]",
-			"polynomial_eval(c, t) ∈ «polynomials»",
-			BySets(overK, algebraic_element.PolynomialImageDef.At(fieldRing, k, t)))
+			"polynomial_eval(c, U.parameter) ∈ «polynomials»",
+			BySets(overK, algebraic_element.PolynomialImageDef.At(fieldRing, U.Constants, U.Parameter)))
 		valueInBase := arg.Have(
 			"so it lies in k(t), which holds k[t]",
-			"polynomial_eval(c, t) ∈ «base»",
-			BySets(valueInPolynomials, subfieldK, algebraic_element.PolynomialImageRing.Read(M).At(k, tm)))
+			"polynomial_eval(c, U.parameter) ∈ «base»",
+			BySets(
+				valueInPolynomials,
+				subfieldK,
+				algebraic_element.PolynomialImageRing.Read(U.Ambient).At(U.Constants, tm)))
 		valueInC := arg.Have(
 			"and in C, which holds k[t]",
-			"polynomial_eval(c, t) ∈ C",
-			BySets(valueInPolynomials, good, GoodOpenPolynomialsInChart.Read(M).At(k, L, C, t, a)))
+			"polynomial_eval(c, U.parameter) ∈ U.chart",
+			BySets(valueInPolynomials, Read(GoodOpenPolynomialsInChart, good)))
 		denominatorInC := arg.Have(
 			"a(t) lies in C",
-			"polynomial_eval(a, t) ∈ C",
-			By(good, GoodOpenDenominatorInChart.Read(M).At(k, L, C, t, a)))
+			"polynomial_eval(U.denominator, U.parameter) ∈ U.chart",
+			By(Read(GoodOpenDenominatorInChart, good)))
 		CInL := GoodOpenChartInField.Read(good)
 		CInField := arg.Have(
 			"C lies in M",
-			"C ⊆ M.carrier",
+			"U.chart ⊆ U.ambient.carrier",
 			BySets(CInL, LInField))
 		denominatorM := arg.MemberOf[on.M](denominator, arg.Have(
 			"a(t) lies in M",
-			"polynomial_eval(a, t) ∈ M.carrier",
+			"polynomial_eval(U.denominator, U.parameter) ∈ U.ambient.carrier",
 			BySets(denominatorInC, CInField)))
 		valueM := arg.MemberOf[on.M](value, arg.Have(
 			"c(t) lies in M",
-			"polynomial_eval(c, t) ∈ M.carrier",
+			"polynomial_eval(c, U.parameter) ∈ U.ambient.carrier",
 			BySets(valueInC, CInField)))
 		awayRing := arg.Conjuncts(
 			arg.Have(
 				"C with c(t) inverted is a subring holding C and the inverse of c(t)",
-				"C ⊆ «away» ∧ subring(field_ring(M), «away») ∧ M.inv(polynomial_eval(c, t)) ∈ «away»",
+				"U.chart ⊆ «away» ∧ "+
+					"subring(field_ring(U.ambient), «away») ∧ "+
+					"U.ambient.inv(polynomial_eval(c, U.parameter)) ∈ «away»",
 				By(
 					ring,
 					subringC,
 					valueInC,
 					valueNonzero,
-					field.InvIn.Read(M).At(valueM),
-					field.MulRightInverseOn.Read(M).At(valueM),
-					ring_away.RingAwaySubring.At(fieldRing, C, value))),
+					field.InvIn.Read(U.Ambient).At(valueM),
+					field.MulRightInverseOn.Read(U.Ambient).At(valueM),
+					ring_away.RingAwaySubring.At(fieldRing, U.Chart, value))),
 			"C lies in the localization",
 			"the localization is a subring",
 			"it holds the inverse of c(t)")
@@ -1627,45 +1742,48 @@ var GaloisGoodOpenLocalize = galoisGoodOpenLocalizeThm{family.Add(registry.Proof
 				CInL,
 				valueInBase,
 				valueNonzero,
-				AutomorphismKeepsAway.Read(M).At(base, L, C, value)),
+				AutomorphismKeepsAway.Read(U.Ambient).At(base, U.Functions, U.Chart, value)),
 			"the localization lies in L",
 			"an automorphism keeping C keeps the localization")
 		awayOn := arg.Have(
 			"The localization is a ring under the operations of M",
-			"comm_ring_on(restrict_ring(field_ring(M), «away»))",
+			"comm_ring_on(restrict_ring(field_ring(U.ambient), «away»))",
 			By(awayRing[1], comm_ring.SubringRingOn.Read(ring).At(away)))
 		overField := arg.Have(
 			"a and c are polynomials over M",
-			"polynomial_over(M.carrier, a) ∧ polynomial_over(M.carrier, c)",
+			"polynomial_over(U.ambient.carrier, U.denominator) ∧ polynomial_over(U.ambient.carrier, c)",
 			By(
 				kInField,
 				GoodOpenDenominatorOver.Read(good),
 				overK,
-				polynomial.PolynomialOverMono.At(zero, k, carrier, a),
-				polynomial.PolynomialOverMono.At(zero, k, carrier, c)))
+				polynomial.PolynomialOverMono.At(zero, U.Constants, carrier, U.Denominator),
+				polynomial.PolynomialOverMono.At(zero, U.Constants, carrier, c)))
 		productData := arg.Conjuncts(
 			GroupPremises(
 				subfieldK,
 				GoodOpenDenominatorOver.Read(good),
 				overK,
-				polynomial_evaluation.PolynomialProductData.Read(M).At(k, a, c)),
+				polynomial_evaluation.PolynomialProductData.Read(U.Ambient).At(U.Constants, U.Denominator, c)),
 			"a · c is a polynomial over k",
 			"it is nonzero with its factors",
 			"it evaluates to the product of the values")
 		productOver := productData[0]
 		productNonzero := arg.Have(
 			"a · c is nonzero",
-			"polynomial_mul(a, c) ≠ vec_zero",
+			"polynomial_mul(U.denominator, c) ≠ vec_zero",
 			By(GoodOpenDenominatorNonzero.Read(good), nonzeroC, productData[1]))
 		productValue := arg.Have(
 			"a · c evaluates to the product of the values at t",
-			"polynomial_eval(polynomial_mul(a, c), t) = polynomial_eval(a, t) * polynomial_eval(c, t)",
-			By(tm, productData[2].At(t)))
+			"polynomial_eval(polynomial_mul(U.denominator, c), U.parameter) = "+
+				"polynomial_eval(U.denominator, U.parameter) * polynomial_eval(c, U.parameter)",
+			By(tm, productData[2].At(U.Parameter)))
 		awayOfPolynomials := arg.Conjuncts(
 			arg.Have(
 				"k[t] with a(t) inverted is a subring holding k[t]",
-				"«polynomials» ⊆ ring_away(field_ring(M), «polynomials», polynomial_eval(a, t)) ∧ "+
-					"subring(field_ring(M), ring_away(field_ring(M), «polynomials», polynomial_eval(a, t)))",
+				"«polynomials» ⊆ "+
+					"ring_away(field_ring(U.ambient), «polynomials», polynomial_eval(U.denominator, U.parameter)) ∧ "+
+					"subring(field_ring(U.ambient), "+
+					"    ring_away(field_ring(U.ambient), «polynomials», polynomial_eval(U.denominator, U.parameter)))",
 				By(
 					ring,
 					subringPolynomials,
@@ -1673,70 +1791,88 @@ var GaloisGoodOpenLocalize = galoisGoodOpenLocalizeThm{family.Add(registry.Proof
 					ring_away.RingAwaySubring.At(fieldRing, polynomials, denominator))),
 			"it holds k[t]",
 			"it is a subring")
-		scalars := arg.TermAs[Set[A]]("ring_away(field_ring(M), «polynomials», polynomial_eval(a, t))")
+		scalars := arg.TermAs[Set[A]](
+			"ring_away(field_ring(U.ambient), «polynomials», polynomial_eval(U.denominator, U.parameter))")
 		twice := arg.Have(
 			"Inverting a(t) and then c(t) in k[t] is inverting the product",
-			"ring_away(field_ring(M), "+
-				"    ring_away(field_ring(M), «polynomials», polynomial_eval(a, t)), "+
-				"    polynomial_eval(c, t)) = "+
-				"ring_away(field_ring(M), «polynomials», polynomial_eval(a, t) * polynomial_eval(c, t))",
+			"ring_away(field_ring(U.ambient), "+
+				"    ring_away(field_ring(U.ambient), "+
+				"        «polynomials», "+
+				"        polynomial_eval(U.denominator, U.parameter)), "+
+				"    polynomial_eval(c, U.parameter)) = "+
+				"ring_away(field_ring(U.ambient), "+
+				"    «polynomials», "+
+				"    polynomial_eval(U.denominator, U.parameter) * polynomial_eval(c, U.parameter))",
 			By(
 				subringPolynomials,
 				denominatorInPolynomials,
 				valueInPolynomials,
-				ring_away.RingAwayTwice.Read(M).At(polynomials, denominator, value)))
+				ring_away.RingAwayTwice.Read(U.Ambient).At(polynomials, denominator, value)))
 		below := arg.Have(
 			"k[t] with a(t) · c(t) inverted lies in the localization",
-			"ring_away(field_ring(M), «polynomials», polynomial_eval(polynomial_mul(a, c), t)) ⊆ «away»",
+			"ring_away(field_ring(U.ambient), "+
+				"    «polynomials», "+
+				"    polynomial_eval(polynomial_mul(U.denominator, c), U.parameter)) ⊆ "+
+				"«away»",
 			productValue.Rw(),
 			twice.RwRev(),
 			BySets(
 				GoodOpenChartHoldsBase.Read(good),
 				ring_away.RingAwayDef.At(fieldRing, scalars, value),
-				ring_away.RingAwayDef.At(fieldRing, C, value)))
+				ring_away.RingAwayDef.At(fieldRing, U.Chart, value)))
 		denominatorInAway := arg.Have(
 			"a(t) lies in the localization",
-			"polynomial_eval(a, t) ∈ «away»",
+			"polynomial_eval(U.denominator, U.parameter) ∈ «away»",
 			BySets(denominatorInC, awayRing[0]))
 		valueInAway := arg.Have(
 			"c(t) lies in the localization",
-			"polynomial_eval(c, t) ∈ «away»",
+			"polynomial_eval(c, U.parameter) ∈ «away»",
 			BySets(valueInC, awayRing[0]))
 		inverseInAway := arg.Have(
 			"the inverse of a(t) lies in C, so in the localization",
-			"M.inv(polynomial_eval(a, t)) ∈ «away»",
-			BySets(good, GoodOpenDenominatorInverseInChart.Read(M).At(k, L, C, t, a), awayRing[0]))
+			"U.ambient.inv(polynomial_eval(U.denominator, U.parameter)) ∈ «away»",
+			BySets(Read(GoodOpenDenominatorInverseInChart, good), awayRing[0]))
 		denominatorUnit := arg.Have(
 			"a(t) has the inverse",
-			"polynomial_eval(a, t) * M.inv(polynomial_eval(a, t)) = M.one",
-			By(denominatorM, denominatorNonzero, field.MulRightInverseOn.Read(M).At(denominatorM)))
+			"polynomial_eval(U.denominator, U.parameter) * "+
+				"U.ambient.inv(polynomial_eval(U.denominator, U.parameter)) = "+
+				"U.ambient.one",
+			By(denominatorM, denominatorNonzero, field.MulRightInverseOn.Read(U.Ambient).At(denominatorM)))
 		valueUnit := arg.Have(
 			"c(t) has the inverse",
-			"polynomial_eval(c, t) * M.inv(polynomial_eval(c, t)) = M.one",
-			By(valueM, valueNonzero, field.MulRightInverseOn.Read(M).At(valueM)))
-		inverseProduct := arg.TermAs[A]("M.inv(polynomial_eval(a, t)) * M.inv(polynomial_eval(c, t))")
+			"polynomial_eval(c, U.parameter) * U.ambient.inv(polynomial_eval(c, U.parameter)) = U.ambient.one",
+			By(valueM, valueNonzero, field.MulRightInverseOn.Read(U.Ambient).At(valueM)))
+		inverseProduct := arg.TermAs[A](
+			"U.ambient.inv(polynomial_eval(U.denominator, U.parameter)) * " +
+				"U.ambient.inv(polynomial_eval(c, U.parameter))")
 		productUnit := arg.Have(
 			"so a(t) · c(t) has the product of the inverses for inverse",
-			"(polynomial_eval(a, t) * polynomial_eval(c, t)) * "+
-				"(M.inv(polynomial_eval(a, t)) * M.inv(polynomial_eval(c, t))) = "+
-				"M.one",
+			"(polynomial_eval(U.denominator, U.parameter) * polynomial_eval(c, U.parameter)) * "+
+				"(U.ambient.inv(polynomial_eval(U.denominator, U.parameter)) * "+
+				"    U.ambient.inv(polynomial_eval(c, U.parameter))) = "+
+				"U.ambient.one",
 			ByArith(
 				ring,
-				Scaled(arg.TermAs[A]("polynomial_eval(c, t) * M.inv(polynomial_eval(c, t))"), denominatorUnit),
+				Scaled(
+					arg.TermAs[A]("polynomial_eval(c, U.parameter) * U.ambient.inv(polynomial_eval(c, U.parameter))"),
+					denominatorUnit),
 				valueUnit,
 				denominatorM,
 				valueM,
-				field.InvIn.Read(M).At(denominatorM),
-				field.InvIn.Read(M).At(valueM)))
+				field.InvIn.Read(U.Ambient).At(denominatorM),
+				field.InvIn.Read(U.Ambient).At(valueM)))
 		mulInAway := comm_ring.SubringMul.At(fieldRing, away, denominator, value)
 		inverseMulInAway := comm_ring.SubringMul.At(
 			fieldRing,
 			away,
-			arg.TermAs[A]("M.inv(polynomial_eval(a, t))"),
-			arg.TermAs[A]("M.inv(polynomial_eval(c, t))"))
+			arg.TermAs[A]("U.ambient.inv(polynomial_eval(U.denominator, U.parameter))"),
+			arg.TermAs[A]("U.ambient.inv(polynomial_eval(c, U.parameter))"))
 		stable := arg.Have(
 			"The localization holds the inverse of a(t) · c(t)",
-			"«away» = ring_away(field_ring(M), «away», polynomial_eval(polynomial_mul(a, c), t))",
+			"«away» = "+
+				"ring_away(field_ring(U.ambient), "+
+				"    «away», "+
+				"    polynomial_eval(polynomial_mul(U.denominator, c), U.parameter))",
 			productValue.Rw(),
 			By(
 				awayRing[1],
@@ -1747,20 +1883,23 @@ var GaloisGoodOpenLocalize = galoisGoodOpenLocalizeThm{family.Add(registry.Proof
 				mulInAway,
 				inverseMulInAway,
 				productUnit,
-				ring_away.AwayOfUnit.Read(M).At(
-					away, arg.TermAs[A]("polynomial_eval(a, t) * polynomial_eval(c, t)"), inverseProduct)))
+				ring_away.AwayOfUnit.Read(U.Ambient).At(
+					away,
+					arg.TermAs[A]("polynomial_eval(U.denominator, U.parameter) * polynomial_eval(c, U.parameter)"),
+					inverseProduct)))
 		fractionClause := arg.Have(
 			"L is the fraction field of the localization, which holds C and lies in L",
-			"fraction_field_carrier(restrict_ring(field_ring(M), L), «away»)",
+			"fraction_field_carrier(restrict_ring(field_ring(U.ambient), U.functions), «away»)",
 			By(
 				GoodOpenFractionField.Read(good),
 				awayRing[0],
 				awayKeeps[0],
 				field.FractionFieldCarrierMono.At(
-					arg.TermAs[RingOps[A]]("restrict_ring(field_ring(M), L)"), C, away)))
+					arg.TermAs[RingOps[A]]("restrict_ring(field_ring(U.ambient), U.functions)"), U.Chart, away)))
 		valueInScalars := arg.Have(
 			"c(t) lies in k[t] with a(t) inverted",
-			"polynomial_eval(c, t) ∈ ring_away(field_ring(M), «polynomials», polynomial_eval(a, t))",
+			"polynomial_eval(c, U.parameter) ∈ "+
+				"ring_away(field_ring(U.ambient), «polynomials», polynomial_eval(U.denominator, U.parameter))",
 			BySets(valueInPolynomials, awayOfPolynomials[0]))
 		E, generators := arg.UnpackAs[Set[A]](
 			arg.Unfolded(GoodOpenChartFinite.Read(good), principal_ideal_domain.FinitelyGeneratedDef), "E")
@@ -1775,9 +1914,11 @@ var GaloisGoodOpenLocalize = galoisGoodOpenLocalizeThm{family.Add(registry.Proof
 			BySets(generated[1], awayRing[0]))
 		finiteClause := arg.Have(
 			"The localization is finite over k[t] with a(t) · c(t) inverted, spanned by the generators E of C",
-			"module_finitely_generated(restrict_ring(field_ring(M), "+
-				"        ring_away(field_ring(M), «polynomials», polynomial_eval(polynomial_mul(a, c), t))), "+
-				"    restrict_module(regular_module(field_ring(M)), «away»))",
+			"module_finitely_generated(restrict_ring(field_ring(U.ambient), "+
+				"        ring_away(field_ring(U.ambient), "+
+				"            «polynomials», "+
+				"            polynomial_eval(polynomial_mul(U.denominator, c), U.parameter))), "+
+				"    restrict_module(regular_module(field_ring(U.ambient)), «away»))",
 			productValue.Rw(),
 			twice.RwRev(),
 			Unfold(principal_ideal_domain.FinitelyGeneratedDef),
@@ -1792,8 +1933,8 @@ var GaloisGoodOpenLocalize = galoisGoodOpenLocalizeThm{family.Add(registry.Proof
 				valueNonzero,
 				generated[1],
 				generated[2],
-				ring_away.SpanningAway.Read(M).At(scalars, C, value, E)))
-		keepsAway := groupKeepsAway(arg, M, k, L, C, t, a, c, good, awayKeeps[1])
+				ring_away.SpanningAway.Read(U.Ambient).At(scalars, U.Chart, value, E)))
+		keepsAway := groupKeepsAway(arg, good, c, awayKeeps[1])
 		keepsClause := arg.Have(
 			"G maps the localization onto itself",
 			"∀s:permutation(A). s ∈ «G» ⇒ image(permutation_map(s), «away») = «away»",
@@ -1804,7 +1945,7 @@ var GaloisGoodOpenLocalize = galoisGoodOpenLocalizeThm{family.Add(registry.Proof
 				inverseIn := b.Have(
 					"The inverse of s lies in G",
 					"permutation_inverse(s) ∈ «G»",
-					By(good, inG, GroupKeepsChart.Read(M).At(k, L, C, t, a, s)))
+					By(inG, Read(GroupKeepsChart, good).At(s)))
 				b.Do(Simp(Fwd(set_basic.Extension)))
 				y := b.FixAs[A]("y")
 				b.Iff()
@@ -1846,25 +1987,29 @@ var GaloisGoodOpenLocalize = galoisGoodOpenLocalizeThm{family.Add(registry.Proof
 			Statement{
 				Binders: "∀x:A.",
 				Hypotheses: []string{
-					"x ∈ algebraic_elements(M, k)",
-					"polynomial_eval(polynomial_mul(a, c), x) ≠ M.zero",
+					"x ∈ algebraic_elements(U.ambient, U.constants)",
+					"polynomial_eval(polynomial_mul(U.denominator, c), x) ≠ U.ambient.zero",
 				},
-				Conclusion: "free_finite_action(galois_group(M, «base», L), " +
-					"    geometric_fibre(M, k, «away», t, x), " +
-					"    evaluation_action(field_ring(M), «away»)) ∧ " +
-					"card(geometric_fibre(M, k, «away», t, x)) = card(«G») ∧ " +
+				Conclusion: "free_finite_action(galois_group(U.ambient, «base», U.functions), " +
+					"    geometric_fibre(U.ambient, U.constants, «away», U.parameter, x), " +
+					"    evaluation_action(field_ring(U.ambient), «away»)) ∧ " +
+					"card(geometric_fibre(U.ambient, U.constants, «away», U.parameter, x)) = card(«G») ∧ " +
 					"(∀ev ew:(A → A). " +
-					"    ev ∈ geometric_fibre(M, k, «away», t, x) ∧ ew ∈ geometric_fibre(M, k, «away», t, x) ⇒ " +
-					"    ∃s:permutation(A). s ∈ «G» ∧ evaluation_action(field_ring(M), «away», s, ev) = ew) ∧ " +
+					"    ev ∈ geometric_fibre(U.ambient, U.constants, «away», U.parameter, x) ∧ " +
+					"    ew ∈ geometric_fibre(U.ambient, U.constants, «away», U.parameter, x) ⇒ " +
+					"    ∃s:permutation(A). " +
+					"        s ∈ «G» ∧ evaluation_action(field_ring(U.ambient), «away», s, ev) = ew) ∧ " +
 					"(∀H:set(permutation(A)). " +
-					"    subgroup(galois_group(M, «base», L), H) ⇒ " +
-					"    image((λev:(A → A).(λy:A. COND(y ∈ invariant_chart(«away», H), ev(y), M.zero))), " +
-					"        geometric_fibre(M, k, «away», t, x)) = " +
-					"    geometric_fibre(M, k, invariant_chart(«away», H), t, x) ∧ " +
+					"    subgroup(galois_group(U.ambient, «base», U.functions), H) ⇒ " +
+					"    image((λev:(A → A).(λy:A. COND(y ∈ invariant_chart(«away», H), ev(y), U.ambient.zero))), " +
+					"        geometric_fibre(U.ambient, U.constants, «away», U.parameter, x)) = " +
+					"    geometric_fibre(U.ambient, U.constants, invariant_chart(«away», H), U.parameter, x) ∧ " +
 					"    (∀ev ew:(A → A). " +
-					"        ev ∈ geometric_fibre(M, k, «away», t, x) ∧ ew ∈ geometric_fibre(M, k, «away», t, x) ⇒ " +
+					"        ev ∈ geometric_fibre(U.ambient, U.constants, «away», U.parameter, x) ∧ " +
+					"        ew ∈ geometric_fibre(U.ambient, U.constants, «away», U.parameter, x) ⇒ " +
 					"        ((∀y:A. y ∈ invariant_chart(«away», H) ⇒ ev(y) = ew(y)) ⇔ " +
-					"            ∃s:permutation(A). s ∈ H ∧ evaluation_action(field_ring(M), «away», s, ev) = ew)))",
+					"            ∃s:permutation(A). " +
+					"                s ∈ H ∧ evaluation_action(field_ring(U.ambient), «away», s, ev) = ew)))",
 			},
 			Derive(func(b *Argument) {
 				x := b.FixAs[A]("x")
@@ -1874,132 +2019,165 @@ var GaloisGoodOpenLocalize = galoisGoodOpenLocalizeThm{family.Add(registry.Proof
 					"a · c does not vanish at x")
 				xm := b.MemberOf[on.M](x, b.Have(
 					"x lies in M",
-					"x ∈ M.carrier",
-					BySets(given[0], algebraic_element.AlgebraicElementsDef.At(ops, k))))
+					"x ∈ U.ambient.carrier",
+					BySets(given[0], algebraic_element.AlgebraicElementsDef.At(ops, U.Constants))))
 				split := b.Have(
 					"a · c evaluates to the product of the values at x",
-					"polynomial_eval(polynomial_mul(a, c), x) = polynomial_eval(a, x) * polynomial_eval(c, x)",
+					"polynomial_eval(polynomial_mul(U.denominator, c), x) = "+
+						"polynomial_eval(U.denominator, x) * polynomial_eval(c, x)",
 					By(xm, productData[2].At(x)))
-				ax := b.MemberOf[on.M](b.TermAs[A]("polynomial_eval(a, x)"), b.Have(
+				ax := b.MemberOf[on.M](b.TermAs[A]("polynomial_eval(U.denominator, x)"), b.Have(
 					"a(x) lies in M",
-					"polynomial_eval(a, x) ∈ M.carrier",
-					By(overField, xm, polynomial_evaluation.EvalIn.Read(ring).AsFact().At(a, x))))
+					"polynomial_eval(U.denominator, x) ∈ U.ambient.carrier",
+					By(overField, xm, polynomial_evaluation.EvalIn.Read(ring).AsFact().At(U.Denominator, x))))
 				cx := b.MemberOf[on.M](b.TermAs[A]("polynomial_eval(c, x)"), b.Have(
 					"c(x) lies in M",
-					"polynomial_eval(c, x) ∈ M.carrier",
+					"polynomial_eval(c, x) ∈ U.ambient.carrier",
 					By(overField, xm, polynomial_evaluation.EvalIn.Read(ring).AsFact().At(c, x))))
 				neither := b.Have(
 					"Neither value vanishes",
-					"polynomial_eval(a, x) ≠ M.zero ∧ polynomial_eval(c, x) ≠ M.zero",
-					By(given[1], split, ax, cx, field.MulEqZeroOn.Read(M).At(ax, cx)))
+					"polynomial_eval(U.denominator, x) ≠ U.ambient.zero ∧ polynomial_eval(c, x) ≠ U.ambient.zero",
+					By(given[1], split, ax, cx, field.MulEqZeroOn.Read(U.Ambient).At(ax, cx)))
 				b.Show(
 					"so the fibre clauses hold at x",
-					By(good, overK, valueNonzero, given[0], neither, GoodFibreAway.Read(M).At(k, L, C, t, x, a, c)))
+					By(overK, valueNonzero, given[0], neither, Read(GoodFibreAway, good).At(x, c)))
 			}))
+		clauses := []any{
+			Case(
+				"the ambient field is a field",
+				By(U.Ambient)),
+			Case(
+				"L is a regular function field over k",
+				By(GoodOpenRegular.Read(good))),
+			Case(
+				"k is finite",
+				By(GoodOpenConstantsFinite.Read(good))),
+			Case(
+				"t lies in L",
+				By(GoodOpenParameterIn.Read(good))),
+			Case(
+				"t is transcendental over k",
+				By(GoodOpenParameterTranscendental.Read(good))),
+			Case(
+				"L is Galois over k(t)",
+				By(GoodOpenGalois.Read(good))),
+			Case(
+				"the localization lies in L",
+				By(awayKeeps[0])),
+			Case(
+				"it is a ring under the operations of M",
+				By(awayOn)),
+			Case(
+				"a · c is a polynomial over k",
+				By(productOver)),
+			Case(
+				"a · c is not zero",
+				By(productNonzero)),
+			Case(
+				"it holds k[t] with a(t) · c(t) inverted",
+				By(below)),
+			Case(
+				"inverting a(t) · c(t) again adds nothing",
+				By(stable)),
+			Case(
+				"L is its fraction field",
+				By(fractionClause)),
+			Case(
+				"it is finite over k[t] with a(t) · c(t) inverted",
+				By(finiteClause)),
+			Case(
+				"G maps it onto itself",
+				By(keepsClause)),
+		}
+		fibre := func(b *Argument, x *Expr[A], goodPoint Fact) Fact {
+			return GroupPremises(goodPoint, fibreClause.At(x))
+		}
 		arg.Show(
 			"Each clause of a good open holds at the localization",
-			By(
-				GoodOpenRegular.Read(good),
-				GoodOpenConstantsFinite.Read(good),
-				GoodOpenParameterIn.Read(good),
-				GoodOpenParameterTranscendental.Read(good),
-				GoodOpenGalois.Read(good),
-				awayKeeps[0],
-				awayOn,
-				productOver,
-				productNonzero,
-				below,
-				stable,
-				fractionClause,
-				finiteClause,
-				keepsClause,
-				fibreClause,
-				GaloisGoodOpenDef.At(ops, k, L, away, t, arg.TermAs[Fun[Nat, A]]("polynomial_mul(a, c)"))))
+			GaloisGoodOpen.Intro(append(clauses, FibreClauseCases(fibre)...)...))
 	}),
 })}
 
 // ChartAwayFacts — inverting c(t) in a good open, c a nonzero polynomial over k,
-// gives a good open between C and L: c(t) lies in C and is nonzero, t being
-// transcendental, and GaloisGoodOpenLocalize gives the good open.
+// gives a chart C[1/c(t)] between C and L, the chart of a good open with
+// denominator a · c: c(t) lies in C and is nonzero, t being transcendental,
+// and GaloisGoodOpenLocalize gives the good open.
 var ChartAwayFacts = chartAwayFactsThm{family.Add(registry.ProofEntry{
 	Name: "ChartAwayFacts",
-	Key:  "prop_6a5b7f00f1adc93f",
-	Build: family.Theorem(Statement{
+	Key:  "prop_d1139f971084e8c1",
+	Build: GaloisGoodOpen.Law(Statement{
 		Abbrev: Abbrev{
-			{Name: "base", Text: "field_adjoin(M, k, {t})"},
-			{Name: "polynomials", Text: "polynomial_image(field_ring(M), k, t)"},
-			{Name: "away", Text: "ring_away(field_ring(M), C, polynomial_eval(c, t))"},
+			{Name: "base", Text: "field_adjoin(U.ambient, U.constants, {U.parameter})"},
+			{Name: "polynomials", Text: "polynomial_image(field_ring(U.ambient), U.constants, U.parameter)"},
+			{Name: "away", Text: "ring_away(field_ring(U.ambient), U.chart, polynomial_eval(c, U.parameter))"},
 		},
-		Binders: "∀M:field_on(A). ∀k L C:set(A). ∀t:A. ∀a c:(num → A).",
+		Binders: "∀c:(num → A).",
 		Hypotheses: []string{
-			"galois_good_open(M, k, L, t, C, a)",
-			"polynomial_over(k, c)",
+			"polynomial_over(U.constants, c)",
 			"c ≠ vec_zero",
 		},
-		Conclusion: "polynomial_eval(c, t) ∈ C ∧ " +
-			"polynomial_eval(c, t) ≠ M.zero ∧ " +
-			"C ⊆ «away» ∧ " +
-			"«away» ⊆ L ∧ " +
-			"galois_good_open(M, k, L, t, «away», polynomial_mul(a, c))",
-	}, func(
-		arg *Argument,
-		M field.FieldFact[on.M],
-		k, L, C *Expr[Set[A]],
-		t *Expr[A],
-		a, c *Arrow[Nat, A],
-		good, overK, nonzero Fact,
-	) {
-		ops := arg.TermAs[FieldOps[A]]("M")
-		fieldRing := arg.TermAs[RingOps[A]]("field_ring(M)")
-		ring := field.RingOn.Read(M)
+		Conclusion: "polynomial_eval(c, U.parameter) ∈ U.chart ∧ " +
+			"polynomial_eval(c, U.parameter) ≠ U.ambient.zero ∧ " +
+			"U.chart ⊆ «away» ∧ " +
+			"«away» ⊆ U.functions ∧ " +
+			"galois_good_open(mk_good_chart(U.ambient, " +
+			"        U.constants, " +
+			"        U.functions, " +
+			"        U.parameter, " +
+			"        «away», " +
+			"        polynomial_mul(U.denominator, c)))",
+	}, func(arg *Argument, good Fact, c *Arrow[Nat, A], overK, nonzero Fact) {
+		U := ReadGoodOpen(arg, good)
+		ops := arg.TermAs[FieldOps[A]]("U.ambient")
+		fieldRing := arg.TermAs[RingOps[A]]("field_ring(U.ambient)")
+		ring := field.RingOn.Read(U.Ambient)
 		base := arg.TermAs[Set[A]]("«base»")
-		value := arg.TermAs[A]("polynomial_eval(c, t)")
-		tm := GoodParameterInField(arg, t, good)
+		value := arg.TermAs[A]("polynomial_eval(c, U.parameter)")
+		tm := GoodParameterInField(arg, U.Parameter, good)
 		polynomialsInBase := arg.Have(
 			"k[t] lies in k(t)",
 			"«polynomials» ⊆ «base»",
-			By(GoodOpenConstantsSubfield.Read(good), algebraic_element.PolynomialImageRing.Read(M).At(k, tm)))
+			By(
+				GoodOpenConstantsSubfield.Read(good),
+				algebraic_element.PolynomialImageRing.Read(U.Ambient).At(U.Constants, tm)))
 		valueIn := arg.Conjuncts(
 			arg.Have(
 				"c(t) lies in k[t], so in k(t) and in C, both holding k[t]",
-				"polynomial_eval(c, t) ∈ «base» ∧ polynomial_eval(c, t) ∈ C",
+				"polynomial_eval(c, U.parameter) ∈ «base» ∧ polynomial_eval(c, U.parameter) ∈ U.chart",
 				BySets(
 					overK,
-					algebraic_element.PolynomialImageDef.At(fieldRing, k, t),
+					algebraic_element.PolynomialImageDef.At(fieldRing, U.Constants, U.Parameter),
 					polynomialsInBase,
-					good,
-					GoodOpenPolynomialsInChart.Read(M).At(k, L, C, t, a))),
+					Read(GoodOpenPolynomialsInChart, good))),
 			"c(t) lies in k(t)",
 			"c(t) lies in C")
 		valueNonzero := arg.Have(
 			"c(t) is nonzero, t being transcendental",
-			"polynomial_eval(c, t) ≠ M.zero",
+			"polynomial_eval(c, U.parameter) ≠ U.ambient.zero",
 			By(
 				GoodOpenParameterTranscendental.Read(good),
 				overK,
 				nonzero,
-				algebraic_element.AlgebraicOverDef.At(ops, k, t)))
+				algebraic_element.AlgebraicOverDef.At(ops, U.Constants, U.Parameter)))
 		awayRing := arg.Have(
 			"C lies in C with c(t) inverted",
-			"C ⊆ «away» ∧ subring(field_ring(M), «away»)",
+			"U.chart ⊆ «away» ∧ subring(field_ring(U.ambient), «away»)",
 			By(
 				ring,
-				good,
-				GoodOpenChartSubring.Read(M).At(k, L, C, t, a),
+				Read(GoodOpenChartSubring, good),
 				valueIn[1],
-				ring_away.RingAwaySubring.At(fieldRing, C, value)))
+				ring_away.RingAwaySubring.At(fieldRing, U.Chart, value)))
 		inL := arg.Have(
 			"which lies in L",
-			"«away» ⊆ L",
+			"«away» ⊆ U.functions",
 			By(
-				good,
-				GoodOpenRationalSubfield.Read(M).At(k, L, C, t, a),
+				Read(GoodOpenRationalSubfield, good),
 				GoodOpenFieldSubfield.Read(good),
 				GoodOpenRationalInField.Read(good),
 				GoodOpenChartInField.Read(good),
 				valueIn[0],
 				valueNonzero,
-				AutomorphismKeepsAway.Read(M).At(base, L, C, value)))
+				AutomorphismKeepsAway.Read(U.Ambient).At(base, U.Functions, U.Chart, value)))
 		arg.Show(
 			"and it is a good open",
 			By(
@@ -2007,9 +2185,8 @@ var ChartAwayFacts = chartAwayFactsThm{family.Add(registry.ProofEntry{
 				valueNonzero,
 				awayRing,
 				inL,
-				good,
 				overK,
 				nonzero,
-				GaloisGoodOpenLocalize.Read(M).At(k, L, C, t, a, c)))
+				Read(GaloisGoodOpenLocalize, good).At(c)))
 	}),
 })}

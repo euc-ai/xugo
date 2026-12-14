@@ -1,7 +1,7 @@
 # de_rham_betti — Betti numbers and the de Rham Euler characteristic
 
-The chapter counts. `de_rham_betti` is the dimension of a cohomology
-module of [de_rham](../de_rham/README.md), and `de_rham_euler` is the
+The chapter counts. `de_rham_betti(M, k)` is the dimension of a cohomology
+module of [de_rham](../de_rham/README.md), and `de_rham_euler(M)` is the
 alternating sum of the Betti numbers, a real number. The first section
 has their values and the readings of χ through a homogeneous basis and
 through traces. The second has invariance under cohomology
@@ -12,7 +12,7 @@ compact products ([de_rham_kunneth](../de_rham_kunneth/README.md)).
 
 ## Betti numbers and the Euler characteristic
 
-`de_rham_betti⟨n⟩(T,𝒜,k)` is the natural dimension of the degree-k
+`de_rham_betti(M, k)` is the natural dimension of the degree-k
 cohomology module. A finite basis computes it by its cardinality.
 The underlying `module_dim` is a choice operator: on a module with no
 finite basis it is one fixed unknown number, the same for every such
@@ -24,13 +24,13 @@ finite-dimensional cohomology in every degree without an orientation.
 The ordinary de Rham Euler characteristic is
 
 $$
-\chi(T,\mathcal{A})=\sum_{q=0}^n(-1)^q b_q(T,\mathcal{A}).
+\chi(M)=\sum_{q=0}^{\dim M}(-1)^q b_q(M).
 $$
 
-`de_rham_euler⟨n⟩(T,𝒜)` takes values in the reals, with the Betti
+`de_rham_euler(M)` takes values in the reals, with the Betti
 numbers coerced to real before summing, so it can be compared directly
 with a form integral. Its interpretation as an Euler characteristic
-requires finite-dimensional cohomology. Above n the cohomology module
+requires finite-dimensional cohomology. Above `M.dim` the cohomology module
 is zero, so any larger finite summation bound gives the same result.
 
 χ is the alternating sum of the identity traces on the cohomology
@@ -47,13 +47,13 @@ function space on that carrier, and χ is its number of points.
 | Member | Statement |
 |---|---|
 | `BettiDef` | degreewise dimension of de Rham cohomology |
-| `EulerDef` | real-valued signed Betti sum from degree zero through n |
-| `BettiAboveDimension` | cohomology above n is finite-dimensional with Betti number zero — card |
+| `EulerDef` | real-valued signed Betti sum from degree zero through `M.dim` |
+| `BettiAboveDimension` | cohomology above `M.dim` is finite-dimensional with Betti number zero — card |
 | `BettiBasis` | a finite cohomology basis computes the Betti number — card |
 | `BettiIsomorphic` | a cohomology isomorphism transfers finiteness and the Betti number — card |
 | `BettiHomogeneousBasis` | the degree fibres of a homogeneous basis count Betti numbers — card |
 | `CompactZeroDimensionBetti` | a compact zero-manifold has finite carrier and only degree-zero Betti number, its cardinality — card |
-| `EulerFiniteRange` | extending the finite sum beyond the manifold dimension preserves χ — card |
+| `EulerFiniteRange` | extending the finite sum beyond `M.dim` preserves χ — card |
 | `EulerEmpty` | all Betti numbers and χ vanish on the empty manifold — card |
 | `EulerConvexOpen` | χ is one on a nonempty convex Euclidean open and zero on the empty open — card |
 | `EulerZeroDimension` | χ counts the points of a compact zero-manifold — card |

@@ -59,18 +59,17 @@ type (
 // vertex class.
 var IntegrationResolutionMap = integrationResolutionMapThm{family.Add(registry.ProofEntry{
 	Name: "IntegrationResolutionMap",
-	Key:  "prop_7527bd146caba44a",
+	Key:  "prop_2b677001d6ec9ac0",
 	Build: family.Theorem(Statement{
-		Binders:    "∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)).",
-		Hypotheses: []string{"smooth_manifold⟨n⟩(T, 𝒜)"},
+		Binders: "∀M:smooth_manifold_on(A).",
 		Conclusion: "site_resolution_map(real_ring, " +
-			"    open_site(T), " +
-			"    «constants», " +
+			"    open_site(M.topology), " +
+			"    «realConstants», " +
 			"    «constantRestrict», " +
-			"    de_rham_sheaf⟨n⟩(T, 𝒜), " +
+			"    de_rham_sheaf(M), " +
 			"    «formRestrict», " +
 			"    «functionForm», " +
-			"    «constants», " +
+			"    «realConstants», " +
 			"    «constantRestrict», " +
 			"    «smoothQuotient», " +
 			"    «smoothQuotientRestrict», " +
@@ -79,21 +78,17 @@ var IntegrationResolutionMap = integrationResolutionMapThm{family.Add(registry.P
 			"    «integrate»)",
 	}, func(
 		a *Argument,
-		n *Expr[Nat],
-		T *Expr[Set[Set[A]]],
-		𝒜 *Expr[Set[Prod[Set[A], Fun2[A, Nat, Real]]]],
 		manifold Fact,
 	) {
+		M := a.TermAs[smooth_manifold.ManifoldOps[A]]("M")
+		T := a.TermAs[Set[Set[A]]]("M.topology")
 		realRing := a.TermAs[module_record.RingOps[Real]]("real_ring")
-		smoothSet := a.TermAs[simplicial_set.SimplicialOps[singularSimplex]]("smooth_singular_set⟨n⟩(T, 𝒜)")
-		topology := a.Have(
-			"the open sets of a manifold are a topology",
-			"is_topology(T)",
-			By(manifold, smooth_manifold.ManifoldDef))
+		smoothSet := a.TermAs[simplicial_set.SimplicialOps[singularSimplex]]("smooth_singular_set(M)")
+		topology := smooth_manifold.SmoothManifoldTopology.Read(manifold)
 
 		// The smooth simplices as a simplicial subset of the singular set, and
 		// their local quotient.
-		smoothSubset := smooth_singular.SmoothSingularSet.At(n, T, 𝒜)
+		smoothSubset := smooth_singular.SmoothSingularSet.At(M)
 		smooth := a.Conjuncts(
 			GroupPremises(
 				topology,
@@ -109,15 +104,12 @@ var IntegrationResolutionMap = integrationResolutionMapThm{family.Add(registry.P
 				"and its class modulo the locally zero cochains, are cochain maps",
 			Statement{
 				Binders:    "∀W:set(A).",
-				Hypotheses: []string{"W ∈ T"},
+				Hypotheses: []string{"W ∈ M.topology"},
 				Conclusion: "cochain_map(real_ring, " +
-					"    de_rham_sheaf⟨n⟩(T, 𝒜, W), " +
+					"    de_rham_sheaf(M, W), " +
 					"    «smoothCochains»(W), " +
-					"    λj:num. " +
-					"        de_rham_integration_cochain⟨n⟩(subtopology(T, W), " +
-					"            open_submanifold_atlas⟨n⟩(T, 𝒜, W), " +
-					"            j)) ∧ " +
-					"cochain_map(real_ring, de_rham_sheaf⟨n⟩(T, 𝒜, W), «smoothQuotient»(W), λj:num. «integrate»(j, W))",
+					"    λj:num. de_rham_integration_cochain(open_submanifold(M, W), j)) ∧ " +
+					"cochain_map(real_ring, de_rham_sheaf(M, W), «smoothQuotient»(W), λj:num. «integrate»(j, W))",
 			},
 			Derive(func(b *Argument) {
 				W := b.FixAs[Set[A]]("W")
@@ -126,15 +118,14 @@ var IntegrationResolutionMap = integrationResolutionMapThm{family.Add(registry.P
 					"integration on the open submanifold W is a cochain "+
 						"map into the cochains of the smooth simplices inside W",
 					"cochain_map(real_ring, "+
-						"    de_rham_sheaf⟨n⟩(T, 𝒜, W), "+
+						"    de_rham_sheaf(M, W), "+
 						"    «smoothCochains»(W), "+
-						"    λj:num. "+
-						"        de_rham_integration_cochain⟨n⟩(subtopology(T, W), open_submanifold_atlas⟨n⟩(T, 𝒜, W), j))",
+						"    λj:num. de_rham_integration_cochain(open_submanifold(M, W), j))",
 					By(
 						manifold,
 						open,
-						de_rham_sheaf.DeRhamSheafDef.At(n, T, 𝒜, W),
-						smooth_singular.OpenSubmanifoldIntegrationCochain.At(n, T, 𝒜, W)))
+						de_rham_sheaf.DeRhamSheafDef.At(M, W),
+						smooth_singular.OpenSubmanifoldIntegrationCochain.At(M, W)))
 				b.Show(
 					"integrating and then taking classes is a composite of cochain maps",
 					By(
@@ -143,11 +134,11 @@ var IntegrationResolutionMap = integrationResolutionMapThm{family.Add(registry.P
 						smooth[0].At(W),
 						cochain_complex.CochainMapCompose.At(
 							realRing,
-							b.TermAs[chain_complex.ComplexOps[Real, manifoldForm]]("de_rham_sheaf⟨n⟩(T, 𝒜, W)"),
+							b.TermAs[chain_complex.ComplexOps[Real, manifoldForm]]("de_rham_sheaf(M, W)"),
 							b.TermAs[chain_complex.ComplexOps[Real, singularCochain]]("«smoothCochains»(W)"),
 							b.TermAs[chain_complex.ComplexOps[Real, cochainCosets]]("«smoothQuotient»(W)"),
 							b.TermAs[Fun2[Nat, manifoldForm, singularCochain]](
-								"λj:num. de_rham_integration_cochain⟨n⟩(subtopology(T, W), open_submanifold_atlas⟨n⟩(T, 𝒜, W), j)"),
+								"λj:num. de_rham_integration_cochain(open_submanifold(M, W), j)"),
 							b.TermAs[Fun2[Nat, singularCochain, cochainCosets]]("«smoothClass»(W)"))))
 			}))
 		integrationNatural := a.Have(
@@ -157,8 +148,8 @@ var IntegrationResolutionMap = integrationResolutionMapThm{family.Add(registry.P
 					"∀f:morphism_triple(set(A), bool). " +
 					"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
 				Hypotheses: []string{
-					"f ∈ open_site(T).morphisms",
-					"ω ∈ de_rham_sheaf⟨n⟩(T, 𝒜, f.target).terms(j)",
+					"f ∈ open_site(M.topology).morphisms",
+					"ω ∈ de_rham_sheaf(M, f.target).terms(j)",
 				},
 				Conclusion: "«integrate»(j, f.source, «formRestrict»(j, f, ω)) = " +
 					"«smoothQuotientRestrict»(j, f, «integrate»(j, f.target, ω))",
@@ -174,7 +165,7 @@ var IntegrationResolutionMap = integrationResolutionMapThm{family.Add(registry.P
 				ends := b.Conjuncts(
 					b.Have(
 						"both ends of f are open, the source inside the target",
-						"f.source ∈ T ∧ f.target ∈ T ∧ f.source ⊆ f.target",
+						"f.source ∈ M.topology ∧ f.target ∈ M.topology ∧ f.source ⊆ f.target",
 						By(given[0], open_site.OpenSiteParts.At(T))),
 					"the source of f is open",
 					"the target of f is open",
@@ -183,7 +174,7 @@ var IntegrationResolutionMap = integrationResolutionMapThm{family.Add(registry.P
 				V := b.TermAs[Set[A]]("f.target")
 				form := b.Have(
 					"ω is a j-form on the open submanifold f.target",
-					"manifold_form_on⟨n⟩(subtopology(T, f.target), open_submanifold_atlas⟨n⟩(T, 𝒜, f.target), j, ω)",
+					"manifold_form_on(open_submanifold(M, f.target), j, ω)",
 					By(b.Simplified(given[1], Fwd(de_rham_sheaf.DeRhamSheafDef), Fwd(de_rham.ComplexDef))))
 				integration := b.Conjuncts(
 					GroupPremises(ends[1], integrationMaps.At(V)),
@@ -191,10 +182,7 @@ var IntegrationResolutionMap = integrationResolutionMapThm{family.Add(registry.P
 					"and so is its class")
 				integralCochain := b.Have(
 					"the integral of ω is a smooth cochain on the target",
-					"de_rham_integration_cochain⟨n⟩(subtopology(T, f.target), "+
-						"    open_submanifold_atlas⟨n⟩(T, 𝒜, f.target), "+
-						"    j, "+
-						"    ω) ∈ "+
+					"de_rham_integration_cochain(open_submanifold(M, f.target), j, ω) ∈ "+
 						"«smoothCochains»(f.target).terms(j)",
 					By(given[1], cochain_complex.CochainMapIn.Read(integration[0]).At(j, ω)))
 				b.Show(
@@ -204,13 +192,9 @@ var IntegrationResolutionMap = integrationResolutionMapThm{family.Add(registry.P
 							b.Term(
 								"«smoothClass»(f.source, "+
 									"    j, "+
-									"    singular_cochain_restriction( "+
-									"        singular_restricted_set(smooth_singular_set⟨n⟩(T, 𝒜), f.source), "+
+									"    singular_cochain_restriction(singular_restricted_set(smooth_singular_set(M), f.source), "+
 									"        j, "+
-									"        de_rham_integration_cochain⟨n⟩(subtopology(T, f.target), "+
-									"            open_submanifold_atlas⟨n⟩(T, 𝒜, f.target), "+
-									"            j, "+
-									"            ω)))"),
+									"        de_rham_integration_cochain(open_submanifold(M, f.target), j, ω)))"),
 							"the integral of the restricted form is the restricted integral",
 							By(
 								manifold,
@@ -218,7 +202,7 @@ var IntegrationResolutionMap = integrationResolutionMapThm{family.Add(registry.P
 								ends[1],
 								ends[2],
 								form,
-								smooth_singular.NestedIntegrationRestriction.At(n, j, T, 𝒜, U, V, ω))),
+								smooth_singular.NestedIntegrationRestriction.At(M, j, U, V, ω))),
 						FinalLeg(
 							"restricting a smooth class along f is the class of the restriction",
 							By(given[0], integralCochain, smooth[1]))))
@@ -244,14 +228,13 @@ var IntegrationResolutionMap = integrationResolutionMapThm{family.Add(registry.P
 						sectionOverW := b.Assume()
 						vertices := b.Have(
 							"the smooth 0-simplices of the open submanifold W are those of the manifold inside W",
-							"smooth_singular_simplices⟨n⟩(subtopology(T, W), open_submanifold_atlas⟨n⟩(T, 𝒜, W), 0) = "+
-								"{σ:(num → real) → A | "+
-								"    σ ∈ smooth_singular_simplices⟨n⟩(T, 𝒜, 0) ∧ image(σ, euclidean_simplex(0)) ⊆ W}",
+							"smooth_singular_simplices(open_submanifold(M, W), 0) = "+
+								"{σ:(num → real) → A | σ ∈ smooth_singular_simplices(M, 0) ∧ image(σ, euclidean_simplex(0)) ⊆ W}",
 							By(b.Simplified(
 								GroupPremises(
 									manifold,
 									sectionOverW,
-									smooth_singular.OpenSubmanifoldSingularSet.At(n, T, 𝒜, W)),
+									smooth_singular.OpenSubmanifoldSingularSet.At(M, W)),
 								Fwd(smooth_singular.SingularSetDef),
 								Fwd(singular_set.RestrictedSetDef),
 								Fwd(simplicial_set.SimplicialOpsData.Inj))))
@@ -260,12 +243,12 @@ var IntegrationResolutionMap = integrationResolutionMapThm{family.Add(registry.P
 							By(vertices, smooth_singular.FunctionFormIntegral))
 					}))))
 	}),
-	Reading: "This is the map of resolutions ResolutionMapComparison reads, «integrate» over " +
-		"φ = λW. λs. s, the identity of «constants». «smoothQuotient», «smoothQuotientRestrict» " +
+	Reading: "This is the map of resolutions ResolutionMapComparison reads, «integrate» over φ " +
+		"= λW. λs. s, the identity of «realConstants». «smoothQuotient», «smoothQuotientRestrict» " +
 		"and «smoothVertex» are singular_local_cochain's «localQuotient», «quotientRestrict» and " +
-		"«vertexAugmentation» at K = smooth_singular_set⟨n⟩(T, 𝒜). The integral is taken on the " +
-		"open submanifold W: a form on W is zero at a chart not inside W, while integration on " +
-		"the manifold would choose its target chart among all the compatible charts.",
+		"«vertexAugmentation» at K = smooth_singular_set(M). The integral is taken on the open " +
+		"submanifold W: a form on W is zero at a chart not inside W, while integration on the " +
+		"manifold would choose its target chart among all the compatible charts.",
 })}
 
 // SheafIntegrationTriangle — on every open set U of a smooth manifold, b_∞
@@ -281,12 +264,11 @@ var IntegrationResolutionMap = integrationResolutionMapThm{family.Add(registry.P
 // the composite the comparison sees.
 var SheafIntegrationTriangle = sheafIntegrationTriangleThm{family.Add(registry.ProofEntry{
 	Name: "SheafIntegrationTriangle",
-	Key:  "prop_b0a10f793210040c",
+	Key:  "prop_2ec2640835f69cd7",
 	Build: family.Theorem(Statement{
-		Binders: "∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)). ∀U:set(A). ∀k:num.",
+		Binders: "∀M:smooth_manifold_on(A). ∀U:set(A). ∀k:num.",
 		Hypotheses: []string{
-			"smooth_manifold⟨n⟩(T, 𝒜)",
-			"U ∈ T",
+			"U ∈ M.topology",
 		},
 		Conclusion: "(∀c:set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
 			"    c ∈ «deRham»(U, k).carrier ⇒ «b_∞»(U, k, «I»(U, k, c)) = «α»(U, k, c)) ∧ " +
@@ -294,38 +276,39 @@ var SheafIntegrationTriangle = sheafIntegrationTriangleThm{family.Add(registry.P
 			"    s ∈ «singularCohomology»(U, k).carrier ⇒ «b_∞»(U, k, «r»(U, k, s)) = «β»(U, k, s))",
 		Abbrev: Abbrev{
 			{Name: "continuousCochains", Text: "λW:set(A). " +
-				"    singular_cochain_complex_of(singular_restricted_set(singular_set(T), W))"},
+				"    singular_cochain_complex_of(singular_restricted_set(singular_set(M.topology), W))"},
 			{Name: "continuousQuotient", Text: "λW:set(A). " +
-				"    quotient_complex(«continuousCochains»(W), singular_local_zero(T, singular_set(T), W))"},
+				"    quotient_complex(«continuousCochains»(W), " +
+				"        singular_local_zero(M.topology, singular_set(M.topology), W))"},
 			{Name: "continuousClass", Text: "λW:set(A). λm:num. " +
 				"    quotient_complex_class(«continuousCochains»(W), " +
-				"        singular_local_zero(T, singular_set(T), W), " +
+				"        singular_local_zero(M.topology, singular_set(M.topology), W), " +
 				"        m)"},
 			{Name: "continuousQuotientRestrict", Text: "λq:num. λf:morphism_triple(set(A), bool). " +
 				"    quotient_complex_map(«continuousCochains»(f.source), " +
-				"        singular_local_zero(T, singular_set(T), f.source), " +
+				"        singular_local_zero(M.topology, singular_set(M.topology), f.source), " +
 				"        λm:num. " +
-				"            singular_cochain_restriction(singular_restricted_set(singular_set(T), f.source), " +
-				"                m), " +
+				"            singular_cochain_restriction( " +
+				"                singular_restricted_set(singular_set(M.topology), f.source), m), " +
 				"        q)"},
 			{Name: "continuousVertex", Text: "λW:set(A). λs:(A → real). " +
 				"    «continuousClass»(W, " +
 				"        0, " +
 				"        λσ:((num → real) → A). " +
-				"            COND(σ ∈ singular_restricted_set(singular_set(T), W).simplices(0), " +
+				"            COND(σ ∈ singular_restricted_set(singular_set(M.topology), W).simplices(0), " +
 				"                s(σ(basis_vector(0))), " +
 				"                &0))"},
 			{Name: "quotientsToSmooth", Text: "λj:num. λW:set(A). " +
 				"    quotient_complex_map(«smoothCochains»(W), " +
-				"        singular_local_zero(T, smooth_singular_set⟨n⟩(T, 𝒜), W), " +
+				"        singular_local_zero(M.topology, smooth_singular_set(M), W), " +
 				"        «cochainsToSmooth»(W), " +
 				"        j)"},
 			{Name: "smoothQuotientComparison", Text: "sheaf_resolution_comparison(real_ring, " +
-				"    open_site(T), " +
-				"    ⋃T, " +
+				"    open_site(M.topology), " +
+				"    ⋃M.topology, " +
 				"    open_site_lifts, " +
 				"    «push», " +
-				"    «constants», " +
+				"    «realConstants», " +
 				"    «constantRestrict», " +
 				"    «smoothQuotient», " +
 				"    «smoothQuotientRestrict», " +
@@ -333,11 +316,11 @@ var SheafIntegrationTriangle = sheafIntegrationTriangleThm{family.Add(registry.P
 				"    U, " +
 				"    k)"},
 			{Name: "continuousQuotientComparison", Text: "sheaf_resolution_comparison(real_ring, " +
-				"    open_site(T), " +
-				"    ⋃T, " +
+				"    open_site(M.topology), " +
+				"    ⋃M.topology, " +
 				"    open_site_lifts, " +
 				"    «push», " +
-				"    «constants», " +
+				"    «realConstants», " +
 				"    «constantRestrict», " +
 				"    «continuousQuotient», " +
 				"    «continuousQuotientRestrict», " +
@@ -345,13 +328,13 @@ var SheafIntegrationTriangle = sheafIntegrationTriangleThm{family.Add(registry.P
 				"    U, " +
 				"    k)"},
 			{Name: "deRhamComparison", Text: "sheaf_resolution_comparison(real_ring, " +
-				"    open_site(T), " +
-				"    ⋃T, " +
+				"    open_site(M.topology), " +
+				"    ⋃M.topology, " +
 				"    open_site_lifts, " +
 				"    «push», " +
-				"    «constants», " +
+				"    «realConstants», " +
 				"    «constantRestrict», " +
-				"    de_rham_sheaf⟨n⟩(T, 𝒜), " +
+				"    de_rham_sheaf(M), " +
 				"    «formRestrict», " +
 				"    «functionForm», " +
 				"    U, " +
@@ -359,34 +342,35 @@ var SheafIntegrationTriangle = sheafIntegrationTriangleThm{family.Add(registry.P
 		},
 	}, func(
 		a *Argument,
-		n *Expr[Nat],
-		T *Expr[Set[Set[A]]],
-		𝒜 *Expr[Set[Prod[Set[A], Fun2[A, Nat, Real]]]],
+		manifold Fact,
 		U *Expr[Set[A]],
 		k *Expr[Nat],
-		manifold, open Fact,
+		open Fact,
 	) {
+		M := a.TermAs[smooth_manifold.ManifoldOps[A]]("M")
+		T := a.TermAs[Set[Set[A]]]("M.topology")
 		realRing := a.TermAs[module_record.RingOps[Real]]("real_ring")
-		smoothSet := a.TermAs[simplicial_set.SimplicialOps[singularSimplex]]("smooth_singular_set⟨n⟩(T, 𝒜)")
+		smoothSet := a.TermAs[simplicial_set.SimplicialOps[singularSimplex]]("smooth_singular_set(M)")
 
 		// The open site, its points, and the sheaf the resolutions resolve.
-		topology := a.Have(
-			"the open sets of a manifold are a topology",
-			"is_topology(T)",
-			By(manifold, smooth_manifold.ManifoldDef))
+		topology := smooth_manifold.SmoothManifoldTopology.Read(manifold)
 		object := a.Have(
 			"U is an object of the open site",
-			"U ∈ open_site(T).objects",
+			"U ∈ open_site(M.topology).objects",
 			By(open, open_site.OpenSiteParts.At(T)))
 		constantSheaf := a.Have(
 			"the open site is a site with enough points, and the "+
 				"locally constant functions are a sheaf of modules on it",
-			"coverage(open_site(T), open_site_coverage(T)) ∧ "+
-				"conservative_points(open_site(T), open_site_coverage(T), ⋃T, open_site_lifts, «push») ∧ "+
+			"coverage(open_site(M.topology), open_site_coverage(M.topology)) ∧ "+
+				"conservative_points(open_site(M.topology), "+
+				"    open_site_coverage(M.topology), "+
+				"    ⋃M.topology, "+
+				"    open_site_lifts, "+
+				"    «push») ∧ "+
 				"module_site_sheaf(real_ring, "+
-				"    open_site(T), "+
-				"    open_site_coverage(T), "+
-				"    «constants», "+
+				"    open_site(M.topology), "+
+				"    open_site_coverage(M.topology), "+
+				"    «realConstants», "+
 				"    «constantRestrict»)",
 			By(
 				topology,
@@ -397,27 +381,26 @@ var SheafIntegrationTriangle = sheafIntegrationTriangleThm{family.Add(registry.P
 		// The smooth simplices: a simplicial subset of the singular set, whose
 		// local quotients resolve the locally constant functions, and those of
 		// the open submanifold U are the manifold's inside U.
-		smoothSubset := smooth_singular.SmoothSingularSet.At(n, T, 𝒜)
+		smoothSubset := smooth_singular.SmoothSingularSet.At(M)
 		smoothResolution := a.Have(
 			"the smooth local quotients resolve the locally constant functions",
 			"site_resolution(real_ring, "+
-				"    open_site(T), "+
-				"    open_site_coverage(T), "+
-				"    «constants», "+
+				"    open_site(M.topology), "+
+				"    open_site_coverage(M.topology), "+
+				"    «realConstants», "+
 				"    «constantRestrict», "+
 				"    «smoothQuotient», "+
 				"    «smoothQuotientRestrict», "+
 				"    «smoothVertex»)",
-			By(manifold, singular_sheaf.LocalCochainResolution.At(n, T, 𝒜, smoothSet)))
+			By(manifold, singular_sheaf.LocalCochainResolution.At(M, smoothSet)))
 		submanifoldSimplices := a.Have(
 			"the smooth simplices of the open submanifold U are those of the manifold inside U",
-			"smooth_singular_set⟨n⟩(subtopology(T, U), open_submanifold_atlas⟨n⟩(T, 𝒜, U)) = "+
-				"singular_restricted_set(smooth_singular_set⟨n⟩(T, 𝒜), U)",
-			By(manifold, open, smooth_singular.OpenSubmanifoldSingularSet.At(n, T, 𝒜, U)))
+			"smooth_singular_set(open_submanifold(M, U)) = singular_restricted_set(smooth_singular_set(M), U)",
+			By(manifold, open, smooth_singular.OpenSubmanifoldSingularSet.At(M, U)))
 
 		// The points of the open site and the smooth resolution, at which the
 		// comparisons are read along both maps.
-		points := a.TermAs[Set[A]]("⋃T")
+		points := a.TermAs[Set[A]]("⋃M.topology")
 		lifts := a.TermAs[Fun3[A, Set[A], Bool, Bool]]("open_site_lifts⟨A:A⟩")
 		push := a.TermAs[Fun3[A, openInclusion, Bool, Bool]]("«push»")
 		smoothQuotients := a.TermAs[Fun[Set[A], chain_complex.ComplexOps[Real, cochainCosets]]](
@@ -435,24 +418,23 @@ var SheafIntegrationTriangle = sheafIntegrationTriangleThm{family.Add(registry.P
 					Derive(func(b *Argument) {
 						c := b.FixAs[Set[manifoldForm]]("c")
 						inModule := b.Assume()
-						subspace := b.TermAs[Set[Set[A]]]("subtopology(T, U)")
-						subatlas := b.TermAs[Set[Prod[Set[A], Fun2[A, Nat, Real]]]]("open_submanifold_atlas⟨n⟩(T, 𝒜, U)")
-						sections := b.TermAs[chain_complex.ComplexOps[Real, manifoldForm]]("de_rham_sheaf⟨n⟩(T, 𝒜, U)")
+						sub := b.TermAs[smooth_manifold.ManifoldOps[A]]("open_submanifold(M, U)")
+						sections := b.TermAs[chain_complex.ComplexOps[Real, manifoldForm]]("de_rham_sheaf(M, U)")
 						ofSections := b.Have(
 							"c is a class of the sections of the de Rham sheaf "+
 								"over U, the de Rham complex of the open submanifold U",
-							"c ∈ cohomology(de_rham_sheaf⟨n⟩(T, 𝒜, U), k)",
+							"c ∈ cohomology(de_rham_sheaf(M, U), k)",
 							By(
 								inModule,
-								de_rham.CohomologyModuleDef.At(n, subspace, subatlas, k),
-								de_rham_sheaf.DeRhamSheafDef.At(n, T, 𝒜, U),
+								de_rham.CohomologyModuleDef.At(sub, k),
+								de_rham_sheaf.DeRhamSheafDef.At(M, U),
 								cochain_complex.CohomologyClassCarrier.At(sections, k)))
 
 						// Taking classes after integrating is the class map of
 						// the composite, guarded by the three complexes, the two
 						// cochain maps and c's being a class.
 						deRham := b.Conjuncts(
-							GroupPremises(manifold, de_rham_sheaf.DifferentialFormSheafComplex.At(n, T, 𝒜)),
+							GroupPremises(manifold, de_rham_sheaf.DifferentialFormSheafComplex.At(M)),
 							"the forms are a sheaf of cochain complexes",
 							"over the whole space the de Rham complex")
 						smooth := b.Conjuncts(
@@ -470,14 +452,14 @@ var SheafIntegrationTriangle = sheafIntegrationTriangleThm{family.Add(registry.P
 						integral := b.Have(
 							"integration on U is a cochain map into the cochains of the smooth simplices inside U",
 							"cochain_map(real_ring, "+
-								"    de_rham_sheaf⟨n⟩(T, 𝒜, U), "+
+								"    de_rham_sheaf(M, U), "+
 								"    «smoothCochains»(U), "+
-								"    de_rham_integration_cochain⟨n⟩(subtopology(T, U), open_submanifold_atlas⟨n⟩(T, 𝒜, U)))",
+								"    de_rham_integration_cochain(open_submanifold(M, U)))",
 							By(
 								manifold,
 								open,
-								de_rham_sheaf.DeRhamSheafDef.At(n, T, 𝒜, U),
-								smooth_singular.OpenSubmanifoldIntegrationCochain.At(n, T, 𝒜, U)))
+								de_rham_sheaf.DeRhamSheafDef.At(M, U),
+								smooth_singular.OpenSubmanifoldIntegrationCochain.At(M, U)))
 						composite := GroupPremises(
 							object,
 							site.SheafComplexCochainComplex.Read(deRham[0]).AsFact().At(U),
@@ -492,7 +474,7 @@ var SheafIntegrationTriangle = sheafIntegrationTriangleThm{family.Add(registry.P
 								b.TermAs[chain_complex.ComplexOps[Real, singularCochain]]("«smoothCochains»(U)"),
 								b.TermAs[chain_complex.ComplexOps[Real, cochainCosets]]("«smoothQuotient»(U)"),
 								b.TermAs[Fun2[Nat, manifoldForm, singularCochain]](
-									"de_rham_integration_cochain⟨n⟩(subtopology(T, U), open_submanifold_atlas⟨n⟩(T, 𝒜, U))"),
+									"de_rham_integration_cochain(open_submanifold(M, U))"),
 								b.TermAs[Fun2[Nat, singularCochain, cochainCosets]]("«smoothClass»(U)"),
 								k,
 								c))
@@ -501,27 +483,24 @@ var SheafIntegrationTriangle = sheafIntegrationTriangleThm{family.Add(registry.P
 							"cohomology_map(«smoothQuotient»(U), "+
 								"    «smoothClass»(U), "+
 								"    k, "+
-								"    de_rham_integration_class⟨n⟩(subtopology(T, U), "+
-								"        open_submanifold_atlas⟨n⟩(T, 𝒜, U), "+
-								"        k, "+
-								"        c)) = "+
+								"    de_rham_integration_class(open_submanifold(M, U), k, c)) = "+
 								"cohomology_map(«smoothQuotient»(U), λj:num. «integrate»(j, U), k, c)",
 							By(
 								composite,
-								smooth_singular.IntegrationClassDef.At(n, subspace, subatlas),
+								smooth_singular.IntegrationClassDef.At(sub),
 								submanifoldSimplices,
-								de_rham_sheaf.DeRhamSheafDef.At(n, T, 𝒜, U)))
+								de_rham_sheaf.DeRhamSheafDef.At(M, U)))
 						deRhamResolution := b.Have(
 							"the forms resolve the locally constant functions",
 							"site_resolution(real_ring, "+
-								"    open_site(T), "+
-								"    open_site_coverage(T), "+
-								"    «constants», "+
+								"    open_site(M.topology), "+
+								"    open_site_coverage(M.topology), "+
+								"    «realConstants», "+
 								"    «constantRestrict», "+
-								"    de_rham_sheaf⟨n⟩(T, 𝒜), "+
+								"    de_rham_sheaf(M), "+
 								"    «formRestrict», "+
 								"    «functionForm»)",
-							By(manifold, de_rham_sheaf.PoincareSheafResolution.At(n, T, 𝒜)))
+							By(manifold, de_rham_sheaf.PoincareSheafResolution.At(M)))
 						alongIntegration := b.Have(
 							"integration being a map of resolutions, the smooth quotient's "+
 								"comparison of «integrate» of c is the de Rham sheaf's of c",
@@ -531,7 +510,7 @@ var SheafIntegrationTriangle = sheafIntegrationTriangleThm{family.Add(registry.P
 							By(
 								constantSheaf,
 								smoothResolution,
-								GroupPremises(manifold, IntegrationResolutionMap.At(n, T, 𝒜)),
+								GroupPremises(manifold, IntegrationResolutionMap.At(M)),
 								ofSections,
 								acyclic_resolution.ResolutionMapComparison.Read(deRhamResolution).At(
 									points,
@@ -558,7 +537,7 @@ var SheafIntegrationTriangle = sheafIntegrationTriangleThm{family.Add(registry.P
 					Derive(func(b *Argument) {
 						s := b.FixAs[singularClass]("s")
 						inModule := b.Assume()
-						continuousSet := b.TermAs[simplicial_set.SimplicialOps[singularSimplex]]("singular_set(T)")
+						continuousSet := b.TermAs[simplicial_set.SimplicialOps[singularSimplex]]("singular_set(M.topology)")
 						continuousSubset := singular_set.SingularSetSubSimplicial.At(T)
 						continuousCochains := b.TermAs[chain_complex.ComplexOps[Real, singularCochain]](
 							"«continuousCochains»(U)")
@@ -596,7 +575,7 @@ var SheafIntegrationTriangle = sheafIntegrationTriangleThm{family.Add(registry.P
 								singular_cohomology.SubspaceComplex.At(T, U),
 								cochain_complex.CohomologyClassCarrier.At(
 									b.TermAs[chain_complex.ComplexOps[Real, singularCochain]](
-										"singular_cochain_complex(subtopology(T, U))"),
+										"singular_cochain_complex(subtopology(M.topology, U))"),
 									k)))
 						ofQuotient := b.Have(
 							"its class modulo the locally zero cochains is a class of the continuous local quotient",
@@ -612,14 +591,14 @@ var SheafIntegrationTriangle = sheafIntegrationTriangleThm{family.Add(registry.P
 						continuousResolution := b.Have(
 							"the continuous local quotients resolve the locally constant functions",
 							"site_resolution(real_ring, "+
-								"    open_site(T), "+
-								"    open_site_coverage(T), "+
-								"    «constants», "+
+								"    open_site(M.topology), "+
+								"    open_site_coverage(M.topology), "+
+								"    «realConstants», "+
 								"    «constantRestrict», "+
 								"    «continuousQuotient», "+
 								"    «continuousQuotientRestrict», "+
 								"    «continuousVertex»)",
-							By(manifold, singular_sheaf.LocalCochainResolution.At(n, T, 𝒜, continuousSet)))
+							By(manifold, singular_sheaf.LocalCochainResolution.At(M, continuousSet)))
 						alongRestriction := b.Have(
 							"restriction to the smooth simplices being a map of "+
 								"resolutions, the two quotients' comparisons agree along it",
@@ -666,6 +645,6 @@ var SheafIntegrationTriangle = sheafIntegrationTriangleThm{family.Add(registry.P
 		"singular_sheaf_comparison at the continuous and at the smooth simplices, each the comparison " +
 		"of a local quotient after taking classes. The smooth singular set of the open submanifold U " +
 		"is the set of smooth simplices of the manifold inside U (OpenSubmanifoldSingularSet), and " +
-		"singular_cochain_complex(subtopology(T, U)) is the complex of cochains of the continuous " +
-		"simplices inside U (SubspaceComplex). U = ∅ gives zero modules throughout.",
+		"singular_cochain_complex(subtopology(M.topology, U)) is the complex of cochains of the " +
+		"continuous simplices inside U (SubspaceComplex). U = ∅ gives zero modules throughout.",
 })}

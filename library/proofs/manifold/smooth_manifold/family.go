@@ -16,15 +16,29 @@ var family = registry.NewFamily("manifold/smooth_manifold", familyCNF).
 	WithInstance(comm_ring.CommRing, real_ring.CommRing).
 	WithCoerceDomain(RealDomain).
 	WithAbbrev(Abbrev{
-		{Name: "product chart", Text: "λc:prod(set(A), A → num → real). λd:prod(set(B), B → num → real). " +
+		{Name: "chart image", Text: "λc:prod(set(A), A → num → real). image(snd(c), fst(c))"},
+		{Name: "chart inverse", Text: "λc:prod(set(A), A → num → real). inverse_on(fst(c), snd(c))"},
+		{Name: "bump", Text: "λf:(A → real). " +
+			"    smooth_manifold_function(M, f) ∧ " +
+			"    compact_in(M.topology, function_support(M.topology, &0, f)) ∧ " +
+			"    (∃U:set(A). U ∈ C ∧ function_support(M.topology, &0, f) ⊆ U) ∧ " +
+			"    (∀x:A. &0 ≤ f(x) ∧ f(x) ≤ &1)"},
+		{Name: "product chart", Text: "λM:manifold_ops(A). " +
+			"λN:manifold_ops(B). " +
+			"λc:prod(set(A), A → num → real). " +
+			"λd:prod(set(B), B → num → real). " +
 			"    (set_cross(fst(c), fst(d)), " +
 			"        λp:prod(A, B). λi:num. " +
-			"            COND(i < n, snd(c)(fst(p), i), COND(i < n + m, snd(d)(snd(p), i - n), &0)))"},
+			"            COND(i < M.dim, " +
+			"                snd(c)(fst(p), i), " +
+			"                COND(i < M.dim + N.dim, snd(d)(snd(p), i - M.dim), &0)))"},
 		{Name: "overlap", Text: "λc:prod(set(A), A → num → real). λd:prod(set(A), A → num → real). " +
 			"    image(snd(c), fst(c) ∩ fst(d))"},
+		{Name: "chart cut", Text: "λc:prod(set(A), A → num → real). λV:set(A). (fst(c) ∩ V, snd(c))"},
 		{Name: "transition", Text: "λc:prod(set(A), A → num → real). λd:prod(set(A), A → num → real). " +
-			"    snd(d) ∘ inverse_on(fst(c), snd(c))"},
-		{Name: "compatible atlas", Text: "{c:prod(set(A), A → num → real) | compatible_chart⟨n⟩(T, 𝒜, c)}"},
+			"    snd(d) ∘ «chart inverse»(c)"},
+		{Name: "compatible atlas", Text: "λM:manifold_ops(A). " +
+			"    {c:prod(set(A), A → num → real) | compatible_chart(M, c)}"},
 		{Name: "chartPreimage", Text: "λc:prod(set(A), A → num → real). λf:(A → B). λE:set(B). " +
 			"    {x:A | x ∈ fst(c) ∧ f(x) ∈ E}"},
 		{Name: "map domain", Text: "λc:prod(set(A), A → num → real). " +
@@ -34,7 +48,7 @@ var family = registry.NewFamily("manifold/smooth_manifold", familyCNF).
 		{Name: "coordinate map", Text: "λc:prod(set(A), A → num → real). " +
 			"λd:prod(set(B), B → num → real). " +
 			"λf:(A → B). " +
-			"    snd(d) ∘ f ∘ inverse_on(fst(c), snd(c))"},
+			"    snd(d) ∘ f ∘ «chart inverse»(c)"},
 	})
 
 // ChapterAbbrev supplies the chart overlap and coordinate-map notation

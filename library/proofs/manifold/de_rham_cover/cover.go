@@ -4,8 +4,8 @@ package de_rham_cover
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/cochain_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/cohomology_long_exact"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/manifold/de_rham"
 	"github.com/euc-ai/xugo/library/proofs/manifold/differential_form"
 	"github.com/euc-ai/xugo/library/proofs/manifold/smooth_manifold"
@@ -15,7 +15,7 @@ import (
 
 var CoverGluing = coverGluingThm{family.Add(registry.ProofEntry{
 	Name: "CoverGluing",
-	Key:  "prop_9720562efbcead06",
+	Key:  "prop_43c17ce48b89ee",
 	Reading: "Components of a chart meeting both opens are reconstructed from " +
 		"its two restricted charts. Simply choosing α(c) or β(c) would be wrong: " +
 		"both can vanish at an ambient chart whose whole domain lies in neither open.",
@@ -28,27 +28,23 @@ var CoverGluing = coverGluingThm{family.Add(registry.ProofEntry{
 		vec_smooth.SmoothLocal,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n k:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
+		Binders: "∀M:smooth_manifold_on(A). " +
+			"∀k:num. " +
 			"∀U V:set(A). " +
 			"∀α β:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
 		Hypotheses: []string{
-			"smooth_manifold⟨n⟩(T, 𝒜)",
-			"U ∈ T",
-			"V ∈ T",
-			"U ∪ V = ⋃T",
+			"U ∈ M.topology",
+			"V ∈ M.topology",
+			"U ∪ V = ⋃M.topology",
 			"α ∈ «open complex»(U).terms(k)",
 			"β ∈ «open complex»(V).terms(k)",
 			"«open restriction»(U, U ∩ V, α) = «open restriction»(V, U ∩ V, β)",
 		},
 		Conclusion: "∃ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-			"    ω ∈ de_rham_complex⟨n⟩(T, 𝒜).terms(k) ∧ " +
-			"    de_rham_cover_restriction⟨n⟩(T, 𝒜, U, V)(ω) = (α, β) ∧ " +
+			"    ω ∈ de_rham_complex(M).terms(k) ∧ " +
+			"    de_rham_cover_restriction(M, U, V)(ω) = (α, β) ∧ " +
 			"    (∀η:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-			"        η ∈ de_rham_complex⟨n⟩(T, 𝒜).terms(k) ∧ " +
-			"        de_rham_cover_restriction⟨n⟩(T, 𝒜, U, V)(η) = (α, β) ⇒ " +
-			"        η = ω)",
+			"        η ∈ de_rham_complex(M).terms(k) ∧ de_rham_cover_restriction(M, U, V)(η) = (α, β) ⇒ η = ω)",
 	}, "For each ambient compatible chart, use its restrictions to U and V to read the two "+
 		"local coefficients. The overlap equality and chart transition laws identify them; local "+
 		"smoothness glues these values on the coordinate image. Normalize outside that image and at "+
@@ -57,7 +53,7 @@ var CoverGluing = coverGluingThm{family.Add(registry.ProofEntry{
 
 var CoverCochain = coverCochainThm{family.Add(registry.ProofEntry{
 	Name:    "CoverCochain",
-	Key:     "prop_6d7c852e3258796d",
+	Key:     "prop_bbf0437a223d7e4a",
 	Reading: "No covering or partition is required for these maps to be cochain maps.",
 	Deps: []registry.EntryLike{
 		de_rham.Complex,
@@ -69,29 +65,30 @@ var CoverCochain = coverCochainThm{family.Add(registry.ProofEntry{
 		differential_form.RestrictionExteriorDerivative,
 		differential_form.ExteriorDerivativeLinear,
 		smooth_manifold.OpenSubmanifold,
-		module_homomorphism.ProductModuleOn,
+		cochain_complex.ProductCochainComplex,
 	},
 	Build: family.Card(Statement{
-		Binders:    "∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)). ∀U V:set(A).",
-		Hypotheses: []string{"smooth_manifold⟨n⟩(T, 𝒜)", "U ∈ T", "V ∈ T"},
-		Conclusion: "cochain_complex(real_ring, de_rham_cover_complex⟨n⟩(T, 𝒜, U, V)) ∧ " +
+		Binders:    "∀M:smooth_manifold_on(A). ∀U V:set(A).",
+		Hypotheses: []string{"U ∈ M.topology", "V ∈ M.topology"},
+		Conclusion: "cochain_complex(real_ring, de_rham_cover_complex(M, U, V)) ∧ " +
 			"cochain_map(real_ring, " +
-			"    de_rham_complex⟨n⟩(T, 𝒜), " +
-			"    de_rham_cover_complex⟨n⟩(T, 𝒜, U, V), " +
-			"    (λq:num. de_rham_cover_restriction⟨n⟩(T, 𝒜, U, V))) ∧ " +
+			"    de_rham_complex(M), " +
+			"    de_rham_cover_complex(M, U, V), " +
+			"    (λq:num. de_rham_cover_restriction(M, U, V))) ∧ " +
 			"cochain_map(real_ring, " +
-			"    de_rham_cover_complex⟨n⟩(T, 𝒜, U, V), " +
+			"    de_rham_cover_complex(M, U, V), " +
 			"    «open complex»(U ∩ V), " +
-			"    (λq:num. de_rham_cover_difference⟨n⟩(T, 𝒜, U, V)))",
+			"    (λq:num. de_rham_cover_difference(M, U, V)))",
 	},
-		"Each degree of the middle complex is the product of the two form modules, and its "+
-			"differential acts componentwise. Open-inclusion pullback gives linear restrictions "+
-			"commuting with d; subtraction preserves both properties, giving the two cochain maps."),
+		"OpenSubmanifold and de_rham.Complex make the two open de Rham complexes cochain "+
+			"complexes, so ProductCochainComplex makes de_rham_cover_complex(M, U, V) a "+
+			"cochain complex. Open-inclusion pullback gives linear restrictions commuting "+
+			"with d; subtraction preserves both properties, giving the two cochain maps."),
 })}
 
 var CoverDifferenceSurjective = coverDifferenceSurjectiveThm{family.Add(registry.ProofEntry{
 	Name: "CoverDifferenceSurjective",
-	Key:  "prop_233d9b4e401ed7b0",
+	Key:  "prop_af81505e081e698e",
 	Reading: "The weights need not be nonnegative or compactly supported. Closed " +
 		"scalar support contained in its designated open is essential; the support of " +
 		"a form merely closed in the intersection would not justify either extension. " +
@@ -107,24 +104,18 @@ var CoverDifferenceSurjective = coverDifferenceSurjectiveThm{family.Add(registry
 		smooth_manifold.FunctionRestrict,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n k:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀U V:set(A). " +
-			"∀φ ψ:(A → real).",
+		Binders: "∀M:smooth_manifold_on(A). ∀k:num. ∀U V:set(A). ∀φ ψ:(A → real).",
 		Hypotheses: []string{
-			"smooth_manifold⟨n⟩(T, 𝒜)",
-			"U ∈ T",
-			"V ∈ T",
-			"U ∪ V = ⋃T",
-			"smooth_manifold_function⟨n⟩(T, 𝒜, φ)",
-			"smooth_manifold_function⟨n⟩(T, 𝒜, ψ)",
-			"function_support(T, &0, φ) ⊆ U",
-			"function_support(T, &0, ψ) ⊆ V",
-			"∀x:A. x ∈ ⋃T ⇒ φ(x) + ψ(x) = &1",
+			"U ∈ M.topology",
+			"V ∈ M.topology",
+			"U ∪ V = ⋃M.topology",
+			"smooth_manifold_function(M, φ)",
+			"smooth_manifold_function(M, ψ)",
+			"function_support(M.topology, &0, φ) ⊆ U",
+			"function_support(M.topology, &0, ψ) ⊆ V",
+			"∀x:A. x ∈ ⋃M.topology ⇒ φ(x) + ψ(x) = &1",
 		},
-		Conclusion: "image(de_rham_cover_difference⟨n⟩(T, 𝒜, U, V), " +
-			"    de_rham_cover_complex⟨n⟩(T, 𝒜, U, V).terms(k)) = " +
+		Conclusion: "image(de_rham_cover_difference(M, U, V), de_rham_cover_complex(M, U, V).terms(k)) = " +
 			"«open complex»(U ∩ V).terms(k)",
 	},
 		"For an intersection form ω, extend ψω by zero into U and extend −φω by "+
@@ -135,7 +126,7 @@ var CoverDifferenceSurjective = coverDifferenceSurjectiveThm{family.Add(registry
 
 var MayerVietoris = mayerVietorisThm{family.Add(registry.ProofEntry{
 	Name: "MayerVietoris",
-	Key:  "prop_d8f88bcc2a33f586",
+	Key:  "prop_74e75612bfe3a56b",
 	Reading: "The scalar partition is supplied explicitly. No " +
 		"general partition theorem on a noncompact manifold is assumed.",
 	Deps: []registry.EntryLike{
@@ -145,21 +136,16 @@ var MayerVietoris = mayerVietorisThm{family.Add(registry.ProofEntry{
 		cohomology_long_exact.ShortExactCochainComplexes,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀U V:set(A). " +
-			"∀φ ψ:(A → real).",
+		Binders: "∀M:smooth_manifold_on(A). ∀U V:set(A). ∀φ ψ:(A → real).",
 		Hypotheses: []string{
-			"smooth_manifold⟨n⟩(T, 𝒜)",
-			"U ∈ T",
-			"V ∈ T",
-			"U ∪ V = ⋃T",
-			"smooth_manifold_function⟨n⟩(T, 𝒜, φ)",
-			"smooth_manifold_function⟨n⟩(T, 𝒜, ψ)",
-			"function_support(T, &0, φ) ⊆ U",
-			"function_support(T, &0, ψ) ⊆ V",
-			"∀x:A. x ∈ ⋃T ⇒ φ(x) + ψ(x) = &1",
+			"U ∈ M.topology",
+			"V ∈ M.topology",
+			"U ∪ V = ⋃M.topology",
+			"smooth_manifold_function(M, φ)",
+			"smooth_manifold_function(M, ψ)",
+			"function_support(M.topology, &0, φ) ⊆ U",
+			"function_support(M.topology, &0, ψ) ⊆ V",
+			"∀x:A. x ∈ ⋃M.topology ⇒ φ(x) + ψ(x) = &1",
 		},
 		Conclusion: "«cover exact»",
 	},
@@ -170,58 +156,40 @@ var MayerVietoris = mayerVietorisThm{family.Add(registry.ProofEntry{
 
 var EuclideanProductMayerVietoris = euclideanProductMayerVietorisThm{family.Add(registry.ProofEntry{
 	Name: "EuclideanProductMayerVietoris",
-	Key:  "prop_7cb57bfc2ee8e398",
-	Reading: "The second factor need not be compact or oriented. Supports " +
-		"are closed in (O₁∪O₂)×W, not necessarily in the full Euclidean " +
-		"ambient space. The empty opens and an empty second factor are allowed.",
+	Key:  "prop_6250252a301fc373",
+	Reading: "Neither factor need be compact or oriented. Supports are closed in " +
+		"(U∪V)×N, not necessarily in M×N. Empty opens and an empty second factor are allowed.",
 	Deps: []registry.EntryLike{
 		MayerVietoris,
-		vec_smooth.SmoothPartitionOfUnityOpen,
-		smooth_manifold.EuclideanManifold,
+		smooth_manifold.OpenSubmanifold,
 		smooth_manifold.ProductManifold,
 		smooth_manifold.SmoothProductProjections,
+		smooth_manifold.LocallyFiniteSmoothPartition,
 		smooth_manifold.FunctionLocal,
+		smooth_manifold.FunctionConstant,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀N m:num. " +
-			"∀O₁ O₂:set(num → real). " +
-			"∀S:set(set(B)). " +
-			"∀ℬ:set(prod(set(B), B → num → real)).",
-		Hypotheses: []string{
-			"O₁ ∈ euclidean_topology(N)",
-			"O₂ ∈ euclidean_topology(N)",
-			"smooth_manifold⟨m⟩(S, ℬ)",
-		},
+		Binders:    "∀M:smooth_manifold_on(A). ∀N:smooth_manifold_on(B). ∀U V:set(A).",
+		Hypotheses: []string{"U ∈ M.topology", "V ∈ M.topology"},
 		Conclusion: "short_exact_cochain_complexes(real_ring, " +
-			"    de_rham_complex⟨N + m⟩(product_topology(subtopology(euclidean_topology(N), O₁ ∪ O₂), S), " +
-			"        smooth_product_atlas⟨N, m⟩(euclidean_atlas(O₁ ∪ O₂), ℬ)), " +
-			"    de_rham_cover_complex⟨N + m⟩( " +
-			"        product_topology(subtopology(euclidean_topology(N), O₁ ∪ O₂), S), " +
-			"        smooth_product_atlas⟨N, m⟩(euclidean_atlas(O₁ ∪ O₂), ℬ), " +
-			"        set_cross(O₁, ⋃S), " +
-			"        set_cross(O₂, ⋃S)), " +
-			"    de_rham_complex⟨N + m⟩(subtopology( " +
-			"            product_topology(subtopology(euclidean_topology(N), O₁ ∪ O₂), S), " +
-			"            set_cross(O₁, ⋃S) ∩ set_cross(O₂, ⋃S)), " +
-			"        open_submanifold_atlas⟨N + m⟩( " +
-			"            product_topology(subtopology(euclidean_topology(N), O₁ ∪ O₂), S), " +
-			"            smooth_product_atlas⟨N, m⟩(euclidean_atlas(O₁ ∪ O₂), ℬ), " +
-			"            set_cross(O₁, ⋃S) ∩ set_cross(O₂, ⋃S))), " +
+			"    de_rham_complex(product_manifold(open_submanifold(M, U ∪ V), N)), " +
+			"    de_rham_cover_complex(product_manifold(open_submanifold(M, U ∪ V), N), " +
+			"        set_cross(U, ⋃N.topology), " +
+			"        set_cross(V, ⋃N.topology)), " +
+			"    de_rham_complex(open_submanifold(product_manifold(open_submanifold(M, U ∪ V), N), " +
+			"            set_cross(U, ⋃N.topology) ∩ set_cross(V, ⋃N.topology))), " +
 			"    (λq:num. " +
-			"        de_rham_cover_restriction⟨N + m⟩( " +
-			"            product_topology(subtopology(euclidean_topology(N), O₁ ∪ O₂), S), " +
-			"            smooth_product_atlas⟨N, m⟩(euclidean_atlas(O₁ ∪ O₂), ℬ), " +
-			"            set_cross(O₁, ⋃S), " +
-			"            set_cross(O₂, ⋃S))), " +
+			"        de_rham_cover_restriction(product_manifold(open_submanifold(M, U ∪ V), N), " +
+			"            set_cross(U, ⋃N.topology), " +
+			"            set_cross(V, ⋃N.topology))), " +
 			"    (λq:num. " +
-			"        de_rham_cover_difference⟨N + m⟩( " +
-			"            product_topology(subtopology(euclidean_topology(N), O₁ ∪ O₂), S), " +
-			"            smooth_product_atlas⟨N, m⟩(euclidean_atlas(O₁ ∪ O₂), ℬ), " +
-			"            set_cross(O₁, ⋃S), " +
-			"            set_cross(O₂, ⋃S))))",
+			"        de_rham_cover_difference(product_manifold(open_submanifold(M, U ∪ V), N), " +
+			"            set_cross(U, ⋃N.topology), " +
+			"            set_cross(V, ⋃N.topology))))",
 	},
-		"Choose the two-open-set Euclidean partition and compose each weight with the first "+
-			"projection, setting it to zero outside the product carrier. Product charts give smoothness; "+
-			"its support is contained in the inverse image of the corresponding closed relative "+
-			"Euclidean support. Apply MayerVietoris on the product with the restricted open atlases."),
+		"Apply LocallyFiniteSmoothPartition on open_submanifold(M, U ∪ V) (OpenSubmanifold) to "+
+			"the two-open cover {U, V} (taking constant 1 and 0 if U = V) to obtain smooth weights "+
+			"φ, ψ summing to 1 with supports closed in U ∪ V and contained in U and V. Compose "+
+			"each weight with the first projection of product_manifold(open_submanifold(M, U ∪ V), "+
+			"N) and apply MayerVietoris on the product."),
 })}

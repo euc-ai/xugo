@@ -638,3 +638,11 @@ func TestBindLetter_IsProofsTypeBinder(t *testing.T) {
 		}
 	}
 }
+
+func TestNullaryGuardIsNotVectorMembership(t *testing.T) {
+	slots := []witnessSlot{{binder: "x", vecDim: "n"}}
+	markVectorMembership(slots, ext.T)
+	if slots[0].inhabited {
+		t.Fatal("a propositional constant cannot certify a vector membership")
+	}
+}

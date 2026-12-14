@@ -626,7 +626,10 @@ var SheafCohomologyScaling = sheafCohomologyScalingThm{family.Add(registry.Proof
 					scaledComponent := c.Have(
 						"the complex multiplies by r degree by degree",
 						"«complex».smul(r, u, n) = «godementTerm»(n, U).smul(r, u(n))",
-						Simp(Fwd(godement_complex.GodementComplexDef), Fwd(chain_complex.ComplexSmulDef)),
+						Simp(
+							Fwd(godement_complex.GodementComplexDef),
+							Fwd(cochain_complex.SupportedComplexDef),
+							Fwd(chain_complex.ComplexSmulDef)),
 						Refl())
 					c.Show(
 						"two cochains of degree n with one class in degree n are equal",

@@ -126,7 +126,7 @@ var ProjectiveGenusIsCurveGenus = projectiveGenusIsCurveGenusThm{family.Add(regi
 					"= j·m + 1 − g from N₁ + N₂ on, m the degree of the zeros of t",
 				"∃c N:num. ∀j:num. "+
 					"    N ≤ j ⇒ "+
-					"    projective_hilbert_function(field_ring(M), k, n, E, r * j) + "+
+					"    «hilbert»(r * j) + "+
 					"    curve_genus(restrict_ring(field_ring(M), K), k, «chart»(F), «chart»(G), «overlap») = "+
 					"    c * j + 1",
 				Derive(func(b *Argument) {

@@ -2,6 +2,10 @@
 package measure
 
 import (
+	_ "github.com/euc-ai/xugo/library/proofs/measure/product_coordinates"
+	_ "github.com/euc-ai/xugo/library/proofs/measure/radon_representation"
+	_ "github.com/euc-ai/xugo/library/proofs/measure/smooth_average"
+
 	_ "github.com/euc-ai/xugo/library/proofs/measure/almost_everywhere_function"
 	_ "github.com/euc-ai/xugo/library/proofs/measure/borel_function"
 	_ "github.com/euc-ai/xugo/library/proofs/measure/caratheodory"

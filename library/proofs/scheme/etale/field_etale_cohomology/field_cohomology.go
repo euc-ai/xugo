@@ -6,6 +6,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/galois_cohomology"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/cochain_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/cohomology_long_exact"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/category/category"
@@ -520,6 +521,7 @@ var fieldEtaleFirstCohomologyShortExact = fieldEtaleFirstCohomologyShortExactThm
 				middleSectionsA,
 				rightSectionsA,
 				squareA,
+				cochain_complex.CochainExactAtDef,
 				At(
 					cohomology_long_exact.FirstCohomologyComparison,
 					R,
@@ -725,6 +727,7 @@ var fieldEtaleShiftPositiveCohomology = fieldEtaleShiftPositiveCohomologyThm{fam
 				Avanish,
 				AvanishNext,
 				compare,
+				cochain_complex.CochainExactAtDef,
 				At(
 					cohomology_long_exact.CoconnectingComparison,
 					R,
@@ -939,8 +942,14 @@ var fieldEtalePositiveCohomologyFromRows = fieldEtalePositiveCohomologyFromRowsT
 				acyclicS,
 				acyclicA,
 				first,
-				At(
-					cohomology_long_exact.PositiveCohomologyComparisonInduction, R, ZS, ZA, TS, TA, iS, pS, iA, pA, n)))
+				a.Unfolded(
+					GroupPremises(
+						shortS,
+						shortA,
+						first,
+						At(
+							cohomology_long_exact.PositiveCohomologyComparisonInduction, R, ZS, ZA, TS, TA, iS, pS, iA, pA, n)),
+					cochain_complex.CochainExactAtDef)))
 		a.Show(
 			"apply dimension shifting to the first left-hand sheaf",
 			By(all.At(a.TermAs[Nat]("0"))))

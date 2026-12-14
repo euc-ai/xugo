@@ -12,6 +12,7 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/symmetric_group"
+	"github.com/euc-ai/xugo/library/proofs/scheme/galois_good_open"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
 )
@@ -24,7 +25,23 @@ import (
 // signature spells it. A proof file of this family names them bare.
 type (
 	FieldOps[X TypePhantom]    = field.FieldOps[X]
+	GoodOpen[X TypePhantom]    = galois_good_open.GoodOpen[X]
 	Permutation[X TypePhantom] = symmetric_group.Permutation[X]
+)
+
+// Z is the statement letter this family's statements bind beyond
+// the shared A–E: the phantom of the HOL type variable :Z, declared
+// here for every proof file of the family.
+type Z struct{}
+
+func (Z) Reify() HolType { return MakeVarType("Z") }
+
+// The record fields' projection equations, each under the name its
+// field registers: what a Deps list, a Simp rule and a cite spell.
+var (
+	TwistMapsEquationDef  = twistMapsEquationDefThm{TwistMapsData.Fields[1]}
+	TwistMapsGeneratorDef = twistMapsGeneratorDefThm{TwistMapsData.Fields[0]}
+	TwistMapsWeightDef    = twistMapsWeightDefThm{TwistMapsData.Fields[2]}
 )
 
 type chartModelFactsThm struct{ entry *registry.ProofEntry }
@@ -101,23 +118,20 @@ func (th fixedTwistActsOnChartThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fixedTwistActsOnChartThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], t Typed[Type0], C Typed[Set[Type0]], a Typed[Fun[Nat, Type0]], z Typed[Fun[Permutation[Type0], Type0]], F Typed[Fun2[Permutation[Type0], Nat, Type0]], b Typed[Fun[Permutation[Type0], Nat]], s Typed[Permutation[Type0]]) Fact {
-	return th.Inst[Type0]().At(M, k, L, t, C, a, z, F, b, s)
+func (th fixedTwistActsOnChartThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]], T Typed[TwistMaps[Type0]], s Typed[Permutation[Type0]]) Fact {
+	return th.Inst[Type0]().At(U, T, s)
 }
 
-type fixedTwistActsOnChartReading[Car0 on.Carrier] struct{ fact Fact }
+type fixedTwistActsOnChartReading struct{ fact Fact }
 
-func (th fixedTwistActsOnChartReading[Car0]) AsFact() Fact { return th.fact }
+func (th fixedTwistActsOnChartReading) AsFact() Fact { return th.fact }
 
-func (th fixedTwistActsOnChartThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) fixedTwistActsOnChartReading[Car0] {
-	return fixedTwistActsOnChartReading[Car0]{fact: Read(th.entry, instance)}
+func (th fixedTwistActsOnChartThm) Read(instance any) fixedTwistActsOnChartReading {
+	return fixedTwistActsOnChartReading{fact: Read(th.entry, instance)}
 }
 
-func (th fixedTwistActsOnChartReading[Car0]) At[Type0 TypePhantom](k, L Typed[Set[Type0]], t Typed[Type0], C Typed[Set[Type0]], a Typed[Fun[Nat, Type0]], z Typed[Fun[Permutation[Type0], Type0]], F Typed[Fun2[Permutation[Type0], Nat, Type0]], b Typed[Fun[Permutation[Type0], Nat]], s Typed[Permutation[Type0]]) Fact {
-	return th.fact.At(k, L, t, C, a, z, F, b, s)
+func (th fixedTwistActsOnChartReading) At[Type0 TypePhantom](s Typed[Permutation[Type0]]) Fact {
+	return th.fact.At(s)
 }
 
 type fixedTwistChartDataThm struct{ entry *registry.ProofEntry }
@@ -132,23 +146,20 @@ func (th fixedTwistChartDataThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fixedTwistChartDataThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], t Typed[Type0], C Typed[Set[Type0]], a Typed[Fun[Nat, Type0]], z Typed[Fun[Permutation[Type0], Type0]], F Typed[Fun2[Permutation[Type0], Nat, Type0]], b Typed[Fun[Permutation[Type0], Nat]], s Typed[Permutation[Type0]]) Fact {
-	return th.Inst[Type0]().At(M, k, L, t, C, a, z, F, b, s)
+func (th fixedTwistChartDataThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]], T Typed[TwistMaps[Type0]], s Typed[Permutation[Type0]]) Fact {
+	return th.Inst[Type0]().At(U, T, s)
 }
 
-type fixedTwistChartDataReading[Car0 on.Carrier] struct{ fact Fact }
+type fixedTwistChartDataReading struct{ fact Fact }
 
-func (th fixedTwistChartDataReading[Car0]) AsFact() Fact { return th.fact }
+func (th fixedTwistChartDataReading) AsFact() Fact { return th.fact }
 
-func (th fixedTwistChartDataThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) fixedTwistChartDataReading[Car0] {
-	return fixedTwistChartDataReading[Car0]{fact: Read(th.entry, instance)}
+func (th fixedTwistChartDataThm) Read(instance any) fixedTwistChartDataReading {
+	return fixedTwistChartDataReading{fact: Read(th.entry, instance)}
 }
 
-func (th fixedTwistChartDataReading[Car0]) At[Type0 TypePhantom](k, L Typed[Set[Type0]], t Typed[Type0], C Typed[Set[Type0]], a Typed[Fun[Nat, Type0]], z Typed[Fun[Permutation[Type0], Type0]], F Typed[Fun2[Permutation[Type0], Nat, Type0]], b Typed[Fun[Permutation[Type0], Nat]], s Typed[Permutation[Type0]]) Fact {
-	return th.fact.At(k, L, t, C, a, z, F, b, s)
+func (th fixedTwistChartDataReading) At[Type0 TypePhantom](s Typed[Permutation[Type0]]) Fact {
+	return th.fact.At(s)
 }
 
 type fixedTwistModelUpperBoundThm struct{ entry *registry.ProofEntry }
@@ -163,43 +174,92 @@ func (th fixedTwistModelUpperBoundThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fixedTwistModelUpperBoundThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], t Typed[Type0], C Typed[Set[Type0]], a Typed[Fun[Nat, Type0]], z Typed[Fun[Permutation[Type0], Type0]], F Typed[Fun2[Permutation[Type0], Nat, Type0]], b Typed[Fun[Permutation[Type0], Nat]], s Typed[Permutation[Type0]]) Fact {
-	return th.Inst[Type0]().At(M, k, L, t, C, a, z, F, b, s)
+func (th fixedTwistModelUpperBoundThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]], T Typed[TwistMaps[Type0]], s Typed[Permutation[Type0]]) Fact {
+	return th.Inst[Type0]().At(U, T, s)
 }
 
-type fixedTwistModelUpperBoundReading[Car0 on.Carrier] struct{ fact Fact }
+type fixedTwistModelUpperBoundReading struct{ fact Fact }
 
-func (th fixedTwistModelUpperBoundReading[Car0]) AsFact() Fact { return th.fact }
+func (th fixedTwistModelUpperBoundReading) AsFact() Fact { return th.fact }
 
-func (th fixedTwistModelUpperBoundThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) fixedTwistModelUpperBoundReading[Car0] {
-	return fixedTwistModelUpperBoundReading[Car0]{fact: Read(th.entry, instance)}
+func (th fixedTwistModelUpperBoundThm) Read(instance any) fixedTwistModelUpperBoundReading {
+	return fixedTwistModelUpperBoundReading{fact: Read(th.entry, instance)}
 }
 
-func (th fixedTwistModelUpperBoundReading[Car0]) At[Type0 TypePhantom](k, L Typed[Set[Type0]], t Typed[Type0], C Typed[Set[Type0]], a Typed[Fun[Nat, Type0]], z Typed[Fun[Permutation[Type0], Type0]], F Typed[Fun2[Permutation[Type0], Nat, Type0]], b Typed[Fun[Permutation[Type0], Nat]], s Typed[Permutation[Type0]]) Fact {
-	return th.fact.At(k, L, t, C, a, z, F, b, s)
+func (th fixedTwistModelUpperBoundReading) At[Type0 TypePhantom](s Typed[Permutation[Type0]]) Fact {
+	return th.fact.At(s)
 }
 
-type fixedTwistModelsDefThm struct{ entry *registry.ProofEntry }
+type fixedTwistModelsThm struct{ *registry.Structure }
 
-func (th fixedTwistModelsDefThm) Entry() *registry.ProofEntry { return th.entry }
+func (th fixedTwistModelsThm) Entry() *registry.ProofEntry { return th.ProofEntry }
 
-func (th fixedTwistModelsDefThm) DepName() string { return th.entry.Name }
+func (th fixedTwistModelsThm) DepName() string { return th.ProofEntry.Name }
 
-func (th fixedTwistModelsDefThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th fixedTwistModelsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th fixedTwistModelsDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
+func (th fixedTwistModelsThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.ProofEntry)
 }
 
-func (th fixedTwistModelsDefThm) Inst[Type0 TypePhantom]() Fact {
+func (th fixedTwistModelsThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]], T Typed[TwistMaps[Type0]]) Fact {
+	return th.Inst[Type0]().At(U, T)
+}
+
+type fixedTwistModelsAtThm struct{ entry *registry.ProofEntry }
+
+func (th fixedTwistModelsAtThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th fixedTwistModelsAtThm) DepName() string { return th.entry.Name }
+
+func (th fixedTwistModelsAtThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th fixedTwistModelsAtThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fixedTwistModelsDefThm) At[Type0 TypePhantom](R Typed[FieldOps[Type0]], k, L, C Typed[Set[Type0]], t Typed[Type0], a Typed[Fun[Nat, Type0]], z Typed[Fun[Permutation[Type0], Type0]], F Typed[Fun2[Permutation[Type0], Nat, Type0]], b Typed[Fun[Permutation[Type0], Nat]]) Fact {
-	return th.Inst[Type0]().At(R, k, L, C, t, a, z, F, b)
+func (th fixedTwistModelsAtThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]], T Typed[TwistMaps[Type0]], s Typed[Permutation[Type0]]) Fact {
+	return th.Inst[Type0]().At(U, T, s)
+}
+
+type fixedTwistModelsAtReading struct{ fact Fact }
+
+func (th fixedTwistModelsAtReading) AsFact() Fact { return th.fact }
+
+func (th fixedTwistModelsAtThm) Read(instance any) fixedTwistModelsAtReading {
+	return fixedTwistModelsAtReading{fact: Read(th.entry, instance)}
+}
+
+func (th fixedTwistModelsAtReading) At[Type0 TypePhantom](s Typed[Permutation[Type0]]) Fact {
+	return th.fact.At(s)
+}
+
+type fixedTwistModelsGoodOpenThm struct{ entry *registry.ProofEntry }
+
+func (th fixedTwistModelsGoodOpenThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th fixedTwistModelsGoodOpenThm) DepName() string { return th.entry.Name }
+
+func (th fixedTwistModelsGoodOpenThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th fixedTwistModelsGoodOpenThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th fixedTwistModelsGoodOpenThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]], T Typed[TwistMaps[Type0]]) Fact {
+	return th.Inst[Type0]().At(U, T)
+}
+
+type fixedTwistModelsGoodOpenReading struct{ fact Fact }
+
+func (th fixedTwistModelsGoodOpenReading) AsFact() Fact { return th.fact }
+
+func (th fixedTwistModelsGoodOpenReading) InstanceOf(proof.AnyStructure, on.Any) {}
+
+func (th fixedTwistModelsGoodOpenReading) InstanceOf2(proof.AnyStructure, on.Any, on.Any) {}
+
+func (th fixedTwistModelsGoodOpenThm) Read(instance any) fixedTwistModelsGoodOpenReading {
+	return fixedTwistModelsGoodOpenReading{fact: Read(th.entry, instance)}
 }
 
 type fixedTwistModelsOnCommonGoodOpenThm struct{ entry *registry.ProofEntry }
@@ -245,23 +305,20 @@ func (th fixedTwistPointCorrespondenceThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fixedTwistPointCorrespondenceThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], t Typed[Type0], C Typed[Set[Type0]], a Typed[Fun[Nat, Type0]], z Typed[Fun[Permutation[Type0], Type0]], F Typed[Fun2[Permutation[Type0], Nat, Type0]], b Typed[Fun[Permutation[Type0], Nat]], s Typed[Permutation[Type0]], m Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(M, k, L, t, C, a, z, F, b, s, m)
+func (th fixedTwistPointCorrespondenceThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]], T Typed[TwistMaps[Type0]], s Typed[Permutation[Type0]], m Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(U, T, s, m)
 }
 
-type fixedTwistPointCorrespondenceReading[Car0 on.Carrier] struct{ fact Fact }
+type fixedTwistPointCorrespondenceReading struct{ fact Fact }
 
-func (th fixedTwistPointCorrespondenceReading[Car0]) AsFact() Fact { return th.fact }
+func (th fixedTwistPointCorrespondenceReading) AsFact() Fact { return th.fact }
 
-func (th fixedTwistPointCorrespondenceThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) fixedTwistPointCorrespondenceReading[Car0] {
-	return fixedTwistPointCorrespondenceReading[Car0]{fact: Read(th.entry, instance)}
+func (th fixedTwistPointCorrespondenceThm) Read(instance any) fixedTwistPointCorrespondenceReading {
+	return fixedTwistPointCorrespondenceReading{fact: Read(th.entry, instance)}
 }
 
-func (th fixedTwistPointCorrespondenceReading[Car0]) At[Type0 TypePhantom](k, L Typed[Set[Type0]], t Typed[Type0], C Typed[Set[Type0]], a Typed[Fun[Nat, Type0]], z Typed[Fun[Permutation[Type0], Type0]], F Typed[Fun2[Permutation[Type0], Nat, Type0]], b Typed[Fun[Permutation[Type0], Nat]], s Typed[Permutation[Type0]], m Typed[Nat]) Fact {
-	return th.fact.At(k, L, t, C, a, z, F, b, s, m)
+func (th fixedTwistPointCorrespondenceReading) At[Type0 TypePhantom](s Typed[Permutation[Type0]], m Typed[Nat]) Fact {
+	return th.fact.At(s, m)
 }
 
 type fixedTwistPointsOfAwayThm struct{ entry *registry.ProofEntry }
@@ -276,23 +333,20 @@ func (th fixedTwistPointsOfAwayThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fixedTwistPointsOfAwayThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], t Typed[Type0], C Typed[Set[Type0]], a Typed[Fun[Nat, Type0]], z Typed[Fun[Permutation[Type0], Type0]], F Typed[Fun2[Permutation[Type0], Nat, Type0]], b Typed[Fun[Permutation[Type0], Nat]], s Typed[Permutation[Type0]], m Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(M, k, L, t, C, a, z, F, b, s, m)
+func (th fixedTwistPointsOfAwayThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]], T Typed[TwistMaps[Type0]], s Typed[Permutation[Type0]], m Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(U, T, s, m)
 }
 
-type fixedTwistPointsOfAwayReading[Car0 on.Carrier] struct{ fact Fact }
+type fixedTwistPointsOfAwayReading struct{ fact Fact }
 
-func (th fixedTwistPointsOfAwayReading[Car0]) AsFact() Fact { return th.fact }
+func (th fixedTwistPointsOfAwayReading) AsFact() Fact { return th.fact }
 
-func (th fixedTwistPointsOfAwayThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) fixedTwistPointsOfAwayReading[Car0] {
-	return fixedTwistPointsOfAwayReading[Car0]{fact: Read(th.entry, instance)}
+func (th fixedTwistPointsOfAwayThm) Read(instance any) fixedTwistPointsOfAwayReading {
+	return fixedTwistPointsOfAwayReading{fact: Read(th.entry, instance)}
 }
 
-func (th fixedTwistPointsOfAwayReading[Car0]) At[Type0 TypePhantom](k, L Typed[Set[Type0]], t Typed[Type0], C Typed[Set[Type0]], a Typed[Fun[Nat, Type0]], z Typed[Fun[Permutation[Type0], Type0]], F Typed[Fun2[Permutation[Type0], Nat, Type0]], b Typed[Fun[Permutation[Type0], Nat]], s Typed[Permutation[Type0]], m Typed[Nat]) Fact {
-	return th.fact.At(k, L, t, C, a, z, F, b, s, m)
+func (th fixedTwistPointsOfAwayReading) At[Type0 TypePhantom](s Typed[Permutation[Type0]], m Typed[Nat]) Fact {
+	return th.fact.At(s, m)
 }
 
 type fixedTwistPointsOfGoodOpenThm struct{ entry *registry.ProofEntry }
@@ -307,23 +361,20 @@ func (th fixedTwistPointsOfGoodOpenThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fixedTwistPointsOfGoodOpenThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], t Typed[Type0], C Typed[Set[Type0]], a Typed[Fun[Nat, Type0]], z Typed[Fun[Permutation[Type0], Type0]], F Typed[Fun2[Permutation[Type0], Nat, Type0]], b Typed[Fun[Permutation[Type0], Nat]], s Typed[Permutation[Type0]], m Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(M, k, L, t, C, a, z, F, b, s, m)
+func (th fixedTwistPointsOfGoodOpenThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]], T Typed[TwistMaps[Type0]], s Typed[Permutation[Type0]], m Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(U, T, s, m)
 }
 
-type fixedTwistPointsOfGoodOpenReading[Car0 on.Carrier] struct{ fact Fact }
+type fixedTwistPointsOfGoodOpenReading struct{ fact Fact }
 
-func (th fixedTwistPointsOfGoodOpenReading[Car0]) AsFact() Fact { return th.fact }
+func (th fixedTwistPointsOfGoodOpenReading) AsFact() Fact { return th.fact }
 
-func (th fixedTwistPointsOfGoodOpenThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) fixedTwistPointsOfGoodOpenReading[Car0] {
-	return fixedTwistPointsOfGoodOpenReading[Car0]{fact: Read(th.entry, instance)}
+func (th fixedTwistPointsOfGoodOpenThm) Read(instance any) fixedTwistPointsOfGoodOpenReading {
+	return fixedTwistPointsOfGoodOpenReading{fact: Read(th.entry, instance)}
 }
 
-func (th fixedTwistPointsOfGoodOpenReading[Car0]) At[Type0 TypePhantom](k, L Typed[Set[Type0]], t Typed[Type0], C Typed[Set[Type0]], a Typed[Fun[Nat, Type0]], z Typed[Fun[Permutation[Type0], Type0]], F Typed[Fun2[Permutation[Type0], Nat, Type0]], b Typed[Fun[Permutation[Type0], Nat]], s Typed[Permutation[Type0]], m Typed[Nat]) Fact {
-	return th.fact.At(k, L, t, C, a, z, F, b, s, m)
+func (th fixedTwistPointsOfGoodOpenReading) At[Type0 TypePhantom](s Typed[Permutation[Type0]], m Typed[Nat]) Fact {
+	return th.fact.At(s, m)
 }
 
 type fixedTwistedUpperBoundThm struct{ entry *registry.ProofEntry }
@@ -338,23 +389,36 @@ func (th fixedTwistedUpperBoundThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fixedTwistedUpperBoundThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], t Typed[Type0], C Typed[Set[Type0]], a Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(M, k, L, t, C, a)
+func (th fixedTwistedUpperBoundThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]], r Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(U, r)
 }
 
-type fixedTwistedUpperBoundReading[Car0 on.Carrier] struct{ fact Fact }
+type fixedTwistedUpperBoundReading struct{ fact Fact }
 
-func (th fixedTwistedUpperBoundReading[Car0]) AsFact() Fact { return th.fact }
+func (th fixedTwistedUpperBoundReading) AsFact() Fact { return th.fact }
 
-func (th fixedTwistedUpperBoundThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) fixedTwistedUpperBoundReading[Car0] {
-	return fixedTwistedUpperBoundReading[Car0]{fact: Read(th.entry, instance)}
+func (th fixedTwistedUpperBoundThm) Read(instance any) fixedTwistedUpperBoundReading {
+	return fixedTwistedUpperBoundReading{fact: Read(th.entry, instance)}
 }
 
-func (th fixedTwistedUpperBoundReading[Car0]) At[Type0 TypePhantom](k, L Typed[Set[Type0]], t Typed[Type0], C Typed[Set[Type0]], a Typed[Fun[Nat, Type0]]) Fact {
-	return th.fact.At(k, L, t, C, a)
+func (th fixedTwistedUpperBoundReading) At(r Typed[Nat]) Fact {
+	return th.fact.At(r)
+}
+
+type mkTwistsInjectiveThm struct{ entry *registry.ProofEntry }
+
+func (th mkTwistsInjectiveThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th mkTwistsInjectiveThm) DepName() string { return th.entry.Name }
+
+func (th mkTwistsInjectiveThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th mkTwistsInjectiveThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th mkTwistsInjectiveThm) At[Type0 TypePhantom](a0 Typed[Fun[Permutation[Type0], Type0]], a1 Typed[Fun2[Permutation[Type0], Nat, Type0]], a2 Typed[Fun[Permutation[Type0], Nat]], a0_ Typed[Fun[Permutation[Type0], Type0]], a1_ Typed[Fun2[Permutation[Type0], Nat, Type0]], a2_ Typed[Fun[Permutation[Type0], Nat]]) Fact {
+	return th.Inst[Type0]().At(a0, a1, a2, a0_, a1_, a2_)
 }
 
 type twistEquationSpreadsThm struct{ entry *registry.ProofEntry }
@@ -369,23 +433,128 @@ func (th twistEquationSpreadsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th twistEquationSpreadsThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], t Typed[Type0], C Typed[Set[Type0]], a Typed[Fun[Nat, Type0]], z Typed[Fun[Permutation[Type0], Type0]], F Typed[Fun2[Permutation[Type0], Nat, Type0]], b Typed[Fun[Permutation[Type0], Nat]], s Typed[Permutation[Type0]], m Typed[Nat], K, S Typed[Set[Type0]], ψ Typed[Fun[Type0, Type0]], y Typed[Type0]) Fact {
-	return th.Inst[Type0]().At(M, k, L, t, C, a, z, F, b, s, m, K, S, ψ, y)
+func (th twistEquationSpreadsThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]], T Typed[TwistMaps[Type0]], s Typed[Permutation[Type0]], m Typed[Nat], K, S Typed[Set[Type0]], ψ Typed[Fun[Type0, Type0]], y Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(U, T, s, m, K, S, ψ, y)
 }
 
-type twistEquationSpreadsReading[Car0 on.Carrier] struct{ fact Fact }
+type twistEquationSpreadsReading struct{ fact Fact }
 
-func (th twistEquationSpreadsReading[Car0]) AsFact() Fact { return th.fact }
+func (th twistEquationSpreadsReading) AsFact() Fact { return th.fact }
 
-func (th twistEquationSpreadsThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) twistEquationSpreadsReading[Car0] {
-	return twistEquationSpreadsReading[Car0]{fact: Read(th.entry, instance)}
+func (th twistEquationSpreadsThm) Read(instance any) twistEquationSpreadsReading {
+	return twistEquationSpreadsReading{fact: Read(th.entry, instance)}
 }
 
-func (th twistEquationSpreadsReading[Car0]) At[Type0 TypePhantom](k, L Typed[Set[Type0]], t Typed[Type0], C Typed[Set[Type0]], a Typed[Fun[Nat, Type0]], z Typed[Fun[Permutation[Type0], Type0]], F Typed[Fun2[Permutation[Type0], Nat, Type0]], b Typed[Fun[Permutation[Type0], Nat]], s Typed[Permutation[Type0]], m Typed[Nat], K, S Typed[Set[Type0]], ψ Typed[Fun[Type0, Type0]], y Typed[Type0]) Fact {
-	return th.fact.At(k, L, t, C, a, z, F, b, s, m, K, S, ψ, y)
+func (th twistEquationSpreadsReading) At[Type0 TypePhantom](s Typed[Permutation[Type0]], m Typed[Nat], K, S Typed[Set[Type0]], ψ Typed[Fun[Type0, Type0]], y Typed[Type0]) Fact {
+	return th.fact.At(s, m, K, S, ψ, y)
+}
+
+type twistMapsEqThm struct{ entry *registry.ProofEntry }
+
+func (th twistMapsEqThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th twistMapsEqThm) DepName() string { return th.entry.Name }
+
+func (th twistMapsEqThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th twistMapsEqThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th twistMapsEqThm) At[Type0 TypePhantom](u, v Typed[TwistMaps[Type0]]) Fact {
+	return th.Inst[Type0]().At(u, v)
+}
+
+type twistMapsEquationDefThm struct{ entry *registry.ProofEntry }
+
+func (th twistMapsEquationDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th twistMapsEquationDefThm) DepName() string { return th.entry.Name }
+
+func (th twistMapsEquationDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th twistMapsEquationDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th twistMapsEquationDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th twistMapsEquationDefThm) At[Type0 TypePhantom](a Typed[Fun[Permutation[Type0], Type0]], b Typed[Fun2[Permutation[Type0], Nat, Type0]], c Typed[Fun[Permutation[Type0], Nat]]) Fact {
+	return th.Inst[Type0]().At(a, b, c)
+}
+
+type twistMapsGeneratorDefThm struct{ entry *registry.ProofEntry }
+
+func (th twistMapsGeneratorDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th twistMapsGeneratorDefThm) DepName() string { return th.entry.Name }
+
+func (th twistMapsGeneratorDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th twistMapsGeneratorDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th twistMapsGeneratorDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th twistMapsGeneratorDefThm) At[Type0 TypePhantom](a Typed[Fun[Permutation[Type0], Type0]], b Typed[Fun2[Permutation[Type0], Nat, Type0]], c Typed[Fun[Permutation[Type0], Nat]]) Fact {
+	return th.Inst[Type0]().At(a, b, c)
+}
+
+type twistMapsInductionThm struct{ entry *registry.ProofEntry }
+
+func (th twistMapsInductionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th twistMapsInductionThm) DepName() string { return th.entry.Name }
+
+func (th twistMapsInductionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th twistMapsInductionThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th twistMapsInductionThm) At[Type0 TypePhantom](P Typed[Set[TwistMaps[Type0]]], x Typed[TwistMaps[Type0]]) Fact {
+	return th.Inst[Type0]().At(P, x)
+}
+
+type twistMapsRecursionThm struct{ entry *registry.ProofEntry }
+
+func (th twistMapsRecursionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th twistMapsRecursionThm) DepName() string { return th.entry.Name }
+
+func (th twistMapsRecursionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th twistMapsRecursionThm) Inst(bindA, bindZ TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindZ)
+}
+
+func (th twistMapsRecursionThm) At[Type0, Type1 TypePhantom](mk_twists_ Typed[Fun3[Fun[Permutation[Type0], Type0], Fun2[Permutation[Type0], Nat, Type0], Fun[Permutation[Type0], Nat], Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindZ[Type1]()).At(mk_twists_)
+}
+
+type twistMapsWeightDefThm struct{ entry *registry.ProofEntry }
+
+func (th twistMapsWeightDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th twistMapsWeightDefThm) DepName() string { return th.entry.Name }
+
+func (th twistMapsWeightDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th twistMapsWeightDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th twistMapsWeightDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th twistMapsWeightDefThm) At[Type0 TypePhantom](a Typed[Fun[Permutation[Type0], Type0]], b Typed[Fun2[Permutation[Type0], Nat, Type0]], c Typed[Fun[Permutation[Type0], Nat]]) Fact {
+	return th.Inst[Type0]().At(a, b, c)
 }
 
 type twistModelAgreesThm struct{ entry *registry.ProofEntry }
@@ -400,23 +569,20 @@ func (th twistModelAgreesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th twistModelAgreesThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, L, C Typed[Set[Type0]], t Typed[Type0], a Typed[Fun[Nat, Type0]], s Typed[Permutation[Type0]]) Fact {
-	return th.Inst[Type0]().At(M, k, L, C, t, a, s)
+func (th twistModelAgreesThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]], s Typed[Permutation[Type0]]) Fact {
+	return th.Inst[Type0]().At(U, s)
 }
 
-type twistModelAgreesReading[Car0 on.Carrier] struct{ fact Fact }
+type twistModelAgreesReading struct{ fact Fact }
 
-func (th twistModelAgreesReading[Car0]) AsFact() Fact { return th.fact }
+func (th twistModelAgreesReading) AsFact() Fact { return th.fact }
 
-func (th twistModelAgreesThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) twistModelAgreesReading[Car0] {
-	return twistModelAgreesReading[Car0]{fact: Read(th.entry, instance)}
+func (th twistModelAgreesThm) Read(instance any) twistModelAgreesReading {
+	return twistModelAgreesReading{fact: Read(th.entry, instance)}
 }
 
-func (th twistModelAgreesReading[Car0]) At[Type0 TypePhantom](k, L, C Typed[Set[Type0]], t Typed[Type0], a Typed[Fun[Nat, Type0]], s Typed[Permutation[Type0]]) Fact {
-	return th.fact.At(k, L, C, t, a, s)
+func (th twistModelAgreesReading) At[Type0 TypePhantom](s Typed[Permutation[Type0]]) Fact {
+	return th.fact.At(s)
 }
 
 type twistModelsOnRefinementThm struct{ entry *registry.ProofEntry }
@@ -431,23 +597,16 @@ func (th twistModelsOnRefinementThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th twistModelsOnRefinementThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, L, C Typed[Set[Type0]], t Typed[Type0], a Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(M, k, L, C, t, a)
+func (th twistModelsOnRefinementThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]]) Fact {
+	return th.Inst[Type0]().At(U)
 }
 
-type twistModelsOnRefinementReading[Car0 on.Carrier] struct{ fact Fact }
+type twistModelsOnRefinementReading struct{ fact Fact }
 
-func (th twistModelsOnRefinementReading[Car0]) AsFact() Fact { return th.fact }
+func (th twistModelsOnRefinementReading) AsFact() Fact { return th.fact }
 
-func (th twistModelsOnRefinementThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) twistModelsOnRefinementReading[Car0] {
-	return twistModelsOnRefinementReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th twistModelsOnRefinementReading[Car0]) At[Type0 TypePhantom](k, L, C Typed[Set[Type0]], t Typed[Type0], a Typed[Fun[Nat, Type0]]) Fact {
-	return th.fact.At(k, L, C, t, a)
+func (th twistModelsOnRefinementThm) Read(instance any) twistModelsOnRefinementReading {
+	return twistModelsOnRefinementReading{fact: Read(th.entry, instance)}
 }
 
 type twistModelsRefineGoodOpenThm struct{ entry *registry.ProofEntry }
@@ -462,21 +621,14 @@ func (th twistModelsRefineGoodOpenThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th twistModelsRefineGoodOpenThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, L, C Typed[Set[Type0]], t Typed[Type0], a Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(M, k, L, C, t, a)
+func (th twistModelsRefineGoodOpenThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]]) Fact {
+	return th.Inst[Type0]().At(U)
 }
 
-type twistModelsRefineGoodOpenReading[Car0 on.Carrier] struct{ fact Fact }
+type twistModelsRefineGoodOpenReading struct{ fact Fact }
 
-func (th twistModelsRefineGoodOpenReading[Car0]) AsFact() Fact { return th.fact }
+func (th twistModelsRefineGoodOpenReading) AsFact() Fact { return th.fact }
 
-func (th twistModelsRefineGoodOpenThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) twistModelsRefineGoodOpenReading[Car0] {
-	return twistModelsRefineGoodOpenReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th twistModelsRefineGoodOpenReading[Car0]) At[Type0 TypePhantom](k, L, C Typed[Set[Type0]], t Typed[Type0], a Typed[Fun[Nat, Type0]]) Fact {
-	return th.fact.At(k, L, C, t, a)
+func (th twistModelsRefineGoodOpenThm) Read(instance any) twistModelsRefineGoodOpenReading {
+	return twistModelsRefineGoodOpenReading{fact: Read(th.entry, instance)}
 }

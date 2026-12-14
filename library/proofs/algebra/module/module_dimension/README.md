@@ -133,6 +133,7 @@ Vectors whose coordinates lie in a subfield span over the field a space no large
 |---|---|
 | `DimProduct` | over a field, `M`, `N` finite-dimensional ⇒ `product_module(M, N)` finite-dimensional and `module_dim(R, product_module(M, N)) = module_dim(R, M) + module_dim(R, N)` |
 | `DualDim` | over a field, the dual `hom_module(R, M, R)` of a finite-dimensional `M` is finite-dimensional with `module_dim` equal to `module_dim(R, M)` |
+| `DualFiniteDimensional` | over a field, if the full algebraic dual `hom_module(R, M, regular_module(R))` is finite-dimensional, then `M` is finite-dimensional and `module_dim(R, M) = module_dim(R, hom_module(R, M, regular_module(R)))` |
 
 ## A chain of images
 

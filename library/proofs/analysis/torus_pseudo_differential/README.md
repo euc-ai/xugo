@@ -11,7 +11,6 @@ A homogeneous principal symbol is specified separately; subtracting a smooth rad
 | `BaseDef` | Definition of `ps_base` |
 | `FrequencyDef` | Definition of `ps_frequency` |
 | `joinDef` | Definition of `ps_join` |
-| `DerivativeDef` | Definition of `ps_derivative_word` |
 | `derivativeBoundDef` | Definition of `ps_derivative_bound` |
 | `SymbolDef` | Definition of `torus_symbol` |
 | `homogeneousDef` | Definition of `torus_homogeneous_symbol` |

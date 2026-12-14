@@ -10,10 +10,8 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinal"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
-	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
 	"github.com/euc-ai/xugo/library/proofs/topology/compact"
 	"github.com/euc-ai/xugo/library/proofs/topology/continuous"
-	"github.com/euc-ai/xugo/library/proofs/topology/topological_space"
 
 	"github.com/euc-ai/xugo/library/proofs/vector/dot"
 	"github.com/euc-ai/xugo/library/proofs/vector/euclidean"
@@ -583,111 +581,6 @@ var NonzeroPartialCriticalImageLocalNull = nonzeroPartialCriticalImageLocalNullT
 						}))
 				})
 
-			// A smooth map on an open U is continuous on U in its subspace topology R.
-			// At each point x of U its coordinates are continuous, so F is, and
-			// continuity at x passes to the subspace.
-			continuousOnDomain := ctx.Lemma(Statement{
-				Binders: "∀n m:num. ∀U:set(num → real). ∀F:((num → real) → num → real).",
-				Hypotheses: []string{
-					"U ∈ euclidean_topology(n)",
-					"vec_smooth_map_on⟨n, m⟩(U, F)",
-				},
-				Conclusion: "continuous_map(subtopology(euclidean_topology(n), U), euclidean_topology(m), F)",
-			},
-				func(
-					a *Argument,
-					n, m *Expr[Nat],
-					U *Expr[Set[Fun[Nat, Real]]],
-					F *Arrow2[Fun[Nat, Real], Nat, Real],
-					open, smooth Fact,
-				) {
-					ambient := a.TermAs[Set[Set[Fun[Nat, Real]]]]("euclidean_topology(n)")
-					target := a.TermAs[Set[Set[Fun[Nat, Real]]]]("euclidean_topology(m)")
-					partsF := a.Conjuncts(
-						a.Unfolded(smooth, vec_smooth.SmoothMapOnDef),
-						"F takes U into the m-vectors",
-						"each coordinate of F is smooth on U")
-					values, smoothCoordinates := partsF[0], partsF[1]
-					atEachPoint := a.Have(
-						"F is continuous at each point of U in ℝⁿ",
-						"∀x:(num → real). x ∈ U ⇒ continuous_map_at(euclidean_topology(n), euclidean_topology(m), F, x)",
-						Derive(func(b *Argument) {
-							x := b.FixAs[Fun[Nat, Real]]("x")
-							inU := b.Assume()
-							coordinatesAt := b.Have(
-								"each coordinate of F is continuous at x",
-								Statement{
-									Binders: "∀i:num.",
-									Hypotheses: []string{
-										"i < m",
-									},
-									Conclusion: "continuous_map_at(euclidean_topology(n), real_topology, λy:(num → real). F(y, i), x)",
-								},
-								Derive(func(c *Argument) {
-									c.FixAs[Nat]("i")
-									below := c.Assume()
-									orderZero := c.Have(
-										"the i-th coordinate, being smooth, is continuously differentiable of order 0 on U",
-										"vec_continuously_differentiable_on⟨n⟩(U, 0, λy:(num → real). F(y, i))",
-										By(
-											below,
-											smoothCoordinates,
-											vec_smooth.SmoothOnDef.At(n, U, c.TermAs[Fun[Fun[Nat, Real], Real]]("λy:(num → real). F(y, i)"))))
-									continuousOnU := c.Simplified(orderZero, Fwd(vec_smooth.ContinuouslyDifferentiableOnDef))
-									c.Show(
-										"order 0 is continuity at each point of U",
-										By(inU, continuousOnU.At(x)))
-								}))
-							b.Show(
-								"a map with m-vector values and continuous coordinates is continuous",
-								By(
-									open,
-									inU,
-									values,
-									coordinatesAt,
-									euclidean_topology.EuclideanTopology.At(n),
-									euclidean_topology.ContinuousAtCoordinates.At(m, ambient, F, U, x)))
-						}))
-					R, subspace := a.LetAs[Set[Set[Fun[Nat, Real]]]]("R", "subtopology(euclidean_topology(n), U)")
-					points := a.Have(
-						"the points of R are those of U, U being open in ℝⁿ",
-						"⋃R = U",
-						By(
-							Normalized,
-							subspace,
-							open,
-							set_order.MemberSubsetUnions.At(ambient, U),
-							topological_space.SubtopologySpaceOfSubset.At(ambient, U)))
-					atEachPointR := a.Have(
-						"F is continuous at each point of R",
-						"∀x:(num → real). x ∈ ⋃R ⇒ continuous_map_at(R, euclidean_topology(m), F, x)",
-						Derive(func(b *Argument) {
-							x := b.FixAs[Fun[Nat, Real]]("x")
-							inR := b.Assume()
-							inU := b.Have(
-								"x is a point of U",
-								"x ∈ U",
-								BySets(inR, points))
-							b.Show(
-								"F, continuous at x in ℝⁿ, is continuous at x on the subspace U",
-								By(
-									Normalized,
-									subspace,
-									inU,
-									atEachPoint.At(x),
-									continuous.FromSubtopologyAt.At(ambient, target, F, U, x)))
-						}))
-					a.Show(
-						"F is continuous on the topology R, being continuous at each of its points",
-						By(
-							Normalized,
-							subspace,
-							atEachPointR,
-							euclidean_topology.EuclideanTopology.At(n),
-							topological_space.SubtopologyTopology.At(ambient, U),
-							continuous.ContinuousIffAt.At(R, target, F)))
-				})
-
 			// The critical image of a smooth F on an open U is a countable union of
 			// compact sets. Exhaust U by compact sets J(j); the critical points C are
 			// closed in U, so J(j) ∩ C is compact and so is its image K(j) under the
@@ -728,7 +621,11 @@ var NonzeroPartialCriticalImageLocalNull = nonzeroPartialCriticalImageLocalNullT
 					continuity := a.Have(
 						"F is continuous on R",
 						"continuous_map(R, euclidean_topology(m), F)",
-						By(Normalized, subspace, open, smooth, At(continuousOnDomain, n, m, U, F)))
+						By(
+							Normalized,
+							subspace,
+							smooth,
+							vec_smooth.VecSmoothMapContinuous.At(U, a.VecFunAt[Real](n, m, "F"))))
 					K, images := a.LetAs[Fun[Nat, Set[Fun[Nat, Real]]]]("K", "λj:num. image(F, J(j) ∩ C)")
 					a.Take(K)
 					a.Show(

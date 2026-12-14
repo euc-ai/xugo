@@ -8,7 +8,7 @@ and degree k. It requires zero values off U, ignores matrix entries
 outside the n×k block, and gives literal function equality for form laws.
 Normalization does not assert smoothness across the boundary of U.
 
-`FormLocal` tests this predicate on open neighbourhoods of each point.
+`FormLocal` tests this predicate on neighbourhoods of each point.
 Each local test normalizes to that neighbourhood, and its conclusion
 normalizes to U. The original function may have arbitrary values off U;
 local smoothness imposes no condition there. This criterion lets
@@ -36,7 +36,7 @@ to this carrier. Addition and scalar multiplication are pointwise and
 are the same operations in every degree. The wedge product is the
 signed shuffle sum, counting each split into two ordered blocks once.
 Its unit is one on U and zero outside U; associativity and the sign
-$(-1)^{pq}$ give the graded algebra laws.
+$(-1)^{pq}$ give the graded algebra laws, stated as cards.
 
 `vec_exterior_derivative⟨n⟩(U, k, ω)` has degree k+1. Its formula
 differentiates the coefficient obtained by fixing all input columns
@@ -46,15 +46,27 @@ gives d² = 0 and the product rule gives the graded Leibniz law. The
 input degree is explicit, with no subtraction at degree zero.
 
 `vec_form_pullback⟨n, m⟩(U, k, f, ω)` evaluates ω at f(x) on the
-columns obtained by applying the m×n Jacobian of f. Its laws require
-f smooth on the open source and mapping it into the target form's
-open domain. Pullback is linear and contravariant, and commutes with
-wedge and exterior derivative. These conditions also justify the
-local differentiation of the normalized expressions.
+columns obtained by applying the m×n Jacobian of f. Pulling back gives
+a form, and is linear, when f is smooth on an open source and maps it
+into the form's open domain; the composition and exterior-derivative
+laws ask the same of each map, and nothing of where the outer map
+sends its source. Pullback commutes with the wedge product as soon as
+f maps U into V, and the identity pulls every form back to itself.
 
 Matrices of forms carry connection and curvature identities. The ring of even
 forms connects the algebraic Pfaffian to smooth two-form matrices, with
 pullback, frame-change and closedness laws for curvature Pfaffians.
+
+The homotopy operator on these forms, integration along the time
+coordinate with dK + Kd = j₁* − j₀*, is the chapter
+[form_homotopy](../form_homotopy/README.md). The angular transgression
+of the curvature Pfaffian and the normalized angular volume form, with
+smooth radial cutoffs, are the chapter [angular_form](../angular_form/README.md).
+
+The chapter's table, read by the chapters under it, names among others the
+edge frame of the reduced m-simplex, «edge frame»(m), its columns
+e₁ − e₀, …, e_m − e₀, and the frame X with c times column s added to each
+column before m, «shear»(X, c, s, m).
 
 ## Members
 
@@ -67,53 +79,58 @@ pullback, frame-change and closedness laws for curvature Pfaffians.
 | `WedgeDef` | `vec_form_wedge⟨n⟩(U, p, q, α, β)`: the signed shuffle product |
 | `ExteriorDerivativeDef` | `vec_exterior_derivative⟨n⟩(U, k, ω)`: the degree-raising alternating derivative |
 | `PullbackDef` | `vec_form_pullback⟨n, m⟩(U, k, f, ω)`: Jacobian pullback, normalized on U |
-| `FormLocal` | Locally normalized forms give a form after normalization to the open domain — card |
-| `FormModule` | Forms of each degree on an open set form a real module — card |
+| `FormLocal` | A function that is a normalized form near each point of an open U is a form on U once normalized to zero off U |
+| `FormModuleOperations` | The module of k-forms on U has the k-forms for vectors and pointwise zero, addition, negation and scaling |
+| `FormCombination` | A linear combination c·α + β of two k-forms on U is a k-form on U |
+| `FormModule` | On an open U the k-forms are a module over ℝ under the pointwise operations |
 | `FormZeroDegree` | Zero-forms are matrix-independent smooth scalar coefficients, normalized off U |
-| `FormAboveDimension` | A form of degree greater than the ambient dimension is zero — card |
+| `FormExpansion` | At a point of its domain a form is the real sum of its coordinate coefficients times the minors' determinants |
+| `FormValueSmooth` | At any fixed frame a form's value is smooth in the point on its open domain |
+| `FormAlongSmoothMap` | A form read along a smooth map, on a frame whose entries are smooth, is smooth on the source |
+| `FormPartialDerivative` | A form along a smooth map on a moving frame differentiates by the product rule: the frame held still, plus one column differentiated at a time |
+| `FormAlternating` | At each point a form reads only the n×k block, is linear in each column and vanishes on two equal columns |
+| `FormFromAlternating` | Zero off an open U, alternating multilinear on U, with smooth coordinate coefficients, is a k-form |
+| `AdjacentSwap` | A function of a frame linear in each column and zero on two equal adjacent columns changes sign when two adjacent columns are exchanged |
+| `FormDeleteEqualColumns` | Deleting either of two equal columns a < b gives the same value up to the sign $(-1)^{b-1-a}$ |
+| `FormColumnShear` | Adding c times column s to each column before m ≤ s, s < k, leaves a k-form's value |
+| `EdgeFrameExpansion` | A k-form on ℝ^(k+1) at the edge frame e₁ − e₀, …, e_k − e₀ is the alternating sum of its values at the coordinate frames with one axis left out |
+| `FormColumnSum` | A function of a frame linear in each column is linear in each column over finite sums |
+| `SortingVanishing` | A function of index sequences that changes sign under adjacent exchanges and vanishes at adjacent repeats and at increasing sequences below n vanishes at every sequence below n |
+| `CoordinateFrameSpanning` | A function of a frame that reads only the n×k block and is linear in each column, zero at every coordinate frame, is zero |
+| `AlternatingVanishing` | A block-reading, column-linear, adjacent-alternating function of a frame that vanishes at the increasing coordinate frames vanishes everywhere |
+| `FormIndicesFinite` | There are finitely many increasing lists of k indices below n |
+| `MinorBasisDelta` | The minor of an increasing coordinate frame at increasing rows has determinant 1 at its own indices and 0 otherwise |
+| `MinorDeterminantAlternating` | At rows below n, the determinant of a frame's k×k minor reads only the block, is linear in each column and vanishes when two of the first k columns agree on the rows below n |
+| `MinorCombinationAlternating` | A combination of the minor determinants at the increasing index lists, with any weights, reads only the block, is linear in each column and vanishes when two of the first k columns agree on the rows below n |
+| `AlternatingExpansion` | A block-reading, column-linear, adjacent-alternating function of a frame is the sum over increasing index lists of its values at the coordinate frames times the minors' determinants |
+| `FormAboveDimension` | A form of degree greater than the ambient dimension is zero |
 | `TopDegreeDeterminant` | A top-degree form is its identity-frame coefficient times the determinant — card |
-| `FormRestrict` | Normalized restriction to an open subset preserves forms — card |
-| `WedgeForm` | Wedge takes degrees p and q to degree p+q — card |
+| `FormRestrict` | A form on U, normalized to zero off an open V ⊆ U, is a form on V |
+| `WedgeForm` | Wedge takes degrees p and q to degree p+q |
+| `WedgeRestrict` | For V ⊆ U, normalizing a wedge over U to V is the wedge over V of the factors normalized to V |
+| `WedgeZeroFormLeft` | At a point of U, the wedge of any α taken in degree 0 with a k-form β is α's value at the empty frame times β: the identity is the only (0, k)-shuffle |
+| `ShuffleAdjacentTransposition` | Exchanging two adjacent values that a shuffle holds in different blocks gives a shuffle |
 | `WedgeBilinear` | Wedge is a bilinear map of the degree modules — card |
 | `WedgeAssociative` | Wedge is associative — card |
 | `WedgeGradedCommutative` | Interchanging degrees p and q contributes $(-1)^{pq}$ — card |
 | `WedgeUnit` | The normalized constant one is a zero-form and a two-sided wedge unit — card |
-| `ExteriorDerivativeForm` | Exterior derivative raises the degree by one — card |
-| `ExteriorDerivativeLinear` | Exterior derivative is a homomorphism of the degree modules — card |
-| `ExteriorDerivativeSquareZero` | d² = 0 as equality of normalized forms — card |
+| `ExteriorDerivativeForm` | d raises a k-form to a (k + 1)-form |
+| `ExteriorDerivativeLinear` | On an open U, d is a real-linear map from the k-forms to the (k + 1)-forms |
+| `AlternatingDoubleSum` | Σ_{j≤N} Σ_{i<N} (−1)^{j+i} A(j, i) = 0 when A(b, a) = A(a, b − 1) for a < b ≤ N |
+| `ColumnDeletionsCommute` | Deleting column j and then i < j leaves the frame that deleting i and then j − 1 leaves |
+| `ExteriorDerivativePartial` | At a point of U, a coordinate partial of dω at a fixed frame is the alternating sum of the frame's entries times mixed second partials of ω |
+| `ExteriorDerivativeSquareZero` | d² = 0 as equality of normalized forms |
 | `ExteriorDerivativeLeibniz` | d(α∧β) = dα∧β + (-1)^p α∧dβ — card |
-| `PullbackForm` | Smooth pullback preserves the degree carrier — card |
-| `PullbackLinear` | Pullback is a homomorphism between the degree modules — card |
-| `PullbackIdentity` | Identity pullback fixes each form — card |
-| `PullbackCompose` | f* g* = (g ∘ f)* — card |
-| `PullbackWedge` | Pullback preserves wedge — card |
-| `PullbackExteriorDerivative` | Pullback commutes with exterior derivative — card |
-
-## Integration of the time component (homotopy.go)
-
-The point `(x, t)` is encoded by appending t at coordinate n of an
-n-vector. The homotopy operator inserts that time vector in the first
-column, then the k input vectors with zero time component, and integrates
-from 0 to 1. Thus `vec_form_homotopy⟨n⟩(U, k, ω)` has output degree k
-and takes an input of degree k+1 in dimension n+1. This convention gives
-
-$$
-dK\omega + Kd\omega = j_1^{\ast} \omega - j_0^{\ast} \omega.
-$$
-
-The input form is defined on an open neighbourhood W of U×[0,1].
-Openness gives a tube about each compact parameter segment, so smooth
-parameter integration is local in x and needs no compact-support
-assumption or uniform global tube. In input degree zero the formula is
-`Kdω = j₁*ω − j₀*ω`; there is no negative-degree form or dK term.
-
-| Member | Statement |
-|---|---|
-| `HomotopyDef` | `vec_form_homotopy⟨n⟩(U, k, ω)`: integral of the first-slot time contraction |
-| `HomotopyForm` | K takes smooth (k+1)-forms near U×[0,1] to smooth k-forms on U — card |
-| `HomotopyLinear` | K is a homomorphism between the corresponding real form modules — card |
-| `HomotopyOperator` | dK + Kd = j₁* − j₀* in positive input degrees — card |
-| `HomotopyOperatorZeroDegree` | Kd = j₁* − j₀* in input degree zero — card |
+| `ExteriorDerivativeRestrict` | On an open V ⊆ U, differentiating ω normalized to V is differentiating ω over U and normalizing to V |
+| `PullbackForm` | Smooth pullback preserves the degree carrier |
+| `PullbackLinear` | Pullback along a smooth map of U into V is a homomorphism of the modules of k-forms |
+| `PullbackIdentity` | Identity pullback fixes each form |
+| `PullbackCompose` | f* g* = (g ∘ f)* |
+| `PullbackWedge` | Pullback along a map of U into V commutes with the wedge product |
+| `PullbackExteriorDerivative` | Pullback commutes with exterior derivative |
+| `PullbackRestrict` | On an open V ⊆ U, the pullback over U along f normalized to V is the pullback over V along any g agreeing with f on V |
+| `PullbackLocalFactor` | If f maps an open W ⊆ U into V and g ∘ f agrees with h on W, pulling back along g and then f over U, normalized to W, is pulling back along h over W |
+| `PullbackNormalizeTarget` | Pulling back along a map into V reads a form only on V, so normalizing it off V first changes nothing |
 
 ## Matrices of forms (matrix_definitions.go, matrix.go, curvature.go)
 

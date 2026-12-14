@@ -669,6 +669,7 @@ func (step _ByStep) applyLadder(p Prop) *SubGoals {
 	watch := skeleton.WatchWhistle(step.auditLabel)
 	defer watch.Close()
 	defer step.cutOffInside()
+	defer nameCutsInFailure(watch)
 	// skipFrom and skipTo bound the cuts a replay of a recording of the
 	// close does not meet (cutsAPrunedRunReplaySkips, cutsARetryReplaySkips).
 	skipFrom, skipTo := 0, 0
@@ -1460,6 +1461,43 @@ func (c *byCutOff) Error() string {
 		"evidence about the premises or the shape. Make the step smaller — fewer premises, or the "+
 		"intermediate fact the closer needs asserted first, as its own step — before raising the budget.",
 		c.closer, c.stage, c.cause)
+}
+
+// nameCutsInFailure, deferred by the ladder, adds to the By's failure
+// the cuts the divergence whistle made in it (byCutsNote). A search that
+// is cut keeps nothing of what it built — a case analysis refused at its
+// breadth backstop is refused whole — and its rung goes on with the leaf
+// the search was entered with, so the failure that follows is of that
+// leaf and says nothing of the search. Named, the cuts tell the author
+// where the step's search went before it failed. The By's own
+// close-or-fail text alone is extended: a cut-off, a fault and every
+// other panic go up as they are.
+func nameCutsInFailure(watch *skeleton.WhistleWatch) {
+	r := recover()
+	if r == nil {
+		return
+	}
+	if text, isText := r.(string); isText {
+		if cuts := watch.Close(); len(cuts) > 0 {
+			panic(text + "\n" + byCutsNote(cuts))
+		}
+	}
+	panic(r)
+}
+
+// byCutsNote is what a By's failure says of the cuts the divergence
+// whistle made in it: each cut with the goal it was made at
+// (tactic.DescribeWhistleCut), and what the author changes.
+func byCutsNote(cuts []skeleton.WhistleEvent) string {
+	described := make([]string, len(cuts))
+	for i, cut := range cuts {
+		described[i] = tactic.DescribeWhistleCut(cut)
+	}
+	return fmt.Sprintf("The By failed after its own searches were cut %d time(s):%s\n"+
+		"  A cut ends a search and keeps nothing of it: a case analysis refused at its breadth backstop is refused "+
+		"whole, and the rung goes on with the leaf it was entered with. The failure above is of what the cuts left; "+
+		"where the step was slow to fail, the cut searches are where to look first. %s",
+		len(cuts), tactic.ListWhistleCuts(described), tactic.WhistleCutRemedy)
 }
 
 // stopIfCut raises byCutOff when the step's context is done; stage

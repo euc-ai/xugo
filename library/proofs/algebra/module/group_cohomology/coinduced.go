@@ -911,7 +911,9 @@ var CoinducedAcyclic = coinducedAcyclicThm{family.Add(registry.ProofEntry{
 								lowers.At(m),
 								keepsZero.At(b.TermAs[Nat]("m + 1")),
 								homotopy.At(m),
-								cochain_complex.ContractingHomotopyAcyclic.Read(complex).At(contraction, m)))
+								b.Unfolded(
+									cochain_complex.ContractingHomotopyAcyclic.Read(complex).At(contraction, m),
+									cochain_complex.CochainExactAtDef)))
 					}))
 				a.Show(
 					"the coinduced module, and its vanishing cohomology",

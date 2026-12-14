@@ -6,74 +6,45 @@ import (
 
 var tangentOpenPushDef = tangentOpenPushDefThm{family.Define(registry.DefEntry{
 	Name:  "tangentOpenPushDef",
-	Key:   "prop_76abbd401401bb02",
+	Key:   "prop_fc8a88a02a22c880",
 	Const: "tangent_open_push",
-	Type: "num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
-		"set(set(B)) → " +
-		"set(prod(set(B), B → num → real)) → " +
+	Type: "manifold_ops(A) → " +
+		"manifold_ops(B) → " +
 		"(A → B) → " +
-		"set(prod(prod(num, prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex), " +
-		"        prod(prod(num, " +
-		"                prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex), " +
-		"            prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex))) → " +
-		"set(prod(prod(num, prod(B, prod(set(B), B → num → real) → num → real) → num → num → complex), " +
-		"        prod(prod(num, " +
-		"                prod(B, prod(set(B), B → num → real) → num → real) → num → num → complex), " +
-		"            prod(B, prod(set(B), B → num → real) → num → real) → num → num → complex)))",
+		"set(relative_triple(prod(A, prod(set(A), A → num → real) → num → real))) → " +
+		"set(relative_triple(prod(B, prod(set(B), B → num → real) → num → real)))",
 	Equations: []string{
-		"∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀S:set(set(B)). " +
-			"∀ℬ:set(prod(set(B), B → num → real)). " +
+		"∀M:manifold_ops(A). " +
+			"∀N:manifold_ops(B). " +
 			"∀f:(A → B). " +
-			"∀a:set(prod(prod(num, " +
-			"                prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex), " +
-			"            prod(prod(num, " +
-			"                    prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex), " +
-			"                prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex))). " +
-			"    tangent_open_push(n, T, 𝒜, S, ℬ, f, a) = " +
-			"    kc_open_extension(tangent_topology⟨n⟩(S, ℬ), " +
-			"        image(tangent_map⟨n, n⟩(T, 𝒜, S, ℬ, f), tangent_bundle⟨n⟩(T, 𝒜)), " +
-			"        kc_pullback(subtopology(tangent_topology⟨n⟩(S, ℬ), " +
-			"                image(tangent_map⟨n, n⟩(T, 𝒜, S, ℬ, f), tangent_bundle⟨n⟩(T, 𝒜))), " +
-			"            inverse_on(tangent_bundle⟨n⟩(T, 𝒜), tangent_map⟨n, n⟩(T, 𝒜, S, ℬ, f)), " +
+			"∀a:set(relative_triple(prod(A, prod(set(A), A → num → real) → num → real))). " +
+			"    tangent_open_push(M, N, f, a) = " +
+			"    kc_open_extension(tangent_manifold(N).topology, " +
+			"        image(tangent_map(M, N, f), tangent_bundle(M)), " +
+			"        kc_pullback(subtopology(tangent_manifold(N).topology, " +
+			"                image(tangent_map(M, N, f), tangent_bundle(M))), " +
+			"            inverse_on(tangent_bundle(M), tangent_map(M, N, f)), " +
 			"            a))",
 	},
 })}
 
 var tangentAnalyticDef = tangentAnalyticDefThm{family.Define(registry.DefEntry{
 	Name:  "tangentAnalyticDef",
-	Key:   "prop_a0356386e523442f",
+	Key:   "prop_531fee5531483de0",
 	Const: "tangent_analytic_index",
-	Type: "num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
-		"set(prod(prod(num, prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex), " +
-		"        prod(prod(num, " +
-		"                prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex), " +
-		"            prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex))) → " +
+	Type: "manifold_ops(A) → " +
+		"set(relative_triple(prod(A, prod(set(A), A → num → real) → num → real))) → " +
 		"int",
 	Equations: []string{
-		"∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀a:set(prod(prod(num, " +
-			"                prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex), " +
-			"            prod(prod(num, " +
-			"                    prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex), " +
-			"                prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex))). " +
-			"    tangent_analytic_index(n, T, 𝒜, a) = " +
+		"∀M:manifold_ops(A). " +
+			"∀a:set(relative_triple(prod(A, prod(set(A), A → num → real) → num → real))). " +
+			"    tangent_analytic_index(M, a) = " +
 			"    εz:int. ∃g:(prod(set(A), A → num → real) → (num → real) → num → num → real). " +
-			"        riemannian_metric⟨n⟩(T, 𝒜, g) ∧ " +
+			"        riemannian_metric_on(M, g) ∧ " +
 			"        z = " +
-			"        analytic_index(n, " +
-			"            T, " +
-			"            𝒜, " +
-			"            kc_pullback(cotangent_topology(n, T, 𝒜), " +
-			"                inverse_on(tangent_bundle⟨n⟩(T, 𝒜), cotangent_metric_flat(n, T, 𝒜, g)), " +
+			"        analytic_index(M, " +
+			"            kc_pullback(cotangent_manifold(M).topology, " +
+			"                inverse_on(tangent_bundle(M), cotangent_metric_flat(M, g)), " +
 			"                a))",
 	},
 })}
@@ -101,44 +72,20 @@ var euclideanCoordinatesDef = euclideanCoordinatesDefThm{family.Define(registry.
 
 var ambientClassDef = ambientClassDefThm{family.Define(registry.DefEntry{
 	Name:  "ambientClassDef",
-	Key:   "prop_58eedb2fdb2589a9",
+	Key:   "prop_7a648bc16e8dc827",
 	Deps:  []registry.EntryLike{tangentOpenPushDef, euclideanCoordinatesDef},
 	Const: "torus_ambient_class",
 	Type: "num → " +
-		"set(prod(prod(num, (num → complex) → num → num → complex), " +
-		"        prod(prod(num, (num → complex) → num → num → complex), " +
-		"            (num → complex) → num → num → complex))) → " +
-		"set(prod(prod(num, " +
-		"            prod((num → complex), " +
-		"                prod(set((num → complex)), (num → complex) → num → real) → num → real) → " +
-		"            num → " +
-		"            num → " +
-		"            complex), " +
-		"        prod(prod(num, " +
-		"                prod((num → complex), " +
-		"                    prod(set((num → complex)), (num → complex) → num → real) → num → real) → " +
-		"                num → " +
-		"                num → " +
-		"                complex), " +
-		"            prod((num → complex), " +
-		"                prod(set((num → complex)), (num → complex) → num → real) → num → real) → " +
-		"            num → " +
-		"            num → " +
-		"            complex)))",
+		"set(relative_triple(num → complex)) → " +
+		"set(relative_triple(prod((num → complex), " +
+		"            prod(set((num → complex)), (num → complex) → num → real) → num → real)))",
 	Equations: []string{
-		"∀n:num. " +
-			"∀a:set(prod(prod(num, (num → complex) → num → num → complex), " +
-			"            prod(prod(num, (num → complex) → num → num → complex), " +
-			"                (num → complex) → num → num → complex))). " +
+		"∀n:num. ∀a:set(relative_triple(num → complex)). " +
 			"    torus_ambient_class(n, a) = " +
-			"    tangent_open_push(n, " +
-			"        euclidean_topology(n), " +
-			"        euclidean_atlas({x:(num → real) | vec⟨n⟩(&0, x)}), " +
-			"        smooth_torus_topology(n), " +
-			"        smooth_torus_atlas(n), " +
+			"    tangent_open_push(euclidean_manifold(n), " +
+			"        torus_manifold(n), " +
 			"        torus_euclidean_map(n), " +
-			"        kc_pullback(tangent_topology⟨n⟩(euclidean_topology(n), " +
-			"                euclidean_atlas({x:(num → real) | vec⟨n⟩(&0, x)})), " +
+			"        kc_pullback(tangent_manifold(euclidean_manifold(n)).topology, " +
 			"            euclidean_tangent_coordinates(n), " +
 			"            a))",
 	},
@@ -146,23 +93,13 @@ var ambientClassDef = ambientClassDefThm{family.Define(registry.DefEntry{
 
 var AmbientIndexDef = ambientIndexDefThm{family.Define(registry.DefEntry{
 	Name:  "AmbientIndexDef",
-	Key:   "prop_3aaf0c4ae02d1795",
+	Key:   "prop_43e31d9fc12cce40",
 	Deps:  []registry.EntryLike{tangentAnalyticDef, ambientClassDef},
 	Const: "euclidean_analytic_index",
-	Type: "num → " +
-		"set(prod(prod(num, (num → complex) → num → num → complex), " +
-		"        prod(prod(num, (num → complex) → num → num → complex), " +
-		"            (num → complex) → num → num → complex))) → " +
-		"int",
+	Type:  "num → set(relative_triple(num → complex)) → int",
 	Equations: []string{
-		"∀n:num. " +
-			"∀a:set(prod(prod(num, (num → complex) → num → num → complex), " +
-			"            prod(prod(num, (num → complex) → num → num → complex), " +
-			"                (num → complex) → num → num → complex))). " +
+		"∀n:num. ∀a:set(relative_triple(num → complex)). " +
 			"    euclidean_analytic_index(n, a) = " +
-			"    tangent_analytic_index(n, " +
-			"        smooth_torus_topology(n), " +
-			"        smooth_torus_atlas(n), " +
-			"        torus_ambient_class(n, a))",
+			"    tangent_analytic_index(torus_manifold(n), torus_ambient_class(n, a))",
 	},
 })}

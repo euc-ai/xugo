@@ -1709,8 +1709,8 @@ var FormRatiosDetermine = formRatiosDetermineThm{family.Add(registry.ProofEntry{
 			"subfield(M, k)",
 			"0 < r",
 			"homogeneous_polynomial(«hilbertCoefficients», n, r, H)",
-			"z ∈ projective_equation_points(field_ring(M), k, M.carrier, n, E)",
-			"w ∈ projective_equation_points(field_ring(M), k, M.carrier, n, E)",
+			"z ∈ «equationPoints»",
+			"w ∈ «equationPoints»",
 			"«valueAt»(z, H) ≠ M.zero",
 			"«valueAt»(w, H) ≠ M.zero",
 			"∀a:num. ∀P:((num → num) → A). " +
@@ -2148,7 +2148,7 @@ var PointsMatchCharts = pointsMatchChartsThm{family.Add(registry.ProofEntry{
 				By(lField[0], field.SubfieldSubset))
 			overM := a.Have(
 				"a point of the curve over l is one over M, l lying in M",
-				"∀z:(num → A). z ∈ «points»(m) ⇒ z ∈ projective_equation_points(field_ring(M), k, M.carrier, n, E)",
+				"∀z:(num → A). z ∈ «points»(m) ⇒ z ∈ «equationPoints»",
 				BySets(
 					lInM,
 					projective_curve.ProjectiveEquationPointsMono.At(

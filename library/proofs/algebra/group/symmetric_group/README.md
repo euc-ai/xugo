@@ -135,6 +135,7 @@ The permutation group is a group on its carrier, the whole type, and a permutati
 | `SymmetricGroupEmpty` | `symmetric_group(∅) = {permutation_identity}` |
 | `SymmetricGroupUniverse` | `symmetric_group(𝕌) = 𝕌` |
 | `PermutationAdjacentDescent` | `q ∈ symmetric_group({i \| i < n}) ∧ q ≠ permutation_identity ⇒ ∃k. suc(k) < n ∧ permutation_map(q, suc(k)) < permutation_map(q, k)` |
+| `IncreasingPermutationIdentity` | `q ∈ symmetric_group({i \| i < n}) ∧ (∀i j. i < j ∧ j < n ⇒ permutation_map(q, i) < permutation_map(q, j)) ⇒ q = permutation_identity` |
 | `PermutationMovesSomePointDown` | `p ∈ symmetric_group({i \| i < n}) ∧ p ≠ permutation_identity ⇒ ∃i. i < n ∧ permutation_map(p, i) < i` |
 
 ## Restriction to a set

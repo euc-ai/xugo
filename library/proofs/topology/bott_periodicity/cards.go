@@ -3,27 +3,28 @@ package bott_periodicity
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
+	"github.com/euc-ai/xugo/library/proofs/analysis/torus_fourier"
+	"github.com/euc-ai/xugo/library/proofs/complex/cauchy_integral"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_topology"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_div_mod"
 	"github.com/euc-ai/xugo/library/proofs/topology/compact"
+	"github.com/euc-ai/xugo/library/proofs/topology/compactification"
 	"github.com/euc-ai/xugo/library/proofs/topology/continuous"
 	"github.com/euc-ai/xugo/library/proofs/topology/k_compact_support"
 	"github.com/euc-ai/xugo/library/proofs/topology/product_topology"
 	"github.com/euc-ai/xugo/library/proofs/topology/projection_bundle"
 	"github.com/euc-ai/xugo/library/proofs/topology/real_valued"
+	"github.com/euc-ai/xugo/library/proofs/topology/separation"
 	"github.com/euc-ai/xugo/library/proofs/vector/determinant"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
 var CompactInverse = compactInverseThm{family.Add(registry.ProofEntry{
 	Name: "CompactInverse",
-	Key:  "prop_acbecfb5957e3229",
+	Key:  "prop_e0ff97f359dff243",
 	Deps: []registry.EntryLike{k_compact_support.CompactComparison},
 	Build: family.Card(Statement{
-		Binders: "∀T:set(set(A)). " +
-			"∀a:set(prod(prod(num, A → num → num → complex), prod(num, A → num → num → complex))). " +
-			"∀b:set(prod(prod(num, A → num → num → complex), " +
-			"            prod(prod(num, A → num → num → complex), A → num → num → complex))).",
+		Binders: "∀T:set(set(A)). ∀a:set(virtual_bundle(A)). ∀b:set(relative_triple(A)).",
 		Hypotheses: []string{
 			"is_topology(T)",
 			"compact_in(T, ⋃T)",
@@ -39,7 +40,7 @@ var CompactInverse = compactInverseThm{family.Add(registry.ProofEntry{
 
 var BottTriple = bottTripleThm{family.Add(registry.ProofEntry{
 	Name: "BottTriple",
-	Key:  "prop_1e3cceabc55d6baf",
+	Key:  "prop_c3c5addf60d44b50",
 	Deps: []registry.EntryLike{
 		projection_bundle.TrivialBundle,
 		continuous.Identity,
@@ -56,7 +57,7 @@ var BottTriple = bottTripleThm{family.Add(registry.ProofEntry{
 
 var ClutchingTriple = clutchingTripleThm{family.Add(registry.ProofEntry{
 	Name: "ClutchingTriple",
-	Key:  "prop_148805113f3467db",
+	Key:  "prop_5793ca8cb6de176c",
 	Deps: []registry.EntryLike{
 		projection_bundle.TrivialBundle,
 		complex_topology.ContinuousComplexMul,
@@ -94,8 +95,20 @@ var ClutchingTriple = clutchingTripleThm{family.Add(registry.ProofEntry{
 
 var LaurentApproximation = laurentApproximationThm{family.Add(registry.ProofEntry{
 	Name: "LaurentApproximation",
-	Key:  "prop_b069f3a9aefcd99",
-	Deps: []registry.EntryLike{ClutchingTriple},
+	Key:  "prop_26fb948aa8db778f",
+	Deps: []registry.EntryLike{
+		ClutchingTriple,
+		torus_fourier.TrigonometricApproximation,
+		product_topology.TubeLemma,
+		complex_topology.CircleCompact,
+		compact.CompactPointwiseSubcover,
+		separation.CompactHausdorffNormal,
+		separation.NormalShrink,
+		real_valued.Urysohn,
+		real_valued.ContinuousRealSum,
+		real_valued.ContinuousRealDiv,
+		real_valued.ContinuousCompactMaximum,
+	},
 	Build: family.Card(Statement{
 		Binders: "∀T:set(set(A)). ∀r:num. ∀g:(A → complex → num → num → complex).",
 		Hypotheses: []string{
@@ -111,20 +124,25 @@ var LaurentApproximation = laurentApproximationThm{family.Add(registry.ProofEntr
 			"        bott_clutching_triple(T, r, g), " +
 			"        bott_clutching_triple(T, r, p))",
 	},
-		"Parameter-dependent trigonometric approximation is uniform on the compact base times "+
-			"the circle. A uniform inverse bound keeps the straight-line interpolation invertible "+
-			"on the circle, and radial extension gives a homotopy with support at zero."),
+		"Use the tube lemma on compact X × S¹ (TubeLemma, CircleCompact) and compactness of X "+
+			"(CompactPointwiseSubcover) to cover X by finitely many open sets U_m with sample points "+
+			"x_m ∈ U_m on which g(x, z) varies by less than ε/2 uniformly over z ∈ S¹. At each sample "+
+			"point x_m, apply torus_fourier.TrigonometricApproximation in one variable to each entry z "+
+			"↦ g(x_m, z, i, j) to obtain a Laurent polynomial p_m(z) within ε/2 on S¹. Build a finite "+
+			"continuous partition of unity {φ_m} subordinate to {U_m} on the compact Hausdorff (hence "+
+			"normal) base X (CompactHausdorffNormal, NormalShrink, Urysohn, ContinuousRealSum, "+
+			"ContinuousRealDiv), and combine them into p(x, z) = ∑ φ_m(x) p_m(z), a bott_laurent_matrix "+
+			"uniformly within ε of g. Choosing ε below the reciprocal of the uniform inverse bound of g "+
+			"(ContinuousCompactMaximum) keeps the straight-line interpolation invertible on S¹, and "+
+			"radial extension (ClutchingTriple) gives a homotopy supported at zero."),
 })}
 
 var ClutchingRepresentation = clutchingRepresentationThm{family.Add(registry.ProofEntry{
 	Name: "ClutchingRepresentation",
-	Key:  "prop_1f0b2b336e03ae7f",
+	Key:  "prop_d97fdc034fefd879",
 	Deps: []registry.EntryLike{projection_bundle.HomotopicPullbacks},
 	Build: family.Card(Statement{
-		Binders: "∀T:set(set(A)). " +
-			"∀a:set(prod(prod(num, prod(A, complex) → num → num → complex), " +
-			"            prod(prod(num, prod(A, complex) → num → num → complex), " +
-			"                prod(A, complex) → num → num → complex))).",
+		Binders: "∀T:set(set(A)). ∀a:set(relative_triple(prod(A, complex))).",
 		Hypotheses: []string{
 			"is_topology(T)",
 			"compact_in(T, ⋃T)",
@@ -141,7 +159,7 @@ var ClutchingRepresentation = clutchingRepresentationThm{family.Add(registry.Pro
 
 var BottHomomorphism = bottHomomorphismThm{family.Add(registry.ProofEntry{
 	Name: "BottHomomorphism",
-	Key:  "prop_3725911113e578c1",
+	Key:  "prop_d7076c5d7eeea8f6",
 	Deps: []registry.EntryLike{CompactInverse, BottTriple, k_compact_support.ExternalAdditive},
 	Build: family.Card(Statement{
 		Binders:    "∀T:set(set(A)).",
@@ -154,7 +172,7 @@ var BottHomomorphism = bottHomomorphismThm{family.Add(registry.ProofEntry{
 
 var BottSurjective = bottSurjectiveThm{family.Add(registry.ProofEntry{
 	Name: "BottSurjective",
-	Key:  "prop_b675642ceeffe99f",
+	Key:  "prop_f9f6c73dbc6eeed",
 	Deps: []registry.EntryLike{ClutchingRepresentation, LaurentClutchingFormula, BottHomomorphism},
 	Build: family.Card(Statement{
 		Binders:    "∀T:set(set(A)).",
@@ -170,7 +188,7 @@ var BottSurjective = bottSurjectiveThm{family.Add(registry.ProofEntry{
 
 var BottInjective = bottInjectiveThm{family.Add(registry.ProofEntry{
 	Name: "BottInjective",
-	Key:  "prop_5b6d912669cd3540",
+	Key:  "prop_d002649a44b940a1",
 	Deps: []registry.EntryLike{InverseBottNormalization, BottHomomorphism},
 	Build: family.Card(Statement{
 		Binders:    "∀T:set(set(A)).",
@@ -184,7 +202,7 @@ var BottInjective = bottInjectiveThm{family.Add(registry.ProofEntry{
 
 var BottPeriodicity = bottPeriodicityThm{family.Add(registry.ProofEntry{
 	Name: "BottPeriodicity",
-	Key:  "prop_1020a3517b202270",
+	Key:  "prop_480fcb01c9c81d8e",
 	Deps: []registry.EntryLike{BottSurjective, BottInjective, BottHomomorphism},
 	Build: family.Card(Statement{
 		Binders:    "∀T:set(set(A)).",
@@ -197,7 +215,7 @@ var BottPeriodicity = bottPeriodicityThm{family.Add(registry.ProofEntry{
 
 var CompanionInsideBundle = companionInsideBundleThm{family.Add(registry.ProofEntry{
 	Name: "CompanionInsideBundle",
-	Key:  "prop_f4298f5fbff3b345",
+	Key:  "prop_2aeb7610ab2c61b1",
 	Deps: []registry.EntryLike{CompanionLinearLoop, InsideProjectionBundle},
 	Build: family.Card(Statement{
 		Binders: "∀T:set(set(A)). ∀r d:num. ∀a:(A → num → num → num → complex).",
@@ -252,19 +270,21 @@ var CompanionLinearLoop = companionLinearLoopThm{family.Add(registry.ProofEntry{
 })}
 
 // InsideProjectionBundle — for a continuous matrix with no eigenvalue on
-// the circle, the orthogonal projection onto the vectors whose iterates
-// tend to zero is a continuous projection bundle.
+// the circle, the orthogonalized Riesz spectral projection onto the
+// generalized eigenspaces inside the circle is a continuous projection bundle.
 var InsideProjectionBundle = insideProjectionBundleThm{family.Add(registry.ProofEntry{
 	Name: "InsideProjectionBundle",
-	Key:  "prop_6d54dea23ec5341d",
+	Key:  "prop_894e569a4dfa7eef",
 	Deps: []registry.EntryLike{
-		complex_topology.ContinuousComplexSum,
+		cauchy_integral.RieszIdempotentCommutes,
+		cauchy_integral.RieszIdempotentContinuous,
+		complex_topology.ContinuousComplexAdd,
 		complex_topology.ContinuousComplexMul,
-		complex_topology.CircleCompact,
-		product_topology.TubeLemma,
-		complex_topology.ContinuousComplexInv,
-		complex_topology.ContinuousComplexProduct,
-		determinant.AdjugateIdentity,
+		continuous.Compose,
+		continuous.Eq,
+		product_topology.PairedContinuousIff,
+		determinant.DeterminantMultiplicative,
+		determinant.DeterminantIdentity,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀T:set(set(A)). ∀r:num. ∀C:(A → num → num → complex).",
@@ -274,20 +294,16 @@ var InsideProjectionBundle = insideProjectionBundleThm{family.Add(registry.Proof
 		},
 		Conclusion: "continuous_projection_bundle(T, bott_inside_projection(T, r, C))",
 	},
-		"With no eigenvalue of C(x) on the circle, the vectors whose iterates tend to zero are the "+
-			"sum of the generalized eigenspaces inside it, the image of the Riesz idempotent "+
-			"(1/2πi)∮(z − C(x))⁻¹ dz; on the others the iterates grow. Near a point of the base the "+
-			"resolvent is invertible uniformly over the compact circle (TubeLemma, CircleCompact), so "+
-			"the idempotent is continuous, and the orthogonal projection onto its image is a "+
-			"continuous expression in it and its adjoint (ContinuousComplexSum, ContinuousComplexMul). "+
-			"A Hermitian idempotent is fixed by its image, so the choice in bott_inside_projection is "+
-			"that projection. With E the idempotent, E + E* − 1 is invertible, its square being 1 + (E "+
-			"− E*)(E − E*)*, and E(E + E* − 1)⁻¹ is the orthogonal projection onto the image of E; the "+
-			"inverses here and of the resolvent are adjugates over nowhere-zero determinants "+
-			"(AdjugateIdentity, ContinuousComplexProduct, ContinuousComplexInv). The splitting into "+
-			"generalized eigenspaces is the Jordan decomposition at each x."),
+		"Restricting the clutching hypothesis bott_clutching(T, r, bott_linear_loop(T, r, C)) to the "+
+			"slice z = 1 (PairedContinuousIff, continuous.Compose, ContinuousComplexAdd, "+
+			"ContinuousComplexMul) shows that each entry x ↦ C(x, i, j) for i, j < r is continuous on T. At "+
+			"each x ∈ ⋃T and |z| = 1, invertibility of z·I_r − C(x) gives det(z·I_r − C(x)) ≠ 0 "+
+			"(DeterminantMultiplicative, DeterminantIdentity). Hence cauchy_integral.RieszIdempotentCommutes "+
+			"makes riesz_orthogonal_projection(r, C(x)) a padded Hermitian idempotent matrix at every x ∈ "+
+			"⋃T, and cauchy_integral.RieszIdempotentContinuous makes its entries continuous on T "+
+			"(continuous.Eq), so bott_inside_projection(T, r, C) is a continuous projection bundle."),
 	Reading: "The continuity of C is part of the hypothesis: the clutching " +
-		"function's entries off the diagonal are −C(x, i, j) on the base times the circle.",
+		"function's entries at z = 1 are δ_{ij} − C(x, i, j) on the base.",
 })}
 
 var PolynomializationExists = polynomializationExistsThm{family.Add(registry.ProofEntry{
@@ -312,7 +328,7 @@ var PolynomializationExists = polynomializationExistsThm{family.Add(registry.Pro
 
 var PolynomializationIndependent = polynomializationIndependentThm{family.Add(registry.ProofEntry{
 	Name: "PolynomializationIndependent",
-	Key:  "prop_13636d32241df0e0",
+	Key:  "prop_e5a1d45334cb7459",
 	Deps: []registry.EntryLike{CompanionInsideBundle},
 	Build: family.Card(Statement{
 		Binders: "∀T:set(set(A)). " +
@@ -329,10 +345,11 @@ var PolynomializationIndependent = polynomializationIndependentThm{family.Add(re
 			"bott_polynomialization(T, r, g, M, e, b, q)",
 		},
 		Conclusion: "k_class(T, " +
-			"    (bott_inside_projection(T, r * d, bott_companion(T, r, d, a)), " +
+			"    mk_virtual(bott_inside_projection(T, r * d, bott_companion(T, r, d, a)), " +
 			"        projection_trivial(T, N * r))) = " +
 			"k_class(T, " +
-			"    (bott_inside_projection(T, r * e, bott_companion(T, r, e, q)), projection_trivial(T, M * r)))",
+			"    mk_virtual(bott_inside_projection(T, r * e, bott_companion(T, r, e, q)), " +
+			"        projection_trivial(T, M * r)))",
 	},
 		"Polynomial continuation allows singular leading coefficients between monic endpoints, by "+
 			"using the finite quotient for roots inside the circle. Multiplying by z adds one trivial "+
@@ -341,7 +358,7 @@ var PolynomializationIndependent = polynomializationIndependentThm{family.Add(re
 
 var ClutchingIndexOnPolynomialization = clutchingIndexOnPolynomializationThm{family.Add(registry.ProofEntry{
 	Name: "ClutchingIndexOnPolynomialization",
-	Key:  "prop_c6de47fdea45caa0",
+	Key:  "prop_ae92dd34e42624f1",
 	Deps: []registry.EntryLike{PolynomializationExists, PolynomializationIndependent},
 	Build: family.Card(Statement{
 		Binders: "∀T:set(set(A)). " +
@@ -358,13 +375,14 @@ var ClutchingIndexOnPolynomialization = clutchingIndexOnPolynomializationThm{fam
 		},
 		Conclusion: "bott_clutching_index(T, r, g) = " +
 			"k_class(T, " +
-			"    (bott_inside_projection(T, r * d, bott_companion(T, r, d, a)), projection_trivial(T, N * r)))",
+			"    mk_virtual(bott_inside_projection(T, r * d, bott_companion(T, r, d, a)), " +
+			"        projection_trivial(T, N * r)))",
 	}, "Existence and polynomialization independence characterize the selected finite virtual bundle."),
 })}
 
 var RelativeClutchingIndex = relativeClutchingIndexThm{family.Add(registry.ProofEntry{
 	Name: "RelativeClutchingIndex",
-	Key:  "prop_7a714388b626c264",
+	Key:  "prop_b830283e3208329e",
 	Deps: []registry.EntryLike{ClutchingIndexOnPolynomialization, k_compact_support.Equivalence},
 	Build: family.Card(Statement{
 		Binders: "∀T:set(set(A)). ∀r s:num. ∀g h:(A → complex → num → num → complex).",
@@ -389,7 +407,7 @@ var RelativeClutchingIndex = relativeClutchingIndexThm{family.Add(registry.Proof
 
 var LaurentClutchingFormula = laurentClutchingFormulaThm{family.Add(registry.ProofEntry{
 	Name: "LaurentClutchingFormula",
-	Key:  "prop_4d23e5c613a473fb",
+	Key:  "prop_67c2857a7bfac489",
 	Deps: []registry.EntryLike{ClutchingIndexOnPolynomialization},
 	Build: family.Card(Statement{
 		Binders: "∀T:set(set(A)). ∀r:num. ∀g:(A → complex → num → num → complex).",
@@ -410,11 +428,10 @@ var LaurentClutchingFormula = laurentClutchingFormulaThm{family.Add(registry.Pro
 
 var InverseBottNormalization = inverseBottNormalizationThm{family.Add(registry.ProofEntry{
 	Name: "InverseBottNormalization",
-	Key:  "prop_fab8efb52ca67a47",
+	Key:  "prop_f3635c99c96a734b",
 	Deps: []registry.EntryLike{RelativeClutchingIndex},
 	Build: family.Card(Statement{
-		Binders: "∀T:set(set(A)). " +
-			"∀a:set(prod(prod(num, A → num → num → complex), prod(num, A → num → num → complex))).",
+		Binders: "∀T:set(set(A)). ∀a:set(virtual_bundle(A)).",
 		Hypotheses: []string{
 			"is_topology(T)",
 			"compact_in(T, ⋃T)",
@@ -430,11 +447,18 @@ var InverseBottNormalization = inverseBottNormalizationThm{family.Add(registry.P
 
 var CompactSupportBott = compactSupportBottThm{family.Add(registry.ProofEntry{
 	Name: "CompactSupportBott",
-	Key:  "prop_38fe05243cf80760",
+	Key:  "prop_6cd935a1573c247",
 	Deps: []registry.EntryLike{
 		BottPeriodicity,
+		compactification.OnePointTopology,
+		compactification.OnePointCompact,
+		compactification.OnePointHausdorffIff,
+		compactification.OnePointOpenEmbedding,
+		compactification.OnePointSpace,
 		k_compact_support.Excision,
 		k_compact_support.OpenExtensionHomomorphism,
+		k_compact_support.HomeomorphismPullbackIsomorphism,
+		k_compact_support.ProperPullback,
 	},
 	Build: family.Card(Statement{
 		Binders:    "∀T:set(set(A)).",
@@ -443,8 +467,12 @@ var CompactSupportBott = compactSupportBottThm{family.Add(registry.ProofEntry{
 			"    kc_group(product_topology(T, complex_topology)), " +
 			"    kc_bott_map(T))",
 	},
-		"Apply compact Bott on the one-point compactification. The split relative sequence for "+
-			"removing the infinity fibre identifies the kernels of restriction to that fibre, "+
-			"before and after product with C; external product commutes with open extension and "+
-			"restriction. This special comparison concerns compact support and does not redefine Kc."),
+		"Apply compact BottPeriodicity to one_point_compactification(T), which is a compact "+
+			"Hausdorff space by OnePointTopology, OnePointCompact and OnePointHausdorffIff, with T "+
+			"embedded as the open complement of none (OnePointOpenEmbedding, OnePointSpace). The split "+
+			"relative sequence for removing the point at infinity (Excision, "+
+			"OpenExtensionHomomorphism, HomeomorphismPullbackIsomorphism, ProperPullback) identifies "+
+			"kc_group(T) and kc_group(T × ℂ) with the kernels of restriction to {none} and {none} × ℂ; "+
+			"external product with bott_class commutes with open extension and restriction, so compact "+
+			"BottPeriodicity on the compactification restricts to an isomorphism on kc_group(T)."),
 })}

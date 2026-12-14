@@ -74,7 +74,6 @@ var GaussianKernel = gaussianKernelThm{family.Add(registry.ProofEntry{
 	Key:  "prop_54d812e563ab13b1",
 	Deps: []registry.EntryLike{
 		SequenceSquare,
-		exterior_basis.MaskEmpty,
 	},
 	Build: family.Card(Statement{
 		Binders:    "∀n:num. ∀u:(prod(num → num, num) → complex).",
@@ -95,7 +94,6 @@ var NoOddCokernel = noOddCokernelThm{family.Add(registry.ProofEntry{
 		sequence_hilbert.NormSquaredFiniteSup,
 		exterior_basis.MaskInsert,
 		exterior_basis.MaskDelete,
-		exterior_basis.MaskEmpty,
 	},
 	Build: family.Card(
 		"∀n:num. "+
@@ -237,42 +235,15 @@ var GaussianPoincare = gaussianPoincareThm{family.Add(registry.ProofEntry{
 			"gives the subtracted squared mean; all displayed nonconstant integrands have compact support."),
 })}
 
-var ExteriorOrthogonal = exteriorOrthogonalThm{family.Add(registry.ProofEntry{
-	Name: "ExteriorOrthogonal",
-	Key:  "prop_6b1591513e53b3b0",
-	Reading: "Only b < 2ⁿ is asked: for c ≥ 2ⁿ every entry in column c is 0 and b ≠ c. Without it, " +
-		"b = c ≥ 2ⁿ gives the sum 0 against 1. At n = 0 the sum is the empty determinant squared, 1.",
-	Deps: []registry.EntryLike{
-		exterior_basis.ExteriorPowerProduct,
-		exterior_basis.ExteriorPowerTranspose,
-		exterior_basis.ExteriorPowerIdentity,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀n:num. ∀O:(num → num → real). ∀b c:num.",
-		Hypotheses: []string{
-			"bott_orthogonal_matrix(n, O)",
-			"b < nat_pow(2, n)",
-		},
-		Conclusion: "real_sum({a:num | a < nat_pow(2, n)}, " +
-			"    λa:num. exterior_power(real_ring, n, O, a, b) * exterior_power(real_ring, n, O, a, c)) = " +
-			"COND(b = c, &1, &0)",
-	},
-		"bott_orthogonal_matrix says O is zero off n × n and OᵀO is the identity there, so "+
-			"matrix_product(real_ring, n, transpose(O), O) = matrix_identity(real_ring, n). The "+
-			"exterior power of the transpose is the transpose (exterior_basis.ExteriorPowerTranspose), "+
-			"of a product the product (ExteriorPowerProduct), of the identity the identity "+
-			"(ExteriorPowerIdentity); the (b, c) entry of Λ(O)ᵀΛ(O) = I is the stated sum."),
-})}
-
 var OrthogonalCovariance = orthogonalCovarianceThm{family.Add(registry.ProofEntry{
 	Name: "OrthogonalCovariance",
-	Key:  "prop_d06d421c62e4d314",
+	Key:  "prop_c3c298055fb6e0ca",
 	Deps: []registry.EntryLike{
 		vec_smooth.PartialDerivativeChain,
 		vec_smooth.SmoothCompose,
 		determinant.MatrixInverse,
 		determinant.DeterminantMultiplicative,
-		ExteriorOrthogonal,
+		exterior_basis.ExteriorOrthogonal,
 		SchwartzAlgebra,
 		SchwartzDerivativeCoordinate,
 		exterior_basis.SignToggle,
@@ -281,7 +252,7 @@ var OrthogonalCovariance = orthogonalCovarianceThm{family.Add(registry.ProofEntr
 	},
 	Build: family.Card(Statement{
 		Binders:    "∀n:num. ∀O:(num → num → real). ∀f:((num → real) → num → complex).",
-		Hypotheses: []string{"bott_orthogonal_matrix(n, O)", "bott_schwartz_form(n, f)"},
+		Hypotheses: []string{"orthogonal_matrix(real_ring, n, O)", "bott_schwartz_form(n, f)"},
 		Conclusion: "bott_schwartz_form(n, bott_rotate_form(n, O, f)) ∧ " +
 			"bott_physical_operator(n, bott_rotate_form(n, O, f)) = " +
 			"bott_rotate_form(n, O, bott_physical_operator(n, f))",
@@ -293,7 +264,7 @@ var OrthogonalCovariance = orthogonalCovarianceThm{family.Add(registry.ProofEntr
 
 var RotationIntertwining = rotationIntertwiningThm{family.Add(registry.ProofEntry{
 	Name: "RotationIntertwining",
-	Key:  "prop_20702c544e2e1a4e",
+	Key:  "prop_2949d54ffdd5993d",
 	Reading: "The rotation operator is chosen by ε against boundedness " +
 		"on the unweighted sequence space and this intertwining; for an " +
 		"orthogonal frame change the card is the existence the choice needs.",
@@ -304,14 +275,14 @@ var RotationIntertwining = rotationIntertwiningThm{family.Add(registry.ProofEntr
 		bounded_operator.BoundedExtension,
 		sequence_hilbert.FiniteSupportDense,
 		sequence_hilbert.WeightedHilbert,
-		ExteriorOrthogonal,
+		exterior_basis.ExteriorOrthogonal,
 		SchwartzRapid,
 		SchwartzAlgebra,
 		vec_integral.IntegralLinearChange,
 	},
 	Build: family.Card(Statement{
 		Binders:    "∀n:num. ∀O:(num → num → real).",
-		Hypotheses: []string{"bott_orthogonal_matrix(n, O)"},
+		Hypotheses: []string{"orthogonal_matrix(real_ring, n, O)"},
 		Conclusion: "bounded_operator( " +
 			"    weighted_sequence_module(bott_indices(n), λz:prod(num → num, num). &1), " +
 			"    hilbert_norm(weighted_sequence_inner(bott_indices(n), λz:prod(num → num, num). &1)), " +
@@ -332,7 +303,7 @@ var RotationIntertwining = rotationIntertwiningThm{family.Add(registry.ProofEntr
 
 var OrthogonalDomain = orthogonalDomainThm{family.Add(registry.ProofEntry{
 	Name: "OrthogonalDomain",
-	Key:  "prop_78e7ddf355a086c6",
+	Key:  "prop_65cc07666ae843d6",
 	Deps: []registry.EntryLike{
 		OrthogonalCovariance,
 		HermiteIntertwining,
@@ -342,13 +313,13 @@ var OrthogonalDomain = orthogonalDomainThm{family.Add(registry.ProofEntry{
 		SequenceHilbert,
 		sequence_hilbert.FiniteSupportDense,
 		bounded_operator.OperatorNormBound,
-		ExteriorOrthogonal,
+		exterior_basis.ExteriorOrthogonal,
 		vec_integral.IntegralLinearChange,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀n e:num. ∀O:(num → num → real). ∀graph:bool. ∀u v:(prod(num → num, num) → complex).",
 		Hypotheses: []string{
-			"bott_orthogonal_matrix(n, O)",
+			"orthogonal_matrix(real_ring, n, O)",
 			"u ∈ (bott_sequence_module(n, e, graph)).carrier",
 			"v ∈ (bott_sequence_module(n, e, graph)).carrier",
 		},
@@ -369,7 +340,7 @@ var OrthogonalOperatorCommutes = orthogonalOperatorCommutesThm{family.Add(regist
 	Reading: "The orthogonal action is compared on the graph domain. " +
 		"This statement asserts no operator-norm continuity of the rotation " +
 		"representation on the full infinite-dimensional Hilbert space.",
-	Key: "prop_512fc54b0f8e0e08",
+	Key: "prop_b8c206980bce0fbe",
 	Deps: []registry.EntryLike{
 		OrthogonalDomain,
 		OrthogonalCovariance,
@@ -383,7 +354,7 @@ var OrthogonalOperatorCommutes = orthogonalOperatorCommutesThm{family.Add(regist
 	Build: family.Card(Statement{
 		Binders: "∀n e:num. ∀O:(num → num → real). ∀u:(prod(num → num, num) → complex).",
 		Hypotheses: []string{
-			"bott_orthogonal_matrix(n, O)",
+			"orthogonal_matrix(real_ring, n, O)",
 			"u ∈ (bott_sequence_module(n, e, True)).carrier",
 		},
 		Conclusion: "bott_sequence_operator(n, bott_rotation_operator(n, O, u)) = " +
@@ -395,19 +366,18 @@ var OrthogonalOperatorCommutes = orthogonalOperatorCommutesThm{family.Add(regist
 
 var GroundFrameIndependent = groundFrameIndependentThm{family.Add(registry.ProofEntry{
 	Name: "GroundFrameIndependent",
-	Key:  "prop_1ef0b4208e2b4ea5",
+	Key:  "prop_df4367c6e142575b",
 	Deps: []registry.EntryLike{
 		OrthogonalDomain,
 		HermiteParseval,
 		RotationIntertwining,
 		determinant.MatrixInverse,
 		HermiteSchwartz,
-		exterior_basis.MaskEmpty,
 		hermite_function.HermiteOrthonormal,
 	},
 	Build: family.Card(Statement{
 		Binders:    "∀n:num. ∀O:(num → num → real).",
-		Hypotheses: []string{"bott_orthogonal_matrix(n, O)"},
+		Hypotheses: []string{"orthogonal_matrix(real_ring, n, O)"},
 		Conclusion: "bott_rotation_operator(n, O, bott_ground_sequence(n)) = bott_ground_sequence(n)",
 	},
 		"The Gaussian is radial and its exterior factor has degree "+

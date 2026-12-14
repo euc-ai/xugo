@@ -134,7 +134,7 @@ var groundDef = groundDefThm{family.Define(registry.DefEntry{
 
 var schwartzDef = schwartzDefThm{family.Define(registry.DefEntry{
 	Name:  "schwartzDef",
-	Key:   "prop_13cfa88287c34c0e",
+	Key:   "prop_eae311100ff40e3f",
 	Const: "bott_schwartz",
 	Type:  "num → ((num → real) → complex) → bool",
 	Equations: []string{
@@ -150,8 +150,9 @@ var schwartzDef = schwartzDefThm{family.Define(registry.DefEntry{
 			"            ∀x:(num → real). " +
 			"                vec⟨n⟩(&0, x) ⇒ " +
 			"                real_pow(&1 + real_sum({i:num | i < n}, λi:num. real_pow(x(i), 2)), p) * " +
-			"                (real_pow(ps_derivative_word(r, j, λy:(num → real). re(f(y)), x), 2) + " +
-			"                    real_pow(ps_derivative_word(r, j, λy:(num → real). im(f(y)), x), 2)) ≤ " +
+			"                (real_pow(ordered_partial_derivative(λy:(num → real). re(f(y)), r, j, x), 2) + " +
+			"                    real_pow(ordered_partial_derivative(λy:(num → real). im(f(y)), r, j, x), " +
+			"                        2)) ≤ " +
 			"                C)",
 	},
 })}
@@ -235,21 +236,6 @@ var rapidDef = rapidDefThm{family.Define(registry.DefEntry{
 			"        &0 ≤ C ∧ " +
 			"        ∀z:prod(num → num, num). " +
 			"            z ∈ bott_indices(n) ⇒ real_pow(&1 + bott_energy(n, z), p) * real_pow(|u(z)|, 2) ≤ C)",
-	},
-})}
-
-var orthogonalDef = orthogonalDefThm{family.Define(registry.DefEntry{
-	Name:  "orthogonalDef",
-	Key:   "prop_e2ff93a855f87450",
-	Const: "bott_orthogonal_matrix",
-	Type:  "num → (num → num → real) → bool",
-	Equations: []string{
-		"∀n:num. ∀O:(num → num → real). " +
-			"    bott_orthogonal_matrix(n, O) ⇔ " +
-			"    (∀i j:num. n ≤ i ∨ n ≤ j ⇒ O(i, j) = &0) ∧ " +
-			"    (∀i j:num. " +
-			"        i < n ∧ j < n ⇒ " +
-			"        real_sum({k:num | k < n}, λk:num. O(k, i) * O(k, j)) = COND(i = j, &1, &0))",
 	},
 })}
 

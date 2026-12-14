@@ -69,18 +69,7 @@
 // field, smooth when 2 ≠ 0 and 4a³ + 27b² ≠ 0, its rational points,
 // genus one, the lines through its points, and its points as a group
 // through Pic⁰.
-// - closed_point — arbitrary closed points of a Weierstrass curve, their
-// residue degrees, the invertibility of their ideals, and the coordinate
-// count of rational points; the charts are normal, the datum is a smooth
-// finite curve, and its closed points, degrees and Frobenius counts are
-// that curve's.
 // - curve_valuation — pole spaces at the origin.
-// - zeta_recurrence — the trace and Lucas sequences of the elliptic zeta
-// numerator.
-// - quadratic_twist — coefficient twisting and affine solution pairing.
-// - elliptic_hasse_weil — the Hasse–Weil bound read at an elliptic curve:
-// the elliptic Riemann hypothesis for every extension degree, and Hasse's
-// theorem at degree one.
 // - biaffine_deformation — the deformations of a curve held by two
 // charts: two chart extensions glued by an isomorphism of their
 // localizations on the overlap, the classification of those extensions
@@ -91,15 +80,11 @@
 // closure of its constants: the finite levels, the Frobenius, the classes
 // of degree zero as a group on which the Frobenius acts, the classes it
 // fixes, closed points and divisors.
-// - kummer_pair — invertible pairs with a trivialization of their n-th
-// power, the group of their classes, and its comparison with the
-// n-torsion of the classes of degree zero.
 // - numerator_companion — the companion matrix of the numerator of the
 // zeta function: its traces count points, and the determinants of its
 // powers are the class numbers over the extensions of the constants.
 // - curve_tate_module — the Tate module of the classes of degree zero of
-// the geometric curve: its rank by counting, divisibility, the Kummer
-// classes as its finite levels, and the Frobenius on it.
+// the geometric curve: its rank by counting, and their divisibility.
 // - etale/field_etale_site — the site of the finite separable extensions
 // of a field inside an algebraically closed one; a Galois cover computes
 // the cohomology of its group.
@@ -129,9 +114,8 @@
 // unity, rational functions and divisors on that site, the divisor and
 // Kummer sequences, and the Frobenius transporting each sheaf.
 // - etale/curve/curve_etale_first_cohomology — their first cohomology:
-// Hilbert 90 for the rational functions, the units' as the classes of
-// invertible pairs, the roots of unity's through Kummer classes, and its
-// ℓ-adic limit the Tate module of the classes of degree zero.
+// Hilbert 90 for the rational functions, and the units' as the classes of
+// invertible pairs.
 // - etale/curve/curve_etale_cohomology — the étale cohomology of the
 // curve in every degree with coefficients the roots of unity: ranks 1,
 // 2g, 1, with the first cohomology the Tate module of the classes of
@@ -144,7 +128,6 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/biaffine_rational_point"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/biaffine_scheme"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/closed_divisor"
-	_ "github.com/euc-ai/xugo/library/proofs/scheme/closed_point"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/constant_twist"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/cover_deformation"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/curve_constant_extension"
@@ -157,7 +140,6 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/curve_zeta"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/divisor_lattice_correspondence"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/elliptic_curve"
-	_ "github.com/euc-ai/xugo/library/proofs/scheme/elliptic_hasse_weil"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_automorphism"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_basis"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_cohomology"
@@ -174,7 +156,6 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/gamma_spec"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/geometric_curve"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/invertible_lattice_pair"
-	_ "github.com/euc-ai/xugo/library/proofs/scheme/kummer_pair"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/lattice_pair"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/lattice_pair_map"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/lattice_pair_sequence"
@@ -194,7 +175,6 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/projective_presentation"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/projective_sections"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/projective_transfer"
-	_ "github.com/euc-ai/xugo/library/proofs/scheme/quadratic_twist"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/rational_point_bound"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/regular_point"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/scheme"
@@ -206,5 +186,4 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/twist_quotient_bound"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/twisted_count"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/weil_curve"
-	_ "github.com/euc-ai/xugo/library/proofs/scheme/zeta_recurrence"
 )

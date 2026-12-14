@@ -77,6 +77,168 @@ var RectangleOpen = rectangleOpenThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// SubtopologyRectangle — the subspace of a product on a rectangle u × v is
+// the product of the subspace on u and the subspace on v. A set open in the
+// subspace is W cut to u × v for an open W of the product; about each of its
+// points W holds an open rectangle r × s, whose cut (r ∩ u) × (s ∩ v) is a
+// rectangle of the two subspaces inside the set. Conversely a set x open in
+// the product of the subspaces is the cut to u × v of the union W of the open
+// rectangles whose cut lies in x, and W is open in the product.
+var SubtopologyRectangle = subtopologyRectangleThm{family.Add(registry.ProofEntry{
+	Name: "SubtopologyRectangle",
+	Key:  "prop_1ac7ca08d4fd425c",
+	Build: family.Theorem(
+		"∀T:set(set(A)). ∀S:set(set(B)). ∀u:set(A). ∀v:set(B). "+
+			"    subtopology(product_topology(T, S), set_cross(u, v)) = "+
+			"    product_topology(subtopology(T, u), subtopology(S, v))",
+		func(a *Argument, T *Expr[Set[Set[A]]], S *Expr[Set[Set[B]]], u *Expr[Set[A]], v *Expr[Set[B]]) {
+			a.Show(
+				"a set of pairs is open in the one exactly when it is open in the other",
+				Simp(Fwd(set_basic.Extension)),
+				Derive(func(b *Argument) {
+					b.FixAs[Set[Prod[A, B]]]("x")
+					b.Iff()
+
+					b.Forward(
+						"an open set of the product cut to u × v is open in the product of the subspaces",
+						func(c *Argument, inSubspace Fact) {
+							_, trace := c.ObtainAs[Set[Prod[A, B]]](
+								"x is an open set W of the product cut to u × v",
+								"∃W:set(prod(A, B)). x = W ∩ set_cross(u, v) ∧ W ∈ product_topology(T, S)",
+								By(inSubspace, topological_space.OpenInSubtopology),
+								Named("W"))
+							cut := c.Conjuncts(
+								trace,
+								"x is W cut to u × v",
+								"W is open in the product")
+							c.Show(
+								"W cut to u × v holds, about each of its points, the cut of an open rectangle inside W",
+								cut[0].Rw(),
+								Simp(Fwd(ProductOpenIff)),
+								Derive(func(d *Argument) {
+									d.FixAs[Prod[A, B]]("p")
+									inCut := d.Assume()
+									r, s, box := d.Obtain2As[Set[A], Set[B]](
+										"p lies in the open set W, so in an open rectangle r × s inside W",
+										"∃r:set(A). ∃s:set(B). r ∈ T ∧ s ∈ S ∧ p ∈ set_cross(r, s) ∧ set_cross(r, s) ⊆ W",
+										By(cut[1], inCut, ProductOpenIff, set_basic.InInter),
+										Named("r", "s"))
+									sides := d.Conjuncts(
+										box,
+										"r is open in T",
+										"s is open in S",
+										"p lies in r × s",
+										"r × s lies in W")
+									d.Take(d.TermAs[Set[A]]("r ∩ u"))
+									d.Take(d.TermAs[Set[B]]("s ∩ v"))
+									d.Show(
+										"(r ∩ u) × (s ∩ v) is a rectangle of the subspaces about p inside W cut to u × v",
+										SplitConjAll(
+											Case(
+												"r ∩ u is open in the subspace on u",
+												By(sides[0], topological_space.TraceOpen)),
+											Case(
+												"s ∩ v is open in the subspace on v",
+												By(sides[1], topological_space.TraceOpen)),
+											Case(
+												"p lies in r × s and in u × v",
+												BySets(inCut, sides[2], set_product.CrossInter.At(r, u, s, v))),
+											Case(
+												"r × s cut to u × v lies in W cut to u × v",
+												Simp(Fwd(set_product.CrossInter)),
+												BySets(sides[3]))))
+								}))
+						})
+
+					b.Backward(
+						"a set open in the product of the subspaces is an open set of the product cut to u × v",
+						func(c *Argument, inProduct Fact) {
+							_, wDef := c.LetAs[Set[Prod[A, B]]](
+								"W",
+								"{p:prod(A, B) | "+
+									"    ∃r:set(A). ∃s:set(B). r ∈ T ∧ s ∈ S ∧ p ∈ set_cross(r, s) ∧ set_cross(r ∩ u, s ∩ v) ⊆ x}")
+							inW := c.Have(
+								"a pair lies in W when an open rectangle about it has its cut inside x",
+								"∀p:prod(A, B). "+
+									"    p ∈ W ⇔ "+
+									"    ∃r:set(A). ∃s:set(B). r ∈ T ∧ s ∈ S ∧ p ∈ set_cross(r, s) ∧ set_cross(r ∩ u, s ∩ v) ⊆ x",
+								BySets(wDef))
+							wOpen := c.Have(
+								"W is open in the product: with a point it holds the rectangle that put the point there",
+								"W ∈ product_topology(T, S)",
+								Simp(Fwd(ProductOpenIff)),
+								By(inW, set_basic.SubsetDef))
+							inside := c.Have(
+								"each point of x lies in W and in u × v",
+								"∀p:prod(A, B). p ∈ x ⇒ p ∈ W ∧ p ∈ set_cross(u, v)",
+								Derive(func(d *Argument) {
+									p := d.FixAs[Prod[A, B]]("p")
+									inX := d.Assume()
+									_, _, box := d.Obtain2As[Set[A], Set[B]](
+										"x holds a rectangle r₁ × s₁ of the subspaces about p",
+										"∃r₁:set(A). ∃s₁:set(B). "+
+											"    r₁ ∈ subtopology(T, u) ∧ "+
+											"    s₁ ∈ subtopology(S, v) ∧ "+
+											"    p ∈ set_cross(r₁, s₁) ∧ "+
+											"    set_cross(r₁, s₁) ⊆ x",
+										By(inProduct, inX, ProductOpenIff),
+										Named("r₁", "s₁"))
+									sides := d.Conjuncts(
+										box,
+										"r₁ is open in the subspace on u",
+										"s₁ is open in the subspace on v",
+										"p lies in r₁ × s₁",
+										"r₁ × s₁ lies in x")
+									r, traceR := d.ObtainAs[Set[A]](
+										"r₁ is an open set r of T cut to u",
+										"∃r:set(A). r₁ = r ∩ u ∧ r ∈ T",
+										By(sides[0], topological_space.OpenInSubtopology),
+										Named("r"))
+									s, traceS := d.ObtainAs[Set[B]](
+										"s₁ is an open set s of S cut to v",
+										"∃s:set(B). s₁ = s ∩ v ∧ s ∈ S",
+										By(sides[1], topological_space.OpenInSubtopology),
+										Named("s"))
+									d.Show(
+										"p lies in r × s, whose cut r₁ × s₁ lies in x, so p lies in W; and r₁ × s₁ lies in u × v",
+										By(
+											Normalized,
+											inW.At(p),
+											traceR,
+											traceS,
+											sides[2],
+											sides[3],
+											set_product.CrossInter.At(r, u, s, v),
+											set_basic.InInter))
+								}))
+							within := c.Have(
+								"each point of W in u × v lies in x",
+								"∀p:prod(A, B). p ∈ W ∧ p ∈ set_cross(u, v) ⇒ p ∈ x",
+								Derive(func(d *Argument) {
+									p := d.FixAs[Prod[A, B]]("p")
+									inWCut := d.Assume()
+									r, s, box := d.Obtain2As[Set[A], Set[B]](
+										"p lies in an open rectangle r × s whose cut lies in x",
+										"∃r:set(A). ∃s:set(B). r ∈ T ∧ s ∈ S ∧ p ∈ set_cross(r, s) ∧ set_cross(r ∩ u, s ∩ v) ⊆ x",
+										By(inW.At(p), inWCut),
+										Named("r", "s"))
+									d.Show(
+										"p lies in u × v as well, so in the cut of r × s, inside x",
+										BySets(inWCut, box, set_product.CrossInter.At(r, u, s, v)))
+								}))
+							trace := c.Have(
+								"so x is W cut to u × v",
+								"x = W ∩ set_cross(u, v)",
+								BySets(inside, within))
+							c.Show(
+								"and W is open in the product, so x is open in the subspace on u × v",
+								trace.Rw(),
+								By(wOpen, topological_space.TraceOpen))
+						})
+				}))
+		}),
+})}
+
 // ProductSpace — the points of the product are the pairs of points.
 var ProductSpace = productSpaceThm{family.Add(registry.ProofEntry{
 	Name: "ProductSpace",

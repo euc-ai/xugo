@@ -42,7 +42,6 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/curve_tate_module"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_objects"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/geometric_curve"
-	_ "github.com/euc-ai/xugo/library/proofs/scheme/kummer_pair"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/regular_point"
 	"github.com/euc-ai/xugo/library/registry"
 )

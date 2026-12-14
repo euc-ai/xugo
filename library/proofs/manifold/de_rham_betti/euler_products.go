@@ -15,7 +15,7 @@ import (
 
 var CompactProductBetti = compactProductBettiThm{family.Add(registry.ProofEntry{
 	Name: "CompactProductBetti",
-	Key:  "prop_aadabaae3327fdec",
+	Key:  "prop_a3a8548367819ed7",
 	Reading: "The sum uses only p≤k, so natural subtraction is never used for a negative " +
 		"degree. Terms above either factor dimension vanish. Empty factors give zero in " +
 		"every degree, and neither factor needs an orientation. Degree tags distinguish the " +
@@ -35,24 +35,15 @@ var CompactProductBetti = compactProductBettiThm{family.Add(registry.ProofEntry{
 		nat_sum.NatSumDef,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n m:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀S:set(set(B)). " +
-			"∀ℬ:set(prod(set(B), B → num → real)). " +
-			"∀k:num.",
+		Binders: "∀M:smooth_manifold_on(A). ∀N:smooth_manifold_on(B). ∀k:num.",
 		Hypotheses: []string{
-			"smooth_manifold⟨n⟩(T, 𝒜)",
-			"smooth_manifold⟨m⟩(S, ℬ)",
-			"compact_in(T, ⋃T)",
-			"compact_in(S, ⋃S)",
+			"compact_in(M.topology, ⋃M.topology)",
+			"compact_in(N.topology, ⋃N.topology)",
 		},
 		Conclusion: "finite_dimensional(real_ring, " +
-			"    de_rham_cohomology_module⟨n + m⟩(product_topology(T, S), " +
-			"        smooth_product_atlas⟨n, m⟩(𝒜, ℬ), " +
-			"        k)) ∧ " +
-			"de_rham_betti⟨n + m⟩(product_topology(T, S), smooth_product_atlas⟨n, m⟩(𝒜, ℬ), k) = " +
-			"nat_sum({p:num | p ≤ k}, λp:num. de_rham_betti⟨n⟩(T, 𝒜, p) * de_rham_betti⟨m⟩(S, ℬ, k - p))",
+			"    de_rham_cohomology_module(product_manifold(M, N), k)) ∧ " +
+			"de_rham_betti(product_manifold(M, N), k) = " +
+			"nat_sum({p:num | p ≤ k}, λp:num. de_rham_betti(M, p) * de_rham_betti(N, k - p))",
 	},
 		"Choose the finite homogeneous basis of the second factor and finite bases of the first "+
 			"factor in every needed degree. Put each first-factor basis vector in one active "+
@@ -63,7 +54,7 @@ var CompactProductBetti = compactProductBettiThm{family.Add(registry.ProofEntry{
 
 var EulerCompactProduct = eulerCompactProductThm{family.Add(registry.ProofEntry{
 	Name: "EulerCompactProduct",
-	Key:  "prop_c08378267e9d07bb",
+	Key:  "prop_5acf68bbfcaee820",
 	Reading: "Both factors are compact smooth manifolds, possibly empty, " +
 		"disconnected or nonorientable. This is multiplication of ordinary de Rham " +
 		"Euler characteristics and does not use integration or product orientations.",
@@ -77,21 +68,14 @@ var EulerCompactProduct = eulerCompactProductThm{family.Add(registry.ProofEntry{
 		real_sum.ScalarRight,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n m:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀S:set(set(B)). " +
-			"∀ℬ:set(prod(set(B), B → num → real)).",
+		Binders: "∀M:smooth_manifold_on(A). ∀N:smooth_manifold_on(B).",
 		Hypotheses: []string{
-			"smooth_manifold⟨n⟩(T, 𝒜)",
-			"smooth_manifold⟨m⟩(S, ℬ)",
-			"compact_in(T, ⋃T)",
-			"compact_in(S, ⋃S)",
+			"compact_in(M.topology, ⋃M.topology)",
+			"compact_in(N.topology, ⋃N.topology)",
 		},
-		Conclusion: "de_rham_euler⟨n + m⟩(product_topology(T, S), smooth_product_atlas⟨n, m⟩(𝒜, ℬ)) = " +
-			"de_rham_euler⟨n⟩(T, 𝒜) * de_rham_euler⟨m⟩(S, ℬ)",
+		Conclusion: "de_rham_euler(product_manifold(M, N)) = de_rham_euler(M) * de_rham_euler(N)",
 	},
 		"Insert CompactProductBetti into the Euler sum and coerce the finite natural sums to real "+
-			"sums. Reindex by p+q=k; all terms outside 0≤p≤n and 0≤q≤m vanish. The sign of p+q is the "+
-			"product of the two signs, so the finite double sum factors into the two Euler sums."),
+			"sums. Reindex by p+q=k; all terms outside 0≤p≤M.dim and 0≤q≤N.dim vanish. The sign of p+q "+
+			"is the product of the two signs, so the finite double sum factors into the two Euler sums."),
 })}

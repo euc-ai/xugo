@@ -679,73 +679,65 @@ var SecondChartRegular = secondChartRegularThm{family.Add(registry.ProofEntry{
 // and t − φ(t) generates the ideal of the local ring.
 var PlaneRegularPointsFromBezout = planeRegularPointsFromBezoutThm{family.Add(registry.ProofEntry{
 	Name: "PlaneRegularPointsFromBezout",
-	Key:  "prop_889afaac0810388b",
+	Key:  "prop_a87508ea06b6956f",
 	Build: family.Theorem(Statement{
-		Abbrev: Abbrev{
-			{Name: "point", Text: "{x:A | x ∈ «pmExtendedChart0» ∧ phi(x) = M.zero}"},
-			{Name: "spanned", Text: "ideal_span(restrict_ring(field_ring(M), «pmExtendedOverlap»), «point»)"},
-			{Name: "pair", Text: "(«point», «pmExtendedChart1» ∩ «spanned»)"},
-			{Name: "planeChart", Text: "polynomial_image(field_ring(M), " +
-				"    polynomial_image(field_ring(M), l, t), " +
-				"    z)"},
-			{Name: "overlapRing", Text: "restrict_ring(field_ring(«pmExtendedField»), «pmExtendedOverlap»)"},
-			{Name: "kernel", Text: "λφ:(A → A). ring_kernel(«overlapRing».zero, «pmExtendedChart0», φ)"},
-			{Name: "regularPoint", Text: "λφ:(A → A). " +
-				"    («kernel»(φ), «pmExtendedChart1» ∩ ideal_span(«overlapRing», «kernel»(φ)))"},
-		},
-		Binders: "∀M:field_on(A). " +
-			"∀K k:set(A). " +
-			"∀t z:A. " +
-			"∀F:(num → A). " +
-			"∀b:num. " +
-			"∀l:set(A). " +
-			"∀a U V:(num → A). " +
-			"∀phi:(A → A).",
+		Binders: "∀P:integral_plane_model(A). ∀l:set(A). ∀a U V:(num → A). ∀phi:(A → A).",
 		Hypotheses: []string{
-			"subfield(M, K)",
-			"integral_plane_model(restrict_field(M, K), k, t, z, F, b)",
-			"subfield(M, l)",
-			"k ⊆ l",
-			"finite_extension(M, k, l)",
-			"plane_good_certificate(«pmRing», k, t, F, a, U, V)",
+			"subfield(P.ambient, l)",
+			"P.constants ⊆ l",
+			"finite_extension(P.ambient, P.constants, l)",
+			"plane_good_certificate(«pmRing», P.constants, P.parameter, P.equation, a, U, V)",
 			"phi ∈ " +
-				"algebra_points(restrict_ring(field_ring(M), «pmExtendedChart0»), " +
-				"    restrict_ring(field_ring(M), l), " +
+				"algebra_points(restrict_ring(field_ring(P.ambient), «pmExtendedChart0»), " +
+				"    restrict_ring(field_ring(P.ambient), l), " +
 				"    l, " +
 				"    λx:A. x)",
-			"phi(polynomial_eval(a, t)) ≠ M.zero",
+			"phi(polynomial_eval(a, P.parameter)) ≠ P.ambient.zero",
 		},
-		Conclusion: "biaffine_regular_point(restrict_ring(field_ring(M), constant_composite(M, K, l)), " +
+		Conclusion: "biaffine_regular_point( " +
+			"    restrict_ring(field_ring(P.ambient), constant_composite(P.ambient, P.functions, l)), " +
 			"    l, " +
 			"    «pmExtendedChart0», " +
 			"    «pmExtendedChart1», " +
 			"    «pmExtendedOverlap», " +
 			"    «pair») ∧ " +
-			"regular_point_order(restrict_ring(field_ring(M), constant_composite(M, K, l)), " +
+			"regular_point_order( " +
+			"    restrict_ring(field_ring(P.ambient), constant_composite(P.ambient, P.functions, l)), " +
 			"    «pmExtendedChart0», " +
 			"    «pmExtendedChart1», " +
 			"    «pair», " +
-			"    t - phi(t)) = " +
+			"    P.parameter - phi(P.parameter)) = " +
 			"1",
+		Abbrev: Abbrev{
+			{Name: "point", Text: "{x:A | x ∈ «pmExtendedChart0» ∧ phi(x) = P.ambient.zero}"},
+			{Name: "spanned", Text: "ideal_span(restrict_ring(field_ring(P.ambient), «pmExtendedOverlap»), " +
+				"    «point»)"},
+			{Name: "pair", Text: "(«point», «pmExtendedChart1» ∩ «spanned»)"},
+			{Name: "planeChart", Text: "polynomial_image(field_ring(P.ambient), " +
+				"    polynomial_image(field_ring(P.ambient), l, P.parameter), " +
+				"    P.generator)"},
+			{Name: "overlapRing", Text: "restrict_ring(field_ring(«pmExtendedField»), «pmExtendedOverlap»)"},
+			{Name: "kernel", Text: "λφ:(A → A). ring_kernel(«overlapRing».zero, «pmExtendedChart0», φ)"},
+			{Name: "regularPoint", Text: "λφ:(A → A). " +
+				"    («kernel»(φ), «pmExtendedChart1» ∩ ideal_span(«overlapRing», «kernel»(φ)))"},
+		},
 	},
 		func(
 			arg *Argument,
-			M field.FieldFact[on.M],
-			K, k *Expr[Set[A]],
-			t, z *Expr[A],
-			F *Arrow[Nat, A],
-			b *Expr[Nat],
+			model Fact,
 			l *Expr[Set[A]],
 			a, U, V *Arrow[Nat, A],
 			phi *Arrow[A, A],
-			subfieldK, model, lSubfield, kInL, finiteExtension, certificate, isPoint, valueSurvives Fact,
+			lSubfield, kInL, finiteExtension, certificate, isPoint, valueSurvives Fact,
 		) {
-			m := arg.TermAs[FieldOps[A]]("M")
-			fieldRing := arg.TermAs[RingOps[A]]("field_ring(M)")
-			zero := arg.TermAs[A]("M.zero")
+			P := ReadPlaneModel(arg, model)
+			subfieldK := PlaneModelFunctionsSubfield.Read(model).AsFact()
+			m := arg.TermAs[FieldOps[A]]("P.ambient")
+			fieldRing := arg.TermAs[RingOps[A]]("field_ring(P.ambient)")
+			zero := arg.TermAs[A]("P.ambient.zero")
 			extendedField := arg.TermAs[FieldOps[A]]("«pmExtendedField»")
 			compositeRing := arg.TermAs[RingOps[A]]("field_ring(«pmExtendedField»)")
-			composite := arg.TermAs[Set[A]]("constant_composite(M, K, l)")
+			composite := arg.TermAs[Set[A]]("constant_composite(P.ambient, P.functions, l)")
 			firstChart := arg.TermAs[Set[A]]("«pmExtendedChart0»")
 			secondChart := arg.TermAs[Set[A]]("«pmExtendedChart1»")
 			overlap := arg.TermAs[Set[A]]("«pmExtendedOverlap»")
@@ -753,12 +745,12 @@ var PlaneRegularPointsFromBezout = planeRegularPointsFromBezoutThm{family.Add(re
 			point := arg.TermAs[Set[A]]("«point»")
 			planeChart := arg.TermAs[Set[A]]("«planeChart»")
 			kLine := arg.TermAs[Set[A]]("«pmPolynomials»")
-			lLine := arg.TermAs[Set[A]]("polynomial_image(field_ring(M), l, t)")
+			lLine := arg.TermAs[Set[A]]("polynomial_image(field_ring(P.ambient), l, P.parameter)")
 			pair := arg.TermAs[Prod[Set[A], Set[A]]]("«pair»")
 
 			// The model read in M: K regular over k, t and z in K, w = t^(-b)·z, and k[1/t].
 			ambient := arg.Conjuncts(
-				GroupPremises(subfieldK, model, PlaneModelInAmbient.Read(M).At(K, k, t, z, F, b)),
+				GroupPremises(Read(PlaneModelInAmbient, model)),
 				"K is regular over k read in M",
 				"k is a subfield of M",
 				"k lies in K",
@@ -777,28 +769,30 @@ var PlaneRegularPointsFromBezout = planeRegularPointsFromBezoutThm{family.Add(re
 				"z = t^b w")
 			regular, kSubfield, tInK := ambient[0], ambient[1], ambient[4]
 			tInM, zInM, kInverseLine := ambient[6], ambient[7], ambient[13]
-			tm, zm := arg.MemberOf[on.M](t, tInM), arg.MemberOf[on.M](z, zInM)
+			tm, zm := arg.MemberOf[on.M](P.Parameter, tInM), arg.MemberOf[on.M](P.Generator, zInM)
 			wm := arg.MemberOf[on.M](arg.TermAs[A]("«pmGenerator»"), ambient[12])
 			weightPositive := arg.Have(
 				"the weight b is positive",
-				"0 < b",
-				By(arg.Unfolded(model, IntegralPlaneModelDef)))
+				"0 < P.weight",
+				By(arg.Unfolded(model, IntegralPlaneModel)))
 
 			// The extended first chart is l[t][z], and φ is a point of it fixing l.
 			kLineData := arg.Have(
 				"k[t] is a subring of M",
-				"subring(field_ring(M), «pmPolynomials»)",
-				By(kSubfield, algebraic_element.PolynomialImageRing.Read(M).At(k, tm)))
+				"subring(field_ring(P.ambient), «pmPolynomials»)",
+				By(kSubfield, algebraic_element.PolynomialImageRing.Read(P.Ambient).At(P.Constants, tm)))
 			lLineEq := arg.Have(
 				"l[t] is the chart of k[t] over l",
-				"polynomial_image(field_ring(M), l, t) = constant_chart(field_ring(M), l, «pmPolynomials»)",
+				"polynomial_image(field_ring(P.ambient), l, P.parameter) = "+
+					"constant_chart(field_ring(P.ambient), l, «pmPolynomials»)",
 				By(
 					regular,
 					lSubfield,
 					kInL,
 					finiteExtension,
 					tInK,
-					constant_field_extension.ConstantPolynomialChart.Read(M).At(K, k, l, t)))
+					constant_field_extension.ConstantPolynomialChart.Read(P.Ambient).At(
+						P.Functions, P.Constants, l, P.Parameter)))
 			firstReading := arg.Have(
 				"the extended first chart is l[t][z]",
 				"«pmExtendedChart0» = «planeChart»",
@@ -806,21 +800,21 @@ var PlaneRegularPointsFromBezout = planeRegularPointsFromBezoutThm{family.Add(re
 					lSubfield,
 					kLineData,
 					lLineEq,
-					PlaneChartsInAmbient.At(m, K, k, t, z, b),
-					constant_field_extension.ConstantChartPolynomialImage.Read(M).At(l, kLine, zm)))
+					PlaneChartsInAmbient.At(m, P.Functions, P.Constants, P.Parameter, P.Generator, P.Weight),
+					constant_field_extension.ConstantChartPolynomialImage.Read(P.Ambient).At(l, kLine, zm)))
 			pointParts := arg.Conjuncts(
 				arg.Have(
 					"φ is a ring map from the first chart onto l fixing l",
-					"ring_homomorphism(restrict_ring(field_ring(M), «planeChart»), "+
-						"    restrict_ring(field_ring(M), l), "+
+					"ring_homomorphism(restrict_ring(field_ring(P.ambient), «planeChart»), "+
+						"    restrict_ring(field_ring(P.ambient), l), "+
 						"    phi) ∧ "+
 						"(∀c:A. c ∈ l ⇒ phi(c) = c)",
 					By(
 						isPoint,
 						firstReading,
 						algebra_points.AlgebraPointsMember.At(
-							arg.TermAs[RingOps[A]]("restrict_ring(field_ring(M), «pmExtendedChart0»)"),
-							arg.TermAs[RingOps[A]]("restrict_ring(field_ring(M), l)"),
+							arg.TermAs[RingOps[A]]("restrict_ring(field_ring(P.ambient), «pmExtendedChart0»)"),
+							arg.TermAs[RingOps[A]]("restrict_ring(field_ring(P.ambient), l)"),
 							l,
 							arg.TermAs[Fun[A, A]]("λx:A. x"),
 							phi))),
@@ -830,37 +824,39 @@ var PlaneRegularPointsFromBezout = planeRegularPointsFromBezoutThm{family.Add(re
 			equation := arg.Conjuncts(
 				arg.Have(
 					"F is monic over k[t] and vanishes at z",
-					"polynomial_over(«pmPolynomials», F) ∧ polynomial_monic(F) ∧ polynomial_eval(F, z) = M.zero",
-					By(subfieldK, model, PlaneModelRelation.Read(M).At(K, k, t, z, F, b))),
+					"polynomial_over(«pmPolynomials», P.equation) ∧ "+
+						"polynomial_monic(P.equation) ∧ "+
+						"polynomial_eval(P.equation, P.generator) = P.ambient.zero",
+					By(Read(PlaneModelRelation, model))),
 				"F is a polynomial over k[t]",
 				"F is monic",
 				"F vanishes at z")
 			lLineData := arg.Have(
 				"l[t] is a subring of M holding l and t, and k[t] lies in it",
-				"subring(field_ring(M), polynomial_image(field_ring(M), l, t)) ∧ "+
-					"l ⊆ polynomial_image(field_ring(M), l, t) ∧ "+
-					"t ∈ polynomial_image(field_ring(M), l, t) ∧ "+
-					"«pmPolynomials» ⊆ polynomial_image(field_ring(M), l, t)",
+				"subring(field_ring(P.ambient), polynomial_image(field_ring(P.ambient), l, P.parameter)) ∧ "+
+					"l ⊆ polynomial_image(field_ring(P.ambient), l, P.parameter) ∧ "+
+					"P.parameter ∈ polynomial_image(field_ring(P.ambient), l, P.parameter) ∧ "+
+					"«pmPolynomials» ⊆ polynomial_image(field_ring(P.ambient), l, P.parameter)",
 				By(
 					lSubfield,
 					kLineData,
 					lLineEq,
-					algebraic_element.PolynomialImageRing.Read(M).At(l, tm),
-					constant_field_extension.ConstantChartSubring.Read(M).At(l, kLine)))
+					algebraic_element.PolynomialImageRing.Read(P.Ambient).At(l, tm),
+					constant_field_extension.ConstantChartSubring.Read(P.Ambient).At(l, kLine)))
 			chartData := arg.Have(
 				"l[t][z] is a subring of M holding l[t] and z",
-				"subring(field_ring(M), «planeChart») ∧ "+
-					"polynomial_image(field_ring(M), l, t) ⊆ «planeChart» ∧ "+
-					"z ∈ «planeChart»",
-				By(lLineData, algebraic_element.PolynomialImageSubring.Read(M).At(lLine, zm)))
+				"subring(field_ring(P.ambient), «planeChart») ∧ "+
+					"polynomial_image(field_ring(P.ambient), l, P.parameter) ⊆ «planeChart» ∧ "+
+					"P.generator ∈ «planeChart»",
+				By(lLineData, algebraic_element.PolynomialImageSubring.Read(P.Ambient).At(lLine, zm)))
 			chartRing := arg.Have(
 				"l[t][z] is a ring under the operations of M",
-				"comm_ring_on(restrict_ring(field_ring(M), «planeChart»))",
-				By(chartData, comm_ring.SubringRingOn.Read(field.RingOn.Read(M)).At(planeChart)))
+				"comm_ring_on(restrict_ring(field_ring(P.ambient), «planeChart»))",
+				By(chartData, comm_ring.SubringRingOn.Read(field.RingOn.Read(P.Ambient)).At(planeChart)))
 			FOverLine := arg.Have(
 				"F is a polynomial over l[t]",
-				"polynomial_over(polynomial_image(field_ring(M), l, t), F)",
-				By(equation[0], lLineData, polynomial.PolynomialOverMono.At(zero, kLine, lLine, F)))
+				"polynomial_over(polynomial_image(field_ring(P.ambient), l, P.parameter), P.equation)",
+				By(equation[0], lLineData, polynomial.PolynomialOverMono.At(zero, kLine, lLine, P.Equation)))
 
 			// The certificate U·F + V·F′ = a(t), read at z where F vanishes, leaves
 			// V(z)·F′(z) = a(t), so F′(z) survives at φ.
@@ -873,21 +869,21 @@ var PlaneRegularPointsFromBezout = planeRegularPointsFromBezoutThm{family.Add(re
 				"U·F + V·F′ is the constant a(t)")
 			kLineInChart := arg.Have(
 				"k[t] lies in the chart",
-				"polynomial_image(«pmRing», k, t) ⊆ «planeChart» ∧ "+
+				"polynomial_image(«pmRing», P.constants, P.parameter) ⊆ «planeChart» ∧ "+
 					"«pmPolynomials» ⊆ «planeChart» ∧ "+
-					"«planeChart» ⊆ M.carrier",
+					"«planeChart» ⊆ P.ambient.carrier",
 				BySets(
 					lLineData,
 					chartData,
-					field.RestrictFieldRing.At(m, K),
-					algebraic_element.PolynomialsOverRestriction.At(m, K, k, t),
+					field.RestrictFieldRing.At(m, P.Functions),
+					algebraic_element.PolynomialsOverRestriction.At(m, P.Functions, P.Constants, P.Parameter),
 					comm_ring.SubringSubset.At(fieldRing, planeChart)))
 			polynomials := arg.Have(
 				"U, V, F and F′ are polynomials over the chart",
 				"polynomial_over(«planeChart», U) ∧ "+
 					"polynomial_over(«planeChart», V) ∧ "+
-					"polynomial_over(«planeChart», F) ∧ "+
-					"polynomial_over(«planeChart», polynomial_derivative(F))",
+					"polynomial_over(«planeChart», P.equation) ∧ "+
+					"polynomial_over(«planeChart», polynomial_derivative(P.equation))",
 				By(
 					certificateParts[2],
 					certificateParts[3],
@@ -895,76 +891,88 @@ var PlaneRegularPointsFromBezout = planeRegularPointsFromBezoutThm{family.Add(re
 					kLineInChart,
 					chartRing,
 					polynomial.PolynomialOverMono.At(
-						zero, arg.TermAs[Set[A]]("polynomial_image(«pmRing», k, t)"), planeChart, U),
+						zero, arg.TermAs[Set[A]]("polynomial_image(«pmRing», P.constants, P.parameter)"), planeChart, U),
 					polynomial.PolynomialOverMono.At(
-						zero, arg.TermAs[Set[A]]("polynomial_image(«pmRing», k, t)"), planeChart, V),
-					polynomial.PolynomialOverMono.At(zero, kLine, planeChart, F),
-					polynomial.DerivativeOverCarrier.Read(chartRing).AsFact().At(F)))
+						zero, arg.TermAs[Set[A]]("polynomial_image(«pmRing», P.constants, P.parameter)"), planeChart, V),
+					polynomial.PolynomialOverMono.At(zero, kLine, planeChart, P.Equation),
+					polynomial.DerivativeOverCarrier.Read(chartRing).AsFact().At(P.Equation)))
 			valueIn := arg.Have(
 				"a(t) lies in k[t], so in the chart",
-				"polynomial_eval(a, t) ∈ «planeChart» ∧ polynomial_eval(a, t) ∈ M.carrier",
-				BySets(certificateParts[0], kLineInChart, algebraic_element.PolynomialImageDef.At(fieldRing, k, t)))
-			productU := arg.TermAs[Fun[Nat, A]]("polynomial_mul(U, F)")
-			productV := arg.TermAs[Fun[Nat, A]]("polynomial_mul(V, polynomial_derivative(F))")
-			derivative := arg.TermAs[Fun[Nat, A]]("polynomial_derivative(F)")
-			value := arg.TermAs[A]("polynomial_eval(a, t)")
+				"polynomial_eval(a, P.parameter) ∈ «planeChart» ∧ "+
+					"polynomial_eval(a, P.parameter) ∈ P.ambient.carrier",
+				BySets(
+					certificateParts[0],
+					kLineInChart,
+					algebraic_element.PolynomialImageDef.At(fieldRing, P.Constants, P.Parameter)))
+			productU := arg.TermAs[Fun[Nat, A]]("polynomial_mul(U, P.equation)")
+			productV := arg.TermAs[Fun[Nat, A]]("polynomial_mul(V, polynomial_derivative(P.equation))")
+			derivative := arg.TermAs[Fun[Nat, A]]("polynomial_derivative(P.equation)")
+			value := arg.TermAs[A]("polynomial_eval(a, P.parameter)")
 			productsOver := arg.Have(
 				"the two products are polynomials over the chart",
-				"polynomial_over(«planeChart», polynomial_mul(U, F)) ∧ "+
-					"polynomial_over(«planeChart», polynomial_mul(V, polynomial_derivative(F)))",
+				"polynomial_over(«planeChart», polynomial_mul(U, P.equation)) ∧ "+
+					"polynomial_over(«planeChart», polynomial_mul(V, polynomial_derivative(P.equation)))",
 				By(
 					polynomials,
-					polynomial.PolynomialMulOver.Read(chartRing).AsFact().At(U, F),
+					polynomial.PolynomialMulOver.Read(chartRing).AsFact().At(U, P.Equation),
 					polynomial.PolynomialMulOver.Read(chartRing).AsFact().At(V, derivative)))
 			atZ := arg.Have(
 				"read at z, the left side is U(z)F(z) + V(z)F′(z)",
-				"polynomial_eval(vec_add(polynomial_mul(U, F), polynomial_mul(V, polynomial_derivative(F))), "+
-					"    z) = "+
-					"polynomial_eval(U, z) * polynomial_eval(F, z) + "+
-					"polynomial_eval(V, z) * polynomial_eval(polynomial_derivative(F), z)",
+				"polynomial_eval(vec_add(polynomial_mul(U, P.equation), "+
+					"        polynomial_mul(V, polynomial_derivative(P.equation))), "+
+					"    P.generator) = "+
+					"polynomial_eval(U, P.generator) * polynomial_eval(P.equation, P.generator) + "+
+					"polynomial_eval(V, P.generator) * polynomial_eval(polynomial_derivative(P.equation), P.generator)",
 				By(
 					polynomials,
 					productsOver,
 					chartData,
-					polynomial_evaluation.EvalAdd.Read(chartRing).AsFact().At(productU, productV, z),
-					polynomial_evaluation.EvalMul.Read(chartRing).AsFact().At(U, F, z),
-					polynomial_evaluation.EvalMul.Read(chartRing).AsFact().At(V, derivative, z)))
+					polynomial_evaluation.EvalAdd.Read(chartRing).AsFact().At(productU, productV, P.Generator),
+					polynomial_evaluation.EvalMul.Read(chartRing).AsFact().At(U, P.Equation, P.Generator),
+					polynomial_evaluation.EvalMul.Read(chartRing).AsFact().At(V, derivative, P.Generator)))
 			constantAtZ := arg.Have(
 				"and the right side is a(t)",
-				"polynomial_eval(vec_scalar_mul(polynomial_eval(a, t), basis_vector(0)), z) = "+
-					"polynomial_eval(a, t)",
-				By(valueIn, chartData, polynomial_evaluation.EvalConstant.Read(chartRing).AsFact().At(value, z)))
+				"polynomial_eval(vec_scalar_mul(polynomial_eval(a, P.parameter), basis_vector(0)), "+
+					"    P.generator) = "+
+					"polynomial_eval(a, P.parameter)",
+				By(
+					valueIn,
+					chartData,
+					polynomial_evaluation.EvalConstant.Read(chartRing).AsFact().At(value, P.Generator)))
 			evaluations := arg.Have(
 				"U(z), V(z), F(z) and F′(z) lie in the chart",
-				"polynomial_eval(U, z) ∈ «planeChart» ∧ "+
-					"polynomial_eval(V, z) ∈ «planeChart» ∧ "+
-					"polynomial_eval(F, z) ∈ «planeChart» ∧ "+
-					"polynomial_eval(polynomial_derivative(F), z) ∈ «planeChart»",
+				"polynomial_eval(U, P.generator) ∈ «planeChart» ∧ "+
+					"polynomial_eval(V, P.generator) ∈ «planeChart» ∧ "+
+					"polynomial_eval(P.equation, P.generator) ∈ «planeChart» ∧ "+
+					"polynomial_eval(polynomial_derivative(P.equation), P.generator) ∈ «planeChart»",
 				By(polynomials, chartData, polynomial_evaluation.EvalIn.Read(chartRing)))
 			evaluationsInField := arg.Have(
 				"so they lie in M",
-				"polynomial_eval(U, z) ∈ M.carrier ∧ "+
-					"polynomial_eval(V, z) ∈ M.carrier ∧ "+
-					"polynomial_eval(F, z) ∈ M.carrier ∧ "+
-					"polynomial_eval(polynomial_derivative(F), z) ∈ M.carrier",
+				"polynomial_eval(U, P.generator) ∈ P.ambient.carrier ∧ "+
+					"polynomial_eval(V, P.generator) ∈ P.ambient.carrier ∧ "+
+					"polynomial_eval(P.equation, P.generator) ∈ P.ambient.carrier ∧ "+
+					"polynomial_eval(polynomial_derivative(P.equation), P.generator) ∈ P.ambient.carrier",
 				BySets(evaluations, kLineInChart))
 			bezoutAtZ := arg.Have(
 				"so U(z)F(z) + V(z)F′(z) = a(t)",
-				"polynomial_eval(U, z) * polynomial_eval(F, z) + "+
-					"polynomial_eval(V, z) * polynomial_eval(polynomial_derivative(F), z) = "+
-					"polynomial_eval(a, t)",
+				"polynomial_eval(U, P.generator) * polynomial_eval(P.equation, P.generator) + "+
+					"polynomial_eval(V, P.generator) * "+
+					"polynomial_eval(polynomial_derivative(P.equation), P.generator) = "+
+					"polynomial_eval(a, P.parameter)",
 				By(certificateParts[4], atZ, constantAtZ))
 			bezout := arg.Have(
 				"and F(z) = 0 leaves V(z)F′(z) = a(t)",
-				"polynomial_eval(V, z) * polynomial_eval(polynomial_derivative(F), z) = polynomial_eval(a, t)",
-				ByArith(M, bezoutAtZ, equation[2], evaluationsInField, valueIn))
-			vz := arg.TermAs[A]("polynomial_eval(V, z)")
-			derivativeZ := arg.TermAs[A]("polynomial_eval(polynomial_derivative(F), z)")
+				"polynomial_eval(V, P.generator) * "+
+					"polynomial_eval(polynomial_derivative(P.equation), P.generator) = "+
+					"polynomial_eval(a, P.parameter)",
+				ByArith(P.Ambient, bezoutAtZ, equation[2], evaluationsInField, valueIn))
+			vz := arg.TermAs[A]("polynomial_eval(V, P.generator)")
+			derivativeZ := arg.TermAs[A]("polynomial_eval(polynomial_derivative(P.equation), P.generator)")
 			images := arg.Have(
 				"φ takes V(z) and F′(z) into l, so into M",
-				"phi(polynomial_eval(V, z)) ∈ M.carrier ∧ "+
-					"phi(polynomial_eval(polynomial_derivative(F), z)) ∈ M.carrier ∧ "+
-					"phi(polynomial_eval(a, t)) ∈ M.carrier",
+				"phi(polynomial_eval(V, P.generator)) ∈ P.ambient.carrier ∧ "+
+					"phi(polynomial_eval(polynomial_derivative(P.equation), P.generator)) ∈ P.ambient.carrier ∧ "+
+					"phi(polynomial_eval(a, P.parameter)) ∈ P.ambient.carrier",
 				BySets(
 					ring_homomorphism.MapIn.Read(hom).AsFact().At(vz),
 					ring_homomorphism.MapIn.Read(hom).AsFact().At(derivativeZ),
@@ -975,17 +983,18 @@ var PlaneRegularPointsFromBezout = planeRegularPointsFromBezoutThm{family.Add(re
 					field.SubfieldSubset.At(m, l)))
 			mappedBezout := arg.Have(
 				"φ(a(t)) = φ(V(z))·φ(F′(z))",
-				"phi(polynomial_eval(a, t)) = "+
-					"phi(polynomial_eval(V, z)) * phi(polynomial_eval(polynomial_derivative(F), z))",
+				"phi(polynomial_eval(a, P.parameter)) = "+
+					"phi(polynomial_eval(V, P.generator)) * "+
+					"phi(polynomial_eval(polynomial_derivative(P.equation), P.generator))",
 				By(bezout, evaluations, ring_homomorphism.MapMul.Read(hom).AsFact().At(vz, derivativeZ)))
 			derivativeSurvives := arg.Have(
 				"so F′(z) survives at φ, a(t) surviving",
-				"phi(polynomial_eval(polynomial_derivative(F), z)) ≠ M.zero",
+				"phi(polynomial_eval(polynomial_derivative(P.equation), P.generator)) ≠ P.ambient.zero",
 				Derive(func(c *Argument) {
 					killed := c.SupposeNot()
 					c.Show(
 						"else φ(a(t)) would vanish",
-						ByArith(M, mappedBezout, killed, images, valueSurvives))
+						ByArith(P.Ambient, mappedBezout, killed, images, valueSurvives))
 				}))
 
 			// Dividing F by z − φ(z) relates the generators z − φ(z) and t − φ(t) of the
@@ -995,15 +1004,15 @@ var PlaneRegularPointsFromBezout = planeRegularPointsFromBezoutThm{family.Add(re
 				"∃g h:A. "+
 					"    g ∈ «planeChart» ∧ "+
 					"    h ∈ «planeChart» ∧ "+
-					"    phi(g) = phi(polynomial_eval(polynomial_derivative(F), z)) ∧ "+
-					"    (z - phi(z)) * g = (t - phi(t)) * h",
+					"    phi(g) = phi(polynomial_eval(polynomial_derivative(P.equation), P.generator)) ∧ "+
+					"    (P.generator - phi(P.generator)) * g = (P.parameter - phi(P.parameter)) * h",
 				By(
 					lSubfield,
 					FOverLine,
 					equation[2],
 					hom,
 					fixes,
-					rational_point_ideal.SimpleRootRelation.Read(M).At(l, tm, zm, F, phi)),
+					rational_point_ideal.SimpleRootRelation.Read(P.Ambient).At(l, tm, zm, P.Equation, phi)),
 				Named("g", "h"))
 			relatedParts := arg.Conjuncts(
 				related,
@@ -1013,57 +1022,60 @@ var PlaneRegularPointsFromBezout = planeRegularPointsFromBezoutThm{family.Add(re
 				"(z − φ(z))·g = (t − φ(t))·h")
 			gSurvives := arg.Have(
 				"so φ(g) is not zero",
-				"phi(g) ≠ M.zero",
+				"phi(g) ≠ P.ambient.zero",
 				By(relatedParts[2], derivativeSurvives))
 			generated := arg.Have(
 				"the point's ideal is generated by t − φ(t) and z − φ(z)",
-				"«point» = ideal_span(restrict_ring(field_ring(M), «planeChart»), {t - phi(t), z - phi(z)})",
+				"«point» = "+
+					"ideal_span(restrict_ring(field_ring(P.ambient), «planeChart»), "+
+					"    {P.parameter - phi(P.parameter), P.generator - phi(P.generator)})",
 				By(
 					lSubfield,
 					hom,
 					fixes,
 					firstReading,
-					rational_point_ideal.MonogenicPointIdeal.Read(M).At(l, tm, zm, phi)))
+					rational_point_ideal.MonogenicPointIdeal.Read(P.Ambient).At(l, tm, zm, phi)))
 
 			// The extended charts are a curve over the line over l, and the Jacobian
 			// criterion makes the point's ideal invertible in the first chart.
 			compositeData := arg.Have(
 				"the composite K(l) is a subfield of M holding K and l",
-				"subfield(M, constant_composite(M, K, l)) ∧ "+
-					"K ⊆ constant_composite(M, K, l) ∧ "+
-					"l ⊆ constant_composite(M, K, l)",
-				By(subfieldK, lSubfield, constant_composite.ConstantCompositeSubfield.Read(M).AsFact().At(K, l)))
+				"subfield(P.ambient, constant_composite(P.ambient, P.functions, l)) ∧ "+
+					"P.functions ⊆ constant_composite(P.ambient, P.functions, l) ∧ "+
+					"l ⊆ constant_composite(P.ambient, P.functions, l)",
+				By(
+					subfieldK,
+					lSubfield,
+					constant_composite.ConstantCompositeSubfield.Read(P.Ambient).AsFact().At(P.Functions, l)))
 			compositeFieldOn := arg.Have(
 				"so a field under the operations of M",
 				"field_on(«pmExtendedField»)",
-				By(compositeData, field.SubfieldFieldOn.Read(M).At(composite)))
+				By(compositeData, field.SubfieldFieldOn.Read(P.Ambient).At(composite)))
 			curve := arg.Have(
 				"the extended charts are a curve over the line over l",
 				"curve_over_line(«pmExtendedField», "+
 					"    l, "+
-					"    t, "+
+					"    P.parameter, "+
 					"    «pmExtendedChart0», "+
 					"    «pmExtendedChart1», "+
 					"    «pmExtendedOverlap»)",
-				By(
-					subfieldK,
-					model,
-					lSubfield,
-					kInL,
-					finiteExtension,
-					PlaneModelBaseChange.Read(M).At(K, k, t, z, F, b, l)))
+				By(lSubfield, kInL, finiteExtension, At(Read(PlaneModelBaseChange, model), l)))
 			curveData := arg.Conjuncts(
 				arg.Have(
 					"what the extended curve gives",
 					"subfield(«pmExtendedField», l) ∧ "+
-						"¬algebraic_over(«pmExtendedField», l, t) ∧ "+
-						"biaffine(«overlapRing», «pmExtendedChart0», «pmExtendedChart1», t, «pmExtendedField».inv(t)) ∧ "+
+						"¬algebraic_over(«pmExtendedField», l, P.parameter) ∧ "+
+						"biaffine(«overlapRing», "+
+						"    «pmExtendedChart0», "+
+						"    «pmExtendedChart1», "+
+						"    P.parameter, "+
+						"    «pmExtendedField».inv(P.parameter)) ∧ "+
 						"subring(field_ring(«pmExtendedField»), «pmExtendedChart0») ∧ "+
 						"subring(field_ring(«pmExtendedField»), «pmExtendedChart1»)",
 					By(
 						curve,
 						algebraic_curve.CurveOverItsLine.Read(compositeFieldOn).AsFact().At(
-							l, firstChart, secondChart, overlap, t))),
+							l, firstChart, secondChart, overlap, P.Parameter))),
 				"l is a subfield of the composite",
 				"t is transcendental over l",
 				"the extended charts are biaffine in the overlap",
@@ -1073,14 +1085,14 @@ var PlaneRegularPointsFromBezout = planeRegularPointsFromBezoutThm{family.Add(re
 				curveData[0], curveData[1], curveData[2], curveData[3], curveData[4]
 			inComposite := arg.Have(
 				"t, z, g and h lie in the composite, and l in the first chart",
-				"t ∈ constant_composite(M, K, l) ∧ "+
-					"z ∈ constant_composite(M, K, l) ∧ "+
-					"g ∈ constant_composite(M, K, l) ∧ "+
-					"h ∈ constant_composite(M, K, l) ∧ "+
+				"P.parameter ∈ constant_composite(P.ambient, P.functions, l) ∧ "+
+					"P.generator ∈ constant_composite(P.ambient, P.functions, l) ∧ "+
+					"g ∈ constant_composite(P.ambient, P.functions, l) ∧ "+
+					"h ∈ constant_composite(P.ambient, P.functions, l) ∧ "+
 					"l ⊆ «pmExtendedChart0» ∧ "+
 					"g ∈ «pmExtendedChart0» ∧ "+
 					"h ∈ «pmExtendedChart0» ∧ "+
-					"z ∈ «pmExtendedChart0»",
+					"P.generator ∈ «pmExtendedChart0»",
 				BySets(
 					relatedParts[0],
 					relatedParts[1],
@@ -1091,7 +1103,7 @@ var PlaneRegularPointsFromBezout = planeRegularPointsFromBezoutThm{family.Add(re
 					comm_ring.SubringSubset.At(compositeRing, firstChart)))
 			tOff := arg.Have(
 				"t lies off l, being transcendental over it",
-				"t ∉ l",
+				"P.parameter ∉ l",
 				Derive(func(c *Argument) {
 					inL := c.SupposeNot()
 					c.Show(
@@ -1100,14 +1112,14 @@ var PlaneRegularPointsFromBezout = planeRegularPointsFromBezoutThm{family.Add(re
 							tTranscendental,
 							lSubfieldInComposite,
 							inL,
-							algebraic_element.MemberAlgebraic.Read(compositeFieldOn).AsFact().At(l, t)))
+							algebraic_element.MemberAlgebraic.Read(compositeFieldOn).AsFact().At(l, P.Parameter)))
 				}))
 			homInComposite := arg.Have(
 				"φ read in the composite",
 				"ring_homomorphism(restrict_ring(field_ring(«pmExtendedField»), "+
 					"        polynomial_image(field_ring(«pmExtendedField»), "+
-					"            polynomial_image(field_ring(«pmExtendedField»), l, t), "+
-					"            z)), "+
+					"            polynomial_image(field_ring(«pmExtendedField»), l, P.parameter), "+
+					"            P.generator)), "+
 					"    restrict_ring(field_ring(«pmExtendedField»), l), "+
 					"    phi)",
 				Simp(Fwd(field.RestrictFieldRecords), Fwd(algebraic_element.RestrictFieldReadings)),
@@ -1116,25 +1128,25 @@ var PlaneRegularPointsFromBezout = planeRegularPointsFromBezoutThm{family.Add(re
 				"g and h lie in l[t][z] read in the composite",
 				"g ∈ "+
 					"polynomial_image(field_ring(«pmExtendedField»), "+
-					"    polynomial_image(field_ring(«pmExtendedField»), l, t), "+
-					"    z) ∧ "+
+					"    polynomial_image(field_ring(«pmExtendedField»), l, P.parameter), "+
+					"    P.generator) ∧ "+
 					"h ∈ "+
 					"polynomial_image(field_ring(«pmExtendedField»), "+
-					"    polynomial_image(field_ring(«pmExtendedField»), l, t), "+
-					"    z)",
+					"    polynomial_image(field_ring(«pmExtendedField»), l, P.parameter), "+
+					"    P.generator)",
 				Simp(Fwd(algebraic_element.RestrictFieldReadings)),
 				By(relatedParts[0], relatedParts[1]))
 			firstInvertibleInComposite := arg.Have(
 				"the Jacobian criterion on the first chart",
 				"invertible_fractional(field_ring(«pmExtendedField»), "+
 					"    polynomial_image(field_ring(«pmExtendedField»), "+
-					"        polynomial_image(field_ring(«pmExtendedField»), l, t), "+
-					"        z), "+
+					"        polynomial_image(field_ring(«pmExtendedField»), l, P.parameter), "+
+					"        P.generator), "+
 					"    {x:A | "+
 					"        x ∈ "+
 					"        polynomial_image(field_ring(«pmExtendedField»), "+
-					"            polynomial_image(field_ring(«pmExtendedField»), l, t), "+
-					"            z) ∧ "+
+					"            polynomial_image(field_ring(«pmExtendedField»), l, P.parameter), "+
+					"            P.generator) ∧ "+
 					"        phi(x) = «pmExtendedField».zero})",
 				By(
 					compositeFieldOn,
@@ -1146,7 +1158,8 @@ var PlaneRegularPointsFromBezout = planeRegularPointsFromBezoutThm{family.Add(re
 					chartInComposite,
 					gSurvives,
 					relatedParts[3],
-					rational_point_ideal.MonogenicRelationInvertible.At(extendedField, l, t, z, g, h, phi)))
+					rational_point_ideal.MonogenicRelationInvertible.At(
+						extendedField, l, P.Parameter, P.Generator, g, h, phi)))
 			firstInvertibleRead := arg.Simplified(
 				firstInvertibleInComposite,
 				Fwd(algebraic_element.RestrictFieldReadings))
@@ -1174,7 +1187,7 @@ var PlaneRegularPointsFromBezout = planeRegularPointsFromBezoutThm{family.Add(re
 				BySets(
 					curve,
 					algebraic_curve.CurveOverItsLine.Read(compositeFieldOn).AsFact().At(
-						l, firstChart, secondChart, overlap, t)))
+						l, firstChart, secondChart, overlap, P.Parameter)))
 			pairForm := arg.Have(
 				"the pair is the kernel of φ and its contraction to the second chart",
 				"«pair» = «regularPoint»(phi)",
@@ -1214,8 +1227,8 @@ var PlaneRegularPointsFromBezout = planeRegularPointsFromBezoutThm{family.Add(re
 						overlapRing,
 						firstChart,
 						secondChart,
-						t,
-						arg.TermAs[A]("«pmExtendedField».inv(t)"),
+						P.Parameter,
+						arg.TermAs[A]("«pmExtendedField».inv(P.parameter)"),
 						l,
 						arg.TermAs[Fun[A, A]]("«pmExtendedField».inv"),
 						pair)))
@@ -1240,8 +1253,10 @@ var PlaneRegularPointsFromBezout = planeRegularPointsFromBezoutThm{family.Add(re
 					pairs.Snd.At(point, arg.TermAs[Set[A]]("«pmExtendedChart1» ∩ «spanned»"))))
 			overlapClauses := arg.Have(
 				"how the point meets t",
-				"(fst(«pair») ≠ «pmExtendedChart0» ∧ snd(«pair») ≠ «pmExtendedChart1» ⇔ t ∉ fst(«pair»)) ∧ "+
-					"(t ∉ fst(«pair») ⇒ fst(«pair») = «pmExtendedChart0» ∩ ideal_span(«overlapRing», fst(«pair»)))",
+				"(fst(«pair») ≠ «pmExtendedChart0» ∧ snd(«pair») ≠ «pmExtendedChart1» ⇔ "+
+					"    P.parameter ∉ fst(«pair»)) ∧ "+
+					"(P.parameter ∉ fst(«pair») ⇒ "+
+					"    fst(«pair») = «pmExtendedChart0» ∩ ideal_span(«overlapRing», fst(«pair»)))",
 				By(
 					biaffine,
 					subfieldOverlap,
@@ -1252,8 +1267,8 @@ var PlaneRegularPointsFromBezout = planeRegularPointsFromBezoutThm{family.Add(re
 						overlapRing,
 						firstChart,
 						secondChart,
-						t,
-						arg.TermAs[A]("«pmExtendedField».inv(t)"),
+						P.Parameter,
+						arg.TermAs[A]("«pmExtendedField».inv(P.parameter)"),
 						l,
 						arg.TermAs[Fun[A, A]]("«pmExtendedField».inv"),
 						pair)))
@@ -1276,53 +1291,56 @@ var PlaneRegularPointsFromBezout = planeRegularPointsFromBezoutThm{family.Add(re
 					ring_homomorphism.KernelIdeal.Read(hom)))
 			onPoint := arg.Have(
 				"t − φ(t) and z − φ(z) lie on the point",
-				"t - phi(t) ∈ «point» ∧ z - phi(z) ∈ «point»",
+				"P.parameter - phi(P.parameter) ∈ «point» ∧ P.generator - phi(P.generator) ∈ «point»",
 				BySets(
 					generated,
 					ring_ideal.SpanContains.At(
-						arg.TermAs[RingOps[A]]("restrict_ring(field_ring(M), «planeChart»)"),
-						arg.TermAs[Set[A]]("{t - phi(t), z - phi(z)}"))))
+						arg.TermAs[RingOps[A]]("restrict_ring(field_ring(P.ambient), «planeChart»)"),
+						arg.TermAs[Set[A]]("{P.parameter - phi(P.parameter), P.generator - phi(P.generator)}"))))
 			gOff := arg.Have(
 				"g lies off the point",
 				"g ∉ «point»",
 				By(gSurvives))
 			coordinatesIn := arg.Have(
 				"t and z lie in l[t][z]",
-				"t ∈ «planeChart» ∧ z ∈ «planeChart»",
+				"P.parameter ∈ «planeChart» ∧ P.generator ∈ «planeChart»",
 				BySets(lLineData, chartData))
 			pointValues := arg.Have(
 				"φ(t) and φ(z) lie in l",
-				"phi(t) ∈ l ∧ phi(z) ∈ l",
+				"phi(P.parameter) ∈ l ∧ phi(P.generator) ∈ l",
 				By(coordinatesIn, ring_homomorphism.MapIn.Read(hom)))
 			recordsEq := arg.Have(
 				"the overlap ring read in the composite is the overlap ring of M",
-				"«overlapRing» = restrict_ring(field_ring(M), «pmExtendedOverlap»)",
+				"«overlapRing» = restrict_ring(field_ring(P.ambient), «pmExtendedOverlap»)",
 				By(field.RestrictFieldRecords.At(m, composite, overlap)))
 			inverseInK := arg.Have(
 				"the inverse of t lies in K",
-				"M.inv(t) ∈ K",
-				By(subfieldK, tInK, field.SubfieldInv.At(m, K, t)))
+				"P.ambient.inv(P.parameter) ∈ P.functions",
+				By(subfieldK, tInK, field.SubfieldInv.At(m, P.Functions, P.Parameter)))
 			lInverseEq := arg.Have(
 				"l[1/t] is the chart of k[1/t] over l",
-				"polynomial_image(field_ring(M), l, M.inv(t)) = "+
-					"constant_chart(field_ring(M), l, «pmInversePolynomials»)",
+				"polynomial_image(field_ring(P.ambient), l, P.ambient.inv(P.parameter)) = "+
+					"constant_chart(field_ring(P.ambient), l, «pmInversePolynomials»)",
 				By(
 					regular,
 					lSubfield,
 					kInL,
 					finiteExtension,
 					inverseInK,
-					constant_field_extension.ConstantPolynomialChart.Read(M).At(K, k, l, arg.TermAs[A]("M.inv(t)"))))
+					constant_field_extension.ConstantPolynomialChart.Read(P.Ambient).At(
+						P.Functions, P.Constants, l, arg.TermAs[A]("P.ambient.inv(P.parameter)"))))
 			secondReading := arg.Have(
 				"the extended second chart is l[1/t][t^(-b) z]",
 				"«pmExtendedChart1» = "+
-					"polynomial_image(field_ring(M), polynomial_image(field_ring(M), l, M.inv(t)), «pmGenerator»)",
+					"polynomial_image(field_ring(P.ambient), "+
+					"    polynomial_image(field_ring(P.ambient), l, P.ambient.inv(P.parameter)), "+
+					"    «pmGenerator»)",
 				By(
 					lSubfield,
 					kInverseLine,
 					lInverseEq,
-					PlaneChartsInAmbient.At(m, K, k, t, z, b),
-					constant_field_extension.ConstantChartPolynomialImage.Read(M).At(
+					PlaneChartsInAmbient.At(m, P.Functions, P.Constants, P.Parameter, P.Generator, P.Weight),
+					constant_field_extension.ConstantChartPolynomialImage.Read(P.Ambient).At(
 						l, arg.TermAs[Set[A]]("«pmInversePolynomials»"), wm)))
 			secondInvertible := arg.Have(
 				"the second component is invertible in the second chart",
@@ -1330,13 +1348,13 @@ var PlaneRegularPointsFromBezout = planeRegularPointsFromBezoutThm{family.Add(re
 					"    «pmExtendedChart1», "+
 					"    «pmExtendedChart1» ∩ «spanned»)",
 				Derive(func(c *Argument) {
-					c.Cases(c.Term("phi(t) = M.zero"))
+					c.Cases(c.Term("phi(P.parameter) = P.ambient.zero"))
 					c.When(
 						"over t = 0 the point is off the second chart, whose component is the whole chart",
 						func(d *Argument, atZero Fact) {
 							tOnPoint := d.Have(
 								"t lies on the point",
-								"t ∈ «point»",
+								"P.parameter ∈ «point»",
 								BySets(atZero, coordinatesIn, firstReading))
 							whole := d.Have(
 								"so the second component is the second chart",
@@ -1355,7 +1373,7 @@ var PlaneRegularPointsFromBezout = planeRegularPointsFromBezoutThm{family.Add(re
 						func(d *Argument, offZero Fact) {
 							tOffPoint := d.Have(
 								"t lies off the point",
-								"t ∉ «point»",
+								"P.parameter ∉ «point»",
 								BySets(offZero))
 							contracted := d.Have(
 								"the point is the contraction of its span in the overlap",
@@ -1372,8 +1390,12 @@ var PlaneRegularPointsFromBezout = planeRegularPointsFromBezoutThm{family.Add(re
 								"the second chart is l[1/t][t^(-b) z]",
 								"«pmExtendedChart1» = "+
 									"polynomial_image(field_ring(«pmExtendedField»), "+
-									"    polynomial_image(field_ring(«pmExtendedField»), l, «pmExtendedField».inv(t)), "+
-									"    monoid_pow(«pmExtendedField».mul, «pmExtendedField».one, «pmExtendedField».inv(t), b) * z)",
+									"    polynomial_image(field_ring(«pmExtendedField»), l, «pmExtendedField».inv(P.parameter)), "+
+									"    monoid_pow(«pmExtendedField».mul, "+
+									"        «pmExtendedField».one, "+
+									"        «pmExtendedField».inv(P.parameter), "+
+									"        P.weight) * "+
+									"    P.generator)",
 								Simp(Fwd(algebraic_element.RestrictFieldReadings)),
 								By(secondReading))
 							secondInComposite := d.Have(
@@ -1401,13 +1423,13 @@ var PlaneRegularPointsFromBezout = planeRegularPointsFromBezoutThm{family.Add(re
 										secondChart,
 										overlap,
 										point,
-										t,
-										z,
-										d.TermAs[A]("phi(t)"),
-										d.TermAs[A]("phi(z)"),
+										P.Parameter,
+										P.Generator,
+										d.TermAs[A]("phi(P.parameter)"),
+										d.TermAs[A]("phi(P.generator)"),
 										g,
 										h,
-										b)))
+										P.Weight)))
 							d.Show(
 								"read with the operations of M",
 								By(secondInComposite, recordsEq))
@@ -1435,10 +1457,11 @@ var PlaneRegularPointsFromBezout = planeRegularPointsFromBezoutThm{family.Add(re
 					rationalClauses[3],
 					projections,
 					closed_divisor.ChartIdealsInvertiblePair.Read(compositeFieldOn).AsFact().At(
-						l, firstChart, secondChart, overlap, t, pair)))
+						l, firstChart, secondChart, overlap, P.Parameter, pair)))
 			regularPoint := arg.Have(
 				"a rational point with an invertible pair is a regular point",
-				"biaffine_regular_point(restrict_ring(field_ring(M), constant_composite(M, K, l)), "+
+				"biaffine_regular_point( "+
+					"    restrict_ring(field_ring(P.ambient), constant_composite(P.ambient, P.functions, l)), "+
 					"    l, "+
 					"    «pmExtendedChart0», "+
 					"    «pmExtendedChart1», "+
@@ -1451,7 +1474,8 @@ var PlaneRegularPointsFromBezout = planeRegularPointsFromBezoutThm{family.Add(re
 					module_record.RestrictRingTwice.At(fieldRing, composite, overlap),
 					field.RestrictFieldRecords,
 					lattice_pair_twist.BiaffineRegularPointDef.At(
-						arg.TermAs[RingOps[A]]("restrict_ring(field_ring(M), constant_composite(M, K, l))"),
+						arg.TermAs[RingOps[A]](
+							"restrict_ring(field_ring(P.ambient), constant_composite(P.ambient, P.functions, l))"),
 						l,
 						firstChart,
 						secondChart,
@@ -1466,7 +1490,11 @@ var PlaneRegularPointsFromBezout = planeRegularPointsFromBezoutThm{family.Add(re
 				By(
 					biaffine,
 					lattice_pair.BiaffineDef.At(
-						overlapRing, firstChart, secondChart, t, arg.TermAs[A]("«pmExtendedField».inv(t)"))))
+						overlapRing,
+						firstChart,
+						secondChart,
+						P.Parameter,
+						arg.TermAs[A]("«pmExtendedField».inv(P.parameter)"))))
 			rationalFirst := arg.Have(
 				"the point is a rational ideal of the first chart",
 				"rational_ideal(«overlapRing», l, «pmExtendedChart0», «point»)",
@@ -1496,26 +1524,27 @@ var PlaneRegularPointsFromBezout = planeRegularPointsFromBezoutThm{family.Add(re
 				"generated by t − φ(t) and z − φ(z) in the first chart read in the composite",
 				"«point» = "+
 					"ideal_span(restrict_ring(field_ring(«pmExtendedField»), «pmExtendedChart0»), "+
-					"    {t - phi(t), z - phi(z)})",
+					"    {P.parameter - phi(P.parameter), P.generator - phi(P.generator)})",
 				Simp(Fwd(field.RestrictFieldRecords)),
 				By(generated, firstReading))
 			generatorsIn := arg.Have(
 				"the generators lie in the first chart",
-				"t - phi(t) ∈ «pmExtendedChart0» ∧ z - phi(z) ∈ «pmExtendedChart0»",
+				"P.parameter - phi(P.parameter) ∈ «pmExtendedChart0» ∧ "+
+					"P.generator - phi(P.generator) ∈ «pmExtendedChart0»",
 				BySets(onPoint))
 			valuesInField := arg.Have(
 				"φ(t) lies in M",
-				"phi(t) ∈ M.carrier",
+				"phi(P.parameter) ∈ P.ambient.carrier",
 				BySets(pointValues, lSubfield, field.SubfieldSubset.At(m, l)))
 			uNonzero := arg.Have(
 				"t − φ(t) is not zero, t lying off l",
-				"t - phi(t) ≠ M.zero",
+				"P.parameter - phi(P.parameter) ≠ P.ambient.zero",
 				Derive(func(c *Argument) {
 					same := c.SupposeNot()
 					equal := c.Have(
 						"t would be φ(t)",
-						"t = phi(t)",
-						ByArith(M, same, tInM, valuesInField))
+						"P.parameter = phi(P.parameter)",
+						ByArith(P.Ambient, same, tInM, valuesInField))
 					c.Show(
 						"which lies in l",
 						By(Normalized, equal, pointValues, tOff))
@@ -1525,7 +1554,7 @@ var PlaneRegularPointsFromBezout = planeRegularPointsFromBezoutThm{family.Add(re
 				"prime_ideal(restrict_ring(field_ring(«pmExtendedField»), «pmExtendedChart0»), fst(«pair»)) ∧ "+
 					"fst(«pair») = "+
 					"ideal_span(restrict_ring(field_ring(«pmExtendedField»), «pmExtendedChart0»), "+
-					"    {t - phi(t), z - phi(z)}) ∧ "+
+					"    {P.parameter - phi(P.parameter), P.generator - phi(P.generator)}) ∧ "+
 					"g ∉ fst(«pair»)",
 				Simp(Fwd(pairs.Fst)),
 				By(prime, generatedInComposite, gOff))
@@ -1535,7 +1564,7 @@ var PlaneRegularPointsFromBezout = planeRegularPointsFromBezoutThm{family.Add(re
 					"    «pmExtendedChart0», "+
 					"    «pmExtendedChart1», "+
 					"    «pair», "+
-					"    t - phi(t)) = "+
+					"    P.parameter - phi(P.parameter)) = "+
 					"1",
 				By(
 					compositeFieldOn,
@@ -1550,8 +1579,8 @@ var PlaneRegularPointsFromBezout = planeRegularPointsFromBezoutThm{family.Add(re
 						firstChart,
 						secondChart,
 						pair,
-						arg.TermAs[A]("t - phi(t)"),
-						arg.TermAs[A]("z - phi(z)"),
+						arg.TermAs[A]("P.parameter - phi(P.parameter)"),
+						arg.TermAs[A]("P.generator - phi(P.generator)"),
 						g,
 						h)))
 			arg.Show(

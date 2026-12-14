@@ -626,21 +626,62 @@ var InteriorClosureComplement = interiorClosureComplementThm{family.Add(registry
 })}
 
 // OpenInterClosure — an open set meets a closure inside the closure of
-// its meet with the set.
+// its meet with the set. Intersect every neighborhood of the point with
+// u and use that smaller neighborhood to meet s.
 var OpenInterClosure = openInterClosureThm{family.Add(registry.ProofEntry{
 	Name: "OpenInterClosure",
 	Key:  "prop_d7dddd693b0d558e",
-	Deps: []registry.EntryLike{ClosurePointwise, InterOpen},
-	Build: family.Card(IsTopology.Statement(Statement{
-		Binders: "∀u s:set(A).",
-		Hypotheses: []string{
-			"u ∈ T",
-			"s ⊆ ⋃T",
-		},
+	Build: IsTopology.Law(Statement{
+		Binders:    "∀u s:set(A).",
+		Hypotheses: []string{"u ∈ T", "s ⊆ ⋃T"},
 		Conclusion: "u ∩ closure(s) ⊆ closure(u ∩ s)",
+	}, func(
+		a *Argument,
+		topology IsTopologyFact[on.T],
+		u, s *Expr[Set[A]],
+		openU, inside Fact,
+	) {
+		trace := a.TermAs[Set[A]]("u ∩ s")
+		traceInSpace := a.Have(
+			"u ∩ s lies in the space",
+			"u ∩ s ⊆ ⋃T",
+			BySets(inside))
+		a.Do(Simp(Fwd(set_basic.SubsetDef)))
+		x := a.FixAs[A]("x")
+		inBoth := a.Assume()
+		point := a.Conjuncts(
+			a.Have(
+				"x lies in u and in the closure of s",
+				"x ∈ u ∧ x ∈ closure(s)",
+				BySets(inBoth)),
+			"x is in u",
+			"x is in the closure of s")
+		inSpace := a.Have(
+			"x lies in the ambient space because u is open",
+			"x ∈ ⋃T",
+			BySets(openU, point[0]))
+		neighborhoods := a.Have(
+			"every open neighborhood of x meets u ∩ s",
+			"∀w:set(A). w ∈ T ∧ x ∈ w ⇒ ¬(w ∩ (u ∩ s) = ∅)",
+			Derive(func(b *Argument) {
+				w := b.FixAs[Set[A]]("w")
+				around := b.Assume()
+				refines := b.Have(
+					"w ∩ u is an open neighborhood of x",
+					"w ∩ u ∈ T ∧ x ∈ w ∩ u",
+					BySets(around, openU, point[0], At(InterOpen.Read(topology), w, u)))
+				meets := b.Have(
+					"this smaller neighborhood meets s because x lies in its closure",
+					"¬((w ∩ u) ∩ s = ∅)",
+					By(inside, point[1], refines, ClosurePointwise.Read(topology).At(s, x)))
+				b.Show(
+					"a point in that intersection lies in w and in u ∩ s",
+					BySets(meets))
+			}))
+		a.Show(
+			"x is a point of the closure of u ∩ s",
+			By(traceInSpace, inSpace, neighborhoods, ClosurePointwise.Read(topology).At(trace, x)))
 	}),
-		"By ClosurePointwise at both closures: an open w about a point of u ∩ closure(s) "+
-			"meets u in an open set about the point (InterOpen), which meets s, so w meets u ∩ s."),
 })}
 
 // DenseMeetsOpen — a subset of the space is dense exactly when it meets

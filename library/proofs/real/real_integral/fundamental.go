@@ -3,7 +3,9 @@
 // the function across it — finitely many points where the derivative
 // fails change nothing — the integral of a continuous function has the
 // function as the derivative in its upper bound, and so integrals change
-// by parts and under a substitution.
+// by parts and under a substitution, reflecting ⟦0, a⟧ in its midpoint
+// among them. When the short increments of F are f times the length, up to
+// η times the length, F has derivative f, and F(b) − F(a) is f's integral.
 
 package real_integral
 
@@ -15,6 +17,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/real/real_derivative"
 	"github.com/euc-ai/xugo/library/proofs/real/real_ring"
 	"github.com/euc-ai/xugo/library/proofs/real/real_sgn_abs"
+	"github.com/euc-ai/xugo/library/proofs/real/real_topology"
 	"github.com/euc-ai/xugo/library/proofs/real/tower/real_construction"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
@@ -370,6 +373,228 @@ var NewtonLeibnizContinuous = newtonLeibnizContinuousThm{family.Add(registry.Pro
 				"and the Newton–Leibniz theorem identifies I as F(b) − F(a)",
 				By(NewtonLeibniz.At(F, f, a, b, I), toI, FContinuous, derivative))
 		}),
+})}
+
+// IncrementIntegral — if every increment of F over a short enough interval of
+// ⟦a, b⟧ is f, at any point between, times the length, up to η times the
+// length, then f has integral F(b) − F(a) over ⟦a, b⟧. Measured from a point c
+// the increment is f(c)·(x − c) up to η·|x − c| on either side; so F is
+// continuous, f is too (the increments from c to x and back give f(x) and f(c)
+// the same slope up to 2η), F has derivative f inside, and Newton–Leibniz
+// applies.
+var IncrementIntegral = incrementIntegralThm{family.Add(registry.ProofEntry{
+	Name: "IncrementIntegral",
+	Key:  "prop_c2472ad7caddc85a",
+	Build: family.Theorem(Statement{
+		Binders: "∀F f:(real → real). ∀a b:real.",
+		Hypotheses: []string{
+			"a ≤ b",
+			"∀η:real. " +
+				"    &0 < η ⇒ " +
+				"    ∃δ:real. " +
+				"        &0 < δ ∧ " +
+				"        (∀x c y:real. " +
+				"            a ≤ x ∧ x ≤ c ∧ c ≤ y ∧ y ≤ b ∧ y - x < δ ⇒ " +
+				"            |F(y) - F(x) - f(c) * (y - x)| ≤ η * (y - x))",
+		},
+		Conclusion: "real_has_integral(f, a, b, F(b) - F(a))",
+	}, func(arg *Argument, F, f *Arrow[Real, Real], a, b *Expr[Real], ordered, increments Fact) {
+		near := arg.Have(
+			"measured from a point c, F's increment to x is f(c)·(x − c) up to η·|x − c|, on either side of c",
+			Statement{
+				Binders: "∀η:real.",
+				Hypotheses: []string{
+					"&0 < η",
+				},
+				Conclusion: "∃δ:real. " +
+					"    &0 < δ ∧ " +
+					"    (∀c x:real. " +
+					"        a ≤ c ∧ c ≤ b ∧ a ≤ x ∧ x ≤ b ∧ |x - c| < δ ⇒ " +
+					"        |F(x) - F(c) - f(c) * (x - c)| ≤ η * |x - c|)",
+			},
+			Derive(func(p *Argument) {
+				η := p.FixAs[Real]("η")
+				positive := p.Assume()
+				d, short := p.UnpackAs[Real](GroupPremises(positive, increments.At(η)), "d")
+				parts := p.Conjuncts(
+					short,
+					"d is positive",
+					"increments over intervals shorter than d are f at "+
+						"any point between times the length, up to η times it")
+				p.Take(d)
+				within := p.Have(
+					"within d of c, c is a point between c and x",
+					Statement{
+						Binders: "∀c x:real.",
+						Hypotheses: []string{
+							"a ≤ c",
+							"c ≤ b",
+							"a ≤ x",
+							"x ≤ b",
+							"|x - c| < d",
+						},
+						Conclusion: "|F(x) - F(c) - f(c) * (x - c)| ≤ η * |x - c|",
+					},
+					Derive(func(q *Argument) {
+						c := q.FixAs[Real]("c")
+						x := q.FixAs[Real]("x")
+						given := q.Assume()
+						q.Show(
+							"the increment from c to x, or from x to c",
+							ByArith(given, parts[1].At(c, c, x), parts[1].At(x, c, c)))
+					}))
+				p.Show(
+					"d serves",
+					By(parts[0], within))
+			}))
+		fContinuous := arg.Have(
+			"f is continuous on ⟦a, b⟧: from c to x and back, "+
+				"F's increments give f(x) and f(c) one slope up to ε/2",
+			"real_continuous_on(⟦a, b⟧, f)",
+			Unfold(real_continuous.RealContinuousOnDef),
+			Derive(func(p *Argument) {
+				c := p.FixAs[Real]("c")
+				cIn := p.Assume()
+				p.FixAs[Real]("ε")
+				positive := p.Assume()
+				quarter := p.Have(
+					"ε/4 is positive",
+					"&0 < ε / &4",
+					ByArith(positive))
+				d, short := p.UnpackAs[Real](GroupPremises(quarter, near.At(p.TermAs[Real]("ε / &4"))), "d")
+				parts := p.Conjuncts(
+					short,
+					"d is positive",
+					"within d the increment from each point c is f(c)·(x − c) up to ε/4·|x − c|")
+				p.Take(d)
+				within := p.Have(
+					"within d of c, f is within ε of f(c)",
+					"∀x:real. x ∈ ⟦a, b⟧ ∧ |x - c| < d ⇒ |f(x) - f(c)| < ε",
+					Derive(func(q *Argument) {
+						x := q.FixAs[Real]("x")
+						given := q.Assume()
+						slopes := q.Have(
+							"the increments from c to x and from x to c bound the change of slope",
+							"|f(x) - f(c)| * |x - c| ≤ ε / &2 * |x - c|",
+							ByArith(
+								given,
+								cIn,
+								parts[1].At(c, x),
+								parts[1].At(x, c),
+								real_topology.ClosedIntervalMembership.At(x, a, b),
+								real_topology.ClosedIntervalMembership.At(c, a, b)))
+						q.Cases(q.Term("x = c"))
+						q.When(
+							"at c itself there is nothing to bound",
+							func(w *Argument, same Fact) {
+								w.Show(
+									"f(c) − f(c) = 0",
+									ByArith(same, positive))
+							})
+						q.Otherwise(
+							"off c the positive |x − c| cancels",
+							func(w *Argument, apart Fact) {
+								w.Show(
+									"|f(x) − f(c)| ≤ ε/2",
+									ByArith(apart, slopes, positive))
+							})
+					}))
+				p.Show(
+					"d serves",
+					By(parts[0], within))
+			}))
+		FContinuous := arg.Have(
+			"F is continuous on ⟦a, b⟧: near c its increment is at most (|f(c)| + 1)·|x − c|",
+			"real_continuous_on(⟦a, b⟧, F)",
+			Unfold(real_continuous.RealContinuousOnDef),
+			Derive(func(p *Argument) {
+				c := p.FixAs[Real]("c")
+				cIn := p.Assume()
+				p.FixAs[Real]("ε")
+				positive := p.Assume()
+				_, short := p.UnpackAs[Real](near.At(p.TermAs[Real]("&1")), "d")
+				parts := p.Conjuncts(
+					short,
+					"d is positive",
+					"within d the increment from each point c is f(c)·(x − c) up to |x − c|")
+				p.Take(p.TermAs[Real]("min(d, ε / (|f(c)| + &1))"))
+				within := p.Have(
+					"closer to c than ε/(|f(c)| + 1), F is within ε of F(c)",
+					"∀x:real. x ∈ ⟦a, b⟧ ∧ |x - c| < min(d, ε / (|f(c)| + &1)) ⇒ |F(x) - F(c)| < ε",
+					Derive(func(q *Argument) {
+						x := q.FixAs[Real]("x")
+						given := q.Assume()
+						q.Show(
+							"|F(x) − F(c)| ≤ (|f(c)| + 1)·|x − c| < ε",
+							ByArith(
+								given,
+								cIn,
+								parts[1].At(c, x),
+								real_topology.ClosedIntervalMembership.At(x, a, b),
+								real_topology.ClosedIntervalMembership.At(c, a, b)))
+					}))
+				p.Show(
+					"the radius is positive and serves",
+					ByArith(parts[0], positive, within))
+			}))
+		derivative := arg.Have(
+			"strictly inside ⟦a, b⟧, F has derivative f",
+			"∀x:real. a < x ∧ x < b ⇒ real_derivative_at(F, x, f(x))",
+			Derive(func(p *Argument) {
+				x := p.FixAs[Real]("x")
+				inside := p.Assume()
+				increment := p.Have(
+					"near x the increment of F is f(x)·(y − x) up to ε·|y − x|",
+					Statement{
+						Binders: "∀ε:real.",
+						Hypotheses: []string{
+							"&0 < ε",
+						},
+						Conclusion: "∃δ:real. " +
+							"    &0 < δ ∧ (∀y:real. &0 < |y - x| ∧ |y - x| < δ ⇒ |F(y) - F(x) - f(x) * (y - x)| < ε * |y - x|)",
+					},
+					Derive(func(q *Argument) {
+						q.FixAs[Real]("ε")
+						positive := q.Assume()
+						half := q.Have(
+							"ε/2 is positive",
+							"&0 < ε / &2",
+							ByArith(positive))
+						_, short := q.UnpackAs[Real](GroupPremises(half, near.At(q.TermAs[Real]("ε / &2"))), "d")
+						parts := q.Conjuncts(
+							short,
+							"d is positive",
+							"within d the increments from x are within ε/2·|y − x| of f(x)·(y − x)")
+						q.Take(q.TermAs[Real]("min(d, min(x - a, b - x))"))
+						within := q.Have(
+							"closer to x than d and than the ends, the increment is within ε/2·|y − x|",
+							Statement{
+								Binders: "∀y:real.",
+								Hypotheses: []string{
+									"&0 < |y - x|",
+									"|y - x| < min(d, min(x - a, b - x))",
+								},
+								Conclusion: "|F(y) - F(x) - f(x) * (y - x)| < ε * |y - x|",
+							},
+							Derive(func(w *Argument) {
+								y := w.FixAs[Real]("y")
+								given := w.Assume()
+								w.Show(
+									"y lies in ⟦a, b⟧, and ε/2·|y − x| < ε·|y − x|",
+									ByArith(given, inside, positive, parts[1].At(x, y)))
+							}))
+						q.Show(
+							"the radius is positive and serves",
+							ByArith(parts[0], inside, within))
+					}))
+				p.Show(
+					"which is the derivative",
+					By(increment, real_derivative.DerivativeIncrement.At(F, x, p.TermAs[Real]("f(x)"))))
+			}))
+		arg.Show(
+			"Newton–Leibniz",
+			By(ordered, fContinuous, FContinuous, derivative, NewtonLeibnizContinuous.At(F, f, a, b)))
+	}),
 })}
 
 // IntegrationByParts — for f and g with derivatives f' and g' at every
@@ -1183,6 +1408,97 @@ var RiemannIntegralAffineChange = riemannIntegralAffineChangeThm{family.Add(regi
 				"so the two integrals are one",
 				By(outer, inner, same))
 		}),
+})}
+
+// IntegralReflection — reflecting [0, a] in its midpoint keeps a function
+// continuous there and does not change its integral: the substitution t = a − s turns
+// the integral over [0, a] into the one from a back to 0 of the reflected
+// function with the factor −1 (RiemannIntegralAffineChange),
+// and reversing the bounds removes the sign.
+var IntegralReflection = integralReflectionThm{family.Add(registry.ProofEntry{
+	Name: "IntegralReflection",
+	Key:  "prop_ab8b8887030778b5",
+	Build: family.Theorem(Statement{
+		Binders: "∀f:(real → real). ∀a:real.",
+		Hypotheses: []string{
+			"&0 ≤ a",
+			"real_continuous_on(⟦&0, a⟧, f)",
+		},
+		Conclusion: "real_continuous_on(⟦&0, a⟧, λt:real. f(a - t)) ∧ " +
+			"real_integral(λt:real. f(a - t), &0, a) = real_integral(f, &0, a)",
+	}, func(arg *Argument, f *Arrow[Real, Real], a *Expr[Real], nonnegative, continuity Fact) {
+		zero := arg.TermAs[Real]("&0")
+		minusOne := arg.TermAs[Real]("-&1")
+		reflected := arg.TermAs[Fun[Real, Real]]("λt:real. f(a - t)")
+		segment := arg.TermAs[Set[Real]]("⟦&0, a⟧")
+		turn := arg.TermAs[Fun[Real, Real]]("λt:real. a - t")
+		turnContinuous := arg.Have(
+			"t ↦ a − t is continuous",
+			"real_continuous_on(⟦&0, a⟧, λt:real. a - t)",
+			By(
+				real_continuous.ContinuousOnConst.At(a, segment),
+				real_continuous.ContinuousOnId.At(segment),
+				real_continuous.ContinuousOnSub.At(
+					arg.TermAs[Fun[Real, Real]]("λt:real. a"), arg.TermAs[Fun[Real, Real]]("λt:real. t"), segment)))
+		turnInto := arg.Have(
+			"and maps [0, a] into itself",
+			"∀x:real. x ∈ ⟦&0, a⟧ ⇒ a - x ∈ ⟦&0, a⟧",
+			Derive(func(b *Argument) {
+				x := b.FixAs[Real]("x")
+				inside := b.Assume()
+				b.Show(
+					"0 ≤ x ≤ a gives 0 ≤ a − x ≤ a",
+					ByArith(
+						inside,
+						real_topology.ClosedIntervalMembership.At(x, zero, a),
+						real_topology.ClosedIntervalMembership.At(b.TermAs[Real]("a - x"), zero, a)))
+			}))
+		composite := arg.Have(
+			"so f after it is continuous on [0, a]",
+			"real_continuous_on(⟦&0, a⟧, f ∘ (λt:real. a - t))",
+			By(
+				continuity,
+				turnContinuous,
+				turnInto,
+				real_continuous.ContinuousOnCompose.At(f, turn, segment, segment)))
+		reflectedContinuous := arg.Have(
+			"that is, the reflected function is continuous on [0, a]",
+			"real_continuous_on(⟦&0, a⟧, λt:real. f(a - t))",
+			By(Normalized, composite, functions.ComposeApply.At(f, turn)))
+		signed := arg.Have(
+			"with the factor −1 the reflected function is the substituted one",
+			"(λt:real. -&1 * f(a - t)) = (λt:real. f(a + -&1 * t) * -&1)",
+			Funext(),
+			ByArith())
+		reflection := arg.Have(
+			"substitute t = a − s and reverse the bounds",
+			"real_integral(λt:real. f(a - t), &0, a) = real_integral(f, &0, a)",
+			CalcEq(
+				Leg(
+					arg.TermAs[Real]("-real_integral(λt:real. -&1 * f(a - t), &0, a)"),
+					"the factor −1 comes out of the integral",
+					ByArith(
+						nonnegative,
+						reflectedContinuous,
+						ContinuousHasIntegral.At(reflected, zero, a),
+						RiemannIntegralScale.At(
+							reflected, zero, a, arg.TermAs[Real]("real_integral(λt:real. f(a - t), &0, a)"), minusOne))),
+				Leg(
+					arg.TermAs[Real]("-real_integral(f, a, &0)"),
+					"the substitution s = a + (−1)·t carries [0, a] to the bounds from a to 0",
+					signed.Rw(),
+					ByArith(nonnegative, continuity, RiemannIntegralAffineChange.At(f, zero, a, a, minusOne, zero, a))),
+				FinalLeg(
+					"reversing the bounds negates the integral",
+					ByArith(
+						nonnegative,
+						continuity,
+						ContinuousHasIntegral.At(f, zero, a),
+						IntegralReverse.At(f, zero, a, arg.TermAs[Real]("real_integral(f, &0, a)"))))))
+		arg.Show(
+			"both",
+			By(reflectedContinuous, reflection))
+	}),
 })}
 
 // IntegralSubstitution — change of variables: for g with derivative g' at

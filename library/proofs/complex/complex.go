@@ -1,7 +1,8 @@
 // Package complex is the aggregator for the complex numbers:
 // complex_field (the type, its arithmetic, conjugation, and ℂ as an
 // instance of the abstract field), complex_abs (the modulus),
-// complex_series (series and their sums), complex_exp (the
+// complex_series (series and their sums), unordered_sum (enumeration-independent
+// sums over arbitrary index sets), complex_exp (the
 // exponential, the cosine and the sine, and Euler's formula) and
 // complex_polynomial (the fundamental theorem of algebra);
 // complex_topology (ℂ as a metric space: limits and continuity) and
@@ -12,6 +13,8 @@
 // the principal logarithm); path_integral (integrals along piecewise
 // smooth paths); cauchy_integral (Cauchy's theorem and integral formula
 // and what follows from them, series of holomorphic functions among it);
+// complex_matrix (pointwise complex matrix determinants, Hermitian positive
+// inverses);
 // residue (winding indices, residues, the orders of zeros
 // and poles); complex_cpow (complex powers), dirichlet_series, riemann_zeta (ζ on
 // Re s > 0) and tauberian (Newman's theorem); group_character and
@@ -25,6 +28,11 @@
 package complex
 
 import (
+	_ "github.com/euc-ai/xugo/library/proofs/complex/gamma_factors"
+	_ "github.com/euc-ai/xugo/library/proofs/complex/holomorphic_integral"
+	_ "github.com/euc-ai/xugo/library/proofs/complex/lattice_poisson"
+	_ "github.com/euc-ai/xugo/library/proofs/complex/prime_tauberian"
+
 	_ "github.com/euc-ai/xugo/library/proofs/complex/cauchy_integral"
 	_ "github.com/euc-ai/xugo/library/proofs/complex/complex_abs"
 	_ "github.com/euc-ai/xugo/library/proofs/complex/complex_cpow"
@@ -32,6 +40,7 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/complex/complex_exp"
 	_ "github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	_ "github.com/euc-ai/xugo/library/proofs/complex/complex_log"
+	_ "github.com/euc-ai/xugo/library/proofs/complex/complex_matrix"
 	_ "github.com/euc-ai/xugo/library/proofs/complex/complex_polynomial"
 	_ "github.com/euc-ai/xugo/library/proofs/complex/complex_power_series"
 	_ "github.com/euc-ai/xugo/library/proofs/complex/complex_series"
@@ -48,4 +57,5 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/complex/residue"
 	_ "github.com/euc-ai/xugo/library/proofs/complex/riemann_zeta"
 	_ "github.com/euc-ai/xugo/library/proofs/complex/tauberian"
+	_ "github.com/euc-ai/xugo/library/proofs/complex/unordered_sum"
 )

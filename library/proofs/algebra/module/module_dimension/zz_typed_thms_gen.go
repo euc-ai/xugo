@@ -772,6 +772,37 @@ func (th dualDimReading[Car0, Car1]) At[Type0 TypePhantom](inv Typed[Fun[Type0, 
 	return th.fact.At(inv)
 }
 
+type dualFiniteDimensionalThm struct{ entry *registry.ProofEntry }
+
+func (th dualFiniteDimensionalThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th dualFiniteDimensionalThm) DepName() string { return th.entry.Name }
+
+func (th dualFiniteDimensionalThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th dualFiniteDimensionalThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th dualFiniteDimensionalThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], inv Typed[Fun[Type0, Type0]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, inv)
+}
+
+type dualFiniteDimensionalReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th dualFiniteDimensionalReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th dualFiniteDimensionalThm) Read[S interface {
+	proof.StructurePhantom
+	module.ModuleStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) dualFiniteDimensionalReading[Car0, Car1] {
+	return dualFiniteDimensionalReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}
+
+func (th dualFiniteDimensionalReading[Car0, Car1]) At[Type0 TypePhantom](inv Typed[Fun[Type0, Type0]]) Fact {
+	return th.fact.At(inv)
+}
+
 type fieldResiduesColengthThm struct{ entry *registry.ProofEntry }
 
 func (th fieldResiduesColengthThm) Entry() *registry.ProofEntry { return th.entry }

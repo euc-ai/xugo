@@ -33,8 +33,8 @@ var SchwartzRapid = schwartzRapidThm{family.Add(registry.ProofEntry{
 			"    vec⟨n⟩(&0, x) ⇒ " +
 			"    real_pow(&1 + real_sum({i:num | i < n}, λi:num. real_pow(x(i), 2)), p) * |f(x)| ≤ C)",
 	},
-		"the word of length 0 is the function itself (ps_derivative_word at 0), so "+
-			"the definition bounds (1 + |x|²)²ᵖ|f(x)|² by some C, and (1 + |x|²)ᵖ|f(x)| "+
+		"the word of length 0 is the function itself (ordered_partial_derivative at 0), "+
+			"so the definition bounds (1 + |x|²)²ᵖ|f(x)|² by some C, and (1 + |x|²)ᵖ|f(x)| "+
 			"by √C; a function smooth on the open set of n-vectors is continuous there"),
 })}
 
@@ -92,8 +92,8 @@ var SchwartzDerivativeCoordinate = schwartzDerivativeCoordinateThm{family.Add(re
 			"            complex_i * complex_of_real(partial_derivative(λy:(num → real). im(f(y)), i, x))))",
 	},
 		"the partial derivative: a derivative word of ∂ᵢf is the word with i put first, j′(0) = i "+
-			"and j′(l + 1) = j(l) (ps_derivative_word applies its last letter last), bounded by the "+
-			"definition, and ∂ᵢ of a smooth function is smooth (vec_smooth.SmoothPartial). The "+
+			"and j′(l + 1) = j(l) (ordered_partial_derivative applies its last letter last), bounded by "+
+			"the definition, and ∂ᵢ of a smooth function is smooth (vec_smooth.SmoothPartial). The "+
 			"coordinate: a derivative word of xᵢf is xᵢ times the word of f plus, for each letter equal "+
 			"to i, the word of f with that letter removed (Leibniz, vec_smooth.PartialDerivativeMul); "+
 			"xᵢ² ≤ 1 + |x|², so the bound at power p + 1 covers the first term"),

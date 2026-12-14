@@ -37,30 +37,6 @@ func (th bottFredholmIndexThm) At(n Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
-type exteriorOrthogonalThm struct{ entry *registry.ProofEntry }
-
-func (th exteriorOrthogonalThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th exteriorOrthogonalThm) DepName() string { return th.entry.Name }
-
-func (th exteriorOrthogonalThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th exteriorOrthogonalThm) At(n Typed[Nat], O Typed[Fun2[Nat, Nat, Real]], b, c Typed[Nat]) Fact {
-	return At(th.entry, n, O, b, c)
-}
-
-type exteriorOrthogonalReading struct{ fact Fact }
-
-func (th exteriorOrthogonalReading) AsFact() Fact { return th.fact }
-
-func (th exteriorOrthogonalThm) Read(instance any) exteriorOrthogonalReading {
-	return exteriorOrthogonalReading{fact: Read(th.entry, instance)}
-}
-
-func (th exteriorOrthogonalReading) At(b, c Typed[Nat]) Fact {
-	return th.fact.At(b, c)
-}
-
 type gaussianKernelThm struct{ entry *registry.ProofEntry }
 
 func (th gaussianKernelThm) Entry() *registry.ProofEntry { return th.entry }
@@ -107,14 +83,6 @@ func (th groundFrameIndependentThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th groundFrameIndependentThm) At(n Typed[Nat], O Typed[Fun2[Nat, Nat, Real]]) Fact {
 	return At(th.entry, n, O)
-}
-
-type groundFrameIndependentReading struct{ fact Fact }
-
-func (th groundFrameIndependentReading) AsFact() Fact { return th.fact }
-
-func (th groundFrameIndependentThm) Read(instance any) groundFrameIndependentReading {
-	return groundFrameIndependentReading{fact: Read(th.entry, instance)}
 }
 
 type hermiteCompleteThm struct{ entry *registry.ProofEntry }
@@ -253,8 +221,8 @@ func (th orthogonalCovarianceThm) Read(instance any) orthogonalCovarianceReading
 	return orthogonalCovarianceReading{fact: Read(th.entry, instance)}
 }
 
-func (th orthogonalCovarianceReading) At(f Typed[Fun2[Fun[Nat, Real], Nat, Complex]]) Fact {
-	return th.fact.At(f)
+func (th orthogonalCovarianceReading) At(O Typed[Fun2[Nat, Nat, Real]]) Fact {
+	return th.fact.At(O)
 }
 
 type orthogonalDomainThm struct{ entry *registry.ProofEntry }
@@ -269,18 +237,6 @@ func (th orthogonalDomainThm) At(n, e Typed[Nat], O Typed[Fun2[Nat, Nat, Real]],
 	return At(th.entry, n, e, O, graph, u, v)
 }
 
-type orthogonalDomainReading struct{ fact Fact }
-
-func (th orthogonalDomainReading) AsFact() Fact { return th.fact }
-
-func (th orthogonalDomainThm) Read(instance any) orthogonalDomainReading {
-	return orthogonalDomainReading{fact: Read(th.entry, instance)}
-}
-
-func (th orthogonalDomainReading) At(e Typed[Nat], graph Typed[Bool], u, v Typed[Fun[Prod[Fun[Nat, Nat], Nat], Complex]]) Fact {
-	return th.fact.At(e, graph, u, v)
-}
-
 type orthogonalOperatorCommutesThm struct{ entry *registry.ProofEntry }
 
 func (th orthogonalOperatorCommutesThm) Entry() *registry.ProofEntry { return th.entry }
@@ -293,18 +249,6 @@ func (th orthogonalOperatorCommutesThm) At(n, e Typed[Nat], O Typed[Fun2[Nat, Na
 	return At(th.entry, n, e, O, u)
 }
 
-type orthogonalOperatorCommutesReading struct{ fact Fact }
-
-func (th orthogonalOperatorCommutesReading) AsFact() Fact { return th.fact }
-
-func (th orthogonalOperatorCommutesThm) Read(instance any) orthogonalOperatorCommutesReading {
-	return orthogonalOperatorCommutesReading{fact: Read(th.entry, instance)}
-}
-
-func (th orthogonalOperatorCommutesReading) At(e Typed[Nat], u Typed[Fun[Prod[Fun[Nat, Nat], Nat], Complex]]) Fact {
-	return th.fact.At(e, u)
-}
-
 type rotationIntertwiningThm struct{ entry *registry.ProofEntry }
 
 func (th rotationIntertwiningThm) Entry() *registry.ProofEntry { return th.entry }
@@ -315,14 +259,6 @@ func (th rotationIntertwiningThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th rotationIntertwiningThm) At(n Typed[Nat], O Typed[Fun2[Nat, Nat, Real]]) Fact {
 	return At(th.entry, n, O)
-}
-
-type rotationIntertwiningReading struct{ fact Fact }
-
-func (th rotationIntertwiningReading) AsFact() Fact { return th.fact }
-
-func (th rotationIntertwiningThm) Read(instance any) rotationIntertwiningReading {
-	return rotationIntertwiningReading{fact: Read(th.entry, instance)}
 }
 
 type schwartzAlgebraThm struct{ entry *registry.ProofEntry }
@@ -513,22 +449,6 @@ func (th moduleDefThm) DefinedConstant() core.ConstTermMeta {
 
 func (th moduleDefThm) At(n, e Typed[Nat], graph Typed[Bool]) Fact {
 	return At(th.entry, n, e, graph)
-}
-
-type orthogonalDefThm struct{ entry *registry.ProofEntry }
-
-func (th orthogonalDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th orthogonalDefThm) DepName() string { return th.entry.Name }
-
-func (th orthogonalDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th orthogonalDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th orthogonalDefThm) At(n Typed[Nat], O Typed[Fun2[Nat, Nat, Real]]) Fact {
-	return At(th.entry, n, O)
 }
 
 type physicalDefThm struct{ entry *registry.ProofEntry }

@@ -369,7 +369,9 @@ var FieldUnitsFirstVanishing = fieldUnitsFirstVanishingThm{family.Add(registry.P
 					a.TermAs[Fun2[Nat, cechCochain, Fun[galoisTuple, A]]](
 						"galois_cech_comparison(M, E, L, «units»(L).zero)"),
 					one),
-				At(cochain_complex.IsomorphicCohomologyExact, intRing, coverCech, groupCochains, one)))
+				At(cochain_complex.IsomorphicCohomologyExact, intRing, coverCech, groupCochains, one),
+				cochain_complex.CochainExactAtDef.At(coverCech, one),
+				cochain_complex.CochainExactAtDef.At(groupCochains, one)))
 		sCech := a.TermAs[chain_complex.ComplexOps[Int, cechCochain]]("«cech»(S)")
 		sComplex := a.Have(
 			"the Čech cochains of S form a complex",
@@ -410,7 +412,11 @@ var FieldUnitsFirstVanishing = fieldUnitsFirstVanishingThm{family.Add(registry.P
 			"the cover by L has the zero class alone in degree one",
 			"cohomology(«cech»({field_etale_morphism(L, E, λx:A. x)}), 1) = "+
 				"{coboundaries(«cech»({field_etale_morphism(L, E, λx:A. x)}), 1)}",
-			By(coverExact, cochain_complex.CohomologyTrivialIffExact.Read(coverComplex).At(one)))
+			By(
+				coverExact,
+				a.Unfolded(
+					cochain_complex.CohomologyTrivialIffExact.Read(coverComplex).At(one),
+					cochain_complex.CochainExactAtDef)))
 		images := a.Have(
 			"so refinement carries every class of S to the zero class of the cover",
 			Statement{
@@ -477,6 +483,10 @@ var FieldUnitsFirstVanishing = fieldUnitsFirstVanishingThm{family.Add(registry.P
 			BySets(onlyZero, zeroClass))
 		a.Show(
 			"one class in degree one means every cocycle is a coboundary",
-			By(classes, cochain_complex.CohomologyTrivialIffExact.Read(sComplex).At(one)))
+			By(
+				classes,
+				a.Unfolded(
+					cochain_complex.CohomologyTrivialIffExact.Read(sComplex).At(one),
+					cochain_complex.CochainExactAtDef)))
 	}),
 })}

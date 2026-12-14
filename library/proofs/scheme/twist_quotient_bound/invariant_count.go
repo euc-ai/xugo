@@ -6,13 +6,13 @@
 package twist_quotient_bound
 
 import (
-	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/algebraic_element"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field_automorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field_extension"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/finite_field"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/function_field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/galois_correspondence"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/symmetric_group"
@@ -54,17 +54,13 @@ type _invariantChart struct {
 // readInvariantChart reads InvariantChartRing apart at the subgroup H of a good open.
 func readInvariantChart(
 	arg *Argument,
-	M field.FieldFact[on.M],
-	K, k, L *Expr[Set[A]],
-	t *Expr[A],
-	C *Expr[Set[A]],
-	a *Arrow[Nat, A],
+	good Fact,
+	K *Expr[Set[A]],
 	H *Expr[Set[symmetric_group.Permutation[A]]],
-	subfieldK, good, subgroupH, fixedIs Fact,
+	subfieldK, subgroupH, fixedIs Fact,
 ) _invariantChart {
 	parts := arg.Conjuncts(
-		GroupPremises(
-			subfieldK, good, subgroupH, fixedIs, InvariantChartRing.Read(M).At(K, k, L, t, C, a, H)),
+		GroupPremises(subfieldK, subgroupH, fixedIs, At(Read(InvariantChartRing, good), K, H)),
 		"the invariants are a subring",
 		"they lie in K",
 		"K holds k(t)",
@@ -96,85 +92,83 @@ func readInvariantChart(
 // denominator inverted.
 var InvariantChartRing = invariantChartRingThm{family.Add(registry.ProofEntry{
 	Name: "InvariantChartRing",
-	Key:  "prop_93c6f43541297fa5",
+	Key:  "prop_8cb301bc0594b6a0",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:field_on(A). ∀K k L:set(A). ∀t:A. ∀C:set(A). ∀a:(num → A). ∀H:set(permutation(A)).",
+		Binders: "∀U:galois_good_open(A). ∀K:set(A). ∀H:set(permutation(A)).",
 		Hypotheses: []string{
-			"subfield(M, K)",
-			"galois_good_open(M, k, L, t, C, a)",
-			"subgroup(galois_group(M, «base», L), H)",
-			"K = fixed_field(L, H)",
+			"subfield(U.ambient, K)",
+			"subgroup(galois_group(U.ambient, «base», U.functions), H)",
+			"K = fixed_field(U.functions, H)",
 		},
-		Conclusion: "subring(field_ring(M), invariant_chart(C, H)) ∧ " +
-			"invariant_chart(C, H) ⊆ K ∧ " +
+		Conclusion: "subring(field_ring(U.ambient), invariant_chart(U.chart, H)) ∧ " +
+			"invariant_chart(U.chart, H) ⊆ K ∧ " +
 			"«base» ⊆ K ∧ " +
-			"K ⊆ L ∧ " +
-			"k ⊆ invariant_chart(C, H) ∧ " +
-			"t ∈ invariant_chart(C, H) ∧ " +
-			"«scalars» ⊆ invariant_chart(C, H) ∧ " +
-			"M.inv(polynomial_eval(a, t)) ∈ invariant_chart(C, H) ∧ " +
-			"subring(field_ring(M), «scalars») ∧ " +
+			"K ⊆ U.functions ∧ " +
+			"U.constants ⊆ invariant_chart(U.chart, H) ∧ " +
+			"U.parameter ∈ invariant_chart(U.chart, H) ∧ " +
+			"«scalars» ⊆ invariant_chart(U.chart, H) ∧ " +
+			"U.ambient.inv(polynomial_eval(U.denominator, U.parameter)) ∈ invariant_chart(U.chart, H) ∧ " +
+			"subring(field_ring(U.ambient), «scalars») ∧ " +
 			"«scalars» ⊆ K ∧ " +
-			"(∀y:A. y ∈ C ∧ y ∈ K ⇒ y ∈ invariant_chart(C, H))",
+			"(∀y:A. y ∈ U.chart ∧ y ∈ K ⇒ y ∈ invariant_chart(U.chart, H))",
 		Abbrev: Abbrev{
-			{Name: "base", Text: "field_adjoin(M, k, {t})"},
-			{Name: "G", Text: "field_automorphisms(M, «base», L)"},
-			{Name: "polynomials", Text: "polynomial_image(field_ring(M), k, t)"},
-			{Name: "scalars", Text: "ring_away(field_ring(M), «polynomials», polynomial_eval(a, t))"},
+			{Name: "base", Text: "field_adjoin(U.ambient, U.constants, {U.parameter})"},
+			{Name: "G", Text: "field_automorphisms(U.ambient, «base», U.functions)"},
+			{Name: "polynomials", Text: "polynomial_image(field_ring(U.ambient), U.constants, U.parameter)"},
+			{Name: "scalars", Text: "ring_away(field_ring(U.ambient), " +
+				"    «polynomials», " +
+				"    polynomial_eval(U.denominator, U.parameter))"},
 		},
 	},
 		func(
 			arg *Argument,
-			M field.FieldFact[on.M],
-			K, k, L *Expr[Set[A]],
-			t *Expr[A],
-			C *Expr[Set[A]],
-			a *Arrow[Nat, A],
+			good Fact,
+			K *Expr[Set[A]],
 			H *Expr[Set[symmetric_group.Permutation[A]]],
-			subfieldK, good, subgroupH, fixedIs Fact,
+			subfieldK, subgroupH, fixedIs Fact,
 		) {
-			fieldM := arg.TermAs[FieldOps[A]]("M")
+			U := galois_good_open.ReadGoodOpen(arg, good)
+			fieldM := arg.TermAs[FieldOps[A]]("U.ambient")
 			base := arg.TermAs[Set[A]]("«base»")
 			polynomials := arg.TermAs[Set[A]]("«polynomials»")
-			value := arg.TermAs[A]("polynomial_eval(a, t)")
+			value := arg.TermAs[A]("polynomial_eval(U.denominator, U.parameter)")
 			CInL := galois_good_open.GoodOpenChartInField.Read(good)
 			HInG := arg.Have(
 				"H lies in G",
 				"H ⊆ «G»",
-				By(subgroupH, field_automorphism.GaloisGroupSubgroup.At(fieldM, base, L, H)))
+				By(subgroupH, field_automorphism.GaloisGroupSubgroup.At(fieldM, base, U.Functions, H)))
 			invariants := arg.Conjuncts(
 				arg.Have(
 					"the invariants of C are a subring of C holding what lies in C and in k(t)",
-					"subring(field_ring(M), invariant_chart(C, H)) ∧ "+
-						"invariant_chart(C, H) ⊆ C ∧ "+
-						"(∀y:A. y ∈ C ∧ y ∈ «base» ⇒ y ∈ invariant_chart(C, H))",
+					"subring(field_ring(U.ambient), invariant_chart(U.chart, H)) ∧ "+
+						"invariant_chart(U.chart, H) ⊆ U.chart ∧ "+
+						"(∀y:A. y ∈ U.chart ∧ y ∈ «base» ⇒ y ∈ invariant_chart(U.chart, H))",
 					By(
 						galois_good_open.GoodOpenFieldSubfield.Read(good),
-						good,
-						galois_good_open.GoodOpenChartSubring.Read(M).At(k, L, C, t, a),
+						Read(galois_good_open.GoodOpenChartSubring, good),
 						CInL,
 						HInG,
-						galois_good_open.InvariantChartFacts.Read(M).At(base, L, C, H))),
+						galois_good_open.InvariantChartFacts.Read(U.Ambient).At(base, U.Functions, U.Chart, H))),
 				"the invariants of C are a subring",
 				"they lie in C",
 				"they hold what lies in C and in k(t)")
 			subringD, holdsCommon := invariants[0], invariants[2]
 			meet := arg.Have(
 				"the invariants of C are C ∩ K",
-				"∀y:A. y ∈ invariant_chart(C, H) ⇔ y ∈ C ∧ y ∈ K",
+				"∀y:A. y ∈ invariant_chart(U.chart, H) ⇔ y ∈ U.chart ∧ y ∈ K",
 				fixedIs.Rw(),
 				BySets(
 					CInL,
-					galois_good_open.InvariantChartDef.At(C, H),
-					field_automorphism.FixedFieldDef.At(L, H)))
+					galois_good_open.InvariantChartDef.At(U.Chart, H),
+					field_automorphism.FixedFieldDef.At(U.Functions, H)))
 			fixedInL := arg.Have(
 				"K lies in L",
-				"K ⊆ L",
+				"K ⊆ U.functions",
 				fixedIs.Rw(),
-				BySets(field_automorphism.FixedFieldDef.At(L, H)))
+				BySets(field_automorphism.FixedFieldDef.At(U.Functions, H)))
 			fixed := arg.Have(
 				"H fixes k(t), which lies in L",
-				"∀y:A. y ∈ «base» ⇒ y ∈ L ∧ (∀p:permutation(A). p ∈ H ⇒ permutation_map(p, y) = y)",
+				"∀y:A. y ∈ «base» ⇒ y ∈ U.functions ∧ (∀p:permutation(A). p ∈ H ⇒ permutation_map(p, y) = y)",
 				Derive(func(b *Argument) {
 					b.FixAs[A]("y")
 					inBase := b.Assume()
@@ -189,30 +183,29 @@ var InvariantChartRing = invariantChartRingThm{family.Add(registry.ProofEntry{
 								inH := c.Assume()
 								c.Show(
 									"by the definition of G",
-									BySets(inH, inBase, HInG, field_automorphism.FieldAutomorphismsDef.At(fieldM, base, L)))
+									BySets(inH, inBase, HInG, field_automorphism.FieldAutomorphismsDef.At(fieldM, base, U.Functions)))
 							}))))
 				}))
 			baseFixed := arg.Have(
 				"so k(t) lies in K",
 				"«base» ⊆ K",
 				fixedIs.Rw(),
-				BySets(fixed, field_automorphism.FixedFieldDef.At(L, H)))
-			tm := galois_good_open.GoodParameterInField(arg, t, good)
+				BySets(fixed, field_automorphism.FixedFieldDef.At(U.Functions, H)))
+			tm := galois_good_open.GoodParameterInField(arg, U.Parameter, good)
 			away := arg.Conjuncts(
 				arg.Have(
 					"k[t] with a(t) inverted is a subring inside k(t)",
-					"subring(field_ring(M), «scalars») ∧ «polynomials» ⊆ «scalars» ∧ «scalars» ⊆ «base»",
+					"subring(field_ring(U.ambient), «scalars») ∧ «polynomials» ⊆ «scalars» ∧ «scalars» ⊆ «base»",
 					By(
-						M,
-						good,
-						galois_good_open.GoodOpenPolynomialsSubring.Read(M).At(k, L, C, t, a),
-						galois_good_open.GoodOpenRationalSubfield.Read(M).At(k, L, C, t, a),
+						U.Ambient,
+						Read(galois_good_open.GoodOpenPolynomialsSubring, good),
+						Read(galois_good_open.GoodOpenRationalSubfield, good),
 						GroupPremises(
 							galois_good_open.GoodOpenConstantsSubfield.Read(good),
-							algebraic_element.PolynomialImageRing.Read(M).At(k, tm)),
+							algebraic_element.PolynomialImageRing.Read(U.Ambient).At(U.Constants, tm)),
 						galois_good_open.GoodOpenDenominatorInPolynomials.Read(good),
 						galois_good_open.GoodOpenDenominatorValueNonzero.Read(good),
-						ring_away.RingAwayInSubfield.Read(M).At(polynomials, base, value))),
+						ring_away.RingAwayInSubfield.Read(U.Ambient).At(polynomials, base, value))),
 				"it is a subring",
 				"it holds k[t]",
 				"it lies in k(t)")
@@ -225,11 +218,10 @@ var InvariantChartRing = invariantChartRingThm{family.Add(registry.ProofEntry{
 					meet,
 					fixedInL,
 					baseFixed,
-					good,
-					galois_good_open.GoodOpenConstantsInChart.Read(M).At(k, L, C, t, a),
-					galois_good_open.GoodOpenParameterInChart.Read(M).At(k, L, C, t, a),
-					galois_good_open.GoodOpenDenominatorInverseInChart.Read(M).At(k, L, C, t, a),
-					galois_good_open.GoodOpenDenominatorInverseInRational.Read(M).At(k, L, C, t, a),
+					Read(galois_good_open.GoodOpenConstantsInChart, good),
+					Read(galois_good_open.GoodOpenParameterInChart, good),
+					Read(galois_good_open.GoodOpenDenominatorInverseInChart, good),
+					Read(galois_good_open.GoodOpenDenominatorInverseInRational, good),
 					galois_good_open.GoodOpenConstantsInRational.Read(good),
 					galois_good_open.GoodOpenParameterInRational.Read(good),
 					galois_good_open.GoodOpenChartHoldsBase.Read(good),
@@ -245,88 +237,87 @@ var InvariantChartRing = invariantChartRingThm{family.Add(registry.ProofEntry{
 // Then x d is u times a member of C, so it lies in C and in K, which is D.
 var InvariantChartFractions = invariantChartFractionsThm{family.Add(registry.ProofEntry{
 	Name: "InvariantChartFractions",
-	Key:  "prop_e5dd72718ecdce7",
+	Key:  "prop_ea980b1bbadb6c5b",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:field_on(A). ∀K k L:set(A). ∀t:A. ∀C:set(A). ∀a:(num → A). ∀H:set(permutation(A)).",
+		Binders: "∀U:galois_good_open(A). ∀K:set(A). ∀H:set(permutation(A)).",
 		Hypotheses: []string{
-			"subfield(M, K)",
-			"galois_good_open(M, k, L, t, C, a)",
-			"subgroup(galois_group(M, «base», L), H)",
-			"K = fixed_field(L, H)",
+			"subfield(U.ambient, K)",
+			"subgroup(galois_group(U.ambient, «base», U.functions), H)",
+			"K = fixed_field(U.functions, H)",
 		},
-		Conclusion: "fraction_field_carrier(restrict_ring(field_ring(M), K), invariant_chart(C, H))",
+		Conclusion: "fraction_field_carrier(restrict_ring(field_ring(U.ambient), K), " +
+			"    invariant_chart(U.chart, H))",
 		Abbrev: Abbrev{
-			{Name: "base", Text: "field_adjoin(M, k, {t})"},
-			{Name: "polynomials", Text: "polynomial_image(field_ring(M), k, t)"},
+			{Name: "base", Text: "field_adjoin(U.ambient, U.constants, {U.parameter})"},
+			{Name: "polynomials", Text: "polynomial_image(field_ring(U.ambient), U.constants, U.parameter)"},
 		},
 	},
 		func(
 			arg *Argument,
-			M field.FieldFact[on.M],
-			K, k, L *Expr[Set[A]],
-			t *Expr[A],
-			C *Expr[Set[A]],
-			a *Arrow[Nat, A],
+			good Fact,
+			K *Expr[Set[A]],
 			H *Expr[Set[symmetric_group.Permutation[A]]],
-			subfieldK, good, subgroupH, fixedIs Fact,
+			subfieldK, subgroupH, fixedIs Fact,
 		) {
-			fieldM := arg.TermAs[FieldOps[A]]("M")
-			ring := field.RingOn.Read(M)
+			U := galois_good_open.ReadGoodOpen(arg, good)
+			fieldM := arg.TermAs[FieldOps[A]]("U.ambient")
+			ring := field.RingOn.Read(U.Ambient)
 			base := arg.TermAs[Set[A]]("«base»")
 			polynomials := arg.TermAs[Set[A]]("«polynomials»")
 			CInL := galois_good_open.GoodOpenChartInField.Read(good)
 			subfieldBase := GroupPremises(
-				good, galois_good_open.GoodOpenRationalSubfield.Read(M).At(k, L, C, t, a))
+				Read(galois_good_open.GoodOpenRationalSubfield, good))
 			polynomialsInC := GroupPremises(
-				good, galois_good_open.GoodOpenPolynomialsInChart.Read(M).At(k, L, C, t, a))
-			tm := galois_good_open.GoodParameterInField(arg, t, good)
+				Read(galois_good_open.GoodOpenPolynomialsInChart, good))
+			tm := galois_good_open.GoodParameterInField(arg, U.Parameter, good)
 			polynomialsInBase := GroupPremises(
 				galois_good_open.GoodOpenConstantsSubfield.Read(good),
-				algebraic_element.PolynomialImageRing.Read(M).At(k, tm))
-			chart := readInvariantChart(arg, M, K, k, L, t, C, a, H, subfieldK, good, subgroupH, fixedIs)
+				algebraic_element.PolynomialImageRing.Read(U.Ambient).At(U.Constants, tm))
+			chart := readInvariantChart(arg, good, K, H, subfieldK, subgroupH, fixedIs)
 			fractions := arg.Have(
 				"every member of L is a fraction over C",
-				"∀z:A. z ∈ L ⇒ ∃p q:A. p ∈ C ∧ q ∈ C ∧ q ≠ M.zero ∧ z * q = p",
+				"∀z:A. z ∈ U.functions ⇒ ∃p q:A. p ∈ U.chart ∧ q ∈ U.chart ∧ q ≠ U.ambient.zero ∧ z * q = p",
 				By(arg.Unfolded(galois_good_open.GoodOpenFractionField.Read(good), field.FractionFieldCarrierDef)))
 			lInM := arg.Have(
 				"L and K lie in M",
-				"L ⊆ M.carrier ∧ K ⊆ M.carrier",
+				"U.functions ⊆ U.ambient.carrier ∧ K ⊆ U.ambient.carrier",
 				By(
 					galois_good_open.GoodOpenFieldSubfield.Read(good),
 					subfieldK,
-					field.SubfieldSubset.At(fieldM, L),
+					field.SubfieldSubset.At(fieldM, U.Functions),
 					field.SubfieldSubset.At(fieldM, K)))
 			cOpen := arg.Unfolded(
-				GroupPremises(good, galois_good_open.GoodOpenChartSubring.Read(M).At(k, L, C, t, a)),
+				Read(galois_good_open.GoodOpenChartSubring, good),
 				comm_ring.SubringDef)
 			kOpen := arg.Unfolded(subfieldK, field.SubfieldDef)
 			separable := arg.Have(
 				"every member of L is separable over k(t)",
-				"∀y:A. y ∈ L ⇒ separable_over(M, «base», y)",
+				"∀y:A. y ∈ U.functions ⇒ separable_over(U.ambient, «base», y)",
 				By(
 					galois_good_open.GoodOpenGalois.Read(good),
-					galois_correspondence.GaloisOverDef.At(fieldM, base, L)))
+					galois_correspondence.GaloisOverDef.At(fieldM, base, U.Functions)))
 			rational := arg.Have(
 				"k(t) is the field of fractions of k[t]",
-				"fraction_field_carrier(restrict_ring(field_ring(M), «base»), «polynomials»)",
+				"fraction_field_carrier(restrict_ring(field_ring(U.ambient), «base»), «polynomials»)",
 				By(
 					galois_good_open.GoodOpenConstantsSubfield.Read(good),
 					tm,
-					integral_element.RationalFunctionsFractionField.Read(M).AsFact().At(k, t)))
+					integral_element.RationalFunctionsFractionField.Read(U.Ambient).AsFact().At(
+						U.Constants, U.Parameter)))
 			denominators := arg.Have(
 				"each member of K has a nonzero denominator in k[t] bringing it into C and K",
-				"∀x:A. x ∈ K ⇒ ∃d:A. d ∈ «polynomials» ∧ d ≠ M.zero ∧ x * d ∈ C ∧ x * d ∈ K",
+				"∀x:A. x ∈ K ⇒ ∃d:A. d ∈ «polynomials» ∧ d ≠ U.ambient.zero ∧ x * d ∈ U.chart ∧ x * d ∈ K",
 				Derive(func(b *Argument) {
 					x := b.FixAs[A]("x")
 					xInK := b.Assume()
 					xInL := b.Have(
 						"x lies in L",
-						"x ∈ L",
+						"x ∈ U.functions",
 						BySets(xInK, chart.KInL))
 					_, v, fraction := b.Unpack2As[A, A](
 						b.Have(
 							"x is a fraction over C",
-							"∃p q:A. p ∈ C ∧ q ∈ C ∧ q ≠ M.zero ∧ x * q = p",
+							"∃p q:A. p ∈ U.chart ∧ q ∈ U.chart ∧ q ≠ U.ambient.zero ∧ x * q = p",
 							By(xInL, fractions.At(x))),
 						"u",
 						"v")
@@ -339,45 +330,49 @@ var InvariantChartFractions = invariantChartFractionsThm{family.Add(registry.Pro
 					uInC, vInC, vNonzero, equation := data[0], data[1], data[2], data[3]
 					vInL := b.Have(
 						"v lies in L",
-						"v ∈ L",
+						"v ∈ U.functions",
 						BySets(vInC, CInL))
 					members := b.Have(
 						"x, u and v lie in M",
-						"x ∈ M.carrier ∧ u ∈ M.carrier ∧ v ∈ M.carrier",
+						"x ∈ U.ambient.carrier ∧ u ∈ U.ambient.carrier ∧ v ∈ U.ambient.carrier",
 						BySets(xInL, vInL, uInC, CInL, lInM))
-					inverse := b.TermAs[A]("M.inv(v)")
+					inverse := b.TermAs[A]("U.ambient.inv(v)")
 					algebraic := b.Have(
 						"v is algebraic over k(t)",
-						"algebraic_over(M, «base», v)",
+						"algebraic_over(U.ambient, «base», v)",
 						By(separable.At(v), vInL, galois_correspondence.SeparableOverDef))
 					adjoined := b.Conjuncts(
 						b.Have(
 							"k(t)(v) is a subfield holding v",
-							"subfield(M, field_adjoin(M, «base», {v})) ∧ v ∈ field_adjoin(M, «base», {v})",
-							By(subfieldBase, members, algebraic_element.AdjoinElementSubfield.Read(M).AsFact().At(base, v))),
+							"subfield(U.ambient, field_adjoin(U.ambient, «base», {v})) ∧ "+
+								"v ∈ field_adjoin(U.ambient, «base», {v})",
+							By(
+								subfieldBase,
+								members,
+								algebraic_element.AdjoinElementSubfield.Read(U.Ambient).AsFact().At(base, v))),
 						"k(t)(v) is a subfield",
 						"it holds v")
 					subfieldAdjoined, vAdjoined := adjoined[0], adjoined[1]
-					adjoinedSet := b.TermAs[Set[A]]("field_adjoin(M, «base», {v})")
+					adjoinedSet := b.TermAs[Set[A]]("field_adjoin(U.ambient, «base», {v})")
 					inverseAdjoined := b.Have(
 						"so it holds the inverse of v",
-						"M.inv(v) ∈ field_adjoin(M, «base», {v})",
+						"U.ambient.inv(v) ∈ field_adjoin(U.ambient, «base», {v})",
 						By(subfieldAdjoined, vAdjoined, vNonzero, field.SubfieldInv.At(fieldM, adjoinedSet, v)))
 					d, cleared := b.ObtainAs[A](
 						"a nonzero d in k[t] carries the inverse of v into k[t][v]",
 						"∃d:A. "+
 							"    d ∈ «polynomials» ∧ "+
-							"    d ≠ M.zero ∧ "+
-							"    d * M.inv(v) ∈ polynomial_image(field_ring(M), «polynomials», v)",
+							"    d ≠ U.ambient.zero ∧ "+
+							"    d * U.ambient.inv(v) ∈ polynomial_image(field_ring(U.ambient), «polynomials», v)",
 						By(
 							subfieldBase,
-							good,
-							galois_good_open.GoodOpenPolynomialsSubring.Read(M).At(k, L, C, t, a),
+							Read(galois_good_open.GoodOpenPolynomialsSubring, good),
 							rational,
 							members,
 							algebraic,
 							inverseAdjoined,
-							integral_element.AdjoinCommonDenominator.Read(M).AsFact().At(base, polynomials, v, inverse)))
+							integral_element.AdjoinCommonDenominator.Read(U.Ambient).AsFact().At(
+								base, polynomials, v, inverse)))
 					clearedParts := b.Conjuncts(
 						cleared,
 						"d lies in k[t]",
@@ -386,41 +381,41 @@ var InvariantChartFractions = invariantChartFractionsThm{family.Add(registry.Pro
 					dInPolynomials, dNonzero, quotientAtV := clearedParts[0], clearedParts[1], clearedParts[2]
 					polynomialsAtV := b.Have(
 						"k[t][v] lies in C",
-						"polynomial_image(field_ring(M), «polynomials», v) ⊆ C",
+						"polynomial_image(field_ring(U.ambient), «polynomials», v) ⊆ U.chart",
 						By(
 							galois_good_open.GoodOpenChartRing.Read(good),
 							polynomialsInC,
 							vInC,
-							algebraic_element.PolynomialImageLeast.Read(M).At(polynomials, C, v)))
+							algebraic_element.PolynomialImageLeast.Read(U.Ambient).At(polynomials, U.Chart, v)))
 					quotientInC := b.Have(
 						"so d v⁻¹ lies in C",
-						"d * M.inv(v) ∈ C",
+						"d * U.ambient.inv(v) ∈ U.chart",
 						BySets(quotientAtV, polynomialsAtV))
 					dInK := b.Have(
 						"d lies in K and in M",
-						"d ∈ K ∧ d ∈ M.carrier",
+						"d ∈ K ∧ d ∈ U.ambient.carrier",
 						BySets(dInPolynomials, polynomialsInBase, chart.baseInK, lInM))
 					inverseFacts := b.Have(
 						"the inverse of v lies in M and inverts v",
-						"M.inv(v) ∈ M.carrier ∧ v * M.inv(v) = M.one",
-						By(members, vNonzero, field.InvIn.Read(M), field.MulRightInverseOn.Read(M)))
+						"U.ambient.inv(v) ∈ U.ambient.carrier ∧ v * U.ambient.inv(v) = U.ambient.one",
+						By(members, vNonzero, field.InvIn.Read(U.Ambient), field.MulRightInverseOn.Read(U.Ambient)))
 					inverts := b.Have(
 						"v times its inverse is one",
-						"v * M.inv(v) = M.one",
+						"v * U.ambient.inv(v) = U.ambient.one",
 						By(inverseFacts))
 					product := b.Have(
 						"x d is u times d v⁻¹",
-						"x * d = u * (d * M.inv(v))",
+						"x * d = u * (d * U.ambient.inv(v))",
 						ByArith(
 							ring,
 							members,
 							dInK,
 							inverseFacts,
-							Scaled(b.TermAs[A]("d * M.inv(v)"), equation),
+							Scaled(b.TermAs[A]("d * U.ambient.inv(v)"), equation),
 							Scaled(b.TermAs[A]("x * d"), inverts)))
 					inC := b.Have(
 						"so x d lies in C",
-						"x * d ∈ C",
+						"x * d ∈ U.chart",
 						product.Rw(),
 						By(uInC, quotientInC, cOpen))
 					inK := b.Have(
@@ -446,7 +441,7 @@ var InvariantChartFractions = invariantChartFractionsThm{family.Add(registry.Pro
 							xInK := b.Assume()
 							d, data := b.ObtainAs[A](
 								"x has a denominator d",
-								"∃d:A. d ∈ «polynomials» ∧ d ≠ M.zero ∧ x * d ∈ C ∧ x * d ∈ K",
+								"∃d:A. d ∈ «polynomials» ∧ d ≠ U.ambient.zero ∧ x * d ∈ U.chart ∧ x * d ∈ K",
 								By(xInK, denominators.At(x)))
 							parts := b.Conjuncts(
 								data,
@@ -458,7 +453,7 @@ var InvariantChartFractions = invariantChartFractionsThm{family.Add(registry.Pro
 							numerator := b.TermAs[A]("x * d")
 							dBoth := b.Have(
 								"d lies in C and in K",
-								"d ∈ C ∧ d ∈ K",
+								"d ∈ U.chart ∧ d ∈ K",
 								BySets(dInPolynomials, polynomialsInC, polynomialsInBase, chart.baseInK))
 							b.Take(numerator)
 							b.Take(d)
@@ -474,89 +469,90 @@ var InvariantChartFractions = invariantChartFractionsThm{family.Add(registry.Pro
 // is a submodule of the finite module C over it.
 var InvariantChartFinite = invariantChartFiniteThm{family.Add(registry.ProofEntry{
 	Name: "InvariantChartFinite",
-	Key:  "prop_9a60c6ea35be47ad",
+	Key:  "prop_e64387f4ba7b7890",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:field_on(A). ∀K k L:set(A). ∀t:A. ∀C:set(A). ∀a:(num → A). ∀H:set(permutation(A)).",
+		Binders: "∀U:galois_good_open(A). ∀K:set(A). ∀H:set(permutation(A)).",
 		Hypotheses: []string{
-			"subfield(M, K)",
-			"galois_good_open(M, k, L, t, C, a)",
-			"subgroup(galois_group(M, «base», L), H)",
-			"K = fixed_field(L, H)",
+			"subfield(U.ambient, K)",
+			"subgroup(galois_group(U.ambient, «base», U.functions), H)",
+			"K = fixed_field(U.functions, H)",
 		},
-		Conclusion: "module_finitely_generated(restrict_ring(field_ring(M), «scalars»), " +
-			"    restrict_module(regular_module(field_ring(M)), invariant_chart(C, H)))",
+		Conclusion: "module_finitely_generated(restrict_ring(field_ring(U.ambient), «scalars»), " +
+			"    restrict_module(regular_module(field_ring(U.ambient)), invariant_chart(U.chart, H)))",
 		Abbrev: Abbrev{
-			{Name: "base", Text: "field_adjoin(M, k, {t})"},
-			{Name: "polynomials", Text: "polynomial_image(field_ring(M), k, t)"},
-			{Name: "scalars", Text: "ring_away(field_ring(M), «polynomials», polynomial_eval(a, t))"},
-			{Name: "regular", Text: "regular_module(field_ring(M))"},
-			{Name: "scalarRing", Text: "restrict_ring(field_ring(M), «scalars»)"},
+			{Name: "base", Text: "field_adjoin(U.ambient, U.constants, {U.parameter})"},
+			{Name: "polynomials", Text: "polynomial_image(field_ring(U.ambient), U.constants, U.parameter)"},
+			{Name: "scalars", Text: "ring_away(field_ring(U.ambient), " +
+				"    «polynomials», " +
+				"    polynomial_eval(U.denominator, U.parameter))"},
+			{Name: "regular", Text: "regular_module(field_ring(U.ambient))"},
+			{Name: "scalarRing", Text: "restrict_ring(field_ring(U.ambient), «scalars»)"},
 		},
 	},
 		func(
 			arg *Argument,
-			M field.FieldFact[on.M],
-			K, k, L *Expr[Set[A]],
-			t *Expr[A],
-			C *Expr[Set[A]],
-			a *Arrow[Nat, A],
+			good Fact,
+			K *Expr[Set[A]],
 			H *Expr[Set[symmetric_group.Permutation[A]]],
-			subfieldK, good, subgroupH, fixedIs Fact,
+			subfieldK, subgroupH, fixedIs Fact,
 		) {
+			U := galois_good_open.ReadGoodOpen(arg, good)
 			polynomials := arg.TermAs[Set[A]]("«polynomials»")
 			scalars := arg.TermAs[Set[A]]("«scalars»")
-			value := arg.TermAs[A]("polynomial_eval(a, t)")
+			value := arg.TermAs[A]("polynomial_eval(U.denominator, U.parameter)")
 			scalarRing := arg.TermAs[module_record.RingOps[A]]("«scalarRing»")
 			regular := arg.TermAs[module_record.ModuleOps[A, A]]("«regular»")
-			vectors := arg.TermAs[module_record.ModuleOps[A, A]]("restrict_module(«regular», C)")
-			invariants := arg.TermAs[Set[A]]("invariant_chart(C, H)")
-			chart := readInvariantChart(arg, M, K, k, L, t, C, a, H, subfieldK, good, subgroupH, fixedIs)
-			tm := galois_good_open.GoodParameterInField(arg, t, good)
+			vectors := arg.TermAs[module_record.ModuleOps[A, A]]("restrict_module(«regular», U.chart)")
+			invariants := arg.TermAs[Set[A]]("invariant_chart(U.chart, H)")
+			chart := readInvariantChart(arg, good, K, H, subfieldK, subgroupH, fixedIs)
+			tm := galois_good_open.GoodParameterInField(arg, U.Parameter, good)
 			polynomialsPrincipal := arg.Have(
 				"k[t] is a principal ideal domain",
-				"principal_ideal_domain(restrict_ring(field_ring(M), «polynomials»))",
+				"principal_ideal_domain(restrict_ring(field_ring(U.ambient), «polynomials»))",
 				By(
 					galois_good_open.GoodOpenConstantsSubfield.Read(good),
 					tm,
-					principal_ideal_domain.PolynomialImagePrincipalIdealDomain.Read(M).AsFact().At(k, t)))
+					principal_ideal_domain.PolynomialImagePrincipalIdealDomain.Read(U.Ambient).AsFact().At(
+						U.Constants, U.Parameter)))
 			scalarsPrincipal := arg.Have(
 				"and stays one with a(t) inverted",
 				"principal_ideal_domain(«scalarRing»)",
 				By(
-					good,
-					galois_good_open.GoodOpenPolynomialsSubring.Read(M).At(k, L, C, t, a),
+					Read(galois_good_open.GoodOpenPolynomialsSubring, good),
 					polynomialsPrincipal,
 					galois_good_open.GoodOpenDenominatorInPolynomials.Read(good),
 					galois_good_open.GoodOpenDenominatorValueNonzero.Read(good),
-					ring_away.AwayPrincipalIdealDomain.Read(M).At(polynomials, value)))
+					ring_away.AwayPrincipalIdealDomain.Read(U.Ambient).At(polynomials, value)))
 			chartModule := arg.Have(
 				"C, a subring holding the scalars, is a module over them",
-				"module_on(«scalarRing», restrict_module(«regular», C))",
+				"module_on(«scalarRing», restrict_module(«regular», U.chart))",
 				By(
 					chart.scalarsSubring,
-					good,
-					galois_good_open.GoodOpenChartSubring.Read(M).At(k, L, C, t, a),
+					Read(galois_good_open.GoodOpenChartSubring, good),
 					galois_good_open.GoodOpenChartHoldsBase.Read(good),
-					fractional_ideal.SubringModuleOn.Read(M).At(scalars, C)))
+					fractional_ideal.SubringModuleOn.Read(U.Ambient).At(scalars, U.Chart)))
 			invariantSubmodule := arg.Have(
 				"so are the invariants",
-				"submodule(«scalarRing», «regular», invariant_chart(C, H))",
+				"submodule(«scalarRing», «regular», invariant_chart(U.chart, H))",
 				By(
 					chart.subring,
 					chart.holdsScalars,
-					fractional_ideal.SubringSubmodule.Read(M).At(scalars, invariants)))
+					fractional_ideal.SubringSubmodule.Read(U.Ambient).At(scalars, invariants)))
 			inside := arg.Have(
 				"the invariants lie in C",
-				"invariant_chart(C, H) ⊆ C",
-				BySets(galois_good_open.InvariantChartDef.At(C, H)))
+				"invariant_chart(U.chart, H) ⊆ U.chart",
+				BySets(galois_good_open.InvariantChartDef.At(U.Chart, H)))
 			inChart := arg.Have(
 				"so they are a submodule of C",
-				"submodule(«scalarRing», restrict_module(«regular», C), invariant_chart(C, H))",
-				By(invariantSubmodule, inside, submodule.SubmoduleRestrict.At(scalarRing, regular, C, invariants)))
+				"submodule(«scalarRing», restrict_module(«regular», U.chart), invariant_chart(U.chart, H))",
+				By(
+					invariantSubmodule,
+					inside,
+					submodule.SubmoduleRestrict.At(scalarRing, regular, U.Chart, invariants)))
 			finite := arg.Have(
 				"and a submodule of a finite module over a principal ideal domain is finite",
 				"module_finitely_generated(«scalarRing», "+
-					"    restrict_module(restrict_module(«regular», C), invariant_chart(C, H)))",
+					"    restrict_module(restrict_module(«regular», U.chart), invariant_chart(U.chart, H)))",
 				By(
 					scalarsPrincipal,
 					chartModule,
@@ -565,7 +561,7 @@ var InvariantChartFinite = invariantChartFiniteThm{family.Add(registry.ProofEntr
 					principal_ideal_domain.FinitelyGeneratedSubmodule.At(scalarRing, vectors, invariants)))
 			arg.Show(
 				"as the invariants, restricted once",
-				By(finite, module_record.RestrictModuleTwice.At(regular, C, invariants)))
+				By(finite, module_record.RestrictModuleTwice.At(regular, U.Chart, invariants)))
 		}),
 })}
 
@@ -575,92 +571,84 @@ var InvariantChartFinite = invariantChartFiniteThm{family.Add(registry.ProofEntr
 // points of the invariant chart are the restrictions of the fibre of C.
 var InvariantPointsOverBase = invariantPointsOverBaseThm{family.Add(registry.ProofEntry{
 	Name: "InvariantPointsOverBase",
-	Key:  "prop_27c8fd4e0703be26",
+	Key:  "prop_6523754cc8acf2d1",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:field_on(A). " +
-			"∀K k L:set(A). " +
-			"∀t:A. " +
-			"∀C:set(A). " +
-			"∀a:(num → A). " +
-			"∀H:set(permutation(A)). " +
-			"∀l:set(A). " +
-			"∀y:A.",
+		Binders: "∀U:galois_good_open(A). ∀K:set(A). ∀H:set(permutation(A)). ∀l:set(A). ∀y:A.",
 		Hypotheses: []string{
-			"subfield(M, K)",
-			"galois_good_open(M, k, L, t, C, a)",
-			"subgroup(galois_group(M, «base», L), H)",
-			"K = fixed_field(L, H)",
-			"subfield(M, l)",
+			"subfield(U.ambient, K)",
+			"subgroup(galois_group(U.ambient, «base», U.functions), H)",
+			"K = fixed_field(U.functions, H)",
+			"subfield(U.ambient, l)",
 			"finite(l)",
 		},
 		Conclusion: "finite(«over») ∧ card(«over») ≤ card(«G»)",
 		Abbrev: Abbrev{
-			{Name: "base", Text: "field_adjoin(M, k, {t})"},
-			{Name: "G", Text: "field_automorphisms(M, «base», L)"},
-			{Name: "source", Text: "restrict_ring(field_ring(M), invariant_chart(C, H))"},
-			{Name: "points", Text: "λU:set(A). " +
-				"    algebra_points(«source», restrict_ring(field_ring(M), U), k, λx:A. x)"},
-			{Name: "over", Text: "{e:A → A | e ∈ «points»(l) ∧ e(t) = y}"},
-			{Name: "fibre", Text: "geometric_fibre(M, k, C, t, y)"},
-			{Name: "restriction", Text: "λev:(A → A). λz:A. COND(z ∈ invariant_chart(C, H), ev(z), M.zero)"},
+			{Name: "base", Text: "field_adjoin(U.ambient, U.constants, {U.parameter})"},
+			{Name: "G", Text: "field_automorphisms(U.ambient, «base», U.functions)"},
+			{Name: "source", Text: "restrict_ring(field_ring(U.ambient), invariant_chart(U.chart, H))"},
+			{Name: "points", Text: "λV:set(A). " +
+				"    algebra_points(«source», restrict_ring(field_ring(U.ambient), V), U.constants, λx:A. x)"},
+			{Name: "over", Text: "{e:A → A | e ∈ «points»(l) ∧ e(U.parameter) = y}"},
+			{Name: "fibre", Text: "geometric_fibre(U.ambient, U.constants, U.chart, U.parameter, y)"},
+			{Name: "restriction", Text: "λev:(A → A). λz:A. " +
+				"    COND(z ∈ invariant_chart(U.chart, H), ev(z), U.ambient.zero)"},
 		},
 	},
 		func(
 			arg *Argument,
-			M field.FieldFact[on.M],
-			K, k, L *Expr[Set[A]],
-			t *Expr[A],
-			C *Expr[Set[A]],
-			a *Arrow[Nat, A],
+			good Fact,
+			K *Expr[Set[A]],
 			H *Expr[Set[symmetric_group.Permutation[A]]],
 			l *Expr[Set[A]],
 			y *Expr[A],
-			subfieldK, good, subgroupH, fixedIs, subfieldL, finiteL Fact,
+			subfieldK, subgroupH, fixedIs, subfieldL, finiteL Fact,
 		) {
-			fieldM := arg.TermAs[FieldOps[A]]("M")
-			R := arg.TermAs[module_record.RingOps[A]]("field_ring(M)")
-			ring := field.RingOn.Read(M)
-			D := arg.TermAs[Set[A]]("invariant_chart(C, H)")
+			U := galois_good_open.ReadGoodOpen(arg, good)
+			fieldM := arg.TermAs[FieldOps[A]]("U.ambient")
+			R := arg.TermAs[module_record.RingOps[A]]("field_ring(U.ambient)")
+			ring := field.RingOn.Read(U.Ambient)
+			D := arg.TermAs[Set[A]]("invariant_chart(U.chart, H)")
 			source := arg.TermAs[module_record.RingOps[A]]("«source»")
-			target := arg.TermAs[module_record.RingOps[A]]("restrict_ring(field_ring(M), l)")
+			target := arg.TermAs[module_record.RingOps[A]]("restrict_ring(field_ring(U.ambient), l)")
 			identity := arg.TermAs[Fun[A, A]]("λx:A. x")
-			closure := arg.TermAs[Set[A]]("algebraic_elements(M, k)")
+			closure := arg.TermAs[Set[A]]("algebraic_elements(U.ambient, U.constants)")
 			over := arg.TermAs[Set[Fun[A, A]]]("«over»")
 			fibre := arg.TermAs[Set[Fun[A, A]]]("«fibre»")
 			restriction := arg.TermAs[Fun[Fun[A, A], Fun[A, A]]]("«restriction»")
-			chart := readInvariantChart(arg, M, K, k, L, t, C, a, H, subfieldK, good, subgroupH, fixedIs)
+			chart := readInvariantChart(arg, good, K, H, subfieldK, subgroupH, fixedIs)
 			subfieldConstants := galois_good_open.GoodOpenConstantsSubfield.Read(good)
 			closureField := arg.Conjuncts(
-				GroupPremises(subfieldConstants, algebraic_element.AlgebraicElementsSubfield.Read(M).At(k)),
+				GroupPremises(
+					subfieldConstants, algebraic_element.AlgebraicElementsSubfield.Read(U.Ambient).At(U.Constants)),
 				"the algebraic points form a subfield",
 				"they hold k")
 			closureSubfield := closureField[0]
 			subringClosure := arg.Have(
 				"so they form a subring",
-				"subring(field_ring(M), algebraic_elements(M, k))",
-				By(closureSubfield, field.SubfieldSubring.Read(M)))
+				"subring(field_ring(U.ambient), algebraic_elements(U.ambient, U.constants))",
+				By(closureSubfield, field.SubfieldSubring.Read(U.Ambient)))
 			lInField := arg.Have(
 				"l lies in M",
-				"l ⊆ M.carrier",
+				"l ⊆ U.ambient.carrier",
 				By(subfieldL, field.SubfieldSubset.At(fieldM, l)))
 			lInClosure := arg.Have(
 				"l lies among the algebraic points",
-				"∀x:A. x ∈ l ⇒ x ∈ algebraic_elements(M, k)",
+				"∀x:A. x ∈ l ⇒ x ∈ algebraic_elements(U.ambient, U.constants)",
 				Derive(func(b *Argument) {
 					x := b.FixAs[A]("x")
 					inL := b.Assume()
 					algebraic := b.Have(
 						"a member of a finite subfield is algebraic",
-						"algebraic_over(M, k, x)",
+						"algebraic_over(U.ambient, U.constants, x)",
 						By(
 							subfieldConstants,
 							subfieldL,
 							finiteL,
 							inL,
-							finite_field.FiniteSubfieldAlgebraic.Read(M).At(k, l, x)))
+							finite_field.FiniteSubfieldAlgebraic.Read(U.Ambient).At(U.Constants, l, x)))
 					b.Show(
 						"and lies in M",
-						BySets(inL, lInField, algebraic, algebraic_element.AlgebraicElementsDef.At(fieldM, k)))
+						BySets(inL, lInField, algebraic, algebraic_element.AlgebraicElementsDef.At(fieldM, U.Constants)))
 				}))
 			arg.Cases(arg.Term("«over» = ∅"))
 			arg.When(
@@ -685,14 +673,14 @@ var InvariantPointsOverBase = invariantPointsOverBaseThm{family.Add(registry.Pro
 					data := b.Conjuncts(
 						b.Have(
 							"e is a point of the invariant chart sending t to y",
-							"e ∈ «points»(l) ∧ e(t) = y",
+							"e ∈ «points»(l) ∧ e(U.parameter) = y",
 							BySets(chosen)),
 						"e is a point",
 						"e sends t to y")
 					ePoint, eSendsT := data[0], data[1]
 					valuesIn := b.Have(
 						"each point sends the invariant chart into l",
-						"∀f:(A → A). ∀x:A. f ∈ «points»(l) ∧ x ∈ invariant_chart(C, H) ⇒ f(x) ∈ l",
+						"∀f:(A → A). ∀x:A. f ∈ «points»(l) ∧ x ∈ invariant_chart(U.chart, H) ⇒ f(x) ∈ l",
 						Derive(func(c *Argument) {
 							f := c.FixAs[Fun[A, A]]("f")
 							x := c.FixAs[A]("x")
@@ -703,8 +691,8 @@ var InvariantPointsOverBase = invariantPointsOverBaseThm{family.Add(registry.Pro
 							fPoint, xInChart := given[0], given[1]
 							homomorphism := c.Have(
 								"f is a ring map into l",
-								"ring_homomorphism(«source», restrict_ring(field_ring(M), l), f)",
-								By(fPoint, algebra_points.AlgebraPointsMember.At(source, target, k, identity, f)))
+								"ring_homomorphism(«source», restrict_ring(field_ring(U.ambient), l), f)",
+								By(fPoint, algebra_points.AlgebraPointsMember.At(source, target, U.Constants, identity, f)))
 							c.Show(
 								"so it sends x into l",
 								By(xInChart, ring_homomorphism.MapIn.Read(homomorphism).AsFact().At(x)))
@@ -713,26 +701,26 @@ var InvariantPointsOverBase = invariantPointsOverBaseThm{family.Add(registry.Pro
 						"so y lies in l",
 						"y ∈ l",
 						eSendsT.RwRev(),
-						By(ePoint, chart.holdsT, valuesIn.At(e, t)))
+						By(ePoint, chart.holdsT, valuesIn.At(e, U.Parameter)))
 					yInClosure := b.Have(
 						"so it is algebraic over k",
-						"y ∈ algebraic_elements(M, k)",
+						"y ∈ algebraic_elements(U.ambient, U.constants)",
 						By(yInL, lInClosure.At(y)))
 					nonvanishing := b.Have(
 						"and a does not vanish at y",
-						"polynomial_eval(a, y) ≠ M.zero",
+						"polynomial_eval(U.denominator, y) ≠ U.ambient.zero",
 						eSendsT.RwRev(),
 						By(
-							good,
 							chart.holdsK,
 							chart.holdsT,
 							chart.holdsInverse,
 							ePoint,
-							twisted_count.GoodPointKeepsDenominator.Read(M).At(k, L, t, C, a, D, l, e)))
+							At(Read(twisted_count.GoodPointKeepsDenominator, good), D, l, e)))
 					overY := galois_good_open.ReadGoodFibre(b, good, y, yInClosure, nonvanishing)
 					onH := b.Have(
 						"the fibre of C restricts onto the points of the invariant chart over y",
-						"image(«restriction», «fibre») = geometric_fibre(M, k, invariant_chart(C, H), t, y)",
+						"image(«restriction», «fibre») = "+
+							"geometric_fibre(U.ambient, U.constants, invariant_chart(U.chart, H), U.parameter, y)",
 						By(overY.Quotients.At(H), subgroupH))
 					freeFacts := b.Conjuncts(
 						b.Unfolded(overY.Free, twisted_counting.FreeFiniteActionDef),
@@ -753,14 +741,14 @@ var InvariantPointsOverBase = invariantPointsOverBaseThm{family.Add(registry.Pro
 							parts := c.Conjuncts(
 								c.Have(
 									"f is a point in l sending t to y",
-									"f ∈ «points»(l) ∧ f(t) = y",
+									"f ∈ «points»(l) ∧ f(U.parameter) = y",
 									BySets(inOver)),
 								"f is a point",
 								"f sends t to y")
 							fPoint, fSendsT := parts[0], parts[1]
 							values := c.Have(
 								"its values lie among the algebraic points",
-								"∀u:A. u ∈ «source».carrier ⇒ f(u) ∈ algebraic_elements(M, k)",
+								"∀u:A. u ∈ «source».carrier ⇒ f(u) ∈ algebraic_elements(U.ambient, U.constants)",
 								Derive(func(d *Argument) {
 									u := d.FixAs[A]("u")
 									inChart := d.Assume()
@@ -770,21 +758,21 @@ var InvariantPointsOverBase = invariantPointsOverBaseThm{family.Add(registry.Pro
 								}))
 							moved := c.Have(
 								"so it is a point with algebraic values",
-								"f ∈ «points»(algebraic_elements(M, k))",
+								"f ∈ «points»(algebraic_elements(U.ambient, U.constants))",
 								By(
 									ring,
 									lInField,
 									subringClosure,
 									values,
 									fPoint,
-									algebra_points.AlgebraPointsChangeTarget.At(R, source, k, identity, f, l, closure)))
+									algebra_points.AlgebraPointsChangeTarget.At(R, source, U.Constants, identity, f, l, closure)))
 							c.Show(
 								"over y",
 								BySets(
 									moved,
 									fSendsT,
-									galois_good_open.GeometricFibreDef.At(fieldM, k, D, t, y),
-									galois_good_open.GeometricEvaluationPointsDef.At(fieldM, k, D)))
+									galois_good_open.GeometricFibreDef.At(fieldM, U.Constants, D, U.Parameter, y),
+									galois_good_open.GeometricEvaluationPointsDef.At(fieldM, U.Constants, D)))
 						}))
 					image := b.TermAs[Set[Fun[A, A]]]("image(«restriction», «fibre»)")
 					imageFinite := b.Have(
@@ -820,72 +808,81 @@ var InvariantPointsOverBase = invariantPointsOverBaseThm{family.Add(registry.Pro
 // u(t) inverted is the localized chart with d inverted.
 var PlaneChartMeetsInvariantChart = planeChartMeetsInvariantChartThm{family.Add(registry.ProofEntry{
 	Name: "PlaneChartMeetsInvariantChart",
-	Key:  "prop_d9e0b8cff6748499",
+	Key:  "prop_f6c7c39344a1428f",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:field_on(A). " +
-			"∀K k L:set(A). " +
-			"∀t:A. " +
-			"∀C:set(A). " +
-			"∀a:(num → A). " +
+		Binders: "∀U:galois_good_open(A). " +
+			"∀K:set(A). " +
 			"∀H:set(permutation(A)). " +
 			"∀z:A. " +
 			"∀F:(num → A). " +
 			"∀b:num.",
 		Hypotheses: []string{
-			"subfield(M, K)",
-			"galois_good_open(M, k, L, t, C, a)",
-			"subgroup(galois_group(M, «base», L), H)",
-			"K = fixed_field(L, H)",
-			"integral_plane_model(restrict_field(M, K), k, t, z, F, b)",
+			"subgroup(galois_group(U.ambient, «base», U.functions), H)",
+			"K = fixed_field(U.functions, H)",
+			"integral_plane_model(mk_plane(U.ambient, K, U.constants, U.parameter, z, F, b))",
 		},
 		Conclusion: "∃u:(num → A). " +
-			"    polynomial_over(k, u) ∧ " +
+			"    polynomial_over(U.constants, u) ∧ " +
 			"    u ≠ vec_zero ∧ " +
-			"    «value»(u) ≠ M.zero ∧ " +
+			"    «value»(u) ≠ U.ambient.zero ∧ " +
 			"    «value»(u) ∈ «polynomials» ∧ " +
-			"    ring_away(field_ring(M), invariant_chart(C, H), «value»(u)) = " +
-			"    ring_away(field_ring(M), «chart», «value»(u))",
+			"    ring_away(field_ring(U.ambient), invariant_chart(U.chart, H), «value»(u)) = " +
+			"    ring_away(field_ring(U.ambient), «chart», «value»(u))",
 		Abbrev: Abbrev{
-			{Name: "base", Text: "field_adjoin(M, k, {t})"},
-			{Name: "value", Text: "λf:(num → A). polynomial_eval(f, t)"},
-			{Name: "polynomials", Text: "polynomial_image(field_ring(M), k, t)"},
-			{Name: "scalars", Text: "ring_away(field_ring(M), «polynomials», polynomial_eval(a, t))"},
-			{Name: "chart", Text: "plane_chart_zero(restrict_ring(field_ring(M), K), k, t, z)"},
-			{Name: "generated", Text: "polynomial_image(field_ring(M), «polynomials», z)"},
-			{Name: "localized", Text: "ring_away(field_ring(M), «chart», polynomial_eval(a, t))"},
-			{Name: "power", Text: "λn:num. monoid_pow(M.mul, M.one, polynomial_eval(a, t), n)"},
-			{Name: "inversePower", Text: "λn:num. monoid_pow(M.mul, M.one, M.inv(polynomial_eval(a, t)), n)"},
+			{Name: "base", Text: "field_adjoin(U.ambient, U.constants, {U.parameter})"},
+			{Name: "value", Text: "λf:(num → A). polynomial_eval(f, U.parameter)"},
+			{Name: "polynomials", Text: "polynomial_image(field_ring(U.ambient), U.constants, U.parameter)"},
+			{Name: "scalars", Text: "ring_away(field_ring(U.ambient), " +
+				"    «polynomials», " +
+				"    polynomial_eval(U.denominator, U.parameter))"},
+			{Name: "chart", Text: "plane_chart_zero(restrict_ring(field_ring(U.ambient), K), " +
+				"    U.constants, " +
+				"    U.parameter, " +
+				"    z)"},
+			{Name: "generated", Text: "polynomial_image(field_ring(U.ambient), «polynomials», z)"},
+			{Name: "localized", Text: "ring_away(field_ring(U.ambient), " +
+				"    «chart», " +
+				"    polynomial_eval(U.denominator, U.parameter))"},
+			{Name: "power", Text: "λn:num. " +
+				"    monoid_pow(U.ambient.mul, U.ambient.one, polynomial_eval(U.denominator, U.parameter), n)"},
+			{Name: "inversePower", Text: "λn:num. " +
+				"    monoid_pow(U.ambient.mul, " +
+				"        U.ambient.one, " +
+				"        U.ambient.inv(polynomial_eval(U.denominator, U.parameter)), " +
+				"        n)"},
 		},
 	},
 		func(
 			arg *Argument,
-			M field.FieldFact[on.M],
-			K, k, L *Expr[Set[A]],
-			t *Expr[A],
-			C *Expr[Set[A]],
-			a *Arrow[Nat, A],
+			good Fact,
+			K *Expr[Set[A]],
 			H *Expr[Set[symmetric_group.Permutation[A]]],
 			z *Expr[A],
 			F *Arrow[Nat, A],
 			b *Expr[Nat],
-			subfieldK, good, subgroupH, fixedIs, model Fact,
+			subgroupH, fixedIs, model Fact,
 		) {
-			fieldM := arg.TermAs[FieldOps[A]]("M")
-			R := arg.TermAs[module_record.RingOps[A]]("field_ring(M)")
-			ring := field.RingOn.Read(M)
+			U := galois_good_open.ReadGoodOpen(arg, good)
+			subfieldK := arg.Have(
+				"K is a subfield of M, the model's function field",
+				"subfield(U.ambient, K)",
+				By(plane_model.PlaneModelFunctionsSubfield.Read(model).AsFact()))
+			fieldM := arg.TermAs[FieldOps[A]]("U.ambient")
+			R := arg.TermAs[module_record.RingOps[A]]("field_ring(U.ambient)")
+			ring := field.RingOn.Read(U.Ambient)
 			monoid := comm_ring.MulMonoidOn.Read(ring)
 			scalars := arg.TermAs[Set[A]]("«scalars»")
-			invariants := arg.TermAs[Set[A]]("invariant_chart(C, H)")
+			invariants := arg.TermAs[Set[A]]("invariant_chart(U.chart, H)")
 			localized := arg.TermAs[Set[A]]("«localized»")
 			chartSet := arg.TermAs[Set[A]]("«chart»")
 			polynomials := arg.TermAs[Set[A]]("«polynomials»")
-			value := arg.TermAs[A]("polynomial_eval(a, t)")
-			inverseValue := arg.TermAs[A]("M.inv(polynomial_eval(a, t))")
-			chart := readInvariantChart(arg, M, K, k, L, t, C, a, H, subfieldK, good, subgroupH, fixedIs)
-			tm := galois_good_open.GoodParameterInField(arg, t, good)
+			value := arg.TermAs[A]("polynomial_eval(U.denominator, U.parameter)")
+			inverseValue := arg.TermAs[A]("U.ambient.inv(polynomial_eval(U.denominator, U.parameter))")
+			chart := readInvariantChart(arg, good, K, H, subfieldK, subgroupH, fixedIs)
+			tm := galois_good_open.GoodParameterInField(arg, U.Parameter, good)
 			kAndTInK := arg.Have(
 				"k and t lie in K",
-				"k ⊆ K ∧ t ∈ K",
+				"U.constants ⊆ K ∧ U.parameter ∈ K",
 				BySets(
 					galois_good_open.GoodOpenConstantsInRational.Read(good),
 					galois_good_open.GoodOpenParameterInRational.Read(good),
@@ -893,9 +890,9 @@ var PlaneChartMeetsInvariantChart = planeChartMeetsInvariantChartThm{family.Add(
 			zInK := arg.Have(
 				"z lies in K",
 				"z ∈ K",
-				By(arg.Unfolded(model, plane_model.IntegralPlaneModelDef)))
+				By(arg.Unfolded(model, plane_model.IntegralPlaneModel)))
 			sameChart := arg.Conjuncts(
-				plane_model.PlaneChartsInAmbient.At(fieldM, K, k, t, z, b),
+				plane_model.PlaneChartsInAmbient.At(fieldM, K, U.Constants, U.Parameter, z, b),
 				"the first chart is k[t][z]",
 				"the second chart is k[1/t][t^(-b) z]")
 			firstChartIs := sameChart[0]
@@ -903,11 +900,15 @@ var PlaneChartMeetsInvariantChart = planeChartMeetsInvariantChartThm{family.Add(
 				arg.Simplified(
 					arg.Have(
 						"k[t][z] is a subring holding k[t], and inverting a(t) stays in K",
-						"subring(field_ring(M), «generated») ∧ "+
+						"subring(field_ring(U.ambient), «generated») ∧ "+
 							"«polynomials» ⊆ «generated» ∧ "+
-							"subring(field_ring(M), ring_away(field_ring(M), «generated», polynomial_eval(a, t))) ∧ "+
-							"«generated» ⊆ ring_away(field_ring(M), «generated», polynomial_eval(a, t)) ∧ "+
-							"ring_away(field_ring(M), «generated», polynomial_eval(a, t)) ⊆ K",
+							"subring(field_ring(U.ambient), "+
+							"    ring_away(field_ring(U.ambient), "+
+							"        «generated», "+
+							"        polynomial_eval(U.denominator, U.parameter))) ∧ "+
+							"«generated» ⊆ "+
+							"ring_away(field_ring(U.ambient), «generated», polynomial_eval(U.denominator, U.parameter)) ∧ "+
+							"ring_away(field_ring(U.ambient), «generated», polynomial_eval(U.denominator, U.parameter)) ⊆ K",
 						By(
 							galois_good_open.GoodOpenConstantsSubfield.Read(good),
 							subfieldK,
@@ -915,7 +916,7 @@ var PlaneChartMeetsInvariantChart = planeChartMeetsInvariantChartThm{family.Add(
 							zInK,
 							galois_good_open.GoodOpenDenominatorOver.Read(good),
 							galois_good_open.GoodOpenDenominatorValueNonzero.Read(good),
-							galois_good_fibres.ChartFacts.Read(M).At(k, K, t, z, a))),
+							galois_good_fibres.ChartFacts.Read(U.Ambient).At(U.Constants, K, U.Parameter, z, U.Denominator))),
 					Rev(firstChartIs)),
 				"the chart is a subring",
 				"it holds k[t]",
@@ -927,18 +928,18 @@ var PlaneChartMeetsInvariantChart = planeChartMeetsInvariantChartThm{family.Add(
 			scalarData := arg.Conjuncts(
 				arg.Have(
 					"the scalars hold k[t] and the inverse of a(t)",
-					"«polynomials» ⊆ «scalars» ∧ M.inv(polynomial_eval(a, t)) ∈ «scalars»",
+					"«polynomials» ⊆ «scalars» ∧ "+
+						"U.ambient.inv(polynomial_eval(U.denominator, U.parameter)) ∈ «scalars»",
 					By(
-						M,
-						good,
-						galois_good_open.GoodOpenPolynomialsSubring.Read(M).At(k, L, C, t, a),
-						galois_good_open.GoodOpenRationalSubfield.Read(M).At(k, L, C, t, a),
+						U.Ambient,
+						Read(galois_good_open.GoodOpenPolynomialsSubring, good),
+						Read(galois_good_open.GoodOpenRationalSubfield, good),
 						GroupPremises(
 							galois_good_open.GoodOpenConstantsSubfield.Read(good),
-							algebraic_element.PolynomialImageRing.Read(M).At(k, tm)),
+							algebraic_element.PolynomialImageRing.Read(U.Ambient).At(U.Constants, tm)),
 						galois_good_open.GoodOpenDenominatorInPolynomials.Read(good),
 						galois_good_open.GoodOpenDenominatorValueNonzero.Read(good),
-						ring_away.RingAwayInSubfield.Read(M).At(polynomials, arg.TermAs[Set[A]]("«base»"), value))),
+						ring_away.RingAwayInSubfield.Read(U.Ambient).At(polynomials, arg.TermAs[Set[A]]("«base»"), value))),
 				"the scalars hold k[t]",
 				"they hold the inverse of a(t)")
 			polynomialsInScalars, inverseInScalars := scalarData[0], scalarData[1]
@@ -954,12 +955,12 @@ var PlaneChartMeetsInvariantChart = planeChartMeetsInvariantChartThm{family.Add(
 					"field K, so one nonzero scalar d makes them agree",
 				"∃d:A. "+
 					"    d ∈ «scalars» ∧ "+
-					"    d ≠ M.zero ∧ "+
-					"    ring_away(field_ring(M), invariant_chart(C, H), d) = ring_away(field_ring(M), «localized», d)",
+					"    d ≠ U.ambient.zero ∧ "+
+					"    ring_away(field_ring(U.ambient), invariant_chart(U.chart, H), d) = "+
+					"    ring_away(field_ring(U.ambient), «localized», d)",
 				Derive(func(c *Argument) {
 					curve := c.Conjuncts(
-						GroupPremises(
-							subfieldK, model, plane_model.PlaneEquationBiaffineCurve.Read(M).At(K, k, t, z, F, b)),
+						Read(plane_model.PlaneEquationBiaffineCurve, model),
 						"the charts of the model are a curve",
 						"the powers of z are a basis of the chart over k[t]")
 					curveOverLine, powersBasis := curve[0], curve[1]
@@ -972,18 +973,17 @@ var PlaneChartMeetsInvariantChart = planeChartMeetsInvariantChartThm{family.Add(
 					finiteE, basisE := basisParts[0], basisParts[2]
 					basisLocalized := c.Have(
 						"the powers of z are a basis of the localized chart over k[t] with a(t) inverted",
-						"module_basis(restrict_ring(field_ring(M), «scalars»), "+
-							"    restrict_module(regular_module(field_ring(M)), «localized»), "+
+						"module_basis(restrict_ring(field_ring(U.ambient), «scalars»), "+
+							"    restrict_module(regular_module(field_ring(U.ambient)), «localized»), "+
 							"    E)",
 						By(
-							good,
-							galois_good_open.GoodOpenPolynomialsSubring.Read(M).At(k, L, C, t, a),
+							Read(galois_good_open.GoodOpenPolynomialsSubring, good),
 							subringChart,
 							polynomialsInChart,
 							galois_good_open.GoodOpenDenominatorInPolynomials.Read(good),
 							galois_good_open.GoodOpenDenominatorValueNonzero.Read(good),
 							basisE,
-							ring_away.BasisAway.Read(M).At(polynomials, chartSet, value, E)))
+							ring_away.BasisAway.Read(U.Ambient).At(polynomials, chartSet, value, E)))
 					onBasis := c.Conjuncts(
 						c.Unfolded(basisLocalized, linear_independence.ModuleBasisDef),
 						"E is independent",
@@ -991,35 +991,37 @@ var PlaneChartMeetsInvariantChart = planeChartMeetsInvariantChartThm{family.Add(
 					independent, spanning := onBasis[0], onBasis[1]
 					finiteLocalized := c.Have(
 						"so the localized chart is finite over the scalars",
-						"module_finitely_generated(restrict_ring(field_ring(M), «scalars»), "+
-							"    restrict_module(regular_module(field_ring(M)), «localized»))",
+						"module_finitely_generated(restrict_ring(field_ring(U.ambient), «scalars»), "+
+							"    restrict_module(regular_module(field_ring(U.ambient)), «localized»))",
 						Unfold(principal_ideal_domain.FinitelyGeneratedDef),
 						Witness(E),
 						By(finiteE, spanning, linear_independence.IndependentInCarrier.Read(independent)))
 					chartFractions := c.Have(
 						"K is the fraction field of the chart",
-						"fraction_field_carrier(restrict_ring(field_ring(M), K), «chart»)",
+						"fraction_field_carrier(restrict_ring(field_ring(U.ambient), K), «chart»)",
 						By(
 							c.Unfolded(curveOverLine, algebraic_curve.CurveOverLineDef),
 							field.RestrictFieldRing.At(fieldM, K)))
 					fractionsLocalized := c.Have(
 						"so of the localized chart, which holds the chart and lies in K",
-						"fraction_field_carrier(restrict_ring(field_ring(M), K), «localized»)",
+						"fraction_field_carrier(restrict_ring(field_ring(U.ambient), K), «localized»)",
 						By(
 							chartFractions,
 							chartInLocalized,
 							localizedInK,
 							field.FractionFieldCarrierMono.At(
-								c.TermAs[module_record.RingOps[A]]("restrict_ring(field_ring(M), K)"), chartSet, localized)))
+								c.TermAs[module_record.RingOps[A]]("restrict_ring(field_ring(U.ambient), K)"),
+								chartSet,
+								localized)))
 					fractionsInvariant := c.Have(
 						"K is the fraction field of the invariants",
-						"fraction_field_carrier(restrict_ring(field_ring(M), K), invariant_chart(C, H))",
-						By(subfieldK, good, subgroupH, fixedIs, InvariantChartFractions.Read(M).At(K, k, L, t, C, a, H)))
+						"fraction_field_carrier(restrict_ring(field_ring(U.ambient), K), invariant_chart(U.chart, H))",
+						By(subfieldK, subgroupH, fixedIs, At(Read(InvariantChartFractions, good), K, H)))
 					finiteInvariant := c.Have(
 						"and they are finite over the scalars",
-						"module_finitely_generated(restrict_ring(field_ring(M), «scalars»), "+
-							"    restrict_module(regular_module(field_ring(M)), invariant_chart(C, H)))",
-						By(subfieldK, good, subgroupH, fixedIs, InvariantChartFinite.Read(M).At(K, k, L, t, C, a, H)))
+						"module_finitely_generated(restrict_ring(field_ring(U.ambient), «scalars»), "+
+							"    restrict_module(regular_module(field_ring(U.ambient)), invariant_chart(U.chart, H)))",
+						By(subfieldK, subgroupH, fixedIs, At(Read(InvariantChartFinite, good), K, H)))
 					c.Show(
 						"two such rings agree with one nonzero scalar inverted",
 						By(
@@ -1035,7 +1037,7 @@ var PlaneChartMeetsInvariantChart = planeChartMeetsInvariantChartThm{family.Add(
 							fractionsLocalized,
 							finiteInvariant,
 							finiteLocalized,
-							good_localization.ModelsAgreeInSubfield.Read(M).At(K, scalars, invariants, localized)))
+							good_localization.ModelsAgreeInSubfield.Read(U.Ambient).At(K, scalars, invariants, localized)))
 				}))
 			dParts := arg.Conjuncts(
 				found,
@@ -1045,7 +1047,11 @@ var PlaneChartMeetsInvariantChart = planeChartMeetsInvariantChartThm{family.Add(
 			dInScalars, dNonzero, agree := dParts[0], dParts[1], dParts[2]
 			member := arg.Have(
 				"d lies in M, and a power of a(t) brings it into k[t]",
-				"d ∈ M.carrier ∧ (∃n:num. monoid_pow(M.mul, M.one, polynomial_eval(a, t), n) * d ∈ «polynomials»)",
+				"d ∈ U.ambient.carrier ∧ "+
+					"(∃n:num. "+
+					"    monoid_pow(U.ambient.mul, U.ambient.one, polynomial_eval(U.denominator, U.parameter), n) * "+
+					"    d ∈ "+
+					"    «polynomials»)",
 				By(dInScalars, ring_away.RingAwayMember.At(R, polynomials, value, d)))
 			memberParts := arg.Conjuncts(
 				member,
@@ -1054,16 +1060,18 @@ var PlaneChartMeetsInvariantChart = planeChartMeetsInvariantChartThm{family.Add(
 			dInField, clears := memberParts[0], memberParts[1]
 			n, cleared := arg.UnpackAs[Nat](clears, "n")
 			polynomialsOpen := arg.Unfolded(
-				GroupPremises(good, galois_good_open.GoodOpenPolynomialsSubring.Read(M).At(k, L, C, t, a)),
+				Read(galois_good_open.GoodOpenPolynomialsSubring, good),
 				comm_ring.SubringDef)
 			inPolynomials := arg.Have(
 				"a(t) times the cleared d lies in k[t]",
-				"polynomial_eval(a, t) * («power»(n) * d) ∈ «polynomials»",
+				"polynomial_eval(U.denominator, U.parameter) * («power»(n) * d) ∈ «polynomials»",
 				By(galois_good_open.GoodOpenDenominatorInPolynomials.Read(good), cleared, polynomialsOpen))
 			u, valueIs := arg.ObtainAs[Fun[Nat, A]](
 				"so it is the value at t of a polynomial u over k",
-				"∃u:(num → A). polynomial_over(k, u) ∧ polynomial_eval(a, t) * («power»(n) * d) = «value»(u)",
-				BySets(inPolynomials, algebraic_element.PolynomialImageDef.At(R, k, t)))
+				"∃u:(num → A). "+
+					"    polynomial_over(U.constants, u) ∧ "+
+					"    polynomial_eval(U.denominator, U.parameter) * («power»(n) * d) = «value»(u)",
+				BySets(inPolynomials, algebraic_element.PolynomialImageDef.At(R, U.Constants, U.Parameter)))
 			uParts := arg.Conjuncts(
 				valueIs,
 				"u is a polynomial over k",
@@ -1073,19 +1081,19 @@ var PlaneChartMeetsInvariantChart = planeChartMeetsInvariantChartThm{family.Add(
 				arg.Have(
 					"u(t) is a unit times d, so it is not zero, and the "+
 						"unit factor and the extra a(t) change neither ring",
-					"«value»(u) ≠ M.zero ∧ "+
-						"ring_away(field_ring(M), invariant_chart(C, H), «value»(u)) = "+
-						"ring_away(field_ring(M), «chart», «value»(u))",
+					"«value»(u) ≠ U.ambient.zero ∧ "+
+						"ring_away(field_ring(U.ambient), invariant_chart(U.chart, H), «value»(u)) = "+
+						"ring_away(field_ring(U.ambient), «chart», «value»(u))",
 					Derive(func(c *Argument) {
 						scalarRing := c.Have(
 							"the scalars are a ring on their set",
-							"comm_ring_on(restrict_ring(field_ring(M), «scalars»))",
+							"comm_ring_on(restrict_ring(field_ring(U.ambient), «scalars»))",
 							By(chart.scalarsSubring, comm_ring.SubringRingOn.Read(ring).At(scalars)))
 						scalarMonoid := comm_ring.MulMonoidOn.Read(scalarRing)
 						scalarsOpen := c.Unfolded(chart.scalarsSubring, comm_ring.SubringDef)
 						denominatorIn := c.Have(
 							"a(t) is a scalar",
-							"polynomial_eval(a, t) ∈ «scalars»",
+							"polynomial_eval(U.denominator, U.parameter) ∈ «scalars»",
 							BySets(galois_good_open.GoodOpenDenominatorInPolynomials.Read(good), polynomialsInScalars))
 						powersIn := c.Have(
 							"its powers and those of its inverse are scalars",
@@ -1097,29 +1105,33 @@ var PlaneChartMeetsInvariantChart = planeChartMeetsInvariantChartThm{family.Add(
 								comm_monoid.PowIn.Read(scalarMonoid).AsFact().At(inverseValue, n)))
 						scalarsInField := c.Have(
 							"the scalars lie in M",
-							"«scalars» ⊆ M.carrier",
+							"«scalars» ⊆ U.ambient.carrier",
 							By(comm_ring.SubringSubset.Read(chart.scalarsSubring)))
 						inField := c.Have(
 							"so these lie in M",
-							"polynomial_eval(a, t) ∈ M.carrier ∧ "+
-								"M.inv(polynomial_eval(a, t)) ∈ M.carrier ∧ "+
-								"«power»(n) ∈ M.carrier ∧ "+
-								"«inversePower»(n) ∈ M.carrier",
+							"polynomial_eval(U.denominator, U.parameter) ∈ U.ambient.carrier ∧ "+
+								"U.ambient.inv(polynomial_eval(U.denominator, U.parameter)) ∈ U.ambient.carrier ∧ "+
+								"«power»(n) ∈ U.ambient.carrier ∧ "+
+								"«inversePower»(n) ∈ U.ambient.carrier",
 							BySets(denominatorIn, inverseInScalars, powersIn, scalarsInField))
 						inverts := c.Have(
 							"a(t) times its inverse is one",
-							"polynomial_eval(a, t) * M.inv(polynomial_eval(a, t)) = M.one",
+							"polynomial_eval(U.denominator, U.parameter) * "+
+								"U.ambient.inv(polynomial_eval(U.denominator, U.parameter)) = "+
+								"U.ambient.one",
 							By(
 								inField,
 								galois_good_open.GoodOpenDenominatorValueNonzero.Read(good),
-								field.MulRightInverseOn.Read(M)))
+								field.MulRightInverseOn.Read(U.Ambient)))
 						invertsPower := c.Have(
 							"so their powers invert each other",
-							"«power»(n) * «inversePower»(n) = M.one",
+							"«power»(n) * «inversePower»(n) = U.ambient.one",
 							By(inField, inverts, comm_monoid.PowInverseOn.Read(monoid).AsFact().At(value, inverseValue, n)))
 						unitProduct := c.Have(
 							"a(t) times its power has the inverse the inverse of a(t) times the power of that",
-							"(polynomial_eval(a, t) * «power»(n)) * (M.inv(polynomial_eval(a, t)) * «inversePower»(n)) = M.one",
+							"(polynomial_eval(U.denominator, U.parameter) * «power»(n)) * "+
+								"(U.ambient.inv(polynomial_eval(U.denominator, U.parameter)) * «inversePower»(n)) = "+
+								"U.ambient.one",
 							ByArith(
 								ring,
 								inField,
@@ -1127,26 +1139,28 @@ var PlaneChartMeetsInvariantChart = planeChartMeetsInvariantChartThm{family.Add(
 								Scaled(c.TermAs[A]("«power»(n) * «inversePower»(n)"), inverts)))
 						productsIn := c.Have(
 							"both products are scalars",
-							"polynomial_eval(a, t) * «power»(n) ∈ «scalars» ∧ "+
-								"M.inv(polynomial_eval(a, t)) * «inversePower»(n) ∈ «scalars»",
+							"polynomial_eval(U.denominator, U.parameter) * «power»(n) ∈ «scalars» ∧ "+
+								"U.ambient.inv(polynomial_eval(U.denominator, U.parameter)) * «inversePower»(n) ∈ «scalars»",
 							By(denominatorIn, inverseInScalars, powersIn, scalarsOpen))
 						regroup := c.Have(
 							"regrouping the product",
-							"polynomial_eval(a, t) * («power»(n) * d) = (polynomial_eval(a, t) * «power»(n)) * d",
+							"polynomial_eval(U.denominator, U.parameter) * («power»(n) * d) = "+
+								"(polynomial_eval(U.denominator, U.parameter) * «power»(n)) * d",
 							ByArith(ring, inField, dInField))
 						nonzeroValue := c.Have(
 							"the value is not zero, d being nonzero and the other factor a unit",
-							"«value»(u) ≠ M.zero",
+							"«value»(u) ≠ U.ambient.zero",
 							Derive(func(e *Argument) {
 								vanishes := e.SupposeNot()
-								inverse := e.TermAs[A]("M.inv(polynomial_eval(a, t)) * «inversePower»(n)")
+								inverse := e.TermAs[A](
+									"U.ambient.inv(polynomial_eval(U.denominator, U.parameter)) * «inversePower»(n)")
 								zeroProduct := e.Have(
 									"the cleared product vanishes",
-									"(polynomial_eval(a, t) * «power»(n)) * d = M.zero",
+									"(polynomial_eval(U.denominator, U.parameter) * «power»(n)) * d = U.ambient.zero",
 									By(vanishes, uValue, regroup))
 								vanishing := e.Have(
 									"so d vanishes",
-									"d = M.zero",
+									"d = U.ambient.zero",
 									ByArith(ring, inField, dInField, Scaled(d, unitProduct), Scaled(inverse, zeroProduct)))
 								e.Show(
 									"but d is not zero",
@@ -1154,9 +1168,10 @@ var PlaneChartMeetsInvariantChart = planeChartMeetsInvariantChartThm{family.Add(
 							}))
 						inInvariants := c.Have(
 							"the products and d lie in the invariants",
-							"polynomial_eval(a, t) * «power»(n) ∈ invariant_chart(C, H) ∧ "+
-								"M.inv(polynomial_eval(a, t)) * «inversePower»(n) ∈ invariant_chart(C, H) ∧ "+
-								"d ∈ invariant_chart(C, H)",
+							"polynomial_eval(U.denominator, U.parameter) * «power»(n) ∈ invariant_chart(U.chart, H) ∧ "+
+								"U.ambient.inv(polynomial_eval(U.denominator, U.parameter)) * «inversePower»(n) ∈ "+
+								"invariant_chart(U.chart, H) ∧ "+
+								"d ∈ invariant_chart(U.chart, H)",
 							BySets(productsIn, dInScalars, chart.holdsScalars))
 						inLocalized := c.Have(
 							"the powers and d lie in the localized chart",
@@ -1164,48 +1179,57 @@ var PlaneChartMeetsInvariantChart = planeChartMeetsInvariantChartThm{family.Add(
 							BySets(powersIn, dInScalars, scalarsInLocalized))
 						atInvariants := c.Have(
 							"the unit factor does not matter in the invariants",
-							"ring_away(field_ring(M), invariant_chart(C, H), (polynomial_eval(a, t) * «power»(n)) * d) = "+
-								"ring_away(field_ring(M), invariant_chart(C, H), d)",
+							"ring_away(field_ring(U.ambient), "+
+								"    invariant_chart(U.chart, H), "+
+								"    (polynomial_eval(U.denominator, U.parameter) * «power»(n)) * d) = "+
+								"ring_away(field_ring(U.ambient), invariant_chart(U.chart, H), d)",
 							By(
-								M,
+								U.Ambient,
 								chart.subring,
 								inInvariants,
 								unitProduct,
-								ring_away.RingAwayUnitFactor.Read(M).At(invariants,
-									c.TermAs[A]("polynomial_eval(a, t) * «power»(n)"),
-									c.TermAs[A]("M.inv(polynomial_eval(a, t)) * «inversePower»(n)"),
+								ring_away.RingAwayUnitFactor.Read(U.Ambient).At(invariants,
+									c.TermAs[A]("polynomial_eval(U.denominator, U.parameter) * «power»(n)"),
+									c.TermAs[A]("U.ambient.inv(polynomial_eval(U.denominator, U.parameter)) * «inversePower»(n)"),
 									d)))
 						atLocalized := c.Have(
 							"nor in the localized chart",
-							"ring_away(field_ring(M), «localized», «power»(n) * d) = ring_away(field_ring(M), «localized», d)",
+							"ring_away(field_ring(U.ambient), «localized», «power»(n) * d) = "+
+								"ring_away(field_ring(U.ambient), «localized», d)",
 							By(
-								M,
+								U.Ambient,
 								subringLocalized,
 								inLocalized,
 								invertsPower,
-								ring_away.RingAwayUnitFactor.Read(M).At(localized,
+								ring_away.RingAwayUnitFactor.Read(U.Ambient).At(localized,
 									c.TermAs[A]("«power»(n)"),
 									c.TermAs[A]("«inversePower»(n)"),
 									d)))
 						denominatorInChart := c.Have(
 							"a(t) and the cleared d lie in the chart",
-							"polynomial_eval(a, t) ∈ «chart» ∧ «power»(n) * d ∈ «chart»",
+							"polynomial_eval(U.denominator, U.parameter) ∈ «chart» ∧ «power»(n) * d ∈ «chart»",
 							BySets(galois_good_open.GoodOpenDenominatorInPolynomials.Read(good), cleared, polynomialsInChart))
 						twice := c.Have(
 							"the extra a(t): inverting it and then the cleared d inverts their product on the chart",
-							"ring_away(field_ring(M), «localized», «power»(n) * d) = "+
-								"ring_away(field_ring(M), «chart», polynomial_eval(a, t) * («power»(n) * d))",
+							"ring_away(field_ring(U.ambient), «localized», «power»(n) * d) = "+
+								"ring_away(field_ring(U.ambient), "+
+								"    «chart», "+
+								"    polynomial_eval(U.denominator, U.parameter) * («power»(n) * d))",
 							By(
-								M,
+								U.Ambient,
 								subringChart,
 								denominatorInChart,
-								ring_away.RingAwayTwice.Read(M).At(chartSet,
+								ring_away.RingAwayTwice.Read(U.Ambient).At(chartSet,
 									value,
 									c.TermAs[A]("«power»(n) * d"))))
 						same := c.Have(
 							"so the two rings agree off a(t) times the cleared d",
-							"ring_away(field_ring(M), invariant_chart(C, H), polynomial_eval(a, t) * («power»(n) * d)) = "+
-								"ring_away(field_ring(M), «chart», polynomial_eval(a, t) * («power»(n) * d))",
+							"ring_away(field_ring(U.ambient), "+
+								"    invariant_chart(U.chart, H), "+
+								"    polynomial_eval(U.denominator, U.parameter) * («power»(n) * d)) = "+
+								"ring_away(field_ring(U.ambient), "+
+								"    «chart», "+
+								"    polynomial_eval(U.denominator, U.parameter) * («power»(n) * d))",
 							By(regroup, atInvariants, atLocalized, twice, agree))
 						c.Show(
 							"which is u(t)",
@@ -1221,8 +1245,8 @@ var PlaneChartMeetsInvariantChart = planeChartMeetsInvariantChartThm{family.Add(
 					same := c.SupposeNot()
 					zeroValue := c.Have(
 						"the zero polynomial takes the value zero at t",
-						"«value»(vec_zero) = M.zero",
-						By(tm, polynomial_evaluation.EvalVecZero.Read(ring).AsFact().At(t)))
+						"«value»(vec_zero) = U.ambient.zero",
+						By(tm, polynomial_evaluation.EvalVecZero.Read(ring).AsFact().At(U.Parameter)))
 					c.Show(
 						"which u does not",
 						By(Normalized, same, zeroValue, valueNonzero))
@@ -1244,84 +1268,94 @@ var PlaneChartMeetsInvariantChart = planeChartMeetsInvariantChartThm{family.Add(
 // many over each of the roots of u.
 var InvariantChartCountAgrees = invariantChartCountAgreesThm{family.Add(registry.ProofEntry{
 	Name: "InvariantChartCountAgrees",
-	Key:  "prop_7b123fd6e8dfa322",
+	Key:  "prop_126cf2e1cedbeb8c",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:field_on(A). " +
-			"∀K k A₀ A₁ A₀₁:set(A). " +
-			"∀t:A. " +
-			"∀L C:set(A). " +
-			"∀a:(num → A). " +
-			"∀H:set(permutation(A)).",
+		Binders: "∀U:galois_good_open(A). ∀K A₀ A₁ A₀₁:set(A). ∀H:set(permutation(A)).",
 		Hypotheses: []string{
-			"algebraically_closed_field(M)",
-			"subfield(M, K)",
-			"curve_over_line(restrict_field(M, K), k, t, A₀, A₁, A₀₁)",
-			"regular_function_field(M, k, K)",
-			"galois_good_open(M, k, L, t, C, a)",
-			"subgroup(galois_group(M, «base», L), H)",
-			"K = fixed_field(L, H)",
+			"algebraically_closed_field(U.ambient)",
+			"curve_over_line(restrict_field(U.ambient, K), U.constants, U.parameter, A₀, A₁, A₀₁)",
+			"regular_function_field(U.ambient, U.constants, K)",
+			"subgroup(galois_group(U.ambient, «base», U.functions), H)",
+			"K = fixed_field(U.functions, H)",
 		},
 		Conclusion: "∃B:num. ∀l:set(A). " +
-			"    subfield(M, l) ∧ finite(l) ⇒ dist((«count»(l), card(«points»(invariant_chart(C, H), l)))) ≤ B",
+			"    subfield(U.ambient, l) ∧ finite(l) ⇒ " +
+			"    dist((«count»(l), card(«points»(invariant_chart(U.chart, H), l)))) ≤ B",
 		Abbrev: Abbrev{
-			{Name: "base", Text: "field_adjoin(M, k, {t})"},
-			{Name: "G", Text: "field_automorphisms(M, «base», L)"},
-			{Name: "count", Text: "λl:set(A). curve_rational_point_count(field_ring(M), k, l, A₀, A₁, A₀₁)"},
+			{Name: "base", Text: "field_adjoin(U.ambient, U.constants, {U.parameter})"},
+			{Name: "G", Text: "field_automorphisms(U.ambient, «base», U.functions)"},
+			{Name: "count", Text: "λl:set(A). " +
+				"    curve_rational_point_count(field_ring(U.ambient), U.constants, l, A₀, A₁, A₀₁)"},
 			{Name: "points", Text: "λX:set(A). λl:set(A). " +
-				"    algebra_points(restrict_ring(field_ring(M), X), restrict_ring(field_ring(M), l), k, λx:A. x)"},
-			{Name: "chart", Text: "λz:A. plane_chart_zero(restrict_ring(field_ring(M), K), k, t, z)"},
-			{Name: "second", Text: "λz:A. λb:num. plane_chart_one(restrict_field(M, K), k, t, z, b)"},
-			{Name: "overlap", Text: "λz:A. ring_away(restrict_ring(field_ring(M), K), «chart»(z), t)"},
+				"    algebra_points(restrict_ring(field_ring(U.ambient), X), " +
+				"        restrict_ring(field_ring(U.ambient), l), " +
+				"        U.constants, " +
+				"        λx:A. x)"},
+			{Name: "chart", Text: "λz:A. " +
+				"    plane_chart_zero(restrict_ring(field_ring(U.ambient), K), U.constants, U.parameter, z)"},
+			{Name: "second", Text: "λz:A. λb:num. " +
+				"    plane_chart_one(restrict_field(U.ambient, K), U.constants, U.parameter, z, b)"},
+			{Name: "overlap", Text: "λz:A. " +
+				"    ring_away(restrict_ring(field_ring(U.ambient), K), «chart»(z), U.parameter)"},
 			{Name: "planeCount", Text: "λz:A. λb:num. λl:set(A). " +
-				"    curve_rational_point_count(field_ring(M), k, l, «chart»(z), «second»(z, b), «overlap»(z))"},
-			{Name: "value", Text: "λf:(num → A). polynomial_eval(f, t)"},
+				"    curve_rational_point_count(field_ring(U.ambient), " +
+				"        U.constants, " +
+				"        l, " +
+				"        «chart»(z), " +
+				"        «second»(z, b), " +
+				"        «overlap»(z))"},
+			{Name: "value", Text: "λf:(num → A). polynomial_eval(f, U.parameter)"},
 			{Name: "killed", Text: "λX:set(A). λl:set(A). λv:A. " +
-				"    {e:A → A | e ∈ «points»(X, l) ∧ e(v) = M.zero}"},
-			{Name: "polynomials", Text: "polynomial_image(field_ring(M), k, t)"},
-			{Name: "scalars", Text: "ring_away(field_ring(M), «polynomials», polynomial_eval(a, t))"},
-			{Name: "localized", Text: "λz:A. λf:(num → A). ring_away(field_ring(M), «chart»(z), «value»(f))"},
+				"    {e:A → A | e ∈ «points»(X, l) ∧ e(v) = U.ambient.zero}"},
+			{Name: "polynomials", Text: "polynomial_image(field_ring(U.ambient), U.constants, U.parameter)"},
+			{Name: "scalars", Text: "ring_away(field_ring(U.ambient), " +
+				"    «polynomials», " +
+				"    polynomial_eval(U.denominator, U.parameter))"},
+			{Name: "localized", Text: "λz:A. λf:(num → A). " +
+				"    ring_away(field_ring(U.ambient), «chart»(z), «value»(f))"},
 		},
 	},
 		func(
 			arg *Argument,
-			M field.FieldFact[on.M],
-			K, k, A0, A1, A01 *Expr[Set[A]],
-			t *Expr[A],
-			L, C *Expr[Set[A]],
-			a *Arrow[Nat, A],
+			good Fact,
+			K, A0, A1, A01 *Expr[Set[A]],
 			H *Expr[Set[symmetric_group.Permutation[A]]],
-			closed, subfieldK, curve, regular, good, subgroupH, fixedIs Fact,
+			closed, curve, regular, subgroupH, fixedIs Fact,
 		) {
-			fieldM := arg.TermAs[FieldOps[A]]("M")
+			U := galois_good_open.ReadGoodOpen(arg, good)
+			fieldM := arg.TermAs[FieldOps[A]]("U.ambient")
+			subfieldK := arg.Have(
+				"K, regular over k, is a subfield",
+				"subfield(U.ambient, K)",
+				By(regular, function_field.RegularFunctionFieldDef.At(fieldM, U.Constants, K)))
 			base := arg.TermAs[Set[A]]("«base»")
-			invariants := arg.TermAs[Set[A]]("invariant_chart(C, H)")
-			chart := readInvariantChart(arg, M, K, k, L, t, C, a, H, subfieldK, good, subgroupH, fixedIs)
-			tm := galois_good_open.GoodParameterInField(arg, t, good)
+			invariants := arg.TermAs[Set[A]]("invariant_chart(U.chart, H)")
+			chart := readInvariantChart(arg, good, K, H, subfieldK, subgroupH, fixedIs)
+			tm := galois_good_open.GoodParameterInField(arg, U.Parameter, good)
 			tInK := arg.Have(
 				"t lies in K",
-				"t ∈ K",
+				"U.parameter ∈ K",
 				BySets(galois_good_open.GoodOpenParameterInRational.Read(good), chart.baseInK))
 			kOverBase := arg.Have(
 				"K lies between k(t) and L, so it is finite over k(t)",
-				"finite_extension(M, «base», K)",
+				"finite_extension(U.ambient, «base», K)",
 				By(
-					good,
-					galois_good_open.GoodOpenRationalSubfield.Read(M).At(k, L, C, t, a),
+					Read(galois_good_open.GoodOpenRationalSubfield, good),
 					subfieldK,
 					galois_good_open.GoodOpenFieldSubfield.Read(good),
 					chart.baseInK,
 					chart.KInL,
 					galois_good_open.GoodOpenFiniteExtension.Read(good),
-					field_extension.IntermediateDegree.Read(M).At(base, K, L)))
+					field_extension.IntermediateDegree.Read(U.Ambient).At(base, K, U.Functions)))
 			separableOnL := arg.Have(
 				"every member of L is separable over k(t)",
-				"∀y:A. y ∈ L ⇒ separable_over(M, «base», y)",
+				"∀y:A. y ∈ U.functions ⇒ separable_over(U.ambient, «base», y)",
 				By(
 					galois_good_open.GoodOpenGalois.Read(good),
-					galois_correspondence.GaloisOverDef.At(fieldM, base, L)))
+					galois_correspondence.GaloisOverDef.At(fieldM, base, U.Functions)))
 			separable := arg.Have(
 				"so is every member of K",
-				"∀y:A. y ∈ K ⇒ separable_over(M, «base», y)",
+				"∀y:A. y ∈ K ⇒ separable_over(U.ambient, «base», y)",
 				Derive(func(b *Argument) {
 					y := b.FixAs[A]("y")
 					inK := b.Assume()
@@ -1336,7 +1370,7 @@ var InvariantChartCountAgrees = invariantChartCountAgreesThm{family.Add(registry
 					tInK,
 					kOverBase,
 					separable,
-					plane_model.IntegralPlaneModelExists.Read(M).At(K, k, t)),
+					plane_model.IntegralPlaneModelExists.Read(U.Ambient).At(K, U.Constants, U.Parameter)),
 				"z",
 				"F",
 				"b")
@@ -1344,14 +1378,11 @@ var InvariantChartCountAgrees = invariantChartCountAgreesThm{family.Add(registry
 			zInK := arg.Have(
 				"z lies in K",
 				"z ∈ K",
-				By(arg.Unfolded(model, plane_model.IntegralPlaneModelDef)))
+				By(arg.Unfolded(model, plane_model.IntegralPlaneModel)))
 			polynomials := arg.TermAs[Set[A]]("«polynomials»")
 			_, gap, compared := arg.Unpack2As[Fun[Nat, A], Nat](
 				GroupPremises(
-					subfieldK,
-					curve,
-					model,
-					plane_model.FunctionFieldModelsAgreeOffFiniteSet.Read(M).At(K, k, A0, A1, A01, t, z, F, weight)),
+					curve, At(Read(plane_model.FunctionFieldModelsAgreeOffFiniteSet, model), A0, A1, A01)),
 				"c",
 				"B₀")
 			comparison := arg.Conjuncts(
@@ -1363,12 +1394,7 @@ var InvariantChartCountAgrees = invariantChartCountAgreesThm{family.Add(registry
 			countsAgree := comparison[3]
 			u, agreement := arg.UnpackAs[Fun[Nat, A]](
 				GroupPremises(
-					subfieldK,
-					good,
-					subgroupH,
-					fixedIs,
-					model,
-					PlaneChartMeetsInvariantChart.Read(M).At(K, k, L, t, C, a, H, z, F, weight)),
+					subgroupH, fixedIs, model, At(Read(PlaneChartMeetsInvariantChart, good), K, H, z, F, weight)),
 				"u")
 			agreed := arg.Conjuncts(
 				agreement,
@@ -1396,13 +1422,12 @@ var InvariantChartCountAgrees = invariantChartCountAgreesThm{family.Add(registry
 			secondSet := arg.TermAs[Set[A]]("«second»(z, b)")
 			overlapSet := arg.TermAs[Set[A]]("«overlap»(z)")
 			sameChart := arg.Conjuncts(
-				plane_model.PlaneChartsInAmbient.At(fieldM, K, k, t, z, weight),
+				plane_model.PlaneChartsInAmbient.At(fieldM, K, U.Constants, U.Parameter, z, weight),
 				"the first chart is k[t][z]",
 				"the second chart is k[1/t][t^(-b) z]")
 			firstChartIs := sameChart[0]
 			planeCurve := arg.Conjuncts(
-				GroupPremises(
-					subfieldK, model, plane_model.PlaneEquationBiaffineCurve.Read(M).At(K, k, t, z, F, weight)),
+				Read(plane_model.PlaneEquationBiaffineCurve, model),
 				"the charts of the model are a curve",
 				"the powers of z are a basis of the chart over k[t]")
 			modelCurve := planeCurve[0]
@@ -1421,12 +1446,7 @@ var InvariantChartCountAgrees = invariantChartCountAgreesThm{family.Add(registry
 					"which is near the number of points of its first chart",
 					"card(«points»(«chart»(z), l)) ≤ «planeCount»(z, b, l) ∧ "+
 						"«planeCount»(z, b, l) ≤ card(«points»(«chart»(z), l)) + polynomial_degree(F)",
-					By(
-						subfieldK,
-						model,
-						subfieldL,
-						finiteL,
-						plane_model.PlaneCountNearChart.Read(M).At(K, k, t, z, F, weight, l))),
+					By(subfieldL, finiteL, At(Read(plane_model.PlaneCountNearChart, model), l))),
 				"the first chart's points are at most that count",
 				"which is at most those points and deg F")
 			chartBelowPlane, planeBelowChart := nearChart[0], nearChart[1]
@@ -1437,58 +1457,54 @@ var InvariantChartCountAgrees = invariantChartCountAgreesThm{family.Add(registry
 					subfieldK,
 					modelCurve,
 					finiteL,
-					curve_point_count.CurvePointSetsFinite.Read(M).At(K, k, chartSet, secondSet, overlapSet, t, l)))
+					curve_point_count.CurvePointSetsFinite.Read(U.Ambient).At(
+						K, U.Constants, chartSet, secondSet, overlapSet, U.Parameter, l)))
 			zInField := arg.Have(
 				"z lies in M",
-				"z ∈ M.carrier",
+				"z ∈ U.ambient.carrier",
 				BySets(zInK, subfieldK, field.SubfieldSubset.At(fieldM, K)))
 			chartData := arg.Conjuncts(
 				arg.Simplified(
 					arg.Have(
 						"k[t][z] is a subring holding k[t]",
-						"subring(field_ring(M), polynomial_image(field_ring(M), «polynomials», z)) ∧ "+
-							"«polynomials» ⊆ polynomial_image(field_ring(M), «polynomials», z)",
+						"subring(field_ring(U.ambient), polynomial_image(field_ring(U.ambient), «polynomials», z)) ∧ "+
+							"«polynomials» ⊆ polynomial_image(field_ring(U.ambient), «polynomials», z)",
 						By(
-							good,
-							galois_good_open.GoodOpenPolynomialsSubring.Read(M).At(k, L, C, t, a),
+							Read(galois_good_open.GoodOpenPolynomialsSubring, good),
 							zInField,
-							algebraic_element.PolynomialImageSubring.Read(M).AsFact().At(polynomials, z))),
+							algebraic_element.PolynomialImageSubring.Read(U.Ambient).AsFact().At(polynomials, z))),
 					Rev(firstChartIs)),
 				"the first chart is a subring",
 				"it holds k[t]")
 			subringChart, polynomialsInChart := chartData[0], chartData[1]
 			chartHolds := arg.Have(
 				"so it holds k and the value of u",
-				"k ⊆ «chart»(z) ∧ «value»(u) ∈ «chart»(z)",
+				"U.constants ⊆ «chart»(z) ∧ «value»(u) ∈ «chart»(z)",
 				BySets(
-					good,
-					galois_good_open.GoodOpenConstantsInPolynomials.Read(M).At(k, L, C, t, a),
+					Read(galois_good_open.GoodOpenConstantsInPolynomials, good),
 					valueInPolynomials,
 					polynomialsInChart))
 			tInChart := arg.Have(
 				"and t",
-				"t ∈ «chart»(z)",
-				BySets(
-					good,
-					galois_good_open.GoodOpenParameterInPolynomials.Read(M).At(k, L, C, t, a),
-					polynomialsInChart))
+				"U.parameter ∈ «chart»(z)",
+				BySets(Read(galois_good_open.GoodOpenParameterInPolynomials, good), polynomialsInChart))
 			polynomialsInScalars := arg.Have(
 				"the scalars hold k[t]",
 				"«polynomials» ⊆ «scalars»",
 				By(
-					M,
-					good,
-					galois_good_open.GoodOpenPolynomialsSubring.Read(M).At(k, L, C, t, a),
-					galois_good_open.GoodOpenRationalSubfield.Read(M).At(k, L, C, t, a),
+					U.Ambient,
+					Read(galois_good_open.GoodOpenPolynomialsSubring, good),
+					Read(galois_good_open.GoodOpenRationalSubfield, good),
 					GroupPremises(
 						galois_good_open.GoodOpenConstantsSubfield.Read(good),
-						algebraic_element.PolynomialImageRing.Read(M).At(k, tm)),
+						algebraic_element.PolynomialImageRing.Read(U.Ambient).At(U.Constants, tm)),
 					galois_good_open.GoodOpenDenominatorInPolynomials.Read(good),
 					galois_good_open.GoodOpenDenominatorValueNonzero.Read(good),
-					ring_away.RingAwayInSubfield.Read(M).At(polynomials, base, arg.TermAs[A]("polynomial_eval(a, t)"))))
+					ring_away.RingAwayInSubfield.Read(U.Ambient).At(
+						polynomials, base, arg.TermAs[A]("polynomial_eval(U.denominator, U.parameter)"))))
 			invariantHolds := arg.Have(
 				"the invariants hold the value of u",
-				"«value»(u) ∈ invariant_chart(C, H)",
+				"«value»(u) ∈ invariant_chart(U.chart, H)",
 				BySets(valueInPolynomials, polynomialsInScalars, chart.holdsScalars))
 			offU := arg.Have(
 				"a ring agreeing with the common localization off "+
@@ -1496,14 +1512,14 @@ var InvariantChartCountAgrees = invariantChartCountAgreesThm{family.Add(registry
 				Statement{
 					Binders: "∀X:set(A). ∀m:num.",
 					Hypotheses: []string{
-						"subring(field_ring(M), X)",
-						"k ⊆ X",
-						"t ∈ X",
+						"subring(field_ring(U.ambient), X)",
+						"U.constants ⊆ X",
+						"U.parameter ∈ X",
 						"«value»(u) ∈ X",
-						"ring_away(field_ring(M), X, «value»(u)) = «localized»(z, u)",
+						"ring_away(field_ring(U.ambient), X, «value»(u)) = «localized»(z, u)",
 						"∀y:A. " +
-							"    finite({e:A → A | e ∈ «points»(X, l) ∧ e(t) = y}) ∧ " +
-							"    card({e:A → A | e ∈ «points»(X, l) ∧ e(t) = y}) ≤ m",
+							"    finite({e:A → A | e ∈ «points»(X, l) ∧ e(U.parameter) = y}) ∧ " +
+							"    card({e:A → A | e ∈ «points»(X, l) ∧ e(U.parameter) = y}) ≤ m",
 					},
 					Conclusion: "(finite(«points»(X, l)) ⇔ finite(«points»(«localized»(z, u), l))) ∧ " +
 						"(finite(«points»(X, l)) ⇒ " +
@@ -1539,7 +1555,7 @@ var InvariantChartCountAgrees = invariantChartCountAgreesThm{family.Add(registry
 								kInX,
 								valueInX,
 								valueNonzero,
-								algebra_point_bounds.AlgebraPointsAwayInField.Read(M).At(X, k, l, value))),
+								algebra_point_bounds.AlgebraPointsAwayInField.Read(U.Ambient).At(X, U.Constants, l, value))),
 						"X has finitely many points exactly when each part has",
 						"and counts its parts")
 					finiteParts, countsParts := away[0], away[1]
@@ -1554,7 +1570,7 @@ var InvariantChartCountAgrees = invariantChartCountAgreesThm{family.Add(registry
 							uOverK,
 							uNonzero,
 							fibresX,
-							algebra_point_bounds.KilledPointsBound.Read(M).At(X, k, l, t, u, m)))
+							algebra_point_bounds.KilledPointsBound.Read(U.Ambient).At(X, U.Constants, l, U.Parameter, u, m)))
 					c.Show(
 						"the killing points being finite",
 						By(finiteParts, countsParts, killed))
@@ -1562,40 +1578,36 @@ var InvariantChartCountAgrees = invariantChartCountAgreesThm{family.Add(registry
 			chartFibres := arg.Have(
 				"at most deg F points of the first chart lie over each value of t",
 				"∀y:A. "+
-					"    finite({e:A → A | e ∈ «points»(«chart»(z), l) ∧ e(t) = y}) ∧ "+
-					"    card({e:A → A | e ∈ «points»(«chart»(z), l) ∧ e(t) = y}) ≤ polynomial_degree(F)",
+					"    finite({e:A → A | e ∈ «points»(«chart»(z), l) ∧ e(U.parameter) = y}) ∧ "+
+					"    card({e:A → A | e ∈ «points»(«chart»(z), l) ∧ e(U.parameter) = y}) ≤ polynomial_degree(F)",
 				Derive(func(b *Argument) {
 					y := b.FixAs[A]("y")
 					b.Show(
 						"z is a root of the monic equation",
-						By(
-							subfieldK,
-							model,
-							subfieldL,
-							plane_model.PlaneChartFibreBound.Read(M).At(K, k, l, t, z, F, weight, y)))
+						By(subfieldL, At(Read(plane_model.PlaneChartFibreBound, model), l, y)))
 				}))
 			invariantFibres := arg.Have(
 				"at most |G| points of the invariants lie over each value of t",
 				"∀y:A. "+
-					"    finite({e:A → A | e ∈ «points»(invariant_chart(C, H), l) ∧ e(t) = y}) ∧ "+
-					"    card({e:A → A | e ∈ «points»(invariant_chart(C, H), l) ∧ e(t) = y}) ≤ card(«G»)",
+					"    finite({e:A → A | e ∈ «points»(invariant_chart(U.chart, H), l) ∧ e(U.parameter) = y}) ∧ "+
+					"    card({e:A → A | e ∈ «points»(invariant_chart(U.chart, H), l) ∧ e(U.parameter) = y}) ≤ "+
+					"    card(«G»)",
 				Derive(func(b *Argument) {
 					y := b.FixAs[A]("y")
 					b.Show(
 						"they are restrictions of the fibre of C",
 						By(
-							M,
+							U.Ambient,
 							subfieldK,
-							good,
 							subgroupH,
 							fixedIs,
 							subfieldL,
 							finiteL,
-							InvariantPointsOverBase.Read(M).At(K, k, L, t, C, a, H, l, y)))
+							At(Read(InvariantPointsOverBase, good), K, H, l, y)))
 				}))
 			localizedIs := arg.Have(
 				"the common localization is the first chart with u(t) inverted",
-				"ring_away(field_ring(M), «chart»(z), «value»(u)) = «localized»(z, u)",
+				"ring_away(field_ring(U.ambient), «chart»(z), «value»(u)) = «localized»(z, u)",
 				Refl())
 			chartSide := arg.Conjuncts(
 				GroupPremises(
@@ -1624,7 +1636,7 @@ var InvariantChartCountAgrees = invariantChartCountAgreesThm{family.Add(registry
 				By(finiteChart, chartFinitely))
 			finiteInvariant := arg.Have(
 				"and so have the invariants",
-				"finite(«points»(invariant_chart(C, H), l))",
+				"finite(«points»(invariant_chart(U.chart, H), l))",
 				By(finiteLocalized, invariantFinitely))
 			chartCount := arg.Have(
 				"the first chart counts the localization and the killing points",
@@ -1633,8 +1645,8 @@ var InvariantChartCountAgrees = invariantChartCountAgreesThm{family.Add(registry
 				By(finiteChart, chartCounts))
 			invariantCount := arg.Have(
 				"as do the invariants",
-				"card(«points»(invariant_chart(C, H), l)) = "+
-					"card(«points»(«localized»(z, u), l)) + card(«killed»(invariant_chart(C, H), l, «value»(u)))",
+				"card(«points»(invariant_chart(U.chart, H), l)) = "+
+					"card(«points»(«localized»(z, u), l)) + card(«killed»(invariant_chart(U.chart, H), l, «value»(u)))",
 				By(finiteInvariant, invariantCounts))
 			arg.Do(
 				Simp(Fwd(nat_monus.DistLessEqCases)),

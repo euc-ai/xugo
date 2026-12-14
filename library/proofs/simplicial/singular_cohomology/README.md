@@ -30,9 +30,12 @@ sum Σ_σ z(σ) c(σ) over the finite support of z.
 | `CochainComplex` | `simplicial_set(K) ⇒ cochain_complex(real_ring, singular_cochain_complex_of(K))` |
 | `RestrictionFreeDual` | `free_dual_map(real_ring, regular_module(real_ring), K.simplices, λn a. a, λn z. z, λn z. z) = singular_cochain_restriction(K)`: restriction to the simplices of K is the dual of the identity on chains |
 | `PullbackCochain` | `simplicial_map(K, L, singular_map(f)) ⇒ cochain_map(real_ring, singular_cochain_complex_of(L), singular_cochain_complex_of(K), singular_cochain_pullback_of(K, f))` |
+| `PullbackFreeDual` | `free_dual_map(real_ring, regular_module(real_ring), K.simplices, λn a. a, λn z. z, λn. free_pushforward(real_ring, singular_map(f, n))) = singular_cochain_pullback_of(K, f)`: the pullback along f is the transpose of the pushforward of chains along f |
+| `ChainHomotopicPullback` | Simplicial maps singular_map(f), singular_map(g) whose chain pushforwards are chain homotopic induce the same pullback on cohomology |
 | `CochainFunctionModule` | In each degree the singular cochains are the module of real functions on the simplices, extended by zero |
 | `RestrictionCochainMap` | Restricting singular cochains to a simplicial subset K' of K (`simplicial_subset(K, K')`) is a cochain map |
 | `SubspaceComplex` | The singular cochain complex of a subspace is the cochain complex of the space's singular simplices inside it |
+| `EdgeCoboundary` | `σ ∈ K.simplices(1) ⇒ singular_cochain_complex_of(K).d(0, c, σ) = c(K.d(1, 0, σ)) - c(K.d(1, 1, σ))`: the coboundary of a 0-cochain at an edge is its value at one end minus its value at the other |
 | `RestrictedSetWhole` | Restricting a set of singular simplices of T to the whole space keeps it |
 | `PairingExtendsCochain` | ⟨c, ·⟩ is linear from the k-chains, `complex_module(«chains», k)`, to `regular_module(real_ring)`, and takes the value c(σ) at the generator of each simplex σ |
 | `PairingCochainLinear` | for a k-chain z, ⟨c + d, z⟩ = ⟨c, z⟩ + ⟨d, z⟩ and ⟨r c, z⟩ = r ⟨c, z⟩, the operations those of `singular_cochain_complex_of(K)` |
@@ -60,6 +63,7 @@ cohomology with the full algebraic dual of the homology
 | `EvaluationRepresentatives` | `simplicial_set(K)`, s a cohomology class and t a homology class of degree k, c ∈ s and z ∈ t ⇒ `singular_cohomology_evaluation(K, k, s, t)` = ⟨c, z⟩ |
 | `EvaluationOfClasses` | `simplicial_set(K)`, c a k-cocycle and z a k-cycle ⇒ the class of c evaluates on the class of z to ⟨c, z⟩ |
 | `UniversalCoefficient` | `simplicial_set(K) ⇒ module_isomorphism(real_ring, cohomology_module(singular_cochain_complex_of(K), k), hom_module(real_ring, homology_module(«chains», k), regular_module(real_ring)), singular_cohomology_evaluation(K, k))` |
+| `TopologicalUniversalCoefficient` | Evaluation identifies real singular cohomology of a space with the full algebraic dual of its real singular homology, in every degree |
 
 ## Small cochains (small_cochains.go)
 

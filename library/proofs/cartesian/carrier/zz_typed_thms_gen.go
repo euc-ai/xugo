@@ -177,6 +177,30 @@ func (th deleteFirstOfPrependThm) At[Type0 TypePhantom](x Typed[Type0], t Typed[
 	return th.Inst[Type0]().At(x, t)
 }
 
+type deleteIndexBoundThm struct{ entry *registry.ProofEntry }
+
+func (th deleteIndexBoundThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th deleteIndexBoundThm) DepName() string { return th.entry.Name }
+
+func (th deleteIndexBoundThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th deleteIndexBoundThm) At(p, i, j Typed[Nat]) Fact {
+	return At(th.entry, p, i, j)
+}
+
+type deleteIndexBoundReading struct{ fact Fact }
+
+func (th deleteIndexBoundReading) AsFact() Fact { return th.fact }
+
+func (th deleteIndexBoundThm) Read(instance any) deleteIndexBoundReading {
+	return deleteIndexBoundReading{fact: Read(th.entry, instance)}
+}
+
+func (th deleteIndexBoundReading) At(i Typed[Nat]) Fact {
+	return th.fact.At(i)
+}
+
 type deleteTwiceThm struct{ entry *registry.ProofEntry }
 
 func (th deleteTwiceThm) Entry() *registry.ProofEntry { return th.entry }

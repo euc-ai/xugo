@@ -6,61 +6,47 @@ import (
 
 var CovectorDef = covectorDefThm{family.Define(registry.DefEntry{
 	Name:  "CovectorDef",
-	Key:   "prop_8e5c3c5f33a4d88b",
+	Key:   "prop_9a3f159da90a27b0",
 	Const: "cotangent_covector",
-	Type: "num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
-		"A → " +
-		"(prod(set(A), A → num → real) → num → real) → " +
-		"bool",
+	Type:  "manifold_ops(A) → A → (prod(set(A), A → num → real) → num → real) → bool",
 	Equations: []string{
-		"∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀x:A. " +
-			"∀ξ:(prod(set(A), A → num → real) → num → real). " +
-			"    cotangent_covector(n, T, 𝒜, x, ξ) ⇔ " +
-			"    smooth_manifold⟨n⟩(T, 𝒜) ∧ " +
-			"    x ∈ ⋃T ∧ " +
-			"    (∀c:prod(set(A), A → num → real). vec⟨n⟩(&0, ξ(c))) ∧ " +
+		"∀M:manifold_ops(A). ∀x:A. ∀ξ:(prod(set(A), A → num → real) → num → real). " +
+			"    cotangent_covector(M, x, ξ) ⇔ " +
+			"    smooth_manifold_on(M) ∧ " +
+			"    x ∈ ⋃M.topology ∧ " +
+			"    (∀c:prod(set(A), A → num → real). vec⟨M.dim⟩(&0, ξ(c))) ∧ " +
 			"    (∀c:prod(set(A), A → num → real). " +
-			"        ¬(compatible_chart⟨n⟩(T, 𝒜, c) ∧ x ∈ fst(c)) ⇒ ξ(c) = (λi:num. &0)) ∧ " +
+			"        ¬(compatible_chart(M, c) ∧ x ∈ fst(c)) ⇒ ξ(c) = (λi:num. &0)) ∧ " +
 			"    (∀c d:prod(set(A), A → num → real). ∀v:(prod(set(A), A → num → real) → num → real). " +
-			"        compatible_chart⟨n⟩(T, 𝒜, c) ∧ " +
+			"        compatible_chart(M, c) ∧ " +
 			"        x ∈ fst(c) ∧ " +
-			"        compatible_chart⟨n⟩(T, 𝒜, d) ∧ " +
+			"        compatible_chart(M, d) ∧ " +
 			"        x ∈ fst(d) ∧ " +
-			"        tangent_vector_on⟨n⟩(T, 𝒜, x, v) ⇒ " +
-			"        real_sum({i:num | i < n}, λi:num. ξ(c, i) * v(c, i)) = " +
-			"        real_sum({i:num | i < n}, λi:num. ξ(d, i) * v(d, i)))",
+			"        tangent_vector_on(M, x, v) ⇒ " +
+			"        real_sum({i:num | i < M.dim}, λi:num. ξ(c, i) * v(c, i)) = " +
+			"        real_sum({i:num | i < M.dim}, λi:num. ξ(d, i) * v(d, i)))",
 	},
 })}
 
 var BundleDef = bundleDefThm{family.Define(registry.DefEntry{
 	Name:  "BundleDef",
-	Key:   "prop_66df62205fc1f9db",
+	Key:   "prop_6ac4c095a0114e47",
 	Deps:  []registry.EntryLike{CovectorDef},
 	Const: "cotangent_bundle",
-	Type: "num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
-		"set(prod(A, prod(set(A), A → num → real) → num → real))",
+	Type:  "manifold_ops(A) → set(prod(A, prod(set(A), A → num → real) → num → real))",
 	Equations: []string{
-		"∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)). " +
-			"    cotangent_bundle(n, T, 𝒜) = " +
+		"∀M:manifold_ops(A). " +
+			"    cotangent_bundle(M) = " +
 			"    {p:prod(A, prod(set(A), A → num → real) → num → real) | " +
-			"        cotangent_covector(n, T, 𝒜, fst(p), snd(p))}",
+			"        cotangent_covector(M, fst(p), snd(p))}",
 	},
 })}
 
 var FromChartDef = fromChartDefThm{family.Define(registry.DefEntry{
 	Name:  "FromChartDef",
-	Key:   "prop_68d0fa5aea26cd34",
+	Key:   "prop_c551afe009ed3bd1",
 	Const: "cotangent_from_chart",
-	Type: "num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
+	Type: "manifold_ops(A) → " +
 		"prod(set(A), A → num → real) → " +
 		"A → " +
 		"(num → real) → " +
@@ -68,24 +54,22 @@ var FromChartDef = fromChartDefThm{family.Define(registry.DefEntry{
 		"num → " +
 		"real",
 	Equations: []string{
-		"∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
+		"∀M:manifold_ops(A). " +
 			"∀c:prod(set(A), A → num → real). " +
 			"∀x:A. " +
 			"∀u:(num → real). " +
 			"∀d:prod(set(A), A → num → real). " +
 			"∀i:num. " +
-			"    cotangent_from_chart(n, T, 𝒜, c, x, u, d, i) = " +
-			"    COND(compatible_chart⟨n⟩(T, 𝒜, c) ∧ " +
+			"    cotangent_from_chart(M, c, x, u, d, i) = " +
+			"    COND(compatible_chart(M, c) ∧ " +
 			"        x ∈ fst(c) ∧ " +
-			"        compatible_chart⟨n⟩(T, 𝒜, d) ∧ " +
+			"        compatible_chart(M, d) ∧ " +
 			"        x ∈ fst(d) ∧ " +
-			"        vec⟨n⟩(&0, u) ∧ " +
-			"        i < n, " +
-			"        real_sum({j:num | j < n}, " +
+			"        vec⟨M.dim⟩(&0, u) ∧ " +
+			"        i < M.dim, " +
+			"        real_sum({j:num | j < M.dim}, " +
 			"            λj:num. " +
-			"                vec_jacobian_matrix⟨n, n⟩(snd(c) ∘ inverse_on(fst(d), snd(d)), " +
+			"                vec_jacobian_matrix⟨M.dim, M.dim⟩(snd(c) ∘ inverse_on(fst(d), snd(d)), " +
 			"                    snd(d)(x), " +
 			"                    j, " +
 			"                    i) * " +
@@ -96,88 +80,61 @@ var FromChartDef = fromChartDefThm{family.Define(registry.DefEntry{
 
 var chartDef = chartDefThm{family.Define(registry.DefEntry{
 	Name:  "chartDef",
-	Key:   "prop_d1cb7d7683f0377a",
+	Key:   "prop_b5eaab8d5e5e905b",
 	Deps:  []registry.EntryLike{BundleDef},
 	Const: "cotangent_chart",
-	Type: "num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
+	Type: "manifold_ops(A) → " +
 		"prod(set(A), A → num → real) → " +
 		"prod(set(prod(A, prod(set(A), A → num → real) → num → real)), " +
 		"    prod(A, prod(set(A), A → num → real) → num → real) → num → real)",
 	Equations: []string{
-		"∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)). ∀c:prod(set(A), A → num → real). " +
-			"    cotangent_chart(n, T, 𝒜, c) = " +
+		"∀M:manifold_ops(A). ∀c:prod(set(A), A → num → real). " +
+			"    cotangent_chart(M, c) = " +
 			"    ({p:prod(A, prod(set(A), A → num → real) → num → real) | " +
-			"            p ∈ cotangent_bundle(n, T, 𝒜) ∧ fst(p) ∈ fst(c)}, " +
+			"            p ∈ cotangent_bundle(M) ∧ fst(p) ∈ fst(c)}, " +
 			"        λp:prod(A, prod(set(A), A → num → real) → num → real). λi:num. " +
-			"            COND(i < n, snd(c)(fst(p), i), COND(i < 2 * n, snd(p)(c, i - n), &0)))",
+			"            COND(i < M.dim, snd(c)(fst(p), i), COND(i < 2 * M.dim, snd(p)(c, i - M.dim), &0)))",
 	},
 })}
 
-var AtlasDef = atlasDefThm{family.Define(registry.DefEntry{
-	Name:  "AtlasDef",
-	Key:   "prop_932781b4005fd3ae",
-	Deps:  []registry.EntryLike{chartDef},
-	Const: "cotangent_atlas",
-	Type: "num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
-		"set(prod(set(prod(A, prod(set(A), A → num → real) → num → real)), " +
-		"        prod(A, prod(set(A), A → num → real) → num → real) → num → real))",
-	Equations: []string{
-		"∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)). " +
-			"    cotangent_atlas(n, T, 𝒜) = " +
-			"    image(cotangent_chart(n, T, 𝒜), " +
-			"        {c:prod(set(A), A → num → real) | compatible_chart⟨n⟩(T, 𝒜, c)})",
-	},
-})}
-
-var TopologyDef = topologyDefThm{family.Define(registry.DefEntry{
-	Name:  "TopologyDef",
-	Key:   "prop_95b8e4b39c690724",
+var CotangentManifoldDef = cotangentManifoldDefThm{family.Define(registry.DefEntry{
+	Name:  "CotangentManifoldDef",
+	Key:   "prop_f9a71092a2e8f473",
 	Deps:  []registry.EntryLike{BundleDef, chartDef},
-	Const: "cotangent_topology",
-	Type: "num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
-		"set(set(prod(A, prod(set(A), A → num → real) → num → real)))",
+	Const: "cotangent_manifold",
+	Type:  "manifold_ops(A) → manifold_ops(prod(A, prod(set(A), A → num → real) → num → real))",
 	Equations: []string{
-		"∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)). " +
-			"    cotangent_topology(n, T, 𝒜) = " +
-			"    {W:set(prod(A, prod(set(A), A → num → real) → num → real)) | " +
-			"        W ⊆ cotangent_bundle(n, T, 𝒜) ∧ " +
-			"        (∀c:prod(set(A), A → num → real). " +
-			"            compatible_chart⟨n⟩(T, 𝒜, c) ⇒ " +
-			"            image(snd(cotangent_chart(n, T, 𝒜, c)), W ∩ fst(cotangent_chart(n, T, 𝒜, c))) ∈ " +
-			"            euclidean_topology(2 * n))}",
+		"∀M:manifold_ops(A). " +
+			"    cotangent_manifold(M) = " +
+			"    mk_manifold(2 * M.dim, " +
+			"        {W:set(prod(A, prod(set(A), A → num → real) → num → real)) | " +
+			"            W ⊆ cotangent_bundle(M) ∧ " +
+			"            (∀c:prod(set(A), A → num → real). " +
+			"                compatible_chart(M, c) ⇒ " +
+			"                image(snd(cotangent_chart(M, c)), W ∩ fst(cotangent_chart(M, c))) ∈ " +
+			"                euclidean_topology(2 * M.dim))}, " +
+			"        image(cotangent_chart(M), {c:prod(set(A), A → num → real) | compatible_chart(M, c)}))",
 	},
 })}
 
 var MetricFlatDef = metricFlatDefThm{family.Define(registry.DefEntry{
 	Name:  "MetricFlatDef",
-	Key:   "prop_2f61ff77edf71681",
+	Key:   "prop_98c24be84c8d0876",
 	Const: "cotangent_metric_flat",
-	Type: "num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
+	Type: "manifold_ops(A) → " +
 		"(prod(set(A), A → num → real) → (num → real) → num → num → real) → " +
 		"prod(A, prod(set(A), A → num → real) → num → real) → " +
 		"prod(A, prod(set(A), A → num → real) → num → real)",
 	Equations: []string{
-		"∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
+		"∀M:manifold_ops(A). " +
 			"∀g:(prod(set(A), A → num → real) → (num → real) → num → num → real). " +
 			"∀p:prod(A, prod(set(A), A → num → real) → num → real). " +
-			"    cotangent_metric_flat(n, T, 𝒜, g, p) = " +
+			"    cotangent_metric_flat(M, g, p) = " +
 			"    (fst(p), " +
 			"        λc:prod(set(A), A → num → real). λi:num. " +
-			"            COND(p ∈ tangent_bundle⟨n⟩(T, 𝒜) ∧ " +
-			"                compatible_chart⟨n⟩(T, 𝒜, c) ∧ " +
-			"                fst(p) ∈ fst(c) ∧ " +
-			"                i < n, " +
-			"                real_sum({j:num | j < n}, λj:num. g(c, snd(c)(fst(p)), i, j) * snd(p)(c, j)), " +
+			"            COND(p ∈ tangent_bundle(M) ∧ compatible_chart(M, c) ∧ fst(p) ∈ fst(c) ∧ i < M.dim, " +
+			"                real_sum({j:num | j < M.dim}, " +
+			"                    λj:num. g(c, snd(c)(fst(p)), i, j) * snd(p)(c, j)), " +
 			"                &0))",
 	},
 })}

@@ -6,111 +6,94 @@ import (
 
 var smoothModuleDef = smoothModuleDefThm{family.Define(registry.DefEntry{
 	Name:  "smoothModuleDef",
-	Key:   "prop_51a8103e387ba0ec",
+	Key:   "prop_5c21fcc63c682d82",
 	Const: "ps_smooth_module",
-	Type: "num → " +
-		"num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
-		"(A → num → num → complex) → " +
-		"module_ops(complex, A → num → complex)",
+	Type:  "manifold_ops(A) → projection_bundle_ops(A) → module_ops(complex, A → num → complex)",
 	Equations: []string{
-		"∀n r:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)). ∀P:(A → num → num → complex). " +
-			"    ps_smooth_module(n, r, T, 𝒜, P) = " +
+		"∀M:manifold_ops(A). ∀E:projection_bundle_ops(A). " +
+			"    ps_smooth_module(M, E) = " +
 			"    mk_module(λf:(A → num → complex). λg:(A → num → complex). λx:A. λi:num. f(x, i) + g(x, i), " +
 			"        λx:A. λi:num. complex_of_real(&0), " +
 			"        λf:(A → num → complex). λx:A. λi:num. -f(x, i), " +
 			"        λz:complex. λf:(A → num → complex). λx:A. λi:num. z * f(x, i), " +
-			"        {f:(A → num → complex) | smooth_projected_section(n, r, T, 𝒜, P, f)})",
+			"        {f:(A → num → complex) | smooth_projected_section(M, E, f)})",
 	},
 })}
 
 var PuncturedDef = puncturedDefThm{family.Define(registry.DefEntry{
 	Name:  "PuncturedDef",
-	Key:   "prop_413fa3dbd504dbe6",
+	Key:   "prop_c56d1085e7cab8f9",
 	Const: "cotangent_punctured",
-	Type: "num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
-		"set(prod(A, prod(set(A), A → num → real) → num → real))",
+	Type:  "manifold_ops(A) → set(prod(A, prod(set(A), A → num → real) → num → real))",
 	Equations: []string{
-		"∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)). " +
-			"    cotangent_punctured(n, T, 𝒜) = " +
+		"∀M:manifold_ops(A). " +
+			"    cotangent_punctured(M) = " +
 			"    {p:prod(A, prod(set(A), A → num → real) → num → real) | " +
-			"        p ∈ cotangent_bundle(n, T, 𝒜) ∧ snd(p) ≠ (λc:prod(set(A), A → num → real). λi:num. &0)}",
+			"        p ∈ cotangent_bundle(M) ∧ snd(p) ≠ (λc:prod(set(A), A → num → real). λi:num. &0)}",
 	},
 })}
 
 var PrincipalSymbolDef = principalSymbolDefThm{family.Define(registry.DefEntry{
 	Name:  "PrincipalSymbolDef",
-	Key:   "prop_2ebf80af1576c22e",
+	Key:   "prop_233c78b608e4a75c",
 	Deps:  []registry.EntryLike{PuncturedDef},
 	Const: "ps_principal_symbol",
-	Type: "num → " +
-		"num → " +
-		"num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
-		"(A → num → num → complex) → " +
-		"(A → num → num → complex) → " +
+	Type: "manifold_ops(A) → " +
+		"projection_bundle_ops(A) → " +
+		"projection_bundle_ops(A) → " +
 		"int → " +
 		"(prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex) → " +
 		"bool",
 	Equations: []string{
-		"∀n r q:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀P Q:(A → num → num → complex). " +
+		"∀M:manifold_ops(A). " +
+			"∀E F:projection_bundle_ops(A). " +
 			"∀m:int. " +
 			"∀σ:(prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex). " +
-			"    ps_principal_symbol(n, r, q, T, 𝒜, P, Q, m, σ) ⇔ " +
-			"    smooth_projection_bundle(n, r, T, 𝒜, P) ∧ " +
-			"    smooth_projection_bundle(n, q, T, 𝒜, Q) ∧ " +
+			"    ps_principal_symbol(M, E, F, m, σ) ⇔ " +
+			"    smooth_projection_bundle(M, E) ∧ " +
+			"    smooth_projection_bundle(M, F) ∧ " +
 			"    (∀p:prod(A, prod(set(A), A → num → real) → num → real). ∀i j:num. " +
-			"        p ∉ cotangent_punctured(n, T, 𝒜) ∨ q ≤ i ∨ r ≤ j ⇒ σ(p, i, j) = complex_of_real(&0)) ∧ " +
+			"        p ∉ cotangent_punctured(M) ∨ F.size ≤ i ∨ E.size ≤ j ⇒ " +
+			"        σ(p, i, j) = complex_of_real(&0)) ∧ " +
 			"    (∀p:prod(A, prod(set(A), A → num → real) → num → real). ∀i j:num. " +
-			"        p ∈ cotangent_punctured(n, T, 𝒜) ∧ i < q ∧ j < r ⇒ " +
+			"        p ∈ cotangent_punctured(M) ∧ i < F.size ∧ j < E.size ⇒ " +
 			"        module_sum(complex_add, " +
 			"            complex_of_real(&0), " +
-			"            {k:num | k < q}, " +
-			"            λk:num. Q(fst(p), i, k) * σ(p, k, j)) = " +
+			"            {k:num | k < F.size}, " +
+			"            λk:num. F.projection(fst(p), i, k) * σ(p, k, j)) = " +
 			"        σ(p, i, j) ∧ " +
 			"        module_sum(complex_add, " +
 			"            complex_of_real(&0), " +
-			"            {k:num | k < r}, " +
-			"            λk:num. σ(p, i, k) * P(fst(p), k, j)) = " +
+			"            {k:num | k < E.size}, " +
+			"            λk:num. σ(p, i, k) * E.projection(fst(p), k, j)) = " +
 			"        σ(p, i, j)) ∧ " +
 			"    (∀p:prod(A, prod(set(A), A → num → real) → num → real). ∀t:real. ∀i j:num. " +
-			"        p ∈ cotangent_punctured(n, T, 𝒜) ∧ &0 < t ⇒ " +
+			"        p ∈ cotangent_punctured(M) ∧ &0 < t ⇒ " +
 			"        σ(cotangent_scale(t, p), i, j) = complex_of_real(real_zpow(t, m)) * σ(p, i, j)) ∧ " +
 			"    (∀c:prod(set(A), A → num → real). ∀i j:num. " +
-			"        compatible_chart⟨n⟩(T, 𝒜, c) ∧ i < q ∧ j < r ⇒ " +
-			"        vec_smooth_on⟨2 * n⟩({z:(num → real) | " +
-			"                vec⟨2 * n⟩(&0, z) ∧ " +
-			"                ps_base(n, z) ∈ image(snd(c), fst(c)) ∧ " +
-			"                ps_frequency(n, z) ≠ (λi:num. &0)}, " +
+			"        compatible_chart(M, c) ∧ i < F.size ∧ j < E.size ⇒ " +
+			"        vec_smooth_on⟨2 * M.dim⟩({z:(num → real) | " +
+			"                vec⟨2 * M.dim⟩(&0, z) ∧ " +
+			"                ps_base(M.dim, z) ∈ image(snd(c), fst(c)) ∧ " +
+			"                ps_frequency(M.dim, z) ≠ (λi:num. &0)}, " +
 			"            λz:(num → real). " +
-			"                re(σ((inverse_on(fst(c), snd(c), ps_base(n, z)), " +
-			"                            cotangent_from_chart(n, " +
-			"                                T, " +
-			"                                𝒜, " +
+			"                re(σ((inverse_on(fst(c), snd(c), ps_base(M.dim, z)), " +
+			"                            cotangent_from_chart(M, " +
 			"                                c, " +
-			"                                inverse_on(fst(c), snd(c), ps_base(n, z)), " +
-			"                                ps_frequency(n, z))), " +
+			"                                inverse_on(fst(c), snd(c), ps_base(M.dim, z)), " +
+			"                                ps_frequency(M.dim, z))), " +
 			"                        i, " +
 			"                        j))) ∧ " +
-			"        vec_smooth_on⟨2 * n⟩({z:(num → real) | " +
-			"                vec⟨2 * n⟩(&0, z) ∧ " +
-			"                ps_base(n, z) ∈ image(snd(c), fst(c)) ∧ " +
-			"                ps_frequency(n, z) ≠ (λi:num. &0)}, " +
+			"        vec_smooth_on⟨2 * M.dim⟩({z:(num → real) | " +
+			"                vec⟨2 * M.dim⟩(&0, z) ∧ " +
+			"                ps_base(M.dim, z) ∈ image(snd(c), fst(c)) ∧ " +
+			"                ps_frequency(M.dim, z) ≠ (λi:num. &0)}, " +
 			"            λz:(num → real). " +
-			"                im(σ((inverse_on(fst(c), snd(c), ps_base(n, z)), " +
-			"                            cotangent_from_chart(n, " +
-			"                                T, " +
-			"                                𝒜, " +
+			"                im(σ((inverse_on(fst(c), snd(c), ps_base(M.dim, z)), " +
+			"                            cotangent_from_chart(M, " +
 			"                                c, " +
-			"                                inverse_on(fst(c), snd(c), ps_base(n, z)), " +
-			"                                ps_frequency(n, z))), " +
+			"                                inverse_on(fst(c), snd(c), ps_base(M.dim, z)), " +
+			"                                ps_frequency(M.dim, z))), " +
 			"                        i, " +
 			"                        j))))",
 	},
@@ -118,36 +101,30 @@ var PrincipalSymbolDef = principalSymbolDefThm{family.Define(registry.DefEntry{
 
 var EllipticDef = ellipticDefThm{family.Define(registry.DefEntry{
 	Name:  "EllipticDef",
-	Key:   "prop_8b606af796a96b5d",
+	Key:   "prop_38adc893583761d3",
 	Deps:  []registry.EntryLike{PuncturedDef, PrincipalSymbolDef},
 	Const: "ps_elliptic_symbol",
-	Type: "num → " +
-		"num → " +
-		"num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
-		"(A → num → num → complex) → " +
-		"(A → num → num → complex) → " +
+	Type: "manifold_ops(A) → " +
+		"projection_bundle_ops(A) → " +
+		"projection_bundle_ops(A) → " +
 		"int → " +
 		"(prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex) → " +
 		"bool",
 	Equations: []string{
-		"∀n r q:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀P Q:(A → num → num → complex). " +
+		"∀M:manifold_ops(A). " +
+			"∀E F:projection_bundle_ops(A). " +
 			"∀m:int. " +
 			"∀σ:(prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex). " +
-			"    ps_elliptic_symbol(n, r, q, T, 𝒜, P, Q, m, σ) ⇔ " +
-			"    ps_principal_symbol(n, r, q, T, 𝒜, P, Q, m, σ) ∧ " +
+			"    ps_elliptic_symbol(M, E, F, m, σ) ⇔ " +
+			"    ps_principal_symbol(M, E, F, m, σ) ∧ " +
 			"    (∀p:prod(A, prod(set(A), A → num → real) → num → real). " +
-			"        p ∈ cotangent_punctured(n, T, 𝒜) ⇒ " +
-			"        projection_invertible_at(projection_pullback(cotangent_topology(n, T, 𝒜), " +
+			"        p ∈ cotangent_punctured(M) ⇒ " +
+			"        projection_invertible_at(projection_pullback(cotangent_manifold(M).topology, " +
 			"                λp:prod(A, prod(set(A), A → num → real) → num → real). fst(p), " +
-			"                (r, P)), " +
-			"            projection_pullback(cotangent_topology(n, T, 𝒜), " +
+			"                E), " +
+			"            projection_pullback(cotangent_manifold(M).topology, " +
 			"                λp:prod(A, prod(set(A), A → num → real) → num → real). fst(p), " +
-			"                (q, Q)), " +
+			"                F), " +
 			"            σ, " +
 			"            p))",
 	},
@@ -155,64 +132,49 @@ var EllipticDef = ellipticDefThm{family.Define(registry.DefEntry{
 
 var SmoothingDef = smoothingDefThm{family.Define(registry.DefEntry{
 	Name:  "SmoothingDef",
-	Key:   "prop_dd82e9fbe31947fc",
+	Key:   "prop_78b36889bd8f2c27",
 	Deps:  []registry.EntryLike{smoothModuleDef},
 	Const: "ps_smoothing",
-	Type: "num → " +
-		"num → " +
-		"num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
-		"(A → num → num → complex) → " +
-		"(A → num → num → complex) → " +
+	Type: "manifold_ops(A) → " +
+		"projection_bundle_ops(A) → " +
+		"projection_bundle_ops(A) → " +
 		"sobolev_localization(A) → " +
 		"((A → num → complex) → A → num → complex) → " +
 		"bool",
 	Equations: []string{
-		"∀n r q:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀P Q:(A → num → num → complex). " +
+		"∀M:manifold_ops(A). " +
+			"∀E F:projection_bundle_ops(A). " +
 			"∀L:sobolev_localization(A). " +
 			"∀R:((A → num → complex) → A → num → complex). " +
-			"    ps_smoothing(n, r, q, T, 𝒜, P, Q, L, R) ⇔ " +
-			"    module_homomorphism(complex_ring, " +
-			"        ps_smooth_module(n, r, T, 𝒜, P), " +
-			"        ps_smooth_module(n, q, T, 𝒜, Q), " +
-			"        R) ∧ " +
+			"    ps_smoothing(M, E, F, L, R) ⇔ " +
+			"    module_homomorphism(complex_ring, ps_smooth_module(M, E), ps_smooth_module(M, F), R) ∧ " +
 			"    (∀s t:int. ∃C:real. " +
 			"        &0 ≤ C ∧ " +
 			"        ∀f:(A → num → complex). " +
-			"            smooth_projected_section(n, r, T, 𝒜, P, f) ⇒ " +
-			"            localization_sequence_norm(n, q, L.count, t)(localize_section(n, q, L, R(f))) ≤ " +
-			"            C * localization_sequence_norm(n, r, L.count, s)(localize_section(n, r, L, f)))",
+			"            smooth_projected_section(M, E, f) ⇒ " +
+			"            localization_sequence_norm(M.dim, F.size, L.count, t)( " +
+			"                localize_section(M.dim, F.size, L, R(f))) ≤ " +
+			"            C * " +
+			"            localization_sequence_norm(M.dim, E.size, L.count, s)( " +
+			"                localize_section(M.dim, E.size, L, f)))",
 	},
 })}
 
 var cutoffsDef = cutoffsDefThm{family.Define(registry.DefEntry{
 	Name:  "cutoffsDef",
-	Key:   "prop_ca71def2c8246715",
+	Key:   "prop_a1d6550ab6d42b53",
 	Const: "ps_chart_cutoffs",
-	Type: "num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
-		"sobolev_localization(A) → " +
-		"(num → A → real) → " +
-		"bool",
+	Type:  "manifold_ops(A) → sobolev_localization(A) → (num → A → real) → bool",
 	Equations: []string{
-		"∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀L:sobolev_localization(A). " +
-			"∀ψ:(num → A → real). " +
-			"    ps_chart_cutoffs(n, T, 𝒜, L, ψ) ⇔ " +
-			"    sobolev_localization_on(n, T, 𝒜, L) ∧ " +
+		"∀M:manifold_ops(A). ∀L:sobolev_localization(A). ∀ψ:(num → A → real). " +
+			"    ps_chart_cutoffs(M, L, ψ) ⇔ " +
+			"    sobolev_localization_on(M, L) ∧ " +
 			"    (∀i:num. " +
 			"        i < L.count ⇒ " +
-			"        smooth_manifold_function⟨n⟩(T, 𝒜, ψ(i)) ∧ " +
-			"        compact_in(T, function_support(T, &0, ψ(i))) ∧ " +
-			"        function_support(T, &0, ψ(i)) ⊆ fst(L.charts(i)) ∧ " +
-			"        (∀x:A. x ∈ function_support(T, &0, L.partition(i)) ⇒ ψ(i, x) = &1))",
+			"        smooth_manifold_function(M, ψ(i)) ∧ " +
+			"        compact_in(M.topology, function_support(M.topology, &0, ψ(i))) ∧ " +
+			"        function_support(M.topology, &0, ψ(i)) ⊆ fst(L.charts(i)) ∧ " +
+			"        (∀x:A. x ∈ function_support(M.topology, &0, L.partition(i)) ⇒ ψ(i, x) = &1))",
 	},
 })}
 
@@ -241,11 +203,9 @@ var localSectionDef = localSectionDefThm{family.Define(registry.DefEntry{
 
 var localPrincipalDef = localPrincipalDefThm{family.Define(registry.DefEntry{
 	Name:  "localPrincipalDef",
-	Key:   "prop_477a984e40839fff",
+	Key:   "prop_2109a2285a222bdf",
 	Const: "ps_local_principal",
-	Type: "num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
+	Type: "manifold_ops(A) → " +
 		"prod(set(A), A → num → real) → " +
 		"(A → real) → " +
 		"(prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex) → " +
@@ -254,47 +214,39 @@ var localPrincipalDef = localPrincipalDefThm{family.Define(registry.DefEntry{
 		"(num → real) → " +
 		"complex",
 	Equations: []string{
-		"∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
+		"∀M:manifold_ops(A). " +
 			"∀c:prod(set(A), A → num → real). " +
 			"∀ψ:(A → real). " +
 			"∀σ:(prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex). " +
 			"∀i j:num. " +
 			"∀z:(num → real). " +
-			"    ps_local_principal(n, T, 𝒜, c, ψ, σ, i, j, z) = " +
-			"    COND(vec⟨2 * n⟩(&0, z), " +
-			"        torus_periodize(n, " +
+			"    ps_local_principal(M, c, ψ, σ, i, j, z) = " +
+			"    COND(vec⟨2 * M.dim⟩(&0, z), " +
+			"        torus_periodize(M.dim, " +
 			"            λy:(num → real). " +
 			"                COND(y ∈ image(snd(c), fst(c)), " +
 			"                    complex_of_real(ψ(inverse_on(fst(c), snd(c), y))) * " +
 			"                    σ((inverse_on(fst(c), snd(c), y), " +
-			"                            cotangent_from_chart(n, " +
-			"                                T, " +
-			"                                𝒜, " +
+			"                            cotangent_from_chart(M, " +
 			"                                c, " +
 			"                                inverse_on(fst(c), snd(c), y), " +
-			"                                ps_frequency(n, z))), " +
+			"                                ps_frequency(M.dim, z))), " +
 			"                        i, " +
 			"                        j), " +
 			"                    complex_of_real(&0)), " +
-			"            ps_base(n, z)), " +
+			"            ps_base(M.dim, z)), " +
 			"        complex_of_real(&0))",
 	},
 })}
 
 var quantizationDef = quantizationDefThm{family.Define(registry.DefEntry{
 	Name:  "quantizationDef",
-	Key:   "prop_cdd77ccaf47be004",
+	Key:   "prop_28f453b2fd964de6",
 	Deps:  []registry.EntryLike{localSectionDef},
 	Const: "ps_quantization_seed",
-	Type: "num → " +
-		"num → " +
-		"num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
-		"(A → num → num → complex) → " +
-		"(A → num → num → complex) → " +
+	Type: "manifold_ops(A) → " +
+		"projection_bundle_ops(A) → " +
+		"projection_bundle_ops(A) → " +
 		"sobolev_localization(A) → " +
 		"(num → A → real) → " +
 		"(num → (num → real) → num → num → complex) → " +
@@ -303,18 +255,16 @@ var quantizationDef = quantizationDefThm{family.Define(registry.DefEntry{
 		"num → " +
 		"complex",
 	Equations: []string{
-		"∀n r q:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀P Q:(A → num → num → complex). " +
+		"∀M:manifold_ops(A). " +
+			"∀E F:projection_bundle_ops(A). " +
 			"∀L:sobolev_localization(A). " +
 			"∀ψ:(num → A → real). " +
 			"∀a:(num → (num → real) → num → num → complex). " +
 			"∀f:(A → num → complex). " +
 			"∀x:A. " +
 			"∀i:num. " +
-			"    ps_quantization_seed(n, r, q, T, 𝒜, P, Q, L, ψ, a, f, x, i) = " +
-			"    COND(x ∈ ⋃T ∧ i < q, " +
+			"    ps_quantization_seed(M, E, F, L, ψ, a, f, x, i) = " +
+			"    COND(x ∈ ⋃M.topology ∧ i < F.size, " +
 			"        module_sum(complex_add, " +
 			"            complex_of_real(&0), " +
 			"            {l:num | l < L.count}, " +
@@ -323,17 +273,17 @@ var quantizationDef = quantizationDefThm{family.Define(registry.DefEntry{
 			"                    complex_of_real(L.partition(l, x)) * " +
 			"                    module_sum(complex_add, " +
 			"                        complex_of_real(&0), " +
-			"                        {j:num | j < q}, " +
+			"                        {j:num | j < F.size}, " +
 			"                        λj:num. " +
-			"                            Q(x, i, j) * " +
+			"                            F.projection(x, i, j) * " +
 			"                            module_sum(complex_add, " +
 			"                                complex_of_real(&0), " +
-			"                                {k:num | k < r}, " +
+			"                                {k:num | k < E.size}, " +
 			"                                λk:num. " +
-			"                                    torus_quantize(n, " +
+			"                                    torus_quantize(M.dim, " +
 			"                                        λz:(num → real). a(l, z, j, k), " +
-			"                                        torus_coefficients(n, " +
-			"                                            ps_local_section(n, L.charts(l), ψ(l), f, k)), " +
+			"                                        torus_coefficients(M.dim, " +
+			"                                            ps_local_section(M.dim, L.charts(l), ψ(l), f, k)), " +
 			"                                        snd(L.charts(l))(x)))), " +
 			"                    complex_of_real(&0))), " +
 			"        complex_of_real(&0))",
@@ -342,7 +292,7 @@ var quantizationDef = quantizationDefThm{family.Define(registry.DefEntry{
 
 var OperatorDef = operatorDefThm{family.Define(registry.DefEntry{
 	Name: "OperatorDef",
-	Key:  "prop_418f4441960f80c9",
+	Key:  "prop_31799b44e06b64ea",
 	Deps: []registry.EntryLike{
 		PrincipalSymbolDef,
 		SmoothingDef,
@@ -351,101 +301,81 @@ var OperatorDef = operatorDefThm{family.Define(registry.DefEntry{
 		quantizationDef,
 	},
 	Const: "pseudo_differential_operator",
-	Type: "num → " +
-		"num → " +
-		"num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
-		"(A → num → num → complex) → " +
-		"(A → num → num → complex) → " +
+	Type: "manifold_ops(A) → " +
+		"projection_bundle_ops(A) → " +
+		"projection_bundle_ops(A) → " +
 		"int → " +
 		"(prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex) → " +
 		"((A → num → complex) → A → num → complex) → " +
 		"bool",
 	Equations: []string{
-		"∀n r q:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀P Q:(A → num → num → complex). " +
+		"∀M:manifold_ops(A). " +
+			"∀E F:projection_bundle_ops(A). " +
 			"∀m:int. " +
 			"∀σ:(prod(A, prod(set(A), A → num → real) → num → real) → num → num → complex). " +
 			"∀D:((A → num → complex) → A → num → complex). " +
-			"    pseudo_differential_operator(n, r, q, T, 𝒜, P, Q, m, σ, D) ⇔ " +
-			"    compact_in(T, ⋃T) ∧ " +
-			"    ps_principal_symbol(n, r, q, T, 𝒜, P, Q, m, σ) ∧ " +
+			"    pseudo_differential_operator(M, E, F, m, σ, D) ⇔ " +
+			"    compact_in(M.topology, ⋃M.topology) ∧ " +
+			"    ps_principal_symbol(M, E, F, m, σ) ∧ " +
 			"    ∃L:sobolev_localization(A). " +
 			"    ∃ψ:(num → A → real). " +
 			"    ∃a:(num → (num → real) → num → num → complex). " +
 			"    ∃R:((A → num → complex) → A → num → complex). " +
-			"        ps_chart_cutoffs(n, T, 𝒜, L, ψ) ∧ " +
+			"        ps_chart_cutoffs(M, L, ψ) ∧ " +
 			"        (∀l i j:num. " +
-			"            l < L.count ∧ i < q ∧ j < r ⇒ " +
-			"            torus_principal_pair(n, " +
+			"            l < L.count ∧ i < F.size ∧ j < E.size ⇒ " +
+			"            torus_principal_pair(M.dim, " +
 			"                m, " +
 			"                λz:(num → real). a(l, z, i, j), " +
-			"                ps_local_principal(n, T, 𝒜, L.charts(l), ψ(l), σ, i, j))) ∧ " +
-			"        ps_smoothing(n, r, q, T, 𝒜, P, Q, L, R) ∧ " +
+			"                ps_local_principal(M, L.charts(l), ψ(l), σ, i, j))) ∧ " +
+			"        ps_smoothing(M, E, F, L, R) ∧ " +
 			"        (∀f:(A → num → complex). " +
-			"            smooth_projected_section(n, r, T, 𝒜, P, f) ⇒ " +
-			"            D(f) = " +
-			"            (λx:A. λi:num. " +
-			"                ps_quantization_seed(n, r, q, T, 𝒜, P, Q, L, ψ, a, f, x, i) + R(f, x, i)))",
+			"            smooth_projected_section(M, E, f) ⇒ " +
+			"            D(f) = (λx:A. λi:num. ps_quantization_seed(M, E, F, L, ψ, a, f, x, i) + R(f, x, i)))",
 	},
 })}
 
 var RealizationDef = realizationDefThm{family.Define(registry.DefEntry{
 	Name:  "RealizationDef",
-	Key:   "prop_c64dd813ee82c62d",
+	Key:   "prop_265e6f30ba82b4ac",
 	Const: "ps_realization",
-	Type: "num → " +
-		"num → " +
-		"num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
-		"(A → num → num → complex) → " +
-		"(A → num → num → complex) → " +
+	Type: "manifold_ops(A) → " +
+		"projection_bundle_ops(A) → " +
+		"projection_bundle_ops(A) → " +
 		"sobolev_localization(A) → " +
 		"int → " +
 		"int → " +
 		"((A → num → complex) → A → num → complex) → " +
-		"(prod(num, prod(num, num → int)) → complex) → " +
-		"prod(num, prod(num, num → int)) → " +
+		"(localization_index → complex) → " +
+		"localization_index → " +
 		"complex",
 	Equations: []string{
-		"∀n r q:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀P Q:(A → num → num → complex). " +
+		"∀M:manifold_ops(A). " +
+			"∀E F:projection_bundle_ops(A). " +
 			"∀L:sobolev_localization(A). " +
 			"∀m s:int. " +
 			"∀D:((A → num → complex) → A → num → complex). " +
-			"    ps_realization(n, r, q, T, 𝒜, P, Q, L, m, s, D) = " +
-			"    εF:((prod(num, prod(num, num → int)) → complex) → " +
-			"            prod(num, prod(num, num → int)) → " +
-			"            complex). " +
-			"        F ∈ " +
-			"        (operator_module(section_sobolev_module(n, r, T, 𝒜, P, L, s), " +
-			"                localization_sequence_norm(n, r, L.count, s), " +
-			"                section_sobolev_module(n, q, T, 𝒜, Q, L, s - m), " +
-			"                localization_sequence_norm(n, q, L.count, s - m))).carrier ∧ " +
+			"    ps_realization(M, E, F, L, m, s, D) = " +
+			"    εT:((localization_index → complex) → localization_index → complex). " +
+			"        T ∈ " +
+			"        (operator_module(section_sobolev_module(M, E, L, s), " +
+			"                localization_sequence_norm(M.dim, E.size, L.count, s), " +
+			"                section_sobolev_module(M, F, L, s - m), " +
+			"                localization_sequence_norm(M.dim, F.size, L.count, s - m))).carrier ∧ " +
 			"        (∀f:(A → num → complex). " +
-			"            smooth_projected_section(n, r, T, 𝒜, P, f) ⇒ " +
-			"            F(localize_section(n, r, L, f)) = localize_section(n, q, L, D(f)))",
+			"            smooth_projected_section(M, E, f) ⇒ " +
+			"            T(localize_section(M.dim, E.size, L, f)) = localize_section(M.dim, F.size, L, D(f)))",
 	},
 })}
 
 var AdjointDef = adjointDefThm{family.Define(registry.DefEntry{
 	Name:  "AdjointDef",
-	Key:   "prop_d84c3641d6b867b1",
+	Key:   "prop_7fd23ee92955049e",
 	Deps:  []registry.EntryLike{smoothModuleDef},
 	Const: "ps_formal_adjoint",
-	Type: "num → " +
-		"num → " +
-		"num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
-		"(A → num → num → complex) → " +
-		"(A → num → num → complex) → " +
+	Type: "manifold_ops(A) → " +
+		"projection_bundle_ops(A) → " +
+		"projection_bundle_ops(A) → " +
 		"sobolev_localization(A) → " +
 		"((A → num → complex) → A → num → complex) → " +
 		"(A → num → complex) → " +
@@ -453,32 +383,26 @@ var AdjointDef = adjointDefThm{family.Define(registry.DefEntry{
 		"num → " +
 		"complex",
 	Equations: []string{
-		"∀n r q:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀P Q:(A → num → num → complex). " +
+		"∀M:manifold_ops(A). " +
+			"∀E F:projection_bundle_ops(A). " +
 			"∀L:sobolev_localization(A). " +
 			"∀D:((A → num → complex) → A → num → complex). " +
-			"    ps_formal_adjoint(n, r, q, T, 𝒜, P, Q, L, D) = " +
-			"    εE:((A → num → complex) → A → num → complex). " +
-			"        module_homomorphism(complex_ring, " +
-			"            ps_smooth_module(n, q, T, 𝒜, Q), " +
-			"            ps_smooth_module(n, r, T, 𝒜, P), " +
-			"            E) ∧ " +
+			"    ps_formal_adjoint(M, E, F, L, D) = " +
+			"    εT:((A → num → complex) → A → num → complex). " +
+			"        module_homomorphism(complex_ring, ps_smooth_module(M, F), ps_smooth_module(M, E), T) ∧ " +
 			"        (∀f g:(A → num → complex). " +
-			"            smooth_projected_section(n, r, T, 𝒜, P, f) ∧ " +
-			"            smooth_projected_section(n, q, T, 𝒜, Q, g) ⇒ " +
-			"            localization_sequence_inner(n, " +
-			"                q, " +
+			"            smooth_projected_section(M, E, f) ∧ smooth_projected_section(M, F, g) ⇒ " +
+			"            localization_sequence_inner(M.dim, " +
+			"                F.size, " +
 			"                L.count, " +
 			"                int_of_num(0), " +
-			"                localize_section(n, q, L, D(f)), " +
-			"                localize_section(n, q, L, g)) = " +
-			"            localization_sequence_inner(n, " +
-			"                r, " +
+			"                localize_section(M.dim, F.size, L, D(f)), " +
+			"                localize_section(M.dim, F.size, L, g)) = " +
+			"            localization_sequence_inner(M.dim, " +
+			"                E.size, " +
 			"                L.count, " +
 			"                int_of_num(0), " +
-			"                localize_section(n, r, L, f), " +
-			"                localize_section(n, r, L, E(g))))",
+			"                localize_section(M.dim, E.size, L, f), " +
+			"                localize_section(M.dim, E.size, L, T(g))))",
 	},
 })}

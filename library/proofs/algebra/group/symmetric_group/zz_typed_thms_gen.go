@@ -110,6 +110,18 @@ func (th inSymmetricGroupThm) At[Type0 TypePhantom](s Typed[Set[Type0]], p Typed
 	return th.Inst[Type0]().At(s, p)
 }
 
+type increasingPermutationIdentityThm struct{ entry *registry.ProofEntry }
+
+func (th increasingPermutationIdentityThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th increasingPermutationIdentityThm) DepName() string { return th.entry.Name }
+
+func (th increasingPermutationIdentityThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th increasingPermutationIdentityThm) At(n Typed[Nat], q Typed[Permutation[Nat]]) Fact {
+	return At(th.entry, n, q)
+}
+
 type insertProductsDistinctThm struct{ entry *registry.ProofEntry }
 
 func (th insertProductsDistinctThm) Entry() *registry.ProofEntry { return th.entry }

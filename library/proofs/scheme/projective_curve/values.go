@@ -204,8 +204,7 @@ var FormValuesDimension = formValuesDimensionThm{family.Add(registry.ProofEntry{
 		},
 		Conclusion: "submodule(«hilbertCoefficients», «LOverK», «values») ∧ " +
 			"finite_dimensional(«hilbertCoefficients», restrict_module(«LOverK», «values»)) ∧ " +
-			"module_dim(«hilbertCoefficients», restrict_module(«LOverK», «values»)) = " +
-			"projective_hilbert_function(field_ring(M), k, n, E, d)",
+			"module_dim(«hilbertCoefficients», restrict_module(«LOverK», «values»)) = «hilbert»(d)",
 		Abbrev: Abbrev{
 			{Name: "formSpace", Text: "mk_module(«polynomials».add, " +
 				"    «polynomials».zero, " +
@@ -295,8 +294,7 @@ var FormValuesDimension = formValuesDimensionThm{family.Add(registry.ProofEntry{
 					At(module_dimension.ImageDim, rk, inverse, formSpace, lOverK, evaluation)))
 			hilbert := a.Have(
 				"h(d) is the dimension of the forms of degree d modulo the kernel",
-				"projective_hilbert_function(field_ring(M), k, n, E, d) = "+
-					"module_dim(«hilbertCoefficients», quotient_module(«formSpace», «kernel»))",
+				"«hilbert»(d) = module_dim(«hilbertCoefficients», quotient_module(«formSpace», «kernel»))",
 				Simp(Fwd(ProjectiveHilbertFunctionDef)),
 				kernel.RwRev(),
 				Basic())
@@ -341,8 +339,7 @@ var AlgebraicCoordinatesBound = algebraicCoordinatesBoundThm{family.Add(registry
 				"    («evaluation»(P) = L.zero ⇔ P ∈ ideal_span(«polynomials», E))",
 			"∀i:num. i ≤ n ⇒ algebraic_over(L, image(σ, k), y(i))",
 		},
-		Conclusion: "projective_hilbert_function(field_ring(M), k, n, E, d) ≤ " +
-			"extension_degree(L, image(σ, k), «adjoined»)",
+		Conclusion: "«hilbert»(d) ≤ extension_degree(L, image(σ, k), «adjoined»)",
 		Abbrev: Abbrev{
 			{Name: "evaluation", Text: "polynomial_algebra_eval(«hilbertCoefficients», field_ring(L), σ, y)"},
 			{Name: "coordinates", Text: "{y(i) | i:num | i ≤ n}"},
@@ -512,7 +509,7 @@ var AlgebraicCoordinatesBound = algebraicCoordinatesBoundThm{family.Add(registry
 					field.SubfieldRingSubfield.Read(L).At(constants, constants)))
 			counted := a.Have(
 				"the basis has h(d) members, lies among the values and is independent over k",
-				"card(C) = projective_hilbert_function(field_ring(M), k, n, E, d) ∧ "+
+				"card(C) = «hilbert»(d) ∧ "+
 					"C ⊆ «values» ∧ "+
 					"module_independent(«hilbertCoefficients», restrict_module(«LOverK», «values»), C)",
 				By(
@@ -644,7 +641,7 @@ var TranscendentalPairBound = transcendentalPairBoundThm{family.Add(registry.Pro
 			"¬algebraic_over(L, «extended», y(b))",
 			"p + q ≤ d",
 		},
-		Conclusion: "(p + 1) * (q + 1) ≤ projective_hilbert_function(field_ring(M), k, n, E, d)",
+		Conclusion: "(p + 1) * (q + 1) ≤ «hilbert»(d)",
 		Abbrev: Abbrev{
 			{Name: "evaluation", Text: "polynomial_algebra_eval(«hilbertCoefficients», field_ring(L), σ, y)"},
 			{Name: "extended", Text: "field_adjoin(L, image(σ, k), {y(a)})"},
@@ -1307,7 +1304,7 @@ var TranscendentalCoordinateBound = transcendentalCoordinateBoundThm{family.Add(
 			"¬algebraic_over(L, image(σ, k), y(a))",
 			"p ≤ d",
 		},
-		Conclusion: "p + 1 ≤ projective_hilbert_function(field_ring(M), k, n, E, d)",
+		Conclusion: "p + 1 ≤ «hilbert»(d)",
 		Abbrev: Abbrev{
 			{Name: "evaluation", Text: "polynomial_algebra_eval(«hilbertCoefficients», field_ring(L), σ, y)"},
 			{Name: "formSpace", Text: "mk_module(«polynomials».add, " +
@@ -1740,7 +1737,7 @@ var FormValuesSubspace = formValuesSubspaceThm{family.Add(registry.ProofEntry{
 		Conclusion: "submodule(«hilbertCoefficients», regular_module(field_ring(M)), «values»(e)) ∧ " +
 			"«values»(e) ⊆ K ∧ " +
 			"finite_dimensional(«hilbertCoefficients», «vectors»(«values»(e))) ∧ " +
-			"«dim»(«vectors»(«values»(e))) = projective_hilbert_function(field_ring(M), k, n, E, e)",
+			"«dim»(«vectors»(«values»(e))) = «hilbert»(e)",
 		Abbrev: Abbrev{
 			{Name: "values", Text: "λd:num. " +
 				"    image(«at», {P:((num → num) → A) | homogeneous_polynomial(«hilbertCoefficients», n, d, P)})"},

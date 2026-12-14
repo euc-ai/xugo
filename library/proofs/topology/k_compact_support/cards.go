@@ -4,6 +4,7 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
+	"github.com/euc-ai/xugo/library/proofs/complex/complex_matrix"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_topology"
 	"github.com/euc-ai/xugo/library/proofs/relations/equivalence"
 	"github.com/euc-ai/xugo/library/proofs/topology/compact"
@@ -11,18 +12,15 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/topology/k_theory"
 	"github.com/euc-ai/xugo/library/proofs/topology/projection_bundle"
 	"github.com/euc-ai/xugo/library/proofs/topology/real_valued"
-	"github.com/euc-ai/xugo/library/proofs/vector/determinant"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
 var TripleSum = tripleSumThm{family.Add(registry.ProofEntry{
 	Name: "TripleSum",
-	Key:  "prop_ca0b4793e20cc6da",
+	Key:  "prop_430f48b5bf89d209",
 	Deps: []registry.EntryLike{projection_bundle.SumBundle},
 	Build: family.Card(Statement{
-		Binders: "∀T:set(set(A)). " +
-			"∀a b:prod(prod(num, A → num → num → complex), " +
-			"        prod(prod(num, A → num → num → complex), A → num → num → complex)).",
+		Binders:    "∀T:set(set(A)). ∀a b:relative_triple(A).",
 		Hypotheses: []string{"kc_triple(T, a)", "kc_triple(T, b)"},
 		Conclusion: "kc_triple(T, kc_triple_sum(a, b))",
 	}, "Take the union of the two compact supports and form the block diagonal map and its inverse."),
@@ -30,7 +28,7 @@ var TripleSum = tripleSumThm{family.Add(registry.ProofEntry{
 
 var TripleInverse = tripleInverseThm{family.Add(registry.ProofEntry{
 	Name: "TripleInverse",
-	Key:  "prop_57353dfe1db21fd2",
+	Key:  "prop_e8cb17e8038fefe9",
 	Deps: []registry.EntryLike{
 		complex_topology.ContinuousAtConj,
 		complex_topology.ContinuousOnIffMap,
@@ -43,9 +41,7 @@ var TripleInverse = tripleInverseThm{family.Add(registry.ProofEntry{
 		complex_topology.ContinuousAtOn,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀T:set(set(A)). " +
-			"∀a:prod(prod(num, A → num → num → complex), " +
-			"        prod(prod(num, A → num → num → complex), A → num → num → complex)).",
+		Binders:    "∀T:set(set(A)). ∀a:relative_triple(A).",
 		Hypotheses: []string{"kc_triple(T, a)"},
 		Conclusion: "kc_triple(T, kc_inverse_triple(a))",
 	},
@@ -59,13 +55,10 @@ var TripleInverse = tripleInverseThm{family.Add(registry.ProofEntry{
 
 var Equivalence = equivalenceThm{family.Add(registry.ProofEntry{
 	Name: "Equivalence",
-	Key:  "prop_ec3e14b91daa9b1f",
+	Key:  "prop_b8c40bfa7a140a32",
 	Build: family.Card(Statement{
-		Binders: "∀T:set(set(A)).",
-		Conclusion: "equivalence_on({a:prod(prod(num, A → num → num → complex), " +
-			"            prod(prod(num, A → num → num → complex), A → num → num → complex)) | " +
-			"        kc_triple(T, a)}, " +
-			"    kc_equivalent(T))",
+		Binders:    "∀T:set(set(A)).",
+		Conclusion: "equivalence_on({a:relative_triple(A) | kc_triple(T, a)}, kc_equivalent(T))",
 	},
 		"Each law passes through the quantifier over R: kc_equivalent(a, b) "+
 			"gives R(a, b) for every admissible R, and R's own reflexivity, symmetry "+
@@ -74,12 +67,10 @@ var Equivalence = equivalenceThm{family.Add(registry.ProofEntry{
 
 var OperationsDescend = operationsDescendThm{family.Add(registry.ProofEntry{
 	Name: "OperationsDescend",
-	Key:  "prop_d05dd67dd73fc72",
+	Key:  "prop_b3ecce1fe6fed10d",
 	Deps: []registry.EntryLike{Equivalence, TripleSum, TripleInverse},
 	Build: family.Card(Statement{
-		Binders: "∀T:set(set(A)). " +
-			"∀a b:prod(prod(num, A → num → num → complex), " +
-			"        prod(prod(num, A → num → num → complex), A → num → num → complex)).",
+		Binders: "∀T:set(set(A)). ∀a b:relative_triple(A).",
 		Hypotheses: []string{
 			"is_topology(T)",
 			"kc_triple(T, a)",
@@ -94,7 +85,7 @@ var OperationsDescend = operationsDescendThm{family.Add(registry.ProofEntry{
 
 var AbelianGroup = abelianGroupThm{family.Add(registry.ProofEntry{
 	Name: "AbelianGroup",
-	Key:  "prop_c229a7b97ad9c866",
+	Key:  "prop_8d3bf04c609ca4c7",
 	Deps: []registry.EntryLike{
 		OperationsDescend,
 		projection_bundle.TrivialBundle,
@@ -113,7 +104,7 @@ var AbelianGroup = abelianGroupThm{family.Add(registry.ProofEntry{
 
 var ProperPullback = properPullbackThm{family.Add(registry.ProofEntry{
 	Name: "ProperPullback",
-	Key:  "prop_788f93f990726f3c",
+	Key:  "prop_806817fd8181f94d",
 	Deps: []registry.EntryLike{
 		AbelianGroup,
 		projection_bundle.PullbackBundle,
@@ -137,7 +128,7 @@ var ProperPullback = properPullbackThm{family.Add(registry.ProofEntry{
 // any of its triples.
 var PullbackDescends = pullbackDescendsThm{family.Add(registry.ProofEntry{
 	Name: "PullbackDescends",
-	Key:  "prop_d4144e2cd9e44524",
+	Key:  "prop_4c50e4af097c5d1c",
 	Deps: []registry.EntryLike{
 		Equivalence,
 		equivalence.InducedMapClass,
@@ -149,11 +140,7 @@ var PullbackDescends = pullbackDescendsThm{family.Add(registry.ProofEntry{
 		ProperDef,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀T:set(set(A)). " +
-			"∀S:set(set(B)). " +
-			"∀f:(A → B). " +
-			"∀a:prod(prod(num, B → num → num → complex), " +
-			"        prod(prod(num, B → num → num → complex), B → num → num → complex)).",
+		Binders: "∀T:set(set(A)). ∀S:set(set(B)). ∀f:(A → B). ∀a:relative_triple(B).",
 		Hypotheses: []string{
 			"is_topology(T)",
 			"is_topology(S)",
@@ -178,7 +165,7 @@ var PullbackDescends = pullbackDescendsThm{family.Add(registry.ProofEntry{
 // virtual difference off any of its triples.
 var CompactToKDescends = compactToKDescendsThm{family.Add(registry.ProofEntry{
 	Name: "CompactToKDescends",
-	Key:  "prop_39555f8430895513",
+	Key:  "prop_afe6831d1ce0287b",
 	Deps: []registry.EntryLike{
 		Equivalence,
 		equivalence.InducedMapClass,
@@ -189,26 +176,30 @@ var CompactToKDescends = compactToKDescendsThm{family.Add(registry.ProofEntry{
 		HomotopyDef,
 		k_theory.ClassEquality,
 		projection_bundle.HomotopicPullbacks,
+		complex_matrix.HermitianPositiveInverse,
+		complex_topology.ContinuousComplexSum,
+		complex_topology.ContinuousComplexMul,
+		complex_topology.ContinuousComplexInv,
+		complex_topology.ContinuousComplexProduct,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀T:set(set(A)). " +
-			"∀a:prod(prod(num, A → num → num → complex), " +
-			"        prod(prod(num, A → num → num → complex), A → num → num → complex)).",
+		Binders: "∀T:set(set(A)). ∀a:relative_triple(A).",
 		Hypotheses: []string{
 			"is_topology(T)",
 			"compact_in(T, ⋃T)",
 			"kc_triple(T, a)",
 		},
-		Conclusion: "kc_to_k(T, kc_class(T, a)) = k_class(T, (fst(a), fst(snd(a))))",
+		Conclusion: "kc_to_k(T, kc_class(T, a)) = k_class(T, mk_virtual(a.source, a.target))",
 	},
 		"kc_to_k evaluates at the chosen representative of the class (CompactComparisonDef), so the "+
 			"formula holds once kc_equivalent triples have the same virtual difference "+
-			"(relations/equivalence.InducedMapClass with Equivalence). The generating relation "+
-			"(RelationDef) keeps it (k_theory.ClassEquality): the zero triple is exact, sums need stable "+
-			"equivalence to be a congruence for projection_sum, a degenerate triple's map is an "+
-			"isomorphism of its two bundles (degenerateDef) once its pointwise inverse is made continuous, "+
-			"as (σ*σ + 1 − P)⁻¹σ* (both the filler's), and a homotopy over T × ⟦0, 1⟧ (HomotopyDef) has "+
-			"isomorphic end bundles on the compact base (projection_bundle.HomotopicPullbacks)."),
+			"(relations/equivalence.InducedMapClass with Equivalence). The generating relation (RelationDef) "+
+			"keeps it (k_theory.ClassEquality): the zero triple is exact, sums need stable equivalence to be "+
+			"a congruence for projection_sum, a degenerate triple's map is an isomorphism of its two bundles "+
+			"(degenerateDef) once its pointwise inverse is made continuous as (σ*σ + I − P)⁻¹σ* via "+
+			"complex_matrix.HermitianPositiveInverse (ContinuousComplexSum, ContinuousComplexMul, "+
+			"ContinuousComplexProduct, ContinuousComplexInv), and a homotopy over T × ⟦0, 1⟧ (HomotopyDef) "+
+			"has isomorphic end bundles on the compact base (projection_bundle.HomotopicPullbacks)."),
 	Reading: "Compactness of the base is what HomotopicPullbacks needs; no separation axiom enters.",
 })}
 
@@ -216,7 +207,7 @@ var CompactToKDescends = compactToKDescendsThm{family.Add(registry.ProofEntry{
 // supported classes back isomorphically.
 var HomeomorphismPullbackIsomorphism = homeomorphismPullbackIsomorphismThm{family.Add(registry.ProofEntry{
 	Name: "HomeomorphismPullbackIsomorphism",
-	Key:  "prop_53eddb90d8e75b74",
+	Key:  "prop_2b7d9434d7ccbd41",
 	Deps: []registry.EntryLike{
 		ProperPullback,
 		PullbackDescends,
@@ -249,7 +240,7 @@ var HomeomorphismPullbackIsomorphism = homeomorphismPullbackIsomorphismThm{famil
 
 var CompactComparison = compactComparisonThm{family.Add(registry.ProofEntry{
 	Name: "CompactComparison",
-	Key:  "prop_ad91dbb6a4f96210",
+	Key:  "prop_d90ec7c62ec9b2da",
 	Deps: []registry.EntryLike{AbelianGroup, k_theory.ClassEquality, CompactToKDescends},
 	Build: family.Card(Statement{
 		Binders:    "∀T:set(set(A)).",
@@ -262,7 +253,7 @@ var CompactComparison = compactComparisonThm{family.Add(registry.ProofEntry{
 
 var OpenExtensionExists = openExtensionExistsThm{family.Add(registry.ProofEntry{
 	Name: "OpenExtensionExists",
-	Key:  "prop_fd899fbd4e86281a",
+	Key:  "prop_27ad4e819eae67b",
 	Deps: []registry.EntryLike{
 		real_valued.LocallyCompactUrysohn,
 		compact.LocallyCompactHausdorffNeighbourhood,
@@ -270,18 +261,15 @@ var OpenExtensionExists = openExtensionExistsThm{family.Add(registry.ProofEntry{
 		projection_bundle.SumBundle,
 		projection_bundle.PullbackBundle,
 		Equivalence,
+		complex_matrix.HermitianPositiveInverse,
 		complex_topology.ContinuousComplexSum,
 		complex_topology.ContinuousComplexMul,
 		complex_topology.ContinuousComplexInv,
 		complex_topology.ContinuousComplexProduct,
-		determinant.AdjugateIdentity,
 		TripleSum,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀T:set(set(A)). " +
-			"∀U:set(A). " +
-			"∀a:set(prod(prod(num, A → num → num → complex), " +
-			"            prod(prod(num, A → num → num → complex), A → num → num → complex))).",
+		Binders: "∀T:set(set(A)). ∀U:set(A). ∀a:set(relative_triple(A)).",
 		Hypotheses: []string{
 			"is_topology(T)",
 			"locally_compact_space(T)",
@@ -289,40 +277,35 @@ var OpenExtensionExists = openExtensionExistsThm{family.Add(registry.ProofEntry{
 			"U ∈ T",
 			"a ∈ (kc_group(subtopology(T, U))).carrier",
 		},
-		Conclusion: "∃b:prod(prod(num, A → num → num → complex), " +
-			"        prod(prod(num, A → num → num → complex), A → num → num → complex)). " +
-			"∃K:set(A). " +
+		Conclusion: "∃b:relative_triple(A). ∃K:set(A). " +
 			"    K ⊆ U ∧ " +
 			"    kc_supported_in(T, K, b) ∧ " +
 			"    kc_class(T, b) = kc_open_extension(T, U, a) ∧ " +
 			"    kc_class(subtopology(T, U), kc_triple_pullback(subtopology(T, U), λx:A. x, b)) = a",
 	},
 		"Choose a compact neighborhood of the singular support inside U, add a complementary "+
-			"projection there, and glue to a trivial bundle using the given invertible map on the "+
-			"collar. A finite partition realizes the glued bundle by a Hermitian projection. The "+
-			"neighbourhood and the cut-off functions of the partition come from "+
-			"LocallyCompactHausdorffNeighbourhood and LocallyCompactUrysohn; the complement and the "+
-			"trivial bundle are bundles by SumBundle and TrivialBundle. The glued bundle is the image "+
-			"of an embedding into a trivial bundle built from the cut-offs and the clutching map, and "+
-			"its orthogonal projection needs an inverse, such as that of φ₁²P + φ₂²σ*σ; the clutching "+
-			"map's inverse off the support, which projection_invertible_at gives only point by point, "+
-			"is needed as a continuous map too. Both are adjugates over nowhere-zero determinants "+
-			"(AdjugateIdentity, ContinuousComplexProduct, ContinuousComplexInv), the other entries "+
-			"sums of products (ContinuousComplexSum, ContinuousComplexMul). The restriction to U is "+
-			"equivalent to a by the generators themselves: adding the degenerate complement "+
-			"(TripleSum) and an isomorphism of the glued bundle with P on U, read as a homotopy; "+
-			"PullbackBundle makes the restrictions bundles and Equivalence composes the steps."),
+			"projection there, and glue to a trivial bundle using the given invertible map on the collar. "+
+			"A finite partition realizes the glued bundle by a Hermitian projection. The neighbourhood and "+
+			"the cut-off functions of the partition come from LocallyCompactHausdorffNeighbourhood and "+
+			"LocallyCompactUrysohn; the complement and the trivial bundle are bundles by SumBundle and "+
+			"TrivialBundle. The glued bundle is the image of an embedding into a trivial bundle built from "+
+			"the cut-offs and the clutching map, and its orthogonal projection needs the Hermitian inverse "+
+			"of H = φ₁²P + φ₂²σ*σ + (I − P); the clutching map's inverse off the support, which "+
+			"projection_invertible_at gives only point by point, is similarly (σ*σ + (I − P))⁻¹σ*. Both "+
+			"positive-definite Hermitian inverses come from complex_matrix.HermitianPositiveInverse, with "+
+			"continuous entries as rational expressions in the matrix entries and det(H)⁻¹ "+
+			"(ContinuousComplexSum, ContinuousComplexMul, ContinuousComplexProduct, ContinuousComplexInv). "+
+			"The restriction to U is equivalent to a by the generators themselves: adding the degenerate "+
+			"complement (TripleSum) and an isomorphism of the glued bundle with P on U, read as a "+
+			"homotopy; PullbackBundle makes the restrictions bundles and Equivalence composes the steps."),
 })}
 
 var Excision = excisionThm{family.Add(registry.ProofEntry{
 	Name: "Excision",
-	Key:  "prop_8d18c444f48aa395",
+	Key:  "prop_ba1cabe72ef701f0",
 	Deps: []registry.EntryLike{OpenExtensionExists},
 	Build: family.Card(Statement{
-		Binders: "∀T:set(set(A)). " +
-			"∀U K:set(A). " +
-			"∀b:prod(prod(num, A → num → num → complex), " +
-			"        prod(prod(num, A → num → num → complex), A → num → num → complex)).",
+		Binders: "∀T:set(set(A)). ∀U K:set(A). ∀b:relative_triple(A).",
 		Hypotheses: []string{
 			"is_topology(T)",
 			"locally_compact_space(T)",
@@ -342,7 +325,7 @@ var Excision = excisionThm{family.Add(registry.ProofEntry{
 
 var OpenExtensionHomomorphism = openExtensionHomomorphismThm{family.Add(registry.ProofEntry{
 	Name: "OpenExtensionHomomorphism",
-	Key:  "prop_4e423229e41ef6d2",
+	Key:  "prop_fe63a6581c53a748",
 	Deps: []registry.EntryLike{Excision, AbelianGroup},
 	Build: family.Card(Statement{
 		Binders:    "∀T:set(set(A)). ∀U:set(A).",
@@ -355,13 +338,10 @@ var OpenExtensionHomomorphism = openExtensionHomomorphismThm{family.Add(registry
 
 var OpenExtensionComposition = openExtensionCompositionThm{family.Add(registry.ProofEntry{
 	Name: "OpenExtensionComposition",
-	Key:  "prop_6af8600035cfa868",
+	Key:  "prop_d919350c26f951fc",
 	Deps: []registry.EntryLike{Excision},
 	Build: family.Card(Statement{
-		Binders: "∀T:set(set(A)). " +
-			"∀U V:set(A). " +
-			"∀a:set(prod(prod(num, A → num → num → complex), " +
-			"            prod(prod(num, A → num → num → complex), A → num → num → complex))).",
+		Binders: "∀T:set(set(A)). ∀U V:set(A). ∀a:set(relative_triple(A)).",
 		Hypotheses: []string{
 			"is_topology(T)",
 			"locally_compact_space(T)",
@@ -378,15 +358,13 @@ var OpenExtensionComposition = openExtensionCompositionThm{family.Add(registry.P
 
 var ExternalTripleSupport = externalTripleSupportThm{family.Add(registry.ProofEntry{
 	Name: "ExternalTripleSupport",
-	Key:  "prop_e0328ed3418c697f",
+	Key:  "prop_ad0e6627657234ad",
 	Deps: []registry.EntryLike{projection_bundle.TensorBundle},
 	Build: family.Card(Statement{
 		Binders: "∀T:set(set(A)). " +
 			"∀S:set(set(B)). " +
-			"∀a:prod(prod(num, A → num → num → complex), " +
-			"        prod(prod(num, A → num → num → complex), A → num → num → complex)). " +
-			"∀b:prod(prod(num, B → num → num → complex), " +
-			"        prod(prod(num, B → num → num → complex), B → num → num → complex)). " +
+			"∀a:relative_triple(A). " +
+			"∀b:relative_triple(B). " +
 			"∀K:set(A). " +
 			"∀L:set(B).",
 		Hypotheses: []string{
@@ -405,15 +383,10 @@ var ExternalTripleSupport = externalTripleSupportThm{family.Add(registry.ProofEn
 
 var ExternalDescends = externalDescendsThm{family.Add(registry.ProofEntry{
 	Name: "ExternalDescends",
-	Key:  "prop_255f11887be4666f",
+	Key:  "prop_74418daf09c1c3f0",
 	Deps: []registry.EntryLike{ExternalTripleSupport},
 	Build: family.Card(Statement{
-		Binders: "∀T:set(set(A)). " +
-			"∀S:set(set(B)). " +
-			"∀a:prod(prod(num, A → num → num → complex), " +
-			"        prod(prod(num, A → num → num → complex), A → num → num → complex)). " +
-			"∀b:prod(prod(num, B → num → num → complex), " +
-			"        prod(prod(num, B → num → num → complex), B → num → num → complex)).",
+		Binders: "∀T:set(set(A)). ∀S:set(set(B)). ∀a:relative_triple(A). ∀b:relative_triple(B).",
 		Hypotheses: []string{
 			"is_topology(T)",
 			"is_topology(S)",
@@ -429,15 +402,13 @@ var ExternalDescends = externalDescendsThm{family.Add(registry.ProofEntry{
 
 var ExternalAdditive = externalAdditiveThm{family.Add(registry.ProofEntry{
 	Name: "ExternalAdditive",
-	Key:  "prop_f801d220b6dd77e3",
+	Key:  "prop_1d09caad1e51b954",
 	Deps: []registry.EntryLike{ExternalDescends},
 	Build: family.Card(Statement{
 		Binders: "∀T:set(set(A)). " +
 			"∀S:set(set(B)). " +
-			"∀a b:set(prod(prod(num, A → num → num → complex), " +
-			"            prod(prod(num, A → num → num → complex), A → num → num → complex))). " +
-			"∀d:set(prod(prod(num, B → num → num → complex), " +
-			"            prod(prod(num, B → num → num → complex), B → num → num → complex))).",
+			"∀a b:set(relative_triple(A)). " +
+			"∀d:set(relative_triple(B)).",
 		Hypotheses: []string{
 			"is_topology(T)",
 			"is_topology(S)",

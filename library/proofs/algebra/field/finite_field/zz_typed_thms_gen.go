@@ -2159,37 +2159,6 @@ func (th squareOrTwistedSquareReading[Car0]) At[Type0 TypePhantom](e, d *Member[
 	return WithMembers(th.fact.At(e, d), e, d)
 }
 
-type squareRootsWithTwistTotalTwoThm struct{ entry *registry.ProofEntry }
-
-func (th squareRootsWithTwistTotalTwoThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th squareRootsWithTwistTotalTwoThm) DepName() string { return th.entry.Name }
-
-func (th squareRootsWithTwistTotalTwoThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th squareRootsWithTwistTotalTwoThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th squareRootsWithTwistTotalTwoThm) At[Type0 TypePhantom](k Typed[FieldOps[Type0]], e, d Typed[Type0]) Fact {
-	return th.Inst[Type0]().At(k, e, d)
-}
-
-type squareRootsWithTwistTotalTwoReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th squareRootsWithTwistTotalTwoReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th squareRootsWithTwistTotalTwoThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) squareRootsWithTwistTotalTwoReading[Car0] {
-	return squareRootsWithTwistTotalTwoReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th squareRootsWithTwistTotalTwoReading[Car0]) At[Type0 TypePhantom](e, d *Member[Type0, Car0]) proof.PremiseGroup {
-	return WithMembers(th.fact.At(e, d), e, d)
-}
-
 type squaresAreHalfThm struct{ entry *registry.ProofEntry }
 
 func (th squaresAreHalfThm) Entry() *registry.ProofEntry { return th.entry }

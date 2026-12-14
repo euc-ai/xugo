@@ -376,14 +376,14 @@ func conjuncts(t core.Term) []core.Term {
 func markVectorMembership(slots []witnessSlot, membership core.Term) {
 	head, args := spine(membership)
 	c, ok := head.AsConst()
-	if !ok {
+	if !ok || len(args) < 2 {
 		return
 	}
 	last, ok := args[len(args)-1].AsVar()
 	if !ok {
 		return
 	}
-	if pos, declared := registry.DimSlot(string(c.Name())); declared && len(args) >= 2 && pos == len(args)-2 {
+	if pos, declared := registry.DimSlot(string(c.Name())); declared && pos == len(args)-2 {
 		dv, isVar := args[pos].AsVar()
 		if !isVar {
 			return

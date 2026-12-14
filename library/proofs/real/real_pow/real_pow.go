@@ -506,6 +506,29 @@ var MulPowDistrib = mulPowDistribThm{family.Add(registry.ProofEntry{
 })}
 
 // ---------------------------------------------------------------------------
+// NegOnePowMulSelf — a power of −1 squares to 1
+// ---------------------------------------------------------------------------
+
+// NegOnePowMulSelf — a power of −1 times itself is 1: the product of the
+// two powers is the power of the product (MulPowDistrib), (−1)·(−1) = 1, and
+// every power of 1 is 1.
+var NegOnePowMulSelf = negOnePowMulSelfThm{family.Add(registry.ProofEntry{
+	Name: "NegOnePowMulSelf",
+	Key:  "prop_c7e66c283bc637d6",
+	Build: family.Theorem("∀n:num. real_pow(-&1, n) * real_pow(-&1, n) = &1",
+		func(a *Argument, n *Expr[Nat]) {
+			minusOne := a.TermAs[Real]("-&1")
+			square := a.Have(
+				"−1 times −1 is 1",
+				"-&1 * -&1 = &1",
+				ByArith())
+			a.Show(
+				"the product of the powers is the power of (−1)·(−1), a power of 1",
+				By(square, MulPowDistrib.At(minusOne, minusOne, n), OnePow.At(n)))
+		}),
+})}
+
+// ---------------------------------------------------------------------------
 // InvPow — inversion passes through a power
 // ---------------------------------------------------------------------------
 

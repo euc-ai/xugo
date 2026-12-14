@@ -54,6 +54,7 @@
         <li><a href="#homological-algebra">Homological algebra</a></li>
         <li><a href="#field-theory-and-the-galois-correspondence">Field theory and the Galois correspondence</a></li>
         <li><a href="#number-fields">Number fields</a></li>
+        <li><a href="#dedekind-zeta-functions-and-the-extended-riemann-hypothesis">Dedekind zeta functions and the extended Riemann hypothesis</a></li>
         <li><a href="#free-algebras-derivations-and-differentials">Free algebras, derivations and differentials</a></li>
         <li><a href="#first-order-formulas-and-polynomial-parameters">First-order formulas and polynomial parameters</a></li>
         <li><a href="#real-closed-fields-and-ordered-sign-tables">Real closed fields and ordered sign tables</a></li>
@@ -69,7 +70,6 @@
         <li><a href="#the-cotangent-complex-and-andr-quillen-homology">The cotangent complex and André–Quillen homology</a></li>
         <li><a href="#spectra-structure-sheaves-and-affine-morphisms">Spectra, structure sheaves and affine morphisms</a></li>
         <li><a href="#curves-held-by-two-charts">Curves held by two charts</a></li>
-        <li><a href="#the-riemann-hypothesis-for-elliptic-curves">The Riemann hypothesis for elliptic curves</a></li>
         <li><a href="#the-weil-conjectures-for-curves-over-finite-fields">The Weil conjectures for curves over finite fields</a></li>
         <li><a href="#the-etale-cohomology-of-a-curve">The étale cohomology of a curve</a></li>
         <li><a href="#deformations-of-algebras-and-curves">Deformations of algebras and curves</a></li>
@@ -261,6 +261,16 @@
         <li><a href="corpus/member/algebra/field/number_field/different/MonogenicDifferent"><span class="what">for a ring of integers ℤ[y], the codifferent is ℤ[y] / f′(y) and the different is f′(y) · ℤ[y], f the minimal polynomial of y</span><code>algebra/field/number_field/different.MonogenicDifferent</code></a></li>
       </ul>
     </section>
+    <section class="topic" id="dedekind-zeta-functions-and-the-extended-riemann-hypothesis">
+      <h2>Dedekind zeta functions and the extended Riemann hypothesis</h2>
+      <p>In the strip 0 &lt; Re s &lt; 1, the functional equation pairs zeros of a Dedekind zeta function at s and 1 − s. The extended Riemann hypothesis places them all on the line Re s = ½. Over ℚ this gives the classical Riemann hypothesis. The same line appears for Hecke L-functions attached to characters of cyclic extensions.</p>
+      <ul class="rows">
+        <li><a href="corpus/member/algebra/field/number_field/dedekind_zeta/ZetaFunctionalEquation"><span class="what">the functional equation for the completed Dedekind zeta function, Λ_K(s) = Λ_K(1 − s), with simple poles only at 0 and 1</span><code>algebra/field/number_field/dedekind_zeta.ZetaFunctionalEquation</code></a></li>
+        <li><a href="corpus/member/algebra/field/number_field/dedekind_critical_line/DedekindCriticalLine"><span class="what">the extended Riemann hypothesis for number fields, placing every zero of ζ_K in the open critical strip on Re s = ½</span><code>algebra/field/number_field/dedekind_critical_line.DedekindCriticalLine</code></a></li>
+        <li><a href="corpus/member/algebra/field/number_field/dedekind_critical_line/RiemannHypothesis"><span class="what">the Riemann hypothesis that every zero of the Riemann zeta function in the open critical strip has real part ½</span><code>algebra/field/number_field/dedekind_critical_line.RiemannHypothesis</code></a></li>
+        <li><a href="corpus/member/algebra/field/number_field/dedekind_critical_line/CyclicHeckeCriticalLine"><span class="what">for a character of a cyclic extension of number fields, every zero of the associated Hecke L-function in the open critical strip has real part ½</span><code>algebra/field/number_field/dedekind_critical_line.CyclicHeckeCriticalLine</code></a></li>
+      </ul>
+    </section>
     <section class="topic" id="free-algebras-derivations-and-differentials">
       <h2>Free algebras, derivations and differentials</h2>
       <p>The free commutative algebra on a set of variables, modelled on finitely supported functions of monomials and carried into a host type along an embedding; derivations and the module of Kähler differentials with its universal property, free on the variables of a free algebra, with the first fundamental exact sequence and the differentials of a monic presentation; square-zero extensions of an algebra by a module, two lifts into one differing by a derivation. The commutative algebra the cotangent complex is built from.</p>
@@ -385,7 +395,7 @@
         <li><a href="corpus/member/manifold/form_integral/ManifoldStokes"><span class="what">Stokes's theorem on a manifold without boundary: an exact top form of compact support integrates to zero</span><code>manifold/form_integral.ManifoldStokes</code></a></li>
         <li><a href="corpus/member/manifold/de_rham_comparison/DeRhamTheorem"><span class="what">de Rham's theorem: integration identifies de Rham cohomology with real singular cohomology</span><code>manifold/de_rham_comparison.DeRhamTheorem</code></a></li>
         <li><a href="corpus/member/manifold/de_rham_comparison/FourCohomologyComparisons"><span class="what">the de Rham, Čech and singular cohomology of an open set of a manifold meet in sheaf cohomology: on a cover whose finite intersections carry no de Rham cohomology in positive degrees, a good cover among them, each maps isomorphically onto the cohomology of the locally constant real functions, compatibly with integration and with refining the cover</span><code>manifold/de_rham_comparison.FourCohomologyComparisons</code></a></li>
-        <li><a href="corpus/member/manifold/de_rham_comparison/TopologicalGaussBonnetChern"><span class="what">the Gauss–Bonnet–Chern theorem: on a compact oriented Riemannian manifold of even dimension, the integral of the Euler form is the Euler characteristic of the space</span><code>manifold/de_rham_comparison.TopologicalGaussBonnetChern</code></a></li>
+        <li><a href="corpus/member/manifold/euler_class/TopologicalGaussBonnetChern"><span class="what">the Gauss–Bonnet–Chern theorem: on a compact oriented Riemannian manifold of even dimension, the integral of the Euler form is the Euler characteristic of the space</span><code>manifold/euler_class.TopologicalGaussBonnetChern</code></a></li>
         <li><a href="corpus/member/manifold/manifold_critical_point/ManifoldSard"><span class="what">Sard's theorem: the critical values of a smooth map of manifolds form a null set</span><code>manifold/manifold_critical_point.ManifoldSard</code></a></li>
         <li><a href="corpus/member/manifold/manifold_embedding/WhitneyImmersion"><span class="what">Whitney's immersion theorem: a compact n-manifold immerses smoothly in ℝ²ⁿ</span><code>manifold/manifold_embedding.WhitneyImmersion</code></a></li>
       </ul>
@@ -456,15 +466,6 @@
         <li><a href="corpus/member/scheme/biaffine_scheme/BiaffineScheme"><span class="what">two charts glue to a scheme</span><code>scheme/biaffine_scheme.BiaffineScheme</code></a></li>
       </ul>
     </section>
-    <section class="topic" id="the-riemann-hypothesis-for-elliptic-curves">
-      <h2>The Riemann hypothesis for elliptic curves</h2>
-      <p>Over a finite field k with q elements, a smooth Weierstrass cubic is a smooth finite curve of genus one, read inside its own function field: its two charts are integrally closed, and its closed points and their residue degrees are those of a smooth curve at the Weierstrass charts. The Hasse–Weil bound of the Weil conjectures, read at the closed points of the curve inside a closed field holding its function field, gives the Riemann hypothesis for every extension degree at once, and m = 1 is Hasse's theorem.</p>
-      <ul class="rows">
-        <li><a href="corpus/member/scheme/closed_point/WeierstrassSmoothFiniteCurve"><span class="what">the Weierstrass datum is a smooth finite curve over k with coordinate x</span><code>scheme/closed_point.WeierstrassSmoothFiniteCurve</code></a></li>
-        <li><a href="corpus/member/scheme/elliptic_hasse_weil/RiemannHypothesisElliptic"><span class="what">the Riemann hypothesis for elliptic curves: (q^m + 1 − N_m)² ≤ 4q^m for every m ≥ 1, the genus-one case</span><code>scheme/elliptic_hasse_weil.RiemannHypothesisElliptic</code></a></li>
-        <li><a href="corpus/member/scheme/elliptic_hasse_weil/HasseTheorem"><span class="what">Hasse's theorem: (q + 1 − N)² ≤ 4q, the case m = 1</span><code>scheme/elliptic_hasse_weil.HasseTheorem</code></a></li>
-      </ul>
-    </section>
     <section class="topic" id="the-weil-conjectures-for-curves-over-finite-fields">
       <h2>The Weil conjectures for curves over finite fields</h2>
       <p>For a smooth, projective, geometrically irreducible curve of genus g over a field with q elements, held by two charts: the effective-divisor series is the Euler product over the closed points and has the extension counts N_m as its logarithmic derivative; Riemann–Roch makes it P(T)/((1 − T)(1 − qT)) with P an integer polynomial of degree 2g, P(0) = 1, the functional equation q^g pₙ = qⁿ p₂g₋ₙ, and a divisor of degree one; Bombieri's bound from one-point pole spaces and a Frobenius tensor map, carried to every extension through constant twists and good fibres, bounds every reciprocal root of P by √q, which is the Riemann hypothesis for curves and the Hasse–Weil bound |N_m − qᵐ − 1| ≤ 2g · q^(m/2); the same for a smooth projective curve cut out by homogeneous equations over any finite subfield k of any algebraically closed field M, with no hypothesis but M and the curve's own. Such a curve is carried along M into the algebraic closure of M(x), where its two-chart presentation lives: its genus, its point counts and the size of k are read over k and kept, and its geometric conditions (a prime ideal, a point, the Jacobian rank) cross by elementarity. The line X₂ = 0 of the projective plane is a proved instance; the Weierstrass cubic is a stated one. The complex numbers enter only to split P.</p>
@@ -473,7 +474,8 @@
         <li><a href="corpus/member/scheme/curve_zeta/DegreeOneDivisorExists"><span class="what">every smooth curve over a finite field has a divisor of degree one</span><code>scheme/curve_zeta.DegreeOneDivisorExists</code></a></li>
         <li><a href="corpus/member/scheme/curve_zeta/ZetaNumeratorRationality"><span class="what">rationality: (1 − T)(1 − qT) Σ Aₙ Tⁿ is an integer polynomial P of degree at most 2g with P(0) = 1 and P(1) = #Pic⁰</span><code>scheme/curve_zeta.ZetaNumeratorRationality</code></a></li>
         <li><a href="corpus/member/scheme/curve_zeta/CurveZetaFunctionalEquation"><span class="what">the functional equation: P has degree 2g and top coefficient q^g, and q^g · pₙ = qⁿ · p₂g₋ₙ</span><code>scheme/curve_zeta.CurveZetaFunctionalEquation</code></a></li>
-        <li><a href="corpus/member/scheme/curve_zeta/CurvePointCountTraceFormula"><span class="what">the trace formula: N_m = qᵐ + 1 − Σ αᵢᵐ over the 2g reciprocal roots of P, whose product is q^g</span><code>scheme/curve_zeta.CurvePointCountTraceFormula</code></a></li>
+        <li><a href="corpus/member/scheme/weil_curve/PointCountPowerSum"><span class="what">the trace formula: N_m = qᵐ + 1 − Σ αᵢᵐ over the 2g reciprocal roots of P</span><code>scheme/weil_curve.PointCountPowerSum</code></a></li>
+        <li><a href="corpus/member/scheme/weil_curve/CurveReciprocalRootsProduct"><span class="what">the product of the 2g reciprocal roots is q^g</span><code>scheme/weil_curve.CurveReciprocalRootsProduct</code></a></li>
         <li><a href="corpus/member/scheme/rational_point_bound/BombieriUpperRegularPoints"><span class="what">Bombieri's bound from one-point pole spaces: over a field with s² elements and s &gt; g² + 3g + 1, at most s² + (2g + 1)s regular rational points</span><code>scheme/rational_point_bound.BombieriUpperRegularPoints</code></a></li>
         <li><a href="corpus/member/scheme/weil_curve/RiemannHypothesisGeneralCurves"><span class="what">the Riemann hypothesis for curves: every reciprocal root of P has modulus √q, every zero of P modulus 1/√q</span><code>scheme/weil_curve.RiemannHypothesisGeneralCurves</code></a></li>
         <li><a href="corpus/member/scheme/weil_curve/HasseWeilAllExtensions"><span class="what">the Hasse–Weil bound |N_m − qᵐ − 1| ≤ 2g · q^(m/2) for every m</span><code>scheme/weil_curve.HasseWeilAllExtensions</code></a></li>

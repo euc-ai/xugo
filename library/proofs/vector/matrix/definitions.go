@@ -139,3 +139,18 @@ var AlternatingMatrixDef = alternatingMatrixDefThm{family.Define(registry.DefEnt
 			"    (∀i:num. i < n ⇒ P(i, i) = R.zero)",
 	},
 })}
+
+// OrthogonalMatrixDef — an n×n orthogonal matrix over a ring R: a matrix
+// over R satisfying OᵀO = I.
+var OrthogonalMatrixDef = orthogonalMatrixDefThm{family.Define(registry.DefEntry{
+	Name:  "OrthogonalMatrixDef",
+	Key:   "prop_de172d1c07d57998",
+	Const: "orthogonal_matrix",
+	Type:  "ring_ops(A) → num → (num → num → A) → bool",
+	Deps:  []registry.EntryLike{MatrixOverDef, MatrixProductDef, MatrixIdentityDef, TransposeDef},
+	Equations: []string{
+		"∀R:ring_ops(A). ∀n:num. ∀O:(num → num → A). " +
+			"    orthogonal_matrix(R, n, O) ⇔ " +
+			"    matrix_over(R, n, O) ∧ matrix_product(R, n, transpose(O), O) = matrix_identity(R, n)",
+	},
+})}

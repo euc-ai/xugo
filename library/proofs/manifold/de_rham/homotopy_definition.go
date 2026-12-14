@@ -8,11 +8,9 @@ import (
 
 var HomotopyDef = homotopyDefThm{family.Define(registry.DefEntry{
 	Name:  "HomotopyDef",
-	Key:   "prop_6f728ac8d7c4aa1f",
+	Key:   "prop_7f7c82401eea691c",
 	Const: "manifold_form_homotopy",
-	Type: "num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
+	Type: "manifold_ops(A) → " +
 		"set(num → real) → " +
 		"num → " +
 		"(prod(set(prod(A, num → real)), prod(A, num → real) → num → real) → " +
@@ -23,25 +21,22 @@ var HomotopyDef = homotopyDefThm{family.Define(registry.DefEntry{
 		"(num → real) → " +
 		"(num → num → real) → " +
 		"real",
-	Dim: "n",
 	Reading: "The argument k is the output degree; input forms have degree k+1 on M " +
 		"times the open time set J. Time is the last coordinate and the first inserted " +
 		"column, inheriting dK+Kd = j1* - j0* from the Euclidean operator. Degree-zero " +
 		"input has a separate formula and the operator is normalized at invalid base charts.",
 	Equations: []string{
-		"∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀k:num. " +
+		"∀M:manifold_ops(A). " +
 			"∀J:set(num → real). " +
+			"∀k:num. " +
 			"∀ω:(prod(set(prod(A, num → real)), prod(A, num → real) → num → real) → " +
 			"        (num → real) → " +
 			"        (num → num → real) → " +
 			"        real). " +
 			"∀c:prod(set(A), A → num → real). " +
-			"    manifold_form_homotopy⟨n⟩(T, 𝒜, J, k, ω)(c) = " +
-			"    COND(compatible_chart⟨n⟩(T, 𝒜, c), " +
-			"        vec_form_homotopy⟨n⟩(«chart image»(c), k, ω(«cylinder chart»(c))), " +
+			"    manifold_form_homotopy(M, J, k, ω)(c) = " +
+			"    COND(compatible_chart(M, c), " +
+			"        vec_form_homotopy⟨M.dim⟩(«chart image»(c), k, ω(«cylinder chart»(M, J, c))), " +
 			"        «zero»)",
 	},
 })}

@@ -78,6 +78,38 @@ func (th restrictedSetDefThm) At[Type0 TypePhantom](K Typed[SimplicialOps[Fun[Fu
 	return th.Inst[Type0]().At(K, U)
 }
 
+type singularFaceThm struct{ entry *registry.ProofEntry }
+
+func (th singularFaceThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th singularFaceThm) DepName() string { return th.entry.Name }
+
+func (th singularFaceThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th singularFaceThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th singularFaceThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], n, i Typed[Nat], σ Typed[Fun[Fun[Nat, Real], Type0]]) Fact {
+	return th.Inst[Type0]().At(T, n, i, σ)
+}
+
+type singularFacePlusTwoThm struct{ entry *registry.ProofEntry }
+
+func (th singularFacePlusTwoThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th singularFacePlusTwoThm) DepName() string { return th.entry.Name }
+
+func (th singularFacePlusTwoThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th singularFacePlusTwoThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th singularFacePlusTwoThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], n, i Typed[Nat], σ Typed[Fun[Fun[Nat, Real], Type0]]) Fact {
+	return th.Inst[Type0]().At(T, n, i, σ)
+}
+
 type singularKanThm struct{ entry *registry.ProofEntry }
 
 func (th singularKanThm) Entry() *registry.ProofEntry { return th.entry }
@@ -132,6 +164,50 @@ func (th singularMapDefThm) Inst(bindA, bindB TypeBinding) Fact {
 
 func (th singularMapDefThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f)
+}
+
+type singularMapDegeneracyThm struct{ entry *registry.ProofEntry }
+
+func (th singularMapDegeneracyThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th singularMapDegeneracyThm) DepName() string { return th.entry.Name }
+
+func (th singularMapDegeneracyThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th singularMapDegeneracyThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th singularMapDegeneracyThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], f Typed[Fun[Type0, Type1]], k, i Typed[Nat], σ Typed[Fun[Fun[Nat, Real], Type0]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, S, f, k, i, σ)
+}
+
+type singularMapDegeneracyReading struct{ fact Fact }
+
+func (th singularMapDegeneracyReading) AsFact() Fact { return th.fact }
+
+func (th singularMapDegeneracyThm) Read(instance any) singularMapDegeneracyReading {
+	return singularMapDegeneracyReading{fact: Read(th.entry, instance)}
+}
+
+func (th singularMapDegeneracyReading) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], f Typed[Fun[Type0, Type1]], σ Typed[Fun[Fun[Nat, Real], Type0]]) Fact {
+	return th.fact.At(T, S, f, σ)
+}
+
+type singularMapFaceThm struct{ entry *registry.ProofEntry }
+
+func (th singularMapFaceThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th singularMapFaceThm) DepName() string { return th.entry.Name }
+
+func (th singularMapFaceThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th singularMapFaceThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th singularMapFaceThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], f Typed[Fun[Type0, Type1]], k, i Typed[Nat], σ Typed[Fun[Fun[Nat, Real], Type0]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, S, f, k, i, σ)
 }
 
 type singularMapIdentityThm struct{ entry *registry.ProofEntry }
@@ -291,6 +367,22 @@ func (th singularSimplicialSetThm) Inst[Type0 TypePhantom]() Fact {
 
 func (th singularSimplicialSetThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
+}
+
+type singularSubsetSimplicialThm struct{ entry *registry.ProofEntry }
+
+func (th singularSubsetSimplicialThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th singularSubsetSimplicialThm) DepName() string { return th.entry.Name }
+
+func (th singularSubsetSimplicialThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th singularSubsetSimplicialThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th singularSubsetSimplicialThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]]) Fact {
+	return th.Inst[Type0]().At(T, K)
 }
 
 type singularVertexThm struct{ entry *registry.ProofEntry }

@@ -1684,6 +1684,7 @@ var GodementCochainCoordinates = godementCochainCoordinatesThm{family.Add(regist
 			"the cochain record has exactly the indicated coordinates",
 			Simp(
 				Fwd(GodementComplexDef),
+				Fwd(cochain_complex.SupportedComplexDef),
 				Fwd(chain_complex.ComplexTermsDef),
 				Fwd(chain_complex.ComplexZeroDef),
 				Fwd(chain_complex.ComplexDifferentialDef)),

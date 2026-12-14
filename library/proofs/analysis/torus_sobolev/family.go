@@ -7,6 +7,7 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/analysis/sequence_hilbert"
 	_ "github.com/euc-ai/xugo/library/proofs/analysis/torus_fourier"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
+	_ "github.com/euc-ai/xugo/library/proofs/complex/unordered_sum"
 	_ "github.com/euc-ai/xugo/library/proofs/real/real_sup_inf"
 	_ "github.com/euc-ai/xugo/library/proofs/real/real_zpow"
 	_ "github.com/euc-ai/xugo/library/proofs/sets/functions"

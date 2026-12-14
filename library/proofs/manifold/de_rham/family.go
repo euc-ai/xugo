@@ -19,21 +19,20 @@ var family = registry.NewFamily("manifold/de_rham", familyCNF).
 	WithOuterAbbrev(differential_form.ChapterAbbrev).
 	WithAbbrev(Abbrev{
 		{Name: "time point", Text: "λt:real. λi:num. COND(i = 0, t, &0)"},
-		{Name: "cylinder topology", Text: "product_topology(T, subtopology(euclidean_topology(1), J))"},
-		{Name: "cylinder atlas", Text: "smooth_product_atlas⟨n, 1⟩(𝒜, euclidean_atlas(J))"},
-		{Name: "cylinder chart", Text: "λc:prod(set(A), A → num → real). " +
+		{Name: "cylinder manifold", Text: "λM:manifold_ops(A). λJ:set(num → real). " +
+			"    product_manifold(M, euclidean_open_manifold(1, J))"},
+		{Name: "cylinder chart", Text: "λM:manifold_ops(A). " +
+			"λJ:set(num → real). " +
+			"λc:prod(set(A), A → num → real). " +
 			"    (set_cross(fst(c), J), " +
 			"        λp:prod(A, num → real). λi:num. " +
-			"            COND(i < n, snd(c)(fst(p), i), COND(i < n + 1, snd(p)(i - n), &0)))"},
+			"            COND(i < M.dim, snd(c)(fst(p), i), COND(i < M.dim + 1, snd(p)(i - M.dim), &0)))"},
 		{Name: "endpoint", Text: "λt:real. λx:A. (x, «time point»(t))"},
-		{Name: "euclidean cohomology", Text: "λO:set(num → real). λq:num. " +
-			"    de_rham_cohomology_module⟨n⟩(subtopology(euclidean_topology(n), O), euclidean_atlas(O), q)"},
-		{Name: "euclidean product topology", Text: "product_topology( " +
-			"    subtopology(euclidean_topology(n), U), T)"},
-		{Name: "euclidean product atlas", Text: "smooth_product_atlas⟨n, m⟩(euclidean_atlas(U), 𝒜)"},
-		{Name: "convex section", Text: "λx:A. (a, x)"},
+		{Name: "euclidean cohomology", Text: "λn:num. λO:set(num → real). λq:num. " +
+			"    de_rham_cohomology_module(euclidean_open_manifold(n, O), q)"},
+		{Name: "convex section", Text: "λa:(num → real). λx:A. (a, x)"},
 	})
 
-// ChapterAbbrev supplies the cylinder, endpoint and Euclidean product
+// ChapterAbbrev supplies the cylinder, endpoint and Euclidean cohomology
 // notation to the chapters cut from the de Rham complex.
 var ChapterAbbrev = family.ChapterAbbrev()

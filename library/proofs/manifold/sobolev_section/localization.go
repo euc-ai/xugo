@@ -33,3 +33,32 @@ var SobolevLocalizationData = family.DefineData(registry.DataEntry{
 		pairs.Snd,
 	},
 })
+
+var LocalizationIndexData = family.DefineData(registry.DataEntry{
+	Name:   "LocalizationIndex",
+	Type:   "localization_index",
+	Params: []string{},
+	Constructors: []proof.DataConstructorSpec{{
+		Name: "mk_loc_index",
+		Args: []string{"num", "num", "num → int"},
+	}},
+	Fields: []registry.DataField{
+		{Name: "LocIndexChartDef", Const: "localization_index_chart", Field: "chart"},
+		{Name: "LocIndexFiberDef", Const: "localization_index_fiber", Field: "fiber"},
+		{Name: "LocIndexFreqDef", Const: "localization_index_freq", Field: "freq"},
+	},
+	Principles: registry.DataPrinciples{
+		Induction:      "LocalizationIndexInduction",
+		Recursion:      "LocalizationIndexRecursion",
+		Injective:      "MkLocIndexInjective",
+		Extensionality: "LocalizationIndexEq",
+	},
+	Deps: []registry.EntryLike{
+		datatype_universe.Recursion,
+		datatype_universe.FamilyCons,
+		datatype_universe.NodeInjective,
+		pairs.PairEq,
+		pairs.Fst,
+		pairs.Snd,
+	},
+})

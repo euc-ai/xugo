@@ -579,7 +579,7 @@ func (p *stmtPrinter) printOutfix(n *astOutfix) (string, error) {
 	}
 	switch s := n.sub.(type) {
 	case *astVar:
-		if len(s.typeAnnot) == 0 {
+		if len(s.typeAnnot) == 0 && !strings.Contains(s.name, ".") {
 			return out + "_" + prettyName(s.name), nil
 		}
 	case *astNumLit:

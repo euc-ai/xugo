@@ -85,6 +85,7 @@ junk; on a tuple padded with a default that f fixes, the composite
   prepend is the prepend of a prefix, appending at n leaves the prefixes
   of length at most n alone, and a chain of length n + 1 is its first n
   entries with its last entry appended.
+- **DeleteIndexBound** — after deletion each index up to p selects an original index at most p + 1.
 - **DeleteClosed** — deleting an entry at a position i ≤ n of a chain of
   length n + 1 gives a chain of length n.
 - **DeleteFirstOfPrepend**, **DeleteAfterPrepend** — deleting the first

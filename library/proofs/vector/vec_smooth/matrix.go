@@ -1,4 +1,7 @@
-// Smooth matrix operations are read entry by entry on a fixed finite block.
+// matrix.go — smooth families of square matrices, read entry by entry on
+// a fixed finite block: the determinant, the adjugate and the inverse of a
+// family with smooth entries have smooth entries, and a determinant is
+// differentiated one column at a time.
 
 package vec_smooth
 
@@ -13,6 +16,8 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/real/tower/real_construction"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
 	"github.com/euc-ai/xugo/library/proofs/vector/determinant"
 	"github.com/euc-ai/xugo/library/proofs/vector/euclidean_topology"
 	"github.com/euc-ai/xugo/library/proofs/vector/matrix"
@@ -20,8 +25,10 @@ import (
 )
 
 // SmoothDeterminant — the determinant of a smooth family of square
-// matrices is smooth. Enumerate the permutations in the Leibniz sum
-// and apply smoothness of finite sums and products to its signed terms.
+// matrices is smooth: it is the sum, over the finitely many permutations of
+// the rows, of the Leibniz terms, each a constant sign times a finite
+// product of smooth entries, and a sum of smooth functions over a finite set
+// is smooth (SmoothSetSum).
 var SmoothDeterminant = smoothDeterminantThm{family.Add(registry.ProofEntry{
 	Name: "SmoothDeterminant",
 	Key:  "prop_bcd548067a1ec33d",
@@ -57,19 +64,7 @@ var SmoothDeterminant = smoothDeterminantThm{family.Add(registry.ProofEntry{
 			"there are finitely many permutations of those rows",
 			"finite(S)",
 			By(Normalized, permutations, finiteT, symmetric_group.SymmetricGroupFinite.At(T)))
-		e, enumeration := a.ObtainAs[Fun[Nat, permutation]](
-			"enumerate the permutations without repetition",
-			"∃e:(num → permutation(num)). "+
-				"    (∀i:num. i < card(S) ⇒ e(i) ∈ S) ∧ "+
-				"    (∀p:permutation(num). p ∈ S ⇒ ∃i:num. i < card(S) ∧ e(i) = p) ∧ "+
-				"    injective_on({i:num | i < card(S)}, e)",
-			By(finiteS, num_segment.FiniteEnumeration.At(S)),
-			Named("e"))
-		image := a.Have(
-			"the indices below the cardinality enumerate exactly S",
-			"image(e, {i:num | i < card(S)}) = S",
-			BySets(enumeration))
-		_, terms := a.LetAs[Fun2[permutation, point, Real]]("g", "«leibnizTerm»")
+		g, terms := a.LetAs[Fun2[permutation, point, Real]]("g", "«leibnizTerm»")
 		expansion := a.Have(
 			"the determinant is the real sum of its Leibniz terms",
 			"∀x:(num → real). determinant(real_ring, n, P(x)) = Σ_{p∈S} g(p, x)",
@@ -85,22 +80,6 @@ var SmoothDeterminant = smoothDeterminantThm{family.Add(registry.ProofEntry{
 						rows,
 						real_sum.RealModuleSum.At(
 							b.TermAs[Fun[permutation, Real]]("λp:permutation(num). «leibnizTerm»(p, x)"), S)))
-			}))
-		reindexed := a.Have(
-			"the sum over S is the sum over its enumeration",
-			"∀x:(num → real). Σ_{p∈S} g(p, x) = Σ_{i<card(S)} g(e(i), x)",
-			Derive(func(b *Argument) {
-				b.FixAs[point]("x")
-				b.Show(
-					"reindex by the injective enumeration",
-					By(
-						enumeration,
-						image,
-						real_sum.Image.At(
-							b.TermAs[Set[Nat]]("{i:num | i < card(S)}"),
-							e,
-							b.TermAs[Fun[permutation, Real]]("λp:permutation(num). g(p, x)")),
-						functions.ComposeApply))
 			}))
 		smoothTerm := a.Have(
 			"each signed Leibniz term is smooth",
@@ -170,36 +149,221 @@ var SmoothDeterminant = smoothDeterminantThm{family.Add(registry.ProofEntry{
 							b.TermAs[Fun[point, Real]]("λx:(num → real). COND(permutation_even(n, p), &1, -&1)"),
 							b.TermAs[Fun[point, Real]]("«entryProduct»"))))
 			}))
-		listed := a.Conjuncts(
-			enumeration,
-			"each listed permutation belongs to S",
-			"the list reaches all of S",
-			"the list has no repetitions")[0]
-		smoothListed := a.Have(
-			"every term in the enumerated sum is smooth",
-			"∀i:num. i < card(S) ⇒ vec_smooth_on⟨d⟩(U, g(e(i)))",
-			Derive(func(b *Argument) {
-				i := b.FixAs[Nat]("i")
-				below := b.Assume()
-				b.Show(
-					"apply smoothness to the listed permutation",
-					By(below, listed.At(i), smoothTerm.At(b.TermAs[permutation]("e(i)"))))
-			}))
 		determinantSum := a.Have(
-			"the determinant function is the enumerated real sum",
-			"(λx:(num → real). determinant(real_ring, n, P(x))) = (λx:(num → real). Σ_{i<card(S)} g(e(i), x))",
-			By(expansion, reindexed))
+			"the determinant function is the sum of the Leibniz terms over S",
+			"(λx:(num → real). determinant(real_ring, n, P(x))) = (λx:(num → real). Σ_{p∈S} g(p, x))",
+			By(expansion))
 		a.Show(
-			"the finite sum is smooth",
+			"a sum of smooth functions over the finite set S is smooth",
+			determinantSum.Rw(),
+			By(openU, finiteS, smoothTerm, SmoothSetSum.At(d, U, S, g)))
+	}),
+})}
+
+// PartialDerivativeDeterminant — a determinant is differentiated one
+// column at a time: its partial derivative is the sum over the columns of
+// the determinants with that column differentiated. The Leibniz term at a
+// permutation p is a sign times the product of the entries N(y, m, p(m)),
+// one from each row; the product rule differentiates it one row at a
+// time, and differentiating row m is differentiating column p(m), so the
+// terms, read over the columns l = p(m), are the Leibniz terms at p of the
+// matrices whose column l is D's and whose other columns are N(x)'s.
+// Summing over the permutations and exchanging the two finite sums gives
+// the formula.
+var PartialDerivativeDeterminant = partialDerivativeDeterminantThm{family.Add(registry.ProofEntry{
+	Name: "PartialDerivativeDeterminant",
+	Key:  "prop_68c387ffd6b69b62",
+	Reading: "Only the k×k block of N(y) is read, and only its entries need partial " +
+		"derivatives at x; at k = 0 the determinant is the constant 1 and the sum is empty.",
+	Build: family.Theorem(Statement{
+		Binders: "∀k r:num. " +
+			"∀N:((num → real) → num → num → real). " +
+			"∀D:(num → num → real). " +
+			"∀x:(num → real).",
+		Hypotheses: []string{
+			"∀i j:num. i < k ∧ j < k ⇒ partial_derivative_at(λy:(num → real). N(y, i, j), r, x, D(i, j))",
+		},
+		Conclusion: "partial_derivative_at(λy:(num → real). determinant(real_ring, k, N(y)), " +
+			"    r, " +
+			"    x, " +
+			"    Σ_{l<k} determinant(real_ring, k, λi:num. λj:num. COND(j = l, D(i, j), N(x, i, j))))",
+		Abbrev: Abbrev{
+			{Name: "sign", Text: "λp:permutation(num). COND(permutation_even(k, p), &1, -&1)"},
+			{Name: "leibnizTerm", Text: "λp:permutation(num). λy:(num → real). " +
+				"    «sign»(p) * Π_{j<k} N(y, j, permutation_map(p, j))"},
+			{Name: "rowDifferentiated", Text: "λp:permutation(num). λm:num. " +
+				"    Π_{j<k} COND(j = m, D(j, permutation_map(p, j)), N(x, j, permutation_map(p, j)))"},
+			{Name: "columnDifferentiated", Text: "λp:permutation(num). λl:num. " +
+				"    Π_{j<k} COND(permutation_map(p, j) = l, D(j, permutation_map(p, j)), N(x, j, permutation_map(p, j)))"},
+		},
+	}, func(
+		a *Argument,
+		k, r *Expr[Nat],
+		N *Expr[Fun3[Fun[Nat, Real], Nat, Nat, Real]],
+		D *Expr[Fun2[Nat, Nat, Real]],
+		x *Expr[Fun[Nat, Real]],
+		entries Fact,
+	) {
+		type point = Fun[Nat, Real]
+		type permutation = symmetric_group.Permutation[Nat]
+		rows := a.TermAs[Set[Nat]]("{i:num | i < k}")
+		S, permutations := a.LetAs[Set[permutation]]("S", "symmetric_group({i:num | i < k})")
+		finiteS := a.Have(
+			"there are finitely many permutations of the k rows",
+			"finite(S)",
+			By(
+				permutations,
+				num_segment.FiniteBelowStrict.At(k),
+				symmetric_group.SymmetricGroupFinite.At(rows)))
+		expansion := a.Have(
+			"a determinant of order k is the sum of its Leibniz terms over the permutations",
+			"∀M:(num → num → real). "+
+				"    determinant(real_ring, k, M) = Σ_{p∈S} «sign»(p) * Π_{j<k} M(j, permutation_map(p, j))",
+			Derive(func(b *Argument) {
+				b.FixAs[Fun2[Nat, Nat, Real]]("M")
+				products := b.Have(
+					"the multiplicative fold of the chosen entries is their real product",
+					"∀p:permutation(num). "+
+						"    module_sum(real_mul, &1, {i:num | i < k}, λi:num. M(i, permutation_map(p, i))) = "+
+						"    Π_{i<k} M(i, permutation_map(p, i))",
+					Derive(func(c *Argument) {
+						c.FixAs[permutation]("p")
+						c.Show(
+							"real_product is the iterated real multiplication",
+							Simp(Fwd(real_product.RealProductDef)),
+							By(
+								num_segment.FiniteBelowStrict.At(k),
+								At(
+									finite_sum.ModuleSumIteratedOp.Read(real_ring.MulMonoid),
+									rows,
+									c.TermAs[Fun[Nat, Real]]("λi:num. M(i, permutation_map(p, i))"))))
+					}))
+				term := b.TermAs[Fun[permutation, Real]](
+					"λp:permutation(num). «sign»(p) * Π_{i<k} M(i, permutation_map(p, i))")
+				b.Show(
+					"the additive fold over S is the real sum",
+					Simp(Fwd(determinant.DeterminantDef), Fwd(real_ring.RealRingDef), Fwd(products)),
+					By(finiteS, permutations, real_sum.RealModuleSum.At(term, S)))
+			}))
+		termDerivative := a.Have(
+			"each Leibniz term of N(y) is differentiated one row at a time, read column by column",
+			Statement{
+				Binders:    "∀p:permutation(num).",
+				Hypotheses: []string{"p ∈ S"},
+				Conclusion: "partial_derivative_at(«leibnizTerm»(p), " +
+					"    r, " +
+					"    x, " +
+					"    «sign»(p) * Σ_{l<k} «columnDifferentiated»(p, l))",
+			},
+			Derive(func(b *Argument) {
+				p := b.FixAs[permutation]("p")
+				inS := b.Assume()
+				mapP := b.TermAs[Fun[Nat, Nat]]("permutation_map(p)")
+				inside := b.Have(
+					"p keeps the rows below k below k",
+					"∀j:num. j < k ⇒ permutation_map(p, j) < k",
+					BySets(permutations, inS, At(symmetric_group.SymmetricGroupMapsInto.Inst[Nat](), rows, p)))
+				factors := b.Have(
+					"so each chosen entry has its partial derivative at x",
+					Statement{
+						Binders:    "∀j:num.",
+						Hypotheses: []string{"j < k"},
+						Conclusion: "partial_derivative_at(λy:(num → real). N(y, j, permutation_map(p, j)), " +
+							"    r, " +
+							"    x, " +
+							"    D(j, permutation_map(p, j)))",
+					},
+					By(entries, inside))
+				product := b.Have(
+					"the product rule differentiates their product one row at a time",
+					"partial_derivative_at(λy:(num → real). Π_{j<k} N(y, j, permutation_map(p, j)), "+
+						"    r, "+
+						"    x, "+
+						"    Σ_{m<k} «rowDifferentiated»(p, m))",
+					By(
+						factors,
+						PartialDerivativeProduct.At(
+							k,
+							b.TermAs[Fun2[Nat, point, Real]]("λj:num. λy:(num → real). N(y, j, permutation_map(p, j))"),
+							b.TermAs[Fun[Nat, Real]]("λj:num. D(j, permutation_map(p, j))"),
+							r,
+							x)))
+				oneToOne := b.Have(
+					"p is one to one",
+					"∀j m:num. permutation_map(p, j) = permutation_map(p, m) ⇔ j = m",
+					By(symmetric_group.MapBijective.At(p), functions.InjectiveOnDef, set_basic.InUniv))
+				onto := b.Have(
+					"and carries the rows below k onto the columns below k",
+					"image(permutation_map(p), {i:num | i < k}) = {i:num | i < k}",
+					By(permutations, inS, symmetric_group.SymmetricGroupMapsOnto.At(rows, p)))
+				injective := b.Have(
+					"one to one on them in particular",
+					"injective_on({i:num | i < k}, permutation_map(p))",
+					By(
+						symmetric_group.MapBijective.At(p),
+						functions.InjectiveOnSubset.At(mapP, rows, b.TermAs[Set[Nat]]("𝕌")),
+						set_order.SubsetUniv))
+				reindexed := b.Have(
+					"so a sum over the columns l is the sum over the rows m at l = p(m)",
+					"Σ_{l<k} «columnDifferentiated»(p, l) = Σ_{m<k} «columnDifferentiated»(p, permutation_map(p, m))",
+					By(
+						onto,
+						injective,
+						real_sum.Image.At(rows, mapP, b.TermAs[Fun[Nat, Real]]("«columnDifferentiated»(p)")),
+						functions.ComposeApply))
+				columns := b.Have(
+					"differentiating row m is differentiating column p(m)",
+					"Σ_{m<k} «rowDifferentiated»(p, m) = Σ_{l<k} «columnDifferentiated»(p, l)",
+					Simp(Fwd(reindexed), Fwd(oneToOne)),
+					Refl())
+				b.Show(
+					"so the Leibniz term's derivative is the sign times that of the product",
+					By(
+						product,
+						columns,
+						PartialDerivativeScale.At(
+							b.TermAs[Fun[point, Real]]("λy:(num → real). Π_{j<k} N(y, j, permutation_map(p, j))"),
+							r,
+							x,
+							b.TermAs[Real]("«sign»(p)"),
+							b.TermAs[Real]("Σ_{m<k} «rowDifferentiated»(p, m)"))))
+			}))
+		columnSum := a.Have(
+			"the determinants with one column differentiated add up to the same "+
+				"terms, the sums over the columns and over the permutations exchanged",
+			"Σ_{l<k} determinant(real_ring, k, λi:num. λj:num. COND(j = l, D(i, j), N(x, i, j))) = "+
+				"Σ_{p∈S} «sign»(p) * Σ_{l<k} «columnDifferentiated»(p, l)",
+			Simp(Fwd(expansion), Fwd(real_sum.ScalarLeft)),
+			By(
+				finiteS,
+				num_segment.FiniteBelowStrict,
+				real_sum.Swap.At(
+					rows,
+					S,
+					a.TermAs[Fun2[Nat, permutation, Real]](
+						"λl:num. λp:permutation(num). «sign»(p) * «columnDifferentiated»(p, l)"))))
+		determinantSum := a.Have(
+			"the determinant of N(y) is the sum of its Leibniz terms",
+			"(λy:(num → real). determinant(real_ring, k, N(y))) = "+
+				"(λy:(num → real). Σ_{p∈S} «leibnizTerm»(p, y))",
+			Simp(Fwd(expansion)),
+			Refl())
+		a.Show(
+			"the derivative of the sum is the sum of the derivatives of its terms",
 			determinantSum.Rw(),
 			By(
-				openU,
-				smoothListed,
-				SmoothSum.At(
-					d,
-					U,
-					a.TermAs[Nat]("card(S)"),
-					a.TermAs[Fun2[Nat, point, Real]]("λi:num. λx:(num → real). g(e(i), x)"))))
+				finiteS,
+				termDerivative,
+				columnSum,
+				At(
+					PartialDerivativeSetSum,
+					S,
+					a.TermAs[Fun2[permutation, point, Real]](
+						"λp:permutation(num). λy:(num → real). «leibnizTerm»(p, y)"),
+					a.TermAs[Fun[permutation, Real]](
+						"λp:permutation(num). «sign»(p) * Σ_{l<k} «columnDifferentiated»(p, l)"),
+					r,
+					x)))
 	}),
 })}
 

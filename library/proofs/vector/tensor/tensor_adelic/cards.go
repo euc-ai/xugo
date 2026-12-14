@@ -1,0 +1,148 @@
+package tensor_adelic
+
+import (
+	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	"github.com/euc-ai/xugo/library/proofs/sets/indexed_functions"
+	"github.com/euc-ai/xugo/library/proofs/topology/compact"
+	"github.com/euc-ai/xugo/library/proofs/topology/product_topology"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_envelope"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_height"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_local_price"
+	"github.com/euc-ai/xugo/library/registry"
+)
+
+var Descent = descentThm{family.Add(registry.ProofEntry{
+	Name: "Descent",
+	Key:  "prop_d3a7648de0302393",
+	Reading: "Comparison descends from a finite extension, and the " +
+		"local weights above each place sum to its base-field weight.",
+	Deps: []registry.EntryLike{
+		number_field_places.ProductFormula,
+	},
+	Build: family.Card(Statement{
+		Binders: "∀K L:field_ops(complex). ∀H:(site_tensor(complex, num → real) → real).",
+		Hypotheses: []string{
+			"nf_extension(K, L)",
+			"tensor_comparison_at(L, H)",
+		},
+		Conclusion: "tensor_comparison_at(K, H) ∧ " +
+			"(∀P:set(complex). nf_prime(K, P) ⇒ real_sum(nf_fibre(K, L, P), nf_weight(L)) = nf_weight(K, P))",
+	},
+		"A05 · §4.3 · Price/Descent. Include every place above the chosen finite "+
+			"set. In each fibre choose a sample scoring at least the weighted average "+
+			"for the current test. Integral matrices remain integral after extension, "+
+			"weights add in towers and complexifying a real embedding preserves norms."),
+})}
+
+var CompactTestProjection = compactTestProjectionThm{family.Add(registry.ProofEntry{
+	Name: "CompactTestProjection",
+	Key:  "prop_c3080ccfbf6aca6d",
+	Reading: "For a fixed test (K,T,S,λ), projecting the closed relation " +
+		"of local witnesses onto the common price space gives a closed subset.",
+	Deps: []registry.EntryLike{
+		tensor_local_price.LocalJointMotion,
+		compact.CompactFip,
+		product_topology.Tychonoff,
+		product_topology.ProjectionClosedMap,
+		indexed_functions.IndexedFunctionsDef,
+		product_topology.IndexedProductTopologyDef,
+	},
+	Build: family.Card(Statement{
+		Binders: "∀K:field_ops(complex). " +
+			"∀S:set(num → real). " +
+			"∀T:site_tensor(complex, num → real). " +
+			"∀V:set(set(complex)). " +
+			"∀t:real.",
+		Hypotheses: []string{
+			"nf_host(K)",
+			"S ⊆ {x:num → real | vec⟨2⟩(real_of_num(0), x)}",
+			"S ≠ ∅",
+			"site_tensor_on(field_ring(K), S, T)",
+			"site_nonzero(field_ring(K), T)",
+			"site_tensor_on(nf_integers(K), S, T)",
+			"finite(V) ∧ (∀P:set(complex). P ∈ V ⇒ nf_prime(K, P))",
+			"&0 < t",
+		},
+		Conclusion: "compact_in(tensor_price_topology, tensor_price_box) ∧ " +
+			"closed_in(tensor_price_topology, " +
+			"    {H:site_tensor(complex, num → real) → real | " +
+			"        H ∈ tensor_price_box ∧ " +
+			"        (∃p:(set(complex) → site_tensor(complex, num → real) → real). " +
+			"            tensor_sample(K, S, T, H, V, t, p))})",
+	},
+		"A79 · §4 · Price/ProductFormula. Bound each nonzero coordinate in a compact interval by "+
+			"extracting a maximum coefficient and decomposing by diagonal rank. Impose the guarded "+
+			"equalities and weak inequalities coordinatewise. The product of local samples is compact, so "+
+			"projection onto the first factor is closed. Fix all inactive coordinates in both products."),
+})}
+
+var AdelicComparison = adelicComparisonThm{family.Add(registry.ProofEntry{
+	Name: "AdelicComparison",
+	Key:  "prop_f1b951d538b392e8",
+	Reading: "One geometric price on the algebraic numbers works for every number field K, " +
+		"nonzero integral tensor T, finite set of finite places S and λ > 0. Each test admits " +
+		"explicit local samples satisfying the global cost bounds and the finite product inequality.",
+	Deps: []registry.EntryLike{
+		Descent,
+		tensor_local_price.LocalJointMotion,
+		number_field_places.FieldHost,
+		CompactTestProjection,
+		tensor_height.HeightComparison,
+		tensor_envelope.LocalSelection,
+		compact.CompactFip,
+		product_topology.Tychonoff,
+	},
+	Build: family.Card("∃H:(site_tensor(complex, num → real) → real). adelic_comparison(H)",
+		"A06 · Theorem 4.2 · Price/ProductFormula. Project each fixed test by A79. For a "+
+			"finite collection place the fields and algebraic matrices in one compositum "+
+			"containing i. Choose one price there by A03 and use A04 for each test with that "+
+			"same price. Descend by A05, keeping all places above each base place. Intersect "+
+			"the closed projections with the geometric price conditions by compactness. Select "+
+			"witnesses separately for each test and fix values outside the active domains."),
+})}
+
+var ResiduePrice = residuePriceThm{family.Add(registry.ProofEntry{
+	Name: "ResiduePrice",
+	Key:  "prop_c7207b1eb53c357e",
+	Reading: "For the price and local samples of A06 a nonzero locally integral tensor " +
+		"T satisfies Pᵥ(T) ≤ H★(T). A nonzero reduction also satisfies Jᵥ(T̄) ≤ Pᵥ(T).",
+	Deps: []registry.EntryLike{
+		tensor_local_price.ResidueSlope,
+		AdelicComparison,
+	},
+	Build: family.Card(Statement{
+		Binders: "∀K:field_ops(complex). " +
+			"∀S:set(num → real). " +
+			"∀T:site_tensor(complex, num → real). " +
+			"∀H:(site_tensor(complex, num → real) → real). " +
+			"∀V:set(set(complex)). " +
+			"∀t:real. " +
+			"∀p:(set(complex) → site_tensor(complex, num → real) → real). " +
+			"∀P:set(complex).",
+		Hypotheses: []string{
+			"nf_host(K)",
+			"S ⊆ {x:num → real | vec⟨2⟩(real_of_num(0), x)}",
+			"S ≠ ∅",
+			"site_tensor_on(field_ring(K), S, T)",
+			"site_nonzero(field_ring(K), T)",
+			"site_tensor_on(nf_integers(K), S, T)",
+			"finite(V) ∧ (∀P:set(complex). P ∈ V ⇒ nf_prime(K, P))",
+			"&0 < t",
+			"adelic_comparison(H)",
+			"tensor_sample(K, S, T, H, V, t, p)",
+			"P ∈ V",
+		},
+		Conclusion: "∃J:(site_tensor(set(complex), num → real) → real). " +
+			"    local_slope(K, P, p(P), J) ∧ " +
+			"    (∀I:set(num → real). ∀X:site_tensor(complex, num → real). " +
+			"        I ⊆ {x:num → real | vec⟨2⟩(real_of_num(0), x)} ∧ " +
+			"        I ≠ ∅ ∧ " +
+			"        site_tensor_on(tensor_valuation_ring(K, P), I, X) ∧ " +
+			"        site_nonzero(complex_ring, X) ⇒ " +
+			"        p(P, X) ≤ H(X))",
+	},
+		"A07 · Lemma 4.3 · Price/Residue. Construct Jᵥ by A14. The upper estimate "+
+			"follows from Fᵥ(T) ≤ 1. To fix a single residue price, choose the sample using "+
+			"the integral unit tensor and transport it along the residue-field isomorphism."),
+})}

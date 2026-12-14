@@ -65,13 +65,12 @@ it across. `ImageAbelianGroupOn` (below) pulls commutativity back the same way.
 
 ## Abelian groups
 
-On abelian groups the n-th power is a homomorphism, the homomorphic image is again abelian, and the pairs on which two homomorphisms into one group agree form an abelian group under the componentwise operations: the fibre product, which is how Kummer pairs are a group.
+On abelian groups the n-th power is a homomorphism, and the homomorphic image is again abelian.
 
 | member | statement |
 |---|---|
 | `ImageAbelianGroupOn` | `abelian_group_on(H)` under the same hypotheses, when `G` is abelian |
 | `PowerHomomorphism` | `abelian_group_on(G) ⇒ group_homomorphism(G, G, λx:A. monoid_pow(G.mul, G.one, x, n))` |
-| `FiberProductAbelianGroupOn` | `abelian_group_on(G) ∧ abelian_group_on(H) ∧ group_homomorphism(G, D, f) ∧ group_homomorphism(H, D, h) ⇒` the pairs `{p \| fst(p) ∈ G.carrier ∧ snd(p) ∈ H.carrier ∧ f(fst(p)) = h(snd(p))}` under the componentwise operations form an abelian group |
 
 ## Identity, composition and isomorphisms
 

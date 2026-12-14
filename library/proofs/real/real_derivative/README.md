@@ -188,6 +188,7 @@ both rise on ⟦a, b⟧, so |f(b) − f(a)| ≤ g(b) − g(a)
 | `NegativeDerivativeFalls` | `real_derivative_at(f, c, l) ∧ l < &0 ⇒ ∃d. &0 < d ∧ (∀x. c − d < x ∧ x < c ⇒ f(c) < f(x)) ∧ (∀x. c < x ∧ x < c + d ⇒ f(x) < f(c))` |
 | `LocalMaxDerivativeZero` | `&0 < d ∧ (∀x. real_abs(x − c) < d ⇒ f(x) ≤ f(c)) ∧ real_derivative_at(f, c, l) ⇒ l = &0` |
 | `LocalMinDerivativeZero` | `&0 < d ∧ (∀x. real_abs(x − c) < d ⇒ f(c) ≤ f(x)) ∧ real_derivative_at(f, c, l) ⇒ l = &0` |
+| `FlatDerivativeZero` | `real_derivative_at(H, &0, h) ∧ (∀t. &0 ≤ t ∧ t ≤ &1 ⇒ H(t) = &0) ⇒ h = &0`: a function vanishing on [0, 1] has derivative 0 at 0 |
 | `Rolle` | `a < b ∧ f(a) = f(b) ∧ real_continuous_on(⟦a, b⟧, f) ∧ (∀x. a < x ∧ x < b ⇒ real_derivative_at(f, x, f'(x))) ⇒ ∃z. a < z ∧ z < b ∧ f'(z) = &0` |
 | `MeanValue` | `a < b ∧ real_continuous_on(⟦a, b⟧, f) ∧ (∀x. a < x ∧ x < b ⇒ real_derivative_at(f, x, f'(x))) ⇒ ∃z. a < z ∧ z < b ∧ f(b) − f(a) = f'(z) · (b − a)` |
 | `MeanValueBetween` | `real_continuous_on(⟦a, b⟧, f) ∧ (∀t. a < t ∧ t < b ⇒ real_derivative_at(f, t, f'(t))) ⇒ ∀x y. a ≤ x ∧ x < y ∧ y ≤ b ⇒ ∃z. x < z ∧ z < y ∧ f(y) − f(x) = f'(z) · (y − x)` |

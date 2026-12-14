@@ -99,7 +99,6 @@ and 4a³ + 27b² ≠ 0 every rational point is regular.
 | `WeierstrassChartOneDef` | `weierstrass_chart_one(F, k, x, y)` = k[s] + k[s]·u inside the field `F`, s = 1/x and u = y/x² |
 | `WeierstrassDef` | `weierstrass(L, k, x, y, a, b)`: k a subfield holding a and b, y² = x³ + ax + b in L, x transcendental over k, L the field of fractions of chart 0 |
 | `SmoothWeierstrassDef` | `smooth_weierstrass(L, k, x, y, a, b)`: a Weierstrass datum with 2 ≠ 0 and 4a³ + 27b² ≠ 0 in L, the smooth datum; finite(k) is no part of it |
-| `SmoothWeierstrassDatum` | a smooth datum is a Weierstrass datum |
 | `WeierstrassSubfield` | a datum's k is a subfield of L |
 | `WeierstrassCoefficientA` | a datum's coefficient a lies in k |
 | `WeierstrassCoefficientB` | a datum's coefficient b lies in k |
@@ -243,17 +242,3 @@ tangent formulas for the sum in coordinates.
 |---|---|
 | `ChordTangentSum` | where 2 ≠ 0 and 4a³ + 27b² ≠ 0, the three points where a line y = μx + ν meets the curve, counted with multiplicity, sum to the origin: P₁ ⊕ P₂ = −P₃ — card |
 | `GroupLawFormulas` | there, in coordinates: the origin is the unit, (x₁, y₁) ⊕ (x₁, −y₁) = O, and otherwise (x₁, y₁) ⊕ (x₂, y₂) = (x₃, −(μ(x₃ − x₁) + y₁)) with x₃ = μ² − x₁ − x₂, μ the chord's slope $\frac{y_2 - y_1}{x_2 - x_1}$ or the tangent's $\frac{3x_1^2 + a}{2y_1}$ — card |
-
-## The projective model
-
-The same cubic, homogenized, is the plane curve Y²Z = X³ + aXZ² + bZ³
-over k, read as a projective equation in the sense of
-`scheme/projective_curve` inside any field M holding k. Its one point on
-Z = 0 is (0 : 1 : 0); elsewhere it is the affine curve, so its ideal is
-prime over M because the Weierstrass ring is a domain, and its gradient
-vanishes nowhere because the partials of the affine relation generate
-the unit ideal. Its Hilbert function is 3d, so its genus is one.
-
-| member | statement |
-|---|---|
-| `WeierstrassSmoothProjectiveCurve` | over a finite subfield k of a field M, with 2 ≠ 0 and 4a³ + 27b² ≠ 0, the cubic Y²Z − X³ − aXZ² − bZ³ is a smooth projective equation curve of genus one — card |

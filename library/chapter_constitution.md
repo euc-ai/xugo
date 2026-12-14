@@ -1362,6 +1362,11 @@ quotes the corpus in its own spelling and stays as written, as does a
 row giving a definition's type.
 GitHub still applies markdown inside the math, so a formula holds no
 backslash before punctuation, no `*` and no `|` (`TestLintReadmeMath`).
+The corpus browser typesets the formulas itself, with a reader that
+knows the LaTeX `library/visualize/tex.go` lists and no more, and a page
+holding one it cannot read fails: a README's formula, and one in a doc
+comment the pages set as a member's description, is written with what
+that reader knows (`TestLintReadmeMath`, `TestLintPageFormulas`).
 A `|` inside a table cell, in a code span too, is written `\|`: GitHub
 splits a row at every other pipe and drops what passes the header's
 cells (`TestLintReadmeTables`).

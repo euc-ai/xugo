@@ -16,6 +16,8 @@ as its differential. It is a chain complex, by the
 double-sum cancellation that simplicial_chain proves for free modules,
 here in any module. A linear simplicial map is a chain map. A linear
 simplicial homotopy `H` gives the chain homotopy $\sum_{j \le n} (-1)^j H(n, j)$.
+The off-diagonal terms in its boundary cancel against the homotopy
+after the boundary. The two diagonals telescope to the endpoint difference.
 Simplicial maps that are short exact in every dimension give a
 short exact sequence of face complexes. A constant simplicial module has
 its homology in degree 0.
@@ -78,8 +80,8 @@ The chains on a simplicial set over a commutative ring are the free
 complex on its simplices, `simplicial_chain_complex(R, X)`. A map of
 simplices acts on them by its pushforward. With the pushforwards of the
 faces and degeneracies, the chains form a simplicial module,
-`free_simplicial_module(R, X)`, and its face complex has the boundary of
-the alternating face map complex, so the two have one homology. A
+`free_simplicial_module(R, X)`, and its face complex has the same boundary as
+the alternating face map complex on chains, so the two have one homology. A
 simplicial homotopy then gives a chain homotopy of the chains. The
 equivalence relation the homotopies generate gives chain homotopic
 pushforwards, and a simplicial homotopy equivalence gives a chain
@@ -123,7 +125,7 @@ back.
 | `ConstantFaceComplexHomology` | its face complex has boundaries `{0}` in degree 0 and cycles equal to boundaries above — card |
 | `ConstantAcyclicAugmentation` | a constant simplicial module is acyclic over `K` through the identity — card |
 | `SimplicialModuleMapChainMap` | a linear simplicial map is a chain map of the face complexes — card |
-| `SimplicialModuleHomotopyChainHomotopy` | a linear simplicial homotopy `H` from `F` to `G` gives the chain homotopy $\sum_{j \le n} (-1)^j H(n, j)$ — card |
+| `SimplicialModuleHomotopyChainHomotopy` | a linear simplicial homotopy `H` from `F` to `G` gives the chain homotopy $\sum_{j \le n} (-1)^j H(n, j)$ |
 | `SimplicialModuleHomotopyEquivalenceChain` | linear maps inverse up to linear homotopies from the identities are a `chain_homotopy_equivalence` of the face complexes — card |
 | `DegreewiseShortExactComplexes` | linear simplicial maps short exact in every dimension give `short_exact_complexes` of the face complexes — card |
 
@@ -184,10 +186,10 @@ face on a row) and «columnZerothFaces» (the 0-th face in a column).
 | member | statement |
 |---|---|
 | `FreeSimplicialModuleDef` | `free_simplicial_module(R, X)`: the chains `simplicial_chains(R.zero, X, R.carrier)` with the pushforwards `free_pushforward(R, X.d(n, i))` and `free_pushforward(R, X.s(n, i))` as faces and degeneracies |
-| `FreeChainsSimplicialModule` | the chains on a simplicial set, with the pushforwards of its faces and degeneracies, are a simplicial module, `simplicial_module(R, free_module_record(R, 𝕌), free_simplicial_module(R, X))` — card |
-| `SimplicialChainsFaceComplex` | on every chain, `simplicial_boundary` is the face boundary of the pushforwards of the faces — card |
+| `FreeChainsSimplicialModule` | the degreewise free modules on the simplices form a simplicial module under the pushforwards of the faces and degeneracies |
+| `SimplicialChainsFaceComplex` | the two boundaries are linear and take each generator to the alternating sum of its faces, so they agree on every chain |
 | `SimplicialHomologyFaceComplex` | `simplicial_homology` is the homology of that face complex, `face_complex(R, free_module_record(R, 𝕌), free_simplicial_module(R, X))` — card |
-| `SimplicialHomotopyChainHomotopy` | a simplicial homotopy `H` from `F` to `G` gives the chain homotopy `Σ_{j ≤ n} (−1)^j` (pushforward of `H(n, j)`) between the pushforwards — card |
+| `SimplicialHomotopyChainHomotopy` | a simplicial homotopy `H` from `F` to `G` gives the chain homotopy `Σ_{j ≤ n} (−1)^j` (pushforward of `H(n, j)`) between the pushforwards |
 | `SimplicialMapsHomotopicChainHomotopic` | homotopic simplicial maps have chain homotopic pushforwards — card |
 | `HomotopyEquivalenceChainHomotopyEquivalence` | a simplicial homotopy equivalence `F` gives a `chain_homotopy_equivalence` of the chains between the pushforwards of `F` and of an inverse — card |
 | `ConstantSimplicialChainsHomology` | the chains on a constant simplicial set, `simplicial_chain_complex(R, constant_simplicial_set(S))`, have boundaries `{0}` in degree 0 and cycles equal to boundaries above — card |

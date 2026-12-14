@@ -836,6 +836,142 @@ var HomCompose = homComposeThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// HomDescends — a map k out of N is linear if it becomes linear upon
+// composition with a surjective linear map p onto N. Lift the vectors
+// along p and apply the laws of p and the composite to their lifts.
+var HomDescends = homDescendsThm{family.Add(registry.ProofEntry{
+	Name: "HomDescends",
+	Key:  "prop_55f77596de710edc",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:ring_ops(A). " +
+			"∀M:module_ops(A, B). " +
+			"∀N:module_ops(A, C). " +
+			"∀L:module_ops(A, D). " +
+			"∀p:(B → C). " +
+			"∀h:(B → D). " +
+			"∀k:(C → D).",
+		Hypotheses: []string{
+			"module_homomorphism(R, M, N, p)",
+			"module_homomorphism(R, M, L, h)",
+			"image(p, M.carrier) = N.carrier",
+			"∀x:B. x ∈ M.carrier ⇒ k(p(x)) = h(x)",
+		},
+		Conclusion: "module_homomorphism(R, N, L, k)",
+	}, func(
+		a *Argument,
+		R *Expr[RingOps[A]],
+		M *Expr[ModuleOps[A, B]],
+		N *Expr[ModuleOps[A, C]],
+		L *Expr[ModuleOps[A, D]],
+		p *Arrow[B, C],
+		h *Arrow[B, D],
+		k *Arrow[C, D],
+		projection, composite, onto, factors Fact,
+	) {
+		preimage := a.Have(
+			"every vector of N has a lift to M",
+			"∀y:C. y ∈ N.carrier ⇒ ∃x:B. x ∈ M.carrier ∧ y = p(x)",
+			By(Normalized, onto, set_basic.InImage))
+		a.Show(
+			"the factor is a homomorphism",
+			Simp(Fwd(ModuleHomomorphismDef)),
+			SplitConjAll(
+				Case(
+					"N is the target of p",
+					By(HomTarget.Read(projection))),
+				Case(
+					"L is the target of h",
+					By(HomTarget.Read(composite))),
+				Case(
+					"a lift shows the factor lands in L",
+					Derive(func(b *Argument) {
+						u := b.FixAs[C]("u")
+						in := b.Assume()
+						x, lift := b.UnpackAs[B](GroupPremises(in, preimage.At(u)), "x")
+						rep := b.Conjuncts(
+							lift,
+							"x lies in M",
+							"x maps to u")
+						b.Show(
+							"h of the lift lies in L",
+							By(Normalized, rep[1], rep[0], factors.At(x), At(HomIn.Read(composite), x)))
+					})),
+				Case(
+					"addition descends from the sum of two lifts",
+					Derive(func(b *Argument) {
+						u, v := b.FixAs[C]("u"), b.FixAs[C]("v")
+						in := b.Assume()
+						members := b.Conjuncts(
+							in,
+							"u lies in N",
+							"v lies in N")
+						x, liftU := b.UnpackAs[B](GroupPremises(members[0], preimage.At(u)), "x")
+						y, liftV := b.UnpackAs[B](GroupPremises(members[1], preimage.At(v)), "y")
+						repU := b.Conjuncts(
+							liftU,
+							"x lies in M",
+							"x maps to u")
+						repV := b.Conjuncts(
+							liftV,
+							"y lies in M",
+							"y maps to v")
+						sum := b.Have(
+							"the sum of the lifts lies in M",
+							"M.add(x, y) ∈ M.carrier",
+							By(
+								repU[0],
+								repV[0],
+								At(group.MulIn.Read(module.AddGroupOn.Read(HomSource.Read(projection))), x, y),
+								module_record.ModuleAdditiveGroupFields))
+						b.Show(
+							"p and h both preserve the sum of the lifts",
+							By(
+								Normalized,
+								repU[1],
+								repU[0],
+								repV[1],
+								repV[0],
+								factors.At(y),
+								sum,
+								factors.At(x),
+								factors.At(b.TermAs[B]("M.add(x, y)")),
+								At(HomAdd.Read(projection), x, y),
+								At(HomAdd.Read(composite), x, y)))
+					})),
+				Case(
+					"scaling descends from the scalar multiple of a lift",
+					Derive(func(b *Argument) {
+						c, u := b.FixAs[A]("c"), b.FixAs[C]("u")
+						in := b.Assume()
+						members := b.Conjuncts(
+							in,
+							"c lies in the ring",
+							"u lies in N")
+						x, lift := b.UnpackAs[B](GroupPremises(members[1], preimage.At(u)), "x")
+						rep := b.Conjuncts(
+							lift,
+							"x lies in M",
+							"x maps to u")
+						scaled := b.Have(
+							"the scaled lift lies in M",
+							"M.smul(c, x) ∈ M.carrier",
+							By(rep[0], in, At(module.SmulIn.Read(HomSource.Read(projection)), c, x)))
+						b.Show(
+							"p and h both preserve the scaled lift",
+							By(
+								Normalized,
+								rep[1],
+								rep[0],
+								in,
+								scaled,
+								factors.At(x),
+								factors.At(b.TermAs[B]("M.smul(c, x)")),
+								At(HomSmul.Read(projection), c, x),
+								At(HomSmul.Read(composite), c, x)))
+					}))))
+	}),
+})}
+
 // ScalingLinearOverSubring — scaling by a scalar c of S is linear over
 // every subring T inside S: M is a module over T, its scalars restricted
 // (module.ModuleRestrictScalars read over S), and scaling by c keeps the

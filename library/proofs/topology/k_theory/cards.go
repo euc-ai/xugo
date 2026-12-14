@@ -10,16 +10,14 @@ import (
 
 var StableEquivalence = stableEquivalenceThm{family.Add(registry.ProofEntry{
 	Name: "StableEquivalence",
-	Key:  "prop_77b18694cbf3832f",
+	Key:  "prop_8884ea87e448529d",
 	Deps: []registry.EntryLike{
 		projection_bundle.IsomorphismEquivalence,
 		projection_bundle.SumIsomorphism,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀T:set(set(A)).",
-		Conclusion: "equivalence_on({v:prod(prod(num, A → num → num → complex), " +
-			"            prod(num, A → num → num → complex)) | " +
-			"        k_virtual_bundle(T, v)}, " +
+		Conclusion: "equivalence_on({v:virtual_bundle(A) | k_virtual_bundle(T, v)}, " +
 			"    k_stable_equivalent(T))",
 	},
 		"Adding the two stabilizing bundles and the middle negative bundle proves "+
@@ -28,11 +26,10 @@ var StableEquivalence = stableEquivalenceThm{family.Add(registry.ProofEntry{
 
 var ClassEquality = classEqualityThm{family.Add(registry.ProofEntry{
 	Name: "ClassEquality",
-	Key:  "prop_c4359d7efbd2584c",
+	Key:  "prop_edd81ed5c24c652e",
 	Deps: []registry.EntryLike{StableEquivalence},
 	Build: family.Card(Statement{
-		Binders: "∀T:set(set(A)). " +
-			"∀u v:prod(prod(num, A → num → num → complex), prod(num, A → num → num → complex)).",
+		Binders:    "∀T:set(set(A)). ∀u v:virtual_bundle(A).",
 		Hypotheses: []string{"is_topology(T)", "k_virtual_bundle(T, u)", "k_virtual_bundle(T, v)"},
 		Conclusion: "k_class(T, u) = k_class(T, v) ⇔ k_stable_equivalent(T, u, v)",
 	}, "The equivalence classes agree exactly for stably equivalent virtual bundles."),
@@ -40,15 +37,14 @@ var ClassEquality = classEqualityThm{family.Add(registry.ProofEntry{
 
 var OperationsDescend = operationsDescendThm{family.Add(registry.ProofEntry{
 	Name: "OperationsDescend",
-	Key:  "prop_3ff62e94bf5696a3",
+	Key:  "prop_43739636b27a5a6b",
 	Deps: []registry.EntryLike{StableEquivalence},
 	Build: family.Card(Statement{
-		Binders: "∀T:set(set(A)). " +
-			"∀u v:prod(prod(num, A → num → num → complex), prod(num, A → num → num → complex)).",
+		Binders:    "∀T:set(set(A)). ∀u v:virtual_bundle(A).",
 		Hypotheses: []string{"is_topology(T)", "k_virtual_bundle(T, u)", "k_virtual_bundle(T, v)"},
 		Conclusion: "k_add(T, k_class(T, u), k_class(T, v)) = k_class(T, k_virtual_add(u, v)) ∧ " +
 			"k_multiply(T, k_class(T, u), k_class(T, v)) = k_class(T, k_virtual_multiply(u, v)) ∧ " +
-			"k_negate(T, k_class(T, u)) = k_class(T, (snd(u), fst(u)))",
+			"k_negate(T, k_class(T, u)) = k_class(T, mk_virtual(u.neg, u.pos))",
 	},
 		"Block sum and tensor product preserve stable equivalence, "+
 			"so each chosen representative has the same output class."),
@@ -56,7 +52,7 @@ var OperationsDescend = operationsDescendThm{family.Add(registry.ProofEntry{
 
 var CommutativeRing = commutativeRingThm{family.Add(registry.ProofEntry{
 	Name: "CommutativeRing",
-	Key:  "prop_2c51e1dc18117eb6",
+	Key:  "prop_5ab2cee4db3a241e",
 	Deps: []registry.EntryLike{
 		OperationsDescend,
 		projection_bundle.SumBundle,
@@ -77,7 +73,7 @@ var CommutativeRing = commutativeRingThm{family.Add(registry.ProofEntry{
 
 var PullbackHomomorphism = pullbackHomomorphismThm{family.Add(registry.ProofEntry{
 	Name: "PullbackHomomorphism",
-	Key:  "prop_4a5dc19b9a588a0c",
+	Key:  "prop_63966b07ac62daf3",
 	Deps: []registry.EntryLike{
 		CommutativeRing,
 		projection_bundle.PullbackBundle,
@@ -94,7 +90,7 @@ var PullbackHomomorphism = pullbackHomomorphismThm{family.Add(registry.ProofEntr
 
 var PullbackComposition = pullbackCompositionThm{family.Add(registry.ProofEntry{
 	Name: "PullbackComposition",
-	Key:  "prop_905cf2dcc6a7a865",
+	Key:  "prop_20082974378ed745",
 	Deps: []registry.EntryLike{PullbackHomomorphism},
 	Build: family.Card(Statement{
 		Binders: "∀T:set(set(A)). " +
@@ -102,7 +98,7 @@ var PullbackComposition = pullbackCompositionThm{family.Add(registry.ProofEntry{
 			"∀U:set(set(C)). " +
 			"∀f:(A → B). " +
 			"∀g:(B → C). " +
-			"∀a:set(prod(prod(num, C → num → num → complex), prod(num, C → num → num → complex))).",
+			"∀a:set(virtual_bundle(C)).",
 		Hypotheses: []string{
 			"is_topology(T)",
 			"is_topology(S)",
@@ -119,13 +115,10 @@ var PullbackComposition = pullbackCompositionThm{family.Add(registry.ProofEntry{
 
 var HomotopyInvariance = homotopyInvarianceThm{family.Add(registry.ProofEntry{
 	Name: "HomotopyInvariance",
-	Key:  "prop_c648d7d2f3649dae",
+	Key:  "prop_e6bf4867982eab68",
 	Deps: []registry.EntryLike{projection_bundle.HomotopicPullbacks},
 	Build: family.Card(Statement{
-		Binders: "∀T:set(set(A)). " +
-			"∀S:set(set(B)). " +
-			"∀f g:(A → B). " +
-			"∀a:set(prod(prod(num, B → num → num → complex), prod(num, B → num → num → complex))).",
+		Binders: "∀T:set(set(A)). ∀S:set(set(B)). ∀f g:(A → B). ∀a:set(virtual_bundle(B)).",
 		Hypotheses: []string{
 			"is_topology(T)",
 			"compact_in(T, ⋃T)",
@@ -141,7 +134,7 @@ var HomotopyInvariance = homotopyInvarianceThm{family.Add(registry.ProofEntry{
 
 var PointNormalization = pointNormalizationThm{family.Add(registry.ProofEntry{
 	Name: "PointNormalization",
-	Key:  "prop_9cf46ed53550e904",
+	Key:  "prop_b8f1542d7ae31f7",
 	Deps: []registry.EntryLike{
 		CommutativeRing,
 		projection_bundle.RankTrace,
@@ -153,10 +146,7 @@ var PointNormalization = pointNormalizationThm{family.Add(registry.ProofEntry{
 	Build: family.Card(Statement{
 		Binders:    "∀T:set(set(A)). ∀x:A.",
 		Hypotheses: []string{"is_topology(T)", "⋃T = {x}"},
-		Conclusion: "ring_isomorphism(k_ring(T), " +
-			"    int_ring, " +
-			"    λa:set(prod(prod(num, A → num → num → complex), prod(num, A → num → num → complex))). " +
-			"        k_rank(a, x))",
+		Conclusion: "ring_isomorphism(k_ring(T), int_ring, λa:set(virtual_bundle(A)). k_rank(a, x))",
 	},
 		"At a point Hermitian projections are classified by their finite rank, their "+
 			"trace (RankTrace); differences of ranks give every integer and detect stable "+

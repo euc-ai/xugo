@@ -187,7 +187,10 @@ browser — the family graph, each theorem's page, a search — drawing a
 page when it is asked for and writing nothing to disk. What a chapter can
 break there is gated in the battery a family's checkpoint runs:
 `TestFamilyGraphAcyclic` holds what the index refuses, a cycle in the
-family graph.
+family graph, and `TestLintPageFormulas` a formula a page cannot
+typeset — in a family's gloss or its README's introduction, which the
+family graph sets, or in a member's description — which leaves the page
+answering with an error.
 
 The protobuf code is the one generated surface that needs a tool
 besides Go. The header of a `*.pb.go` names the `protoc` and

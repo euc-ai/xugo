@@ -530,6 +530,18 @@ func (th spanDecompositionThm) At(n, k Typed[Nat], e Typed[Fun2[Nat, Nat, Real]]
 	return At(th.entry, n, k, e, x)
 }
 
+type subspaceComplementProjectionThm struct{ entry *registry.ProofEntry }
+
+func (th subspaceComplementProjectionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th subspaceComplementProjectionThm) DepName() string { return th.entry.Name }
+
+func (th subspaceComplementProjectionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th subspaceComplementProjectionThm) At(n Typed[Nat], S Typed[Set[Fun[Nat, Real]]]) Fact {
+	return At(th.entry, n, S)
+}
+
 type vecDistDefThm struct{ entry *registry.ProofEntry }
 
 func (th vecDistDefThm) Entry() *registry.ProofEntry { return th.entry }

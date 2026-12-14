@@ -358,15 +358,31 @@ var CocycleGroup = cocycleGroupThm{family.Add(registry.ProofEntry{
 	}),
 })}
 
+// CochainExactAtDef — `cochain_exact_at(X, m)`: the complex X is exact in
+// degree m, every cocycle of degree m a coboundary.
+var CochainExactAtDef = cochainExactAtDefThm{family.Define(registry.DefEntry{
+	Name:  "CochainExactAtDef",
+	Key:   "prop_22249e26652321eb",
+	Const: "cochain_exact_at",
+	Type:  "complex_ops(A, B) → num → bool",
+	Equations: []string{
+		"∀X:complex_ops(A, B). ∀m:num. cochain_exact_at(X, m) ⇔ cocycles(X, m) = coboundaries(X, m)",
+	},
+	Deps: []registry.EntryLike{CocyclesDef, CoboundariesDef},
+	Reading: "The coboundaries lie among the cocycles in a cochain complex " +
+		"(CoboundariesSubsetCocycles), so exactness asks the converse inclusion; it is " +
+		"the cohomology of degree m being the zero class alone (CohomologyTrivialIffExact).",
+})}
+
 // CohomologyTrivialIffExact — the cohomology at n is the zero class alone
 // exactly when every cocycle is a coboundary: the classes are the cosets of
 // the coboundaries in the group of cocycles, and a subgroup has one coset
 // exactly when it is the whole group.
 var CohomologyTrivialIffExact = cohomologyTrivialIffExactThm{family.Add(registry.ProofEntry{
 	Name: "CohomologyTrivialIffExact",
-	Key:  "prop_3369a1f8cf0e3034",
+	Key:  "prop_2ff84328043ded0a",
 	Build: CochainComplex.Law(
-		"∀n:num. (cohomology(Q, n) = {coboundaries(Q, n)} ⇔ cocycles(Q, n) = coboundaries(Q, n))",
+		"∀n:num. (cohomology(Q, n) = {coboundaries(Q, n)} ⇔ cochain_exact_at(Q, n))",
 		func(a *Argument, complexQ CochainComplexFact[on.R], n *Expr[Nat]) {
 			parts := a.Conjuncts(
 				CocycleGroup.Read(complexQ).At(n),
@@ -376,6 +392,7 @@ var CohomologyTrivialIffExact = cohomologyTrivialIffExactThm{family.Add(registry
 			a.Show(
 				"a subgroup has the one coset exactly when it is the whole group",
 				Unfold(CohomologyDef),
+				Unfold(CochainExactAtDef),
 				By(
 					coboundaries,
 					quotient_group.QuotientTrivialIff.Read(cocycleGroup).At(a.TermAs[Set[B]]("coboundaries(Q, n)"))))

@@ -36,12 +36,10 @@ operation and a carrier set. Under a group law they are supplied as
 | `LeftCosetsDef` | `left_cosets(mul, c, N) = quotient_on(c, λx y. y ∈ left_coset(mul, x, N))` |
 | `QuotientGroupDef` | `quotient_group(G, N) = mk_group(set_mul(G.mul), N, set_inv(G.inv), left_cosets(G.mul, G.carrier, N))` |
 | `LeftCosetsImage` | for a carrier subset, its cosets are the image of the carrier under the coset map |
-| `LeftCosetImageEq` | two points of the carrier have the same coset of a subgroup f(S) exactly when the second is the first times some f(z), z ∈ S |
 | `LeftCosetsFinite` | `finite(c) ⇒ finite(left_cosets(mul, c, h))`: a finite set has finitely many left cosets of any set, for any operation |
 | `InLeftCosets` | a coset is the coset of some carrier point |
 | `LeftCosetInLeftCosets` | a carrier point's coset of a carrier subset is a coset |
 | `SubgroupInLeftCosets` | `subgroup(G, N) ⇒ N ∈ left_cosets(G.mul, G.carrier, N)` |
-| `CosetRelationQuotient` | `subgroup(G, N) ∧ (∀p q. p ∈ G.carrier ⇒ (R(p, q) ⇔ q ∈ left_coset(G.mul, p, N))) ⇒ quotient_on(G.carrier, R) = left_cosets(G.mul, G.carrier, N) ∧ equivalence_class(R, G.one) = N` |
 | `ForallInLeftCosets`, `ForallInLeftCosetsPair` | universal statements about cosets read at one or two representatives |
 | `LeftTransversalDef` | `left_transversal(G, h, r)`: r picks in each left coset of h a point of the carrier whose coset it is |
 | `LeftTransversalExists` | a subset of the carrier has a left transversal |
@@ -151,7 +149,6 @@ A homomorphism `f` that carries `N` into `M` carries each coset of `N` into one 
 |---|---|
 | `ImageLeftCosetMul` | if `f` carries a subgroup `N` into a subgroup `K`, then `image(f, uN) K = f(u) K` for source carrier points |
 | `ImageLeftCoset` | `N ⊆ G.carrier ∧ u ∈ G.carrier ⇒ image(f, left_coset(u, N)) = left_coset(f(u), image(f, N))` |
-| `ImageCosetWellDefined` | `subgroup(G, N) ∧ subgroup(H, M) ∧ (∀u. u ∈ N ⇒ f(u) ∈ M) ∧ p ∈ G.carrier ∧ y ∈ left_coset(G.mul, p, N) ⇒ left_coset(H.mul, f(y), M) = left_coset(H.mul, f(p), M)` |
 | `InducedQuotientHom` | `normal_subgroup(G, N) ∧ normal_subgroup(H, M) ∧ (∀u. u ∈ N ⇒ f(u) ∈ M) ⇒ group_homomorphism(quotient_group(G, N), quotient_group(H, M), λX. set_mul(H.mul, image(f, X), M))` |
 
 ## Whole-type views

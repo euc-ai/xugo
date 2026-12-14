@@ -60,6 +60,7 @@ power of the line's, which is √π (real/lebesgue_riemann).
 |---|---|
 | `IntegralCongruence` | `(∀x. vec⟨n⟩(x) ⇒ g(x) = h(x)) ⇒ vec_integral⟨n⟩(g) = vec_integral⟨n⟩(h)` |
 | `IntegralScale` | `vec_integral⟨n⟩(λx. a * g(x)) = a * vec_integral⟨n⟩(g)`, for every g |
+| `CutOffIntegralScale` | `(∀x. h(x) = r * g(x)) ⇒ vec_integral⟨n⟩(λx. COND(S(x), h(x), &0)) = r * vec_integral⟨n⟩(λx. COND(S(x), g(x), &0))`: cut off outside one set, an integrand r times another integrates to r times its integral |
 | `IntegralZero` | `(∀x. vec⟨n⟩(x) ⇒ g(x) = &0) ⇒ vec_integral⟨n⟩(g) = &0` |
 | `SlicesContinuous` | `continuous_map(euclidean_topology(n + 1), real_topology, h) ⇒` x ↦ h(«append»(x, t)) is continuous on ℝⁿ at each t, and t ↦ h(«append»(x, t)) on the line at each n-vector x |
 | `IntegralWeighted` | h continuous with `\|h(x)\| * «weight»(x) ≤ C` on ℝⁿ `⇒ \|vec_integral⟨n⟩(h)\| ≤ C * π ^ n`; continuous h(k) under one such C converging to f at every n-vector `⇒ (λk. vec_integral⟨n⟩(h(k))) ⟶ vec_integral⟨n⟩(f)` |

@@ -260,13 +260,19 @@ var godementTermwiseCochainMap = godementTermwiseCochainMapThm{family.Add(regist
 					"the source differential is supported in degree n plus one",
 					"«source complex».d(n, γ, m) = "+
 						"COND(m = n + 1, «source differential»(n, γ(n)), «source term»(m).zero)",
-					Simp(Fwd(godement_complex.GodementComplexDef), Fwd(chain_complex.ComplexDifferentialDef)),
+					Simp(
+						Fwd(godement_complex.GodementComplexDef),
+						Fwd(cochain_complex.SupportedComplexDef),
+						Fwd(chain_complex.ComplexDifferentialDef)),
 					Basic())
 				targetPack := c.Have(
 					"the target differential is supported in the same degree",
 					"«target complex».d(n, Φ(γ), m) = "+
 						"COND(m = n + 1, «target differential»(n, Φ(γ, n)), «target term»(m).zero)",
-					Simp(Fwd(godement_complex.GodementComplexDef), Fwd(chain_complex.ComplexDifferentialDef)),
+					Simp(
+						Fwd(godement_complex.GodementComplexDef),
+						Fwd(cochain_complex.SupportedComplexDef),
+						Fwd(chain_complex.ComplexDifferentialDef)),
 					Basic())
 				degreeRead := read.At(γ, n)
 				diffRead := read.At(c.TermAs[cochainTreeFamily]("«source complex».d(n, γ)"), m)

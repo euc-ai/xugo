@@ -10,8 +10,19 @@ import (
 	"github.com/euc-ai/xugo/core"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/manifold/smooth_manifold"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
+)
+
+// The typedef phantoms of other chapters this family's statements or
+// its proof files name, aliased from the packages that own them: a
+// phantom is declared beside its type's mint (the vocabulary's
+// decentralization rule, ext/holtype_phantom.go), and every other
+// family reads it from there, so the Go type is ONE type wherever a
+// signature spells it. A proof file of this family names them bare.
+type (
+	ManifoldOps[X TypePhantom] = smooth_manifold.ManifoldOps[X]
 )
 
 type bettiAboveDimensionThm struct{ entry *registry.ProofEntry }
@@ -26,8 +37,8 @@ func (th bettiAboveDimensionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th bettiAboveDimensionThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], k Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜, k)
+func (th bettiAboveDimensionThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], k Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(M, k)
 }
 
 type bettiAboveDimensionReading struct{ fact Fact }
@@ -54,8 +65,8 @@ func (th bettiBasisThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th bettiBasisThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], k Typed[Nat], B Typed[Set[Set[Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜, k, B)
+func (th bettiBasisThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], k Typed[Nat], B Typed[Set[Set[Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]]) Fact {
+	return th.Inst[Type0]().At(M, k, B)
 }
 
 type bettiBasisReading struct{ fact Fact }
@@ -84,8 +95,8 @@ func (th bettiDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th bettiDefThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], k Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜, k)
+func (th bettiDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], k Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(M, k)
 }
 
 type bettiHomogeneousBasisThm struct{ entry *registry.ProofEntry }
@@ -100,8 +111,8 @@ func (th bettiHomogeneousBasisThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th bettiHomogeneousBasisThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], E Typed[Set[Prod[Nat, Set[Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]]], k Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜, E, k)
+func (th bettiHomogeneousBasisThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E Typed[Set[Prod[Nat, Set[Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]]], k Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(M, E, k)
 }
 
 type bettiHomogeneousBasisReading struct{ fact Fact }
@@ -128,8 +139,8 @@ func (th bettiIsomorphicThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th bettiIsomorphicThm) At[Type0, Type1 TypePhantom](n, m Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], S Typed[Set[Set[Type1]]], ℬ Typed[Set[Prod[Set[Type1], Fun2[Type1, Nat, Real]]]], k Typed[Nat]) Fact {
-	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(n, m, T, 𝒜, S, ℬ, k)
+func (th bettiIsomorphicThm) At[Type0, Type1 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[ManifoldOps[Type1]], k Typed[Nat]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, N, k)
 }
 
 type bettiIsomorphicReading struct{ fact Fact }
@@ -140,8 +151,8 @@ func (th bettiIsomorphicThm) Read(instance any) bettiIsomorphicReading {
 	return bettiIsomorphicReading{fact: Read(th.entry, instance)}
 }
 
-func (th bettiIsomorphicReading) At[Type1 TypePhantom](m Typed[Nat], S Typed[Set[Set[Type1]]], ℬ Typed[Set[Prod[Set[Type1], Fun2[Type1, Nat, Real]]]], k Typed[Nat]) Fact {
-	return th.fact.At(m, S, ℬ, k)
+func (th bettiIsomorphicReading) At[Type1 TypePhantom](N Typed[ManifoldOps[Type1]], k Typed[Nat]) Fact {
+	return th.fact.At(N, k)
 }
 
 type compactProductBettiThm struct{ entry *registry.ProofEntry }
@@ -156,8 +167,8 @@ func (th compactProductBettiThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th compactProductBettiThm) At[Type0, Type1 TypePhantom](n, m Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], S Typed[Set[Set[Type1]]], ℬ Typed[Set[Prod[Set[Type1], Fun2[Type1, Nat, Real]]]], k Typed[Nat]) Fact {
-	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(n, m, T, 𝒜, S, ℬ, k)
+func (th compactProductBettiThm) At[Type0, Type1 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[ManifoldOps[Type1]], k Typed[Nat]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, N, k)
 }
 
 type compactProductBettiReading struct{ fact Fact }
@@ -168,8 +179,8 @@ func (th compactProductBettiThm) Read(instance any) compactProductBettiReading {
 	return compactProductBettiReading{fact: Read(th.entry, instance)}
 }
 
-func (th compactProductBettiReading) At[Type1 TypePhantom](m Typed[Nat], S Typed[Set[Set[Type1]]], ℬ Typed[Set[Prod[Set[Type1], Fun2[Type1, Nat, Real]]]], k Typed[Nat]) Fact {
-	return th.fact.At(m, S, ℬ, k)
+func (th compactProductBettiReading) At[Type1 TypePhantom](N Typed[ManifoldOps[Type1]], k Typed[Nat]) Fact {
+	return th.fact.At(N, k)
 }
 
 type compactZeroDimensionBettiThm struct{ entry *registry.ProofEntry }
@@ -184,8 +195,20 @@ func (th compactZeroDimensionBettiThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th compactZeroDimensionBettiThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], k Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(T, 𝒜, k)
+func (th compactZeroDimensionBettiThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], k Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(M, k)
+}
+
+type compactZeroDimensionBettiReading struct{ fact Fact }
+
+func (th compactZeroDimensionBettiReading) AsFact() Fact { return th.fact }
+
+func (th compactZeroDimensionBettiThm) Read(instance any) compactZeroDimensionBettiReading {
+	return compactZeroDimensionBettiReading{fact: Read(th.entry, instance)}
+}
+
+func (th compactZeroDimensionBettiReading) At(k Typed[Nat]) Fact {
+	return th.fact.At(k)
 }
 
 type eulerCohomologyIsomorphicThm struct{ entry *registry.ProofEntry }
@@ -200,8 +223,8 @@ func (th eulerCohomologyIsomorphicThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th eulerCohomologyIsomorphicThm) At[Type0, Type1 TypePhantom](n, m Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], S Typed[Set[Set[Type1]]], ℬ Typed[Set[Prod[Set[Type1], Fun2[Type1, Nat, Real]]]]) Fact {
-	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(n, m, T, 𝒜, S, ℬ)
+func (th eulerCohomologyIsomorphicThm) At[Type0, Type1 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[ManifoldOps[Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, N)
 }
 
 type eulerCohomologyIsomorphicReading struct{ fact Fact }
@@ -212,8 +235,8 @@ func (th eulerCohomologyIsomorphicThm) Read(instance any) eulerCohomologyIsomorp
 	return eulerCohomologyIsomorphicReading{fact: Read(th.entry, instance)}
 }
 
-func (th eulerCohomologyIsomorphicReading) At[Type1 TypePhantom](m Typed[Nat], S Typed[Set[Set[Type1]]], ℬ Typed[Set[Prod[Set[Type1], Fun2[Type1, Nat, Real]]]]) Fact {
-	return th.fact.At(m, S, ℬ)
+func (th eulerCohomologyIsomorphicReading) At[Type1 TypePhantom](N Typed[ManifoldOps[Type1]]) Fact {
+	return th.fact.At(N)
 }
 
 type eulerCompactProductThm struct{ entry *registry.ProofEntry }
@@ -228,8 +251,8 @@ func (th eulerCompactProductThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th eulerCompactProductThm) At[Type0, Type1 TypePhantom](n, m Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], S Typed[Set[Set[Type1]]], ℬ Typed[Set[Prod[Set[Type1], Fun2[Type1, Nat, Real]]]]) Fact {
-	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(n, m, T, 𝒜, S, ℬ)
+func (th eulerCompactProductThm) At[Type0, Type1 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[ManifoldOps[Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, N)
 }
 
 type eulerCompactProductReading struct{ fact Fact }
@@ -240,8 +263,8 @@ func (th eulerCompactProductThm) Read(instance any) eulerCompactProductReading {
 	return eulerCompactProductReading{fact: Read(th.entry, instance)}
 }
 
-func (th eulerCompactProductReading) At[Type1 TypePhantom](m Typed[Nat], S Typed[Set[Set[Type1]]], ℬ Typed[Set[Prod[Set[Type1], Fun2[Type1, Nat, Real]]]]) Fact {
-	return th.fact.At(m, S, ℬ)
+func (th eulerCompactProductReading) At[Type1 TypePhantom](N Typed[ManifoldOps[Type1]]) Fact {
+	return th.fact.At(N)
 }
 
 type eulerConvexOpenThm struct{ entry *registry.ProofEntry }
@@ -282,8 +305,8 @@ func (th eulerDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th eulerDefThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜)
+func (th eulerDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(M)
 }
 
 type eulerDiffeomorphismThm struct{ entry *registry.ProofEntry }
@@ -298,8 +321,8 @@ func (th eulerDiffeomorphismThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th eulerDiffeomorphismThm) At[Type0, Type1 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], S Typed[Set[Set[Type1]]], ℬ Typed[Set[Prod[Set[Type1], Fun2[Type1, Nat, Real]]]], f Typed[Fun[Type0, Type1]]) Fact {
-	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(n, T, 𝒜, S, ℬ, f)
+func (th eulerDiffeomorphismThm) At[Type0, Type1 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[ManifoldOps[Type1]], f Typed[Fun[Type0, Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, N, f)
 }
 
 type eulerDiffeomorphismReading struct{ fact Fact }
@@ -322,8 +345,8 @@ func (th eulerDisjointOpenUnionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th eulerDisjointOpenUnionThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], U, V Typed[Set[Type0]]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜, U, V)
+func (th eulerDisjointOpenUnionThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], U, V Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(M, U, V)
 }
 
 type eulerDisjointOpenUnionReading struct{ fact Fact }
@@ -350,8 +373,8 @@ func (th eulerEmptyThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th eulerEmptyThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜)
+func (th eulerEmptyThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(M)
 }
 
 type eulerEmptyReading struct{ fact Fact }
@@ -374,8 +397,8 @@ func (th eulerFiniteRangeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th eulerFiniteRangeThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], N Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜, N)
+func (th eulerFiniteRangeThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(M, N)
 }
 
 type eulerFiniteRangeReading struct{ fact Fact }
@@ -402,8 +425,8 @@ func (th eulerHomotopyEquivalenceThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th eulerHomotopyEquivalenceThm) At[Type0, Type1 TypePhantom](n, m Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], S Typed[Set[Set[Type1]]], ℬ Typed[Set[Prod[Set[Type1], Fun2[Type1, Nat, Real]]]], f Typed[Fun[Type0, Type1]], g Typed[Fun[Type1, Type0]], J Typed[Set[Fun[Nat, Real]]], H Typed[Fun[Prod[Type0, Fun[Nat, Real]], Type0]], K Typed[Fun[Prod[Type1, Fun[Nat, Real]], Type1]]) Fact {
-	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(n, m, T, 𝒜, S, ℬ, f, g, J, H, K)
+func (th eulerHomotopyEquivalenceThm) At[Type0, Type1 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[ManifoldOps[Type1]], f Typed[Fun[Type0, Type1]], g Typed[Fun[Type1, Type0]], J Typed[Set[Fun[Nat, Real]]], H Typed[Fun[Prod[Type0, Fun[Nat, Real]], Type0]], K Typed[Fun[Prod[Type1, Fun[Nat, Real]], Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, N, f, g, J, H, K)
 }
 
 type eulerHomotopyEquivalenceReading struct{ fact Fact }
@@ -430,8 +453,8 @@ func (th eulerIdentityTraceThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th eulerIdentityTraceThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜)
+func (th eulerIdentityTraceThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(M)
 }
 
 type eulerIdentityTraceReading struct{ fact Fact }
@@ -454,8 +477,8 @@ func (th eulerMayerVietorisThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th eulerMayerVietorisThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], U, V Typed[Set[Type0]]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜, U, V)
+func (th eulerMayerVietorisThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], U, V Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(M, U, V)
 }
 
 type eulerMayerVietorisReading struct{ fact Fact }
@@ -482,6 +505,14 @@ func (th eulerZeroDimensionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th eulerZeroDimensionThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]]) Fact {
-	return th.Inst[Type0]().At(T, 𝒜)
+func (th eulerZeroDimensionThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(M)
+}
+
+type eulerZeroDimensionReading struct{ fact Fact }
+
+func (th eulerZeroDimensionReading) AsFact() Fact { return th.fact }
+
+func (th eulerZeroDimensionThm) Read(instance any) eulerZeroDimensionReading {
+	return eulerZeroDimensionReading{fact: Read(th.entry, instance)}
 }

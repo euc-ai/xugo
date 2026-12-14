@@ -2,8 +2,9 @@
 // based by its simplices, and the real singular cochains of K are the dual,
 // with real coefficients, of that free chain complex. So they form a cochain
 // complex; restricting cochains to the simplices of K is the dual of the
-// inclusion of chains; and pulling back along a map of spaces is the dual of
-// its chain map, a cochain map.
+// inclusion of chains; pulling back along a map of spaces is the dual of
+// its chain map, a cochain map; and maps whose chain maps are chain
+// homotopic pull cohomology back alike.
 //
 // A cochain c and a chain z pair by ⟨c, z⟩, the free lift of c at z, the
 // sum Σ_σ z(σ) c(σ) over the finite support of z. The pairing is linear in
@@ -28,6 +29,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/iterate/real/real_sum"
 	"github.com/euc-ai/xugo/library/proofs/real/real_pow"
 	"github.com/euc-ai/xugo/library/proofs/real/real_ring"
+	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
@@ -62,6 +64,22 @@ var realChainsBased = realChainsBasedThm{family.Add(registry.ProofEntry{
 				"the real chains of K, a chain complex, are a free complex, based by the identity",
 				Unfold(simplicial_chain.SimplicialChainComplexDef),
 				By(chains, free_complex_duality.FreeComplexBased))
+		}),
+})}
+
+// chainMapPushforward — the real chain map of a simplicial map F pushes
+// chains forward along each F(n).
+var chainMapPushforward = chainMapPushforwardThm{family.Add(registry.ProofEntry{
+	Name: "chainMapPushforward",
+	Key:  "prop_164daa518463afaf",
+	Build: family.Theorem(
+		"∀F:(num → ((num → real) → A) → (num → real) → B). "+
+			"    simplicial_chain_map(real_ring.zero, real_ring.one, real_ring.add, real_ring.mul, F) = "+
+			"    (λn:num. free_pushforward(real_ring, F(n)))",
+		func(a *Argument, F *Expr[Fun2[Nat, singularSimplex, Fun[Fun[Nat, Real], B]]]) {
+			a.Show(
+				"both extend F(n) linearly from the generators",
+				By(simplicial_chain.SimplicialChainMapDef, free_module.FreePushforwardDef))
 		}),
 })}
 
@@ -540,14 +558,12 @@ var RestrictionFreeDual = restrictionFreeDualThm{family.Add(registry.ProofEntry{
 
 // PullbackCochain — postcomposition with a map f of spaces carries the
 // singular cochains of L back to those of K as a cochain map, whenever
-// singular_map(f) is a simplicial map from K to L. On generators the chain
-// map of singular_map(f) sends the generator at σ to the generator at its
-// image, f ∘ σ on the standard simplex, so its dual reads a cochain c at
-// that image on the simplices of K and is zero off them: it is the
-// pullback. The chain map of a simplicial map is a chain map between the
-// free complexes, both based by the identity on their simplices, and the
-// dual of a chain map between based complexes is a cochain map between the
-// duals, which are the singular cochains.
+// singular_map(f) is a simplicial map from K to L. The pushforward of chains
+// along f, the chain map of singular_map(f), is a chain map between the free
+// complexes, both based by the identity on their simplices; the dual of a
+// chain map between based complexes is a cochain map between the duals, which
+// are the singular cochains, and the dual of the pushforward is the pullback
+// (PullbackFreeDual).
 var PullbackCochain = pullbackCochainThm{family.Add(registry.ProofEntry{
 	Name: "PullbackCochain",
 	Key:  "prop_241aa9cfd00b19da",
@@ -559,13 +575,6 @@ var PullbackCochain = pullbackCochainThm{family.Add(registry.ProofEntry{
 				"    singular_cochain_complex_of(L), " +
 				"    singular_cochain_complex_of(K), " +
 				"    singular_cochain_pullback_of(K, f))",
-			Abbrev: Abbrev{
-				{Name: "chain map of f", Text: "simplicial_chain_map(real_ring.zero, " +
-					"    real_ring.one, " +
-					"    real_ring.add, " +
-					"    real_ring.mul, " +
-					"    singular_map(f))"},
-			},
 		},
 		func(
 			a *Argument,
@@ -575,79 +584,169 @@ var PullbackCochain = pullbackCochainThm{family.Add(registry.ProofEntry{
 			simplicialMap Fact,
 		) {
 			ring := real_ring.CommRingOn
-			reals := a.TermAs[module_record.RingOps[Real]]("real_ring")
-			sources, targets := a.TermAs[Set[singularSimplex]]("𝕌"), a.TermAs[Set[Fun[Fun[Nat, Real], B]]]("𝕌")
-			basedK := a.Have(
-				"the singular chains of K are a chain complex, based by the identity on its simplices",
-				"based_chain_complex(real_ring, "+
-					"    simplicial_chain_complex(real_ring, K), "+
-					"    K.simplices, "+
-					"    λn:num. λa:(((num → real) → A) → real). a, "+
-					"    λn:num. λa:(((num → real) → A) → real). a)",
-				By(simplicial_set.MapSource.Read(simplicialMap), realChainsBased.At(K)))
-			basedL := a.Have(
-				"and so are those of L",
-				"based_chain_complex(real_ring, "+
-					"    simplicial_chain_complex(real_ring, L), "+
-					"    L.simplices, "+
-					"    λn:num. λa:(((num → real) → B) → real). a, "+
-					"    λn:num. λa:(((num → real) → B) → real). a)",
-				By(simplicial_set.MapTarget.Read(simplicialMap), realChainsBased.At(L)))
+			basedK := a.Simplified(
+				GroupPremises(simplicial_set.MapSource.Read(simplicialMap), realChainsBased.At(K)))
+			basedL := a.Simplified(
+				GroupPremises(simplicial_set.MapTarget.Read(simplicialMap), realChainsBased.At(L)))
+			singularMap := a.TermAs[Fun2[Nat, singularSimplex, Fun[Fun[Nat, Real], B]]]("singular_map(f)")
 			chainMap := a.Have(
-				"the chain map of f carries the singular chains of K to those of L",
+				"the pushforward along f carries the singular chains of K to those of L",
 				"chain_map(real_ring, "+
 					"    simplicial_chain_complex(real_ring, K), "+
 					"    simplicial_chain_complex(real_ring, L), "+
-					"    «chain map of f»)",
+					"    λn:num. free_pushforward(real_ring, singular_map(f, n)))",
 				By(
 					simplicialMap,
-					simplicial_chain.ChainMapOfSimplicialMap.Read(ring).At(
-						K, L, a.TermAs[Fun2[Nat, singularSimplex, Fun[Fun[Nat, Real], B]]]("singular_map(f)"))))
-			freeL := a.Simplified(GroupPremises(ring, free_module.FreeModuleOn.At(reals, targets)))
-			images := a.Have(
-				"the chain map of f takes the generator at σ to the generator at its image",
-				"∀n:num. ∀σ:((num → real) → A). «chain map of f»(n, delta_at(σ)) = delta_at(singular_map(f, n, σ))",
-				Derive(func(b *Argument) {
-					b.FixAs[Nat]("n")
-					σ := b.FixAs[singularSimplex]("σ")
-					b.Show(
-						"it extends σ ↦ the generator at its image linearly, each generator lying in the free module",
-						Simp(Fwd(simplicial_chain.SimplicialChainMapDef)),
-						By(
-							set_basic.InUniv.Inst[Fun[Fun[Nat, Real], B]](),
-							set_basic.InUniv.At(σ),
-							free_module.DeltaAtIn.Read(ring),
-							free_module.FreeLiftDelta.Read(freeL).At(
-								sources,
-								b.TermAs[Fun[singularSimplex, Fun[Fun[Fun[Nat, Real], B], Real]]](
-									"λx:((num → real) → A). delta_at(singular_map(f, n, x))"),
-								σ)))
-				}))
-			pullback := a.Have(
-				"the dual of the chain map of f is the pullback along f",
-				"free_dual_map(real_ring, "+
-					"    regular_module(real_ring), "+
-					"    K.simplices, "+
-					"    λn:num. λa:(((num → real) → A) → real). a, "+
-					"    λn:num. λz:(((num → real) → B) → real). z, "+
-					"    «chain map of f») = "+
-					"singular_cochain_pullback_of(K, f)",
-				Simp(
-					Fwd(free_complex_duality.FreeDualMapDef),
-					Fwd(PullbackOfDef),
-					Fwd(free_module.HomPrecomposeDef),
-					Fwd(images),
-					Fwd(pairingAtGenerator)),
-				Refl())
+					chainMapPushforward.At(singularMap),
+					simplicial_chain.ChainMapOfSimplicialMap.Read(ring).At(K, L, singularMap)))
 			a.Show(
-				"so the pullback is the dual of a chain map between "+
-					"based complexes, a cochain map between the duals",
-				Simp(Fwd(CochainsFreeDual), Rev(pullback)),
+				"so the pullback, the dual of a chain map between "+
+					"based complexes, is a cochain map between the duals",
+				Simp(Fwd(CochainsFreeDual), Rev(PullbackFreeDual)),
 				By(
 					basedL,
 					chainMap,
 					module.RegularModuleOn.Read(ring),
 					free_complex_duality.FreeDualCochainMap.Read(basedK)))
+		}),
+})}
+
+// PullbackFreeDual — the pullback along f is the transpose of the
+// pushforward of chains along f: the pushforward takes the generator at a
+// simplex σ to the generator at its image, so its transpose reads a cochain
+// c at that image on the simplices of K and is zero off them.
+var PullbackFreeDual = pullbackFreeDualThm{family.Add(registry.ProofEntry{
+	Name: "PullbackFreeDual",
+	Key:  "prop_8e27e0a407c65eda",
+	Build: family.Theorem(
+		"∀K:simplicial_ops((num → real) → A). ∀f:(A → B). "+
+			"    free_dual_map(real_ring, "+
+			"        regular_module(real_ring), "+
+			"        K.simplices, "+
+			"        λn:num. λa:(((num → real) → A) → real). a, "+
+			"        λn:num. λz:(((num → real) → B) → real). z, "+
+			"        λn:num. free_pushforward(real_ring, singular_map(f, n))) = "+
+			"    singular_cochain_pullback_of(K, f)",
+		func(a *Argument, K *Expr[SimplicialOps[singularSimplex]], f *Arrow[A, B]) {
+			images := a.Have(
+				"the pushforward takes the generator at σ to the generator at its image",
+				"∀n:num. ∀σ:((num → real) → A). "+
+					"    free_pushforward(real_ring, singular_map(f, n), delta_at(σ)) = "+
+					"    delta_at(singular_map(f, n, σ))",
+				By(free_module.FreePushforwardDelta.Read(real_ring.CommRingOn)))
+			a.Show(
+				"so its transpose pairs a cochain with the generator at the image of each simplex of K",
+				Simp(
+					Fwd(PullbackOfDef),
+					Fwd(free_complex_duality.FreeDualMapDef),
+					Fwd(free_module.HomPrecomposeDef),
+					Fwd(images),
+					Fwd(pairingAtGenerator)),
+				Refl())
+		}),
+})}
+
+// ChainHomotopicPullback — maps f and g whose singular maps are simplicial
+// from K to L pull the cohomology of L back alike when their pushforwards
+// of real chains are chain homotopic. The pushforwards are chain maps, so
+// linear in each degree, and the chains are based by the simplices; the
+// transpose of the chain homotopy is then a cochain homotopy between the
+// transposes of the pushforwards, which are the pullbacks; and
+// cochain-homotopic cochain maps induce the same map on cohomology.
+var ChainHomotopicPullback = chainHomotopicPullbackThm{family.Add(registry.ProofEntry{
+	Name: "ChainHomotopicPullback",
+	Key:  "prop_d7271dbdb9d0ece6",
+	Build: family.Theorem(Statement{
+		Binders: "∀K:simplicial_ops((num → real) → A). " +
+			"∀L:simplicial_ops((num → real) → B). " +
+			"∀f g:(A → B). " +
+			"∀h:(num → (((num → real) → A) → real) → ((num → real) → B) → real). " +
+			"∀k:num. " +
+			"∀s:set(((num → real) → B) → real).",
+		Hypotheses: []string{
+			"simplicial_map(K, L, singular_map(f))",
+			"simplicial_map(K, L, singular_map(g))",
+			"chain_homotopy(real_ring, " +
+				"    simplicial_chain_complex(real_ring, K), " +
+				"    simplicial_chain_complex(real_ring, L), " +
+				"    λn:num. free_pushforward(real_ring, singular_map(f, n)), " +
+				"    λn:num. free_pushforward(real_ring, singular_map(g, n)), " +
+				"    h)",
+			"s ∈ cohomology(singular_cochain_complex_of(L), k)",
+		},
+		Conclusion: "cohomology_map(singular_cochain_complex_of(K), " +
+			"    singular_cochain_pullback_of(K, f), " +
+			"    k, " +
+			"    s) = " +
+			"cohomology_map(singular_cochain_complex_of(K), singular_cochain_pullback_of(K, g), k, s)",
+	},
+		func(
+			a *Argument,
+			K *Expr[SimplicialOps[singularSimplex]],
+			L *Expr[SimplicialOps[Fun[Fun[Nat, Real], B]]],
+			f, g *Arrow[A, B],
+			h *Expr[Fun3[Nat, realChain, Fun[Fun[Nat, Real], B], Real]],
+			k *Expr[Nat],
+			s *Expr[Set[Fun[Fun[Fun[Nat, Real], B], Real]]],
+			simplicialF, simplicialG, homotopy, class Fact,
+		) {
+			ring := real_ring.CommRingOn
+			basedK := a.Simplified(
+				GroupPremises(simplicial_set.MapSource.Read(simplicialF), realChainsBased.At(K)))
+			basedL := a.Simplified(
+				GroupPremises(simplicial_set.MapTarget.Read(simplicialF), realChainsBased.At(L)))
+			chainMapF := a.Have(
+				"the pushforward along f is a chain map from the chains of K to those of L",
+				"chain_map(real_ring, "+
+					"    simplicial_chain_complex(real_ring, K), "+
+					"    simplicial_chain_complex(real_ring, L), "+
+					"    λn:num. free_pushforward(real_ring, singular_map(f, n)))",
+				By(chainMapPushforward, simplicialF, simplicial_chain.ChainMapOfSimplicialMap.Read(ring)))
+			chainMapG := a.Have(
+				"and so is the pushforward along g",
+				"chain_map(real_ring, "+
+					"    simplicial_chain_complex(real_ring, K), "+
+					"    simplicial_chain_complex(real_ring, L), "+
+					"    λn:num. free_pushforward(real_ring, singular_map(g, n)))",
+				By(chainMapPushforward, simplicialG, simplicial_chain.ChainMapOfSimplicialMap.Read(ring)))
+			transposed := a.Have(
+				"the transpose of h is a cochain homotopy between the "+
+					"pullbacks along f and g, the transposes of the two pushforwards",
+				"cochain_homotopy(real_ring, "+
+					"    singular_cochain_complex_of(L), "+
+					"    singular_cochain_complex_of(K), "+
+					"    singular_cochain_pullback_of(K, f), "+
+					"    singular_cochain_pullback_of(K, g), "+
+					"    free_dual_homotopy(real_ring, "+
+					"        regular_module(real_ring), "+
+					"        K.simplices, "+
+					"        λn:num. λa:(((num → real) → A) → real). a, "+
+					"        λn:num. λz:(((num → real) → B) → real). z, "+
+					"        h))",
+				Simp(Fwd(CochainsFreeDual), Rev(PullbackFreeDual)),
+				By(
+					basedL,
+					chainMapF,
+					chainMapG,
+					homotopy,
+					chain_complex.ChainMapHom,
+					module.RegularModuleOn.Read(ring),
+					free_complex_duality.FreeDualHomotopy.Read(basedK)))
+			cochainsL := a.Have(
+				"the cochains of L form a cochain complex",
+				"cochain_complex(real_ring, singular_cochain_complex_of(L))",
+				By(simplicial_set.MapTarget.Read(simplicialF), CochainComplex.At(L)))
+			a.Show(
+				"cochain-homotopic cochain maps induce the same map on cohomology",
+				By(
+					simplicial_set.MapSource.Read(simplicialF),
+					CochainComplex.At(K),
+					class,
+					simplicialF,
+					simplicialG,
+					transposed,
+					PullbackCochain,
+					cochain_complex.HomotopicSameCohomologyMap.Read(cochainsL)))
 		}),
 })}
 
@@ -783,6 +882,45 @@ var CoboundaryPairing = coboundaryPairingThm{family.Add(registry.ProofEntry{
 							y,
 							c))),
 			))
+	}),
+})}
+
+// EdgeCoboundary — the coboundary of a 0-cochain at an edge of K is its value
+// at the face opposite the first vertex minus its value at the face opposite
+// the second: the alternating sum over the two faces of an edge.
+var EdgeCoboundary = edgeCoboundaryThm{family.Add(registry.ProofEntry{
+	Name: "EdgeCoboundary",
+	Key:  "prop_9338ea92be2d6f25",
+	Build: family.Theorem(Statement{
+		Binders: "∀K:simplicial_ops((num → real) → A). " +
+			"∀c:(((num → real) → A) → real). " +
+			"∀σ:((num → real) → A).",
+		Hypotheses: []string{"σ ∈ K.simplices(1)"},
+		Conclusion: "singular_cochain_complex_of(K).d(0, c, σ) = c(K.d(1, 0, σ)) - c(K.d(1, 1, σ))",
+	}, func(
+		a *Argument,
+		K *Expr[SimplicialOps[singularSimplex]],
+		c *Expr[realCochain],
+		σ *Expr[singularSimplex],
+		edge Fact,
+	) {
+		indices := a.Have(
+			"the faces of an edge are indexed by 0 and 1",
+			"{i:num | i ≤ 0 + 1} = {0, 1}",
+			BySets(a.Have(
+				"the indices up to one are zero and one",
+				"∀i:num. i ≤ 0 + 1 ⇔ i = 0 ∨ i = 1",
+				ByArith())))
+		a.Show(
+			"the alternating sum over the two faces",
+			Simp(Fwd(ComplexOfDef)),
+			indices.Rw(),
+			Simp(
+				Fwd(real_sum.Clauses.Inst(TypeBinder.BindA[Nat](), TypeBinder.BindC[Nat]())),
+				Fwd(finite_set.FiniteRules.Inst[Nat]()),
+				Fwd(set_basic.NotInEmpty.Inst[Nat]()),
+				Fwd(set_basic.InSing.Inst[Nat]())),
+			ByArith(edge))
 	}),
 })}
 

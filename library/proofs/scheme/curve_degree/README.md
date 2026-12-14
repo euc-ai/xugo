@@ -49,7 +49,6 @@ there leaves the invertible pairs and P · P⁻¹ is not O.
 |---|---|
 | `CurveDivisorDef` | `curve_divisor(field_ring(L), k, A₀, A₁, A₀₁, D)`: integer multiplicities, nonzero at finitely many pairs and only at regular points |
 | `CurveDivisorDegreeDef` | `curve_divisor_degree(D)`: deg D, the sum of the multiplicities over the support |
-| `CurveDivisorDegreeIntDegree` | the degree of a divisor is the degree `int_degree` of its multiplicities as an integer function |
 | `CurveDivisorPairDef` | `curve_divisor_pair(field_ring(L), A₀, A₁, A₀₁, D)`: O(D), the product of the powers $P^{-D(P)}$ over the support |
 | `DivisorFoldRecursion` | the fold of D's steps over a finite set of pairs starts at O, a new pair applies its step, and every such fold is invertible |
 | `DivisorLatticeInvertible` | O(D) is an invertible pair |
@@ -101,7 +100,6 @@ regular base point E sends a regular point P to the class of O(P − E).
 | `LargeDegreeImageNonneg` | A map keeping nonzero elements nonzero carries an invertible pair of degree at least the genus, with invertible transport, to a pair of nonnegative degree |
 | `ChartAutomorphismAction` | A chart automorphism of a curve over the line acts by transport on the invertible pairs, on their classes and on the classes of degree zero by automorphisms, keeping invertibility and the degree and carrying the class of a pair to the class of its image |
 | `DivisorPairImage` | a chart automorphism carries the pair of a divisor to the pair of the divisor carried along it |
-| `TorsionInPicZero` | A class of pairs whose n-th power is trivial, for n positive, has degree zero |
 | `TrivialClassIffSection` | a pair of degree zero has the class of the structure pair iff a nonzero function lies in both its chart modules |
 | `IntegralInverseOfLargeDegree` | the class of the inverse of an invertible pair of degree at least g holds an integral pair, of the opposite degree |
 | `DegreeZeroIntegralRepresentative` | at a regular point Q, a class of degree zero is the class of the twist of Q^g by J, J⁻¹ · Q^g, for an integral pair J of degree −g |

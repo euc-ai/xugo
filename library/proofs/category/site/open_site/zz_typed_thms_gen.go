@@ -10,6 +10,7 @@ import (
 	"github.com/euc-ai/xugo/core"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/category/category"
 	"github.com/euc-ai/xugo/library/proofs/topology/topological_space"
@@ -24,6 +25,7 @@ import (
 // family reads it from there, so the Go type is ONE type wherever a
 // signature spells it. A proof file of this family names them bare.
 type (
+	ComplexOps[X, Y TypePhantom]     = chain_complex.ComplexOps[X, Y]
 	ModuleOps[X, Y TypePhantom]      = module_record.ModuleOps[X, Y]
 	MorphismTriple[X, Y TypePhantom] = category.MorphismTriple[X, Y]
 	RingOps[X TypePhantom]           = module_record.RingOps[X]
@@ -65,6 +67,34 @@ func (th fineSheafAcyclicThm) Read[S interface {
 
 func (th fineSheafAcyclicReading[Car0]) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], F Typed[Fun[Set[Type1], ModuleOps[Type0, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type1], Bool], Type2, Type2]]) Fact {
 	return th.fact.At(R, F, res)
+}
+
+type inclusionsCoveringThm struct{ entry *registry.ProofEntry }
+
+func (th inclusionsCoveringThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th inclusionsCoveringThm) DepName() string { return th.entry.Name }
+
+func (th inclusionsCoveringThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th inclusionsCoveringThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th inclusionsCoveringThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], W Typed[Set[Type0]], P Typed[Set[Set[Type0]]]) Fact {
+	return th.Inst[Type0]().At(T, W, P)
+}
+
+type inclusionsCoveringReading struct{ fact Fact }
+
+func (th inclusionsCoveringReading) AsFact() Fact { return th.fact }
+
+func (th inclusionsCoveringThm) Read(instance any) inclusionsCoveringReading {
+	return inclusionsCoveringReading{fact: Read(th.entry, instance)}
+}
+
+func (th inclusionsCoveringReading) At[Type0 TypePhantom](P Typed[Set[Set[Type0]]]) Fact {
+	return th.fact.At(P)
 }
 
 type locallyConstantRealSheafThm struct{ entry *registry.ProofEntry }
@@ -145,6 +175,34 @@ func (th locallyConstantSheafDefThm) At[Type0, Type1, Type2 TypePhantom](T Typed
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(T, N, U)
 }
 
+type openCoverInclusionsThm struct{ entry *registry.ProofEntry }
+
+func (th openCoverInclusionsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th openCoverInclusionsThm) DepName() string { return th.entry.Name }
+
+func (th openCoverInclusionsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th openCoverInclusionsThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th openCoverInclusionsThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], U Typed[Set[Type0]], 𝒮 Typed[Set[Set[Type0]]]) Fact {
+	return th.Inst[Type0]().At(T, U, 𝒮)
+}
+
+type openCoverInclusionsReading struct{ fact Fact }
+
+func (th openCoverInclusionsReading) AsFact() Fact { return th.fact }
+
+func (th openCoverInclusionsThm) Read(instance any) openCoverInclusionsReading {
+	return openCoverInclusionsReading{fact: Read(th.entry, instance)}
+}
+
+func (th openCoverInclusionsReading) At[Type0 TypePhantom](𝒮 Typed[Set[Set[Type0]]]) Fact {
+	return th.fact.At(𝒮)
+}
+
 type openCoverOverlapComponentsThm struct{ entry *registry.ProofEntry }
 
 func (th openCoverOverlapComponentsThm) Entry() *registry.ProofEntry { return th.entry }
@@ -170,6 +228,57 @@ func (th openCoverOverlapComponentsThm) Read[S interface {
 	topological_space.IsTopologyStructure | proof.AnyStructure
 }, Car0 on.Carrier](instance proof.Instance[S, Car0]) openCoverOverlapComponentsReading[Car0] {
 	return openCoverOverlapComponentsReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+type openInclusionsDefThm struct{ entry *registry.ProofEntry }
+
+func (th openInclusionsDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th openInclusionsDefThm) DepName() string { return th.entry.Name }
+
+func (th openInclusionsDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th openInclusionsDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th openInclusionsDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th openInclusionsDefThm) At[Type0 TypePhantom](U Typed[Set[Type0]], 𝒮 Typed[Set[Set[Type0]]]) Fact {
+	return th.Inst[Type0]().At(U, 𝒮)
+}
+
+type openLocallyFiniteSectionSumThm struct{ entry *registry.ProofEntry }
+
+func (th openLocallyFiniteSectionSumThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th openLocallyFiniteSectionSumThm) DepName() string { return th.entry.Name }
+
+func (th openLocallyFiniteSectionSumThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th openLocallyFiniteSectionSumThm) Inst(bindB, bindA, bindD, bindE TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindA, bindD, bindE)
+}
+
+func (th openLocallyFiniteSectionSumThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], T Typed[Set[Set[Type1]]], F Typed[Fun[Set[Type1], ModuleOps[Type0, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type1], Bool], Type2, Type2]], W Typed[Set[Type1]], S Typed[Set[Type3]], h Typed[Fun2[Set[Type1], Type3, Type2]]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindE[Type3]()).At(R, T, F, res, W, S, h)
+}
+
+type openLocallyFiniteSectionSumReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th openLocallyFiniteSectionSumReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th openLocallyFiniteSectionSumThm) Read[S interface {
+	proof.StructurePhantom
+	topological_space.IsTopologyStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) openLocallyFiniteSectionSumReading[Car0] {
+	return openLocallyFiniteSectionSumReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th openLocallyFiniteSectionSumReading[Car0]) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], F Typed[Fun[Set[Type1], ModuleOps[Type0, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type1], Bool], Type2, Type2]], W *Member[Set[Type1], Car0], S Typed[Set[Type3]], h Typed[Fun2[Set[Type1], Type3, Type2]]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(R, F, res, W, S, h), W)
 }
 
 type openOverlapTupleDefThm struct{ entry *registry.ProofEntry }
@@ -339,5 +448,114 @@ func (th openSitePartsThm) Inst[Type0 TypePhantom]() Fact {
 }
 
 func (th openSitePartsThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+	return th.Inst[Type0]().At(T)
+}
+
+type openSitePresheafThm struct{ entry *registry.ProofEntry }
+
+func (th openSitePresheafThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th openSitePresheafThm) DepName() string { return th.entry.Name }
+
+func (th openSitePresheafThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th openSitePresheafThm) Inst(bindA, bindD TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindD)
+}
+
+func (th openSitePresheafThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], F Typed[Fun2[Set[Type0], Type1, Bool]], res Typed[Fun2[MorphismTriple[Set[Type0], Bool], Type1, Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindD[Type1]()).At(T, F, res)
+}
+
+type openSitePresheafReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th openSitePresheafReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th openSitePresheafThm) Read[S interface {
+	proof.StructurePhantom
+	topological_space.IsTopologyStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) openSitePresheafReading[Car0] {
+	return openSitePresheafReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th openSitePresheafReading[Car0]) At[Type0, Type1 TypePhantom](F Typed[Fun2[Set[Type0], Type1, Bool]], res Typed[Fun2[MorphismTriple[Set[Type0], Bool], Type1, Type1]]) Fact {
+	return th.fact.At(F, res)
+}
+
+type openSiteResolutionComparisonThm struct{ entry *registry.ProofEntry }
+
+func (th openSiteResolutionComparisonThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th openSiteResolutionComparisonThm) DepName() string { return th.entry.Name }
+
+func (th openSiteResolutionComparisonThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th openSiteResolutionComparisonThm) Inst(bindA, bindD TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindD)
+}
+
+func (th openSiteResolutionComparisonThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], E Typed[Fun[Set[Type0], ComplexOps[Real, Type1]]], r Typed[Fun3[Nat, MorphismTriple[Set[Type0], Bool], Type1, Type1]], ε Typed[Fun2[Set[Type0], Fun[Type0, Real], Type1]], U Typed[Set[Type0]], k Typed[Nat]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindD[Type1]()).At(T, E, r, ε, U, k)
+}
+
+type openSiteResolutionComparisonReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th openSiteResolutionComparisonReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th openSiteResolutionComparisonThm) Read[S interface {
+	proof.StructurePhantom
+	topological_space.IsTopologyStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) openSiteResolutionComparisonReading[Car0] {
+	return openSiteResolutionComparisonReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th openSiteResolutionComparisonReading[Car0]) At[Type0, Type1 TypePhantom](E Typed[Fun[Set[Type0], ComplexOps[Real, Type1]]], r Typed[Fun3[Nat, MorphismTriple[Set[Type0], Bool], Type1, Type1]], ε Typed[Fun2[Set[Type0], Fun[Type0, Real], Type1]], U *Member[Set[Type0], Car0], k Typed[Nat]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(E, r, ε, U, k), U)
+}
+
+type openSiteSheafThm struct{ entry *registry.ProofEntry }
+
+func (th openSiteSheafThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th openSiteSheafThm) DepName() string { return th.entry.Name }
+
+func (th openSiteSheafThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th openSiteSheafThm) Inst(bindA, bindD TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindD)
+}
+
+func (th openSiteSheafThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], F Typed[Fun2[Set[Type0], Type1, Bool]], res Typed[Fun2[MorphismTriple[Set[Type0], Bool], Type1, Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindD[Type1]()).At(T, F, res)
+}
+
+type openSiteSheafReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th openSiteSheafReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th openSiteSheafThm) Read[S interface {
+	proof.StructurePhantom
+	topological_space.IsTopologyStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) openSiteSheafReading[Car0] {
+	return openSiteSheafReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th openSiteSheafReading[Car0]) At[Type0, Type1 TypePhantom](F Typed[Fun2[Set[Type0], Type1, Bool]], res Typed[Fun2[MorphismTriple[Set[Type0], Bool], Type1, Type1]]) Fact {
+	return th.fact.At(F, res)
+}
+
+type openTopologyCoverageThm struct{ entry *registry.ProofEntry }
+
+func (th openTopologyCoverageThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th openTopologyCoverageThm) DepName() string { return th.entry.Name }
+
+func (th openTopologyCoverageThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th openTopologyCoverageThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th openTopologyCoverageThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }

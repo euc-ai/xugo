@@ -705,7 +705,7 @@ var AffinePieceLayerClasses = affinePieceLayerClassesThm{family.Add(registry.Pro
 			"∀d:num.",
 		Hypotheses: []string{
 			"smooth_projective_equation_curve(M, k, n, E)",
-			"x ∈ projective_equation_points(field_ring(M), k, M.carrier, n, E)",
+			"x ∈ «equationPoints»",
 			"j ≤ n",
 			"x(j) ≠ M.zero",
 			"ring_ideal(restrict_ring(field_ring(M), «piece»), H)",
@@ -716,8 +716,8 @@ var AffinePieceLayerClasses = affinePieceLayerClassesThm{family.Add(registry.Pro
 		Conclusion: "submodule(«hilbertCoefficients», «quotient», «classes»(r + d)) ∧ " +
 			"finite_dimensional(«hilbertCoefficients», restrict_module(«quotient», «classes»(r + d))) ∧ " +
 			"module_dim(«hilbertCoefficients», restrict_module(«quotient», «classes»(r + d))) + " +
-			"projective_hilbert_function(field_ring(M), k, n, E, d) ≤ " +
-			"projective_hilbert_function(field_ring(M), k, n, E, r + d)",
+			"«hilbert»(d) ≤ " +
+			"«hilbert»(r + d)",
 		Abbrev: Abbrev{
 			{Name: "forms", Text: "λd:num. " +
 				"    {P:(num → num) → A | homogeneous_polynomial(«hilbertCoefficients», n, d, P)}"},
@@ -1023,8 +1023,8 @@ var AffinePieceLayerClasses = affinePieceLayerClassesThm{family.Add(registry.Pro
 		codimension := a.Have(
 			"so the kernel has codimension at most h(r + d) − h(d)",
 			"module_dim(«hilbertCoefficients», quotient_module(«formSpace»(r + d), «kernel»)) + "+
-				"projective_hilbert_function(field_ring(M), k, n, E, d) ≤ "+
-				"projective_hilbert_function(field_ring(M), k, n, E, r + d)",
+				"«hilbert»(d) ≤ "+
+				"«hilbert»(r + d)",
 			By(
 				subK,
 				prime,
@@ -1112,7 +1112,7 @@ var AffinePieceQuotientsFinite = affinePieceQuotientsFiniteThm{family.Add(regist
 			"∀H:set(A).",
 		Hypotheses: []string{
 			"smooth_projective_equation_curve(M, k, n, E)",
-			"x ∈ projective_equation_points(field_ring(M), k, M.carrier, n, E)",
+			"x ∈ «equationPoints»",
 			"j ≤ n",
 			"x(j) ≠ M.zero",
 			"ring_ideal(restrict_ring(field_ring(M), «piece»), H)",
@@ -1207,8 +1207,8 @@ var AffinePieceQuotientsFinite = affinePieceQuotientsFiniteThm{family.Add(regist
 				"    submodule(«hilbertCoefficients», «quotient», «classes»(r + d)) ∧ "+
 				"    finite_dimensional(«hilbertCoefficients», restrict_module(«quotient», «classes»(r + d))) ∧ "+
 				"    module_dim(«hilbertCoefficients», restrict_module(«quotient», «classes»(r + d))) + "+
-				"    projective_hilbert_function(field_ring(M), k, n, E, d) ≤ "+
-				"    projective_hilbert_function(field_ring(M), k, n, E, r + d)",
+				"    «hilbert»(d) ≤ "+
+				"    «hilbert»(r + d)",
 			a.ForEach(func(d *Expr[Nat]) Action {
 				return By(
 					curve,
@@ -1370,7 +1370,7 @@ var AffinePieceGradientRank = affinePieceGradientRankThm{family.Add(registry.Pro
 			"∀φ:(A → A).",
 		Hypotheses: []string{
 			"smooth_projective_equation_curve(M, k, n, E)",
-			"x ∈ projective_equation_points(field_ring(M), k, M.carrier, n, E)",
+			"x ∈ «equationPoints»",
 			"j ≤ n",
 			"x(j) ≠ M.zero",
 			"φ ∈ algebra_points(restrict_ring(field_ring(M), «piece»), field_ring(M), k, λa:A. a)",
@@ -1635,10 +1635,7 @@ var AffinePieceGradientRank = affinePieceGradientRankThm{family.Add(registry.Pro
 		// Scaled by some nonzero c, a is a point b of the curve.
 		scale, scaling := a.ObtainAs[A](
 			"some nonzero c in M scales the point onto the curve over M",
-			"∃c:A. "+
-				"    c ∈ M.carrier ∧ "+
-				"    c ≠ M.zero ∧ "+
-				"    (λi:num. «φPoint»(i) * c) ∈ projective_equation_points(field_ring(M), k, M.carrier, n, E)",
+			"∃c:A. c ∈ M.carrier ∧ c ≠ M.zero ∧ (λi:num. «φPoint»(i) * c) ∈ «equationPoints»",
 			By(
 				subfieldk,
 				field.CarrierSubfield.Read(M),
@@ -2103,7 +2100,7 @@ var AffinePieceCotangentLine = affinePieceCotangentLineThm{family.Add(registry.P
 			"∀φ:(A → A).",
 		Hypotheses: []string{
 			"smooth_projective_equation_curve(M, k, n, E)",
-			"x ∈ projective_equation_points(field_ring(M), k, M.carrier, n, E)",
+			"x ∈ «equationPoints»",
 			"j ≤ n",
 			"x(j) ≠ M.zero",
 			"m ≠ {M.zero}",
@@ -2227,7 +2224,7 @@ var AffinePieceMaximalLocallyPrincipal = affinePieceMaximalLocallyPrincipalThm{f
 		Hypotheses: []string{
 			"algebraically_closed_field(M)",
 			"smooth_projective_equation_curve(M, k, n, E)",
-			"x ∈ projective_equation_points(field_ring(M), k, M.carrier, n, E)",
+			"x ∈ «equationPoints»",
 			"j ≤ n",
 			"x(j) ≠ M.zero",
 			"maximal_ideal(restrict_ring(field_ring(M), «piece»), m)",
@@ -2541,7 +2538,7 @@ var AffinePiecesIntegrallyClosed = affinePiecesIntegrallyClosedThm{family.Add(re
 			By(subfieldK, field.SubfieldSubset))
 		pointM := a.Have(
 			"so x is a point of the curve over M, K lying in M",
-			"x ∈ projective_equation_points(field_ring(M), k, M.carrier, n, E)",
+			"x ∈ «equationPoints»",
 			BySets(
 				point,
 				KInM,

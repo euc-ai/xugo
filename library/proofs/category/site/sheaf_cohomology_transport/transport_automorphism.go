@@ -989,10 +989,6 @@ var godementAutomorphismTransportIdentity = godementAutomorphismTransportIdentit
 			},
 			By(kernel))
 		zero := b.Ctx().Nat(0)
-		first := b.Have(
-			"the successor of zero is one",
-			"0+1=1",
-			ByArith())
 		sourceMap := []Fact{b.Simplified(maps[0], Fwd(fixed)), b.Simplified(maps[1], Fwd(fixed))}
 		cycleMaps := b.Simplified(cochains, Fwd(fixed))
 		termMaps := b.Simplified(middle, Fwd(fixed))
@@ -1134,42 +1130,53 @@ var godementAutomorphismTransportIdentity = godementAutomorphismTransportIdentit
 			By(
 				b.Simplified(h[9], Fwd(sheaf_cohomology.SheafCohomologyDef)),
 				cochain_complex.CohomologyClassCarrier.At(QF, n)))
-		transports := b.Have(
-			"the transports of the kernels and of the terms are cochain maps",
-			"∀k:num. cochain_map(R,«QZ»(k),«QZ»(k),«T»(k)) ∧ cochain_map(R,«QG»(k),«QG»(k),«V»(k))",
-			By(cycleMaps, termMaps))
-		shifted := b.Simplified(GroupPremises(
-			tower[0],
-			tower[1],
-			tower[2],
-			sourceMap[0],
-			transports,
-			include,
-			project,
-			unitSquare,
-			b.Simplified(project.At(zero), Fwd(first)),
-			sourceZero,
-			cycleZero,
-			class,
-			At(
-				cohomology_long_exact.CohomologyTowerIdentity,
-				R,
-				b.Term("«QF»"),
-				b.Term("«QZ»"),
-				b.Term("«QG»"),
-				b.Term("«towerInclusion»"),
-				b.Term("«towerProjection»"),
-				b.Term("«towerUnit»"),
-				b.Term("«towerProjection»(0)"),
-				b.Term("«S»"),
-				b.Term("«T»"),
-				b.Term("«V»"),
-				n,
-				κ)))
+		type towerCochain = Fun[Nat, towerTreeClass]
+		towerMap := b.Have(
+			"the coefficient transports give an endomorphism of the Godement tower over U",
+			"cochain_tower_map(R, "+
+				"    «QF», "+
+				"    «QZ», "+
+				"    «QG», "+
+				"    «towerInclusion», "+
+				"    «towerProjection», "+
+				"    «towerUnit», "+
+				"    «QF», "+
+				"    «QZ», "+
+				"    «QG», "+
+				"    «towerInclusion», "+
+				"    «towerProjection», "+
+				"    «towerUnit», "+
+				"    «S», "+
+				"    «T», "+
+				"    «V»)",
+			Simp(Fwd(cohomology_long_exact.CochainTowerMapDef)),
+			By(sourceMap[0], cycleMaps, termMaps, include, project, unitSquare))
+		exactTerms := b.Have(
+			"each complex of terms is exact in every positive degree",
+			"∀k m:num. cochain_exact_at(«QG»(k), m + 1)",
+			By(tower[2], cochain_complex.CochainExactAtDef))
 		b.Show(
 			"by dimension shifting along the tower the transport fixes κ",
 			Simp(Fwd(fixed)),
-			By(shifted))
-
+			By(
+				tower[0],
+				tower[1],
+				exactTerms,
+				towerMap,
+				sourceZero,
+				cycleZero,
+				class,
+				cohomology_long_exact.CohomologyTowerIdentity.At(
+					R,
+					QF,
+					b.TermAs[Fun[Nat, chain_complex.ComplexOps[B, towerCochain]]]("«QZ»"),
+					b.TermAs[Fun[Nat, chain_complex.ComplexOps[B, towerCochain]]]("«QG»"),
+					b.TermAs[Fun3[Nat, Nat, towerCochain, towerCochain]]("«towerInclusion»"),
+					b.TermAs[Fun3[Nat, Nat, towerCochain, towerCochain]]("«towerProjection»"),
+					b.TermAs[Fun2[Nat, cochainTreeFamily, towerCochain]]("«towerUnit»"),
+					b.TermAs[Fun2[Nat, cochainTreeFamily, cochainTreeFamily]]("«S»"),
+					b.TermAs[Fun3[Nat, Nat, towerCochain, towerCochain]]("«T»"),
+					b.TermAs[Fun3[Nat, Nat, towerCochain, towerCochain]]("«V»"),
+					n, κ)))
 	}),
 })}

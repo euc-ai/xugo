@@ -243,17 +243,20 @@ var RationalUnitsCechExact = rationalUnitsCechExactThm{family.Add(registry.Proof
 			"so the Čech complex of S of the units read through the generic fibre is exact in degree n",
 			"cocycles(«curveCech»(S), n) = coboundaries(«curveCech»(S), n)",
 			By(
-				fieldComplex,
-				curveComplex,
-				comparison,
 				fieldExact,
-				At(
-					cochain_complex.IsomorphicCohomologyExact,
-					intRing,
-					a.TermAs[chain_complex.ComplexOps[Int, Fun[fieldOverlap, A]]](
-						"«fieldCech»(image(«generic».map, S))"),
-					a.TermAs[chain_complex.ComplexOps[Int, Fun[chartOverlap, A]]]("«curveCech»(S)"),
-					n)))
+				a.Unfolded(
+					GroupPremises(
+						fieldComplex,
+						curveComplex,
+						comparison,
+						At(
+							cochain_complex.IsomorphicCohomologyExact,
+							intRing,
+							a.TermAs[chain_complex.ComplexOps[Int, Fun[fieldOverlap, A]]](
+								"«fieldCech»(image(«generic».map, S))"),
+							a.TermAs[chain_complex.ComplexOps[Int, Fun[chartOverlap, A]]]("«curveCech»(S)"),
+							n)),
+					cochain_complex.CochainExactAtDef)))
 		a.Show(
 			"and so is that of the rational units, which the identity identifies with them",
 			By(

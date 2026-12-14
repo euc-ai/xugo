@@ -70,11 +70,10 @@ var godementIsomorphicGermFamiliesCechAcyclic = godementIsomorphicGermFamiliesCe
 			"the germ families are a module presheaf",
 			"module_site_presheaf(R, C, «fam», «famRes»)",
 			By(
-				cover,
+				site.CoverageCategory.Read(cover),
 				h[1],
 				h[2],
-				At(GodementAcyclic, R, C, J, X, P, a, F, res),
-				site.ModuleSheafPresheaf.At(R, C, J, Fam, famRes)))
+				godement_germ_families.GodementFamiliesPresheaf.At(R, C, J, X, P, a, F, res)))
 		iso := b.Have(
 			"the comparison is a natural isomorphism onto the germ families",
 			"site_sheaf_isomorphism(R, C, G, rest, «fam», «famRes», φ)",

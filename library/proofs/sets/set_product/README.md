@@ -65,7 +65,6 @@ image of t under h.
 | `ImageFstCross` | `¬(t = ∅) ⇒ image(fst, set_cross(s, t)) = s` |
 | `ImageSndCross` | `¬(s = ∅) ⇒ image(snd, set_cross(s, t)) = t` |
 | `CrossSwap` | `set_cross(s, t)` is the image of `set_cross(t, s)` under the swap of coordinates |
-| `ImageRelatedPairs` | Maps f and g carrying S and T onto themselves, and preserving and reflecting a relation R between them, carry the pairs of S × T related by R onto themselves, acting on each coordinate |
 | `ImageCrossPairwise` | the values m(x, h(y)) at the pairs of s × t are the values m(x, z) with x in s and z in the image of t under h |
 
 The size of a product is the size chapters' to state, each at

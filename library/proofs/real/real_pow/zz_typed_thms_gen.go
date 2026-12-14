@@ -133,6 +133,18 @@ func (th negOnePowAlternatingSignThm) At(n Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
+type negOnePowMulSelfThm struct{ entry *registry.ProofEntry }
+
+func (th negOnePowMulSelfThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th negOnePowMulSelfThm) DepName() string { return th.entry.Name }
+
+func (th negOnePowMulSelfThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th negOnePowMulSelfThm) At(n Typed[Nat]) Fact {
+	return At(th.entry, n)
+}
+
 type ofNumPowThm struct{ entry *registry.ProofEntry }
 
 func (th ofNumPowThm) Entry() *registry.ProofEntry { return th.entry }

@@ -470,6 +470,37 @@ func (th productFiniteSupportDenseThm) At[Type0, Type1 TypePhantom](J Typed[Set[
 	return th.Inst(TypeBinder.BindI[Type0](), TypeBinder.BindA[Type1]()).At(J, z, T)
 }
 
+type productHomeomorphismThm struct{ entry *registry.ProofEntry }
+
+func (th productHomeomorphismThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th productHomeomorphismThm) DepName() string { return th.entry.Name }
+
+func (th productHomeomorphismThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th productHomeomorphismThm) Inst(bindA, bindB, bindC, bindD TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC, bindD)
+}
+
+func (th productHomeomorphismThm) At[Type0, Type1, Type2, Type3 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], U Typed[Set[Set[Type2]]], V Typed[Set[Set[Type3]]], f Typed[Fun[Type0, Type2]], g Typed[Fun[Type1, Type3]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2](), TypeBinder.BindD[Type3]()).At(T, S, U, V, f, g)
+}
+
+type productHomeomorphismReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th productHomeomorphismReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th productHomeomorphismThm) Read[S interface {
+	proof.StructurePhantom
+	continuous.HomeomorphicMapStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) productHomeomorphismReading[Car0, Car1] {
+	return productHomeomorphismReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}
+
+func (th productHomeomorphismReading[Car0, Car1]) At[Type1, Type3 TypePhantom](S Typed[Set[Set[Type1]]], V Typed[Set[Set[Type3]]], g Typed[Fun[Type1, Type3]]) Fact {
+	return th.fact.At(S, V, g)
+}
+
 type productInducedGeneratedThm struct{ entry *registry.ProofEntry }
 
 func (th productInducedGeneratedThm) Entry() *registry.ProofEntry { return th.entry }
@@ -751,6 +782,22 @@ func (th sndContinuousThm) Inst(bindA, bindB TypeBinding) Fact {
 
 func (th sndContinuousThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, S)
+}
+
+type subtopologyRectangleThm struct{ entry *registry.ProofEntry }
+
+func (th subtopologyRectangleThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th subtopologyRectangleThm) DepName() string { return th.entry.Name }
+
+func (th subtopologyRectangleThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th subtopologyRectangleThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th subtopologyRectangleThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], u Typed[Set[Type0]], v Typed[Set[Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, S, u, v)
 }
 
 type tubeLemmaThm struct{ entry *registry.ProofEntry }

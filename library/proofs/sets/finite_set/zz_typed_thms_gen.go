@@ -728,6 +728,22 @@ func (th finiteOrCofiniteAndReading) At[Type0 TypePhantom](q Typed[Set[Type0]]) 
 	return th.fact.At(q)
 }
 
+type finiteOrCofiniteComplementThm struct{ entry *registry.ProofEntry }
+
+func (th finiteOrCofiniteComplementThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th finiteOrCofiniteComplementThm) DepName() string { return th.entry.Name }
+
+func (th finiteOrCofiniteComplementThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th finiteOrCofiniteComplementThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th finiteOrCofiniteComplementThm) At[Type0 TypePhantom](T, p Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(T, p)
+}
+
 type finiteOrCofiniteCongruenceThm struct{ entry *registry.ProofEntry }
 
 func (th finiteOrCofiniteCongruenceThm) Entry() *registry.ProofEntry { return th.entry }

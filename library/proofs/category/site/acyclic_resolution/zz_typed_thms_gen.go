@@ -119,6 +119,149 @@ func (th acyclicResolutionComparisonNaturalityReading) At[Type0, Type1, Type2, T
 	return WithMembers(th.fact.At(R, X, P, a, F, res, E, r, ε, U, k, c), U)
 }
 
+type acyclicResolutionVanishingThm struct{ entry *registry.ProofEntry }
+
+func (th acyclicResolutionVanishingThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th acyclicResolutionVanishingThm) DepName() string { return th.entry.Name }
+
+func (th acyclicResolutionVanishingThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th acyclicResolutionVanishingThm) Inst(bindB, bindA, bindM, bindI, bindZ, bindD, bindE, bindH TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD, bindE, bindH)
+}
+
+func (th acyclicResolutionVanishingThm) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6, Type7 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], K Typed[Fun[Type1, ModuleOps[Type0, Type6]]], resK Typed[Fun2[Type2, Type6, Type6]], Q Typed[Fun[Type1, ModuleOps[Type0, Type7]]], resQ Typed[Fun2[Type2, Type7, Type7]], i Typed[Fun2[Type1, Type5, Type6]], p Typed[Fun2[Type1, Type6, Type7]], U Typed[Type1], n Typed[Nat]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5](), TypeBinder.BindE[Type6](), TypeBinder.BindH[Type7]()).At(R, C, J, X, P, a, F, res, K, resK, Q, resQ, i, p, U, n)
+}
+
+type acyclicResolutionVanishingReading struct{ fact Fact }
+
+func (th acyclicResolutionVanishingReading) AsFact() Fact { return th.fact }
+
+func (th acyclicResolutionVanishingThm) Read(instance any) acyclicResolutionVanishingReading {
+	return acyclicResolutionVanishingReading{fact: Read(th.entry, instance)}
+}
+
+func (th acyclicResolutionVanishingReading) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6, Type7 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], K Typed[Fun[Type1, ModuleOps[Type0, Type6]]], resK Typed[Fun2[Type2, Type6, Type6]], Q Typed[Fun[Type1, ModuleOps[Type0, Type7]]], resQ Typed[Fun2[Type2, Type7, Type7]], i Typed[Fun2[Type1, Type5, Type6]], p Typed[Fun2[Type1, Type6, Type7]], U *Member[Type1, on.Any], n Typed[Nat]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(R, X, P, a, F, res, K, resK, Q, resQ, i, p, U, n), U)
+}
+
+type resolutionComparisonPositiveValueThm struct{ entry *registry.ProofEntry }
+
+func (th resolutionComparisonPositiveValueThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th resolutionComparisonPositiveValueThm) DepName() string { return th.entry.Name }
+
+func (th resolutionComparisonPositiveValueThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th resolutionComparisonPositiveValueThm) Inst(bindB, bindA, bindM, bindI, bindZ, bindD, bindH TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD, bindH)
+}
+
+func (th resolutionComparisonPositiveValueThm) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], E Typed[Fun[Type1, ComplexOps[Type0, Type6]]], r Typed[Fun3[Nat, Type2, Type6, Type6]], ε Typed[Fun2[Type1, Type5, Type6]], U Typed[Type1], n Typed[Nat], c Typed[Set[Type6]], u Typed[Type6]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5](), TypeBinder.BindH[Type6]()).At(R, C, J, X, P, a, F, res, E, r, ε, U, n, c, u)
+}
+
+type resolutionComparisonPositiveValueReading struct{ fact Fact }
+
+func (th resolutionComparisonPositiveValueReading) AsFact() Fact { return th.fact }
+
+func (th resolutionComparisonPositiveValueThm) Read(instance any) resolutionComparisonPositiveValueReading {
+	return resolutionComparisonPositiveValueReading{fact: Read(th.entry, instance)}
+}
+
+func (th resolutionComparisonPositiveValueReading) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], E Typed[Fun[Type1, ComplexOps[Type0, Type6]]], r Typed[Fun3[Nat, Type2, Type6, Type6]], ε Typed[Fun2[Type1, Type5, Type6]], U *Member[Type1, on.Any], n Typed[Nat], c Typed[Set[Type6]], u Typed[Type6]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(R, X, P, a, F, res, E, r, ε, U, n, c, u), U)
+}
+
+type resolutionComparisonZeroValueThm struct{ entry *registry.ProofEntry }
+
+func (th resolutionComparisonZeroValueThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th resolutionComparisonZeroValueThm) DepName() string { return th.entry.Name }
+
+func (th resolutionComparisonZeroValueThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th resolutionComparisonZeroValueThm) Inst(bindB, bindA, bindM, bindI, bindZ, bindD, bindH TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD, bindH)
+}
+
+func (th resolutionComparisonZeroValueThm) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], E Typed[Fun[Type1, ComplexOps[Type0, Type6]]], r Typed[Fun3[Nat, Type2, Type6, Type6]], ε Typed[Fun2[Type1, Type5, Type6]], U Typed[Type1], c Typed[Set[Type6]], s Typed[Type5]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5](), TypeBinder.BindH[Type6]()).At(R, C, J, X, P, a, F, res, E, r, ε, U, c, s)
+}
+
+type resolutionComparisonZeroValueReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th resolutionComparisonZeroValueReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th resolutionComparisonZeroValueThm) Read[S interface {
+	proof.StructurePhantom
+	site.SiteResolutionDefStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) resolutionComparisonZeroValueReading[Car0] {
+	return resolutionComparisonZeroValueReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th resolutionComparisonZeroValueReading[Car0]) At[Type1, Type2, Type3, Type4, Type5, Type6 TypePhantom](X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], U *Member[Type1, on.Any], c Typed[Set[Type6]], s Typed[Type5]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(X, P, a, U, c, s), U)
+}
+
+type resolutionGodementRowsThm struct{ entry *registry.ProofEntry }
+
+func (th resolutionGodementRowsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th resolutionGodementRowsThm) DepName() string { return th.entry.Name }
+
+func (th resolutionGodementRowsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th resolutionGodementRowsThm) Inst(bindB, bindA, bindM, bindI, bindZ, bindD, bindH TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD, bindH)
+}
+
+func (th resolutionGodementRowsThm) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], E Typed[Fun[Type1, ComplexOps[Type0, Type6]]], r Typed[Fun3[Nat, Type2, Type6, Type6]], ε Typed[Fun2[Type1, Type5, Type6]], U Typed[Type1]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5](), TypeBinder.BindH[Type6]()).At(R, C, J, X, P, a, F, res, E, r, ε, U)
+}
+
+type resolutionGodementRowsReading struct{ fact Fact }
+
+func (th resolutionGodementRowsReading) AsFact() Fact { return th.fact }
+
+func (th resolutionGodementRowsThm) Read(instance any) resolutionGodementRowsReading {
+	return resolutionGodementRowsReading{fact: Read(th.entry, instance)}
+}
+
+func (th resolutionGodementRowsReading) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], E Typed[Fun[Type1, ComplexOps[Type0, Type6]]], r Typed[Fun3[Nat, Type2, Type6, Type6]], ε Typed[Fun2[Type1, Type5, Type6]], U *Member[Type1, on.Any]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(R, X, P, a, F, res, E, r, ε, U), U)
+}
+
+type resolutionKernelRowsThm struct{ entry *registry.ProofEntry }
+
+func (th resolutionKernelRowsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th resolutionKernelRowsThm) DepName() string { return th.entry.Name }
+
+func (th resolutionKernelRowsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th resolutionKernelRowsThm) Inst(bindB, bindA, bindM, bindD, bindH TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindA, bindM, bindD, bindH)
+}
+
+func (th resolutionKernelRowsThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], F Typed[Fun[Type1, ModuleOps[Type0, Type3]]], res Typed[Fun2[Type2, Type3, Type3]], E Typed[Fun[Type1, ComplexOps[Type0, Type4]]], r Typed[Fun3[Nat, Type2, Type4, Type4]], ε Typed[Fun2[Type1, Type3, Type4]]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindD[Type3](), TypeBinder.BindH[Type4]()).At(R, C, J, F, res, E, r, ε)
+}
+
+type resolutionKernelRowsReading struct{ fact Fact }
+
+func (th resolutionKernelRowsReading) AsFact() Fact { return th.fact }
+
+func (th resolutionKernelRowsThm) Read(instance any) resolutionKernelRowsReading {
+	return resolutionKernelRowsReading{fact: Read(th.entry, instance)}
+}
+
+func (th resolutionKernelRowsReading) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R Typed[RingOps[Type0]], F Typed[Fun[Type1, ModuleOps[Type0, Type3]]], res Typed[Fun2[Type2, Type3, Type3]], E Typed[Fun[Type1, ComplexOps[Type0, Type4]]], r Typed[Fun3[Nat, Type2, Type4, Type4]], ε Typed[Fun2[Type1, Type3, Type4]]) Fact {
+	return th.fact.At(R, F, res, E, r, ε)
+}
+
 type resolutionMapAugmentationThm struct{ entry *registry.ProofEntry }
 
 func (th resolutionMapAugmentationThm) Entry() *registry.ProofEntry { return th.entry }
@@ -248,6 +391,37 @@ func (th resolutionMapOverSheafMapThm) Read[S interface {
 	SiteResolutionMapDefStructure | proof.AnyStructure
 }, Car0 on.Carrier](instance proof.Instance[S, Car0]) site.SiteSheafMapDefFact[Car0] {
 	return proof.ReadAs(site.SiteSheafMapDefFact[Car0]{}, th.entry, th.entry.Statement().Prop, instance)
+}
+
+type resolutionZeroClassSectionThm struct{ entry *registry.ProofEntry }
+
+func (th resolutionZeroClassSectionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th resolutionZeroClassSectionThm) DepName() string { return th.entry.Name }
+
+func (th resolutionZeroClassSectionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th resolutionZeroClassSectionThm) Inst(bindB, bindA, bindM, bindD, bindH TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindA, bindM, bindD, bindH)
+}
+
+func (th resolutionZeroClassSectionThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], F Typed[Fun[Type1, ModuleOps[Type0, Type3]]], res Typed[Fun2[Type2, Type3, Type3]], E Typed[Fun[Type1, ComplexOps[Type0, Type4]]], r Typed[Fun3[Nat, Type2, Type4, Type4]], ε Typed[Fun2[Type1, Type3, Type4]], U Typed[Type1], c Typed[Set[Type4]]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindD[Type3](), TypeBinder.BindH[Type4]()).At(R, C, J, F, res, E, r, ε, U, c)
+}
+
+type resolutionZeroClassSectionReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th resolutionZeroClassSectionReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th resolutionZeroClassSectionThm) Read[S interface {
+	proof.StructurePhantom
+	site.SiteResolutionDefStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) resolutionZeroClassSectionReading[Car0] {
+	return resolutionZeroClassSectionReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th resolutionZeroClassSectionReading[Car0]) At[Type1, Type4 TypePhantom](U *Member[Type1, on.Any], c Typed[Set[Type4]]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(U, c), U)
 }
 
 type sheafResolutionComparisonDefThm struct{ entry *registry.ProofEntry }

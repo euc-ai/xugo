@@ -1,9 +1,9 @@
-// nearest_point.go — the topology of a convex set of ℝⁿ: an open box,
-// the closed unit ball and every closed ball are convex; a nonempty
-// convex set contracts along straight lines; a nonempty closed set holds
-// a point nearest to any vector, which in a convex set is characterized
-// by an obtuse angle and moves no farther than the vector does; so a
-// nonempty closed convex set is a retract of the whole space.
+// nearest_point.go — the topology of a convex set of ℝⁿ: the closed
+// unit ball and every closed ball are convex; a nonempty convex set
+// contracts along straight lines; a nonempty closed set holds a point
+// nearest to any vector, which in a convex set is characterized by an
+// obtuse angle and moves no farther than the vector does; so a nonempty
+// closed convex set is a retract of the whole space.
 
 package convex_topology
 
@@ -34,21 +34,6 @@ import (
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
 )
-
-// OpenBoxConvex — a coordinatewise open box of ℝⁿ is convex.
-var OpenBoxConvex = openBoxConvexThm{family.Add(registry.ProofEntry{
-	Name: "OpenBoxConvex",
-	Key:  "prop_7082ad075829a8ca",
-	Deps: []registry.EntryLike{euclidean_topology.OpenBoxDef, convex.ConvexDef},
-	Build: family.Card(Statement{
-		Binders:    "∀n:num. ∀a b:(num → real).",
-		Hypotheses: []string{},
-		Conclusion: "convex(euclidean_open_box⟨n⟩(a, b))",
-	},
-		"For two points of the box, each coordinate of a convex combination remains strictly between "+
-			"its two bounds: the nonnegative weights sum to one, so at least one is positive. Vector "+
-			"closure supplies the zero tail. An empty box satisfies the same convexity predicate vacuously."),
-})}
 
 // BallConvex — the closed unit ball is convex. A weighted average of two
 // points of the ball is an n-vector, and by the triangle inequality and the

@@ -5,10 +5,10 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/module_dimension"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
+	_ "github.com/euc-ai/xugo/library/proofs/manifold/de_rham_betti"
 	"github.com/euc-ai/xugo/library/proofs/manifold/de_rham_sheaf"
 	_ "github.com/euc-ai/xugo/library/proofs/manifold/manifold_embedding"
 	_ "github.com/euc-ai/xugo/library/proofs/manifold/smooth_singular"
-	_ "github.com/euc-ai/xugo/library/proofs/manifold/thom_form"
 	"github.com/euc-ai/xugo/library/proofs/real/real_ring"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -32,54 +32,46 @@ var family = registry.NewFamily("manifold/de_rham_comparison", familyCNF).
 	WithOuterAbbrev(de_rham_sheaf.ChapterAbbrev).
 	WithAbbrev(Abbrev{
 		{Name: "smoothCochains", Text: "λW:set(A). " +
-			"    singular_cochain_complex_of(singular_restricted_set(smooth_singular_set⟨n⟩(T, 𝒜), W))"},
+			"    singular_cochain_complex_of(singular_restricted_set(smooth_singular_set(M), W))"},
 		{Name: "smoothQuotient", Text: "λW:set(A). " +
 			"    quotient_complex(«smoothCochains»(W), " +
-			"        singular_local_zero(T, smooth_singular_set⟨n⟩(T, 𝒜), W))"},
+			"        singular_local_zero(M.topology, smooth_singular_set(M), W))"},
 		{Name: "smoothClass", Text: "λW:set(A). λm:num. " +
 			"    quotient_complex_class(«smoothCochains»(W), " +
-			"        singular_local_zero(T, smooth_singular_set⟨n⟩(T, 𝒜), W), " +
+			"        singular_local_zero(M.topology, smooth_singular_set(M), W), " +
 			"        m)"},
 		{Name: "cochainsToSmooth", Text: "λW:set(A). λm:num. " +
-			"    singular_cochain_restriction(singular_restricted_set(smooth_singular_set⟨n⟩(T, 𝒜), W), m)"},
+			"    singular_cochain_restriction(singular_restricted_set(smooth_singular_set(M), W), m)"},
 		{Name: "smoothQuotientRestrict", Text: "λq:num. λf:morphism_triple(set(A), bool). " +
 			"    quotient_complex_map(«smoothCochains»(f.source), " +
-			"        singular_local_zero(T, smooth_singular_set⟨n⟩(T, 𝒜), f.source), " +
+			"        singular_local_zero(M.topology, smooth_singular_set(M), f.source), " +
 			"        «cochainsToSmooth»(f.source), " +
 			"        q)"},
 		{Name: "smoothVertex", Text: "λW:set(A). λs:(A → real). " +
 			"    «smoothClass»(W, " +
 			"        0, " +
 			"        λσ:((num → real) → A). " +
-			"            COND(σ ∈ singular_restricted_set(smooth_singular_set⟨n⟩(T, 𝒜), W).simplices(0), " +
+			"            COND(σ ∈ singular_restricted_set(smooth_singular_set(M), W).simplices(0), " +
 			"                s(σ(basis_vector(0))), " +
 			"                &0))"},
 		{Name: "integrate", Text: "λj:num. " +
 			"λW:set(A). " +
 			"λω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-			"    «smoothClass»(W, " +
-			"        j, " +
-			"        de_rham_integration_cochain⟨n⟩(subtopology(T, W), " +
-			"            open_submanifold_atlas⟨n⟩(T, 𝒜, W), " +
-			"            j, " +
-			"            ω))"},
+			"    «smoothClass»(W, j, de_rham_integration_cochain(open_submanifold(M, W), j, ω))"},
 		// The cohomologies of an open set U in degree k and the maps between them: α, β
 		// and b_∞ take de Rham, continuous and smooth singular classes into the sheaf
 		// cohomology «sheafCohomology»(U, k); I is integration and r restriction to smooth
 		// simplices on the open submanifold U, and «classical» is its de Rham comparison.
-		{Name: "deRham", Text: "λU:set(A). λk:num. " +
-			"    de_rham_cohomology_module⟨n⟩(subtopology(T, U), open_submanifold_atlas⟨n⟩(T, 𝒜, U), k)"},
+		{Name: "deRham", Text: "λU:set(A). λk:num. de_rham_cohomology_module(open_submanifold(M, U), k)"},
 		{Name: "singularCohomology", Text: "λU:set(A). λk:num. " +
-			"    cohomology_module(singular_cochain_complex(subtopology(T, U)), k)"},
-		{Name: "α", Text: "λU:set(A). λk:num. de_rham_sheaf_comparison⟨n⟩(T, 𝒜, U, k)"},
-		{Name: "β", Text: "λU:set(A). λk:num. singular_sheaf_comparison(T, singular_set(T), U, k)"},
+			"    cohomology_module(singular_cochain_complex(subtopology(M.topology, U)), k)"},
+		{Name: "α", Text: "λU:set(A). λk:num. de_rham_sheaf_comparison(M, U, k)"},
+		{Name: "β", Text: "λU:set(A). λk:num. " +
+			"    singular_sheaf_comparison(M.topology, singular_set(M.topology), U, k)"},
 		{Name: "b_∞", Text: "λU:set(A). λk:num. " +
-			"    singular_sheaf_comparison(T, smooth_singular_set⟨n⟩(T, 𝒜), U, k)"},
-		{Name: "I", Text: "λU:set(A). λk:num. " +
-			"    de_rham_integration_class⟨n⟩(subtopology(T, U), open_submanifold_atlas⟨n⟩(T, 𝒜, U), k)"},
+			"    singular_sheaf_comparison(M.topology, smooth_singular_set(M), U, k)"},
+		{Name: "I", Text: "λU:set(A). λk:num. de_rham_integration_class(open_submanifold(M, U), k)"},
 		{Name: "r", Text: "λU:set(A). λk:num. " +
-			"    singular_cohomology_restriction( " +
-			"        smooth_singular_set⟨n⟩(subtopology(T, U), open_submanifold_atlas⟨n⟩(T, 𝒜, U)), k)"},
-		{Name: "classical", Text: "λU:set(A). λk:num. " +
-			"    de_rham_comparison⟨n⟩(subtopology(T, U), open_submanifold_atlas⟨n⟩(T, 𝒜, U), k)"},
+			"    singular_cohomology_restriction(smooth_singular_set(open_submanifold(M, U)), k)"},
+		{Name: "classical", Text: "λU:set(A). λk:num. de_rham_comparison(open_submanifold(M, U), k)"},
 	})

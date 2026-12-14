@@ -46,6 +46,8 @@ var family = registry.NewFamily("complex/cauchy_integral", familyCNF).WithCoerce
 		{Name: "disc", Text: "λc:complex. λr:real. {u:complex | |u - c| < r}"},
 		{Name: "coef", Text: "λf:(complex → complex). λc:complex. λr:real. λk:num. " +
 			"    «circleInt»(λu:complex. f(u) / (u - c) ^ (k + 1), c, r) / (&(&2 * pi) * complex_i)"},
+		{Name: "pencil", Text: "λr:num. λC:(num → num → complex). λz:complex. λa:num. λb:num. " +
+			"    COND(a < r ∧ b < r, COND(a = b, z, complex_of_real(&0)) - C(a, b), complex_of_real(&0))"},
 	})
 
 // ChapterAbbrev is the chapter's table as the chapters that read under

@@ -1,80 +1,65 @@
-// Cohomology multiplication uses closed representatives, and the external product pulls each factor to the product manifold.
+// Cohomology multiplication descends via induced_map, and the external product pulls each factor to the product manifold.
 
 package de_rham_product
 
 import (
+	_ "github.com/euc-ai/xugo/library/proofs/relations/equivalence"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
 var WedgeDef = wedgeDefThm{family.Define(registry.DefEntry{
 	Name:  "WedgeDef",
-	Key:   "prop_8e1b7164a04b2bbc",
+	Key:   "prop_d590024020974d54",
 	Const: "de_rham_wedge",
-	Type: "num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
+	Type: "manifold_ops(A) → " +
 		"num → " +
 		"num → " +
 		"set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real) → " +
 		"set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real) → " +
 		"set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real)",
-	Dim:  "n",
 	Deps: []registry.EntryLike{},
-	Reading: "The chosen representatives are required to be normalized closed forms representing " +
-		"the given classes. ClassRepresentative supplies them on genuine cohomology carriers; no value " +
-		"or law is prescribed outside those carriers. WedgeClass proves independence of these choices.",
+	Reading: "Defined by induced_map on the two cosets: every member of a genuine cohomology " +
+		"class is a closed form representing it, and WedgeClass proves independence of the " +
+		"selected representatives. No value or law is prescribed outside the cohomology carriers.",
 	Equations: []string{
-		"∀n p q:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
+		"∀M:manifold_ops(A). " +
+			"∀p q:num. " +
 			"∀s t:set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-			"    de_rham_wedge⟨n⟩(T, 𝒜, p, q, s, t) = " +
-			"    de_rham_class⟨n⟩(T, " +
-			"        𝒜, " +
-			"        p + q, " +
-			"        manifold_form_wedge⟨n⟩(T, " +
-			"            𝒜, " +
-			"            p, " +
-			"            q, " +
-			"            «closed representative»(p, s), " +
-			"            «closed representative»(q, t)))",
+			"    de_rham_wedge(M, p, q, s, t) = " +
+			"    induced_map(λα:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
+			"            induced_map( " +
+			"                λβ:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
+			"                    de_rham_class(M, p + q, manifold_form_wedge(M, p, q, α, β)), " +
+			"                t), " +
+			"        s)",
 	},
 })}
 
 var ExternalProductDef = externalProductDefThm{family.Define(registry.DefEntry{
-	Name:       "ExternalProductDef",
-	Key:        "prop_a8fb9685f55f17bb",
-	Const:      "de_rham_external_product",
-	Dimensions: []string{"n", "m"},
-	Type: "num → " +
-		"num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
-		"set(set(B)) → " +
-		"set(prod(set(B), B → num → real)) → " +
+	Name:  "ExternalProductDef",
+	Key:   "prop_ceaff189c422263d",
+	Const: "de_rham_external_product",
+	Type: "manifold_ops(A) → " +
+		"manifold_ops(B) → " +
 		"num → " +
 		"num → " +
 		"set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real) → " +
 		"set(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real) → " +
 		"set(prod(set(prod(A, B)), prod(A, B) → num → real) → (num → real) → (num → num → real) → real)",
 	Deps: []registry.EntryLike{WedgeDef},
-	Reading: "The order is first-factor pullback followed by second-factor " +
-		"pullback in the wedge. Its result is a class of whole forms on the product " +
-		"point type. Both dimensions are written in the suffix, as for de_rham_pullback.",
+	Reading: "The order is first-factor pullback followed by second-factor pullback " +
+		"in the wedge. Its result is a class of whole forms on the product point type.",
 	Equations: []string{
-		"∀n m p q:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀S:set(set(B)). " +
-			"∀ℬ:set(prod(set(B), B → num → real)). " +
+		"∀M:manifold_ops(A). " +
+			"∀N:manifold_ops(B). " +
+			"∀p q:num. " +
 			"∀s:set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
 			"∀t:set(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real). " +
-			"    de_rham_external_product⟨n, m⟩(T, 𝒜, S, ℬ, p, q, s, t) = " +
-			"    de_rham_wedge⟨n + m⟩(product_topology(T, S), " +
-			"        «product atlas», " +
+			"    de_rham_external_product(M, N, p, q, s, t) = " +
+			"    de_rham_wedge(product_manifold(M, N), " +
 			"        p, " +
 			"        q, " +
-			"        de_rham_pullback⟨n + m, n⟩(product_topology(T, S), «product atlas», T, 𝒜, p, fst)(s), " +
-			"        de_rham_pullback⟨n + m, m⟩(product_topology(T, S), «product atlas», S, ℬ, q, snd)(t))",
+			"        de_rham_pullback(product_manifold(M, N), M, p, fst)(s), " +
+			"        de_rham_pullback(product_manifold(M, N), N, q, snd)(t))",
 	},
 })}

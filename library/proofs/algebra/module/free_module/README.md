@@ -104,7 +104,7 @@ needs no injectivity hypothesis.
 | `FreePushforwardIn` | the pushforward along a map carrying `S` into `T` carries the free module on `S` into the free module on `T` |
 | `FreePushforwardCompose` | pushing forward along `k` and then along `l` is pushing forward along any `h` that agrees with `l ∘ k` on the set the chain lives on |
 | `FreePushforwardLift` | pushing forward the extension of `F` along `g` is extending `G` after pushing forward along `f`, where `g` carries `F(v)` to `G(f(v))` on `P` |
-| `FreePushforwardIdentity` | the pushforward along a map fixing each point of `S` is the identity on the free module on `S` — card |
+| `FreePushforwardIdentity` | the pushforward along a map fixing each point of `S` is the identity on the free module on `S` |
 
 ## The transpose
 

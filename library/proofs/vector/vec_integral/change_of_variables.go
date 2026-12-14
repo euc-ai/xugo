@@ -34,7 +34,7 @@ var ChangeOfVariablesLocal = changeOfVariablesLocalThm{family.Add(registry.Proof
 		IntegralSum,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n:num. ∀U V:((num → real) → bool). ∀φ:((num → real) → num → real). ∀a:(num → real).",
+		Binders: "∀n:num. ∀U V:set(num → real). ∀φ:((num → real) → num → real). ∀a:(num → real).",
 		Hypotheses: []string{
 			"U ∈ euclidean_topology(n)",
 			"V ∈ euclidean_topology(n)",
@@ -84,7 +84,7 @@ var ChangeOfVariables = changeOfVariablesThm{family.Add(registry.ProofEntry{
 	},
 	Build: family.Card(Statement{
 		Binders: "∀n:num. " +
-			"∀U V:((num → real) → bool). " +
+			"∀U V:set(num → real). " +
 			"∀φ:((num → real) → num → real). " +
 			"∀g:((num → real) → real).",
 		Hypotheses: []string{

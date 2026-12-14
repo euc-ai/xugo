@@ -4301,11 +4301,12 @@ var ChartFibres = chartFibresThm{family.Add(registry.ProofEntry{
 })}
 
 // ChartGoodOpen — the chart C = k[t][z][1/a(t)] of a primitive element z, integral over
-// k[t] with the degree of F the order of the group, is a good open once it holds the
-// conjugates of z and the derivative of F is a unit of C at the roots of F.
+// k[t] with the degree of F the order of the group, is with the denominator a the chart
+// of a good open of L over k(t) once it holds the conjugates of z and the derivative of F
+// is a unit of C at the roots of F.
 var ChartGoodOpen = chartGoodOpenThm{family.Add(registry.ProofEntry{
 	Name: "ChartGoodOpen",
-	Key:  "prop_5db1cbfa91971dfb",
+	Key:  "prop_c9401856c9b30d15",
 	Build: family.Theorem(Statement{
 		Binders: "∀M:field_on(A). ∀k L:set(A). ∀t z:A. ∀a:(num → A).",
 		Hypotheses: []string{
@@ -4328,7 +4329,7 @@ var ChartGoodOpen = chartGoodOpenThm{family.Add(registry.ProofEntry{
 				"    r ∈ «C» ∧ polynomial_eval(«F», r) = M.zero ⇒ " +
 				"    ring_unit(restrict_ring(field_ring(M), «C»), polynomial_eval(polynomial_derivative(«F»), r))",
 		},
-		Conclusion: "galois_good_open(M, k, L, t, «C», a)",
+		Conclusion: "galois_good_open(mk_good_chart(M, k, L, t, «C», a))",
 		Abbrev: Abbrev{
 			{Name: "K", Text: "field_adjoin(M, k, {t})"},
 			{Name: "B", Text: "polynomial_image(field_ring(M), k, t)"},
@@ -4407,102 +4408,100 @@ var ChartGoodOpen = chartGoodOpenThm{family.Add(registry.ProofEntry{
 					"the zero polynomial vanishes at t",
 					By(Normalized, b.SupposeNot(), nonzero, polynomial_evaluation.EvalVecZero.Read(ring).At(tm)))
 			}))
-		arg.Do(
-			Unfold(galois_good_open.GaloisGoodOpenDef),
-			SplitConjAll(
-				Case(
-					"L is a regular function field",
-					By(regular)),
-				Case(
-					"k is finite",
-					By(finiteK)),
-				Case(
-					"t lies in L",
-					By(tIn)),
-				Case(
-					"t is transcendental",
-					By(transcendental)),
-				Case(
-					"L is Galois over k(t)",
-					By(galois)),
-				Case(
-					"C lies in L",
-					By(chart[0])),
-				Case(
-					"C is a ring",
-					By(chart[1])),
-				Case(
-					"a is over k",
-					By(aOver)),
-				Case(
-					"a is not zero",
-					By(polynomialNonzero)),
-				Case(
-					"k[t][1/u] lies in C",
-					By(chart[2])),
-				Case(
-					"inverting u again adds nothing",
-					By(chart[3])),
-				Case(
-					"L is the fraction field of C",
-					By(chart[4])),
-				Case(
-					"C is finite over k[t][1/u]",
-					By(chart[5])),
-				Case(
-					"the group preserves C",
-					By(stable)),
-				Case(
-					"over each good x the fibre is a torsor",
-					Derive(func(b *Argument) {
-						x := b.FixAs[A]("x")
-						given := b.Conjuncts(
-							b.Assume(),
-							"x is algebraic",
-							"a does not vanish at x")
-						fibres := b.Conjuncts(
-							GroupPremises(
-								closed,
-								subk,
-								subL,
-								kInL,
-								tIn,
-								transcendental,
-								zIn,
-								generated,
-								algebraic,
-								fOver,
-								fDegree,
-								finiteG,
-								aOver,
-								nonzero,
-								conjugates,
-								units,
-								given[0],
-								given[1],
-								ChartFibres.Read(M).At(k, L, t, z, x, a)),
-							"the group acts freely on the fibre",
-							"the fibre has as many points as the group",
-							"any two points of the fibre are translates",
-							"the subgroups read off the fibre, the invariant fibres spelled out")
-						quotients := b.Simplified(
-							fibres[3],
-							Rev(galois_good_open.GeometricEvaluationPointsDef),
-							Rev(galois_good_open.GeometricFibreDef))
-						b.Show(
-							"as the chart's fibres are",
-							By(fibres[0], fibres[1], fibres[2], quotients))
-					}))))
+		clauses := []any{
+			Case(
+				"M is a field",
+				By(M)),
+			Case(
+				"L is a regular function field",
+				By(regular)),
+			Case(
+				"k is finite",
+				By(finiteK)),
+			Case(
+				"t lies in L",
+				By(tIn)),
+			Case(
+				"t is transcendental",
+				By(transcendental)),
+			Case(
+				"L is Galois over k(t)",
+				By(galois)),
+			Case(
+				"C lies in L",
+				By(chart[0])),
+			Case(
+				"C is a ring",
+				By(chart[1])),
+			Case(
+				"a is over k",
+				By(aOver)),
+			Case(
+				"a is not zero",
+				By(polynomialNonzero)),
+			Case(
+				"k[t][1/u] lies in C",
+				By(chart[2])),
+			Case(
+				"inverting u again adds nothing",
+				By(chart[3])),
+			Case(
+				"L is the fraction field of C",
+				By(chart[4])),
+			Case(
+				"C is finite over k[t][1/u]",
+				By(chart[5])),
+			Case(
+				"the group preserves C",
+				By(stable)),
+		}
+		// The chart's fibres over a good point x, their invariant fibres spelled
+		// as the fibres of the invariant charts.
+		chartFibres := arg.Simplified(
+			ChartFibres.Read(M),
+			Rev(galois_good_open.GeometricEvaluationPointsDef),
+			Rev(galois_good_open.GeometricFibreDef))
+		fibre := func(b *Argument, x *Expr[A], goodPoint Fact) Fact {
+			given := b.Conjuncts(
+				goodPoint,
+				"x is algebraic",
+				"a does not vanish at x")
+			return GroupPremises(
+				closed,
+				subk,
+				subL,
+				kInL,
+				tIn,
+				transcendental,
+				zIn,
+				generated,
+				algebraic,
+				fOver,
+				fDegree,
+				finiteG,
+				aOver,
+				nonzero,
+				conjugates,
+				units,
+				given[0],
+				given[1],
+				chartFibres.At(k, L, t, z, x, a))
+		}
+		arg.Show(
+			"so C, with the denominator a, is the chart of a good open",
+			galois_good_open.GaloisGoodOpen.Intro(
+				append(clauses, galois_good_open.FibreClauseCases(fibre)...)...))
 	}),
 })}
 
-// GaloisGoodFibresAreTorsors — L, Galois over k(t), has a good open. Take a primitive
-// element z integral over k[t], and a denominator a(t) clearing the conjugates of z into
-// C = k[t][z][1/a(t)] and making the derivative of its minimal polynomial a unit of C at
-// the roots there; then C is the chart.
+// GaloisGoodFibresAreTorsors — L, Galois over k(t), has a good open: some chart C and
+// denominator a make one with M, k, L and t. Take a primitive element z integral over
+// k[t], and a denominator a(t) clearing the conjugates of z into C = k[t][z][1/a(t)] and
+// making the derivative of its minimal polynomial a unit of C at the roots there; then C
+// is the chart.
 var GaloisGoodFibresAreTorsors = galoisGoodFibresAreTorsorsThm{family.Add(registry.ProofEntry{
 	Name: "GaloisGoodFibresAreTorsors",
-	Key:  "prop_87f16d4e0e18987c",
+	Key:  "prop_866bbc044e963a4e",
 	Build: family.Theorem(Statement{
 		Binders: "∀M:field_on(A). ∀k L:set(A). ∀t:A.",
 		Hypotheses: []string{
@@ -4513,7 +4512,7 @@ var GaloisGoodFibresAreTorsors = galoisGoodFibresAreTorsorsThm{family.Add(regist
 			"¬algebraic_over(M, k, t)",
 			"galois_over(M, field_adjoin(M, k, {t}), L)",
 		},
-		Conclusion: "∃C:set(A). ∃a:(num → A). galois_good_open(M, k, L, t, C, a)",
+		Conclusion: "∃C:set(A). ∃a:(num → A). galois_good_open(mk_good_chart(M, k, L, t, C, a))",
 		Abbrev: Abbrev{
 			{Name: "K", Text: "field_adjoin(M, k, {t})"},
 			{Name: "B", Text: "polynomial_image(field_ring(M), k, t)"},

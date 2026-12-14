@@ -14,6 +14,11 @@
 package ring
 
 import (
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/ring/formal_composition"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/ring/formal_dwork"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/ring/ordered_windows"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/ring/truncated_witt"
+
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/ring/euclidean_domain"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/ring/fractional_ideal"

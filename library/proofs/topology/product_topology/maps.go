@@ -1,14 +1,16 @@
 // maps.go — maps into, out of and between products. The projections are
 // continuous and open; a map into a product is continuous exactly when its
 // two components are; two continuous maps make a continuous map of the
-// products; exchanging the factors is a homeomorphism; and pairing with a
-// fixed coordinate is continuous.
+// products, and two homeomorphisms a homeomorphism of them; exchanging the
+// factors is a homeomorphism; and pairing with a fixed coordinate is
+// continuous.
 
 package product_topology
 
 import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_product"
@@ -345,6 +347,65 @@ var ProductMapContinuous = productMapContinuousThm{family.Add(registry.ProofEntr
 							))
 						})),
 				))
+		}),
+})}
+
+// ProductHomeomorphism — two homeomorphisms make a homeomorphism of the
+// products, acting on each coordinate. The product map is continuous, and the
+// product of the two inverse maps is continuous and inverse to it on the
+// product spaces, whose points are the pairs of points of the factors.
+var ProductHomeomorphism = productHomeomorphismThm{family.Add(registry.ProofEntry{
+	Name: "ProductHomeomorphism",
+	Key:  "prop_3d9fa62298949ba5",
+	Build: family.Theorem(Statement{
+		Binders: "∀T:set(set(A)). " +
+			"∀S:set(set(B)). " +
+			"∀U:set(set(C)). " +
+			"∀V:set(set(D)). " +
+			"∀f:(A → C). " +
+			"∀g:(B → D).",
+		Hypotheses: []string{
+			"homeomorphic_map(T, U, f)",
+			"homeomorphic_map(S, V, g)",
+		},
+		Conclusion: "homeomorphic_map(product_topology(T, S), " +
+			"    product_topology(U, V), " +
+			"    λp:prod(A, B). (f(fst(p)), g(snd(p))))",
+	},
+		func(
+			a *Argument,
+			T *Expr[Set[Set[A]]],
+			S *Expr[Set[Set[B]]],
+			U *Expr[Set[Set[C]]],
+			V *Expr[Set[Set[D]]],
+			f *Arrow[A, C],
+			g *Arrow[B, D],
+			first, second Fact,
+		) {
+			fContinuous := continuous.HomeomorphismContinuous.Read(first)
+			gContinuous := continuous.HomeomorphismContinuous.Read(second)
+			_, fInverse := a.UnpackAs[Fun[C, A]](continuous.HomeomorphismInverseMaps.Read(first), "h")
+			_, gInverse := a.UnpackAs[Fun[D, B]](continuous.HomeomorphismInverseMaps.Read(second), "k")
+			a.Show(
+				"the product map is continuous, and the product of h and k is a continuous inverse of it",
+				continuous.HomeomorphicMap.Intro(
+					Case(
+						"f × g is continuous",
+						By(fContinuous, gContinuous, ProductMapContinuous)),
+					Case(
+						"h × k is continuous and inverse to f × g on the pairs of points",
+						Witness(a.TermAs[Fun[Prod[C, D], Prod[A, B]]]("λq:prod(C, D). (h(fst(q)), k(snd(q)))")),
+						Simp(Fwd(pairs.Fst), Fwd(pairs.Snd), Fwd(ProductSpace), Fwd(set_product.InCrossProjections)),
+						SplitConjAll(
+							Case(
+								"h × k is continuous",
+								By(fInverse, gInverse, ProductMapContinuous)),
+							Case(
+								"h × k undoes f × g on the pairs of points of T and S",
+								By(Normalized, fInverse, gInverse, pairs.PairEta)),
+							Case(
+								"f × g undoes h × k on the pairs of points of U and V",
+								By(Normalized, fInverse, gInverse, pairs.PairEta))))))
 		}),
 })}
 

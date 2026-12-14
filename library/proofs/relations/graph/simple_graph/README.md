@@ -118,3 +118,9 @@ then counts the edges of a finite tree: one fewer than the vertices.
 | `ConnectedInducedSubtree` | a nonempty connected induced subgraph of a tree is a tree |
 | `TreeSplitsAtEdge` | cutting a finite tree at an edge uv leaves the components of u and v as two trees on proper subsets of V, with card(V) = card(U) + card(W) and one edge more than U and W have between them |
 | `TreeEdgeCount` | `card(graph_edges(V, R)) + 1 = card(V)` for a finite tree |
+
+## Further results
+
+| Member | Statement |
+|---|---|
+| `SpanningForest` | [P30](../../../../erh_card_graph.md#p30) Every finite simple graph admits a spanning forest preserving its connected components, with a deterministic choice given an edge order. — card |

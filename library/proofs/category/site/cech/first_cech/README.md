@@ -28,7 +28,5 @@ For the exact statements, proof status and dependencies, run `xugo query family 
 | `FirstCechSubtractBoundary` | theorem | Subtracting a coboundary from a cocycle of a covering family leaves a cocycle with the same class. |
 | `FirstCohomologyMapClass` | theorem | The map of first cohomology induced by a map of presheaves of modules sends the class of a covering cocycle to the class of its image cocycle. |
 | `FirstCohomologyMapLinear` | theorem | The map of first cohomology induced by a map of presheaves of modules is linear. |
-| `FirstCohomologyMapInto` | theorem | A map of presheaves of modules carries the first Čech cohomology of an object into that of its target. |
-| `FirstCohomologyMapCompose` | theorem | On first Čech cohomology, the map a composite of maps of presheaves induces is the composite of the induced maps. |
 | `FirstCechModuleOn` | theorem | The first cohomology of an object, with the operations its classes carry from their cocycle representatives, is a module. |
 | `CechRefinementCoset` | theorem | Refinement carries a 1-cocycle to a 1-cocycle, and its induced map on first cohomology carries the cocycle's class to the refined cocycle's class. |

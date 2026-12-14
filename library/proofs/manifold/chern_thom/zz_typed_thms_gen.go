@@ -9,7 +9,9 @@ package chern_thom
 import (
 	"github.com/euc-ai/xugo/core"
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
+	"github.com/euc-ai/xugo/library/proofs/manifold/smooth_manifold"
+	"github.com/euc-ai/xugo/library/proofs/topology/k_compact_support"
+	"github.com/euc-ai/xugo/library/proofs/topology/projection_bundle"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
 )
@@ -21,7 +23,9 @@ import (
 // family reads it from there, so the Go type is ONE type wherever a
 // signature spells it. A proof file of this family names them bare.
 type (
-	Complex = complex_field.Complex
+	ManifoldOps[X TypePhantom]         = smooth_manifold.ManifoldOps[X]
+	ProjectionBundleOps[X TypePhantom] = projection_bundle.ProjectionBundleOps[X]
+	RelativeTriple[X TypePhantom]      = k_compact_support.RelativeTriple[X]
 )
 
 type chernThomThm struct{ entry *registry.ProofEntry }
@@ -36,8 +40,20 @@ func (th chernThomThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chernThomThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], r Typed[Nat], P Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]], a Typed[Set[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Fun3[Type0, Nat, Nat, Complex]]]]], k Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜, r, P, a, k)
+func (th chernThomThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E Typed[ProjectionBundleOps[Type0]], r Typed[Nat], a Typed[Set[RelativeTriple[Type0]]], k Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(M, E, r, a, k)
+}
+
+type chernThomReading struct{ fact Fact }
+
+func (th chernThomReading) AsFact() Fact { return th.fact }
+
+func (th chernThomThm) Read(instance any) chernThomReading {
+	return chernThomReading{fact: Read(th.entry, instance)}
+}
+
+func (th chernThomReading) At[Type0 TypePhantom](r Typed[Nat], a Typed[Set[RelativeTriple[Type0]]], k Typed[Nat]) Fact {
+	return th.fact.At(r, a, k)
 }
 
 type dualDefThm struct{ entry *registry.ProofEntry }
@@ -54,8 +70,8 @@ func (th dualDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th dualDefThm) At[Type0 TypePhantom](P Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]]) Fact {
-	return th.Inst[Type0]().At(P)
+func (th dualDefThm) At[Type0 TypePhantom](E Typed[ProjectionBundleOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(E)
 }
 
 type inverseToddThm struct{ entry *registry.ProofEntry }
@@ -70,8 +86,16 @@ func (th inverseToddThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th inverseToddThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], P Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜, P)
+func (th inverseToddThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E Typed[ProjectionBundleOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(M, E)
+}
+
+type inverseToddReading struct{ fact Fact }
+
+func (th inverseToddReading) AsFact() Fact { return th.fact }
+
+func (th inverseToddThm) Read(instance any) inverseToddReading {
+	return inverseToddReading{fact: Read(th.entry, instance)}
 }
 
 type inverseToddDefThm struct{ entry *registry.ProofEntry }
@@ -90,8 +114,8 @@ func (th inverseToddDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th inverseToddDefThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], P Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜, P)
+func (th inverseToddDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E Typed[ProjectionBundleOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(M, E)
 }
 
 type lineKoszulCharacterThm struct{ entry *registry.ProofEntry }
@@ -106,8 +130,20 @@ func (th lineKoszulCharacterThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th lineKoszulCharacterThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], r Typed[Nat], P Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]], a Typed[Set[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Fun3[Type0, Nat, Nat, Complex]]]]], k Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜, r, P, a, k)
+func (th lineKoszulCharacterThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E Typed[ProjectionBundleOps[Type0]], r Typed[Nat], a Typed[Set[RelativeTriple[Type0]]], k Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(M, E, r, a, k)
+}
+
+type lineKoszulCharacterReading struct{ fact Fact }
+
+func (th lineKoszulCharacterReading) AsFact() Fact { return th.fact }
+
+func (th lineKoszulCharacterThm) Read(instance any) lineKoszulCharacterReading {
+	return lineKoszulCharacterReading{fact: Read(th.entry, instance)}
+}
+
+func (th lineKoszulCharacterReading) At[Type0 TypePhantom](r Typed[Nat], a Typed[Set[RelativeTriple[Type0]]], k Typed[Nat]) Fact {
+	return th.fact.At(r, a, k)
 }
 
 type correctedCharacterDefThm struct{ entry *registry.ProofEntry }
@@ -126,6 +162,6 @@ func (th correctedCharacterDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th correctedCharacterDefThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], P Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]], a Typed[Set[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Fun3[Type0, Nat, Nat, Complex]]]]], k Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜, P, a, k)
+func (th correctedCharacterDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E Typed[ProjectionBundleOps[Type0]], a Typed[Set[RelativeTriple[Type0]]], k Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(M, E, a, k)
 }

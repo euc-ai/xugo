@@ -49,6 +49,18 @@ func (th derivativeAlongLineThm) At[DimN, DimM DimPhantom](i Typed[Nat], f, L *V
 	return GroupPremises(x, w, At(th.entry, proof.SameDimension(f.Source(), L.Source(), x.Dim(), w.Dim()), proof.SameDimension(f.Target(), L.Target()), i, f, L, x, w, t_0))
 }
 
+type derivativeSegmentAgreeThm struct{ entry *registry.ProofEntry }
+
+func (th derivativeSegmentAgreeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th derivativeSegmentAgreeThm) DepName() string { return th.entry.Name }
+
+func (th derivativeSegmentAgreeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th derivativeSegmentAgreeThm) At[DimN, DimM DimPhantom](f, g, L, K *VecFun[Real, DimN, DimM], c *Vec[Real, DimN], w *Inhabited[Real, DimN]) proof.PremiseGroup {
+	return GroupPremises(w, At(th.entry, proof.SameDimension(f.Source(), g.Source(), L.Source(), K.Source(), c.Dim(), w.Dim()), proof.SameDimension(f.Target(), g.Target(), L.Target(), K.Target()), f, g, L, K, c, w))
+}
+
 type directionalDerivativeThm struct{ entry *registry.ProofEntry }
 
 func (th directionalDerivativeThm) Entry() *registry.ProofEntry { return th.entry }
@@ -159,6 +171,18 @@ func (th partialFromDerivativeThm) Read(instance any) partialFromDerivativeReadi
 
 func (th partialFromDerivativeReading) At(i, j Typed[Nat]) Fact {
 	return th.fact.At(i, j)
+}
+
+type partialMeanValueNearSlopeThm struct{ entry *registry.ProofEntry }
+
+func (th partialMeanValueNearSlopeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th partialMeanValueNearSlopeThm) DepName() string { return th.entry.Name }
+
+func (th partialMeanValueNearSlopeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th partialMeanValueNearSlopeThm) At(H Typed[Fun[Fun[Nat, Real], Real]], j Typed[Nat], p Typed[Fun[Nat, Real]], D Typed[Fun[Real, Real]], c, r, η, s Typed[Real]) Fact {
+	return At(th.entry, H, j, p, D, c, r, η, s)
 }
 
 type vecContinuousAtDefThm struct{ entry *registry.ProofEntry }

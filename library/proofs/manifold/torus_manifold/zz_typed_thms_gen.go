@@ -24,20 +24,6 @@ type (
 	Complex = complex_field.Complex
 )
 
-type atlasDefThm struct{ entry *registry.ProofEntry }
-
-func (th atlasDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th atlasDefThm) DepName() string { return th.entry.Name }
-
-func (th atlasDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th atlasDefThm) DefinedConstant() core.ConstTermMeta { return registry.DefinedConstant(th.entry) }
-
-func (th atlasDefThm) At(n Typed[Nat]) Fact {
-	return At(th.entry, n)
-}
-
 type carrierDefThm struct{ entry *registry.ProofEntry }
 
 func (th carrierDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -106,19 +92,19 @@ func (th euclideanOpenEmbeddingThm) At(n Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
-type topologyDefThm struct{ entry *registry.ProofEntry }
+type torusManifoldDefThm struct{ entry *registry.ProofEntry }
 
-func (th topologyDefThm) Entry() *registry.ProofEntry { return th.entry }
+func (th torusManifoldDefThm) Entry() *registry.ProofEntry { return th.entry }
 
-func (th topologyDefThm) DepName() string { return th.entry.Name }
+func (th torusManifoldDefThm) DepName() string { return th.entry.Name }
 
-func (th topologyDefThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th torusManifoldDefThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th topologyDefThm) DefinedConstant() core.ConstTermMeta {
+func (th torusManifoldDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th topologyDefThm) At(n Typed[Nat]) Fact {
+func (th torusManifoldDefThm) At(n Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 

@@ -1,6 +1,6 @@
 # projection_bundle — finite complex projection bundles and their stable operations
 
-A bundle is a Hermitian projection with one ambient dimension bound over the entire base. Its matrix entries are continuous and vanish outside the base carrier and the finite square. Rectangular maps act between the images of two projections; invertibility means inverse maps on those images, not invertibility on the ambient spaces.
+A bundle is a record `projection_bundle_ops(A)` constructed by `mk_projection_bundle(r, P)` with fields `size` (ambient dimension bound shared over the entire base) and `projection` (a matrix-valued Hermitian projection). Its matrix entries are continuous and vanish outside the base carrier and the finite square. Rectangular maps act between the images of two projections; invertibility means inverse maps on those images, not invertibility on the ambient spaces.
 
 Block sum and tensor product retain their ambient dimensions. The total space is the set of pairs of a base point and a vector of the image there (`projection_total_space`); its topology is inherited from the base times finite complex coordinates (`projection_total_topology`); the rank at a point is the trace of the projection there, and can differ on different components.
 
@@ -8,6 +8,7 @@ Block sum and tensor product retain their ambient dimensions. The total space is
 
 | Member | Statement or role |
 |---|---|
+| `ProjectionBundleOpsData` | Record `projection_bundle_ops(A)` with constructor `mk_projection_bundle` and fields `size`, `projection` |
 | `ProjectionDef` | Definition of `continuous_projection_bundle` |
 | `TrivialDef` | Definition of `projection_trivial` |
 | `MapDef` | Definition of `continuous_projection_map` |

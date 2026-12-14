@@ -19,7 +19,7 @@ import (
 
 var ExteriorProjection = exteriorProjectionThm{family.Add(registry.ProofEntry{
 	Name: "ExteriorProjection",
-	Key:  "prop_a19fe9f80ae3f024",
+	Key:  "prop_7b2719b756bf00dd",
 	Deps: []registry.EntryLike{
 		exterior_basis.ExteriorPowerProduct,
 		exterior_basis.ExteriorPowerTranspose,
@@ -33,7 +33,7 @@ var ExteriorProjection = exteriorProjectionThm{family.Add(registry.ProofEntry{
 		continuous.Constant,
 	},
 	Build: family.Card(Statement{
-		Binders:    "∀T:set(set(A)). ∀P:prod(num, A → num → num → complex). ∀e:num.",
+		Binders:    "∀T:set(set(A)). ∀P:projection_bundle_ops(A). ∀e:num.",
 		Hypotheses: []string{"continuous_projection_bundle(T, P)"},
 		Conclusion: "continuous_projection_bundle(T, projection_exterior(T, P, e))",
 	},
@@ -50,7 +50,7 @@ var ExteriorProjection = exteriorProjectionThm{family.Add(registry.ProofEntry{
 // projection onto the masks of one parity.
 var TrivialExterior = trivialExteriorThm{family.Add(registry.ProofEntry{
 	Name: "TrivialExterior",
-	Key:  "prop_35fac67feb07863c",
+	Key:  "prop_1bf6606aa86d2bc4",
 	Deps: []registry.EntryLike{
 		exteriorDef,
 		projection_bundle.TrivialDef,
@@ -60,7 +60,7 @@ var TrivialExterior = trivialExteriorThm{family.Add(registry.ProofEntry{
 	Build: family.Card(
 		"∀T:set(set(A)). ∀r e:num. "+
 			"    projection_exterior(T, projection_trivial(T, r), e) = "+
-			"    (nat_pow(2, r), "+
+			"    mk_projection_bundle(nat_pow(2, r), "+
 			"        λx:A. λa:num. λb:num. "+
 			"            COND( "+
 			"                x ∈ ⋃T ∧ a < nat_pow(2, r) ∧ a = b ∧ nat_mod(card(exterior_mask(r, a)), 2) = e, "+
@@ -76,7 +76,7 @@ var TrivialExterior = trivialExteriorThm{family.Add(registry.ProofEntry{
 
 var KoszulMap = koszulMapThm{family.Add(registry.ProofEntry{
 	Name: "KoszulMap",
-	Key:  "prop_bf51cc9ff22e7eec",
+	Key:  "prop_7d4b1ee4f2089367",
 	Deps: []registry.EntryLike{
 		ExteriorProjection,
 		projection_bundle.PullbackBundle,
@@ -86,13 +86,13 @@ var KoszulMap = koszulMapThm{family.Add(registry.ProofEntry{
 		continuous.FromSubtopology,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀T:set(set(A)). ∀P:prod(num, A → num → num → complex).",
+		Binders: "∀T:set(set(A)). ∀P:projection_bundle_ops(A).",
 		Hypotheses: []string{
 			"continuous_projection_bundle(T, P)",
 		},
 		Conclusion: "continuous_projection_map(projection_total_topology(T, P), " +
-			"    fst(koszul_triple(T, P)), " +
-			"    fst(snd(koszul_triple(T, P))), " +
+			"    (koszul_triple(T, P)).source, " +
+			"    (koszul_triple(T, P)).target, " +
 			"    koszul_projection_map(T, P))",
 	},
 		"Wedge and contraction preserve the exterior algebra of the "+
@@ -101,17 +101,17 @@ var KoszulMap = koszulMapThm{family.Add(registry.ProofEntry{
 
 var KoszulInvertible = koszulInvertibleThm{family.Add(registry.ProofEntry{
 	Name: "KoszulInvertible",
-	Key:  "prop_6a87e4998e93664c",
+	Key:  "prop_92f8d3be834728b1",
 	Deps: []registry.EntryLike{KoszulMap},
 	Build: family.Card(Statement{
-		Binders: "∀T:set(set(A)). ∀P:prod(num, A → num → num → complex). ∀p:prod(A, num → complex).",
+		Binders: "∀T:set(set(A)). ∀P:projection_bundle_ops(A). ∀p:prod(A, num → complex).",
 		Hypotheses: []string{
 			"continuous_projection_bundle(T, P)",
 			"p ∈ projection_total_space(T, P)",
 			"snd(p) ≠ (λi:num. complex_of_real(&0))",
 		},
-		Conclusion: "projection_invertible_at(fst(koszul_triple(T, P)), " +
-			"    fst(snd(koszul_triple(T, P))), " +
+		Conclusion: "projection_invertible_at((koszul_triple(T, P)).source, " +
+			"    (koszul_triple(T, P)).target, " +
 			"    koszul_projection_map(T, P), " +
 			"    p)",
 	},
@@ -121,10 +121,10 @@ var KoszulInvertible = koszulInvertibleThm{family.Add(registry.ProofEntry{
 
 var KoszulCompactSupport = koszulCompactSupportThm{family.Add(registry.ProofEntry{
 	Name: "KoszulCompactSupport",
-	Key:  "prop_216a29442ee99f47",
+	Key:  "prop_a2bb32d5e50bc751",
 	Deps: []registry.EntryLike{KoszulInvertible},
 	Build: family.Card(Statement{
-		Binders: "∀T:set(set(A)). ∀P:prod(num, A → num → num → complex).",
+		Binders: "∀T:set(set(A)). ∀P:projection_bundle_ops(A).",
 		Hypotheses: []string{
 			"continuous_projection_bundle(T, P)",
 			"compact_in(T, ⋃T)",
@@ -137,13 +137,10 @@ var KoszulCompactSupport = koszulCompactSupportThm{family.Add(registry.ProofEntr
 
 var ThomCompactSupport = thomCompactSupportThm{family.Add(registry.ProofEntry{
 	Name: "ThomCompactSupport",
-	Key:  "prop_9855866109298775",
+	Key:  "prop_747bfa24b9eed4c8",
 	Deps: []registry.EntryLike{KoszulInvertible},
 	Build: family.Card(Statement{
-		Binders: "∀T:set(set(A)). " +
-			"∀P:prod(num, A → num → num → complex). " +
-			"∀a:prod(prod(num, A → num → num → complex), " +
-			"        prod(prod(num, A → num → num → complex), A → num → num → complex)).",
+		Binders: "∀T:set(set(A)). ∀P:projection_bundle_ops(A). ∀a:relative_triple(A).",
 		Hypotheses: []string{
 			"continuous_projection_bundle(T, P)",
 			"kc_triple(T, a)",
@@ -162,7 +159,7 @@ var ThomCompactSupport = thomCompactSupportThm{family.Add(registry.ProofEntry{
 // product of any of its triples.
 var ThomMapDescends = thomMapDescendsThm{family.Add(registry.ProofEntry{
 	Name: "ThomMapDescends",
-	Key:  "prop_1084087cd33cdaa6",
+	Key:  "prop_3b93b688dc98cd3d",
 	Deps: []registry.EntryLike{
 		ThomMapDef,
 		ThomCompactSupport,
@@ -172,10 +169,7 @@ var ThomMapDescends = thomMapDescendsThm{family.Add(registry.ProofEntry{
 		equivalence.InducedMapClass,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀T:set(set(A)). " +
-			"∀P:prod(num, A → num → num → complex). " +
-			"∀b:prod(prod(num, A → num → num → complex), " +
-			"        prod(prod(num, A → num → num → complex), A → num → num → complex)).",
+		Binders: "∀T:set(set(A)). ∀P:projection_bundle_ops(A). ∀b:relative_triple(A).",
 		Hypotheses: []string{
 			"continuous_projection_bundle(T, P)",
 			"kc_triple(T, b)",
@@ -203,10 +197,10 @@ var ThomMapDescends = thomMapDescendsThm{family.Add(registry.ProofEntry{
 
 var ThomHomomorphism = thomHomomorphismThm{family.Add(registry.ProofEntry{
 	Name: "ThomHomomorphism",
-	Key:  "prop_22144283d47d73bd",
+	Key:  "prop_8ab51e947ff84a2",
 	Deps: []registry.EntryLike{ThomCompactSupport, ThomMapDescends, k_compact_support.ExternalDescends},
 	Build: family.Card(Statement{
-		Binders: "∀T:set(set(A)). ∀P:prod(num, A → num → num → complex).",
+		Binders: "∀T:set(set(A)). ∀P:projection_bundle_ops(A).",
 		Hypotheses: []string{
 			"continuous_projection_bundle(T, P)",
 			"locally_compact_space(T)",
@@ -220,9 +214,59 @@ var ThomHomomorphism = thomHomomorphismThm{family.Add(registry.ProofEntry{
 			"with compact support, hence descends to the group."),
 })}
 
+// ThomDirectSum — the compact-support Thom map of a direct sum P ⊕ Q agrees,
+// under the canonical splitting homeomorphism of total spaces, with iterating
+// the Thom maps of P and of the pullback of Q to the total space of P.
+var ThomDirectSum = thomDirectSumThm{family.Add(registry.ProofEntry{
+	Name: "ThomDirectSum",
+	Key:  "prop_91c69e2294da1421",
+	Deps: []registry.EntryLike{
+		ThomHomomorphism,
+		ThomMapDescends,
+		k_compact_support.PullbackDescends,
+		k_compact_support.HomeomorphismPullbackIsomorphism,
+		k_compact_support.Equivalence,
+		projection_bundle.SumBundle,
+		projection_bundle.PullbackBundle,
+		projection_bundle.TotalSpaceLocallyCompact,
+	},
+	Build: family.Card(Statement{
+		Binders: "∀T:set(set(A)). ∀P Q:projection_bundle_ops(A). ∀a:set(relative_triple(A)).",
+		Hypotheses: []string{
+			"continuous_projection_bundle(T, P)",
+			"continuous_projection_bundle(T, Q)",
+			"locally_compact_space(T)",
+			"hausdorff(T)",
+			"a ∈ (kc_group(T)).carrier",
+		},
+		Conclusion: "kc_thom_map(T, projection_sum(P, Q), a) = " +
+			"kc_pullback(projection_total_topology(T, projection_sum(P, Q)), " +
+			"    λp:prod(A, num → complex). " +
+			"        ((fst(p), λi:num. COND(i < P.size, snd(p)(i), complex_of_real(&0))), " +
+			"            λj:num. COND(j < Q.size, snd(p)(P.size + j), complex_of_real(&0))), " +
+			"    kc_thom_map(projection_total_topology(T, P), " +
+			"        projection_pullback(projection_total_topology(T, P), " +
+			"            λp:prod(A, num → complex). fst(p), " +
+			"            Q), " +
+			"        kc_thom_map(T, P, a)))",
+	},
+		"The splitting map φ(x, u) = ((x, u|_{<P.size}), u|_{[P.size, P.size+Q.size)}) is a "+
+			"homeomorphism from projection_total_topology(T, projection_sum(P, Q)) onto the total space of "+
+			"π_P^* Q over projection_total_topology(T, P), hence proper (HomeomorphismPullbackIsomorphism, "+
+			"TotalSpaceLocallyCompact, SumBundle, PullbackBundle). Under the binary-mask decomposition Λ(P "+
+			"⊕ Q) ≅ Λ(P) ⊗̂ Λ(Q), every index of Q lies above every index of P, so the Koszul matrix of P "+
+			"⊕ Q on (v, w) matches the graded tensor product matrix kc_triple_product(K_P(v), K_Q(w)) up "+
+			"to the canonical block permutation identifying mask indices a + 2^(P.size)·b with tensor "+
+			"pairs (a, b). Evaluating both sides on a representative triple of a (ThomMapDescends, "+
+			"PullbackDescends) and applying associativity of kc_triple_product via a unitary "+
+			"block-permutation homotopy (Equivalence) identifies the two compact-support classes."),
+	Reading: "The splitting map extracts the first P.size coordinates for P and the next Q.size " +
+		"coordinates for Q, padding each with zeros outside its block. No compactness of T is needed.",
+})}
+
 var ThomIsomorphism = thomIsomorphismThm{family.Add(registry.ProofEntry{
 	Name: "ThomIsomorphism",
-	Key:  "prop_5ce2e579b71c2f64",
+	Key:  "prop_2a74415aac004dad",
 	Deps: []registry.EntryLike{
 		ThomHomomorphism,
 		TrivialBundleThom,
@@ -230,7 +274,7 @@ var ThomIsomorphism = thomIsomorphismThm{family.Add(registry.ProofEntry{
 		CompactRelationLocalization,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀T:set(set(A)). ∀P:prod(num, A → num → num → complex).",
+		Binders: "∀T:set(set(A)). ∀P:projection_bundle_ops(A).",
 		Hypotheses: []string{
 			"continuous_projection_bundle(T, P)",
 			"locally_compact_space(T)",
@@ -248,10 +292,10 @@ var ThomIsomorphism = thomIsomorphismThm{family.Add(registry.ProofEntry{
 
 var CompactThomIsomorphism = compactThomIsomorphismThm{family.Add(registry.ProofEntry{
 	Name: "CompactThomIsomorphism",
-	Key:  "prop_217c38f23c54e3bc",
+	Key:  "prop_8750001c9e03733f",
 	Deps: []registry.EntryLike{ThomIsomorphism, bott_periodicity.CompactInverse},
 	Build: family.Card(Statement{
-		Binders: "∀T:set(set(A)). ∀P:prod(num, A → num → num → complex).",
+		Binders: "∀T:set(set(A)). ∀P:projection_bundle_ops(A).",
 		Hypotheses: []string{
 			"continuous_projection_bundle(T, P)",
 			"locally_compact_space(T)",
@@ -266,14 +310,14 @@ var CompactThomIsomorphism = compactThomIsomorphismThm{family.Add(registry.Proof
 
 var TrivialBundleThom = trivialBundleThomThm{family.Add(registry.ProofEntry{
 	Name: "TrivialBundleThom",
-	Key:  "prop_8c8b7eed1c40cbef",
+	Key:  "prop_4cf9f899009fd0a",
 	Deps: []registry.EntryLike{
 		bott_periodicity.CompactSupportBott,
 		TrivialExterior,
 		k_compact_support.HomeomorphismPullbackIsomorphism,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀T:set(set(A)). ∀P:prod(num, A → num → num → complex). ∀r:num.",
+		Binders: "∀T:set(set(A)). ∀P:projection_bundle_ops(A). ∀r:num.",
 		Hypotheses: []string{
 			"continuous_projection_bundle(T, P)",
 			"locally_compact_space(T)",
@@ -291,7 +335,7 @@ var TrivialBundleThom = trivialBundleThomThm{family.Add(registry.ProofEntry{
 
 var TwoOpenThomGluing = twoOpenThomGluingThm{family.Add(registry.ProofEntry{
 	Name: "TwoOpenThomGluing",
-	Key:  "prop_4063ef96f3cf1672",
+	Key:  "prop_2cfbd8eb4b0bcd6c",
 	Deps: []registry.EntryLike{
 		k_compact_support.Excision,
 		k_compact_support.OpenExtensionHomomorphism,
@@ -299,7 +343,7 @@ var TwoOpenThomGluing = twoOpenThomGluingThm{family.Add(registry.ProofEntry{
 		projection_bundle.TotalSpaceLocallyCompact,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀T:set(set(A)). ∀P:prod(num, A → num → num → complex). ∀U V:set(A).",
+		Binders: "∀T:set(set(A)). ∀P:projection_bundle_ops(A). ∀U V:set(A).",
 		Hypotheses: []string{
 			"continuous_projection_bundle(T, P)",
 			"locally_compact_space(T)",
@@ -334,7 +378,7 @@ var TwoOpenThomGluing = twoOpenThomGluingThm{family.Add(registry.ProofEntry{
 
 var CompactRelationLocalization = compactRelationLocalizationThm{family.Add(registry.ProofEntry{
 	Name: "CompactRelationLocalization",
-	Key:  "prop_35fcfb89ad4ab7c8",
+	Key:  "prop_b4c1223e0a6c585b",
 	Deps: []registry.EntryLike{
 		k_compact_support.Equivalence,
 		compact.CompactUnion,
@@ -347,9 +391,7 @@ var CompactRelationLocalization = compactRelationLocalizationThm{family.Add(regi
 		product_topology.PairedContinuousIff,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀T:set(set(A)). " +
-			"∀a b:prod(prod(num, A → num → num → complex), " +
-			"        prod(prod(num, A → num → num → complex), A → num → num → complex)).",
+		Binders: "∀T:set(set(A)). ∀a b:relative_triple(A).",
 		Hypotheses: []string{
 			"is_topology(T)",
 			"kc_triple(T, a)",

@@ -8,30 +8,23 @@ import (
 
 var DiffeomorphismDef = diffeomorphismDefThm{family.Define(registry.DefEntry{
 	Name:  "DiffeomorphismDef",
-	Key:   "prop_d155fcb24d5c7ea2",
+	Key:   "prop_24c35cabb155d3db",
 	Const: "smooth_manifold_diffeomorphism",
-	Type: "num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
-		"set(set(B)) → " +
-		"set(prod(set(B), B → num → real)) → " +
-		"(A → B) → " +
-		"bool",
-	Dimensions: []string{"n"},
-	Reading: "Source and target have the same displayed dimension. The " +
-		"inverse is the total inverse_on function, whose values are specified " +
-		"only on the target carrier; no orientation is part of this predicate.",
-	Deps: []registry.EntryLike{SmoothMapDef},
+	Type:  "manifold_ops(A) → manifold_ops(B) → (A → B) → bool",
+	Reading: "Source and target have equal dimension. The inverse is " +
+		"the total inverse_on function, whose values are specified only on " +
+		"the target carrier; no orientation is part of this predicate.",
+	Deps: []registry.EntryLike{
+		SmoothMapDef,
+		ManifoldOpsData.Fields[0],
+		ManifoldOpsData.Fields[1],
+	},
 	Equations: []string{
-		"∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀S:set(set(B)). " +
-			"∀ℬ:set(prod(set(B), B → num → real)). " +
-			"∀f:(A → B). " +
-			"    smooth_manifold_diffeomorphism⟨n⟩(T, 𝒜, S, ℬ, f) ⇔ " +
-			"    smooth_manifold_map⟨n, n⟩(T, 𝒜, S, ℬ, f) ∧ " +
-			"    homeomorphic_map(T, S, f) ∧ " +
-			"    smooth_manifold_map⟨n, n⟩(S, ℬ, T, 𝒜, inverse_on(⋃T, f))",
+		"∀M:manifold_ops(A). ∀N:manifold_ops(B). ∀f:(A → B). " +
+			"    smooth_manifold_diffeomorphism(M, N, f) ⇔ " +
+			"    M.dim = N.dim ∧ " +
+			"    smooth_manifold_map(M, N, f) ∧ " +
+			"    homeomorphic_map(M.topology, N.topology, f) ∧ " +
+			"    smooth_manifold_map(N, M, inverse_on(⋃M.topology, f))",
 	},
 })}

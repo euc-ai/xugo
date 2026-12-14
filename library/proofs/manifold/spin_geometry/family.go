@@ -7,6 +7,7 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/manifold/chern_weil"
 	_ "github.com/euc-ai/xugo/library/proofs/manifold/embedding_normal"
 	_ "github.com/euc-ai/xugo/library/proofs/manifold/projection_geometry"
+	_ "github.com/euc-ai/xugo/library/proofs/topology/projection_bundle"
 	"github.com/euc-ai/xugo/library/registry"
 )
 

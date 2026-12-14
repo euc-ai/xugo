@@ -116,12 +116,7 @@ that part (`ImageLeftInverse`).
 
 Two ways round a square that commutes on a set carry it to one set
 (`ImageSquare`), and a map carrying t into s, with a section carrying s
-into t that it undoes, carries t onto s (`ImageEqOfSection`). A map h
-carrying each set d(x), x in S, onto e(h(x)) carries their union onto
-the union of the sets e(y) over the image of S (`UnionsImageSquare`),
-and a map carrying each product u(x, y) to v(h(x), h(y)) carries the
-set of products onto the set of products of the images
-(`ImageOfProducts`).
+into t that it undoes, carries t onto s (`ImageEqOfSection`).
 
 ## Pulling back
 

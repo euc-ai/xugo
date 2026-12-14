@@ -27,34 +27,26 @@ import (
 // degree the coefficient is one, the minimal polynomial being monic, and above it zero.
 var PlaneModelOverPolynomials = planeModelOverPolynomialsThm{family.Add(registry.ProofEntry{
 	Name: "PlaneModelOverPolynomials",
-	Key:  "prop_eb660f2f1fc03620",
+	Key:  "prop_a36046fde5eb732b",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:field_on(A). ∀K k:set(A). ∀t z:A. ∀F:(num → A). ∀b:num.",
-		Hypotheses: []string{
-			"subfield(M, K)",
-			"integral_plane_model(restrict_field(M, K), k, t, z, F, b)",
-		},
-		Conclusion: "polynomial_over(«pmPolynomialsInK», F)",
-	}, func(
-		a *Argument,
-		M field.FieldFact[on.M],
-		K, k *Expr[Set[A]],
-		t, z *Expr[A],
-		F *Arrow[Nat, A],
-		b *Expr[Nat],
-		inField, model Fact,
-	) {
-		function := a.TermAs[FieldOps[A]]("restrict_field(M, K)")
-		functionRing := a.TermAs[RingOps[A]]("field_ring(restrict_field(M, K))")
-		zero, one := a.TermAs[A]("M.zero"), a.TermAs[A]("M.one")
+		Binders:    "∀P:integral_plane_model(A).",
+		Conclusion: "polynomial_over(«pmPolynomialsInK», P.equation)",
+	}, func(a *Argument, model Fact) {
+		P := ReadPlaneModel(a, model)
+		inField := PlaneModelFunctionsSubfield.Read(model).AsFact()
+		function := a.TermAs[FieldOps[A]]("restrict_field(P.ambient, P.functions)")
+		functionRing := a.TermAs[RingOps[A]]("field_ring(restrict_field(P.ambient, P.functions))")
+		zero, one := a.TermAs[A]("P.ambient.zero"), a.TermAs[A]("P.ambient.one")
 		polynomials := a.TermAs[Set[A]]("«pmPolynomialsInK»")
 		rational := a.TermAs[Set[A]]("«pmRationalInK»")
 		functionField := a.Have(
 			"K is a field under the operations of M",
-			"field_on(restrict_field(M, K))",
-			By(inField, field.SubfieldFieldOn.Read(M).At(K)))
+			"field_on(restrict_field(P.ambient, P.functions))",
+			By(inField, field.SubfieldFieldOn.Read(P.Ambient).At(P.Functions)))
 		data := a.Conjuncts(
-			a.Unfolded(model, IntegralPlaneModelDef),
+			a.Unfolded(model, IntegralPlaneModel),
+			"the ambient field is a field",
+			"K is a subfield of it",
 			"K is regular over k",
 			"t lies in K",
 			"t is transcendental over k",
@@ -66,35 +58,42 @@ var PlaneModelOverPolynomials = planeModelOverPolynomialsThm{family.Add(registry
 			"the weight is positive",
 			"the lower coefficients of F are polynomials in t")
 		regular, tInK, transcendental, zInK, minimal, lower :=
-			data[0], data[1], data[2], data[3], data[5], data[9]
-		tMember := a.MemberOf[on.Any](t, tInK)
-		zMember := a.MemberOf[on.Any](z, zInK)
+			data[2], data[3], data[4], data[5], data[7], data[11]
+		tMember := a.MemberOf[on.Any](P.Parameter, tInK)
+		zMember := a.MemberOf[on.Any](P.Generator, zInK)
 		kField := a.Have(
 			"k is a subfield of K",
-			"subfield(restrict_field(M, K), k)",
-			By(regular, function_field.RegularFunctionFieldDef.At(function, k, K)))
+			"subfield(restrict_field(P.ambient, P.functions), P.constants)",
+			By(regular, function_field.RegularFunctionFieldDef.At(function, P.Constants, P.Functions)))
 		rationalField := a.Have(
 			"k(t) is a subfield of K",
-			"subfield(restrict_field(M, K), «pmRationalInK»)",
-			By(kField, tInK, algebraic_element.AdjoinElementSubfield.Read(functionField).At(k, tMember)))
+			"subfield(restrict_field(P.ambient, P.functions), «pmRationalInK»)",
+			By(
+				kField,
+				tInK,
+				algebraic_element.AdjoinElementSubfield.Read(functionField).At(P.Constants, tMember)))
 		polynomialRing := a.Have(
 			"k[t] is a subring of K",
-			"subring(field_ring(restrict_field(M, K)), «pmPolynomialsInK»)",
-			By(kField, tInK, algebraic_element.PolynomialImageRing.Read(functionField).At(k, tMember)))
+			"subring(field_ring(restrict_field(P.ambient, P.functions)), «pmPolynomialsInK»)",
+			By(
+				kField,
+				tInK,
+				algebraic_element.PolynomialImageRing.Read(functionField).At(P.Constants, tMember)))
 		algebraic := a.Have(
 			"z is algebraic over k(t), K being algebraic over "+
 				"the rational functions of any transcendental element",
-			"algebraic_over(restrict_field(M, K), «pmRationalInK», z)",
+			"algebraic_over(restrict_field(P.ambient, P.functions), «pmRationalInK», P.generator)",
 			By(
 				regular,
 				tInK,
 				transcendental,
 				zInK,
-				rational_function_field.AlgebraicOverAnyTranscendental.Read(functionField).At(k, K, t, z)))
+				rational_function_field.AlgebraicOverAnyTranscendental.Read(functionField).At(
+					P.Constants, P.Functions, P.Parameter, P.Generator)))
 		spec := a.Conjuncts(
 			a.Have(
 				"so F is a monic polynomial over k(t)",
-				"polynomial_over(«pmRationalInK», F) ∧ polynomial_monic(F)",
+				"polynomial_over(«pmRationalInK», P.equation) ∧ polynomial_monic(P.equation)",
 				minimal.Rw(),
 				By(
 					rationalField,
@@ -105,37 +104,38 @@ var PlaneModelOverPolynomials = planeModelOverPolynomialsThm{family.Add(registry
 		overRational, monic := spec[0], spec[1]
 		values := a.Have(
 			"k[t] is the set of the values at t of the polynomials over k",
-			"∀u:A. u ∈ «pmPolynomialsInK» ⇔ ∃p:(num → A). polynomial_over(k, p) ∧ u = polynomial_eval(p, t)",
+			"∀u:A. "+
+				"    u ∈ «pmPolynomialsInK» ⇔ "+
+				"    ∃p:(num → A). polynomial_over(P.constants, p) ∧ u = polynomial_eval(p, P.parameter)",
 			Unfold(algebraic_element.PolynomialImageDef),
 			SetTac())
 		coefficients := a.Have(
 			"every coefficient of F lies in k[t]",
-			"∀i:num. F(i) ∈ «pmPolynomialsInK»",
+			"∀i:num. P.equation(i) ∈ «pmPolynomialsInK»",
 			Derive(func(c *Argument) {
 				i := c.FixAs[Nat]("i")
-				c.Cases(c.TermAs[Bool]("i < polynomial_degree(F)"))
+				c.Cases(c.TermAs[Bool]("i < polynomial_degree(P.equation)"))
 				c.When(
 					"below the degree the weight clause writes it as a polynomial in t",
 					func(d *Argument, below Fact) {
 						d.Show(
 							"so it lies in k[t]",
-							By(below, lower.At(i), values.At(d.TermAs[A]("F(i)"))))
+							By(below, lower.At(i), values.At(d.TermAs[A]("P.equation(i)"))))
 					})
 				c.Otherwise(
 					"at or above the degree it is one or zero",
 					func(d *Argument, notBelow Fact) {
-						d.Cases(d.TermAs[Bool]("i = polynomial_degree(F)"))
+						d.Cases(d.TermAs[Bool]("i = polynomial_degree(P.equation)"))
 						d.When(
 							"at the degree F is monic",
 							func(e *Argument, at Fact) {
 								e.Show(
 									"and k[t] holds one",
 									By(
-										Normalized,
 										monic,
 										polynomialRing,
 										at,
-										polynomial.PolynomialMonicDef.At(zero, one, F),
+										polynomial.PolynomialMonicDef.At(zero, one, P.Equation),
 										comm_ring.SubringOne.At(functionRing, polynomials)))
 							})
 						d.Otherwise(
@@ -143,7 +143,7 @@ var PlaneModelOverPolynomials = planeModelOverPolynomialsThm{family.Add(registry
 							func(e *Argument, notAt Fact) {
 								above := e.Have(
 									"i lies past the degree",
-									"suc(polynomial_degree(F)) ≤ i",
+									"suc(polynomial_degree(P.equation)) ≤ i",
 									ByArith(notBelow, notAt))
 								e.Show(
 									"and k[t] holds zero",
@@ -152,8 +152,9 @@ var PlaneModelOverPolynomials = planeModelOverPolynomialsThm{family.Add(registry
 										overRational,
 										polynomialRing,
 										comm_ring.SubringZero.At(functionRing, polynomials),
-										polynomial.DegreeVec.At(zero, rational, F),
-										vec_space.VecDef.At(zero, e.VecAt[A](e.TermAs[Nat]("suc(polynomial_degree(F))"), "F"))))
+										polynomial.DegreeVec.At(zero, rational, P.Equation),
+										vec_space.VecDef.At(
+											zero, e.VecAt[A](e.TermAs[Nat]("suc(polynomial_degree(P.equation))"), "P.equation"))))
 							})
 					})
 			}))
@@ -162,62 +163,68 @@ var PlaneModelOverPolynomials = planeModelOverPolynomialsThm{family.Add(registry
 			By(
 				coefficients,
 				overRational,
-				polynomial.PolynomialOverDef.At(zero, rational, F),
-				polynomial.PolynomialOverDef.At(zero, polynomials, F)))
+				polynomial.PolynomialOverDef.At(zero, rational, P.Equation),
+				polynomial.PolynomialOverDef.At(zero, polynomials, P.Equation)))
 	}),
 })}
 
-// PlaneSolutionPoint — a solution (x, y) of the plane equation in a field l over k is a
-// point of the chart k[t][z] over k, sending t to x and z to y: the point is the identity
-// of k lifted to k[t] at x, t being transcendental, and then to k[t][z] at y, y being a
-// root of the minimal polynomial of z moved to the coefficients F(i)(x).
+// PlaneSolutionPoint — for a plane model whose equation is a plane equation F read at t,
+// a solution (x, y) of F in a field l over k is a point of the chart k[t][z] over k,
+// sending t to x and z to y: the point is the identity of k lifted to k[t] at x, t being
+// transcendental, and then to k[t][z] at y, y being a root of the minimal polynomial of z
+// moved to the coefficients F(i)(x).
 var PlaneSolutionPoint = planeSolutionPointThm{family.Add(registry.ProofEntry{
 	Name: "PlaneSolutionPoint",
-	Key:  "prop_7f1e2a5131380eeb",
+	Key:  "prop_9a67b7b9cdcd55d7",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:field_on(A). ∀K k l:set(A). ∀t z:A. ∀F:(num → num → A). ∀b:num. ∀x y:A.",
+		Binders: "∀P:integral_plane_model(A). ∀l:set(A). ∀F:(num → num → A). ∀x y:A.",
 		Hypotheses: []string{
-			"subfield(M, K)",
-			"integral_plane_model(restrict_field(M, K), k, t, z, «f», b)",
-			"absolute_plane_equation(M, k, F)",
-			"subfield(M, l)",
-			"k ⊆ l",
+			"absolute_plane_equation(P.ambient, P.constants, F)",
+			"P.equation = «f»",
+			"subfield(P.ambient, l)",
+			"P.constants ⊆ l",
 			"x ∈ l",
 			"y ∈ l",
-			"polynomial_eval(λi:num. polynomial_eval(F(i), x), y) = M.zero",
+			"polynomial_eval(λi:num. polynomial_eval(F(i), x), y) = P.ambient.zero",
 		},
-		Conclusion: "∃φ:(A → A). φ ∈ algebra_points(«chartRing», «T», k, λu:A. u) ∧ φ(t) = x ∧ φ(z) = y",
+		Conclusion: "∃φ:(A → A). " +
+			"    φ ∈ algebra_points(«chartRing», «T», P.constants, λu:A. u) ∧ " +
+			"    φ(P.parameter) = x ∧ " +
+			"    φ(P.generator) = y",
 		Abbrev: Abbrev{
-			{Name: "f", Text: "λi:num. polynomial_eval(F(i), t)"},
-			{Name: "chartRing", Text: "restrict_ring(field_ring(M), «pmChart0»)"},
-			{Name: "T", Text: "restrict_ring(field_ring(M), l)"},
-			{Name: "Pk", Text: "polynomial_ring(restrict_ring(field_ring(M), k))"},
-			{Name: "minimal", Text: "minimal_polynomial(restrict_field(M, K), «pmRationalInK», z)"},
+			{Name: "f", Text: "λi:num. polynomial_eval(F(i), P.parameter)"},
+			{Name: "chartRing", Text: "restrict_ring(field_ring(P.ambient), «pmChart0»)"},
+			{Name: "T", Text: "restrict_ring(field_ring(P.ambient), l)"},
+			{Name: "Pk", Text: "polynomial_ring(restrict_ring(field_ring(P.ambient), P.constants))"},
+			{Name: "minimal", Text: "minimal_polynomial(restrict_field(P.ambient, P.functions), " +
+				"    «pmRationalInK», " +
+				"    P.generator)"},
 			{Name: "zeroed", Text: "λw:A. COND(w ∈ «chartRing».carrier, ψ(w), «T».zero)"},
 		},
 	}, func(
 		a *Argument,
-		M field.FieldFact[on.M],
-		K, k, l *Expr[Set[A]],
-		t, z *Expr[A],
+		model Fact,
+		l *Expr[Set[A]],
 		F *Arrow2[Nat, Nat, A],
-		b *Expr[Nat],
 		x, y *Expr[A],
-		inField, model, equation, lField, kInL, xIn, yIn, root Fact,
+		equation, link, lField, kInL, xIn, yIn, root Fact,
 	) {
-		function := a.TermAs[FieldOps[A]]("restrict_field(M, K)")
+		P := ReadPlaneModel(a, model)
+		inField := PlaneModelFunctionsSubfield.Read(model).AsFact()
+		function := a.TermAs[FieldOps[A]]("restrict_field(P.ambient, P.functions)")
 		target := a.TermAs[RingOps[A]]("«T»")
 		polynomials := a.TermAs[Set[A]]("«pmPolynomialsInK»")
 		rational := a.TermAs[Set[A]]("«pmRationalInK»")
 		identity := a.TermAs[Fun[A, A]]("λu:A. u")
-		zero := a.TermAs[A]("M.zero")
-		f := a.TermAs[Fun[Nat, A]]("«f»")
+		zero := a.TermAs[A]("P.ambient.zero")
 		functionField := a.Have(
 			"K is a field under the operations of M",
-			"field_on(restrict_field(M, K))",
-			By(inField, field.SubfieldFieldOn.Read(M).At(K)))
+			"field_on(restrict_field(P.ambient, P.functions))",
+			By(inField, field.SubfieldFieldOn.Read(P.Ambient).At(P.Functions)))
 		data := a.Conjuncts(
-			a.Unfolded(model, IntegralPlaneModelDef),
+			a.Unfolded(model, IntegralPlaneModel),
+			"the ambient field is a field",
+			"K is a subfield of it",
 			"K is a regular function field over k",
 			"t lies in K",
 			"t is transcendental over k",
@@ -228,36 +235,43 @@ var PlaneSolutionPoint = planeSolutionPointThm{family.Add(registry.ProofEntry{
 			"f has positive degree",
 			"the weight is positive",
 			"the coefficients of f have bounded degree")
-		regular, tInK, transcendental, zInK, isMinimal := data[0], data[1], data[2], data[3], data[5]
+		regular, tInK, transcendental, zInK, isMinimal := data[2], data[3], data[4], data[5], data[7]
 		kField := a.Have(
 			"k is a subfield of K",
-			"subfield(restrict_field(M, K), k)",
+			"subfield(restrict_field(P.ambient, P.functions), P.constants)",
 			By(
 				regular,
 				function_field.RegularFunctionFieldDef.At(
-					function, k, a.TermAs[Set[A]]("restrict_field(M, K).carrier"))))
+					function, P.Constants, a.TermAs[Set[A]]("restrict_field(P.ambient, P.functions).carrier"))))
 		algebraic := a.Have(
 			"z is algebraic over k(t), K being algebraic over "+
 				"the rational functions of any transcendental element",
-			"algebraic_over(restrict_field(M, K), «pmRationalInK», z)",
+			"algebraic_over(restrict_field(P.ambient, P.functions), «pmRationalInK», P.generator)",
 			By(
 				regular,
 				tInK,
 				transcendental,
 				zInK,
-				rational_function_field.AlgebraicOverAnyTranscendental.Read(functionField).At(k, K, t, z)))
+				rational_function_field.AlgebraicOverAnyTranscendental.Read(functionField).At(
+					P.Constants, P.Functions, P.Parameter, P.Generator)))
 		rationalField := a.Have(
 			"k(t) is a subfield of K",
-			"subfield(restrict_field(M, K), «pmRationalInK»)",
-			By(kField, tInK, algebraic_element.AdjoinElementSubfield.Read(functionField).AsFact().At(k, t)))
+			"subfield(restrict_field(P.ambient, P.functions), «pmRationalInK»)",
+			By(
+				kField,
+				tInK,
+				algebraic_element.AdjoinElementSubfield.Read(functionField).AsFact().At(P.Constants, P.Parameter)))
 		polynomialFacts := a.Conjuncts(
 			a.Have(
 				"k[t] is a subring of K between k and k(t)",
-				"subring(field_ring(restrict_field(M, K)), «pmPolynomialsInK») ∧ "+
-					"k ⊆ «pmPolynomialsInK» ∧ "+
-					"t ∈ «pmPolynomialsInK» ∧ "+
+				"subring(field_ring(restrict_field(P.ambient, P.functions)), «pmPolynomialsInK») ∧ "+
+					"P.constants ⊆ «pmPolynomialsInK» ∧ "+
+					"P.parameter ∈ «pmPolynomialsInK» ∧ "+
 					"«pmPolynomialsInK» ⊆ «pmRationalInK»",
-				By(kField, tInK, algebraic_element.PolynomialImageRing.Read(functionField).AsFact().At(k, t))),
+				By(
+					kField,
+					tInK,
+					algebraic_element.PolynomialImageRing.Read(functionField).AsFact().At(P.Constants, P.Parameter))),
 			"k[t] is a subring of K",
 			"holding k",
 			"and t",
@@ -274,46 +288,48 @@ var PlaneSolutionPoint = planeSolutionPointThm{family.Add(registry.ProofEntry{
 		rowsOverK := equationData[0]
 		coefficients := a.Have(
 			"each coefficient of F is a polynomial over k",
-			"∀i:num. polynomial_over(k, F(i))",
+			"∀i:num. polynomial_over(P.constants, F(i))",
 			By(
 				rowsOverK,
 				polynomial.PolynomialOverDef.At(
 					a.TermAs[Fun[Nat, A]]("«Pk».zero"), a.TermAs[Set[Fun[Nat, A]]]("«Pk».carrier"), F)))
 		minimalOver := a.Have(
 			"the minimal polynomial of z over k(t) is f, so it is over k[t]",
-			"polynomial_over(restrict_field(M, K).zero, «pmPolynomialsInK», «minimal»)",
+			"polynomial_over(restrict_field(P.ambient, P.functions).zero, «pmPolynomialsInK», «minimal»)",
 			isMinimal.RwRev(),
-			By(inField, model, PlaneModelOverPolynomials.Read(M).At(K, k, t, z, f, b)))
+			By(Read(PlaneModelOverPolynomials, model)))
 		scalarRing := a.Have(
 			"k is a ring under the operations of M",
-			"comm_ring_on(restrict_ring(field_ring(restrict_field(M, K)), k))",
-			By(kField, field.SubfieldCommRing.Read(functionField).AsFact().At(k)))
+			"comm_ring_on(restrict_ring(field_ring(restrict_field(P.ambient, P.functions)), P.constants))",
+			By(kField, field.SubfieldCommRing.Read(functionField).AsFact().At(P.Constants)))
 		targetRing := a.Have(
 			"l is a ring under the operations of M",
 			"comm_ring_on(«T»)",
-			By(lField, field.SubfieldCommRing.Read(M).At(l)))
+			By(lField, field.SubfieldCommRing.Read(P.Ambient).At(l)))
 		inclusion := a.Have(
 			"k includes into l",
-			"ring_homomorphism(restrict_ring(field_ring(restrict_field(M, K)), k), «T», λu:A. u)",
+			"ring_homomorphism( "+
+				"    restrict_ring(field_ring(restrict_field(P.ambient, P.functions)), P.constants), «T», λu:A. u)",
 			Unfold(ring_homomorphism.RingHomomorphism),
 			BySets(scalarRing, targetRing, kInL))
 		φ, firstLift := a.ObtainAs[Fun[A, A]](
 			"the inclusion of k lifts to k[t], sending t to x",
 			"∃φ:(A → A). "+
-				"    ring_homomorphism(restrict_ring(field_ring(restrict_field(M, K)), «pmPolynomialsInK»), "+
+				"    ring_homomorphism( "+
+				"        restrict_ring(field_ring(restrict_field(P.ambient, P.functions)), «pmPolynomialsInK»), "+
 				"        «T», "+
 				"        φ) ∧ "+
-				"    (∀c:A. c ∈ k ⇒ φ(c) = c) ∧ "+
-				"    φ(t) = x",
+				"    (∀c:A. c ∈ P.constants ⇒ φ(c) = c) ∧ "+
+				"    φ(P.parameter) = x",
 			By(
 				functionField,
 				kField,
-				field.SubfieldSubring.Read(functionField).AsFact().At(k),
+				field.SubfieldSubring.Read(functionField).AsFact().At(P.Constants),
 				tInK,
 				transcendental,
 				inclusion,
 				xIn,
-				algebraic_element.TranscendentalLift.At(function, target, k, identity, t, x)))
+				algebraic_element.TranscendentalLift.At(function, target, P.Constants, identity, P.Parameter, x)))
 		first := a.Conjuncts(
 			firstLift,
 			"φ is a ring map on k[t]",
@@ -321,10 +337,10 @@ var PlaneSolutionPoint = planeSolutionPointThm{family.Add(registry.ProofEntry{
 			"φ sends t to x")
 		φMap, φFixes, φAtT := first[0], first[1], first[2]
 		polynomialScalars := a.TermAs[RingOps[A]](
-			"restrict_ring(field_ring(restrict_field(M, K)), «pmPolynomialsInK»)")
+			"restrict_ring(field_ring(restrict_field(P.ambient, P.functions)), «pmPolynomialsInK»)")
 		moved := a.Have(
 			"φ moves each coefficient of f to the value of F(i) at x",
-			"∀i:num. φ(polynomial_eval(F(i), t)) = polynomial_eval(F(i), x)",
+			"∀i:num. φ(polynomial_eval(F(i), P.parameter)) = polynomial_eval(F(i), x)",
 			Derive(func(c *Argument) {
 				i := c.FixAs[Nat]("i")
 				row := c.TermAs[Fun[Nat, A]]("F(i)")
@@ -338,13 +354,16 @@ var PlaneSolutionPoint = planeSolutionPointThm{family.Add(registry.ProofEntry{
 							"a coefficient of F(i) lies in k",
 							By(
 								coefficients.At(i),
-								polynomial.PolynomialOverDef.At(zero, k, row),
+								polynomial.PolynomialOverDef.At(zero, P.Constants, row),
 								φFixes.At(d.TermAs[A]("F(i, j)"))))
 					}))
 				overPolynomials := c.Have(
 					"F(i) is a polynomial over k[t]",
 					"polynomial_over(«pmPolynomialsInK», F(i))",
-					By(kInPolynomials, coefficients.At(i), polynomial.PolynomialOverMono.At(zero, k, polynomials, row)))
+					By(
+						kInPolynomials,
+						coefficients.At(i),
+						polynomial.PolynomialOverMono.At(zero, P.Constants, polynomials, row)))
 				c.Show(
 					"a ring map carries the value at t to the value at its image x",
 					By(
@@ -353,11 +372,11 @@ var PlaneSolutionPoint = planeSolutionPointThm{family.Add(registry.ProofEntry{
 						φAtT,
 						overPolynomials,
 						tInPolynomials,
-						polynomial_evaluation.EvalAlongHomomorphism.At(polynomialScalars, target, φ, row, t)))
+						polynomial_evaluation.EvalAlongHomomorphism.At(polynomialScalars, target, φ, row, P.Parameter)))
 			}))
 		rootMoved := a.Have(
 			"y is a root of the minimal polynomial moved along φ",
-			"polynomial_eval(λi:num. φ(«minimal»(i)), y) = M.zero",
+			"polynomial_eval(λi:num. φ(«minimal»(i)), y) = P.ambient.zero",
 			Derive(func(c *Argument) {
 				pointwise := c.Have(
 					"the moved coefficients are the coefficients of the equation at x",
@@ -367,7 +386,7 @@ var PlaneSolutionPoint = planeSolutionPointThm{family.Add(registry.ProofEntry{
 						d.FixAs[Nat]("i")
 						d.Show(
 							"the minimal polynomial is f",
-							By(isMinimal, moved))
+							By(isMinimal, link, moved))
 					}))
 				c.Show(
 					"which is the equation at (x, y)",
@@ -377,31 +396,33 @@ var PlaneSolutionPoint = planeSolutionPointThm{family.Add(registry.ProofEntry{
 			a.Have(
 				"the minimal polynomial is monic and vanishes at z, and no "+
 					"nonzero polynomial over k(t) vanishing at z has smaller degree",
-				"polynomial_monic(restrict_field(M, K).zero, restrict_field(M, K).one, «minimal») ∧ "+
-					"polynomial_eval(restrict_field(M, K).add, "+
-					"    restrict_field(M, K).zero, "+
-					"    restrict_field(M, K).mul, "+
-					"    restrict_field(M, K).one, "+
+				"polynomial_monic(restrict_field(P.ambient, P.functions).zero, "+
+					"    restrict_field(P.ambient, P.functions).one, "+
+					"    «minimal») ∧ "+
+					"polynomial_eval(restrict_field(P.ambient, P.functions).add, "+
+					"    restrict_field(P.ambient, P.functions).zero, "+
+					"    restrict_field(P.ambient, P.functions).mul, "+
+					"    restrict_field(P.ambient, P.functions).one, "+
 					"    «minimal», "+
-					"    z) = "+
-					"restrict_field(M, K).zero ∧ "+
+					"    P.generator) = "+
+					"restrict_field(P.ambient, P.functions).zero ∧ "+
 					"(∀q:(num → A). "+
-					"    polynomial_over(restrict_field(M, K).zero, «pmRationalInK», q) ∧ "+
-					"    q ≠ vec_zero(restrict_field(M, K).zero) ∧ "+
-					"    polynomial_eval(restrict_field(M, K).add, "+
-					"        restrict_field(M, K).zero, "+
-					"        restrict_field(M, K).mul, "+
-					"        restrict_field(M, K).one, "+
+					"    polynomial_over(restrict_field(P.ambient, P.functions).zero, «pmRationalInK», q) ∧ "+
+					"    q ≠ vec_zero(restrict_field(P.ambient, P.functions).zero) ∧ "+
+					"    polynomial_eval(restrict_field(P.ambient, P.functions).add, "+
+					"        restrict_field(P.ambient, P.functions).zero, "+
+					"        restrict_field(P.ambient, P.functions).mul, "+
+					"        restrict_field(P.ambient, P.functions).one, "+
 					"        q, "+
-					"        z) = "+
-					"    restrict_field(M, K).zero ⇒ "+
-					"    polynomial_degree(restrict_field(M, K).zero, «minimal») ≤ "+
-					"    polynomial_degree(restrict_field(M, K).zero, q))",
+					"        P.generator) = "+
+					"    restrict_field(P.ambient, P.functions).zero ⇒ "+
+					"    polynomial_degree(restrict_field(P.ambient, P.functions).zero, «minimal») ≤ "+
+					"    polynomial_degree(restrict_field(P.ambient, P.functions).zero, q))",
 				By(
 					rationalField,
 					algebraic,
 					algebraic_element.MinimalPolynomialSpec.Read(functionField).At(
-						rational, a.MemberOf[on.Any](z, zInK)))),
+						rational, a.MemberOf[on.Any](P.Generator, zInK)))),
 			"it is monic",
 			"it vanishes at z",
 			"it has least degree over k(t)")
@@ -411,29 +432,31 @@ var PlaneSolutionPoint = planeSolutionPointThm{family.Add(registry.ProofEntry{
 			Statement{
 				Binders: "∀q:(num → A).",
 				Hypotheses: []string{
-					"polynomial_over(restrict_field(M, K).zero, «pmPolynomialsInK», q)",
-					"q ≠ vec_zero(restrict_field(M, K).zero)",
-					"polynomial_eval(restrict_field(M, K).add, " +
-						"    restrict_field(M, K).zero, " +
-						"    restrict_field(M, K).mul, " +
-						"    restrict_field(M, K).one, " +
+					"polynomial_over(restrict_field(P.ambient, P.functions).zero, «pmPolynomialsInK», q)",
+					"q ≠ vec_zero(restrict_field(P.ambient, P.functions).zero)",
+					"polynomial_eval(restrict_field(P.ambient, P.functions).add, " +
+						"    restrict_field(P.ambient, P.functions).zero, " +
+						"    restrict_field(P.ambient, P.functions).mul, " +
+						"    restrict_field(P.ambient, P.functions).one, " +
 						"    q, " +
-						"    z) = " +
-						"restrict_field(M, K).zero",
+						"    P.generator) = " +
+						"restrict_field(P.ambient, P.functions).zero",
 				},
-				Conclusion: "polynomial_degree(restrict_field(M, K).zero, «minimal») ≤ " +
-					"polynomial_degree(restrict_field(M, K).zero, q)",
+				Conclusion: "polynomial_degree(restrict_field(P.ambient, P.functions).zero, «minimal») ≤ " +
+					"polynomial_degree(restrict_field(P.ambient, P.functions).zero, q)",
 			},
 			By(leastOverRational, polynomialsInRational, polynomial.PolynomialOverMono))
 		ψ, secondLift := a.ObtainAs[Fun[A, A]](
 			"φ lifts to k[t][z], sending z to y",
 			"∃ψ:(A → A). "+
-				"    ring_homomorphism(restrict_ring(field_ring(restrict_field(M, K)), "+
-				"            polynomial_image(field_ring(restrict_field(M, K)), «pmPolynomialsInK», z)), "+
+				"    ring_homomorphism(restrict_ring(field_ring(restrict_field(P.ambient, P.functions)), "+
+				"            polynomial_image(field_ring(restrict_field(P.ambient, P.functions)), "+
+				"                «pmPolynomialsInK», "+
+				"                P.generator)), "+
 				"        «T», "+
 				"        ψ) ∧ "+
 				"    (∀c:A. c ∈ «pmPolynomialsInK» ⇒ ψ(c) = φ(c)) ∧ "+
-				"    ψ(z) = y",
+				"    ψ(P.generator) = y",
 			By(
 				functionField,
 				polynomialsSubring,
@@ -446,7 +469,7 @@ var PlaneSolutionPoint = planeSolutionPointThm{family.Add(registry.ProofEntry{
 				yIn,
 				rootMoved,
 				algebraic_element.HomomorphismExtendsAtRoot.Read(field.RingOn.Read(functionField)).AsFact().At(
-					target, polynomials, φ, a.TermAs[Fun[Nat, A]]("«minimal»"), z, y)))
+					target, polynomials, φ, a.TermAs[Fun[Nat, A]]("«minimal»"), P.Generator, y)))
 		second := a.Conjuncts(
 			secondLift,
 			"ψ is a ring map on k[t][z]",
@@ -455,7 +478,10 @@ var PlaneSolutionPoint = planeSolutionPointThm{family.Add(registry.ProofEntry{
 		ψMap, ψExtends, ψAtZ := second[0], second[1], second[2]
 		chartIs := a.Have(
 			"the chart is k[t][z]",
-			"«pmChart0» = polynomial_image(field_ring(restrict_field(M, K)), «pmPolynomialsInK», z)",
+			"«pmChart0» = "+
+				"polynomial_image(field_ring(restrict_field(P.ambient, P.functions)), "+
+				"    «pmPolynomialsInK», "+
+				"    P.generator)",
 			Simp(Fwd(PlaneChartZeroDef), Fwd(field.RestrictFieldRing)),
 			Refl())
 		chartRing := a.TermAs[RingOps[A]]("«chartRing»")
@@ -468,22 +494,23 @@ var PlaneSolutionPoint = planeSolutionPointThm{family.Add(registry.ProofEntry{
 		inChart := a.Conjuncts(
 			a.Have(
 				"the chart holds k[t] and z",
-				"«pmPolynomialsInK» ⊆ «pmChart0» ∧ z ∈ «pmChart0»",
+				"«pmPolynomialsInK» ⊆ «pmChart0» ∧ P.generator ∈ «pmChart0»",
 				By(
 					chartIs,
 					polynomialsSubring,
 					zInK,
-					algebraic_element.PolynomialImageSubring.Read(functionField).AsFact().At(polynomials, z))),
+					algebraic_element.PolynomialImageSubring.Read(functionField).AsFact().At(
+						polynomials, P.Generator))),
 			"the chart holds k[t]",
 			"the chart holds z")
 		polynomialsInChart, zInChart := inChart[0], inChart[1]
 		kInChart := a.Have(
 			"k lies in the chart",
-			"k ⊆ «chartRing».carrier",
+			"P.constants ⊆ «chartRing».carrier",
 			BySets(kInPolynomials, polynomialsInChart))
 		fixesK := a.Have(
 			"ψ fixes k, extending φ",
-			"∀c:A. c ∈ k ⇒ ψ(c) = c",
+			"∀c:A. c ∈ P.constants ⇒ ψ(c) = c",
 			Derive(func(d *Argument) {
 				c := d.FixAs[A]("c")
 				inScalars := d.Assume()
@@ -498,19 +525,19 @@ var PlaneSolutionPoint = planeSolutionPointThm{family.Add(registry.ProofEntry{
 		zeroed := a.Conjuncts(
 			a.Have(
 				"set to zero off the chart, ψ is a point of the chart",
-				"«zeroed» ∈ algebra_points(«chartRing», «T», k, λu:A. u) ∧ "+
+				"«zeroed» ∈ algebra_points(«chartRing», «T», P.constants, λu:A. u) ∧ "+
 					"(∀w:A. w ∈ «chartRing».carrier ⇒ «zeroed»(w) = ψ(w))",
 				By(
 					pointMap,
 					kInChart,
 					fixesK,
-					algebra_points.AlgebraPointsOfRingMap.At(chartRing, target, k, identity, ψ))),
+					algebra_points.AlgebraPointsOfRingMap.At(chartRing, target, P.Constants, identity, ψ))),
 			"it is a point of the chart",
 			"it is ψ on the chart")
 		point, agreesWithψ := zeroed[0], zeroed[1]
 		onChart := a.Have(
 			"the chart holds t and z",
-			"t ∈ «chartRing».carrier ∧ z ∈ «chartRing».carrier",
+			"P.parameter ∈ «chartRing».carrier ∧ P.generator ∈ «chartRing».carrier",
 			BySets(polynomialsInChart, zInChart, tInPolynomials))
 		a.Take(a.TermAs[Fun[A, A]]("«zeroed»"))
 		a.Show(
@@ -518,10 +545,10 @@ var PlaneSolutionPoint = planeSolutionPointThm{family.Add(registry.ProofEntry{
 			By(
 				point,
 				onChart,
-				agreesWithψ.At(t),
-				agreesWithψ.At(z),
+				agreesWithψ.At(P.Parameter),
+				agreesWithψ.At(P.Generator),
 				tInPolynomials,
-				ψExtends.At(t),
+				ψExtends.At(P.Parameter),
 				ψAtZ,
 				φAtT))
 	}),

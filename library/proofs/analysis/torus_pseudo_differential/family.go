@@ -7,6 +7,7 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/analysis/torus_fourier"
 	_ "github.com/euc-ai/xugo/library/proofs/analysis/torus_sobolev"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
+	_ "github.com/euc-ai/xugo/library/proofs/complex/unordered_sum"
 	_ "github.com/euc-ai/xugo/library/proofs/real/real_zpow"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/vec_smooth"
 	"github.com/euc-ai/xugo/library/registry"

@@ -312,17 +312,7 @@ var godementCofaceComparisonLaws = godementCofaceComparisonLawsThm{family.Add(re
 					})),
 				Case(
 					"the last coface in degree zero reads the stalkwise unit",
-					Derive(func(c *Argument) {
-						U, x := c.FixAs[A]("U"), c.FixAs[treeClass]("x")
-						c.Show(
-							"read the degree zero shifted comparison",
-							By(
-								h[0],
-								h[1],
-								h[2],
-								c.Assume(),
-								At(godementSecondCofaceComparison, R, C, J, X, P, a, F, res, U, x)))
-					})),
+					By(h[0], h[1], h[2], godement_complex.GodementSecondCofaceMap.At(R, C, J, X, P, a, F, res))),
 			))
 	}),
 })}

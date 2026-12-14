@@ -14,7 +14,7 @@ import (
 
 var FiberIntegralSupport = fiberIntegralSupportThm{family.Add(registry.ProofEntry{
 	Name: "FiberIntegralSupport",
-	Key:  "prop_a2e46eb3b9195de0",
+	Key:  "prop_abe3ad5c1c18c47a",
 	Reading: "The projected support need not be compact, but it is closed because the entire " +
 		"fiber is compact. Only inclusion is claimed: different fiber contributions may cancel.",
 	Deps: []registry.EntryLike{
@@ -27,21 +27,16 @@ var FiberIntegralSupport = fiberIntegralSupportThm{family.Add(registry.ProofEntr
 		product_topology.ProjectionClosedMap,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n m k:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀S:set(set(B)). " +
-			"∀ℬ:set(prod(set(B), B → num → real)). " +
+		Binders: "∀M:smooth_manifold_on(A). " +
+			"∀N:oriented_manifold_on(B). " +
+			"∀k:num. " +
 			"∀ω:(prod(set(prod(A, B)), prod(A, B) → num → real) → (num → real) → (num → num → real) → real).",
 		Hypotheses: []string{
-			"smooth_manifold⟨n⟩(T, 𝒜)",
-			"oriented_manifold⟨m⟩(S, ℬ)",
-			"compact_in(S, ⋃S)",
-			"manifold_form_on⟨n + m⟩(product_topology(T, S), smooth_product_atlas⟨n, m⟩(𝒜, ℬ), k + m, ω)",
+			"compact_in(N.topology, ⋃N.topology)",
+			"manifold_form_on(product_manifold(M, N), k + N.dim, ω)",
 		},
-		Conclusion: "manifold_form_support⟨n⟩(T, 𝒜, manifold_fiber_integral⟨n, m⟩(T, 𝒜, S, ℬ, k, ω)) ⊆ " +
-			"image(fst, " +
-			"    manifold_form_support⟨n + m⟩(product_topology(T, S), smooth_product_atlas⟨n, m⟩(𝒜, ℬ), ω))",
+		Conclusion: "manifold_form_support(M, manifold_fiber_integral(M, N, k, ω)) ⊆ " +
+			"image(fst, manifold_form_support(product_manifold(M, N), ω))",
 	},
 		"Outside the projection of the product support, every vertical slice is zero at "+
 			"every fiber point, so the fiber integral is zero. The product support is closed "+
@@ -51,7 +46,7 @@ var FiberIntegralSupport = fiberIntegralSupportThm{family.Add(registry.ProofEntr
 
 var FiberIntegralCompactSupport = fiberIntegralCompactSupportThm{family.Add(registry.ProofEntry{
 	Name: "FiberIntegralCompactSupport",
-	Key:  "prop_8a3e9eb47418013d",
+	Key:  "prop_eeb5a560d69a7bdf",
 	Deps: []registry.EntryLike{
 		FiberIntegralSupport,
 		FiberIntegralForm,
@@ -62,22 +57,16 @@ var FiberIntegralCompactSupport = fiberIntegralCompactSupportThm{family.Add(regi
 		compact.ClosedSubsetCompact,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n m k:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀S:set(set(B)). " +
-			"∀ℬ:set(prod(set(B), B → num → real)). " +
+		Binders: "∀M:smooth_manifold_on(A). " +
+			"∀N:oriented_manifold_on(B). " +
+			"∀k:num. " +
 			"∀ω:(prod(set(prod(A, B)), prod(A, B) → num → real) → (num → real) → (num → num → real) → real).",
 		Hypotheses: []string{
-			"smooth_manifold⟨n⟩(T, 𝒜)",
-			"oriented_manifold⟨m⟩(S, ℬ)",
-			"compact_in(S, ⋃S)",
-			"manifold_form_on⟨n + m⟩(product_topology(T, S), smooth_product_atlas⟨n, m⟩(𝒜, ℬ), k + m, ω)",
-			"compact_in(product_topology(T, S), " +
-				"    manifold_form_support⟨n + m⟩(product_topology(T, S), smooth_product_atlas⟨n, m⟩(𝒜, ℬ), ω))",
+			"compact_in(N.topology, ⋃N.topology)",
+			"manifold_form_on(product_manifold(M, N), k + N.dim, ω)",
+			"compact_in(product_manifold(M, N).topology, manifold_form_support(product_manifold(M, N), ω))",
 		},
-		Conclusion: "compact_in(T, " +
-			"    manifold_form_support⟨n⟩(T, 𝒜, manifold_fiber_integral⟨n, m⟩(T, 𝒜, S, ℬ, k, ω)))",
+		Conclusion: "compact_in(M.topology, manifold_form_support(M, manifold_fiber_integral(M, N, k, ω)))",
 	},
 		"The continuous product projection sends the compact product support to "+
 			"a compact subset of the base. FiberIntegralSupport bounds the closed "+
@@ -86,7 +75,7 @@ var FiberIntegralCompactSupport = fiberIntegralCompactSupportThm{family.Add(regi
 
 var FiberIntegralZeroDimension = fiberIntegralZeroDimensionThm{family.Add(registry.ProofEntry{
 	Name: "FiberIntegralZeroDimension",
-	Key:  "prop_d5e855681f818f0c",
+	Key:  "prop_22d6f61cfffad491",
 	Reading: "There are no vertical columns when the fiber dimension is zero. Every " +
 		"point has positive sign under the atlas convention, and the result is the finite " +
 		"sum of section pullbacks, not an arbitrarily signed sum. The whole fiber is " +
@@ -105,22 +94,19 @@ var FiberIntegralZeroDimension = fiberIntegralZeroDimensionThm{family.Add(regist
 		compact.DiscreteCompactIffFinite,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n k:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀S:set(set(B)). " +
-			"∀ℬ:set(prod(set(B), B → num → real)). " +
+		Binders: "∀M:smooth_manifold_on(A). " +
+			"∀N:oriented_manifold_on(B). " +
+			"∀k:num. " +
 			"∀ω:(prod(set(prod(A, B)), prod(A, B) → num → real) → (num → real) → (num → num → real) → real).",
 		Hypotheses: []string{
-			"smooth_manifold⟨n⟩(T, 𝒜)",
-			"oriented_manifold⟨0⟩(S, ℬ)",
-			"compact_in(S, ⋃S)",
-			"manifold_form_on⟨n + 0⟩(product_topology(T, S), smooth_product_atlas⟨n, 0⟩(𝒜, ℬ), k + 0, ω)",
+			"N.dim = 0",
+			"compact_in(N.topology, ⋃N.topology)",
+			"manifold_form_on(product_manifold(M, N), k, ω)",
 		},
-		Conclusion: "finite(⋃S) ∧ " +
-			"manifold_fiber_integral⟨n, 0⟩(T, 𝒜, S, ℬ, k, ω) = " +
+		Conclusion: "finite(⋃N.topology) ∧ " +
+			"manifold_fiber_integral(M, N, k, ω) = " +
 			"λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). " +
-			"    Σ_{b∈⋃S} manifold_form_pullback⟨n, n + 0⟩(T, 𝒜, product_topology(T, S), smooth_product_atlas⟨n, 0⟩(𝒜, ℬ), k, λx:A. (x, b), ω, c, y, P)",
+			"    Σ_{b∈⋃N.topology} manifold_form_pullback(M, product_manifold(M, N), k, λx:A. (x, b), ω, c, y, P)",
 	},
 		"A compact zero-dimensional manifold is a finite discrete set. At each base chart and "+
 			"horizontal frame its vertical slice is a zero-form, and IntegralZeroDimension sums its "+

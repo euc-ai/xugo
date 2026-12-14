@@ -13,7 +13,7 @@ var familyCNF []byte
 var family = registry.NewFamily("scheme/projective_form_pair", familyCNF).WithOuterAbbrev(
 	projective_generic_point.ChapterAbbrev).WithAbbrev(Abbrev{
 	{Name: "noCommonZero", Text: "∀z:(num → A). " +
-		"    z ∈ projective_equation_points(field_ring(M), k, M.carrier, n, E) ⇒ " +
+		"    z ∈ «equationPoints» ⇒ " +
 		"    polynomial_algebra_eval(«hilbertCoefficients», field_ring(M), (λa:A. a), z, F) ≠ M.zero ∨ " +
 		"    polynomial_algebra_eval(«hilbertCoefficients», field_ring(M), (λa:A. a), z, G) ≠ M.zero"},
 })

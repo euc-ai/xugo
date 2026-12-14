@@ -68,7 +68,7 @@ var GodementDifferentialDef = godementDifferentialDefThm{family.Define(registry.
 // resolution, every degree on one host type.
 var GodementComplexDef = godementComplexDefThm{family.Define(registry.DefEntry{
 	Name:  "GodementComplexDef",
-	Key:   "prop_2d7453a0f83fef42",
+	Key:   "prop_6c1b6a41f3ac4d15",
 	Const: "godement_complex",
 	Type: "ring_ops(B) → " +
 		"category_ops(A, M) → " +
@@ -92,28 +92,13 @@ var GodementComplexDef = godementComplexDefThm{family.Define(registry.DefEntry{
 			"∀res:(M → D → D). " +
 			"∀U:A. " +
 			"    godement_complex(R, C, X, P, a, F, res, U) = " +
-			"    pack_complex(λγ:(num → set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D)))). " +
-			"        λδ:(num → set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D)))). " +
-			"        λm:num. " +
-			"            «level»(m).add(γ(m), δ(m)), " +
-			"        λm:num. «level»(m).zero, " +
-			"        λγ:(num → set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D)))). λm:num. " +
-			"            «level»(m).neg(γ(m)), " +
-			"        λu:B. λγ:(num → set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D)))). λm:num. " +
-			"            «level»(m).smul(u, γ(m)), " +
-			"        λn:num. " +
-			"            {γ:num → set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D))) | " +
-			"                γ(n) ∈ «level»(n).carrier ∧ (∀m:num. m ≠ n ⇒ γ(m) = «level»(m).zero)}, " +
-			"        λn:num. λγ:(num → set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D)))). λm:num. " +
-			"            COND(m = n + 1, " +
-			"                godement_differential(R, C, X, P, a, F, res, n, U, γ(n)), " +
-			"                «level»(m).zero))",
+			"    supported_complex(«level», λn:num. godement_differential(R, C, X, P, a, F, res, n, U))",
 	},
 	Deps: []registry.EntryLike{GodementDifferentialDef},
-	Reading: "A point of the host type is a family of classes, one for each degree. " +
-		"The operations are those of the modules of classes, degree by degree; the cochains " +
-		"of degree n are the families whose class of degree n is any and whose other classes " +
-		"are the zeros, so the zero family is the zero of every degree. The term of degree n " +
-		"is the sections over U of the (n+1)-fold iterate of the functor of families of " +
-		"germs: the sheaf itself is not a term, and its sections are the cocycles of degree 0.",
+	Reading: "A point of the host type is a family of classes, one for each degree. The " +
+		"operations are those of the modules of classes, degree by degree; the cochains of degree n " +
+		"are the families whose class of degree n is any and whose other classes are the zeros, so the " +
+		"zero family is the zero of every degree. The term of degree n is the sections over U of the " +
+		"(n+1)-fold iterate of the functor of families of germs. For a sheaf on a site with " +
+		"conservative points, the augmentation identifies sections over U with the degree-zero cocycles.",
 })}

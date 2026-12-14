@@ -1,8 +1,8 @@
 # dirac_index — the twisted Spin Dirac operator and its index
 
-A finite Spin atlas and its projected spinor realization determine the induced metric connection. The operator is the sum c(ej) times the covariant derivative in ej, twisted by a projected complex bundle connection. Its principal symbol is i c(xi sharp), from the even spinors to odd spinors. Definitions use derivatives, the local orthonormal frames and the explicit Clifford matrices.
+A Spin structure `σ:spin_structure_ops(A)` on an oriented even-dimensional manifold `M:manifold_ops(A)` with its lifted metric connection `spinor_connection(M, σ)` determines the twisted Dirac operator `spin_dirac_operator(M, σ, E, Δ)` as the sum of Clifford multiplication `c(e_j)` composed with the tensor-product covariant derivative along local orthonormal tangent frames. Its principal symbol `spin_dirac_symbol(M, σ, E)` is `i c(xi sharp)`, mapping even spinors twisted by `E` to odd spinors twisted by `E`.
 
-The A-hat class is the constant-one formal square root of the Todd class of the complexified tangent bundle; the root identity identifies it with the usual product $\frac{x/2}{\sinh(x/2)}$. The symbol-character comparison and the general elliptic index formula give the twisted Spin formula. Spin-c and arbitrary Clifford modules are distinct extensions and no formula for them is asserted here.
+The A-hat class `a_hat_class(M)` is the constant-one formal square root of `tangent_todd_class(M)`; the root identity identifies it with the usual product $\frac{x/2}{\sinh(x/2)}$. `TwistedDiracIndex` states the index directly in terms of `analytic_index.elliptic_operator_index` (independent of Sobolev localization and order), equating it with the integral of `twisted_dirac_character(M, E)`. Spin-c and arbitrary Clifford modules are distinct extensions and no formula for them is asserted here.
 
 ## Members
 
@@ -19,4 +19,4 @@ The A-hat class is the constant-one formal square root of the Todd class of the 
 | `IntegrandDef` | Definition of `twisted_dirac_character` |
 | `AHatSquare` | The A-hat class is the unique constant-one formal square root of the tangent Todd class — card |
 | `DiracElliptic` | The concrete twisted Spin Dirac operator is first-order elliptic with the displayed symbol — card |
-| `TwistedDiracIndex` | The twisted Spin Dirac index is the integral of A-hat times the twisting Chern character — card |
+| `TwistedDiracIndex` | The elliptic index of the twisted Spin Dirac operator equals the integral of A-hat times the twisting Chern character — card |

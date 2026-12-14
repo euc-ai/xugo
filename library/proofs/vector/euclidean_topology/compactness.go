@@ -2,12 +2,13 @@
 // induction on n, the box of ℝⁿ⁺¹ being the box of ℝⁿ times ⟦a, b⟧ with
 // a coordinate appended; so a sequence of the unit cube, the box ⟦0, 1⟧ⁿ,
 // has a subsequence converging in the cube, and a closed set within a
-// bounded norm is compact (Heine–Borel); each coordinate, a continuous
-// real function, takes a least and a greatest value on a non-empty compact
-// set; the norm is continuous, so the closed unit ball and the unit
-// sphere, cut out by the norm, are closed, hence compact; and the sphere
-// Sⁿ bounds the ball D^(n + 1), what lies inside it being the open unit
-// ball.
+// bounded norm is compact (Heine–Borel), a closed ball among them; each
+// coordinate, a continuous real function, takes a least and a greatest
+// value on a non-empty compact set, and a real function continuous on a
+// compact set is uniformly continuous there (Heine–Cantor); the norm is
+// continuous, so the closed unit ball and the unit sphere, cut out by the
+// norm, are closed, hence compact; and the sphere Sⁿ bounds the ball
+// D^(n + 1), what lies inside it being the open unit ball.
 
 package euclidean_topology
 
@@ -432,6 +433,148 @@ var CompactCoordinateExtremes = compactCoordinateExtremesThm{family.Add(registry
 	}),
 })}
 
+// CompactUniformlyContinuous — Heine–Cantor in ℝⁿ: a real function
+// continuous at every point of a compact set K is uniformly continuous on
+// K. Continuity at each point of K passes to K as a subspace, and a function
+// continuous on the compact subspace K is uniformly continuous there
+// (CompactSubspaceUniformlyContinuous).
+var CompactUniformlyContinuous = compactUniformlyContinuousThm{family.Add(registry.ProofEntry{
+	Name: "CompactUniformlyContinuous",
+	Key:  "prop_62c1a947121430c0",
+	Build: family.Theorem(Statement{
+		Binders: "∀n:num. ∀K:set(num → real). ∀f:((num → real) → real). ∀ε:real.",
+		Hypotheses: []string{
+			"compact_in(euclidean_topology(n), K)",
+			"∀x:(num → real). x ∈ K ⇒ continuous_map_at(euclidean_topology(n), real_topology, f, x)",
+			"&0 < ε",
+		},
+		Conclusion: "∃δ:real. " +
+			"    &0 < δ ∧ ∀y z:(num → real). y ∈ K ∧ z ∈ K ∧ ‖y - z‖_n < δ ⇒ |f(y) - f(z)| < ε",
+	},
+		func(
+			a *Argument,
+			n *Expr[Nat],
+			K *Expr[Set[Fun[Nat, Real]]],
+			f *Arrow[Fun[Nat, Real], Real],
+			ε *Expr[Real],
+			compactK, continuousF, positive Fact,
+		) {
+			type point = Fun[Nat, Real]
+			T := a.TermAs[Set[Set[point]]]("euclidean_topology(n)")
+			line := a.TermAs[Set[Set[Real]]]("real_topology")
+			subK := a.TermAs[Set[Set[point]]]("subtopology(euclidean_topology(n), K)")
+			topology := a.Have(
+				"K is a space",
+				"is_topology(subtopology(euclidean_topology(n), K))",
+				By(topological_space.SubtopologyTopology, EuclideanTopology.At(n)))
+			pointwise := a.Have(
+				"f is continuous at each point of K, read in K",
+				Statement{
+					Binders: "∀y:(num → real).",
+					Hypotheses: []string{
+						"y ∈ ⋃subtopology(euclidean_topology(n), K)",
+					},
+					Conclusion: "continuous_map_at(subtopology(euclidean_topology(n), K), real_topology, f, y)",
+				},
+				Derive(func(c *Argument) {
+					y := c.FixAs[point]("y")
+					inSub := c.Assume()
+					inK := c.Have(
+						"y is a point of K",
+						"y ∈ K",
+						BySets(inSub, topological_space.SubtopologySpace.At(T, K)))
+					c.Show(
+						"continuity at y in ℝⁿ passes to K",
+						By(continuousF.At(y), inK, continuous.FromSubtopologyAt.At(T, line, f, K, y)))
+				}))
+			continuity := a.Have(
+				"so f is continuous on K as a subspace",
+				"continuous_map(subtopology(euclidean_topology(n), K), real_topology, f)",
+				By(topology, pointwise, continuous.ContinuousIffAt.At(subK, line, f)))
+			a.Show(
+				"and so uniformly continuous on the compact K",
+				By(compactK, continuity, positive, CompactSubspaceUniformlyContinuous.At(n, K, f, ε)))
+		}),
+})}
+
+// CompactSubspaceUniformlyContinuous — a real function continuous on a compact
+// set K of ℝⁿ, as a subspace, is uniformly continuous on K: K with the
+// distance is a compact metric space whose topology is that of K in ℝⁿ, and
+// Heine–Cantor applies there.
+var CompactSubspaceUniformlyContinuous = compactSubspaceUniformlyContinuousThm{family.Add(registry.ProofEntry{
+	Name: "CompactSubspaceUniformlyContinuous",
+	Key:  "prop_89ecfbe1d436e7ec",
+	Build: family.Theorem(Statement{
+		Binders: "∀n:num. ∀K:set(num → real). ∀f:((num → real) → real). ∀ε:real.",
+		Hypotheses: []string{
+			"compact_in(euclidean_topology(n), K)",
+			"continuous_map(subtopology(euclidean_topology(n), K), real_topology, f)",
+			"&0 < ε",
+		},
+		Conclusion: "∃δ:real. " +
+			"    &0 < δ ∧ ∀y z:(num → real). y ∈ K ∧ z ∈ K ∧ ‖y - z‖_n < δ ⇒ |f(y) - f(z)| < ε",
+	}, func(
+		a *Argument,
+		n *Expr[Nat],
+		K *Expr[Set[Fun[Nat, Real]]],
+		f *Arrow[Fun[Nat, Real], Real],
+		ε *Expr[Real],
+		compactK, continuousF, positive Fact,
+	) {
+		type point = Fun[Nat, Real]
+		T := a.TermAs[Set[Set[point]]]("euclidean_topology(n)")
+		space := a.TermAs[Set[point]]("{u:num → real | vec⟨n⟩(u)}")
+		distance := a.TermAs[Fun2[point, point, Real]]("vec_dist⟨n⟩")
+		euclideanMetric := euclidean.EuclideanMetric.At(n)
+		inSpace := a.Have(
+			"K lies in ℝⁿ",
+			"K ⊆ {u:num → real | vec⟨n⟩(u)}",
+			By(compactK, compact.CompactInDef.At(T, K), EuclideanSpace.At(n)))
+		metric := a.Have(
+			"so the Euclidean distance restricts to a metric on K",
+			"metric_space(K, vec_dist⟨n⟩)",
+			By(inSpace, euclideanMetric, metric_space.SubMetricSpace.At(space, distance, K)))
+		subspace := a.Have(
+			"whose topology is that of K as a subspace of ℝⁿ",
+			"metric_topology(K, vec_dist⟨n⟩) = subtopology(euclidean_topology(n), K)",
+			By(
+				inSpace,
+				euclideanMetric,
+				EuclideanTopologyDef.At(n),
+				metric_space.MetricTopologySubspace.At(space, distance, K)))
+		compactness := a.Have(
+			"in which K is compact, as it is in ℝⁿ",
+			"compact_in(metric_topology(K, vec_dist⟨n⟩), K)",
+			subspace.Rw(),
+			By(compactK, compact.CompactInOwnSubtopology.At(T, K)))
+		continuity := a.Have(
+			"and f is a continuous map from K to the line",
+			"continuous_map(metric_topology(K, vec_dist⟨n⟩), metric_topology(𝕌, real_dist), f)",
+			subspace.Rw(),
+			Simp(Rev(real_topology.RealTopologyMetric)),
+			By(continuousF))
+		uniform := a.Have(
+			"so f is uniformly continuous on K, by Heine–Cantor",
+			"uniformly_continuous_map(K, vec_dist⟨n⟩, 𝕌, real_dist, f)",
+			By(
+				compactness,
+				continuity,
+				complete_metric.HeineCantor.Read(metric).At(
+					a.TermAs[Set[Real]]("𝕌"),
+					a.TermAs[Op[Real]]("real_dist"),
+					f),
+				real_topology.RealMetric))
+		delta := a.Simplified(
+			GroupPremises(positive, complete_metric.UniformlyContinuousDelta.Read(uniform).At(ε)),
+			Fwd(euclidean.VecDistDef),
+			Fwd(real_sgn_abs.RealDistDef))
+		a.Show(
+			"one δ serves every pair of points of K, the distances "+
+				"being the norm and the modulus of the differences",
+			By(delta))
+	}),
+})}
+
 // NormContinuous — the norm is a continuous real function on ℝⁿ: each of
 // two norms is at most the other plus the distance between the vectors
 // (euclidean.NormLeAddDist), so two norms differ by at most that distance
@@ -514,6 +657,61 @@ var BallCompact = ballCompactThm{family.Add(registry.ProofEntry{
 					closed,
 					HeineBorel.At(n, a.TermAs[Set[Fun[Nat, Real]]]("euclidean_ball(n)"), a.TermAs[Real]("&1")),
 					EuclideanBallDef.At(n)))
+		}),
+})}
+
+// ClosedBallCompact — a closed ball of ℝⁿ is compact: it is the closed ball
+// of the Euclidean metric, so closed, and its points have norm at most ‖c‖ +
+// r, so Heine–Borel applies.
+var ClosedBallCompact = closedBallCompactThm{family.Add(registry.ProofEntry{
+	Name: "ClosedBallCompact",
+	Key:  "prop_fb4830dcb75e9ef",
+	Build: family.Theorem(Statement{
+		Binders: "∀n:num. ∀c:(num → real). ∀r:real.",
+		Hypotheses: []string{
+			"vec⟨n⟩(c)",
+		},
+		Conclusion: "compact_in(euclidean_topology(n), {y:num → real | vec⟨n⟩(y) ∧ ‖y - c‖_n ≤ r})",
+	},
+		func(a *Argument, n *Expr[Nat], c *Vec[Real, DimN], r *Expr[Real], centre Fact) {
+			type point = Fun[Nat, Real]
+			ball := a.TermAs[Set[point]]("{y:num → real | vec⟨n⟩(y) ∧ ‖y - c‖_n ≤ r}")
+			bounded := a.Have(
+				"its points have norm at most ‖c‖ + r",
+				"∀x:(num → real). x ∈ {y:num → real | vec⟨n⟩(y) ∧ ‖y - c‖_n ≤ r} ⇒ ‖x‖_n ≤ ‖c‖_n + r",
+				Derive(func(b *Argument) {
+					x := b.VecFixAs[Real, DimN]("x")
+					inBall := b.Assume()
+					b.Show(
+						"‖x‖ is at most ‖c‖ plus the distance from c to x, which is ‖x − c‖ ≤ r",
+						ByArith(
+							inBall,
+							euclidean.NormLeAddDist.At(c, x),
+							euclidean.DistSym.At(c, x),
+							euclidean.VecDistDef.At(x, c)))
+				}))
+			isBall := a.Have(
+				"the set is the closed ball of the metric about c",
+				"{y:num → real | vec⟨n⟩(y) ∧ ‖y - c‖_n ≤ r} = "+
+					"closed_ball({u:num → real | vec⟨n⟩(u)}, vec_dist⟨n⟩, c, r)",
+				Unfold(metric_space.ClosedBallDef),
+				BySets(euclidean.DistSym, euclidean.VecDistDef))
+			closed := a.Have(
+				"a closed ball is closed",
+				"closed_in(euclidean_topology(n), {y:num → real | vec⟨n⟩(y) ∧ ‖y - c‖_n ≤ r})",
+				isBall.Rw(),
+				Unfold(EuclideanTopologyDef),
+				By(
+					centre,
+					euclidean.EuclideanMetric.At(n),
+					metric_space.ClosedBallClosed.At(
+						a.TermAs[Set[point]]("{u:num → real | vec⟨n⟩(u)}"),
+						a.TermAs[Fun2[point, point, Real]]("vec_dist⟨n⟩"),
+						c,
+						r)))
+			a.Show(
+				"a closed bounded set of ℝⁿ is compact",
+				By(bounded, closed, HeineBorel.At(n, ball, a.TermAs[Real]("‖c‖_n + r"))))
 		}),
 })}
 

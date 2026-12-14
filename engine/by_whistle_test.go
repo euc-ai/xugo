@@ -12,6 +12,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"strings"
 	"sync"
 	"testing"
 
@@ -147,4 +148,49 @@ func TestBy_NoWhistleNoDiagnostic(t *testing.T) {
 	require.NoError(t, err)
 	require.True(t, out.Success, "%+v", out.Diagnostics)
 	require.Empty(t, whistleDiagnostics(out))
+}
+
+// A `by` that fails after a search of its own was cut names the cut in
+// its failure. Nine equivalences no rule decides fan Basic's case
+// analysis to its breadth backstop, where it is refused whole; the
+// closer is handed the leaf the analysis was entered with and does not
+// close it, the conclusion being a predicate no hypothesis mentions.
+// The failure is of that leaf, and without the cut named it would say
+// nothing of the analysis the step ran first.
+func TestBy_FailureNamesTheCutsOfItsSearch(t *testing.T) {
+	fan := equivalencesGoal(9)
+	x := ext.Var("x", core.TypeA())
+	unreached := ext.Var("R", core.MakeFun(core.TypeA(), core.TypeBool())).Apply(x)
+	goal := prop.MakeProp(unreached.Core(), fan.Hyps()...)
+	e, s, sid := sessionWithPropGoal(t, goal)
+
+	out, err := e.ApplyStep(context.Background(), sid, &ApplyStepRequest{GoalID: ematchOpenLeafID(t, s), Tactic: byOverEveryHyp(goal)})
+	require.NoError(t, err)
+	require.False(t, out.Success, "nothing reaches R(x)")
+	var text []string
+	for _, d := range out.Diagnostics {
+		text = append(text, d.Message)
+	}
+	failure := strings.Join(text, "\n")
+	require.Contains(t, failure, "The By failed after its own searches were cut", "the failure says a search was cut")
+	require.Contains(t, failure, "a case analysis reached 512 open leaves", "and which")
+	require.Contains(t, failure, "P0(x) ⇔ Q0(x)", "with the goal the refused analysis was entered with")
+	require.Contains(t, failure, "Give the step less to split or to rewrite", "and what the author changes")
+	require.NotContains(t, failure, "the step closed on what its search had left", "the step did not close")
+}
+
+// A `by` that fails with no cut says nothing of one.
+func TestBy_FailureWithNoCutNamesNone(t *testing.T) {
+	fan := equivalencesGoal(3)
+	x := ext.Var("x", core.TypeA())
+	unreached := ext.Var("R", core.MakeFun(core.TypeA(), core.TypeBool())).Apply(x)
+	goal := prop.MakeProp(unreached.Core(), fan.Hyps()...)
+	e, s, sid := sessionWithPropGoal(t, goal)
+
+	out, err := e.ApplyStep(context.Background(), sid, &ApplyStepRequest{GoalID: ematchOpenLeafID(t, s), Tactic: byOverEveryHyp(goal)})
+	require.NoError(t, err)
+	require.False(t, out.Success)
+	for _, d := range out.Diagnostics {
+		require.NotContains(t, d.Message, "searches were cut")
+	}
 }

@@ -13,7 +13,7 @@
 // is the algebraic closure, in a host type fixed by the base field's.
 // The trace proof also uses the ordinary polynomial quotient, a set of
 // cosets of one polynomial carrier; none of these constructions mints a
-// type. Each is one family, the number fields nine of them under
+// type. Each is one family, the number fields grouped under
 // number_field/. quasi_closed_field holds the fields in which a form
 // with more variables than its degree has a nontrivial zero, with
 // Tsen's theorem; separable_closure the separable closure inside an
@@ -38,9 +38,31 @@
 // functions. chart_ideal reads the ideals of a ring finite free over a
 // polynomial line k[t] as linear equations over k[t] and tests membership
 // and inclusion by one formula over k, uniformly in parameters.
+//
+// The number-field cards also cover the analytic continuation of
+// Dedekind zeta, prime sums, and the selection of digit primes. The
+// critical-line chapter combines these with the tensor price bounds.
 package field
 
 import (
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/cyclic_reciprocity"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/cyclic_zero_lift"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/dedekind_critical_line"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/dedekind_zeta"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/digit_prime"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/frobenius_primes"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/hecke_analysis"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/idele_class"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/local_fields"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/local_norm_index"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/norm_index_bounds"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_lattice"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/prime_excess"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/s_unit_lattice"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/unit_theorem"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/separable_trace_norm"
+
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/algebraic_closure"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/algebraic_element"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/algebraically_closed_field_transfer"

@@ -1333,10 +1333,10 @@ var DegreeOneClosedPointsRational = degreeOneClosedPointsRationalThm{family.Add(
 	Name: "DegreeOneClosedPointsRational",
 	Key:  "prop_34b262c94abf41ad",
 	Reading: "The rational point is read on the overlap ring with the two charts, as " +
-		"curve_rational_point_count and closed_point's elliptic_point_count read it. The last " +
-		"three clauses of biaffine_rational_point are those of curve_closed_point; the first two " +
-		"replace 'maximal' by 'rational', and the degree is what tells the two apart: a rational " +
-		"ideal is a maximal ideal of residue field k, and a maximal ideal of degree one is rational.",
+		"curve_rational_point_count reads it. The last three clauses of " +
+		"biaffine_rational_point are those of curve_closed_point; the first two replace " +
+		"'maximal' by 'rational', and the degree is what tells the two apart: a rational ideal " +
+		"is a maximal ideal of residue field k, and a maximal ideal of degree one is rational.",
 	Build: family.Theorem(Statement{
 		Binders:    "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀P:prod(set(A), set(A)).",
 		Hypotheses: []string{"curve_over_line(L, k, t, A₀, A₁, A₀₁)"},

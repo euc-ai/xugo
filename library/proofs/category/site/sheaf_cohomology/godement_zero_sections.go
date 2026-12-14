@@ -2,6 +2,7 @@ package sheaf_cohomology
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/group_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/cochain_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
@@ -9,6 +10,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/category/category"
 	"github.com/euc-ai/xugo/library/proofs/category/site/godement/godement_coefficients"
 	"github.com/euc-ai/xugo/library/proofs/category/site/godement/godement_complex"
+	"github.com/euc-ai/xugo/library/proofs/category/site/godement/godement_terms"
 	"github.com/euc-ai/xugo/library/proofs/category/site/site"
 	"github.com/euc-ai/xugo/library/proofs/category/site/site_points"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
@@ -288,4 +290,164 @@ var GodementZeroSectionsNaturality = godementZeroSectionsNaturalityThm{family.Ad
 			Simp(Fwd(GodementSectionClassDef), Fwd(functions.ComposeApply)),
 			By(carrier, class, natural.At(s)))
 	}),
+})}
+
+// GodementSectionClassRestriction takes the class of a section to the
+// class of its restriction.
+var GodementSectionClassRestriction = godementSectionClassRestrictionThm{family.Add(registry.ProofEntry{
+	Name: "GodementSectionClassRestriction",
+	Key:  "prop_15a9d4b74b9769d0",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:ring_ops(B). " +
+			"∀C:category_ops(A, M). " +
+			"∀J:(A → set(set(M))). " +
+			"∀X:set(I). " +
+			"∀P:(I → A → Z → bool). " +
+			"∀a:(I → M → Z → Z). " +
+			"∀F:(A → module_ops(B, D)). " +
+			"∀res:(M → D → D). " +
+			"∀g:M. " +
+			"∀s:D.",
+		Hypotheses: []string{
+			"coverage(C, J)",
+			"conservative_points(C, J, X, P, a)",
+			"module_site_sheaf(R, C, J, F, res)",
+			"g ∈ C.morphisms",
+			"s ∈ F(C.target(g)).carrier",
+		},
+		Conclusion: "cohomology_map(«Godement»(C.source(g)), " +
+			"    λm:num. «restrictCochain», " +
+			"    0, " +
+			"    «sectionAt»(C.target(g), s)) = " +
+			"«sectionAt»(C.source(g), res(g, s))",
+		Abbrev: Abbrev{
+			{Name: "Godement", Text: "godement_complex(R, C, X, P, a, F, res)"},
+			{Name: "restrictCochain", Text: "λγ:(num → " +
+				"        set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D)))). " +
+				"λm:num. " +
+				"    «godementRestriction»(m, g, γ(m))"},
+			{Name: "unitCochain", Text: "λW:A. λt:D. λm:num. " +
+				"    COND(m = 0, godement_unit(R, C, X, P, a, F, res, W, t), «godementTerm»(m, W).zero)"},
+			{Name: "sectionAt", Text: "godement_section_class(R, C, X, P, a, F, res)"},
+			{Name: "restrictedUnit", Text: "«restrictCochain»(«unitCochain»(C.target(g), s))"},
+			{Name: "sourceCycles", Text: "restrict_module(complex_module(«Godement»(C.target(g)), 0), " +
+				"    cocycles(«Godement»(C.target(g)), 0))"},
+			{Name: "cochainClass", Text: "λW:A. coset_map(«Godement»(W).add, coboundaries(«Godement»(W), 0))"},
+		},
+	},
+		func(
+			b *Argument,
+			R *Expr[RingOps[B]], C *Expr[CategoryOps[A, M]], J *Arrow2[A, Set[M], Bool],
+			X *Expr[Set[I]], P *Expr[Fun3[I, A, Z, Bool]], a *Expr[Fun3[I, M, Z, Z]],
+			F *Arrow[A, ModuleOps[B, D]], res *Arrow2[M, D, D], g *Expr[M], s *Expr[D],
+			cover, conservative, sheaf, arrow, section Fact,
+		) {
+			type cochain = cochainTreeFamily
+			U, V := b.TermAs[A]("C.target(g)"), b.TermAs[A]("C.source(g)")
+			Q := b.TermAs[ComplexOps[B, cochain]]("«Godement»(C.target(g))")
+			T := b.TermAs[ComplexOps[B, cochain]]("«Godement»(C.source(g))")
+			ρ := b.TermAs[Fun2[Nat, cochain, cochain]]("λj:num. «restrictCochain»")
+			zero := b.TermAs[Nat]("0")
+			presheaf := site.ModuleSheafPresheaf.Read(sheaf)
+			points := site_points.ConservativePointsArePoints.Read(conservative)
+			ends := b.Have(
+				"the ends of the morphism are objects",
+				"C.source(g) ∈ C.objects ∧ C.target(g) ∈ C.objects",
+				By(arrow, category.MorphismEnds.Read(site.CoverageCategory.Read(cover)).AsFact().At(g)))
+			source := b.Have(
+				"the Godement sections over the target form a complex",
+				"cochain_complex(R, «Godement»(C.target(g)))",
+				By(
+					cover,
+					points,
+					presheaf,
+					ends,
+					godement_complex.GodementComplexes.At(R, C, J, X, P, a, F, res, U)))
+			target := b.Have(
+				"the Godement sections over the source form a complex",
+				"cochain_complex(R, «Godement»(C.source(g)))",
+				By(
+					cover,
+					points,
+					presheaf,
+					ends,
+					godement_complex.GodementComplexes.At(R, C, J, X, P, a, F, res, V)))
+			restrict := b.Have(
+				"the coordinatewise restriction gives the cochain map",
+				"cochain_map(R, «Godement»(C.target(g)), «Godement»(C.source(g)), λj:num. «restrictCochain»)",
+				By(
+					cover,
+					points,
+					presheaf,
+					arrow,
+					godement_complex.GodementRestrictionCochainMap.At(R, C, J, X, P, a, F, res, g)))
+			lin := b.Have(
+				"the augmentation is linear into the zero cocycles",
+				"module_homomorphism(R, F(C.target(g)), «sourceCycles», «unitCochain»(C.target(g)))",
+				By(
+					cover,
+					conservative,
+					sheaf,
+					ends,
+					GodementZeroAugmentation.At(R, C, J, X, P, a, F, res, U),
+					module_homomorphism.ModuleIsomorphismDef.At(R, F.Apply(U),
+						b.TermAs[ModuleOps[B, cochain]]("«sourceCycles»"),
+						b.TermAs[Fun[D, cochain]]("«unitCochain»(C.target(g))"))))
+			unit := b.TermAs[cochain]("«unitCochain»(C.target(g), s)")
+			mapped := b.TermAs[cochain]("«restrictedUnit»")
+			unitCycle := b.Have(
+				"the augmentation represents a zero cocycle",
+				"«unitCochain»(C.target(g), s) ∈ cocycles(«Godement»(C.target(g)), 0)",
+				By(
+					section,
+					module_homomorphism.HomIn.Read(lin).AsFact().At(s),
+					module_record.RestrictModuleFields.At(
+						b.TermAs[ModuleOps[B, cochain]]("complex_module(«Godement»(C.target(g)), 0)"),
+						b.TermAs[Set[cochain]]("cocycles(«Godement»(C.target(g)), 0)"))))
+			mappedCycle := b.Have(
+				"its restriction remains a zero cocycle",
+				"«restrictedUnit» ∈ cocycles(«Godement»(C.source(g)), 0)",
+				By(unitCycle, restrict, target, cochain_complex.CochainMapCocycles.Read(source).At(T, ρ, zero)))
+			mappedTerm := b.Have(
+				"the restricted cocycle is supported in degree zero",
+				"«restrictedUnit» ∈ «Godement»(C.source(g)).terms(0)",
+				By(
+					mappedCycle,
+					cochain_complex.CocyclesKernel.At(T, zero),
+					group_homomorphism.InKernel.At(
+						b.TermAs[cochain]("«Godement»(C.source(g)).zero"),
+						b.TermAs[Set[cochain]]("«Godement»(C.source(g)).terms(0)"),
+						b.TermAs[Fun[cochain, cochain]]("«Godement»(C.source(g)).d(0)"), mapped)))
+			supported := b.Have(
+				"the restricted cochain is recovered from its single active coordinate",
+				"(λm:num. COND(m = 0, «restrictedUnit»(0), «godementTerm»(m, C.source(g)).zero)) = "+
+					"«restrictedUnit»",
+				By(mappedTerm, godement_complex.GodementSupportedFamily.At(R, C, X, P, a, F, res, zero, V, mapped)))
+			active := b.Have(
+				"the active coordinate is the Godement unit of the restricted section",
+				"«restrictedUnit»(0) = godement_unit(R, C, X, P, a, F, res, C.source(g), res(g, s))",
+				By(
+					cover,
+					points,
+					presheaf,
+					arrow,
+					section,
+					godement_terms.GodementUnitRestriction.At(R, C, J, X, P, a, F, res, g, s)))
+			same := b.Have(
+				"restricting the augmented cochain gives the augmentation of the restricted section",
+				"«restrictedUnit» = «unitCochain»(C.source(g), res(g, s))",
+				By(active, supported))
+			image := b.Have(
+				"the cohomology map sends the class to the class of the restricted cochain",
+				"cohomology_map(«Godement»(C.source(g)), "+
+					"    λj:num. «restrictCochain», "+
+					"    0, "+
+					"    «cochainClass»(C.target(g), «unitCochain»(C.target(g), s))) = "+
+					"«cochainClass»(C.source(g), «restrictedUnit»)",
+				By(source, target, unitCycle, restrict, cochain_complex.DegreeZeroClassImage.At(R, Q, T, ρ, unit)))
+			b.Show(
+				"the section classes agree by restriction of the augmentations",
+				Simp(Fwd(GodementSectionClassDef), Fwd(functions.ComposeApply)),
+				By(image, same))
+		}),
 })}

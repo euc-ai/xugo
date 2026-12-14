@@ -3,38 +3,25 @@
 // Typed theorem wrappers. See engine/xugo-engine.md, "The generated wrappers".
 // Regenerate with go generate ./library/proofs.
 
-// Package manifold_embedding — compact manifolds in Euclidean space: finite embeddings, the weak Whitney bounds and tubular retractions.
+// Package manifold_embedding — compact manifolds in Euclidean space: finite embeddings, the weak Whitney bounds, stabilization isotopy and tubular retractions.
 package manifold_embedding
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/manifold/smooth_manifold"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
 )
 
-type compactEuclideanRetractThm struct{ entry *registry.ProofEntry }
-
-func (th compactEuclideanRetractThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th compactEuclideanRetractThm) DepName() string { return th.entry.Name }
-
-func (th compactEuclideanRetractThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th compactEuclideanRetractThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th compactEuclideanRetractThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜)
-}
-
-type compactEuclideanRetractReading struct{ fact Fact }
-
-func (th compactEuclideanRetractReading) AsFact() Fact { return th.fact }
-
-func (th compactEuclideanRetractThm) Read(instance any) compactEuclideanRetractReading {
-	return compactEuclideanRetractReading{fact: Read(th.entry, instance)}
-}
+// The typedef phantoms of other chapters this family's statements or
+// its proof files name, aliased from the packages that own them: a
+// phantom is declared beside its type's mint (the vocabulary's
+// decentralization rule, ext/holtype_phantom.go), and every other
+// family reads it from there, so the Go type is ONE type wherever a
+// signature spells it. A proof file of this family names them bare.
+type (
+	ManifoldOps[X TypePhantom] = smooth_manifold.ManifoldOps[X]
+)
 
 type compactSmoothEmbeddingThm struct{ entry *registry.ProofEntry }
 
@@ -48,8 +35,8 @@ func (th compactSmoothEmbeddingThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th compactSmoothEmbeddingThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜)
+func (th compactSmoothEmbeddingThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(M)
 }
 
 type compactSmoothEmbeddingReading struct{ fact Fact }
@@ -72,8 +59,8 @@ func (th compactTubularRetractionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th compactTubularRetractionThm) At[Type0 TypePhantom](n, N Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], i Typed[Fun2[Type0, Nat, Real]]) Fact {
-	return th.Inst[Type0]().At(n, N, T, 𝒜, i)
+func (th compactTubularRetractionThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], i Typed[Fun2[Type0, Nat, Real]]) Fact {
+	return th.Inst[Type0]().At(M, N, i)
 }
 
 type embeddingProjectionStepThm struct{ entry *registry.ProofEntry }
@@ -88,8 +75,24 @@ func (th embeddingProjectionStepThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th embeddingProjectionStepThm) At[Type0 TypePhantom](n, N Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], i Typed[Fun2[Type0, Nat, Real]]) Fact {
-	return th.Inst[Type0]().At(n, N, T, 𝒜, i)
+func (th embeddingProjectionStepThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], i Typed[Fun2[Type0, Nat, Real]]) Fact {
+	return th.Inst[Type0]().At(M, N, i)
+}
+
+type embeddingStabilizationIsotopyThm struct{ entry *registry.ProofEntry }
+
+func (th embeddingStabilizationIsotopyThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th embeddingStabilizationIsotopyThm) DepName() string { return th.entry.Name }
+
+func (th embeddingStabilizationIsotopyThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th embeddingStabilizationIsotopyThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th embeddingStabilizationIsotopyThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N_1, N_2 Typed[Nat], f_1, f_2 Typed[Fun2[Type0, Nat, Real]]) Fact {
+	return th.Inst[Type0]().At(M, N_1, N_2, f_1, f_2)
 }
 
 type immersionProjectionStepThm struct{ entry *registry.ProofEntry }
@@ -104,8 +107,8 @@ func (th immersionProjectionStepThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th immersionProjectionStepThm) At[Type0 TypePhantom](n, N Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], i Typed[Fun2[Type0, Nat, Real]]) Fact {
-	return th.Inst[Type0]().At(n, N, T, 𝒜, i)
+func (th immersionProjectionStepThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], i Typed[Fun2[Type0, Nat, Real]]) Fact {
+	return th.Inst[Type0]().At(M, N, i)
 }
 
 type pointEmbeddingThm struct{ entry *registry.ProofEntry }
@@ -132,8 +135,8 @@ func (th whitneyEmbeddingThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th whitneyEmbeddingThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜)
+func (th whitneyEmbeddingThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(M)
 }
 
 type whitneyEmbeddingReading struct{ fact Fact }
@@ -156,8 +159,8 @@ func (th whitneyImmersionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th whitneyImmersionThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜)
+func (th whitneyImmersionThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(M)
 }
 
 type whitneyImmersionReading struct{ fact Fact }

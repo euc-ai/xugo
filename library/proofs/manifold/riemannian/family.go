@@ -18,16 +18,29 @@ var family = registry.NewFamily("manifold/riemannian", familyCNF).
 	WithCoerceDomain(RealDomain).
 	WithOuterAbbrev(smooth_manifold.ChapterAbbrev, vec_form.ChapterAbbrev).
 	WithAbbrev(Abbrev{
-		{Name: "chart image", Text: "λc:prod(set(A), A → num → real). image(snd(c), fst(c))"},
 		{Name: "zero real matrix", Text: "λi:num. λj:num. &0"},
 		{Name: "zero tangent", Text: "λc:prod(set(A), A → num → real). λi:num. &0"},
-		{Name: "source chart", Text: "εc:prod(set(A), A → num → real). " +
-			"    compatible_chart⟨n⟩(T, 𝒜, c) ∧ x ∈ fst(c)"},
-		{Name: "dual matrix", Text: "λy:(num → real). " +
-			"    matrix_product(real_ring, n, transpose(E(y)), g(c, y))"},
-		{Name: "frame column", Text: "λy:(num → real). λj:num. λl:num. λt:num. " +
+		{Name: "source chart", Text: "λM:manifold_ops(A). λx:A. εc:prod(set(A), A → num → real). " +
+			"    compatible_chart(M, c) ∧ x ∈ fst(c)"},
+		{Name: "dual matrix", Text: "λn:num. " +
+			"λG:((num → real) → num → num → real). " +
+			"λE:((num → real) → num → num → real). " +
+			"λy:(num → real). " +
+			"    matrix_product(real_ring, n, transpose(E(y)), G(y))"},
+		{Name: "frame column", Text: "λn:num. " +
+			"λE:((num → real) → num → num → real). " +
+			"λy:(num → real). " +
+			"λj:num. " +
+			"λl:num. " +
+			"λt:num. " +
 			"    COND(l < n ∧ t = 0, E(y, l, j), &0)"},
-		{Name: "frame pair", Text: "λy:(num → real). λj:num. λk:num. λl:num. λt:num. " +
+		{Name: "frame pair", Text: "λn:num. " +
+			"λE:((num → real) → num → num → real). " +
+			"λy:(num → real). " +
+			"λj:num. " +
+			"λk:num. " +
+			"λl:num. " +
+			"λt:num. " +
 			"    COND(l < n ∧ t = 0, E(y, l, j), COND(l < n ∧ t = 1, E(y, l, k), &0))"},
 	})
 

@@ -3,8 +3,8 @@
 // source, normal there, and its image in the target, as is the image of
 // every subgroup of the source — the converse, that the image of a group
 // along a map keeping its operations is a group, abelian when the group
-// is, the power maps and fiber products of abelian groups, and the
-// composites, factors and isomorphisms among the homomorphisms.
+// is, the power maps of abelian groups, and the composites, factors and
+// isomorphisms among the homomorphisms.
 
 package group_homomorphism
 
@@ -14,7 +14,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/abelian_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
-	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
@@ -924,149 +923,6 @@ var PowerHomomorphism = powerHomomorphismThm{family.Add(registry.ProofEntry{
 						b.Show(
 							"commutativity distributes the power over the two factors",
 							By(xy, comm_monoid.MulPowOn.Read(abelian_group.MonoidOn.Read(abelian)).AsFact().At(x, y, n)))
-					})),
-			))
-		}),
-})}
-
-// FiberProductAbelianGroupOn — the fiber product of two homomorphisms
-// from abelian groups into one group is an abelian group: the pairs whose
-// two coordinates have the same image, under the componentwise
-// operations. The pair of identities lies there, both identities going to
-// the identity of D, and so do the product and the inverse of two such
-// pairs, both maps keeping products and inverses; the group laws and
-// commutativity then hold coordinate by coordinate.
-var FiberProductAbelianGroupOn = fiberProductAbelianGroupOnThm{family.Add(registry.ProofEntry{
-	Name: "FiberProductAbelianGroupOn",
-	Key:  "prop_e079c937802322cb",
-	Build: family.Theorem(Statement{
-		Binders: "∀G:abelian_group_on(A). " +
-			"∀H:abelian_group_on(B). " +
-			"∀D:group_ops(C). " +
-			"∀f:(A → C). " +
-			"∀h:(B → C).",
-		Hypotheses: []string{
-			"group_homomorphism(G, D, f)",
-			"group_homomorphism(H, D, h)",
-		},
-		Conclusion: "abelian_group_on(mk_group( " +
-			"        λp:prod(A, B). λq:prod(A, B). (fst(p) * fst(q), snd(p) * snd(q)), " +
-			"        (G.one, H.one), " +
-			"        λp:prod(A, B). (G.inv(fst(p)), H.inv(snd(p))), " +
-			"        {p:prod(A, B) | fst(p) ∈ G.carrier ∧ snd(p) ∈ H.carrier ∧ f(fst(p)) = h(snd(p))}))",
-	},
-		func(
-			a *Argument,
-			G abelian_group.AbelianGroupFact[on.G],
-			H abelian_group.AbelianGroupFact[on.H],
-			D *Expr[group.GroupOps[C]],
-			f *Arrow[A, C],
-			h *Arrow[B, C],
-			homF, homH Fact,
-		) {
-			left, right := abelian_group.GroupOn.Read(G), abelian_group.GroupOn.Read(H)
-			a.Do(Simp(Fwd(abelian_group.AbelianGroupOn), Fwd(group.GroupOn)), SplitConjAll(
-				Case(
-					"the pair of identities lies in the fiber product: both identities go to the identity of D",
-					BySets(
-						group.OneIn.Read(left),
-						group.OneIn.Read(right),
-						MapOne.Read(homF),
-						MapOne.Read(homH),
-						pairs.Fst,
-						pairs.Snd)),
-				Case(
-					"so does the product of two of its pairs",
-					Derive(func(b *Argument) {
-						b.FixAs[Prod[A, B]]("x")
-						b.FixAs[Prod[A, B]]("y")
-						members := b.Assume()
-						x1, y1 := b.TermAs[A]("fst(x)"), b.TermAs[A]("fst(y)")
-						x2, y2 := b.TermAs[B]("snd(x)"), b.TermAs[B]("snd(y)")
-						b.Show(
-							"the image of either coordinate of the product is the product of the images",
-							BySets(
-								members,
-								group.MulIn.Read(left).AsFact().At(x1, y1),
-								group.MulIn.Read(right).AsFact().At(x2, y2),
-								MapMul.Read(homF).AsFact().At(x1, y1),
-								MapMul.Read(homH).AsFact().At(x2, y2),
-								pairs.Fst,
-								pairs.Snd))
-					})),
-				Case(
-					"and the inverse of one",
-					Derive(func(b *Argument) {
-						b.FixAs[Prod[A, B]]("x")
-						members := b.Assume()
-						x1, x2 := b.TermAs[A]("fst(x)"), b.TermAs[B]("snd(x)")
-						b.Show(
-							"the image of either coordinate of the inverse is the inverse of the common image",
-							BySets(
-								members,
-								group.InvIn.Read(left).AsFact().At(x1),
-								group.InvIn.Read(right).AsFact().At(x2),
-								MapInv.Read(homF).AsFact().At(x1),
-								MapInv.Read(homH).AsFact().At(x2),
-								pairs.Fst,
-								pairs.Snd))
-					})),
-				Case(
-					"products associate in each coordinate",
-					Derive(func(b *Argument) {
-						b.FixAs[Prod[A, B]]("x")
-						b.FixAs[Prod[A, B]]("y")
-						b.FixAs[Prod[A, B]]("z")
-						members := b.Assume()
-						b.Show(
-							"associativity in G and in H",
-							Simp(Fwd(pairs.Fst), Fwd(pairs.Snd)),
-							BySets(
-								members,
-								group.AssocOn.Read(left).AsFact().At(
-									b.TermAs[A]("fst(x)"), b.TermAs[A]("fst(y)"), b.TermAs[A]("fst(z)")),
-								group.AssocOn.Read(right).AsFact().At(
-									b.TermAs[B]("snd(x)"), b.TermAs[B]("snd(y)"), b.TermAs[B]("snd(z)"))))
-					})),
-				Case(
-					"the pair of identities is a left identity",
-					Derive(func(b *Argument) {
-						b.FixAs[Prod[A, B]]("x")
-						members := b.Assume()
-						b.Show(
-							"both coordinates give back the pair",
-							Simp(Fwd(pairs.Fst), Fwd(pairs.Snd)),
-							BySets(
-								members,
-								group.LeftIdentityOn.Read(left).AsFact().At(b.TermAs[A]("fst(x)")),
-								group.LeftIdentityOn.Read(right).AsFact().At(b.TermAs[B]("snd(x)")),
-								pairs.PairEta.At(b.TermAs[Prod[A, B]]("x"))))
-					})),
-				Case(
-					"the componentwise inverse is a left inverse",
-					Derive(func(b *Argument) {
-						b.FixAs[Prod[A, B]]("x")
-						members := b.Assume()
-						b.Show(
-							"both coordinates give the identity",
-							Simp(Fwd(pairs.Fst), Fwd(pairs.Snd)),
-							BySets(
-								members,
-								group.LeftInverseOn.Read(left).AsFact().At(b.TermAs[A]("fst(x)")),
-								group.LeftInverseOn.Read(right).AsFact().At(b.TermAs[B]("snd(x)"))))
-					})),
-				Case(
-					"the componentwise product commutes",
-					Derive(func(b *Argument) {
-						b.FixAs[Prod[A, B]]("x")
-						b.FixAs[Prod[A, B]]("y")
-						members := b.Assume()
-						b.Show(
-							"the factors commute in G and in H",
-							BySets(
-								members,
-								abelian_group.CommOn.Read(G).AsFact().At(b.TermAs[A]("fst(x)"), b.TermAs[A]("fst(y)")),
-								abelian_group.CommOn.Read(H).AsFact().At(b.TermAs[B]("snd(x)"), b.TermAs[B]("snd(y)"))))
 					})),
 			))
 		}),

@@ -4,6 +4,7 @@ package de_rham_betti
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/cochain_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_dimension"
 	"github.com/euc-ai/xugo/library/proofs/manifold/de_rham"
 	"github.com/euc-ai/xugo/library/proofs/manifold/de_rham_kunneth"
@@ -13,24 +14,25 @@ import (
 
 var BettiAboveDimension = bettiAboveDimensionThm{family.Add(registry.ProofEntry{
 	Name: "BettiAboveDimension",
-	Key:  "prop_c0be76c825267ed7",
+	Key:  "prop_dcb92b2930b09470",
 	Reading: "No finiteness hypothesis in the lower degrees is needed. Vanishing is a " +
 		"statement about the cohomology carrier, not the entire host type of sets of forms.",
 	Deps: []registry.EntryLike{
 		BettiDef,
-		de_rham.CohomologyModule,
+		de_rham.Complex,
+		de_rham.CohomologyModuleDef,
 		de_rham.CohomologyAboveDimension,
+		cochain_complex.CohomologyModuleOn,
 		module_dimension.FiniteCarrierFiniteDimensional,
 		module_dimension.DimZero,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)). ∀k:num.",
+		Binders: "∀M:smooth_manifold_on(A). ∀k:num.",
 		Hypotheses: []string{
-			"smooth_manifold⟨n⟩(T, 𝒜)",
-			"n < k",
+			"M.dim < k",
 		},
-		Conclusion: "finite_dimensional(real_ring, de_rham_cohomology_module⟨n⟩(T, 𝒜, k)) ∧ " +
-			"de_rham_betti⟨n⟩(T, 𝒜, k) = 0",
+		Conclusion: "finite_dimensional(real_ring, de_rham_cohomology_module(M, k)) ∧ " +
+			"de_rham_betti(M, k) = 0",
 	},
 		"CohomologyAboveDimension makes the cohomology carrier the singleton zero class. The "+
 			"finite-carrier criterion gives finite dimensionality, and DimZero computes its dimension."),
@@ -38,23 +40,26 @@ var BettiAboveDimension = bettiAboveDimensionThm{family.Add(registry.ProofEntry{
 
 var BettiBasis = bettiBasisThm{family.Add(registry.ProofEntry{
 	Name: "BettiBasis",
-	Key:  "prop_47f67697dfe310f2",
+	Key:  "prop_9bda98a983d8e916",
 	Reading: "The basis is a finite set of cohomology classes, each a set of whole " +
 		"normalized forms. No orientation or compactness of the manifold is required.",
-	Deps: []registry.EntryLike{BettiDef, de_rham.CohomologyModule, module_dimension.FiniteBasisDim},
+	Deps: []registry.EntryLike{
+		BettiDef,
+		de_rham.Complex,
+		de_rham.CohomologyModuleDef,
+		cochain_complex.CohomologyModuleOn,
+		module_dimension.FiniteBasisDim,
+	},
 	Build: family.Card(Statement{
-		Binders: "∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
+		Binders: "∀M:smooth_manifold_on(A). " +
 			"∀k:num. " +
 			"∀B:set(set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real)).",
 		Hypotheses: []string{
-			"smooth_manifold⟨n⟩(T, 𝒜)",
 			"finite(B)",
-			"module_basis(real_ring, de_rham_cohomology_module⟨n⟩(T, 𝒜, k), B)",
+			"module_basis(real_ring, de_rham_cohomology_module(M, k), B)",
 		},
-		Conclusion: "finite_dimensional(real_ring, de_rham_cohomology_module⟨n⟩(T, 𝒜, k)) ∧ " +
-			"de_rham_betti⟨n⟩(T, 𝒜, k) = card(B)",
+		Conclusion: "finite_dimensional(real_ring, de_rham_cohomology_module(M, k)) ∧ " +
+			"de_rham_betti(M, k) = card(B)",
 	},
 		"Apply FiniteBasisDim to the degree-k cohomology module over the "+
 			"real field. Unfold BettiDef to identify the resulting dimension."),
@@ -62,29 +67,26 @@ var BettiBasis = bettiBasisThm{family.Add(registry.ProofEntry{
 
 var BettiIsomorphic = bettiIsomorphicThm{family.Add(registry.ProofEntry{
 	Name: "BettiIsomorphic",
-	Key:  "prop_acc1a51cfc1f77e1",
+	Key:  "prop_442042a73f112586",
 	Reading: "The point types and manifold dimensions may differ. Finiteness on " +
 		"one side is what the first conclusion carries to the other. The equation of " +
 		"Betti numbers would hold without it, module_dim taking one value on every " +
 		"module with no finite basis, and would then say nothing about dimension.",
-	Deps: []registry.EntryLike{BettiDef, de_rham.CohomologyModule, module_dimension.IsomorphicDim},
+	Deps: []registry.EntryLike{
+		BettiDef,
+		de_rham.Complex,
+		de_rham.CohomologyModuleDef,
+		cochain_complex.CohomologyModuleOn,
+		module_dimension.IsomorphicDim,
+	},
 	Build: family.Card(Statement{
-		Binders: "∀n m:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀S:set(set(B)). " +
-			"∀ℬ:set(prod(set(B), B → num → real)). " +
-			"∀k:num.",
+		Binders: "∀M:smooth_manifold_on(A). ∀N:smooth_manifold_on(B). ∀k:num.",
 		Hypotheses: []string{
-			"smooth_manifold⟨n⟩(T, 𝒜)",
-			"smooth_manifold⟨m⟩(S, ℬ)",
-			"finite_dimensional(real_ring, de_rham_cohomology_module⟨n⟩(T, 𝒜, k))",
-			"module_isomorphic(real_ring, " +
-				"    de_rham_cohomology_module⟨n⟩(T, 𝒜, k), " +
-				"    de_rham_cohomology_module⟨m⟩(S, ℬ, k))",
+			"finite_dimensional(real_ring, de_rham_cohomology_module(M, k))",
+			"module_isomorphic(real_ring, de_rham_cohomology_module(M, k), de_rham_cohomology_module(N, k))",
 		},
-		Conclusion: "finite_dimensional(real_ring, de_rham_cohomology_module⟨m⟩(S, ℬ, k)) ∧ " +
-			"de_rham_betti⟨m⟩(S, ℬ, k) = de_rham_betti⟨n⟩(T, 𝒜, k)",
+		Conclusion: "finite_dimensional(real_ring, de_rham_cohomology_module(N, k)) ∧ " +
+			"de_rham_betti(N, k) = de_rham_betti(M, k)",
 	},
 		"Use IsomorphicDim on the two cohomology modules over the real "+
 			"field. It transfers both finite dimensionality and the dimension."),
@@ -92,22 +94,20 @@ var BettiIsomorphic = bettiIsomorphicThm{family.Add(registry.ProofEntry{
 
 var BettiHomogeneousBasis = bettiHomogeneousBasisThm{family.Add(registry.ProofEntry{
 	Name: "BettiHomogeneousBasis",
-	Key:  "prop_3a1bb88240adc2a9",
+	Key:  "prop_e2237c5f04999e7e",
 	Reading: "Degree tags distinguish classes of different degrees even if their " +
 		"representations happen to agree. Empty fibres are bases exactly of the zero modules.",
 	Deps: []registry.EntryLike{de_rham_kunneth.HomogeneousBasisDef, BettiBasis},
 	Build: family.Card(Statement{
-		Binders: "∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
+		Binders: "∀M:manifold_ops(A). " +
 			"∀E:set(prod(num, " +
 			"            set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real))). " +
 			"∀k:num.",
 		Hypotheses: []string{
-			"de_rham_homogeneous_basis⟨n⟩(T, 𝒜, E)",
+			"de_rham_homogeneous_basis(M, E)",
 		},
-		Conclusion: "finite_dimensional(real_ring, de_rham_cohomology_module⟨n⟩(T, 𝒜, k)) ∧ " +
-			"de_rham_betti⟨n⟩(T, 𝒜, k) = " +
+		Conclusion: "finite_dimensional(real_ring, de_rham_cohomology_module(M, k)) ∧ " +
+			"de_rham_betti(M, k) = " +
 			"card({s:set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real) | " +
 			"        (k, s) ∈ E})",
 	},
@@ -117,18 +117,20 @@ var BettiHomogeneousBasis = bettiHomogeneousBasisThm{family.Add(registry.ProofEn
 
 var CompactZeroDimensionBetti = compactZeroDimensionBettiThm{family.Add(registry.ProofEntry{
 	Name: "CompactZeroDimensionBetti",
-	Key:  "prop_615559500aed546f",
+	Key:  "prop_3821b5fcf6a4a943",
 	Reading: "Compactness is essential for the finite cardinal interpretation. An empty " +
 		"carrier has cardinal zero; each point contributes one independently of any orientation " +
 		"convention. Points of the host type outside the manifold carrier contribute nothing.",
 	Deps: []registry.EntryLike{
 		BettiDef,
 		BettiAboveDimension,
-		de_rham.ClassEqualZero,
-		de_rham.ClassRepresentative,
-		de_rham.ClassAdd,
-		de_rham.ClassScale,
-		de_rham.CohomologyModule,
+		de_rham.Complex,
+		de_rham.CohomologyModuleDef,
+		de_rham.DeRhamCocyclesCoboundaries,
+		cochain_complex.CohomologyModuleOn,
+		cochain_complex.DegreeZeroClassSingleton,
+		cochain_complex.CohomologyClassRepresentative,
+		cochain_complex.CohomologyClassOperations,
 		differential_form.FormZeroDegree,
 		differential_form.FunctionForm,
 		differential_form.FormAboveDimension,
@@ -136,18 +138,18 @@ var CompactZeroDimensionBetti = compactZeroDimensionBettiThm{family.Add(registry
 		module_dimension.IsomorphismDim,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)). ∀k:num.",
+		Binders: "∀M:smooth_manifold_on(A). ∀k:num.",
 		Hypotheses: []string{
-			"smooth_manifold⟨0⟩(T, 𝒜)",
-			"compact_in(T, ⋃T)",
+			"M.dim = 0",
+			"compact_in(M.topology, ⋃M.topology)",
 		},
-		Conclusion: "finite(⋃T) ∧ " +
-			"finite_dimensional(real_ring, de_rham_cohomology_module⟨0⟩(T, 𝒜, k)) ∧ " +
-			"de_rham_betti⟨0⟩(T, 𝒜, k) = COND(k = 0, card(⋃T), 0)",
+		Conclusion: "finite(⋃M.topology) ∧ " +
+			"finite_dimensional(real_ring, de_rham_cohomology_module(M, k)) ∧ " +
+			"de_rham_betti(M, k) = COND(k = 0, card(⋃M.topology), 0)",
 	},
-		"Every nonempty zero-dimensional chart is a singleton, so compactness extracts "+
-			"a finite singleton cover. Every function on this finite discrete carrier is "+
-			"smooth. Evaluation identifies H^0 with its real free module: degree-zero "+
-			"coboundaries are zero and degree-one forms vanish. FreeModuleFiniteDim "+
-			"computes degree zero, and BettiAboveDimension handles positive degrees."),
+		"Every nonempty zero-dimensional chart is a singleton, so compactness extracts a finite "+
+			"singleton cover. Every function on this finite discrete carrier is smooth. Evaluation "+
+			"identifies H^0 with its real free module: degree-zero coboundaries are zero "+
+			"(DeRhamCocyclesCoboundaries, DegreeZeroClassSingleton) and degree-one forms vanish. "+
+			"FreeModuleFiniteDim computes degree zero, and BettiAboveDimension handles positive degrees."),
 })}

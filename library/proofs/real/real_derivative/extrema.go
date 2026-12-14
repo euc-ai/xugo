@@ -352,3 +352,81 @@ var LocalMinDerivativeZero = localMinDerivativeZeroThm{family.Add(registry.Proof
 				ByArith(zero))
 		}),
 })}
+
+// FlatDerivativeZero — a function vanishing on [0, 1] has derivative 0 at 0.
+// A positive derivative would make it rise above its value at 0 just to the
+// right of 0 (PositiveDerivativeRises), so its derivative there is at most 0;
+// −H vanishes on [0, 1] too and has derivative −h, so −h is at most 0 as well.
+var FlatDerivativeZero = flatDerivativeZeroThm{family.Add(registry.ProofEntry{
+	Name: "FlatDerivativeZero",
+	Key:  "prop_c6362ffa5fc2ec73",
+	Build: family.Theorem(Statement{
+		Binders: "∀H:(real → real). ∀h:real.",
+		Hypotheses: []string{
+			"real_derivative_at(H, &0, h)",
+			"∀t:real. &0 ≤ t ∧ t ≤ &1 ⇒ H(t) = &0",
+		},
+		Conclusion: "h = &0",
+	}, func(a *Argument, H *Arrow[Real, Real], h *Expr[Real], derivative, vanishes Fact) {
+		zero := a.TermAs[Real]("&0")
+		atMostZero := a.Have(
+			"a function vanishing on [0, 1] has a derivative at 0 that is at most 0",
+			Statement{
+				Binders: "∀G:(real → real). ∀g:real.",
+				Hypotheses: []string{
+					"real_derivative_at(G, &0, g)",
+					"∀t:real. &0 ≤ t ∧ t ≤ &1 ⇒ G(t) = &0",
+				},
+				Conclusion: "g ≤ &0",
+			},
+			Derive(func(b *Argument) {
+				G := b.FixAs[Fun[Real, Real]]("G")
+				g := b.FixAs[Real]("g")
+				given := b.Conjuncts(
+					b.Assume(),
+					"G has derivative g at 0",
+					"and vanishes on [0, 1]")
+				b.Cases(b.Term("&0 < g"))
+				b.When(
+					"a positive derivative makes G rise above G(0) just right of 0",
+					func(c *Argument, positive Fact) {
+						_, rises := c.UnpackAs[Real](
+							GroupPremises(given[0], positive, PositiveDerivativeRises.At(G, zero, g)),
+							"d")
+						near := c.Conjuncts(
+							rises,
+							"the radius d is positive",
+							"left of 0 within d, G lies below G(0)",
+							"right of 0 within d, G lies above G(0)")
+						point := c.TermAs[Real]("d / (d + &1)")
+						c.Show(
+							"yet G vanishes at 0 and at d/(d + 1), a point right of 0 within d and inside [0, 1]",
+							ByArith(near[0], near[2].At(point), given[1].At(zero), given[1].At(point)))
+					})
+				b.Otherwise(
+					"otherwise g is at most 0",
+					func(c *Argument, notPositive Fact) {
+						c.Show(
+							"as it is not positive",
+							ByArith(notPositive))
+					})
+			}))
+		negated := a.Have(
+			"−H has derivative −h at 0",
+			"real_derivative_at(λt:real. -H(t), &0, -h)",
+			By(derivative, DerivativeNeg.At(H, zero, h)))
+		negatedVanishes := a.Have(
+			"and vanishes on [0, 1]",
+			"∀t:real. &0 ≤ t ∧ t ≤ &1 ⇒ -H(t) = &0",
+			ByArith(vanishes))
+		a.Show(
+			"so h and −h are both at most 0",
+			ByArith(
+				atMostZero.At(H, h),
+				derivative,
+				vanishes,
+				atMostZero.At(a.TermAs[Fun[Real, Real]]("λt:real. -H(t)"), a.TermAs[Real]("-h")),
+				negated,
+				negatedVanishes))
+	}),
+})}

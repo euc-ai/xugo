@@ -6,66 +6,49 @@ import (
 
 var directionalDerivativeDef = directionalDerivativeDefThm{family.Define(registry.DefEntry{
 	Name:  "directionalDerivativeDef",
-	Key:   "prop_528059179946d036",
+	Key:   "prop_1ae802e092d835d7",
 	Const: "complex_directional_derivative",
-	Type: "num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
+	Type: "manifold_ops(A) → " +
 		"(A → complex) → " +
 		"A → " +
 		"(prod(set(A), A → num → real) → num → real) → " +
 		"complex",
 	Equations: []string{
-		"∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀h:(A → complex). " +
-			"∀x:A. " +
-			"∀v:(prod(set(A), A → num → real) → num → real). " +
-			"    complex_directional_derivative(n, T, 𝒜, h, x, v) = " +
-			"    complex_of_real(manifold_euclidean_differential⟨n, 1⟩(T, " +
-			"            𝒜, " +
+		"∀M:manifold_ops(A). ∀h:(A → complex). ∀x:A. ∀v:(prod(set(A), A → num → real) → num → real). " +
+			"    complex_directional_derivative(M, h, x, v) = " +
+			"    complex_of_real(manifold_euclidean_differential(M, " +
+			"            1, " +
 			"            λy:A. λj:num. COND(j = 0, re(h(y)), &0), " +
 			"            x, " +
 			"            v, " +
 			"            0)) + " +
 			"    complex_i * " +
-			"    complex_of_real(manifold_euclidean_differential⟨n, 1⟩(T, " +
-			"            𝒜, " +
-			"            λy:A. λj:num. COND(j = 0, im(h(y)), &0), " +
-			"            x, " +
-			"            v, " +
-			"            0))",
+			"    complex_of_real( " +
+			"        manifold_euclidean_differential(M, 1, λy:A. λj:num. COND(j = 0, im(h(y)), &0), x, v, 0))",
 	},
 })}
 
 var oneFormPairingDef = oneFormPairingDefThm{family.Define(registry.DefEntry{
 	Name:  "oneFormPairingDef",
-	Key:   "prop_773e9d1c5be8bff7",
+	Key:   "prop_fd60bb459d407e75",
 	Const: "complex_form_pairing",
-	Type: "num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
+	Type: "manifold_ops(A) → " +
 		"(prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex) → " +
 		"A → " +
 		"(prod(set(A), A → num → real) → num → real) → " +
 		"complex",
 	Equations: []string{
-		"∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
+		"∀M:manifold_ops(A). " +
 			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex). " +
 			"∀x:A. " +
 			"∀v:(prod(set(A), A → num → real) → num → real). " +
-			"    complex_form_pairing(n, T, 𝒜, ω, x, v) = " +
-			"    COND(x ∈ ⋃T, " +
-			"        ω((εc:prod(set(A), A → num → real). compatible_chart⟨n⟩(T, 𝒜, c) ∧ x ∈ fst(c)), " +
-			"            snd((εc:prod(set(A), A → num → real). compatible_chart⟨n⟩(T, 𝒜, c) ∧ x ∈ fst(c)))( " +
-			"                x), " +
+			"    complex_form_pairing(M, ω, x, v) = " +
+			"    COND(x ∈ ⋃M.topology, " +
+			"        ω((εc:prod(set(A), A → num → real). compatible_chart(M, c) ∧ x ∈ fst(c)), " +
+			"            snd((εc:prod(set(A), A → num → real). compatible_chart(M, c) ∧ x ∈ fst(c)))(x), " +
 			"            (λi:num. λj:num. " +
 			"                COND(j = 0, " +
-			"                    v((εc:prod(set(A), A → num → real). " +
-			"                            compatible_chart⟨n⟩(T, 𝒜, c) ∧ x ∈ fst(c)), " +
+			"                    v((εc:prod(set(A), A → num → real). compatible_chart(M, c) ∧ x ∈ fst(c)), " +
 			"                        i), " +
 			"                    &0))), " +
 			"        complex_of_real(&0))",
@@ -74,13 +57,11 @@ var oneFormPairingDef = oneFormPairingDefThm{family.Define(registry.DefEntry{
 
 var covariantDerivativeDef = covariantDerivativeDefThm{family.Define(registry.DefEntry{
 	Name:  "covariantDerivativeDef",
-	Key:   "prop_fd0500c35bdf3910",
+	Key:   "prop_35b58d9d036c45bc",
 	Deps:  []registry.EntryLike{directionalDerivativeDef, oneFormPairingDef},
 	Const: "projected_covariant_derivative",
-	Type: "num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
-		"prod(num, A → num → num → complex) → " +
+	Type: "manifold_ops(A) → " +
+		"projection_bundle_ops(A) → " +
 		"(num → num → prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex) → " +
 		"(A → num → complex) → " +
 		"A → " +
@@ -88,38 +69,34 @@ var covariantDerivativeDef = covariantDerivativeDefThm{family.Define(registry.De
 		"num → " +
 		"complex",
 	Equations: []string{
-		"∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀P:prod(num, A → num → num → complex). " +
+		"∀M:manifold_ops(A). " +
+			"∀P:projection_bundle_ops(A). " +
 			"∀Γ:(num → num → prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex). " +
 			"∀s:(A → num → complex). " +
 			"∀x:A. " +
 			"∀v:(prod(set(A), A → num → real) → num → real). " +
 			"∀i:num. " +
-			"    projected_covariant_derivative(n, T, 𝒜, P, Γ, s, x, v, i) = " +
-			"    COND(x ∈ ⋃T ∧ i < fst(P), " +
+			"    projected_covariant_derivative(M, P, Γ, s, x, v, i) = " +
+			"    COND(x ∈ ⋃M.topology ∧ i < P.size, " +
 			"        module_sum(complex_add, " +
 			"            complex_of_real(&0), " +
-			"            {j:num | j < fst(P)}, " +
+			"            {j:num | j < P.size}, " +
 			"            λj:num. " +
-			"                snd(P)(x, i, j) * " +
-			"                complex_directional_derivative(n, T, 𝒜, λy:A. s(y, j), x, v) + " +
-			"                complex_form_pairing(n, T, 𝒜, Γ(i, j), x, v) * s(x, j)), " +
+			"                P.projection(x, i, j) * " +
+			"                complex_directional_derivative(M, λy:A. s(y, j), x, v) + " +
+			"                complex_form_pairing(M, Γ(i, j), x, v) * s(x, j)), " +
 			"        complex_of_real(&0))",
 	},
 })}
 
 var tensorConnectionDef = tensorConnectionDefThm{family.Define(registry.DefEntry{
 	Name:  "tensorConnectionDef",
-	Key:   "prop_9f6bf770b064257c",
+	Key:   "prop_a5ef610ae5241e47",
 	Const: "tensor_projection_connection",
-	Type: "num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
-		"prod(num, A → num → num → complex) → " +
+	Type: "manifold_ops(A) → " +
+		"projection_bundle_ops(A) → " +
 		"(num → num → prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex) → " +
-		"prod(num, A → num → num → complex) → " +
+		"projection_bundle_ops(A) → " +
 		"(num → num → prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex) → " +
 		"num → " +
 		"num → " +
@@ -128,34 +105,28 @@ var tensorConnectionDef = tensorConnectionDefThm{family.Define(registry.DefEntry
 		"(num → num → real) → " +
 		"complex",
 	Equations: []string{
-		"∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀S E:prod(num, A → num → num → complex). " +
+		"∀M:manifold_ops(A). " +
+			"∀S E:projection_bundle_ops(A). " +
 			"∀Γ Δ:(num → num → prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex). " +
 			"∀i j:num. " +
 			"∀c:prod(set(A), A → num → real). " +
 			"∀y:(num → real). " +
 			"∀V:(num → num → real). " +
-			"    tensor_projection_connection(n, T, 𝒜, S, Γ, E, Δ, i, j, c, y, V) = " +
-			"    COND(i < fst(S) * fst(E) ∧ j < fst(S) * fst(E), " +
-			"        complex_form_wedge(n, " +
-			"            T, " +
-			"            𝒜, " +
+			"    tensor_projection_connection(M, S, Γ, E, Δ, i, j, c, y, V) = " +
+			"    COND(i < S.size * E.size ∧ j < S.size * E.size, " +
+			"        complex_form_wedge(M, " +
 			"            1, " +
 			"            0, " +
-			"            Γ(nat_div(i, fst(E)), nat_div(j, fst(E))), " +
-			"            chern_matrix_function(n, T, 𝒜, snd(E))(nat_mod(i, fst(E)), nat_mod(j, fst(E))), " +
+			"            Γ(nat_div(i, E.size), nat_div(j, E.size)), " +
+			"            chern_matrix_function(M, E.projection)(nat_mod(i, E.size), nat_mod(j, E.size)), " +
 			"            c, " +
 			"            y, " +
 			"            V) + " +
-			"        complex_form_wedge(n, " +
-			"            T, " +
-			"            𝒜, " +
+			"        complex_form_wedge(M, " +
 			"            0, " +
 			"            1, " +
-			"            chern_matrix_function(n, T, 𝒜, snd(S))(nat_div(i, fst(E)), nat_div(j, fst(E))), " +
-			"            Δ(nat_mod(i, fst(E)), nat_mod(j, fst(E))), " +
+			"            chern_matrix_function(M, S.projection)(nat_div(i, E.size), nat_div(j, E.size)), " +
+			"            Δ(nat_mod(i, E.size), nat_mod(j, E.size)), " +
 			"            c, " +
 			"            y, " +
 			"            V), " +
@@ -165,119 +136,80 @@ var tensorConnectionDef = tensorConnectionDefThm{family.Define(registry.DefEntry
 
 var cliffordMatrixDef = cliffordMatrixDefThm{family.Define(registry.DefEntry{
 	Name:  "cliffordMatrixDef",
-	Key:   "prop_73049327f4faeacd",
+	Key:   "prop_a3c134454e09f4b9",
 	Const: "spinor_clifford_matrix",
-	Type: "num → " +
-		"set(set(A)) → " +
-		"num → " +
-		"(num → set(A)) → " +
-		"prod(num, A → num → num → complex) → " +
-		"(num → A → num → num → complex) → " +
-		"A → " +
-		"(num → real) → " +
-		"num → " +
-		"num → " +
-		"complex",
+	Type:  "manifold_ops(A) → spin_structure_ops(A) → A → (num → real) → num → num → complex",
 	Equations: []string{
-		"∀m L:num. " +
-			"∀T:set(set(A)). " +
-			"∀U:(num → set(A)). " +
-			"∀S:prod(num, A → num → num → complex). " +
-			"∀W:(num → A → num → num → complex). " +
-			"∀x:A. " +
-			"∀v:(num → real). " +
-			"∀i j:num. " +
-			"    spinor_clifford_matrix(m, T, L, U, S, W, x, v, i, j) = " +
-			"    COND(x ∈ ⋃T ∧ i < fst(S) ∧ j < fst(S), " +
+		"∀M:manifold_ops(A). ∀σ:spin_structure_ops(A). ∀x:A. ∀v:(num → real). ∀i j:num. " +
+			"    spinor_clifford_matrix(M, σ, x, v, i, j) = " +
+			"    COND(x ∈ ⋃M.topology ∧ i < σ.bundle.size ∧ j < σ.bundle.size, " +
 			"        module_sum(complex_add, " +
 			"            complex_of_real(&0), " +
-			"            {a:num | a < nat_pow(2, m)}, " +
+			"            {a:num | a < nat_pow(2, σ.half_dim)}, " +
 			"            λa:num. " +
 			"                module_sum(complex_add, " +
 			"                    complex_of_real(&0), " +
-			"                    {b:num | b < nat_pow(2, m)}, " +
+			"                    {b:num | b < nat_pow(2, σ.half_dim)}, " +
 			"                    λb:num. " +
-			"                        W((εi:num. i < L ∧ x ∈ U(i)), x, i, a) * " +
+			"                        σ.spinor_frame((εk:num. k < σ.count ∧ x ∈ σ.cover(k)), x, i, a) * " +
 			"                        module_sum(complex_add, " +
 			"                            complex_of_real(&0), " +
-			"                            {l:num | l < 2 * m}, " +
-			"                            λl:num. complex_of_real(v(l)) * spinor_generator(m, l, a, b)) * " +
-			"                        complex_conj(W((εi:num. i < L ∧ x ∈ U(i)), x, j, b)))), " +
+			"                            {l:num | l < 2 * σ.half_dim}, " +
+			"                            λl:num. " +
+			"                                complex_of_real(v(l)) * " +
+			"                                spinor_generator(σ.half_dim, l, a, b)) * " +
+			"                        complex_conj( " +
+			"                            σ.spinor_frame((εk:num. k < σ.count ∧ x ∈ σ.cover(k)), x, j, b)))), " +
 			"        complex_of_real(&0))",
 	},
 })}
 
 var OperatorDef = operatorDefThm{family.Define(registry.DefEntry{
 	Name:  "OperatorDef",
-	Key:   "prop_3bb33e89dfeee55a",
+	Key:   "prop_707f31a06b313dbe",
 	Deps:  []registry.EntryLike{covariantDerivativeDef, tensorConnectionDef, cliffordMatrixDef},
 	Const: "spin_dirac_operator",
-	Type: "num → " +
-		"num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
-		"(A → num → real) → " +
-		"num → " +
-		"(num → set(A)) → " +
-		"(num → A → num → num → real) → " +
-		"(num → num → A → num → real) → " +
-		"prod(num, A → num → num → complex) → " +
-		"(num → A → num → num → complex) → " +
-		"(num → num → prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex) → " +
-		"prod(num, A → num → num → complex) → " +
+	Type: "manifold_ops(A) → " +
+		"spin_structure_ops(A) → " +
+		"projection_bundle_ops(A) → " +
 		"(num → num → prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex) → " +
 		"(A → num → complex) → " +
 		"A → " +
 		"num → " +
 		"complex",
 	Equations: []string{
-		"∀m N L:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀f:(A → num → real). " +
-			"∀U:(num → set(A)). " +
-			"∀F:(num → A → num → num → real). " +
-			"∀g:(num → num → A → num → real). " +
-			"∀S E:prod(num, A → num → num → complex). " +
-			"∀W:(num → A → num → num → complex). " +
-			"∀Γ Δ:(num → num → prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex). " +
+		"∀M:manifold_ops(A). " +
+			"∀σ:spin_structure_ops(A). " +
+			"∀E:projection_bundle_ops(A). " +
+			"∀Δ:(num → num → prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex). " +
 			"∀s:(A → num → complex). " +
 			"∀x:A. " +
 			"∀i:num. " +
-			"    spin_dirac_operator(m, N, T, 𝒜, f, L, U, F, g, S, W, Γ, E, Δ, s, x, i) = " +
-			"    COND(x ∈ ⋃T ∧ i < fst(S) * fst(E), " +
+			"    spin_dirac_operator(M, σ, E, Δ, s, x, i) = " +
+			"    COND(x ∈ ⋃M.topology ∧ i < σ.bundle.size * E.size, " +
 			"        module_sum(complex_add, " +
 			"            complex_of_real(&0), " +
-			"            {l:num | l < 2 * m}, " +
+			"            {l:num | l < 2 * σ.half_dim}, " +
 			"            λl:num. " +
 			"                module_sum(complex_add, " +
 			"                    complex_of_real(&0), " +
-			"                    {h:num | h < fst(S) * fst(E)}, " +
+			"                    {h:num | h < σ.bundle.size * E.size}, " +
 			"                    λh:num. " +
-			"                        spinor_clifford_matrix(m, " +
-			"                            T, " +
-			"                            L, " +
-			"                            U, " +
-			"                            S, " +
-			"                            W, " +
+			"                        spinor_clifford_matrix(M, " +
+			"                            σ, " +
 			"                            x, " +
 			"                            (λj:num. COND(j = l, &1, &0)), " +
-			"                            nat_div(i, fst(E)), " +
-			"                            nat_div(h, fst(E))) * " +
-			"                        snd(E)(x, nat_mod(i, fst(E)), nat_mod(h, fst(E))) * " +
-			"                        projected_covariant_derivative(2 * m, " +
-			"                            T, " +
-			"                            𝒜, " +
-			"                            projection_tensor(S, E), " +
-			"                            tensor_projection_connection(2 * m, T, 𝒜, S, Γ, E, Δ), " +
+			"                            nat_div(i, E.size), " +
+			"                            nat_div(h, E.size)) * " +
+			"                        E.projection(x, nat_mod(i, E.size), nat_mod(h, E.size)) * " +
+			"                        projected_covariant_derivative(M, " +
+			"                            projection_tensor(σ.bundle, E), " +
+			"                            tensor_projection_connection(M, σ.bundle, σ.connection, E, Δ), " +
 			"                            s, " +
 			"                            x, " +
-			"                            spin_frame_vector(2 * m, " +
-			"                                N, " +
-			"                                T, " +
-			"                                𝒜, " +
-			"                                f, " +
-			"                                F((εi:num. i < L ∧ x ∈ U(i))), " +
+			"                            spin_frame_vector(M, " +
+			"                                σ, " +
+			"                                (εk:num. k < σ.count ∧ x ∈ σ.cover(k)), " +
 			"                                x, " +
 			"                                l), " +
 			"                            h))), " +
@@ -287,127 +219,94 @@ var OperatorDef = operatorDefThm{family.Define(registry.DefEntry{
 
 var SymbolDef = symbolDefThm{family.Define(registry.DefEntry{
 	Name:  "SymbolDef",
-	Key:   "prop_9a6f335a2e713b08",
+	Key:   "prop_87577c07462d2e79",
 	Deps:  []registry.EntryLike{cliffordMatrixDef},
 	Const: "spin_dirac_symbol",
-	Type: "num → " +
-		"num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
-		"(A → num → real) → " +
-		"num → " +
-		"(num → set(A)) → " +
-		"(num → A → num → num → real) → " +
-		"(num → num → A → num → real) → " +
-		"prod(num, A → num → num → complex) → " +
-		"(num → A → num → num → complex) → " +
-		"(num → num → prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex) → " +
-		"prod(num, A → num → num → complex) → " +
-		"(num → num → prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex) → " +
+	Type: "manifold_ops(A) → " +
+		"spin_structure_ops(A) → " +
+		"projection_bundle_ops(A) → " +
 		"prod(A, prod(set(A), A → num → real) → num → real) → " +
 		"num → " +
 		"num → " +
 		"complex",
 	Equations: []string{
-		"∀m N L:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀f:(A → num → real). " +
-			"∀U:(num → set(A)). " +
-			"∀F:(num → A → num → num → real). " +
-			"∀g:(num → num → A → num → real). " +
-			"∀S E:prod(num, A → num → num → complex). " +
-			"∀W:(num → A → num → num → complex). " +
-			"∀Γ Δ:(num → num → prod(set(A), A → num → real) → (num → real) → (num → num → real) → complex). " +
+		"∀M:manifold_ops(A). " +
+			"∀σ:spin_structure_ops(A). " +
+			"∀E:projection_bundle_ops(A). " +
 			"∀p:prod(A, prod(set(A), A → num → real) → num → real). " +
 			"∀i j:num. " +
-			"    spin_dirac_symbol(m, N, T, 𝒜, f, L, U, F, g, S, W, Γ, E, Δ, p, i, j) = " +
-			"    COND(p ∈ cotangent_punctured(2 * m, T, 𝒜) ∧ i < fst(S) * fst(E) ∧ j < fst(S) * fst(E), " +
+			"    spin_dirac_symbol(M, σ, E, p, i, j) = " +
+			"    COND(p ∈ cotangent_punctured(M) ∧ i < σ.bundle.size * E.size ∧ j < σ.bundle.size * E.size, " +
 			"        complex_i * " +
 			"        module_sum(complex_add, " +
 			"            complex_of_real(&0), " +
-			"            {a:num | a < fst(S)}, " +
+			"            {a:num | a < σ.bundle.size}, " +
 			"            λa:num. " +
-			"                spinor_clifford_matrix(m, " +
-			"                    T, " +
-			"                    L, " +
-			"                    U, " +
-			"                    S, " +
-			"                    W, " +
+			"                spinor_clifford_matrix(M, " +
+			"                    σ, " +
 			"                    fst(p), " +
 			"                    (λl:num. " +
-			"                        real_sum({h:num | h < 2 * m}, " +
+			"                        real_sum({h:num | h < 2 * σ.half_dim}, " +
 			"                            λh:num. " +
 			"                                snd(p)((εc:prod(set(A), A → num → real). " +
-			"                                        compatible_chart⟨2 * m⟩(T, 𝒜, c) ∧ fst(p) ∈ fst(c)), " +
+			"                                        compatible_chart(M, c) ∧ fst(p) ∈ fst(c)), " +
 			"                                    h) * " +
-			"                                spin_frame_vector(2 * m, " +
-			"                                    N, " +
-			"                                    T, " +
-			"                                    𝒜, " +
-			"                                    f, " +
-			"                                    F((εu:num. u < L ∧ fst(p) ∈ U(u))), " +
+			"                                spin_frame_vector(M, " +
+			"                                    σ, " +
+			"                                    (εu:num. u < σ.count ∧ fst(p) ∈ σ.cover(u)), " +
 			"                                    fst(p), " +
 			"                                    l)((εc:prod(set(A), A → num → real). " +
-			"                                        compatible_chart⟨2 * m⟩(T, 𝒜, c) ∧ fst(p) ∈ fst(c)), " +
+			"                                        compatible_chart(M, c) ∧ fst(p) ∈ fst(c)), " +
 			"                                    h))), " +
-			"                    nat_div(i, fst(E)), " +
+			"                    nat_div(i, E.size), " +
 			"                    a) * " +
-			"                snd(spinor_parity(m, T, L, U, S, W, 0))(fst(p), a, nat_div(j, fst(E)))) * " +
-			"        snd(E)(fst(p), nat_mod(i, fst(E)), nat_mod(j, fst(E))), " +
+			"                spinor_parity(M, σ, 0).projection(fst(p), a, nat_div(j, E.size))) * " +
+			"        E.projection(fst(p), nat_mod(i, E.size), nat_mod(j, E.size)), " +
 			"        complex_of_real(&0))",
 	},
 })}
 
 var AHatDef = aHatDefThm{family.Define(registry.DefEntry{
 	Name:  "AHatDef",
-	Key:   "prop_15994d85013d3b64",
+	Key:   "prop_7a12dd5fc36fe8c4",
 	Const: "a_hat_class",
-	Type: "num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
+	Type: "manifold_ops(A) → " +
 		"num → " +
 		"set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real)",
 	Equations: []string{
-		"∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)). " +
-			"    a_hat_class(n, T, 𝒜) = " +
+		"∀M:manifold_ops(A). " +
+			"    a_hat_class(M) = " +
 			"    εb:(num → set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real)). " +
-			"        b(0) = de_rham_class⟨n⟩(T, 𝒜, 0, manifold_form_unit⟨n⟩(T, 𝒜)) ∧ " +
-			"        (∀k:num. b(k) ∈ (de_rham_cohomology_module⟨n⟩(T, 𝒜, 2 * (k))).carrier) ∧ " +
+			"        b(0) = de_rham_class(M, 0, manifold_form_unit(M)) ∧ " +
+			"        (∀k:num. b(k) ∈ de_rham_cohomology_module(M, 2 * k).carrier) ∧ " +
 			"        (∀k:num. " +
-			"            module_sum((de_rham_cohomology_module⟨n⟩(T, 𝒜, 2 * (k))).add, " +
-			"                (de_rham_cohomology_module⟨n⟩(T, 𝒜, 2 * (k))).zero, " +
+			"            module_sum(de_rham_cohomology_module(M, 2 * k).add, " +
+			"                de_rham_cohomology_module(M, 2 * k).zero, " +
 			"                {j:num | j ≤ k}, " +
-			"                λj:num. de_rham_wedge⟨n⟩(T, 𝒜, 2 * j, 2 * (k - j), b(j), b(k - j))) = " +
-			"            tangent_todd_class(n, T, 𝒜, k))",
+			"                λj:num. de_rham_wedge(M, 2 * j, 2 * (k - j), b(j), b(k - j))) = " +
+			"            tangent_todd_class(M, k))",
 	},
 })}
 
 var IntegrandDef = integrandDefThm{family.Define(registry.DefEntry{
 	Name:  "IntegrandDef",
-	Key:   "prop_7976995c85554608",
+	Key:   "prop_6a638bb8ee944d26",
 	Deps:  []registry.EntryLike{AHatDef},
 	Const: "twisted_dirac_character",
-	Type: "num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
-		"prod(num, A → num → num → complex) → " +
+	Type: "manifold_ops(A) → " +
+		"projection_bundle_ops(A) → " +
 		"set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real)",
 	Equations: []string{
-		"∀m:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀E:prod(num, A → num → num → complex). " +
-			"    twisted_dirac_character(m, T, 𝒜, E) = " +
-			"    module_sum((de_rham_cohomology_module⟨2 * m⟩(T, 𝒜, 2 * m)).add, " +
-			"        (de_rham_cohomology_module⟨2 * m⟩(T, 𝒜, 2 * m)).zero, " +
-			"        {j:num | j ≤ m}, " +
+		"∀M:manifold_ops(A). ∀E:projection_bundle_ops(A). " +
+			"    twisted_dirac_character(M, E) = " +
+			"    module_sum(de_rham_cohomology_module(M, M.dim).add, " +
+			"        de_rham_cohomology_module(M, M.dim).zero, " +
+			"        {j:num | j ≤ nat_div(M.dim, 2)}, " +
 			"        λj:num. " +
-			"            de_rham_wedge⟨2 * m⟩(T, " +
-			"                𝒜, " +
+			"            de_rham_wedge(M, " +
 			"                2 * j, " +
-			"                2 * (m - j), " +
-			"                a_hat_class(2 * m, T, 𝒜, j), " +
-			"                chern_class(2 * m, T, 𝒜, E, m - j)))",
+			"                2 * (nat_div(M.dim, 2) - j), " +
+			"                a_hat_class(M, j), " +
+			"                chern_character(M, E, nat_div(M.dim, 2) - j)))",
 	},
 })}

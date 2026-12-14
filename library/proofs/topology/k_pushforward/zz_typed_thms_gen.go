@@ -11,6 +11,8 @@ import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
+	"github.com/euc-ai/xugo/library/proofs/topology/k_compact_support"
+	"github.com/euc-ai/xugo/library/proofs/topology/projection_bundle"
 	"github.com/euc-ai/xugo/library/proofs/topology/topological_space"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -23,7 +25,9 @@ import (
 // family reads it from there, so the Go type is ONE type wherever a
 // signature spells it. A proof file of this family names them bare.
 type (
-	Complex = complex_field.Complex
+	Complex                            = complex_field.Complex
+	ProjectionBundleOps[X TypePhantom] = projection_bundle.ProjectionBundleOps[X]
+	RelativeTriple[X TypePhantom]      = k_compact_support.RelativeTriple[X]
 )
 
 type pushforwardDefThm struct{ entry *registry.ProofEntry }
@@ -42,7 +46,7 @@ func (th pushforwardDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th pushforwardDefThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], P Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]], h Typed[Fun[Prod[Type0, Fun[Nat, Complex]], Type1]], a Typed[Set[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Fun3[Type0, Nat, Nat, Complex]]]]]) Fact {
+func (th pushforwardDefThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], P Typed[ProjectionBundleOps[Type0]], h Typed[Fun[Prod[Type0, Fun[Nat, Complex]], Type1]], a Typed[Set[RelativeTriple[Type0]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, S, P, h, a)
 }
 
@@ -58,7 +62,7 @@ func (th pushforwardHomomorphismThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th pushforwardHomomorphismThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], P Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]], j Typed[Fun[Type0, Type1]], h Typed[Fun[Prod[Type0, Fun[Nat, Complex]], Type1]]) Fact {
+func (th pushforwardHomomorphismThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], P Typed[ProjectionBundleOps[Type0]], j Typed[Fun[Type0, Type1]], h Typed[Fun[Prod[Type0, Fun[Nat, Complex]], Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, S, P, j, h)
 }
 
@@ -73,7 +77,7 @@ func (th pushforwardHomomorphismThm) Read[S interface {
 	return pushforwardHomomorphismReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th pushforwardHomomorphismReading[Car0]) At[Type0, Type1 TypePhantom](S Typed[Set[Set[Type1]]], P Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]], j Typed[Fun[Type0, Type1]], h Typed[Fun[Prod[Type0, Fun[Nat, Complex]], Type1]]) Fact {
+func (th pushforwardHomomorphismReading[Car0]) At[Type0, Type1 TypePhantom](S Typed[Set[Set[Type1]]], P Typed[ProjectionBundleOps[Type0]], j Typed[Fun[Type0, Type1]], h Typed[Fun[Prod[Type0, Fun[Nat, Complex]], Type1]]) Fact {
 	return th.fact.At(S, P, j, h)
 }
 
@@ -89,7 +93,7 @@ func (th tubeRestrictionIndependentThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th tubeRestrictionIndependentThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], P Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]], j Typed[Fun[Type0, Type1]], h, k Typed[Fun[Prod[Type0, Fun[Nat, Complex]], Type1]], a Typed[Set[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Fun3[Type0, Nat, Nat, Complex]]]]]) Fact {
+func (th tubeRestrictionIndependentThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], P Typed[ProjectionBundleOps[Type0]], j Typed[Fun[Type0, Type1]], h, k Typed[Fun[Prod[Type0, Fun[Nat, Complex]], Type1]], a Typed[Set[RelativeTriple[Type0]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, S, P, j, h, k, a)
 }
 
@@ -104,7 +108,7 @@ func (th tubeRestrictionIndependentThm) Read[S interface {
 	return tubeRestrictionIndependentReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th tubeRestrictionIndependentReading[Car0]) At[Type0, Type1 TypePhantom](S Typed[Set[Set[Type1]]], P Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]], j Typed[Fun[Type0, Type1]], h, k Typed[Fun[Prod[Type0, Fun[Nat, Complex]], Type1]], a Typed[Set[Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]], Fun3[Type0, Nat, Nat, Complex]]]]]) Fact {
+func (th tubeRestrictionIndependentReading[Car0]) At[Type0, Type1 TypePhantom](S Typed[Set[Set[Type1]]], P Typed[ProjectionBundleOps[Type0]], j Typed[Fun[Type0, Type1]], h, k Typed[Fun[Prod[Type0, Fun[Nat, Complex]], Type1]], a Typed[Set[RelativeTriple[Type0]]]) Fact {
 	return th.fact.At(S, P, j, h, k, a)
 }
 
@@ -124,6 +128,6 @@ func (th tubularDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th tubularDefThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], P Typed[Prod[Nat, Fun3[Type0, Nat, Nat, Complex]]], j Typed[Fun[Type0, Type1]], h Typed[Fun[Prod[Type0, Fun[Nat, Complex]], Type1]]) Fact {
+func (th tubularDefThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], P Typed[ProjectionBundleOps[Type0]], j Typed[Fun[Type0, Type1]], h Typed[Fun[Prod[Type0, Fun[Nat, Complex]], Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, S, P, j, h)
 }

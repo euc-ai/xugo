@@ -1,21 +1,21 @@
-// Coordinatewise open boxes form a basis and admit finite compact-cover refinements.
+// Coordinatewise open boxes are open, convex, and form a basis of ℝⁿ.
 
 package euclidean_topology
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/real/real_order_ring"
-	"github.com/euc-ai/xugo/library/proofs/real/real_sup_inf"
 	"github.com/euc-ai/xugo/library/proofs/real/real_topology"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
-	"github.com/euc-ai/xugo/library/proofs/topology/compact"
 	"github.com/euc-ai/xugo/library/proofs/topology/continuous"
 	"github.com/euc-ai/xugo/library/proofs/topology/topological_space"
+	"github.com/euc-ai/xugo/library/proofs/vector/convex"
 	"github.com/euc-ai/xugo/library/proofs/vector/euclidean"
+	"github.com/euc-ai/xugo/library/proofs/vector/vec_space"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -234,20 +234,6 @@ var OpenBoxOpen = openBoxOpenThm{family.Add(registry.ProofEntry{
 	}),
 })}
 
-var OpenBoxIntersection = openBoxIntersectionThm{family.Add(registry.ProofEntry{
-	Name: "OpenBoxIntersection",
-	Key:  "prop_989e40bb190effd8",
-	Deps: []registry.EntryLike{OpenBoxDef, real_sup_inf.RealMaxDef, real_sup_inf.RealMinDef},
-	Build: family.Card(Statement{
-		Binders:    "∀n:num. ∀a b c d:(num → real).",
-		Hypotheses: []string{},
-		Conclusion: "euclidean_open_box⟨n⟩(a, b) ∩ euclidean_open_box⟨n⟩(c, d) = " +
-			"euclidean_open_box⟨n⟩((λi:num. max(a(i), c(i))), (λi:num. min(b(i), d(i))))",
-	}, "Membership in both boxes means satisfying both lower and both upper bounds in each "+
-		"active coordinate. Their maximum lower bound and minimum upper bound state exactly these "+
-		"inequalities. The formula includes disjoint boxes without a nonemptiness assumption."),
-})}
-
 // OpenBoxBasis — every open set of ℝⁿ contains an open coordinate box
 // about each of its points: a ball of radius r about the point lies in the
 // set, and the box of half-width h = r/(n + 1) about the point lies in the
@@ -318,21 +304,82 @@ var OpenBoxBasis = openBoxBasisThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
-var CompactOpenBoxCover = compactOpenBoxCoverThm{family.Add(registry.ProofEntry{
-	Name: "CompactOpenBoxCover",
-	Key:  "prop_416a75b8a6ab1e8f",
-	Reading: "This provides a finite union surrounding a compact embedded " +
-		"image without asserting that the boxes intersect the image in a good cover.",
-	Deps: []registry.EntryLike{OpenBoxBasis, OpenBoxOpen, compact.CompactInDef},
-	Build: family.Card(Statement{
-		Binders:    "∀n:num. ∀K U:set(num → real).",
-		Hypotheses: []string{"compact_in(euclidean_topology(n), K)", "U ∈ euclidean_topology(n)", "K ⊆ U"},
-		Conclusion: "∃C:set(set(num → real)). " +
-			"    finite(C) ∧ " +
-			"    K ⊆ ⋃C ∧ " +
-			"    ⋃C ⊆ U ∧ " +
-			"    (∀B:set(num → real). B ∈ C ⇒ ∃a b:(num → real). B = euclidean_open_box⟨n⟩(a, b))",
-	},
-		"The boxes contained in U form an open cover of K by OpenBoxBasis. Compactness supplies a "+
-			"finite subcover; every selected box lies in U. If K is empty the empty family suffices."),
+// OpenBoxConvex — an open box of ℝⁿ is convex: in each coordinate below n a
+// point of the segment between two points of the box is a weighted mean of
+// two values strictly between the bounds, so it lies strictly between them.
+var OpenBoxConvex = openBoxConvexThm{family.Add(registry.ProofEntry{
+	Name: "OpenBoxConvex",
+	Key:  "prop_7082ad075829a8ca",
+	Build: family.Theorem("∀n:num. ∀a b:(num → real). convex(euclidean_open_box⟨n⟩(a, b))",
+		func(arg *Argument, n *Expr[Nat], a, b *Expr[Fun[Nat, Real]]) {
+			arg.Do(Simp(Fwd(convex.Segment)))
+			arg.FixAs[Fun[Nat, Real]]("x")
+			arg.FixAs[Fun[Nat, Real]]("y")
+			t := arg.FixAs[Real]("t")
+			given := arg.Conjuncts(
+				arg.Assume(),
+				"x lies in the box",
+				"so does y",
+				"t is at least 0",
+				"and at most 1")
+			inside := arg.Conjuncts(
+				arg.Have(
+					"x and y are n-vectors strictly between the bounds below n",
+					"vec⟨n⟩(x) ∧ vec⟨n⟩(y) ∧ (∀i:num. i < n ⇒ a(i) < x(i) ∧ x(i) < b(i) ∧ a(i) < y(i) ∧ y(i) < b(i))",
+					By(arg.Unfolded(given[0], OpenBoxDef), arg.Unfolded(given[1], OpenBoxDef))),
+				"x is an n-vector",
+				"so is y",
+				"below n both lie strictly between the bounds")
+			xVanishes := arg.Unfolded(inside[0], vec_space.VecDef)
+			yVanishes := arg.Unfolded(inside[1], vec_space.VecDef)
+			combination := arg.Have(
+				"the point of the segment is an n-vector strictly between the bounds below n",
+				"vec⟨n⟩((&1 - t) • x + t • y) ∧ "+
+					"(∀i:num. i < n ⇒ a(i) < ((&1 - t) • x + t • y)(i) ∧ ((&1 - t) • x + t • y)(i) < b(i))",
+				SplitConj(
+					Case(
+						"from n on both points vanish, and so does the combination",
+						Unfold(vec_space.VecDef),
+						Simp(Fwd(vec_space.VecAddDef), Fwd(vec_space.VecScalarMulDef)),
+						ByArith(xVanishes, yVanishes)),
+					Case(
+						"below n the combination is a weighted mean of two values between the bounds",
+						Derive(func(e *Argument) {
+							e.FixAs[Nat]("i")
+							below := e.Assume()
+							bounds := e.Have(
+								"x(i) and y(i) lie strictly between a(i) and b(i)",
+								"a(i) < x(i) ∧ x(i) < b(i) ∧ a(i) < y(i) ∧ y(i) < b(i)",
+								By(below, inside[2]))
+							e.Do(Simp(Fwd(vec_space.VecAddDef), Fwd(vec_space.VecScalarMulDef)))
+							e.Cases(e.Term("&0 < t"))
+							e.When(
+								"with a positive weight on y, its strict bounds carry over",
+								func(f *Argument, positive Fact) {
+									rest := f.TermAs[Real]("&1 - t")
+									f.Show(
+										"scale the bounds of x by 1 − t and those of y by t",
+										ByArith(
+											bounds,
+											given[2],
+											given[3],
+											positive,
+											real_order_ring.LessEqMulLeft.At(rest, f.TermAs[Real]("a(i)"), f.TermAs[Real]("x(i)")),
+											real_order_ring.LessEqMulLeft.At(rest, f.TermAs[Real]("x(i)"), f.TermAs[Real]("b(i)")),
+											real_order_ring.LessThanMulLeft.At(t, f.TermAs[Real]("a(i)"), f.TermAs[Real]("y(i)")),
+											real_order_ring.LessThanMulLeft.At(t, f.TermAs[Real]("y(i)"), f.TermAs[Real]("b(i)"))))
+								})
+							e.Otherwise(
+								"with no weight on y the point is x",
+								func(f *Argument, zero Fact) {
+									f.Show(
+										"t is 0, and x lies strictly between the bounds",
+										ByArith(bounds, given[2], zero))
+								})
+						}))))
+			arg.Show(
+				"so it lies in the box",
+				Simp(Fwd(OpenBoxDef)),
+				By(combination))
+		}),
 })}

@@ -1,6 +1,6 @@
 # finite_spectrum — finite complex products and growth of power sums
 
-A finite spectrum is an indexed sequence of complex numbers. Its reciprocal product retains repeated reciprocal roots and has a unit empty product. The Euler derivative of the chapter formal_series, read at the ring ℂ, turns multiplication into addition of counting sequences, and a geometric inverse permits subtraction of a denominator's counting sequence.
+A finite spectrum is an indexed sequence of complex numbers. Its reciprocal product retains repeated reciprocal roots and has a unit empty product. The Euler derivative of the chapter formal_series, read at the ring ℂ, turns multiplication into addition of counting sequences, so a reciprocal product has the negated power sums as its counting sequence.
 
 An eventually bounded sum of distinct exponentials with nonzero coefficients has every base in the closed unit disk. Equal spectral values are grouped with their positive multiplicities, so power sums bounded along an arithmetic progression bound their bases too, at any radius. A common power absorbs every root-of-unity collision; the curve chapters apply that power and the bound at radius √q together.
 
@@ -17,12 +17,8 @@ Repeated linear division gives the reciprocal-root factorization, retaining mult
 | `PowerSumClauses` | Empty and successor clauses for spectral power sums |
 | `LinearFactorBinomial` | The reciprocal linear factor at r is the binomial 1 − r·T of the polynomial chapter |
 | `ReciprocalLinearConvolution` | Multiplication by 1 − rT takes the coefficient p(n) to p(n) − r·p(n − 1), the second term absent at n = 0 |
-| `ReciprocalLinearGeometricInverse` | A reciprocal linear factor times its geometric series is one |
-| `ReciprocalDenominatorInverse` | The two geometric series invert the denominator (1 − T)(1 − qT) |
 | `ReciprocalLinearRecurrence` | A reciprocal linear factor has negative powers as its counting sequence |
 | `ReciprocalProductRecurrence` | A finite reciprocal product has the negative spectral power sums as its counting sequence |
-| `ReciprocalProductLogDerivative` | A series c with (1 − T)(1 − qT)c a reciprocal product has counting sequence qᵐ + 1 minus the spectral power sum |
-| `ReciprocalProductOfCounts` | A series c with counting sequence qᵐ + 1 minus the spectral power sum has (1 − T)(1 − qT)c equal to the reciprocal product: the converse of `ReciprocalProductLogDerivative` |
 
 ## Growth of exponential sums
 
@@ -46,7 +42,6 @@ Repeated linear division gives the reciprocal-root factorization, retaining mult
 | `ReciprocalProductOver` | A reciprocal product is a polynomial |
 | `ReciprocalProductZero` | A zero of the reciprocal product of a(0), …, a(s−1) is the reciprocal of one of them |
 | `ReciprocalProductTop` | A reciprocal product of s factors vanishes past degree s, and its degree-s coefficient is (−1)^s times the product of the a(i) |
-| `ReciprocalReverseRoot` | Each a(i), i < s, is a root of the reversed reciprocal product of a(0), …, a(s−1) |
 
 ## Reciprocal-root factorization
 

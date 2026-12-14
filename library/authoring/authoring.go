@@ -60,6 +60,7 @@ import (
 	"github.com/euc-ai/xugo/ext/dsl"
 	"github.com/euc-ai/xugo/ext/on"
 	"github.com/euc-ai/xugo/ext/prop"
+	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
 )
 
@@ -283,3 +284,33 @@ type (
 // their evidence with the cite, as an Inhabited vector's rides its own.
 // A structure law's closure binds its guarded points as Members.
 type Member[X TypePhantom, Car on.Carrier] = proof.Member[X, Car]
+
+// Read is a law read at an instance, proof.Read's value, with a chapter's
+// generated theorem wrapper read as the entry it wraps, in the law's place
+// and in each instance's: `Read(field.InvIn, fact)` and
+// `field.InvIn.Read(fact)` are one value. A reading's content — the
+// statement a closure law read at it takes its member from, and the
+// instance a reading read at it reads — is derived from the statements of
+// its law and its instance, and a wrapper is a name, not a statement.
+func Read(law any, instance any, further ...any) Fact {
+	rest := make([]any, len(further))
+	for i, next := range further {
+		rest[i] = wrappedEntry(next)
+	}
+	return proof.Read(wrappedEntry(law), wrappedEntry(instance), rest...)
+}
+
+// _EntryWrapper is a chapter's generated theorem wrapper: the registry
+// entry it wraps.
+type _EntryWrapper interface {
+	Entry() *registry.ProofEntry
+}
+
+// wrappedEntry is the entry v wraps where v is a generated wrapper, and v
+// otherwise.
+func wrappedEntry(v any) any {
+	if w, ok := v.(_EntryWrapper); ok {
+		return w.Entry()
+	}
+	return v
+}

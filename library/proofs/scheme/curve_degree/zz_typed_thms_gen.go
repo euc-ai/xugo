@@ -242,22 +242,6 @@ func (th curveDivisorDegreeDefThm) At[Type0 TypePhantom](D Typed[Fun[Prod[Set[Ty
 	return th.Inst[Type0]().At(D)
 }
 
-type curveDivisorDegreeIntDegreeThm struct{ entry *registry.ProofEntry }
-
-func (th curveDivisorDegreeIntDegreeThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th curveDivisorDegreeIntDegreeThm) DepName() string { return th.entry.Name }
-
-func (th curveDivisorDegreeIntDegreeThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th curveDivisorDegreeIntDegreeThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th curveDivisorDegreeIntDegreeThm) At[Type0 TypePhantom](D Typed[Fun[Prod[Set[Type0], Set[Type0]], Int]]) Fact {
-	return th.Inst[Type0]().At(D)
-}
-
 type curveDivisorPairDefThm struct{ entry *registry.ProofEntry }
 
 func (th curveDivisorPairDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -2051,37 +2035,6 @@ func (th sectionDegreeNonnegThm) Read[S interface {
 
 func (th sectionDegreeNonnegReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t, a Typed[Type0], M Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, t, a, M)
-}
-
-type torsionInPicZeroThm struct{ entry *registry.ProofEntry }
-
-func (th torsionInPicZeroThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th torsionInPicZeroThm) DepName() string { return th.entry.Name }
-
-func (th torsionInPicZeroThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th torsionInPicZeroThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th torsionInPicZeroThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], n Typed[Nat], X Typed[Set[Prod[Set[Type0], Set[Type0]]]]) Fact {
-	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t, n, X)
-}
-
-type torsionInPicZeroReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th torsionInPicZeroReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th torsionInPicZeroThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) torsionInPicZeroReading[Car0] {
-	return torsionInPicZeroReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th torsionInPicZeroReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], n Typed[Nat], X Typed[Set[Prod[Set[Type0], Set[Type0]]]]) Fact {
-	return th.fact.At(k, A_0, A_1, A_01, t, n, X)
 }
 
 type trivialClassIffSectionThm struct{ entry *registry.ProofEntry }

@@ -660,8 +660,8 @@ var CoprimeFormsGenerate = coprimeFormsGenerateThm{family.Add(registry.ProofEntr
 				cut := b.Have(
 					"so the one of F and G outside the prime J cuts the codimension to at most h(d) − h(d − r)",
 					"module_dim(«hilbertCoefficients», quotient_module(«formSpace»(d), «combinations»(d))) + "+
-						"projective_hilbert_function(field_ring(M), k, n, E, d - r) ≤ "+
-						"projective_hilbert_function(field_ring(M), k, n, E, d)",
+						"«hilbert»(d - r) ≤ "+
+						"«hilbert»(d)",
 					Derive(func(c *Argument) {
 						c.Cases(c.TermAs[Bool]("F ∈ «ideal»"))
 						c.When(
@@ -742,7 +742,7 @@ var CoprimeFormsGenerate = coprimeFormsGenerateThm{family.Add(registry.ProofEntr
 								"    Q ∈ E ⇒ " +
 								"    polynomial_algebra_eval(«hilbertCoefficients», field_ring(M), (λa:A. a), z, Q) = M.zero",
 						},
-						Conclusion: "z ∈ projective_equation_points(field_ring(M), k, M.carrier, n, E)",
+						Conclusion: "z ∈ «equationPoints»",
 					},
 					Derive(func(c *Argument) {
 						vanishes := c.Assume()

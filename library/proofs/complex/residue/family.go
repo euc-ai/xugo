@@ -7,6 +7,9 @@
 package residue
 
 import (
+	_ "github.com/euc-ai/xugo/library/proofs/nat_num/peano"
+	_ "github.com/euc-ai/xugo/library/proofs/real/tower/real_construction"
+
 	_ "embed"
 
 	. "github.com/euc-ai/xugo/library/authoring"

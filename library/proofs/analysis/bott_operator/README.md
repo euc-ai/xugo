@@ -31,10 +31,8 @@ The physical operator is d+d*+x♭∧+ιₓ on Schwartz forms. The Hermite funct
 | `HermiteParseval` | The Hermite transform preserves the L2 inner product — card |
 | `HermiteIntertwining` | The Hermite transform intertwines the physical and sequence Bott operators — card |
 | `GaussianPoincare` | The Gaussian ground state has the stated oscillator spectral gap — card |
-| `orthogonalDef` | Definition of `bott_orthogonal_matrix` |
 | `rotationDef` | Definition of `bott_rotate_form` |
 | `rotationOperatorDef` | Definition of `bott_rotation_operator` |
-| `ExteriorOrthogonal` | The exterior power of an orthogonal matrix is orthogonal on the 2ⁿ masks — card |
 | `OrthogonalCovariance` | The physical Bott operator commutes with orthogonal coordinate and exterior actions — card |
 | `RotationIntertwining` | An orthogonal frame change acts by a bounded operator on Hermite sequences that intertwines the Hermite transform with the rotation of Schwartz forms — card |
 | `OrthogonalDomain` | Orthogonal actions preserve the graph domain — card |

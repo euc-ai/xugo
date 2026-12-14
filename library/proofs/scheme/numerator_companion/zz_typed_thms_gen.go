@@ -3,7 +3,7 @@
 // Typed theorem wrappers. See engine/xugo-engine.md, "The generated wrappers".
 // Regenerate with go generate ./library/proofs.
 
-// Package numerator_companion — the companion matrix of the numerator of the zeta function of a curve over a finite field: an integer matrix with the traces of Frobenius, whose powers give the class numbers over the extensions of the constants and their ℓ-adic growth.
+// Package numerator_companion — the companion matrix of the numerator of the zeta function of a curve over a finite field: an integer matrix with the traces of Frobenius, whose powers give the class numbers over the extensions of the constants.
 package numerator_companion
 
 import (
@@ -25,34 +25,6 @@ type (
 	CurveModel[X TypePhantom] = smooth_curve.CurveModel[X]
 	RingOps[X TypePhantom]    = module_record.RingOps[X]
 )
-
-type classNumberGrowthThm struct{ entry *registry.ProofEntry }
-
-func (th classNumberGrowthThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th classNumberGrowthThm) DepName() string { return th.entry.Name }
-
-func (th classNumberGrowthThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th classNumberGrowthThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th classNumberGrowthThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], l Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(X, l)
-}
-
-type classNumberGrowthReading struct{ fact Fact }
-
-func (th classNumberGrowthReading) AsFact() Fact { return th.fact }
-
-func (th classNumberGrowthThm) Read(instance any) classNumberGrowthReading {
-	return classNumberGrowthReading{fact: Read(th.entry, instance)}
-}
-
-func (th classNumberGrowthReading) At(l Typed[Nat]) Fact {
-	return th.fact.At(l)
-}
 
 type curveNumeratorMatrixDefThm struct{ entry *registry.ProofEntry }
 

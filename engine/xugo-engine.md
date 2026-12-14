@@ -3868,10 +3868,23 @@ listed once with its count, the first five cuts are spelled out, and a
 statement past 4000 characters is cut there. It is the SESSION's close,
 as `by_records` is: where the member's Go spells a different premise
 list, the recorder's run is the oracle, and a close that reports no cut
-is not thereby promised to record. A `by` that fails reports no cut, and
+is not thereby promised to record. A `by` that fails carries no
+`by_whistle`, its failure naming the cuts itself (below), and
 `batch-apply` returns none of a `by`'s diagnostics. The serve's stderr
 carries every cut of every session, one `[whistle]` line each, naming
 the `by` it ran under when it ran under one.
+
+**A `by` that fails after a cut names the cut in its failure.** A search
+that is cut keeps nothing of what it built — a case analysis refused at
+its backstop is refused whole — and its rung goes on with the leaf the
+search was entered with, so the closer's failure is of that leaf and
+says nothing of the search that ran before it. The failure therefore
+ends "The By failed after its own searches were cut N time(s):" with
+the cuts of every rung the `by` ran, listed as a `by_whistle` lists
+them, and what to change. Where the step was slow to fail, they are
+where to look first: each conditioned rung that reaches the backstop is
+a case analysis run and discarded. The Go `By` says the same in the
+panic its member's record or replay fails with.
 
 **Unapplied-witnesses contract** (unconditional): a witnessed premise whose
 ∀-form install absorbs the goal fails with *"closed the goal at its ∀-form
@@ -3991,11 +4004,27 @@ second antecedent closed by reflexivity).
 a leaf of its own, conditioned and closed in its turn — by assumption, by
 the rung, or by the closer on that conjunct alone, which records a
 certificate for the conjunct that wanted a search and nothing for the
-others. No `broadcast` is needed for it (`broadcast` declares a fan the
+others. A conjunct the context holds is closed by assumption before
+the stage takes either apart: the context is asked before each premise
+that is a conjunction is installed as its conjuncts, and before the goal
+is split. So `(∀r. A(r) ∧ B(r)) ∧ C` closes from the two facts that
+state its conjuncts, with no strip, no grounding and no certificate;
+asked after the premise is split, its first conjunct would meet
+`∀r. A(r)` and `∀r. B(r)`, be stripped to its atoms, and close only
+where the rung reads each atom back out of the pieces. A conjunct the
+context does not hold is the leaf it would be with no conjunct held:
+its premises split, itself not yet stripped. No `broadcast` is needed
+for a conjunctive goal (`broadcast` declares a fan the
 SHAPING makes — an ⇔ under `normalized`, a case split). A law that CONCLUDES
 a conjunction is read, in turn, as the law it is for each conjunct
 (`∀n. H(n) ⇒ P(n) ∧ K(n)` closes `K(c)` with `H(c)` held), since a split
-goal meets it only so — and so is an ⇔ whose side is a conjunction, on
+goal meets it only so. A conjunct that is itself a law is read through
+to its own conclusion, its antecedents beside the head's for the context
+to supply: `∀n. H(n) ⇒ S ∧ ∀m. P(m) ⇒ K(n, m)` closes `K(a, c)` with
+`H(a)` and `P(c)` held, and so does a conjunct `P(n) ⇒ K(n)` at `K(a)`.
+The stage fixes a goal's ∀-binders and moves its antecedents into the
+context, so a goal meets such a conjunct only as an instance of what it
+concludes. And so is an ⇔ whose side is a conjunction read, on
 either side and at any conjunct: `∀d. d ∈ F ⇔ chain(R, d) ∧ c ⊆ d`
 closes `c ⊆ s` with `s ∈ F` held, or supplied (through `G ⊆ F` and
 `s ∈ G`, `set_basic.SubsetDef` named), and `has_size(P, n) ⇔ finite(P)
@@ -7686,7 +7715,7 @@ uses; two are retired.
 | Stage | What it does | For which closers |
 |---|---|---|
 | S1 | a premise whose matrix is a conjunction is installed as its conjuncts | `set_tac`, arith |
-| S2 | the residual goal's ∀-binders are fixed, its antecedents moved into the hypotheses, a conjunctive goal split into its conjuncts, each a leaf of its own from there on, and every membership in a set-builder the leaf spells — in the goal or a hypothesis — read as its condition at the point, `x ∈ {p | φ}` as φ[x/p] and the three-part `t ∈ {f(k) | k | φ}` as `∃k. φ ∧ t = f(k)`, and a membership in a constant declared to read its membership (`registry.DefEntry.MembershipRead`) as the set-builder its definition is — `x ∈ ⟦a, b⟧` as `a ≤ x ∧ x ≤ b`, `i ∈ m .. n` as `m ≤ i ∧ i ≤ n` — through the kernel's bridge (the apply rung's reading, SA): the refuter unfolds no definition, so a membership it met unread was an opaque atom — `x ∈ {i | i < n}` beside `x < n` did not meet, and a membership whose condition the context contradicts ran to the ceiling. For the refuter a membership is also the one statement that ties its point to the set, so a row of the refutation — a hypothesis, or the goal negated — that is a membership, or the negation of one, in a set-builder the leaf also holds as a term (a side of an equation, an argument) stays beside its reading, stated at the set as the read leaf spells it: the hypothesis is kept and its reading joins it, the goal is read and its negation joins the hypotheses. `m ∈ {x | P(x)}` beside `{x | P(x)} = T` gives `m ∈ T` by congruence, and `P(m)` alone gives nothing of T. A membership inside a compound row — a disjunction, an implication, a law — is read in place with the row, and so is one in a constant declared to read its membership; the arithmetic closer is handed every membership read in place. With it, for the refuter, the arithmetic closer and `set_tac`, every record projection of a packed value the leaf spells — in the goal or a hypothesis — is read as the part (S5's form; the rung's `RecordRead` step run on the leaf), the two readings taken until neither changes the leaf, since a part may spell a set-builder and a read condition a projection: these closers compare terms as written, and unread a resident `x ∈ V.carrier` at a packed `V` and a cited instance's `x ∈ hom_set(…)` were two atoms to each of them, so a claim spelled `{P} ⊆ polynomial_algebra_ring(R, S).carrier` did not meet `P ∈ polynomial_algebra(R, S)`. The readings run after SA and S4, which match the leaf as spelled — a law's guard `x ∈ M.carrier` finds its `M` in the hypothesis the author wrote | every closer but word arithmetic |
+| S2 | the residual goal's ∀-binders are fixed, its antecedents moved into the hypotheses, a conjunctive goal split into its conjuncts, each a leaf of its own from there on — a conjunct the context holds, as a premise states it or as one of a premise's conjuncts, closed by assumption before the premise or the conjunct is taken apart — and every membership in a set-builder the leaf spells — in the goal or a hypothesis — read as its condition at the point, `x ∈ {p | φ}` as φ[x/p] and the three-part `t ∈ {f(k) | k | φ}` as `∃k. φ ∧ t = f(k)`, and a membership in a constant declared to read its membership (`registry.DefEntry.MembershipRead`) as the set-builder its definition is — `x ∈ ⟦a, b⟧` as `a ≤ x ∧ x ≤ b`, `i ∈ m .. n` as `m ≤ i ∧ i ≤ n` — through the kernel's bridge (the apply rung's reading, SA): the refuter unfolds no definition, so a membership it met unread was an opaque atom — `x ∈ {i | i < n}` beside `x < n` did not meet, and a membership whose condition the context contradicts ran to the ceiling. For the refuter a membership is also the one statement that ties its point to the set, so a row of the refutation — a hypothesis, or the goal negated — that is a membership, or the negation of one, in a set-builder the leaf also holds as a term (a side of an equation, an argument) stays beside its reading, stated at the set as the read leaf spells it: the hypothesis is kept and its reading joins it, the goal is read and its negation joins the hypotheses. `m ∈ {x | P(x)}` beside `{x | P(x)} = T` gives `m ∈ T` by congruence, and `P(m)` alone gives nothing of T. A membership inside a compound row — a disjunction, an implication, a law — is read in place with the row, and so is one in a constant declared to read its membership; the arithmetic closer is handed every membership read in place. With it, for the refuter, the arithmetic closer and `set_tac`, every record projection of a packed value the leaf spells — in the goal or a hypothesis — is read as the part (S5's form; the rung's `RecordRead` step run on the leaf), the two readings taken until neither changes the leaf, since a part may spell a set-builder and a read condition a projection: these closers compare terms as written, and unread a resident `x ∈ V.carrier` at a packed `V` and a cited instance's `x ∈ hom_set(…)` were two atoms to each of them, so a claim spelled `{P} ⊆ polynomial_algebra_ring(R, S).carrier` did not meet `P ∈ polynomial_algebra(R, S)`. The readings run after SA and S4, which match the leaf as spelled — a law's guard `x ∈ M.carrier` finds its `M` in the hypothesis the author wrote | every closer but word arithmetic |
 | SA | the apply rung — `apply h; assumption` over the leaf's context and the named premises' STATED forms: binders pinned from the goal and the context — a function binder the conclusion has pinned, read where the head applies it at a point as that function at the point, `g(c)` at `g := λt. (x - t) ^ n` as `(x - c) ^ n` — each antecedent closed as a goal of its own by one more apply whose antecedents the context holds, a STRUCTURAL apply (every antecedent it leaves a smaller term than its goal) spending none of that depth, so that closure laws descend the term they are cited at however deep it nests; the instantiation dry-run through the kernel before it is committed, and what the dry run closed taken by the commit as it stands; the goal, the context and the head's pieces compared in the rung's reading (`x ∈ {p | φ}` as φ[x/p]; a record projection of a packed value as the part; a statement at its numerals — a term with no variable built from natural-number literals by `+`, `−`, `·` and `suc` as its value, `2 + 1` as `3`, likewise a sum or a product of `&` literals in ℝ and ℤ, and a comparison with no variable, its sides built from literals by `+`, `−`, `·` and ℝ's `/`, as ⊤ or ⊥, the constant folded out of what holds it, `0 < 2 ∧ A` as `A`; nothing that names a variable is read, `0 ≤ n` and `n + 1 + 1` among them, and no factorial, power, quotient of naturals, root or absolute value, which are the arithmetic closer's; the numerals are evaluated by that closer's theorems, so the reading runs under the proof's arithmetic policy, is off in a proof those theorems rest on, and a reading that fired is recorded as a use of them) — the match as spelled first, then in that form — and the leaf read through the kernel (its memberships, its record projections, its numerals) before it closes by assumption; a goal that reads ⊤ at its numerals is closed by that reading, and so is a leaf one of whose hypotheses reads ⊥. The numeral reading is the rung's alone: the leaf a closer is handed is not rewritten by it, since the refuter does not compute and a numeral fact its author listed (`3 ≠ 0`) is a fact it uses once its own substitution has made the comparison. Keyless and deterministic; run first on a goal the context already holds, as written or in that reading, before S2 strips it — a goal naming a predicate applied, `∀E. fin(E) ⇒ «Motive»(E)` beside the law spelled with the motive's body, is that law up to β, and stripped it is a redex no law matches — else once S1 and S2 have exposed the goal, and again after S4 | the refuter, `set_tac` |
 | S4 | grounding — a wide ∀-premise is instantiated at the ground terms the leaf already spells (e-matching). The stage has two leaves it can hand a closer. The WHOLE leaf holds the instances beside every premise. The PRUNED leaf has each premise every binder of which a match pins replaced by its instances — unless the plan is a GUESS: its witnesses came from matching the premise's CONCLUSION alone, and the instance has an antecedent the leaf does not hold (as written or conjunct by conjunct, the apply rung's reading). The leaf always spells the conclusion such a match lands on, so the match says nothing about which instance the close wants, and the premise stays on both leaves — `∀d. d ∈ s ⇒ disjoint(x, d)` at `disjoint(x, ⋃s)` grounds at d := ⋃s and is kept, so the set driver reaches it at the Skolem point of `a ∈ ⋃s`. Neither leaf is the safe one. Pruned, a close loses the premise at a point the stage could not ground it at: a witness the refutation makes, a term another instance produces — `∀y. P(y) ⇒ y = z` beside `P(z)` grounds at z, and a goal `∃!x. P(x)` wants it at the two witnesses of its refutation. Whole, the search can be lost among the wide forms, and a simplifier discards an instance that stands beside the premise it came from. Which a close needs is known only once a search has run, so a `by` is run on the whole leaf, which loses no premise, and where that fails on the pruned one ("The ladder around the stage"). The one stage that searches; its output is recorded as plans | the refuter, `set_tac` |
 | S5 | the record reading at the refuter's own instantiations — for every projection the leaf applies to a bound variable, or to a name a hypothesis equates with a record value (a Let's: `Zn = free_module_record(R, S)` beside `Zn.add`), and every record value of that variable's type the leaf spells (a constructor or a definition a projection reads through, applied in full, ground in the leaf), the part equation `p(v) = part` is installed as a hypothesis, and the ones the close used are read through the record equations as the proof's cites; a clause with a variable of a record type is instantiated at such a value inside the search, and the projection of the value it then spells is a redex only these equations reduce (`RecordParts`; prover/tactic `RecordPartsTactic`). The equations join the leaf with the premises, so every rung of the ladder closes with them in hand, and again on the conditioned leaf, where a strip may expose a value; a function of the leaf and the installed equations, recorded nowhere | the refuter |
@@ -9137,7 +9166,18 @@ inheritance the definition's shape — is the constitution's
   before the proof runs: the law's statement at what its instance
   says, through the chain. A point a body shows in a
   carrier by hand is paired with `a.MemberOf[on.M](x, fact)`, which
-  checks the term and the set. Every untyped instance — a Fact, a
+  checks the term and the set. A letter names a binder of the statement;
+  where the statement binds no variable of that name — a structure on a
+  record's field, the ambient field `U.ambient` of a good open bound as U
+  — `a.Carrier[on.M]("U.ambient")` declares the term the letter stands
+  for, in the block and the blocks it opens. A typed fact read there
+  (`proof.ReadAs(field.FieldFact[on.M]{}, …)`) and a member paired in
+  the letter are then checked against that term, the set its points lie
+  in being the term's `carrier` field, or the term itself where it is a
+  set. A letter that names a binder in scope is refused, and so is a
+  second term for one letter; the same term again declares nothing. A
+  reader that hands out such a fact declares the letter itself
+  (`galois_good_open.ReadGoodOpen`, `plane_model.ReadPlaneModel`). Every untyped instance — a Fact, a
   handle, an instance entry, a reading of a structure without a phantom
   — still reads, at `proof.AnyStructure` and `on.Any`, and takes the
   members `proof.MemberOf` pairs; a typed member does not pass to such a
@@ -9240,7 +9280,8 @@ word for the move:
 | `proof.Inhabit(v, fact)` | pair an anchored vector with the resident fact naming its dimension and itself; the generated `At` of a member with that membership among its antecedents takes the result and bundles the evidence | `*Inhabited[Elem, D]` (embeds the Vec: `.Vec`, `.Evidence()`) |
 | `proof.InhabitFrom(p, fact)` | the same pairing with the dimension READ OFF the fact — for a vector held only through its membership (`vec⟨suc(polynomial_degree(zero, p))⟩(zero, p)`), restating no dimension; `proof.InhabitMatFrom(P, fact)` at a matrix | `*Inhabited[Elem, SomeDim]` |
 | `proof.MemberOf(x, fact)` | pair a point with the resident fact `x ∈ s` about it, as the fact was bound (a ground instance `f.At(w…)` or a law read at a fact pairs through `a.MemberOf`, which grounds it); a structure law's generated `Read(…).At` takes the result where the reading's antecedent holds the point's membership in a component set (`x ∈ M` under `metric_space(M, d)`) or a set field of a component record (`u ∈ M.carrier` under `module_on(R, M)`) and bundles the evidence; its carrier is `on.Any`, what a reading at an untyped instance takes | `*Member[Elem, on.Any]` (embeds the Expr: `.Evidence()`, `.AsFact()`) |
-| `a.MemberOf[on.M](x, fact)` | the same pairing in a named carrier — the set the binder resolves to, or that record's `carrier` field — checked; what a reading at a typed structure fact takes (§"The structure doors", typed structure facts). The fact is any fact in hand: a resident one is read as it stands (recording nothing, so it may sit in a branch verb's argument list), and a ground instance or a law read at a fact is grounded on the spine first, the member's evidence then the resident instance — `b.MemberOf[on.C](q.Apply(j), qIn.At(j))`, `a.MemberOf[on.R](t, comm_ring.OneIn.Read(ring))`. At `on.Any` no carrier is checked: the pairing is the free `MemberOf`'s, from any fact in hand — `a.MemberOf[on.Any](x, qIn.At(j))` is how a ground instance or a reading pairs for a law read at an untyped instance | `*Member[Elem, on.M]` |
+| `a.MemberOf[on.M](x, fact)` | the same pairing in a named carrier — the set the binder resolves to, or that record's `carrier` field, or the term `a.Carrier[on.M](text)` declared for the letter — checked; what a reading at a typed structure fact takes (§"The structure doors", typed structure facts). The fact is any fact in hand: a resident one is read as it stands (recording nothing, so it may sit in a branch verb's argument list), and a ground instance or a law read at a fact is grounded on the spine first, the member's evidence then the resident instance — `b.MemberOf[on.C](q.Apply(j), qIn.At(j))`, `a.MemberOf[on.R](t, comm_ring.OneIn.Read(ring))`. At `on.Any` no carrier is checked: the pairing is the free `MemberOf`'s, from any fact in hand — `a.MemberOf[on.Any](x, qIn.At(j))` is how a ground instance or a reading pairs for a law read at an untyped instance | `*Member[Elem, on.M]` |
+| `a.Carrier[on.M](text)` | the carrier letter M stands, in this block and the blocks it opens, for the term `text` reads — a record's field the statement binds no variable for, `"U.ambient"`; typed facts and members of the letter are checked against it (§"The structure doors", typed structure facts). Refused at a letter that names a binder in scope, or at a second term for one letter | nothing |
 | `a.Assume()` | "assume H" (⇒-intro) | H as a `Fact` |
 | `a.SupposeNot()` | "suppose not" | ¬goal as a `Fact` |
 | `a.Obtain(label, claim, By(…))` / `d.Obtain2` … `d.Obtain5` | "obtain d such that P(d)" (∃-elim, proving the ∃; the claim a string, or a `Statement` in parts as a Have's). The one Skolemization opens the claim's whole ∃-prefix, so the verb is the prefix's length, one to five: `Obtain2` on `∃x y z. …` is refused, the refusal naming the verb that opens it (`expected 2 minted witness(es), found 3 — a leading ∃-prefix opens whole: Obtain3 opens this one`), and the same holds for the Unpack verbs; a prefix longer than five has no verb, and its further witnesses are stated under an inner ∃ and opened in a second step. `Named("r₀")` in the proof list — the verbs' one variadic slot, not a step — gives the witness its surface spelling, as Unpack's trailing names do: strict, one per witness, all or none; without it the witness is spelled by the claim's binder where that name is free and by the engine's subscripted form otherwise, which the file cannot show | witness term(s) + the instance `Fact` |
@@ -11002,6 +11043,15 @@ all resident hypotheses remain attached to the derived reading. A second
 instance with incompatible components is refused. Generated `Law.Read`
 wrappers and the session's `read_at` still take one instance; the variadic
 spelling is the Go `Read` function.
+
+The Go `Read` reads a chapter's generated wrapper as the entry it wraps, in
+the law's place and in each instance's (library/authoring): `Read(field.InvIn,
+fact)` and `field.InvIn.Read(fact)` are one value. A reading's content — the
+statement a closure law read at it names its member from, and what a reading
+read at it reads — is derived from the statements of its law and its
+instance, and a wrapper is a name that states none. So a cite written
+untyped while a member is a bare entry reads the same after `go generate`
+wraps the entry.
 
 The instance may also be a READING:
 `comm_monoid.RightIdentity.Read(abelian_group.Monoid.Read(group))` reads the

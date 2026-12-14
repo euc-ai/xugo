@@ -1,6 +1,6 @@
 # galois_good_open — good opens of a Galois cover of the line
 
-Let L be a regular function field over a finite field k, Galois over k(t) for a transcendental t in L. A good open of L is a chart: a ring C between k[t] with one nonzero a(t) inverted and L, with fraction field L, finite over that ring and kept by every automorphism of L over k(t), such that over each good base point, an algebraic x with a(x) ≠ 0, the geometric points of C form a torsor of the Galois group of L over k(t) and each subgroup's invariant chart reads its quotient off the same points. `galois_good_open(M, k, L, t, C, a)` is that list of clauses. This chapter reads a good open one clause and one derived fact per member, the geometric points of a chart and the action of automorphisms on them, and refines a good open by inverting one more polynomial c(t), which leaves a good open with denominator a·c. That L has a good open is scheme/galois_good_fibres.
+Let L be a regular function field over a finite field k, Galois over k(t) for a transcendental t in L. A good open of L is a chart: a ring C between k[t] with one nonzero a(t) inverted and L, with fraction field L, finite over that ring and kept by every automorphism of L over k(t), such that over each good base point, an algebraic x with a(x) ≠ 0, the geometric points of C form a torsor of the Galois group of L over k(t) and each subgroup's invariant chart reads its quotient off the same points. A good open is one value of the record `good_open(A)`: `mk_good_chart(M, k, L, t, C, a)` packs the ambient field M, the constants k, the function field L, the parameter t, the chart C and the denominator a, read off a good open U as `U.ambient`, `U.constants`, `U.functions`, `U.parameter`, `U.chart` and `U.denominator`. The structure `galois_good_open(U)` is that list of clauses, the ambient field being a field first; a statement about a good open binds it once, `∀U:galois_good_open(A).`, and a proof reads its parts with `ReadGoodOpen`. This chapter reads a good open one clause and one derived fact per member, the geometric points of a chart and the action of automorphisms on them, and refines a good open by inverting one more polynomial c(t), which leaves a good open with denominator a·c. That L has a good open is scheme/galois_good_fibres.
 
 ## Definitions
 
@@ -10,16 +10,18 @@ Let L be a regular function field over a finite field k, Galois over k(t) for a 
 | `GeometricFibreDef` | `geometric_fibre`: field_ops(A) → set(A) → set(A) → A → A → set(A → A) |
 | `EvaluationActionDef` | `evaluation_action`: ring_ops(A) → set(A) → permutation(A) → (A → A) → A → A |
 | `InvariantChartDef` | `invariant_chart`: set(A) → set(permutation(A)) → set(A) |
-| `GaloisGoodOpenDef` | `galois_good_open`: field_ops(A) → set(A) → set(A) → A → set(A) → (num → A) → bool |
+| `GoodOpenData` | the record `mk_good_chart(ambient, constants, functions, parameter, chart, denominator)` |
+| `GaloisGoodOpen` | `galois_good_open`: good_open(A) → bool |
 
 ## A good open, clause by clause
 
-`galois_good_open(M, k, L, t, C, a)` is read one clause at a time, each clause a member of
+`galois_good_open(U)` is read one clause at a time, each clause a member of
 its own, and the facts that follow from a good open are members too. Every proof that
 reads a good open reads it through them by name.
 
 | Member | Statement |
 |---|---|
+| `GoodOpenAmbientField` | The ambient field M is a field |
 | `GoodOpenRegular` | L is a regular function field over k |
 | `GoodOpenConstantsFinite` | k is finite |
 | `GoodOpenParameterIn` | t lies in L |

@@ -1306,9 +1306,15 @@ var cyclicDimensionShift = cyclicDimensionShiftThm{family.Add(registry.ProofEntr
 						positive,
 						acyclic,
 						module_homomorphism.IsomorphicOfIsomorphism,
-						At(cohomology_long_exact.CoconnectingIsomorphism, R, kernelCochains, coinducedCochains, cochains,
+						a.Unfolded(GroupPremises(augmentationSequence[1], At(
+							cohomology_long_exact.CoconnectingIsomorphism,
+							R,
+							kernelCochains,
+							coinducedCochains,
+							cochains,
 							a.Term("λn:num. λc:((num → C) → C → B). λt:(num → C). c(t)"),
-							a.Term("λn:num. λc:((num → C) → C → B). λt:(num → C). «augmentation»(c(t))"), n))),
+							a.Term("λn:num. λc:((num → C) → C → B). λt:(num → C). «augmentation»(c(t))"),
+							n)), cochain_complex.CochainExactAtDef))),
 				Case(
 					"Hⁿ(K) ≅ Hⁿ⁺¹(M), by the connecting map of 0 → M → F → K → 0",
 					By(
@@ -1316,9 +1322,15 @@ var cyclicDimensionShift = cyclicDimensionShiftThm{family.Add(registry.ProofEntr
 						positive,
 						acyclic,
 						module_homomorphism.IsomorphicOfIsomorphism,
-						At(cohomology_long_exact.CoconnectingIsomorphism, R, cochains, coinducedCochains, kernelCochains,
+						a.Unfolded(GroupPremises(embeddingSequence, At(
+							cohomology_long_exact.CoconnectingIsomorphism,
+							R,
+							cochains,
+							coinducedCochains,
+							kernelCochains,
 							a.Term("λn:num. λc:((num → C) → B). λt:(num → C). «embed»(c(t))"),
-							a.Term("λn:num. λc:((num → C) → C → B). λt:(num → C). «difference»(c(t))"), n)))))
+							a.Term("λn:num. λc:((num → C) → C → B). λt:(num → C). «difference»(c(t))"),
+							n)), cochain_complex.CochainExactAtDef)))))
 	}),
 })}
 
@@ -1977,7 +1989,9 @@ var cyclicCohomologyTrivial = cyclicCohomologyTrivialThm{family.Add(registry.Pro
 			By(
 				given,
 				complex,
-				At(cochain_complex.CohomologyTrivialIffExact, R, Q, one),
+				a.Unfolded(
+					GroupPremises(complex, At(cochain_complex.CohomologyTrivialIffExact, R, Q, one)),
+					cochain_complex.CochainExactAtDef),
 				At(cochain_complex.CohomologyClassCarrier, Q, one)))
 		secondVanishes := a.Have(
 			"the second cohomology module is zero",
@@ -1986,7 +2000,9 @@ var cyclicCohomologyTrivial = cyclicCohomologyTrivialThm{family.Add(registry.Pro
 			By(
 				given,
 				complex,
-				At(cochain_complex.CohomologyTrivialIffExact, R, Q, two),
+				a.Unfolded(
+					GroupPremises(complex, At(cochain_complex.CohomologyTrivialIffExact, R, Q, two)),
+					cochain_complex.CochainExactAtDef),
 				At(cochain_complex.CohomologyClassCarrier, Q, two)))
 		oddSingleton := a.Have(
 			"the odd periodic quotient is zero",
@@ -2063,7 +2079,9 @@ var cyclicCohomologyTrivial = cyclicCohomologyTrivialThm{family.Add(registry.Pro
 			By(
 				complex,
 				classes,
-				At(cochain_complex.CohomologyTrivialIffExact, R, Q, n),
+				a.Unfolded(
+					GroupPremises(complex, At(cochain_complex.CohomologyTrivialIffExact, R, Q, n)),
+					cochain_complex.CochainExactAtDef),
 				At(cochain_complex.CohomologyClassCarrier, Q, n)))
 	}),
 })}
@@ -2194,6 +2212,8 @@ var CyclicSecondVanishing = cyclicSecondVanishingThm{family.Add(registry.ProofEn
 				positive,
 				group_cohomology.GroupCohomologyDef.At(R, G, U, act, two),
 				cochain_complex.CohomologyClassCarrier.At(Cochains, two),
-				cochain_complex.CohomologyTrivialIffExact.At(R, Cochains, two)))
+				a.Unfolded(
+					GroupPremises(complex, cochain_complex.CohomologyTrivialIffExact.At(R, Cochains, two)),
+					cochain_complex.CochainExactAtDef)))
 	}),
 })}

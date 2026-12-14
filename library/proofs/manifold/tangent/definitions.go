@@ -7,6 +7,7 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
+	_ "github.com/euc-ai/xugo/library/proofs/manifold/smooth_manifold"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/matrix"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/vec_smooth"
 	"github.com/euc-ai/xugo/library/registry"
@@ -15,32 +16,24 @@ import (
 // TangentVectorDef — chart components with Jacobian compatibility.
 var TangentVectorDef = tangentVectorDefThm{family.Define(registry.DefEntry{
 	Name:  "TangentVectorDef",
-	Key:   "prop_4ff493c5747c25d3",
+	Key:   "prop_fc322a40ec80a993",
 	Const: "tangent_vector_on",
-	Type: "num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
-		"A → " +
-		"(prod(set(A), A → num → real) → num → real) → " +
-		"bool",
-	Dim: "n",
+	Type:  "manifold_ops(A) → A → (prod(set(A), A → num → real) → num → real) → bool",
 	Reading: "The base point must lie in the manifold carrier. Each component is a padded " +
-		"n-vector; incompatible charts and compatible charts not containing the point have zero " +
+		"M.dim-vector; incompatible charts and compatible charts not containing the point have zero " +
 		"component. Normalization makes equality literal equality of functions on all chart pairs.",
 	Equations: []string{
-		"∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀x:A. " +
-			"∀v:(prod(set(A), A → num → real) → num → real). " +
-			"    tangent_vector_on⟨n⟩(T, 𝒜, x, v) ⇔ " +
-			"    smooth_manifold⟨n⟩(T, 𝒜) ∧ " +
-			"    x ∈ ⋃T ∧ " +
-			"    (∀c:prod(set(A), A → num → real). vec⟨n⟩(v(c))) ∧ " +
-			"    (∀c:prod(set(A), A → num → real). ¬«active»(c) ⇒ v(c) = (λi:num. &0)) ∧ " +
+		"∀M:manifold_ops(A). ∀x:A. ∀v:(prod(set(A), A → num → real) → num → real). " +
+			"    tangent_vector_on(M, x, v) ⇔ " +
+			"    smooth_manifold_on(M) ∧ " +
+			"    x ∈ ⋃M.topology ∧ " +
+			"    (∀c:prod(set(A), A → num → real). vec⟨M.dim⟩(v(c))) ∧ " +
+			"    (∀c:prod(set(A), A → num → real). ¬«active»(M, x, c) ⇒ v(c) = (λi:num. &0)) ∧ " +
 			"    (∀c d:prod(set(A), A → num → real). " +
-			"        «active»(c) ∧ «active»(d) ⇒ " +
-			"        v(d) = matrix_act⟨n⟩(vec_jacobian_matrix⟨n, n⟩(«transition»(c, d), snd(c)(x)), v(c)))",
+			"        «active»(M, x, c) ∧ «active»(M, x, d) ⇒ " +
+			"        v(d) = " +
+			"        matrix_act⟨M.dim⟩(vec_jacobian_matrix⟨M.dim, M.dim⟩(«transition»(c, d), snd(c)(x)), " +
+			"            v(c)))",
 	},
 })}
 
@@ -48,32 +41,27 @@ var TangentVectorDef = tangentVectorDefThm{family.Define(registry.DefEntry{
 // transition Jacobians, with zero components on inactive charts.
 var TangentFromChartDef = tangentFromChartDefThm{family.Define(registry.DefEntry{
 	Name:  "TangentFromChartDef",
-	Key:   "prop_453c217719c191bc",
+	Key:   "prop_d8c1431a86a289d3",
 	Const: "tangent_from_chart",
-	Type: "num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
+	Type: "manifold_ops(A) → " +
 		"prod(set(A), A → num → real) → " +
 		"A → " +
 		"(num → real) → " +
 		"prod(set(A), A → num → real) → " +
 		"num → " +
 		"real",
-	Dim: "n",
-	Reading: "The constructor is zero unless its source chart and the output chart both " +
-		"contain x and are compatible, and u is a padded n-vector. Its fiber laws require a manifold " +
-		"and an active source chart; no chosen inverse is used away from a chart image in those laws.",
+	Reading: "The constructor is zero unless its source chart and the output chart both contain " +
+		"x and are compatible, and u is a padded M.dim-vector. Its fiber laws require a manifold and " +
+		"an active source chart; no chosen inverse is used away from a chart image in those laws.",
 	Equations: []string{
-		"∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
+		"∀M:manifold_ops(A). " +
 			"∀c:prod(set(A), A → num → real). " +
 			"∀x:A. " +
 			"∀u:(num → real). " +
 			"∀d:prod(set(A), A → num → real). " +
-			"    tangent_from_chart⟨n⟩(T, 𝒜, c, x, u, d) = " +
-			"    COND(«active»(c) ∧ «active»(d) ∧ vec⟨n⟩(u), " +
-			"        matrix_act⟨n⟩(vec_jacobian_matrix⟨n, n⟩(«transition»(c, d), snd(c)(x)), u), " +
+			"    tangent_from_chart(M, c, x, u, d) = " +
+			"    COND(«active»(M, x, c) ∧ «active»(M, x, d) ∧ vec⟨M.dim⟩(u), " +
+			"        matrix_act⟨M.dim⟩(vec_jacobian_matrix⟨M.dim, M.dim⟩(«transition»(c, d), snd(c)(x)), u), " +
 			"        λi:num. &0)",
 	},
 })}
@@ -81,41 +69,32 @@ var TangentFromChartDef = tangentFromChartDefThm{family.Define(registry.DefEntry
 // TangentModuleDef — the fiber inside the module of all chart families.
 var TangentModuleDef = tangentModuleDefThm{family.Define(registry.DefEntry{
 	Name:  "TangentModuleDef",
-	Key:   "prop_c3f7d7d0743ec1f0",
+	Key:   "prop_6f8b27ee15f5f71a",
 	Const: "tangent_module",
-	Type: "num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
-		"A → " +
-		"module_ops(real, prod(set(A), A → num → real) → num → real)",
-	Dim:  "n",
-	Deps: []registry.EntryLike{TangentVectorDef},
+	Type:  "manifold_ops(A) → A → module_ops(real, prod(set(A), A → num → real) → num → real)",
+	Deps:  []registry.EntryLike{TangentVectorDef},
 	Equations: []string{
-		"∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)). ∀x:A. " +
-			"    tangent_module⟨n⟩(T, 𝒜, x) = " +
-			"    restrict_module(function_module(«Euclidean module», 𝕌⟨A:prod(set(A), A → num → real)⟩), " +
-			"        {v:(prod(set(A), A → num → real) → num → real) | tangent_vector_on⟨n⟩(T, 𝒜, x, v)})",
+		"∀M:manifold_ops(A). ∀x:A. " +
+			"    tangent_module(M, x) = " +
+			"    restrict_module( " +
+			"        function_module(«Euclidean module»(M.dim), 𝕌⟨A:prod(set(A), A → num → real)⟩), " +
+			"        {v:(prod(set(A), A → num → real) → num → real) | tangent_vector_on(M, x, v)})",
 	},
 })}
 
 // TangentBundleDef — a point of TM retains both its base and its vector.
 var TangentBundleDef = tangentBundleDefThm{family.Define(registry.DefEntry{
 	Name:  "TangentBundleDef",
-	Key:   "prop_d6efbeabbba1ae6c",
+	Key:   "prop_1e60b43dcaa70a62",
 	Const: "tangent_bundle",
-	Type: "num → " +
-		"set(set(A)) → " +
-		"set(prod(set(A), A → num → real)) → " +
-		"set(prod(A, prod(set(A), A → num → real) → num → real))",
-	Dim:  "n",
-	Deps: []registry.EntryLike{TangentVectorDef},
+	Type:  "manifold_ops(A) → set(prod(A, prod(set(A), A → num → real) → num → real))",
+	Deps:  []registry.EntryLike{TangentVectorDef},
 	Reading: "Zero tangent vectors at different base points are the same " +
 		"component function, but the corresponding pairs in the total space " +
 		"are distinct. No points lie over points outside the manifold carrier.",
 	Equations: []string{
-		"∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)). " +
-			"    tangent_bundle⟨n⟩(T, 𝒜) = " +
-			"    {p:prod(A, prod(set(A), A → num → real) → num → real) | " +
-			"        tangent_vector_on⟨n⟩(T, 𝒜, fst(p), snd(p))}",
+		"∀M:manifold_ops(A). " +
+			"    tangent_bundle(M) = " +
+			"    {p:prod(A, prod(set(A), A → num → real) → num → real) | tangent_vector_on(M, fst(p), snd(p))}",
 	},
 })}

@@ -289,26 +289,6 @@ func (th indexHomotopyThm) At[Type0, Type1 TypePhantom](M Typed[ModuleOps[Comple
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, p, N, q, F)
 }
 
-type kernelDefThm struct{ entry *registry.ProofEntry }
-
-func (th kernelDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th kernelDefThm) DepName() string { return th.entry.Name }
-
-func (th kernelDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th kernelDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th kernelDefThm) Inst(bindA, bindB TypeBinding) Fact {
-	return Inst(th.entry, bindA, bindB)
-}
-
-func (th kernelDefThm) At[Type0, Type1 TypePhantom](M Typed[ModuleOps[Complex, Type0]], N Typed[ModuleOps[Complex, Type1]], T Typed[Fun[Type0, Type1]]) Fact {
-	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, N, T)
-}
-
 type parametrixDefThm struct{ entry *registry.ProofEntry }
 
 func (th parametrixDefThm) Entry() *registry.ProofEntry { return th.entry }

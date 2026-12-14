@@ -15,7 +15,7 @@ import (
 
 var FiberSliceForm = fiberSliceFormThm{family.Add(registry.ProofEntry{
 	Name: "FiberSliceForm",
-	Key:  "prop_388c622e9065fac1",
+	Key:  "prop_f0075bea532e800f",
 	Reading: "No orientation or compactness is needed to form a slice. Arbitrary matrix tails are " +
 		"discarded by the block frame; all fiber components are normalized, including incompatible charts.",
 	Deps: []registry.EntryLike{
@@ -26,21 +26,17 @@ var FiberSliceForm = fiberSliceFormThm{family.Add(registry.ProofEntry{
 		vec_form.PullbackDef,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n m k:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀S:set(set(B)). " +
-			"∀ℬ:set(prod(set(B), B → num → real)). " +
+		Binders: "∀M:smooth_manifold_on(A). " +
+			"∀N:smooth_manifold_on(B). " +
+			"∀k:num. " +
 			"∀ω:(prod(set(prod(A, B)), prod(A, B) → num → real) → (num → real) → (num → num → real) → real). " +
 			"∀c:prod(set(A), A → num → real). " +
 			"∀y:(num → real). " +
 			"∀P:(num → num → real).",
 		Hypotheses: []string{
-			"smooth_manifold⟨n⟩(T, 𝒜)",
-			"smooth_manifold⟨m⟩(S, ℬ)",
-			"manifold_form_on⟨n + m⟩(product_topology(T, S), smooth_product_atlas⟨n, m⟩(𝒜, ℬ), k + m, ω)",
+			"manifold_form_on(product_manifold(M, N), k + N.dim, ω)",
 		},
-		Conclusion: "manifold_form_on⟨m⟩(S, ℬ, m, manifold_fiber_slice⟨n, m⟩(T, 𝒜, S, ℬ, k, ω, c, y, P))",
+		Conclusion: "manifold_form_on(N, N.dim, manifold_fiber_slice(M, N, k, ω, c, y, P))",
 	},
 		"On valid base chart data, restrict the smooth product coefficients to the fixed base "+
 			"point and insert the fixed horizontal columns. Alternation and multilinearity in the "+
@@ -50,7 +46,7 @@ var FiberSliceForm = fiberSliceFormThm{family.Add(registry.ProofEntry{
 
 var FiberSliceBaseChange = fiberSliceBaseChangeThm{family.Add(registry.ProofEntry{
 	Name: "FiberSliceBaseChange",
-	Key:  "prop_9663c77c2bf97d64",
+	Key:  "prop_a6ec581db35fd927",
 	Reading: "The equality is of whole normalized fiber forms, not only of their values in positive " +
 		"charts. It uses the open base overlap, where the transition and its derivative are defined.",
 	Deps: []registry.EntryLike{
@@ -61,33 +57,27 @@ var FiberSliceBaseChange = fiberSliceBaseChangeThm{family.Add(registry.ProofEntr
 		vec_smooth.JacobianChain,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n m k:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀S:set(set(B)). " +
-			"∀ℬ:set(prod(set(B), B → num → real)). " +
+		Binders: "∀M:smooth_manifold_on(A). " +
+			"∀N:smooth_manifold_on(B). " +
+			"∀k:num. " +
 			"∀ω:(prod(set(prod(A, B)), prod(A, B) → num → real) → (num → real) → (num → num → real) → real). " +
 			"∀c e:prod(set(A), A → num → real). " +
 			"∀y:(num → real). " +
 			"∀P:(num → num → real).",
 		Hypotheses: []string{
-			"smooth_manifold⟨n⟩(T, 𝒜)",
-			"smooth_manifold⟨m⟩(S, ℬ)",
-			"manifold_form_on⟨n + m⟩(product_topology(T, S), smooth_product_atlas⟨n, m⟩(𝒜, ℬ), k + m, ω)",
-			"compatible_chart⟨n⟩(T, 𝒜, c)",
-			"compatible_chart⟨n⟩(T, 𝒜, e)",
+			"manifold_form_on(product_manifold(M, N), k + N.dim, ω)",
+			"compatible_chart(M, c)",
+			"compatible_chart(M, e)",
 			"y ∈ «overlap»(c, e)",
 		},
-		Conclusion: "manifold_fiber_slice⟨n, m⟩(T, 𝒜, S, ℬ, k, ω, c, y, P) = " +
-			"manifold_fiber_slice⟨n, m⟩(T, " +
-			"    𝒜, " +
-			"    S, " +
-			"    ℬ, " +
+		Conclusion: "manifold_fiber_slice(M, N, k, ω, c, y, P) = " +
+			"manifold_fiber_slice(M, " +
+			"    N, " +
 			"    k, " +
 			"    ω, " +
 			"    e, " +
 			"    «transition»(c, e, y), " +
-			"    matrix_mul(n, vec_jacobian_matrix⟨n, n⟩(«transition»(c, e), y), P))",
+			"    matrix_mul(M.dim, vec_jacobian_matrix⟨M.dim, M.dim⟩(«transition»(c, e), y), P))",
 	},
 		"Apply the product-form transition equation between the two base charts paired with each "+
 			"fixed fiber chart. Its Jacobian is block diagonal with the base transition Jacobian and "+
@@ -97,12 +87,12 @@ var FiberSliceBaseChange = fiberSliceBaseChangeThm{family.Add(registry.ProofEntr
 
 var FiberIntegralCoordinate = fiberIntegralCoordinateThm{family.Add(registry.ProofEntry{
 	Name: "FiberIntegralCoordinate",
-	Key:  "prop_686cd859ac01ffb7",
+	Key:  "prop_d64c0aa67e6e0c6",
 	Reading: "The fiber partition is independent of the base parameters. Its " +
 		"coordinate supports are fixed compact sets inside the assigned fiber charts; this " +
 		"uniform localization, not pointwise compactness alone, permits differentiation " +
 		"under integration. The displayed integrand agrees with the normalized slice " +
-		"coefficient on m-vectors, which is exactly the domain read by vec_integral.",
+		"coefficient on N.dim-vectors, which is exactly the domain read by vec_integral.",
 	Deps: []registry.EntryLike{
 		FiberIntegralDef,
 		fiberSliceDef,
@@ -115,29 +105,25 @@ var FiberIntegralCoordinate = fiberIntegralCoordinateThm{family.Add(registry.Pro
 		smooth_manifold.PartitionOfUnityDef,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n m k:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀S:set(set(B)). " +
-			"∀ℬ:set(prod(set(B), B → num → real)). " +
+		Binders: "∀M:smooth_manifold_on(A). " +
+			"∀N:oriented_manifold_on(B). " +
+			"∀k:num. " +
 			"∀ω:(prod(set(prod(A, B)), prod(A, B) → num → real) → (num → real) → (num → num → real) → real). " +
 			"∀c:prod(set(A), A → num → real). " +
 			"∀y:(num → real). " +
 			"∀P:(num → num → real). " +
-			"∀N:num. " +
+			"∀L:num. " +
 			"∀d:(num → prod(set(B), B → num → real)). " +
 			"∀ψ:(num → B → real).",
 		Hypotheses: []string{
-			"smooth_manifold⟨n⟩(T, 𝒜)",
-			"oriented_manifold⟨m⟩(S, ℬ)",
-			"compact_in(S, ⋃S)",
-			"manifold_form_on⟨n + m⟩(product_topology(T, S), smooth_product_atlas⟨n, m⟩(𝒜, ℬ), k + m, ω)",
-			"compatible_chart⟨n⟩(T, 𝒜, c)",
+			"compact_in(N.topology, ⋃N.topology)",
+			"manifold_form_on(product_manifold(M, N), k + N.dim, ω)",
+			"compatible_chart(M, c)",
 			"y ∈ «chart image»(c)",
-			"manifold_integral_partition⟨m⟩(S, ℬ, ⋃S, N, d, ψ)",
+			"manifold_integral_partition(N, ⋃N.topology, L, d, ψ)",
 		},
-		Conclusion: "manifold_fiber_integral⟨n, m⟩(T, 𝒜, S, ℬ, k, ω)(c, y, P) = " +
-			"Σ_{i<N} vec_integral⟨m⟩(λz:(num → real). ψ(i, inverse_on(fst(d(i)), snd(d(i)), z)) * ω(«product chart»(c, d(i)), «product coordinates»(y, z), «fiber frame»(P, matrix_identity(real_ring, m))))",
+		Conclusion: "manifold_fiber_integral(M, N, k, ω)(c, y, P) = " +
+			"Σ_{i<L} vec_integral⟨N.dim⟩(λz:(num → real). ψ(i, inverse_on(fst(d(i)), snd(d(i)), z)) * ω(«product chart»(M, N, c, d(i)), «product coordinates»(M, N, y, z), «fiber frame»(M, N, k, P, matrix_identity(real_ring, N.dim))))",
 	},
 		"Every slice support is a closed subset of the compact fiber carrier, so the "+
 			"fixed partition of that carrier computes its integral. Expand the weighted chart "+
@@ -147,7 +133,7 @@ var FiberIntegralCoordinate = fiberIntegralCoordinateThm{family.Add(registry.Pro
 
 var FiberIntegralForm = fiberIntegralFormThm{family.Add(registry.ProofEntry{
 	Name: "FiberIntegralForm",
-	Key:  "prop_43dd7fd0368041e3",
+	Key:  "prop_aa68ed8dd4972450",
 	Reading: "The base may be noncompact and unoriented. No compact support in the " +
 		"base is needed. Compactness of the entire fiber supplies a fixed finite partition " +
 		"and hence the local uniform support needed by the parameter-integral argument. " +
@@ -167,19 +153,15 @@ var FiberIntegralForm = fiberIntegralFormThm{family.Add(registry.ProofEntry{
 		vec_integral.IntegralSplit,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n m k:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀S:set(set(B)). " +
-			"∀ℬ:set(prod(set(B), B → num → real)). " +
+		Binders: "∀M:smooth_manifold_on(A). " +
+			"∀N:oriented_manifold_on(B). " +
+			"∀k:num. " +
 			"∀ω:(prod(set(prod(A, B)), prod(A, B) → num → real) → (num → real) → (num → num → real) → real).",
 		Hypotheses: []string{
-			"smooth_manifold⟨n⟩(T, 𝒜)",
-			"oriented_manifold⟨m⟩(S, ℬ)",
-			"compact_in(S, ⋃S)",
-			"manifold_form_on⟨n + m⟩(product_topology(T, S), smooth_product_atlas⟨n, m⟩(𝒜, ℬ), k + m, ω)",
+			"compact_in(N.topology, ⋃N.topology)",
+			"manifold_form_on(product_manifold(M, N), k + N.dim, ω)",
 		},
-		Conclusion: "manifold_form_on⟨n⟩(T, 𝒜, k, manifold_fiber_integral⟨n, m⟩(T, 𝒜, S, ℬ, k, ω))",
+		Conclusion: "manifold_form_on(M, k, manifold_fiber_integral(M, N, k, ω))",
 	},
 		"Choose one finite positive-chart partition of the compact fiber. On a base chart its "+
 			"localized coefficients are jointly smooth and vanish outside fixed compact fiber "+

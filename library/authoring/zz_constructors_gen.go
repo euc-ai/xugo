@@ -103,7 +103,6 @@ var (
 	NumeralRead             = proof.NumeralRead
 	PairCollapse            = proof.PairCollapse
 	PairedBetaStep          = proof.PairedBetaStep
-	Read                    = proof.Read
 	RecordRead              = proof.RecordRead
 	Refl                    = proof.Refl
 	ResidentHyp             = proof.ResidentHyp

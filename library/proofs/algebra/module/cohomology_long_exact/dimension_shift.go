@@ -18,7 +18,7 @@ import (
 // coboundary of W'.
 var DimensionShiftMultiple = dimensionShiftMultipleThm{family.Add(registry.ProofEntry{
 	Name: "DimensionShiftMultiple",
-	Key:  "prop_a6b1d595c3c8ed96",
+	Key:  "prop_6d8d7ba3eea4acf1",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:ring_ops(A). " +
 			"∀Q':complex_ops(A, B). " +
@@ -42,7 +42,7 @@ var DimensionShiftMultiple = dimensionShiftMultipleThm{family.Add(registry.Proof
 			"cochain_map(R, Q, W, β)",
 			"β(n + 1)(i(n + 1)(c)) = j(n + 1)(α(n + 1)(c))",
 			"∀y:C. y ∈ Q.terms(n) ⇒ q(n)(β(n)(y)) = γ(n)(p(n)(y))",
-			"cocycles(Q, n + 1) = coboundaries(Q, n + 1)",
+			"cochain_exact_at(Q, n + 1)",
 			"∀z:D. " +
 				"    z ∈ cocycles(Q'', n) ∧ (∃v:F. v ∈ cocycles(W, n) ∧ q(n)(v) = γ(n)(z)) ⇒ " +
 				"    ∃y:C. y ∈ cocycles(Q, n) ∧ p(n)(y) = monoid_pow(Q''.add, Q''.zero, z, k)",
@@ -120,7 +120,7 @@ var DimensionShiftMultiple = dimensionShiftMultipleThm{family.Add(registry.Proof
 			"i carries c to a cocycle of Q, a coboundary as Q has no cohomology in degree n + 1",
 			"i(n + 1)(c) ∈ coboundaries(Q, n + 1)",
 			By(
-				acyclic,
+				a.Unfolded(acyclic, cochain_complex.CochainExactAtDef),
 				cocycle,
 				middle,
 				inclusion,

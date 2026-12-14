@@ -1,5 +1,6 @@
 // rationality.go — the numerator of the zeta series, from the class-count tail,
-// and its functional equation, from the canonical pairing of classes.
+// its functional equation, from the canonical pairing of classes, and its
+// counting sequence, the point counts less one and less the powers of q.
 
 package curve_zeta
 
@@ -7,6 +8,7 @@ import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/formal_series"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_divides"
@@ -19,6 +21,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/scheme/closed_divisor"
 	"github.com/euc-ai/xugo/library/proofs/scheme/curve_constant_extension"
+	"github.com/euc-ai/xugo/library/proofs/scheme/curve_point_count"
 	"github.com/euc-ai/xugo/library/proofs/scheme/smooth_curve"
 	"github.com/euc-ai/xugo/library/proofs/scheme/smooth_curve_riemann_roch"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
@@ -638,5 +641,105 @@ var CurveZetaFunctionalEquation = curveZetaFunctionalEquationThm{family.Add(regi
 		a.Show(
 			"these are the three clauses of the statement",
 			By(degree, top, reciprocity))
+	}),
+})}
+
+// NumeratorCountingSequence — the numerator of the zeta function has the counting
+// sequence N(m) − 1 − q^m past zero: it is (1 − T)(1 − qT) times the zeta series,
+// whose counting sequence is the point counts, and each linear factor 1 − cT adds
+// −c^m. At zero all three sequences vanish, there being no points over an extension
+// of degree zero.
+var NumeratorCountingSequence = numeratorCountingSequenceThm{family.Add(registry.ProofEntry{
+	Name: "NumeratorCountingSequence",
+	Key:  "prop_c951ec3e8b6be5c9",
+	Build: family.Theorem(Statement{
+		Binders: "∀X:geometric_curve_on(A).",
+		Conclusion: "series_recurrence(int_ring, " +
+			"    «numerator», " +
+			"    λm:num. COND(m = 0, int_of_num(0), int_of_num(«count»(m)) - int_of_num(1) - «q» ^ m))",
+		Abbrev: Abbrev{
+			{Name: "1−T", Text: "vec_sub(int_sub, " +
+				"    basis_vector(int_of_num(0), int_of_num(1), 0), " +
+				"    basis_vector(int_of_num(0), int_of_num(1), 1))"},
+			{Name: "1−qT", Text: "vec_sub(int_sub, " +
+				"    basis_vector(int_of_num(0), int_of_num(1), 0), " +
+				"    vec_scalar_mul(int_mul, «q», basis_vector(int_of_num(0), int_of_num(1), 1)))"},
+			{Name: "productCounts", Text: "λm:num. " +
+				"    COND(m = 0, int_of_num(0), -int_of_num(1)) + " +
+				"    COND(m = 0, int_of_num(0), -(«q» ^ m)) + " +
+				"    int_of_num(«count»(m))"},
+		},
+	}, func(
+		a *Argument,
+		x Fact,
+	) {
+		curveX := smooth_curve.ReadGeometricCurve(a, x)
+		k, A0, A1, A01 := curveX.Constants, curveX.Chart0, curveX.Chart1, curveX.Overlap
+		one := a.TermAs[Int]("int_of_num(1)")
+		q := a.TermAs[Int]("«q»")
+		linearFactor := formal_series.RecurrenceLinearFactor.Read(int_ring.CommRingOn)
+		factors := a.Conjuncts(
+			a.Have(
+				"the linear factor 1 − cT has the counting sequence −cᵐ past zero, read at c = 1 and at c = q",
+				"series_recurrence(int_ring, «1−T», λm:num. COND(m = 0, int_of_num(0), -int_of_num(1))) ∧ "+
+					"series_recurrence(int_ring, «1−qT», λm:num. COND(m = 0, int_of_num(0), -(«q» ^ m)))",
+				By(
+					a.Simplified(
+						linearFactor.At(a.MemberOf[on.Any](one, int_ring.IntegerRingCarrierUniversal.At(one))),
+						Fwd(vec_space.SmulOne.Read(int_ring.CommRing)),
+						Fwd(comm_monoid.IdentityPow.Read(int_ring.MulMonoid))),
+					a.Simplified(
+						linearFactor.At(a.MemberOf[on.Any](q, int_ring.IntegerRingCarrierUniversal.At(q))),
+						Rev(int_pow.IntPowDef)))),
+			"1 − T has the counting sequence −1 past zero",
+			"1 − qT has the counting sequence −qᵐ past zero")
+		oneFactor, qFactor := factors[0], factors[1]
+		pointRecurrence := a.Have(
+			"(1 − T)(1 − qT) times the zeta series is the numerator, so its "+
+				"counting sequence adds those of 1 − T and 1 − qT to the point counts",
+			"series_recurrence(int_ring, «numerator», «productCounts»)",
+			Unfold(CurveZetaNumeratorDef),
+			By(
+				oneFactor,
+				qFactor,
+				ZetaEulerProductAndLogDerivative.Read(x),
+				formal_series.RecurrenceProduct.Read(int_ring.CommRingOn).At(
+					a.TermAs[Fun[Nat, Int]]("«1−T»"),
+					a.TermAs[Fun[Nat, Int]]("«1−qT»"),
+					a.TermAs[Fun[Nat, Int]]("λm:num. COND(m = 0, int_of_num(0), -int_of_num(1))"),
+					a.TermAs[Fun[Nat, Int]]("λm:num. COND(m = 0, int_of_num(0), -(«q» ^ m))")),
+				formal_series.RecurrenceProduct.Read(int_ring.CommRingOn).At(
+					a.TermAs[Fun[Nat, Int]]("polynomial_mul(int_add, int_of_num(0), int_mul, «1−T», «1−qT»)"),
+					a.TermAs[Fun[Nat, Int]]("«zeta»"),
+					a.TermAs[Fun[Nat, Int]](
+						"λm:num. COND(m = 0, int_of_num(0), -int_of_num(1)) + COND(m = 0, int_of_num(0), -(«q» ^ m))"),
+					a.TermAs[Fun[Nat, Int]]("λm:num. int_of_num(«count»(m))"))))
+		fieldRing := a.TermAs[RingOps[A]]("field_ring(X.ambient)")
+		combined := a.Have(
+			"the three sequences add to N(m) − 1 − q^m",
+			"«productCounts» = "+
+				"λm:num. COND(m = 0, int_of_num(0), int_of_num(«count»(m)) - int_of_num(1) - «q» ^ m)",
+			Funext(),
+			Derive(func(b *Argument) {
+				m := b.FixAs[Nat]("m")
+				b.Cases(b.TermAs[Bool]("m = 0"))
+				b.When(
+					"at zero all three vanish",
+					func(c *Argument, zero Fact) {
+						c.Show(
+							"there are no points over an extension of degree zero",
+							ByArith(zero, curve_point_count.CurveExtensionCountDef.At(fieldRing, k, A0, A1, A01, m)))
+					})
+				b.Otherwise(
+					"past zero the point count is reduced by one and by q^m",
+					func(c *Argument, nonzero Fact) {
+						c.Show(
+							"so the sum is N(m) − 1 − q^m",
+							ByArith(nonzero))
+					})
+			}))
+		a.Show(
+			"so the numerator has the counting sequence N(m) − 1 − q^m",
+			By(pointRecurrence, combined))
 	}),
 })}

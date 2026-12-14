@@ -2,39 +2,6 @@ package sequence_hilbert
 
 import "github.com/euc-ai/xugo/library/registry"
 
-var UnorderedSumRelationDef = unorderedSumRelationDefThm{family.Define(registry.DefEntry{
-	Name:  "UnorderedSumRelationDef",
-	Key:   "prop_296ea8d1a974d86e",
-	Const: "unordered_complex_sums",
-	Type:  "set(I) → (I → complex) → complex → bool",
-	Equations: []string{
-		"∀J:set(I). ∀a:(I → complex). ∀z:complex. " +
-			"    unordered_complex_sums(J, a, z) ⇔ " +
-			"    ∀ε:real. " +
-			"        &0 < ε ⇒ " +
-			"        ∃F:set(I). " +
-			"            finite(F) ∧ " +
-			"            F ⊆ J ∧ " +
-			"            ∀G:set(I). " +
-			"                finite(G) ∧ F ⊆ G ∧ G ⊆ J ⇒ " +
-			"                |module_sum(complex_add, complex_of_real(&0), G, a) - z| < ε",
-	},
-})}
-
-var UnorderedSumDef = unorderedSumDefThm{family.Define(registry.DefEntry{
-	Name:  "UnorderedSumDef",
-	Key:   "prop_e49c68fed30b3fe4",
-	Const: "unordered_complex_sum",
-	Type:  "set(I) → (I → complex) → complex",
-	Deps:  []registry.EntryLike{UnorderedSumRelationDef},
-	Reading: "The chosen value has its summation meaning only when the finite-subset " +
-		"net converges. The empty set has sum zero, once existence and uniqueness are applied.",
-	Equations: []string{
-		"∀J:set(I). ∀a:(I → complex). " +
-			"    unordered_complex_sum(J, a) = εz:complex. unordered_complex_sums(J, a, z)",
-	},
-})}
-
 var WeightedSquareSummableDef = weightedSquareSummableDefThm{family.Define(registry.DefEntry{
 	Name:  "WeightedSquareSummableDef",
 	Key:   "prop_9dbf59122c95d4a7",
@@ -70,7 +37,6 @@ var SequenceInnerDef = sequenceInnerDefThm{family.Define(registry.DefEntry{
 	Key:   "prop_37049d204ffd9f17",
 	Const: "weighted_sequence_inner",
 	Type:  "set(I) → (I → real) → (I → complex) → (I → complex) → complex",
-	Deps:  []registry.EntryLike{UnorderedSumDef},
 	Equations: []string{
 		"∀J:set(I). ∀w:(I → real). ∀u v:(I → complex). " +
 			"    weighted_sequence_inner(J, w, u, v) = " +

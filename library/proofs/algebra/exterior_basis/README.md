@@ -40,6 +40,7 @@ Exterior powers of projection bundles and the Koszul Thom class, the Clifford pr
 | `ExteriorPowerProduct` | over a commutative ring, Λ(PQ) = Λ(P)Λ(Q), the Cauchy–Binet formula — card |
 | `ExteriorPowerIdentity` | Λ(I_r) is the identity below 2ʳ — card |
 | `ExteriorPowerTranspose` | Λ(Pᵀ) = Λ(P)ᵀ — card |
+| `ExteriorOrthogonal` | the exterior power of an orthogonal matrix is orthogonal on the 2ⁿ masks — card |
 
 ## The wedge and the contraction (anticommutator.go)
 

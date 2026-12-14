@@ -4,26 +4,44 @@ package manifold_diagonal
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/cochain_complex"
 	"github.com/euc-ai/xugo/library/proofs/manifold/de_rham"
+	"github.com/euc-ai/xugo/library/proofs/manifold/differential_form"
 	"github.com/euc-ai/xugo/library/proofs/manifold/smooth_manifold"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
 var DiagonalNeighbourhoodCohomology = diagonalNeighbourhoodCohomologyThm{family.Add(registry.ProofEntry{
 	Name: "DiagonalNeighbourhoodCohomology",
-	Key:  "prop_f54f08ca7b9f9ee7",
-	Reading: "The equality uses the actual restricted product atlas of the " +
-		"chosen neighbourhood W. It is only an equality on cohomology carriers, and " +
-		"the same δ,W and retraction data as the geometric construction are retained.",
+	Key:  "prop_282d185ea13ad52d",
+	Reading: "The equality uses the open submanifold of the product manifold on the " +
+		"chosen neighbourhood W. It is only an equality on cohomology carriers, and needs " +
+		"no ambient time-strip hypothesis because DiagonalHomotopy scales fibers inside D_δ.",
 	Deps: []registry.EntryLike{
 		DiagonalHomotopy,
+		DiagonalMapZeroSection,
+		diagonalMapDef,
 		de_rham.HomotopyInvariance,
+		de_rham.Complex,
+		de_rham.PullbackCochain,
+		de_rham.PullbackDef,
+		differential_form.PullbackCompose,
+		differential_form.PullbackIdentity,
+		differential_form.PullbackCoordinate,
+		cochain_complex.CohomologyMapHom,
+		cochain_complex.CohomologyMapCompose,
+		cochain_complex.CohomologyMapIdentity,
+		cochain_complex.CohomologyMapCongruence,
 		smooth_manifold.DiffeomorphismDef,
+		smooth_manifold.DiffeomorphismInverse,
+		smooth_manifold.SmoothMapCompose,
+		smooth_manifold.SmoothProductProjections,
+		smooth_manifold.EuclideanManifoldDef,
+		smooth_manifold.EuclideanOpenManifoldDef,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n N:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
+		Binders: "∀M:manifold_ops(A). " +
+			"∀N:num. " +
 			"∀i:(A → num → real). " +
 			"∀U:set(num → real). " +
 			"∀r:((num → real) → A). " +
@@ -32,48 +50,27 @@ var DiagonalNeighbourhoodCohomology = diagonalNeighbourhoodCohomologyThm{family.
 			"∀k:num. " +
 			"∀s:set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
 		Hypotheses: []string{
-			"smooth_manifold_embedding⟨n, N⟩(T, " +
-				"    𝒜, " +
-				"    euclidean_topology(N), " +
-				"    euclidean_atlas({y:num → real | vec⟨N⟩(y)}), " +
-				"    i)",
+			"smooth_manifold_embedding(M, euclidean_manifold(N), i)",
 			"U ∈ euclidean_topology(N)",
-			"image(i, ⋃T) ⊆ U",
-			"smooth_manifold_map⟨N, n⟩(subtopology(euclidean_topology(N), U), euclidean_atlas(U), T, 𝒜, r)",
-			"∀x:A. x ∈ ⋃T ⇒ r(i(x)) = x",
+			"image(i, ⋃M.topology) ⊆ U",
+			"smooth_manifold_map(euclidean_open_manifold(N, U), M, r)",
+			"∀x:A. x ∈ ⋃M.topology ⇒ r(i(x)) = x",
 			"&0 < δ",
-			"W ∈ product_topology(T, T)",
-			"smooth_manifold_diffeomorphism⟨2 * n⟩( " +
-				"    subtopology(tangent_topology⟨n⟩(T, 𝒜), embedded_tangent_disk⟨n, N⟩(T, 𝒜, i, δ)), " +
-				"    open_submanifold_atlas⟨2 * n⟩(tangent_topology⟨n⟩(T, 𝒜), " +
-				"        tangent_atlas⟨n⟩(T, 𝒜), " +
-				"        embedded_tangent_disk⟨n, N⟩(T, 𝒜, i, δ)), " +
-				"    subtopology(product_topology(T, T), W), " +
-				"    open_submanifold_atlas⟨2 * n⟩(product_topology(T, T), smooth_product_atlas⟨n, n⟩(𝒜, 𝒜), W), " +
-				"    diagonal_neighbourhood_map⟨n, N⟩(T, 𝒜, i, r))",
-			"∀p:prod(A, prod(set(A), A → num → real) → num → real). ∀t:(num → real). " +
-				"    p ∈ embedded_tangent_disk⟨n, N⟩(T, 𝒜, i, δ) ∧ " +
-				"    t ∈ {τ:num → real | vec⟨1⟩(τ) ∧ -&1 < τ(0) ∧ τ(0) < &2} ⇒ " +
-				"    (λj:num. " +
-				"        i(fst(p), j) + " +
-				"        t(0) * manifold_euclidean_differential⟨n, N⟩(T, 𝒜, i)(fst(p), snd(p))(j)) ∈ " +
-				"    U",
-			"s ∈ de_rham_cohomology_module⟨n⟩(T, 𝒜, k).carrier",
+			"W ∈ product_manifold(M, M).topology",
+			"smooth_manifold_diffeomorphism(«disk manifold»(M, N, i, δ), " +
+				"    «diagonal target manifold»(M, W), " +
+				"    diagonal_neighbourhood_map(M, N, i, r))",
+			"s ∈ de_rham_cohomology_module(M, k).carrier",
 		},
-		Conclusion: "de_rham_pullback⟨2 * n, n⟩(subtopology(product_topology(T, T), W), " +
-			"    open_submanifold_atlas⟨2 * n⟩(product_topology(T, T), smooth_product_atlas⟨n, n⟩(𝒜, 𝒜), W), " +
-			"    T, " +
-			"    𝒜, " +
-			"    k, " +
-			"    fst)(s) = " +
-			"de_rham_pullback⟨2 * n, n⟩(subtopology(product_topology(T, T), W), " +
-			"    open_submanifold_atlas⟨2 * n⟩(product_topology(T, T), smooth_product_atlas⟨n, n⟩(𝒜, 𝒜), W), " +
-			"    T, " +
-			"    𝒜, " +
-			"    k, " +
-			"    snd)(s)",
+		Conclusion: "de_rham_pullback(«diagonal target manifold»(M, W), M, k, fst)(s) = " +
+			"de_rham_pullback(«diagonal target manifold»(M, W), M, k, snd)(s)",
 	},
-		"DiagonalHomotopy gives a smooth homotopy on the product with the open strip (−1,2), "+
-			"with endpoints the two projections. Apply HomotopyInvariance to the genuine degree-k "+
-			"class s; the strip is open and contains every normalized time point in [0,1]."),
+		"Let Φ = diagonal_neighbourhood_map(M, N, i, r) : D_δ → W. DiagonalHomotopy supplies a "+
+			"smooth fiber-scaling homotopy H : D_δ × ℝ → D_δ with H(p, 0) = tangent_zero_section(fst(p)) "+
+			"and H(p, 1) = p. Composing with snd ∘ Φ gives a smooth homotopy on D_δ × ℝ from fst ∘ Φ "+
+			"(since snd(Φ(x, 0)) = x = fst(Φ(x, v)) by DiagonalMapZeroSection and diagonalMapDef) to snd "+
+			"∘ Φ. de_rham.HomotopyInvariance gives (fst ∘ Φ)* s = (snd ∘ Φ)* s in H^k(D_δ). By "+
+			"PullbackCochain and cochain_complex.CohomologyMapCompose, Φ*(fst* s) = Φ*(snd* s). Pulling "+
+			"back by the smooth inverse Φ⁻¹ (DiffeomorphismInverse) and applying CohomologyMapCompose, "+
+			"CohomologyMapIdentity, and CohomologyMapCongruence cancels Φ* and yields fst* s = snd* s."),
 })}

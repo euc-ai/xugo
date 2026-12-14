@@ -15,7 +15,7 @@ import (
 // coordinates.
 var FiberIntegrandCompact = fiberIntegrandCompactThm{family.Add(registry.ProofEntry{
 	Name: "FiberIntegrandCompact",
-	Key:  "prop_74432d65f9448533",
+	Key:  "prop_572a3e8570a3b860",
 	Deps: []registry.EntryLike{
 		TotalManifold,
 		smooth_manifold.AtlasMemberCompatible,
@@ -25,12 +25,9 @@ var FiberIntegrandCompact = fiberIntegrandCompactThm{family.Add(registry.ProofEn
 		differential_form.SupportCoordinate,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀r:num. " +
-			"∀P:prod(num, A → num → num → complex). " +
-			"∀k:num. " +
+		Binders: "∀M:manifold_ops(A). " +
+			"∀E:projection_bundle_ops(A). " +
+			"∀r k:num. " +
 			"∀ω:(prod(set(prod(A, num → complex)), prod(A, num → complex) → num → real) → " +
 			"        (num → real) → " +
 			"        (num → num → real) → " +
@@ -40,15 +37,12 @@ var FiberIntegrandCompact = fiberIntegrandCompactThm{family.Add(registry.ProofEn
 			"∀y:(num → real). " +
 			"∀V:(num → num → real).",
 		Hypotheses: []string{
-			"smooth_projection_bundle(n, fst(P), T, 𝒜, snd(P))",
-			"∀x:A. x ∈ ⋃T ⇒ projection_rank(P, x) = r",
-			"manifold_form_on⟨n + 2 * r⟩(projection_total_topology(T, P), " +
-				"    projection_total_atlas(n, r, T, 𝒜, P), " +
-				"    k, " +
-				"    ω)",
-			"projection_fiber_proper(n, r, T, 𝒜, P, ω)",
-			"compatible_chart⟨n⟩(T, 𝒜, c)",
-			"smooth_projection_frame(n, r, T, 𝒜, P, fst(c), F)",
+			"smooth_projection_bundle(M, E)",
+			"∀x:A. x ∈ ⋃M.topology ⇒ projection_rank(E, x) = r",
+			"manifold_form_on(projection_total_manifold(M, E, r), k, ω)",
+			"projection_fiber_proper(M, E, r, ω)",
+			"compatible_chart(M, c)",
+			"smooth_projection_frame(M, E, r, fst(c), F)",
 			"y ∈ image(snd(c), fst(c))",
 		},
 		Conclusion: "vec_smooth_on⟨2 * r⟩({u:num → real | vec⟨2 * r⟩(&0, u)}, «integrand») ∧ " +
@@ -56,8 +50,8 @@ var FiberIntegrandCompact = fiberIntegrandCompactThm{family.Add(registry.ProofEn
 			"vec_compactly_supported_in⟨2 * r⟩({u:num → real | vec⟨2 * r⟩(&0, u)}, «integrand»)",
 		Abbrev: Abbrev{
 			{Name: "integrand", Text: "λz:(num → real). " +
-				"    ω(projection_total_chart(n, r, T, 𝒜, P, c, F), " +
-				"        λi:num. COND(i < n, y(i), COND(i < n + 2 * r, z(i - n), &0)), " +
+				"    ω(projection_total_chart(M, E, r, c, F), " +
+				"        λi:num. COND(i < M.dim, y(i), COND(i < M.dim + 2 * r, z(i - M.dim), &0)), " +
 				"        V)"},
 		},
 	},
@@ -68,8 +62,8 @@ var FiberIntegrandCompact = fiberIntegrandCompactThm{family.Add(registry.ProofEn
 			"properness over the compact set holding the point of c at y (FiniteCompact) makes ω's "+
 			"support over it compact; its image in the chart and then in the fibre coordinates "+
 			"(ImageCompact) is a compact set off which the integrand vanishes (SupportCoordinate)."),
-	Reading: "The frame is load-bearing: with orthonormal columns and FF* = P, " +
-		"every padded fibre coordinate is a chart image, so the integrand is the " +
-		"chart coefficient on all of ℝ^{2r}. An arbitrary V is harmless, since a " +
+	Reading: "The frame is load-bearing: with orthonormal columns and FF* = " +
+		"E.projection, every padded fibre coordinate is a chart image, so the integrand " +
+		"is the chart coefficient on all of ℝ^{2r}. An arbitrary V is harmless, since a " +
 		"form pins its value on the whole matrix; at r = 0 the fibre is the point {0}.",
 })}

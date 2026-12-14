@@ -126,6 +126,34 @@ func (th sheafCohomologyTransportReading) At[Type0, Type1, Type2, Type3, Type4, 
 	return WithMembers(th.fact.At(R, X, P, a, F, res, C_, J_, X_, P_, a_, F_, res_, Θ, θ, β, μ, U), U)
 }
 
+type transportLongExactThm struct{ entry *registry.ProofEntry }
+
+func (th transportLongExactThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th transportLongExactThm) DepName() string { return th.entry.Name }
+
+func (th transportLongExactThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th transportLongExactThm) Inst(bindB, bindA, bindM, bindI, bindZ, bindD TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD)
+}
+
+func (th transportLongExactThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F_ Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res_ Typed[Fun2[Type2, Type5, Type5]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], F__ Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res__ Typed[Fun2[Type2, Type5, Type5]], i, p Typed[Fun2[Type1, Type5, Type5]], W Typed[Type1], Θ Typed[FunctorOps[Type1, Type2, Type1, Type2]], θ Typed[Fun2[Type1, Type5, Type5]], β Typed[Fun[Type3, Type3]], ν Typed[Fun3[Type3, Type1, Type4, Type4]], k Typed[Nat]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5]()).At(R, C, J, X, P, a, F_, res_, F, res, F__, res__, i, p, W, Θ, θ, β, ν, k)
+}
+
+type transportLongExactReading struct{ fact Fact }
+
+func (th transportLongExactReading) AsFact() Fact { return th.fact }
+
+func (th transportLongExactThm) Read(instance any) transportLongExactReading {
+	return transportLongExactReading{fact: Read(th.entry, instance)}
+}
+
+func (th transportLongExactReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F_ Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res_ Typed[Fun2[Type2, Type5, Type5]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], F__ Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res__ Typed[Fun2[Type2, Type5, Type5]], i, p Typed[Fun2[Type1, Type5, Type5]], W *Member[Type1, on.Any], Θ Typed[FunctorOps[Type1, Type2, Type1, Type2]], θ Typed[Fun2[Type1, Type5, Type5]], β Typed[Fun[Type3, Type3]], ν Typed[Fun3[Type3, Type1, Type4, Type4]], k Typed[Nat]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(R, X, P, a, F_, res_, F, res, F__, res__, i, p, W, Θ, θ, β, ν, k), W)
+}
+
 type godementAutomorphismMappedCoefficientSquareThm struct{ entry *registry.ProofEntry }
 
 func (th godementAutomorphismMappedCoefficientSquareThm) Entry() *registry.ProofEntry {

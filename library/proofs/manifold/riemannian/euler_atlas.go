@@ -11,7 +11,7 @@ import (
 
 var EulerAtlasInvariant = eulerAtlasInvariantThm{family.Add(registry.ProofEntry{
 	Name: "EulerAtlasInvariant",
-	Key:  "prop_f13fc65c3bfd86f8",
+	Key:  "prop_f8d135b4b5fdf57b",
 	Deps: []registry.EntryLike{
 		MetricAtlasInvariant,
 		EulerFormDef,
@@ -25,19 +25,16 @@ var EulerAtlasInvariant = eulerAtlasInvariantThm{family.Add(registry.ProofEntry{
 		"consists of positive charts for the first. A mere positive subfamily without " +
 		"the covering manifold condition would not determine the same global form.",
 	Build: family.Card(Statement{
-		Binders: "∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
+		Binders: "∀M:oriented_manifold_on(A). " +
 			"∀g:(prod(set(A), A → num → real) → (num → real) → num → num → real). " +
 			"∀ℬ:set(prod(set(A), A → num → real)).",
 		Hypotheses: []string{
-			"oriented_manifold⟨n⟩(T, 𝒜)",
-			"riemannian_metric⟨n⟩(T, 𝒜, g)",
-			"oriented_manifold⟨n⟩(T, ℬ)",
-			"∀c:prod(set(A), A → num → real). c ∈ ℬ ⇒ positive_manifold_chart⟨n⟩(T, 𝒜, c)",
+			"riemannian_metric_on(M, g)",
+			"oriented_manifold_on(mk_manifold(M.dim, M.topology, ℬ))",
+			"∀c:prod(set(A), A → num → real). c ∈ ℬ ⇒ positive_manifold_chart(M, c)",
 		},
-		Conclusion: "riemannian_metric⟨n⟩(T, ℬ, g) ∧ " +
-			"riemannian_euler_form⟨n⟩(T, 𝒜, g) = riemannian_euler_form⟨n⟩(T, ℬ, g)",
+		Conclusion: "riemannian_metric_on(mk_manifold(M.dim, M.topology, ℬ), g) ∧ " +
+			"riemannian_euler_form(M, g) = riemannian_euler_form(mk_manifold(M.dim, M.topology, ℬ), g)",
 	},
 		"OrientedAtlasChange identifies both compatible and positive chart "+
 			"predicates. MetricAtlasInvariant transfers the metric, and these identical "+

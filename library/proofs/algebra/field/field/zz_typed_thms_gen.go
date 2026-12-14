@@ -1895,37 +1895,6 @@ func (th powEqZeroOnReading[Car0]) At[Type0 TypePhantom](x *Member[Type0, Car0],
 	return WithMembers(th.fact.At(x, n), x)
 }
 
-type primeToCharacteristicFactorsThm struct{ entry *registry.ProofEntry }
-
-func (th primeToCharacteristicFactorsThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th primeToCharacteristicFactorsThm) DepName() string { return th.entry.Name }
-
-func (th primeToCharacteristicFactorsThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th primeToCharacteristicFactorsThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th primeToCharacteristicFactorsThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], n, l Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(M, n, l)
-}
-
-type primeToCharacteristicFactorsReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th primeToCharacteristicFactorsReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th primeToCharacteristicFactorsThm) Read[S interface {
-	proof.StructurePhantom
-	FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) primeToCharacteristicFactorsReading[Car0] {
-	return primeToCharacteristicFactorsReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th primeToCharacteristicFactorsReading[Car0]) At(n, l Typed[Nat]) Fact {
-	return th.fact.At(n, l)
-}
-
 type quadraticFormulaThm struct{ entry *registry.ProofEntry }
 
 func (th quadraticFormulaThm) Entry() *registry.ProofEntry { return th.entry }

@@ -1,6 +1,6 @@
 // image.go — lattice pairs carried along a map of the field: the
 // transport of a pair, chart by chart, and what it keeps — a scaled pair,
-// a product of pairs, a power, distinct pairs, an invertible pair — and the
+// a product of pairs, distinct pairs, an invertible pair — and the
 // permutation of the invertible pairs by a ring automorphism of the
 // field that keeps the two charts and their overlap; and a pair that is a
 // multiple of its own transport along an automorphism of a subfield,
@@ -13,7 +13,6 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field_automorphism"
-	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/symmetric_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
@@ -205,85 +204,6 @@ var LatticePairImageMul = latticePairImageMulThm{family.Add(registry.ProofEntry{
 				"read the product and the transport on each chart",
 				Simp(Fwd(LatticePairMulDef), Fwd(LatticePairImageDef), Fwd(pairs.Fst), Fwd(pairs.Snd)),
 				By(components))
-		}),
-})}
-
-// LatticePairImagePow — a ring endomorphism of the field that carries each
-// chart onto itself commutes with the powers of an invertible pair of two
-// biaffine charts: by induction on the exponent, the powers staying
-// invertible, so in the field, and each further factor transported by
-// LatticePairImageMul.
-var LatticePairImagePow = latticePairImagePowThm{family.Add(registry.ProofEntry{
-	Name: "LatticePairImagePow",
-	Key:  "prop_c634bf044078482",
-	Build: family.Theorem(Statement{
-		Binders: "∀L:field_on(A). ∀f:(A → A). ∀A₀ A₁ A₀₁:set(A). ∀t:A. ∀I:prod(set(A), set(A)). ∀l:num.",
-		Hypotheses: []string{
-			"A₀₁ ⊆ L.carrier",
-			"biaffine(«wbRing»(A₀₁), A₀, A₁, t, L.inv(t))",
-			"ring_homomorphism(field_ring(L), field_ring(L), f)",
-			"image(f, A₀) = A₀",
-			"image(f, A₁) = A₁",
-			"«wbInvertible»(I)",
-		},
-		Conclusion: "lattice_pair_image(f, «power»(I, l)) = «power»(lattice_pair_image(f, I), l)",
-		Abbrev: Abbrev{
-			{Name: "power", Text: "monoid_pow(«wbMul», (A₀, A₁))"},
-		},
-	},
-		func(
-			a *Argument,
-			L field.FieldFact[on.L],
-			f *Arrow[A, A],
-			A0, A1, A01 *Expr[Set[A]],
-			t *Expr[A],
-			I *Expr[Prod[Set[A], Set[A]]],
-			data Fact,
-		) {
-			charts := a.Have(
-				"both affine charts are subrings of L",
-				"subring(field_ring(L), A₀) ∧ subring(field_ring(L), A₁)",
-				By(data, ChartRingsInField.Read(L).At(A0, A1, A01, t)))
-			monoid := a.Have(
-				"the invertible lattice pairs form a commutative monoid",
-				"comm_monoid_on({N:prod(set(A), set(A)) | «wbInvertible»(N)}, «wbMul», (A₀, A₁))",
-				By(data, InvertiblePairsCommMonoid.Read(L).At(A0, A1, A01, t)))
-			bounds := a.Have(
-				"the two components of I lie in L",
-				"fst(I) ⊆ L.carrier ∧ snd(I) ⊆ L.carrier",
-				By(data, InvertibleChartsInField.Read(L).At(A0, A1, A01, I)))
-			fixed := a.Have(
-				"transport fixes the structure pair",
-				"lattice_pair_image(f, (A₀, A₁)) = (A₀, A₁)",
-				Simp(Fwd(LatticePairImageDef), Fwd(pairs.Fst), Fwd(pairs.Snd)),
-				By(Normalized, data))
-			l := a.FixAs[Nat]("l")
-			a.Induct(l)
-			a.Base(
-				"the zeroth power is the structure pair",
-				By(fixed, comm_monoid.MonoidPowDef.Inst[Prod[Set[A], Set[A]]]()))
-			a.Step(
-				"transport one more factor of I",
-				func(b *Argument, ih Fact) {
-					power := b.TermAs[Prod[Set[A], Set[A]]]("«power»(I, l)")
-					invertible := b.Have(
-						"the preceding power is invertible",
-						"«wbInvertible»(«power»(I, l))",
-						BySets(data, comm_monoid.PowIn.Read(monoid).AsFact().At(I, l)))
-					inside := b.Have(
-						"its two charts lie in L",
-						"fst(«power»(I, l)) ⊆ L.carrier ∧ snd(«power»(I, l)) ⊆ L.carrier",
-						By(data, invertible, InvertibleChartsInField.Read(L).At(A0, A1, A01, power)))
-					product := b.Have(
-						"transport multiplies the images of I and its preceding power",
-						"lattice_pair_image(f, «wbMul»(I, «power»(I, l))) = "+
-							"«wbMul»(lattice_pair_image(f, I), lattice_pair_image(f, «power»(I, l)))",
-						By(data, charts, bounds, inside, LatticePairImageMul.Read(L).At(f, A0, A1, I, power)))
-					b.Show(
-						"the recursive product now has the asserted power",
-						Simp(Fwd(comm_monoid.MonoidPowDef.Inst[Prod[Set[A], Set[A]]]())),
-						By(product, ih))
-				})
 		}),
 })}
 

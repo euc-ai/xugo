@@ -7,6 +7,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/analysis/sequence_hilbert"
 	"github.com/euc-ai/xugo/library/proofs/analysis/torus_fourier"
 	"github.com/euc-ai/xugo/library/proofs/analysis/torus_sobolev"
+	"github.com/euc-ai/xugo/library/proofs/complex/unordered_sum"
 	"github.com/euc-ai/xugo/library/proofs/real/real_uniform_convergence"
 	"github.com/euc-ai/xugo/library/proofs/topology/real_valued"
 	"github.com/euc-ai/xugo/library/proofs/vector/euclidean_topology"
@@ -20,7 +21,7 @@ var QuantizationSmooth = quantizationSmoothThm{family.Add(registry.ProofEntry{
 	Deps: []registry.EntryLike{
 		torus_fourier.SmoothCoefficientsRapid,
 		torus_fourier.LatticeSummable,
-		sequence_hilbert.SumAbsolute,
+		unordered_sum.SumAbsolute,
 		vec_smooth.PartialDerivativeMul,
 		real_uniform_convergence.UniformLimitDerivative,
 	},
@@ -42,9 +43,9 @@ var FirstOrderQuantization = firstOrderQuantizationThm{family.Add(registry.Proof
 		torus_fourier.SmoothCoefficientsRapid,
 		torus_fourier.ClassPartial,
 		torus_fourier.LatticeSummable,
-		sequence_hilbert.SumAbsolute,
-		sequence_hilbert.SumLinear,
-		sequence_hilbert.SumUnique,
+		unordered_sum.SumAbsolute,
+		unordered_sum.SumLinear,
+		unordered_sum.SumUnique,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀n:num. " +
@@ -86,7 +87,7 @@ var PseudoDifferentialBounded = pseudoDifferentialBoundedThm{family.Add(registry
 		torus_sobolev.RapidIffAllSobolev,
 		torus_sobolev.PeetreInequality,
 		sequence_hilbert.NormSquaredFiniteSup,
-		sequence_hilbert.SumIterated,
+		unordered_sum.SumIterated,
 		bounded_operator.BoundedExtension,
 		hilbert_space.InnerProductNorm,
 	},
@@ -123,7 +124,7 @@ var PrincipalSymbolCompose = principalSymbolComposeThm{family.Add(registry.Proof
 		torus_fourier.SmoothCoefficientsRapid,
 		torus_fourier.CoefficientDerivative,
 		torus_sobolev.PeetreInequality,
-		sequence_hilbert.SumIterated,
+		unordered_sum.SumIterated,
 		vec_smooth.Hadamard,
 		vec_smooth.PartialDerivativeUnderIntegral,
 		vec_smooth.SmoothMul,
@@ -194,7 +195,7 @@ var Pseudolocality = pseudolocalityThm{family.Add(registry.ProofEntry{
 	Deps: []registry.EntryLike{
 		torus_fourier.SmoothCoefficientsRapid,
 		torus_fourier.LatticeSummable,
-		sequence_hilbert.SumAbsolute,
+		unordered_sum.SumAbsolute,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀n:num. ∀m:int. ∀a χ ω:((num → real) → complex). ∀s t:int.",

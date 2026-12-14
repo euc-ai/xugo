@@ -6,12 +6,22 @@
 package singular_local_cochain
 
 import (
+	. "github.com/euc-ai/xugo/library/authoring"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/cochain_complex"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
+	"github.com/euc-ai/xugo/library/proofs/category/category"
 	_ "github.com/euc-ai/xugo/library/proofs/category/site/acyclic_resolution"
 	_ "github.com/euc-ai/xugo/library/proofs/category/site/open_site"
 	_ "github.com/euc-ai/xugo/library/proofs/simplicial/singular_cohomology"
 	"github.com/euc-ai/xugo/library/registry"
+)
+
+// The chapter's Go types: a singular simplex of the space, a cochain on such
+// simplices, and an inclusion of open sets, a morphism of the open site.
+type (
+	singularSimplex = Fun[Fun[Nat, Real], A]
+	singularCochain = Fun[singularSimplex, Real]
+	openInclusion   = category.MorphismTriple[Set[A], Bool]
 )
 
 // SingularLocalZeroDef — `singular_local_zero(T, K, U, q)`: the q-cochains of K
@@ -38,10 +48,8 @@ var SingularLocalZeroDef = singularLocalZeroDefThm{family.Define(registry.DefEnt
 			"                c) = " +
 			"            (λσ:((num → real) → A). &0))}",
 	},
-	Reading: "A cochain over U is read on the simplices of K inside U; it is locally zero " +
-		"when some open cover of U makes every simplex small for it a zero of the cochain. Two " +
-		"covers have a common refinement, so the locally zero cochains are a submodule in each " +
-		"degree, and the coboundary keeps them, a face of a small simplex being small.",
+	Reading: "A cochain over U is read on the simplices of K inside U; it is locally " +
+		"zero when some open cover of U makes every simplex small for it a zero of the cochain.",
 })}
 
 // SingularSheafComparisonDef — `singular_sheaf_comparison(T, K, U, k)`: the map b

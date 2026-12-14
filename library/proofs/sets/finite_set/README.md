@@ -505,6 +505,7 @@ A predicate is finite or cofinite in a set T when it holds at only finitely many
 | `FiniteOrCofiniteInDef` | p is finite or cofinite in T: it holds at finitely many points of T, or fails at finitely many. |
 | `FiniteOrCofiniteNot` | The negation of a predicate finite or cofinite in T is finite or cofinite in T. |
 | `FiniteOrCofiniteCongruence` | Two predicates that agree on T are finite or cofinite in T together. |
+| `FiniteOrCofiniteComplement` | p is finite or cofinite in T exactly when the points of T where it holds are finitely many or leave finitely many points of T out. |
 | `FiniteOrCofiniteAnd` | The conjunction of two predicates finite or cofinite in T is finite or cofinite in T. |
 | `FiniteOrCofiniteUnion` | A union over finitely many cases, each finite or cofinite in T, is finite or cofinite in T. |
 | `DichotomyOnCofiniteSubset` | The dichotomy on T carries to a set that adds finitely many points to T. |

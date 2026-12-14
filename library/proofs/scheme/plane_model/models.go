@@ -1,7 +1,7 @@
 // models.go — integral plane models exist: a function field regular over k,
-// finite and separable over k(t), has one read inside its own carrier, and so
-// does the field k(t)(z) of a root z of an absolutely irreducible monic
-// equation F over k[T] read at a transcendental t.
+// finite and separable over k(t), has one in its ambient field, and so does
+// the field k(t)(z) of a root z of an absolutely irreducible monic equation F
+// over k[T] read at a transcendental t.
 
 package plane_model
 
@@ -28,25 +28,26 @@ import (
 	"github.com/euc-ai/xugo/library/registry"
 )
 
-// IntegralPlaneModelExists — a function field regular over k, finite and
-// separable over k(t), has an integral plane model read inside its own
-// carrier: a primitive element with a monic separable minimal polynomial over
-// k[t], and a weight above the degrees of its finitely many coefficients. The
-// restriction keeps the operations, so the adjunctions, the algebraicity and
-// the minimal polynomial are those of M.
+// IntegralPlaneModelExists — a function field K in M, regular over k, finite
+// and separable over k(t), is the function field of an integral plane model in
+// M with constants k and parameter t: a primitive element with a monic
+// separable minimal polynomial over k[t], and a weight above the degrees of its
+// finitely many coefficients. The model reads K as M restricted to K, which
+// keeps the operations, so the adjunctions, the algebraicity and the minimal
+// polynomial are those of M.
 var IntegralPlaneModelExists = integralPlaneModelExistsThm{family.Add(registry.ProofEntry{
 	Name: "IntegralPlaneModelExists",
-	Key:  "prop_a071f8531c1b072b",
+	Key:  "prop_32fb44f3286a8913",
 	Build: family.Theorem(Statement{
 		Binders: "∀M:field_on(A). ∀K k:set(A). ∀t:A.",
 		Hypotheses: []string{
 			"regular_function_field(M, k, K)",
 			"t ∈ K",
 			"¬algebraic_over(M, k, t)",
-			"finite_extension(M, «pmRational», K)",
-			"∀x:A. x ∈ K ⇒ separable_over(M, «pmRational», x)",
+			"finite_extension(M, «pdRational», K)",
+			"∀x:A. x ∈ K ⇒ separable_over(M, «pdRational», x)",
 		},
-		Conclusion: "∃z:A. ∃F:(num → A). ∃b:num. integral_plane_model(restrict_field(M, K), k, t, z, F, b)",
+		Conclusion: "∃z:A. ∃F:(num → A). ∃b:num. integral_plane_model(mk_plane(M, K, k, t, z, F, b))",
 	}, func(
 		a *Argument,
 		M field.FieldFact[on.M],
@@ -55,7 +56,7 @@ var IntegralPlaneModelExists = integralPlaneModelExistsThm{family.Add(registry.P
 		regular, tInK, transcendental, finiteOverBase, separable Fact,
 	) {
 		ops := a.TermAs[FieldOps[A]]("M")
-		base := a.TermAs[Set[A]]("«pmRational»")
+		base := a.TermAs[Set[A]]("«pdRational»")
 		single := a.TermAs[Set[A]]("{t}")
 		ambient := a.Unfolded(regular, function_field.RegularFunctionFieldDef)
 		subfields := a.Have(
@@ -71,10 +72,10 @@ var IntegralPlaneModelExists = integralPlaneModelExistsThm{family.Add(registry.P
 				separable,
 				separating_parameter.IntegralPrimitiveElement.Read(M).At(k, K, t)),
 			"z")
-		F, isMinimal := a.LetAs[Fun[Nat, A]]("F", "minimal_polynomial(M, «pmRational», z)")
+		F, isMinimal := a.LetAs[Fun[Nat, A]]("F", "minimal_polynomial(M, «pdRational», z)")
 		inImage := a.Have(
 			"k[t] is the set of the values at t of the polynomials over k",
-			"∀u:A. u ∈ «pmPolynomials» ⇔ ∃c:(num → A). polynomial_over(k, c) ∧ u = polynomial_eval(c, t)",
+			"∀u:A. u ∈ «pdPolynomials» ⇔ ∃c:(num → A). polynomial_over(k, c) ∧ u = polynomial_eval(c, t)",
 			Unfold(algebraic_element.PolynomialImageDef),
 			SetTac())
 		coefficient := a.Have(
@@ -84,7 +85,7 @@ var IntegralPlaneModelExists = integralPlaneModelExistsThm{family.Add(registry.P
 				c.Fix()
 				inImageRing := c.Have(
 					"The coefficient lies in k[t]",
-					"F(i) ∈ «pmPolynomials»",
+					"F(i) ∈ «pdPolynomials»",
 					By(primitive, polynomial.PolynomialOverDef))
 				c.Show(
 					"which is the value at t of a polynomial over k",
@@ -149,7 +150,7 @@ var IntegralPlaneModelExists = integralPlaneModelExistsThm{family.Add(registry.P
 		_, bound := a.UnpackAs[Nat](bounded.At(a.TermAs[Nat]("polynomial_degree(F)")), "B")
 		baseInK := a.Have(
 			"k(t) lies in K",
-			"«pmRational» ⊆ K",
+			"«pdRational» ⊆ K",
 			By(
 				subfields,
 				tInK,
@@ -157,7 +158,7 @@ var IntegralPlaneModelExists = integralPlaneModelExistsThm{family.Add(registry.P
 				algebraic_element.AdjoinLeast.Read(M).At(k, single, K)))
 		sameBase := a.Have(
 			"k(t) is one field read in K and in M",
-			"«pmRationalInK» = «pmRational»",
+			"field_adjoin(restrict_field(M, K), k, {t}) = «pdRational»",
 			By(
 				subfields,
 				tInK,
@@ -165,7 +166,7 @@ var IntegralPlaneModelExists = integralPlaneModelExistsThm{family.Add(registry.P
 				algebraic_element.AdjoinInSubfield.Read(M).At(K, k, single)))
 		sameTop := a.Have(
 			"K is k(t)(z) read in K as in M",
-			"field_adjoin(restrict_field(M, K), «pmRational», {z}) = K",
+			"field_adjoin(restrict_field(M, K), «pdRational», {z}) = K",
 			By(
 				primitive,
 				subfields,
@@ -178,11 +179,11 @@ var IntegralPlaneModelExists = integralPlaneModelExistsThm{family.Add(registry.P
 			Unfold(algebraic_element.AlgebraicOverDef))
 		sameMinimal := a.Have(
 			"The minimal polynomial reads the operations alone, which the restriction keeps",
-			"F = minimal_polynomial(restrict_field(M, K), «pmRational», z)",
+			"F = minimal_polynomial(restrict_field(M, K), «pdRational», z)",
 			Unfold(algebraic_element.MinimalPolynomialDef))
 		algebraic := a.Have(
 			"z is algebraic over k(t)",
-			"algebraic_over(M, «pmRational», z)",
+			"algebraic_over(M, «pdRational», z)",
 			By(separable.At(z), primitive, galois_correspondence.SeparableOverDef))
 		inCarrier := a.Have(
 			"K lies in M",
@@ -198,7 +199,7 @@ var IntegralPlaneModelExists = integralPlaneModelExistsThm{family.Add(registry.P
 			By(tInK, inCarrier, set_order.SingSubset, set_basic.SubsetDef))
 		baseSubfield := a.Have(
 			"k(t) is a subfield of M",
-			"subfield(M, «pmRational»)",
+			"subfield(M, «pdRational»)",
 			By(
 				subfields,
 				tInM,
@@ -253,13 +254,15 @@ var IntegralPlaneModelExists = integralPlaneModelExistsThm{family.Add(registry.P
 			ByArith())
 		sameRing := a.Have(
 			"Restricted to k(t), the ring of K is the ring of M",
-			"restrict_ring(field_ring(restrict_field(M, K)), «pmRational») = "+
-				"restrict_ring(field_ring(M), «pmRational»)",
+			"restrict_ring(field_ring(restrict_field(M, K)), «pdRational») = "+
+				"restrict_ring(field_ring(M), «pdRational»)",
 			Unfold(module_record.RestrictRingDef))
 		a.Show(
 			"Read in K, these are the conditions of an integral plane model",
-			Simp(Fwd(IntegralPlaneModelDef)),
+			Simp(Fwd(IntegralPlaneModel)),
 			By(
+				M,
+				subfields,
 				restricted,
 				tInK,
 				sameParameter,
@@ -277,16 +280,16 @@ var IntegralPlaneModelExists = integralPlaneModelExistsThm{family.Add(registry.P
 // AbsoluteEquationGenericModel — let M be algebraically closed, k a perfect
 // subfield, t an element of M transcendental over k, and F an absolutely
 // irreducible monic plane equation over k[T]. Then f = F(t, Z) has a root z in
-// M, f has the degree of F in Z, and f with the weight
-// b = 1 + Σ_{j < deg f} deg F(j) is an integral plane model of k(t)(z). The
-// rows of F read at t form the monic f over k[t]; Gauss's lemma makes f the
-// minimal polynomial of z over k(t) and K = k(t)(z) regular over k; the
+// M, f has the degree of F in Z, and the plane model in M of K = k(t)(z) with
+// generator z, equation f and weight b = 1 + Σ_{j < deg f} deg F(j) is
+// integral. The rows of F read at t form the monic f over k[t]; Gauss's lemma
+// makes f the minimal polynomial of z over k(t) and K regular over k; the
 // derivative of F in Z, nonzero, reads as a nonzero derivative of f, so f is
 // separable; and each coefficient of f below its degree is a row F(i) read at
 // t, of degree at most b − 1, under the weight b(deg f − i).
 var AbsoluteEquationGenericModel = absoluteEquationGenericModelThm{family.Add(registry.ProofEntry{
 	Name: "AbsoluteEquationGenericModel",
-	Key:  "prop_71dad91dccf9a833",
+	Key:  "prop_3fa3f4243cbbe1f",
 	Build: family.Theorem(Statement{
 		Binders: "∀M:field_on(A). ∀k:set(A). ∀F:(num → num → A). ∀t:A.",
 		Hypotheses: []string{
@@ -299,12 +302,7 @@ var AbsoluteEquationGenericModel = absoluteEquationGenericModelThm{family.Add(re
 		},
 		Conclusion: "∃z:A. ∃b:num. " +
 			"    z ∈ M.carrier ∧ " +
-			"    integral_plane_model(restrict_field(M, field_adjoin(M, «pmRational», {z})), " +
-			"        k, " +
-			"        t, " +
-			"        z, " +
-			"        «f», " +
-			"        b) ∧ " +
+			"    integral_plane_model(mk_plane(M, field_adjoin(M, «pdRational», {z}), k, t, z, «f», b)) ∧ " +
 			"    polynomial_degree(«f») = polynomial_degree(λi:num. M.zero, F)",
 		Abbrev: Abbrev{
 			{Name: "f", Text: "λi:num. polynomial_eval(F(i), t)"},
@@ -321,8 +319,8 @@ var AbsoluteEquationGenericModel = absoluteEquationGenericModelThm{family.Add(re
 		ops := a.TermAs[FieldOps[A]]("M")
 		zero := a.TermAs[A]("M.zero")
 		fieldRing := a.TermAs[RingOps[A]]("field_ring(M)")
-		polynomials := a.TermAs[Set[A]]("«pmPolynomials»")
-		rational := a.TermAs[Set[A]]("«pmRational»")
+		polynomials := a.TermAs[Set[A]]("«pdPolynomials»")
+		rational := a.TermAs[Set[A]]("«pdRational»")
 		carrier := a.TermAs[Set[A]]("M.carrier")
 		f := a.TermAs[Fun[Nat, A]]("«f»")
 		tm := a.MemberOf[on.M](t, tIn)
@@ -342,11 +340,11 @@ var AbsoluteEquationGenericModel = absoluteEquationGenericModelThm{family.Add(re
 		fOver, fMonic, fDegree := rows[0], rows[1], rows[2]
 		rings := a.Have(
 			"k[t] is a subring inside the subfield k(t), which holds t",
-			"subring(field_ring(M), «pmPolynomials») ∧ "+
-				"«pmPolynomials» ⊆ «pmRational» ∧ "+
-				"subfield(M, «pmRational») ∧ "+
-				"k ⊆ «pmRational» ∧ "+
-				"t ∈ «pmRational»",
+			"subring(field_ring(M), «pdPolynomials») ∧ "+
+				"«pdPolynomials» ⊆ «pdRational» ∧ "+
+				"subfield(M, «pdRational») ∧ "+
+				"k ⊆ «pdRational» ∧ "+
+				"t ∈ «pdRational»",
 			By(
 				kField,
 				algebraic_element.PolynomialImageRing.Read(M).At(k, tm),
@@ -390,10 +388,10 @@ var AbsoluteEquationGenericModel = absoluteEquationGenericModelThm{family.Add(re
 			"by Gauss's lemma f is the minimal polynomial of z over k(t)",
 			"and K = k(t)(z) is a regular function field over k")
 		minimal, regular := model[0], model[1]
-		K := a.TermAs[Set[A]]("field_adjoin(M, «pmRational», {z})")
+		K := a.TermAs[Set[A]]("field_adjoin(M, «pdRational», {z})")
 		algebraic := a.Have(
 			"z is algebraic over k(t), a root of the nonzero f",
-			"algebraic_over(M, «pmRational», z)",
+			"algebraic_over(M, «pdRational», z)",
 			By(
 				rings,
 				fOver,
@@ -404,17 +402,17 @@ var AbsoluteEquationGenericModel = absoluteEquationGenericModelThm{family.Add(re
 				algebraic_element.AlgebraicOverDef.At(ops, rational, z)))
 		top := a.Have(
 			"K is a subfield holding k(t) and z",
-			"subfield(M, field_adjoin(M, «pmRational», {z})) ∧ "+
-				"«pmRational» ⊆ field_adjoin(M, «pmRational», {z}) ∧ "+
-				"z ∈ field_adjoin(M, «pmRational», {z})",
+			"subfield(M, field_adjoin(M, «pdRational», {z})) ∧ "+
+				"«pdRational» ⊆ field_adjoin(M, «pdRational», {z}) ∧ "+
+				"z ∈ field_adjoin(M, «pdRational», {z})",
 			By(rings, algebraic_element.AdjoinElementSubfield.Read(M).At(rational, zm)))
 		rationalField := a.Have(
 			"k(t) is a field under the operations of M",
-			"field_on(restrict_field(M, «pmRational»))",
+			"field_on(restrict_field(M, «pdRational»))",
 			By(rings, field.SubfieldFieldOn.Read(M).At(rational)))
 		separable := a.Have(
 			"f, irreducible over k(t) with a nonzero derivative, is separable over k(t)",
-			"polynomial_separable(restrict_ring(field_ring(M), «pmRational»), «f»)",
+			"polynomial_separable(restrict_ring(field_ring(M), «pdRational»), «f»)",
 			By(
 				rings,
 				zIn,
@@ -437,39 +435,39 @@ var AbsoluteEquationGenericModel = absoluteEquationGenericModelThm{family.Add(re
 				separable_polynomial.SeparableIffDerivative.Read(rationalField)))
 		inK := a.Have(
 			"K holds k, t and z",
-			"k ⊆ field_adjoin(M, «pmRational», {z}) ∧ "+
-				"{t} ⊆ field_adjoin(M, «pmRational», {z}) ∧ "+
-				"{z} ⊆ field_adjoin(M, «pmRational», {z}) ∧ "+
-				"t ∈ field_adjoin(M, «pmRational», {z})",
+			"k ⊆ field_adjoin(M, «pdRational», {z}) ∧ "+
+				"{t} ⊆ field_adjoin(M, «pdRational», {z}) ∧ "+
+				"{z} ⊆ field_adjoin(M, «pdRational», {z}) ∧ "+
+				"t ∈ field_adjoin(M, «pdRational», {z})",
 			BySets(rings, top))
 		restricted := a.Have(
 			"K stays regular over k read in K",
-			"regular_function_field(restrict_field(M, field_adjoin(M, «pmRational», {z})), "+
+			"regular_function_field(restrict_field(M, field_adjoin(M, «pdRational», {z})), "+
 				"    k, "+
-				"    field_adjoin(M, «pmRational», {z}))",
+				"    field_adjoin(M, «pdRational», {z}))",
 			By(top, regular, function_field.RegularFunctionFieldInRestriction.Read(M).At(k, K)))
 		sameBase := a.Have(
 			"k(t) is one field read in K and in M",
-			"field_adjoin(restrict_field(M, field_adjoin(M, «pmRational», {z})), k, {t}) = «pmRational»",
+			"field_adjoin(restrict_field(M, field_adjoin(M, «pdRational», {z})), k, {t}) = «pdRational»",
 			By(top, inK, algebraic_element.AdjoinInSubfield.Read(M).At(K, k, a.TermAs[Set[A]]("{t}"))))
 		sameTop := a.Have(
 			"K is k(t)(z) read in K as in M",
-			"field_adjoin(restrict_field(M, field_adjoin(M, «pmRational», {z})), «pmRational», {z}) = "+
-				"field_adjoin(M, «pmRational», {z})",
+			"field_adjoin(restrict_field(M, field_adjoin(M, «pdRational», {z})), «pdRational», {z}) = "+
+				"field_adjoin(M, «pdRational», {z})",
 			By(top, inK, algebraic_element.AdjoinInSubfield.Read(M).At(K, rational, a.TermAs[Set[A]]("{z}"))))
 		sameParameter := a.Have(
 			"t stays transcendental read in K",
-			"¬algebraic_over(restrict_field(M, field_adjoin(M, «pmRational», {z})), k, t)",
+			"¬algebraic_over(restrict_field(M, field_adjoin(M, «pdRational», {z})), k, t)",
 			Unfold(algebraic_element.AlgebraicOverDef))
 		sameMinimal := a.Have(
 			"the minimal polynomial reads the operations alone, which the restriction keeps",
-			"minimal_polynomial(restrict_field(M, field_adjoin(M, «pmRational», {z})), «pmRational», z) = «f»",
+			"minimal_polynomial(restrict_field(M, field_adjoin(M, «pdRational», {z})), «pdRational», z) = «f»",
 			Unfold(algebraic_element.MinimalPolynomialDef))
 		sameRing := a.Have(
 			"restricted to k(t), the ring of K is the ring of M",
-			"restrict_ring(field_ring(restrict_field(M, field_adjoin(M, «pmRational», {z}))), "+
-				"    «pmRational») = "+
-				"restrict_ring(field_ring(M), «pmRational»)",
+			"restrict_ring(field_ring(restrict_field(M, field_adjoin(M, «pdRational», {z}))), "+
+				"    «pdRational») = "+
+				"restrict_ring(field_ring(M), «pdRational»)",
 			Unfold(module_record.RestrictRingDef))
 		rowsOverK := a.Have(
 			"each row of F is a polynomial over k",
@@ -531,8 +529,9 @@ var AbsoluteEquationGenericModel = absoluteEquationGenericModelThm{family.Add(re
 		a.Take(a.TermAs[Nat]("B + 1"))
 		a.Show(
 			"read in K, these are the conditions of an integral plane model, and f has the degree of F",
-			Simp(Fwd(IntegralPlaneModelDef)),
+			Simp(Fwd(IntegralPlaneModel)),
 			By(
+				M,
 				zIn,
 				restricted,
 				inK,

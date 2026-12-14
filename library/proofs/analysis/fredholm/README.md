@@ -8,7 +8,6 @@ Atkinson's criterion uses a bounded inverse modulo compact errors on both carrie
 
 | Member | Statement or role |
 |---|---|
-| `KernelDef` | Definition of `hilbert_kernel` |
 | `CokernelDef` | Definition of `hilbert_cokernel` |
 | `FredholmDef` | Definition of `fredholm_operator` |
 | `IndexDef` | Definition of `fredholm_index` |

@@ -304,7 +304,7 @@ var LastCodegeneracyPrimitive = lastCodegeneracyPrimitiveThm{family.Add(registry
 // (FirstCodegeneracyPrimitive on the modules of Q).
 var FirstCodegeneracyAcyclic = firstCodegeneracyAcyclicThm{family.Add(registry.ProofEntry{
 	Name: "FirstCodegeneracyAcyclic",
-	Key:  "prop_8fddd2a75995d67b",
+	Key:  "prop_9a92398d061c48fe",
 	Build: CochainComplex.Law(Statement{
 		Binders: "∀δ:(num → num → B → B). ∀s t:(B → B). ∀n:num.",
 		Hypotheses: []string{
@@ -318,7 +318,7 @@ var FirstCodegeneracyAcyclic = firstCodegeneracyAcyclicThm{family.Add(registry.P
 			"∀u:B. u ∈ Q.terms(n + 1) ⇒ t(δ(n + 1, 0, u)) = u",
 			"∀i:num. ∀u:B. i ≤ n + 1 ∧ u ∈ Q.terms(n + 1) ⇒ t(δ(n + 1, i + 1, u)) = δ(n, i, s(u))",
 		},
-		Conclusion: "cocycles(Q, n + 1) = coboundaries(Q, n + 1)",
+		Conclusion: "cochain_exact_at(Q, n + 1)",
 	}, func(
 		a *Argument,
 		complexQ CochainComplexFact[on.R],
@@ -392,6 +392,7 @@ var FirstCodegeneracyAcyclic = firstCodegeneracyAcyclicThm{family.Add(registry.P
 			}))
 		a.Show(
 			"and every coboundary is a cocycle",
+			Unfold(CochainExactAtDef),
 			BySets(contained, CoboundariesSubsetCocycles.Read(complexQ).At(next)))
 	}),
 })}
@@ -404,7 +405,7 @@ var FirstCodegeneracyAcyclic = firstCodegeneracyAcyclicThm{family.Add(registry.P
 // (−1)^(n+1)·s(u) (LastCodegeneracyPrimitive on the modules of Q).
 var LastCodegeneracyAcyclic = lastCodegeneracyAcyclicThm{family.Add(registry.ProofEntry{
 	Name: "LastCodegeneracyAcyclic",
-	Key:  "prop_2865d07b72d034cc",
+	Key:  "prop_bb1d95e377f7bc1e",
 	Build: CochainComplex.Law(Statement{
 		Binders: "∀δ:(num → num → B → B). ∀s t:(B → B). ∀n:num.",
 		Hypotheses: []string{
@@ -418,7 +419,7 @@ var LastCodegeneracyAcyclic = lastCodegeneracyAcyclicThm{family.Add(registry.Pro
 			"∀i:num. ∀u:B. i ≤ n + 1 ∧ u ∈ Q.terms(n + 1) ⇒ t(δ(n + 1, i, u)) = δ(n, i, s(u))",
 			"∀u:B. u ∈ Q.terms(n + 1) ⇒ t(δ(n + 1, n + 1 + 1, u)) = u",
 		},
-		Conclusion: "cocycles(Q, n + 1) = coboundaries(Q, n + 1)",
+		Conclusion: "cochain_exact_at(Q, n + 1)",
 	}, func(
 		a *Argument,
 		complexQ CochainComplexFact[on.R],
@@ -492,6 +493,7 @@ var LastCodegeneracyAcyclic = lastCodegeneracyAcyclicThm{family.Add(registry.Pro
 			}))
 		a.Show(
 			"and every coboundary is a cocycle",
+			Unfold(CochainExactAtDef),
 			BySets(contained, CoboundariesSubsetCocycles.Read(complexQ).At(next)))
 	}),
 })}

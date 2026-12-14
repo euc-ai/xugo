@@ -167,16 +167,17 @@ type applyRun struct {
 	// conjunct is headPlan.conjunct: the goal is one conjunct of the
 	// head's conclusion, which commitApply splits once it is resident.
 	conjunct bool
-	// through is the second half of a reading THROUGH an ⇔ side
-	// (headPlan.through): the side the elimination makes resident, as
-	// the kernel spells it, and the validated apply of that side to
-	// the goal. nil for a reading that ends at the ⇔.
+	// through is the second half of a reading THROUGH an ⇔ side or a
+	// conjunct of the conclusion (headPlan.through): the validated apply
+	// to the goal of the law read through, and for an ⇔ throughSide, the
+	// side the elimination makes resident, as the kernel spells it. nil
+	// for a reading that ends at the conclusion.
 	through     *applyRun
 	throughSide core.Term
-	// throughHead is the law applied where the side read through is a
-	// CONJUNCTION one of whose conjuncts is the law (headPlan.throughPart):
-	// the side is split until it is resident. nil where the side whole
-	// is the law.
+	// throughHead is the law applied where what is read through is a
+	// CONJUNCTION one of whose conjuncts is the law (headPlan.throughPart)
+	// — an ⇔'s side, or the conclusion itself: the conjunction is split
+	// until the law is resident. nil where an ⇔'s side whole is the law.
 	throughHead core.Term
 	// applies is how many applies deep the antecedents were read — the
 	// reading the commit supplies them by.
@@ -752,11 +753,21 @@ type headPlan struct {
 	// binders are the side's. The head is grounded at the binders
 	// before them, the ⇔ eliminated toward the side, and the side
 	// applied to the goal as a resident law is.
+	//
+	// With iffSide 0 it reads a conjunct of the conclusion that is
+	// itself a law — `∀u. R(u) ⇒ A(u) ∧ ∀q. P(q) ⇒ K(u, q)` — the same
+	// way: the goal is an instance of `K(u, q)`, the head's antecedents
+	// and the conjunct's own are what the context supplies, the head is
+	// grounded and its conclusion made resident, and the conjunct
+	// applied to the goal as a resident law is. The conditioning stage
+	// fixes a goal's ∀-binders and moves its antecedents into the
+	// context, so a law that is a conjunct meets its goal only so.
 	through bool
-	// throughPart is the 1-based conjunct of the side read through, where
-	// the side is a conjunction one of whose conjuncts is the law — a
-	// topology read as membership, `u ∈ T ⇔ u ⊆ M ∧ ∀x. x ∈ u ⇒ ∃r. …`;
-	// 0 where the side whole is the law.
+	// throughPart is the 1-based conjunct read through: of an ⇔'s side
+	// that is a conjunction one of whose conjuncts is the law — a
+	// topology read as membership, `u ∈ T ⇔ u ⊆ M ∧ ∀x. x ∈ u ⇒ ∃r. …`
+	// — 0 where the side whole is the law; and, with iffSide 0, of the
+	// conclusion.
 	throughPart int
 	inner       int
 	// read marks a plan matched in the membership normal form — the
@@ -821,9 +832,10 @@ func matchHeadAll(read rungReader, goal Prop, head core.Term, describe string, n
 	return matchHeadReadings(read, goal, head, describe, named, false)
 }
 
-// matchHeadReadings is matchHeadAll, reading THROUGH an ⇔'s side when
-// through is set (the apply rung; `retrieve` reads a member at its own
-// binders and stops at the ⇔).
+// matchHeadReadings is matchHeadAll, reading THROUGH an ⇔'s side, and
+// through a conjunct of the conclusion that is a law, when through is
+// set (the apply rung; `retrieve` reads a member at its own binders and
+// stops at the ⇔ and at the conjunct).
 func matchHeadReadings(read rungReader, goal Prop, head core.Term, describe string, named []NamedWitness, through bool) ([]*headPlan, string) {
 	target := goal.Conclusion()
 	avoid := utils.EmptySet[core.TermName]()
@@ -979,7 +991,9 @@ func matchHeadReadings(read rungReader, goal Prop, head core.Term, describe stri
 }
 
 // matchHeadSpelling matches one spelling of the head's pieces against
-// one spelling of the goal: the conclusion as stated, then — when it is
+// one spelling of the goal: the conclusion as stated; when it is a
+// conjunction, each conjunct, and, when through is set, each conjunct
+// that is a law read through to its own conclusion; then — when it is
 // an ⇔ — each of its two Horn readings, the goal matched against one
 // side, the other side an antecedent the context must supply, and the
 // sides read through when through is set; each against the goal and,
@@ -1009,6 +1023,31 @@ func matchHeadSpelling(concl core.Term, antes []core.Term, target core.Term, rea
 	if parts := conjuncts(concl); len(parts) > 1 {
 		for i, part := range parts {
 			readings = append(readings, reading{concl: part, antes: antes, conjunct: i + 1})
+		}
+		if through {
+			// A conjunct that is itself a law is read through to its
+			// conclusion, after the readings that take a conjunct whole:
+			// the conditioning stage strips a goal's ∀-binders and moves
+			// its antecedents into the context, so the goal such a
+			// conjunct meets is an instance of what it concludes. Its
+			// binders are renamed away from the goal's names and from
+			// the head's slots.
+			apart := utils.EmptySet[core.TermName]()
+			for n := range avoid {
+				apart.Add(n)
+			}
+			for n := range slots {
+				apart.Add(n)
+			}
+			for i, part := range parts {
+				inner, innerAntes, innerConcl, innerSlots := ematch.Telescope(part, apart)
+				if len(inner) == 0 && len(innerAntes) == 0 {
+					continue
+				}
+				readings = append(readings, reading{concl: innerConcl,
+					antes: append(append([]core.Term{}, antes...), innerAntes...),
+					inner: inner, innerSlots: innerSlots, through: true, throughPart: i + 1})
+			}
 		}
 	}
 	if l, r, ok := ext.MatchesIFF(concl); ok {
@@ -1351,6 +1390,32 @@ func dryRunApply(goal Prop, head core.Term, describe string, plan *headPlan, app
 	}
 	_, ground, conclusion, _ := ematch.Telescope(inst, avoid)
 	var other core.Term
+	if plan.iffSide == 0 && plan.through {
+		// The kernel's instance concludes a conjunction one of whose
+		// conjuncts is a law the goal is an instance of. Once the
+		// head's antecedents are supplied the conjunction is resident,
+		// and split it holds that conjunct, a law like any other:
+		// validated against the sequent as it will be then.
+		for _, g := range ground {
+			if !supplied(g) {
+				return nil, fmt.Sprintf("apply-close: %s matches the goal at (%s), but its antecedent %s is "+
+					"not in the context — name the fact that supplies it",
+					describe, describeWitnesses(witnesses), clipRunes(ext.PrintTerm(g), 80))
+			}
+		}
+		parts := conjuncts(conclusion)
+		if plan.throughPart < 1 || plan.throughPart > len(parts) {
+			return nil, ""
+		}
+		law := parts[plan.throughPart-1]
+		withParts := prop.MakeProp(goal.Conclusion(), append(goal.Hyps(), parts...)...)
+		inner, miss := planApplyWith(withParts, law, describe+", read through its conclusion", nil, applies)
+		if inner == nil {
+			return nil, miss
+		}
+		return &applyRun{witnesses: witnesses, ground: ground, conclusion: conclusion, through: inner,
+			throughHead: law, applies: applies, supplies: supplies}, ""
+	}
 	if plan.iffSide == 0 {
 		read := conclusion
 		if plan.conjunct > 0 {
@@ -2653,6 +2718,26 @@ func commitApply(leaf *GoalStackNode, head int, run *applyRun) {
 		}
 		if !run.applies.closed(leaf) {
 			panic("apply-close: every step of the ⇔ reading ran and the leaf is still open (engine invariant)")
+		}
+		return
+	}
+	if run.through != nil {
+		// 4″. Read through: the instantiated conclusion is resident, a
+		//     conjunction one of whose conjuncts is a law the goal is an
+		//     instance of. It is split where it stands until that
+		//     conjunct is resident, and the conjunct is applied to the
+		//     goal as the resident law it is.
+		for {
+			at, err := alphaHypIndex(node.Goal, run.throughHead)
+			if err == nil {
+				commitApply(node, at, run.through)
+				break
+			}
+			must(node, _SplitHypConj{}, "splitting the head's conclusion toward the conjunct read through")
+			node = sole(node)
+		}
+		if !run.applies.closed(leaf) {
+			panic("apply-close: every step of the reading through a conjunct ran and the leaf is still open (engine invariant)")
 		}
 		return
 	}

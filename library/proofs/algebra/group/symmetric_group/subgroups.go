@@ -1,5 +1,7 @@
-// subgroups.go — the symmetric group on a set, as a subgroup of the
-// permutations of the whole type.
+// The symmetric group on a set, as a subgroup of the permutations of the whole
+// type, and descents of the permutations of the points below n: one other than
+// the identity descends at some adjacent pair and moves some point down, so one
+// that keeps the order of those points is the identity.
 
 package symmetric_group
 
@@ -380,6 +382,32 @@ var PermutationAdjacentDescent = permutationAdjacentDescentThm{family.Add(regist
 		a.Show(
 			"contradicting that q is not the identity",
 			By(moves, identity))
+	}),
+})}
+
+// IncreasingPermutationIdentity — a permutation of the points below n that
+// keeps their order is the identity: any other one descends at some adjacent
+// pair k < suc(k) below n (PermutationAdjacentDescent), and there it reverses
+// their order.
+var IncreasingPermutationIdentity = increasingPermutationIdentityThm{family.Add(registry.ProofEntry{
+	Name: "IncreasingPermutationIdentity",
+	Key:  "prop_a0555fc427e9b8fd",
+	Build: family.Theorem(Statement{
+		Binders: "∀n:num. ∀q:permutation(num).",
+		Hypotheses: []string{
+			"q ∈ symmetric_group({i:num | i < n})",
+			"∀i j:num. i < j ∧ j < n ⇒ permutation_map(q, i) < permutation_map(q, j)",
+		},
+		Conclusion: "q = permutation_identity",
+	}, func(a *Argument, n *Expr[Nat], q *Expr[Permutation[Nat]], inGroup, keepsOrder Fact) {
+		moves := a.SupposeNot()
+		k, descent := a.ObtainAs[Nat](
+			"then q descends at some adjacent pair below n",
+			"∃k:num. suc(k) < n ∧ permutation_map(q, suc(k)) < permutation_map(q, k)",
+			By(inGroup, moves, PermutationAdjacentDescent.At(n, q)))
+		a.Show(
+			"while q keeps the order of k < suc(k)",
+			ByArith(descent, keepsOrder.At(k, a.TermAs[Nat]("suc(k)"))))
 	}),
 })}
 

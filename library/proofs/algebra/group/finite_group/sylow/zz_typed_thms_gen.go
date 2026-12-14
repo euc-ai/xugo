@@ -270,6 +270,62 @@ func (th pSubgroupInNormalSylowReading[Car0]) At[Type0 TypePhantom](p Typed[Nat]
 	return th.fact.At(p, P, Q)
 }
 
+type primaryFixedPointCountThm struct{ entry *registry.ProofEntry }
+
+func (th primaryFixedPointCountThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th primaryFixedPointCountThm) DepName() string { return th.entry.Name }
+
+func (th primaryFixedPointCountThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th primaryFixedPointCountThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th primaryFixedPointCountThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], φ Typed[Fun[Type0, Type0]], l, r Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(G, φ, l, r)
+}
+
+type primaryFixedPointCountReading struct{ fact Fact }
+
+func (th primaryFixedPointCountReading) AsFact() Fact { return th.fact }
+
+func (th primaryFixedPointCountThm) Read(instance any) primaryFixedPointCountReading {
+	return primaryFixedPointCountReading{fact: Read(th.entry, instance)}
+}
+
+func (th primaryFixedPointCountReading) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], φ Typed[Fun[Type0, Type0]], r Typed[Nat]) Fact {
+	return th.fact.At(G, φ, r)
+}
+
+type primaryFixedPointTowerThm struct{ entry *registry.ProofEntry }
+
+func (th primaryFixedPointTowerThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th primaryFixedPointTowerThm) DepName() string { return th.entry.Name }
+
+func (th primaryFixedPointTowerThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th primaryFixedPointTowerThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th primaryFixedPointTowerThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], φ Typed[Fun[Type0, Type0]], d, l, m, c Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(G, φ, d, l, m, c)
+}
+
+type primaryFixedPointTowerReading struct{ fact Fact }
+
+func (th primaryFixedPointTowerReading) AsFact() Fact { return th.fact }
+
+func (th primaryFixedPointTowerThm) Read(instance any) primaryFixedPointTowerReading {
+	return primaryFixedPointTowerReading{fact: Read(th.entry, instance)}
+}
+
+func (th primaryFixedPointTowerReading) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], φ Typed[Fun[Type0, Type0]], d, m, c Typed[Nat]) Fact {
+	return th.fact.At(G, φ, d, m, c)
+}
+
 type primePowerOrderSubgroupThm struct{ entry *registry.ProofEntry }
 
 func (th primePowerOrderSubgroupThm) Entry() *registry.ProofEntry { return th.entry }

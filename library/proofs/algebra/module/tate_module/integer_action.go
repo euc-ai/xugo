@@ -1,8 +1,11 @@
 // Integer powers give the scalar action on an abelian group: a natural number
 // acts by its power, the group so read has the group itself as its additive
-// group, the powers make an abelian group a module over the integers, a
-// homomorphism of groups is linear for them, and a module over the integers
-// that embeds in the n-torsion of a group is killed by n.
+// group, the powers make an abelian group a module over the integers, and a
+// homomorphism of groups is linear for them. A module over the integers
+// identified with the integer module of an abelian group G is then read in
+// G: a map onto its n-torsion is one onto the n-torsion of G
+// (IntegerModuleTorsionIsomorphism), and a cokernel of multiplication by n
+// is G modulo its n-th powers (IntegerModuleCokernelIsomorphism).
 
 package tate_module
 
@@ -14,7 +17,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group_homomorphism"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/int_lattice"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/quotient_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
@@ -22,6 +25,8 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -345,11 +350,10 @@ var IntegerModuleIsomorphismGroups = integerModuleIsomorphismGroupsThm{family.Ad
 				Normalized,
 				isomorphism,
 				GroupIntegerModuleAdditiveGroup.At(G),
-				At(
-					module_homomorphism.IsomorphismAdditiveGroups,
-					a.Term("int_ring"),
+				module_homomorphism.IsomorphismAdditiveGroups.At(
+					a.TermAs[module_record.RingOps[Int]]("int_ring"),
 					M,
-					a.Term("group_integer_module(G)"),
+					a.TermAs[ModuleOps[Int, B]]("group_integer_module(G)"),
 					f)))
 	}),
 })}
@@ -375,10 +379,10 @@ var GroupIntegerModuleHom = groupIntegerModuleHomThm{family.Add(registry.ProofEn
 		a.Do(Unfold(module_homomorphism.ModuleHomomorphismDef), SplitConjAll(
 			Case(
 				"the source is an integer module",
-				By(source, At(GroupIntegerModuleOn, G))),
+				By(source, GroupIntegerModuleOn.At(G))),
 			Case(
 				"the target is an integer module",
-				By(target, At(GroupIntegerModuleOn, H))),
+				By(target, GroupIntegerModuleOn.At(H))),
 			Case(
 				"the map preserves membership",
 				By(group_homomorphism.MapIn.Read(hom))),
@@ -425,61 +429,383 @@ var GroupIntegerModuleHom = groupIntegerModuleHomThm{family.Add(registry.ProofEn
 	}),
 })}
 
-// TorsionEmbeddingAnnihilates — a module over the integers whose additive
-// group embeds in the n-torsion of a group is killed by n: the embedding
-// carries n·x to the n-th power of the image of x, which is the unit, as it
-// carries zero to the unit, and an embedding is one-to-one.
-var TorsionEmbeddingAnnihilates = torsionEmbeddingAnnihilatesThm{family.Add(registry.ProofEntry{
-	Name: "TorsionEmbeddingAnnihilates",
-	Key:  "prop_ffff15ebb0c5c56d",
+// IntegerModuleTorsionIsomorphism — an integer module map ι one-to-one onto
+// the n-torsion of M, followed by an isomorphism Φ of M with the integer
+// module of a group G, is an isomorphism of additive groups onto the
+// n-torsion of G. The
+// composite is a homomorphism with trivial kernel, so an isomorphism onto its
+// image; and Φ carries the n-torsion of M onto that of G, n times a member
+// going to the n-th power of its image.
+var IntegerModuleTorsionIsomorphism = integerModuleTorsionIsomorphismThm{family.Add(registry.ProofEntry{
+	Name: "IntegerModuleTorsionIsomorphism",
+	Key:  "prop_986197c424f944f3",
 	Build: family.Theorem(Statement{
-		Binders: "∀X:module_ops(int, B). ∀G:group_ops(C). ∀f:(B → C). ∀n:num. ∀x:B.",
+		Binders: "∀M':module_ops(int, E). " +
+			"∀M:module_ops(int, B). " +
+			"∀G:group_ops(C). " +
+			"∀ι:(E → B). " +
+			"∀Φ:(B → C). " +
+			"∀n:num.",
 		Hypotheses: []string{
-			"module_on(int_ring, X)",
-			"group_homomorphism(module_additive_group(X), restrict_group(G, group_torsion(G, n)), f)",
-			"injective_on(X.carrier, f)",
-			"x ∈ X.carrier",
+			"module_homomorphism(int_ring, M', M, ι)",
+			"injective_on(M'.carrier, ι)",
+			"image(ι, M'.carrier) = {x:B | x ∈ M.carrier ∧ M.smul(int_of_num(n), x) = M.zero}",
+			"module_isomorphism(int_ring, M, group_integer_module(G), Φ)",
 		},
-		Conclusion: "int_of_num(n) • x = X.zero",
+		Conclusion: "group_isomorphism(module_additive_group(M'), " +
+			"    restrict_group(G, group_torsion(G, n)), " +
+			"    Φ ∘ ι)",
 	}, func(
 		a *Argument,
-		X *Expr[module_record.ModuleOps[Int, B]],
+		Mprime *Expr[ModuleOps[Int, E]],
+		M *Expr[ModuleOps[Int, B]],
 		G *Expr[GroupOps[C]],
-		f *Arrow[B, C],
+		ι *Arrow[E, B],
+		Φ *Arrow[B, C],
 		n *Expr[Nat],
-		x *Expr[B],
-		moduleX, hom, injective, member Fact,
+		linear, oneToOne, torsionImage, isomorphism Fact,
 	) {
-		torsion := a.TermAs[Set[C]]("group_torsion(G, n)")
-		scalar := a.TermAs[Int]("int_of_num(n)")
-		killed := a.Have(
-			"f(x) lies in the n-torsion of G",
-			"monoid_pow(G.mul, G.one, f(x), n) = G.one",
-			BySets(member, At(group_homomorphism.MapIn.Read(hom), x), abelian_torsion.GroupTorsionDef.At(G, n)))
-		images := a.Have(
-			"f carries n·x to f(x)ⁿ, the unit, which is also the image of zero",
-			"f(int_of_num(n) • x) = f(X.zero)",
+		phi := a.Conjuncts(
+			a.Unfolded(isomorphism, module_homomorphism.ModuleIsomorphismDef),
+			"Φ is linear",
+			"one-to-one",
+			"and onto G")
+		toPower := a.Have(
+			"Φ carries n times a member of M to the n-th power of its image",
+			"∀x:B. x ∈ M.carrier ⇒ Φ(M.smul(int_of_num(n), x)) = monoid_pow(G.mul, G.one, Φ(x), n)",
 			By(
-				moduleX,
-				member,
-				killed,
-				int_lattice.IntSmulToPower.At(
-					X, a.TermAs[GroupOps[C]]("restrict_group(G, group_torsion(G, n))"), f, x, n),
-				group_homomorphism.MapOne.Read(hom),
-				group.RestrictGroupDef.At(G, torsion),
-				module_record.ModuleAdditiveGroupFields.At(X)))
+				module_homomorphism.HomSmul.Read(phi[0]),
+				int_ring.IntegerRingCarrierUniversal,
+				GroupIntegerModuleNaturalPower))
+		additivePrime := a.TermAs[GroupOps[E]]("module_additive_group(M')")
+		additive := a.TermAs[GroupOps[B]]("module_additive_group(M)")
+		composite := a.TermAs[Fun[E, C]]("Φ ∘ ι")
+		carrierPrime := a.TermAs[Set[E]]("M'.carrier")
+		hom := a.Have(
+			"Φ after ι is a homomorphism of the additive group of M' into G",
+			"group_homomorphism(module_additive_group(M'), G, Φ ∘ ι)",
+			By(
+				isomorphism,
+				module_homomorphism.HomGroup.Read(linear),
+				IntegerModuleIsomorphismGroups.At(M, G, Φ),
+				group_homomorphism.IsomorphismHomomorphism.At(additive, G, Φ),
+				group_homomorphism.ComposeHom.At(additivePrime, additive, ι, G, Φ)))
+		injective := a.Have(
+			"it is one-to-one, ι and Φ being so",
+			"injective_on(M'.carrier, Φ ∘ ι)",
+			By(
+				phi[1],
+				oneToOne,
+				module_homomorphism.HomIn.Read(linear),
+				functions.InjectiveOnCompose.At(Φ, ι, carrierPrime, a.TermAs[Set[B]]("M.carrier"))))
+		kernel := a.Have(
+			"so its kernel is trivial, as it carries zero to one",
+			Statement{
+				Binders: "∀x:E.",
+				Hypotheses: []string{
+					"x ∈ module_additive_group(M').carrier",
+					"(Φ ∘ ι)(x) = G.one",
+				},
+				Conclusion: "x = module_additive_group(M').one",
+			},
+			By(
+				injective,
+				hom,
+				group_homomorphism.MapOne.At(additivePrime, G, composite),
+				group.OneIn.Read(module.AddGroupOn.Read(module_homomorphism.HomSource.Read(linear))),
+				functions.InjectiveOnDef.At(carrierPrime, composite),
+				module_record.ModuleAdditiveGroupFields.At(Mprime)))
+		basics := a.Have(
+			"Φ takes zero to the unit and M into G, and M holds zero and n times each of its members",
+			"Φ(M.zero) = G.one ∧ "+
+				"(∀z:B. z ∈ M.carrier ⇒ Φ(z) ∈ G.carrier ∧ M.smul(int_of_num(n), z) ∈ M.carrier) ∧ "+
+				"M.zero ∈ M.carrier",
+			By(
+				module_homomorphism.HomZero.Read(phi[0]),
+				module_homomorphism.HomIn.Read(phi[0]),
+				GroupIntegerModuleDef,
+				module.SmulIn,
+				module_homomorphism.HomSource.Read(phi[0]),
+				int_ring.IntegerRingCarrierUniversal,
+				group.OneIn.Read(module.AddGroupOn.Read(module_homomorphism.HomSource.Read(phi[0]))),
+				module_record.ModuleAdditiveGroupFields))
+		torsionM := a.TermAs[Set[B]]("{x:B | x ∈ M.carrier ∧ M.smul(int_of_num(n), x) = M.zero}")
+		pointwise := a.Have(
+			"Φ carries the n-torsion of M onto that of G",
+			"∀y:C. "+
+				"    y ∈ image(Φ, {x:B | x ∈ M.carrier ∧ M.smul(int_of_num(n), x) = M.zero}) ⇔ "+
+				"    y ∈ group_torsion(G, n)",
+			Derive(func(b *Argument) {
+				y := b.FixAs[C]("y")
+				b.Iff()
+				b.Forward(
+					"Φ of a member n kills has n-th power Φ(0), which is one",
+					func(c *Argument, inImage Fact) {
+						x, xFacts := c.UnpackAs[B](c.Simplified(inImage, Fwd(set_basic.InImage)), "x")
+						c.Show(
+							"so it lies in the n-torsion of G",
+							Simp(Fwd(abelian_torsion.GroupTorsionDef)),
+							By(Normalized, xFacts, toPower.At(x), basics))
+					})
+				b.Backward(
+					"a member of G that n kills is Φ of a member z of M, which n kills, Φ being one-to-one",
+					func(c *Argument, inTorsion Fact) {
+						killedY := c.Simplified(inTorsion, Fwd(abelian_torsion.GroupTorsionDef))
+						z, zFacts := c.ObtainAs[B](
+							"y is Φ of a member z of M",
+							"∃z:B. z ∈ M.carrier ∧ Φ(z) = y",
+							By(Normalized, phi[2], killedY, set_basic.InImage.At(Φ, c.TermAs[Set[B]]("M.carrier"), y)))
+						killedZ := c.Have(
+							"n kills z, its n-th power under Φ being one",
+							"M.smul(int_of_num(n), z) = M.zero",
+							By(
+								zFacts,
+								killedY,
+								basics,
+								toPower.At(z),
+								phi[1],
+								functions.InjectiveOnDef.At(c.TermAs[Set[B]]("M.carrier"), Φ)))
+						c.Show(
+							"so y is Φ of a member of the n-torsion of M",
+							By(killedZ, zFacts, set_basic.InImage.At(Φ, torsionM, y)))
+					})
+			}))
+		image := a.Have(
+			"so Φ after ι maps M' onto the n-torsion of G",
+			"image(Φ ∘ ι, M'.carrier) = group_torsion(G, n)",
+			Simp(Fwd(set_image.ImageCompose)),
+			torsionImage.Rw(),
+			By(pointwise, set_basic.Extension))
 		a.Show(
-			"f is one-to-one on X, and n·x and zero both lie in X",
+			"a homomorphism with trivial kernel is an isomorphism onto its image",
+			image.RwRev(),
 			By(
-				images,
-				member,
-				At(
-					a.Unfolded(injective, functions.InjectiveOnDef),
-					a.TermAs[B]("int_of_num(n) • x"),
-					a.TermAs[B]("X.zero")),
-				At(module.SmulIn.Read(moduleX), scalar, x),
-				int_ring.IntegerRingCarrierUniversal.At(scalar),
-				group.OneIn.Read(module.AddGroupOn.Read(moduleX)),
-				module_record.ModuleAdditiveGroupFields.At(X)))
+				kernel,
+				hom,
+				group_homomorphism.IsomorphismOntoImage.At(additivePrime, G, composite),
+				module_record.ModuleAdditiveGroupFields.At(Mprime)))
+	}),
+})}
+
+// IntegerModuleCokernelIsomorphism — a linear map δ of M onto N whose kernel
+// is n·M, with an isomorphism Φ of M onto the integer module of a group G,
+// identifies N with G modulo its n-th powers, δ(x) going to the coset of
+// Φ(x). G is abelian, the additive group of its integer module, which is a
+// module as the target of Φ. Taking Φ modulo n-th powers is linear and onto,
+// and it has the kernel
+// of δ, Φ carrying n·M onto the n-th powers; two linear maps onto with one
+// kernel factor through each other
+// (module_homomorphism.CommonKernelIsomorphism).
+var IntegerModuleCokernelIsomorphism = integerModuleCokernelIsomorphismThm{family.Add(registry.ProofEntry{
+	Name: "IntegerModuleCokernelIsomorphism",
+	Key:  "prop_851bce540b24e1bf",
+	Build: family.Theorem(Statement{
+		Binders: "∀M:module_ops(int, B). " +
+			"∀N:module_ops(int, E). " +
+			"∀G:group_ops(C). " +
+			"∀δ:(B → E). " +
+			"∀Φ:(B → C). " +
+			"∀n:num.",
+		Hypotheses: []string{
+			"module_homomorphism(int_ring, M, N, δ)",
+			"image(δ, M.carrier) = N.carrier",
+			"∀x:B. x ∈ M.carrier ⇒ (δ(x) = N.zero ⇔ (∃ρ:B. ρ ∈ M.carrier ∧ x = M.smul(int_of_num(n), ρ)))",
+			"module_isomorphism(int_ring, M, group_integer_module(G), Φ)",
+		},
+		Conclusion: "∃ψ:(E → set(C)). " +
+			"    module_isomorphism(int_ring, N, group_integer_module(quotient_group(G, «powers»)), ψ) ∧ " +
+			"    (∀x:B. x ∈ M.carrier ⇒ ψ(δ(x)) = left_coset(G.mul, Φ(x), «powers»))",
+		Abbrev: Abbrev{
+			{Name: "powers", Text: "image(λy:C. monoid_pow(G.mul, G.one, y, n), G.carrier)"},
+		},
+	}, func(
+		a *Argument,
+		M *Expr[ModuleOps[Int, B]],
+		N *Expr[ModuleOps[Int, E]],
+		G *Expr[GroupOps[C]],
+		δ *Arrow[B, E],
+		Φ *Arrow[B, C],
+		n *Expr[Nat],
+		linear, onto, kernel, isomorphism Fact,
+	) {
+		phi := a.Conjuncts(
+			a.Unfolded(isomorphism, module_homomorphism.ModuleIsomorphismDef),
+			"Φ is linear",
+			"one-to-one",
+			"and onto G")
+		abelian := a.Have(
+			"G is abelian, the additive group of its integer module, a module as the target of Φ",
+			"abelian_group_on(G)",
+			By(
+				Normalized,
+				module.AddAbelianGroupOn.Read(module_homomorphism.HomTarget.Read(phi[0])),
+				GroupIntegerModuleAdditiveGroup.At(G)))
+		toPower := a.Have(
+			"Φ carries n times a member of M to the n-th power of its image, a member of G",
+			Statement{
+				Binders: "∀x:B.",
+				Hypotheses: []string{
+					"x ∈ M.carrier",
+				},
+				Conclusion: "Φ(x) ∈ G.carrier ∧ Φ(M.smul(int_of_num(n), x)) = monoid_pow(G.mul, G.one, Φ(x), n)",
+			},
+			By(
+				module_homomorphism.HomIn.Read(phi[0]),
+				module_homomorphism.HomSmul.Read(phi[0]),
+				GroupIntegerModuleDef,
+				int_ring.IntegerRingCarrierUniversal,
+				GroupIntegerModuleNaturalPower))
+		powers := a.TermAs[Set[C]]("«powers»")
+		power := a.TermAs[Fun[C, C]]("λy:C. monoid_pow(G.mul, G.one, y, n)")
+		powersSubgroup := a.Have(
+			"the n-th powers are a subgroup of G",
+			"subgroup(G, «powers»)",
+			By(
+				group_homomorphism.PowerHomomorphism.Read(abelian).At(n),
+				group_homomorphism.ImageSubgroup.At(G, G, power)))
+		projection := a.Conjuncts(
+			a.Have(
+				"taking cosets of the n-th powers is linear and onto",
+				"module_homomorphism(int_ring, "+
+					"    group_integer_module(G), "+
+					"    group_integer_module(quotient_group(G, «powers»)), "+
+					"    coset_map(G.mul, «powers»)) ∧ "+
+					"image(coset_map(G.mul, «powers»), G.carrier) = quotient_group(G, «powers»).carrier",
+				By(
+					abelian,
+					powersSubgroup,
+					abelian_group.SubgroupNormal.Read(abelian).At(powers),
+					quotient_group.QuotientAbelianGroupOn.Read(abelian).At(powers),
+					quotient_group.QuotientProjectionOn.Read(abelian_group.GroupOn.Read(abelian)).At(powers),
+					GroupIntegerModuleHom)),
+			"taking cosets is linear",
+			"and onto")
+		classLinear := a.Have(
+			"so is the coset of Φ",
+			"module_homomorphism(int_ring, "+
+				"    M, "+
+				"    group_integer_module(quotient_group(G, «powers»)), "+
+				"    coset_map(G.mul, «powers») ∘ Φ)",
+			By(phi[0], projection[0], module_homomorphism.HomCompose))
+		classOnto := a.Have(
+			"which is onto the cosets",
+			"image(coset_map(G.mul, «powers») ∘ Φ, M.carrier) = "+
+				"group_integer_module(quotient_group(G, «powers»)).carrier",
+			By(phi[2], projection[1], set_image.ImageCompose, GroupIntegerModuleDef))
+		kernelReading := a.Have(
+			"δ kills a member of M exactly when Φ of it is an n-th power",
+			"∀x:B. x ∈ M.carrier ⇒ (δ(x) = N.zero ⇔ Φ(x) ∈ «powers»)",
+			Derive(func(b *Argument) {
+				x := b.FixAs[B]("x")
+				xIn := b.Assume()
+				b.Iff()
+				b.Forward(
+					"a member δ kills is n times some ρ, and Φ of it is Φ(ρ)ⁿ",
+					func(c *Argument, killed Fact) {
+						ρ, multiple := c.ObtainAs[B](
+							"x is n times some ρ in M",
+							"∃ρ:B. ρ ∈ M.carrier ∧ x = M.smul(int_of_num(n), ρ)",
+							By(xIn, killed, kernel.At(x)))
+						c.Show(
+							"so Φ(x) is the n-th power of Φ(ρ)",
+							By(
+								multiple,
+								toPower.At(ρ),
+								set_basic.InImage.At(power, c.TermAs[Set[C]]("G.carrier"), c.TermAs[C]("Φ(x)"))))
+					})
+				b.Backward(
+					"if Φ(x) is the n-th power of Φ(ρ), then x is n times ρ, Φ being one-to-one",
+					func(c *Argument, isPower Fact) {
+						y, rootFacts := c.UnpackAs[C](c.Simplified(isPower, Fwd(set_basic.InImage)), "y")
+						ρ, preimage := c.ObtainAs[B](
+							"the root y is Φ of some ρ in M",
+							"∃ρ:B. ρ ∈ M.carrier ∧ Φ(ρ) = y",
+							By(Normalized, rootFacts, phi[2], set_basic.InImage.At(Φ, c.TermAs[Set[B]]("M.carrier"), y)))
+						same := c.Have(
+							"Φ being one-to-one, x is n times ρ",
+							"x = M.smul(int_of_num(n), ρ)",
+							By(
+								xIn,
+								rootFacts,
+								preimage,
+								toPower.At(ρ),
+								module.SmulIn,
+								module_homomorphism.HomSource.Read(phi[0]),
+								int_ring.IntegerRingCarrierUniversal,
+								phi[1],
+								functions.InjectiveOnDef.At(c.TermAs[Set[B]]("M.carrier"), Φ)))
+						c.Show(
+							"so δ kills x",
+							By(xIn, same, preimage, kernel.At(x)))
+					})
+			}))
+		cosetReading := a.Have(
+			"the coset of Φ of a member of M is trivial exactly when Φ of it is an n-th power",
+			"∀x:B. x ∈ M.carrier ⇒ ((coset_map(G.mul, «powers») ∘ Φ)(x) = «powers» ⇔ Φ(x) ∈ «powers»)",
+			Derive(func(b *Argument) {
+				x := b.FixAs[B]("x")
+				xIn := b.Assume()
+				b.Show(
+					"a coset of a subgroup is the subgroup exactly when its representative lies in it",
+					By(
+						xIn,
+						toPower.At(x),
+						powersSubgroup,
+						abelian_group.GroupOn.Read(abelian),
+						quotient_group.LeftCosetIsSubgroupIffIn.At(G, b.TermAs[C]("Φ(x)"), powers),
+						functions.ComposeApply,
+						group.CosetMapDef))
+			}))
+		cosetsZero := a.Have(
+			"the zero of the cosets is the n-th powers",
+			"group_integer_module(quotient_group(G, «powers»)).zero = «powers»",
+			Simp(Fwd(GroupIntegerModuleDef), Fwd(quotient_group.QuotientGroupDef)),
+			Refl())
+		cosets := a.TermAs[ModuleOps[Int, Set[C]]]("group_integer_module(quotient_group(G, «powers»))")
+		classMap := a.TermAs[Fun[B, Set[C]]]("coset_map(G.mul, «powers») ∘ Φ")
+		kernels := a.Have(
+			"δ and the coset of Φ have one kernel",
+			"group_kernel(N.zero, M.carrier, δ) = "+
+				"group_kernel(group_integer_module(quotient_group(G, «powers»)).zero, "+
+				"    M.carrier, "+
+				"    coset_map(G.mul, «powers») ∘ Φ)",
+			Derive(func(b *Argument) {
+				pointwise := b.Have(
+					"a member of M lies in the one kernel exactly when it lies in the other",
+					"∀x:B. "+
+						"    x ∈ group_kernel(N.zero, M.carrier, δ) ⇔ "+
+						"    x ∈ "+
+						"    group_kernel(group_integer_module(quotient_group(G, «powers»)).zero, "+
+						"        M.carrier, "+
+						"        coset_map(G.mul, «powers») ∘ Φ)",
+					By(
+						kernelReading,
+						cosetReading,
+						cosetsZero,
+						// Read at two codomains, δ's and the cosets': a bare cite would take only one.
+						group_homomorphism.InKernel.Inst(TypeBinder.BindB[E](), TypeBinder.BindA[B]()),
+						group_homomorphism.InKernel.Inst(TypeBinder.BindB[Set[C]](), TypeBinder.BindA[B]())))
+				b.Show(
+					"set extensionality identifies the kernels",
+					By(pointwise, set_basic.Extension))
+			}))
+		ψ, factors := a.UnpackAs[Fun[E, Set[C]]](
+			GroupPremises(
+				linear,
+				classLinear,
+				onto,
+				classOnto,
+				kernels,
+				module_homomorphism.CommonKernelIsomorphism.At(
+					a.TermAs[module_record.RingOps[Int]]("int_ring"), M, N, cosets, δ, classMap)),
+			"ψ")
+		parts := a.Conjuncts(
+			factors,
+			"ψ is an isomorphism of N onto the cosets",
+			"ψ takes δ(x) to the coset of Φ(x)")
+		a.Take(ψ)
+		a.Show(
+			"ψ is the isomorphism",
+			By(parts[0], parts[1], functions.ComposeApply, group.CosetMapDef))
 	}),
 })}

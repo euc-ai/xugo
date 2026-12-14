@@ -876,7 +876,7 @@ var CarriedSmoothness = carriedSmoothnessThm{family.Add(registry.ProofEntry{
 			"    1 = " +
 			"    n) ⇔ " +
 			"(∀x:(num → A). " +
-			"    x ∈ projective_equation_points(field_ring(M), k, M.carrier, n, E) ⇒ " +
+			"    x ∈ «equationPoints» ⇒ " +
 			"    module_dim(field_ring(M), " +
 			"        restrict_module(«space», module_span(field_ring(M), «space», «gradients»(x, E)))) + " +
 			"    1 = " +

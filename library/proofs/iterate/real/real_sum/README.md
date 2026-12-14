@@ -12,6 +12,8 @@ This chapter is what real addition contributes to the fold mechanism of
 folds, and its neutral element is `&0` — are the ring chapter's
 (`real_ring.MonoidalAdd`, `real_ring.NeutralAdd`). The chapter keeps the
 real-valued interfaces its consumers use: recursion at `∅` and `insert`,
+and at the numbers below k + 1 the first term peeled off, the rest counted
+from 0 again (`SumBelowPeelFirst`),
 splitting over unions, deleting a point, gathering fibres, totalled over
 the image or over any set covering it (`Fibres`, `Regroup`), reindexing
 by a map one to one on the index set (`Image`), and exchanging two
@@ -24,8 +26,10 @@ two finite sums multiplied out into one sum over the pairs of their
 indices (`ProductOfSums`).
 Vanishing: a summand that is zero everywhere sums to zero, a sum hears
 only the points where its summand is not zero (restricting the index
-set to them changes nothing), and a sum heard at infinitely many
-points is zero as well. Subtraction and
+set to them changes nothing), a sum heard at infinitely many
+points is zero as well, and a real sum vanishes when a map of its
+nonzero terms that undoes itself negates each of them
+(`SumInvolutionCancels`). Subtraction and
 negation flowing through the summand. And the constant sum, which
 counts the index set — $\sum_{x \in s} c = \lvert s \rvert \cdot c$, whose one-value case reads
 the cardinality itself as a sum; over the n numbers below n it is n·c (`ConstBelow`). The constant law transports

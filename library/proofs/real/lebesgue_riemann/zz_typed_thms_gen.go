@@ -64,6 +64,18 @@ func (th lebesgueIntegralByWindowsThm) At(f Typed[Fun[Real, Real]], l, u Typed[F
 	return At(th.entry, f, l, u, L)
 }
 
+type lebesgueIntegralCutOffThm struct{ entry *registry.ProofEntry }
+
+func (th lebesgueIntegralCutOffThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th lebesgueIntegralCutOffThm) DepName() string { return th.entry.Name }
+
+func (th lebesgueIntegralCutOffThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th lebesgueIntegralCutOffThm) At(φ Typed[Fun[Real, Real]], a Typed[Real]) Fact {
+	return At(th.entry, φ, a)
+}
+
 type lebesgueIntegralIntervalThm struct{ entry *registry.ProofEntry }
 
 func (th lebesgueIntegralIntervalThm) Entry() *registry.ProofEntry { return th.entry }

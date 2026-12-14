@@ -13,6 +13,22 @@ import (
 	"github.com/euc-ai/xugo/prover/proof"
 )
 
+type intDegreeAdditiveThm struct{ entry *registry.ProofEntry }
+
+func (th intDegreeAdditiveThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th intDegreeAdditiveThm) DepName() string { return th.entry.Name }
+
+func (th intDegreeAdditiveThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th intDegreeAdditiveThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th intDegreeAdditiveThm) At[Type0 TypePhantom](D, E Typed[Fun[Type0, Int]]) Fact {
+	return th.Inst[Type0]().At(D, E)
+}
+
 type intDegreeDefThm struct{ entry *registry.ProofEntry }
 
 func (th intDegreeDefThm) Entry() *registry.ProofEntry { return th.entry }

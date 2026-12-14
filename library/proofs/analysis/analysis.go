@@ -16,6 +16,12 @@
 package analysis
 
 import (
+	_ "github.com/euc-ai/xugo/library/proofs/analysis/bose_measure"
+	_ "github.com/euc-ai/xugo/library/proofs/analysis/cone_eigenvector"
+	_ "github.com/euc-ai/xugo/library/proofs/analysis/finite_polyhedra"
+	_ "github.com/euc-ai/xugo/library/proofs/analysis/gaussian_width"
+	_ "github.com/euc-ai/xugo/library/proofs/analysis/pl_profiles"
+
 	_ "github.com/euc-ai/xugo/library/proofs/analysis/bott_operator"
 	_ "github.com/euc-ai/xugo/library/proofs/analysis/bounded_operator"
 	_ "github.com/euc-ai/xugo/library/proofs/analysis/conditional_projection"

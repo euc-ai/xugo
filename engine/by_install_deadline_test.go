@@ -6,30 +6,40 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/require"
+
+	"github.com/euc-ai/xugo/ext/prop"
+	"github.com/euc-ai/xugo/library/registry"
 )
 
-// formModulePointwise is differential_form's statement that the degree-k
-// module of forms has the k-forms as its carrier and acts pointwise: its
-// zero, addition, negation and scaling are the real ones at every chart,
-// point and matrix.
-const formModulePointwise = "∀n k:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)). ∀a:real. " +
-	"∀α β:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-	"manifold_form_module⟨n⟩(T, 𝒜, k).carrier = " +
-	"{ω:prod(set(A), A → num → real) → (num → real) → (num → num → real) → real | " +
-	"manifold_form_on⟨n⟩(T, 𝒜, k, ω)} ∧ " +
-	"manifold_form_module⟨n⟩(T, 𝒜, k).zero = " +
-	"(λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). real_of_num(0)) ∧ " +
-	"manifold_form_module⟨n⟩(T, 𝒜, k).add(α, β) = " +
-	"(λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). α(c, y, P) + β(c, y, P)) ∧ " +
-	"manifold_form_module⟨n⟩(T, 𝒜, k).neg(α) = " +
-	"(λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). -α(c, y, P)) ∧ " +
-	"manifold_form_module⟨n⟩(T, 𝒜, k).smul(a, α) = " +
-	"(λc:prod(set(A), A → num → real). λy:(num → real). λP:(num → num → real). a * α(c, y, P))"
+// formModulePointwiseLeaf opens a session on the statement of
+// differential_form.FormModulePointwise, read from the registry and
+// stripped of its ∀-prefix: the degree-k module of forms has the k-forms
+// as its carrier and acts pointwise, its zero, addition, negation and
+// scaling the real ones at every chart, point and matrix. The statement
+// is the member's as it stands, so the leaf follows the member's
+// spelling of the manifold it is stated over.
+func formModulePointwiseLeaf(t *testing.T, e *Engine) (sid, gid string) {
+	t.Helper()
+	entry, ok := registry.ByName("differential_form.FormModulePointwise")
+	require.True(t, ok, "differential_form.FormModulePointwise is not registered")
+	ctx := context.Background()
+	info, err := e.CreateSession(ctx)
+	require.NoError(t, err)
+	s, err := e.getSession(info.ID)
+	require.NoError(t, err)
+	s.mu.Lock()
+	gid = s.AddGoal(prop.MakeProp(entry.Statement().Prop.Conclusion()))
+	s.mu.Unlock()
+	res, err := e.ApplyStep(ctx, info.ID, &ApplyStepRequest{GoalID: gid, Tactic: TacticReq{Type: "strip_quant"}})
+	require.NoError(t, err)
+	require.Len(t, res.Produced, 1)
+	return info.ID, res.Produced[0].GoalID
+}
 
 // TestBy_PremiseInstallStopsAtTheDeadline: the deadline reaches the
-// install of a `by`'s premises. The leaf is the statement above with
-// the module unfolded to three nested function modules over the real
-// ring: five conjuncts, four of them equations between an unapplied
+// install of a `by`'s premises. The leaf is FormModulePointwise's
+// statement with the module unfolded to three nested function modules
+// over the real ring: five conjuncts, four of them equations between an unapplied
 // fun_zero, fun_add, fun_neg or fun_smul three deep and its pointwise
 // λ. The premises are the four definitions. Each installs through the
 // preserving chain, which reads an equation as a rewrite rule, and
@@ -47,7 +57,7 @@ func TestBy_PremiseInstallStopsAtTheDeadline(t *testing.T) {
 		t.Skip("needs the corpus and the production bundles")
 	}
 	e := byArithEngine(t)
-	sid, gid := bareArithLeaf(t, e, formModulePointwise, "strip_quant")
+	sid, gid := formModulePointwiseLeaf(t, e)
 	unfolded, err := e.ApplyStep(context.Background(), sid, &ApplyStepRequest{GoalID: gid, Tactic: TacticReq{
 		Type: "simp_with",
 		WithLemmas: []LemmaWithSpec{

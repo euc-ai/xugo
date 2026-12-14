@@ -9,8 +9,19 @@ package embedding_normal
 import (
 	"github.com/euc-ai/xugo/core"
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/manifold/smooth_manifold"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
+)
+
+// The typedef phantoms of other chapters this family's statements or
+// its proof files name, aliased from the packages that own them: a
+// phantom is declared beside its type's mint (the vocabulary's
+// decentralization rule, ext/holtype_phantom.go), and every other
+// family reads it from there, so the Go type is ONE type wherever a
+// signature spells it. A proof file of this family names them bare.
+type (
+	ManifoldOps[X TypePhantom] = smooth_manifold.ManifoldOps[X]
 )
 
 type complexTangentDefThm struct{ entry *registry.ProofEntry }
@@ -29,8 +40,8 @@ func (th complexTangentDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th complexTangentDefThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], N Typed[Nat], f Typed[Fun2[Type0, Nat, Real]]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜, N, f)
+func (th complexTangentDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], f Typed[Fun2[Type0, Nat, Real]]) Fact {
+	return th.Inst[Type0]().At(M, N, f)
 }
 
 type normalBundleDefThm struct{ entry *registry.ProofEntry }
@@ -49,8 +60,8 @@ func (th normalBundleDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th normalBundleDefThm) At[Type0 TypePhantom](n, N Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], f Typed[Fun2[Type0, Nat, Real]]) Fact {
-	return th.Inst[Type0]().At(n, N, T, 𝒜, f)
+func (th normalBundleDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], f Typed[Fun2[Type0, Nat, Real]]) Fact {
+	return th.Inst[Type0]().At(M, N, f)
 }
 
 type normalProjectionChartThm struct{ entry *registry.ProofEntry }
@@ -65,8 +76,8 @@ func (th normalProjectionChartThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th normalProjectionChartThm) At[Type0 TypePhantom](n, N Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], f Typed[Fun2[Type0, Nat, Real]], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], x Typed[Type0], i, j Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(n, N, T, 𝒜, f, c, x, i, j)
+func (th normalProjectionChartThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], f Typed[Fun2[Type0, Nat, Real]], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], x Typed[Type0], i, j Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(M, N, f, c, x, i, j)
 }
 
 type normalProjectionChartReading struct{ fact Fact }
@@ -97,8 +108,24 @@ func (th normalProjectionDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th normalProjectionDefThm) At[Type0 TypePhantom](n, N Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], f Typed[Fun2[Type0, Nat, Real]], x Typed[Type0]) Fact {
-	return th.Inst[Type0]().At(n, N, T, 𝒜, f, x)
+func (th normalProjectionDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], f Typed[Fun2[Type0, Nat, Real]], x Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(M, N, f, x)
+}
+
+type normalProjectionRealSmoothThm struct{ entry *registry.ProofEntry }
+
+func (th normalProjectionRealSmoothThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th normalProjectionRealSmoothThm) DepName() string { return th.entry.Name }
+
+func (th normalProjectionRealSmoothThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th normalProjectionRealSmoothThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th normalProjectionRealSmoothThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], f Typed[Fun2[Type0, Nat, Real]], i, j Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(M, N, f, i, j)
 }
 
 type normalProjectionSpecThm struct{ entry *registry.ProofEntry }
@@ -113,6 +140,6 @@ func (th normalProjectionSpecThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th normalProjectionSpecThm) At[Type0 TypePhantom](n, N Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], f Typed[Fun2[Type0, Nat, Real]], x Typed[Type0]) Fact {
-	return th.Inst[Type0]().At(n, N, T, 𝒜, f, x)
+func (th normalProjectionSpecThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], f Typed[Fun2[Type0, Nat, Real]], x Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(M, N, f, x)
 }

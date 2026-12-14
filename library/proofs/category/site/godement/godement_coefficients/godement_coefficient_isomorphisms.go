@@ -1,5 +1,6 @@
 // What the induced maps preserve. A composite of maps of presheaves induces
-// the composite cochain map (GodementCoefficientComposition); a map whose
+// the composite cochain map (GodementCoefficientComposition), and two maps
+// that agree on every section induce one (GodementMapCongruence); a map whose
 // components are isomorphisms induces isomorphisms of every term
 // (GodementCoefficientIsomorphism) and of the complexes of sections, degree
 // by degree (GodementCochainIsomorphism), a map of modules read through
@@ -16,12 +17,15 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
+	"github.com/euc-ai/xugo/library/proofs/category/category"
 	"github.com/euc-ai/xugo/library/proofs/category/site/godement/godement_complex"
 	"github.com/euc-ai/xugo/library/proofs/category/site/godement/godement_germ_families"
 	"github.com/euc-ai/xugo/library/proofs/category/site/godement/godement_terms"
 	"github.com/euc-ai/xugo/library/proofs/category/site/godement/godement_trees"
 	"github.com/euc-ai/xugo/library/proofs/category/site/site"
+	"github.com/euc-ai/xugo/library/proofs/category/site/site_points"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_algebra"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -313,6 +317,538 @@ var GodementCoefficientComposition = godementCoefficientCompositionThm{family.Ad
 			"taking the union of the single composite class gives the iterated value",
 			Simp(Fwd(composite), Fwd(single), Fwd(set_algebra.UnionsSing)),
 			Basic())
+	}),
+})}
+
+// GodementMapCongruence — two maps of sheaves of modules F → K that agree on
+// every section over every object induce the same map of Godement cochains
+// over an object: a tree's image under either map has the tree's objects and
+// lifts, and on its full paths, where the tree carries sections, the same
+// leaves; along the identity refinement the one image is one times the other
+// plus zero times it, so the two images have one class.
+var GodementMapCongruence = godementMapCongruenceThm{family.Add(registry.ProofEntry{
+	Name: "GodementMapCongruence",
+	Key:  "prop_97945b7325af52e2",
+	Build: family.Sections(Statement{
+		Binders: "∀R:ring_ops(B). " +
+			"∀C:category_ops(A, M). " +
+			"∀J:(A → set(set(M))). " +
+			"∀X:set(I). " +
+			"∀P:(I → A → set(Z)). " +
+			"∀a:(I → M → Z → Z). " +
+			"∀F:(A → module_ops(B, D)). " +
+			"∀res:(M → D → D). " +
+			"∀K:(A → module_ops(B, E)). " +
+			"∀resK:(M → E → E). " +
+			"∀φ φ':(A → D → E). " +
+			"∀U:A. " +
+			"∀n:num. " +
+			"∀γ:(num → set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D)))).",
+		Hypotheses: []string{
+			"coverage(C, J)",
+			"«sitePoints»",
+			"module_site_presheaf(R, C, F, res)",
+			"module_site_presheaf(R, C, K, resK)",
+			"site_sheaf_map(R, C, F, res, K, resK, φ)",
+			"site_sheaf_map(R, C, F, res, K, resK, φ')",
+			"∀V:A. ∀s:D. V ∈ C.objects ∧ s ∈ F(V).carrier ⇒ φ(V, s) = φ'(V, s)",
+			"U ∈ C.objects",
+			"γ ∈ godement_complex(R, C, X, P, a, F, res, U).terms(n)",
+		},
+		Conclusion: "godement_complex_map(R, C, X, P, a, K, resK, U, φ, γ) = " +
+			"godement_complex_map(R, C, X, P, a, K, resK, U, φ', γ)",
+	}, func(ctx *Script, headline string) *GoalStackNode {
+		// The image of a tree under φ' is, along the identity refinement, one times its image under φ
+		// plus zero times it.
+		imageTree := ctx.Lemma(Statement{
+			Binders: "∀R:ring_ops(B). " +
+				"∀C:category_ops(A, M). " +
+				"∀J:(A → set(set(M))). " +
+				"∀X:set(I). " +
+				"∀P:(I → A → set(Z)). " +
+				"∀a:(I → M → Z → Z). " +
+				"∀F:(A → module_ops(B, D)). " +
+				"∀res:(M → D → D). " +
+				"∀K:(A → module_ops(B, E)). " +
+				"∀resK:(M → E → E). " +
+				"∀φ φ':(A → D → E). " +
+				"∀n:num. " +
+				"∀U:A. " +
+				"∀t:(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D))).",
+			Hypotheses: []string{
+				"«sitePoints»",
+				"module_site_presheaf(R, C, K, resK)",
+				"site_sheaf_map(R, C, F, res, K, resK, φ)",
+				"∀V:A. ∀s:D. V ∈ C.objects ∧ s ∈ F(V).carrier ⇒ φ(V, s) = φ'(V, s)",
+				"t ∈ godement_trees(C, X, P, F, n, U)",
+			},
+			Conclusion: "godement_combination(C, " +
+				"    X, " +
+				"    P, " +
+				"    a, " +
+				"    K, " +
+				"    resK, " +
+				"    n, " +
+				"    U, " +
+				"    R.one, " +
+				"    «image»(φ, t), " +
+				"    R.zero, " +
+				"    «image»(φ, t), " +
+				"    «image»(φ', t))",
+			Abbrev: Abbrev{
+				// A tree with its sections replaced by their images under ψ.
+				{Name: "image", Text: "λψ:(A → D → E). " +
+					"λτ:(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D))). " +
+					"λc:prod(num, num → prod(I, Z)). " +
+					"    (fst(τ(c)), fst(snd(τ(c))), ψ(fst(τ(c)), snd(snd(τ(c)))))"},
+			},
+		}, func(
+			b *Argument,
+			R *Expr[module_record.RingOps[B]],
+			C *Expr[CategoryOps[A, M]],
+			J *Arrow2[A, Set[M], Bool],
+			X *Expr[Set[I]],
+			P *Expr[Fun3[I, A, Z, Bool]],
+			a *Expr[Fun3[I, M, Z, Z]],
+			F *Arrow[A, ModuleOps[B, D]],
+			res *Arrow2[M, D, D],
+			K *Arrow[A, ModuleOps[B, E]],
+			resK *Arrow2[M, E, E],
+			φ, φ1 *Arrow2[A, D, E],
+			n *Expr[Nat],
+			U *Expr[A],
+			t *Expr[germTree],
+			points, presheaf, sheafMap, agree, tree Fact,
+		) {
+			sections := site.ModulePresheafSets.Read(presheaf)
+			cat := site.PresheafCategory.Read(sections)
+			lifts := b.Have(
+				"the lift actions are copresheaves",
+				"∀i:I. i ∈ X ⇒ site_copresheaf(C, P(i), a(i))",
+				Derive(func(c *Argument) {
+					c.FixAs[I]("i")
+					Pi := c.TermAs[Fun[A, Set[Z]]]("P(i)")
+					ai := c.TermAs[Fun2[M, Z, Z]]("a(i)")
+					c.Show(
+						"each index of the family is a point",
+						By(
+							c.Assume(),
+							points,
+							site_points.SitePointDef.At(C, J, Pi, ai),
+							site_points.FilteringCopresheaf.At(C, Pi, ai)))
+				}))
+			o := b.TermAs[Fun[liftPath, A]]("λc:prod(num, num → prod(I, Z)). fst(t(c))")
+			z := b.TermAs[Fun[liftPath, Z]]("λc:prod(num, num → prod(I, Z)). fst(snd(t(c)))")
+			g := b.TermAs[Fun[liftPath, M]]("λc:prod(num, num → prod(I, Z)). C.identity(fst(t(c)))")
+			b.Show(
+				"the identity refinement carries the two images",
+				Unfold(godement_trees.GodementCombinationDef),
+				Derive(func(c *Argument) {
+					c.Take(o)
+					c.Take(z)
+					c.Take(g)
+					c.Take(g)
+					c.Take(g)
+					path := c.FixAs[liftPath]("c")
+					ell := c.FixAs[Nat]("L")
+					given := c.Assume()
+					neighbourhood := c.Have(
+						"the tree chooses an object and a lift, and a section on a full path",
+						"fst(t(c)) ∈ C.objects ∧ "+
+							"fst(snd(t(c))) ∈ P(fst(snd(c, L - 1)), fst(t(c))) ∧ "+
+							"(L = n + 1 ⇒ snd(snd(t(c))) ∈ F(fst(t(c))).carrier)",
+						By(given, tree, godement_trees.GodementTreeMembership.At(C, X, P, F, n, U, t)))
+					local := c.Conjuncts(
+						neighbourhood,
+						"the neighbourhood is an object",
+						"the point lifts there",
+						"the full path has a section")
+					valid := c.Have(
+						"all nonempty strict prefixes choose objects",
+						"∀m:num. m < L ∧ m ≠ 0 ⇒ fst(t(godement_chain_prefix(c, m))) ∈ C.objects",
+						Derive(func(d *Argument) {
+							m := d.FixAs[Nat]("m")
+							within := d.Assume()
+							bounds := d.Have(
+								"the prefix is nonempty and no longer than the tree",
+								"0 < m ∧ m ≤ L ∧ m ≤ n + 1",
+								ByArith(within, given))
+							prefix := d.Have(
+								"the prefix is a path of the tree",
+								"godement_chain_prefix(c, m) ∈ "+
+									"godement_paths(X, P, U, λc:prod(num, num → prod(I, Z)). fst(t(c)), m)",
+								By(given, bounds, godement_trees.GodementPrefixIsPath.At(X, P, U, o, ell, path, m)))
+							d.Show(
+								"tree validity applies at the prefix",
+								By(bounds, prefix, tree, godement_trees.GodementTreeMembership.At(C, X, P, F, n, U, t)))
+						}))
+					unchanged := c.Have(
+						"the identity arrows keep the path",
+						"godement_chain_push(a, λc:prod(num, num → prod(I, Z)). C.identity(fst(t(c))), c) = c",
+						By(given, lifts, valid, godement_trees.GodementIdentityPush.At(C, X, P, a, U, o, ell, path)))
+					V := c.TermAs[A]("fst(t(c))")
+					idx := c.TermAs[I]("fst(snd(c, L - 1))")
+					last := c.Have(
+						"the last index belongs to the family of points",
+						"fst(snd(c, L - 1)) ∈ X",
+						Derive(func(d *Argument) {
+							before := d.Have(
+								"the last entry is inside the path",
+								"L - 1 < L",
+								ByArith(given))
+							d.Show(
+								"apply the lift membership at the last entry",
+								By(before, given, godement_trees.GodementPathMembership.At(X, P, U, o, ell, path)))
+						}))
+					identityOnLift := c.Have(
+						"the identity arrow fixes the lift",
+						"a(fst(snd(c, L - 1)), C.identity(fst(t(c))), fst(snd(t(c)))) = fst(snd(t(c)))",
+						By(
+							last,
+							local[0],
+							local[1],
+							lifts.At(idx),
+							site_points.CopresheafIdentity.At(
+								C,
+								c.TermAs[Fun[A, Set[Z]]]("P(fst(snd(c, L - 1)))"),
+								c.TermAs[Fun2[M, Z, Z]]("a(fst(snd(c, L - 1)))"),
+								V,
+								c.TermAs[Z]("fst(snd(t(c)))"))))
+					identityOnSection := c.Have(
+						"at full length the image under φ' is one times the image under φ plus zero times it",
+						Statement{
+							Hypotheses: []string{
+								"L = n + 1",
+							},
+							Conclusion: "resK(C.identity(fst(t(c))), φ'(fst(t(c)), snd(snd(t(c))))) = " +
+								"K(fst(t(c))).add( " +
+								"    K(fst(t(c))).smul(R.one, resK(C.identity(fst(t(c))), φ(fst(t(c)), snd(snd(t(c)))))), " +
+								"    K(fst(t(c))).smul(R.zero, resK(C.identity(fst(t(c))), φ(fst(t(c)), snd(snd(t(c)))))))",
+						},
+						Derive(func(d *Argument) {
+							full := d.Assume()
+							section := d.Have(
+								"the leaf section lies in the carrier",
+								"snd(snd(t(c))) ∈ F(fst(t(c))).carrier",
+								By(full, local[2]))
+							same := d.Have(
+								"the two maps agree on the leaf section",
+								"φ(fst(t(c)), snd(snd(t(c)))) = φ'(fst(t(c)), snd(snd(t(c))))",
+								By(local[0], section, agree))
+							linear := site.SheafMapLinear.Read(sheafMap).AsFact().At(V)
+							mapped := d.Have(
+								"its image is a section of K",
+								"φ(fst(t(c)), snd(snd(t(c)))) ∈ K(fst(t(c))).carrier",
+								By(local[0], section, linear, module_homomorphism.HomIn))
+							mod := d.Have(
+								"the sections of K at the leaf form a module",
+								"module_on(R, K(fst(t(c))))",
+								By(local[0], site.ModulePresheafModule.Read(presheaf).AsFact().At(V)))
+							image := d.TermAs[E]("φ(fst(t(c)), snd(snd(t(c))))")
+							d.Show(
+								"restriction along the identity fixes the image, one times it is it, and zero times it vanishes",
+								By(
+									same,
+									local[0],
+									mapped,
+									site.PresheafIdentity.Read(sections).AsFact().At(V, image),
+									module.SmulOne.Read(mod).AsFact().At(image),
+									module.ZeroSmul.Read(mod).AsFact().At(image),
+									group.RightIdentityOn.Read(module.AddGroupOn.Read(mod)).AsFact().At(image),
+									module_record.ModuleAdditiveGroupFields))
+						}))
+					c.Do(unchanged.Rw())
+					c.Show(
+						"all three refinements have the tree's object and lift, and the leaves agree",
+						Simp(Fwd(pairs.Fst), Fwd(pairs.Snd)),
+						By(
+							local[0],
+							local[1],
+							identityOnLift,
+							identityOnSection,
+							category.IdentityMorphism.Read(cat).AsFact().At(V)))
+				}))
+		})
+
+		// In each degree the two maps agree on a class of trees.
+		imageClass := ctx.Lemma(Statement{
+			Binders: "∀R:ring_ops(B). " +
+				"∀C:category_ops(A, M). " +
+				"∀J:(A → set(set(M))). " +
+				"∀X:set(I). " +
+				"∀P:(I → A → set(Z)). " +
+				"∀a:(I → M → Z → Z). " +
+				"∀F:(A → module_ops(B, D)). " +
+				"∀res:(M → D → D). " +
+				"∀K:(A → module_ops(B, E)). " +
+				"∀resK:(M → E → E). " +
+				"∀φ φ':(A → D → E). " +
+				"∀n:num. " +
+				"∀U:A. " +
+				"∀σ:set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D))).",
+			Hypotheses: []string{
+				"coverage(C, J)",
+				"«sitePoints»",
+				"module_site_presheaf(R, C, F, res)",
+				"module_site_presheaf(R, C, K, resK)",
+				"site_sheaf_map(R, C, F, res, K, resK, φ)",
+				"site_sheaf_map(R, C, F, res, K, resK, φ')",
+				"∀V:A. ∀s:D. V ∈ C.objects ∧ s ∈ F(V).carrier ⇒ φ(V, s) = φ'(V, s)",
+				"U ∈ C.objects",
+				"σ ∈ godement_module(R, C, X, P, a, F, res, n, U).carrier",
+			},
+			Conclusion: "«onTerm»(φ, σ) = «onTerm»(φ', σ)",
+			Abbrev: Abbrev{
+				// The map ψ induces on a class of trees of degree n over U.
+				{Name: "onTerm", Text: "λψ:(A → D → E). " +
+					"λσ:set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D))). " +
+					"    godement_complex_map(R, " +
+					"        C, " +
+					"        X, " +
+					"        P, " +
+					"        a, " +
+					"        K, " +
+					"        resK, " +
+					"        U, " +
+					"        ψ, " +
+					"        λm:num. COND(m = n, σ, godement_module(R, C, X, P, a, F, res, m, U).zero), " +
+					"        n)"},
+				{Name: "image", Text: "λψ:(A → D → E). " +
+					"λτ:(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D))). " +
+					"λc:prod(num, num → prod(I, Z)). " +
+					"    (fst(τ(c)), fst(snd(τ(c))), ψ(fst(τ(c)), snd(snd(τ(c)))))"},
+				{Name: "classK", Text: "λτ:(prod(num, num → prod(I, Z)) → prod(A, prod(Z, E))). " +
+					"    godement_class(R, C, X, P, a, K, resK, n, U, τ)"},
+			},
+		}, func(
+			b *Argument,
+			R *Expr[module_record.RingOps[B]],
+			C *Expr[CategoryOps[A, M]],
+			J *Arrow2[A, Set[M], Bool],
+			X *Expr[Set[I]],
+			P *Expr[Fun3[I, A, Z, Bool]],
+			a *Expr[Fun3[I, M, Z, Z]],
+			F *Arrow[A, ModuleOps[B, D]],
+			res *Arrow2[M, D, D],
+			K *Arrow[A, ModuleOps[B, E]],
+			resK *Arrow2[M, E, E],
+			φ, φ1 *Arrow2[A, D, E],
+			n *Expr[Nat],
+			U *Expr[A],
+			σ *Expr[treeClass],
+			coverage, points, presheaf, presheafK, sheafMap, sheafMap1, agree, obj, class Fact,
+		) {
+			classes := b.Conjuncts(
+				GroupPremises(
+					coverage,
+					points,
+					presheaf,
+					obj,
+					At(godement_terms.GodementLevelClassRepresented, R, C, J, X, P, a, F, res, n, U)),
+				"every tree lies in its class",
+				"every class has a member",
+				"a member of a class is a tree whose class it is")
+			t, member := b.UnpackAs[germTree](GroupPremises(class, classes[1].At(σ)), "t")
+			rep := b.Conjuncts(
+				GroupPremises(class, member, classes[2].At(σ, t)),
+				"t is a tree",
+				"σ is the class of t")
+			viaφ := b.Conjuncts(
+				GroupPremises(
+					coverage,
+					points,
+					presheaf,
+					presheafK,
+					sheafMap,
+					obj,
+					At(GodementCoefficientTermAt, R, C, X, P, a, F, res, K, resK, φ, J, n, U)),
+				"φ is linear on the classes of degree n",
+				"and sends a class to the class of the image of any of its trees")
+			viaφ1 := b.Conjuncts(
+				GroupPremises(
+					coverage,
+					points,
+					presheaf,
+					presheafK,
+					sheafMap1,
+					obj,
+					At(GodementCoefficientTermAt, R, C, X, P, a, F, res, K, resK, φ1, J, n, U)),
+				"φ' is linear on the classes of degree n",
+				"and sends a class to the class of the image of any of its trees")
+			imageφ := b.Have(
+				"φ sends σ to the class of the image of t",
+				"«onTerm»(φ, σ) = «classK»(«image»(φ, t))",
+				By(class, member, viaφ[1].At(σ, t)))
+			imageφ1 := b.Have(
+				"and so does φ', with its own image",
+				"«onTerm»(φ', σ) = «classK»(«image»(φ', t))",
+				By(class, member, viaφ1[1].At(σ, t)))
+			levels := b.Conjuncts(
+				GroupPremises(
+					coverage, points, presheafK, At(godement_terms.GodementLevels, R, C, J, X, P, a, K, resK, n)),
+				"the term of degree n is a sheaf",
+				"restriction pulls trees back",
+				"a combination of trees is the combination of their classes")
+			ring := site.ModulePresheafRing.Read(presheafK)
+			imageφT := b.TermAs[Fun[liftPath, Prod[A, Prod[Z, E]]]]("«image»(φ, t)")
+			imageφ1T := b.TermAs[Fun[liftPath, Prod[A, Prod[Z, E]]]]("«image»(φ', t)")
+			combination := b.Have(
+				"the image under φ' is one times the image under φ plus zero times it",
+				"«classK»(«image»(φ', t)) = "+
+					"godement_module(R, C, X, P, a, K, resK, n, U).add( "+
+					"    godement_module(R, C, X, P, a, K, resK, n, U).smul(R.one, «classK»(«image»(φ, t))), "+
+					"    godement_module(R, C, X, P, a, K, resK, n, U).smul(R.zero, «classK»(«image»(φ, t))))",
+				By(
+					levels[2].At(U, b.TermAs[B]("R.one"), b.TermAs[B]("R.zero"), imageφT, imageφT, imageφ1T),
+					obj,
+					comm_ring.OneIn.Read(ring),
+					comm_ring.ZeroIn.Read(ring),
+					rep[0],
+					At(GodementCoefficientTree, R, C, X, P, F, res, K, resK, φ, n, U, t),
+					At(GodementCoefficientTree, R, C, X, P, F, res, K, resK, φ1, n, U, t),
+					sheafMap,
+					sheafMap1,
+					At(imageTree, R, C, J, X, P, a, F, res, K, resK, φ, φ1, n, U, t),
+					points,
+					presheafK,
+					agree))
+			mod := b.Have(
+				"the term of K over U is a module",
+				"module_on(R, godement_module(R, C, X, P, a, K, resK, n, U))",
+				By(obj, site.ModulePresheafModule.Read(site.ModuleSheafPresheaf.Read(levels[0])).AsFact().At(U)))
+			inTerm := b.Have(
+				"φ sends σ to a class of degree n",
+				"«onTerm»(φ, σ) ∈ godement_module(R, C, X, P, a, K, resK, n, U).carrier",
+				By(class, module_homomorphism.HomIn.Read(viaφ[0]).AsFact().At(σ)))
+			image := b.TermAs[Set[Fun[liftPath, Prod[A, Prod[Z, E]]]]]("«onTerm»(φ, σ)")
+			term := b.TermAs[ModuleOps[B, Set[Fun[liftPath, Prod[A, Prod[Z, E]]]]]](
+				"godement_module(R, C, X, P, a, K, resK, n, U)")
+			combined := b.Have(
+				"so φ' sends σ to one times its image under φ plus zero times it",
+				"«onTerm»(φ', σ) = "+
+					"godement_module(R, C, X, P, a, K, resK, n, U).add( "+
+					"    godement_module(R, C, X, P, a, K, resK, n, U).smul(R.one, «onTerm»(φ, σ)), "+
+					"    godement_module(R, C, X, P, a, K, resK, n, U).smul(R.zero, «onTerm»(φ, σ)))",
+				By(imageφ, imageφ1, combination))
+			once := b.Have(
+				"one times the image is the image",
+				"godement_module(R, C, X, P, a, K, resK, n, U).smul(R.one, «onTerm»(φ, σ)) = «onTerm»(φ, σ)",
+				By(inTerm, module.SmulOne.Read(mod).AsFact().At(image)))
+			never := b.Have(
+				"zero times it is zero",
+				"godement_module(R, C, X, P, a, K, resK, n, U).smul(R.zero, «onTerm»(φ, σ)) = "+
+					"godement_module(R, C, X, P, a, K, resK, n, U).zero",
+				By(inTerm, module.ZeroSmul.Read(mod).AsFact().At(image)))
+			plusZero := b.Have(
+				"and adding zero changes nothing",
+				"godement_module(R, C, X, P, a, K, resK, n, U).add(«onTerm»(φ, σ), "+
+					"    godement_module(R, C, X, P, a, K, resK, n, U).zero) = "+
+					"«onTerm»(φ, σ)",
+				By(
+					inTerm,
+					module_record.ModuleAdditiveGroupFields.At(term),
+					group.RightIdentityOn.Read(module.AddGroupOn.Read(mod)).AsFact().At(image)))
+			b.Show(
+				"so the two maps agree on σ",
+				By(Normalized, combined, once, never, plusZero))
+		})
+
+		return ctx.Theorem(headline, func(
+			b *Argument,
+			R *Expr[module_record.RingOps[B]],
+			C *Expr[CategoryOps[A, M]],
+			J *Arrow2[A, Set[M], Bool],
+			X *Expr[Set[I]],
+			P *Expr[Fun3[I, A, Z, Bool]],
+			a *Expr[Fun3[I, M, Z, Z]],
+			F *Arrow[A, ModuleOps[B, D]],
+			res *Arrow2[M, D, D],
+			K *Arrow[A, ModuleOps[B, E]],
+			resK *Arrow2[M, E, E],
+			φ, φ1 *Arrow2[A, D, E],
+			U *Expr[A],
+			n *Expr[Nat],
+			γ *Expr[cochainTreeFamily],
+			coverage, points, presheaf, presheafK, sheafMap, sheafMap1, agree, obj, cochain Fact,
+		) {
+			support := b.Conjuncts(
+				b.Have(
+					"γ carries a class in degree n and is zero in every other degree",
+					"γ(n) ∈ godement_module(R, C, X, P, a, F, res, n, U).carrier ∧ "+
+						"(∀m:num. m ≠ n ⇒ γ(m) = godement_module(R, C, X, P, a, F, res, m, U).zero)",
+					By(cochain, At(godement_complex.GodementCochainCoordinates, R, C, X, P, a, F, res, U, n, γ))),
+				"γ carries a class in degree n",
+				"and is zero in every other degree")
+			levels := b.Have(
+				"every term of F over U is a module",
+				"∀m:num. module_on(R, godement_module(R, C, X, P, a, F, res, m, U))",
+				Derive(func(c *Argument) {
+					m := c.FixAs[Nat]("m")
+					sheaves := c.Conjuncts(
+						GroupPremises(
+							coverage, points, presheaf, At(godement_terms.GodementLevels, R, C, J, X, P, a, F, res, m)),
+						"the term of degree m is a sheaf",
+						"restriction pulls trees back",
+						"a combination of trees is the combination of their classes")
+					c.Show(
+						"a sheaf of modules has modules of sections",
+						By(obj, site.ModulePresheafModule.Read(site.ModuleSheafPresheaf.Read(sheaves[0])).AsFact().At(U)))
+				}))
+			b.Show(
+				"degree by degree, the two maps agree on the class of γ there",
+				Funext(),
+				Derive(func(c *Argument) {
+					m := c.FixAs[Nat]("m")
+					component := c.Have(
+						"the class of γ in degree m is a class",
+						"γ(m) ∈ godement_module(R, C, X, P, a, F, res, m, U).carrier",
+						Derive(func(d *Argument) {
+							d.Cases(d.Term("m = n"))
+							d.When(
+								"in degree n it is the class γ carries",
+								func(e *Argument, same Fact) {
+									e.Show(
+										"γ(n) is a class",
+										By(Normalized, same, support[0]))
+								})
+							d.Otherwise(
+								"elsewhere it is zero",
+								func(e *Argument, other Fact) {
+									mod := e.Have(
+										"the term of degree m is a module",
+										"module_on(R, godement_module(R, C, X, P, a, F, res, m, U))",
+										By(levels.At(m)))
+									zeroAt := e.Have(
+										"γ is zero in degree m",
+										"γ(m) = godement_module(R, C, X, P, a, F, res, m, U).zero",
+										By(other, support[1].At(m)))
+									term := e.TermAs[ModuleOps[B, treeClass]]("godement_module(R, C, X, P, a, F, res, m, U)")
+									e.Show(
+										"zero is a class",
+										By(
+											zeroAt,
+											group.OneIn.Read(module.AddGroupOn.Read(mod)),
+											module_record.ModuleAdditiveGroupFields.At(term)))
+								})
+						}))
+					term := c.TermAs[treeClass]("γ(m)")
+					c.Show(
+						"each map reads γ in degree m through its class",
+						By(
+							At(GodementCoefficientRead, R, C, X, P, a, F, res, K, resK, φ, U, γ, m),
+							At(GodementCoefficientRead, R, C, X, P, a, F, res, K, resK, φ1, U, γ, m),
+							component,
+							coverage,
+							points,
+							presheaf,
+							presheafK,
+							sheafMap,
+							sheafMap1,
+							agree,
+							obj,
+							At(imageClass, R, C, J, X, P, a, F, res, K, resK, φ, φ1, m, U, term)))
+				}))
+		})
 	}),
 })}
 

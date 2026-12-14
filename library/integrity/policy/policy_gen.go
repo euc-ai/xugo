@@ -8,14 +8,14 @@ import (
 )
 
 var policies = map[core.PropKey]proof.Policy{
+	// vec_smooth.TimeLineNewtonLeibniz
+	"prop_10171a391b4588b2": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// etale_algebra.StandardEtaleExamples
 	"prop_1029a054b3465508": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// lp_quotient.LpMeasurableRepresentative
 	"prop_102ad029ecbd4fb7": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// quotient_ring.CosetEqIff
 	"prop_102e313657fc1788": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
-	// curve_tate_module.PrimaryFixedClassTower
-	"prop_102eba807373f60b": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// lebesgue_measure.OuterMeasureSingleton
 	"prop_1031d535a8bdccc0": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// projective_curve.VariablePowersGenerate
@@ -48,6 +48,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_1121c0c84209d8cc": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// hilbert_space.InnerProductNorm
 	"prop_1135bb003995f661": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// euclidean_simplex.AffineCoordinatesPrepend
+	"prop_11440d37249204a1": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// dirichlet_series.DirichletSeriesDifferenceBound
 	"prop_116c39572f617289": {Used: []string{"arith:modulus", "arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
 	// linear_independence.SpanInsertKernel
@@ -60,6 +62,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_1188997bda597be6": {Used: []string{"arith:int", "arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// complex_series.ComparisonBound
 	"prop_118a55ef215b5087": {Used: []string{"arith:modulus", "arith:nat", "arith:real"}, Denied: []string(nil)},
+	// smooth_manifold.PartitionOfUnity
+	"prop_11916fc3761dead7": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// carrier.ConcatInjectivity
 	"prop_119851eca8c419f1": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// polynomial_evaluation.ProductDerivativeAtRoot
@@ -72,6 +76,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_11dcbb494854de": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// nat_multiplicity.MultiplicityPrimePower
 	"prop_11fb6b1028ae09be": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// vec_form.ColumnDeletionsCommute
+	"prop_11fbe7100f3f690e": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// godement_trees.GodementPullPrepended
 	"prop_120897fab2d86e43": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// caratheodory.DisjointAdditive
@@ -84,6 +90,10 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_12571aab6c3d24c0": {Used: []string{"arith:modulus", "arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
 	// subring_localization.SubfieldLocalization
 	"prop_1264d97a0bc4d561": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
+	// vec_form.FormPartialDerivative
+	"prop_12672617980d477a": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// twist_quotient_bound.InvariantChartCountAgrees
+	"prop_126cf2e1cedbeb8c": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// abelian_torsion.CyclicIsomorphicResidues
 	"prop_126fbc394499aa49": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// simplicial_set.VertexDegeneracyFaces
@@ -92,6 +102,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_12a9504292aa3776": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// vec_critical_point.OrderedPartialFlatImageNull
 	"prop_12b99f3287f53c8": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// form_homotopy.PoincareLemma
+	"prop_12cf6643602f0b2f": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// complex_topology.RectangleOpenConvex
 	"prop_12d7e455f705b91f": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// polynomial_evaluation.EvalRescaled
@@ -102,6 +114,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_1300d1d85ddf9d17": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// carrier.SnocDecomposition
 	"prop_13054c546232aca6": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// cochain_complex.SupportedCofaces
+	"prop_1309320086eb4d7a": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// vec_derivative.VecDerivativeContinuous
 	"prop_130e1f6c261c1cc5": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// list.RepeatedConcatenation
@@ -200,8 +214,6 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_152fade787fe75bb": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// real_pow.OfNumPow
 	"prop_1531fac503ecd58a": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
-	// cohomology_long_exact.FirstCohomologyOfAcyclicMiddle
-	"prop_1545b6e6edc812e4": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// real_sgn_abs.SgnMul
 	"prop_1554d77779930500": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
 	// etale_algebra.StandardEtaleChartRegular
@@ -286,6 +298,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_174b933bdeb4e5fe": {Used: []string{"arith:nat", "arith:real"}, Denied: []string{"arith:modulus", "arith:structure-instances"}},
 	// real_field.RealFieldRing
 	"prop_176368e8d5ac3adf": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
+	// singular_sheaf.SmoothContractibleCochains
+	"prop_176ace542207d65a": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// int_div_rem.DividesIffQuotientExact
 	"prop_17704d80ad718aa6": {Used: []string(nil), Denied: []string{"arith:int"}},
 	// complex_abs.AbsLeParts
@@ -312,6 +326,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_1800b851c05a3269": {Used: []string{"arith:modulus", "arith:nat", "arith:real"}, Denied: []string(nil)},
 	// projective_affine_piece.AffinePieceFractionField
 	"prop_18069186938d6244": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
+	// simplex_integral.EuclideanSimplexStokes
+	"prop_180d475841754d45": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// etale_algebra.CompositeTower
 	"prop_18159cb22ca699c2": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// quasi_category.ThreeHornFillTwo
@@ -376,6 +392,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_198f73091b127a4b": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// partial_derivative.PolynomialPartialSupportFinite
 	"prop_1996b63dac4c7a5a": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// vec_smooth.PartialDerivativeProduct
+	"prop_19b6e0d1f6a9e32": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// module_dimension.FieldResiduesColength
 	"prop_19c64f72a7631bd6": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// cech_complex.OverlapImageDelete
@@ -386,6 +404,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_19f3a6986f2c56e": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// real_trigonometry.SinNeg
 	"prop_1a13e6cfe6de915e": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// simplex_integral.PrependSum
+	"prop_1a2a060b76fd5f52": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// simplicial_homotopy.RowFaceIterateTopVerticalFace
 	"prop_1a4081fe81a4f414": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// cech_complex.CechCofaceCochain
@@ -432,8 +452,12 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_1b2f93ff21840672": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// fractional_ideal.BasisOneAndElement
 	"prop_1b30505c4dc3a4af": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
+	// euclidean_topology.BlockHomeomorphism
+	"prop_1b451e331aeed193": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// eudoxus_slope.Cauchy
 	"prop_1b6a2684d1212aef": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
+	// smooth_manifold.ConvexOpenSmoothlyContractible
+	"prop_1b6e49f1907a0f74": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// real_order_ring.NotEqualOfLessThan
 	"prop_1b6f40fd2b429f17": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
 	// residue.InversePowerHolomorphic
@@ -482,10 +506,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_1c56b896a8e4713a": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// polynomial_evaluation.EvalAtZero
 	"prop_1c90b5b8010db92e": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
-	// curve_degree.TorsionInPicZero
-	"prop_1c96fdfd5228b99f": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
-	// closed_point.PrincipalIdealInvertible
-	"prop_1cc5d46d9896795d": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
+	// good_cover.ChordMinimizerLocalized
+	"prop_1ccdc695577861af": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// projective_affine_piece.AffinePieceQuotientsFinite
 	"prop_1cd09368a68deccb": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// affine_subdivision.IteratedSubdivisionDistance
@@ -542,20 +564,30 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_1e2157e2d265f20": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// eudoxus_slope.NaddEqEquivalence
 	"prop_1e302afd4c29e5e4": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
+	// plane_model.ScaledMonicEquation
+	"prop_1e3e0c40c28bb3d1": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// real_trigonometry.CosSubHalfPi
 	"prop_1e4faea14a465d8e": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// de_rham_sheaf.FormPartitionOperators
+	"prop_1e5278b83f1ca409": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// site.ScalingSheafMap
 	"prop_1e5bd5c3cf95f544": {Used: []string{"arith:nat", "chase"}, Denied: []string(nil)},
 	// int_ring.LessEqTrans
 	"prop_1e5ed4b68901b541": {Used: []string{"arith:nat"}, Denied: []string{"arith:int"}},
+	// singular_sheaf.LocalQuotientGlue
+	"prop_1e61aa8102c01167": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// smooth_curve_riemann_roch.DegreeZeroClassGroupFinite
 	"prop_1e66afb267fb2ab": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
+	// vec_form.MinorDeterminantAlternating
+	"prop_1e88ad65bf26a0dd": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// real_derivative.DerivativeMul
 	"prop_1e9b03a784efca9f": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// group_cohomology.GroupTupleTwo
 	"prop_1e9ed2f28f25fb9a": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// lindeberg_bound.conditionalVarianceExcess
 	"prop_1eaccc663b40cd9c": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// sheaf_cech_comparison.cartanRowOnto
+	"prop_1eb3c5741f5cb9c": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// metric_space.DistNonneg
 	"prop_1eb669c0c6c62820": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// field.DivMulInvOn
@@ -570,6 +602,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_1f10c7f1581ad00c": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// cech_complex.OverlapImageByEntries
 	"prop_1f115258454cb894": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// simplex_integral.FlipInvariance
+	"prop_1f34c2e906074662": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// real_topology.SupCompactAttained
 	"prop_1f506930b93e0a90": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// quotient_group.SetMulDef
@@ -616,6 +650,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_20df85c35d683c95": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
 	// cohomology_long_exact.CoconnectingHomCoset
 	"prop_20e009e8600cb31f": {Used: []string{"arith:nat", "chase"}, Denied: []string(nil)},
+	// real_integral.IntegralOverPoint
+	"prop_210290693f46c2d7": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// constant_field_extension.ConstantChartSubring
 	"prop_210b73379141f578": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// ring.FrobeniusCommuting
@@ -652,6 +688,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_21c8e29e62cb71b5": {Used: []string(nil), Denied: []string{"arith:int"}},
 	// simplicial_module.AlexanderWhitneyChainMap
 	"prop_21e41484003fa4f5": {Used: []string{"arith:nat", "chase"}, Denied: []string(nil)},
+	// good_cover.SmoothContractibleConnected
+	"prop_21e8f577f5deea66": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// smooth_curve.OverlapPrimeMaximal
 	"prop_21ec21345b66f8c7": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// cauchy_integral.TriangleCornerApart
@@ -684,6 +722,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_22a76f4341e6a7e2": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// polynomial_roots.MonicVanishingUnique
 	"prop_22a93171707b4fb6": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
+	// vec_form.AlternatingVanishing
+	"prop_22adcfc00eeaea70": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// real_trigonometry.SinAbsLessEqOne
 	"prop_22ae1f7091cfee3": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// real_trigonometry.CosZero
@@ -694,6 +734,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_22c1d0c03fc8467c": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// eudoxus_slope.MulSym
 	"prop_22c7cb287fdb0816": {Used: []string{"arith:nat"}, Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
+	// cohomology_long_exact.PositiveCohomologyComparisonInduction
+	"prop_22dd2314340f85cd": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// comm_monoid.PowIn
 	"prop_22e6e9718a5354ff": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure", "arith:structure-instances", "chase"}},
 	// real_series.AlternatingBound
@@ -740,6 +782,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_23a173bc3f5ac908": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// pairs.Fst
 	"prop_23b5f55b31cff19b": {Used: []string(nil), Denied: []string{"arith:int", "arith:modulus", "arith:nat", "arith:real", "arith:structure", "arith:structure-instances", "chase"}},
+	// good_cover.ChartPartitionPositiveWeight
+	"prop_23bdbc790a513a50": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// int_lattice.TriangularIndexProduct
 	"prop_23c9b47a90c710a0": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
 	// ordered_field.ConsecutiveIncreasing
@@ -806,10 +850,16 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_25241fc7f6b2ef03": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
 	// tauberian.NewmanTauberian
 	"prop_2540737efab12cf4": {Used: []string{"arith:modulus", "arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
+	// smooth_singular.PrismSimplicialHomotopy
+	"prop_2545cf964bfd3a3f": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// lebesgue_measure.FiniteCoverLength
 	"prop_254c810060b0ee6": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// differential_form.FormModule
+	"prop_255089caa4963f75": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// module.ZeroSmul
 	"prop_255790849ed6e4f6": {Used: []string(nil), Denied: []string{"chase"}},
+	// euclidean_simplex.CodegeneracySumBelow
+	"prop_2559e35fcd4c07a9": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// nonneg_real.LeftDistrib
 	"prop_2568ec6910328251": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
 	// group_action.RotationAction
@@ -860,6 +910,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_261914d6b47fd6ba": {Used: []string{"arith:modulus", "arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
 	// real_integral.FinePartitionMono
 	"prop_261d31c107dd9b4c": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// smooth_singular.SimplexFaceIntegral
+	"prop_26266e38a2d11b33": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// polynomial_algebra_evaluation.MonomialEvalPow
 	"prop_263856508d56491a": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// regular_point.PoleSpacesNested
@@ -886,12 +938,16 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_26ceedada1b97c8e": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// nat_order.SucLessEqIffLessThan
 	"prop_26fd703995f49712": {Used: []string(nil), Denied: []string{"arith:int", "arith:modulus", "arith:nat", "arith:real", "arith:structure", "arith:structure-instances", "chase"}},
+	// cohomology_long_exact.CohomologyTowerIdentity
+	"prop_27029bd8a0af9728": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// field.InvRightUnique
 	"prop_270e9c32da098101": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
 	// eudoxus_slope.AddSym
 	"prop_270fe4f3a161582a": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
 	// dirichlet_series.ConvolutionTwist
 	"prop_271bcfa4cf0c16f3": {Used: []string{"arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
+	// simplex_integral.CoordinateDivergence
+	"prop_27320448d504211": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// real_function_limits.LimitAtPosInfinityImpSequential
 	"prop_273e78a046ef7f8e": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// simplicial_set.FaceSpineBelow
@@ -908,14 +964,10 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_279794fb65f02a4c": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// fractional_ideal.FractionalInverseOfUnit
 	"prop_27a01c76315468b7": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
-	// twist_quotient_bound.InvariantPointsOverBase
-	"prop_27c8fd4e0703be26": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// cyclic_group.OrderDividesIff
 	"prop_27d7e0680bbd9a34": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// polynomial.DegreeZeroConstant
 	"prop_27e4ed764c01ca7d": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
-	// twist_quotient_bound.QuotientTwoSidedCoarseBound
-	"prop_27f3fc9f86da3f6": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// projective_line_duality.LineCanonicalCheck
 	"prop_27f475148a82ef4": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
 	// field.DivOne
@@ -960,7 +1012,7 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_28e31123679b873": {Used: []string{"chase"}, Denied: []string(nil)},
 	// measurable_function.RealMeasurableSup
 	"prop_28e534d4f3e27e6f": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
-	// euclidean_simplex.cofaceVec
+	// euclidean_simplex.CofaceVec
 	"prop_28e7d9977c90cecd": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// simplicial_module.MooreSubcomplex
 	"prop_290270218b71d225": {Used: []string{"arith:nat"}, Denied: []string(nil)},
@@ -1000,6 +1052,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_2a473bc51c12c3b": {Used: []string{"arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
 	// real_topology.RationalIntervalInside
 	"prop_2a5c8c213fb838ed": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// simplex_integral.IntegrateOut
+	"prop_2a64ba0ed68a806d": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// datatype_universe.injectPairDef
 	"prop_2a77119440fcd61a": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure", "arith:structure-instances", "chase"}},
 	// field_etale_cohomology.FieldUnitsFirstVanishing
@@ -1046,6 +1100,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_2b81a71ec2ed921a": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// cech_refinement.refinementEdgeRead
 	"prop_2b8eb56ca8eb0547": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// euclidean_simplex.AffineCoordinatesSmooth
+	"prop_2b9f741fbc1c3277": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// kuhn.KuhnGridExtend
 	"prop_2ba77eea97f46637": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// real_valued.Urysohn
@@ -1090,8 +1146,6 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_2d1d4c550331a292": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// ring_formula_combinators.QuantifiedPolynomialRows
 	"prop_2d253353cdcfd4cd": {Used: []string{"arith:int", "arith:nat", "arith:structure"}, Denied: []string(nil)},
-	// sheaf_cohomology_transport.godementAutomorphismTransportIdentity
-	"prop_2d31e0b0e4c2b608": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// path_integral.CircleIntegralPrimitive
 	"prop_2d40ebcd944e5dbf": {Used: []string{"arith:modulus", "arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
 	// residue.RoucheCircle
@@ -1116,12 +1170,16 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_2dcb7c1316b17ffd": {Used: []string{"arith:modulus", "arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
 	// curve_degree.SectionDegreeNonneg
 	"prop_2de4a7783224e958": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
-	// closed_point.QuadraticFibreIdealInvertible
-	"prop_2de7065962fba886": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
+	// acyclic_resolution.AcyclicResolutionComparison
+	"prop_2deca8aea352d7a7": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// nat_div_mod.ModMod
 	"prop_2dfeafceb97a6c9d": {Used: []string(nil), Denied: []string{"arith:int", "arith:modulus", "arith:nat", "arith:real", "arith:structure-instances"}},
+	// vec_smooth.LinearSmoothMap
+	"prop_2dff3a129ae7dd7": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// int_ring.MulRightIdentity
 	"prop_2e01ce69795cdc9d": {Used: []string{"arith:nat"}, Denied: []string{"arith:int"}},
+	// singular_sheaf.ConstantSimplices
+	"prop_2e03007e302fb122": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// comm_ring.SubAddNegOn
 	"prop_2e344404a7936063": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure", "arith:structure-instances", "chase"}},
 	// real_inverse_trigonometry.LeibnizRemainderBound
@@ -1140,6 +1198,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_2e7afdf1eaf25293": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure", "arith:structure-instances", "chase"}},
 	// list.CommMonoidFoldConsRepeatAppend
 	"prop_2e9971a7801c06c9": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// smooth_manifold.FunctionTelescopingProduct
+	"prop_2e9b2756b87ba5ba": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// affine_subdivision.SubdivisionRealizationIn
 	"prop_2ea833cbdf40f73d": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// homotopy_group.BaseSphere
@@ -1172,6 +1232,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_2f5e9dd95597a592": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
 	// real_sequences.ClusterPointSubsequence
 	"prop_2f6a6429846b6a8c": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// site_kummer_cohomology.SiteKummerCohomology
+	"prop_2f76f360ad29f3ab": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// quasi_category.LeftSpecialHornFill
 	"prop_2f7fb3e17fa9c8ec": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// dirichlet_series.BoundedSumsConverge
@@ -1190,6 +1252,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_30420eaaaea2b75f": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// algebraic_element.MemberAlgebraic
 	"prop_3050f0b1b4d9ac4d": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
+	// vec_form.ExteriorDerivativeForm
+	"prop_3053fcf25286031d": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// homogeneous_polynomial.FormIdealPrimeCriterion
 	"prop_3066b17f94c719bc": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// comm_monoid.PowInverseOn
@@ -1206,8 +1270,6 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_30cf4db474b7ab13": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// scalar_extension.ScalarExtensionMapZero
 	"prop_30deabce3390c573": {Used: []string{"chase"}, Denied: []string(nil)},
-	// plane_model.PlaneChartsMeet
-	"prop_30e2d32c54a51396": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// complete_metric.CompactImpSequential
 	"prop_30e4e800be027ac9": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// nat_order.PowBaseMonotone
@@ -1226,6 +1288,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_314533257073b490": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// curve_etale_basis.SeparableExtensionHasChart
 	"prop_3151b19aed1e3939": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
+	// cohomology_long_exact.CoconnectingTowerIsomorphism
+	"prop_315fe49f1c36af80": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// real_rpow.RpowLessEqBase
 	"prop_316bcb67781150e1": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// finite_field.FiniteSubfieldAtLeastTwo
@@ -1296,8 +1360,12 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_32e1c1bbbbcebd89": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// vec_integral.InnerIntegralContinuous
 	"prop_32e20e5eab5f6712": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
-	// euclidean_simplex.cofaceSum
+	// euclidean_simplex.CofaceSum
 	"prop_32f8544f40182290": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// plane_model.IntegralPlaneModelExists
+	"prop_32fb44f3286a8913": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// good_cover.PackedGradientJacobianKernel
+	"prop_32ffee78d962d3bb": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// group.SubgroupOne
 	"prop_33023ead34c7835b": {Used: []string(nil), Denied: []string{"chase"}},
 	// placed_networks.levelChoice
@@ -1322,6 +1390,10 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_337d690a61879bbb": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// peano.isNumZero
 	"prop_3382580e638ad86c": {Used: []string(nil), Denied: []string{"arith:int", "arith:modulus", "arith:nat", "arith:real", "arith:structure", "arith:structure-instances", "chase"}},
+	// singular_local_cochain.LocallyZeroAcyclic
+	"prop_33876d38eacb80ab": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// twist_quotient_bound.QuotientTwoSidedCoarseBound
+	"prop_338fff7754704d37": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// nerve.NerveDegeneracyIn
 	"prop_33a1ca79a3bbdd56": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// regular_point.PolePowerBudget
@@ -1352,6 +1424,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_346dcaf301d693bf": {Used: []string{"arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
 	// real_trigonometry.SinDerivative
 	"prop_347943bd84fad93d": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// singular_sheaf.SimplicialConeAcyclic
+	"prop_347bbd5801e6f90c": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// ring_formula_combinators.DefinableGuardedConjunction
 	"prop_3483c021d9dbb56e": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// real_integral.PartitionOverlapSum
@@ -1404,8 +1478,6 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_35daa0f2faefed80": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// path_integral.RightArcPath
 	"prop_35de4a65e3aac6fe": {Used: []string{"arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
-	// rational_point_bound.PlaneModelChartBound
-	"prop_35e29eee013e36dd": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// nat_monus.DistLeftMul
 	"prop_35ee50756042d5d4": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
 	// quadratic_reciprocity.JacobiMinusOne
@@ -1424,18 +1496,20 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_369c533068ae6fae": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// extended_nonneg_real.AddEqZero
 	"prop_36a737b69ebffa48": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// simplex_integral.SimplexAlternatingDivergence
+	"prop_36a942584e9d3a6c": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// polynomial_division.MonicDivisionUnique
 	"prop_36b539182d4631cb": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// module_record.ModZeroDef
 	"prop_36c321bf878dd47c": {Used: []string(nil), Denied: []string{"chase"}},
 	// matrix_norm.CompactPositiveQuadraticBounds
 	"prop_36c493edbe02c990": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// open_site.FineSheafAcyclic
+	"prop_36c759b90f0bc2f": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// lattice_pair_sequence.ConnectingOfCosets
 	"prop_36cba435aabbb180": {Used: []string{"chase"}, Denied: []string(nil)},
 	// totient.GcdClassCount
 	"prop_36e392fcf58b15e6": {Used: []string{"arith:nat"}, Denied: []string(nil)},
-	// closed_point.WeierstrassCubicPolynomial
-	"prop_36ec4d1bf9371a56": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// real_sequences.TailSupConvergesToLimsup
 	"prop_37411b4f9f162214": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// real_int.OfNumBridge
@@ -1564,8 +1638,6 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_3a54808e7b20a37c": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure", "arith:structure-instances", "chase"}},
 	// roots_of_unity.PowIdentityIffPrimeDivides
 	"prop_3a7a20c8b54db26a": {Used: []string{"arith:nat"}, Denied: []string(nil)},
-	// finite_spectrum.ReciprocalReverseRoot
-	"prop_3a7a8661c50c74d5": {Used: []string{"arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
 	// int_ring.NegNeg
 	"prop_3a7a9f8c8abdc379": {Used: []string{"arith:nat"}, Denied: []string{"arith:int"}},
 	// nonneg_real_formal_diff.LessEqTrans
@@ -1574,6 +1646,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_3a8779bd7fc20876": {Used: []string{"arith:nat", "chase"}, Denied: []string(nil)},
 	// godement_complex.GodementSecondZeroCofaceGerms
 	"prop_3a976fb9c8fec77f": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// singular_set.SingularFace
+	"prop_3aad12818e010360": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// vec_smooth.BumpFunction
 	"prop_3ab0e4fde453c003": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// standard_quotient_spaces.CollapseOnSphere
@@ -1630,6 +1704,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_3bfe0aef2e766df1": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// adic_integers.henselStep
 	"prop_3c03fd16f64beb65": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
+	// twist_quotient_bound.CoarseBoundAfterAdmissibleBaseChange
+	"prop_3c049f5959ff5e27": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// polynomial_encoding.ParameterCoefficientFamily
 	"prop_3c0a0e177a1f6963": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// real_exp_log.ExpProductTerm
@@ -1662,6 +1738,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_3c77b6e48b1e4f9e": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// sheaf_cohomology_transport.godementFirstComparisonTransport
 	"prop_3c77ff56dfe71ebd": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// vec_form.ExteriorDerivativeLinear
+	"prop_3ca997452f9fc62c": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// nat_multiplicity.Legendre
 	"prop_3cad985cfcd7081e": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// module_homomorphism.HomScalarMultiple
@@ -1680,6 +1758,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_3ccae2515b422cc3": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// placement_convexity.splitTree
 	"prop_3cda1854ff807296": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// simplex_integral.FirstCoordinateIntegral
+	"prop_3ce728e00799a57e": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// int_ring.LessThanSplit
 	"prop_3cf93b862bbd6ef4": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// regular_point.DedekindPairChartData
@@ -1726,8 +1806,6 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_3de15a3f7911bd26": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
 	// ring.MulIn
 	"prop_3dec0ae18e7d84e1": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure", "arith:structure-instances", "chase"}},
-	// twisted_count.GoodFibreTwistCountOverBase
-	"prop_3df5943eea1a5081": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// parametric_sign_table.DerivativeRemainderStep
 	"prop_3e0667e7fbca4f1e": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// symmetric_group.PermutationParityProduct
@@ -1756,6 +1834,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_3e91d759382b70d8": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// nat_order.DoublyExponentialOvertakes
 	"prop_3ea1eddee04a33b7": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// smooth_manifold.FunctionReciprocal
+	"prop_3ec15331b10ef40b": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// group_character.CyclicCharacter
 	"prop_3ec1689ec7453bcb": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// polynomial_sign_table.OpenCellConvex
@@ -1778,12 +1858,14 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_3f0b338f1ae3481a": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// module.AddGroupOn
 	"prop_3f0cab1d675b8867": {Used: []string(nil), Denied: []string{"chase"}},
+	// simplex_integral.AdjacentSwapOut
+	"prop_3f0efb2a0e87bd0d": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// polynomial_encoding.UnivariateCodeSupport
 	"prop_3f15d3fb2b1fe890": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// nonneg_real_formal_diff.TrealInvDef
 	"prop_3f22c31f71837b1f": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
-	// closed_point.QuadraticChartContractsToPrime
-	"prop_3f2785c46e6fcbf1": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
+	// simplex_integral.SliceIntegralUniform
+	"prop_3f2c976751fc98ba": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// real_function_limits.LimitAtSqueeze
 	"prop_3f3655b0030c79c": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// comm_ring.NegIn
@@ -1802,6 +1884,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_3f94bd497cb40383": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// real_exp_log.ExpInjective
 	"prop_3f97c89c26d814b4": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// plane_model.AbsoluteEquationGenericModel
+	"prop_3fa3f4243cbbe1f": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// abelian_group.AbelianGroup
 	"prop_3fb6712154a94c08": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure", "arith:structure-instances", "chase"}},
 	// prime_distribution.PrimePowerCountLogBound
@@ -1852,16 +1936,12 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_40bb6e221821d6ab": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure", "arith:structure-instances", "chase"}},
 	// real_closed_field.HomomorphismOrderEmbedding
 	"prop_40cad6892bcaac7a": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
-	// twist_quotient_bound.InvariantChartPointsNearPower
-	"prop_40f24747355c73f5": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// real_function_limits.LimitAtNeg
 	"prop_40fe31c3b209ddb6": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// riemann_zeta.ZetaShift
 	"prop_41063353a863f794": {Used: []string{"arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
 	// field.InvIn
 	"prop_4112fd502ebace05": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure", "arith:structure-instances", "chase"}},
-	// finite_field.SquareRootsWithTwistTotalTwo
-	"prop_412fa4c7b3feff03": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// real_order_field.LessEqDivMulLeft
 	"prop_413073b46773500": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
 	// chain_complex.ComplexOpsInduction
@@ -1886,8 +1966,12 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_418b0e10a4269666": {Used: []string{"arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
 	// adic_integers.adicCoordinateInverse
 	"prop_4193e535585e2bdc": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
+	// euclidean_topology.CompactCylinderAbout
+	"prop_419fa20c9415b033": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// real_rpow.RpowExponentIntegral
 	"prop_41b93c28e4bcd2d8": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// vec_smooth.SliceHasIntegral
+	"prop_41ca49904c012b4d": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// real_taylor.TaylorLagrange
 	"prop_41f0773001618ff5": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// nat_order.RiseAfterMultiple
@@ -1934,6 +2018,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_4306be54f4b1afcd": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// nonneg_real_formal_diff.AddSym
 	"prop_43125c42ea09b613": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
+	// fixed_twist_models.FixedTwistModelUpperBound
+	"prop_433972d8fcded5d8": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// real_rpow.RpowLessExponent
 	"prop_4339bfe0313075c2": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// polynomial_evaluation.EvalSub
@@ -1956,6 +2042,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_43b14706eb2f7bab": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// int_ring.NotEqualOfLessThan
 	"prop_43b62c46ea9ddb3d": {Used: []string{"arith:nat"}, Denied: []string{"arith:int"}},
+	// smooth_singular.FunctionFormIntegral
+	"prop_43c96bfd16f58c67": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// algebraically_closed_quantifier_elimination.SingleEquationDecision
 	"prop_43ec88802148609d": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// affine_subdivision.AffineMapStandardVertices
@@ -1968,6 +2056,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_441b8450bbc2a88b": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// measure_integral.IntegralNeg
 	"prop_441bd6295daa05d2": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// de_rham_sheaf.CutOffLinear
+	"prop_441c76b02584c8f2": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// real_sequences.LimitLessEq
 	"prop_441cdac46859b7a9": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// fractional_ideal.SubringTowerSpan
@@ -1976,7 +2066,7 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_4429f593cc81b543": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// polynomial_evaluation.EvalVecThree
 	"prop_44309a92cd0c111e": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
-	// euclidean_simplex.codegeneracyVec
+	// euclidean_simplex.CodegeneracyVec
 	"prop_4435152070c72122": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// symmetric_group.PermutationAdjacentDescent
 	"prop_4435752e9cf4c1f2": {Used: []string{"arith:nat"}, Denied: []string(nil)},
@@ -2008,6 +2098,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_44bd1ce73249f50f": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
 	// vec_null.LowerDimensionalImageNull
 	"prop_44cb033a3145dda3": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// good_cover.ChordDistanceFeaturePrefix
+	"prop_44d5b1fe6a00e83d": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// measure_space.MeasureAdditive
 	"prop_44d8464fef296c8f": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// lp_quotient.LpNested
@@ -2016,6 +2108,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_44f5666609f62420": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// simplicial_set.SimplexFaceIn
 	"prop_44f908de59c5b71b": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// vec_smooth.ParameterIntegralContinuous
+	"prop_4513d70b135e1a79": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// fractional_ideal.SpanOneAndElement
 	"prop_4516577bad377228": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// real_power_series.PowerSeriesAbsoluteInside
@@ -2084,6 +2178,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_47043deddbebc17c": {Used: []string{"arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
 	// finite_field.ClosedFieldInfinite
 	"prop_471236445b7bc29e": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// smooth_manifold.SmoothProductProjections
+	"prop_4717181563b98a62": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// extended_nonneg_real.AddZero
 	"prop_471a777cf4b3567d": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// curve_zeta.ClassComplementBijection
@@ -2106,12 +2202,12 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_47f4382a6b7626a1": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// projective_form_chart.ChartInOtherAway
 	"prop_47fe840d797ce30a": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
-	// curve_zeta.ExtensionReciprocalRoots
-	"prop_47ffc7db7ea3bda9": {Used: []string{"arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
 	// algebraic_closure.NthRootInClosedField
 	"prop_4814ff65e76678b3": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// real_order_ring.LessThanCancelMulRight
 	"prop_481968041f16efd5": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
+	// smooth_singular.HomotopyPrismSmooth
+	"prop_48202495a5d0e5e0": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// real_rpow.RpowLessEqBaseNonpos
 	"prop_484287439848f196": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// finite_field.FiniteConstantsInClosure
@@ -2140,8 +2236,6 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_48a87271d6840117": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
 	// real_sequences.LimitAdd
 	"prop_48aac6ee660cc07e": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
-	// curve_etale_cohomology.CurveAdicCohomology
-	"prop_48b15f3fd3ae4fcb": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// nat_prime.PrimeDividesPrime
 	"prop_48ba741e2373536": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// nat_order.lessThanOrLessEq
@@ -2158,6 +2252,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_493ba5d00f56f1b3": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// real_sequences.LimitShift
 	"prop_4948a8e9af2ae91d": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// vec_smooth.PartialDerivativeSum
+	"prop_49619b4aeed338e2": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// laurent_polynomial.LaurentExpansionShift
 	"prop_4979380e5b74b450": {Used: []string{"arith:int", "arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// closed_divisor.IntegralPairHasDivisor
@@ -2264,8 +2360,6 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_4c1a5cd228ffd00": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// sheaf_cech_comparison.cartanKernelProjectionOnto
 	"prop_4c29be62b8d6f872": {Used: []string{"arith:nat"}, Denied: []string(nil)},
-	// twisted_count.GoodFibreTwistCountOverChart
-	"prop_4c2ca21920b08205": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// placement_convexity.toggledMin
 	"prop_4c2f267fca915266": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// invertible_fractional_ideal.InvertiblePartitionOfUnity
@@ -2298,8 +2392,12 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_4cb6e83109cede81": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// nat_arith.AddSuc
 	"prop_4cbb21c4d4b09112": {Used: []string(nil), Denied: []string{"arith:int", "arith:modulus", "arith:nat", "arith:real", "arith:structure", "arith:structure-instances", "chase"}},
+	// euclidean_simplex.AffineCoordinatesFace
+	"prop_4cbcf65782715d3c": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// nat_order.sucLessThanSucIff
 	"prop_4ccda0769b341f14": {Used: []string(nil), Denied: []string{"arith:int", "arith:modulus", "arith:nat", "arith:real", "arith:structure-instances"}},
+	// vec_form.AdjacentSwap
+	"prop_4cd403e3b63355e3": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// polynomial.DerivativeAdd
 	"prop_4cd7fbf8252e7c8d": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// normal_moments.NormalDistributionMoments
@@ -2316,6 +2414,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_4d206cf82e975ac7": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// path_integral.CircleIntegralScale
 	"prop_4d2872e699dde518": {Used: []string{"arith:modulus", "arith:nat", "arith:real"}, Denied: []string(nil)},
+	// simplex_integral.IntegrateOutStep
+	"prop_4d3886376a081872": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// hom_module.HomSetModuleOn
 	"prop_4d3d39a8ce2e33f": {Used: []string{"arith:nat", "chase"}, Denied: []string(nil)},
 	// carrier.HighBlockRoundTrip
@@ -2338,12 +2438,12 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_4db33667c943fddc": {Used: []string{"arith:nat"}, Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
 	// integral_element.ScaledRootIntegral
 	"prop_4db7256e9d998056": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
-	// sheaf_cech_comparison.cartanRowOnto
-	"prop_4dcd03f6508edd78": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// curve_etale_site.OverlapComponents
 	"prop_4ddec63b67839724": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// eudoxus_slope.inv
 	"prop_4de88c1d6b742866": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
+	// singular_sheaf.LocalClassEq
+	"prop_4df248574f93ed6a": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// lebesgue_riemann.LebesgueNonnegIntegralAffineChange
 	"prop_4df47a5a57d4a396": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// algebra_points.PointDeterminedByKernel
@@ -2382,6 +2482,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_4eef2983faafb5e1": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// real_sequences.LimitAboveIff
 	"prop_4efd27c3e46809f3": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// euclidean_simplex.PartialSumLinear
+	"prop_4f00581f3826261c": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// chain_complex.ConnectingHomCoset
 	"prop_4f0458db0f76f183": {Used: []string{"arith:nat", "chase"}, Denied: []string(nil)},
 	// finite_field.ProjectiveCount
@@ -2398,6 +2500,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_4f20d302c784daaf": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// extended_nonneg_real.AddLeCancel
 	"prop_4f2ba59af0314c78": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// plane_model.PlaneModelInAmbient
+	"prop_4f2c8991a9d6757d": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// sheaf_cech_comparison.GodementFirstCechIsomorphism
 	"prop_4f2ebb2f97862486": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// field.InvInv
@@ -2482,6 +2586,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_514a2990e164c267": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure", "arith:structure-instances", "chase"}},
 	// real_ring.OfNumSuc
 	"prop_51501ac4296bd1c5": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:structure-instances"}},
+	// thom_form.DiagonalReproducing
+	"prop_5156642158ad5b31": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// elliptic_curve.DualGeneratorsAgree
 	"prop_5156dd210a327bc8": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// real_sgn_abs.AbsTriangle
@@ -2542,8 +2648,6 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_52d900948620030d": {Used: []string{"arith:modulus", "arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
 	// real_convex.AmGm
 	"prop_52eb1615e4c241da": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
-	// curve_tate_module.KummerTateModule
-	"prop_52eb9c91c420a3a1": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// cauchy_integral.TriangleQuarter
 	"prop_52eca18a956fc4e0": {Used: []string{"arith:modulus", "arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
 	// dirichlet_series.LogBoundedAbsolutelySummable
@@ -2558,8 +2662,12 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_53333336e529c55b": {Used: []string{"arith:nat", "chase"}, Denied: []string(nil)},
 	// nonneg_real.LessEqAddRight
 	"prop_53397ac23e17b0ff": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
+	// site_kummer_cohomology.KummerFirstAdic
+	"prop_533ac993d6233432": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// curve_zeta.PairMultiplesEqIff
 	"prop_533e69e7e955e826": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
+	// real_sum.SumBelowPeelFirst
+	"prop_533f1e8dc3540629": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// kuhn.KuhnApexOppositeGreatest
 	"prop_537257a667429a3b": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// vec_integral.IntegralZero
@@ -2592,6 +2700,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_53fcfa0bd6451228": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
 	// homogeneous_polynomial.FormTimesLowPart
 	"prop_53ff9408ff606946": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// form_homotopy.HomotopyForm
+	"prop_53ffa3e100106279": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// real_exp_log.ExpSums
 	"prop_5401c5b6f4c37e4": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// field.FieldInvDef
@@ -2600,6 +2710,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_54363cb8ce74e1d5": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// complex_abs.AbsSubComm
 	"prop_543e73d38b5d5c1": {Used: []string{"arith:nat", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
+	// angular_form.RadialCutoffExists
+	"prop_544b5680f579eb73": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// projective_curve.HyperplaneSectionBound
 	"prop_544be282d3e66f42": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// equivalence.TransitiveDef
@@ -2668,6 +2780,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_5628654015b685d7": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// int_congruence.ModularInverseUnique
 	"prop_562dee4e402a4e82": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
+	// good_cover.PartitionFeatureSmooth
+	"prop_5632f70fdac154b3": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// godement_acyclic.godementContractionTower
 	"prop_5633aefcec5446c": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// homogeneous_polynomial.FormBound
@@ -2708,6 +2822,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_56f0f7cda96d4ab": {Used: []string{"arith:nat"}, Denied: []string{"arith:int"}},
 	// real_ring.CommRing
 	"prop_56f70d5221b563c8": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
+	// twist_quotient_bound.InvariantChartPointsNearPower
+	"prop_56f8911e1fca28c7": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// regular_point.SinglePointPoleFiltration
 	"prop_572ba787c17af160": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
 	// riemann_zeta.MangoldtSeriesPole
@@ -2716,8 +2832,6 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_5734d9e29a5aede5": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
 	// convex_topology.CompactConvexFixedPoint
 	"prop_573808c02b9f7e25": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
-	// fixed_twist_models.FixedTwistModelUpperBound
-	"prop_57481a1d9e76b1af": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// group_fourier.FourierUniqueness
 	"prop_5771ab5b61ee200d": {Used: []string{"arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
 	// real_power_series.LambertExpansion
@@ -2762,6 +2876,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_5866c025560084ca": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
 	// datatype_universe.NumTagInjective
 	"prop_586ca18b519dfad4": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure", "arith:structure-instances", "chase"}},
+	// good_cover.SquaredNormChordIdentity
+	"prop_588a669b210f0a5a": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// lattice_determinant.LatticeIndexEqAbsDet
 	"prop_5896e4d678f93820": {Used: []string{"arith:int", "arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// sheaf_cohomology.GodementAugmentationShortExact
@@ -2778,6 +2894,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_58e3bea9b0ce6268": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// inverse_function.ImplicitLipschitz
 	"prop_58ea3d91390e6e76": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// twisted_count.GoodFibreTwistCountOverChart
+	"prop_58fd13d68177aa0f": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// module_dimension.ImageDim
 	"prop_5941043fb6910ae5": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// curve_etale_basis.BasicOpenFirst
@@ -2824,6 +2942,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_5a62f5012d66d3eb": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// normal_distribution.StandardNormalCdfIntegral
 	"prop_5a76c49a348952fe": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// simplex_integral.IntegrateOutEverything
+	"prop_5a7cf2368d57e219": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// real_valued.ContinuousAtRealAdd
 	"prop_5a8d95a9165d3475": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// kuhn_labelling.KuhnInduction
@@ -2922,6 +3042,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_5d58568c76d3ed71": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// residue.LogDerivativeAtZero
 	"prop_5d5d67b690d7c961": {Used: []string{"arith:modulus", "arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
+	// vec_form.FormAboveDimension
+	"prop_5d9061fb368aaaad": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// real_continuous.ContinuousOnId
 	"prop_5da465863bbb477c": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// cauchy_integral.SegmentIntegralSub
@@ -2948,8 +3070,6 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_5e20ec1780ae4b7f": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// measure_space.DiscreteMeasure
 	"prop_5e22d31eafeceadc": {Used: []string{"arith:nat"}, Denied: []string(nil)},
-	// cochain_complex.ContractingHomotopyAcyclic
-	"prop_5e26c2f0a839ba96": {Used: []string{"arith:nat", "chase"}, Denied: []string(nil)},
 	// module_dimension.ProperSubmoduleDimLess
 	"prop_5e2e0c057c6a7a25": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// lefschetz.PrimeClosureLocallyFinite
@@ -2958,6 +3078,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_5e873e035e1f0513": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
 	// extended_nonneg_real.LiminfLeEventualBound
 	"prop_5e8ee084916a066b": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// good_cover.ChordInvariantContractible
+	"prop_5e8fddc5b7648ad3": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// complete_metric.TotallyBoundedImpBounded
 	"prop_5e9a352b0f1a9a3f": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// godement_complex.GodementCofaces
@@ -2968,6 +3090,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_5ead92ad3b606575": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// curve_degree.DegreeTwist
 	"prop_5eb495812fbd1135": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
+	// singular_sheaf.ConstantCocycleCoboundary
+	"prop_5eb8a96ed9bff67": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// real_continuous.MonotoneInverseContinuous
 	"prop_5ee069ce2187ca00": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// int_embed.OfNumAdd
@@ -3064,6 +3188,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_615fe6c1287b6cc1": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure", "arith:structure-instances", "chase"}},
 	// quasi_category.ThreeHornFillOne
 	"prop_616a74e125f57135": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// euclidean_simplex.SimplexPartialSum
+	"prop_617a3496036dd3a7": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// class_number.BoundedClassRepresentative
 	"prop_617a93153ed702bc": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// submodule.QuotientModuleDef
@@ -3088,6 +3214,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_61d72ebb8c12f6da": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
 	// complex_abs.PartsNonexpanding
 	"prop_61d8896b29fbdcf8": {Used: []string{"arith:modulus", "arith:nat", "arith:real"}, Denied: []string(nil)},
+	// simplex_integral.SimplexContinuousUniform
+	"prop_61da40416c257fe2": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// determinant.DeterminantScale
 	"prop_61f300a7e1ac47bb": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// module_record.ModNegDef
@@ -3152,6 +3280,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_635e607f34cfed63": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// real_topology.OpenIntervalIsInterval
 	"prop_6361c5f8cb35d566": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// acyclic_resolution.ResolutionKernelRows
+	"prop_6365596d1b520edd": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// real_sgn_abs.AbsDiv
 	"prop_636ef8ca192df01a": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
 	// num_segment.RelabelIntoSegment
@@ -3174,6 +3304,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_63c8696520cc5e86": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// complex_derivative.CauchyRiemannConverse
 	"prop_63d83cb635b66e9d": {Used: []string{"arith:modulus", "arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
+	// int_lattice.PointDifferenceDegreeZero
+	"prop_63e0dd987ed91cd3": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
 	// simplicial_module.DegeneracyAdd
 	"prop_63e3e80f2485ef67": {Used: []string{"chase"}, Denied: []string(nil)},
 	// kan_complex.HornFamilyReversed
@@ -3218,6 +3350,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_6468d83b27bd8395": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// real_inverse_trigonometry.ArctanZero
 	"prop_64696a7d8021b92e": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// smooth_singular.SmoothSingularSet
+	"prop_64742c631f11f848": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// real_series.SumsShift
 	"prop_64864d8474d725aa": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// valuation_ring.idealValuesShift
@@ -3248,10 +3382,16 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_64f1ef89f2049fbd": {Used: []string{"arith:nat"}, Denied: []string{"arith:int"}},
 	// separable_polynomial.SeparableIffDerivative
 	"prop_64fafcb400bb05fe": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
+	// tate_module.FixedPointDeterminantTateRank
+	"prop_6500cf3a67ed6bff": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// vec_smooth.SmoothInverseFunction
 	"prop_6502d9680c09cad6": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// group_cm_type.realCoefficientsDetermine
 	"prop_65049cb7ac21e82d": {Used: []string{"arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
+	// smooth_singular.HomotopyInvariance
+	"prop_651a8fa1a227c573": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// twist_quotient_bound.InvariantPointsOverBase
+	"prop_6523754cc8acf2d1": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// sigma_algebra.PiLambda
 	"prop_6529156044384597": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// field.DivRefl
@@ -3296,8 +3436,6 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_65cf3e682b8bcfb9": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
 	// ring_away.RingAwayColength
 	"prop_65dbc92ee56d321e": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
-	// curve_zeta.CurvePointCountTraceFormula
-	"prop_65ed0cf9393f3a11": {Used: []string{"arith:int", "arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
 	// functional_dual.FunctionalCoordinates
 	"prop_65f423205a1f7eaa": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// euclidean_topology.AppendTruncation
@@ -3312,8 +3450,6 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_6619506ae9515e7a": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// real_topology.ClosedOpenIntervalIsInterval
 	"prop_662c4348b9b60a99": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
-	// twisted_count.PointsOverRootsBound
-	"prop_664c3f67f1314c77": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// real_order_ring.LessThanIrrefl
 	"prop_664ca5b2ae67f106": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
 	// eudoxus_slope.mulWellDefRight
@@ -3378,22 +3514,24 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_67c8369e5e59e7df": {Used: []string{"arith:modulus", "arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
 	// measure_integral.IntegralFiniteSum
 	"prop_67e396c4e1cf3138": {Used: []string{"arith:nat"}, Denied: []string(nil)},
-	// differential_form.ExteriorDerivativeWedgeClosed
-	"prop_67f574e9e32b57a6": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// euclidean_topology.AlmostFixedCell
 	"prop_67fbdab1861c2841": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// site_kummer_cohomology.KummerZeroTransport
+	"prop_680b921b5daecbdf": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// eudoxus_slope.OfNumLessEq
 	"prop_682fbf0d6dcdba04": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
 	// real_order_ring.NotLessThan
 	"prop_6833d3c658cfb4c5": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
 	// carrier.SingleIsPrepend
 	"prop_6833f0c30b8e2ede": {Used: []string{"arith:nat"}, Denied: []string(nil)},
-	// twist_quotient_bound.CoarseBoundAfterAdmissibleBaseChange
-	"prop_6848bef7633de673": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// real_sgn_abs.AbsReverseTriangle
 	"prop_6862648c9a7fdea5": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// singular_sheaf.PartitionCochainSum
+	"prop_6895bcc0681cfb0": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// group.InvInvOn
 	"prop_689c9607b169feb": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure", "arith:structure-instances", "chase"}},
+	// good_cover.SmoothVectorChordDeviationBound
+	"prop_68ba0f81d9b72957": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// cech_complex.ZeroOverlapTuple
 	"prop_68c34727980cc712": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// segal.SpineMapIn
@@ -3410,6 +3548,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_6930e641b485888a": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
 	// polynomial_division.CoprimeDividesProduct
 	"prop_693b8cd8d3b4e1dd": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
+	// vec_form.FormModule
+	"prop_69469aa674193642": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// path_integral.CircleIntegralInverse
 	"prop_694bd32e2141a11b": {Used: []string{"arith:modulus", "arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
 	// path_integral.SegmentSplit
@@ -3436,12 +3576,12 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_69b862edc3cff3f5": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// real_integral.RiemannSumRetag
 	"prop_69ca91b2a8ce348d": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
-	// curve_etale_cohomology.EtaleCohomologyOfRootsOfUnity
-	"prop_69f0bec88d1f731c": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// real_order_ring.SumSquaresEqZero
 	"prop_69f16dfa9b576f86": {Used: []string{"arith:nat", "arith:real"}, Denied: []string{"arith:modulus", "arith:structure-instances"}},
 	// nat_parity.NotEvenAndOdd
 	"prop_69f465d5afb30973": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure", "arith:structure-instances", "chase"}},
+	// simplex_integral.MoveCoordinateContinuous
+	"prop_6a00725f44473196": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// polynomial.PolynomialOneMul
 	"prop_6a02798e0e61fd0f": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// nonneg_real.MulAssoc
@@ -3452,6 +3592,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_6a2a6dd6fe2241ba": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// kuhn.KuhnChainSqueeze
 	"prop_6a316089a31bf847": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// int_sum.IntDegreeAdditive
+	"prop_6a447a0534c3196a": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
 	// algebraic_element.AdjoinPolynomialInverse
 	"prop_6a4c672a7dc2262b": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// cauchy_integral.TriangleNest
@@ -3488,6 +3630,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_6b006a71e414400d": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// vec_integral.JoinAppend
 	"prop_6b11b9273c7c85a2": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// tate_module.CofiniteFibreDivisible
+	"prop_6b125f2fee0b58d8": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
 	// valuation_ring.idealValuesShorten
 	"prop_6b30bb22883ce4fe": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// separating_parameter.SeparatingParameterExists
@@ -3528,6 +3672,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_6c463142e687726": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// projective_form_chart.ChartsBiaffine
 	"prop_6c738b4ed41589f5": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
+	// euclidean_simplex.VertexInSimplex
+	"prop_6c7df288c76d1336": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// complex_derivative.DerivativeNeg
 	"prop_6c80f007b4ec81c8": {Used: []string{"arith:nat", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
 	// nat_prime.PowPrimeAdditive
@@ -3542,6 +3688,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_6cac574c9554d110": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
 	// complex_field.InvI
 	"prop_6cb647a58f8ade4a": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// vec_smooth.PartialDerivativeUnderIntegral
+	"prop_6ce3bfbbc201f0b9": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// hypercube.BlockAction
 	"prop_6cea6b441a1a2a7b": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// dirichlet_series.BoundedSumsHolomorphic
@@ -3558,6 +3706,10 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_6d2f0a720c45ff84": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
 	// complex_series.SumsOffset
 	"prop_6d334f8e7d25c8db": {Used: []string{"arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
+	// vec_smooth.SmoothParameterIntegral
+	"prop_6d3684cee33812f1": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// simplex_integral.ReducedSimplexIntegralSum
+	"prop_6d3c499dbe559956": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// polynomial_division.CoprimeDivisor
 	"prop_6d3e2e1335d1eac9": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// lp_space.LpFatou
@@ -3580,6 +3732,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_6d88244cda2b0731": {Used: []string{"arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
 	// path_connected.PathTrace
 	"prop_6d8ca5e7c7dd21f": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// cohomology_long_exact.DimensionShiftMultiple
+	"prop_6d8d7ba3eea4acf1": {Used: []string{"arith:nat", "chase"}, Denied: []string(nil)},
 	// functional_dual.FunctionalPairingHomomorphism
 	"prop_6d8e46c6a306de66": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// complex_log.LogParts
@@ -3604,6 +3758,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_6dfebcdd99369de2": {Used: []string(nil), Denied: []string{"arith:int"}},
 	// vec_null.NullZeroDimension
 	"prop_6e0fafb8e1f78c3d": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// singular_sheaf.ConeLastVertex
+	"prop_6e146adf88ee8626": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// int_construction.IntExact
 	"prop_6e2042c93f17cdfc": {Used: []string(nil), Denied: []string{"arith:int"}},
 	// nat_order.notEqualOfLessThan
@@ -3676,18 +3832,20 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_6fda6fd8a6e34760": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// carrier.MapTail
 	"prop_700a348d6d70bda5": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// singular_set.SingularFacePlusTwo
+	"prop_7032605d211df0e4": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// real_order_ring.lessEqLeftNeg
 	"prop_7040831f28b650f9": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
 	// int_ring.MulLeftZero
 	"prop_705f9832684537e6": {Used: []string{"arith:nat"}, Denied: []string{"arith:int"}},
 	// roots_of_unity.FiniteSubgroupCyclic
 	"prop_707050bca54863c4": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
+	// euclidean_topology.OpenBoxConvex
+	"prop_7082ad075829a8ca": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// rational_point_bound.FrobeniusTensorInjectivity
 	"prop_70858d60bafae960": {Used: []string{"arith:int", "arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// lp_space.RealMeasurableRpow
 	"prop_708ddac22bf3b9da": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
-	// twist_quotient_bound.countNearComparedCount
-	"prop_709114364c5aec70": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// rational.RationalApproximation
 	"prop_7091d42e251d0326": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// formal_series.RecurrenceDerivative
@@ -3728,8 +3886,6 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_716657675db06c2d": {Used: []string(nil), Denied: []string{"chase"}},
 	// projective_line_free_pair.FreeLinePairSplit
 	"prop_719b9f78b585713a": {Used: []string{"arith:int", "arith:nat", "arith:structure"}, Denied: []string(nil)},
-	// plane_model.PlaneCountNearChart
-	"prop_71ad3e65e5141af2": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// nat_arith.powRightSucClause
 	"prop_71b21bb7872a892e": {Used: []string(nil), Denied: []string{"arith:int", "arith:modulus", "arith:nat", "arith:real", "arith:structure", "arith:structure-instances", "chase"}},
 	// equivalence.ClassOwnOn
@@ -3740,8 +3896,6 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_71b56bb81a3cc94b": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// curve_zeta.ZetaNumeratorRationality
 	"prop_71d76acca887e4b1": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
-	// plane_model.AbsoluteEquationGenericModel
-	"prop_71dad91dccf9a833": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// rational_image.RationalEmbedding
 	"prop_71dd09e4962a529": {Used: []string{"arith:int", "arith:nat", "arith:real", "arith:structure"}, Denied: []string(nil)},
 	// complex_field.MulMonoid
@@ -3752,6 +3906,10 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_72008edf8c040a13": {Used: []string{"arith:nat", "chase"}, Denied: []string(nil)},
 	// cech_complex.FunctorOverlapTuples
 	"prop_72024b5307295cef": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// simplex_integral.ReducedSimplexIntegralAdd
+	"prop_720e2e1d29cb2146": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// vec_form.FormDeleteEqualColumns
+	"prop_721a087282387030": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// real_ring.SubAddRight
 	"prop_7226b41eeefbb778": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
 	// almost_everywhere_function.MeasurableFunctionsSub
@@ -3802,8 +3960,6 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_739359c221148894": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// weighted_divisors.WeightedCountFibre
 	"prop_73a1da42cee70c8b": {Used: []string{"arith:nat"}, Denied: []string(nil)},
-	// smooth_singular.FunctionFormIntegral
-	"prop_73b017e8dca6fb08": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// equivalence.SymmetricOn
 	"prop_73bc82dd143b6a7c": {Used: []string(nil), Denied: []string{"chase"}},
 	// nat_order.OneLessEqIffPos
@@ -3850,6 +4006,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_747f0bcf944ae610": {Used: []string(nil), Denied: []string{"arith:modulus"}},
 	// int_embed.OfNumAbs
 	"prop_748d93bceeeabcbe": {Used: []string(nil), Denied: []string{"arith:int"}},
+	// smooth_manifold.CountableSmoothPartition
+	"prop_7495579c1e54cf52": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// partial_derivative.PolynomialPartialIn
 	"prop_7495ead37c257c5": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// nonneg_real_formal_diff.OfNumMul
@@ -3864,6 +4022,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_74dfbb1a2392ffd7": {Used: []string(nil), Denied: []string{"arith:modulus"}},
 	// equivalence.InClass
 	"prop_74e6fab8353702b8": {Used: []string(nil), Denied: []string{"chase"}},
+	// euclidean_simplex.ConeBaseInSimplex
+	"prop_74eca4c764200bb8": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// hilbert_space.ProjectionLinearContraction
 	"prop_74f2cad567afc5cc": {Used: []string{"arith:modulus", "arith:nat", "arith:real", "arith:structure", "arith:structure-instances", "chase"}, Denied: []string(nil)},
 	// field_automorphism.TwistedNormNonzero
@@ -3954,6 +4114,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_77232b7bf9915ba8": {Used: []string{"chase"}, Denied: []string(nil)},
 	// measure_integral.IntegralIndicator
 	"prop_7737defdd1cc55eb": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// simplex_integral.PutSum
+	"prop_7762f49ef28aa856": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// tauberian.NewmanWeightedNumerator
 	"prop_77686941b2b630d6": {Used: []string{"arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
 	// polynomial_division.CoprimeProductDivides
@@ -3968,6 +4130,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_77917549c95e26eb": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// measure_simple.SignedSimpleApproximation
 	"prop_7796a762b52dc58a": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// simplex_integral.TriangleLevels
+	"prop_779c3573f32ae0cb": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// nonneg_real_formal_diff.LessEqAddLeftImp
 	"prop_77a2aa9457b6629c": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
 	// group_cm_type.kernelSeparation
@@ -4022,8 +4186,6 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_791291dbca63a11c": {Used: []string(nil), Denied: []string{"arith:int", "arith:modulus", "arith:nat", "arith:real", "arith:structure", "arith:structure-instances", "chase"}},
 	// probability_space.VarianceAffine
 	"prop_7918052be83b0839": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
-	// cochain_complex.SupportedCofaces
-	"prop_791a78880fecb632": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// plane_model.PlaneChartsBiaffine
 	"prop_7925127b4508bc6e": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// complex_field.PartsConj
@@ -4036,6 +4198,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_796242eb532c89cb": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// int_ring.LessThanSubAddLeft
 	"prop_796422d4e35666db": {Used: []string{"arith:nat"}, Denied: []string{"arith:int"}},
+	// vec_form.PullbackIdentityFrame
+	"prop_7974fead2f1f8ab1": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// real_construction.AddAssoc
 	"prop_797aff25df375174": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
 	// vec_smooth.SmoothTelescopingProduct
@@ -4044,12 +4208,16 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_79c7041fcdff3f2a": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// real_derivative.BoundedSecondDerivativeGrowth
 	"prop_79e188879b1b37ce": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// site_kummer_cohomology.KummerTorsionCokernel
+	"prop_79e246fc80b4a868": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// chain_complex.AugmentedAssembly
 	"prop_79f3d69bd91d4517": {Used: []string{"arith:nat", "chase"}, Denied: []string(nil)},
 	// nat_monus.MulPowSub
 	"prop_79f678e5914e502a": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// cech_refinement.OverlapImageRefineCollapse
 	"prop_7a055d1bbdc6d8ac": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// vec_form.FormIndicesFinite
+	"prop_7a0ad55953916d11": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// cech_transport.transportFirstCechConnecting
 	"prop_7a20a8142930c014": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// prime_distribution.BertrandSmall
@@ -4086,10 +4254,10 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_7b0f4267bece9d58": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// int_ring.AbsOfZero
 	"prop_7b12141244d68707": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
-	// twist_quotient_bound.InvariantChartCountAgrees
-	"prop_7b123fd6e8dfa322": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// group.MulInvCancelLeftOn
 	"prop_7b129f6bb6aca961": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure", "arith:structure-instances", "chase"}},
+	// vec_form.PullbackExteriorDerivative
+	"prop_7b2106aebab1e77c": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// quasi_category.NerveHomotopyCategory
 	"prop_7b254c7762e3d51c": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// eudoxus_slope.LessEqMulLeft
@@ -4144,6 +4312,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_7c3c0f22e3a76fab": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// real_order_ring.LessThanSplit
 	"prop_7c492d07bc4180e7": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
+	// cochain_complex.ContractingHomotopyAcyclic
+	"prop_7c4ac8cdcb43de0f": {Used: []string{"arith:nat", "chase"}, Denied: []string(nil)},
 	// real_pow.OnePow
 	"prop_7c5e12b4b768e860": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
 	// cardinality.HasSizePair
@@ -4168,6 +4338,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_7cbd147e3c2f4b69": {Used: []string(nil), Denied: []string{"arith:int", "arith:modulus", "arith:nat", "arith:real", "arith:structure", "arith:structure-instances", "chase"}},
 	// projective_line_free_pair.FreeLinePairH1Dim
 	"prop_7cc3f97429db4f9f": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
+	// vec_form.CoordinateFrameSpanning
+	"prop_7cd4275176de472e": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// group_cm_type.GroupCmTypeRelationSpace
 	"prop_7cd87d2a0549f2fd": {Used: []string{"arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
 	// group_action.ResidueAddGroupOn
@@ -4178,6 +4350,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_7d0f12c697b7b3d1": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// group_cohomology.GroupCohomologyZero
 	"prop_7d13a7e87b2e3a05": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// vec_form.MinorCombinationAlternating
+	"prop_7d169d84f6b3e462": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// placed_networks.ExteriorTermTwoWires
 	"prop_7d23f6849bb9ddae": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// cyclic_group.PrimaryPowerRepresentative
@@ -4220,8 +4394,6 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_7e3b28b7e4fd3fec": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// curve_point_formula.AffinePointPolynomialBlock
 	"prop_7e44ed9226c3f112": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
-	// curve_etale_cohomology.EtaleCohomologyOfUnits
-	"prop_7e4ae719241e673b": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// polynomial_roots.IrreducibleRootLinear
 	"prop_7e74087d21c10b19": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// cauchy_integral.ZerosFiniteInClosedDisc
@@ -4242,12 +4414,16 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_7ed20be492afc8e4": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// resolution.ResolutionComparison
 	"prop_7edb0eddd1510f7f": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// simplex_integral.ReducedSimplexCompact
+	"prop_7ef4571693706000": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// finite_field.SquareOrTwistedSquare
 	"prop_7ef77d56b443c269": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// integral_convergence.DominatedConvergenceAE
 	"prop_7f0587d3bcb43e79": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// real_integral.HasIntegralSplit
 	"prop_7f0e0768ad8b8818": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// smooth_manifold.FunctionAdd
+	"prop_7f13f31ad53ceb7e": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// closed_divisor.ClosedDivisorSub
 	"prop_7f1daf5479c08ada": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
 	// ideal_factorization.IdealHeightStrict
@@ -4310,6 +4486,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_805b65000d24c6e7": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// rational_point_bound.FrobeniusTensorRows
 	"prop_807f684ca317a16c": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
+	// singular_sheaf.ConeLaterFaces
+	"prop_808d32e5df5d0dfa": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// vec_derivative.DirectionalDerivative
 	"prop_8091e4c044e7eba2": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// integral_element.FiniteAdjoinDenominator
@@ -4326,6 +4504,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_80d9e78707fc9c92": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// lebesgue_measure.LebesgueSigmaFinite
 	"prop_810229f6fa87f15d": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// simplex_integral.PutInSimplex
+	"prop_811f50448d7a3a59": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// inflation_restriction.cochainPullbackCompose
 	"prop_81257875eb294dab": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// abelian_group.AbelianGroupOnUniverse
@@ -4382,6 +4562,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_82f65bccae12e6a1": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
 	// affine_subdivision.AffineBarycenterIn
 	"prop_82f9231f81681549": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// euclidean_simplex.AffineCoordinatesFirstFace
+	"prop_82fec97167c58333": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// field_automorphism.ArtinFixedField
 	"prop_830c8a2fd2ef9677": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// real_topology.RealLocallyCompact
@@ -4392,6 +4574,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_8335c6aa1f128db6": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// module_dimension.IndependentPairingsOnto
 	"prop_833991be59b11fa9": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// cohomology_long_exact.ConnectingValueOnCohomologyClass
+	"prop_833ea38ad981119e": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// real_construction.LessEqTotal
 	"prop_8364940bd9f05fb": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
 	// residue.PrincipalPart
@@ -4430,8 +4614,10 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_842ded208d2b33c1": {Used: []string{"arith:modulus", "arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
 	// polynomial_evaluation.EvalTranslate
 	"prop_8448e58139912bb2": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
-	// curve_etale_cohomology.KummerConnectingTransport
-	"prop_845419e6aa8ba44e": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// curve_etale_cohomology.EtaleCohomologyOfCurve
+	"prop_844cd9ca78d91b07": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// vec_form.PullbackAtJacobian
+	"prop_845d3ab29284718f": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// complex_derivative.DerivativeSub
 	"prop_8466fa2fac27558": {Used: []string{"arith:nat", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
 	// spectral_prices.PriceProduct
@@ -4482,6 +4668,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_856b3b45f653aafa": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// complex_exp.AbsExpIOfReal
 	"prop_8577fa400f82d316": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// smooth_singular.SimplexIntegralScale
+	"prop_85838490e7d91b3": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// real_construction.OfNumAdd
 	"prop_85860fe132d99ba4": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
 	// nerve.NerveFaceDegeneracyNext
@@ -4494,6 +4682,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_85bcd2aa27092a24": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// eudoxus_slope.AddWellDef
 	"prop_85c458a202d748d8": {Used: []string{"arith:nat"}, Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
+	// smooth_singular.SimplexIntegralAdd
+	"prop_85d1090c8d1d6e73": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// vec_smooth.OrderedPartialTaylorBound
 	"prop_85ecd57e966de8c1": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// kuhn.KuhnApexOppositeInner
@@ -4594,8 +4784,6 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_8854be58182127ca": {Used: []string(nil), Denied: []string{"chase"}},
 	// laurent_polynomial.LaurentExpansion
 	"prop_885ed81abde88585": {Used: []string{"arith:int", "arith:nat", "arith:structure"}, Denied: []string(nil)},
-	// plane_model.PlaneRegularPointsFromBezout
-	"prop_889afaac0810388b": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// outer_measure.Subadditive
 	"prop_88a4e05e16496b60": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// placement_convexity.splitStep
@@ -4624,8 +4812,6 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_896742ef662dc819": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// comm_ring.AddPowMulOn
 	"prop_8968dac65d9ed3db": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:structure", "chase"}},
-	// plane_model.PlaneGoodOpenUniformBadPointBound
-	"prop_896a59fda71f2148": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// quasi_category.EdgeHomotopicTrans
 	"prop_896f6e78255934c8": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// chain_complex.DoubleTotalComplex
@@ -4636,14 +4822,14 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_8975aeff063adf7f": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// finite_spectrum.BoundedScaledPowers
 	"prop_898ad78dad48b7a3": {Used: []string{"arith:modulus", "arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
+	// simplex_integral.AdjacentSwapSum
+	"prop_898d5cf294685dba": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// euclidean.OpNormLessEqIff
 	"prop_899270798671f6ed": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// real_derivative.DerivativeDiv
 	"prop_899e96be65ff4dac": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// real_derivative.IncreasingDerivativeNonneg
 	"prop_89a322660d727493": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
-	// curve_zeta.ComplexZetaProduct
-	"prop_89afaa9a8bb51428": {Used: []string{"arith:int", "arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
 	// polynomial_encoding.CoordinateProductEquations
 	"prop_89da543ca569cfd6": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// residue.WindingCircleOutside
@@ -4654,6 +4840,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_8a07c2cde12ac598": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
 	// cochain_complex.CoboundariesDef
 	"prop_8a0bd8a6c63b533b": {Used: []string(nil), Denied: []string{"chase"}},
+	// vec_form.FormColumnShear
+	"prop_8a3909efbbf167cb": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// filtered_space.FilteredSpaceAdaptedBasis
 	"prop_8a3a447ca4cc6267": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// complex_derivative.DerivativeFromQuadraticRemainder
@@ -4738,6 +4926,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_8c1df5e984be7781": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// eudoxus_slope.recipApprox
 	"prop_8c1fc3f5342772f2": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
+	// site_kummer_cohomology.KummerStepSquares
+	"prop_8c2309f13ffbd151": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
 	// cauchy_integral.TriangleQuadrisection
 	"prop_8c39179c2b67dc76": {Used: []string{"arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
 	// separable_polynomial.PowerMinusOneMonic
@@ -4756,6 +4946,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_8caf1b70a2ddc813": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// riemann_zeta.MangoldtSeriesContinuationOffZeros
 	"prop_8cb4405b86688a7c": {Used: []string{"arith:modulus", "arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
+	// singular_sheaf.SingularSheafComparison
+	"prop_8cb5cdd67ac6656e": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// godement_complex.GodementComplexes
 	"prop_8cc6a94cff37a196": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// cauchy_integral.CauchyIntegralFormula
@@ -4770,6 +4962,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_8d1eb1111ebca901": {Used: []string(nil), Denied: []string{"arith:int", "arith:modulus", "arith:nat", "arith:real", "arith:structure", "arith:structure-instances", "chase"}},
 	// projective_generic_point.TranscendenceAtGenericPoint
 	"prop_8d44bc77632a37e4": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// form_homotopy.PullbackAppend
+	"prop_8d459a153b8bf58d": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// cohomology_long_exact.CoconnectingNaturality
 	"prop_8d5723081bedf0bf": {Used: []string{"chase"}, Denied: []string(nil)},
 	// abelian_torsion.LinearGrowthFiniteLayer
@@ -4814,12 +5008,16 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_8e7963a735929621": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// twist_quotient_bound.AdmissibleExponent
 	"prop_8e7e754396d4870d": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// twisted_count.TwistedCountOffRefinement
+	"prop_8e9e663322d83e6e": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// int_ring.ZeroLessEqOne
 	"prop_8ea56da548cbd386": {Used: []string{"arith:nat"}, Denied: []string{"arith:int"}},
 	// godement_trees.GodementPushPrependedPath
 	"prop_8ecd0ed0415a33e0": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// weighted_divisors.WeightedDegreeSplit
 	"prop_8eddc5b3d6da5b10": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// twist_quotient_bound.subgroupAverageBounds
+	"prop_8ee8af7025658e5d": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// polynomial_roots.MonicVanishingPolynomial
 	"prop_8ef34dcd29cc2e04": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// real_ring.MulAC
@@ -4842,10 +5040,10 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_8f7c74568c7290d5": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
 	// polynomial_division.CoprimeMul
 	"prop_8f89ea978b936b00": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
-	// smooth_singular.SmoothSingularSet
-	"prop_8f8ed39391313973": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// real_integral.FinePartitionIsPartition
 	"prop_8f9954dca81ca881": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// form_homotopy.HomotopyOperatorZeroDegree
+	"prop_8f9f56de9bf41030": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// int_ring.EqSubRightAdd
 	"prop_8fbd0a72359a704a": {Used: []string{"arith:nat"}, Denied: []string{"arith:int"}},
 	// nat_parity.EvenPow
@@ -4876,8 +5074,6 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_905bd736ffdc23df": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// constant_composite.ConstantCompositeBasis
 	"prop_905d48926b70bce3": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
-	// godement_complex.godementSecondCofaceMap
-	"prop_907737243696973c": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// quadratic_residue.LegendreOne
 	"prop_9087c62fbea3fb59": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
 	// godement_tree_transport.godementPushedPathValid
@@ -4888,6 +5084,10 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_90e19237469f2aa1": {Used: []string{"arith:nat", "chase"}, Denied: []string(nil)},
 	// nat_multiplicity.PrimeFactorizationProduct
 	"prop_90e36978ac1f522": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// vec_form.SortingVanishing
+	"prop_90e900e6f9ae4b80": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// rational_point_bound.PlaneModelChartBound
+	"prop_90ee1e9da5396597": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// standard_quotient_spaces.CollapseContinuous
 	"prop_91169c5644f7a63e": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// path_integral.ComplexIntegralConst
@@ -4902,6 +5102,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_916b2cf4eaf988e5": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// ideal_factorization.IdealContainsNonzeroPrimeProduct
 	"prop_916bc0d23f22433b": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
+	// cohomology_long_exact.CohomologyOneCokernel
+	"prop_91755304d1e259a6": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// int_ring.LessThanAddLeft
 	"prop_9191506fdc49eb36": {Used: []string{"arith:nat"}, Denied: []string{"arith:int"}},
 	// real_convex.NegLogConvex
@@ -4940,6 +5142,10 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_92b3ee4defbed817": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// cech_refinement.RefinementPrismOuterFaces
 	"prop_92d38ba28f3ddfc0": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// vec_smooth.LinearCoordinatePartial
+	"prop_92f35cdf9d23d8ff": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// vec_smooth.PartialDerivativeSymmetric
+	"prop_92fb6224cf8f199e": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// curve_etale_places.overlapCentre
 	"prop_92febda8c1c175e6": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// measure_integral.IntegralNonneg
@@ -4954,6 +5160,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_93275c1c32486513": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// tauberian.NewmanEventualError
 	"prop_9331315bfb122412": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// singular_cohomology.EdgeCoboundary
+	"prop_9338ea92be2d6f25": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// nat_div_mod.ModMultAdd
 	"prop_93413e5537af4b31": {Used: []string(nil), Denied: []string{"arith:int", "arith:modulus", "arith:nat", "arith:real", "arith:structure-instances"}},
 	// finite_set.FiniteSubsetIncreasingUnion
@@ -4996,6 +5204,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_941813f0442b953d": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// polynomial_sign_table.OpenCellInfinite
 	"prop_941c3fc4be61782c": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// good_cover.SmoothStationaryBranch
+	"prop_9421a4dc72e21d17": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// primitive_root.PthPowerOfOnePlusMultiple
 	"prop_9428336744ecda7d": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// real_order_ring.SquarePos
@@ -5062,6 +5272,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_95cafef5eb2d965f": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// nat_prime.PrimesBetweenDivideBinomial
 	"prop_95ecf87abd99fb5b": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// euclidean_simplex.SimplexReading
+	"prop_95f173fd6adbbd62": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// pointed_presheaf.PointSurjectiveCoverage
 	"prop_9613f2e231b68f04": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// field.InvDiv
@@ -5078,6 +5290,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_96630c2ed117f355": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// adic_integers.AdicDigitShift
 	"prop_966f4e9cec2144c9": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// singular_sheaf.ConeFirstFace
+	"prop_9670bf94c5a19557": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// godement_acyclic.godementContractionCofaces
 	"prop_96723720496ba12b": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// extended_nonneg_real.AddAssoc
@@ -5098,8 +5312,6 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_9740eea1a1df7553": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// eudoxus_slope.IsNaddDef
 	"prop_97475a74660636ce": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
-	// first_cech_sequence.CechConnectingWitnessExists
-	"prop_9752b523ebb5e613": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// nat_order.LessThanStrictlyIncreasing
 	"prop_975a41eda78a1c5a": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// kuhn_labelling.KuhnSimplexLemma
@@ -5110,6 +5322,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_977f587c9df82fd1": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// complete_metric.LimitUnique
 	"prop_978f82af07a4f9b": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// godement_coefficients.GodementMapCongruence
+	"prop_97945b7325af52e2": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// finite_group_cohomology.SylowDetectsCohomologyClass
 	"prop_97a6caeae844eed7": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// determinant.AlternatingFormSwapColumns
@@ -5132,6 +5346,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_9859c13fd51d4cab": {Used: []string(nil), Denied: []string{"chase"}},
 	// measure_integral.IntegralBound
 	"prop_985a0e0d0e9237d0": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// simplex_integral.TriangleSymmetry
+	"prop_985ff00ec6b8aa2d": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// adic_integers.AdicIntegerIdeals
 	"prop_9885572709279311": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// tauberian.KernelOnCircle
@@ -5148,8 +5364,6 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_98bf9d918859b806": {Used: []string{"arith:modulus", "arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
 	// tauberian.ContourInverseIntegral
 	"prop_98c0ba25c725bad7": {Used: []string{"arith:modulus", "arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
-	// zeta_recurrence.LucasDeterminant
-	"prop_98c4c867db93bede": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
 	// group_character.CharacterSum
 	"prop_98cc6a2561a1a60": {Used: []string{"arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
 	// module_record.RingOneDef
@@ -5160,6 +5374,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_98fd41a29074005": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// int_embed.Discrete
 	"prop_99009321da9d07f": {Used: []string(nil), Denied: []string{"arith:int"}},
+	// euclidean_simplex.CofaceSumBelow
+	"prop_991cb0f53bea538c": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// zariski_cotangent.JacobianCotangentBound
 	"prop_992043a90bace023": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// prime_asymptotics.centeredBlockMass
@@ -5172,6 +5388,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_99942559c975a13f": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// ordered_field_polynomial.MonicEventuallyAtLeastOne
 	"prop_999ea8dfc3a92656": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
+	// twisted_count.GoodFibreTwistCountOverBase
+	"prop_99b411165a652ec8": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// lattice_pair.DirectSumH0
 	"prop_99b65d170099a269": {Used: []string{"chase"}, Denied: []string(nil)},
 	// projective_curve.CoordinatePowerValue
@@ -5186,6 +5404,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_99e4587ed24258c1": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// complex_field.ComplexInjective
 	"prop_99eaff94f3bca75": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:structure-instances"}},
+	// cohomology_long_exact.CoconnectingTowerNaturality
+	"prop_9a01c081ecb3b1f1": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// prime_distribution.PrimeCountingMonotone
 	"prop_9a05970f4e6775ef": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// placement_convexity.jointConvexityAtPower
@@ -5214,6 +5434,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_9a90f3c903a56257": {Used: []string{"arith:nat", "arith:real"}, Denied: []string{"arith:modulus"}},
 	// dirichlet_series.DirichletPartialSummation
 	"prop_9a9c146a89d1009f": {Used: []string{"arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
+	// vec_form.ShuffleAdjacentTransposition
+	"prop_9aa2afee02fece48": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// real_continuous.ValuesInterval
 	"prop_9aa40742dacc35ec": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// int_pow.OfNumPow
@@ -5244,6 +5466,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_9b780d89d55b8797": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure", "arith:structure-instances", "chase"}},
 	// homogeneous_polynomial.FormScaling
 	"prop_9b7a78c04ec6d6f4": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
+	// real_integral.SubintervalHasIntegral
+	"prop_9b7de39df45207c4": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// vec_derivative.VecDerivativeConst
 	"prop_9b7f1f1d584f86f8": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// nat_arith.PowTwo
@@ -5256,6 +5480,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_9bafad7cc0be9807": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// nat_monus.Sub
 	"prop_9bcd4e32a2123047": {Used: []string(nil), Denied: []string{"arith:int", "arith:modulus", "arith:nat", "arith:real", "arith:structure-instances", "chase"}},
+	// euclidean_topology.CombinationContinuous
+	"prop_9bd660dc05c6428f": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// field_extension.TowerSpan
 	"prop_9bdd01ebfe9574d": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// zariski_cotangent.CotangentLine
@@ -5264,6 +5490,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_9bf1425c82c38217": {Used: []string(nil), Denied: []string{"arith:int"}},
 	// standard_quotient_spaces.CircleIntervalArc
 	"prop_9c02976732c4ee47": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// int_lattice.DegreeZeroCombinationsSubmodule
+	"prop_9c0813d16105cc55": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
 	// simple_graph.BridgeCutCounts
 	"prop_9c327ac7f8ac037d": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// quotient_ring.QuotientMulCoset
@@ -5272,12 +5500,16 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_9c4053cc9d347ba9": {Used: []string{"arith:modulus", "arith:nat", "arith:real"}, Denied: []string(nil)},
 	// group_cohomology.CoinducedAcyclic
 	"prop_9c4ee617bdba7b99": {Used: []string{"arith:nat", "chase"}, Denied: []string(nil)},
+	// smooth_manifold.FunctionBump
+	"prop_9c535240f51a202d": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// real_pow.SquareOfAbs
 	"prop_9c5a952c9b029207": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
 	// hilbert_space.FiniteDimensionalComplete
 	"prop_9c66683f96b5b106": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// totient.TotientPrime
 	"prop_9c66f81704c54ade": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// good_cover.ChordMinimizerMap
+	"prop_9c6b01f43703abaa": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// fractional_ideal.FractionalMulScale
 	"prop_9c7c53b9e07bcba3": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// geometric_curve.GeometricDivisorClassMap
@@ -5286,6 +5518,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_9c84773f00a671ab": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// residue.ZerosFiniteOffPoles
 	"prop_9c86e0bad6eeec5e": {Used: []string{"arith:modulus", "arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
+	// plane_model.PlaneGoodOpenUniformBadPointBound
+	"prop_9c879f0509451feb": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// extended_nonneg_real.SeriesOfReal
 	"prop_9c9692340b5f22ca": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// simplicial_set.ConeProjectionMap
@@ -5316,6 +5550,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_9d52de185f361783": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// cech_complex.OverlapPullTuple
 	"prop_9d5d47dd461f353b": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// simplex_integral.SlantedFaceInvariance
+	"prop_9d78d20bfebea63b": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// lattice_pair.ChartSpanInter
 	"prop_9d80119ae4016729": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// valuation_ring.ValuationNonUnitsPrime
@@ -5344,6 +5580,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_9df2b36afd47a4f6": {Used: []string{"arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
 	// lebesgue_riemann.LebesgueIntegralByCenteredWindows
 	"prop_9dfe7623379116cd": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// singular_sheaf.VertexAugmentationOnto
+	"prop_9e236e0338fbae4d": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// godement_trees.GodementDeletePrefix
 	"prop_9e24cfb98e3f4b5e": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// polynomial.DegreeLeading
@@ -5404,6 +5642,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_9f5a696eb7dfe25c": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// nat_sum.OddSumIffOddCount
 	"prop_9f607335d27d37b1": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// acyclic_resolution.ResolutionComparisonPositiveValue
+	"prop_9f60d675248db32f": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// projective_transfer.CarriedHilbertFunction
 	"prop_9f6690940e641ba": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// real_field.RealCharacteristicZero
@@ -5442,6 +5682,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_a02ffcfb782570b1": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
 	// polynomial_roots.MonicRootFactorization
 	"prop_a04128d820bca2c6": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
+	// symmetric_group.IncreasingPermutationIdentity
+	"prop_a0555fc427e9b8fd": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// int_construction.Image
 	"prop_a05e38db1893a235": {Used: []string{"arith:nat"}, Denied: []string{"arith:int"}},
 	// int_lattice.FullRankIffFiniteIndex
@@ -5450,10 +5692,10 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_a068b168be957a70": {Used: []string(nil), Denied: []string{"arith:int", "arith:modulus", "arith:nat", "arith:real", "arith:structure-instances"}},
 	// serre_duality.DualizingDegree
 	"prop_a06d1caf0371a21d": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
+	// sylow.PrimaryFixedPointTower
+	"prop_a06fd85ba38b2adb": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// complex_exp.CosSums
 	"prop_a07187cd53413e94": {Used: []string{"arith:modulus", "arith:nat", "arith:real"}, Denied: []string(nil)},
-	// plane_model.IntegralPlaneModelExists
-	"prop_a071f8531c1b072b": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// kuhn.KuhnFaceZeroPlane
 	"prop_a077f1c3654a5ec": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// polynomial_evaluation.EvalAtScaledPoint
@@ -5468,10 +5710,6 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_a0aa4f80e55709ca": {Used: []string{"arith:modulus", "arith:nat", "arith:real"}, Denied: []string(nil)},
 	// godement_complex.godementPullPositiveCoface
 	"prop_a0c76c3f369b2db7": {Used: []string{"arith:nat"}, Denied: []string(nil)},
-	// rational_point_bound.IntegralPlaneModelSquareFieldUpperBound
-	"prop_a0cdd125eae83b79": {Used: []string{"arith:nat"}, Denied: []string(nil)},
-	// twisted_count.TwistedCountOffRefinement
-	"prop_a0f73ecdd7f4525c": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// nat_prime.SquareEqPrimeTimesSquare
 	"prop_a10065b6ad2cd8df": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// nat_parity.NatEven
@@ -5482,8 +5720,6 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_a12b7ae060db7a01": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:structure", "chase"}},
 	// real_order_ring.LessThanAdd2
 	"prop_a1363356b15b9ac9": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
-	// fixed_twist_models.FixedTwistedUpperBound
-	"prop_a148545e588e1f91": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// nat_order.NotLessThan
 	"prop_a14982bab8179bd": {Used: []string(nil), Denied: []string{"arith:int", "arith:modulus", "arith:nat", "arith:real", "arith:structure-instances"}},
 	// quasi_category.HomotopyCategory
@@ -5552,6 +5788,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_a32ab2276c0a478d": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// peano.Cases
 	"prop_a34b5abab7f917cd": {Used: []string(nil), Denied: []string{"arith:int", "arith:modulus", "arith:nat", "arith:real", "arith:structure", "arith:structure-instances", "chase"}},
+	// plane_model.PlaneModelOverPolynomials
+	"prop_a36046fde5eb732b": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// riemann_zeta.ZetaMangoldt
 	"prop_a361fb349f3971dd": {Used: []string{"arith:modulus", "arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
 	// field.MulLeftInverseOn
@@ -5658,6 +5896,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_a6049a91a3040b5b": {Used: []string(nil), Denied: []string{"chase"}},
 	// index_convexity.OneIndexConvexity
 	"prop_a61b95c550e8dcfb": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// site_kummer_cohomology.KummerFirstLevels
+	"prop_a61e0044bca12b0e": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
 	// real_sqrt.SqrtPos
 	"prop_a627eafa9f997566": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// vec_smooth.PartialDerivativeComposeReal
@@ -5682,8 +5922,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_a658593b3b9ef94c": {Used: []string{"arith:nat", "chase"}, Denied: []string(nil)},
 	// eudoxus_slope.LeftDistrib
 	"prop_a69e99cf3d5df6aa": {Used: []string{"arith:nat"}, Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
-	// cohomology_long_exact.DimensionShiftMultiple
-	"prop_a6b1d595c3c8ed96": {Used: []string{"arith:nat", "chase"}, Denied: []string(nil)},
+	// vec_form.PullbackCompose
+	"prop_a6b482d78d830ca6": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// kan_fibration.ExactAtTotal
 	"prop_a6be4c57cb46b182": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// extended_nonneg_real.MulLeCancel
@@ -5702,6 +5942,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_a6f7a6f117e11d45": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// simplicial_set.EdgeLastDegeneracyFaces
 	"prop_a71fd5fb4d2e56e5": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// plane_model.PlaneCountNearChart
+	"prop_a72ffabeead74814": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// placement_convexity.halvedWidth
 	"prop_a743e2ee7bd70342": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// projective_line.LineChartSumCoefficients
@@ -5714,6 +5956,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_a7761788541c9b2d": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
 	// chain_complex.HomotopicSameHomologyMap
 	"prop_a783b4d3a5af3e6f": {Used: []string{"arith:nat", "chase"}, Denied: []string(nil)},
+	// smooth_manifold.PointBump
+	"prop_a78dd59b1b7ddee7": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// residue.WindingIntegral
 	"prop_a7968a0c098bb28": {Used: []string{"arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
 	// real_construction.RealNegDef
@@ -5730,12 +5974,16 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_a80e9936fc0133f4": {Used: []string(nil), Denied: []string{"arith:int"}},
 	// elliptic_curve.StructurePairFree
 	"prop_a83067625155edb8": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
+	// site_kummer_cohomology.SiteAdicKummerCohomology
+	"prop_a853972ac63ce5a9": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// algebraic_curve.FractionFieldBothCharts
 	"prop_a8548c00a3dcf56c": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// normal_distribution.StandardNormalCdfMono
 	"prop_a85e8de2a08aaaac": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// real_series.CauchyProduct
 	"prop_a8697c6c5cd76592": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// plane_model.PlaneRegularPointsFromBezout
+	"prop_a87508ea06b6956f": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// ring_formula_combinators.decodedWitnessProjection
 	"prop_a8759ae714eca446": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// vec_space.SubZeroOn
@@ -5752,12 +6000,12 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_a8e28bfac8ef7602": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
 	// module_homomorphism.ExactAtIsomorphism
 	"prop_a8e664f961d50dac": {Used: []string{"chase"}, Denied: []string(nil)},
+	// good_cover.ScalarChordDeviationBound
+	"prop_a91144bac2f6a00": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// chain_complex.ComplexOpsRecursion
 	"prop_a92b700c9dec1913": {Used: []string(nil), Denied: []string{"chase"}},
 	// complex_abs.ComplexAbsDef
 	"prop_a93243dd3e7a1106": {Used: []string(nil), Denied: []string{"arith:modulus"}},
-	// godement_acyclic.godementSecondCofaceComparison
-	"prop_a933ae6287ee9627": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// totient.DivisorSum
 	"prop_a9393d5b85fc1891": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// convex_topology.BallFixedPoint
@@ -5776,18 +6024,20 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_a99872d586118b6b": {Used: []string{"arith:nat"}, Denied: []string{"arith:int"}},
 	// nat_order.ZeroLessEq
 	"prop_a9a4c6302ce129b9": {Used: []string(nil), Denied: []string{"arith:int", "arith:modulus", "arith:nat", "arith:real", "arith:structure", "arith:structure-instances", "chase"}},
+	// form_homotopy.ExteriorDerivativeTimeFrame
+	"prop_a9bc1c068b3d0be6": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// homogeneous_polynomial.MixedMonomialForm
 	"prop_a9d15f205a6685f": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// polynomial_division.DivisionExists
 	"prop_a9d2410d0aa6f77d": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
-	// galois_good_open.GaloisGoodOpenLocalize
-	"prop_a9d4e72bf435e893": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// vec_space.LinearScale
 	"prop_a9dcf878340951ff": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// num_segment.IncreasingSelfMapIsIdentity
 	"prop_a9fd2513c58f019f": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// nonneg_integral.Chebyshev
 	"prop_aa0dc61fcddc8302": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// simplex_integral.AffineCoordinatesInSimplex
+	"prop_aa27332fe3243b6f": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// int_ring.LessThanMulRightEq
 	"prop_aa4572783e9789a1": {Used: []string(nil), Denied: []string{"arith:int"}},
 	// carrier.MapSingle
@@ -5798,8 +6048,6 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_aa69fad0ded70b61": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// singular_set.SmallSetSimplicial
 	"prop_aa78b152f4196a13": {Used: []string{"arith:nat"}, Denied: []string(nil)},
-	// plane_model.ScaledMonicEquation
-	"prop_aa92c69e28d5281f": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// real_continuous.ContinuousOnIffMap
 	"prop_aa993a637f739284": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// sheaf_cohomology.GodementZeroAugmentation
@@ -5808,6 +6056,10 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_aaa84f123ff331ae": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// quadratic_reciprocity.QuadraticReciprocity
 	"prop_aaaf90ce4c183146": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
+	// good_cover.PartitionChordDistance
+	"prop_aabda7b868c06d66": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// vec_smooth.TimeLineDerivative
+	"prop_aabee565f4ce2ee9": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// int_ring.SubAddLeft
 	"prop_aac006b1b6baacdc": {Used: []string{"arith:nat"}, Denied: []string{"arith:int"}},
 	// nonneg_real.HrealAddDef
@@ -5828,8 +6080,6 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_aaf8e189c68a37ee": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
 	// nat_arith.ZeroPow
 	"prop_ab0abd81e8365079": {Used: []string(nil), Denied: []string{"arith:int", "arith:modulus", "arith:nat", "arith:real", "arith:structure-instances"}},
-	// curve_etale_first_cohomology.CurveAdicFirstCohomology
-	"prop_ab12dde6a27deb06": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// determinant.AlternatingFormUniversal
 	"prop_ab1532c2bec1607a": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// nat_parity.EvenMul
@@ -5840,8 +6090,6 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_ab46b50aac20a893": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// binomial.Symmetry
 	"prop_ab49220329460ff7": {Used: []string{"arith:nat"}, Denied: []string(nil)},
-	// elliptic_hasse_weil.RiemannHypothesisElliptic
-	"prop_ab5037e5def892af": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// complex_abs.ImLessEqAbs
 	"prop_ab56eee0f2f6f931": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// first_order.UpdateRangeCommute
@@ -5852,6 +6100,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_ab6e9275b3de21c6": {Used: []string(nil), Denied: []string{"arith:int", "arith:modulus", "arith:nat", "arith:real", "arith:structure-instances"}},
 	// tate_module.KernelOrderDeterminant
 	"prop_ab876a105b8f699b": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
+	// real_integral.IntegralReflection
+	"prop_ab8b8887030778b5": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// field.MapInv
 	"prop_ab8cfa52b3bd2d86": {Used: []string(nil), Denied: []string{"arith:modulus"}},
 	// polynomial_encoding.coefficientBlockRepresentation
@@ -5888,6 +6138,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_acd9e038ff81a056": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
 	// signed_word.IntRoundTripInRange
 	"prop_aceaf58d3874c17e": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
+	// site_kummer_cohomology.KummerSecondLevels
+	"prop_acecc50db80772bd": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
 	// lp_space.EssentialSupBound
 	"prop_acf93ce6350fb7a6": {Used: []string{"arith:modulus", "arith:nat", "arith:real"}, Denied: []string(nil)},
 	// vec_smooth.ContinuouslyDifferentiableMul
@@ -5914,6 +6166,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_ad631fbb6b8948f3": {Used: []string{"arith:modulus", "arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
 	// nat_order.LessEqAdd2
 	"prop_ad6cdd7c0070bd85": {Used: []string(nil), Denied: []string{"arith:int", "arith:modulus", "arith:nat", "arith:real", "arith:structure-instances"}},
+	// de_rham_sheaf.FunctionFormScale
+	"prop_ad8ff2579d2067b9": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// determinant.SignValueAfterTransposition
 	"prop_ad99caa580f6df8": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// complete_metric.ClusterPointSubsequence
@@ -5932,8 +6186,6 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_adfb004e5a5d136f": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
 	// normal_distribution.NormalDistributionExpTilt
 	"prop_adfce1dac299cb08": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
-	// finite_spectrum.ReciprocalProductLogDerivative
-	"prop_adfd6f792a06d03": {Used: []string{"arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
 	// real_construction.RealInvDef
 	"prop_ae057c83ba9a4aef": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
 	// cech_complex.OverlapPullCompose
@@ -5954,8 +6206,12 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_ae63a762f5c1b80c": {Used: []string{"arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
 	// sheaf_cech_comparison.GodementFirstComparisonRow
 	"prop_ae8ee4815bda11d0": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// simplex_integral.NestedIntegral
+	"prop_ae91d43ea7923352": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// rational_point_bound.FrobeniusEntryKernel
 	"prop_ae996e48d15a2a8c": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// lebesgue_riemann.LebesgueIntegralCutOff
+	"prop_aeb182a44aaee68": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// nonneg_real_formal_diff.AddAssoc
 	"prop_aec09ade27ec55f3": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
 	// nat_arith.Bit0Def
@@ -6100,6 +6356,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_b24240c93ad60383": {Used: []string{"arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
 	// real_ring.RealSubDef
 	"prop_b2464898216f6125": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
+	// good_cover.FixedFirstBlockCoordinates
+	"prop_b24d209e5b7f1e4b": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// real_convex.WeightedAmGm
 	"prop_b25ecb79822d45e6": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// rational_image.RationalIntegerFraction
@@ -6288,6 +6546,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_b67972cf017e1ede": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// real_construction.LeftDistrib
 	"prop_b686c762d7336bc": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
+	// vec_form.FormCombination
+	"prop_b6926ba292cf76f": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// roots_of_unity.RootOfUnityPowerSum
 	"prop_b696233726995bdd": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// path_connected.PathComponentSubsetSpace
@@ -6304,6 +6564,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_b6dd78f25a4db3e5": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// int_div_rem.RemMulAdd
 	"prop_b6de4a907271bb37": {Used: []string(nil), Denied: []string{"arith:int"}},
+	// smooth_manifold.FunctionMul
+	"prop_b6df8e1e35d829c6": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// hilbert_space.SeminormQuotientNormed
 	"prop_b6ebe66c54f4bf4c": {Used: []string{"arith:modulus", "arith:nat", "arith:real"}, Denied: []string(nil)},
 	// abelian_group.GroupOn
@@ -6324,6 +6586,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_b7b6097c984262c7": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// normal_convolution.NormalDensityConvolutionProduct
 	"prop_b7c6c343fc0b082b": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// smooth_singular.SimplexIntegralExtension
+	"prop_b7c8611de46735e7": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// algebraic_closure.NonzeroValue
 	"prop_b801309dc9948198": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// field.SquareRootsOfSquare
@@ -6444,6 +6708,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_bb4be49a79cd37d3": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
 	// nat_div_mod.ModEqZero
 	"prop_bb56ebe458646682": {Used: []string(nil), Denied: []string{"arith:int", "arith:modulus", "arith:nat", "arith:real", "arith:structure-instances"}},
+	// rational_point_bound.IntegralPlaneModelSquareFieldUpperBound
+	"prop_bb6e444c3c29f85f": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// euclidean_simplex.CodegeneracyCofaceBelow
 	"prop_bb830a8d51628765": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// int_ring.MulEqZero
@@ -6482,6 +6748,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_bc9a816ff664e462": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// simplicial_set.SimplexFaceDegeneracyEqual
 	"prop_bca39cf24517fb9c": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// good_cover.ChordMinimizerLocalPatch
+	"prop_bcb5f69ba1d13f82": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// independence.IndependentEventIntegral
 	"prop_bcd4a19cf8d44bfb": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// rational_point_ideal.PointResidueSubring
@@ -6538,6 +6806,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_be4d933b1d3cadd8": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// real_valued.TietzeStep
 	"prop_be59d5bed7b9938d": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// good_cover.ChordDistanceFinitePrefix
+	"prop_be69ace8808a5fe3": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// chain_complex.ComplexModuleDef
 	"prop_be6badedb7947450": {Used: []string(nil), Denied: []string{"chase"}},
 	// normal_convolution.NormalDistributionConvolution
@@ -6614,6 +6884,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_bfe4049bc5dc9c67": {Used: []string{"arith:nat"}, Denied: []string{"arith:int"}},
 	// normal_distribution.cdfTendsToZeroAlongShifts
 	"prop_bfe8fccc16717623": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// twisted_count.PointsOverRootsBound
+	"prop_bfeb65006cb635f9": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// vec_integral.RapidCompose
 	"prop_bfff9fca66482ade": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// sylow.SylowOrder
@@ -6626,6 +6898,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_c030121b4e6befa7": {Used: []string(nil), Denied: []string{"arith:int"}},
 	// sheaf_cech_comparison.godementLocalCechPrimitive
 	"prop_c03ab0114ede2ae2": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// good_cover.ChordProjectionDistanceBound
+	"prop_c04cc7a0bd877c9a": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// symmetric_group.PermutationIdentityEven
 	"prop_c057404ac843ab4a": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// complex_topology.FiniteSumBoundedNear
@@ -6648,12 +6922,18 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_c0884fb4066cdfa2": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// integral_convergence.DominatedConvergenceL1
 	"prop_c0c09d2fba705a38": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// vec_derivative.DerivativeSegmentAgree
+	"prop_c0c740536a419b0c": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// geometric_curve.GeometricHilbert90
 	"prop_c0d912e992c9b0f": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// real_order_ring.LessEqMulLeft
 	"prop_c0e8ff143320b121": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
 	// godement_tree_transport.godementPathTransportDelete
 	"prop_c0ee5dec9c4a98b0": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// site_kummer_cohomology.KummerSecondTower
+	"prop_c0ef283191b30c8": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// singular_sheaf.ConvexConeAcyclic
+	"prop_c0f2ff598752abdd": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// valuation_ring.ValuationRootNearResidue
 	"prop_c0fc95889d86de39": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// field_trace.FieldTraceOfScalar
@@ -6698,6 +6978,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_c20150e7f897993b": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// hypercube.SmallRowsKernel
 	"prop_c21bb4e67d14a0ce": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// real_integral.IncrementIntegral
+	"prop_c2472ad7caddc85a": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// comm_ring.CommRingOn
 	"prop_c247aef125f9ae4c": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure", "arith:structure-instances", "chase"}},
 	// vec_derivative.VecDerivativeIncrementBound
@@ -6710,6 +6992,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_c25ad39f8fdfd8c4": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// functions.InjectiveLeftInverse
 	"prop_c26a2bca2a4495a7": {Used: []string(nil), Denied: []string{"arith:modulus"}},
+	// vec_form.EdgeFrameExpansion
+	"prop_c26f24a71292cf0d": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// nat_parity.EvenIffDouble
 	"prop_c27adf97dcca40ec": {Used: []string(nil), Denied: []string{"arith:int", "arith:modulus", "arith:nat", "arith:real", "arith:structure-instances"}},
 	// quotient_ring.IdealNormal
@@ -6792,18 +7076,20 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_c486007523c8b37f": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// affine_subdivision.AffineMapSimplex
 	"prop_c48d49f5f89c02b8": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// vec_form.ExteriorDerivativeIdentityFrame
+	"prop_c48db926533f630a": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// euclidean_simplex.CodegeneracyCofaceAbove
 	"prop_c4b44adc5f91fcef": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// sum_of_squares.FourSquareIdentity
 	"prop_c4c7d943d2ae9d59": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
 	// int_div_rem.divExact
 	"prop_c4d5f34f4417ddaa": {Used: []string(nil), Denied: []string{"arith:int"}},
+	// simplex_integral.ReducedSimplexIntegralScale
+	"prop_c4f1309ce9e39b16": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// real_order_ring.LessThanSubAddRight
 	"prop_c5017336c14a9b0b": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
 	// cyclic_group.CyclicCriterion
 	"prop_c515b9d8d69b762e": {Used: []string{"arith:nat"}, Denied: []string(nil)},
-	// thom_form.radialCutoffExists
-	"prop_c51e637611a06385": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// ring.MulRightZeroOn
 	"prop_c52090c799fd1a7c": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure", "arith:structure-instances", "chase"}},
 	// real_rpow.RpowOneExponent
@@ -6822,6 +7108,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_c5c30521829677bb": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// euclidean.CoordinateDistBound
 	"prop_c5c7405787b3da7b": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// vec_form.PullbackWedge
+	"prop_c5d3c045c7dcb826": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// vec_derivative.MixedPartialsCommute
 	"prop_c5d8af513e47a666": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// polynomial.PolynomialMulComm
@@ -6836,10 +7124,14 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_c62b628d4def64d6": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// nat_arith.Two
 	"prop_c6342fb2c35ccf59": {Used: []string(nil), Denied: []string{"arith:int", "arith:modulus", "arith:nat", "arith:real", "arith:structure", "arith:structure-instances", "chase"}},
+	// real_derivative.FlatDerivativeZero
+	"prop_c6362ffa5fc2ec73": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// real_integral.PartitionSumsClose
 	"prop_c637079cb459974f": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// module_record.RingOpsRecursion
 	"prop_c63e292938aad4bf": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure", "arith:structure-instances", "chase"}},
+	// smooth_manifold.WeightedCombinationSmooth
+	"prop_c6462d97dbb32161": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// cech_transport.overlapImageSurjective
 	"prop_c67d85ae4459ae77": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// binomial.FactorialFormula
@@ -6864,6 +7156,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_c6ea5c4905e7664e": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
 	// real_order_ring.LessThanAddRight
 	"prop_c6f74c3b74a45f29": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
+	// open_site.OpenCoverOverlapComponents
+	"prop_c6f8b30ed2fb7a98": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// vec_critical_point.CriticalPointsClosed
 	"prop_c6fa9fa6f5899423": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// dirichlet_series.BoundedCoefficientsConverge
@@ -6898,6 +7192,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_c7a949d95b5d4f1b": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// symmetric_group.PermutationPowerAdd
 	"prop_c7b0aac0bf9527b0": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// vec_derivative.PartialMeanValueNearSlope
+	"prop_c7b4476409d0bd44": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// circle.CurveCompactTwoPoints
 	"prop_c7c488773192743e": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// carrier.ConcatClosed
@@ -6910,6 +7206,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_c7e0948cbfbfc44b": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// path_integral.TwoPiINonzero
 	"prop_c7e1726ce8474f4b": {Used: []string{"arith:modulus", "arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
+	// real_pow.NegOnePowMulSelf
+	"prop_c7e66c283bc637d6": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// real_rpow.RpowStepBounds
 	"prop_c7eae3bedcee194a": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// real_order_ring.LessEqSubAddRight
@@ -6974,6 +7272,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_c94f7f01e209300a": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// subring_localization.UnitModuloMaximalPowers
 	"prop_c9502a2e586d0460": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
+	// curve_zeta.NumeratorCountingSequence
+	"prop_c951ec3e8b6be5c9": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
 	// ring_away.AwayOfUnit
 	"prop_c9622323b93d3f0e": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// real_sum.SubsetsSumHoldingNew
@@ -6998,12 +7298,16 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_c9dc638519e6b738": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// polynomial.BinomialConvolution
 	"prop_c9e537818d6ba909": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
+	// smooth_manifold.ProductTransition
+	"prop_c9ea7a88f91b52c0": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// nat_order.ZeroLessThanSuc
 	"prop_c9f52f32a3a0f07": {Used: []string(nil), Denied: []string{"arith:int", "arith:modulus", "arith:nat", "arith:real", "arith:structure-instances"}},
 	// polynomial_evaluation.EvalVecTwo
 	"prop_c9f59a3cb2321ccd": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// complex_polynomial.PolynomialCoercive
 	"prop_ca036251b78626d8": {Used: []string{"arith:modulus", "arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
+	// euclidean_simplex.ConeContinuous
+	"prop_ca128e7e00204b9e": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// adic_integers.levelGenerator
 	"prop_ca1886f26205310f": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
 	// real_rpow.RpowSqrt
@@ -7036,6 +7340,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_cac32e634dc35984": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// euclidean.CoordinateNormBound
 	"prop_cac9c559ff0c0475": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// good_cover.ChordBallsConvex
+	"prop_cae49685e3b18c2c": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// nat_monus.predecessor
 	"prop_caea680ad556383a": {Used: []string(nil), Denied: []string{"arith:int", "arith:modulus", "arith:nat", "arith:real", "arith:structure-instances", "chase"}},
 	// quasi_closed_field.PolynomialRingFormZero
@@ -7056,6 +7362,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_cb39b9a7d61bab00": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// prime_distribution.CentralBinomialMultiplicity
 	"prop_cb57b12696e51dd": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// good_cover.ChordConvexNeighbourhood
+	"prop_cb6ab0f4619a0e84": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// euclidean.ResidualOrthogonal
 	"prop_cb84a0bccac67aef": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// field.MulRightInverseOn
@@ -7086,14 +7394,20 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_cc0f178fb5e96aec": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
 	// cech_refinement.OverlapRefineIdentity
 	"prop_cc2df5b011102f6e": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// good_cover.PositiveWeightCoordinateBound
+	"prop_cc320e9d21f750af": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// cech_refinement.CechRefinementFirstInjective
 	"prop_cc3324e8af82420": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// carrier.DeleteIndexBound
+	"prop_cc4c05b930452d4": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// euclidean_topology.CompactIffClosedBounded
 	"prop_cc8061bac059e611": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// real_order_field.InvPos
 	"prop_cc84418cbb39a412": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
 	// basis.Steinitz
 	"prop_cc84619bd1911897": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// vec_form.FormColumnSum
+	"prop_cc8cf3f0261418ea": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// complex_topology.ComplexMetric
 	"prop_cc9fe5f3c91942a1": {Used: []string{"arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
 	// comm_ring.SubEqZeroIffOn
@@ -7104,6 +7418,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_ccd4b9e65299df19": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// real_order_field.EqDivMulLeft
 	"prop_cce11a769057969e": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
+	// simplicial_module.SimplicialModuleHomotopyChainHomotopy
+	"prop_cce2ec8a135858de": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// ideal_colength.InvertibleQuotientDim
 	"prop_ccf3f9083dde3684": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// principal_ideal_domain.SaturationCommonExponent
@@ -7146,6 +7462,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_cdc1fbba347792b9": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// equivalence.EquivalenceClassDef
 	"prop_cdc405e23aa13a8e": {Used: []string(nil), Denied: []string{"chase"}},
+	// simplex_integral.ConsInSimplex
+	"prop_cdd30e5e9323d2a6": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// finite_field.PrimePowerVanishes
 	"prop_cde53bca6f3ccb8e": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// nat_parity.UpperHalfCountEven
@@ -7156,14 +7474,16 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_ce27abe98d6aa1b5": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// real_trigonometry.CosSinEqIff
 	"prop_ce3126cd34a9cd68": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// euclidean_simplex.SimplexSquashQuotient
+	"prop_ce3ea17e1f3f589": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// affine_subdivision.BarycenterVertexDistance
 	"prop_ce55a79d816ddd01": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// real_sgn_abs.AbsOfZero
 	"prop_ce5b5010931ae606": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
-	// cohomology_long_exact.PositiveCohomologyComparisonInduction
-	"prop_ce67a618eb2b4b74": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// projective_presentation.ChartPointFromMap
 	"prop_ce67c39c6c6f4f12": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
+	// good_cover.ChordMinimizerEscapeBound
+	"prop_ce705ff2b265ddc4": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// riemann_zeta.ZetaHolomorphic
 	"prop_ce7c96c4af4f5ef0": {Used: []string{"arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
 	// int_ring.MulLeftIdentity
@@ -7224,12 +7544,12 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_d04476150671b857": {Used: []string(nil), Denied: []string{"chase"}},
 	// real_rpow.LogOverRpowTendsToZero
 	"prop_d054c9f58143f000": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
-	// curve_tate_module.PicModuloPrimePowers
-	"prop_d0586726fd75b7df": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
 	// ring_of_integers.NonzeroIdealFiniteIndex
 	"prop_d0833fb86bb74e8": {Used: []string{"arith:int", "arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// hypercube.BlockSquare
 	"prop_d09b07e0d0cd178c": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// de_rham_sheaf.DeRhamAcyclicCoverLeray
+	"prop_d09cda6711424551": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// nat_div_mod.ModUniq
 	"prop_d0a3435816312099": {Used: []string(nil), Denied: []string{"arith:int", "arith:modulus", "arith:nat", "arith:real", "arith:structure-instances"}},
 	// metric_space.CountableProductMetricTopology
@@ -7298,6 +7618,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_d2394b9612d2e8eb": {Used: []string{"arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
 	// complex_derivative.DerivativeMul
 	"prop_d2545d6a3f8b01ce": {Used: []string{"arith:nat", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
+	// simplex_integral.MoveCoordinateStep
+	"prop_d25b24d2d007a45e": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// set_basic.EmptySetDef
 	"prop_d26c4e771dff7bb0": {Used: []string(nil), Denied: []string{"chase"}},
 	// field.InvLeftUniqueOn
@@ -7322,6 +7644,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_d2b88d1d5e9080f3": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// int_ring.NegNonneg
 	"prop_d2b8aadb2ff44d29": {Used: []string{"arith:nat"}, Denied: []string{"arith:int"}},
+	// simplex_integral.SimplexDivergence
+	"prop_d2ccdbd6a45f7f9": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// complex_power_series.PowerSeriesAbsoluteInside
 	"prop_d2cfbb55a163ee1d": {Used: []string{"arith:modulus", "arith:nat", "arith:real"}, Denied: []string(nil)},
 	// nat_divides.DivisorsFinite
@@ -7350,6 +7674,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_d391e40d19ec629": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// int_pow.MulPow
 	"prop_d393e42af5cabad6": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
+	// vec_smooth.JacobianConvexLocal
+	"prop_d39fb8a29c10de33": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// parametric_sign_table.ConstantFamilySignTable
 	"prop_d3b426e87dfb8e7b": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// int_lattice.SubmoduleFreeTriangular
@@ -7360,6 +7686,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_d3c4e38946564397": {Used: []string(nil), Denied: []string{"arith:int", "arith:modulus", "arith:nat", "arith:real", "arith:structure", "arith:structure-instances", "chase"}},
 	// sylow.SylowCountIndex
 	"prop_d3d0caa6ea9760f": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// de_rham_sheaf.FunctionFormAdd
+	"prop_d3d81ba337ebbd1a": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// path_integral.PathIntegralAdd
 	"prop_d3da7588c7387d62": {Used: []string{"arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
 	// real_sequences.PowerTendsToZero
@@ -7368,8 +7696,6 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_d3edecba4410f7ca": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure", "arith:structure-instances", "chase"}},
 	// int_ring.LessThanTrans
 	"prop_d3f3b8629a43d6a7": {Used: []string{"arith:nat"}, Denied: []string(nil)},
-	// cohomology_long_exact.CoconnectingTowerIsomorphism
-	"prop_d407c84a40d42744": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// vec_null.BoundedPowerImageNull
 	"prop_d40e11dc4d6179a7": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// int_ring.LessEqCancelMulLeft
@@ -7464,8 +7790,12 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_d5909276984ada0c": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
 	// real_derivative.DerivativeNeg
 	"prop_d5b1e1da0e125361": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// good_cover.PackedParameterRangeOpen
+	"prop_d5bb55a0c711dec5": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// measure_integral.BoundedMeasurableProduct
 	"prop_d5c662230d893c06": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// vec_form.WedgeForm
+	"prop_d5c8899ff962edb0": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// real_derivative.DerivativeSum
 	"prop_d5e2c0dbffd2bc8b": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// module.SmulOne
@@ -7540,10 +7870,10 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_d71d92ddf9fbde6d": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// measure_integral.AEBoundedIntegral
 	"prop_d71de5c9f35b075d": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// simplex_integral.PutInvariance
+	"prop_d7277248b006bc6": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// valuation_ring.idealValuesOne
 	"prop_d72ad5c743381e49": {Used: []string{"arith:nat"}, Denied: []string(nil)},
-	// plane_model.PlaneModelArithmeticGenus
-	"prop_d734645375c657ff": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
 	// cardinality.CardLeDiffAdd
 	"prop_d742bbf8e31d1b43": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// real_pow.PowPos
@@ -7552,6 +7882,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_d767ff3c54dc0d35": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// real_convex.ConvexCombinationInsert
 	"prop_d769f3883cebc9e5": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// good_cover.PackedParameterTube
+	"prop_d7754aa65f84b62": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// simplicial_chain.BoundaryTwice
 	"prop_d776b3b8e935c546": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// gauss_sum.TwistedGaussSum
@@ -7574,6 +7906,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_d7d348a530bc0669": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// group_cm_type.kernelConjugate
 	"prop_d7ea0edc02119eec": {Used: []string{"arith:modulus", "arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
+	// plane_model.PlaneModelArithmeticGenus
+	"prop_d7f1e88d95fd9ced": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
 	// hedge_criterion.spinTrackExpansion
 	"prop_d81ba1e836125fa4": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// datatype_universe.numTagDef
@@ -7594,6 +7928,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_d873f8baa92bee2d": {Used: []string{"arith:modulus", "arith:nat", "arith:real"}, Denied: []string(nil)},
 	// finite_field.FiniteConstantsContained
 	"prop_d89f911563bd0f6a": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// good_cover.ChordParameterPacking
+	"prop_d8a00d26374f1018": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// polynomial_division.LeadingTermCancel
 	"prop_d8a15bf0c9cb6300": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// complete_metric.BaireCategory
@@ -7606,6 +7942,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_d8bb98e8056c039d": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// structure_sheaf.BasicOpenSectionKernel
 	"prop_d8be94e76c44ba06": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
+	// de_rham_sheaf.DeRhamSheafTheorem
+	"prop_d8d98fd4ec1a4ba": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// nat_prime.SquaresDistinctModPrime
 	"prop_d8dedcb5e5ad8ba5": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// standard_quotient_spaces.CircleTwoArcs
@@ -7634,20 +7972,18 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_d98ac3c042691592": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
 	// square_zero_extension.LiftDifferenceDerivation
 	"prop_d98d674dee368043": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
-	// twist_quotient_bound.subgroupAverageBounds
-	"prop_d9909ad1544eaee5": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// real_topology.ClosedIntervalIsInterval
 	"prop_d9987c951ce595": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// constant_galois.ConstantTraceDual
 	"prop_d9a9d8eadfc4dcfb": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
+	// galois_good_open.GaloisGoodOpenLocalize
+	"prop_d9adabba5a5cbdd0": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// random_variable.continuityFromAbove
 	"prop_d9b573a497dbabe4": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// nonneg_real_formal_diff.OfNumLessEq
 	"prop_d9cab71f8dbb2838": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
 	// complex_exp.EulerIdentity
 	"prop_d9d3e5c7cba66055": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
-	// twist_quotient_bound.PlaneChartMeetsInvariantChart
-	"prop_d9e0b8cff6748499": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// ring_ideal.SpanUnionIdeals
 	"prop_d9f993d4fb6ee4ba": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// real_field.RealDivDef
@@ -7674,11 +8010,11 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_da98eebb3f9458d9": {Used: []string(nil), Denied: []string{"chase"}},
 	// real_integral.IntegralReverse
 	"prop_da9a9119697f9161": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
-	// de_rham.ClassAddExact
-	"prop_daba544e912867a0": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// singular_set.SingularMapFace
+	"prop_daa07c554d860880": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// sheaf_cech_comparison.cechSignedLift
 	"prop_dac43103a1dacff2": {Used: []string{"arith:nat"}, Denied: []string(nil)},
-	// euclidean_simplex.codegeneracySum
+	// euclidean_simplex.CodegeneracySum
 	"prop_dac9f58584e8c400": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// complex_field.ComplexNegDef
 	"prop_dacb242ceba10a44": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:structure-instances"}},
@@ -7714,6 +8050,10 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_dbb4c79564696f1c": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// real_sgn_abs.AbsBounds
 	"prop_dbbdf068de32dd43": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
+	// vec_form.AlternatingExpansion
+	"prop_dbcffd6c1ed2cf7a": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// sheaf_cech_comparison.lerayTowerEvaluation
+	"prop_dbd7b387548af361": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// curve_zeta.ConstantsAtLeastTwo
 	"prop_dbdb532cc857041": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// curve_point_count.EvaluationPointsCount
@@ -7730,8 +8070,6 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_dc1ccd36cd322074": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// finite_field.XPowerMinusXRoots
 	"prop_dc265af893439de3": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
-	// closed_point.QuadraticMaximalIdealClassification
-	"prop_dc486074de50e632": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// int_div_rem.DivUnique
 	"prop_dc5318d88006892f": {Used: []string(nil), Denied: []string{"arith:int"}},
 	// real_rpow.SqrtDerivative
@@ -7770,6 +8108,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_dd2ac3e90d700533": {Used: []string(nil), Denied: []string{"chase"}},
 	// residue.ArgumentPrincipleHolomorphic
 	"prop_dd489e5634976265": {Used: []string{"arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
+	// vec_integral.CutOffIntegralScale
+	"prop_dd499601e1e62d16": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// godement_trees.GodementAfterCofacePaths
 	"prop_dd6ea10965a922df": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// uniform_sign_table.MoveMemberToFront
@@ -7856,12 +8196,16 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_dfbea2644fd7fb9c": {Used: []string{"arith:modulus", "arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
 	// group_cohomology.groupTupleProductNext
 	"prop_dfc41495c1c482fc": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// smooth_manifold.ConvexOpenContraction
+	"prop_dfd9669549cd902d": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// eudoxus_slope.LessEqExists
 	"prop_dfea450850e28a8d": {Used: []string{"arith:nat"}, Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
 	// ring_ideal.PrimeAvoidingPowers
 	"prop_dfea4c75820e4993": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// site_tensor.PowerLabelsCard
 	"prop_dff468f4777c346c": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// de_rham_sheaf.ClosedFunctionForm
+	"prop_e00e3e757fa05bb": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// real_construction.RealLeDef
 	"prop_e016407c919430e2": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
 	// int_ring.SubRightZero
@@ -7896,12 +8240,12 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_e0bc1adc29338ffc": {Used: []string(nil), Denied: []string{"arith:int", "arith:modulus", "arith:nat", "arith:real", "arith:structure", "arith:structure-instances", "chase"}},
 	// cauchy_integral.PowerSeriesExpansion
 	"prop_e0c041ca8f243e7d": {Used: []string{"arith:modulus", "arith:nat", "arith:real"}, Denied: []string(nil)},
-	// elliptic_hasse_weil.HasseTheoremReal
-	"prop_e0cd9f671f62c121": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// cyclic_group.CyclicSubgroupSubgroup
 	"prop_e0d24e7a0af889ca": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// finite_field.FiniteConstantsFermat
 	"prop_e0e75fbb0d27f453": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// euclidean_topology.AppendDistance
+	"prop_e0e7c49471311243": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// polynomial_algebra.MonomialAddIn
 	"prop_e132b7dbf30280f5": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// projective_presentation.ProjectiveGenusIsCurveGenus
@@ -7922,6 +8266,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_e17bbe1afd56d4a7": {Used: []string(nil), Denied: []string{"chase"}},
 	// smooth_curve_riemann_roch.CanonicalDivisorModel
 	"prop_e196beefe51814ae": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
+	// real_sum.SumInvolutionCancels
+	"prop_e1a33f62df0937c1": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// field_etale_site.galoisOverlapHeadFace
 	"prop_e1c449c21b300c91": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// godement_trees.GodementSuccessorTrees
@@ -7930,6 +8276,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_e1f12497d5e5e3fc": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// binomial.ColumnTwo
 	"prop_e1f785f48682d8fd": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// vec_form.AlternatingDoubleSum
+	"prop_e1fbd363df0e0f": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// weighted_divisors.WeightedCountRecurrence
 	"prop_e21bd93090748cdb": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// residue.InversePowerDerivative
@@ -7946,6 +8294,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_e292d9cbe8d32c5c": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// affine_subdivision.AffineConeBoundary
 	"prop_e2a3d8adecaa7c28": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// good_cover.ChordDistanceDiagonalHessian
+	"prop_e2b9f08bd93e809c": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// cauchy_integral.HolomorphicDerivative
 	"prop_e2bf1f9b59e5eb69": {Used: []string{"arith:modulus", "arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
 	// real_uniform_convergence.UniformCauchy
@@ -7956,8 +8306,12 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_e2de49b5140d596e": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// variance_stopping.stoppedRowAnalytics
 	"prop_e2ee55851daa9114": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// cohomology_long_exact.CoconnectingTowerPositiveIsomorphism
+	"prop_e2f64200059f83c3": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// group.SubgroupSubset
 	"prop_e30c1b248cd4dd61": {Used: []string(nil), Denied: []string{"chase"}},
+	// smooth_singular.SmoothVertex
+	"prop_e325177656fe405e": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// rational.RationalAdd
 	"prop_e32a5841db43aac2": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// path_integral.SegmentReverse
@@ -8004,8 +8358,6 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_e3f4d6b9f3d8a66": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// projective_line_duality.DualityInverseLinear
 	"prop_e3fda66b47b441c2": {Used: []string{"arith:int", "arith:nat", "arith:structure"}, Denied: []string(nil)},
-	// plane_model.PlaneModelInAmbient
-	"prop_e40d156043b596bd": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// simplicial_set.FaceIterateTopDegeneracyAbove
 	"prop_e421343635ceb908": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// real_function_limits.PuncturedBallPoint
@@ -8024,6 +8376,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_e47062ec9e4269f8": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// curve_degree.SectionChartQuotients
 	"prop_e47324768aa7df79": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
+	// simplex_integral.FirstCoordinateInnermost
+	"prop_e494f7e1c7369321": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// nonneg_real_formal_diff.TrealEqTrans
 	"prop_e499aa218344b772": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
 	// nat_arith.Factorial
@@ -8034,6 +8388,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_e4b5964860bb7d8c": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// int_ring.SquareNonneg
 	"prop_e4c61ab035a7f239": {Used: []string{"arith:nat"}, Denied: []string{"arith:int"}},
+	// site_kummer_cohomology.KummerZeroLevels
+	"prop_e4c744938c3e495": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
 	// nat_order.SquareBracket
 	"prop_e4ddac4ca4254fa6": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// separable_polynomial.SplitsExtension
@@ -8076,8 +8432,6 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_e5c8a3c929f9e712": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// curve_degree.EqualDegreeScale
 	"prop_e5d44fbe909cbc9d": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
-	// twist_quotient_bound.InvariantChartFractions
-	"prop_e5dd72718ecdce7": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// cardinality.CardEqBijection
 	"prop_e5df3ba593565482": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// submodule.SpanFiniteSums
@@ -8108,12 +8462,16 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_e62977f87d447fc9": {Used: []string{"arith:int", "arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// lp_quotient.IntegralOnClasses
 	"prop_e63666936129d1fb": {Used: []string{"arith:modulus", "arith:nat", "arith:real"}, Denied: []string(nil)},
+	// plane_model.PlaneChartsMeet
+	"prop_e63e098847f50c40": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// kan_complex.OneDimensionalHornFill
 	"prop_e64ad8eda6a187f6": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// quasi_category.EdgeHomotopicEnds
 	"prop_e66a0a060a16a2e6": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// sheaf_cohomology.GodementAugmentationKernelIsomorphism
 	"prop_e66b8c2c881aa7ab": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// cohomology_long_exact.FirstCohomologyOfAcyclicMiddle
+	"prop_e677d100f2b17a06": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// lattice_pair_sequence.ConnectingLinear
 	"prop_e68852396155dd46": {Used: []string{"chase"}, Denied: []string(nil)},
 	// finite_field.FiniteFieldSizePower
@@ -8128,6 +8486,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_e6bfe4ddacd03065": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// godement_complex.GodementSecondZeroCofaceLeaves
 	"prop_e6c2e4314bb03e51": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// simplex_integral.PrependInSimplex
+	"prop_e6c89bce69915114": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// nonneg_real.MulLeftId
 	"prop_e6ca157404b54a9a": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
 	// constant_field_extension.ConstantChartContract
@@ -8136,10 +8496,14 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_e6d4518dad88d7d6": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// nonneg_integral.MonotoneConvergence
 	"prop_e6dac55e31f33e72": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// differential_form.PullbackLinear
+	"prop_e6dcecc5370ed9a1": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// simplicial_set.SimplexFaceDegeneracyAbove
 	"prop_e6e5e01ca147a5c1": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// cech_refinement.OverlapRefineCompose
 	"prop_e6f2ebe227bcb3c3": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// fixed_twist_models.FixedTwistedUpperBound
+	"prop_e6f518283cb5883f": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// real_derivative.MeanValueBetween
 	"prop_e6f812f0bb61306d": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// sheaf_cohomology.godementSupportedZeroCycle
@@ -8158,6 +8522,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_e77777dfb5d22435": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// complex_topology.ContinuousAtParts
 	"prop_e779344df40554d6": {Used: []string{"arith:modulus", "arith:nat", "arith:real"}, Denied: []string(nil)},
+	// simplicial_module.SimplicialHomotopyChainHomotopy
+	"prop_e77ade215bcf38a1": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// pairs.SndDef
 	"prop_e78525168d9e6d7b": {Used: []string(nil), Denied: []string{"arith:int", "arith:modulus", "arith:nat", "arith:real", "arith:structure", "arith:structure-instances", "chase"}},
 	// nat_arith.NumeralMul
@@ -8182,8 +8548,6 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_e80026921e844e9": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// complex_topology.LimitAtInv
 	"prop_e805fb856acb4185": {Used: []string{"arith:modulus", "arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
-	// zeta_recurrence.TraceFromLucas
-	"prop_e8104dc16cd5e578": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
 	// polynomial_roots.RootBound
 	"prop_e821827f6d6b360a": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// conditional_expectation.CondExpBoundedProductResidual
@@ -8210,8 +8574,12 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_e8c7a6f5b4c43055": {Used: []string(nil), Denied: []string{"chase"}},
 	// homotopy.PathReparametriseHomotopic
 	"prop_e8d0e9fd64559a0f": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// differential_form.FormAdd
+	"prop_e8db7e7cafecc3dc": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// real_valued.MetricDistanceContinuous
 	"prop_e8e4077b8d8683b9": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// differential_form.ExteriorDerivativeWedgeClosed
+	"prop_e8eca2b0deda6d60": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// kuhn.KuhnChainFaceVertices
 	"prop_e8ed79c92980ce16": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// circle.CurveProperClosedSubsetArc
@@ -8262,6 +8630,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_ea47b41f47484926": {Used: []string{"arith:modulus", "arith:nat", "arith:real"}, Denied: []string(nil)},
 	// fractional_ideal.FractionalInverseScale
 	"prop_ea9212fb4d79baee": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
+	// twist_quotient_bound.InvariantChartFractions
+	"prop_ea980b1bbadb6c5b": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// module_homomorphism.HomPointwiseNeg
 	"prop_eaaa1d1aeb4c0da2": {Used: []string{"chase"}, Denied: []string(nil)},
 	// invertible_lattice_pair.InvertibleHomIsScale
@@ -8280,22 +8650,28 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_eb474a5db9c1f5c2": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// polynomial.DegreeMul
 	"prop_eb5e08bb7ecd9626": {Used: []string{"arith:nat"}, Denied: []string(nil)},
-	// plane_model.PlaneModelOverPolynomials
-	"prop_eb660f2f1fc03620": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// real_derivative.DerivativeNonposDecreasing
 	"prop_eb66d077b34add37": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// real_integral.IntegrableBounded
 	"prop_eb6e05e9e6b3741e": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// module_record.RingMulDef
 	"prop_eb79000a5fa7e083": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure", "arith:structure-instances", "chase"}},
+	// simplex_integral.SwapInSimplex
+	"prop_eb7f4da67e8b7b7d": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// differential_form.FormCombination
+	"prop_eb8c3073d2d0fb8c": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// real_sequences.CauchyClusterPointConverges
 	"prop_eb998d8b9c454d59": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// int_ring.SubRightDistrib
 	"prop_eb9ee4b2c12944c5": {Used: []string{"arith:nat"}, Denied: []string{"arith:int"}},
 	// godement_trees.GodementPushCongruence
 	"prop_eba24be136f7bcf7": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// twist_quotient_bound.CoarseBoundAtExtendedConstants
+	"prop_eba4f6cd1a1ffe2a": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// rational.NearestInteger
 	"prop_eba7034d072e6cce": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// vec_form.PullbackLinear
+	"prop_ebabccd56a7b28cf": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// complex_polynomial.PolynomialHigherTermsBound
 	"prop_ebaf411c2a055bc": {Used: []string{"arith:modulus", "arith:nat", "arith:real"}, Denied: []string(nil)},
 	// prime_distribution.MangoldtLessEqLog
@@ -8306,6 +8682,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_ebcbd18790912b0c": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// inverse_function.GraphDerivativeAlongLine
 	"prop_ebd208c6e04257f7": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// simplex_integral.TriangleSlices
+	"prop_ebd467e009c21b9d": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// complex_abs.AbsRootOfUnity
 	"prop_ebd4ebb84e12f132": {Used: []string{"arith:modulus", "arith:nat", "arith:real"}, Denied: []string(nil)},
 	// group.GroupOn
@@ -8368,6 +8746,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_ed605d9d078ca929": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// ordered_field.MultipleOfOnePositive
 	"prop_ed63d9c1edce89de": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// singular_sheaf.VertexAugmentationMap
+	"prop_ed63e3aa7604530e": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// matching.Hall
 	"prop_ed6876efafa3247c": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// event_integral.IntegrableOnEvent
@@ -8430,6 +8810,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_eeb1d46462a75014": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
 	// int_embed.Archimedean
 	"prop_eeb65672302868ff": {Used: []string(nil), Denied: []string{"arith:int"}},
+	// simplex_integral.SwapInvariance
+	"prop_eebbbec8bf9f95b7": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// int_pow.IntPowDef
 	"prop_eec0786f8eff3c4": {Used: []string(nil), Denied: []string{"arith:int"}},
 	// placement_convexity.tightenTable
@@ -8494,6 +8876,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_f077614033eee4e1": {Used: []string{"arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
 	// lefschetz.QuantifierFreeStability
 	"prop_f07c88a0195d9c63": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// simplex_integral.SwapBoundedUniform
+	"prop_f07fd781e47f69b0": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// standard_quotient_spaces.CircleMapOnto
 	"prop_f08244e410546b3f": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// primitive_root.DivisorPinnedByPrimePower
@@ -8516,8 +8900,6 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_f0e32d603608e32d": {Used: []string(nil), Denied: []string{"arith:int", "arith:modulus", "arith:nat", "arith:real", "arith:structure-instances"}},
 	// quadratic_residue.LeastResiduesPermute
 	"prop_f0e952a9260be094": {Used: []string{"arith:nat"}, Denied: []string(nil)},
-	// cohomology_long_exact.CohomologyOneCokernel
-	"prop_f0ef4de4ad0db4bd": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// measurable_function.RealMeasurableSum
 	"prop_f0f5bcf1c1f02e02": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// finite_sum.ModuleSumTriangleSwap
@@ -8528,9 +8910,9 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_f12c6f8bc5f5715e": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// complex_derivative.DerivativeId
 	"prop_f12cca54d847a12a": {Used: []string{"arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
-	// thom_form.DiagonalReproducing
-	"prop_f13ba68e2537eb3d": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
-	// curve_zeta.CurveReciprocalRootsExist
+	// good_cover.ChordProjectionInSmallBall
+	"prop_f133d965c84b886f": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// weil_curve.CurveReciprocalRootsExist
 	"prop_f151a99ee4d177f3": {Used: []string{"arith:int", "arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
 	// lebesgue_riemann.LebesgueNonnegIntegralOnInterval
 	"prop_f1564aeec1db2728": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
@@ -8548,8 +8930,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_f1c796b7f0e09f63": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// real_integral.IntegralAdditive
 	"prop_f1d1e03b969f2bc1": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
-	// curve_zeta.PointCountPowerSum
-	"prop_f1e546c81cf9bc8e": {Used: []string{"arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
+	// weil_curve.PointCountPowerSum
+	"prop_f1e546c81cf9bc8e": {Used: []string{"arith:int", "arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
 	// int_ring.AddRightInverse
 	"prop_f1e6b1aad4c8c26e": {Used: []string{"arith:nat"}, Denied: []string{"arith:int"}},
 	// kan_complex.StandardSimplexNotKan
@@ -8586,8 +8968,6 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_f28a6d1cd1511757": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure", "arith:structure-instances", "chase"}},
 	// formal_series.NumeratorClassSums
 	"prop_f2933b00e29b8d19": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
-	// cohomology_long_exact.CoconnectingTowerPositiveIsomorphism
-	"prop_f29c429dd14befd5": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// group.IdempotentIsOneOn
 	"prop_f2b7dfb56ef04b9a": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure", "arith:structure-instances", "chase"}},
 	// black_scholes.BlackScholesTerminal
@@ -8678,6 +9058,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_f4c589b86b5d1f85": {Used: []string{"arith:modulus", "arith:nat", "arith:real"}, Denied: []string(nil)},
 	// lp_quotient.LpRealSubmodule
 	"prop_f4c9f97bb5666b84": {Used: []string{"arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
+	// acyclic_resolution.ResolutionGodementRows
+	"prop_f4ea088b259d3319": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// finite_group_cohomology.cyclicDimensionShift
 	"prop_f4f04cdbc30d28d3": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// real_closed_field.EuclideanField
@@ -8730,12 +9112,16 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_f672ac96dc15fbcb": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// real_exp_log.ExpZero
 	"prop_f672f73596ffd85b": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// weil_curve.CurveReciprocalRootsProduct
+	"prop_f6962e5d2abc2006": {Used: []string{"arith:int", "arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
 	// algebraic_closure.PrimitiveElement
 	"prop_f6967267aacbe17a": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// random_variable.DistributionFunctionRightContinuous
 	"prop_f6a4348dd5222e3f": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// cauchy_integral.TriangleBoundaryLinear
 	"prop_f6af3186ce847bb7": {Used: []string{"arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
+	// twist_quotient_bound.PlaneChartMeetsInvariantChart
+	"prop_f6c7c39344a1428f": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// comm_ring.CommRingOnUniverse
 	"prop_f6dc7a8fdd02a70b": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure", "arith:structure-instances", "chase"}},
 	// complex_field.ComplexFieldOpsDef
@@ -8758,8 +9144,6 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_f72c20283b9af51a": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// placed_networks.ExteriorLevelRatios
 	"prop_f72e31655e797a5d": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
-	// twist_quotient_bound.CoarseBoundAtExtendedConstants
-	"prop_f74379af79b624e8": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// group_character.SubgroupCharacterSum
 	"prop_f74a85e1d8a14b34": {Used: []string{"arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
 	// ordered_field.SignNeg
@@ -8772,10 +9156,10 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_f77291e0b2d9de7d": {Used: []string{"arith:modulus", "arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
 	// determinant.DeterminantTriangular
 	"prop_f7a93f93facfca59": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
-	// zeta_recurrence.LucasIdentity
-	"prop_f7aa460f1154a2f2": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
 	// complex_field.ComplexImDef
 	"prop_f7b71c19dc32fa9d": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:structure-instances"}},
+	// vec_smooth.ContinuouslyDifferentiableDerivative
+	"prop_f7ba1be9bb911eb5": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// kan_fibration.ExactAtFiber
 	"prop_f7c79fda209a7b1b": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// nat_sum.InclusionExclusion
@@ -8788,6 +9172,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_f7d39ddffd36b87e": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// group.InOwnLeftCosetOn
 	"prop_f7f4e54fa829e676": {Used: []string(nil), Denied: []string{"chase"}},
+	// vec_form.PullbackIdentity
+	"prop_f80639affd38c74c": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// singular_homology.retractionSmall
 	"prop_f82cda74d3395f1": {Used: []string{"chase"}, Denied: []string(nil)},
 	// curve_etale_places.PlaceLiftCentre
@@ -8802,6 +9188,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_f87dee79cfc8dd22": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// cech_pullback.OverlapDecompositionImage
 	"prop_f8a3d31b90397fa": {Used: []string{"arith:nat"}, Denied: []string(nil)},
+	// euclidean_simplex.CofaceSmooth
+	"prop_f8b1c7d0fb9af8a2": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// complex_derivative.DerivativeInv
 	"prop_f8b7f300b37d89f5": {Used: []string{"arith:modulus", "arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
 	// homotopy_group.Assoc
@@ -8810,14 +9198,14 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_f8e3b138ea4e6601": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
 	// flat_module.IdealQuotientModuleOn
 	"prop_f8e527dc2d00b243": {Used: []string{"arith:nat", "chase"}, Denied: []string(nil)},
+	// vec_smooth.SmoothCoordinateBlock
+	"prop_f8e5f54ca2068225": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// path_integral.CircleIntegralBound
 	"prop_f8e6bf286d1d62a2": {Used: []string{"arith:modulus", "arith:nat", "arith:real"}, Denied: []string(nil)},
 	// real_trigonometry.CosQuadraticBound
 	"prop_f8eb70fd7b17dce5": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// lp_space.EssentialSupZeroIffAE
 	"prop_f8ef7e8da1cc5ab2": {Used: []string{"arith:modulus", "arith:nat", "arith:real"}, Denied: []string(nil)},
-	// closed_point.ChartOneQuartic
-	"prop_f8f15a8dc54368fb": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// real_taylor.RealSegmentTowerBound
 	"prop_f8f7f8db3ab72584": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// kuhn_labelling.KuhnReducedIff
@@ -8908,8 +9296,10 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_fb1cd1f8685e6264": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// int_ring.LessThanSubAddRight
 	"prop_fb1faa7a2a37e9a1": {Used: []string{"arith:nat"}, Denied: []string{"arith:int"}},
-	// elliptic_hasse_weil.RiemannHypothesisEllipticReal
-	"prop_fb2f02457bc20ad9": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// vec_smooth.SmoothMapConcat
+	"prop_fb40942b12cb9d40": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// euclidean_topology.ClosedBallCompact
+	"prop_fb4830dcb75e9ef": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// real_topology.ClosedIffSequential
 	"prop_fb50123f60f64a9e": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// cech_cohomology.cechPrismEndFaces
@@ -8926,16 +9316,12 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_fbbbf03d9b425946": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:real", "arith:structure-instances"}},
 	// lefschetz.PrimeFamilyTransfer
 	"prop_fbbca4eecc65db4d": {Used: []string{"arith:nat"}, Denied: []string(nil)},
-	// curve_tate_module.PicZeroDivisibleFromCoset
-	"prop_fc0ace0365896bca": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
 	// vec_derivative.VecDerivativeExactIncrement
 	"prop_fc0c64eae8182e3d": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// vec_critical_point.coordinatePartial
 	"prop_fc16f85c40b8ddfb": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// set_basic.SetComprehensionDef
 	"prop_fc352ef0a02db2c4": {Used: []string(nil), Denied: []string{"chase"}},
-	// quadratic_twist.TwistSolutionBijection
-	"prop_fc435fcd235e22a9": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
 	// real_inverse_trigonometry.TanDerivative
 	"prop_fc43ca13e5b0e4cd": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// vec_null.NullSetFiniteCubes
@@ -8946,6 +9332,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_fc5563d3aaffcb94": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// curve_etale_places.GenericLiftAutomorphism
 	"prop_fc5d7c168dfaba2c": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
+	// vec_form.MinorBasisDelta
+	"prop_fc68bc8d1fecf193": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// cyclic_group.IterateOnPowers
 	"prop_fc729285eda6309": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// real_pow.PowAboveTangentLine
@@ -8978,6 +9366,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_fd1cfe06a1f976d": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// hilbert_space.OrthogonalDecompositionUnique
 	"prop_fd1fcadab687456": {Used: []string{"chase"}, Denied: []string(nil)},
+	// form_homotopy.HomotopyOperator
+	"prop_fd34923410bf3399": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// complex_field.ComplexSubDef
 	"prop_fd3a8e21e7ee86f3": {Used: []string(nil), Denied: []string{"arith:modulus", "arith:structure-instances"}},
 	// set_basic.InsertDef
@@ -8994,6 +9384,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_fdb8a061bb28f486": {Used: []string{"arith:int", "arith:nat"}, Denied: []string(nil)},
 	// nat_parity.EvenDouble
 	"prop_fde1922ae4407aec": {Used: []string(nil), Denied: []string{"arith:int", "arith:modulus", "arith:nat", "arith:real", "arith:structure", "arith:structure-instances", "chase"}},
+	// vec_form.PullbackForm
+	"prop_fde4d8e760795cfe": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// euclidean_topology.ContinuousAtCoordinates
 	"prop_fe08bec44ed04d06": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// real_pow.PowAdd
@@ -9020,6 +9412,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_fe64b2b9da537a40": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// complex_cpow.CpowDifferenceBound
 	"prop_fe6e2a7c68f8409c": {Used: []string{"arith:modulus", "arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
+	// good_cover.ChordMinimumStationaryInChart
+	"prop_fe706ba01b1944a5": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// cauchy_integral.MeanValueCircle
 	"prop_fe7199f7be68114d": {Used: []string{"arith:modulus", "arith:nat", "arith:real", "arith:structure", "arith:structure-instances"}, Denied: []string(nil)},
 	// residue.ZeroOrderUnique
@@ -9034,10 +9428,14 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_fe97a6be2a12c13b": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// real_continuous.ContinuousCompactUniformlyContinuous
 	"prop_feb62068178618ee": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
+	// vec_form.ExteriorDerivativeSquareZero
+	"prop_fec99a8eef0aad62": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 	// nat_order.WellOrdering
 	"prop_fed09bee023838a4": {Used: []string(nil), Denied: []string{"arith:int", "arith:modulus", "arith:nat", "arith:real", "arith:structure-instances"}},
 	// characteristic_polynomial.CompanionReciprocalPolynomial
 	"prop_fee7aef21b165fb7": {Used: []string{"arith:nat", "arith:structure"}, Denied: []string(nil)},
+	// godement_complex.GodementSecondCofaceMap
+	"prop_feeb253947db7ead": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// int_div_rem.OfNumDiv
 	"prop_fefd80eda66203e2": {Used: []string(nil), Denied: []string{"arith:int"}},
 	// nat_divides.DivisorQuotient
@@ -9046,6 +9444,8 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_ff3348c1c8977198": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// int_ring.MulMonoid
 	"prop_ff37e9568c598836": {Used: []string(nil), Denied: []string{"arith:int"}},
+	// acyclic_resolution.AcyclicResolutionVanishing
+	"prop_ff5c2a7d56b592a5": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// kan_complex.HornFillerOpposite
 	"prop_ff6dad9311ec5a8d": {Used: []string{"arith:nat"}, Denied: []string(nil)},
 	// simplicial_set.BoundaryConeSimplicialSet
@@ -9064,4 +9464,4 @@ var policies = map[core.PropKey]proof.Policy{
 	"prop_fffaafbaa966b7c": {Used: []string{"arith:nat", "arith:real"}, Denied: []string(nil)},
 }
 
-const Digest = "02c4e419a78c0e3e475299968003c7999a41e8e6f3bab94b22c75d27fba68fb6"
+const Digest = "16370e6aa3fe46d92f38b3ff98ca39845ec2497a3a1d295376cecff41b91812c"

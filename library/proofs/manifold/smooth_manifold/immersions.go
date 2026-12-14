@@ -13,7 +13,7 @@ import (
 
 var ImmersionAtlasCriterion = immersionAtlasCriterionThm{family.Add(registry.ProofEntry{
 	Name: "ImmersionAtlasCriterion",
-	Key:  "prop_f9d8e129da4bbb70",
+	Key:  "prop_a0c7e78bc6831889",
 	Reading: "It is enough to test original atlas pairs, but only where " +
 		"the source point and its image lie in their respective domains. " +
 		"Empty source carriers satisfy the derivative condition vacuously.",
@@ -26,20 +26,14 @@ var ImmersionAtlasCriterion = immersionAtlasCriterionThm{family.Add(registry.Pro
 		matrix.MatrixActAssoc,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n m:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀S:set(set(B)). " +
-			"∀ℬ:set(prod(set(B), B → num → real)). " +
-			"∀f:(A → B).",
-		Hypotheses: []string{
-			"smooth_manifold_map⟨n, m⟩(T, 𝒜, S, ℬ, f)",
-		},
-		Conclusion: "smooth_manifold_immersion⟨n, m⟩(T, 𝒜, S, ℬ, f) ⇔ " +
+		Binders:    "∀M:manifold_ops(A). ∀N:manifold_ops(B). ∀f:(A → B).",
+		Hypotheses: []string{"smooth_manifold_map(M, N, f)"},
+		Conclusion: "smooth_manifold_immersion(M, N, f) ⇔ " +
 			"(∀c:prod(set(A), A → num → real). ∀d:prod(set(B), B → num → real). ∀x:A. " +
-			"    c ∈ 𝒜 ∧ d ∈ ℬ ∧ x ∈ fst(c) ∧ f(x) ∈ fst(d) ⇒ " +
-			"    injective_on({y:num → real | vec⟨n⟩(y)}, " +
-			"        matrix_act⟨n⟩(vec_jacobian_matrix⟨n, m⟩(«coordinate map»(c, d, f), snd(c)(x)))))",
+			"    c ∈ M.atlas ∧ d ∈ N.atlas ∧ x ∈ fst(c) ∧ f(x) ∈ fst(d) ⇒ " +
+			"    injective_on({y:num → real | vec⟨M.dim⟩(y)}, " +
+			"        matrix_act⟨M.dim⟩( " +
+			"            vec_jacobian_matrix⟨M.dim, N.dim⟩(«coordinate map»(c, d, f), snd(c)(x)))))",
 	},
 		"The forward direction uses AtlasMemberCompatible. For the converse, choose "+
 			"original charts through the source point and its image; CompatibleTransition "+
@@ -49,7 +43,7 @@ var ImmersionAtlasCriterion = immersionAtlasCriterionThm{family.Add(registry.Pro
 
 var ImmersionCompose = immersionComposeThm{family.Add(registry.ProofEntry{
 	Name: "ImmersionCompose",
-	Key:  "prop_b9f7962b49ca09ba",
+	Key:  "prop_5e97c7f30db19176",
 	Deps: []registry.EntryLike{
 		ImmersionDef,
 		SmoothMapCompose,
@@ -58,20 +52,12 @@ var ImmersionCompose = immersionComposeThm{family.Add(registry.ProofEntry{
 		matrix.MatrixActAssoc,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n m k:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀S:set(set(B)). " +
-			"∀ℬ:set(prod(set(B), B → num → real)). " +
-			"∀R:set(set(C)). " +
-			"∀𝒞:set(prod(set(C), C → num → real)). " +
-			"∀f:(A → B). " +
-			"∀g:(B → C).",
+		Binders: "∀M:manifold_ops(A). ∀N:manifold_ops(B). ∀P:manifold_ops(C). ∀f:(A → B). ∀g:(B → C).",
 		Hypotheses: []string{
-			"smooth_manifold_immersion⟨n, m⟩(T, 𝒜, S, ℬ, f)",
-			"smooth_manifold_immersion⟨m, k⟩(S, ℬ, R, 𝒞, g)",
+			"smooth_manifold_immersion(M, N, f)",
+			"smooth_manifold_immersion(N, P, g)",
 		},
-		Conclusion: "smooth_manifold_immersion⟨n, k⟩(T, 𝒜, R, 𝒞, g ∘ f)",
+		Conclusion: "smooth_manifold_immersion(M, P, g ∘ f)",
 	},
 		"Choose an intermediate compatible chart through f(x) and shrink to the common "+
 			"chart preimages. JacobianChain and MatrixActAssoc express the composite "+
@@ -80,7 +66,7 @@ var ImmersionCompose = immersionComposeThm{family.Add(registry.ProofEntry{
 
 var ImmersionLocal = immersionLocalThm{family.Add(registry.ProofEntry{
 	Name: "ImmersionLocal",
-	Key:  "prop_3a35be78e1750de",
+	Key:  "prop_bcd59a8d5d701a2d",
 	Deps: []registry.EntryLike{
 		ImmersionDef,
 		SmoothMapLocal,
@@ -89,27 +75,13 @@ var ImmersionLocal = immersionLocalThm{family.Add(registry.ProofEntry{
 		vec_smooth.PartialDerivativeLocal,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n m:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀S:set(set(B)). " +
-			"∀ℬ:set(prod(set(B), B → num → real)). " +
-			"∀f:(A → B).",
+		Binders: "∀M:smooth_manifold_on(A). ∀N:smooth_manifold_on(B). ∀f:(A → B).",
 		Hypotheses: []string{
-			"smooth_manifold⟨n⟩(T, 𝒜)",
-			"smooth_manifold⟨m⟩(S, ℬ)",
 			"∀x:A. " +
-				"    x ∈ ⋃T ⇒ " +
-				"    ∃U:set(A). " +
-				"        U ∈ T ∧ " +
-				"        x ∈ U ∧ " +
-				"        smooth_manifold_immersion⟨n, m⟩(subtopology(T, U), " +
-				"            open_submanifold_atlas⟨n⟩(T, 𝒜, U), " +
-				"            S, " +
-				"            ℬ, " +
-				"            f)",
+				"    x ∈ ⋃M.topology ⇒ " +
+				"    ∃U:set(A). U ∈ M.topology ∧ x ∈ U ∧ smooth_manifold_immersion(open_submanifold(M, U), N, f)",
 		},
-		Conclusion: "smooth_manifold_immersion⟨n, m⟩(T, 𝒜, S, ℬ, f)",
+		Conclusion: "smooth_manifold_immersion(M, N, f)",
 	},
 		"SmoothMapLocal gives the global smooth map. Restrict a compatible source "+
 			"chart to its intersection with the supplied immersion neighbourhood; "+
@@ -119,7 +91,7 @@ var ImmersionLocal = immersionLocalThm{family.Add(registry.ProofEntry{
 
 var ImmersionDimensionBound = immersionDimensionBoundThm{family.Add(registry.ProofEntry{
 	Name: "ImmersionDimensionBound",
-	Key:  "prop_41055548be9cc79b",
+	Key:  "prop_ea26c4fb0cd73b81",
 	Reading: "Nonemptiness is essential: an empty n-manifold immerses into an empty " +
 		"m-manifold for arbitrary n and m. No target nonemptiness assumption is needed separately.",
 	Deps: []registry.EntryLike{
@@ -130,46 +102,37 @@ var ImmersionDimensionBound = immersionDimensionBoundThm{family.Add(registry.Pro
 		vec_smooth.JacobianMatrixDef,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n m:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀S:set(set(B)). " +
-			"∀ℬ:set(prod(set(B), B → num → real)). " +
-			"∀f:(A → B).",
+		Binders: "∀M:manifold_ops(A). ∀N:manifold_ops(B). ∀f:(A → B).",
 		Hypotheses: []string{
-			"smooth_manifold_immersion⟨n, m⟩(T, 𝒜, S, ℬ, f)",
-			"⋃T ≠ ∅",
+			"smooth_manifold_immersion(M, N, f)",
+			"⋃M.topology ≠ ∅",
 		},
-		Conclusion: "n ≤ m",
+		Conclusion: "M.dim ≤ N.dim",
 	},
-		"Choose a source point and active chart pair. Its Jacobian sends the n standard basis vectors "+
-			"to independent normalized m-vectors, since it acts injectively; IndependentBound gives n≤m."),
+		"Choose a source point and active chart pair. Its Jacobian sends the "+
+			"M.dim standard basis vectors to independent normalized N.dim-vectors, "+
+			"since it acts injectively; IndependentBound gives M.dim≤N.dim."),
 })}
 
 var CompactInjectiveImmersion = compactInjectiveImmersionThm{family.Add(registry.ProofEntry{
 	Name: "CompactInjectiveImmersion",
-	Key:  "prop_602e35492b5f63db",
+	Key:  "prop_5dd97a3f52324389",
 	Reading: "Compactness is used only to recover the topology of the image. This " +
 		"statement does not identify arbitrary injective immersions with embeddings.",
 	Deps: []registry.EntryLike{
 		EmbeddingDef,
 		ImmersionDef,
-		ManifoldDef,
+		SmoothManifoldOn,
 		continuous.CompactHausdorffEmbedding,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n m:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀S:set(set(B)). " +
-			"∀ℬ:set(prod(set(B), B → num → real)). " +
-			"∀f:(A → B).",
+		Binders: "∀M:manifold_ops(A). ∀N:manifold_ops(B). ∀f:(A → B).",
 		Hypotheses: []string{
-			"smooth_manifold_immersion⟨n, m⟩(T, 𝒜, S, ℬ, f)",
-			"compact_in(T, ⋃T)",
-			"injective_on(⋃T, f)",
+			"smooth_manifold_immersion(M, N, f)",
+			"compact_in(M.topology, ⋃M.topology)",
+			"injective_on(⋃M.topology, f)",
 		},
-		Conclusion: "smooth_manifold_embedding⟨n, m⟩(T, 𝒜, S, ℬ, f)",
+		Conclusion: "smooth_manifold_embedding(M, N, f)",
 	},
 		"The immersion supplies a continuous map and a Hausdorff target. "+
 			"CompactHausdorffEmbedding turns its injectivity into a topological "+

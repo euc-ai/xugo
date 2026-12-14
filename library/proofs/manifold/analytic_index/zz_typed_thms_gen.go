@@ -10,7 +10,10 @@ import (
 	"github.com/euc-ai/xugo/core"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
+	"github.com/euc-ai/xugo/library/proofs/manifold/smooth_manifold"
 	"github.com/euc-ai/xugo/library/proofs/manifold/sobolev_section"
+	"github.com/euc-ai/xugo/library/proofs/topology/k_compact_support"
+	"github.com/euc-ai/xugo/library/proofs/topology/projection_bundle"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
 )
@@ -23,6 +26,9 @@ import (
 // signature spells it. A proof file of this family names them bare.
 type (
 	Complex                            = complex_field.Complex
+	ManifoldOps[X TypePhantom]         = smooth_manifold.ManifoldOps[X]
+	ProjectionBundleOps[X TypePhantom] = projection_bundle.ProjectionBundleOps[X]
+	RelativeTriple[X TypePhantom]      = k_compact_support.RelativeTriple[X]
 	SobolevLocalization[X TypePhantom] = sobolev_section.SobolevLocalization[X]
 )
 
@@ -42,8 +48,8 @@ func (th analyticIndexDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th analyticIndexDefThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], a Typed[Set[Prod[Prod[Nat, Fun3[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]], Fun3[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]]]]]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜, a)
+func (th analyticIndexDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], a Typed[Set[RelativeTriple[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]]]]]) Fact {
+	return th.Inst[Type0]().At(M, a)
 }
 
 type analyticIndexHomomorphismThm struct{ entry *registry.ProofEntry }
@@ -58,8 +64,8 @@ func (th analyticIndexHomomorphismThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th analyticIndexHomomorphismThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜)
+func (th analyticIndexHomomorphismThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(M)
 }
 
 type analyticIndexHomomorphismReading struct{ fact Fact }
@@ -82,8 +88,8 @@ func (th analyticIndexOnOperatorsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th analyticIndexOnOperatorsThm) At[Type0 TypePhantom](n, r, q Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], P, Q Typed[Fun3[Type0, Nat, Nat, Complex]], L Typed[SobolevLocalization[Type0]], σ Typed[Fun3[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]], D Typed[Fun3[Fun2[Type0, Nat, Complex], Type0, Nat, Complex]]) Fact {
-	return th.Inst[Type0]().At(n, r, q, T, 𝒜, P, Q, L, σ, D)
+func (th analyticIndexOnOperatorsThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E, F Typed[ProjectionBundleOps[Type0]], L Typed[SobolevLocalization[Type0]], σ Typed[Fun3[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]], D Typed[Fun3[Fun2[Type0, Nat, Complex], Type0, Nat, Complex]]) Fact {
+	return th.Inst[Type0]().At(M, E, F, L, σ, D)
 }
 
 type analyticIndexOnOperatorsReading struct{ fact Fact }
@@ -94,8 +100,28 @@ func (th analyticIndexOnOperatorsThm) Read(instance any) analyticIndexOnOperator
 	return analyticIndexOnOperatorsReading{fact: Read(th.entry, instance)}
 }
 
-func (th analyticIndexOnOperatorsReading) At[Type0 TypePhantom](r, q Typed[Nat], P, Q Typed[Fun3[Type0, Nat, Nat, Complex]], σ Typed[Fun3[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]], D Typed[Fun3[Fun2[Type0, Nat, Complex], Type0, Nat, Complex]]) Fact {
-	return th.fact.At(r, q, P, Q, σ, D)
+func (th analyticIndexOnOperatorsReading) At[Type0 TypePhantom](E, F Typed[ProjectionBundleOps[Type0]], σ Typed[Fun3[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]], D Typed[Fun3[Fun2[Type0, Nat, Complex], Type0, Nat, Complex]]) Fact {
+	return th.fact.At(E, F, σ, D)
+}
+
+type ellipticOperatorIndexDefThm struct{ entry *registry.ProofEntry }
+
+func (th ellipticOperatorIndexDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th ellipticOperatorIndexDefThm) DepName() string { return th.entry.Name }
+
+func (th ellipticOperatorIndexDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th ellipticOperatorIndexDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th ellipticOperatorIndexDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th ellipticOperatorIndexDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E, F Typed[ProjectionBundleOps[Type0]], m Typed[Int], D Typed[Fun3[Fun2[Type0, Nat, Complex], Type0, Nat, Complex]]) Fact {
+	return th.Inst[Type0]().At(M, E, F, m, D)
 }
 
 type indexClassIndependentThm struct{ entry *registry.ProofEntry }
@@ -110,8 +136,8 @@ func (th indexClassIndependentThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th indexClassIndependentThm) At[Type0 TypePhantom](n, r, q Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], P, Q Typed[Fun3[Type0, Nat, Nat, Complex]], v, w Typed[Nat], F, G Typed[Fun3[Type0, Nat, Nat, Complex]], L, H Typed[SobolevLocalization[Type0]], σ, τ Typed[Fun3[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]], D, E Typed[Fun3[Fun2[Type0, Nat, Complex], Type0, Nat, Complex]]) Fact {
-	return th.Inst[Type0]().At(n, r, q, T, 𝒜, P, Q, v, w, F, G, L, H, σ, τ, D, E)
+func (th indexClassIndependentThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E_1, F_1, E_2, F_2 Typed[ProjectionBundleOps[Type0]], L_1, L_2 Typed[SobolevLocalization[Type0]], σ, τ Typed[Fun3[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]], D_1, D_2 Typed[Fun3[Fun2[Type0, Nat, Complex], Type0, Nat, Complex]]) Fact {
+	return th.Inst[Type0]().At(M, E_1, F_1, E_2, F_2, L_1, L_2, σ, τ, D_1, D_2)
 }
 
 type indexClassIndependentReading struct{ fact Fact }
@@ -122,8 +148,8 @@ func (th indexClassIndependentThm) Read(instance any) indexClassIndependentReadi
 	return indexClassIndependentReading{fact: Read(th.entry, instance)}
 }
 
-func (th indexClassIndependentReading) At[Type0 TypePhantom](r, q Typed[Nat], P, Q Typed[Fun3[Type0, Nat, Nat, Complex]], v, w Typed[Nat], F, G Typed[Fun3[Type0, Nat, Nat, Complex]], H Typed[SobolevLocalization[Type0]], σ, τ Typed[Fun3[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]], D, E Typed[Fun3[Fun2[Type0, Nat, Complex], Type0, Nat, Complex]]) Fact {
-	return th.fact.At(r, q, P, Q, v, w, F, G, H, σ, τ, D, E)
+func (th indexClassIndependentReading) At[Type0 TypePhantom](E_1, F_1, E_2, F_2 Typed[ProjectionBundleOps[Type0]], L_2 Typed[SobolevLocalization[Type0]], σ, τ Typed[Fun3[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]], D_1, D_2 Typed[Fun3[Fun2[Type0, Nat, Complex], Type0, Nat, Complex]]) Fact {
+	return th.fact.At(E_1, F_1, E_2, F_2, L_2, σ, τ, D_1, D_2)
 }
 
 type indexLocalizationIndependentThm struct{ entry *registry.ProofEntry }
@@ -138,8 +164,8 @@ func (th indexLocalizationIndependentThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th indexLocalizationIndependentThm) At[Type0 TypePhantom](n, r, q Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], P, Q Typed[Fun3[Type0, Nat, Nat, Complex]], L, H Typed[SobolevLocalization[Type0]], m, s Typed[Int], σ Typed[Fun3[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]], D Typed[Fun3[Fun2[Type0, Nat, Complex], Type0, Nat, Complex]]) Fact {
-	return th.Inst[Type0]().At(n, r, q, T, 𝒜, P, Q, L, H, m, s, σ, D)
+func (th indexLocalizationIndependentThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E, F Typed[ProjectionBundleOps[Type0]], L_1, L_2 Typed[SobolevLocalization[Type0]], m, s Typed[Int], σ Typed[Fun3[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]], D Typed[Fun3[Fun2[Type0, Nat, Complex], Type0, Nat, Complex]]) Fact {
+	return th.Inst[Type0]().At(M, E, F, L_1, L_2, m, s, σ, D)
 }
 
 type indexLocalizationIndependentReading struct{ fact Fact }
@@ -150,8 +176,8 @@ func (th indexLocalizationIndependentThm) Read(instance any) indexLocalizationIn
 	return indexLocalizationIndependentReading{fact: Read(th.entry, instance)}
 }
 
-func (th indexLocalizationIndependentReading) At[Type0 TypePhantom](L, H Typed[SobolevLocalization[Type0]], s Typed[Int]) Fact {
-	return th.fact.At(L, H, s)
+func (th indexLocalizationIndependentReading) At[Type0 TypePhantom](L_1, L_2 Typed[SobolevLocalization[Type0]], s Typed[Int]) Fact {
+	return th.fact.At(L_1, L_2, s)
 }
 
 type indexSameSymbolThm struct{ entry *registry.ProofEntry }
@@ -166,8 +192,8 @@ func (th indexSameSymbolThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th indexSameSymbolThm) At[Type0 TypePhantom](n, r, q Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], P, Q Typed[Fun3[Type0, Nat, Nat, Complex]], L Typed[SobolevLocalization[Type0]], m, s Typed[Int], σ Typed[Fun3[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]], D, E Typed[Fun3[Fun2[Type0, Nat, Complex], Type0, Nat, Complex]]) Fact {
-	return th.Inst[Type0]().At(n, r, q, T, 𝒜, P, Q, L, m, s, σ, D, E)
+func (th indexSameSymbolThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E, F Typed[ProjectionBundleOps[Type0]], L Typed[SobolevLocalization[Type0]], m, s Typed[Int], σ Typed[Fun3[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]], D_1, D_2 Typed[Fun3[Fun2[Type0, Nat, Complex], Type0, Nat, Complex]]) Fact {
+	return th.Inst[Type0]().At(M, E, F, L, m, s, σ, D_1, D_2)
 }
 
 type indexSameSymbolReading struct{ fact Fact }
@@ -178,8 +204,8 @@ func (th indexSameSymbolThm) Read(instance any) indexSameSymbolReading {
 	return indexSameSymbolReading{fact: Read(th.entry, instance)}
 }
 
-func (th indexSameSymbolReading) At[Type0 TypePhantom](L Typed[SobolevLocalization[Type0]], s Typed[Int], E Typed[Fun3[Fun2[Type0, Nat, Complex], Type0, Nat, Complex]]) Fact {
-	return th.fact.At(L, s, E)
+func (th indexSameSymbolReading) At[Type0 TypePhantom](L Typed[SobolevLocalization[Type0]], s Typed[Int], D_2 Typed[Fun3[Fun2[Type0, Nat, Complex], Type0, Nat, Complex]]) Fact {
+	return th.fact.At(L, s, D_2)
 }
 
 type indexSobolevIndependentThm struct{ entry *registry.ProofEntry }
@@ -194,8 +220,8 @@ func (th indexSobolevIndependentThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th indexSobolevIndependentThm) At[Type0 TypePhantom](n, r, q Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], P, Q Typed[Fun3[Type0, Nat, Nat, Complex]], L Typed[SobolevLocalization[Type0]], m, s, t Typed[Int], σ Typed[Fun3[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]], D Typed[Fun3[Fun2[Type0, Nat, Complex], Type0, Nat, Complex]]) Fact {
-	return th.Inst[Type0]().At(n, r, q, T, 𝒜, P, Q, L, m, s, t, σ, D)
+func (th indexSobolevIndependentThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E, F Typed[ProjectionBundleOps[Type0]], L Typed[SobolevLocalization[Type0]], m, s, t Typed[Int], σ Typed[Fun3[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]], D Typed[Fun3[Fun2[Type0, Nat, Complex], Type0, Nat, Complex]]) Fact {
+	return th.Inst[Type0]().At(M, E, F, L, m, s, t, σ, D)
 }
 
 type indexSobolevIndependentReading struct{ fact Fact }
@@ -226,8 +252,8 @@ func (th operatorIndexDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th operatorIndexDefThm) At[Type0 TypePhantom](n, r, q Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], P, Q Typed[Fun3[Type0, Nat, Nat, Complex]], L Typed[SobolevLocalization[Type0]], m, s Typed[Int], D Typed[Fun3[Fun2[Type0, Nat, Complex], Type0, Nat, Complex]]) Fact {
-	return th.Inst[Type0]().At(n, r, q, T, 𝒜, P, Q, L, m, s, D)
+func (th operatorIndexDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E, F Typed[ProjectionBundleOps[Type0]], L Typed[SobolevLocalization[Type0]], m, s Typed[Int], D Typed[Fun3[Fun2[Type0, Nat, Complex], Type0, Nat, Complex]]) Fact {
+	return th.Inst[Type0]().At(M, E, F, L, m, s, D)
 }
 
 type orderReductionThm struct{ entry *registry.ProofEntry }
@@ -242,8 +268,8 @@ func (th orderReductionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th orderReductionThm) At[Type0 TypePhantom](n, r, q Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], P, Q Typed[Fun3[Type0, Nat, Nat, Complex]], L Typed[SobolevLocalization[Type0]], m, s Typed[Int], σ Typed[Fun3[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]], D Typed[Fun3[Fun2[Type0, Nat, Complex], Type0, Nat, Complex]]) Fact {
-	return th.Inst[Type0]().At(n, r, q, T, 𝒜, P, Q, L, m, s, σ, D)
+func (th orderReductionThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E, F Typed[ProjectionBundleOps[Type0]], L Typed[SobolevLocalization[Type0]], m, s Typed[Int], σ Typed[Fun3[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]], D Typed[Fun3[Fun2[Type0, Nat, Complex], Type0, Nat, Complex]]) Fact {
+	return th.Inst[Type0]().At(M, E, F, L, m, s, σ, D)
 }
 
 type orderReductionReading struct{ fact Fact }
@@ -270,8 +296,8 @@ func (th symbolClassRealizationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th symbolClassRealizationThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], a Typed[Set[Prod[Prod[Nat, Fun3[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]], Fun3[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]]]]]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜, a)
+func (th symbolClassRealizationThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], a Typed[Set[RelativeTriple[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]]]]]) Fact {
+	return th.Inst[Type0]().At(M, a)
 }
 
 type symbolClassRealizationReading struct{ fact Fact }
@@ -282,7 +308,7 @@ func (th symbolClassRealizationThm) Read(instance any) symbolClassRealizationRea
 	return symbolClassRealizationReading{fact: Read(th.entry, instance)}
 }
 
-func (th symbolClassRealizationReading) At[Type0 TypePhantom](a Typed[Set[Prod[Prod[Nat, Fun3[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]], Prod[Prod[Nat, Fun3[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]], Fun3[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]]]]]) Fact {
+func (th symbolClassRealizationReading) At[Type0 TypePhantom](a Typed[Set[RelativeTriple[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]]]]]) Fact {
 	return th.fact.At(a)
 }
 
@@ -298,8 +324,8 @@ func (th symbolExtensionExistsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th symbolExtensionExistsThm) At[Type0 TypePhantom](n, r, q Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], P, Q Typed[Fun3[Type0, Nat, Nat, Complex]], m Typed[Int], σ Typed[Fun3[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]]) Fact {
-	return th.Inst[Type0]().At(n, r, q, T, 𝒜, P, Q, m, σ)
+func (th symbolExtensionExistsThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E, F Typed[ProjectionBundleOps[Type0]], m Typed[Int], σ Typed[Fun3[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]]) Fact {
+	return th.Inst[Type0]().At(M, E, F, m, σ)
 }
 
 type symbolExtensionExistsReading struct{ fact Fact }
@@ -322,8 +348,8 @@ func (th symbolExtensionIndependentThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th symbolExtensionIndependentThm) At[Type0 TypePhantom](n, r, q Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], P, Q Typed[Fun3[Type0, Nat, Nat, Complex]], m Typed[Int], σ, τ, υ Typed[Fun3[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]]) Fact {
-	return th.Inst[Type0]().At(n, r, q, T, 𝒜, P, Q, m, σ, τ, υ)
+func (th symbolExtensionIndependentThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E, F Typed[ProjectionBundleOps[Type0]], m Typed[Int], σ, τ, υ Typed[Fun3[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]]) Fact {
+	return th.Inst[Type0]().At(M, E, F, m, σ, τ, υ)
 }
 
 type symbolExtensionIndependentReading struct{ fact Fact }
@@ -352,8 +378,8 @@ func (th classDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th classDefThm) At[Type0 TypePhantom](n, r, q Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], P, Q Typed[Fun3[Type0, Nat, Nat, Complex]], σ Typed[Fun3[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]]) Fact {
-	return th.Inst[Type0]().At(n, r, q, T, 𝒜, P, Q, σ)
+func (th classDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E, F Typed[ProjectionBundleOps[Type0]], σ Typed[Fun3[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]]) Fact {
+	return th.Inst[Type0]().At(M, E, F, σ)
 }
 
 type extensionDefThm struct{ entry *registry.ProofEntry }
@@ -372,8 +398,8 @@ func (th extensionDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th extensionDefThm) At[Type0 TypePhantom](n, r, q Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], P, Q Typed[Fun3[Type0, Nat, Nat, Complex]], σ, τ Typed[Fun3[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]]) Fact {
-	return th.Inst[Type0]().At(n, r, q, T, 𝒜, P, Q, σ, τ)
+func (th extensionDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E, F Typed[ProjectionBundleOps[Type0]], σ, τ Typed[Fun3[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]]) Fact {
+	return th.Inst[Type0]().At(M, E, F, σ, τ)
 }
 
 type tripleDefThm struct{ entry *registry.ProofEntry }
@@ -392,6 +418,6 @@ func (th tripleDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th tripleDefThm) At[Type0 TypePhantom](n, r, q Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], P, Q Typed[Fun3[Type0, Nat, Nat, Complex]], σ Typed[Fun3[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]]) Fact {
-	return th.Inst[Type0]().At(n, r, q, T, 𝒜, P, Q, σ)
+func (th tripleDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E, F Typed[ProjectionBundleOps[Type0]], σ Typed[Fun3[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]]) Fact {
+	return th.Inst[Type0]().At(M, E, F, σ)
 }

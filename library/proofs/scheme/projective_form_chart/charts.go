@@ -2315,7 +2315,7 @@ var FormsOverSubspace = formsOverSubspaceThm{family.Add(registry.ProofEntry{
 		Conclusion: "«formsOver»(j) = image(M.mul(«scale»), «values»(r * j)) ∧ " +
 			"submodule(«hilbertCoefficients», regular_module(field_ring(M)), «formsOver»(j)) ∧ " +
 			"finite_dimensional(«hilbertCoefficients», «vectors»(«formsOver»(j))) ∧ " +
-			"«dim»(«vectors»(«formsOver»(j))) = projective_hilbert_function(field_ring(M), k, n, E, r * j)",
+			"«dim»(«vectors»(«formsOver»(j))) = «hilbert»(r * j)",
 		Abbrev: Abbrev{
 			{Name: "values", Text: "λd:num. " +
 				"    image(«at», {P:((num → num) → A) | homogeneous_polynomial(«hilbertCoefficients», n, d, P)})"},

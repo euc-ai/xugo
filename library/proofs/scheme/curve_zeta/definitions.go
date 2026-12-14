@@ -2,9 +2,7 @@ package curve_zeta
 
 import (
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/formal_series"
-	_ "github.com/euc-ai/xugo/library/proofs/complex/finite_spectrum"
 	_ "github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
-	_ "github.com/euc-ai/xugo/library/proofs/real/real_int"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/closed_divisor"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/curve_degree"
 	_ "github.com/euc-ai/xugo/library/proofs/sets/weighted_divisors"
@@ -86,20 +84,5 @@ var CurveZetaNumeratorDef = curveZetaNumeratorDefThm{family.Define(registry.DefE
 			"                    int_of_num(card(k)), " +
 			"                    basis_vector(int_of_num(0), int_of_num(1), 1)))), " +
 			"        λn:num. curve_effective_count(R, k, A₀, A₁, A₀₁, int_of_num(n)))",
-	},
-})}
-
-var CurveReciprocalRootsDef = curveReciprocalRootsDefThm{family.Define(registry.DefEntry{
-	Name:  "CurveReciprocalRootsDef",
-	Key:   "prop_d1317d716ed21e0d",
-	Deps:  []registry.EntryLike{CurveZetaNumeratorDef},
-	Const: "curve_reciprocal_roots",
-	Type:  "ring_ops(A) → set(A) → set(A) → set(A) → set(A) → (num → complex) → bool",
-	Equations: []string{
-		"∀R:ring_ops(A). ∀k A₀ A₁ A₀₁:set(A). ∀a:(num → complex). " +
-			"    curve_reciprocal_roots(R, k, A₀, A₁, A₀₁, a) ⇔ " +
-			"    (∀i:num. i < 2 * curve_genus(R, k, A₀, A₁, A₀₁) ⇒ a(i) ≠ complex_of_real(real_of_num(0))) ∧ " +
-			"    (λn:num. complex_of_real(real_of_int(curve_zeta_numerator(R, k, A₀, A₁, A₀₁, n)))) = " +
-			"    reciprocal_product(2 * curve_genus(R, k, A₀, A₁, A₀₁), a)",
 	},
 })}

@@ -2,7 +2,8 @@
 // integral is bounded; a function has an integral exactly when its Riemann
 // sums over fine partitions are close to one another (the Cauchy
 // criterion); and so continuous and monotone functions on a closed
-// interval have integrals. A bounded function has one as soon as it has
+// interval have integrals, a function continuous on ⟦l, r⟧ over every
+// ⟦a, b⟧ inside. A bounded function has one as soon as it has
 // one on every closed interval inside, the end strips counting little in
 // a Riemann sum, and so a bounded function continuous off finitely many
 // points has one.
@@ -681,6 +682,41 @@ var ContinuousHasIntegral = continuousHasIntegralThm{family.Add(registry.ProofEn
 				"and the value real_integral(f, a, b) is that I",
 				By(Normalized, integral, HasIntegralValue.At(f, a, b, I)))
 		}),
+})}
+
+// SubintervalHasIntegral — a function continuous on ⟦l, r⟧ has its integral
+// over every ⟦a, b⟧ inside: it is continuous there.
+var SubintervalHasIntegral = subintervalHasIntegralThm{family.Add(registry.ProofEntry{
+	Name: "SubintervalHasIntegral",
+	Key:  "prop_9b7de39df45207c4",
+	Build: family.Theorem(Statement{
+		Binders: "∀f:(real → real). ∀l r a b:real.",
+		Hypotheses: []string{
+			"real_continuous_on(⟦l, r⟧, f)",
+			"l ≤ a",
+			"a ≤ b",
+			"b ≤ r",
+		},
+		Conclusion: "real_has_integral(f, a, b, real_integral(f, a, b))",
+	}, func(arg *Argument, f *Arrow[Real, Real], l, r, a, b *Expr[Real], continuous, la, ab, br Fact) {
+		pointwise := arg.Have(
+			"each point of ⟦a, b⟧ lies in ⟦l, r⟧",
+			"∀z:real. a ≤ z ∧ z ≤ b ⇒ l ≤ z ∧ z ≤ r",
+			ByArith(la, br))
+		inside := arg.Have(
+			"so ⟦a, b⟧ lies inside ⟦l, r⟧",
+			"⟦a, b⟧ ⊆ ⟦l, r⟧",
+			BySets(pointwise))
+		arg.Show(
+			"f is continuous on ⟦a, b⟧, so has its integral there",
+			By(
+				continuous,
+				inside,
+				ab,
+				real_continuous.ContinuousOnSubset.At(
+					f, arg.TermAs[Set[Real]]("⟦l, r⟧"), arg.TermAs[Set[Real]]("⟦a, b⟧")),
+				ContinuousHasIntegral.At(f, a, b)))
+	}),
 })}
 
 // IncreasingSumBracket — for an increasing function the Riemann sum of a

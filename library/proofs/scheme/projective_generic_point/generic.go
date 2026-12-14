@@ -78,9 +78,7 @@ var TranscendenceAtGenericPoint = transcendenceAtGenericPointThm{family.Add(regi
 				"    (∃d:num. homogeneous_polynomial(«hilbertCoefficients», n, d, P)) ⇒ " +
 				"    (polynomial_algebra_eval(«hilbertCoefficients», field_ring(L), σ, y, P) = L.zero ⇔ " +
 				"        P ∈ ideal_span(«polynomials», E))",
-			"∃g e N:num. " +
-				"    0 < e ∧ " +
-				"    (∀d:num. N ≤ d ⇒ projective_hilbert_function(field_ring(M), k, n, E, d) + g = e * d + 1)",
+			"∃g e N:num. 0 < e ∧ (∀d:num. N ≤ d ⇒ «hilbert»(d) + g = e * d + 1)",
 		},
 		Conclusion: "∃a:num. " +
 			"    a ≤ n ∧ " +
@@ -131,7 +129,7 @@ var TranscendenceAtGenericPoint = transcendenceAtGenericPointThm{family.Add(regi
 					bounded := h.Have(
 						"the degree N + D + g is past N and makes e·(N + D + g) "+
 							"+ 1 − g exceed D: there the Hilbert function is at most D",
-						"projective_hilbert_function(field_ring(M), k, n, E, N + D + g) ≤ D",
+						"«hilbert»(N + D + g) ≤ D",
 						By(
 							M,
 							L,
@@ -160,7 +158,7 @@ var TranscendenceAtGenericPoint = transcendenceAtGenericPointThm{family.Add(regi
 					lower := h.Have(
 						"p = N + e² puts p + e past N and above e² − g: at the degree p + "+
 							"e the (p + 1)(e + 1) products y(a)^s·y(i)^t are independent values",
-						"(N + e * e + 1) * (e + 1) ≤ projective_hilbert_function(field_ring(M), k, n, E, N + e * e + e)",
+						"(N + e * e + 1) * (e + 1) ≤ «hilbert»(N + e * e + e)",
 						By(
 							M,
 							L,

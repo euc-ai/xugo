@@ -5,13 +5,15 @@ package riemannian
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/manifold/form_integral"
+	"github.com/euc-ai/xugo/library/proofs/manifold/smooth_manifold"
 	"github.com/euc-ai/xugo/library/proofs/vector/vec_form"
+	"github.com/euc-ai/xugo/library/proofs/vector/vec_smooth"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
 var LocalEulerForm = localEulerFormThm{family.Add(registry.ProofEntry{
 	Name: "LocalEulerForm",
-	Key:  "prop_2fe0637fdc55606d",
+	Key:  "prop_e9ed39dd0451b65d",
 	Deps: []registry.EntryLike{
 		localEulerDef,
 		ConnectionSkew,
@@ -20,14 +22,9 @@ var LocalEulerForm = localEulerFormThm{family.Add(registry.ProofEntry{
 		vec_form.PfaffianForm,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀g:(prod(set(A), A → num → real) → (num → real) → num → num → real). " +
-			"∀c:prod(set(A), A → num → real). " +
-			"∀E:((num → real) → num → num → real).",
-		Hypotheses: []string{"riemannian_positive_frame⟨n⟩(T, 𝒜, g, c, E)"},
-		Conclusion: "vec_form_on⟨n⟩(«chart image»(c), n, riemannian_local_euler_form⟨n⟩(g, c, E))",
+		Binders:    "∀n:num. ∀U:set(num → real). ∀G E:((num → real) → num → num → real).",
+		Hypotheses: []string{"riemannian_local_frame⟨n⟩(U, G, E)"},
+		Conclusion: "vec_form_on⟨n⟩(U, n, riemannian_local_euler_form⟨n⟩(U, G, E))",
 	},
 		"The connection curvature is a skew matrix of two-forms. Constant "+
 			"multiplication by 1/(2π) preserves each two-form carrier and "+
@@ -36,7 +33,7 @@ var LocalEulerForm = localEulerFormThm{family.Add(registry.ProofEntry{
 
 var LocalEulerScale = localEulerScaleThm{family.Add(registry.ProofEntry{
 	Name: "LocalEulerScale",
-	Key:  "prop_3157fde1d4ec4625",
+	Key:  "prop_366ac1f08dcb2f89",
 	Deps: []registry.EntryLike{
 		localEulerDef,
 		ConnectionSkew,
@@ -44,20 +41,14 @@ var LocalEulerScale = localEulerScaleThm{family.Add(registry.ProofEntry{
 		vec_form.PfaffianScale,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
-			"∀g:(prod(set(A), A → num → real) → (num → real) → num → num → real). " +
-			"∀c:prod(set(A), A → num → real). " +
-			"∀E:((num → real) → num → num → real). " +
-			"∀m:num.",
-		Hypotheses: []string{"riemannian_positive_frame⟨n⟩(T, 𝒜, g, c, E)", "n = 2 * m"},
-		Conclusion: "riemannian_local_euler_form⟨n⟩(g, c, E) = " +
+		Binders:    "∀n:num. ∀U:set(num → real). ∀G E:((num → real) → num → num → real). ∀m:num.",
+		Hypotheses: []string{"riemannian_local_frame⟨n⟩(U, G, E)", "n = 2 * m"},
+		Conclusion: "riemannian_local_euler_form⟨n⟩(U, G, E) = " +
 			"(λy:(num → real). λP:(num → num → real). " +
 			"    (&1 / (&2 * π)) ^ m * " +
-			"    vec_form_pfaffian⟨n⟩(«chart image»(c), " +
+			"    vec_form_pfaffian⟨n⟩(U, " +
 			"        n, " +
-			"        vec_form_curvature⟨n⟩(«chart image»(c), n, riemannian_connection⟨n⟩(g, c, E)), " +
+			"        vec_form_curvature⟨n⟩(U, n, riemannian_connection⟨n⟩(U, G, E)), " +
 			"        y, " +
 			"        P))",
 	},
@@ -67,73 +58,81 @@ var LocalEulerScale = localEulerScaleThm{family.Add(registry.ProofEntry{
 
 var LocalEulerFrameIndependent = localEulerFrameIndependentThm{family.Add(registry.ProofEntry{
 	Name: "LocalEulerFrameIndependent",
-	Key:  "prop_b2920571bd6d3671",
+	Key:  "prop_c30b7b7a022cb330",
 	Deps: []registry.EntryLike{
-		localEulerDef,
-		LocalEulerScale,
-		CurvaturePfaffianFrameChange,
-		vec_form.PfaffianOdd,
+		PositiveFrameDef,
+		LocalFrameDef,
+		LocalEulerForm,
+		LocalIsometryFrameChange,
+		LocalIsometryCurvaturePfaffian,
+		smooth_manifold.ChartOpenImage,
+		vec_form.PullbackIdentity,
+		vec_smooth.LinearSmoothMap,
+		vec_smooth.JacobianDerivative,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
+		Binders: "∀M:manifold_ops(A). " +
 			"∀g:(prod(set(A), A → num → real) → (num → real) → num → num → real). " +
 			"∀c:prod(set(A), A → num → real). " +
 			"∀E F:((num → real) → num → num → real).",
 		Hypotheses: []string{
-			"riemannian_positive_frame⟨n⟩(T, 𝒜, g, c, E)",
-			"riemannian_positive_frame⟨n⟩(T, 𝒜, g, c, F)",
+			"riemannian_positive_frame(M, g, c, E)",
+			"riemannian_positive_frame(M, g, c, F)",
 		},
-		Conclusion: "riemannian_local_euler_form⟨n⟩(g, c, E) = riemannian_local_euler_form⟨n⟩(g, c, F)",
+		Conclusion: "riemannian_local_euler_form⟨M.dim⟩(«chart image»(c), g(c), E) = " +
+			"riemannian_local_euler_form⟨M.dim⟩(«chart image»(c), g(c), F)",
 	},
-		"For even order the common scalar factor from LocalEulerScale "+
-			"multiplies equal curvature Pfaffians. For odd order both scaled "+
-			"Pfaffians are zero, so the equality holds in every dimension."),
+		"Apply LocalIsometryFrameChange and LocalIsometryCurvaturePfaffian on U₁ = U₂ = «chart image»(c) "+
+			"with G₁ = G₂ = g(c), E₁ = E, E₂ = F, and τ = id. The Jacobian is the identity with determinant "+
+			"1, and both frames have positive determinant, so det(H) = 1 everywhere on «chart image»(c). "+
+			"PullbackIdentity simplifies id* to the identity on normalized forms, giving equality."),
 })}
 
 var LocalEulerOverlap = localEulerOverlapThm{family.Add(registry.ProofEntry{
 	Name: "LocalEulerOverlap",
-	Key:  "prop_cb527fc4f69e0239",
+	Key:  "prop_4cd9d257626c6b48",
 	Deps: []registry.EntryLike{
-		localEulerDef,
-		CurvatureChartChange,
-		ChartFrameChangeOrthogonal,
-		ChartFrameChangeDeterminant,
-		ConnectionSkew,
+		MetricDef,
+		PositiveFrameDef,
+		LocalFrameDef,
+		LocalEulerForm,
+		LocalIsometryFrameChange,
+		LocalIsometryCurvaturePfaffian,
 		form_integral.PositiveTransition,
-		vec_form.CurvatureSkew,
-		vec_form.PfaffianPullback,
-		vec_form.PfaffianOrientedFrame,
-		vec_form.PfaffianOdd,
-		vec_form.PullbackLinear,
+		smooth_manifold.CompatibleTransition,
+		smooth_manifold.ChartOpenImage,
+		vec_form.PullbackDef,
+		vec_smooth.SmoothSubset,
+		vec_smooth.LinearSmoothMap,
+		vec_smooth.JacobianDerivative,
 	},
 	Reading: "Both charts must be positive for this unsigned equality. A " +
 		"general compatible overlap may have determinant minus one, whose Pfaffian " +
 		"sign cannot be discarded. Normalization is to the actual overlap image.",
 	Build: family.Card(Statement{
-		Binders: "∀n:num. " +
-			"∀T:set(set(A)). " +
-			"∀𝒜:set(prod(set(A), A → num → real)). " +
+		Binders: "∀M:oriented_manifold_on(A). " +
 			"∀g:(prod(set(A), A → num → real) → (num → real) → num → num → real). " +
 			"∀c d:prod(set(A), A → num → real). " +
 			"∀E F:((num → real) → num → num → real).",
 		Hypotheses: []string{
-			"oriented_manifold⟨n⟩(T, 𝒜)",
-			"riemannian_positive_frame⟨n⟩(T, 𝒜, g, c, E)",
-			"riemannian_positive_frame⟨n⟩(T, 𝒜, g, d, F)",
-			"positive_manifold_chart⟨n⟩(T, 𝒜, c)",
-			"positive_manifold_chart⟨n⟩(T, 𝒜, d)",
+			"riemannian_positive_frame(M, g, c, E)",
+			"riemannian_positive_frame(M, g, d, F)",
+			"positive_manifold_chart(M, c)",
+			"positive_manifold_chart(M, d)",
 		},
 		Conclusion: "normalize_on(«overlap»(c, d), " +
 			"    (λP:(num → num → real). &0), " +
-			"    riemannian_local_euler_form⟨n⟩(g, c, E)) = " +
-			"vec_form_pullback⟨n, n⟩(«overlap»(c, d), " +
-			"    n, " +
+			"    riemannian_local_euler_form⟨M.dim⟩(«chart image»(c), g(c), E)) = " +
+			"vec_form_pullback⟨M.dim, M.dim⟩(«overlap»(c, d), " +
+			"    M.dim, " +
 			"    «transition»(c, d), " +
-			"    riemannian_local_euler_form⟨n⟩(g, d, F))",
+			"    riemannian_local_euler_form⟨M.dim⟩(«chart image»(d), g(d), F))",
 	},
-		"Positive coordinate transition makes the overlap gauge determinant one. "+
-			"CurvatureChartChange, constant scaling, and Pfaffian congruence identify the pulled-back "+
-			"target Euler form with the restricted source Euler form; odd order is zero on both sides."),
+		"Let U₁ = «overlap»(c, d) ⊆ «chart image»(c) and U₂ = «chart image»(d). By SmoothSubset, "+
+			"(g(c), E) is a local frame on U₁. Apply LocalIsometryFrameChange and "+
+			"LocalIsometryCurvaturePfaffian first to τ = «transition»(c, d) : U₁ → U₂ (where MetricDef "+
+			"gives the isometry and PositiveTransition plus positivity of E, F give det(H) = 1) to get "+
+			"τ* e(U₂, g(d), F) = e(U₁, g(c), E), and second to the open inclusion τ = id : U₁ → «chart "+
+			"image»(c) with E₁ = E₂ = E (where H = I, det(H) = 1) to get id*_{U₁} e(«chart image»(c), "+
+			"g(c), E) = e(U₁, g(c), E). Identity pullback to U₁ is normalized restriction."),
 })}

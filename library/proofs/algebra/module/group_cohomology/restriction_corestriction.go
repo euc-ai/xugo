@@ -370,7 +370,7 @@ var restrictionGroupStep = restrictionGroupStepThm{family.Add(registry.ProofEntr
 				bound,
 				cocycle,
 				restricted,
-				cohomology_long_exact.DimensionShiftMultiple.At(
+				a.Unfolded(cohomology_long_exact.DimensionShiftMultiple.At(
 					R,
 					a.TermAs[ComplexOps[A, Fun[Fun[Nat, C], B]]]("«sourceCochains»"),
 					a.TermAs[ComplexOps[A, Fun[Fun[Nat, C], D]]]("«middleCochains»"),
@@ -387,7 +387,7 @@ var restrictionGroupStep = restrictionGroupStepThm{family.Add(registry.ProofEntr
 					a.TermAs[Fun3[Nat, Fun[Fun[Nat, C], E], Fun[Nat, C], E]]("«restriction»(N)"),
 					n,
 					a.TermAs[Nat]("«index»"),
-					c)))
+					c), cochain_complex.CochainExactAtDef)))
 	}),
 })}
 

@@ -33,11 +33,11 @@ func TestQueryGraph_Scopes(t *testing.T) {
 		t.Errorf("families: %d nodes on %d rows for the overview's %d families", len(families.Nodes), families.Layers, count)
 	}
 
-	proof := queryGraph(t, `"scope":"proof","member":"elliptic_hasse_weil.HasseTheorem"`).(*visualize.ProofGraph)
-	if proof.Target != "scheme/elliptic_hasse_weil.HasseTheorem" || proof.Name != "HasseTheorem" || len(proof.Grains) != 3 {
+	proof := queryGraph(t, `"scope":"proof","member":"serre_duality.RiemannRoch"`).(*visualize.ProofGraph)
+	if proof.Target != "scheme/serre_duality.RiemannRoch" || proof.Name != "RiemannRoch" || len(proof.Grains) != 3 {
 		t.Errorf("proof: target %q, name %q, %d grains", proof.Target, proof.Name, len(proof.Grains))
 	}
-	byID := queryGraph(t, `"scope":"proof","member":"scheme/elliptic_hasse_weil.HasseTheorem"`).(*visualize.ProofGraph)
+	byID := queryGraph(t, `"scope":"proof","member":"scheme/serre_duality.RiemannRoch"`).(*visualize.ProofGraph)
 	if len(byID.Grains) != 3 || len(byID.Grains[1].Nodes) != len(proof.Grains[1].Nodes) {
 		t.Errorf("a member named by id and by registered name draw two graphs")
 	}

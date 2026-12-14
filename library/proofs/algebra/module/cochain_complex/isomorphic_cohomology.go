@@ -18,7 +18,7 @@ import (
 // an isomorphism is a bijection of the classes that keeps the zero class.
 var IsomorphicCohomologyExact = isomorphicCohomologyExactThm{family.Add(registry.ProofEntry{
 	Name: "IsomorphicCohomologyExact",
-	Key:  "prop_108c06292e52fe5",
+	Key:  "prop_d3d548865766662d",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:ring_ops(A). ∀Q:complex_ops(A, B). ∀P:complex_ops(A, C). ∀n:num.",
 		Hypotheses: []string{
@@ -26,7 +26,7 @@ var IsomorphicCohomologyExact = isomorphicCohomologyExactThm{family.Add(registry
 			"cochain_complex(R, P)",
 			"module_isomorphic(R, cohomology_module(Q, n), cohomology_module(P, n))",
 		},
-		Conclusion: "cocycles(Q, n) = coboundaries(Q, n) ⇔ cocycles(P, n) = coboundaries(P, n)",
+		Conclusion: "cochain_exact_at(Q, n) ⇔ cochain_exact_at(P, n)",
 	}, func(
 		a *Argument,
 		R *Expr[RingOps[A]],

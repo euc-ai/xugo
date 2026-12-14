@@ -73,7 +73,7 @@ var CoconnectingTowerDef = coconnectingTowerDefThm{family.Define(registry.DefEnt
 // either side (CoconnectingIsomorphism).
 var CoconnectingTowerPositiveIsomorphism = coconnectingTowerPositiveIsomorphismThm{family.Add(registry.ProofEntry{
 	Name: "CoconnectingTowerPositiveIsomorphism",
-	Key:  "prop_f29c429dd14befd5",
+	Key:  "prop_e2f64200059f83c3",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:ring_ops(A). " +
 			"∀F:complex_ops(A, E). " +
@@ -84,7 +84,7 @@ var CoconnectingTowerPositiveIsomorphism = coconnectingTowerPositiveIsomorphismT
 		Hypotheses: []string{
 			"∀k:num. 0 < k ⇒ short_exact_cochain_complexes(R, Z(k), G(k), Z(k + 1), i(k), p(k))",
 			"short_exact_cochain_complexes(R, F, G(0), Z(1), ι, p(0))",
-			"∀k m:num. cocycles(G(k), m + 1) = coboundaries(G(k), m + 1)",
+			"∀k m:num. cochain_exact_at(G(k), m + 1)",
 			"0 < r",
 		},
 		Conclusion: "module_isomorphism(R, " +
@@ -108,14 +108,7 @@ var CoconnectingTowerPositiveIsomorphism = coconnectingTowerPositiveIsomorphismT
 		rows, foot, acyclic := h[0], h[1], h[2]
 		positive := a.Have(
 			"out of a positive degree r a middle has no cohomology in degrees r and r + 1",
-			Statement{
-				Binders: "∀k r:num.",
-				Hypotheses: []string{
-					"0 < r",
-				},
-				Conclusion: "cocycles(G(k), r) = coboundaries(G(k), r) ∧ " +
-					"cocycles(G(k), r + 1) = coboundaries(G(k), r + 1)",
-			},
+			"∀k r:num. 0 < r ⇒ cochain_exact_at(G(k), r) ∧ cochain_exact_at(G(k), r + 1)",
 			Derive(func(b *Argument) {
 				k, r := b.FixAs[Nat]("k"), b.FixAs[Nat]("r")
 				nonzero := b.Assume()
@@ -196,7 +189,7 @@ var CoconnectingTowerPositiveIsomorphism = coconnectingTowerPositiveIsomorphismT
 // by module_homomorphism.KernelComposeInjective.
 var CoconnectingTowerIsomorphism = coconnectingTowerIsomorphismThm{family.Add(registry.ProofEntry{
 	Name: "CoconnectingTowerIsomorphism",
-	Key:  "prop_d407c84a40d42744",
+	Key:  "prop_315fe49f1c36af80",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:ring_ops(A). " +
 			"∀F:complex_ops(A, E). " +
@@ -207,7 +200,7 @@ var CoconnectingTowerIsomorphism = coconnectingTowerIsomorphismThm{family.Add(re
 		Hypotheses: []string{
 			"∀k:num. 0 < k ⇒ short_exact_cochain_complexes(R, Z(k), G(k), Z(k + 1), i(k), p(k))",
 			"short_exact_cochain_complexes(R, F, G(0), Z(1), ι, p(0))",
-			"∀k m:num. cocycles(G(k), m + 1) = coboundaries(G(k), m + 1)",
+			"∀k m:num. cochain_exact_at(G(k), m + 1)",
 		},
 		Conclusion: "module_homomorphism(R, " +
 			"    cohomology_module(Z(n + 1), 0), " +

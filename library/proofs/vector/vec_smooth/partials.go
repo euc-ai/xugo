@@ -10,11 +10,13 @@ package vec_smooth
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/iterate/real/real_product"
 	"github.com/euc-ai/xugo/library/proofs/iterate/real/real_sum"
-	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/real/real_derivative"
 	"github.com/euc-ai/xugo/library/proofs/real/real_ring"
+	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/proofs/vector/dot"
 	"github.com/euc-ai/xugo/library/proofs/vector/euclidean"
 	"github.com/euc-ai/xugo/library/proofs/vector/euclidean_topology"
@@ -155,6 +157,66 @@ var PartialDerivativeLocal = partialDerivativeLocalThm{family.Add(registry.Proof
 		}),
 })}
 
+// PartialDerivativeOpenLocal — two functions that agree on an open set
+// have the same partial derivatives at its points: a ball about the point
+// lies in the set, and on it the two functions agree.
+var PartialDerivativeOpenLocal = partialDerivativeOpenLocalThm{family.Add(registry.ProofEntry{
+	Name: "PartialDerivativeOpenLocal",
+	Key:  "prop_6623afee0b91a7a2",
+	Build: family.Theorem(Statement{
+		Binders: "∀n:num. ∀U:set(num → real). ∀g h:((num → real) → real). ∀j:num. ∀x:(num → real).",
+		Hypotheses: []string{
+			"U ∈ euclidean_topology(n)",
+			"∀y:(num → real). y ∈ U ⇒ g(y) = h(y)",
+			"j < n",
+			"x ∈ U",
+		},
+		Conclusion: "(∀d:real. partial_derivative_at(g, j, x, d) ⇔ partial_derivative_at(h, j, x, d)) ∧ " +
+			"partial_derivative(g, j, x) = partial_derivative(h, j, x)",
+	}, func(
+		a *Argument,
+		n *Expr[Nat],
+		U *Expr[Set[Fun[Nat, Real]]],
+		g, h *Arrow[Fun[Nat, Real], Real],
+		j *Expr[Nat],
+		x *Arrow[Nat, Real],
+		open, agree, below, inU Fact,
+	) {
+		point := a.VecAs[Real, DimN]("x")
+		isVector := a.Have(
+			"x is an n-vector, as every point of the open set U",
+			"vec⟨n⟩(x)",
+			BySets(open, inU, euclidean_topology.OpenSubsetSpace.At(n, U)))
+		r, ball := a.ObtainAs[Real](
+			"some ball about x lies in U",
+			"∃r:real. &0 < r ∧ ∀y:(num → real). vec⟨n⟩(y) ∧ ‖y - x‖_n < r ⇒ y ∈ U",
+			By(open, inU, euclidean_topology.OpenIffNorm))
+		a.Show(
+			"two functions agreeing on a ball about x have the same partial derivatives at x",
+			By(agree, below, ball, PartialDerivativeLocal.At(g, h, j, proof.Inhabit(point, isVector), r)))
+	}),
+})}
+
+// PartialDerivativeConst — a constant function has partial derivative 0:
+// its line along every coordinate is constant, with derivative 0.
+var PartialDerivativeConst = partialDerivativeConstThm{family.Add(registry.ProofEntry{
+	Name: "PartialDerivativeConst",
+	Key:  "prop_fbb68e0940766249",
+	Build: family.Theorem(Statement{
+		Binders:    "∀j:num. ∀c:(num → real). ∀k:real.",
+		Conclusion: "partial_derivative_at(λx:(num → real). k, j, c, &0)",
+	},
+		func(a *Argument, j *Expr[Nat], c *Arrow[Nat, Real], k *Expr[Real]) {
+			zero := a.TermAs[Real]("&0")
+			a.Show(
+				"along e_j the constant k has derivative 0",
+				By(
+					vec_derivative.PartialDerivativeAtDef.At(
+						a.TermAs[Fun[Fun[Nat, Real], Real]]("λx:(num → real). k"), j, c, zero),
+					real_derivative.DerivativeConst.At(k, zero)))
+		}),
+})}
+
 // PartialDerivativeAdd — the partial derivative of a sum is the sum of the
 // partial derivatives: along coordinate j the line of f + g through c is
 // the sum of the lines of f and of g, and the derivatives at 0 of two
@@ -188,6 +250,135 @@ var PartialDerivativeAdd = partialDerivativeAddThm{family.Add(registry.ProofEntr
 					gPartial,
 					vec_derivative.PartialDerivativeAtDef,
 					real_derivative.DerivativeAdd.At(fLine, gLine, arg.TermAs[Real]("&0"), a, b)))
+		}),
+})}
+
+// PartialDerivativeSum — the partial derivative of a finite sum is the
+// sum of the partial derivatives: by induction on N, the empty sum being
+// the constant 0, whose partial derivative is 0, and Σ_{i<N+1} adding the
+// term N to Σ_{i<N}, so PartialDerivativeAdd adds its partial derivative.
+var PartialDerivativeSum = partialDerivativeSumThm{family.Add(registry.ProofEntry{
+	Name: "PartialDerivativeSum",
+	Key:  "prop_49619b4aeed338e2",
+	Build: family.Theorem(Statement{
+		Binders:    "∀N:num. ∀h:(num → (num → real) → real). ∀D:(num → real). ∀j:num. ∀c:(num → real).",
+		Hypotheses: []string{"∀i:num. i < N ⇒ partial_derivative_at(h(i), j, c, D(i))"},
+		Conclusion: "partial_derivative_at(λx:(num → real). Σ_{i<N} h(i)(x), j, c, Σ_{i<N} D(i))",
+	},
+		func(a *Argument) {
+			type point = Fun[Nat, Real]
+			a.Induct("N")
+			a.Base(
+				"the empty sum is the constant 0, whose partial derivative is 0",
+				func(b *Argument) {
+					b.FixAs[Fun2[Nat, point, Real]]("h")
+					b.FixAs[Fun[Nat, Real]]("D")
+					j := b.FixAs[Nat]("j")
+					c := b.FixAs[point]("c")
+					b.Assume()
+					b.Show(
+						"a constant has partial derivative 0",
+						Simp(Fwd(real_sum.BelowClauses)),
+						By(At(PartialDerivativeConst, j, c, b.TermAs[Real]("&0"))))
+				})
+			a.Step(
+				"Σ_{i<N+1} is Σ_{i<N} plus the term N, and PartialDerivativeAdd adds their partial derivatives",
+				func(b *Argument, ih Fact) {
+					h := b.FixAs[Fun2[Nat, point, Real]]("h")
+					D := b.FixAs[Fun[Nat, Real]]("D")
+					j := b.FixAs[Nat]("j")
+					c := b.FixAs[point]("c")
+					partials := b.Assume()
+					b.Show(
+						"the first N terms by the induction hypothesis, the term N by the hypothesis at N",
+						Simp(Fwd(real_sum.BelowClauses)),
+						ByArith(
+							ih.At(h, D, j, c),
+							partials,
+							PartialDerivativeAdd.At(
+								b.TermAs[Fun[point, Real]]("λx:(num → real). Σ_{i<N} h(i)(x)"),
+								b.TermAs[Fun[point, Real]]("h(N)"),
+								j,
+								c,
+								b.TermAs[Real]("Σ_{i<N} D(i)"),
+								b.TermAs[Real]("D(N)"))))
+				})
+		}),
+})}
+
+// PartialDerivativeSetSum — the partial derivative of a sum over a finite
+// index set is the sum of the partial derivatives: by induction on the set,
+// the empty sum being the constant 0, whose partial derivative is 0, and a
+// new index adding its term to the sum, so PartialDerivativeAdd adds its
+// partial derivative.
+var PartialDerivativeSetSum = partialDerivativeSetSumThm{family.Add(registry.ProofEntry{
+	Name: "PartialDerivativeSetSum",
+	Key:  "prop_fa17411c1f03ce04",
+	Build: family.Theorem(Statement{
+		Binders: "∀s:set(A). ∀h:(A → (num → real) → real). ∀D:(A → real). ∀j:num. ∀c:(num → real).",
+		Hypotheses: []string{
+			"finite(s)",
+			"∀i:A. i ∈ s ⇒ partial_derivative_at(h(i), j, c, D(i))",
+		},
+		Conclusion: "partial_derivative_at(λx:(num → real). Σ_{i∈s} h(i)(x), j, c, Σ_{i∈s} D(i))",
+	},
+		func(
+			a *Argument,
+			s *Expr[Set[A]],
+			h *Arrow[A, Fun[Fun[Nat, Real], Real]],
+			D *Arrow[A, Real],
+			j *Expr[Nat],
+			c *Arrow[Nat, Real],
+			finite, each Fact,
+		) {
+			a.Show(
+				"one index at a time",
+				ByInduction(finite_set.FiniteInductFresh, finite, Generalizing(each),
+					Case(
+						"the empty sum is the constant 0, whose partial derivative is 0",
+						By(real_sum.Clauses, At(PartialDerivativeConst, j, c, a.TermAs[Real]("&0")))),
+					Case(
+						"a new index adds its term to the sum and its partial derivative to the partial derivative",
+						Derive(func(b *Argument) {
+							b.FixAs[A]("i")
+							b.FixAs[Set[A]]("t")
+							step := b.Conjuncts(
+								b.Assume(),
+								"the rule holds over t",
+								"i is new to t",
+								"t is finite")
+							ih, fresh, finiteT := step[0], step[1], step[2]
+							every := b.Assume()
+							added := b.Have(
+								"a sum over t with i inserted is the term at i plus the sum over t",
+								"∀g:(A → real). Σ_{u∈insert(i, t)} g(u) = g(i) + Σ_{u∈t} g(u)",
+								By(finiteT, fresh, real_sum.Clauses))
+							pointwise := b.Have(
+								"so the functions summed are the term at i plus the sum over t",
+								"(λy:(num → real). Σ_{u∈insert(i, t)} h(u)(y)) = (λy:(num → real). h(i)(y) + Σ_{u∈t} h(u)(y))",
+								Funext(),
+								Derive(func(e *Argument) {
+									e.FixAs[Fun[Nat, Real]]("y")
+									e.Show(
+										"at y",
+										By(added.At(e.TermAs[Fun[A, Real]]("λu:A. h(u)(y)"))))
+								}))
+							b.Show(
+								"the sum rule for two terms",
+								pointwise.Rw(),
+								By(
+									added.At(D),
+									every,
+									ih,
+									set_basic.InInsert,
+									PartialDerivativeAdd.At(
+										b.TermAs[Fun[Fun[Nat, Real], Real]]("h(i)"),
+										b.TermAs[Fun[Fun[Nat, Real], Real]]("λy:(num → real). Σ_{u∈t} h(u)(y)"),
+										j,
+										c,
+										b.TermAs[Real]("D(i)"),
+										b.TermAs[Real]("Σ_{u∈t} D(u)"))))
+						}))))
 		}),
 })}
 
@@ -233,6 +424,137 @@ var PartialDerivativeMul = partialDerivativeMulThm{family.Add(registry.ProofEntr
 					start,
 					vec_derivative.PartialDerivativeAtDef,
 					real_derivative.DerivativeMul.At(fLine, gLine, arg.TermAs[Real]("&0"), a, b)))
+		}),
+})}
+
+// PartialDerivativeScale — a constant factor scales a partial derivative:
+// along coordinate j the line of k·g through c is k times the line of g, and
+// a constant factor scales a derivative in one variable.
+var PartialDerivativeScale = partialDerivativeScaleThm{family.Add(registry.ProofEntry{
+	Name: "PartialDerivativeScale",
+	Key:  "prop_efe8529ca8d043be",
+	Build: family.Theorem(Statement{
+		Binders:    "∀g:((num → real) → real). ∀j:num. ∀c:(num → real). ∀k d:real.",
+		Hypotheses: []string{"partial_derivative_at(g, j, c, d)"},
+		Conclusion: "partial_derivative_at(λx:(num → real). k * g(x), j, c, k * d)",
+	},
+		func(
+			a *Argument,
+			g *Arrow[Fun[Nat, Real], Real],
+			j *Expr[Nat],
+			c *Arrow[Nat, Real],
+			k, d *Expr[Real],
+			gPartial Fact,
+		) {
+			gLine := a.TermAs[Fun[Real, Real]]("λt:real. g(c + t • basis_vector(j))")
+			a.Show(
+				"the line of k·g through c along e_j is k times the line of g, so its derivative at 0 is k·d",
+				By(
+					gPartial,
+					vec_derivative.PartialDerivativeAtDef,
+					real_derivative.DerivativeScale.At(gLine, a.TermAs[Real]("&0"), d, k)))
+		}),
+})}
+
+// PartialDerivativeProduct — the product rule for finitely many factors:
+// the partial derivative of a product of N functions is the sum, over the
+// factors l, of the product with factor l replaced by its partial
+// derivative. By induction on N: the product of N + 1 factors is the
+// product of the first N times the last, which PartialDerivativeMul
+// differentiates.
+var PartialDerivativeProduct = partialDerivativeProductThm{family.Add(registry.ProofEntry{
+	Name: "PartialDerivativeProduct",
+	Key:  "prop_19b6e0d1f6a9e32",
+	Build: family.Theorem(Statement{
+		Binders:    "∀N:num. ∀h:(num → (num → real) → real). ∀D:(num → real). ∀j:num. ∀c:(num → real).",
+		Hypotheses: []string{"∀i:num. i < N ⇒ partial_derivative_at(h(i), j, c, D(i))"},
+		Conclusion: "partial_derivative_at(λx:(num → real). Π_{i<N} h(i)(x), " +
+			"    j, " +
+			"    c, " +
+			"    Σ_{l<N} Π_{i<N} COND(i = l, D(i), h(i)(c)))",
+	},
+		func(a *Argument) {
+			type point = Fun[Nat, Real]
+			a.Induct("N")
+			a.Base(
+				"the empty product is the constant 1, whose partial derivative is the empty sum 0",
+				func(b *Argument) {
+					b.FixAs[Fun2[Nat, point, Real]]("h")
+					b.FixAs[Fun[Nat, Real]]("D")
+					j := b.FixAs[Nat]("j")
+					c := b.FixAs[point]("c")
+					b.Assume()
+					b.Show(
+						"a constant has partial derivative 0",
+						Simp(Fwd(real_product.BelowClauses), Fwd(real_sum.BelowClauses)),
+						By(At(PartialDerivativeConst, j, c, b.TermAs[Real]("&1"))))
+				})
+			a.Step(
+				"the product of N + 1 factors is the product of the first N times the last",
+				func(b *Argument, ih Fact) {
+					h := b.FixAs[Fun2[Nat, point, Real]]("h")
+					D := b.FixAs[Fun[Nat, Real]]("D")
+					j := b.FixAs[Nat]("j")
+					c := b.FixAs[point]("c")
+					partials := b.Assume()
+					first := b.Have(
+						"the first N factors have their partial derivatives",
+						"∀i:num. i < N ⇒ partial_derivative_at(h(i), j, c, D(i))",
+						ByArith(partials))
+					lastKept := b.Have(
+						"differentiating one of the first N factors keeps the last one",
+						Statement{
+							Binders:    "∀l:num.",
+							Hypotheses: []string{"l < N"},
+							Conclusion: "(Π_{i<N} COND(i = l, D(i), h(i)(c))) * COND(l = N, D(N), h(N)(c)) = " +
+								"(Π_{i<N} COND(i = l, D(i), h(i)(c))) * h(N)(c)",
+						},
+						ByArith())
+					lastOut := b.Have(
+						"so the last factor comes out of the sum over the first N",
+						"Σ_{l<N} (Π_{i<N} COND(i = l, D(i), h(i)(c))) * COND(l = N, D(N), h(N)(c)) = "+
+							"(Σ_{l<N} Π_{i<N} COND(i = l, D(i), h(i)(c))) * h(N)(c)",
+						By(
+							lastKept,
+							real_sum.ScalarRight.At(
+								b.TermAs[Real]("h(N)(c)"),
+								b.TermAs[Fun[Nat, Real]]("λl:num. Π_{i<N} COND(i = l, D(i), h(i)(c))"),
+								b.TermAs[Set[Nat]]("{l:num | l < N}")),
+							real_sum.Congruence.At(
+								b.TermAs[Set[Nat]]("{l:num | l < N}"),
+								b.TermAs[Fun[Nat, Real]](
+									"λl:num. (Π_{i<N} COND(i = l, D(i), h(i)(c))) * COND(l = N, D(N), h(N)(c))"),
+								b.TermAs[Fun[Nat, Real]]("λl:num. (Π_{i<N} COND(i = l, D(i), h(i)(c))) * h(N)(c)"))))
+					firstKept := b.Have(
+						"differentiating the last factor keeps the first N",
+						"∀i:num. i < N ⇒ COND(i = N, D(i), h(i)(c)) = h(i)(c)",
+						ByArith())
+					firstUnchanged := b.Have(
+						"so their product is unchanged",
+						"Π_{i<N} COND(i = N, D(i), h(i)(c)) = Π_{i<N} h(i)(c)",
+						By(
+							firstKept,
+							real_product.Congruence.At(
+								b.TermAs[Set[Nat]]("{i:num | i < N}"),
+								b.TermAs[Fun[Nat, Real]]("λi:num. COND(i = N, D(i), h(i)(c))"),
+								b.TermAs[Fun[Nat, Real]]("λi:num. h(i)(c)"))))
+					b.Show(
+						"the induction hypothesis differentiates the first N factors, the hypothesis at N the last",
+						Simp(Fwd(real_product.BelowClauses), Fwd(real_sum.BelowClauses)),
+						ByArith(
+							ih.At(h, D, j, c),
+							first,
+							partials.At(b.TermAs[Nat]("N")),
+							firstUnchanged,
+							lastOut,
+							PartialDerivativeMul.At(
+								b.TermAs[Fun[point, Real]]("λx:(num → real). Π_{i<N} h(i)(x)"),
+								b.TermAs[Fun[point, Real]]("h(N)"),
+								j,
+								c,
+								b.TermAs[Real]("Σ_{l<N} Π_{i<N} COND(i = l, D(i), h(i)(c))"),
+								b.TermAs[Real]("D(N)"))))
+				})
 		}),
 })}
 
@@ -309,7 +631,10 @@ var ContinuouslyDifferentiableDerivative = continuouslyDifferentiableDerivativeT
 						b.Assume(),
 						"i is below m",
 						"j is below n")
-					classOneI := b.Simplified(GroupPremises(bounds[0], coordinates.At(i)), Fwd(nat_arith.OneIsSucZero))
+					classOneI := b.Have(
+						"class 1 of fᵢ is class 0 + 1",
+						"vec_continuously_differentiable_on⟨n⟩(U, suc(0), λz:(num → real). f(z)(i))",
+						By(bounds[0], coordinates.At(i)))
 					coordinate := b.TermAs[Fun[Fun[Nat, Real], Real]]("λz:(num → real). f(z)(i)")
 					partial := b.Simplified(
 						GroupPremises(
@@ -318,7 +643,7 @@ var ContinuouslyDifferentiableDerivative = continuouslyDifferentiableDerivativeT
 							ContinuouslyDifferentiablePartial.At(n, U, b.TermAs[Nat]("0"), coordinate, j)),
 						Fwd(ContinuouslyDifferentiableOnDef))
 					b.Show(
-						"class 1 is class 0 + 1, whose partial derivatives are of class 0, which is continuity",
+						"its partial derivatives are of class 0, which is continuity",
 						By(partial))
 				}))
 			partials := a.Have(
@@ -609,12 +934,15 @@ var PartialDerivativeComposeReal = partialDerivativeComposeRealThm{family.Add(re
 })}
 
 // PartialDerivativeSymmetric — for a function of class C², two partial
-// derivatives commute.
+// derivatives commute. U holds a ball of radius r about x, so the points
+// «p»(s, t) = x + s·e_i + t·e_j with |s|, |t| < r/2 lie in U, being within
+// |s| + |t| of x; there class C² gives ∂ᵢg and ∂ⱼg as g's partial
+// derivatives and ∂ⱼ∂ᵢg and ∂ᵢ∂ⱼg as theirs, the last two continuous at x,
+// and vec_derivative.MixedPartialsCommute equates the mixed partials at x.
 var PartialDerivativeSymmetric = partialDerivativeSymmetricThm{family.Add(registry.ProofEntry{
 	Name: "PartialDerivativeSymmetric",
 	Key:  "prop_92fb6224cf8f199e",
-	Deps: []registry.EntryLike{vec_derivative.MixedPartialsCommute, PartialDerivativeValue},
-	Build: family.Card(Statement{
+	Build: family.Theorem(Statement{
 		Binders: "∀n:num. ∀U:set(num → real). ∀g:((num → real) → real). ∀i j:num. ∀x:(num → real).",
 		Hypotheses: []string{
 			"U ∈ euclidean_topology(n)",
@@ -625,8 +953,227 @@ var PartialDerivativeSymmetric = partialDerivativeSymmetricThm{family.Add(regist
 		},
 		Conclusion: "partial_derivative(partial_derivative(g, i), j, x) = " +
 			"partial_derivative(partial_derivative(g, j), i, x)",
+		Abbrev: Abbrev{
+			{Name: "p", Text: "λs:real. λt:real. x + s • basis_vector(i) + t • basis_vector(j)"},
+		},
 	},
-		"for i = j there is nothing to show; otherwise U holds a square x + s·e_i + t·e_j, |s|, "+
-			"|t| < r, on which g, ∂ᵢg, ∂ⱼg, ∂ⱼ∂ᵢg and ∂ᵢ∂ⱼg are what class C² gives, continuous at "+
-			"x, and vec_derivative.MixedPartialsCommute equates the two mixed partials at x"),
+		func(
+			a *Argument,
+			n *Expr[Nat],
+			U *Expr[Set[Fun[Nat, Real]]],
+			g *Arrow[Fun[Nat, Real], Real],
+			i, j *Expr[Nat],
+			x *Vec[Real, DimN],
+			openU, classTwo, iBelow, jBelow, inU Fact,
+		) {
+			type point = Fun[Nat, Real]
+			zero := a.TermAs[Real]("&0")
+			one := a.TermAs[Real]("&1")
+			gi := a.TermAs[Fun[point, Real]]("partial_derivative(g, i)")
+			gj := a.TermAs[Fun[point, Real]]("partial_derivative(g, j)")
+			gij := a.TermAs[Fun[point, Real]]("partial_derivative(partial_derivative(g, i), j)")
+			gji := a.TermAs[Fun[point, Real]]("partial_derivative(partial_derivative(g, j), i)")
+
+			// The square about x inside U.
+			xVec := a.Have(
+				"x is an n-vector, as every point of the open set U",
+				"vec⟨n⟩(x)",
+				BySets(openU, inU, euclidean_topology.OpenSubsetSpace.At(n, U)))
+			xM := proof.Inhabit(x, xVec)
+			_, ball := a.ObtainAs[Real](
+				"U holds a ball about x",
+				"∃r:real. &0 < r ∧ ∀y:(num → real). vec⟨n⟩(y) ∧ ‖y - x‖_n < r ⇒ y ∈ U",
+				By(openU, inU, euclidean_topology.OpenIffNorm),
+				Named("r"))
+			radius := a.Conjuncts(
+				ball,
+				"the radius is positive",
+				"the ball lies in U")
+			eiVec := a.Have(
+				"e_i is an n-vector, i being below n",
+				"vec⟨n⟩(basis_vector(i))",
+				By(iBelow, vec_space.VecBasisVector.At(zero, one, n, i)))
+			ejVec := a.Have(
+				"and so is e_j",
+				"vec⟨n⟩(basis_vector(j))",
+				By(jBelow, vec_space.VecBasisVector.At(zero, one, n, j)))
+			alongI := a.Conjuncts(
+				euclidean.LineThroughPoint.At(xM, proof.Inhabit(a.VecAs[Real, DimN]("basis_vector(i)"), eiVec)),
+				"the line through x along e_i starts at x",
+				"and its point at s is an n-vector at distance |s|·‖e_i‖ from x")
+			square := a.Have(
+				"the point «p»(s, t) is an n-vector within |s| + |t| of x",
+				"∀s t:real. vec⟨n⟩(«p»(s, t)) ∧ ‖«p»(s, t) - x‖_n ≤ |s| + |t|",
+				Derive(func(b *Argument) {
+					s := b.FixAs[Real]("s")
+					t := b.FixAs[Real]("t")
+					corner := b.VecAs[Real, DimN]("x + s • basis_vector(i)")
+					far := b.VecAs[Real, DimN]("«p»(s, t)")
+					first := b.Conjuncts(
+						b.Have(
+							"x + s·e_i is an n-vector at distance |s| from x",
+							"vec⟨n⟩(x + s • basis_vector(i)) ∧ ‖x + s • basis_vector(i) - x‖_n = |s|",
+							ByArith(alongI[1].At(s), iBelow, euclidean.NormBasisVector.At(n, i))),
+						"x + s·e_i is an n-vector",
+						"at distance |s| from x")
+					alongJ := b.Conjuncts(
+						euclidean.LineThroughPoint.At(
+							proof.Inhabit(corner, first[0]), proof.Inhabit(b.VecAs[Real, DimN]("basis_vector(j)"), ejVec)),
+						"the line through x + s·e_i along e_j starts there",
+						"and its point at t is an n-vector at distance |t|·‖e_j‖ from it")
+					b.Show(
+						"«p»(s, t) is t·e_j further, so the triangle inequality bounds its distance to x",
+						ByArith(
+							alongJ[1].At(t),
+							jBelow,
+							first[1],
+							euclidean.NormBasisVector.At(n, j),
+							euclidean.DistTriangle.At(far, corner, x),
+							euclidean.VecDistDef.At(far, corner),
+							euclidean.VecDistDef.At(corner, x),
+							euclidean.VecDistDef.At(far, x)))
+				}))
+
+			// What class C² gives at the points of U.
+			twice := a.Have(
+				"class 2 is class 0 + 1 + 1",
+				"vec_continuously_differentiable_on⟨n⟩(U, suc(suc(0)), g)",
+				By(classTwo))
+			partialI := a.Conjuncts(
+				GroupPremises(
+					twice, iBelow, ContinuouslyDifferentiablePartial.At(n, U, a.TermAs[Nat]("suc(0)"), g, i)),
+				"∂ᵢg is of class C¹ on U",
+				"and is g's partial derivative along i at every point of U")
+			partialJ := a.Conjuncts(
+				GroupPremises(
+					twice, jBelow, ContinuouslyDifferentiablePartial.At(n, U, a.TermAs[Nat]("suc(0)"), g, j)),
+				"∂ⱼg is of class C¹ on U",
+				"and is g's partial derivative along j at every point of U")
+			mixedIJ := a.Conjuncts(
+				a.Simplified(
+					GroupPremises(
+						partialI[0], jBelow, ContinuouslyDifferentiablePartial.At(n, U, a.TermAs[Nat]("0"), gi, j)),
+					Fwd(ContinuouslyDifferentiableOnDef)),
+				"∂ⱼ∂ᵢg is continuous at every point of U",
+				"and is ∂ᵢg's partial derivative along j there")
+			mixedJI := a.Conjuncts(
+				a.Simplified(
+					GroupPremises(
+						partialJ[0], iBelow, ContinuouslyDifferentiablePartial.At(n, U, a.TermAs[Nat]("0"), gj, i)),
+					Fwd(ContinuouslyDifferentiableOnDef)),
+				"∂ᵢ∂ⱼg is continuous at every point of U",
+				"and is ∂ⱼg's partial derivative along i there")
+
+			// The hypotheses of MixedPartialsCommute on the square of half-side r/2.
+			partialsOnSquare := a.Have(
+				"for |s|, |t| < r/2 the point «p»(s, t) lies in U, where "+
+					"the four partial derivatives are the ones class C² gives",
+				Statement{
+					Binders: "∀s t:real.",
+					Hypotheses: []string{
+						"|s| < r / &2",
+						"|t| < r / &2",
+					},
+					Conclusion: "partial_derivative_at(g, i, «p»(s, t), partial_derivative(g, i, «p»(s, t))) ∧ " +
+						"partial_derivative_at(g, j, «p»(s, t), partial_derivative(g, j, «p»(s, t))) ∧ " +
+						"partial_derivative_at(partial_derivative(g, i), " +
+						"    j, " +
+						"    «p»(s, t), " +
+						"    partial_derivative(partial_derivative(g, i), j, «p»(s, t))) ∧ " +
+						"partial_derivative_at(partial_derivative(g, j), " +
+						"    i, " +
+						"    «p»(s, t), " +
+						"    partial_derivative(partial_derivative(g, j), i, «p»(s, t)))",
+				},
+				Derive(func(b *Argument) {
+					s := b.FixAs[Real]("s")
+					t := b.FixAs[Real]("t")
+					small := b.Assume()
+					z := b.TermAs[point]("«p»(s, t)")
+					inSquare := b.Have(
+						"«p»(s, t) lies in U, within |s| + |t| < r of x",
+						"«p»(s, t) ∈ U",
+						ByArith(radius[1].At(z), square.At(s, t), small))
+					b.Show(
+						"each partial derivative there is the one class C² gives",
+						By(partialI[1].At(z), partialJ[1].At(z), mixedIJ[1].At(z), mixedJI[1].At(z), inSquare))
+				}))
+			continuity := a.Have(
+				"∂ⱼ∂ᵢg and ∂ᵢ∂ⱼg are continuous at x, so within ε of their values at x on a small square",
+				Statement{
+					Binders: "∀ε:real.",
+					Hypotheses: []string{
+						"&0 < ε",
+					},
+					Conclusion: "∃δ:real. " +
+						"    &0 < δ ∧ " +
+						"    ∀s t:real. " +
+						"        |s| < δ ∧ |t| < δ ⇒ " +
+						"        |partial_derivative(partial_derivative(g, i), j, «p»(s, t)) - " +
+						"        partial_derivative(partial_derivative(g, i), j, x)| < " +
+						"        ε ∧ " +
+						"        |partial_derivative(partial_derivative(g, j), i, «p»(s, t)) - " +
+						"        partial_derivative(partial_derivative(g, j), i, x)| < " +
+						"        ε",
+				},
+				Derive(func(b *Argument) {
+					b.FixAs[Real]("ε")
+					positive := b.Assume()
+					_, nearIJ := b.ObtainAs[Real](
+						"∂ⱼ∂ᵢg is continuous at x",
+						"∃δ:real. "+
+							"    &0 < δ ∧ "+
+							"    ∀y:(num → real). "+
+							"        vec⟨n⟩(y) ∧ ‖y - x‖_n < δ ⇒ "+
+							"        |partial_derivative(partial_derivative(g, i), j, y) - "+
+							"        partial_derivative(partial_derivative(g, i), j, x)| < "+
+							"        ε",
+						By(mixedIJ[0].At(x), inU, positive, euclidean_topology.ContinuousAtEpsilonDelta.At(gij, xM)),
+						Named("δ₁"))
+					_, nearJI := b.ObtainAs[Real](
+						"and so is ∂ᵢ∂ⱼg",
+						"∃δ:real. "+
+							"    &0 < δ ∧ "+
+							"    ∀y:(num → real). "+
+							"        vec⟨n⟩(y) ∧ ‖y - x‖_n < δ ⇒ "+
+							"        |partial_derivative(partial_derivative(g, j), i, y) - "+
+							"        partial_derivative(partial_derivative(g, j), i, x)| < "+
+							"        ε",
+						By(mixedJI[0].At(x), inU, positive, euclidean_topology.ContinuousAtEpsilonDelta.At(gji, xM)),
+						Named("δ₂"))
+					withinIJ := b.Conjuncts(
+						nearIJ,
+						"δ₁ is positive",
+						"and within δ₁ of x, ∂ⱼ∂ᵢg is within ε of its value at x")
+					withinJI := b.Conjuncts(
+						nearJI,
+						"δ₂ is positive",
+						"and within δ₂ of x, ∂ᵢ∂ⱼg is within ε of its value at x")
+					b.Take(b.TermAs[Real]("min(δ₁, δ₂) / &2"))
+					b.Show(
+						"half the smaller radius serves",
+						SplitConj(
+							Case(
+								"it is positive",
+								ByArith(withinIJ[0], withinJI[0])),
+							Case(
+								"and the square of that half-side lies within both radii of x",
+								Derive(func(c *Argument) {
+									s := c.FixAs[Real]("s")
+									t := c.FixAs[Real]("t")
+									small := c.Assume()
+									z := c.TermAs[point]("«p»(s, t)")
+									c.Show(
+										"«p»(s, t) is within |s| + |t| < min(δ₁, δ₂) of x",
+										ByArith(withinIJ[1].At(z), withinJI[1].At(z), square.At(s, t), small))
+								}))))
+				}))
+			a.Show(
+				"so the two mixed partial derivatives agree at x",
+				ByArith(
+					partialsOnSquare,
+					continuity,
+					radius[0],
+					vec_derivative.MixedPartialsCommute.At(g, gi, gj, gij, gji, i, j, x, a.TermAs[Real]("r / &2"))))
+		}),
 })}
