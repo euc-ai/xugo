@@ -8,6 +8,7 @@ package polish_cohomology
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
@@ -49,7 +50,7 @@ func (th basedDualMapContinuousThm) Inst(bindA, bindC, bindB, bindI, bindD, bind
 	return Inst(th.entry, bindA, bindC, bindB, bindI, bindD, bindE)
 }
 
-func (th basedDualMapContinuousThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], N Typed[ModuleOps[Type0, Type1]], P Typed[ComplexOps[Type0, Type2]], S Typed[Fun2[Nat, Type3, Bool]], e Typed[Fun2[Nat, Fun[Type3, Type0], Type2]], r Typed[Fun3[Nat, Type2, Type3, Type0]], Q Typed[ComplexOps[Type0, Type4]], S_2 Typed[Fun2[Nat, Type5, Bool]], e_2 Typed[Fun2[Nat, Fun[Type5, Type0], Type4]], r_2 Typed[Fun3[Nat, Type4, Type5, Type0]], f Typed[Fun2[Nat, Type2, Type4]]) Fact {
+func (th basedDualMapContinuousThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], N ext.Typed[ModuleOps[Type0, Type1]], P ext.Typed[ComplexOps[Type0, Type2]], S ext.Typed[ext.Fun2[Nat, Type3, Bool]], e ext.Typed[ext.Fun2[Nat, ext.Fun[Type3, Type0], Type2]], r ext.Typed[ext.Fun3[Nat, Type2, Type3, Type0]], Q ext.Typed[ComplexOps[Type0, Type4]], S_2 ext.Typed[ext.Fun2[Nat, Type5, Bool]], e_2 ext.Typed[ext.Fun2[Nat, ext.Fun[Type5, Type0], Type4]], r_2 ext.Typed[ext.Fun3[Nat, Type4, Type5, Type0]], f ext.Typed[ext.Fun2[Nat, Type2, Type4]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindB[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindD[Type4](), TypeBinder.BindE[Type5]()).At(R, N, P, S, e, r, Q, S_2, e_2, r_2, f)
 }
 
@@ -64,7 +65,7 @@ func (th basedDualMapContinuousThm) Read[S interface {
 	return basedDualMapContinuousReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th basedDualMapContinuousReading[Car0]) At[Type0, Type1, Type2, Type4, Type5 TypePhantom](N Typed[ModuleOps[Type0, Type1]], Q Typed[ComplexOps[Type0, Type4]], S_2 Typed[Fun2[Nat, Type5, Bool]], e_2 Typed[Fun2[Nat, Fun[Type5, Type0], Type4]], r_2 Typed[Fun3[Nat, Type4, Type5, Type0]], f Typed[Fun2[Nat, Type2, Type4]]) Fact {
+func (th basedDualMapContinuousReading[Car0]) At[Type0, Type1, Type2, Type4, Type5 TypePhantom](N ext.Typed[ModuleOps[Type0, Type1]], Q ext.Typed[ComplexOps[Type0, Type4]], S_2 ext.Typed[ext.Fun2[Nat, Type5, Bool]], e_2 ext.Typed[ext.Fun2[Nat, ext.Fun[Type5, Type0], Type4]], r_2 ext.Typed[ext.Fun3[Nat, Type4, Type5, Type0]], f ext.Typed[ext.Fun2[Nat, Type2, Type4]]) Fact {
 	return th.fact.At(N, Q, S_2, e_2, r_2, f)
 }
 
@@ -84,7 +85,7 @@ func (th cocycleGroupDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th cocycleGroupDefThm) At[Type0, Type1 TypePhantom](Q Typed[ComplexOps[Type0, Type1]], n Typed[Nat]) Fact {
+func (th cocycleGroupDefThm) At[Type0, Type1 TypePhantom](Q ext.Typed[ComplexOps[Type0, Type1]], n ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(Q, n)
 }
 
@@ -104,7 +105,7 @@ func (th cocycleTopologyDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th cocycleTopologyDefThm) At[Type0, Type1 TypePhantom](Q Typed[ComplexOps[Type0, Type1]], T Typed[Fun2[Nat, Set[Type1], Bool]], n Typed[Nat]) Fact {
+func (th cocycleTopologyDefThm) At[Type0, Type1 TypePhantom](Q ext.Typed[ComplexOps[Type0, Type1]], T ext.Typed[ext.Fun2[Nat, ext.Set[Type1], Bool]], n ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(Q, T, n)
 }
 
@@ -124,7 +125,7 @@ func (th cohomologyBorelIsoDefThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindC)
 }
 
-func (th cohomologyBorelIsoDefThm) At[Type0, Type1, Type2 TypePhantom](Q Typed[ComplexOps[Type0, Type1]], T Typed[Fun2[Nat, Set[Type1], Bool]], n Typed[Nat], P Typed[ComplexOps[Type0, Type2]], U Typed[Fun2[Nat, Set[Type2], Bool]], m Typed[Nat], h Typed[Fun2[Set[Type1], Type2, Bool]]) Fact {
+func (th cohomologyBorelIsoDefThm) At[Type0, Type1, Type2 TypePhantom](Q ext.Typed[ComplexOps[Type0, Type1]], T ext.Typed[ext.Fun2[Nat, ext.Set[Type1], Bool]], n ext.Typed[Nat], P ext.Typed[ComplexOps[Type0, Type2]], U ext.Typed[ext.Fun2[Nat, ext.Set[Type2], Bool]], m ext.Typed[Nat], h ext.Typed[ext.Fun2[ext.Set[Type1], Type2, Bool]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(Q, T, n, P, U, m, h)
 }
 
@@ -144,7 +145,7 @@ func (th cohomologyBorelMapDefThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindC)
 }
 
-func (th cohomologyBorelMapDefThm) At[Type0, Type1, Type2 TypePhantom](Q Typed[ComplexOps[Type0, Type1]], T Typed[Fun2[Nat, Set[Type1], Bool]], n Typed[Nat], P Typed[ComplexOps[Type0, Type2]], U Typed[Fun2[Nat, Set[Type2], Bool]], m Typed[Nat], h Typed[Fun2[Set[Type1], Type2, Bool]]) Fact {
+func (th cohomologyBorelMapDefThm) At[Type0, Type1, Type2 TypePhantom](Q ext.Typed[ComplexOps[Type0, Type1]], T ext.Typed[ext.Fun2[Nat, ext.Set[Type1], Bool]], n ext.Typed[Nat], P ext.Typed[ComplexOps[Type0, Type2]], U ext.Typed[ext.Fun2[Nat, ext.Set[Type2], Bool]], m ext.Typed[Nat], h ext.Typed[ext.Fun2[ext.Set[Type1], Type2, Bool]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(Q, T, n, P, U, m, h)
 }
 
@@ -160,7 +161,7 @@ func (th cohomologyCountableOrContinuumThm) Inst(bindA, bindB TypeBinding) Fact 
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th cohomologyCountableOrContinuumThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], Q Typed[ComplexOps[Type0, Type1]], T Typed[Fun2[Nat, Set[Type1], Bool]], n Typed[Nat]) Fact {
+func (th cohomologyCountableOrContinuumThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], Q ext.Typed[ComplexOps[Type0, Type1]], T ext.Typed[ext.Fun2[Nat, ext.Set[Type1], Bool]], n ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, Q, T, n)
 }
 
@@ -172,7 +173,7 @@ func (th cohomologyCountableOrContinuumThm) Read(instance any) cohomologyCountab
 	return cohomologyCountableOrContinuumReading{fact: Read(th.entry, instance)}
 }
 
-func (th cohomologyCountableOrContinuumReading) At(n Typed[Nat]) Fact {
+func (th cohomologyCountableOrContinuumReading) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -192,7 +193,7 @@ func (th cohomologyCoverDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th cohomologyCoverDefThm) At[Type0, Type1 TypePhantom](Q Typed[ComplexOps[Type0, Type1]], T Typed[Fun2[Nat, Set[Type1], Bool]], n Typed[Nat]) Fact {
+func (th cohomologyCoverDefThm) At[Type0, Type1 TypePhantom](Q ext.Typed[ComplexOps[Type0, Type1]], T ext.Typed[ext.Fun2[Nat, ext.Set[Type1], Bool]], n ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(Q, T, n)
 }
 
@@ -208,7 +209,7 @@ func (th cohomologyDefinableFunctorThm) Inst(bindA, bindB, bindC TypeBinding) Fa
 	return Inst(th.entry, bindA, bindB, bindC)
 }
 
-func (th cohomologyDefinableFunctorThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], Q Typed[ComplexOps[Type0, Type1]], T Typed[Fun2[Nat, Set[Type1], Bool]], P Typed[ComplexOps[Type0, Type2]], U Typed[Fun2[Nat, Set[Type2], Bool]], f Typed[Fun2[Nat, Type1, Type2]], n Typed[Nat]) Fact {
+func (th cohomologyDefinableFunctorThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], Q ext.Typed[ComplexOps[Type0, Type1]], T ext.Typed[ext.Fun2[Nat, ext.Set[Type1], Bool]], P ext.Typed[ComplexOps[Type0, Type2]], U ext.Typed[ext.Fun2[Nat, ext.Set[Type2], Bool]], f ext.Typed[ext.Fun2[Nat, Type1, Type2]], n ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(R, Q, T, P, U, f, n)
 }
 
@@ -220,7 +221,7 @@ func (th cohomologyDefinableFunctorThm) Read(instance any) cohomologyDefinableFu
 	return cohomologyDefinableFunctorReading{fact: Read(th.entry, instance)}
 }
 
-func (th cohomologyDefinableFunctorReading) At(n Typed[Nat]) Fact {
+func (th cohomologyDefinableFunctorReading) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -236,7 +237,7 @@ func (th cohomologyHasPolishCoverThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th cohomologyHasPolishCoverThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], Q Typed[ComplexOps[Type0, Type1]], T Typed[Fun2[Nat, Set[Type1], Bool]], n Typed[Nat]) Fact {
+func (th cohomologyHasPolishCoverThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], Q ext.Typed[ComplexOps[Type0, Type1]], T ext.Typed[ext.Fun2[Nat, ext.Set[Type1], Bool]], n ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, Q, T, n)
 }
 
@@ -248,7 +249,7 @@ func (th cohomologyHasPolishCoverThm) Read(instance any) cohomologyHasPolishCove
 	return cohomologyHasPolishCoverReading{fact: Read(th.entry, instance)}
 }
 
-func (th cohomologyHasPolishCoverReading) At(n Typed[Nat]) Fact {
+func (th cohomologyHasPolishCoverReading) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -264,7 +265,7 @@ func (th connectingMapDefinableThm) Inst(bindA, bindB, bindC, bindD TypeBinding)
 	return Inst(th.entry, bindA, bindB, bindC, bindD)
 }
 
-func (th connectingMapDefinableThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], Q Typed[ComplexOps[Type0, Type1]], T Typed[Fun2[Nat, Set[Type1], Bool]], P Typed[ComplexOps[Type0, Type2]], U Typed[Fun2[Nat, Set[Type2], Bool]], W Typed[ComplexOps[Type0, Type3]], V Typed[Fun2[Nat, Set[Type3], Bool]], i Typed[Fun2[Nat, Type1, Type2]], p Typed[Fun2[Nat, Type2, Type3]], n Typed[Nat]) Fact {
+func (th connectingMapDefinableThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], Q ext.Typed[ComplexOps[Type0, Type1]], T ext.Typed[ext.Fun2[Nat, ext.Set[Type1], Bool]], P ext.Typed[ComplexOps[Type0, Type2]], U ext.Typed[ext.Fun2[Nat, ext.Set[Type2], Bool]], W ext.Typed[ComplexOps[Type0, Type3]], V ext.Typed[ext.Fun2[Nat, ext.Set[Type3], Bool]], i ext.Typed[ext.Fun2[Nat, Type1, Type2]], p ext.Typed[ext.Fun2[Nat, Type2, Type3]], n ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2](), TypeBinder.BindD[Type3]()).At(R, Q, T, P, U, W, V, i, p, n)
 }
 
@@ -279,7 +280,7 @@ func (th connectingMapDefinableThm) Read[S interface {
 	return connectingMapDefinableReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th connectingMapDefinableReading[Car0]) At[Type1, Type2, Type3 TypePhantom](T Typed[Fun2[Nat, Set[Type1], Bool]], U Typed[Fun2[Nat, Set[Type2], Bool]], V Typed[Fun2[Nat, Set[Type3], Bool]], n Typed[Nat]) Fact {
+func (th connectingMapDefinableReading[Car0]) At[Type1, Type2, Type3 TypePhantom](T ext.Typed[ext.Fun2[Nat, ext.Set[Type1], Bool]], U ext.Typed[ext.Fun2[Nat, ext.Set[Type2], Bool]], V ext.Typed[ext.Fun2[Nat, ext.Set[Type3], Bool]], n ext.Typed[Nat]) Fact {
 	return th.fact.At(T, U, V, n)
 }
 
@@ -295,7 +296,7 @@ func (th continuousQuasiIsoDefinableIsoThm) Inst(bindA, bindB, bindC TypeBinding
 	return Inst(th.entry, bindA, bindB, bindC)
 }
 
-func (th continuousQuasiIsoDefinableIsoThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], Q Typed[ComplexOps[Type0, Type1]], T Typed[Fun2[Nat, Set[Type1], Bool]], P Typed[ComplexOps[Type0, Type2]], U Typed[Fun2[Nat, Set[Type2], Bool]], f Typed[Fun2[Nat, Type1, Type2]], n Typed[Nat]) Fact {
+func (th continuousQuasiIsoDefinableIsoThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], Q ext.Typed[ComplexOps[Type0, Type1]], T ext.Typed[ext.Fun2[Nat, ext.Set[Type1], Bool]], P ext.Typed[ComplexOps[Type0, Type2]], U ext.Typed[ext.Fun2[Nat, ext.Set[Type2], Bool]], f ext.Typed[ext.Fun2[Nat, Type1, Type2]], n ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(R, Q, T, P, U, f, n)
 }
 
@@ -307,7 +308,7 @@ func (th continuousQuasiIsoDefinableIsoThm) Read(instance any) continuousQuasiIs
 	return continuousQuasiIsoDefinableIsoReading{fact: Read(th.entry, instance)}
 }
 
-func (th continuousQuasiIsoDefinableIsoReading) At(n Typed[Nat]) Fact {
+func (th continuousQuasiIsoDefinableIsoReading) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -323,7 +324,7 @@ func (th countableBasedDualPolishThm) Inst(bindA, bindC, bindB, bindI TypeBindin
 	return Inst(th.entry, bindA, bindC, bindB, bindI)
 }
 
-func (th countableBasedDualPolishThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], N Typed[ModuleOps[Type0, Type1]], P Typed[ComplexOps[Type0, Type2]], S Typed[Fun2[Nat, Type3, Bool]], e Typed[Fun2[Nat, Fun[Type3, Type0], Type2]], r Typed[Fun3[Nat, Type2, Type3, Type0]]) Fact {
+func (th countableBasedDualPolishThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], N ext.Typed[ModuleOps[Type0, Type1]], P ext.Typed[ComplexOps[Type0, Type2]], S ext.Typed[ext.Fun2[Nat, Type3, Bool]], e ext.Typed[ext.Fun2[Nat, ext.Fun[Type3, Type0], Type2]], r ext.Typed[ext.Fun3[Nat, Type2, Type3, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindB[Type2](), TypeBinder.BindI[Type3]()).At(R, N, P, S, e, r)
 }
 
@@ -338,7 +339,7 @@ func (th countableBasedDualPolishThm) Read[S interface {
 	return countableBasedDualPolishReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th countableBasedDualPolishReading[Car0]) At[Type0, Type1 TypePhantom](N Typed[ModuleOps[Type0, Type1]]) Fact {
+func (th countableBasedDualPolishReading[Car0]) At[Type0, Type1 TypePhantom](N ext.Typed[ModuleOps[Type0, Type1]]) Fact {
 	return th.fact.At(N)
 }
 
@@ -354,7 +355,7 @@ func (th countableCohomologyClosedCoboundariesThm) Inst(bindA, bindB TypeBinding
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th countableCohomologyClosedCoboundariesThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], Q Typed[ComplexOps[Type0, Type1]], T Typed[Fun2[Nat, Set[Type1], Bool]], n Typed[Nat]) Fact {
+func (th countableCohomologyClosedCoboundariesThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], Q ext.Typed[ComplexOps[Type0, Type1]], T ext.Typed[ext.Fun2[Nat, ext.Set[Type1], Bool]], n ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, Q, T, n)
 }
 
@@ -366,7 +367,7 @@ func (th countableCohomologyClosedCoboundariesThm) Read(instance any) countableC
 	return countableCohomologyClosedCoboundariesReading{fact: Read(th.entry, instance)}
 }
 
-func (th countableCohomologyClosedCoboundariesReading) At(n Typed[Nat]) Fact {
+func (th countableCohomologyClosedCoboundariesReading) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -386,7 +387,7 @@ func (th dualPointwiseTopologiesDefThm) Inst(bindA, bindC, bindI TypeBinding) Fa
 	return Inst(th.entry, bindA, bindC, bindI)
 }
 
-func (th dualPointwiseTopologiesDefThm) At[Type0, Type1, Type2 TypePhantom](N Typed[ModuleOps[Type0, Type1]], S Typed[Fun2[Nat, Type2, Bool]], n Typed[Nat]) Fact {
+func (th dualPointwiseTopologiesDefThm) At[Type0, Type1, Type2 TypePhantom](N ext.Typed[ModuleOps[Type0, Type1]], S ext.Typed[ext.Fun2[Nat, Type2, Bool]], n ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindI[Type2]()).At(N, S, n)
 }
 
@@ -402,7 +403,7 @@ func (th homotopyEquivalenceDefinableIsoThm) Inst(bindA, bindB, bindC TypeBindin
 	return Inst(th.entry, bindA, bindB, bindC)
 }
 
-func (th homotopyEquivalenceDefinableIsoThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], Q Typed[ComplexOps[Type0, Type1]], T Typed[Fun2[Nat, Set[Type1], Bool]], P Typed[ComplexOps[Type0, Type2]], U Typed[Fun2[Nat, Set[Type2], Bool]], f Typed[Fun2[Nat, Type1, Type2]], g Typed[Fun2[Nat, Type2, Type1]], n Typed[Nat]) Fact {
+func (th homotopyEquivalenceDefinableIsoThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], Q ext.Typed[ComplexOps[Type0, Type1]], T ext.Typed[ext.Fun2[Nat, ext.Set[Type1], Bool]], P ext.Typed[ComplexOps[Type0, Type2]], U ext.Typed[ext.Fun2[Nat, ext.Set[Type2], Bool]], f ext.Typed[ext.Fun2[Nat, Type1, Type2]], g ext.Typed[ext.Fun2[Nat, Type2, Type1]], n ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(R, Q, T, P, U, f, g, n)
 }
 
@@ -414,7 +415,7 @@ func (th homotopyEquivalenceDefinableIsoThm) Read(instance any) homotopyEquivale
 	return homotopyEquivalenceDefinableIsoReading{fact: Read(th.entry, instance)}
 }
 
-func (th homotopyEquivalenceDefinableIsoReading) At[Type1, Type2 TypePhantom](g Typed[Fun2[Nat, Type2, Type1]], n Typed[Nat]) Fact {
+func (th homotopyEquivalenceDefinableIsoReading) At[Type1, Type2 TypePhantom](g ext.Typed[ext.Fun2[Nat, Type2, Type1]], n ext.Typed[Nat]) Fact {
 	return th.fact.At(g, n)
 }
 
@@ -430,7 +431,7 @@ func (th nonclosedCoboundariesContinuumCohomologyThm) Inst(bindA, bindB TypeBind
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th nonclosedCoboundariesContinuumCohomologyThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], Q Typed[ComplexOps[Type0, Type1]], T Typed[Fun2[Nat, Set[Type1], Bool]], n Typed[Nat]) Fact {
+func (th nonclosedCoboundariesContinuumCohomologyThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], Q ext.Typed[ComplexOps[Type0, Type1]], T ext.Typed[ext.Fun2[Nat, ext.Set[Type1], Bool]], n ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, Q, T, n)
 }
 
@@ -442,7 +443,7 @@ func (th nonclosedCoboundariesContinuumCohomologyThm) Read(instance any) nonclos
 	return nonclosedCoboundariesContinuumCohomologyReading{fact: Read(th.entry, instance)}
 }
 
-func (th nonclosedCoboundariesContinuumCohomologyReading) At(n Typed[Nat]) Fact {
+func (th nonclosedCoboundariesContinuumCohomologyReading) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -462,7 +463,7 @@ func (th polishCochainComplexDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th polishCochainComplexDefThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], Q Typed[ComplexOps[Type0, Type1]], T Typed[Fun2[Nat, Set[Type1], Bool]]) Fact {
+func (th polishCochainComplexDefThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], Q ext.Typed[ComplexOps[Type0, Type1]], T ext.Typed[ext.Fun2[Nat, ext.Set[Type1], Bool]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, Q, T)
 }
 
@@ -482,6 +483,6 @@ func (th polishCochainMapDefThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindC)
 }
 
-func (th polishCochainMapDefThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], Q Typed[ComplexOps[Type0, Type1]], T Typed[Fun2[Nat, Set[Type1], Bool]], P Typed[ComplexOps[Type0, Type2]], U Typed[Fun2[Nat, Set[Type2], Bool]], f Typed[Fun2[Nat, Type1, Type2]]) Fact {
+func (th polishCochainMapDefThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], Q ext.Typed[ComplexOps[Type0, Type1]], T ext.Typed[ext.Fun2[Nat, ext.Set[Type1], Bool]], P ext.Typed[ComplexOps[Type0, Type2]], U ext.Typed[ext.Fun2[Nat, ext.Set[Type2], Bool]], f ext.Typed[ext.Fun2[Nat, Type1, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(R, Q, T, P, U, f)
 }

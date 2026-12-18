@@ -7,6 +7,7 @@
 package sphere
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
@@ -37,7 +38,7 @@ func (th circleFirstHomologyThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th circleFirstHomologyThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]]) Fact {
+func (th circleFirstHomologyThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(R)
 }
 
@@ -60,7 +61,7 @@ func (th sphereEquatorHomotopyEquivalenceThm) DepName() string { return th.entry
 
 func (th sphereEquatorHomotopyEquivalenceThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sphereEquatorHomotopyEquivalenceThm) At(n Typed[Nat]) Fact {
+func (th sphereEquatorHomotopyEquivalenceThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -76,7 +77,7 @@ func (th sphereHomologyStepThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th sphereHomologyStepThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n Typed[Nat]) Fact {
+func (th sphereHomologyStepThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(R, n)
 }
 
@@ -91,7 +92,7 @@ func (th sphereHomologyStepThm) Read[S interface {
 	return sphereHomologyStepReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th sphereHomologyStepReading[Car0]) At(n Typed[Nat]) Fact {
+func (th sphereHomologyStepReading[Car0]) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -103,7 +104,7 @@ func (th spherePuncturedContractibleThm) DepName() string { return th.entry.Name
 
 func (th spherePuncturedContractibleThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th spherePuncturedContractibleThm) At(n Typed[Nat], x Typed[Fun[Nat, Real]]) Fact {
+func (th spherePuncturedContractibleThm) At(n ext.Typed[Nat], x ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, n, x)
 }
 
@@ -115,7 +116,7 @@ func (th sphereSimplyConnectedThm) DepName() string { return th.entry.Name }
 
 func (th sphereSimplyConnectedThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sphereSimplyConnectedThm) At(n Typed[Nat]) Fact {
+func (th sphereSimplyConnectedThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -131,7 +132,7 @@ func (th sphereTopHomologyThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th sphereTopHomologyThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n Typed[Nat]) Fact {
+func (th sphereTopHomologyThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(R, n)
 }
 
@@ -146,6 +147,6 @@ func (th sphereTopHomologyThm) Read[S interface {
 	return sphereTopHomologyReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th sphereTopHomologyReading[Car0]) At(n Typed[Nat]) Fact {
+func (th sphereTopHomologyReading[Car0]) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }

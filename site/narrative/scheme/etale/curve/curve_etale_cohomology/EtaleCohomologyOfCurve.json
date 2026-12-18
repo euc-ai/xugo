@@ -1,0 +1,909 @@
+{
+ "watershed": {
+  "title": "The étale cohomology of a curve over the algebraic closure of a finite field has ranks 1, 2g and 1",
+  "root": "EtaleCohomologyOfCurve",
+  "direction": "premise_to_conclusion",
+  "outline": {
+   "steps": 90,
+   "landmarks": 18,
+   "streams": 8,
+   "add": [
+    "category/site/acyclic_resolution.AcyclicResolutionVanishing",
+    "category/site/sheaf_cech_comparison.CechAcyclicIsAcyclic",
+    "category/site/sheaf_cech_comparison.FirstCohomologyIsCech",
+    "algebra/module/tate_module.CofiniteFibreDivisible",
+    "scheme/geometric_curve.GeometricClassDegree",
+    "scheme/etale/curve/curve_etale_first_cohomology.GeometricBaseUnitRoots",
+    "algebra/field/roots_of_unity.RootsOfUnityCyclic"
+   ],
+   "drop": [
+    "algebra/field/constant_composite.RegularConstantExtension"
+   ]
+  },
+  "nodes": {
+   "AcyclicResolutionVanishing": "category/site/acyclic_resolution.AcyclicResolutionVanishing",
+   "BasicOpenFirst": "scheme/etale/curve/curve_etale_basis.BasicOpenFirst",
+   "BasicOpenSecond": "scheme/etale/curve/curve_etale_basis.BasicOpenSecond",
+   "BasicOpensSeparatePoints": "scheme/etale/curve/curve_etale_basis.BasicOpensSeparatePoints",
+   "CanonicalClassCountingSymmetry": "scheme/curve_zeta.CanonicalClassCountingSymmetry",
+   "CanonicalDivisorModel": "scheme/smooth_curve_riemann_roch.CanonicalDivisorModel",
+   "CechAcyclicIsAcyclic": "category/site/sheaf_cech_comparison.CechAcyclicIsAcyclic",
+   "CechTransport": "category/site/cech/cech_transport.CechTransport",
+   "ChartAutomorphismActs": "scheme/etale/curve/curve_etale_automorphism.ChartAutomorphismActs",
+   "ChartAutomorphismDivisorConnecting": "scheme/etale/curve/curve_etale_first_cohomology.ChartAutomorphismDivisorConnecting",
+   "ChartAutomorphismDivisorMap": "scheme/etale/curve/curve_etale_sheaves.ChartAutomorphismDivisorMap",
+   "ChartAutomorphismDivisorsTransport": "scheme/etale/curve/curve_etale_sheaves.ChartAutomorphismDivisorsTransport",
+   "ChartAutomorphismGodementTransport": "scheme/etale/curve/curve_etale_cohomology.ChartAutomorphismGodementTransport",
+   "ChartAutomorphismPointsTransport": "scheme/etale/curve/curve_etale_automorphism.ChartAutomorphismPointsTransport",
+   "ChartAutomorphismPullbackNatural": "scheme/etale/curve/curve_etale_sheaves.ChartAutomorphismPullbackNatural",
+   "ChartAutomorphismRationalUnitsTransport": "scheme/etale/curve/curve_etale_sheaves.ChartAutomorphismRationalUnitsTransport",
+   "ChartAutomorphismRootsOfUnityTransport": "scheme/etale/curve/curve_etale_sheaves.ChartAutomorphismRootsOfUnityTransport",
+   "ChartAutomorphismSiteIsomorphism": "scheme/etale/curve/curve_etale_automorphism.ChartAutomorphismSiteIsomorphism",
+   "ChartAutomorphismUnitsTransport": "scheme/etale/curve/curve_etale_sheaves.ChartAutomorphismUnitsTransport",
+   "ChartPointSignatureFormula": "scheme/curve_point_formula.ChartPointSignatureFormula",
+   "CofiniteFibreDivisible": "algebra/module/tate_module.CofiniteFibreDivisible",
+   "CompositeChart": "scheme/etale/curve/curve_etale_places.CompositeChart",
+   "CurveEtaleSite": "scheme/etale/curve/curve_etale_site.CurveEtaleSite",
+   "CurveFunctionFieldQuasiClosed": "algebra/field/quasi_closed_field.CurveFunctionFieldQuasiClosed",
+   "CurvePointParameterSignatures": "scheme/curve_point_formula.CurvePointParameterSignatures",
+   "CurveZetaFunctionalEquation": "scheme/curve_zeta.CurveZetaFunctionalEquation",
+   "DegreeOneDivisorExists": "scheme/curve_zeta.DegreeOneDivisorExists",
+   "DivisorConnectingOnto": "scheme/etale/curve/curve_etale_first_cohomology.DivisorConnectingOnto",
+   "DivisorLocallyPrincipal": "scheme/etale/curve/curve_etale_sheaves.DivisorLocallyPrincipal",
+   "DivisorPairClassMap": "scheme/etale/curve/curve_etale_first_cohomology.DivisorPairClassMap",
+   "DivisorPointsCopresheaf": "scheme/etale/curve/curve_etale_objects.DivisorPointsCopresheaf",
+   "DivisorSequenceExact": "scheme/etale/curve/curve_etale_sheaves.DivisorSequenceExact",
+   "DivisorSheafMap": "scheme/etale/curve/curve_etale_sheaves.DivisorSheafMap",
+   "DivisorsAcyclic": "scheme/etale/curve/curve_etale_cohomology.DivisorsAcyclic",
+   "DivisorsPresheaf": "scheme/etale/curve/curve_etale_sheaves.DivisorsPresheaf",
+   "DivisorsSheaf": "scheme/etale/curve/curve_etale_sheaves.DivisorsSheaf",
+   "EtaleCohomologyOfCurve": "scheme/etale/curve/curve_etale_cohomology.EtaleCohomologyOfCurve",
+   "EtaleGenericFibreFunctor": "scheme/etale/curve/curve_etale_site.EtaleGenericFibreFunctor",
+   "EtaleGenericTupleLift": "scheme/etale/curve/curve_etale_site.EtaleGenericTupleLift",
+   "EtalePlacesConservative": "scheme/etale/curve/curve_etale_site.EtalePlacesConservative",
+   "EtaleSiteCoverage": "scheme/etale/curve/curve_etale_site.EtaleSiteCoverage",
+   "ExtensionClassNumberDeterminant": "scheme/numerator_companion.ExtensionClassNumberDeterminant",
+   "FieldArrowGenericLift": "scheme/etale/curve/curve_etale_site.FieldArrowGenericLift",
+   "FieldSiteCohomology": "scheme/etale/field_etale_cohomology.FieldSiteCohomology",
+   "FieldUnitsAcyclic": "scheme/etale/field_etale_cohomology.FieldUnitsAcyclic",
+   "FiniteLayerStructure": "algebra/module/tate_module.FiniteLayerStructure",
+   "FirstCohomologyIsCech": "category/site/sheaf_cech_comparison.FirstCohomologyIsCech",
+   "FirstCohomologyOfUnits": "scheme/etale/curve/curve_etale_first_cohomology.FirstCohomologyOfUnits",
+   "FixedPointDeterminantTateRank": "algebra/module/tate_module.FixedPointDeterminantTateRank",
+   "FunctionsGlue": "scheme/etale/curve/curve_etale_sheaves.FunctionsGlue",
+   "GaloisCoverCechComplex": "scheme/etale/field_etale_site.GaloisCoverCechComplex",
+   "GenericFibreCovers": "scheme/etale/curve/curve_etale_site.GenericFibreCovers",
+   "GeometricAffineFormulaDichotomy": "scheme/geometric_curve.GeometricAffineFormulaDichotomy",
+   "GeometricAffineFormulaUnionDichotomy": "scheme/geometric_curve.GeometricAffineFormulaUnionDichotomy",
+   "GeometricBaseDivisors": "scheme/etale/curve/curve_etale_sheaves.GeometricBaseDivisors",
+   "GeometricBaseUnitRoots": "scheme/etale/curve/curve_etale_first_cohomology.GeometricBaseUnitRoots",
+   "GeometricClassDegree": "scheme/geometric_curve.GeometricClassDegree",
+   "GeometricPicZeroDivisible": "scheme/curve_tate_module.GeometricPicZeroDivisible",
+   "GeometricPicZeroTateRank": "scheme/curve_tate_module.GeometricPicZeroTateRank",
+   "KummerCoverChart": "scheme/etale/curve/curve_etale_basis.KummerCoverChart",
+   "KummerSequenceExact": "scheme/etale/curve/curve_etale_sheaves.KummerSequenceExact",
+   "LiftCentrePoint": "scheme/etale/curve/curve_etale_places.LiftCentrePoint",
+   "LyingOverCovers": "scheme/etale/curve/curve_etale_basis.LyingOverCovers",
+   "MultiplicativeGaloisCohomologyVanishes": "algebra/field/galois_cohomology.MultiplicativeGaloisCohomologyVanishes",
+   "MultiplicativeSheaves": "scheme/etale/curve/curve_etale_sheaves.MultiplicativeSheaves",
+   "NumeratorCompanionTraces": "scheme/numerator_companion.NumeratorCompanionTraces",
+   "OverlapComponents": "scheme/etale/curve/curve_etale_site.OverlapComponents",
+   "PicZeroFrobeniusFixed": "scheme/geometric_curve.PicZeroFrobeniusFixed",
+   "PlaceLiftAtChartIdeal": "scheme/etale/curve/curve_etale_places.PlaceLiftAtChartIdeal",
+   "PlaceLiftExtends": "scheme/etale/curve/curve_etale_places.PlaceLiftExtends",
+   "PlaceLiftsCopresheaf": "scheme/etale/curve/curve_etale_site.PlaceLiftsCopresheaf",
+   "PlaceLiftsFiltering": "scheme/etale/curve/curve_etale_site.PlaceLiftsFiltering",
+   "PlaceLiftsInhabited": "scheme/etale/curve/curve_etale_site.PlaceLiftsInhabited",
+   "PlaceLiftsSpan": "scheme/etale/curve/curve_etale_places.PlaceLiftsSpan",
+   "PlaceOverClosedPoint": "scheme/etale/curve/curve_etale_site.PlaceOverClosedPoint",
+   "PlacesDetectCover": "scheme/etale/curve/curve_etale_site.PlacesDetectCover",
+   "PointClassFibresConstructible": "scheme/geometric_curve.PointClassFibresConstructible",
+   "PointedCompositeChart": "scheme/etale/curve/curve_etale_site.PointedCompositeChart",
+   "QuantifierElimination": "algebra/field/algebraically_closed_quantifier_elimination.QuantifierElimination",
+   "RationalUnitsAcyclic": "scheme/etale/curve/curve_etale_cohomology.RationalUnitsAcyclic",
+   "RationalUnitsCechExact": "scheme/etale/curve/curve_etale_first_cohomology.RationalUnitsCechExact",
+   "RationalUnitsFirstVanishing": "scheme/etale/curve/curve_etale_first_cohomology.RationalUnitsFirstVanishing",
+   "RationalUnitsSheaf": "scheme/etale/curve/curve_etale_sheaves.RationalUnitsSheaf",
+   "RegularFunctionsLocal": "scheme/etale/curve/curve_etale_sheaves.RegularFunctionsLocal",
+   "RootsOfUnityCyclic": "algebra/field/roots_of_unity.RootsOfUnityCyclic",
+   "RootsOfUnityInclusionSheafMap": "scheme/etale/curve/curve_etale_sheaves.RootsOfUnityInclusionSheafMap",
+   "RootsOfUnitySheaf": "scheme/etale/curve/curve_etale_sheaves.RootsOfUnitySheaf",
+   "SheafCohomologyTransport": "category/site/sheaf_cohomology_transport.SheafCohomologyTransport",
+   "SiteAdicKummerCohomology": "category/site/site_kummer_cohomology.SiteAdicKummerCohomology",
+   "UnitsComparisonTransport": "scheme/etale/curve/curve_etale_cohomology.UnitsComparisonTransport",
+   "UnitsGodementFirstCohomology": "scheme/etale/curve/curve_etale_cohomology.UnitsGodementFirstCohomology",
+   "UnitsInclusionSheafMap": "scheme/etale/curve/curve_etale_sheaves.UnitsInclusionSheafMap",
+   "UnitsLocal": "scheme/etale/curve/curve_etale_sheaves.UnitsLocal",
+   "UnitsPowerSheafMap": "scheme/etale/curve/curve_etale_sheaves.UnitsPowerSheafMap",
+   "UnitsSheaf": "scheme/etale/curve/curve_etale_sheaves.UnitsSheaf",
+   "ZetaNumeratorRationality": "scheme/curve_zeta.ZetaNumeratorRationality",
+   "closedFibreCopresheaf": "scheme/etale/curve/curve_etale_site.closedFibreCopresheaf",
+   "closedFibreIsPoint": "scheme/etale/curve/curve_etale_site.closedFibreIsPoint",
+   "closedLiftExtends": "scheme/etale/curve/curve_etale_places.closedLiftExtends",
+   "etaleLiftsFinite": "scheme/etale/curve/curve_etale_site.etaleLiftsFinite",
+   "etaleOverlapCore": "scheme/etale/curve/curve_etale_site.etaleOverlapCore",
+   "etaleOverlapCorePull": "scheme/etale/curve/curve_etale_site.etaleOverlapCorePull",
+   "etaleOverlapCoreTuple": "scheme/etale/curve/curve_etale_site.etaleOverlapCoreTuple",
+   "etaleOverlapDecomposition": "scheme/etale/curve/curve_etale_site.etaleOverlapDecomposition",
+   "etaleOverlapFactorThrough": "scheme/etale/curve/curve_etale_site.etaleOverlapFactorThrough",
+   "etaleOverlapFactorsLinked": "scheme/etale/curve/curve_etale_site.etaleOverlapFactorsLinked",
+   "etaleOverlapGeneratedFinite": "scheme/etale/curve/curve_etale_site.etaleOverlapGeneratedFinite",
+   "functionsAgreeAlongLifts": "scheme/etale/curve/curve_etale_sheaves.functionsAgreeAlongLifts",
+   "functionsCompatibleOnFieldSite": "scheme/etale/curve/curve_etale_sheaves.functionsCompatibleOnFieldSite",
+   "genericLiftExtends": "scheme/etale/curve/curve_etale_places.genericLiftExtends",
+   "liftDeterminedByCentre": "scheme/etale/curve/curve_etale_places.liftDeterminedByCentre"
+  },
+  "streams": [
+   {
+    "title": "The cohomology of the roots of unity",
+    "description": "For a curve of genus $g$ over the algebraic closure of a finite field, $\\mu_{\\ell^r}$ has cohomology $\\mathbb{Z}/\\ell^r$, $(\\mathbb{Z}/\\ell^r)^{2g}$, $\\mathbb{Z}/\\ell^r$ in degrees 0, 1, 2 and none above. [A theorem on any pointed site](xugo:category/site/site_kummer_cohomology.SiteAdicKummerCohomology) reads this from the units: [roots of unity are cyclic](xugo:algebra/field/roots_of_unity.RootsOfUnityCyclic) for degree 0, [global units have $n$-th roots](xugo:scheme/etale/curve/curve_etale_first_cohomology.GeometricBaseUnitRoots), [divisor degree maps onto $\\mathbb{Z}$](xugo:scheme/geometric_curve.GeometricClassDegree) for degree 2, and [a short exact sequence kills degrees two and up](xugo:category/site/acyclic_resolution.AcyclicResolutionVanishing). [Site-automorphism transport](xugo:category/site/sheaf_cohomology_transport.SheafCohomologyTransport) carries the Frobenius.",
+    "edges": [
+     [
+      "SiteAdicKummerCohomology",
+      "EtaleCohomologyOfCurve"
+     ],
+     [
+      "ChartAutomorphismRootsOfUnityTransport",
+      "EtaleCohomologyOfCurve"
+     ],
+     [
+      "RootsOfUnityCyclic",
+      "EtaleCohomologyOfCurve"
+     ],
+     [
+      "AcyclicResolutionVanishing",
+      "EtaleCohomologyOfCurve"
+     ],
+     [
+      "GeometricBaseUnitRoots",
+      "EtaleCohomologyOfCurve"
+     ],
+     [
+      "GeometricClassDegree",
+      "EtaleCohomologyOfCurve"
+     ],
+     [
+      "ChartAutomorphismUnitsTransport",
+      "ChartAutomorphismRootsOfUnityTransport"
+     ],
+     [
+      "SheafCohomologyTransport",
+      "SiteAdicKummerCohomology"
+     ],
+     [
+      "CechTransport",
+      "SheafCohomologyTransport"
+     ],
+     [
+      "ChartAutomorphismUnitsTransport",
+      "ChartAutomorphismDivisorConnecting"
+     ],
+     [
+      "ChartAutomorphismUnitsTransport",
+      "UnitsComparisonTransport"
+     ],
+     [
+      "SheafCohomologyTransport",
+      "ChartAutomorphismGodementTransport"
+     ],
+     [
+      "CechTransport",
+      "ChartAutomorphismDivisorConnecting"
+     ]
+    ]
+   },
+   {
+    "title": "The first cohomology of the units is the Picard group",
+    "description": "[The first cohomology of the units is the group of divisor classes, compatibly with the Frobenius](xugo:scheme/etale/curve/curve_etale_cohomology.UnitsGodementFirstCohomology). Units, nonzero rational functions and divisors form [a short exact sequence of sheaves](xugo:scheme/etale/curve/curve_etale_sheaves.DivisorSequenceExact); its [connecting map sends divisors onto first Čech cohomology modulo principal divisors](xugo:scheme/etale/curve/curve_etale_first_cohomology.DivisorConnectingOnto), and [degree-one Čech and Godement cohomology agree](xugo:category/site/sheaf_cech_comparison.FirstCohomologyIsCech). Two supporting ladders fill out the column: [gluing functions through the generic fibre](xugo:scheme/etale/curve/curve_etale_sheaves.FunctionsGlue), and transporting sheaves and connecting maps along [chart-preserving automorphisms](xugo:scheme/etale/curve/curve_etale_automorphism.ChartAutomorphismActs).",
+    "edges": [
+     [
+      "FirstCohomologyOfUnits",
+      "UnitsGodementFirstCohomology"
+     ],
+     [
+      "UnitsComparisonTransport",
+      "UnitsGodementFirstCohomology"
+     ],
+     [
+      "FirstCohomologyIsCech",
+      "UnitsGodementFirstCohomology"
+     ],
+     [
+      "ChartAutomorphismGodementTransport",
+      "UnitsComparisonTransport"
+     ],
+     [
+      "ChartAutomorphismPointsTransport",
+      "ChartAutomorphismGodementTransport"
+     ],
+     [
+      "ChartAutomorphismDivisorConnecting",
+      "FirstCohomologyOfUnits"
+     ],
+     [
+      "DivisorPairClassMap",
+      "FirstCohomologyOfUnits"
+     ],
+     [
+      "DivisorConnectingOnto",
+      "FirstCohomologyOfUnits"
+     ],
+     [
+      "RationalUnitsFirstVanishing",
+      "DivisorConnectingOnto"
+     ],
+     [
+      "DivisorSequenceExact",
+      "ChartAutomorphismDivisorConnecting"
+     ],
+     [
+      "ChartAutomorphismRationalUnitsTransport",
+      "ChartAutomorphismDivisorConnecting"
+     ],
+     [
+      "ChartAutomorphismDivisorMap",
+      "ChartAutomorphismDivisorConnecting"
+     ],
+     [
+      "ChartAutomorphismDivisorsTransport",
+      "ChartAutomorphismDivisorConnecting"
+     ],
+     [
+      "RationalUnitsCechExact",
+      "RationalUnitsFirstVanishing"
+     ],
+     [
+      "MultiplicativeSheaves",
+      "DivisorPairClassMap"
+     ],
+     [
+      "GeometricBaseDivisors",
+      "DivisorPairClassMap"
+     ],
+     [
+      "UnitsInclusionSheafMap",
+      "DivisorSequenceExact"
+     ],
+     [
+      "DivisorLocallyPrincipal",
+      "DivisorSequenceExact"
+     ],
+     [
+      "DivisorSheafMap",
+      "DivisorSequenceExact"
+     ],
+     [
+      "DivisorsSheaf",
+      "MultiplicativeSheaves"
+     ],
+     [
+      "UnitsSheaf",
+      "UnitsInclusionSheafMap"
+     ],
+     [
+      "RationalUnitsSheaf",
+      "UnitsSheaf"
+     ],
+     [
+      "UnitsLocal",
+      "UnitsSheaf"
+     ],
+     [
+      "FunctionsGlue",
+      "RationalUnitsSheaf"
+     ],
+     [
+      "functionsCompatibleOnFieldSite",
+      "FunctionsGlue"
+     ],
+     [
+      "GenericFibreCovers",
+      "FunctionsGlue"
+     ],
+     [
+      "EtaleGenericTupleLift",
+      "GenericFibreCovers"
+     ],
+     [
+      "EtaleGenericFibreFunctor",
+      "EtaleGenericTupleLift"
+     ],
+     [
+      "functionsAgreeAlongLifts",
+      "functionsCompatibleOnFieldSite"
+     ],
+     [
+      "FieldArrowGenericLift",
+      "functionsCompatibleOnFieldSite"
+     ],
+     [
+      "ChartAutomorphismPullbackNatural",
+      "ChartAutomorphismRationalUnitsTransport"
+     ],
+     [
+      "ChartAutomorphismSiteIsomorphism",
+      "ChartAutomorphismRationalUnitsTransport"
+     ],
+     [
+      "ChartAutomorphismActs",
+      "ChartAutomorphismPullbackNatural"
+     ],
+     [
+      "DivisorsPresheaf",
+      "DivisorSheafMap"
+     ],
+     [
+      "DivisorPointsCopresheaf",
+      "DivisorsPresheaf"
+     ],
+     [
+      "BasicOpensSeparatePoints",
+      "DivisorLocallyPrincipal"
+     ],
+     [
+      "BasicOpenFirst",
+      "BasicOpensSeparatePoints"
+     ],
+     [
+      "BasicOpenSecond",
+      "BasicOpensSeparatePoints"
+     ],
+     [
+      "CompositeChart",
+      "functionsAgreeAlongLifts"
+     ],
+     [
+      "RegularFunctionsLocal",
+      "UnitsLocal"
+     ],
+     [
+      "UnitsGodementFirstCohomology",
+      "EtaleCohomologyOfCurve"
+     ],
+     [
+      "DivisorSequenceExact",
+      "DivisorConnectingOnto"
+     ],
+     [
+      "MultiplicativeSheaves",
+      "ChartAutomorphismDivisorConnecting"
+     ],
+     [
+      "RationalUnitsCechExact",
+      "RationalUnitsAcyclic"
+     ],
+     [
+      "UnitsSheaf",
+      "UnitsPowerSheafMap"
+     ],
+     [
+      "UnitsSheaf",
+      "RootsOfUnitySheaf"
+     ],
+     [
+      "UnitsSheaf",
+      "ChartAutomorphismUnitsTransport"
+     ],
+     [
+      "RationalUnitsSheaf",
+      "RationalUnitsFirstVanishing"
+     ],
+     [
+      "RationalUnitsSheaf",
+      "RationalUnitsAcyclic"
+     ],
+     [
+      "GenericFibreCovers",
+      "RationalUnitsCechExact"
+     ],
+     [
+      "DivisorsSheaf",
+      "DivisorSequenceExact"
+     ],
+     [
+      "DivisorsSheaf",
+      "DivisorsAcyclic"
+     ],
+     [
+      "FieldArrowGenericLift",
+      "EtaleGenericTupleLift"
+     ],
+     [
+      "ChartAutomorphismSiteIsomorphism",
+      "ChartAutomorphismDivisorsTransport"
+     ],
+     [
+      "ChartAutomorphismSiteIsomorphism",
+      "ChartAutomorphismUnitsTransport"
+     ],
+     [
+      "ChartAutomorphismPullbackNatural",
+      "ChartAutomorphismUnitsTransport"
+     ],
+     [
+      "ChartAutomorphismActs",
+      "ChartAutomorphismSiteIsomorphism"
+     ],
+     [
+      "ChartAutomorphismActs",
+      "ChartAutomorphismPointsTransport"
+     ],
+     [
+      "ChartAutomorphismActs",
+      "ChartAutomorphismDivisorMap"
+     ],
+     [
+      "DivisorsPresheaf",
+      "ChartAutomorphismDivisorsTransport"
+     ],
+     [
+      "DivisorsPresheaf",
+      "DivisorsSheaf"
+     ],
+     [
+      "DivisorPointsCopresheaf",
+      "CurveEtaleSite"
+     ],
+     [
+      "CompositeChart",
+      "etaleOverlapCoreTuple"
+     ],
+     [
+      "CompositeChart",
+      "PlaceLiftsSpan"
+     ],
+     [
+      "GeometricBaseDivisors",
+      "FirstCohomologyOfUnits"
+     ],
+     [
+      "EtaleGenericFibreFunctor",
+      "GenericFibreCovers"
+     ]
+    ]
+   },
+   {
+    "title": "Enough points, and acyclic divisors",
+    "description": "[The valuation rings that contain a chart of the curve are a conservative family of points of the site](xugo:scheme/etale/curve/curve_etale_site.EtalePlacesConservative): [each lift of one comes from a lift to a member of every covering family](xugo:scheme/etale/curve/curve_etale_places.PlaceLiftExtends), and [a family that reaches every lift contains a covering family](xugo:scheme/etale/curve/curve_etale_site.PlacesDetectCover). All cohomology here is taken along these points. With them [Cartan’s criterion](xugo:category/site/sheaf_cech_comparison.CechAcyclicIsAcyclic) shows that [the divisors are acyclic](xugo:scheme/etale/curve/curve_etale_cohomology.DivisorsAcyclic).",
+    "edges": [
+     [
+      "EtalePlacesConservative",
+      "DivisorsAcyclic"
+     ],
+     [
+      "CechAcyclicIsAcyclic",
+      "DivisorsAcyclic"
+     ],
+     [
+      "PlaceLiftExtends",
+      "EtalePlacesConservative"
+     ],
+     [
+      "PlacesDetectCover",
+      "EtalePlacesConservative"
+     ],
+     [
+      "closedLiftExtends",
+      "PlaceLiftExtends"
+     ],
+     [
+      "genericLiftExtends",
+      "PlaceLiftExtends"
+     ],
+     [
+      "liftDeterminedByCentre",
+      "closedLiftExtends"
+     ],
+     [
+      "PlaceLiftAtChartIdeal",
+      "closedLiftExtends"
+     ],
+     [
+      "PlaceOverClosedPoint",
+      "PlacesDetectCover"
+     ],
+     [
+      "PlaceLiftsSpan",
+      "liftDeterminedByCentre"
+     ],
+     [
+      "LiftCentrePoint",
+      "PlaceOverClosedPoint"
+     ],
+     [
+      "DivisorsAcyclic",
+      "EtaleCohomologyOfCurve"
+     ],
+     [
+      "EtalePlacesConservative",
+      "ChartAutomorphismGodementTransport"
+     ],
+     [
+      "EtalePlacesConservative",
+      "RationalUnitsAcyclic"
+     ],
+     [
+      "PlaceLiftAtChartIdeal",
+      "PointedCompositeChart"
+     ],
+     [
+      "PlaceLiftsSpan",
+      "PointedCompositeChart"
+     ],
+     [
+      "CechAcyclicIsAcyclic",
+      "RationalUnitsAcyclic"
+     ]
+    ]
+   },
+   {
+    "title": "Classes of degree zero are divisible by ℓ",
+    "description": "[The divisor classes of degree zero are divisible by $\\ell$](xugo:scheme/curve_tate_module.GeometricPicZeroDivisible). For a base point $Q$, [the points $P$ whose class $P - Q$ lies in a given coset of $\\ell$-th powers are finitely many or all but finitely many](xugo:scheme/geometric_curve.PointClassFibresConstructible), the condition being first-order in the coordinates of $P$. [A theorem on abelian groups](xugo:algebra/module/tate_module.CofiniteFibreDivisible) turns this, with the finite $\\ell$-torsion from the Tate stream, into divisibility.",
+    "edges": [
+     [
+      "PointClassFibresConstructible",
+      "GeometricPicZeroDivisible"
+     ],
+     [
+      "CofiniteFibreDivisible",
+      "GeometricPicZeroDivisible"
+     ],
+     [
+      "GeometricAffineFormulaUnionDichotomy",
+      "PointClassFibresConstructible"
+     ],
+     [
+      "ChartPointSignatureFormula",
+      "PointClassFibresConstructible"
+     ],
+     [
+      "CurvePointParameterSignatures",
+      "PointClassFibresConstructible"
+     ],
+     [
+      "GeometricAffineFormulaDichotomy",
+      "GeometricAffineFormulaUnionDichotomy"
+     ],
+     [
+      "GeometricPicZeroDivisible",
+      "EtaleCohomologyOfCurve"
+     ]
+    ]
+   },
+   {
+    "title": "Rational functions have no higher cohomology",
+    "description": "[The sheaf of nonzero rational functions has no cohomology in positive degrees](xugo:scheme/etale/curve/curve_etale_cohomology.RationalUnitsAcyclic). By [Tsen’s theorem](xugo:algebra/field/quasi_closed_field.CurveFunctionFieldQuasiClosed) the function field is quasi-algebraically closed, so [its multiplicative group has no Galois cohomology](xugo:algebra/field/galois_cohomology.MultiplicativeGaloisCohomologyVanishes), and [cohomology on the étale site of a field is Galois cohomology](xugo:scheme/etale/field_etale_cohomology.FieldSiteCohomology). [Quantifier elimination](xugo:algebra/field/algebraically_closed_quantifier_elimination.QuantifierElimination) lies here as a foundation of Tsen’s theorem; the divisibility stream draws on it too.",
+    "edges": [
+     [
+      "FieldUnitsAcyclic",
+      "RationalUnitsAcyclic"
+     ],
+     [
+      "CurveFunctionFieldQuasiClosed",
+      "RationalUnitsAcyclic"
+     ],
+     [
+      "FieldSiteCohomology",
+      "FieldUnitsAcyclic"
+     ],
+     [
+      "MultiplicativeGaloisCohomologyVanishes",
+      "FieldUnitsAcyclic"
+     ],
+     [
+      "GaloisCoverCechComplex",
+      "FieldSiteCohomology"
+     ],
+     [
+      "QuantifierElimination",
+      "CurveFunctionFieldQuasiClosed"
+     ],
+     [
+      "RationalUnitsAcyclic",
+      "EtaleCohomologyOfCurve"
+     ],
+     [
+      "GaloisCoverCechComplex",
+      "RationalUnitsFirstVanishing"
+     ],
+     [
+      "QuantifierElimination",
+      "GeometricAffineFormulaDichotomy"
+     ]
+    ]
+   },
+   {
+    "title": "The Kummer sequence is exact",
+    "description": "For $n$ prime to the characteristic, [the $n$-th power maps the sheaf of units onto itself locally, with kernel the $n$-th roots of unity](xugo:scheme/etale/curve/curve_etale_sheaves.KummerSequenceExact). A unit has an $n$-th root in the ambient field, and [adjoining the root gives an object that covers the one the unit lives on](xugo:scheme/etale/curve/curve_etale_basis.KummerCoverChart); $n$ prime to the characteristic is what makes that object étale.",
+    "edges": [
+     [
+      "KummerCoverChart",
+      "KummerSequenceExact"
+     ],
+     [
+      "RootsOfUnityInclusionSheafMap",
+      "KummerSequenceExact"
+     ],
+     [
+      "UnitsPowerSheafMap",
+      "KummerSequenceExact"
+     ],
+     [
+      "RootsOfUnitySheaf",
+      "RootsOfUnityInclusionSheafMap"
+     ],
+     [
+      "LyingOverCovers",
+      "KummerCoverChart"
+     ],
+     [
+      "KummerSequenceExact",
+      "EtaleCohomologyOfCurve"
+     ],
+     [
+      "RootsOfUnitySheaf",
+      "MultiplicativeSheaves"
+     ],
+     [
+      "RootsOfUnitySheaf",
+      "ChartAutomorphismRootsOfUnityTransport"
+     ]
+    ]
+   },
+   {
+    "title": "The étale site of the curve",
+    "description": "[The objects and covering families are a site with the curve as terminal object](xugo:scheme/etale/curve/curve_etale_site.CurveEtaleSite). It has no fibre products; instead [the overlaps of a finite family of morphisms decompose into finitely many components](xugo:scheme/etale/curve/curve_etale_site.OverlapComponents), which is what Čech cohomology reads. The stream ends at [the lifts of a place forming a filtering copresheaf](xugo:scheme/etale/curve/curve_etale_site.PlaceLiftsFiltering), half of what makes a place a point.",
+    "edges": [
+     [
+      "PlaceLiftsCopresheaf",
+      "PlaceLiftsFiltering"
+     ],
+     [
+      "PlaceLiftsInhabited",
+      "PlaceLiftsFiltering"
+     ],
+     [
+      "EtaleSiteCoverage",
+      "PlaceLiftsCopresheaf"
+     ],
+     [
+      "CurveEtaleSite",
+      "EtaleSiteCoverage"
+     ],
+     [
+      "OverlapComponents",
+      "CurveEtaleSite"
+     ],
+     [
+      "etaleOverlapDecomposition",
+      "OverlapComponents"
+     ],
+     [
+      "closedFibreIsPoint",
+      "OverlapComponents"
+     ],
+     [
+      "PointedCompositeChart",
+      "closedFibreIsPoint"
+     ],
+     [
+      "closedFibreCopresheaf",
+      "closedFibreIsPoint"
+     ],
+     [
+      "etaleOverlapCore",
+      "etaleOverlapDecomposition"
+     ],
+     [
+      "etaleOverlapFactorsLinked",
+      "etaleOverlapDecomposition"
+     ],
+     [
+      "etaleOverlapGeneratedFinite",
+      "etaleOverlapDecomposition"
+     ],
+     [
+      "etaleOverlapFactorThrough",
+      "etaleOverlapFactorsLinked"
+     ],
+     [
+      "etaleOverlapCorePull",
+      "etaleOverlapCore"
+     ],
+     [
+      "etaleOverlapCoreTuple",
+      "etaleOverlapCore"
+     ],
+     [
+      "etaleLiftsFinite",
+      "etaleOverlapGeneratedFinite"
+     ],
+     [
+      "PlaceLiftsFiltering",
+      "EtalePlacesConservative"
+     ],
+     [
+      "EtaleSiteCoverage",
+      "UnitsSheaf"
+     ],
+     [
+      "EtaleSiteCoverage",
+      "RationalUnitsCechExact"
+     ],
+     [
+      "CurveEtaleSite",
+      "PlaceLiftsInhabited"
+     ],
+     [
+      "CurveEtaleSite",
+      "FieldArrowGenericLift"
+     ],
+     [
+      "CurveEtaleSite",
+      "GeometricBaseDivisors"
+     ],
+     [
+      "OverlapComponents",
+      "DivisorsSheaf"
+     ]
+    ]
+   },
+   {
+    "title": "The Tate module has rank 2g",
+    "description": "[The classes of degree zero have finite $\\ell$-torsion and a Tate module free of rank $2g$](xugo:scheme/curve_tate_module.GeometricPicZeroTateRank), by counting. [The numerator of the zeta function has degree $2g$](xugo:scheme/curve_zeta.CurveZetaFunctionalEquation); its companion matrix $C$ gives [the class number $\\det(I - C^r)$ over the constant extension of degree $r$](xugo:scheme/numerator_companion.ExtensionClassNumberDeterminant). Those classes are [the fixed points of the $r$-th power of the Frobenius](xugo:scheme/geometric_curve.PicZeroFrobeniusFixed), and [such counts fix the rank](xugo:algebra/module/tate_module.FixedPointDeterminantTateRank). Finite $\\ell$-torsion flows first into divisibility; the rank itself goes to the root.",
+    "edges": [
+     [
+      "ExtensionClassNumberDeterminant",
+      "GeometricPicZeroTateRank"
+     ],
+     [
+      "FixedPointDeterminantTateRank",
+      "GeometricPicZeroTateRank"
+     ],
+     [
+      "PicZeroFrobeniusFixed",
+      "GeometricPicZeroTateRank"
+     ],
+     [
+      "NumeratorCompanionTraces",
+      "ExtensionClassNumberDeterminant"
+     ],
+     [
+      "CurveZetaFunctionalEquation",
+      "NumeratorCompanionTraces"
+     ],
+     [
+      "ZetaNumeratorRationality",
+      "CurveZetaFunctionalEquation"
+     ],
+     [
+      "CanonicalClassCountingSymmetry",
+      "CurveZetaFunctionalEquation"
+     ],
+     [
+      "DegreeOneDivisorExists",
+      "ZetaNumeratorRationality"
+     ],
+     [
+      "CanonicalDivisorModel",
+      "DegreeOneDivisorExists"
+     ],
+     [
+      "FiniteLayerStructure",
+      "FixedPointDeterminantTateRank"
+     ],
+     [
+      "GeometricPicZeroTateRank",
+      "GeometricPicZeroDivisible"
+     ],
+     [
+      "DegreeOneDivisorExists",
+      "CanonicalClassCountingSymmetry"
+     ],
+     [
+      "FiniteLayerStructure",
+      "SiteAdicKummerCohomology"
+     ],
+     [
+      "NumeratorCompanionTraces",
+      "GeometricPicZeroTateRank"
+     ],
+     [
+      "GeometricPicZeroTateRank",
+      "EtaleCohomologyOfCurve"
+     ]
+    ]
+   }
+  ]
+ },
+ "qa": [
+  {
+   "question": "A surface with g handles has cohomology of ranks 1, 2g and 1. What does a curve over a finite field have?",
+   "answer": "As an illustration: over the complex numbers a smooth projective curve of genus $g$ is a compact surface with $g$ handles, and its cohomology has ranks 1, $2g$ and 1 in degrees 0, 1 and 2. A curve over a finite field has no such surface behind it.\n\n[The theorem finds the same three numbers](xugo:scheme/etale/curve/curve_etale_cohomology.EtaleCohomologyOfCurve). Take a smooth curve over a finite field with $q$ elements, read over the algebraic closure of that field, and a prime $\\ell$ that does not divide $q$. On the étale site of the curve the sheaf $\\mu_{\\ell^r}$ of $\\ell^r$-th roots of unity has cohomology $\\mathbb{Z}/\\ell^r$, $(\\mathbb{Z}/\\ell^r)^{2g}$ and $\\mathbb{Z}/\\ell^r$ in degrees 0, 1 and 2, and none from degree 3 on. In the limit over $r$ these are free modules of ranks 1, $2g$ and 1 over the $\\ell$-adic integers.\n\nThere is also something a surface lacks. The Frobenius acts on these groups: by $q$ in degree 0, trivially in degree 2, and in degree 1 as it acts on the divisor classes of degree zero killed by $\\ell^r$. The proof never leaves the curve. No Jacobian is built, and the number $2g$ comes from [counting divisor classes over the finite extensions of the constants](xugo:scheme/curve_tate_module.GeometricPicZeroTateRank).",
+   "zh": {
+    "question": "带 g 个环柄的曲面，上同调的秩是 1、2g、1。有限域上的曲线呢？",
+    "answer": "不妨先拿复数域作参照：复数域上亏格为 $g$ 的光滑射影曲线是一张带 $g$ 个环柄的紧致曲面，它在 0、1、2 次的上同调秩依次是 1、$2g$、1。有限域上的代数曲线背后并没有这样一张拓扑曲面。\n\n[定理算出的却是同样三个数字](xugo:scheme/etale/curve/curve_etale_cohomology.EtaleCohomologyOfCurve)。取 $q$ 元有限域上的一条光滑曲线，放到该有限域的代数闭包上看，并取一个不整除 $q$ 的素数 $\\ell$。在曲线的平展景上，$\\ell^r$ 次单位根层 $\\mu_{\\ell^r}$ 在 0、1、2 次的上同调依次同构于 $\\mathbb{Z}/\\ell^r$、$(\\mathbb{Z}/\\ell^r)^{2g}$ 与 $\\mathbb{Z}/\\ell^r$，从 3 次起全为零。对 $r$ 取逆向极限，便得到 $\\ell$-进整数环上秩为 1、$2g$、1 的自由模。\n\n与此同时，这里还多出一样拓扑曲面没有的结构——Frobenius 自同构在这些上同调群上的作用：在 0 次是乘以 $q$，在 2 次作用平凡，在 1 次则等同于它在零次除子类群的 $\\ell^r$-挠子群上的作用。整个证明自始至终留在曲线上：既不构造雅可比簇，$2g$ 这个秩也直接来自[在常数域的各个有限扩张上统计零次除子类的个数](xugo:scheme/curve_tate_module.GeometricPicZeroTateRank)。"
+   }
+  },
+  {
+   "question": "What is the étale site here, and what are its points?",
+   "answer": "Everything lives inside one field, the separable closure of the function field. The curve is two affine charts and their overlap. [An object of the site](xugo:scheme/etale/curve/curve_etale_objects.EtaleChartPairDef) is again two chart rings and an overlap ring, each chart ring obtained from a chart of the curve by finitely many standard étale extensions. An object is connected, and the objects are a basis of the étale schemes over the curve, not all of them. A morphism is an embedding of function fields that respects the charts, and [a covering family](xugo:scheme/etale/curve/curve_etale_objects.CurveEtaleCoverageDef) is a finite family of morphisms that is onto on closed points.\n\nThe overlap of two connected objects need not be connected, so the site has no fibre products. Instead [the overlaps of a finite family decompose into finitely many components](xugo:scheme/etale/curve/curve_etale_site.OverlapComponents), and Čech cohomology is read on those.\n\n[A point](xugo:scheme/etale/curve/curve_etale_objects.EtalePlaceDef) is a valuation ring of that field containing one of the two charts of the curve: the whole field is the generic point, and the others lie over closed points. [These points are conservative](xugo:scheme/etale/curve/curve_etale_site.EtalePlacesConservative): a family of morphisms that reaches every lift of every point contains a covering family. [The cohomology of a sheaf](xugo:category/site/sheaf_cohomology.SheafCohomologyDef) is that of its Godement resolution along these points, and the theorem takes it over the curve itself, the terminal object.",
+   "zh": {
+    "question": "这里所用的平展景是什么？它的“点”又是什么？",
+    "answer": "所有构造都放在同一个环境域——曲线函数域的可分闭包之中。底曲线由两张仿射坐标卡及其交叠给出。[景中的每个对象](xugo:scheme/etale/curve/curve_etale_objects.EtaleChartPairDef)同样由两个坐标卡环与一个交叠环组成，其中每个坐标卡环都由底曲线的对应坐标卡经有限次标准平展扩张得到。这些对象都是连通的；它们给出曲线上全体平展概形的一组基，而非全部平展概形。态射是保持坐标卡的函数域嵌入，[覆盖族](xugo:scheme/etale/curve/curve_etale_objects.CurveEtaleCoverageDef)则是在闭点上满射的有限态射族。\n\n两个连通对象的交叠未必连通，因此这个景中没有纤维积。取而代之的是[有限态射族的交叠总能分解成有限个连通分支](xugo:scheme/etale/curve/curve_etale_site.OverlapComponents)，Čech 上同调就在这些连通分支上定义。\n\n[景的一个点](xugo:scheme/etale/curve/curve_etale_objects.EtalePlaceDef)是环境域中包含底曲线某张坐标卡的赋值环：整个域本身是一般点，其余赋值环则落在各个闭点之上。[这族点是保守的](xugo:scheme/etale/curve/curve_etale_site.EtalePlacesConservative)——一族态射只要能覆盖每个点的每一个提升，其中就必定包含一个覆盖族。[层的上同调](xugo:category/site/sheaf_cohomology.SheafCohomologyDef)定义为沿这族点所作 Godement 分解的上同调，主定理取的就是底曲线本身（即景的终对象）上的上同调。"
+   }
+  },
+  {
+   "question": "How is the cohomology of the roots of unity computed on such a site?",
+   "answer": "Through the units. As an illustration, on the nonzero elements of an algebraically closed field the $n$-th power is onto and its kernel is the $n$-th roots of unity. On the site the same holds for sheaves when $n$ is prime to the characteristic: [the $n$-th roots of unity are the kernel of the $n$-th power on the units, and the power is locally onto](xugo:scheme/etale/curve/curve_etale_sheaves.KummerSequenceExact). The long exact sequence then places each cohomology group of $\\mu_n$ between two of the units.\n\n[One theorem carries this out on any site with a conservative family of points](xugo:category/site/site_kummer_cohomology.SiteAdicKummerCohomology), at an object $W$. It asks that the units over $W$ be $\\ell$-divisible, that their cohomology vanish from degree 2 on, and that their first cohomology be a group $P$ with a degree map onto $\\mathbb{Z}$ whose kernel is $\\ell$-divisible, with finite $\\ell$-torsion and a Tate module free of rank $d$. Then $\\mu_{\\ell^r}$ has in degree 0 its sections over $W$, in degree 1 the $\\ell^r$-torsion of the kernel, a product of $d$ cyclic groups, in degree 2 the group $P$ modulo $\\ell^r$-th powers, cyclic through the degree, and nothing above.\n\nOn the curve every hypothesis is supplied. [The $\\ell^r$-th roots of unity among the constants form a cyclic group of order $\\ell^r$](xugo:algebra/field/roots_of_unity.RootsOfUnityCyclic), giving degree 0; [the units over the whole curve are the nonzero constants, where roots exist](xugo:scheme/etale/curve/curve_etale_first_cohomology.GeometricBaseUnitRoots); $P$ is the Picard group, with [degree mapping onto $\\mathbb{Z}$](xugo:scheme/geometric_curve.GeometricClassDegree); and $d = 2g$.",
+   "zh": {
+    "question": "在这样的景上，单位根层的上同调是怎么算出来的？",
+    "answer": "借道可逆元层（单位层）。不妨拿代数闭域的非零元作比：$n$ 次幂映射是满射，核恰好是 $n$ 次单位根群。在平展景上，只要 $n$ 与特征互素，层也同样如此：[$n$ 次单位根层是可逆元层上 $n$ 次幂映射的核，且 $n$ 次幂在平展局部是满的](xugo:scheme/etale/curve/curve_etale_sheaves.KummerSequenceExact)。由此导出的长正合列就把 $\\mu_n$ 的每个上同调群夹在可逆元层的相邻两个上同调群之间。\n\n在任意带有保守点族的景上，选定对象 $W$，[有一条一般定理统一完成这步换算](xugo:category/site/site_kummer_cohomology.SiteAdicKummerCohomology)。它要求：$W$ 上的全局可逆元是 $\\ell$-可除的；可逆元层的上同调从 2 次起全为零；1 次上同调同构于某个群 $P$，带有一个满射到 $\\mathbb{Z}$ 的次数映射，且该次数映射的核 $\\ell$-可除、$\\ell$-挠有限、Tate 模为秩 $d$ 的自由模。满足这些前提时，$\\mu_{\\ell^r}$ 的上同调在 0 次就是它在 $W$ 上的全局截面；在 1 次是上述核的 $\\ell^r$-挠子群，即 $d$ 个 $\\ell^r$ 阶循环群的直积；在 2 次是 $P$ 模去 $\\ell^r$ 倍（群记号下的 $\\ell^r$ 次幂），由次数映射诱导循环群同构；更高次数上皆为零。\n\n放到几何曲线上，水系图的各个部分逐一补齐这些前提：[常数域中的 $\\ell^r$ 次单位根构成 $\\ell^r$ 阶循环群](xugo:algebra/field/roots_of_unity.RootsOfUnityCyclic)，给出 0 次结果；[整条曲线上的全局可逆元就是非零常数，在代数闭域里总能开方](xugo:scheme/etale/curve/curve_etale_first_cohomology.GeometricBaseUnitRoots)；$P$ 是 Picard 群，[其上的次数映射满射到 $\\mathbb{Z}$](xugo:scheme/geometric_curve.GeometricClassDegree)；而秩 $d = 2g$。"
+   }
+  },
+  {
+   "question": "Why do the units have no cohomology above degree one?",
+   "answer": "A nonzero rational function is known, up to a unit, by its zeros and poles. In sheaf terms [the units, the nonzero rational functions and the divisors form a short exact sequence](xugo:scheme/etale/curve/curve_etale_sheaves.DivisorSequenceExact), a function going to its divisor. The last map is onto only locally: [near each closed point a divisor is the divisor of a function](xugo:scheme/etale/curve/curve_etale_sheaves.DivisorLocallyPrincipal).\n\nThe two sheaves to the right of the units have no cohomology in positive degrees, and [the first sheaf of such a sequence then has none from degree two on](xugo:category/site/acyclic_resolution.AcyclicResolutionVanishing). The divisors are integer functions of finite support on the closed points, and [a contraction on the sets of points kills the Čech cohomology of such functions](xugo:category/site/cech/pointed_presheaf.PointedPresheafCechAcyclic). The rational functions depend only on the function field, where [cohomology is Galois cohomology](xugo:scheme/etale/field_etale_cohomology.FieldSiteCohomology), and [for the multiplicative group of a quasi-algebraically closed field it vanishes](xugo:algebra/field/galois_cohomology.MultiplicativeGaloisCohomologyVanishes); [the function field is such a field by Tsen’s theorem](xugo:algebra/field/quasi_closed_field.CurveFunctionFieldQuasiClosed). In both cases [Cartan’s criterion](xugo:category/site/sheaf_cech_comparison.CechAcyclicIsAcyclic) passes from Čech cohomology on covering families to cohomology.\n\nThe algebraically closed field of constants is essential. Over the finite field itself the second cohomology of the units of the function field is its Brauer group, which is not zero.",
+   "zh": {
+    "question": "为什么可逆元层在 1 次以上没有上同调？",
+    "answer": "一个非零有理函数在相差一个可逆元（处处非零正则函数）的意义下，完全由它的零点和极点决定。写成层的语言，[可逆元层、非零有理函数层与除子层构成短正合列](xugo:scheme/etale/curve/curve_etale_sheaves.DivisorSequenceExact)，其中函数映到它的主除子。最右边的映射只在局部满射：[在每个闭点附近，任意除子都能表成某个有理函数的除子](xugo:scheme/etale/curve/curve_etale_sheaves.DivisorLocallyPrincipal)。\n\n可逆元层右边的两个层在正次数上都没有层上同调，[由此短正合列最左边的层从 2 次起上同调全为零](xugo:category/site/acyclic_resolution.AcyclicResolutionVanishing)。具体来说，除子是闭点集上有限支集的整值函数，[点集层面的同伦收缩消去了这类函数的正次数 Čech 上同调](xugo:category/site/cech/pointed_presheaf.PointedPresheafCechAcyclic)；非零有理函数则只依赖函数域本身，在域的平展景上[层上同调就是 Galois 上同调](xugo:scheme/etale/field_etale_cohomology.FieldSiteCohomology)，而[拟代数闭域的乘法群没有正次数 Galois 上同调](xugo:algebra/field/galois_cohomology.MultiplicativeGaloisCohomologyVanishes)——[Tsen 定理恰好保证代数闭域上的一元函数域是拟代数闭域](xugo:algebra/field/quasi_closed_field.CurveFunctionFieldQuasiClosed)。两路最后都靠 [Cartan 判别法](xugo:category/site/sheaf_cech_comparison.CechAcyclicIsAcyclic)，从所有覆盖族上的 Čech 上同调消没推得真正的层上同调消没。\n\n这里“常数域代数闭”这一前提必不可少：若直接留在原有限域上，函数域乘法群的 2 次上同调是它的 Brauer 群，并不为零。"
+   }
+  },
+  {
+   "question": "Why is the first cohomology of the units the group of divisor classes?",
+   "answer": "Picture a divisor $D$ on the curve. Near each point it is the divisor of some function, and where two such neighbourhoods overlap the two functions have the same zeros and poles, so their quotient is a unit. These units on overlaps are a 1-cocycle of the sheaf of units: the image of $D$ under the connecting map of the divisor sequence.\n\n[That map is onto the first cohomology of the units, and its kernel is the divisors of functions](xugo:scheme/etale/curve/curve_etale_first_cohomology.DivisorConnectingOnto). It is onto because [the first cohomology of the rational functions vanishes](xugo:scheme/etale/curve/curve_etale_first_cohomology.RationalUnitsFirstVanishing), which is Hilbert’s Theorem 90 at the generic point; Tsen’s theorem is not needed in degree one. On the other side, [divisors modulo divisors of functions are the classes of invertible pairs](xugo:scheme/etale/curve/curve_etale_first_cohomology.DivisorPairClassMap), the Picard group of the corpus: a pair of invertible fractional ideals on the two charts that agree on the overlap, up to multiplication by a nonzero function. [So the first Čech cohomology of the units is the Picard group](xugo:scheme/etale/curve/curve_etale_first_cohomology.FirstCohomologyOfUnits).\n\nThe cohomology in the theorem is defined by a resolution, not by cocycles. [In degree one the two agree, by a comparison that respects connecting maps](xugo:category/site/sheaf_cech_comparison.FirstCohomologyIsCech), and [the identification is carried across together with the action of the Frobenius](xugo:scheme/etale/curve/curve_etale_cohomology.UnitsGodementFirstCohomology).",
+   "zh": {
+    "question": "为什么可逆元层的 1 次上同调恰好是除子类群？",
+    "answer": "设想曲线上的一个除子 $D$。在每一点附近，$D$ 都是某个局部有理函数的主除子；在两片这样的邻域交叠处，两个函数具有完全相同的零点与极点，因此它们的比值是一个可逆元。交叠上的这族可逆元拼成可逆元层的一个 1-上闭链——它正是除子短正合列的连接同态作用在 $D$ 上的像。\n\n[这一连接同态满射到可逆元层的 1 次 Čech 上同调，核恰好是全体主除子（有理函数的除子）](xugo:scheme/etale/curve/curve_etale_first_cohomology.DivisorConnectingOnto)。满射性来自[非零有理函数层的 1 次上同调为零](xugo:scheme/etale/curve/curve_etale_first_cohomology.RationalUnitsFirstVanishing)，即一般点处的 Hilbert 定理 90（在 1 次上还用不到 Tsen 定理）。另一方面，[除子模去主除子同构于可逆理想对的等价类群](xugo:scheme/etale/curve/curve_etale_first_cohomology.DivisorPairClassMap)，也就是库里定义的 Picard 群：两张仿射坐标卡上各取一个在交叠上一致的可逆分式理想，相差非零有理函数倍数的视为同一类。[于是可逆元层的 1 次 Čech 上同调就是 Picard 群](xugo:scheme/etale/curve/curve_etale_first_cohomology.FirstCohomologyOfUnits)。\n\n主定理中的层上同调是用 Godement 分解而非 Čech 上闭链定义的。[在 1 次上，两种上同调通过与连接同态相容的比较映射自然同构](xugo:category/site/sheaf_cech_comparison.FirstCohomologyIsCech)，并且[这一同构连同 Frobenius 的作用一起从 Čech 一侧搬运到了 Godement 一侧](xugo:scheme/etale/curve/curve_etale_cohomology.UnitsGodementFirstCohomology)。"
+   }
+  },
+  {
+   "question": "Why exactly 2g?",
+   "answer": "The rank in the statement is twice [the genus](xugo:scheme/algebraic_curve.CurveGenusDef), the dimension over the constants of $H^1$ of the structure pair, the pair of the two chart rings, for the curve over its finite field. That number reaches the étale cohomology through the zeta function.\n\nRiemann–Roch fixes the number of effective divisors in every degree from $2g - 1$ on, once [the curve over the finite field is shown to have a divisor of degree one](xugo:scheme/curve_zeta.DegreeOneDivisorExists) by comparing the simple pole at $1$ of its zeta series under constant extension; so the numerator of the zeta function is [an integer polynomial with constant term 1 and no terms beyond degree $2g$](xugo:scheme/curve_zeta.ZetaNumeratorRationality). With [a canonical divisor of degree $2g - 2$](xugo:scheme/smooth_curve_riemann_roch.CanonicalDivisorModel) it also gives [a symmetry between the counts of effective divisors in degrees $n - 1$ and $2g - 1 - n$](xugo:scheme/curve_zeta.CanonicalClassCountingSymmetry), from which [the coefficient at $2g$ is $q^g$ and the degree is exactly $2g$](xugo:scheme/curve_zeta.CurveZetaFunctionalEquation). The companion matrix $C$ of the numerator is therefore [a $2g \\times 2g$ integer matrix of determinant $q^g$](xugo:scheme/numerator_companion.NumeratorCompanionTraces).\n\nThe size of $C$ is what survives. [The number of classes of degree zero over the extension of degree $r$ of the constants is $\\det(I - C^r)$](xugo:scheme/numerator_companion.ExtensionClassNumberDeterminant), and the theorem that reads a rank from such counts returns the size of the matrix. It asks that $\\ell$ not divide $\\det C = q^g$: together with [having $\\ell^r$ distinct roots of unity](xugo:algebra/field/roots_of_unity.RootsOfUnityCyclic) and [Kummer covers being étale](xugo:scheme/etale/curve/curve_etale_basis.KummerCoverChart), these are the three places where $\\ell$ must differ from the characteristic.",
+   "zh": {
+    "question": "为什么 1 次上同调的秩恰好是 2g？",
+    "answer": "定理中的秩是曲线[亏格](xugo:scheme/algebraic_curve.CurveGenusDef)的两倍。亏格定义为：原有限域上这条曲线的结构对（即两张坐标卡环配成的一对）的一阶上同调 $H^1$ 在常数域上的维数。这个几何量经由 ζ 函数传递到平展上同调之中。\n\n比较常数域扩张前后 ζ 级数在 $1$ 处的单极点阶数，可以先证出[有限域上的曲线必有次数为 1 的除子](xugo:scheme/curve_zeta.DegreeOneDivisorExists)；在此基础上，Riemann–Roch 定理直接定出从 $2g - 1$ 次起每个次数的有效除子个数，使 ζ 函数的分子成为[常数项为 1、次数不超过 $2g$ 的整系数多项式](xugo:scheme/curve_zeta.ZetaNumeratorRationality)。再结合[次数为 $2g - 2$ 的典范除子](xugo:scheme/smooth_curve_riemann_roch.CanonicalDivisorModel)，Riemann–Roch 还给出 [$n - 1$ 次与 $2g - 1 - n$ 次有效除子个数之间的对称关系](xugo:scheme/curve_zeta.CanonicalClassCountingSymmetry)，由此推出[分子的 $2g$ 次项系数恰为 $q^g$，多项式次数正好是 $2g$](xugo:scheme/curve_zeta.CurveZetaFunctionalEquation)。因此该分子的友矩阵 $C$ 是[一个行列式等于 $q^g$ 的 $2g \\times 2g$ 整数矩阵](xugo:scheme/numerator_companion.NumeratorCompanionTraces)。\n\n最终决定上同调秩的，只是矩阵 $C$ 的阶数。[在常数域的 $r$ 次扩张上，零次除子类的总数等于 $\\det(I - C^r)$](xugo:scheme/numerator_companion.ExtensionClassNumberDeterminant)，而从这类不动点计数读出 Tate 模秩的一般定理，返回的正是矩阵的阶数 $2g$。该定理要求 $\\ell$ 不整除 $\\det C = q^g$——连同前面[保证常数域中有 $\\ell^r$ 个互异的单位根](xugo:algebra/field/roots_of_unity.RootsOfUnityCyclic)以及[保证开方所得 Kummer 覆盖平展](xugo:scheme/etale/curve/curve_etale_basis.KummerCoverChart)，这三处共同构成了证明中要求 $\\ell$ 不同于域特征的全部原因。"
+   }
+  },
+  {
+   "question": "How can counting points measure a Tate module?",
+   "answer": "Try a smaller group first, as an illustration. In the multiplicative group of the algebraic closure of a field with $q$ elements, the $r$-th power of $x \\mapsto x^q$ fixes $q^r - 1$ elements. Once $q^m \\equiv 1 \\pmod{\\ell^2}$, replacing $m$ by $\\ell m$ adds exactly one factor $\\ell$ to $q^m - 1$. So the fixed points of $\\ell$-power order grow by a factor $\\ell$ at each such step, as they must in the group of roots of unity of $\\ell$-power order, whose Tate module has rank one.\n\n[The theorem used here has this shape with a matrix in place of $q$](xugo:algebra/module/tate_module.FixedPointDeterminantTateRank). Let an endomorphism of an abelian group fix $\\det(I - C^r)$ points under its $r$-th iterate, $C$ a $d \\times d$ integer matrix with $\\ell \\nmid \\det C$, and let every point of $\\ell$-power order be fixed by some iterate. Then the $\\ell$-torsion is finite and the Tate module is free of rank $d$: [the $\\ell$-adic valuations of the counts grow by $d$ along the powers of $\\ell$](xugo:algebra/module/characteristic_polynomial.IntegerDeterminantMultiplicityGrowth), and [that slope is the rank](xugo:algebra/module/tate_module.PrimaryGrowthSlopeIsRank).\n\nFor the curve the endomorphism is the Frobenius on the classes of degree zero. [The classes its $r$-th power fixes are exactly those that come from the curve over the extension of degree $r$ of the constants](xugo:scheme/geometric_curve.PicZeroFrobeniusFixed), a descent that uses Hilbert’s Theorem 90, and [every class comes from some such extension](xugo:scheme/geometric_curve.GeometricPicZeroUnion).",
+   "zh": {
+    "question": "光靠数不动点的个数，怎么能量出 Tate 模的秩？",
+    "answer": "不妨先拿一个更简单的群打个比方。在 $q$ 元有限域代数闭包的乘法群中，映射 $x \\mapsto x^q$ 的 $r$ 次迭代有 $q^r - 1$ 个不动点。一旦 $q^m \\equiv 1 \\pmod{\\ell^2}$，每把指数 $m$ 乘上 $\\ell$（变成 $\\ell m$），$q^m - 1$ 中的因子 $\\ell$ 就恰好增加一个。换言之，阶为 $\\ell$ 的幂的不动点个数每走一步就增长到原来的 $\\ell$ 倍——这正符合全体 $\\ell$ 幂次单位根构成的群，而它的 Tate 模秩恰为 1。\n\n[证明所用的一般定理正是这一现象的矩阵版本，只是把标量 $q$ 换成了整数矩阵 $C$](xugo:algebra/module/tate_module.FixedPointDeterminantTateRank)。设交换群上一个自同态的 $r$ 次迭代有 $\\det(I - C^r)$ 个不动点（其中 $C$ 为满足 $\\ell \\nmid \\det C$ 的 $d \\times d$ 整数矩阵），且群中每个 $\\ell$ 幂阶元素都被某次迭代固定。则该群的 $\\ell$-挠有限，其 Tate 模是秩为 $d$ 的自由模：因为[沿着 $\\ell$ 的幂次推进时，不动点个数的 $\\ell$-进赋值每步恰好增长 $d$](xugo:algebra/module/characteristic_polynomial.IntegerDeterminantMultiplicityGrowth)，而[这一增长斜率就等于 Tate 模的秩](xugo:algebra/module/tate_module.PrimaryGrowthSlopeIsRank)。\n\n回到曲线上，所取的自同态就是零次除子类群上的 Frobenius。[被它的 $r$ 次迭代固定的零次除子类，恰好是来自常数域 $r$ 次扩张上那条曲线的除子类](xugo:scheme/geometric_curve.PicZeroFrobeniusFixed)（这步 Galois 下降要用到 Hilbert 定理 90），而且[代数闭包上的每个零次除子类都定义在某个有限常数扩张之上](xugo:scheme/geometric_curve.GeometricPicZeroUnion)。"
+   }
+  },
+  {
+   "question": "Why must the classes of degree zero be divisible by ℓ, and how is that proved without a Jacobian?",
+   "answer": "The rank of the Tate module does not settle the finite levels. [In an abelian group whose elements have $\\ell$-power order and whose $\\ell$-torsion is finite, the divisible part has that rank and finite index](xugo:algebra/module/tate_module.FiniteLayerStructure), and what remains could add a finite summand to the $\\ell^r$-torsion. [Divisibility makes the $\\ell^r$-torsion a product of exactly as many cyclic groups of order $\\ell^r$ as the rank](xugo:algebra/module/tate_module.DivisibleTorsionLayers), and it makes the Picard group modulo $\\ell^r$-multiples cyclic, which is the second cohomology. Classically divisibility is read off the Jacobian; here none is available.\n\nThe argument colours the curve. Fix a point $Q$ and give each point $P$ the coset of the class of $P - Q$ modulo $\\ell$-multiples (written as $\\ell$-th powers in the corpus's multiplicative group law). [There are finitely many colours and infinitely many points, so one colour occurs infinitely often](xugo:algebra/group/abelian_torsion.InfiniteFibreModuloPowers). [Each colour occurs at finitely many points or at all but finitely many](xugo:scheme/geometric_curve.PointClassFibresConstructible), so that colour misses only a finite set $E$. For a point $P$ of $E$, [a function with a pole at $P$ of order prime to $\\ell$, and no zero or pole elsewhere in $E$](xugo:scheme/regular_point.PoleAtPointUnitElsewhere), has a divisor that expresses a multiple of $P$, prime to $\\ell$, by points outside $E$. [It follows that every difference of two points is an $\\ell$-multiple, and these differences generate the group](xugo:algebra/module/tate_module.CofiniteFibreDivisible).",
+   "zh": {
+    "question": "为什么零次除子类群必须是 ℓ-可除的？不构造雅可比簇，这怎么证？",
+    "answer": "光知道 Tate 模的秩，还定不下有限层 $\\mu_{\\ell^r}$ 的上同调。[在每个元素的阶都是 $\\ell$ 的幂、且 $\\ell$-挠有限的交换群中，可除子群具有上述的秩且指数有限](xugo:algebra/module/tate_module.FiniteLayerStructure)，但若有非平凡的有限商，就会给 $\\ell^r$-挠子群多添一个有限直和项。[只有证出可除性，$\\ell^r$-挠子群才恰好是 $2g$ 个（个数等于该秩的）$\\ell^r$ 阶循环群的直积](xugo:algebra/module/tate_module.DivisibleTorsionLayers)，同时 Picard 群模去 $\\ell^r$ 倍（库中按抽象乘法群记作 $\\ell^r$ 次幂）也才退化为单个循环群，给出 2 次上同调。经典路线从雅可比簇的满同态直接读出可除性；这里没有雅可比簇可用。\n\n证明改用给曲线闭点染色的方法。固定基点 $Q$，把曲线上每个点 $P$ 染成除子类 $P - Q$ 模 $\\ell$ 倍所得的陪集。[由于陪集（颜色）只有有限种而代数闭域上的闭点有无穷多个，必有一种颜色出现无穷多次](xugo:algebra/group/abelian_torsion.InfiniteFibreModuloPowers)。又因为[每种颜色要么只出现在有限个点上，要么除有限个点外处处出现](xugo:scheme/geometric_curve.PointClassFibresConstructible)，这种主色最多只漏掉一个有限例外集 $E$。对 $E$ 中的任一点 $P$，构造[一个在 $P$ 处极点阶数与 $\\ell$ 互素、在 $E$ 的其余点处既无零点也无极点的有理函数](xugo:scheme/regular_point.PoleAtPointUnitElsewhere)，它的主除子就把 $P$ 的某个与 $\\ell$ 互素的整数倍表示成了 $E$ 之外若干同色点的线性组合。[由此推出任意两点之差的类都是 $\\ell$ 倍，而两点之差生成整个零次除子类群](xugo:algebra/module/tate_module.CofiniteFibreDivisible)。"
+   }
+  },
+  {
+   "question": "Why does quantifier elimination, a theorem of logic, appear in this proof, and twice?",
+   "answer": "[Over algebraically closed fields every first-order formula in the language of rings has a quantifier-free equivalent, one and the same over all of them](xugo:algebra/field/algebraically_closed_quantifier_elimination.QuantifierElimination). Two distant branches of the proof draw on it, each for a different consequence.\n\nThe divisibility stream uses the shape of the quantifier-free formula. That the class of $P - Q$ lies in a given coset asks for some class with a property. [Every class of degree zero is given by a fixed number of closed points, as many as the genus](xugo:scheme/geometric_curve.GeometricEffectiveRepresentative), so the question is about some such points, and [equality of two classes is the existence of a function with bounded poles: finitely many unknown constants under polynomial conditions](xugo:scheme/curve_degree.ParametricClassEqualityDefinable). The condition is then a formula in the coordinates of $P$. Without quantifiers it is a combination of equations, each true at finitely many points or at every point, so [it holds at finitely many points or at all but finitely many](xugo:scheme/geometric_curve.GeometricAffineFormulaDichotomy).\n\nTsen’s theorem uses the uniformity. It needs that [$r$ forms in more than $r$ variables over an algebraically closed field have a common zero other than the origin](xugo:algebra/field/quasi_closed_field.FormsCommonZero). The proof finds such a zero in a larger field and brings it down, because [a homomorphism between algebraically closed fields preserves the truth of every formula](xugo:algebra/field/algebraically_closed_field_transfer.EmbeddingElementary).",
+   "zh": {
+    "question": "量词消去明明是数理逻辑定理，为什么会出现在这个证明里，而且用了两次？",
+    "answer": "[在代数闭域的理论中，环语言里的每个一阶公式都等价于一个无量词公式，并且该无量词公式与具体取哪个代数闭域无关](xugo:algebra/field/algebraically_closed_quantifier_elimination.QuantifierElimination)。证明中相隔很远的两条支流各自借用了它的一个侧面。\n\n可除性那一支借用的是无量词公式的几何形态。“$P - Q$ 的类落在给定陪集里”问的是是否存在某个零次除子类满足特定倍关系。[由于每个零次除子类都能由固定个数（等于亏格 $g$）的闭点表出](xugo:scheme/geometric_curve.GeometricEffectiveRepresentative)，对除子类的存在量化就化为对这组点坐标的量化；而[两个除子类相等又等价于存在极点阶数有界的有理函数，即存在有限个满足多项式约束的待定系数](xugo:scheme/curve_degree.ParametricClassEqualityDefinable)。这样整个条件就写成了关于点 $P$ 坐标的一阶公式。消去量词后，它化为曲线上若干多项式方程与不等式的布尔组合；曲线上单个多项式方程要么只有有限个解，要么恒成立，因此[整个条件在曲线上要么只对有限个点成立，要么除有限个点外处处成立](xugo:scheme/geometric_curve.GeometricAffineFormulaDichotomy)。\n\nTsen 定理那一支借用的则是跨代数闭域的模型论传递性。它需要用到：[代数闭域上变元个数多于 $r$ 的 $r$ 个正次齐次多项式（齐次型）必有非零公共零点](xugo:algebra/field/quasi_closed_field.FormsCommonZero)。证明先在一个更大的扩域中构造出这样的公共零点，再把“存在非零公共零点”这一命题拉回原代数闭域——依据正是量词消去推出的[代数闭域之间的嵌入保持一切一阶公式的真值](xugo:algebra/field/algebraically_closed_field_transfer.EmbeddingElementary)。"
+   }
+  },
+  {
+   "question": "What does the Frobenius do to the cohomology?",
+   "answer": "The Frobenius is [the automorphism of the function field over the algebraic closure that fixes the functions of the curve over the finite field and raises every constant to its $q$-th power](xugo:scheme/geometric_curve.GeometricFrobenius). The corpus names it `geometric_frobenius`; it is the arithmetic Frobenius. The site lives in the separable closure of that function field, so the theorem speaks of every automorphism $p$ of the separable closure that restricts to the Frobenius. [Such a $p$ maps the two charts onto themselves](xugo:scheme/etale/curve/curve_etale_sheaves.FrobeniusExtensionKeepsCharts), so [it permutes the objects, the covering families and the points of the site](xugo:scheme/etale/curve/curve_etale_automorphism.ChartAutomorphismActs), and [an automorphism of a site that carries a sheaf to itself acts on its cohomology](xugo:category/site/sheaf_cohomology_transport.SheafCohomologyTransport).\n\nIn degree 0 the cohomology is the $\\ell^r$-th roots of unity among the constants, which $p$ raises to the $q$-th power; written additively, it multiplies by $q$. In degree 2 it is the Picard group modulo $\\ell^r$-th powers, read through the degree, and [the Frobenius keeps the degree](xugo:scheme/geometric_curve.GeometricClassDegree), so $p$ acts trivially. In degree 1 [it is the Frobenius on divisor classes](xugo:scheme/etale/curve/curve_etale_cohomology.UnitsGodementFirstCohomology), the same for every choice of $p$, and in the limit the Frobenius on the Tate module.\n\nWith constant coefficients and the geometric Frobenius, degrees 0 and 2 would exchange these roles. That form is not proved here: the statement is the one the proof produces.",
+   "zh": {
+    "question": "Frobenius 在各阶上同调上是怎么作用的？",
+    "answer": "这里的 Frobenius 是[代数闭包上函数域的一个自同构：它固定原有限域上曲线的有理函数，同时把每个常数映成它的 $q$ 次幂](xugo:scheme/geometric_curve.GeometricFrobenius)。库里的标识符写作 `geometric_frobenius`，按惯例其实是算术 Frobenius。由于平展景放在该函数域的可分闭包里，定理考察的是可分闭包上任一限制到函数域恰为上述 Frobenius 的自同构 $p$。[这样的 $p$ 把底曲线的两张坐标卡各自映到自身](xugo:scheme/etale/curve/curve_etale_sheaves.FrobeniusExtensionKeepsCharts)，因而[诱导平展景的对象、覆盖族与保守点族的置换](xugo:scheme/etale/curve/curve_etale_automorphism.ChartAutomorphismActs)；再由一般原理，[保持层不变的景自同构自然作用在该层的各阶上同调上](xugo:category/site/sheaf_cohomology_transport.SheafCohomologyTransport)。\n\n在 0 次，上同调就是常数域中的 $\\ell^r$ 次单位根群，$p$ 把每个单位根取 $q$ 次幂，改写成加法模记号就是乘以 $q$。在 2 次，上同调是 Picard 群模去 $\\ell^r$ 倍，由次数映射给出同构；因为 [Frobenius 保持除子类的次数不变](xugo:scheme/geometric_curve.GeometricClassDegree)，$p$ 在 2 次上作用平凡。在 1 次，[它的作用通过同构恰与零次除子类上的 Frobenius 相对应](xugo:scheme/etale/curve/curve_etale_cohomology.UnitsGodementFirstCohomology)（且与延拓 $p$ 的具体选取无关），对 $r$ 取极限后就是 Tate 模上的 Frobenius 作用。\n\n如果把系数换成常值层 $\\mathbb{Z}/\\ell^r$ 并改取几何 Frobenius，0 次与 2 次上的作用就会互换。这里没有去转证那种形式，定理直接陈述的就是证明自然产出的这一版本。"
+   }
+  },
+  {
+   "question": "What does the theorem not assume, and what does it not say?",
+   "answer": "It assumes [a smooth curve over a finite field, given by two affine charts inside an algebraically closed field](xugo:scheme/smooth_curve.GeometricCurveOn), and a prime $\\ell$ that does not divide the number of constants. [Every smooth projective curve given by equations over a finite field has such a presentation, of the same genus](xugo:scheme/projective_presentation.SmoothProjectiveBiaffinePresentation). No rational point is asked for: the proof shows only that [the curve has a divisor of degree one](xugo:scheme/curve_zeta.DegreeOneDivisorExists).\n\nIt says less than the classical theory in several directions. The coefficients are the roots of unity $\\mu_{\\ell^r}$ and their $\\ell$-adic limit, and the cohomology is that of the whole curve. The objects of the site are a basis of the étale schemes over the curve, and the cohomology is taken along one family of points; that another conservative family of points gives the same groups is no part of the theorem.\n\nThe Frobenius on the first cohomology is identified with the Frobenius on the Tate module, but nothing is said of its trace or eigenvalues. [The matrix whose powers count points](xugo:scheme/numerator_companion.NumeratorCompanionTraces) is built from the zeta function, not from that action, and the proof neither uses nor gives a bound on the zeros of the zeta function.",
+   "zh": {
+    "question": "定理没有假设什么？又有哪些经典结论不在它的范围内？",
+    "answer": "定理假设的是[有限域上的一条光滑曲线，表示为一个代数闭环境域中的两张仿射坐标卡](xugo:scheme/smooth_curve.GeometricCurveOn)，外加一个不整除常数域元素个数的素数 $\\ell$。[有限域上任意由齐次方程给出的光滑射影曲线都具有这样的双坐标卡表示，且亏格不变](xugo:scheme/projective_presentation.SmoothProjectiveBiaffinePresentation)。假设中不要求曲线在原有限域上有有理点；证明本身会推出[曲线在原有限域上必有次数为 1 的除子](xugo:scheme/curve_zeta.DegreeOneDivisorExists)。\n\n在好几个方向上，定理陈述得比经典平展上同调理论更克制。系数固定为单位根层 $\\mu_{\\ell^r}$ 及其 $\\ell$-进极限，只取整条几何曲线上的全局上同调；景的对象只取平展概形的一组基，上同调也只沿选定的一族保守点经 Godement 分解定义——更换另一族保守点是否给出同构的上同调群，不在本定理讨论之列。\n\n同样，定理虽然把 1 次 $\\ell$-进上同调上的 Frobenius 等同于 Tate 模上的 Frobenius，却没有涉及这一线性作用的迹或特征值。[各次幂的迹用来统计有理点个数的那个友矩阵](xugo:scheme/numerator_companion.NumeratorCompanionTraces)是直接由 ζ 函数的分子构造的，并非取自 Frobenius 在 Tate 模上的表示矩阵；整个证明既不依赖、也不给出 ζ 函数零点的模长界（即曲线上的 Riemann 猜想）。"
+   }
+  }
+ ]
+}

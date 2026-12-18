@@ -13,7 +13,11 @@ import (
 
 const authoringImportPath = "github.com/euc-ai/xugo/library/authoring"
 
-// bareAuthoring uses the existing authoring aliases for framework names.
+// bareAuthoring uses the existing authoring aliases for framework names,
+// except a type the surface aliases generically (ext.Fun, ext.Typed, …),
+// which keeps its owner: nested generic aliases cost the compiler about
+// twice as much memory a level (aliasgen.GenericTypeAlias), and a
+// wrapper's parameter can nest a curried type twenty levels deep.
 // Carrier letters and chapter phantoms retain their owners. A parameter
 // shadowing an alias also keeps the qualified spelling in its method.
 // The import decision reads the resulting unresolved names, so a file
@@ -56,7 +60,7 @@ func bareAuthoring(pkg, declarations string) (string, bool, error) {
 			if !ok {
 				return true
 			}
-			if !aliasgen.OnSurfaceFrom(owner.Name, sel.Sel.Name) {
+			if !aliasgen.OnSurfaceFrom(owner.Name, sel.Sel.Name) || aliasgen.GenericTypeAlias(owner.Name, sel.Sel.Name) {
 				return true
 			}
 			switch owner.Name {

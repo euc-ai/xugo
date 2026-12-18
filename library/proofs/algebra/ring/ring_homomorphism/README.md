@@ -49,8 +49,12 @@ and a ring carried along an injection are its instances.
 | `RingHomIdentity` | the identity of a ring is a ring homomorphism to itself |
 | `IsomorphicColumnEquations` | A finite column system over a ring is solvable exactly when its image under a ring isomorphism is solvable. |
 | `PreimageIdeal` | the preimage `preimage_on(R.carrier, φ, I)` of an ideal `I` of the target is an ideal of the source |
+| `IdealProductInclusion` | for a subring R of a ring T with the same multiplication, ideals I ⊆ U and J ⊆ V of R and of T give I·J ⊆ U·V |
+| `IdealPowerInclusion` | for a subring R of a ring T with the same multiplication, an ideal P of R inside an ideal Q of T has each power Pⁿ inside Qⁿ |
 | `IdealSpanImage` | a ring isomorphism takes the ideal a set spans to the ideal its image spans |
 | `MaximalIdealImage` | a ring isomorphism carries a maximal ideal onto a maximal ideal |
+| `IdealProductImage` | a ring isomorphism carries the product of two subsets of the ring to the product of their images |
+| `IdealPowerImage` | a ring isomorphism carries each power of an ideal to the same power of its image |
 | `IsomorphismRestrict` | a ring isomorphism restricted to a subring S is an isomorphism from S onto the image of S |
 | `SubringImage` | a ring homomorphism carries a subring onto a subring |
 | `IsomorphismUnitsImage` | a ring isomorphism carries the units of its source onto the units of its target |

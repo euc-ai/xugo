@@ -56,7 +56,7 @@ func TestArithCtx_AFunctionDefinitionIsAcyclic(t *testing.T) {
 	one := Numeral(1)
 	// a = λj. a(j) + 1
 	own := eqT(a, core.Abs(jv, plus(ext.Apply(a, j), one)))
-	if d := readAtDefinitions([]Term{own}, UnscopedArithPolicy()); d != nil {
+	if d := readAtDefinitions([]Term{own}, UnscopedArithPolicy(), nil); d != nil {
 		t.Error("a = λj. a(j) + 1 is read as a rule")
 	}
 	if closesUnder(t, []Term{own}, lt(ext.Apply(a, i), ext.Apply(a, i))) {
@@ -69,7 +69,7 @@ func TestArithCtx_AFunctionDefinitionIsAcyclic(t *testing.T) {
 		eqT(c, plus(ext.Apply(a, Numeral(0)), one)),
 		eqT(a, core.Abs(jv, plus(c, one))),
 	}
-	d := readAtDefinitions(through, UnscopedArithPolicy())
+	d := readAtDefinitions(through, UnscopedArithPolicy(), nil)
 	if d == nil || !d.defines[0] || d.defines[1] {
 		t.Fatalf("c = a(0) + 1 beside a = λj. c + 1: want the first a rule and the second none")
 	}

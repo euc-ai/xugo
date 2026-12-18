@@ -130,6 +130,153 @@ var RestrictionMap = restrictionMapThm{family.Add(registry.ProofEntry{
 	})),
 })}
 
+// SiteSliceRestriction — contracting a site s of a tensor against the indicator of a set K of its
+// labels gives a restriction of the tensor that lives on the remaining sites, keeps the labels
+// elsewhere, and whose coefficient at a word is the sum of the tensor's coefficients over the labels
+// of K at s.
+var SiteSliceRestriction = siteSliceRestrictionThm{family.Add(registry.ProofEntry{
+	Name: "SiteSliceRestriction",
+	Key:  "prop_995b3dc793c5e682",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:comm_ring_on(A). ∀J:set(B). ∀T:site_tensor(A, B). ∀s:B. ∀K:set(num → num).",
+		Hypotheses: []string{
+			"site_tensor_on(R, J, T)",
+			"s ∈ J",
+			"K ⊆ T.labels(s)",
+		},
+		Conclusion: "∃U:site_tensor(A, B). " +
+			"    site_tensor_on(R, J ∖ {s}, U) ∧ " +
+			"    site_restriction(R, J, U, T) ∧ " +
+			"    (∀t:B. t ≠ s ⇒ U.labels(t) = T.labels(t)) ∧ " +
+			"    (∀y:(B → num → num). y ∈ «words»(J ∖ {s}, U.labels) ⇒ U.coeff(y) = «sliceSum»(R, T, s, K, y))",
+		Abbrev: Abbrev{
+			{Name: "words", Text: "λJ:set(B). λL:(B → set(num → num)). " +
+				"    indexed_functions(J, λt:B. λk:num. 0, L)"},
+			{Name: "update", Text: "λx:(B → num → num). λs:B. λu:(num → num). λt:B. COND(t = s, u, x(t))"},
+			{Name: "sliceSum", Text: "λR:ring_ops(A). " +
+				"λT:site_tensor(A, B). " +
+				"λs:B. " +
+				"λK:set(num → num). " +
+				"λx:(B → num → num). " +
+				"    module_sum(R.add, R.zero, K, λu:(num → num). T.coeff(«update»(x, s, u)))"},
+			{Name: "slice", Text: "λR:ring_ops(A). λs:B. λK:set(num → num). λT:site_tensor(A, B). " +
+				"    site_map(R, s, {λk:num. 0}, λv u:(num → num). COND(u ∈ K, R.one, R.zero), T)"},
+		},
+	}, func(
+		a *Argument,
+		R comm_ring.CommRingFact[on.R],
+		J *Expr[Set[B]],
+		T *Expr[SiteTensor[A, B]],
+		s *Expr[B],
+		K *Expr[Set[Fun[Nat, Nat]]],
+		onT, active, selected Fact,
+	) {
+		ring := a.TermAs[RingOps[A]]("R")
+		defaults := a.TermAs[Set[Fun[Nat, Nat]]]("{λk:num. 0}")
+		row := a.TermAs[Fun2[Fun[Nat, Nat], Fun[Nat, Nat], A]](
+			"λv u:(num → num). COND(u ∈ K, R.one, R.zero)")
+		slice := a.TermAs[SiteTensor[A, B]]("«slice»(R, s, K, T)")
+		finiteDefaults := finite_set.FiniteSing.At(a.TermAs[Fun[Nat, Nat]]("λk:num. 0"))
+		rowEntries := a.Have(
+			"the indicator row of K has its entries in the carrier",
+			"∀u:(num → num). COND(u ∈ K, R.one, R.zero) ∈ R.carrier",
+			By(comm_ring.OneIn.Read(R), comm_ring.ZeroIn.Read(R)))
+		sliceOnJ := a.Have(
+			"the slice is a tensor on J",
+			"site_tensor_on(R, J, «slice»(R, s, K, T))",
+			By(onT, active, rowEntries, finiteDefaults, MapOn.Read(R).AsFact().At(J, s, defaults, row, T)))
+		labels := a.Have(
+			"the slice has the default label alone at s and the labels of T elsewhere",
+			"«slice»(R, s, K, T).labels = λt:B. COND(t = s, {λk:num. 0}, T.labels(t))",
+			Simp(Fwd(SiteMapDef), Fwd(SiteLabelsDef)),
+			Refl())
+		sliceOnRemaining := a.Have(
+			"so s can be dropped from its sites",
+			"site_tensor_on(R, J ∖ {s}, «slice»(R, s, K, T))",
+			By(sliceOnJ, labels, DefaultSiteRemovable.At(ring, J, slice, s)))
+		restricts := a.Have(
+			"a map at one site of T is a restriction of T",
+			"site_restriction(R, J, «slice»(R, s, K, T), T)",
+			By(
+				onT,
+				active,
+				rowEntries,
+				finiteDefaults,
+				RestrictionRefl.At(ring, J, T),
+				RestrictionMap.At(ring, J, s, defaults, row, T, T)))
+		sameLabels := a.Have(
+			"away from s the slice keeps the labels of T",
+			"∀t:B. t ≠ s ⇒ «slice»(R, s, K, T).labels(t) = T.labels(t)",
+			By(labels))
+		coefficients := a.Have(
+			"on its words the slice reads the sums over K",
+			Statement{
+				Binders:    "∀y:(B → num → num).",
+				Hypotheses: []string{"y ∈ «words»(J ∖ {s}, «slice»(R, s, K, T).labels)"},
+				Conclusion: "«slice»(R, s, K, T).coeff(y) = «sliceSum»(R, T, s, K, y)",
+			},
+			Derive(func(b *Argument) {
+				b.FixAs[Fun2[B, Nat, Nat]]("y")
+				word := b.Assume()
+				clauses := b.Conjuncts(
+					b.Simplified(word, Fwd(indexed_functions.IndexedFunctionsDef)),
+					"on the sites of J ∖ {s} y takes labels of the slice",
+					"off them y takes the default label")
+				onSites, offSites := clauses[0], clauses[1]
+				atS := b.Have(
+					"s is no site of J ∖ {s}, so y takes the default label there",
+					"y(s) ∈ {λk:num. 0}",
+					BySets(offSites.At(s)))
+				elsewhere := b.Have(
+					"away from s, y takes a label of T: the slice keeps them on J, and off J both are the default",
+					"∀t:B. t ≠ s ⇒ y(t) ∈ T.labels(t)",
+					Derive(func(c *Argument) {
+						t := c.FixAs[B]("t")
+						apart := c.Assume()
+						c.Show(
+							"read y at t on J ∖ {s} or off it",
+							BySets(apart, onSites.At(t), offSites.At(t), onT, OnOutside.At(ring, J, T, t)))
+					}))
+				weighted := b.Have(
+					"so the map weighs every label of T at s by the indicator of K",
+					"«slice»(R, s, K, T).coeff(y) = "+
+						"module_sum(R.add, "+
+						"    R.zero, "+
+						"    T.labels(s), "+
+						"    λu:(num → num). COND(u ∈ K, R.one, R.zero) * T.coeff(«update»(y, s, u)))",
+					Simp(Fwd(SiteMapDef), Fwd(SiteCoeffDef)),
+					By(atS, elsewhere))
+				sliceTerms := b.Have(
+					"every coefficient of T lies in the carrier",
+					"∀u:(num → num). T.coeff(«update»(y, s, u)) ∈ R.carrier",
+					Derive(func(c *Argument) {
+						c.FixAs[Fun[Nat, Nat]]("u")
+						c.Show(
+							"a coefficient of a tensor on J",
+							By(onT, OnCoeffIn.Read(R).AsFact().At(J, T, c.TermAs[Fun2[B, Nat, Nat]]("«update»(y, s, u)"))))
+					}))
+				b.Show(
+					"and the weighted sum over the labels of T is the sum over K",
+					By(
+						R,
+						onT,
+						weighted,
+						selected,
+						sliceTerms,
+						OnLabelsFinite.At(ring, J, T, s),
+						comm_ring.IndicatorWeightedSum.At(
+							ring,
+							b.TermAs[Set[Fun[Nat, Nat]]]("T.labels(s)"),
+							K,
+							b.TermAs[Fun[Fun[Nat, Nat], A]]("λu:(num → num). T.coeff(«update»(y, s, u))"))))
+			}))
+		a.Take(slice)
+		a.Show(
+			"the slice is the required tensor",
+			By(sliceOnRemaining, restricts, sameLabels, coefficients))
+	}),
+})}
+
 // RestrictionMono — a restriction on J is a restriction on every finite set
 // of sites containing J. Read by the definition, U is a tensor on K by
 // OnMono, and a map at a site of J is a map at a site of K, so the maps that
@@ -252,14 +399,14 @@ var RestrictionOn = restrictionOnThm{family.Add(registry.ProofEntry{
 // coefficients all zero, so would T's be.
 var RestrictionNonzero = restrictionNonzeroThm{family.Add(registry.ProofEntry{
 	Name: "RestrictionNonzero",
-	Key:  "prop_7a6782591b9d743e",
+	Key:  "prop_1ae8a2a78a108692",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:comm_ring_on(A). ∀J:set(B). ∀T U:site_tensor(A, B).",
 		Hypotheses: []string{
 			"site_restriction(R, J, T, U)",
-			"∃y:(B → num → num). T.coeff(y) ≠ R.zero",
+			"site_nonzero(R, T)",
 		},
-		Conclusion: "∃y:(B → num → num). U.coeff(y) ≠ R.zero",
+		Conclusion: "site_nonzero(R, U)",
 		Abbrev: Abbrev{
 			{Name: "oneMap", Text: "λX:site_tensor(A, B). " +
 				"λY:site_tensor(A, B). " +
@@ -354,6 +501,7 @@ var RestrictionNonzero = restrictionNonzeroThm{family.Add(registry.ProofEntry{
 				onJ,
 				maps,
 				nonzero,
+				SiteNonzeroDef,
 				mapsKeepZero.At(T, U),
 				closure.ReflexiveTransitiveClosureDef.At(oneMap, T, U)))
 	})),

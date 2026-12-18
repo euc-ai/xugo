@@ -286,7 +286,8 @@ var IdealContainsNonzeroPrimeProduct = idealContainsNonzeroPrimeProductThm{famil
 							"a prime ideal is its own one-factor product",
 							func(d *Argument, prime Fact) {
 								zero := d.TermAs[Fun[Set[A], Nat]]("λp:set(A). 0")
-								// 0 + 1, not 1: the delta vector is IdealExponentProductIncrement's «inc» at v = 0.
+								// 0 + 1, not 1: the delta vector is
+								// IdealExponentProductIncrement's «inc» at v = 0.
 								delta := d.TermAs[Fun[Set[A], Nat]]("λp:set(A). COND(p = H, 0 + 1, 0)")
 								zeroFactors := d.Have(
 									"the zero vector supports no factor, so each supported one is an ideal",
@@ -2186,7 +2187,7 @@ var IdealExponentProductAsFractional = idealExponentProductAsFractionalThm{famil
 			BySets(int_embed.OfNumEq))
 		a.Show(
 			"both exponent products are the folds over the finite support",
-			Simp(Fwd(IdealExponentProductDef), Fwd(fractionalExponentProductDef), Fwd(supports)),
+			Simp(Fwd(IdealExponentProductDef), Fwd(FractionalExponentProductDef), Fwd(supports)),
 			By(p[1], folds.At(support)))
 	}),
 })}
@@ -2535,6 +2536,160 @@ var IdealExponentProductSplit = idealExponentProductSplitThm{family.Add(registry
 					"finite insertion extracts the power and leaves the residual exponent product",
 					Simp(Fwd(IdealExponentProductDef), Fwd(supportSplit), Fwd(inserted), Fwd(residual)),
 					TrivialNormalized())
+			})
+	}),
+})}
+
+// IdealPowExponentProduct — the r-th power of an ideal P is the exponent
+// product with exponent r at P and none elsewhere: splitting P off that
+// product leaves the empty product, the whole ring, which is the unit of
+// ideal multiplication.
+var IdealPowExponentProduct = idealPowExponentProductThm{family.Add(registry.ProofEntry{
+	Name: "IdealPowExponentProduct",
+	Key:  "prop_1b326e7142a9a11e",
+	Build: family.Theorem(Statement{
+		Binders:    "∀R:comm_ring_on(A). ∀P:set(A). ∀r:num.",
+		Hypotheses: []string{"ring_ideal(R, P)"},
+		Conclusion: "ideal_pow(R, P, r) = ideal_exponent_product(R, «atP»)",
+		Abbrev: Abbrev{
+			{Name: "atP", Text: "λm:set(A). COND(m = P, r, 0)"},
+		},
+	}, func(a *Argument, R comm_ring.CommRingFact[on.R], P *Expr[Set[A]], r *Expr[Nat], ideal Fact) {
+		ring := a.TermAs[RingOps[A]]("R")
+		exponents := a.TermAs[Fun[Set[A], Nat]]("«atP»")
+		power := a.TermAs[Set[A]]("ideal_pow(R, P, r)")
+		powerIdeal := a.Have(
+			"Pʳ is an ideal",
+			"ring_ideal(R, ideal_pow(R, P, r))",
+			By(R, ideal, ring_ideal.IdealPowIdeal.At(ring, P, r)))
+		finiteSupport := a.Have(
+			"the exponents vanish off P, so have finite support",
+			"finite(fun_support(0, «atP»))",
+			By(
+				a.Have(
+					"the exponents vanish off P",
+					"fun_support(0, «atP») ⊆ {P}",
+					BySets()),
+				finite_set.FiniteSubset,
+				finite_set.FiniteSing))
+		split := a.Have(
+			"splitting P off the product",
+			"ideal_exponent_product(R, «atP») = "+
+				"ideal_mul(R, ideal_pow(R, P, r), ideal_exponent_product(R, λm:set(A). 0))",
+			By(
+				R,
+				finiteSupport,
+				a.Have(
+					"the exponents are supported on ideals",
+					"∀p:set(A). «atP»(p) ≠ 0 ⇒ ring_ideal(R, p)",
+					By(ideal)),
+				IdealExponentProductSplit.At(ring, exponents, P)))
+		a.Show(
+			"the empty product is the whole ring, the unit of ideal multiplication",
+			By(
+				R,
+				powerIdeal,
+				split,
+				IdealExponentProductZero,
+				ring_ideal.IdealMulComm.At(ring, power, a.TermAs[Set[A]]("R.carrier")),
+				ring_ideal.IdealMulOne.At(ring, power),
+				ring_ideal.IdealSubset.At(ring, power),
+				set_order.SubsetRefl))
+	}),
+})}
+
+// IdealExponentProductPower — the n-th power of a finite product ∏ Q^{v(Q)} of ideals
+// is ∏ Q^{n·v(Q)}: by induction on n, one more power multiplies by ∏ Q^{v(Q)}, which
+// adds v to the exponents.
+var IdealExponentProductPower = idealExponentProductPowerThm{family.Add(registry.ProofEntry{
+	Name: "IdealExponentProductPower",
+	Key:  "prop_103e6dddba3ec39b",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:ring_ops(A). ∀v:(set(A) → num). ∀n:num.",
+		Hypotheses: []string{
+			"comm_ring_on(R)",
+			"finite(fun_support(0, v))",
+			"∀Q:set(A). v(Q) ≠ 0 ⇒ ring_ideal(R, Q)",
+		},
+		Conclusion: "ideal_pow(R, ideal_exponent_product(R, v), n) = " +
+			"ideal_exponent_product(R, λQ:set(A). n * v(Q))",
+	}, func(
+		a *Argument,
+		R *Expr[RingOps[A]],
+		v *Arrow[Set[A], Nat],
+		n *Expr[Nat],
+		commutative, finite, ideals Fact,
+	) {
+		product := a.TermAs[Set[A]]("ideal_exponent_product(R, v)")
+		scaledFinite := a.Have(
+			"each multiple k·v has finite support, inside that of v",
+			"∀k:num. finite(fun_support(0, λQ:set(A). k * v(Q)))",
+			Derive(func(b *Argument) {
+				k := b.FixAs[Nat]("k")
+				inside := b.Have(
+					"k·v vanishes where v does",
+					"fun_support(0, λQ:set(A). k * v(Q)) ⊆ fun_support(0, v)",
+					BySets(nat_arith.MulZero.At(k)))
+				b.Show(
+					"so its support is finite",
+					By(
+						finite,
+						inside,
+						finite_set.FiniteSubset.At(
+							b.TermAs[Set[Set[A]]]("fun_support(0, λQ:set(A). k * v(Q))"),
+							b.TermAs[Set[Set[A]]]("fun_support(0, v)"))))
+			}))
+		scaledIdeals := a.Have(
+			"and v and k·v are supported on ideals",
+			"∀k:num. ∀Q:set(A). v(Q) ≠ 0 ∨ k * v(Q) ≠ 0 ⇒ ring_ideal(R, Q)",
+			Derive(func(b *Argument) {
+				k := b.FixAs[Nat]("k")
+				b.FixAs[Set[A]]("Q")
+				nonzero := b.Assume()
+				b.Show(
+					"as v(Q) ≠ 0 there",
+					By(Normalized, ideals, nonzero, nat_arith.MulZero.At(k)))
+			}))
+		a.Induct(n)
+		a.Base(
+			"at n = 0 both sides are R",
+			func(b *Argument) {
+				zero := b.Have(
+					"0·v is the zero vector",
+					"(λQ:set(A). 0 * v(Q)) = λQ:set(A). 0",
+					Funext(),
+					b.ForEach(func(Q *Expr[Set[A]]) Action {
+						return ByArith()
+					}))
+				b.Show(
+					"and the empty product is R",
+					By(Normalized, zero, ring_ideal.IdealPowZero.At(R, product), IdealExponentProductZero.At(R)))
+			})
+		a.Step(
+			"one more power multiplies by ∏ Q^{v(Q)}, adding v to the exponents",
+			func(b *Argument, power Fact) {
+				scaled := b.TermAs[Fun[Set[A], Nat]]("λQ:set(A). n * v(Q)")
+				split := b.Have(
+					"(n + 1)·v = v + n·v",
+					"(λQ:set(A). suc(n) * v(Q)) = λQ:set(A). v(Q) + n * v(Q)",
+					Funext(),
+					b.ForEach(func(Q *Expr[Set[A]]) Action {
+						return ByArith()
+					}))
+				sum := b.Have(
+					"the product at v + n·v is the product at v times that at n·v",
+					"ideal_exponent_product(R, λQ:set(A). v(Q) + n * v(Q)) = "+
+						"ideal_mul(R, ideal_exponent_product(R, v), ideal_exponent_product(R, λQ:set(A). n * v(Q)))",
+					By(
+						commutative,
+						finite,
+						ideals,
+						scaledFinite.At(n),
+						scaledIdeals.At(n),
+						IdealExponentProductAdd.At(R, v, scaled)))
+				b.Show(
+					"so the two sides agree at n + 1",
+					By(power, split, sum, ring_ideal.IdealPowSuc.At(R, product, n)))
 			})
 	}),
 })}
@@ -3058,7 +3213,8 @@ var InvertibleStableChainStep = invertibleStableChainStepThm{family.Add(registry
 				b.FixAs[Nat]("i")
 				before := b.Assume()
 				b.Do(Simp(Fwd(dDef)))
-				// ByArith evaluates the arithmetic guard of the COND, here and at the closes on D below.
+				// ByArith evaluates the arithmetic guard of the COND, here and at the
+				// closes on D below.
 				b.Show(
 					"the cutoff selects the product",
 					ByArith(before))

@@ -7,6 +7,7 @@
 package normal_convolution
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -20,7 +21,7 @@ func (th normalDensityConvolutionProductThm) DepName() string { return th.entry.
 
 func (th normalDensityConvolutionProductThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th normalDensityConvolutionProductThm) At(a, b, s, t, x, z Typed[Real]) Fact {
+func (th normalDensityConvolutionProductThm) At(a, b, s, t, x, z ext.Typed[Real]) Fact {
 	return At(th.entry, a, b, s, t, x, z)
 }
 
@@ -32,7 +33,7 @@ func (th normalDistributionConvolutionThm) DepName() string { return th.entry.Na
 
 func (th normalDistributionConvolutionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th normalDistributionConvolutionThm) At(a, b, s, t Typed[Real], E Typed[Set[Real]]) Fact {
+func (th normalDistributionConvolutionThm) At(a, b, s, t ext.Typed[Real], E ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, a, b, s, t, E)
 }
 
@@ -44,7 +45,7 @@ func (th normalDistributionConvolutionExpectationThm) DepName() string { return 
 
 func (th normalDistributionConvolutionExpectationThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th normalDistributionConvolutionExpectationThm) At(a, b, s, t Typed[Real], h Typed[Fun[Real, Real]]) Fact {
+func (th normalDistributionConvolutionExpectationThm) At(a, b, s, t ext.Typed[Real], h ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return At(th.entry, a, b, s, t, h)
 }
 
@@ -56,6 +57,6 @@ func (th standardNormalSmoothingSemigroupThm) DepName() string { return th.entry
 
 func (th standardNormalSmoothingSemigroupThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th standardNormalSmoothingSemigroupThm) At(h Typed[Fun[Real, Real]], a, u, v Typed[Real]) Fact {
+func (th standardNormalSmoothingSemigroupThm) At(h ext.Typed[ext.Fun[Real, Real]], a, u, v ext.Typed[Real]) Fact {
 	return At(th.entry, h, a, u, v)
 }

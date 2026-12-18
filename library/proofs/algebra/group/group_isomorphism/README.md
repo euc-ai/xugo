@@ -63,3 +63,4 @@ chapter reads the lemma at the double series of two subnormal series.
 | `ZassenhausMeet` | `(a ∩ b) ∩ a'(a ∩ b') = (a' ∩ b)(a ∩ b')` — card |
 | `ZassenhausLeft`, `ZassenhausRight` | each quotient is isomorphic to the middle one — card |
 | `Zassenhaus` | the two quotients are isomorphic — card |
+| `PrimeOrderDividesIndex` | In an abelian group, an element outside N whose p-th power lies in N makes the prime p divide [H : N]. |

@@ -61,7 +61,7 @@ var PriceDistanceSym = priceDistanceSymThm{family.Add(registry.ProofEntry{
 // δ times log₂ φ(U). The logarithm increases, and δ and log 2 are positive.
 var PriceRestriction = priceRestrictionThm{family.Add(registry.ProofEntry{
 	Name: "PriceRestriction",
-	Key:  "prop_bbab211438f057ba",
+	Key:  "prop_e0501201700bcd08",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:comm_ring_on(A). " +
 			"∀M:set(B). " +
@@ -73,7 +73,7 @@ var PriceRestriction = priceRestrictionThm{family.Add(registry.ProofEntry{
 			"S ⊆ M",
 			"∃a b:B. a ∈ M ∧ b ∈ M ∧ a ≠ b",
 			"site_restriction(R, S, T, U)",
-			"∃y:(B → num → num). T.coeff(y) ≠ R.zero",
+			"site_nonzero(R, T)",
 		},
 		Conclusion: "H(T) ≤ H(U)",
 	}, func(
@@ -126,6 +126,7 @@ var PriceRestriction = priceRestrictionThm{family.Add(registry.ProofEntry{
 				atT,
 				below,
 				restrictedThere,
+				site_tensor.SiteNonzeroDef,
 				site_tensor.SiteRestrictionDef.At(ring, J, T, U),
 				found[4],
 				Read(asymptotic_spectrum.SpectralZero, R).At(J, φ, U),
@@ -165,7 +166,7 @@ var PriceRestriction = priceRestrictionThm{family.Add(registry.ProofEntry{
 // coefficient, cost the same: each costs at most the other (PriceRestriction).
 var PriceMutualRestriction = priceMutualRestrictionThm{family.Add(registry.ProofEntry{
 	Name: "PriceMutualRestriction",
-	Key:  "prop_94e7ab9c6f3725d1",
+	Key:  "prop_39478e0784113a56",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:comm_ring_on(A). " +
 			"∀M:set(B). " +
@@ -178,8 +179,8 @@ var PriceMutualRestriction = priceMutualRestrictionThm{family.Add(registry.Proof
 			"∃a b:B. a ∈ M ∧ b ∈ M ∧ a ≠ b",
 			"site_restriction(R, S, T, U)",
 			"site_restriction(R, S, U, T)",
-			"∃y:(B → num → num). T.coeff(y) ≠ R.zero",
-			"∃y:(B → num → num). U.coeff(y) ≠ R.zero",
+			"site_nonzero(R, T)",
+			"site_nonzero(R, U)",
 		},
 		Conclusion: "H(T) = H(U)",
 	}, func(
@@ -218,7 +219,7 @@ var PriceMutualRestriction = priceMutualRestrictionThm{family.Add(registry.Proof
 // product of positive numbers is the sum of their logarithms.
 var PriceProduct = priceProductThm{family.Add(registry.ProofEntry{
 	Name: "PriceProduct",
-	Key:  "prop_84673c3160f31113",
+	Key:  "prop_91451c7ee90b2f1",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:integral_domain_on(A). " +
 			"∀M:set(B). " +
@@ -231,8 +232,8 @@ var PriceProduct = priceProductThm{family.Add(registry.ProofEntry{
 			"∃a b:B. a ∈ M ∧ b ∈ M ∧ a ≠ b",
 			"site_tensor_on(R, S, T)",
 			"site_tensor_on(R, S, U)",
-			"∃y:(B → num → num). T.coeff(y) ≠ R.zero",
-			"∃y:(B → num → num). U.coeff(y) ≠ R.zero",
+			"site_nonzero(R, T)",
+			"site_nonzero(R, U)",
 		},
 		Conclusion: "H(site_product(R, T, U)) = H(T) + H(U)",
 	}, func(
@@ -280,8 +281,8 @@ var PriceProduct = priceProductThm{family.Add(registry.ProofEntry{
 				"&0 < φ(U) ∧ "+
 				"H(U) = price_diversity(R, H, J) * log(φ(U)) / log(&2)",
 			By(nonzeroT, nonzeroU, tensors, found[6].At(T), found[6].At(U)))
-		y, atY := a.UnpackAs[Fun2[B, Nat, Nat]](nonzeroT, "y")
-		z, atZ := a.UnpackAs[Fun2[B, Nat, Nat]](nonzeroU, "z")
+		y, atY := a.UnpackAs[Fun2[B, Nat, Nat]](a.Unfolded(nonzeroT, site_tensor.SiteNonzeroDef), "y")
+		z, atZ := a.UnpackAs[Fun2[B, Nat, Nat]](a.Unfolded(nonzeroU, site_tensor.SiteNonzeroDef), "z")
 		product := a.Have(
 			"T is nonzero at y and U at z, so their product is nonzero at the "+
 				"pairing of y and z, a domain having no zero divisors: φ reads its price",
@@ -290,6 +291,7 @@ var PriceProduct = priceProductThm{family.Add(registry.ProofEntry{
 				atY,
 				atZ,
 				tensors,
+				site_tensor.SiteNonzeroDef,
 				found[6].At(a.TermAs[SiteTensor[A, B]]("site_product(R, T, U)")),
 				Read(site_tensor.ProductNonzero, R).At(J, T, U, y, z)))
 		logs := a.Have(
@@ -388,6 +390,7 @@ var PriceSum = priceSumThm{family.Add(registry.ProofEntry{
 			By(
 				nonzero,
 				sumOn,
+				site_tensor.SiteNonzeroDef,
 				spectral[1].At(sum),
 				site_tensor.SiteSumDef,
 				At(
@@ -420,11 +423,16 @@ var PriceSum = priceSumThm{family.Add(registry.ProofEntry{
 							"so φ(X) = 0, below the positive 2^(c/δ)",
 							ByArith(zero, given, spectral[0], vanishing.At(S, φ, X), real_rpow.RpowPositive.At(two, exponentC)))
 					}))
+				nonzero := b.Have(
+					"so X is nonzero",
+					"site_nonzero(R, X)",
+					By(nonzeroX, site_tensor.SiteNonzeroDef))
 				b.Show(
 					"X has a nonzero coefficient, so H(X) ≤ c and φ reads "+
 						"its price: 2^(H(X)/δ) ≤ 2^(c/δ), δ being positive",
 					ByArith(
 						nonzeroX,
+						nonzero,
 						given,
 						positive,
 						spectral[1].At(X),

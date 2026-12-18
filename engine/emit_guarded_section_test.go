@@ -128,6 +128,32 @@ func TestEmitSection_UnliftedStripsKeepSessionText(t *testing.T) {
 	})
 }
 
+// A split between two premise introductions reads only the first
+// premise, and a Fact bound for it alone would take the second premise
+// too, its binders bound before it. The closure binds the binders, and
+// both premises are introduced as steps at their original shape.
+func TestEmitSection_InterleavedConjunctsKeepThePartialTelescope(t *testing.T) {
+	const family = "nat_num/nat_arith"
+	e, s := boundSession(t, family)
+	addTextGoal(t, s, "∀P Q:bool. ∀f:(num → num). P ∧ f(0) = 0 ⇒ Q ⇒ f(0) + 0 = 0")
+	applyOnSoleGoal(t, e, s.ID, TacticReq{Type: "strip_quant"})
+	applyOnSoleGoal(t, e, s.ID, TacticReq{Type: "strip_imp"})
+	zero := 0
+	applyOnSoleGoal(t, e, s.ID, TacticReq{Type: "split_conj", HypIndex: &zero})
+	applyOnSoleGoal(t, e, s.ID, TacticReq{Type: "strip_imp"})
+	fZero := hypIndexPrinting(t, e, s.ID, "f₀(0) = 0")
+	applyOnSoleGoal(t, e, s.ID, TacticReq{Type: "by", ByHyps: []ByHypSpec{hyp(fZero)},
+		WithLemmas: []LemmaWithSpec{{Key: "nat_arith.AddZero"}}})
+	out, err := e.EmitSection(&EmitSectionRequest{SessionID: s.ID, Family: family,
+		FuncName: "Build_ZzInterleavedConjuncts"})
+	require.NoError(t, err)
+	require.Contains(t, out.Go, "⇒ (Q ⇒")
+	require.Contains(t, out.Go, "func(a *Argument, P, Q *Expr[Bool], f *Arrow[Nat, Nat]) {")
+	require.NotContains(t, out.Go, "StripQuant()")
+	require.Contains(t, out.Go, ".Conjuncts(")
+	replayEmittedInFamily(t, family, "ZzInterleavedConjuncts", out)
+}
+
 // A Skolem two sections mint is the parameter of the closure that binds
 // it and the script's declaration elsewhere: a lemma that cannot lift
 // its strips — a binder named `env` — runs them as steps over the

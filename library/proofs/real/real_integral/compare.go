@@ -357,7 +357,7 @@ var RiemannSumsClose = riemannSumsCloseThm{family.Add(registry.ProofEntry{
 			"∀k:num. k ≤ n ⇒ p(k) ≤ t(k) ∧ t(k) ≤ p(k + 1)",
 		},
 		Conclusion: "|Σ_{k∈0 .. n} f(t(k)) * (p(k + 1) - p(k)) - " +
-			"Σ_{k∈0 .. n} g(t(k)) * (p(k + 1) - p(k))| ≤ " +
+			"    Σ_{k∈0 .. n} g(t(k)) * (p(k + 1) - p(k))| ≤ " +
 			"η * (b - a)",
 	},
 		func(

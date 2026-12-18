@@ -135,7 +135,7 @@ var BlockedPointDef = blockedPointDefThm{family.Define(registry.DefEntry{
 
 var BlockedPlaneDef = blockedPlaneDefThm{family.Define(registry.DefEntry{
 	Name: "BlockedPlaneDef",
-	Key:  "prop_f32d4a700ae9b6c9",
+	Key:  "prop_c38b770efd1b53bd",
 	Deps: []registry.EntryLike{
 		BlockedPreorderDef,
 	},
@@ -146,7 +146,7 @@ var BlockedPlaneDef = blockedPlaneDefThm{family.Define(registry.DefEntry{
 			"    blocked_plane(K, H) ⇔ " +
 			"    geom_price(field_ring(K), H) ∧ " +
 			"    (∀S:set(num → real). ∀X Y:site_tensor(complex, num → real). " +
-			"        S ⊆ {x:num → real | vec⟨2⟩(real_of_num(0), x)} ∧ " +
+			"        S ⊆ vec_plane ∧ " +
 			"        2 ≤ card(S) ∧ " +
 			"        site_tensor_on(field_ring(K), S, X) ∧ " +
 			"        site_tensor_on(field_ring(K), S, Y) ∧ " +
@@ -159,7 +159,7 @@ var BlockedPlaneDef = blockedPlaneDefThm{family.Define(registry.DefEntry{
 
 var BlockedMinimalDef = blockedMinimalDefThm{family.Define(registry.DefEntry{
 	Name: "BlockedMinimalDef",
-	Key:  "prop_c4fc7ff768d07442",
+	Key:  "prop_95dd883f7b57808e",
 	Deps: []registry.EntryLike{
 		BlockedPlaneDef,
 	},
@@ -172,12 +172,12 @@ var BlockedMinimalDef = blockedMinimalDefThm{family.Define(registry.DefEntry{
 			"    (∀P:(site_tensor(complex, num → real) → real). " +
 			"        blocked_plane(K, P) ∧ " +
 			"        (∀S:set(num → real). ∀T:site_tensor(complex, num → real). " +
-			"            S ⊆ {x:num → real | vec⟨2⟩(real_of_num(0), x)} ∧ " +
+			"            S ⊆ vec_plane ∧ " +
 			"            site_tensor_on(field_ring(K), S, T) ∧ " +
 			"            site_nonzero(field_ring(K), T) ⇒ " +
 			"            P(T) ≤ H(T)) ⇒ " +
 			"        (∀S:set(num → real). ∀T:site_tensor(complex, num → real). " +
-			"            S ⊆ {x:num → real | vec⟨2⟩(real_of_num(0), x)} ∧ " +
+			"            S ⊆ vec_plane ∧ " +
 			"            site_tensor_on(field_ring(K), S, T) ∧ " +
 			"            site_nonzero(field_ring(K), T) ⇒ " +
 			"            P(T) = H(T)))",

@@ -8,10 +8,12 @@ package characteristic_zero
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
 )
@@ -38,7 +40,7 @@ func (th integerImageCommRingThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integerImageCommRingThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]]) Fact {
+func (th integerImageCommRingThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(R)
 }
 
@@ -73,8 +75,24 @@ func (th integerImageDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integerImageDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]]) Fact {
+func (th integerImageDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(R)
+}
+
+type integerImageRestrictionThm struct{ entry *registry.ProofEntry }
+
+func (th integerImageRestrictionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th integerImageRestrictionThm) DepName() string { return th.entry.Name }
+
+func (th integerImageRestrictionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th integerImageRestrictionThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th integerImageRestrictionThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(R, S)
 }
 
 type integerMapDefThm struct{ entry *registry.ProofEntry }
@@ -93,7 +111,7 @@ func (th integerMapDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integerMapDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], z Typed[Int]) Fact {
+func (th integerMapDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], z ext.Typed[Int]) Fact {
 	return th.Inst[Type0]().At(R, z)
 }
 
@@ -109,7 +127,7 @@ func (th integerMapHomThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integerMapHomThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]]) Fact {
+func (th integerMapHomThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(R)
 }
 
@@ -136,7 +154,7 @@ func (th integerMapHomomorphismThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integerMapHomomorphismThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]]) Fact {
+func (th integerMapHomomorphismThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(R)
 }
 
@@ -167,7 +185,7 @@ func (th integerMapInCarrierThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integerMapInCarrierThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], z Typed[Int]) Fact {
+func (th integerMapInCarrierThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], z ext.Typed[Int]) Fact {
 	return th.Inst[Type0]().At(R, z)
 }
 
@@ -182,7 +200,7 @@ func (th integerMapInCarrierThm) Read[S interface {
 	return integerMapInCarrierReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th integerMapInCarrierReading[Car0]) At(z Typed[Int]) Fact {
+func (th integerMapInCarrierReading[Car0]) At(z ext.Typed[Int]) Fact {
 	return th.fact.At(z)
 }
 
@@ -198,7 +216,7 @@ func (th integerMapInjectiveThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integerMapInjectiveThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]]) Fact {
+func (th integerMapInjectiveThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(R)
 }
 
@@ -225,7 +243,7 @@ func (th integerMapIntoImageThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integerMapIntoImageThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]]) Fact {
+func (th integerMapIntoImageThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(R)
 }
 
@@ -244,6 +262,37 @@ func (th integerMapIntoImageThm) Read[S interface {
 	return integerMapIntoImageReading[Car0]{fact: Read(th.entry, instance)}
 }
 
+type integerMapNaturalThm struct{ entry *registry.ProofEntry }
+
+func (th integerMapNaturalThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th integerMapNaturalThm) DepName() string { return th.entry.Name }
+
+func (th integerMapNaturalThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th integerMapNaturalThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th integerMapNaturalThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[RingOps[Type1]], φ ext.Typed[ext.Fun[Type0, Type1]], z ext.Typed[Int]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, S, φ, z)
+}
+
+type integerMapNaturalReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th integerMapNaturalReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th integerMapNaturalThm) Read[S interface {
+	proof.StructurePhantom
+	ring_homomorphism.RingHomomorphismStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) integerMapNaturalReading[Car0, Car1] {
+	return integerMapNaturalReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}
+
+func (th integerMapNaturalReading[Car0, Car1]) At(z ext.Typed[Int]) Fact {
+	return th.fact.At(z)
+}
+
 type integerMapNegOfNumThm struct{ entry *registry.ProofEntry }
 
 func (th integerMapNegOfNumThm) Entry() *registry.ProofEntry { return th.entry }
@@ -256,7 +305,7 @@ func (th integerMapNegOfNumThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integerMapNegOfNumThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n Typed[Nat]) Fact {
+func (th integerMapNegOfNumThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(R, n)
 }
 
@@ -271,7 +320,7 @@ func (th integerMapNegOfNumThm) Read[S interface {
 	return integerMapNegOfNumReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th integerMapNegOfNumReading[Car0]) At(n Typed[Nat]) Fact {
+func (th integerMapNegOfNumReading[Car0]) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -287,7 +336,7 @@ func (th integerMapOfNumThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integerMapOfNumThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n Typed[Nat]) Fact {
+func (th integerMapOfNumThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(R, n)
 }
 
@@ -302,7 +351,7 @@ func (th integerMapOfNumThm) Read[S interface {
 	return integerMapOfNumReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th integerMapOfNumReading[Car0]) At(n Typed[Nat]) Fact {
+func (th integerMapOfNumReading[Car0]) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -318,7 +367,7 @@ func (th integerMapPositiveNonzeroThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integerMapPositiveNonzeroThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n Typed[Nat]) Fact {
+func (th integerMapPositiveNonzeroThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(R, n)
 }
 
@@ -333,7 +382,7 @@ func (th integerMapPositiveNonzeroThm) Read[S interface {
 	return integerMapPositiveNonzeroReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th integerMapPositiveNonzeroReading[Car0]) At(n Typed[Nat]) Fact {
+func (th integerMapPositiveNonzeroReading[Car0]) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -349,7 +398,7 @@ func (th integerMapPowThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integerMapPowThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], a Typed[Int], n Typed[Nat]) Fact {
+func (th integerMapPowThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], a ext.Typed[Int], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(R, a, n)
 }
 
@@ -364,8 +413,24 @@ func (th integerMapPowThm) Read[S interface {
 	return integerMapPowReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th integerMapPowReading[Car0]) At(a Typed[Int], n Typed[Nat]) Fact {
+func (th integerMapPowReading[Car0]) At(a ext.Typed[Int], n ext.Typed[Nat]) Fact {
 	return th.fact.At(a, n)
+}
+
+type integerMapRestrictionThm struct{ entry *registry.ProofEntry }
+
+func (th integerMapRestrictionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th integerMapRestrictionThm) DepName() string { return th.entry.Name }
+
+func (th integerMapRestrictionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th integerMapRestrictionThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th integerMapRestrictionThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Set[Type0]], z ext.Typed[Int]) Fact {
+	return th.Inst[Type0]().At(R, S, z)
 }
 
 type integerMapSumThm struct{ entry *registry.ProofEntry }
@@ -380,7 +445,7 @@ func (th integerMapSumThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th integerMapSumThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], s Typed[Set[Type1]], f Typed[Fun[Type1, Int]]) Fact {
+func (th integerMapSumThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], s ext.Typed[ext.Set[Type1]], f ext.Typed[ext.Fun[Type1, Int]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, s, f)
 }
 
@@ -395,7 +460,7 @@ func (th integerMapSumThm) Read[S interface {
 	return integerMapSumReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th integerMapSumReading[Car0]) At[Type1 TypePhantom](s Typed[Set[Type1]], f Typed[Fun[Type1, Int]]) Fact {
+func (th integerMapSumReading[Car0]) At[Type1 TypePhantom](s ext.Typed[ext.Set[Type1]], f ext.Typed[ext.Fun[Type1, Int]]) Fact {
 	return th.fact.At(s, f)
 }
 
@@ -411,7 +476,7 @@ func (th integerReductionThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th integerReductionThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], S Typed[RingOps[Type1]]) Fact {
+func (th integerReductionThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[RingOps[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, S)
 }
 
@@ -426,7 +491,7 @@ func (th integerReductionThm) Read[S interface {
 	return integerReductionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th integerReductionReading[Car0]) At[Type1 TypePhantom](S Typed[RingOps[Type1]]) Fact {
+func (th integerReductionReading[Car0]) At[Type1 TypePhantom](S ext.Typed[RingOps[Type1]]) Fact {
 	return th.fact.At(S)
 }
 
@@ -466,7 +531,7 @@ func (th integerValueDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integerValueDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], a Typed[Type0]) Fact {
+func (th integerValueDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], a ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, a)
 }
 
@@ -482,7 +547,7 @@ func (th integerValueLeftInverseThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integerValueLeftInverseThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], z Typed[Int]) Fact {
+func (th integerValueLeftInverseThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], z ext.Typed[Int]) Fact {
 	return th.Inst[Type0]().At(R, z)
 }
 
@@ -497,7 +562,7 @@ func (th integerValueLeftInverseThm) Read[S interface {
 	return integerValueLeftInverseReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th integerValueLeftInverseReading[Car0]) At(z Typed[Int]) Fact {
+func (th integerValueLeftInverseReading[Car0]) At(z ext.Typed[Int]) Fact {
 	return th.fact.At(z)
 }
 
@@ -513,6 +578,6 @@ func (th integerValueRightInverseThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integerValueRightInverseThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], c Typed[Type0]) Fact {
+func (th integerValueRightInverseThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], c ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, c)
 }

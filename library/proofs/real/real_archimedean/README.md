@@ -59,6 +59,11 @@ most 0: were it positive, `Archimedean` carries some N·x past C, and
 (N + 1)·x is larger still. It is the discrete twin of
 `real_order_field.NonposOfSmallMultiples`.
 
+**7. A bounded floor (`NaturalFloor`).** A nonnegative real below a
+natural number m lies in a unit interval [k, k + 1) with a natural left
+end k below m, by induction on m: below m + 1 it is either below m or in
+[m, m + 1).
+
 ## What is not here
 
 **The Archimedean property for POWERS** rather than for multiples — that

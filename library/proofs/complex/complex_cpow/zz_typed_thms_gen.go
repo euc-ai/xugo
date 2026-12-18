@@ -8,6 +8,7 @@ package complex_cpow
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	"github.com/euc-ai/xugo/library/registry"
@@ -32,7 +33,7 @@ func (th absCpowThm) DepName() string { return th.entry.Name }
 
 func (th absCpowThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th absCpowThm) At(x Typed[Real], w Typed[Complex]) Fact {
+func (th absCpowThm) At(x ext.Typed[Real], w ext.Typed[Complex]) Fact {
 	return At(th.entry, x, w)
 }
 
@@ -44,7 +45,7 @@ func (th absCpowNegLessEqThm) DepName() string { return th.entry.Name }
 
 func (th absCpowNegLessEqThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th absCpowNegLessEqThm) At(x, σ Typed[Real], s Typed[Complex]) Fact {
+func (th absCpowNegLessEqThm) At(x, σ ext.Typed[Real], s ext.Typed[Complex]) Fact {
 	return At(th.entry, x, σ, s)
 }
 
@@ -60,7 +61,7 @@ func (th complexCpowDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th complexCpowDefThm) At(z, w Typed[Complex]) Fact {
+func (th complexCpowDefThm) At(z, w ext.Typed[Complex]) Fact {
 	return At(th.entry, z, w)
 }
 
@@ -72,7 +73,7 @@ func (th cpowAddThm) DepName() string { return th.entry.Name }
 
 func (th cpowAddThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cpowAddThm) At(x Typed[Real], v, w Typed[Complex]) Fact {
+func (th cpowAddThm) At(x ext.Typed[Real], v, w ext.Typed[Complex]) Fact {
 	return At(th.entry, x, v, w)
 }
 
@@ -84,7 +85,7 @@ func (th cpowDerivativeExponentThm) DepName() string { return th.entry.Name }
 
 func (th cpowDerivativeExponentThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cpowDerivativeExponentThm) At(x Typed[Real], w Typed[Complex]) Fact {
+func (th cpowDerivativeExponentThm) At(x ext.Typed[Real], w ext.Typed[Complex]) Fact {
 	return At(th.entry, x, w)
 }
 
@@ -96,7 +97,7 @@ func (th cpowDifferenceBoundThm) DepName() string { return th.entry.Name }
 
 func (th cpowDifferenceBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cpowDifferenceBoundThm) At(x, y Typed[Real], s Typed[Complex]) Fact {
+func (th cpowDifferenceBoundThm) At(x, y ext.Typed[Real], s ext.Typed[Complex]) Fact {
 	return At(th.entry, x, y, s)
 }
 
@@ -108,8 +109,20 @@ func (th cpowDifferenceBoundThm) Read(instance any) cpowDifferenceBoundReading {
 	return cpowDifferenceBoundReading{fact: Read(th.entry, instance)}
 }
 
-func (th cpowDifferenceBoundReading) At(s Typed[Complex]) Fact {
+func (th cpowDifferenceBoundReading) At(s ext.Typed[Complex]) Fact {
 	return th.fact.At(s)
+}
+
+type cpowExponentRemainderThm struct{ entry *registry.ProofEntry }
+
+func (th cpowExponentRemainderThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cpowExponentRemainderThm) DepName() string { return th.entry.Name }
+
+func (th cpowExponentRemainderThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cpowExponentRemainderThm) At(x ext.Typed[Real], w, h ext.Typed[Complex]) Fact {
+	return At(th.entry, x, w, h)
 }
 
 type cpowHolomorphicExponentThm struct{ entry *registry.ProofEntry }
@@ -120,8 +133,32 @@ func (th cpowHolomorphicExponentThm) DepName() string { return th.entry.Name }
 
 func (th cpowHolomorphicExponentThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cpowHolomorphicExponentThm) At(x Typed[Real]) Fact {
+func (th cpowHolomorphicExponentThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
+}
+
+type cpowIntegralThm struct{ entry *registry.ProofEntry }
+
+func (th cpowIntegralThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cpowIntegralThm) DepName() string { return th.entry.Name }
+
+func (th cpowIntegralThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cpowIntegralThm) At(s ext.Typed[Complex], c, N ext.Typed[Real]) Fact {
+	return At(th.entry, s, c, N)
+}
+
+type cpowIntegralReading struct{ fact Fact }
+
+func (th cpowIntegralReading) AsFact() Fact { return th.fact }
+
+func (th cpowIntegralThm) Read(instance any) cpowIntegralReading {
+	return cpowIntegralReading{fact: Read(th.entry, instance)}
+}
+
+func (th cpowIntegralReading) At(s ext.Typed[Complex]) Fact {
+	return th.fact.At(s)
 }
 
 type cpowMulPositiveThm struct{ entry *registry.ProofEntry }
@@ -132,7 +169,7 @@ func (th cpowMulPositiveThm) DepName() string { return th.entry.Name }
 
 func (th cpowMulPositiveThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cpowMulPositiveThm) At(x, y Typed[Real], w Typed[Complex]) Fact {
+func (th cpowMulPositiveThm) At(x, y ext.Typed[Real], w ext.Typed[Complex]) Fact {
 	return At(th.entry, x, y, w)
 }
 
@@ -144,7 +181,7 @@ func (th cpowNatThm) DepName() string { return th.entry.Name }
 
 func (th cpowNatThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cpowNatThm) At(x Typed[Real], n Typed[Nat]) Fact {
+func (th cpowNatThm) At(x ext.Typed[Real], n ext.Typed[Nat]) Fact {
 	return At(th.entry, x, n)
 }
 
@@ -156,7 +193,7 @@ func (th cpowNegThm) DepName() string { return th.entry.Name }
 
 func (th cpowNegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cpowNegThm) At(x Typed[Real], w Typed[Complex]) Fact {
+func (th cpowNegThm) At(x ext.Typed[Real], w ext.Typed[Complex]) Fact {
 	return At(th.entry, x, w)
 }
 
@@ -168,7 +205,7 @@ func (th cpowNonzeroThm) DepName() string { return th.entry.Name }
 
 func (th cpowNonzeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cpowNonzeroThm) At(x Typed[Real], w Typed[Complex]) Fact {
+func (th cpowNonzeroThm) At(x ext.Typed[Real], w ext.Typed[Complex]) Fact {
 	return At(th.entry, x, w)
 }
 
@@ -180,7 +217,7 @@ func (th cpowOneBaseThm) DepName() string { return th.entry.Name }
 
 func (th cpowOneBaseThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cpowOneBaseThm) At(w Typed[Complex]) Fact {
+func (th cpowOneBaseThm) At(w ext.Typed[Complex]) Fact {
 	return At(th.entry, w)
 }
 
@@ -192,7 +229,7 @@ func (th cpowPathDerivativeThm) DepName() string { return th.entry.Name }
 
 func (th cpowPathDerivativeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cpowPathDerivativeThm) At(x Typed[Real], w Typed[Complex]) Fact {
+func (th cpowPathDerivativeThm) At(x ext.Typed[Real], w ext.Typed[Complex]) Fact {
 	return At(th.entry, x, w)
 }
 
@@ -204,7 +241,7 @@ func (th cpowPositiveRealThm) DepName() string { return th.entry.Name }
 
 func (th cpowPositiveRealThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cpowPositiveRealThm) At(x Typed[Real], w Typed[Complex]) Fact {
+func (th cpowPositiveRealThm) At(x ext.Typed[Real], w ext.Typed[Complex]) Fact {
 	return At(th.entry, x, w)
 }
 
@@ -216,7 +253,7 @@ func (th cpowRealExponentThm) DepName() string { return th.entry.Name }
 
 func (th cpowRealExponentThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cpowRealExponentThm) At(x, a Typed[Real]) Fact {
+func (th cpowRealExponentThm) At(x, a ext.Typed[Real]) Fact {
 	return At(th.entry, x, a)
 }
 
@@ -228,7 +265,7 @@ func (th cpowTangentRemainderBoundThm) DepName() string { return th.entry.Name }
 
 func (th cpowTangentRemainderBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cpowTangentRemainderBoundThm) At(s Typed[Complex], n Typed[Nat]) Fact {
+func (th cpowTangentRemainderBoundThm) At(s ext.Typed[Complex], n ext.Typed[Nat]) Fact {
 	return At(th.entry, s, n)
 }
 
@@ -240,6 +277,6 @@ func (th cpowZeroExponentThm) DepName() string { return th.entry.Name }
 
 func (th cpowZeroExponentThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cpowZeroExponentThm) At(z Typed[Complex]) Fact {
+func (th cpowZeroExponentThm) At(z ext.Typed[Complex]) Fact {
 	return At(th.entry, z)
 }

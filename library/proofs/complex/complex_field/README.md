@@ -120,6 +120,7 @@ line of proof written for ℂ.
 | `OfRealDiv` | `complex_of_real(x / y) = complex_of_real(x) / complex_of_real(y)` |
 | `OfRealPow` | `complex_of_real(real_pow(x, n)) = monoid_pow(complex_mul, complex_of_real(&1), complex_of_real(x), n)` |
 | `OfRealSum` | `finite(s) ⇒ complex_of_real(Σ_{i∈s} f(i)) = Σ_{i∈s} complex_of_real(f(i))` |
+| `OfRealProduct` | `finite(s) ⇒ complex_of_real(Π_{i∈s} f(i)) = Π_{i∈s} complex_of_real(f(i))` |
 | `OfRealCond` | `complex_of_real(COND(c, x, y)) = COND(c, complex_of_real(x), complex_of_real(y))` |
 | `AddPowOne` | `monoid_pow(complex_add, complex_of_real(&0), complex_of_real(&1), n) = complex_of_real(&n)` |
 
@@ -162,13 +163,27 @@ the embedding does.
 |---|---|
 | `ComplexSumScalar` | `finite(s) ⇒ Σ_{t∈s} c * h(t) = c * Σ_{t∈s} h(t)` |
 | `ComplexFibreRegroup` | a sum over s of w(x)·h(φ(x)) is the sum over t of the totals of w on the fibres of φ, times h |
+| `SumTimesSum` | [Proof](finite_sums.go) the product of two finite sums of complex numbers is the sum, over the pairs of indices, of the products of their terms |
 | `ComplexProductDef` | `complex_product`: set(A) → (A → complex) → complex |
 | `ComplexProductModuleSum` | `finite(s) ⇒ module_sum(complex_mul, complex_of_real(&1), s, f) = product(s, f)` |
+| `ComplexRisingDef` | `complex_rising`: complex → num → complex |
+| `ComplexRisingZero` | `complex_rising(s, 0) = &1` |
+| `ComplexRisingSucc` | `complex_rising(s, n + 1) = (s + &n) * complex_rising(s, n)` |
+| `ComplexRisingShift` | `complex_rising(s, n + 1) = s * complex_rising(s + &1, n)` |
+| `ComplexRisingNonzero` | `(∀j. j < n ⇒ s + &j ≠ &0) ⇒ complex_rising(s, n) ≠ &0` |
+| `ComplexProductBelowClauses` | The complex product below 0 is 1, and below k + 1 it is the product below k times the factor at k. |
+| `ProductCongruence` | Two factors that agree on the index set give the same complex product. |
 
 `complex_product` is the fold at complex multiplication, written
 `product(s, f)` and `Π_{i<n} f(i)` at a complex body, as the products over
 ℕ, ℤ and ℝ are. The law beside it reads the module chapter's fold at ℂ's
 multiplicative monoid as that product.
+
+`complex_rising(s, n)` is the rising factorial s(s + 1)…(s + n − 1), the
+product `Π_{j<n} (s + &j)` of the first n shifts of s. The empty one is 1,
+each next one takes the factor s + n, and the one of length n + 1 is s
+times the one of s + 1 of length n; it is not zero when none of its factors
+is.
 
 A constant comes out of a finite complex sum (`ComplexSumScalar`), and a
 sum taken along a map φ regroups by its fibres (`ComplexFibreRegroup`).

@@ -47,9 +47,11 @@ The field record is explicit: under `∀L:field_on(A).` the text writes
 | `AutomorphismFixesUnits` | an automorphism of a subfield `M` fixes `zero` and `one` |
 | `AutomorphismRingHomomorphism` | an automorphism of `M` is a ring homomorphism of the restricted field |
 | `AutomorphismRingIsomorphism` | The map of a subfield automorphism is a ring isomorphism of that subfield. |
+| `FieldAutomorphismsAsRingAutomorphisms` | the automorphisms of a field `L` over `k` are its ring automorphisms fixing `k`, each determined by its values on `L` |
 | `DirectedUnionAutomorphism` | Compatible automorphisms of a directed family of subfields induce an automorphism of their union |
 | `AutomorphismPermutesRoots` | an automorphism fixing `K` sends a root in `M` of a polynomial over `K` to a root |
 | `FiniteOrbitPolynomial` | a finite subgroup orbit in `M`, of automorphisms over any base, is the root set of a polynomial over its fixed field, separable and split over `M` |
+| `ConjugatePolynomial` | a finite subset `S` of an integral domain that a set `G` of ring endomorphisms permutes is the root set of a polynomial whose coefficients lie in the domain and in the field `G` fixes, its value at `t` the product of the `t − z` over `S` |
 | `FixedFieldSubfield` | the field fixed by automorphisms of `M` over any base is a subfield |
 | `AutomorphismsAgreeOnGenerators` | two automorphisms of `E(S)`, over any base, that agree on `E` and on `S` are equal |
 | `FixedFieldAntitone` | more automorphisms fix fewer points |

@@ -512,6 +512,180 @@ var IndependentBound = independentBoundThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// IndependentSpanningSubset — a set U of vectors of the coordinate space F^J over a field, J finite,
+// contains an independent set of at most card(J) of its vectors with the span of U: a basis of the
+// span of U chosen among the vectors of U.
+var IndependentSpanningSubset = independentSpanningSubsetThm{family.Add(registry.ProofEntry{
+	Name: "IndependentSpanningSubset",
+	Key:  "prop_921329d7ea8b4f5b",
+	Build: family.Theorem(Statement{
+		Binders: "∀F:field_on(A). ∀J:set(B). ∀U:set(B → A).",
+		Hypotheses: []string{
+			"finite(J)",
+			"U ⊆ free_module_record(field_ring(F), J).carrier",
+		},
+		Conclusion: "∃E:set(B → A). " +
+			"    E ⊆ U ∧ " +
+			"    finite(E) ∧ " +
+			"    card(E) ≤ card(J) ∧ " +
+			"    module_independent(field_ring(F), free_module_record(field_ring(F), J), E) ∧ " +
+			"    module_span(field_ring(F), free_module_record(field_ring(F), J), E) = " +
+			"    module_span(field_ring(F), free_module_record(field_ring(F), J), U)",
+	},
+		func(
+			a *Argument,
+			F field.FieldFact[on.F],
+			J *Expr[Set[B]],
+			U *Expr[Set[Fun[B, A]]],
+			finiteJ, rows Fact,
+		) {
+			subfield := a.Have(
+				"the scalars form a field on the ring carrier",
+				"ring_subfield(field_ring(F), F.inv, field_ring(F).carrier)",
+				By(F, At(field.FieldRingSubfield.Inst[A](), a.TermAs[FieldOps[A]]("F"))),
+			)
+			space := a.Have(
+				"the coordinate space is a module",
+				"module_on(field_ring(F), free_module_record(field_ring(F), J))",
+				By(
+					F,
+					At(field.RingOn.Inst[A](), a.TermAs[FieldOps[A]]("F")),
+					At(
+						free_module.FreeModuleOn.Inst(TypeBinder.BindA[A](), TypeBinder.BindD[B]()),
+						a.Term("field_ring(F)"),
+						J)),
+			)
+			V, VDef := a.LetAs[module_record.ModuleOps[A, Fun[B, A]]](
+				"V", "free_module_record(field_ring(F), J)")
+			W, WDef := a.LetAs[Set[Fun[B, A]]]("W", "module_span(field_ring(F), V, U)")
+			spanSubmodule := a.Have(
+				"the vectors of U span a submodule W",
+				"submodule(field_ring(F), V, W)",
+				By(
+					Normalized,
+					WDef,
+					space,
+					rows,
+					At(
+						submodule.SpanSubmodule.Inst(TypeBinder.BindA[A](), TypeBinder.BindB[Fun[B, A]]()),
+						a.Term("field_ring(F)"),
+						V,
+						U)),
+			)
+			spanModule := a.Have(
+				"W carries the inherited module operations",
+				"module_on(field_ring(F), restrict_module(V, W))",
+				By(
+					space,
+					spanSubmodule,
+					At(
+						submodule.SubmoduleModuleOn.Inst(TypeBinder.BindA[A](), TypeBinder.BindB[Fun[B, A]]()),
+						a.Term("field_ring(F)"),
+						V,
+						W)),
+			)
+			inSpan := a.Have(
+				"each vector of U lies in W",
+				"U ⊆ W",
+				By(
+					Normalized,
+					WDef,
+					At(
+						submodule.SubsetSpan.Inst(TypeBinder.BindA[A](), TypeBinder.BindB[Fun[B, A]]()),
+						a.Term("field_ring(F)"),
+						V,
+						U)),
+			)
+			spansW := a.Have(
+				"U spans W read as a module of its own",
+				"module_span(field_ring(F), restrict_module(V, W), U) = restrict_module(V, W).carrier",
+				By(
+					Normalized,
+					space,
+					spanSubmodule,
+					inSpan,
+					WDef,
+					At(
+						linear_independence.SpanRestrict.Inst(TypeBinder.BindA[A](), TypeBinder.BindB[Fun[B, A]]()),
+						a.Term("field_ring(F)"),
+						V,
+						W,
+						U),
+					At(
+						module_record.RestrictModuleFields.Inst(TypeBinder.BindA[A](), TypeBinder.BindB[Fun[B, A]]()),
+						V,
+						W)),
+			)
+			E, chosen := a.ObtainAs[Set[Fun[B, A]]](
+				"a spanning set contains a basis, so W has a basis E among the vectors of U",
+				"∃E:set(B → A). E ⊆ U ∧ module_basis(field_ring(F), restrict_module(V, W), E)",
+				By(
+					subfield,
+					spanModule,
+					spansW,
+					At(
+						linear_independence.BasisWithinSpanning.Inst(TypeBinder.BindA[A](), TypeBinder.BindB[Fun[B, A]]()),
+						a.Term("field_ring(F)"),
+						a.Term("restrict_module(V, W)"),
+						a.TermAs[Fun[A, A]]("F.inv"),
+						U)),
+			)
+			chosenParts := a.Conjuncts(
+				chosen,
+				"E is drawn from U",
+				"E is a basis of W")
+			independentSpanning := a.Have(
+				"a basis of the submodule W is independent in V and spans W there",
+				"module_independent(field_ring(F), V, E) ∧ module_span(field_ring(F), V, E) = W",
+				By(
+					space,
+					spanSubmodule,
+					chosenParts[1],
+					At(
+						linear_independence.BasisRestrict.Inst(TypeBinder.BindA[A](), TypeBinder.BindB[Fun[B, A]]()),
+						a.Term("field_ring(F)"),
+						V,
+						W,
+						E)),
+			)
+			dimension := a.Have(
+				"the coordinate space has dimension card(J)",
+				"finite_dimensional(field_ring(F), V) ∧ module_dim(field_ring(F), V) = card(J)",
+				By(
+					Normalized,
+					finiteJ,
+					VDef,
+					subfield,
+					At(
+						FreeModuleFiniteDim.Inst(TypeBinder.BindA[A](), TypeBinder.BindD[B]()),
+						a.Term("field_ring(F)"),
+						a.TermAs[Fun[A, A]]("F.inv"),
+						J)),
+			)
+			small := a.Have(
+				"an independent set has at most dimension many vectors",
+				"finite(E) ∧ card(E) ≤ card(J)",
+				By(
+					Normalized,
+					space,
+					subfield,
+					independentSpanning,
+					dimension,
+					At(
+						IndependentBound.Inst(TypeBinder.BindA[A](), TypeBinder.BindB[Fun[B, A]]()),
+						a.Term("field_ring(F)"),
+						V,
+						a.TermAs[Fun[A, A]]("F.inv"),
+						E)),
+			)
+			a.Take(E)
+			a.Show(
+				"E is the independent spanning subset",
+				By(chosenParts[0], independentSpanning, small),
+			)
+		}),
+})}
+
 // SpanningBound — over a field, a finite set spanning M is at least as
 // large as the dimension: S holds a basis of M (BasisWithinSpanning), which
 // is finite, a subset of the finite S, and has the dimension as its size.

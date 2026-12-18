@@ -8,6 +8,7 @@ package filtration
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -29,7 +30,7 @@ func (th adaptedDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th adaptedDefThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], F Typed[Fun2[Nat, Set[Type0], Bool]], X Typed[Fun2[Nat, Type0, Real]]) Fact {
+func (th adaptedDefThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], F ext.Typed[ext.Fun2[Nat, ext.Set[Type0], Bool]], X ext.Typed[ext.Fun2[Nat, Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, F, X)
 }
 
@@ -49,7 +50,7 @@ func (th filtrationDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th filtrationDefThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], F Typed[Fun2[Nat, Set[Type0], Bool]]) Fact {
+func (th filtrationDefThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], F ext.Typed[ext.Fun2[Nat, ext.Set[Type0], Bool]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, F)
 }
 
@@ -65,7 +66,7 @@ func (th filtrationMonoThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th filtrationMonoThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], F Typed[Fun2[Nat, Set[Type0], Bool]], m, n Typed[Nat]) Fact {
+func (th filtrationMonoThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], F ext.Typed[ext.Fun2[Nat, ext.Set[Type0], Bool]], m, n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(Ω, S, F, m, n)
 }
 
@@ -77,7 +78,7 @@ func (th filtrationMonoThm) Read(instance any) filtrationMonoReading {
 	return filtrationMonoReading{fact: Read(th.entry, instance)}
 }
 
-func (th filtrationMonoReading) At(m, n Typed[Nat]) Fact {
+func (th filtrationMonoReading) At(m, n ext.Typed[Nat]) Fact {
 	return th.fact.At(m, n)
 }
 
@@ -97,7 +98,7 @@ func (th limitSigmaDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th limitSigmaDefThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], F Typed[Fun2[Nat, Set[Type0], Bool]]) Fact {
+func (th limitSigmaDefThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], F ext.Typed[ext.Fun2[Nat, ext.Set[Type0], Bool]]) Fact {
 	return th.Inst[Type0]().At(Ω, F)
 }
 
@@ -113,7 +114,7 @@ func (th naturalFiltrationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th naturalFiltrationThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], X Typed[Fun2[Nat, Type0, Real]]) Fact {
+func (th naturalFiltrationThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], X ext.Typed[ext.Fun2[Nat, Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, X)
 }
 
@@ -125,7 +126,7 @@ func (th naturalFiltrationThm) Read(instance any) naturalFiltrationReading {
 	return naturalFiltrationReading{fact: Read(th.entry, instance)}
 }
 
-func (th naturalFiltrationReading) At[Type0 TypePhantom](X Typed[Fun2[Nat, Type0, Real]]) Fact {
+func (th naturalFiltrationReading) At[Type0 TypePhantom](X ext.Typed[ext.Fun2[Nat, Type0, Real]]) Fact {
 	return th.fact.At(X)
 }
 
@@ -145,6 +146,6 @@ func (th naturalFiltrationDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th naturalFiltrationDefThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], X Typed[Fun2[Nat, Type0, Real]], n Typed[Nat]) Fact {
+func (th naturalFiltrationDefThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], X ext.Typed[ext.Fun2[Nat, Type0, Real]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(Ω, X, n)
 }

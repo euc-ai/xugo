@@ -8,6 +8,7 @@ package nerve
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/category/category"
@@ -51,7 +52,7 @@ func (th innerHornUniqueThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.ProofEntry)
 }
 
-func (th innerHornUniqueThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]]) Fact {
+func (th innerHornUniqueThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(X)
 }
 
@@ -69,7 +70,7 @@ func (th nerveDefThm) Inst(bindA, bindM TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindM)
 }
 
-func (th nerveDefThm) At[Type0, Type1 TypePhantom](C Typed[CategoryOps[Type0, Type1]]) Fact {
+func (th nerveDefThm) At[Type0, Type1 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1]()).At(C)
 }
 
@@ -89,7 +90,7 @@ func (th nerveDegeneracyDefThm) Inst(bindA, bindM TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindM)
 }
 
-func (th nerveDegeneracyDefThm) At[Type0, Type1 TypePhantom](C Typed[CategoryOps[Type0, Type1]], i Typed[Nat], f Typed[Fun[Nat, Type1]], j Typed[Nat]) Fact {
+func (th nerveDegeneracyDefThm) At[Type0, Type1 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]], i ext.Typed[Nat], f ext.Typed[ext.Fun[Nat, Type1]], j ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1]()).At(C, i, f, j)
 }
 
@@ -105,7 +106,7 @@ func (th nerveDegeneracyDegeneracyThm) Inst(bindA, bindM TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindM)
 }
 
-func (th nerveDegeneracyDegeneracyThm) At[Type0, Type1 TypePhantom](C Typed[CategoryOps[Type0, Type1]], n, i, j Typed[Nat], f Typed[Fun[Nat, Type1]]) Fact {
+func (th nerveDegeneracyDegeneracyThm) At[Type0, Type1 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]], n, i, j ext.Typed[Nat], f ext.Typed[ext.Fun[Nat, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1]()).At(C, n, i, j, f)
 }
 
@@ -117,7 +118,7 @@ func (th nerveDegeneracyDegeneracyThm) Read(instance any) nerveDegeneracyDegener
 	return nerveDegeneracyDegeneracyReading{fact: Read(th.entry, instance)}
 }
 
-func (th nerveDegeneracyDegeneracyReading) At[Type1 TypePhantom](n, i, j Typed[Nat], f Typed[Fun[Nat, Type1]]) Fact {
+func (th nerveDegeneracyDegeneracyReading) At[Type1 TypePhantom](n, i, j ext.Typed[Nat], f ext.Typed[ext.Fun[Nat, Type1]]) Fact {
 	return th.fact.At(n, i, j, f)
 }
 
@@ -133,7 +134,7 @@ func (th nerveDegeneracyInThm) Inst(bindA, bindM TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindM)
 }
 
-func (th nerveDegeneracyInThm) At[Type0, Type1 TypePhantom](C Typed[CategoryOps[Type0, Type1]], n, i Typed[Nat], f Typed[Fun[Nat, Type1]]) Fact {
+func (th nerveDegeneracyInThm) At[Type0, Type1 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]], n, i ext.Typed[Nat], f ext.Typed[ext.Fun[Nat, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1]()).At(C, n, i, f)
 }
 
@@ -145,7 +146,7 @@ func (th nerveDegeneracyInThm) Read(instance any) nerveDegeneracyInReading {
 	return nerveDegeneracyInReading{fact: Read(th.entry, instance)}
 }
 
-func (th nerveDegeneracyInReading) At[Type1 TypePhantom](n, i Typed[Nat], f Typed[Fun[Nat, Type1]]) Fact {
+func (th nerveDegeneracyInReading) At[Type1 TypePhantom](n, i ext.Typed[Nat], f ext.Typed[ext.Fun[Nat, Type1]]) Fact {
 	return th.fact.At(n, i, f)
 }
 
@@ -161,7 +162,7 @@ func (th nerveEdgeThm) Inst(bindA, bindM TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindM)
 }
 
-func (th nerveEdgeThm) At[Type0, Type1 TypePhantom](C Typed[CategoryOps[Type0, Type1]], f Typed[Fun[Nat, Type1]]) Fact {
+func (th nerveEdgeThm) At[Type0, Type1 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]], f ext.Typed[ext.Fun[Nat, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1]()).At(C, f)
 }
 
@@ -173,7 +174,7 @@ func (th nerveEdgeThm) Read(instance any) nerveEdgeReading {
 	return nerveEdgeReading{fact: Read(th.entry, instance)}
 }
 
-func (th nerveEdgeReading) At[Type1 TypePhantom](f Typed[Fun[Nat, Type1]]) Fact {
+func (th nerveEdgeReading) At[Type1 TypePhantom](f ext.Typed[ext.Fun[Nat, Type1]]) Fact {
 	return th.fact.At(f)
 }
 
@@ -193,7 +194,7 @@ func (th nerveFaceDefThm) Inst(bindA, bindM TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindM)
 }
 
-func (th nerveFaceDefThm) At[Type0, Type1 TypePhantom](C Typed[CategoryOps[Type0, Type1]], n, i Typed[Nat], f Typed[Fun[Nat, Type1]], j Typed[Nat]) Fact {
+func (th nerveFaceDefThm) At[Type0, Type1 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]], n, i ext.Typed[Nat], f ext.Typed[ext.Fun[Nat, Type1]], j ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1]()).At(C, n, i, f, j)
 }
 
@@ -209,7 +210,7 @@ func (th nerveFaceDegeneracyAboveThm) Inst(bindA, bindM TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindM)
 }
 
-func (th nerveFaceDegeneracyAboveThm) At[Type0, Type1 TypePhantom](C Typed[CategoryOps[Type0, Type1]], n, i, j Typed[Nat], f Typed[Fun[Nat, Type1]]) Fact {
+func (th nerveFaceDegeneracyAboveThm) At[Type0, Type1 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]], n, i, j ext.Typed[Nat], f ext.Typed[ext.Fun[Nat, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1]()).At(C, n, i, j, f)
 }
 
@@ -221,7 +222,7 @@ func (th nerveFaceDegeneracyAboveThm) Read(instance any) nerveFaceDegeneracyAbov
 	return nerveFaceDegeneracyAboveReading{fact: Read(th.entry, instance)}
 }
 
-func (th nerveFaceDegeneracyAboveReading) At[Type1 TypePhantom](n, i, j Typed[Nat], f Typed[Fun[Nat, Type1]]) Fact {
+func (th nerveFaceDegeneracyAboveReading) At[Type1 TypePhantom](n, i, j ext.Typed[Nat], f ext.Typed[ext.Fun[Nat, Type1]]) Fact {
 	return th.fact.At(n, i, j, f)
 }
 
@@ -237,7 +238,7 @@ func (th nerveFaceDegeneracyBelowThm) Inst(bindA, bindM TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindM)
 }
 
-func (th nerveFaceDegeneracyBelowThm) At[Type0, Type1 TypePhantom](C Typed[CategoryOps[Type0, Type1]], n, i, j Typed[Nat], f Typed[Fun[Nat, Type1]]) Fact {
+func (th nerveFaceDegeneracyBelowThm) At[Type0, Type1 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]], n, i, j ext.Typed[Nat], f ext.Typed[ext.Fun[Nat, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1]()).At(C, n, i, j, f)
 }
 
@@ -249,7 +250,7 @@ func (th nerveFaceDegeneracyBelowThm) Read(instance any) nerveFaceDegeneracyBelo
 	return nerveFaceDegeneracyBelowReading{fact: Read(th.entry, instance)}
 }
 
-func (th nerveFaceDegeneracyBelowReading) At[Type0, Type1 TypePhantom](C Typed[CategoryOps[Type0, Type1]], n Typed[Nat], f Typed[Fun[Nat, Type1]]) Fact {
+func (th nerveFaceDegeneracyBelowReading) At[Type0, Type1 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]], n ext.Typed[Nat], f ext.Typed[ext.Fun[Nat, Type1]]) Fact {
 	return th.fact.At(C, n, f)
 }
 
@@ -265,7 +266,7 @@ func (th nerveFaceDegeneracyEqualThm) Inst(bindA, bindM TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindM)
 }
 
-func (th nerveFaceDegeneracyEqualThm) At[Type0, Type1 TypePhantom](C Typed[CategoryOps[Type0, Type1]], n, i Typed[Nat], f Typed[Fun[Nat, Type1]]) Fact {
+func (th nerveFaceDegeneracyEqualThm) At[Type0, Type1 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]], n, i ext.Typed[Nat], f ext.Typed[ext.Fun[Nat, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1]()).At(C, n, i, f)
 }
 
@@ -277,7 +278,7 @@ func (th nerveFaceDegeneracyEqualThm) Read(instance any) nerveFaceDegeneracyEqua
 	return nerveFaceDegeneracyEqualReading{fact: Read(th.entry, instance)}
 }
 
-func (th nerveFaceDegeneracyEqualReading) At[Type1 TypePhantom](n, i Typed[Nat], f Typed[Fun[Nat, Type1]]) Fact {
+func (th nerveFaceDegeneracyEqualReading) At[Type1 TypePhantom](n, i ext.Typed[Nat], f ext.Typed[ext.Fun[Nat, Type1]]) Fact {
 	return th.fact.At(n, i, f)
 }
 
@@ -293,7 +294,7 @@ func (th nerveFaceDegeneracyNextThm) Inst(bindA, bindM TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindM)
 }
 
-func (th nerveFaceDegeneracyNextThm) At[Type0, Type1 TypePhantom](C Typed[CategoryOps[Type0, Type1]], n, i Typed[Nat], f Typed[Fun[Nat, Type1]]) Fact {
+func (th nerveFaceDegeneracyNextThm) At[Type0, Type1 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]], n, i ext.Typed[Nat], f ext.Typed[ext.Fun[Nat, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1]()).At(C, n, i, f)
 }
 
@@ -305,7 +306,7 @@ func (th nerveFaceDegeneracyNextThm) Read(instance any) nerveFaceDegeneracyNextR
 	return nerveFaceDegeneracyNextReading{fact: Read(th.entry, instance)}
 }
 
-func (th nerveFaceDegeneracyNextReading) At[Type1 TypePhantom](n, i Typed[Nat], f Typed[Fun[Nat, Type1]]) Fact {
+func (th nerveFaceDegeneracyNextReading) At[Type1 TypePhantom](n, i ext.Typed[Nat], f ext.Typed[ext.Fun[Nat, Type1]]) Fact {
 	return th.fact.At(n, i, f)
 }
 
@@ -321,7 +322,7 @@ func (th nerveFaceFaceThm) Inst(bindA, bindM TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindM)
 }
 
-func (th nerveFaceFaceThm) At[Type0, Type1 TypePhantom](C Typed[CategoryOps[Type0, Type1]], n, i, j Typed[Nat], f Typed[Fun[Nat, Type1]]) Fact {
+func (th nerveFaceFaceThm) At[Type0, Type1 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]], n, i, j ext.Typed[Nat], f ext.Typed[ext.Fun[Nat, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1]()).At(C, n, i, j, f)
 }
 
@@ -333,7 +334,7 @@ func (th nerveFaceFaceThm) Read(instance any) nerveFaceFaceReading {
 	return nerveFaceFaceReading{fact: Read(th.entry, instance)}
 }
 
-func (th nerveFaceFaceReading) At[Type1 TypePhantom](n, i, j Typed[Nat], f Typed[Fun[Nat, Type1]]) Fact {
+func (th nerveFaceFaceReading) At[Type1 TypePhantom](n, i, j ext.Typed[Nat], f ext.Typed[ext.Fun[Nat, Type1]]) Fact {
 	return th.fact.At(n, i, j, f)
 }
 
@@ -349,7 +350,7 @@ func (th nerveFaceInThm) Inst(bindA, bindM TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindM)
 }
 
-func (th nerveFaceInThm) At[Type0, Type1 TypePhantom](C Typed[CategoryOps[Type0, Type1]], n, i Typed[Nat], f Typed[Fun[Nat, Type1]]) Fact {
+func (th nerveFaceInThm) At[Type0, Type1 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]], n, i ext.Typed[Nat], f ext.Typed[ext.Fun[Nat, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1]()).At(C, n, i, f)
 }
 
@@ -361,7 +362,7 @@ func (th nerveFaceInThm) Read(instance any) nerveFaceInReading {
 	return nerveFaceInReading{fact: Read(th.entry, instance)}
 }
 
-func (th nerveFaceInReading) At[Type1 TypePhantom](n, i Typed[Nat], f Typed[Fun[Nat, Type1]]) Fact {
+func (th nerveFaceInReading) At[Type1 TypePhantom](n, i ext.Typed[Nat], f ext.Typed[ext.Fun[Nat, Type1]]) Fact {
 	return th.fact.At(n, i, f)
 }
 
@@ -377,7 +378,7 @@ func (th nerveFullyFaithfulThm) Inst(bindA, bindM, bindB, bindN TypeBinding) Fac
 	return Inst(th.entry, bindA, bindM, bindB, bindN)
 }
 
-func (th nerveFullyFaithfulThm) At[Type0, Type1, Type2, Type3 TypePhantom](C Typed[CategoryOps[Type0, Type1]], D Typed[CategoryOps[Type2, Type3]]) Fact {
+func (th nerveFullyFaithfulThm) At[Type0, Type1, Type2, Type3 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]], D ext.Typed[CategoryOps[Type2, Type3]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1](), TypeBinder.BindB[Type2](), TypeBinder.BindN[Type3]()).At(C, D)
 }
 
@@ -389,7 +390,7 @@ func (th nerveFullyFaithfulThm) Read(instance any) nerveFullyFaithfulReading {
 	return nerveFullyFaithfulReading{fact: Read(th.entry, instance)}
 }
 
-func (th nerveFullyFaithfulReading) At[Type2, Type3 TypePhantom](D Typed[CategoryOps[Type2, Type3]]) Fact {
+func (th nerveFullyFaithfulReading) At[Type2, Type3 TypePhantom](D ext.Typed[CategoryOps[Type2, Type3]]) Fact {
 	return th.fact.At(D)
 }
 
@@ -405,7 +406,7 @@ func (th nerveFunctorThm) Inst(bindA, bindM, bindB, bindN TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindM, bindB, bindN)
 }
 
-func (th nerveFunctorThm) At[Type0, Type1, Type2, Type3 TypePhantom](C Typed[CategoryOps[Type0, Type1]], D Typed[CategoryOps[Type2, Type3]], F Typed[FunctorOps[Type0, Type1, Type2, Type3]]) Fact {
+func (th nerveFunctorThm) At[Type0, Type1, Type2, Type3 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]], D ext.Typed[CategoryOps[Type2, Type3]], F ext.Typed[FunctorOps[Type0, Type1, Type2, Type3]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1](), TypeBinder.BindB[Type2](), TypeBinder.BindN[Type3]()).At(C, D, F)
 }
 
@@ -433,7 +434,7 @@ func (th nerveInnerHornUniqueThm) Inst(bindA, bindM TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindM)
 }
 
-func (th nerveInnerHornUniqueThm) At[Type0, Type1 TypePhantom](C Typed[CategoryOps[Type0, Type1]]) Fact {
+func (th nerveInnerHornUniqueThm) At[Type0, Type1 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1]()).At(C)
 }
 
@@ -461,7 +462,7 @@ func (th nerveMapCriterionThm) Inst(bindA, bindB, bindN TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindN)
 }
 
-func (th nerveMapCriterionThm) At[Type0, Type1, Type2 TypePhantom](X Typed[SimplicialOps[Type0]], C Typed[CategoryOps[Type1, Type2]], φ_0 Typed[Fun[Type0, Type1]], φ_1 Typed[Fun[Type0, Type2]]) Fact {
+func (th nerveMapCriterionThm) At[Type0, Type1, Type2 TypePhantom](X ext.Typed[SimplicialOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], φ_0 ext.Typed[ext.Fun[Type0, Type1]], φ_1 ext.Typed[ext.Fun[Type0, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindN[Type2]()).At(X, C, φ_0, φ_1)
 }
 
@@ -473,7 +474,7 @@ func (th nerveMapCriterionThm) Read(instance any) nerveMapCriterionReading {
 	return nerveMapCriterionReading{fact: Read(th.entry, instance)}
 }
 
-func (th nerveMapCriterionReading) At[Type0, Type1, Type2 TypePhantom](C Typed[CategoryOps[Type1, Type2]], φ_0 Typed[Fun[Type0, Type1]], φ_1 Typed[Fun[Type0, Type2]]) Fact {
+func (th nerveMapCriterionReading) At[Type0, Type1, Type2 TypePhantom](C ext.Typed[CategoryOps[Type1, Type2]], φ_0 ext.Typed[ext.Fun[Type0, Type1]], φ_1 ext.Typed[ext.Fun[Type0, Type2]]) Fact {
 	return th.fact.At(C, φ_0, φ_1)
 }
 
@@ -493,7 +494,7 @@ func (th nerveMapDefThm) Inst(bindA, bindM, bindB, bindN TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindM, bindB, bindN)
 }
 
-func (th nerveMapDefThm) At[Type0, Type1, Type2, Type3 TypePhantom](C Typed[CategoryOps[Type0, Type1]], F Typed[FunctorOps[Type0, Type1, Type2, Type3]]) Fact {
+func (th nerveMapDefThm) At[Type0, Type1, Type2, Type3 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]], F ext.Typed[FunctorOps[Type0, Type1, Type2, Type3]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1](), TypeBinder.BindB[Type2](), TypeBinder.BindN[Type3]()).At(C, F)
 }
 
@@ -509,7 +510,7 @@ func (th nerveOuterFacesDetermineThm) Inst(bindA, bindM TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindM)
 }
 
-func (th nerveOuterFacesDetermineThm) At[Type0, Type1 TypePhantom](C Typed[CategoryOps[Type0, Type1]], m Typed[Nat], g, h Typed[Fun[Nat, Type1]]) Fact {
+func (th nerveOuterFacesDetermineThm) At[Type0, Type1 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]], m ext.Typed[Nat], g, h ext.Typed[ext.Fun[Nat, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1]()).At(C, m, g, h)
 }
 
@@ -529,7 +530,7 @@ func (th nerveSimplicesDefThm) Inst(bindA, bindM TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindM)
 }
 
-func (th nerveSimplicesDefThm) At[Type0, Type1 TypePhantom](C Typed[CategoryOps[Type0, Type1]], n Typed[Nat]) Fact {
+func (th nerveSimplicesDefThm) At[Type0, Type1 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]], n ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1]()).At(C, n)
 }
 
@@ -545,7 +546,7 @@ func (th nerveSimplicialSetThm) Inst(bindA, bindM TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindM)
 }
 
-func (th nerveSimplicialSetThm) At[Type0, Type1 TypePhantom](C Typed[CategoryOps[Type0, Type1]]) Fact {
+func (th nerveSimplicialSetThm) At[Type0, Type1 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1]()).At(C)
 }
 
@@ -573,7 +574,7 @@ func (th nerveSpineThm) Inst(bindA, bindM TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindM)
 }
 
-func (th nerveSpineThm) At[Type0, Type1 TypePhantom](C Typed[CategoryOps[Type0, Type1]], n, i Typed[Nat], f Typed[Fun[Nat, Type1]]) Fact {
+func (th nerveSpineThm) At[Type0, Type1 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]], n, i ext.Typed[Nat], f ext.Typed[ext.Fun[Nat, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1]()).At(C, n, i, f)
 }
 
@@ -585,7 +586,7 @@ func (th nerveSpineThm) Read(instance any) nerveSpineReading {
 	return nerveSpineReading{fact: Read(th.entry, instance)}
 }
 
-func (th nerveSpineReading) At[Type1 TypePhantom](n, i Typed[Nat], f Typed[Fun[Nat, Type1]]) Fact {
+func (th nerveSpineReading) At[Type1 TypePhantom](n, i ext.Typed[Nat], f ext.Typed[ext.Fun[Nat, Type1]]) Fact {
 	return th.fact.At(n, i, f)
 }
 
@@ -601,7 +602,7 @@ func (th nerveVertexThm) Inst(bindA, bindM TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindM)
 }
 
-func (th nerveVertexThm) At[Type0, Type1 TypePhantom](C Typed[CategoryOps[Type0, Type1]], f Typed[Fun[Nat, Type1]]) Fact {
+func (th nerveVertexThm) At[Type0, Type1 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]], f ext.Typed[ext.Fun[Nat, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1]()).At(C, f)
 }
 
@@ -613,7 +614,7 @@ func (th nerveVertexThm) Read(instance any) nerveVertexReading {
 	return nerveVertexReading{fact: Read(th.entry, instance)}
 }
 
-func (th nerveVertexReading) At[Type1 TypePhantom](f Typed[Fun[Nat, Type1]]) Fact {
+func (th nerveVertexReading) At[Type1 TypePhantom](f ext.Typed[ext.Fun[Nat, Type1]]) Fact {
 	return th.fact.At(f)
 }
 
@@ -629,7 +630,7 @@ func (th uniqueInnerFillThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th uniqueInnerFillThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], n, k Typed[Nat], y Typed[Fun[Nat, Type0]]) Fact {
+func (th uniqueInnerFillThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], n, k ext.Typed[Nat], y ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(X, n, k, y)
 }
 
@@ -641,7 +642,7 @@ func (th uniqueInnerFillThm) Read(instance any) uniqueInnerFillReading {
 	return uniqueInnerFillReading{fact: Read(th.entry, instance)}
 }
 
-func (th uniqueInnerFillReading) At[Type0 TypePhantom](n, k Typed[Nat], y Typed[Fun[Nat, Type0]]) Fact {
+func (th uniqueInnerFillReading) At[Type0 TypePhantom](n, k ext.Typed[Nat], y ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(n, k, y)
 }
 
@@ -657,7 +658,7 @@ func (th uniqueInnerSimplicialSetThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th uniqueInnerSimplicialSetThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]]) Fact {
+func (th uniqueInnerSimplicialSetThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(X)
 }
 

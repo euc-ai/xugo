@@ -8,6 +8,7 @@ package real_continuous
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
@@ -26,7 +27,7 @@ func (th clampContinuousThm) InstanceOf(proof.AnyStructure, on.Any) {}
 
 func (th clampContinuousThm) InstanceOf2(proof.AnyStructure, on.Any, on.Any) {}
 
-func (th clampContinuousThm) At(a, b Typed[Real]) Fact {
+func (th clampContinuousThm) At(a, b ext.Typed[Real]) Fact {
 	return At(th.entry, a, b)
 }
 
@@ -38,7 +39,7 @@ func (th clampedUniformlyContinuousThm) DepName() string { return th.entry.Name 
 
 func (th clampedUniformlyContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th clampedUniformlyContinuousThm) At(f Typed[Fun[Real, Real]], a, b Typed[Real]) Fact {
+func (th clampedUniformlyContinuousThm) At(f ext.Typed[ext.Fun[Real, Real]], a, b ext.Typed[Real]) Fact {
 	return At(th.entry, f, a, b)
 }
 
@@ -50,7 +51,7 @@ func (th clampedUniformlyContinuousThm) Read(instance any) clampedUniformlyConti
 	return clampedUniformlyContinuousReading{fact: Read(th.entry, instance)}
 }
 
-func (th clampedUniformlyContinuousReading) At(f Typed[Fun[Real, Real]]) Fact {
+func (th clampedUniformlyContinuousReading) At(f ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return th.fact.At(f)
 }
 
@@ -62,7 +63,7 @@ func (th continuousAtComposeThm) DepName() string { return th.entry.Name }
 
 func (th continuousAtComposeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th continuousAtComposeThm) At(f, g Typed[Fun[Real, Real]], c Typed[Real]) Fact {
+func (th continuousAtComposeThm) At(f, g ext.Typed[ext.Fun[Real, Real]], c ext.Typed[Real]) Fact {
 	return At(th.entry, f, g, c)
 }
 
@@ -74,7 +75,7 @@ func (th continuousAtComposeThm) Read(instance any) continuousAtComposeReading {
 	return continuousAtComposeReading{fact: Read(th.entry, instance)}
 }
 
-func (th continuousAtComposeReading) At(f Typed[Fun[Real, Real]]) Fact {
+func (th continuousAtComposeReading) At(f ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return th.fact.At(f)
 }
 
@@ -86,7 +87,7 @@ func (th continuousAtIffLimitThm) DepName() string { return th.entry.Name }
 
 func (th continuousAtIffLimitThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th continuousAtIffLimitThm) At(f Typed[Fun[Real, Real]], c Typed[Real]) Fact {
+func (th continuousAtIffLimitThm) At(f ext.Typed[ext.Fun[Real, Real]], c ext.Typed[Real]) Fact {
 	return At(th.entry, f, c)
 }
 
@@ -98,7 +99,7 @@ func (th continuousAtInteriorThm) DepName() string { return th.entry.Name }
 
 func (th continuousAtInteriorThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th continuousAtInteriorThm) At(f Typed[Fun[Real, Real]], s Typed[Set[Real]], c, δ Typed[Real]) Fact {
+func (th continuousAtInteriorThm) At(f ext.Typed[ext.Fun[Real, Real]], s ext.Typed[ext.Set[Real]], c, δ ext.Typed[Real]) Fact {
 	return At(th.entry, f, s, c, δ)
 }
 
@@ -110,7 +111,7 @@ func (th continuousAtInteriorThm) Read(instance any) continuousAtInteriorReading
 	return continuousAtInteriorReading{fact: Read(th.entry, instance)}
 }
 
-func (th continuousAtInteriorReading) At(c, δ Typed[Real]) Fact {
+func (th continuousAtInteriorReading) At(c, δ ext.Typed[Real]) Fact {
 	return th.fact.At(c, δ)
 }
 
@@ -122,7 +123,7 @@ func (th continuousAtMulThm) DepName() string { return th.entry.Name }
 
 func (th continuousAtMulThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th continuousAtMulThm) At(f, g Typed[Fun[Real, Real]], c Typed[Real]) Fact {
+func (th continuousAtMulThm) At(f, g ext.Typed[ext.Fun[Real, Real]], c ext.Typed[Real]) Fact {
 	return At(th.entry, f, g, c)
 }
 
@@ -134,7 +135,7 @@ func (th continuousAtMulThm) Read(instance any) continuousAtMulReading {
 	return continuousAtMulReading{fact: Read(th.entry, instance)}
 }
 
-func (th continuousAtMulReading) At(g Typed[Fun[Real, Real]]) Fact {
+func (th continuousAtMulReading) At(g ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return th.fact.At(g)
 }
 
@@ -146,7 +147,7 @@ func (th continuousAtOnThm) DepName() string { return th.entry.Name }
 
 func (th continuousAtOnThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th continuousAtOnThm) At(f Typed[Fun[Real, Real]], s Typed[Set[Real]]) Fact {
+func (th continuousAtOnThm) At(f ext.Typed[ext.Fun[Real, Real]], s ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, f, s)
 }
 
@@ -158,7 +159,7 @@ func (th continuousAtSequentialThm) DepName() string { return th.entry.Name }
 
 func (th continuousAtSequentialThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th continuousAtSequentialThm) At(f Typed[Fun[Real, Real]], a Typed[Fun[Nat, Real]], c Typed[Real]) Fact {
+func (th continuousAtSequentialThm) At(f ext.Typed[ext.Fun[Real, Real]], a ext.Typed[ext.Fun[Nat, Real]], c ext.Typed[Real]) Fact {
 	return At(th.entry, f, a, c)
 }
 
@@ -170,7 +171,7 @@ func (th continuousAtSequentialThm) Read(instance any) continuousAtSequentialRea
 	return continuousAtSequentialReading{fact: Read(th.entry, instance)}
 }
 
-func (th continuousAtSequentialReading) At(a Typed[Fun[Nat, Real]]) Fact {
+func (th continuousAtSequentialReading) At(a ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return th.fact.At(a)
 }
 
@@ -184,7 +185,7 @@ func (th continuousClosedIntervalUniformlyContinuousThm) DepName() string { retu
 
 func (th continuousClosedIntervalUniformlyContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th continuousClosedIntervalUniformlyContinuousThm) At(f Typed[Fun[Real, Real]], a, b Typed[Real]) Fact {
+func (th continuousClosedIntervalUniformlyContinuousThm) At(f ext.Typed[ext.Fun[Real, Real]], a, b ext.Typed[Real]) Fact {
 	return At(th.entry, f, a, b)
 }
 
@@ -196,7 +197,7 @@ func (th continuousClosedIntervalUniformlyContinuousThm) Read(instance any) cont
 	return continuousClosedIntervalUniformlyContinuousReading{fact: Read(th.entry, instance)}
 }
 
-func (th continuousClosedIntervalUniformlyContinuousReading) At(f Typed[Fun[Real, Real]]) Fact {
+func (th continuousClosedIntervalUniformlyContinuousReading) At(f ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return th.fact.At(f)
 }
 
@@ -208,7 +209,7 @@ func (th continuousCompactUniformlyContinuousThm) DepName() string { return th.e
 
 func (th continuousCompactUniformlyContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th continuousCompactUniformlyContinuousThm) At(f Typed[Fun[Real, Real]], s Typed[Set[Real]]) Fact {
+func (th continuousCompactUniformlyContinuousThm) At(f ext.Typed[ext.Fun[Real, Real]], s ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, f, s)
 }
 
@@ -228,7 +229,7 @@ func (th continuousImageCompactThm) DepName() string { return th.entry.Name }
 
 func (th continuousImageCompactThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th continuousImageCompactThm) At(f Typed[Fun[Real, Real]], s Typed[Set[Real]]) Fact {
+func (th continuousImageCompactThm) At(f ext.Typed[ext.Fun[Real, Real]], s ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, f, s)
 }
 
@@ -248,7 +249,7 @@ func (th continuousImageConnectedThm) DepName() string { return th.entry.Name }
 
 func (th continuousImageConnectedThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th continuousImageConnectedThm) At(f Typed[Fun[Real, Real]], s Typed[Set[Real]]) Fact {
+func (th continuousImageConnectedThm) At(f ext.Typed[ext.Fun[Real, Real]], s ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, f, s)
 }
 
@@ -268,7 +269,7 @@ func (th continuousImageIntervalThm) DepName() string { return th.entry.Name }
 
 func (th continuousImageIntervalThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th continuousImageIntervalThm) At(f Typed[Fun[Real, Real]], s Typed[Set[Real]]) Fact {
+func (th continuousImageIntervalThm) At(f ext.Typed[ext.Fun[Real, Real]], s ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, f, s)
 }
 
@@ -288,7 +289,7 @@ func (th continuousInjectiveMonotoneThm) DepName() string { return th.entry.Name
 
 func (th continuousInjectiveMonotoneThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th continuousInjectiveMonotoneThm) At(f Typed[Fun[Real, Real]], s Typed[Set[Real]]) Fact {
+func (th continuousInjectiveMonotoneThm) At(f ext.Typed[ext.Fun[Real, Real]], s ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, f, s)
 }
 
@@ -300,7 +301,7 @@ func (th continuousInjectiveMonotoneThm) Read(instance any) continuousInjectiveM
 	return continuousInjectiveMonotoneReading{fact: Read(th.entry, instance)}
 }
 
-func (th continuousInjectiveMonotoneReading) At(f Typed[Fun[Real, Real]]) Fact {
+func (th continuousInjectiveMonotoneReading) At(f ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return th.fact.At(f)
 }
 
@@ -312,7 +313,7 @@ func (th continuousMapIffPointwiseThm) DepName() string { return th.entry.Name }
 
 func (th continuousMapIffPointwiseThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th continuousMapIffPointwiseThm) At(f Typed[Fun[Real, Real]]) Fact {
+func (th continuousMapIffPointwiseThm) At(f ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return At(th.entry, f)
 }
 
@@ -324,7 +325,7 @@ func (th continuousOnAbsThm) DepName() string { return th.entry.Name }
 
 func (th continuousOnAbsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th continuousOnAbsThm) At(f Typed[Fun[Real, Real]], s Typed[Set[Real]]) Fact {
+func (th continuousOnAbsThm) At(f ext.Typed[ext.Fun[Real, Real]], s ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, f, s)
 }
 
@@ -344,7 +345,7 @@ func (th continuousOnAddThm) DepName() string { return th.entry.Name }
 
 func (th continuousOnAddThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th continuousOnAddThm) At(f, g Typed[Fun[Real, Real]], s Typed[Set[Real]]) Fact {
+func (th continuousOnAddThm) At(f, g ext.Typed[ext.Fun[Real, Real]], s ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, f, g, s)
 }
 
@@ -356,7 +357,7 @@ func (th continuousOnAddThm) Read(instance any) continuousOnAddReading {
 	return continuousOnAddReading{fact: Read(th.entry, instance)}
 }
 
-func (th continuousOnAddReading) At(g Typed[Fun[Real, Real]]) Fact {
+func (th continuousOnAddReading) At(g ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return th.fact.At(g)
 }
 
@@ -368,7 +369,7 @@ func (th continuousOnComposeThm) DepName() string { return th.entry.Name }
 
 func (th continuousOnComposeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th continuousOnComposeThm) At(f, g Typed[Fun[Real, Real]], s, t Typed[Set[Real]]) Fact {
+func (th continuousOnComposeThm) At(f, g ext.Typed[ext.Fun[Real, Real]], s, t ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, f, g, s, t)
 }
 
@@ -380,7 +381,7 @@ func (th continuousOnComposeThm) Read(instance any) continuousOnComposeReading {
 	return continuousOnComposeReading{fact: Read(th.entry, instance)}
 }
 
-func (th continuousOnComposeReading) At(f Typed[Fun[Real, Real]], t Typed[Set[Real]]) Fact {
+func (th continuousOnComposeReading) At(f ext.Typed[ext.Fun[Real, Real]], t ext.Typed[ext.Set[Real]]) Fact {
 	return th.fact.At(f, t)
 }
 
@@ -392,7 +393,7 @@ func (th continuousOnCongruenceThm) DepName() string { return th.entry.Name }
 
 func (th continuousOnCongruenceThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th continuousOnCongruenceThm) At(s Typed[Set[Real]], f, g Typed[Fun[Real, Real]]) Fact {
+func (th continuousOnCongruenceThm) At(s ext.Typed[ext.Set[Real]], f, g ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return At(th.entry, s, f, g)
 }
 
@@ -404,7 +405,7 @@ func (th continuousOnCongruenceThm) Read(instance any) continuousOnCongruenceRea
 	return continuousOnCongruenceReading{fact: Read(th.entry, instance)}
 }
 
-func (th continuousOnCongruenceReading) At(g Typed[Fun[Real, Real]]) Fact {
+func (th continuousOnCongruenceReading) At(g ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return th.fact.At(g)
 }
 
@@ -416,7 +417,7 @@ func (th continuousOnConstThm) DepName() string { return th.entry.Name }
 
 func (th continuousOnConstThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th continuousOnConstThm) At(k Typed[Real], s Typed[Set[Real]]) Fact {
+func (th continuousOnConstThm) At(k ext.Typed[Real], s ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, k, s)
 }
 
@@ -428,7 +429,7 @@ func (th continuousOnDivThm) DepName() string { return th.entry.Name }
 
 func (th continuousOnDivThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th continuousOnDivThm) At(f, g Typed[Fun[Real, Real]], s Typed[Set[Real]]) Fact {
+func (th continuousOnDivThm) At(f, g ext.Typed[ext.Fun[Real, Real]], s ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, f, g, s)
 }
 
@@ -440,7 +441,7 @@ func (th continuousOnDivThm) Read(instance any) continuousOnDivReading {
 	return continuousOnDivReading{fact: Read(th.entry, instance)}
 }
 
-func (th continuousOnDivReading) At(g Typed[Fun[Real, Real]]) Fact {
+func (th continuousOnDivReading) At(g ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return th.fact.At(g)
 }
 
@@ -452,7 +453,7 @@ func (th continuousOnIdThm) DepName() string { return th.entry.Name }
 
 func (th continuousOnIdThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th continuousOnIdThm) At(s Typed[Set[Real]]) Fact {
+func (th continuousOnIdThm) At(s ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, s)
 }
 
@@ -464,7 +465,7 @@ func (th continuousOnIffMapThm) DepName() string { return th.entry.Name }
 
 func (th continuousOnIffMapThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th continuousOnIffMapThm) At(f Typed[Fun[Real, Real]], s Typed[Set[Real]]) Fact {
+func (th continuousOnIffMapThm) At(f ext.Typed[ext.Fun[Real, Real]], s ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, f, s)
 }
 
@@ -476,7 +477,7 @@ func (th continuousOnIffSequentialThm) DepName() string { return th.entry.Name }
 
 func (th continuousOnIffSequentialThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th continuousOnIffSequentialThm) At(f Typed[Fun[Real, Real]], s Typed[Set[Real]]) Fact {
+func (th continuousOnIffSequentialThm) At(f ext.Typed[ext.Fun[Real, Real]], s ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, f, s)
 }
 
@@ -488,7 +489,7 @@ func (th continuousOnInvThm) DepName() string { return th.entry.Name }
 
 func (th continuousOnInvThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th continuousOnInvThm) At(f Typed[Fun[Real, Real]], s Typed[Set[Real]]) Fact {
+func (th continuousOnInvThm) At(f ext.Typed[ext.Fun[Real, Real]], s ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, f, s)
 }
 
@@ -508,7 +509,7 @@ func (th continuousOnMulThm) DepName() string { return th.entry.Name }
 
 func (th continuousOnMulThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th continuousOnMulThm) At(f, g Typed[Fun[Real, Real]], s Typed[Set[Real]]) Fact {
+func (th continuousOnMulThm) At(f, g ext.Typed[ext.Fun[Real, Real]], s ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, f, g, s)
 }
 
@@ -520,7 +521,7 @@ func (th continuousOnMulThm) Read(instance any) continuousOnMulReading {
 	return continuousOnMulReading{fact: Read(th.entry, instance)}
 }
 
-func (th continuousOnMulReading) At(g Typed[Fun[Real, Real]]) Fact {
+func (th continuousOnMulReading) At(g ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return th.fact.At(g)
 }
 
@@ -532,7 +533,7 @@ func (th continuousOnNegThm) DepName() string { return th.entry.Name }
 
 func (th continuousOnNegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th continuousOnNegThm) At(f Typed[Fun[Real, Real]], s Typed[Set[Real]]) Fact {
+func (th continuousOnNegThm) At(f ext.Typed[ext.Fun[Real, Real]], s ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, f, s)
 }
 
@@ -552,7 +553,7 @@ func (th continuousOnSubThm) DepName() string { return th.entry.Name }
 
 func (th continuousOnSubThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th continuousOnSubThm) At(f, g Typed[Fun[Real, Real]], s Typed[Set[Real]]) Fact {
+func (th continuousOnSubThm) At(f, g ext.Typed[ext.Fun[Real, Real]], s ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, f, g, s)
 }
 
@@ -564,7 +565,7 @@ func (th continuousOnSubThm) Read(instance any) continuousOnSubReading {
 	return continuousOnSubReading{fact: Read(th.entry, instance)}
 }
 
-func (th continuousOnSubReading) At(g Typed[Fun[Real, Real]]) Fact {
+func (th continuousOnSubReading) At(g ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return th.fact.At(g)
 }
 
@@ -576,7 +577,7 @@ func (th continuousOnSubsetThm) DepName() string { return th.entry.Name }
 
 func (th continuousOnSubsetThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th continuousOnSubsetThm) At(f Typed[Fun[Real, Real]], s, t Typed[Set[Real]]) Fact {
+func (th continuousOnSubsetThm) At(f ext.Typed[ext.Fun[Real, Real]], s, t ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, f, s, t)
 }
 
@@ -588,7 +589,7 @@ func (th continuousOnSubsetThm) Read(instance any) continuousOnSubsetReading {
 	return continuousOnSubsetReading{fact: Read(th.entry, instance)}
 }
 
-func (th continuousOnSubsetReading) At(t Typed[Set[Real]]) Fact {
+func (th continuousOnSubsetReading) At(t ext.Typed[ext.Set[Real]]) Fact {
 	return th.fact.At(t)
 }
 
@@ -600,8 +601,32 @@ func (th continuousOnUnivIffMapThm) DepName() string { return th.entry.Name }
 
 func (th continuousOnUnivIffMapThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th continuousOnUnivIffMapThm) At(f Typed[Fun[Real, Real]]) Fact {
+func (th continuousOnUnivIffMapThm) At(f ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return At(th.entry, f)
+}
+
+type continuousSignPersistsThm struct{ entry *registry.ProofEntry }
+
+func (th continuousSignPersistsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th continuousSignPersistsThm) DepName() string { return th.entry.Name }
+
+func (th continuousSignPersistsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th continuousSignPersistsThm) At(f ext.Typed[ext.Fun[Real, Real]], l, r, m, t ext.Typed[Real]) Fact {
+	return At(th.entry, f, l, r, m, t)
+}
+
+type continuousSignPersistsReading struct{ fact Fact }
+
+func (th continuousSignPersistsReading) AsFact() Fact { return th.fact }
+
+func (th continuousSignPersistsThm) Read(instance any) continuousSignPersistsReading {
+	return continuousSignPersistsReading{fact: Read(th.entry, instance)}
+}
+
+func (th continuousSignPersistsReading) At(f ext.Typed[ext.Fun[Real, Real]], r, t ext.Typed[Real]) Fact {
+	return th.fact.At(f, r, t)
 }
 
 type extremeValueMaxThm struct{ entry *registry.ProofEntry }
@@ -612,7 +637,7 @@ func (th extremeValueMaxThm) DepName() string { return th.entry.Name }
 
 func (th extremeValueMaxThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th extremeValueMaxThm) At(f Typed[Fun[Real, Real]], a, b Typed[Real]) Fact {
+func (th extremeValueMaxThm) At(f ext.Typed[ext.Fun[Real, Real]], a, b ext.Typed[Real]) Fact {
 	return At(th.entry, f, a, b)
 }
 
@@ -624,7 +649,7 @@ func (th extremeValueMaxThm) Read(instance any) extremeValueMaxReading {
 	return extremeValueMaxReading{fact: Read(th.entry, instance)}
 }
 
-func (th extremeValueMaxReading) At(f Typed[Fun[Real, Real]]) Fact {
+func (th extremeValueMaxReading) At(f ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return th.fact.At(f)
 }
 
@@ -636,7 +661,7 @@ func (th extremeValueMinThm) DepName() string { return th.entry.Name }
 
 func (th extremeValueMinThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th extremeValueMinThm) At(f Typed[Fun[Real, Real]], a, b Typed[Real]) Fact {
+func (th extremeValueMinThm) At(f ext.Typed[ext.Fun[Real, Real]], a, b ext.Typed[Real]) Fact {
 	return At(th.entry, f, a, b)
 }
 
@@ -648,7 +673,7 @@ func (th extremeValueMinThm) Read(instance any) extremeValueMinReading {
 	return extremeValueMinReading{fact: Read(th.entry, instance)}
 }
 
-func (th extremeValueMinReading) At(f Typed[Fun[Real, Real]]) Fact {
+func (th extremeValueMinReading) At(f ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return th.fact.At(f)
 }
 
@@ -660,7 +685,7 @@ func (th intermediateValueThm) DepName() string { return th.entry.Name }
 
 func (th intermediateValueThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th intermediateValueThm) At(f Typed[Fun[Real, Real]], a, b, y Typed[Real]) Fact {
+func (th intermediateValueThm) At(f ext.Typed[ext.Fun[Real, Real]], a, b, y ext.Typed[Real]) Fact {
 	return At(th.entry, f, a, b, y)
 }
 
@@ -672,7 +697,7 @@ func (th intermediateValueThm) Read(instance any) intermediateValueReading {
 	return intermediateValueReading{fact: Read(th.entry, instance)}
 }
 
-func (th intermediateValueReading) At(f Typed[Fun[Real, Real]], y Typed[Real]) Fact {
+func (th intermediateValueReading) At(f ext.Typed[ext.Fun[Real, Real]], y ext.Typed[Real]) Fact {
 	return th.fact.At(f, y)
 }
 
@@ -684,7 +709,7 @@ func (th intermediateValueDecreasingThm) DepName() string { return th.entry.Name
 
 func (th intermediateValueDecreasingThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th intermediateValueDecreasingThm) At(f Typed[Fun[Real, Real]], a, b, y Typed[Real]) Fact {
+func (th intermediateValueDecreasingThm) At(f ext.Typed[ext.Fun[Real, Real]], a, b, y ext.Typed[Real]) Fact {
 	return At(th.entry, f, a, b, y)
 }
 
@@ -696,7 +721,7 @@ func (th intermediateValueDecreasingThm) Read(instance any) intermediateValueDec
 	return intermediateValueDecreasingReading{fact: Read(th.entry, instance)}
 }
 
-func (th intermediateValueDecreasingReading) At(f Typed[Fun[Real, Real]], y Typed[Real]) Fact {
+func (th intermediateValueDecreasingReading) At(f ext.Typed[ext.Fun[Real, Real]], y ext.Typed[Real]) Fact {
 	return th.fact.At(f, y)
 }
 
@@ -708,7 +733,7 @@ func (th monotoneInverseContinuousThm) DepName() string { return th.entry.Name }
 
 func (th monotoneInverseContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th monotoneInverseContinuousThm) At(f, g Typed[Fun[Real, Real]], s Typed[Set[Real]], c, e, d Typed[Real]) Fact {
+func (th monotoneInverseContinuousThm) At(f, g ext.Typed[ext.Fun[Real, Real]], s ext.Typed[ext.Set[Real]], c, e, d ext.Typed[Real]) Fact {
 	return At(th.entry, f, g, s, c, e, d)
 }
 
@@ -720,7 +745,7 @@ func (th monotoneInverseContinuousThm) Read(instance any) monotoneInverseContinu
 	return monotoneInverseContinuousReading{fact: Read(th.entry, instance)}
 }
 
-func (th monotoneInverseContinuousReading) At(g Typed[Fun[Real, Real]], c, e, d Typed[Real]) Fact {
+func (th monotoneInverseContinuousReading) At(g ext.Typed[ext.Fun[Real, Real]], c, e, d ext.Typed[Real]) Fact {
 	return th.fact.At(g, c, e, d)
 }
 
@@ -732,7 +757,7 @@ func (th nonexpansiveUniformlyContinuousThm) DepName() string { return th.entry.
 
 func (th nonexpansiveUniformlyContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th nonexpansiveUniformlyContinuousThm) At(f Typed[Fun[Real, Real]]) Fact {
+func (th nonexpansiveUniformlyContinuousThm) At(f ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return At(th.entry, f)
 }
 
@@ -744,7 +769,7 @@ func (th polynomialFunctionContinuousThm) DepName() string { return th.entry.Nam
 
 func (th polynomialFunctionContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th polynomialFunctionContinuousThm) At(f Typed[Fun[Real, Real]]) Fact {
+func (th polynomialFunctionContinuousThm) At(f ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return At(th.entry, f)
 }
 
@@ -772,7 +797,7 @@ func (th realContinuousAtDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th realContinuousAtDefThm) At(f Typed[Fun[Real, Real]], c Typed[Real]) Fact {
+func (th realContinuousAtDefThm) At(f ext.Typed[ext.Fun[Real, Real]], c ext.Typed[Real]) Fact {
 	return At(th.entry, f, c)
 }
 
@@ -788,7 +813,7 @@ func (th realContinuousOnDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th realContinuousOnDefThm) At(s Typed[Set[Real]], f Typed[Fun[Real, Real]]) Fact {
+func (th realContinuousOnDefThm) At(s ext.Typed[ext.Set[Real]], f ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return At(th.entry, s, f)
 }
 
@@ -804,7 +829,7 @@ func (th realDecreasingOnDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th realDecreasingOnDefThm) At(s Typed[Set[Real]], f Typed[Fun[Real, Real]]) Fact {
+func (th realDecreasingOnDefThm) At(s ext.Typed[ext.Set[Real]], f ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return At(th.entry, s, f)
 }
 
@@ -820,7 +845,7 @@ func (th realIncreasingOnDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th realIncreasingOnDefThm) At(s Typed[Set[Real]], f Typed[Fun[Real, Real]]) Fact {
+func (th realIncreasingOnDefThm) At(s ext.Typed[ext.Set[Real]], f ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return At(th.entry, s, f)
 }
 
@@ -836,7 +861,7 @@ func (th realStrictlyDecreasingOnDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th realStrictlyDecreasingOnDefThm) At(s Typed[Set[Real]], f Typed[Fun[Real, Real]]) Fact {
+func (th realStrictlyDecreasingOnDefThm) At(s ext.Typed[ext.Set[Real]], f ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return At(th.entry, s, f)
 }
 
@@ -852,7 +877,7 @@ func (th realStrictlyIncreasingOnDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th realStrictlyIncreasingOnDefThm) At(s Typed[Set[Real]], f Typed[Fun[Real, Real]]) Fact {
+func (th realStrictlyIncreasingOnDefThm) At(s ext.Typed[ext.Set[Real]], f ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return At(th.entry, s, f)
 }
 
@@ -868,7 +893,7 @@ func (th realUniformlyContinuousOnDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th realUniformlyContinuousOnDefThm) At(s Typed[Set[Real]], f Typed[Fun[Real, Real]]) Fact {
+func (th realUniformlyContinuousOnDefThm) At(s ext.Typed[ext.Set[Real]], f ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return At(th.entry, s, f)
 }
 
@@ -888,7 +913,7 @@ func (th uniformlyContinuousContinuousThm) DepName() string { return th.entry.Na
 
 func (th uniformlyContinuousContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th uniformlyContinuousContinuousThm) At(f Typed[Fun[Real, Real]], s Typed[Set[Real]]) Fact {
+func (th uniformlyContinuousContinuousThm) At(f ext.Typed[ext.Fun[Real, Real]], s ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, f, s)
 }
 
@@ -908,7 +933,7 @@ func (th valuesCompactThm) DepName() string { return th.entry.Name }
 
 func (th valuesCompactThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th valuesCompactThm) At(f Typed[Fun[Real, Real]], a, b Typed[Real]) Fact {
+func (th valuesCompactThm) At(f ext.Typed[ext.Fun[Real, Real]], a, b ext.Typed[Real]) Fact {
 	return At(th.entry, f, a, b)
 }
 
@@ -920,7 +945,7 @@ func (th valuesCompactThm) Read(instance any) valuesCompactReading {
 	return valuesCompactReading{fact: Read(th.entry, instance)}
 }
 
-func (th valuesCompactReading) At(f Typed[Fun[Real, Real]]) Fact {
+func (th valuesCompactReading) At(f ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return th.fact.At(f)
 }
 
@@ -932,7 +957,7 @@ func (th valuesIntervalThm) DepName() string { return th.entry.Name }
 
 func (th valuesIntervalThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th valuesIntervalThm) At(f Typed[Fun[Real, Real]], a, b Typed[Real]) Fact {
+func (th valuesIntervalThm) At(f ext.Typed[ext.Fun[Real, Real]], a, b ext.Typed[Real]) Fact {
 	return At(th.entry, f, a, b)
 }
 
@@ -944,6 +969,6 @@ func (th valuesIntervalThm) Read(instance any) valuesIntervalReading {
 	return valuesIntervalReading{fact: Read(th.entry, instance)}
 }
 
-func (th valuesIntervalReading) At(f Typed[Fun[Real, Real]]) Fact {
+func (th valuesIntervalReading) At(f ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return th.fact.At(f)
 }

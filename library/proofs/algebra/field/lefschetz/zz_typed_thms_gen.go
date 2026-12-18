@@ -7,6 +7,7 @@
 package lefschetz
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/algebraic_closure"
@@ -39,7 +40,7 @@ func (th atomStabilityThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th atomStabilityThm) At[Type0, Type1 TypePhantom](q Typed[IntegerPolynomial]) Fact {
+func (th atomStabilityThm) At[Type0, Type1 TypePhantom](q ext.Typed[IntegerPolynomial]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(q)
 }
 
@@ -63,7 +64,7 @@ func (th largeCharacteristicStabilityThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th largeCharacteristicStabilityThm) At[Type0, Type1 TypePhantom](φ Typed[Formula[IntegerPolynomial]]) Fact {
+func (th largeCharacteristicStabilityThm) At[Type0, Type1 TypePhantom](φ ext.Typed[Formula[IntegerPolynomial]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(φ)
 }
 
@@ -83,7 +84,7 @@ func (th lefschetzPrincipleThm) DepName() string { return th.entry.Name }
 
 func (th lefschetzPrincipleThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lefschetzPrincipleThm) At(φ Typed[Formula[IntegerPolynomial]]) Fact {
+func (th lefschetzPrincipleThm) At(φ ext.Typed[Formula[IntegerPolynomial]]) Fact {
 	return At(th.entry, φ)
 }
 
@@ -103,7 +104,7 @@ func (th primeClosureLocallyFiniteThm) DepName() string { return th.entry.Name }
 
 func (th primeClosureLocallyFiniteThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th primeClosureLocallyFiniteThm) At(p Typed[Nat]) Fact {
+func (th primeClosureLocallyFiniteThm) At(p ext.Typed[Nat]) Fact {
 	return At(th.entry, p)
 }
 
@@ -127,7 +128,7 @@ func (th primeFamilyTransferThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th primeFamilyTransferThm) At[Type0, Type1 TypePhantom](F Typed[FieldOps[Type0]], φ Typed[Formula[IntegerPolynomial]]) Fact {
+func (th primeFamilyTransferThm) At[Type0, Type1 TypePhantom](F ext.Typed[FieldOps[Type0]], φ ext.Typed[Formula[IntegerPolynomial]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(F, φ)
 }
 
@@ -142,7 +143,7 @@ func (th primeFamilyTransferThm) Read[S interface {
 	return primeFamilyTransferReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th primeFamilyTransferReading[Car0]) At(φ Typed[Formula[IntegerPolynomial]]) Fact {
+func (th primeFamilyTransferReading[Car0]) At(φ ext.Typed[Formula[IntegerPolynomial]]) Fact {
 	return th.fact.At(φ)
 }
 
@@ -158,7 +159,7 @@ func (th quantifierFreeStabilityThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th quantifierFreeStabilityThm) At[Type0, Type1 TypePhantom](φ Typed[Formula[IntegerPolynomial]]) Fact {
+func (th quantifierFreeStabilityThm) At[Type0, Type1 TypePhantom](φ ext.Typed[Formula[IntegerPolynomial]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(φ)
 }
 

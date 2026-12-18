@@ -49,6 +49,7 @@ hosting in a type of one's choosing is `free_algebra`'s.
 | `MonomialsMember` | an exponent function is a monomial of `S` exactly when it is nonzero at finitely many variables, all of them in `S` |
 | `MonomialSupport` | a monomial of `S` is nonzero at finitely many variables, all of them in `S` |
 | `MonomialsSubset` | `S ⊆ T` ⇒ the monomials of `S` are monomials of `T` |
+| `ExponentTablesAreMonomials` | `finite(S)` ⇒ every table of exponents in `indexed_functions(S, λx. 0, L)`, which vanishes off `S`, is a monomial of `S` |
 | `MonomialVarValues` | `monomial_var(x)` is 1 at `x` and 0 at every other variable |
 | `MonomialVarIn` | the monomial of a variable `x` of `S` is a monomial of `S` |
 | `MonomialLowerRaise` | `c ≤ m(x)` ⇒ lowering the exponent of `m` at `x` by `c` and raising it again gives `m` back |

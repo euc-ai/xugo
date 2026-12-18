@@ -8,6 +8,7 @@ package independence
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/datatypes/option"
@@ -46,7 +47,7 @@ func (th binaryMixtureExtensionThm) Inst(bindA, bindI TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindI)
 }
 
-func (th binaryMixtureExtensionThm) At[Type0, Type1 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], J Typed[Set[Type1]], F Typed[Fun2[Type1, Set[Type0], Bool]], F_ Typed[Fun2[Option[Type1], Set[Prod[Type0, Bool]], Bool]]) Fact {
+func (th binaryMixtureExtensionThm) At[Type0, Type1 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], J ext.Typed[ext.Set[Type1]], F ext.Typed[ext.Fun2[Type1, ext.Set[Type0], Bool]], F_ ext.Typed[ext.Fun2[Option[Type1], ext.Set[ext.Prod[Type0, Bool]], Bool]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindI[Type1]()).At(Ω, S, μ, J, F, F_)
 }
 
@@ -58,7 +59,7 @@ func (th binaryMixtureExtensionThm) Read(instance any) binaryMixtureExtensionRea
 	return binaryMixtureExtensionReading{fact: Read(th.entry, instance)}
 }
 
-func (th binaryMixtureExtensionReading) At[Type0, Type1 TypePhantom](F_ Typed[Fun2[Option[Type1], Set[Prod[Type0, Bool]], Bool]]) Fact {
+func (th binaryMixtureExtensionReading) At[Type0, Type1 TypePhantom](F_ ext.Typed[ext.Fun2[Option[Type1], ext.Set[ext.Prod[Type0, Bool]], Bool]]) Fact {
 	return th.fact.At(F_)
 }
 
@@ -78,7 +79,7 @@ func (th boolMixtureMeasureDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th boolMixtureMeasureDefThm) At[Type0 TypePhantom](μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], E Typed[Set[Prod[Type0, Bool]]]) Fact {
+func (th boolMixtureMeasureDefThm) At[Type0 TypePhantom](μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], E ext.Typed[ext.Set[ext.Prod[Type0, Bool]]]) Fact {
 	return th.Inst[Type0]().At(μ, E)
 }
 
@@ -98,7 +99,7 @@ func (th boolMixtureSigmaDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th boolMixtureSigmaDefThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]]) Fact {
+func (th boolMixtureSigmaDefThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(Ω, S)
 }
 
@@ -114,7 +115,7 @@ func (th coinBlocksIndependentThm) Inst(bindA, bindC, bindI TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindC, bindI)
 }
 
-func (th coinBlocksIndependentThm) At[Type0, Type1, Type2 TypePhantom](Ω Typed[Set[Type0]], K Typed[Set[Type1]], c Typed[Fun2[Type0, Type1, Bool]], J Typed[Set[Type2]], L Typed[Fun2[Type2, Type1, Bool]]) Fact {
+func (th coinBlocksIndependentThm) At[Type0, Type1, Type2 TypePhantom](Ω ext.Typed[ext.Set[Type0]], K ext.Typed[ext.Set[Type1]], c ext.Typed[ext.Fun2[Type0, Type1, Bool]], J ext.Typed[ext.Set[Type2]], L ext.Typed[ext.Fun2[Type2, Type1, Bool]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindI[Type2]()).At(Ω, K, c, J, L)
 }
 
@@ -126,7 +127,7 @@ func (th coinBlocksIndependentThm) Read(instance any) coinBlocksIndependentReadi
 	return coinBlocksIndependentReading{fact: Read(th.entry, instance)}
 }
 
-func (th coinBlocksIndependentReading) At[Type0, Type1, Type2 TypePhantom](Ω Typed[Set[Type0]], c Typed[Fun2[Type0, Type1, Bool]], J Typed[Set[Type2]], L Typed[Fun2[Type2, Type1, Bool]]) Fact {
+func (th coinBlocksIndependentReading) At[Type0, Type1, Type2 TypePhantom](Ω ext.Typed[ext.Set[Type0]], c ext.Typed[ext.Fun2[Type0, Type1, Bool]], J ext.Typed[ext.Set[Type2]], L ext.Typed[ext.Fun2[Type2, Type1, Bool]]) Fact {
 	return th.fact.At(Ω, c, J, L)
 }
 
@@ -142,7 +143,7 @@ func (th coinBlocksProbabilityThm) Inst(bindA, bindC, bindI TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindC, bindI)
 }
 
-func (th coinBlocksProbabilityThm) At[Type0, Type1, Type2 TypePhantom](Ω Typed[Set[Type0]], K Typed[Set[Type1]], c Typed[Fun2[Type0, Type1, Bool]], J Typed[Set[Type2]], L Typed[Fun2[Type2, Type1, Bool]], T Typed[Fun2[Type2, Set[Type1], Bool]]) Fact {
+func (th coinBlocksProbabilityThm) At[Type0, Type1, Type2 TypePhantom](Ω ext.Typed[ext.Set[Type0]], K ext.Typed[ext.Set[Type1]], c ext.Typed[ext.Fun2[Type0, Type1, Bool]], J ext.Typed[ext.Set[Type2]], L ext.Typed[ext.Fun2[Type2, Type1, Bool]], T ext.Typed[ext.Fun2[Type2, ext.Set[Type1], Bool]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindI[Type2]()).At(Ω, K, c, J, L, T)
 }
 
@@ -154,7 +155,7 @@ func (th coinBlocksProbabilityThm) Read(instance any) coinBlocksProbabilityReadi
 	return coinBlocksProbabilityReading{fact: Read(th.entry, instance)}
 }
 
-func (th coinBlocksProbabilityReading) At[Type0, Type1, Type2 TypePhantom](Ω Typed[Set[Type0]], c Typed[Fun2[Type0, Type1, Bool]], J Typed[Set[Type2]], L Typed[Fun2[Type2, Type1, Bool]], T Typed[Fun2[Type2, Set[Type1], Bool]]) Fact {
+func (th coinBlocksProbabilityReading) At[Type0, Type1, Type2 TypePhantom](Ω ext.Typed[ext.Set[Type0]], c ext.Typed[ext.Fun2[Type0, Type1, Bool]], J ext.Typed[ext.Set[Type2]], L ext.Typed[ext.Fun2[Type2, Type1, Bool]], T ext.Typed[ext.Fun2[Type2, ext.Set[Type1], Bool]]) Fact {
 	return th.fact.At(Ω, c, J, L, T)
 }
 
@@ -170,7 +171,7 @@ func (th eventIndependentGeneratedSigmaThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th eventIndependentGeneratedSigmaThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], E Typed[Set[Type0]], D Typed[Set[Set[Type0]]], V Typed[Set[Type0]]) Fact {
+func (th eventIndependentGeneratedSigmaThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], E ext.Typed[ext.Set[Type0]], D ext.Typed[ext.Set[ext.Set[Type0]]], V ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, E, D, V)
 }
 
@@ -182,7 +183,7 @@ func (th eventIndependentGeneratedSigmaThm) Read(instance any) eventIndependentG
 	return eventIndependentGeneratedSigmaReading{fact: Read(th.entry, instance)}
 }
 
-func (th eventIndependentGeneratedSigmaReading) At[Type0 TypePhantom](E *Member[Set[Type0], on.Any], D Typed[Set[Set[Type0]]], V Typed[Set[Type0]]) proof.PremiseGroup {
+func (th eventIndependentGeneratedSigmaReading) At[Type0 TypePhantom](E *proof.Member[ext.Set[Type0], on.Any], D ext.Typed[ext.Set[ext.Set[Type0]]], V ext.Typed[ext.Set[Type0]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(E, D, V), E)
 }
 
@@ -198,7 +199,7 @@ func (th independentCondExpThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th independentCondExpThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], G, H Typed[Set[Set[Type0]]], X Typed[Fun[Type0, Real]]) Fact {
+func (th independentCondExpThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], G, H ext.Typed[ext.Set[ext.Set[Type0]]], X ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, G, H, X)
 }
 
@@ -210,7 +211,7 @@ func (th independentCondExpThm) Read(instance any) independentCondExpReading {
 	return independentCondExpReading{fact: Read(th.entry, instance)}
 }
 
-func (th independentCondExpReading) At[Type0 TypePhantom](X Typed[Fun[Type0, Real]]) Fact {
+func (th independentCondExpReading) At[Type0 TypePhantom](X ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(X)
 }
 
@@ -226,7 +227,7 @@ func (th independentEventIntegralThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th independentEventIntegralThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], G, H Typed[Set[Set[Type0]]], E Typed[Set[Type0]], X Typed[Fun[Type0, Real]]) Fact {
+func (th independentEventIntegralThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], G, H ext.Typed[ext.Set[ext.Set[Type0]]], E ext.Typed[ext.Set[Type0]], X ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, G, H, E, X)
 }
 
@@ -238,7 +239,7 @@ func (th independentEventIntegralThm) Read(instance any) independentEventIntegra
 	return independentEventIntegralReading{fact: Read(th.entry, instance)}
 }
 
-func (th independentEventIntegralReading) At[Type0 TypePhantom](E *Member[Set[Type0], on.Any], X Typed[Fun[Type0, Real]]) proof.PremiseGroup {
+func (th independentEventIntegralReading) At[Type0 TypePhantom](E *proof.Member[ext.Set[Type0], on.Any], X ext.Typed[ext.Fun[Type0, Real]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(E, X), E)
 }
 
@@ -254,7 +255,7 @@ func (th independentFamilyCondExpThm) Inst(bindA, bindI TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindI)
 }
 
-func (th independentFamilyCondExpThm) At[Type0, Type1 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], J, K Typed[Set[Type1]], X Typed[Fun2[Type1, Type0, Real]], k Typed[Type1], h Typed[Fun[Real, Real]]) Fact {
+func (th independentFamilyCondExpThm) At[Type0, Type1 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], J, K ext.Typed[ext.Set[Type1]], X ext.Typed[ext.Fun2[Type1, Type0, Real]], k ext.Typed[Type1], h ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindI[Type1]()).At(Ω, S, μ, J, K, X, k, h)
 }
 
@@ -266,7 +267,7 @@ func (th independentFamilyCondExpThm) Read(instance any) independentFamilyCondEx
 	return independentFamilyCondExpReading{fact: Read(th.entry, instance)}
 }
 
-func (th independentFamilyCondExpReading) At[Type1 TypePhantom](K Typed[Set[Type1]], k *Member[Type1, on.Any], h Typed[Fun[Real, Real]]) proof.PremiseGroup {
+func (th independentFamilyCondExpReading) At[Type1 TypePhantom](K ext.Typed[ext.Set[Type1]], k *proof.Member[Type1, on.Any], h ext.Typed[ext.Fun[Real, Real]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(K, k, h), k)
 }
 
@@ -286,7 +287,7 @@ func (th independentFamilyDefThm) Inst(bindA, bindI TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindI)
 }
 
-func (th independentFamilyDefThm) At[Type0, Type1 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], J Typed[Set[Type1]], F Typed[Fun2[Type1, Set[Type0], Bool]]) Fact {
+func (th independentFamilyDefThm) At[Type0, Type1 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], J ext.Typed[ext.Set[Type1]], F ext.Typed[ext.Fun2[Type1, ext.Set[Type0], Bool]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindI[Type1]()).At(Ω, S, μ, J, F)
 }
 
@@ -302,7 +303,7 @@ func (th independentFamilyGroupsThm) Inst(bindA, bindI TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindI)
 }
 
-func (th independentFamilyGroupsThm) At[Type0, Type1 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], J, K, L Typed[Set[Type1]], F Typed[Fun2[Type1, Set[Type0], Bool]]) Fact {
+func (th independentFamilyGroupsThm) At[Type0, Type1 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], J, K, L ext.Typed[ext.Set[Type1]], F ext.Typed[ext.Fun2[Type1, ext.Set[Type0], Bool]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindI[Type1]()).At(Ω, S, μ, J, K, L, F)
 }
 
@@ -314,7 +315,7 @@ func (th independentFamilyGroupsThm) Read(instance any) independentFamilyGroupsR
 	return independentFamilyGroupsReading{fact: Read(th.entry, instance)}
 }
 
-func (th independentFamilyGroupsReading) At[Type1 TypePhantom](K, L Typed[Set[Type1]]) Fact {
+func (th independentFamilyGroupsReading) At[Type1 TypePhantom](K, L ext.Typed[ext.Set[Type1]]) Fact {
 	return th.fact.At(K, L)
 }
 
@@ -330,7 +331,7 @@ func (th independentGeneratedSigmaThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th independentGeneratedSigmaThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], C, D Typed[Set[Set[Type0]]]) Fact {
+func (th independentGeneratedSigmaThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], C, D ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, C, D)
 }
 
@@ -342,7 +343,7 @@ func (th independentGeneratedSigmaThm) Read(instance any) independentGeneratedSi
 	return independentGeneratedSigmaReading{fact: Read(th.entry, instance)}
 }
 
-func (th independentGeneratedSigmaReading) At[Type0 TypePhantom](C, D Typed[Set[Set[Type0]]]) Fact {
+func (th independentGeneratedSigmaReading) At[Type0 TypePhantom](C, D ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.fact.At(C, D)
 }
 
@@ -358,7 +359,7 @@ func (th independentNonnegIntegralThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th independentNonnegIntegralThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], G, H Typed[Set[Set[Type0]]], E Typed[Set[Type0]], f Typed[Fun[Type0, ExtendedNonnegReal]]) Fact {
+func (th independentNonnegIntegralThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], G, H ext.Typed[ext.Set[ext.Set[Type0]]], E ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Type0, ExtendedNonnegReal]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, G, H, E, f)
 }
 
@@ -370,7 +371,7 @@ func (th independentNonnegIntegralThm) Read(instance any) independentNonnegInteg
 	return independentNonnegIntegralReading{fact: Read(th.entry, instance)}
 }
 
-func (th independentNonnegIntegralReading) At[Type0 TypePhantom](E *Member[Set[Type0], on.Any], f Typed[Fun[Type0, ExtendedNonnegReal]]) proof.PremiseGroup {
+func (th independentNonnegIntegralReading) At[Type0 TypePhantom](E *proof.Member[ext.Set[Type0], on.Any], f ext.Typed[ext.Fun[Type0, ExtendedNonnegReal]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(E, f), E)
 }
 
@@ -386,7 +387,7 @@ func (th independentProductExpectationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th independentProductExpectationThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], X, Y Typed[Fun[Type0, Real]]) Fact {
+func (th independentProductExpectationThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], X, Y ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, X, Y)
 }
 
@@ -414,7 +415,7 @@ func (th independentSigmaDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th independentSigmaDefThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], G, H Typed[Set[Set[Type0]]]) Fact {
+func (th independentSigmaDefThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], G, H ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, G, H)
 }
 
@@ -430,7 +431,7 @@ func (th independentSigmaSubsetThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th independentSigmaSubsetThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], G, H, H_ Typed[Set[Set[Type0]]]) Fact {
+func (th independentSigmaSubsetThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], G, H, H_ ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, G, H, H_)
 }
 
@@ -442,7 +443,7 @@ func (th independentSigmaSubsetThm) Read(instance any) independentSigmaSubsetRea
 	return independentSigmaSubsetReading{fact: Read(th.entry, instance)}
 }
 
-func (th independentSigmaSubsetReading) At[Type0 TypePhantom](H_ Typed[Set[Set[Type0]]]) Fact {
+func (th independentSigmaSubsetReading) At[Type0 TypePhantom](H_ ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.fact.At(H_)
 }
 
@@ -458,7 +459,7 @@ func (th independentSigmaSymmetricThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th independentSigmaSymmetricThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], G, H Typed[Set[Set[Type0]]]) Fact {
+func (th independentSigmaSymmetricThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], G, H ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, G, H)
 }
 
@@ -482,7 +483,7 @@ func (th independentVariableFamilyComposeThm) Inst(bindA, bindI TypeBinding) Fac
 	return Inst(th.entry, bindA, bindI)
 }
 
-func (th independentVariableFamilyComposeThm) At[Type0, Type1 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], J, K Typed[Set[Type1]], X Typed[Fun2[Type1, Type0, Real]], h Typed[Fun2[Type1, Real, Real]]) Fact {
+func (th independentVariableFamilyComposeThm) At[Type0, Type1 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], J, K ext.Typed[ext.Set[Type1]], X ext.Typed[ext.Fun2[Type1, Type0, Real]], h ext.Typed[ext.Fun2[Type1, Real, Real]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindI[Type1]()).At(Ω, S, μ, J, K, X, h)
 }
 
@@ -494,7 +495,7 @@ func (th independentVariableFamilyComposeThm) Read(instance any) independentVari
 	return independentVariableFamilyComposeReading{fact: Read(th.entry, instance)}
 }
 
-func (th independentVariableFamilyComposeReading) At[Type1 TypePhantom](K Typed[Set[Type1]], h Typed[Fun2[Type1, Real, Real]]) Fact {
+func (th independentVariableFamilyComposeReading) At[Type1 TypePhantom](K ext.Typed[ext.Set[Type1]], h ext.Typed[ext.Fun2[Type1, Real, Real]]) Fact {
 	return th.fact.At(K, h)
 }
 
@@ -514,7 +515,7 @@ func (th independentVariableFamilyDefThm) Inst(bindA, bindI TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindI)
 }
 
-func (th independentVariableFamilyDefThm) At[Type0, Type1 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], J Typed[Set[Type1]], X Typed[Fun2[Type1, Type0, Real]]) Fact {
+func (th independentVariableFamilyDefThm) At[Type0, Type1 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], J ext.Typed[ext.Set[Type1]], X ext.Typed[ext.Fun2[Type1, Type0, Real]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindI[Type1]()).At(Ω, S, μ, J, X)
 }
 
@@ -530,7 +531,7 @@ func (th independentVariableFamilyMeasurableThm) Inst(bindA, bindI TypeBinding) 
 	return Inst(th.entry, bindA, bindI)
 }
 
-func (th independentVariableFamilyMeasurableThm) At[Type0, Type1 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], J Typed[Set[Type1]], X Typed[Fun2[Type1, Type0, Real]]) Fact {
+func (th independentVariableFamilyMeasurableThm) At[Type0, Type1 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], J ext.Typed[ext.Set[Type1]], X ext.Typed[ext.Fun2[Type1, Type0, Real]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindI[Type1]()).At(Ω, S, μ, J, X)
 }
 
@@ -558,6 +559,6 @@ func (th independentVariablesDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th independentVariablesDefThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], X, Y Typed[Fun[Type0, Real]]) Fact {
+func (th independentVariablesDefThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], X, Y ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, X, Y)
 }

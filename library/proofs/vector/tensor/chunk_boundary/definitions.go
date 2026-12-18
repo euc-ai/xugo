@@ -354,7 +354,7 @@ var TensorAffordableDef = tensorAffordableDefThm{family.Define(registry.DefEntry
 
 var HeightComparisonDef = heightComparisonDefThm{family.Define(registry.DefEntry{
 	Name: "HeightComparisonDef",
-	Key:  "prop_ca3096f149e504c2",
+	Key:  "prop_8a45cbc27340da82",
 	Deps: []registry.EntryLike{
 		TensorAffordableDef,
 	},
@@ -369,7 +369,7 @@ var HeightComparisonDef = heightComparisonDefThm{family.Define(registry.DefEntry
 			"    ∀V:set(set(complex)). " +
 			"    ∀a:(set(complex) → real). " +
 			"    ∀d:real. " +
-			"        S ⊆ {x:num → real | vec⟨2⟩(real_of_num(0), x)} ∧ " +
+			"        S ⊆ vec_plane ∧ " +
 			"        S ≠ ∅ ∧ " +
 			"        site_tensor_on(field_ring(K), S, T) ∧ " +
 			"        site_nonzero(field_ring(K), T) ∧ " +

@@ -8,6 +8,7 @@ package vec_null
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -21,7 +22,7 @@ func (th boundedPowerImageNullThm) DepName() string { return th.entry.Name }
 
 func (th boundedPowerImageNullThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th boundedPowerImageNullThm) At(n, m, q Typed[Nat], S Typed[Set[Fun[Nat, Real]]], f Typed[Fun2[Fun[Nat, Real], Nat, Real]], B, C Typed[Real]) Fact {
+func (th boundedPowerImageNullThm) At(n, m, q ext.Typed[Nat], S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], f ext.Typed[ext.Fun2[ext.Fun[Nat, Real], Nat, Real]], B, C ext.Typed[Real]) Fact {
 	return At(th.entry, n, m, q, S, f, B, C)
 }
 
@@ -33,7 +34,7 @@ func (th compactNullSlicesThm) DepName() string { return th.entry.Name }
 
 func (th compactNullSlicesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th compactNullSlicesThm) At(n Typed[Nat], K Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th compactNullSlicesThm) At(n ext.Typed[Nat], K ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, n, K)
 }
 
@@ -45,7 +46,7 @@ func (th locallyLipschitzPreservesNullThm) DepName() string { return th.entry.Na
 
 func (th locallyLipschitzPreservesNullThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th locallyLipschitzPreservesNullThm) At(n Typed[Nat], U, S Typed[Set[Fun[Nat, Real]]], f Typed[Fun2[Fun[Nat, Real], Nat, Real]]) Fact {
+func (th locallyLipschitzPreservesNullThm) At(n ext.Typed[Nat], U, S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], f ext.Typed[ext.Fun2[ext.Fun[Nat, Real], Nat, Real]]) Fact {
 	return At(th.entry, n, U, S, f)
 }
 
@@ -57,7 +58,7 @@ func (th locallyLipschitzPreservesNullThm) Read(instance any) locallyLipschitzPr
 	return locallyLipschitzPreservesNullReading{fact: Read(th.entry, instance)}
 }
 
-func (th locallyLipschitzPreservesNullReading) At(n Typed[Nat], f Typed[Fun2[Fun[Nat, Real], Nat, Real]]) Fact {
+func (th locallyLipschitzPreservesNullReading) At(n ext.Typed[Nat], f ext.Typed[ext.Fun2[ext.Fun[Nat, Real], Nat, Real]]) Fact {
 	return th.fact.At(n, f)
 }
 
@@ -69,7 +70,7 @@ func (th lowerDimensionalImageNullThm) DepName() string { return th.entry.Name }
 
 func (th lowerDimensionalImageNullThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lowerDimensionalImageNullThm) At(a, b Typed[Nat], U Typed[Set[Fun[Nat, Real]]], f Typed[Fun2[Fun[Nat, Real], Nat, Real]]) Fact {
+func (th lowerDimensionalImageNullThm) At(a, b ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], f ext.Typed[ext.Fun2[ext.Fun[Nat, Real], Nat, Real]]) Fact {
 	return At(th.entry, a, b, U, f)
 }
 
@@ -81,7 +82,7 @@ func (th lowerDimensionalImageNullThm) Read(instance any) lowerDimensionalImageN
 	return lowerDimensionalImageNullReading{fact: Read(th.entry, instance)}
 }
 
-func (th lowerDimensionalImageNullReading) At(U Typed[Set[Fun[Nat, Real]]], f Typed[Fun2[Fun[Nat, Real], Nat, Real]]) Fact {
+func (th lowerDimensionalImageNullReading) At(U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], f ext.Typed[ext.Fun2[ext.Fun[Nat, Real], Nat, Real]]) Fact {
 	return th.fact.At(U, f)
 }
 
@@ -93,7 +94,7 @@ func (th nullCoordinateSubspaceThm) DepName() string { return th.entry.Name }
 
 func (th nullCoordinateSubspaceThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th nullCoordinateSubspaceThm) At(a, b Typed[Nat]) Fact {
+func (th nullCoordinateSubspaceThm) At(a, b ext.Typed[Nat]) Fact {
 	return At(th.entry, a, b)
 }
 
@@ -113,7 +114,7 @@ func (th nullCountableUnionThm) DepName() string { return th.entry.Name }
 
 func (th nullCountableUnionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th nullCountableUnionThm) At(n Typed[Nat], C Typed[Set[Set[Fun[Nat, Real]]]]) Fact {
+func (th nullCountableUnionThm) At(n ext.Typed[Nat], C ext.Typed[ext.Set[ext.Set[ext.Fun[Nat, Real]]]]) Fact {
 	return At(th.entry, n, C)
 }
 
@@ -125,7 +126,7 @@ func (th nullCountableUnionThm) Read(instance any) nullCountableUnionReading {
 	return nullCountableUnionReading{fact: Read(th.entry, instance)}
 }
 
-func (th nullCountableUnionReading) At(n Typed[Nat]) Fact {
+func (th nullCountableUnionReading) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -137,7 +138,7 @@ func (th nullEmptyThm) DepName() string { return th.entry.Name }
 
 func (th nullEmptyThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th nullEmptyThm) At(n Typed[Nat]) Fact {
+func (th nullEmptyThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -153,7 +154,7 @@ func (th nullSetDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th nullSetDefThm) At(n Typed[Nat], S Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th nullSetDefThm) At(n ext.Typed[Nat], S ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, n, S)
 }
 
@@ -165,7 +166,7 @@ func (th nullSetFiniteCubesThm) DepName() string { return th.entry.Name }
 
 func (th nullSetFiniteCubesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th nullSetFiniteCubesThm) At(n Typed[Nat], S Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th nullSetFiniteCubesThm) At(n ext.Typed[Nat], S ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, n, S)
 }
 
@@ -177,7 +178,7 @@ func (th nullSetPositiveDimensionThm) DepName() string { return th.entry.Name }
 
 func (th nullSetPositiveDimensionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th nullSetPositiveDimensionThm) At(n Typed[Nat], S Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th nullSetPositiveDimensionThm) At(n ext.Typed[Nat], S ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, n, S)
 }
 
@@ -189,7 +190,7 @@ func (th nullSubsetThm) DepName() string { return th.entry.Name }
 
 func (th nullSubsetThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th nullSubsetThm) At(n Typed[Nat], S, T Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th nullSubsetThm) At(n ext.Typed[Nat], S, T ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, n, S, T)
 }
 
@@ -201,7 +202,7 @@ func (th nullSubsetThm) Read(instance any) nullSubsetReading {
 	return nullSubsetReading{fact: Read(th.entry, instance)}
 }
 
-func (th nullSubsetReading) At(n Typed[Nat]) Fact {
+func (th nullSubsetReading) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -213,7 +214,7 @@ func (th nullSwapCoordinatesThm) DepName() string { return th.entry.Name }
 
 func (th nullSwapCoordinatesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th nullSwapCoordinatesThm) At(n, i, j Typed[Nat], S Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th nullSwapCoordinatesThm) At(n, i, j ext.Typed[Nat], S ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, n, i, j, S)
 }
 
@@ -225,7 +226,7 @@ func (th nullSwapCoordinatesThm) Read(instance any) nullSwapCoordinatesReading {
 	return nullSwapCoordinatesReading{fact: Read(th.entry, instance)}
 }
 
-func (th nullSwapCoordinatesReading) At(j Typed[Nat], S Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th nullSwapCoordinatesReading) At(j ext.Typed[Nat], S ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return th.fact.At(j, S)
 }
 
@@ -237,7 +238,7 @@ func (th nullUnionThm) DepName() string { return th.entry.Name }
 
 func (th nullUnionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th nullUnionThm) At(n Typed[Nat], S, T Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th nullUnionThm) At(n ext.Typed[Nat], S, T ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, n, S, T)
 }
 
@@ -249,7 +250,7 @@ func (th nullUnionThm) Read(instance any) nullUnionReading {
 	return nullUnionReading{fact: Read(th.entry, instance)}
 }
 
-func (th nullUnionReading) At(T Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th nullUnionReading) At(T ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return th.fact.At(T)
 }
 
@@ -261,7 +262,7 @@ func (th nullZeroDimensionThm) DepName() string { return th.entry.Name }
 
 func (th nullZeroDimensionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th nullZeroDimensionThm) At(S Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th nullZeroDimensionThm) At(S ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, S)
 }
 
@@ -273,7 +274,7 @@ func (th openNonemptyNotNullThm) DepName() string { return th.entry.Name }
 
 func (th openNonemptyNotNullThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th openNonemptyNotNullThm) At(n Typed[Nat], U Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th openNonemptyNotNullThm) At(n ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, n, U)
 }
 
@@ -285,6 +286,6 @@ func (th paddedCubeSeriesSumThm) DepName() string { return th.entry.Name }
 
 func (th paddedCubeSeriesSumThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th paddedCubeSeriesSumThm) At(m, N Typed[Nat], R Typed[Real]) Fact {
+func (th paddedCubeSeriesSumThm) At(m, N ext.Typed[Nat], R ext.Typed[Real]) Fact {
 	return At(th.entry, m, N, R)
 }

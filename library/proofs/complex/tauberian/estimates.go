@@ -637,7 +637,10 @@ var RightArcBound = rightArcBoundThm{family.Add(registry.ProofEntry{
 			"∀z:complex. |z| = R ∧ &0 < re(z) ⇒ dirichlet_sums(a, z + w, F(z + w))",
 			"∀z:complex. |z| = R ∧ &0 ≤ re(z) ⇒ complex_continuous_at(F, z + w)",
 		},
-		Conclusion: "|«arcInt»(«weightedKernel»(λz:complex. F(z + w) - «partial»(a, N, z + w), R, N), R, -(pi / &2), pi / &2)| ≤ " +
+		Conclusion: "|«arcInt»(«weightedKernel»(λz:complex. F(z + w) - «partial»(a, N, z + w), R, N), " +
+			"        R, " +
+			"        -(pi / &2), " +
+			"        pi / &2)| ≤ " +
 			"&2 * pi * B / R",
 	},
 		func(
@@ -753,7 +756,10 @@ var RightArcBound = rightArcBoundThm{family.Add(registry.ProofEntry{
 				ByArith(real_trigonometry.PiBounds))
 			estimate := arg.Have(
 				"the weighted kernel estimate on the arc at K = B",
-				"|«arcInt»(«weightedKernel»(λz:complex. F(z + w) - «partial»(a, N, z + w), R, N), R, -(pi / &2), pi / &2)| ≤ "+
+				"|«arcInt»(«weightedKernel»(λz:complex. F(z + w) - «partial»(a, N, z + w), R, N), "+
+					"        R, "+
+					"        -(pi / &2), "+
+					"        pi / &2)| ≤ "+
 					"&2 * B * (pi / &2 - -(pi / &2)) / R",
 				By(
 					positiveR,
@@ -787,7 +793,10 @@ var LeftArcBound = leftArcBoundThm{family.Add(registry.ProofEntry{
 			"&0 < R",
 			"0 < N",
 		},
-		Conclusion: "|«arcInt»(«weightedKernel»(λz:complex. «partial»(a, N, z + w), R, N), R, pi / &2, &3 * pi / &2)| ≤ " +
+		Conclusion: "|«arcInt»(«weightedKernel»(λz:complex. «partial»(a, N, z + w), R, N), " +
+			"        R, " +
+			"        pi / &2, " +
+			"        &3 * pi / &2)| ≤ " +
 			"&2 * pi * B * (&1 / &N + &1 / R)",
 	},
 		func(
@@ -953,7 +962,10 @@ var LeftArcBound = leftArcBoundThm{family.Add(registry.ProofEntry{
 				ByArith(nonnegative, positiveR, basePos, real_order_field.DivPos.At(R, base)))
 			estimate := arg.Have(
 				"the weighted kernel estimate on the arc at K = B(R/N + 1)",
-				"|«arcInt»(«weightedKernel»(λz:complex. «partial»(a, N, z + w), R, N), R, pi / &2, &3 * pi / &2)| ≤ "+
+				"|«arcInt»(«weightedKernel»(λz:complex. «partial»(a, N, z + w), R, N), "+
+					"        R, "+
+					"        pi / &2, "+
+					"        &3 * pi / &2)| ≤ "+
 					"&2 * (B * (R / &N + &1)) * (&3 * pi / &2 - pi / &2) / R",
 				By(positiveR, factor, positiveN, ordered, arc, WeightedKernelArcBound.At(head, R, K, α, β, N)))
 			arg.Show(
@@ -1077,7 +1089,9 @@ var LeftSidesBound = leftSidesBoundThm{family.Add(registry.ProofEntry{
 					Hypotheses: []string{
 						"|y| = R",
 					},
-					Conclusion: "|«segInt»(λz:complex. G(z) * complex_cpow(&N, z), complex_i * &y, -&δ + complex_i * &y)| ≤ " +
+					Conclusion: "|«segInt»(λz:complex. G(z) * complex_cpow(&N, z), " +
+						"        complex_i * &y, " +
+						"        -&δ + complex_i * &y)| ≤ " +
 						"M / log(&N) ∧ " +
 						"|«segInt»(λz:complex. G(z) * complex_cpow(&N, z), -&δ + complex_i * &y, complex_i * &y)| ≤ " +
 						"M / log(&N)",
@@ -1114,8 +1128,8 @@ var LeftSidesBound = leftSidesBoundThm{family.Add(registry.ProofEntry{
 							Conclusion: "complex_continuous_at(λz:complex. G(z) * complex_cpow(&N, z), " +
 								"    segment_path(complex_i * &y, -&δ + complex_i * &y, t)) ∧ " +
 								"|(λz:complex. G(z) * complex_cpow(&N, z))( " +
-								"    segment_path(complex_i * &y, -&δ + complex_i * &y, t)) * " +
-								"(-&δ + complex_i * &y - complex_i * &y)| ≤ " +
+								"        segment_path(complex_i * &y, -&δ + complex_i * &y, t)) * " +
+								"    (-&δ + complex_i * &y - complex_i * &y)| ≤ " +
 								"M * δ * real_rpow(&N, -δ * t)",
 						},
 						Derive(func(c *Argument) {
@@ -1170,8 +1184,8 @@ var LeftSidesBound = leftSidesBoundThm{family.Add(registry.ProofEntry{
 								"t ≤ &1",
 							},
 							Conclusion: "|(λz:complex. G(z) * complex_cpow(&N, z))( " +
-								"    segment_path(complex_i * &y, -&δ + complex_i * &y, t)) * " +
-								"(-&δ + complex_i * &y - complex_i * &y)| ≤ " +
+								"        segment_path(complex_i * &y, -&δ + complex_i * &y, t)) * " +
+								"    (-&δ + complex_i * &y - complex_i * &y)| ≤ " +
 								"M * δ * real_rpow(&N, -δ * t)",
 						},
 						b.ForEach(func(t *Expr[Real]) Action { return By(pointwise.At(t)) }))
@@ -1227,7 +1241,7 @@ var LeftSidesBound = leftSidesBoundThm{family.Add(registry.ProofEntry{
 					Conclusion: "complex_continuous_at(λz:complex. G(z) * complex_cpow(&N, z), " +
 						"    segment_path(-&δ + complex_i * &R, -&δ - complex_i * &R, t)) ∧ " +
 						"|G(segment_path(-&δ + complex_i * &R, -&δ - complex_i * &R, t)) * " +
-						"complex_cpow(&N, segment_path(-&δ + complex_i * &R, -&δ - complex_i * &R, t))| ≤ " +
+						"    complex_cpow(&N, segment_path(-&δ + complex_i * &R, -&δ - complex_i * &R, t))| ≤ " +
 						"M * real_rpow(&N, -δ)",
 				},
 				Derive(func(b *Argument) {
@@ -1276,7 +1290,9 @@ var LeftSidesBound = leftSidesBoundThm{family.Add(registry.ProofEntry{
 						arg.TermAs[Fun[Real, Real]]("λt:real. &2 * R"), zero, one, arg.TermAs[Real]("&2 * R"))))
 			vertical := arg.Have(
 				"the vertical contribution is at most its length times the fixed power bound",
-				"|«segInt»(λz:complex. G(z) * complex_cpow(&N, z), -&δ + complex_i * &R, -&δ - complex_i * &R)| ≤ "+
+				"|«segInt»(λz:complex. G(z) * complex_cpow(&N, z), "+
+					"        -&δ + complex_i * &R, "+
+					"        -&δ - complex_i * &R)| ≤ "+
 					"&2 * R * M * real_rpow(&N, -δ)",
 				ByArith(
 					verticalPoints,

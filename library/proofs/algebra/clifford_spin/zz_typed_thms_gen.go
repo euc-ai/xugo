@@ -8,6 +8,7 @@ package clifford_spin
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
@@ -26,7 +27,7 @@ func (th actionDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th actionDefThm) At(n Typed[Nat], a Typed[Fun[Nat, Real]], i, j Typed[Nat]) Fact {
+func (th actionDefThm) At(n ext.Typed[Nat], a ext.Typed[ext.Fun[Nat, Real]], i, j ext.Typed[Nat]) Fact {
 	return At(th.entry, n, a, i, j)
 }
 
@@ -38,7 +39,7 @@ func (th cliffordAssociativeThm) DepName() string { return th.entry.Name }
 
 func (th cliffordAssociativeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cliffordAssociativeThm) At(n Typed[Nat], a, b, c Typed[Fun[Nat, Real]]) Fact {
+func (th cliffordAssociativeThm) At(n ext.Typed[Nat], a, b, c ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, n, a, b, c)
 }
 
@@ -50,7 +51,7 @@ func (th cliffordRelationThm) DepName() string { return th.entry.Name }
 
 func (th cliffordRelationThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cliffordRelationThm) At(n Typed[Nat], u, v Typed[Fun[Nat, Real]], a Typed[Nat]) Fact {
+func (th cliffordRelationThm) At(n ext.Typed[Nat], u, v ext.Typed[ext.Fun[Nat, Real]], a ext.Typed[Nat]) Fact {
 	return At(th.entry, n, u, v, a)
 }
 
@@ -62,7 +63,7 @@ func (th cliffordSignCocycleThm) DepName() string { return th.entry.Name }
 
 func (th cliffordSignCocycleThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cliffordSignCocycleThm) At(X, Y, Z Typed[Set[Nat]]) Fact {
+func (th cliffordSignCocycleThm) At(X, Y, Z ext.Typed[ext.Set[Nat]]) Fact {
 	return At(th.entry, X, Y, Z)
 }
 
@@ -74,7 +75,7 @@ func (th cliffordSignCocycleThm) Read(instance any) cliffordSignCocycleReading {
 	return cliffordSignCocycleReading{fact: Read(th.entry, instance)}
 }
 
-func (th cliffordSignCocycleReading) At(Y, Z Typed[Set[Nat]]) Fact {
+func (th cliffordSignCocycleReading) At(Y, Z ext.Typed[ext.Set[Nat]]) Fact {
 	return th.fact.At(Y, Z)
 }
 
@@ -90,7 +91,7 @@ func (th conjugateDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th conjugateDefThm) At(n Typed[Nat], u Typed[Fun[Nat, Real]], a Typed[Nat]) Fact {
+func (th conjugateDefThm) At(n ext.Typed[Nat], u ext.Typed[ext.Fun[Nat, Real]], a ext.Typed[Nat]) Fact {
 	return At(th.entry, n, u, a)
 }
 
@@ -106,7 +107,7 @@ func (th generatorDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th generatorDefThm) At(m, l, a, b Typed[Nat]) Fact {
+func (th generatorDefThm) At(m, l, a, b ext.Typed[Nat]) Fact {
 	return At(th.entry, m, l, a, b)
 }
 
@@ -122,7 +123,7 @@ func (th productDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th productDefThm) At(n Typed[Nat], u, v Typed[Fun[Nat, Real]], k Typed[Nat]) Fact {
+func (th productDefThm) At(n ext.Typed[Nat], u, v ext.Typed[ext.Fun[Nat, Real]], k ext.Typed[Nat]) Fact {
 	return At(th.entry, n, u, v, k)
 }
 
@@ -138,7 +139,7 @@ func (th representationDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th representationDefThm) At(m Typed[Nat], a Typed[Fun[Nat, Real]], i, j Typed[Nat]) Fact {
+func (th representationDefThm) At(m ext.Typed[Nat], a ext.Typed[ext.Fun[Nat, Real]], i, j ext.Typed[Nat]) Fact {
 	return At(th.entry, m, a, i, j)
 }
 
@@ -150,7 +151,7 @@ func (th representationProductThm) DepName() string { return th.entry.Name }
 
 func (th representationProductThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th representationProductThm) At(m Typed[Nat], a, b Typed[Fun[Nat, Real]]) Fact {
+func (th representationProductThm) At(m ext.Typed[Nat], a, b ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, m, a, b)
 }
 
@@ -162,7 +163,7 @@ func (th spinCoverThm) DepName() string { return th.entry.Name }
 
 func (th spinCoverThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th spinCoverThm) At(n Typed[Nat], O Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th spinCoverThm) At(n ext.Typed[Nat], O ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return At(th.entry, n, O)
 }
 
@@ -178,7 +179,7 @@ func (th spinElementDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th spinElementDefThm) At(n Typed[Nat], a Typed[Fun[Nat, Real]]) Fact {
+func (th spinElementDefThm) At(n ext.Typed[Nat], a ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, n, a)
 }
 
@@ -194,7 +195,7 @@ func (th spinGroupThm) InstanceOf(proof.AnyStructure, on.Any) {}
 
 func (th spinGroupThm) InstanceOf2(proof.AnyStructure, on.Any, on.Any) {}
 
-func (th spinGroupThm) At(n Typed[Nat]) Fact {
+func (th spinGroupThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -210,7 +211,7 @@ func (th spinGroupDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th spinGroupDefThm) At(n Typed[Nat]) Fact {
+func (th spinGroupDefThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -222,7 +223,7 @@ func (th spinOrthogonalThm) DepName() string { return th.entry.Name }
 
 func (th spinOrthogonalThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th spinOrthogonalThm) At(n Typed[Nat], a Typed[Fun[Nat, Real]]) Fact {
+func (th spinOrthogonalThm) At(n ext.Typed[Nat], a ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, n, a)
 }
 
@@ -242,7 +243,7 @@ func (th spinRepresentationUnitaryThm) DepName() string { return th.entry.Name }
 
 func (th spinRepresentationUnitaryThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th spinRepresentationUnitaryThm) At(m Typed[Nat], a Typed[Fun[Nat, Real]], i, j Typed[Nat]) Fact {
+func (th spinRepresentationUnitaryThm) At(m ext.Typed[Nat], a ext.Typed[ext.Fun[Nat, Real]], i, j ext.Typed[Nat]) Fact {
 	return At(th.entry, m, a, i, j)
 }
 
@@ -258,7 +259,7 @@ func (th vectorDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th vectorDefThm) At(n Typed[Nat], v Typed[Fun[Nat, Real]], a Typed[Nat]) Fact {
+func (th vectorDefThm) At(n ext.Typed[Nat], v ext.Typed[ext.Fun[Nat, Real]], a ext.Typed[Nat]) Fact {
 	return At(th.entry, n, v, a)
 }
 

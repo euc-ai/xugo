@@ -8,6 +8,7 @@ package prime_tauberian
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -21,7 +22,7 @@ func (th centeredBlocksThm) DepName() string { return th.entry.Name }
 
 func (th centeredBlocksThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th centeredBlocksThm) At(a Typed[Fun[Nat, Real]], B, r Typed[Real]) Fact {
+func (th centeredBlocksThm) At(a ext.Typed[ext.Fun[Nat, Real]], B, r ext.Typed[Real]) Fact {
 	return At(th.entry, a, B, r)
 }
 
@@ -33,7 +34,7 @@ func (th primeTauberianThm) DepName() string { return th.entry.Name }
 
 func (th primeTauberianThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th primeTauberianThm) At(a Typed[Fun[Nat, Real]], B, r, ε Typed[Real]) Fact {
+func (th primeTauberianThm) At(a ext.Typed[ext.Fun[Nat, Real]], B, r, ε ext.Typed[Real]) Fact {
 	return At(th.entry, a, B, r, ε)
 }
 
@@ -49,7 +50,7 @@ func (th tauberianCenterDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th tauberianCenterDefThm) At(a Typed[Fun[Nat, Real]], r Typed[Real], n Typed[Nat]) Fact {
+func (th tauberianCenterDefThm) At(a ext.Typed[ext.Fun[Nat, Real]], r ext.Typed[Real], n ext.Typed[Nat]) Fact {
 	return At(th.entry, a, r, n)
 }
 
@@ -65,7 +66,7 @@ func (th tauberianExtensionDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th tauberianExtensionDefThm) At(b Typed[Fun[Nat, Real]], r Typed[Real]) Fact {
+func (th tauberianExtensionDefThm) At(b ext.Typed[ext.Fun[Nat, Real]], r ext.Typed[Real]) Fact {
 	return At(th.entry, b, r)
 }
 
@@ -81,7 +82,7 @@ func (th tauberianSumDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th tauberianSumDefThm) At(a Typed[Fun[Nat, Real]], x Typed[Real]) Fact {
+func (th tauberianSumDefThm) At(a ext.Typed[ext.Fun[Nat, Real]], x ext.Typed[Real]) Fact {
 	return At(th.entry, a, x)
 }
 
@@ -93,6 +94,6 @@ func (th weightedSeriesThm) DepName() string { return th.entry.Name }
 
 func (th weightedSeriesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th weightedSeriesThm) At(a Typed[Fun[Nat, Real]], B, r Typed[Real]) Fact {
+func (th weightedSeriesThm) At(a ext.Typed[ext.Fun[Nat, Real]], B, r ext.Typed[Real]) Fact {
 	return At(th.entry, a, B, r)
 }

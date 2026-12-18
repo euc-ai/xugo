@@ -8,6 +8,7 @@ package quadratic_residue
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -33,7 +34,7 @@ func (th eulerCriterionThm) DepName() string { return th.entry.Name }
 
 func (th eulerCriterionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th eulerCriterionThm) At(p Typed[Nat], a Typed[Int]) Fact {
+func (th eulerCriterionThm) At(p ext.Typed[Nat], a ext.Typed[Int]) Fact {
 	return At(th.entry, p, a)
 }
 
@@ -45,7 +46,7 @@ func (th eulerCriterionThm) Read(instance any) eulerCriterionReading {
 	return eulerCriterionReading{fact: Read(th.entry, instance)}
 }
 
-func (th eulerCriterionReading) At(a Typed[Int]) Fact {
+func (th eulerCriterionReading) At(a ext.Typed[Int]) Fact {
 	return th.fact.At(a)
 }
 
@@ -57,7 +58,7 @@ func (th gaussLemmaThm) DepName() string { return th.entry.Name }
 
 func (th gaussLemmaThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th gaussLemmaThm) At(p, a Typed[Nat]) Fact {
+func (th gaussLemmaThm) At(p, a ext.Typed[Nat]) Fact {
 	return At(th.entry, p, a)
 }
 
@@ -69,7 +70,7 @@ func (th gaussLemmaThm) Read(instance any) gaussLemmaReading {
 	return gaussLemmaReading{fact: Read(th.entry, instance)}
 }
 
-func (th gaussLemmaReading) At(a Typed[Nat]) Fact {
+func (th gaussLemmaReading) At(a ext.Typed[Nat]) Fact {
 	return th.fact.At(a)
 }
 
@@ -81,7 +82,7 @@ func (th leastResiduesPermuteThm) DepName() string { return th.entry.Name }
 
 func (th leastResiduesPermuteThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th leastResiduesPermuteThm) At(p, a Typed[Nat]) Fact {
+func (th leastResiduesPermuteThm) At(p, a ext.Typed[Nat]) Fact {
 	return At(th.entry, p, a)
 }
 
@@ -93,7 +94,7 @@ func (th leastResiduesPermuteThm) Read(instance any) leastResiduesPermuteReading
 	return leastResiduesPermuteReading{fact: Read(th.entry, instance)}
 }
 
-func (th leastResiduesPermuteReading) At(a Typed[Nat]) Fact {
+func (th leastResiduesPermuteReading) At(a ext.Typed[Nat]) Fact {
 	return th.fact.At(a)
 }
 
@@ -105,7 +106,7 @@ func (th legendreCongruentThm) DepName() string { return th.entry.Name }
 
 func (th legendreCongruentThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th legendreCongruentThm) At(a, b Typed[Int], p Typed[Nat]) Fact {
+func (th legendreCongruentThm) At(a, b ext.Typed[Int], p ext.Typed[Nat]) Fact {
 	return At(th.entry, a, b, p)
 }
 
@@ -121,7 +122,7 @@ func (th legendreInFieldThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th legendreInFieldThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], p Typed[Nat], a Typed[Int]) Fact {
+func (th legendreInFieldThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], p ext.Typed[Nat], a ext.Typed[Int]) Fact {
 	return th.Inst[Type0]().At(F, p, a)
 }
 
@@ -136,7 +137,7 @@ func (th legendreInFieldThm) Read[S interface {
 	return legendreInFieldReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th legendreInFieldReading[Car0]) At(p Typed[Nat], a Typed[Int]) Fact {
+func (th legendreInFieldReading[Car0]) At(p ext.Typed[Nat], a ext.Typed[Int]) Fact {
 	return th.fact.At(p, a)
 }
 
@@ -148,7 +149,7 @@ func (th legendreMinusOneThm) DepName() string { return th.entry.Name }
 
 func (th legendreMinusOneThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th legendreMinusOneThm) At(p Typed[Nat]) Fact {
+func (th legendreMinusOneThm) At(p ext.Typed[Nat]) Fact {
 	return At(th.entry, p)
 }
 
@@ -168,7 +169,7 @@ func (th legendreMulThm) DepName() string { return th.entry.Name }
 
 func (th legendreMulThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th legendreMulThm) At(a, b Typed[Int], p Typed[Nat]) Fact {
+func (th legendreMulThm) At(a, b ext.Typed[Int], p ext.Typed[Nat]) Fact {
 	return At(th.entry, a, b, p)
 }
 
@@ -180,7 +181,7 @@ func (th legendreMulThm) Read(instance any) legendreMulReading {
 	return legendreMulReading{fact: Read(th.entry, instance)}
 }
 
-func (th legendreMulReading) At(a, b Typed[Int]) Fact {
+func (th legendreMulReading) At(a, b ext.Typed[Int]) Fact {
 	return th.fact.At(a, b)
 }
 
@@ -192,7 +193,7 @@ func (th legendreOneThm) DepName() string { return th.entry.Name }
 
 func (th legendreOneThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th legendreOneThm) At(p Typed[Nat]) Fact {
+func (th legendreOneThm) At(p ext.Typed[Nat]) Fact {
 	return At(th.entry, p)
 }
 
@@ -204,7 +205,7 @@ func (th legendrePowThm) DepName() string { return th.entry.Name }
 
 func (th legendrePowThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th legendrePowThm) At(a Typed[Int], p, k Typed[Nat]) Fact {
+func (th legendrePowThm) At(a ext.Typed[Int], p, k ext.Typed[Nat]) Fact {
 	return At(th.entry, a, p, k)
 }
 
@@ -216,7 +217,7 @@ func (th legendrePowThm) Read(instance any) legendrePowReading {
 	return legendrePowReading{fact: Read(th.entry, instance)}
 }
 
-func (th legendrePowReading) At(a Typed[Int], k Typed[Nat]) Fact {
+func (th legendrePowReading) At(a ext.Typed[Int], k ext.Typed[Nat]) Fact {
 	return th.fact.At(a, k)
 }
 
@@ -228,7 +229,7 @@ func (th legendreSumZeroThm) DepName() string { return th.entry.Name }
 
 func (th legendreSumZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th legendreSumZeroThm) At(p Typed[Nat]) Fact {
+func (th legendreSumZeroThm) At(p ext.Typed[Nat]) Fact {
 	return At(th.entry, p)
 }
 
@@ -252,7 +253,7 @@ func (th legendreSymbolDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th legendreSymbolDefThm) At(a Typed[Int], p Typed[Nat]) Fact {
+func (th legendreSymbolDefThm) At(a ext.Typed[Int], p ext.Typed[Nat]) Fact {
 	return At(th.entry, a, p)
 }
 
@@ -264,7 +265,7 @@ func (th legendreTwoThm) DepName() string { return th.entry.Name }
 
 func (th legendreTwoThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th legendreTwoThm) At(p Typed[Nat]) Fact {
+func (th legendreTwoThm) At(p ext.Typed[Nat]) Fact {
 	return At(th.entry, p)
 }
 
@@ -284,7 +285,7 @@ func (th legendreTwoSignThm) DepName() string { return th.entry.Name }
 
 func (th legendreTwoSignThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th legendreTwoSignThm) At(p Typed[Nat]) Fact {
+func (th legendreTwoSignThm) At(p ext.Typed[Nat]) Fact {
 	return At(th.entry, p)
 }
 
@@ -304,7 +305,7 @@ func (th legendreValuesThm) DepName() string { return th.entry.Name }
 
 func (th legendreValuesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th legendreValuesThm) At(a Typed[Int], p Typed[Nat]) Fact {
+func (th legendreValuesThm) At(a ext.Typed[Int], p ext.Typed[Nat]) Fact {
 	return At(th.entry, a, p)
 }
 
@@ -316,7 +317,7 @@ func (th nonresidueExistsThm) DepName() string { return th.entry.Name }
 
 func (th nonresidueExistsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th nonresidueExistsThm) At(p Typed[Nat]) Fact {
+func (th nonresidueExistsThm) At(p ext.Typed[Nat]) Fact {
 	return At(th.entry, p)
 }
 

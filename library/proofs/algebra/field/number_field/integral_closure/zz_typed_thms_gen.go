@@ -8,6 +8,7 @@ package integral_closure
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -39,7 +40,7 @@ func (th clearDenominatorThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th clearDenominatorThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], x Typed[Type0]) Fact {
+func (th clearDenominatorThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, x)
 }
 
@@ -54,7 +55,7 @@ func (th clearDenominatorThm) Read[S interface {
 	return clearDenominatorReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th clearDenominatorReading[Car0]) At[Type0 TypePhantom](x *Member[Type0, Car0]) proof.PremiseGroup {
+func (th clearDenominatorReading[Car0]) At[Type0 TypePhantom](x *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x), x)
 }
 
@@ -70,7 +71,7 @@ func (th finiteIntegralAlgebraThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th finiteIntegralAlgebraThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], E Typed[Set[Type0]]) Fact {
+func (th finiteIntegralAlgebraThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], E ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, E)
 }
 
@@ -85,7 +86,7 @@ func (th finiteIntegralAlgebraThm) Read[S interface {
 	return finiteIntegralAlgebraReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th finiteIntegralAlgebraReading[Car0]) At[Type0 TypePhantom](E Typed[Set[Type0]]) Fact {
+func (th finiteIntegralAlgebraReading[Car0]) At[Type0 TypePhantom](E ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(E)
 }
 
@@ -101,7 +102,7 @@ func (th generatedSubringIntegralThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th generatedSubringIntegralThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], E Typed[Set[Type0]]) Fact {
+func (th generatedSubringIntegralThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], E ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, E)
 }
 
@@ -116,7 +117,7 @@ func (th generatedSubringIntegralThm) Read[S interface {
 	return generatedSubringIntegralReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th generatedSubringIntegralReading[Car0]) At[Type0 TypePhantom](E Typed[Set[Type0]]) Fact {
+func (th generatedSubringIntegralReading[Car0]) At[Type0 TypePhantom](E ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(E)
 }
 
@@ -132,7 +133,7 @@ func (th integersAreIntegralThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integersAreIntegralThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]]) Fact {
+func (th integersAreIntegralThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(L)
 }
 
@@ -159,7 +160,7 @@ func (th integralAddNegThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integralAddNegThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], x, y Typed[Type0]) Fact {
+func (th integralAddNegThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], x, y ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, x, y)
 }
 
@@ -174,7 +175,7 @@ func (th integralAddNegThm) Read[S interface {
 	return integralAddNegReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th integralAddNegReading[Car0]) At[Type0 TypePhantom](x, y Typed[Type0]) Fact {
+func (th integralAddNegReading[Car0]) At[Type0 TypePhantom](x, y ext.Typed[Type0]) Fact {
 	return th.fact.At(x, y)
 }
 
@@ -190,7 +191,7 @@ func (th integralClosureIntegrallyClosedThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integralClosureIntegrallyClosedThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]]) Fact {
+func (th integralClosureIntegrallyClosedThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(L)
 }
 
@@ -217,7 +218,7 @@ func (th integralClosureSubringThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integralClosureSubringThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]]) Fact {
+func (th integralClosureSubringThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(L)
 }
 
@@ -244,7 +245,7 @@ func (th integralMulThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integralMulThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], x, y Typed[Type0]) Fact {
+func (th integralMulThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], x, y ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, x, y)
 }
 
@@ -259,7 +260,7 @@ func (th integralMulThm) Read[S interface {
 	return integralMulReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th integralMulReading[Car0]) At[Type0 TypePhantom](x, y Typed[Type0]) Fact {
+func (th integralMulReading[Car0]) At[Type0 TypePhantom](x, y ext.Typed[Type0]) Fact {
 	return th.fact.At(x, y)
 }
 
@@ -275,7 +276,7 @@ func (th integralTransitiveOverIntegersThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integralTransitiveOverIntegersThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], B Typed[Set[Type0]], x Typed[Type0]) Fact {
+func (th integralTransitiveOverIntegersThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], B ext.Typed[ext.Set[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, B, x)
 }
 
@@ -290,7 +291,7 @@ func (th integralTransitiveOverIntegersThm) Read[S interface {
 	return integralTransitiveOverIntegersReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th integralTransitiveOverIntegersReading[Car0]) At[Type0 TypePhantom](B Typed[Set[Type0]], x *Member[Type0, Car0]) proof.PremiseGroup {
+func (th integralTransitiveOverIntegersReading[Car0]) At[Type0 TypePhantom](B ext.Typed[ext.Set[Type0]], x *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(B, x), x)
 }
 
@@ -310,6 +311,6 @@ func (th ringOfIntegersDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th ringOfIntegersDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]]) Fact {
+func (th ringOfIntegersDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(R)
 }

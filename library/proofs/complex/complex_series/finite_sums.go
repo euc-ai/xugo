@@ -370,3 +370,33 @@ var DoubleSeriesRegroup = doubleSeriesRegroupThm{family.Add(registry.ProofEntry{
 		"would fail. Every pair lies in exactly one fibre, so nothing is counted twice or " +
 		"lost. The Dirichlet product reads it at φ(m, n) = (m + 1)(n + 1) − 1.",
 })}
+
+// SumTelescope — the forward differences of a complex sequence sum over
+// 0 .. n to a(n + 1) − a(0): induction on n, each step adding the next
+// difference.
+var SumTelescope = sumTelescopeThm{family.Add(registry.ProofEntry{
+	Name: "SumTelescope",
+	Key:  "prop_47d14081f70d7c1a",
+	Build: family.Theorem("∀a:(num → complex). ∀n:num. "+
+		"    Σ_{k∈0 .. n} (a(k + 1) - a(k)) = a(n + 1) - a(0)",
+		func(arg *Argument, a *Arrow[Nat, Complex]) {
+			addition := comm_ring.MonoidalAdd.Read(complex_field.CommRing)
+			difference := arg.TermAs[Fun[Nat, Complex]]("λk:num. a(k + 1) - a(k)")
+			arg.Induct("n")
+			arg.Base(
+				"the sum over 0 .. 0 is its one difference a(1) − a(0)",
+				By(monoidal.IntervalPoint.Read(addition).At(arg.TermAs[Nat]("0"), difference)))
+			arg.Step(
+				"the sum up to suc n adds the difference at suc n",
+				func(b *Argument, ih Fact) {
+					n := b.TermAs[Nat]("n")
+					b.Show(
+						"a(n + 1) − a(0) + a(suc n + 1) − a(suc n) = a(suc n + 1) − a(0)",
+						ByArith(
+							ih,
+							nat_order.ZeroLessEq.At(b.TermAs[Nat]("suc(n)")),
+							monoidal.IntervalClauses.Read(addition).At(difference),
+							nat_arith.Add1.At(n)))
+				})
+		}),
+})}

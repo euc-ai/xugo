@@ -604,11 +604,10 @@ var EvaluationCongruence = evaluationCongruenceThm{family.Add(registry.ProofEntr
 		}),
 })}
 
-// EvaluationNatural — evaluation commutes with a ring homomorphism i: i after
-// the integer map of R lands in S, keeps the one and sums, so it is the
-// integer map of S, the only such map; and evaluation followed by a ring map
-// is evaluation at the images of the values, read at p as a polynomial on its
-// own variables, the integer maps of R and of S being ring homomorphisms.
+// EvaluationNatural — evaluation commutes with a ring homomorphism i: i
+// carries the integer map of R to that of S, and evaluation followed by a ring
+// map is evaluation at the images of the values, read at p as a polynomial on
+// its own variables, the integer maps of R and of S being ring homomorphisms.
 var EvaluationNatural = evaluationNaturalThm{family.Add(registry.ProofEntry{
 	Name: "EvaluationNatural",
 	Key:  "prop_91b0b02505faef08",
@@ -632,26 +631,6 @@ var EvaluationNatural = evaluationNaturalThm{family.Add(registry.ProofEntry{
 	) {
 		source := ring_homomorphism.Source.Read(hom)
 		target := ring_homomorphism.Target.Read(hom)
-		imageIn := a.Have(
-			"i after the integer map of R lands in S",
-			"image(λz:int. i(integer_map(R, z)), 𝕌) ⊆ S.carrier",
-			BySets(ring_homomorphism.MapIn.Read(hom), characteristic_zero.IntegerMapInCarrier.Read(source)))
-		additive := a.Have(
-			"and is additive, as both maps are",
-			"∀a b:int. i(integer_map(R, a + b)) = S.add(i(integer_map(R, a)), i(integer_map(R, b)))",
-			By(
-				characteristic_zero.IntegerMapHom.Read(source),
-				ring_homomorphism.MapAdd.Read(hom),
-				characteristic_zero.IntegerMapInCarrier.Read(source)))
-		transport := a.Have(
-			"keeping the one as well, it is the integer map of S, the only such map",
-			"∀z:int. i(integer_map(R, z)) = integer_map(S, z)",
-			By(
-				characteristic_zero.IntegerMapHom.Read(target),
-				imageIn,
-				additive,
-				characteristic_zero.IntegerMapHom.Read(source),
-				ring_homomorphism.MapOne.Read(hom)))
 		a.Show(
 			"evaluation at ρ followed by i is evaluation at i ∘ ρ, read at p on its own variables",
 			Simp(Fwd(IntegerPolynomialEvalDef)),
@@ -661,7 +640,7 @@ var EvaluationNatural = evaluationNaturalThm{family.Add(registry.ProofEntry{
 				target,
 				characteristic_zero.IntegerMapHomomorphism.Read(source),
 				characteristic_zero.IntegerMapHomomorphism.Read(target),
-				transport,
+				characteristic_zero.IntegerMapNatural.Read(hom),
 				environment,
 				polynomial,
 				PolynomialOnOwnVariables.At(p),

@@ -44,6 +44,7 @@ is even.
 |---|---|
 | `EdgesSubset` | every edge is a subset of V |
 | `EdgeSize` | every edge of a simple graph has two elements |
+| `EdgeAdjacent` | for adjacency symmetric on V, the pair {u, v} of two vertices is an edge exactly when u is adjacent to v |
 | `EdgesFinite` | a finite vertex set has finitely many edges |
 | `EdgesMonotone` | an edge on a subset of V is an edge on V |
 | `IncidentEdges` | for adjacency symmetric on V, w ↦ {v, w} is injective on the neighbours of v and maps them onto the edges containing v |
@@ -69,6 +70,9 @@ under any adjacency that keeps the original edges inside V.
 | `ReachableReflexive` | every point reaches itself |
 | `ReachableTransitive` | two walks that meet make one: reachability is transitive |
 | `ReachablePreserves` | walk induction: a property that every adjacency between vertices carries forward holds at the end of every walk that starts where it holds |
+| `ReachableLift` | a walk in R is a walk in S when every adjacency of R between vertices is joined by a walk in S |
+| `ConnectedSupergraph` | adding adjacencies keeps a graph connected: if every adjacency of T between vertices is one of R and T is connected, so is R |
+| `ReachableComponent` | for adjacency symmetric on V, a vertex reached from a vertex u of V lies in V, reaches u back and has u's component |
 | `ReachableEquivalence` | for adjacency symmetric on V, reachability is an equivalence on V |
 | `AdjacentInComponent` | adjacent vertices lie in a common component |
 | `ComponentsPartition` | for adjacency symmetric on V, the components cover V, and two components are equal or disjoint |
@@ -77,6 +81,24 @@ under any adjacency that keeps the original edges inside V.
 | `ConnectedCut` | in a connected graph, every nonempty proper subset S of the vertices has a vertex adjacent to a vertex outside S |
 | `ConnectedVerticesFinite` | a connected graph with finitely many edges has finitely many vertices |
 | `ComponentConnected` | for adjacency symmetric on V, the component of a vertex is connected under any adjacency that contains the graph's on V |
+
+## Rooting the components
+
+Breadth-first search from a vertex s grows balls around it one layer of
+neighbours at a time; the least radius of a ball holding a vertex is its
+distance from s, which an edge raises by at most one and which some
+neighbour of every other reached vertex lowers by one. Names one-to-one on
+the vertices root each component at its vertex of least name, and the
+distance from the root is then a depth on the whole graph. Parent pointers
+that lower such a depth on a finite set carry subtree totals, each one more
+than the totals of its children, and the root's total counts the set.
+
+| Member | Statement |
+|---|---|
+| `BreadthFirstDistance` | the vertices reached from s carry a breadth-first distance: 0 at s, at most one more across an edge, and one less at some reached neighbour |
+| `ComponentLeastRoot` | for adjacency symmetric on V and names one-to-one on V, a map picks in each component its vertex of least name, the same for every vertex of the component |
+| `RootedDepth` | a root chosen in each component gives a depth: 0 exactly at the roots, at most one more across an edge, and one more than some neighbour in the component below a root |
+| `SubtreeTotals` | parent pointers lowering a depth on a finite set give subtree totals; the root's total is the number of vertices and bounds all the others |
 
 ## Deleting an edge
 
@@ -119,8 +141,12 @@ then counts the edges of a finite tree: one fewer than the vertices.
 | `TreeSplitsAtEdge` | cutting a finite tree at an edge uv leaves the components of u and v as two trees on proper subsets of V, with card(V) = card(U) + card(W) and one edge more than U and W have between them |
 | `TreeEdgeCount` | `card(graph_edges(V, R)) + 1 = card(V)` for a finite tree |
 
-## Further results
+## Spanning forests
+
+Choose a spanning subgraph with as few edges as possible among those that preserve reachability. If a retained edge has an alternate path between its endpoints, replace each use of the edge by that path (`ReachableLift`). Deleting the edge then preserves reachability and lowers the edge count. The spanning subgraph of a nonempty connected graph is connected, so it is a tree, and the graph has at least as many edges as the tree: one fewer than its vertices.
 
 | Member | Statement |
 |---|---|
-| `SpanningForest` | [P30](../../../../erh_card_graph.md#p30) Every finite simple graph admits a spanning forest preserving its connected components, with a deterministic choice given an edge order. — card |
+| `SpanningForest` | Every finite simple graph has a spanning subgraph preserving reachability in which deleting any edge separates its endpoints. |
+| `SpanningTreeExists` | a finite nonempty connected simple graph has a spanning tree whose edges are edges of the graph |
+| `ConnectedEdgeCount` | `card(V) ≤ card(graph_edges(V, R)) + 1` for a finite connected simple graph |

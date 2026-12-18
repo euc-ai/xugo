@@ -15,7 +15,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/real/real_sequences"
 	"github.com/euc-ai/xugo/library/proofs/real/real_series"
 	"github.com/euc-ai/xugo/library/proofs/real/tower/real_construction"
-	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/proofs/vector/euclidean"
@@ -129,9 +128,7 @@ var paddedCubeSeriesSum = paddedCubeSeriesSumThm{family.Add(registry.ProofEntry{
 			"the prefix has N entries",
 			"finite(K) ∧ card(K) = N",
 			Simp(Fwd(prefix)),
-			By(
-				cardinality.HasSizeDef.At(a.TermAs[Set[Nat]]("{j:num | j < N}"), N),
-				num_segment.HasSizeBelowStrict.At(N)))
+			By(num_segment.FiniteBelowStrict.At(N), num_segment.CardBelowStrict.At(N)))
 		constant := a.TermAs[Real]("(&2 * R) ^ m")
 		firstN := a.Have(
 			"the prefix sum is N times the common volume",

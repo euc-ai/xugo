@@ -98,6 +98,7 @@ Their mean is the cosine, and their difference over `2i` is the sine.
 | `SinNeg` | `sin(-z) = -sin(z)` |
 | `CosExp` | `cos(z) = (exp(complex_i * z) + exp(-(complex_i * z))) / complex_of_real(&2)` |
 | `SinExp` | `sin(z) = (exp(complex_i * z) - exp(-(complex_i * z))) / (complex_of_real(&2) * complex_i)` |
+| `IntegerPhase` | e^{2πiq} = 1 at an integer q. |
 
 Framework mechanics (family manifest, shared CNF cache, replay) are
 family.go's header and the constitution's.

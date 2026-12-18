@@ -8,8 +8,10 @@ package group_isomorphism
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/abelian_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -37,7 +39,7 @@ func (th dedekindModularThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th dedekindModularThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], h, k, n Typed[Set[Type0]]) Fact {
+func (th dedekindModularThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], h, k, n ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(G, h, k, n)
 }
 
@@ -52,7 +54,7 @@ func (th dedekindModularThm) Read[S interface {
 	return dedekindModularReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th dedekindModularReading[Car0]) At[Type0 TypePhantom](h, k, n Typed[Set[Type0]]) Fact {
+func (th dedekindModularReading[Car0]) At[Type0 TypePhantom](h, k, n ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(h, k, n)
 }
 
@@ -72,7 +74,7 @@ func (th groupIsomorphicDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th groupIsomorphicDefThm) At[Type0, Type1 TypePhantom](G Typed[GroupOps[Type0]], H Typed[GroupOps[Type1]]) Fact {
+func (th groupIsomorphicDefThm) At[Type0, Type1 TypePhantom](G ext.Typed[GroupOps[Type0]], H ext.Typed[GroupOps[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(G, H)
 }
 
@@ -88,7 +90,7 @@ func (th isomorphicReflThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th isomorphicReflThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]]) Fact {
+func (th isomorphicReflThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(G)
 }
 
@@ -115,7 +117,7 @@ func (th isomorphicSymThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th isomorphicSymThm) At[Type0, Type1 TypePhantom](G Typed[GroupOps[Type0]], H Typed[GroupOps[Type1]]) Fact {
+func (th isomorphicSymThm) At[Type0, Type1 TypePhantom](G ext.Typed[GroupOps[Type0]], H ext.Typed[GroupOps[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(G, H)
 }
 
@@ -139,7 +141,7 @@ func (th isomorphicTransThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindC)
 }
 
-func (th isomorphicTransThm) At[Type0, Type1, Type2 TypePhantom](G Typed[GroupOps[Type0]], H Typed[GroupOps[Type1]], K Typed[GroupOps[Type2]]) Fact {
+func (th isomorphicTransThm) At[Type0, Type1, Type2 TypePhantom](G ext.Typed[GroupOps[Type0]], H ext.Typed[GroupOps[Type1]], K ext.Typed[GroupOps[Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(G, H, K)
 }
 
@@ -151,7 +153,7 @@ func (th isomorphicTransThm) Read(instance any) isomorphicTransReading {
 	return isomorphicTransReading{fact: Read(th.entry, instance)}
 }
 
-func (th isomorphicTransReading) At[Type2 TypePhantom](K Typed[GroupOps[Type2]]) Fact {
+func (th isomorphicTransReading) At[Type2 TypePhantom](K ext.Typed[GroupOps[Type2]]) Fact {
 	return th.fact.At(K)
 }
 
@@ -167,7 +169,7 @@ func (th isomorphicTrivialThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th isomorphicTrivialThm) At[Type0, Type1 TypePhantom](G Typed[GroupOps[Type0]], H Typed[GroupOps[Type1]]) Fact {
+func (th isomorphicTrivialThm) At[Type0, Type1 TypePhantom](G ext.Typed[GroupOps[Type0]], H ext.Typed[GroupOps[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(G, H)
 }
 
@@ -191,7 +193,7 @@ func (th isomorphismComposeThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindC)
 }
 
-func (th isomorphismComposeThm) At[Type0, Type1, Type2 TypePhantom](G Typed[GroupOps[Type0]], H Typed[GroupOps[Type1]], K Typed[GroupOps[Type2]], f Typed[Fun[Type0, Type1]], g Typed[Fun[Type1, Type2]]) Fact {
+func (th isomorphismComposeThm) At[Type0, Type1, Type2 TypePhantom](G ext.Typed[GroupOps[Type0]], H ext.Typed[GroupOps[Type1]], K ext.Typed[GroupOps[Type2]], f ext.Typed[ext.Fun[Type0, Type1]], g ext.Typed[ext.Fun[Type1, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(G, H, K, f, g)
 }
 
@@ -203,7 +205,7 @@ func (th isomorphismComposeThm) Read(instance any) isomorphismComposeReading {
 	return isomorphismComposeReading{fact: Read(th.entry, instance)}
 }
 
-func (th isomorphismComposeReading) At[Type1, Type2 TypePhantom](K Typed[GroupOps[Type2]], g Typed[Fun[Type1, Type2]]) Fact {
+func (th isomorphismComposeReading) At[Type1, Type2 TypePhantom](K ext.Typed[GroupOps[Type2]], g ext.Typed[ext.Fun[Type1, Type2]]) Fact {
 	return th.fact.At(K, g)
 }
 
@@ -219,7 +221,7 @@ func (th isomorphismFiniteCardThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th isomorphismFiniteCardThm) At[Type0, Type1 TypePhantom](G Typed[GroupOps[Type0]], H Typed[GroupOps[Type1]], f Typed[Fun[Type0, Type1]]) Fact {
+func (th isomorphismFiniteCardThm) At[Type0, Type1 TypePhantom](G ext.Typed[GroupOps[Type0]], H ext.Typed[GroupOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(G, H, f)
 }
 
@@ -243,7 +245,7 @@ func (th isomorphismInverseThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th isomorphismInverseThm) At[Type0, Type1 TypePhantom](G Typed[GroupOps[Type0]], H Typed[GroupOps[Type1]], f Typed[Fun[Type0, Type1]]) Fact {
+func (th isomorphismInverseThm) At[Type0, Type1 TypePhantom](G ext.Typed[GroupOps[Type0]], H ext.Typed[GroupOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(G, H, f)
 }
 
@@ -267,7 +269,7 @@ func (th normalInSetMulThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th normalInSetMulThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], h, n Typed[Set[Type0]]) Fact {
+func (th normalInSetMulThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], h, n ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(G, h, n)
 }
 
@@ -282,7 +284,7 @@ func (th normalInSetMulThm) Read[S interface {
 	return normalInSetMulReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th normalInSetMulReading[Car0]) At[Type0 TypePhantom](h, n Typed[Set[Type0]]) Fact {
+func (th normalInSetMulReading[Car0]) At[Type0 TypePhantom](h, n ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(h, n)
 }
 
@@ -298,7 +300,7 @@ func (th normalInterThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th normalInterThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], h, n Typed[Set[Type0]]) Fact {
+func (th normalInterThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], h, n ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(G, h, n)
 }
 
@@ -310,7 +312,7 @@ func (th normalInterThm) Read(instance any) normalInterReading {
 	return normalInterReading{fact: Read(th.entry, instance)}
 }
 
-func (th normalInterReading) At[Type0 TypePhantom](n Typed[Set[Type0]]) Fact {
+func (th normalInterReading) At[Type0 TypePhantom](n ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(n)
 }
 
@@ -326,7 +328,7 @@ func (th normalRestrictThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th normalRestrictThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], h, n Typed[Set[Type0]]) Fact {
+func (th normalRestrictThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], h, n ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(G, h, n)
 }
 
@@ -338,7 +340,7 @@ func (th normalRestrictThm) Read(instance any) normalRestrictReading {
 	return normalRestrictReading{fact: Read(th.entry, instance)}
 }
 
-func (th normalRestrictReading) At[Type0 TypePhantom](n Typed[Set[Type0]]) Fact {
+func (th normalRestrictReading) At[Type0 TypePhantom](n ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(n)
 }
 
@@ -354,7 +356,7 @@ func (th pSubgroupRestrictThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pSubgroupRestrictThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], p Typed[Nat], P, K Typed[Set[Type0]]) Fact {
+func (th pSubgroupRestrictThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], p ext.Typed[Nat], P, K ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(G, p, P, K)
 }
 
@@ -366,8 +368,39 @@ func (th pSubgroupRestrictThm) Read(instance any) pSubgroupRestrictReading {
 	return pSubgroupRestrictReading{fact: Read(th.entry, instance)}
 }
 
-func (th pSubgroupRestrictReading) At[Type0 TypePhantom](K Typed[Set[Type0]]) Fact {
+func (th pSubgroupRestrictReading) At[Type0 TypePhantom](K ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(K)
+}
+
+type primeOrderDividesIndexThm struct{ entry *registry.ProofEntry }
+
+func (th primeOrderDividesIndexThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th primeOrderDividesIndexThm) DepName() string { return th.entry.Name }
+
+func (th primeOrderDividesIndexThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th primeOrderDividesIndexThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th primeOrderDividesIndexThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], H, N ext.Typed[ext.Set[Type0]], x ext.Typed[Type0], p ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(G, H, N, x, p)
+}
+
+type primeOrderDividesIndexReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th primeOrderDividesIndexReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th primeOrderDividesIndexThm) Read[S interface {
+	proof.StructurePhantom
+	abelian_group.AbelianGroupStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) primeOrderDividesIndexReading[Car0] {
+	return primeOrderDividesIndexReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th primeOrderDividesIndexReading[Car0]) At[Type0 TypePhantom](H, N ext.Typed[ext.Set[Type0]], x ext.Typed[Type0], p ext.Typed[Nat]) Fact {
+	return th.fact.At(H, N, x, p)
 }
 
 type secondIsomorphismThm struct{ entry *registry.ProofEntry }
@@ -382,7 +415,7 @@ func (th secondIsomorphismThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th secondIsomorphismThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], h, n Typed[Set[Type0]]) Fact {
+func (th secondIsomorphismThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], h, n ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(G, h, n)
 }
 
@@ -397,7 +430,7 @@ func (th secondIsomorphismThm) Read[S interface {
 	return secondIsomorphismReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th secondIsomorphismReading[Car0]) At[Type0 TypePhantom](h, n Typed[Set[Type0]]) Fact {
+func (th secondIsomorphismReading[Car0]) At[Type0 TypePhantom](h, n ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(h, n)
 }
 
@@ -413,7 +446,7 @@ func (th setMulAbsorbThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th setMulAbsorbThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], h, k Typed[Set[Type0]]) Fact {
+func (th setMulAbsorbThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], h, k ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(G, h, k)
 }
 
@@ -428,7 +461,7 @@ func (th setMulAbsorbThm) Read[S interface {
 	return setMulAbsorbReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th setMulAbsorbReading[Car0]) At[Type0 TypePhantom](h, k Typed[Set[Type0]]) Fact {
+func (th setMulAbsorbReading[Car0]) At[Type0 TypePhantom](h, k ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(h, k)
 }
 
@@ -444,7 +477,7 @@ func (th setMulNormalThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th setMulNormalThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], h, n Typed[Set[Type0]]) Fact {
+func (th setMulNormalThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], h, n ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(G, h, n)
 }
 
@@ -459,7 +492,7 @@ func (th setMulNormalThm) Read[S interface {
 	return setMulNormalReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th setMulNormalReading[Car0]) At[Type0 TypePhantom](h, n Typed[Set[Type0]]) Fact {
+func (th setMulNormalReading[Car0]) At[Type0 TypePhantom](h, n ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(h, n)
 }
 
@@ -475,7 +508,7 @@ func (th setMulNormalSwapThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th setMulNormalSwapThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], h, n Typed[Set[Type0]]) Fact {
+func (th setMulNormalSwapThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], h, n ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(G, h, n)
 }
 
@@ -490,7 +523,7 @@ func (th setMulNormalSwapThm) Read[S interface {
 	return setMulNormalSwapReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th setMulNormalSwapReading[Car0]) At[Type0 TypePhantom](h, n Typed[Set[Type0]]) Fact {
+func (th setMulNormalSwapReading[Car0]) At[Type0 TypePhantom](h, n ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(h, n)
 }
 
@@ -506,7 +539,7 @@ func (th setMulSubgroupThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th setMulSubgroupThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], h, k Typed[Set[Type0]]) Fact {
+func (th setMulSubgroupThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], h, k ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(G, h, k)
 }
 
@@ -521,7 +554,7 @@ func (th setMulSubgroupThm) Read[S interface {
 	return setMulSubgroupReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th setMulSubgroupReading[Car0]) At[Type0 TypePhantom](h, k Typed[Set[Type0]]) Fact {
+func (th setMulSubgroupReading[Car0]) At[Type0 TypePhantom](h, k ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(h, k)
 }
 
@@ -537,7 +570,7 @@ func (th subgroupInterThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th subgroupInterThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], h, k Typed[Set[Type0]]) Fact {
+func (th subgroupInterThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], h, k ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(G, h, k)
 }
 
@@ -549,7 +582,7 @@ func (th subgroupInterThm) Read(instance any) subgroupInterReading {
 	return subgroupInterReading{fact: Read(th.entry, instance)}
 }
 
-func (th subgroupInterReading) At[Type0 TypePhantom](k Typed[Set[Type0]]) Fact {
+func (th subgroupInterReading) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(k)
 }
 
@@ -565,7 +598,7 @@ func (th subgroupRestrictThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th subgroupRestrictThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], h, k Typed[Set[Type0]]) Fact {
+func (th subgroupRestrictThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], h, k ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(G, h, k)
 }
 
@@ -577,7 +610,7 @@ func (th subgroupRestrictThm) Read(instance any) subgroupRestrictReading {
 	return subgroupRestrictReading{fact: Read(th.entry, instance)}
 }
 
-func (th subgroupRestrictReading) At[Type0 TypePhantom](h Typed[Set[Type0]]) Fact {
+func (th subgroupRestrictReading) At[Type0 TypePhantom](h ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(h)
 }
 
@@ -593,7 +626,7 @@ func (th subgroupTransThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th subgroupTransThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], h, k Typed[Set[Type0]]) Fact {
+func (th subgroupTransThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], h, k ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(G, h, k)
 }
 
@@ -605,7 +638,7 @@ func (th subgroupTransThm) Read(instance any) subgroupTransReading {
 	return subgroupTransReading{fact: Read(th.entry, instance)}
 }
 
-func (th subgroupTransReading) At[Type0 TypePhantom](k Typed[Set[Type0]]) Fact {
+func (th subgroupTransReading) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(k)
 }
 
@@ -621,7 +654,7 @@ func (th subsetSetMulLeftThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th subsetSetMulLeftThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], h, k Typed[Set[Type0]]) Fact {
+func (th subsetSetMulLeftThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], h, k ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(G, h, k)
 }
 
@@ -636,7 +669,7 @@ func (th subsetSetMulLeftThm) Read[S interface {
 	return subsetSetMulLeftReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th subsetSetMulLeftReading[Car0]) At[Type0 TypePhantom](h, k Typed[Set[Type0]]) Fact {
+func (th subsetSetMulLeftReading[Car0]) At[Type0 TypePhantom](h, k ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(h, k)
 }
 
@@ -652,7 +685,7 @@ func (th subsetSetMulRightThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th subsetSetMulRightThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], h, k Typed[Set[Type0]]) Fact {
+func (th subsetSetMulRightThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], h, k ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(G, h, k)
 }
 
@@ -667,7 +700,7 @@ func (th subsetSetMulRightThm) Read[S interface {
 	return subsetSetMulRightReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th subsetSetMulRightReading[Car0]) At[Type0 TypePhantom](h, k Typed[Set[Type0]]) Fact {
+func (th subsetSetMulRightReading[Car0]) At[Type0 TypePhantom](h, k ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(h, k)
 }
 
@@ -683,7 +716,7 @@ func (th thirdIsomorphismThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th thirdIsomorphismThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], m, n Typed[Set[Type0]]) Fact {
+func (th thirdIsomorphismThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], m, n ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(G, m, n)
 }
 
@@ -698,7 +731,7 @@ func (th thirdIsomorphismThm) Read[S interface {
 	return thirdIsomorphismReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th thirdIsomorphismReading[Car0]) At[Type0 TypePhantom](m, n Typed[Set[Type0]]) Fact {
+func (th thirdIsomorphismReading[Car0]) At[Type0 TypePhantom](m, n ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(m, n)
 }
 
@@ -714,7 +747,7 @@ func (th thirdIsomorphismNormalThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th thirdIsomorphismNormalThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], m, n Typed[Set[Type0]]) Fact {
+func (th thirdIsomorphismNormalThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], m, n ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(G, m, n)
 }
 
@@ -729,7 +762,7 @@ func (th thirdIsomorphismNormalThm) Read[S interface {
 	return thirdIsomorphismNormalReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th thirdIsomorphismNormalReading[Car0]) At[Type0 TypePhantom](m, n Typed[Set[Type0]]) Fact {
+func (th thirdIsomorphismNormalReading[Car0]) At[Type0 TypePhantom](m, n ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(m, n)
 }
 
@@ -745,7 +778,7 @@ func (th zassenhausThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th zassenhausThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], a, a_, b, b_ Typed[Set[Type0]]) Fact {
+func (th zassenhausThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], a, a_, b, b_ ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(G, a, a_, b, b_)
 }
 
@@ -760,7 +793,7 @@ func (th zassenhausThm) Read[S interface {
 	return zassenhausReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th zassenhausReading[Car0]) At[Type0 TypePhantom](a, a_, b, b_ Typed[Set[Type0]]) Fact {
+func (th zassenhausReading[Car0]) At[Type0 TypePhantom](a, a_, b, b_ ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(a, a_, b, b_)
 }
 
@@ -776,7 +809,7 @@ func (th zassenhausLeftThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th zassenhausLeftThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], a, a_, b, b_ Typed[Set[Type0]]) Fact {
+func (th zassenhausLeftThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], a, a_, b, b_ ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(G, a, a_, b, b_)
 }
 
@@ -791,7 +824,7 @@ func (th zassenhausLeftThm) Read[S interface {
 	return zassenhausLeftReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th zassenhausLeftReading[Car0]) At[Type0 TypePhantom](a, a_, b, b_ Typed[Set[Type0]]) Fact {
+func (th zassenhausLeftReading[Car0]) At[Type0 TypePhantom](a, a_, b, b_ ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(a, a_, b, b_)
 }
 
@@ -807,7 +840,7 @@ func (th zassenhausMeetThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th zassenhausMeetThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], a, a_, b, b_ Typed[Set[Type0]]) Fact {
+func (th zassenhausMeetThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], a, a_, b, b_ ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(G, a, a_, b, b_)
 }
 
@@ -822,7 +855,7 @@ func (th zassenhausMeetThm) Read[S interface {
 	return zassenhausMeetReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th zassenhausMeetReading[Car0]) At[Type0 TypePhantom](a, a_, b, b_ Typed[Set[Type0]]) Fact {
+func (th zassenhausMeetReading[Car0]) At[Type0 TypePhantom](a, a_, b, b_ ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(a, a_, b, b_)
 }
 
@@ -838,7 +871,7 @@ func (th zassenhausNormalThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th zassenhausNormalThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], a, a_, b, b_ Typed[Set[Type0]]) Fact {
+func (th zassenhausNormalThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], a, a_, b, b_ ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(G, a, a_, b, b_)
 }
 
@@ -853,7 +886,7 @@ func (th zassenhausNormalThm) Read[S interface {
 	return zassenhausNormalReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th zassenhausNormalReading[Car0]) At[Type0 TypePhantom](a, a_, b, b_ Typed[Set[Type0]]) Fact {
+func (th zassenhausNormalReading[Car0]) At[Type0 TypePhantom](a, a_, b, b_ ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(a, a_, b, b_)
 }
 
@@ -869,7 +902,7 @@ func (th zassenhausProductThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th zassenhausProductThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], a, a_, b, b_ Typed[Set[Type0]]) Fact {
+func (th zassenhausProductThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], a, a_, b, b_ ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(G, a, a_, b, b_)
 }
 
@@ -884,7 +917,7 @@ func (th zassenhausProductThm) Read[S interface {
 	return zassenhausProductReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th zassenhausProductReading[Car0]) At[Type0 TypePhantom](a, a_, b, b_ Typed[Set[Type0]]) Fact {
+func (th zassenhausProductReading[Car0]) At[Type0 TypePhantom](a, a_, b, b_ ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(a, a_, b, b_)
 }
 
@@ -900,7 +933,7 @@ func (th zassenhausRightThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th zassenhausRightThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], a, a_, b, b_ Typed[Set[Type0]]) Fact {
+func (th zassenhausRightThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], a, a_, b, b_ ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(G, a, a_, b, b_)
 }
 
@@ -915,7 +948,7 @@ func (th zassenhausRightThm) Read[S interface {
 	return zassenhausRightReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th zassenhausRightReading[Car0]) At[Type0 TypePhantom](a, a_, b, b_ Typed[Set[Type0]]) Fact {
+func (th zassenhausRightReading[Car0]) At[Type0 TypePhantom](a, a_, b, b_ ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(a, a_, b, b_)
 }
 
@@ -931,7 +964,7 @@ func (th zassenhausSubgroupThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th zassenhausSubgroupThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], a, a_, b Typed[Set[Type0]]) Fact {
+func (th zassenhausSubgroupThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], a, a_, b ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(G, a, a_, b)
 }
 
@@ -946,6 +979,6 @@ func (th zassenhausSubgroupThm) Read[S interface {
 	return zassenhausSubgroupReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th zassenhausSubgroupReading[Car0]) At[Type0 TypePhantom](a, a_, b Typed[Set[Type0]]) Fact {
+func (th zassenhausSubgroupReading[Car0]) At[Type0 TypePhantom](a, a_, b ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(a, a_, b)
 }

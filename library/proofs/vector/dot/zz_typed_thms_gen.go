@@ -8,6 +8,8 @@ package dot
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
+	"github.com/euc-ai/xugo/ext/dimtypes"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/registry"
@@ -36,7 +38,7 @@ func (th addLeftThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th addLeftThm) At[Type0 TypePhantom, DimN DimPhantom](R Typed[RingOps[Type0]], u, v, w *Vec[Type0, DimN]) Fact {
+func (th addLeftThm) At[Type0 TypePhantom, DimN DimPhantom](R ext.Typed[RingOps[Type0]], u, v, w *dimtypes.Vec[Type0, DimN]) Fact {
 	return th.Inst[Type0]().At(R, proof.SameDimension(u.Dim(), v.Dim(), w.Dim()), u, v, w)
 }
 
@@ -48,7 +50,7 @@ func (th addLeftThm) Read(instance any) addLeftReading {
 	return addLeftReading{fact: Read(th.entry, instance)}
 }
 
-func (th addLeftReading) At[Type0 TypePhantom, DimN DimPhantom](u, v, w *Vec[Type0, DimN]) Fact {
+func (th addLeftReading) At[Type0 TypePhantom, DimN DimPhantom](u, v, w *dimtypes.Vec[Type0, DimN]) Fact {
 	return th.fact.At(proof.SameDimension(u.Dim(), v.Dim(), w.Dim()), u, v, w)
 }
 
@@ -64,7 +66,7 @@ func (th addRightThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th addRightThm) At[Type0 TypePhantom, DimN DimPhantom](R Typed[RingOps[Type0]], u, v, w *Vec[Type0, DimN]) Fact {
+func (th addRightThm) At[Type0 TypePhantom, DimN DimPhantom](R ext.Typed[RingOps[Type0]], u, v, w *dimtypes.Vec[Type0, DimN]) Fact {
 	return th.Inst[Type0]().At(R, proof.SameDimension(u.Dim(), v.Dim(), w.Dim()), u, v, w)
 }
 
@@ -76,7 +78,7 @@ func (th addRightThm) Read(instance any) addRightReading {
 	return addRightReading{fact: Read(th.entry, instance)}
 }
 
-func (th addRightReading) At[Type0 TypePhantom, DimN DimPhantom](u, v, w *Vec[Type0, DimN]) Fact {
+func (th addRightReading) At[Type0 TypePhantom, DimN DimPhantom](u, v, w *dimtypes.Vec[Type0, DimN]) Fact {
 	return th.fact.At(proof.SameDimension(u.Dim(), v.Dim(), w.Dim()), u, v, w)
 }
 
@@ -96,7 +98,7 @@ func (th adjointDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th adjointDefThm) At[Type0 TypePhantom, DimN DimPhantom](zero, one Typed[Type0], add, mul Typed[Op[Type0]], m Typed[Nat], f Typed[Fun2[Fun[Nat, Type0], Nat, Type0]], y *Vec[Type0, DimN], j Typed[Nat]) Fact {
+func (th adjointDefThm) At[Type0 TypePhantom, DimN DimPhantom](zero, one ext.Typed[Type0], add, mul ext.Typed[ext.Op[Type0]], m ext.Typed[Nat], f ext.Typed[ext.Fun2[ext.Fun[Nat, Type0], Nat, Type0]], y *dimtypes.Vec[Type0, DimN], j ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(zero, one, add, mul, m, proof.SameDimension(y.Dim()), f, y, j)
 }
 
@@ -112,7 +114,7 @@ func (th adjointInvolutiveThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th adjointInvolutiveThm) At[Type0 TypePhantom, DimM DimPhantom](R Typed[RingOps[Type0]], n Typed[Nat], f Typed[Fun2[Fun[Nat, Type0], Nat, Type0]], x *Vec[Type0, DimM]) Fact {
+func (th adjointInvolutiveThm) At[Type0 TypePhantom, DimM DimPhantom](R ext.Typed[RingOps[Type0]], n ext.Typed[Nat], f ext.Typed[ext.Fun2[ext.Fun[Nat, Type0], Nat, Type0]], x *dimtypes.Vec[Type0, DimM]) Fact {
 	return th.Inst[Type0]().At(R, proof.SameDimension(x.Dim()), n, f, x)
 }
 
@@ -124,7 +126,7 @@ func (th adjointInvolutiveThm) Read(instance any) adjointInvolutiveReading {
 	return adjointInvolutiveReading{fact: Read(th.entry, instance)}
 }
 
-func (th adjointInvolutiveReading) At[Type0 TypePhantom, DimM DimPhantom](n Typed[Nat], f Typed[Fun2[Fun[Nat, Type0], Nat, Type0]], x *Inhabited[Type0, DimM]) proof.PremiseGroup {
+func (th adjointInvolutiveReading) At[Type0 TypePhantom, DimM DimPhantom](n ext.Typed[Nat], f ext.Typed[ext.Fun2[ext.Fun[Nat, Type0], Nat, Type0]], x *proof.Inhabited[Type0, DimM]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(proof.SameDimension(x.Dim()), n, f, x), x)
 }
 
@@ -140,7 +142,7 @@ func (th adjointLinearThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th adjointLinearThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], m, n Typed[Nat], f Typed[Fun2[Fun[Nat, Type0], Nat, Type0]]) Fact {
+func (th adjointLinearThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], m, n ext.Typed[Nat], f ext.Typed[ext.Fun2[ext.Fun[Nat, Type0], Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, m, n, f)
 }
 
@@ -152,7 +154,7 @@ func (th adjointLinearThm) Read(instance any) adjointLinearReading {
 	return adjointLinearReading{fact: Read(th.entry, instance)}
 }
 
-func (th adjointLinearReading) At[Type0 TypePhantom](m, n Typed[Nat], f Typed[Fun2[Fun[Nat, Type0], Nat, Type0]]) Fact {
+func (th adjointLinearReading) At[Type0 TypePhantom](m, n ext.Typed[Nat], f ext.Typed[ext.Fun2[ext.Fun[Nat, Type0], Nat, Type0]]) Fact {
 	return th.fact.At(m, n, f)
 }
 
@@ -168,7 +170,7 @@ func (th adjointVecThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th adjointVecThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], m, n Typed[Nat], f Typed[Fun2[Fun[Nat, Type0], Nat, Type0]], y Typed[Fun[Nat, Type0]]) Fact {
+func (th adjointVecThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], m, n ext.Typed[Nat], f ext.Typed[ext.Fun2[ext.Fun[Nat, Type0], Nat, Type0]], y ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, m, n, f, y)
 }
 
@@ -180,7 +182,7 @@ func (th adjointVecThm) Read(instance any) adjointVecReading {
 	return adjointVecReading{fact: Read(th.entry, instance)}
 }
 
-func (th adjointVecReading) At[Type0 TypePhantom](m, n Typed[Nat], f Typed[Fun2[Fun[Nat, Type0], Nat, Type0]], y Typed[Fun[Nat, Type0]]) Fact {
+func (th adjointVecReading) At[Type0 TypePhantom](m, n ext.Typed[Nat], f ext.Typed[ext.Fun2[ext.Fun[Nat, Type0], Nat, Type0]], y ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(m, n, f, y)
 }
 
@@ -196,7 +198,7 @@ func (th adjointWorksThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th adjointWorksThm) At[Type0 TypePhantom, DimM, DimN DimPhantom](R Typed[RingOps[Type0]], f Typed[Fun2[Fun[Nat, Type0], Nat, Type0]], x *Vec[Type0, DimM], y *Vec[Type0, DimN]) Fact {
+func (th adjointWorksThm) At[Type0 TypePhantom, DimM, DimN DimPhantom](R ext.Typed[RingOps[Type0]], f ext.Typed[ext.Fun2[ext.Fun[Nat, Type0], Nat, Type0]], x *dimtypes.Vec[Type0, DimM], y *dimtypes.Vec[Type0, DimN]) Fact {
 	return th.Inst[Type0]().At(R, proof.SameDimension(x.Dim()), proof.SameDimension(y.Dim()), f, x, y)
 }
 
@@ -208,7 +210,7 @@ func (th adjointWorksThm) Read(instance any) adjointWorksReading {
 	return adjointWorksReading{fact: Read(th.entry, instance)}
 }
 
-func (th adjointWorksReading) At[Type0 TypePhantom, DimM, DimN DimPhantom](f Typed[Fun2[Fun[Nat, Type0], Nat, Type0]], x *Inhabited[Type0, DimM], y *Vec[Type0, DimN]) proof.PremiseGroup {
+func (th adjointWorksReading) At[Type0 TypePhantom, DimM, DimN DimPhantom](f ext.Typed[ext.Fun2[ext.Fun[Nat, Type0], Nat, Type0]], x *proof.Inhabited[Type0, DimM], y *dimtypes.Vec[Type0, DimN]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(proof.SameDimension(x.Dim()), proof.SameDimension(y.Dim()), f, x, y), x)
 }
 
@@ -224,7 +226,7 @@ func (th basisVectorLeftThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th basisVectorLeftThm) At[Type0 TypePhantom, DimN DimPhantom](R Typed[RingOps[Type0]], j Typed[Nat], u *Vec[Type0, DimN]) Fact {
+func (th basisVectorLeftThm) At[Type0 TypePhantom, DimN DimPhantom](R ext.Typed[RingOps[Type0]], j ext.Typed[Nat], u *dimtypes.Vec[Type0, DimN]) Fact {
 	return th.Inst[Type0]().At(R, proof.SameDimension(u.Dim()), j, u)
 }
 
@@ -236,7 +238,7 @@ func (th basisVectorLeftThm) Read(instance any) basisVectorLeftReading {
 	return basisVectorLeftReading{fact: Read(th.entry, instance)}
 }
 
-func (th basisVectorLeftReading) At[Type0 TypePhantom, DimN DimPhantom](j Typed[Nat], u *Vec[Type0, DimN]) Fact {
+func (th basisVectorLeftReading) At[Type0 TypePhantom, DimN DimPhantom](j ext.Typed[Nat], u *dimtypes.Vec[Type0, DimN]) Fact {
 	return th.fact.At(proof.SameDimension(u.Dim()), j, u)
 }
 
@@ -252,7 +254,7 @@ func (th definiteThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th definiteThm) At[Type0 TypePhantom, DimN DimPhantom](R Typed[RingOps[Type0]], u *Vec[Type0, DimN]) Fact {
+func (th definiteThm) At[Type0 TypePhantom, DimN DimPhantom](R ext.Typed[RingOps[Type0]], u *dimtypes.Vec[Type0, DimN]) Fact {
 	return th.Inst[Type0]().At(R, proof.SameDimension(u.Dim()), u)
 }
 
@@ -264,7 +266,7 @@ func (th definiteThm) Read(instance any) definiteReading {
 	return definiteReading{fact: Read(th.entry, instance)}
 }
 
-func (th definiteReading) At[Type0 TypePhantom, DimN DimPhantom](u *Inhabited[Type0, DimN]) proof.PremiseGroup {
+func (th definiteReading) At[Type0 TypePhantom, DimN DimPhantom](u *proof.Inhabited[Type0, DimN]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(proof.SameDimension(u.Dim()), u), u)
 }
 
@@ -282,7 +284,7 @@ func (th dotDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th dotDefThm) At[Type0 TypePhantom, DimN DimPhantom](add, mul Typed[Op[Type0]], u, v *Vec[Type0, DimN]) Fact {
+func (th dotDefThm) At[Type0 TypePhantom, DimN DimPhantom](add, mul ext.Typed[ext.Op[Type0]], u, v *dimtypes.Vec[Type0, DimN]) Fact {
 	return th.Inst[Type0]().At(add, mul, proof.SameDimension(u.Dim(), v.Dim()), u, v)
 }
 
@@ -298,7 +300,7 @@ func (th iterateLeftThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th iterateLeftThm) At[Type0 TypePhantom, DimN DimPhantom](R Typed[RingOps[Type0]], s Typed[Set[Nat]], F Typed[Fun2[Nat, Nat, Type0]], y *Vec[Type0, DimN]) Fact {
+func (th iterateLeftThm) At[Type0 TypePhantom, DimN DimPhantom](R ext.Typed[RingOps[Type0]], s ext.Typed[ext.Set[Nat]], F ext.Typed[ext.Fun2[Nat, Nat, Type0]], y *dimtypes.Vec[Type0, DimN]) Fact {
 	return th.Inst[Type0]().At(R, proof.SameDimension(y.Dim()), s, F, y)
 }
 
@@ -310,7 +312,7 @@ func (th iterateLeftThm) Read(instance any) iterateLeftReading {
 	return iterateLeftReading{fact: Read(th.entry, instance)}
 }
 
-func (th iterateLeftReading) At[Type0 TypePhantom, DimN DimPhantom](s Typed[Set[Nat]], F Typed[Fun2[Nat, Nat, Type0]], y *Vec[Type0, DimN]) Fact {
+func (th iterateLeftReading) At[Type0 TypePhantom, DimN DimPhantom](s ext.Typed[ext.Set[Nat]], F ext.Typed[ext.Fun2[Nat, Nat, Type0]], y *dimtypes.Vec[Type0, DimN]) Fact {
 	return th.fact.At(proof.SameDimension(y.Dim()), s, F, y)
 }
 
@@ -326,7 +328,7 @@ func (th negLeftThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th negLeftThm) At[Type0 TypePhantom, DimN DimPhantom](R Typed[RingOps[Type0]], u, v *Vec[Type0, DimN]) Fact {
+func (th negLeftThm) At[Type0 TypePhantom, DimN DimPhantom](R ext.Typed[RingOps[Type0]], u, v *dimtypes.Vec[Type0, DimN]) Fact {
 	return th.Inst[Type0]().At(R, proof.SameDimension(u.Dim(), v.Dim()), u, v)
 }
 
@@ -338,7 +340,7 @@ func (th negLeftThm) Read(instance any) negLeftReading {
 	return negLeftReading{fact: Read(th.entry, instance)}
 }
 
-func (th negLeftReading) At[Type0 TypePhantom, DimN DimPhantom](u, v *Vec[Type0, DimN]) Fact {
+func (th negLeftReading) At[Type0 TypePhantom, DimN DimPhantom](u, v *dimtypes.Vec[Type0, DimN]) Fact {
 	return th.fact.At(proof.SameDimension(u.Dim(), v.Dim()), u, v)
 }
 
@@ -354,7 +356,7 @@ func (th negRightThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th negRightThm) At[Type0 TypePhantom, DimN DimPhantom](R Typed[RingOps[Type0]], u, v *Vec[Type0, DimN]) Fact {
+func (th negRightThm) At[Type0 TypePhantom, DimN DimPhantom](R ext.Typed[RingOps[Type0]], u, v *dimtypes.Vec[Type0, DimN]) Fact {
 	return th.Inst[Type0]().At(R, proof.SameDimension(u.Dim(), v.Dim()), u, v)
 }
 
@@ -366,7 +368,7 @@ func (th negRightThm) Read(instance any) negRightReading {
 	return negRightReading{fact: Read(th.entry, instance)}
 }
 
-func (th negRightReading) At[Type0 TypePhantom, DimN DimPhantom](u, v *Vec[Type0, DimN]) Fact {
+func (th negRightReading) At[Type0 TypePhantom, DimN DimPhantom](u, v *dimtypes.Vec[Type0, DimN]) Fact {
 	return th.fact.At(proof.SameDimension(u.Dim(), v.Dim()), u, v)
 }
 
@@ -382,7 +384,7 @@ func (th nondegenerateThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th nondegenerateThm) At[Type0 TypePhantom, DimN DimPhantom](R Typed[RingOps[Type0]], u, v *Vec[Type0, DimN]) Fact {
+func (th nondegenerateThm) At[Type0 TypePhantom, DimN DimPhantom](R ext.Typed[RingOps[Type0]], u, v *dimtypes.Vec[Type0, DimN]) Fact {
 	return th.Inst[Type0]().At(R, proof.SameDimension(u.Dim(), v.Dim()), u, v)
 }
 
@@ -394,7 +396,7 @@ func (th nondegenerateThm) Read(instance any) nondegenerateReading {
 	return nondegenerateReading{fact: Read(th.entry, instance)}
 }
 
-func (th nondegenerateReading) At[Type0 TypePhantom, DimN DimPhantom](u, v *Inhabited[Type0, DimN]) proof.PremiseGroup {
+func (th nondegenerateReading) At[Type0 TypePhantom, DimN DimPhantom](u, v *proof.Inhabited[Type0, DimN]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(proof.SameDimension(u.Dim(), v.Dim()), u, v), u, v)
 }
 
@@ -410,7 +412,7 @@ func (th orthogonalToSpanThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th orthogonalToSpanThm) At[Type0 TypePhantom, DimN DimPhantom](R Typed[RingOps[Type0]], k Typed[Nat], e Typed[Fun2[Nat, Nat, Type0]], z, w *Vec[Type0, DimN]) Fact {
+func (th orthogonalToSpanThm) At[Type0 TypePhantom, DimN DimPhantom](R ext.Typed[RingOps[Type0]], k ext.Typed[Nat], e ext.Typed[ext.Fun2[Nat, Nat, Type0]], z, w *dimtypes.Vec[Type0, DimN]) Fact {
 	return th.Inst[Type0]().At(R, proof.SameDimension(z.Dim(), w.Dim()), k, e, z, w)
 }
 
@@ -422,7 +424,7 @@ func (th orthogonalToSpanThm) Read(instance any) orthogonalToSpanReading {
 	return orthogonalToSpanReading{fact: Read(th.entry, instance)}
 }
 
-func (th orthogonalToSpanReading) At[Type0 TypePhantom, DimN DimPhantom](k Typed[Nat], e Typed[Fun2[Nat, Nat, Type0]], z, w *Vec[Type0, DimN]) Fact {
+func (th orthogonalToSpanReading) At[Type0 TypePhantom, DimN DimPhantom](k ext.Typed[Nat], e ext.Typed[ext.Fun2[Nat, Nat, Type0]], z, w *dimtypes.Vec[Type0, DimN]) Fact {
 	return th.fact.At(proof.SameDimension(z.Dim(), w.Dim()), k, e, z, w)
 }
 
@@ -438,7 +440,7 @@ func (th smulLeftThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th smulLeftThm) At[Type0 TypePhantom, DimN DimPhantom](R Typed[RingOps[Type0]], c Typed[Type0], u, v *Vec[Type0, DimN]) Fact {
+func (th smulLeftThm) At[Type0 TypePhantom, DimN DimPhantom](R ext.Typed[RingOps[Type0]], c ext.Typed[Type0], u, v *dimtypes.Vec[Type0, DimN]) Fact {
 	return th.Inst[Type0]().At(R, proof.SameDimension(u.Dim(), v.Dim()), c, u, v)
 }
 
@@ -450,7 +452,7 @@ func (th smulLeftThm) Read(instance any) smulLeftReading {
 	return smulLeftReading{fact: Read(th.entry, instance)}
 }
 
-func (th smulLeftReading) At[Type0 TypePhantom, DimN DimPhantom](c Typed[Type0], u, v *Vec[Type0, DimN]) Fact {
+func (th smulLeftReading) At[Type0 TypePhantom, DimN DimPhantom](c ext.Typed[Type0], u, v *dimtypes.Vec[Type0, DimN]) Fact {
 	return th.fact.At(proof.SameDimension(u.Dim(), v.Dim()), c, u, v)
 }
 
@@ -466,7 +468,7 @@ func (th smulRightThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th smulRightThm) At[Type0 TypePhantom, DimN DimPhantom](R Typed[RingOps[Type0]], c Typed[Type0], u, v *Vec[Type0, DimN]) Fact {
+func (th smulRightThm) At[Type0 TypePhantom, DimN DimPhantom](R ext.Typed[RingOps[Type0]], c ext.Typed[Type0], u, v *dimtypes.Vec[Type0, DimN]) Fact {
 	return th.Inst[Type0]().At(R, proof.SameDimension(u.Dim(), v.Dim()), c, u, v)
 }
 
@@ -478,7 +480,7 @@ func (th smulRightThm) Read(instance any) smulRightReading {
 	return smulRightReading{fact: Read(th.entry, instance)}
 }
 
-func (th smulRightReading) At[Type0 TypePhantom, DimN DimPhantom](c Typed[Type0], u, v *Vec[Type0, DimN]) Fact {
+func (th smulRightReading) At[Type0 TypePhantom, DimN DimPhantom](c ext.Typed[Type0], u, v *dimtypes.Vec[Type0, DimN]) Fact {
 	return th.fact.At(proof.SameDimension(u.Dim(), v.Dim()), c, u, v)
 }
 
@@ -494,7 +496,7 @@ func (th subLeftThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th subLeftThm) At[Type0 TypePhantom, DimN DimPhantom](R Typed[RingOps[Type0]], u, v, w *Vec[Type0, DimN]) Fact {
+func (th subLeftThm) At[Type0 TypePhantom, DimN DimPhantom](R ext.Typed[RingOps[Type0]], u, v, w *dimtypes.Vec[Type0, DimN]) Fact {
 	return th.Inst[Type0]().At(R, proof.SameDimension(u.Dim(), v.Dim(), w.Dim()), u, v, w)
 }
 
@@ -506,7 +508,7 @@ func (th subLeftThm) Read(instance any) subLeftReading {
 	return subLeftReading{fact: Read(th.entry, instance)}
 }
 
-func (th subLeftReading) At[Type0 TypePhantom, DimN DimPhantom](u, v, w *Vec[Type0, DimN]) Fact {
+func (th subLeftReading) At[Type0 TypePhantom, DimN DimPhantom](u, v, w *dimtypes.Vec[Type0, DimN]) Fact {
 	return th.fact.At(proof.SameDimension(u.Dim(), v.Dim(), w.Dim()), u, v, w)
 }
 
@@ -522,7 +524,7 @@ func (th subRightThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th subRightThm) At[Type0 TypePhantom, DimN DimPhantom](R Typed[RingOps[Type0]], u, v, w *Vec[Type0, DimN]) Fact {
+func (th subRightThm) At[Type0 TypePhantom, DimN DimPhantom](R ext.Typed[RingOps[Type0]], u, v, w *dimtypes.Vec[Type0, DimN]) Fact {
 	return th.Inst[Type0]().At(R, proof.SameDimension(u.Dim(), v.Dim(), w.Dim()), u, v, w)
 }
 
@@ -534,7 +536,7 @@ func (th subRightThm) Read(instance any) subRightReading {
 	return subRightReading{fact: Read(th.entry, instance)}
 }
 
-func (th subRightReading) At[Type0 TypePhantom, DimN DimPhantom](u, v, w *Vec[Type0, DimN]) Fact {
+func (th subRightReading) At[Type0 TypePhantom, DimN DimPhantom](u, v, w *dimtypes.Vec[Type0, DimN]) Fact {
 	return th.fact.At(proof.SameDimension(u.Dim(), v.Dim(), w.Dim()), u, v, w)
 }
 
@@ -550,7 +552,7 @@ func (th symThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th symThm) At[Type0 TypePhantom, DimN DimPhantom](R Typed[RingOps[Type0]], u, v *Vec[Type0, DimN]) Fact {
+func (th symThm) At[Type0 TypePhantom, DimN DimPhantom](R ext.Typed[RingOps[Type0]], u, v *dimtypes.Vec[Type0, DimN]) Fact {
 	return th.Inst[Type0]().At(R, proof.SameDimension(u.Dim(), v.Dim()), u, v)
 }
 
@@ -562,7 +564,7 @@ func (th symThm) Read(instance any) symReading {
 	return symReading{fact: Read(th.entry, instance)}
 }
 
-func (th symReading) At[Type0 TypePhantom, DimN DimPhantom](u, v *Vec[Type0, DimN]) Fact {
+func (th symReading) At[Type0 TypePhantom, DimN DimPhantom](u, v *dimtypes.Vec[Type0, DimN]) Fact {
 	return th.fact.At(proof.SameDimension(u.Dim(), v.Dim()), u, v)
 }
 
@@ -578,7 +580,7 @@ func (th zeroLeftThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th zeroLeftThm) At[Type0 TypePhantom, DimN DimPhantom](R Typed[RingOps[Type0]], v *Vec[Type0, DimN]) Fact {
+func (th zeroLeftThm) At[Type0 TypePhantom, DimN DimPhantom](R ext.Typed[RingOps[Type0]], v *dimtypes.Vec[Type0, DimN]) Fact {
 	return th.Inst[Type0]().At(R, proof.SameDimension(v.Dim()), v)
 }
 
@@ -590,7 +592,7 @@ func (th zeroLeftThm) Read(instance any) zeroLeftReading {
 	return zeroLeftReading{fact: Read(th.entry, instance)}
 }
 
-func (th zeroLeftReading) At[Type0 TypePhantom, DimN DimPhantom](v *Vec[Type0, DimN]) Fact {
+func (th zeroLeftReading) At[Type0 TypePhantom, DimN DimPhantom](v *dimtypes.Vec[Type0, DimN]) Fact {
 	return th.fact.At(proof.SameDimension(v.Dim()), v)
 }
 
@@ -606,7 +608,7 @@ func (th zeroRightThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th zeroRightThm) At[Type0 TypePhantom, DimN DimPhantom](R Typed[RingOps[Type0]], u *Vec[Type0, DimN]) Fact {
+func (th zeroRightThm) At[Type0 TypePhantom, DimN DimPhantom](R ext.Typed[RingOps[Type0]], u *dimtypes.Vec[Type0, DimN]) Fact {
 	return th.Inst[Type0]().At(R, proof.SameDimension(u.Dim()), u)
 }
 
@@ -618,6 +620,6 @@ func (th zeroRightThm) Read(instance any) zeroRightReading {
 	return zeroRightReading{fact: Read(th.entry, instance)}
 }
 
-func (th zeroRightReading) At[Type0 TypePhantom, DimN DimPhantom](u *Vec[Type0, DimN]) Fact {
+func (th zeroRightReading) At[Type0 TypePhantom, DimN DimPhantom](u *dimtypes.Vec[Type0, DimN]) Fact {
 	return th.fact.At(proof.SameDimension(u.Dim()), u)
 }

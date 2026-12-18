@@ -42,6 +42,7 @@ of `S` is fixed by its values on the constants and the variables
 | member | statement |
 |---|---|
 | `PolynomialAlgebraEvalOver` | the value of a coefficient function with values in the carrier is its sum over any finite set of monomials of `S` holding its support |
+| `FiniteTableEvaluation` | a coefficient table `p` of the free module `R^L`, `L` a finite set of monomials of `S`, is a polynomial, and its value at `θ` is the sum over `L` of each monomial's value times its coefficient |
 | `PolynomialAlgebraEvalIn` | a polynomial of `S` takes its value in `R'` |
 | `PolynomialAlgebraEvalAdd`, `PolynomialAlgebraEvalMul` | evaluation takes sums and products of polynomials of `S` to sums and products of their values |
 | `PolynomialAlgebraEvalHom` | `φ` a ring homomorphism, `θ` valued in `R'` on `S` ⇒ the evaluation is a ring homomorphism from the polynomials of `S` to `R'` |

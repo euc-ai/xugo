@@ -464,7 +464,7 @@ var MartingaleCentralLimit = martingaleCentralLimitThm{family.Add(registry.Proof
 							Hypotheses: []string{"&0 < δ", "&0 < ε"},
 							Conclusion: "&0 ≤ lindeberg_sum(Ω, S, μ, K(n), ξ(n), ε) ∧ " +
 								"|expectation(Ω, S, μ, λx:A. D(0)(Σ_{k<K(n)} ξ(n, k, x))) - " +
-								"expectation(𝕌, borel_sets(real_topology), «standardNormal», D(0))| ≤ " +
+								"    expectation(𝕌, borel_sets(real_topology), «standardNormal», D(0))| ≤ " +
 								"B * (real_sqrt(&2 * δ) + δ) * «normalAbsMoment» + " +
 								"&4 * B * extended_to_real(μ({x:A | x ∈ Ω ∧ δ < |Σ_{k<K(n)} v(n, k, x) - &1|})) + " +
 								"B * ε / &6 * (&1 + δ) + " +

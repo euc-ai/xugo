@@ -7,6 +7,7 @@
 package algebra_point_bounds
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -39,7 +40,7 @@ func (th agreeingPointsBoundThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th agreeingPointsBoundThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], S, k, G Typed[Set[Type0]]) Fact {
+func (th agreeingPointsBoundThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], S, k, G ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, S, k, G)
 }
 
@@ -54,7 +55,7 @@ func (th agreeingPointsBoundThm) Read[S interface {
 	return agreeingPointsBoundReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th agreeingPointsBoundReading[Car0]) At[Type0 TypePhantom](S, k, G Typed[Set[Type0]]) Fact {
+func (th agreeingPointsBoundReading[Car0]) At[Type0 TypePhantom](S, k, G ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S, k, G)
 }
 
@@ -70,7 +71,7 @@ func (th algebraModuleOnThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th algebraModuleOnThm) At[Type0, Type1 TypePhantom](K Typed[FieldOps[Type0]], S Typed[RingOps[Type1]], i Typed[Fun[Type0, Type1]]) Fact {
+func (th algebraModuleOnThm) At[Type0, Type1 TypePhantom](K ext.Typed[FieldOps[Type0]], S ext.Typed[RingOps[Type1]], i ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(K, S, i)
 }
 
@@ -85,7 +86,7 @@ func (th algebraModuleOnThm) Read[S interface {
 	return algebraModuleOnReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th algebraModuleOnReading[Car0]) At[Type0, Type1 TypePhantom](S Typed[RingOps[Type1]], i Typed[Fun[Type0, Type1]]) Fact {
+func (th algebraModuleOnReading[Car0]) At[Type0, Type1 TypePhantom](S ext.Typed[RingOps[Type1]], i ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.fact.At(S, i)
 }
 
@@ -101,7 +102,7 @@ func (th algebraPointsAwayThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th algebraPointsAwayThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], T Typed[RingOps[Type1]], S, k Typed[Set[Type0]], i Typed[Fun[Type0, Type1]], d Typed[Type0]) Fact {
+func (th algebraPointsAwayThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], T ext.Typed[RingOps[Type1]], S, k ext.Typed[ext.Set[Type0]], i ext.Typed[ext.Fun[Type0, Type1]], d ext.Typed[Type0]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, T, S, k, i, d)
 }
 
@@ -113,7 +114,7 @@ func (th algebraPointsAwayThm) Read(instance any) algebraPointsAwayReading {
 	return algebraPointsAwayReading{fact: Read(th.entry, instance)}
 }
 
-func (th algebraPointsAwayReading) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], T Typed[RingOps[Type1]], k Typed[Set[Type0]], i Typed[Fun[Type0, Type1]]) Fact {
+func (th algebraPointsAwayReading) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], T ext.Typed[RingOps[Type1]], k ext.Typed[ext.Set[Type0]], i ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.fact.At(R, T, k, i)
 }
 
@@ -129,7 +130,7 @@ func (th algebraPointsAwayCardLeThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th algebraPointsAwayCardLeThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], T Typed[RingOps[Type1]], S, k Typed[Set[Type0]], i Typed[Fun[Type0, Type1]], d, e Typed[Type0]) Fact {
+func (th algebraPointsAwayCardLeThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], T ext.Typed[RingOps[Type1]], S, k ext.Typed[ext.Set[Type0]], i ext.Typed[ext.Fun[Type0, Type1]], d, e ext.Typed[Type0]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, T, S, k, i, d, e)
 }
 
@@ -144,7 +145,7 @@ func (th algebraPointsAwayCardLeThm) Read[S interface {
 	return algebraPointsAwayCardLeReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th algebraPointsAwayCardLeReading[Car0]) At[Type0, Type1 TypePhantom](T Typed[RingOps[Type1]], S, k Typed[Set[Type0]], i Typed[Fun[Type0, Type1]], d Typed[Type0], e *Member[Type0, Car0]) proof.PremiseGroup {
+func (th algebraPointsAwayCardLeReading[Car0]) At[Type0, Type1 TypePhantom](T ext.Typed[RingOps[Type1]], S, k ext.Typed[ext.Set[Type0]], i ext.Typed[ext.Fun[Type0, Type1]], d ext.Typed[Type0], e *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(T, S, k, i, d, e), e)
 }
 
@@ -160,7 +161,7 @@ func (th algebraPointsAwayInFieldThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th algebraPointsAwayInFieldThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], S, k, l Typed[Set[Type0]], d Typed[Type0]) Fact {
+func (th algebraPointsAwayInFieldThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], S, k, l ext.Typed[ext.Set[Type0]], d ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, S, k, l, d)
 }
 
@@ -175,7 +176,7 @@ func (th algebraPointsAwayInFieldThm) Read[S interface {
 	return algebraPointsAwayInFieldReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th algebraPointsAwayInFieldReading[Car0]) At[Type0 TypePhantom](S, k, l Typed[Set[Type0]], d Typed[Type0]) Fact {
+func (th algebraPointsAwayInFieldReading[Car0]) At[Type0 TypePhantom](S, k, l ext.Typed[ext.Set[Type0]], d ext.Typed[Type0]) Fact {
 	return th.fact.At(S, k, l, d)
 }
 
@@ -191,7 +192,7 @@ func (th algebraPointsAwayInFieldRestrictionThm) Inst[Type0 TypePhantom]() Fact 
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th algebraPointsAwayInFieldRestrictionThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], S, k, l Typed[Set[Type0]], d Typed[Type0]) Fact {
+func (th algebraPointsAwayInFieldRestrictionThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], S, k, l ext.Typed[ext.Set[Type0]], d ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, S, k, l, d)
 }
 
@@ -206,7 +207,7 @@ func (th algebraPointsAwayInFieldRestrictionThm) Read[S interface {
 	return algebraPointsAwayInFieldRestrictionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th algebraPointsAwayInFieldRestrictionReading[Car0]) At[Type0 TypePhantom](S, k, l Typed[Set[Type0]], d Typed[Type0]) Fact {
+func (th algebraPointsAwayInFieldRestrictionReading[Car0]) At[Type0 TypePhantom](S, k, l ext.Typed[ext.Set[Type0]], d ext.Typed[Type0]) Fact {
 	return th.fact.At(S, k, l, d)
 }
 
@@ -222,7 +223,7 @@ func (th algebraPointsBoundThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th algebraPointsBoundThm) At[Type0, Type1 TypePhantom](K Typed[FieldOps[Type0]], S Typed[RingOps[Type1]], i Typed[Fun[Type0, Type1]]) Fact {
+func (th algebraPointsBoundThm) At[Type0, Type1 TypePhantom](K ext.Typed[FieldOps[Type0]], S ext.Typed[RingOps[Type1]], i ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(K, S, i)
 }
 
@@ -237,7 +238,7 @@ func (th algebraPointsBoundThm) Read[S interface {
 	return algebraPointsBoundReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th algebraPointsBoundReading[Car0]) At[Type0, Type1 TypePhantom](S Typed[RingOps[Type1]], i Typed[Fun[Type0, Type1]]) Fact {
+func (th algebraPointsBoundReading[Car0]) At[Type0, Type1 TypePhantom](S ext.Typed[RingOps[Type1]], i ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.fact.At(S, i)
 }
 
@@ -253,7 +254,7 @@ func (th algebraPointsGeneratedFiniteThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th algebraPointsGeneratedFiniteThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], T Typed[RingOps[Type1]], S, G Typed[Set[Type0]], i Typed[Fun[Type0, Type1]]) Fact {
+func (th algebraPointsGeneratedFiniteThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], T ext.Typed[RingOps[Type1]], S, G ext.Typed[ext.Set[Type0]], i ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, T, S, G, i)
 }
 
@@ -265,7 +266,7 @@ func (th algebraPointsGeneratedFiniteThm) Read(instance any) algebraPointsGenera
 	return algebraPointsGeneratedFiniteReading{fact: Read(th.entry, instance)}
 }
 
-func (th algebraPointsGeneratedFiniteReading) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], T Typed[RingOps[Type1]], S Typed[Set[Type0]], i Typed[Fun[Type0, Type1]]) Fact {
+func (th algebraPointsGeneratedFiniteReading) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], T ext.Typed[RingOps[Type1]], S ext.Typed[ext.Set[Type0]], i ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.fact.At(R, T, S, i)
 }
 
@@ -281,7 +282,7 @@ func (th algebraPointsIndependentThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th algebraPointsIndependentThm) At[Type0, Type1 TypePhantom](K Typed[FieldOps[Type0]], S Typed[RingOps[Type1]], i Typed[Fun[Type0, Type1]]) Fact {
+func (th algebraPointsIndependentThm) At[Type0, Type1 TypePhantom](K ext.Typed[FieldOps[Type0]], S ext.Typed[RingOps[Type1]], i ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(K, S, i)
 }
 
@@ -296,7 +297,7 @@ func (th algebraPointsIndependentThm) Read[S interface {
 	return algebraPointsIndependentReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th algebraPointsIndependentReading[Car0]) At[Type0, Type1 TypePhantom](S Typed[RingOps[Type1]], i Typed[Fun[Type0, Type1]]) Fact {
+func (th algebraPointsIndependentReading[Car0]) At[Type0, Type1 TypePhantom](S ext.Typed[RingOps[Type1]], i ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.fact.At(S, i)
 }
 
@@ -312,7 +313,7 @@ func (th killedPointsBoundThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th killedPointsBoundThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], X, k, l Typed[Set[Type0]], t Typed[Type0], u Typed[Fun[Nat, Type0]], m Typed[Nat]) Fact {
+func (th killedPointsBoundThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], X, k, l ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], u ext.Typed[ext.Fun[Nat, Type0]], m ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, X, k, l, t, u, m)
 }
 
@@ -327,7 +328,7 @@ func (th killedPointsBoundThm) Read[S interface {
 	return killedPointsBoundReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th killedPointsBoundReading[Car0]) At[Type0 TypePhantom](X, k, l Typed[Set[Type0]], t Typed[Type0], u Typed[Fun[Nat, Type0]], m Typed[Nat]) Fact {
+func (th killedPointsBoundReading[Car0]) At[Type0 TypePhantom](X, k, l ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], u ext.Typed[ext.Fun[Nat, Type0]], m ext.Typed[Nat]) Fact {
 	return th.fact.At(X, k, l, t, u, m)
 }
 
@@ -343,7 +344,7 @@ func (th pointsOverRelationBoundThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pointsOverRelationBoundThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], S, l, k Typed[Set[Type0]], g Typed[Fun[Nat, Type0]], z Typed[Type0], E Typed[Set[Fun[Type0, Type0]]]) Fact {
+func (th pointsOverRelationBoundThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], S, l, k ext.Typed[ext.Set[Type0]], g ext.Typed[ext.Fun[Nat, Type0]], z ext.Typed[Type0], E ext.Typed[ext.Set[ext.Fun[Type0, Type0]]]) Fact {
 	return th.Inst[Type0]().At(M, S, l, k, g, z, E)
 }
 
@@ -358,7 +359,7 @@ func (th pointsOverRelationBoundThm) Read[S interface {
 	return pointsOverRelationBoundReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th pointsOverRelationBoundReading[Car0]) At[Type0 TypePhantom](S, l, k Typed[Set[Type0]], g Typed[Fun[Nat, Type0]], z *Member[Type0, Car0], E Typed[Set[Fun[Type0, Type0]]]) proof.PremiseGroup {
+func (th pointsOverRelationBoundReading[Car0]) At[Type0 TypePhantom](S, l, k ext.Typed[ext.Set[Type0]], g ext.Typed[ext.Fun[Nat, Type0]], z *proof.Member[Type0, Car0], E ext.Typed[ext.Set[ext.Fun[Type0, Type0]]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(S, l, k, g, z, E), z)
 }
 
@@ -374,7 +375,7 @@ func (th pointsOverValueBoundThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pointsOverValueBoundThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, l Typed[Set[Type0]], t, z Typed[Type0], g Typed[Fun[Nat, Type0]], y Typed[Type0]) Fact {
+func (th pointsOverValueBoundThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k, l ext.Typed[ext.Set[Type0]], t, z ext.Typed[Type0], g ext.Typed[ext.Fun[Nat, Type0]], y ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, k, l, t, z, g, y)
 }
 
@@ -389,7 +390,7 @@ func (th pointsOverValueBoundThm) Read[S interface {
 	return pointsOverValueBoundReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th pointsOverValueBoundReading[Car0]) At[Type0 TypePhantom](k, l Typed[Set[Type0]], t, z *Member[Type0, Car0], g Typed[Fun[Nat, Type0]], y Typed[Type0]) proof.PremiseGroup {
+func (th pointsOverValueBoundReading[Car0]) At[Type0 TypePhantom](k, l ext.Typed[ext.Set[Type0]], t, z *proof.Member[Type0, Car0], g ext.Typed[ext.Fun[Nat, Type0]], y ext.Typed[Type0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, l, t, z, g, y), t, z)
 }
 
@@ -405,7 +406,7 @@ func (th uniformFibreBoundThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th uniformFibreBoundThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], X, k Typed[Set[Type0]], t Typed[Type0]) Fact {
+func (th uniformFibreBoundThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], X, k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, X, k, t)
 }
 
@@ -420,6 +421,6 @@ func (th uniformFibreBoundThm) Read[S interface {
 	return uniformFibreBoundReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th uniformFibreBoundReading[Car0]) At[Type0 TypePhantom](X, k Typed[Set[Type0]], t Typed[Type0]) Fact {
+func (th uniformFibreBoundReading[Car0]) At[Type0 TypePhantom](X, k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0]) Fact {
 	return th.fact.At(X, k, t)
 }

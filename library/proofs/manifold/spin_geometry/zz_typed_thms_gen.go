@@ -8,6 +8,7 @@ package spin_geometry
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	"github.com/euc-ai/xugo/library/proofs/manifold/smooth_manifold"
@@ -62,7 +63,7 @@ func (th frameVectorThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th frameVectorThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], σ Typed[SpinStructureOps[Type0]], i, j Typed[Nat], x Typed[Type0]) Fact {
+func (th frameVectorThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], σ ext.Typed[SpinStructureOps[Type0]], i, j ext.Typed[Nat], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, σ, i, j, x)
 }
 
@@ -74,7 +75,7 @@ func (th frameVectorThm) Read(instance any) frameVectorReading {
 	return frameVectorReading{fact: Read(th.entry, instance)}
 }
 
-func (th frameVectorReading) At[Type0 TypePhantom](i, j Typed[Nat], x Typed[Type0]) Fact {
+func (th frameVectorReading) At[Type0 TypePhantom](i, j ext.Typed[Nat], x ext.Typed[Type0]) Fact {
 	return th.fact.At(i, j, x)
 }
 
@@ -94,7 +95,7 @@ func (th frameVectorDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th frameVectorDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], σ Typed[SpinStructureOps[Type0]], i Typed[Nat], x Typed[Type0], j Typed[Nat]) Fact {
+func (th frameVectorDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], σ ext.Typed[SpinStructureOps[Type0]], i ext.Typed[Nat], x ext.Typed[Type0], j ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, σ, i, x, j)
 }
 
@@ -110,7 +111,7 @@ func (th gradedSpinorBundlesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th gradedSpinorBundlesThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], σ Typed[SpinStructureOps[Type0]]) Fact {
+func (th gradedSpinorBundlesThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], σ ext.Typed[SpinStructureOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, σ)
 }
 
@@ -134,7 +135,7 @@ func (th mkSpinStructureInjectiveThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th mkSpinStructureInjectiveThm) At[Type0 TypePhantom](a0, a1 Typed[Nat], a2 Typed[Fun2[Type0, Nat, Real]], a3 Typed[Nat], a4 Typed[Fun2[Nat, Type0, Bool]], a5 Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Real]]], a6 Typed[Fun[Nat, Fun3[Nat, Type0, Nat, Real]]], a7 Typed[ProjectionBundleOps[Type0]], a8 Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Complex]]], a9 Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]], a0_, a1_ Typed[Nat], a2_ Typed[Fun2[Type0, Nat, Real]], a3_ Typed[Nat], a4_ Typed[Fun2[Nat, Type0, Bool]], a5_ Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Real]]], a6_ Typed[Fun[Nat, Fun3[Nat, Type0, Nat, Real]]], a7_ Typed[ProjectionBundleOps[Type0]], a8_ Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Complex]]], a9_ Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]]) Fact {
+func (th mkSpinStructureInjectiveThm) At[Type0 TypePhantom](a0, a1 ext.Typed[Nat], a2 ext.Typed[ext.Fun2[Type0, Nat, Real]], a3 ext.Typed[Nat], a4 ext.Typed[ext.Fun2[Nat, Type0, Bool]], a5 ext.Typed[ext.Fun[Nat, ext.Fun3[Type0, Nat, Nat, Real]]], a6 ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, Type0, Nat, Real]]], a7 ext.Typed[ProjectionBundleOps[Type0]], a8 ext.Typed[ext.Fun[Nat, ext.Fun3[Type0, Nat, Nat, Complex]]], a9 ext.Typed[ext.Fun[Nat, ext.Fun[Nat, ext.Fun3[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Complex]]]], a0_, a1_ ext.Typed[Nat], a2_ ext.Typed[ext.Fun2[Type0, Nat, Real]], a3_ ext.Typed[Nat], a4_ ext.Typed[ext.Fun2[Nat, Type0, Bool]], a5_ ext.Typed[ext.Fun[Nat, ext.Fun3[Type0, Nat, Nat, Real]]], a6_ ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, Type0, Nat, Real]]], a7_ ext.Typed[ProjectionBundleOps[Type0]], a8_ ext.Typed[ext.Fun[Nat, ext.Fun3[Type0, Nat, Nat, Complex]]], a9_ ext.Typed[ext.Fun[Nat, ext.Fun[Nat, ext.Fun3[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Complex]]]]) Fact {
 	return th.Inst[Type0]().At(a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a0_, a1_, a2_, a3_, a4_, a5_, a6_, a7_, a8_, a9_)
 }
 
@@ -154,7 +155,7 @@ func (th parityDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th parityDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], σ Typed[SpinStructureOps[Type0]], e Typed[Nat]) Fact {
+func (th parityDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], σ ext.Typed[SpinStructureOps[Type0]], e ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, σ, e)
 }
 
@@ -174,7 +175,7 @@ func (th spinAmbientDimDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th spinAmbientDimDefThm) At[Type0 TypePhantom](a, b Typed[Nat], c Typed[Fun2[Type0, Nat, Real]], d Typed[Nat], e Typed[Fun2[Nat, Type0, Bool]], f Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Real]]], g Typed[Fun[Nat, Fun3[Nat, Type0, Nat, Real]]], h Typed[ProjectionBundleOps[Type0]], i Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Complex]]], j Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]]) Fact {
+func (th spinAmbientDimDefThm) At[Type0 TypePhantom](a, b ext.Typed[Nat], c ext.Typed[ext.Fun2[Type0, Nat, Real]], d ext.Typed[Nat], e ext.Typed[ext.Fun2[Nat, Type0, Bool]], f ext.Typed[ext.Fun[Nat, ext.Fun3[Type0, Nat, Nat, Real]]], g ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, Type0, Nat, Real]]], h ext.Typed[ProjectionBundleOps[Type0]], i ext.Typed[ext.Fun[Nat, ext.Fun3[Type0, Nat, Nat, Complex]]], j ext.Typed[ext.Fun[Nat, ext.Fun[Nat, ext.Fun3[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Complex]]]]) Fact {
 	return th.Inst[Type0]().At(a, b, c, d, e, f, g, h, i, j)
 }
 
@@ -194,7 +195,7 @@ func (th spinAtlasDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th spinAtlasDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], σ Typed[SpinStructureOps[Type0]]) Fact {
+func (th spinAtlasDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], σ ext.Typed[SpinStructureOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, σ)
 }
 
@@ -214,7 +215,7 @@ func (th spinBundleDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th spinBundleDefThm) At[Type0 TypePhantom](a, b Typed[Nat], c Typed[Fun2[Type0, Nat, Real]], d Typed[Nat], e Typed[Fun2[Nat, Type0, Bool]], f Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Real]]], g Typed[Fun[Nat, Fun3[Nat, Type0, Nat, Real]]], h Typed[ProjectionBundleOps[Type0]], i Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Complex]]], j Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]]) Fact {
+func (th spinBundleDefThm) At[Type0 TypePhantom](a, b ext.Typed[Nat], c ext.Typed[ext.Fun2[Type0, Nat, Real]], d ext.Typed[Nat], e ext.Typed[ext.Fun2[Nat, Type0, Bool]], f ext.Typed[ext.Fun[Nat, ext.Fun3[Type0, Nat, Nat, Real]]], g ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, Type0, Nat, Real]]], h ext.Typed[ProjectionBundleOps[Type0]], i ext.Typed[ext.Fun[Nat, ext.Fun3[Type0, Nat, Nat, Complex]]], j ext.Typed[ext.Fun[Nat, ext.Fun[Nat, ext.Fun3[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Complex]]]]) Fact {
 	return th.Inst[Type0]().At(a, b, c, d, e, f, g, h, i, j)
 }
 
@@ -234,7 +235,7 @@ func (th spinConnectionDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th spinConnectionDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], σ Typed[SpinStructureOps[Type0]]) Fact {
+func (th spinConnectionDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], σ ext.Typed[SpinStructureOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, σ)
 }
 
@@ -250,7 +251,7 @@ func (th spinConnectionExistsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th spinConnectionExistsThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], σ Typed[SpinStructureOps[Type0]]) Fact {
+func (th spinConnectionExistsThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], σ ext.Typed[SpinStructureOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, σ)
 }
 
@@ -278,7 +279,7 @@ func (th spinConnectionFormDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th spinConnectionFormDefThm) At[Type0 TypePhantom](a, b Typed[Nat], c Typed[Fun2[Type0, Nat, Real]], d Typed[Nat], e Typed[Fun2[Nat, Type0, Bool]], f Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Real]]], g Typed[Fun[Nat, Fun3[Nat, Type0, Nat, Real]]], h Typed[ProjectionBundleOps[Type0]], i Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Complex]]], j Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]]) Fact {
+func (th spinConnectionFormDefThm) At[Type0 TypePhantom](a, b ext.Typed[Nat], c ext.Typed[ext.Fun2[Type0, Nat, Real]], d ext.Typed[Nat], e ext.Typed[ext.Fun2[Nat, Type0, Bool]], f ext.Typed[ext.Fun[Nat, ext.Fun3[Type0, Nat, Nat, Real]]], g ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, Type0, Nat, Real]]], h ext.Typed[ProjectionBundleOps[Type0]], i ext.Typed[ext.Fun[Nat, ext.Fun3[Type0, Nat, Nat, Complex]]], j ext.Typed[ext.Fun[Nat, ext.Fun[Nat, ext.Fun3[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Complex]]]]) Fact {
 	return th.Inst[Type0]().At(a, b, c, d, e, f, g, h, i, j)
 }
 
@@ -298,7 +299,7 @@ func (th spinCountDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th spinCountDefThm) At[Type0 TypePhantom](a, b Typed[Nat], c Typed[Fun2[Type0, Nat, Real]], d Typed[Nat], e Typed[Fun2[Nat, Type0, Bool]], f Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Real]]], g Typed[Fun[Nat, Fun3[Nat, Type0, Nat, Real]]], h Typed[ProjectionBundleOps[Type0]], i Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Complex]]], j Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]]) Fact {
+func (th spinCountDefThm) At[Type0 TypePhantom](a, b ext.Typed[Nat], c ext.Typed[ext.Fun2[Type0, Nat, Real]], d ext.Typed[Nat], e ext.Typed[ext.Fun2[Nat, Type0, Bool]], f ext.Typed[ext.Fun[Nat, ext.Fun3[Type0, Nat, Nat, Real]]], g ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, Type0, Nat, Real]]], h ext.Typed[ProjectionBundleOps[Type0]], i ext.Typed[ext.Fun[Nat, ext.Fun3[Type0, Nat, Nat, Complex]]], j ext.Typed[ext.Fun[Nat, ext.Fun[Nat, ext.Fun3[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Complex]]]]) Fact {
 	return th.Inst[Type0]().At(a, b, c, d, e, f, g, h, i, j)
 }
 
@@ -318,7 +319,7 @@ func (th spinCoverDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th spinCoverDefThm) At[Type0 TypePhantom](a, b Typed[Nat], c Typed[Fun2[Type0, Nat, Real]], d Typed[Nat], e Typed[Fun2[Nat, Type0, Bool]], f Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Real]]], g Typed[Fun[Nat, Fun3[Nat, Type0, Nat, Real]]], h Typed[ProjectionBundleOps[Type0]], i Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Complex]]], j Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]]) Fact {
+func (th spinCoverDefThm) At[Type0 TypePhantom](a, b ext.Typed[Nat], c ext.Typed[ext.Fun2[Type0, Nat, Real]], d ext.Typed[Nat], e ext.Typed[ext.Fun2[Nat, Type0, Bool]], f ext.Typed[ext.Fun[Nat, ext.Fun3[Type0, Nat, Nat, Real]]], g ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, Type0, Nat, Real]]], h ext.Typed[ProjectionBundleOps[Type0]], i ext.Typed[ext.Fun[Nat, ext.Fun3[Type0, Nat, Nat, Complex]]], j ext.Typed[ext.Fun[Nat, ext.Fun[Nat, ext.Fun3[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Complex]]]]) Fact {
 	return th.Inst[Type0]().At(a, b, c, d, e, f, g, h, i, j)
 }
 
@@ -338,7 +339,7 @@ func (th spinEmbeddingDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th spinEmbeddingDefThm) At[Type0 TypePhantom](a, b Typed[Nat], c Typed[Fun2[Type0, Nat, Real]], d Typed[Nat], e Typed[Fun2[Nat, Type0, Bool]], f Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Real]]], g Typed[Fun[Nat, Fun3[Nat, Type0, Nat, Real]]], h Typed[ProjectionBundleOps[Type0]], i Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Complex]]], j Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]]) Fact {
+func (th spinEmbeddingDefThm) At[Type0 TypePhantom](a, b ext.Typed[Nat], c ext.Typed[ext.Fun2[Type0, Nat, Real]], d ext.Typed[Nat], e ext.Typed[ext.Fun2[Nat, Type0, Bool]], f ext.Typed[ext.Fun[Nat, ext.Fun3[Type0, Nat, Nat, Real]]], g ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, Type0, Nat, Real]]], h ext.Typed[ProjectionBundleOps[Type0]], i ext.Typed[ext.Fun[Nat, ext.Fun3[Type0, Nat, Nat, Complex]]], j ext.Typed[ext.Fun[Nat, ext.Fun[Nat, ext.Fun3[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Complex]]]]) Fact {
 	return th.Inst[Type0]().At(a, b, c, d, e, f, g, h, i, j)
 }
 
@@ -358,7 +359,7 @@ func (th spinFrameDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th spinFrameDefThm) At[Type0 TypePhantom](a, b Typed[Nat], c Typed[Fun2[Type0, Nat, Real]], d Typed[Nat], e Typed[Fun2[Nat, Type0, Bool]], f Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Real]]], g Typed[Fun[Nat, Fun3[Nat, Type0, Nat, Real]]], h Typed[ProjectionBundleOps[Type0]], i Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Complex]]], j Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]]) Fact {
+func (th spinFrameDefThm) At[Type0 TypePhantom](a, b ext.Typed[Nat], c ext.Typed[ext.Fun2[Type0, Nat, Real]], d ext.Typed[Nat], e ext.Typed[ext.Fun2[Nat, Type0, Bool]], f ext.Typed[ext.Fun[Nat, ext.Fun3[Type0, Nat, Nat, Real]]], g ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, Type0, Nat, Real]]], h ext.Typed[ProjectionBundleOps[Type0]], i ext.Typed[ext.Fun[Nat, ext.Fun3[Type0, Nat, Nat, Complex]]], j ext.Typed[ext.Fun[Nat, ext.Fun[Nat, ext.Fun3[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Complex]]]]) Fact {
 	return th.Inst[Type0]().At(a, b, c, d, e, f, g, h, i, j)
 }
 
@@ -378,7 +379,7 @@ func (th spinHalfDimDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th spinHalfDimDefThm) At[Type0 TypePhantom](a, b Typed[Nat], c Typed[Fun2[Type0, Nat, Real]], d Typed[Nat], e Typed[Fun2[Nat, Type0, Bool]], f Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Real]]], g Typed[Fun[Nat, Fun3[Nat, Type0, Nat, Real]]], h Typed[ProjectionBundleOps[Type0]], i Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Complex]]], j Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]]) Fact {
+func (th spinHalfDimDefThm) At[Type0 TypePhantom](a, b ext.Typed[Nat], c ext.Typed[ext.Fun2[Type0, Nat, Real]], d ext.Typed[Nat], e ext.Typed[ext.Fun2[Nat, Type0, Bool]], f ext.Typed[ext.Fun[Nat, ext.Fun3[Type0, Nat, Nat, Real]]], g ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, Type0, Nat, Real]]], h ext.Typed[ProjectionBundleOps[Type0]], i ext.Typed[ext.Fun[Nat, ext.Fun3[Type0, Nat, Nat, Complex]]], j ext.Typed[ext.Fun[Nat, ext.Fun[Nat, ext.Fun3[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Complex]]]]) Fact {
 	return th.Inst[Type0]().At(a, b, c, d, e, f, g, h, i, j)
 }
 
@@ -398,7 +399,7 @@ func (th spinSpinorFrameDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th spinSpinorFrameDefThm) At[Type0 TypePhantom](a, b Typed[Nat], c Typed[Fun2[Type0, Nat, Real]], d Typed[Nat], e Typed[Fun2[Nat, Type0, Bool]], f Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Real]]], g Typed[Fun[Nat, Fun3[Nat, Type0, Nat, Real]]], h Typed[ProjectionBundleOps[Type0]], i Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Complex]]], j Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]]) Fact {
+func (th spinSpinorFrameDefThm) At[Type0 TypePhantom](a, b ext.Typed[Nat], c ext.Typed[ext.Fun2[Type0, Nat, Real]], d ext.Typed[Nat], e ext.Typed[ext.Fun2[Nat, Type0, Bool]], f ext.Typed[ext.Fun[Nat, ext.Fun3[Type0, Nat, Nat, Real]]], g ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, Type0, Nat, Real]]], h ext.Typed[ProjectionBundleOps[Type0]], i ext.Typed[ext.Fun[Nat, ext.Fun3[Type0, Nat, Nat, Complex]]], j ext.Typed[ext.Fun[Nat, ext.Fun[Nat, ext.Fun3[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Complex]]]]) Fact {
 	return th.Inst[Type0]().At(a, b, c, d, e, f, g, h, i, j)
 }
 
@@ -414,7 +415,7 @@ func (th spinStructureOpsEqThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th spinStructureOpsEqThm) At[Type0 TypePhantom](u, v Typed[SpinStructureOps[Type0]]) Fact {
+func (th spinStructureOpsEqThm) At[Type0 TypePhantom](u, v ext.Typed[SpinStructureOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(u, v)
 }
 
@@ -430,7 +431,7 @@ func (th spinStructureOpsInductionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th spinStructureOpsInductionThm) At[Type0 TypePhantom](P Typed[Set[SpinStructureOps[Type0]]], x Typed[SpinStructureOps[Type0]]) Fact {
+func (th spinStructureOpsInductionThm) At[Type0 TypePhantom](P ext.Typed[ext.Set[SpinStructureOps[Type0]]], x ext.Typed[SpinStructureOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(P, x)
 }
 
@@ -446,7 +447,7 @@ func (th spinStructureOpsRecursionThm) Inst(bindA, bindZ TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindZ)
 }
 
-func (th spinStructureOpsRecursionThm) At[Type0, Type1 TypePhantom](mk_spin_structure_ Typed[Fun[Nat, Fun[Nat, Fun[Fun2[Type0, Nat, Real], Fun[Nat, Fun[Fun2[Nat, Type0, Bool], Fun[Fun[Nat, Fun3[Type0, Nat, Nat, Real]], Fun[Fun[Nat, Fun3[Nat, Type0, Nat, Real]], Fun3[ProjectionBundleOps[Type0], Fun[Nat, Fun3[Type0, Nat, Nat, Complex]], Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]], Type1]]]]]]]]]) Fact {
+func (th spinStructureOpsRecursionThm) At[Type0, Type1 TypePhantom](mk_spin_structure_ ext.Typed[ext.Fun[Nat, ext.Fun[Nat, ext.Fun[ext.Fun2[Type0, Nat, Real], ext.Fun[Nat, ext.Fun[ext.Fun2[Nat, Type0, Bool], ext.Fun[ext.Fun[Nat, ext.Fun3[Type0, Nat, Nat, Real]], ext.Fun[ext.Fun[Nat, ext.Fun3[Nat, Type0, Nat, Real]], ext.Fun3[ProjectionBundleOps[Type0], ext.Fun[Nat, ext.Fun3[Type0, Nat, Nat, Complex]], ext.Fun[Nat, ext.Fun[Nat, ext.Fun3[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Complex]]], Type1]]]]]]]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindZ[Type1]()).At(mk_spin_structure_)
 }
 
@@ -466,7 +467,7 @@ func (th spinTransitionDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th spinTransitionDefThm) At[Type0 TypePhantom](a, b Typed[Nat], c Typed[Fun2[Type0, Nat, Real]], d Typed[Nat], e Typed[Fun2[Nat, Type0, Bool]], f Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Real]]], g Typed[Fun[Nat, Fun3[Nat, Type0, Nat, Real]]], h Typed[ProjectionBundleOps[Type0]], i Typed[Fun[Nat, Fun3[Type0, Nat, Nat, Complex]]], j Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]]) Fact {
+func (th spinTransitionDefThm) At[Type0 TypePhantom](a, b ext.Typed[Nat], c ext.Typed[ext.Fun2[Type0, Nat, Real]], d ext.Typed[Nat], e ext.Typed[ext.Fun2[Nat, Type0, Bool]], f ext.Typed[ext.Fun[Nat, ext.Fun3[Type0, Nat, Nat, Real]]], g ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, Type0, Nat, Real]]], h ext.Typed[ProjectionBundleOps[Type0]], i ext.Typed[ext.Fun[Nat, ext.Fun3[Type0, Nat, Nat, Complex]]], j ext.Typed[ext.Fun[Nat, ext.Fun[Nat, ext.Fun3[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Complex]]]]) Fact {
 	return th.Inst[Type0]().At(a, b, c, d, e, f, g, h, i, j)
 }
 
@@ -482,7 +483,7 @@ func (th spinorBundleExistsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th spinorBundleExistsThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], σ Typed[SpinStructureOps[Type0]]) Fact {
+func (th spinorBundleExistsThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], σ ext.Typed[SpinStructureOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, σ)
 }
 
@@ -510,7 +511,7 @@ func (th localSpinConnectionDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th localSpinConnectionDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], σ Typed[SpinStructureOps[Type0]], i, p, q Typed[Nat], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], y Typed[Fun[Nat, Real]], V Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th localSpinConnectionDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], σ ext.Typed[SpinStructureOps[Type0]], i, p, q ext.Typed[Nat], c ext.Typed[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]], y ext.Typed[ext.Fun[Nat, Real]], V ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return th.Inst[Type0]().At(M, σ, i, p, q, c, y, V)
 }
 
@@ -530,6 +531,6 @@ func (th spinorRealizationDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th spinorRealizationDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], σ Typed[SpinStructureOps[Type0]]) Fact {
+func (th spinorRealizationDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], σ ext.Typed[SpinStructureOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, σ)
 }

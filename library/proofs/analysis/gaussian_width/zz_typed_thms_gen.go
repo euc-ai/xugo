@@ -7,6 +7,7 @@
 package gaussian_width
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -20,7 +21,7 @@ func (th gaussianPlaneThm) DepName() string { return th.entry.Name }
 
 func (th gaussianPlaneThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th gaussianPlaneThm) At(S Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th gaussianPlaneThm) At(S ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, S)
 }
 

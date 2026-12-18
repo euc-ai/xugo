@@ -8,6 +8,7 @@ package quasi_closed_field
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -39,7 +40,7 @@ func (th curveFunctionFieldQuasiClosedThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th curveFunctionFieldQuasiClosedThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
+func (th curveFunctionFieldQuasiClosedThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t)
 }
 
@@ -54,7 +55,7 @@ func (th curveFunctionFieldQuasiClosedThm) Read[S interface {
 	return curveFunctionFieldQuasiClosedReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th curveFunctionFieldQuasiClosedReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
+func (th curveFunctionFieldQuasiClosedReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, t)
 }
 
@@ -70,7 +71,7 @@ func (th fieldNormFormThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldNormFormThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], K Typed[Set[Type0]], n, d Typed[Nat], G Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
+func (th fieldNormFormThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], n, d ext.Typed[Nat], G ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.Inst[Type0]().At(L, K, n, d, G)
 }
 
@@ -85,7 +86,7 @@ func (th fieldNormFormThm) Read[S interface {
 	return fieldNormFormReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldNormFormReading[Car0]) At[Type0 TypePhantom](K Typed[Set[Type0]], n, d Typed[Nat], G Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
+func (th fieldNormFormReading[Car0]) At[Type0 TypePhantom](K ext.Typed[ext.Set[Type0]], n, d ext.Typed[Nat], G ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.fact.At(K, n, d, G)
 }
 
@@ -101,7 +102,7 @@ func (th formsCommonZeroThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th formsCommonZeroThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], n, r Typed[Nat], P Typed[Fun2[Nat, Fun[Nat, Nat], Type0]]) Fact {
+func (th formsCommonZeroThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], n, r ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.Inst[Type0]().At(M, n, r, P)
 }
 
@@ -116,7 +117,7 @@ func (th formsCommonZeroThm) Read[S interface {
 	return formsCommonZeroReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th formsCommonZeroReading[Car0]) At[Type0 TypePhantom](n, r Typed[Nat], P Typed[Fun2[Nat, Fun[Nat, Nat], Type0]]) Fact {
+func (th formsCommonZeroReading[Car0]) At[Type0 TypePhantom](n, r ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.fact.At(n, r, P)
 }
 
@@ -132,7 +133,7 @@ func (th polynomialRingFormZeroThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th polynomialRingFormZeroThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0], n, d Typed[Nat], P Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
+func (th polynomialRingFormZeroThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], n, d ext.Typed[Nat], P ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.Inst[Type0]().At(M, k, t, n, d, P)
 }
 
@@ -147,7 +148,7 @@ func (th polynomialRingFormZeroThm) Read[S interface {
 	return polynomialRingFormZeroReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th polynomialRingFormZeroReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], t *Member[Type0, Car0], n, d Typed[Nat], P Typed[Fun[Fun[Nat, Nat], Type0]]) proof.PremiseGroup {
+func (th polynomialRingFormZeroReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], t *proof.Member[Type0, Car0], n, d ext.Typed[Nat], P ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, t, n, d, P), t)
 }
 
@@ -167,7 +168,7 @@ func (th quasiClosedFieldDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th quasiClosedFieldDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]]) Fact {
+func (th quasiClosedFieldDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(F)
 }
 
@@ -183,7 +184,7 @@ func (th quasiClosedFiniteExtensionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th quasiClosedFiniteExtensionThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, L Typed[Set[Type0]]) Fact {
+func (th quasiClosedFiniteExtensionThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, L ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, K, L)
 }
 
@@ -198,7 +199,7 @@ func (th quasiClosedFiniteExtensionThm) Read[S interface {
 	return quasiClosedFiniteExtensionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th quasiClosedFiniteExtensionReading[Car0]) At[Type0 TypePhantom](K, L Typed[Set[Type0]]) Fact {
+func (th quasiClosedFiniteExtensionReading[Car0]) At[Type0 TypePhantom](K, L ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(K, L)
 }
 
@@ -214,7 +215,7 @@ func (th quasiClosedNormSurjectiveThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th quasiClosedNormSurjectiveThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, L Typed[Set[Type0]], a Typed[Type0]) Fact {
+func (th quasiClosedNormSurjectiveThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, L ext.Typed[ext.Set[Type0]], a ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, K, L, a)
 }
 
@@ -229,7 +230,7 @@ func (th quasiClosedNormSurjectiveThm) Read[S interface {
 	return quasiClosedNormSurjectiveReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th quasiClosedNormSurjectiveReading[Car0]) At[Type0 TypePhantom](K, L Typed[Set[Type0]], a Typed[Type0]) Fact {
+func (th quasiClosedNormSurjectiveReading[Car0]) At[Type0 TypePhantom](K, L ext.Typed[ext.Set[Type0]], a ext.Typed[Type0]) Fact {
 	return th.fact.At(K, L, a)
 }
 
@@ -245,7 +246,7 @@ func (th tsenTheoremThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th tsenTheoremThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0]) Fact {
+func (th tsenTheoremThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, k, t)
 }
 
@@ -260,6 +261,6 @@ func (th tsenTheoremThm) Read[S interface {
 	return tsenTheoremReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th tsenTheoremReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], t *Member[Type0, Car0]) proof.PremiseGroup {
+func (th tsenTheoremReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], t *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, t), t)
 }

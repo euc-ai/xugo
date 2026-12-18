@@ -8,6 +8,7 @@ package ultrafilter
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -32,7 +33,7 @@ func (th compactLimitThm) Inst(bindI, bindA, bindB, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindI, bindA, bindB, bindD)
 }
 
-func (th compactLimitThm) At[Type0, Type1, Type2, Type3 TypePhantom](U Typed[Set[Set[Type0]]], T Typed[Set[Set[Type1]]], f Typed[Fun[Type0, Type1]]) Fact {
+func (th compactLimitThm) At[Type0, Type1, Type2, Type3 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], T ext.Typed[ext.Set[ext.Set[Type1]]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindI[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindB[Type2](), TypeBinder.BindD[Type3]()).At(U, T, f)
 }
 
@@ -44,7 +45,7 @@ func (th compactLimitThm) Read(instance any) compactLimitReading {
 	return compactLimitReading{fact: Read(th.entry, instance)}
 }
 
-func (th compactLimitReading) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type1]]], f Typed[Fun[Type0, Type1]]) Fact {
+func (th compactLimitReading) At[Type0, Type1 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type1]]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.fact.At(T, f)
 }
 
@@ -60,8 +61,36 @@ func (th filterExtensionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th filterExtensionThm) At[Type0 TypePhantom](F Typed[Set[Set[Type0]]]) Fact {
+func (th filterExtensionThm) At[Type0 TypePhantom](F ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(F)
+}
+
+type ultraFiniteMeetThm struct{ entry *registry.ProofEntry }
+
+func (th ultraFiniteMeetThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th ultraFiniteMeetThm) DepName() string { return th.entry.Name }
+
+func (th ultraFiniteMeetThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th ultraFiniteMeetThm) Inst(bindI, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindI, bindB)
+}
+
+func (th ultraFiniteMeetThm) At[Type0, Type1 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], G ext.Typed[ext.Set[Type1]], P ext.Typed[ext.Fun2[Type1, Type0, Bool]]) Fact {
+	return th.Inst(TypeBinder.BindI[Type0](), TypeBinder.BindB[Type1]()).At(U, G, P)
+}
+
+type ultraFiniteMeetReading struct{ fact Fact }
+
+func (th ultraFiniteMeetReading) AsFact() Fact { return th.fact }
+
+func (th ultraFiniteMeetThm) Read(instance any) ultraFiniteMeetReading {
+	return ultraFiniteMeetReading{fact: Read(th.entry, instance)}
+}
+
+func (th ultraFiniteMeetReading) At[Type0, Type1 TypePhantom](G ext.Typed[ext.Set[Type1]], P ext.Typed[ext.Fun2[Type1, Type0, Bool]]) Fact {
+	return th.fact.At(G, P)
 }
 
 type ultraLimitDefThm struct{ entry *registry.ProofEntry }
@@ -80,7 +109,7 @@ func (th ultraLimitDefThm) Inst(bindI, bindA TypeBinding) Fact {
 	return Inst(th.entry, bindI, bindA)
 }
 
-func (th ultraLimitDefThm) At[Type0, Type1 TypePhantom](U Typed[Set[Set[Type0]]], T Typed[Set[Set[Type1]]], f Typed[Fun[Type0, Type1]], x Typed[Type1]) Fact {
+func (th ultraLimitDefThm) At[Type0, Type1 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], T ext.Typed[ext.Set[ext.Set[Type1]]], f ext.Typed[ext.Fun[Type0, Type1]], x ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindI[Type0](), TypeBinder.BindA[Type1]()).At(U, T, f, x)
 }
 
@@ -100,6 +129,6 @@ func (th ultraOnDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th ultraOnDefThm) At[Type0 TypePhantom](U Typed[Set[Set[Type0]]]) Fact {
+func (th ultraOnDefThm) At[Type0 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(U)
 }

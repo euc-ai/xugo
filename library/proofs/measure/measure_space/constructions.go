@@ -750,3 +750,83 @@ var DiscreteMeasure = discreteMeasureThm{family.Add(registry.ProofEntry{
 		})
 	}),
 })}
+
+// DiracMeasure — the point mass at a point a of Ω is a measure on any
+// σ-algebra on Ω, of total mass one. The empty set misses a. A disjoint
+// sequence E holds a in at most one of its sets: if in none, its union misses
+// a and every mass is zero; if in E(k), then in E(k) alone, so its union has
+// mass one and the series of masses is one at k and zero elsewhere. And Ω
+// holds a.
+var DiracMeasure = diracMeasureThm{family.Add(registry.ProofEntry{
+	Name: "DiracMeasure",
+	Key:  "prop_e023a614b32ac1fa",
+	Reading: "a ∈ Ω is load-bearing: otherwise Ω has mass 0. No condition on S " +
+		"beyond being a σ-algebra on Ω: every set has a definite mass, measurable or not.",
+	Build: family.Theorem(Statement{
+		Binders:    "∀Ω:set(A). ∀S:set(set(A)). ∀a:A.",
+		Hypotheses: []string{"sigma_algebra_on(Ω, S)", "a ∈ Ω"},
+		Conclusion: "measure_on(Ω, S, dirac_measure(a)) ∧ dirac_measure(a, Ω) = &1",
+	}, func(arg *Argument, Ω *Expr[Set[A]], S *Expr[Set[Set[A]]], a *Expr[A], sigma, aIn Fact) {
+		empty := arg.TermAs[Set[A]]("∅")
+		arg.Show(
+			"the point mass is a measure on S, of total mass one",
+			SplitConj(
+				Case(
+					"the point mass is a measure on S",
+					MeasureOn.Intro(
+						Case(
+							"S is a σ-algebra on Ω",
+							By(sigma)),
+						Case(
+							"the empty set misses a, so has mass zero",
+							By(DiracMeasureDef.At(a, empty), set_basic.NotInEmpty)),
+						Case(
+							"a disjoint sequence holds a in at most one of its sets",
+							Derive(func(b *Argument) {
+								b.FixAs[Fun[Nat, Set[A]]]("E")
+								given := b.Conjuncts(
+									b.Assume(),
+									"every E(n) is measurable",
+									"the E(n) are disjoint")
+								disjoint := given[1]
+								b.Cases(b.Term("∀n:num. a ∉ E(n)"))
+								b.When(
+									"no E(n) holds a",
+									func(c *Argument, none Fact) {
+										outside := c.Have(
+											"so the union misses a",
+											"a ∉ ⋃image(E, 𝕌)",
+											BySets(none))
+										c.Show(
+											"and the union and every E(n) have mass zero",
+											Simp(Fwd(DiracMeasureDef), Fwd(none), Fwd(outside)),
+											Cite(extended_nonneg_real.SeriesZero))
+									})
+								b.Otherwise(
+									"some E(k) holds a",
+									func(c *Argument, some Fact) {
+										k, inK := c.ObtainAs[Nat](
+											"take such a k",
+											"∃k:num. a ∈ E(k)",
+											By(some))
+										alone := c.Have(
+											"E(k) is the only one, the E(n) being disjoint",
+											"∀n:num. a ∈ E(n) ⇔ n = k",
+											c.ForEach(func(n *Expr[Nat]) Action {
+												return BySets(disjoint.At(n, k), inK)
+											}))
+										inUnion := c.Have(
+											"so the union holds a",
+											"a ∈ ⋃image(E, 𝕌)",
+											BySets(inK))
+										c.Show(
+											"the union has mass one, and the masses of the E(n) are one at k alone",
+											Simp(Fwd(DiracMeasureDef), Fwd(alone), Fwd(inUnion)),
+											Cite(extended_nonneg_real.SeriesSingleton))
+									})
+							})))),
+				Case(
+					"Ω holds a, so its mass is one",
+					By(aIn, DiracMeasureDef.At(a, Ω)))))
+	}),
+})}

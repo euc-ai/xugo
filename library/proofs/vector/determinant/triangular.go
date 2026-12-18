@@ -9,7 +9,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/symmetric_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
-	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
 	"github.com/euc-ai/xugo/library/proofs/vector/matrix"
@@ -229,7 +228,7 @@ func scalarDiagonal(ctx *Script) *GoalStackNode {
 		size := arg.Have(
 			"there are exactly d active diagonal positions",
 			"finite(«rowsD») ∧ card(«rowsD») = d",
-			By(At(num_segment.HasSizeBelowStrict, d), cardinality.HasSizeDef))
+			By(num_segment.FiniteBelowStrict.At(d), num_segment.CardBelowStrict.At(d)))
 		constant := arg.Have(
 			"each factor on the diagonal equals the scalar",
 			"module_sum(R.mul, R.one, «rowsD», λi:num. «sDiag»(i, i)) = "+
@@ -389,3 +388,117 @@ func determinantIdentity(a *Argument, c comm_ring.CommRingFact[on.C], n *Expr[Na
 						a.TermAs[Set[Nat]]("{i:num | i < n}"),
 						a.TermAs[Fun[Nat, A]]("λi:num. matrix_identity(c, n, i, i)"))))))
 }
+
+// DiagonalTraceDeterminant — a diagonal matrix with its diagonal values in a
+// commutative ring is a matrix over the ring, its trace is the sum and its
+// determinant the product of the diagonal values: it vanishes below the
+// diagonal, so its determinant is the product of its diagonal.
+var DiagonalTraceDeterminant = diagonalTraceDeterminantThm{family.Add(registry.ProofEntry{
+	Name: "DiagonalTraceDeterminant",
+	Key:  "prop_8cc1f5b46c1a8c22",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:comm_ring_on(A). ∀n:num. ∀v:(num → A).",
+		Hypotheses: []string{
+			"∀i:num. i < n ⇒ v(i) ∈ R.carrier",
+		},
+		Conclusion: "matrix_over(R, n, «diagonal») ∧ " +
+			"matrix_trace(R, n, «diagonal») = module_sum(R.add, R.zero, {i:num | i < n}, v) ∧ " +
+			"determinant(R, n, «diagonal») = module_sum(R.mul, R.one, {i:num | i < n}, v)",
+		Abbrev: Abbrev{
+			{Name: "diagonal", Text: "λi:num. λj:num. COND(i < n ∧ i = j, v(i), R.zero)"},
+		},
+	},
+		func(a *Argument, R comm_ring.CommRingFact[on.R], n *Expr[Nat], v *Arrow[Nat, A], h Fact) {
+			ring := a.TermAs[RingOps[A]]("R")
+			indices := a.TermAs[Set[Nat]]("{i:num | i < n}")
+			diagonal := a.TermAs[Fun2[Nat, Nat, A]]("«diagonal»")
+			entriesIn := a.Have(
+				"each entry is a diagonal value or zero",
+				"∀i j:num. «diagonal»(i, j) ∈ R.carrier",
+				Derive(func(b *Argument) {
+					i := b.FixAs[Nat]("i")
+					b.FixAs[Nat]("j")
+					b.Show(
+						"the diagonal values and zero lie in the ring",
+						By(comm_ring.ZeroIn.Read(R), At(h, i)))
+				}),
+			)
+			padding := a.Have(
+				"the matrix vanishes outside the n × n square",
+				"∀i j:num. n ≤ i ∨ n ≤ j ⇒ «diagonal»(i, j) = R.zero",
+				Derive(func(b *Argument) {
+					b.FixAs[Nat]("i")
+					b.FixAs[Nat]("j")
+					padded := b.Assume()
+					offDiagonal := b.Have(
+						"a position outside the square is off the diagonal",
+						"¬(i < n ∧ i = j)",
+						ByArith(padded))
+					b.Show(
+						"zero fills it",
+						By(offDiagonal))
+				}),
+			)
+			diagonalOver := a.Have(
+				"the diagonal matrix is a matrix over the ring",
+				"matrix_over(R, n, «diagonal»)",
+				By(R, entriesIn, padding, matrix.MatrixOverEntries.At(ring, n, diagonal)),
+			)
+			triangular := a.Have(
+				"the entries below the diagonal vanish",
+				"∀i j:num. j < i ∧ i < n ⇒ «diagonal»(i, j) = R.zero",
+				Derive(func(b *Argument) {
+					b.FixAs[Nat]("i")
+					b.FixAs[Nat]("j")
+					below := b.Assume()
+					offDiagonal := b.Have(
+						"a position below the diagonal is off it",
+						"¬(i < n ∧ i = j)",
+						ByArith(below))
+					b.Show(
+						"zero fills it",
+						By(offDiagonal))
+				}),
+			)
+			diagonalEntries := a.Have(
+				"the diagonal entries are the values",
+				"∀i:num. i ∈ {i:num | i < n} ⇒ «diagonal»(i, i) = v(i)",
+				Derive(func(b *Argument) {
+					b.FixAs[Nat]("i")
+					below := b.Assume()
+					b.Show(
+						"read the entry on the diagonal",
+						BySets(below))
+				}),
+			)
+			trace := a.Have(
+				"the trace adds the diagonal values",
+				"matrix_trace(R, n, «diagonal») = module_sum(R.add, R.zero, {i:num | i < n}, v)",
+				By(
+					diagonalEntries,
+					matrix.MatrixTraceDef.At(ring, n, diagonal),
+					finite_sum.ModuleSumCongruence.At(
+						a.TermAs[Op[A]]("R.add"),
+						a.TermAs[A]("R.zero"),
+						indices,
+						a.TermAs[Fun[Nat, A]]("λi:num. «diagonal»(i, i)"),
+						v)),
+			)
+			a.Show(
+				"a triangular matrix has the product of its diagonal as determinant",
+				By(
+					trace,
+					R,
+					diagonalOver,
+					triangular,
+					diagonalEntries,
+					DeterminantTriangular.At(ring, n, diagonal),
+					finite_sum.ModuleSumCongruence.At(
+						a.TermAs[Op[A]]("R.mul"),
+						a.TermAs[A]("R.one"),
+						indices,
+						a.TermAs[Fun[Nat, A]]("λi:num. «diagonal»(i, i)"),
+						v)),
+			)
+		}),
+})}

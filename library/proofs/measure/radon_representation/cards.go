@@ -40,9 +40,9 @@ var PositiveExtension = positiveExtensionThm{family.Add(registry.ProofEntry{
 			"    ((∀f g:(A → real). f ∈ V ∧ g ∈ V ∧ (∀x:A. f(x) ≤ g(x)) ⇒ L(f) ≤ L(g)) ⇒ " +
 			"        ∀f:(A → real). f ∈ V ∧ (∀x:A. &0 ≤ f(x)) ⇒ &0 ≤ P(f))",
 	},
-		"P13 · §7 · Pressure/Measure/Sandwich. Begin on the span of h and extend one direction "+
-			"at a time in finite dimensions. Put each coordinate g in the closed interval [−L(−g), "+
-			"L(g)] and use the finite intersection property for the simultaneous extension."),
+		"Begin on the span of h and extend one direction at a time in finite "+
+			"dimensions. Put each coordinate g in the closed interval [−L(−g), L(g)] "+
+			"and use the finite intersection property for the simultaneous extension."),
 })}
 
 var CompactCutoffs = compactCutoffsThm{family.Add(registry.ProofEntry{
@@ -77,10 +77,9 @@ var CompactCutoffs = compactCutoffsThm{family.Add(registry.ProofEntry{
 			"        (∀x:A. &0 ≤ g(V, x) ∧ g(V, x) ≤ &1)) ∧ " +
 			"    (∀x:A. x ∈ K ⇒ Σ_{V∈U} g(V, x) = &1)",
 	},
-		"P26 · §7 · Pressure/Measure/Sandwich. Shrink the cover using relatively "+
-			"compact neighbourhoods and extract a finite subcover. Construct nonnegative "+
-			"Urysohn cutoffs, divide by their locally positive sum and multiply by a "+
-			"common cutoff. Verify support containment, including for a compact spectrum."),
+		"Shrink the cover using relatively compact neighbourhoods and extract a finite subcover. "+
+			"Construct nonnegative Urysohn cutoffs, divide by their locally positive sum and multiply "+
+			"by a common cutoff. Verify support containment, including for a compact spectrum."),
 })}
 
 var PositiveOuterMeasure = positiveOuterMeasureThm{family.Add(registry.ProofEntry{
@@ -109,17 +108,16 @@ var PositiveOuterMeasure = positiveOuterMeasureThm{family.Add(registry.ProofEntr
 			"    B ⊆ ⋃T ∧ C ⊆ ⋃T ∧ &0 < r ∧ (∀x y:A. x ∈ B ∧ y ∈ C ⇒ r ≤ d(x, y)) ⇒ " +
 			"    radon_outer(T, L, B ∪ C) = radon_outer(T, L, B) + radon_outer(T, L, C))",
 	},
-		"P27 · §7 · Pressure/Measure/Sandwich. Take the supremum over tests between zero "+
-			"and one supported inside each open set. Split compact supports by P26, then "+
-			"take the infimum over open supersets. Sets at positive distance admit disjoint "+
-			"neighbourhoods. A common cutoff bounds mass on relatively compact sets."),
+		"Take the supremum over tests between zero and one supported inside each open set. Split compact "+
+			"supports by CompactCutoffs, then take the infimum over open supersets. Sets at positive "+
+			"distance admit disjoint neighbourhoods. A common cutoff bounds mass on relatively compact sets."),
 })}
 
 var RadonRegularity = radonRegularityThm{family.Add(registry.ProofEntry{
 	Name: "RadonRegularity",
 	Key:  "prop_90a9e21b9e161708",
-	Reading: "The outer measure of P27 restricts to a locally finite " +
-		"Borel measure that is outer regular and inner regular by compact sets.",
+	Reading: "The outer measure of PositiveOuterMeasure restricts to a locally " +
+		"finite Borel measure that is outer regular and inner regular by compact sets.",
 	Deps: []registry.EntryLike{
 		CompactCutoffs,
 		PositiveOuterMeasure,
@@ -140,9 +138,9 @@ var RadonRegularity = radonRegularityThm{family.Add(registry.ProofEntry{
 		},
 		Conclusion: "positive_radon(T, radon_outer(T, L))",
 	},
-		"P28 · §7 · Pressure/Measure/Sandwich. Use distance layers and alternating strips to check "+
-			"the Carathéodory criterion for closed sets. Approximate open sets from inside using "+
-			"compactly supported tests. Extend to Borel sets by a countable relatively compact cover."),
+		"Use distance layers and alternating strips to check the Carathéodory "+
+			"criterion for closed sets. Approximate open sets from inside using compactly "+
+			"supported tests. Extend to Borel sets by a countable relatively compact cover."),
 })}
 
 var RadonRepresentation = radonRepresentationThm{family.Add(registry.ProofEntry{
@@ -181,8 +179,8 @@ var RadonRepresentation = radonRepresentationThm{family.Add(registry.ProofEntry{
 			"            f ∈ radon_tests(T) ⇒ measure_integral(⋃T, borel_sets(T), n, f) = L(f)) ⇒ " +
 			"        ∀B:set(A). B ∈ borel_sets(T) ⇒ n(B) = m(B))",
 	},
-		"P14 · §7 · Pressure/Measure/Sandwich. Use P26 on the compact support to separate "+
-			"levels of a test function. Bound the functional and the P28 integral between the same "+
-			"lower and upper sums. Recover signed tests by linearity. Approximate open sets by "+
-			"cutoffs and use regularity for uniqueness. On compact spaces the total mass is Λ(1)."),
+		"Use CompactCutoffs on the compact support to separate levels of a test function. "+
+			"Bound the functional and the RadonRegularity integral between the same lower and "+
+			"upper sums. Recover signed tests by linearity. Approximate open sets by cutoffs "+
+			"and use regularity for uniqueness. On compact spaces the total mass is Λ(1)."),
 })}

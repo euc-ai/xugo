@@ -139,6 +139,29 @@ var NumPairNonzero = numPairNonzeroThm{family.Add(registry.ProofEntry{
 	}),
 })}
 
+// NumPairBounds places the code strictly after each of its components.
+var NumPairBounds = numPairBoundsThm{family.Add(registry.ProofEntry{
+	Name: "NumPairBounds",
+	Key:  "prop_9783638d30e8f10e",
+	Build: family.Theorem("∀i j:num. i < num_pair(i, j) ∧ j < num_pair(i, j)",
+		func(a *Argument, i, j *Expr[Nat]) {
+			a.Do(Unfold(numPairDef))
+			power := a.TermAs[Nat]("2 ^ i")
+			odd := a.TermAs[Nat]("2 * j + 1")
+			factors := a.Have(
+				"each factor is at most their product",
+				"2 ^ i ≤ 2 ^ i * (2 * j + 1) ∧ 2 * j + 1 ≤ 2 ^ i * (2 * j + 1)",
+				ByArith(
+					nat_order.LessEqMulNonzero.At(power, odd),
+					nat_order.LessEqMulNonzero.At(odd, power),
+					nat_arith.PowTwoNonzero.At(i),
+					nat_arith.MulSym.At(power, odd)))
+			a.Show(
+				"the power exceeds i and the odd factor exceeds j",
+				ByArith(factors, nat_order.LessThanPowTwoSelf.At(i)))
+		}),
+})}
+
 // NumTagInjective — num_tag(b, x), which is suc(2x) when b holds and 2x
 // otherwise, is injective in the pair (b, x). Two values with the same
 // tag agree exactly when the x's do (suc and the factor 2 ≠ 0 cancel);

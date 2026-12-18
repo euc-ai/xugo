@@ -43,11 +43,10 @@ var TruncatedWittAddition = truncatedWittAdditionThm{family.Add(registry.ProofEn
 			"        ∃H:group_ops(num → A). " +
 			"            witt_addition(restrict_field(F, K), q, e, H) ∧ H.mul = G.mul ∧ H.inv = G.inv)",
 	},
-		"R19 · §6 · Marginal/WittPacking. Recurse on ghost components over a torsion-free "+
-			"polynomial ring to prove integrality and the group laws. Raising congruent terms "+
-			"to the qth power gains one power of q in the modulus by the binomial theorem. Use "+
-			"this for divisibility by qⁱ in the recurrence and for the shift identity before "+
-			"reduction. Weight variable i by qⁱ to obtain homogeneity and additive dilations."),
+		"Recurse on ghost components over a torsion-free polynomial ring to prove integrality and the "+
+			"group laws. Raising congruent terms to the qth power gains one power of q in the modulus by the "+
+			"binomial theorem. Use this for divisibility by qⁱ in the recurrence and for the shift identity "+
+			"before reduction. Weight variable i by qⁱ to obtain homogeneity and additive dilations."),
 })}
 
 var WittPacking = wittPackingThm{family.Add(registry.ProofEntry{
@@ -77,9 +76,8 @@ var WittPacking = wittPackingThm{family.Add(registry.ProofEntry{
 			"    witt_addition(restrict_field(F, K), q, e, G) ∧ " +
 			"    group_isomorphism(cyclic_power_group(q ^ e, n), G, i)",
 	},
-		"R20 · §6 · Marginal/WittInterpolation. Use the distinct roots of X^(qⁿ)−X and "+
-			"verify closure. Lift a basis modulo q, generate each successive layer and count "+
-			"elements. Use one packing map across coordinates so integer linear forms commute "+
-			"with it. Track interpolation degrees with a copy overhead independent of n. The "+
-			"two finite grids share an algebraic closure and need no nesting assumption."),
+		"Use the distinct roots of X^(qⁿ)−X and verify closure. Lift a basis modulo q, generate each "+
+			"successive layer and count elements. Use one packing map across coordinates so integer "+
+			"linear forms commute with it. Track interpolation degrees with a copy overhead independent "+
+			"of n. The two finite grids share an algebraic closure and need no nesting assumption."),
 })}

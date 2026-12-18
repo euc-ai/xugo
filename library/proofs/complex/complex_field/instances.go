@@ -7,7 +7,8 @@
 // structures that read that field: ℂ is an integral domain of characteristic
 // zero, the field's ring is ℂ's ring, so the field has characteristic zero
 // too, and the embedding of ℝ is a ring homomorphism, and so the embedding of
-// ℤ through ℝ. Last, Π read as the module chapter's fold at ℂ's multiplication.
+// ℤ through ℝ. Last, Π read as the module chapter's fold at ℂ's multiplication, and its two
+// clauses on the indices below n.
 
 package complex_field
 
@@ -23,6 +24,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
+	"github.com/euc-ai/xugo/library/proofs/iterate/monoidal"
 	"github.com/euc-ai/xugo/library/proofs/real/real_field"
 	"github.com/euc-ai/xugo/library/proofs/real/real_int"
 	"github.com/euc-ai/xugo/library/proofs/real/real_order_ring"
@@ -324,5 +326,38 @@ var ComplexProductModuleSum = complexProductModuleSumThm{family.Add(registry.Pro
 			"Π is the iterated operation at complex multiplication, which the fold is",
 			Unfold(ComplexProductDef),
 			By(finite, finite_sum.ModuleSumIteratedOp.Read(MulMonoid).At(s, f)))
+	}),
+})}
+
+// ComplexProductBelowClauses — the complex product below 0 is 1, and the
+// product below suc(k) is the product below k times the factor at k: the
+// clauses of the fold over the commutative monoid of complex multiplication.
+var ComplexProductBelowClauses = complexProductBelowClausesThm{family.Add(registry.ProofEntry{
+	Name: "ComplexProductBelowClauses",
+	Key:  "prop_52baecd0125f99e",
+	Build: family.Theorem(
+		"∀f:(num → complex). "+
+			"    complex_product({i:num | i < 0}, f) = &1 ∧ "+
+			"    (∀k:num. "+
+			"        complex_product({i:num | i < suc(k)}, f) = complex_product({i:num | i < k}, f) * f(k))",
+		func(a *Argument, f *Arrow[Nat, Complex]) {
+			a.Show(
+				"Π is the fold of complex multiplication, a commutative monoid with unit 1",
+				Unfold(ComplexProductDef),
+				By(monoidal.BelowClauses, comm_monoid.Monoidal, comm_monoid.Neutral, MulMonoid))
+		}),
+})}
+
+// ProductCongruence — a complex product reads its factor on the index set
+// alone: two factors agreeing there give the same product.
+var ProductCongruence = productCongruenceThm{family.Add(registry.ProofEntry{
+	Name: "ProductCongruence",
+	Key:  "prop_d2fc07fa7757bba6",
+	Build: family.Theorem(Statement{
+		Binders:    "∀s:set(A). ∀g f:(A → complex).",
+		Hypotheses: []string{"∀x:A. x ∈ s ⇒ g(x) = f(x)"},
+		Conclusion: "Π_{x∈s} g(x) = Π_{x∈s} f(x)",
+	}, func(a *Argument) {
+		a.Do(Unfold(ComplexProductDef), By(monoidal.Congruence, comm_monoid.Monoidal.Read(MulMonoid)))
 	}),
 })}

@@ -37,7 +37,7 @@ import (
 // plus at most ρ log₂ 3. Dividing by n leaves κ/n.
 var oneIndexStep = oneIndexStepThm{family.Add(registry.ProofEntry{
 	Name: "oneIndexStep",
-	Key:  "prop_2b5e27f94f67dc13",
+	Key:  "prop_95b2ef468bb16e0e",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:integral_domain_on(A). " +
 			"∀M:set(B). " +
@@ -51,7 +51,7 @@ var oneIndexStep = oneIndexStepThm{family.Add(registry.ProofEntry{
 		Hypotheses: []string{
 			"spectral_prices(R, M, H)",
 			"site_tensor_on(R, I, T)",
-			"∃y:(num → num → num). T.coeff(y) ≠ R.zero",
+			"site_nonzero(R, T)",
 			"m ∈ I",
 			"∀i:num. i ∈ I ∧ i ≠ m ⇒ p(i) ∈ M",
 			"metric_between(M, price_distance(R, H), a, b, u, c)",
@@ -261,8 +261,8 @@ var oneIndexStep = oneIndexStepThm{family.Add(registry.ProofEntry{
 			By(onT, Read(site_tensor.PowerOn, ring).At(I, T, n)))
 		powerNonzero := arg.Have(
 			"and it is nonzero",
-			"∃y:(num → num → num). «power».coeff(y) ≠ R.zero",
-			By(onT, nonzeroT, Read(site_tensor.PowerNonzero, R).At(I, T, n)))
+			"site_nonzero(R, «power»)",
+			By(onT, nonzeroT, site_tensor.SiteNonzeroDef, Read(site_tensor.PowerNonzero, R).At(I, T, n)))
 		V, numbered := arg.UnpackAs[site_tensor.SiteTensor[A, Nat]](
 			GroupPremises(
 				prices,
@@ -419,7 +419,7 @@ var oneIndexStep = oneIndexStepThm{family.Add(registry.ProofEntry{
 // h_c is at most h_a and at most h_b.
 var OneIndexConvexity = oneIndexConvexityThm{family.Add(registry.ProofEntry{
 	Name: "OneIndexConvexity",
-	Key:  "prop_a61b95c550e8dcfb",
+	Key:  "prop_d650c9b45cadada1",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:integral_domain_on(A). " +
 			"∀M:set(B). " +
@@ -433,7 +433,7 @@ var OneIndexConvexity = oneIndexConvexityThm{family.Add(registry.ProofEntry{
 		Hypotheses: []string{
 			"spectral_prices(R, M, H)",
 			"site_tensor_on(R, I, T)",
-			"∃y:(num → num → num). T.coeff(y) ≠ R.zero",
+			"site_nonzero(R, T)",
 			"m ∈ I",
 			"∀i:num. i ∈ I ∧ i ≠ m ⇒ p(i) ∈ M",
 			"metric_between(M, price_distance(R, H), a, b, u, c)",

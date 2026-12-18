@@ -335,21 +335,47 @@ func contextEqOpt(t Term, noSwap bool) *PropWrapper {
 }
 
 // contextEqSwaps decides whether `l = r` is read right-to-left: the
-// larger side goes on the LHS so the rewrite shrinks its target. One
-// exception: a bare VARIABLE against a numeral literal always reads
-// variable → numeral. By raw size a literal is the larger side (`1` is
-// bit1(_0), two symbols) and `p = 1` would read `1 → p`, rewriting the
-// literal — and the `1` inside `2`'s tower — into a variable the
-// arithmetic closer cannot evaluate (measured: `2 ≤ p` became
-// `bit0(p) ≤ p`). A variable's value is the literal, never the other
-// way round. Compound terms keep the size rule, towers included: a
-// datatype door's tag reasoning rewrites `1` into `suc(0)` inside a
-// larger tag on purpose, and the value is the same.
+// larger side goes on the LHS so the rewrite shrinks its target. Two
+// exceptions, each for a literal a size rule would rewrite away.
+//
+// A bare variable against a numeral TOWER reads variable → numeral. By
+// raw size `1` is bit1(_0), two symbols, and `p = 1` would read `1 → p`:
+// the `1` inside `2`'s tower rewritten too, `2 ≤ p` as `bit0(p) ≤ p`, a
+// term the arithmetic closer cannot evaluate.
+//
+// A numeral literal (ext.IsLiteral: a tower, or `&n` through the declared
+// embeddings) against a term that names a variable and is not one reads
+// toward the literal. An embedded literal is spelled with more symbols
+// than a small application — `complex_of_real(&1)` four, `f(s, 0)` three —
+// and `f(s, 0) = complex_of_real(&1)` would read the literal into
+// `f(s, 0)`, `f(s + &1, 0)` as `f(s + f(s, 0), 0)`, and the closer's own
+// reading of the application at its value would be taken back by the next
+// simplification. The rule orients and no more: a rewrite toward the
+// literal that does not shrink its target is still its caller's to refuse
+// (eqSimplify's size guard), and the value is then the arith path's to
+// read.
+//
+// A bare variable against an EMBEDDED literal keeps the size rule and
+// reads literal → variable, `x = &0` as `&0 → x`. The variable then
+// stands for the value through the leaf, in one spelling, which a cite's
+// match reads (`&0 < x` beside `x = &0` meets irreflexivity as `x < x`,
+// `int_div(&0, n)` beside `n = &0` a law at `int_div(m, &0)`); an embedded
+// literal stands inside no other literal, so nothing is broken as a tower
+// is; and the arith closer reads a variable at its value in a decision,
+// which no simplification takes back. Two ground sides keep the size rule
+// as well, towers included: a datatype door's tag reasoning rewrites `1`
+// into `suc(0)` inside a larger tag on purpose, and the value is the same.
 func contextEqSwaps(l, r Term) bool {
-	if isVarTerm(l) && isNumeralLiteral(r) {
+	if isVarTerm(l) && isNumeralTower(r) {
 		return false
 	}
-	if isNumeralLiteral(l) && isVarTerm(r) {
+	if isNumeralTower(l) && isVarTerm(r) {
+		return true
+	}
+	if ext.IsLiteral(r) && !isVarTerm(l) && namesVariable(l) {
+		return false
+	}
+	if ext.IsLiteral(l) && !isVarTerm(r) && namesVariable(r) {
 		return true
 	}
 	return l.Size() < r.Size()
@@ -361,11 +387,16 @@ func isVarTerm(t Term) bool {
 	return ok
 }
 
-// isNumeralLiteral reports whether t is a ground BIT tower — a numeral
-// literal, canonical or not.
-func isNumeralLiteral(t Term) bool {
+// isNumeralTower reports whether t is a ground BIT tower — a numeral of
+// ℕ, canonical or not.
+func isNumeralTower(t Term) bool {
 	_, ok := ext.NumeralValue(t)
 	return ok
+}
+
+// namesVariable reports whether a variable is free in t.
+func namesVariable(t Term) bool {
+	return len(t.Frees(func(VarTerm) bool { return true })) > 0
 }
 
 // ContextAbsEq is the universally-quantified generalization of contextEq.

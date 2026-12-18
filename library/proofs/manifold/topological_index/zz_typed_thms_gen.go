@@ -8,6 +8,7 @@ package topological_index
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
@@ -46,7 +47,7 @@ func (th embeddingIndexDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th embeddingIndexDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], f Typed[Fun2[Type0, Nat, Real]], h Typed[Fun2[Prod[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Fun[Nat, Complex]], Nat, Complex]], a Typed[Set[RelativeTriple[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]]]]]) Fact {
+func (th embeddingIndexDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[Nat], f ext.Typed[ext.Fun2[Type0, Nat, Real]], h ext.Typed[ext.Fun2[ext.Prod[ext.Prod[Type0, ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]], ext.Fun[Nat, Complex]], Nat, Complex]], a ext.Typed[ext.Set[RelativeTriple[ext.Prod[Type0, ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]]]]]) Fact {
 	return th.Inst[Type0]().At(M, N, f, h, a)
 }
 
@@ -62,7 +63,7 @@ func (th embeddingIndexDefinedThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th embeddingIndexDefinedThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], f Typed[Fun2[Type0, Nat, Real]], h Typed[Fun2[Prod[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Fun[Nat, Complex]], Nat, Complex]], a Typed[Set[RelativeTriple[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]]]]]) Fact {
+func (th embeddingIndexDefinedThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[Nat], f ext.Typed[ext.Fun2[Type0, Nat, Real]], h ext.Typed[ext.Fun2[ext.Prod[ext.Prod[Type0, ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]], ext.Fun[Nat, Complex]], Nat, Complex]], a ext.Typed[ext.Set[RelativeTriple[ext.Prod[Type0, ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]]]]]) Fact {
 	return th.Inst[Type0]().At(M, N, f, h, a)
 }
 
@@ -74,7 +75,7 @@ func (th embeddingIndexDefinedThm) Read(instance any) embeddingIndexDefinedReadi
 	return embeddingIndexDefinedReading{fact: Read(th.entry, instance)}
 }
 
-func (th embeddingIndexDefinedReading) At[Type0 TypePhantom](a Typed[Set[RelativeTriple[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]]]]]) Fact {
+func (th embeddingIndexDefinedReading) At[Type0 TypePhantom](a ext.Typed[ext.Set[RelativeTriple[ext.Prod[Type0, ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]]]]]) Fact {
 	return th.fact.At(a)
 }
 
@@ -86,7 +87,7 @@ func (th euclideanBottNormalizationThm) DepName() string { return th.entry.Name 
 
 func (th euclideanBottNormalizationThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th euclideanBottNormalizationThm) At(N Typed[Nat]) Fact {
+func (th euclideanBottNormalizationThm) At(N ext.Typed[Nat]) Fact {
 	return At(th.entry, N)
 }
 
@@ -102,7 +103,7 @@ func (th euclideanBottTripleDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th euclideanBottTripleDefThm) At(N Typed[Nat]) Fact {
+func (th euclideanBottTripleDefThm) At(N ext.Typed[Nat]) Fact {
 	return At(th.entry, N)
 }
 
@@ -122,7 +123,7 @@ func (th groupZpowDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th groupZpowDefThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], x Typed[Type0], k Typed[Int]) Fact {
+func (th groupZpowDefThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], x ext.Typed[Type0], k ext.Typed[Int]) Fact {
 	return th.Inst[Type0]().At(G, x, k)
 }
 
@@ -140,7 +141,7 @@ func (th indexDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th indexDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], a Typed[Set[RelativeTriple[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]]]]]) Fact {
+func (th indexDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], a ext.Typed[ext.Set[RelativeTriple[ext.Prod[Type0, ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]]]]]) Fact {
 	return th.Inst[Type0]().At(M, a)
 }
 
@@ -156,7 +157,7 @@ func (th normalProjectionSmoothThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th normalProjectionSmoothThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], f Typed[Fun2[Type0, Nat, Real]]) Fact {
+func (th normalProjectionSmoothThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[Nat], f ext.Typed[ext.Fun2[Type0, Nat, Real]]) Fact {
 	return th.Inst[Type0]().At(M, N, f)
 }
 
@@ -168,7 +169,7 @@ func (th pointPushforwardThm) DepName() string { return th.entry.Name }
 
 func (th pointPushforwardThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th pointPushforwardThm) At(N Typed[Nat], h Typed[Fun2[Prod[Prod[Fun[Nat, Real], Fun2[Prod[Set[Fun[Nat, Real]], Fun2[Fun[Nat, Real], Nat, Real]], Nat, Real]], Fun[Nat, Complex]], Nat, Complex]]) Fact {
+func (th pointPushforwardThm) At(N ext.Typed[Nat], h ext.Typed[ext.Fun2[ext.Prod[ext.Prod[ext.Fun[Nat, Real], ext.Fun2[ext.Prod[ext.Set[ext.Fun[Nat, Real]], ext.Fun2[ext.Fun[Nat, Real], Nat, Real]], Nat, Real]], ext.Fun[Nat, Complex]], Nat, Complex]]) Fact {
 	return At(th.entry, N, h)
 }
 
@@ -184,7 +185,7 @@ func (th tangentEmbeddingProperThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th tangentEmbeddingProperThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], f Typed[Fun2[Type0, Nat, Real]]) Fact {
+func (th tangentEmbeddingProperThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[Nat], f ext.Typed[ext.Fun2[Type0, Nat, Real]]) Fact {
 	return th.Inst[Type0]().At(M, N, f)
 }
 
@@ -200,7 +201,7 @@ func (th tangentNormalComplexOrientationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th tangentNormalComplexOrientationThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], f Typed[Fun2[Type0, Nat, Real]]) Fact {
+func (th tangentNormalComplexOrientationThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[Nat], f ext.Typed[ext.Fun2[Type0, Nat, Real]]) Fact {
 	return th.Inst[Type0]().At(M, N, f)
 }
 
@@ -220,7 +221,7 @@ func (th tangentNormalDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th tangentNormalDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], f Typed[Fun2[Type0, Nat, Real]]) Fact {
+func (th tangentNormalDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[Nat], f ext.Typed[ext.Fun2[Type0, Nat, Real]]) Fact {
 	return th.Inst[Type0]().At(M, N, f)
 }
 
@@ -240,7 +241,7 @@ func (th tangentTubeDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th tangentTubeDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], f Typed[Fun2[Type0, Nat, Real]], h Typed[Fun2[Prod[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Fun[Nat, Complex]], Nat, Complex]]) Fact {
+func (th tangentTubeDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[Nat], f ext.Typed[ext.Fun2[Type0, Nat, Real]], h ext.Typed[ext.Fun2[ext.Prod[ext.Prod[Type0, ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]], ext.Fun[Nat, Complex]], Nat, Complex]]) Fact {
 	return th.Inst[Type0]().At(M, N, f, h)
 }
 
@@ -256,7 +257,7 @@ func (th tangentTubeExistsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th tangentTubeExistsThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], f Typed[Fun2[Type0, Nat, Real]]) Fact {
+func (th tangentTubeExistsThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[Nat], f ext.Typed[ext.Fun2[Type0, Nat, Real]]) Fact {
 	return th.Inst[Type0]().At(M, N, f)
 }
 
@@ -272,7 +273,7 @@ func (th topologicalIndexHomomorphismThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th topologicalIndexHomomorphismThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]]) Fact {
+func (th topologicalIndexHomomorphismThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(M)
 }
 
@@ -296,7 +297,7 @@ func (th topologicalIndexOnEmbeddingThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th topologicalIndexOnEmbeddingThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], f Typed[Fun2[Type0, Nat, Real]], g Typed[Fun[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun3[Fun[Nat, Real], Nat, Nat, Real]]], h Typed[Fun2[Prod[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Fun[Nat, Complex]], Nat, Complex]], a Typed[Set[RelativeTriple[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]]]]]) Fact {
+func (th topologicalIndexOnEmbeddingThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[Nat], f ext.Typed[ext.Fun2[Type0, Nat, Real]], g ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun3[ext.Fun[Nat, Real], Nat, Nat, Real]]], h ext.Typed[ext.Fun2[ext.Prod[ext.Prod[Type0, ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]], ext.Fun[Nat, Complex]], Nat, Complex]], a ext.Typed[ext.Set[RelativeTriple[ext.Prod[Type0, ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]]]]]) Fact {
 	return th.Inst[Type0]().At(M, N, f, g, h, a)
 }
 
@@ -308,7 +309,7 @@ func (th topologicalIndexOnEmbeddingThm) Read(instance any) topologicalIndexOnEm
 	return topologicalIndexOnEmbeddingReading{fact: Read(th.entry, instance)}
 }
 
-func (th topologicalIndexOnEmbeddingReading) At[Type0 TypePhantom](N Typed[Nat], f Typed[Fun2[Type0, Nat, Real]], h Typed[Fun2[Prod[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Fun[Nat, Complex]], Nat, Complex]], a Typed[Set[RelativeTriple[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]]]]]) Fact {
+func (th topologicalIndexOnEmbeddingReading) At[Type0 TypePhantom](N ext.Typed[Nat], f ext.Typed[ext.Fun2[Type0, Nat, Real]], h ext.Typed[ext.Fun2[ext.Prod[ext.Prod[Type0, ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]], ext.Fun[Nat, Complex]], Nat, Complex]], a ext.Typed[ext.Set[RelativeTriple[ext.Prod[Type0, ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]]]]]) Fact {
 	return th.fact.At(N, f, h, a)
 }
 
@@ -324,7 +325,7 @@ func (th tubularChoiceIndependentThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th tubularChoiceIndependentThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], f Typed[Fun2[Type0, Nat, Real]], h, k Typed[Fun2[Prod[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Fun[Nat, Complex]], Nat, Complex]], a Typed[Set[RelativeTriple[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]]]]]) Fact {
+func (th tubularChoiceIndependentThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[Nat], f ext.Typed[ext.Fun2[Type0, Nat, Real]], h, k ext.Typed[ext.Fun2[ext.Prod[ext.Prod[Type0, ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]], ext.Fun[Nat, Complex]], Nat, Complex]], a ext.Typed[ext.Set[RelativeTriple[ext.Prod[Type0, ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]]]]]) Fact {
 	return th.Inst[Type0]().At(M, N, f, h, k, a)
 }
 
@@ -336,7 +337,7 @@ func (th tubularChoiceIndependentThm) Read(instance any) tubularChoiceIndependen
 	return tubularChoiceIndependentReading{fact: Read(th.entry, instance)}
 }
 
-func (th tubularChoiceIndependentReading) At[Type0 TypePhantom](k Typed[Fun2[Prod[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Fun[Nat, Complex]], Nat, Complex]], a Typed[Set[RelativeTriple[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]]]]]) Fact {
+func (th tubularChoiceIndependentReading) At[Type0 TypePhantom](k ext.Typed[ext.Fun2[ext.Prod[ext.Prod[Type0, ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]], ext.Fun[Nat, Complex]], Nat, Complex]], a ext.Typed[ext.Set[RelativeTriple[ext.Prod[Type0, ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]]]]]) Fact {
 	return th.fact.At(k, a)
 }
 
@@ -356,7 +357,7 @@ func (th normalDerivativeDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th normalDerivativeDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], f Typed[Fun2[Type0, Nat, Real]], p Typed[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]]], i, j Typed[Nat]) Fact {
+func (th normalDerivativeDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[Nat], f ext.Typed[ext.Fun2[Type0, Nat, Real]], p ext.Typed[ext.Prod[Type0, ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]]], i, j ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, N, f, p, i, j)
 }
 
@@ -376,7 +377,7 @@ func (th tangentEmbeddingDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th tangentEmbeddingDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], f Typed[Fun2[Type0, Nat, Real]], p Typed[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]]], i Typed[Nat]) Fact {
+func (th tangentEmbeddingDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[Nat], f ext.Typed[ext.Fun2[Type0, Nat, Real]], p ext.Typed[ext.Prod[Type0, ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]]], i ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, N, f, p, i)
 }
 
@@ -396,6 +397,6 @@ func (th tangentGermDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th tangentGermDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], f Typed[Fun2[Type0, Nat, Real]], z Typed[Prod[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Fun[Nat, Complex]]], i Typed[Nat]) Fact {
+func (th tangentGermDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[Nat], f ext.Typed[ext.Fun2[Type0, Nat, Real]], z ext.Typed[ext.Prod[ext.Prod[Type0, ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]], ext.Fun[Nat, Complex]]], i ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, N, f, z, i)
 }

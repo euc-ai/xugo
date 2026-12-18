@@ -7,6 +7,7 @@
 package site_isomorphism
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
@@ -87,7 +88,7 @@ func (th isomorphismOfSitesCategoriesThm) Inst(bindA, bindM TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindM)
 }
 
-func (th isomorphismOfSitesCategoriesThm) At[Type0, Type1 TypePhantom](C Typed[CategoryOps[Type0, Type1]], J Typed[Fun2[Type0, Set[Type1], Bool]], C_ Typed[CategoryOps[Type0, Type1]], J_ Typed[Fun2[Type0, Set[Type1], Bool]], Θ Typed[FunctorOps[Type0, Type1, Type0, Type1]]) Fact {
+func (th isomorphismOfSitesCategoriesThm) At[Type0, Type1 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]], J ext.Typed[ext.Fun2[Type0, ext.Set[Type1], Bool]], C_ ext.Typed[CategoryOps[Type0, Type1]], J_ ext.Typed[ext.Fun2[Type0, ext.Set[Type1], Bool]], Θ ext.Typed[FunctorOps[Type0, Type1, Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1]()).At(C, J, C_, J_, Θ)
 }
 
@@ -115,7 +116,7 @@ func (th isomorphismOfSitesComposeThm) Inst(bindA, bindM TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindM)
 }
 
-func (th isomorphismOfSitesComposeThm) At[Type0, Type1 TypePhantom](C Typed[CategoryOps[Type0, Type1]], J Typed[Fun2[Type0, Set[Type1], Bool]], C_ Typed[CategoryOps[Type0, Type1]], J_ Typed[Fun2[Type0, Set[Type1], Bool]], Θ Typed[FunctorOps[Type0, Type1, Type0, Type1]], C__ Typed[CategoryOps[Type0, Type1]], J__ Typed[Fun2[Type0, Set[Type1], Bool]], Θ_ Typed[FunctorOps[Type0, Type1, Type0, Type1]]) Fact {
+func (th isomorphismOfSitesComposeThm) At[Type0, Type1 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]], J ext.Typed[ext.Fun2[Type0, ext.Set[Type1], Bool]], C_ ext.Typed[CategoryOps[Type0, Type1]], J_ ext.Typed[ext.Fun2[Type0, ext.Set[Type1], Bool]], Θ ext.Typed[FunctorOps[Type0, Type1, Type0, Type1]], C__ ext.Typed[CategoryOps[Type0, Type1]], J__ ext.Typed[ext.Fun2[Type0, ext.Set[Type1], Bool]], Θ_ ext.Typed[FunctorOps[Type0, Type1, Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1]()).At(C, J, C_, J_, Θ, C__, J__, Θ_)
 }
 
@@ -127,7 +128,7 @@ func (th isomorphismOfSitesComposeThm) Read(instance any) isomorphismOfSitesComp
 	return isomorphismOfSitesComposeReading{fact: Read(th.entry, instance)}
 }
 
-func (th isomorphismOfSitesComposeReading) At[Type0, Type1 TypePhantom](C_ Typed[CategoryOps[Type0, Type1]], J_ Typed[Fun2[Type0, Set[Type1], Bool]], Θ Typed[FunctorOps[Type0, Type1, Type0, Type1]], C__ Typed[CategoryOps[Type0, Type1]], J__ Typed[Fun2[Type0, Set[Type1], Bool]], Θ_ Typed[FunctorOps[Type0, Type1, Type0, Type1]]) Fact {
+func (th isomorphismOfSitesComposeReading) At[Type0, Type1 TypePhantom](C_ ext.Typed[CategoryOps[Type0, Type1]], J_ ext.Typed[ext.Fun2[Type0, ext.Set[Type1], Bool]], Θ ext.Typed[FunctorOps[Type0, Type1, Type0, Type1]], C__ ext.Typed[CategoryOps[Type0, Type1]], J__ ext.Typed[ext.Fun2[Type0, ext.Set[Type1], Bool]], Θ_ ext.Typed[FunctorOps[Type0, Type1, Type0, Type1]]) Fact {
 	return th.fact.At(C_, J_, Θ, C__, J__, Θ_)
 }
 
@@ -143,7 +144,7 @@ func (th isomorphismOfSitesCoverImagesThm) Inst(bindA, bindM TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindM)
 }
 
-func (th isomorphismOfSitesCoverImagesThm) At[Type0, Type1 TypePhantom](C Typed[CategoryOps[Type0, Type1]], J Typed[Fun2[Type0, Set[Type1], Bool]], C_ Typed[CategoryOps[Type0, Type1]], J_ Typed[Fun2[Type0, Set[Type1], Bool]], Θ Typed[FunctorOps[Type0, Type1, Type0, Type1]], U Typed[Type0]) Fact {
+func (th isomorphismOfSitesCoverImagesThm) At[Type0, Type1 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]], J ext.Typed[ext.Fun2[Type0, ext.Set[Type1], Bool]], C_ ext.Typed[CategoryOps[Type0, Type1]], J_ ext.Typed[ext.Fun2[Type0, ext.Set[Type1], Bool]], Θ ext.Typed[FunctorOps[Type0, Type1, Type0, Type1]], U ext.Typed[Type0]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1]()).At(C, J, C_, J_, Θ, U)
 }
 
@@ -155,7 +156,7 @@ func (th isomorphismOfSitesCoverImagesThm) Read(instance any) isomorphismOfSites
 	return isomorphismOfSitesCoverImagesReading{fact: Read(th.entry, instance)}
 }
 
-func (th isomorphismOfSitesCoverImagesReading) At[Type0, Type1 TypePhantom](C_ Typed[CategoryOps[Type0, Type1]], J_ Typed[Fun2[Type0, Set[Type1], Bool]], Θ Typed[FunctorOps[Type0, Type1, Type0, Type1]], U *Member[Type0, on.Any]) proof.PremiseGroup {
+func (th isomorphismOfSitesCoverImagesReading) At[Type0, Type1 TypePhantom](C_ ext.Typed[CategoryOps[Type0, Type1]], J_ ext.Typed[ext.Fun2[Type0, ext.Set[Type1], Bool]], Θ ext.Typed[FunctorOps[Type0, Type1, Type0, Type1]], U *proof.Member[Type0, on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(C_, J_, Θ, U), U)
 }
 
@@ -171,7 +172,7 @@ func (th isomorphismOfSitesCoverageThm) Inst(bindA, bindM TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindM)
 }
 
-func (th isomorphismOfSitesCoverageThm) At[Type0, Type1 TypePhantom](C Typed[CategoryOps[Type0, Type1]], J Typed[Fun2[Type0, Set[Type1], Bool]], C_ Typed[CategoryOps[Type0, Type1]], J_ Typed[Fun2[Type0, Set[Type1], Bool]], Θ Typed[FunctorOps[Type0, Type1, Type0, Type1]]) Fact {
+func (th isomorphismOfSitesCoverageThm) At[Type0, Type1 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]], J ext.Typed[ext.Fun2[Type0, ext.Set[Type1], Bool]], C_ ext.Typed[CategoryOps[Type0, Type1]], J_ ext.Typed[ext.Fun2[Type0, ext.Set[Type1], Bool]], Θ ext.Typed[FunctorOps[Type0, Type1, Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1]()).At(C, J, C_, J_, Θ)
 }
 
@@ -183,7 +184,7 @@ func (th isomorphismOfSitesCoverageThm) Read(instance any) isomorphismOfSitesCov
 	return isomorphismOfSitesCoverageReading{fact: Read(th.entry, instance)}
 }
 
-func (th isomorphismOfSitesCoverageReading) At[Type0, Type1 TypePhantom](C_ Typed[CategoryOps[Type0, Type1]], J_ Typed[Fun2[Type0, Set[Type1], Bool]], Θ Typed[FunctorOps[Type0, Type1, Type0, Type1]]) Fact {
+func (th isomorphismOfSitesCoverageReading) At[Type0, Type1 TypePhantom](C_ ext.Typed[CategoryOps[Type0, Type1]], J_ ext.Typed[ext.Fun2[Type0, ext.Set[Type1], Bool]], Θ ext.Typed[FunctorOps[Type0, Type1, Type0, Type1]]) Fact {
 	return th.fact.At(C_, J_, Θ)
 }
 
@@ -199,7 +200,7 @@ func (th isomorphismOfSitesCoversThm) Inst(bindA, bindM TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindM)
 }
 
-func (th isomorphismOfSitesCoversThm) At[Type0, Type1 TypePhantom](C Typed[CategoryOps[Type0, Type1]], J Typed[Fun2[Type0, Set[Type1], Bool]], C_ Typed[CategoryOps[Type0, Type1]], J_ Typed[Fun2[Type0, Set[Type1], Bool]], Θ Typed[FunctorOps[Type0, Type1, Type0, Type1]], U Typed[Type0]) Fact {
+func (th isomorphismOfSitesCoversThm) At[Type0, Type1 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]], J ext.Typed[ext.Fun2[Type0, ext.Set[Type1], Bool]], C_ ext.Typed[CategoryOps[Type0, Type1]], J_ ext.Typed[ext.Fun2[Type0, ext.Set[Type1], Bool]], Θ ext.Typed[FunctorOps[Type0, Type1, Type0, Type1]], U ext.Typed[Type0]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1]()).At(C, J, C_, J_, Θ, U)
 }
 
@@ -211,7 +212,7 @@ func (th isomorphismOfSitesCoversThm) Read(instance any) isomorphismOfSitesCover
 	return isomorphismOfSitesCoversReading{fact: Read(th.entry, instance)}
 }
 
-func (th isomorphismOfSitesCoversReading) At[Type0 TypePhantom](U *Member[Type0, on.Any]) proof.PremiseGroup {
+func (th isomorphismOfSitesCoversReading) At[Type0 TypePhantom](U *proof.Member[Type0, on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(U), U)
 }
 
@@ -227,7 +228,7 @@ func (th isomorphismOfSitesDefThm) Inst(bindA, bindM TypeBinding) Fact {
 	return Inst(th.ProofEntry, bindA, bindM)
 }
 
-func (th isomorphismOfSitesDefThm) At[Type0, Type1 TypePhantom](C Typed[CategoryOps[Type0, Type1]], J Typed[Fun2[Type0, Set[Type1], Bool]], C_ Typed[CategoryOps[Type0, Type1]], J_ Typed[Fun2[Type0, Set[Type1], Bool]], Θ Typed[FunctorOps[Type0, Type1, Type0, Type1]]) Fact {
+func (th isomorphismOfSitesDefThm) At[Type0, Type1 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]], J ext.Typed[ext.Fun2[Type0, ext.Set[Type1], Bool]], C_ ext.Typed[CategoryOps[Type0, Type1]], J_ ext.Typed[ext.Fun2[Type0, ext.Set[Type1], Bool]], Θ ext.Typed[FunctorOps[Type0, Type1, Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1]()).At(C, J, C_, J_, Θ)
 }
 
@@ -243,7 +244,7 @@ func (th isomorphismOfSitesInverseThm) Inst(bindA, bindM TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindM)
 }
 
-func (th isomorphismOfSitesInverseThm) At[Type0, Type1 TypePhantom](C Typed[CategoryOps[Type0, Type1]], J Typed[Fun2[Type0, Set[Type1], Bool]], C_ Typed[CategoryOps[Type0, Type1]], J_ Typed[Fun2[Type0, Set[Type1], Bool]], Θ Typed[FunctorOps[Type0, Type1, Type0, Type1]]) Fact {
+func (th isomorphismOfSitesInverseThm) At[Type0, Type1 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]], J ext.Typed[ext.Fun2[Type0, ext.Set[Type1], Bool]], C_ ext.Typed[CategoryOps[Type0, Type1]], J_ ext.Typed[ext.Fun2[Type0, ext.Set[Type1], Bool]], Θ ext.Typed[FunctorOps[Type0, Type1, Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1]()).At(C, J, C_, J_, Θ)
 }
 
@@ -255,7 +256,7 @@ func (th isomorphismOfSitesInverseThm) Read(instance any) isomorphismOfSitesInve
 	return isomorphismOfSitesInverseReading{fact: Read(th.entry, instance)}
 }
 
-func (th isomorphismOfSitesInverseReading) At[Type0, Type1 TypePhantom](C_ Typed[CategoryOps[Type0, Type1]], J_ Typed[Fun2[Type0, Set[Type1], Bool]], Θ Typed[FunctorOps[Type0, Type1, Type0, Type1]]) Fact {
+func (th isomorphismOfSitesInverseReading) At[Type0, Type1 TypePhantom](C_ ext.Typed[CategoryOps[Type0, Type1]], J_ ext.Typed[ext.Fun2[Type0, ext.Set[Type1], Bool]], Θ ext.Typed[FunctorOps[Type0, Type1, Type0, Type1]]) Fact {
 	return th.fact.At(C_, J_, Θ)
 }
 
@@ -271,7 +272,7 @@ func (th sitePointAlongIsomorphismThm) Inst(bindA, bindM, bindZ TypeBinding) Fac
 	return Inst(th.entry, bindA, bindM, bindZ)
 }
 
-func (th sitePointAlongIsomorphismThm) At[Type0, Type1, Type2 TypePhantom](C, C_ Typed[CategoryOps[Type0, Type1]], P, P_ Typed[Fun2[Type0, Type2, Bool]], a, a_ Typed[Fun2[Type1, Type2, Type2]], Θ Typed[FunctorOps[Type0, Type1, Type0, Type1]], μ Typed[Fun2[Type0, Type2, Type2]], J, J_ Typed[Fun2[Type0, Set[Type1], Bool]]) Fact {
+func (th sitePointAlongIsomorphismThm) At[Type0, Type1, Type2 TypePhantom](C, C_ ext.Typed[CategoryOps[Type0, Type1]], P, P_ ext.Typed[ext.Fun2[Type0, Type2, Bool]], a, a_ ext.Typed[ext.Fun2[Type1, Type2, Type2]], Θ ext.Typed[FunctorOps[Type0, Type1, Type0, Type1]], μ ext.Typed[ext.Fun2[Type0, Type2, Type2]], J, J_ ext.Typed[ext.Fun2[Type0, ext.Set[Type1], Bool]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1](), TypeBinder.BindZ[Type2]()).At(C, C_, P, P_, a, a_, Θ, μ, J, J_)
 }
 
@@ -283,7 +284,7 @@ func (th sitePointAlongIsomorphismThm) Read(instance any) sitePointAlongIsomorph
 	return sitePointAlongIsomorphismReading{fact: Read(th.entry, instance)}
 }
 
-func (th sitePointAlongIsomorphismReading) At[Type0, Type1, Type2 TypePhantom](P, P_ Typed[Fun2[Type0, Type2, Bool]], a, a_ Typed[Fun2[Type1, Type2, Type2]], μ Typed[Fun2[Type0, Type2, Type2]], J, J_ Typed[Fun2[Type0, Set[Type1], Bool]]) Fact {
+func (th sitePointAlongIsomorphismReading) At[Type0, Type1, Type2 TypePhantom](P, P_ ext.Typed[ext.Fun2[Type0, Type2, Bool]], a, a_ ext.Typed[ext.Fun2[Type1, Type2, Type2]], μ ext.Typed[ext.Fun2[Type0, Type2, Type2]], J, J_ ext.Typed[ext.Fun2[Type0, ext.Set[Type1], Bool]]) Fact {
 	return th.fact.At(P, P_, a, a_, μ, J, J_)
 }
 
@@ -299,7 +300,7 @@ func (th sitePointsTransportComposeThm) Inst(bindA, bindM, bindI, bindZ TypeBind
 	return Inst(th.entry, bindA, bindM, bindI, bindZ)
 }
 
-func (th sitePointsTransportComposeThm) At[Type0, Type1, Type2, Type3 TypePhantom](C, C_ Typed[CategoryOps[Type0, Type1]], X, X_, X__ Typed[Set[Type2]], P, P_, P__ Typed[Fun3[Type2, Type0, Type3, Bool]], a, a_, a__ Typed[Fun3[Type2, Type1, Type3, Type3]], Θ, Θ_ Typed[FunctorOps[Type0, Type1, Type0, Type1]], β, β_ Typed[Fun[Type2, Type2]], μ, μ_ Typed[Fun3[Type2, Type0, Type3, Type3]]) Fact {
+func (th sitePointsTransportComposeThm) At[Type0, Type1, Type2, Type3 TypePhantom](C, C_ ext.Typed[CategoryOps[Type0, Type1]], X, X_, X__ ext.Typed[ext.Set[Type2]], P, P_, P__ ext.Typed[ext.Fun3[Type2, Type0, Type3, Bool]], a, a_, a__ ext.Typed[ext.Fun3[Type2, Type1, Type3, Type3]], Θ, Θ_ ext.Typed[FunctorOps[Type0, Type1, Type0, Type1]], β, β_ ext.Typed[ext.Fun[Type2, Type2]], μ, μ_ ext.Typed[ext.Fun3[Type2, Type0, Type3, Type3]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1](), TypeBinder.BindI[Type2](), TypeBinder.BindZ[Type3]()).At(C, C_, X, X_, X__, P, P_, P__, a, a_, a__, Θ, Θ_, β, β_, μ, μ_)
 }
 
@@ -311,7 +312,7 @@ func (th sitePointsTransportComposeThm) Read(instance any) sitePointsTransportCo
 	return sitePointsTransportComposeReading{fact: Read(th.entry, instance)}
 }
 
-func (th sitePointsTransportComposeReading) At[Type0, Type1, Type2, Type3 TypePhantom](X, X_, X__ Typed[Set[Type2]], P, P_, P__ Typed[Fun3[Type2, Type0, Type3, Bool]], a, a_, a__ Typed[Fun3[Type2, Type1, Type3, Type3]], Θ_ Typed[FunctorOps[Type0, Type1, Type0, Type1]], β, β_ Typed[Fun[Type2, Type2]], μ, μ_ Typed[Fun3[Type2, Type0, Type3, Type3]]) Fact {
+func (th sitePointsTransportComposeReading) At[Type0, Type1, Type2, Type3 TypePhantom](X, X_, X__ ext.Typed[ext.Set[Type2]], P, P_, P__ ext.Typed[ext.Fun3[Type2, Type0, Type3, Bool]], a, a_, a__ ext.Typed[ext.Fun3[Type2, Type1, Type3, Type3]], Θ_ ext.Typed[FunctorOps[Type0, Type1, Type0, Type1]], β, β_ ext.Typed[ext.Fun[Type2, Type2]], μ, μ_ ext.Typed[ext.Fun3[Type2, Type0, Type3, Type3]]) Fact {
 	return th.fact.At(X, X_, X__, P, P_, P__, a, a_, a__, Θ_, β, β_, μ, μ_)
 }
 
@@ -327,7 +328,7 @@ func (th sitePointsTransportConservativeThm) Inst(bindA, bindM, bindI, bindZ Typ
 	return Inst(th.entry, bindA, bindM, bindI, bindZ)
 }
 
-func (th sitePointsTransportConservativeThm) At[Type0, Type1, Type2, Type3 TypePhantom](C Typed[CategoryOps[Type0, Type1]], J Typed[Fun2[Type0, Set[Type1], Bool]], X Typed[Set[Type2]], P Typed[Fun3[Type2, Type0, Type3, Bool]], a Typed[Fun3[Type2, Type1, Type3, Type3]], C_ Typed[CategoryOps[Type0, Type1]], J_ Typed[Fun2[Type0, Set[Type1], Bool]], X_ Typed[Set[Type2]], P_ Typed[Fun3[Type2, Type0, Type3, Bool]], a_ Typed[Fun3[Type2, Type1, Type3, Type3]], Θ Typed[FunctorOps[Type0, Type1, Type0, Type1]], β Typed[Fun[Type2, Type2]], μ Typed[Fun3[Type2, Type0, Type3, Type3]]) Fact {
+func (th sitePointsTransportConservativeThm) At[Type0, Type1, Type2, Type3 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]], J ext.Typed[ext.Fun2[Type0, ext.Set[Type1], Bool]], X ext.Typed[ext.Set[Type2]], P ext.Typed[ext.Fun3[Type2, Type0, Type3, Bool]], a ext.Typed[ext.Fun3[Type2, Type1, Type3, Type3]], C_ ext.Typed[CategoryOps[Type0, Type1]], J_ ext.Typed[ext.Fun2[Type0, ext.Set[Type1], Bool]], X_ ext.Typed[ext.Set[Type2]], P_ ext.Typed[ext.Fun3[Type2, Type0, Type3, Bool]], a_ ext.Typed[ext.Fun3[Type2, Type1, Type3, Type3]], Θ ext.Typed[FunctorOps[Type0, Type1, Type0, Type1]], β ext.Typed[ext.Fun[Type2, Type2]], μ ext.Typed[ext.Fun3[Type2, Type0, Type3, Type3]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1](), TypeBinder.BindI[Type2](), TypeBinder.BindZ[Type3]()).At(C, J, X, P, a, C_, J_, X_, P_, a_, Θ, β, μ)
 }
 
@@ -339,7 +340,7 @@ func (th sitePointsTransportConservativeThm) Read(instance any) sitePointsTransp
 	return sitePointsTransportConservativeReading{fact: Read(th.entry, instance)}
 }
 
-func (th sitePointsTransportConservativeReading) At[Type0, Type1, Type2, Type3 TypePhantom](X Typed[Set[Type2]], P Typed[Fun3[Type2, Type0, Type3, Bool]], a Typed[Fun3[Type2, Type1, Type3, Type3]], C_ Typed[CategoryOps[Type0, Type1]], J_ Typed[Fun2[Type0, Set[Type1], Bool]], X_ Typed[Set[Type2]], P_ Typed[Fun3[Type2, Type0, Type3, Bool]], a_ Typed[Fun3[Type2, Type1, Type3, Type3]], Θ Typed[FunctorOps[Type0, Type1, Type0, Type1]], β Typed[Fun[Type2, Type2]], μ Typed[Fun3[Type2, Type0, Type3, Type3]]) Fact {
+func (th sitePointsTransportConservativeReading) At[Type0, Type1, Type2, Type3 TypePhantom](X ext.Typed[ext.Set[Type2]], P ext.Typed[ext.Fun3[Type2, Type0, Type3, Bool]], a ext.Typed[ext.Fun3[Type2, Type1, Type3, Type3]], C_ ext.Typed[CategoryOps[Type0, Type1]], J_ ext.Typed[ext.Fun2[Type0, ext.Set[Type1], Bool]], X_ ext.Typed[ext.Set[Type2]], P_ ext.Typed[ext.Fun3[Type2, Type0, Type3, Bool]], a_ ext.Typed[ext.Fun3[Type2, Type1, Type3, Type3]], Θ ext.Typed[FunctorOps[Type0, Type1, Type0, Type1]], β ext.Typed[ext.Fun[Type2, Type2]], μ ext.Typed[ext.Fun3[Type2, Type0, Type3, Type3]]) Fact {
 	return th.fact.At(X, P, a, C_, J_, X_, P_, a_, Θ, β, μ)
 }
 
@@ -355,7 +356,7 @@ func (th sitePointsTransportDefThm) Inst(bindA, bindM, bindI, bindZ TypeBinding)
 	return Inst(th.ProofEntry, bindA, bindM, bindI, bindZ)
 }
 
-func (th sitePointsTransportDefThm) At[Type0, Type1, Type2, Type3 TypePhantom](C Typed[CategoryOps[Type0, Type1]], X Typed[Set[Type2]], P Typed[Fun3[Type2, Type0, Type3, Bool]], a Typed[Fun3[Type2, Type1, Type3, Type3]], X_ Typed[Set[Type2]], P_ Typed[Fun3[Type2, Type0, Type3, Bool]], a_ Typed[Fun3[Type2, Type1, Type3, Type3]], Θ Typed[FunctorOps[Type0, Type1, Type0, Type1]], β Typed[Fun[Type2, Type2]], μ Typed[Fun3[Type2, Type0, Type3, Type3]]) Fact {
+func (th sitePointsTransportDefThm) At[Type0, Type1, Type2, Type3 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]], X ext.Typed[ext.Set[Type2]], P ext.Typed[ext.Fun3[Type2, Type0, Type3, Bool]], a ext.Typed[ext.Fun3[Type2, Type1, Type3, Type3]], X_ ext.Typed[ext.Set[Type2]], P_ ext.Typed[ext.Fun3[Type2, Type0, Type3, Bool]], a_ ext.Typed[ext.Fun3[Type2, Type1, Type3, Type3]], Θ ext.Typed[FunctorOps[Type0, Type1, Type0, Type1]], β ext.Typed[ext.Fun[Type2, Type2]], μ ext.Typed[ext.Fun3[Type2, Type0, Type3, Type3]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1](), TypeBinder.BindI[Type2](), TypeBinder.BindZ[Type3]()).At(C, X, P, a, X_, P_, a_, Θ, β, μ)
 }
 
@@ -371,7 +372,7 @@ func (th sitePointsTransportIndicesThm) Inst(bindA, bindM, bindI, bindZ TypeBind
 	return Inst(th.entry, bindA, bindM, bindI, bindZ)
 }
 
-func (th sitePointsTransportIndicesThm) At[Type0, Type1, Type2, Type3 TypePhantom](C Typed[CategoryOps[Type0, Type1]], X Typed[Set[Type2]], P Typed[Fun3[Type2, Type0, Type3, Bool]], a Typed[Fun3[Type2, Type1, Type3, Type3]], X_ Typed[Set[Type2]], P_ Typed[Fun3[Type2, Type0, Type3, Bool]], a_ Typed[Fun3[Type2, Type1, Type3, Type3]], Θ Typed[FunctorOps[Type0, Type1, Type0, Type1]], β Typed[Fun[Type2, Type2]], μ Typed[Fun3[Type2, Type0, Type3, Type3]]) Fact {
+func (th sitePointsTransportIndicesThm) At[Type0, Type1, Type2, Type3 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]], X ext.Typed[ext.Set[Type2]], P ext.Typed[ext.Fun3[Type2, Type0, Type3, Bool]], a ext.Typed[ext.Fun3[Type2, Type1, Type3, Type3]], X_ ext.Typed[ext.Set[Type2]], P_ ext.Typed[ext.Fun3[Type2, Type0, Type3, Bool]], a_ ext.Typed[ext.Fun3[Type2, Type1, Type3, Type3]], Θ ext.Typed[FunctorOps[Type0, Type1, Type0, Type1]], β ext.Typed[ext.Fun[Type2, Type2]], μ ext.Typed[ext.Fun3[Type2, Type0, Type3, Type3]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1](), TypeBinder.BindI[Type2](), TypeBinder.BindZ[Type3]()).At(C, X, P, a, X_, P_, a_, Θ, β, μ)
 }
 
@@ -398,7 +399,7 @@ func (th sitePointsTransportIndicesOntoThm) Inst(bindA, bindM, bindI, bindZ Type
 	return Inst(th.entry, bindA, bindM, bindI, bindZ)
 }
 
-func (th sitePointsTransportIndicesOntoThm) At[Type0, Type1, Type2, Type3 TypePhantom](C Typed[CategoryOps[Type0, Type1]], X Typed[Set[Type2]], P Typed[Fun3[Type2, Type0, Type3, Bool]], a Typed[Fun3[Type2, Type1, Type3, Type3]], X_ Typed[Set[Type2]], P_ Typed[Fun3[Type2, Type0, Type3, Bool]], a_ Typed[Fun3[Type2, Type1, Type3, Type3]], Θ Typed[FunctorOps[Type0, Type1, Type0, Type1]], β Typed[Fun[Type2, Type2]], μ Typed[Fun3[Type2, Type0, Type3, Type3]]) Fact {
+func (th sitePointsTransportIndicesOntoThm) At[Type0, Type1, Type2, Type3 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]], X ext.Typed[ext.Set[Type2]], P ext.Typed[ext.Fun3[Type2, Type0, Type3, Bool]], a ext.Typed[ext.Fun3[Type2, Type1, Type3, Type3]], X_ ext.Typed[ext.Set[Type2]], P_ ext.Typed[ext.Fun3[Type2, Type0, Type3, Bool]], a_ ext.Typed[ext.Fun3[Type2, Type1, Type3, Type3]], Θ ext.Typed[FunctorOps[Type0, Type1, Type0, Type1]], β ext.Typed[ext.Fun[Type2, Type2]], μ ext.Typed[ext.Fun3[Type2, Type0, Type3, Type3]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1](), TypeBinder.BindI[Type2](), TypeBinder.BindZ[Type3]()).At(C, X, P, a, X_, P_, a_, Θ, β, μ)
 }
 
@@ -425,7 +426,7 @@ func (th sitePointsTransportInverseThm) Inst(bindA, bindM, bindI, bindZ TypeBind
 	return Inst(th.entry, bindA, bindM, bindI, bindZ)
 }
 
-func (th sitePointsTransportInverseThm) At[Type0, Type1, Type2, Type3 TypePhantom](C, C_ Typed[CategoryOps[Type0, Type1]], X Typed[Set[Type2]], P Typed[Fun3[Type2, Type0, Type3, Bool]], a Typed[Fun3[Type2, Type1, Type3, Type3]], X_ Typed[Set[Type2]], P_ Typed[Fun3[Type2, Type0, Type3, Bool]], a_ Typed[Fun3[Type2, Type1, Type3, Type3]], Θ Typed[FunctorOps[Type0, Type1, Type0, Type1]], β Typed[Fun[Type2, Type2]], μ Typed[Fun3[Type2, Type0, Type3, Type3]]) Fact {
+func (th sitePointsTransportInverseThm) At[Type0, Type1, Type2, Type3 TypePhantom](C, C_ ext.Typed[CategoryOps[Type0, Type1]], X ext.Typed[ext.Set[Type2]], P ext.Typed[ext.Fun3[Type2, Type0, Type3, Bool]], a ext.Typed[ext.Fun3[Type2, Type1, Type3, Type3]], X_ ext.Typed[ext.Set[Type2]], P_ ext.Typed[ext.Fun3[Type2, Type0, Type3, Bool]], a_ ext.Typed[ext.Fun3[Type2, Type1, Type3, Type3]], Θ ext.Typed[FunctorOps[Type0, Type1, Type0, Type1]], β ext.Typed[ext.Fun[Type2, Type2]], μ ext.Typed[ext.Fun3[Type2, Type0, Type3, Type3]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1](), TypeBinder.BindI[Type2](), TypeBinder.BindZ[Type3]()).At(C, C_, X, P, a, X_, P_, a_, Θ, β, μ)
 }
 
@@ -437,7 +438,7 @@ func (th sitePointsTransportInverseThm) Read(instance any) sitePointsTransportIn
 	return sitePointsTransportInverseReading{fact: Read(th.entry, instance)}
 }
 
-func (th sitePointsTransportInverseReading) At[Type0, Type1, Type2, Type3 TypePhantom](X Typed[Set[Type2]], P Typed[Fun3[Type2, Type0, Type3, Bool]], a Typed[Fun3[Type2, Type1, Type3, Type3]], X_ Typed[Set[Type2]], P_ Typed[Fun3[Type2, Type0, Type3, Bool]], a_ Typed[Fun3[Type2, Type1, Type3, Type3]], β Typed[Fun[Type2, Type2]], μ Typed[Fun3[Type2, Type0, Type3, Type3]]) Fact {
+func (th sitePointsTransportInverseReading) At[Type0, Type1, Type2, Type3 TypePhantom](X ext.Typed[ext.Set[Type2]], P ext.Typed[ext.Fun3[Type2, Type0, Type3, Bool]], a ext.Typed[ext.Fun3[Type2, Type1, Type3, Type3]], X_ ext.Typed[ext.Set[Type2]], P_ ext.Typed[ext.Fun3[Type2, Type0, Type3, Bool]], a_ ext.Typed[ext.Fun3[Type2, Type1, Type3, Type3]], β ext.Typed[ext.Fun[Type2, Type2]], μ ext.Typed[ext.Fun3[Type2, Type0, Type3, Type3]]) Fact {
 	return th.fact.At(X, P, a, X_, P_, a_, β, μ)
 }
 
@@ -453,7 +454,7 @@ func (th sitePointsTransportLiftsThm) Inst(bindA, bindM, bindI, bindZ TypeBindin
 	return Inst(th.entry, bindA, bindM, bindI, bindZ)
 }
 
-func (th sitePointsTransportLiftsThm) At[Type0, Type1, Type2, Type3 TypePhantom](C Typed[CategoryOps[Type0, Type1]], X Typed[Set[Type2]], P Typed[Fun3[Type2, Type0, Type3, Bool]], a Typed[Fun3[Type2, Type1, Type3, Type3]], X_ Typed[Set[Type2]], P_ Typed[Fun3[Type2, Type0, Type3, Bool]], a_ Typed[Fun3[Type2, Type1, Type3, Type3]], Θ Typed[FunctorOps[Type0, Type1, Type0, Type1]], β Typed[Fun[Type2, Type2]], μ Typed[Fun3[Type2, Type0, Type3, Type3]], i Typed[Type2], W Typed[Type0]) Fact {
+func (th sitePointsTransportLiftsThm) At[Type0, Type1, Type2, Type3 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]], X ext.Typed[ext.Set[Type2]], P ext.Typed[ext.Fun3[Type2, Type0, Type3, Bool]], a ext.Typed[ext.Fun3[Type2, Type1, Type3, Type3]], X_ ext.Typed[ext.Set[Type2]], P_ ext.Typed[ext.Fun3[Type2, Type0, Type3, Bool]], a_ ext.Typed[ext.Fun3[Type2, Type1, Type3, Type3]], Θ ext.Typed[FunctorOps[Type0, Type1, Type0, Type1]], β ext.Typed[ext.Fun[Type2, Type2]], μ ext.Typed[ext.Fun3[Type2, Type0, Type3, Type3]], i ext.Typed[Type2], W ext.Typed[Type0]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1](), TypeBinder.BindI[Type2](), TypeBinder.BindZ[Type3]()).At(C, X, P, a, X_, P_, a_, Θ, β, μ, i, W)
 }
 
@@ -468,7 +469,7 @@ func (th sitePointsTransportLiftsThm) Read[S interface {
 	return sitePointsTransportLiftsReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th sitePointsTransportLiftsReading[Car0, Car1]) At[Type0, Type2 TypePhantom](i *Member[Type2, Car0], W *Member[Type0, on.Any]) proof.PremiseGroup {
+func (th sitePointsTransportLiftsReading[Car0, Car1]) At[Type0, Type2 TypePhantom](i *proof.Member[Type2, Car0], W *proof.Member[Type0, on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(i, W), i, W)
 }
 
@@ -484,7 +485,7 @@ func (th sitePointsTransportNaturalThm) Inst(bindA, bindM, bindI, bindZ TypeBind
 	return Inst(th.entry, bindA, bindM, bindI, bindZ)
 }
 
-func (th sitePointsTransportNaturalThm) At[Type0, Type1, Type2, Type3 TypePhantom](C Typed[CategoryOps[Type0, Type1]], X Typed[Set[Type2]], P Typed[Fun3[Type2, Type0, Type3, Bool]], a Typed[Fun3[Type2, Type1, Type3, Type3]], X_ Typed[Set[Type2]], P_ Typed[Fun3[Type2, Type0, Type3, Bool]], a_ Typed[Fun3[Type2, Type1, Type3, Type3]], Θ Typed[FunctorOps[Type0, Type1, Type0, Type1]], β Typed[Fun[Type2, Type2]], μ Typed[Fun3[Type2, Type0, Type3, Type3]], i Typed[Type2], f Typed[Type1], x Typed[Type3]) Fact {
+func (th sitePointsTransportNaturalThm) At[Type0, Type1, Type2, Type3 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]], X ext.Typed[ext.Set[Type2]], P ext.Typed[ext.Fun3[Type2, Type0, Type3, Bool]], a ext.Typed[ext.Fun3[Type2, Type1, Type3, Type3]], X_ ext.Typed[ext.Set[Type2]], P_ ext.Typed[ext.Fun3[Type2, Type0, Type3, Bool]], a_ ext.Typed[ext.Fun3[Type2, Type1, Type3, Type3]], Θ ext.Typed[FunctorOps[Type0, Type1, Type0, Type1]], β ext.Typed[ext.Fun[Type2, Type2]], μ ext.Typed[ext.Fun3[Type2, Type0, Type3, Type3]], i ext.Typed[Type2], f ext.Typed[Type1], x ext.Typed[Type3]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1](), TypeBinder.BindI[Type2](), TypeBinder.BindZ[Type3]()).At(C, X, P, a, X_, P_, a_, Θ, β, μ, i, f, x)
 }
 
@@ -499,7 +500,7 @@ func (th sitePointsTransportNaturalThm) Read[S interface {
 	return sitePointsTransportNaturalReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th sitePointsTransportNaturalReading[Car0, Car1]) At[Type1, Type2, Type3 TypePhantom](i *Member[Type2, Car0], f *Member[Type1, on.Any], x Typed[Type3]) proof.PremiseGroup {
+func (th sitePointsTransportNaturalReading[Car0, Car1]) At[Type1, Type2, Type3 TypePhantom](i *proof.Member[Type2, Car0], f *proof.Member[Type1, on.Any], x ext.Typed[Type3]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(i, f, x), i, f)
 }
 
@@ -515,7 +516,7 @@ func (th sitePointsTransportPointsThm) Inst(bindA, bindM, bindI, bindZ TypeBindi
 	return Inst(th.entry, bindA, bindM, bindI, bindZ)
 }
 
-func (th sitePointsTransportPointsThm) At[Type0, Type1, Type2, Type3 TypePhantom](C Typed[CategoryOps[Type0, Type1]], J Typed[Fun2[Type0, Set[Type1], Bool]], X Typed[Set[Type2]], P Typed[Fun3[Type2, Type0, Type3, Bool]], a Typed[Fun3[Type2, Type1, Type3, Type3]], C_ Typed[CategoryOps[Type0, Type1]], J_ Typed[Fun2[Type0, Set[Type1], Bool]], X_ Typed[Set[Type2]], P_ Typed[Fun3[Type2, Type0, Type3, Bool]], a_ Typed[Fun3[Type2, Type1, Type3, Type3]], Θ Typed[FunctorOps[Type0, Type1, Type0, Type1]], β Typed[Fun[Type2, Type2]], μ Typed[Fun3[Type2, Type0, Type3, Type3]], j Typed[Type2]) Fact {
+func (th sitePointsTransportPointsThm) At[Type0, Type1, Type2, Type3 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]], J ext.Typed[ext.Fun2[Type0, ext.Set[Type1], Bool]], X ext.Typed[ext.Set[Type2]], P ext.Typed[ext.Fun3[Type2, Type0, Type3, Bool]], a ext.Typed[ext.Fun3[Type2, Type1, Type3, Type3]], C_ ext.Typed[CategoryOps[Type0, Type1]], J_ ext.Typed[ext.Fun2[Type0, ext.Set[Type1], Bool]], X_ ext.Typed[ext.Set[Type2]], P_ ext.Typed[ext.Fun3[Type2, Type0, Type3, Bool]], a_ ext.Typed[ext.Fun3[Type2, Type1, Type3, Type3]], Θ ext.Typed[FunctorOps[Type0, Type1, Type0, Type1]], β ext.Typed[ext.Fun[Type2, Type2]], μ ext.Typed[ext.Fun3[Type2, Type0, Type3, Type3]], j ext.Typed[Type2]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1](), TypeBinder.BindI[Type2](), TypeBinder.BindZ[Type3]()).At(C, J, X, P, a, C_, J_, X_, P_, a_, Θ, β, μ, j)
 }
 
@@ -527,7 +528,7 @@ func (th sitePointsTransportPointsThm) Read(instance any) sitePointsTransportPoi
 	return sitePointsTransportPointsReading{fact: Read(th.entry, instance)}
 }
 
-func (th sitePointsTransportPointsReading) At[Type0, Type1, Type2, Type3 TypePhantom](X Typed[Set[Type2]], P Typed[Fun3[Type2, Type0, Type3, Bool]], a Typed[Fun3[Type2, Type1, Type3, Type3]], C_ Typed[CategoryOps[Type0, Type1]], J_ Typed[Fun2[Type0, Set[Type1], Bool]], X_ Typed[Set[Type2]], P_ Typed[Fun3[Type2, Type0, Type3, Bool]], a_ Typed[Fun3[Type2, Type1, Type3, Type3]], Θ Typed[FunctorOps[Type0, Type1, Type0, Type1]], β Typed[Fun[Type2, Type2]], μ Typed[Fun3[Type2, Type0, Type3, Type3]], j Typed[Type2]) Fact {
+func (th sitePointsTransportPointsReading) At[Type0, Type1, Type2, Type3 TypePhantom](X ext.Typed[ext.Set[Type2]], P ext.Typed[ext.Fun3[Type2, Type0, Type3, Bool]], a ext.Typed[ext.Fun3[Type2, Type1, Type3, Type3]], C_ ext.Typed[CategoryOps[Type0, Type1]], J_ ext.Typed[ext.Fun2[Type0, ext.Set[Type1], Bool]], X_ ext.Typed[ext.Set[Type2]], P_ ext.Typed[ext.Fun3[Type2, Type0, Type3, Bool]], a_ ext.Typed[ext.Fun3[Type2, Type1, Type3, Type3]], Θ ext.Typed[FunctorOps[Type0, Type1, Type0, Type1]], β ext.Typed[ext.Fun[Type2, Type2]], μ ext.Typed[ext.Fun3[Type2, Type0, Type3, Type3]], j ext.Typed[Type2]) Fact {
 	return th.fact.At(X, P, a, C_, J_, X_, P_, a_, Θ, β, μ, j)
 }
 
@@ -543,7 +544,7 @@ func (th sitePointsTransportRoundTripThm) Inst(bindA, bindM, bindI, bindZ TypeBi
 	return Inst(th.entry, bindA, bindM, bindI, bindZ)
 }
 
-func (th sitePointsTransportRoundTripThm) At[Type0, Type1, Type2, Type3 TypePhantom](C, C_ Typed[CategoryOps[Type0, Type1]], X Typed[Set[Type2]], P Typed[Fun3[Type2, Type0, Type3, Bool]], a Typed[Fun3[Type2, Type1, Type3, Type3]], X_ Typed[Set[Type2]], P_ Typed[Fun3[Type2, Type0, Type3, Bool]], a_ Typed[Fun3[Type2, Type1, Type3, Type3]], Θ Typed[FunctorOps[Type0, Type1, Type0, Type1]], β Typed[Fun[Type2, Type2]], μ Typed[Fun3[Type2, Type0, Type3, Type3]]) Fact {
+func (th sitePointsTransportRoundTripThm) At[Type0, Type1, Type2, Type3 TypePhantom](C, C_ ext.Typed[CategoryOps[Type0, Type1]], X ext.Typed[ext.Set[Type2]], P ext.Typed[ext.Fun3[Type2, Type0, Type3, Bool]], a ext.Typed[ext.Fun3[Type2, Type1, Type3, Type3]], X_ ext.Typed[ext.Set[Type2]], P_ ext.Typed[ext.Fun3[Type2, Type0, Type3, Bool]], a_ ext.Typed[ext.Fun3[Type2, Type1, Type3, Type3]], Θ ext.Typed[FunctorOps[Type0, Type1, Type0, Type1]], β ext.Typed[ext.Fun[Type2, Type2]], μ ext.Typed[ext.Fun3[Type2, Type0, Type3, Type3]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1](), TypeBinder.BindI[Type2](), TypeBinder.BindZ[Type3]()).At(C, C_, X, P, a, X_, P_, a_, Θ, β, μ)
 }
 
@@ -555,7 +556,7 @@ func (th sitePointsTransportRoundTripThm) Read(instance any) sitePointsTransport
 	return sitePointsTransportRoundTripReading{fact: Read(th.entry, instance)}
 }
 
-func (th sitePointsTransportRoundTripReading) At[Type0, Type1, Type2, Type3 TypePhantom](X Typed[Set[Type2]], P Typed[Fun3[Type2, Type0, Type3, Bool]], a Typed[Fun3[Type2, Type1, Type3, Type3]], X_ Typed[Set[Type2]], P_ Typed[Fun3[Type2, Type0, Type3, Bool]], a_ Typed[Fun3[Type2, Type1, Type3, Type3]], β Typed[Fun[Type2, Type2]], μ Typed[Fun3[Type2, Type0, Type3, Type3]]) Fact {
+func (th sitePointsTransportRoundTripReading) At[Type0, Type1, Type2, Type3 TypePhantom](X ext.Typed[ext.Set[Type2]], P ext.Typed[ext.Fun3[Type2, Type0, Type3, Bool]], a ext.Typed[ext.Fun3[Type2, Type1, Type3, Type3]], X_ ext.Typed[ext.Set[Type2]], P_ ext.Typed[ext.Fun3[Type2, Type0, Type3, Bool]], a_ ext.Typed[ext.Fun3[Type2, Type1, Type3, Type3]], β ext.Typed[ext.Fun[Type2, Type2]], μ ext.Typed[ext.Fun3[Type2, Type0, Type3, Type3]]) Fact {
 	return th.fact.At(X, P, a, X_, P_, a_, β, μ)
 }
 
@@ -571,7 +572,7 @@ func (th siteTransportDefThm) Inst(bindB, bindA, bindM, bindD, bindE TypeBinding
 	return Inst(th.ProofEntry, bindB, bindA, bindM, bindD, bindE)
 }
 
-func (th siteTransportDefThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], F Typed[Fun[Type1, ModuleOps[Type0, Type3]]], res Typed[Fun2[Type2, Type3, Type3]], C_ Typed[CategoryOps[Type1, Type2]], J_ Typed[Fun2[Type1, Set[Type2], Bool]], F_ Typed[Fun[Type1, ModuleOps[Type0, Type4]]], res_ Typed[Fun2[Type2, Type4, Type4]], Θ Typed[FunctorOps[Type1, Type2, Type1, Type2]], θ Typed[Fun2[Type1, Type3, Type4]]) Fact {
+func (th siteTransportDefThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type3]]], res ext.Typed[ext.Fun2[Type2, Type3, Type3]], C_ ext.Typed[CategoryOps[Type1, Type2]], J_ ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], F_ ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type4]]], res_ ext.Typed[ext.Fun2[Type2, Type4, Type4]], Θ ext.Typed[FunctorOps[Type1, Type2, Type1, Type2]], θ ext.Typed[ext.Fun2[Type1, Type3, Type4]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindD[Type3](), TypeBinder.BindE[Type4]()).At(R, C, J, F, res, C_, J_, F_, res_, Θ, θ)
 }
 
@@ -587,7 +588,7 @@ func (th siteTransportNaturalThm) Inst(bindB, bindA, bindM, bindD, bindE TypeBin
 	return Inst(th.entry, bindB, bindA, bindM, bindD, bindE)
 }
 
-func (th siteTransportNaturalThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], F Typed[Fun[Type1, ModuleOps[Type0, Type3]]], res Typed[Fun2[Type2, Type3, Type3]], C_ Typed[CategoryOps[Type1, Type2]], J_ Typed[Fun2[Type1, Set[Type2], Bool]], F_ Typed[Fun[Type1, ModuleOps[Type0, Type4]]], res_ Typed[Fun2[Type2, Type4, Type4]], Θ Typed[FunctorOps[Type1, Type2, Type1, Type2]], θ Typed[Fun2[Type1, Type3, Type4]], f Typed[Type2], s Typed[Type3]) Fact {
+func (th siteTransportNaturalThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type3]]], res ext.Typed[ext.Fun2[Type2, Type3, Type3]], C_ ext.Typed[CategoryOps[Type1, Type2]], J_ ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], F_ ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type4]]], res_ ext.Typed[ext.Fun2[Type2, Type4, Type4]], Θ ext.Typed[FunctorOps[Type1, Type2, Type1, Type2]], θ ext.Typed[ext.Fun2[Type1, Type3, Type4]], f ext.Typed[Type2], s ext.Typed[Type3]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindD[Type3](), TypeBinder.BindE[Type4]()).At(R, C, J, F, res, C_, J_, F_, res_, Θ, θ, f, s)
 }
 
@@ -602,7 +603,7 @@ func (th siteTransportNaturalThm) Read[S interface {
 	return siteTransportNaturalReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th siteTransportNaturalReading[Car0]) At[Type2, Type3 TypePhantom](f *Member[Type2, on.Any], s Typed[Type3]) proof.PremiseGroup {
+func (th siteTransportNaturalReading[Car0]) At[Type2, Type3 TypePhantom](f *proof.Member[Type2, on.Any], s ext.Typed[Type3]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(f, s), f)
 }
 
@@ -618,7 +619,7 @@ func (th siteTransportSectionsThm) Inst(bindB, bindA, bindM, bindD, bindE TypeBi
 	return Inst(th.entry, bindB, bindA, bindM, bindD, bindE)
 }
 
-func (th siteTransportSectionsThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], F Typed[Fun[Type1, ModuleOps[Type0, Type3]]], res Typed[Fun2[Type2, Type3, Type3]], C_ Typed[CategoryOps[Type1, Type2]], J_ Typed[Fun2[Type1, Set[Type2], Bool]], F_ Typed[Fun[Type1, ModuleOps[Type0, Type4]]], res_ Typed[Fun2[Type2, Type4, Type4]], Θ Typed[FunctorOps[Type1, Type2, Type1, Type2]], θ Typed[Fun2[Type1, Type3, Type4]], U Typed[Type1]) Fact {
+func (th siteTransportSectionsThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type3]]], res ext.Typed[ext.Fun2[Type2, Type3, Type3]], C_ ext.Typed[CategoryOps[Type1, Type2]], J_ ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], F_ ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type4]]], res_ ext.Typed[ext.Fun2[Type2, Type4, Type4]], Θ ext.Typed[FunctorOps[Type1, Type2, Type1, Type2]], θ ext.Typed[ext.Fun2[Type1, Type3, Type4]], U ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindD[Type3](), TypeBinder.BindE[Type4]()).At(R, C, J, F, res, C_, J_, F_, res_, Θ, θ, U)
 }
 
@@ -633,7 +634,7 @@ func (th siteTransportSectionsThm) Read[S interface {
 	return siteTransportSectionsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th siteTransportSectionsReading[Car0]) At[Type1 TypePhantom](U *Member[Type1, on.Any]) proof.PremiseGroup {
+func (th siteTransportSectionsReading[Car0]) At[Type1 TypePhantom](U *proof.Member[Type1, on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(U), U)
 }
 
@@ -649,7 +650,7 @@ func (th siteTransportSitesThm) Inst(bindB, bindA, bindM, bindD, bindE TypeBindi
 	return Inst(th.entry, bindB, bindA, bindM, bindD, bindE)
 }
 
-func (th siteTransportSitesThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], F Typed[Fun[Type1, ModuleOps[Type0, Type3]]], res Typed[Fun2[Type2, Type3, Type3]], C_ Typed[CategoryOps[Type1, Type2]], J_ Typed[Fun2[Type1, Set[Type2], Bool]], F_ Typed[Fun[Type1, ModuleOps[Type0, Type4]]], res_ Typed[Fun2[Type2, Type4, Type4]], Θ Typed[FunctorOps[Type1, Type2, Type1, Type2]], θ Typed[Fun2[Type1, Type3, Type4]]) Fact {
+func (th siteTransportSitesThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type3]]], res ext.Typed[ext.Fun2[Type2, Type3, Type3]], C_ ext.Typed[CategoryOps[Type1, Type2]], J_ ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], F_ ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type4]]], res_ ext.Typed[ext.Fun2[Type2, Type4, Type4]], Θ ext.Typed[FunctorOps[Type1, Type2, Type1, Type2]], θ ext.Typed[ext.Fun2[Type1, Type3, Type4]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindD[Type3](), TypeBinder.BindE[Type4]()).At(R, C, J, F, res, C_, J_, F_, res_, Θ, θ)
 }
 
@@ -680,7 +681,7 @@ func (th siteTransportTargetThm) Inst(bindB, bindA, bindM, bindI, bindZ, bindD, 
 	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD, bindE)
 }
 
-func (th siteTransportTargetThm) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], C_ Typed[CategoryOps[Type1, Type2]], J_ Typed[Fun2[Type1, Set[Type2], Bool]], X_ Typed[Set[Type3]], P_ Typed[Fun3[Type3, Type1, Type4, Bool]], a_ Typed[Fun3[Type3, Type2, Type4, Type4]], F_ Typed[Fun[Type1, ModuleOps[Type0, Type6]]], res_ Typed[Fun2[Type2, Type6, Type6]], Θ Typed[FunctorOps[Type1, Type2, Type1, Type2]], θ Typed[Fun2[Type1, Type5, Type6]], β Typed[Fun[Type3, Type3]], μ Typed[Fun3[Type3, Type1, Type4, Type4]]) Fact {
+func (th siteTransportTargetThm) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], C_ ext.Typed[CategoryOps[Type1, Type2]], J_ ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], X_ ext.Typed[ext.Set[Type3]], P_ ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a_ ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F_ ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type6]]], res_ ext.Typed[ext.Fun2[Type2, Type6, Type6]], Θ ext.Typed[FunctorOps[Type1, Type2, Type1, Type2]], θ ext.Typed[ext.Fun2[Type1, Type5, Type6]], β ext.Typed[ext.Fun[Type3, Type3]], μ ext.Typed[ext.Fun3[Type3, Type1, Type4, Type4]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5](), TypeBinder.BindE[Type6]()).At(R, C, J, X, P, a, F, res, C_, J_, X_, P_, a_, F_, res_, Θ, θ, β, μ)
 }
 
@@ -695,7 +696,7 @@ func (th siteTransportTargetThm) Read[S interface {
 	return siteTransportTargetReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th siteTransportTargetReading[Car0]) At[Type1, Type2, Type3, Type4 TypePhantom](X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], X_ Typed[Set[Type3]], P_ Typed[Fun3[Type3, Type1, Type4, Bool]], a_ Typed[Fun3[Type3, Type2, Type4, Type4]], β Typed[Fun[Type3, Type3]], μ Typed[Fun3[Type3, Type1, Type4, Type4]]) Fact {
+func (th siteTransportTargetReading[Car0]) At[Type1, Type2, Type3, Type4 TypePhantom](X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], X_ ext.Typed[ext.Set[Type3]], P_ ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a_ ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], β ext.Typed[ext.Fun[Type3, Type3]], μ ext.Typed[ext.Fun3[Type3, Type1, Type4, Type4]]) Fact {
 	return th.fact.At(X, P, a, X_, P_, a_, β, μ)
 }
 
@@ -711,7 +712,7 @@ func (th transportRoundTripThm) Inst(bindB, bindA, bindM, bindD, bindE TypeBindi
 	return Inst(th.entry, bindB, bindA, bindM, bindD, bindE)
 }
 
-func (th transportRoundTripThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], F Typed[Fun[Type1, ModuleOps[Type0, Type3]]], res Typed[Fun2[Type2, Type3, Type3]], C_ Typed[CategoryOps[Type1, Type2]], J_ Typed[Fun2[Type1, Set[Type2], Bool]], F_ Typed[Fun[Type1, ModuleOps[Type0, Type4]]], res_ Typed[Fun2[Type2, Type4, Type4]], Θ Typed[FunctorOps[Type1, Type2, Type1, Type2]], θ Typed[Fun2[Type1, Type3, Type4]]) Fact {
+func (th transportRoundTripThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type3]]], res ext.Typed[ext.Fun2[Type2, Type3, Type3]], C_ ext.Typed[CategoryOps[Type1, Type2]], J_ ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], F_ ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type4]]], res_ ext.Typed[ext.Fun2[Type2, Type4, Type4]], Θ ext.Typed[FunctorOps[Type1, Type2, Type1, Type2]], θ ext.Typed[ext.Fun2[Type1, Type3, Type4]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindD[Type3](), TypeBinder.BindE[Type4]()).At(R, C, J, F, res, C_, J_, F_, res_, Θ, θ)
 }
 
@@ -738,7 +739,7 @@ func (th transportSheafMapThm) Inst(bindB, bindA, bindM, bindD, bindE, bindI, bi
 	return Inst(th.entry, bindB, bindA, bindM, bindD, bindE, bindI, bindZ)
 }
 
-func (th transportSheafMapThm) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], F Typed[Fun[Type1, ModuleOps[Type0, Type3]]], res Typed[Fun2[Type2, Type3, Type3]], C_ Typed[CategoryOps[Type1, Type2]], J_ Typed[Fun2[Type1, Set[Type2], Bool]], F_ Typed[Fun[Type1, ModuleOps[Type0, Type4]]], res_ Typed[Fun2[Type2, Type4, Type4]], Θ Typed[FunctorOps[Type1, Type2, Type1, Type2]], θ Typed[Fun2[Type1, Type3, Type4]], K Typed[Fun[Type1, ModuleOps[Type0, Type5]]], r Typed[Fun2[Type2, Type5, Type5]], K_ Typed[Fun[Type1, ModuleOps[Type0, Type6]]], r_ Typed[Fun2[Type2, Type6, Type6]], τ Typed[Fun2[Type1, Type5, Type6]], φ Typed[Fun2[Type1, Type3, Type5]], φ_ Typed[Fun2[Type1, Type4, Type6]]) Fact {
+func (th transportSheafMapThm) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type3]]], res ext.Typed[ext.Fun2[Type2, Type3, Type3]], C_ ext.Typed[CategoryOps[Type1, Type2]], J_ ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], F_ ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type4]]], res_ ext.Typed[ext.Fun2[Type2, Type4, Type4]], Θ ext.Typed[FunctorOps[Type1, Type2, Type1, Type2]], θ ext.Typed[ext.Fun2[Type1, Type3, Type4]], K ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], r ext.Typed[ext.Fun2[Type2, Type5, Type5]], K_ ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type6]]], r_ ext.Typed[ext.Fun2[Type2, Type6, Type6]], τ ext.Typed[ext.Fun2[Type1, Type5, Type6]], φ ext.Typed[ext.Fun2[Type1, Type3, Type5]], φ_ ext.Typed[ext.Fun2[Type1, Type4, Type6]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindD[Type3](), TypeBinder.BindE[Type4](), TypeBinder.BindI[Type5](), TypeBinder.BindZ[Type6]()).At(R, C, J, F, res, C_, J_, F_, res_, Θ, θ, K, r, K_, r_, τ, φ, φ_)
 }
 
@@ -753,7 +754,7 @@ func (th transportSheafMapThm) Read[S interface {
 	return transportSheafMapReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th transportSheafMapReading[Car0]) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6 TypePhantom](J Typed[Fun2[Type1, Set[Type2], Bool]], C_ Typed[CategoryOps[Type1, Type2]], J_ Typed[Fun2[Type1, Set[Type2], Bool]], F_ Typed[Fun[Type1, ModuleOps[Type0, Type4]]], res_ Typed[Fun2[Type2, Type4, Type4]], Θ Typed[FunctorOps[Type1, Type2, Type1, Type2]], θ Typed[Fun2[Type1, Type3, Type4]], K Typed[Fun[Type1, ModuleOps[Type0, Type5]]], r Typed[Fun2[Type2, Type5, Type5]], K_ Typed[Fun[Type1, ModuleOps[Type0, Type6]]], r_ Typed[Fun2[Type2, Type6, Type6]], τ Typed[Fun2[Type1, Type5, Type6]], φ Typed[Fun2[Type1, Type3, Type5]], φ_ Typed[Fun2[Type1, Type4, Type6]]) Fact {
+func (th transportSheafMapReading[Car0]) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6 TypePhantom](J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], C_ ext.Typed[CategoryOps[Type1, Type2]], J_ ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], F_ ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type4]]], res_ ext.Typed[ext.Fun2[Type2, Type4, Type4]], Θ ext.Typed[FunctorOps[Type1, Type2, Type1, Type2]], θ ext.Typed[ext.Fun2[Type1, Type3, Type4]], K ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], r ext.Typed[ext.Fun2[Type2, Type5, Type5]], K_ ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type6]]], r_ ext.Typed[ext.Fun2[Type2, Type6, Type6]], τ ext.Typed[ext.Fun2[Type1, Type5, Type6]], φ ext.Typed[ext.Fun2[Type1, Type3, Type5]], φ_ ext.Typed[ext.Fun2[Type1, Type4, Type6]]) Fact {
 	return th.fact.At(J, C_, J_, F_, res_, Θ, θ, K, r, K_, r_, τ, φ, φ_)
 }
 
@@ -769,7 +770,7 @@ func (th transportShortExactThm) Inst(bindB, bindA, bindM, bindD, bindE, bindI, 
 	return Inst(th.entry, bindB, bindA, bindM, bindD, bindE, bindI, bindN, bindZ, bindG)
 }
 
-func (th transportShortExactThm) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6, Type7, Type8 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], F Typed[Fun[Type1, ModuleOps[Type0, Type3]]], res Typed[Fun2[Type2, Type3, Type3]], C_ Typed[CategoryOps[Type1, Type2]], J_ Typed[Fun2[Type1, Set[Type2], Bool]], F_ Typed[Fun[Type1, ModuleOps[Type0, Type4]]], res_ Typed[Fun2[Type2, Type4, Type4]], Θ Typed[FunctorOps[Type1, Type2, Type1, Type2]], θ Typed[Fun2[Type1, Type3, Type4]], K Typed[Fun[Type1, ModuleOps[Type0, Type5]]], r Typed[Fun2[Type2, Type5, Type5]], L Typed[Fun[Type1, ModuleOps[Type0, Type6]]], v Typed[Fun2[Type2, Type6, Type6]], i Typed[Fun2[Type1, Type3, Type5]], p Typed[Fun2[Type1, Type5, Type6]], K_ Typed[Fun[Type1, ModuleOps[Type0, Type7]]], r_ Typed[Fun2[Type2, Type7, Type7]], L_ Typed[Fun[Type1, ModuleOps[Type0, Type8]]], v_ Typed[Fun2[Type2, Type8, Type8]], i_ Typed[Fun2[Type1, Type4, Type7]], p_ Typed[Fun2[Type1, Type7, Type8]], τ Typed[Fun2[Type1, Type5, Type7]], κ Typed[Fun2[Type1, Type6, Type8]]) Fact {
+func (th transportShortExactThm) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6, Type7, Type8 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type3]]], res ext.Typed[ext.Fun2[Type2, Type3, Type3]], C_ ext.Typed[CategoryOps[Type1, Type2]], J_ ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], F_ ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type4]]], res_ ext.Typed[ext.Fun2[Type2, Type4, Type4]], Θ ext.Typed[FunctorOps[Type1, Type2, Type1, Type2]], θ ext.Typed[ext.Fun2[Type1, Type3, Type4]], K ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], r ext.Typed[ext.Fun2[Type2, Type5, Type5]], L ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type6]]], v ext.Typed[ext.Fun2[Type2, Type6, Type6]], i ext.Typed[ext.Fun2[Type1, Type3, Type5]], p ext.Typed[ext.Fun2[Type1, Type5, Type6]], K_ ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type7]]], r_ ext.Typed[ext.Fun2[Type2, Type7, Type7]], L_ ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type8]]], v_ ext.Typed[ext.Fun2[Type2, Type8, Type8]], i_ ext.Typed[ext.Fun2[Type1, Type4, Type7]], p_ ext.Typed[ext.Fun2[Type1, Type7, Type8]], τ ext.Typed[ext.Fun2[Type1, Type5, Type7]], κ ext.Typed[ext.Fun2[Type1, Type6, Type8]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindD[Type3](), TypeBinder.BindE[Type4](), TypeBinder.BindI[Type5](), TypeBinder.BindN[Type6](), TypeBinder.BindZ[Type7](), TypeBinder.BindG[Type8]()).At(R, C, J, F, res, C_, J_, F_, res_, Θ, θ, K, r, L, v, i, p, K_, r_, L_, v_, i_, p_, τ, κ)
 }
 
@@ -781,7 +782,7 @@ func (th transportShortExactThm) Read(instance any) transportShortExactReading {
 	return transportShortExactReading{fact: Read(th.entry, instance)}
 }
 
-func (th transportShortExactReading) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6, Type7, Type8 TypePhantom](R Typed[RingOps[Type0]], F Typed[Fun[Type1, ModuleOps[Type0, Type3]]], res Typed[Fun2[Type2, Type3, Type3]], C_ Typed[CategoryOps[Type1, Type2]], J_ Typed[Fun2[Type1, Set[Type2], Bool]], F_ Typed[Fun[Type1, ModuleOps[Type0, Type4]]], res_ Typed[Fun2[Type2, Type4, Type4]], Θ Typed[FunctorOps[Type1, Type2, Type1, Type2]], θ Typed[Fun2[Type1, Type3, Type4]], K Typed[Fun[Type1, ModuleOps[Type0, Type5]]], r Typed[Fun2[Type2, Type5, Type5]], L Typed[Fun[Type1, ModuleOps[Type0, Type6]]], v Typed[Fun2[Type2, Type6, Type6]], i Typed[Fun2[Type1, Type3, Type5]], p Typed[Fun2[Type1, Type5, Type6]], K_ Typed[Fun[Type1, ModuleOps[Type0, Type7]]], r_ Typed[Fun2[Type2, Type7, Type7]], L_ Typed[Fun[Type1, ModuleOps[Type0, Type8]]], v_ Typed[Fun2[Type2, Type8, Type8]], i_ Typed[Fun2[Type1, Type4, Type7]], p_ Typed[Fun2[Type1, Type7, Type8]], τ Typed[Fun2[Type1, Type5, Type7]], κ Typed[Fun2[Type1, Type6, Type8]]) Fact {
+func (th transportShortExactReading) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6, Type7, Type8 TypePhantom](R ext.Typed[RingOps[Type0]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type3]]], res ext.Typed[ext.Fun2[Type2, Type3, Type3]], C_ ext.Typed[CategoryOps[Type1, Type2]], J_ ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], F_ ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type4]]], res_ ext.Typed[ext.Fun2[Type2, Type4, Type4]], Θ ext.Typed[FunctorOps[Type1, Type2, Type1, Type2]], θ ext.Typed[ext.Fun2[Type1, Type3, Type4]], K ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], r ext.Typed[ext.Fun2[Type2, Type5, Type5]], L ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type6]]], v ext.Typed[ext.Fun2[Type2, Type6, Type6]], i ext.Typed[ext.Fun2[Type1, Type3, Type5]], p ext.Typed[ext.Fun2[Type1, Type5, Type6]], K_ ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type7]]], r_ ext.Typed[ext.Fun2[Type2, Type7, Type7]], L_ ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type8]]], v_ ext.Typed[ext.Fun2[Type2, Type8, Type8]], i_ ext.Typed[ext.Fun2[Type1, Type4, Type7]], p_ ext.Typed[ext.Fun2[Type1, Type7, Type8]], τ ext.Typed[ext.Fun2[Type1, Type5, Type7]], κ ext.Typed[ext.Fun2[Type1, Type6, Type8]]) Fact {
 	return th.fact.At(R, F, res, C_, J_, F_, res_, Θ, θ, K, r, L, v, i, p, K_, r_, L_, v_, i_, p_, τ, κ)
 }
 
@@ -797,7 +798,7 @@ func (th transportSiteComposeThm) Inst(bindB, bindA, bindM, bindD, bindE, bindH 
 	return Inst(th.entry, bindB, bindA, bindM, bindD, bindE, bindH)
 }
 
-func (th transportSiteComposeThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], F Typed[Fun[Type1, ModuleOps[Type0, Type3]]], res Typed[Fun2[Type2, Type3, Type3]], C_ Typed[CategoryOps[Type1, Type2]], J_ Typed[Fun2[Type1, Set[Type2], Bool]], F_ Typed[Fun[Type1, ModuleOps[Type0, Type4]]], res_ Typed[Fun2[Type2, Type4, Type4]], Θ Typed[FunctorOps[Type1, Type2, Type1, Type2]], θ Typed[Fun2[Type1, Type3, Type4]], C__ Typed[CategoryOps[Type1, Type2]], J__ Typed[Fun2[Type1, Set[Type2], Bool]], F__ Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res__ Typed[Fun2[Type2, Type5, Type5]], Θ_ Typed[FunctorOps[Type1, Type2, Type1, Type2]], θ_ Typed[Fun2[Type1, Type4, Type5]]) Fact {
+func (th transportSiteComposeThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type3]]], res ext.Typed[ext.Fun2[Type2, Type3, Type3]], C_ ext.Typed[CategoryOps[Type1, Type2]], J_ ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], F_ ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type4]]], res_ ext.Typed[ext.Fun2[Type2, Type4, Type4]], Θ ext.Typed[FunctorOps[Type1, Type2, Type1, Type2]], θ ext.Typed[ext.Fun2[Type1, Type3, Type4]], C__ ext.Typed[CategoryOps[Type1, Type2]], J__ ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], F__ ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res__ ext.Typed[ext.Fun2[Type2, Type5, Type5]], Θ_ ext.Typed[FunctorOps[Type1, Type2, Type1, Type2]], θ_ ext.Typed[ext.Fun2[Type1, Type4, Type5]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindD[Type3](), TypeBinder.BindE[Type4](), TypeBinder.BindH[Type5]()).At(R, C, J, F, res, C_, J_, F_, res_, Θ, θ, C__, J__, F__, res__, Θ_, θ_)
 }
 
@@ -809,7 +810,7 @@ func (th transportSiteComposeThm) Read(instance any) transportSiteComposeReading
 	return transportSiteComposeReading{fact: Read(th.entry, instance)}
 }
 
-func (th transportSiteComposeReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], F Typed[Fun[Type1, ModuleOps[Type0, Type3]]], res Typed[Fun2[Type2, Type3, Type3]], C_ Typed[CategoryOps[Type1, Type2]], J_ Typed[Fun2[Type1, Set[Type2], Bool]], F_ Typed[Fun[Type1, ModuleOps[Type0, Type4]]], res_ Typed[Fun2[Type2, Type4, Type4]], Θ Typed[FunctorOps[Type1, Type2, Type1, Type2]], θ Typed[Fun2[Type1, Type3, Type4]], C__ Typed[CategoryOps[Type1, Type2]], J__ Typed[Fun2[Type1, Set[Type2], Bool]], F__ Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res__ Typed[Fun2[Type2, Type5, Type5]], Θ_ Typed[FunctorOps[Type1, Type2, Type1, Type2]], θ_ Typed[Fun2[Type1, Type4, Type5]]) Fact {
+func (th transportSiteComposeReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type3]]], res ext.Typed[ext.Fun2[Type2, Type3, Type3]], C_ ext.Typed[CategoryOps[Type1, Type2]], J_ ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], F_ ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type4]]], res_ ext.Typed[ext.Fun2[Type2, Type4, Type4]], Θ ext.Typed[FunctorOps[Type1, Type2, Type1, Type2]], θ ext.Typed[ext.Fun2[Type1, Type3, Type4]], C__ ext.Typed[CategoryOps[Type1, Type2]], J__ ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], F__ ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res__ ext.Typed[ext.Fun2[Type2, Type5, Type5]], Θ_ ext.Typed[FunctorOps[Type1, Type2, Type1, Type2]], θ_ ext.Typed[ext.Fun2[Type1, Type4, Type5]]) Fact {
 	return th.fact.At(R, F, res, C_, J_, F_, res_, Θ, θ, C__, J__, F__, res__, Θ_, θ_)
 }
 
@@ -825,7 +826,7 @@ func (th transportSiteInverseThm) Inst(bindB, bindA, bindM, bindD, bindE TypeBin
 	return Inst(th.entry, bindB, bindA, bindM, bindD, bindE)
 }
 
-func (th transportSiteInverseThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], F Typed[Fun[Type1, ModuleOps[Type0, Type3]]], res Typed[Fun2[Type2, Type3, Type3]], C_ Typed[CategoryOps[Type1, Type2]], J_ Typed[Fun2[Type1, Set[Type2], Bool]], F_ Typed[Fun[Type1, ModuleOps[Type0, Type4]]], res_ Typed[Fun2[Type2, Type4, Type4]], Θ Typed[FunctorOps[Type1, Type2, Type1, Type2]], θ Typed[Fun2[Type1, Type3, Type4]]) Fact {
+func (th transportSiteInverseThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type3]]], res ext.Typed[ext.Fun2[Type2, Type3, Type3]], C_ ext.Typed[CategoryOps[Type1, Type2]], J_ ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], F_ ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type4]]], res_ ext.Typed[ext.Fun2[Type2, Type4, Type4]], Θ ext.Typed[FunctorOps[Type1, Type2, Type1, Type2]], θ ext.Typed[ext.Fun2[Type1, Type3, Type4]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindD[Type3](), TypeBinder.BindE[Type4]()).At(R, C, J, F, res, C_, J_, F_, res_, Θ, θ)
 }
 
@@ -837,7 +838,7 @@ func (th transportSiteInverseThm) Read(instance any) transportSiteInverseReading
 	return transportSiteInverseReading{fact: Read(th.entry, instance)}
 }
 
-func (th transportSiteInverseReading) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R Typed[RingOps[Type0]], F Typed[Fun[Type1, ModuleOps[Type0, Type3]]], res Typed[Fun2[Type2, Type3, Type3]], C_ Typed[CategoryOps[Type1, Type2]], J_ Typed[Fun2[Type1, Set[Type2], Bool]], F_ Typed[Fun[Type1, ModuleOps[Type0, Type4]]], res_ Typed[Fun2[Type2, Type4, Type4]], Θ Typed[FunctorOps[Type1, Type2, Type1, Type2]], θ Typed[Fun2[Type1, Type3, Type4]]) Fact {
+func (th transportSiteInverseReading) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R ext.Typed[RingOps[Type0]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type3]]], res ext.Typed[ext.Fun2[Type2, Type3, Type3]], C_ ext.Typed[CategoryOps[Type1, Type2]], J_ ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], F_ ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type4]]], res_ ext.Typed[ext.Fun2[Type2, Type4, Type4]], Θ ext.Typed[FunctorOps[Type1, Type2, Type1, Type2]], θ ext.Typed[ext.Fun2[Type1, Type3, Type4]]) Fact {
 	return th.fact.At(R, F, res, C_, J_, F_, res_, Θ, θ)
 }
 
@@ -853,7 +854,7 @@ func (th transportTargetPresheafThm) Inst(bindB, bindA, bindM, bindD, bindE Type
 	return Inst(th.entry, bindB, bindA, bindM, bindD, bindE)
 }
 
-func (th transportTargetPresheafThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], F Typed[Fun[Type1, ModuleOps[Type0, Type3]]], res Typed[Fun2[Type2, Type3, Type3]], C_ Typed[CategoryOps[Type1, Type2]], J_ Typed[Fun2[Type1, Set[Type2], Bool]], F_ Typed[Fun[Type1, ModuleOps[Type0, Type4]]], res_ Typed[Fun2[Type2, Type4, Type4]], Θ Typed[FunctorOps[Type1, Type2, Type1, Type2]], θ Typed[Fun2[Type1, Type3, Type4]]) Fact {
+func (th transportTargetPresheafThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type3]]], res ext.Typed[ext.Fun2[Type2, Type3, Type3]], C_ ext.Typed[CategoryOps[Type1, Type2]], J_ ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], F_ ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type4]]], res_ ext.Typed[ext.Fun2[Type2, Type4, Type4]], Θ ext.Typed[FunctorOps[Type1, Type2, Type1, Type2]], θ ext.Typed[ext.Fun2[Type1, Type3, Type4]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindD[Type3](), TypeBinder.BindE[Type4]()).At(R, C, J, F, res, C_, J_, F_, res_, Θ, θ)
 }
 
@@ -868,7 +869,7 @@ func (th transportTargetPresheafThm) Read[S interface {
 	return transportTargetPresheafReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th transportTargetPresheafReading[Car0]) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](J Typed[Fun2[Type1, Set[Type2], Bool]], C_ Typed[CategoryOps[Type1, Type2]], J_ Typed[Fun2[Type1, Set[Type2], Bool]], F_ Typed[Fun[Type1, ModuleOps[Type0, Type4]]], res_ Typed[Fun2[Type2, Type4, Type4]], Θ Typed[FunctorOps[Type1, Type2, Type1, Type2]], θ Typed[Fun2[Type1, Type3, Type4]]) Fact {
+func (th transportTargetPresheafReading[Car0]) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], C_ ext.Typed[CategoryOps[Type1, Type2]], J_ ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], F_ ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type4]]], res_ ext.Typed[ext.Fun2[Type2, Type4, Type4]], Θ ext.Typed[FunctorOps[Type1, Type2, Type1, Type2]], θ ext.Typed[ext.Fun2[Type1, Type3, Type4]]) Fact {
 	return th.fact.At(J, C_, J_, F_, res_, Θ, θ)
 }
 
@@ -884,7 +885,7 @@ func (th transportTargetSheafThm) Inst(bindB, bindA, bindM, bindD, bindE TypeBin
 	return Inst(th.entry, bindB, bindA, bindM, bindD, bindE)
 }
 
-func (th transportTargetSheafThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], F Typed[Fun[Type1, ModuleOps[Type0, Type3]]], res Typed[Fun2[Type2, Type3, Type3]], C_ Typed[CategoryOps[Type1, Type2]], J_ Typed[Fun2[Type1, Set[Type2], Bool]], F_ Typed[Fun[Type1, ModuleOps[Type0, Type4]]], res_ Typed[Fun2[Type2, Type4, Type4]], Θ Typed[FunctorOps[Type1, Type2, Type1, Type2]], θ Typed[Fun2[Type1, Type3, Type4]]) Fact {
+func (th transportTargetSheafThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type3]]], res ext.Typed[ext.Fun2[Type2, Type3, Type3]], C_ ext.Typed[CategoryOps[Type1, Type2]], J_ ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], F_ ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type4]]], res_ ext.Typed[ext.Fun2[Type2, Type4, Type4]], Θ ext.Typed[FunctorOps[Type1, Type2, Type1, Type2]], θ ext.Typed[ext.Fun2[Type1, Type3, Type4]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindD[Type3](), TypeBinder.BindE[Type4]()).At(R, C, J, F, res, C_, J_, F_, res_, Θ, θ)
 }
 
@@ -896,7 +897,7 @@ func (th transportTargetSheafThm) Read(instance any) transportTargetSheafReading
 	return transportTargetSheafReading{fact: Read(th.entry, instance)}
 }
 
-func (th transportTargetSheafReading) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R Typed[RingOps[Type0]], F Typed[Fun[Type1, ModuleOps[Type0, Type3]]], res Typed[Fun2[Type2, Type3, Type3]], C_ Typed[CategoryOps[Type1, Type2]], J_ Typed[Fun2[Type1, Set[Type2], Bool]], F_ Typed[Fun[Type1, ModuleOps[Type0, Type4]]], res_ Typed[Fun2[Type2, Type4, Type4]], Θ Typed[FunctorOps[Type1, Type2, Type1, Type2]], θ Typed[Fun2[Type1, Type3, Type4]]) Fact {
+func (th transportTargetSheafReading) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R ext.Typed[RingOps[Type0]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type3]]], res ext.Typed[ext.Fun2[Type2, Type3, Type3]], C_ ext.Typed[CategoryOps[Type1, Type2]], J_ ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], F_ ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type4]]], res_ ext.Typed[ext.Fun2[Type2, Type4, Type4]], Θ ext.Typed[FunctorOps[Type1, Type2, Type1, Type2]], θ ext.Typed[ext.Fun2[Type1, Type3, Type4]]) Fact {
 	return th.fact.At(R, F, res, C_, J_, F_, res_, Θ, θ)
 }
 
@@ -912,7 +913,7 @@ func (th sitePointAlongIsomorphismCoordinatesThm) Inst(bindA, bindM, bindZ TypeB
 	return Inst(th.entry, bindA, bindM, bindZ)
 }
 
-func (th sitePointAlongIsomorphismCoordinatesThm) At[Type0, Type1, Type2 TypePhantom](C, C_ Typed[CategoryOps[Type0, Type1]], P, P_ Typed[Fun2[Type0, Type2, Bool]], a, a_ Typed[Fun2[Type1, Type2, Type2]], Θ Typed[FunctorOps[Type0, Type1, Type0, Type1]], μ Typed[Fun2[Type0, Type2, Type2]]) Fact {
+func (th sitePointAlongIsomorphismCoordinatesThm) At[Type0, Type1, Type2 TypePhantom](C, C_ ext.Typed[CategoryOps[Type0, Type1]], P, P_ ext.Typed[ext.Fun2[Type0, Type2, Bool]], a, a_ ext.Typed[ext.Fun2[Type1, Type2, Type2]], Θ ext.Typed[FunctorOps[Type0, Type1, Type0, Type1]], μ ext.Typed[ext.Fun2[Type0, Type2, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1](), TypeBinder.BindZ[Type2]()).At(C, C_, P, P_, a, a_, Θ, μ)
 }
 
@@ -924,7 +925,7 @@ func (th sitePointAlongIsomorphismCoordinatesThm) Read(instance any) sitePointAl
 	return sitePointAlongIsomorphismCoordinatesReading{fact: Read(th.entry, instance)}
 }
 
-func (th sitePointAlongIsomorphismCoordinatesReading) At[Type0, Type1, Type2 TypePhantom](P, P_ Typed[Fun2[Type0, Type2, Bool]], a, a_ Typed[Fun2[Type1, Type2, Type2]], μ Typed[Fun2[Type0, Type2, Type2]]) Fact {
+func (th sitePointAlongIsomorphismCoordinatesReading) At[Type0, Type1, Type2 TypePhantom](P, P_ ext.Typed[ext.Fun2[Type0, Type2, Bool]], a, a_ ext.Typed[ext.Fun2[Type1, Type2, Type2]], μ ext.Typed[ext.Fun2[Type0, Type2, Type2]]) Fact {
 	return th.fact.At(P, P_, a, a_, μ)
 }
 
@@ -940,7 +941,7 @@ func (th sitePointAlongIsomorphismCopresheafThm) Inst(bindA, bindM, bindZ TypeBi
 	return Inst(th.entry, bindA, bindM, bindZ)
 }
 
-func (th sitePointAlongIsomorphismCopresheafThm) At[Type0, Type1, Type2 TypePhantom](C, C_ Typed[CategoryOps[Type0, Type1]], P, P_ Typed[Fun2[Type0, Type2, Bool]], a, a_ Typed[Fun2[Type1, Type2, Type2]], Θ Typed[FunctorOps[Type0, Type1, Type0, Type1]], μ Typed[Fun2[Type0, Type2, Type2]]) Fact {
+func (th sitePointAlongIsomorphismCopresheafThm) At[Type0, Type1, Type2 TypePhantom](C, C_ ext.Typed[CategoryOps[Type0, Type1]], P, P_ ext.Typed[ext.Fun2[Type0, Type2, Bool]], a, a_ ext.Typed[ext.Fun2[Type1, Type2, Type2]], Θ ext.Typed[FunctorOps[Type0, Type1, Type0, Type1]], μ ext.Typed[ext.Fun2[Type0, Type2, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1](), TypeBinder.BindZ[Type2]()).At(C, C_, P, P_, a, a_, Θ, μ)
 }
 
@@ -952,7 +953,7 @@ func (th sitePointAlongIsomorphismCopresheafThm) Read(instance any) sitePointAlo
 	return sitePointAlongIsomorphismCopresheafReading{fact: Read(th.entry, instance)}
 }
 
-func (th sitePointAlongIsomorphismCopresheafReading) At[Type0, Type1, Type2 TypePhantom](P, P_ Typed[Fun2[Type0, Type2, Bool]], a, a_ Typed[Fun2[Type1, Type2, Type2]], μ Typed[Fun2[Type0, Type2, Type2]]) Fact {
+func (th sitePointAlongIsomorphismCopresheafReading) At[Type0, Type1, Type2 TypePhantom](P, P_ ext.Typed[ext.Fun2[Type0, Type2, Bool]], a, a_ ext.Typed[ext.Fun2[Type1, Type2, Type2]], μ ext.Typed[ext.Fun2[Type0, Type2, Type2]]) Fact {
 	return th.fact.At(P, P_, a, a_, μ)
 }
 
@@ -968,7 +969,7 @@ func (th sitePointAlongIsomorphismEqualizationThm) Inst(bindA, bindM, bindZ Type
 	return Inst(th.entry, bindA, bindM, bindZ)
 }
 
-func (th sitePointAlongIsomorphismEqualizationThm) At[Type0, Type1, Type2 TypePhantom](C, C_ Typed[CategoryOps[Type0, Type1]], P, P_ Typed[Fun2[Type0, Type2, Bool]], a, a_ Typed[Fun2[Type1, Type2, Type2]], Θ Typed[FunctorOps[Type0, Type1, Type0, Type1]], μ Typed[Fun2[Type0, Type2, Type2]], f, g Typed[Type1], y Typed[Type2]) Fact {
+func (th sitePointAlongIsomorphismEqualizationThm) At[Type0, Type1, Type2 TypePhantom](C, C_ ext.Typed[CategoryOps[Type0, Type1]], P, P_ ext.Typed[ext.Fun2[Type0, Type2, Bool]], a, a_ ext.Typed[ext.Fun2[Type1, Type2, Type2]], Θ ext.Typed[FunctorOps[Type0, Type1, Type0, Type1]], μ ext.Typed[ext.Fun2[Type0, Type2, Type2]], f, g ext.Typed[Type1], y ext.Typed[Type2]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1](), TypeBinder.BindZ[Type2]()).At(C, C_, P, P_, a, a_, Θ, μ, f, g, y)
 }
 
@@ -980,7 +981,7 @@ func (th sitePointAlongIsomorphismEqualizationThm) Read(instance any) sitePointA
 	return sitePointAlongIsomorphismEqualizationReading{fact: Read(th.entry, instance)}
 }
 
-func (th sitePointAlongIsomorphismEqualizationReading) At[Type0, Type1, Type2 TypePhantom](P, P_ Typed[Fun2[Type0, Type2, Bool]], a, a_ Typed[Fun2[Type1, Type2, Type2]], μ Typed[Fun2[Type0, Type2, Type2]], f, g *Member[Type1, on.Any], y Typed[Type2]) proof.PremiseGroup {
+func (th sitePointAlongIsomorphismEqualizationReading) At[Type0, Type1, Type2 TypePhantom](P, P_ ext.Typed[ext.Fun2[Type0, Type2, Bool]], a, a_ ext.Typed[ext.Fun2[Type1, Type2, Type2]], μ ext.Typed[ext.Fun2[Type0, Type2, Type2]], f, g *proof.Member[Type1, on.Any], y ext.Typed[Type2]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(P, P_, a, a_, μ, f, g, y), f, g)
 }
 
@@ -996,7 +997,7 @@ func (th sitePointsTransportCoverDetectionThm) Inst(bindA, bindM, bindI, bindZ T
 	return Inst(th.entry, bindA, bindM, bindI, bindZ)
 }
 
-func (th sitePointsTransportCoverDetectionThm) At[Type0, Type1, Type2, Type3 TypePhantom](C Typed[CategoryOps[Type0, Type1]], J Typed[Fun2[Type0, Set[Type1], Bool]], X Typed[Set[Type2]], P Typed[Fun3[Type2, Type0, Type3, Bool]], a Typed[Fun3[Type2, Type1, Type3, Type3]], C_ Typed[CategoryOps[Type0, Type1]], J_ Typed[Fun2[Type0, Set[Type1], Bool]], X_ Typed[Set[Type2]], P_ Typed[Fun3[Type2, Type0, Type3, Bool]], a_ Typed[Fun3[Type2, Type1, Type3, Type3]], Θ Typed[FunctorOps[Type0, Type1, Type0, Type1]], β Typed[Fun[Type2, Type2]], μ Typed[Fun3[Type2, Type0, Type3, Type3]], V Typed[Type0], S Typed[Set[Type1]]) Fact {
+func (th sitePointsTransportCoverDetectionThm) At[Type0, Type1, Type2, Type3 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]], J ext.Typed[ext.Fun2[Type0, ext.Set[Type1], Bool]], X ext.Typed[ext.Set[Type2]], P ext.Typed[ext.Fun3[Type2, Type0, Type3, Bool]], a ext.Typed[ext.Fun3[Type2, Type1, Type3, Type3]], C_ ext.Typed[CategoryOps[Type0, Type1]], J_ ext.Typed[ext.Fun2[Type0, ext.Set[Type1], Bool]], X_ ext.Typed[ext.Set[Type2]], P_ ext.Typed[ext.Fun3[Type2, Type0, Type3, Bool]], a_ ext.Typed[ext.Fun3[Type2, Type1, Type3, Type3]], Θ ext.Typed[FunctorOps[Type0, Type1, Type0, Type1]], β ext.Typed[ext.Fun[Type2, Type2]], μ ext.Typed[ext.Fun3[Type2, Type0, Type3, Type3]], V ext.Typed[Type0], S ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1](), TypeBinder.BindI[Type2](), TypeBinder.BindZ[Type3]()).At(C, J, X, P, a, C_, J_, X_, P_, a_, Θ, β, μ, V, S)
 }
 
@@ -1008,6 +1009,6 @@ func (th sitePointsTransportCoverDetectionThm) Read(instance any) sitePointsTran
 	return sitePointsTransportCoverDetectionReading{fact: Read(th.entry, instance)}
 }
 
-func (th sitePointsTransportCoverDetectionReading) At[Type0, Type1, Type2, Type3 TypePhantom](X Typed[Set[Type2]], P Typed[Fun3[Type2, Type0, Type3, Bool]], a Typed[Fun3[Type2, Type1, Type3, Type3]], C_ Typed[CategoryOps[Type0, Type1]], J_ Typed[Fun2[Type0, Set[Type1], Bool]], X_ Typed[Set[Type2]], P_ Typed[Fun3[Type2, Type0, Type3, Bool]], a_ Typed[Fun3[Type2, Type1, Type3, Type3]], Θ Typed[FunctorOps[Type0, Type1, Type0, Type1]], β Typed[Fun[Type2, Type2]], μ Typed[Fun3[Type2, Type0, Type3, Type3]], V Typed[Type0], S Typed[Set[Type1]]) Fact {
+func (th sitePointsTransportCoverDetectionReading) At[Type0, Type1, Type2, Type3 TypePhantom](X ext.Typed[ext.Set[Type2]], P ext.Typed[ext.Fun3[Type2, Type0, Type3, Bool]], a ext.Typed[ext.Fun3[Type2, Type1, Type3, Type3]], C_ ext.Typed[CategoryOps[Type0, Type1]], J_ ext.Typed[ext.Fun2[Type0, ext.Set[Type1], Bool]], X_ ext.Typed[ext.Set[Type2]], P_ ext.Typed[ext.Fun3[Type2, Type0, Type3, Bool]], a_ ext.Typed[ext.Fun3[Type2, Type1, Type3, Type3]], Θ ext.Typed[FunctorOps[Type0, Type1, Type0, Type1]], β ext.Typed[ext.Fun[Type2, Type2]], μ ext.Typed[ext.Fun3[Type2, Type0, Type3, Type3]], V ext.Typed[Type0], S ext.Typed[ext.Set[Type1]]) Fact {
 	return th.fact.At(X, P, a, C_, J_, X_, P_, a_, Θ, β, μ, V, S)
 }

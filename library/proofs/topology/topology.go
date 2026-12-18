@@ -148,6 +148,7 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/topology/projection_bundle"
 	_ "github.com/euc-ai/xugo/library/proofs/topology/real_valued"
 	_ "github.com/euc-ai/xugo/library/proofs/topology/separation"
+	_ "github.com/euc-ai/xugo/library/proofs/topology/spectral_separation"
 	_ "github.com/euc-ai/xugo/library/proofs/topology/topological_space"
 	_ "github.com/euc-ai/xugo/library/proofs/topology/topology_category"
 )

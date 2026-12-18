@@ -7,6 +7,7 @@
 package projective_transfer
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -36,7 +37,7 @@ func (th carriedEvaluationThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th carriedEvaluationThm) At[Type0, Type1 TypePhantom](M Typed[FieldOps[Type0]], N Typed[FieldOps[Type1]], ι Typed[Fun[Type0, Type1]], k Typed[Set[Type0]], n Typed[Nat], x Typed[Fun[Nat, Type0]], P Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
+func (th carriedEvaluationThm) At[Type0, Type1 TypePhantom](M ext.Typed[FieldOps[Type0]], N ext.Typed[FieldOps[Type1]], ι ext.Typed[ext.Fun[Type0, Type1]], k ext.Typed[ext.Set[Type0]], n ext.Typed[Nat], x ext.Typed[ext.Fun[Nat, Type0]], P ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, N, ι, k, n, x, P)
 }
 
@@ -51,7 +52,7 @@ func (th carriedEvaluationThm) Read[S interface {
 	return carriedEvaluationReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th carriedEvaluationReading[Car0]) At[Type0, Type1 TypePhantom](N Typed[FieldOps[Type1]], ι Typed[Fun[Type0, Type1]], k Typed[Set[Type0]], n Typed[Nat], x Typed[Fun[Nat, Type0]], P Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
+func (th carriedEvaluationReading[Car0]) At[Type0, Type1 TypePhantom](N ext.Typed[FieldOps[Type1]], ι ext.Typed[ext.Fun[Type0, Type1]], k ext.Typed[ext.Set[Type0]], n ext.Typed[Nat], x ext.Typed[ext.Fun[Nat, Type0]], P ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.fact.At(N, ι, k, n, x, P)
 }
 
@@ -67,7 +68,7 @@ func (th carriedHilbertFunctionThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th carriedHilbertFunctionThm) At[Type0, Type1 TypePhantom](M Typed[FieldOps[Type0]], N Typed[FieldOps[Type1]], ι Typed[Fun[Type0, Type1]], k Typed[Set[Type0]], n Typed[Nat], E Typed[Set[Fun[Fun[Nat, Nat], Type0]]]) Fact {
+func (th carriedHilbertFunctionThm) At[Type0, Type1 TypePhantom](M ext.Typed[FieldOps[Type0]], N ext.Typed[FieldOps[Type1]], ι ext.Typed[ext.Fun[Type0, Type1]], k ext.Typed[ext.Set[Type0]], n ext.Typed[Nat], E ext.Typed[ext.Set[ext.Fun[ext.Fun[Nat, Nat], Type0]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, N, ι, k, n, E)
 }
 
@@ -82,7 +83,7 @@ func (th carriedHilbertFunctionThm) Read[S interface {
 	return carriedHilbertFunctionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th carriedHilbertFunctionReading[Car0]) At[Type0, Type1 TypePhantom](N Typed[FieldOps[Type1]], ι Typed[Fun[Type0, Type1]], k Typed[Set[Type0]], n Typed[Nat], E Typed[Set[Fun[Fun[Nat, Nat], Type0]]]) Fact {
+func (th carriedHilbertFunctionReading[Car0]) At[Type0, Type1 TypePhantom](N ext.Typed[FieldOps[Type1]], ι ext.Typed[ext.Fun[Type0, Type1]], k ext.Typed[ext.Set[Type0]], n ext.Typed[Nat], E ext.Typed[ext.Set[ext.Fun[ext.Fun[Nat, Nat], Type0]]]) Fact {
 	return th.fact.At(N, ι, k, n, E)
 }
 
@@ -98,7 +99,7 @@ func (th carriedIdealFormsDimensionThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th carriedIdealFormsDimensionThm) At[Type0, Type1 TypePhantom](M Typed[FieldOps[Type0]], N Typed[FieldOps[Type1]], ι Typed[Fun[Type0, Type1]], k Typed[Set[Type0]], n, d Typed[Nat], E Typed[Set[Fun[Fun[Nat, Nat], Type0]]]) Fact {
+func (th carriedIdealFormsDimensionThm) At[Type0, Type1 TypePhantom](M ext.Typed[FieldOps[Type0]], N ext.Typed[FieldOps[Type1]], ι ext.Typed[ext.Fun[Type0, Type1]], k ext.Typed[ext.Set[Type0]], n, d ext.Typed[Nat], E ext.Typed[ext.Set[ext.Fun[ext.Fun[Nat, Nat], Type0]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, N, ι, k, n, d, E)
 }
 
@@ -113,7 +114,7 @@ func (th carriedIdealFormsDimensionThm) Read[S interface {
 	return carriedIdealFormsDimensionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th carriedIdealFormsDimensionReading[Car0]) At[Type0, Type1 TypePhantom](N Typed[FieldOps[Type1]], ι Typed[Fun[Type0, Type1]], k Typed[Set[Type0]], n, d Typed[Nat], E Typed[Set[Fun[Fun[Nat, Nat], Type0]]]) Fact {
+func (th carriedIdealFormsDimensionReading[Car0]) At[Type0, Type1 TypePhantom](N ext.Typed[FieldOps[Type1]], ι ext.Typed[ext.Fun[Type0, Type1]], k ext.Typed[ext.Set[Type0]], n, d ext.Typed[Nat], E ext.Typed[ext.Set[ext.Fun[ext.Fun[Nat, Nat], Type0]]]) Fact {
 	return th.fact.At(N, ι, k, n, d, E)
 }
 
@@ -129,7 +130,7 @@ func (th carriedPointCountThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th carriedPointCountThm) At[Type0, Type1 TypePhantom](M Typed[FieldOps[Type0]], N Typed[FieldOps[Type1]], ι Typed[Fun[Type0, Type1]], k Typed[Set[Type0]], n Typed[Nat], E Typed[Set[Fun[Fun[Nat, Nat], Type0]]]) Fact {
+func (th carriedPointCountThm) At[Type0, Type1 TypePhantom](M ext.Typed[FieldOps[Type0]], N ext.Typed[FieldOps[Type1]], ι ext.Typed[ext.Fun[Type0, Type1]], k ext.Typed[ext.Set[Type0]], n ext.Typed[Nat], E ext.Typed[ext.Set[ext.Fun[ext.Fun[Nat, Nat], Type0]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, N, ι, k, n, E)
 }
 
@@ -144,7 +145,7 @@ func (th carriedPointCountThm) Read[S interface {
 	return carriedPointCountReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th carriedPointCountReading[Car0]) At[Type0, Type1 TypePhantom](N Typed[FieldOps[Type1]], ι Typed[Fun[Type0, Type1]], k Typed[Set[Type0]], n Typed[Nat], E Typed[Set[Fun[Fun[Nat, Nat], Type0]]]) Fact {
+func (th carriedPointCountReading[Car0]) At[Type0, Type1 TypePhantom](N ext.Typed[FieldOps[Type1]], ι ext.Typed[ext.Fun[Type0, Type1]], k ext.Typed[ext.Set[Type0]], n ext.Typed[Nat], E ext.Typed[ext.Set[ext.Fun[ext.Fun[Nat, Nat], Type0]]]) Fact {
 	return th.fact.At(N, ι, k, n, E)
 }
 
@@ -160,7 +161,7 @@ func (th carriedPointExistsThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th carriedPointExistsThm) At[Type0, Type1 TypePhantom](M Typed[FieldOps[Type0]], N Typed[FieldOps[Type1]], ι Typed[Fun[Type0, Type1]], k Typed[Set[Type0]], n Typed[Nat], E Typed[Set[Fun[Fun[Nat, Nat], Type0]]]) Fact {
+func (th carriedPointExistsThm) At[Type0, Type1 TypePhantom](M ext.Typed[FieldOps[Type0]], N ext.Typed[FieldOps[Type1]], ι ext.Typed[ext.Fun[Type0, Type1]], k ext.Typed[ext.Set[Type0]], n ext.Typed[Nat], E ext.Typed[ext.Set[ext.Fun[ext.Fun[Nat, Nat], Type0]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, N, ι, k, n, E)
 }
 
@@ -175,7 +176,7 @@ func (th carriedPointExistsThm) Read[S interface {
 	return carriedPointExistsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th carriedPointExistsReading[Car0]) At[Type0, Type1 TypePhantom](N Typed[FieldOps[Type1]], ι Typed[Fun[Type0, Type1]], k Typed[Set[Type0]], n Typed[Nat], E Typed[Set[Fun[Fun[Nat, Nat], Type0]]]) Fact {
+func (th carriedPointExistsReading[Car0]) At[Type0, Type1 TypePhantom](N ext.Typed[FieldOps[Type1]], ι ext.Typed[ext.Fun[Type0, Type1]], k ext.Typed[ext.Set[Type0]], n ext.Typed[Nat], E ext.Typed[ext.Set[ext.Fun[ext.Fun[Nat, Nat], Type0]]]) Fact {
 	return th.fact.At(N, ι, k, n, E)
 }
 
@@ -191,7 +192,7 @@ func (th carriedPointsThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th carriedPointsThm) At[Type0, Type1 TypePhantom](M Typed[FieldOps[Type0]], N Typed[FieldOps[Type1]], ι Typed[Fun[Type0, Type1]], k, l Typed[Set[Type0]], n Typed[Nat], E Typed[Set[Fun[Fun[Nat, Nat], Type0]]]) Fact {
+func (th carriedPointsThm) At[Type0, Type1 TypePhantom](M ext.Typed[FieldOps[Type0]], N ext.Typed[FieldOps[Type1]], ι ext.Typed[ext.Fun[Type0, Type1]], k, l ext.Typed[ext.Set[Type0]], n ext.Typed[Nat], E ext.Typed[ext.Set[ext.Fun[ext.Fun[Nat, Nat], Type0]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, N, ι, k, l, n, E)
 }
 
@@ -206,7 +207,7 @@ func (th carriedPointsThm) Read[S interface {
 	return carriedPointsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th carriedPointsReading[Car0]) At[Type0, Type1 TypePhantom](N Typed[FieldOps[Type1]], ι Typed[Fun[Type0, Type1]], k, l Typed[Set[Type0]], n Typed[Nat], E Typed[Set[Fun[Fun[Nat, Nat], Type0]]]) Fact {
+func (th carriedPointsReading[Car0]) At[Type0, Type1 TypePhantom](N ext.Typed[FieldOps[Type1]], ι ext.Typed[ext.Fun[Type0, Type1]], k, l ext.Typed[ext.Set[Type0]], n ext.Typed[Nat], E ext.Typed[ext.Set[ext.Fun[ext.Fun[Nat, Nat], Type0]]]) Fact {
 	return th.fact.At(N, ι, k, l, n, E)
 }
 
@@ -222,7 +223,7 @@ func (th carriedPolynomialsThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th carriedPolynomialsThm) At[Type0, Type1 TypePhantom](M Typed[FieldOps[Type0]], N Typed[FieldOps[Type1]], ι Typed[Fun[Type0, Type1]], k Typed[Set[Type0]], n Typed[Nat]) Fact {
+func (th carriedPolynomialsThm) At[Type0, Type1 TypePhantom](M ext.Typed[FieldOps[Type0]], N ext.Typed[FieldOps[Type1]], ι ext.Typed[ext.Fun[Type0, Type1]], k ext.Typed[ext.Set[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, N, ι, k, n)
 }
 
@@ -237,7 +238,7 @@ func (th carriedPolynomialsThm) Read[S interface {
 	return carriedPolynomialsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th carriedPolynomialsReading[Car0]) At[Type0, Type1 TypePhantom](N Typed[FieldOps[Type1]], ι Typed[Fun[Type0, Type1]], k Typed[Set[Type0]], n Typed[Nat]) Fact {
+func (th carriedPolynomialsReading[Car0]) At[Type0, Type1 TypePhantom](N ext.Typed[FieldOps[Type1]], ι ext.Typed[ext.Fun[Type0, Type1]], k ext.Typed[ext.Set[Type0]], n ext.Typed[Nat]) Fact {
 	return th.fact.At(N, ι, k, n)
 }
 
@@ -253,7 +254,7 @@ func (th carriedSmoothCurveThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th carriedSmoothCurveThm) At[Type0, Type1 TypePhantom](M Typed[FieldOps[Type0]], N Typed[FieldOps[Type1]], ι Typed[Fun[Type0, Type1]], k Typed[Set[Type0]], n Typed[Nat], E Typed[Set[Fun[Fun[Nat, Nat], Type0]]]) Fact {
+func (th carriedSmoothCurveThm) At[Type0, Type1 TypePhantom](M ext.Typed[FieldOps[Type0]], N ext.Typed[FieldOps[Type1]], ι ext.Typed[ext.Fun[Type0, Type1]], k ext.Typed[ext.Set[Type0]], n ext.Typed[Nat], E ext.Typed[ext.Set[ext.Fun[ext.Fun[Nat, Nat], Type0]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, N, ι, k, n, E)
 }
 
@@ -268,7 +269,7 @@ func (th carriedSmoothCurveThm) Read[S interface {
 	return carriedSmoothCurveReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th carriedSmoothCurveReading[Car0]) At[Type0, Type1 TypePhantom](N Typed[FieldOps[Type1]], ι Typed[Fun[Type0, Type1]], k Typed[Set[Type0]], n Typed[Nat], E Typed[Set[Fun[Fun[Nat, Nat], Type0]]]) Fact {
+func (th carriedSmoothCurveReading[Car0]) At[Type0, Type1 TypePhantom](N ext.Typed[FieldOps[Type1]], ι ext.Typed[ext.Fun[Type0, Type1]], k ext.Typed[ext.Set[Type0]], n ext.Typed[Nat], E ext.Typed[ext.Set[ext.Fun[ext.Fun[Nat, Nat], Type0]]]) Fact {
 	return th.fact.At(N, ι, k, n, E)
 }
 
@@ -284,7 +285,7 @@ func (th carriedSmoothnessThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th carriedSmoothnessThm) At[Type0, Type1 TypePhantom](M Typed[FieldOps[Type0]], N Typed[FieldOps[Type1]], ι Typed[Fun[Type0, Type1]], k Typed[Set[Type0]], n Typed[Nat], E Typed[Set[Fun[Fun[Nat, Nat], Type0]]]) Fact {
+func (th carriedSmoothnessThm) At[Type0, Type1 TypePhantom](M ext.Typed[FieldOps[Type0]], N ext.Typed[FieldOps[Type1]], ι ext.Typed[ext.Fun[Type0, Type1]], k ext.Typed[ext.Set[Type0]], n ext.Typed[Nat], E ext.Typed[ext.Set[ext.Fun[ext.Fun[Nat, Nat], Type0]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, N, ι, k, n, E)
 }
 
@@ -299,7 +300,7 @@ func (th carriedSmoothnessThm) Read[S interface {
 	return carriedSmoothnessReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th carriedSmoothnessReading[Car0]) At[Type0, Type1 TypePhantom](N Typed[FieldOps[Type1]], ι Typed[Fun[Type0, Type1]], k Typed[Set[Type0]], n Typed[Nat], E Typed[Set[Fun[Fun[Nat, Nat], Type0]]]) Fact {
+func (th carriedSmoothnessReading[Car0]) At[Type0, Type1 TypePhantom](N ext.Typed[FieldOps[Type1]], ι ext.Typed[ext.Fun[Type0, Type1]], k ext.Typed[ext.Set[Type0]], n ext.Typed[Nat], E ext.Typed[ext.Set[ext.Fun[ext.Fun[Nat, Nat], Type0]]]) Fact {
 	return th.fact.At(N, ι, k, n, E)
 }
 
@@ -315,7 +316,7 @@ func (th jacobianKernelCriterionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th jacobianKernelCriterionThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k Typed[Set[Type0]], n, r Typed[Nat], P, Q Typed[Fun2[Nat, Fun[Nat, Nat], Type0]]) Fact {
+func (th jacobianKernelCriterionThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], n, r ext.Typed[Nat], P, Q ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.Inst[Type0]().At(M, k, n, r, P, Q)
 }
 
@@ -330,6 +331,6 @@ func (th jacobianKernelCriterionThm) Read[S interface {
 	return jacobianKernelCriterionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th jacobianKernelCriterionReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], n, r Typed[Nat], P, Q Typed[Fun2[Nat, Fun[Nat, Nat], Type0]]) Fact {
+func (th jacobianKernelCriterionReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], n, r ext.Typed[Nat], P, Q ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.fact.At(k, n, r, P, Q)
 }

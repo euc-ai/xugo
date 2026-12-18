@@ -11,11 +11,13 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/characteristic_zero"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_evaluation"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/quotient_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_construction"
@@ -393,5 +395,158 @@ var PowersInsideSubfield = powersInsideSubfieldThm{family.Add(registry.ProofEntr
 			BySets(
 				comm_monoid.PowIn.Read(comm_ring.MulMonoidOn.Read(field.RingOn.Read(restricted))),
 				FrobeniusPowerDef))
+	}),
+})}
+
+// SumPrimePowerInIdeal — modulo an ideal I that contains the prime p, the p-th
+// power of a finite sum lies in I as soon as the p-th power of each term does.
+// The quotient ring R/I has characteristic p, so its p-th power map is a ring
+// homomorphism; composed with the projection it carries the sum to the sum of
+// the terms' images, each zero.
+var SumPrimePowerInIdeal = sumPrimePowerInIdealThm{family.Add(registry.ProofEntry{
+	Name: "SumPrimePowerInIdeal",
+	Key:  "prop_8c5230ec05f66589",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:comm_ring_on(A). ∀I:set(A). ∀p:num. ∀S:set(B). ∀f:(B → A).",
+		Hypotheses: []string{
+			"ring_ideal(R, I)",
+			"nat_prime(p)",
+			"monoid_pow(R.add, R.zero, R.one, p) ∈ I",
+			"finite(S)",
+			"∀i:B. i ∈ S ⇒ f(i) ∈ R.carrier ∧ monoid_pow(R.mul, R.one, f(i), p) ∈ I",
+		},
+		Conclusion: "monoid_pow(R.mul, R.one, module_sum(R.add, R.zero, S, f), p) ∈ I",
+	}, func(
+		a *Argument,
+		R comm_ring.CommRingFact[on.R],
+		I *Expr[Set[A]],
+		p *Expr[Nat],
+		S *Expr[Set[B]],
+		f *Arrow[B, A],
+		ideal, prime, numeral, finite, terms Fact,
+	) {
+		quotient := a.Have(
+			"the quotient R/I is a commutative ring",
+			"comm_ring_on(ideal_quotient_ring(R, I))",
+			By(ideal, quotient_ring.QuotientRingOn.Read(R)))
+		projection := a.Have(
+			"and the projection onto it is a ring homomorphism",
+			"ring_homomorphism(R, ideal_quotient_ring(R, I), ideal_quotient_projection(R, I))",
+			By(ideal, quotient_ring.ProjectionHomomorphism.Read(R)))
+
+		numeralClass := a.Have(
+			"p·1 lies in I, so its class is zero",
+			"ideal_quotient_projection(R, I, monoid_pow(R.add, R.zero, R.one, p)) = I",
+			Simp(Fwd(quotient_ring.IdealQuotientProjectionDef)),
+			By(
+				ideal,
+				numeral,
+				quotient_ring.CosetEqIdealIff.Read(R),
+				comm_monoid.PowIn.Read(comm_ring.AddMonoidOn.Read(R)),
+				comm_ring.OneIn.Read(R)))
+		characteristic := a.Have(
+			"so R/I has characteristic p",
+			"ring_prime_characteristic(ideal_quotient_ring(R, I), p)",
+			Unfold(ring.PrimeCharacteristicDef),
+			By(
+				prime,
+				numeralClass,
+				ring_homomorphism.RingMapNumeral.Read(projection).At(p),
+				quotient_ring.IdealQuotientRingDef))
+		frobenius := a.Have(
+			"in characteristic p the p-th power map of R/I is a ring homomorphism",
+			"ring_homomorphism(ideal_quotient_ring(R, I), "+
+				"    ideal_quotient_ring(R, I), "+
+				"    λz:set(A). monoid_pow(ideal_quotient_ring(R, I).mul, ideal_quotient_ring(R, I).one, z, p))",
+			By(
+				characteristic,
+				FrobeniusRingHomomorphism.Read(quotient).At(p, a.TermAs[Nat]("1")),
+				FrobeniusPowerDef,
+				nat_arith.PowOne))
+		powerOfClass := a.Have(
+			"so is the p-th power of the class of an element",
+			"ring_homomorphism(R, "+
+				"    ideal_quotient_ring(R, I), "+
+				"    λx:A. "+
+				"        monoid_pow(ideal_quotient_ring(R, I).mul, "+
+				"            ideal_quotient_ring(R, I).one, "+
+				"            ideal_quotient_projection(R, I, x), "+
+				"            p))",
+			By(projection, frobenius, ring_homomorphism.RingHomCompose))
+
+		termsVanish := a.Have(
+			"it sends each term to zero, the term's p-th power lying in I",
+			Statement{
+				Binders:    "∀i:B.",
+				Hypotheses: []string{"i ∈ S"},
+				Conclusion: "monoid_pow(ideal_quotient_ring(R, I).mul, " +
+					"    ideal_quotient_ring(R, I).one, " +
+					"    ideal_quotient_projection(R, I, f(i)), " +
+					"    p) = " +
+					"ideal_quotient_ring(R, I).zero",
+			},
+			Derive(func(b *Argument) {
+				i := b.FixAs[B]("i")
+				inS := b.Assume()
+				members := b.Have(
+					"f(i) lies in R and its p-th power in I, so in R too",
+					"f(i) ∈ R.carrier ∧ "+
+						"monoid_pow(R.mul, R.one, f(i), p) ∈ I ∧ "+
+						"monoid_pow(R.mul, R.one, f(i), p) ∈ R.carrier",
+					By(terms.At(i), inS, comm_monoid.PowIn.Read(comm_ring.MulMonoidOn.Read(R))))
+				powerClass := b.Have(
+					"the class of f(i)ᵖ is zero",
+					"ideal_quotient_projection(R, I, monoid_pow(R.mul, R.one, f(i), p)) = "+
+						"ideal_quotient_ring(R, I).zero",
+					Simp(Fwd(quotient_ring.IdealQuotientProjectionDef), Fwd(quotient_ring.IdealQuotientRingDef)),
+					By(ideal, members, quotient_ring.CosetEqIdealIff.Read(R)))
+				b.Show(
+					"and it is the p-th power of the class of f(i)",
+					By(
+						powerClass,
+						members,
+						At(ring_homomorphism.RingMapPower.Read(projection), p, b.TermAs[A]("f(i)"))))
+			}))
+		sumVanishes := a.Have(
+			"so it sends the sum to zero",
+			"monoid_pow(ideal_quotient_ring(R, I).mul, "+
+				"    ideal_quotient_ring(R, I).one, "+
+				"    ideal_quotient_projection(R, I, module_sum(R.add, R.zero, S, f)), "+
+				"    p) = "+
+				"ideal_quotient_ring(R, I).zero",
+			By(
+				finite,
+				terms,
+				termsVanish,
+				ring_homomorphism.MapSum.Read(powerOfClass).At(S, f),
+				finite_sum.ModuleSumIdentity.Read(comm_ring.AddMonoidOn.Read(quotient))))
+
+		sumMembers := a.Have(
+			"the sum and its p-th power lie in R",
+			"module_sum(R.add, R.zero, S, f) ∈ R.carrier ∧ "+
+				"monoid_pow(R.mul, R.one, module_sum(R.add, R.zero, S, f), p) ∈ R.carrier",
+			By(
+				finite,
+				terms,
+				finite_sum.ModuleSumIn.Read(comm_ring.AddMonoidOn.Read(R)),
+				comm_monoid.PowIn.Read(comm_ring.MulMonoidOn.Read(R))))
+		sumPowerClass := a.Simplified(
+			a.Have(
+				"the class of the p-th power of the sum is the p-th power of its class, zero",
+				"ideal_quotient_projection(R, I, monoid_pow(R.mul, R.one, module_sum(R.add, R.zero, S, f), p)) = "+
+					"ideal_quotient_ring(R, I).zero",
+				By(
+					Normalized,
+					sumVanishes,
+					sumMembers,
+					At(
+						ring_homomorphism.RingMapPower.Read(projection),
+						p,
+						a.TermAs[A]("module_sum(R.add, R.zero, S, f)")))),
+			Fwd(quotient_ring.IdealQuotientProjectionDef),
+			Fwd(quotient_ring.IdealQuotientRingDef))
+		a.Show(
+			"a class is zero exactly when the element lies in I",
+			By(sumPowerClass, ideal, sumMembers, quotient_ring.CosetEqIdealIff.Read(R)))
 	}),
 })}

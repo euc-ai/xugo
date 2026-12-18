@@ -8,6 +8,7 @@ package ordered_ring_formula_combinators
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -38,7 +39,7 @@ func (th comparisonBridgeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th comparisonBridgeThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], ρ Typed[Fun[Nat, Type0]], p, q Typed[IntegerPolynomial]) Fact {
+func (th comparisonBridgeThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], ρ ext.Typed[ext.Fun[Nat, Type0]], p, q ext.Typed[IntegerPolynomial]) Fact {
 	return th.Inst[Type0]().At(F, lt, ρ, p, q)
 }
 
@@ -53,7 +54,7 @@ func (th comparisonBridgeThm) Read[S interface {
 	return comparisonBridgeReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th comparisonBridgeReading[Car0]) At[Type0 TypePhantom](ρ Typed[Fun[Nat, Type0]], p, q Typed[IntegerPolynomial]) Fact {
+func (th comparisonBridgeReading[Car0]) At[Type0 TypePhantom](ρ ext.Typed[ext.Fun[Nat, Type0]], p, q ext.Typed[IntegerPolynomial]) Fact {
 	return th.fact.At(ρ, p, q)
 }
 
@@ -69,7 +70,7 @@ func (th leFormulaDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th leFormulaDefThm) At(p, q Typed[IntegerPolynomial]) Fact {
+func (th leFormulaDefThm) At(p, q ext.Typed[IntegerPolynomial]) Fact {
 	return At(th.entry, p, q)
 }
 
@@ -81,7 +82,7 @@ func (th orderedEqualityFormulaSupportThm) DepName() string { return th.entry.Na
 
 func (th orderedEqualityFormulaSupportThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th orderedEqualityFormulaSupportThm) At(p, q Typed[IntegerPolynomial]) Fact {
+func (th orderedEqualityFormulaSupportThm) At(p, q ext.Typed[IntegerPolynomial]) Fact {
 	return At(th.entry, p, q)
 }
 
@@ -93,7 +94,7 @@ func (th orderedEqualityFormulaSupportThm) Read(instance any) orderedEqualityFor
 	return orderedEqualityFormulaSupportReading{fact: Read(th.entry, instance)}
 }
 
-func (th orderedEqualityFormulaSupportReading) At(q Typed[IntegerPolynomial]) Fact {
+func (th orderedEqualityFormulaSupportReading) At(q ext.Typed[IntegerPolynomial]) Fact {
 	return th.fact.At(q)
 }
 
@@ -109,7 +110,7 @@ func (th orderedTrueFormulaHoldsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th orderedTrueFormulaHoldsThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], ρ Typed[Fun[Nat, Type0]]) Fact {
+func (th orderedTrueFormulaHoldsThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], ρ ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(F, lt, ρ)
 }
 
@@ -124,7 +125,7 @@ func (th orderedTrueFormulaHoldsThm) Read[S interface {
 	return orderedTrueFormulaHoldsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th orderedTrueFormulaHoldsReading[Car0]) At[Type0 TypePhantom](ρ Typed[Fun[Nat, Type0]]) Fact {
+func (th orderedTrueFormulaHoldsReading[Car0]) At[Type0 TypePhantom](ρ ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(ρ)
 }
 
@@ -148,7 +149,7 @@ func (th strictComparisonBridgeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th strictComparisonBridgeThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], ρ Typed[Fun[Nat, Type0]], p, q Typed[IntegerPolynomial]) Fact {
+func (th strictComparisonBridgeThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], ρ ext.Typed[ext.Fun[Nat, Type0]], p, q ext.Typed[IntegerPolynomial]) Fact {
 	return th.Inst[Type0]().At(F, lt, ρ, p, q)
 }
 
@@ -163,7 +164,7 @@ func (th strictComparisonBridgeThm) Read[S interface {
 	return strictComparisonBridgeReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th strictComparisonBridgeReading[Car0]) At[Type0 TypePhantom](ρ Typed[Fun[Nat, Type0]], p, q Typed[IntegerPolynomial]) Fact {
+func (th strictComparisonBridgeReading[Car0]) At[Type0 TypePhantom](ρ ext.Typed[ext.Fun[Nat, Type0]], p, q ext.Typed[IntegerPolynomial]) Fact {
 	return th.fact.At(ρ, p, q)
 }
 
@@ -175,7 +176,7 @@ func (th weakInequalityFormulaSupportThm) DepName() string { return th.entry.Nam
 
 func (th weakInequalityFormulaSupportThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th weakInequalityFormulaSupportThm) At(p, q Typed[IntegerPolynomial]) Fact {
+func (th weakInequalityFormulaSupportThm) At(p, q ext.Typed[IntegerPolynomial]) Fact {
 	return At(th.entry, p, q)
 }
 
@@ -187,7 +188,7 @@ func (th weakInequalityFormulaSupportThm) Read(instance any) weakInequalityFormu
 	return weakInequalityFormulaSupportReading{fact: Read(th.entry, instance)}
 }
 
-func (th weakInequalityFormulaSupportReading) At(q Typed[IntegerPolynomial]) Fact {
+func (th weakInequalityFormulaSupportReading) At(q ext.Typed[IntegerPolynomial]) Fact {
 	return th.fact.At(q)
 }
 
@@ -203,7 +204,7 @@ func (th eqFormulaDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th eqFormulaDefThm) At(p, q Typed[IntegerPolynomial]) Fact {
+func (th eqFormulaDefThm) At(p, q ext.Typed[IntegerPolynomial]) Fact {
 	return At(th.entry, p, q)
 }
 

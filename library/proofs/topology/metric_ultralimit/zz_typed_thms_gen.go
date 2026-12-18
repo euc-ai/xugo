@@ -8,6 +8,7 @@ package metric_ultralimit
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -25,7 +26,7 @@ func (th boundedSectionDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th boundedSectionDefThm) At(M Typed[Fun2[Nat, Fun[Nat, Real], Bool]], d Typed[Fun3[Nat, Fun[Nat, Real], Fun[Nat, Real], Real]], o Typed[Fun2[Nat, Nat, Real]], a Typed[Fun[Nat, Real]], x Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th boundedSectionDefThm) At(M ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Real], Bool]], d ext.Typed[ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun[Nat, Real], Real]], o ext.Typed[ext.Fun2[Nat, Nat, Real]], a ext.Typed[ext.Fun[Nat, Real]], x ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return At(th.entry, M, d, o, a, x)
 }
 
@@ -41,7 +42,7 @@ func (th flatTangentThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th flatTangentThm) At[Type0 TypePhantom](M Typed[Set[Type0]], d Typed[Fun2[Type0, Type0, Real]], u, v Typed[Fun[Real, Type0]], c Typed[Real]) Fact {
+func (th flatTangentThm) At[Type0 TypePhantom](M ext.Typed[ext.Set[Type0]], d ext.Typed[ext.Fun2[Type0, Type0, Real]], u, v ext.Typed[ext.Fun[Real, Type0]], c ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(M, d, u, v, c)
 }
 
@@ -53,7 +54,7 @@ func (th flatTangentThm) Read(instance any) flatTangentReading {
 	return flatTangentReading{fact: Read(th.entry, instance)}
 }
 
-func (th flatTangentReading) At[Type0 TypePhantom](u, v Typed[Fun[Real, Type0]], c Typed[Real]) Fact {
+func (th flatTangentReading) At[Type0 TypePhantom](u, v ext.Typed[ext.Fun[Real, Type0]], c ext.Typed[Real]) Fact {
 	return th.fact.At(u, v, c)
 }
 
@@ -69,7 +70,7 @@ func (th pointedLimitDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th pointedLimitDefThm) At(U Typed[Set[Set[Nat]]], M Typed[Fun2[Nat, Fun[Nat, Real], Bool]], d Typed[Fun3[Nat, Fun[Nat, Real], Fun[Nat, Real], Real]], o Typed[Fun2[Nat, Nat, Real]], a Typed[Fun[Nat, Real]], X Typed[Set[Fun[Nat, Real]]], D Typed[Fun2[Fun[Nat, Real], Fun[Nat, Real], Real]], r Typed[Fun2[Fun2[Nat, Nat, Real], Nat, Real]]) Fact {
+func (th pointedLimitDefThm) At(U ext.Typed[ext.Set[ext.Set[Nat]]], M ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Real], Bool]], d ext.Typed[ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun[Nat, Real], Real]], o ext.Typed[ext.Fun2[Nat, Nat, Real]], a ext.Typed[ext.Fun[Nat, Real]], X ext.Typed[ext.Set[ext.Fun[Nat, Real]]], D ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun[Nat, Real], Real]], r ext.Typed[ext.Fun2[ext.Fun2[Nat, Nat, Real], Nat, Real]]) Fact {
 	return At(th.entry, U, M, d, o, a, X, D, r)
 }
 
@@ -81,7 +82,7 @@ func (th pointedUltralimitThm) DepName() string { return th.entry.Name }
 
 func (th pointedUltralimitThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th pointedUltralimitThm) At(U Typed[Set[Set[Nat]]], M Typed[Fun2[Nat, Fun[Nat, Real], Bool]], d Typed[Fun3[Nat, Fun[Nat, Real], Fun[Nat, Real], Real]], o Typed[Fun2[Nat, Nat, Real]], a Typed[Fun[Nat, Real]]) Fact {
+func (th pointedUltralimitThm) At(U ext.Typed[ext.Set[ext.Set[Nat]]], M ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Real], Bool]], d ext.Typed[ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun[Nat, Real], Real]], o ext.Typed[ext.Fun2[Nat, Nat, Real]], a ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, U, M, d, o, a)
 }
 
@@ -93,6 +94,6 @@ func (th pointedUltralimitThm) Read(instance any) pointedUltralimitReading {
 	return pointedUltralimitReading{fact: Read(th.entry, instance)}
 }
 
-func (th pointedUltralimitReading) At(M Typed[Fun2[Nat, Fun[Nat, Real], Bool]], d Typed[Fun3[Nat, Fun[Nat, Real], Fun[Nat, Real], Real]], o Typed[Fun2[Nat, Nat, Real]], a Typed[Fun[Nat, Real]]) Fact {
+func (th pointedUltralimitReading) At(M ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Real], Bool]], d ext.Typed[ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun[Nat, Real], Real]], o ext.Typed[ext.Fun2[Nat, Nat, Real]], a ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return th.fact.At(M, d, o, a)
 }

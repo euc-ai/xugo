@@ -38,10 +38,12 @@ import (
 	"github.com/euc-ai/xugo/core"
 	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
+	"github.com/euc-ai/xugo/ext/prop"
 	"github.com/euc-ai/xugo/ext/unify"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/library/registry/typedgen"
 	"github.com/euc-ai/xugo/prover/proof"
+	"github.com/euc-ai/xugo/prover/tactic"
 	"github.com/euc-ai/xugo/utils"
 )
 
@@ -117,6 +119,9 @@ type liftSlot struct {
 	// applied is the most arguments the statement applies the binder to
 	// (appliedArity), 0 where it is only handed whole.
 	applied int
+	// node is the strip that made the slot, which the slots of one ∀-run
+	// share: where the lift ends before the slot, the body renders from it.
+	node *msNode
 }
 
 // readSectionBinding reads the strips a section's tree opens with at
@@ -160,7 +165,7 @@ func (e *_Emitter) readSectionBinding(root *msNode, statement core.Term, taken m
 				if !stated[i].Type().Equals(v.Type()) {
 					return e.liftSlots(root, slots, node, taken)
 				}
-				run = append(run, liftSlot{forall: true, binder: string(stated[i].Name()), typ: v.Type(), skolem: w, applied: appliedArity(body, stated[i])})
+				run = append(run, liftSlot{forall: true, binder: string(stated[i].Name()), typ: v.Type(), skolem: w, applied: appliedArity(body, stated[i]), node: node})
 				substs = append(substs, core.MakeTermSubst(stated[i], w))
 			}
 			slots = append(slots, run...)
@@ -171,7 +176,7 @@ func (e *_Emitter) readSectionBinding(root *msNode, statement core.Term, taken m
 			if !ok || !isImply || !stated.AlphaEquals(ante) || !next.AnyHyp(ante.AlphaEquals) {
 				return e.liftSlots(root, slots, node, taken)
 			}
-			slots = append(slots, liftSlot{ante: ante})
+			slots = append(slots, liftSlot{ante: ante, node: node})
 			statement = concl
 		default:
 			return e.liftSlots(root, slots, node, taken)
@@ -194,6 +199,36 @@ func (b *sectionBinding) opensWithStrip() bool {
 		return st.StripQuant == nil || st.StripQuant.HypIndex == nil
 	case *proof.StepProto_StripQuant1, *proof.StepProto_StripImp:
 		return true
+	}
+	return false
+}
+
+// hasPremiseAvailableToLift reports whether a premise the goal at rest
+// still states is available to a plain Fact the slots of later follow:
+// one that mentions no binder the statement still binds and no Skolem
+// a ∀-slot of later binds. The boundary hands that Fact the premise
+// along with the one it was meant to bind.
+func (e *_Emitter) hasPremiseAvailableToLift(rest *msNode, later []liftSlot) bool {
+	if rest == nil || rest.step.GetGoal() == nil {
+		return false
+	}
+	goal, _ := e.reader.Prop(rest.step.Goal)
+	if goal == nil {
+		return false
+	}
+	tail := tactic.ReadTelescope(goal.Conclusion())
+	for block, pieces := range tail.Pieces {
+		for _, piece := range pieces {
+			if len(tail.Deps(piece, block)) > 0 {
+				continue
+			}
+			frees := piece.Frees(nil)
+			if !slices.ContainsFunc(later, func(slot liftSlot) bool {
+				return slot.forall && slices.ContainsFunc(frees, func(v core.VarTerm) bool { return slot.skolem.Equals(v) })
+			}) {
+				return true
+			}
+		}
 	}
 	return false
 }
@@ -385,6 +420,13 @@ func strippedBinderImages(binders []core.VarTerm, matrix, next core.Term, minted
 // of another type, which the symbol walk registers alike — is the
 // parameter's, and that variable takes another identifier
 // (installBinding).
+//
+// The boundary binds fact parameters standing together — no term
+// parameter between them — by the hypotheses available where they
+// stand (bindsAsStripped). Where it would bind a run otherwise than
+// the strips assumed, the lift ends before the run: the body renders
+// from the run's first strip, and the closure leaves the statement's
+// rest as the session met it.
 func (e *_Emitter) liftSlots(root *msNode, slots []liftSlot, rest *msNode, taken map[string]bool) *sectionBinding {
 	b := &sectionBinding{rest: rest}
 	if len(slots) == 0 {
@@ -422,6 +464,15 @@ func (e *_Emitter) liftSlots(root *msNode, slots []liftSlot, rest *msNode, taken
 		return name
 	}
 	var skolemBinder = map[string]string{}
+	// runs are the fact parameters standing together, run by run.
+	var runs [][]factParam
+	standWith := func(p factParam) {
+		if n := len(b.params); n > 0 && !b.params[n-1].term {
+			runs[len(runs)-1] = append(runs[len(runs)-1], p)
+			return
+		}
+		runs = append(runs, []factParam{p})
+	}
 	for i := 0; i < len(slots); {
 		if !slots[i].forall {
 			hyp := &boundHyp{stated: core.MakeProp(slots[i].ante), handle: factName()}
@@ -433,6 +484,7 @@ func (e *_Emitter) liftSlots(root *msNode, slots []liftSlot, rest *msNode, taken
 				}
 				imports[onImportPath] = true
 			}
+			standWith(factParam{start: i, ante: i, plain: goType == "Fact"})
 			b.hyps = append(b.hyps, hyp)
 			if n := len(b.params); n > 0 && !b.params[n-1].term && b.params[n-1].goType == goType {
 				b.params[n-1].names = append(b.params[n-1].names, hyp.handle)
@@ -453,6 +505,7 @@ func (e *_Emitter) liftSlots(root *msNode, slots []liftSlot, rest *msNode, taken
 				if !bound[name] && !takes(name) {
 					return &sectionBinding{rest: root}
 				}
+				standWith(factParam{start: i, ante: j, plain: goType == "Fact", bundle: true})
 				hyp := &boundHyp{stated: core.MakeProp(slots[j].ante), handle: name}
 				b.hyps = append(b.hyps, hyp)
 				b.params = append(b.params, boundParam{names: []string{name}, goType: goType})
@@ -486,11 +539,109 @@ func (e *_Emitter) liftSlots(root *msNode, slots []liftSlot, rest *msNode, taken
 		}
 		i = j
 	}
+	for _, run := range runs {
+		if !e.bindsAsStripped(run, slots, rest) {
+			return e.liftBefore(root, slots, run[0].start, taken)
+		}
+	}
 	for p := range imports {
 		b.imports = append(b.imports, p)
 	}
 	sort.Strings(b.imports)
 	return b
+}
+
+// factParam is a fact parameter of a lift as the boundary reads it: the
+// slot it binds from — a bundle's ∀-run first — and the slot of its
+// antecedent. A plain one is a Fact, a bundle's among them, and takes
+// what is available where it stands; a typed fact takes the first
+// hypothesis of its predicate.
+type factParam struct {
+	start, ante   int
+	plain, bundle bool
+}
+
+// bindsAsStripped reports whether the boundary binds run — fact
+// parameters standing together, among the lift's slots — to the
+// antecedents the strips assumed (prover/proof/section_binding.go,
+// bindFacts). The boundary reads each antecedent as its conjuncts
+// (prop.LeftConjuncts), and a plain Fact takes one of the hypotheses
+// available where another plain Fact stands after it in the run, all
+// that are left where none does, and binds a bundle where none is. So:
+//
+//   - a conjunction is bound whole only by the run's last plain Fact,
+//     and only where every plain Fact before it is a bundle: any other
+//     would take one of its conjuncts;
+//   - a plain bundle binds only where no hypothesis of a later plain
+//     Fact of the run is available, one mentioning none of the
+//     binders from the bundle's on;
+//   - the last plain Fact takes no premise from beyond the run: none
+//     of a later antecedent, or of the statement the rest still
+//     states, mentions only binders bound before it. The typed facts
+//     after it in the run keep their own.
+func (e *_Emitter) bindsAsStripped(run []factParam, slots []liftSlot, rest *msNode) bool {
+	last := -1
+	for k, p := range run {
+		if p.plain {
+			last = k
+		}
+	}
+	if last < 0 {
+		return true
+	}
+	for k, p := range run {
+		if !p.plain || p.bundle || len(prop.LeftConjuncts(slots[p.ante].ante)) == 1 {
+			continue
+		}
+		if k != last || slices.ContainsFunc(run[:k], func(q factParam) bool { return q.plain && !q.bundle }) {
+			return false
+		}
+	}
+	for k, p := range run {
+		if !p.plain || !p.bundle {
+			continue
+		}
+		for _, q := range run[k+1:] {
+			if q.plain && !q.bundle && availableBefore(slots[q.ante].ante, slots[p.start:q.ante]) {
+				return false
+			}
+		}
+	}
+	after := run[last].ante + 1
+	reserved := map[int]bool{}
+	for _, p := range run[last+1:] {
+		reserved[p.ante] = true
+	}
+	for k := after; k < len(slots); k++ {
+		if !slots[k].forall && !reserved[k] && availableBefore(slots[k].ante, slots[after:k]) {
+			return false
+		}
+	}
+	return !e.hasPremiseAvailableToLift(rest, slots[after:])
+}
+
+// availableBefore reports whether a conjunct of ante mentions no Skolem
+// a ∀-slot of between binds: the boundary offers it to a fact parameter
+// standing before them.
+func availableBefore(ante core.Term, between []liftSlot) bool {
+	for _, piece := range prop.LeftConjuncts(ante) {
+		frees := piece.Frees(nil)
+		if !slices.ContainsFunc(between, func(sl liftSlot) bool {
+			return sl.forall && slices.ContainsFunc(frees, func(v core.VarTerm) bool { return sl.skolem.Equals(v) })
+		}) {
+			return true
+		}
+	}
+	return false
+}
+
+// liftBefore is the lift of the slots before slot at, whose strip the
+// body renders from; with none before it, the tree renders from root.
+func (e *_Emitter) liftBefore(root *msNode, slots []liftSlot, at int, taken map[string]bool) *sectionBinding {
+	if at == 0 {
+		return &sectionBinding{rest: root}
+	}
+	return e.liftSlots(root, slots[:at], slots[at].node, taken)
 }
 
 // binderParamName is the Go parameter a statement binder is bound by:
@@ -812,6 +963,10 @@ func (e *_Emitter) evictIdent(name string) {
 	ident := e.freshIdent(name, taken)
 	e.varDecl[ident] = v
 	e.varIdent[_VarKey{v.Name(), v.Type().Key()}] = ident
+	if e.goUsedVar[name] {
+		e.goUsedVar[ident] = true
+		delete(e.goUsedVar, name)
+	}
 }
 
 // reserveBoundName records a Go name the closure's signature binds: no
@@ -844,10 +999,7 @@ func (e *_Emitter) bindSurface(sk boundSkolem) {
 	}
 	bound := _VarKey{core.TermName(sk.binder), sk.skolem.Type().Key()}
 	if old, declared := e.varIdent[bound]; declared && e.boundNames[old] {
-		v := e.varDecl[old]
-		delete(e.varDecl, old)
-		ident := e.freshIdent(old, e.declSet())
-		e.varIdent[bound], e.varDecl[ident] = ident, v
+		e.evictIdent(old)
 	}
 	if !e.splitSkolems[_VarKey{sk.skolem.Name(), sk.skolem.Type().Key()}] {
 		e.boundVars[string(sk.skolem.Name())] = true

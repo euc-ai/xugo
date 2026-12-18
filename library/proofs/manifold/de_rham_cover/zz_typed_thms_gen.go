@@ -8,6 +8,7 @@ package de_rham_cover
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/manifold/smooth_manifold"
@@ -37,7 +38,7 @@ func (th compactManifoldFiniteCohomologyThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th compactManifoldFiniteCohomologyThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], k Typed[Nat]) Fact {
+func (th compactManifoldFiniteCohomologyThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], k ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, k)
 }
 
@@ -49,7 +50,7 @@ func (th compactManifoldFiniteCohomologyThm) Read(instance any) compactManifoldF
 	return compactManifoldFiniteCohomologyReading{fact: Read(th.entry, instance)}
 }
 
-func (th compactManifoldFiniteCohomologyReading) At(k Typed[Nat]) Fact {
+func (th compactManifoldFiniteCohomologyReading) At(k ext.Typed[Nat]) Fact {
 	return th.fact.At(k)
 }
 
@@ -65,7 +66,7 @@ func (th connectingClassThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th connectingClassThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], k Typed[Nat], U, V Typed[Set[Type0]], ω, η Typed[Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]], z Typed[Prod[Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Real], Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th connectingClassThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], k ext.Typed[Nat], U, V ext.Typed[ext.Set[Type0]], ω, η ext.Typed[ext.Fun3[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]], z ext.Typed[ext.Prod[ext.Fun3[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real], ext.Fun3[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return th.Inst[Type0]().At(M, k, U, V, ω, η, z)
 }
 
@@ -85,7 +86,7 @@ func (th connectingDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th connectingDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], U, V Typed[Set[Type0]], k Typed[Nat], s Typed[Set[Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th connectingDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], U, V ext.Typed[ext.Set[Type0]], k ext.Typed[Nat], s ext.Typed[ext.Set[ext.Fun3[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return th.Inst[Type0]().At(M, U, V, k, s)
 }
 
@@ -101,7 +102,7 @@ func (th connectingNaturalityThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th connectingNaturalityThm) At[Type0, Type1 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[ManifoldOps[Type1]], k Typed[Nat], U, V Typed[Set[Type0]], U_, V_ Typed[Set[Type1]], f Typed[Fun[Type0, Type1]], s Typed[Set[Fun3[Prod[Set[Type1], Fun2[Type1, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th connectingNaturalityThm) At[Type0, Type1 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[ManifoldOps[Type1]], k ext.Typed[Nat], U, V ext.Typed[ext.Set[Type0]], U_, V_ ext.Typed[ext.Set[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], s ext.Typed[ext.Set[ext.Fun3[ext.Prod[ext.Set[Type1], ext.Fun2[Type1, Nat, Real]], ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, N, k, U, V, U_, V_, f, s)
 }
 
@@ -113,7 +114,7 @@ func (th connectingNaturalityThm) Read(instance any) connectingNaturalityReading
 	return connectingNaturalityReading{fact: Read(th.entry, instance)}
 }
 
-func (th connectingNaturalityReading) At[Type0, Type1 TypePhantom](k Typed[Nat], U, V *Member[Set[Type0], on.Any], U_, V_ *Member[Set[Type1], on.Any], s Typed[Set[Fun3[Prod[Set[Type1], Fun2[Type1, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) proof.PremiseGroup {
+func (th connectingNaturalityReading) At[Type0, Type1 TypePhantom](k ext.Typed[Nat], U, V *proof.Member[ext.Set[Type0], on.Any], U_, V_ *proof.Member[ext.Set[Type1], on.Any], s ext.Typed[ext.Set[ext.Fun3[ext.Prod[ext.Set[Type1], ext.Fun2[Type1, Nat, Real]], ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, U, V, U_, V_, s), U, V, U_, V_)
 }
 
@@ -129,7 +130,7 @@ func (th connectingWedgeLeftThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th connectingWedgeLeftThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], k, p Typed[Nat], U, V Typed[Set[Type0]], γ, ω, η Typed[Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) Fact {
+func (th connectingWedgeLeftThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], k, p ext.Typed[Nat], U, V ext.Typed[ext.Set[Type0]], γ, ω, η ext.Typed[ext.Fun3[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]) Fact {
 	return th.Inst[Type0]().At(M, k, p, U, V, γ, ω, η)
 }
 
@@ -141,7 +142,7 @@ func (th connectingWedgeLeftThm) Read(instance any) connectingWedgeLeftReading {
 	return connectingWedgeLeftReading{fact: Read(th.entry, instance)}
 }
 
-func (th connectingWedgeLeftReading) At[Type0 TypePhantom](k, p Typed[Nat], U, V *Member[Set[Type0], on.Any], γ, ω, η Typed[Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) proof.PremiseGroup {
+func (th connectingWedgeLeftReading) At[Type0 TypePhantom](k, p ext.Typed[Nat], U, V *proof.Member[ext.Set[Type0], on.Any], γ, ω, η ext.Typed[ext.Fun3[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, p, U, V, γ, ω, η), U, V)
 }
 
@@ -157,7 +158,7 @@ func (th connectingWedgeRightThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th connectingWedgeRightThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], k, p Typed[Nat], U, V Typed[Set[Type0]], γ, ω, η Typed[Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) Fact {
+func (th connectingWedgeRightThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], k, p ext.Typed[Nat], U, V ext.Typed[ext.Set[Type0]], γ, ω, η ext.Typed[ext.Fun3[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]) Fact {
 	return th.Inst[Type0]().At(M, k, p, U, V, γ, ω, η)
 }
 
@@ -169,7 +170,7 @@ func (th connectingWedgeRightThm) Read(instance any) connectingWedgeRightReading
 	return connectingWedgeRightReading{fact: Read(th.entry, instance)}
 }
 
-func (th connectingWedgeRightReading) At[Type0 TypePhantom](k, p Typed[Nat], U, V *Member[Set[Type0], on.Any], γ, ω, η Typed[Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) proof.PremiseGroup {
+func (th connectingWedgeRightReading) At[Type0 TypePhantom](k, p ext.Typed[Nat], U, V *proof.Member[ext.Set[Type0], on.Any], γ, ω, η ext.Typed[ext.Fun3[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, p, U, V, γ, ω, η), U, V)
 }
 
@@ -185,7 +186,7 @@ func (th coverCochainThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th coverCochainThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], U, V Typed[Set[Type0]]) Fact {
+func (th coverCochainThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], U, V ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, U, V)
 }
 
@@ -197,7 +198,7 @@ func (th coverCochainThm) Read(instance any) coverCochainReading {
 	return coverCochainReading{fact: Read(th.entry, instance)}
 }
 
-func (th coverCochainReading) At[Type0 TypePhantom](U, V *Member[Set[Type0], on.Any]) proof.PremiseGroup {
+func (th coverCochainReading) At[Type0 TypePhantom](U, V *proof.Member[ext.Set[Type0], on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(U, V), U, V)
 }
 
@@ -217,7 +218,7 @@ func (th coverComplexDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th coverComplexDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], U, V Typed[Set[Type0]]) Fact {
+func (th coverComplexDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], U, V ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, U, V)
 }
 
@@ -237,7 +238,7 @@ func (th coverDifferenceDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th coverDifferenceDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], U, V Typed[Set[Type0]], z Typed[Prod[Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Real], Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th coverDifferenceDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], U, V ext.Typed[ext.Set[Type0]], z ext.Typed[ext.Prod[ext.Fun3[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real], ext.Fun3[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return th.Inst[Type0]().At(M, U, V, z)
 }
 
@@ -253,7 +254,7 @@ func (th coverDifferenceSurjectiveThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th coverDifferenceSurjectiveThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], k Typed[Nat], U, V Typed[Set[Type0]], φ, ψ Typed[Fun[Type0, Real]]) Fact {
+func (th coverDifferenceSurjectiveThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], k ext.Typed[Nat], U, V ext.Typed[ext.Set[Type0]], φ, ψ ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(M, k, U, V, φ, ψ)
 }
 
@@ -265,7 +266,7 @@ func (th coverDifferenceSurjectiveThm) Read(instance any) coverDifferenceSurject
 	return coverDifferenceSurjectiveReading{fact: Read(th.entry, instance)}
 }
 
-func (th coverDifferenceSurjectiveReading) At[Type0 TypePhantom](k Typed[Nat], U, V *Member[Set[Type0], on.Any], φ, ψ Typed[Fun[Type0, Real]]) proof.PremiseGroup {
+func (th coverDifferenceSurjectiveReading) At[Type0 TypePhantom](k ext.Typed[Nat], U, V *proof.Member[ext.Set[Type0], on.Any], φ, ψ ext.Typed[ext.Fun[Type0, Real]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, U, V, φ, ψ), U, V)
 }
 
@@ -281,7 +282,7 @@ func (th coverGluingThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th coverGluingThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], k Typed[Nat], U, V Typed[Set[Type0]], α, β Typed[Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) Fact {
+func (th coverGluingThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], k ext.Typed[Nat], U, V ext.Typed[ext.Set[Type0]], α, β ext.Typed[ext.Fun3[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]) Fact {
 	return th.Inst[Type0]().At(M, k, U, V, α, β)
 }
 
@@ -293,7 +294,7 @@ func (th coverGluingThm) Read(instance any) coverGluingReading {
 	return coverGluingReading{fact: Read(th.entry, instance)}
 }
 
-func (th coverGluingReading) At[Type0 TypePhantom](k Typed[Nat], U, V *Member[Set[Type0], on.Any], α, β Typed[Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) proof.PremiseGroup {
+func (th coverGluingReading) At[Type0 TypePhantom](k ext.Typed[Nat], U, V *proof.Member[ext.Set[Type0], on.Any], α, β ext.Typed[ext.Fun3[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, U, V, α, β), U, V)
 }
 
@@ -309,7 +310,7 @@ func (th coverPullbackSquaresThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th coverPullbackSquaresThm) At[Type0, Type1 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[ManifoldOps[Type1]], k Typed[Nat], U, V Typed[Set[Type0]], U_, V_ Typed[Set[Type1]], f Typed[Fun[Type0, Type1]]) Fact {
+func (th coverPullbackSquaresThm) At[Type0, Type1 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[ManifoldOps[Type1]], k ext.Typed[Nat], U, V ext.Typed[ext.Set[Type0]], U_, V_ ext.Typed[ext.Set[Type1]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, N, k, U, V, U_, V_, f)
 }
 
@@ -321,7 +322,7 @@ func (th coverPullbackSquaresThm) Read(instance any) coverPullbackSquaresReading
 	return coverPullbackSquaresReading{fact: Read(th.entry, instance)}
 }
 
-func (th coverPullbackSquaresReading) At[Type0, Type1 TypePhantom](k Typed[Nat], U, V *Member[Set[Type0], on.Any], U_, V_ *Member[Set[Type1], on.Any]) proof.PremiseGroup {
+func (th coverPullbackSquaresReading) At[Type0, Type1 TypePhantom](k ext.Typed[Nat], U, V *proof.Member[ext.Set[Type0], on.Any], U_, V_ *proof.Member[ext.Set[Type1], on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, U, V, U_, V_), U, V, U_, V_)
 }
 
@@ -341,7 +342,7 @@ func (th coverRestrictionDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th coverRestrictionDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], U, V Typed[Set[Type0]], ω Typed[Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) Fact {
+func (th coverRestrictionDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], U, V ext.Typed[ext.Set[Type0]], ω ext.Typed[ext.Fun3[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]) Fact {
 	return th.Inst[Type0]().At(M, U, V, ω)
 }
 
@@ -357,7 +358,7 @@ func (th euclideanProductMayerVietorisThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th euclideanProductMayerVietorisThm) At[Type0, Type1 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[ManifoldOps[Type1]], U, V Typed[Set[Type0]]) Fact {
+func (th euclideanProductMayerVietorisThm) At[Type0, Type1 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[ManifoldOps[Type1]], U, V ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, N, U, V)
 }
 
@@ -369,7 +370,7 @@ func (th euclideanProductMayerVietorisThm) Read(instance any) euclideanProductMa
 	return euclideanProductMayerVietorisReading{fact: Read(th.entry, instance)}
 }
 
-func (th euclideanProductMayerVietorisReading) At[Type0, Type1 TypePhantom](N Typed[ManifoldOps[Type1]], U, V *Member[Set[Type0], on.Any]) proof.PremiseGroup {
+func (th euclideanProductMayerVietorisReading) At[Type0, Type1 TypePhantom](N ext.Typed[ManifoldOps[Type1]], U, V *proof.Member[ext.Set[Type0], on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(N, U, V), U, V)
 }
 
@@ -385,7 +386,7 @@ func (th mayerVietorisThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th mayerVietorisThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], U, V Typed[Set[Type0]], φ, ψ Typed[Fun[Type0, Real]]) Fact {
+func (th mayerVietorisThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], U, V ext.Typed[ext.Set[Type0]], φ, ψ ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(M, U, V, φ, ψ)
 }
 
@@ -397,7 +398,7 @@ func (th mayerVietorisThm) Read(instance any) mayerVietorisReading {
 	return mayerVietorisReading{fact: Read(th.entry, instance)}
 }
 
-func (th mayerVietorisReading) At[Type0 TypePhantom](U, V *Member[Set[Type0], on.Any], φ, ψ Typed[Fun[Type0, Real]]) proof.PremiseGroup {
+func (th mayerVietorisReading) At[Type0 TypePhantom](U, V *proof.Member[ext.Set[Type0], on.Any], φ, ψ ext.Typed[ext.Fun[Type0, Real]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(U, V, φ, ψ), U, V)
 }
 
@@ -413,7 +414,7 @@ func (th mayerVietorisExactThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th mayerVietorisExactThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], k Typed[Nat], U, V Typed[Set[Type0]]) Fact {
+func (th mayerVietorisExactThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], k ext.Typed[Nat], U, V ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, k, U, V)
 }
 
@@ -425,7 +426,7 @@ func (th mayerVietorisExactThm) Read(instance any) mayerVietorisExactReading {
 	return mayerVietorisExactReading{fact: Read(th.entry, instance)}
 }
 
-func (th mayerVietorisExactReading) At[Type0 TypePhantom](k Typed[Nat], U, V *Member[Set[Type0], on.Any]) proof.PremiseGroup {
+func (th mayerVietorisExactReading) At[Type0 TypePhantom](k ext.Typed[Nat], U, V *proof.Member[ext.Set[Type0], on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, U, V), U, V)
 }
 
@@ -441,7 +442,7 @@ func (th mayerVietorisMapsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th mayerVietorisMapsThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], k Typed[Nat], U, V Typed[Set[Type0]]) Fact {
+func (th mayerVietorisMapsThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], k ext.Typed[Nat], U, V ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, k, U, V)
 }
 
@@ -453,7 +454,7 @@ func (th mayerVietorisMapsThm) Read(instance any) mayerVietorisMapsReading {
 	return mayerVietorisMapsReading{fact: Read(th.entry, instance)}
 }
 
-func (th mayerVietorisMapsReading) At[Type0 TypePhantom](k Typed[Nat], U, V *Member[Set[Type0], on.Any]) proof.PremiseGroup {
+func (th mayerVietorisMapsReading) At[Type0 TypePhantom](k ext.Typed[Nat], U, V *proof.Member[ext.Set[Type0], on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, U, V), U, V)
 }
 
@@ -469,7 +470,7 @@ func (th mayerVietorisStartThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th mayerVietorisStartThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], U, V Typed[Set[Type0]]) Fact {
+func (th mayerVietorisStartThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], U, V ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, U, V)
 }
 
@@ -481,6 +482,6 @@ func (th mayerVietorisStartThm) Read(instance any) mayerVietorisStartReading {
 	return mayerVietorisStartReading{fact: Read(th.entry, instance)}
 }
 
-func (th mayerVietorisStartReading) At[Type0 TypePhantom](U, V *Member[Set[Type0], on.Any]) proof.PremiseGroup {
+func (th mayerVietorisStartReading) At[Type0 TypePhantom](U, V *proof.Member[ext.Set[Type0], on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(U, V), U, V)
 }

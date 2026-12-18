@@ -1026,8 +1026,8 @@ var TriangleLevels = triangleLevelsThm{family.Add(registry.ProofEntry{
 						"    (∀x c y:real. " +
 						"        &0 ≤ x ∧ x ≤ c ∧ c ≤ y ∧ y ≤ b ∧ y - x < δ ⇒ " +
 						"        |real_integral(«inner»(h, y), &0, y) - " +
-						"        real_integral(«inner»(h, x), &0, x) - " +
-						"        real_integral(«diagonal»(h, c), &0, c) * (y - x)| ≤ " +
+						"            real_integral(«inner»(h, x), &0, x) - " +
+						"            real_integral(«diagonal»(h, c), &0, c) * (y - x)| ≤ " +
 						"        η * (y - x))",
 				},
 				a.ForEach(func(η *Expr[Real]) Action {
@@ -1092,8 +1092,8 @@ func triangleIncrement(ctx *Script) *GoalStackNode {
 			"    (∀x c y:real. " +
 			"        &0 ≤ x ∧ x ≤ c ∧ c ≤ y ∧ y ≤ b ∧ y - x < δ ⇒ " +
 			"        |real_integral(«inner»(h, y), &0, y) - " +
-			"        real_integral(«inner»(h, x), &0, x) - " +
-			"        real_integral(«diagonal»(h, c), &0, c) * (y - x)| ≤ " +
+			"            real_integral(«inner»(h, x), &0, x) - " +
+			"            real_integral(«diagonal»(h, c), &0, c) * (y - x)| ≤ " +
 			"        η * (y - x))",
 	}, func(
 		arg *Argument,
@@ -1162,8 +1162,8 @@ func triangleIncrement(ctx *Script) *GoalStackNode {
 					"y - x < min(d, η / (&4 * B + &4))",
 				},
 				Conclusion: "|real_integral(«inner»(h, y), &0, y) - " +
-					"real_integral(«inner»(h, x), &0, x) - " +
-					"real_integral(«diagonal»(h, c), &0, c) * (y - x)| ≤ " +
+					"    real_integral(«inner»(h, x), &0, x) - " +
+					"    real_integral(«diagonal»(h, c), &0, c) * (y - x)| ≤ " +
 					"η * (y - x)",
 			},
 			Derive(func(p *Argument) {
@@ -1243,8 +1243,8 @@ func triangleIncrement(ctx *Script) *GoalStackNode {
 							"t ≤ x",
 						},
 						Conclusion: "|real_integral(λs:real. h(s, t), &0, y - t) - " +
-							"real_integral(λs:real. h(s, t), &0, x - t) - " +
-							"(y - x) * h(c - t, t)| ≤ " +
+							"    real_integral(λs:real. h(s, t), &0, x - t) - " +
+							"    (y - x) * h(c - t, t)| ≤ " +
 							"η / (&2 * b + &2) * (y - x)",
 					},
 					Derive(func(q *Argument) {
@@ -1362,8 +1362,8 @@ func triangleIncrement(ctx *Script) *GoalStackNode {
 				bulk := p.Have(
 					"so over [0, x] the growth is (y − x)·∫_0^x h(c − t, t) dt up to η₁·(y − x)·x",
 					"|real_integral(«inner»(h, y), &0, x) - "+
-						"real_integral(«inner»(h, x), &0, x) - "+
-						"(y - x) * real_integral(«diagonal»(h, c), &0, x)| ≤ "+
+						"    real_integral(«inner»(h, x), &0, x) - "+
+						"    (y - x) * real_integral(«diagonal»(h, c), &0, x)| ≤ "+
 						"η / (&2 * b + &2) * (y - x) * (x - &0)",
 					By(
 						strips,
@@ -1429,14 +1429,14 @@ func triangleIncrement(ctx *Script) *GoalStackNode {
 				triangle := p.Have(
 					"the triangle inequality on the three terms",
 					"|real_integral(«inner»(h, y), x, y) + "+
-						"(real_integral(«inner»(h, y), &0, x) - "+
-						"    real_integral(«inner»(h, x), &0, x) - "+
-						"    (y - x) * real_integral(«diagonal»(h, c), &0, x)) - "+
-						"(y - x) * real_integral(«diagonal»(h, c), x, c)| ≤ "+
+						"    (real_integral(«inner»(h, y), &0, x) - "+
+						"        real_integral(«inner»(h, x), &0, x) - "+
+						"        (y - x) * real_integral(«diagonal»(h, c), &0, x)) - "+
+						"    (y - x) * real_integral(«diagonal»(h, c), x, c)| ≤ "+
 						"|real_integral(«inner»(h, y), x, y)| + "+
 						"|real_integral(«inner»(h, y), &0, x) - "+
-						"real_integral(«inner»(h, x), &0, x) - "+
-						"(y - x) * real_integral(«diagonal»(h, c), &0, x)| + "+
+						"    real_integral(«inner»(h, x), &0, x) - "+
+						"    (y - x) * real_integral(«diagonal»(h, c), &0, x)| + "+
 						"|(y - x) * real_integral(«diagonal»(h, c), x, c)|",
 					ByArith())
 				cornerTerm := p.Have(
@@ -2029,7 +2029,7 @@ func triangleTame(ctx *Script) *GoalStackNode {
 			"            |s - u| < δ ∧ " +
 			"            |t - v| < δ ⇒ " +
 			"            |«Ψ»(F, p, k + 1 + 1, «cons»(s, «cons»(t, q))) - " +
-			"            «Ψ»(F, p, k + 1 + 1, «cons»(u, «cons»(v, q)))| < " +
+			"                «Ψ»(F, p, k + 1 + 1, «cons»(u, «cons»(v, q)))| < " +
 			"            ε))",
 	}, func(
 		a *Argument,
@@ -2106,7 +2106,7 @@ func triangleTame(ctx *Script) *GoalStackNode {
 					"        |s - u| < δ ∧ " +
 					"        |t - v| < δ ⇒ " +
 					"        |«Ψ»(F, p, k + 1 + 1, «cons»(s, «cons»(t, q))) - " +
-					"        «Ψ»(F, p, k + 1 + 1, «cons»(u, «cons»(v, q)))| < " +
+					"            «Ψ»(F, p, k + 1 + 1, «cons»(u, «cons»(v, q)))| < " +
 					"        ε)",
 			},
 			Derive(func(b *Argument) {
@@ -2133,7 +2133,7 @@ func triangleTame(ctx *Script) *GoalStackNode {
 							"|t - v| < δ",
 						},
 						Conclusion: "|«Ψ»(F, p, k + 1 + 1, «cons»(s, «cons»(t, q))) - " +
-							"«Ψ»(F, p, k + 1 + 1, «cons»(u, «cons»(v, q)))| < " +
+							"    «Ψ»(F, p, k + 1 + 1, «cons»(u, «cons»(v, q)))| < " +
 							"ε",
 					},
 					Derive(func(c *Argument) {

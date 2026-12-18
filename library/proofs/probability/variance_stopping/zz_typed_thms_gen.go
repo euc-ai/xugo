@@ -7,6 +7,7 @@
 package variance_stopping
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/real/extended_nonneg_real"
@@ -36,7 +37,7 @@ func (th martingaleLindebergApproximateBoundThm) Inst[Type0 TypePhantom]() Fact 
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th martingaleLindebergApproximateBoundThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], F Typed[Fun2[Nat, Set[Type0], Bool]], n Typed[Nat], ξ, v Typed[Fun2[Nat, Type0, Real]], D Typed[Fun2[Nat, Real, Real]], B, δ, ε Typed[Real]) Fact {
+func (th martingaleLindebergApproximateBoundThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], F ext.Typed[ext.Fun2[Nat, ext.Set[Type0], Bool]], n ext.Typed[Nat], ξ, v ext.Typed[ext.Fun2[Nat, Type0, Real]], D ext.Typed[ext.Fun2[Nat, Real, Real]], B, δ, ε ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, F, n, ξ, v, D, B, δ, ε)
 }
 
@@ -48,7 +49,7 @@ func (th martingaleLindebergApproximateBoundThm) Read(instance any) martingaleLi
 	return martingaleLindebergApproximateBoundReading{fact: Read(th.entry, instance)}
 }
 
-func (th martingaleLindebergApproximateBoundReading) At[Type0 TypePhantom](F Typed[Fun2[Nat, Set[Type0], Bool]], n Typed[Nat], ξ, v Typed[Fun2[Nat, Type0, Real]], D Typed[Fun2[Nat, Real, Real]], B, δ, ε Typed[Real]) Fact {
+func (th martingaleLindebergApproximateBoundReading) At[Type0 TypePhantom](F ext.Typed[ext.Fun2[Nat, ext.Set[Type0], Bool]], n ext.Typed[Nat], ξ, v ext.Typed[ext.Fun2[Nat, Type0, Real]], D ext.Typed[ext.Fun2[Nat, Real, Real]], B, δ, ε ext.Typed[Real]) Fact {
 	return th.fact.At(F, n, ξ, v, D, B, δ, ε)
 }
 
@@ -64,7 +65,7 @@ func (th stoppedRowAnalyticsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th stoppedRowAnalyticsThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], F Typed[Fun2[Nat, Set[Type0], Bool]], n Typed[Nat], ξ, v Typed[Fun2[Nat, Type0, Real]], D Typed[Fun2[Nat, Real, Real]], t Typed[Fun[Type0, Real]], E Typed[Set[Type0]], B, δ, ε, L, u Typed[Real]) Fact {
+func (th stoppedRowAnalyticsThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], F ext.Typed[ext.Fun2[Nat, ext.Set[Type0], Bool]], n ext.Typed[Nat], ξ, v ext.Typed[ext.Fun2[Nat, Type0, Real]], D ext.Typed[ext.Fun2[Nat, Real, Real]], t ext.Typed[ext.Fun[Type0, Real]], E ext.Typed[ext.Set[Type0]], B, δ, ε, L, u ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, F, n, ξ, v, D, t, E, B, δ, ε, L, u)
 }
 
@@ -76,7 +77,7 @@ func (th stoppedRowAnalyticsThm) Read(instance any) stoppedRowAnalyticsReading {
 	return stoppedRowAnalyticsReading{fact: Read(th.entry, instance)}
 }
 
-func (th stoppedRowAnalyticsReading) At[Type0 TypePhantom](F Typed[Fun2[Nat, Set[Type0], Bool]], n Typed[Nat], ξ, v Typed[Fun2[Nat, Type0, Real]], D Typed[Fun2[Nat, Real, Real]], t Typed[Fun[Type0, Real]], E *Member[Set[Type0], on.Any], B, δ, ε, L, u Typed[Real]) proof.PremiseGroup {
+func (th stoppedRowAnalyticsReading) At[Type0 TypePhantom](F ext.Typed[ext.Fun2[Nat, ext.Set[Type0], Bool]], n ext.Typed[Nat], ξ, v ext.Typed[ext.Fun2[Nat, Type0, Real]], D ext.Typed[ext.Fun2[Nat, Real, Real]], t ext.Typed[ext.Fun[Type0, Real]], E *proof.Member[ext.Set[Type0], on.Any], B, δ, ε, L, u ext.Typed[Real]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(F, n, ξ, v, D, t, E, B, δ, ε, L, u), E)
 }
 
@@ -92,7 +93,7 @@ func (th stoppedRowCutoffDataThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th stoppedRowCutoffDataThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], F Typed[Fun2[Nat, Set[Type0], Bool]], n Typed[Nat], ξ, v Typed[Fun2[Nat, Type0, Real]], D Typed[Fun2[Nat, Real, Real]], B, δ Typed[Real]) Fact {
+func (th stoppedRowCutoffDataThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], F ext.Typed[ext.Fun2[Nat, ext.Set[Type0], Bool]], n ext.Typed[Nat], ξ, v ext.Typed[ext.Fun2[Nat, Type0, Real]], D ext.Typed[ext.Fun2[Nat, Real, Real]], B, δ ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, F, n, ξ, v, D, B, δ)
 }
 
@@ -104,6 +105,6 @@ func (th stoppedRowCutoffDataThm) Read(instance any) stoppedRowCutoffDataReading
 	return stoppedRowCutoffDataReading{fact: Read(th.entry, instance)}
 }
 
-func (th stoppedRowCutoffDataReading) At[Type0 TypePhantom](F Typed[Fun2[Nat, Set[Type0], Bool]], n Typed[Nat], ξ, v Typed[Fun2[Nat, Type0, Real]], D Typed[Fun2[Nat, Real, Real]], B, δ Typed[Real]) Fact {
+func (th stoppedRowCutoffDataReading) At[Type0 TypePhantom](F ext.Typed[ext.Fun2[Nat, ext.Set[Type0], Bool]], n ext.Typed[Nat], ξ, v ext.Typed[ext.Fun2[Nat, Type0, Real]], D ext.Typed[ext.Fun2[Nat, Real, Real]], B, δ ext.Typed[Real]) Fact {
 	return th.fact.At(F, n, ξ, v, D, B, δ)
 }

@@ -8,6 +8,7 @@ package random_variable
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/measure/measure_space"
@@ -34,7 +35,7 @@ func (th distributionFunctionLeftContinuousAtNullThm) DepName() string { return 
 
 func (th distributionFunctionLeftContinuousAtNullThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th distributionFunctionLeftContinuousAtNullThm) At(μ Typed[Fun[Set[Real], ExtendedNonnegReal]], t, e Typed[Real]) Fact {
+func (th distributionFunctionLeftContinuousAtNullThm) At(μ ext.Typed[ext.Fun[ext.Set[Real], ExtendedNonnegReal]], t, e ext.Typed[Real]) Fact {
 	return At(th.entry, μ, t, e)
 }
 
@@ -46,7 +47,7 @@ func (th distributionFunctionRightContinuousThm) DepName() string { return th.en
 
 func (th distributionFunctionRightContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th distributionFunctionRightContinuousThm) At(μ Typed[Fun[Set[Real], ExtendedNonnegReal]], t, e Typed[Real]) Fact {
+func (th distributionFunctionRightContinuousThm) At(μ ext.Typed[ext.Fun[ext.Set[Real], ExtendedNonnegReal]], t, e ext.Typed[Real]) Fact {
 	return At(th.entry, μ, t, e)
 }
 
@@ -62,7 +63,7 @@ func (th distributionProbabilityThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th distributionProbabilityThm) At[Type0, Type1 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], V Typed[Set[Type1]], T Typed[Set[Set[Type1]]], X Typed[Fun[Type0, Type1]]) Fact {
+func (th distributionProbabilityThm) At[Type0, Type1 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], V ext.Typed[ext.Set[Type1]], T ext.Typed[ext.Set[ext.Set[Type1]]], X ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(Ω, S, μ, V, T, X)
 }
 
@@ -74,7 +75,7 @@ func (th distributionProbabilityThm) Read(instance any) distributionProbabilityR
 	return distributionProbabilityReading{fact: Read(th.entry, instance)}
 }
 
-func (th distributionProbabilityReading) At[Type0, Type1 TypePhantom](V Typed[Set[Type1]], T Typed[Set[Set[Type1]]], X Typed[Fun[Type0, Type1]]) Fact {
+func (th distributionProbabilityReading) At[Type0, Type1 TypePhantom](V ext.Typed[ext.Set[Type1]], T ext.Typed[ext.Set[ext.Set[Type1]]], X ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.fact.At(V, T, X)
 }
 
@@ -90,7 +91,7 @@ func (th expectationPushforwardThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th expectationPushforwardThm) At[Type0, Type1 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], V Typed[Set[Type1]], T Typed[Set[Set[Type1]]], X Typed[Fun[Type0, Type1]], h Typed[Fun[Type1, Real]]) Fact {
+func (th expectationPushforwardThm) At[Type0, Type1 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], V ext.Typed[ext.Set[Type1]], T ext.Typed[ext.Set[ext.Set[Type1]]], X ext.Typed[ext.Fun[Type0, Type1]], h ext.Typed[ext.Fun[Type1, Real]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(Ω, S, μ, V, T, X, h)
 }
 
@@ -105,7 +106,7 @@ func (th expectationPushforwardThm) Read[S interface {
 	return expectationPushforwardReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th expectationPushforwardReading[Car0, Car1]) At[Type0, Type1 TypePhantom](V Typed[Set[Type1]], T Typed[Set[Set[Type1]]], X Typed[Fun[Type0, Type1]], h Typed[Fun[Type1, Real]]) Fact {
+func (th expectationPushforwardReading[Car0, Car1]) At[Type0, Type1 TypePhantom](V ext.Typed[ext.Set[Type1]], T ext.Typed[ext.Set[ext.Set[Type1]]], X ext.Typed[ext.Fun[Type0, Type1]], h ext.Typed[ext.Fun[Type1, Real]]) Fact {
 	return th.fact.At(V, T, X, h)
 }
 
@@ -125,7 +126,7 @@ func (th identicallyDistributedDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th identicallyDistributedDefThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], X, Y Typed[Fun[Type0, Real]]) Fact {
+func (th identicallyDistributedDefThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], X, Y ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, μ, X, Y)
 }
 
@@ -141,7 +142,7 @@ func (th identicallyDistributedExpectationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th identicallyDistributedExpectationThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], X, Y Typed[Fun[Type0, Real]], h Typed[Fun[Real, Real]]) Fact {
+func (th identicallyDistributedExpectationThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], X, Y ext.Typed[ext.Fun[Type0, Real]], h ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, X, Y, h)
 }
 
@@ -156,7 +157,7 @@ func (th identicallyDistributedExpectationThm) Read[S interface {
 	return identicallyDistributedExpectationReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th identicallyDistributedExpectationReading[Car0, Car1]) At[Type0 TypePhantom](X, Y Typed[Fun[Type0, Real]], h Typed[Fun[Real, Real]]) Fact {
+func (th identicallyDistributedExpectationReading[Car0, Car1]) At[Type0 TypePhantom](X, Y ext.Typed[ext.Fun[Type0, Real]], h ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return th.fact.At(X, Y, h)
 }
 
@@ -168,7 +169,7 @@ func (th probabilityDeterminedByLowerRaysThm) DepName() string { return th.entry
 
 func (th probabilityDeterminedByLowerRaysThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th probabilityDeterminedByLowerRaysThm) At(μ, ν Typed[Fun[Set[Real], ExtendedNonnegReal]], E Typed[Set[Real]]) Fact {
+func (th probabilityDeterminedByLowerRaysThm) At(μ, ν ext.Typed[ext.Fun[ext.Set[Real], ExtendedNonnegReal]], E ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, μ, ν, E)
 }
 
@@ -180,6 +181,6 @@ func (th continuityFromAboveThm) DepName() string { return th.entry.Name }
 
 func (th continuityFromAboveThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th continuityFromAboveThm) At(μ Typed[Fun[Set[Real], ExtendedNonnegReal]], E Typed[Fun2[Nat, Real, Bool]], r, e Typed[Real]) Fact {
+func (th continuityFromAboveThm) At(μ ext.Typed[ext.Fun[ext.Set[Real], ExtendedNonnegReal]], E ext.Typed[ext.Fun2[Nat, Real, Bool]], r, e ext.Typed[Real]) Fact {
 	return At(th.entry, μ, E, r, e)
 }

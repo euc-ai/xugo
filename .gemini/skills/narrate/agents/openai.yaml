@@ -1,0 +1,4 @@
+interface:
+  display_name: "Narrate"
+  short_description: "Write a XuGo theorem's narrative: its proof as a watershed, and a reader's questions answered"
+  default_prompt: "Use $narrate to write the narrative of EtaleCohomologyOfCurve: draw its proof's outline, title and describe each stream, and answer the questions a reader would ask."

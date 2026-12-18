@@ -8,6 +8,7 @@ package projective_line_duality
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -39,7 +40,7 @@ func (th dualityFunctionalThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th dualityFunctionalThm) At[Type0, Type1 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0], V Typed[ModuleOps[Type0, Type1]], M Typed[Prod[Set[Type1], Set[Type1]]], φ Typed[Fun[Type1, Type0]]) Fact {
+func (th dualityFunctionalThm) At[Type0, Type1 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], V ext.Typed[ModuleOps[Type0, Type1]], M ext.Typed[ext.Prod[ext.Set[Type1], ext.Set[Type1]]], φ ext.Typed[ext.Fun[Type1, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(L, k, t, V, M, φ)
 }
 
@@ -54,7 +55,7 @@ func (th dualityFunctionalThm) Read[S interface {
 	return dualityFunctionalReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th dualityFunctionalReading[Car0]) At[Type0, Type1 TypePhantom](k Typed[Set[Type0]], t *Member[Type0, Car0], V Typed[ModuleOps[Type0, Type1]], M Typed[Prod[Set[Type1], Set[Type1]]], φ Typed[Fun[Type1, Type0]]) proof.PremiseGroup {
+func (th dualityFunctionalReading[Car0]) At[Type0, Type1 TypePhantom](k ext.Typed[ext.Set[Type0]], t *proof.Member[Type0, Car0], V ext.Typed[ModuleOps[Type0, Type1]], M ext.Typed[ext.Prod[ext.Set[Type1], ext.Set[Type1]]], φ ext.Typed[ext.Fun[Type1, Type0]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, t, V, M, φ), t)
 }
 
@@ -70,7 +71,7 @@ func (th dualityFunctionalOnAmbientThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th dualityFunctionalOnAmbientThm) At[Type0, Type1 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0], V Typed[ModuleOps[Type0, Type1]], M Typed[Prod[Set[Type1], Set[Type1]]], u Typed[Fun[Set[Type1], Type0]]) Fact {
+func (th dualityFunctionalOnAmbientThm) At[Type0, Type1 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], V ext.Typed[ModuleOps[Type0, Type1]], M ext.Typed[ext.Prod[ext.Set[Type1], ext.Set[Type1]]], u ext.Typed[ext.Fun[ext.Set[Type1], Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(L, k, t, V, M, u)
 }
 
@@ -85,7 +86,7 @@ func (th dualityFunctionalOnAmbientThm) Read[S interface {
 	return dualityFunctionalOnAmbientReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th dualityFunctionalOnAmbientReading[Car0]) At[Type0, Type1 TypePhantom](k Typed[Set[Type0]], t *Member[Type0, Car0], V Typed[ModuleOps[Type0, Type1]], M Typed[Prod[Set[Type1], Set[Type1]]], u Typed[Fun[Set[Type1], Type0]]) proof.PremiseGroup {
+func (th dualityFunctionalOnAmbientReading[Car0]) At[Type0, Type1 TypePhantom](k ext.Typed[ext.Set[Type0]], t *proof.Member[Type0, Car0], V ext.Typed[ModuleOps[Type0, Type1]], M ext.Typed[ext.Prod[ext.Set[Type1], ext.Set[Type1]]], u ext.Typed[ext.Fun[ext.Set[Type1], Type0]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, t, V, M, u), t)
 }
 
@@ -101,7 +102,7 @@ func (th dualityInverseChartsThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th dualityInverseChartsThm) At[Type0, Type1 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0], V Typed[ModuleOps[Type0, Type1]], M Typed[Prod[Set[Type1], Set[Type1]]], u Typed[Fun[Set[Type1], Type0]]) Fact {
+func (th dualityInverseChartsThm) At[Type0, Type1 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], V ext.Typed[ModuleOps[Type0, Type1]], M ext.Typed[ext.Prod[ext.Set[Type1], ext.Set[Type1]]], u ext.Typed[ext.Fun[ext.Set[Type1], Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(L, k, t, V, M, u)
 }
 
@@ -116,7 +117,7 @@ func (th dualityInverseChartsThm) Read[S interface {
 	return dualityInverseChartsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th dualityInverseChartsReading[Car0]) At[Type0, Type1 TypePhantom](k Typed[Set[Type0]], t *Member[Type0, Car0], V Typed[ModuleOps[Type0, Type1]], M Typed[Prod[Set[Type1], Set[Type1]]], u Typed[Fun[Set[Type1], Type0]]) proof.PremiseGroup {
+func (th dualityInverseChartsReading[Car0]) At[Type0, Type1 TypePhantom](k ext.Typed[ext.Set[Type0]], t *proof.Member[Type0, Car0], V ext.Typed[ModuleOps[Type0, Type1]], M ext.Typed[ext.Prod[ext.Set[Type1], ext.Set[Type1]]], u ext.Typed[ext.Fun[ext.Set[Type1], Type0]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, t, V, M, u), t)
 }
 
@@ -132,7 +133,7 @@ func (th dualityInverseExpansionThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th dualityInverseExpansionThm) At[Type0, Type1 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0], V Typed[ModuleOps[Type0, Type1]], M Typed[Prod[Set[Type1], Set[Type1]]], u Typed[Fun[Set[Type1], Type0]], x Typed[Type1]) Fact {
+func (th dualityInverseExpansionThm) At[Type0, Type1 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], V ext.Typed[ModuleOps[Type0, Type1]], M ext.Typed[ext.Prod[ext.Set[Type1], ext.Set[Type1]]], u ext.Typed[ext.Fun[ext.Set[Type1], Type0]], x ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(L, k, t, V, M, u, x)
 }
 
@@ -147,7 +148,7 @@ func (th dualityInverseExpansionThm) Read[S interface {
 	return dualityInverseExpansionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th dualityInverseExpansionReading[Car0]) At[Type0, Type1 TypePhantom](k Typed[Set[Type0]], t *Member[Type0, Car0], V Typed[ModuleOps[Type0, Type1]], M Typed[Prod[Set[Type1], Set[Type1]]], u Typed[Fun[Set[Type1], Type0]], x Typed[Type1]) proof.PremiseGroup {
+func (th dualityInverseExpansionReading[Car0]) At[Type0, Type1 TypePhantom](k ext.Typed[ext.Set[Type0]], t *proof.Member[Type0, Car0], V ext.Typed[ModuleOps[Type0, Type1]], M ext.Typed[ext.Prod[ext.Set[Type1], ext.Set[Type1]]], u ext.Typed[ext.Fun[ext.Set[Type1], Type0]], x ext.Typed[Type1]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, t, V, M, u, x), t)
 }
 
@@ -163,7 +164,7 @@ func (th dualityInverseFiniteThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th dualityInverseFiniteThm) At[Type0, Type1 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0], V Typed[ModuleOps[Type0, Type1]], M Typed[Prod[Set[Type1], Set[Type1]]], u Typed[Fun[Set[Type1], Type0]], x Typed[Type1]) Fact {
+func (th dualityInverseFiniteThm) At[Type0, Type1 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], V ext.Typed[ModuleOps[Type0, Type1]], M ext.Typed[ext.Prod[ext.Set[Type1], ext.Set[Type1]]], u ext.Typed[ext.Fun[ext.Set[Type1], Type0]], x ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(L, k, t, V, M, u, x)
 }
 
@@ -178,7 +179,7 @@ func (th dualityInverseFiniteThm) Read[S interface {
 	return dualityInverseFiniteReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th dualityInverseFiniteReading[Car0]) At[Type0, Type1 TypePhantom](k Typed[Set[Type0]], t *Member[Type0, Car0], V Typed[ModuleOps[Type0, Type1]], M Typed[Prod[Set[Type1], Set[Type1]]], u Typed[Fun[Set[Type1], Type0]], x Typed[Type1]) proof.PremiseGroup {
+func (th dualityInverseFiniteReading[Car0]) At[Type0, Type1 TypePhantom](k ext.Typed[ext.Set[Type0]], t *proof.Member[Type0, Car0], V ext.Typed[ModuleOps[Type0, Type1]], M ext.Typed[ext.Prod[ext.Set[Type1], ext.Set[Type1]]], u ext.Typed[ext.Fun[ext.Set[Type1], Type0]], x ext.Typed[Type1]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, t, V, M, u, x), t)
 }
 
@@ -194,7 +195,7 @@ func (th dualityInverseLaurentLinearThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th dualityInverseLaurentLinearThm) At[Type0, Type1 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0], V Typed[ModuleOps[Type0, Type1]], M Typed[Prod[Set[Type1], Set[Type1]]], u Typed[Fun[Set[Type1], Type0]]) Fact {
+func (th dualityInverseLaurentLinearThm) At[Type0, Type1 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], V ext.Typed[ModuleOps[Type0, Type1]], M ext.Typed[ext.Prod[ext.Set[Type1], ext.Set[Type1]]], u ext.Typed[ext.Fun[ext.Set[Type1], Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(L, k, t, V, M, u)
 }
 
@@ -209,7 +210,7 @@ func (th dualityInverseLaurentLinearThm) Read[S interface {
 	return dualityInverseLaurentLinearReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th dualityInverseLaurentLinearReading[Car0]) At[Type0, Type1 TypePhantom](k Typed[Set[Type0]], t *Member[Type0, Car0], V Typed[ModuleOps[Type0, Type1]], M Typed[Prod[Set[Type1], Set[Type1]]], u Typed[Fun[Set[Type1], Type0]]) proof.PremiseGroup {
+func (th dualityInverseLaurentLinearReading[Car0]) At[Type0, Type1 TypePhantom](k ext.Typed[ext.Set[Type0]], t *proof.Member[Type0, Car0], V ext.Typed[ModuleOps[Type0, Type1]], M ext.Typed[ext.Prod[ext.Set[Type1], ext.Set[Type1]]], u ext.Typed[ext.Fun[ext.Set[Type1], Type0]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, t, V, M, u), t)
 }
 
@@ -225,7 +226,7 @@ func (th dualityInverseLinearThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th dualityInverseLinearThm) At[Type0, Type1 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0], V Typed[ModuleOps[Type0, Type1]], M Typed[Prod[Set[Type1], Set[Type1]]], u Typed[Fun[Set[Type1], Type0]]) Fact {
+func (th dualityInverseLinearThm) At[Type0, Type1 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], V ext.Typed[ModuleOps[Type0, Type1]], M ext.Typed[ext.Prod[ext.Set[Type1], ext.Set[Type1]]], u ext.Typed[ext.Fun[ext.Set[Type1], Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(L, k, t, V, M, u)
 }
 
@@ -240,7 +241,7 @@ func (th dualityInverseLinearThm) Read[S interface {
 	return dualityInverseLinearReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th dualityInverseLinearReading[Car0]) At[Type0, Type1 TypePhantom](k Typed[Set[Type0]], t *Member[Type0, Car0], V Typed[ModuleOps[Type0, Type1]], M Typed[Prod[Set[Type1], Set[Type1]]], u Typed[Fun[Set[Type1], Type0]]) proof.PremiseGroup {
+func (th dualityInverseLinearReading[Car0]) At[Type0, Type1 TypePhantom](k ext.Typed[ext.Set[Type0]], t *proof.Member[Type0, Car0], V ext.Typed[ModuleOps[Type0, Type1]], M ext.Typed[ext.Prod[ext.Set[Type1], ext.Set[Type1]]], u ext.Typed[ext.Fun[ext.Set[Type1], Type0]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, t, V, M, u), t)
 }
 
@@ -256,7 +257,7 @@ func (th dualityInversePairMapThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th dualityInversePairMapThm) At[Type0, Type1 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0], V Typed[ModuleOps[Type0, Type1]], M Typed[Prod[Set[Type1], Set[Type1]]], u Typed[Fun[Set[Type1], Type0]]) Fact {
+func (th dualityInversePairMapThm) At[Type0, Type1 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], V ext.Typed[ModuleOps[Type0, Type1]], M ext.Typed[ext.Prod[ext.Set[Type1], ext.Set[Type1]]], u ext.Typed[ext.Fun[ext.Set[Type1], Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(L, k, t, V, M, u)
 }
 
@@ -271,7 +272,7 @@ func (th dualityInversePairMapThm) Read[S interface {
 	return dualityInversePairMapReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th dualityInversePairMapReading[Car0]) At[Type0, Type1 TypePhantom](k Typed[Set[Type0]], t *Member[Type0, Car0], V Typed[ModuleOps[Type0, Type1]], M Typed[Prod[Set[Type1], Set[Type1]]], u Typed[Fun[Set[Type1], Type0]]) proof.PremiseGroup {
+func (th dualityInversePairMapReading[Car0]) At[Type0, Type1 TypePhantom](k ext.Typed[ext.Set[Type0]], t *proof.Member[Type0, Car0], V ext.Typed[ModuleOps[Type0, Type1]], M ext.Typed[ext.Prod[ext.Set[Type1], ext.Set[Type1]]], u ext.Typed[ext.Fun[ext.Set[Type1], Type0]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, t, V, M, u), t)
 }
 
@@ -287,7 +288,7 @@ func (th dualityInverseShiftThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th dualityInverseShiftThm) At[Type0, Type1 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0], V Typed[ModuleOps[Type0, Type1]], M Typed[Prod[Set[Type1], Set[Type1]]], u Typed[Fun[Set[Type1], Type0]], x Typed[Type1], j Typed[Int]) Fact {
+func (th dualityInverseShiftThm) At[Type0, Type1 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], V ext.Typed[ModuleOps[Type0, Type1]], M ext.Typed[ext.Prod[ext.Set[Type1], ext.Set[Type1]]], u ext.Typed[ext.Fun[ext.Set[Type1], Type0]], x ext.Typed[Type1], j ext.Typed[Int]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(L, k, t, V, M, u, x, j)
 }
 
@@ -302,7 +303,7 @@ func (th dualityInverseShiftThm) Read[S interface {
 	return dualityInverseShiftReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th dualityInverseShiftReading[Car0]) At[Type0, Type1 TypePhantom](k Typed[Set[Type0]], t *Member[Type0, Car0], V Typed[ModuleOps[Type0, Type1]], M Typed[Prod[Set[Type1], Set[Type1]]], u Typed[Fun[Set[Type1], Type0]], x Typed[Type1], j Typed[Int]) proof.PremiseGroup {
+func (th dualityInverseShiftReading[Car0]) At[Type0, Type1 TypePhantom](k ext.Typed[ext.Set[Type0]], t *proof.Member[Type0, Car0], V ext.Typed[ModuleOps[Type0, Type1]], M ext.Typed[ext.Prod[ext.Set[Type1], ext.Set[Type1]]], u ext.Typed[ext.Fun[ext.Set[Type1], Type0]], x ext.Typed[Type1], j ext.Typed[Int]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, t, V, M, u, x, j), t)
 }
 
@@ -318,7 +319,7 @@ func (th dualityKillsChartSumThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th dualityKillsChartSumThm) At[Type0, Type1 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0], V Typed[ModuleOps[Type0, Type1]], M Typed[Prod[Set[Type1], Set[Type1]]], u Typed[Fun[Set[Type1], Type0]], y Typed[Type1]) Fact {
+func (th dualityKillsChartSumThm) At[Type0, Type1 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], V ext.Typed[ModuleOps[Type0, Type1]], M ext.Typed[ext.Prod[ext.Set[Type1], ext.Set[Type1]]], u ext.Typed[ext.Fun[ext.Set[Type1], Type0]], y ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(L, k, t, V, M, u, y)
 }
 
@@ -333,7 +334,7 @@ func (th dualityKillsChartSumThm) Read[S interface {
 	return dualityKillsChartSumReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th dualityKillsChartSumReading[Car0]) At[Type0, Type1 TypePhantom](k Typed[Set[Type0]], t *Member[Type0, Car0], V Typed[ModuleOps[Type0, Type1]], M Typed[Prod[Set[Type1], Set[Type1]]], u Typed[Fun[Set[Type1], Type0]], y Typed[Type1]) proof.PremiseGroup {
+func (th dualityKillsChartSumReading[Car0]) At[Type0, Type1 TypePhantom](k ext.Typed[ext.Set[Type0]], t *proof.Member[Type0, Car0], V ext.Typed[ModuleOps[Type0, Type1]], M ext.Typed[ext.Prod[ext.Set[Type1], ext.Set[Type1]]], u ext.Typed[ext.Fun[ext.Set[Type1], Type0]], y ext.Typed[Type1]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, t, V, M, u, y), t)
 }
 
@@ -349,7 +350,7 @@ func (th dualityMapKillsLatticeThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th dualityMapKillsLatticeThm) At[Type0, Type1 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0], V Typed[ModuleOps[Type0, Type1]], M Typed[Prod[Set[Type1], Set[Type1]]], φ Typed[Fun[Type1, Type0]], x Typed[Type1]) Fact {
+func (th dualityMapKillsLatticeThm) At[Type0, Type1 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], V ext.Typed[ModuleOps[Type0, Type1]], M ext.Typed[ext.Prod[ext.Set[Type1], ext.Set[Type1]]], φ ext.Typed[ext.Fun[Type1, Type0]], x ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(L, k, t, V, M, φ, x)
 }
 
@@ -364,7 +365,7 @@ func (th dualityMapKillsLatticeThm) Read[S interface {
 	return dualityMapKillsLatticeReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th dualityMapKillsLatticeReading[Car0]) At[Type0, Type1 TypePhantom](k Typed[Set[Type0]], t *Member[Type0, Car0], V Typed[ModuleOps[Type0, Type1]], M Typed[Prod[Set[Type1], Set[Type1]]], φ Typed[Fun[Type1, Type0]], x Typed[Type1]) proof.PremiseGroup {
+func (th dualityMapKillsLatticeReading[Car0]) At[Type0, Type1 TypePhantom](k ext.Typed[ext.Set[Type0]], t *proof.Member[Type0, Car0], V ext.Typed[ModuleOps[Type0, Type1]], M ext.Typed[ext.Prod[ext.Set[Type1], ext.Set[Type1]]], φ ext.Typed[ext.Fun[Type1, Type0]], x ext.Typed[Type1]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, t, V, M, φ, x), t)
 }
 
@@ -380,7 +381,7 @@ func (th dualityMapLinearThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th dualityMapLinearThm) At[Type0, Type1 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0], V Typed[ModuleOps[Type0, Type1]], M Typed[Prod[Set[Type1], Set[Type1]]]) Fact {
+func (th dualityMapLinearThm) At[Type0, Type1 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], V ext.Typed[ModuleOps[Type0, Type1]], M ext.Typed[ext.Prod[ext.Set[Type1], ext.Set[Type1]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(L, k, t, V, M)
 }
 
@@ -395,7 +396,7 @@ func (th dualityMapLinearThm) Read[S interface {
 	return dualityMapLinearReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th dualityMapLinearReading[Car0]) At[Type0, Type1 TypePhantom](k Typed[Set[Type0]], t *Member[Type0, Car0], V Typed[ModuleOps[Type0, Type1]], M Typed[Prod[Set[Type1], Set[Type1]]]) proof.PremiseGroup {
+func (th dualityMapLinearReading[Car0]) At[Type0, Type1 TypePhantom](k ext.Typed[ext.Set[Type0]], t *proof.Member[Type0, Car0], V ext.Typed[ModuleOps[Type0, Type1]], M ext.Typed[ext.Prod[ext.Set[Type1], ext.Set[Type1]]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, t, V, M), t)
 }
 
@@ -411,7 +412,7 @@ func (th dualityRoundTripOneThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th dualityRoundTripOneThm) At[Type0, Type1 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0], V Typed[ModuleOps[Type0, Type1]], M Typed[Prod[Set[Type1], Set[Type1]]], u Typed[Fun[Set[Type1], Type0]], X Typed[Set[Type1]]) Fact {
+func (th dualityRoundTripOneThm) At[Type0, Type1 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], V ext.Typed[ModuleOps[Type0, Type1]], M ext.Typed[ext.Prod[ext.Set[Type1], ext.Set[Type1]]], u ext.Typed[ext.Fun[ext.Set[Type1], Type0]], X ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(L, k, t, V, M, u, X)
 }
 
@@ -426,7 +427,7 @@ func (th dualityRoundTripOneThm) Read[S interface {
 	return dualityRoundTripOneReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th dualityRoundTripOneReading[Car0]) At[Type0, Type1 TypePhantom](k Typed[Set[Type0]], t *Member[Type0, Car0], V Typed[ModuleOps[Type0, Type1]], M Typed[Prod[Set[Type1], Set[Type1]]], u Typed[Fun[Set[Type1], Type0]], X Typed[Set[Type1]]) proof.PremiseGroup {
+func (th dualityRoundTripOneReading[Car0]) At[Type0, Type1 TypePhantom](k ext.Typed[ext.Set[Type0]], t *proof.Member[Type0, Car0], V ext.Typed[ModuleOps[Type0, Type1]], M ext.Typed[ext.Prod[ext.Set[Type1], ext.Set[Type1]]], u ext.Typed[ext.Fun[ext.Set[Type1], Type0]], X ext.Typed[ext.Set[Type1]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, t, V, M, u, X), t)
 }
 
@@ -442,7 +443,7 @@ func (th dualityRoundTripTwoThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th dualityRoundTripTwoThm) At[Type0, Type1 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0], V Typed[ModuleOps[Type0, Type1]], M Typed[Prod[Set[Type1], Set[Type1]]], φ Typed[Fun[Type1, Type0]], x Typed[Type1]) Fact {
+func (th dualityRoundTripTwoThm) At[Type0, Type1 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], V ext.Typed[ModuleOps[Type0, Type1]], M ext.Typed[ext.Prod[ext.Set[Type1], ext.Set[Type1]]], φ ext.Typed[ext.Fun[Type1, Type0]], x ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(L, k, t, V, M, φ, x)
 }
 
@@ -457,7 +458,7 @@ func (th dualityRoundTripTwoThm) Read[S interface {
 	return dualityRoundTripTwoReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th dualityRoundTripTwoReading[Car0]) At[Type0, Type1 TypePhantom](k Typed[Set[Type0]], t *Member[Type0, Car0], V Typed[ModuleOps[Type0, Type1]], M Typed[Prod[Set[Type1], Set[Type1]]], φ Typed[Fun[Type1, Type0]], x Typed[Type1]) proof.PremiseGroup {
+func (th dualityRoundTripTwoReading[Car0]) At[Type0, Type1 TypePhantom](k ext.Typed[ext.Set[Type0]], t *proof.Member[Type0, Car0], V ext.Typed[ModuleOps[Type0, Type1]], M ext.Typed[ext.Prod[ext.Set[Type1], ext.Set[Type1]]], φ ext.Typed[ext.Fun[Type1, Type0]], x ext.Typed[Type1]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, t, V, M, φ, x), t)
 }
 
@@ -473,7 +474,7 @@ func (th laurentMonomialSmulInAmbientThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th laurentMonomialSmulInAmbientThm) At[Type0, Type1 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0], V Typed[ModuleOps[Type0, Type1]], M Typed[Prod[Set[Type1], Set[Type1]]], j Typed[Int], x Typed[Type1]) Fact {
+func (th laurentMonomialSmulInAmbientThm) At[Type0, Type1 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], V ext.Typed[ModuleOps[Type0, Type1]], M ext.Typed[ext.Prod[ext.Set[Type1], ext.Set[Type1]]], j ext.Typed[Int], x ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(L, k, t, V, M, j, x)
 }
 
@@ -488,7 +489,7 @@ func (th laurentMonomialSmulInAmbientThm) Read[S interface {
 	return laurentMonomialSmulInAmbientReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th laurentMonomialSmulInAmbientReading[Car0]) At[Type0, Type1 TypePhantom](k Typed[Set[Type0]], t *Member[Type0, Car0], V Typed[ModuleOps[Type0, Type1]], M Typed[Prod[Set[Type1], Set[Type1]]], j Typed[Int], x Typed[Type1]) proof.PremiseGroup {
+func (th laurentMonomialSmulInAmbientReading[Car0]) At[Type0, Type1 TypePhantom](k ext.Typed[ext.Set[Type0]], t *proof.Member[Type0, Car0], V ext.Typed[ModuleOps[Type0, Type1]], M ext.Typed[ext.Prod[ext.Set[Type1], ext.Set[Type1]]], j ext.Typed[Int], x ext.Typed[Type1]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, t, V, M, j, x), t)
 }
 
@@ -504,7 +505,7 @@ func (th lineCanonicalCheckThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th lineCanonicalCheckThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0]) Fact {
+func (th lineCanonicalCheckThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, k, t)
 }
 
@@ -519,7 +520,7 @@ func (th lineCanonicalCheckThm) Read[S interface {
 	return lineCanonicalCheckReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th lineCanonicalCheckReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], t *Member[Type0, Car0]) proof.PremiseGroup {
+func (th lineCanonicalCheckReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], t *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, t), t)
 }
 
@@ -535,7 +536,7 @@ func (th linePairMapAmbientThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th linePairMapAmbientThm) At[Type0, Type1 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0], V Typed[ModuleOps[Type0, Type1]], M Typed[Prod[Set[Type1], Set[Type1]]], n Typed[Int], φ Typed[Fun[Type1, Type0]], x Typed[Type1]) Fact {
+func (th linePairMapAmbientThm) At[Type0, Type1 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], V ext.Typed[ModuleOps[Type0, Type1]], M ext.Typed[ext.Prod[ext.Set[Type1], ext.Set[Type1]]], n ext.Typed[Int], φ ext.Typed[ext.Fun[Type1, Type0]], x ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(L, k, t, V, M, n, φ, x)
 }
 
@@ -550,7 +551,7 @@ func (th linePairMapAmbientThm) Read[S interface {
 	return linePairMapAmbientReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th linePairMapAmbientReading[Car0]) At[Type0, Type1 TypePhantom](k Typed[Set[Type0]], t *Member[Type0, Car0], V Typed[ModuleOps[Type0, Type1]], M Typed[Prod[Set[Type1], Set[Type1]]], n Typed[Int], φ Typed[Fun[Type1, Type0]], x Typed[Type1]) proof.PremiseGroup {
+func (th linePairMapAmbientReading[Car0]) At[Type0, Type1 TypePhantom](k ext.Typed[ext.Set[Type0]], t *proof.Member[Type0, Car0], V ext.Typed[ModuleOps[Type0, Type1]], M ext.Typed[ext.Prod[ext.Set[Type1], ext.Set[Type1]]], n ext.Typed[Int], φ ext.Typed[ext.Fun[Type1, Type0]], x ext.Typed[Type1]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, t, V, M, n, φ, x), t)
 }
 
@@ -566,7 +567,7 @@ func (th lineSerreDualityThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th lineSerreDualityThm) At[Type0, Type1 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0], V Typed[ModuleOps[Type0, Type1]], M Typed[Prod[Set[Type1], Set[Type1]]]) Fact {
+func (th lineSerreDualityThm) At[Type0, Type1 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], V ext.Typed[ModuleOps[Type0, Type1]], M ext.Typed[ext.Prod[ext.Set[Type1], ext.Set[Type1]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(L, k, t, V, M)
 }
 
@@ -581,7 +582,7 @@ func (th lineSerreDualityThm) Read[S interface {
 	return lineSerreDualityReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th lineSerreDualityReading[Car0]) At[Type0, Type1 TypePhantom](k Typed[Set[Type0]], t *Member[Type0, Car0], V Typed[ModuleOps[Type0, Type1]], M Typed[Prod[Set[Type1], Set[Type1]]]) proof.PremiseGroup {
+func (th lineSerreDualityReading[Car0]) At[Type0, Type1 TypePhantom](k ext.Typed[ext.Set[Type0]], t *proof.Member[Type0, Car0], V ext.Typed[ModuleOps[Type0, Type1]], M ext.Typed[ext.Prod[ext.Set[Type1], ext.Set[Type1]]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, t, V, M), t)
 }
 
@@ -601,7 +602,7 @@ func (th projectiveLineDualityMapDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th projectiveLineDualityMapDefThm) At[Type0, Type1 TypePhantom](F Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0], V Typed[ModuleOps[Type0, Type1]], M Typed[Prod[Set[Type1], Set[Type1]]], φ Typed[Fun[Type1, Type0]], X Typed[Set[Type1]]) Fact {
+func (th projectiveLineDualityMapDefThm) At[Type0, Type1 TypePhantom](F ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], V ext.Typed[ModuleOps[Type0, Type1]], M ext.Typed[ext.Prod[ext.Set[Type1], ext.Set[Type1]]], φ ext.Typed[ext.Fun[Type1, Type0]], X ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(F, k, t, V, M, φ, X)
 }
 
@@ -621,6 +622,6 @@ func (th projectiveLineDualityInverseDefThm) Inst(bindA, bindB TypeBinding) Fact
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th projectiveLineDualityInverseDefThm) At[Type0, Type1 TypePhantom](F Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0], V Typed[ModuleOps[Type0, Type1]], M Typed[Prod[Set[Type1], Set[Type1]]], u Typed[Fun[Set[Type1], Type0]], x Typed[Type1]) Fact {
+func (th projectiveLineDualityInverseDefThm) At[Type0, Type1 TypePhantom](F ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], V ext.Typed[ModuleOps[Type0, Type1]], M ext.Typed[ext.Prod[ext.Set[Type1], ext.Set[Type1]]], u ext.Typed[ext.Fun[ext.Set[Type1], Type0]], x ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(F, k, t, V, M, u, x)
 }

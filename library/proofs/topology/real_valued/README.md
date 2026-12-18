@@ -60,6 +60,10 @@ infimum and its supremum.
 | `ContinuousRealConstant` | `is_topology(T) ⇒ continuous_map(T, real_topology, λx. c)` |
 | `ContinuousRealAdd` | `is_topology(T) ∧ continuous_map(T, real_topology, f) ∧ continuous_map(T, real_topology, g) ⇒ continuous_map(T, real_topology, λx. f(x) + g(x))` |
 | `ContinuousRealSub` | `is_topology(T) ∧ continuous_map(T, real_topology, f) ∧ continuous_map(T, real_topology, g) ⇒ continuous_map(T, real_topology, λx. f(x) - g(x))` |
+| `ClosedWhereLessEq` | Where one continuous real function is at most another is a closed set. |
+| `ClosedWhereEq` | Where two continuous real functions agree is a closed set. |
+| `ContinuousAffineCoordinate` | An affine function b·f(i) + c of one coordinate is continuous on the power of the line. |
+| `ClosedAffineHalfspaces` | The functions satisfying b·f(l(a)) ≤ c·f(r(a)) + d(a) for every a in a set form a closed set of the power of the line. |
 | `ContinuousRealAbs` | `is_topology(T) ∧ continuous_map(T, real_topology, f) ⇒ continuous_map(T, real_topology, λx. \|f(x)\|)` |
 | `ContinuousRealDiv` | `is_topology(T) ∧ continuous_map(T, real_topology, f) ∧ continuous_map(T, real_topology, g) ∧ (∀x. x ∈ ⋃T ⇒ &0 < g(x)) ⇒ continuous_map(T, real_topology, λx. f(x) / g(x))` |
 | `ContinuousRealMul` | `is_topology(T) ∧ continuous_map(T, real_topology, f) ∧ continuous_map(T, real_topology, g) ⇒ continuous_map(T, real_topology, λx. f(x) * g(x))` |

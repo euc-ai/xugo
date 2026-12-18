@@ -11,7 +11,7 @@ import (
 
 var PatchAndScale = patchAndScaleThm{family.Add(registry.ProofEntry{
 	Name: "PatchAndScale",
-	Key:  "prop_180db6e5b470f0ba",
+	Key:  "prop_7bb6b0f07e202f60",
 	Reading: "A linear combination of cheap perturbations attains the prescribed accuracies " +
 		"simultaneously at finitely many finite places. Sufficient average slack gives a scalar " +
 		"making the error integral and shrinking the original tensor at every infinite place.",
@@ -29,7 +29,7 @@ var PatchAndScale = patchAndScaleThm{family.Add(registry.ProofEntry{
 			"∀d:real.",
 		Hypotheses: []string{
 			"nf_host(K)",
-			"S ⊆ {x:num → real | vec⟨2⟩(real_of_num(0), x)}",
+			"S ⊆ vec_plane",
 			"S ≠ ∅",
 			"site_tensor_on(field_ring(K), S, T)",
 			"site_nonzero(field_ring(K), T)",
@@ -51,14 +51,14 @@ var PatchAndScale = patchAndScaleThm{family.Add(registry.ProofEntry{
 			"        u ∈ nf_embeddings(K) ⇒ |u(c)| * tensor_arch_norm(S, modular_power(T, n), u) < &1) ∧ " +
 			"    (site_nonzero(complex_ring, Z) ⇒ H(Z) < &n * H(T))",
 	},
-		"A10 · §4 · Price/Height/Arithmetic. Clear denominators, enforce the finite congruences by "+
-			"the Chinese remainder theorem and choose a scalar in a Minkowski box. Retain an additive "+
-			"cost depending only on the field. The integrality conclusion applies to c(T−Z) as a whole."),
+		"Clear denominators, enforce the finite congruences by the Chinese remainder "+
+			"theorem and choose a scalar in a Minkowski box. Retain an additive cost depending "+
+			"only on the field. The integrality conclusion applies to c(T−Z) as a whole."),
 })}
 
 var Amplify = amplifyThm{family.Add(registry.ProofEntry{
 	Name: "Amplify",
-	Key:  "prop_5781e7cc9167ca6e",
+	Key:  "prop_f010f216d0cba9d",
 	Reading: "A strictly negative weighted total of finite and archimedean costs with a uniform " +
 		"saving at arbitrarily large powers yields decompositions violating the archimedean obstruction.",
 	Deps: []registry.EntryLike{
@@ -75,7 +75,7 @@ var Amplify = amplifyThm{family.Add(registry.ProofEntry{
 			"∀d:real.",
 		Hypotheses: []string{
 			"nf_host(K)",
-			"S ⊆ {x:num → real | vec⟨2⟩(real_of_num(0), x)}",
+			"S ⊆ vec_plane",
 			"S ≠ ∅",
 			"site_tensor_on(field_ring(K), S, T)",
 			"site_nonzero(field_ring(K), T)",
@@ -92,21 +92,21 @@ var Amplify = amplifyThm{family.Add(registry.ProofEntry{
 			"    site_nonzero(complex_ring, Y) ∧ " +
 			"    tensor_arch_counterexample(K, S, Y, H)",
 	},
-		"A11 · §4 · Price/Height/Amp. Fix a large common affordable block for the given H. At each "+
-			"place amplify the split, grouping terms with at least a small fixed fraction of cheap "+
-			"factors. The strict weighted slack absorbs the finite norm loss. In the construction of A10 "+
-			"choose congruence representatives of at most exponential archimedean growth. Keep linear "+
-			"bounds in the block length for the price saving, the log shrinkage of the scaled original and "+
-			"the log norm growth of the cheap part. The first two margins can be made arbitrarily large. "+
-			"By G12 the integral difference is nonzero and its price is within a fixed additive error of "+
-			"the scaled original. Expand its powers, choosing a frequency cutoff small enough for decay at "+
-			"every embedding, then a block length large enough for the savings above the cutoff to cover "+
-			"the direct-sum cost and the unit gap. Use one split per power for all embeddings."),
+		"Fix a large common affordable block for the given H. At each place amplify the split, "+
+			"grouping terms with at least a small fixed fraction of cheap factors. The strict weighted "+
+			"slack absorbs the finite norm loss. In the construction of PatchAndScale choose congruence "+
+			"representatives of at most exponential archimedean growth. Keep linear bounds in the block "+
+			"length for the price saving, the log shrinkage of the scaled original and the log norm growth "+
+			"of the cheap part. The first two margins can be made arbitrarily large. By SoftDirectSum the "+
+			"integral difference is nonzero and its price is within a fixed additive error of the scaled "+
+			"original. Expand its powers, choosing a frequency cutoff small enough for decay at every "+
+			"embedding, then a block length large enough for the savings above the cutoff to cover the "+
+			"direct-sum cost and the unit gap. Use one split per power for all embeddings."),
 })}
 
 var HeightComparison = heightComparisonThm{family.Add(registry.ProofEntry{
 	Name: "HeightComparison",
-	Key:  "prop_d3c652f72d54f0c1",
+	Key:  "prop_666c114275c5c4a",
 	Reading: "One geometric price over a number field containing i satisfies both the " +
 		"algebraic cost bound and the height inequality. Savings of at least nδ with δ > 0 " +
 		"and local errors at most exp(naᵥ) at arbitrarily large n imply Σnᵥaᵥ + arch(T) ≥ 0.",
@@ -125,14 +125,13 @@ var HeightComparison = heightComparisonThm{family.Add(registry.ProofEntry{
 			"    blocked_minimal(K, H) ∧ " +
 			"    height_comparison(K, H) ∧ " +
 			"    (∀S:set(num → real). ∀T:site_tensor(complex, num → real). ∀b:real. " +
-			"        S ⊆ {x:num → real | vec⟨2⟩(real_of_num(0), x)} ∧ " +
+			"        S ⊆ vec_plane ∧ " +
 			"        S ≠ ∅ ∧ " +
 			"        site_tensor_on(field_ring(K), S, T) ∧ " +
 			"        site_nonzero(field_ring(K), T) ∧ " +
 			"        algebraic_tensor_quote(S, T, b) ⇒ " +
 			"        H(T) ≤ b * log(real_of_num(2)))",
 	},
-		"A03 · §4.3 · Price/Height/Close. Take arch(T) to be the weighted "+
-			"sum of the logarithms of the Euclidean norms at infinite places. "+
-			"Keep the price from A09 and use A11 to exclude a negative total."),
+		"Take arch(T) to be the weighted sum of the logarithms of the Euclidean norms at infinite "+
+			"places. Keep the price from ArchOnly and use Amplify to exclude a negative total."),
 })}

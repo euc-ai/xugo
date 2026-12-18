@@ -8,6 +8,8 @@ package rational
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
+	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -21,7 +23,7 @@ func (th integerPartThm) DepName() string { return th.entry.Name }
 
 func (th integerPartThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th integerPartThm) At(x Typed[Real]) Fact {
+func (th integerPartThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -33,7 +35,7 @@ func (th integerRationalThm) DepName() string { return th.entry.Name }
 
 func (th integerRationalThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th integerRationalThm) At(x Typed[Real]) Fact {
+func (th integerRationalThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -53,7 +55,7 @@ func (th irrationalBetweenThm) DepName() string { return th.entry.Name }
 
 func (th irrationalBetweenThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th irrationalBetweenThm) At(x, y Typed[Real]) Fact {
+func (th irrationalBetweenThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -73,7 +75,7 @@ func (th nearestIntegerThm) DepName() string { return th.entry.Name }
 
 func (th nearestIntegerThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th nearestIntegerThm) At(x Typed[Real]) Fact {
+func (th nearestIntegerThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -85,7 +87,7 @@ func (th nonnegIntegerPartThm) DepName() string { return th.entry.Name }
 
 func (th nonnegIntegerPartThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th nonnegIntegerPartThm) At(x Typed[Real]) Fact {
+func (th nonnegIntegerPartThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -97,7 +99,7 @@ func (th ofNumRationalThm) DepName() string { return th.entry.Name }
 
 func (th ofNumRationalThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th ofNumRationalThm) At(n Typed[Nat]) Fact {
+func (th ofNumRationalThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -109,7 +111,7 @@ func (th primeNotRationalSquareThm) DepName() string { return th.entry.Name }
 
 func (th primeNotRationalSquareThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th primeNotRationalSquareThm) At(p Typed[Nat], x Typed[Real]) Fact {
+func (th primeNotRationalSquareThm) At(p ext.Typed[Nat], x ext.Typed[Real]) Fact {
 	return At(th.entry, p, x)
 }
 
@@ -121,7 +123,7 @@ func (th primeNotRationalSquareThm) Read(instance any) primeNotRationalSquareRea
 	return primeNotRationalSquareReading{fact: Read(th.entry, instance)}
 }
 
-func (th primeNotRationalSquareReading) At(x Typed[Real]) Fact {
+func (th primeNotRationalSquareReading) At(x ext.Typed[Real]) Fact {
 	return th.fact.At(x)
 }
 
@@ -133,7 +135,7 @@ func (th rationalAddThm) DepName() string { return th.entry.Name }
 
 func (th rationalAddThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rationalAddThm) At(x, y Typed[Real]) Fact {
+func (th rationalAddThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -145,7 +147,7 @@ func (th rationalAddThm) Read(instance any) rationalAddReading {
 	return rationalAddReading{fact: Read(th.entry, instance)}
 }
 
-func (th rationalAddReading) At(y Typed[Real]) Fact {
+func (th rationalAddReading) At(y ext.Typed[Real]) Fact {
 	return th.fact.At(y)
 }
 
@@ -157,7 +159,7 @@ func (th rationalApproximationThm) DepName() string { return th.entry.Name }
 
 func (th rationalApproximationThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rationalApproximationThm) At(x, e Typed[Real]) Fact {
+func (th rationalApproximationThm) At(x, e ext.Typed[Real]) Fact {
 	return At(th.entry, x, e)
 }
 
@@ -169,7 +171,7 @@ func (th rationalBetweenThm) DepName() string { return th.entry.Name }
 
 func (th rationalBetweenThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rationalBetweenThm) At(x, y Typed[Real]) Fact {
+func (th rationalBetweenThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -179,6 +181,26 @@ func (th rationalBetweenReading) AsFact() Fact { return th.fact }
 
 func (th rationalBetweenThm) Read(instance any) rationalBetweenReading {
 	return rationalBetweenReading{fact: Read(th.entry, instance)}
+}
+
+type rationalCommonDenominatorThm struct{ entry *registry.ProofEntry }
+
+func (th rationalCommonDenominatorThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rationalCommonDenominatorThm) DepName() string { return th.entry.Name }
+
+func (th rationalCommonDenominatorThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rationalCommonDenominatorThm) At(E ext.Typed[ext.Set[Real]]) Fact {
+	return At(th.entry, E)
+}
+
+type rationalCommonDenominatorReading struct{ fact Fact }
+
+func (th rationalCommonDenominatorReading) AsFact() Fact { return th.fact }
+
+func (th rationalCommonDenominatorThm) Read(instance any) rationalCommonDenominatorReading {
+	return rationalCommonDenominatorReading{fact: Read(th.entry, instance)}
 }
 
 type rationalDefThm struct{ entry *registry.ProofEntry }
@@ -193,7 +215,7 @@ func (th rationalDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th rationalDefThm) At(x Typed[Real]) Fact {
+func (th rationalDefThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -205,7 +227,7 @@ func (th rationalDivThm) DepName() string { return th.entry.Name }
 
 func (th rationalDivThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rationalDivThm) At(x, y Typed[Real]) Fact {
+func (th rationalDivThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -217,8 +239,28 @@ func (th rationalDivThm) Read(instance any) rationalDivReading {
 	return rationalDivReading{fact: Read(th.entry, instance)}
 }
 
-func (th rationalDivReading) At(y Typed[Real]) Fact {
+func (th rationalDivReading) At(y ext.Typed[Real]) Fact {
 	return th.fact.At(y)
+}
+
+type rationalIntegerFractionThm struct{ entry *registry.ProofEntry }
+
+func (th rationalIntegerFractionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rationalIntegerFractionThm) DepName() string { return th.entry.Name }
+
+func (th rationalIntegerFractionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rationalIntegerFractionThm) At(r ext.Typed[Real]) Fact {
+	return At(th.entry, r)
+}
+
+type rationalIntegerFractionReading struct{ fact Fact }
+
+func (th rationalIntegerFractionReading) AsFact() Fact { return th.fact }
+
+func (th rationalIntegerFractionThm) Read(instance any) rationalIntegerFractionReading {
+	return rationalIntegerFractionReading{fact: Read(th.entry, instance)}
 }
 
 type rationalInvThm struct{ entry *registry.ProofEntry }
@@ -229,7 +271,7 @@ func (th rationalInvThm) DepName() string { return th.entry.Name }
 
 func (th rationalInvThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rationalInvThm) At(x Typed[Real]) Fact {
+func (th rationalInvThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -249,7 +291,7 @@ func (th rationalMulThm) DepName() string { return th.entry.Name }
 
 func (th rationalMulThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rationalMulThm) At(x, y Typed[Real]) Fact {
+func (th rationalMulThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -261,7 +303,7 @@ func (th rationalMulThm) Read(instance any) rationalMulReading {
 	return rationalMulReading{fact: Read(th.entry, instance)}
 }
 
-func (th rationalMulReading) At(y Typed[Real]) Fact {
+func (th rationalMulReading) At(y ext.Typed[Real]) Fact {
 	return th.fact.At(y)
 }
 
@@ -273,7 +315,7 @@ func (th rationalNegThm) DepName() string { return th.entry.Name }
 
 func (th rationalNegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rationalNegThm) At(x Typed[Real]) Fact {
+func (th rationalNegThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -285,6 +327,18 @@ func (th rationalNegThm) Read(instance any) rationalNegReading {
 	return rationalNegReading{fact: Read(th.entry, instance)}
 }
 
+type rationalRingOnThm struct{ entry *registry.ProofEntry }
+
+func (th rationalRingOnThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rationalRingOnThm) DepName() string { return th.entry.Name }
+
+func (th rationalRingOnThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rationalRingOnThm) InstanceOf(proof.AnyStructure, on.Any) {}
+
+func (th rationalRingOnThm) InstanceOf2(proof.AnyStructure, on.Any, on.Any) {}
+
 type rationalSubThm struct{ entry *registry.ProofEntry }
 
 func (th rationalSubThm) Entry() *registry.ProofEntry { return th.entry }
@@ -293,7 +347,7 @@ func (th rationalSubThm) DepName() string { return th.entry.Name }
 
 func (th rationalSubThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rationalSubThm) At(x, y Typed[Real]) Fact {
+func (th rationalSubThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -305,7 +359,7 @@ func (th rationalSubThm) Read(instance any) rationalSubReading {
 	return rationalSubReading{fact: Read(th.entry, instance)}
 }
 
-func (th rationalSubReading) At(y Typed[Real]) Fact {
+func (th rationalSubReading) At(y ext.Typed[Real]) Fact {
 	return th.fact.At(y)
 }
 
@@ -321,7 +375,7 @@ func (th rationalSumThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th rationalSumThm) At[Type0 TypePhantom](s Typed[Set[Type0]], v Typed[Fun[Type0, Real]]) Fact {
+func (th rationalSumThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], v ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(s, v)
 }
 
@@ -333,7 +387,7 @@ func (th sqrtPrimeIrrationalThm) DepName() string { return th.entry.Name }
 
 func (th sqrtPrimeIrrationalThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sqrtPrimeIrrationalThm) At(p Typed[Nat]) Fact {
+func (th sqrtPrimeIrrationalThm) At(p ext.Typed[Nat]) Fact {
 	return At(th.entry, p)
 }
 

@@ -62,3 +62,5 @@ a module over itself, on `M`.
 | `ExtensionDegreePositive` | A finite extension has positive degree |
 | `DegreeIndexedBasis` | a finite extension `M` of `K` has positive degree and a basis indexed by the numbers below its degree |
 | `RestrictedFieldExtension` | `finite_extension` and `extension_degree` read the same in a restriction `restrict_field(M, L)` of the field |
+| `SubfieldBasisExpansion` | an element `y` of `L` read in a basis `e` of `L` over a subfield `T`: its coordinates lie in `T`, the basis vectors in `L`, and `y` is the sum of the coordinates times the basis vectors in the operations of `L` |
+| `ExtensionBasisExpansion` | an element `y` of an extension `E` of `K` inside `L`, read in an indexed basis `e` of `E` over `K`: its coordinates lie in `K`, and `y` is the sum of the basis vectors scaled by them |

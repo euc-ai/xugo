@@ -8,6 +8,7 @@ package cat_comparison
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/topology/metric_space"
@@ -27,7 +28,7 @@ func (th cATComparisonThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th cATComparisonThm) At[Type0 TypePhantom](M Typed[Set[Type0]], d Typed[Fun2[Type0, Type0, Real]]) Fact {
+func (th cATComparisonThm) At[Type0 TypePhantom](M ext.Typed[ext.Set[Type0]], d ext.Typed[ext.Fun2[Type0, Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(M, d)
 }
 
@@ -58,7 +59,7 @@ func (th catRayDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th catRayDefThm) At[Type0 TypePhantom](M Typed[Set[Type0]], d Typed[Fun2[Type0, Type0, Real]], u Typed[Fun[Real, Type0]]) Fact {
+func (th catRayDefThm) At[Type0 TypePhantom](M ext.Typed[ext.Set[Type0]], d ext.Typed[ext.Fun2[Type0, Type0, Real]], u ext.Typed[ext.Fun[Real, Type0]]) Fact {
 	return th.Inst[Type0]().At(M, d, u)
 }
 
@@ -78,7 +79,7 @@ func (th catSpaceDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th catSpaceDefThm) At[Type0 TypePhantom](M Typed[Set[Type0]], d Typed[Fun2[Type0, Type0, Real]]) Fact {
+func (th catSpaceDefThm) At[Type0 TypePhantom](M ext.Typed[ext.Set[Type0]], d ext.Typed[ext.Fun2[Type0, Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(M, d)
 }
 
@@ -94,7 +95,7 @@ func (th firstVariationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th firstVariationThm) At[Type0 TypePhantom](M Typed[Set[Type0]], d Typed[Fun2[Type0, Type0, Real]], u, v Typed[Fun[Real, Type0]]) Fact {
+func (th firstVariationThm) At[Type0 TypePhantom](M ext.Typed[ext.Set[Type0]], d ext.Typed[ext.Fun2[Type0, Type0, Real]], u, v ext.Typed[ext.Fun[Real, Type0]]) Fact {
 	return th.Inst[Type0]().At(M, d, u, v)
 }
 
@@ -106,7 +107,7 @@ func (th firstVariationThm) Read(instance any) firstVariationReading {
 	return firstVariationReading{fact: Read(th.entry, instance)}
 }
 
-func (th firstVariationReading) At[Type0 TypePhantom](u, v Typed[Fun[Real, Type0]]) Fact {
+func (th firstVariationReading) At[Type0 TypePhantom](u, v ext.Typed[ext.Fun[Real, Type0]]) Fact {
 	return th.fact.At(u, v)
 }
 
@@ -126,6 +127,6 @@ func (th metricInterpolantDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th metricInterpolantDefThm) At[Type0 TypePhantom](M Typed[Set[Type0]], d Typed[Fun2[Type0, Type0, Real]], x, y Typed[Type0], t Typed[Real], z Typed[Type0]) Fact {
+func (th metricInterpolantDefThm) At[Type0 TypePhantom](M ext.Typed[ext.Set[Type0]], d ext.Typed[ext.Fun2[Type0, Type0, Real]], x, y ext.Typed[Type0], t ext.Typed[Real], z ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, d, x, y, t, z)
 }

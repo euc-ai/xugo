@@ -8,6 +8,7 @@ package manifold_cotangent
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/manifold/smooth_manifold"
 	"github.com/euc-ai/xugo/library/registry"
@@ -40,7 +41,7 @@ func (th bundleDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th bundleDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]]) Fact {
+func (th bundleDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(M)
 }
 
@@ -56,7 +57,7 @@ func (th coordinateCovectorThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th coordinateCovectorThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], x Typed[Type0], u Typed[Fun[Nat, Real]]) Fact {
+func (th coordinateCovectorThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], c ext.Typed[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]], x ext.Typed[Type0], u ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return th.Inst[Type0]().At(M, c, x, u)
 }
 
@@ -68,7 +69,7 @@ func (th coordinateCovectorThm) Read(instance any) coordinateCovectorReading {
 	return coordinateCovectorReading{fact: Read(th.entry, instance)}
 }
 
-func (th coordinateCovectorReading) At[Type0 TypePhantom](c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], x Typed[Type0], u Typed[Fun[Nat, Real]]) Fact {
+func (th coordinateCovectorReading) At[Type0 TypePhantom](c ext.Typed[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]], x ext.Typed[Type0], u ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return th.fact.At(c, x, u)
 }
 
@@ -84,7 +85,7 @@ func (th coordinateReconstructionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th coordinateReconstructionThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], x Typed[Type0], ξ Typed[Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]]) Fact {
+func (th coordinateReconstructionThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], c ext.Typed[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]], x ext.Typed[Type0], ξ ext.Typed[ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]]) Fact {
 	return th.Inst[Type0]().At(M, c, x, ξ)
 }
 
@@ -96,7 +97,7 @@ func (th coordinateReconstructionThm) Read(instance any) coordinateReconstructio
 	return coordinateReconstructionReading{fact: Read(th.entry, instance)}
 }
 
-func (th coordinateReconstructionReading) At[Type0 TypePhantom](c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]) Fact {
+func (th coordinateReconstructionReading) At[Type0 TypePhantom](c ext.Typed[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]]) Fact {
 	return th.fact.At(c)
 }
 
@@ -112,7 +113,7 @@ func (th cotangentManifoldThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th cotangentManifoldThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]]) Fact {
+func (th cotangentManifoldThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(M)
 }
 
@@ -140,7 +141,7 @@ func (th cotangentManifoldDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th cotangentManifoldDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]]) Fact {
+func (th cotangentManifoldDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(M)
 }
 
@@ -160,7 +161,7 @@ func (th covectorDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th covectorDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], x Typed[Type0], ξ Typed[Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]]) Fact {
+func (th covectorDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], x ext.Typed[Type0], ξ ext.Typed[ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]]) Fact {
 	return th.Inst[Type0]().At(M, x, ξ)
 }
 
@@ -180,7 +181,7 @@ func (th fromChartDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fromChartDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], x Typed[Type0], u Typed[Fun[Nat, Real]], d Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], i Typed[Nat]) Fact {
+func (th fromChartDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], c ext.Typed[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]], x ext.Typed[Type0], u ext.Typed[ext.Fun[Nat, Real]], d ext.Typed[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]], i ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, c, x, u, d, i)
 }
 
@@ -200,7 +201,7 @@ func (th metricFlatDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th metricFlatDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], g Typed[Fun[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun3[Fun[Nat, Real], Nat, Nat, Real]]], p Typed[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]]]) Fact {
+func (th metricFlatDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], g ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun3[ext.Fun[Nat, Real], Nat, Nat, Real]]], p ext.Typed[ext.Prod[Type0, ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]]]) Fact {
 	return th.Inst[Type0]().At(M, g, p)
 }
 
@@ -216,7 +217,7 @@ func (th metricIdentificationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th metricIdentificationThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], g Typed[Fun[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun3[Fun[Nat, Real], Nat, Nat, Real]]]) Fact {
+func (th metricIdentificationThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], g ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun3[ext.Fun[Nat, Real], Nat, Nat, Real]]]) Fact {
 	return th.Inst[Type0]().At(M, g)
 }
 
@@ -240,7 +241,7 @@ func (th projectionSmoothThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th projectionSmoothThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]]) Fact {
+func (th projectionSmoothThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(M)
 }
 
@@ -266,7 +267,7 @@ func (th scaleDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th scaleDefThm) At[Type0 TypePhantom](t Typed[Real], p Typed[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]]]) Fact {
+func (th scaleDefThm) At[Type0 TypePhantom](t ext.Typed[Real], p ext.Typed[ext.Prod[Type0, ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]]]) Fact {
 	return th.Inst[Type0]().At(t, p)
 }
 
@@ -284,6 +285,6 @@ func (th chartDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chartDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]) Fact {
+func (th chartDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], c ext.Typed[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]]) Fact {
 	return th.Inst[Type0]().At(M, c)
 }

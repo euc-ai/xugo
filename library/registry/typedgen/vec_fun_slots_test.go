@@ -116,22 +116,22 @@ func TestRender_VecFunSlots(t *testing.T) {
 	}
 	for _, want := range []string{
 		// The definition's own cite: both dimensions off the map.
-		"func (th carriesDefThm) At[Type0 TypePhantom, DimN, DimM DimPhantom](f *VecFun[Type0, DimN, DimM]) Fact {\n" +
+		"func (th carriesDefThm) At[Type0 TypePhantom, DimN, DimM DimPhantom](f *dimtypes.VecFun[Type0, DimN, DimM]) Fact {\n" +
 			"\treturn th.Inst[Type0]().At(proof.SameDimension(f.Source()), proof.SameDimension(f.Target()), f)\n}\n",
 		// A map and a vector at its source: one dimension, two anchors.
-		"func (th imageThm) At[Type0 TypePhantom, DimN, DimM DimPhantom](f *VecFun[Type0, DimN, DimM], u *Inhabited[Type0, DimN]) proof.PremiseGroup {\n" +
+		"func (th imageThm) At[Type0 TypePhantom, DimN, DimM DimPhantom](f *dimtypes.VecFun[Type0, DimN, DimM], u *proof.Inhabited[Type0, DimN]) proof.PremiseGroup {\n" +
 			"\treturn GroupPremises(u, th.Inst[Type0]().At(proof.SameDimension(f.Source(), u.Dim()), proof.SameDimension(f.Target()), f, u))\n}\n",
 		// Two maps through a middle dimension: the first's target is
 		// the second's source.
-		"func (th chainThm) At[Type0 TypePhantom, DimN, DimM, DimK DimPhantom](f *VecFun[Type0, DimN, DimM], g *VecFun[Type0, DimM, DimK]) Fact {\n" +
+		"func (th chainThm) At[Type0 TypePhantom, DimN, DimM, DimK DimPhantom](f *dimtypes.VecFun[Type0, DimN, DimM], g *dimtypes.VecFun[Type0, DimM, DimK]) Fact {\n" +
 			"\treturn th.Inst[Type0]().At(proof.SameDimension(f.Source()), proof.SameDimension(f.Target(), g.Source()), proof.SameDimension(g.Target()), f, g)\n}\n",
 		// A space into itself: one phantom twice, one binder, four anchors.
-		"func (th swapThm) At[Type0 TypePhantom, DimN DimPhantom](L, K *VecFun[Type0, DimN, DimN]) Fact {\n" +
+		"func (th swapThm) At[Type0 TypePhantom, DimN DimPhantom](L, K *dimtypes.VecFun[Type0, DimN, DimN]) Fact {\n" +
 			"\treturn th.Inst[Type0]().At(proof.SameDimension(L.Source(), L.Target(), K.Source(), K.Target()), L, K)\n}\n",
 		// Nothing is elided the statement does not determine.
-		"func (th twoTargetsThm) At[Type0 TypePhantom](n, m, k Typed[Nat], f Typed[Fun2[Fun[Nat, Type0], Nat, Type0]]) Fact {\n" +
+		"func (th twoTargetsThm) At[Type0 TypePhantom](n, m, k ext.Typed[Nat], f ext.Typed[ext.Fun2[ext.Fun[Nat, Type0], Nat, Type0]]) Fact {\n" +
 			"\treturn th.Inst[Type0]().At(n, m, k, f)\n}\n",
-		"func (th noBinderThm) At[Type0 TypePhantom](n, m Typed[Nat], f Typed[Fun2[Fun[Nat, Type0], Nat, Type0]]) Fact {\n" +
+		"func (th noBinderThm) At[Type0 TypePhantom](n, m ext.Typed[Nat], f ext.Typed[ext.Fun2[ext.Fun[Nat, Type0], Nat, Type0]]) Fact {\n" +
 			"\treturn th.Inst[Type0]().At(n, m, f)\n}\n",
 	} {
 		if !strings.Contains(src, want) {
@@ -267,17 +267,17 @@ func TestRender_ReadingKeepsADimensionOnlyAComponentAnchors(t *testing.T) {
 		t.Fatalf("Render: %v", err)
 	}
 	for _, want := range []string{
-		"func (th heldAtThm) At[Type0 TypePhantom, DimN DimPhantom](u *Vec[Type0, DimN]) Fact {\n" +
+		"func (th heldAtThm) At[Type0 TypePhantom, DimN DimPhantom](u *dimtypes.Vec[Type0, DimN]) Fact {\n" +
 			"\treturn th.Inst[Type0]().At(u, proof.SameDimension(u.Dim()))\n}\n",
-		"func (th heldAtReading) At(n Typed[Nat]) Fact {\n" +
+		"func (th heldAtReading) At(n ext.Typed[Nat]) Fact {\n" +
 			"\treturn th.fact.At(n)\n}\n",
-		"func (th keptBetweenThm) At[Type0 TypePhantom, DimN, DimM DimPhantom](f *VecFun[Type0, DimN, DimM]) Fact {\n" +
+		"func (th keptBetweenThm) At[Type0 TypePhantom, DimN, DimM DimPhantom](f *dimtypes.VecFun[Type0, DimN, DimM]) Fact {\n" +
 			"\treturn th.Inst[Type0]().At(f, proof.SameDimension(f.Source()), proof.SameDimension(f.Target()))\n}\n",
-		"func (th keptBetweenReading) At(n, m Typed[Nat]) Fact {\n" +
+		"func (th keptBetweenReading) At(n, m ext.Typed[Nat]) Fact {\n" +
 			"\treturn th.fact.At(n, m)\n}\n",
 		// n is anchored by the vector the reading keeps, m by the map it
 		// dropped alone.
-		"func (th keptImageReading) At[Type0 TypePhantom, DimN DimPhantom](m Typed[Nat], u *Inhabited[Type0, DimN]) proof.PremiseGroup {\n" +
+		"func (th keptImageReading) At[Type0 TypePhantom, DimN DimPhantom](m ext.Typed[Nat], u *proof.Inhabited[Type0, DimN]) proof.PremiseGroup {\n" +
 			"\treturn WithMembers(th.fact.At(proof.SameDimension(u.Dim()), m, u), u)\n}\n",
 	} {
 		if !strings.Contains(src, want) {

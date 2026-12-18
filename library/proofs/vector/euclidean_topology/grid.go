@@ -330,7 +330,6 @@ var TubeGridCover = tubeGridCoverThm{family.Add(registry.ProofEntry{
 		C, image := a.LetAs[Set[point]]("C", "image(G, D)")
 		levels := a.TermAs[Nat]("p + 1")
 		count := a.TermAs[Nat]("(p + 1) ^ n")
-		indexSet := a.TermAs[Set[Nat]]("{k:num | k < (p + 1) ^ n}")
 		finiteD := a.Have(
 			"the index set is finite",
 			"finite(D)",
@@ -342,7 +341,7 @@ var TubeGridCover = tubeGridCoverThm{family.Add(registry.ProofEntry{
 		cardD := a.Have(
 			"the index set has the grid size",
 			"card(D) = (p + 1) ^ n",
-			By(domain, num_segment.HasSizeBelowStrict.At(count), cardinality.HasSizeDef.At(indexSet, count)))
+			By(domain, num_segment.CardBelowStrict.At(count)))
 		cardC := a.Have(
 			"the image has at most as many points as the grid has indices",
 			"card(C) ≤ (p + 1) ^ n",

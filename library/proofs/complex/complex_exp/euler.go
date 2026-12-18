@@ -1,6 +1,6 @@
 // euler.go — Euler's formula: the exponential series at i·z, split by
 // the parity of its index, is the cosine series plus i times the sine
-// series; on the real line, and at π.
+// series; on the real line, at π, and at 2π times an integer, where it is 1.
 
 package complex_exp
 
@@ -248,4 +248,30 @@ var EulerIdentity = eulerIdentityThm{family.Add(registry.ProofEntry{
 					Fwd(complex_field.ComplexIDef)),
 				ByArith())
 		}),
+})}
+
+// IntegerPhase — e^{2πiq} = 1 at an integer q: by Euler's formula it is
+// cos 2πq + i sin 2πq, and the cosine is 1 and the sine 0 exactly where
+// 2πq/(2π) = q is an integer.
+var IntegerPhase = integerPhaseThm{family.Add(registry.ProofEntry{
+	Name: "IntegerPhase",
+	Key:  "prop_520c10839a9aa5c2",
+	Build: family.Theorem(Statement{
+		Binders: "∀q:real.",
+		Hypotheses: []string{
+			"integer(q)",
+		},
+		Conclusion: "exp(complex_i * complex_of_real(&2 * π * q)) = complex_of_real(&1)",
+	}, func(a *Argument, q *Expr[Real], integral Fact) {
+		angle := a.TermAs[Real]("&2 * π * q")
+		a.Show(
+			"cos 2πq = 1 and sin 2πq = 0",
+			ByArith(
+				a.Have(
+					"2πq is 2π times an integer",
+					"integer(&2 * π * q / (&2 * π))",
+					ByArith(integral, real_trigonometry.PiBounds)),
+				EulerOfReal.At(angle),
+				real_trigonometry.CosOneSinZeroIff.At(angle)))
+	}),
 })}

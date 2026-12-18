@@ -7,6 +7,7 @@
 package zariski_cotangent
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -40,7 +41,7 @@ func (th cotangentLineThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th cotangentLineThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], m Typed[Set[Type0]]) Fact {
+func (th cotangentLineThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], m ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(R, m)
 }
 
@@ -55,7 +56,7 @@ func (th cotangentLineThm) Read[S interface {
 	return cotangentLineReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th cotangentLineReading[Car0]) At[Type0 TypePhantom](m Typed[Set[Type0]]) Fact {
+func (th cotangentLineReading[Car0]) At[Type0 TypePhantom](m ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(m)
 }
 
@@ -71,7 +72,7 @@ func (th jacobianCotangentBoundThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th jacobianCotangentBoundThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k Typed[Set[Type0]], n Typed[Nat], t Typed[Fun[Nat, Type0]], m Typed[Set[Type0]], φ Typed[Fun[Type0, Type0]]) Fact {
+func (th jacobianCotangentBoundThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], n ext.Typed[Nat], t ext.Typed[ext.Fun[Nat, Type0]], m ext.Typed[ext.Set[Type0]], φ ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.Inst[Type0]().At(M, k, n, t, m, φ)
 }
 
@@ -86,7 +87,7 @@ func (th jacobianCotangentBoundThm) Read[S interface {
 	return jacobianCotangentBoundReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th jacobianCotangentBoundReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], n Typed[Nat], t Typed[Fun[Nat, Type0]], m Typed[Set[Type0]], φ Typed[Fun[Type0, Type0]]) Fact {
+func (th jacobianCotangentBoundReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], n ext.Typed[Nat], t ext.Typed[ext.Fun[Nat, Type0]], m ext.Typed[ext.Set[Type0]], φ ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.fact.At(k, n, t, m, φ)
 }
 
@@ -102,7 +103,7 @@ func (th pairDependentModuloRelationsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pairDependentModuloRelationsThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], S, I Typed[Set[Type0]], φ Typed[Fun[Type0, Type0]], n Typed[Nat], e, p, q Typed[Fun[Nat, Type0]], W Typed[Set[Fun[Nat, Type0]]]) Fact {
+func (th pairDependentModuloRelationsThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], S, I ext.Typed[ext.Set[Type0]], φ ext.Typed[ext.Fun[Type0, Type0]], n ext.Typed[Nat], e, p, q ext.Typed[ext.Fun[Nat, Type0]], W ext.Typed[ext.Set[ext.Fun[Nat, Type0]]]) Fact {
 	return th.Inst[Type0]().At(M, S, I, φ, n, e, p, q, W)
 }
 
@@ -117,6 +118,6 @@ func (th pairDependentModuloRelationsThm) Read[S interface {
 	return pairDependentModuloRelationsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th pairDependentModuloRelationsReading[Car0]) At[Type0 TypePhantom](S, I Typed[Set[Type0]], φ Typed[Fun[Type0, Type0]], n Typed[Nat], e, p, q Typed[Fun[Nat, Type0]], W Typed[Set[Fun[Nat, Type0]]]) Fact {
+func (th pairDependentModuloRelationsReading[Car0]) At[Type0 TypePhantom](S, I ext.Typed[ext.Set[Type0]], φ ext.Typed[ext.Fun[Type0, Type0]], n ext.Typed[Nat], e, p, q ext.Typed[ext.Fun[Nat, Type0]], W ext.Typed[ext.Set[ext.Fun[Nat, Type0]]]) Fact {
 	return th.fact.At(S, I, φ, n, e, p, q, W)
 }

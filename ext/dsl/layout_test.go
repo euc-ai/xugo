@@ -90,3 +90,136 @@ func TestWrittenOffsetsFollowTheDefinition(t *testing.T) {
 		t.Errorf("%d tokens begin inside a word — the texts hardly test the pass over a word", inWord)
 	}
 }
+
+// TestLayoutTokensReadABarWhereItStands holds the kind LayoutTokens gives
+// each `|` of a text to the parser's reading of it: a bar is LayoutOpen
+// exactly where the parser reads an absolute value from it, each such
+// bar has its LayoutClose, and the bars left are the separators of the
+// set-builders, as bars spells them in the text's order (o opens, c
+// closes, s separates). The texts put a bar after every kind of token
+// an expression can begin after and an operand can end in.
+func TestLayoutTokensReadABarWhereItStands(t *testing.T) {
+	cases := []struct{ text, bars string }{
+		{"|x| < e", "oc"},
+		{"∀x:real. |x| ≥ &0", "oc"},
+		{"|-x| = |x|", "ococ"},
+		{"||x| - |y|| ≤ |x - y|", "oococcoc"},
+		{"|f(|x|)| * |y| ≤ c", "ooccoc"},
+		{"{x:real | x < e}", "s"},
+		{"{x:real | |x| < e}", "soc"},
+		{"{i:num | i < n ∧ |f(i)| < e}", "soc"},
+		{"{i:num | |f(i)| < e ∧ i < n}", "soc"},
+		{"{f(x) | x:real | x < e}", "ss"},
+		{"{f(x) | x:real, y:real | |x| < |y| ∧ |f(x)| ≤ e}", "ssocococ"},
+		{"{|x| | x:real | x < e}", "ocss"},
+		{"{|x|:real | x:real | |x| < e}", "ocssoc"},
+		{"{S.zero | x:real | |x| < e}", "ssoc"},
+		{"{|a|, |b|}", "ococ"},
+		{"f(|x|, {y:real | |y| < |x|})", "ocsococ"},
+		{"{x:real | p(x)} ∪ {y:real | |y| > e}", "ssoc"},
+		{"{x:real | x ∈ {y:real | |y| < e} ∧ |x| < e}", "ssococ"},
+		{"|{x:num | x < n}| = n", "osc"},
+		{"x ≡ y (mod |m|)", "oc"},
+		{"{x:num | x ≡ y (mod |m|)}", "soc"},
+		{"Σ_{i<n} |a(i)| ≤ c", "oc"},
+		{"|Σ_{i<n} |a(i)| - s| < e", "oocc"},
+		{"{n:num | Σ_{i<n} |a(i)| < e}", "soc"},
+		{"{n:num | Σ_{i∈{j:num | j < n}} |a(i)| < e}", "ssoc"},
+		{"{u:V | ‖|a| • u‖ < e}", "soc"},
+		{"|‖u‖ - ‖v‖| ≤ ‖u - v‖", "oc"},
+		{"{u:V | ‖u‖ * |a| < e}", "soc"},
+		{"x:real ⊢ |x| ≥ &0", "oc"},
+	}
+	for _, c := range cases {
+		if norm, _ := NormalizeTextSymbols(c.text); norm != c.text {
+			t.Errorf("%q is not its own normal form %q, and its offsets are not the parser's", c.text, norm)
+			continue
+		}
+		prop, err := parseStmtAST(c.text)
+		if err != nil {
+			t.Errorf("%q: %v", c.text, err)
+			continue
+		}
+		var notations []int
+		walkAST(prop.body, func(n astNode) {
+			if outfix, isOutfix := n.(*astOutfix); isOutfix && outfix.open == "|" {
+				notations = append(notations, outfix.pos)
+			}
+		})
+		slices.Sort(notations)
+		toks, err := LayoutTokens(c.text)
+		if err != nil {
+			t.Errorf("%q: %v", c.text, err)
+			continue
+		}
+		var opened []int
+		bars, open := "", 0
+		for _, tok := range toks {
+			spelled := c.text[tok.Start:tok.End]
+			if spelled == "‖" && tok.Kind != LayoutAtom {
+				t.Errorf("%q: the ‖ at %d is of kind %d, no atom", c.text, tok.Start, tok.Kind)
+			}
+			if spelled != "|" {
+				continue
+			}
+			switch tok.Kind {
+			case LayoutOpen:
+				bars += "o"
+				opened = append(opened, tok.Start)
+				open++
+			case LayoutClose:
+				bars += "c"
+				open--
+			case LayoutPipe:
+				bars += "s"
+			default:
+				bars += "?"
+			}
+			if open < 0 {
+				t.Errorf("%q: the bar at %d closes no absolute value", c.text, tok.Start)
+			}
+		}
+		if bars != c.bars {
+			t.Errorf("%q: the bars are read %s, want %s", c.text, bars, c.bars)
+		}
+		if open != 0 {
+			t.Errorf("%q: %d absolute values are left open", c.text, open)
+		}
+		if !slices.Equal(opened, notations) {
+			t.Errorf("%q: bars open at %v, and the parser reads an absolute value at %v", c.text, opened, notations)
+		}
+	}
+}
+
+// A `-` is the binary minus after an operand, the closing bar of an
+// absolute value among them, and the prefix one where an expression
+// begins: after an opening bar, a set-builder's separator, and the
+// index of a big operator, whose body follows it.
+func TestLayoutTokensReadAMinusWhereItStands(t *testing.T) {
+	cases := []struct {
+		text   string
+		binary []bool // of each `-` in the text's order
+	}{
+		{"|x| - y", []bool{true}},
+		{"|-x| - -y", []bool{false, true, false}},
+		{"{x:real | -x < e}", []bool{false}},
+		{"Σ_{i<n} -a(i) - b", []bool{false, true}},
+		{"f(x) - (-y)", []bool{true, false}},
+	}
+	for _, c := range cases {
+		toks, err := LayoutTokens(c.text)
+		if err != nil {
+			t.Errorf("%q: %v", c.text, err)
+			continue
+		}
+		var binary []bool
+		for _, tok := range toks {
+			if c.text[tok.Start:tok.End] == "-" {
+				binary = append(binary, tok.Kind == LayoutInfix)
+			}
+		}
+		if !slices.Equal(binary, c.binary) {
+			t.Errorf("%q: the minus signs are binary at %v, want %v", c.text, binary, c.binary)
+		}
+	}
+}

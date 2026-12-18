@@ -8,6 +8,7 @@ package graphical_markov
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/causal/structural_model"
@@ -48,7 +49,7 @@ func (th regimeStructuralFamilyThm) Inst(bindA, bindB, bindI TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindI)
 }
 
-func (th regimeStructuralFamilyThm) At[Type0, Type1, Type2 TypePhantom](M Typed[ScmModel[Type0, Type1, Type2]], Z Typed[Set[Type2]], z Typed[Fun[Type2, Type1]], G, N Typed[Fun2[Option[Type2], Set[Prod[Type0, Bool]], Bool]]) Fact {
+func (th regimeStructuralFamilyThm) At[Type0, Type1, Type2 TypePhantom](M ext.Typed[ScmModel[Type0, Type1, Type2]], Z ext.Typed[ext.Set[Type2]], z ext.Typed[ext.Fun[Type2, Type1]], G, N ext.Typed[ext.Fun2[Option[Type2], ext.Set[ext.Prod[Type0, Bool]], Bool]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindI[Type2]()).At(M, Z, z, G, N)
 }
 
@@ -60,7 +61,7 @@ func (th regimeStructuralFamilyThm) Read(instance any) regimeStructuralFamilyRea
 	return regimeStructuralFamilyReading{fact: Read(th.entry, instance)}
 }
 
-func (th regimeStructuralFamilyReading) At[Type0, Type1, Type2 TypePhantom](Z Typed[Set[Type2]], z Typed[Fun[Type2, Type1]], G, N Typed[Fun2[Option[Type2], Set[Prod[Type0, Bool]], Bool]]) Fact {
+func (th regimeStructuralFamilyReading) At[Type0, Type1, Type2 TypePhantom](Z ext.Typed[ext.Set[Type2]], z ext.Typed[ext.Fun[Type2, Type1]], G, N ext.Typed[ext.Fun2[Option[Type2], ext.Set[ext.Prod[Type0, Bool]], Bool]]) Fact {
 	return th.fact.At(Z, z, G, N)
 }
 
@@ -76,7 +77,7 @@ func (th sCMGlobalMarkovThm) Inst(bindA, bindB, bindI TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindI)
 }
 
-func (th sCMGlobalMarkovThm) At[Type0, Type1, Type2 TypePhantom](M Typed[ScmModel[Type0, Type1, Type2]], X, Y, Z Typed[Set[Type2]]) Fact {
+func (th sCMGlobalMarkovThm) At[Type0, Type1, Type2 TypePhantom](M ext.Typed[ScmModel[Type0, Type1, Type2]], X, Y, Z ext.Typed[ext.Set[Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindI[Type2]()).At(M, X, Y, Z)
 }
 
@@ -88,7 +89,7 @@ func (th sCMGlobalMarkovThm) Read(instance any) sCMGlobalMarkovReading {
 	return sCMGlobalMarkovReading{fact: Read(th.entry, instance)}
 }
 
-func (th sCMGlobalMarkovReading) At[Type2 TypePhantom](X, Y, Z Typed[Set[Type2]]) Fact {
+func (th sCMGlobalMarkovReading) At[Type2 TypePhantom](X, Y, Z ext.Typed[ext.Set[Type2]]) Fact {
 	return th.fact.At(X, Y, Z)
 }
 
@@ -104,7 +105,7 @@ func (th sCMStructuralFamilyThm) Inst(bindA, bindB, bindI TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindI)
 }
 
-func (th sCMStructuralFamilyThm) At[Type0, Type1, Type2 TypePhantom](M Typed[ScmModel[Type0, Type1, Type2]]) Fact {
+func (th sCMStructuralFamilyThm) At[Type0, Type1, Type2 TypePhantom](M ext.Typed[ScmModel[Type0, Type1, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindI[Type2]()).At(M)
 }
 
@@ -128,7 +129,7 @@ func (th sigmaFamilySemigraphoidThm) Inst(bindA, bindI TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindI)
 }
 
-func (th sigmaFamilySemigraphoidThm) At[Type0, Type1 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], V Typed[Set[Type1]], G Typed[Fun2[Type1, Set[Type0], Bool]]) Fact {
+func (th sigmaFamilySemigraphoidThm) At[Type0, Type1 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], V ext.Typed[ext.Set[Type1]], G ext.Typed[ext.Fun2[Type1, ext.Set[Type0], Bool]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindI[Type1]()).At(Ω, S, μ, V, G)
 }
 
@@ -140,7 +141,7 @@ func (th sigmaFamilySemigraphoidThm) Read(instance any) sigmaFamilySemigraphoidR
 	return sigmaFamilySemigraphoidReading{fact: Read(th.entry, instance)}
 }
 
-func (th sigmaFamilySemigraphoidReading) At[Type0, Type1 TypePhantom](V Typed[Set[Type1]], G Typed[Fun2[Type1, Set[Type0], Bool]]) Fact {
+func (th sigmaFamilySemigraphoidReading) At[Type0, Type1 TypePhantom](V ext.Typed[ext.Set[Type1]], G ext.Typed[ext.Fun2[Type1, ext.Set[Type0], Bool]]) Fact {
 	return th.fact.At(V, G)
 }
 
@@ -156,7 +157,7 @@ func (th structuralFamilyGlobalMarkovThm) Inst(bindA, bindI TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindI)
 }
 
-func (th structuralFamilyGlobalMarkovThm) At[Type0, Type1 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], V Typed[Set[Type1]], E Typed[Fun2[Type1, Type1, Bool]], G, N Typed[Fun2[Type1, Set[Type0], Bool]], X, Y, Z Typed[Set[Type1]]) Fact {
+func (th structuralFamilyGlobalMarkovThm) At[Type0, Type1 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], V ext.Typed[ext.Set[Type1]], E ext.Typed[ext.Fun2[Type1, Type1, Bool]], G, N ext.Typed[ext.Fun2[Type1, ext.Set[Type0], Bool]], X, Y, Z ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindI[Type1]()).At(Ω, S, μ, V, E, G, N, X, Y, Z)
 }
 
@@ -168,7 +169,7 @@ func (th structuralFamilyGlobalMarkovThm) Read(instance any) structuralFamilyGlo
 	return structuralFamilyGlobalMarkovReading{fact: Read(th.entry, instance)}
 }
 
-func (th structuralFamilyGlobalMarkovReading) At[Type1 TypePhantom](X, Y, Z Typed[Set[Type1]]) Fact {
+func (th structuralFamilyGlobalMarkovReading) At[Type1 TypePhantom](X, Y, Z ext.Typed[ext.Set[Type1]]) Fact {
 	return th.fact.At(X, Y, Z)
 }
 
@@ -184,7 +185,7 @@ func (th structuralFamilyLocalMarkovThm) Inst(bindA, bindI TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindI)
 }
 
-func (th structuralFamilyLocalMarkovThm) At[Type0, Type1 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], V Typed[Set[Type1]], E Typed[Fun2[Type1, Type1, Bool]], G, N Typed[Fun2[Type1, Set[Type0], Bool]], i Typed[Type1]) Fact {
+func (th structuralFamilyLocalMarkovThm) At[Type0, Type1 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], V ext.Typed[ext.Set[Type1]], E ext.Typed[ext.Fun2[Type1, Type1, Bool]], G, N ext.Typed[ext.Fun2[Type1, ext.Set[Type0], Bool]], i ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindI[Type1]()).At(Ω, S, μ, V, E, G, N, i)
 }
 
@@ -196,7 +197,7 @@ func (th structuralFamilyLocalMarkovThm) Read(instance any) structuralFamilyLoca
 	return structuralFamilyLocalMarkovReading{fact: Read(th.entry, instance)}
 }
 
-func (th structuralFamilyLocalMarkovReading) At[Type1 TypePhantom](i *Member[Type1, on.Any]) proof.PremiseGroup {
+func (th structuralFamilyLocalMarkovReading) At[Type1 TypePhantom](i *proof.Member[Type1, on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(i), i)
 }
 
@@ -216,6 +217,6 @@ func (th structuralSigmaFamilyDefThm) Inst(bindA, bindI TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindI)
 }
 
-func (th structuralSigmaFamilyDefThm) At[Type0, Type1 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], V Typed[Set[Type1]], E Typed[Fun2[Type1, Type1, Bool]], G, N Typed[Fun2[Type1, Set[Type0], Bool]]) Fact {
+func (th structuralSigmaFamilyDefThm) At[Type0, Type1 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], V ext.Typed[ext.Set[Type1]], E ext.Typed[ext.Fun2[Type1, Type1, Bool]], G, N ext.Typed[ext.Fun2[Type1, ext.Set[Type0], Bool]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindI[Type1]()).At(Ω, S, μ, V, E, G, N)
 }

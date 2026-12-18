@@ -265,6 +265,57 @@ var IntersClosed = intersClosedThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// ClosedWhereAll — where every test of a family holds is closed when each test
+// cuts out a closed set: it is the intersection of the sets the tests cut out
+// and the whole space, a family of closed sets that is never empty, even when
+// there are no tests.
+var ClosedWhereAll = closedWhereAllThm{family.Add(registry.ProofEntry{
+	Name: "ClosedWhereAll",
+	Key:  "prop_7b568c034eadf266",
+	Build: family.Theorem(Statement{
+		Binders: "∀T:set(set(A)). ∀S:set(B). ∀P:(B → A → bool).",
+		Hypotheses: []string{
+			"is_topology(T)",
+			"∀i:B. i ∈ S ⇒ closed_in({v:A | v ∈ ⋃T ∧ P(i, v)})",
+		},
+		Conclusion: "closed_in({v:A | v ∈ ⋃T ∧ (∀i:B. i ∈ S ⇒ P(i, v))})",
+	}, func(
+		a *Argument,
+		T *Expr[Set[Set[A]]],
+		S *Expr[Set[B]],
+		P *Arrow2[B, A, Bool],
+		topology IsTopologyFact[on.T],
+		closedTest Fact,
+	) {
+		tests := a.TermAs[Fun[B, Set[A]]]("λi:B. {v:A | v ∈ ⋃T ∧ P(i, v)}")
+		testSets := a.TermAs[Set[Set[A]]]("image(λi:B. {v:A | v ∈ ⋃T ∧ P(i, v)}, S)")
+		space := a.TermAs[Set[A]]("⋃T")
+		closedSet := a.TermAs[Fun[Set[A], Bool]]("λD:set(A). closed_in(T, D)")
+		closedFamily := a.Have(
+			"the whole space and the sets the tests cut out are closed",
+			"∀D:set(A). D ∈ insert(⋃T, image(λi:B. {v:A | v ∈ ⋃T ∧ P(i, v)}, S)) ⇒ closed_in(T, D)",
+			By(
+				closedTest,
+				SpaceClosed.Read(topology),
+				set_basic.ForallInInsert.At(closedSet, space, testSets),
+				set_image.ForallInImage.At(tests, S, closedSet)))
+		meet := a.Have(
+			"their intersection is the set of points of the space passing every test",
+			"⋂insert(⋃T, image(λi:B. {v:A | v ∈ ⋃T ∧ P(i, v)}, S)) = {v:A | v ∈ ⋃T ∧ (∀i:B. i ∈ S ⇒ P(i, v))}",
+			Simp(Fwd(set_algebra.IntersInsert), Fwd(set_image.IntersImage)),
+			BySets())
+		a.Show(
+			"a nonempty family of closed sets has a closed intersection",
+			By(
+				meet,
+				closedFamily,
+				set_algebra.InsertNotEmpty.At(testSets, space),
+				At(
+					IntersClosed.Read(topology),
+					a.TermAs[Set[Set[A]]]("insert(⋃T, image(λi:B. {v:A | v ∈ ⋃T ∧ P(i, v)}, S))"))))
+	}),
+})}
+
 // DiffOpen — an open set with a closed set taken away is open. The open
 // set lies in the space, so taking c away from it is meeting it with the
 // complement of c in the space, which is open because c is closed; and

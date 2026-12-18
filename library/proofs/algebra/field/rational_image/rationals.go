@@ -1,6 +1,6 @@
-// rationals.go — the rational map into a field of characteristic zero: rationals as integer
-// fractions, the rational image as a subfield on which rational_value inverts the map, common
-// denominators of finitely many rational values, and integer weighted sums and their bounds.
+// rationals.go — the rational map into a field of characteristic zero: the rational image as
+// a subfield on which rational_value inverts the map, common denominators of finitely many
+// rational values, and integer weighted sums and their bounds.
 
 package rational_image
 
@@ -9,8 +9,10 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/characteristic_zero"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/iterate/nat/nat_sum"
@@ -25,106 +27,9 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
 	"github.com/euc-ai/xugo/library/registry"
 )
-
-// RationalIntegerFraction — a rational is a native integer divided by a
-// positive natural. A signed natural denominator supplies the magnitude, and
-// its sign moves into the numerator.
-var RationalIntegerFraction = rationalIntegerFractionThm{family.Add(registry.ProofEntry{
-	Name: "RationalIntegerFraction",
-	Key:  "prop_b2620f22e2cf07c",
-	Build: family.Theorem(Statement{
-		Binders: "∀r:real.",
-		Hypotheses: []string{
-			"rational(r)",
-		},
-		Conclusion: "∃a:int. ∃d:num. 0 < d ∧ r = real_of_int(a) / real_of_num(d)",
-	}, func(a *Argument, r *Expr[Real], _ Fact) {
-		m, n, fraction := a.Obtain2As[Real, Real](
-			"write the rational as a quotient of real integers",
-			"∃m n:real. integer(m) ∧ integer(n) ∧ n ≠ real_of_num(0) ∧ r = m / n",
-			Unfold(rational.RationalDef))
-		d, signed := a.ObtainAs[Nat](
-			"write the denominator as a signed natural",
-			"∃d:num. n = real_of_num(d) ∨ n = -real_of_num(d)",
-			By(fraction, real_int.IntegerIffPlusMinusNat.At(n)))
-		positive := a.Have(
-			"the nonzero denominator has positive magnitude",
-			"0 < d",
-			Derive(func(b *Argument) {
-				b.Cases(b.Term("d = 0"))
-				b.When(
-					"zero magnitude would make the denominator vanish",
-					func(c *Argument, zero Fact) {
-						c.Show(
-							"the zero magnitude is impossible",
-							ByArith(zero, fraction, signed))
-					})
-				b.Otherwise(
-					"a nonzero natural is positive",
-					func(c *Argument, nonzero Fact) {
-						c.Show(
-							"the magnitude is positive",
-							ByArith(nonzero))
-					})
-			}))
-		a.Show(
-			"choose the numerator according to the denominator's sign",
-			signed.SplitDisj(
-				LeftHolds(
-					"a positive denominator keeps the numerator",
-					Given(func(b *Argument, denominator Fact) {
-						b.Take(b.TermAs[Int]("int_of_real(m)"))
-						b.Take(d)
-						b.Show(
-							"the integer representative gives the required fraction",
-							By(Normalized, positive, denominator, fraction, At(real_int.IntOfRealMembership, m)))
-					})),
-				RightHolds(
-					"a negative denominator negates the numerator",
-					Given(func(b *Argument, denominator Fact) {
-						b.Take(b.TermAs[Int]("int_of_real(-m)"))
-						b.Take(d)
-						b.Show(
-							"the denominator magnitude is positive and the quotient is unchanged",
-							SplitConj(
-								Case(
-									"the magnitude stays positive",
-									By(positive)),
-								Case(
-									"transfer the denominator's minus sign into the numerator",
-									CalcEq(
-										Leg(
-											b.Term("m / n"),
-											"the original integer quotient",
-											By(fraction)),
-										Leg(
-											b.Term("-m / real_of_num(d)"),
-											"move the minus sign",
-											CalcEq(
-												Leg(
-													b.Term("m / (-real_of_num(d))"),
-													"substitute the signed denominator",
-													By(Normalized, denominator)),
-												FinalLeg(
-													"inverse and multiplication preserve the sign transfer",
-													Simp(
-														Fwd(real_field.RealDivDef),
-														Fwd(field.InvNeg.Read(real_field.Field)),
-														Fwd(real_ring.MulLeftNeg),
-														Fwd(real_ring.MulRightNeg)),
-													Basic()))),
-										FinalLeg(
-											"replace the negated integer by its native representative",
-											By(
-												Normalized,
-												fraction,
-												real_int.IntegerClosedUnderNeg.At(m),
-												At(real_int.IntOfRealMembership, b.TermAs[Real]("-m"))))))))
-					}))))
-	}),
-})}
 
 // RationalMapFraction — in characteristic zero the rational map sends an
 // integer fraction with a positive natural denominator to the corresponding
@@ -290,6 +195,42 @@ var RationalMapFraction = rationalMapFractionThm{family.Add(registry.ProofEntry{
 	}),
 })}
 
+// RationalMapIn — in a field of characteristic zero the image of a rational
+// lies in the field: written as an integer over a positive integer, it maps
+// to the image of the numerator times the inverse of the image of the
+// denominator, and the integer map and the inverse stay in the field.
+var RationalMapIn = rationalMapInThm{family.Add(registry.ProofEntry{
+	Name: "RationalMapIn",
+	Key:  "prop_7b7873d650b124b9",
+	Build: family.Theorem(Statement{
+		Binders: "∀L:field_on(A). ∀r:real.",
+		Hypotheses: []string{
+			"characteristic_zero(field_ring(L))",
+			"rational(r)",
+		},
+		Conclusion: "rational_map(L, r) ∈ L.carrier",
+	}, func(a *Argument, L field.FieldFact[on.L], r *Expr[Real], charZero, isRational Fact) {
+		l := a.TermAs[FieldOps[A]]("L")
+		integerIn := characteristic_zero.IntegerMapInCarrier.Read(field.RingOn.Read(L))
+		m, d, fraction := a.Obtain2As[Int, Nat](
+			"choose an integer fraction with positive denominator",
+			"∃m:int. ∃d:num. 0 < d ∧ r = real_of_int(m) / real_of_num(d)",
+			By(isRational, rational.RationalIntegerFraction.At(r)))
+		a.Show(
+			"integer multiplication and field inversion keep the value in the carrier",
+			By(
+				L,
+				charZero,
+				fraction,
+				At(RationalMapFraction, l, m, d),
+				integerIn.At(m),
+				integerIn.At(a.TermAs[Int]("d")),
+				field.InvIn.Read(L).AsFact().At(a.TermAs[A]("integer_map(field_ring(L), d)")),
+				comm_ring.MulIn.Read(field.RingOn.Read(L)).AsFact().At(a.TermAs[A]("integer_map(field_ring(L), m)"),
+					a.TermAs[A]("L.inv(integer_map(field_ring(L), d))"))))
+	}),
+})}
+
 // RationalEmbedding — in characteristic zero the rational map embeds the
 // rational numbers as a subfield, agreeing with the integer map. Common
 // denominators transfer arithmetic and injectivity from the integer map, and
@@ -343,30 +284,6 @@ var RationalEmbedding = rationalEmbeddingThm{family.Add(registry.ProofEntry{
 							characteristic_zero.IntegerMapHom.Read(field.RingOn.Read(L)),
 							field.InvOneOn.Read(L)))))
 		})
-		rationalIn := ctx.Lemma(Statement{
-			Binders:    "∀L:field_on(A).",
-			Hypotheses: []string{"characteristic_zero(field_ring(L))"},
-			Conclusion: "∀r:real. rational(r) ⇒ rational_map(L, r) ∈ L.carrier",
-		}, func(a *Argument, L field.FieldFact[on.L], characteristic Fact, r *Expr[Real], isRational Fact) {
-			l := a.TermAs[FieldOps[A]]("L")
-			integerIn := characteristic_zero.IntegerMapInCarrier.Read(field.RingOn.Read(L))
-			m, d, fraction := a.Obtain2As[Int, Nat](
-				"choose an integer fraction with positive denominator",
-				"∃m:int. ∃d:num. 0 < d ∧ r = real_of_int(m) / real_of_num(d)",
-				By(isRational, At(RationalIntegerFraction, r)))
-			a.Show(
-				"integer multiplication and field inversion keep the value in the carrier",
-				By(
-					L,
-					characteristic,
-					fraction,
-					At(RationalMapFraction, l, m, d),
-					integerIn.At(m),
-					integerIn.At(a.TermAs[Int]("d")),
-					field.InvIn.Read(L).AsFact().At(a.TermAs[A]("integer_map(field_ring(L), d)")),
-					comm_ring.MulIn.Read(field.RingOn.Read(L)).AsFact().At(a.TermAs[A]("integer_map(field_ring(L), m)"),
-						a.TermAs[A]("L.inv(integer_map(field_ring(L), d))"))))
-		})
 		pairFractions := ctx.Lemma(Statement{
 			Binders:    "∀r s:real.",
 			Hypotheses: []string{"rational(r)", "rational(s)"},
@@ -385,7 +302,7 @@ var RationalEmbedding = rationalEmbeddingThm{family.Add(registry.ProofEntry{
 			d, common := a.ObtainAs[Nat](
 				"clear the denominators of the two rational points",
 				"∃d:num. 0 < d ∧ (∀x:real. x ∈ {r, s} ⇒ ∃z:int. real_of_num(d) * x = real_of_int(z))",
-				By(finitePair, rationalPair, At(RationalCommonDenominator, a.TermAs[Set[Real]]("{r, s}"))))
+				By(finitePair, rationalPair, rational.RationalCommonDenominator.At(a.TermAs[Set[Real]]("{r, s}"))))
 			parts := a.Conjuncts(
 				common,
 				"the common denominator is positive",
@@ -651,7 +568,7 @@ var RationalEmbedding = rationalEmbeddingThm{family.Add(registry.ProofEntry{
 				}))
 			a.Show(
 				"the common-denominator fractions are equal",
-				By(Normalized, nativeEqual, fractions))
+				By(nativeEqual, fractions))
 		})
 		zeroOne := ctx.Lemma(Statement{
 			Binders:    "∀L:field_on(A).",
@@ -704,8 +621,8 @@ var RationalEmbedding = rationalEmbeddingThm{family.Add(registry.ProofEntry{
 					isRational,
 					negativeRational,
 					imageZero,
-					At(rationalIn, l, r),
-					At(rationalIn, l, a.TermAs[Real]("-r"))))
+					At(Read(RationalMapIn, L), r),
+					At(Read(RationalMapIn, L), a.TermAs[Real]("-r"))))
 		})
 		inv := ctx.Lemma(Statement{
 			Binders:    "∀L:field_on(A).",
@@ -756,8 +673,8 @@ var RationalEmbedding = rationalEmbeddingThm{family.Add(registry.ProofEntry{
 					isRational,
 					inverseRational,
 					imageOne,
-					At(rationalIn, l, r),
-					At(rationalIn, l, a.TermAs[Real]("real_inv(r)")),
+					At(Read(RationalMapIn, L), r),
+					At(Read(RationalMapIn, L), a.TermAs[Real]("real_inv(r)")),
 					field.InvRightUniqueOn.Read(L).AsFact().At(
 						a.TermAs[A]("rational_map(L, r)"), a.TermAs[A]("rational_map(L, real_inv(r))"))))
 		})
@@ -773,7 +690,7 @@ var RationalEmbedding = rationalEmbeddingThm{family.Add(registry.ProofEntry{
 				SplitConjAll(
 					Case(
 						"rational values lie in the ambient field",
-						BySets(L, characteristic, At(rationalIn, l))),
+						BySets(L, characteristic, Read(RationalMapIn, L))),
 					Case(
 						"zero is the image of the rational zero",
 						BySets(L, characteristic, At(zeroOne, l), rational.OfNumRational.At(a.TermAs[Nat]("0")))),
@@ -992,143 +909,6 @@ var RationalValueZeroOneNegOne = rationalValueZeroOneNegOneThm{family.Add(regist
 	}),
 })}
 
-// RationalCommonDenominator — a finite set of rationals has a common positive
-// denominator. On inserting a rational, multiply the previous common
-// denominator by its positive denominator and scale the integer numerators
-// accordingly.
-var RationalCommonDenominator = rationalCommonDenominatorThm{family.Add(registry.ProofEntry{
-	Name: "RationalCommonDenominator",
-	Key:  "prop_66d397e7c43327f9",
-	Build: family.Theorem(Statement{
-		Binders: "∀E:set(real).",
-		Hypotheses: []string{
-			"finite(E)",
-			"∀r:real. r ∈ E ⇒ rational(r)",
-		},
-		Conclusion: "∃d:num. 0 < d ∧ (∀r:real. r ∈ E ⇒ ∃z:int. real_of_num(d) * r = real_of_int(z))",
-	}, func(a *Argument) {
-		a.Show(
-			"finite induction carries a common denominator through insertion",
-			ByInduction(finite_set.FiniteInductFreshOn,
-				Case(
-					"one clears the empty set",
-					Derive(func(b *Argument) {
-						b.Take(b.TermAs[Nat]("1"))
-						b.Show(
-							"one is positive and there are no elements to clear",
-							SplitConj(
-								Case(
-									"one is positive",
-									ByArith()),
-								Case(
-									"the empty set has no elements",
-									By(set_basic.NotInEmpty))))
-					})),
-				Case(
-					"multiply the old denominator by the inserted point's denominator",
-					Derive(func(b *Argument) {
-						x := b.FixAs[Real]("x")
-						t := b.FixAs[Set[Real]]("t")
-						data := b.Assume()
-						parts := b.Conjuncts(
-							data,
-							"the old set has a common denominator",
-							"the point is new",
-							"the old set is finite",
-							"the inserted point is rational",
-							"the old points are rational")
-						d, old := b.UnpackAs[Nat](parts[0], "d")
-						numerator, e, fraction := b.Obtain2As[Int, Nat](
-							"choose a positive denominator for the new rational",
-							"∃a:int. ∃e:num. 0 < e ∧ x = real_of_int(a) / real_of_num(e)",
-							By(parts[3], At(RationalIntegerFraction, x)))
-						scaled := b.Have(
-							"clear the new rational's positive denominator",
-							"x * real_of_num(e) = real_of_int(a)",
-							By(
-								fraction,
-								real_order_ring.OfNumLessThan.At(b.TermAs[Nat]("0"), e),
-								real_order_field.EqDivMulLeft.At(
-									x, b.TermAs[Real]("real_of_int(a)"), b.TermAs[Real]("real_of_num(e)"))))
-						b.Take(b.TermAs[Nat]("d * e"))
-						b.Show(
-							"the product clears the enlarged set",
-							SplitConj(
-								Case(
-									"the product of the two positive denominators is positive",
-									Derive(func(c *Argument) {
-										oldParts := c.Conjuncts(
-											old,
-											"the old denominator is positive",
-											"the old multiples are integers")
-										newParts := c.Conjuncts(
-											fraction,
-											"the new denominator is positive",
-											"the fraction represents the new point")
-										c.Show(
-											"multiplication preserves positivity",
-											ByArith(oldParts[0], newParts[0], nat_order.LessThanMulCancel.At(d, c.TermAs[Nat]("0"), e)))
-									})),
-								Case(
-									"scale the integer witness for each element",
-									Derive(func(c *Argument) {
-										r := c.FixAs[Real]("r")
-										inInsert := c.Assume()
-										c.Cases(c.Term("r = x"))
-										c.When(
-											"the inserted point uses the old denominator as its scale",
-											func(f *Argument, equal Fact) {
-												f.Take(f.TermAs[Int]("&d * a"))
-												f.Show(
-													"the product denominator gives the scaled native numerator",
-													CalcEq(
-														Leg(
-															f.Term("real_of_num(d) * (x * real_of_num(e))"),
-															"substitute the inserted point and regroup",
-															Simp(Fwd(real_construction.OfNumMul)),
-															equal.Rw(),
-															ByArith()),
-														Leg(
-															f.Term("real_of_num(d) * real_of_int(a)"),
-															"use its cleared denominator",
-															By(Normalized, scaled)),
-														FinalLeg(
-															"read the product as a native integer",
-															By(Normalized, real_int.OfNumBridge.At(d), real_int.MulBridge.At(f.TermAs[Int]("d"), numerator)))))
-											})
-										c.Otherwise(
-											"an old point uses the new denominator as its scale",
-											func(f *Argument, different Fact) {
-												inOld := f.Have(
-													"a point distinct from the inserted point lies in the old set",
-													"r ∈ t",
-													By(different, inInsert, set_basic.InInsert.At(t, x, r)))
-												z, oldInteger := f.ObtainAs[Int](
-													"take the previous integer witness",
-													"∃z:int. real_of_num(d) * r = real_of_int(z)",
-													By(inOld, old))
-												f.Take(f.TermAs[Int]("&e * z"))
-												f.Show(
-													"scaling the old integer witness clears the larger denominator",
-													CalcEq(
-														Leg(
-															f.Term("real_of_num(e) * (real_of_num(d) * r)"),
-															"regroup the product denominator",
-															Simp(Fwd(real_construction.OfNumMul)),
-															ByArith()),
-														Leg(
-															f.Term("real_of_num(e) * real_of_int(z)"),
-															"use the previous integer witness",
-															By(Normalized, oldInteger)),
-														FinalLeg(
-															"read the scaled witness as a native integer",
-															By(Normalized, real_int.OfNumBridge.At(e), real_int.MulBridge.At(f.TermAs[Int]("e"), z)))))
-											})
-									}))))
-					}))))
-	}),
-})}
-
 // FiniteRationalDenominator — a finite set of rational elements has one
 // positive integer denominator putting every scaled element in the integer
 // image: clear its rational values and transport multiplication through the
@@ -1196,7 +976,7 @@ var FiniteRationalDenominator = finiteRationalDenominatorThm{family.Add(registry
 		d, clears := a.ObtainAs[Nat](
 			"choose a common positive denominator for those rational values",
 			"∃d:num. 0 < d ∧ (∀r:real. r ∈ V ⇒ ∃z:int. real_of_num(d) * r = real_of_int(z))",
-			By(finiteV, rationalV, At(RationalCommonDenominator, V)))
+			By(finiteV, rationalV, rational.RationalCommonDenominator.At(V)))
 		defD := a.Let("D", a.TermAs[A]("integer_map(field_ring(L), d)"))
 		rationalD := a.Have(
 			"the natural denominator is rational",
@@ -1282,17 +1062,13 @@ var IntegerWeightedSumBound = integerWeightedSumBoundThm{family.Add(registry.Pro
 	}, func(
 		a *Argument,
 		L field.FieldFact[on.L],
+		charZero Fact,
 		s *Expr[Set[Nat]],
+		finiteS Fact,
 		c, d *Arrow[Nat, Int],
 		H *Expr[Nat],
-		h Fact,
+		coefficientsBounded Fact,
 	) {
-		parts := a.Conjuncts(
-			h,
-			"L has characteristic zero",
-			"the index set is finite",
-			"the coefficients are bounded by H")
-		charZero, finiteS, coefficientsBounded := parts[0], parts[1], parts[2]
 		integerMap := a.Have(
 			"integer maps preserve zero, addition and multiplication and land in L",
 			"integer_map(field_ring(L), 0) = L.zero ∧ "+
@@ -1393,11 +1169,7 @@ var IntegerWeightedSumBound = integerWeightedSumBoundThm{family.Add(registry.Pro
 						weightSum := b.Have(
 							"a fresh index adds its natural weight",
 							"nat_sum(insert(x, t), w) = w(x) + nat_sum(t, w)",
-							By(
-								Normalized,
-								finiteT,
-								fresh,
-								nat_sum.Clauses.Inst(TypeBinder.BindA[Nat](), TypeBinder.BindC[Nat]())))
+							By(finiteT, fresh, nat_sum.Clauses.Inst(TypeBinder.BindA[Nat](), TypeBinder.BindC[Nat]())))
 						fieldSum := b.Have(
 							"a fresh index adds its field summand",
 							"module_sum(L.add, L.zero, insert(x, t), F) = F(x) + module_sum(L.add, L.zero, t, F)",
@@ -1460,5 +1232,168 @@ var IntegerWeightedSumBound = integerWeightedSumBoundThm{family.Add(registry.Pro
 		a.Show(
 			"the rational value of the weighted sum satisfies the same bound",
 			By(Normalized, representative, realBound, integerValues.At(z)))
+	}),
+})}
+
+// RealRationalImage — the rational image of ℝ is the set of rationals: an
+// integer k goes to the real k, since k ↦ real_of_int(k) is additive and takes
+// 1 to 1 as the integer map is, so a fraction m/d goes to the quotient of the
+// reals m and d, which is the fraction itself.
+var RealRationalImage = realRationalImageThm{family.Add(registry.ProofEntry{
+	Name: "RealRationalImage",
+	Key:  "prop_7df5cfea1ee6ad7e",
+	Build: family.Theorem("∀x:real. x ∈ rational_image(real_field_ops) ⇔ rational(x)",
+		func(a *Argument, x *Expr[Real]) {
+			integerMap := a.Conjuncts(
+				characteristic_zero.IntegerMapHom.Read(real_ring.CommRingOn),
+				"the integer map takes ℤ into ℝ",
+				"it takes 0 to 0",
+				"it takes 1 to 1",
+				"it keeps sums and products",
+				"it keeps negatives",
+				"and it is the only additive map taking 1 to 1")
+			integers := a.Have(
+				"an integer k goes to the real k: k ↦ real_of_int(k) is additive and takes 1 to 1",
+				"∀k:int. integer_map(real_ring, k) = real_of_int(k)",
+				By(
+					integerMap[5].At(a.TermAs[Fun[Int, Real]]("λk:int. real_of_int(k)")),
+					real_int.AddBridge,
+					real_int.OfNumBridge.At(a.TermAs[Nat]("1")),
+					set_order.SubsetUniv))
+			fractions := a.Have(
+				"a rational r goes to r itself",
+				"∀r:real. rational(r) ⇒ rational_map(real_field_ops, r) = r",
+				Derive(func(b *Argument) {
+					r := b.FixAs[Real]("r")
+					isRational := b.Assume()
+					m, d, fraction := b.Obtain2As[Int, Nat](
+						"write r as an integer m over a positive natural d",
+						"∃m:int. ∃d:num. 0 < d ∧ r = real_of_int(m) / &d",
+						By(isRational, rational.RationalIntegerFraction.At(r)))
+					b.Show(
+						"m/d goes to the image of m over the image of d, the reals m and d",
+						By(
+							fraction,
+							real_field.RealFieldRing,
+							real_field.RealCharacteristicZero,
+							RationalMapFraction.Read(real_field.FieldOn).At(m, d),
+							integers.At(m),
+							integers.At(b.TermAs[Int]("int_of_num(d)")),
+							real_int.OfNumBridge.At(d),
+							real_field.RealDivDef))
+				}))
+			a.Show(
+				"so the image of the rationals is the set of rationals",
+				By(
+					fractions,
+					RationalImageDef.At(a.TermAs[field.FieldOps[Real]]("real_field_ops")),
+					set_basic.InImage.At(
+						a.TermAs[Fun[Real, Real]]("rational_map(real_field_ops)"),
+						a.TermAs[Set[Real]]("{r:real | rational(r)}"),
+						x)))
+		}),
+})}
+
+// RationalMapZeroOne — in a field of characteristic zero the rational map
+// takes 0 and 1 to the field's zero and one: it extends the integer map,
+// which keeps zero and one.
+var RationalMapZeroOne = rationalMapZeroOneThm{family.Add(registry.ProofEntry{
+	Name: "RationalMapZeroOne",
+	Key:  "prop_991659de7cbf1c8a",
+	Build: family.Theorem(Statement{
+		Binders:    "∀L:field_on(A).",
+		Hypotheses: []string{"characteristic_zero(field_ring(L))"},
+		Conclusion: "rational_map(L, &0) = L.zero ∧ rational_map(L, &1) = L.one",
+	}, func(a *Argument, L field.FieldFact[on.L], charZero Fact) {
+		zero, one := a.TermAs[Nat]("0"), a.TermAs[Nat]("1")
+		a.Show(
+			"the rational map extends the integer map, which keeps zero and one",
+			By(
+				charZero,
+				RationalEmbedding.Read(L),
+				real_int.OfNumBridge.At(zero),
+				real_int.OfNumBridge.At(one),
+				characteristic_zero.IntegerMapHom.Read(field.RingOn.Read(L))))
+	}),
+})}
+
+// RationalMapRingHomomorphism — in a field of characteristic zero the
+// rational map is a ring homomorphism from the rationals into the field:
+// both are commutative rings, and on rationals the map lands in the field
+// and keeps the sum, the product and the one.
+var RationalMapRingHomomorphism = rationalMapRingHomomorphismThm{family.Add(registry.ProofEntry{
+	Name: "RationalMapRingHomomorphism",
+	Key:  "prop_38314f3dd8c89a47",
+	Build: family.Theorem(Statement{
+		Binders:    "∀L:field_on(A).",
+		Hypotheses: []string{"characteristic_zero(field_ring(L))"},
+		Conclusion: "ring_homomorphism(restrict_ring(real_ring, {r:real | rational(r)}), " +
+			"    field_ring(L), " +
+			"    rational_map(L))",
+	}, func(a *Argument, L field.FieldFact[on.L], charZero Fact) {
+		embedding := rationalEmbeddingParts(a, L, charZero)
+		a.Show(
+			"the rationals and L are rings, and the map lands in L and keeps the sum, the product and the one",
+			Unfold(ring_homomorphism.RingHomomorphism),
+			By(
+				charZero,
+				rational.RationalRingOn,
+				field.RingOn.Read(L),
+				Read(RationalMapIn, L),
+				embedding[3],
+				RationalMapZeroOne.Read(L)))
+	}),
+})}
+
+// RationalValueRingHomomorphism — in a field of characteristic zero
+// rational_value is a ring homomorphism from the rationals of the field into
+// ℝ: the rationals of L are a commutative ring, ℝ is one, and rational_value
+// keeps the sum, the product and the one.
+var RationalValueRingHomomorphism = rationalValueRingHomomorphismThm{family.Add(registry.ProofEntry{
+	Name: "RationalValueRingHomomorphism",
+	Key:  "prop_8facc037c1397884",
+	Build: family.Theorem(Statement{
+		Binders:    "∀L:field_on(A).",
+		Hypotheses: []string{"characteristic_zero(field_ring(L))"},
+		Conclusion: "ring_homomorphism(restrict_ring(field_ring(L), rational_image(L)), " +
+			"    real_ring, " +
+			"    rational_value(L))",
+	}, func(a *Argument, L field.FieldFact[on.L], charZero Fact) {
+		rationals := a.Have(
+			"the rationals of L form a commutative ring",
+			"comm_ring_on(mk_ring(L.add, L.zero, L.neg, L.mul, L.one, L.sub, rational_image(L)))",
+			By(
+				charZero,
+				Read(RationalEmbedding, L),
+				field.SubfieldCommRing.Read(L).At(a.TermAs[Set[A]]("rational_image(L)")),
+				module_record.RestrictRingDef,
+				field.FieldRingDef))
+		operations := a.Have(
+			"rational_value keeps sums and products of the rationals of L",
+			Statement{
+				Binders:    "∀x y:A.",
+				Hypotheses: []string{"x ∈ rational_image(L)", "y ∈ rational_image(L)"},
+				Conclusion: "rational_value(L, x + y) = rational_value(L, x) + rational_value(L, y) ∧ " +
+					"rational_value(L, x * y) = rational_value(L, x) * rational_value(L, y)",
+			},
+			By(charZero, RationalValueAddMul.Read(L)))
+		a.Show(
+			"rational_value lands in ℝ and keeps the sum, the product and the one",
+			Simp(
+				Fwd(module_record.RestrictRingDef),
+				Fwd(module_record.RingCarrierDef),
+				Fwd(module_record.RingAddDef),
+				Fwd(module_record.RingMulDef),
+				Fwd(module_record.RingOneDef),
+				Fwd(field.FieldRingDef),
+				Fwd(ring_homomorphism.RingHomomorphism)),
+			By(
+				charZero,
+				rationals,
+				L,
+				operations,
+				RationalValueZeroOneNegOne.Read(L),
+				real_ring.CommRingOn,
+				set_basic.InUniv))
 	}),
 })}

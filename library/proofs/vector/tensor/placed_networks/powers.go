@@ -32,7 +32,7 @@ import (
 // same, and the product of the placed factors costs the sum of their prices.
 var PlacedProductPrice = placedProductPriceThm{family.Add(registry.ProofEntry{
 	Name: "PlacedProductPrice",
-	Key:  "prop_da95de6e8c8f3da3",
+	Key:  "prop_a0cdfd469dae0eca",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:integral_domain_on(A). " +
 			"∀M:set(B). " +
@@ -45,8 +45,8 @@ var PlacedProductPrice = placedProductPriceThm{family.Add(registry.ProofEntry{
 			"∃e f:B. e ∈ M ∧ f ∈ M ∧ e ≠ f",
 			"site_tensor_on(R, I, T)",
 			"site_tensor_on(R, I, U)",
-			"∃y:(num → num → num). T.coeff(y) ≠ R.zero",
-			"∃y:(num → num → num). U.coeff(y) ≠ R.zero",
+			"site_nonzero(R, T)",
+			"site_nonzero(R, U)",
 			"image(p, I) ⊆ M",
 		},
 		Conclusion: "H(«placedProduct») = H(site_group(R, T, p)) + H(site_group(R, U, p))",
@@ -82,11 +82,11 @@ var PlacedProductPrice = placedProductPriceThm{family.Add(registry.ProofEntry{
 				Read(index_placement.GroupOn, ring).At(I, T, p),
 				Read(index_placement.GroupOn, ring).At(I, U, p)))
 
-		y, atY := a.UnpackAs[Fun2[Nat, Nat, Nat]](nonzeroT, "y")
-		z, atZ := a.UnpackAs[Fun2[Nat, Nat, Nat]](nonzeroU, "z")
+		y, atY := a.UnpackAs[Fun2[Nat, Nat, Nat]](a.Unfolded(nonzeroT, site_tensor.SiteNonzeroDef), "y")
+		z, atZ := a.UnpackAs[Fun2[Nat, Nat, Nat]](a.Unfolded(nonzeroU, site_tensor.SiteNonzeroDef), "z")
 		placedNonzeroT := a.Have(
 			"T is nonzero at y, so placed at the sites it has a nonzero coefficient",
-			"∃w:(B → num → num). site_group(R, T, p).coeff(w) ≠ R.zero",
+			"site_nonzero(R, site_group(R, T, p))",
 			By(
 				site_tensor.OnOutside.Read(onT),
 				site_tensor.OnOffChoiceZero.Read(onT),
@@ -94,7 +94,7 @@ var PlacedProductPrice = placedProductPriceThm{family.Add(registry.ProofEntry{
 				At(index_placement.GroupNonzero, ringOps, I, T, p, y)))
 		placedNonzeroU := a.Have(
 			"U is nonzero at z, so placed at the sites it has a nonzero coefficient",
-			"∃w:(B → num → num). site_group(R, U, p).coeff(w) ≠ R.zero",
+			"site_nonzero(R, site_group(R, U, p))",
 			By(
 				site_tensor.OnOutside.Read(onU),
 				site_tensor.OnOffChoiceZero.Read(onU),
@@ -107,7 +107,7 @@ var PlacedProductPrice = placedProductPriceThm{family.Add(registry.ProofEntry{
 		placedProductNonzero := a.Have(
 			"T ⊗ U is nonzero at the pairing of y and z, a "+
 				"domain having no zero divisors, and so is its placing",
-			"∃w:(B → num → num). «placedProduct».coeff(w) ≠ R.zero",
+			"site_nonzero(R, «placedProduct»)",
 			By(
 				onT,
 				onU,
@@ -126,13 +126,18 @@ var PlacedProductPrice = placedProductPriceThm{family.Add(registry.ProofEntry{
 		productOfPlacedNonzero := a.Have(
 			"the placed factors are nonzero at some u and v, so "+
 				"their product is nonzero at the pairing of u and v",
-			"∃w:(B → num → num). «productOfPlaced».coeff(w) ≠ R.zero",
+			"site_nonzero(R, «productOfPlaced»)",
 			Derive(func(b *Argument) {
-				u, atU := b.UnpackAs[Fun2[B, Nat, Nat]](placedNonzeroT, "u")
-				v, atV := b.UnpackAs[Fun2[B, Nat, Nat]](placedNonzeroU, "v")
+				u, atU := b.UnpackAs[Fun2[B, Nat, Nat]](b.Unfolded(placedNonzeroT, site_tensor.SiteNonzeroDef), "u")
+				v, atV := b.UnpackAs[Fun2[B, Nat, Nat]](b.Unfolded(placedNonzeroU, site_tensor.SiteNonzeroDef), "v")
 				b.Show(
 					"the placed factors are tensors on image(p, I), and a domain has no zero divisors",
-					By(atU, atV, placed, Read(site_tensor.ProductNonzero, R).At(sites, placedT, placedU, u, v)))
+					By(
+						atU,
+						atV,
+						placed,
+						site_tensor.SiteNonzeroDef,
+						Read(site_tensor.ProductNonzero, R).At(sites, placedT, placedU, u, v)))
 			}))
 
 		samePrice := a.Have(
@@ -174,7 +179,7 @@ var PlacedProductPrice = placedProductPriceThm{family.Add(registry.ProofEntry{
 // times the price of T placed by the induction hypothesis.
 var PlacedPowerPrice = placedPowerPriceThm{family.Add(registry.ProofEntry{
 	Name: "PlacedPowerPrice",
-	Key:  "prop_e35697167f4222c2",
+	Key:  "prop_f8dabc0f7454de0",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:integral_domain_on(A). " +
 			"∀M:set(B). " +
@@ -187,7 +192,7 @@ var PlacedPowerPrice = placedPowerPriceThm{family.Add(registry.ProofEntry{
 			"spectral_prices(R, M, H)",
 			"∃e f:B. e ∈ M ∧ f ∈ M ∧ e ≠ f",
 			"site_tensor_on(R, I, T)",
-			"∃y:(num → num → num). T.coeff(y) ≠ R.zero",
+			"site_nonzero(R, T)",
 			"image(p, I) ⊆ M",
 		},
 		Conclusion: "H(site_group(R, «power», p)) = &n * H(site_group(R, T, p))",
@@ -218,8 +223,8 @@ var PlacedPowerPrice = placedPowerPriceThm{family.Add(registry.ProofEntry{
 			func(b *Argument, ih Fact) {
 				powerNonzero := b.Have(
 					"T is nonzero somewhere, and so is its power",
-					"∃z:(num → num → num). «power».coeff(z) ≠ R.zero",
-					By(onT, nonzero, Read(site_tensor.PowerNonzero, R).At(I, T, n)))
+					"site_nonzero(R, «power»)",
+					By(onT, nonzero, site_tensor.SiteNonzeroDef, Read(site_tensor.PowerNonzero, R).At(I, T, n)))
 				product := b.Have(
 					"T and its power are nonzero tensors on I: their "+
 						"product placed costs the sum of their prices placed",
@@ -252,7 +257,7 @@ var PlacedPowerPrice = placedPowerPriceThm{family.Add(registry.ProofEntry{
 // they cost the same.
 var PlacedNumbering = placedNumberingThm{family.Add(registry.ProofEntry{
 	Name: "PlacedNumbering",
-	Key:  "prop_444acaa7ca5756f6",
+	Key:  "prop_535918f016ca2324",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:comm_ring_on(A). " +
 			"∀M:set(B). " +
@@ -263,11 +268,11 @@ var PlacedNumbering = placedNumberingThm{family.Add(registry.ProofEntry{
 			"spectral_prices(R, M, H)",
 			"∃e f:B. e ∈ M ∧ f ∈ M ∧ e ≠ f",
 			"site_tensor_on(R, I, V)",
-			"∃y:(num → num → num). V.coeff(y) ≠ R.zero",
+			"site_nonzero(R, V)",
 		},
 		Conclusion: "∃U:site_tensor(A, num). " +
 			"    site_tensor_on(R, I, U) ∧ " +
-			"    (∃y:(num → num → num). U.coeff(y) ≠ R.zero) ∧ " +
+			"    site_nonzero(R, U) ∧ " +
 			"    (∀i:num. i ∈ I ⇒ U.labels(i) = number_labels(card(V.labels(i)))) ∧ " +
 			"    (∀p:(num → B). image(p, I) ⊆ M ⇒ H(site_group(R, U, p)) = H(site_group(R, V, p)))",
 	}, func(
@@ -290,7 +295,7 @@ var PlacedNumbering = placedNumberingThm{family.Add(registry.ProofEntry{
 			"and U is a restriction of V")
 		nonzeroU := a.Have(
 			"V is nonzero and a restriction of U, so U is nonzero",
-			"∃y:(num → num → num). U.coeff(y) ≠ R.zero",
+			"site_nonzero(R, U)",
 			By(twin[2], nonzeroV, site_tensor.RestrictionNonzero.Read(R).At(I, V, U)))
 		samePrice := a.Have(
 			"placed by any p into M, U and V cost the same",
@@ -298,8 +303,8 @@ var PlacedNumbering = placedNumberingThm{family.Add(registry.ProofEntry{
 			Derive(func(b *Argument) {
 				p := b.FixAs[Fun[Nat, B]]("p")
 				inside := b.Assume()
-				y, atY := b.UnpackAs[Fun2[Nat, Nat, Nat]](nonzeroV, "y")
-				z, atZ := b.UnpackAs[Fun2[Nat, Nat, Nat]](nonzeroU, "z")
+				y, atY := b.UnpackAs[Fun2[Nat, Nat, Nat]](b.Unfolded(nonzeroV, site_tensor.SiteNonzeroDef), "y")
+				z, atZ := b.UnpackAs[Fun2[Nat, Nat, Nat]](b.Unfolded(nonzeroU, site_tensor.SiteNonzeroDef), "z")
 				sites := b.TermAs[Set[B]]("image(p, I)")
 				placedU := b.TermAs[site_tensor.SiteTensor[A, B]]("site_group(R, U, p)")
 				placedV := b.TermAs[site_tensor.SiteTensor[A, B]]("site_group(R, V, p)")

@@ -8,6 +8,7 @@ package rational_image
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -39,7 +40,7 @@ func (th finiteRationalDenominatorThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th finiteRationalDenominatorThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], C Typed[Set[Type0]]) Fact {
+func (th finiteRationalDenominatorThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], C ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, C)
 }
 
@@ -54,7 +55,7 @@ func (th finiteRationalDenominatorThm) Read[S interface {
 	return finiteRationalDenominatorReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th finiteRationalDenominatorReading[Car0]) At[Type0 TypePhantom](C Typed[Set[Type0]]) Fact {
+func (th finiteRationalDenominatorReading[Car0]) At[Type0 TypePhantom](C ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(C)
 }
 
@@ -70,7 +71,7 @@ func (th integerWeightedSumBoundThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integerWeightedSumBoundThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], s Typed[Set[Nat]], c, d Typed[Fun[Nat, Int]], H Typed[Nat]) Fact {
+func (th integerWeightedSumBoundThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], s ext.Typed[ext.Set[Nat]], c, d ext.Typed[ext.Fun[Nat, Int]], H ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(L, s, c, d, H)
 }
 
@@ -85,28 +86,8 @@ func (th integerWeightedSumBoundThm) Read[S interface {
 	return integerWeightedSumBoundReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th integerWeightedSumBoundReading[Car0]) At(s Typed[Set[Nat]], c, d Typed[Fun[Nat, Int]], H Typed[Nat]) Fact {
+func (th integerWeightedSumBoundReading[Car0]) At(s ext.Typed[ext.Set[Nat]], c, d ext.Typed[ext.Fun[Nat, Int]], H ext.Typed[Nat]) Fact {
 	return th.fact.At(s, c, d, H)
-}
-
-type rationalCommonDenominatorThm struct{ entry *registry.ProofEntry }
-
-func (th rationalCommonDenominatorThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th rationalCommonDenominatorThm) DepName() string { return th.entry.Name }
-
-func (th rationalCommonDenominatorThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th rationalCommonDenominatorThm) At(E Typed[Set[Real]]) Fact {
-	return At(th.entry, E)
-}
-
-type rationalCommonDenominatorReading struct{ fact Fact }
-
-func (th rationalCommonDenominatorReading) AsFact() Fact { return th.fact }
-
-func (th rationalCommonDenominatorThm) Read(instance any) rationalCommonDenominatorReading {
-	return rationalCommonDenominatorReading{fact: Read(th.entry, instance)}
 }
 
 type rationalEmbeddingThm struct{ entry *registry.ProofEntry }
@@ -121,7 +102,7 @@ func (th rationalEmbeddingThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th rationalEmbeddingThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]]) Fact {
+func (th rationalEmbeddingThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(L)
 }
 
@@ -152,28 +133,39 @@ func (th rationalImageDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th rationalImageDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]]) Fact {
+func (th rationalImageDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(F)
 }
 
-type rationalIntegerFractionThm struct{ entry *registry.ProofEntry }
+type rationalImageRestrictThm struct{ entry *registry.ProofEntry }
 
-func (th rationalIntegerFractionThm) Entry() *registry.ProofEntry { return th.entry }
+func (th rationalImageRestrictThm) Entry() *registry.ProofEntry { return th.entry }
 
-func (th rationalIntegerFractionThm) DepName() string { return th.entry.Name }
+func (th rationalImageRestrictThm) DepName() string { return th.entry.Name }
 
-func (th rationalIntegerFractionThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th rationalImageRestrictThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rationalIntegerFractionThm) At(r Typed[Real]) Fact {
-	return At(th.entry, r)
+func (th rationalImageRestrictThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
 }
 
-type rationalIntegerFractionReading struct{ fact Fact }
+func (th rationalImageRestrictThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], U ext.Typed[ext.Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(M, U)
+}
 
-func (th rationalIntegerFractionReading) AsFact() Fact { return th.fact }
+type rationalImageRestrictReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th rationalIntegerFractionThm) Read(instance any) rationalIntegerFractionReading {
-	return rationalIntegerFractionReading{fact: Read(th.entry, instance)}
+func (th rationalImageRestrictReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th rationalImageRestrictThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) rationalImageRestrictReading[Car0] {
+	return rationalImageRestrictReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th rationalImageRestrictReading[Car0]) At[Type0 TypePhantom](U ext.Typed[ext.Set[Type0]]) Fact {
+	return th.fact.At(U)
 }
 
 type rationalMapFractionThm struct{ entry *registry.ProofEntry }
@@ -188,7 +180,7 @@ func (th rationalMapFractionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th rationalMapFractionThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], m Typed[Int], d Typed[Nat]) Fact {
+func (th rationalMapFractionThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], m ext.Typed[Int], d ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(L, m, d)
 }
 
@@ -203,8 +195,155 @@ func (th rationalMapFractionThm) Read[S interface {
 	return rationalMapFractionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th rationalMapFractionReading[Car0]) At(m Typed[Int], d Typed[Nat]) Fact {
+func (th rationalMapFractionReading[Car0]) At(m ext.Typed[Int], d ext.Typed[Nat]) Fact {
 	return th.fact.At(m, d)
+}
+
+type rationalMapInThm struct{ entry *registry.ProofEntry }
+
+func (th rationalMapInThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rationalMapInThm) DepName() string { return th.entry.Name }
+
+func (th rationalMapInThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rationalMapInThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th rationalMapInThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], r ext.Typed[Real]) Fact {
+	return th.Inst[Type0]().At(L, r)
+}
+
+type rationalMapInReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th rationalMapInReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th rationalMapInThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) rationalMapInReading[Car0] {
+	return rationalMapInReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th rationalMapInReading[Car0]) At(r ext.Typed[Real]) Fact {
+	return th.fact.At(r)
+}
+
+type rationalMapRingHomomorphismThm struct{ entry *registry.ProofEntry }
+
+func (th rationalMapRingHomomorphismThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rationalMapRingHomomorphismThm) DepName() string { return th.entry.Name }
+
+func (th rationalMapRingHomomorphismThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rationalMapRingHomomorphismThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th rationalMapRingHomomorphismThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(L)
+}
+
+type rationalMapRingHomomorphismReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th rationalMapRingHomomorphismReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th rationalMapRingHomomorphismThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) rationalMapRingHomomorphismReading[Car0] {
+	return rationalMapRingHomomorphismReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+type rationalMapZeroOneThm struct{ entry *registry.ProofEntry }
+
+func (th rationalMapZeroOneThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rationalMapZeroOneThm) DepName() string { return th.entry.Name }
+
+func (th rationalMapZeroOneThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rationalMapZeroOneThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th rationalMapZeroOneThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(L)
+}
+
+type rationalMapZeroOneReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th rationalMapZeroOneReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th rationalMapZeroOneThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) rationalMapZeroOneReading[Car0] {
+	return rationalMapZeroOneReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+type rationalPowerTransportThm struct{ entry *registry.ProofEntry }
+
+func (th rationalPowerTransportThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rationalPowerTransportThm) DepName() string { return th.entry.Name }
+
+func (th rationalPowerTransportThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rationalPowerTransportThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th rationalPowerTransportThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], c ext.Typed[ext.Fun[Nat, Real]], x ext.Typed[Type0], k, m ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(L, c, x, k, m)
+}
+
+type rationalPowerTransportReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th rationalPowerTransportReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th rationalPowerTransportThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) rationalPowerTransportReading[Car0] {
+	return rationalPowerTransportReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th rationalPowerTransportReading[Car0]) At[Type0 TypePhantom](c ext.Typed[ext.Fun[Nat, Real]], x *proof.Member[Type0, Car0], k, m ext.Typed[Nat]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(c, x, k, m), x)
+}
+
+type rationalSumTransportThm struct{ entry *registry.ProofEntry }
+
+func (th rationalSumTransportThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rationalSumTransportThm) DepName() string { return th.entry.Name }
+
+func (th rationalSumTransportThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rationalSumTransportThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th rationalSumTransportThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], f ext.Typed[ext.Fun[Nat, Real]], m ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(L, f, m)
+}
+
+type rationalSumTransportReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th rationalSumTransportReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th rationalSumTransportThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) rationalSumTransportReading[Car0] {
+	return rationalSumTransportReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th rationalSumTransportReading[Car0]) At(f ext.Typed[ext.Fun[Nat, Real]], m ext.Typed[Nat]) Fact {
+	return th.fact.At(f, m)
 }
 
 type rationalValueAddMulThm struct{ entry *registry.ProofEntry }
@@ -219,7 +358,7 @@ func (th rationalValueAddMulThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th rationalValueAddMulThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], x, y Typed[Type0]) Fact {
+func (th rationalValueAddMulThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], x, y ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, x, y)
 }
 
@@ -234,7 +373,7 @@ func (th rationalValueAddMulThm) Read[S interface {
 	return rationalValueAddMulReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th rationalValueAddMulReading[Car0]) At[Type0 TypePhantom](x, y Typed[Type0]) Fact {
+func (th rationalValueAddMulReading[Car0]) At[Type0 TypePhantom](x, y ext.Typed[Type0]) Fact {
 	return th.fact.At(x, y)
 }
 
@@ -254,7 +393,7 @@ func (th rationalValueDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th rationalValueDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], a Typed[Type0]) Fact {
+func (th rationalValueDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], a ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(F, a)
 }
 
@@ -270,7 +409,7 @@ func (th rationalValueRationalThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th rationalValueRationalThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], x Typed[Type0]) Fact {
+func (th rationalValueRationalThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, x)
 }
 
@@ -285,8 +424,35 @@ func (th rationalValueRationalThm) Read[S interface {
 	return rationalValueRationalReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th rationalValueRationalReading[Car0]) At[Type0 TypePhantom](x Typed[Type0]) Fact {
+func (th rationalValueRationalReading[Car0]) At[Type0 TypePhantom](x ext.Typed[Type0]) Fact {
 	return th.fact.At(x)
+}
+
+type rationalValueRingHomomorphismThm struct{ entry *registry.ProofEntry }
+
+func (th rationalValueRingHomomorphismThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rationalValueRingHomomorphismThm) DepName() string { return th.entry.Name }
+
+func (th rationalValueRingHomomorphismThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rationalValueRingHomomorphismThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th rationalValueRingHomomorphismThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(L)
+}
+
+type rationalValueRingHomomorphismReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th rationalValueRingHomomorphismReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th rationalValueRingHomomorphismThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) rationalValueRingHomomorphismReading[Car0] {
+	return rationalValueRingHomomorphismReading[Car0]{fact: Read(th.entry, instance)}
 }
 
 type rationalValueZeroOneNegOneThm struct{ entry *registry.ProofEntry }
@@ -301,7 +467,7 @@ func (th rationalValueZeroOneNegOneThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th rationalValueZeroOneNegOneThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]]) Fact {
+func (th rationalValueZeroOneNegOneThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(L)
 }
 
@@ -314,6 +480,18 @@ func (th rationalValueZeroOneNegOneThm) Read[S interface {
 	field.FieldStructure | proof.AnyStructure
 }, Car0 on.Carrier](instance proof.Instance[S, Car0]) rationalValueZeroOneNegOneReading[Car0] {
 	return rationalValueZeroOneNegOneReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+type realRationalImageThm struct{ entry *registry.ProofEntry }
+
+func (th realRationalImageThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th realRationalImageThm) DepName() string { return th.entry.Name }
+
+func (th realRationalImageThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th realRationalImageThm) At(x ext.Typed[Real]) Fact {
+	return At(th.entry, x)
 }
 
 type rationalMapDefThm struct{ entry *registry.ProofEntry }
@@ -332,6 +510,6 @@ func (th rationalMapDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th rationalMapDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], r Typed[Real]) Fact {
+func (th rationalMapDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], r ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(F, r)
 }

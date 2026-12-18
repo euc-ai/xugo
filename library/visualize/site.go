@@ -26,7 +26,10 @@ package visualize
 // A unit the site is told to give a page of its own (Site.Own) has one
 // besides, member/<family>/<Name>.html: proof.html written for that
 // unit, with what the script paints on opening written in it as well
-// (ownpage.go). Every link the site writes to such a unit leads to that
+// (ownpage.go). A unit with a narrative (Site.Narrate) has a page of its
+// own too, which shows the narrative, read from
+// data/narrative/<family>/<Name>.json, where proof.html draws a graph
+// (narrative.go). Every link the site writes to such a unit leads to that
 // page; proof.html naming it still draws it. Every family has a page of
 // its own, family/<family>.html: index.html written for that family,
 // locked, with what the script writes of it in the sidebar written in
@@ -44,7 +47,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"maps"
 	"math/bits"
 	"net/http"
 	"os"
@@ -222,13 +224,15 @@ type SiteSize struct {
 
 // Site is the corpus as a site. command is the command that serves or
 // writes it, which a page's first line names; own are the units given
-// a page of their own, each with its title (Own).
+// a page of their own, each with its title (Own), and told the units
+// whose page of their own shows their narrative (Narrate).
 type Site struct {
 	corpus  *index.Corpus
 	command string
 	fold    *_Fold
 	spread  map[string]int
 	own     map[string]string
+	told    map[string]*_Told
 
 	counted sync.Once
 	under   map[string][2]int
@@ -343,8 +347,8 @@ func (fold *_Fold) citers() map[string][]string {
 // page is a page of the site: its template with the notice — the
 // command that serves or writes the site — and with what both pages
 // share (siteFragment), which reads the data and searches it, written
-// with the ids of the units given a page of their own (Own), so that a
-// link the script writes to one leads there. A template missing a slot
+// with the ids of the units given a page of their own (owned), so that
+// a link the script writes to one leads there. A template missing a slot
 // is a defect of the tree, not of input.
 func (s *Site) page(template string) []byte {
 	for _, slot := range []string{pageNoticeSlot, pageSharedSlot} {
@@ -357,8 +361,7 @@ func (s *Site) page(template string) []byte {
 	}
 	// "--" may not stand inside an HTML comment.
 	notice := fmt.Sprintf("<!-- Written by `%s` from the proof registry (library/visualize). -->", strings.ReplaceAll(s.command, "--", "‐‐"))
-	own := make([]string, 0, len(s.own))
-	own = append(own, slices.Sorted(maps.Keys(s.own))...)
+	own := append([]string{}, s.owned()...)
 	shared := strings.Replace(siteFragment, siteOwnSlot, string(encode(own)), 1)
 	filled := strings.Replace(template, pageNoticeSlot, notice, 1)
 	return []byte(strings.Replace(filled, pageSharedSlot, shared, 1))
@@ -393,15 +396,22 @@ func encode(v any) []byte {
 
 // Paths are the paths of the site's files: the two pages, the family
 // graph's layout, every family's file, the pages of its units and its
-// own page, and the own pages of the units the site is told to give one
-// (Own).
+// own page, the own pages of the units the site gives one (owned), and
+// each narrative with the file of its proof's data and, for each of its
+// translations, the translation's file and page.
 func (s *Site) Paths() []string {
 	paths := []string{siteFamiliesPage, siteProofPage, siteFamilies}
 	for _, f := range s.corpus.Families {
 		paths = append(paths, siteFamilyDir+f.Name+".json", siteProofDir+f.Name+".json", FamilyPage(f.Name))
 	}
-	for _, id := range slices.Sorted(maps.Keys(s.own)) {
+	for _, id := range s.owned() {
 		paths = append(paths, MemberPage(id))
+		if told := s.told[id]; told != nil {
+			paths = append(paths, narrativeFile(id), narrativeDataFile(id))
+			for _, tongue := range told.tongues {
+				paths = append(paths, TonguePage(id, tongue))
+			}
+		}
 	}
 	return paths
 }
@@ -435,6 +445,8 @@ func (s *Site) File(path string) ([]byte, error) {
 			return nil, fmt.Errorf("%w: %s names no family", ErrNoPage, path)
 		}
 		return encode(s.proofs(f)), nil
+	case strings.HasPrefix(path, siteNarrativeDir):
+		return s.narrativeFileOf(path)
 	case strings.HasPrefix(path, siteMemberDir):
 		id, ok := memberAt(path)
 		if !ok {
@@ -447,7 +459,7 @@ func (s *Site) File(path string) ([]byte, error) {
 		if u != id {
 			return nil, fmt.Errorf("%w: %s is drawn as %s, whose page it shares", ErrNoPage, id, u)
 		}
-		return s.ownPage(id)
+		return s.ownPage(id, "")
 	case strings.HasPrefix(path, siteFamilyPageDir):
 		name, ok := familyAt(path)
 		if !ok {
@@ -458,6 +470,9 @@ func (s *Site) File(path string) ([]byte, error) {
 			return nil, fmt.Errorf("%w: %s names no family", ErrNoPage, path)
 		}
 		return s.familyPage(f)
+	}
+	if id, tongue, ok := tongueAt(path); ok && s.told[id] != nil && slices.Contains(s.told[id].tongues, tongue) {
+		return s.ownPage(id, tongue)
 	}
 	return nil, fmt.Errorf("%w: %s", ErrNoPage, path)
 }

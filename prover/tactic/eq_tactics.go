@@ -106,6 +106,10 @@ func eqSimplify(mode _SearchMode, preCNF *prop.PreCNFCache, goal Prop, eq Term, 
 		if v != nil {
 			w = w.EqTrans(v)
 		}
+		// Cleanup can undo the rewrite. Leave that target in place and try the next.
+		if Rhs(w).AlphaEquals(tj) {
+			continue
+		}
 
 		// The one target is rewritten; every other hypothesis, the
 		// equality included, stands as it stood.

@@ -8,6 +8,7 @@ package gaussian_integer
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
@@ -33,7 +34,7 @@ func (th conjMemberThm) DepName() string { return th.entry.Name }
 
 func (th conjMemberThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th conjMemberThm) At(z Typed[Complex]) Fact {
+func (th conjMemberThm) At(z ext.Typed[Complex]) Fact {
 	return At(th.entry, z)
 }
 
@@ -57,7 +58,7 @@ func (th gaussianDivisionThm) DepName() string { return th.entry.Name }
 
 func (th gaussianDivisionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th gaussianDivisionThm) At(a, b Typed[Complex]) Fact {
+func (th gaussianDivisionThm) At(a, b ext.Typed[Complex]) Fact {
 	return At(th.entry, a, b)
 }
 
@@ -85,7 +86,7 @@ func (th gaussianNormDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th gaussianNormDefThm) At(z Typed[Complex]) Fact {
+func (th gaussianNormDefThm) At(z ext.Typed[Complex]) Fact {
 	return At(th.entry, z)
 }
 
@@ -129,7 +130,7 @@ func (th memberIffIntegerPartsThm) DepName() string { return th.entry.Name }
 
 func (th memberIffIntegerPartsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th memberIffIntegerPartsThm) At(z Typed[Complex]) Fact {
+func (th memberIffIntegerPartsThm) At(z ext.Typed[Complex]) Fact {
 	return At(th.entry, z)
 }
 
@@ -141,7 +142,7 @@ func (th multipleWithUnitImaginaryPartThm) DepName() string { return th.entry.Na
 
 func (th multipleWithUnitImaginaryPartThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th multipleWithUnitImaginaryPartThm) At(p, m Typed[Nat], w Typed[Complex]) Fact {
+func (th multipleWithUnitImaginaryPartThm) At(p, m ext.Typed[Nat], w ext.Typed[Complex]) Fact {
 	return At(th.entry, p, m, w)
 }
 
@@ -153,7 +154,7 @@ func (th normMulThm) DepName() string { return th.entry.Name }
 
 func (th normMulThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th normMulThm) At(z, w Typed[Complex]) Fact {
+func (th normMulThm) At(z, w ext.Typed[Complex]) Fact {
 	return At(th.entry, z, w)
 }
 
@@ -165,7 +166,7 @@ func (th normOneUnitThm) DepName() string { return th.entry.Name }
 
 func (th normOneUnitThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th normOneUnitThm) At(z Typed[Complex]) Fact {
+func (th normOneUnitThm) At(z ext.Typed[Complex]) Fact {
 	return At(th.entry, z)
 }
 
@@ -177,7 +178,7 @@ func (th normRealThm) DepName() string { return th.entry.Name }
 
 func (th normRealThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th normRealThm) At(z Typed[Complex]) Fact {
+func (th normRealThm) At(z ext.Typed[Complex]) Fact {
 	return At(th.entry, z)
 }
 
@@ -189,7 +190,7 @@ func (th normZeroThm) DepName() string { return th.entry.Name }
 
 func (th normZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th normZeroThm) At(z Typed[Complex]) Fact {
+func (th normZeroThm) At(z ext.Typed[Complex]) Fact {
 	return At(th.entry, z)
 }
 
@@ -201,7 +202,7 @@ func (th primeDividingSquarePlusOneThm) DepName() string { return th.entry.Name 
 
 func (th primeDividingSquarePlusOneThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th primeDividingSquarePlusOneThm) At(p, m Typed[Nat]) Fact {
+func (th primeDividingSquarePlusOneThm) At(p, m ext.Typed[Nat]) Fact {
 	return At(th.entry, p, m)
 }
 
@@ -213,7 +214,7 @@ func (th primeDividingSquarePlusOneThm) Read(instance any) primeDividingSquarePl
 	return primeDividingSquarePlusOneReading{fact: Read(th.entry, instance)}
 }
 
-func (th primeDividingSquarePlusOneReading) At(m Typed[Nat]) Fact {
+func (th primeDividingSquarePlusOneReading) At(m ext.Typed[Nat]) Fact {
 	return th.fact.At(m)
 }
 

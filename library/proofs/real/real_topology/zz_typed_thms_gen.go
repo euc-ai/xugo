@@ -8,6 +8,7 @@ package real_topology
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
@@ -22,7 +23,7 @@ func (th ballOpenThm) DepName() string { return th.entry.Name }
 
 func (th ballOpenThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th ballOpenThm) At(c, r Typed[Real]) Fact {
+func (th ballOpenThm) At(c, r ext.Typed[Real]) Fact {
 	return At(th.entry, c, r)
 }
 
@@ -34,7 +35,7 @@ func (th closedIffThm) DepName() string { return th.entry.Name }
 
 func (th closedIffThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th closedIffThm) At(s Typed[Set[Real]]) Fact {
+func (th closedIffThm) At(s ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, s)
 }
 
@@ -46,7 +47,7 @@ func (th closedIffSequentialThm) DepName() string { return th.entry.Name }
 
 func (th closedIffSequentialThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th closedIffSequentialThm) At(s Typed[Set[Real]]) Fact {
+func (th closedIffSequentialThm) At(s ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, s)
 }
 
@@ -58,7 +59,7 @@ func (th closedIntervalClosedThm) DepName() string { return th.entry.Name }
 
 func (th closedIntervalClosedThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th closedIntervalClosedThm) At(a, b Typed[Real]) Fact {
+func (th closedIntervalClosedThm) At(a, b ext.Typed[Real]) Fact {
 	return At(th.entry, a, b)
 }
 
@@ -70,7 +71,7 @@ func (th closedIntervalCompactThm) DepName() string { return th.entry.Name }
 
 func (th closedIntervalCompactThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th closedIntervalCompactThm) At(a, b Typed[Real]) Fact {
+func (th closedIntervalCompactThm) At(a, b ext.Typed[Real]) Fact {
 	return At(th.entry, a, b)
 }
 
@@ -82,7 +83,7 @@ func (th closedIntervalIsIntervalThm) DepName() string { return th.entry.Name }
 
 func (th closedIntervalIsIntervalThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th closedIntervalIsIntervalThm) At(a, b Typed[Real]) Fact {
+func (th closedIntervalIsIntervalThm) At(a, b ext.Typed[Real]) Fact {
 	return At(th.entry, a, b)
 }
 
@@ -94,8 +95,20 @@ func (th closedIntervalMembershipThm) DepName() string { return th.entry.Name }
 
 func (th closedIntervalMembershipThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th closedIntervalMembershipThm) At(x, a, b Typed[Real]) Fact {
+func (th closedIntervalMembershipThm) At(x, a, b ext.Typed[Real]) Fact {
 	return At(th.entry, x, a, b)
+}
+
+type closedIntervalSubspaceThm struct{ entry *registry.ProofEntry }
+
+func (th closedIntervalSubspaceThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th closedIntervalSubspaceThm) DepName() string { return th.entry.Name }
+
+func (th closedIntervalSubspaceThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th closedIntervalSubspaceThm) At(l, h ext.Typed[Real]) Fact {
+	return At(th.entry, l, h)
 }
 
 type closedOpenIntervalIsIntervalThm struct{ entry *registry.ProofEntry }
@@ -106,7 +119,7 @@ func (th closedOpenIntervalIsIntervalThm) DepName() string { return th.entry.Nam
 
 func (th closedOpenIntervalIsIntervalThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th closedOpenIntervalIsIntervalThm) At(a, b Typed[Real]) Fact {
+func (th closedOpenIntervalIsIntervalThm) At(a, b ext.Typed[Real]) Fact {
 	return At(th.entry, a, b)
 }
 
@@ -118,7 +131,7 @@ func (th closedOpenIntervalMembershipThm) DepName() string { return th.entry.Nam
 
 func (th closedOpenIntervalMembershipThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th closedOpenIntervalMembershipThm) At(x, a, b Typed[Real]) Fact {
+func (th closedOpenIntervalMembershipThm) At(x, a, b ext.Typed[Real]) Fact {
 	return At(th.entry, x, a, b)
 }
 
@@ -130,7 +143,7 @@ func (th compactBoundedThm) DepName() string { return th.entry.Name }
 
 func (th compactBoundedThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th compactBoundedThm) At(k Typed[Set[Real]]) Fact {
+func (th compactBoundedThm) At(k ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, k)
 }
 
@@ -142,7 +155,7 @@ func (th compactSubsequenceThm) DepName() string { return th.entry.Name }
 
 func (th compactSubsequenceThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th compactSubsequenceThm) At(k Typed[Set[Real]], a Typed[Fun[Nat, Real]]) Fact {
+func (th compactSubsequenceThm) At(k ext.Typed[ext.Set[Real]], a ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, k, a)
 }
 
@@ -154,7 +167,7 @@ func (th connectedIffIntervalThm) DepName() string { return th.entry.Name }
 
 func (th connectedIffIntervalThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th connectedIffIntervalThm) At(s Typed[Set[Real]]) Fact {
+func (th connectedIffIntervalThm) At(s ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, s)
 }
 
@@ -166,7 +179,7 @@ func (th connectedImpIntervalThm) DepName() string { return th.entry.Name }
 
 func (th connectedImpIntervalThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th connectedImpIntervalThm) At(s Typed[Set[Real]]) Fact {
+func (th connectedImpIntervalThm) At(s ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, s)
 }
 
@@ -178,8 +191,24 @@ func (th convergesIffMetricThm) DepName() string { return th.entry.Name }
 
 func (th convergesIffMetricThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th convergesIffMetricThm) At(a Typed[Fun[Nat, Real]], l Typed[Real]) Fact {
+func (th convergesIffMetricThm) At(a ext.Typed[ext.Fun[Nat, Real]], l ext.Typed[Real]) Fact {
 	return At(th.entry, a, l)
+}
+
+type coordinateBoxCompactThm struct{ entry *registry.ProofEntry }
+
+func (th coordinateBoxCompactThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th coordinateBoxCompactThm) DepName() string { return th.entry.Name }
+
+func (th coordinateBoxCompactThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th coordinateBoxCompactThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th coordinateBoxCompactThm) At[Type0 TypePhantom](l, h, z ext.Typed[ext.Fun[Type0, Real]]) Fact {
+	return th.Inst[Type0]().At(l, h, z)
 }
 
 type infClosedAttainedThm struct{ entry *registry.ProofEntry }
@@ -190,7 +219,7 @@ func (th infClosedAttainedThm) DepName() string { return th.entry.Name }
 
 func (th infClosedAttainedThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th infClosedAttainedThm) At(s Typed[Set[Real]]) Fact {
+func (th infClosedAttainedThm) At(s ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, s)
 }
 
@@ -202,8 +231,24 @@ func (th infCompactAttainedThm) DepName() string { return th.entry.Name }
 
 func (th infCompactAttainedThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th infCompactAttainedThm) At(k Typed[Set[Real]]) Fact {
+func (th infCompactAttainedThm) At(k ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, k)
+}
+
+type intervalBoxCompactThm struct{ entry *registry.ProofEntry }
+
+func (th intervalBoxCompactThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th intervalBoxCompactThm) DepName() string { return th.entry.Name }
+
+func (th intervalBoxCompactThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th intervalBoxCompactThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th intervalBoxCompactThm) At[Type0 TypePhantom](I ext.Typed[ext.Set[Type0]], z, l, h ext.Typed[ext.Fun[Type0, Real]]) Fact {
+	return th.Inst[Type0]().At(I, z, l, h)
 }
 
 type intervalConnectedThm struct{ entry *registry.ProofEntry }
@@ -214,7 +259,7 @@ func (th intervalConnectedThm) DepName() string { return th.entry.Name }
 
 func (th intervalConnectedThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th intervalConnectedThm) At(s Typed[Set[Real]]) Fact {
+func (th intervalConnectedThm) At(s ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, s)
 }
 
@@ -234,7 +279,7 @@ func (th intervalSegmentThm) DepName() string { return th.entry.Name }
 
 func (th intervalSegmentThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th intervalSegmentThm) At(s Typed[Set[Real]], x, y, t Typed[Real]) Fact {
+func (th intervalSegmentThm) At(s ext.Typed[ext.Set[Real]], x, y, t ext.Typed[Real]) Fact {
 	return At(th.entry, s, x, y, t)
 }
 
@@ -246,9 +291,17 @@ func (th intervalSegmentThm) Read(instance any) intervalSegmentReading {
 	return intervalSegmentReading{fact: Read(th.entry, instance)}
 }
 
-func (th intervalSegmentReading) At(x, y *Member[Real, on.Any], t Typed[Real]) proof.PremiseGroup {
+func (th intervalSegmentReading) At(x, y *proof.Member[Real, on.Any], t ext.Typed[Real]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x, y, t), x, y)
 }
+
+type nonpositiveClosedThm struct{ entry *registry.ProofEntry }
+
+func (th nonpositiveClosedThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th nonpositiveClosedThm) DepName() string { return th.entry.Name }
+
+func (th nonpositiveClosedThm) AsFact() Fact { return proof.NamedFact(th) }
 
 type openClosedIntervalIsIntervalThm struct{ entry *registry.ProofEntry }
 
@@ -258,7 +311,7 @@ func (th openClosedIntervalIsIntervalThm) DepName() string { return th.entry.Nam
 
 func (th openClosedIntervalIsIntervalThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th openClosedIntervalIsIntervalThm) At(a, b Typed[Real]) Fact {
+func (th openClosedIntervalIsIntervalThm) At(a, b ext.Typed[Real]) Fact {
 	return At(th.entry, a, b)
 }
 
@@ -270,7 +323,7 @@ func (th openClosedIntervalMembershipThm) DepName() string { return th.entry.Nam
 
 func (th openClosedIntervalMembershipThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th openClosedIntervalMembershipThm) At(x, a, b Typed[Real]) Fact {
+func (th openClosedIntervalMembershipThm) At(x, a, b ext.Typed[Real]) Fact {
 	return At(th.entry, x, a, b)
 }
 
@@ -282,7 +335,7 @@ func (th openCountableIntervalUnionThm) DepName() string { return th.entry.Name 
 
 func (th openCountableIntervalUnionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th openCountableIntervalUnionThm) At(u Typed[Set[Real]]) Fact {
+func (th openCountableIntervalUnionThm) At(u ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, u)
 }
 
@@ -294,7 +347,7 @@ func (th openIffThm) DepName() string { return th.entry.Name }
 
 func (th openIffThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th openIffThm) At(u Typed[Set[Real]]) Fact {
+func (th openIffThm) At(u ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, u)
 }
 
@@ -306,7 +359,7 @@ func (th openIntervalIsIntervalThm) DepName() string { return th.entry.Name }
 
 func (th openIntervalIsIntervalThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th openIntervalIsIntervalThm) At(a, b Typed[Real]) Fact {
+func (th openIntervalIsIntervalThm) At(a, b ext.Typed[Real]) Fact {
 	return At(th.entry, a, b)
 }
 
@@ -318,7 +371,7 @@ func (th openIntervalMembershipThm) DepName() string { return th.entry.Name }
 
 func (th openIntervalMembershipThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th openIntervalMembershipThm) At(x, a, b Typed[Real]) Fact {
+func (th openIntervalMembershipThm) At(x, a, b ext.Typed[Real]) Fact {
 	return At(th.entry, x, a, b)
 }
 
@@ -330,7 +383,7 @@ func (th openIntervalOpenThm) DepName() string { return th.entry.Name }
 
 func (th openIntervalOpenThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th openIntervalOpenThm) At(a, b Typed[Real]) Fact {
+func (th openIntervalOpenThm) At(a, b ext.Typed[Real]) Fact {
 	return At(th.entry, a, b)
 }
 
@@ -342,7 +395,7 @@ func (th rationalIntervalInsideThm) DepName() string { return th.entry.Name }
 
 func (th rationalIntervalInsideThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rationalIntervalInsideThm) At(u Typed[Set[Real]], x Typed[Real]) Fact {
+func (th rationalIntervalInsideThm) At(u ext.Typed[ext.Set[Real]], x ext.Typed[Real]) Fact {
 	return At(th.entry, u, x)
 }
 
@@ -362,7 +415,7 @@ func (th rayAboveOpenThm) DepName() string { return th.entry.Name }
 
 func (th rayAboveOpenThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rayAboveOpenThm) At(a Typed[Real]) Fact {
+func (th rayAboveOpenThm) At(a ext.Typed[Real]) Fact {
 	return At(th.entry, a)
 }
 
@@ -374,7 +427,7 @@ func (th rayBelowOpenThm) DepName() string { return th.entry.Name }
 
 func (th rayBelowOpenThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rayBelowOpenThm) At(b Typed[Real]) Fact {
+func (th rayBelowOpenThm) At(b ext.Typed[Real]) Fact {
 	return At(th.entry, b)
 }
 
@@ -386,7 +439,7 @@ func (th realBallThm) DepName() string { return th.entry.Name }
 
 func (th realBallThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th realBallThm) At(c, r, y Typed[Real]) Fact {
+func (th realBallThm) At(c, r, y ext.Typed[Real]) Fact {
 	return At(th.entry, c, r, y)
 }
 
@@ -402,7 +455,7 @@ func (th realClosedIntervalDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th realClosedIntervalDefThm) At(a, b Typed[Real]) Fact {
+func (th realClosedIntervalDefThm) At(a, b ext.Typed[Real]) Fact {
 	return At(th.entry, a, b)
 }
 
@@ -418,7 +471,7 @@ func (th realClosedOpenIntervalDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th realClosedOpenIntervalDefThm) At(a, b Typed[Real]) Fact {
+func (th realClosedOpenIntervalDefThm) At(a, b ext.Typed[Real]) Fact {
 	return At(th.entry, a, b)
 }
 
@@ -450,7 +503,7 @@ func (th realIntervalDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th realIntervalDefThm) At(s Typed[Set[Real]]) Fact {
+func (th realIntervalDefThm) At(s ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, s)
 }
 
@@ -502,7 +555,7 @@ func (th realOpenClosedIntervalDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th realOpenClosedIntervalDefThm) At(a, b Typed[Real]) Fact {
+func (th realOpenClosedIntervalDefThm) At(a, b ext.Typed[Real]) Fact {
 	return At(th.entry, a, b)
 }
 
@@ -518,7 +571,7 @@ func (th realOpenIntervalDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th realOpenIntervalDefThm) At(a, b Typed[Real]) Fact {
+func (th realOpenIntervalDefThm) At(a, b ext.Typed[Real]) Fact {
 	return At(th.entry, a, b)
 }
 
@@ -578,7 +631,7 @@ func (th supClosedAttainedThm) DepName() string { return th.entry.Name }
 
 func (th supClosedAttainedThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th supClosedAttainedThm) At(s Typed[Set[Real]]) Fact {
+func (th supClosedAttainedThm) At(s ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, s)
 }
 
@@ -590,6 +643,6 @@ func (th supCompactAttainedThm) DepName() string { return th.entry.Name }
 
 func (th supCompactAttainedThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th supCompactAttainedThm) At(k Typed[Set[Real]]) Fact {
+func (th supCompactAttainedThm) At(k ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, k)
 }

@@ -38,7 +38,7 @@ import (
 // insert(m, J), folded onto J as productLawMeanFold tells.
 var IndependentRelocation = independentRelocationThm{family.Add(registry.ProofEntry{
 	Name: "IndependentRelocation",
-	Key:  "prop_84854b4ee4c19bbd",
+	Key:  "prop_40a35f95dc1bddca",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:integral_domain_on(A). " +
 			"∀M:set(B). " +
@@ -50,7 +50,7 @@ var IndependentRelocation = independentRelocationThm{family.Add(registry.ProofEn
 		Hypotheses: []string{
 			"spectral_prices(R, M, H)",
 			"site_tensor_on(R, I, T)",
-			"∃y:(num → num → num). T.coeff(y) ≠ R.zero",
+			"site_nonzero(R, T)",
 			"K ⊆ I",
 			"∀i:num. i ∈ I ∧ i ∉ K ⇒ x(i) ∈ M",
 			"∀i:num. i ∈ K ⇒ metric_between(M, price_distance(R, H), a(i), b(i), t(i), z(i))",
@@ -276,7 +276,7 @@ var IndependentRelocation = independentRelocationThm{family.Add(registry.ProofEn
 // n·2^(−k) times the windows plus the slack.
 var jointConvexityAtPower = jointConvexityAtPowerThm{family.Add(registry.ProofEntry{
 	Name: "jointConvexityAtPower",
-	Key:  "prop_9a0b4467d057256d",
+	Key:  "prop_71452a73c1f677ea",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:integral_domain_on(A). " +
 			"∀M:set(B). " +
@@ -294,7 +294,7 @@ var jointConvexityAtPower = jointConvexityAtPowerThm{family.Add(registry.ProofEn
 			"S ⊆ M",
 			"∃e f:B. e ∈ S ∧ f ∈ S ∧ e ≠ f",
 			"site_tensor_on(R, I, T)",
-			"∃y:(num → num → num). T.coeff(y) ≠ R.zero",
+			"site_nonzero(R, T)",
 			"K ⊆ I",
 			"∀i:num. i ∈ I ∧ i ∉ K ⇒ x(i) ∈ S",
 			"∀i:num. " +
@@ -359,8 +359,8 @@ var jointConvexityAtPower = jointConvexityAtPowerThm{family.Add(registry.ProofEn
 			By(onT, Read(site_tensor.PowerOn, ring)))
 		powerNonzero := arg.Have(
 			"and it is nonzero somewhere, a domain having no zero divisors",
-			"∃w:(num → num → num). «power».coeff(w) ≠ R.zero",
-			By(onT, nonzero, At(Read(site_tensor.PowerNonzero, R), I, T, n)))
+			"site_nonzero(R, «power»)",
+			By(onT, nonzero, site_tensor.SiteNonzeroDef, At(Read(site_tensor.PowerNonzero, R), I, T, n)))
 		twoInM := arg.Have(
 			"the two distinct sites of S are sites of M",
 			"∃e f:B. e ∈ M ∧ f ∈ M ∧ e ≠ f",
@@ -369,7 +369,7 @@ var jointConvexityAtPower = jointConvexityAtPowerThm{family.Add(registry.ProofEn
 			"renumbering the labels of the power gives a nonzero twin W costing what the power costs",
 			"∃W:site_tensor(A, num). "+
 				"    site_tensor_on(R, I, W) ∧ "+
-				"    (∃y:(num → num → num). W.coeff(y) ≠ R.zero) ∧ "+
+				"    site_nonzero(R, W) ∧ "+
 				"    (∀i:num. i ∈ I ⇒ W.labels(i) = number_labels(card(«power».labels(i)))) ∧ "+
 				"    (∀p:(num → B). image(p, I) ⊆ M ⇒ H(site_group(R, W, p)) = H(site_group(R, «power», p)))",
 			By(prices, twoInM, powerOn, powerNonzero, Read(placed_networks.PlacedNumbering, ring)))
@@ -634,7 +634,7 @@ var jointConvexityAtPower = jointConvexityAtPowerThm{family.Add(registry.ProofEn
 // law's masses summing to 1.
 var PlacementJointConvexity = placementJointConvexityThm{family.Add(registry.ProofEntry{
 	Name: "PlacementJointConvexity",
-	Key:  "prop_4a5e7da75f3fe67f",
+	Key:  "prop_5e561f864d8d005a",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:integral_domain_on(A). " +
 			"∀M:set(B). " +
@@ -647,7 +647,7 @@ var PlacementJointConvexity = placementJointConvexityThm{family.Add(registry.Pro
 		Hypotheses: []string{
 			"spectral_prices(R, M, H)",
 			"site_tensor_on(R, I, T)",
-			"∃y:(num → num → num). T.coeff(y) ≠ R.zero",
+			"site_nonzero(R, T)",
 			"K ⊆ I",
 			"∀i:num. i ∈ I ∧ i ∉ K ⇒ x(i) ∈ M",
 			"∀i:num. i ∈ K ⇒ metric_between(M, price_distance(R, H), a(i), b(i), t(i), z(i))",
@@ -897,7 +897,7 @@ var PriceBusemannConvexity = priceBusemannConvexityThm{family.Add(registry.Proof
 					ByArith(At(site_tensor.NumberLabelsCard, two), cardinality.CardEqZero.At(labels)))
 				tensor := g.Have(
 					"the wire is a tensor on its two ends, not zero over a nonzero ring",
-					"site_tensor_on(R, {0, 1}, «wire») ∧ (∃y:(num → num → num). «wire».coeff(y) ≠ R.zero)",
+					"site_tensor_on(R, {0, 1}, «wire») ∧ site_nonzero(R, «wire»)",
 					By(
 						nontrivial,
 						twoLabels,

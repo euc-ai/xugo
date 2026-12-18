@@ -8,6 +8,7 @@ package black_scholes
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -25,7 +26,7 @@ func (th blackScholesCallDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th blackScholesCallDefThm) At(S, K, r, σ, τ Typed[Real]) Fact {
+func (th blackScholesCallDefThm) At(S, K, r, σ, τ ext.Typed[Real]) Fact {
 	return At(th.entry, S, K, r, σ, τ)
 }
 
@@ -37,7 +38,7 @@ func (th blackScholesCallPriceThm) DepName() string { return th.entry.Name }
 
 func (th blackScholesCallPriceThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th blackScholesCallPriceThm) At(S, K, r, σ, T Typed[Real]) Fact {
+func (th blackScholesCallPriceThm) At(S, K, r, σ, T ext.Typed[Real]) Fact {
 	return At(th.entry, S, K, r, σ, T)
 }
 
@@ -49,7 +50,7 @@ func (th blackScholesD1DerivativeStockThm) DepName() string { return th.entry.Na
 
 func (th blackScholesD1DerivativeStockThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th blackScholesD1DerivativeStockThm) At(S, K, r, σ, τ Typed[Real]) Fact {
+func (th blackScholesD1DerivativeStockThm) At(S, K, r, σ, τ ext.Typed[Real]) Fact {
 	return At(th.entry, S, K, r, σ, τ)
 }
 
@@ -61,7 +62,7 @@ func (th blackScholesD2ShiftThm) DepName() string { return th.entry.Name }
 
 func (th blackScholesD2ShiftThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th blackScholesD2ShiftThm) At(S, K, r, σ, τ Typed[Real]) Fact {
+func (th blackScholesD2ShiftThm) At(S, K, r, σ, τ ext.Typed[Real]) Fact {
 	return At(th.entry, S, K, r, σ, τ)
 }
 
@@ -73,7 +74,7 @@ func (th blackScholesDeltaThm) DepName() string { return th.entry.Name }
 
 func (th blackScholesDeltaThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th blackScholesDeltaThm) At(S, K, r, σ, τ Typed[Real]) Fact {
+func (th blackScholesDeltaThm) At(S, K, r, σ, τ ext.Typed[Real]) Fact {
 	return At(th.entry, S, K, r, σ, τ)
 }
 
@@ -85,7 +86,7 @@ func (th blackScholesDensityIdentityThm) DepName() string { return th.entry.Name
 
 func (th blackScholesDensityIdentityThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th blackScholesDensityIdentityThm) At(S, K, r, σ, τ Typed[Real]) Fact {
+func (th blackScholesDensityIdentityThm) At(S, K, r, σ, τ ext.Typed[Real]) Fact {
 	return At(th.entry, S, K, r, σ, τ)
 }
 
@@ -97,7 +98,7 @@ func (th blackScholesGammaThm) DepName() string { return th.entry.Name }
 
 func (th blackScholesGammaThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th blackScholesGammaThm) At(S, K, r, σ, τ Typed[Real]) Fact {
+func (th blackScholesGammaThm) At(S, K, r, σ, τ ext.Typed[Real]) Fact {
 	return At(th.entry, S, K, r, σ, τ)
 }
 
@@ -109,7 +110,7 @@ func (th blackScholesPDEThm) DepName() string { return th.entry.Name }
 
 func (th blackScholesPDEThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th blackScholesPDEThm) At(S, K, r, σ, T, t Typed[Real]) Fact {
+func (th blackScholesPDEThm) At(S, K, r, σ, T, t ext.Typed[Real]) Fact {
 	return At(th.entry, S, K, r, σ, T, t)
 }
 
@@ -121,7 +122,7 @@ func (th blackScholesPDEThm) Read(instance any) blackScholesPDEReading {
 	return blackScholesPDEReading{fact: Read(th.entry, instance)}
 }
 
-func (th blackScholesPDEReading) At(S, K, r, σ Typed[Real]) Fact {
+func (th blackScholesPDEReading) At(S, K, r, σ ext.Typed[Real]) Fact {
 	return th.fact.At(S, K, r, σ)
 }
 
@@ -133,7 +134,7 @@ func (th blackScholesTerminalThm) DepName() string { return th.entry.Name }
 
 func (th blackScholesTerminalThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th blackScholesTerminalThm) At(S, K, r, σ Typed[Real]) Fact {
+func (th blackScholesTerminalThm) At(S, K, r, σ ext.Typed[Real]) Fact {
 	return At(th.entry, S, K, r, σ)
 }
 
@@ -145,7 +146,7 @@ func (th blackScholesThetaThm) DepName() string { return th.entry.Name }
 
 func (th blackScholesThetaThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th blackScholesThetaThm) At(S, K, r, σ, T, t Typed[Real]) Fact {
+func (th blackScholesThetaThm) At(S, K, r, σ, T, t ext.Typed[Real]) Fact {
 	return At(th.entry, S, K, r, σ, T, t)
 }
 
@@ -157,7 +158,7 @@ func (th blackScholesThetaThm) Read(instance any) blackScholesThetaReading {
 	return blackScholesThetaReading{fact: Read(th.entry, instance)}
 }
 
-func (th blackScholesThetaReading) At(S, K, r, σ Typed[Real]) Fact {
+func (th blackScholesThetaReading) At(S, K, r, σ ext.Typed[Real]) Fact {
 	return th.fact.At(S, K, r, σ)
 }
 
@@ -169,7 +170,7 @@ func (th blackScholesThetaMaturityThm) DepName() string { return th.entry.Name }
 
 func (th blackScholesThetaMaturityThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th blackScholesThetaMaturityThm) At(S, K, r, σ, τ Typed[Real]) Fact {
+func (th blackScholesThetaMaturityThm) At(S, K, r, σ, τ ext.Typed[Real]) Fact {
 	return At(th.entry, S, K, r, σ, τ)
 }
 
@@ -181,6 +182,6 @@ func (th lognormalCallExpectationThm) DepName() string { return th.entry.Name }
 
 func (th lognormalCallExpectationThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lognormalCallExpectationThm) At(m, v, K Typed[Real]) Fact {
+func (th lognormalCallExpectationThm) At(m, v, K ext.Typed[Real]) Fact {
 	return At(th.entry, m, v, K)
 }

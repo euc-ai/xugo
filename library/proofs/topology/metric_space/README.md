@@ -151,6 +151,49 @@ index along such a way between two sites (`vector/tensor/index_convexity`).
 | `BetweenDistanceFromStart` | `metric_between(M, d, a, b, t, z) ⇒ d(a, z) = t * d(a, b)` |
 | `BetweenDistanceToEnd` | `metric_between(M, d, a, b, t, z) ⇒ d(z, b) = (&1 - t) * d(a, b)` |
 
+## A pseudometric, and Busemann's convexity (pseudometric.go)
+
+A pseudometric on M asks of a distance what a metric space asks, less
+the separation of points: the distance vanishes between a point and
+itself, without asking that it vanish only there, reads the same both
+ways, and is never longer than a detour through a third point:
+`pseudometric(M, d)`. The distance of every metric space is one. It is
+a predicate on the carrier and the distance, not a structure of the
+chapter, and is read one clause at a time; that its distance is never
+negative is the argument that shows it for a metric space, the way out
+and back being a detour from a point to itself.
+
+A distance is convex in Busemann's sense on M, `busemann_convex(M, d)`,
+when two points at one fraction t of the way along two segments — each
+`metric_between` its ends — are no farther apart than (1 − t) times
+the distance between the segments' starts plus t times the distance
+between their ends. It asks nothing else of the distance, and is read
+at two segments with their conditions written out: Busemann's
+inequality. On the whole type, `pseudometric(𝕌, D) ∧
+busemann_convex(𝕌, D)`, the two make balls convex: a point dividing a
+segment is no farther from a centre than the farther end, by Busemann's
+inequality for the segment and the constant segment at the centre. And
+along a map choosing a point that divides each segment at each
+fraction, two choices on one segment lie as far apart as their
+fractions do, the choices obey Busemann's inequality, and points at
+distance 0 have the same distances: Busemann's inequality for a segment
+and itself puts two choices at one fraction at distance 0. The wire
+geometry chapter (`vector/tensor/wire_geometry`) reads all of this on
+its distances.
+
+| member | statement |
+|---|---|
+| `PseudometricDef` | `pseudometric(M, d) ⇔ (∀x. x ∈ M ⇒ d(x, x) = &0) ∧ (∀x y. x ∈ M ∧ y ∈ M ⇒ d(x, y) = d(y, x)) ∧ (∀x y z. x ∈ M ∧ y ∈ M ∧ z ∈ M ⇒ d(x, z) ≤ d(x, y) + d(y, z))` |
+| `MetricSpacePseudometric` | `metric_space(M, d) ⇒ pseudometric(M, d)` |
+| `PseudometricDistSelf` | `pseudometric(M, d) ∧ x ∈ M ⇒ d(x, x) = &0` |
+| `PseudometricDistSym` | `pseudometric(M, d) ∧ x ∈ M ∧ y ∈ M ⇒ d(x, y) = d(y, x)` |
+| `PseudometricDistTriangle` | `pseudometric(M, d) ∧ x ∈ M ∧ y ∈ M ∧ z ∈ M ⇒ d(x, z) ≤ d(x, y) + d(y, z)` |
+| `PseudometricDistNonneg` | `pseudometric(M, d) ∧ x ∈ M ∧ y ∈ M ⇒ &0 ≤ d(x, y)` |
+| `BusemannConvexDef` | `busemann_convex(M, d) ⇔ ∀x y z u v w t. metric_between(M, d, x, y, t, z) ∧ metric_between(M, d, u, v, t, w) ⇒ d(z, w) ≤ (&1 - t) * d(x, u) + t * d(y, v)` |
+| `BusemannInequality` | `busemann_convex(M, d) ∧ x ∈ M ∧ y ∈ M ∧ z ∈ M ∧ u ∈ M ∧ v ∈ M ∧ w ∈ M ∧ &0 ≤ t ∧ t ≤ &1 ∧ d(x, z) = t * d(x, y) ∧ d(z, y) = (&1 - t) * d(x, y) ∧ d(u, w) = t * d(u, v) ∧ d(w, v) = (&1 - t) * d(u, v) ⇒ d(z, w) ≤ (&1 - t) * d(x, u) + t * d(y, v)` |
+| `InterpolantRadiusBound` | `pseudometric(𝕌, D) ∧ busemann_convex(𝕌, D) ∧ &0 ≤ t ∧ t ≤ &1 ∧ D(x, z) = t * D(x, y) ∧ D(z, y) = (&1 - t) * D(x, y) ⇒ D(o, z) ≤ max(D(o, x), D(o, y))` |
+| `BusemannInterpolationLaws` | `pseudometric(𝕌, D) ∧ busemann_convex(𝕌, D) ∧ (∀x y t. &0 ≤ t ∧ t ≤ &1 ⇒ D(x, I(x, y, t)) = t * D(x, y) ∧ D(I(x, y, t), y) = (&1 - t) * D(x, y)) ⇒ (∀x y s t. &0 ≤ s ∧ s ≤ t ∧ t ≤ &1 ⇒ D(I(x, y, s), I(x, y, t)) = (t - s) * D(x, y)) ∧ (∀x y z w t. &0 ≤ t ∧ t ≤ &1 ⇒ D(I(x, y, t), I(z, w, t)) ≤ (&1 - t) * D(x, z) + t * D(y, w)) ∧ (∀x y z w. D(x, y) = &0 ∧ D(z, w) = &0 ⇒ D(x, z) = D(y, w))` |
+
 ## Countability (countability.go)
 
 The balls are a base of the metric topology, and so are the balls of
@@ -221,13 +264,15 @@ product of the factor metric topologies.
 
 A topology is metrizable when it is the topology of some distance on
 some set: `metrizable_space(T)`. A subspace of a metrizable space is
-one, the product of two is one, and a discrete space is one, under the
-distance that is 1 between distinct points.
+one, the product of two is one, a space homeomorphic to one is one, and
+a discrete space is one, under the distance that is 1 between distinct
+points.
 
 | member | statement |
 |---|---|
 | `MetrizableSpaceDef` | `metrizable_space(T) ⇔ ∃M. ∃d. metric_space(M, d) ∧ T = metric_topology` |
 | `MetrizableSubtopology` | `metrizable_space(T) ⇒ metrizable_space(subtopology(T, s))` |
+| `HomeomorphicMetrizable` | A space homeomorphic to a metrizable space is metrizable. — card |
 | `MetrizableProduct` | `metrizable_space(T) ∧ metrizable_space(S) ⇒ metrizable_space(product_topology(T, S))` |
 | `DiscreteMetrizable` | `metrizable_space({t \| t ⊆ X})` |
 ## Instances

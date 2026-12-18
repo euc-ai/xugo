@@ -7,6 +7,7 @@
 package sum_of_squares
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -20,7 +21,7 @@ func (th evenMultipleHalvesThm) DepName() string { return th.entry.Name }
 
 func (th evenMultipleHalvesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th evenMultipleHalvesThm) At(m, p, a, b, c, d Typed[Nat]) Fact {
+func (th evenMultipleHalvesThm) At(m, p, a, b, c, d ext.Typed[Nat]) Fact {
 	return At(th.entry, m, p, a, b, c, d)
 }
 
@@ -32,7 +33,7 @@ func (th evenMultipleHalvesThm) Read(instance any) evenMultipleHalvesReading {
 	return evenMultipleHalvesReading{fact: Read(th.entry, instance)}
 }
 
-func (th evenMultipleHalvesReading) At(p, a, b, c, d Typed[Nat]) Fact {
+func (th evenMultipleHalvesReading) At(p, a, b, c, d ext.Typed[Nat]) Fact {
 	return th.fact.At(p, a, b, c, d)
 }
 
@@ -44,7 +45,7 @@ func (th fermatTwoSquaresThm) DepName() string { return th.entry.Name }
 
 func (th fermatTwoSquaresThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th fermatTwoSquaresThm) At(p Typed[Nat]) Fact {
+func (th fermatTwoSquaresThm) At(p ext.Typed[Nat]) Fact {
 	return At(th.entry, p)
 }
 
@@ -64,7 +65,7 @@ func (th fourIntegerSquaresNaturalThm) DepName() string { return th.entry.Name }
 
 func (th fourIntegerSquaresNaturalThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th fourIntegerSquaresNaturalThm) At(n Typed[Nat], x, y, z, w Typed[Int]) Fact {
+func (th fourIntegerSquaresNaturalThm) At(n ext.Typed[Nat], x, y, z, w ext.Typed[Int]) Fact {
 	return At(th.entry, n, x, y, z, w)
 }
 
@@ -76,7 +77,7 @@ func (th fourSquareIdentityThm) DepName() string { return th.entry.Name }
 
 func (th fourSquareIdentityThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th fourSquareIdentityThm) At(a, b, c, d, e, f, g, h Typed[Int]) Fact {
+func (th fourSquareIdentityThm) At(a, b, c, d, e, f, g, h ext.Typed[Int]) Fact {
 	return At(th.entry, a, b, c, d, e, f, g, h)
 }
 
@@ -88,7 +89,7 @@ func (th halfOfFourSquaresThm) DepName() string { return th.entry.Name }
 
 func (th halfOfFourSquaresThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th halfOfFourSquaresThm) At(n, a, b, c, d Typed[Nat]) Fact {
+func (th halfOfFourSquaresThm) At(n, a, b, c, d ext.Typed[Nat]) Fact {
 	return At(th.entry, n, a, b, c, d)
 }
 
@@ -100,7 +101,7 @@ func (th lagrangeFourSquaresThm) DepName() string { return th.entry.Name }
 
 func (th lagrangeFourSquaresThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lagrangeFourSquaresThm) At(n Typed[Nat]) Fact {
+func (th lagrangeFourSquaresThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -112,7 +113,7 @@ func (th oddMultipleDescendsThm) DepName() string { return th.entry.Name }
 
 func (th oddMultipleDescendsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th oddMultipleDescendsThm) At(m, p, a, b, c, d Typed[Nat]) Fact {
+func (th oddMultipleDescendsThm) At(m, p, a, b, c, d ext.Typed[Nat]) Fact {
 	return At(th.entry, m, p, a, b, c, d)
 }
 
@@ -124,7 +125,7 @@ func (th oddMultipleDescendsThm) Read(instance any) oddMultipleDescendsReading {
 	return oddMultipleDescendsReading{fact: Read(th.entry, instance)}
 }
 
-func (th oddMultipleDescendsReading) At(p, a, b, c, d Typed[Nat]) Fact {
+func (th oddMultipleDescendsReading) At(p, a, b, c, d ext.Typed[Nat]) Fact {
 	return th.fact.At(p, a, b, c, d)
 }
 
@@ -136,7 +137,7 @@ func (th primeDividesTwoSquaresPlusOneThm) DepName() string { return th.entry.Na
 
 func (th primeDividesTwoSquaresPlusOneThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th primeDividesTwoSquaresPlusOneThm) At(p Typed[Nat]) Fact {
+func (th primeDividesTwoSquaresPlusOneThm) At(p ext.Typed[Nat]) Fact {
 	return At(th.entry, p)
 }
 
@@ -156,7 +157,7 @@ func (th primeFourSquaresThm) DepName() string { return th.entry.Name }
 
 func (th primeFourSquaresThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th primeFourSquaresThm) At(p Typed[Nat]) Fact {
+func (th primeFourSquaresThm) At(p ext.Typed[Nat]) Fact {
 	return At(th.entry, p)
 }
 
@@ -176,6 +177,6 @@ func (th sumFourSquaresMulThm) DepName() string { return th.entry.Name }
 
 func (th sumFourSquaresMulThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sumFourSquaresMulThm) At(m, n, a, b, c, d, e, f, g, h Typed[Nat]) Fact {
+func (th sumFourSquaresMulThm) At(m, n, a, b, c, d, e, f, g, h ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n, a, b, c, d, e, f, g, h)
 }

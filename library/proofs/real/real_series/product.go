@@ -403,9 +403,8 @@ var CauchyProduct = cauchyProductThm{family.Add(registry.ProofEntry{
 				gapVanishes := arg.Have(
 					"so the gap between the square and the triangle for |a| and |b| tends to u·v − u·v = 0",
 					"(λN:num. "+
-						"    (Σ_{i∈0 .. N} |a(i)|) * "+
-						"    Σ_{j∈0 .. N} |b(j)| - Σ_{n∈0 .. N} Σ_{k∈0 .. n} |a(k)| * "+
-						"    |b(n - k)|) ⟶ "+
+						"    (Σ_{i∈0 .. N} |a(i)|) * Σ_{j∈0 .. N} |b(j)| - "+
+						"    Σ_{n∈0 .. N} Σ_{k∈0 .. n} |a(k)| * |b(n - k)|) ⟶ "+
 						"&0",
 					By(
 						absSquareLimit,

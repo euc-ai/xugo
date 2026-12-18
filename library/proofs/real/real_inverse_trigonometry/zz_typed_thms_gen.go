@@ -8,6 +8,7 @@ package real_inverse_trigonometry
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -21,7 +22,7 @@ func (th arcsinBoundsThm) DepName() string { return th.entry.Name }
 
 func (th arcsinBoundsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th arcsinBoundsThm) At(y Typed[Real]) Fact {
+func (th arcsinBoundsThm) At(y ext.Typed[Real]) Fact {
 	return At(th.entry, y)
 }
 
@@ -33,7 +34,7 @@ func (th arcsinDerivativeThm) DepName() string { return th.entry.Name }
 
 func (th arcsinDerivativeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th arcsinDerivativeThm) At(y Typed[Real]) Fact {
+func (th arcsinDerivativeThm) At(y ext.Typed[Real]) Fact {
 	return At(th.entry, y)
 }
 
@@ -45,7 +46,7 @@ func (th arcsinSinThm) DepName() string { return th.entry.Name }
 
 func (th arcsinSinThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th arcsinSinThm) At(x Typed[Real]) Fact {
+func (th arcsinSinThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -57,7 +58,7 @@ func (th arcsinSpecThm) DepName() string { return th.entry.Name }
 
 func (th arcsinSpecThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th arcsinSpecThm) At(y Typed[Real]) Fact {
+func (th arcsinSpecThm) At(y ext.Typed[Real]) Fact {
 	return At(th.entry, y)
 }
 
@@ -69,7 +70,7 @@ func (th arctanBoundsThm) DepName() string { return th.entry.Name }
 
 func (th arctanBoundsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th arctanBoundsThm) At(y Typed[Real]) Fact {
+func (th arctanBoundsThm) At(y ext.Typed[Real]) Fact {
 	return At(th.entry, y)
 }
 
@@ -81,7 +82,7 @@ func (th arctanDerivativeThm) DepName() string { return th.entry.Name }
 
 func (th arctanDerivativeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th arctanDerivativeThm) At(y Typed[Real]) Fact {
+func (th arctanDerivativeThm) At(y ext.Typed[Real]) Fact {
 	return At(th.entry, y)
 }
 
@@ -93,7 +94,7 @@ func (th arctanNegThm) DepName() string { return th.entry.Name }
 
 func (th arctanNegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th arctanNegThm) At(y Typed[Real]) Fact {
+func (th arctanNegThm) At(y ext.Typed[Real]) Fact {
 	return At(th.entry, y)
 }
 
@@ -113,7 +114,7 @@ func (th arctanSpecThm) DepName() string { return th.entry.Name }
 
 func (th arctanSpecThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th arctanSpecThm) At(y Typed[Real]) Fact {
+func (th arctanSpecThm) At(y ext.Typed[Real]) Fact {
 	return At(th.entry, y)
 }
 
@@ -125,7 +126,7 @@ func (th arctanTanThm) DepName() string { return th.entry.Name }
 
 func (th arctanTanThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th arctanTanThm) At(x Typed[Real]) Fact {
+func (th arctanTanThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -153,7 +154,7 @@ func (th leibnizPartialDerivativeThm) DepName() string { return th.entry.Name }
 
 func (th leibnizPartialDerivativeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th leibnizPartialDerivativeThm) At(n Typed[Nat], x Typed[Real]) Fact {
+func (th leibnizPartialDerivativeThm) At(n ext.Typed[Nat], x ext.Typed[Real]) Fact {
 	return At(th.entry, n, x)
 }
 
@@ -173,7 +174,7 @@ func (th leibnizRemainderBoundThm) DepName() string { return th.entry.Name }
 
 func (th leibnizRemainderBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th leibnizRemainderBoundThm) At(n Typed[Nat]) Fact {
+func (th leibnizRemainderBoundThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -189,7 +190,7 @@ func (th realArcsinDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th realArcsinDefThm) At(y Typed[Real]) Fact {
+func (th realArcsinDefThm) At(y ext.Typed[Real]) Fact {
 	return At(th.entry, y)
 }
 
@@ -205,7 +206,7 @@ func (th realArctanDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th realArctanDefThm) At(y Typed[Real]) Fact {
+func (th realArctanDefThm) At(y ext.Typed[Real]) Fact {
 	return At(th.entry, y)
 }
 
@@ -221,7 +222,7 @@ func (th realTanDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th realTanDefThm) At(x Typed[Real]) Fact {
+func (th realTanDefThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -233,7 +234,7 @@ func (th sinArcsinThm) DepName() string { return th.entry.Name }
 
 func (th sinArcsinThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sinArcsinThm) At(y Typed[Real]) Fact {
+func (th sinArcsinThm) At(y ext.Typed[Real]) Fact {
 	return At(th.entry, y)
 }
 
@@ -245,7 +246,7 @@ func (th tanArctanThm) DepName() string { return th.entry.Name }
 
 func (th tanArctanThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th tanArctanThm) At(y Typed[Real]) Fact {
+func (th tanArctanThm) At(y ext.Typed[Real]) Fact {
 	return At(th.entry, y)
 }
 
@@ -257,7 +258,7 @@ func (th tanContinuousOnThm) DepName() string { return th.entry.Name }
 
 func (th tanContinuousOnThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th tanContinuousOnThm) At(a, b Typed[Real]) Fact {
+func (th tanContinuousOnThm) At(a, b ext.Typed[Real]) Fact {
 	return At(th.entry, a, b)
 }
 
@@ -269,7 +270,7 @@ func (th tanDerivativeThm) DepName() string { return th.entry.Name }
 
 func (th tanDerivativeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th tanDerivativeThm) At(c Typed[Real]) Fact {
+func (th tanDerivativeThm) At(c ext.Typed[Real]) Fact {
 	return At(th.entry, c)
 }
 
@@ -281,7 +282,7 @@ func (th tanDerivativeHalfPiThm) DepName() string { return th.entry.Name }
 
 func (th tanDerivativeHalfPiThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th tanDerivativeHalfPiThm) At(t Typed[Real]) Fact {
+func (th tanDerivativeHalfPiThm) At(t ext.Typed[Real]) Fact {
 	return At(th.entry, t)
 }
 
@@ -293,7 +294,7 @@ func (th tanNegThm) DepName() string { return th.entry.Name }
 
 func (th tanNegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th tanNegThm) At(x Typed[Real]) Fact {
+func (th tanNegThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -313,7 +314,7 @@ func (th tanStrictlyIncreasingThm) DepName() string { return th.entry.Name }
 
 func (th tanStrictlyIncreasingThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th tanStrictlyIncreasingThm) At(x, y Typed[Real]) Fact {
+func (th tanStrictlyIncreasingThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -333,6 +334,6 @@ func (th tanSurjectiveThm) DepName() string { return th.entry.Name }
 
 func (th tanSurjectiveThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th tanSurjectiveThm) At(y Typed[Real]) Fact {
+func (th tanSurjectiveThm) At(y ext.Typed[Real]) Fact {
 	return At(th.entry, y)
 }

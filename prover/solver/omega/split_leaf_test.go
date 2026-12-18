@@ -52,7 +52,7 @@ func TestSplitLeaf_Int(t *testing.T) {
 	if intDecides(t, []Term{or(eqT(s, one), eqT(s, intLit(2)))}, goal) {
 		t.Error("s = &1 ∨ s = &2 does not give s·s = &1")
 	}
-	if _, ok := intProveSplit(IntLinProve, nil, []Term{disj}, goal, nil); ok {
+	if _, ok := intProveSplit(t.Context(), IntLinProve, nil, []Term{disj}, goal, nil); ok {
 		t.Error("the split closed with no leaf prover: the branch is not linear")
 	}
 }

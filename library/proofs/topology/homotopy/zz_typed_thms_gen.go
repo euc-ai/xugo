@@ -8,6 +8,7 @@ package homotopy
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/topology/continuous"
@@ -32,7 +33,7 @@ func (th contractibleSpaceDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th contractibleSpaceDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th contractibleSpaceDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -48,7 +49,7 @@ func (th homotopicRelComposeLeftThm) Inst(bindA, bindB, bindC TypeBinding) Fact 
 	return Inst(th.entry, bindA, bindB, bindC)
 }
 
-func (th homotopicRelComposeLeftThm) At[Type0, Type1, Type2 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], U Typed[Set[Set[Type2]]], a Typed[Set[Type0]], f, g Typed[Fun[Type0, Type1]], k Typed[Fun[Type1, Type2]]) Fact {
+func (th homotopicRelComposeLeftThm) At[Type0, Type1, Type2 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], S ext.Typed[ext.Set[ext.Set[Type1]]], U ext.Typed[ext.Set[ext.Set[Type2]]], a ext.Typed[ext.Set[Type0]], f, g ext.Typed[ext.Fun[Type0, Type1]], k ext.Typed[ext.Fun[Type1, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(T, S, U, a, f, g, k)
 }
 
@@ -60,7 +61,7 @@ func (th homotopicRelComposeLeftThm) Read(instance any) homotopicRelComposeLeftR
 	return homotopicRelComposeLeftReading{fact: Read(th.entry, instance)}
 }
 
-func (th homotopicRelComposeLeftReading) At[Type1, Type2 TypePhantom](U Typed[Set[Set[Type2]]], k Typed[Fun[Type1, Type2]]) Fact {
+func (th homotopicRelComposeLeftReading) At[Type1, Type2 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type2]]], k ext.Typed[ext.Fun[Type1, Type2]]) Fact {
 	return th.fact.At(U, k)
 }
 
@@ -80,7 +81,7 @@ func (th homotopicRelDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th homotopicRelDefThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], a Typed[Set[Type0]], f, g Typed[Fun[Type0, Type1]]) Fact {
+func (th homotopicRelDefThm) At[Type0, Type1 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], S ext.Typed[ext.Set[ext.Set[Type1]]], a ext.Typed[ext.Set[Type0]], f, g ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, S, a, f, g)
 }
 
@@ -96,7 +97,7 @@ func (th homotopicRelReflThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th homotopicRelReflThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], a Typed[Set[Type0]], f Typed[Fun[Type0, Type1]]) Fact {
+func (th homotopicRelReflThm) At[Type0, Type1 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], S ext.Typed[ext.Set[ext.Set[Type1]]], a ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, S, a, f)
 }
 
@@ -111,7 +112,7 @@ func (th homotopicRelReflThm) Read[S interface {
 	return homotopicRelReflReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th homotopicRelReflReading[Car0, Car1]) At[Type0 TypePhantom](a Typed[Set[Type0]]) Fact {
+func (th homotopicRelReflReading[Car0, Car1]) At[Type0 TypePhantom](a ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(a)
 }
 
@@ -127,7 +128,7 @@ func (th homotopicRelSymThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th homotopicRelSymThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], a Typed[Set[Type0]], f, g Typed[Fun[Type0, Type1]]) Fact {
+func (th homotopicRelSymThm) At[Type0, Type1 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], S ext.Typed[ext.Set[ext.Set[Type1]]], a ext.Typed[ext.Set[Type0]], f, g ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, S, a, f, g)
 }
 
@@ -151,7 +152,7 @@ func (th homotopicRelTransThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th homotopicRelTransThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], a Typed[Set[Type0]], f, g, h Typed[Fun[Type0, Type1]]) Fact {
+func (th homotopicRelTransThm) At[Type0, Type1 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], S ext.Typed[ext.Set[ext.Set[Type1]]], a ext.Typed[ext.Set[Type0]], f, g, h ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, S, a, f, g, h)
 }
 
@@ -166,7 +167,7 @@ func (th homotopicRelTransThm) Read[S interface {
 	return homotopicRelTransReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th homotopicRelTransReading[Car0]) At[Type0, Type1 TypePhantom](S Typed[Set[Set[Type1]]], a Typed[Set[Type0]], f, g, h Typed[Fun[Type0, Type1]]) Fact {
+func (th homotopicRelTransReading[Car0]) At[Type0, Type1 TypePhantom](S ext.Typed[ext.Set[ext.Set[Type1]]], a ext.Typed[ext.Set[Type0]], f, g, h ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.fact.At(S, a, f, g, h)
 }
 
@@ -182,7 +183,7 @@ func (th homotopyAlongPathThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th homotopyAlongPathThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], H Typed[Fun[Prod[Type0, Real], Type1]], g Typed[Fun[Real, Type0]]) Fact {
+func (th homotopyAlongPathThm) At[Type0, Type1 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], S ext.Typed[ext.Set[ext.Set[Type1]]], H ext.Typed[ext.Fun[ext.Prod[Type0, Real], Type1]], g ext.Typed[ext.Fun[Real, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, S, H, g)
 }
 
@@ -194,7 +195,7 @@ func (th homotopyAlongPathThm) Read(instance any) homotopyAlongPathReading {
 	return homotopyAlongPathReading{fact: Read(th.entry, instance)}
 }
 
-func (th homotopyAlongPathReading) At[Type0, Type1 TypePhantom](S Typed[Set[Set[Type1]]], H Typed[Fun[Prod[Type0, Real], Type1]]) Fact {
+func (th homotopyAlongPathReading) At[Type0, Type1 TypePhantom](S ext.Typed[ext.Set[ext.Set[Type1]]], H ext.Typed[ext.Fun[ext.Prod[Type0, Real], Type1]]) Fact {
 	return th.fact.At(S, H)
 }
 
@@ -214,7 +215,7 @@ func (th homotopyEquivalenceDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th homotopyEquivalenceDefThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], f Typed[Fun[Type0, Type1]], g Typed[Fun[Type1, Type0]]) Fact {
+func (th homotopyEquivalenceDefThm) At[Type0, Type1 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], S ext.Typed[ext.Set[ext.Set[Type1]]], f ext.Typed[ext.Fun[Type0, Type1]], g ext.Typed[ext.Fun[Type1, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, S, f, g)
 }
 
@@ -234,7 +235,7 @@ func (th pathHomotopicDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pathHomotopicDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], g, h Typed[Fun[Real, Type0]]) Fact {
+func (th pathHomotopicDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], g, h ext.Typed[ext.Fun[Real, Type0]]) Fact {
 	return th.Inst[Type0]().At(T, g, h)
 }
 
@@ -250,7 +251,7 @@ func (th pathHomotopicEndsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pathHomotopicEndsThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], g, h Typed[Fun[Real, Type0]]) Fact {
+func (th pathHomotopicEndsThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], g, h ext.Typed[ext.Fun[Real, Type0]]) Fact {
 	return th.Inst[Type0]().At(T, g, h)
 }
 
@@ -278,7 +279,7 @@ func (th pathHomotopicEquivalenceThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pathHomotopicEquivalenceThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th pathHomotopicEquivalenceThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -294,7 +295,7 @@ func (th pathHomotopicPathsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pathHomotopicPathsThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], g, h Typed[Fun[Real, Type0]]) Fact {
+func (th pathHomotopicPathsThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], g, h ext.Typed[ext.Fun[Real, Type0]]) Fact {
 	return th.Inst[Type0]().At(T, g, h)
 }
 
@@ -318,7 +319,7 @@ func (th pathJoinAssocThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pathJoinAssocThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], g, h, k Typed[Fun[Real, Type0]]) Fact {
+func (th pathJoinAssocThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], g, h, k ext.Typed[ext.Fun[Real, Type0]]) Fact {
 	return th.Inst[Type0]().At(T, g, h, k)
 }
 
@@ -330,7 +331,7 @@ func (th pathJoinAssocThm) Read(instance any) pathJoinAssocReading {
 	return pathJoinAssocReading{fact: Read(th.entry, instance)}
 }
 
-func (th pathJoinAssocReading) At[Type0 TypePhantom](h, k Typed[Fun[Real, Type0]]) Fact {
+func (th pathJoinAssocReading) At[Type0 TypePhantom](h, k ext.Typed[ext.Fun[Real, Type0]]) Fact {
 	return th.fact.At(h, k)
 }
 
@@ -346,7 +347,7 @@ func (th pathJoinConstantLeftThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pathJoinConstantLeftThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], g Typed[Fun[Real, Type0]]) Fact {
+func (th pathJoinConstantLeftThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], g ext.Typed[ext.Fun[Real, Type0]]) Fact {
 	return th.Inst[Type0]().At(T, g)
 }
 
@@ -370,7 +371,7 @@ func (th pathJoinConstantRightThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pathJoinConstantRightThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], g Typed[Fun[Real, Type0]]) Fact {
+func (th pathJoinConstantRightThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], g ext.Typed[ext.Fun[Real, Type0]]) Fact {
 	return th.Inst[Type0]().At(T, g)
 }
 
@@ -394,7 +395,7 @@ func (th pathJoinHomotopicThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pathJoinHomotopicThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], g, g_, h, h_ Typed[Fun[Real, Type0]]) Fact {
+func (th pathJoinHomotopicThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], g, g_, h, h_ ext.Typed[ext.Fun[Real, Type0]]) Fact {
 	return th.Inst[Type0]().At(T, g, g_, h, h_)
 }
 
@@ -406,7 +407,7 @@ func (th pathJoinHomotopicThm) Read(instance any) pathJoinHomotopicReading {
 	return pathJoinHomotopicReading{fact: Read(th.entry, instance)}
 }
 
-func (th pathJoinHomotopicReading) At[Type0 TypePhantom](h, h_ Typed[Fun[Real, Type0]]) Fact {
+func (th pathJoinHomotopicReading) At[Type0 TypePhantom](h, h_ ext.Typed[ext.Fun[Real, Type0]]) Fact {
 	return th.fact.At(h, h_)
 }
 
@@ -422,7 +423,7 @@ func (th pathJoinReverseLeftThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pathJoinReverseLeftThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], g Typed[Fun[Real, Type0]]) Fact {
+func (th pathJoinReverseLeftThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], g ext.Typed[ext.Fun[Real, Type0]]) Fact {
 	return th.Inst[Type0]().At(T, g)
 }
 
@@ -446,7 +447,7 @@ func (th pathJoinReverseRightThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pathJoinReverseRightThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], g Typed[Fun[Real, Type0]]) Fact {
+func (th pathJoinReverseRightThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], g ext.Typed[ext.Fun[Real, Type0]]) Fact {
 	return th.Inst[Type0]().At(T, g)
 }
 
@@ -470,7 +471,7 @@ func (th pathReparametriseHomotopicThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pathReparametriseHomotopicThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], g Typed[Fun[Real, Type0]], a, b Typed[Fun[Real, Real]]) Fact {
+func (th pathReparametriseHomotopicThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], g ext.Typed[ext.Fun[Real, Type0]], a, b ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return th.Inst[Type0]().At(T, g, a, b)
 }
 
@@ -482,7 +483,7 @@ func (th pathReparametriseHomotopicThm) Read(instance any) pathReparametriseHomo
 	return pathReparametriseHomotopicReading{fact: Read(th.entry, instance)}
 }
 
-func (th pathReparametriseHomotopicReading) At(a, b Typed[Fun[Real, Real]]) Fact {
+func (th pathReparametriseHomotopicReading) At(a, b ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return th.fact.At(a, b)
 }
 
@@ -498,7 +499,7 @@ func (th pathReverseHomotopicThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pathReverseHomotopicThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], g, h Typed[Fun[Real, Type0]]) Fact {
+func (th pathReverseHomotopicThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], g, h ext.Typed[ext.Fun[Real, Type0]]) Fact {
 	return th.Inst[Type0]().At(T, g, h)
 }
 

@@ -7,7 +7,6 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/iterate/real/real_sum"
-	"github.com/euc-ai/xugo/library/proofs/nat_num/binomial"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/real/real_archimedean"
@@ -138,76 +137,6 @@ var ExpZero = expZeroThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
-// ExpProductTerm — the binomial theorem divided by n!. The divisor goes
-// into the sum, and term by term C(n, k)/n! is 1/(k!·(n − k)!), because
-// k!·(n − k)!·C(n, k) = n! and C(n, k), taken within its row, is not 0.
-var ExpProductTerm = expProductTermThm{family.Add(registry.ProofEntry{
-	Name: "ExpProductTerm",
-	Key:  "prop_3c19cab4a833c64",
-	Build: family.Theorem(
-		"∀x y:real. ∀n:num. "+
-			"    Σ_{k∈0 .. n} real_pow(x, k) / &factorial(k) * (real_pow(y, n - k) / &factorial(n - k)) = "+
-			"    real_pow(x + y, n) / &factorial(n)",
-		func(arg *Argument, x, y *Expr[Real], n *Expr[Nat]) {
-			termwise := arg.Have(
-				"term by term, the product of the two series' terms is the binomial term divided by n!",
-				Statement{
-					Binders: "∀k:num.",
-					Hypotheses: []string{
-						"0 ≤ k",
-						"k ≤ n",
-					},
-					Conclusion: "real_pow(x, k) / &factorial(k) * (real_pow(y, n - k) / &factorial(n - k)) = " +
-						"&binomial(n, k) * real_pow(x, k) * real_pow(y, n - k) / &factorial(n)",
-				},
-				Derive(func(b *Argument) {
-					k := b.FixAs[Nat]()
-					inRow := b.Assume()
-					factorials := b.Have(
-						"k!·(n − k)!·C(n, k) = n!, carried into ℝ, where the embedding multiplies",
-						"&factorial(k) * &factorial(n - k) * &binomial(n, k) = &factorial(n)",
-						By(
-							inRow,
-							binomial.FactorialFormula.At(n, k),
-							real_construction.OfNumMul.At(b.TermAs[Nat]("factorial(k)"), b.TermAs[Nat]("factorial(n - k)")),
-							real_construction.OfNumMul.At(
-								b.TermAs[Nat]("factorial(k) * factorial(n - k)"), b.TermAs[Nat]("binomial(n, k)"))))
-					entryNonzero := b.Have(
-						"column k lies within row n, so C(n, k) is not 0",
-						"binomial(n, k) ≠ 0",
-						ByArith(inRow, binomial.EqZero.At(n, k)))
-					nonzero := b.Have(
-						"nor is its image in ℝ",
-						"&binomial(n, k) ≠ &0",
-						By(entryNonzero, real_construction.OfNumEq))
-					b.Show(
-						"n! is k!·(n − k)!·C(n, k), so C(n, k) cancels against its inverse, leaving the two quotients",
-						// ↦ … = &binomial(n, k) * … / (&factorial(k) * &factorial(n - k) * &binomial(n, k))
-						factorials.RwRev(),
-						Simp(Fwd(real_field.RealDivDef), Fwd(field.InvMul.Read(real_field.Field))),
-						ByArith(nonzero))
-				}))
-
-			arg.Show(
-				"divide the binomial theorem by n!",
-				CalcEq(
-					Leg(
-						arg.TermAs[Real](
-							"Σ_{k∈0 .. n} &binomial(n, k) * real_pow(x, k) * real_pow(y, n - k) / &factorial(n)"),
-						"term by term, as above",
-						By(termwise, real_sum.IntervalCongruence)),
-					Leg(
-						arg.TermAs[Real](
-							"(Σ_{k∈0 .. n} &binomial(n, k) * real_pow(x, k) * real_pow(y, n - k)) / &factorial(n)"),
-						"n! divides every term alike, so it divides the sum",
-						Simp(Fwd(real_field.RealDivDef)),
-						Cite(real_sum.ScalarRight.Inst[Nat]())),
-					FinalLeg(
-						"and the sum is (x + y)ⁿ by the binomial theorem",
-						Cite(real_pow.BinomialExpansion))))
-		}),
-})}
-
 // ExpAdd — the functional equation of exp. The exponential series
 // converges absolutely, the sizes of its terms at z being its terms at
 // |z|, so the Cauchy product of the series at x and at y sums to
@@ -239,7 +168,7 @@ var ExpAdd = expAddThm{family.Add(registry.ProofEntry{
 			seriesAtSum := arg.Have(
 				"its n-th term is (x + y)ⁿ/n!, so it is the series at x + y",
 				"real_sums(λn:num. real_pow(x + y, n) / &factorial(n), exp(x) * exp(y))",
-				By(product, ExpProductTerm))
+				By(product, real_pow.BinomialOverFactorial))
 			arg.Show(
 				"which sums to exp(x + y) as well, and a series has only one sum",
 				By(seriesAtSum, ExpSums, real_series.SumsUnique))

@@ -46,6 +46,11 @@
 // - pfaffian — the signed matching sum of an alternating matrix, its
 // congruence and determinant identities, and vanishing on a unimodular
 // kernel vector over any commutative carrier ring.
+// - fock_space — fermions on the sites 0, 1, 2, …: occupation states and
+// their Fock weights, the Fock mode coefficients and binomial minors,
+// Wick's identity, minors of set-indexed integer matrices with
+// Cauchy–Binet and the Pascal left inverse, and the factorization of the
+// identity on pairs of states through channels of higher energy.
 // - euclidean — the reals: positivity of `dot`, the norm as its
 // square root, the distance, and the inequalities (Cauchy–Schwarz,
 // the triangle inequality) that make ℝⁿ a metric space.
@@ -148,7 +153,9 @@
 // sits above vec_smooth and real/lebesgue_integral, its one-variable
 // integral being Lebesgue's; simplex_integral above vec_integral, vec_form
 // and euclidean_simplex, whose integral, forms and affine coordinates it
-// reads. lattice sits above ℤ, at whose ring it
+// reads. fock_space sits above matrix, whose set-indexed inverses its
+// Pascal inverse reads, and reads nothing of tensor/; the tensor chapter
+// wire_geometry reads it. lattice sits above ℤ, at whose ring it
 // reads the generic chapters, and above euclidean, whose order facts
 // are the ones it carries back to the integer vectors.
 // None of them is a chapter of `cartesian/`: that domain's term-level
@@ -170,6 +177,7 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/vector/euclidean"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/euclidean_simplex"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/euclidean_topology"
+	_ "github.com/euc-ai/xugo/library/proofs/vector/fock_space"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/form_homotopy"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/inverse_function"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/jordan_curve"

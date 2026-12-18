@@ -7,6 +7,7 @@
 package bit_arith
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -20,7 +21,7 @@ func (th addAndOrThm) DepName() string { return th.entry.Name }
 
 func (th addAndOrThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th addAndOrThm) At(x, y Typed[Nat]) Fact {
+func (th addAndOrThm) At(x, y ext.Typed[Nat]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -32,7 +33,7 @@ func (th addAndXorThm) DepName() string { return th.entry.Name }
 
 func (th addAndXorThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th addAndXorThm) At(x, y Typed[Nat]) Fact {
+func (th addAndXorThm) At(x, y ext.Typed[Nat]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -44,7 +45,7 @@ func (th addAsAndOrThm) DepName() string { return th.entry.Name }
 
 func (th addAsAndOrThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th addAsAndOrThm) At(n, x, y Typed[Nat]) Fact {
+func (th addAsAndOrThm) At(n, x, y ext.Typed[Nat]) Fact {
 	return At(th.entry, n, x, y)
 }
 
@@ -56,7 +57,7 @@ func (th addIsOrThm) DepName() string { return th.entry.Name }
 
 func (th addIsOrThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th addIsOrThm) At(n, x, y Typed[Nat]) Fact {
+func (th addIsOrThm) At(n, x, y ext.Typed[Nat]) Fact {
 	return At(th.entry, n, x, y)
 }
 
@@ -68,7 +69,7 @@ func (th addIsOrIffThm) DepName() string { return th.entry.Name }
 
 func (th addIsOrIffThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th addIsOrIffThm) At(n, x, y Typed[Nat]) Fact {
+func (th addIsOrIffThm) At(n, x, y ext.Typed[Nat]) Fact {
 	return At(th.entry, n, x, y)
 }
 
@@ -80,7 +81,7 @@ func (th addIsXorThm) DepName() string { return th.entry.Name }
 
 func (th addIsXorThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th addIsXorThm) At(n, x, y Typed[Nat]) Fact {
+func (th addIsXorThm) At(n, x, y ext.Typed[Nat]) Fact {
 	return At(th.entry, n, x, y)
 }
 
@@ -92,7 +93,7 @@ func (th allOnesThm) DepName() string { return th.entry.Name }
 
 func (th allOnesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th allOnesThm) At(n Typed[Nat]) Fact {
+func (th allOnesThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -104,7 +105,7 @@ func (th andLessEqThm) DepName() string { return th.entry.Name }
 
 func (th andLessEqThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th andLessEqThm) At(x, y Typed[Nat]) Fact {
+func (th andLessEqThm) At(x, y ext.Typed[Nat]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -116,7 +117,7 @@ func (th andLessEqMinThm) DepName() string { return th.entry.Name }
 
 func (th andLessEqMinThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th andLessEqMinThm) At(x, y Typed[Nat]) Fact {
+func (th andLessEqMinThm) At(x, y ext.Typed[Nat]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -128,7 +129,7 @@ func (th lessEqBitsThm) DepName() string { return th.entry.Name }
 
 func (th lessEqBitsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessEqBitsThm) At(n, x, y Typed[Nat]) Fact {
+func (th lessEqBitsThm) At(n, x, y ext.Typed[Nat]) Fact {
 	return At(th.entry, n, x, y)
 }
 
@@ -140,7 +141,7 @@ func (th negAsAddThm) DepName() string { return th.entry.Name }
 
 func (th negAsAddThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th negAsAddThm) At(n, x Typed[Nat]) Fact {
+func (th negAsAddThm) At(n, x ext.Typed[Nat]) Fact {
 	return At(th.entry, n, x)
 }
 
@@ -152,7 +153,7 @@ func (th negOneIsNotZeroThm) DepName() string { return th.entry.Name }
 
 func (th negOneIsNotZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th negOneIsNotZeroThm) At(n Typed[Nat]) Fact {
+func (th negOneIsNotZeroThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -164,7 +165,7 @@ func (th notAddThm) DepName() string { return th.entry.Name }
 
 func (th notAddThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th notAddThm) At(n, x, y Typed[Nat]) Fact {
+func (th notAddThm) At(n, x, y ext.Typed[Nat]) Fact {
 	return At(th.entry, n, x, y)
 }
 
@@ -176,7 +177,7 @@ func (th notAsSubThm) DepName() string { return th.entry.Name }
 
 func (th notAsSubThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th notAsSubThm) At(n, x Typed[Nat]) Fact {
+func (th notAsSubThm) At(n, x ext.Typed[Nat]) Fact {
 	return At(th.entry, n, x)
 }
 
@@ -188,7 +189,7 @@ func (th notNegThm) DepName() string { return th.entry.Name }
 
 func (th notNegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th notNegThm) At(n, x Typed[Nat]) Fact {
+func (th notNegThm) At(n, x ext.Typed[Nat]) Fact {
 	return At(th.entry, n, x)
 }
 
@@ -200,7 +201,7 @@ func (th notSubThm) DepName() string { return th.entry.Name }
 
 func (th notSubThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th notSubThm) At(n, x, y Typed[Nat]) Fact {
+func (th notSubThm) At(n, x, y ext.Typed[Nat]) Fact {
 	return At(th.entry, n, x, y)
 }
 
@@ -212,7 +213,7 @@ func (th orAndXorThm) DepName() string { return th.entry.Name }
 
 func (th orAndXorThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th orAndXorThm) At(x, y Typed[Nat]) Fact {
+func (th orAndXorThm) At(x, y ext.Typed[Nat]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -224,7 +225,7 @@ func (th orDisjointThm) DepName() string { return th.entry.Name }
 
 func (th orDisjointThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th orDisjointThm) At(x, y Typed[Nat]) Fact {
+func (th orDisjointThm) At(x, y ext.Typed[Nat]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -236,7 +237,7 @@ func (th orLessEqThm) DepName() string { return th.entry.Name }
 
 func (th orLessEqThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th orLessEqThm) At(x, y Typed[Nat]) Fact {
+func (th orLessEqThm) At(x, y ext.Typed[Nat]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -248,7 +249,7 @@ func (th orLessEqMaxThm) DepName() string { return th.entry.Name }
 
 func (th orLessEqMaxThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th orLessEqMaxThm) At(x, y Typed[Nat]) Fact {
+func (th orLessEqMaxThm) At(x, y ext.Typed[Nat]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -260,7 +261,7 @@ func (th orXorEqThm) DepName() string { return th.entry.Name }
 
 func (th orXorEqThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th orXorEqThm) At(x, y Typed[Nat]) Fact {
+func (th orXorEqThm) At(x, y ext.Typed[Nat]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -272,7 +273,7 @@ func (th orXorGenThm) DepName() string { return th.entry.Name }
 
 func (th orXorGenThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th orXorGenThm) At(n, x, y Typed[Nat]) Fact {
+func (th orXorGenThm) At(n, x, y ext.Typed[Nat]) Fact {
 	return At(th.entry, n, x, y)
 }
 
@@ -284,7 +285,7 @@ func (th subXorThm) DepName() string { return th.entry.Name }
 
 func (th subXorThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th subXorThm) At(n, x, y Typed[Nat]) Fact {
+func (th subXorThm) At(n, x, y ext.Typed[Nat]) Fact {
 	return At(th.entry, n, x, y)
 }
 
@@ -296,7 +297,7 @@ func (th valNegOneThm) DepName() string { return th.entry.Name }
 
 func (th valNegOneThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th valNegOneThm) At(n Typed[Nat]) Fact {
+func (th valNegOneThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -308,7 +309,7 @@ func (th valNotThm) DepName() string { return th.entry.Name }
 
 func (th valNotThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th valNotThm) At(n, x Typed[Nat]) Fact {
+func (th valNotThm) At(n, x ext.Typed[Nat]) Fact {
 	return At(th.entry, n, x)
 }
 
@@ -320,7 +321,7 @@ func (th addSubCancelThm) DepName() string { return th.entry.Name }
 
 func (th addSubCancelThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th addSubCancelThm) At(n, x, y Typed[Nat]) Fact {
+func (th addSubCancelThm) At(n, x, y ext.Typed[Nat]) Fact {
 	return At(th.entry, n, x, y)
 }
 
@@ -332,7 +333,7 @@ func (th bitValueAndOrSplitThm) DepName() string { return th.entry.Name }
 
 func (th bitValueAndOrSplitThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th bitValueAndOrSplitThm) At(p, q Typed[Bool]) Fact {
+func (th bitValueAndOrSplitThm) At(p, q ext.Typed[Bool]) Fact {
 	return At(th.entry, p, q)
 }
 
@@ -344,7 +345,7 @@ func (th bitValueOrSplitThm) DepName() string { return th.entry.Name }
 
 func (th bitValueOrSplitThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th bitValueOrSplitThm) At(p, q Typed[Bool]) Fact {
+func (th bitValueOrSplitThm) At(p, q ext.Typed[Bool]) Fact {
 	return At(th.entry, p, q)
 }
 
@@ -356,7 +357,7 @@ func (th bitsSubsetLessEqThm) DepName() string { return th.entry.Name }
 
 func (th bitsSubsetLessEqThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th bitsSubsetLessEqThm) At(x, y Typed[Nat]) Fact {
+func (th bitsSubsetLessEqThm) At(x, y ext.Typed[Nat]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -368,7 +369,7 @@ func (th coveredBitsBoundThm) DepName() string { return th.entry.Name }
 
 func (th coveredBitsBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th coveredBitsBoundThm) At(n, x, y, z Typed[Nat]) Fact {
+func (th coveredBitsBoundThm) At(n, x, y, z ext.Typed[Nat]) Fact {
 	return At(th.entry, n, x, y, z)
 }
 
@@ -380,7 +381,7 @@ func (th joinWithComplementThm) DepName() string { return th.entry.Name }
 
 func (th joinWithComplementThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th joinWithComplementThm) At(n, x Typed[Nat]) Fact {
+func (th joinWithComplementThm) At(n, x ext.Typed[Nat]) Fact {
 	return At(th.entry, n, x)
 }
 
@@ -392,7 +393,7 @@ func (th maskPlusOneThm) DepName() string { return th.entry.Name }
 
 func (th maskPlusOneThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th maskPlusOneThm) At(n Typed[Nat]) Fact {
+func (th maskPlusOneThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -404,7 +405,7 @@ func (th meetWithComplementThm) DepName() string { return th.entry.Name }
 
 func (th meetWithComplementThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th meetWithComplementThm) At(n, x Typed[Nat]) Fact {
+func (th meetWithComplementThm) At(n, x ext.Typed[Nat]) Fact {
 	return At(th.entry, n, x)
 }
 
@@ -416,7 +417,7 @@ func (th modPowTwoSucThm) DepName() string { return th.entry.Name }
 
 func (th modPowTwoSucThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th modPowTwoSucThm) At(k, x Typed[Nat]) Fact {
+func (th modPowTwoSucThm) At(k, x ext.Typed[Nat]) Fact {
 	return At(th.entry, k, x)
 }
 
@@ -428,7 +429,7 @@ func (th windowAddSplitThm) DepName() string { return th.entry.Name }
 
 func (th windowAddSplitThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th windowAddSplitThm) At(k, x, y Typed[Nat]) Fact {
+func (th windowAddSplitThm) At(k, x, y ext.Typed[Nat]) Fact {
 	return At(th.entry, k, x, y)
 }
 
@@ -440,7 +441,7 @@ func (th windowMonotoneThm) DepName() string { return th.entry.Name }
 
 func (th windowMonotoneThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th windowMonotoneThm) At(k, x, y Typed[Nat]) Fact {
+func (th windowMonotoneThm) At(k, x, y ext.Typed[Nat]) Fact {
 	return At(th.entry, k, x, y)
 }
 
@@ -452,6 +453,6 @@ func (th windowOrSplitThm) DepName() string { return th.entry.Name }
 
 func (th windowOrSplitThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th windowOrSplitThm) At(k, x, y Typed[Nat]) Fact {
+func (th windowOrSplitThm) At(k, x, y ext.Typed[Nat]) Fact {
 	return At(th.entry, k, x, y)
 }

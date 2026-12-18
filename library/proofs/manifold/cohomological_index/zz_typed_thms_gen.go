@@ -8,6 +8,7 @@ package cohomological_index
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/manifold/smooth_manifold"
 	"github.com/euc-ai/xugo/library/proofs/topology/k_compact_support"
@@ -38,7 +39,7 @@ func (th atiyahSingerCohomologicalThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th atiyahSingerCohomologicalThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], a Typed[Set[RelativeTriple[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]]]]]) Fact {
+func (th atiyahSingerCohomologicalThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], a ext.Typed[ext.Set[RelativeTriple[ext.Prod[Type0, ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]]]]]) Fact {
 	return th.Inst[Type0]().At(M, a)
 }
 
@@ -50,7 +51,7 @@ func (th atiyahSingerCohomologicalThm) Read(instance any) atiyahSingerCohomologi
 	return atiyahSingerCohomologicalReading{fact: Read(th.entry, instance)}
 }
 
-func (th atiyahSingerCohomologicalReading) At[Type0 TypePhantom](a Typed[Set[RelativeTriple[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]]]]]) Fact {
+func (th atiyahSingerCohomologicalReading) At[Type0 TypePhantom](a ext.Typed[ext.Set[RelativeTriple[ext.Prod[Type0, ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]]]]]) Fact {
 	return th.fact.At(a)
 }
 
@@ -70,7 +71,7 @@ func (th cohomologicalIndexDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th cohomologicalIndexDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], a Typed[Set[RelativeTriple[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]]]]]) Fact {
+func (th cohomologicalIndexDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], a ext.Typed[ext.Set[RelativeTriple[ext.Prod[Type0, ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]]]]]) Fact {
 	return th.Inst[Type0]().At(M, a)
 }
 
@@ -86,7 +87,7 @@ func (th complexTangentThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th complexTangentThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], f Typed[Fun2[Type0, Nat, Real]]) Fact {
+func (th complexTangentThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[Nat], f ext.Typed[ext.Fun2[Type0, Nat, Real]]) Fact {
 	return th.Inst[Type0]().At(M, N, f)
 }
 
@@ -102,7 +103,7 @@ func (th cotangentOrientationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th cotangentOrientationThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]]) Fact {
+func (th cotangentOrientationThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(M)
 }
 
@@ -126,7 +127,7 @@ func (th embeddedTangentIsomorphicThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th embeddedTangentIsomorphicThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N_1, N_2 Typed[Nat], f, g Typed[Fun2[Type0, Nat, Real]]) Fact {
+func (th embeddedTangentIsomorphicThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N_1, N_2 ext.Typed[Nat], f, g ext.Typed[ext.Fun2[Type0, Nat, Real]]) Fact {
 	return th.Inst[Type0]().At(M, N_1, N_2, f, g)
 }
 
@@ -142,7 +143,7 @@ func (th integrandCarrierThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integrandCarrierThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], a Typed[Set[RelativeTriple[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]]]]]) Fact {
+func (th integrandCarrierThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], a ext.Typed[ext.Set[RelativeTriple[ext.Prod[Type0, ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]]]]]) Fact {
 	return th.Inst[Type0]().At(M, a)
 }
 
@@ -154,7 +155,7 @@ func (th integrandCarrierThm) Read(instance any) integrandCarrierReading {
 	return integrandCarrierReading{fact: Read(th.entry, instance)}
 }
 
-func (th integrandCarrierReading) At[Type0 TypePhantom](a Typed[Set[RelativeTriple[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]]]]]) Fact {
+func (th integrandCarrierReading) At[Type0 TypePhantom](a ext.Typed[ext.Set[RelativeTriple[ext.Prod[Type0, ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]]]]]) Fact {
 	return th.fact.At(a)
 }
 
@@ -174,7 +175,7 @@ func (th integrandDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integrandDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], a Typed[Set[RelativeTriple[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]]]]]) Fact {
+func (th integrandDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], a ext.Typed[ext.Set[RelativeTriple[ext.Prod[Type0, ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]]]]]) Fact {
 	return th.Inst[Type0]().At(M, a)
 }
 
@@ -190,7 +191,7 @@ func (th normalToddCorrectionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th normalToddCorrectionThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N, k Typed[Nat], f Typed[Fun2[Type0, Nat, Real]]) Fact {
+func (th normalToddCorrectionThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N, k ext.Typed[Nat], f ext.Typed[ext.Fun2[Type0, Nat, Real]]) Fact {
 	return th.Inst[Type0]().At(M, N, k, f)
 }
 
@@ -210,7 +211,7 @@ func (th tangentToddDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th tangentToddDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], k Typed[Nat]) Fact {
+func (th tangentToddDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], k ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, k)
 }
 
@@ -226,7 +227,7 @@ func (th tangentToddOnEmbeddingThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th tangentToddOnEmbeddingThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N, k Typed[Nat], f Typed[Fun2[Type0, Nat, Real]]) Fact {
+func (th tangentToddOnEmbeddingThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N, k ext.Typed[Nat], f ext.Typed[ext.Fun2[Type0, Nat, Real]]) Fact {
 	return th.Inst[Type0]().At(M, N, k, f)
 }
 
@@ -246,6 +247,6 @@ func (th symplecticManifoldDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th symplecticManifoldDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]]) Fact {
+func (th symplecticManifoldDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(M)
 }

@@ -8,6 +8,7 @@ package cyclotomic
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -39,7 +40,7 @@ func (th cyclotomicIrreducibleThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th cyclotomicIrreducibleThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], n Typed[Nat]) Fact {
+func (th cyclotomicIrreducibleThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(L, n)
 }
 
@@ -54,7 +55,7 @@ func (th cyclotomicIrreducibleThm) Read[S interface {
 	return cyclotomicIrreducibleReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th cyclotomicIrreducibleReading[Car0]) At(n Typed[Nat]) Fact {
+func (th cyclotomicIrreducibleReading[Car0]) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -70,7 +71,7 @@ func (th cyclotomicMinimalPolynomialThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th cyclotomicMinimalPolynomialThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], ζ Typed[Type0], n Typed[Nat]) Fact {
+func (th cyclotomicMinimalPolynomialThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], ζ ext.Typed[Type0], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(L, ζ, n)
 }
 
@@ -85,7 +86,7 @@ func (th cyclotomicMinimalPolynomialThm) Read[S interface {
 	return cyclotomicMinimalPolynomialReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th cyclotomicMinimalPolynomialReading[Car0]) At[Type0 TypePhantom](ζ *Member[Type0, Car0], n Typed[Nat]) proof.PremiseGroup {
+func (th cyclotomicMinimalPolynomialReading[Car0]) At[Type0 TypePhantom](ζ *proof.Member[Type0, Car0], n ext.Typed[Nat]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(ζ, n), ζ)
 }
 
@@ -105,7 +106,7 @@ func (th cyclotomicPolynomialDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th cyclotomicPolynomialDefThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], n Typed[Nat]) Fact {
+func (th cyclotomicPolynomialDefThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(L, n)
 }
 
@@ -121,7 +122,7 @@ func (th minimalPolynomialIntegerCoefficientsThm) Inst[Type0 TypePhantom]() Fact
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th minimalPolynomialIntegerCoefficientsThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], x Typed[Type0]) Fact {
+func (th minimalPolynomialIntegerCoefficientsThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, x)
 }
 
@@ -136,7 +137,7 @@ func (th minimalPolynomialIntegerCoefficientsThm) Read[S interface {
 	return minimalPolynomialIntegerCoefficientsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th minimalPolynomialIntegerCoefficientsReading[Car0]) At[Type0 TypePhantom](x *Member[Type0, Car0]) proof.PremiseGroup {
+func (th minimalPolynomialIntegerCoefficientsReading[Car0]) At[Type0 TypePhantom](x *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x), x)
 }
 
@@ -152,7 +153,7 @@ func (th rootOfUnityCoprimeConjugateThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th rootOfUnityCoprimeConjugateThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], ζ Typed[Type0], n, k Typed[Nat]) Fact {
+func (th rootOfUnityCoprimeConjugateThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], ζ ext.Typed[Type0], n, k ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(L, ζ, n, k)
 }
 
@@ -167,7 +168,7 @@ func (th rootOfUnityCoprimeConjugateThm) Read[S interface {
 	return rootOfUnityCoprimeConjugateReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th rootOfUnityCoprimeConjugateReading[Car0]) At[Type0 TypePhantom](ζ *Member[Type0, Car0], n, k Typed[Nat]) proof.PremiseGroup {
+func (th rootOfUnityCoprimeConjugateReading[Car0]) At[Type0 TypePhantom](ζ *proof.Member[Type0, Car0], n, k ext.Typed[Nat]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(ζ, n, k), ζ)
 }
 
@@ -183,7 +184,7 @@ func (th rootOfUnityPrimeConjugateThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th rootOfUnityPrimeConjugateThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], ζ Typed[Type0], n, p Typed[Nat]) Fact {
+func (th rootOfUnityPrimeConjugateThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], ζ ext.Typed[Type0], n, p ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(L, ζ, n, p)
 }
 
@@ -198,7 +199,7 @@ func (th rootOfUnityPrimeConjugateThm) Read[S interface {
 	return rootOfUnityPrimeConjugateReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th rootOfUnityPrimeConjugateReading[Car0]) At[Type0 TypePhantom](ζ *Member[Type0, Car0], n, p Typed[Nat]) proof.PremiseGroup {
+func (th rootOfUnityPrimeConjugateReading[Car0]) At[Type0 TypePhantom](ζ *proof.Member[Type0, Car0], n, p ext.Typed[Nat]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(ζ, n, p), ζ)
 }
 
@@ -214,7 +215,7 @@ func (th rootOfUnityMinimalPolynomialIntegralThm) Inst[Type0 TypePhantom]() Fact
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th rootOfUnityMinimalPolynomialIntegralThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], z Typed[Type0], n Typed[Nat]) Fact {
+func (th rootOfUnityMinimalPolynomialIntegralThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], z ext.Typed[Type0], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(L, z, n)
 }
 
@@ -229,6 +230,6 @@ func (th rootOfUnityMinimalPolynomialIntegralThm) Read[S interface {
 	return rootOfUnityMinimalPolynomialIntegralReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th rootOfUnityMinimalPolynomialIntegralReading[Car0]) At[Type0 TypePhantom](z *Member[Type0, Car0], n Typed[Nat]) proof.PremiseGroup {
+func (th rootOfUnityMinimalPolynomialIntegralReading[Car0]) At[Type0 TypePhantom](z *proof.Member[Type0, Car0], n ext.Typed[Nat]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(z, n), z)
 }

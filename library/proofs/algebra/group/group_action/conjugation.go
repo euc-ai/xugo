@@ -1,5 +1,6 @@
-// conjugation.go — a group acting on its subsets by conjugation, and the
-// normalizer of a subgroup as the stabilizer of that action.
+// conjugation.go — a group acting on its subsets and on its own elements by
+// conjugation, and the normalizer of a subgroup as the stabilizer of the
+// action on subsets.
 
 package group_action
 
@@ -64,6 +65,77 @@ var ConjugationAction = conjugationActionThm{family.Add(registry.ProofEntry{
 							BySets(compose))
 					})),
 			))
+		}),
+})}
+
+// ElementConjugationAction — a group acts on its own elements by
+// conjugation, h·u = h u h⁻¹: a conjugate of an element lies in the group,
+// the identity conjugates trivially, and conjugating by h k is conjugating
+// by k and then by h.
+var ElementConjugationAction = elementConjugationActionThm{family.Add(registry.ProofEntry{
+	Name: "ElementConjugationAction",
+	Key:  "prop_ee3ad22a1696d392",
+	Build: family.Theorem(
+		"∀G:group_on(A). group_action(G, G.carrier, λh u:A. h * u * G.inv(h))",
+		func(a *Argument, G group.GroupFact[on.G]) {
+			closed := a.Have(
+				"a conjugate of an element lies in the group",
+				"∀h x:A. h ∈ G.carrier ∧ x ∈ G.carrier ⇒ h * x * G.inv(h) ∈ G.carrier",
+				Derive(func(b *Argument) {
+					h := b.FixAs[A]("h")
+					x := b.FixAs[A]("x")
+					members := b.Assume()
+					b.Show(
+						"products and inverses of elements are elements",
+						By(
+							members,
+							At(group.MulIn.Read(G), h, x),
+							At(group.InvIn.Read(G), h),
+							At(group.MulIn.Read(G), b.TermAs[A]("h * x"), b.TermAs[A]("G.inv(h)"))))
+				}))
+			identity := a.Have(
+				"the identity conjugates each element to itself",
+				"∀x:A. x ∈ G.carrier ⇒ G.one * x * G.inv(G.one) = x",
+				Derive(func(b *Argument) {
+					x := b.FixAs[A]("x")
+					member := b.Assume()
+					b.Show(
+						"the inverse of the identity is the identity",
+						By(
+							Normalized,
+							group.InvOneOn.Read(G),
+							member,
+							At(group.LeftIdentityOn.Read(G), x),
+							At(group.RightIdentityOn.Read(G), x)))
+				}))
+			composition := a.Have(
+				"conjugating by h k is conjugating by k and then by h",
+				Statement{
+					Binders:    "∀h k x:A.",
+					Hypotheses: []string{"h ∈ G.carrier", "k ∈ G.carrier", "x ∈ G.carrier"},
+					Conclusion: "h * k * x * G.inv(h * k) = h * (k * x * G.inv(k)) * G.inv(h)",
+				},
+				Derive(func(b *Argument) {
+					b.FixAs[A]("h")
+					b.FixAs[A]("k")
+					b.FixAs[A]("x")
+					b.Assume()
+					b.Show(
+						"expand the inverse of the product and reassociate",
+						Simp(Fwd(group.InvMulOn), Rev(group.AssocOn), Fwd(group.MulIn), Fwd(group.InvIn)),
+						Refl())
+				}))
+			a.Show(
+				"so conjugation is an action of the group on itself",
+				By(
+					G,
+					composition,
+					closed,
+					identity,
+					GroupAction.At(
+						a.TermAs[GroupOps[A]]("G"),
+						a.TermAs[Set[A]]("G.carrier"),
+						a.TermAs[Fun2[A, A, A]]("λh u:A. h * u * G.inv(h)"))))
 		}),
 })}
 

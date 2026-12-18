@@ -72,8 +72,9 @@ var PairingDef = pairingDefThm{family.Define(registry.DefEntry{
 			"∀v w:(prod(set(A), A → num → real) → num → real). " +
 			"    riemannian_pairing(M, g, x, v, w) = " +
 			"    COND(riemannian_metric_on(M, g) ∧ tangent_vector_on(M, x, v) ∧ tangent_vector_on(M, x, w), " +
-			"        ⟪v(«source chart»(M, x)), matrix_act⟨M.dim⟩(g(«source chart»(M, x), snd(«source chart»(M, x))(x)), w(«source chart»(M, x)))⟫_( " +
-			"            M.dim), " +
+			"        ⟪v(«source chart»(M, x)), " +
+			"            matrix_act⟨M.dim⟩(g(«source chart»(M, x), snd(«source chart»(M, x))(x)), " +
+			"                w(«source chart»(M, x)))⟫_(M.dim), " +
 			"        &0)",
 	},
 })}

@@ -7,7 +7,8 @@
 // the Galois correspondence, the algebraic closure and the splitting
 // fields inside it, finite fields with Frobenius and finite linear
 // counting, the cyclotomic polynomials and their irreducibility over ℚ,
-// the integer orders of powers and of finite sums, and the
+// the integer orders of powers and of finite sums, the completion of a
+// field at an integer valuation, and the
 // number fields with their rings of integers, ideals and class numbers. Subfields and automorphism groups remain subsets of
 // a fixed carrier or its functions; the one field built in another type
 // is the algebraic closure, in a host type fixed by the base field's.
@@ -50,17 +51,29 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/dedekind_critical_line"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/dedekind_zeta"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/digit_prime"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/double_window"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/frobenius_primes"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/galois_double_window"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/galois_window"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/hecke_analysis"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/idele_class"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/local_field_extension"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/local_fields"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/local_norm_index"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/norm_index_bounds"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_lattice"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/phase_schedule"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/prime_excess"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/rational_double_window"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/rational_window"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/s_unit_lattice"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/short_row"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/two_slot_length"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/unit_theorem"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/valuation_tilt"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/window_transform"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/witt_evaluation"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/separable_trace_norm"
 
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/algebraic_closure"
@@ -77,6 +90,7 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/cyclotomic"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/field_automorphism"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/field_completion"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/field_extension"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/field_norm"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/field_ordering"
@@ -129,4 +143,5 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/uniform_sign_table"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/valuation_order"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/valuation_ring"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/valued_series"
 )

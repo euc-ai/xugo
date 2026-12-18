@@ -8,6 +8,7 @@ package kuhn_labelling
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -21,7 +22,7 @@ func (th kuhnCombinatorialThm) DepName() string { return th.entry.Name }
 
 func (th kuhnCombinatorialThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th kuhnCombinatorialThm) At(p, n Typed[Nat], l Typed[Fun2[Fun[Nat, Nat], Nat, Bool]]) Fact {
+func (th kuhnCombinatorialThm) At(p, n ext.Typed[Nat], l ext.Typed[ext.Fun2[ext.Fun[Nat, Nat], Nat, Bool]]) Fact {
 	return At(th.entry, p, n, l)
 }
 
@@ -33,7 +34,7 @@ func (th kuhnInductionThm) DepName() string { return th.entry.Name }
 
 func (th kuhnInductionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th kuhnInductionThm) At(p, n Typed[Nat], l Typed[Fun2[Fun[Nat, Nat], Nat, Bool]]) Fact {
+func (th kuhnInductionThm) At(p, n ext.Typed[Nat], l ext.Typed[ext.Fun2[ext.Fun[Nat, Nat], Nat, Bool]]) Fact {
 	return At(th.entry, p, n, l)
 }
 
@@ -45,7 +46,7 @@ func (th kuhnLemmaThm) DepName() string { return th.entry.Name }
 
 func (th kuhnLemmaThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th kuhnLemmaThm) At(p, n Typed[Nat], l Typed[Fun2[Fun[Nat, Nat], Nat, Bool]]) Fact {
+func (th kuhnLemmaThm) At(p, n ext.Typed[Nat], l ext.Typed[ext.Fun2[ext.Fun[Nat, Nat], Nat, Bool]]) Fact {
 	return At(th.entry, p, n, l)
 }
 
@@ -57,7 +58,7 @@ func (th kuhnReducedIffThm) DepName() string { return th.entry.Name }
 
 func (th kuhnReducedIffThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th kuhnReducedIffThm) At(n, k Typed[Nat], l Typed[Fun2[Fun[Nat, Nat], Nat, Bool]], x Typed[Fun[Nat, Nat]]) Fact {
+func (th kuhnReducedIffThm) At(n, k ext.Typed[Nat], l ext.Typed[ext.Fun2[ext.Fun[Nat, Nat], Nat, Bool]], x ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return At(th.entry, n, k, l, x)
 }
 
@@ -69,7 +70,7 @@ func (th kuhnSimplexLemmaThm) DepName() string { return th.entry.Name }
 
 func (th kuhnSimplexLemmaThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th kuhnSimplexLemmaThm) At(p, n Typed[Nat], label Typed[Fun[Fun[Nat, Nat], Nat]]) Fact {
+func (th kuhnSimplexLemmaThm) At(p, n ext.Typed[Nat], label ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]]) Fact {
 	return At(th.entry, p, n, label)
 }
 
@@ -85,6 +86,6 @@ func (th kuhnReducedDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th kuhnReducedDefThm) At(n Typed[Nat], l Typed[Fun2[Fun[Nat, Nat], Nat, Bool]], x Typed[Fun[Nat, Nat]]) Fact {
+func (th kuhnReducedDefThm) At(n ext.Typed[Nat], l ext.Typed[ext.Fun2[ext.Fun[Nat, Nat], Nat, Bool]], x ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return At(th.entry, n, l, x)
 }

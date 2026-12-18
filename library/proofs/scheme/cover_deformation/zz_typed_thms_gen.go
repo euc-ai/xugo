@@ -8,6 +8,7 @@ package cover_deformation
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
@@ -56,7 +57,7 @@ func (th aQPresheafThm) Inst(bindA, bindB, bindD, bindU TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindD, bindU)
 }
 
-func (th aQPresheafThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], S Typed[Fun[Set[Nat], RingOps[Type1]]], f Typed[Fun2[Set[Nat], Type0, Type1]], N Typed[Fun[Set[Nat], ModuleOps[Type1, Type2]]], g Typed[Fun3[Set[Nat], Set[Nat], Type1, Type1]], v Typed[Fun3[Set[Nat], Set[Nat], Type2, Type2]], t Typed[Fun2[Set[Nat], Set[Nat], Type1]], n Typed[Nat]) Fact {
+func (th aQPresheafThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type1]]], f ext.Typed[ext.Fun2[ext.Set[Nat], Type0, Type1]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type1, Type2]]], g ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type1, Type1]], v ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type2, Type2]], t ext.Typed[ext.Fun2[ext.Set[Nat], ext.Set[Nat], Type1]], n ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindU[Type3]()).At(R, S, f, N, g, v, t, n)
 }
 
@@ -68,7 +69,7 @@ func (th aQPresheafThm) Read(instance any) aQPresheafReading {
 	return aQPresheafReading{fact: Read(th.entry, instance)}
 }
 
-func (th aQPresheafReading) At(n Typed[Nat]) Fact {
+func (th aQPresheafReading) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -84,7 +85,7 @@ func (th biaffineCoverDatumThm) Inst(bindA, bindB, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th biaffineCoverDatumThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], h Typed[Fun[Type0, Type1]], T Typed[RingOps[Type1]], A_0, A_1 Typed[Set[Type1]], a, b Typed[Type1], V Typed[ModuleOps[Type1, Type2]], M Typed[Prod[Set[Type2], Set[Type2]]]) Fact {
+func (th biaffineCoverDatumThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], h ext.Typed[ext.Fun[Type0, Type1]], T ext.Typed[RingOps[Type1]], A_0, A_1 ext.Typed[ext.Set[Type1]], a, b ext.Typed[Type1], V ext.Typed[ModuleOps[Type1, Type2]], M ext.Typed[ext.Prod[ext.Set[Type2], ext.Set[Type2]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(R, h, T, A_0, A_1, a, b, V, M)
 }
 
@@ -96,7 +97,7 @@ func (th biaffineCoverDatumThm) Read(instance any) biaffineCoverDatumReading {
 	return biaffineCoverDatumReading{fact: Read(th.entry, instance)}
 }
 
-func (th biaffineCoverDatumReading) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], h Typed[Fun[Type0, Type1]], V Typed[ModuleOps[Type1, Type2]], M Typed[Prod[Set[Type2], Set[Type2]]]) Fact {
+func (th biaffineCoverDatumReading) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], h ext.Typed[ext.Fun[Type0, Type1]], V ext.Typed[ModuleOps[Type1, Type2]], M ext.Typed[ext.Prod[ext.Set[Type2], ext.Set[Type2]]]) Fact {
 	return th.fact.At(R, h, V, M)
 }
 
@@ -112,7 +113,7 @@ func (th biaffineCoverSpecializationThm) Inst(bindA, bindB, bindD TypeBinding) F
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th biaffineCoverSpecializationThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], h Typed[Fun[Type0, Type1]], T Typed[RingOps[Type1]], A_0, A_1 Typed[Set[Type1]], a, b Typed[Type1], V Typed[ModuleOps[Type1, Type2]], M Typed[Prod[Set[Type2], Set[Type2]]], q Typed[Prod[Fun[Set[Nat], Prod[Fun[Prod[Type1, Type1], Type2], Prod[Fun[Prod[Type1, Type1], Type2], Fun[Type0, Type2]]]], Fun2[Prod[Set[Nat], Set[Nat]], Type1, Type2]]]) Fact {
+func (th biaffineCoverSpecializationThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], h ext.Typed[ext.Fun[Type0, Type1]], T ext.Typed[RingOps[Type1]], A_0, A_1 ext.Typed[ext.Set[Type1]], a, b ext.Typed[Type1], V ext.Typed[ModuleOps[Type1, Type2]], M ext.Typed[ext.Prod[ext.Set[Type2], ext.Set[Type2]]], q ext.Typed[ext.Prod[ext.Fun[ext.Set[Nat], ext.Prod[ext.Fun[ext.Prod[Type1, Type1], Type2], ext.Prod[ext.Fun[ext.Prod[Type1, Type1], Type2], ext.Fun[Type0, Type2]]]], ext.Fun2[ext.Prod[ext.Set[Nat], ext.Set[Nat]], Type1, Type2]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(R, h, T, A_0, A_1, a, b, V, M, q)
 }
 
@@ -124,7 +125,7 @@ func (th biaffineCoverSpecializationThm) Read(instance any) biaffineCoverSpecial
 	return biaffineCoverSpecializationReading{fact: Read(th.entry, instance)}
 }
 
-func (th biaffineCoverSpecializationReading) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], h Typed[Fun[Type0, Type1]], V Typed[ModuleOps[Type1, Type2]], M Typed[Prod[Set[Type2], Set[Type2]]], q Typed[Prod[Fun[Set[Nat], Prod[Fun[Prod[Type1, Type1], Type2], Prod[Fun[Prod[Type1, Type1], Type2], Fun[Type0, Type2]]]], Fun2[Prod[Set[Nat], Set[Nat]], Type1, Type2]]]) Fact {
+func (th biaffineCoverSpecializationReading) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], h ext.Typed[ext.Fun[Type0, Type1]], V ext.Typed[ModuleOps[Type1, Type2]], M ext.Typed[ext.Prod[ext.Set[Type2], ext.Set[Type2]]], q ext.Typed[ext.Prod[ext.Fun[ext.Set[Nat], ext.Prod[ext.Fun[ext.Prod[Type1, Type1], Type2], ext.Prod[ext.Fun[ext.Prod[Type1, Type1], Type2], ext.Fun[Type0, Type2]]]], ext.Fun2[ext.Prod[ext.Set[Nat], ext.Set[Nat]], Type1, Type2]]]) Fact {
 	return th.fact.At(R, h, V, M, q)
 }
 
@@ -140,7 +141,7 @@ func (th biaffineExtensionCoverRealizationThm) Inst(bindA, bindB, bindD, bindI, 
 	return Inst(th.entry, bindA, bindB, bindD, bindI, bindH)
 }
 
-func (th biaffineExtensionCoverRealizationThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R Typed[RingOps[Type0]], h Typed[Fun[Type0, Type1]], T Typed[RingOps[Type1]], A_0, A_1 Typed[Set[Type1]], a, b Typed[Type1], V Typed[ModuleOps[Type1, Type2]], M Typed[Prod[Set[Type2], Set[Type2]]], E_0 Typed[SquareZeroOps[Type0, Type1, Type3, Type2]], e_0 Typed[Type3], E_1 Typed[SquareZeroOps[Type0, Type1, Type4, Type2]], e_1 Typed[Type4], φ Typed[Fun2[Set[Prod[Type3, Type3]], Prod[Type4, Type4], Bool]]) Fact {
+func (th biaffineExtensionCoverRealizationThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R ext.Typed[RingOps[Type0]], h ext.Typed[ext.Fun[Type0, Type1]], T ext.Typed[RingOps[Type1]], A_0, A_1 ext.Typed[ext.Set[Type1]], a, b ext.Typed[Type1], V ext.Typed[ModuleOps[Type1, Type2]], M ext.Typed[ext.Prod[ext.Set[Type2], ext.Set[Type2]]], E_0 ext.Typed[SquareZeroOps[Type0, Type1, Type3, Type2]], e_0 ext.Typed[Type3], E_1 ext.Typed[SquareZeroOps[Type0, Type1, Type4, Type2]], e_1 ext.Typed[Type4], φ ext.Typed[ext.Fun2[ext.Set[ext.Prod[Type3, Type3]], ext.Prod[Type4, Type4], Bool]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindH[Type4]()).At(R, h, T, A_0, A_1, a, b, V, M, E_0, e_0, E_1, e_1, φ)
 }
 
@@ -152,7 +153,7 @@ func (th biaffineExtensionCoverRealizationThm) Read(instance any) biaffineExtens
 	return biaffineExtensionCoverRealizationReading{fact: Read(th.entry, instance)}
 }
 
-func (th biaffineExtensionCoverRealizationReading) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R Typed[RingOps[Type0]], h Typed[Fun[Type0, Type1]], V Typed[ModuleOps[Type1, Type2]], M Typed[Prod[Set[Type2], Set[Type2]]], E_0 Typed[SquareZeroOps[Type0, Type1, Type3, Type2]], e_0 Typed[Type3], E_1 Typed[SquareZeroOps[Type0, Type1, Type4, Type2]], e_1 Typed[Type4], φ Typed[Fun2[Set[Prod[Type3, Type3]], Prod[Type4, Type4], Bool]]) Fact {
+func (th biaffineExtensionCoverRealizationReading) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R ext.Typed[RingOps[Type0]], h ext.Typed[ext.Fun[Type0, Type1]], V ext.Typed[ModuleOps[Type1, Type2]], M ext.Typed[ext.Prod[ext.Set[Type2], ext.Set[Type2]]], E_0 ext.Typed[SquareZeroOps[Type0, Type1, Type3, Type2]], e_0 ext.Typed[Type3], E_1 ext.Typed[SquareZeroOps[Type0, Type1, Type4, Type2]], e_1 ext.Typed[Type4], φ ext.Typed[ext.Fun2[ext.Set[ext.Prod[Type3, Type3]], ext.Prod[Type4, Type4], Bool]]) Fact {
 	return th.fact.At(R, h, V, M, E_0, e_0, E_1, e_1, φ)
 }
 
@@ -168,7 +169,7 @@ func (th coverCoboundaryContinuousThm) Inst(bindA, bindB, bindD TypeBinding) Fac
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th coverCoboundaryContinuousThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], S Typed[Fun[Set[Nat], RingOps[Type1]]], f Typed[Fun2[Set[Nat], Type0, Type1]], N Typed[Fun[Set[Nat], ModuleOps[Type1, Type2]]], g Typed[Fun3[Set[Nat], Set[Nat], Type1, Type1]], v Typed[Fun3[Set[Nat], Set[Nat], Type2, Type2]], t Typed[Fun2[Set[Nat], Set[Nat], Type1]]) Fact {
+func (th coverCoboundaryContinuousThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type1]]], f ext.Typed[ext.Fun2[ext.Set[Nat], Type0, Type1]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type1, Type2]]], g ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type1, Type1]], v ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type2, Type2]], t ext.Typed[ext.Fun2[ext.Set[Nat], ext.Set[Nat], Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(R, S, f, N, g, v, t)
 }
 
@@ -192,7 +193,7 @@ func (th coverD2WellDefinedThm) Inst(bindA, bindB, bindD, bindU TypeBinding) Fac
 	return Inst(th.entry, bindA, bindB, bindD, bindU)
 }
 
-func (th coverD2WellDefinedThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], S Typed[Fun[Set[Nat], RingOps[Type1]]], f Typed[Fun2[Set[Nat], Type0, Type1]], N Typed[Fun[Set[Nat], ModuleOps[Type1, Type2]]], g Typed[Fun3[Set[Nat], Set[Nat], Type1, Type1]], v Typed[Fun3[Set[Nat], Set[Nat], Type2, Type2]], t Typed[Fun2[Set[Nat], Set[Nat], Type1]], p, q Typed[Prod[Fun[Set[Nat], Prod[Fun[Prod[Type1, Type1], Type2], Prod[Fun[Prod[Type1, Type1], Type2], Fun[Type0, Type2]]]], Fun2[Prod[Set[Nat], Set[Nat]], Type1, Type2]]]) Fact {
+func (th coverD2WellDefinedThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type1]]], f ext.Typed[ext.Fun2[ext.Set[Nat], Type0, Type1]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type1, Type2]]], g ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type1, Type1]], v ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type2, Type2]], t ext.Typed[ext.Fun2[ext.Set[Nat], ext.Set[Nat], Type1]], p, q ext.Typed[ext.Prod[ext.Fun[ext.Set[Nat], ext.Prod[ext.Fun[ext.Prod[Type1, Type1], Type2], ext.Prod[ext.Fun[ext.Prod[Type1, Type1], Type2], ext.Fun[Type0, Type2]]]], ext.Fun2[ext.Prod[ext.Set[Nat], ext.Set[Nat]], Type1, Type2]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindU[Type3]()).At(R, S, f, N, g, v, t, p, q)
 }
 
@@ -204,7 +205,7 @@ func (th coverD2WellDefinedThm) Read(instance any) coverD2WellDefinedReading {
 	return coverD2WellDefinedReading{fact: Read(th.entry, instance)}
 }
 
-func (th coverD2WellDefinedReading) At[Type0, Type1, Type2 TypePhantom](p, q Typed[Prod[Fun[Set[Nat], Prod[Fun[Prod[Type1, Type1], Type2], Prod[Fun[Prod[Type1, Type1], Type2], Fun[Type0, Type2]]]], Fun2[Prod[Set[Nat], Set[Nat]], Type1, Type2]]]) Fact {
+func (th coverD2WellDefinedReading) At[Type0, Type1, Type2 TypePhantom](p, q ext.Typed[ext.Prod[ext.Fun[ext.Set[Nat], ext.Prod[ext.Fun[ext.Prod[Type1, Type1], Type2], ext.Prod[ext.Fun[ext.Prod[Type1, Type1], Type2], ext.Fun[Type0, Type2]]]], ext.Fun2[ext.Prod[ext.Set[Nat], ext.Set[Nat]], Type1, Type2]]]) Fact {
 	return th.fact.At(p, q)
 }
 
@@ -220,7 +221,7 @@ func (th coverDeformationCodesCosetThm) Inst(bindA, bindF, bindB, bindD TypeBind
 	return Inst(th.entry, bindA, bindF, bindB, bindD)
 }
 
-func (th coverDeformationCodesCosetThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], R_0 Typed[RingOps[Type1]], p_0 Typed[Fun[Type0, Type1]], S Typed[Fun[Set[Nat], RingOps[Type2]]], u Typed[Fun2[Set[Nat], Type1, Type2]], N Typed[Fun[Set[Nat], ModuleOps[Type2, Type3]]], g Typed[Fun3[Set[Nat], Set[Nat], Type2, Type2]], v Typed[Fun3[Set[Nat], Set[Nat], Type3, Type3]], t Typed[Fun2[Set[Nat], Set[Nat], Type2]], ι Typed[Fun2[Set[Nat], Type0, Type3]]) Fact {
+func (th coverDeformationCodesCosetThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], R_0 ext.Typed[RingOps[Type1]], p_0 ext.Typed[ext.Fun[Type0, Type1]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type2]]], u ext.Typed[ext.Fun2[ext.Set[Nat], Type1, Type2]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type2, Type3]]], g ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type2, Type2]], v ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type3, Type3]], t ext.Typed[ext.Fun2[ext.Set[Nat], ext.Set[Nat], Type2]], ι ext.Typed[ext.Fun2[ext.Set[Nat], Type0, Type3]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindF[Type1](), TypeBinder.BindB[Type2](), TypeBinder.BindD[Type3]()).At(R, R_0, p_0, S, u, N, g, v, t, ι)
 }
 
@@ -244,7 +245,7 @@ func (th coverDeformationGluingFiberThm) Inst(bindA, bindF, bindB, bindD, bindU 
 	return Inst(th.entry, bindA, bindF, bindB, bindD, bindU)
 }
 
-func (th coverDeformationGluingFiberThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R Typed[RingOps[Type0]], R_0 Typed[RingOps[Type1]], p_0 Typed[Fun[Type0, Type1]], S Typed[Fun[Set[Nat], RingOps[Type2]]], u Typed[Fun2[Set[Nat], Type1, Type2]], N Typed[Fun[Set[Nat], ModuleOps[Type2, Type3]]], g Typed[Fun3[Set[Nat], Set[Nat], Type2, Type2]], v Typed[Fun3[Set[Nat], Set[Nat], Type3, Type3]], t Typed[Fun2[Set[Nat], Set[Nat], Type2]], ι Typed[Fun2[Set[Nat], Type0, Type3]], q, r Typed[Prod[Fun[Set[Nat], Prod[Fun[Prod[Type2, Type2], Type3], Prod[Fun[Prod[Type2, Type2], Type3], Fun[Type0, Type3]]]], Fun2[Prod[Set[Nat], Set[Nat]], Type2, Type3]]]) Fact {
+func (th coverDeformationGluingFiberThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R ext.Typed[RingOps[Type0]], R_0 ext.Typed[RingOps[Type1]], p_0 ext.Typed[ext.Fun[Type0, Type1]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type2]]], u ext.Typed[ext.Fun2[ext.Set[Nat], Type1, Type2]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type2, Type3]]], g ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type2, Type2]], v ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type3, Type3]], t ext.Typed[ext.Fun2[ext.Set[Nat], ext.Set[Nat], Type2]], ι ext.Typed[ext.Fun2[ext.Set[Nat], Type0, Type3]], q, r ext.Typed[ext.Prod[ext.Fun[ext.Set[Nat], ext.Prod[ext.Fun[ext.Prod[Type2, Type2], Type3], ext.Prod[ext.Fun[ext.Prod[Type2, Type2], Type3], ext.Fun[Type0, Type3]]]], ext.Fun2[ext.Prod[ext.Set[Nat], ext.Set[Nat]], Type2, Type3]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindF[Type1](), TypeBinder.BindB[Type2](), TypeBinder.BindD[Type3](), TypeBinder.BindU[Type4]()).At(R, R_0, p_0, S, u, N, g, v, t, ι, q, r)
 }
 
@@ -256,7 +257,7 @@ func (th coverDeformationGluingFiberThm) Read(instance any) coverDeformationGlui
 	return coverDeformationGluingFiberReading{fact: Read(th.entry, instance)}
 }
 
-func (th coverDeformationGluingFiberReading) At[Type0, Type2, Type3 TypePhantom](q, r Typed[Prod[Fun[Set[Nat], Prod[Fun[Prod[Type2, Type2], Type3], Prod[Fun[Prod[Type2, Type2], Type3], Fun[Type0, Type3]]]], Fun2[Prod[Set[Nat], Set[Nat]], Type2, Type3]]]) Fact {
+func (th coverDeformationGluingFiberReading) At[Type0, Type2, Type3 TypePhantom](q, r ext.Typed[ext.Prod[ext.Fun[ext.Set[Nat], ext.Prod[ext.Fun[ext.Prod[Type2, Type2], Type3], ext.Prod[ext.Fun[ext.Prod[Type2, Type2], Type3], ext.Fun[Type0, Type3]]]], ext.Fun2[ext.Prod[ext.Set[Nat], ext.Set[Nat]], Type2, Type3]]]) Fact {
 	return th.fact.At(q, r)
 }
 
@@ -272,7 +273,7 @@ func (th coverDeformationsTorsorThm) Inst(bindA, bindF, bindB, bindD TypeBinding
 	return Inst(th.entry, bindA, bindF, bindB, bindD)
 }
 
-func (th coverDeformationsTorsorThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], R_0 Typed[RingOps[Type1]], p_0 Typed[Fun[Type0, Type1]], S Typed[Fun[Set[Nat], RingOps[Type2]]], u Typed[Fun2[Set[Nat], Type1, Type2]], N Typed[Fun[Set[Nat], ModuleOps[Type2, Type3]]], g Typed[Fun3[Set[Nat], Set[Nat], Type2, Type2]], v Typed[Fun3[Set[Nat], Set[Nat], Type3, Type3]], t Typed[Fun2[Set[Nat], Set[Nat], Type2]], ι Typed[Fun2[Set[Nat], Type0, Type3]], q, r Typed[Prod[Fun[Set[Nat], Prod[Fun[Prod[Type2, Type2], Type3], Prod[Fun[Prod[Type2, Type2], Type3], Fun[Type0, Type3]]]], Fun2[Prod[Set[Nat], Set[Nat]], Type2, Type3]]]) Fact {
+func (th coverDeformationsTorsorThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], R_0 ext.Typed[RingOps[Type1]], p_0 ext.Typed[ext.Fun[Type0, Type1]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type2]]], u ext.Typed[ext.Fun2[ext.Set[Nat], Type1, Type2]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type2, Type3]]], g ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type2, Type2]], v ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type3, Type3]], t ext.Typed[ext.Fun2[ext.Set[Nat], ext.Set[Nat], Type2]], ι ext.Typed[ext.Fun2[ext.Set[Nat], Type0, Type3]], q, r ext.Typed[ext.Prod[ext.Fun[ext.Set[Nat], ext.Prod[ext.Fun[ext.Prod[Type2, Type2], Type3], ext.Prod[ext.Fun[ext.Prod[Type2, Type2], Type3], ext.Fun[Type0, Type3]]]], ext.Fun2[ext.Prod[ext.Set[Nat], ext.Set[Nat]], Type2, Type3]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindF[Type1](), TypeBinder.BindB[Type2](), TypeBinder.BindD[Type3]()).At(R, R_0, p_0, S, u, N, g, v, t, ι, q, r)
 }
 
@@ -284,7 +285,7 @@ func (th coverDeformationsTorsorThm) Read(instance any) coverDeformationsTorsorR
 	return coverDeformationsTorsorReading{fact: Read(th.entry, instance)}
 }
 
-func (th coverDeformationsTorsorReading) At[Type0, Type2, Type3 TypePhantom](q, r Typed[Prod[Fun[Set[Nat], Prod[Fun[Prod[Type2, Type2], Type3], Prod[Fun[Prod[Type2, Type2], Type3], Fun[Type0, Type3]]]], Fun2[Prod[Set[Nat], Set[Nat]], Type2, Type3]]]) Fact {
+func (th coverDeformationsTorsorReading) At[Type0, Type2, Type3 TypePhantom](q, r ext.Typed[ext.Prod[ext.Fun[ext.Set[Nat], ext.Prod[ext.Fun[ext.Prod[Type2, Type2], Type3], ext.Prod[ext.Fun[ext.Prod[Type2, Type2], Type3], ext.Fun[Type0, Type3]]]], ext.Fun2[ext.Prod[ext.Set[Nat], ext.Set[Nat]], Type2, Type3]]]) Fact {
 	return th.fact.At(q, r)
 }
 
@@ -300,7 +301,7 @@ func (th coverExalCountableOrContinuumThm) Inst(bindA, bindB, bindD TypeBinding)
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th coverExalCountableOrContinuumThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], S Typed[Fun[Set[Nat], RingOps[Type1]]], f Typed[Fun2[Set[Nat], Type0, Type1]], N Typed[Fun[Set[Nat], ModuleOps[Type1, Type2]]], g Typed[Fun3[Set[Nat], Set[Nat], Type1, Type1]], v Typed[Fun3[Set[Nat], Set[Nat], Type2, Type2]], t Typed[Fun2[Set[Nat], Set[Nat], Type1]]) Fact {
+func (th coverExalCountableOrContinuumThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type1]]], f ext.Typed[ext.Fun2[ext.Set[Nat], Type0, Type1]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type1, Type2]]], g ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type1, Type1]], v ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type2, Type2]], t ext.Typed[ext.Fun2[ext.Set[Nat], ext.Set[Nat], Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(R, S, f, N, g, v, t)
 }
 
@@ -324,7 +325,7 @@ func (th coverExtensionAutomorphismsThm) Inst(bindA, bindB, bindD TypeBinding) F
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th coverExtensionAutomorphismsThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], S Typed[Fun[Set[Nat], RingOps[Type1]]], f Typed[Fun2[Set[Nat], Type0, Type1]], N Typed[Fun[Set[Nat], ModuleOps[Type1, Type2]]], g Typed[Fun3[Set[Nat], Set[Nat], Type1, Type1]], v Typed[Fun3[Set[Nat], Set[Nat], Type2, Type2]], t Typed[Fun2[Set[Nat], Set[Nat], Type1]]) Fact {
+func (th coverExtensionAutomorphismsThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type1]]], f ext.Typed[ext.Fun2[ext.Set[Nat], Type0, Type1]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type1, Type2]]], g ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type1, Type1]], v ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type2, Type2]], t ext.Typed[ext.Fun2[ext.Set[Nat], ext.Set[Nat], Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(R, S, f, N, g, v, t)
 }
 
@@ -348,7 +349,7 @@ func (th coverExtensionCodesClosedThm) Inst(bindA, bindB, bindD TypeBinding) Fac
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th coverExtensionCodesClosedThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], S Typed[Fun[Set[Nat], RingOps[Type1]]], f Typed[Fun2[Set[Nat], Type0, Type1]], N Typed[Fun[Set[Nat], ModuleOps[Type1, Type2]]], g Typed[Fun3[Set[Nat], Set[Nat], Type1, Type1]], v Typed[Fun3[Set[Nat], Set[Nat], Type2, Type2]], t Typed[Fun2[Set[Nat], Set[Nat], Type1]]) Fact {
+func (th coverExtensionCodesClosedThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type1]]], f ext.Typed[ext.Fun2[ext.Set[Nat], Type0, Type1]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type1, Type2]]], g ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type1, Type1]], v ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type2, Type2]], t ext.Typed[ext.Fun2[ext.Set[Nat], ext.Set[Nat], Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(R, S, f, N, g, v, t)
 }
 
@@ -372,7 +373,7 @@ func (th coverExtensionCodesPolishCoverThm) Inst(bindA, bindB, bindD TypeBinding
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th coverExtensionCodesPolishCoverThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], S Typed[Fun[Set[Nat], RingOps[Type1]]], f Typed[Fun2[Set[Nat], Type0, Type1]], N Typed[Fun[Set[Nat], ModuleOps[Type1, Type2]]], g Typed[Fun3[Set[Nat], Set[Nat], Type1, Type1]], v Typed[Fun3[Set[Nat], Set[Nat], Type2, Type2]], t Typed[Fun2[Set[Nat], Set[Nat], Type1]]) Fact {
+func (th coverExtensionCodesPolishCoverThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type1]]], f ext.Typed[ext.Fun2[ext.Set[Nat], Type0, Type1]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type1, Type2]]], g ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type1, Type1]], v ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type2, Type2]], t ext.Typed[ext.Fun2[ext.Set[Nat], ext.Set[Nat], Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(R, S, f, N, g, v, t)
 }
 
@@ -396,7 +397,7 @@ func (th coverExtensionCodesRealizeThm) Inst(bindA, bindB, bindD TypeBinding) Fa
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th coverExtensionCodesRealizeThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], S Typed[Fun[Set[Nat], RingOps[Type1]]], f Typed[Fun2[Set[Nat], Type0, Type1]], N Typed[Fun[Set[Nat], ModuleOps[Type1, Type2]]], g Typed[Fun3[Set[Nat], Set[Nat], Type1, Type1]], v Typed[Fun3[Set[Nat], Set[Nat], Type2, Type2]], t Typed[Fun2[Set[Nat], Set[Nat], Type1]], p Typed[Prod[Fun[Set[Nat], Prod[Fun[Prod[Type1, Type1], Type2], Prod[Fun[Prod[Type1, Type1], Type2], Fun[Type0, Type2]]]], Fun2[Prod[Set[Nat], Set[Nat]], Type1, Type2]]]) Fact {
+func (th coverExtensionCodesRealizeThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type1]]], f ext.Typed[ext.Fun2[ext.Set[Nat], Type0, Type1]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type1, Type2]]], g ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type1, Type1]], v ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type2, Type2]], t ext.Typed[ext.Fun2[ext.Set[Nat], ext.Set[Nat], Type1]], p ext.Typed[ext.Prod[ext.Fun[ext.Set[Nat], ext.Prod[ext.Fun[ext.Prod[Type1, Type1], Type2], ext.Prod[ext.Fun[ext.Prod[Type1, Type1], Type2], ext.Fun[Type0, Type2]]]], ext.Fun2[ext.Prod[ext.Set[Nat], ext.Set[Nat]], Type1, Type2]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(R, S, f, N, g, v, t, p)
 }
 
@@ -408,7 +409,7 @@ func (th coverExtensionCodesRealizeThm) Read(instance any) coverExtensionCodesRe
 	return coverExtensionCodesRealizeReading{fact: Read(th.entry, instance)}
 }
 
-func (th coverExtensionCodesRealizeReading) At[Type0, Type1, Type2 TypePhantom](p Typed[Prod[Fun[Set[Nat], Prod[Fun[Prod[Type1, Type1], Type2], Prod[Fun[Prod[Type1, Type1], Type2], Fun[Type0, Type2]]]], Fun2[Prod[Set[Nat], Set[Nat]], Type1, Type2]]]) Fact {
+func (th coverExtensionCodesRealizeReading) At[Type0, Type1, Type2 TypePhantom](p ext.Typed[ext.Prod[ext.Fun[ext.Set[Nat], ext.Prod[ext.Fun[ext.Prod[Type1, Type1], Type2], ext.Prod[ext.Fun[ext.Prod[Type1, Type1], Type2], ext.Fun[Type0, Type2]]]], ext.Fun2[ext.Prod[ext.Set[Nat], ext.Set[Nat]], Type1, Type2]]]) Fact {
 	return th.fact.At(p)
 }
 
@@ -424,7 +425,7 @@ func (th coverExtensionExactSequenceThm) Inst(bindA, bindB, bindD, bindU TypeBin
 	return Inst(th.entry, bindA, bindB, bindD, bindU)
 }
 
-func (th coverExtensionExactSequenceThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], S Typed[Fun[Set[Nat], RingOps[Type1]]], f Typed[Fun2[Set[Nat], Type0, Type1]], N Typed[Fun[Set[Nat], ModuleOps[Type1, Type2]]], g Typed[Fun3[Set[Nat], Set[Nat], Type1, Type1]], v Typed[Fun3[Set[Nat], Set[Nat], Type2, Type2]], t Typed[Fun2[Set[Nat], Set[Nat], Type1]]) Fact {
+func (th coverExtensionExactSequenceThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type1]]], f ext.Typed[ext.Fun2[ext.Set[Nat], Type0, Type1]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type1, Type2]]], g ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type1, Type1]], v ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type2, Type2]], t ext.Typed[ext.Fun2[ext.Set[Nat], ext.Set[Nat], Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindU[Type3]()).At(R, S, f, N, g, v, t)
 }
 
@@ -448,7 +449,7 @@ func (th coverExtensionExtractionThm) Inst(bindA, bindB, bindD, bindI TypeBindin
 	return Inst(th.entry, bindA, bindB, bindD, bindI)
 }
 
-func (th coverExtensionExtractionThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], S Typed[Fun[Set[Nat], RingOps[Type1]]], f Typed[Fun2[Set[Nat], Type0, Type1]], N Typed[Fun[Set[Nat], ModuleOps[Type1, Type2]]], g Typed[Fun3[Set[Nat], Set[Nat], Type1, Type1]], v Typed[Fun3[Set[Nat], Set[Nat], Type2, Type2]], t Typed[Fun2[Set[Nat], Set[Nat], Type1]], E Typed[Fun[Set[Nat], SquareZeroOps[Type0, Type1, Type3, Type2]]], F Typed[Fun3[Set[Nat], Set[Nat], Type3, Type3]], s Typed[Fun2[Set[Nat], Type1, Type3]]) Fact {
+func (th coverExtensionExtractionThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type1]]], f ext.Typed[ext.Fun2[ext.Set[Nat], Type0, Type1]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type1, Type2]]], g ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type1, Type1]], v ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type2, Type2]], t ext.Typed[ext.Fun2[ext.Set[Nat], ext.Set[Nat], Type1]], E ext.Typed[ext.Fun[ext.Set[Nat], SquareZeroOps[Type0, Type1, Type3, Type2]]], F ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type3, Type3]], s ext.Typed[ext.Fun2[ext.Set[Nat], Type1, Type3]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindI[Type3]()).At(R, S, f, N, g, v, t, E, F, s)
 }
 
@@ -460,7 +461,7 @@ func (th coverExtensionExtractionThm) Read(instance any) coverExtensionExtractio
 	return coverExtensionExtractionReading{fact: Read(th.entry, instance)}
 }
 
-func (th coverExtensionExtractionReading) At[Type0, Type1, Type2, Type3 TypePhantom](E Typed[Fun[Set[Nat], SquareZeroOps[Type0, Type1, Type3, Type2]]], F Typed[Fun3[Set[Nat], Set[Nat], Type3, Type3]], s Typed[Fun2[Set[Nat], Type1, Type3]]) Fact {
+func (th coverExtensionExtractionReading) At[Type0, Type1, Type2, Type3 TypePhantom](E ext.Typed[ext.Fun[ext.Set[Nat], SquareZeroOps[Type0, Type1, Type3, Type2]]], F ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type3, Type3]], s ext.Typed[ext.Fun2[ext.Set[Nat], Type1, Type3]]) Fact {
 	return th.fact.At(E, F, s)
 }
 
@@ -476,7 +477,7 @@ func (th coverExtensionIsoIffBoundaryThm) Inst(bindA, bindB, bindD TypeBinding) 
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th coverExtensionIsoIffBoundaryThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], S Typed[Fun[Set[Nat], RingOps[Type1]]], f Typed[Fun2[Set[Nat], Type0, Type1]], N Typed[Fun[Set[Nat], ModuleOps[Type1, Type2]]], g Typed[Fun3[Set[Nat], Set[Nat], Type1, Type1]], v Typed[Fun3[Set[Nat], Set[Nat], Type2, Type2]], t Typed[Fun2[Set[Nat], Set[Nat], Type1]], p, q Typed[Prod[Fun[Set[Nat], Prod[Fun[Prod[Type1, Type1], Type2], Prod[Fun[Prod[Type1, Type1], Type2], Fun[Type0, Type2]]]], Fun2[Prod[Set[Nat], Set[Nat]], Type1, Type2]]]) Fact {
+func (th coverExtensionIsoIffBoundaryThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type1]]], f ext.Typed[ext.Fun2[ext.Set[Nat], Type0, Type1]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type1, Type2]]], g ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type1, Type1]], v ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type2, Type2]], t ext.Typed[ext.Fun2[ext.Set[Nat], ext.Set[Nat], Type1]], p, q ext.Typed[ext.Prod[ext.Fun[ext.Set[Nat], ext.Prod[ext.Fun[ext.Prod[Type1, Type1], Type2], ext.Prod[ext.Fun[ext.Prod[Type1, Type1], Type2], ext.Fun[Type0, Type2]]]], ext.Fun2[ext.Prod[ext.Set[Nat], ext.Set[Nat]], Type1, Type2]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(R, S, f, N, g, v, t, p, q)
 }
 
@@ -488,7 +489,7 @@ func (th coverExtensionIsoIffBoundaryThm) Read(instance any) coverExtensionIsoIf
 	return coverExtensionIsoIffBoundaryReading{fact: Read(th.entry, instance)}
 }
 
-func (th coverExtensionIsoIffBoundaryReading) At[Type0, Type1, Type2 TypePhantom](p, q Typed[Prod[Fun[Set[Nat], Prod[Fun[Prod[Type1, Type1], Type2], Prod[Fun[Prod[Type1, Type1], Type2], Fun[Type0, Type2]]]], Fun2[Prod[Set[Nat], Set[Nat]], Type1, Type2]]]) Fact {
+func (th coverExtensionIsoIffBoundaryReading) At[Type0, Type1, Type2 TypePhantom](p, q ext.Typed[ext.Prod[ext.Fun[ext.Set[Nat], ext.Prod[ext.Fun[ext.Prod[Type1, Type1], Type2], ext.Prod[ext.Fun[ext.Prod[Type1, Type1], Type2], ext.Fun[Type0, Type2]]]], ext.Fun2[ext.Prod[ext.Set[Nat], ext.Set[Nat]], Type1, Type2]]]) Fact {
 	return th.fact.At(p, q)
 }
 
@@ -504,7 +505,7 @@ func (th coverExtensionMapsLocalizeThm) Inst(bindA, bindB, bindD, bindI TypeBind
 	return Inst(th.entry, bindA, bindB, bindD, bindI)
 }
 
-func (th coverExtensionMapsLocalizeThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], S Typed[Fun[Set[Nat], RingOps[Type1]]], f Typed[Fun2[Set[Nat], Type0, Type1]], N Typed[Fun[Set[Nat], ModuleOps[Type1, Type2]]], g Typed[Fun3[Set[Nat], Set[Nat], Type1, Type1]], v Typed[Fun3[Set[Nat], Set[Nat], Type2, Type2]], t Typed[Fun2[Set[Nat], Set[Nat], Type1]], E Typed[Fun[Set[Nat], SquareZeroOps[Type0, Type1, Type3, Type2]]], F Typed[Fun3[Set[Nat], Set[Nat], Type3, Type3]], σ, τ Typed[Set[Nat]], a Typed[Type3]) Fact {
+func (th coverExtensionMapsLocalizeThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type1]]], f ext.Typed[ext.Fun2[ext.Set[Nat], Type0, Type1]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type1, Type2]]], g ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type1, Type1]], v ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type2, Type2]], t ext.Typed[ext.Fun2[ext.Set[Nat], ext.Set[Nat], Type1]], E ext.Typed[ext.Fun[ext.Set[Nat], SquareZeroOps[Type0, Type1, Type3, Type2]]], F ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type3, Type3]], σ, τ ext.Typed[ext.Set[Nat]], a ext.Typed[Type3]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindI[Type3]()).At(R, S, f, N, g, v, t, E, F, σ, τ, a)
 }
 
@@ -516,7 +517,7 @@ func (th coverExtensionMapsLocalizeThm) Read(instance any) coverExtensionMapsLoc
 	return coverExtensionMapsLocalizeReading{fact: Read(th.entry, instance)}
 }
 
-func (th coverExtensionMapsLocalizeReading) At[Type0, Type1, Type2, Type3 TypePhantom](E Typed[Fun[Set[Nat], SquareZeroOps[Type0, Type1, Type3, Type2]]], F Typed[Fun3[Set[Nat], Set[Nat], Type3, Type3]], σ, τ Typed[Set[Nat]], a Typed[Type3]) Fact {
+func (th coverExtensionMapsLocalizeReading) At[Type0, Type1, Type2, Type3 TypePhantom](E ext.Typed[ext.Fun[ext.Set[Nat], SquareZeroOps[Type0, Type1, Type3, Type2]]], F ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type3, Type3]], σ, τ ext.Typed[ext.Set[Nat]], a ext.Typed[Type3]) Fact {
 	return th.fact.At(E, F, σ, τ, a)
 }
 
@@ -532,7 +533,7 @@ func (th coverLocalClassesThm) Inst(bindA, bindB, bindD, bindU TypeBinding) Fact
 	return Inst(th.entry, bindA, bindB, bindD, bindU)
 }
 
-func (th coverLocalClassesThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], S Typed[Fun[Set[Nat], RingOps[Type1]]], f Typed[Fun2[Set[Nat], Type0, Type1]], N Typed[Fun[Set[Nat], ModuleOps[Type1, Type2]]], g Typed[Fun3[Set[Nat], Set[Nat], Type1, Type1]], v Typed[Fun3[Set[Nat], Set[Nat], Type2, Type2]], t Typed[Fun2[Set[Nat], Set[Nat], Type1]]) Fact {
+func (th coverLocalClassesThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type1]]], f ext.Typed[ext.Fun2[ext.Set[Nat], Type0, Type1]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type1, Type2]]], g ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type1, Type1]], v ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type2, Type2]], t ext.Typed[ext.Fun2[ext.Set[Nat], ext.Set[Nat], Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindU[Type3]()).At(R, S, f, N, g, v, t)
 }
 
@@ -556,7 +557,7 @@ func (th coverLocalClassesPolishCoverThm) Inst(bindA, bindB, bindD TypeBinding) 
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th coverLocalClassesPolishCoverThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], S Typed[Fun[Set[Nat], RingOps[Type1]]], f Typed[Fun2[Set[Nat], Type0, Type1]], N Typed[Fun[Set[Nat], ModuleOps[Type1, Type2]]], g Typed[Fun3[Set[Nat], Set[Nat], Type1, Type1]], v Typed[Fun3[Set[Nat], Set[Nat], Type2, Type2]], t Typed[Fun2[Set[Nat], Set[Nat], Type1]]) Fact {
+func (th coverLocalClassesPolishCoverThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type1]]], f ext.Typed[ext.Fun2[ext.Set[Nat], Type0, Type1]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type1, Type2]]], g ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type1, Type1]], v ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type2, Type2]], t ext.Typed[ext.Fun2[ext.Set[Nat], ext.Set[Nat], Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(R, S, f, N, g, v, t)
 }
 
@@ -580,7 +581,7 @@ func (th coverLocalObstructionThm) Inst(bindA, bindF, bindB, bindD, bindU TypeBi
 	return Inst(th.entry, bindA, bindF, bindB, bindD, bindU)
 }
 
-func (th coverLocalObstructionThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R Typed[RingOps[Type0]], R_0 Typed[RingOps[Type1]], p_0 Typed[Fun[Type0, Type1]], S Typed[Fun[Set[Nat], RingOps[Type2]]], u Typed[Fun2[Set[Nat], Type1, Type2]], N Typed[Fun[Set[Nat], ModuleOps[Type2, Type3]]], g Typed[Fun3[Set[Nat], Set[Nat], Type2, Type2]], v Typed[Fun3[Set[Nat], Set[Nat], Type3, Type3]], t Typed[Fun2[Set[Nat], Set[Nat], Type2]], ι Typed[Fun2[Set[Nat], Type0, Type3]]) Fact {
+func (th coverLocalObstructionThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R ext.Typed[RingOps[Type0]], R_0 ext.Typed[RingOps[Type1]], p_0 ext.Typed[ext.Fun[Type0, Type1]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type2]]], u ext.Typed[ext.Fun2[ext.Set[Nat], Type1, Type2]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type2, Type3]]], g ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type2, Type2]], v ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type3, Type3]], t ext.Typed[ext.Fun2[ext.Set[Nat], ext.Set[Nat], Type2]], ι ext.Typed[ext.Fun2[ext.Set[Nat], Type0, Type3]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindF[Type1](), TypeBinder.BindB[Type2](), TypeBinder.BindD[Type3](), TypeBinder.BindU[Type4]()).At(R, R_0, p_0, S, u, N, g, v, t, ι)
 }
 
@@ -604,7 +605,7 @@ func (th coverLocalObstructionBorelLiftThm) Inst(bindA, bindF, bindB, bindD, bin
 	return Inst(th.entry, bindA, bindF, bindB, bindD, bindU)
 }
 
-func (th coverLocalObstructionBorelLiftThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R Typed[RingOps[Type0]], R_0 Typed[RingOps[Type1]], p_0 Typed[Fun[Type0, Type1]], S Typed[Fun[Set[Nat], RingOps[Type2]]], u Typed[Fun2[Set[Nat], Type1, Type2]], N Typed[Fun[Set[Nat], ModuleOps[Type2, Type3]]], g Typed[Fun3[Set[Nat], Set[Nat], Type2, Type2]], v Typed[Fun3[Set[Nat], Set[Nat], Type3, Type3]], t Typed[Fun2[Set[Nat], Set[Nat], Type2]], ι Typed[Fun2[Set[Nat], Type0, Type3]]) Fact {
+func (th coverLocalObstructionBorelLiftThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R ext.Typed[RingOps[Type0]], R_0 ext.Typed[RingOps[Type1]], p_0 ext.Typed[ext.Fun[Type0, Type1]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type2]]], u ext.Typed[ext.Fun2[ext.Set[Nat], Type1, Type2]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type2, Type3]]], g ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type2, Type2]], v ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type3, Type3]], t ext.Typed[ext.Fun2[ext.Set[Nat], ext.Set[Nat], Type2]], ι ext.Typed[ext.Fun2[ext.Set[Nat], Type0, Type3]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindF[Type1](), TypeBinder.BindB[Type2](), TypeBinder.BindD[Type3](), TypeBinder.BindU[Type4]()).At(R, R_0, p_0, S, u, N, g, v, t, ι)
 }
 
@@ -628,7 +629,7 @@ func (th coverMatchingObstructionThm) Inst(bindA, bindF, bindB, bindD, bindU Typ
 	return Inst(th.entry, bindA, bindF, bindB, bindD, bindU)
 }
 
-func (th coverMatchingObstructionThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R Typed[RingOps[Type0]], R_0 Typed[RingOps[Type1]], p_0 Typed[Fun[Type0, Type1]], S Typed[Fun[Set[Nat], RingOps[Type2]]], u Typed[Fun2[Set[Nat], Type1, Type2]], N Typed[Fun[Set[Nat], ModuleOps[Type2, Type3]]], g Typed[Fun3[Set[Nat], Set[Nat], Type2, Type2]], v Typed[Fun3[Set[Nat], Set[Nat], Type3, Type3]], t Typed[Fun2[Set[Nat], Set[Nat], Type2]], ι Typed[Fun2[Set[Nat], Type0, Type3]], z Typed[Fun[Set[Nat], Prod[Fun[Prod[Type2, Type2], Type3], Prod[Fun[Prod[Type2, Type2], Type3], Fun[Type0, Type3]]]]]) Fact {
+func (th coverMatchingObstructionThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R ext.Typed[RingOps[Type0]], R_0 ext.Typed[RingOps[Type1]], p_0 ext.Typed[ext.Fun[Type0, Type1]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type2]]], u ext.Typed[ext.Fun2[ext.Set[Nat], Type1, Type2]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type2, Type3]]], g ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type2, Type2]], v ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type3, Type3]], t ext.Typed[ext.Fun2[ext.Set[Nat], ext.Set[Nat], Type2]], ι ext.Typed[ext.Fun2[ext.Set[Nat], Type0, Type3]], z ext.Typed[ext.Fun[ext.Set[Nat], ext.Prod[ext.Fun[ext.Prod[Type2, Type2], Type3], ext.Prod[ext.Fun[ext.Prod[Type2, Type2], Type3], ext.Fun[Type0, Type3]]]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindF[Type1](), TypeBinder.BindB[Type2](), TypeBinder.BindD[Type3](), TypeBinder.BindU[Type4]()).At(R, R_0, p_0, S, u, N, g, v, t, ι, z)
 }
 
@@ -640,7 +641,7 @@ func (th coverMatchingObstructionThm) Read(instance any) coverMatchingObstructio
 	return coverMatchingObstructionReading{fact: Read(th.entry, instance)}
 }
 
-func (th coverMatchingObstructionReading) At[Type0, Type2, Type3 TypePhantom](z Typed[Fun[Set[Nat], Prod[Fun[Prod[Type2, Type2], Type3], Prod[Fun[Prod[Type2, Type2], Type3], Fun[Type0, Type3]]]]]) Fact {
+func (th coverMatchingObstructionReading) At[Type0, Type2, Type3 TypePhantom](z ext.Typed[ext.Fun[ext.Set[Nat], ext.Prod[ext.Fun[ext.Prod[Type2, Type2], Type3], ext.Prod[ext.Fun[ext.Prod[Type2, Type2], Type3], ext.Fun[Type0, Type3]]]]]) Fact {
 	return th.fact.At(z)
 }
 
@@ -656,7 +657,7 @@ func (th coverMatchingObstructionBorelLiftThm) Inst(bindA, bindF, bindB, bindD, 
 	return Inst(th.entry, bindA, bindF, bindB, bindD, bindU)
 }
 
-func (th coverMatchingObstructionBorelLiftThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R Typed[RingOps[Type0]], R_0 Typed[RingOps[Type1]], p_0 Typed[Fun[Type0, Type1]], S Typed[Fun[Set[Nat], RingOps[Type2]]], u Typed[Fun2[Set[Nat], Type1, Type2]], N Typed[Fun[Set[Nat], ModuleOps[Type2, Type3]]], g Typed[Fun3[Set[Nat], Set[Nat], Type2, Type2]], v Typed[Fun3[Set[Nat], Set[Nat], Type3, Type3]], t Typed[Fun2[Set[Nat], Set[Nat], Type2]], ι Typed[Fun2[Set[Nat], Type0, Type3]]) Fact {
+func (th coverMatchingObstructionBorelLiftThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R ext.Typed[RingOps[Type0]], R_0 ext.Typed[RingOps[Type1]], p_0 ext.Typed[ext.Fun[Type0, Type1]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type2]]], u ext.Typed[ext.Fun2[ext.Set[Nat], Type1, Type2]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type2, Type3]]], g ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type2, Type2]], v ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type3, Type3]], t ext.Typed[ext.Fun2[ext.Set[Nat], ext.Set[Nat], Type2]], ι ext.Typed[ext.Fun2[ext.Set[Nat], Type0, Type3]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindF[Type1](), TypeBinder.BindB[Type2](), TypeBinder.BindD[Type3](), TypeBinder.BindU[Type4]()).At(R, R_0, p_0, S, u, N, g, v, t, ι)
 }
 
@@ -680,7 +681,7 @@ func (th coverSequenceDefinableThm) Inst(bindA, bindB, bindD, bindU TypeBinding)
 	return Inst(th.entry, bindA, bindB, bindD, bindU)
 }
 
-func (th coverSequenceDefinableThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], S Typed[Fun[Set[Nat], RingOps[Type1]]], f Typed[Fun2[Set[Nat], Type0, Type1]], N Typed[Fun[Set[Nat], ModuleOps[Type1, Type2]]], g Typed[Fun3[Set[Nat], Set[Nat], Type1, Type1]], v Typed[Fun3[Set[Nat], Set[Nat], Type2, Type2]], t Typed[Fun2[Set[Nat], Set[Nat], Type1]]) Fact {
+func (th coverSequenceDefinableThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type1]]], f ext.Typed[ext.Fun2[ext.Set[Nat], Type0, Type1]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type1, Type2]]], g ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type1, Type1]], v ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type2, Type2]], t ext.Typed[ext.Fun2[ext.Set[Nat], ext.Set[Nat], Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindU[Type3]()).At(R, S, f, N, g, v, t)
 }
 
@@ -704,7 +705,7 @@ func (th coverThirdObstructionThm) Inst(bindA, bindF, bindB, bindD, bindU TypeBi
 	return Inst(th.entry, bindA, bindF, bindB, bindD, bindU)
 }
 
-func (th coverThirdObstructionThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R Typed[RingOps[Type0]], R_0 Typed[RingOps[Type1]], p_0 Typed[Fun[Type0, Type1]], S Typed[Fun[Set[Nat], RingOps[Type2]]], u Typed[Fun2[Set[Nat], Type1, Type2]], N Typed[Fun[Set[Nat], ModuleOps[Type2, Type3]]], g Typed[Fun3[Set[Nat], Set[Nat], Type2, Type2]], v Typed[Fun3[Set[Nat], Set[Nat], Type3, Type3]], t Typed[Fun2[Set[Nat], Set[Nat], Type2]], ι Typed[Fun2[Set[Nat], Type0, Type3]], q, r Typed[Prod[Fun[Set[Nat], Prod[Fun[Prod[Type2, Type2], Type3], Prod[Fun[Prod[Type2, Type2], Type3], Fun[Type0, Type3]]]], Fun2[Prod[Set[Nat], Set[Nat]], Type2, Type3]]]) Fact {
+func (th coverThirdObstructionThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R ext.Typed[RingOps[Type0]], R_0 ext.Typed[RingOps[Type1]], p_0 ext.Typed[ext.Fun[Type0, Type1]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type2]]], u ext.Typed[ext.Fun2[ext.Set[Nat], Type1, Type2]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type2, Type3]]], g ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type2, Type2]], v ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type3, Type3]], t ext.Typed[ext.Fun2[ext.Set[Nat], ext.Set[Nat], Type2]], ι ext.Typed[ext.Fun2[ext.Set[Nat], Type0, Type3]], q, r ext.Typed[ext.Prod[ext.Fun[ext.Set[Nat], ext.Prod[ext.Fun[ext.Prod[Type2, Type2], Type3], ext.Prod[ext.Fun[ext.Prod[Type2, Type2], Type3], ext.Fun[Type0, Type3]]]], ext.Fun2[ext.Prod[ext.Set[Nat], ext.Set[Nat]], Type2, Type3]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindF[Type1](), TypeBinder.BindB[Type2](), TypeBinder.BindD[Type3](), TypeBinder.BindU[Type4]()).At(R, R_0, p_0, S, u, N, g, v, t, ι, q, r)
 }
 
@@ -716,7 +717,7 @@ func (th coverThirdObstructionThm) Read(instance any) coverThirdObstructionReadi
 	return coverThirdObstructionReading{fact: Read(th.entry, instance)}
 }
 
-func (th coverThirdObstructionReading) At[Type0, Type2, Type3 TypePhantom](q, r Typed[Prod[Fun[Set[Nat], Prod[Fun[Prod[Type2, Type2], Type3], Prod[Fun[Prod[Type2, Type2], Type3], Fun[Type0, Type3]]]], Fun2[Prod[Set[Nat], Set[Nat]], Type2, Type3]]]) Fact {
+func (th coverThirdObstructionReading) At[Type0, Type2, Type3 TypePhantom](q, r ext.Typed[ext.Prod[ext.Fun[ext.Set[Nat], ext.Prod[ext.Fun[ext.Prod[Type2, Type2], Type3], ext.Prod[ext.Fun[ext.Prod[Type2, Type2], Type3], ext.Fun[Type0, Type3]]]], ext.Fun2[ext.Prod[ext.Set[Nat], ext.Set[Nat]], Type2, Type3]]]) Fact {
 	return th.fact.At(q, r)
 }
 
@@ -732,7 +733,7 @@ func (th coverTripleDefectCocycleThm) Inst(bindA, bindB, bindD TypeBinding) Fact
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th coverTripleDefectCocycleThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], S Typed[Fun[Set[Nat], RingOps[Type1]]], f Typed[Fun2[Set[Nat], Type0, Type1]], N Typed[Fun[Set[Nat], ModuleOps[Type1, Type2]]], g Typed[Fun3[Set[Nat], Set[Nat], Type1, Type1]], v Typed[Fun3[Set[Nat], Set[Nat], Type2, Type2]], t Typed[Fun2[Set[Nat], Set[Nat], Type1]], p Typed[Prod[Fun[Set[Nat], Prod[Fun[Prod[Type1, Type1], Type2], Prod[Fun[Prod[Type1, Type1], Type2], Fun[Type0, Type2]]]], Fun2[Prod[Set[Nat], Set[Nat]], Type1, Type2]]]) Fact {
+func (th coverTripleDefectCocycleThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type1]]], f ext.Typed[ext.Fun2[ext.Set[Nat], Type0, Type1]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type1, Type2]]], g ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type1, Type1]], v ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type2, Type2]], t ext.Typed[ext.Fun2[ext.Set[Nat], ext.Set[Nat], Type1]], p ext.Typed[ext.Prod[ext.Fun[ext.Set[Nat], ext.Prod[ext.Fun[ext.Prod[Type1, Type1], Type2], ext.Prod[ext.Fun[ext.Prod[Type1, Type1], Type2], ext.Fun[Type0, Type2]]]], ext.Fun2[ext.Prod[ext.Set[Nat], ext.Set[Nat]], Type1, Type2]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(R, S, f, N, g, v, t, p)
 }
 
@@ -744,7 +745,7 @@ func (th coverTripleDefectCocycleThm) Read(instance any) coverTripleDefectCocycl
 	return coverTripleDefectCocycleReading{fact: Read(th.entry, instance)}
 }
 
-func (th coverTripleDefectCocycleReading) At[Type0, Type1, Type2 TypePhantom](p Typed[Prod[Fun[Set[Nat], Prod[Fun[Prod[Type1, Type1], Type2], Prod[Fun[Prod[Type1, Type1], Type2], Fun[Type0, Type2]]]], Fun2[Prod[Set[Nat], Set[Nat]], Type1, Type2]]]) Fact {
+func (th coverTripleDefectCocycleReading) At[Type0, Type1, Type2 TypePhantom](p ext.Typed[ext.Prod[ext.Fun[ext.Set[Nat], ext.Prod[ext.Fun[ext.Prod[Type1, Type1], Type2], ext.Prod[ext.Fun[ext.Prod[Type1, Type1], Type2], ext.Fun[Type0, Type2]]]], ext.Fun2[ext.Prod[ext.Set[Nat], ext.Set[Nat]], Type1, Type2]]]) Fact {
 	return th.fact.At(p)
 }
 
@@ -760,7 +761,7 @@ func (th derivationLocalizationUniqueThm) Inst(bindA, bindB, bindC, bindD TypeBi
 	return Inst(th.entry, bindA, bindB, bindC, bindD)
 }
 
-func (th derivationLocalizationUniqueThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], S Typed[RingOps[Type1]], f Typed[Fun[Type0, Type1]], T Typed[RingOps[Type2]], g Typed[Fun[Type1, Type2]], N Typed[ModuleOps[Type2, Type3]], a Typed[Type1], d Typed[Fun[Type1, Type3]]) Fact {
+func (th derivationLocalizationUniqueThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[RingOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], T ext.Typed[RingOps[Type2]], g ext.Typed[ext.Fun[Type1, Type2]], N ext.Typed[ModuleOps[Type2, Type3]], a ext.Typed[Type1], d ext.Typed[ext.Fun[Type1, Type3]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2](), TypeBinder.BindD[Type3]()).At(R, S, f, T, g, N, a, d)
 }
 
@@ -775,7 +776,7 @@ func (th derivationLocalizationUniqueThm) Read[S interface {
 	return derivationLocalizationUniqueReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th derivationLocalizationUniqueReading[Car0, Car1]) At[Type1, Type2, Type3 TypePhantom](T Typed[RingOps[Type2]], g Typed[Fun[Type1, Type2]], N Typed[ModuleOps[Type2, Type3]], a *Member[Type1, Car1], d Typed[Fun[Type1, Type3]]) proof.PremiseGroup {
+func (th derivationLocalizationUniqueReading[Car0, Car1]) At[Type1, Type2, Type3 TypePhantom](T ext.Typed[RingOps[Type2]], g ext.Typed[ext.Fun[Type1, Type2]], N ext.Typed[ModuleOps[Type2, Type3]], a *proof.Member[Type1, Car1], d ext.Typed[ext.Fun[Type1, Type3]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(T, g, N, a, d), a)
 }
 
@@ -791,7 +792,7 @@ func (th derivationPresheafThm) Inst(bindA, bindB, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th derivationPresheafThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], S Typed[Fun[Set[Nat], RingOps[Type1]]], f Typed[Fun2[Set[Nat], Type0, Type1]], N Typed[Fun[Set[Nat], ModuleOps[Type1, Type2]]], g Typed[Fun3[Set[Nat], Set[Nat], Type1, Type1]], v Typed[Fun3[Set[Nat], Set[Nat], Type2, Type2]], t Typed[Fun2[Set[Nat], Set[Nat], Type1]]) Fact {
+func (th derivationPresheafThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type1]]], f ext.Typed[ext.Fun2[ext.Set[Nat], Type0, Type1]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type1, Type2]]], g ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type1, Type1]], v ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type2, Type2]], t ext.Typed[ext.Fun2[ext.Set[Nat], ext.Set[Nat], Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(R, S, f, N, g, v, t)
 }
 
@@ -815,7 +816,7 @@ func (th derivationPresheafPolishThm) Inst(bindA, bindB, bindD TypeBinding) Fact
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th derivationPresheafPolishThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], S Typed[Fun[Set[Nat], RingOps[Type1]]], f Typed[Fun2[Set[Nat], Type0, Type1]], N Typed[Fun[Set[Nat], ModuleOps[Type1, Type2]]], g Typed[Fun3[Set[Nat], Set[Nat], Type1, Type1]], v Typed[Fun3[Set[Nat], Set[Nat], Type2, Type2]], t Typed[Fun2[Set[Nat], Set[Nat], Type1]]) Fact {
+func (th derivationPresheafPolishThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type1]]], f ext.Typed[ext.Fun2[ext.Set[Nat], Type0, Type1]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type1, Type2]]], g ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type1, Type1]], v ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type2, Type2]], t ext.Typed[ext.Fun2[ext.Set[Nat], ext.Set[Nat], Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(R, S, f, N, g, v, t)
 }
 
@@ -839,7 +840,7 @@ func (th nodalChainAQCalibrationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th nodalChainAQCalibrationThm) At[Type0 TypePhantom](K Typed[RingOps[Type0]], S Typed[Fun[Set[Nat], RingOps[Nat]]], f Typed[Fun2[Set[Nat], Type0, Nat]], g Typed[Fun3[Set[Nat], Set[Nat], Nat, Nat]], t Typed[Fun2[Set[Nat], Set[Nat], Nat]], a, b, φ_0 Typed[Fun[Nat, Nat]], φ Typed[Fun2[Nat, Set[Nat], Nat]]) Fact {
+func (th nodalChainAQCalibrationThm) At[Type0 TypePhantom](K ext.Typed[RingOps[Type0]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Nat]]], f ext.Typed[ext.Fun2[ext.Set[Nat], Type0, Nat]], g ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Nat, Nat]], t ext.Typed[ext.Fun2[ext.Set[Nat], ext.Set[Nat], Nat]], a, b, φ_0 ext.Typed[ext.Fun[Nat, Nat]], φ ext.Typed[ext.Fun2[Nat, ext.Set[Nat], Nat]]) Fact {
 	return th.Inst[Type0]().At(K, S, f, g, t, a, b, φ_0, φ)
 }
 
@@ -863,7 +864,7 @@ func (th nodalChainCoverExistsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th nodalChainCoverExistsThm) At[Type0 TypePhantom](K Typed[RingOps[Type0]]) Fact {
+func (th nodalChainCoverExistsThm) At[Type0 TypePhantom](K ext.Typed[RingOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(K)
 }
 
@@ -879,7 +880,7 @@ func (th projectivePlaneCoverExistsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th projectivePlaneCoverExistsThm) At[Type0 TypePhantom](K Typed[RingOps[Type0]]) Fact {
+func (th projectivePlaneCoverExistsThm) At[Type0 TypePhantom](K ext.Typed[RingOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(K)
 }
 
@@ -895,7 +896,7 @@ func (th projectivePlaneTripleCalibrationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th projectivePlaneTripleCalibrationThm) At[Type0 TypePhantom](K Typed[RingOps[Type0]], S Typed[Fun[Set[Nat], RingOps[Nat]]], f Typed[Fun2[Set[Nat], Type0, Nat]], g Typed[Fun3[Set[Nat], Set[Nat], Nat, Nat]], t Typed[Fun2[Set[Nat], Set[Nat], Nat]], a, φ Typed[Op[Nat]]) Fact {
+func (th projectivePlaneTripleCalibrationThm) At[Type0 TypePhantom](K ext.Typed[RingOps[Type0]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Nat]]], f ext.Typed[ext.Fun2[ext.Set[Nat], Type0, Nat]], g ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Nat, Nat]], t ext.Typed[ext.Fun2[ext.Set[Nat], ext.Set[Nat], Nat]], a, φ ext.Typed[ext.Op[Nat]]) Fact {
 	return th.Inst[Type0]().At(K, S, f, g, t, a, φ)
 }
 
@@ -919,7 +920,7 @@ func (th smoothCoverDeformationObstructionThm) Inst(bindA, bindF, bindB, bindD, 
 	return Inst(th.entry, bindA, bindF, bindB, bindD, bindU)
 }
 
-func (th smoothCoverDeformationObstructionThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R Typed[RingOps[Type0]], R_0 Typed[RingOps[Type1]], p_0 Typed[Fun[Type0, Type1]], S Typed[Fun[Set[Nat], RingOps[Type2]]], u Typed[Fun2[Set[Nat], Type1, Type2]], N Typed[Fun[Set[Nat], ModuleOps[Type2, Type3]]], g Typed[Fun3[Set[Nat], Set[Nat], Type2, Type2]], v Typed[Fun3[Set[Nat], Set[Nat], Type3, Type3]], t Typed[Fun2[Set[Nat], Set[Nat], Type2]], ι Typed[Fun2[Set[Nat], Type0, Type3]]) Fact {
+func (th smoothCoverDeformationObstructionThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R ext.Typed[RingOps[Type0]], R_0 ext.Typed[RingOps[Type1]], p_0 ext.Typed[ext.Fun[Type0, Type1]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type2]]], u ext.Typed[ext.Fun2[ext.Set[Nat], Type1, Type2]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type2, Type3]]], g ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type2, Type2]], v ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type3, Type3]], t ext.Typed[ext.Fun2[ext.Set[Nat], ext.Set[Nat], Type2]], ι ext.Typed[ext.Fun2[ext.Set[Nat], Type0, Type3]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindF[Type1](), TypeBinder.BindB[Type2](), TypeBinder.BindD[Type3](), TypeBinder.BindU[Type4]()).At(R, R_0, p_0, S, u, N, g, v, t, ι)
 }
 
@@ -943,7 +944,7 @@ func (th twoChartCoverExactThm) Inst(bindA, bindB, bindD, bindU TypeBinding) Fac
 	return Inst(th.entry, bindA, bindB, bindD, bindU)
 }
 
-func (th twoChartCoverExactThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], S Typed[Fun[Set[Nat], RingOps[Type1]]], f Typed[Fun2[Set[Nat], Type0, Type1]], N Typed[Fun[Set[Nat], ModuleOps[Type1, Type2]]], g Typed[Fun3[Set[Nat], Set[Nat], Type1, Type1]], v Typed[Fun3[Set[Nat], Set[Nat], Type2, Type2]], t Typed[Fun2[Set[Nat], Set[Nat], Type1]]) Fact {
+func (th twoChartCoverExactThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type1]]], f ext.Typed[ext.Fun2[ext.Set[Nat], Type0, Type1]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type1, Type2]]], g ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type1, Type1]], v ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type2, Type2]], t ext.Typed[ext.Fun2[ext.Set[Nat], ext.Set[Nat], Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindU[Type3]()).At(R, S, f, N, g, v, t)
 }
 
@@ -971,7 +972,7 @@ func (th biaffineCoverDenominatorsDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th biaffineCoverDenominatorsDefThm) At[Type0 TypePhantom](T Typed[RingOps[Type0]], a, b Typed[Type0], σ, τ Typed[Set[Nat]]) Fact {
+func (th biaffineCoverDenominatorsDefThm) At[Type0 TypePhantom](T ext.Typed[RingOps[Type0]], a, b ext.Typed[Type0], σ, τ ext.Typed[ext.Set[Nat]]) Fact {
 	return th.Inst[Type0]().At(T, a, b, σ, τ)
 }
 
@@ -991,7 +992,7 @@ func (th biaffineCoverGluingDefThm) Inst(bindA, bindB, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th biaffineCoverGluingDefThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], h Typed[Fun[Type0, Type1]], T Typed[RingOps[Type1]], A_0, A_1 Typed[Set[Type1]], a, b Typed[Type1], V Typed[ModuleOps[Type1, Type2]], M Typed[Prod[Set[Type2], Set[Type2]]], q Typed[Prod[Fun[Set[Nat], Prod[Fun[Prod[Type1, Type1], Type2], Prod[Fun[Prod[Type1, Type1], Type2], Fun[Type0, Type2]]]], Fun2[Prod[Set[Nat], Set[Nat]], Type1, Type2]]]) Fact {
+func (th biaffineCoverGluingDefThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], h ext.Typed[ext.Fun[Type0, Type1]], T ext.Typed[RingOps[Type1]], A_0, A_1 ext.Typed[ext.Set[Type1]], a, b ext.Typed[Type1], V ext.Typed[ModuleOps[Type1, Type2]], M ext.Typed[ext.Prod[ext.Set[Type2], ext.Set[Type2]]], q ext.Typed[ext.Prod[ext.Fun[ext.Set[Nat], ext.Prod[ext.Fun[ext.Prod[Type1, Type1], Type2], ext.Prod[ext.Fun[ext.Prod[Type1, Type1], Type2], ext.Fun[Type0, Type2]]]], ext.Fun2[ext.Prod[ext.Set[Nat], ext.Set[Nat]], Type1, Type2]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(R, h, T, A_0, A_1, a, b, V, M, q)
 }
 
@@ -1011,7 +1012,7 @@ func (th biaffineCoverModulesDefThm) Inst(bindB, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindB, bindD)
 }
 
-func (th biaffineCoverModulesDefThm) At[Type0, Type1 TypePhantom](T Typed[RingOps[Type0]], V Typed[ModuleOps[Type0, Type1]], M Typed[Prod[Set[Type1], Set[Type1]]], σ Typed[Set[Nat]]) Fact {
+func (th biaffineCoverModulesDefThm) At[Type0, Type1 TypePhantom](T ext.Typed[RingOps[Type0]], V ext.Typed[ModuleOps[Type0, Type1]], M ext.Typed[ext.Prod[ext.Set[Type1], ext.Set[Type1]]], σ ext.Typed[ext.Set[Nat]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindD[Type1]()).At(T, V, M, σ)
 }
 
@@ -1031,7 +1032,7 @@ func (th biaffineCoverRingsDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th biaffineCoverRingsDefThm) At[Type0 TypePhantom](T Typed[RingOps[Type0]], A_0, A_1 Typed[Set[Type0]], σ Typed[Set[Nat]]) Fact {
+func (th biaffineCoverRingsDefThm) At[Type0 TypePhantom](T ext.Typed[RingOps[Type0]], A_0, A_1 ext.Typed[ext.Set[Type0]], σ ext.Typed[ext.Set[Nat]]) Fact {
 	return th.Inst[Type0]().At(T, A_0, A_1, σ)
 }
 
@@ -1051,7 +1052,7 @@ func (th coverAQModuleDefThm) Inst(bindA, bindB, bindD, bindU TypeBinding) Fact 
 	return Inst(th.entry, bindA, bindB, bindD, bindU)
 }
 
-func (th coverAQModuleDefThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], S Typed[Fun[Set[Nat], RingOps[Type1]]], f Typed[Fun2[Set[Nat], Type0, Type1]], N Typed[Fun[Set[Nat], ModuleOps[Type1, Type2]]], n Typed[Nat], σ Typed[Set[Nat]]) Fact {
+func (th coverAQModuleDefThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type1]]], f ext.Typed[ext.Fun2[ext.Set[Nat], Type0, Type1]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type1, Type2]]], n ext.Typed[Nat], σ ext.Typed[ext.Set[Nat]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindU[Type3]()).At(R, S, f, N, n, σ)
 }
 
@@ -1071,7 +1072,7 @@ func (th coverAQRestrictionDefThm) Inst(bindA, bindB, bindD, bindU TypeBinding) 
 	return Inst(th.entry, bindA, bindB, bindD, bindU)
 }
 
-func (th coverAQRestrictionDefThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], S Typed[Fun[Set[Nat], RingOps[Type1]]], f Typed[Fun2[Set[Nat], Type0, Type1]], N Typed[Fun[Set[Nat], ModuleOps[Type1, Type2]]], g Typed[Fun3[Set[Nat], Set[Nat], Type1, Type1]], v Typed[Fun3[Set[Nat], Set[Nat], Type2, Type2]], n Typed[Nat], σ, τ Typed[Set[Nat]]) Fact {
+func (th coverAQRestrictionDefThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type1]]], f ext.Typed[ext.Fun2[ext.Set[Nat], Type0, Type1]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type1, Type2]]], g ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type1, Type1]], v ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type2, Type2]], n ext.Typed[Nat], σ, τ ext.Typed[ext.Set[Nat]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindU[Type3]()).At(R, S, f, N, g, v, n, σ, τ)
 }
 
@@ -1087,7 +1088,7 @@ func (th coverAnchorDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th coverAnchorDefThm) At(σ Typed[Set[Nat]]) Fact {
+func (th coverAnchorDefThm) At(σ ext.Typed[ext.Set[Nat]]) Fact {
 	return At(th.entry, σ)
 }
 
@@ -1119,7 +1120,7 @@ func (th coverBoundariesDefThm) Inst(bindA, bindB, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th coverBoundariesDefThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], S Typed[Fun[Set[Nat], RingOps[Type1]]], f Typed[Fun2[Set[Nat], Type0, Type1]], N Typed[Fun[Set[Nat], ModuleOps[Type1, Type2]]], g Typed[Fun3[Set[Nat], Set[Nat], Type1, Type1]], v Typed[Fun3[Set[Nat], Set[Nat], Type2, Type2]]) Fact {
+func (th coverBoundariesDefThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type1]]], f ext.Typed[ext.Fun2[ext.Set[Nat], Type0, Type1]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type1, Type2]]], g ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type1, Type1]], v ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type2, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(R, S, f, N, g, v)
 }
 
@@ -1139,7 +1140,7 @@ func (th coverCoboundaryDefThm) Inst(bindA, bindB, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th coverCoboundaryDefThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], S Typed[Fun[Set[Nat], RingOps[Type1]]], f Typed[Fun2[Set[Nat], Type0, Type1]], N Typed[Fun[Set[Nat], ModuleOps[Type1, Type2]]], g Typed[Fun3[Set[Nat], Set[Nat], Type1, Type1]], v Typed[Fun3[Set[Nat], Set[Nat], Type2, Type2]], h Typed[Fun2[Set[Nat], Type1, Type2]]) Fact {
+func (th coverCoboundaryDefThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type1]]], f ext.Typed[ext.Fun2[ext.Set[Nat], Type0, Type1]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type1, Type2]]], g ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type1, Type1]], v ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type2, Type2]], h ext.Typed[ext.Fun2[ext.Set[Nat], Type1, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(R, S, f, N, g, v, h)
 }
 
@@ -1159,7 +1160,7 @@ func (th coverCodeAmbientDefThm) Inst(bindA, bindB, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th coverCodeAmbientDefThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], S Typed[Fun[Set[Nat], RingOps[Type1]]], N Typed[Fun[Set[Nat], ModuleOps[Type1, Type2]]]) Fact {
+func (th coverCodeAmbientDefThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type1]]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type1, Type2]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(R, S, N)
 }
 
@@ -1179,7 +1180,7 @@ func (th coverCodeExtensionsDefThm) Inst(bindB, bindA, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindB, bindA, bindD)
 }
 
-func (th coverCodeExtensionsDefThm) At[Type0, Type1, Type2 TypePhantom](S Typed[Fun[Set[Nat], RingOps[Type0]]], f Typed[Fun2[Set[Nat], Type1, Type0]], N Typed[Fun[Set[Nat], ModuleOps[Type0, Type2]]], p Typed[Prod[Fun[Set[Nat], Prod[Fun[Prod[Type0, Type0], Type2], Prod[Fun[Prod[Type0, Type0], Type2], Fun[Type1, Type2]]]], Fun2[Prod[Set[Nat], Set[Nat]], Type0, Type2]]], σ Typed[Set[Nat]]) Fact {
+func (th coverCodeExtensionsDefThm) At[Type0, Type1, Type2 TypePhantom](S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type0]]], f ext.Typed[ext.Fun2[ext.Set[Nat], Type1, Type0]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type0, Type2]]], p ext.Typed[ext.Prod[ext.Fun[ext.Set[Nat], ext.Prod[ext.Fun[ext.Prod[Type0, Type0], Type2], ext.Prod[ext.Fun[ext.Prod[Type0, Type0], Type2], ext.Fun[Type1, Type2]]]], ext.Fun2[ext.Prod[ext.Set[Nat], ext.Set[Nat]], Type0, Type2]]], σ ext.Typed[ext.Set[Nat]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindD[Type2]()).At(S, f, N, p, σ)
 }
 
@@ -1199,7 +1200,7 @@ func (th coverCodeMapsDefThm) Inst(bindB, bindD, bindA TypeBinding) Fact {
 	return Inst(th.entry, bindB, bindD, bindA)
 }
 
-func (th coverCodeMapsDefThm) At[Type0, Type1, Type2 TypePhantom](S Typed[Fun[Set[Nat], RingOps[Type0]]], N Typed[Fun[Set[Nat], ModuleOps[Type0, Type1]]], g Typed[Fun3[Set[Nat], Set[Nat], Type0, Type0]], v Typed[Fun3[Set[Nat], Set[Nat], Type1, Type1]], p Typed[Prod[Fun[Set[Nat], Prod[Fun[Prod[Type0, Type0], Type1], Prod[Fun[Prod[Type0, Type0], Type1], Fun[Type2, Type1]]]], Fun2[Prod[Set[Nat], Set[Nat]], Type0, Type1]]], σ, τ Typed[Set[Nat]], x Typed[Prod[Type1, Type0]]) Fact {
+func (th coverCodeMapsDefThm) At[Type0, Type1, Type2 TypePhantom](S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type0]]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type0, Type1]]], g ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type0, Type0]], v ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type1, Type1]], p ext.Typed[ext.Prod[ext.Fun[ext.Set[Nat], ext.Prod[ext.Fun[ext.Prod[Type0, Type0], Type1], ext.Prod[ext.Fun[ext.Prod[Type0, Type0], Type1], ext.Fun[Type2, Type1]]]], ext.Fun2[ext.Prod[ext.Set[Nat], ext.Set[Nat]], Type0, Type1]]], σ, τ ext.Typed[ext.Set[Nat]], x ext.Typed[ext.Prod[Type1, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindD[Type1](), TypeBinder.BindA[Type2]()).At(S, N, g, v, p, σ, τ, x)
 }
 
@@ -1219,7 +1220,7 @@ func (th coverCodeTopologyDefThm) Inst(bindA, bindB, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th coverCodeTopologyDefThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], S Typed[Fun[Set[Nat], RingOps[Type1]]], N Typed[Fun[Set[Nat], ModuleOps[Type1, Type2]]]) Fact {
+func (th coverCodeTopologyDefThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type1]]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type1, Type2]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(R, S, N)
 }
 
@@ -1239,7 +1240,7 @@ func (th coverComparisonCodesDefThm) Inst(bindA, bindB, bindD TypeBinding) Fact 
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th coverComparisonCodesDefThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], S Typed[Fun[Set[Nat], RingOps[Type1]]], f Typed[Fun2[Set[Nat], Type0, Type1]], N Typed[Fun[Set[Nat], ModuleOps[Type1, Type2]]], g Typed[Fun3[Set[Nat], Set[Nat], Type1, Type1]], v Typed[Fun3[Set[Nat], Set[Nat], Type2, Type2]]) Fact {
+func (th coverComparisonCodesDefThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type1]]], f ext.Typed[ext.Fun2[ext.Set[Nat], Type0, Type1]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type1, Type2]]], g ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type1, Type1]], v ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type2, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(R, S, f, N, g, v)
 }
 
@@ -1259,7 +1260,7 @@ func (th coverD2DefThm) Inst(bindA, bindB, bindD, bindU TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindD, bindU)
 }
 
-func (th coverD2DefThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], S Typed[Fun[Set[Nat], RingOps[Type1]]], f Typed[Fun2[Set[Nat], Type0, Type1]], N Typed[Fun[Set[Nat], ModuleOps[Type1, Type2]]], g Typed[Fun3[Set[Nat], Set[Nat], Type1, Type1]], v Typed[Fun3[Set[Nat], Set[Nat], Type2, Type2]], a Typed[Set[Fun2[Prod[Nat, Fun[Nat, Nat]], Fun[Type3, Type2], Bool]]]) Fact {
+func (th coverD2DefThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type1]]], f ext.Typed[ext.Fun2[ext.Set[Nat], Type0, Type1]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type1, Type2]]], g ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type1, Type1]], v ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type2, Type2]], a ext.Typed[ext.Set[ext.Fun2[ext.Prod[Nat, ext.Fun[Nat, Nat]], ext.Fun[Type3, Type2], Bool]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindU[Type3]()).At(R, S, f, N, g, v, a)
 }
 
@@ -1279,7 +1280,7 @@ func (th coverDatumDefThm) Inst(bindA, bindB, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th coverDatumDefThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], S Typed[Fun[Set[Nat], RingOps[Type1]]], f Typed[Fun2[Set[Nat], Type0, Type1]], N Typed[Fun[Set[Nat], ModuleOps[Type1, Type2]]], g Typed[Fun3[Set[Nat], Set[Nat], Type1, Type1]], v Typed[Fun3[Set[Nat], Set[Nat], Type2, Type2]], t Typed[Fun2[Set[Nat], Set[Nat], Type1]]) Fact {
+func (th coverDatumDefThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type1]]], f ext.Typed[ext.Fun2[ext.Set[Nat], Type0, Type1]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type1, Type2]]], g ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type1, Type1]], v ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type2, Type2]], t ext.Typed[ext.Fun2[ext.Set[Nat], ext.Set[Nat], Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(R, S, f, N, g, v, t)
 }
 
@@ -1299,7 +1300,7 @@ func (th coverDeformationCodesDefThm) Inst(bindA, bindF, bindB, bindD TypeBindin
 	return Inst(th.entry, bindA, bindF, bindB, bindD)
 }
 
-func (th coverDeformationCodesDefThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], R_0 Typed[RingOps[Type1]], p_0 Typed[Fun[Type0, Type1]], S Typed[Fun[Set[Nat], RingOps[Type2]]], u Typed[Fun2[Set[Nat], Type1, Type2]], N Typed[Fun[Set[Nat], ModuleOps[Type2, Type3]]], g Typed[Fun3[Set[Nat], Set[Nat], Type2, Type2]], v Typed[Fun3[Set[Nat], Set[Nat], Type3, Type3]], ι Typed[Fun2[Set[Nat], Type0, Type3]]) Fact {
+func (th coverDeformationCodesDefThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], R_0 ext.Typed[RingOps[Type1]], p_0 ext.Typed[ext.Fun[Type0, Type1]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type2]]], u ext.Typed[ext.Fun2[ext.Set[Nat], Type1, Type2]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type2, Type3]]], g ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type2, Type2]], v ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type3, Type3]], ι ext.Typed[ext.Fun2[ext.Set[Nat], Type0, Type3]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindF[Type1](), TypeBinder.BindB[Type2](), TypeBinder.BindD[Type3]()).At(R, R_0, p_0, S, u, N, g, v, ι)
 }
 
@@ -1319,7 +1320,7 @@ func (th coverDeformationComparisonsDefThm) Inst(bindA, bindF, bindB, bindD Type
 	return Inst(th.entry, bindA, bindF, bindB, bindD)
 }
 
-func (th coverDeformationComparisonsDefThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], R_0 Typed[RingOps[Type1]], p_0 Typed[Fun[Type0, Type1]], S Typed[Fun[Set[Nat], RingOps[Type2]]], u Typed[Fun2[Set[Nat], Type1, Type2]], N Typed[Fun[Set[Nat], ModuleOps[Type2, Type3]]], g Typed[Fun3[Set[Nat], Set[Nat], Type2, Type2]], v Typed[Fun3[Set[Nat], Set[Nat], Type3, Type3]], ι Typed[Fun2[Set[Nat], Type0, Type3]]) Fact {
+func (th coverDeformationComparisonsDefThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], R_0 ext.Typed[RingOps[Type1]], p_0 ext.Typed[ext.Fun[Type0, Type1]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type2]]], u ext.Typed[ext.Fun2[ext.Set[Nat], Type1, Type2]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type2, Type3]]], g ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type2, Type2]], v ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type3, Type3]], ι ext.Typed[ext.Fun2[ext.Set[Nat], Type0, Type3]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindF[Type1](), TypeBinder.BindB[Type2](), TypeBinder.BindD[Type3]()).At(R, R_0, p_0, S, u, N, g, v, ι)
 }
 
@@ -1339,7 +1340,7 @@ func (th coverDeformationDatumDefThm) Inst(bindA, bindF, bindB, bindD TypeBindin
 	return Inst(th.entry, bindA, bindF, bindB, bindD)
 }
 
-func (th coverDeformationDatumDefThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], R_0 Typed[RingOps[Type1]], p_0 Typed[Fun[Type0, Type1]], S Typed[Fun[Set[Nat], RingOps[Type2]]], u Typed[Fun2[Set[Nat], Type1, Type2]], N Typed[Fun[Set[Nat], ModuleOps[Type2, Type3]]], g Typed[Fun3[Set[Nat], Set[Nat], Type2, Type2]], v Typed[Fun3[Set[Nat], Set[Nat], Type3, Type3]], t Typed[Fun2[Set[Nat], Set[Nat], Type2]], ι Typed[Fun2[Set[Nat], Type0, Type3]]) Fact {
+func (th coverDeformationDatumDefThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], R_0 ext.Typed[RingOps[Type1]], p_0 ext.Typed[ext.Fun[Type0, Type1]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type2]]], u ext.Typed[ext.Fun2[ext.Set[Nat], Type1, Type2]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type2, Type3]]], g ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type2, Type2]], v ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type3, Type3]], t ext.Typed[ext.Fun2[ext.Set[Nat], ext.Set[Nat], Type2]], ι ext.Typed[ext.Fun2[ext.Set[Nat], Type0, Type3]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindF[Type1](), TypeBinder.BindB[Type2](), TypeBinder.BindD[Type3]()).At(R, R_0, p_0, S, u, N, g, v, t, ι)
 }
 
@@ -1359,7 +1360,7 @@ func (th coverDerivationModuleDefThm) Inst(bindA, bindB, bindD TypeBinding) Fact
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th coverDerivationModuleDefThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], S Typed[Fun[Set[Nat], RingOps[Type1]]], f Typed[Fun2[Set[Nat], Type0, Type1]], N Typed[Fun[Set[Nat], ModuleOps[Type1, Type2]]], σ Typed[Set[Nat]]) Fact {
+func (th coverDerivationModuleDefThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type1]]], f ext.Typed[ext.Fun2[ext.Set[Nat], Type0, Type1]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type1, Type2]]], σ ext.Typed[ext.Set[Nat]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(R, S, f, N, σ)
 }
 
@@ -1379,7 +1380,7 @@ func (th coverDerivationRestrictionDefThm) Inst(bindA, bindB, bindD TypeBinding)
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th coverDerivationRestrictionDefThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], S Typed[Fun[Set[Nat], RingOps[Type1]]], f Typed[Fun2[Set[Nat], Type0, Type1]], N Typed[Fun[Set[Nat], ModuleOps[Type1, Type2]]], g Typed[Fun3[Set[Nat], Set[Nat], Type1, Type1]], v Typed[Fun3[Set[Nat], Set[Nat], Type2, Type2]], σ, τ Typed[Set[Nat]], d Typed[Fun[Type1, Type2]]) Fact {
+func (th coverDerivationRestrictionDefThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type1]]], f ext.Typed[ext.Fun2[ext.Set[Nat], Type0, Type1]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type1, Type2]]], g ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type1, Type1]], v ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type2, Type2]], σ, τ ext.Typed[ext.Set[Nat]], d ext.Typed[ext.Fun[Type1, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(R, S, f, N, g, v, σ, τ, d)
 }
 
@@ -1399,7 +1400,7 @@ func (th coverDerivationTopologyDefThm) Inst(bindB, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindB, bindD)
 }
 
-func (th coverDerivationTopologyDefThm) At[Type0, Type1 TypePhantom](S Typed[Fun[Set[Nat], RingOps[Type0]]], N Typed[Fun[Set[Nat], ModuleOps[Type0, Type1]]], σ Typed[Set[Nat]]) Fact {
+func (th coverDerivationTopologyDefThm) At[Type0, Type1 TypePhantom](S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type0]]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type0, Type1]]], σ ext.Typed[ext.Set[Nat]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindD[Type1]()).At(S, N, σ)
 }
 
@@ -1419,7 +1420,7 @@ func (th coverExtensionCodesDefThm) Inst(bindA, bindB, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th coverExtensionCodesDefThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], S Typed[Fun[Set[Nat], RingOps[Type1]]], f Typed[Fun2[Set[Nat], Type0, Type1]], N Typed[Fun[Set[Nat], ModuleOps[Type1, Type2]]], g Typed[Fun3[Set[Nat], Set[Nat], Type1, Type1]], v Typed[Fun3[Set[Nat], Set[Nat], Type2, Type2]]) Fact {
+func (th coverExtensionCodesDefThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type1]]], f ext.Typed[ext.Fun2[ext.Set[Nat], Type0, Type1]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type1, Type2]]], g ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type1, Type1]], v ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type2, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(R, S, f, N, g, v)
 }
 
@@ -1439,7 +1440,7 @@ func (th coverExtensionDefThm) Inst(bindA, bindB, bindD, bindI TypeBinding) Fact
 	return Inst(th.entry, bindA, bindB, bindD, bindI)
 }
 
-func (th coverExtensionDefThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], S Typed[Fun[Set[Nat], RingOps[Type1]]], f Typed[Fun2[Set[Nat], Type0, Type1]], N Typed[Fun[Set[Nat], ModuleOps[Type1, Type2]]], g Typed[Fun3[Set[Nat], Set[Nat], Type1, Type1]], v Typed[Fun3[Set[Nat], Set[Nat], Type2, Type2]], E Typed[Fun[Set[Nat], SquareZeroOps[Type0, Type1, Type3, Type2]]], F Typed[Fun3[Set[Nat], Set[Nat], Type3, Type3]]) Fact {
+func (th coverExtensionDefThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type1]]], f ext.Typed[ext.Fun2[ext.Set[Nat], Type0, Type1]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type1, Type2]]], g ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type1, Type1]], v ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type2, Type2]], E ext.Typed[ext.Fun[ext.Set[Nat], SquareZeroOps[Type0, Type1, Type3, Type2]]], F ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type3, Type3]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindI[Type3]()).At(R, S, f, N, g, v, E, F)
 }
 
@@ -1459,7 +1460,7 @@ func (th coverExtensionIsoDefThm) Inst(bindA, bindB, bindD, bindI, bindH TypeBin
 	return Inst(th.entry, bindA, bindB, bindD, bindI, bindH)
 }
 
-func (th coverExtensionIsoDefThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R Typed[RingOps[Type0]], N Typed[Fun[Set[Nat], ModuleOps[Type1, Type2]]], E Typed[Fun[Set[Nat], SquareZeroOps[Type0, Type1, Type3, Type2]]], F Typed[Fun3[Set[Nat], Set[Nat], Type3, Type3]], E_1 Typed[Fun[Set[Nat], SquareZeroOps[Type0, Type1, Type4, Type2]]], F_1 Typed[Fun3[Set[Nat], Set[Nat], Type4, Type4]], h Typed[Fun2[Set[Nat], Type3, Type4]]) Fact {
+func (th coverExtensionIsoDefThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R ext.Typed[RingOps[Type0]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type1, Type2]]], E ext.Typed[ext.Fun[ext.Set[Nat], SquareZeroOps[Type0, Type1, Type3, Type2]]], F ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type3, Type3]], E_1 ext.Typed[ext.Fun[ext.Set[Nat], SquareZeroOps[Type0, Type1, Type4, Type2]]], F_1 ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type4, Type4]], h ext.Typed[ext.Fun2[ext.Set[Nat], Type3, Type4]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindH[Type4]()).At(R, N, E, F, E_1, F_1, h)
 }
 
@@ -1479,7 +1480,7 @@ func (th coverGaugeGroupDefThm) Inst(bindB, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindB, bindD)
 }
 
-func (th coverGaugeGroupDefThm) At[Type0, Type1 TypePhantom](S Typed[Fun[Set[Nat], RingOps[Type0]]], N Typed[Fun[Set[Nat], ModuleOps[Type0, Type1]]]) Fact {
+func (th coverGaugeGroupDefThm) At[Type0, Type1 TypePhantom](S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type0]]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type0, Type1]]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindD[Type1]()).At(S, N)
 }
 
@@ -1499,7 +1500,7 @@ func (th coverGaugeTopologyDefThm) Inst(bindB, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindB, bindD)
 }
 
-func (th coverGaugeTopologyDefThm) At[Type0, Type1 TypePhantom](S Typed[Fun[Set[Nat], RingOps[Type0]]], N Typed[Fun[Set[Nat], ModuleOps[Type0, Type1]]]) Fact {
+func (th coverGaugeTopologyDefThm) At[Type0, Type1 TypePhantom](S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type0]]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type0, Type1]]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindD[Type1]()).At(S, N)
 }
 
@@ -1519,7 +1520,7 @@ func (th coverGlueCodeDefThm) Inst(bindA, bindB, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th coverGlueCodeDefThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], S Typed[Fun[Set[Nat], RingOps[Type1]]], f Typed[Fun2[Set[Nat], Type0, Type1]], N Typed[Fun[Set[Nat], ModuleOps[Type1, Type2]]], g Typed[Fun3[Set[Nat], Set[Nat], Type1, Type1]], v Typed[Fun3[Set[Nat], Set[Nat], Type2, Type2]], c Typed[Fun2[Prod[Nat, Fun[Nat, Nat]], Type1, Type2]]) Fact {
+func (th coverGlueCodeDefThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type1]]], f ext.Typed[ext.Fun2[ext.Set[Nat], Type0, Type1]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type1, Type2]]], g ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type1, Type1]], v ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type2, Type2]], c ext.Typed[ext.Fun2[ext.Prod[Nat, ext.Fun[Nat, Nat]], Type1, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(R, S, f, N, g, v, c)
 }
 
@@ -1539,7 +1540,7 @@ func (th coverInflateDefThm) Inst(bindA, bindF, bindB, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindF, bindB, bindD)
 }
 
-func (th coverInflateDefThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], R_0 Typed[RingOps[Type1]], p_0 Typed[Fun[Type0, Type1]], S Typed[Fun[Set[Nat], RingOps[Type2]]], N Typed[Fun[Set[Nat], ModuleOps[Type2, Type3]]], q Typed[Prod[Fun[Set[Nat], Prod[Fun[Prod[Type2, Type2], Type3], Prod[Fun[Prod[Type2, Type2], Type3], Fun[Type1, Type3]]]], Fun2[Prod[Set[Nat], Set[Nat]], Type2, Type3]]]) Fact {
+func (th coverInflateDefThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], R_0 ext.Typed[RingOps[Type1]], p_0 ext.Typed[ext.Fun[Type0, Type1]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type2]]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type2, Type3]]], q ext.Typed[ext.Prod[ext.Fun[ext.Set[Nat], ext.Prod[ext.Fun[ext.Prod[Type2, Type2], Type3], ext.Prod[ext.Fun[ext.Prod[Type2, Type2], Type3], ext.Fun[Type1, Type3]]]], ext.Fun2[ext.Prod[ext.Set[Nat], ext.Set[Nat]], Type2, Type3]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindF[Type1](), TypeBinder.BindB[Type2](), TypeBinder.BindD[Type3]()).At(R, R_0, p_0, S, N, q)
 }
 
@@ -1559,7 +1560,7 @@ func (th coverLocalClassDefThm) Inst(bindA, bindB, bindD, bindU TypeBinding) Fac
 	return Inst(th.entry, bindA, bindB, bindD, bindU)
 }
 
-func (th coverLocalClassDefThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], S Typed[Fun[Set[Nat], RingOps[Type1]]], f Typed[Fun2[Set[Nat], Type0, Type1]], N Typed[Fun[Set[Nat], ModuleOps[Type1, Type2]]], g Typed[Fun3[Set[Nat], Set[Nat], Type1, Type1]], v Typed[Fun3[Set[Nat], Set[Nat], Type2, Type2]], p Typed[Prod[Fun[Set[Nat], Prod[Fun[Prod[Type1, Type1], Type2], Prod[Fun[Prod[Type1, Type1], Type2], Fun[Type0, Type2]]]], Fun2[Prod[Set[Nat], Set[Nat]], Type1, Type2]]]) Fact {
+func (th coverLocalClassDefThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type1]]], f ext.Typed[ext.Fun2[ext.Set[Nat], Type0, Type1]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type1, Type2]]], g ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type1, Type1]], v ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type2, Type2]], p ext.Typed[ext.Prod[ext.Fun[ext.Set[Nat], ext.Prod[ext.Fun[ext.Prod[Type1, Type1], Type2], ext.Prod[ext.Fun[ext.Prod[Type1, Type1], Type2], ext.Fun[Type0, Type2]]]], ext.Fun2[ext.Prod[ext.Set[Nat], ext.Set[Nat]], Type1, Type2]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindU[Type3]()).At(R, S, f, N, g, v, p)
 }
 
@@ -1579,7 +1580,7 @@ func (th coverLocalDeformationsDefThm) Inst(bindA, bindF, bindB, bindD TypeBindi
 	return Inst(th.entry, bindA, bindF, bindB, bindD)
 }
 
-func (th coverLocalDeformationsDefThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], R_0 Typed[RingOps[Type1]], p_0 Typed[Fun[Type0, Type1]], S Typed[Fun[Set[Nat], RingOps[Type2]]], u Typed[Fun2[Set[Nat], Type1, Type2]], N Typed[Fun[Set[Nat], ModuleOps[Type2, Type3]]], ι Typed[Fun2[Set[Nat], Type0, Type3]]) Fact {
+func (th coverLocalDeformationsDefThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], R_0 ext.Typed[RingOps[Type1]], p_0 ext.Typed[ext.Fun[Type0, Type1]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type2]]], u ext.Typed[ext.Fun2[ext.Set[Nat], Type1, Type2]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type2, Type3]]], ι ext.Typed[ext.Fun2[ext.Set[Nat], Type0, Type3]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindF[Type1](), TypeBinder.BindB[Type2](), TypeBinder.BindD[Type3]()).At(R, R_0, p_0, S, u, N, ι)
 }
 
@@ -1599,7 +1600,7 @@ func (th coverLocalKernelDefThm) Inst(bindA, bindB, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th coverLocalKernelDefThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], S Typed[Fun[Set[Nat], RingOps[Type1]]], f Typed[Fun2[Set[Nat], Type0, Type1]], N Typed[Fun[Set[Nat], ModuleOps[Type1, Type2]]], g Typed[Fun3[Set[Nat], Set[Nat], Type1, Type1]], v Typed[Fun3[Set[Nat], Set[Nat], Type2, Type2]]) Fact {
+func (th coverLocalKernelDefThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type1]]], f ext.Typed[ext.Fun2[ext.Set[Nat], Type0, Type1]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type1, Type2]]], g ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type1, Type1]], v ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type2, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(R, S, f, N, g, v)
 }
 
@@ -1619,7 +1620,7 @@ func (th coverLocalObstructionDefThm) Inst(bindA, bindF, bindB, bindD, bindU Typ
 	return Inst(th.entry, bindA, bindF, bindB, bindD, bindU)
 }
 
-func (th coverLocalObstructionDefThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R Typed[RingOps[Type0]], R_0 Typed[RingOps[Type1]], p_0 Typed[Fun[Type0, Type1]], S Typed[Fun[Set[Nat], RingOps[Type2]]], u Typed[Fun2[Set[Nat], Type1, Type2]], N Typed[Fun[Set[Nat], ModuleOps[Type2, Type3]]], g Typed[Fun3[Set[Nat], Set[Nat], Type2, Type2]], v Typed[Fun3[Set[Nat], Set[Nat], Type3, Type3]], ι Typed[Fun2[Set[Nat], Type0, Type3]]) Fact {
+func (th coverLocalObstructionDefThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R ext.Typed[RingOps[Type0]], R_0 ext.Typed[RingOps[Type1]], p_0 ext.Typed[ext.Fun[Type0, Type1]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type2]]], u ext.Typed[ext.Fun2[ext.Set[Nat], Type1, Type2]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type2, Type3]]], g ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type2, Type2]], v ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type3, Type3]], ι ext.Typed[ext.Fun2[ext.Set[Nat], Type0, Type3]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindF[Type1](), TypeBinder.BindB[Type2](), TypeBinder.BindD[Type3](), TypeBinder.BindU[Type4]()).At(R, R_0, p_0, S, u, N, g, v, ι)
 }
 
@@ -1639,7 +1640,7 @@ func (th coverMatchingCochainDefThm) Inst(bindA, bindF, bindB, bindD, bindU Type
 	return Inst(th.entry, bindA, bindF, bindB, bindD, bindU)
 }
 
-func (th coverMatchingCochainDefThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R Typed[RingOps[Type0]], R_0 Typed[RingOps[Type1]], p_0 Typed[Fun[Type0, Type1]], S Typed[Fun[Set[Nat], RingOps[Type2]]], u Typed[Fun2[Set[Nat], Type1, Type2]], N Typed[Fun[Set[Nat], ModuleOps[Type2, Type3]]], g Typed[Fun3[Set[Nat], Set[Nat], Type2, Type2]], v Typed[Fun3[Set[Nat], Set[Nat], Type3, Type3]], t Typed[Fun2[Set[Nat], Set[Nat], Type2]], ι Typed[Fun2[Set[Nat], Type0, Type3]], z Typed[Fun[Set[Nat], Prod[Fun[Prod[Type2, Type2], Type3], Prod[Fun[Prod[Type2, Type2], Type3], Fun[Type0, Type3]]]]], w Typed[Prod[Nat, Fun[Nat, Nat]]]) Fact {
+func (th coverMatchingCochainDefThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R ext.Typed[RingOps[Type0]], R_0 ext.Typed[RingOps[Type1]], p_0 ext.Typed[ext.Fun[Type0, Type1]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type2]]], u ext.Typed[ext.Fun2[ext.Set[Nat], Type1, Type2]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type2, Type3]]], g ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type2, Type2]], v ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type3, Type3]], t ext.Typed[ext.Fun2[ext.Set[Nat], ext.Set[Nat], Type2]], ι ext.Typed[ext.Fun2[ext.Set[Nat], Type0, Type3]], z ext.Typed[ext.Fun[ext.Set[Nat], ext.Prod[ext.Fun[ext.Prod[Type2, Type2], Type3], ext.Prod[ext.Fun[ext.Prod[Type2, Type2], Type3], ext.Fun[Type0, Type3]]]]], w ext.Typed[ext.Prod[Nat, ext.Fun[Nat, Nat]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindF[Type1](), TypeBinder.BindB[Type2](), TypeBinder.BindD[Type3](), TypeBinder.BindU[Type4]()).At(R, R_0, p_0, S, u, N, g, v, t, ι, z, w)
 }
 
@@ -1659,7 +1660,7 @@ func (th coverMatchingObstructionDefThm) Inst(bindA, bindF, bindB, bindD, bindU 
 	return Inst(th.entry, bindA, bindF, bindB, bindD, bindU)
 }
 
-func (th coverMatchingObstructionDefThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R Typed[RingOps[Type0]], R_0 Typed[RingOps[Type1]], p_0 Typed[Fun[Type0, Type1]], S Typed[Fun[Set[Nat], RingOps[Type2]]], u Typed[Fun2[Set[Nat], Type1, Type2]], N Typed[Fun[Set[Nat], ModuleOps[Type2, Type3]]], g Typed[Fun3[Set[Nat], Set[Nat], Type2, Type2]], v Typed[Fun3[Set[Nat], Set[Nat], Type3, Type3]], t Typed[Fun2[Set[Nat], Set[Nat], Type2]], ι Typed[Fun2[Set[Nat], Type0, Type3]]) Fact {
+func (th coverMatchingObstructionDefThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R ext.Typed[RingOps[Type0]], R_0 ext.Typed[RingOps[Type1]], p_0 ext.Typed[ext.Fun[Type0, Type1]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type2]]], u ext.Typed[ext.Fun2[ext.Set[Nat], Type1, Type2]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type2, Type3]]], g ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type2, Type2]], v ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type3, Type3]], t ext.Typed[ext.Fun2[ext.Set[Nat], ext.Set[Nat], Type2]], ι ext.Typed[ext.Fun2[ext.Set[Nat], Type0, Type3]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindF[Type1](), TypeBinder.BindB[Type2](), TypeBinder.BindD[Type3](), TypeBinder.BindU[Type4]()).At(R, R_0, p_0, S, u, N, g, v, t, ι)
 }
 
@@ -1679,7 +1680,7 @@ func (th coverPathDefectDefThm) Inst(bindA, bindB, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th coverPathDefectDefThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], S Typed[Fun[Set[Nat], RingOps[Type1]]], f Typed[Fun2[Set[Nat], Type0, Type1]], N Typed[Fun[Set[Nat], ModuleOps[Type1, Type2]]], g Typed[Fun3[Set[Nat], Set[Nat], Type1, Type1]], v Typed[Fun3[Set[Nat], Set[Nat], Type2, Type2]], p Typed[Prod[Fun[Set[Nat], Prod[Fun[Prod[Type1, Type1], Type2], Prod[Fun[Prod[Type1, Type1], Type2], Fun[Type0, Type2]]]], Fun2[Prod[Set[Nat], Set[Nat]], Type1, Type2]]], σ, τ, υ Typed[Set[Nat]]) Fact {
+func (th coverPathDefectDefThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type1]]], f ext.Typed[ext.Fun2[ext.Set[Nat], Type0, Type1]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type1, Type2]]], g ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type1, Type1]], v ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type2, Type2]], p ext.Typed[ext.Prod[ext.Fun[ext.Set[Nat], ext.Prod[ext.Fun[ext.Prod[Type1, Type1], Type2], ext.Prod[ext.Fun[ext.Prod[Type1, Type1], Type2], ext.Fun[Type0, Type2]]]], ext.Fun2[ext.Prod[ext.Set[Nat], ext.Set[Nat]], Type1, Type2]]], σ, τ, υ ext.Typed[ext.Set[Nat]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(R, S, f, N, g, v, p, σ, τ, υ)
 }
 
@@ -1699,7 +1700,7 @@ func (th coverRepeatedDefThm) Inst(bindB, bindA, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindB, bindA, bindD)
 }
 
-func (th coverRepeatedDefThm) At[Type0, Type1, Type2 TypePhantom](S Typed[Fun[Set[Nat], RingOps[Type0]]], f Typed[Fun2[Set[Nat], Type1, Type0]], N Typed[Fun[Set[Nat], ModuleOps[Type0, Type2]]], g Typed[Fun3[Set[Nat], Set[Nat], Type0, Type0]], v Typed[Fun3[Set[Nat], Set[Nat], Type2, Type2]], r Typed[Fun[Nat, Nat]]) Fact {
+func (th coverRepeatedDefThm) At[Type0, Type1, Type2 TypePhantom](S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type0]]], f ext.Typed[ext.Fun2[ext.Set[Nat], Type1, Type0]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type0, Type2]]], g ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type0, Type0]], v ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type2, Type2]], r ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindD[Type2]()).At(S, f, N, g, v, r)
 }
 
@@ -1719,7 +1720,7 @@ func (th coverThickeningTopologyDefThm) Inst(bindA, bindF, bindB, bindD TypeBind
 	return Inst(th.entry, bindA, bindF, bindB, bindD)
 }
 
-func (th coverThickeningTopologyDefThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], R_0 Typed[RingOps[Type1]], p_0 Typed[Fun[Type0, Type1]], N Typed[Fun[Set[Nat], ModuleOps[Type2, Type3]]]) Fact {
+func (th coverThickeningTopologyDefThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], R_0 ext.Typed[RingOps[Type1]], p_0 ext.Typed[ext.Fun[Type0, Type1]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type2, Type3]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindF[Type1](), TypeBinder.BindB[Type2](), TypeBinder.BindD[Type3]()).At(R, R_0, p_0, N)
 }
 
@@ -1739,7 +1740,7 @@ func (th coverTripleDefectDefThm) Inst(bindA, bindB, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th coverTripleDefectDefThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], S Typed[Fun[Set[Nat], RingOps[Type1]]], f Typed[Fun2[Set[Nat], Type0, Type1]], N Typed[Fun[Set[Nat], ModuleOps[Type1, Type2]]], g Typed[Fun3[Set[Nat], Set[Nat], Type1, Type1]], v Typed[Fun3[Set[Nat], Set[Nat], Type2, Type2]], p Typed[Prod[Fun[Set[Nat], Prod[Fun[Prod[Type1, Type1], Type2], Prod[Fun[Prod[Type1, Type1], Type2], Fun[Type0, Type2]]]], Fun2[Prod[Set[Nat], Set[Nat]], Type1, Type2]]], w Typed[Prod[Nat, Fun[Nat, Nat]]], x Typed[Type1]) Fact {
+func (th coverTripleDefectDefThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Type1]]], f ext.Typed[ext.Fun2[ext.Set[Nat], Type0, Type1]], N ext.Typed[ext.Fun[ext.Set[Nat], ModuleOps[Type1, Type2]]], g ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type1, Type1]], v ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Type2, Type2]], p ext.Typed[ext.Prod[ext.Fun[ext.Set[Nat], ext.Prod[ext.Fun[ext.Prod[Type1, Type1], Type2], ext.Prod[ext.Fun[ext.Prod[Type1, Type1], Type2], ext.Fun[Type0, Type2]]]], ext.Fun2[ext.Prod[ext.Set[Nat], ext.Set[Nat]], Type1, Type2]]], w ext.Typed[ext.Prod[Nat, ext.Fun[Nat, Nat]]], x ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(R, S, f, N, g, v, p, w, x)
 }
 
@@ -1759,7 +1760,7 @@ func (th localizedDerivationDefThm) Inst(bindA, bindB, bindC, bindD TypeBinding)
 	return Inst(th.entry, bindA, bindB, bindC, bindD)
 }
 
-func (th localizedDerivationDefThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], S Typed[RingOps[Type1]], f Typed[Fun[Type0, Type1]], T Typed[RingOps[Type2]], g Typed[Fun[Type1, Type2]], N Typed[ModuleOps[Type2, Type3]], d Typed[Fun[Type1, Type3]]) Fact {
+func (th localizedDerivationDefThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[RingOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], T ext.Typed[RingOps[Type2]], g ext.Typed[ext.Fun[Type1, Type2]], N ext.Typed[ModuleOps[Type2, Type3]], d ext.Typed[ext.Fun[Type1, Type3]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2](), TypeBinder.BindD[Type3]()).At(R, S, f, T, g, N, d)
 }
 
@@ -1779,7 +1780,7 @@ func (th nodalChainCoverDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th nodalChainCoverDefThm) At[Type0 TypePhantom](K Typed[RingOps[Type0]], S Typed[Fun[Set[Nat], RingOps[Nat]]], f Typed[Fun2[Set[Nat], Type0, Nat]], g Typed[Fun3[Set[Nat], Set[Nat], Nat, Nat]], t Typed[Fun2[Set[Nat], Set[Nat], Nat]], a, b, φ_0 Typed[Fun[Nat, Nat]], φ Typed[Fun2[Nat, Set[Nat], Nat]]) Fact {
+func (th nodalChainCoverDefThm) At[Type0 TypePhantom](K ext.Typed[RingOps[Type0]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Nat]]], f ext.Typed[ext.Fun2[ext.Set[Nat], Type0, Nat]], g ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Nat, Nat]], t ext.Typed[ext.Fun2[ext.Set[Nat], ext.Set[Nat], Nat]], a, b, φ_0 ext.Typed[ext.Fun[Nat, Nat]], φ ext.Typed[ext.Fun2[Nat, ext.Set[Nat], Nat]]) Fact {
 	return th.Inst[Type0]().At(K, S, f, g, t, a, b, φ_0, φ)
 }
 
@@ -1799,6 +1800,6 @@ func (th projectivePlaneCoverDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th projectivePlaneCoverDefThm) At[Type0 TypePhantom](K Typed[RingOps[Type0]], S Typed[Fun[Set[Nat], RingOps[Nat]]], f Typed[Fun2[Set[Nat], Type0, Nat]], g Typed[Fun3[Set[Nat], Set[Nat], Nat, Nat]], t Typed[Fun2[Set[Nat], Set[Nat], Nat]], a, φ Typed[Op[Nat]]) Fact {
+func (th projectivePlaneCoverDefThm) At[Type0 TypePhantom](K ext.Typed[RingOps[Type0]], S ext.Typed[ext.Fun[ext.Set[Nat], RingOps[Nat]]], f ext.Typed[ext.Fun2[ext.Set[Nat], Type0, Nat]], g ext.Typed[ext.Fun3[ext.Set[Nat], ext.Set[Nat], Nat, Nat]], t ext.Typed[ext.Fun2[ext.Set[Nat], ext.Set[Nat], Nat]], a, φ ext.Typed[ext.Op[Nat]]) Fact {
 	return th.Inst[Type0]().At(K, S, f, g, t, a, φ)
 }

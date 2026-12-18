@@ -8,6 +8,7 @@ package do_derivation
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -36,7 +37,7 @@ func (th backdoorDerivableThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th backdoorDerivableThm) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], O, X, Y, Z Typed[Set[Type0]]) Fact {
+func (th backdoorDerivableThm) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], O, X, Y, Z ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(E, O, X, Y, Z)
 }
 
@@ -48,7 +49,7 @@ func (th backdoorDerivableThm) Read(instance any) backdoorDerivableReading {
 	return backdoorDerivableReading{fact: Read(th.entry, instance)}
 }
 
-func (th backdoorDerivableReading) At[Type0 TypePhantom](O Typed[Set[Type0]]) Fact {
+func (th backdoorDerivableReading) At[Type0 TypePhantom](O ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(O)
 }
 
@@ -64,7 +65,7 @@ func (th derivableWellFormedThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th derivableWellFormedThm) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], O Typed[Set[Type0]], e_1, e_2 Typed[DoExpr[Type0]]) Fact {
+func (th derivableWellFormedThm) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], O ext.Typed[ext.Set[Type0]], e_1, e_2 ext.Typed[DoExpr[Type0]]) Fact {
 	return th.Inst[Type0]().At(E, O, e_1, e_2)
 }
 
@@ -88,7 +89,7 @@ func (th doDerivableCasesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th doDerivableCasesThm) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], O Typed[Set[Type0]], a0, a1 Typed[DoExpr[Type0]]) Fact {
+func (th doDerivableCasesThm) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], O ext.Typed[ext.Set[Type0]], a0, a1 ext.Typed[DoExpr[Type0]]) Fact {
 	return th.Inst[Type0]().At(E, O, a0, a1)
 }
 
@@ -104,7 +105,7 @@ func (th doDerivableInductThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th doDerivableInductThm) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], O Typed[Set[Type0]], P Typed[Fun2[DoExpr[Type0], DoExpr[Type0], Bool]], x0, x1 Typed[DoExpr[Type0]]) Fact {
+func (th doDerivableInductThm) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], O ext.Typed[ext.Set[Type0]], P ext.Typed[ext.Fun2[DoExpr[Type0], DoExpr[Type0], Bool]], x0, x1 ext.Typed[DoExpr[Type0]]) Fact {
 	return th.Inst[Type0]().At(E, O, P, x0, x1)
 }
 
@@ -116,7 +117,7 @@ func (th doDerivableInductThm) Read(instance any) doDerivableInductReading {
 	return doDerivableInductReading{fact: Read(th.entry, instance)}
 }
 
-func (th doDerivableInductReading) At[Type0 TypePhantom](P Typed[Fun2[DoExpr[Type0], DoExpr[Type0], Bool]]) Fact {
+func (th doDerivableInductReading) At[Type0 TypePhantom](P ext.Typed[ext.Fun2[DoExpr[Type0], DoExpr[Type0], Bool]]) Fact {
 	return th.fact.At(P)
 }
 
@@ -132,7 +133,7 @@ func (th doDerivableInductStrongThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th doDerivableInductStrongThm) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], O Typed[Set[Type0]], P Typed[Fun2[DoExpr[Type0], DoExpr[Type0], Bool]], x0, x1 Typed[DoExpr[Type0]]) Fact {
+func (th doDerivableInductStrongThm) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], O ext.Typed[ext.Set[Type0]], P ext.Typed[ext.Fun2[DoExpr[Type0], DoExpr[Type0], Bool]], x0, x1 ext.Typed[DoExpr[Type0]]) Fact {
 	return th.Inst[Type0]().At(E, O, P, x0, x1)
 }
 
@@ -144,7 +145,7 @@ func (th doDerivableInductStrongThm) Read(instance any) doDerivableInductStrongR
 	return doDerivableInductStrongReading{fact: Read(th.entry, instance)}
 }
 
-func (th doDerivableInductStrongReading) At[Type0 TypePhantom](P Typed[Fun2[DoExpr[Type0], DoExpr[Type0], Bool]]) Fact {
+func (th doDerivableInductStrongReading) At[Type0 TypePhantom](P ext.Typed[ext.Fun2[DoExpr[Type0], DoExpr[Type0], Bool]]) Fact {
 	return th.fact.At(P)
 }
 
@@ -160,7 +161,7 @@ func (th doDerivableRulesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th doDerivableRulesThm) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], O Typed[Set[Type0]]) Fact {
+func (th doDerivableRulesThm) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], O ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(E, O)
 }
 
@@ -188,7 +189,7 @@ func (th doExprInductionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th doExprInductionThm) At[Type0 TypePhantom](P Typed[Set[DoExpr[Type0]]], x Typed[DoExpr[Type0]]) Fact {
+func (th doExprInductionThm) At[Type0 TypePhantom](P ext.Typed[ext.Set[DoExpr[Type0]]], x ext.Typed[DoExpr[Type0]]) Fact {
 	return th.Inst[Type0]().At(P, x)
 }
 
@@ -216,7 +217,7 @@ func (th doExprRecursionThm) Inst(bindI, bindZ TypeBinding) Fact {
 	return Inst(th.entry, bindI, bindZ)
 }
 
-func (th doExprRecursionThm) At[Type0, Type1 TypePhantom](do_prob_ Typed[Fun3[Set[Type0], Set[Type0], Set[Type0], Type1]], do_sum_ Typed[Fun3[Set[Type0], DoExpr[Type0], Type1, Type1]], do_mul_, do_div_ Typed[Fun[DoExpr[Type0], Fun3[DoExpr[Type0], Type1, Type1, Type1]]]) Fact {
+func (th doExprRecursionThm) At[Type0, Type1 TypePhantom](do_prob_ ext.Typed[ext.Fun3[ext.Set[Type0], ext.Set[Type0], ext.Set[Type0], Type1]], do_sum_ ext.Typed[ext.Fun3[ext.Set[Type0], DoExpr[Type0], Type1, Type1]], do_mul_, do_div_ ext.Typed[ext.Fun[DoExpr[Type0], ext.Fun3[DoExpr[Type0], Type1, Type1, Type1]]]) Fact {
 	return th.Inst(TypeBinder.BindI[Type0](), TypeBinder.BindZ[Type1]()).At(do_prob_, do_sum_, do_mul_, do_div_)
 }
 
@@ -246,7 +247,7 @@ func (th frontdoorDerivableThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th frontdoorDerivableThm) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], O, X, Y, Z Typed[Set[Type0]]) Fact {
+func (th frontdoorDerivableThm) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], O, X, Y, Z ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(E, O, X, Y, Z)
 }
 
@@ -258,7 +259,7 @@ func (th frontdoorDerivableThm) Read(instance any) frontdoorDerivableReading {
 	return frontdoorDerivableReading{fact: Read(th.entry, instance)}
 }
 
-func (th frontdoorDerivableReading) At[Type0 TypePhantom](O Typed[Set[Type0]]) Fact {
+func (th frontdoorDerivableReading) At[Type0 TypePhantom](O ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(O)
 }
 
@@ -290,7 +291,7 @@ func (th totalProbabilityDerivableThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th totalProbabilityDerivableThm) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], O, X, Y, Z Typed[Set[Type0]]) Fact {
+func (th totalProbabilityDerivableThm) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], O, X, Y, Z ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(E, O, X, Y, Z)
 }
 
@@ -302,7 +303,7 @@ func (th totalProbabilityDerivableThm) Read(instance any) totalProbabilityDeriva
 	return totalProbabilityDerivableReading{fact: Read(th.entry, instance)}
 }
 
-func (th totalProbabilityDerivableReading) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], Y, Z Typed[Set[Type0]]) Fact {
+func (th totalProbabilityDerivableReading) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], Y, Z ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(E, Y, Z)
 }
 
@@ -318,7 +319,7 @@ func (th unitWellFormedThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th unitWellFormedThm) At[Type0 TypePhantom](O Typed[Set[Type0]]) Fact {
+func (th unitWellFormedThm) At[Type0 TypePhantom](O ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(O)
 }
 

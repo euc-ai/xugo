@@ -55,11 +55,10 @@ var StandardSpectrum = standardSpectrumThm{family.Add(registry.ProofEntry{
 			"        f ∈ compact_spectrum(R, J) ∧ g ∈ compact_spectrum(R, J) ∧ (∀i:num. f(c(i)) = g(c(i))) ⇒ " +
 			"        f = g))",
 	},
-		"G13 · §16 · TensorRate/Coordinates. Renumber each leg in standard coordinates. "+
-			"Restrictions in both directions preserve price and the resulting finite "+
-			"coefficient tables are countable. Their values separate spectral restrictions and "+
-			"the zero convention determines the remaining coordinates. A continuous injection "+
-			"from a compact space into a Hausdorff countable product is an embedding."),
+		"Renumber each leg in standard coordinates. Restrictions in both directions preserve price "+
+			"and the resulting finite coefficient tables are countable. Their values separate spectral "+
+			"restrictions and the zero convention determines the remaining coordinates. A continuous "+
+			"injection from a compact space into a Hausdorff countable product is an embedding."),
 })}
 
 var SimultaneousBounds = simultaneousBoundsThm{family.Add(registry.ProofEntry{
@@ -113,11 +112,11 @@ var SimultaneousBounds = simultaneousBoundsThm{family.Add(registry.ProofEntry{
 			"            m, " +
 			"            λF:(site_tensor(A, B) → real). log(F(X(i)))))",
 	},
-		"G09 · Lemma 16.3 · Reflection/Mirror/FitTheorem. The positive minimum of the controlling sum "+
-			"bounds total mass. Regard integration as a positive functional on continuous functions and "+
-			"use product compactness and P14. The mass bound also closes the finite-coordinate image plus "+
-			"the positive orthant. Separate, add a small multiple of the controlling sum, rationalize and "+
-			"clear denominators. G01 then contradicts compatibility with power restrictions."),
+		"The positive minimum of the controlling sum bounds total mass. Regard integration as a "+
+			"positive functional on continuous functions and use product compactness and "+
+			"RadonRepresentation. The mass bound also closes the finite-coordinate image plus the positive "+
+			"orthant. Separate, add a small multiple of the controlling sum, rationalize and clear "+
+			"denominators. SpectralComparison then contradicts compatibility with power restrictions."),
 })}
 
 var ProportionalPoint = proportionalPointThm{family.Add(registry.ProofEntry{
@@ -185,11 +184,10 @@ var ProportionalPoint = proportionalPointThm{family.Add(registry.ProofEntry{
 			"    (∃F:(site_tensor(A, B) → real). " +
 			"        F ∈ compact_spectrum(R, J) ∖ N ∧ &0 < l(F) ∧ Y(F) ≤ l(F) * M))",
 	},
-		"G11 · Equation 16.2 · Reflection/Mirror/FitTheorem. Normalize with the binary "+
-			"diagonal and weight by λ. Apply G12 to X and its direct sum with the unit. The "+
-			"tangent gap of a strictly convex function has integral zero, hence vanishes at "+
-			"almost every point of positive weight. Handle zero width by the rank bound. "+
-			"Intersect the countable full-measure sets before selecting a point by integration."),
+		"Normalize with the binary diagonal and weight by λ. Apply SoftDirectSum to X and its "+
+			"direct sum with the unit. The tangent gap of a strictly convex function has integral zero, "+
+			"hence vanishes at almost every point of positive weight. Handle zero width by the rank "+
+			"bound. Intersect the countable full-measure sets before selecting a point by integration."),
 })}
 
 var FamilySpectralLimit = familySpectralLimitThm{family.Add(registry.ProofEntry{
@@ -243,11 +241,11 @@ var FamilySpectralLimit = familySpectralLimitThm{family.Add(registry.ProofEntry{
 			"                λi:num. a(i) * H(i, site_group(R, T, λj:num. x(j, i))), " +
 			"                K(site_group(R, T, λj:num. r(x(j)))))))",
 	},
-		"G28 · §16 · Schanuel/CAT/Ultralimit. Rescale distances, widths and log prices together "+
-			"along one free ultrafilter. Rank and diameter bound the limits. Motion bounds make them "+
-			"independent of representatives. Group coincident legs and transfer products, restrictions "+
-			"and direct sums. At vanishing width use the maximum with an error of width times log 2. P03 "+
-			"gives completeness and geodesics. Extend dense embeddings and their prices by continuity."),
+		"Rescale distances, widths and log prices together along one free ultrafilter. Rank and "+
+			"diameter bound the limits. Motion bounds make them independent of representatives. "+
+			"Group coincident legs and transfer products, restrictions and direct sums. At vanishing "+
+			"width use the maximum with an error of width times log 2. PointedUltralimit gives "+
+			"completeness and geodesics. Extend dense embeddings and their prices by continuity."),
 })}
 
 var SpectralExtension = spectralExtensionThm{family.Add(registry.ProofEntry{
@@ -261,7 +259,8 @@ var SpectralExtension = spectralExtensionThm{family.Add(registry.ProofEntry{
 		metric_ultralimit.PointedUltralimit,
 		cat_comparison.CATComparison,
 		finite_spectral_geometry.SoftDirectSum,
-		wire_geometry.WireMetricLaws,
+		wire_geometry.PriceDistanceCrossing,
+		wire_geometry.TightSector,
 		representative_host.RepresentativeHost,
 		FamilySpectralLimit,
 		finite_spectral_geometry.FiniteMidpointExtension,
@@ -285,7 +284,8 @@ var SpectralExtension = spectralExtensionThm{family.Add(registry.ProofEntry{
 			"    cat_space(Y, price_distance(R, K)) ∧ " +
 			"    metric_complete(Y, price_distance(R, K))",
 	},
-		"G08 · §16.1 · TensorRate/Space. Realize finite batches of midpoints by G30. Compactness makes "+
-			"the choices compatible and P05 supplies the completion. For rescaled limits extend each finite "+
-			"configuration separately and use G28 with basepoints. Tangent cones are the fixed-space case."),
+		"Realize finite batches of midpoints by FiniteMidpointExtension. Compactness "+
+			"makes the choices compatible and CATComparison supplies the completion. For "+
+			"rescaled limits extend each finite configuration separately and use "+
+			"FamilySpectralLimit with basepoints. Tangent cones are the fixed-space case."),
 })}

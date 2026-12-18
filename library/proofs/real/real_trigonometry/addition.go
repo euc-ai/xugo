@@ -1,5 +1,5 @@
 // addition.go — the addition formulas, from the Cauchy product and the
-// binomial theorem divided by N! (real_exp_log's ExpProductTerm) split by
+// binomial theorem divided by N! (real_pow's BinomialOverFactorial) split by
 // the parity of its index; the circle identity and the bounds it gives.
 //
 // A sum over `0 .. n` read through real_sum.IntervalCongruence carries
@@ -13,7 +13,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/iterate/real/real_sum"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
-	"github.com/euc-ai/xugo/library/proofs/real/real_exp_log"
 	"github.com/euc-ai/xugo/library/proofs/real/real_pow"
 	"github.com/euc-ai/xugo/library/proofs/real/real_series"
 	"github.com/euc-ai/xugo/library/proofs/real/real_sgn_abs"
@@ -194,7 +193,7 @@ var SinProductTerm = sinProductTermThm{family.Add(registry.ProofEntry{
 						ByArith()),
 					FinalLeg(
 						"and that sum is (x + y)²ⁿ⁺¹/(2n + 1)! by the binomial theorem divided by (2n + 1)!",
-						Simp(Fwd(real_exp_log.ExpProductTerm)),
+						Simp(Fwd(real_pow.BinomialOverFactorial)),
 						ByArith())))
 		}),
 })}
@@ -482,7 +481,10 @@ var CosProductTerm = cosProductTermThm{family.Add(registry.ProofEntry{
 									"(real_pow(x, 2 * k) / "+
 									"    &factorial(2 * k) * "+
 									"    (real_pow(y, 2 * (n + 1) - 2 * k) / &factorial(2 * (n + 1) - 2 * k))) - "+
-									"Σ_{k∈0 .. n} -real_pow(-&1, n + 1) * (real_pow(x, 2 * k + 1) / &factorial(2 * k + 1) * (real_pow(y, 2 * (n + 1) - (2 * k + 1)) / &factorial(2 * (n + 1) - (2 * k + 1))))"),
+									"Σ_{k∈0 .. n} -real_pow(-&1, n + 1) * "+
+									"(real_pow(x, 2 * k + 1) / "+
+									"    &factorial(2 * k + 1) * "+
+									"    (real_pow(y, 2 * (n + 1) - (2 * k + 1)) / &factorial(2 * (n + 1) - (2 * k + 1))))"),
 							"term by term, as above",
 							By(
 								even,
@@ -513,7 +515,7 @@ var CosProductTerm = cosProductTermThm{family.Add(registry.ProofEntry{
 						FinalLeg(
 							"and the binomial theorem divided by (2(n + 1))! "+
 								"sums the binomial terms to (x + y)²⁽ⁿ⁺¹⁾/(2(n + 1))!",
-							Simp(Fwd(real_exp_log.ExpProductTerm)),
+							Simp(Fwd(real_pow.BinomialOverFactorial)),
 							ByArith()),
 					))
 			})

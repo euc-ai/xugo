@@ -7,6 +7,7 @@
 package sensitivity
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -24,7 +25,7 @@ func (th degreeLeLocalSensitivityThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th degreeLeLocalSensitivityThm) At[Type0 TypePhantom](U, S Typed[Set[Type0]], H, f Typed[Set[Set[Type0]]], X Typed[Set[Type0]]) Fact {
+func (th degreeLeLocalSensitivityThm) At[Type0 TypePhantom](U, S ext.Typed[ext.Set[Type0]], H, f ext.Typed[ext.Set[ext.Set[Type0]]], X ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(U, S, H, f, X)
 }
 
@@ -36,7 +37,7 @@ func (th degreeLeLocalSensitivityThm) Read(instance any) degreeLeLocalSensitivit
 	return degreeLeLocalSensitivityReading{fact: Read(th.entry, instance)}
 }
 
-func (th degreeLeLocalSensitivityReading) At[Type0 TypePhantom](S Typed[Set[Type0]], H, f Typed[Set[Set[Type0]]], X Typed[Set[Type0]]) Fact {
+func (th degreeLeLocalSensitivityReading) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], H, f ext.Typed[ext.Set[ext.Set[Type0]]], X ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S, H, f, X)
 }
 
@@ -52,7 +53,7 @@ func (th parityClassDegreeBoundThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th parityClassDegreeBoundThm) At[Type0 TypePhantom](U, S Typed[Set[Type0]], f Typed[Set[Set[Type0]]], b Typed[Bool], X Typed[Set[Type0]]) Fact {
+func (th parityClassDegreeBoundThm) At[Type0 TypePhantom](U, S ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Set[ext.Set[Type0]]], b ext.Typed[Bool], X ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(U, S, f, b, X)
 }
 
@@ -64,7 +65,7 @@ func (th parityClassDegreeBoundThm) Read(instance any) parityClassDegreeBoundRea
 	return parityClassDegreeBoundReading{fact: Read(th.entry, instance)}
 }
 
-func (th parityClassDegreeBoundReading) At[Type0 TypePhantom](S Typed[Set[Type0]], f Typed[Set[Set[Type0]]], b Typed[Bool], X Typed[Set[Type0]]) Fact {
+func (th parityClassDegreeBoundReading) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Set[ext.Set[Type0]]], b ext.Typed[Bool], X ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S, f, b, X)
 }
 
@@ -80,7 +81,7 @@ func (th sensitivityTheoremThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th sensitivityTheoremThm) At[Type0 TypePhantom](U Typed[Set[Type0]], f Typed[Set[Set[Type0]]]) Fact {
+func (th sensitivityTheoremThm) At[Type0 TypePhantom](U ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(U, f)
 }
 
@@ -92,6 +93,6 @@ func (th sensitivityTheoremThm) Read(instance any) sensitivityTheoremReading {
 	return sensitivityTheoremReading{fact: Read(th.entry, instance)}
 }
 
-func (th sensitivityTheoremReading) At[Type0 TypePhantom](f Typed[Set[Set[Type0]]]) Fact {
+func (th sensitivityTheoremReading) At[Type0 TypePhantom](f ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.fact.At(f)
 }

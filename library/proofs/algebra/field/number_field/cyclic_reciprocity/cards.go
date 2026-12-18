@@ -4,7 +4,7 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/cyclotomic"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/idele_class"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/local_fields"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/local_field_extension"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/norm_index_bounds"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_lattice"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
@@ -52,9 +52,9 @@ var FreshPrimeInertia = freshPrimeInertiaThm{family.Add(registry.ProofEntry{
 			"            g ∈ nf_inertia(K, E, W) ∧ " +
 			"            permutation_map(g, z) = monoid_pow(complex_mul, complex_of_real(&1), z, a))",
 	},
-		"H35 · §3 · Arith/CFT/Twisting. For n > 1 take a prime divisor of Φ_n(t) with t divisible by n "+
-			"and all excluded primes. Separability gives order n. Treat n = 1 separately and avoid the "+
-			"discriminant. The norm of 1−ζ_p equals p, forcing the required ramification in the compositum."),
+		"For n > 1 take a prime divisor of Φ_n(t) with t divisible by n and all excluded "+
+			"primes. Separability gives order n. Treat n = 1 separately and avoid the discriminant. "+
+			"The norm of 1−ζ_p equals p, forcing the required ramification in the compositum."),
 })}
 
 var CyclotomicLaw = cyclotomicLawThm{family.Add(registry.ProofEntry{
@@ -86,9 +86,9 @@ var CyclotomicLaw = cyclotomicLawThm{family.Add(registry.ProofEntry{
 			"        hecke_unramified(F, ψ, P) ∧ " +
 			"        hecke_value(F, ψ, P) = nf_character_value(F, ρ, P))",
 	},
-		"H21 · §3 · Arith/Cyclo/Rat. Pull the rational cyclotomic character back by "+
-			"ideal norm. Check principal ray elements and real signs. At a good place with "+
-			"residue cardinality Q, Frobenius acts on roots of unity by the Qth power."),
+		"Pull the rational cyclotomic character back by ideal norm. Check "+
+			"principal ray elements and real signs. At a good place with residue "+
+			"cardinality Q, Frobenius acts on roots of unity by the Qth power."),
 })}
 
 var SinglePlaceTest = singlePlaceTestThm{family.Add(registry.ProofEntry{
@@ -102,9 +102,9 @@ var SinglePlaceTest = singlePlaceTestThm{family.Add(registry.ProofEntry{
 		norm_index_bounds.MatchBaseChange,
 		number_field_places.FieldHost,
 		number_field_places.Places,
-		local_fields.LocalNormOrder,
+		local_field_extension.LocalNormOrder,
 		norm_index_bounds.FiniteGaloisLevels,
-		local_fields.DecompositionAction,
+		local_field_extension.DecompositionAction,
 		group_character.CharacterExtends,
 		group_character.CyclicCharacter,
 	},
@@ -123,9 +123,9 @@ var SinglePlaceTest = singlePlaceTestThm{family.Add(registry.ProofEntry{
 			"    nf_cyclotomic(L, nf_restrict_char(L, ρ), m) ∧ " +
 			"    ¬(nf_below(F, P) ∣ m)",
 	},
-		"H28 · §3 · Arith/CFT/Twisting. For n = 1 use the base field. Otherwise Q has order n modulo "+
-			"Qⁿ−1, a modulus prime to the residue characteristic. Extend the map sending Q to the character "+
-			"value on a Frobenius lift. Take the fixed field of the kernel of the quotient character."),
+		"For n = 1 use the base field. Otherwise Q has order n modulo Qⁿ−1, a modulus prime "+
+			"to the residue characteristic. Extend the map sending Q to the character value on "+
+			"a Frobenius lift. Take the fixed field of the kernel of the quotient character."),
 })}
 
 var FreshInertiaTwist = freshInertiaTwistThm{family.Add(registry.ProofEntry{
@@ -138,7 +138,7 @@ var FreshInertiaTwist = freshInertiaTwistThm{family.Add(registry.ProofEntry{
 		CyclotomicLaw,
 		norm_index_bounds.MatchBaseChange,
 		norm_index_bounds.FiniteGaloisLevels,
-		local_fields.DecompositionAction,
+		local_field_extension.DecompositionAction,
 		group_character.CyclicCharacter,
 	},
 	Build: family.Card(Statement{
@@ -158,9 +158,9 @@ var FreshInertiaTwist = freshInertiaTwistThm{family.Add(registry.ProofEntry{
 			"            permutation_compose(g, d) ∈ nf_absolute(E).carrier ∧ " +
 			"            ρ(permutation_compose(g, d)) = ρ(g))",
 	},
-		"H29 · §3 · Arith/CFT/Twisting. Choose a fresh prime for B and the kernel field. Take "+
-			"a cyclotomic character whose image contains μ_n. Surjectivity from inertia corrects "+
-			"its value to χ(g) while fixing both fields. Take the kernel field of the ratio for N."),
+		"Choose a fresh prime for B and the kernel field. Take a cyclotomic character "+
+			"whose image contains μ_n. Surjectivity from inertia corrects its value to "+
+			"χ(g) while fixing both fields. Take the kernel field of the ratio for N."),
 })}
 
 var AnnihilatorPowerDescent = annihilatorPowerDescentThm{family.Add(registry.ProofEntry{
@@ -187,10 +187,9 @@ var AnnihilatorPowerDescent = annihilatorPowerDescentThm{family.Add(registry.Pro
 			"    nf_extension(F, E) ∧ nf_matchable(E, nf_restrict_char(E, ρ)) ⇒ " +
 			"    nf_match(E, nf_restrict_char(E, nf_char_power(F, ρ, n)), nf_hecke_pull(F, E, ψ))",
 	},
-		"H23 · §3 · Arith/CFT/Descent. First get an exponent separately over each "+
-			"field. Choose a reference test field L by an inertia twist. For each "+
-			"comparison field M repeat the twist while fixing LM. Two inertia "+
-			"corrections and uniqueness force the exponent chosen over L to work over M."),
+		"First get an exponent separately over each field. Choose a reference test field L by "+
+			"an inertia twist. For each comparison field M repeat the twist while fixing LM. Two "+
+			"inertia corrections and uniqueness force the exponent chosen over L to work over M."),
 })}
 
 var FrobeniusDescent = frobeniusDescentThm{family.Add(registry.ProofEntry{
@@ -205,8 +204,8 @@ var FrobeniusDescent = frobeniusDescentThm{family.Add(registry.ProofEntry{
 		norm_index_bounds.MatchBaseChange,
 		norm_index_bounds.MatchUniqueness,
 		norm_index_bounds.FiniteGaloisLevels,
-		local_fields.LocalNormOrder,
-		local_fields.DecompositionAction,
+		local_field_extension.LocalNormOrder,
+		local_field_extension.DecompositionAction,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀F:field_ops(complex). " +
@@ -223,9 +222,9 @@ var FrobeniusDescent = frobeniusDescentThm{family.Add(registry.ProofEntry{
 		},
 		Conclusion: "nf_match(F, nf_char_power(F, ρ, n), ψ)",
 	},
-		"H36 · §3 · Arith/CFT/Descent. Use the single-place cyclotomic test at each common "+
-			"good place. Uniqueness identifies the two matches over the test field. Evaluate the "+
-			"cyclotomic match there and use residue degree one to descend the uniformizer value."),
+		"Use the single-place cyclotomic test at each common good place. Uniqueness "+
+			"identifies the two matches over the test field. Evaluate the cyclotomic "+
+			"match there and use residue degree one to descend the uniformizer value."),
 })}
 
 var FaithfulMatch = faithfulMatchThm{family.Add(registry.ProofEntry{
@@ -256,9 +255,9 @@ var FaithfulMatch = faithfulMatchThm{family.Add(registry.ProofEntry{
 			"                    monoid_pow(complex_mul, complex_of_real(&1), ψ(x), n), " +
 			"                    &0)}",
 	},
-		"H37 · §3 · Arith/CFT/Descent. Send each annihilator element to its matching power "+
-			"of χ by uniform exponent descent. Uniqueness gives injectivity and equal orders "+
-			"give surjectivity. The preimage of χ has an open kernel over the original field."),
+		"Send each annihilator element to its matching power of χ by uniform "+
+			"exponent descent. Uniqueness gives injectivity and equal orders give "+
+			"surjectivity. The preimage of χ has an open kernel over the original field."),
 })}
 
 var UnramifiedMatch = unramifiedMatchThm{family.Add(registry.ProofEntry{
@@ -272,10 +271,10 @@ var UnramifiedMatch = unramifiedMatchThm{family.Add(registry.ProofEntry{
 		CyclotomicLaw,
 		norm_index_bounds.MatchBaseChange,
 		norm_index_bounds.MatchUniqueness,
-		local_fields.LocalNormOrder,
+		local_field_extension.LocalNormOrder,
 		norm_index_bounds.FiniteGaloisLevels,
-		local_fields.CompletionDegree,
-		local_fields.DecompositionAction,
+		local_field_extension.CompletionDegree,
+		local_field_extension.DecompositionAction,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀F:field_ops(complex). " +
@@ -292,10 +291,9 @@ var UnramifiedMatch = unramifiedMatchThm{family.Add(registry.ProofEntry{
 			"    a ∈ field_units(adic_field(F, P)).carrier ∧ adic_order(F, P, a) = int_of_num(1) ⇒ " +
 			"    ψ(idele_place(F, P, a)) = nf_character_value(F, ρ, P))",
 	},
-		"H38 · §3 · Arith/CFT/Reciprocity. In the single-place test the characters "+
-			"agree on inertia and a Frobenius lift, giving local degree one. Uniqueness "+
-			"identifies the pullback with the cyclotomic match. Descend unit triviality "+
-			"and the uniformizer value through the local norm isomorphism."),
+		"In the single-place test the characters agree on inertia and a Frobenius lift, giving "+
+			"local degree one. Uniqueness identifies the pullback with the cyclotomic match. "+
+			"Descend unit triviality and the uniformizer value through the local norm isomorphism."),
 })}
 
 var CyclicReciprocity = cyclicReciprocityThm{family.Add(registry.ProofEntry{
@@ -324,10 +322,9 @@ var CyclicReciprocity = cyclicReciprocityThm{family.Add(registry.ProofEntry{
 			"    finite(fun_support(0, T)) ∧ " +
 			"    idele_ray(F, T) ⊆ group_kernel(nf_relative_group(F, E).one, idele_carrier(F), u)",
 	},
-		"H16 · §3 · Arith/CFT/Reciprocity. Choose a faithful χ and its matching ψ. "+
-			"Both have image μ_n, so compose ψ with the inverse of χ on that image. "+
-			"The norm annihilator identifies the kernel and the unramified comparison "+
-			"gives every good local value. The open kernel supplies a fixed modulus."),
+		"Choose a faithful χ and its matching ψ. Both have image μ_n, so compose ψ with the "+
+			"inverse of χ on that image. The norm annihilator identifies the kernel and the unramified "+
+			"comparison gives every good local value. The open kernel supplies a fixed modulus."),
 })}
 
 var CyclicCharacters = cyclicCharactersThm{family.Add(registry.ProofEntry{
@@ -362,7 +359,7 @@ var CyclicCharacters = cyclicCharactersThm{family.Add(registry.ProofEntry{
 			"        nf_frobenius(F, E, P, W, g) ⇒ " +
 			"        hecke_value(F, ψ, P) = ρ(g))",
 	},
-		"H17 · §3 · Arith/CFT/FrobMatch. Compose with cyclic reciprocity. Surjectivity "+
-			"detects triviality and the uniformizer formula gives the values. For a "+
-			"nonfaithful character one may first pass to the fixed field of its kernel."),
+		"Compose with cyclic reciprocity. Surjectivity detects triviality "+
+			"and the uniformizer formula gives the values. For a nonfaithful "+
+			"character one may first pass to the fixed field of its kernel."),
 })}

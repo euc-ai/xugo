@@ -8,6 +8,7 @@ package laurent_polynomial
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -37,7 +38,7 @@ func (th laurentChosenExpansionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th laurentChosenExpansionThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0], a Typed[Fun[Int, Type0]], f Typed[Type0]) Fact {
+func (th laurentChosenExpansionThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], a ext.Typed[ext.Fun[Int, Type0]], f ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, k, t, a, f)
 }
 
@@ -52,7 +53,7 @@ func (th laurentChosenExpansionThm) Read[S interface {
 	return laurentChosenExpansionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th laurentChosenExpansionReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], t Typed[Type0], a Typed[Fun[Int, Type0]], f Typed[Type0]) Fact {
+func (th laurentChosenExpansionReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], a ext.Typed[ext.Fun[Int, Type0]], f ext.Typed[Type0]) Fact {
 	return th.fact.At(k, t, a, f)
 }
 
@@ -68,7 +69,7 @@ func (th laurentCoeffLinearThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th laurentCoeffLinearThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0], i Typed[Int]) Fact {
+func (th laurentCoeffLinearThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], i ext.Typed[Int]) Fact {
 	return th.Inst[Type0]().At(L, k, t, i)
 }
 
@@ -83,7 +84,7 @@ func (th laurentCoeffLinearThm) Read[S interface {
 	return laurentCoeffLinearReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th laurentCoeffLinearReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], t *Member[Type0, Car0], i Typed[Int]) proof.PremiseGroup {
+func (th laurentCoeffLinearReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], t *proof.Member[Type0, Car0], i ext.Typed[Int]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, t, i), t)
 }
 
@@ -99,7 +100,7 @@ func (th laurentCoeffShiftThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th laurentCoeffShiftThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], t, f Typed[Type0], m, i Typed[Int]) Fact {
+func (th laurentCoeffShiftThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t, f ext.Typed[Type0], m, i ext.Typed[Int]) Fact {
 	return th.Inst[Type0]().At(L, k, t, f, m, i)
 }
 
@@ -114,7 +115,7 @@ func (th laurentCoeffShiftThm) Read[S interface {
 	return laurentCoeffShiftReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th laurentCoeffShiftReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], t *Member[Type0, Car0], f Typed[Type0], m, i Typed[Int]) proof.PremiseGroup {
+func (th laurentCoeffShiftReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], t *proof.Member[Type0, Car0], f ext.Typed[Type0], m, i ext.Typed[Int]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, t, f, m, i), t)
 }
 
@@ -130,7 +131,7 @@ func (th laurentCoeffWellDefinedThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th laurentCoeffWellDefinedThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0], a Typed[Fun[Int, Type0]], f Typed[Type0], i Typed[Int]) Fact {
+func (th laurentCoeffWellDefinedThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], a ext.Typed[ext.Fun[Int, Type0]], f ext.Typed[Type0], i ext.Typed[Int]) Fact {
 	return th.Inst[Type0]().At(L, k, t, a, f, i)
 }
 
@@ -145,7 +146,7 @@ func (th laurentCoeffWellDefinedThm) Read[S interface {
 	return laurentCoeffWellDefinedReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th laurentCoeffWellDefinedReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], t *Member[Type0, Car0], a Typed[Fun[Int, Type0]], f Typed[Type0], i Typed[Int]) proof.PremiseGroup {
+func (th laurentCoeffWellDefinedReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], t *proof.Member[Type0, Car0], a ext.Typed[ext.Fun[Int, Type0]], f ext.Typed[Type0], i ext.Typed[Int]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, t, a, f, i), t)
 }
 
@@ -161,7 +162,7 @@ func (th laurentCoeffWellDefinedOverThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th laurentCoeffWellDefinedOverThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0], c Typed[Fun[Int, Type0]], S Typed[Set[Int]], f Typed[Type0], i Typed[Int]) Fact {
+func (th laurentCoeffWellDefinedOverThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], c ext.Typed[ext.Fun[Int, Type0]], S ext.Typed[ext.Set[Int]], f ext.Typed[Type0], i ext.Typed[Int]) Fact {
 	return th.Inst[Type0]().At(L, k, t, c, S, f, i)
 }
 
@@ -176,7 +177,7 @@ func (th laurentCoeffWellDefinedOverThm) Read[S interface {
 	return laurentCoeffWellDefinedOverReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th laurentCoeffWellDefinedOverReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], t *Member[Type0, Car0], c Typed[Fun[Int, Type0]], S Typed[Set[Int]], f Typed[Type0], i Typed[Int]) proof.PremiseGroup {
+func (th laurentCoeffWellDefinedOverReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], t *proof.Member[Type0, Car0], c ext.Typed[ext.Fun[Int, Type0]], S ext.Typed[ext.Set[Int]], f ext.Typed[Type0], i ext.Typed[Int]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, t, c, S, f, i), t)
 }
 
@@ -192,7 +193,7 @@ func (th laurentExpansionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th laurentExpansionThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], t, f Typed[Type0]) Fact {
+func (th laurentExpansionThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t, f ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, k, t, f)
 }
 
@@ -207,7 +208,7 @@ func (th laurentExpansionThm) Read[S interface {
 	return laurentExpansionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th laurentExpansionReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], t *Member[Type0, Car0], f Typed[Type0]) proof.PremiseGroup {
+func (th laurentExpansionReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], t *proof.Member[Type0, Car0], f ext.Typed[Type0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, t, f), t)
 }
 
@@ -223,7 +224,7 @@ func (th laurentExpansionOverThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th laurentExpansionOverThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0], S Typed[Set[Int]], f Typed[Type0]) Fact {
+func (th laurentExpansionOverThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], S ext.Typed[ext.Set[Int]], f ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, k, t, S, f)
 }
 
@@ -238,7 +239,7 @@ func (th laurentExpansionOverThm) Read[S interface {
 	return laurentExpansionOverReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th laurentExpansionOverReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], t *Member[Type0, Car0], S Typed[Set[Int]], f Typed[Type0]) proof.PremiseGroup {
+func (th laurentExpansionOverReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], t *proof.Member[Type0, Car0], S ext.Typed[ext.Set[Int]], f ext.Typed[Type0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, t, S, f), t)
 }
 
@@ -254,7 +255,7 @@ func (th laurentExpansionShiftThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th laurentExpansionShiftThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0], a Typed[Fun[Int, Type0]], f Typed[Type0], m Typed[Int]) Fact {
+func (th laurentExpansionShiftThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], a ext.Typed[ext.Fun[Int, Type0]], f ext.Typed[Type0], m ext.Typed[Int]) Fact {
 	return th.Inst[Type0]().At(L, k, t, a, f, m)
 }
 
@@ -269,7 +270,7 @@ func (th laurentExpansionShiftThm) Read[S interface {
 	return laurentExpansionShiftReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th laurentExpansionShiftReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], t *Member[Type0, Car0], a Typed[Fun[Int, Type0]], f Typed[Type0], m Typed[Int]) proof.PremiseGroup {
+func (th laurentExpansionShiftReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], t *proof.Member[Type0, Car0], a ext.Typed[ext.Fun[Int, Type0]], f ext.Typed[Type0], m ext.Typed[Int]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, t, a, f, m), t)
 }
 
@@ -285,7 +286,7 @@ func (th laurentMonomialCoefficientThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th laurentMonomialCoefficientThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0], i, j Typed[Int]) Fact {
+func (th laurentMonomialCoefficientThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], i, j ext.Typed[Int]) Fact {
 	return th.Inst[Type0]().At(L, k, t, i, j)
 }
 
@@ -300,7 +301,7 @@ func (th laurentMonomialCoefficientThm) Read[S interface {
 	return laurentMonomialCoefficientReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th laurentMonomialCoefficientReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], t *Member[Type0, Car0], i, j Typed[Int]) proof.PremiseGroup {
+func (th laurentMonomialCoefficientReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], t *proof.Member[Type0, Car0], i, j ext.Typed[Int]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, t, i, j), t)
 }
 
@@ -320,7 +321,7 @@ func (th laurentMonomialDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th laurentMonomialDefThm) At[Type0 TypePhantom](mul Typed[Op[Type0]], one Typed[Type0], inv Typed[Fun[Type0, Type0]], t Typed[Type0], n Typed[Int]) Fact {
+func (th laurentMonomialDefThm) At[Type0 TypePhantom](mul ext.Typed[ext.Op[Type0]], one ext.Typed[Type0], inv ext.Typed[ext.Fun[Type0, Type0]], t ext.Typed[Type0], n ext.Typed[Int]) Fact {
 	return th.Inst[Type0]().At(mul, one, inv, t, n)
 }
 
@@ -336,7 +337,7 @@ func (th laurentMonomialInPolynomialsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th laurentMonomialInPolynomialsThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0], n Typed[Int]) Fact {
+func (th laurentMonomialInPolynomialsThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], n ext.Typed[Int]) Fact {
 	return th.Inst[Type0]().At(L, k, t, n)
 }
 
@@ -351,7 +352,7 @@ func (th laurentMonomialInPolynomialsThm) Read[S interface {
 	return laurentMonomialInPolynomialsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th laurentMonomialInPolynomialsReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], t *Member[Type0, Car0], n Typed[Int]) proof.PremiseGroup {
+func (th laurentMonomialInPolynomialsReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], t *proof.Member[Type0, Car0], n ext.Typed[Int]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, t, n), t)
 }
 
@@ -367,7 +368,7 @@ func (th laurentMonomialInRingThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th laurentMonomialInRingThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0], n Typed[Int]) Fact {
+func (th laurentMonomialInRingThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], n ext.Typed[Int]) Fact {
 	return th.Inst[Type0]().At(L, k, t, n)
 }
 
@@ -382,7 +383,7 @@ func (th laurentMonomialInRingThm) Read[S interface {
 	return laurentMonomialInRingReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th laurentMonomialInRingReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], t *Member[Type0, Car0], n Typed[Int]) proof.PremiseGroup {
+func (th laurentMonomialInRingReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], t *proof.Member[Type0, Car0], n ext.Typed[Int]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, t, n), t)
 }
 
@@ -398,7 +399,7 @@ func (th laurentMonomialInverseThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th laurentMonomialInverseThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], t Typed[Type0], n Typed[Int]) Fact {
+func (th laurentMonomialInverseThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], t ext.Typed[Type0], n ext.Typed[Int]) Fact {
 	return th.Inst[Type0]().At(L, t, n)
 }
 
@@ -413,7 +414,7 @@ func (th laurentMonomialInverseThm) Read[S interface {
 	return laurentMonomialInverseReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th laurentMonomialInverseReading[Car0]) At[Type0 TypePhantom](t *Member[Type0, Car0], n Typed[Int]) proof.PremiseGroup {
+func (th laurentMonomialInverseReading[Car0]) At[Type0 TypePhantom](t *proof.Member[Type0, Car0], n ext.Typed[Int]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(t, n), t)
 }
 
@@ -429,7 +430,7 @@ func (th laurentMonomialOfNumThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th laurentMonomialOfNumThm) At[Type0 TypePhantom](mul Typed[Op[Type0]], one Typed[Type0], inv Typed[Fun[Type0, Type0]], t Typed[Type0], n Typed[Nat]) Fact {
+func (th laurentMonomialOfNumThm) At[Type0 TypePhantom](mul ext.Typed[ext.Op[Type0]], one ext.Typed[Type0], inv ext.Typed[ext.Fun[Type0, Type0]], t ext.Typed[Type0], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(mul, one, inv, t, n)
 }
 
@@ -445,7 +446,7 @@ func (th laurentMonomialProductThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th laurentMonomialProductThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], t Typed[Type0]) Fact {
+func (th laurentMonomialProductThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], t ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, t)
 }
 
@@ -460,7 +461,7 @@ func (th laurentMonomialProductThm) Read[S interface {
 	return laurentMonomialProductReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th laurentMonomialProductReading[Car0]) At[Type0 TypePhantom](t *Member[Type0, Car0]) proof.PremiseGroup {
+func (th laurentMonomialProductReading[Car0]) At[Type0 TypePhantom](t *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(t), t)
 }
 
@@ -480,7 +481,7 @@ func (th laurentPolynomialCoefficientDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th laurentPolynomialCoefficientDefThm) At[Type0 TypePhantom](add Typed[Op[Type0]], zero Typed[Type0], mul Typed[Op[Type0]], one Typed[Type0], inv Typed[Fun[Type0, Type0]], k Typed[Set[Type0]], t, f Typed[Type0], i Typed[Int]) Fact {
+func (th laurentPolynomialCoefficientDefThm) At[Type0 TypePhantom](add ext.Typed[ext.Op[Type0]], zero ext.Typed[Type0], mul ext.Typed[ext.Op[Type0]], one ext.Typed[Type0], inv ext.Typed[ext.Fun[Type0, Type0]], k ext.Typed[ext.Set[Type0]], t, f ext.Typed[Type0], i ext.Typed[Int]) Fact {
 	return th.Inst[Type0]().At(add, zero, mul, one, inv, k, t, f, i)
 }
 
@@ -496,7 +497,7 @@ func (th laurentRingSubringThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th laurentRingSubringThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0]) Fact {
+func (th laurentRingSubringThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, k, t)
 }
 
@@ -511,7 +512,7 @@ func (th laurentRingSubringThm) Read[S interface {
 	return laurentRingSubringReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th laurentRingSubringReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], t *Member[Type0, Car0]) proof.PremiseGroup {
+func (th laurentRingSubringReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], t *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, t), t)
 }
 
@@ -527,7 +528,7 @@ func (th laurentScalarSubringThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th laurentScalarSubringThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0]) Fact {
+func (th laurentScalarSubringThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, k, t)
 }
 
@@ -542,7 +543,7 @@ func (th laurentScalarSubringThm) Read[S interface {
 	return laurentScalarSubringReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th laurentScalarSubringReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], t *Member[Type0, Car0]) proof.PremiseGroup {
+func (th laurentScalarSubringReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], t *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, t), t)
 }
 
@@ -558,7 +559,7 @@ func (th laurentShiftToPolynomialThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th laurentShiftToPolynomialThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0], a Typed[Fun[Int, Type0]], N Typed[Nat]) Fact {
+func (th laurentShiftToPolynomialThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], a ext.Typed[ext.Fun[Int, Type0]], N ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(L, k, t, a, N)
 }
 
@@ -573,7 +574,7 @@ func (th laurentShiftToPolynomialThm) Read[S interface {
 	return laurentShiftToPolynomialReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th laurentShiftToPolynomialReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], t *Member[Type0, Car0], a Typed[Fun[Int, Type0]], N Typed[Nat]) proof.PremiseGroup {
+func (th laurentShiftToPolynomialReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], t *proof.Member[Type0, Car0], a ext.Typed[ext.Fun[Int, Type0]], N ext.Typed[Nat]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, t, a, N), t)
 }
 
@@ -589,7 +590,7 @@ func (th laurentSumAddThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th laurentSumAddThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0], a, b Typed[Fun[Int, Type0]]) Fact {
+func (th laurentSumAddThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], a, b ext.Typed[ext.Fun[Int, Type0]]) Fact {
 	return th.Inst[Type0]().At(L, k, t, a, b)
 }
 
@@ -604,7 +605,7 @@ func (th laurentSumAddThm) Read[S interface {
 	return laurentSumAddReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th laurentSumAddReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], t *Member[Type0, Car0], a, b Typed[Fun[Int, Type0]]) proof.PremiseGroup {
+func (th laurentSumAddReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], t *proof.Member[Type0, Car0], a, b ext.Typed[ext.Fun[Int, Type0]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, t, a, b), t)
 }
 
@@ -620,7 +621,7 @@ func (th laurentSumAsPolynomialThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th laurentSumAsPolynomialThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], t, s Typed[Type0], e Typed[Fun[Nat, Int]], a Typed[Fun[Int, Type0]], p Typed[Fun[Nat, Type0]]) Fact {
+func (th laurentSumAsPolynomialThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], t, s ext.Typed[Type0], e ext.Typed[ext.Fun[Nat, Int]], a ext.Typed[ext.Fun[Int, Type0]], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(L, t, s, e, a, p)
 }
 
@@ -635,7 +636,7 @@ func (th laurentSumAsPolynomialThm) Read[S interface {
 	return laurentSumAsPolynomialReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th laurentSumAsPolynomialReading[Car0]) At[Type0 TypePhantom](t Typed[Type0], s *Member[Type0, Car0], e Typed[Fun[Nat, Int]], a Typed[Fun[Int, Type0]], p Typed[Fun[Nat, Type0]]) proof.PremiseGroup {
+func (th laurentSumAsPolynomialReading[Car0]) At[Type0 TypePhantom](t ext.Typed[Type0], s *proof.Member[Type0, Car0], e ext.Typed[ext.Fun[Nat, Int]], a ext.Typed[ext.Fun[Int, Type0]], p ext.Typed[ext.Fun[Nat, Type0]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(t, s, e, a, p), s)
 }
 
@@ -651,7 +652,7 @@ func (th laurentSumInPolynomialsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th laurentSumInPolynomialsThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0], a Typed[Fun[Int, Type0]], n Typed[Int]) Fact {
+func (th laurentSumInPolynomialsThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], a ext.Typed[ext.Fun[Int, Type0]], n ext.Typed[Int]) Fact {
 	return th.Inst[Type0]().At(L, k, t, a, n)
 }
 
@@ -666,7 +667,7 @@ func (th laurentSumInPolynomialsThm) Read[S interface {
 	return laurentSumInPolynomialsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th laurentSumInPolynomialsReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], t *Member[Type0, Car0], a Typed[Fun[Int, Type0]], n Typed[Int]) proof.PremiseGroup {
+func (th laurentSumInPolynomialsReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], t *proof.Member[Type0, Car0], a ext.Typed[ext.Fun[Int, Type0]], n ext.Typed[Int]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, t, a, n), t)
 }
 
@@ -682,7 +683,7 @@ func (th laurentSumOverSupersetThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th laurentSumOverSupersetThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0], c Typed[Fun[Int, Type0]], S Typed[Set[Int]]) Fact {
+func (th laurentSumOverSupersetThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], c ext.Typed[ext.Fun[Int, Type0]], S ext.Typed[ext.Set[Int]]) Fact {
 	return th.Inst[Type0]().At(L, k, t, c, S)
 }
 
@@ -697,7 +698,7 @@ func (th laurentSumOverSupersetThm) Read[S interface {
 	return laurentSumOverSupersetReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th laurentSumOverSupersetReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], t *Member[Type0, Car0], c Typed[Fun[Int, Type0]], S Typed[Set[Int]]) proof.PremiseGroup {
+func (th laurentSumOverSupersetReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], t *proof.Member[Type0, Car0], c ext.Typed[ext.Fun[Int, Type0]], S ext.Typed[ext.Set[Int]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, t, c, S), t)
 }
 
@@ -713,7 +714,7 @@ func (th laurentSumScaleThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th laurentSumScaleThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0], a Typed[Fun[Int, Type0]], c Typed[Type0]) Fact {
+func (th laurentSumScaleThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], a ext.Typed[ext.Fun[Int, Type0]], c ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, k, t, a, c)
 }
 
@@ -728,7 +729,7 @@ func (th laurentSumScaleThm) Read[S interface {
 	return laurentSumScaleReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th laurentSumScaleReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], t *Member[Type0, Car0], a Typed[Fun[Int, Type0]], c Typed[Type0]) proof.PremiseGroup {
+func (th laurentSumScaleReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], t *proof.Member[Type0, Car0], a ext.Typed[ext.Fun[Int, Type0]], c ext.Typed[Type0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, t, a, c), t)
 }
 
@@ -744,7 +745,7 @@ func (th laurentTermsInFieldThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th laurentTermsInFieldThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0], c Typed[Fun[Int, Type0]], j Typed[Int]) Fact {
+func (th laurentTermsInFieldThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], c ext.Typed[ext.Fun[Int, Type0]], j ext.Typed[Int]) Fact {
 	return th.Inst[Type0]().At(L, k, t, c, j)
 }
 
@@ -759,7 +760,7 @@ func (th laurentTermsInFieldThm) Read[S interface {
 	return laurentTermsInFieldReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th laurentTermsInFieldReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], t *Member[Type0, Car0], c Typed[Fun[Int, Type0]], j Typed[Int]) proof.PremiseGroup {
+func (th laurentTermsInFieldReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], t *proof.Member[Type0, Car0], c ext.Typed[ext.Fun[Int, Type0]], j ext.Typed[Int]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, t, c, j), t)
 }
 
@@ -775,7 +776,7 @@ func (th polynomialImageCoefficientsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th polynomialImageCoefficientsThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], t, s Typed[Type0], e Typed[Fun[Nat, Int]], d Typed[Fun[Int, Nat]]) Fact {
+func (th polynomialImageCoefficientsThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t, s ext.Typed[Type0], e ext.Typed[ext.Fun[Nat, Int]], d ext.Typed[ext.Fun[Int, Nat]]) Fact {
 	return th.Inst[Type0]().At(L, k, t, s, e, d)
 }
 
@@ -790,6 +791,6 @@ func (th polynomialImageCoefficientsThm) Read[S interface {
 	return polynomialImageCoefficientsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th polynomialImageCoefficientsReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], t *Member[Type0, Car0], s Typed[Type0], e Typed[Fun[Nat, Int]], d Typed[Fun[Int, Nat]]) proof.PremiseGroup {
+func (th polynomialImageCoefficientsReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], t *proof.Member[Type0, Car0], s ext.Typed[Type0], e ext.Typed[ext.Fun[Nat, Int]], d ext.Typed[ext.Fun[Int, Nat]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, t, s, e, d), t)
 }

@@ -8,6 +8,7 @@ package field_etale_site
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -53,7 +54,7 @@ func (th fieldEtaleAdjoinObjectThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldEtaleAdjoinObjectThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, W, S Typed[Set[Type0]]) Fact {
+func (th fieldEtaleAdjoinObjectThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, W, S ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, K, W, S)
 }
 
@@ -68,7 +69,7 @@ func (th fieldEtaleAdjoinObjectThm) Read[S interface {
 	return fieldEtaleAdjoinObjectReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtaleAdjoinObjectReading[Car0]) At[Type0 TypePhantom](K, W, S Typed[Set[Type0]]) Fact {
+func (th fieldEtaleAdjoinObjectReading[Car0]) At[Type0 TypePhantom](K, W, S ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(K, W, S)
 }
 
@@ -84,7 +85,7 @@ func (th fieldEtaleArrowEmbeddingThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldEtaleArrowEmbeddingThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]], f Typed[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]) Fact {
+func (th fieldEtaleArrowEmbeddingThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], f ext.Typed[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]) Fact {
 	return th.Inst[Type0]().At(M, K, f)
 }
 
@@ -99,7 +100,7 @@ func (th fieldEtaleArrowEmbeddingThm) Read[S interface {
 	return fieldEtaleArrowEmbeddingReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtaleArrowEmbeddingReading[Car0]) At[Type0 TypePhantom](K Typed[Set[Type0]], f Typed[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]) Fact {
+func (th fieldEtaleArrowEmbeddingReading[Car0]) At[Type0 TypePhantom](K ext.Typed[ext.Set[Type0]], f ext.Typed[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]) Fact {
 	return th.fact.At(K, f)
 }
 
@@ -115,7 +116,7 @@ func (th fieldEtaleArrowIffThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldEtaleArrowIffThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]], f Typed[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]) Fact {
+func (th fieldEtaleArrowIffThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], f ext.Typed[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]) Fact {
 	return th.Inst[Type0]().At(M, K, f)
 }
 
@@ -131,7 +132,7 @@ func (th fieldEtaleCategoryThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldEtaleCategoryThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]]) Fact {
+func (th fieldEtaleCategoryThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, K)
 }
 
@@ -146,7 +147,7 @@ func (th fieldEtaleCategoryThm) Read[S interface {
 	return fieldEtaleCategoryReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtaleCategoryReading[Car0]) At[Type0 TypePhantom](K Typed[Set[Type0]]) Fact {
+func (th fieldEtaleCategoryReading[Car0]) At[Type0 TypePhantom](K ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(K)
 }
 
@@ -162,7 +163,7 @@ func (th fieldEtaleCommonOverfieldThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldEtaleCommonOverfieldThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, U, V Typed[Set[Type0]]) Fact {
+func (th fieldEtaleCommonOverfieldThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, U, V ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, K, U, V)
 }
 
@@ -177,7 +178,7 @@ func (th fieldEtaleCommonOverfieldThm) Read[S interface {
 	return fieldEtaleCommonOverfieldReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtaleCommonOverfieldReading[Car0]) At[Type0 TypePhantom](K, U, V Typed[Set[Type0]]) Fact {
+func (th fieldEtaleCommonOverfieldReading[Car0]) At[Type0 TypePhantom](K, U, V ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(K, U, V)
 }
 
@@ -193,7 +194,7 @@ func (th fieldEtaleConservativeThm) Inst(bindA, bindI TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindI)
 }
 
-func (th fieldEtaleConservativeThm) At[Type0, Type1 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]], X Typed[Set[Type1]]) Fact {
+func (th fieldEtaleConservativeThm) At[Type0, Type1 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], X ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindI[Type1]()).At(M, K, X)
 }
 
@@ -208,7 +209,7 @@ func (th fieldEtaleConservativeThm) Read[S interface {
 	return fieldEtaleConservativeReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtaleConservativeReading[Car0]) At[Type0, Type1 TypePhantom](K Typed[Set[Type0]], X Typed[Set[Type1]]) Fact {
+func (th fieldEtaleConservativeReading[Car0]) At[Type0, Type1 TypePhantom](K ext.Typed[ext.Set[Type0]], X ext.Typed[ext.Set[Type1]]) Fact {
 	return th.fact.At(K, X)
 }
 
@@ -224,7 +225,7 @@ func (th fieldEtaleCopresheafThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldEtaleCopresheafThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]]) Fact {
+func (th fieldEtaleCopresheafThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, K)
 }
 
@@ -239,7 +240,7 @@ func (th fieldEtaleCopresheafThm) Read[S interface {
 	return fieldEtaleCopresheafReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtaleCopresheafReading[Car0]) At[Type0 TypePhantom](K Typed[Set[Type0]]) Fact {
+func (th fieldEtaleCopresheafReading[Car0]) At[Type0 TypePhantom](K ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(K)
 }
 
@@ -255,7 +256,7 @@ func (th fieldEtaleCoverArrowThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldEtaleCoverArrowThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, U Typed[Set[Type0]], S Typed[Set[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]], f Typed[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]) Fact {
+func (th fieldEtaleCoverArrowThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, U ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]], f ext.Typed[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]) Fact {
 	return th.Inst[Type0]().At(M, K, U, S, f)
 }
 
@@ -267,7 +268,7 @@ func (th fieldEtaleCoverArrowThm) Read(instance any) fieldEtaleCoverArrowReading
 	return fieldEtaleCoverArrowReading{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtaleCoverArrowReading) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, U Typed[Set[Type0]]) Fact {
+func (th fieldEtaleCoverArrowReading) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, U ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(M, K, U)
 }
 
@@ -283,7 +284,7 @@ func (th fieldEtaleCoverMembersThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldEtaleCoverMembersThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, U Typed[Set[Type0]], S Typed[Set[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]]) Fact {
+func (th fieldEtaleCoverMembersThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, U ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]]) Fact {
 	return th.Inst[Type0]().At(M, K, U, S)
 }
 
@@ -303,7 +304,7 @@ func (th fieldEtaleCoverageDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldEtaleCoverageDefThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, U Typed[Set[Type0]]) Fact {
+func (th fieldEtaleCoverageDefThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, U ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, K, U)
 }
 
@@ -319,7 +320,7 @@ func (th fieldEtaleCoverageOnThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldEtaleCoverageOnThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]]) Fact {
+func (th fieldEtaleCoverageOnThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, K)
 }
 
@@ -334,7 +335,7 @@ func (th fieldEtaleCoverageOnThm) Read[S interface {
 	return fieldEtaleCoverageOnReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtaleCoverageOnReading[Car0]) At[Type0 TypePhantom](K Typed[Set[Type0]]) Fact {
+func (th fieldEtaleCoverageOnReading[Car0]) At[Type0 TypePhantom](K ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(K)
 }
 
@@ -350,7 +351,7 @@ func (th fieldEtaleEndpointsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldEtaleEndpointsThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]], f Typed[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]) Fact {
+func (th fieldEtaleEndpointsThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], f ext.Typed[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]) Fact {
 	return th.Inst[Type0]().At(M, K, f)
 }
 
@@ -366,7 +367,7 @@ func (th fieldEtaleGaloisArrowRefinementThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldEtaleGaloisArrowRefinementThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]], f Typed[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]) Fact {
+func (th fieldEtaleGaloisArrowRefinementThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], f ext.Typed[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]) Fact {
 	return th.Inst[Type0]().At(M, K, f)
 }
 
@@ -381,7 +382,7 @@ func (th fieldEtaleGaloisArrowRefinementThm) Read[S interface {
 	return fieldEtaleGaloisArrowRefinementReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtaleGaloisArrowRefinementReading[Car0]) At[Type0 TypePhantom](K Typed[Set[Type0]], f Typed[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]) Fact {
+func (th fieldEtaleGaloisArrowRefinementReading[Car0]) At[Type0 TypePhantom](K ext.Typed[ext.Set[Type0]], f ext.Typed[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]) Fact {
 	return th.fact.At(K, f)
 }
 
@@ -397,7 +398,7 @@ func (th fieldEtaleImageObjectThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldEtaleImageObjectThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, U Typed[Set[Type0]], x Typed[Fun[Type0, Type0]]) Fact {
+func (th fieldEtaleImageObjectThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, U ext.Typed[ext.Set[Type0]], x ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.Inst[Type0]().At(M, K, U, x)
 }
 
@@ -412,7 +413,7 @@ func (th fieldEtaleImageObjectThm) Read[S interface {
 	return fieldEtaleImageObjectReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtaleImageObjectReading[Car0]) At[Type0 TypePhantom](K, U Typed[Set[Type0]], x Typed[Fun[Type0, Type0]]) Fact {
+func (th fieldEtaleImageObjectReading[Car0]) At[Type0 TypePhantom](K, U ext.Typed[ext.Set[Type0]], x ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.fact.At(K, U, x)
 }
 
@@ -428,7 +429,7 @@ func (th fieldEtaleInclusionArrowThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldEtaleInclusionArrowThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, U, W Typed[Set[Type0]]) Fact {
+func (th fieldEtaleInclusionArrowThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, U, W ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, K, U, W)
 }
 
@@ -443,7 +444,7 @@ func (th fieldEtaleInclusionArrowThm) Read[S interface {
 	return fieldEtaleInclusionArrowReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtaleInclusionArrowReading[Car0]) At[Type0 TypePhantom](K, U, W Typed[Set[Type0]]) Fact {
+func (th fieldEtaleInclusionArrowReading[Car0]) At[Type0 TypePhantom](K, U, W ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(K, U, W)
 }
 
@@ -459,7 +460,7 @@ func (th fieldEtaleInclusionLiftThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldEtaleInclusionLiftThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, E Typed[Set[Type0]]) Fact {
+func (th fieldEtaleInclusionLiftThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, E ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, K, E)
 }
 
@@ -474,7 +475,7 @@ func (th fieldEtaleInclusionLiftThm) Read[S interface {
 	return fieldEtaleInclusionLiftReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtaleInclusionLiftReading[Car0]) At[Type0 TypePhantom](K, E Typed[Set[Type0]]) Fact {
+func (th fieldEtaleInclusionLiftReading[Car0]) At[Type0 TypePhantom](K, E ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(K, E)
 }
 
@@ -490,7 +491,7 @@ func (th fieldEtaleLiftAlongArrowThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldEtaleLiftAlongArrowThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]], f Typed[MorphismTriple[Set[Type0], Fun[Type0, Type0]]], x Typed[Fun[Type0, Type0]]) Fact {
+func (th fieldEtaleLiftAlongArrowThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], f ext.Typed[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]], x ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.Inst[Type0]().At(M, K, f, x)
 }
 
@@ -505,7 +506,7 @@ func (th fieldEtaleLiftAlongArrowThm) Read[S interface {
 	return fieldEtaleLiftAlongArrowReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtaleLiftAlongArrowReading[Car0]) At[Type0 TypePhantom](K Typed[Set[Type0]], f Typed[MorphismTriple[Set[Type0], Fun[Type0, Type0]]], x Typed[Fun[Type0, Type0]]) Fact {
+func (th fieldEtaleLiftAlongArrowReading[Car0]) At[Type0 TypePhantom](K ext.Typed[ext.Set[Type0]], f ext.Typed[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]], x ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.fact.At(K, f, x)
 }
 
@@ -521,7 +522,7 @@ func (th fieldEtaleLiftArrowThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldEtaleLiftArrowThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, U, W Typed[Set[Type0]], x Typed[Fun[Type0, Type0]]) Fact {
+func (th fieldEtaleLiftArrowThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, U, W ext.Typed[ext.Set[Type0]], x ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.Inst[Type0]().At(M, K, U, W, x)
 }
 
@@ -536,7 +537,7 @@ func (th fieldEtaleLiftArrowThm) Read[S interface {
 	return fieldEtaleLiftArrowReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtaleLiftArrowReading[Car0]) At[Type0 TypePhantom](K, U, W Typed[Set[Type0]], x Typed[Fun[Type0, Type0]]) Fact {
+func (th fieldEtaleLiftArrowReading[Car0]) At[Type0 TypePhantom](K, U, W ext.Typed[ext.Set[Type0]], x ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.fact.At(K, U, W, x)
 }
 
@@ -552,7 +553,7 @@ func (th fieldEtaleLiftEmbeddingThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldEtaleLiftEmbeddingThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, U, V Typed[Set[Type0]], f, x Typed[Fun[Type0, Type0]]) Fact {
+func (th fieldEtaleLiftEmbeddingThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, U, V ext.Typed[ext.Set[Type0]], f, x ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.Inst[Type0]().At(M, K, U, V, f, x)
 }
 
@@ -567,7 +568,7 @@ func (th fieldEtaleLiftEmbeddingThm) Read[S interface {
 	return fieldEtaleLiftEmbeddingReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtaleLiftEmbeddingReading[Car0]) At[Type0 TypePhantom](K, U, V Typed[Set[Type0]], f, x Typed[Fun[Type0, Type0]]) Fact {
+func (th fieldEtaleLiftEmbeddingReading[Car0]) At[Type0 TypePhantom](K, U, V ext.Typed[ext.Set[Type0]], f, x ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.fact.At(K, U, V, f, x)
 }
 
@@ -587,7 +588,7 @@ func (th fieldEtaleLiftsDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldEtaleLiftsDefThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, E Typed[Set[Type0]]) Fact {
+func (th fieldEtaleLiftsDefThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, E ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, K, E)
 }
 
@@ -603,7 +604,7 @@ func (th fieldEtaleMorphismCompositeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldEtaleMorphismCompositeThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, V, W, U Typed[Set[Type0]], σ, τ Typed[Fun[Type0, Type0]]) Fact {
+func (th fieldEtaleMorphismCompositeThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, V, W, U ext.Typed[ext.Set[Type0]], σ, τ ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.Inst[Type0]().At(M, K, V, W, U, σ, τ)
 }
 
@@ -623,7 +624,7 @@ func (th fieldEtaleMorphismDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldEtaleMorphismDefThm) At[Type0 TypePhantom](V, U Typed[Set[Type0]], ι Typed[Fun[Type0, Type0]]) Fact {
+func (th fieldEtaleMorphismDefThm) At[Type0 TypePhantom](V, U ext.Typed[ext.Set[Type0]], ι ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.Inst[Type0]().At(V, U, ι)
 }
 
@@ -639,7 +640,7 @@ func (th fieldEtaleMorphismIdentityThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldEtaleMorphismIdentityThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, U Typed[Set[Type0]], ι Typed[Fun[Type0, Type0]]) Fact {
+func (th fieldEtaleMorphismIdentityThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, U ext.Typed[ext.Set[Type0]], ι ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.Inst[Type0]().At(M, K, U, ι)
 }
 
@@ -655,7 +656,7 @@ func (th fieldEtaleObjectIffThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldEtaleObjectIffThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, E Typed[Set[Type0]]) Fact {
+func (th fieldEtaleObjectIffThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, E ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, K, E)
 }
 
@@ -671,7 +672,7 @@ func (th fieldEtalePointInhabitedThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldEtalePointInhabitedThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]]) Fact {
+func (th fieldEtalePointInhabitedThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, K)
 }
 
@@ -686,7 +687,7 @@ func (th fieldEtalePointInhabitedThm) Read[S interface {
 	return fieldEtalePointInhabitedReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtalePointInhabitedReading[Car0]) At[Type0 TypePhantom](K Typed[Set[Type0]]) Fact {
+func (th fieldEtalePointInhabitedReading[Car0]) At[Type0 TypePhantom](K ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(K)
 }
 
@@ -702,7 +703,7 @@ func (th fieldEtalePointPairThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldEtalePointPairThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, U, V Typed[Set[Type0]], x, y Typed[Fun[Type0, Type0]]) Fact {
+func (th fieldEtalePointPairThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, U, V ext.Typed[ext.Set[Type0]], x, y ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.Inst[Type0]().At(M, K, U, V, x, y)
 }
 
@@ -717,7 +718,7 @@ func (th fieldEtalePointPairThm) Read[S interface {
 	return fieldEtalePointPairReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtalePointPairReading[Car0]) At[Type0 TypePhantom](K, U, V Typed[Set[Type0]], x, y Typed[Fun[Type0, Type0]]) Fact {
+func (th fieldEtalePointPairReading[Car0]) At[Type0 TypePhantom](K, U, V ext.Typed[ext.Set[Type0]], x, y ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.fact.At(K, U, V, x, y)
 }
 
@@ -737,7 +738,7 @@ func (th fieldEtalePushDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldEtalePushDefThm) At[Type0 TypePhantom](f Typed[MorphismTriple[Set[Type0], Fun[Type0, Type0]]], x Typed[Fun[Type0, Type0]]) Fact {
+func (th fieldEtalePushDefThm) At[Type0 TypePhantom](f ext.Typed[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]], x ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.Inst[Type0]().At(f, x)
 }
 
@@ -753,7 +754,7 @@ func (th fieldEtalePushEqIffThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldEtalePushEqIffThm) At[Type0 TypePhantom](f Typed[MorphismTriple[Set[Type0], Fun[Type0, Type0]]], x, y Typed[Fun[Type0, Type0]]) Fact {
+func (th fieldEtalePushEqIffThm) At[Type0 TypePhantom](f ext.Typed[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]], x, y ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.Inst[Type0]().At(f, x, y)
 }
 
@@ -769,7 +770,7 @@ func (th fieldEtalePushFaithfulThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldEtalePushFaithfulThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]], f, g Typed[MorphismTriple[Set[Type0], Fun[Type0, Type0]]], y Typed[Fun[Type0, Type0]]) Fact {
+func (th fieldEtalePushFaithfulThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], f, g ext.Typed[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]], y ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.Inst[Type0]().At(M, K, f, g, y)
 }
 
@@ -784,7 +785,7 @@ func (th fieldEtalePushFaithfulThm) Read[S interface {
 	return fieldEtalePushFaithfulReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtalePushFaithfulReading[Car0]) At[Type0 TypePhantom](K Typed[Set[Type0]], f, g Typed[MorphismTriple[Set[Type0], Fun[Type0, Type0]]], y Typed[Fun[Type0, Type0]]) Fact {
+func (th fieldEtalePushFaithfulReading[Car0]) At[Type0 TypePhantom](K ext.Typed[ext.Set[Type0]], f, g ext.Typed[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]], y ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.fact.At(K, f, g, y)
 }
 
@@ -800,7 +801,7 @@ func (th fieldEtaleSingletonCoverThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldEtaleSingletonCoverThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, U Typed[Set[Type0]], f Typed[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]) Fact {
+func (th fieldEtaleSingletonCoverThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, U ext.Typed[ext.Set[Type0]], f ext.Typed[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]) Fact {
 	return th.Inst[Type0]().At(M, K, U, f)
 }
 
@@ -816,7 +817,7 @@ func (th fieldEtaleSiteThm) Inst(bindA, bindI TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindI)
 }
 
-func (th fieldEtaleSiteThm) At[Type0, Type1 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]]) Fact {
+func (th fieldEtaleSiteThm) At[Type0, Type1 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindI[Type1]()).At(M, K)
 }
 
@@ -831,7 +832,7 @@ func (th fieldEtaleSiteThm) Read[S interface {
 	return fieldEtaleSiteReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtaleSiteReading[Car0]) At[Type0 TypePhantom](K Typed[Set[Type0]]) Fact {
+func (th fieldEtaleSiteReading[Car0]) At[Type0 TypePhantom](K ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(K)
 }
 
@@ -851,7 +852,7 @@ func (th fieldEtaleSiteDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldEtaleSiteDefThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]]) Fact {
+func (th fieldEtaleSiteDefThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, K)
 }
 
@@ -867,7 +868,7 @@ func (th fieldEtaleSitePointOnThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldEtaleSitePointOnThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]]) Fact {
+func (th fieldEtaleSitePointOnThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, K)
 }
 
@@ -882,7 +883,7 @@ func (th fieldEtaleSitePointOnThm) Read[S interface {
 	return fieldEtaleSitePointOnReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtaleSitePointOnReading[Car0]) At[Type0 TypePhantom](K Typed[Set[Type0]]) Fact {
+func (th fieldEtaleSitePointOnReading[Car0]) At[Type0 TypePhantom](K ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(K)
 }
 
@@ -898,7 +899,7 @@ func (th fieldGaloisDescentForwardThm) Inst(bindA, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindD)
 }
 
-func (th fieldGaloisDescentForwardThm) At[Type0, Type1 TypePhantom](M Typed[FieldOps[Type0]], K, L, L_ Typed[Set[Type0]], F Typed[Fun2[Set[Type0], Type1, Bool]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type1, Type1]]) Fact {
+func (th fieldGaloisDescentForwardThm) At[Type0, Type1 TypePhantom](M ext.Typed[FieldOps[Type0]], K, L, L_ ext.Typed[ext.Set[Type0]], F ext.Typed[ext.Fun2[ext.Set[Type0], Type1, Bool]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type1, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindD[Type1]()).At(M, K, L, L_, F, res)
 }
 
@@ -913,7 +914,7 @@ func (th fieldGaloisDescentForwardThm) Read[S interface {
 	return fieldGaloisDescentForwardReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldGaloisDescentForwardReading[Car0]) At[Type0, Type1 TypePhantom](K, L, L_ Typed[Set[Type0]], F Typed[Fun2[Set[Type0], Type1, Bool]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type1, Type1]]) Fact {
+func (th fieldGaloisDescentForwardReading[Car0]) At[Type0, Type1 TypePhantom](K, L, L_ ext.Typed[ext.Set[Type0]], F ext.Typed[ext.Fun2[ext.Set[Type0], Type1, Bool]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type1, Type1]]) Fact {
 	return th.fact.At(K, L, L_, F, res)
 }
 
@@ -929,7 +930,7 @@ func (th fieldGaloisRestrictionsInjectiveThm) Inst(bindA, bindD TypeBinding) Fac
 	return Inst(th.entry, bindA, bindD)
 }
 
-func (th fieldGaloisRestrictionsInjectiveThm) At[Type0, Type1 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]], F Typed[Fun2[Set[Type0], Type1, Bool]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type1, Type1]], f Typed[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]) Fact {
+func (th fieldGaloisRestrictionsInjectiveThm) At[Type0, Type1 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], F ext.Typed[ext.Fun2[ext.Set[Type0], Type1, Bool]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type1, Type1]], f ext.Typed[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindD[Type1]()).At(M, K, F, res, f)
 }
 
@@ -944,7 +945,7 @@ func (th fieldGaloisRestrictionsInjectiveThm) Read[S interface {
 	return fieldGaloisRestrictionsInjectiveReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldGaloisRestrictionsInjectiveReading[Car0]) At[Type0, Type1 TypePhantom](K Typed[Set[Type0]], F Typed[Fun2[Set[Type0], Type1, Bool]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type1, Type1]], f Typed[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]) Fact {
+func (th fieldGaloisRestrictionsInjectiveReading[Car0]) At[Type0, Type1 TypePhantom](K ext.Typed[ext.Set[Type0]], F ext.Typed[ext.Fun2[ext.Set[Type0], Type1, Bool]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type1, Type1]], f ext.Typed[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]) Fact {
 	return th.fact.At(K, F, res, f)
 }
 
@@ -960,7 +961,7 @@ func (th fieldSheafGaloisDescentThm) Inst(bindA, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindD)
 }
 
-func (th fieldSheafGaloisDescentThm) At[Type0, Type1 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]], F Typed[Fun2[Set[Type0], Type1, Bool]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type1, Type1]]) Fact {
+func (th fieldSheafGaloisDescentThm) At[Type0, Type1 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], F ext.Typed[ext.Fun2[ext.Set[Type0], Type1, Bool]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type1, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindD[Type1]()).At(M, K, F, res)
 }
 
@@ -975,7 +976,7 @@ func (th fieldSheafGaloisDescentThm) Read[S interface {
 	return fieldSheafGaloisDescentReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldSheafGaloisDescentReading[Car0]) At[Type0, Type1 TypePhantom](K Typed[Set[Type0]], F Typed[Fun2[Set[Type0], Type1, Bool]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type1, Type1]]) Fact {
+func (th fieldSheafGaloisDescentReading[Car0]) At[Type0, Type1 TypePhantom](K ext.Typed[ext.Set[Type0]], F ext.Typed[ext.Fun2[ext.Set[Type0], Type1, Bool]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type1, Type1]]) Fact {
 	return th.fact.At(K, F, res)
 }
 
@@ -991,7 +992,7 @@ func (th fieldStructureSheafThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldStructureSheafThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]]) Fact {
+func (th fieldStructureSheafThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, K)
 }
 
@@ -1006,7 +1007,7 @@ func (th fieldStructureSheafThm) Read[S interface {
 	return fieldStructureSheafReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldStructureSheafReading[Car0]) At[Type0 TypePhantom](K Typed[Set[Type0]]) Fact {
+func (th fieldStructureSheafReading[Car0]) At[Type0 TypePhantom](K ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(K)
 }
 
@@ -1026,7 +1027,7 @@ func (th galoisCechComparisonDefThm) Inst(bindA, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindD)
 }
 
-func (th galoisCechComparisonDefThm) At[Type0, Type1 TypePhantom](M Typed[FieldOps[Type0]], L, L_ Typed[Set[Type0]], z Typed[Type1], n Typed[Nat], α Typed[Fun[Prod[Nat, Fun[Nat, Prod[MorphismTriple[Set[Type0], Fun[Type0, Type0]], MorphismTriple[Set[Type0], Fun[Type0, Type0]]]]], Type1]], u Typed[Fun[Nat, Permutation[Type0]]]) Fact {
+func (th galoisCechComparisonDefThm) At[Type0, Type1 TypePhantom](M ext.Typed[FieldOps[Type0]], L, L_ ext.Typed[ext.Set[Type0]], z ext.Typed[Type1], n ext.Typed[Nat], α ext.Typed[ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]]], Type1]], u ext.Typed[ext.Fun[Nat, Permutation[Type0]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindD[Type1]()).At(M, L, L_, z, n, α, u)
 }
 
@@ -1042,7 +1043,7 @@ func (th galoisCoverAutomorphismArrowThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th galoisCoverAutomorphismArrowThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, L, L_ Typed[Set[Type0]], g Typed[Permutation[Type0]]) Fact {
+func (th galoisCoverAutomorphismArrowThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, L, L_ ext.Typed[ext.Set[Type0]], g ext.Typed[Permutation[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, K, L, L_, g)
 }
 
@@ -1057,7 +1058,7 @@ func (th galoisCoverAutomorphismArrowThm) Read[S interface {
 	return galoisCoverAutomorphismArrowReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th galoisCoverAutomorphismArrowReading[Car0]) At[Type0 TypePhantom](K, L, L_ Typed[Set[Type0]], g Typed[Permutation[Type0]]) Fact {
+func (th galoisCoverAutomorphismArrowReading[Car0]) At[Type0 TypePhantom](K, L, L_ ext.Typed[ext.Set[Type0]], g ext.Typed[Permutation[Type0]]) Fact {
 	return th.fact.At(K, L, L_, g)
 }
 
@@ -1073,7 +1074,7 @@ func (th galoisCoverCechComplexThm) Inst(bindA, bindB, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th galoisCoverCechComplexThm) At[Type0, Type1, Type2 TypePhantom](M Typed[FieldOps[Type0]], K, L, L_ Typed[Set[Type0]], R Typed[RingOps[Type1]], F Typed[Fun[Set[Type0], ModuleOps[Type1, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type2, Type2]]) Fact {
+func (th galoisCoverCechComplexThm) At[Type0, Type1, Type2 TypePhantom](M ext.Typed[FieldOps[Type0]], K, L, L_ ext.Typed[ext.Set[Type0]], R ext.Typed[RingOps[Type1]], F ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type2, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(M, K, L, L_, R, F, res)
 }
 
@@ -1088,7 +1089,7 @@ func (th galoisCoverCechComplexThm) Read[S interface {
 	return galoisCoverCechComplexReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th galoisCoverCechComplexReading[Car0]) At[Type0, Type1, Type2 TypePhantom](K, L, L_ Typed[Set[Type0]], R Typed[RingOps[Type1]], F Typed[Fun[Set[Type0], ModuleOps[Type1, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type2, Type2]]) Fact {
+func (th galoisCoverCechComplexReading[Car0]) At[Type0, Type1, Type2 TypePhantom](K, L, L_ ext.Typed[ext.Set[Type0]], R ext.Typed[RingOps[Type1]], F ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type2, Type2]]) Fact {
 	return th.fact.At(K, L, L_, R, F, res)
 }
 
@@ -1104,7 +1105,7 @@ func (th galoisCoverSectionsModuleThm) Inst(bindA, bindB, bindD TypeBinding) Fac
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th galoisCoverSectionsModuleThm) At[Type0, Type1, Type2 TypePhantom](M Typed[FieldOps[Type0]], K, L, L_ Typed[Set[Type0]], R Typed[RingOps[Type1]], F Typed[Fun[Set[Type0], ModuleOps[Type1, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type2, Type2]]) Fact {
+func (th galoisCoverSectionsModuleThm) At[Type0, Type1, Type2 TypePhantom](M ext.Typed[FieldOps[Type0]], K, L, L_ ext.Typed[ext.Set[Type0]], R ext.Typed[RingOps[Type1]], F ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type2, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(M, K, L, L_, R, F, res)
 }
 
@@ -1119,7 +1120,7 @@ func (th galoisCoverSectionsModuleThm) Read[S interface {
 	return galoisCoverSectionsModuleReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th galoisCoverSectionsModuleReading[Car0]) At[Type0, Type1, Type2 TypePhantom](K, L, L_ Typed[Set[Type0]], R Typed[RingOps[Type1]], F Typed[Fun[Set[Type0], ModuleOps[Type1, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type2, Type2]]) Fact {
+func (th galoisCoverSectionsModuleReading[Car0]) At[Type0, Type1, Type2 TypePhantom](K, L, L_ ext.Typed[ext.Set[Type0]], R ext.Typed[RingOps[Type1]], F ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type2, Type2]]) Fact {
 	return th.fact.At(K, L, L_, R, F, res)
 }
 
@@ -1139,7 +1140,7 @@ func (th galoisOverlapTupleDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th galoisOverlapTupleDefThm) At[Type0 TypePhantom](L, L_ Typed[Set[Type0]], n Typed[Nat], u Typed[Fun[Nat, Permutation[Type0]]]) Fact {
+func (th galoisOverlapTupleDefThm) At[Type0 TypePhantom](L, L_ ext.Typed[ext.Set[Type0]], n ext.Typed[Nat], u ext.Typed[ext.Fun[Nat, Permutation[Type0]]]) Fact {
 	return th.Inst[Type0]().At(L, L_, n, u)
 }
 
@@ -1155,7 +1156,7 @@ func (th fieldEtaleArrowEpimorphismThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldEtaleArrowEpimorphismThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]], f, g, h Typed[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]) Fact {
+func (th fieldEtaleArrowEpimorphismThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], f, g, h ext.Typed[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]) Fact {
 	return th.Inst[Type0]().At(M, K, f, g, h)
 }
 
@@ -1170,7 +1171,7 @@ func (th fieldEtaleArrowEpimorphismThm) Read[S interface {
 	return fieldEtaleArrowEpimorphismReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtaleArrowEpimorphismReading[Car0]) At[Type0 TypePhantom](K Typed[Set[Type0]], f, g, h Typed[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]) Fact {
+func (th fieldEtaleArrowEpimorphismReading[Car0]) At[Type0 TypePhantom](K ext.Typed[ext.Set[Type0]], f, g, h ext.Typed[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]) Fact {
 	return th.fact.At(K, f, g, h)
 }
 
@@ -1186,7 +1187,7 @@ func (th fieldEtaleComponentsGeneratedThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldEtaleComponentsGeneratedThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]], S Typed[Set[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]], p Typed[Nat], N Typed[Set[Prod[Nat, Fun[Nat, Prod[MorphismTriple[Set[Type0], Fun[Type0, Type0]], MorphismTriple[Set[Type0], Fun[Type0, Type0]]]]]]], c Typed[Prod[Nat, Fun[Nat, Prod[MorphismTriple[Set[Type0], Fun[Type0, Type0]], MorphismTriple[Set[Type0], Fun[Type0, Type0]]]]]]) Fact {
+func (th fieldEtaleComponentsGeneratedThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]], p ext.Typed[Nat], N ext.Typed[ext.Set[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]]]]], c ext.Typed[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]]]]) Fact {
 	return th.Inst[Type0]().At(M, K, S, p, N, c)
 }
 
@@ -1201,7 +1202,7 @@ func (th fieldEtaleComponentsGeneratedThm) Read[S interface {
 	return fieldEtaleComponentsGeneratedReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtaleComponentsGeneratedReading[Car0]) At[Type0 TypePhantom](K Typed[Set[Type0]], S Typed[Set[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]], p Typed[Nat], N Typed[Set[Prod[Nat, Fun[Nat, Prod[MorphismTriple[Set[Type0], Fun[Type0, Type0]], MorphismTriple[Set[Type0], Fun[Type0, Type0]]]]]]], c Typed[Prod[Nat, Fun[Nat, Prod[MorphismTriple[Set[Type0], Fun[Type0, Type0]], MorphismTriple[Set[Type0], Fun[Type0, Type0]]]]]]) Fact {
+func (th fieldEtaleComponentsGeneratedReading[Car0]) At[Type0 TypePhantom](K ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]], p ext.Typed[Nat], N ext.Typed[ext.Set[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]]]]], c ext.Typed[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]]]]) Fact {
 	return th.fact.At(K, S, p, N, c)
 }
 
@@ -1217,7 +1218,7 @@ func (th fieldEtaleCompositePartsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldEtaleCompositePartsThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]], f, g Typed[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]) Fact {
+func (th fieldEtaleCompositePartsThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], f, g ext.Typed[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]) Fact {
 	return th.Inst[Type0]().At(M, K, f, g)
 }
 
@@ -1233,7 +1234,7 @@ func (th fieldEtaleMorphismPartsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldEtaleMorphismPartsThm) At[Type0 TypePhantom](V, U Typed[Set[Type0]], x Typed[Fun[Type0, Type0]]) Fact {
+func (th fieldEtaleMorphismPartsThm) At[Type0 TypePhantom](V, U ext.Typed[ext.Set[Type0]], x ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.Inst[Type0]().At(V, U, x)
 }
 
@@ -1249,7 +1250,7 @@ func (th fieldEtaleOverlapCoreThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldEtaleOverlapCoreThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]], S Typed[Set[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]], p Typed[Nat], t Typed[Prod[Nat, Fun[Nat, Prod[MorphismTriple[Set[Type0], Fun[Type0, Type0]], MorphismTriple[Set[Type0], Fun[Type0, Type0]]]]]]) Fact {
+func (th fieldEtaleOverlapCoreThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]], p ext.Typed[Nat], t ext.Typed[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]]]]) Fact {
 	return th.Inst[Type0]().At(M, K, S, p, t)
 }
 
@@ -1264,7 +1265,7 @@ func (th fieldEtaleOverlapCoreThm) Read[S interface {
 	return fieldEtaleOverlapCoreReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtaleOverlapCoreReading[Car0]) At[Type0 TypePhantom](K Typed[Set[Type0]], S Typed[Set[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]], p Typed[Nat], t Typed[Prod[Nat, Fun[Nat, Prod[MorphismTriple[Set[Type0], Fun[Type0, Type0]], MorphismTriple[Set[Type0], Fun[Type0, Type0]]]]]]) Fact {
+func (th fieldEtaleOverlapCoreReading[Car0]) At[Type0 TypePhantom](K ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]], p ext.Typed[Nat], t ext.Typed[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]]]]) Fact {
 	return th.fact.At(K, S, p, t)
 }
 
@@ -1280,7 +1281,7 @@ func (th fieldEtaleOverlapDecompositionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldEtaleOverlapDecompositionThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]], S Typed[Set[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]], p Typed[Nat]) Fact {
+func (th fieldEtaleOverlapDecompositionThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]], p ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, K, S, p)
 }
 
@@ -1295,7 +1296,7 @@ func (th fieldEtaleOverlapDecompositionThm) Read[S interface {
 	return fieldEtaleOverlapDecompositionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtaleOverlapDecompositionReading[Car0]) At[Type0 TypePhantom](K Typed[Set[Type0]], S Typed[Set[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]], p Typed[Nat]) Fact {
+func (th fieldEtaleOverlapDecompositionReading[Car0]) At[Type0 TypePhantom](K ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]], p ext.Typed[Nat]) Fact {
 	return th.fact.At(K, S, p)
 }
 
@@ -1311,7 +1312,7 @@ func (th fieldEtaleOverlapFactorGeneratedImageThm) Inst[Type0 TypePhantom]() Fac
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldEtaleOverlapFactorGeneratedImageThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]], S Typed[Set[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]], p Typed[Nat], t, c Typed[Prod[Nat, Fun[Nat, Prod[MorphismTriple[Set[Type0], Fun[Type0, Type0]], MorphismTriple[Set[Type0], Fun[Type0, Type0]]]]]], k Typed[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]) Fact {
+func (th fieldEtaleOverlapFactorGeneratedImageThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]], p ext.Typed[Nat], t, c ext.Typed[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]]]], k ext.Typed[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]) Fact {
 	return th.Inst[Type0]().At(M, K, S, p, t, c, k)
 }
 
@@ -1326,7 +1327,7 @@ func (th fieldEtaleOverlapFactorGeneratedImageThm) Read[S interface {
 	return fieldEtaleOverlapFactorGeneratedImageReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtaleOverlapFactorGeneratedImageReading[Car0]) At[Type0 TypePhantom](K Typed[Set[Type0]], S Typed[Set[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]], p Typed[Nat], t, c Typed[Prod[Nat, Fun[Nat, Prod[MorphismTriple[Set[Type0], Fun[Type0, Type0]], MorphismTriple[Set[Type0], Fun[Type0, Type0]]]]]], k Typed[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]) Fact {
+func (th fieldEtaleOverlapFactorGeneratedImageReading[Car0]) At[Type0 TypePhantom](K ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]], p ext.Typed[Nat], t, c ext.Typed[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]]]], k ext.Typed[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]) Fact {
 	return th.fact.At(K, S, p, t, c, k)
 }
 
@@ -1342,7 +1343,7 @@ func (th fieldEtaleOverlapFactorMapsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldEtaleOverlapFactorMapsThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]], S Typed[Set[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]], p Typed[Nat], t, c Typed[Prod[Nat, Fun[Nat, Prod[MorphismTriple[Set[Type0], Fun[Type0, Type0]], MorphismTriple[Set[Type0], Fun[Type0, Type0]]]]]], k Typed[MorphismTriple[Set[Type0], Fun[Type0, Type0]]], j Typed[Nat]) Fact {
+func (th fieldEtaleOverlapFactorMapsThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]], p ext.Typed[Nat], t, c ext.Typed[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]]]], k ext.Typed[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]], j ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, K, S, p, t, c, k, j)
 }
 
@@ -1354,7 +1355,7 @@ func (th fieldEtaleOverlapFactorMapsThm) Read(instance any) fieldEtaleOverlapFac
 	return fieldEtaleOverlapFactorMapsReading{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtaleOverlapFactorMapsReading) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]], S Typed[Set[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]], t, c Typed[Prod[Nat, Fun[Nat, Prod[MorphismTriple[Set[Type0], Fun[Type0, Type0]], MorphismTriple[Set[Type0], Fun[Type0, Type0]]]]]], k Typed[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]) Fact {
+func (th fieldEtaleOverlapFactorMapsReading) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]], t, c ext.Typed[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]]]], k ext.Typed[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]) Fact {
 	return th.fact.At(M, K, S, t, c, k)
 }
 
@@ -1370,7 +1371,7 @@ func (th fieldEtaleOverlapFactorUniqueThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldEtaleOverlapFactorUniqueThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]], S Typed[Set[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]], p Typed[Nat], t, c Typed[Prod[Nat, Fun[Nat, Prod[MorphismTriple[Set[Type0], Fun[Type0, Type0]], MorphismTriple[Set[Type0], Fun[Type0, Type0]]]]]], k, l Typed[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]) Fact {
+func (th fieldEtaleOverlapFactorUniqueThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]], p ext.Typed[Nat], t, c ext.Typed[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]]]], k, l ext.Typed[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]) Fact {
 	return th.Inst[Type0]().At(M, K, S, p, t, c, k, l)
 }
 
@@ -1385,7 +1386,7 @@ func (th fieldEtaleOverlapFactorUniqueThm) Read[S interface {
 	return fieldEtaleOverlapFactorUniqueReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtaleOverlapFactorUniqueReading[Car0]) At[Type0 TypePhantom](K Typed[Set[Type0]], S Typed[Set[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]], p Typed[Nat], t, c Typed[Prod[Nat, Fun[Nat, Prod[MorphismTriple[Set[Type0], Fun[Type0, Type0]], MorphismTriple[Set[Type0], Fun[Type0, Type0]]]]]], k, l Typed[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]) Fact {
+func (th fieldEtaleOverlapFactorUniqueReading[Car0]) At[Type0 TypePhantom](K ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]], p ext.Typed[Nat], t, c ext.Typed[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]]]], k, l ext.Typed[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]) Fact {
 	return th.fact.At(K, S, p, t, c, k, l)
 }
 
@@ -1401,7 +1402,7 @@ func (th fieldEtaleOverlapFactorsLinkedThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldEtaleOverlapFactorsLinkedThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]], S Typed[Set[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]], p Typed[Nat], t, c, d Typed[Prod[Nat, Fun[Nat, Prod[MorphismTriple[Set[Type0], Fun[Type0, Type0]], MorphismTriple[Set[Type0], Fun[Type0, Type0]]]]]], k, l Typed[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]) Fact {
+func (th fieldEtaleOverlapFactorsLinkedThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]], p ext.Typed[Nat], t, c, d ext.Typed[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]]]], k, l ext.Typed[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]) Fact {
 	return th.Inst[Type0]().At(M, K, S, p, t, c, d, k, l)
 }
 
@@ -1416,7 +1417,7 @@ func (th fieldEtaleOverlapFactorsLinkedThm) Read[S interface {
 	return fieldEtaleOverlapFactorsLinkedReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtaleOverlapFactorsLinkedReading[Car0]) At[Type0 TypePhantom](K Typed[Set[Type0]], S Typed[Set[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]], p Typed[Nat], t, c, d Typed[Prod[Nat, Fun[Nat, Prod[MorphismTriple[Set[Type0], Fun[Type0, Type0]], MorphismTriple[Set[Type0], Fun[Type0, Type0]]]]]], k, l Typed[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]) Fact {
+func (th fieldEtaleOverlapFactorsLinkedReading[Car0]) At[Type0 TypePhantom](K ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]], p ext.Typed[Nat], t, c, d ext.Typed[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]]]], k, l ext.Typed[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]) Fact {
 	return th.fact.At(K, S, p, t, c, d, k, l)
 }
 
@@ -1432,7 +1433,7 @@ func (th fieldEtaleOverlapGeneratedObjectThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldEtaleOverlapGeneratedObjectThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]], S Typed[Set[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]], p Typed[Nat], t Typed[Prod[Nat, Fun[Nat, Prod[MorphismTriple[Set[Type0], Fun[Type0, Type0]], MorphismTriple[Set[Type0], Fun[Type0, Type0]]]]]]) Fact {
+func (th fieldEtaleOverlapGeneratedObjectThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]], p ext.Typed[Nat], t ext.Typed[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]]]]) Fact {
 	return th.Inst[Type0]().At(M, K, S, p, t)
 }
 
@@ -1447,7 +1448,7 @@ func (th fieldEtaleOverlapGeneratedObjectThm) Read[S interface {
 	return fieldEtaleOverlapGeneratedObjectReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtaleOverlapGeneratedObjectReading[Car0]) At[Type0 TypePhantom](K Typed[Set[Type0]], S Typed[Set[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]], p Typed[Nat], t Typed[Prod[Nat, Fun[Nat, Prod[MorphismTriple[Set[Type0], Fun[Type0, Type0]], MorphismTriple[Set[Type0], Fun[Type0, Type0]]]]]]) Fact {
+func (th fieldEtaleOverlapGeneratedObjectReading[Car0]) At[Type0 TypePhantom](K ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]], p ext.Typed[Nat], t ext.Typed[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]]]]) Fact {
 	return th.fact.At(K, S, p, t)
 }
 
@@ -1463,7 +1464,7 @@ func (th fieldEtaleOverlapLegsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldEtaleOverlapLegsThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]], S Typed[Set[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]], p Typed[Nat], t Typed[Prod[Nat, Fun[Nat, Prod[MorphismTriple[Set[Type0], Fun[Type0, Type0]], MorphismTriple[Set[Type0], Fun[Type0, Type0]]]]]], j Typed[Nat]) Fact {
+func (th fieldEtaleOverlapLegsThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]], p ext.Typed[Nat], t ext.Typed[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]]]], j ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, K, S, p, t, j)
 }
 
@@ -1475,7 +1476,7 @@ func (th fieldEtaleOverlapLegsThm) Read(instance any) fieldEtaleOverlapLegsReadi
 	return fieldEtaleOverlapLegsReading{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtaleOverlapLegsReading) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]], S Typed[Set[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]], t Typed[Prod[Nat, Fun[Nat, Prod[MorphismTriple[Set[Type0], Fun[Type0, Type0]], MorphismTriple[Set[Type0], Fun[Type0, Type0]]]]]]) Fact {
+func (th fieldEtaleOverlapLegsReading) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]], t ext.Typed[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]]]]) Fact {
 	return th.fact.At(M, K, S, t)
 }
 
@@ -1491,7 +1492,7 @@ func (th fieldEtaleSharedRefinementThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldEtaleSharedRefinementThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]], f, g Typed[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]) Fact {
+func (th fieldEtaleSharedRefinementThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], f, g ext.Typed[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]) Fact {
 	return th.Inst[Type0]().At(M, K, f, g)
 }
 
@@ -1506,7 +1507,7 @@ func (th fieldEtaleSharedRefinementThm) Read[S interface {
 	return fieldEtaleSharedRefinementReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtaleSharedRefinementReading[Car0]) At[Type0 TypePhantom](K Typed[Set[Type0]], f, g Typed[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]) Fact {
+func (th fieldEtaleSharedRefinementReading[Car0]) At[Type0 TypePhantom](K ext.Typed[ext.Set[Type0]], f, g ext.Typed[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]) Fact {
 	return th.fact.At(K, f, g)
 }
 
@@ -1522,7 +1523,7 @@ func (th fieldGaloisDescentBackwardThm) Inst(bindA, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindD)
 }
 
-func (th fieldGaloisDescentBackwardThm) At[Type0, Type1 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]], F Typed[Fun2[Set[Type0], Type1, Bool]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type1, Type1]]) Fact {
+func (th fieldGaloisDescentBackwardThm) At[Type0, Type1 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], F ext.Typed[ext.Fun2[ext.Set[Type0], Type1, Bool]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type1, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindD[Type1]()).At(M, K, F, res)
 }
 
@@ -1537,7 +1538,7 @@ func (th fieldGaloisDescentBackwardThm) Read[S interface {
 	return fieldGaloisDescentBackwardReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldGaloisDescentBackwardReading[Car0]) At[Type0, Type1 TypePhantom](K Typed[Set[Type0]], F Typed[Fun2[Set[Type0], Type1, Bool]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type1, Type1]]) Fact {
+func (th fieldGaloisDescentBackwardReading[Car0]) At[Type0, Type1 TypePhantom](K ext.Typed[ext.Set[Type0]], F ext.Typed[ext.Fun2[ext.Set[Type0], Type1, Bool]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type1, Type1]]) Fact {
 	return th.fact.At(K, F, res)
 }
 
@@ -1553,7 +1554,7 @@ func (th fieldGaloisGluingOneArrowThm) Inst(bindA, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindD)
 }
 
-func (th fieldGaloisGluingOneArrowThm) At[Type0, Type1 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]], F Typed[Fun2[Set[Type0], Type1, Bool]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type1, Type1]], L Typed[Set[Type0]], S Typed[Set[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]], σ Typed[Fun[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type1]], f Typed[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]) Fact {
+func (th fieldGaloisGluingOneArrowThm) At[Type0, Type1 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], F ext.Typed[ext.Fun2[ext.Set[Type0], Type1, Bool]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type1, Type1]], L ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]], σ ext.Typed[ext.Fun[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type1]], f ext.Typed[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindD[Type1]()).At(M, K, F, res, L, S, σ, f)
 }
 
@@ -1568,7 +1569,7 @@ func (th fieldGaloisGluingOneArrowThm) Read[S interface {
 	return fieldGaloisGluingOneArrowReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldGaloisGluingOneArrowReading[Car0]) At[Type0, Type1 TypePhantom](K Typed[Set[Type0]], F Typed[Fun2[Set[Type0], Type1, Bool]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type1, Type1]], L Typed[Set[Type0]], S Typed[Set[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]], σ Typed[Fun[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type1]], f Typed[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]) Fact {
+func (th fieldGaloisGluingOneArrowReading[Car0]) At[Type0, Type1 TypePhantom](K ext.Typed[ext.Set[Type0]], F ext.Typed[ext.Fun2[ext.Set[Type0], Type1, Bool]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type1, Type1]], L ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]], σ ext.Typed[ext.Fun[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type1]], f ext.Typed[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]) Fact {
 	return th.fact.At(K, F, res, L, S, σ, f)
 }
 
@@ -1584,7 +1585,7 @@ func (th galoisComparisonActiveDifferentialThm) Inst(bindA, bindB, bindD TypeBin
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th galoisComparisonActiveDifferentialThm) At[Type0, Type1, Type2 TypePhantom](M Typed[FieldOps[Type0]], K, L, L_ Typed[Set[Type0]], R Typed[RingOps[Type1]], F Typed[Fun[Set[Type0], ModuleOps[Type1, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type2, Type2]], n Typed[Nat], α Typed[Fun[Prod[Nat, Fun[Nat, Prod[MorphismTriple[Set[Type0], Fun[Type0, Type0]], MorphismTriple[Set[Type0], Fun[Type0, Type0]]]]], Type2]], u Typed[Fun[Nat, Permutation[Type0]]]) Fact {
+func (th galoisComparisonActiveDifferentialThm) At[Type0, Type1, Type2 TypePhantom](M ext.Typed[FieldOps[Type0]], K, L, L_ ext.Typed[ext.Set[Type0]], R ext.Typed[RingOps[Type1]], F ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type2, Type2]], n ext.Typed[Nat], α ext.Typed[ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]]], Type2]], u ext.Typed[ext.Fun[Nat, Permutation[Type0]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(M, K, L, L_, R, F, res, n, α, u)
 }
 
@@ -1599,7 +1600,7 @@ func (th galoisComparisonActiveDifferentialThm) Read[S interface {
 	return galoisComparisonActiveDifferentialReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th galoisComparisonActiveDifferentialReading[Car0]) At[Type0, Type1, Type2 TypePhantom](K, L, L_ Typed[Set[Type0]], R Typed[RingOps[Type1]], F Typed[Fun[Set[Type0], ModuleOps[Type1, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type2, Type2]], n Typed[Nat], α Typed[Fun[Prod[Nat, Fun[Nat, Prod[MorphismTriple[Set[Type0], Fun[Type0, Type0]], MorphismTriple[Set[Type0], Fun[Type0, Type0]]]]], Type2]], u Typed[Fun[Nat, Permutation[Type0]]]) Fact {
+func (th galoisComparisonActiveDifferentialReading[Car0]) At[Type0, Type1, Type2 TypePhantom](K, L, L_ ext.Typed[ext.Set[Type0]], R ext.Typed[RingOps[Type1]], F ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type2, Type2]], n ext.Typed[Nat], α ext.Typed[ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]]], Type2]], u ext.Typed[ext.Fun[Nat, Permutation[Type0]]]) Fact {
 	return th.fact.At(K, L, L_, R, F, res, n, α, u)
 }
 
@@ -1615,7 +1616,7 @@ func (th galoisComparisonCochainMapThm) Inst(bindA, bindB, bindD TypeBinding) Fa
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th galoisComparisonCochainMapThm) At[Type0, Type1, Type2 TypePhantom](M Typed[FieldOps[Type0]], K, L, L_ Typed[Set[Type0]], R Typed[RingOps[Type1]], F Typed[Fun[Set[Type0], ModuleOps[Type1, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type2, Type2]]) Fact {
+func (th galoisComparisonCochainMapThm) At[Type0, Type1, Type2 TypePhantom](M ext.Typed[FieldOps[Type0]], K, L, L_ ext.Typed[ext.Set[Type0]], R ext.Typed[RingOps[Type1]], F ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type2, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(M, K, L, L_, R, F, res)
 }
 
@@ -1630,7 +1631,7 @@ func (th galoisComparisonCochainMapThm) Read[S interface {
 	return galoisComparisonCochainMapReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th galoisComparisonCochainMapReading[Car0]) At[Type0, Type1, Type2 TypePhantom](K, L, L_ Typed[Set[Type0]], R Typed[RingOps[Type1]], F Typed[Fun[Set[Type0], ModuleOps[Type1, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type2, Type2]]) Fact {
+func (th galoisComparisonCochainMapReading[Car0]) At[Type0, Type1, Type2 TypePhantom](K, L, L_ ext.Typed[ext.Set[Type0]], R ext.Typed[RingOps[Type1]], F ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type2, Type2]]) Fact {
 	return th.fact.At(K, L, L_, R, F, res)
 }
 
@@ -1646,7 +1647,7 @@ func (th galoisComparisonIsomorphismThm) Inst(bindA, bindB, bindD TypeBinding) F
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th galoisComparisonIsomorphismThm) At[Type0, Type1, Type2 TypePhantom](M Typed[FieldOps[Type0]], K, L, L_ Typed[Set[Type0]], R Typed[RingOps[Type1]], F Typed[Fun[Set[Type0], ModuleOps[Type1, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type2, Type2]], n Typed[Nat]) Fact {
+func (th galoisComparisonIsomorphismThm) At[Type0, Type1, Type2 TypePhantom](M ext.Typed[FieldOps[Type0]], K, L, L_ ext.Typed[ext.Set[Type0]], R ext.Typed[RingOps[Type1]], F ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type2, Type2]], n ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(M, K, L, L_, R, F, res, n)
 }
 
@@ -1661,7 +1662,7 @@ func (th galoisComparisonIsomorphismThm) Read[S interface {
 	return galoisComparisonIsomorphismReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th galoisComparisonIsomorphismReading[Car0]) At[Type0, Type1, Type2 TypePhantom](K, L, L_ Typed[Set[Type0]], R Typed[RingOps[Type1]], F Typed[Fun[Set[Type0], ModuleOps[Type1, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type2, Type2]], n Typed[Nat]) Fact {
+func (th galoisComparisonIsomorphismReading[Car0]) At[Type0, Type1, Type2 TypePhantom](K, L, L_ ext.Typed[ext.Set[Type0]], R ext.Typed[RingOps[Type1]], F ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type2, Type2]], n ext.Typed[Nat]) Fact {
 	return th.fact.At(K, L, L_, R, F, res, n)
 }
 
@@ -1677,7 +1678,7 @@ func (th galoisComparisonLinearThm) Inst(bindA, bindB, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th galoisComparisonLinearThm) At[Type0, Type1, Type2 TypePhantom](M Typed[FieldOps[Type0]], K, L, L_ Typed[Set[Type0]], R Typed[RingOps[Type1]], F Typed[Fun[Set[Type0], ModuleOps[Type1, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type2, Type2]], n Typed[Nat]) Fact {
+func (th galoisComparisonLinearThm) At[Type0, Type1, Type2 TypePhantom](M ext.Typed[FieldOps[Type0]], K, L, L_ ext.Typed[ext.Set[Type0]], R ext.Typed[RingOps[Type1]], F ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type2, Type2]], n ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(M, K, L, L_, R, F, res, n)
 }
 
@@ -1692,7 +1693,7 @@ func (th galoisComparisonLinearThm) Read[S interface {
 	return galoisComparisonLinearReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th galoisComparisonLinearReading[Car0]) At[Type0, Type1, Type2 TypePhantom](K, L, L_ Typed[Set[Type0]], R Typed[RingOps[Type1]], F Typed[Fun[Set[Type0], ModuleOps[Type1, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type2, Type2]], n Typed[Nat]) Fact {
+func (th galoisComparisonLinearReading[Car0]) At[Type0, Type1, Type2 TypePhantom](K, L, L_ ext.Typed[ext.Set[Type0]], R ext.Typed[RingOps[Type1]], F ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type2, Type2]], n ext.Typed[Nat]) Fact {
 	return th.fact.At(K, L, L_, R, F, res, n)
 }
 
@@ -1708,7 +1709,7 @@ func (th galoisCoverAutomorphismArrowInjectiveThm) Inst[Type0 TypePhantom]() Fac
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th galoisCoverAutomorphismArrowInjectiveThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, L, L_ Typed[Set[Type0]], g, h Typed[Permutation[Type0]]) Fact {
+func (th galoisCoverAutomorphismArrowInjectiveThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, L, L_ ext.Typed[ext.Set[Type0]], g, h ext.Typed[Permutation[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, K, L, L_, g, h)
 }
 
@@ -1723,7 +1724,7 @@ func (th galoisCoverAutomorphismArrowInjectiveThm) Read[S interface {
 	return galoisCoverAutomorphismArrowInjectiveReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th galoisCoverAutomorphismArrowInjectiveReading[Car0]) At[Type0 TypePhantom](K, L, L_ Typed[Set[Type0]], g, h Typed[Permutation[Type0]]) Fact {
+func (th galoisCoverAutomorphismArrowInjectiveReading[Car0]) At[Type0 TypePhantom](K, L, L_ ext.Typed[ext.Set[Type0]], g, h ext.Typed[Permutation[Type0]]) Fact {
 	return th.fact.At(K, L, L_, g, h)
 }
 
@@ -1739,7 +1740,7 @@ func (th galoisCoverCompareLegsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th galoisCoverCompareLegsThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, L, L_ Typed[Set[Type0]], f, g Typed[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]) Fact {
+func (th galoisCoverCompareLegsThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, L, L_ ext.Typed[ext.Set[Type0]], f, g ext.Typed[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]) Fact {
 	return th.Inst[Type0]().At(M, K, L, L_, f, g)
 }
 
@@ -1754,7 +1755,7 @@ func (th galoisCoverCompareLegsThm) Read[S interface {
 	return galoisCoverCompareLegsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th galoisCoverCompareLegsReading[Car0]) At[Type0 TypePhantom](K, L, L_ Typed[Set[Type0]], f, g Typed[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]) Fact {
+func (th galoisCoverCompareLegsReading[Car0]) At[Type0 TypePhantom](K, L, L_ ext.Typed[ext.Set[Type0]], f, g ext.Typed[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]) Fact {
 	return th.fact.At(K, L, L_, f, g)
 }
 
@@ -1770,7 +1771,7 @@ func (th galoisCoverIdentityArrowThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th galoisCoverIdentityArrowThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, L, L_ Typed[Set[Type0]]) Fact {
+func (th galoisCoverIdentityArrowThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, L, L_ ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, K, L, L_)
 }
 
@@ -1786,7 +1787,7 @@ func (th galoisCoverOverlapDecompositionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th galoisCoverOverlapDecompositionThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, L, L_ Typed[Set[Type0]], n Typed[Nat]) Fact {
+func (th galoisCoverOverlapDecompositionThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, L, L_ ext.Typed[ext.Set[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, K, L, L_, n)
 }
 
@@ -1801,7 +1802,7 @@ func (th galoisCoverOverlapDecompositionThm) Read[S interface {
 	return galoisCoverOverlapDecompositionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th galoisCoverOverlapDecompositionReading[Car0]) At[Type0 TypePhantom](K, L, L_ Typed[Set[Type0]], n Typed[Nat]) Fact {
+func (th galoisCoverOverlapDecompositionReading[Car0]) At[Type0 TypePhantom](K, L, L_ ext.Typed[ext.Set[Type0]], n ext.Typed[Nat]) Fact {
 	return th.fact.At(K, L, L_, n)
 }
 
@@ -1817,7 +1818,7 @@ func (th galoisCoverProductArrowThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th galoisCoverProductArrowThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, L, L_ Typed[Set[Type0]], g, h Typed[Permutation[Type0]]) Fact {
+func (th galoisCoverProductArrowThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, L, L_ ext.Typed[ext.Set[Type0]], g, h ext.Typed[Permutation[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, K, L, L_, g, h)
 }
 
@@ -1832,7 +1833,7 @@ func (th galoisCoverProductArrowThm) Read[S interface {
 	return galoisCoverProductArrowReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th galoisCoverProductArrowReading[Car0]) At[Type0 TypePhantom](K, L, L_ Typed[Set[Type0]], g, h Typed[Permutation[Type0]]) Fact {
+func (th galoisCoverProductArrowReading[Car0]) At[Type0 TypePhantom](K, L, L_ ext.Typed[ext.Set[Type0]], g, h ext.Typed[Permutation[Type0]]) Fact {
 	return th.fact.At(K, L, L_, g, h)
 }
 
@@ -1848,7 +1849,7 @@ func (th galoisInclusionAutomorphismThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th galoisInclusionAutomorphismThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, L, L_ Typed[Set[Type0]], g Typed[Permutation[Type0]]) Fact {
+func (th galoisInclusionAutomorphismThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, L, L_ ext.Typed[ext.Set[Type0]], g ext.Typed[Permutation[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, K, L, L_, g)
 }
 
@@ -1863,7 +1864,7 @@ func (th galoisInclusionAutomorphismThm) Read[S interface {
 	return galoisInclusionAutomorphismReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th galoisInclusionAutomorphismReading[Car0]) At[Type0 TypePhantom](K, L, L_ Typed[Set[Type0]], g Typed[Permutation[Type0]]) Fact {
+func (th galoisInclusionAutomorphismReading[Car0]) At[Type0 TypePhantom](K, L, L_ ext.Typed[ext.Set[Type0]], g ext.Typed[Permutation[Type0]]) Fact {
 	return th.fact.At(K, L, L_, g)
 }
 
@@ -1879,7 +1880,7 @@ func (th galoisInclusionCompositeMapThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th galoisInclusionCompositeMapThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, L, L_ Typed[Set[Type0]], f Typed[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]) Fact {
+func (th galoisInclusionCompositeMapThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, L, L_ ext.Typed[ext.Set[Type0]], f ext.Typed[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]) Fact {
 	return th.Inst[Type0]().At(M, K, L, L_, f)
 }
 
@@ -1895,7 +1896,7 @@ func (th galoisOverlapComponentEntriesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th galoisOverlapComponentEntriesThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], L, L_ Typed[Set[Type0]], n Typed[Nat], u Typed[Fun[Nat, Permutation[Type0]]]) Fact {
+func (th galoisOverlapComponentEntriesThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], L, L_ ext.Typed[ext.Set[Type0]], n ext.Typed[Nat], u ext.Typed[ext.Fun[Nat, Permutation[Type0]]]) Fact {
 	return th.Inst[Type0]().At(M, L, L_, n, u)
 }
 
@@ -1911,7 +1912,7 @@ func (th galoisOverlapComponentInjectiveThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th galoisOverlapComponentInjectiveThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, L, L_ Typed[Set[Type0]], n Typed[Nat]) Fact {
+func (th galoisOverlapComponentInjectiveThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, L, L_ ext.Typed[ext.Set[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, K, L, L_, n)
 }
 
@@ -1926,7 +1927,7 @@ func (th galoisOverlapComponentInjectiveThm) Read[S interface {
 	return galoisOverlapComponentInjectiveReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th galoisOverlapComponentInjectiveReading[Car0]) At[Type0 TypePhantom](K, L, L_ Typed[Set[Type0]], n Typed[Nat]) Fact {
+func (th galoisOverlapComponentInjectiveReading[Car0]) At[Type0 TypePhantom](K, L, L_ ext.Typed[ext.Set[Type0]], n ext.Typed[Nat]) Fact {
 	return th.fact.At(K, L, L_, n)
 }
 
@@ -1942,7 +1943,7 @@ func (th galoisOverlapComponentSourceThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th galoisOverlapComponentSourceThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, L, L_ Typed[Set[Type0]], n Typed[Nat], u Typed[Fun[Nat, Permutation[Type0]]]) Fact {
+func (th galoisOverlapComponentSourceThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, L, L_ ext.Typed[ext.Set[Type0]], n ext.Typed[Nat], u ext.Typed[ext.Fun[Nat, Permutation[Type0]]]) Fact {
 	return th.Inst[Type0]().At(M, K, L, L_, n, u)
 }
 
@@ -1958,7 +1959,7 @@ func (th galoisOverlapComponentTupleThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th galoisOverlapComponentTupleThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, L, L_ Typed[Set[Type0]], n Typed[Nat], u Typed[Fun[Nat, Permutation[Type0]]]) Fact {
+func (th galoisOverlapComponentTupleThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, L, L_ ext.Typed[ext.Set[Type0]], n ext.Typed[Nat], u ext.Typed[ext.Fun[Nat, Permutation[Type0]]]) Fact {
 	return th.Inst[Type0]().At(M, K, L, L_, n, u)
 }
 
@@ -1973,7 +1974,7 @@ func (th galoisOverlapComponentTupleThm) Read[S interface {
 	return galoisOverlapComponentTupleReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th galoisOverlapComponentTupleReading[Car0]) At[Type0 TypePhantom](K, L, L_ Typed[Set[Type0]], n Typed[Nat], u Typed[Fun[Nat, Permutation[Type0]]]) Fact {
+func (th galoisOverlapComponentTupleReading[Car0]) At[Type0 TypePhantom](K, L, L_ ext.Typed[ext.Set[Type0]], n ext.Typed[Nat], u ext.Typed[ext.Fun[Nat, Permutation[Type0]]]) Fact {
 	return th.fact.At(K, L, L_, n, u)
 }
 
@@ -1989,7 +1990,7 @@ func (th galoisOverlapDeleteEntriesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th galoisOverlapDeleteEntriesThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], L, L_ Typed[Set[Type0]], n, d Typed[Nat], u Typed[Fun[Nat, Permutation[Type0]]]) Fact {
+func (th galoisOverlapDeleteEntriesThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], L, L_ ext.Typed[ext.Set[Type0]], n, d ext.Typed[Nat], u ext.Typed[ext.Fun[Nat, Permutation[Type0]]]) Fact {
 	return th.Inst[Type0]().At(M, L, L_, n, d, u)
 }
 
@@ -2005,7 +2006,7 @@ func (th galoisOverlapFactorExistsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th galoisOverlapFactorExistsThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, L, L_ Typed[Set[Type0]], n Typed[Nat], t Typed[Prod[Nat, Fun[Nat, Prod[MorphismTriple[Set[Type0], Fun[Type0, Type0]], MorphismTriple[Set[Type0], Fun[Type0, Type0]]]]]]) Fact {
+func (th galoisOverlapFactorExistsThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, L, L_ ext.Typed[ext.Set[Type0]], n ext.Typed[Nat], t ext.Typed[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]]]]) Fact {
 	return th.Inst[Type0]().At(M, K, L, L_, n, t)
 }
 
@@ -2020,7 +2021,7 @@ func (th galoisOverlapFactorExistsThm) Read[S interface {
 	return galoisOverlapFactorExistsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th galoisOverlapFactorExistsReading[Car0]) At[Type0 TypePhantom](K, L, L_ Typed[Set[Type0]], n Typed[Nat], t Typed[Prod[Nat, Fun[Nat, Prod[MorphismTriple[Set[Type0], Fun[Type0, Type0]], MorphismTriple[Set[Type0], Fun[Type0, Type0]]]]]]) Fact {
+func (th galoisOverlapFactorExistsReading[Car0]) At[Type0 TypePhantom](K, L, L_ ext.Typed[ext.Set[Type0]], n ext.Typed[Nat], t ext.Typed[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]]]]) Fact {
 	return th.fact.At(K, L, L_, n, t)
 }
 
@@ -2036,7 +2037,7 @@ func (th galoisOverlapFactorUniqueThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th galoisOverlapFactorUniqueThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, L, L_ Typed[Set[Type0]], n Typed[Nat], t Typed[Prod[Nat, Fun[Nat, Prod[MorphismTriple[Set[Type0], Fun[Type0, Type0]], MorphismTriple[Set[Type0], Fun[Type0, Type0]]]]]], u, v Typed[Fun[Nat, Permutation[Type0]]], k, l Typed[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]) Fact {
+func (th galoisOverlapFactorUniqueThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, L, L_ ext.Typed[ext.Set[Type0]], n ext.Typed[Nat], t ext.Typed[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]]]], u, v ext.Typed[ext.Fun[Nat, Permutation[Type0]]], k, l ext.Typed[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]) Fact {
 	return th.Inst[Type0]().At(M, K, L, L_, n, t, u, v, k, l)
 }
 
@@ -2051,7 +2052,7 @@ func (th galoisOverlapFactorUniqueThm) Read[S interface {
 	return galoisOverlapFactorUniqueReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th galoisOverlapFactorUniqueReading[Car0]) At[Type0 TypePhantom](K, L, L_ Typed[Set[Type0]], n Typed[Nat], t Typed[Prod[Nat, Fun[Nat, Prod[MorphismTriple[Set[Type0], Fun[Type0, Type0]], MorphismTriple[Set[Type0], Fun[Type0, Type0]]]]]], u, v Typed[Fun[Nat, Permutation[Type0]]], k, l Typed[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]) Fact {
+func (th galoisOverlapFactorUniqueReading[Car0]) At[Type0 TypePhantom](K, L, L_ ext.Typed[ext.Set[Type0]], n ext.Typed[Nat], t ext.Typed[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]]]], u, v ext.Typed[ext.Fun[Nat, Permutation[Type0]]], k, l ext.Typed[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]) Fact {
 	return th.fact.At(K, L, L_, n, t, u, v, k, l)
 }
 
@@ -2067,7 +2068,7 @@ func (th galoisOverlapFirstFactorThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th galoisOverlapFirstFactorThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, L, L_ Typed[Set[Type0]], n Typed[Nat], t Typed[Prod[Nat, Fun[Nat, Prod[MorphismTriple[Set[Type0], Fun[Type0, Type0]], MorphismTriple[Set[Type0], Fun[Type0, Type0]]]]]], u Typed[Fun[Nat, Permutation[Type0]]], k Typed[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]) Fact {
+func (th galoisOverlapFirstFactorThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, L, L_ ext.Typed[ext.Set[Type0]], n ext.Typed[Nat], t ext.Typed[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]]]], u ext.Typed[ext.Fun[Nat, Permutation[Type0]]], k ext.Typed[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]) Fact {
 	return th.Inst[Type0]().At(M, K, L, L_, n, t, u, k)
 }
 
@@ -2082,7 +2083,7 @@ func (th galoisOverlapFirstFactorThm) Read[S interface {
 	return galoisOverlapFirstFactorReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th galoisOverlapFirstFactorReading[Car0]) At[Type0 TypePhantom](K, L, L_ Typed[Set[Type0]], n Typed[Nat], t Typed[Prod[Nat, Fun[Nat, Prod[MorphismTriple[Set[Type0], Fun[Type0, Type0]], MorphismTriple[Set[Type0], Fun[Type0, Type0]]]]]], u Typed[Fun[Nat, Permutation[Type0]]], k Typed[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]) Fact {
+func (th galoisOverlapFirstFactorReading[Car0]) At[Type0 TypePhantom](K, L, L_ ext.Typed[ext.Set[Type0]], n ext.Typed[Nat], t ext.Typed[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]]]], u ext.Typed[ext.Fun[Nat, Permutation[Type0]]], k ext.Typed[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]) Fact {
 	return th.fact.At(K, L, L_, n, t, u, k)
 }
 
@@ -2098,7 +2099,7 @@ func (th galoisOverlapHeadFaceThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th galoisOverlapHeadFaceThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, L, L_ Typed[Set[Type0]], n Typed[Nat], u Typed[Fun[Nat, Permutation[Type0]]]) Fact {
+func (th galoisOverlapHeadFaceThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, L, L_ ext.Typed[ext.Set[Type0]], n ext.Typed[Nat], u ext.Typed[ext.Fun[Nat, Permutation[Type0]]]) Fact {
 	return th.Inst[Type0]().At(M, K, L, L_, n, u)
 }
 
@@ -2113,7 +2114,7 @@ func (th galoisOverlapHeadFaceThm) Read[S interface {
 	return galoisOverlapHeadFaceReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th galoisOverlapHeadFaceReading[Car0]) At[Type0 TypePhantom](K, L, L_ Typed[Set[Type0]], n Typed[Nat], u Typed[Fun[Nat, Permutation[Type0]]]) Fact {
+func (th galoisOverlapHeadFaceReading[Car0]) At[Type0 TypePhantom](K, L, L_ ext.Typed[ext.Set[Type0]], n ext.Typed[Nat], u ext.Typed[ext.Fun[Nat, Permutation[Type0]]]) Fact {
 	return th.fact.At(K, L, L_, n, u)
 }
 
@@ -2129,7 +2130,7 @@ func (th galoisOverlapMultiplicationFaceThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th galoisOverlapMultiplicationFaceThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], L, L_ Typed[Set[Type0]], n, i Typed[Nat], u Typed[Fun[Nat, Permutation[Type0]]]) Fact {
+func (th galoisOverlapMultiplicationFaceThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], L, L_ ext.Typed[ext.Set[Type0]], n, i ext.Typed[Nat], u ext.Typed[ext.Fun[Nat, Permutation[Type0]]]) Fact {
 	return th.Inst[Type0]().At(M, L, L_, n, i, u)
 }
 
@@ -2144,7 +2145,7 @@ func (th galoisOverlapMultiplicationFaceThm) Read[S interface {
 	return galoisOverlapMultiplicationFaceReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th galoisOverlapMultiplicationFaceReading[Car0]) At[Type0 TypePhantom](L, L_ Typed[Set[Type0]], n, i Typed[Nat], u Typed[Fun[Nat, Permutation[Type0]]]) Fact {
+func (th galoisOverlapMultiplicationFaceReading[Car0]) At[Type0 TypePhantom](L, L_ ext.Typed[ext.Set[Type0]], n, i ext.Typed[Nat], u ext.Typed[ext.Fun[Nat, Permutation[Type0]]]) Fact {
 	return th.fact.At(L, L_, n, i, u)
 }
 
@@ -2160,7 +2161,7 @@ func (th galoisOverlapSingletonLegsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th galoisOverlapSingletonLegsThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, L, L_ Typed[Set[Type0]], n Typed[Nat], t Typed[Prod[Nat, Fun[Nat, Prod[MorphismTriple[Set[Type0], Fun[Type0, Type0]], MorphismTriple[Set[Type0], Fun[Type0, Type0]]]]]], j Typed[Nat]) Fact {
+func (th galoisOverlapSingletonLegsThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, L, L_ ext.Typed[ext.Set[Type0]], n ext.Typed[Nat], t ext.Typed[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]]]], j ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, K, L, L_, n, t, j)
 }
 
@@ -2172,7 +2173,7 @@ func (th galoisOverlapSingletonLegsThm) Read(instance any) galoisOverlapSingleto
 	return galoisOverlapSingletonLegsReading{fact: Read(th.entry, instance)}
 }
 
-func (th galoisOverlapSingletonLegsReading) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, L, L_ Typed[Set[Type0]], t Typed[Prod[Nat, Fun[Nat, Prod[MorphismTriple[Set[Type0], Fun[Type0, Type0]], MorphismTriple[Set[Type0], Fun[Type0, Type0]]]]]]) Fact {
+func (th galoisOverlapSingletonLegsReading) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, L, L_ ext.Typed[ext.Set[Type0]], t ext.Typed[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]]]]) Fact {
 	return th.fact.At(M, K, L, L_, t)
 }
 
@@ -2188,7 +2189,7 @@ func (th galoisSingletonCompatibilityThm) Inst(bindA, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindD)
 }
 
-func (th galoisSingletonCompatibilityThm) At[Type0, Type1 TypePhantom](M Typed[FieldOps[Type0]], K, L, L_ Typed[Set[Type0]], F Typed[Fun2[Set[Type0], Type1, Bool]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type1, Type1]], x Typed[Type1]) Fact {
+func (th galoisSingletonCompatibilityThm) At[Type0, Type1 TypePhantom](M ext.Typed[FieldOps[Type0]], K, L, L_ ext.Typed[ext.Set[Type0]], F ext.Typed[ext.Fun2[ext.Set[Type0], Type1, Bool]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type1, Type1]], x ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindD[Type1]()).At(M, K, L, L_, F, res, x)
 }
 
@@ -2203,6 +2204,6 @@ func (th galoisSingletonCompatibilityThm) Read[S interface {
 	return galoisSingletonCompatibilityReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th galoisSingletonCompatibilityReading[Car0]) At[Type0, Type1 TypePhantom](K, L, L_ Typed[Set[Type0]], F Typed[Fun2[Set[Type0], Type1, Bool]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type1, Type1]], x Typed[Type1]) Fact {
+func (th galoisSingletonCompatibilityReading[Car0]) At[Type0, Type1 TypePhantom](K, L, L_ ext.Typed[ext.Set[Type0]], F ext.Typed[ext.Fun2[ext.Set[Type0], Type1, Bool]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type1, Type1]], x ext.Typed[Type1]) Fact {
 	return th.fact.At(K, L, L_, F, res, x)
 }

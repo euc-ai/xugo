@@ -1,8 +1,12 @@
 # idele_class — ideles and their classes
 
-Read finitely many local conditions from the open kernel. Minimize the congruence depth at each finite place, keeping the real signature conditions. Compare the resulting primitive Euler values with those for a larger modulus.
+The idèles of a number field form an abelian group under coordinatewise multiplication (`IdeleGroupAbelian`), and a nonzero element of the field placed on the diagonal is an idèle (`IdeleDiagonalIn`). Coordinates are zero outside their sets of places, so two idèles that agree at every finite prime and every embedding are equal. [Idèle group](idele_group.go)
 
-Follow the [proof route for H04](../../../../../erh_card_graph.md#h04) for prerequisites and sources.
+The idèle norm multiplies the local norms above each finite prime and the components above each archimedean embedding. Every finite prime where the norm has a nonunit component is the contraction of a prime where the original idèle has a nonunit component, so the norm of an idèle is an idèle. The local decomposition and the embedding formula identify the norm of a diagonal idèle.
+
+In a tower the chosen maps of completions compose. Grouping the factors by their intermediate places then gives the composite norm. Every nonzero element of the base field satisfies the multiplicative product formula. [Idèle norm](idele_norm.go). The facts about one completion, about lifts and local norms in a tower, and about products in ℂ that these proofs use are gathered in [preliminaries.go](preliminaries.go).
+
+A finite Hecke character is trivial on a level subgroup given by a finitely supported modulus and the real sign conditions. At each finite prime the conductor takes the least local depth on which the character is trivial. Replacing the finitely many exceptional local components by one preserves the character value and puts the idèle in the given level. This puts the conductor level and its product with the principal idèles in the kernel, so the character descends to the ray quotient at its conductor; of `RayClass` the proof uses only that the ray is a subgroup. [Finite Hecke proof](finite_hecke.go)
 
 ## Definitions
 
@@ -29,6 +33,8 @@ Follow the [proof route for H04](../../../../../erh_card_graph.md#h04) for prere
 
 | Member | Statement |
 |---|---|
-| `IdeleNormQuotient` | [H02](../../../../../erh_card_graph.md#h02) The idèle norm is a group homomorphism, sends diagonal elements to diagonal norms and composes in towers. Principal idèles have modulus one. — card |
-| `RayClass` | [H03](../../../../../erh_card_graph.md#h03) The idèle quotient for a ray modulus with real sign conditions is finite and has ideal representatives. A subgroup containing the ray subgroup and almost all prime uniformizers is the whole group. — card |
-| `FiniteHecke` | [H04](../../../../../erh_card_graph.md#h04) A finite-order continuous Hecke character factors through a ray quotient. Its conductor has finite support and detects precisely the ramified finite places. — card |
+| `IdeleGroupAbelian` | The idèles of a number field form an abelian group under coordinatewise multiplication. |
+| `IdeleDiagonalIn` | A nonzero element of a number field, placed on the diagonal, is an idèle. |
+| `IdeleNormQuotient` | The idèle norm is a group homomorphism, sends diagonal elements to diagonal norms and composes in towers; every nonzero element of the base field satisfies the multiplicative product formula. |
+| `RayClass` | The idèle quotient for a ray modulus with real sign conditions is finite and has ideal representatives. A subgroup containing the ray subgroup and almost all prime uniformizers is the whole group. — card |
+| `FiniteHecke` | A character of the idèle group of finite level, trivial on the principal idèles, is ramified at only finitely many primes. Its conductor has finite support, is the least depth at each prime and vanishes exactly at the unramified primes; its ray subgroup lies in the kernel, and the character factors through the ray quotient. A finite-order Hecke character (`finite_hecke`) is one such. |

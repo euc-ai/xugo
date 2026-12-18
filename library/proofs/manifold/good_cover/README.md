@@ -23,7 +23,6 @@ For the exact statements, proof status and dependencies, run `xugo query family 
 | `ChordMinimizerEscapeBound` | theorem | A point with weighted distance no greater than q's lies within five times the chord distance from p to q, measured from p. |
 | `ChordMinimizerLocalized` | theorem | For endpoints near x, the weighted distance attains its global minimum inside any prescribed open neighbourhood of x. |
 | `ChordMinimumStationaryInChart` | theorem | At a minimizing point within a compatible chart, every coordinate derivative of the smooth weighted distance vanishes. |
-| `MatrixKernelDeterminantNonzero` | theorem | A square real matrix with trivial kernel has nonzero determinant. |
 | `SmoothStationaryBranch` | theorem | An invertible derivative in the stationary variables gives a smooth, locally unique branch of stationary points. |
 | `PackedGradientJacobianKernel` | theorem | The packed gradient Jacobian has trivial kernel when its Hessian block is positive definite. |
 | `PackedParameterTube` | theorem | An open set that contains the packed diagonal for a closed parameter interval also contains every packed pair from a common neighbourhood, uniformly over the interval. |

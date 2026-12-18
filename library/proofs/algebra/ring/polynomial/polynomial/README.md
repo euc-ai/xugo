@@ -96,6 +96,10 @@ record by field name; a statement with no ring spells the zero.
 | `PolynomialPowOver` | a power of a polynomial over `c` is over `c` |
 | `PolynomialMulAtZero` | the constant coefficient of a convolution product of sequences with every term in `c` is the product of their constant coefficients: `polynomial_mul(p, q, 0) = p(0) * q(0)` |
 | `ConvolutionRingMap` | a ring homomorphism carries the convolution of two sequences with every term in its source's carrier to the convolution of their images |
+| `SeriesPowIn` | every convolution power of a sequence with every term in `c` has every term in `c` |
+| `ConvolutionPowerRingMap` | a ring homomorphism carries every convolution power of a sequence with every term in its source's carrier to the same power of the image sequence |
+| `ConvolutionTwist` | twisting two sequences by the powers of a point x multiplies their convolution at m by xᵐ |
+| `ConvolutionPowerTwist` | twisting a sequence by the powers of a point x multiplies each of its convolution powers at m by xᵐ |
 | `PolynomialMulBasisVector` | multiplying a sequence with every term in `c` by `basis_vector(s)` shifts its terms up by `s`: `polynomial_mul(p, basis_vector(s), j) = COND(s ≤ j, p(j - s), R.zero)` |
 | `BinomialConvolution` | multiplying a sequence f with every term in `c` by the binomial `basis_vector(0) - c • basis_vector(d)` gives at n the term `f(n) - c * f(n - d)`, the subtracted term present from n = d on |
 | `BinomialOver` | for a scalar c in the carrier and d positive, the binomial `basis_vector(0) - c • basis_vector(d)` is a polynomial over the carrier with constant coefficient one |

@@ -379,7 +379,7 @@ graph: it asks for its data.
 
 - `/` (`index.html`) is the family graph (`query graph families`), the
   drawing alone until a family is clicked. A family clicked is locked
-  and read in the sidebar: its gloss, what its README opens with, the
+  and the sidebar comes out on it: its gloss, what its README opens with, the
   families nearest it either way, and its definitions, theorems and
   cards by name, each a link. The page opens at a font size of 8 px,
   whatever the screen. The address names the locked family by its page,
@@ -395,11 +395,11 @@ graph: it asks for its data.
   the site's directory. Every family has one, served and written, and
   every link the site writes to a family leads there.
 - `proof?m=<member>` (`proof.html`) is the member's graph (`query graph
-  proof`), the member named by its id, `<family>.<Name>`. The sidebar
-  gives the node read — its gloss, its statement cut a line per part,
-  its reading, a card's route, what it stands on and what stands on it,
-  each name a link to that member's page — and a node clicked twice
-  opens its page. A definition's page draws what it is built from and
+  proof`), the member named by its id, `<family>.<Name>`. The sidebar is
+  out as the page opens, on the member, and on a node once the node is
+  clicked: its gloss, its statement cut a line per part, its reading, a
+  card's route, what it stands on and what stands on it, each name a
+  link to that member's page. A node clicked twice opens its page. A definition's page draws what it is built from and
   who uses it, and its sidebar lists both. The page opens at a font size
   of 12 px. The address names the grain and a font size other than 12
   (`&grain=deep&size=14`), and a link carries both along; the grains are
@@ -410,16 +410,46 @@ graph: it asks for its data.
   opening written into it, for a reader that runs no script, a search
   engine's among them; a script that runs hides that sidebar and writes
   its own. Its base address is the site's directory. Served, every
-  member has one; a site written holds those of the members `--landmarks
-  DIR` names, the rows of DIR's `landmarks.json`, each titled with what
-  its row says it is, and every link the site writes to one of those
-  members, from a search, a sidebar or a node, leads to its page of its
-  own.
+  member has one; a site written holds those of the members the site's
+  directory names, the rows of its `landmarks.json`, each titled with
+  what its row says it is, and every link the site writes to one of
+  those members, from a search, a sidebar or a node, leads to its page
+  of its own. The site's directory is `--landmarks DIR`, and without the
+  flag the module's own `site/`, where there is one; a landmarks list or
+  a narrative the corpus refuses ends the command.
+- A member with a narrative has a page of its own whatever
+  `landmarks.json` lists, and that page shows the narrative where the
+  graph is: the proof's outline as a watershed, a stream a column with
+  its title and a paragraph on what it gives the proof at its head, and
+  under it questions and their answers; a card in the pane's bottom left
+  corner sends a reader's own tools to the file of the proof's data, for
+  the questions the narrative does not ask. The sidebar is the member's
+  page's, on the theorem or on the member clicked: a row of the figure,
+  or words of the text that name a member, on the watershed or not. The narratives are
+  the files under DIR's `narrative/`, the narrative of `<family>.<Name>`
+  at `<family>/<Name>.json`, and that directory is the list of the
+  members whose page is one. A narrative names its members by their
+  ids, and one that names a member the corpus does not have, draws an
+  edge to a member whose proof does not stand on the member the edge
+  runs from, or writes a formula the pages do not typeset, is refused as
+  the site is read.
+  `proof?m=<member>` still draws such a member's graph. A narrative is
+  written in English, and may give each question and its answer again
+  in Chinese; one that does has a second page,
+  `zh/member/<family>/<Name>`, with the questions in Chinese under the
+  same title and watershed, and the two pages link each other from the
+  top bar's right end.
+- The sidebar is a drawer. A node under the pointer says what it is and
+  what it states on a card beside it, and the sidebar
+  changes on a click alone: it comes out on a node as the node is
+  locked, and goes in as the node is let go. A click on the drawing's
+  blank clears the lock and the search and takes the sidebar in; on a
+  member's page, where the sidebar is in, it brings it out, on the
+  page's own member. Escape takes it in.
 - On either page the zoom in the drawing's bottom left corner sets the
   font size, a whole pixel from 6 to 24, and a click on the size it
-  shows takes it back to the size the page opened at; a click on the
-  drawing's blank, a drag aside, clears the lock and the search, as the
-  Clear focus button does; and the divider before the sidebar is dragged
+  shows takes it back to the size the page opened at; the Clear focus
+  button clears the lock and the search; and the divider before the sidebar is dragged
   to set its width, between a quarter and two fifths of the window,
   which every page then keeps.
 - `data/families.json` is the family graph's layout.
@@ -436,6 +466,20 @@ graph: it asks for its data.
   (their ends by their places among the nodes) — and nothing a family's
   file says. A file per family, not per unit, keeps the files of a site
   written to a few per family.
+  `data/narrative/<family>/<Name>.json` is a member's narrative as its
+  file writes it, its formulas typeset: the `watershed` — its `title`,
+  the key of its `root`, its `nodes` (key to member id) and its
+  `streams`, each a `title`, a `description` and its `edges` from a
+  premise to a member citing it, the root's stream first — and `qa`,
+  each a `question` and its `answer`, and where the narrative gives
+  them in Chinese a `zh` with the same two.
+  `data/narrative/<family>/<Name>.proof_data.json` is the narrated
+  proof's data (`library/proofdata`), computed from the corpus as the
+  file is asked for or written: every member of the proof's DAG with its
+  direct citations and what is read off them, what each member says, and
+  the definitions the statements are written with. It is what
+  `proof_data_gen` writes, a few megabytes a theorem, and no file of it is
+  in the tree.
 - The search field of either page finds, among the members of every
   kind, those whose name, family or statement holds every word typed,
   the nearest name first, and lists the first 40. It reads the families'
@@ -791,18 +835,16 @@ applies a structure with a phantom at carriers the `on` vocabulary names,
 parameter named after the bundle, `φ
 ring_homomorphism.RingHomomorphismFact[on.R, on.S]` for
 `∀φ:ring_homomorphism(A, B).`, `Fact` where its carriers have no letter.
-The body starts after the lifted strips; a premise or a reading at a
-bound antecedent is its parameter (`Law.Read(φ)`, `By(h, …)`), a Go
-expression over a bound binder's Skolem is the parameter, no `ctx.Var`
-registers one, and the claim of a Have or an Obtain is the statement
-string the block's claim door reads, each bound binder spelled under its
-own name (`"p < p + (q + 1)"`, the door's alias of `p₀`) and the
-member's abbreviations folded — whatever else the member holds the
-Skolem's name at, another section's variable of that name at another
-type among them: the door reads the binder's name as the Skolem its
-closure fixed, and under its minted name a witness an Obtain of the
-block opened and a variable a strip run as a plain step fixed, which
-the block's goal states. Only a claim over a variable the door reads
+The body starts after the lifted strips. When a lifted `Fact` could
+take a premise the session introduces later, the opening strips run in
+the body in their recorded order. A reading at a bound antecedent uses
+its parameter (`Law.Read(φ)`, `By(h, …)`). A Go expression for a bound
+Skolem uses the parameter directly. A Have or Obtain claim uses the
+binder's own name (`"p < p + (q + 1)"`, the door's alias of `p₀`)
+and folds the member's abbreviations. The claim door reads that name as
+the Skolem its closure fixed, even if another section uses the name
+at another type. It reads under their minted names the witnesses and
+variables that the block's own Obtain and strip steps introduced. Only a claim over a variable the door reads
 as another — a name a declaration of the member holds at another type
 where the claim stands — is `ctx.MakePropText(…, x.Core())`, the
 variable passed. An
@@ -1037,9 +1079,9 @@ antecedent, `∀xs. H₁ ∧ … ∧ Hₙ ⇒ C` — restated from the session's
 where the goal curried its premises or bound again after one
 (`∀x. H ⇒ ∀y. H′ ⇒ C` is emitted as `∀x y. H ∧ H′ ⇒ C`), a lemma
 section's statement as the target's — the boundary binds the
-standard form's telescope as the lifted strips bound the session's —
-but for a section whose proof opens with a strip the lift does not bind
-(above); a card the session deferred is restated the same way. A goal whose restating would
+standard form's telescope as the lifted strips bound the session's.
+An unlifted opening strip runs against the session's own statement.
+A deferred card is restated in standard form. A goal whose restating would
 capture a name — a binder after a premise that spells the name — fails the
 emit, naming both texts, and is restated in the session. The
 headline must carry the statement's own key; a claim must read back as the
@@ -1609,7 +1651,10 @@ written letters or at the tie's. A letter a free name the entry spells
 already types — a statement binder it is written over — stays that
 binder's. A tie naming a letter the entry does not write is refused.
 The output door folds an instance at other letters back to the entry,
-with the tie the text needs to read it again.
+with the tie the text needs to read it again. An entry whose body is
+one of its binders, `«inclusion» ≔ λx:C. x`, reads every term of its
+type as itself applied: the door folds it only where its λ stands
+unapplied, and never prints `«inclusion»(t)` for a `t` the text spells.
 
 One name, one meaning: a text that rebinds a name an entry spells
 (`∃t:A. … «R» …` where R is written over the statement's `t`) is
@@ -2329,15 +2374,29 @@ field.FieldFact[on.L]`, §"The structure doors").
 | `suc(n)` | `suc : num → num` | well-known reserved const |
 | `_0`, `bit0`, `bit1`, `suc` | numeric-encoding metas | reserved names — don't shadow with local vars |
 
-A bare variable against a numeral literal always reads variable →
-numeral in the equality rewriters (ext/prop `contextEq`): by raw size
-a literal is the larger side (`1` is bit1(_0), two symbols), and the
-bigger-side-on-LHS rule would read a resident `x = 1` as `1 → x`,
-rewriting the literal — and the `1` inside `2`'s tower — into a
-variable the arith closer cannot evaluate (`p = 1` beside `2 ≤ p`
-becomes `bit0(p) ≤ p`). Compound terms keep the size rule,
-towers included: the datatype door's tag reasoning rewrites `1` into
-`suc(0)` inside a larger tag on purpose.
+The equality rewriters (ext/prop `contextEq`), the simplifier's and a
+`By`'s shaping among them, read a resident equation from its larger
+side, by symbols, with two exceptions for a numeral literal. A bare
+variable against a numeral of ℕ reads variable → numeral: `1` is
+bit1(_0), two symbols, and the size rule would read a resident `x = 1`
+as `1 → x`, rewriting the `1` inside `2`'s tower too (`p = 1` beside
+`2 ≤ p` becomes `bit0(p) ≤ p`). And a literal against a term that names
+a variable and is not one reads toward the literal, a literal being a
+tower or `&n` — at ℝ and ℤ, and at a type a constant is declared the
+coercion into (`complex_of_real(&1)`, ℂ's `&1`; `ext.IsLiteral`): ℂ's
+`&1` is four symbols and `f(s, 0)` three, and the size rule would read
+`f(s, 0) = &1` as `&1 → f(s, 0)`, `f(s + &1, 0)` becoming `f(s + f(s,
+0), 0)`, a term the arith closer cannot evaluate. So a premise that
+gives an application its value needs no `Simp` before the close to be
+read the right way round. That rule orients and no more: the simplifier
+still rewrites only where the target shrinks, so a small application
+stays as written beside its value, which the arith closer reads. A bare
+variable against `&n` keeps the size rule and reads `&n → x`: the
+variable stands for the value through the leaf, which a cite's match
+reads (`&0 < x` beside `x = &0` meets irreflexivity as `x < x`). Two
+ground sides keep the size rule, towers included: the datatype door's
+tag reasoning rewrites `1` into `suc(0)` inside a larger tag on purpose,
+and `suc(0)` or `exp(&0)` is a term with a value, not a literal.
 
 Precedence (low to high): `⇔ < ⇒ < ∨ < ∧ < relational (= < ≤ > ≥ ≠ ∈ ∉ ⊆ ⊊ ∣ ⟶) < ∪ ∖ < ∩ < + - < • < * / < ∘ < ¬ and prefix - < ^ < & < application`.
 
@@ -2398,8 +2457,10 @@ operand, or spell the embedding longhand (`real_of_num(n)`,
 `int_of_num(n)`). So a claim reads the same in the session and in the
 Go it is emitted as; a parameter TERM (`witness`, `a.Term`) is not
 refused, and takes the declared domain or, with none, ℝ. `emit-section`
-validates a rendered text under the same rule: one that would be
-refused at the chapter's door is rendered as a Go expression instead.
+validates a rendered text under the same rule. If a statement or claim
+needs an explicit real embedding to read back, the emitted text keeps
+`real_of_num(…)`. A proof payload that cannot be spelled faithfully as
+text uses the Go expression form.
 
 **A relation between numerals alone is typed by the domain, and the
 session says at which type.** `&2 ≠ &0`, `&1 + &1 = &2`, `&0 < &1`:
@@ -4762,10 +4823,10 @@ the equality hyp `(a = b)` at `hyp_index`, rewrites `a→b` (or `b→a` with
 every subterm position — relation-atom arguments (`≤`, `<`, …) and opaque
 function arguments (`dist(m,n)`, `dest_nadd(x,·)`) included — repeated to
 fixpoint. One subgoal; the equality hyp itself is kept as it stands, in
-either direction (`flip` rewrites with it and leaves it `a = b`). With no
-occurrence of the oriented left side outside the equality itself the step
-does not apply — it is not a way to turn the hypothesis round. Subsumes the
-manual `congr_arg`-per-layer / `subst`-per-target loop that bloated the
+either direction (`flip` rewrites with it and leaves it `a = b`). The step
+requires a change outside the equality itself. When cleanup restores a
+target to its original form, `rw` continues to the next target. This
+subsumes the manual `congr_arg`-per-layer / `subst`-per-target loop in the
 nadd-metric proofs.
 
 **The equation is read as written, and in the instance normal form where
@@ -5268,6 +5329,10 @@ unfolds the name, and leaves it out where the name should stay one
 atom. Recorded as the `denote` ministep in its `let` mode; emit renders
 `LetTerm("L", …)`, which a hand-written body spells `a.Let("L", …)`, or
 `a.LetAs[φ]("L", …)` where the body goes on to speak the name.
+
+When a lifted Go closure parameter takes the name of a variable used by
+the term, `emit-section` declares that variable under the fresh name
+its generated expression uses.
 
 Wire format: `{"tactic":{"type":"<name>","const":"...","lemma":{"key":"<entry>"}}}`
 for a registry entry, or `{"tactic":{"type":"lemma","lemma":{"text":"..."}}}`
@@ -5922,7 +5987,10 @@ resolve before it can decide the goal — the coefficient's membership in
 the carrier arriving as a conjunct of a guarded instance — does not
 cost the scaled row.
 An equation that defines a variable needs no coefficient: `a = b·c,
-d = c·e ⊢ a·e = b·d` closes with a and d read at their definitions. Two
+d = c·e ⊢ a·e = b·d` closes with a and d read at their definitions. Nor
+does one that gives an application no ring reads as a term of the ring:
+`h(r) = h(p) + h(q) ⊢ h(p)·u + h(q)·u = h(r)·u` closes with `h(r)` read
+at the sum (the paragraph on premises below, "An APPLICATION"). Two
 premises that bound one difference from both sides are such an equation
 without stating it (omega `paired_equation.go`): `t ≤ &0 ∧ &0 ≤ t ⊢ t·A
 = &0` and `x ≤ y ∧ y ≤ x ⊢ f(x) = f(y)` close over ℕ, ℤ and ℝ, in every
@@ -5932,8 +6000,9 @@ neighbour (`x ≤ y ∧ y < x + 1`), and where one of the two is the guard of
 a split's branch (`x ≤ &0 ⊢ |x|·w = −(x·w)`, on the arm `&0 ≤ x`). The
 pair must have a variable side, as a stated equation must. Three
 comparisons in a chain (`x ≤ y ∧ y ≤ z ∧ z ≤ x`) are no pair, and an
-equation with no variable side (`u·&2 = &0`) defines nothing: state the
-equation the step needs (an atom's argument is the exception, below). A
+equation with no variable side and no such application (`u·&2 = &0`)
+defines nothing: state the equation the step needs (an atom's argument
+is the exception, below). A
 premise pinned by name (a sparse `term_specialize`) takes no
 coefficient; `simp_with` and `auto_with` refuse the field, having no
 premise to scale.
@@ -6464,10 +6533,11 @@ abstraction's body counted with it), into the goal before the closer reads it, s
 is spelled one way meets the same atom spelled the other way as one unknown:
 `pi / &2 = &2 ⊢ real_cos(pi / &2) = real_cos(&2)` closes, as it always did
 in a `By` (the refuter's demodulation). What that pass does not do is
-expand — an equation whose smaller side is an atom with variables
-(`real_cos(x) = …`) is never applied in the growing direction, so a
-definition's instance that the goal needs multiplied out is still the
-author's `Rw`. An equation premise with a VARIABLE on one side, `v = e`,
+expand: it never applies an equation in the growing direction. An
+equation whose smaller side is an application no ring reads, and whose
+bigger side is a term of the ring (`h(x + y) = h(x) + h(y)`), is read
+the growing way by the rule of definitions instead (an APPLICATION,
+below). An equation premise with a VARIABLE on one side, `v = e`,
 is the other rule: it defines v, and a decision has two readings. The
 closer first decides the goal as the premises spell it, v one unknown —
 which is what a name is for: with `d` standing for a difference,
@@ -6488,7 +6558,27 @@ function-valued `a.Let` or of a session `let` — defines F, and the second
 reading takes `F(s)` as e at s and F standing alone as the λ, in the goal
 and in every premise together: `a = λi. x(i) − h ∧ &0 < h ⊢ a(i) < x(i)`
 closes with the Let's equation among the premises and no `Rw` before it.
-A set written by a builder is no λ and is not read this way. A goal neither reading
+A set written by a builder is no λ and is not read this way. An
+APPLICATION no ring reads is an unknown as a variable is, and a premise
+that gives it as a term of the ring defines it the same way: `h(r) =
+h(p) + h(q) ⊢ h(p) * u + h(q) * u = h(r) * u` closes with the equation
+among the premises, no coefficient on it and no `Rw` before it, at ℕ, ℤ,
+ℝ, ℂ and a ring or field fact's carrier, the equation written either way
+round. So a map's law at a point is read where the goal spells its
+right side multiplied out: two laws in one product (`h(p + q) * h(a +
+b)` as the four products), a law whose right side names another law's
+application (`h(a + b + c) = h(a + b) + h(c)` beside `h(a + b) = h(a) +
+h(b)`), and a comparison (`h(r) = h(p) + h(q) ∧ &0 ≤ h(p) * u ∧ &0 ≤
+h(q) * u ⊢ &0 ≤ h(r) * u`). The application is the side that is not
+bigger; one bigger than what it equals is rewritten to it by the pass
+above. On a carrier set the application needs no membership of its own
+once it is read at a term whose atoms have theirs. What is defined is
+an application: an equation neither side of which is a variable or an
+application no ring reads (`-r = p + q`, `a * b = c`) defines nothing,
+and a goal that needs it times a cofactor takes the coefficient
+(`Scaled`). The reading is the decision's: the leaf is not rewritten at
+an application's definition, and its equation stays among the premises.
+A goal neither reading
 decides stays as the author wrote it, and so does a premise, which the
 second reading can only find contradictory. In a `by {arith:true}` close
 with nothing else left to fire, the leaf is read whole at the definitions
@@ -7793,7 +7883,9 @@ and the recorder ask it there too: their store also holds the plans of
 other spellings of the leaf, a plan's key being the leaf before any
 shaping, and is no record of how this `by` closes. Rung 2 runs the
 conditioned attempt. A plan the store holds for the leaf is applied as
-recorded. With none, S4 grounds, and the rung is run on the WHOLE leaf:
+recorded; one that no longer applies to the leaf is passed over by a
+live run ("A plan that no longer applies", below). With none, S4
+grounds, and the rung is run on the WHOLE leaf:
 every premise reaches the closer as the author named it, its instances
 beside it. Where that fails and a match pinned a premise in full, the
 rung is run once more, live only, on the PRUNED leaf: the search has
@@ -7853,6 +7945,28 @@ grounding heuristics — which premises a plan replaces included —
 reaches future recordings only. No conditioning action is rendered into a proof
 file: the emitted `By(…)` is the bare spelling, and the text stays
 the author's mathematics.
+
+**A plan that no longer applies.** A plan records the key of the leaf
+its steps left, and a stored plan is held to it. One that names a
+premise the leaf does not hold, a witness that no longer fits its
+binder, or whose steps land on another leaf, is the recording of
+another leaf under this one's key, or of a stage that conditioned
+otherwise. A strict replay stops there: the recording no longer
+reproduces, and the member is recorded again. A live run — a session,
+the recorder — asks all three before the leaf is stepped and passes
+over the plan, the leaf as it stood and no read of the plan's steps in
+the proof's record: S4 grounds afresh, the close's plan takes the stored
+one's place, and the recorder lists it `re-recorded`. A `by` that then
+fails names the plan it passed over in its `conditioning applied
+first` list. One such case is the engine's own. A plan's key is taken
+on the leaf's β-normal form and the names its terms are stored under on
+the leaf as spelled, so a leaf that spells a redex and the same leaf
+reduced share the key and may take different names: the plan of one,
+read back on the other, grounds at another variable and lands
+elsewhere, and where both spellings stand in one family each
+recording leaves the other's replay to stop at its plan
+(`TestGroundStage_APlanIsStoredUnderTheNamesOfTheLeafAsSpelled` pins
+it).
 
 **What stays the author's.** S4 generates candidates and is not
 complete: a witness no term of the leaf spells is an `At(…)`. The
@@ -8486,14 +8600,19 @@ leaving the family — a member moved to another chapter — breaks no file
 it leaves. A chapter whose bodies alone name such a type from the start
 names the phantom by its owner (`complex_field.Complex`): the generator
 runs on a package that compiles. The generated file itself
-reads the proof surface through the same aliases (`Fact`,
-`Typed[Real]`), by a dot import of `library/authoring` where it names
-one. A name outside that surface, such as `proof.InstSole` or
-`on.Carrier`, keeps its qualifier, and so does a name a method's own
-parameter shadows. The integer polynomial `(num → num) → int` is
-written as `library/authoring`'s `IntegerPolynomial` wherever it
-stands, as a proof file writes it: `Typed[IntegerPolynomial]`,
-`Typed[Formula[IntegerPolynomial]]`, and `Typed[Fun[Nat,
+reads the proof surface through the same aliases (`Fact`, `Real`), by a
+dot import of `library/authoring` where it names one. A type the surface
+aliases generically keeps its own name (`ext.Typed[Real]`,
+`ext.Fun[Nat, Bool]`): the Go compiler's memory roughly doubles for each
+level one generic alias is instantiated inside another, and a wrapper's
+parameter can nest a curried type twenty levels deep. The two spellings
+are one Go type, so a proof file passes `Typed[Real]` values to these
+parameters as before. A name outside that surface, such as
+`proof.InstSole` or `on.Carrier`, keeps its qualifier, and so does a
+name a method's own parameter shadows. The integer polynomial
+`(num → num) → int` is written as `library/authoring`'s
+`IntegerPolynomial` wherever it stands: `ext.Typed[IntegerPolynomial]`,
+`ext.Typed[Formula[IntegerPolynomial]]`, and `ext.Typed[ext.Fun[Nat,
 IntegerPolynomial]]` for `num → (num → num) → int`. The file carries no
 statement: a wrapper's statement is its entry's, served by `xugo query
 member`.
@@ -9797,7 +9916,7 @@ categories below cover ~95 % of what a file calls.
 | `ctx.Dep(Entry)`                          | `ThmCert`        | the claiming dep verb: LibraryThm lookup + claim, idempotent, the entry in its RAW stated form — what `LeanRw`, a `Simp` rule and the marked raw-form cite take. The harness serves every entry your member's record names; you do not build deps yourself |
 | `ctx.ClaimProvedThm(thm)`                  | —                | realize a harness-loaded dep so citations resolve |
 | `ctx.NormalizedThm(dep)`                   | `Thm`            | a dep's installable canonical CNF form. `Cite(entry)` computes this automatically — spell it only for cert-valued PARAMETERS (Calc kits' `Trans:`, algebra.Group fields) and handle content-matchers, never for leaf cites (the constitution's §"Citation forms") |
-| `ctx.AtTypes(dep, τ…)`                     | `*TypedThm`      | dep type-instantiated at `τ…` (type args positional over the type variables of the dep's install form, `proof.InstallForm` — its ∀-prefix in the normalizer's order — by first occurrence, which is neither the stated order nor that of the form `ctx.DepNormalized` serves: `∀g:A→B. ∀f:B→A. ∀y:B. g(f(y)) = y` takes B, then A; witnesses through it read in the dep's STATED order — a PARTIAL tuple too, wherever the stated binders stand in the install's leading ∀-block (the executor moves them to its front); positionally only where Normalize renamed a stated binder or put it below a guard or an ∃ — §`ByInduction`'s "The predicate is the head of the principle's conclusion, and the tuple is read as the terminal grounds it" is where that convention is stated and why it is load-bearing) — replaces LemmaPreserve+TypeInst text pairs. **In a typed-surface family prefer the letter-keyed spellings** — a wrapper's `At`/`Cite` (instance inferred from typed witnesses), sole-letter `Inst[τ]()`, or multi-letter `Inst(TypeBinder.BindA[τ](), …)` (named bindings, order-free) — same install tail, byte-identical form, no positional convention authored; `ctx.AtTypes` remains for partial tuples and multi-variable non-entry Thms, `ctx.AtSoleType(dep, τ)` for a sole-variable Thm or raw row (machine-named included). These methods and `ctx.AtTypeVars` also accept a proved local section node, retaining its stated binder names and deferred certificate |
+| `ctx.AtTypes(dep, τ…)`                     | `*TypedThm`      | dep type-instantiated at `τ…` (type args positional over the type variables of the dep's install form, `proof.InstallForm` — its ∀-prefix in the normalizer's order — by first occurrence, which is neither the stated order nor that of the form `ctx.DepNormalized` serves: `∀g:A→B. ∀f:B→A. ∀y:B. g(f(y)) = y` takes B, then A; witnesses through it read in the dep's STATED order — a PARTIAL tuple too, wherever the stated binders stand in the install's leading ∀-block (the executor moves them to its front); positionally only where Normalize renamed a stated binder or put it below a guard or an ∃ — §`ByInduction`'s "The predicate is the head of the principle's conclusion, and the tuple is read as the terminal grounds it" is where that convention is stated and why it is load-bearing) — replaces LemmaPreserve+TypeInst text pairs. **In a typed-surface family prefer the letter-keyed spellings** — a wrapper's `At`/`Cite` (instance inferred from typed witnesses), sole-letter `Inst[τ]()`, or multi-letter `Inst(TypeBinder.BindA[τ](), …)` (named bindings, order-free) — same install tail, byte-identical form, no positional convention authored; `ctx.AtTypes` remains for partial tuples and multi-variable non-entry Thms, `ctx.AtSoleType(dep, τ)` for a sole-variable Thm or raw row (machine-named included). These methods and `ctx.AtTypeVars` also accept a proved local section node, retaining its stated binder names and deferred certificate, and a registered entry — a bare `family.Add` var before its wrapper is generated, or the wrapper — read through `ctx.Dep` |
 | `ctx.InductStep(v, cases...)`              | `Step`           | induction on `v`; first Case is the base, second the step (step's IH is a hyp) |
 | `ctx.AssertStep(claim, cases...)`          | `Step`           | assert `claim`; first Case proves it, second uses it as hyp — emit's form; a landed proof file writes a Have (`TestLintNoRawTranscription`) |
 | `ctx.ByCaseStep(disj, cases...)`           | `Step`           | classical case split on `disj` / ¬`disj` |
@@ -9859,7 +9978,7 @@ allowlist (shrink-only).
 | `CiteKeep(dep, w1,…,wk)`                 | same, keeping the ∀-source resident. Witnesses required. |
 | `<Entry>.At(w…)`                         | **the typed cite** — in a family with `zz_typed_thms_gen.go`, every entry var is its own wrapper: `At` is the ground `Fact` — a premise; as a step the cite is the verb's, `Cite(<Entry>, w…)`, or `Cite(<Entry>.Inst[T](), w…)` at a chosen instance — witnesses in the STATEMENT's binder order (⇒-antecedents are not slots) as `Typed[φ]` values (closure params, `FixAs`/`TermAs` results — an untyped term enters via `ext.As[φ]`). For a polymorphic dep the type instance is INFERRED from the witnesses and installed EXACT — the speculative-σ fork never runs, and no positional type-arg order is authored. Full witness tuple only; a partial cite stays on untyped `At`/`Cite`. **A statement binds each prefix binder once.** A tuple is mapped onto the install prefix by binder NAME; where the statement binds a prefix name a second time inside its body (an index re-bound in an obligation, a point re-bound under a quantifier), no slot is addressable by name and a partial tuple is read positionally against the clause prefix — correct where that prefix stands in the stated order, corrected by type where the reading is ill-typed, and silently wrong where the clause form reorders the prefix and two of its binders share a type. The gate `TestLintTwiceBoundPrefixBinderIsReadPositionally` refuses that statement; the remedy is to bind the inner occurrence under another name (α-neutral, the key unmoved), and a grounding that fails names the lane it read the tuple in. |
 | `<Entry>.At[DimN](u, v *Vec[Elem, DimN])`  | the typed cite of a VECTOR member: the statement's vector binders arrive as `*Vec` at one inferred dimension phantom, the dimension binder is written off them (`proof.SameDimension`) and is not a parameter; an `*Inhabited` parameter (the vector's membership among the antecedents) makes the result a `proof.PremiseGroup`. A `*Vec[Real, DimM]` where the phantom ties to another vector's `DimN` does not compile. A matrix binder arrives the same way as a `*Mat` at its two phantoms and a map binder as a `*VecFun[Elem, DimN, DimM]`, both dimension binders written off it. |
-| `<Entry>.Inst[τ]()` / `<Entry>.Inst(TypeBinder.BindA[τ](), …)` | the bare premise at an EXPLICIT type instance — no witnesses to infer from, so the types are spelled. A SOLE-letter statement takes one positional phantom (`Inst[Real]()` — one variable, nothing to pair). A multi-letter statement takes one NAMED binding per letter: `TypeBinder.BindA[Real]()` reads "bind the statement's A to Real"; argument order carries no meaning, and a wrong/missing/double letter panics listing the statement's own. No positional multi-letter type-argument surface exists. For a dep taken raw: `ctx.AtTypeVars(ctx.Dep(Entry), TypeBinder.BindA[τ](), …)`. Feeds `By`/premise lists exactly like `ctx.AtTypes` (same install tail, byte-identical). |
+| `<Entry>.Inst[τ]()` / `<Entry>.Inst(TypeBinder.BindA[τ](), …)` | the bare premise at an EXPLICIT type instance — no witnesses to infer from, so the types are spelled. A SOLE-letter statement takes one positional phantom (`Inst[Real]()` — one variable, nothing to pair). A multi-letter statement takes one NAMED binding per letter: `TypeBinder.BindA[Real]()` reads "bind the statement's A to Real"; argument order carries no meaning, and a wrong/missing/double letter panics listing the statement's own. No positional multi-letter type-argument surface exists. For a dep taken raw — a member promoted in this edit, whose wrapper is not generated yet — `ctx.AtTypeVars(Entry, TypeBinder.BindA[τ](), …)`, which reads the entry through `ctx.Dep`. Feeds `By`/premise lists exactly like `ctx.AtTypes` (same install tail, byte-identical). |
 | `<Law>.Read(instance)` / `proof.Read(law, instance)` | A structure law read at an instance of its structure: `∀comps. S(comps) ⇒ body` at `⊢ S(c…)` is `⊢ body[comps := c]`, keyless — one cite target for `By`, `Simp(Fwd(…))` and the typed `.At(w…)`. `retrieve` by goal returns a law read through a projection as a `corpus_readings` hit, with the chain and both spellings. **Entry below: `<Law>.Read(instance)` / `proof.Read(law, instance)`.** |
 | `UseLemma(thm)`                          | **MARKED legacy: the DESTRUCTIVE install.** Lemma+KnownThm fusion whose whole-context simplify may rewrite EXISTING hyps — reach for it only when the argument needs exactly that (the "closes at the cite via hyp-rewrite" idiom; Cite's preserving install never touches resident hyps). A surviving `UseLemma` is a deliberate signal, and carries a comment. |
 | `Cite(MakeFact(ctx.Dep(N)))`             | **MARKED raw-form escape**: cite a row's RAW surface form when eqSimplify must split a multi-clause conjunction's separate binders (nat_arith.Mul/Add class). Carries a comment. |

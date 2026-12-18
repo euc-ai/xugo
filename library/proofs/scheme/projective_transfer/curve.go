@@ -183,12 +183,12 @@ var CarriedSmoothCurve = carriedSmoothCurveThm{family.Add(registry.ProofEntry{
 				Derive(func(b *Argument) {
 					count := b.TermAs[Nat]("card(E)")
 					below := b.TermAs[Set[Nat]]("{j:num | j < card(E)}")
-					size := b.Have(
-						"the numbers below card(E) are card(E) many",
-						"finite({j:num | j < card(E)}) ∧ card({j:num | j < card(E)}) = card(E)",
-						By(num_segment.HasSizeBelowStrict.At(count), cardinality.HasSizeDef.At(below, count)))
 					P, enumeration := b.UnpackAs[Fun[Nat, polynomial]](
-						GroupPremises(finite, size, cardinality.CardEqBijection.At(below, E)),
+						GroupPremises(
+							finite,
+							num_segment.FiniteBelowStrict.At(count),
+							num_segment.CardBelowStrict.At(count),
+							cardinality.CardEqBijection.At(below, E)),
 						"P")
 					b.Take(count)
 					b.Take(P)

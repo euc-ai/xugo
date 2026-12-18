@@ -14,7 +14,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/scheme/algebraic_curve"
 	"github.com/euc-ai/xugo/library/proofs/scheme/curve_degree"
 	rp "github.com/euc-ai/xugo/library/proofs/scheme/regular_point"
-	card "github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	fs "github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	ns "github.com/euc-ai/xugo/library/proofs/sets/num_segment"
 	"github.com/euc-ai/xugo/library/registry"
@@ -285,7 +284,7 @@ var ChartPointSignatureFormula = chartPointSignatureFormulaThm{family.Add(regist
 				fin := y.Have(
 					"the selected pin set is finite",
 					"finite(J)",
-					By(subset, ns.HasSizeBelowStrict.At(n), card.HasSizeDef.At(S, n), fs.FiniteSubset.At(J, S)))
+					By(subset, ns.FiniteBelowStrict.At(n), fs.FiniteSubset.At(J, S)))
 				address := y.Have(
 					"the free address of each pin and its witness address fit their blocks",
 					"∀l:num. l ∈ J ⇒ l < n ∧ l < m",

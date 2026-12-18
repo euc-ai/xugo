@@ -44,10 +44,9 @@ var RayUnitDomain = rayUnitDomainThm{family.Add(registry.ProofEntry{
 			"(∃n:num. ∃u:(num → complex → complex). ∃B:set(num → real). " +
 			"    nf_unit_strip(K, n, u, ray_units(K, I), B))",
 	},
-		"H07 · §3 · Arith/Adele/Global. Take the kernel of the finite residue and "+
-			"signature maps and use the unit lattice. Account for the finite torsion "+
-			"multiplicity in unfolding the orbits. Separate radial and logarithmic "+
-			"coordinates before interchanging absolutely convergent sums and integrals."),
+		"Take the kernel of the finite residue and signature maps and use the unit lattice. "+
+			"Account for the finite torsion multiplicity in unfolding the orbits. Separate radial and "+
+			"logarithmic coordinates before interchanging absolutely convergent sums and integrals."),
 })}
 
 var RayCosetSum = rayCosetSumThm{family.Add(registry.ProofEntry{
@@ -104,10 +103,9 @@ var RayCosetSum = rayCosetSumThm{family.Add(registry.ProofEntry{
 			"                    -s), " +
 			"            v))",
 	},
-		"H05 · §3 · Arith/Thesis/LocalHaar. Take an integral representative J of the "+
-			"inverse class. Write JI = (x), with x in J, congruent to one modulo the modulus "+
-			"and positive at every real embedding. The Chinese remainder theorem gives one "+
-			"coset of the product ideal. Exclude zero and expand positivity by sign characters."),
+		"Take an integral representative J of the inverse class. Write JI = (x), with x in J, congruent "+
+			"to one modulo the modulus and positive at every real embedding. The Chinese remainder theorem "+
+			"gives one coset of the product ideal. Exclude zero and expand positivity by sign characters."),
 })}
 
 var FiniteEulerCorrection = finiteEulerCorrectionThm{family.Add(registry.ProofEntry{
@@ -157,9 +155,8 @@ var FiniteEulerCorrection = finiteEulerCorrectionThm{family.Add(registry.ProofEn
 			"                z) = " +
 			"            -complex_of_real(&m))",
 	},
-		"H48 · §3 · LFunction/EulerFactors. Use the real logarithm of N. On Re "+
-			"s ≥ δ > 0 each factor has modulus at least 1−N^(−δ). Check removal and "+
-			"restoration of the finite factors in both directions, including α = 0."),
+		"Use the real logarithm of N. On Re s ≥ δ > 0 each factor has modulus at least 1−N^(−δ). "+
+			"Check removal and restoration of the finite factors in both directions, including α = 0."),
 })}
 
 var RayThetaPoisson = rayThetaPoissonThm{family.Add(registry.ProofEntry{
@@ -186,20 +183,24 @@ var RayThetaPoisson = rayThetaPoissonThm{family.Add(registry.ProofEntry{
 			"    (∀r:real. " +
 			"        &1 ≤ r ⇒ " +
 			"        |poisson_period(n, M, λj:num. r * t(j), J, b, x) - " +
-			"        COND((λj:num. COND(j < n, -x(j), &0)) ∈ poisson_lattice(n, M) ∧ J = ∅, complex_of_real(&1), &0)| ≤ " +
+			"            COND((λj:num. COND(j < n, -x(j), &0)) ∈ poisson_lattice(n, M) ∧ J = ∅, " +
+			"                complex_of_real(&1), " +
+			"                &0)| ≤ " +
 			"        C * exp(-d * r ^ 2))) ∧ " +
 			"(∃C d:real. " +
 			"    &0 < d ∧ " +
 			"    (∀r:real. " +
 			"        &1 ≤ r ⇒ " +
 			"        |complex_of_real(|determinant(real_ring, n, M)| / r ^ n) * " +
-			"        poisson_period(n, M, λj:num. t(j) / r, J, b, x) - " +
-			"        COND((λj:num. COND(j < n, b(j), &0)) ∈ poisson_lattice(n, N) ∧ J = ∅, poisson_phase(n, x, b) / complex_of_real(real_product({i:num | i < n}, t)), &0)| ≤ " +
+			"            poisson_period(n, M, λj:num. t(j) / r, J, b, x) - " +
+			"            COND((λj:num. COND(j < n, b(j), &0)) ∈ poisson_lattice(n, N) ∧ J = ∅, " +
+			"                poisson_phase(n, x, b) / complex_of_real(real_product({i:num | i < n}, t)), " +
+			"                &0)| ≤ " +
 			"        C * exp(-d * r ^ 2)))",
 	},
-		"H06 · §3 · Arith/Thesis/Poisson. Multiply by a coordinate at each odd real place and "+
-			"use ordinary Gaussians elsewhere. Apply shifted Gaussian summation with the phase "+
-			"intact. The odd dual zero mode vanishes. For the even mode retain the covolume factor."),
+		"Multiply by a coordinate at each odd real place and use ordinary Gaussians "+
+			"elsewhere. Apply shifted Gaussian summation with the phase intact. The odd "+
+			"dual zero mode vanishes. For the even mode retain the covolume factor."),
 })}
 
 var HeckeEuler = heckeEulerThm{family.Add(registry.ProofEntry{
@@ -250,9 +251,9 @@ var HeckeEuler = heckeEulerThm{family.Add(registry.ProofEntry{
 			"    real_sums(λn:num. |hecke_coeff(K, χ, suc(n)) * complex_cpow(complex_of_real(&suc(n)), -s)|, " +
 			"        R))",
 	},
-		"H08 · §3 · Arith/Thesis/Unfold. Expand by unique ideal factorization and unfold the "+
-			"ray-unit orbits. Separate the two real parities and count complex places twice. Match the "+
-			"factors outside the modulus and restore the finite corrections to the primitive series."),
+		"Expand by unique ideal factorization and unfold the ray-unit orbits. Separate "+
+			"the two real parities and count complex places twice. Match the factors "+
+			"outside the modulus and restore the finite corrections to the primitive series."),
 })}
 
 var HeckeContinue = heckeContinueThm{family.Add(registry.ProofEntry{
@@ -279,10 +280,9 @@ var HeckeContinue = heckeContinueThm{family.Add(registry.ProofEntry{
 		Conclusion: "holomorphic_on({s:complex | &0 < re(s)}, hecke_l(K, χ)) ∧ " +
 			"(∀s:complex. &1 < re(s) ⇒ dirichlet_sums(hecke_coeff(K, χ), s, hecke_l(K, χ, s)))",
 	},
-		"H09 · §3 · Arith/Thesis/Continuation. The even zero modes have equal residues "+
-			"at one across ray classes, so orthogonality cancels them. Odd terms lack this "+
-			"pole. Exponential decay absorbs one logarithmic derivative on compacts. Divide "+
-			"out the gamma factors and restore the nonvanishing finite Euler corrections."),
+		"The even zero modes have equal residues at one across ray classes, so orthogonality cancels "+
+			"them. Odd terms lack this pole. Exponential decay absorbs one logarithmic derivative on "+
+			"compacts. Divide out the gamma factors and restore the nonvanishing finite Euler corrections."),
 })}
 
 var RealAtOne = realAtOneThm{family.Add(registry.ProofEntry{
@@ -307,9 +307,9 @@ var RealAtOne = realAtOneThm{family.Add(registry.ProofEntry{
 		},
 		Conclusion: "hecke_l(K, χ, &1) ≠ &0",
 	},
-		"H10 · §3 · Arith/Thesis/Positive. A zero would make ζ_K L(χ) regular along [1/2,∞). Its "+
-			"Euler expansion has nonnegative coefficients, and the square-ideal subseries diverges "+
-			"at 1/2. The abscissa lies in [1/2,1], contradicting Landau’s singularity theorem."),
+		"A zero would make ζ_K L(χ) regular along [1/2,∞). Its Euler expansion has "+
+			"nonnegative coefficients, and the square-ideal subseries diverges at 1/2. "+
+			"The abscissa lies in [1/2,1], contradicting Landau’s singularity theorem."),
 })}
 
 var BoundaryNonzero = boundaryNonzeroThm{family.Add(registry.ProofEntry{
@@ -334,9 +334,8 @@ var BoundaryNonzero = boundaryNonzeroThm{family.Add(registry.ProofEntry{
 		},
 		Conclusion: "hecke_l(K, χ, s) = &0 ⇔ s = &1 ∧ hecke_trivial(K, χ)",
 	},
-		"H11 · §3 · Arith/Thesis/Nonvanishing. Apply 3 + 4 cos θ + cos(2θ) ≥ 0 to the "+
-			"logarithms of the Euler products from the right. At height zero use "+
-			"nonvanishing at one for the exceptional nontrivial real character with χ² = 1."),
+		"Apply 3 + 4 cos θ + cos(2θ) ≥ 0 to the logarithms of the Euler products from the right. At "+
+			"height zero use nonvanishing at one for the exceptional nontrivial real character with χ² = 1."),
 })}
 
 var PrimeSeries = primeSeriesThm{family.Add(registry.ProofEntry{
@@ -373,7 +372,7 @@ var PrimeSeries = primeSeriesThm{family.Add(registry.ProofEntry{
 			"            complex_of_real(&1), " +
 			"            -complex_of_real(&complex_zero_order(hecke_l(K, χ), z))))",
 	},
-		"H18 · §3 · Primes/Hecke. Subtract higher powers, larger residue degrees and finitely "+
-			"many bad primes from −L′/L. The differences converge normally on compact subsets of Re "+
-			"s > 1/2. The later change from 1/p to (p−1)/p² also gives a holomorphic error there."),
+		"Subtract higher powers, larger residue degrees and finitely many bad primes "+
+			"from −L′/L. The differences converge normally on compact subsets of Re s > 1/2. "+
+			"The later change from 1/p to (p−1)/p² also gives a holomorphic error there."),
 })}

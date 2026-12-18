@@ -8,6 +8,7 @@ package quadratic_reciprocity
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -21,7 +22,7 @@ func (th eighthSignMulThm) DepName() string { return th.entry.Name }
 
 func (th eighthSignMulThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th eighthSignMulThm) At(m, n Typed[Nat]) Fact {
+func (th eighthSignMulThm) At(m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -33,7 +34,7 @@ func (th eighthSignMulThm) Read(instance any) eighthSignMulReading {
 	return eighthSignMulReading{fact: Read(th.entry, instance)}
 }
 
-func (th eighthSignMulReading) At(n Typed[Nat]) Fact {
+func (th eighthSignMulReading) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -45,7 +46,7 @@ func (th halfOddSignMulThm) DepName() string { return th.entry.Name }
 
 func (th halfOddSignMulThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th halfOddSignMulThm) At(m, n Typed[Nat]) Fact {
+func (th halfOddSignMulThm) At(m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -57,7 +58,7 @@ func (th halfOddSignMulThm) Read(instance any) halfOddSignMulReading {
 	return halfOddSignMulReading{fact: Read(th.entry, instance)}
 }
 
-func (th halfOddSignMulReading) At(n Typed[Nat]) Fact {
+func (th halfOddSignMulReading) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -69,7 +70,7 @@ func (th halfOddSignPowMulThm) DepName() string { return th.entry.Name }
 
 func (th halfOddSignPowMulThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th halfOddSignPowMulThm) At(m, n, k Typed[Nat]) Fact {
+func (th halfOddSignPowMulThm) At(m, n, k ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n, k)
 }
 
@@ -81,7 +82,7 @@ func (th halfOddSignPowMulThm) Read(instance any) halfOddSignPowMulReading {
 	return halfOddSignPowMulReading{fact: Read(th.entry, instance)}
 }
 
-func (th halfOddSignPowMulReading) At(n, k Typed[Nat]) Fact {
+func (th halfOddSignPowMulReading) At(n, k ext.Typed[Nat]) Fact {
 	return th.fact.At(n, k)
 }
 
@@ -93,7 +94,7 @@ func (th jacobiAtOneThm) DepName() string { return th.entry.Name }
 
 func (th jacobiAtOneThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th jacobiAtOneThm) At(a Typed[Int]) Fact {
+func (th jacobiAtOneThm) At(a ext.Typed[Int]) Fact {
 	return At(th.entry, a)
 }
 
@@ -105,7 +106,7 @@ func (th jacobiMinusOneThm) DepName() string { return th.entry.Name }
 
 func (th jacobiMinusOneThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th jacobiMinusOneThm) At(n Typed[Nat]) Fact {
+func (th jacobiMinusOneThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -125,7 +126,7 @@ func (th jacobiMulLeftThm) DepName() string { return th.entry.Name }
 
 func (th jacobiMulLeftThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th jacobiMulLeftThm) At(a, b Typed[Int], n Typed[Nat]) Fact {
+func (th jacobiMulLeftThm) At(a, b ext.Typed[Int], n ext.Typed[Nat]) Fact {
 	return At(th.entry, a, b, n)
 }
 
@@ -137,7 +138,7 @@ func (th jacobiMulLeftThm) Read(instance any) jacobiMulLeftReading {
 	return jacobiMulLeftReading{fact: Read(th.entry, instance)}
 }
 
-func (th jacobiMulLeftReading) At(a, b Typed[Int]) Fact {
+func (th jacobiMulLeftReading) At(a, b ext.Typed[Int]) Fact {
 	return th.fact.At(a, b)
 }
 
@@ -149,7 +150,7 @@ func (th jacobiMulRightThm) DepName() string { return th.entry.Name }
 
 func (th jacobiMulRightThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th jacobiMulRightThm) At(a Typed[Int], m, n Typed[Nat]) Fact {
+func (th jacobiMulRightThm) At(a ext.Typed[Int], m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, a, m, n)
 }
 
@@ -161,7 +162,7 @@ func (th jacobiOneThm) DepName() string { return th.entry.Name }
 
 func (th jacobiOneThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th jacobiOneThm) At(n Typed[Nat]) Fact {
+func (th jacobiOneThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -173,7 +174,7 @@ func (th jacobiOverPrimesThm) DepName() string { return th.entry.Name }
 
 func (th jacobiOverPrimesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th jacobiOverPrimesThm) At(a Typed[Int], n Typed[Nat], s Typed[Set[Nat]]) Fact {
+func (th jacobiOverPrimesThm) At(a ext.Typed[Int], n ext.Typed[Nat], s ext.Typed[ext.Set[Nat]]) Fact {
 	return At(th.entry, a, n, s)
 }
 
@@ -185,7 +186,7 @@ func (th jacobiPrimeThm) DepName() string { return th.entry.Name }
 
 func (th jacobiPrimeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th jacobiPrimeThm) At(a Typed[Int], p Typed[Nat]) Fact {
+func (th jacobiPrimeThm) At(a ext.Typed[Int], p ext.Typed[Nat]) Fact {
 	return At(th.entry, a, p)
 }
 
@@ -197,7 +198,7 @@ func (th jacobiPrimeThm) Read(instance any) jacobiPrimeReading {
 	return jacobiPrimeReading{fact: Read(th.entry, instance)}
 }
 
-func (th jacobiPrimeReading) At(a Typed[Int]) Fact {
+func (th jacobiPrimeReading) At(a ext.Typed[Int]) Fact {
 	return th.fact.At(a)
 }
 
@@ -209,7 +210,7 @@ func (th jacobiReciprocityThm) DepName() string { return th.entry.Name }
 
 func (th jacobiReciprocityThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th jacobiReciprocityThm) At(m, n Typed[Nat]) Fact {
+func (th jacobiReciprocityThm) At(m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -221,7 +222,7 @@ func (th jacobiReciprocityThm) Read(instance any) jacobiReciprocityReading {
 	return jacobiReciprocityReading{fact: Read(th.entry, instance)}
 }
 
-func (th jacobiReciprocityReading) At(n Typed[Nat]) Fact {
+func (th jacobiReciprocityReading) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -233,7 +234,7 @@ func (th jacobiReciprocityPrimeThm) DepName() string { return th.entry.Name }
 
 func (th jacobiReciprocityPrimeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th jacobiReciprocityPrimeThm) At(p, m Typed[Nat]) Fact {
+func (th jacobiReciprocityPrimeThm) At(p, m ext.Typed[Nat]) Fact {
 	return At(th.entry, p, m)
 }
 
@@ -245,7 +246,7 @@ func (th jacobiReciprocityPrimeThm) Read(instance any) jacobiReciprocityPrimeRea
 	return jacobiReciprocityPrimeReading{fact: Read(th.entry, instance)}
 }
 
-func (th jacobiReciprocityPrimeReading) At(m Typed[Nat]) Fact {
+func (th jacobiReciprocityPrimeReading) At(m ext.Typed[Nat]) Fact {
 	return th.fact.At(m)
 }
 
@@ -261,7 +262,7 @@ func (th jacobiSymbolDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th jacobiSymbolDefThm) At(a Typed[Int], n Typed[Nat]) Fact {
+func (th jacobiSymbolDefThm) At(a ext.Typed[Int], n ext.Typed[Nat]) Fact {
 	return At(th.entry, a, n)
 }
 
@@ -273,7 +274,7 @@ func (th jacobiTwoThm) DepName() string { return th.entry.Name }
 
 func (th jacobiTwoThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th jacobiTwoThm) At(n Typed[Nat]) Fact {
+func (th jacobiTwoThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -293,7 +294,7 @@ func (th primeNotDividesPStarThm) DepName() string { return th.entry.Name }
 
 func (th primeNotDividesPStarThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th primeNotDividesPStarThm) At(p, q Typed[Nat]) Fact {
+func (th primeNotDividesPStarThm) At(p, q ext.Typed[Nat]) Fact {
 	return At(th.entry, p, q)
 }
 
@@ -305,7 +306,7 @@ func (th primeNotDividesPStarThm) Read(instance any) primeNotDividesPStarReading
 	return primeNotDividesPStarReading{fact: Read(th.entry, instance)}
 }
 
-func (th primeNotDividesPStarReading) At(q Typed[Nat]) Fact {
+func (th primeNotDividesPStarReading) At(q ext.Typed[Nat]) Fact {
 	return th.fact.At(q)
 }
 
@@ -317,7 +318,7 @@ func (th quadraticCharacterOfPStarThm) DepName() string { return th.entry.Name }
 
 func (th quadraticCharacterOfPStarThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th quadraticCharacterOfPStarThm) At(p, q Typed[Nat]) Fact {
+func (th quadraticCharacterOfPStarThm) At(p, q ext.Typed[Nat]) Fact {
 	return At(th.entry, p, q)
 }
 
@@ -329,7 +330,7 @@ func (th quadraticCharacterOfPStarThm) Read(instance any) quadraticCharacterOfPS
 	return quadraticCharacterOfPStarReading{fact: Read(th.entry, instance)}
 }
 
-func (th quadraticCharacterOfPStarReading) At(q Typed[Nat]) Fact {
+func (th quadraticCharacterOfPStarReading) At(q ext.Typed[Nat]) Fact {
 	return th.fact.At(q)
 }
 
@@ -341,7 +342,7 @@ func (th quadraticReciprocityThm) DepName() string { return th.entry.Name }
 
 func (th quadraticReciprocityThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th quadraticReciprocityThm) At(p, q Typed[Nat]) Fact {
+func (th quadraticReciprocityThm) At(p, q ext.Typed[Nat]) Fact {
 	return At(th.entry, p, q)
 }
 
@@ -353,6 +354,6 @@ func (th quadraticReciprocityThm) Read(instance any) quadraticReciprocityReading
 	return quadraticReciprocityReading{fact: Read(th.entry, instance)}
 }
 
-func (th quadraticReciprocityReading) At(q Typed[Nat]) Fact {
+func (th quadraticReciprocityReading) At(q ext.Typed[Nat]) Fact {
 	return th.fact.At(q)
 }

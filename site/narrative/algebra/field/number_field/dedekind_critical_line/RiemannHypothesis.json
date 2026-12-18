@@ -1,0 +1,962 @@
+{
+ "watershed": {
+  "title": "The Riemann hypothesis",
+  "root": "RiemannHypothesis",
+  "direction": "premise_to_conclusion",
+  "outline": {
+   "steps": 90,
+   "landmarks": 18,
+   "streams": 8,
+   "add": [
+    "algebra/field/number_field/window_transform.WindowErrorBoundHolomorphy",
+    "algebra/field/number_field/double_window.WindowErrorFromComparison",
+    "vector/tensor/scalar_comparison.WindowCrossTermSum",
+    "algebra/field/number_field/two_slot_length.SlotPairColength",
+    "vector/tensor/scalar_comparison.ScalarBaselineDifference",
+    "vector/tensor/scalar_comparison.ScalarMarkerAccount",
+    "vector/tensor/momentum_profile.ProfileTheorem",
+    "vector/tensor/momentum_profile.QueryBoseLaw",
+    "vector/tensor/window_supply.ResidueSaturation",
+    "vector/tensor/window_sensor.LidRectangleFormula",
+    "vector/tensor/window_penalty.EmpiricalHeightBound",
+    "algebra/field/number_field/rational_double_window.RationalFillerPartitionSupply",
+    "algebra/field/number_field/rational_double_window.RationalShortRowSupply",
+    "vector/tensor/price_average.TensorPriceLaw",
+    "vector/tensor/power_query.PowerQueryProbe",
+    "vector/tensor/window_product_formula.WindowTestArchimedeanCost",
+    "vector/tensor/window_product_formula.WindowSensorGeometricLimit",
+    "vector/tensor/arithmetic_jet.WittColumnCapacity",
+    "vector/tensor/tensor_diagonal.NoCrossing"
+   ],
+   "drop": [
+    "algebra/field/algebraic_closure.AlgebraicClosureFieldOn",
+    "vector/tensor/window_product_formula.WindowTestValuesDef"
+   ]
+  },
+  "nodes": {
+   "AdelicComparison": "vector/tensor/tensor_adelic.AdelicComparison",
+   "AlgebraicTPUpper": "vector/tensor/tensor_blocked_spectrum.AlgebraicTPUpper",
+   "ArchOnly": "vector/tensor/tensor_arch_height.ArchOnly",
+   "ArchProfile": "vector/tensor/tensor_arch_height.ArchProfile",
+   "ArithmeticJetAlignment": "vector/tensor/arithmetic_jet.ArithmeticJetAlignment",
+   "ArithmeticJetFirstLayer": "vector/tensor/arithmetic_jet.ArithmeticJetFirstLayer",
+   "ArithmeticJetFloor": "vector/tensor/arithmetic_jet.ArithmeticJetFloor",
+   "ArithmeticJetFrobenius": "vector/tensor/arithmetic_jet.ArithmeticJetFrobenius",
+   "ArithmeticJetLayers": "vector/tensor/arithmetic_jet.ArithmeticJetLayers",
+   "ArithmeticJetModulus": "vector/tensor/two_slot_probe.ArithmeticJetModulus",
+   "ArithmeticJetPrecision": "vector/tensor/arithmetic_jet.ArithmeticJetPrecision",
+   "ArithmeticJetProbe": "vector/tensor/arithmetic_jet.ArithmeticJetProbe",
+   "ArithmeticJetProduct": "vector/tensor/arithmetic_jet.ArithmeticJetProduct",
+   "ArithmeticJetScalars": "vector/tensor/arithmetic_jet.ArithmeticJetScalars",
+   "ArithmeticJetTile": "vector/tensor/arithmetic_jet.ArithmeticJetTile",
+   "ArithmeticJetTileCost": "vector/tensor/arithmetic_jet.ArithmeticJetTileCost",
+   "BeaconDisplacement": "vector/tensor/tensor_cube.BeaconDisplacement",
+   "BoundaryComparison": "vector/tensor/chunk_boundary.BoundaryComparison",
+   "CapRelaySharedTight": "vector/tensor/tensor_envelope.CapRelaySharedTight",
+   "ChunkPriceBudget": "vector/tensor/chunk_boundary.ChunkPriceBudget",
+   "CommonProbeDigits": "vector/tensor/two_slot_probe.CommonProbeDigits",
+   "ConvolutionFieldSaturation": "vector/tensor/marked_system.ConvolutionFieldSaturation",
+   "CubeScaffold": "vector/tensor/tensor_cube.CubeScaffold",
+   "DedekindContinuation": "algebra/field/number_field/dedekind_zeta.DedekindContinuation",
+   "DyadicSmoothing": "vector/tensor/tensor_cube.DyadicSmoothing",
+   "DyadicTile": "vector/tensor/chunk_boundary.DyadicTile",
+   "EmpiricalHeightBound": "vector/tensor/window_penalty.EmpiricalHeightBound",
+   "ExtendModularPoint": "vector/tensor/tensor_blocked_spectrum.ExtendModularPoint",
+   "FiniteChunkMaps": "vector/tensor/chunk_boundary.FiniteChunkMaps",
+   "FinitePriceTest": "vector/tensor/tensor_cube.FinitePriceTest",
+   "HeightComparison": "vector/tensor/tensor_height.HeightComparison",
+   "HomogeneousAdelicComparison": "vector/tensor/tensor_adelic.HomogeneousAdelicComparison",
+   "HostZetaRegularization": "algebra/field/number_field/dedekind_zeta.HostZetaRegularization",
+   "IdealTheta": "algebra/field/number_field/dedekind_zeta.IdealTheta",
+   "IntegralCapRelay": "vector/tensor/tensor_envelope.IntegralCapRelay",
+   "IntegralTrace": "vector/tensor/tensor_arch_height.IntegralTrace",
+   "LevelCandidateCalibration": "vector/tensor/tree_calibration.LevelCandidateCalibration",
+   "LevelCandidateShortfall": "vector/tensor/tree_calibration.LevelCandidateShortfall",
+   "LevelSelection": "vector/tensor/tree_calibration.LevelSelection",
+   "LidRectangleFormula": "vector/tensor/window_sensor.LidRectangleFormula",
+   "LiftExpansion": "vector/tensor/tensor_arch_height.LiftExpansion",
+   "LiftedErrors": "vector/tensor/tensor_arch_height.LiftedErrors",
+   "LocalSelection": "vector/tensor/tensor_envelope.LocalSelection",
+   "MarkedLeavesSupply": "vector/tensor/marked_system.MarkedLeavesSupply",
+   "MinimalModularPlane": "vector/tensor/tensor_blocked_spectrum.MinimalModularPlane",
+   "ModFourPrimeAsymptotics": "algebra/field/number_field/rational_window.ModFourPrimeAsymptotics",
+   "ModularCubeLower": "vector/tensor/tensor_cube.ModularCubeLower",
+   "ModularMidpoints": "vector/tensor/tensor_blocked_spectrum.ModularMidpoints",
+   "NewmanTauberian": "complex/tauberian.NewmanTauberian",
+   "NoCrossing": "vector/tensor/tensor_diagonal.NoCrossing",
+   "NonTreePlane": "vector/tensor/tensor_modular_plane.NonTreePlane",
+   "OrdinaryCubeUpper": "vector/tensor/tensor_cube.OrdinaryCubeUpper",
+   "PacketLevelComparison": "vector/tensor/marked_system.PacketLevelComparison",
+   "PacketOutputCalibration": "vector/tensor/marked_system.PacketOutputCalibration",
+   "PacketStepComparison": "vector/tensor/marked_system.PacketStepComparison",
+   "PlacementJointConvexity": "vector/tensor/placement_convexity.PlacementJointConvexity",
+   "PowerQueryProbe": "vector/tensor/power_query.PowerQueryProbe",
+   "PriceDistanceCrossing": "vector/tensor/wire_geometry.PriceDistanceCrossing",
+   "ProfileTheorem": "vector/tensor/momentum_profile.ProfileTheorem",
+   "QueryBoseLaw": "vector/tensor/momentum_profile.QueryBoseLaw",
+   "RationalFillerPartitionSupply": "algebra/field/number_field/rational_double_window.RationalFillerPartitionSupply",
+   "RationalModularPlane": "vector/tensor/tensor_modular_plane.RationalModularPlane",
+   "RationalShortRowSupply": "algebra/field/number_field/rational_double_window.RationalShortRowSupply",
+   "RationalTwoErrors": "vector/tensor/tensor_rational_modular.RationalTwoErrors",
+   "RationalWindowErrorBound": "algebra/field/number_field/dedekind_critical_line.RationalWindowErrorBound",
+   "RawPacketSaturation": "vector/tensor/marked_system.RawPacketSaturation",
+   "ResidueSaturation": "vector/tensor/window_supply.ResidueSaturation",
+   "RiemannHypothesis": "algebra/field/number_field/dedekind_critical_line.RiemannHypothesis",
+   "ScalarBaselineDifference": "vector/tensor/scalar_comparison.ScalarBaselineDifference",
+   "ScalarCalibratedSystemExists": "algebra/field/number_field/dedekind_critical_line.ScalarCalibratedSystemExists",
+   "ScalarExtension": "vector/tensor/tensor_spectrum_geometry.ScalarExtension",
+   "ScalarLossLowerBound": "vector/tensor/scalar_comparison.ScalarLossLowerBound",
+   "ScalarMarkerAccount": "vector/tensor/scalar_comparison.ScalarMarkerAccount",
+   "ScalarMixedExchange": "vector/tensor/scalar_comparison.ScalarMixedExchange",
+   "ScalarOldMarkerLoss": "vector/tensor/scalar_comparison.ScalarOldMarkerLoss",
+   "ScalarPriorLoss": "vector/tensor/scalar_comparison.ScalarPriorLoss",
+   "ScalarSubstitutionInequality": "vector/tensor/scalar_comparison.ScalarSubstitutionInequality",
+   "ShortRowExtraPlaces": "vector/tensor/scalar_comparison.ShortRowExtraPlaces",
+   "ShortRowPlaceLoss": "vector/tensor/scalar_comparison.ShortRowPlaceLoss",
+   "ShortRowWindowSupply": "vector/tensor/scalar_comparison.ShortRowWindowSupply",
+   "ShortRowZeroScaleError": "vector/tensor/scalar_comparison.ShortRowZeroScaleError",
+   "SlotBandCapacity": "vector/tensor/two_slot_probe.SlotBandCapacity",
+   "SlotPairColength": "algebra/field/number_field/two_slot_length.SlotPairColength",
+   "SlotPairConditionalCost": "vector/tensor/two_slot_probe.SlotPairConditionalCost",
+   "SlotPrefixOverlap": "vector/tensor/two_slot_probe.SlotPrefixOverlap",
+   "SpectralComparison": "vector/tensor/tensor_spectrum_geometry.SpectralComparison",
+   "StencilPrices": "vector/tensor/tensor_cube.StencilPrices",
+   "TensorCommonShift": "vector/tensor/tree_calibration.TensorCommonShift",
+   "TensorDiscrepancy": "vector/tensor/tree_calibration.TensorDiscrepancy",
+   "TensorPrefixExtension": "vector/tensor/tree_calibration.TensorPrefixExtension",
+   "TensorPriceLaw": "vector/tensor/price_average.TensorPriceLaw",
+   "TensorRowRaise": "vector/tensor/tree_calibration.TensorRowRaise",
+   "TensorSweepCost": "vector/tensor/tree_calibration.TensorSweepCost",
+   "TensorUniformDepth": "vector/tensor/tree_calibration.TensorUniformDepth",
+   "TightSector": "vector/tensor/wire_geometry.TightSector",
+   "TileTail": "vector/tensor/tensor_arch_height.TileTail",
+   "TreeCalibration": "vector/tensor/tree_calibration.TreeCalibration",
+   "TreeConvolutionSaturation": "vector/tensor/marked_system.TreeConvolutionSaturation",
+   "UpgradeLocalPrice": "vector/tensor/tensor_envelope.UpgradeLocalPrice",
+   "WindowCommonProbe": "vector/tensor/two_slot_probe.WindowCommonProbe",
+   "WindowCrossTermSum": "vector/tensor/scalar_comparison.WindowCrossTermSum",
+   "WindowErrorBoundHolomorphy": "algebra/field/number_field/window_transform.WindowErrorBoundHolomorphy",
+   "WindowErrorFromComparison": "algebra/field/number_field/double_window.WindowErrorFromComparison",
+   "WindowErrorUniformBound": "algebra/field/number_field/dedekind_critical_line.WindowErrorUniformBound",
+   "WindowProductFormula": "vector/tensor/window_product_formula.WindowProductFormula",
+   "WindowScalarComparison": "algebra/field/number_field/dedekind_critical_line.WindowScalarComparison",
+   "WindowSensorGeometricLimit": "vector/tensor/window_product_formula.WindowSensorGeometricLimit",
+   "WindowTestArchimedeanCost": "vector/tensor/window_product_formula.WindowTestArchimedeanCost",
+   "WittColumnCapacity": "vector/tensor/arithmetic_jet.WittColumnCapacity",
+   "WittColumnLattice": "vector/tensor/arithmetic_jet.WittColumnLattice",
+   "WittColumnLiteral": "vector/tensor/arithmetic_jet.WittColumnLiteral",
+   "WittColumnPull": "vector/tensor/arithmetic_jet.WittColumnPull",
+   "WittFrameJetCapacity": "vector/tensor/arithmetic_jet.WittFrameJetCapacity",
+   "WittFrameJetTransfer": "vector/tensor/arithmetic_jet.WittFrameJetTransfer",
+   "ZetaFunctionalEquation": "algebra/field/number_field/dedekind_zeta.ZetaFunctionalEquation",
+   "ZetaRightHalfStrip": "algebra/field/number_field/dedekind_critical_line.ZetaRightHalfStrip",
+   "ZetaUnfold": "algebra/field/number_field/dedekind_zeta.ZetaUnfold",
+   "ZetaZeroReflection": "algebra/field/number_field/dedekind_critical_line.ZetaZeroReflection"
+  },
+  "streams": [
+   {
+    "title": "The Riemann hypothesis from two halves",
+    "description": "[The theorem](xugo:algebra/field/number_field/dedekind_critical_line.RiemannHypothesis): every zero of $\\zeta$ with $0<\\operatorname{Re}s<1$ has real part $1/2$. It joins two halves: [no zero has real part strictly between $1/2$ and $1$](xugo:algebra/field/number_field/dedekind_critical_line.ZetaRightHalfStrip), which every stream but the reflection serves, and [a zero $z$ reflects to $1-z$](xugo:algebra/field/number_field/dedekind_critical_line.ZetaZeroReflection), which rules out $0<\\operatorname{Re}s<1/2$ as well.",
+    "edges": []
+   },
+   {
+    "title": "The reflection half",
+    "edges": [
+     [
+      "DedekindContinuation",
+      "ZetaZeroReflection"
+     ],
+     [
+      "HostZetaRegularization",
+      "DedekindContinuation"
+     ],
+     [
+      "ZetaFunctionalEquation",
+      "HostZetaRegularization"
+     ],
+     [
+      "ZetaUnfold",
+      "ZetaFunctionalEquation"
+     ],
+     [
+      "IdealTheta",
+      "ZetaUnfold"
+     ],
+     [
+      "ZetaZeroReflection",
+      "RiemannHypothesis"
+     ]
+    ],
+    "description": "Viewing $\\zeta$ as the Dedekind zeta function of $\\mathbb{Q}$, [a zero $z$ in the strip reflects to $1-z$](xugo:algebra/field/number_field/dedekind_critical_line.ZetaZeroReflection). Its [meromorphic continuation and zero reflection](xugo:algebra/field/number_field/dedekind_zeta.DedekindContinuation) come from [the functional equation](xugo:algebra/field/number_field/dedekind_zeta.ZetaFunctionalEquation), built on [theta series of ideals](xugo:algebra/field/number_field/dedekind_zeta.IdealTheta)."
+   },
+   {
+    "title": "A bound on prime sums that forbids zeros",
+    "description": "Weigh prime powers $p^j$ near $e^x$ by $\\log p/\\sqrt{p^j}$ against a smooth kernel of width $b$. If that sum exceeds its main term by [at most one constant at every height](xugo:algebra/field/number_field/dedekind_critical_line.RationalWindowErrorBound), [the Laplace transform of the excess extends holomorphically to the right half-plane](xugo:algebra/field/number_field/window_transform.WindowErrorBoundHolomorphy), and [no zero lies in $1/2<\\operatorname{Re}s<1$](xugo:algebra/field/number_field/dedekind_critical_line.ZetaRightHalfStrip). The plan derives the constant from [a scalar inequality](xugo:algebra/field/number_field/dedekind_critical_line.WindowScalarComparison) combining [a prime-power cross-term sum](xugo:vector/tensor/scalar_comparison.WindowCrossTermSum), [a cost difference](xugo:vector/tensor/scalar_comparison.ScalarBaselineDifference) and [an archimedean bound](xugo:vector/tensor/scalar_comparison.ScalarMarkerAccount), specialized to $\\mathbb{Q}$ inside $\\mathbb{Q}(i)$ via [primes modulo $4$](xugo:algebra/field/number_field/rational_window.ModFourPrimeAsymptotics), [split-prime log sums](xugo:algebra/field/number_field/rational_double_window.RationalFillerPartitionSupply) and [elements with prescribed prime poles](xugo:algebra/field/number_field/rational_double_window.RationalShortRowSupply).",
+    "edges": [
+     [
+      "RationalWindowErrorBound",
+      "ZetaRightHalfStrip"
+     ],
+     [
+      "WindowErrorBoundHolomorphy",
+      "ZetaRightHalfStrip"
+     ],
+     [
+      "WindowErrorUniformBound",
+      "RationalWindowErrorBound"
+     ],
+     [
+      "ModFourPrimeAsymptotics",
+      "RationalWindowErrorBound"
+     ],
+     [
+      "RationalFillerPartitionSupply",
+      "RationalWindowErrorBound"
+     ],
+     [
+      "RationalShortRowSupply",
+      "RationalWindowErrorBound"
+     ],
+     [
+      "WindowScalarComparison",
+      "WindowErrorUniformBound"
+     ],
+     [
+      "WindowErrorFromComparison",
+      "WindowErrorUniformBound"
+     ],
+     [
+      "ScalarBaselineDifference",
+      "WindowScalarComparison"
+     ],
+     [
+      "ScalarMarkerAccount",
+      "WindowScalarComparison"
+     ],
+     [
+      "WindowCrossTermSum",
+      "WindowScalarComparison"
+     ],
+     [
+      "NewmanTauberian",
+      "ModFourPrimeAsymptotics"
+     ],
+     [
+      "ZetaRightHalfStrip",
+      "RiemannHypothesis"
+     ],
+     [
+      "NewmanTauberian",
+      "RationalShortRowSupply"
+     ]
+    ]
+   },
+   {
+    "title": "A tensor price over every number field",
+    "description": "Every estimate rests on one real-valued invariant of tensors, a price bounded by [algebraic circuit bit-cost](xugo:vector/tensor/tensor_blocked_spectrum.AlgebraicTPUpper). [Selecting local prime valuations](xugo:vector/tensor/tensor_envelope.LocalSelection), descending to [all number fields](xugo:vector/tensor/tensor_adelic.AdelicComparison) and [homogenizing under scaling](xugo:vector/tensor/tensor_adelic.HomogeneousAdelicComparison) give a price that obeys the adelic comparison at every number field and scales with the sites.",
+    "edges": [
+     [
+      "AdelicComparison",
+      "HomogeneousAdelicComparison"
+     ],
+     [
+      "LocalSelection",
+      "AdelicComparison"
+     ],
+     [
+      "UpgradeLocalPrice",
+      "LocalSelection"
+     ],
+     [
+      "CapRelaySharedTight",
+      "UpgradeLocalPrice"
+     ],
+     [
+      "IntegralCapRelay",
+      "CapRelaySharedTight"
+     ],
+     [
+      "AlgebraicTPUpper",
+      "IntegralCapRelay"
+     ],
+     [
+      "HomogeneousAdelicComparison",
+      "WindowScalarComparison"
+     ],
+     [
+      "AlgebraicTPUpper",
+      "ArchOnly"
+     ]
+    ]
+   },
+   {
+    "title": "Calibrating costs on a binary multiplication tree",
+    "description": "All cost differences are evaluated inside one tensor: independent digits on the leaves of a binary tree, multiplied pairwise up the tree, with the two frequency bands at the leaves. The stream constructs [a tree where measurement costs match their predicted linear formula](xugo:algebra/field/number_field/dedekind_critical_line.ScalarCalibratedSystemExists). [Multiplying independent vectors over a finite field nearly saturates capacity](xugo:vector/tensor/marked_system.ConvolutionFieldSaturation), [step by step](xugo:vector/tensor/marked_system.PacketStepComparison) and [at every depth](xugo:vector/tensor/marked_system.PacketOutputCalibration); [higher $p$-adic readings](xugo:vector/tensor/arithmetic_jet.ArithmeticJetProbe), whose cost is [a module length over Witt vectors](xugo:vector/tensor/arithmetic_jet.WittColumnCapacity), reach [every output](xugo:vector/tensor/marked_system.MarkedLeavesSupply) and [bound full sweeps](xugo:vector/tensor/tree_calibration.TensorSweepCost); and [pigeonhole selection](xugo:vector/tensor/tree_calibration.LevelSelection) finds [a level sharp for single-band and two-band configurations at once](xugo:vector/tensor/tree_calibration.TreeCalibration).",
+    "edges": [
+     [
+      "TreeCalibration",
+      "ScalarCalibratedSystemExists"
+     ],
+     [
+      "LevelCandidateCalibration",
+      "TreeCalibration"
+     ],
+     [
+      "LevelSelection",
+      "TreeCalibration"
+     ],
+     [
+      "TensorPrefixExtension",
+      "TreeCalibration"
+     ],
+     [
+      "LevelCandidateShortfall",
+      "LevelCandidateCalibration"
+     ],
+     [
+      "TensorCommonShift",
+      "LevelCandidateShortfall"
+     ],
+     [
+      "TensorDiscrepancy",
+      "TensorCommonShift"
+     ],
+     [
+      "TensorSweepCost",
+      "TensorDiscrepancy"
+     ],
+     [
+      "TensorUniformDepth",
+      "TensorDiscrepancy"
+     ],
+     [
+      "PacketOutputCalibration",
+      "TensorUniformDepth"
+     ],
+     [
+      "RawPacketSaturation",
+      "PacketOutputCalibration"
+     ],
+     [
+      "PacketLevelComparison",
+      "PacketOutputCalibration"
+     ],
+     [
+      "TensorRowRaise",
+      "TensorSweepCost"
+     ],
+     [
+      "PacketStepComparison",
+      "PacketLevelComparison"
+     ],
+     [
+      "MarkedLeavesSupply",
+      "TensorRowRaise"
+     ],
+     [
+      "ArithmeticJetTileCost",
+      "TensorRowRaise"
+     ],
+     [
+      "ArithmeticJetFloor",
+      "MarkedLeavesSupply"
+     ],
+     [
+      "ArithmeticJetFirstLayer",
+      "MarkedLeavesSupply"
+     ],
+     [
+      "ArithmeticJetProduct",
+      "MarkedLeavesSupply"
+     ],
+     [
+      "ArithmeticJetTile",
+      "ArithmeticJetTileCost"
+     ],
+     [
+      "ArithmeticJetLayers",
+      "ArithmeticJetTile"
+     ],
+     [
+      "ArithmeticJetAlignment",
+      "ArithmeticJetLayers"
+     ],
+     [
+      "ArithmeticJetProbe",
+      "ArithmeticJetFloor"
+     ],
+     [
+      "WittFrameJetCapacity",
+      "ArithmeticJetProbe"
+     ],
+     [
+      "WittColumnLiteral",
+      "ArithmeticJetProbe"
+     ],
+     [
+      "TreeConvolutionSaturation",
+      "RawPacketSaturation"
+     ],
+     [
+      "ConvolutionFieldSaturation",
+      "TreeConvolutionSaturation"
+     ],
+     [
+      "WittColumnPull",
+      "WittFrameJetCapacity"
+     ],
+     [
+      "WittColumnLattice",
+      "WittColumnPull"
+     ],
+     [
+      "WittColumnCapacity",
+      "WittColumnLattice"
+     ],
+     [
+      "ResidueSaturation",
+      "WittColumnCapacity"
+     ],
+     [
+      "ScalarCalibratedSystemExists",
+      "WindowScalarComparison"
+     ],
+     [
+      "TensorDiscrepancy",
+      "TensorPrefixExtension"
+     ],
+     [
+      "TensorDiscrepancy",
+      "LevelSelection"
+     ],
+     [
+      "MarkedLeavesSupply",
+      "ScalarMixedExchange"
+     ],
+     [
+      "MarkedLeavesSupply",
+      "ShortRowWindowSupply"
+     ],
+     [
+      "MarkedLeavesSupply",
+      "PacketStepComparison"
+     ],
+     [
+      "MarkedLeavesSupply",
+      "ScalarOldMarkerLoss"
+     ],
+     [
+      "MarkedLeavesSupply",
+      "ScalarPriorLoss"
+     ],
+     [
+      "ArithmeticJetTileCost",
+      "ShortRowZeroScaleError"
+     ],
+     [
+      "ArithmeticJetAlignment",
+      "ArithmeticJetFrobenius"
+     ],
+     [
+      "ArithmeticJetAlignment",
+      "SlotPairConditionalCost"
+     ],
+     [
+      "ArithmeticJetProbe",
+      "ArithmeticJetScalars"
+     ],
+     [
+      "ArithmeticJetProbe",
+      "ArithmeticJetModulus"
+     ],
+     [
+      "ArithmeticJetProbe",
+      "ArithmeticJetAlignment"
+     ],
+     [
+      "ArithmeticJetProbe",
+      "ArithmeticJetPrecision"
+     ],
+     [
+      "ArithmeticJetProbe",
+      "ArithmeticJetProduct"
+     ],
+     [
+      "ArithmeticJetProbe",
+      "ArithmeticJetFirstLayer"
+     ],
+     [
+      "WittColumnLattice",
+      "WittFrameJetTransfer"
+     ],
+     [
+      "ResidueSaturation",
+      "ConvolutionFieldSaturation"
+     ],
+     [
+      "ResidueSaturation",
+      "WittColumnLiteral"
+     ],
+     [
+      "ArithmeticJetLayers",
+      "ArithmeticJetTileCost"
+     ]
+    ]
+   },
+   {
+    "title": "How two frequency bands interact above a prime",
+    "description": "Above a prime $p$, a low band $[1,e^b]$ and a high band $[e^x,e^{x+b}]$ meet the same arithmetic input at scales $u$ and $p^ju$ when $p^j$ is near $e^x$. Over Witt vectors of the perfected mod-$p$ residue ring, [their joint quotient module has length exceeding the sum of the two bands by $M\\log p/p^j$](xugo:algebra/field/number_field/two_slot_length.SlotPairColength), and [a joint measurement](xugo:vector/tensor/two_slot_probe.WindowCommonProbe) realizes that full length as cost. [Comparing two-band against single-band configurations](xugo:vector/tensor/scalar_comparison.ScalarMixedExchange), together with [auxiliary tags at large primes](xugo:vector/tensor/scalar_comparison.ScalarOldMarkerLoss) and [the small-prime baseline](xugo:vector/tensor/scalar_comparison.ScalarPriorLoss), is to give [the finite-place lower bound](xugo:vector/tensor/scalar_comparison.ScalarLossLowerBound).",
+    "edges": [
+     [
+      "ScalarMixedExchange",
+      "ScalarLossLowerBound"
+     ],
+     [
+      "ScalarOldMarkerLoss",
+      "ScalarLossLowerBound"
+     ],
+     [
+      "ScalarPriorLoss",
+      "ScalarLossLowerBound"
+     ],
+     [
+      "WindowCommonProbe",
+      "ScalarMixedExchange"
+     ],
+     [
+      "SlotPrefixOverlap",
+      "WindowCommonProbe"
+     ],
+     [
+      "CommonProbeDigits",
+      "WindowCommonProbe"
+     ],
+     [
+      "SlotPairConditionalCost",
+      "WindowCommonProbe"
+     ],
+     [
+      "SlotPairColength",
+      "SlotPairConditionalCost"
+     ],
+     [
+      "SlotBandCapacity",
+      "SlotPrefixOverlap"
+     ],
+     [
+      "ArithmeticJetScalars",
+      "CommonProbeDigits"
+     ],
+     [
+      "ArithmeticJetModulus",
+      "SlotBandCapacity"
+     ],
+     [
+      "ScalarLossLowerBound",
+      "WindowScalarComparison"
+     ],
+     [
+      "SlotPrefixOverlap",
+      "ScalarPriorLoss"
+     ],
+     [
+      "SlotBandCapacity",
+      "SlotPairConditionalCost"
+     ],
+     [
+      "ArithmeticJetScalars",
+      "ArithmeticJetTile"
+     ],
+     [
+      "ArithmeticJetScalars",
+      "MarkedLeavesSupply"
+     ],
+     [
+      "ArithmeticJetModulus",
+      "CommonProbeDigits"
+     ],
+     [
+      "ArithmeticJetModulus",
+      "ShortRowWindowSupply"
+     ],
+     [
+      "CommonProbeDigits",
+      "ScalarMixedExchange"
+     ]
+    ]
+   },
+   {
+    "title": "A product formula for band measurements",
+    "description": "Measuring a tensor entry across a band of scales starts from [an elementary decaying measurement](xugo:vector/tensor/power_query.PowerQueryProbe); [an explicit integral](xugo:vector/tensor/momentum_profile.QueryBoseLaw) gives its incremental cost and extends to [a lattice of band shapes](xugo:vector/tensor/momentum_profile.ProfileTheorem). [The global inequality](xugo:vector/tensor/window_product_formula.WindowProductFormula) compares a limiting cost with mean prime-by-prime losses, averaged under [a probability law on local valuations](xugo:vector/tensor/price_average.TensorPriceLaw), and with archimedean terms at the infinite places. Those terms come from [rectangular cutoff multipliers](xugo:vector/tensor/window_sensor.LidRectangleFormula): [their rescaled values approach the cost at shifted cutoff heights](xugo:vector/tensor/window_product_formula.WindowSensorGeometricLimit), and [summing across all bands](xugo:vector/tensor/window_product_formula.WindowTestArchimedeanCost) with [an averaged torus-norm bound](xugo:vector/tensor/window_penalty.EmpiricalHeightBound) yields the archimedean side.",
+    "edges": [
+     [
+      "WindowTestArchimedeanCost",
+      "WindowProductFormula"
+     ],
+     [
+      "EmpiricalHeightBound",
+      "WindowProductFormula"
+     ],
+     [
+      "WindowSensorGeometricLimit",
+      "WindowTestArchimedeanCost"
+     ],
+     [
+      "LidRectangleFormula",
+      "WindowSensorGeometricLimit"
+     ],
+     [
+      "ProfileTheorem",
+      "LidRectangleFormula"
+     ],
+     [
+      "QueryBoseLaw",
+      "ProfileTheorem"
+     ],
+     [
+      "PowerQueryProbe",
+      "QueryBoseLaw"
+     ],
+     [
+      "TensorPriceLaw",
+      "EmpiricalHeightBound"
+     ],
+     [
+      "WindowProductFormula",
+      "WindowScalarComparison"
+     ],
+     [
+      "ProfileTheorem",
+      "ResidueSaturation"
+     ],
+     [
+      "TensorPriceLaw",
+      "QueryBoseLaw"
+     ],
+     [
+      "WindowSensorGeometricLimit",
+      "WindowProductFormula"
+     ],
+     [
+      "LidRectangleFormula",
+      "WindowProductFormula"
+     ]
+    ]
+   },
+   {
+    "title": "An upper bound via algebraic elements with prime poles",
+    "description": "This stream bounds the same finite-place loss from above. Precision on one row is lowered by multiplying by algebraic numbers of the coefficient field that are small at every complex embedding and have poles only at primes $p$ shifting the band onto an existing tree tag. [Higher $p$-adic precision at scale $u/p$ absorbs a pole $p^q$ at scale $u$](xugo:vector/tensor/arithmetic_jet.ArithmeticJetFrobenius), so [existing tags cover those poles](xugo:vector/tensor/scalar_comparison.ShortRowWindowSupply); the replacement [shifts the limiting cost by a multiple of $1/P$](xugo:vector/tensor/scalar_comparison.ShortRowZeroScaleError), and [the pole primes add bounded error](xugo:vector/tensor/scalar_comparison.ShortRowExtraPlaces). The product formula then puts [the loss below the cost difference plus the archimedean term](xugo:vector/tensor/scalar_comparison.ScalarSubstitutionInequality).",
+    "edges": [
+     [
+      "ShortRowExtraPlaces",
+      "ScalarSubstitutionInequality"
+     ],
+     [
+      "ShortRowPlaceLoss",
+      "ShortRowExtraPlaces"
+     ],
+     [
+      "ShortRowZeroScaleError",
+      "ShortRowExtraPlaces"
+     ],
+     [
+      "ShortRowWindowSupply",
+      "ShortRowPlaceLoss"
+     ],
+     [
+      "ArithmeticJetFrobenius",
+      "ShortRowWindowSupply"
+     ],
+     [
+      "ArithmeticJetPrecision",
+      "ArithmeticJetFrobenius"
+     ],
+     [
+      "WittFrameJetTransfer",
+      "ArithmeticJetFrobenius"
+     ],
+     [
+      "ScalarSubstitutionInequality",
+      "WindowScalarComparison"
+     ],
+     [
+      "ArithmeticJetFrobenius",
+      "ScalarOldMarkerLoss"
+     ],
+     [
+      "ArithmeticJetPrecision",
+      "ArithmeticJetTileCost"
+     ],
+     [
+      "ArithmeticJetPrecision",
+      "MarkedLeavesSupply"
+     ],
+     [
+      "ShortRowZeroScaleError",
+      "ScalarSubstitutionInequality"
+     ]
+    ]
+   },
+   {
+    "title": "An adelic height inequality for the price",
+    "edges": [
+     [
+      "ArchOnly",
+      "HeightComparison"
+     ],
+     [
+      "ArchProfile",
+      "ArchOnly"
+     ],
+     [
+      "IntegralTrace",
+      "ArchProfile"
+     ],
+     [
+      "LiftedErrors",
+      "IntegralTrace"
+     ],
+     [
+      "FiniteChunkMaps",
+      "IntegralTrace"
+     ],
+     [
+      "LiftExpansion",
+      "LiftedErrors"
+     ],
+     [
+      "TileTail",
+      "LiftExpansion"
+     ],
+     [
+      "BoundaryComparison",
+      "TileTail"
+     ],
+     [
+      "ChunkPriceBudget",
+      "BoundaryComparison"
+     ],
+     [
+      "ModularCubeLower",
+      "BoundaryComparison"
+     ],
+     [
+      "DyadicTile",
+      "ChunkPriceBudget"
+     ],
+     [
+      "OrdinaryCubeUpper",
+      "ChunkPriceBudget"
+     ],
+     [
+      "StencilPrices",
+      "ModularCubeLower"
+     ],
+     [
+      "ModularMidpoints",
+      "ModularCubeLower"
+     ],
+     [
+      "BeaconDisplacement",
+      "StencilPrices"
+     ],
+     [
+      "DyadicSmoothing",
+      "BeaconDisplacement"
+     ],
+     [
+      "CubeScaffold",
+      "DyadicSmoothing"
+     ],
+     [
+      "FinitePriceTest",
+      "CubeScaffold"
+     ],
+     [
+      "MinimalModularPlane",
+      "DyadicTile"
+     ],
+     [
+      "ExtendModularPoint",
+      "MinimalModularPlane"
+     ],
+     [
+      "RationalModularPlane",
+      "ExtendModularPoint"
+     ],
+     [
+      "NonTreePlane",
+      "RationalModularPlane"
+     ],
+     [
+      "ScalarExtension",
+      "RationalModularPlane"
+     ],
+     [
+      "PriceDistanceCrossing",
+      "NonTreePlane"
+     ],
+     [
+      "NoCrossing",
+      "NonTreePlane"
+     ],
+     [
+      "RationalTwoErrors",
+      "NonTreePlane"
+     ],
+     [
+      "TightSector",
+      "NonTreePlane"
+     ],
+     [
+      "SpectralComparison",
+      "ScalarExtension"
+     ],
+     [
+      "PlacementJointConvexity",
+      "PriceDistanceCrossing"
+     ],
+     [
+      "HeightComparison",
+      "AdelicComparison"
+     ],
+     [
+      "BoundaryComparison",
+      "FiniteChunkMaps"
+     ],
+     [
+      "StencilPrices",
+      "OrdinaryCubeUpper"
+     ],
+     [
+      "MinimalModularPlane",
+      "AlgebraicTPUpper"
+     ],
+     [
+      "MinimalModularPlane",
+      "FinitePriceTest"
+     ],
+     [
+      "ExtendModularPoint",
+      "ModularMidpoints"
+     ],
+     [
+      "LiftExpansion",
+      "IntegralTrace"
+     ],
+     [
+      "TileTail",
+      "LiftedErrors"
+     ]
+    ],
+    "description": "The price obeys [an adelic height inequality](xugo:vector/tensor/tensor_height.HeightComparison). Because [wire crossings cannot be eliminated at arbitrarily small rate](xugo:vector/tensor/tensor_diagonal.NoCrossing), [spectral distances are non-tree](xugo:vector/tensor/tensor_modular_plane.NonTreePlane) and realize [a minimal planar invariant](xugo:vector/tensor/tensor_blocked_spectrum.MinimalModularPlane). Comparing [cube lower bounds](xugo:vector/tensor/tensor_cube.ModularCubeLower) with [boundary upper bounds](xugo:vector/tensor/chunk_boundary.BoundaryComparison) via [trace lifting](xugo:vector/tensor/tensor_arch_height.IntegralTrace) rules out [cheap archimedean error splits](xugo:vector/tensor/tensor_arch_height.ArchOnly)."
+   }
+  ]
+ },
+ "qa": [
+  {
+   "question": "What does the plan say about primes that leaves no room for a zero off the line?",
+   "answer": "Take the prime powers $p^j$ within a factor $e^{0.1}$ of $e^x$, give each the weight $\\log p/\\sqrt{p^j}$, and taper the weights by a smooth kernel that peaks at $p^j=e^x$ and vanishes at the two ends. Its main term is a fixed multiple of $e^{x/2}$. The plan is to show that this weighted sum never exceeds its main term by more than one uniform constant, however large $x$ is: [at width $1/10$ the excess over the main term for $\\mathbb{Q}$ is bounded above by one constant at every height above the width](xugo:algebra/field/number_field/dedekind_critical_line.RationalWindowErrorBound).\n\nNothing is asked from below, and nothing about individual primes. The rest of this page explains how such an upper bound comes out of a real-valued valuation on tensors, and why it implies that [$\\zeta$ has no zero with real part strictly between $1/2$ and $1$](xugo:algebra/field/number_field/dedekind_critical_line.ZetaRightHalfStrip). [The reflection $z\\mapsto 1-z$ of zeros](xugo:algebra/field/number_field/dedekind_critical_line.ZetaZeroReflection) then leaves the line $\\operatorname{Re}s=1/2$ as the only place for [a zero in the critical strip](xugo:algebra/field/number_field/dedekind_critical_line.RiemannHypothesis).",
+   "zh": {
+    "question": "这份方案对素数作出了什么断言，使临界线外容不下任何零点？",
+    "answer": "取所有落在 $e^x$ 附近（相差不超过 $e^{0.1}$ 倍）的素数幂 $p^j$，给每项赋权重 $\\log p/\\sqrt{p^j}$，再乘上一个在 $p^j=e^x$ 处取峰值、向两端平滑降为零的核函数。这个加权和的主项是 $e^{x/2}$ 的固定倍数。方案的核心目标是证明：无论 $x$ 多大，加权和超出主项的部分都不超过同一个常数——即[在窗宽取 $1/10$ 时，有理数域上这一加权和相对主项的误差在高于窗宽的一切高度上都有同一个常数上界](xugo:algebra/field/number_field/dedekind_critical_line.RationalWindowErrorBound)。\n\n这里既不需要下界，也不涉及单个素数的分布。下文要讲的，就是这样一个单边一致上界如何从张量上的实值赋值导出，以及它为何蕴含[$\\zeta$ 没有实部严格介于 $1/2$ 与 $1$ 之间的零点](xugo:algebra/field/number_field/dedekind_critical_line.ZetaRightHalfStrip)。再配合[零点关于 $z\\mapsto 1-z$ 的对称反射](xugo:algebra/field/number_field/dedekind_critical_line.ZetaZeroReflection)，临界带内就只剩 $\\operatorname{Re}s=1/2$ 这条直线能够容纳[非平凡零点](xugo:algebra/field/number_field/dedekind_critical_line.RiemannHypothesis)。"
+   }
+  },
+  {
+   "question": "Only an upper bound is shown. Why is one side enough?",
+   "answer": "For a nonnegative function, a Laplace integral cannot stop converging quietly: by [Landau's theorem](xugo:complex/dirichlet_series.LandauSingularity), the first real point where convergence fails is a singularity through which the transform cannot be continued analytically. An upper bound produces a nonnegative function at once: subtract the centered prime sum (the sum minus its main term) from the constant above it.\n\nOn $\\operatorname{Re}z>1/2$, [the Laplace transform of the centered prime sum equals the transform of the kernel times the logarithmic derivative of $\\zeta$ at $z+1/2$](xugo:algebra/field/number_field/window_transform.WindowGroupSumTransform), up to holomorphic terms: subtracting the main term cancels the pole of $\\zeta$ at $1$. Moreover, [on the real interval $(0,1)$ one has $\\zeta(\\sigma)\\le -\\sigma/(1-\\sigma)<0$ directly](xugo:algebra/field/number_field/window_transform.ZetaNegativeOnRealSegment), so no real zero blocks the positive real axis and [the transform continues holomorphically past every positive real point](xugo:algebra/field/number_field/window_transform.WindowGroupSumContinuation). Landau's theorem therefore leaves no real point of failure, making [the transform holomorphic on the whole right half-plane $\\operatorname{Re}z>0$](xugo:algebra/field/number_field/window_transform.WindowErrorBoundHolomorphy). Any complex zero $\\rho$ of $\\zeta$ with $1/2<\\operatorname{Re}\\rho<1$ would create a pole at $z=\\rho-1/2$ with $0<\\operatorname{Re}z<1/2$, and [the kernel's transform has no zero in that strip](xugo:algebra/field/number_field/window_transform.WindowTransformStrip) to cancel it.",
+   "zh": {
+    "question": "只给出单边上界，为什么就够了？",
+    "answer": "非负函数的 Laplace 积分不会悄无声息地停止收敛：按 [Landau 定理](xugo:complex/dirichlet_series.LandauSingularity)，它在实轴上第一个发散的点，必定是该变换无法解析延拓越过的奇点。有了单边上界，立刻就能造出非负函数——拿上界常数减去“素数加权和减主项”，余下的差函数处处非负。\n\n在半平面 $\\operatorname{Re}z>1/2$ 上，[中心化素数和的 Laplace 变换等于核函数的变换乘以 $\\zeta$ 在 $z+1/2$ 处的对数导数](xugo:algebra/field/number_field/window_transform.WindowGroupSumTransform)（相差全纯项），其中减掉主项恰好抵消了 $\\zeta(s)$ 在 $s=1$ 处的极点。同时，在实开区间 $(0,1)$ 上由初等估计直接可知 [$\\zeta(\\sigma)\\le -\\sigma/(1-\\sigma)<0$](xugo:algebra/field/number_field/window_transform.ZetaNegativeOnRealSegment)，实线段上本来就没有零点挡路，因此[该变换可以解析延拓到每个正实点附近](xugo:algebra/field/number_field/window_transform.WindowGroupSumContinuation)。于是 Landau 定理排除了正实轴上出现收敛边界的可能，迫使[变换在整个右半平面 $\\operatorname{Re}z>0$ 上全纯](xugo:algebra/field/number_field/window_transform.WindowErrorBoundHolomorphy)。倘若 $\\zeta$ 在 $1/2<\\operatorname{Re}\\rho<1$ 内有复零点 $\\rho$，对数导数就会在 $z=\\rho-1/2$（落在带域 $0<\\operatorname{Re}z<1/2$ 内）处产生极点；而[核函数的变换在这条带域内处处非零](xugo:algebra/field/number_field/window_transform.WindowTransformStrip)，不可能将这一极点抵消。"
+   }
+  },
+  {
+   "question": "Why two frequency bands, and why is the high one repeated about $e^{x/2}$ times?",
+   "answer": "Think of an arithmetic signal heard at a scale $u$ and echoed at $pu$, $p^2u$, and so on. A low band listens on $[1,e^b]$ and a high band on $[e^x,e^{x+b}]$. Above a prime $p$, the two bands hear the same input exactly when $u$ lies in the low band and $p^ju$ in the high one—that is, when $p^j$ is within $e^b$ of $e^x$. [Integrating the overlap of two width-$b$ bands against the scale measure $du/u^2$ produces the tapered kernel of width $b$](xugo:algebra/field/number_field/double_window.WindowBandCorrelation) that weighs the prime powers.\n\nAt a single meeting of the two bands, [their $p$-adic overlap contributes $\\log p/p^j$](xugo:algebra/field/number_field/witt_evaluation.SlotContact), which decays like $e^{-x}$ rather than $e^{-x/2}$. To match the critical-line weight $1/\\sqrt{p^j}$, the model places the low band on one leaf of a binary tree, [carrying half the total weight](xugo:algebra/field/number_field/double_window.WindowLeafShares), and repeats the high band across $M$ leaves sharing the other half, where [$M$ is the power of two with $1\\le M/e^{x/2}<2$](xugo:algebra/field/number_field/double_window.WindowTreeRounding). Those $M$ copies boost the overlap to $M\\log p/p^j$, which is proportional to $\\log p/\\sqrt{p^j}$. [Summed over all places, the cross terms equal the degree of the coefficient field times $M/e^{x/2}$ times the prime sum](xugo:vector/tensor/scalar_comparison.WindowCrossTermSum).",
+   "zh": {
+    "question": "为什么要设高低两个频带？高频带为什么要重复大约 $e^{x/2}$ 次？",
+    "answer": "设想一个算术信号在尺度 $u$ 处出现，又在 $pu$、$p^2u$ 等倍频处产生回声。低频带在 $[1,e^b]$ 上监听，高频带在 $[e^x,e^{x+b}]$ 上监听。在素数 $p$ 上方，两个频带捕捉到同一个输入，当且仅当 $u$ 落在低频带而 $p^ju$ 落在高频带——也就是 $p^j$ 落在 $e^x$ 附近的时候。[把两个宽度为 $b$ 的矩形频带关于尺度测度 $du/u^2$ 求交叠积分，得到的恰好就是前面给素数幂加权的平滑锥形核](xugo:algebra/field/number_field/double_window.WindowBandCorrelation)。\n\n如果高低两个频带只相遇一次，[它们在 $p$-进赋值下的接触量只有 $\\log p/p^j$](xugo:algebra/field/number_field/witt_evaluation.SlotContact)，按 $e^{-x}$ 而非临界线所需的 $e^{-x/2}$ 衰减。为了配出 $1/\\sqrt{p^j}$ 这一权重，模型把低频带放在二叉树的一片叶节点上（[占一半总权重](xugo:algebra/field/number_field/double_window.WindowLeafShares)），同时把高频带重复放到 $M$ 片叶节点上平分另一半权重，其中 [$M$ 取满足 $1\\le M/e^{x/2}<2$ 的 2 的幂](xugo:algebra/field/number_field/double_window.WindowTreeRounding)。重复 $M$ 份后，接触量被放大为 $M\\log p/p^j$，恰好与 $\\log p/\\sqrt{p^j}$ 同阶。[对所有素位求和后，交叉项总和精确等于系数域在底域上的次数乘以 $M/e^{x/2}$ 再乘素数加权和](xugo:vector/tensor/scalar_comparison.WindowCrossTermSum)。"
+   }
+  },
+  {
+   "question": "The statement is about $\\zeta$. How do tensors and band measurements enter?",
+   "answer": "A tensor here is a multi-way array of algebraic numbers from a number field, indexed by combinations of labels on several legs. The plan assigns every nonzero tensor a single real number: [a valuation defined uniformly across all number fields](xugo:vector/tensor/tensor_adelic.AdelicComparison) and linked to local valuations at the primes by [an inequality analogous to the product formula for algebraic numbers](xugo:vector/tensor/tensor_height.HeightComparison). Coupling an auxiliary measurement tensor to the legs of a given tensor raises its valuation, and that increase is the cost of the measurement.\n\nReading a full entry at a point is the baseline measurement. Beyond it, one can inspect an entry selectively across a band of scales up to a precision cutoff: [an elementary decaying measurement has incremental cost given by an explicit integral](xugo:vector/tensor/momentum_profile.QueryBoseLaw), and [arbitrary band profiles form a lattice of measurements obeying matching integral laws](xugo:vector/tensor/momentum_profile.ProfileTheorem). [The global product inequality for band measurements](xugo:vector/tensor/window_product_formula.WindowProductFormula) is the bridge from tensor geometry to number theory: the weighted sum of what a measured tensor loses across finitely many primes never exceeds its archimedean cost at the infinite places.",
+   "zh": {
+    "question": "定理说的是 $\\zeta$ 函数，张量与频带测量是怎么进来的？",
+    "answer": "这里的张量，是以数域中的代数数为系数、按若干条腿（指标）上的标签组合排列成的多维数表。方案给每个非零张量赋予一个实数指标：[一种对所有数域统一定义的几何赋值](xugo:vector/tensor/tensor_adelic.AdelicComparison)，它与各个素位处的局部赋值之间由[一条类似代数数乘积公式的高度不等式](xugo:vector/tensor/tensor_height.HeightComparison)联系起来。把一个辅助测量耦合到张量的各条腿上，会使张量的赋值升高；升高的幅度就是这次测量的费用。\n\n在单点处完整读取一个值是最基本的测量。更精细的做法是在给定精度范围内、沿一段尺度频带读取数值：[最基本的衰减测量，其增量费用由对固定测度的显式积分给出](xugo:vector/tensor/momentum_profile.QueryBoseLaw)，而[任意形状的频带轮廓则构成一个保持积分公式的测量格](xugo:vector/tensor/momentum_profile.ProfileTheorem)。[频带测量的全局乘积不等式](xugo:vector/tensor/window_product_formula.WindowProductFormula)搭起了从张量几何通向数论的桥梁：一个带测量的张量在有限个素位上加权损失的总和，绝不超过它在无穷位（复嵌入）上付出的阿基米德费用。"
+   }
+  },
+  {
+   "question": "How is one valuation on tensors built for every number field, and why does it obey a height inequality?",
+   "answer": "Imagine wiring a circuit on a flat board: wires that must cross cost extra area. At the base of the construction is an information-theoretic lower bound showing that [no rule for eliminating wire crossings achieves arbitrary precision at arbitrarily small rate](xugo:vector/tensor/tensor_diagonal.NoCrossing). Because of that obstruction, [spectral wire distances cannot collapse into a tree metric and instead realize planar Euclidean distances](xugo:vector/tensor/tensor_modular_plane.NonTreePlane). Intersecting descending chains of such planar valuations over a field containing $i$ yields [a pointwise minimal valuation](xugo:vector/tensor/tensor_blocked_spectrum.MinimalModularPlane) that never exceeds [the bit-length of an algebraic circuit certificate](xugo:vector/tensor/tensor_blocked_spectrum.AlgebraicTPUpper).\n\nTo connect finite primes with the infinite places, the plan compares [lower bounds on cubes of target tiles](xugo:vector/tensor/tensor_cube.ModularCubeLower) against [upper bounds on coarse block boundaries](xugo:vector/tensor/chunk_boundary.BoundaryComparison). [lifting coefficients and separating traces on blocks](xugo:vector/tensor/tensor_arch_height.IntegralTrace) shows that [high powers of a nonzero integral tensor cannot be decomposed into a piece exponentially small at all complex embeddings plus a remainder of strictly smaller valuation](xugo:vector/tensor/tensor_arch_height.ArchOnly). Amplifying powers converts that impossibility into [the adelic height inequality](xugo:vector/tensor/tensor_height.HeightComparison); [choosing local prime valuations](xugo:vector/tensor/tensor_envelope.LocalSelection), descending to [every number field](xugo:vector/tensor/tensor_adelic.AdelicComparison), and [averaging under rescaling](xugo:vector/tensor/tensor_adelic.HomogeneousAdelicComparison) make the valuation homogeneous.",
+   "zh": {
+    "question": "对所有数域通用的张量赋值是怎么构造出来的？为什么它满足高度不等式？",
+    "answer": "不妨设想在平面电路板上布线：导线一旦交叉就需要额外代价。整个构造的底座是一条组合与信息论下界——[任何消除导线交叉的规则，都不可能以任意小的代价率达到任意高的精度](xugo:vector/tensor/tensor_diagonal.NoCrossing)。正因为这道障碍，[谱上的导线距离不会退化成树度量，反而能够实现平面上的欧氏距离表](xugo:vector/tensor/tensor_modular_plane.NonTreePlane)。在含 $i$ 的数域上对这类平面赋值取极小元，就得到[一个逐点极小的平面张量赋值](xugo:vector/tensor/tensor_blocked_spectrum.MinimalModularPlane)，同时它自动不超过[代数电路构造证书的比特开销](xugo:vector/tensor/tensor_blocked_spectrum.AlgebraicTPUpper)。\n\n要把有限素位与无穷位挂起钩来，方案在分块网格上将[目标块立方体的模下界](xugo:vector/tensor/tensor_cube.ModularCubeLower)与[粗尺度边界上的普通上界](xugo:vector/tensor/chunk_boundary.BoundaryComparison)加以对比，再通过[抬升系数与走迹分离](xugo:vector/tensor/tensor_arch_height.IntegralTrace)证明：[非零整系数张量的高次幂，不可能拆成“在所有复嵌入下指数级微小的一项”与“赋值严格偏低的余项”之和](xugo:vector/tensor/tensor_arch_height.ArchOnly)。将幂次放大，这一阿基米德障碍就转化为[跨有限位与无穷位的高度不等式](xugo:vector/tensor/tensor_height.HeightComparison)；最后[在各有限素位选定匹配的局部赋值](xugo:vector/tensor/tensor_envelope.LocalSelection)、通过数域下降推广到[任意数域](xugo:vector/tensor/tensor_adelic.AdelicComparison)，并[在伸缩变换下齐次化](xugo:vector/tensor/tensor_adelic.HomogeneousAdelicComparison)，便得到全篇共用的那把标尺。"
+   }
+  },
+  {
+   "question": "Four estimates in one system give a bound with nothing unknown in it. How?",
+   "answer": "Weigh one parcel on several scales, each off by an unknown tare. If the tares appear with opposite signs and cancel when the readings are combined, the parcel's true weight comes out without any tare ever being measured.\n\nHere the parcel is the finite-place loss of one single-band configuration inside a calibrated multiplication tree. From below, comparing it against the two-band configuration shows that [the loss is at least a small-prime baseline, plus a term from auxiliary large-prime tags, plus the prime-power cross terms of the two bands](xugo:vector/tensor/scalar_comparison.ScalarLossLowerBound). From above, lowering precision on one row via prime poles shows that [the loss is at most the cost of the lowered configuration minus the original cost, plus the archimedean cost of the auxiliary tags](xugo:vector/tensor/scalar_comparison.ScalarSubstitutionInequality). In a calibrated tree, [that cost difference equals the small-prime baseline plus explicit terms, minus an average residual width times a band mass](xugo:vector/tensor/scalar_comparison.ScalarBaselineDifference); meanwhile [the archimedean cost of the tags is at most that same residual width times the band mass, plus the large-prime tag term with coefficient $1$, plus a constant](xugo:vector/tensor/scalar_comparison.ScalarMarkerAccount). The three system-dependent quantities—the small-prime baseline, the large-prime tag term and the residual width—are large and unknown, yet each cancels out identically, leaving [the prime-power cross terms bounded by explicit scalars](xugo:algebra/field/number_field/dedekind_critical_line.WindowScalarComparison).",
+   "zh": {
+    "question": "同一个系统里的四条估计，怎样消去所有未知量？",
+    "answer": "这就好比把同一个包裹放到几台秤上称重，每台秤都带着未知的皮重；只要把读数按正负号组合起来时各台秤的皮重恰好两两抵消，不必测出任何一个皮重，包裹的净重也会水落石出。\n\n这里的“包裹”，是校准好的乘法树中某个单频带配置在有限素位上的总损失。从下方估计，将它与双频带配置对比可知：[该损失至少等于小素数基线项、大素数辅助标签项，再加上高低两频带的素数幂交叉项之和](xugo:vector/tensor/scalar_comparison.ScalarLossLowerBound)。从上方估计，利用带素数极点的代数元压低末行精度可知：[该损失至多等于降精度后的配置与原配置的费用差，再加上辅助标签在无穷位上的阿基米德费用](xugo:vector/tensor/scalar_comparison.ScalarSubstitutionInequality)。而在校准系统中，[前一项费用差等于小素数基线项加上若干显式项，再减去“平均剩余宽度 × 频带质量”](xugo:vector/tensor/scalar_comparison.ScalarBaselineDifference)；与此同时，[辅助标签的阿基米德费用至多等于同一个“平均剩余宽度 × 频带质量”，加上系数恰为 $1$ 的大素数辅助标签项，再加一个显式常数](xugo:vector/tensor/scalar_comparison.ScalarMarkerAccount)。小素数基线项、大素数辅助标签项和平均剩余宽度都依赖具体系统且数值很大，但在不等式左右两边恰好一正一负完全抵消，最终只留下[左边的素数幂交叉项受右边显式标量的控制](xugo:algebra/field/number_field/dedekind_critical_line.WindowScalarComparison)。"
+   }
+  },
+  {
+   "question": "The inequality still contains $M$, which grows like $e^{x/2}$. Where does a constant free of $x$ come from?",
+   "answer": "Write $a=e^{x/2}$ and $r=M/a$, a ratio confined between $1$ and $2$. [The combined profile of the low band and the $M$ copies of the high band has logarithmic width proportional to $1+M$ and reciprocal-frequency mass proportional to $1+M/a^2$](xugo:algebra/field/number_field/double_window.WindowOrderWidthMass). Their product, after dividing out the factor $M/a$ that multiplies the prime sum on the left, is $a+1/a+r+1/r$. The main term of the prime sum carries the exact same leading coefficient times $a+2+1/a$.\n\nSo the growing term on the right-hand side of the scalar comparison is not a coarse upper bound: it matches the main term of the prime sum identically, and subtracting the main term leaves $r+1/r-2$, which is bounded because $1\\le r<2$. [Every remaining term depends on $x$ through $r$ alone](xugo:algebra/field/number_field/double_window.WindowErrorFromComparison). [One uniform constant therefore bounds the excess at every height](xugo:algebra/field/number_field/dedekind_critical_line.WindowErrorUniformBound); at heights so small that no prime above the truncation threshold enters the band, the prime sum vanishes and subtracting the positive main term makes the excess negative.",
+   "zh": {
+    "question": "不等式里还含有随 $e^{x/2}$ 增长的 $M$，与 $x$ 无关的常数界从何而来？",
+    "answer": "记 $a=e^{x/2}$，$r=M/a$，根据选取规则 $r$ 始终落在 $1$ 与 $2$ 之间。[低频带与 $M$ 份高频带合起来的总轮廓，其对数宽度正比于 $1+M$，倒数频率质量正比于 $1+M/a^2$](xugo:algebra/field/number_field/double_window.WindowOrderWidthMass)。把两者相乘，再除以不等式左边素数和所带的系数 $M/a$，得到的恰是 $a+1/a+r+1/r$；而素数加权和的主项则是完全相同的比例系数乘上 $a+2+1/a$。\n\n这说明标量比较式右边随 $x$ 增长的最大项绝非粗糙放缩，它与素数和的主项严丝合缝；两边同减去主项后只剩 $r+1/r-2$，由于 $1\\le r<2$，这一差值天然有界。[其余次要项也都只通过比值 $r$ 依赖高度 $x$](xugo:algebra/field/number_field/double_window.WindowErrorFromComparison)，[因此同一个常数就能一致控住所有高度上的误差](xugo:algebra/field/number_field/dedekind_critical_line.WindowErrorUniformBound)。至于高度太低、连截断阈值以上的最小素数都尚未落入频带的情形，此时素数和为零，减去正的主项后误差自然为负。"
+   }
+  },
+  {
+   "question": "How can measurement costs be pinned down when valuations are only bounded by inequalities?",
+   "answer": "A ruler is calibrated against objects of known size. Here the reference objects are independent random-like digits: vectors of elements over a finite field placed on the leaves of a binary tree and multiplied pairwise at each internal gate. [Multiplying two independent vectors over a finite field requires almost the full capacity of their product](xugo:vector/tensor/marked_system.ConvolutionFieldSaturation), and [propagating that bound up the tree limits the total deficit](xugo:vector/tensor/marked_system.TreeConvolutionSaturation). That pins down costs from below.\n\nFrom above, raising the precision read on each row step by step shows that [each unit of precision adds at most a predicted width](xugo:vector/tensor/tree_calibration.TensorSweepCost). Sandwiched between the global lower bound and the step-by-step upper bounds, a pigeonhole argument over many stages of the construction finds [a stage that admits no excess](xugo:vector/tensor/tree_calibration.LevelSelection), and within it [a choice that saturates the prediction across both families of rows simultaneously](xugo:vector/tensor/tree_calibration.LevelCandidateCalibration). The result is [one calibrated tree in which the single-band configuration costs the prediction minus a known term while the two-band configuration costs the full prediction](xugo:vector/tensor/tree_calibration.TreeCalibration)—so their difference isolates the cross term.",
+   "zh": {
+    "question": "张量赋值之间原本只有不等式，测量费用怎么能算得如此精确？",
+    "answer": "校准一把尺子，靠的是去量已知长度的标准物。这里的标准物就是相互独立的数字：把一组组有限域上的独立向量放到二叉树的叶节点上，在内部每个乘法门处逐层作多项式乘法。[有限域上两个独立向量相乘的测量开销几乎占满乘积的全部容量](xugo:vector/tensor/marked_system.ConvolutionFieldSaturation)，[整棵树由此继承了总亏损的上界](xugo:vector/tensor/marked_system.TreeConvolutionSaturation)。这就从下方卡死了费用。\n\n上界则来自把各行的读取精度逐级抬高：[每抬高一个单位精度，费用增量至多等于理论预测的频带宽度](xugo:vector/tensor/tree_calibration.TensorSweepCost)。一头有整体下界、一头有逐级上界，方案便在多层递进构造中用抽屉原理寻出[不允许超额的一层](xugo:vector/tensor/tree_calibration.LevelSelection)，并在该层内挑出[对两族行同时达到理论预测的一个候选配置](xugo:vector/tensor/tree_calibration.LevelCandidateCalibration)。最终便得到[这样一个校准好的系统：其中单频带配置的费用等于预测值减去一个已知项，双频带配置的费用恰好等于预测值](xugo:vector/tensor/tree_calibration.TreeCalibration)。两相作差，高低频带的交叉项就被干净地分离出来。"
+   }
+  },
+  {
+   "question": "Where does $p$-adic arithmetic enter the cost of measuring a tensor?",
+   "answer": "Inspecting an algebraic integer modulo $p$ and inspecting it modulo $p^2$ extract different amounts of information, and higher $p$-adic precision costs more. Above a prime $p$, [first-order precision is an ordinary single-band measurement](xugo:vector/tensor/arithmetic_jet.ArithmeticJetFirstLayer), while higher orders read deeper base-$p$ digits. To measure joint costs algebraically, one forms [the perfected mod-$p$ residue ring—sequences of mod-$p$ residues of the valuation ring above $p$, each the $p$-th power of the next](xugo:algebra/field/number_field/valuation_tilt.TiltRingPerfect)—and takes Witt vectors over it. At each Frobenius shift $s$, evaluation modulo $p^L$ has [a principal kernel generator built from $p$-power roots of $p$](xugo:algebra/field/number_field/witt_evaluation.WittXiResidue), $\\xi_s=[\\varpi_s]-p$, and [the cost of a family of readings on independent inputs equals the algebraic length of the corresponding Witt-vector quotient module](xugo:vector/tensor/arithmetic_jet.WittColumnCapacity).\n\nFor two bands meeting at scales $u$ and $p^ju$, that quotient module can be analyzed explicitly: evaluating one shift's generator at the other shift produces valuation $\\log p/p^j$, so [the joint module length equals the sum of the two single-band lengths plus $\\min(M\\log p/p^j,\\text{cutoff})$](xugo:algebra/field/number_field/two_slot_length.SlotPairColength), and [appending a fixed number of extra digits lets a joint measurement capture that full length](xugo:vector/tensor/two_slot_probe.WindowCommonProbe). Because the shift $j$ acts through Frobenius—[higher $p$-adic precision at scale $u/p$ transfers on the Frobenius conjugate to a band reading at scale $u$](xugo:vector/tensor/arithmetic_jet.ArithmeticJetFrobenius)—reading the high band on Frobenius-twisted labels reproduces the exact prime-power weights.",
+   "zh": {
+    "question": "素数 $p$ 处的算术结构是怎么进入张量测量费用的？",
+    "answer": "读取一个代数整数模 $p$ 的余数与读取它模 $p^2$ 的余数，获取的信息量不同，后者代价更高。在素数 $p$ 上方的素位处，[一阶 $p$-进精度就是普通的单频带测量](xugo:vector/tensor/arithmetic_jet.ArithmeticJetFirstLayer)，更高阶精度则进一步读取更高位的 $p$-进数字。为了把多组读数的联合开销写成纯粹的代数量，方案取 $p$ 上方赋值环的[完备化模 $p$ 剩余环（即满足“每一项都是下一项 $p$ 次幂”的模 $p$ 剩余序列环，亦称倾斜环 `tilt`）](xugo:algebra/field/number_field/valuation_tilt.TiltRingPerfect)，并在其 Witt 向量环上工作：在每个 Frobenius 移位 $s$ 处，向模 $p^L$ 剩余环求值的同态带有[由 $p$ 的各次方根造出的核生成元](xugo:algebra/field/number_field/witt_evaluation.WittXiResidue) $\\xi_s=[\\varpi_s]-p$，而[一组读数在独立输入上的测量费用，恰好等于相应 Witt 向量商模的代数长度](xugo:vector/tensor/arithmetic_jet.WittColumnCapacity)。\n\n当高低两个频带在尺度 $u$ 与 $p^ju$ 处相遇时，这个商模可以显式算出：一个移位处的核生成元在另一移位处的赋值恰为 $\\log p/p^j$，因此[联合商模的长度等于两个单频带各自长度之和再加上 $M\\log p/p^j$（不超过截断上限）](xugo:algebra/field/number_field/two_slot_length.SlotPairColength)，而[补充固定位数的额外数字即可让联合测量完整捕获这份容量](xugo:vector/tensor/two_slot_probe.WindowCommonProbe)。由于尺度移位 $j$ 对应 Frobenius 的幂——[尺度 $u/p$ 处的高阶 $p$-进读数经 Frobenius 共轭即可支撑尺度 $u$ 处的频带测量](xugo:vector/tensor/arithmetic_jet.ArithmeticJetFrobenius)——在经 Frobenius 扭转 $j$ 次的标签上读取高频带，对素位求和后便精确重现了素数和中的权重。"
+   }
+  },
+  {
+   "question": "Why does the zeta function of the rationals use the Gaussian integers?",
+   "answer": "The general scalar comparison is formulated for a Galois number field $K$ embedded inside a Galois coefficient field $E$ that has no real embeddings (so every archimedean place is complex). For $K=\\mathbb{Q}$ the simplest such choice is the Gaussian field $E=\\mathbb{Q}(i)$, whose [prime splitting law is completely explicit: $2$ ramifies, primes $p\\equiv 1\\pmod 4$ split, and primes $p\\equiv 3\\pmod 4$ remain inert](xugo:algebra/field/number_field/rational_window.GaussianPrimeSplitting).\n\nThe general theorem asks the coefficient field $E$ for three arithmetic supplies, all classical for $\\mathbb{Q}(i)$. First, [each residue class modulo $4$ carries half the primes weighted by $\\log p$](xugo:algebra/field/number_field/rational_window.ModFourPrimeAsymptotics), which follows from [the nonvanishing of the Dirichlet $L$-series mod $4$ on $\\operatorname{Re}s=1$](xugo:complex/dirichlet_l_function.LSeriesNonzeroOnLine). Second, split primes whose logarithms fill target intervals come from elementary factoring: [choosing $n$ with $n^2+1$ just below a target gives prime factors that are all $1\\pmod 4$](xugo:algebra/field/number_field/rational_double_window.SquarePlusOneBelowTarget) and hence split in $\\mathbb{Q}(i)$. Third, elements with prescribed prime poles come from [an explicit product of primes sized by the prime number theorem](xugo:algebra/field/number_field/rational_double_window.RationalRowDenominatorSize). [Supplying these three inputs yields the uniform upper bound over $\\mathbb{Q}$](xugo:algebra/field/number_field/dedekind_critical_line.RationalWindowErrorBound).",
+   "zh": {
+    "question": "研究有理数域的 $\\zeta$ 函数，为什么要借道高斯数域 $\\mathbb{Q}(i)$？",
+    "answer": "标量比较定理针对的一般情形是：底域 $K$ 为 Galois 数域，且包含在一个同样 Galois 但没有任何实嵌入的系数域 $E$ 之中（使所有无穷位都是复嵌入）。对 $K=\\mathbb{Q}$，最简单的选择就是高斯数域 $E=\\mathbb{Q}(i)$，[其中的素数分解规律一目了然：$2$ 分歧，模 $4$ 余 $1$ 的素数完全分裂，模 $4$ 余 $3$ 的素数保持惰性](xugo:algebra/field/number_field/rational_window.GaussianPrimeSplitting)。\n\n一般比较定理要求系数域 $E$ 提供三项算术输入，而在 $\\mathbb{Q}(i)$ 上每一项都可以用经典解析数论直接给出。第一，[模 $4$ 余 $1$ 与余 $3$ 的两类素数按权重 $\\log p$ 各占一半渐近密度](xugo:algebra/field/number_field/rational_window.ModFourPrimeAsymptotics)，这直接来自[模 $4$ Dirichlet $L$ 函数在直线 $\\operatorname{Re}s=1$ 上无零点](xugo:complex/dirichlet_l_function.LSeriesNonzeroOnLine)。第二，用分裂素数的对数拼出指定长度，只需初等因子分解：[取整数 $n$ 使 $n^2+1$ 紧贴在目标值下方，则 $n^2+1$ 的奇素因子全都模 $4$ 余 $1$](xugo:algebra/field/number_field/rational_double_window.SquarePlusOneBelowTarget)，因而在 $\\mathbb{Q}(i)$ 中完全分裂。第三，带指定素数极点的元素可由[一个显式素数乘积的倒数给出，其规模由素数定理控制](xugo:algebra/field/number_field/rational_double_window.RationalRowDenominatorSize)。[三项输入齐备，有理数域上的一致上界便告成立](xugo:algebra/field/number_field/dedekind_critical_line.RationalWindowErrorBound)。"
+   }
+  },
+  {
+   "question": "Why does the tree construction need prime logarithms that fill intervals and elements with prescribed prime poles?",
+   "answer": "Both are bookkeeping devices that make scale lengths match up without slack. First, auxiliary tags are attached to the multiplication tree one stage at a time, each step consuming a completely split prime $p$ and advancing the logarithmic scale by $\\log p$; [across each stage those steps must fill prescribed target intervals up to a tiny tolerance](xugo:algebra/field/number_field/phase_schedule.FillerPartitionDef) (what the node names call *filler partitions*). Over $\\mathbb{Q}(i)$, [the split prime factors of a single integer $n^2+1$ suffice](xugo:algebra/field/number_field/rational_double_window.RationalFillerPartitionSupply).\n\nSecond, to get the upper bound on finite-place loss, one lowers the precision required on a row by a fixed amount by multiplying by a chosen element of the coefficient field (called a *short row* in the node names): an algebraic number of small modulus at every complex embedding whose only poles lie at primes $p$ for which dividing the band scale by $p$ lands on an existing tag of the tree. Smallness at the complex embeddings reduces the required precision, while [the existing tree tags absorb the $p$-adic poles](xugo:vector/tensor/scalar_comparison.ShortRowWindowSupply). Over $\\mathbb{Q}(i)$, [the reciprocal of the product of those resonant primes works on every sufficiently high band](xugo:algebra/field/number_field/rational_double_window.RationalShortRowSupply).",
+   "zh": {
+    "question": "为什么树构造里既要凑出给定长度的素数对数和，又要构造带指定素数极点的代数数？",
+    "answer": "这两样工具都是为了让对数尺度严丝合缝地对齐（对应水系图节点名中的 `FillerPartition` 与 `ShortRow`）。其一，乘法树上的辅助标签是逐级加上去的，每一步选用一个完全分裂素数 $p$，使对数尺度推进 $\\log p$；[每一级所选素数的对数之和必须填满指定区间，只允许极小的误差余量](xugo:algebra/field/number_field/phase_schedule.FillerPartitionDef)。在高斯数域 $\\mathbb{Q}(i)$ 上，[单个整数 $n^2+1$ 分解出的分裂素因子就足以凑出所需长度](xugo:algebra/field/number_field/rational_double_window.RationalFillerPartitionSupply)。\n\n其二，为了从上方控制有限素位上的损失，需要把测试某一行所需的读取精度压低一个固定幅度。做法是乘上系数域中一个精心挑选的代数数：它在每个复嵌入下的模长都很小，而它的极点只出现在与当前频带“共振”的素数 $p$ 处（即把频带尺度除以 $p$ 后恰好落回树上已有标签的那些素数）。复嵌入下的小模长直接压低了所需精度，而[树上原有的标签恰好替这些 $p$-进极点买单](xugo:vector/tensor/scalar_comparison.ShortRowWindowSupply)。在 $\\mathbb{Q}(i)$ 上，[对每个足够高的频带，直接取全体共振素数乘积的倒数就能满足要求](xugo:algebra/field/number_field/rational_double_window.RationalShortRowSupply)。"
+   }
+  },
+  {
+   "question": "Several statements fix one object before the others vary. Why does the order of choices matter so much?",
+   "answer": "Price two different baskets in two different shops and the difference tells you nothing about which basket holds more: the two shops' baselines need not match. Throughout the argument costs are subtracted—the lowered-precision configuration minus the original one, the two-band configuration minus the single-band one—and every subtraction is meaningful only when both terms are measured inside one and the same calibrated system.\n\nThe quantifier order enforces that discipline everywhere: [the band product inequality fixes the limiting cost function first, then the ensembles of local valuations and their means, and only afterward the measured tensor and the finite set of primes](xugo:vector/tensor/window_product_formula.WindowProductFormula); [one probability law on local valuations serves every tensor and every number field](xugo:vector/tensor/price_average.TensorPriceLaw); [the extra digits of the joint two-band measurement are fixed before the small-prime baseline length](xugo:vector/tensor/two_slot_probe.WindowCommonProbe); and [the calibrated tree is selected before choosing the precision depths at which its rows are read](xugo:vector/tensor/tree_calibration.TreeCalibration). Finally, in [the scalar comparison itself](xugo:algebra/field/number_field/dedekind_critical_line.WindowScalarComparison), the upper-bound constant is fixed before the Galois element and before the height $x$, which is why a single constant holds across all $x$.",
+   "zh": {
+    "question": "许多命题都要求先固定一个对象，再让其余参数变动。量词次序为什么如此关键？",
+    "answer": "拿两篮不同的东西分别去两家店询价，算出的差价说明不了这两篮东西本身的多少——因为两家店的计价基准未必一致。整个方案处处都在做费用减法：降精度后的配置减去原配置，双频带配置减去单频带配置。每一次相减，只有当被减的两项都在同一个校准好的系统内取值时才有意义。\n\n各条定理的量词次序正是为了锁死这一前提：[频带乘积不等式先固定极限费用函数，再固定局部赋值族及其期望，最后才任取待测张量与有限素数集](xugo:vector/tensor/window_product_formula.WindowProductFormula)；[局部赋值上的同一套概率分布律统一服务于所有张量与所有数域](xugo:vector/tensor/price_average.TensorPriceLaw)；[双频带联合测量的额外数字位数在小素数基线长度之前先行固定](xugo:vector/tensor/two_slot_probe.WindowCommonProbe)；[校准好的乘法树也在代入各个行读取深度之前先行选定](xugo:vector/tensor/tree_calibration.TreeCalibration)。直到[最终的标量比较式](xugo:algebra/field/number_field/dedekind_critical_line.WindowScalarComparison)，常数也是先于 Galois 群元素和高度 $x$ 选出的——唯其如此，同一个常数才能一致适用于所有高度 $x$。"
+   }
+  },
+  {
+   "question": "Is any of this special to the rationals?",
+   "answer": "Very little. Both [the scalar comparison](xugo:algebra/field/number_field/dedekind_critical_line.WindowScalarComparison) and [the uniform error bound](xugo:algebra/field/number_field/dedekind_critical_line.WindowErrorUniformBound) are proved for an arbitrary Galois number field $K$ inside a Galois coefficient field with no real embeddings, splitting the prime-power sum across conjugacy classes of $\\operatorname{Gal}(K/\\mathbb{Q})$: the weight of $p^j$ at a group element $c$ is the proportion of Frobenius elements above $p$ whose $j$-th power equals $c$. For $K=\\mathbb{Q}$ the Galois group is trivial and a single sum remains.\n\nOnly the closing steps specialize to $\\mathbb{Q}$: [verifying the three arithmetic supplies explicitly in $\\mathbb{Q}(i)$](xugo:algebra/field/number_field/dedekind_critical_line.RationalWindowErrorBound), and [deducing zero reflection for $\\zeta$ from the Dedekind functional equation of $\\mathbb{Q}$](xugo:algebra/field/number_field/dedekind_critical_line.ZetaZeroReflection). The corresponding theorem for arbitrary number fields sits beside this one as [the critical-line statement for Dedekind zeta functions](xugo:algebra/field/number_field/dedekind_critical_line.DedekindCriticalLine), using the same scalar comparison paired with general class-field/analytic supplies. Nothing is claimed here at heights below the band width $1/10$, and no numerical bound is given on the uniform constant beyond its existence independent of $x$.",
+   "zh": {
+    "question": "这套论证里，有哪些部分是有理数域特有的？",
+    "answer": "极少。[标量比较不等式](xugo:algebra/field/number_field/dedekind_critical_line.WindowScalarComparison)与[一致误差上界](xugo:algebra/field/number_field/dedekind_critical_line.WindowErrorUniformBound)都是针对一般情形陈述的——即包含在无实嵌入 Galois 系数域中的任意 Galois 数域 $K$，其中素数幂加权和按 $K$ 的 Galois 群元素拆成若干分量：$p^j$ 在群元素 $c$ 处的权重，等于 $p$ 上方 Frobenius 元的 $j$ 次幂恰好落在 $c$ 上的比例。对 $K=\\mathbb{Q}$，Galois 群平凡，只剩单独一个和式。\n\n真正专门针对有理数域的只有最后收口一步：[在高斯数域 $\\mathbb{Q}(i)$ 中显式核实三项算术输入](xugo:algebra/field/number_field/dedekind_critical_line.RationalWindowErrorBound)，以及[从 $\\mathbb{Q}$ 的 Dedekind 函数方程导出 $\\zeta$ 的零点反射](xugo:algebra/field/number_field/dedekind_critical_line.ZetaZeroReflection)。一般数域 ζ 函数的对应命题是库中紧邻的另一个独立成员——[Dedekind ζ 函数的临界线定理](xugo:algebra/field/number_field/dedekind_critical_line.DedekindCriticalLine)，它调用同一条标量比较式并配以一般数域上的算术供给。这里对低于窗宽 $1/10$ 的高度不作断言，也没有估计该一致常数的具体数值大小——只保证对所有高度 $x$ 适用的是同一个常数。"
+   }
+  }
+ ]
+}

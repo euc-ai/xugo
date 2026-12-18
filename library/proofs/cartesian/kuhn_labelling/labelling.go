@@ -92,11 +92,7 @@ var KuhnReducedIff = kuhnReducedIffThm{family.Add(registry.ProofEntry{
 					r := b.FixAs[Nat]("r")
 					b.Show(
 						"the count of the coordinates below r",
-						By(
-							segment.At(r),
-							kuhnReducedDef.At(n, l, x),
-							num_segment.HasSizeBelowStrict.At(r),
-							cardinality.CardOfSized.At(b.TermAs[Set[Nat]]("{i:num | i < r}"), r)))
+						By(segment.At(r), kuhnReducedDef.At(n, l, x), num_segment.CardBelowStrict.At(r)))
 				}))
 			r, first := a.ObtainAs[Nat](
 				"the least coordinate that is n or labelled ⊤ is such an r",

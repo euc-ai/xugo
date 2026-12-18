@@ -8,6 +8,7 @@ package embedding_normal
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/manifold/smooth_manifold"
 	"github.com/euc-ai/xugo/library/registry"
@@ -40,7 +41,7 @@ func (th complexTangentDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th complexTangentDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], f Typed[Fun2[Type0, Nat, Real]]) Fact {
+func (th complexTangentDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[Nat], f ext.Typed[ext.Fun2[Type0, Nat, Real]]) Fact {
 	return th.Inst[Type0]().At(M, N, f)
 }
 
@@ -60,7 +61,7 @@ func (th normalBundleDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th normalBundleDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], f Typed[Fun2[Type0, Nat, Real]]) Fact {
+func (th normalBundleDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[Nat], f ext.Typed[ext.Fun2[Type0, Nat, Real]]) Fact {
 	return th.Inst[Type0]().At(M, N, f)
 }
 
@@ -76,7 +77,7 @@ func (th normalProjectionChartThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th normalProjectionChartThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], f Typed[Fun2[Type0, Nat, Real]], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], x Typed[Type0], i, j Typed[Nat]) Fact {
+func (th normalProjectionChartThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[Nat], f ext.Typed[ext.Fun2[Type0, Nat, Real]], c ext.Typed[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]], x ext.Typed[Type0], i, j ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, N, f, c, x, i, j)
 }
 
@@ -88,7 +89,7 @@ func (th normalProjectionChartThm) Read(instance any) normalProjectionChartReadi
 	return normalProjectionChartReading{fact: Read(th.entry, instance)}
 }
 
-func (th normalProjectionChartReading) At[Type0 TypePhantom](N Typed[Nat], f Typed[Fun2[Type0, Nat, Real]], x Typed[Type0], i, j Typed[Nat]) Fact {
+func (th normalProjectionChartReading) At[Type0 TypePhantom](N ext.Typed[Nat], f ext.Typed[ext.Fun2[Type0, Nat, Real]], x ext.Typed[Type0], i, j ext.Typed[Nat]) Fact {
 	return th.fact.At(N, f, x, i, j)
 }
 
@@ -108,7 +109,7 @@ func (th normalProjectionDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th normalProjectionDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], f Typed[Fun2[Type0, Nat, Real]], x Typed[Type0]) Fact {
+func (th normalProjectionDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[Nat], f ext.Typed[ext.Fun2[Type0, Nat, Real]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, N, f, x)
 }
 
@@ -124,7 +125,7 @@ func (th normalProjectionRealSmoothThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th normalProjectionRealSmoothThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], f Typed[Fun2[Type0, Nat, Real]], i, j Typed[Nat]) Fact {
+func (th normalProjectionRealSmoothThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[Nat], f ext.Typed[ext.Fun2[Type0, Nat, Real]], i, j ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, N, f, i, j)
 }
 
@@ -140,6 +141,6 @@ func (th normalProjectionSpecThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th normalProjectionSpecThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], f Typed[Fun2[Type0, Nat, Real]], x Typed[Type0]) Fact {
+func (th normalProjectionSpecThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[Nat], f ext.Typed[ext.Fun2[Type0, Nat, Real]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, N, f, x)
 }

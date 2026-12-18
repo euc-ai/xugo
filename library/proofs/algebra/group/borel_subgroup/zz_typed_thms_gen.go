@@ -7,6 +7,7 @@
 package borel_subgroup
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
@@ -36,7 +37,7 @@ func (th borelSubgroupIndexDichotomyThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th borelSubgroupIndexDichotomyThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], T Typed[Set[Set[Type0]]], N Typed[Set[Type0]]) Fact {
+func (th borelSubgroupIndexDichotomyThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], T ext.Typed[ext.Set[ext.Set[Type0]]], N ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(G, T, N)
 }
 
@@ -48,7 +49,7 @@ func (th borelSubgroupIndexDichotomyThm) Read(instance any) borelSubgroupIndexDi
 	return borelSubgroupIndexDichotomyReading{fact: Read(th.entry, instance)}
 }
 
-func (th borelSubgroupIndexDichotomyReading) At[Type0 TypePhantom](N Typed[Set[Type0]]) Fact {
+func (th borelSubgroupIndexDichotomyReading) At[Type0 TypePhantom](N ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(N)
 }
 
@@ -64,7 +65,7 @@ func (th closedCoverQuotientPolishThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th closedCoverQuotientPolishThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], T Typed[Set[Set[Type0]]], N Typed[Set[Type0]]) Fact {
+func (th closedCoverQuotientPolishThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], T ext.Typed[ext.Set[ext.Set[Type0]]], N ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(G, T, N)
 }
 
@@ -88,7 +89,7 @@ func (th countableIndexBorelSubgroupClopenThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th countableIndexBorelSubgroupClopenThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], T Typed[Set[Set[Type0]]], N Typed[Set[Type0]]) Fact {
+func (th countableIndexBorelSubgroupClopenThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], T ext.Typed[ext.Set[ext.Set[Type0]]], N ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(G, T, N)
 }
 
@@ -100,7 +101,7 @@ func (th countableIndexBorelSubgroupClopenThm) Read(instance any) countableIndex
 	return countableIndexBorelSubgroupClopenReading{fact: Read(th.entry, instance)}
 }
 
-func (th countableIndexBorelSubgroupClopenReading) At[Type0 TypePhantom](N Typed[Set[Type0]]) Fact {
+func (th countableIndexBorelSubgroupClopenReading) At[Type0 TypePhantom](N ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(N)
 }
 
@@ -116,7 +117,7 @@ func (th meagerSubgroupContinuumIndexThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th meagerSubgroupContinuumIndexThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], T Typed[Set[Set[Type0]]], N Typed[Set[Type0]]) Fact {
+func (th meagerSubgroupContinuumIndexThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], T ext.Typed[ext.Set[ext.Set[Type0]]], N ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(G, T, N)
 }
 
@@ -128,7 +129,7 @@ func (th meagerSubgroupContinuumIndexThm) Read(instance any) meagerSubgroupConti
 	return meagerSubgroupContinuumIndexReading{fact: Read(th.entry, instance)}
 }
 
-func (th meagerSubgroupContinuumIndexReading) At[Type0 TypePhantom](N Typed[Set[Type0]]) Fact {
+func (th meagerSubgroupContinuumIndexReading) At[Type0 TypePhantom](N ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(N)
 }
 
@@ -144,7 +145,7 @@ func (th nonclosedBorelSubgroupContinuumIndexThm) Inst[Type0 TypePhantom]() Fact
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th nonclosedBorelSubgroupContinuumIndexThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], T Typed[Set[Set[Type0]]], N Typed[Set[Type0]]) Fact {
+func (th nonclosedBorelSubgroupContinuumIndexThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], T ext.Typed[ext.Set[ext.Set[Type0]]], N ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(G, T, N)
 }
 
@@ -156,7 +157,7 @@ func (th nonclosedBorelSubgroupContinuumIndexThm) Read(instance any) nonclosedBo
 	return nonclosedBorelSubgroupContinuumIndexReading{fact: Read(th.entry, instance)}
 }
 
-func (th nonclosedBorelSubgroupContinuumIndexReading) At[Type0 TypePhantom](N Typed[Set[Type0]]) Fact {
+func (th nonclosedBorelSubgroupContinuumIndexReading) At[Type0 TypePhantom](N ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(N)
 }
 
@@ -172,7 +173,7 @@ func (th nonclosedCoverCantorRepresentativesThm) Inst[Type0 TypePhantom]() Fact 
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th nonclosedCoverCantorRepresentativesThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], T Typed[Set[Set[Type0]]], N Typed[Set[Type0]]) Fact {
+func (th nonclosedCoverCantorRepresentativesThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], T ext.Typed[ext.Set[ext.Set[Type0]]], N ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(G, T, N)
 }
 
@@ -196,7 +197,7 @@ func (th nonmeagerBorelSubgroupOpenThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th nonmeagerBorelSubgroupOpenThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], T Typed[Set[Set[Type0]]], N Typed[Set[Type0]]) Fact {
+func (th nonmeagerBorelSubgroupOpenThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], T ext.Typed[ext.Set[ext.Set[Type0]]], N ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(G, T, N)
 }
 
@@ -208,7 +209,7 @@ func (th nonmeagerBorelSubgroupOpenThm) Read(instance any) nonmeagerBorelSubgrou
 	return nonmeagerBorelSubgroupOpenReading{fact: Read(th.entry, instance)}
 }
 
-func (th nonmeagerBorelSubgroupOpenReading) At[Type0 TypePhantom](N Typed[Set[Type0]]) Fact {
+func (th nonmeagerBorelSubgroupOpenReading) At[Type0 TypePhantom](N ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(N)
 }
 
@@ -224,7 +225,7 @@ func (th openSubgroupCountableIndexThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th openSubgroupCountableIndexThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], T Typed[Set[Set[Type0]]], N Typed[Set[Type0]]) Fact {
+func (th openSubgroupCountableIndexThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], T ext.Typed[ext.Set[ext.Set[Type0]]], N ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(G, T, N)
 }
 
@@ -236,7 +237,7 @@ func (th openSubgroupCountableIndexThm) Read(instance any) openSubgroupCountable
 	return openSubgroupCountableIndexReading{fact: Read(th.entry, instance)}
 }
 
-func (th openSubgroupCountableIndexReading) At[Type0 TypePhantom](N *Member[Set[Type0], on.Any]) proof.PremiseGroup {
+func (th openSubgroupCountableIndexReading) At[Type0 TypePhantom](N *proof.Member[ext.Set[Type0], on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(N), N)
 }
 
@@ -252,7 +253,7 @@ func (th pettisLemmaThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pettisLemmaThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], T Typed[Set[Set[Type0]]], s Typed[Set[Type0]]) Fact {
+func (th pettisLemmaThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], T ext.Typed[ext.Set[ext.Set[Type0]]], s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(G, T, s)
 }
 
@@ -264,7 +265,7 @@ func (th pettisLemmaThm) Read(instance any) pettisLemmaReading {
 	return pettisLemmaReading{fact: Read(th.entry, instance)}
 }
 
-func (th pettisLemmaReading) At[Type0 TypePhantom](s Typed[Set[Type0]]) Fact {
+func (th pettisLemmaReading) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(s)
 }
 
@@ -280,7 +281,7 @@ func (th polishCoverCountableIffOpenThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th polishCoverCountableIffOpenThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], T Typed[Set[Set[Type0]]], N Typed[Set[Type0]]) Fact {
+func (th polishCoverCountableIffOpenThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], T ext.Typed[ext.Set[ext.Set[Type0]]], N ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(G, T, N)
 }
 

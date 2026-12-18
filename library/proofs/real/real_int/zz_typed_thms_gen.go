@@ -8,6 +8,7 @@ package real_int
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
@@ -22,7 +23,7 @@ func (th absBridgeThm) DepName() string { return th.entry.Name }
 
 func (th absBridgeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th absBridgeThm) At(x Typed[Int]) Fact {
+func (th absBridgeThm) At(x ext.Typed[Int]) Fact {
 	return At(th.entry, x)
 }
 
@@ -34,7 +35,7 @@ func (th addBridgeThm) DepName() string { return th.entry.Name }
 
 func (th addBridgeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th addBridgeThm) At(x, y Typed[Int]) Fact {
+func (th addBridgeThm) At(x, y ext.Typed[Int]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -46,7 +47,7 @@ func (th greaterBridgeThm) DepName() string { return th.entry.Name }
 
 func (th greaterBridgeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th greaterBridgeThm) At(x, y Typed[Int]) Fact {
+func (th greaterBridgeThm) At(x, y ext.Typed[Int]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -58,7 +59,7 @@ func (th greaterEqBridgeThm) DepName() string { return th.entry.Name }
 
 func (th greaterEqBridgeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th greaterEqBridgeThm) At(x, y Typed[Int]) Fact {
+func (th greaterEqBridgeThm) At(x, y ext.Typed[Int]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -74,7 +75,7 @@ func (th intOfRealDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th intOfRealDefThm) At(r Typed[Real]) Fact {
+func (th intOfRealDefThm) At(r ext.Typed[Real]) Fact {
 	return At(th.entry, r)
 }
 
@@ -86,7 +87,7 @@ func (th intOfRealMembershipThm) DepName() string { return th.entry.Name }
 
 func (th intOfRealMembershipThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th intOfRealMembershipThm) At(r Typed[Real]) Fact {
+func (th intOfRealMembershipThm) At(r ext.Typed[Real]) Fact {
 	return At(th.entry, r)
 }
 
@@ -98,7 +99,7 @@ func (th intOfRealRetractionThm) DepName() string { return th.entry.Name }
 
 func (th intOfRealRetractionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th intOfRealRetractionThm) At(x Typed[Int]) Fact {
+func (th intOfRealRetractionThm) At(x ext.Typed[Int]) Fact {
 	return At(th.entry, x)
 }
 
@@ -114,7 +115,7 @@ func (th intSumBridgeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th intSumBridgeThm) At[Type0 TypePhantom](s Typed[Set[Type0]], f Typed[Fun[Type0, Int]]) Fact {
+func (th intSumBridgeThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Type0, Int]]) Fact {
 	return th.Inst[Type0]().At(s, f)
 }
 
@@ -126,7 +127,7 @@ func (th intSumBridgeThm) Read(instance any) intSumBridgeReading {
 	return intSumBridgeReading{fact: Read(th.entry, instance)}
 }
 
-func (th intSumBridgeReading) At[Type0 TypePhantom](f Typed[Fun[Type0, Int]]) Fact {
+func (th intSumBridgeReading) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0, Int]]) Fact {
 	return th.fact.At(f)
 }
 
@@ -138,7 +139,7 @@ func (th integerAbsLessOneThm) DepName() string { return th.entry.Name }
 
 func (th integerAbsLessOneThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th integerAbsLessOneThm) At(k Typed[Real]) Fact {
+func (th integerAbsLessOneThm) At(k ext.Typed[Real]) Fact {
 	return At(th.entry, k)
 }
 
@@ -158,7 +159,7 @@ func (th integerClosedUnderAddThm) DepName() string { return th.entry.Name }
 
 func (th integerClosedUnderAddThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th integerClosedUnderAddThm) At(r, s Typed[Real]) Fact {
+func (th integerClosedUnderAddThm) At(r, s ext.Typed[Real]) Fact {
 	return At(th.entry, r, s)
 }
 
@@ -170,7 +171,7 @@ func (th integerClosedUnderAddThm) Read(instance any) integerClosedUnderAddReadi
 	return integerClosedUnderAddReading{fact: Read(th.entry, instance)}
 }
 
-func (th integerClosedUnderAddReading) At(s Typed[Real]) Fact {
+func (th integerClosedUnderAddReading) At(s ext.Typed[Real]) Fact {
 	return th.fact.At(s)
 }
 
@@ -182,7 +183,7 @@ func (th integerClosedUnderMulThm) DepName() string { return th.entry.Name }
 
 func (th integerClosedUnderMulThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th integerClosedUnderMulThm) At(r, s Typed[Real]) Fact {
+func (th integerClosedUnderMulThm) At(r, s ext.Typed[Real]) Fact {
 	return At(th.entry, r, s)
 }
 
@@ -194,7 +195,7 @@ func (th integerClosedUnderMulThm) Read(instance any) integerClosedUnderMulReadi
 	return integerClosedUnderMulReading{fact: Read(th.entry, instance)}
 }
 
-func (th integerClosedUnderMulReading) At(s Typed[Real]) Fact {
+func (th integerClosedUnderMulReading) At(s ext.Typed[Real]) Fact {
 	return th.fact.At(s)
 }
 
@@ -206,7 +207,7 @@ func (th integerClosedUnderNegThm) DepName() string { return th.entry.Name }
 
 func (th integerClosedUnderNegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th integerClosedUnderNegThm) At(r Typed[Real]) Fact {
+func (th integerClosedUnderNegThm) At(r ext.Typed[Real]) Fact {
 	return At(th.entry, r)
 }
 
@@ -230,7 +231,7 @@ func (th integerDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th integerDefThm) At(x Typed[Real]) Fact {
+func (th integerDefThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -242,7 +243,7 @@ func (th integerIffPlusMinusNatThm) DepName() string { return th.entry.Name }
 
 func (th integerIffPlusMinusNatThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th integerIffPlusMinusNatThm) At(x Typed[Real]) Fact {
+func (th integerIffPlusMinusNatThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -254,8 +255,28 @@ func (th integerOfNumThm) DepName() string { return th.entry.Name }
 
 func (th integerOfNumThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th integerOfNumThm) At(n Typed[Nat]) Fact {
+func (th integerOfNumThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
+}
+
+type integerSquareAtLeastOneThm struct{ entry *registry.ProofEntry }
+
+func (th integerSquareAtLeastOneThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th integerSquareAtLeastOneThm) DepName() string { return th.entry.Name }
+
+func (th integerSquareAtLeastOneThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th integerSquareAtLeastOneThm) At(x ext.Typed[Real]) Fact {
+	return At(th.entry, x)
+}
+
+type integerSquareAtLeastOneReading struct{ fact Fact }
+
+func (th integerSquareAtLeastOneReading) AsFact() Fact { return th.fact }
+
+func (th integerSquareAtLeastOneThm) Read(instance any) integerSquareAtLeastOneReading {
+	return integerSquareAtLeastOneReading{fact: Read(th.entry, instance)}
 }
 
 type integerSquareNaturalThm struct{ entry *registry.ProofEntry }
@@ -266,7 +287,7 @@ func (th integerSquareNaturalThm) DepName() string { return th.entry.Name }
 
 func (th integerSquareNaturalThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th integerSquareNaturalThm) At(x Typed[Real]) Fact {
+func (th integerSquareNaturalThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -286,7 +307,7 @@ func (th lessEqBridgeThm) DepName() string { return th.entry.Name }
 
 func (th lessEqBridgeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessEqBridgeThm) At(x, y Typed[Int]) Fact {
+func (th lessEqBridgeThm) At(x, y ext.Typed[Int]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -298,7 +319,7 @@ func (th lessThanBridgeThm) DepName() string { return th.entry.Name }
 
 func (th lessThanBridgeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessThanBridgeThm) At(x, y Typed[Int]) Fact {
+func (th lessThanBridgeThm) At(x, y ext.Typed[Int]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -310,7 +331,7 @@ func (th maxBridgeThm) DepName() string { return th.entry.Name }
 
 func (th maxBridgeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th maxBridgeThm) At(x, y Typed[Int]) Fact {
+func (th maxBridgeThm) At(x, y ext.Typed[Int]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -322,7 +343,7 @@ func (th minBridgeThm) DepName() string { return th.entry.Name }
 
 func (th minBridgeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th minBridgeThm) At(x, y Typed[Int]) Fact {
+func (th minBridgeThm) At(x, y ext.Typed[Int]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -334,7 +355,7 @@ func (th mulBridgeThm) DepName() string { return th.entry.Name }
 
 func (th mulBridgeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th mulBridgeThm) At(x, y Typed[Int]) Fact {
+func (th mulBridgeThm) At(x, y ext.Typed[Int]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -346,7 +367,7 @@ func (th negBridgeThm) DepName() string { return th.entry.Name }
 
 func (th negBridgeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th negBridgeThm) At(x Typed[Int]) Fact {
+func (th negBridgeThm) At(x ext.Typed[Int]) Fact {
 	return At(th.entry, x)
 }
 
@@ -358,7 +379,7 @@ func (th ofNumBridgeThm) DepName() string { return th.entry.Name }
 
 func (th ofNumBridgeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th ofNumBridgeThm) At(n Typed[Nat]) Fact {
+func (th ofNumBridgeThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -370,7 +391,7 @@ func (th powBridgeThm) DepName() string { return th.entry.Name }
 
 func (th powBridgeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th powBridgeThm) At(x Typed[Int], n Typed[Nat]) Fact {
+func (th powBridgeThm) At(x ext.Typed[Int], n ext.Typed[Nat]) Fact {
 	return At(th.entry, x, n)
 }
 
@@ -386,7 +407,7 @@ func (th realOfIntDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th realOfIntDefThm) At(p Typed[Prod[Nat, Nat]]) Fact {
+func (th realOfIntDefThm) At(p ext.Typed[ext.Prod[Nat, Nat]]) Fact {
 	return At(th.entry, p)
 }
 
@@ -422,7 +443,7 @@ func (th representativeInjectiveThm) DepName() string { return th.entry.Name }
 
 func (th representativeInjectiveThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th representativeInjectiveThm) At(x, y Typed[Int]) Fact {
+func (th representativeInjectiveThm) At(x, y ext.Typed[Int]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -434,7 +455,7 @@ func (th representativeIsIntegerThm) DepName() string { return th.entry.Name }
 
 func (th representativeIsIntegerThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th representativeIsIntegerThm) At(x Typed[Int]) Fact {
+func (th representativeIsIntegerThm) At(x ext.Typed[Int]) Fact {
 	return At(th.entry, x)
 }
 
@@ -446,7 +467,7 @@ func (th representativeIsPlusMinusNatThm) DepName() string { return th.entry.Nam
 
 func (th representativeIsPlusMinusNatThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th representativeIsPlusMinusNatThm) At(i Typed[Int]) Fact {
+func (th representativeIsPlusMinusNatThm) At(i ext.Typed[Int]) Fact {
 	return At(th.entry, i)
 }
 
@@ -458,7 +479,7 @@ func (th sgnBridgeThm) DepName() string { return th.entry.Name }
 
 func (th sgnBridgeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sgnBridgeThm) At(x Typed[Int]) Fact {
+func (th sgnBridgeThm) At(x ext.Typed[Int]) Fact {
 	return At(th.entry, x)
 }
 
@@ -470,6 +491,6 @@ func (th subBridgeThm) DepName() string { return th.entry.Name }
 
 func (th subBridgeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th subBridgeThm) At(x, y Typed[Int]) Fact {
+func (th subBridgeThm) At(x, y ext.Typed[Int]) Fact {
 	return At(th.entry, x, y)
 }

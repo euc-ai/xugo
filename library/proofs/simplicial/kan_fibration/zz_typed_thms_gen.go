@@ -8,6 +8,7 @@ package kan_fibration
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/simplicial/simplicial_set"
@@ -37,7 +38,7 @@ func (th connectingHomotopicThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th connectingHomotopicThm) At[Type0, Type1 TypePhantom](X Typed[SimplicialOps[Type0]], Y Typed[SimplicialOps[Type1]], p Typed[Fun2[Nat, Type0, Type1]], x_0 Typed[Type0], n Typed[Nat], z, z_ Typed[Type1], w, w_ Typed[Type0]) Fact {
+func (th connectingHomotopicThm) At[Type0, Type1 TypePhantom](X ext.Typed[SimplicialOps[Type0]], Y ext.Typed[SimplicialOps[Type1]], p ext.Typed[ext.Fun2[Nat, Type0, Type1]], x_0 ext.Typed[Type0], n ext.Typed[Nat], z, z_ ext.Typed[Type1], w, w_ ext.Typed[Type0]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(X, Y, p, x_0, n, z, z_, w, w_)
 }
 
@@ -49,7 +50,7 @@ func (th connectingHomotopicThm) Read(instance any) connectingHomotopicReading {
 	return connectingHomotopicReading{fact: Read(th.entry, instance)}
 }
 
-func (th connectingHomotopicReading) At[Type0, Type1 TypePhantom](x_0 Typed[Type0], n Typed[Nat], z, z_ Typed[Type1], w, w_ Typed[Type0]) Fact {
+func (th connectingHomotopicReading) At[Type0, Type1 TypePhantom](x_0 ext.Typed[Type0], n ext.Typed[Nat], z, z_ ext.Typed[Type1], w, w_ ext.Typed[Type0]) Fact {
 	return th.fact.At(x_0, n, z, z_, w, w_)
 }
 
@@ -65,7 +66,7 @@ func (th connectingLiftExistsThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th connectingLiftExistsThm) At[Type0, Type1 TypePhantom](X Typed[SimplicialOps[Type0]], Y Typed[SimplicialOps[Type1]], p Typed[Fun2[Nat, Type0, Type1]], x_0 Typed[Type0], n Typed[Nat], z Typed[Type1]) Fact {
+func (th connectingLiftExistsThm) At[Type0, Type1 TypePhantom](X ext.Typed[SimplicialOps[Type0]], Y ext.Typed[SimplicialOps[Type1]], p ext.Typed[ext.Fun2[Nat, Type0, Type1]], x_0 ext.Typed[Type0], n ext.Typed[Nat], z ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(X, Y, p, x_0, n, z)
 }
 
@@ -77,7 +78,7 @@ func (th connectingLiftExistsThm) Read(instance any) connectingLiftExistsReading
 	return connectingLiftExistsReading{fact: Read(th.entry, instance)}
 }
 
-func (th connectingLiftExistsReading) At[Type0, Type1 TypePhantom](x_0 Typed[Type0], n Typed[Nat], z Typed[Type1]) Fact {
+func (th connectingLiftExistsReading) At[Type0, Type1 TypePhantom](x_0 ext.Typed[Type0], n ext.Typed[Nat], z ext.Typed[Type1]) Fact {
 	return th.fact.At(x_0, n, z)
 }
 
@@ -93,7 +94,7 @@ func (th connectingLiftFaceThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th connectingLiftFaceThm) At[Type0, Type1 TypePhantom](X Typed[SimplicialOps[Type0]], Y Typed[SimplicialOps[Type1]], p Typed[Fun2[Nat, Type0, Type1]], x_0 Typed[Type0], n Typed[Nat], z Typed[Type1], w Typed[Type0]) Fact {
+func (th connectingLiftFaceThm) At[Type0, Type1 TypePhantom](X ext.Typed[SimplicialOps[Type0]], Y ext.Typed[SimplicialOps[Type1]], p ext.Typed[ext.Fun2[Nat, Type0, Type1]], x_0 ext.Typed[Type0], n ext.Typed[Nat], z ext.Typed[Type1], w ext.Typed[Type0]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(X, Y, p, x_0, n, z, w)
 }
 
@@ -105,7 +106,7 @@ func (th connectingLiftFaceThm) Read(instance any) connectingLiftFaceReading {
 	return connectingLiftFaceReading{fact: Read(th.entry, instance)}
 }
 
-func (th connectingLiftFaceReading) At[Type0, Type1 TypePhantom](x_0 Typed[Type0], n Typed[Nat], z Typed[Type1], w Typed[Type0]) Fact {
+func (th connectingLiftFaceReading) At[Type0, Type1 TypePhantom](x_0 ext.Typed[Type0], n ext.Typed[Nat], z ext.Typed[Type1], w ext.Typed[Type0]) Fact {
 	return th.fact.At(x_0, n, z, w)
 }
 
@@ -121,7 +122,7 @@ func (th connectingMapClassThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th connectingMapClassThm) At[Type0, Type1 TypePhantom](X Typed[SimplicialOps[Type0]], Y Typed[SimplicialOps[Type1]], p Typed[Fun2[Nat, Type0, Type1]], x_0 Typed[Type0], n Typed[Nat], z Typed[Type1], w Typed[Type0]) Fact {
+func (th connectingMapClassThm) At[Type0, Type1 TypePhantom](X ext.Typed[SimplicialOps[Type0]], Y ext.Typed[SimplicialOps[Type1]], p ext.Typed[ext.Fun2[Nat, Type0, Type1]], x_0 ext.Typed[Type0], n ext.Typed[Nat], z ext.Typed[Type1], w ext.Typed[Type0]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(X, Y, p, x_0, n, z, w)
 }
 
@@ -133,7 +134,7 @@ func (th connectingMapClassThm) Read(instance any) connectingMapClassReading {
 	return connectingMapClassReading{fact: Read(th.entry, instance)}
 }
 
-func (th connectingMapClassReading) At[Type0, Type1 TypePhantom](x_0 Typed[Type0], n Typed[Nat], z Typed[Type1], w Typed[Type0]) Fact {
+func (th connectingMapClassReading) At[Type0, Type1 TypePhantom](x_0 ext.Typed[Type0], n ext.Typed[Nat], z ext.Typed[Type1], w ext.Typed[Type0]) Fact {
 	return th.fact.At(x_0, n, z, w)
 }
 
@@ -149,7 +150,7 @@ func (th connectingMapHomThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th connectingMapHomThm) At[Type0, Type1 TypePhantom](X Typed[SimplicialOps[Type0]], Y Typed[SimplicialOps[Type1]], p Typed[Fun2[Nat, Type0, Type1]], x_0 Typed[Type0], n Typed[Nat]) Fact {
+func (th connectingMapHomThm) At[Type0, Type1 TypePhantom](X ext.Typed[SimplicialOps[Type0]], Y ext.Typed[SimplicialOps[Type1]], p ext.Typed[ext.Fun2[Nat, Type0, Type1]], x_0 ext.Typed[Type0], n ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(X, Y, p, x_0, n)
 }
 
@@ -161,7 +162,7 @@ func (th connectingMapHomThm) Read(instance any) connectingMapHomReading {
 	return connectingMapHomReading{fact: Read(th.entry, instance)}
 }
 
-func (th connectingMapHomReading) At[Type0 TypePhantom](x_0 Typed[Type0], n Typed[Nat]) Fact {
+func (th connectingMapHomReading) At[Type0 TypePhantom](x_0 ext.Typed[Type0], n ext.Typed[Nat]) Fact {
 	return th.fact.At(x_0, n)
 }
 
@@ -177,7 +178,7 @@ func (th connectingMapInThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th connectingMapInThm) At[Type0, Type1 TypePhantom](X Typed[SimplicialOps[Type0]], Y Typed[SimplicialOps[Type1]], p Typed[Fun2[Nat, Type0, Type1]], x_0 Typed[Type0], n Typed[Nat], L Typed[Set[Type1]]) Fact {
+func (th connectingMapInThm) At[Type0, Type1 TypePhantom](X ext.Typed[SimplicialOps[Type0]], Y ext.Typed[SimplicialOps[Type1]], p ext.Typed[ext.Fun2[Nat, Type0, Type1]], x_0 ext.Typed[Type0], n ext.Typed[Nat], L ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(X, Y, p, x_0, n, L)
 }
 
@@ -189,7 +190,7 @@ func (th connectingMapInThm) Read(instance any) connectingMapInReading {
 	return connectingMapInReading{fact: Read(th.entry, instance)}
 }
 
-func (th connectingMapInReading) At[Type0, Type1 TypePhantom](x_0 Typed[Type0], n Typed[Nat], L Typed[Set[Type1]]) Fact {
+func (th connectingMapInReading) At[Type0, Type1 TypePhantom](x_0 ext.Typed[Type0], n ext.Typed[Nat], L ext.Typed[ext.Set[Type1]]) Fact {
 	return th.fact.At(x_0, n, L)
 }
 
@@ -205,7 +206,7 @@ func (th connectingProductClassThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th connectingProductClassThm) At[Type0, Type1 TypePhantom](X Typed[SimplicialOps[Type0]], Y Typed[SimplicialOps[Type1]], p Typed[Fun2[Nat, Type0, Type1]], x_0 Typed[Type0], n Typed[Nat], z, zprime, W Typed[Type1], u, v, w Typed[Type0]) Fact {
+func (th connectingProductClassThm) At[Type0, Type1 TypePhantom](X ext.Typed[SimplicialOps[Type0]], Y ext.Typed[SimplicialOps[Type1]], p ext.Typed[ext.Fun2[Nat, Type0, Type1]], x_0 ext.Typed[Type0], n ext.Typed[Nat], z, zprime, W ext.Typed[Type1], u, v, w ext.Typed[Type0]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(X, Y, p, x_0, n, z, zprime, W, u, v, w)
 }
 
@@ -217,7 +218,7 @@ func (th connectingProductClassThm) Read(instance any) connectingProductClassRea
 	return connectingProductClassReading{fact: Read(th.entry, instance)}
 }
 
-func (th connectingProductClassReading) At[Type0, Type1 TypePhantom](x_0 Typed[Type0], n Typed[Nat], z, zprime, W Typed[Type1], u, v, w Typed[Type0]) Fact {
+func (th connectingProductClassReading) At[Type0, Type1 TypePhantom](x_0 ext.Typed[Type0], n ext.Typed[Nat], z, zprime, W ext.Typed[Type1], u, v, w ext.Typed[Type0]) Fact {
 	return th.fact.At(x_0, n, z, zprime, W, u, v, w)
 }
 
@@ -233,7 +234,7 @@ func (th connectingProductLiftThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th connectingProductLiftThm) At[Type0, Type1 TypePhantom](X Typed[SimplicialOps[Type0]], Y Typed[SimplicialOps[Type1]], p Typed[Fun2[Nat, Type0, Type1]], x_0 Typed[Type0], n Typed[Nat], W Typed[Type1], u, v Typed[Type0]) Fact {
+func (th connectingProductLiftThm) At[Type0, Type1 TypePhantom](X ext.Typed[SimplicialOps[Type0]], Y ext.Typed[SimplicialOps[Type1]], p ext.Typed[ext.Fun2[Nat, Type0, Type1]], x_0 ext.Typed[Type0], n ext.Typed[Nat], W ext.Typed[Type1], u, v ext.Typed[Type0]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(X, Y, p, x_0, n, W, u, v)
 }
 
@@ -245,7 +246,7 @@ func (th connectingProductLiftThm) Read(instance any) connectingProductLiftReadi
 	return connectingProductLiftReading{fact: Read(th.entry, instance)}
 }
 
-func (th connectingProductLiftReading) At[Type0, Type1 TypePhantom](x_0 Typed[Type0], n Typed[Nat], W Typed[Type1], u, v Typed[Type0]) Fact {
+func (th connectingProductLiftReading) At[Type0, Type1 TypePhantom](x_0 ext.Typed[Type0], n ext.Typed[Nat], W ext.Typed[Type1], u, v ext.Typed[Type0]) Fact {
 	return th.fact.At(x_0, n, W, u, v)
 }
 
@@ -261,7 +262,7 @@ func (th exactAtBaseThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th exactAtBaseThm) At[Type0, Type1 TypePhantom](X Typed[SimplicialOps[Type0]], Y Typed[SimplicialOps[Type1]], p Typed[Fun2[Nat, Type0, Type1]], x_0 Typed[Type0], n Typed[Nat], L Typed[Set[Type1]]) Fact {
+func (th exactAtBaseThm) At[Type0, Type1 TypePhantom](X ext.Typed[SimplicialOps[Type0]], Y ext.Typed[SimplicialOps[Type1]], p ext.Typed[ext.Fun2[Nat, Type0, Type1]], x_0 ext.Typed[Type0], n ext.Typed[Nat], L ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(X, Y, p, x_0, n, L)
 }
 
@@ -273,7 +274,7 @@ func (th exactAtBaseThm) Read(instance any) exactAtBaseReading {
 	return exactAtBaseReading{fact: Read(th.entry, instance)}
 }
 
-func (th exactAtBaseReading) At[Type0, Type1 TypePhantom](x_0 Typed[Type0], n Typed[Nat], L Typed[Set[Type1]]) Fact {
+func (th exactAtBaseReading) At[Type0, Type1 TypePhantom](x_0 ext.Typed[Type0], n ext.Typed[Nat], L ext.Typed[ext.Set[Type1]]) Fact {
 	return th.fact.At(x_0, n, L)
 }
 
@@ -289,7 +290,7 @@ func (th exactAtFiberThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th exactAtFiberThm) At[Type0, Type1 TypePhantom](X Typed[SimplicialOps[Type0]], Y Typed[SimplicialOps[Type1]], p Typed[Fun2[Nat, Type0, Type1]], x_0 Typed[Type0], n Typed[Nat], K Typed[Set[Type0]]) Fact {
+func (th exactAtFiberThm) At[Type0, Type1 TypePhantom](X ext.Typed[SimplicialOps[Type0]], Y ext.Typed[SimplicialOps[Type1]], p ext.Typed[ext.Fun2[Nat, Type0, Type1]], x_0 ext.Typed[Type0], n ext.Typed[Nat], K ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(X, Y, p, x_0, n, K)
 }
 
@@ -301,7 +302,7 @@ func (th exactAtFiberThm) Read(instance any) exactAtFiberReading {
 	return exactAtFiberReading{fact: Read(th.entry, instance)}
 }
 
-func (th exactAtFiberReading) At[Type0 TypePhantom](x_0 Typed[Type0], n Typed[Nat], K Typed[Set[Type0]]) Fact {
+func (th exactAtFiberReading) At[Type0 TypePhantom](x_0 ext.Typed[Type0], n ext.Typed[Nat], K ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(x_0, n, K)
 }
 
@@ -317,7 +318,7 @@ func (th exactAtTotalThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th exactAtTotalThm) At[Type0, Type1 TypePhantom](X Typed[SimplicialOps[Type0]], Y Typed[SimplicialOps[Type1]], p Typed[Fun2[Nat, Type0, Type1]], x_0 Typed[Type0], n Typed[Nat], C Typed[Set[Type0]]) Fact {
+func (th exactAtTotalThm) At[Type0, Type1 TypePhantom](X ext.Typed[SimplicialOps[Type0]], Y ext.Typed[SimplicialOps[Type1]], p ext.Typed[ext.Fun2[Nat, Type0, Type1]], x_0 ext.Typed[Type0], n ext.Typed[Nat], C ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(X, Y, p, x_0, n, C)
 }
 
@@ -329,7 +330,7 @@ func (th exactAtTotalThm) Read(instance any) exactAtTotalReading {
 	return exactAtTotalReading{fact: Read(th.entry, instance)}
 }
 
-func (th exactAtTotalReading) At[Type0 TypePhantom](x_0 Typed[Type0], n Typed[Nat], C Typed[Set[Type0]]) Fact {
+func (th exactAtTotalReading) At[Type0 TypePhantom](x_0 ext.Typed[Type0], n ext.Typed[Nat], C ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(x_0, n, C)
 }
 
@@ -345,7 +346,7 @@ func (th fiberBasePointThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th fiberBasePointThm) At[Type0, Type1 TypePhantom](X Typed[SimplicialOps[Type0]], Y Typed[SimplicialOps[Type1]], F Typed[Fun2[Nat, Type0, Type1]], x_0 Typed[Type0]) Fact {
+func (th fiberBasePointThm) At[Type0, Type1 TypePhantom](X ext.Typed[SimplicialOps[Type0]], Y ext.Typed[SimplicialOps[Type1]], F ext.Typed[ext.Fun2[Nat, Type0, Type1]], x_0 ext.Typed[Type0]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(X, Y, F, x_0)
 }
 
@@ -361,7 +362,7 @@ func (th fiberInclusionClassThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th fiberInclusionClassThm) At[Type0, Type1 TypePhantom](X Typed[SimplicialOps[Type0]], Y Typed[SimplicialOps[Type1]], F Typed[Fun2[Nat, Type0, Type1]], x_0 Typed[Type0], n Typed[Nat], a Typed[Type0]) Fact {
+func (th fiberInclusionClassThm) At[Type0, Type1 TypePhantom](X ext.Typed[SimplicialOps[Type0]], Y ext.Typed[SimplicialOps[Type1]], F ext.Typed[ext.Fun2[Nat, Type0, Type1]], x_0 ext.Typed[Type0], n ext.Typed[Nat], a ext.Typed[Type0]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(X, Y, F, x_0, n, a)
 }
 
@@ -373,7 +374,7 @@ func (th fiberInclusionClassThm) Read(instance any) fiberInclusionClassReading {
 	return fiberInclusionClassReading{fact: Read(th.entry, instance)}
 }
 
-func (th fiberInclusionClassReading) At[Type0 TypePhantom](x_0 Typed[Type0], n Typed[Nat], a Typed[Type0]) Fact {
+func (th fiberInclusionClassReading) At[Type0 TypePhantom](x_0 ext.Typed[Type0], n ext.Typed[Nat], a ext.Typed[Type0]) Fact {
 	return th.fact.At(x_0, n, a)
 }
 
@@ -389,7 +390,7 @@ func (th fiberKanThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th fiberKanThm) At[Type0, Type1 TypePhantom](X Typed[SimplicialOps[Type0]], Y Typed[SimplicialOps[Type1]], p Typed[Fun2[Nat, Type0, Type1]], y_0 Typed[Type1]) Fact {
+func (th fiberKanThm) At[Type0, Type1 TypePhantom](X ext.Typed[SimplicialOps[Type0]], Y ext.Typed[SimplicialOps[Type1]], p ext.Typed[ext.Fun2[Nat, Type0, Type1]], y_0 ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(X, Y, p, y_0)
 }
 
@@ -401,7 +402,7 @@ func (th fiberKanThm) Read(instance any) fiberKanReading {
 	return fiberKanReading{fact: Read(th.entry, instance)}
 }
 
-func (th fiberKanReading) At[Type1 TypePhantom](y_0 Typed[Type1]) Fact {
+func (th fiberKanReading) At[Type1 TypePhantom](y_0 ext.Typed[Type1]) Fact {
 	return th.fact.At(y_0)
 }
 
@@ -417,7 +418,7 @@ func (th fiberSimplicialSetThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th fiberSimplicialSetThm) At[Type0, Type1 TypePhantom](X Typed[SimplicialOps[Type0]], Y Typed[SimplicialOps[Type1]], F Typed[Fun2[Nat, Type0, Type1]], y_0 Typed[Type1]) Fact {
+func (th fiberSimplicialSetThm) At[Type0, Type1 TypePhantom](X ext.Typed[SimplicialOps[Type0]], Y ext.Typed[SimplicialOps[Type1]], F ext.Typed[ext.Fun2[Nat, Type0, Type1]], y_0 ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(X, Y, F, y_0)
 }
 
@@ -429,7 +430,7 @@ func (th fiberSimplicialSetThm) Read(instance any) fiberSimplicialSetReading {
 	return fiberSimplicialSetReading{fact: Read(th.entry, instance)}
 }
 
-func (th fiberSimplicialSetReading) At[Type1 TypePhantom](y_0 Typed[Type1]) Fact {
+func (th fiberSimplicialSetReading) At[Type1 TypePhantom](y_0 ext.Typed[Type1]) Fact {
 	return th.fact.At(y_0)
 }
 
@@ -445,7 +446,7 @@ func (th fiberSphereThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th fiberSphereThm) At[Type0, Type1 TypePhantom](X Typed[SimplicialOps[Type0]], Y Typed[SimplicialOps[Type1]], F Typed[Fun2[Nat, Type0, Type1]], x_0 Typed[Type0], n Typed[Nat], x Typed[Type0]) Fact {
+func (th fiberSphereThm) At[Type0, Type1 TypePhantom](X ext.Typed[SimplicialOps[Type0]], Y ext.Typed[SimplicialOps[Type1]], F ext.Typed[ext.Fun2[Nat, Type0, Type1]], x_0 ext.Typed[Type0], n ext.Typed[Nat], x ext.Typed[Type0]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(X, Y, F, x_0, n, x)
 }
 
@@ -461,7 +462,7 @@ func (th fiberSubThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th fiberSubThm) At[Type0, Type1 TypePhantom](X Typed[SimplicialOps[Type0]], Y Typed[SimplicialOps[Type1]], F Typed[Fun2[Nat, Type0, Type1]], y_0 Typed[Type1]) Fact {
+func (th fiberSubThm) At[Type0, Type1 TypePhantom](X ext.Typed[SimplicialOps[Type0]], Y ext.Typed[SimplicialOps[Type1]], F ext.Typed[ext.Fun2[Nat, Type0, Type1]], y_0 ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(X, Y, F, y_0)
 }
 
@@ -473,7 +474,7 @@ func (th fiberSubThm) Read(instance any) fiberSubReading {
 	return fiberSubReading{fact: Read(th.entry, instance)}
 }
 
-func (th fiberSubReading) At[Type1 TypePhantom](y_0 Typed[Type1]) Fact {
+func (th fiberSubReading) At[Type1 TypePhantom](y_0 ext.Typed[Type1]) Fact {
 	return th.fact.At(y_0)
 }
 
@@ -489,7 +490,7 @@ func (th fibrationComposeThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindC)
 }
 
-func (th fibrationComposeThm) At[Type0, Type1, Type2 TypePhantom](X Typed[SimplicialOps[Type0]], Y Typed[SimplicialOps[Type1]], Z Typed[SimplicialOps[Type2]], p Typed[Fun2[Nat, Type0, Type1]], q Typed[Fun2[Nat, Type1, Type2]]) Fact {
+func (th fibrationComposeThm) At[Type0, Type1, Type2 TypePhantom](X ext.Typed[SimplicialOps[Type0]], Y ext.Typed[SimplicialOps[Type1]], Z ext.Typed[SimplicialOps[Type2]], p ext.Typed[ext.Fun2[Nat, Type0, Type1]], q ext.Typed[ext.Fun2[Nat, Type1, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(X, Y, Z, p, q)
 }
 
@@ -501,7 +502,7 @@ func (th fibrationComposeThm) Read(instance any) fibrationComposeReading {
 	return fibrationComposeReading{fact: Read(th.entry, instance)}
 }
 
-func (th fibrationComposeReading) At[Type1, Type2 TypePhantom](Z Typed[SimplicialOps[Type2]], q Typed[Fun2[Nat, Type1, Type2]]) Fact {
+func (th fibrationComposeReading) At[Type1, Type2 TypePhantom](Z ext.Typed[SimplicialOps[Type2]], q ext.Typed[ext.Fun2[Nat, Type1, Type2]]) Fact {
 	return th.fact.At(Z, q)
 }
 
@@ -517,7 +518,7 @@ func (th fibrationLiftThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th fibrationLiftThm) At[Type0, Type1 TypePhantom](X Typed[SimplicialOps[Type0]], Y Typed[SimplicialOps[Type1]], p Typed[Fun2[Nat, Type0, Type1]], n, k Typed[Nat], y Typed[Fun[Nat, Type0]], z Typed[Type1]) Fact {
+func (th fibrationLiftThm) At[Type0, Type1 TypePhantom](X ext.Typed[SimplicialOps[Type0]], Y ext.Typed[SimplicialOps[Type1]], p ext.Typed[ext.Fun2[Nat, Type0, Type1]], n, k ext.Typed[Nat], y ext.Typed[ext.Fun[Nat, Type0]], z ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(X, Y, p, n, k, y, z)
 }
 
@@ -529,7 +530,7 @@ func (th fibrationLiftThm) Read(instance any) fibrationLiftReading {
 	return fibrationLiftReading{fact: Read(th.entry, instance)}
 }
 
-func (th fibrationLiftReading) At[Type0, Type1 TypePhantom](n, k Typed[Nat], y Typed[Fun[Nat, Type0]], z Typed[Type1]) Fact {
+func (th fibrationLiftReading) At[Type0, Type1 TypePhantom](n, k ext.Typed[Nat], y ext.Typed[ext.Fun[Nat, Type0]], z ext.Typed[Type1]) Fact {
 	return th.fact.At(n, k, y, z)
 }
 
@@ -545,7 +546,7 @@ func (th fibrationMapThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th fibrationMapThm) At[Type0, Type1 TypePhantom](X Typed[SimplicialOps[Type0]], Y Typed[SimplicialOps[Type1]], p Typed[Fun2[Nat, Type0, Type1]]) Fact {
+func (th fibrationMapThm) At[Type0, Type1 TypePhantom](X ext.Typed[SimplicialOps[Type0]], Y ext.Typed[SimplicialOps[Type1]], p ext.Typed[ext.Fun2[Nat, Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(X, Y, p)
 }
 
@@ -573,7 +574,7 @@ func (th kanFibrationThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.ProofEntry, bindA, bindB)
 }
 
-func (th kanFibrationThm) At[Type0, Type1 TypePhantom](X Typed[SimplicialOps[Type0]], Y Typed[SimplicialOps[Type1]], p Typed[Fun2[Nat, Type0, Type1]]) Fact {
+func (th kanFibrationThm) At[Type0, Type1 TypePhantom](X ext.Typed[SimplicialOps[Type0]], Y ext.Typed[SimplicialOps[Type1]], p ext.Typed[ext.Fun2[Nat, Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(X, Y, p)
 }
 
@@ -589,7 +590,7 @@ func (th kanIffFibrationToPointThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th kanIffFibrationToPointThm) At[Type0, Type1 TypePhantom](X Typed[SimplicialOps[Type0]], a Typed[Type1]) Fact {
+func (th kanIffFibrationToPointThm) At[Type0, Type1 TypePhantom](X ext.Typed[SimplicialOps[Type0]], a ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(X, a)
 }
 
@@ -601,7 +602,7 @@ func (th kanIffFibrationToPointThm) Read(instance any) kanIffFibrationToPointRea
 	return kanIffFibrationToPointReading{fact: Read(th.entry, instance)}
 }
 
-func (th kanIffFibrationToPointReading) At[Type1 TypePhantom](a Typed[Type1]) Fact {
+func (th kanIffFibrationToPointReading) At[Type1 TypePhantom](a ext.Typed[Type1]) Fact {
 	return th.fact.At(a)
 }
 
@@ -617,7 +618,7 @@ func (th leftFibrationThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.ProofEntry, bindA, bindB)
 }
 
-func (th leftFibrationThm) At[Type0, Type1 TypePhantom](X Typed[SimplicialOps[Type0]], Y Typed[SimplicialOps[Type1]], p Typed[Fun2[Nat, Type0, Type1]]) Fact {
+func (th leftFibrationThm) At[Type0, Type1 TypePhantom](X ext.Typed[SimplicialOps[Type0]], Y ext.Typed[SimplicialOps[Type1]], p ext.Typed[ext.Fun2[Nat, Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(X, Y, p)
 }
 
@@ -633,7 +634,7 @@ func (th leftFibrationLiftThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th leftFibrationLiftThm) At[Type0, Type1 TypePhantom](X Typed[SimplicialOps[Type0]], Y Typed[SimplicialOps[Type1]], p Typed[Fun2[Nat, Type0, Type1]], n, k Typed[Nat], y Typed[Fun[Nat, Type0]], z Typed[Type1]) Fact {
+func (th leftFibrationLiftThm) At[Type0, Type1 TypePhantom](X ext.Typed[SimplicialOps[Type0]], Y ext.Typed[SimplicialOps[Type1]], p ext.Typed[ext.Fun2[Nat, Type0, Type1]], n, k ext.Typed[Nat], y ext.Typed[ext.Fun[Nat, Type0]], z ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(X, Y, p, n, k, y, z)
 }
 
@@ -645,7 +646,7 @@ func (th leftFibrationLiftThm) Read(instance any) leftFibrationLiftReading {
 	return leftFibrationLiftReading{fact: Read(th.entry, instance)}
 }
 
-func (th leftFibrationLiftReading) At[Type0, Type1 TypePhantom](n, k Typed[Nat], y Typed[Fun[Nat, Type0]], z Typed[Type1]) Fact {
+func (th leftFibrationLiftReading) At[Type0, Type1 TypePhantom](n, k ext.Typed[Nat], y ext.Typed[ext.Fun[Nat, Type0]], z ext.Typed[Type1]) Fact {
 	return th.fact.At(n, k, y, z)
 }
 
@@ -661,7 +662,7 @@ func (th leftFibrationMapThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th leftFibrationMapThm) At[Type0, Type1 TypePhantom](X Typed[SimplicialOps[Type0]], Y Typed[SimplicialOps[Type1]], p Typed[Fun2[Nat, Type0, Type1]]) Fact {
+func (th leftFibrationMapThm) At[Type0, Type1 TypePhantom](X ext.Typed[SimplicialOps[Type0]], Y ext.Typed[SimplicialOps[Type1]], p ext.Typed[ext.Fun2[Nat, Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(X, Y, p)
 }
 
@@ -689,7 +690,7 @@ func (th leftFibrationTriangleLiftThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th leftFibrationTriangleLiftThm) At[Type0, Type1 TypePhantom](X Typed[SimplicialOps[Type0]], Y Typed[SimplicialOps[Type1]], p Typed[Fun2[Nat, Type0, Type1]], g, h Typed[Type0], t Typed[Type1]) Fact {
+func (th leftFibrationTriangleLiftThm) At[Type0, Type1 TypePhantom](X ext.Typed[SimplicialOps[Type0]], Y ext.Typed[SimplicialOps[Type1]], p ext.Typed[ext.Fun2[Nat, Type0, Type1]], g, h ext.Typed[Type0], t ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(X, Y, p, g, h, t)
 }
 
@@ -701,7 +702,7 @@ func (th leftFibrationTriangleLiftThm) Read(instance any) leftFibrationTriangleL
 	return leftFibrationTriangleLiftReading{fact: Read(th.entry, instance)}
 }
 
-func (th leftFibrationTriangleLiftReading) At[Type0, Type1 TypePhantom](g, h Typed[Type0], t Typed[Type1]) Fact {
+func (th leftFibrationTriangleLiftReading) At[Type0, Type1 TypePhantom](g, h ext.Typed[Type0], t ext.Typed[Type1]) Fact {
 	return th.fact.At(g, h, t)
 }
 
@@ -721,7 +722,7 @@ func (th simplicialConnectingMapDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th simplicialConnectingMapDefThm) At[Type0, Type1 TypePhantom](X Typed[SimplicialOps[Type0]], Y Typed[SimplicialOps[Type1]], p Typed[Fun2[Nat, Type0, Type1]], x_0 Typed[Type0], n Typed[Nat], L Typed[Set[Type1]]) Fact {
+func (th simplicialConnectingMapDefThm) At[Type0, Type1 TypePhantom](X ext.Typed[SimplicialOps[Type0]], Y ext.Typed[SimplicialOps[Type1]], p ext.Typed[ext.Fun2[Nat, Type0, Type1]], x_0 ext.Typed[Type0], n ext.Typed[Nat], L ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(X, Y, p, x_0, n, L)
 }
 
@@ -741,7 +742,7 @@ func (th simplicialFiberDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th simplicialFiberDefThm) At[Type0, Type1 TypePhantom](X Typed[SimplicialOps[Type0]], Y Typed[SimplicialOps[Type1]], p Typed[Fun2[Nat, Type0, Type1]], y_0 Typed[Type1]) Fact {
+func (th simplicialFiberDefThm) At[Type0, Type1 TypePhantom](X ext.Typed[SimplicialOps[Type0]], Y ext.Typed[SimplicialOps[Type1]], p ext.Typed[ext.Fun2[Nat, Type0, Type1]], y_0 ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(X, Y, p, y_0)
 }
 
@@ -757,7 +758,7 @@ func (th totalKanThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th totalKanThm) At[Type0, Type1 TypePhantom](X Typed[SimplicialOps[Type0]], Y Typed[SimplicialOps[Type1]], p Typed[Fun2[Nat, Type0, Type1]]) Fact {
+func (th totalKanThm) At[Type0, Type1 TypePhantom](X ext.Typed[SimplicialOps[Type0]], Y ext.Typed[SimplicialOps[Type1]], p ext.Typed[ext.Fun2[Nat, Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(X, Y, p)
 }
 
@@ -785,6 +786,6 @@ func (th simplicialFiberSimplicesDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th simplicialFiberSimplicesDefThm) At[Type0, Type1 TypePhantom](X Typed[SimplicialOps[Type0]], Y Typed[SimplicialOps[Type1]], p Typed[Fun2[Nat, Type0, Type1]], y_0 Typed[Type1], n Typed[Nat]) Fact {
+func (th simplicialFiberSimplicesDefThm) At[Type0, Type1 TypePhantom](X ext.Typed[SimplicialOps[Type0]], Y ext.Typed[SimplicialOps[Type1]], p ext.Typed[ext.Fun2[Nat, Type0, Type1]], y_0 ext.Typed[Type1], n ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(X, Y, p, y_0, n)
 }

@@ -7,6 +7,7 @@
 package simplex_integral
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
@@ -21,7 +22,7 @@ func (th adjacentSwapOutThm) DepName() string { return th.entry.Name }
 
 func (th adjacentSwapOutThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th adjacentSwapOutThm) At(n, p, k Typed[Nat], R Typed[Real], G Typed[Fun[Fun[Nat, Real], Real]], q Typed[Fun[Nat, Real]]) Fact {
+func (th adjacentSwapOutThm) At(n, p, k ext.Typed[Nat], R ext.Typed[Real], G ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]], q ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, n, p, k, R, G, q)
 }
 
@@ -33,7 +34,7 @@ func (th adjacentSwapSumThm) DepName() string { return th.entry.Name }
 
 func (th adjacentSwapSumThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th adjacentSwapSumThm) At(m, p Typed[Nat], x Typed[Fun[Nat, Real]]) Fact {
+func (th adjacentSwapSumThm) At(m, p ext.Typed[Nat], x ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, m, p, x)
 }
 
@@ -45,7 +46,7 @@ func (th affineCoordinatesInSimplexThm) DepName() string { return th.entry.Name 
 
 func (th affineCoordinatesInSimplexThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th affineCoordinatesInSimplexThm) At(k Typed[Nat], y Typed[Fun[Nat, Real]]) Fact {
+func (th affineCoordinatesInSimplexThm) At(k ext.Typed[Nat], y ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, k, y)
 }
 
@@ -57,7 +58,7 @@ func (th consInSimplexThm) DepName() string { return th.entry.Name }
 
 func (th consInSimplexThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th consInSimplexThm) At[DimK DimPhantom](R Typed[Real], q *Inhabited[Real, DimK], t Typed[Real]) proof.PremiseGroup {
+func (th consInSimplexThm) At[DimK DimPhantom](R ext.Typed[Real], q *proof.Inhabited[Real, DimK], t ext.Typed[Real]) proof.PremiseGroup {
 	return GroupPremises(q, At(th.entry, proof.SameDimension(q.Dim()), R, q, t))
 }
 
@@ -69,7 +70,7 @@ func (th coordinateDivergenceThm) DepName() string { return th.entry.Name }
 
 func (th coordinateDivergenceThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th coordinateDivergenceThm) At(k, j Typed[Nat], U Typed[Set[Fun[Nat, Real]]], f Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+func (th coordinateDivergenceThm) At(k, j ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], f ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
 	return At(th.entry, k, j, U, f)
 }
 
@@ -81,7 +82,7 @@ func (th coordinateDivergenceThm) Read(instance any) coordinateDivergenceReading
 	return coordinateDivergenceReading{fact: Read(th.entry, instance)}
 }
 
-func (th coordinateDivergenceReading) At(U Typed[Set[Fun[Nat, Real]]], f Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+func (th coordinateDivergenceReading) At(U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], f ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
 	return th.fact.At(U, f)
 }
 
@@ -93,7 +94,7 @@ func (th euclideanSimplexStokesThm) DepName() string { return th.entry.Name }
 
 func (th euclideanSimplexStokesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th euclideanSimplexStokesThm) At(k Typed[Nat], U Typed[Set[Fun[Nat, Real]]], α Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) Fact {
+func (th euclideanSimplexStokesThm) At(k ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], α ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]) Fact {
 	return At(th.entry, k, U, α)
 }
 
@@ -105,7 +106,7 @@ func (th firstCoordinateInnermostThm) DepName() string { return th.entry.Name }
 
 func (th firstCoordinateInnermostThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th firstCoordinateInnermostThm) At(k Typed[Nat], g Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+func (th firstCoordinateInnermostThm) At(k ext.Typed[Nat], g ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
 	return At(th.entry, k, g)
 }
 
@@ -117,7 +118,7 @@ func (th firstCoordinateIntegralThm) DepName() string { return th.entry.Name }
 
 func (th firstCoordinateIntegralThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th firstCoordinateIntegralThm) At(k Typed[Nat], R Typed[Real], Φ Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+func (th firstCoordinateIntegralThm) At(k ext.Typed[Nat], R ext.Typed[Real], Φ ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
 	return At(th.entry, k, R, Φ)
 }
 
@@ -129,7 +130,7 @@ func (th flipInvarianceThm) DepName() string { return th.entry.Name }
 
 func (th flipInvarianceThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th flipInvarianceThm) At(k Typed[Nat], R Typed[Real], G Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+func (th flipInvarianceThm) At(k ext.Typed[Nat], R ext.Typed[Real], G ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
 	return At(th.entry, k, R, G)
 }
 
@@ -141,7 +142,7 @@ func (th integrateOutThm) DepName() string { return th.entry.Name }
 
 func (th integrateOutThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th integrateOutThm) At(m, k Typed[Nat], R Typed[Real], G Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+func (th integrateOutThm) At(m, k ext.Typed[Nat], R ext.Typed[Real], G ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
 	return At(th.entry, m, k, R, G)
 }
 
@@ -153,7 +154,7 @@ func (th integrateOutEverythingThm) DepName() string { return th.entry.Name }
 
 func (th integrateOutEverythingThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th integrateOutEverythingThm) At(m Typed[Nat], R Typed[Real], g Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+func (th integrateOutEverythingThm) At(m ext.Typed[Nat], R ext.Typed[Real], g ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
 	return At(th.entry, m, R, g)
 }
 
@@ -165,7 +166,7 @@ func (th integrateOutStepThm) DepName() string { return th.entry.Name }
 
 func (th integrateOutStepThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th integrateOutStepThm) At(m, k Typed[Nat], R Typed[Real], G Typed[Fun[Fun[Nat, Real], Real]], q Typed[Fun[Nat, Real]]) Fact {
+func (th integrateOutStepThm) At(m, k ext.Typed[Nat], R ext.Typed[Real], G ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]], q ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, m, k, R, G, q)
 }
 
@@ -177,7 +178,7 @@ func (th moveCoordinateContinuousThm) DepName() string { return th.entry.Name }
 
 func (th moveCoordinateContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th moveCoordinateContinuousThm) At(m, j Typed[Nat]) Fact {
+func (th moveCoordinateContinuousThm) At(m, j ext.Typed[Nat]) Fact {
 	return At(th.entry, m, j)
 }
 
@@ -201,7 +202,7 @@ func (th moveCoordinateStepThm) DepName() string { return th.entry.Name }
 
 func (th moveCoordinateStepThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th moveCoordinateStepThm) At(j Typed[Nat], x Typed[Fun[Nat, Real]]) Fact {
+func (th moveCoordinateStepThm) At(j ext.Typed[Nat], x ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, j, x)
 }
 
@@ -213,7 +214,7 @@ func (th nestedIntegralThm) DepName() string { return th.entry.Name }
 
 func (th nestedIntegralThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th nestedIntegralThm) At(m Typed[Nat], R Typed[Real], g Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+func (th nestedIntegralThm) At(m ext.Typed[Nat], R ext.Typed[Real], g ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
 	return At(th.entry, m, R, g)
 }
 
@@ -225,7 +226,7 @@ func (th prependInSimplexThm) DepName() string { return th.entry.Name }
 
 func (th prependInSimplexThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th prependInSimplexThm) At(k Typed[Nat], R Typed[Real], q Typed[Fun[Nat, Real]], t Typed[Real]) Fact {
+func (th prependInSimplexThm) At(k ext.Typed[Nat], R ext.Typed[Real], q ext.Typed[ext.Fun[Nat, Real]], t ext.Typed[Real]) Fact {
 	return At(th.entry, k, R, q, t)
 }
 
@@ -237,7 +238,7 @@ func (th prependSumThm) DepName() string { return th.entry.Name }
 
 func (th prependSumThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th prependSumThm) At(k Typed[Nat], t Typed[Real], q Typed[Fun[Nat, Real]]) Fact {
+func (th prependSumThm) At(k ext.Typed[Nat], t ext.Typed[Real], q ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, k, t, q)
 }
 
@@ -249,7 +250,7 @@ func (th putInSimplexThm) DepName() string { return th.entry.Name }
 
 func (th putInSimplexThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th putInSimplexThm) At(j, m Typed[Nat], R Typed[Real], x Typed[Fun[Nat, Real]]) Fact {
+func (th putInSimplexThm) At(j, m ext.Typed[Nat], R ext.Typed[Real], x ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, j, m, R, x)
 }
 
@@ -261,7 +262,7 @@ func (th putInSimplexThm) Read(instance any) putInSimplexReading {
 	return putInSimplexReading{fact: Read(th.entry, instance)}
 }
 
-func (th putInSimplexReading) At(R Typed[Real], x Typed[Fun[Nat, Real]]) Fact {
+func (th putInSimplexReading) At(R ext.Typed[Real], x ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return th.fact.At(R, x)
 }
 
@@ -273,7 +274,7 @@ func (th putInvarianceThm) DepName() string { return th.entry.Name }
 
 func (th putInvarianceThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th putInvarianceThm) At(p, m Typed[Nat], R Typed[Real], G Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+func (th putInvarianceThm) At(p, m ext.Typed[Nat], R ext.Typed[Real], G ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
 	return At(th.entry, p, m, R, G)
 }
 
@@ -285,7 +286,7 @@ func (th putInvarianceThm) Read(instance any) putInvarianceReading {
 	return putInvarianceReading{fact: Read(th.entry, instance)}
 }
 
-func (th putInvarianceReading) At(R Typed[Real], G Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+func (th putInvarianceReading) At(R ext.Typed[Real], G ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
 	return th.fact.At(R, G)
 }
 
@@ -297,7 +298,7 @@ func (th putSumThm) DepName() string { return th.entry.Name }
 
 func (th putSumThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th putSumThm) At(p, m Typed[Nat], x Typed[Fun[Nat, Real]]) Fact {
+func (th putSumThm) At(p, m ext.Typed[Nat], x ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, p, m, x)
 }
 
@@ -309,7 +310,7 @@ func (th putSumThm) Read(instance any) putSumReading {
 	return putSumReading{fact: Read(th.entry, instance)}
 }
 
-func (th putSumReading) At(x Typed[Fun[Nat, Real]]) Fact {
+func (th putSumReading) At(x ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return th.fact.At(x)
 }
 
@@ -321,7 +322,7 @@ func (th reducedSimplexCompactThm) DepName() string { return th.entry.Name }
 
 func (th reducedSimplexCompactThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th reducedSimplexCompactThm) At(m Typed[Nat], R Typed[Real]) Fact {
+func (th reducedSimplexCompactThm) At(m ext.Typed[Nat], R ext.Typed[Real]) Fact {
 	return At(th.entry, m, R)
 }
 
@@ -333,7 +334,7 @@ func (th reducedSimplexIntegralAddThm) DepName() string { return th.entry.Name }
 
 func (th reducedSimplexIntegralAddThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th reducedSimplexIntegralAddThm) At(m Typed[Nat], R Typed[Real], G, H Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+func (th reducedSimplexIntegralAddThm) At(m ext.Typed[Nat], R ext.Typed[Real], G, H ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
 	return At(th.entry, m, R, G, H)
 }
 
@@ -345,7 +346,7 @@ func (th reducedSimplexIntegralCongruenceThm) DepName() string { return th.entry
 
 func (th reducedSimplexIntegralCongruenceThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th reducedSimplexIntegralCongruenceThm) At(m Typed[Nat], R Typed[Real], g, h Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+func (th reducedSimplexIntegralCongruenceThm) At(m ext.Typed[Nat], R ext.Typed[Real], g, h ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
 	return At(th.entry, m, R, g, h)
 }
 
@@ -357,7 +358,7 @@ func (th reducedSimplexIntegralScaleThm) DepName() string { return th.entry.Name
 
 func (th reducedSimplexIntegralScaleThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th reducedSimplexIntegralScaleThm) At(m Typed[Nat], R, c Typed[Real], h Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+func (th reducedSimplexIntegralScaleThm) At(m ext.Typed[Nat], R, c ext.Typed[Real], h ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
 	return At(th.entry, m, R, c, h)
 }
 
@@ -369,7 +370,7 @@ func (th reducedSimplexIntegralSumThm) DepName() string { return th.entry.Name }
 
 func (th reducedSimplexIntegralSumThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th reducedSimplexIntegralSumThm) At(m, N Typed[Nat], h Typed[Fun2[Nat, Fun[Nat, Real], Real]]) Fact {
+func (th reducedSimplexIntegralSumThm) At(m, N ext.Typed[Nat], h ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Real], Real]]) Fact {
 	return At(th.entry, m, N, h)
 }
 
@@ -381,7 +382,7 @@ func (th simplexAlternatingDivergenceThm) DepName() string { return th.entry.Nam
 
 func (th simplexAlternatingDivergenceThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th simplexAlternatingDivergenceThm) At(k Typed[Nat], V Typed[Set[Fun[Nat, Real]]], f Typed[Fun2[Nat, Fun[Nat, Real], Real]]) Fact {
+func (th simplexAlternatingDivergenceThm) At(k ext.Typed[Nat], V ext.Typed[ext.Set[ext.Fun[Nat, Real]]], f ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Real], Real]]) Fact {
 	return At(th.entry, k, V, f)
 }
 
@@ -393,7 +394,7 @@ func (th simplexContinuousUniformThm) DepName() string { return th.entry.Name }
 
 func (th simplexContinuousUniformThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th simplexContinuousUniformThm) At(m Typed[Nat], R Typed[Real], G Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+func (th simplexContinuousUniformThm) At(m ext.Typed[Nat], R ext.Typed[Real], G ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
 	return At(th.entry, m, R, G)
 }
 
@@ -405,7 +406,7 @@ func (th simplexDivergenceThm) DepName() string { return th.entry.Name }
 
 func (th simplexDivergenceThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th simplexDivergenceThm) At(k, j Typed[Nat], U Typed[Set[Fun[Nat, Real]]], f Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+func (th simplexDivergenceThm) At(k, j ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], f ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
 	return At(th.entry, k, j, U, f)
 }
 
@@ -417,7 +418,7 @@ func (th simplexDivergenceThm) Read(instance any) simplexDivergenceReading {
 	return simplexDivergenceReading{fact: Read(th.entry, instance)}
 }
 
-func (th simplexDivergenceReading) At(U Typed[Set[Fun[Nat, Real]]], f Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+func (th simplexDivergenceReading) At(U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], f ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
 	return th.fact.At(U, f)
 }
 
@@ -429,7 +430,7 @@ func (th slantedFaceInvarianceThm) DepName() string { return th.entry.Name }
 
 func (th slantedFaceInvarianceThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th slantedFaceInvarianceThm) At(k, j Typed[Nat], U Typed[Set[Fun[Nat, Real]]], f Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+func (th slantedFaceInvarianceThm) At(k, j ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], f ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
 	return At(th.entry, k, j, U, f)
 }
 
@@ -441,7 +442,7 @@ func (th slantedFaceInvarianceThm) Read(instance any) slantedFaceInvarianceReadi
 	return slantedFaceInvarianceReading{fact: Read(th.entry, instance)}
 }
 
-func (th slantedFaceInvarianceReading) At(U Typed[Set[Fun[Nat, Real]]], f Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+func (th slantedFaceInvarianceReading) At(U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], f ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
 	return th.fact.At(U, f)
 }
 
@@ -453,7 +454,7 @@ func (th sliceIntegralUniformThm) DepName() string { return th.entry.Name }
 
 func (th sliceIntegralUniformThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sliceIntegralUniformThm) At(b Typed[Real], h Typed[Op[Real]], ε Typed[Real]) Fact {
+func (th sliceIntegralUniformThm) At(b ext.Typed[Real], h ext.Typed[ext.Op[Real]], ε ext.Typed[Real]) Fact {
 	return At(th.entry, b, h, ε)
 }
 
@@ -465,7 +466,7 @@ func (th swapBoundedUniformThm) DepName() string { return th.entry.Name }
 
 func (th swapBoundedUniformThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th swapBoundedUniformThm) At(m, p Typed[Nat], R Typed[Real], G Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+func (th swapBoundedUniformThm) At(m, p ext.Typed[Nat], R ext.Typed[Real], G ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
 	return At(th.entry, m, p, R, G)
 }
 
@@ -477,7 +478,7 @@ func (th swapInSimplexThm) DepName() string { return th.entry.Name }
 
 func (th swapInSimplexThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th swapInSimplexThm) At(m, p Typed[Nat], R Typed[Real], x Typed[Fun[Nat, Real]]) Fact {
+func (th swapInSimplexThm) At(m, p ext.Typed[Nat], R ext.Typed[Real], x ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, m, p, R, x)
 }
 
@@ -489,7 +490,7 @@ func (th swapInvarianceThm) DepName() string { return th.entry.Name }
 
 func (th swapInvarianceThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th swapInvarianceThm) At(m, p Typed[Nat], R Typed[Real], G Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+func (th swapInvarianceThm) At(m, p ext.Typed[Nat], R ext.Typed[Real], G ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
 	return At(th.entry, m, p, R, G)
 }
 
@@ -501,7 +502,7 @@ func (th triangleLevelsThm) DepName() string { return th.entry.Name }
 
 func (th triangleLevelsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th triangleLevelsThm) At(b Typed[Real], h Typed[Op[Real]]) Fact {
+func (th triangleLevelsThm) At(b ext.Typed[Real], h ext.Typed[ext.Op[Real]]) Fact {
 	return At(th.entry, b, h)
 }
 
@@ -513,7 +514,7 @@ func (th triangleSlicesThm) DepName() string { return th.entry.Name }
 
 func (th triangleSlicesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th triangleSlicesThm) At(b Typed[Real], h Typed[Op[Real]]) Fact {
+func (th triangleSlicesThm) At(b ext.Typed[Real], h ext.Typed[ext.Op[Real]]) Fact {
 	return At(th.entry, b, h)
 }
 
@@ -525,6 +526,6 @@ func (th triangleSymmetryThm) DepName() string { return th.entry.Name }
 
 func (th triangleSymmetryThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th triangleSymmetryThm) At(b Typed[Real], h Typed[Op[Real]]) Fact {
+func (th triangleSymmetryThm) At(b ext.Typed[Real], h ext.Typed[ext.Op[Real]]) Fact {
 	return At(th.entry, b, h)
 }

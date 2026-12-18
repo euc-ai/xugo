@@ -17,6 +17,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/relations/closure"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -533,6 +534,48 @@ var ProperSubsetBelow = properSubsetBelowThm{family.Add(registry.ProofEntry{
 				"irreflexive, transitive, and finite below each point — the finiteness criterion applies",
 				By(At(FinitePredecessors, shrinking), irreflexive, transitive, predecessorsFinite))
 		}),
+})}
+
+// HeavierFirstWellFounded — on a finite set s, the order that puts heavier
+// elements first and breaks ties by increasing index is well-founded. It is
+// irreflexive and transitive, and every element has below it only elements
+// of s, finitely many: the finiteness criterion applies.
+var HeavierFirstWellFounded = heavierFirstWellFoundedThm{family.Add(registry.ProofEntry{
+	Name: "HeavierFirstWellFounded",
+	Key:  "prop_abfa95570dc8e3f4",
+	Build: family.Theorem(Statement{
+		Binders: "∀s:set(num). ∀m:(num → num).",
+		Hypotheses: []string{
+			"finite(s)",
+		},
+		Conclusion: "wellfounded(λj:num. λi:num. j ∈ s ∧ (m(i) < m(j) ∨ (m(i) = m(j) ∧ j < i)))",
+	}, func(a *Argument, s *Expr[Set[Nat]], m *Arrow[Nat, Nat], finite Fact) {
+		rDef := a.Let("R", a.Term("λj:num. λi:num. j ∈ s ∧ (m(i) < m(j) ∨ (m(i) = m(j) ∧ j < i))"))
+		irreflexive := a.Have(
+			"nothing comes before itself",
+			"∀x:num. ¬R(x, x)",
+			ByArith(rDef))
+		transitive := a.Have(
+			"R is transitive",
+			"∀x y z:num. R(x, y) ∧ R(y, z) ⇒ R(x, z)",
+			ByArith(rDef))
+		below := a.Have(
+			"only finitely many elements come before any one",
+			"∀x:num. finite({y:num | R(y, x)})",
+			Derive(func(b *Argument) {
+				b.FixAs[Nat]()
+				b.Show(
+					"they all lie in s",
+					By(
+						finite,
+						rDef,
+						At(finite_set.FiniteSubset.Inst[Nat](), b.TermAs[Set[Nat]]("{y:num | R(y, x)}"), s),
+						set_basic.SubsetDef))
+			}))
+		a.Show(
+			"a strict order with finite initial segments is well-founded",
+			By(below, irreflexive, transitive, FinitePredecessors))
+	}),
 })}
 
 // Recursion — the well-founded recursion theorem: on a well-founded

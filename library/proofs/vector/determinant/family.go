@@ -17,4 +17,4 @@ var family = registry.NewFamily("vector/determinant", familyCNF).WithOuterAbbrev
 		"    {f:num → num | (∀j:num. j < k ⇒ f(j) < n) ∧ (∀j:num. k ≤ j ⇒ f(j) = j)}"},
 	// The sign of a permutation q of the points below n, read in c: one when q is even, minus one when it is odd.
 	{Name: "sign", Text: "λq:permutation(num). COND(permutation_even(n, q), c.one, -c.one)"},
-})
+}).WithCoerceDomain(RealDomain)

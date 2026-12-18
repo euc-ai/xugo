@@ -7,6 +7,7 @@
 package holomorphic_integral
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
@@ -39,7 +40,7 @@ func (th holomorphicIntegralThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th holomorphicIntegralThm) At[Type0 TypePhantom](X Typed[Set[Type0]], S Typed[Set[Set[Type0]]], m Typed[Fun[Set[Type0], ExtendedNonnegReal]], U Typed[Set[Complex]], F, D Typed[Fun2[Complex, Type0, Complex]], N Typed[Set[Type0]]) Fact {
+func (th holomorphicIntegralThm) At[Type0 TypePhantom](X ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], m ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], U ext.Typed[ext.Set[Complex]], F, D ext.Typed[ext.Fun2[Complex, Type0, Complex]], N ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(X, S, m, U, F, D, N)
 }
 
@@ -54,6 +55,6 @@ func (th holomorphicIntegralThm) Read[S interface {
 	return holomorphicIntegralReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th holomorphicIntegralReading[Car0, Car1]) At[Type0 TypePhantom](U Typed[Set[Complex]], F, D Typed[Fun2[Complex, Type0, Complex]], N *Member[Set[Type0], Car1]) proof.PremiseGroup {
+func (th holomorphicIntegralReading[Car0, Car1]) At[Type0 TypePhantom](U ext.Typed[ext.Set[Complex]], F, D ext.Typed[ext.Fun2[Complex, Type0, Complex]], N *proof.Member[ext.Set[Type0], Car1]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(U, F, D, N), N)
 }

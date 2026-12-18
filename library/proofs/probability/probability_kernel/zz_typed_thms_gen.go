@@ -8,6 +8,7 @@ package probability_kernel
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/measure/measure_space"
@@ -38,7 +39,7 @@ func (th diracKernelThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th diracKernelThm) At[Type0, Type1 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], V Typed[Set[Type1]], T Typed[Set[Set[Type1]]], f Typed[Fun[Type0, Type1]]) Fact {
+func (th diracKernelThm) At[Type0, Type1 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], V ext.Typed[ext.Set[Type1]], T ext.Typed[ext.Set[ext.Set[Type1]]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(Ω, S, V, T, f)
 }
 
@@ -50,7 +51,7 @@ func (th diracKernelThm) Read(instance any) diracKernelReading {
 	return diracKernelReading{fact: Read(th.entry, instance)}
 }
 
-func (th diracKernelReading) At[Type0, Type1 TypePhantom](V Typed[Set[Type1]], T Typed[Set[Set[Type1]]], f Typed[Fun[Type0, Type1]]) Fact {
+func (th diracKernelReading) At[Type0, Type1 TypePhantom](V ext.Typed[ext.Set[Type1]], T ext.Typed[ext.Set[ext.Set[Type1]]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.fact.At(V, T, f)
 }
 
@@ -66,7 +67,7 @@ func (th kernelComposeThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindC)
 }
 
-func (th kernelComposeThm) At[Type0, Type1, Type2 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], V Typed[Set[Type1]], T Typed[Set[Set[Type1]]], W Typed[Set[Type2]], U Typed[Set[Set[Type2]]], K Typed[Fun2[Type0, Set[Type1], ExtendedNonnegReal]], L Typed[Fun2[Type1, Set[Type2], ExtendedNonnegReal]]) Fact {
+func (th kernelComposeThm) At[Type0, Type1, Type2 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], V ext.Typed[ext.Set[Type1]], T ext.Typed[ext.Set[ext.Set[Type1]]], W ext.Typed[ext.Set[Type2]], U ext.Typed[ext.Set[ext.Set[Type2]]], K ext.Typed[ext.Fun2[Type0, ext.Set[Type1], ExtendedNonnegReal]], L ext.Typed[ext.Fun2[Type1, ext.Set[Type2], ExtendedNonnegReal]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(Ω, S, V, T, W, U, K, L)
 }
 
@@ -78,7 +79,7 @@ func (th kernelComposeThm) Read(instance any) kernelComposeReading {
 	return kernelComposeReading{fact: Read(th.entry, instance)}
 }
 
-func (th kernelComposeReading) At[Type1, Type2 TypePhantom](W Typed[Set[Type2]], U Typed[Set[Set[Type2]]], L Typed[Fun2[Type1, Set[Type2], ExtendedNonnegReal]]) Fact {
+func (th kernelComposeReading) At[Type1, Type2 TypePhantom](W ext.Typed[ext.Set[Type2]], U ext.Typed[ext.Set[ext.Set[Type2]]], L ext.Typed[ext.Fun2[Type1, ext.Set[Type2], ExtendedNonnegReal]]) Fact {
 	return th.fact.At(W, U, L)
 }
 
@@ -94,7 +95,7 @@ func (th kernelComposeAssocThm) Inst(bindA, bindB, bindC, bindD TypeBinding) Fac
 	return Inst(th.entry, bindA, bindB, bindC, bindD)
 }
 
-func (th kernelComposeAssocThm) At[Type0, Type1, Type2, Type3 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], V Typed[Set[Type1]], T Typed[Set[Set[Type1]]], W Typed[Set[Type2]], U Typed[Set[Set[Type2]]], R Typed[Set[Type3]], Q Typed[Set[Set[Type3]]], K Typed[Fun2[Type0, Set[Type1], ExtendedNonnegReal]], L Typed[Fun2[Type1, Set[Type2], ExtendedNonnegReal]], N Typed[Fun2[Type2, Set[Type3], ExtendedNonnegReal]], x Typed[Type0], r Typed[Set[Type3]]) Fact {
+func (th kernelComposeAssocThm) At[Type0, Type1, Type2, Type3 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], V ext.Typed[ext.Set[Type1]], T ext.Typed[ext.Set[ext.Set[Type1]]], W ext.Typed[ext.Set[Type2]], U ext.Typed[ext.Set[ext.Set[Type2]]], R ext.Typed[ext.Set[Type3]], Q ext.Typed[ext.Set[ext.Set[Type3]]], K ext.Typed[ext.Fun2[Type0, ext.Set[Type1], ExtendedNonnegReal]], L ext.Typed[ext.Fun2[Type1, ext.Set[Type2], ExtendedNonnegReal]], N ext.Typed[ext.Fun2[Type2, ext.Set[Type3], ExtendedNonnegReal]], x ext.Typed[Type0], r ext.Typed[ext.Set[Type3]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2](), TypeBinder.BindD[Type3]()).At(Ω, S, V, T, W, U, R, Q, K, L, N, x, r)
 }
 
@@ -106,7 +107,7 @@ func (th kernelComposeAssocThm) Read(instance any) kernelComposeAssocReading {
 	return kernelComposeAssocReading{fact: Read(th.entry, instance)}
 }
 
-func (th kernelComposeAssocReading) At[Type0, Type1, Type2, Type3 TypePhantom](W Typed[Set[Type2]], U Typed[Set[Set[Type2]]], R Typed[Set[Type3]], Q Typed[Set[Set[Type3]]], L Typed[Fun2[Type1, Set[Type2], ExtendedNonnegReal]], N Typed[Fun2[Type2, Set[Type3], ExtendedNonnegReal]], x *Member[Type0, on.Any], r Typed[Set[Type3]]) proof.PremiseGroup {
+func (th kernelComposeAssocReading) At[Type0, Type1, Type2, Type3 TypePhantom](W ext.Typed[ext.Set[Type2]], U ext.Typed[ext.Set[ext.Set[Type2]]], R ext.Typed[ext.Set[Type3]], Q ext.Typed[ext.Set[ext.Set[Type3]]], L ext.Typed[ext.Fun2[Type1, ext.Set[Type2], ExtendedNonnegReal]], N ext.Typed[ext.Fun2[Type2, ext.Set[Type3], ExtendedNonnegReal]], x *proof.Member[Type0, on.Any], r ext.Typed[ext.Set[Type3]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(W, U, R, Q, L, N, x, r), x)
 }
 
@@ -126,7 +127,7 @@ func (th kernelComposeDefThm) Inst(bindB, bindA, bindC TypeBinding) Fact {
 	return Inst(th.entry, bindB, bindA, bindC)
 }
 
-func (th kernelComposeDefThm) At[Type0, Type1, Type2 TypePhantom](V Typed[Set[Type0]], T Typed[Set[Set[Type0]]], K Typed[Fun2[Type1, Set[Type0], ExtendedNonnegReal]], L Typed[Fun2[Type0, Set[Type2], ExtendedNonnegReal]], x Typed[Type1], u Typed[Set[Type2]]) Fact {
+func (th kernelComposeDefThm) At[Type0, Type1, Type2 TypePhantom](V ext.Typed[ext.Set[Type0]], T ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Fun2[Type1, ext.Set[Type0], ExtendedNonnegReal]], L ext.Typed[ext.Fun2[Type0, ext.Set[Type2], ExtendedNonnegReal]], x ext.Typed[Type1], u ext.Typed[ext.Set[Type2]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindC[Type2]()).At(V, T, K, L, x, u)
 }
 
@@ -142,7 +143,7 @@ func (th kernelComposeDiracThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th kernelComposeDiracThm) At[Type0, Type1 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], V Typed[Set[Type1]], T Typed[Set[Set[Type1]]], K Typed[Fun2[Type0, Set[Type1], ExtendedNonnegReal]], x Typed[Type0], t Typed[Set[Type1]]) Fact {
+func (th kernelComposeDiracThm) At[Type0, Type1 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], V ext.Typed[ext.Set[Type1]], T ext.Typed[ext.Set[ext.Set[Type1]]], K ext.Typed[ext.Fun2[Type0, ext.Set[Type1], ExtendedNonnegReal]], x ext.Typed[Type0], t ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(Ω, S, V, T, K, x, t)
 }
 
@@ -154,7 +155,7 @@ func (th kernelComposeDiracThm) Read(instance any) kernelComposeDiracReading {
 	return kernelComposeDiracReading{fact: Read(th.entry, instance)}
 }
 
-func (th kernelComposeDiracReading) At[Type0, Type1 TypePhantom](x *Member[Type0, on.Any], t *Member[Set[Type1], on.Any]) proof.PremiseGroup {
+func (th kernelComposeDiracReading) At[Type0, Type1 TypePhantom](x *proof.Member[Type0, on.Any], t *proof.Member[ext.Set[Type1], on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x, t), x, t)
 }
 
@@ -174,7 +175,7 @@ func (th kernelJointDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th kernelJointDefThm) At[Type0, Type1 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], K Typed[Fun2[Type0, Set[Type1], ExtendedNonnegReal]], E Typed[Set[Prod[Type0, Type1]]]) Fact {
+func (th kernelJointDefThm) At[Type0, Type1 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], K ext.Typed[ext.Fun2[Type0, ext.Set[Type1], ExtendedNonnegReal]], E ext.Typed[ext.Set[ext.Prod[Type0, Type1]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(Ω, S, μ, K, E)
 }
 
@@ -190,7 +191,7 @@ func (th kernelJointIntegralThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th kernelJointIntegralThm) At[Type0, Type1 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], V Typed[Set[Type1]], T Typed[Set[Set[Type1]]], K Typed[Fun2[Type0, Set[Type1], ExtendedNonnegReal]], f Typed[Fun2[Type0, Type1, ExtendedNonnegReal]]) Fact {
+func (th kernelJointIntegralThm) At[Type0, Type1 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], V ext.Typed[ext.Set[Type1]], T ext.Typed[ext.Set[ext.Set[Type1]]], K ext.Typed[ext.Fun2[Type0, ext.Set[Type1], ExtendedNonnegReal]], f ext.Typed[ext.Fun2[Type0, Type1, ExtendedNonnegReal]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(Ω, S, μ, V, T, K, f)
 }
 
@@ -202,7 +203,7 @@ func (th kernelJointIntegralThm) Read(instance any) kernelJointIntegralReading {
 	return kernelJointIntegralReading{fact: Read(th.entry, instance)}
 }
 
-func (th kernelJointIntegralReading) At[Type0, Type1 TypePhantom](V Typed[Set[Type1]], T Typed[Set[Set[Type1]]], K Typed[Fun2[Type0, Set[Type1], ExtendedNonnegReal]], f Typed[Fun2[Type0, Type1, ExtendedNonnegReal]]) Fact {
+func (th kernelJointIntegralReading) At[Type0, Type1 TypePhantom](V ext.Typed[ext.Set[Type1]], T ext.Typed[ext.Set[ext.Set[Type1]]], K ext.Typed[ext.Fun2[Type0, ext.Set[Type1], ExtendedNonnegReal]], f ext.Typed[ext.Fun2[Type0, Type1, ExtendedNonnegReal]]) Fact {
 	return th.fact.At(V, T, K, f)
 }
 
@@ -218,7 +219,7 @@ func (th kernelJointMarginalsThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th kernelJointMarginalsThm) At[Type0, Type1 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], V Typed[Set[Type1]], T Typed[Set[Set[Type1]]], K Typed[Fun2[Type0, Set[Type1], ExtendedNonnegReal]]) Fact {
+func (th kernelJointMarginalsThm) At[Type0, Type1 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], V ext.Typed[ext.Set[Type1]], T ext.Typed[ext.Set[ext.Set[Type1]]], K ext.Typed[ext.Fun2[Type0, ext.Set[Type1], ExtendedNonnegReal]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(Ω, S, μ, V, T, K)
 }
 
@@ -230,7 +231,7 @@ func (th kernelJointMarginalsThm) Read(instance any) kernelJointMarginalsReading
 	return kernelJointMarginalsReading{fact: Read(th.entry, instance)}
 }
 
-func (th kernelJointMarginalsReading) At[Type0, Type1 TypePhantom](V Typed[Set[Type1]], T Typed[Set[Set[Type1]]], K Typed[Fun2[Type0, Set[Type1], ExtendedNonnegReal]]) Fact {
+func (th kernelJointMarginalsReading) At[Type0, Type1 TypePhantom](V ext.Typed[ext.Set[Type1]], T ext.Typed[ext.Set[ext.Set[Type1]]], K ext.Typed[ext.Fun2[Type0, ext.Set[Type1], ExtendedNonnegReal]]) Fact {
 	return th.fact.At(V, T, K)
 }
 
@@ -246,7 +247,7 @@ func (th kernelJointProbabilityThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th kernelJointProbabilityThm) At[Type0, Type1 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], V Typed[Set[Type1]], T Typed[Set[Set[Type1]]], K Typed[Fun2[Type0, Set[Type1], ExtendedNonnegReal]]) Fact {
+func (th kernelJointProbabilityThm) At[Type0, Type1 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], V ext.Typed[ext.Set[Type1]], T ext.Typed[ext.Set[ext.Set[Type1]]], K ext.Typed[ext.Fun2[Type0, ext.Set[Type1], ExtendedNonnegReal]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(Ω, S, μ, V, T, K)
 }
 
@@ -258,7 +259,7 @@ func (th kernelJointProbabilityThm) Read(instance any) kernelJointProbabilityRea
 	return kernelJointProbabilityReading{fact: Read(th.entry, instance)}
 }
 
-func (th kernelJointProbabilityReading) At[Type0, Type1 TypePhantom](V Typed[Set[Type1]], T Typed[Set[Set[Type1]]], K Typed[Fun2[Type0, Set[Type1], ExtendedNonnegReal]]) Fact {
+func (th kernelJointProbabilityReading) At[Type0, Type1 TypePhantom](V ext.Typed[ext.Set[Type1]], T ext.Typed[ext.Set[ext.Set[Type1]]], K ext.Typed[ext.Fun2[Type0, ext.Set[Type1], ExtendedNonnegReal]]) Fact {
 	return th.fact.At(V, T, K)
 }
 
@@ -274,7 +275,7 @@ func (th kernelMixtureComposeThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindC)
 }
 
-func (th kernelMixtureComposeThm) At[Type0, Type1, Type2 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], V Typed[Set[Type1]], T Typed[Set[Set[Type1]]], W Typed[Set[Type2]], U Typed[Set[Set[Type2]]], K Typed[Fun2[Type0, Set[Type1], ExtendedNonnegReal]], L Typed[Fun2[Type1, Set[Type2], ExtendedNonnegReal]], u Typed[Set[Type2]]) Fact {
+func (th kernelMixtureComposeThm) At[Type0, Type1, Type2 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], V ext.Typed[ext.Set[Type1]], T ext.Typed[ext.Set[ext.Set[Type1]]], W ext.Typed[ext.Set[Type2]], U ext.Typed[ext.Set[ext.Set[Type2]]], K ext.Typed[ext.Fun2[Type0, ext.Set[Type1], ExtendedNonnegReal]], L ext.Typed[ext.Fun2[Type1, ext.Set[Type2], ExtendedNonnegReal]], u ext.Typed[ext.Set[Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(Ω, S, μ, V, T, W, U, K, L, u)
 }
 
@@ -286,7 +287,7 @@ func (th kernelMixtureComposeThm) Read(instance any) kernelMixtureComposeReading
 	return kernelMixtureComposeReading{fact: Read(th.entry, instance)}
 }
 
-func (th kernelMixtureComposeReading) At[Type0, Type1, Type2 TypePhantom](V Typed[Set[Type1]], T Typed[Set[Set[Type1]]], W Typed[Set[Type2]], U Typed[Set[Set[Type2]]], K Typed[Fun2[Type0, Set[Type1], ExtendedNonnegReal]], L Typed[Fun2[Type1, Set[Type2], ExtendedNonnegReal]], u Typed[Set[Type2]]) Fact {
+func (th kernelMixtureComposeReading) At[Type0, Type1, Type2 TypePhantom](V ext.Typed[ext.Set[Type1]], T ext.Typed[ext.Set[ext.Set[Type1]]], W ext.Typed[ext.Set[Type2]], U ext.Typed[ext.Set[ext.Set[Type2]]], K ext.Typed[ext.Fun2[Type0, ext.Set[Type1], ExtendedNonnegReal]], L ext.Typed[ext.Fun2[Type1, ext.Set[Type2], ExtendedNonnegReal]], u ext.Typed[ext.Set[Type2]]) Fact {
 	return th.fact.At(V, T, W, U, K, L, u)
 }
 
@@ -306,7 +307,7 @@ func (th kernelMixtureDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th kernelMixtureDefThm) At[Type0, Type1 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], K Typed[Fun2[Type0, Set[Type1], ExtendedNonnegReal]], t Typed[Set[Type1]]) Fact {
+func (th kernelMixtureDefThm) At[Type0, Type1 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], K ext.Typed[ext.Fun2[Type0, ext.Set[Type1], ExtendedNonnegReal]], t ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(Ω, S, μ, K, t)
 }
 
@@ -322,7 +323,7 @@ func (th kernelMixtureDiracThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th kernelMixtureDiracThm) At[Type0, Type1 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], V Typed[Set[Type1]], T Typed[Set[Set[Type1]]], f Typed[Fun[Type0, Type1]], t Typed[Set[Type1]]) Fact {
+func (th kernelMixtureDiracThm) At[Type0, Type1 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], V ext.Typed[ext.Set[Type1]], T ext.Typed[ext.Set[ext.Set[Type1]]], f ext.Typed[ext.Fun[Type0, Type1]], t ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(Ω, S, μ, V, T, f, t)
 }
 
@@ -337,7 +338,7 @@ func (th kernelMixtureDiracThm) Read[S interface {
 	return kernelMixtureDiracReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th kernelMixtureDiracReading[Car0, Car1]) At[Type0, Type1 TypePhantom](V Typed[Set[Type1]], T Typed[Set[Set[Type1]]], f Typed[Fun[Type0, Type1]], t Typed[Set[Type1]]) Fact {
+func (th kernelMixtureDiracReading[Car0, Car1]) At[Type0, Type1 TypePhantom](V ext.Typed[ext.Set[Type1]], T ext.Typed[ext.Set[ext.Set[Type1]]], f ext.Typed[ext.Fun[Type0, Type1]], t ext.Typed[ext.Set[Type1]]) Fact {
 	return th.fact.At(V, T, f, t)
 }
 
@@ -353,7 +354,7 @@ func (th kernelMixtureProbabilityThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th kernelMixtureProbabilityThm) At[Type0, Type1 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], V Typed[Set[Type1]], T Typed[Set[Set[Type1]]], K Typed[Fun2[Type0, Set[Type1], ExtendedNonnegReal]]) Fact {
+func (th kernelMixtureProbabilityThm) At[Type0, Type1 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], V ext.Typed[ext.Set[Type1]], T ext.Typed[ext.Set[ext.Set[Type1]]], K ext.Typed[ext.Fun2[Type0, ext.Set[Type1], ExtendedNonnegReal]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(Ω, S, μ, V, T, K)
 }
 
@@ -365,7 +366,7 @@ func (th kernelMixtureProbabilityThm) Read(instance any) kernelMixtureProbabilit
 	return kernelMixtureProbabilityReading{fact: Read(th.entry, instance)}
 }
 
-func (th kernelMixtureProbabilityReading) At[Type0, Type1 TypePhantom](V Typed[Set[Type1]], T Typed[Set[Set[Type1]]], K Typed[Fun2[Type0, Set[Type1], ExtendedNonnegReal]]) Fact {
+func (th kernelMixtureProbabilityReading) At[Type0, Type1 TypePhantom](V ext.Typed[ext.Set[Type1]], T ext.Typed[ext.Set[ext.Set[Type1]]], K ext.Typed[ext.Fun2[Type0, ext.Set[Type1], ExtendedNonnegReal]]) Fact {
 	return th.fact.At(V, T, K)
 }
 
@@ -385,6 +386,6 @@ func (th probabilityKernelOnThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th probabilityKernelOnThm) At[Type0, Type1 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], V Typed[Set[Type1]], T Typed[Set[Set[Type1]]], K Typed[Fun2[Type0, Set[Type1], ExtendedNonnegReal]]) Fact {
+func (th probabilityKernelOnThm) At[Type0, Type1 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], V ext.Typed[ext.Set[Type1]], T ext.Typed[ext.Set[ext.Set[Type1]]], K ext.Typed[ext.Fun2[Type0, ext.Set[Type1], ExtendedNonnegReal]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(Ω, S, V, T, K)
 }

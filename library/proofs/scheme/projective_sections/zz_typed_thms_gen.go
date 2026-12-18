@@ -7,6 +7,7 @@
 package projective_sections
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -36,7 +37,7 @@ func (th multipliersIntoSubspaceThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th multipliersIntoSubspaceThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, V, W, Z Typed[Set[Type0]], f, g, u Typed[Type0]) Fact {
+func (th multipliersIntoSubspaceThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k, V, W, Z ext.Typed[ext.Set[Type0]], f, g, u ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, k, V, W, Z, f, g, u)
 }
 
@@ -51,7 +52,7 @@ func (th multipliersIntoSubspaceThm) Read[S interface {
 	return multipliersIntoSubspaceReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th multipliersIntoSubspaceReading[Car0]) At[Type0 TypePhantom](k, V, W, Z Typed[Set[Type0]], f, g, u *Member[Type0, Car0]) proof.PremiseGroup {
+func (th multipliersIntoSubspaceReading[Car0]) At[Type0 TypePhantom](k, V, W, Z ext.Typed[ext.Set[Type0]], f, g, u *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, V, W, Z, f, g, u), f, g, u)
 }
 
@@ -67,7 +68,7 @@ func (th powerShiftsGradeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th powerShiftsGradeThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], U Typed[Fun2[Nat, Type0, Bool]], f, v Typed[Type0], r, d, c Typed[Nat]) Fact {
+func (th powerShiftsGradeThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], U ext.Typed[ext.Fun2[Nat, Type0, Bool]], f, v ext.Typed[Type0], r, d, c ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, U, f, v, r, d, c)
 }
 
@@ -82,7 +83,7 @@ func (th powerShiftsGradeThm) Read[S interface {
 	return powerShiftsGradeReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th powerShiftsGradeReading[Car0]) At[Type0 TypePhantom](U Typed[Fun2[Nat, Type0, Bool]], f *Member[Type0, Car0], v Typed[Type0], r, d, c Typed[Nat]) proof.PremiseGroup {
+func (th powerShiftsGradeReading[Car0]) At[Type0 TypePhantom](U ext.Typed[ext.Fun2[Nat, Type0, Bool]], f *proof.Member[Type0, Car0], v ext.Typed[Type0], r, d, c ext.Typed[Nat]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(U, f, v, r, d, c), f)
 }
 
@@ -98,7 +99,7 @@ func (th sectionsAreFormsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th sectionsAreFormsThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, K Typed[Set[Type0]], n, r Typed[Nat], E Typed[Set[Fun[Fun[Nat, Nat], Type0]]], x Typed[Fun[Nat, Type0]], F, G Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
+func (th sectionsAreFormsThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k, K ext.Typed[ext.Set[Type0]], n, r ext.Typed[Nat], E ext.Typed[ext.Set[ext.Fun[ext.Fun[Nat, Nat], Type0]]], x ext.Typed[ext.Fun[Nat, Type0]], F, G ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.Inst[Type0]().At(M, k, K, n, r, E, x, F, G)
 }
 
@@ -113,7 +114,7 @@ func (th sectionsAreFormsThm) Read[S interface {
 	return sectionsAreFormsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th sectionsAreFormsReading[Car0]) At[Type0 TypePhantom](k, K Typed[Set[Type0]], n, r Typed[Nat], E Typed[Set[Fun[Fun[Nat, Nat], Type0]]], x Typed[Fun[Nat, Type0]], F, G Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
+func (th sectionsAreFormsReading[Car0]) At[Type0 TypePhantom](k, K ext.Typed[ext.Set[Type0]], n, r ext.Typed[Nat], E ext.Typed[ext.Set[ext.Fun[ext.Fun[Nat, Nat], Type0]]], x ext.Typed[ext.Fun[Nat, Type0]], F, G ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.fact.At(k, K, n, r, E, x, F, G)
 }
 
@@ -129,7 +130,7 @@ func (th twoMultipliersDescendThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th twoMultipliersDescendThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], U Typed[Fun2[Nat, Type0, Bool]], f, g Typed[Type0], r, N, a, b, j Typed[Nat], u Typed[Type0]) Fact {
+func (th twoMultipliersDescendThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], U ext.Typed[ext.Fun2[Nat, Type0, Bool]], f, g ext.Typed[Type0], r, N, a, b, j ext.Typed[Nat], u ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, U, f, g, r, N, a, b, j, u)
 }
 
@@ -144,6 +145,6 @@ func (th twoMultipliersDescendThm) Read[S interface {
 	return twoMultipliersDescendReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th twoMultipliersDescendReading[Car0]) At[Type0 TypePhantom](U Typed[Fun2[Nat, Type0, Bool]], f, g *Member[Type0, Car0], r, N, a, b, j Typed[Nat], u *Member[Type0, Car0]) proof.PremiseGroup {
+func (th twoMultipliersDescendReading[Car0]) At[Type0 TypePhantom](U ext.Typed[ext.Fun2[Nat, Type0, Bool]], f, g *proof.Member[Type0, Car0], r, N, a, b, j ext.Typed[Nat], u *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(U, f, g, r, N, a, b, j, u), f, g, u)
 }

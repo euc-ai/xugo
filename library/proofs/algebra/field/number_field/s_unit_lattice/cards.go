@@ -4,7 +4,7 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/class_number"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/idele_class"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/local_fields"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/local_field_extension"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/unit_theorem"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/herbrand_quotient"
@@ -42,9 +42,9 @@ var SUnitLattice = sUnitLatticeThm{family.Add(registry.ProofEntry{
 			"        (∀z:prod(set(complex), set(complex → complex)). " +
 			"            z ∈ s_places(K, S) ⇒ |t(z) - s_log(K, z, x)| ≤ C))",
 	},
-		"H27 · §3 · Arith/Herbrand. The finite valuation map has ordinary units as kernel and cokernel "+
-			"controlled by the class group. Use the unit lattice on the kernel. The product formula "+
-			"removes the single total-sum direction and leaves the permutation action on the places."),
+		"The finite valuation map has ordinary units as kernel and cokernel controlled by "+
+			"the class group. Use the unit lattice on the kernel. The product formula removes "+
+			"the single total-sum direction and leaves the permutation action on the places."),
 })}
 
 var EquivariantSUnits = equivariantSUnitsThm{family.Add(registry.ProofEntry{
@@ -55,7 +55,7 @@ var EquivariantSUnits = equivariantSUnitsThm{family.Add(registry.ProofEntry{
 		"logarithms elsewhere. The choices can be equivariant. Use one for a singleton.",
 	Deps: []registry.EntryLike{
 		SUnitLattice,
-		local_fields.DecompositionAction,
+		local_field_extension.DecompositionAction,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀F E:field_ops(complex). ∀S:set(set(complex)).",
@@ -69,9 +69,9 @@ var EquivariantSUnits = equivariantSUnitsThm{family.Add(registry.ProofEntry{
 		},
 		Conclusion: "∃u:(prod(set(complex), set(complex → complex)) → complex). s_generators(F, E, S, u)",
 	},
-		"H45 · §3 · Arith/Herbrand. Intersect the full logarithmic lattice with each "+
-			"required open sign cone. Multiply the chosen unit over the stabilizer, "+
-			"preserving strict signs, then transport along cosets to the whole orbit."),
+		"Intersect the full logarithmic lattice with each required open sign "+
+			"cone. Multiply the chosen unit over the stabilizer, preserving "+
+			"strict signs, then transport along cosets to the whole orbit."),
 })}
 
 var SUnitPermutationIndex = sUnitPermutationIndexThm{family.Add(registry.ProofEntry{
@@ -106,9 +106,9 @@ var SUnitPermutationIndex = sUnitPermutationIndexThm{family.Add(registry.ProofEn
 			"        ∃m:int. ∀z:prod(set(complex), set(complex → complex)). " +
 			"            z ∈ s_places(E, S) ⇒ a(z) = m * b(z)))",
 	},
-		"H46 · §3 · Arith/Herbrand. Every logarithm column sums to zero and deleting a matching row "+
-			"and column leaves strict column diagonal dominance. Positive principal minors give a positive "+
-			"kernel line. Express the units in an integral basis modulo torsion to get an integral "+
+		"Every logarithm column sums to zero and deleting a matching row and column leaves "+
+			"strict column diagonal dominance. Positive principal minors give a positive kernel "+
+			"line. Express the units in an integral basis modulo torsion to get an integral "+
 			"generator. Permutations fix its primitive positive choice. Handle a singleton directly."),
 })}
 
@@ -124,7 +124,7 @@ var HerbrandSUnits = herbrandSUnitsThm{family.Add(registry.ProofEntry{
 		herbrand_quotient.HerbrandQuotient,
 		EquivariantSUnits,
 		SUnitPermutationIndex,
-		local_fields.DecompositionAction,
+		local_field_extension.DecompositionAction,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀F E:field_ops(complex). ∀S:set(set(complex)). ∀s:permutation(complex).",
@@ -146,8 +146,7 @@ var HerbrandSUnits = herbrandSUnitsThm{family.Add(registry.ProofEntry{
 			"            real_of_num(card(nf_relative_group(F, E).carrier)) / &card(O)) / " +
 			"    &card(nf_relative_group(F, E).carrier))",
 	},
-		"H13 · §3 · Arith/Herbrand. Use the equivariant permutation lattice map to "+
-			"S-units modulo torsion. Finite errors have quotient one. Each permutation "+
-			"orbit contributes its stabilizer order, and the trivial kernel contributes the "+
-			"group order in the denominator. Classify archimedean stabilizers separately."),
+		"Use the equivariant permutation lattice map to S-units modulo torsion. Finite errors have "+
+			"quotient one. Each permutation orbit contributes its stabilizer order, and the trivial kernel "+
+			"contributes the group order in the denominator. Classify archimedean stabilizers separately."),
 })}

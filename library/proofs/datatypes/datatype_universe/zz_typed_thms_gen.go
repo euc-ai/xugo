@@ -8,6 +8,7 @@ package datatype_universe
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -25,7 +26,7 @@ func (th destRecspaceInjectiveThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th destRecspaceInjectiveThm) At[Type0 TypePhantom](x, y Typed[Recspace[Type0]]) Fact {
+func (th destRecspaceInjectiveThm) At[Type0 TypePhantom](x, y ext.Typed[Recspace[Type0]]) Fact {
 	return th.Inst[Type0]().At(x, y)
 }
 
@@ -41,7 +42,7 @@ func (th encodedNodeNotBottomThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th encodedNodeNotBottomThm) At[Type0 TypePhantom](c Typed[Nat], i Typed[Type0], r Typed[Fun3[Nat, Nat, Type0, Bool]]) Fact {
+func (th encodedNodeNotBottomThm) At[Type0 TypePhantom](c ext.Typed[Nat], i ext.Typed[Type0], r ext.Typed[ext.Fun3[Nat, Nat, Type0, Bool]]) Fact {
 	return th.Inst[Type0]().At(c, i, r)
 }
 
@@ -77,7 +78,7 @@ func (th familyNilDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th familyNilDefThm) At[Type0 TypePhantom](n Typed[Nat]) Fact {
+func (th familyNilDefThm) At[Type0 TypePhantom](n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(n)
 }
 
@@ -93,7 +94,7 @@ func (th inductionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th inductionThm) At[Type0 TypePhantom](P Typed[Set[Recspace[Type0]]], x Typed[Recspace[Type0]]) Fact {
+func (th inductionThm) At[Type0 TypePhantom](P ext.Typed[ext.Set[Recspace[Type0]]], x ext.Typed[Recspace[Type0]]) Fact {
 	return th.Inst[Type0]().At(P, x)
 }
 
@@ -109,7 +110,7 @@ func (th injectAtomInjectiveThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th injectAtomInjectiveThm) At[Type0 TypePhantom](a_1, a_2 Typed[Type0]) Fact {
+func (th injectAtomInjectiveThm) At[Type0 TypePhantom](a_1, a_2 ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(a_1, a_2)
 }
 
@@ -125,7 +126,7 @@ func (th injectFamilyInjectiveThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th injectFamilyInjectiveThm) At[Type0 TypePhantom](f, g Typed[Fun3[Nat, Nat, Type0, Bool]]) Fact {
+func (th injectFamilyInjectiveThm) At[Type0 TypePhantom](f, g ext.Typed[ext.Fun3[Nat, Nat, Type0, Bool]]) Fact {
 	return th.Inst[Type0]().At(f, g)
 }
 
@@ -141,7 +142,7 @@ func (th injectNumInjectiveThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th injectNumInjectiveThm) At[Type0 TypePhantom](n_1, n_2 Typed[Nat]) Fact {
+func (th injectNumInjectiveThm) At[Type0 TypePhantom](n_1, n_2 ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(n_1, n_2)
 }
 
@@ -157,7 +158,7 @@ func (th injectPairInjectiveThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th injectPairInjectiveThm) At[Type0 TypePhantom](f_1, f_2, g_1, g_2 Typed[Fun2[Nat, Type0, Bool]]) Fact {
+func (th injectPairInjectiveThm) At[Type0 TypePhantom](f_1, f_2, g_1, g_2 ext.Typed[ext.Fun2[Nat, Type0, Bool]]) Fact {
 	return th.Inst[Type0]().At(f_1, f_2, g_1, g_2)
 }
 
@@ -173,7 +174,7 @@ func (th mkRecspaceInjectiveThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th mkRecspaceInjectiveThm) At[Type0 TypePhantom](x, y Typed[Fun2[Nat, Type0, Bool]]) Fact {
+func (th mkRecspaceInjectiveThm) At[Type0 TypePhantom](x, y ext.Typed[ext.Fun2[Nat, Type0, Bool]]) Fact {
 	return th.Inst[Type0]().At(x, y)
 }
 
@@ -185,7 +186,7 @@ func (th mkRecspaceInjectiveThm) Read(instance any) mkRecspaceInjectiveReading {
 	return mkRecspaceInjectiveReading{fact: Read(th.entry, instance)}
 }
 
-func (th mkRecspaceInjectiveReading) At[Type0 TypePhantom](y Typed[Fun2[Nat, Type0, Bool]]) Fact {
+func (th mkRecspaceInjectiveReading) At[Type0 TypePhantom](y ext.Typed[ext.Fun2[Nat, Type0, Bool]]) Fact {
 	return th.fact.At(y)
 }
 
@@ -201,7 +202,7 @@ func (th nodeInjectiveThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th nodeInjectiveThm) At[Type0 TypePhantom](c_1, c_2 Typed[Nat], i_1, i_2 Typed[Type0], r_1, r_2 Typed[Fun[Nat, Recspace[Type0]]]) Fact {
+func (th nodeInjectiveThm) At[Type0 TypePhantom](c_1, c_2 ext.Typed[Nat], i_1, i_2 ext.Typed[Type0], r_1, r_2 ext.Typed[ext.Fun[Nat, Recspace[Type0]]]) Fact {
 	return th.Inst[Type0]().At(c_1, c_2, i_1, i_2, r_1, r_2)
 }
 
@@ -217,8 +218,20 @@ func (th nodeNotBottomThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th nodeNotBottomThm) At[Type0 TypePhantom](c Typed[Nat], i Typed[Type0], r Typed[Fun[Nat, Recspace[Type0]]]) Fact {
+func (th nodeNotBottomThm) At[Type0 TypePhantom](c ext.Typed[Nat], i ext.Typed[Type0], r ext.Typed[ext.Fun[Nat, Recspace[Type0]]]) Fact {
 	return th.Inst[Type0]().At(c, i, r)
+}
+
+type numPairBoundsThm struct{ entry *registry.ProofEntry }
+
+func (th numPairBoundsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th numPairBoundsThm) DepName() string { return th.entry.Name }
+
+func (th numPairBoundsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th numPairBoundsThm) At(i, j ext.Typed[Nat]) Fact {
+	return At(th.entry, i, j)
 }
 
 type numPairInjectiveThm struct{ entry *registry.ProofEntry }
@@ -229,7 +242,7 @@ func (th numPairInjectiveThm) DepName() string { return th.entry.Name }
 
 func (th numPairInjectiveThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th numPairInjectiveThm) At(x_1, y_1, x_2, y_2 Typed[Nat]) Fact {
+func (th numPairInjectiveThm) At(x_1, y_1, x_2, y_2 ext.Typed[Nat]) Fact {
 	return At(th.entry, x_1, y_1, x_2, y_2)
 }
 
@@ -241,7 +254,7 @@ func (th numPairNonzeroThm) DepName() string { return th.entry.Name }
 
 func (th numPairNonzeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th numPairNonzeroThm) At(x, y Typed[Nat]) Fact {
+func (th numPairNonzeroThm) At(x, y ext.Typed[Nat]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -253,7 +266,7 @@ func (th numPairProjectionsThm) DepName() string { return th.entry.Name }
 
 func (th numPairProjectionsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th numPairProjectionsThm) At(x, y Typed[Nat]) Fact {
+func (th numPairProjectionsThm) At(x, y ext.Typed[Nat]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -265,7 +278,7 @@ func (th numTagInjectiveThm) DepName() string { return th.entry.Name }
 
 func (th numTagInjectiveThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th numTagInjectiveThm) At(b_1, b_2 Typed[Bool], x_1, x_2 Typed[Nat]) Fact {
+func (th numTagInjectiveThm) At(b_1, b_2 ext.Typed[Bool], x_1, x_2 ext.Typed[Nat]) Fact {
 	return At(th.entry, b_1, b_2, x_1, x_2)
 }
 
@@ -277,7 +290,7 @@ func (th numTagProjectionsThm) DepName() string { return th.entry.Name }
 
 func (th numTagProjectionsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th numTagProjectionsThm) At(b Typed[Bool], x Typed[Nat]) Fact {
+func (th numTagProjectionsThm) At(b ext.Typed[Bool], x ext.Typed[Nat]) Fact {
 	return At(th.entry, b, x)
 }
 
@@ -293,7 +306,7 @@ func (th recspaceMembershipThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th recspaceMembershipThm) At[Type0 TypePhantom](r Typed[Fun2[Nat, Type0, Bool]]) Fact {
+func (th recspaceMembershipThm) At[Type0 TypePhantom](r ext.Typed[ext.Fun2[Nat, Type0, Bool]]) Fact {
 	return th.Inst[Type0]().At(r)
 }
 
@@ -309,7 +322,7 @@ func (th recspaceRetractionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th recspaceRetractionThm) At[Type0 TypePhantom](a Typed[Recspace[Type0]]) Fact {
+func (th recspaceRetractionThm) At[Type0 TypePhantom](a ext.Typed[Recspace[Type0]]) Fact {
 	return th.Inst[Type0]().At(a)
 }
 
@@ -325,7 +338,7 @@ func (th recursionThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th recursionThm) At[Type0, Type1 TypePhantom](Fn Typed[Fun[Nat, Fun3[Type0, Fun[Nat, Recspace[Type0]], Fun[Nat, Type1], Type1]]]) Fact {
+func (th recursionThm) At[Type0, Type1 TypePhantom](Fn ext.Typed[ext.Fun[Nat, ext.Fun3[Type0, ext.Fun[Nat, Recspace[Type0]], ext.Fun[Nat, Type1], Type1]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(Fn)
 }
 
@@ -341,7 +354,7 @@ func (th universeCasesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th universeCasesThm) At[Type0 TypePhantom](a0 Typed[Fun2[Nat, Type0, Bool]]) Fact {
+func (th universeCasesThm) At[Type0 TypePhantom](a0 ext.Typed[ext.Fun2[Nat, Type0, Bool]]) Fact {
 	return th.Inst[Type0]().At(a0)
 }
 
@@ -357,7 +370,7 @@ func (th universeInductThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th universeInductThm) At[Type0 TypePhantom](P Typed[Set[Fun2[Nat, Type0, Bool]]], x0 Typed[Fun2[Nat, Type0, Bool]]) Fact {
+func (th universeInductThm) At[Type0 TypePhantom](P ext.Typed[ext.Set[ext.Fun2[Nat, Type0, Bool]]], x0 ext.Typed[ext.Fun2[Nat, Type0, Bool]]) Fact {
 	return th.Inst[Type0]().At(P, x0)
 }
 
@@ -369,7 +382,7 @@ func (th universeInductThm) Read(instance any) universeInductReading {
 	return universeInductReading{fact: Read(th.entry, instance)}
 }
 
-func (th universeInductReading) At[Type0 TypePhantom](P Typed[Set[Fun2[Nat, Type0, Bool]]]) Fact {
+func (th universeInductReading) At[Type0 TypePhantom](P ext.Typed[ext.Set[ext.Fun2[Nat, Type0, Bool]]]) Fact {
 	return th.fact.At(P)
 }
 
@@ -385,7 +398,7 @@ func (th universeInductStrongThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th universeInductStrongThm) At[Type0 TypePhantom](P Typed[Set[Fun2[Nat, Type0, Bool]]], x0 Typed[Fun2[Nat, Type0, Bool]]) Fact {
+func (th universeInductStrongThm) At[Type0 TypePhantom](P ext.Typed[ext.Set[ext.Fun2[Nat, Type0, Bool]]], x0 ext.Typed[ext.Fun2[Nat, Type0, Bool]]) Fact {
 	return th.Inst[Type0]().At(P, x0)
 }
 
@@ -397,7 +410,7 @@ func (th universeInductStrongThm) Read(instance any) universeInductStrongReading
 	return universeInductStrongReading{fact: Read(th.entry, instance)}
 }
 
-func (th universeInductStrongReading) At[Type0 TypePhantom](P Typed[Set[Fun2[Nat, Type0, Bool]]]) Fact {
+func (th universeInductStrongReading) At[Type0 TypePhantom](P ext.Typed[ext.Set[ext.Fun2[Nat, Type0, Bool]]]) Fact {
 	return th.fact.At(P)
 }
 
@@ -457,7 +470,7 @@ func (th encodedNodeDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th encodedNodeDefThm) At[Type0 TypePhantom](c Typed[Nat], i Typed[Type0], r Typed[Fun3[Nat, Nat, Type0, Bool]]) Fact {
+func (th encodedNodeDefThm) At[Type0 TypePhantom](c ext.Typed[Nat], i ext.Typed[Type0], r ext.Typed[ext.Fun3[Nat, Nat, Type0, Bool]]) Fact {
 	return th.Inst[Type0]().At(c, i, r)
 }
 
@@ -477,7 +490,7 @@ func (th injectAtomDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th injectAtomDefThm) At[Type0 TypePhantom](a Typed[Type0]) Fact {
+func (th injectAtomDefThm) At[Type0 TypePhantom](a ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(a)
 }
 
@@ -497,7 +510,7 @@ func (th injectFamilyDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th injectFamilyDefThm) At[Type0 TypePhantom](f Typed[Fun3[Nat, Nat, Type0, Bool]]) Fact {
+func (th injectFamilyDefThm) At[Type0 TypePhantom](f ext.Typed[ext.Fun3[Nat, Nat, Type0, Bool]]) Fact {
 	return th.Inst[Type0]().At(f)
 }
 
@@ -517,7 +530,7 @@ func (th injectNumDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th injectNumDefThm) At[Type0 TypePhantom](m Typed[Nat]) Fact {
+func (th injectNumDefThm) At[Type0 TypePhantom](m ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(m)
 }
 
@@ -537,7 +550,7 @@ func (th injectPairDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th injectPairDefThm) At[Type0 TypePhantom](f_1, f_2 Typed[Fun2[Nat, Type0, Bool]]) Fact {
+func (th injectPairDefThm) At[Type0 TypePhantom](f_1, f_2 ext.Typed[ext.Fun2[Nat, Type0, Bool]]) Fact {
 	return th.Inst[Type0]().At(f_1, f_2)
 }
 
@@ -553,7 +566,7 @@ func (th nodeRepThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th nodeRepThm) At[Type0 TypePhantom](c Typed[Nat], i Typed[Type0], r Typed[Fun[Nat, Recspace[Type0]]]) Fact {
+func (th nodeRepThm) At[Type0 TypePhantom](c ext.Typed[Nat], i ext.Typed[Type0], r ext.Typed[ext.Fun[Nat, Recspace[Type0]]]) Fact {
 	return th.Inst[Type0]().At(c, i, r)
 }
 
@@ -569,7 +582,7 @@ func (th numPairDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th numPairDefThm) At(x, y Typed[Nat]) Fact {
+func (th numPairDefThm) At(x, y ext.Typed[Nat]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -585,7 +598,7 @@ func (th numPairFstDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th numPairFstDefThm) At(n Typed[Nat]) Fact {
+func (th numPairFstDefThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -601,7 +614,7 @@ func (th numPairSndDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th numPairSndDefThm) At(n Typed[Nat]) Fact {
+func (th numPairSndDefThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -617,7 +630,7 @@ func (th numTagBitDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th numTagBitDefThm) At(n Typed[Nat]) Fact {
+func (th numTagBitDefThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -633,7 +646,7 @@ func (th numTagDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th numTagDefThm) At(b Typed[Bool], x Typed[Nat]) Fact {
+func (th numTagDefThm) At(b ext.Typed[Bool], x ext.Typed[Nat]) Fact {
 	return At(th.entry, b, x)
 }
 
@@ -649,7 +662,7 @@ func (th numTagValueDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th numTagValueDefThm) At(n Typed[Nat]) Fact {
+func (th numTagValueDefThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -685,6 +698,6 @@ func (th recspaceNodeDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th recspaceNodeDefThm) At[Type0 TypePhantom](c Typed[Nat], i Typed[Type0], r Typed[Fun[Nat, Recspace[Type0]]]) Fact {
+func (th recspaceNodeDefThm) At[Type0 TypePhantom](c ext.Typed[Nat], i ext.Typed[Type0], r ext.Typed[ext.Fun[Nat, Recspace[Type0]]]) Fact {
 	return th.Inst[Type0]().At(c, i, r)
 }

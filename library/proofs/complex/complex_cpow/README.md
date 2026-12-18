@@ -65,5 +65,17 @@ for Re s ≥ −1 (`CpowTangentRemainderBound`): the bound on the terms of
 | `CpowDifferenceBound` | `∀x y:real. ∀s:complex. &0 < x ∧ x ≤ y ∧ -&1 ≤ re(s) ⇒ \|complex_cpow(&x, -s) - complex_cpow(&y, -s)\| ≤ \|s\| * (y - x) * real_rpow(x, -re(s) - &1)` |
 | `CpowTangentRemainderBound` | `∀s:complex. ∀n:num. -&1 ≤ re(s) ∧ 0 < n ⇒ \|(s - &1) * complex_cpow(&n, -s) - (complex_cpow(&n, &1 - s) - complex_cpow(&(n + 1), &1 - s))\| ≤ \|s - &1\| * \|s\| * real_rpow(&n, -re(s) - &1)` |
 
+## The exponent's tangent, and the integral of a power (calculus.go)
+
+On the disc |z − w| < 1 the entire function z ↦ x^z has modulus at most
+e^(Re w·log x + |log x|), and the Cauchy estimate bounds its tangent
+remainder at w. On ⟦c, N⟧ to the right of 0, t^(s−1) is continuous and
+t^s is a primitive of s·t^(s−1), so Newton–Leibniz evaluates the integral.
+
+| member | statement |
+|---|---|
+| `CpowExponentRemainder` | ∣x^(w+h) − x^w − x^w·log x·h∣ ≤ 2e^(Re w·log x + ∣log x∣)∣h∣² for x > 0, ∣h∣ ≤ 1/2. |
+| `CpowIntegral` | s·∫_c^N t^(s−1) dt = N^s − c^s for 0 < c ≤ N. |
+
 Framework mechanics (family manifest, shared CNF cache, replay) are
 family.go's header and the constitution's.

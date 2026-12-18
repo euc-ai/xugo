@@ -6,14 +6,12 @@ import (
 
 var OccupationCountDef = occupationCountDefThm{family.Define(registry.DefEntry{
 	Name:  "OccupationCountDef",
-	Key:   "prop_23bbd0457196db1a",
+	Key:   "prop_51ffb7bda8e77f8b",
 	Deps:  []registry.EntryLike{},
 	Const: "occupation_count",
 	Type:  "real → num",
 	Equations: []string{
-		"∀h:real. " +
-			"    occupation_count(h) = " +
-			"    card({S:set(num) | finite(S) ∧ (Σ_{i∈S} (&i + real_of_num(1) / real_of_num(2))) ≤ h})",
+		"∀h:real. occupation_count(h) = card(occupation_states(h))",
 	},
 })}
 
@@ -162,103 +160,5 @@ var MarkedWiresDef = markedWiresDefThm{family.Define(registry.DefEntry{
 			"            ∃D:(num → num → real). " +
 			"                C(n, D, p) ∧ (∀i j:num. i < n ∧ j < n ⇒ |d(i, j) - D(i, j)| < e)) ⇒ " +
 			"        C(n, d, p))",
-	},
-})}
-
-var FockWeightDef = fockWeightDefThm{family.Define(registry.DefEntry{
-	Name:  "FockWeightDef",
-	Key:   "prop_7e2edc4a7f2f5739",
-	Deps:  []registry.EntryLike{},
-	Const: "fock_weight",
-	Type:  "set(num) → num",
-	Equations: []string{
-		"∀I:set(num). fock_weight(I) = Σ_{i∈I} (2 * i + 1)",
-	},
-})}
-
-var FockSignDef = fockSignDefThm{family.Define(registry.DefEntry{
-	Name:  "FockSignDef",
-	Key:   "prop_d557985c57e06a4c",
-	Deps:  []registry.EntryLike{},
-	Const: "fock_sign",
-	Type:  "num → set(num) → int",
-	Equations: []string{
-		"∀i:num. ∀I:set(num). fock_sign(i, I) = (-int_of_num(1)) ^ card({j:num | j ∈ I ∧ j < i})",
-	},
-})}
-
-var FockCutDef = fockCutDefThm{family.Define(registry.DefEntry{
-	Name:  "FockCutDef",
-	Key:   "prop_d855fc60c2f01faf",
-	Deps:  []registry.EntryLike{},
-	Const: "fock_cut",
-	Type:  "num → set(set(num))",
-	Equations: []string{
-		"∀N:num. fock_cut(N) = {U:set(num) | finite(U) ∧ (∀i:num. i ∈ U ⇒ i < N)}",
-	},
-})}
-
-var FockEvalDef = fockEvalDefThm{family.Define(registry.DefEntry{
-	Name: "FockEvalDef",
-	Key:  "prop_c4cb6f2be65223c0",
-	Deps: []registry.EntryLike{
-		FockWeightDef,
-	},
-	Const: "fock_eval",
-	Type:  "(set(num) → int → set(num) → set(num) → int) → set(num) → set(num) → set(num) → int",
-	Equations: []string{
-		"∀Y:(set(num) → int → set(num) → set(num) → int). ∀I:set(num). ∀U:set(num). ∀V:set(num). " +
-			"    fock_eval(Y, I, U, V) = " +
-			"    Y(I, " +
-			"        div(int_of_num(fock_weight(U)) - " +
-			"            int_of_num(fock_weight(V)) - " +
-			"            int_of_num(fock_weight(I)), " +
-			"            int_of_num(2)), " +
-			"        U, " +
-			"        V)",
-	},
-})}
-
-var FockModesDef = fockModesDefThm{family.Define(registry.DefEntry{
-	Name: "FockModesDef",
-	Key:  "prop_696bae5a9f6ddf1c",
-	Deps: []registry.EntryLike{
-		FockSignDef,
-	},
-	Const: "fock_modes",
-	Type:  "(set(num) → int → set(num) → set(num) → int) → bool",
-	Equations: []string{
-		"∀Y:(set(num) → int → set(num) → set(num) → int). " +
-			"    fock_modes(Y) ⇔ " +
-			"    (∀b:int. ∀U V:set(num). " +
-			"        Y(∅, b, U, V) = COND(b = int_of_num(0) ∧ U = V, int_of_num(1), int_of_num(0))) ∧ " +
-			"    (∀I U V:set(num). ∀j:num. ∀b:int. " +
-			"        finite(I) ∧ finite(U) ∧ finite(V) ∧ j ∈ I ∧ (∀i:num. i ∈ I ⇒ j ≤ i) ⇒ " +
-			"        Y(I, b, U, V) = " +
-			"        (Σ_{r∈U} int_of_num(binomial(r, j)) * " +
-			"            fock_sign(r, U) * " +
-			"            Y(I ∖ {j}, b - int_of_num(r) + int_of_num(j), U ∖ {r}, V)) + " +
-			"        (-int_of_num(1)) ^ (card(I) - 1 + j) * " +
-			"        (Σ_{r∈V} int_of_num(binomial(r + j, j)) * " +
-			"            fock_sign(r, V) * " +
-			"            Y(I ∖ {j}, b + int_of_num(r + 1 + j), U, V ∖ {r})))",
-	},
-})}
-
-var FockMinorDef = fockMinorDefThm{family.Define(registry.DefEntry{
-	Name: "FockMinorDef",
-	Key:  "prop_fb551d96605220f9",
-	Deps: []registry.EntryLike{
-		FockSignDef,
-	},
-	Const: "fock_minor",
-	Type:  "(set(num) → set(num) → int) → bool",
-	Equations: []string{
-		"∀P:(set(num) → set(num) → int). " +
-			"    fock_minor(P) ⇔ " +
-			"    P(∅, ∅) = int_of_num(1) ∧ " +
-			"    (∀I J:set(num). ∀i:num. " +
-			"        finite(I) ∧ finite(J) ∧ card(I) = card(J) ∧ i ∈ I ∧ (∀j:num. j ∈ I ⇒ i ≤ j) ⇒ " +
-			"        P(I, J) = Σ_{k∈J} fock_sign(k, J) * int_of_num(binomial(i + k, i)) * P(I ∖ {i}, J ∖ {k}))",
 	},
 })}

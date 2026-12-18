@@ -40,6 +40,20 @@ var VecDistDef = vecDistDefThm{family.Define(registry.DefEntry{
 	Deps: []registry.EntryLike{VecNormDef},
 })}
 
+// VecPlaneDef — the plane ℝ², as the set of the real vectors of
+// dimension 2. A membership in it reads, in every closer, as the
+// vector's dimension.
+var VecPlaneDef = vecPlaneDefThm{family.Define(registry.DefEntry{
+	Name:           "VecPlaneDef",
+	Key:            "prop_80ab9b64bd157a1d",
+	Const:          "vec_plane",
+	Type:           "set(num → real)",
+	MembershipRead: true,
+	Equations: []string{
+		"vec_plane = {x:num → real | vec⟨2⟩(x)}",
+	},
+})}
+
 // VecOpNormDef — `vec_op_norm⟨n, m⟩(L)`, the operator norm: the supremum
 // of the sizes in ℝᵐ of L's images of the n-vectors of norm at most 1.
 // For a linear L that set holds ‖L(vec_zero)‖ and is bounded by the total

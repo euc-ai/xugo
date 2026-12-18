@@ -5,12 +5,16 @@ package module_dimension
 import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/free_module"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/linear_independence"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
@@ -162,6 +166,173 @@ var BasisCoordinatesSpec = basisCoordinatesSpecThm{family.Add(registry.ProofEntr
 					"and one exists, so they have its three properties",
 				Simp(Fwd(ModuleBasisCoordinatesDef)),
 				By(exists))
+		}),
+})}
+
+// DeltaBasisExpansionEntry — expand the point mass at j in a basis K of F^E, E finite, and read the
+// expansion at the coordinate i: the coordinates weight the entries u(i) of the basis vectors into
+// δⱼ(i).
+var DeltaBasisExpansionEntry = deltaBasisExpansionEntryThm{family.Add(registry.ProofEntry{
+	Name: "DeltaBasisExpansionEntry",
+	Key:  "prop_47d7c792c458807c",
+	Build: family.Theorem(Statement{
+		Binders: "∀F:field_on(A). ∀E:set(B). ∀K:set(B → A). ∀i j:B.",
+		Hypotheses: []string{
+			"finite(E)",
+			"finite(K)",
+			"i ∈ E",
+			"j ∈ E",
+			"module_basis(field_ring(F), free_module_record(field_ring(F), E), K)",
+		},
+		Conclusion: "module_sum(F.add, " +
+			"    F.zero, " +
+			"    K, " +
+			"    λu:(B → A). " +
+			"        module_basis_coordinates(field_ring(F), " +
+			"            free_module_record(field_ring(F), E), " +
+			"            K, " +
+			"            delta_at(j), " +
+			"            u) * " +
+			"        u(i)) = " +
+			"delta_at(j, i)",
+	},
+		func(
+			a *Argument,
+			F field.FieldFact[on.F],
+			E *Expr[Set[B]],
+			K *Expr[Set[Fun[B, A]]],
+			i, j *Expr[B],
+			finiteE, finiteK, iInE, jInE, basis Fact,
+		) {
+			ring := a.Have(
+				"the field supplies a commutative coefficient ring",
+				"comm_ring_on(field_ring(F))",
+				By(F, field.RingOn),
+			)
+			space := a.Have(
+				"the coordinate space is a module",
+				"module_on(field_ring(F), free_module_record(field_ring(F), E))",
+				By(ring, free_module.FreeModuleOn),
+			)
+			deltaIn := a.Have(
+				"the point mass at j lies in the coordinate space",
+				"delta_at(F.zero, F.one, j) ∈ free_module_record(field_ring(F), E).carrier",
+				By(
+					jInE,
+					ring,
+					At(
+						free_module.DeltaAtIn.Inst(TypeBinder.BindA[A](), TypeBinder.BindD[B]()),
+						a.Term("field_ring(F)"),
+						E,
+						j),
+					At(
+						free_module.FreeModuleRecordDef.Inst(TypeBinder.BindA[A](), TypeBinder.BindI[B]()),
+						a.Term("field_ring(F)"),
+						E),
+					At(field.FieldRingDef.Inst[A](), a.TermAs[FieldOps[A]]("F"))),
+			)
+			V, VDef := a.LetAs[module_record.ModuleOps[A, Fun[B, A]]](
+				"V", "free_module_record(field_ring(F), E)")
+			_, cDef := a.LetAs[Fun[Fun[B, A], A]](
+				"c",
+				"module_basis_coordinates(field_ring(F), V, K, delta_at(F.zero, F.one, j))")
+			expansion := a.Have(
+				"the point mass at j has scalar coordinates c in the basis K",
+				"(∀u:(B → A). u ∈ K ⇒ c(u) ∈ field_ring(F).carrier) ∧ "+
+					"module_sum(V.add, V.zero, K, λu:(B → A). c(u) • u) = delta_at(F.zero, F.one, j)",
+				By(
+					Normalized,
+					space,
+					finiteK,
+					basis,
+					deltaIn,
+					cDef,
+					At(
+						BasisCoordinatesSpec.Inst(TypeBinder.BindA[A](), TypeBinder.BindB[Fun[B, A]]()),
+						a.Term("field_ring(F)"),
+						V,
+						K,
+						a.TermAs[Fun[B, A]]("delta_at(F.zero, F.one, j)"))),
+			)
+			expansionParts := a.Conjuncts(
+				expansion,
+				"the coordinates are scalars",
+				"they expand the point mass")
+			basisIn := a.Have(
+				"the basis vectors lie in the coordinate space",
+				"K ⊆ V.carrier",
+				By(basis, linear_independence.BasisInCarrier),
+			)
+			basisEntries := a.Have(
+				"so their entries are scalars",
+				"∀u:(B → A). u ∈ K ⇒ ∀i:B. u(i) ∈ field_ring(F).carrier",
+				Derive(func(b *Argument) {
+					u := b.FixAs[Fun[B, A]]("u")
+					uInK := b.Assume()
+
+					uInV := b.Have(
+						"u is a vector of the coordinate space",
+						"u ∈ V.carrier",
+						BySets(basisIn, uInK),
+					)
+					b.Do(VDef.Rw())
+					b.Show(
+						"a vector of F^E takes scalar values",
+						By(
+							uInV,
+							At(
+								free_module.FreeModuleValueIn.Inst(TypeBinder.BindA[A](), TypeBinder.BindB[B]()),
+								a.Term("field_ring(F)"),
+								E,
+								u)),
+					)
+				}),
+			)
+			termsIn := a.Have(
+				"so are the weighted entries",
+				"∀u:(B → A). ∀i:B. u ∈ K ⇒ c(u) * u(i) ∈ field_ring(F).carrier",
+				By(
+					ring,
+					basisEntries,
+					expansionParts[0],
+					At(comm_ring.MulIn.Inst[A](), a.Term("field_ring(F)")),
+					At(field.FieldRingDef.Inst[A](), a.TermAs[FieldOps[A]]("F"))),
+			)
+			pointwise := a.Have(
+				"the expansion written in the operations of F^E",
+				"module_sum(fun_add(F.add), fun_zero(F.zero), K, λu:(B → A). λi:B. c(u) * u(i)) = "+
+					"delta_at(F.zero, F.one, j)",
+				expansionParts[1].Simp(
+					Fwd(VDef),
+					Fwd(field.FieldRingDef),
+					Fwd(free_module.FreeModuleRecordDef),
+					Fwd(function_module.FunSmulDef)),
+				By(expansionParts[1]),
+			)
+			regular := a.Have(
+				"the scalars form the regular module",
+				"module_on(field_ring(F), regular_module(field_ring(F)))",
+				By(ring, module.RegularModuleOn),
+			)
+			atI := a.Have(
+				"a finite sum of functions is read at i term by term",
+				"module_sum(fun_add(F.add), fun_zero(F.zero), K, λu:(B → A). λi:B. c(u) * u(i), i) = "+
+					"module_sum(F.add, F.zero, K, λu:(B → A). c(u) * u(i))",
+				By(
+					finiteK,
+					termsIn,
+					At(
+						function_module.ModuleSumApply.Read(regular),
+						K,
+						a.TermAs[Fun2[Fun[B, A], B, A]]("λu:(B → A). λi:B. c(u) * u(i)"),
+						i),
+					At(module_record.RegularModuleDef.Inst[A](), a.Term("field_ring(F)")),
+					At(field.FieldRingDef.Inst[A](), a.TermAs[FieldOps[A]]("F"))),
+			)
+			a.Show(
+				"so the weighted sum is the point mass read at i",
+				By(atI, pointwise),
+			)
 		}),
 })}
 

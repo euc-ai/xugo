@@ -8,6 +8,7 @@ package listing
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/datatypes/list"
 	"github.com/euc-ai/xugo/library/registry"
@@ -36,7 +37,7 @@ func (th cardSetOfListLeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th cardSetOfListLeThm) At[Type0 TypePhantom](l Typed[List[Type0]]) Fact {
+func (th cardSetOfListLeThm) At[Type0 TypePhantom](l ext.Typed[List[Type0]]) Fact {
 	return th.Inst[Type0]().At(l)
 }
 
@@ -52,7 +53,7 @@ func (th enumeratesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th enumeratesThm) At[Type0 TypePhantom](s Typed[Set[Type0]]) Fact {
+func (th enumeratesThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s)
 }
 
@@ -76,7 +77,7 @@ func (th finiteIffListableThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th finiteIffListableThm) At[Type0 TypePhantom](s Typed[Set[Type0]]) Fact {
+func (th finiteIffListableThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s)
 }
 
@@ -92,7 +93,7 @@ func (th finiteSetOfListThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th finiteSetOfListThm) At[Type0 TypePhantom](l Typed[List[Type0]]) Fact {
+func (th finiteSetOfListThm) At[Type0 TypePhantom](l ext.Typed[List[Type0]]) Fact {
 	return th.Inst[Type0]().At(l)
 }
 
@@ -108,7 +109,7 @@ func (th hasSizeSetOfListIffDistinctThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th hasSizeSetOfListIffDistinctThm) At[Type0 TypePhantom](l Typed[List[Type0]]) Fact {
+func (th hasSizeSetOfListIffDistinctThm) At[Type0 TypePhantom](l ext.Typed[List[Type0]]) Fact {
 	return th.Inst[Type0]().At(l)
 }
 
@@ -124,7 +125,7 @@ func (th inSetOfListThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th inSetOfListThm) At[Type0 TypePhantom](x Typed[Type0], l Typed[List[Type0]]) Fact {
+func (th inSetOfListThm) At[Type0 TypePhantom](x ext.Typed[Type0], l ext.Typed[List[Type0]]) Fact {
 	return th.Inst[Type0]().At(x, l)
 }
 
@@ -144,7 +145,7 @@ func (th listOfSetDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th listOfSetDefThm) At[Type0 TypePhantom](s Typed[Set[Type0]]) Fact {
+func (th listOfSetDefThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s)
 }
 
@@ -160,7 +161,7 @@ func (th listOfSetPropertiesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th listOfSetPropertiesThm) At[Type0 TypePhantom](s Typed[Set[Type0]]) Fact {
+func (th listOfSetPropertiesThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s)
 }
 
@@ -184,7 +185,7 @@ func (th setOfListAppendThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th setOfListAppendThm) At[Type0 TypePhantom](l, m Typed[List[Type0]]) Fact {
+func (th setOfListAppendThm) At[Type0 TypePhantom](l, m ext.Typed[List[Type0]]) Fact {
 	return th.Inst[Type0]().At(l, m)
 }
 
@@ -216,7 +217,7 @@ func (th setOfListEqEmptyThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th setOfListEqEmptyThm) At[Type0 TypePhantom](l Typed[List[Type0]]) Fact {
+func (th setOfListEqEmptyThm) At[Type0 TypePhantom](l ext.Typed[List[Type0]]) Fact {
 	return th.Inst[Type0]().At(l)
 }
 
@@ -232,7 +233,7 @@ func (th setOfListMapThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th setOfListMapThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], l Typed[List[Type0]]) Fact {
+func (th setOfListMapThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], l ext.Typed[List[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, l)
 }
 
@@ -248,7 +249,7 @@ func (th setOfListReverseThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th setOfListReverseThm) At[Type0 TypePhantom](l Typed[List[Type0]]) Fact {
+func (th setOfListReverseThm) At[Type0 TypePhantom](l ext.Typed[List[Type0]]) Fact {
 	return th.Inst[Type0]().At(l)
 }
 
@@ -264,7 +265,7 @@ func (th sumOverListingThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th sumOverListingThm) At[Type0 TypePhantom](f Typed[Fun[Type0, Nat]], l Typed[List[Type0]]) Fact {
+func (th sumOverListingThm) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0, Nat]], l ext.Typed[List[Type0]]) Fact {
 	return th.Inst[Type0]().At(f, l)
 }
 
@@ -276,7 +277,7 @@ func (th sumOverListingThm) Read(instance any) sumOverListingReading {
 	return sumOverListingReading{fact: Read(th.entry, instance)}
 }
 
-func (th sumOverListingReading) At[Type0 TypePhantom](f Typed[Fun[Type0, Nat]]) Fact {
+func (th sumOverListingReading) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0, Nat]]) Fact {
 	return th.fact.At(f)
 }
 
@@ -292,7 +293,7 @@ func (th sumViaListOfSetThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th sumViaListOfSetThm) At[Type0 TypePhantom](f Typed[Fun[Type0, Nat]], s Typed[Set[Type0]]) Fact {
+func (th sumViaListOfSetThm) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0, Nat]], s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(f, s)
 }
 
@@ -304,6 +305,6 @@ func (th sumViaListOfSetThm) Read(instance any) sumViaListOfSetReading {
 	return sumViaListOfSetReading{fact: Read(th.entry, instance)}
 }
 
-func (th sumViaListOfSetReading) At[Type0 TypePhantom](f Typed[Fun[Type0, Nat]]) Fact {
+func (th sumViaListOfSetReading) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0, Nat]]) Fact {
 	return th.fact.At(f)
 }

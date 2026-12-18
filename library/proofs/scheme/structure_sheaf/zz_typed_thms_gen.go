@@ -8,6 +8,7 @@ package structure_sheaf
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
@@ -38,7 +39,7 @@ func (th basicOpenCoefficientKernelThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th basicOpenCoefficientKernelThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], h, a Typed[Type0]) Fact {
+func (th basicOpenCoefficientKernelThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], h, a ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, h, a)
 }
 
@@ -53,7 +54,7 @@ func (th basicOpenCoefficientKernelThm) Read[S interface {
 	return basicOpenCoefficientKernelReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th basicOpenCoefficientKernelReading[Car0]) At[Type0 TypePhantom](h, a *Member[Type0, Car0]) proof.PremiseGroup {
+func (th basicOpenCoefficientKernelReading[Car0]) At[Type0 TypePhantom](h, a *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(h, a), h, a)
 }
 
@@ -69,7 +70,7 @@ func (th basicOpenSectionKernelThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th basicOpenSectionKernelThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], f, h Typed[Type0], s Typed[Fun2[Set[Type0], Prod[Type0, Type0], Bool]]) Fact {
+func (th basicOpenSectionKernelThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], f, h ext.Typed[Type0], s ext.Typed[ext.Fun2[ext.Set[Type0], ext.Prod[Type0, Type0], Bool]]) Fact {
 	return th.Inst[Type0]().At(R, f, h, s)
 }
 
@@ -84,7 +85,7 @@ func (th basicOpenSectionKernelThm) Read[S interface {
 	return basicOpenSectionKernelReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th basicOpenSectionKernelReading[Car0]) At[Type0 TypePhantom](f, h *Member[Type0, Car0], s Typed[Fun2[Set[Type0], Prod[Type0, Type0], Bool]]) proof.PremiseGroup {
+func (th basicOpenSectionKernelReading[Car0]) At[Type0 TypePhantom](f, h *proof.Member[Type0, Car0], s ext.Typed[ext.Fun2[ext.Set[Type0], ext.Prod[Type0, Type0], Bool]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(f, h, s), f, h)
 }
 
@@ -100,7 +101,7 @@ func (th basicOpenSectionRepresentationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th basicOpenSectionRepresentationThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], f Typed[Type0], s Typed[Fun2[Set[Type0], Prod[Type0, Type0], Bool]]) Fact {
+func (th basicOpenSectionRepresentationThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], f ext.Typed[Type0], s ext.Typed[ext.Fun2[ext.Set[Type0], ext.Prod[Type0, Type0], Bool]]) Fact {
 	return th.Inst[Type0]().At(R, f, s)
 }
 
@@ -115,7 +116,7 @@ func (th basicOpenSectionRepresentationThm) Read[S interface {
 	return basicOpenSectionRepresentationReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th basicOpenSectionRepresentationReading[Car0]) At[Type0 TypePhantom](f *Member[Type0, Car0], s Typed[Fun2[Set[Type0], Prod[Type0, Type0], Bool]]) proof.PremiseGroup {
+func (th basicOpenSectionRepresentationReading[Car0]) At[Type0 TypePhantom](f *proof.Member[Type0, Car0], s ext.Typed[ext.Fun2[ext.Set[Type0], ext.Prod[Type0, Type0], Bool]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(f, s), f)
 }
 
@@ -131,7 +132,7 @@ func (th coefficientSectionHomomorphismThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th coefficientSectionHomomorphismThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], U Typed[Set[Set[Type0]]]) Fact {
+func (th coefficientSectionHomomorphismThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], U ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(R, U)
 }
 
@@ -146,7 +147,7 @@ func (th coefficientSectionHomomorphismThm) Read[S interface {
 	return coefficientSectionHomomorphismReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th coefficientSectionHomomorphismReading[Car0]) At[Type0 TypePhantom](U Typed[Set[Set[Type0]]]) Fact {
+func (th coefficientSectionHomomorphismReading[Car0]) At[Type0 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.fact.At(U)
 }
 
@@ -162,7 +163,7 @@ func (th constantFractionSectionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th constantFractionSectionThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], U Typed[Set[Set[Type0]]], a, b Typed[Type0]) Fact {
+func (th constantFractionSectionThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], U ext.Typed[ext.Set[ext.Set[Type0]]], a, b ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, U, a, b)
 }
 
@@ -182,7 +183,7 @@ func (th fractionSectionDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fractionSectionDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], U Typed[Set[Set[Type0]]], a, b Typed[Type0], q Typed[Set[Type0]]) Fact {
+func (th fractionSectionDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], U ext.Typed[ext.Set[ext.Set[Type0]]], a, b ext.Typed[Type0], q ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(R, U, a, b, q)
 }
 
@@ -198,7 +199,7 @@ func (th globalSectionsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th globalSectionsThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]]) Fact {
+func (th globalSectionsThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(R)
 }
 
@@ -229,7 +230,7 @@ func (th locallyFractionDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th locallyFractionDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], U Typed[Set[Set[Type0]]], p Typed[Set[Type0]], s Typed[Fun2[Set[Type0], Prod[Type0, Type0], Bool]]) Fact {
+func (th locallyFractionDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], U ext.Typed[ext.Set[ext.Set[Type0]]], p ext.Typed[ext.Set[Type0]], s ext.Typed[ext.Fun2[ext.Set[Type0], ext.Prod[Type0, Type0], Bool]]) Fact {
 	return th.Inst[Type0]().At(R, U, p, s)
 }
 
@@ -245,7 +246,7 @@ func (th sectionsAtBasicOpenThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th sectionsAtBasicOpenThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], f Typed[Type0]) Fact {
+func (th sectionsAtBasicOpenThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], f ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, f)
 }
 
@@ -260,7 +261,7 @@ func (th sectionsAtBasicOpenThm) Read[S interface {
 	return sectionsAtBasicOpenReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th sectionsAtBasicOpenReading[Car0]) At[Type0 TypePhantom](f *Member[Type0, Car0]) proof.PremiseGroup {
+func (th sectionsAtBasicOpenReading[Car0]) At[Type0 TypePhantom](f *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(f), f)
 }
 
@@ -276,7 +277,7 @@ func (th specLocallyRingedThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th specLocallyRingedThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]]) Fact {
+func (th specLocallyRingedThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(R)
 }
 
@@ -311,7 +312,7 @@ func (th specSectionOpsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th specSectionOpsThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], U Typed[Set[Set[Type0]]]) Fact {
+func (th specSectionOpsThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], U ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(R, U)
 }
 
@@ -331,7 +332,7 @@ func (th specStalkOpsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th specStalkOpsThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], p Typed[Set[Type0]]) Fact {
+func (th specStalkOpsThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], p ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(R, p)
 }
 
@@ -347,7 +348,7 @@ func (th spectrumLocalizationRingThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th spectrumLocalizationRingThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], p Typed[Set[Type0]]) Fact {
+func (th spectrumLocalizationRingThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], p ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(R, p)
 }
 
@@ -362,7 +363,7 @@ func (th spectrumLocalizationRingThm) Read[S interface {
 	return spectrumLocalizationRingReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th spectrumLocalizationRingReading[Car0]) At[Type0 TypePhantom](p Typed[Set[Type0]]) Fact {
+func (th spectrumLocalizationRingReading[Car0]) At[Type0 TypePhantom](p ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(p)
 }
 
@@ -378,7 +379,7 @@ func (th stalkAtPrimeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th stalkAtPrimeThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], p Typed[Set[Type0]]) Fact {
+func (th stalkAtPrimeThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], p ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(R, p)
 }
 
@@ -393,7 +394,7 @@ func (th stalkAtPrimeThm) Read[S interface {
 	return stalkAtPrimeReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th stalkAtPrimeReading[Car0]) At[Type0 TypePhantom](p Typed[Set[Type0]]) Fact {
+func (th stalkAtPrimeReading[Car0]) At[Type0 TypePhantom](p ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(p)
 }
 
@@ -413,7 +414,7 @@ func (th structureAddDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th structureAddDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], U Typed[Set[Set[Type0]]], s, t Typed[Fun2[Set[Type0], Prod[Type0, Type0], Bool]], p Typed[Set[Type0]]) Fact {
+func (th structureAddDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], U ext.Typed[ext.Set[ext.Set[Type0]]], s, t ext.Typed[ext.Fun2[ext.Set[Type0], ext.Prod[Type0, Type0], Bool]], p ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(R, U, s, t, p)
 }
 
@@ -433,7 +434,7 @@ func (th structureMulDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th structureMulDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], U Typed[Set[Set[Type0]]], s, t Typed[Fun2[Set[Type0], Prod[Type0, Type0], Bool]], p Typed[Set[Type0]]) Fact {
+func (th structureMulDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], U ext.Typed[ext.Set[ext.Set[Type0]]], s, t ext.Typed[ext.Fun2[ext.Set[Type0], ext.Prod[Type0, Type0], Bool]], p ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(R, U, s, t, p)
 }
 
@@ -453,7 +454,7 @@ func (th structureNegDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th structureNegDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], U Typed[Set[Set[Type0]]], s Typed[Fun2[Set[Type0], Prod[Type0, Type0], Bool]], p Typed[Set[Type0]]) Fact {
+func (th structureNegDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], U ext.Typed[ext.Set[ext.Set[Type0]]], s ext.Typed[ext.Fun2[ext.Set[Type0], ext.Prod[Type0, Type0], Bool]], p ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(R, U, s, p)
 }
 
@@ -473,7 +474,7 @@ func (th structureOneDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th structureOneDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], U Typed[Set[Set[Type0]]], p Typed[Set[Type0]]) Fact {
+func (th structureOneDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], U ext.Typed[ext.Set[ext.Set[Type0]]], p ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(R, U, p)
 }
 
@@ -489,7 +490,7 @@ func (th structurePresheafThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th structurePresheafThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]]) Fact {
+func (th structurePresheafThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(R)
 }
 
@@ -524,7 +525,7 @@ func (th structureRestrictDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th structureRestrictDefThm) At[Type0 TypePhantom](U, V Typed[Set[Set[Type0]]], s Typed[Fun2[Set[Type0], Prod[Type0, Type0], Bool]], p Typed[Set[Type0]]) Fact {
+func (th structureRestrictDefThm) At[Type0 TypePhantom](U, V ext.Typed[ext.Set[ext.Set[Type0]]], s ext.Typed[ext.Fun2[ext.Set[Type0], ext.Prod[Type0, Type0], Bool]], p ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(U, V, s, p)
 }
 
@@ -540,7 +541,7 @@ func (th structureRestrictInThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th structureRestrictInThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], U, V Typed[Set[Set[Type0]]], s Typed[Fun2[Set[Type0], Prod[Type0, Type0], Bool]]) Fact {
+func (th structureRestrictInThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], U, V ext.Typed[ext.Set[ext.Set[Type0]]], s ext.Typed[ext.Fun2[ext.Set[Type0], ext.Prod[Type0, Type0], Bool]]) Fact {
 	return th.Inst[Type0]().At(R, U, V, s)
 }
 
@@ -555,7 +556,7 @@ func (th structureRestrictInThm) Read[S interface {
 	return structureRestrictInReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th structureRestrictInReading[Car0]) At[Type0 TypePhantom](U, V Typed[Set[Set[Type0]]], s Typed[Fun2[Set[Type0], Prod[Type0, Type0], Bool]]) Fact {
+func (th structureRestrictInReading[Car0]) At[Type0 TypePhantom](U, V ext.Typed[ext.Set[ext.Set[Type0]]], s ext.Typed[ext.Fun2[ext.Set[Type0], ext.Prod[Type0, Type0], Bool]]) Fact {
 	return th.fact.At(U, V, s)
 }
 
@@ -571,7 +572,7 @@ func (th structureRestrictionHomomorphismThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th structureRestrictionHomomorphismThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], U, V Typed[Set[Set[Type0]]]) Fact {
+func (th structureRestrictionHomomorphismThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], U, V ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(R, U, V)
 }
 
@@ -586,7 +587,7 @@ func (th structureRestrictionHomomorphismThm) Read[S interface {
 	return structureRestrictionHomomorphismReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th structureRestrictionHomomorphismReading[Car0]) At[Type0 TypePhantom](U, V Typed[Set[Set[Type0]]]) Fact {
+func (th structureRestrictionHomomorphismReading[Car0]) At[Type0 TypePhantom](U, V ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.fact.At(U, V)
 }
 
@@ -602,7 +603,7 @@ func (th structureSectionAddInThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th structureSectionAddInThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], U Typed[Set[Set[Type0]]], s, t Typed[Fun2[Set[Type0], Prod[Type0, Type0], Bool]]) Fact {
+func (th structureSectionAddInThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], U ext.Typed[ext.Set[ext.Set[Type0]]], s, t ext.Typed[ext.Fun2[ext.Set[Type0], ext.Prod[Type0, Type0], Bool]]) Fact {
 	return th.Inst[Type0]().At(R, U, s, t)
 }
 
@@ -617,7 +618,7 @@ func (th structureSectionAddInThm) Read[S interface {
 	return structureSectionAddInReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th structureSectionAddInReading[Car0]) At[Type0 TypePhantom](U Typed[Set[Set[Type0]]], s, t Typed[Fun2[Set[Type0], Prod[Type0, Type0], Bool]]) Fact {
+func (th structureSectionAddInReading[Car0]) At[Type0 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], s, t ext.Typed[ext.Fun2[ext.Set[Type0], ext.Prod[Type0, Type0], Bool]]) Fact {
 	return th.fact.At(U, s, t)
 }
 
@@ -633,7 +634,7 @@ func (th structureSectionLocalFractionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th structureSectionLocalFractionThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], U Typed[Set[Set[Type0]]], s Typed[Fun2[Set[Type0], Prod[Type0, Type0], Bool]], p Typed[Set[Type0]]) Fact {
+func (th structureSectionLocalFractionThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], U ext.Typed[ext.Set[ext.Set[Type0]]], s ext.Typed[ext.Fun2[ext.Set[Type0], ext.Prod[Type0, Type0], Bool]], p ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(R, U, s, p)
 }
 
@@ -648,7 +649,7 @@ func (th structureSectionLocalFractionThm) Read[S interface {
 	return structureSectionLocalFractionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th structureSectionLocalFractionReading[Car0]) At[Type0 TypePhantom](U Typed[Set[Set[Type0]]], s Typed[Fun2[Set[Type0], Prod[Type0, Type0], Bool]], p Typed[Set[Type0]]) Fact {
+func (th structureSectionLocalFractionReading[Car0]) At[Type0 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], s ext.Typed[ext.Fun2[ext.Set[Type0], ext.Prod[Type0, Type0], Bool]], p ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(U, s, p)
 }
 
@@ -664,7 +665,7 @@ func (th structureSectionMulInThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th structureSectionMulInThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], U Typed[Set[Set[Type0]]], s, t Typed[Fun2[Set[Type0], Prod[Type0, Type0], Bool]]) Fact {
+func (th structureSectionMulInThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], U ext.Typed[ext.Set[ext.Set[Type0]]], s, t ext.Typed[ext.Fun2[ext.Set[Type0], ext.Prod[Type0, Type0], Bool]]) Fact {
 	return th.Inst[Type0]().At(R, U, s, t)
 }
 
@@ -679,7 +680,7 @@ func (th structureSectionMulInThm) Read[S interface {
 	return structureSectionMulInReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th structureSectionMulInReading[Car0]) At[Type0 TypePhantom](U Typed[Set[Set[Type0]]], s, t Typed[Fun2[Set[Type0], Prod[Type0, Type0], Bool]]) Fact {
+func (th structureSectionMulInReading[Car0]) At[Type0 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], s, t ext.Typed[ext.Fun2[ext.Set[Type0], ext.Prod[Type0, Type0], Bool]]) Fact {
 	return th.fact.At(U, s, t)
 }
 
@@ -695,7 +696,7 @@ func (th structureSectionNegInThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th structureSectionNegInThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], U Typed[Set[Set[Type0]]], s Typed[Fun2[Set[Type0], Prod[Type0, Type0], Bool]]) Fact {
+func (th structureSectionNegInThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], U ext.Typed[ext.Set[ext.Set[Type0]]], s ext.Typed[ext.Fun2[ext.Set[Type0], ext.Prod[Type0, Type0], Bool]]) Fact {
 	return th.Inst[Type0]().At(R, U, s)
 }
 
@@ -710,7 +711,7 @@ func (th structureSectionNegInThm) Read[S interface {
 	return structureSectionNegInReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th structureSectionNegInReading[Car0]) At[Type0 TypePhantom](U Typed[Set[Set[Type0]]], s Typed[Fun2[Set[Type0], Prod[Type0, Type0], Bool]]) Fact {
+func (th structureSectionNegInReading[Car0]) At[Type0 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], s ext.Typed[ext.Fun2[ext.Set[Type0], ext.Prod[Type0, Type0], Bool]]) Fact {
 	return th.fact.At(U, s)
 }
 
@@ -726,7 +727,7 @@ func (th structureSectionRingThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th structureSectionRingThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], U Typed[Set[Set[Type0]]]) Fact {
+func (th structureSectionRingThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], U ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(R, U)
 }
 
@@ -741,7 +742,7 @@ func (th structureSectionRingThm) Read[S interface {
 	return structureSectionRingReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th structureSectionRingReading[Car0]) At[Type0 TypePhantom](U Typed[Set[Set[Type0]]]) Fact {
+func (th structureSectionRingReading[Car0]) At[Type0 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.fact.At(U)
 }
 
@@ -757,7 +758,7 @@ func (th structureSectionValueThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th structureSectionValueThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], U Typed[Set[Set[Type0]]], s Typed[Fun2[Set[Type0], Prod[Type0, Type0], Bool]], p Typed[Set[Type0]]) Fact {
+func (th structureSectionValueThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], U ext.Typed[ext.Set[ext.Set[Type0]]], s ext.Typed[ext.Fun2[ext.Set[Type0], ext.Prod[Type0, Type0], Bool]], p ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(R, U, s, p)
 }
 
@@ -769,7 +770,7 @@ func (th structureSectionValueThm) Read(instance any) structureSectionValueReadi
 	return structureSectionValueReading{fact: Read(th.entry, instance)}
 }
 
-func (th structureSectionValueReading) At[Type0 TypePhantom](R Typed[RingOps[Type0]], s Typed[Fun2[Set[Type0], Prod[Type0, Type0], Bool]]) Fact {
+func (th structureSectionValueReading) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], s ext.Typed[ext.Fun2[ext.Set[Type0], ext.Prod[Type0, Type0], Bool]]) Fact {
 	return th.fact.At(R, s)
 }
 
@@ -785,7 +786,7 @@ func (th structureSectionsCommonNeighborhoodThm) Inst[Type0 TypePhantom]() Fact 
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th structureSectionsCommonNeighborhoodThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], U Typed[Set[Set[Type0]]], s, t Typed[Fun2[Set[Type0], Prod[Type0, Type0], Bool]], p Typed[Set[Type0]]) Fact {
+func (th structureSectionsCommonNeighborhoodThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], U ext.Typed[ext.Set[ext.Set[Type0]]], s, t ext.Typed[ext.Fun2[ext.Set[Type0], ext.Prod[Type0, Type0], Bool]], p ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(R, U, s, t, p)
 }
 
@@ -800,7 +801,7 @@ func (th structureSectionsCommonNeighborhoodThm) Read[S interface {
 	return structureSectionsCommonNeighborhoodReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th structureSectionsCommonNeighborhoodReading[Car0]) At[Type0 TypePhantom](U Typed[Set[Set[Type0]]], s, t Typed[Fun2[Set[Type0], Prod[Type0, Type0], Bool]], p Typed[Set[Type0]]) Fact {
+func (th structureSectionsCommonNeighborhoodReading[Car0]) At[Type0 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], s, t ext.Typed[ext.Fun2[ext.Set[Type0], ext.Prod[Type0, Type0], Bool]], p ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(U, s, t, p)
 }
 
@@ -820,7 +821,7 @@ func (th structureSectionsDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th structureSectionsDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], U Typed[Set[Set[Type0]]]) Fact {
+func (th structureSectionsDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], U ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(R, U)
 }
 
@@ -836,7 +837,7 @@ func (th structureSectionsGluingThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th structureSectionsGluingThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], U Typed[Set[Set[Type0]]], C Typed[Set[Set[Set[Type0]]]], g Typed[Fun3[Set[Set[Type0]], Set[Type0], Prod[Type0, Type0], Bool]]) Fact {
+func (th structureSectionsGluingThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], U ext.Typed[ext.Set[ext.Set[Type0]]], C ext.Typed[ext.Set[ext.Set[ext.Set[Type0]]]], g ext.Typed[ext.Fun3[ext.Set[ext.Set[Type0]], ext.Set[Type0], ext.Prod[Type0, Type0], Bool]]) Fact {
 	return th.Inst[Type0]().At(R, U, C, g)
 }
 
@@ -852,7 +853,7 @@ func (th structureSectionsLocalityThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th structureSectionsLocalityThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], U Typed[Set[Set[Type0]]], V Typed[Set[Set[Set[Type0]]]], s, t Typed[Fun2[Set[Type0], Prod[Type0, Type0], Bool]]) Fact {
+func (th structureSectionsLocalityThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], U ext.Typed[ext.Set[ext.Set[Type0]]], V ext.Typed[ext.Set[ext.Set[ext.Set[Type0]]]], s, t ext.Typed[ext.Fun2[ext.Set[Type0], ext.Prod[Type0, Type0], Bool]]) Fact {
 	return th.Inst[Type0]().At(R, U, V, s, t)
 }
 
@@ -868,7 +869,7 @@ func (th structureSheafOfRingsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th structureSheafOfRingsThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]]) Fact {
+func (th structureSheafOfRingsThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(R)
 }
 
@@ -903,7 +904,7 @@ func (th structureSubDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th structureSubDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], U Typed[Set[Set[Type0]]], s, t Typed[Fun2[Set[Type0], Prod[Type0, Type0], Bool]], p Typed[Set[Type0]]) Fact {
+func (th structureSubDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], U ext.Typed[ext.Set[ext.Set[Type0]]], s, t ext.Typed[ext.Fun2[ext.Set[Type0], ext.Prod[Type0, Type0], Bool]], p ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(R, U, s, t, p)
 }
 
@@ -923,7 +924,7 @@ func (th structureZeroDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th structureZeroDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], U Typed[Set[Set[Type0]]], p Typed[Set[Type0]]) Fact {
+func (th structureZeroDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], U ext.Typed[ext.Set[ext.Set[Type0]]], p ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(R, U, p)
 }
 
@@ -939,7 +940,7 @@ func (th zariskiPointPrimeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th zariskiPointPrimeThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], U Typed[Set[Set[Type0]]], p Typed[Set[Type0]]) Fact {
+func (th zariskiPointPrimeThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], U ext.Typed[ext.Set[ext.Set[Type0]]], p ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(R, U, p)
 }
 
@@ -951,6 +952,6 @@ func (th zariskiPointPrimeThm) Read(instance any) zariskiPointPrimeReading {
 	return zariskiPointPrimeReading{fact: Read(th.entry, instance)}
 }
 
-func (th zariskiPointPrimeReading) At[Type0 TypePhantom](R Typed[RingOps[Type0]]) Fact {
+func (th zariskiPointPrimeReading) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]]) Fact {
 	return th.fact.At(R)
 }

@@ -3089,6 +3089,8 @@ var BoundsNotZero = boundsNotZeroThm{family.Add(registry.ProofEntry{
 //
 // BoundedIndexEnumeration follows them and reads none of them: it lists
 // a predicate bounded by k, in increasing order, by plain induction on k.
+// CommonBoundBelow is plain induction too: a bound that persists as it
+// grows, found at each index, is found once for all the indices below n.
 
 // StrongInduction — course-of-values induction: a property that holds
 // at n whenever it holds everywhere strictly below n holds everywhere.
@@ -3767,4 +3769,176 @@ var BoundedIndexEnumeration = boundedIndexEnumerationThm{family.Add(registry.Pro
 					})
 			})
 	}),
+})}
+
+// CommonBoundBelow — finitely many indices have a common bound: when each
+// index i has some k with P(i, k), and P(i, k) persists as k grows, one
+// positive K serves every index below n. By induction on n: the bound of the
+// indices below n plus a bound of n serves the indices below n + 1.
+var CommonBoundBelow = commonBoundBelowThm{family.Add(registry.ProofEntry{
+	Name: "CommonBoundBelow",
+	Key:  "prop_4be2dcc70a5f9a73",
+	Build: family.Theorem(Statement{
+		Binders: "∀P:(num → num → bool). ∀n:num.",
+		Hypotheses: []string{
+			"∀i:num. ∃k:num. P(i, k)",
+			"∀i k l:num. P(i, k) ∧ k ≤ l ⇒ P(i, l)",
+		},
+		Conclusion: "∃K:num. 0 < K ∧ (∀i:num. i < n ⇒ P(i, K))",
+	}, func(a *Argument, P *Arrow2[Nat, Nat, Bool], pointwise, monotone Fact) {
+		a.Induct(a.Binder("n"))
+		a.Base(
+			"one serves the indices below zero, there being none",
+			func(b *Argument) {
+				b.Take(b.TermAs[Nat]("1"))
+				b.Show(
+					"one is positive, and no index lies below zero",
+					SplitConj(
+						Case(
+							"one is positive",
+							ByArith()),
+						Case(
+							"no index lies below zero",
+							Derive(func(c *Argument) {
+								c.FixAs[Nat]("i")
+								below := c.Assume()
+								c.Show(
+									"i < 0 is impossible",
+									ByArith(below))
+							}))))
+			})
+		a.Step(
+			"add a bound of n to the bound of the indices below n",
+			func(b *Argument, previous Fact) {
+				b.StepArgs("n")
+				n := b.TermAs[Nat]("n")
+				K, bounded := b.UnpackAs[Nat](previous, "K")
+				k, atN := b.UnpackAs[Nat](pointwise.At(n), "k")
+				old := b.Conjuncts(
+					bounded,
+					"K is positive",
+					"K serves the indices below n")
+				sum := b.TermAs[Nat]("K + k")
+				b.Take(sum)
+				b.Show(
+					"K + k is positive and serves every index below n + 1",
+					SplitConj(
+						Case(
+							"K + k is positive",
+							ByArith(old[0])),
+						Case(
+							"K + k serves every index below n + 1",
+							Derive(func(c *Argument) {
+								i := c.FixAs[Nat]("i")
+								below := c.Assume()
+								c.Cases(c.TermAs[Bool]("i < n"))
+								c.When(
+									"an index below n has K, which grows to K + k",
+									func(d *Argument, earlier Fact) {
+										d.Show(
+											"K ≤ K + k",
+											ByArith(old[1].At(i), earlier, monotone.At(i, K, sum)))
+									})
+								c.Otherwise(
+									"the remaining index is n, which has k, growing to K + k",
+									func(d *Argument, notEarlier Fact) {
+										same := d.Have(
+											"i is n",
+											"i = n",
+											ByArith(below, notEarlier))
+										d.Show(
+											"k ≤ K + k",
+											ByArith(same, atN, monotone.At(i, k, sum)))
+									})
+							}))))
+			})
+	}),
+})}
+
+// LeastChoice — the choice of a least number with a property is that least number,
+// wherever there is one: a least number is unique, two of them lying below each other.
+var LeastChoice = leastChoiceThm{family.Add(registry.ProofEntry{
+	Name: "LeastChoice",
+	Key:  "prop_c50eab477e467240",
+	Build: family.Theorem(Statement{
+		Binders:    "∀P:(num → bool). ∀j:num.",
+		Hypotheses: []string{"P(j)", "∀i:num. P(i) ⇒ j ≤ i"},
+		Conclusion: "(εk:num. P(k) ∧ (∀i:num. P(i) ⇒ k ≤ i)) = j",
+	}, func(a *Argument, P *Arrow[Nat, Bool], j *Expr[Nat], holds, lowest Fact) {
+		chosen := a.Have(
+			"j is a least number with the property, so the choice picks a least one too",
+			"P(εk:num. P(k) ∧ (∀i:num. P(i) ⇒ k ≤ i)) ∧ "+
+				"(∀i:num. P(i) ⇒ (εk:num. P(k) ∧ (∀i:num. P(i) ⇒ k ≤ i)) ≤ i)",
+			By(holds, lowest))
+		a.Show(
+			"each of the two lies below the other",
+			By(holds, lowest, chosen, LessEqAntisym))
+	}),
+})}
+
+// PowTwoOvertakesLinear — the powers of two eventually overtake any linear function:
+// past 4C, C(i + 1) ≤ 2^i. At i = 4C the bound reads C(4C + 1) ≤ (2C + 1)² ≤ 2^(4C), and
+// one place further the left side grows by C while the power doubles.
+var PowTwoOvertakesLinear = powTwoOvertakesLinearThm{family.Add(registry.ProofEntry{
+	Name: "PowTwoOvertakesLinear",
+	Key:  "prop_3cb79ca4137165ba",
+	Build: family.Theorem("∀C:num. ∃I:num. ∀i:num. I ≤ i ⇒ C * (i + 1) ≤ 2 ^ i",
+		func(a *Argument, C *Expr[Nat]) {
+			a.Take(a.TermAs[Nat]("4 * C"))
+			halfway := a.Have(
+				"2C + 1 lies below 2^(2C)",
+				"2 * C + 1 ≤ 2 ^ (2 * C)",
+				ByArith(At(LessThanPowTwoSelf, a.TermAs[Nat]("2 * C"))))
+			squared := a.Have(
+				"2^(4C) is the square of 2^(2C)",
+				"2 ^ (4 * C) = 2 ^ (2 * C) * 2 ^ (2 * C)",
+				By(
+					a.Have(
+						"4C is 2C + 2C",
+						"4 * C = 2 * C + 2 * C",
+						ByArith()),
+					At(nat_arith.PowAdd, a.TermAs[Nat]("2"), a.TermAs[Nat]("2 * C"), a.TermAs[Nat]("2 * C"))))
+			start := a.Have(
+				"at i = 4C the bound holds: C(4C + 1) ≤ (2C + 1)² ≤ 2^(4C)",
+				"C * (4 * C + 1) ≤ 2 ^ (4 * C)",
+				ByArith(
+					halfway,
+					squared,
+					At(
+						LessEqMul2,
+						a.TermAs[Nat]("2 * C + 1"),
+						a.TermAs[Nat]("2 ^ (2 * C)"),
+						a.TermAs[Nat]("2 * C + 1"),
+						a.TermAs[Nat]("2 ^ (2 * C)"))))
+			a.Induct("i")
+			a.Base(
+				"below 4C there is nothing to show",
+				ByArith())
+			a.Step(
+				"one place further the bound grows by C and the power doubles",
+				func(b *Argument, shorter Fact) {
+					past := b.Assume()
+					i := b.TermAs[Nat]("i")
+					b.Cases(b.Term("4 * C ≤ i"))
+					b.When(
+						"past 4C, C(i + 2) ≤ 2C(i + 1) ≤ 2 · 2^i",
+						func(c *Argument, inside Fact) {
+							c.Show(
+								"the power doubles",
+								ByArith(inside, shorter, At(nat_arith.PowTwoSuc, i)))
+						})
+					b.Otherwise(
+						"at the start the place is 4C itself",
+						func(c *Argument, outside Fact) {
+							edge := c.Have(
+								"the place is 4C",
+								"suc(i) = 4 * C",
+								ByArith(outside, past))
+							c.Show(
+								"where the bound holds",
+								edge.Rw(),
+								By(start))
+						})
+				})
+		}),
 })}

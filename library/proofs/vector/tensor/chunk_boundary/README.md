@@ -2,8 +2,6 @@
 
 Apply finite generation to the integer weight inequality. Compare the nonzero generator products strictly at every ordinary spectral point and fix a common batch size. Use exact restrictions on batches and a finite list of entry expansions for remainders. Regroup by permutations without splitting chunks. Clear all component and matrix denominators into the external field scalar and bound its conjugates exponentially. The table is chosen before the order and the embedding.
 
-Follow the [proof route for A46](../../../../erh_card_graph.md#a46) for prerequisites and sources.
-
 ## Definitions
 
 | Member | Statement |
@@ -27,7 +25,7 @@ Follow the [proof route for A46](../../../../erh_card_graph.md#a46) for prerequi
 
 | Member | Statement |
 |---|---|
-| `DyadicTile` | [A45](../../../../erh_card_graph.md#a45) One split over E works at all infinite places. With r = ⌊m/3⌋ the tile 2ʳT₀^⊗m is divisible by 2ʳ. For fixed rational α > 0 and large m, cheap frequency t ≤ α gives mean log norm at most −100 and t ≥ α gives mean price at most H(T)−100W★. — card |
-| `ChunkPriceBudget` | [A87](../../../../erh_card_graph.md#a87) For each normalized ordinary boundary price and refinement, one extension bounds every nonzero closure of length l > 0 and nonnegative total weight by Jl(p(C)+m₀(κ−10)) nearby and Jl(p(C)+m₀M) outside, where κ = β+H(T) and M is uniform. — card |
-| `BoundaryComparison` | [A23](../../../../erh_card_graph.md#a23) With the coarse scale fixed there are common integral boundary tensors C,D,Y and m₀ ≥ 1 with H(Y) < H(D) and Dᴶ ≼ G_N^m₀ Cᴶ for every allowed refinement. Matching powers of Y strictly dominate nonzero closures of nonnegative total weight. — card |
-| `FiniteChunkMaps` | [A46](../../../../erh_card_graph.md#a46) Every nonnegative-weight product from a finite table of bounded chunks admits at most C exp(εn) terms from a matching power of Y. A single finite integral map table works for all orders, preserving each chunk and its preassigned seeds. — card |
+| `DyadicTile` | One split over E works at all infinite places. With r = ⌊m/3⌋ the tile 2ʳT₀^⊗m is divisible by 2ʳ. For fixed rational α > 0 and large m, cheap frequency t ≤ α gives mean log norm at most −100 and t ≥ α gives mean price at most H(T)−100W★. — card |
+| `ChunkPriceBudget` | For each normalized ordinary boundary price and refinement, one extension bounds every nonzero closure of length l > 0 and nonnegative total weight by Jl(p(C)+m₀(κ−10)) nearby and Jl(p(C)+m₀M) outside, where κ = β+H(T) and M is uniform. — card |
+| `BoundaryComparison` | With the coarse scale fixed there are common integral boundary tensors C,D,Y and m₀ ≥ 1 with H(Y) < H(D) and Dᴶ ≼ G_N^m₀ Cᴶ for every allowed refinement. Matching powers of Y strictly dominate nonzero closures of nonnegative total weight. — card |
+| `FiniteChunkMaps` | Every nonnegative-weight product from a finite table of bounded chunks admits at most C exp(εn) terms from a matching power of Y. A single finite integral map table works for all orders, preserving each chunk and its preassigned seeds. — card |

@@ -20,7 +20,9 @@
 // not use, so whoever writes a proof file by program — the emitter of
 // session proofs — decides the import by reading its own output
 // against the roster. The roster is rendered with the constructor file
-// and held by the same gate.
+// and held by the same gate. It also lists the surface's generic type
+// aliases (`Fun[X, Y TypePhantom] = ext.Fun[X, Y]`), which a program
+// writing Go keeps at their declarations' names (GenericTypeAlias).
 //
 // Selection rule (syntactic, no type-checking needed — constructors
 // declare their result types by name): every exported top-level
@@ -56,6 +58,15 @@ func OnSurface(name string) bool { return surface[name] }
 // that same name. Renamed entries do not alias unrelated declarations
 // that happen to share the surface spelling.
 func OnSurfaceFrom(owner, name string) bool { return sameNamedSurface[owner+"."+name] }
+
+// GenericTypeAlias reports whether the surface aliases the type owner.name
+// by a generic alias, one declared with type parameters. The Go compiler
+// spends about twice as much memory for each level a generic alias is
+// instantiated inside another: a 21-level Fun[…] parameter compiles in
+// gigabytes where the same type spelled ext.Fun[…] compiles in
+// megabytes. Generated Go therefore spells such a type by its
+// declaration's name.
+func GenericTypeAlias(owner, name string) bool { return genericTypeAliases[owner+"."+name] }
 
 // Rendered is the two generated files as the generator produces them.
 type Rendered struct {
@@ -140,7 +151,7 @@ func Render(dir string, candidates map[string]bool) (*Rendered, error) {
 	if len(declared) == 0 {
 		return nil, fmt.Errorf("aliasgen: %s declares no name by hand — not library/authoring?", dir)
 	}
-	qualified, err := sameNamedAliasesInDir(dir, File)
+	qualified, generic, err := sameNamedAliasesInDir(dir, File)
 	if err != nil {
 		return nil, err
 	}
@@ -207,6 +218,16 @@ func Render(dir string, candidates map[string]bool) (*Rendered, error) {
 		fmt.Fprintf(&b, "\t%q: true,\n", name)
 	}
 	b.WriteString("}\n")
+	genericNames := make([]string, 0, len(generic))
+	for name := range generic {
+		genericNames = append(genericNames, name)
+	}
+	sort.Strings(genericNames)
+	b.WriteString("\nvar genericTypeAliases = map[string]bool{\n")
+	for _, name := range genericNames {
+		fmt.Fprintf(&b, "\t%q: true,\n", name)
+	}
+	b.WriteString("}\n")
 	surface, err := formatted(b.Bytes())
 	if err != nil {
 		return nil, err
@@ -216,21 +237,25 @@ func Render(dir string, candidates map[string]bool) (*Rendered, error) {
 
 // sameNamedAliasesInDir reads aliases whose bare name is the qualified
 // declaration's own name. A renamed surface entry such as Case =
-// proof.MakeCase does not make the unrelated type proof.Case bare.
-func sameNamedAliasesInDir(dir, skipFile string) (map[string]bool, error) {
+// proof.MakeCase does not make the unrelated type proof.Case bare. The
+// second map holds those among them that are generic type aliases.
+func sameNamedAliasesInDir(dir, skipFile string) (map[string]bool, map[string]bool, error) {
 	files, err := parser.ParseDir(token.NewFileSet(), dir, func(fi os.FileInfo) bool {
 		return !strings.HasSuffix(fi.Name(), "_test.go") && fi.Name() != skipFile
 	}, 0)
 	if err != nil {
-		return nil, fmt.Errorf("aliasgen: parse %s: %w", dir, err)
+		return nil, nil, fmt.Errorf("aliasgen: parse %s: %w", dir, err)
 	}
 	aliases := map[string]bool{}
-	add := func(name string, target ast.Expr) {
+	generic := map[string]bool{}
+	add := func(name string, target ast.Expr) string {
 		if sel, ok := target.(*ast.SelectorExpr); ok && sel.Sel.Name == name {
 			if owner, ok := sel.X.(*ast.Ident); ok {
 				aliases[owner.Name+"."+name] = true
+				return owner.Name + "." + name
 			}
 		}
+		return ""
 	}
 	for _, pkg := range files {
 		for _, file := range pkg.Files {
@@ -256,13 +281,15 @@ func sameNamedAliasesInDir(dir, skipFile string) (map[string]bool, error) {
 						case *ast.IndexListExpr:
 							target = app.X
 						}
-						add(spec.Name.Name, target)
+						if key := add(spec.Name.Name, target); key != "" && spec.TypeParams != nil {
+							generic[key] = true
+						}
 					}
 				}
 			}
 		}
 	}
-	return aliases, nil
+	return aliases, generic, nil
 }
 
 // survivors is the sorted candidate list minus the names a package

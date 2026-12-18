@@ -8,6 +8,7 @@ package id_derivation
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/causal/do_derivation"
@@ -47,7 +48,7 @@ func (th derivableAncestralTransferThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th derivableAncestralTransferThm) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], P, O Typed[Set[Type0]], e_1, e_2 Typed[DoExpr[Type0]]) Fact {
+func (th derivableAncestralTransferThm) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], P, O ext.Typed[ext.Set[Type0]], e_1, e_2 ext.Typed[DoExpr[Type0]]) Fact {
 	return th.Inst[Type0]().At(E, P, O, e_1, e_2)
 }
 
@@ -59,7 +60,7 @@ func (th derivableAncestralTransferThm) Read(instance any) derivableAncestralTra
 	return derivableAncestralTransferReading{fact: Read(th.entry, instance)}
 }
 
-func (th derivableAncestralTransferReading) At[Type0 TypePhantom](O Typed[Set[Type0]], e_1, e_2 Typed[DoExpr[Type0]]) Fact {
+func (th derivableAncestralTransferReading) At[Type0 TypePhantom](O ext.Typed[ext.Set[Type0]], e_1, e_2 ext.Typed[DoExpr[Type0]]) Fact {
 	return th.fact.At(O, e_1, e_2)
 }
 
@@ -75,7 +76,7 @@ func (th derivableInterveneTransferThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th derivableInterveneTransferThm) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], O, D Typed[Set[Type0]], e_1, e_2 Typed[DoExpr[Type0]]) Fact {
+func (th derivableInterveneTransferThm) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], O, D ext.Typed[ext.Set[Type0]], e_1, e_2 ext.Typed[DoExpr[Type0]]) Fact {
 	return th.Inst[Type0]().At(E, O, D, e_1, e_2)
 }
 
@@ -87,7 +88,7 @@ func (th derivableInterveneTransferThm) Read(instance any) derivableInterveneTra
 	return derivableInterveneTransferReading{fact: Read(th.entry, instance)}
 }
 
-func (th derivableInterveneTransferReading) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], e_1, e_2 Typed[DoExpr[Type0]]) Fact {
+func (th derivableInterveneTransferReading) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], e_1, e_2 ext.Typed[DoExpr[Type0]]) Fact {
 	return th.fact.At(E, e_1, e_2)
 }
 
@@ -103,7 +104,7 @@ func (th districtAtomDerivableThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th districtAtomDerivableThm) At[Type0 TypePhantom](V Typed[Set[Type0]], E Typed[Fun2[Type0, Type0, Bool]], O, S, A, C Typed[Set[Type0]], l Typed[List[Type0]]) Fact {
+func (th districtAtomDerivableThm) At[Type0 TypePhantom](V ext.Typed[ext.Set[Type0]], E ext.Typed[ext.Fun2[Type0, Type0, Bool]], O, S, A, C ext.Typed[ext.Set[Type0]], l ext.Typed[List[Type0]]) Fact {
 	return th.Inst[Type0]().At(V, E, O, S, A, C, l)
 }
 
@@ -118,7 +119,7 @@ func (th districtAtomDerivableThm) Read[S interface {
 	return districtAtomDerivableReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th districtAtomDerivableReading[Car0]) At[Type0 TypePhantom](O, S, A, C Typed[Set[Type0]], l Typed[List[Type0]]) Fact {
+func (th districtAtomDerivableReading[Car0]) At[Type0 TypePhantom](O, S, A, C ext.Typed[ext.Set[Type0]], l ext.Typed[List[Type0]]) Fact {
 	return th.fact.At(O, S, A, C, l)
 }
 
@@ -134,7 +135,7 @@ func (th districtDerivableThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th districtDerivableThm) At[Type0 TypePhantom](V Typed[Set[Type0]], E Typed[Fun2[Type0, Type0, Bool]], O, S Typed[Set[Type0]], l Typed[List[Type0]]) Fact {
+func (th districtDerivableThm) At[Type0 TypePhantom](V ext.Typed[ext.Set[Type0]], E ext.Typed[ext.Fun2[Type0, Type0, Bool]], O, S ext.Typed[ext.Set[Type0]], l ext.Typed[List[Type0]]) Fact {
 	return th.Inst[Type0]().At(V, E, O, S, l)
 }
 
@@ -149,7 +150,7 @@ func (th districtDerivableThm) Read[S interface {
 	return districtDerivableReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th districtDerivableReading[Car0]) At[Type0 TypePhantom](O, S Typed[Set[Type0]], l Typed[List[Type0]]) Fact {
+func (th districtDerivableReading[Car0]) At[Type0 TypePhantom](O, S ext.Typed[ext.Set[Type0]], l ext.Typed[List[Type0]]) Fact {
 	return th.fact.At(O, S, l)
 }
 
@@ -165,7 +166,7 @@ func (th districtFactorizationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th districtFactorizationThm) At[Type0 TypePhantom](V Typed[Set[Type0]], E Typed[Fun2[Type0, Type0, Bool]], O Typed[Set[Type0]], L Typed[List[Set[Type0]]]) Fact {
+func (th districtFactorizationThm) At[Type0 TypePhantom](V ext.Typed[ext.Set[Type0]], E ext.Typed[ext.Fun2[Type0, Type0, Bool]], O ext.Typed[ext.Set[Type0]], L ext.Typed[List[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(V, E, O, L)
 }
 
@@ -180,7 +181,7 @@ func (th districtFactorizationThm) Read[S interface {
 	return districtFactorizationReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th districtFactorizationReading[Car0]) At[Type0 TypePhantom](O Typed[Set[Type0]], L Typed[List[Set[Type0]]]) Fact {
+func (th districtFactorizationReading[Car0]) At[Type0 TypePhantom](O ext.Typed[ext.Set[Type0]], L ext.Typed[List[ext.Set[Type0]]]) Fact {
 	return th.fact.At(O, L)
 }
 
@@ -196,7 +197,7 @@ func (th idLineAncestorsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th idLineAncestorsThm) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], O, X, Y Typed[Set[Type0]], e Typed[DoExpr[Type0]]) Fact {
+func (th idLineAncestorsThm) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], O, X, Y ext.Typed[ext.Set[Type0]], e ext.Typed[DoExpr[Type0]]) Fact {
 	return th.Inst[Type0]().At(E, O, X, Y, e)
 }
 
@@ -208,7 +209,7 @@ func (th idLineAncestorsThm) Read(instance any) idLineAncestorsReading {
 	return idLineAncestorsReading{fact: Read(th.entry, instance)}
 }
 
-func (th idLineAncestorsReading) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], Y Typed[Set[Type0]], e Typed[DoExpr[Type0]]) Fact {
+func (th idLineAncestorsReading) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], Y ext.Typed[ext.Set[Type0]], e ext.Typed[DoExpr[Type0]]) Fact {
 	return th.fact.At(E, Y, e)
 }
 
@@ -224,7 +225,7 @@ func (th idLineDistrictThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th idLineDistrictThm) At[Type0 TypePhantom](V Typed[Set[Type0]], E Typed[Fun2[Type0, Type0, Bool]], O, X, Y Typed[Set[Type0]], l Typed[List[Type0]]) Fact {
+func (th idLineDistrictThm) At[Type0 TypePhantom](V ext.Typed[ext.Set[Type0]], E ext.Typed[ext.Fun2[Type0, Type0, Bool]], O, X, Y ext.Typed[ext.Set[Type0]], l ext.Typed[List[Type0]]) Fact {
 	return th.Inst[Type0]().At(V, E, O, X, Y, l)
 }
 
@@ -239,7 +240,7 @@ func (th idLineDistrictThm) Read[S interface {
 	return idLineDistrictReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th idLineDistrictReading[Car0]) At[Type0 TypePhantom](O, X, Y Typed[Set[Type0]], l Typed[List[Type0]]) Fact {
+func (th idLineDistrictReading[Car0]) At[Type0 TypePhantom](O, X, Y ext.Typed[ext.Set[Type0]], l ext.Typed[List[Type0]]) Fact {
 	return th.fact.At(O, X, Y, l)
 }
 
@@ -255,7 +256,7 @@ func (th idLineDistrictsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th idLineDistrictsThm) At[Type0 TypePhantom](V Typed[Set[Type0]], E Typed[Fun2[Type0, Type0, Bool]], O, X, Y Typed[Set[Type0]], L Typed[List[Prod[Set[Type0], DoExpr[Type0]]]]) Fact {
+func (th idLineDistrictsThm) At[Type0 TypePhantom](V ext.Typed[ext.Set[Type0]], E ext.Typed[ext.Fun2[Type0, Type0, Bool]], O, X, Y ext.Typed[ext.Set[Type0]], L ext.Typed[List[ext.Prod[ext.Set[Type0], DoExpr[Type0]]]]) Fact {
 	return th.Inst[Type0]().At(V, E, O, X, Y, L)
 }
 
@@ -270,7 +271,7 @@ func (th idLineDistrictsThm) Read[S interface {
 	return idLineDistrictsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th idLineDistrictsReading[Car0]) At[Type0 TypePhantom](O, X, Y Typed[Set[Type0]], L Typed[List[Prod[Set[Type0], DoExpr[Type0]]]]) Fact {
+func (th idLineDistrictsReading[Car0]) At[Type0 TypePhantom](O, X, Y ext.Typed[ext.Set[Type0]], L ext.Typed[List[ext.Prod[ext.Set[Type0], DoExpr[Type0]]]]) Fact {
 	return th.fact.At(O, X, Y, L)
 }
 
@@ -286,7 +287,7 @@ func (th idLineInterveneThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th idLineInterveneThm) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], O, X, Y Typed[Set[Type0]], e Typed[DoExpr[Type0]]) Fact {
+func (th idLineInterveneThm) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], O, X, Y ext.Typed[ext.Set[Type0]], e ext.Typed[DoExpr[Type0]]) Fact {
 	return th.Inst[Type0]().At(E, O, X, Y, e)
 }
 
@@ -298,7 +299,7 @@ func (th idLineInterveneThm) Read(instance any) idLineInterveneReading {
 	return idLineInterveneReading{fact: Read(th.entry, instance)}
 }
 
-func (th idLineInterveneReading) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], Y Typed[Set[Type0]], e Typed[DoExpr[Type0]]) Fact {
+func (th idLineInterveneReading) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], Y ext.Typed[ext.Set[Type0]], e ext.Typed[DoExpr[Type0]]) Fact {
 	return th.fact.At(E, Y, e)
 }
 
@@ -314,7 +315,7 @@ func (th idLineOneThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th idLineOneThm) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], O, Y Typed[Set[Type0]]) Fact {
+func (th idLineOneThm) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], O, Y ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(E, O, Y)
 }
 
@@ -326,7 +327,7 @@ func (th idLineOneThm) Read(instance any) idLineOneReading {
 	return idLineOneReading{fact: Read(th.entry, instance)}
 }
 
-func (th idLineOneReading) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]]) Fact {
+func (th idLineOneReading) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]]) Fact {
 	return th.fact.At(E)
 }
 
@@ -342,7 +343,7 @@ func (th idLineSubDistrictThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th idLineSubDistrictThm) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], O, X, Y, S Typed[Set[Type0]], e Typed[DoExpr[Type0]]) Fact {
+func (th idLineSubDistrictThm) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], O, X, Y, S ext.Typed[ext.Set[Type0]], e ext.Typed[DoExpr[Type0]]) Fact {
 	return th.Inst[Type0]().At(E, O, X, Y, S, e)
 }
 
@@ -354,7 +355,7 @@ func (th idLineSubDistrictThm) Read(instance any) idLineSubDistrictReading {
 	return idLineSubDistrictReading{fact: Read(th.entry, instance)}
 }
 
-func (th idLineSubDistrictReading) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], X, Y Typed[Set[Type0]], e Typed[DoExpr[Type0]]) Fact {
+func (th idLineSubDistrictReading) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], X, Y ext.Typed[ext.Set[Type0]], e ext.Typed[DoExpr[Type0]]) Fact {
 	return th.fact.At(E, X, Y, e)
 }
 
@@ -370,7 +371,7 @@ func (th idcLineConditionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th idcLineConditionThm) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], O, X, Y, W Typed[Set[Type0]], e Typed[DoExpr[Type0]]) Fact {
+func (th idcLineConditionThm) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], O, X, Y, W ext.Typed[ext.Set[Type0]], e ext.Typed[DoExpr[Type0]]) Fact {
 	return th.Inst[Type0]().At(E, O, X, Y, W, e)
 }
 
@@ -382,7 +383,7 @@ func (th idcLineConditionThm) Read(instance any) idcLineConditionReading {
 	return idcLineConditionReading{fact: Read(th.entry, instance)}
 }
 
-func (th idcLineConditionReading) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], Y, W Typed[Set[Type0]], e Typed[DoExpr[Type0]]) Fact {
+func (th idcLineConditionReading) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], Y, W ext.Typed[ext.Set[Type0]], e ext.Typed[DoExpr[Type0]]) Fact {
 	return th.fact.At(E, Y, W, e)
 }
 
@@ -398,7 +399,7 @@ func (th idcLineExchangeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th idcLineExchangeThm) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], O, X, Y, W Typed[Set[Type0]], z Typed[Type0], e Typed[DoExpr[Type0]]) Fact {
+func (th idcLineExchangeThm) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], O, X, Y, W ext.Typed[ext.Set[Type0]], z ext.Typed[Type0], e ext.Typed[DoExpr[Type0]]) Fact {
 	return th.Inst[Type0]().At(E, O, X, Y, W, z, e)
 }
 
@@ -410,7 +411,7 @@ func (th idcLineExchangeThm) Read(instance any) idcLineExchangeReading {
 	return idcLineExchangeReading{fact: Read(th.entry, instance)}
 }
 
-func (th idcLineExchangeReading) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], Y, W Typed[Set[Type0]], z Typed[Type0], e Typed[DoExpr[Type0]]) Fact {
+func (th idcLineExchangeReading) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], Y, W ext.Typed[ext.Set[Type0]], z ext.Typed[Type0], e ext.Typed[DoExpr[Type0]]) Fact {
 	return th.fact.At(E, Y, W, z, e)
 }
 
@@ -426,7 +427,7 @@ func (th noHedgeDerivableThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th noHedgeDerivableThm) At[Type0 TypePhantom](V Typed[Set[Type0]], E Typed[Fun2[Type0, Type0, Bool]], O, X, Y Typed[Set[Type0]]) Fact {
+func (th noHedgeDerivableThm) At[Type0 TypePhantom](V ext.Typed[ext.Set[Type0]], E ext.Typed[ext.Fun2[Type0, Type0, Bool]], O, X, Y ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(V, E, O, X, Y)
 }
 
@@ -441,7 +442,7 @@ func (th noHedgeDerivableThm) Read[S interface {
 	return noHedgeDerivableReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th noHedgeDerivableReading[Car0]) At[Type0 TypePhantom](O, X, Y Typed[Set[Type0]]) Fact {
+func (th noHedgeDerivableReading[Car0]) At[Type0 TypePhantom](O, X, Y ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(O, X, Y)
 }
 
@@ -461,7 +462,7 @@ func (th topologicalListDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th topologicalListDefThm) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], O Typed[Set[Type0]], l Typed[List[Type0]]) Fact {
+func (th topologicalListDefThm) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], O ext.Typed[ext.Set[Type0]], l ext.Typed[List[Type0]]) Fact {
 	return th.Inst[Type0]().At(E, O, l)
 }
 
@@ -477,7 +478,7 @@ func (th topologicalListExistsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th topologicalListExistsThm) At[Type0 TypePhantom](V Typed[Set[Type0]], E Typed[Fun2[Type0, Type0, Bool]], O Typed[Set[Type0]]) Fact {
+func (th topologicalListExistsThm) At[Type0 TypePhantom](V ext.Typed[ext.Set[Type0]], E ext.Typed[ext.Fun2[Type0, Type0, Bool]], O ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(V, E, O)
 }
 
@@ -492,7 +493,7 @@ func (th topologicalListExistsThm) Read[S interface {
 	return topologicalListExistsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th topologicalListExistsReading[Car0]) At[Type0 TypePhantom](O Typed[Set[Type0]]) Fact {
+func (th topologicalListExistsReading[Car0]) At[Type0 TypePhantom](O ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(O)
 }
 

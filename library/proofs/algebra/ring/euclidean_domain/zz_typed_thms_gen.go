@@ -7,6 +7,7 @@
 package euclidean_domain
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
@@ -50,7 +51,7 @@ func (th divisionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th divisionThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], δ Typed[Fun[Type0, Nat]], a, b Typed[Type0]) Fact {
+func (th divisionThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], δ ext.Typed[ext.Fun[Type0, Nat]], a, b ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, δ, a, b)
 }
 
@@ -65,7 +66,7 @@ func (th divisionThm) Read[S interface {
 	return divisionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th divisionReading[Car0]) At[Type0 TypePhantom](a, b *Member[Type0, Car0]) proof.PremiseGroup {
+func (th divisionReading[Car0]) At[Type0 TypePhantom](a, b *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(a, b), a, b)
 }
 
@@ -81,7 +82,7 @@ func (th euclideanDomainThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.ProofEntry)
 }
 
-func (th euclideanDomainThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], δ Typed[Fun[Type0, Nat]]) Fact {
+func (th euclideanDomainThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], δ ext.Typed[ext.Fun[Type0, Nat]]) Fact {
 	return th.Inst[Type0]().At(R, δ)
 }
 
@@ -97,7 +98,7 @@ func (th integralDomainThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integralDomainThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], δ Typed[Fun[Type0, Nat]]) Fact {
+func (th integralDomainThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], δ ext.Typed[ext.Fun[Type0, Nat]]) Fact {
 	return th.Inst[Type0]().At(R, δ)
 }
 
@@ -120,7 +121,7 @@ func (th minimalMeasureGeneratesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th minimalMeasureGeneratesThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], δ Typed[Fun[Type0, Nat]], I Typed[Set[Type0]], d Typed[Type0]) Fact {
+func (th minimalMeasureGeneratesThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], δ ext.Typed[ext.Fun[Type0, Nat]], I ext.Typed[ext.Set[Type0]], d ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, δ, I, d)
 }
 
@@ -135,7 +136,7 @@ func (th minimalMeasureGeneratesThm) Read[S interface {
 	return minimalMeasureGeneratesReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th minimalMeasureGeneratesReading[Car0]) At[Type0 TypePhantom](I Typed[Set[Type0]], d Typed[Type0]) Fact {
+func (th minimalMeasureGeneratesReading[Car0]) At[Type0 TypePhantom](I ext.Typed[ext.Set[Type0]], d ext.Typed[Type0]) Fact {
 	return th.fact.At(I, d)
 }
 
@@ -151,7 +152,7 @@ func (th principalIdealDomainThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th principalIdealDomainThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], δ Typed[Fun[Type0, Nat]]) Fact {
+func (th principalIdealDomainThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], δ ext.Typed[ext.Fun[Type0, Nat]]) Fact {
 	return th.Inst[Type0]().At(R, δ)
 }
 

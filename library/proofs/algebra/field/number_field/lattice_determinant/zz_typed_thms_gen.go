@@ -7,6 +7,7 @@
 package lattice_determinant
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -38,7 +39,7 @@ func (th determinantEntryBoundThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th determinantEntryBoundThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]], H Typed[Real]) Fact {
+func (th determinantEntryBoundThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], n ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Type0]], H ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(L, n, P, H)
 }
 
@@ -53,7 +54,7 @@ func (th determinantEntryBoundThm) Read[S interface {
 	return determinantEntryBoundReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th determinantEntryBoundReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]], H Typed[Real]) Fact {
+func (th determinantEntryBoundReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Type0]], H ext.Typed[Real]) Fact {
 	return th.fact.At(n, P, H)
 }
 
@@ -69,7 +70,7 @@ func (th determinantIntegralEntriesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th determinantIntegralEntriesThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th determinantIntegralEntriesThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], n ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(L, n, P)
 }
 
@@ -84,7 +85,7 @@ func (th determinantIntegralEntriesThm) Read[S interface {
 	return determinantIntegralEntriesReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th determinantIntegralEntriesReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th determinantIntegralEntriesReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.fact.At(n, P)
 }
 
@@ -100,7 +101,7 @@ func (th integerBasisChangeDetUnitThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th integerBasisChangeDetUnitThm) At[Type0, Type1 TypePhantom](L Typed[FieldOps[Type0]], M Typed[ModuleOps[Type0, Type1]], n Typed[Nat], e, f Typed[Fun[Nat, Type1]]) Fact {
+func (th integerBasisChangeDetUnitThm) At[Type0, Type1 TypePhantom](L ext.Typed[FieldOps[Type0]], M ext.Typed[ModuleOps[Type0, Type1]], n ext.Typed[Nat], e, f ext.Typed[ext.Fun[Nat, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(L, M, n, e, f)
 }
 
@@ -115,7 +116,7 @@ func (th integerBasisChangeDetUnitThm) Read[S interface {
 	return integerBasisChangeDetUnitReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th integerBasisChangeDetUnitReading[Car0]) At[Type0, Type1 TypePhantom](M Typed[ModuleOps[Type0, Type1]], n Typed[Nat], e, f Typed[Fun[Nat, Type1]]) Fact {
+func (th integerBasisChangeDetUnitReading[Car0]) At[Type0, Type1 TypePhantom](M ext.Typed[ModuleOps[Type0, Type1]], n ext.Typed[Nat], e, f ext.Typed[ext.Fun[Nat, Type1]]) Fact {
 	return th.fact.At(M, n, e, f)
 }
 
@@ -131,7 +132,7 @@ func (th latticeIndexEqAbsDetThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th latticeIndexEqAbsDetThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], M, N Typed[Set[Type0]], n Typed[Nat], e, f Typed[Fun[Nat, Type0]]) Fact {
+func (th latticeIndexEqAbsDetThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], M, N ext.Typed[ext.Set[Type0]], n ext.Typed[Nat], e, f ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(L, M, N, n, e, f)
 }
 
@@ -146,6 +147,6 @@ func (th latticeIndexEqAbsDetThm) Read[S interface {
 	return latticeIndexEqAbsDetReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th latticeIndexEqAbsDetReading[Car0]) At[Type0 TypePhantom](M, N Typed[Set[Type0]], n Typed[Nat], e, f Typed[Fun[Nat, Type0]]) Fact {
+func (th latticeIndexEqAbsDetReading[Car0]) At[Type0 TypePhantom](M, N ext.Typed[ext.Set[Type0]], n ext.Typed[Nat], e, f ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(M, N, n, e, f)
 }

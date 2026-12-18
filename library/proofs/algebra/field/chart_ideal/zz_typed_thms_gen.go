@@ -8,6 +8,7 @@ package chart_ideal
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -37,7 +38,7 @@ func (th chartIdealPolynomialColumnsThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th chartIdealPolynomialColumnsThm) At[Type0, Type1 TypePhantom](L Typed[FieldOps[Type0]], k, S, E Typed[Set[Type0]], t Typed[Type0], U Typed[Set[Type1]], h Typed[Fun[Type1, Type0]], y Typed[Type0], T Typed[Fun3[Prod[Type0, Type1], Type0, Nat, Type0]], w Typed[Fun2[Type0, Nat, Type0]]) Fact {
+func (th chartIdealPolynomialColumnsThm) At[Type0, Type1 TypePhantom](L ext.Typed[FieldOps[Type0]], k, S, E ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], U ext.Typed[ext.Set[Type1]], h ext.Typed[ext.Fun[Type1, Type0]], y ext.Typed[Type0], T ext.Typed[ext.Fun3[ext.Prod[Type0, Type1], Type0, Nat, Type0]], w ext.Typed[ext.Fun2[Type0, Nat, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(L, k, S, E, t, U, h, y, T, w)
 }
 
@@ -52,7 +53,7 @@ func (th chartIdealPolynomialColumnsThm) Read[S interface {
 	return chartIdealPolynomialColumnsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th chartIdealPolynomialColumnsReading[Car0]) At[Type0, Type1 TypePhantom](k, S, E Typed[Set[Type0]], t Typed[Type0], U Typed[Set[Type1]], h Typed[Fun[Type1, Type0]], y Typed[Type0], T Typed[Fun3[Prod[Type0, Type1], Type0, Nat, Type0]], w Typed[Fun2[Type0, Nat, Type0]]) Fact {
+func (th chartIdealPolynomialColumnsReading[Car0]) At[Type0, Type1 TypePhantom](k, S, E ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], U ext.Typed[ext.Set[Type1]], h ext.Typed[ext.Fun[Type1, Type0]], y ext.Typed[Type0], T ext.Typed[ext.Fun3[ext.Prod[Type0, Type1], Type0, Nat, Type0]], w ext.Typed[ext.Fun2[Type0, Nat, Type0]]) Fact {
 	return th.fact.At(k, S, E, t, U, h, y, T, w)
 }
 
@@ -68,7 +69,7 @@ func (th chartIdealUniformMembershipThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th chartIdealUniformMembershipThm) At[Type0, Type1 TypePhantom](L Typed[FieldOps[Type0]], k, S, E Typed[Set[Type0]], t Typed[Type0], U Typed[Set[Type1]], h Typed[Fun[Type1, Type0]], y Typed[Type0], T Typed[Fun3[Prod[Type0, Type1], Type0, Nat, Type0]], w Typed[Fun2[Type0, Nat, Type0]], q Typed[Fun[Nat, Type0]], D, H Typed[Nat]) Fact {
+func (th chartIdealUniformMembershipThm) At[Type0, Type1 TypePhantom](L ext.Typed[FieldOps[Type0]], k, S, E ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], U ext.Typed[ext.Set[Type1]], h ext.Typed[ext.Fun[Type1, Type0]], y ext.Typed[Type0], T ext.Typed[ext.Fun3[ext.Prod[Type0, Type1], Type0, Nat, Type0]], w ext.Typed[ext.Fun2[Type0, Nat, Type0]], q ext.Typed[ext.Fun[Nat, Type0]], D, H ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(L, k, S, E, t, U, h, y, T, w, q, D, H)
 }
 
@@ -83,7 +84,7 @@ func (th chartIdealUniformMembershipThm) Read[S interface {
 	return chartIdealUniformMembershipReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th chartIdealUniformMembershipReading[Car0]) At[Type0, Type1 TypePhantom](k, S, E Typed[Set[Type0]], t Typed[Type0], U Typed[Set[Type1]], h Typed[Fun[Type1, Type0]], y Typed[Type0], T Typed[Fun3[Prod[Type0, Type1], Type0, Nat, Type0]], w Typed[Fun2[Type0, Nat, Type0]], q Typed[Fun[Nat, Type0]], D, H Typed[Nat]) Fact {
+func (th chartIdealUniformMembershipReading[Car0]) At[Type0, Type1 TypePhantom](k, S, E ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], U ext.Typed[ext.Set[Type1]], h ext.Typed[ext.Fun[Type1, Type0]], y ext.Typed[Type0], T ext.Typed[ext.Fun3[ext.Prod[Type0, Type1], Type0, Nat, Type0]], w ext.Typed[ext.Fun2[Type0, Nat, Type0]], q ext.Typed[ext.Fun[Nat, Type0]], D, H ext.Typed[Nat]) Fact {
 	return th.fact.At(k, S, E, t, U, h, y, T, w, q, D, H)
 }
 
@@ -99,7 +100,7 @@ func (th chartOverItsLineThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chartOverItsLineThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, S, E Typed[Set[Type0]], t Typed[Type0]) Fact {
+func (th chartOverItsLineThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, S, E ext.Typed[ext.Set[Type0]], t ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, k, S, E, t)
 }
 
@@ -114,7 +115,7 @@ func (th chartOverItsLineThm) Read[S interface {
 	return chartOverItsLineReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th chartOverItsLineReading[Car0]) At[Type0 TypePhantom](k, S, E Typed[Set[Type0]], t Typed[Type0]) Fact {
+func (th chartOverItsLineReading[Car0]) At[Type0 TypePhantom](k, S, E ext.Typed[ext.Set[Type0]], t ext.Typed[Type0]) Fact {
 	return th.fact.At(k, S, E, t)
 }
 
@@ -134,7 +135,7 @@ func (th chartOverLineDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chartOverLineDefThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0], S, E Typed[Set[Type0]]) Fact {
+func (th chartOverLineDefThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], S, E ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, k, t, S, E)
 }
 
@@ -150,7 +151,7 @@ func (th chartParameterCoordinateThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chartParameterCoordinateThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, S, E Typed[Set[Type0]], t, e Typed[Type0], T Typed[Set[Nat]], Y Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
+func (th chartParameterCoordinateThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, S, E ext.Typed[ext.Set[Type0]], t, e ext.Typed[Type0], T ext.Typed[ext.Set[Nat]], Y ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.Inst[Type0]().At(L, k, S, E, t, e, T, Y)
 }
 
@@ -165,7 +166,7 @@ func (th chartParameterCoordinateThm) Read[S interface {
 	return chartParameterCoordinateReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th chartParameterCoordinateReading[Car0]) At[Type0 TypePhantom](k, S, E Typed[Set[Type0]], t, e Typed[Type0], T Typed[Set[Nat]], Y Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
+func (th chartParameterCoordinateReading[Car0]) At[Type0 TypePhantom](k, S, E ext.Typed[ext.Set[Type0]], t, e ext.Typed[Type0], T ext.Typed[ext.Set[Nat]], Y ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.fact.At(k, S, E, t, e, T, Y)
 }
 
@@ -185,7 +186,7 @@ func (th dedekindChartDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th dedekindChartDefThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, S Typed[Set[Type0]]) Fact {
+func (th dedekindChartDefThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, S ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, k, S)
 }
 
@@ -201,7 +202,7 @@ func (th maximalIdealsHoldingFiniteThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th maximalIdealsHoldingFiniteThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, S Typed[Set[Type0]], x Typed[Type0]) Fact {
+func (th maximalIdealsHoldingFiniteThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, S ext.Typed[ext.Set[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, k, S, x)
 }
 
@@ -216,7 +217,7 @@ func (th maximalIdealsHoldingFiniteThm) Read[S interface {
 	return maximalIdealsHoldingFiniteReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th maximalIdealsHoldingFiniteReading[Car0]) At[Type0 TypePhantom](k, S Typed[Set[Type0]], x Typed[Type0]) Fact {
+func (th maximalIdealsHoldingFiniteReading[Car0]) At[Type0 TypePhantom](k, S ext.Typed[ext.Set[Type0]], x ext.Typed[Type0]) Fact {
 	return th.fact.At(k, S, x)
 }
 
@@ -232,7 +233,7 @@ func (th parametricChartIdealInclusionThm) Inst(bindA, bindB, bindC TypeBinding)
 	return Inst(th.entry, bindA, bindB, bindC)
 }
 
-func (th parametricChartIdealInclusionThm) At[Type0, Type1, Type2 TypePhantom](L Typed[FieldOps[Type0]], k, S, E Typed[Set[Type0]], t Typed[Type0], U Typed[Set[Type1]], V Typed[Set[Type2]], n, x Typed[Nat], G Typed[Fun2[Type1, Fun[Nat, Nat], Type0]], H Typed[Fun2[Type2, Fun[Nat, Nat], Type0]], α, β Typed[Fun[Fun[Nat, Nat], Type0]], Q Typed[Fun2[Nat, Fun[Nat, Nat], Type0]], W Typed[Set[Fun[Nat, Type0]]]) Fact {
+func (th parametricChartIdealInclusionThm) At[Type0, Type1, Type2 TypePhantom](L ext.Typed[FieldOps[Type0]], k, S, E ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], U ext.Typed[ext.Set[Type1]], V ext.Typed[ext.Set[Type2]], n, x ext.Typed[Nat], G ext.Typed[ext.Fun2[Type1, ext.Fun[Nat, Nat], Type0]], H ext.Typed[ext.Fun2[Type2, ext.Fun[Nat, Nat], Type0]], α, β ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]], Q ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Type0]], W ext.Typed[ext.Set[ext.Fun[Nat, Type0]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(L, k, S, E, t, U, V, n, x, G, H, α, β, Q, W)
 }
 
@@ -247,7 +248,7 @@ func (th parametricChartIdealInclusionThm) Read[S interface {
 	return parametricChartIdealInclusionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th parametricChartIdealInclusionReading[Car0]) At[Type0, Type1, Type2 TypePhantom](k, S, E Typed[Set[Type0]], t Typed[Type0], U Typed[Set[Type1]], V Typed[Set[Type2]], n, x Typed[Nat], G Typed[Fun2[Type1, Fun[Nat, Nat], Type0]], H Typed[Fun2[Type2, Fun[Nat, Nat], Type0]], α, β Typed[Fun[Fun[Nat, Nat], Type0]], Q Typed[Fun2[Nat, Fun[Nat, Nat], Type0]], W Typed[Set[Fun[Nat, Type0]]]) Fact {
+func (th parametricChartIdealInclusionReading[Car0]) At[Type0, Type1, Type2 TypePhantom](k, S, E ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], U ext.Typed[ext.Set[Type1]], V ext.Typed[ext.Set[Type2]], n, x ext.Typed[Nat], G ext.Typed[ext.Fun2[Type1, ext.Fun[Nat, Nat], Type0]], H ext.Typed[ext.Fun2[Type2, ext.Fun[Nat, Nat], Type0]], α, β ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]], Q ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Type0]], W ext.Typed[ext.Set[ext.Fun[Nat, Type0]]]) Fact {
 	return th.fact.At(k, S, E, t, U, V, n, x, G, H, α, β, Q, W)
 }
 
@@ -263,7 +264,7 @@ func (th parametricChartIdealMembershipThm) Inst(bindA, bindB TypeBinding) Fact 
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th parametricChartIdealMembershipThm) At[Type0, Type1 TypePhantom](L Typed[FieldOps[Type0]], k, S, E Typed[Set[Type0]], t Typed[Type0], U Typed[Set[Type1]], n, x Typed[Nat], H Typed[Fun2[Type1, Fun[Nat, Nat], Type0]], Y Typed[Fun[Fun[Nat, Nat], Type0]], Q Typed[Fun2[Nat, Fun[Nat, Nat], Type0]]) Fact {
+func (th parametricChartIdealMembershipThm) At[Type0, Type1 TypePhantom](L ext.Typed[FieldOps[Type0]], k, S, E ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], U ext.Typed[ext.Set[Type1]], n, x ext.Typed[Nat], H ext.Typed[ext.Fun2[Type1, ext.Fun[Nat, Nat], Type0]], Y ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]], Q ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(L, k, S, E, t, U, n, x, H, Y, Q)
 }
 
@@ -278,7 +279,7 @@ func (th parametricChartIdealMembershipThm) Read[S interface {
 	return parametricChartIdealMembershipReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th parametricChartIdealMembershipReading[Car0]) At[Type0, Type1 TypePhantom](k, S, E Typed[Set[Type0]], t Typed[Type0], U Typed[Set[Type1]], n, x Typed[Nat], H Typed[Fun2[Type1, Fun[Nat, Nat], Type0]], Y Typed[Fun[Fun[Nat, Nat], Type0]], Q Typed[Fun2[Nat, Fun[Nat, Nat], Type0]]) Fact {
+func (th parametricChartIdealMembershipReading[Car0]) At[Type0, Type1 TypePhantom](k, S, E ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], U ext.Typed[ext.Set[Type1]], n, x ext.Typed[Nat], H ext.Typed[ext.Fun2[Type1, ext.Fun[Nat, Nat], Type0]], Y ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]], Q ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.fact.At(k, S, E, t, U, n, x, H, Y, Q)
 }
 
@@ -298,7 +299,7 @@ func (th unramifiedOverDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th unramifiedOverDefThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, B, m Typed[Set[Type0]]) Fact {
+func (th unramifiedOverDefThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, B, m ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, S, B, m)
 }
 
@@ -314,7 +315,7 @@ func (th zerosAndPolesFiniteThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th zerosAndPolesFiniteThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, S Typed[Set[Type0]], f Typed[Type0]) Fact {
+func (th zerosAndPolesFiniteThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, S ext.Typed[ext.Set[Type0]], f ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, k, S, f)
 }
 
@@ -329,6 +330,6 @@ func (th zerosAndPolesFiniteThm) Read[S interface {
 	return zerosAndPolesFiniteReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th zerosAndPolesFiniteReading[Car0]) At[Type0 TypePhantom](k, S Typed[Set[Type0]], f *Member[Type0, Car0]) proof.PremiseGroup {
+func (th zerosAndPolesFiniteReading[Car0]) At[Type0 TypePhantom](k, S ext.Typed[ext.Set[Type0]], f *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, S, f), f)
 }

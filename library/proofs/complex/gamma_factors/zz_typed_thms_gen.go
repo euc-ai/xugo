@@ -8,6 +8,7 @@ package gamma_factors
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	"github.com/euc-ai/xugo/library/registry"
@@ -24,6 +25,102 @@ type (
 	Complex = complex_field.Complex
 )
 
+type cpowWeightAdditiveThm struct{ entry *registry.ProofEntry }
+
+func (th cpowWeightAdditiveThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cpowWeightAdditiveThm) DepName() string { return th.entry.Name }
+
+func (th cpowWeightAdditiveThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cpowWeightAdditiveThm) At(w ext.Typed[Complex], g, g_ ext.Typed[ext.Fun[Real, Real]], a, b, c ext.Typed[Real]) Fact {
+	return At(th.entry, w, g, g_, a, b, c)
+}
+
+type cpowWeightAdditiveReading struct{ fact Fact }
+
+func (th cpowWeightAdditiveReading) AsFact() Fact { return th.fact }
+
+func (th cpowWeightAdditiveThm) Read(instance any) cpowWeightAdditiveReading {
+	return cpowWeightAdditiveReading{fact: Read(th.entry, instance)}
+}
+
+func (th cpowWeightAdditiveReading) At(w ext.Typed[Complex], g, g_ ext.Typed[ext.Fun[Real, Real]], c ext.Typed[Real]) Fact {
+	return th.fact.At(w, g, g_, c)
+}
+
+type cpowWeightIntegrableThm struct{ entry *registry.ProofEntry }
+
+func (th cpowWeightIntegrableThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cpowWeightIntegrableThm) DepName() string { return th.entry.Name }
+
+func (th cpowWeightIntegrableThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cpowWeightIntegrableThm) At(w ext.Typed[Complex], g, g_ ext.Typed[ext.Fun[Real, Real]], a, b ext.Typed[Real]) Fact {
+	return At(th.entry, w, g, g_, a, b)
+}
+
+type cpowWeightIntegrableReading struct{ fact Fact }
+
+func (th cpowWeightIntegrableReading) AsFact() Fact { return th.fact }
+
+func (th cpowWeightIntegrableThm) Read(instance any) cpowWeightIntegrableReading {
+	return cpowWeightIntegrableReading{fact: Read(th.entry, instance)}
+}
+
+func (th cpowWeightIntegrableReading) At(w ext.Typed[Complex], g, g_ ext.Typed[ext.Fun[Real, Real]]) Fact {
+	return th.fact.At(w, g, g_)
+}
+
+type eulerApproximantBoundThm struct{ entry *registry.ProofEntry }
+
+func (th eulerApproximantBoundThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th eulerApproximantBoundThm) DepName() string { return th.entry.Name }
+
+func (th eulerApproximantBoundThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th eulerApproximantBoundThm) At(s ext.Typed[Complex], n ext.Typed[Nat]) Fact {
+	return At(th.entry, s, n)
+}
+
+type eulerApproximantShiftThm struct{ entry *registry.ProofEntry }
+
+func (th eulerApproximantShiftThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th eulerApproximantShiftThm) DepName() string { return th.entry.Name }
+
+func (th eulerApproximantShiftThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th eulerApproximantShiftThm) At(s ext.Typed[Complex], n ext.Typed[Nat]) Fact {
+	return At(th.entry, s, n)
+}
+
+type eulerCutoffBoundThm struct{ entry *registry.ProofEntry }
+
+func (th eulerCutoffBoundThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th eulerCutoffBoundThm) DepName() string { return th.entry.Name }
+
+func (th eulerCutoffBoundThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th eulerCutoffBoundThm) At(k ext.Typed[Nat], s ext.Typed[Complex], N ext.Typed[Real]) Fact {
+	return At(th.entry, k, s, N)
+}
+
+type eulerCutoffErrorThm struct{ entry *registry.ProofEntry }
+
+func (th eulerCutoffErrorThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th eulerCutoffErrorThm) DepName() string { return th.entry.Name }
+
+func (th eulerCutoffErrorThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th eulerCutoffErrorThm) At(s ext.Typed[Complex], n ext.Typed[Nat], c ext.Typed[Real]) Fact {
+	return At(th.entry, s, n, c)
+}
+
 type eulerGammaBoundThm struct{ entry *registry.ProofEntry }
 
 func (th eulerGammaBoundThm) Entry() *registry.ProofEntry { return th.entry }
@@ -32,7 +129,7 @@ func (th eulerGammaBoundThm) DepName() string { return th.entry.Name }
 
 func (th eulerGammaBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th eulerGammaBoundThm) At(s Typed[Complex]) Fact {
+func (th eulerGammaBoundThm) At(s ext.Typed[Complex]) Fact {
 	return At(th.entry, s)
 }
 
@@ -48,8 +145,104 @@ func (th eulerGammaDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th eulerGammaDefThm) At(s Typed[Complex]) Fact {
+func (th eulerGammaDefThm) At(s ext.Typed[Complex]) Fact {
 	return At(th.entry, s)
+}
+
+type eulerGammaMellinThm struct{ entry *registry.ProofEntry }
+
+func (th eulerGammaMellinThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th eulerGammaMellinThm) DepName() string { return th.entry.Name }
+
+func (th eulerGammaMellinThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th eulerGammaMellinThm) At(s ext.Typed[Complex]) Fact {
+	return At(th.entry, s)
+}
+
+type eulerGammaRecurrenceThm struct{ entry *registry.ProofEntry }
+
+func (th eulerGammaRecurrenceThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th eulerGammaRecurrenceThm) DepName() string { return th.entry.Name }
+
+func (th eulerGammaRecurrenceThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th eulerGammaRecurrenceThm) At(s ext.Typed[Complex]) Fact {
+	return At(th.entry, s)
+}
+
+type eulerGammaValueThm struct{ entry *registry.ProofEntry }
+
+func (th eulerGammaValueThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th eulerGammaValueThm) DepName() string { return th.entry.Name }
+
+func (th eulerGammaValueThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th eulerGammaValueThm) At(s ext.Typed[Complex], n ext.Typed[Nat]) Fact {
+	return At(th.entry, s, n)
+}
+
+type eulerGammaZerosThm struct{ entry *registry.ProofEntry }
+
+func (th eulerGammaZerosThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th eulerGammaZerosThm) DepName() string { return th.entry.Name }
+
+func (th eulerGammaZerosThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th eulerGammaZerosThm) At(s ext.Typed[Complex]) Fact {
+	return At(th.entry, s)
+}
+
+type eulerIntegralRecursionThm struct{ entry *registry.ProofEntry }
+
+func (th eulerIntegralRecursionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th eulerIntegralRecursionThm) DepName() string { return th.entry.Name }
+
+func (th eulerIntegralRecursionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th eulerIntegralRecursionThm) At(s ext.Typed[Complex], N, c ext.Typed[Real], k ext.Typed[Nat]) Fact {
+	return At(th.entry, s, N, c, k)
+}
+
+type eulerIntegralRecursionReading struct{ fact Fact }
+
+func (th eulerIntegralRecursionReading) AsFact() Fact { return th.fact }
+
+func (th eulerIntegralRecursionThm) Read(instance any) eulerIntegralRecursionReading {
+	return eulerIntegralRecursionReading{fact: Read(th.entry, instance)}
+}
+
+func (th eulerIntegralRecursionReading) At(s ext.Typed[Complex], k ext.Typed[Nat]) Fact {
+	return th.fact.At(s, k)
+}
+
+type eulerMellinGapThm struct{ entry *registry.ProofEntry }
+
+func (th eulerMellinGapThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th eulerMellinGapThm) DepName() string { return th.entry.Name }
+
+func (th eulerMellinGapThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th eulerMellinGapThm) At(s ext.Typed[Complex], n ext.Typed[Nat]) Fact {
+	return At(th.entry, s, n)
+}
+
+type eulerWeightGapThm struct{ entry *registry.ProofEntry }
+
+func (th eulerWeightGapThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th eulerWeightGapThm) DepName() string { return th.entry.Name }
+
+func (th eulerWeightGapThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th eulerWeightGapThm) At(s ext.Typed[Complex], n ext.Typed[Nat], t ext.Typed[Real]) Fact {
+	return At(th.entry, s, n, t)
 }
 
 type gammaComplexPlaceDefThm struct{ entry *registry.ProofEntry }
@@ -64,8 +257,36 @@ func (th gammaComplexPlaceDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th gammaComplexPlaceDefThm) At(s Typed[Complex]) Fact {
+func (th gammaComplexPlaceDefThm) At(s ext.Typed[Complex]) Fact {
 	return At(th.entry, s)
+}
+
+type gammaComplexPlaceMellinThm struct{ entry *registry.ProofEntry }
+
+func (th gammaComplexPlaceMellinThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th gammaComplexPlaceMellinThm) DepName() string { return th.entry.Name }
+
+func (th gammaComplexPlaceMellinThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th gammaComplexPlaceMellinThm) At(s ext.Typed[Complex]) Fact {
+	return At(th.entry, s)
+}
+
+type gammaCutoffDefThm struct{ entry *registry.ProofEntry }
+
+func (th gammaCutoffDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th gammaCutoffDefThm) DepName() string { return th.entry.Name }
+
+func (th gammaCutoffDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th gammaCutoffDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th gammaCutoffDefThm) At(s ext.Typed[Complex], n ext.Typed[Nat]) Fact {
+	return At(th.entry, s, n)
 }
 
 type gammaFactorsThm struct{ entry *registry.ProofEntry }
@@ -76,7 +297,7 @@ func (th gammaFactorsThm) DepName() string { return th.entry.Name }
 
 func (th gammaFactorsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th gammaFactorsThm) At(s Typed[Complex]) Fact {
+func (th gammaFactorsThm) At(s ext.Typed[Complex]) Fact {
 	return At(th.entry, s)
 }
 
@@ -92,7 +313,7 @@ func (th gammaMellinDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th gammaMellinDefThm) At(s Typed[Complex]) Fact {
+func (th gammaMellinDefThm) At(s ext.Typed[Complex]) Fact {
 	return At(th.entry, s)
 }
 
@@ -108,7 +329,7 @@ func (th gammaPartialDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th gammaPartialDefThm) At(s Typed[Complex], n Typed[Nat]) Fact {
+func (th gammaPartialDefThm) At(s ext.Typed[Complex], n ext.Typed[Nat]) Fact {
 	return At(th.entry, s, n)
 }
 
@@ -124,6 +345,222 @@ func (th gammaRealPlaceDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th gammaRealPlaceDefThm) At(s Typed[Complex]) Fact {
+func (th gammaRealPlaceDefThm) At(s ext.Typed[Complex]) Fact {
 	return At(th.entry, s)
+}
+
+type gaussianMellinIntegrandThm struct{ entry *registry.ProofEntry }
+
+func (th gaussianMellinIntegrandThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th gaussianMellinIntegrandThm) DepName() string { return th.entry.Name }
+
+func (th gaussianMellinIntegrandThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th gaussianMellinIntegrandThm) At(s ext.Typed[Complex], t ext.Typed[Real]) Fact {
+	return At(th.entry, s, t)
+}
+
+type mellinDifferenceBoundThm struct{ entry *registry.ProofEntry }
+
+func (th mellinDifferenceBoundThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th mellinDifferenceBoundThm) DepName() string { return th.entry.Name }
+
+func (th mellinDifferenceBoundThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th mellinDifferenceBoundThm) At(s ext.Typed[Complex], σ, τ ext.Typed[Real], n ext.Typed[Nat]) Fact {
+	return At(th.entry, s, σ, τ, n)
+}
+
+type mellinHolomorphicThm struct{ entry *registry.ProofEntry }
+
+func (th mellinHolomorphicThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th mellinHolomorphicThm) DepName() string { return th.entry.Name }
+
+func (th mellinHolomorphicThm) AsFact() Fact { return proof.NamedFact(th) }
+
+type mellinIntegrableThm struct{ entry *registry.ProofEntry }
+
+func (th mellinIntegrableThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th mellinIntegrableThm) DepName() string { return th.entry.Name }
+
+func (th mellinIntegrableThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th mellinIntegrableThm) At(s ext.Typed[Complex], a, b ext.Typed[Real]) Fact {
+	return At(th.entry, s, a, b)
+}
+
+type mellinIntegrableReading struct{ fact Fact }
+
+func (th mellinIntegrableReading) AsFact() Fact { return th.fact }
+
+func (th mellinIntegrableThm) Read(instance any) mellinIntegrableReading {
+	return mellinIntegrableReading{fact: Read(th.entry, instance)}
+}
+
+func (th mellinIntegrableReading) At(s ext.Typed[Complex]) Fact {
+	return th.fact.At(s)
+}
+
+type mellinIntegralConvergesThm struct{ entry *registry.ProofEntry }
+
+func (th mellinIntegralConvergesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th mellinIntegralConvergesThm) DepName() string { return th.entry.Name }
+
+func (th mellinIntegralConvergesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th mellinIntegralConvergesThm) At(s ext.Typed[Complex]) Fact {
+	return At(th.entry, s)
+}
+
+type mellinIntegrandBoundThm struct{ entry *registry.ProofEntry }
+
+func (th mellinIntegrandBoundThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th mellinIntegrandBoundThm) DepName() string { return th.entry.Name }
+
+func (th mellinIntegrandBoundThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th mellinIntegrandBoundThm) At(s ext.Typed[Complex], t ext.Typed[Real]) Fact {
+	return At(th.entry, s, t)
+}
+
+type mellinNonzeroThm struct{ entry *registry.ProofEntry }
+
+func (th mellinNonzeroThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th mellinNonzeroThm) DepName() string { return th.entry.Name }
+
+func (th mellinNonzeroThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th mellinNonzeroThm) At(s ext.Typed[Complex]) Fact {
+	return At(th.entry, s)
+}
+
+type mellinPieceEntireThm struct{ entry *registry.ProofEntry }
+
+func (th mellinPieceEntireThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th mellinPieceEntireThm) DepName() string { return th.entry.Name }
+
+func (th mellinPieceEntireThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th mellinPieceEntireThm) At(a, b ext.Typed[Real]) Fact {
+	return At(th.entry, a, b)
+}
+
+type mellinPieceEntireReading struct{ fact Fact }
+
+func (th mellinPieceEntireReading) AsFact() Fact { return th.fact }
+
+func (th mellinPieceEntireThm) Read(instance any) mellinPieceEntireReading {
+	return mellinPieceEntireReading{fact: Read(th.entry, instance)}
+}
+
+type mellinQuotientShiftThm struct{ entry *registry.ProofEntry }
+
+func (th mellinQuotientShiftThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th mellinQuotientShiftThm) DepName() string { return th.entry.Name }
+
+func (th mellinQuotientShiftThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th mellinQuotientShiftThm) At(s ext.Typed[Complex], n, k ext.Typed[Nat]) Fact {
+	return At(th.entry, s, n, k)
+}
+
+type mellinRecurrenceThm struct{ entry *registry.ProofEntry }
+
+func (th mellinRecurrenceThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th mellinRecurrenceThm) DepName() string { return th.entry.Name }
+
+func (th mellinRecurrenceThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th mellinRecurrenceThm) At(s ext.Typed[Complex]) Fact {
+	return At(th.entry, s)
+}
+
+type mellinTailBoundThm struct{ entry *registry.ProofEntry }
+
+func (th mellinTailBoundThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th mellinTailBoundThm) DepName() string { return th.entry.Name }
+
+func (th mellinTailBoundThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th mellinTailBoundThm) At(s ext.Typed[Complex], k ext.Typed[Nat], a, b ext.Typed[Real]) Fact {
+	return At(th.entry, s, k, a, b)
+}
+
+type reciprocalGammaContinuationThm struct{ entry *registry.ProofEntry }
+
+func (th reciprocalGammaContinuationThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th reciprocalGammaContinuationThm) DepName() string { return th.entry.Name }
+
+func (th reciprocalGammaContinuationThm) AsFact() Fact { return proof.NamedFact(th) }
+
+type reciprocalGammaQuotientThm struct{ entry *registry.ProofEntry }
+
+func (th reciprocalGammaQuotientThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th reciprocalGammaQuotientThm) DepName() string { return th.entry.Name }
+
+func (th reciprocalGammaQuotientThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th reciprocalGammaQuotientThm) At(s ext.Typed[Complex], n ext.Typed[Nat]) Fact {
+	return At(th.entry, s, n)
+}
+
+type risingBoundThm struct{ entry *registry.ProofEntry }
+
+func (th risingBoundThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th risingBoundThm) DepName() string { return th.entry.Name }
+
+func (th risingBoundThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th risingBoundThm) At(s ext.Typed[Complex], n ext.Typed[Nat]) Fact {
+	return At(th.entry, s, n)
+}
+
+type risingHolomorphicThm struct{ entry *registry.ProofEntry }
+
+func (th risingHolomorphicThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th risingHolomorphicThm) DepName() string { return th.entry.Name }
+
+func (th risingHolomorphicThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th risingHolomorphicThm) At(n ext.Typed[Nat]) Fact {
+	return At(th.entry, n)
+}
+
+type risingNonzeroThm struct{ entry *registry.ProofEntry }
+
+func (th risingNonzeroThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th risingNonzeroThm) DepName() string { return th.entry.Name }
+
+func (th risingNonzeroThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th risingNonzeroThm) At(s ext.Typed[Complex], n ext.Typed[Nat]) Fact {
+	return At(th.entry, s, n)
+}
+
+type weightPowerDerivativeThm struct{ entry *registry.ProofEntry }
+
+func (th weightPowerDerivativeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th weightPowerDerivativeThm) DepName() string { return th.entry.Name }
+
+func (th weightPowerDerivativeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th weightPowerDerivativeThm) At(N, t ext.Typed[Real], k ext.Typed[Nat]) Fact {
+	return At(th.entry, N, t, k)
 }

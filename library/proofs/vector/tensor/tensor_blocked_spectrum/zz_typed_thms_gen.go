@@ -8,6 +8,7 @@ package tensor_blocked_spectrum
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
@@ -36,7 +37,7 @@ func (th algebraicTPUpperThm) DepName() string { return th.entry.Name }
 
 func (th algebraicTPUpperThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th algebraicTPUpperThm) At(K Typed[FieldOps[Complex]], S Typed[Set[Fun[Nat, Real]]], T Typed[SiteTensor[Complex, Fun[Nat, Real]]], H Typed[Fun[SiteTensor[Complex, Fun[Nat, Real]], Real]], b Typed[Real]) Fact {
+func (th algebraicTPUpperThm) At(K ext.Typed[FieldOps[Complex]], S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], T ext.Typed[SiteTensor[Complex, ext.Fun[Nat, Real]]], H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], b ext.Typed[Real]) Fact {
 	return At(th.entry, K, S, T, H, b)
 }
 
@@ -48,7 +49,7 @@ func (th algebraicTPUpperThm) Read(instance any) algebraicTPUpperReading {
 	return algebraicTPUpperReading{fact: Read(th.entry, instance)}
 }
 
-func (th algebraicTPUpperReading) At(S Typed[Set[Fun[Nat, Real]]], T Typed[SiteTensor[Complex, Fun[Nat, Real]]], H Typed[Fun[SiteTensor[Complex, Fun[Nat, Real]], Real]], b Typed[Real]) Fact {
+func (th algebraicTPUpperReading) At(S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], T ext.Typed[SiteTensor[Complex, ext.Fun[Nat, Real]]], H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], b ext.Typed[Real]) Fact {
 	return th.fact.At(S, T, H, b)
 }
 
@@ -64,7 +65,7 @@ func (th algebraicTensorQuoteDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th algebraicTensorQuoteDefThm) At(S Typed[Set[Fun[Nat, Real]]], T Typed[SiteTensor[Complex, Fun[Nat, Real]]], b Typed[Real]) Fact {
+func (th algebraicTensorQuoteDefThm) At(S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], T ext.Typed[SiteTensor[Complex, ext.Fun[Nat, Real]]], b ext.Typed[Real]) Fact {
 	return At(th.entry, S, T, b)
 }
 
@@ -92,7 +93,7 @@ func (th blockedComparisonThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th blockedComparisonThm) At[Type0 TypePhantom](K Typed[FieldOps[Complex]], S Typed[Set[Type0]], X, Y Typed[SiteTensor[Complex, Type0]]) Fact {
+func (th blockedComparisonThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Complex]], S ext.Typed[ext.Set[Type0]], X, Y ext.Typed[SiteTensor[Complex, Type0]]) Fact {
 	return th.Inst[Type0]().At(K, S, X, Y)
 }
 
@@ -104,7 +105,7 @@ func (th blockedComparisonThm) Read(instance any) blockedComparisonReading {
 	return blockedComparisonReading{fact: Read(th.entry, instance)}
 }
 
-func (th blockedComparisonReading) At[Type0 TypePhantom](S Typed[Set[Type0]], X, Y Typed[SiteTensor[Complex, Type0]]) Fact {
+func (th blockedComparisonReading) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], X, Y ext.Typed[SiteTensor[Complex, Type0]]) Fact {
 	return th.fact.At(S, X, Y)
 }
 
@@ -120,7 +121,7 @@ func (th blockedMinimalDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th blockedMinimalDefThm) At(K Typed[FieldOps[Complex]], H Typed[Fun[SiteTensor[Complex, Fun[Nat, Real]], Real]]) Fact {
+func (th blockedMinimalDefThm) At(K ext.Typed[FieldOps[Complex]], H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]]) Fact {
 	return At(th.entry, K, H)
 }
 
@@ -136,7 +137,7 @@ func (th blockedPlaneDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th blockedPlaneDefThm) At(K Typed[FieldOps[Complex]], H Typed[Fun[SiteTensor[Complex, Fun[Nat, Real]], Real]]) Fact {
+func (th blockedPlaneDefThm) At(K ext.Typed[FieldOps[Complex]], H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]]) Fact {
 	return At(th.entry, K, H)
 }
 
@@ -156,7 +157,7 @@ func (th blockedPointDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th blockedPointDefThm) At[Type0 TypePhantom](K Typed[FieldOps[Complex]], S Typed[Set[Type0]], p Typed[Fun[SiteTensor[Complex, Type0], Real]]) Fact {
+func (th blockedPointDefThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Complex]], S ext.Typed[ext.Set[Type0]], p ext.Typed[ext.Fun[SiteTensor[Complex, Type0], Real]]) Fact {
 	return th.Inst[Type0]().At(K, S, p)
 }
 
@@ -176,7 +177,7 @@ func (th blockedPreorderDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th blockedPreorderDefThm) At[Type0 TypePhantom](K Typed[FieldOps[Complex]], S Typed[Set[Type0]], X, Y Typed[SiteTensor[Complex, Type0]]) Fact {
+func (th blockedPreorderDefThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Complex]], S ext.Typed[ext.Set[Type0]], X, Y ext.Typed[SiteTensor[Complex, Type0]]) Fact {
 	return th.Inst[Type0]().At(K, S, X, Y)
 }
 
@@ -192,7 +193,7 @@ func (th extendModularPointThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th extendModularPointThm) At[Type0 TypePhantom](K Typed[FieldOps[Complex]], S Typed[Set[Type0]], X, Y Typed[SiteTensor[Complex, Type0]]) Fact {
+func (th extendModularPointThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Complex]], S ext.Typed[ext.Set[Type0]], X, Y ext.Typed[SiteTensor[Complex, Type0]]) Fact {
 	return th.Inst[Type0]().At(K, S, X, Y)
 }
 
@@ -204,7 +205,7 @@ func (th extendModularPointThm) Read(instance any) extendModularPointReading {
 	return extendModularPointReading{fact: Read(th.entry, instance)}
 }
 
-func (th extendModularPointReading) At[Type0 TypePhantom](S Typed[Set[Type0]], X, Y Typed[SiteTensor[Complex, Type0]]) Fact {
+func (th extendModularPointReading) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], X, Y ext.Typed[SiteTensor[Complex, Type0]]) Fact {
 	return th.fact.At(S, X, Y)
 }
 
@@ -216,7 +217,7 @@ func (th minimalModularPlaneThm) DepName() string { return th.entry.Name }
 
 func (th minimalModularPlaneThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th minimalModularPlaneThm) At(K Typed[FieldOps[Complex]]) Fact {
+func (th minimalModularPlaneThm) At(K ext.Typed[FieldOps[Complex]]) Fact {
 	return At(th.entry, K)
 }
 
@@ -244,7 +245,7 @@ func (th modularBlockMapDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th modularBlockMapDefThm) At[Type0 TypePhantom](S Typed[Set[Type0]], n, b Typed[Nat], s Typed[Fun[Nat, Nat]], D Typed[Set[Fun3[Type0, Fun[Nat, Nat], Fun[Nat, Nat], Complex]]], L Typed[Fun3[Type0, Fun[Nat, Nat], Fun[Nat, Nat], Complex]]) Fact {
+func (th modularBlockMapDefThm) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], n, b ext.Typed[Nat], s ext.Typed[ext.Fun[Nat, Nat]], D ext.Typed[ext.Set[ext.Fun3[Type0, ext.Fun[Nat, Nat], ext.Fun[Nat, Nat], Complex]]], L ext.Typed[ext.Fun3[Type0, ext.Fun[Nat, Nat], ext.Fun[Nat, Nat], Complex]]) Fact {
 	return th.Inst[Type0]().At(S, n, b, s, D, L)
 }
 
@@ -260,7 +261,7 @@ func (th modularBlockWordDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th modularBlockWordDefThm) At(p Typed[Fun[Nat, Nat]], n, i Typed[Nat], x Typed[Fun[Nat, Nat]]) Fact {
+func (th modularBlockWordDefThm) At(p ext.Typed[ext.Fun[Nat, Nat]], n, i ext.Typed[Nat], x ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return At(th.entry, p, n, i, x)
 }
 
@@ -272,7 +273,7 @@ func (th modularMidpointsThm) DepName() string { return th.entry.Name }
 
 func (th modularMidpointsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th modularMidpointsThm) At(K Typed[FieldOps[Complex]], S Typed[Set[Nat]], p Typed[Fun[SiteTensor[Complex, Nat], Real]], i, j, a Typed[Nat]) Fact {
+func (th modularMidpointsThm) At(K ext.Typed[FieldOps[Complex]], S ext.Typed[ext.Set[Nat]], p ext.Typed[ext.Fun[SiteTensor[Complex, Nat], Real]], i, j, a ext.Typed[Nat]) Fact {
 	return At(th.entry, K, S, p, i, j, a)
 }
 
@@ -284,7 +285,7 @@ func (th modularMidpointsThm) Read(instance any) modularMidpointsReading {
 	return modularMidpointsReading{fact: Read(th.entry, instance)}
 }
 
-func (th modularMidpointsReading) At(S Typed[Set[Nat]], p Typed[Fun[SiteTensor[Complex, Nat], Real]], i, j, a Typed[Nat]) Fact {
+func (th modularMidpointsReading) At(S ext.Typed[ext.Set[Nat]], p ext.Typed[ext.Fun[SiteTensor[Complex, Nat], Real]], i, j, a ext.Typed[Nat]) Fact {
 	return th.fact.At(S, p, i, j, a)
 }
 
@@ -300,7 +301,7 @@ func (th modularPieceDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th modularPieceDefThm) At(p Typed[Fun[Nat, Nat]], n, i Typed[Nat], x Typed[Fun[Nat, Nat]]) Fact {
+func (th modularPieceDefThm) At(p ext.Typed[ext.Fun[Nat, Nat]], n, i ext.Typed[Nat], x ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return At(th.entry, p, n, i, x)
 }
 
@@ -316,6 +317,6 @@ func (th modularSeedDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th modularSeedDefThm) At(n, b Typed[Nat], s Typed[Fun[Nat, Nat]]) Fact {
+func (th modularSeedDefThm) At(n, b ext.Typed[Nat], s ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return At(th.entry, n, b, s)
 }

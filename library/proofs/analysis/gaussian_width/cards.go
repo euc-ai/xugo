@@ -13,7 +13,7 @@ import (
 
 var GaussianPlane = gaussianPlaneThm{family.Add(registry.ProofEntry{
 	Name: "GaussianPlane",
-	Key:  "prop_9be8db24526ed4b0",
+	Key:  "prop_92497a416cce43b1",
 	Reading: "For a standard planar Gaussian g and nonempty finite S, W(S) = √(2π) E h_S(g). The " +
 		"Gaussian is orthogonally invariant and the second moment of a projection equals its rank.",
 	Deps: []registry.EntryLike{
@@ -30,24 +30,23 @@ var GaussianPlane = gaussianPlaneThm{family.Add(registry.ProofEntry{
 		Hypotheses: []string{
 			"finite(S)",
 			"S ≠ ∅",
-			"S ⊆ {x:num → real | vec⟨2⟩(real_of_num(0), x)}",
+			"S ⊆ vec_plane",
 		},
 		Conclusion: "plane_width(S) = " +
 			"real_sqrt(&2 * π) * " +
-			"measure_integral({x:num → real | vec⟨2⟩(real_of_num(0), x)}, " +
+			"measure_integral(vec_plane, " +
 			"    borel_sets(euclidean_topology(2)), " +
 			"    product_lebesgue(2), " +
 			"    λx:(num → real). plane_support(S, x) * exp(-‖x‖_2 ^ 2 / &2) / (&2 * π)) ∧ " +
 			"(∀v:(num → real). " +
 			"    vec⟨2⟩(real_of_num(0), v) ⇒ " +
-			"    measure_integral({x:num → real | vec⟨2⟩(real_of_num(0), x)}, " +
+			"    measure_integral(vec_plane, " +
 			"        borel_sets(euclidean_topology(2)), " +
 			"        product_lebesgue(2), " +
 			"        λx:(num → real). " +
 			"            dot⟨2⟩(real_add, real_mul, v, x) ^ 2 * exp(-‖x‖_2 ^ 2 / &2) / (&2 * π)) = " +
 			"    ‖v‖_2 ^ 2)",
 	},
-		"P12 · §4 · Schanuel/TensorHeight/Plane. Use polar integration and "+
-			"change of variables to get a uniform angle and E‖g‖ = √(π/2). The "+
-			"covariance identity gives the trace formula for projections."),
+		"Use polar integration and change of variables to get a uniform angle and E‖g‖ "+
+			"= √(π/2). The covariance identity gives the trace formula for projections."),
 })}

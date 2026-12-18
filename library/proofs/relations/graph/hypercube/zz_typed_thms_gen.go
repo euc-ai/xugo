@@ -8,6 +8,7 @@ package hypercube
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
@@ -26,7 +27,7 @@ func (th actionLinearThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th actionLinearThm) At[Type0 TypePhantom](S Typed[Set[Type0]], M Typed[Fun2[Set[Type0], Set[Type0], Real]], f, g, h Typed[Fun[Set[Type0], Real]], r Typed[Real], X Typed[Set[Type0]]) Fact {
+func (th actionLinearThm) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], M ext.Typed[ext.Fun2[ext.Set[Type0], ext.Set[Type0], Real]], f, g, h ext.Typed[ext.Fun[ext.Set[Type0], Real]], r ext.Typed[Real], X ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(S, M, f, g, h, r, X)
 }
 
@@ -38,7 +39,7 @@ func (th actionLinearThm) Read(instance any) actionLinearReading {
 	return actionLinearReading{fact: Read(th.entry, instance)}
 }
 
-func (th actionLinearReading) At[Type0 TypePhantom](M Typed[Fun2[Set[Type0], Set[Type0], Real]], f, g, h Typed[Fun[Set[Type0], Real]], r Typed[Real], X Typed[Set[Type0]]) Fact {
+func (th actionLinearReading) At[Type0 TypePhantom](M ext.Typed[ext.Fun2[ext.Set[Type0], ext.Set[Type0], Real]], f, g, h ext.Typed[ext.Fun[ext.Set[Type0], Real]], r ext.Typed[Real], X ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(M, f, g, h, r, X)
 }
 
@@ -54,7 +55,7 @@ func (th adjacentSlicesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th adjacentSlicesThm) At[Type0 TypePhantom](i Typed[Type0], S, X, Y Typed[Set[Type0]]) Fact {
+func (th adjacentSlicesThm) At[Type0 TypePhantom](i ext.Typed[Type0], S, X, Y ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(i, S, X, Y)
 }
 
@@ -66,7 +67,7 @@ func (th adjacentSlicesThm) Read(instance any) adjacentSlicesReading {
 	return adjacentSlicesReading{fact: Read(th.entry, instance)}
 }
 
-func (th adjacentSlicesReading) At[Type0 TypePhantom](i Typed[Type0], Y Typed[Set[Type0]]) Fact {
+func (th adjacentSlicesReading) At[Type0 TypePhantom](i ext.Typed[Type0], Y ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(i, Y)
 }
 
@@ -82,7 +83,7 @@ func (th blockActionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th blockActionThm) At[Type0 TypePhantom](i Typed[Type0], S Typed[Set[Type0]], M Typed[Fun2[Set[Type0], Set[Type0], Real]], v Typed[Fun[Set[Type0], Real]], X Typed[Set[Type0]]) Fact {
+func (th blockActionThm) At[Type0 TypePhantom](i ext.Typed[Type0], S ext.Typed[ext.Set[Type0]], M ext.Typed[ext.Fun2[ext.Set[Type0], ext.Set[Type0], Real]], v ext.Typed[ext.Fun[ext.Set[Type0], Real]], X ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(i, S, M, v, X)
 }
 
@@ -94,7 +95,7 @@ func (th blockActionThm) Read(instance any) blockActionReading {
 	return blockActionReading{fact: Read(th.entry, instance)}
 }
 
-func (th blockActionReading) At[Type0 TypePhantom](i Typed[Type0], M Typed[Fun2[Set[Type0], Set[Type0], Real]], v Typed[Fun[Set[Type0], Real]], X Typed[Set[Type0]]) Fact {
+func (th blockActionReading) At[Type0 TypePhantom](i ext.Typed[Type0], M ext.Typed[ext.Fun2[ext.Set[Type0], ext.Set[Type0], Real]], v ext.Typed[ext.Fun[ext.Set[Type0], Real]], X ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(i, M, v, X)
 }
 
@@ -110,7 +111,7 @@ func (th blockEntriesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th blockEntriesThm) At[Type0 TypePhantom](i Typed[Type0], M Typed[Fun2[Set[Type0], Set[Type0], Real]], X, Y Typed[Set[Type0]]) Fact {
+func (th blockEntriesThm) At[Type0 TypePhantom](i ext.Typed[Type0], M ext.Typed[ext.Fun2[ext.Set[Type0], ext.Set[Type0], Real]], X, Y ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(i, M, X, Y)
 }
 
@@ -126,7 +127,7 @@ func (th blockSigningThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th blockSigningThm) At[Type0 TypePhantom](i Typed[Type0], S Typed[Set[Type0]], M Typed[Fun2[Set[Type0], Set[Type0], Real]]) Fact {
+func (th blockSigningThm) At[Type0 TypePhantom](i ext.Typed[Type0], S ext.Typed[ext.Set[Type0]], M ext.Typed[ext.Fun2[ext.Set[Type0], ext.Set[Type0], Real]]) Fact {
 	return th.Inst[Type0]().At(i, S, M)
 }
 
@@ -138,7 +139,7 @@ func (th blockSigningThm) Read(instance any) blockSigningReading {
 	return blockSigningReading{fact: Read(th.entry, instance)}
 }
 
-func (th blockSigningReading) At[Type0 TypePhantom](i Typed[Type0]) Fact {
+func (th blockSigningReading) At[Type0 TypePhantom](i ext.Typed[Type0]) Fact {
 	return th.fact.At(i)
 }
 
@@ -154,7 +155,7 @@ func (th blockSquareThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th blockSquareThm) At[Type0 TypePhantom](i Typed[Type0], S Typed[Set[Type0]], M Typed[Fun2[Set[Type0], Set[Type0], Real]], r Typed[Real]) Fact {
+func (th blockSquareThm) At[Type0 TypePhantom](i ext.Typed[Type0], S ext.Typed[ext.Set[Type0]], M ext.Typed[ext.Fun2[ext.Set[Type0], ext.Set[Type0], Real]], r ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(i, S, M, r)
 }
 
@@ -166,7 +167,7 @@ func (th blockSquareThm) Read(instance any) blockSquareReading {
 	return blockSquareReading{fact: Read(th.entry, instance)}
 }
 
-func (th blockSquareReading) At[Type0 TypePhantom](i Typed[Type0], M Typed[Fun2[Set[Type0], Set[Type0], Real]], r Typed[Real]) Fact {
+func (th blockSquareReading) At[Type0 TypePhantom](i ext.Typed[Type0], M ext.Typed[ext.Fun2[ext.Set[Type0], ext.Set[Type0], Real]], r ext.Typed[Real]) Fact {
 	return th.fact.At(i, M, r)
 }
 
@@ -186,7 +187,7 @@ func (th cubeAdjacentDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th cubeAdjacentDefThm) At[Type0 TypePhantom](S, X, Y Typed[Set[Type0]]) Fact {
+func (th cubeAdjacentDefThm) At[Type0 TypePhantom](S, X, Y ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(S, X, Y)
 }
 
@@ -202,7 +203,7 @@ func (th huangThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th huangThm) At[Type0 TypePhantom](S Typed[Set[Type0]], H Typed[Set[Set[Type0]]]) Fact {
+func (th huangThm) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], H ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(S, H)
 }
 
@@ -214,7 +215,7 @@ func (th huangThm) Read(instance any) huangReading {
 	return huangReading{fact: Read(th.entry, instance)}
 }
 
-func (th huangReading) At[Type0 TypePhantom](H Typed[Set[Set[Type0]]]) Fact {
+func (th huangReading) At[Type0 TypePhantom](H ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.fact.At(H)
 }
 
@@ -230,7 +231,7 @@ func (th huangDegreeSquareThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th huangDegreeSquareThm) At[Type0 TypePhantom](S Typed[Set[Type0]], H Typed[Set[Set[Type0]]], n Typed[Nat]) Fact {
+func (th huangDegreeSquareThm) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], H ext.Typed[ext.Set[ext.Set[Type0]]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(S, H, n)
 }
 
@@ -242,7 +243,7 @@ func (th huangDegreeSquareThm) Read(instance any) huangDegreeSquareReading {
 	return huangDegreeSquareReading{fact: Read(th.entry, instance)}
 }
 
-func (th huangDegreeSquareReading) At[Type0 TypePhantom](H Typed[Set[Set[Type0]]], n Typed[Nat]) Fact {
+func (th huangDegreeSquareReading) At[Type0 TypePhantom](H ext.Typed[ext.Set[ext.Set[Type0]]], n ext.Typed[Nat]) Fact {
 	return th.fact.At(H, n)
 }
 
@@ -258,7 +259,7 @@ func (th majorityKernelVectorThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th majorityKernelVectorThm) At[Type0 TypePhantom](V, H Typed[Set[Type0]], M Typed[Fun2[Type0, Type0, Real]]) Fact {
+func (th majorityKernelVectorThm) At[Type0 TypePhantom](V, H ext.Typed[ext.Set[Type0]], M ext.Typed[ext.Fun2[Type0, Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(V, H, M)
 }
 
@@ -270,7 +271,7 @@ func (th majorityKernelVectorThm) Read(instance any) majorityKernelVectorReading
 	return majorityKernelVectorReading{fact: Read(th.entry, instance)}
 }
 
-func (th majorityKernelVectorReading) At[Type0 TypePhantom](H Typed[Set[Type0]], M Typed[Fun2[Type0, Type0, Real]]) Fact {
+func (th majorityKernelVectorReading) At[Type0 TypePhantom](H ext.Typed[ext.Set[Type0]], M ext.Typed[ext.Fun2[Type0, Type0, Real]]) Fact {
 	return th.fact.At(H, M)
 }
 
@@ -286,7 +287,7 @@ func (th neighbourSumBoundThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th neighbourSumBoundThm) At[Type0 TypePhantom](V, H Typed[Set[Type0]], R Typed[Fun2[Type0, Type0, Bool]], x Typed[Type0], f Typed[Fun[Type0, Real]], b Typed[Real]) Fact {
+func (th neighbourSumBoundThm) At[Type0 TypePhantom](V, H ext.Typed[ext.Set[Type0]], R ext.Typed[ext.Fun2[Type0, Type0, Bool]], x ext.Typed[Type0], f ext.Typed[ext.Fun[Type0, Real]], b ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(V, H, R, x, f, b)
 }
 
@@ -298,7 +299,7 @@ func (th neighbourSumBoundThm) Read(instance any) neighbourSumBoundReading {
 	return neighbourSumBoundReading{fact: Read(th.entry, instance)}
 }
 
-func (th neighbourSumBoundReading) At[Type0 TypePhantom](V Typed[Set[Type0]], R Typed[Fun2[Type0, Type0, Bool]], x Typed[Type0], f Typed[Fun[Type0, Real]], b Typed[Real]) Fact {
+func (th neighbourSumBoundReading) At[Type0 TypePhantom](V ext.Typed[ext.Set[Type0]], R ext.Typed[ext.Fun2[Type0, Type0, Bool]], x ext.Typed[Type0], f ext.Typed[ext.Fun[Type0, Real]], b ext.Typed[Real]) Fact {
 	return th.fact.At(V, R, x, f, b)
 }
 
@@ -314,7 +315,7 @@ func (th signedCubeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th signedCubeThm) At[Type0 TypePhantom](S Typed[Set[Type0]]) Fact {
+func (th signedCubeThm) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(S)
 }
 
@@ -338,7 +339,7 @@ func (th signedRowBoundThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th signedRowBoundThm) At[Type0 TypePhantom](S Typed[Set[Type0]], H Typed[Set[Set[Type0]]], M Typed[Fun2[Set[Type0], Set[Type0], Real]], v Typed[Fun[Set[Type0], Real]], X Typed[Set[Type0]], b Typed[Real]) Fact {
+func (th signedRowBoundThm) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], H ext.Typed[ext.Set[ext.Set[Type0]]], M ext.Typed[ext.Fun2[ext.Set[Type0], ext.Set[Type0], Real]], v ext.Typed[ext.Fun[ext.Set[Type0], Real]], X ext.Typed[ext.Set[Type0]], b ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(S, H, M, v, X, b)
 }
 
@@ -350,7 +351,7 @@ func (th signedRowBoundThm) Read(instance any) signedRowBoundReading {
 	return signedRowBoundReading{fact: Read(th.entry, instance)}
 }
 
-func (th signedRowBoundReading) At[Type0 TypePhantom](S Typed[Set[Type0]], M Typed[Fun2[Set[Type0], Set[Type0], Real]], v Typed[Fun[Set[Type0], Real]], X Typed[Set[Type0]], b Typed[Real]) Fact {
+func (th signedRowBoundReading) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], M ext.Typed[ext.Fun2[ext.Set[Type0], ext.Set[Type0], Real]], v ext.Typed[ext.Fun[ext.Set[Type0], Real]], X ext.Typed[ext.Set[Type0]], b ext.Typed[Real]) Fact {
 	return th.fact.At(S, M, v, X, b)
 }
 
@@ -370,7 +371,7 @@ func (th simpleGraphThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th simpleGraphThm) At[Type0 TypePhantom](S Typed[Set[Type0]], H Typed[Set[Set[Type0]]]) Fact {
+func (th simpleGraphThm) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], H ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(S, H)
 }
 
@@ -386,7 +387,7 @@ func (th smallRowsKernelThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th smallRowsKernelThm) At[Type0, Type1 TypePhantom](H Typed[Set[Type0]], K Typed[Set[Type1]], M Typed[Fun2[Type1, Type0, Real]]) Fact {
+func (th smallRowsKernelThm) At[Type0, Type1 TypePhantom](H ext.Typed[ext.Set[Type0]], K ext.Typed[ext.Set[Type1]], M ext.Typed[ext.Fun2[Type1, Type0, Real]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(H, K, M)
 }
 
@@ -398,7 +399,7 @@ func (th smallRowsKernelThm) Read(instance any) smallRowsKernelReading {
 	return smallRowsKernelReading{fact: Read(th.entry, instance)}
 }
 
-func (th smallRowsKernelReading) At[Type0, Type1 TypePhantom](K Typed[Set[Type1]], M Typed[Fun2[Type1, Type0, Real]]) Fact {
+func (th smallRowsKernelReading) At[Type0, Type1 TypePhantom](K ext.Typed[ext.Set[Type1]], M ext.Typed[ext.Fun2[Type1, Type0, Real]]) Fact {
 	return th.fact.At(K, M)
 }
 
@@ -414,7 +415,7 @@ func (th supportedDegreeBoundThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th supportedDegreeBoundThm) At[Type0 TypePhantom](S Typed[Set[Type0]], H Typed[Set[Set[Type0]]], M Typed[Fun2[Set[Type0], Set[Type0], Real]], v Typed[Fun[Set[Type0], Real]]) Fact {
+func (th supportedDegreeBoundThm) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], H ext.Typed[ext.Set[ext.Set[Type0]]], M ext.Typed[ext.Fun2[ext.Set[Type0], ext.Set[Type0], Real]], v ext.Typed[ext.Fun[ext.Set[Type0], Real]]) Fact {
 	return th.Inst[Type0]().At(S, H, M, v)
 }
 
@@ -426,7 +427,7 @@ func (th supportedDegreeBoundThm) Read(instance any) supportedDegreeBoundReading
 	return supportedDegreeBoundReading{fact: Read(th.entry, instance)}
 }
 
-func (th supportedDegreeBoundReading) At[Type0 TypePhantom](H Typed[Set[Set[Type0]]], M Typed[Fun2[Set[Type0], Set[Type0], Real]], v Typed[Fun[Set[Type0], Real]]) Fact {
+func (th supportedDegreeBoundReading) At[Type0 TypePhantom](H ext.Typed[ext.Set[ext.Set[Type0]]], M ext.Typed[ext.Fun2[ext.Set[Type0], ext.Set[Type0], Real]], v ext.Typed[ext.Fun[ext.Set[Type0], Real]]) Fact {
 	return th.fact.At(H, M, v)
 }
 
@@ -446,7 +447,7 @@ func (th cubeActionDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th cubeActionDefThm) At[Type0 TypePhantom](S Typed[Set[Type0]], M Typed[Fun2[Set[Type0], Set[Type0], Real]], v Typed[Fun[Set[Type0], Real]], X Typed[Set[Type0]]) Fact {
+func (th cubeActionDefThm) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], M ext.Typed[ext.Fun2[ext.Set[Type0], ext.Set[Type0], Real]], v ext.Typed[ext.Fun[ext.Set[Type0], Real]], X ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(S, M, v, X)
 }
 
@@ -466,7 +467,7 @@ func (th cubeBlockEntryDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th cubeBlockEntryDefThm) At[Type0 TypePhantom](i Typed[Type0], M Typed[Fun2[Set[Type0], Set[Type0], Real]], X, Y Typed[Set[Type0]]) Fact {
+func (th cubeBlockEntryDefThm) At[Type0 TypePhantom](i ext.Typed[Type0], M ext.Typed[ext.Fun2[ext.Set[Type0], ext.Set[Type0], Real]], X, Y ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(i, M, X, Y)
 }
 
@@ -486,7 +487,7 @@ func (th cubeSigningDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th cubeSigningDefThm) At[Type0 TypePhantom](S Typed[Set[Type0]], M Typed[Fun2[Set[Type0], Set[Type0], Real]]) Fact {
+func (th cubeSigningDefThm) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], M ext.Typed[ext.Fun2[ext.Set[Type0], ext.Set[Type0], Real]]) Fact {
 	return th.Inst[Type0]().At(S, M)
 }
 
@@ -506,6 +507,6 @@ func (th cubeSquareDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th cubeSquareDefThm) At[Type0 TypePhantom](S Typed[Set[Type0]], M Typed[Fun2[Set[Type0], Set[Type0], Real]], r Typed[Real]) Fact {
+func (th cubeSquareDefThm) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], M ext.Typed[ext.Fun2[ext.Set[Type0], ext.Set[Type0], Real]], r ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(S, M, r)
 }

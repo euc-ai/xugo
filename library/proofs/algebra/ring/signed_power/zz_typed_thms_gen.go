@@ -8,6 +8,7 @@ package signed_power
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -44,7 +45,7 @@ func (th signedIdealPowerDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th signedIdealPowerDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], S, I Typed[Set[Type0]], n Typed[Int]) Fact {
+func (th signedIdealPowerDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], S, I ext.Typed[ext.Set[Type0]], n ext.Typed[Int]) Fact {
 	return th.Inst[Type0]().At(R, S, I, n)
 }
 
@@ -60,7 +61,7 @@ func (th signedIdealPowerLawsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th signedIdealPowerLawsThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, N Typed[Set[Type0]]) Fact {
+func (th signedIdealPowerLawsThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, N ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, S, N)
 }
 
@@ -75,7 +76,7 @@ func (th signedIdealPowerLawsThm) Read[S interface {
 	return signedIdealPowerLawsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th signedIdealPowerLawsReading[Car0]) At[Type0 TypePhantom](S, N Typed[Set[Type0]]) Fact {
+func (th signedIdealPowerLawsReading[Car0]) At[Type0 TypePhantom](S, N ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S, N)
 }
 
@@ -91,7 +92,7 @@ func (th signedPowerAntitoneThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th signedPowerAntitoneThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, N Typed[Set[Type0]], i, j Typed[Int]) Fact {
+func (th signedPowerAntitoneThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, N ext.Typed[ext.Set[Type0]], i, j ext.Typed[Int]) Fact {
 	return th.Inst[Type0]().At(L, S, N, i, j)
 }
 
@@ -106,7 +107,7 @@ func (th signedPowerAntitoneThm) Read[S interface {
 	return signedPowerAntitoneReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th signedPowerAntitoneReading[Car0]) At[Type0 TypePhantom](S, N Typed[Set[Type0]], i, j Typed[Int]) Fact {
+func (th signedPowerAntitoneReading[Car0]) At[Type0 TypePhantom](S, N ext.Typed[ext.Set[Type0]], i, j ext.Typed[Int]) Fact {
 	return th.fact.At(S, N, i, j)
 }
 
@@ -122,7 +123,7 @@ func (th signedPowerHoldsPrincipalThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th signedPowerHoldsPrincipalThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, N Typed[Set[Type0]], f Typed[Type0], n Typed[Int]) Fact {
+func (th signedPowerHoldsPrincipalThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, N ext.Typed[ext.Set[Type0]], f ext.Typed[Type0], n ext.Typed[Int]) Fact {
 	return th.Inst[Type0]().At(L, S, N, f, n)
 }
 
@@ -137,7 +138,7 @@ func (th signedPowerHoldsPrincipalThm) Read[S interface {
 	return signedPowerHoldsPrincipalReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th signedPowerHoldsPrincipalReading[Car0]) At[Type0 TypePhantom](S, N Typed[Set[Type0]], f *Member[Type0, Car0], n Typed[Int]) proof.PremiseGroup {
+func (th signedPowerHoldsPrincipalReading[Car0]) At[Type0 TypePhantom](S, N ext.Typed[ext.Set[Type0]], f *proof.Member[Type0, Car0], n ext.Typed[Int]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(S, N, f, n), f)
 }
 
@@ -153,7 +154,7 @@ func (th signedPowerInjectiveThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th signedPowerInjectiveThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, N Typed[Set[Type0]], m, n Typed[Int]) Fact {
+func (th signedPowerInjectiveThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, N ext.Typed[ext.Set[Type0]], m, n ext.Typed[Int]) Fact {
 	return th.Inst[Type0]().At(L, S, N, m, n)
 }
 
@@ -168,7 +169,7 @@ func (th signedPowerInjectiveThm) Read[S interface {
 	return signedPowerInjectiveReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th signedPowerInjectiveReading[Car0]) At[Type0 TypePhantom](S, N Typed[Set[Type0]], m, n Typed[Int]) Fact {
+func (th signedPowerInjectiveReading[Car0]) At[Type0 TypePhantom](S, N ext.Typed[ext.Set[Type0]], m, n ext.Typed[Int]) Fact {
 	return th.fact.At(S, N, m, n)
 }
 
@@ -184,7 +185,7 @@ func (th signedPowerInverseThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th signedPowerInverseThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, N Typed[Set[Type0]], j Typed[Int]) Fact {
+func (th signedPowerInverseThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, N ext.Typed[ext.Set[Type0]], j ext.Typed[Int]) Fact {
 	return th.Inst[Type0]().At(L, S, N, j)
 }
 
@@ -199,7 +200,7 @@ func (th signedPowerInverseThm) Read[S interface {
 	return signedPowerInverseReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th signedPowerInverseReading[Car0]) At[Type0 TypePhantom](S, N Typed[Set[Type0]], j Typed[Int]) Fact {
+func (th signedPowerInverseReading[Car0]) At[Type0 TypePhantom](S, N ext.Typed[ext.Set[Type0]], j ext.Typed[Int]) Fact {
 	return th.fact.At(S, N, j)
 }
 
@@ -215,7 +216,7 @@ func (th signedPowerLawsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th signedPowerLawsThm) At[Type0 TypePhantom](c Typed[Set[Type0]], op Typed[Op[Type0]], e, x, y Typed[Type0]) Fact {
+func (th signedPowerLawsThm) At[Type0 TypePhantom](c ext.Typed[ext.Set[Type0]], op ext.Typed[ext.Op[Type0]], e, x, y ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(c, op, e, x, y)
 }
 
@@ -230,7 +231,7 @@ func (th signedPowerLawsThm) Read[S interface {
 	return signedPowerLawsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th signedPowerLawsReading[Car0]) At[Type0 TypePhantom](x, y *Member[Type0, Car0]) proof.PremiseGroup {
+func (th signedPowerLawsReading[Car0]) At[Type0 TypePhantom](x, y *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x, y), x, y)
 }
 
@@ -246,7 +247,7 @@ func (th signedPowerOfRingThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th signedPowerOfRingThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S Typed[Set[Type0]], j Typed[Int]) Fact {
+func (th signedPowerOfRingThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S ext.Typed[ext.Set[Type0]], j ext.Typed[Int]) Fact {
 	return th.Inst[Type0]().At(L, S, j)
 }
 
@@ -261,7 +262,7 @@ func (th signedPowerOfRingThm) Read[S interface {
 	return signedPowerOfRingReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th signedPowerOfRingReading[Car0]) At[Type0 TypePhantom](S Typed[Set[Type0]], j Typed[Int]) Fact {
+func (th signedPowerOfRingReading[Car0]) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], j ext.Typed[Int]) Fact {
 	return th.fact.At(S, j)
 }
 
@@ -277,7 +278,7 @@ func (th signedPowerOrderThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th signedPowerOrderThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], v Typed[Fun[Type0, Int]], g Typed[Type0], m Typed[Int]) Fact {
+func (th signedPowerOrderThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], v ext.Typed[ext.Fun[Type0, Int]], g ext.Typed[Type0], m ext.Typed[Int]) Fact {
 	return th.Inst[Type0]().At(L, v, g, m)
 }
 
@@ -292,7 +293,7 @@ func (th signedPowerOrderThm) Read[S interface {
 	return signedPowerOrderReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th signedPowerOrderReading[Car0]) At[Type0 TypePhantom](v Typed[Fun[Type0, Int]], g *Member[Type0, Car0], m Typed[Int]) proof.PremiseGroup {
+func (th signedPowerOrderReading[Car0]) At[Type0 TypePhantom](v ext.Typed[ext.Fun[Type0, Int]], g *proof.Member[Type0, Car0], m ext.Typed[Int]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(v, g, m), g)
 }
 
@@ -308,7 +309,7 @@ func (th signedPowerTransportThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th signedPowerTransportThm) At[Type0, Type1 TypePhantom](L Typed[FieldOps[Type0]], K Typed[FieldOps[Type1]], f Typed[Fun[Type0, Type1]], S, J Typed[Set[Type0]], n Typed[Int]) Fact {
+func (th signedPowerTransportThm) At[Type0, Type1 TypePhantom](L ext.Typed[FieldOps[Type0]], K ext.Typed[FieldOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], S, J ext.Typed[ext.Set[Type0]], n ext.Typed[Int]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(L, K, f, S, J, n)
 }
 
@@ -323,7 +324,7 @@ func (th signedPowerTransportThm) Read[S interface {
 	return signedPowerTransportReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th signedPowerTransportReading[Car0]) At[Type0, Type1 TypePhantom](K Typed[FieldOps[Type1]], f Typed[Fun[Type0, Type1]], S, J Typed[Set[Type0]], n Typed[Int]) Fact {
+func (th signedPowerTransportReading[Car0]) At[Type0, Type1 TypePhantom](K ext.Typed[FieldOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], S, J ext.Typed[ext.Set[Type0]], n ext.Typed[Int]) Fact {
 	return th.fact.At(K, f, S, J, n)
 }
 
@@ -339,7 +340,7 @@ func (th signedPowerValuationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th signedPowerValuationThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, N Typed[Set[Type0]], v Typed[Fun[Type0, Int]]) Fact {
+func (th signedPowerValuationThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, N ext.Typed[ext.Set[Type0]], v ext.Typed[ext.Fun[Type0, Int]]) Fact {
 	return th.Inst[Type0]().At(L, S, N, v)
 }
 
@@ -354,6 +355,6 @@ func (th signedPowerValuationThm) Read[S interface {
 	return signedPowerValuationReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th signedPowerValuationReading[Car0]) At[Type0 TypePhantom](S, N Typed[Set[Type0]], v Typed[Fun[Type0, Int]]) Fact {
+func (th signedPowerValuationReading[Car0]) At[Type0 TypePhantom](S, N ext.Typed[ext.Set[Type0]], v ext.Typed[ext.Fun[Type0, Int]]) Fact {
 	return th.fact.At(S, N, v)
 }

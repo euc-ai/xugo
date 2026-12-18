@@ -8,6 +8,7 @@ package complex_exp
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	"github.com/euc-ai/xugo/library/registry"
@@ -32,7 +33,7 @@ func (th absExpIOfRealThm) DepName() string { return th.entry.Name }
 
 func (th absExpIOfRealThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th absExpIOfRealThm) At(x Typed[Real]) Fact {
+func (th absExpIOfRealThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -48,7 +49,7 @@ func (th complexCosDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th complexCosDefThm) At(z Typed[Complex]) Fact {
+func (th complexCosDefThm) At(z ext.Typed[Complex]) Fact {
 	return At(th.entry, z)
 }
 
@@ -64,7 +65,7 @@ func (th complexExpDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th complexExpDefThm) At(z Typed[Complex]) Fact {
+func (th complexExpDefThm) At(z ext.Typed[Complex]) Fact {
 	return At(th.entry, z)
 }
 
@@ -80,7 +81,7 @@ func (th complexSinDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th complexSinDefThm) At(z Typed[Complex]) Fact {
+func (th complexSinDefThm) At(z ext.Typed[Complex]) Fact {
 	return At(th.entry, z)
 }
 
@@ -92,7 +93,7 @@ func (th cosExpThm) DepName() string { return th.entry.Name }
 
 func (th cosExpThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cosExpThm) At(z Typed[Complex]) Fact {
+func (th cosExpThm) At(z ext.Typed[Complex]) Fact {
 	return At(th.entry, z)
 }
 
@@ -104,7 +105,7 @@ func (th cosNegThm) DepName() string { return th.entry.Name }
 
 func (th cosNegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cosNegThm) At(z Typed[Complex]) Fact {
+func (th cosNegThm) At(z ext.Typed[Complex]) Fact {
 	return At(th.entry, z)
 }
 
@@ -116,7 +117,7 @@ func (th cosOfRealThm) DepName() string { return th.entry.Name }
 
 func (th cosOfRealThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cosOfRealThm) At(x Typed[Real]) Fact {
+func (th cosOfRealThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -128,7 +129,7 @@ func (th cosSumsThm) DepName() string { return th.entry.Name }
 
 func (th cosSumsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cosSumsThm) At(z Typed[Complex]) Fact {
+func (th cosSumsThm) At(z ext.Typed[Complex]) Fact {
 	return At(th.entry, z)
 }
 
@@ -148,7 +149,7 @@ func (th eulerThm) DepName() string { return th.entry.Name }
 
 func (th eulerThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th eulerThm) At(z Typed[Complex]) Fact {
+func (th eulerThm) At(z ext.Typed[Complex]) Fact {
 	return At(th.entry, z)
 }
 
@@ -168,7 +169,7 @@ func (th eulerOfRealThm) DepName() string { return th.entry.Name }
 
 func (th eulerOfRealThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th eulerOfRealThm) At(x Typed[Real]) Fact {
+func (th eulerOfRealThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -180,7 +181,7 @@ func (th eulerTermThm) DepName() string { return th.entry.Name }
 
 func (th eulerTermThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th eulerTermThm) At(z Typed[Complex], n Typed[Nat]) Fact {
+func (th eulerTermThm) At(z ext.Typed[Complex], n ext.Typed[Nat]) Fact {
 	return At(th.entry, z, n)
 }
 
@@ -192,7 +193,7 @@ func (th expOfRealThm) DepName() string { return th.entry.Name }
 
 func (th expOfRealThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th expOfRealThm) At(x Typed[Real]) Fact {
+func (th expOfRealThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -204,7 +205,7 @@ func (th expSumsThm) DepName() string { return th.entry.Name }
 
 func (th expSumsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th expSumsThm) At(z Typed[Complex]) Fact {
+func (th expSumsThm) At(z ext.Typed[Complex]) Fact {
 	return At(th.entry, z)
 }
 
@@ -224,8 +225,28 @@ func (th iPowEvenThm) DepName() string { return th.entry.Name }
 
 func (th iPowEvenThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th iPowEvenThm) At(n Typed[Nat]) Fact {
+func (th iPowEvenThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
+}
+
+type integerPhaseThm struct{ entry *registry.ProofEntry }
+
+func (th integerPhaseThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th integerPhaseThm) DepName() string { return th.entry.Name }
+
+func (th integerPhaseThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th integerPhaseThm) At(q ext.Typed[Real]) Fact {
+	return At(th.entry, q)
+}
+
+type integerPhaseReading struct{ fact Fact }
+
+func (th integerPhaseReading) AsFact() Fact { return th.fact }
+
+func (th integerPhaseThm) Read(instance any) integerPhaseReading {
+	return integerPhaseReading{fact: Read(th.entry, instance)}
 }
 
 type sinExpThm struct{ entry *registry.ProofEntry }
@@ -236,7 +257,7 @@ func (th sinExpThm) DepName() string { return th.entry.Name }
 
 func (th sinExpThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sinExpThm) At(z Typed[Complex]) Fact {
+func (th sinExpThm) At(z ext.Typed[Complex]) Fact {
 	return At(th.entry, z)
 }
 
@@ -248,7 +269,7 @@ func (th sinNegThm) DepName() string { return th.entry.Name }
 
 func (th sinNegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sinNegThm) At(z Typed[Complex]) Fact {
+func (th sinNegThm) At(z ext.Typed[Complex]) Fact {
 	return At(th.entry, z)
 }
 
@@ -260,7 +281,7 @@ func (th sinOfRealThm) DepName() string { return th.entry.Name }
 
 func (th sinOfRealThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sinOfRealThm) At(x Typed[Real]) Fact {
+func (th sinOfRealThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -272,7 +293,7 @@ func (th sinSumsThm) DepName() string { return th.entry.Name }
 
 func (th sinSumsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sinSumsThm) At(z Typed[Complex]) Fact {
+func (th sinSumsThm) At(z ext.Typed[Complex]) Fact {
 	return At(th.entry, z)
 }
 

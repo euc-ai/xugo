@@ -106,3 +106,6 @@ that does it.
 The membership laws use `set_tac` to unfold the set vocabulary and
 check the resulting first-order statement in the kernel. The toggle
 laws open `ToggleDef` and close by the same membership reasoning.
+
+`ImageTransport`: when T is the image of S under M and G agrees with F
+through M on S, the values of G on T are the values of F on S.

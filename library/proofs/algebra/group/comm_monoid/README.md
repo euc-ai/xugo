@@ -89,6 +89,7 @@ structure's components, and a chapter at an instance binds them once
 | `MonoidPowDef` | `x ^ 0 = e`, `x ^ suc(n) = op(x, x ^ n)` |
 | `MonoidPowersDef` | `monoid_powers(op, e, x)` = the powers `x ^ n` for every `n` |
 | `PowIn` | `x ∈ c ⇒ x ^ n ∈ c` |
+| `PreorderCommonTermPow` | In a preorder compatible with the operation, f(x, t) ≤ f(y, t) gives f(xⁿ, t) ≤ f(yⁿ, t). |
 | `RootOfUnityPowOn` | `x ∈ c ∧ x ^ n = e ⇒ (x ^ k) ^ n = e` |
 | `MapPow` | `h(e) = e₂ ∧ (∀u v. h(op(u, v)) = op₂(h(u), h(v))) ⇒ h(x ^ n) = monoid_pow(op₂, e₂, h(x), n)` |
 | `MonoidPowOfShift` | a sequence `w` with `w(0) = e` and `w(s + j) = op(w(s), w(j))` has `w(s * h) = w(s) ^ h` |

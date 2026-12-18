@@ -8,6 +8,7 @@ package sheaf_cech_comparison
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
@@ -55,7 +56,7 @@ func (th cechAcyclicIsAcyclicThm) Inst(bindB, bindA, bindM, bindI, bindZ, bindD 
 	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD)
 }
 
-func (th cechAcyclicIsAcyclicThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]]) Fact {
+func (th cechAcyclicIsAcyclicThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5]()).At(R, C, J, X, P, a, F, res)
 }
 
@@ -67,7 +68,7 @@ func (th cechAcyclicIsAcyclicThm) Read(instance any) cechAcyclicIsAcyclicReading
 	return cechAcyclicIsAcyclicReading{fact: Read(th.entry, instance)}
 }
 
-func (th cechAcyclicIsAcyclicReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]]) Fact {
+func (th cechAcyclicIsAcyclicReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]]) Fact {
 	return th.fact.At(R, X, P, a, F, res)
 }
 
@@ -83,7 +84,7 @@ func (th firstCohomologyIsCechThm) Inst(bindB, bindA, bindM, bindI, bindZ, bindD
 	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD, bindE, bindH)
 }
 
-func (th firstCohomologyIsCechThm) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6, Type7 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U Typed[Type1]) Fact {
+func (th firstCohomologyIsCechThm) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6, Type7 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], U ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5](), TypeBinder.BindE[Type6](), TypeBinder.BindH[Type7]()).At(R, C, J, X, P, a, F, res, U)
 }
 
@@ -95,7 +96,7 @@ func (th firstCohomologyIsCechThm) Read(instance any) firstCohomologyIsCechReadi
 	return firstCohomologyIsCechReading{fact: Read(th.entry, instance)}
 }
 
-func (th firstCohomologyIsCechReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U *Member[Type1, on.Any]) proof.PremiseGroup {
+func (th firstCohomologyIsCechReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], U *proof.Member[Type1, on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(R, X, P, a, F, res, U), U)
 }
 
@@ -111,7 +112,7 @@ func (th godementFirstCechIsomorphismThm) Inst(bindB, bindA, bindM, bindI, bindZ
 	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD)
 }
 
-func (th godementFirstCechIsomorphismThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U Typed[Type1]) Fact {
+func (th godementFirstCechIsomorphismThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], U ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5]()).At(R, C, J, X, P, a, F, res, U)
 }
 
@@ -123,7 +124,7 @@ func (th godementFirstCechIsomorphismThm) Read(instance any) godementFirstCechIs
 	return godementFirstCechIsomorphismReading{fact: Read(th.entry, instance)}
 }
 
-func (th godementFirstCechIsomorphismReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U *Member[Type1, on.Any]) proof.PremiseGroup {
+func (th godementFirstCechIsomorphismReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], U *proof.Member[Type1, on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(R, X, P, a, F, res, U), U)
 }
 
@@ -139,7 +140,7 @@ func (th godementFirstComparisonRowThm) Inst(bindB, bindA, bindM, bindI, bindZ, 
 	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD)
 }
 
-func (th godementFirstComparisonRowThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]]) Fact {
+func (th godementFirstComparisonRowThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5]()).At(R, C, J, X, P, a, F, res)
 }
 
@@ -151,7 +152,7 @@ func (th godementFirstComparisonRowThm) Read(instance any) godementFirstComparis
 	return godementFirstComparisonRowReading{fact: Read(th.entry, instance)}
 }
 
-func (th godementFirstComparisonRowReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]]) Fact {
+func (th godementFirstComparisonRowReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]]) Fact {
 	return th.fact.At(R, X, P, a, F, res)
 }
 
@@ -167,7 +168,7 @@ func (th lerayAcyclicCoverThm) Inst(bindB, bindA, bindM, bindI, bindZ, bindD Typ
 	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD)
 }
 
-func (th lerayAcyclicCoverThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U Typed[Type1], S Typed[Set[Type2]], p Typed[Nat]) Fact {
+func (th lerayAcyclicCoverThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], U ext.Typed[Type1], S ext.Typed[ext.Set[Type2]], p ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5]()).At(R, C, J, X, P, a, F, res, U, S, p)
 }
 
@@ -179,7 +180,7 @@ func (th lerayAcyclicCoverThm) Read(instance any) lerayAcyclicCoverReading {
 	return lerayAcyclicCoverReading{fact: Read(th.entry, instance)}
 }
 
-func (th lerayAcyclicCoverReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U *Member[Type1, on.Any], S Typed[Set[Type2]], p Typed[Nat]) proof.PremiseGroup {
+func (th lerayAcyclicCoverReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], U *proof.Member[Type1, on.Any], S ext.Typed[ext.Set[Type2]], p ext.Typed[Nat]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(R, X, P, a, F, res, U, S, p), U)
 }
 
@@ -195,7 +196,7 @@ func (th lerayComparisonCoefficientsThm) Inst(bindB, bindA, bindM, bindI, bindZ,
 	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD, bindE)
 }
 
-func (th lerayComparisonCoefficientsThm) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U Typed[Type1], S Typed[Set[Type2]], G Typed[Fun[Type1, ModuleOps[Type0, Type6]]], res_ Typed[Fun2[Type2, Type6, Type6]], φ Typed[Fun2[Type1, Type5, Type6]], k Typed[Nat], c Typed[Set[Fun[Prod[Nat, Fun[Nat, Prod[Type2, Type2]]], Type5]]]) Fact {
+func (th lerayComparisonCoefficientsThm) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], U ext.Typed[Type1], S ext.Typed[ext.Set[Type2]], G ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type6]]], res_ ext.Typed[ext.Fun2[Type2, Type6, Type6]], φ ext.Typed[ext.Fun2[Type1, Type5, Type6]], k ext.Typed[Nat], c ext.Typed[ext.Set[ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type2, Type2]]], Type5]]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5](), TypeBinder.BindE[Type6]()).At(R, C, J, X, P, a, F, res, U, S, G, res_, φ, k, c)
 }
 
@@ -207,7 +208,7 @@ func (th lerayComparisonCoefficientsThm) Read(instance any) lerayComparisonCoeff
 	return lerayComparisonCoefficientsReading{fact: Read(th.entry, instance)}
 }
 
-func (th lerayComparisonCoefficientsReading) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U *Member[Type1, on.Any], S Typed[Set[Type2]], G Typed[Fun[Type1, ModuleOps[Type0, Type6]]], res_ Typed[Fun2[Type2, Type6, Type6]], φ Typed[Fun2[Type1, Type5, Type6]], k Typed[Nat], c Typed[Set[Fun[Prod[Nat, Fun[Nat, Prod[Type2, Type2]]], Type5]]]) proof.PremiseGroup {
+func (th lerayComparisonCoefficientsReading) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6 TypePhantom](R ext.Typed[RingOps[Type0]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], U *proof.Member[Type1, on.Any], S ext.Typed[ext.Set[Type2]], G ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type6]]], res_ ext.Typed[ext.Fun2[Type2, Type6, Type6]], φ ext.Typed[ext.Fun2[Type1, Type5, Type6]], k ext.Typed[Nat], c ext.Typed[ext.Set[ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type2, Type2]]], Type5]]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(R, X, P, a, F, res, U, S, G, res_, φ, k, c), U)
 }
 
@@ -227,7 +228,7 @@ func (th lerayComparisonDefThm) Inst(bindB, bindA, bindM, bindI, bindZ, bindD Ty
 	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD)
 }
 
-func (th lerayComparisonDefThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U Typed[Type1], S Typed[Set[Type2]], k Typed[Nat]) Fact {
+func (th lerayComparisonDefThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], U ext.Typed[Type1], S ext.Typed[ext.Set[Type2]], k ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5]()).At(R, C, X, P, a, F, res, U, S, k)
 }
 
@@ -243,7 +244,7 @@ func (th lerayComparisonRefinementThm) Inst(bindB, bindA, bindM, bindI, bindZ, b
 	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD)
 }
 
-func (th lerayComparisonRefinementThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U Typed[Type1], S, T Typed[Set[Type2]], ρ Typed[Fun[Type2, Prod[Type2, Type2]]], k Typed[Nat], c Typed[Set[Fun[Prod[Nat, Fun[Nat, Prod[Type2, Type2]]], Type5]]]) Fact {
+func (th lerayComparisonRefinementThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], U ext.Typed[Type1], S, T ext.Typed[ext.Set[Type2]], ρ ext.Typed[ext.Fun[Type2, ext.Prod[Type2, Type2]]], k ext.Typed[Nat], c ext.Typed[ext.Set[ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type2, Type2]]], Type5]]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5]()).At(R, C, J, X, P, a, F, res, U, S, T, ρ, k, c)
 }
 
@@ -255,7 +256,7 @@ func (th lerayComparisonRefinementThm) Read(instance any) lerayComparisonRefinem
 	return lerayComparisonRefinementReading{fact: Read(th.entry, instance)}
 }
 
-func (th lerayComparisonRefinementReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U *Member[Type1, on.Any], S, T Typed[Set[Type2]], ρ Typed[Fun[Type2, Prod[Type2, Type2]]], k Typed[Nat], c Typed[Set[Fun[Prod[Nat, Fun[Nat, Prod[Type2, Type2]]], Type5]]]) proof.PremiseGroup {
+func (th lerayComparisonRefinementReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], U *proof.Member[Type1, on.Any], S, T ext.Typed[ext.Set[Type2]], ρ ext.Typed[ext.Fun[Type2, ext.Prod[Type2, Type2]]], k ext.Typed[Nat], c ext.Typed[ext.Set[ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type2, Type2]]], Type5]]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(R, X, P, a, F, res, U, S, T, ρ, k, c), U)
 }
 
@@ -271,7 +272,7 @@ func (th lerayRefinementIsomorphismThm) Inst(bindB, bindA, bindM, bindI, bindZ, 
 	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD)
 }
 
-func (th lerayRefinementIsomorphismThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U Typed[Type1], S, S_ Typed[Set[Type2]], ρ Typed[Fun[Type2, Prod[Type2, Type2]]], k Typed[Nat]) Fact {
+func (th lerayRefinementIsomorphismThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], U ext.Typed[Type1], S, S_ ext.Typed[ext.Set[Type2]], ρ ext.Typed[ext.Fun[Type2, ext.Prod[Type2, Type2]]], k ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5]()).At(R, C, J, X, P, a, F, res, U, S, S_, ρ, k)
 }
 
@@ -283,7 +284,7 @@ func (th lerayRefinementIsomorphismThm) Read(instance any) lerayRefinementIsomor
 	return lerayRefinementIsomorphismReading{fact: Read(th.entry, instance)}
 }
 
-func (th lerayRefinementIsomorphismReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U *Member[Type1, on.Any], S, S_ Typed[Set[Type2]], ρ Typed[Fun[Type2, Prod[Type2, Type2]]], k Typed[Nat]) proof.PremiseGroup {
+func (th lerayRefinementIsomorphismReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], U *proof.Member[Type1, on.Any], S, S_ ext.Typed[ext.Set[Type2]], ρ ext.Typed[ext.Fun[Type2, ext.Prod[Type2, Type2]]], k ext.Typed[Nat]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(R, X, P, a, F, res, U, S, S_, ρ, k), U)
 }
 
@@ -303,7 +304,7 @@ func (th sheafCechComparisonDefThm) Inst(bindB, bindA, bindM, bindI, bindZ, bind
 	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD)
 }
 
-func (th sheafCechComparisonDefThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U Typed[Type1], κ Typed[Set[Fun2[Nat, Fun[Prod[Nat, Fun[Nat, Prod[Type3, Type4]]], Prod[Type1, Prod[Type4, Type5]]], Bool]]]) Fact {
+func (th sheafCechComparisonDefThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], U ext.Typed[Type1], κ ext.Typed[ext.Set[ext.Fun2[Nat, ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type3, Type4]]], ext.Prod[Type1, ext.Prod[Type4, Type5]]], Bool]]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5]()).At(R, C, J, X, P, a, F, res, U, κ)
 }
 
@@ -319,7 +320,7 @@ func (th acyclicFirstCechTrivialThm) Inst(bindB, bindA, bindM, bindD TypeBinding
 	return Inst(th.entry, bindB, bindA, bindM, bindD)
 }
 
-func (th acyclicFirstCechTrivialThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], F Typed[Fun[Type1, ModuleOps[Type0, Type3]]], res Typed[Fun2[Type2, Type3, Type3]], U Typed[Type1], γ Typed[Set[Prod[Set[Type2], Fun[Prod[Nat, Fun[Nat, Prod[Type2, Type2]]], Type3]]]]) Fact {
+func (th acyclicFirstCechTrivialThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type3]]], res ext.Typed[ext.Fun2[Type2, Type3, Type3]], U ext.Typed[Type1], γ ext.Typed[ext.Set[ext.Prod[ext.Set[Type2], ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type2, Type2]]], Type3]]]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindD[Type3]()).At(R, C, J, F, res, U, γ)
 }
 
@@ -331,7 +332,7 @@ func (th acyclicFirstCechTrivialThm) Read(instance any) acyclicFirstCechTrivialR
 	return acyclicFirstCechTrivialReading{fact: Read(th.entry, instance)}
 }
 
-func (th acyclicFirstCechTrivialReading) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], F Typed[Fun[Type1, ModuleOps[Type0, Type3]]], res Typed[Fun2[Type2, Type3, Type3]], U *Member[Type1, on.Any], γ Typed[Set[Prod[Set[Type2], Fun[Prod[Nat, Fun[Nat, Prod[Type2, Type2]]], Type3]]]]) proof.PremiseGroup {
+func (th acyclicFirstCechTrivialReading) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type3]]], res ext.Typed[ext.Fun2[Type2, Type3, Type3]], U *proof.Member[Type1, on.Any], γ ext.Typed[ext.Set[ext.Prod[ext.Set[Type2], ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type2, Type2]]], Type3]]]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(R, F, res, U, γ), U)
 }
 
@@ -347,7 +348,7 @@ func (th cartanCechRowStepThm) Inst(bindB, bindA, bindM, bindD, bindE, bindH Typ
 	return Inst(th.entry, bindB, bindA, bindM, bindD, bindE, bindH)
 }
 
-func (th cartanCechRowStepThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], F Typed[Fun[Type1, ModuleOps[Type0, Type3]]], res Typed[Fun2[Type2, Type3, Type3]], G Typed[Fun[Type1, ModuleOps[Type0, Type4]]], rest Typed[Fun2[Type2, Type4, Type4]], H Typed[Fun[Type1, ModuleOps[Type0, Type5]]], rH Typed[Fun2[Type2, Type5, Type5]], i Typed[Fun2[Type1, Type3, Type4]], p Typed[Fun2[Type1, Type4, Type5]]) Fact {
+func (th cartanCechRowStepThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type3]]], res ext.Typed[ext.Fun2[Type2, Type3, Type3]], G ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type4]]], rest ext.Typed[ext.Fun2[Type2, Type4, Type4]], H ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], rH ext.Typed[ext.Fun2[Type2, Type5, Type5]], i ext.Typed[ext.Fun2[Type1, Type3, Type4]], p ext.Typed[ext.Fun2[Type1, Type4, Type5]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindD[Type3](), TypeBinder.BindE[Type4](), TypeBinder.BindH[Type5]()).At(R, C, J, F, res, G, rest, H, rH, i, p)
 }
 
@@ -359,7 +360,7 @@ func (th cartanCechRowStepThm) Read(instance any) cartanCechRowStepReading {
 	return cartanCechRowStepReading{fact: Read(th.entry, instance)}
 }
 
-func (th cartanCechRowStepReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], F Typed[Fun[Type1, ModuleOps[Type0, Type3]]], res Typed[Fun2[Type2, Type3, Type3]], G Typed[Fun[Type1, ModuleOps[Type0, Type4]]], rest Typed[Fun2[Type2, Type4, Type4]], H Typed[Fun[Type1, ModuleOps[Type0, Type5]]], rH Typed[Fun2[Type2, Type5, Type5]], i Typed[Fun2[Type1, Type3, Type4]], p Typed[Fun2[Type1, Type4, Type5]]) Fact {
+func (th cartanCechRowStepReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type3]]], res ext.Typed[ext.Fun2[Type2, Type3, Type3]], G ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type4]]], rest ext.Typed[ext.Fun2[Type2, Type4, Type4]], H ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], rH ext.Typed[ext.Fun2[Type2, Type5, Type5]], i ext.Typed[ext.Fun2[Type1, Type3, Type4]], p ext.Typed[ext.Fun2[Type1, Type4, Type5]]) Fact {
 	return th.fact.At(R, F, res, G, rest, H, rH, i, p)
 }
 
@@ -375,7 +376,7 @@ func (th cartanKernelProjectionOntoThm) Inst(bindB, bindA, bindM, bindI, bindZ, 
 	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD)
 }
 
-func (th cartanKernelProjectionOntoThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], n Typed[Nat]) Fact {
+func (th cartanKernelProjectionOntoThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], n ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5]()).At(R, C, J, X, P, a, F, res, n)
 }
 
@@ -387,7 +388,7 @@ func (th cartanKernelProjectionOntoThm) Read(instance any) cartanKernelProjectio
 	return cartanKernelProjectionOntoReading{fact: Read(th.entry, instance)}
 }
 
-func (th cartanKernelProjectionOntoReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], n Typed[Nat]) Fact {
+func (th cartanKernelProjectionOntoReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], n ext.Typed[Nat]) Fact {
 	return th.fact.At(R, X, P, a, F, res, n)
 }
 
@@ -403,7 +404,7 @@ func (th cartanRowOntoThm) Inst(bindB, bindA, bindM, bindD, bindE, bindH TypeBin
 	return Inst(th.entry, bindB, bindA, bindM, bindD, bindE, bindH)
 }
 
-func (th cartanRowOntoThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], F Typed[Fun[Type1, ModuleOps[Type0, Type3]]], res Typed[Fun2[Type2, Type3, Type3]], G Typed[Fun[Type1, ModuleOps[Type0, Type4]]], rest Typed[Fun2[Type2, Type4, Type4]], H Typed[Fun[Type1, ModuleOps[Type0, Type5]]], rH Typed[Fun2[Type2, Type5, Type5]], i Typed[Fun2[Type1, Type3, Type4]], p Typed[Fun2[Type1, Type4, Type5]], U Typed[Type1]) Fact {
+func (th cartanRowOntoThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type3]]], res ext.Typed[ext.Fun2[Type2, Type3, Type3]], G ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type4]]], rest ext.Typed[ext.Fun2[Type2, Type4, Type4]], H ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], rH ext.Typed[ext.Fun2[Type2, Type5, Type5]], i ext.Typed[ext.Fun2[Type1, Type3, Type4]], p ext.Typed[ext.Fun2[Type1, Type4, Type5]], U ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindD[Type3](), TypeBinder.BindE[Type4](), TypeBinder.BindH[Type5]()).At(R, C, J, F, res, G, rest, H, rH, i, p, U)
 }
 
@@ -415,7 +416,7 @@ func (th cartanRowOntoThm) Read(instance any) cartanRowOntoReading {
 	return cartanRowOntoReading{fact: Read(th.entry, instance)}
 }
 
-func (th cartanRowOntoReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], F Typed[Fun[Type1, ModuleOps[Type0, Type3]]], res Typed[Fun2[Type2, Type3, Type3]], G Typed[Fun[Type1, ModuleOps[Type0, Type4]]], rest Typed[Fun2[Type2, Type4, Type4]], H Typed[Fun[Type1, ModuleOps[Type0, Type5]]], rH Typed[Fun2[Type2, Type5, Type5]], i Typed[Fun2[Type1, Type3, Type4]], p Typed[Fun2[Type1, Type4, Type5]], U *Member[Type1, on.Any]) proof.PremiseGroup {
+func (th cartanRowOntoReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type3]]], res ext.Typed[ext.Fun2[Type2, Type3, Type3]], G ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type4]]], rest ext.Typed[ext.Fun2[Type2, Type4, Type4]], H ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], rH ext.Typed[ext.Fun2[Type2, Type5, Type5]], i ext.Typed[ext.Fun2[Type1, Type3, Type4]], p ext.Typed[ext.Fun2[Type1, Type4, Type5]], U *proof.Member[Type1, on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(R, F, res, G, rest, H, rH, i, p, U), U)
 }
 
@@ -431,7 +432,7 @@ func (th cechComparisonFromConnectingThm) Inst(bindB, bindA, bindM, bindI, bindZ
 	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD)
 }
 
-func (th cechComparisonFromConnectingThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U Typed[Type1]) Fact {
+func (th cechComparisonFromConnectingThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], U ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5]()).At(R, C, J, X, P, a, F, res, U)
 }
 
@@ -443,7 +444,7 @@ func (th cechComparisonFromConnectingThm) Read(instance any) cechComparisonFromC
 	return cechComparisonFromConnectingReading{fact: Read(th.entry, instance)}
 }
 
-func (th cechComparisonFromConnectingReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U *Member[Type1, on.Any]) proof.PremiseGroup {
+func (th cechComparisonFromConnectingReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], U *proof.Member[Type1, on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(R, X, P, a, F, res, U), U)
 }
 
@@ -459,7 +460,7 @@ func (th cechComparisonUnionThm) Inst(bindB, bindA, bindM, bindI, bindZ, bindD T
 	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD)
 }
 
-func (th cechComparisonUnionThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U Typed[Type1], κ Typed[Set[Fun2[Nat, Fun[Prod[Nat, Fun[Nat, Prod[Type3, Type4]]], Prod[Type1, Prod[Type4, Type5]]], Bool]]], η Typed[Set[Prod[Set[Type2], Fun[Prod[Nat, Fun[Nat, Prod[Type2, Type2]]], Type5]]]]) Fact {
+func (th cechComparisonUnionThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], U ext.Typed[Type1], κ ext.Typed[ext.Set[ext.Fun2[Nat, ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type3, Type4]]], ext.Prod[Type1, ext.Prod[Type4, Type5]]], Bool]]], η ext.Typed[ext.Set[ext.Prod[ext.Set[Type2], ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type2, Type2]]], Type5]]]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5]()).At(R, C, J, X, P, a, F, res, U, κ, η)
 }
 
@@ -475,7 +476,7 @@ func (th cechSignedLiftThm) Inst(bindB, bindA, bindM, bindE, bindH TypeBinding) 
 	return Inst(th.entry, bindB, bindA, bindM, bindE, bindH)
 }
 
-func (th cechSignedLiftThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], G Typed[Fun[Type1, ModuleOps[Type0, Type3]]], r Typed[Fun2[Type2, Type3, Type3]], L Typed[Fun[Type1, ModuleOps[Type0, Type4]]], v Typed[Fun2[Type2, Type4, Type4]], p Typed[Fun2[Type1, Type3, Type4]], U Typed[Type1], S Typed[Set[Type2]], s Typed[Type4], b, e Typed[Fun[Prod[Nat, Fun[Nat, Prod[Type2, Type2]]], Type3]]) Fact {
+func (th cechSignedLiftThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], G ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type3]]], r ext.Typed[ext.Fun2[Type2, Type3, Type3]], L ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type4]]], v ext.Typed[ext.Fun2[Type2, Type4, Type4]], p ext.Typed[ext.Fun2[Type1, Type3, Type4]], U ext.Typed[Type1], S ext.Typed[ext.Set[Type2]], s ext.Typed[Type4], b, e ext.Typed[ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type2, Type2]]], Type3]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindE[Type3](), TypeBinder.BindH[Type4]()).At(R, C, J, G, r, L, v, p, U, S, s, b, e)
 }
 
@@ -487,7 +488,7 @@ func (th cechSignedLiftThm) Read(instance any) cechSignedLiftReading {
 	return cechSignedLiftReading{fact: Read(th.entry, instance)}
 }
 
-func (th cechSignedLiftReading) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R Typed[RingOps[Type0]], G Typed[Fun[Type1, ModuleOps[Type0, Type3]]], r Typed[Fun2[Type2, Type3, Type3]], L Typed[Fun[Type1, ModuleOps[Type0, Type4]]], v Typed[Fun2[Type2, Type4, Type4]], p Typed[Fun2[Type1, Type3, Type4]], U *Member[Type1, on.Any], S Typed[Set[Type2]], s Typed[Type4], b, e Typed[Fun[Prod[Nat, Fun[Nat, Prod[Type2, Type2]]], Type3]]) proof.PremiseGroup {
+func (th cechSignedLiftReading) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R ext.Typed[RingOps[Type0]], G ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type3]]], r ext.Typed[ext.Fun2[Type2, Type3, Type3]], L ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type4]]], v ext.Typed[ext.Fun2[Type2, Type4, Type4]], p ext.Typed[ext.Fun2[Type1, Type3, Type4]], U *proof.Member[Type1, on.Any], S ext.Typed[ext.Set[Type2]], s ext.Typed[Type4], b, e ext.Typed[ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type2, Type2]]], Type3]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(R, G, r, L, v, p, U, S, s, b, e), U)
 }
 
@@ -503,7 +504,7 @@ func (th cechSignedLiftCoordinatesThm) Inst(bindB, bindA, bindM, bindD, bindE, b
 	return Inst(th.entry, bindB, bindA, bindM, bindD, bindE, bindH)
 }
 
-func (th cechSignedLiftCoordinatesThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], F Typed[Fun[Type1, ModuleOps[Type0, Type3]]], res Typed[Fun2[Type2, Type3, Type3]], G Typed[Fun[Type1, ModuleOps[Type0, Type4]]], r Typed[Fun2[Type2, Type4, Type4]], L Typed[Fun[Type1, ModuleOps[Type0, Type5]]], v Typed[Fun2[Type2, Type5, Type5]], i Typed[Fun2[Type1, Type3, Type4]], p Typed[Fun2[Type1, Type4, Type5]], U Typed[Type1], S Typed[Set[Type2]], s Typed[Type5], b Typed[Fun[Prod[Nat, Fun[Nat, Prod[Type2, Type2]]], Type4]], c Typed[Fun[Prod[Nat, Fun[Nat, Prod[Type2, Type2]]], Type3]]) Fact {
+func (th cechSignedLiftCoordinatesThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type3]]], res ext.Typed[ext.Fun2[Type2, Type3, Type3]], G ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type4]]], r ext.Typed[ext.Fun2[Type2, Type4, Type4]], L ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], v ext.Typed[ext.Fun2[Type2, Type5, Type5]], i ext.Typed[ext.Fun2[Type1, Type3, Type4]], p ext.Typed[ext.Fun2[Type1, Type4, Type5]], U ext.Typed[Type1], S ext.Typed[ext.Set[Type2]], s ext.Typed[Type5], b ext.Typed[ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type2, Type2]]], Type4]], c ext.Typed[ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type2, Type2]]], Type3]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindD[Type3](), TypeBinder.BindE[Type4](), TypeBinder.BindH[Type5]()).At(R, C, J, F, res, G, r, L, v, i, p, U, S, s, b, c)
 }
 
@@ -515,7 +516,7 @@ func (th cechSignedLiftCoordinatesThm) Read(instance any) cechSignedLiftCoordina
 	return cechSignedLiftCoordinatesReading{fact: Read(th.entry, instance)}
 }
 
-func (th cechSignedLiftCoordinatesReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], F Typed[Fun[Type1, ModuleOps[Type0, Type3]]], res Typed[Fun2[Type2, Type3, Type3]], G Typed[Fun[Type1, ModuleOps[Type0, Type4]]], r Typed[Fun2[Type2, Type4, Type4]], L Typed[Fun[Type1, ModuleOps[Type0, Type5]]], v Typed[Fun2[Type2, Type5, Type5]], i Typed[Fun2[Type1, Type3, Type4]], p Typed[Fun2[Type1, Type4, Type5]], U *Member[Type1, on.Any], S Typed[Set[Type2]], s Typed[Type5], b Typed[Fun[Prod[Nat, Fun[Nat, Prod[Type2, Type2]]], Type4]], c Typed[Fun[Prod[Nat, Fun[Nat, Prod[Type2, Type2]]], Type3]]) proof.PremiseGroup {
+func (th cechSignedLiftCoordinatesReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type3]]], res ext.Typed[ext.Fun2[Type2, Type3, Type3]], G ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type4]]], r ext.Typed[ext.Fun2[Type2, Type4, Type4]], L ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], v ext.Typed[ext.Fun2[Type2, Type5, Type5]], i ext.Typed[ext.Fun2[Type1, Type3, Type4]], p ext.Typed[ext.Fun2[Type1, Type4, Type5]], U *proof.Member[Type1, on.Any], S ext.Typed[ext.Set[Type2]], s ext.Typed[Type5], b ext.Typed[ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type2, Type2]]], Type4]], c ext.Typed[ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type2, Type2]]], Type3]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(R, F, res, G, r, L, v, i, p, U, S, s, b, c), U)
 }
 
@@ -531,7 +532,7 @@ func (th firstCechAugmentationDataThm) Inst(bindB, bindA, bindM, bindI, bindZ, b
 	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD)
 }
 
-func (th firstCechAugmentationDataThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]]) Fact {
+func (th firstCechAugmentationDataThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5]()).At(R, C, J, X, P, a, F, res)
 }
 
@@ -543,7 +544,7 @@ func (th firstCechAugmentationDataThm) Read(instance any) firstCechAugmentationD
 	return firstCechAugmentationDataReading{fact: Read(th.entry, instance)}
 }
 
-func (th firstCechAugmentationDataReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]]) Fact {
+func (th firstCechAugmentationDataReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]]) Fact {
 	return th.fact.At(R, X, P, a, F, res)
 }
 
@@ -559,7 +560,7 @@ func (th firstCechAugmentationMorphismThm) Inst(bindB, bindA, bindM, bindI, bind
 	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD, bindE)
 }
 
-func (th firstCechAugmentationMorphismThm) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], G Typed[Fun[Type1, ModuleOps[Type0, Type6]]], res_ Typed[Fun2[Type2, Type6, Type6]], φ Typed[Fun2[Type1, Type5, Type6]], J Typed[Fun2[Type1, Set[Type2], Bool]]) Fact {
+func (th firstCechAugmentationMorphismThm) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], G ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type6]]], res_ ext.Typed[ext.Fun2[Type2, Type6, Type6]], φ ext.Typed[ext.Fun2[Type1, Type5, Type6]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5](), TypeBinder.BindE[Type6]()).At(R, C, X, P, a, F, res, G, res_, φ, J)
 }
 
@@ -571,7 +572,7 @@ func (th firstCechAugmentationMorphismThm) Read(instance any) firstCechAugmentat
 	return firstCechAugmentationMorphismReading{fact: Read(th.entry, instance)}
 }
 
-func (th firstCechAugmentationMorphismReading) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], G Typed[Fun[Type1, ModuleOps[Type0, Type6]]], res_ Typed[Fun2[Type2, Type6, Type6]], φ Typed[Fun2[Type1, Type5, Type6]]) Fact {
+func (th firstCechAugmentationMorphismReading) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6 TypePhantom](R ext.Typed[RingOps[Type0]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], G ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type6]]], res_ ext.Typed[ext.Fun2[Type2, Type6, Type6]], φ ext.Typed[ext.Fun2[Type1, Type5, Type6]]) Fact {
 	return th.fact.At(R, X, P, a, F, res, G, res_, φ)
 }
 
@@ -587,7 +588,7 @@ func (th firstCechComparisonConnectingThm) Inst(bindB, bindA, bindM, bindI, bind
 	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD, bindE, bindH)
 }
 
-func (th firstCechComparisonConnectingThm) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6, Type7 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F_ Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res_ Typed[Fun2[Type2, Type5, Type5]], F Typed[Fun[Type1, ModuleOps[Type0, Type6]]], res Typed[Fun2[Type2, Type6, Type6]], F__ Typed[Fun[Type1, ModuleOps[Type0, Type7]]], res__ Typed[Fun2[Type2, Type7, Type7]], i Typed[Fun2[Type1, Type5, Type6]], p Typed[Fun2[Type1, Type6, Type7]], U Typed[Type1], x Typed[Type7]) Fact {
+func (th firstCechComparisonConnectingThm) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6, Type7 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F_ ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res_ ext.Typed[ext.Fun2[Type2, Type5, Type5]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type6]]], res ext.Typed[ext.Fun2[Type2, Type6, Type6]], F__ ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type7]]], res__ ext.Typed[ext.Fun2[Type2, Type7, Type7]], i ext.Typed[ext.Fun2[Type1, Type5, Type6]], p ext.Typed[ext.Fun2[Type1, Type6, Type7]], U ext.Typed[Type1], x ext.Typed[Type7]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5](), TypeBinder.BindE[Type6](), TypeBinder.BindH[Type7]()).At(R, C, J, X, P, a, F_, res_, F, res, F__, res__, i, p, U, x)
 }
 
@@ -599,7 +600,7 @@ func (th firstCechComparisonConnectingThm) Read(instance any) firstCechCompariso
 	return firstCechComparisonConnectingReading{fact: Read(th.entry, instance)}
 }
 
-func (th firstCechComparisonConnectingReading) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6, Type7 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F_ Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res_ Typed[Fun2[Type2, Type5, Type5]], F Typed[Fun[Type1, ModuleOps[Type0, Type6]]], res Typed[Fun2[Type2, Type6, Type6]], F__ Typed[Fun[Type1, ModuleOps[Type0, Type7]]], res__ Typed[Fun2[Type2, Type7, Type7]], i Typed[Fun2[Type1, Type5, Type6]], p Typed[Fun2[Type1, Type6, Type7]], U *Member[Type1, on.Any], x Typed[Type7]) proof.PremiseGroup {
+func (th firstCechComparisonConnectingReading) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6, Type7 TypePhantom](R ext.Typed[RingOps[Type0]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F_ ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res_ ext.Typed[ext.Fun2[Type2, Type5, Type5]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type6]]], res ext.Typed[ext.Fun2[Type2, Type6, Type6]], F__ ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type7]]], res__ ext.Typed[ext.Fun2[Type2, Type7, Type7]], i ext.Typed[ext.Fun2[Type1, Type5, Type6]], p ext.Typed[ext.Fun2[Type1, Type6, Type7]], U *proof.Member[Type1, on.Any], x ext.Typed[Type7]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(R, X, P, a, F_, res_, F, res, F__, res__, i, p, U, x), U)
 }
 
@@ -615,7 +616,7 @@ func (th firstCechComparisonNaturalityThm) Inst(bindB, bindA, bindM, bindI, bind
 	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD, bindE)
 }
 
-func (th firstCechComparisonNaturalityThm) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], G Typed[Fun[Type1, ModuleOps[Type0, Type6]]], res_ Typed[Fun2[Type2, Type6, Type6]], φ Typed[Fun2[Type1, Type5, Type6]], J Typed[Fun2[Type1, Set[Type2], Bool]], U Typed[Type1], κ Typed[Set[Fun2[Nat, Fun[Prod[Nat, Fun[Nat, Prod[Type3, Type4]]], Prod[Type1, Prod[Type4, Type5]]], Bool]]]) Fact {
+func (th firstCechComparisonNaturalityThm) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], G ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type6]]], res_ ext.Typed[ext.Fun2[Type2, Type6, Type6]], φ ext.Typed[ext.Fun2[Type1, Type5, Type6]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], U ext.Typed[Type1], κ ext.Typed[ext.Set[ext.Fun2[Nat, ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type3, Type4]]], ext.Prod[Type1, ext.Prod[Type4, Type5]]], Bool]]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5](), TypeBinder.BindE[Type6]()).At(R, C, X, P, a, F, res, G, res_, φ, J, U, κ)
 }
 
@@ -627,7 +628,7 @@ func (th firstCechComparisonNaturalityThm) Read(instance any) firstCechCompariso
 	return firstCechComparisonNaturalityReading{fact: Read(th.entry, instance)}
 }
 
-func (th firstCechComparisonNaturalityReading) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], G Typed[Fun[Type1, ModuleOps[Type0, Type6]]], res_ Typed[Fun2[Type2, Type6, Type6]], φ Typed[Fun2[Type1, Type5, Type6]], U *Member[Type1, on.Any], κ Typed[Set[Fun2[Nat, Fun[Prod[Nat, Fun[Nat, Prod[Type3, Type4]]], Prod[Type1, Prod[Type4, Type5]]], Bool]]]) proof.PremiseGroup {
+func (th firstCechComparisonNaturalityReading) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6 TypePhantom](R ext.Typed[RingOps[Type0]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], G ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type6]]], res_ ext.Typed[ext.Fun2[Type2, Type6, Type6]], φ ext.Typed[ext.Fun2[Type1, Type5, Type6]], U *proof.Member[Type1, on.Any], κ ext.Typed[ext.Set[ext.Fun2[Nat, ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type3, Type4]]], ext.Prod[Type1, ext.Prod[Type4, Type5]]], Bool]]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(R, X, P, a, F, res, G, res_, φ, U, κ), U)
 }
 
@@ -643,7 +644,7 @@ func (th godementCechComparisonWitnessThm) Inst(bindB, bindA, bindM, bindI, bind
 	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD)
 }
 
-func (th godementCechComparisonWitnessThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U Typed[Type1], β Typed[Fun2[Nat, Fun[Prod[Nat, Fun[Nat, Prod[Type3, Type4]]], Prod[Type1, Prod[Type4, Type5]]], Bool]]) Fact {
+func (th godementCechComparisonWitnessThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], U ext.Typed[Type1], β ext.Typed[ext.Fun2[Nat, ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type3, Type4]]], ext.Prod[Type1, ext.Prod[Type4, Type5]]], Bool]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5]()).At(R, C, J, X, P, a, F, res, U, β)
 }
 
@@ -655,7 +656,7 @@ func (th godementCechComparisonWitnessThm) Read(instance any) godementCechCompar
 	return godementCechComparisonWitnessReading{fact: Read(th.entry, instance)}
 }
 
-func (th godementCechComparisonWitnessReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U *Member[Type1, on.Any], β Typed[Fun2[Nat, Fun[Prod[Nat, Fun[Nat, Prod[Type3, Type4]]], Prod[Type1, Prod[Type4, Type5]]], Bool]]) proof.PremiseGroup {
+func (th godementCechComparisonWitnessReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], U *proof.Member[Type1, on.Any], β ext.Typed[ext.Fun2[Nat, ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type3, Type4]]], ext.Prod[Type1, ext.Prod[Type4, Type5]]], Bool]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(R, X, P, a, F, res, U, β), U)
 }
 
@@ -671,7 +672,7 @@ func (th godementCechLiftsDifferThm) Inst(bindB, bindA, bindM, bindI, bindZ, bin
 	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD, bindE, bindH)
 }
 
-func (th godementCechLiftsDifferThm) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6, Type7 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F_ Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res_ Typed[Fun2[Type2, Type5, Type5]], F Typed[Fun[Type1, ModuleOps[Type0, Type6]]], res Typed[Fun2[Type2, Type6, Type6]], F__ Typed[Fun[Type1, ModuleOps[Type0, Type7]]], res__ Typed[Fun2[Type2, Type7, Type7]], i Typed[Fun2[Type1, Type5, Type6]], p Typed[Fun2[Type1, Type6, Type7]], U Typed[Type1], x Typed[Type7], S Typed[Set[Type2]], u Typed[Set[Fun[Prod[Nat, Fun[Nat, Prod[Type3, Type4]]], Prod[Type1, Prod[Type4, Type6]]]]], b Typed[Fun[Prod[Nat, Fun[Nat, Prod[Type2, Type2]]], Type6]]) Fact {
+func (th godementCechLiftsDifferThm) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6, Type7 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F_ ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res_ ext.Typed[ext.Fun2[Type2, Type5, Type5]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type6]]], res ext.Typed[ext.Fun2[Type2, Type6, Type6]], F__ ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type7]]], res__ ext.Typed[ext.Fun2[Type2, Type7, Type7]], i ext.Typed[ext.Fun2[Type1, Type5, Type6]], p ext.Typed[ext.Fun2[Type1, Type6, Type7]], U ext.Typed[Type1], x ext.Typed[Type7], S ext.Typed[ext.Set[Type2]], u ext.Typed[ext.Set[ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type3, Type4]]], ext.Prod[Type1, ext.Prod[Type4, Type6]]]]], b ext.Typed[ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type2, Type2]]], Type6]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5](), TypeBinder.BindE[Type6](), TypeBinder.BindH[Type7]()).At(R, C, J, X, P, a, F_, res_, F, res, F__, res__, i, p, U, x, S, u, b)
 }
 
@@ -683,7 +684,7 @@ func (th godementCechLiftsDifferThm) Read(instance any) godementCechLiftsDifferR
 	return godementCechLiftsDifferReading{fact: Read(th.entry, instance)}
 }
 
-func (th godementCechLiftsDifferReading) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6, Type7 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F_ Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res_ Typed[Fun2[Type2, Type5, Type5]], F Typed[Fun[Type1, ModuleOps[Type0, Type6]]], res Typed[Fun2[Type2, Type6, Type6]], F__ Typed[Fun[Type1, ModuleOps[Type0, Type7]]], res__ Typed[Fun2[Type2, Type7, Type7]], i Typed[Fun2[Type1, Type5, Type6]], p Typed[Fun2[Type1, Type6, Type7]], U *Member[Type1, on.Any], x Typed[Type7], S Typed[Set[Type2]], u Typed[Set[Fun[Prod[Nat, Fun[Nat, Prod[Type3, Type4]]], Prod[Type1, Prod[Type4, Type6]]]]], b Typed[Fun[Prod[Nat, Fun[Nat, Prod[Type2, Type2]]], Type6]]) proof.PremiseGroup {
+func (th godementCechLiftsDifferReading) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6, Type7 TypePhantom](R ext.Typed[RingOps[Type0]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F_ ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res_ ext.Typed[ext.Fun2[Type2, Type5, Type5]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type6]]], res ext.Typed[ext.Fun2[Type2, Type6, Type6]], F__ ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type7]]], res__ ext.Typed[ext.Fun2[Type2, Type7, Type7]], i ext.Typed[ext.Fun2[Type1, Type5, Type6]], p ext.Typed[ext.Fun2[Type1, Type6, Type7]], U *proof.Member[Type1, on.Any], x ext.Typed[Type7], S ext.Typed[ext.Set[Type2]], u ext.Typed[ext.Set[ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type3, Type4]]], ext.Prod[Type1, ext.Prod[Type4, Type6]]]]], b ext.Typed[ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type2, Type2]]], Type6]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(R, X, P, a, F_, res_, F, res, F__, res__, i, p, U, x, S, u, b), U)
 }
 
@@ -699,7 +700,7 @@ func (th godementCechLiftsPrimitiveThm) Inst(bindB, bindA, bindM, bindI, bindZ, 
 	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD, bindE, bindH)
 }
 
-func (th godementCechLiftsPrimitiveThm) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6, Type7 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F_ Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res_ Typed[Fun2[Type2, Type5, Type5]], F Typed[Fun[Type1, ModuleOps[Type0, Type6]]], res Typed[Fun2[Type2, Type6, Type6]], F__ Typed[Fun[Type1, ModuleOps[Type0, Type7]]], res__ Typed[Fun2[Type2, Type7, Type7]], i Typed[Fun2[Type1, Type5, Type6]], p Typed[Fun2[Type1, Type6, Type7]], U Typed[Type1], x Typed[Type7], S Typed[Set[Type2]], u Typed[Set[Fun[Prod[Nat, Fun[Nat, Prod[Type3, Type4]]], Prod[Type1, Prod[Type4, Type6]]]]], s Typed[Set[Fun[Prod[Nat, Fun[Nat, Prod[Type3, Type4]]], Prod[Type1, Prod[Type4, Type5]]]]], b Typed[Fun[Prod[Nat, Fun[Nat, Prod[Type2, Type2]]], Type6]], c Typed[Fun[Prod[Nat, Fun[Nat, Prod[Type2, Type2]]], Type5]]) Fact {
+func (th godementCechLiftsPrimitiveThm) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6, Type7 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F_ ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res_ ext.Typed[ext.Fun2[Type2, Type5, Type5]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type6]]], res ext.Typed[ext.Fun2[Type2, Type6, Type6]], F__ ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type7]]], res__ ext.Typed[ext.Fun2[Type2, Type7, Type7]], i ext.Typed[ext.Fun2[Type1, Type5, Type6]], p ext.Typed[ext.Fun2[Type1, Type6, Type7]], U ext.Typed[Type1], x ext.Typed[Type7], S ext.Typed[ext.Set[Type2]], u ext.Typed[ext.Set[ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type3, Type4]]], ext.Prod[Type1, ext.Prod[Type4, Type6]]]]], s ext.Typed[ext.Set[ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type3, Type4]]], ext.Prod[Type1, ext.Prod[Type4, Type5]]]]], b ext.Typed[ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type2, Type2]]], Type6]], c ext.Typed[ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type2, Type2]]], Type5]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5](), TypeBinder.BindE[Type6](), TypeBinder.BindH[Type7]()).At(R, C, J, X, P, a, F_, res_, F, res, F__, res__, i, p, U, x, S, u, s, b, c)
 }
 
@@ -711,7 +712,7 @@ func (th godementCechLiftsPrimitiveThm) Read(instance any) godementCechLiftsPrim
 	return godementCechLiftsPrimitiveReading{fact: Read(th.entry, instance)}
 }
 
-func (th godementCechLiftsPrimitiveReading) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6, Type7 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F_ Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res_ Typed[Fun2[Type2, Type5, Type5]], F Typed[Fun[Type1, ModuleOps[Type0, Type6]]], res Typed[Fun2[Type2, Type6, Type6]], F__ Typed[Fun[Type1, ModuleOps[Type0, Type7]]], res__ Typed[Fun2[Type2, Type7, Type7]], i Typed[Fun2[Type1, Type5, Type6]], p Typed[Fun2[Type1, Type6, Type7]], U *Member[Type1, on.Any], x Typed[Type7], S Typed[Set[Type2]], u Typed[Set[Fun[Prod[Nat, Fun[Nat, Prod[Type3, Type4]]], Prod[Type1, Prod[Type4, Type6]]]]], s Typed[Set[Fun[Prod[Nat, Fun[Nat, Prod[Type3, Type4]]], Prod[Type1, Prod[Type4, Type5]]]]], b Typed[Fun[Prod[Nat, Fun[Nat, Prod[Type2, Type2]]], Type6]], c Typed[Fun[Prod[Nat, Fun[Nat, Prod[Type2, Type2]]], Type5]]) proof.PremiseGroup {
+func (th godementCechLiftsPrimitiveReading) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6, Type7 TypePhantom](R ext.Typed[RingOps[Type0]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F_ ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res_ ext.Typed[ext.Fun2[Type2, Type5, Type5]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type6]]], res ext.Typed[ext.Fun2[Type2, Type6, Type6]], F__ ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type7]]], res__ ext.Typed[ext.Fun2[Type2, Type7, Type7]], i ext.Typed[ext.Fun2[Type1, Type5, Type6]], p ext.Typed[ext.Fun2[Type1, Type6, Type7]], U *proof.Member[Type1, on.Any], x ext.Typed[Type7], S ext.Typed[ext.Set[Type2]], u ext.Typed[ext.Set[ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type3, Type4]]], ext.Prod[Type1, ext.Prod[Type4, Type6]]]]], s ext.Typed[ext.Set[ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type3, Type4]]], ext.Prod[Type1, ext.Prod[Type4, Type5]]]]], b ext.Typed[ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type2, Type2]]], Type6]], c ext.Typed[ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type2, Type2]]], Type5]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(R, X, P, a, F_, res_, F, res, F__, res__, i, p, U, x, S, u, s, b, c), U)
 }
 
@@ -727,7 +728,7 @@ func (th godementChosenWitnessCoordinatesThm) Inst(bindB, bindA, bindM, bindI, b
 	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD)
 }
 
-func (th godementChosenWitnessCoordinatesThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], S Typed[Set[Type2]], β Typed[Fun2[Nat, Fun[Prod[Nat, Fun[Nat, Prod[Type3, Type4]]], Prod[Type1, Prod[Type4, Type5]]], Bool]], b Typed[Fun2[Prod[Nat, Fun[Nat, Prod[Type2, Type2]]], Fun[Prod[Nat, Fun[Nat, Prod[Type3, Type4]]], Prod[Type1, Prod[Type4, Type5]]], Bool]], c Typed[Fun[Prod[Nat, Fun[Nat, Prod[Type2, Type2]]], Type5]]) Fact {
+func (th godementChosenWitnessCoordinatesThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], S ext.Typed[ext.Set[Type2]], β ext.Typed[ext.Fun2[Nat, ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type3, Type4]]], ext.Prod[Type1, ext.Prod[Type4, Type5]]], Bool]], b ext.Typed[ext.Fun2[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type2, Type2]]], ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type3, Type4]]], ext.Prod[Type1, ext.Prod[Type4, Type5]]], Bool]], c ext.Typed[ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type2, Type2]]], Type5]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5]()).At(R, C, J, X, P, a, F, res, S, β, b, c)
 }
 
@@ -743,7 +744,7 @@ func (th godementChosenWitnessValueThm) Inst(bindB, bindA, bindM, bindI, bindZ, 
 	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD)
 }
 
-func (th godementChosenWitnessValueThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U Typed[Type1], κ Typed[Set[Fun2[Nat, Fun[Prod[Nat, Fun[Nat, Prod[Type3, Type4]]], Prod[Type1, Prod[Type4, Type5]]], Bool]]], S Typed[Set[Type2]], β Typed[Fun2[Nat, Fun[Prod[Nat, Fun[Nat, Prod[Type3, Type4]]], Prod[Type1, Prod[Type4, Type5]]], Bool]], b Typed[Fun2[Prod[Nat, Fun[Nat, Prod[Type2, Type2]]], Fun[Prod[Nat, Fun[Nat, Prod[Type3, Type4]]], Prod[Type1, Prod[Type4, Type5]]], Bool]], c Typed[Fun[Prod[Nat, Fun[Nat, Prod[Type2, Type2]]], Type5]]) Fact {
+func (th godementChosenWitnessValueThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], U ext.Typed[Type1], κ ext.Typed[ext.Set[ext.Fun2[Nat, ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type3, Type4]]], ext.Prod[Type1, ext.Prod[Type4, Type5]]], Bool]]], S ext.Typed[ext.Set[Type2]], β ext.Typed[ext.Fun2[Nat, ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type3, Type4]]], ext.Prod[Type1, ext.Prod[Type4, Type5]]], Bool]], b ext.Typed[ext.Fun2[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type2, Type2]]], ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type3, Type4]]], ext.Prod[Type1, ext.Prod[Type4, Type5]]], Bool]], c ext.Typed[ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type2, Type2]]], Type5]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5]()).At(R, C, J, X, P, a, F, res, U, κ, S, β, b, c)
 }
 
@@ -755,7 +756,7 @@ func (th godementChosenWitnessValueThm) Read(instance any) godementChosenWitness
 	return godementChosenWitnessValueReading{fact: Read(th.entry, instance)}
 }
 
-func (th godementChosenWitnessValueReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U *Member[Type1, on.Any], κ Typed[Set[Fun2[Nat, Fun[Prod[Nat, Fun[Nat, Prod[Type3, Type4]]], Prod[Type1, Prod[Type4, Type5]]], Bool]]], S Typed[Set[Type2]], β Typed[Fun2[Nat, Fun[Prod[Nat, Fun[Nat, Prod[Type3, Type4]]], Prod[Type1, Prod[Type4, Type5]]], Bool]], b Typed[Fun2[Prod[Nat, Fun[Nat, Prod[Type2, Type2]]], Fun[Prod[Nat, Fun[Nat, Prod[Type3, Type4]]], Prod[Type1, Prod[Type4, Type5]]], Bool]], c Typed[Fun[Prod[Nat, Fun[Nat, Prod[Type2, Type2]]], Type5]]) proof.PremiseGroup {
+func (th godementChosenWitnessValueReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], U *proof.Member[Type1, on.Any], κ ext.Typed[ext.Set[ext.Fun2[Nat, ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type3, Type4]]], ext.Prod[Type1, ext.Prod[Type4, Type5]]], Bool]]], S ext.Typed[ext.Set[Type2]], β ext.Typed[ext.Fun2[Nat, ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type3, Type4]]], ext.Prod[Type1, ext.Prod[Type4, Type5]]], Bool]], b ext.Typed[ext.Fun2[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type2, Type2]]], ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type3, Type4]]], ext.Prod[Type1, ext.Prod[Type4, Type5]]], Bool]], c ext.Typed[ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type2, Type2]]], Type5]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(R, X, P, a, F, res, U, κ, S, β, b, c), U)
 }
 
@@ -771,7 +772,7 @@ func (th godementConnectingDataThm) Inst(bindB, bindA, bindM, bindI, bindZ, bind
 	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD, bindE, bindH)
 }
 
-func (th godementConnectingDataThm) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6, Type7 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F_ Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res_ Typed[Fun2[Type2, Type5, Type5]], F Typed[Fun[Type1, ModuleOps[Type0, Type6]]], res Typed[Fun2[Type2, Type6, Type6]], F__ Typed[Fun[Type1, ModuleOps[Type0, Type7]]], res__ Typed[Fun2[Type2, Type7, Type7]], i Typed[Fun2[Type1, Type5, Type6]], p Typed[Fun2[Type1, Type6, Type7]], U Typed[Type1], x Typed[Type7]) Fact {
+func (th godementConnectingDataThm) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6, Type7 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F_ ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res_ ext.Typed[ext.Fun2[Type2, Type5, Type5]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type6]]], res ext.Typed[ext.Fun2[Type2, Type6, Type6]], F__ ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type7]]], res__ ext.Typed[ext.Fun2[Type2, Type7, Type7]], i ext.Typed[ext.Fun2[Type1, Type5, Type6]], p ext.Typed[ext.Fun2[Type1, Type6, Type7]], U ext.Typed[Type1], x ext.Typed[Type7]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5](), TypeBinder.BindE[Type6](), TypeBinder.BindH[Type7]()).At(R, C, J, X, P, a, F_, res_, F, res, F__, res__, i, p, U, x)
 }
 
@@ -783,7 +784,7 @@ func (th godementConnectingDataThm) Read(instance any) godementConnectingDataRea
 	return godementConnectingDataReading{fact: Read(th.entry, instance)}
 }
 
-func (th godementConnectingDataReading) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6, Type7 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F_ Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res_ Typed[Fun2[Type2, Type5, Type5]], F Typed[Fun[Type1, ModuleOps[Type0, Type6]]], res Typed[Fun2[Type2, Type6, Type6]], F__ Typed[Fun[Type1, ModuleOps[Type0, Type7]]], res__ Typed[Fun2[Type2, Type7, Type7]], i Typed[Fun2[Type1, Type5, Type6]], p Typed[Fun2[Type1, Type6, Type7]], U *Member[Type1, on.Any], x Typed[Type7]) proof.PremiseGroup {
+func (th godementConnectingDataReading) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6, Type7 TypePhantom](R ext.Typed[RingOps[Type0]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F_ ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res_ ext.Typed[ext.Fun2[Type2, Type5, Type5]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type6]]], res ext.Typed[ext.Fun2[Type2, Type6, Type6]], F__ ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type7]]], res__ ext.Typed[ext.Fun2[Type2, Type7, Type7]], i ext.Typed[ext.Fun2[Type1, Type5, Type6]], p ext.Typed[ext.Fun2[Type1, Type6, Type7]], U *proof.Member[Type1, on.Any], x ext.Typed[Type7]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(R, X, P, a, F_, res_, F, res, F__, res__, i, p, U, x), U)
 }
 
@@ -799,7 +800,7 @@ func (th godementConnectingQuotientThm) Inst(bindB, bindA, bindM, bindI, bindZ, 
 	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD, bindE)
 }
 
-func (th godementConnectingQuotientThm) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], n Typed[Nat], U Typed[Type1], T Typed[ModuleOps[Type0, Type6]], δ Typed[Fun[Set[Fun[Prod[Nat, Fun[Nat, Prod[Type3, Type4]]], Prod[Type1, Prod[Type4, Type5]]]], Type6]]) Fact {
+func (th godementConnectingQuotientThm) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], n ext.Typed[Nat], U ext.Typed[Type1], T ext.Typed[ModuleOps[Type0, Type6]], δ ext.Typed[ext.Fun[ext.Set[ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type3, Type4]]], ext.Prod[Type1, ext.Prod[Type4, Type5]]]], Type6]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5](), TypeBinder.BindE[Type6]()).At(R, C, X, P, a, F, res, n, U, T, δ)
 }
 
@@ -815,7 +816,7 @@ func (th godementCoverLocalValuesThm) Inst(bindB, bindA, bindM, bindI, bindZ, bi
 	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD)
 }
 
-func (th godementCoverLocalValuesThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U Typed[Type1], β Typed[Fun2[Nat, Fun[Prod[Nat, Fun[Nat, Prod[Type3, Type4]]], Prod[Type1, Prod[Type4, Type5]]], Bool]]) Fact {
+func (th godementCoverLocalValuesThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], U ext.Typed[Type1], β ext.Typed[ext.Fun2[Nat, ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type3, Type4]]], ext.Prod[Type1, ext.Prod[Type4, Type5]]], Bool]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5]()).At(R, C, J, X, P, a, F, res, U, β)
 }
 
@@ -827,7 +828,7 @@ func (th godementCoverLocalValuesThm) Read(instance any) godementCoverLocalValue
 	return godementCoverLocalValuesReading{fact: Read(th.entry, instance)}
 }
 
-func (th godementCoverLocalValuesReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U *Member[Type1, on.Any], β Typed[Fun2[Nat, Fun[Prod[Nat, Fun[Nat, Prod[Type3, Type4]]], Prod[Type1, Prod[Type4, Type5]]], Bool]]) proof.PremiseGroup {
+func (th godementCoverLocalValuesReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], U *proof.Member[Type1, on.Any], β ext.Typed[ext.Fun2[Nat, ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type3, Type4]]], ext.Prod[Type1, ext.Prod[Type4, Type5]]], Bool]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(R, X, P, a, F, res, U, β), U)
 }
 
@@ -843,7 +844,7 @@ func (th godementLocalCechPrimitiveThm) Inst(bindB, bindA, bindM, bindI, bindZ, 
 	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD)
 }
 
-func (th godementLocalCechPrimitiveThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U Typed[Type1], β Typed[Fun2[Nat, Fun[Prod[Nat, Fun[Nat, Prod[Type3, Type4]]], Prod[Type1, Prod[Type4, Type5]]], Bool]]) Fact {
+func (th godementLocalCechPrimitiveThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], U ext.Typed[Type1], β ext.Typed[ext.Fun2[Nat, ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type3, Type4]]], ext.Prod[Type1, ext.Prod[Type4, Type5]]], Bool]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5]()).At(R, C, J, X, P, a, F, res, U, β)
 }
 
@@ -855,7 +856,7 @@ func (th godementLocalCechPrimitiveThm) Read(instance any) godementLocalCechPrim
 	return godementLocalCechPrimitiveReading{fact: Read(th.entry, instance)}
 }
 
-func (th godementLocalCechPrimitiveReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U *Member[Type1, on.Any], β Typed[Fun2[Nat, Fun[Prod[Nat, Fun[Nat, Prod[Type3, Type4]]], Prod[Type1, Prod[Type4, Type5]]], Bool]]) proof.PremiseGroup {
+func (th godementLocalCechPrimitiveReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], U *proof.Member[Type1, on.Any], β ext.Typed[ext.Fun2[Nat, ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type3, Type4]]], ext.Prod[Type1, ext.Prod[Type4, Type5]]], Bool]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(R, X, P, a, F, res, U, β), U)
 }
 
@@ -871,7 +872,7 @@ func (th godementZeroCechAcyclicThm) Inst(bindB, bindA, bindM, bindI, bindZ, bin
 	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD)
 }
 
-func (th godementZeroCechAcyclicThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]]) Fact {
+func (th godementZeroCechAcyclicThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5]()).At(R, C, J, X, P, a, F, res)
 }
 
@@ -883,7 +884,7 @@ func (th godementZeroCechAcyclicThm) Read(instance any) godementZeroCechAcyclicR
 	return godementZeroCechAcyclicReading{fact: Read(th.entry, instance)}
 }
 
-func (th godementZeroCechAcyclicReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]]) Fact {
+func (th godementZeroCechAcyclicReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]]) Fact {
 	return th.fact.At(R, X, P, a, F, res)
 }
 
@@ -899,7 +900,7 @@ func (th lerayCechRowsThm) Inst(bindB, bindA, bindM, bindI, bindZ, bindD TypeBin
 	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD)
 }
 
-func (th lerayCechRowsThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U Typed[Type1], S Typed[Set[Type2]]) Fact {
+func (th lerayCechRowsThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], U ext.Typed[Type1], S ext.Typed[ext.Set[Type2]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5]()).At(R, C, J, X, P, a, F, res, U, S)
 }
 
@@ -911,7 +912,7 @@ func (th lerayCechRowsThm) Read(instance any) lerayCechRowsReading {
 	return lerayCechRowsReading{fact: Read(th.entry, instance)}
 }
 
-func (th lerayCechRowsReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U *Member[Type1, on.Any], S Typed[Set[Type2]]) proof.PremiseGroup {
+func (th lerayCechRowsReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], U *proof.Member[Type1, on.Any], S ext.Typed[ext.Set[Type2]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(R, X, P, a, F, res, U, S), U)
 }
 
@@ -927,7 +928,7 @@ func (th lerayCechTowerOnSectionsThm) Inst(bindB, bindA, bindM, bindI, bindZ, bi
 	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD)
 }
 
-func (th lerayCechTowerOnSectionsThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U Typed[Type1], S Typed[Set[Type2]], n Typed[Nat]) Fact {
+func (th lerayCechTowerOnSectionsThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], U ext.Typed[Type1], S ext.Typed[ext.Set[Type2]], n ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5]()).At(R, C, J, X, P, a, F, res, U, S, n)
 }
 
@@ -939,7 +940,7 @@ func (th lerayCechTowerOnSectionsThm) Read(instance any) lerayCechTowerOnSection
 	return lerayCechTowerOnSectionsReading{fact: Read(th.entry, instance)}
 }
 
-func (th lerayCechTowerOnSectionsReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U *Member[Type1, on.Any], S Typed[Set[Type2]], n Typed[Nat]) proof.PremiseGroup {
+func (th lerayCechTowerOnSectionsReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], U *proof.Member[Type1, on.Any], S ext.Typed[ext.Set[Type2]], n ext.Typed[Nat]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(R, X, P, a, F, res, U, S, n), U)
 }
 
@@ -955,7 +956,7 @@ func (th lerayCycleSectionPreimageThm) Inst(bindB, bindA, bindM, bindI, bindZ, b
 	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD)
 }
 
-func (th lerayCycleSectionPreimageThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U Typed[Type1], S Typed[Set[Type2]], n Typed[Nat], c Typed[Set[Fun[Prod[Nat, Fun[Nat, Prod[Type2, Type2]]], Type5]]]) Fact {
+func (th lerayCycleSectionPreimageThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], U ext.Typed[Type1], S ext.Typed[ext.Set[Type2]], n ext.Typed[Nat], c ext.Typed[ext.Set[ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type2, Type2]]], Type5]]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5]()).At(R, C, J, X, P, a, F, res, U, S, n, c)
 }
 
@@ -967,7 +968,7 @@ func (th lerayCycleSectionPreimageThm) Read(instance any) lerayCycleSectionPreim
 	return lerayCycleSectionPreimageReading{fact: Read(th.entry, instance)}
 }
 
-func (th lerayCycleSectionPreimageReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U *Member[Type1, on.Any], S Typed[Set[Type2]], n Typed[Nat], c Typed[Set[Fun[Prod[Nat, Fun[Nat, Prod[Type2, Type2]]], Type5]]]) proof.PremiseGroup {
+func (th lerayCycleSectionPreimageReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], U *proof.Member[Type1, on.Any], S ext.Typed[ext.Set[Type2]], n ext.Typed[Nat], c ext.Typed[ext.Set[ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type2, Type2]]], Type5]]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(R, X, P, a, F, res, U, S, n, c), U)
 }
 
@@ -983,7 +984,7 @@ func (th lerayGodementTowerOnSectionsThm) Inst(bindB, bindA, bindM, bindI, bindZ
 	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD)
 }
 
-func (th lerayGodementTowerOnSectionsThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U Typed[Type1], n Typed[Nat]) Fact {
+func (th lerayGodementTowerOnSectionsThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], U ext.Typed[Type1], n ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5]()).At(R, C, J, X, P, a, F, res, U, n)
 }
 
@@ -995,7 +996,7 @@ func (th lerayGodementTowerOnSectionsThm) Read(instance any) lerayGodementTowerO
 	return lerayGodementTowerOnSectionsReading{fact: Read(th.entry, instance)}
 }
 
-func (th lerayGodementTowerOnSectionsReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U *Member[Type1, on.Any], n Typed[Nat]) proof.PremiseGroup {
+func (th lerayGodementTowerOnSectionsReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], U *proof.Member[Type1, on.Any], n ext.Typed[Nat]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(R, X, P, a, F, res, U, n), U)
 }
 
@@ -1011,7 +1012,7 @@ func (th lerayOrdinarySectionPreimageThm) Inst(bindB, bindA, bindM, bindD TypeBi
 	return Inst(th.entry, bindB, bindA, bindM, bindD)
 }
 
-func (th lerayOrdinarySectionPreimageThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], F Typed[Fun[Type1, ModuleOps[Type0, Type3]]], res Typed[Fun2[Type2, Type3, Type3]], U Typed[Type1], S Typed[Set[Type2]], c Typed[Set[Fun[Prod[Nat, Fun[Nat, Prod[Type2, Type2]]], Type3]]]) Fact {
+func (th lerayOrdinarySectionPreimageThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type3]]], res ext.Typed[ext.Fun2[Type2, Type3, Type3]], U ext.Typed[Type1], S ext.Typed[ext.Set[Type2]], c ext.Typed[ext.Set[ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type2, Type2]]], Type3]]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindD[Type3]()).At(R, C, J, F, res, U, S, c)
 }
 
@@ -1023,7 +1024,7 @@ func (th lerayOrdinarySectionPreimageThm) Read(instance any) lerayOrdinarySectio
 	return lerayOrdinarySectionPreimageReading{fact: Read(th.entry, instance)}
 }
 
-func (th lerayOrdinarySectionPreimageReading) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], F Typed[Fun[Type1, ModuleOps[Type0, Type3]]], res Typed[Fun2[Type2, Type3, Type3]], U *Member[Type1, on.Any], S Typed[Set[Type2]], c Typed[Set[Fun[Prod[Nat, Fun[Nat, Prod[Type2, Type2]]], Type3]]]) proof.PremiseGroup {
+func (th lerayOrdinarySectionPreimageReading) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type3]]], res ext.Typed[ext.Fun2[Type2, Type3, Type3]], U *proof.Member[Type1, on.Any], S ext.Typed[ext.Set[Type2]], c ext.Typed[ext.Set[ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type2, Type2]]], Type3]]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(R, F, res, U, S, c), U)
 }
 
@@ -1039,7 +1040,7 @@ func (th leraySectionEvaluationThm) Inst(bindB, bindA, bindM, bindI, bindZ, bind
 	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD)
 }
 
-func (th leraySectionEvaluationThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U Typed[Type1], S Typed[Set[Type2]], s Typed[Type5]) Fact {
+func (th leraySectionEvaluationThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], U ext.Typed[Type1], S ext.Typed[ext.Set[Type2]], s ext.Typed[Type5]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5]()).At(R, C, J, X, P, a, F, res, U, S, s)
 }
 
@@ -1051,7 +1052,7 @@ func (th leraySectionEvaluationThm) Read(instance any) leraySectionEvaluationRea
 	return leraySectionEvaluationReading{fact: Read(th.entry, instance)}
 }
 
-func (th leraySectionEvaluationReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U *Member[Type1, on.Any], S Typed[Set[Type2]], s Typed[Type5]) proof.PremiseGroup {
+func (th leraySectionEvaluationReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], U *proof.Member[Type1, on.Any], S ext.Typed[ext.Set[Type2]], s ext.Typed[Type5]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(R, X, P, a, F, res, U, S, s), U)
 }
 
@@ -1067,7 +1068,7 @@ func (th lerayTowerEvaluationThm) Inst(bindB, bindA, bindM, bindI, bindZ, bindD 
 	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD)
 }
 
-func (th lerayTowerEvaluationThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U Typed[Type1], S Typed[Set[Type2]], n Typed[Nat], s Typed[Set[Fun[Prod[Nat, Fun[Nat, Prod[Type3, Type4]]], Prod[Type1, Prod[Type4, Type5]]]]]) Fact {
+func (th lerayTowerEvaluationThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], U ext.Typed[Type1], S ext.Typed[ext.Set[Type2]], n ext.Typed[Nat], s ext.Typed[ext.Set[ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type3, Type4]]], ext.Prod[Type1, ext.Prod[Type4, Type5]]]]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5]()).At(R, C, J, X, P, a, F, res, U, S, n, s)
 }
 
@@ -1079,6 +1080,6 @@ func (th lerayTowerEvaluationThm) Read(instance any) lerayTowerEvaluationReading
 	return lerayTowerEvaluationReading{fact: Read(th.entry, instance)}
 }
 
-func (th lerayTowerEvaluationReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U *Member[Type1, on.Any], S Typed[Set[Type2]], n Typed[Nat], s Typed[Set[Fun[Prod[Nat, Fun[Nat, Prod[Type3, Type4]]], Prod[Type1, Prod[Type4, Type5]]]]]) proof.PremiseGroup {
+func (th lerayTowerEvaluationReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], U *proof.Member[Type1, on.Any], S ext.Typed[ext.Set[Type2]], n ext.Typed[Nat], s ext.Typed[ext.Set[ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type3, Type4]]], ext.Prod[Type1, ext.Prod[Type4, Type5]]]]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(R, X, P, a, F, res, U, S, n, s), U)
 }

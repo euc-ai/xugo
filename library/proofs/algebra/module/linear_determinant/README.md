@@ -8,6 +8,7 @@ An injectively indexed finite basis gives the matrix of a linear map. Change of 
 |---|---|
 | `ModuleBasisMatrixDef` | `module_basis_matrix`: ring_ops(A) → module_ops(A, B) → num → (num → B) → (B → B) → num → num → A |
 | `ModuleDeterminantDef` | `module_determinant`: ring_ops(A) → module_ops(A, B) → (B → B) → A |
+| `ModuleBasisMatrixOver` | The matrix of an endomorphism in an indexed basis is a matrix over the scalar ring |
 | `LinearDeterminantFromBasis` | The determinant equals the determinant of its matrix in any indexed finite basis and belongs to the scalar field |
 | `LinearDeterminantCongruence` | Two endomorphisms of a finite-dimensional module over a field that agree on it have one determinant |
 | `LinearDeterminantCompose` | The determinant of a composite of two endomorphisms of a finite-dimensional module over a field is the product of their determinants, and the identity has determinant one |

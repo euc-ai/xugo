@@ -8,6 +8,7 @@ package multivariate_rational_function
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -38,7 +39,7 @@ func (th clearDenominatorsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th clearDenominatorsThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], n Typed[Nat], p Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
+func (th clearDenominatorsThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], n ext.Typed[Nat], p ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.Inst[Type0]().At(F, n, p)
 }
 
@@ -53,7 +54,7 @@ func (th clearDenominatorsThm) Read[S interface {
 	return clearDenominatorsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th clearDenominatorsReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], p Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
+func (th clearDenominatorsReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], p ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.fact.At(n, p)
 }
 
@@ -69,7 +70,7 @@ func (th genericPointEvaluationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th genericPointEvaluationThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], n Typed[Nat], p Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
+func (th genericPointEvaluationThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], n ext.Typed[Nat], p ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.Inst[Type0]().At(F, n, p)
 }
 
@@ -84,7 +85,7 @@ func (th genericPointEvaluationThm) Read[S interface {
 	return genericPointEvaluationReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th genericPointEvaluationReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], p Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
+func (th genericPointEvaluationReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], p ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.fact.At(n, p)
 }
 
@@ -100,7 +101,7 @@ func (th nonzeroPolynomialValueThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th nonzeroPolynomialValueThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], n Typed[Nat], p Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
+func (th nonzeroPolynomialValueThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], n ext.Typed[Nat], p ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.Inst[Type0]().At(F, lt, n, p)
 }
 
@@ -115,7 +116,7 @@ func (th nonzeroPolynomialValueThm) Read[S interface {
 	return nonzeroPolynomialValueReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th nonzeroPolynomialValueReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], p Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
+func (th nonzeroPolynomialValueReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], p ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.fact.At(n, p)
 }
 
@@ -135,7 +136,7 @@ func (th polynomialFractionDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th polynomialFractionDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], n Typed[Nat], p Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
+func (th polynomialFractionDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], n ext.Typed[Nat], p ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.Inst[Type0]().At(F, n, p)
 }
 
@@ -151,7 +152,7 @@ func (th rationalFieldThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th rationalFieldThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], n Typed[Nat]) Fact {
+func (th rationalFieldThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(F, n)
 }
 
@@ -166,7 +167,7 @@ func (th rationalFieldThm) Read[S interface {
 	return rationalFieldReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th rationalFieldReading[Car0]) At(n Typed[Nat]) Fact {
+func (th rationalFieldReading[Car0]) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -182,7 +183,7 @@ func (th rationalFormallyRealThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th rationalFormallyRealThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], n Typed[Nat]) Fact {
+func (th rationalFormallyRealThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(F, lt, n)
 }
 
@@ -197,7 +198,7 @@ func (th rationalFormallyRealThm) Read[S interface {
 	return rationalFormallyRealReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th rationalFormallyRealReading[Car0]) At(n Typed[Nat]) Fact {
+func (th rationalFormallyRealReading[Car0]) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -217,7 +218,7 @@ func (th rationalFunctionFieldDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th rationalFunctionFieldDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], n Typed[Nat]) Fact {
+func (th rationalFunctionFieldDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(F, n)
 }
 
@@ -237,7 +238,7 @@ func (th rationalSOSDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th rationalSOSDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], n Typed[Nat], f Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
+func (th rationalSOSDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], n ext.Typed[Nat], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.Inst[Type0]().At(F, n, f)
 }
 
@@ -257,7 +258,7 @@ func (th genericPointDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th genericPointDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], n, j Typed[Nat]) Fact {
+func (th genericPointDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], n, j ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(F, n, j)
 }
 
@@ -277,6 +278,6 @@ func (th rationalConstantDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th rationalConstantDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], n Typed[Nat], a Typed[Type0]) Fact {
+func (th rationalConstantDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], n ext.Typed[Nat], a ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(F, n, a)
 }

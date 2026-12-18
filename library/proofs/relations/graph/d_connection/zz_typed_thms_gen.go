@@ -8,6 +8,7 @@ package d_connection
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/datatypes/list"
@@ -38,7 +39,7 @@ func (th dConnectionIffThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th dConnectionIffThm) At[Type0 TypePhantom](V Typed[Set[Type0]], E Typed[Fun2[Type0, Type0, Bool]], X, Y, Z Typed[Set[Type0]]) Fact {
+func (th dConnectionIffThm) At[Type0 TypePhantom](V ext.Typed[ext.Set[Type0]], E ext.Typed[ext.Fun2[Type0, Type0, Bool]], X, Y, Z ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(V, E, X, Y, Z)
 }
 
@@ -53,7 +54,7 @@ func (th dConnectionIffThm) Read[S interface {
 	return dConnectionIffReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th dConnectionIffReading[Car0]) At[Type0 TypePhantom](X, Y, Z Typed[Set[Type0]]) Fact {
+func (th dConnectionIffReading[Car0]) At[Type0 TypePhantom](X, Y, Z ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(X, Y, Z)
 }
 
@@ -73,6 +74,6 @@ func (th openPathDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th openPathDefThm) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], Z Typed[Set[Type0]], p Typed[List[Type0]]) Fact {
+func (th openPathDefThm) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], Z ext.Typed[ext.Set[Type0]], p ext.Typed[List[Type0]]) Fact {
 	return th.Inst[Type0]().At(E, Z, p)
 }

@@ -7,6 +7,7 @@
 package circle
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
@@ -21,7 +22,7 @@ func (th borsukUlamPlaneThm) DepName() string { return th.entry.Name }
 
 func (th borsukUlamPlaneThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th borsukUlamPlaneThm) At(f Typed[Fun2[Fun[Nat, Real], Nat, Real]]) Fact {
+func (th borsukUlamPlaneThm) At(f ext.Typed[ext.Fun2[ext.Fun[Nat, Real], Nat, Real]]) Fact {
 	return At(th.entry, f)
 }
 
@@ -41,7 +42,7 @@ func (th circleFundamentalGroupThm) DepName() string { return th.entry.Name }
 
 func (th circleFundamentalGroupThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th circleFundamentalGroupThm) At(s Typed[Real]) Fact {
+func (th circleFundamentalGroupThm) At(s ext.Typed[Real]) Fact {
 	return At(th.entry, s)
 }
 
@@ -53,7 +54,7 @@ func (th circleLoopStandardThm) DepName() string { return th.entry.Name }
 
 func (th circleLoopStandardThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th circleLoopStandardThm) At(s Typed[Real], g Typed[Fun2[Real, Nat, Real]]) Fact {
+func (th circleLoopStandardThm) At(s ext.Typed[Real], g ext.Typed[ext.Fun2[Real, Nat, Real]]) Fact {
 	return At(th.entry, s, g)
 }
 
@@ -65,7 +66,7 @@ func (th circleLoopsDistinctThm) DepName() string { return th.entry.Name }
 
 func (th circleLoopsDistinctThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th circleLoopsDistinctThm) At(s Typed[Real], j, k Typed[Int]) Fact {
+func (th circleLoopsDistinctThm) At(s ext.Typed[Real], j, k ext.Typed[Int]) Fact {
 	return At(th.entry, s, j, k)
 }
 
@@ -77,7 +78,7 @@ func (th circleLoopsJoinThm) DepName() string { return th.entry.Name }
 
 func (th circleLoopsJoinThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th circleLoopsJoinThm) At(s Typed[Real], j, k Typed[Int]) Fact {
+func (th circleLoopsJoinThm) At(s ext.Typed[Real], j, k ext.Typed[Int]) Fact {
 	return At(th.entry, s, j, k)
 }
 
@@ -89,7 +90,7 @@ func (th curveCompactTwoPointsThm) DepName() string { return th.entry.Name }
 
 func (th curveCompactTwoPointsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th curveCompactTwoPointsThm) At(c Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th curveCompactTwoPointsThm) At(c ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, c)
 }
 
@@ -101,7 +102,7 @@ func (th curveProperClosedSubsetArcThm) DepName() string { return th.entry.Name 
 
 func (th curveProperClosedSubsetArcThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th curveProperClosedSubsetArcThm) At(c, s Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th curveProperClosedSubsetArcThm) At(c, s ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, c, s)
 }
 
@@ -113,7 +114,7 @@ func (th curveTwoArcsThm) DepName() string { return th.entry.Name }
 
 func (th curveTwoArcsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th curveTwoArcsThm) At(c Typed[Set[Fun[Nat, Real]]], a, b Typed[Fun[Nat, Real]]) Fact {
+func (th curveTwoArcsThm) At(c ext.Typed[ext.Set[ext.Fun[Nat, Real]]], a, b ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, c, a, b)
 }
 
@@ -125,7 +126,7 @@ func (th curveTwoArcsThm) Read(instance any) curveTwoArcsReading {
 	return curveTwoArcsReading{fact: Read(th.entry, instance)}
 }
 
-func (th curveTwoArcsReading) At(b *Member[Fun[Nat, Real], on.Any]) proof.PremiseGroup {
+func (th curveTwoArcsReading) At(b *proof.Member[ext.Fun[Nat, Real], on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(b), b)
 }
 
@@ -145,6 +146,6 @@ func (th oddMapNotNullHomotopicThm) DepName() string { return th.entry.Name }
 
 func (th oddMapNotNullHomotopicThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th oddMapNotNullHomotopicThm) At(g Typed[Fun2[Fun[Nat, Real], Nat, Real]]) Fact {
+func (th oddMapNotNullHomotopicThm) At(g ext.Typed[ext.Fun2[ext.Fun[Nat, Real], Nat, Real]]) Fact {
 	return At(th.entry, g)
 }

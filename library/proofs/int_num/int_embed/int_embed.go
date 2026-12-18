@@ -364,12 +364,60 @@ var DiscreteFlipped = discreteFlippedThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// OfNumCofinal — every integer lies below the image of a natural: the image
+// of & is cofinal in ℤ. The ± analysis decides which natural: above &n the
+// next one serves, and above -&n the very first does.
+var OfNumCofinal = ofNumCofinalThm{family.Add(registry.ProofEntry{
+	Name: "OfNumCofinal",
+	Key:  "prop_7fa0b572d08cfc66",
+	Build: family.Theorem("∀x:int. ∃n:num. x < &n",
+		func(a *Argument, x Term) {
+			ctx := a.Ctx()
+			v := ops(ctx)
+			neg := intvocab.Term(ctx, "int_neg")
+			suc := ctx.Const("suc", MakeFun(NumType, NumType))
+			zero, one := v.Embed(ctx.Numeral(0)), v.Embed(ctx.Numeral(1))
+			n, pm := a.Unpack(At(int_construction.Image, x)) // x = &n₀ ∨ x = -&n₀
+			eN := v.Embed(n)
+			negEN := neg.Apply(eN)
+
+			a.Do(pm.SplitDisj(
+				LeftHolds(
+					"x = -&n₀: nonpositive, so already below &1",
+					Given(func(a *Argument, isMinus Fact) {
+						a.Take(ctx.Numeral(1))
+						a.Show(
+							"chain -&n₀ ≤ &0 < &1",
+							By(
+								isMinus,
+								At(int_ring.NegNonneg, negEN), // -&n₀ ≤ &0 ⇔ &0 ≤ --&n₀
+								At(int_ring.NegNeg, eN),       // --&n₀ = &n₀
+								At(EmbedNonneg, n),            // &0 ≤ &n₀
+								int_ring.ZeroLessThanOne,
+								At(int_ring.LessEqLessThanTrans, negEN, zero, one)))
+					})),
+				RightHolds(
+					"x = &n₀: the next natural is strictly above it",
+					Given(func(a *Argument, isPlus Fact) {
+						a.Take(suc.Apply(n))
+						a.Show(
+							"n₀ < suc(n₀) in ℕ, embedded",
+							By(
+								Normalized,
+								isPlus,
+								At(OfNumLt, n, suc.Apply(n)),           // &n₀ < &suc(n₀) ⇔ n₀ < suc(n₀)
+								At(nat_order.LessThanSucClause, n, n))) // n₀ < suc(n₀) ⇔ n₀ < n₀ ∨ n₀ = n₀
+					})),
+			))
+		}),
+})}
+
 // Archimedean — the multiples of any nonzero integer climb past
 // everything.
 //
 // ℤ inherits this from ℕ, not from ℝ: the image of ℕ is cofinal
-// (every integer is ±&n, and both signs sit below a natural — the
-// section below), and discreteness turns "d is nonzero of known sign"
+// (every integer is ±&n, and both signs sit below a natural —
+// OfNumCofinal above), and discreteness turns "d is nonzero of known sign"
 // into the scaling step &1 ≤ ±d. The climb x < &n then scales to
 // x < &n · (±d) = (±&n) · d, and ±&n is the multiplier asked for.
 var Archimedean = archimedeanThm{family.Add(registry.ProofEntry{
@@ -387,54 +435,14 @@ var Archimedean = archimedeanThm{family.Add(registry.ProofEntry{
 			neg := intvocab.Term(ctx, "int_neg")
 			intLt := intvocab.Term(ctx, "int_lt")
 			intLe := intvocab.Term(ctx, "int_le")
-			suc := ctx.Const("suc", MakeFun(NumType, NumType))
 			zero, one := v.Embed(ctx.Numeral(0)), v.Embed(ctx.Numeral(1))
-
-			// The image of ℕ is cofinal: a natural strictly above any
-			// integer. The ± analysis decides which natural: above &n
-			// the next one serves, and above -&n the very first does.
-			cofinal := ctx.Lemma("∀x:int. ∃n:num. x < &n",
-				func(a *Argument, x Term) {
-					n, pm := a.Unpack(At(int_construction.Image, x)) // x = &n₀ ∨ x = -&n₀
-					eN := v.Embed(n)
-					negEN := neg.Apply(eN)
-
-					a.Do(pm.SplitDisj(
-						LeftHolds(
-							"x = -&n₀: nonpositive, so already below &1",
-							Given(func(a *Argument, isMinus Fact) {
-								a.Take(ctx.Numeral(1))
-								a.Show(
-									"chain -&n₀ ≤ &0 < &1",
-									By(
-										isMinus,
-										At(int_ring.NegNonneg, negEN), // -&n₀ ≤ &0 ⇔ &0 ≤ --&n₀
-										At(int_ring.NegNeg, eN),       // --&n₀ = &n₀
-										At(EmbedNonneg, n),            // &0 ≤ &n₀
-										int_ring.ZeroLessThanOne,
-										At(int_ring.LessEqLessThanTrans, negEN, zero, one)))
-							})),
-						RightHolds(
-							"x = &n₀: the next natural is strictly above it",
-							Given(func(a *Argument, isPlus Fact) {
-								a.Take(suc.Apply(n))
-								a.Show(
-									"n₀ < suc(n₀) in ℕ, embedded",
-									By(
-										Normalized,
-										isPlus,
-										At(OfNumLt, n, suc.Apply(n)),           // &n₀ < &suc(n₀) ⇔ n₀ < suc(n₀)
-										At(nat_order.LessThanSucClause, n, n))) // n₀ < suc(n₀) ⇔ n₀ < n₀ ∨ n₀ = n₀
-							})),
-					))
-				})
 
 			return ctx.Theorem(headline,
 				func(a *Argument, d, x Term, nonzero Fact) {
 					n, above := a.Obtain(
 						"some natural is strictly above x",
 						"∃n:num. x < &n",
-						By(cofinal))
+						By(OfNumCofinal))
 					eN := v.Embed(n)
 
 					a.Cases(intLt.Apply(zero, d))

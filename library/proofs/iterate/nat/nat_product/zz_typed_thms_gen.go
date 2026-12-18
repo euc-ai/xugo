@@ -8,6 +8,7 @@ package nat_product
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
@@ -21,6 +22,18 @@ type I struct{}
 
 func (I) Reify() HolType { return MakeVarType("I") }
 
+type commMonoidNatMulThm struct{ entry *registry.ProofEntry }
+
+func (th commMonoidNatMulThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th commMonoidNatMulThm) DepName() string { return th.entry.Name }
+
+func (th commMonoidNatMulThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th commMonoidNatMulThm) InstanceOf(proof.AnyStructure, on.Any) {}
+
+func (th commMonoidNatMulThm) InstanceOf2(proof.AnyStructure, on.Any, on.Any) {}
+
 type factorialProductThm struct{ entry *registry.ProofEntry }
 
 func (th factorialProductThm) Entry() *registry.ProofEntry { return th.entry }
@@ -29,7 +42,7 @@ func (th factorialProductThm) DepName() string { return th.entry.Name }
 
 func (th factorialProductThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th factorialProductThm) At(n Typed[Nat]) Fact {
+func (th factorialProductThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -45,7 +58,7 @@ func (th hasSizeIndexedFunctionsThm) Inst(bindI, bindA TypeBinding) Fact {
 	return Inst(th.entry, bindI, bindA)
 }
 
-func (th hasSizeIndexedFunctionsThm) At[Type0, Type1 TypePhantom](J Typed[Set[Type0]], z Typed[Fun[Type0, Type1]], X Typed[Fun2[Type0, Type1, Bool]]) Fact {
+func (th hasSizeIndexedFunctionsThm) At[Type0, Type1 TypePhantom](J ext.Typed[ext.Set[Type0]], z ext.Typed[ext.Fun[Type0, Type1]], X ext.Typed[ext.Fun2[Type0, Type1, Bool]]) Fact {
 	return th.Inst(TypeBinder.BindI[Type0](), TypeBinder.BindA[Type1]()).At(J, z, X)
 }
 
@@ -57,7 +70,7 @@ func (th hasSizeIndexedFunctionsThm) Read(instance any) hasSizeIndexedFunctionsR
 	return hasSizeIndexedFunctionsReading{fact: Read(th.entry, instance)}
 }
 
-func (th hasSizeIndexedFunctionsReading) At[Type0, Type1 TypePhantom](z Typed[Fun[Type0, Type1]], X Typed[Fun2[Type0, Type1, Bool]]) Fact {
+func (th hasSizeIndexedFunctionsReading) At[Type0, Type1 TypePhantom](z ext.Typed[ext.Fun[Type0, Type1]], X ext.Typed[ext.Fun2[Type0, Type1, Bool]]) Fact {
 	return th.fact.At(z, X)
 }
 
@@ -97,7 +110,7 @@ func (th natProductConstThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th natProductConstThm) At[Type0 TypePhantom](s Typed[Set[Type0]], c Typed[Nat]) Fact {
+func (th natProductConstThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], c ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(s, c)
 }
 
@@ -109,7 +122,7 @@ func (th natProductConstThm) Read(instance any) natProductConstReading {
 	return natProductConstReading{fact: Read(th.entry, instance)}
 }
 
-func (th natProductConstReading) At(c Typed[Nat]) Fact {
+func (th natProductConstReading) At(c ext.Typed[Nat]) Fact {
 	return th.fact.At(c)
 }
 
@@ -141,7 +154,7 @@ func (th natProductLowerBoundThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th natProductLowerBoundThm) At[Type0 TypePhantom](s Typed[Set[Type0]], f Typed[Fun[Type0, Nat]], c Typed[Nat]) Fact {
+func (th natProductLowerBoundThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Type0, Nat]], c ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(s, f, c)
 }
 
@@ -153,7 +166,7 @@ func (th natProductLowerBoundThm) Read(instance any) natProductLowerBoundReading
 	return natProductLowerBoundReading{fact: Read(th.entry, instance)}
 }
 
-func (th natProductLowerBoundReading) At[Type0 TypePhantom](f Typed[Fun[Type0, Nat]], c Typed[Nat]) Fact {
+func (th natProductLowerBoundReading) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0, Nat]], c ext.Typed[Nat]) Fact {
 	return th.fact.At(f, c)
 }
 
@@ -169,7 +182,7 @@ func (th natProductMonotoneThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th natProductMonotoneThm) At[Type0 TypePhantom](s Typed[Set[Type0]], f, g Typed[Fun[Type0, Nat]]) Fact {
+func (th natProductMonotoneThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], f, g ext.Typed[ext.Fun[Type0, Nat]]) Fact {
 	return th.Inst[Type0]().At(s, f, g)
 }
 
@@ -181,7 +194,7 @@ func (th natProductMonotoneThm) Read(instance any) natProductMonotoneReading {
 	return natProductMonotoneReading{fact: Read(th.entry, instance)}
 }
 
-func (th natProductMonotoneReading) At[Type0 TypePhantom](f, g Typed[Fun[Type0, Nat]]) Fact {
+func (th natProductMonotoneReading) At[Type0 TypePhantom](f, g ext.Typed[ext.Fun[Type0, Nat]]) Fact {
 	return th.fact.At(f, g)
 }
 
@@ -197,7 +210,7 @@ func (th natProductUpperBoundThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th natProductUpperBoundThm) At[Type0 TypePhantom](s Typed[Set[Type0]], f Typed[Fun[Type0, Nat]], c Typed[Nat]) Fact {
+func (th natProductUpperBoundThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Type0, Nat]], c ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(s, f, c)
 }
 
@@ -209,7 +222,7 @@ func (th natProductUpperBoundThm) Read(instance any) natProductUpperBoundReading
 	return natProductUpperBoundReading{fact: Read(th.entry, instance)}
 }
 
-func (th natProductUpperBoundReading) At[Type0 TypePhantom](f Typed[Fun[Type0, Nat]], c Typed[Nat]) Fact {
+func (th natProductUpperBoundReading) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0, Nat]], c ext.Typed[Nat]) Fact {
 	return th.fact.At(f, c)
 }
 

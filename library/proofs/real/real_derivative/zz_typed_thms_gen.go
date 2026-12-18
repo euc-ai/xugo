@@ -8,6 +8,7 @@ package real_derivative
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
@@ -22,7 +23,7 @@ func (th boundedSecondDerivativeGrowthThm) DepName() string { return th.entry.Na
 
 func (th boundedSecondDerivativeGrowthThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th boundedSecondDerivativeGrowthThm) At(f, g, h Typed[Fun[Real, Real]], M Typed[Real]) Fact {
+func (th boundedSecondDerivativeGrowthThm) At(f, g, h ext.Typed[ext.Fun[Real, Real]], M ext.Typed[Real]) Fact {
 	return At(th.entry, f, g, h, M)
 }
 
@@ -34,7 +35,7 @@ func (th decreasingDerivativeNonposThm) DepName() string { return th.entry.Name 
 
 func (th decreasingDerivativeNonposThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th decreasingDerivativeNonposThm) At(f Typed[Fun[Real, Real]], c, d, l Typed[Real]) Fact {
+func (th decreasingDerivativeNonposThm) At(f ext.Typed[ext.Fun[Real, Real]], c, d, l ext.Typed[Real]) Fact {
 	return At(th.entry, f, c, d, l)
 }
 
@@ -46,7 +47,7 @@ func (th decreasingDerivativeNonposThm) Read(instance any) decreasingDerivativeN
 	return decreasingDerivativeNonposReading{fact: Read(th.entry, instance)}
 }
 
-func (th decreasingDerivativeNonposReading) At(d Typed[Real]) Fact {
+func (th decreasingDerivativeNonposReading) At(d ext.Typed[Real]) Fact {
 	return th.fact.At(d)
 }
 
@@ -58,7 +59,7 @@ func (th decreasingIffDerivativeNonposThm) DepName() string { return th.entry.Na
 
 func (th decreasingIffDerivativeNonposThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th decreasingIffDerivativeNonposThm) At(f, f_ Typed[Fun[Real, Real]], a, b Typed[Real]) Fact {
+func (th decreasingIffDerivativeNonposThm) At(f, f_ ext.Typed[ext.Fun[Real, Real]], a, b ext.Typed[Real]) Fact {
 	return At(th.entry, f, f_, a, b)
 }
 
@@ -70,7 +71,7 @@ func (th derivativeAddThm) DepName() string { return th.entry.Name }
 
 func (th derivativeAddThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th derivativeAddThm) At(f, g Typed[Fun[Real, Real]], c, l, m Typed[Real]) Fact {
+func (th derivativeAddThm) At(f, g ext.Typed[ext.Fun[Real, Real]], c, l, m ext.Typed[Real]) Fact {
 	return At(th.entry, f, g, c, l, m)
 }
 
@@ -82,7 +83,7 @@ func (th derivativeAddThm) Read(instance any) derivativeAddReading {
 	return derivativeAddReading{fact: Read(th.entry, instance)}
 }
 
-func (th derivativeAddReading) At(g Typed[Fun[Real, Real]], m Typed[Real]) Fact {
+func (th derivativeAddReading) At(g ext.Typed[ext.Fun[Real, Real]], m ext.Typed[Real]) Fact {
 	return th.fact.At(g, m)
 }
 
@@ -94,7 +95,7 @@ func (th derivativeCaratheodoryThm) DepName() string { return th.entry.Name }
 
 func (th derivativeCaratheodoryThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th derivativeCaratheodoryThm) At(f Typed[Fun[Real, Real]], c, l Typed[Real]) Fact {
+func (th derivativeCaratheodoryThm) At(f ext.Typed[ext.Fun[Real, Real]], c, l ext.Typed[Real]) Fact {
 	return At(th.entry, f, c, l)
 }
 
@@ -106,7 +107,7 @@ func (th derivativeChainThm) DepName() string { return th.entry.Name }
 
 func (th derivativeChainThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th derivativeChainThm) At(f, g Typed[Fun[Real, Real]], c, l, m Typed[Real]) Fact {
+func (th derivativeChainThm) At(f, g ext.Typed[ext.Fun[Real, Real]], c, l, m ext.Typed[Real]) Fact {
 	return At(th.entry, f, g, c, l, m)
 }
 
@@ -118,7 +119,7 @@ func (th derivativeChainThm) Read(instance any) derivativeChainReading {
 	return derivativeChainReading{fact: Read(th.entry, instance)}
 }
 
-func (th derivativeChainReading) At(f Typed[Fun[Real, Real]], l Typed[Real]) Fact {
+func (th derivativeChainReading) At(f ext.Typed[ext.Fun[Real, Real]], l ext.Typed[Real]) Fact {
 	return th.fact.At(f, l)
 }
 
@@ -130,7 +131,7 @@ func (th derivativeConstThm) DepName() string { return th.entry.Name }
 
 func (th derivativeConstThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th derivativeConstThm) At(k, c Typed[Real]) Fact {
+func (th derivativeConstThm) At(k, c ext.Typed[Real]) Fact {
 	return At(th.entry, k, c)
 }
 
@@ -142,7 +143,7 @@ func (th derivativeContinuousThm) DepName() string { return th.entry.Name }
 
 func (th derivativeContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th derivativeContinuousThm) At(f Typed[Fun[Real, Real]], c, l Typed[Real]) Fact {
+func (th derivativeContinuousThm) At(f ext.Typed[ext.Fun[Real, Real]], c, l ext.Typed[Real]) Fact {
 	return At(th.entry, f, c, l)
 }
 
@@ -162,7 +163,7 @@ func (th derivativeContinuousOnThm) DepName() string { return th.entry.Name }
 
 func (th derivativeContinuousOnThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th derivativeContinuousOnThm) At(f, f_ Typed[Fun[Real, Real]], s Typed[Set[Real]]) Fact {
+func (th derivativeContinuousOnThm) At(f, f_ ext.Typed[ext.Fun[Real, Real]], s ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, f, f_, s)
 }
 
@@ -174,7 +175,7 @@ func (th derivativeDivThm) DepName() string { return th.entry.Name }
 
 func (th derivativeDivThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th derivativeDivThm) At(f, g Typed[Fun[Real, Real]], c, l, m Typed[Real]) Fact {
+func (th derivativeDivThm) At(f, g ext.Typed[ext.Fun[Real, Real]], c, l, m ext.Typed[Real]) Fact {
 	return At(th.entry, f, g, c, l, m)
 }
 
@@ -186,7 +187,7 @@ func (th derivativeDivThm) Read(instance any) derivativeDivReading {
 	return derivativeDivReading{fact: Read(th.entry, instance)}
 }
 
-func (th derivativeDivReading) At(g Typed[Fun[Real, Real]], m Typed[Real]) Fact {
+func (th derivativeDivReading) At(g ext.Typed[ext.Fun[Real, Real]], m ext.Typed[Real]) Fact {
 	return th.fact.At(g, m)
 }
 
@@ -198,7 +199,7 @@ func (th derivativeFromQuadraticRemainderThm) DepName() string { return th.entry
 
 func (th derivativeFromQuadraticRemainderThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th derivativeFromQuadraticRemainderThm) At(f Typed[Fun[Real, Real]], c, L, K, d Typed[Real]) Fact {
+func (th derivativeFromQuadraticRemainderThm) At(f ext.Typed[ext.Fun[Real, Real]], c, L, K, d ext.Typed[Real]) Fact {
 	return At(th.entry, f, c, L, K, d)
 }
 
@@ -210,7 +211,7 @@ func (th derivativeIdThm) DepName() string { return th.entry.Name }
 
 func (th derivativeIdThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th derivativeIdThm) At(c Typed[Real]) Fact {
+func (th derivativeIdThm) At(c ext.Typed[Real]) Fact {
 	return At(th.entry, c)
 }
 
@@ -222,7 +223,7 @@ func (th derivativeIncrementThm) DepName() string { return th.entry.Name }
 
 func (th derivativeIncrementThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th derivativeIncrementThm) At(f Typed[Fun[Real, Real]], c, l Typed[Real]) Fact {
+func (th derivativeIncrementThm) At(f ext.Typed[ext.Fun[Real, Real]], c, l ext.Typed[Real]) Fact {
 	return At(th.entry, f, c, l)
 }
 
@@ -234,7 +235,7 @@ func (th derivativeInvThm) DepName() string { return th.entry.Name }
 
 func (th derivativeInvThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th derivativeInvThm) At(g Typed[Fun[Real, Real]], c, m Typed[Real]) Fact {
+func (th derivativeInvThm) At(g ext.Typed[ext.Fun[Real, Real]], c, m ext.Typed[Real]) Fact {
 	return At(th.entry, g, c, m)
 }
 
@@ -254,7 +255,7 @@ func (th derivativeInverseThm) DepName() string { return th.entry.Name }
 
 func (th derivativeInverseThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th derivativeInverseThm) At(f, g Typed[Fun[Real, Real]], y, l, d Typed[Real]) Fact {
+func (th derivativeInverseThm) At(f, g ext.Typed[ext.Fun[Real, Real]], y, l, d ext.Typed[Real]) Fact {
 	return At(th.entry, f, g, y, l, d)
 }
 
@@ -266,7 +267,7 @@ func (th derivativeInverseThm) Read(instance any) derivativeInverseReading {
 	return derivativeInverseReading{fact: Read(th.entry, instance)}
 }
 
-func (th derivativeInverseReading) At(f Typed[Fun[Real, Real]], l, d Typed[Real]) Fact {
+func (th derivativeInverseReading) At(f ext.Typed[ext.Fun[Real, Real]], l, d ext.Typed[Real]) Fact {
 	return th.fact.At(f, l, d)
 }
 
@@ -278,7 +279,7 @@ func (th derivativeLocalThm) DepName() string { return th.entry.Name }
 
 func (th derivativeLocalThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th derivativeLocalThm) At(f, g Typed[Fun[Real, Real]], c, d, l Typed[Real]) Fact {
+func (th derivativeLocalThm) At(f, g ext.Typed[ext.Fun[Real, Real]], c, d, l ext.Typed[Real]) Fact {
 	return At(th.entry, f, g, c, d, l)
 }
 
@@ -290,7 +291,7 @@ func (th derivativeLocalThm) Read(instance any) derivativeLocalReading {
 	return derivativeLocalReading{fact: Read(th.entry, instance)}
 }
 
-func (th derivativeLocalReading) At(f Typed[Fun[Real, Real]], d Typed[Real]) Fact {
+func (th derivativeLocalReading) At(f ext.Typed[ext.Fun[Real, Real]], d ext.Typed[Real]) Fact {
 	return th.fact.At(f, d)
 }
 
@@ -302,7 +303,7 @@ func (th derivativeMulThm) DepName() string { return th.entry.Name }
 
 func (th derivativeMulThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th derivativeMulThm) At(f, g Typed[Fun[Real, Real]], c, l, m Typed[Real]) Fact {
+func (th derivativeMulThm) At(f, g ext.Typed[ext.Fun[Real, Real]], c, l, m ext.Typed[Real]) Fact {
 	return At(th.entry, f, g, c, l, m)
 }
 
@@ -314,7 +315,7 @@ func (th derivativeMulThm) Read(instance any) derivativeMulReading {
 	return derivativeMulReading{fact: Read(th.entry, instance)}
 }
 
-func (th derivativeMulReading) At(g Typed[Fun[Real, Real]], m Typed[Real]) Fact {
+func (th derivativeMulReading) At(g ext.Typed[ext.Fun[Real, Real]], m ext.Typed[Real]) Fact {
 	return th.fact.At(g, m)
 }
 
@@ -326,7 +327,7 @@ func (th derivativeNegThm) DepName() string { return th.entry.Name }
 
 func (th derivativeNegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th derivativeNegThm) At(f Typed[Fun[Real, Real]], c, l Typed[Real]) Fact {
+func (th derivativeNegThm) At(f ext.Typed[ext.Fun[Real, Real]], c, l ext.Typed[Real]) Fact {
 	return At(th.entry, f, c, l)
 }
 
@@ -346,7 +347,7 @@ func (th derivativeNegativeStrictlyDecreasingThm) DepName() string { return th.e
 
 func (th derivativeNegativeStrictlyDecreasingThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th derivativeNegativeStrictlyDecreasingThm) At(f, f_ Typed[Fun[Real, Real]], a, b, x, y Typed[Real]) Fact {
+func (th derivativeNegativeStrictlyDecreasingThm) At(f, f_ ext.Typed[ext.Fun[Real, Real]], a, b, x, y ext.Typed[Real]) Fact {
 	return At(th.entry, f, f_, a, b, x, y)
 }
 
@@ -358,7 +359,7 @@ func (th derivativeNegativeStrictlyDecreasingThm) Read(instance any) derivativeN
 	return derivativeNegativeStrictlyDecreasingReading{fact: Read(th.entry, instance)}
 }
 
-func (th derivativeNegativeStrictlyDecreasingReading) At(f, f_ Typed[Fun[Real, Real]], b, y Typed[Real]) Fact {
+func (th derivativeNegativeStrictlyDecreasingReading) At(f, f_ ext.Typed[ext.Fun[Real, Real]], b, y ext.Typed[Real]) Fact {
 	return th.fact.At(f, f_, b, y)
 }
 
@@ -370,7 +371,7 @@ func (th derivativeNonnegIncreasingThm) DepName() string { return th.entry.Name 
 
 func (th derivativeNonnegIncreasingThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th derivativeNonnegIncreasingThm) At(f, f_ Typed[Fun[Real, Real]], a, b, x, y Typed[Real]) Fact {
+func (th derivativeNonnegIncreasingThm) At(f, f_ ext.Typed[ext.Fun[Real, Real]], a, b, x, y ext.Typed[Real]) Fact {
 	return At(th.entry, f, f_, a, b, x, y)
 }
 
@@ -382,7 +383,7 @@ func (th derivativeNonnegIncreasingThm) Read(instance any) derivativeNonnegIncre
 	return derivativeNonnegIncreasingReading{fact: Read(th.entry, instance)}
 }
 
-func (th derivativeNonnegIncreasingReading) At(f, f_ Typed[Fun[Real, Real]], b, y Typed[Real]) Fact {
+func (th derivativeNonnegIncreasingReading) At(f, f_ ext.Typed[ext.Fun[Real, Real]], b, y ext.Typed[Real]) Fact {
 	return th.fact.At(f, f_, b, y)
 }
 
@@ -394,7 +395,7 @@ func (th derivativeNonposDecreasingThm) DepName() string { return th.entry.Name 
 
 func (th derivativeNonposDecreasingThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th derivativeNonposDecreasingThm) At(f, f_ Typed[Fun[Real, Real]], a, b, x, y Typed[Real]) Fact {
+func (th derivativeNonposDecreasingThm) At(f, f_ ext.Typed[ext.Fun[Real, Real]], a, b, x, y ext.Typed[Real]) Fact {
 	return At(th.entry, f, f_, a, b, x, y)
 }
 
@@ -406,7 +407,7 @@ func (th derivativeNonposDecreasingThm) Read(instance any) derivativeNonposDecre
 	return derivativeNonposDecreasingReading{fact: Read(th.entry, instance)}
 }
 
-func (th derivativeNonposDecreasingReading) At(f, f_ Typed[Fun[Real, Real]], b, y Typed[Real]) Fact {
+func (th derivativeNonposDecreasingReading) At(f, f_ ext.Typed[ext.Fun[Real, Real]], b, y ext.Typed[Real]) Fact {
 	return th.fact.At(f, f_, b, y)
 }
 
@@ -418,7 +419,7 @@ func (th derivativePolynomialThm) DepName() string { return th.entry.Name }
 
 func (th derivativePolynomialThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th derivativePolynomialThm) At(p Typed[Fun[Real, Real]]) Fact {
+func (th derivativePolynomialThm) At(p ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return At(th.entry, p)
 }
 
@@ -438,7 +439,7 @@ func (th derivativePositiveStrictlyIncreasingThm) DepName() string { return th.e
 
 func (th derivativePositiveStrictlyIncreasingThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th derivativePositiveStrictlyIncreasingThm) At(f, f_ Typed[Fun[Real, Real]], a, b, x, y Typed[Real]) Fact {
+func (th derivativePositiveStrictlyIncreasingThm) At(f, f_ ext.Typed[ext.Fun[Real, Real]], a, b, x, y ext.Typed[Real]) Fact {
 	return At(th.entry, f, f_, a, b, x, y)
 }
 
@@ -450,7 +451,7 @@ func (th derivativePositiveStrictlyIncreasingThm) Read(instance any) derivativeP
 	return derivativePositiveStrictlyIncreasingReading{fact: Read(th.entry, instance)}
 }
 
-func (th derivativePositiveStrictlyIncreasingReading) At(f, f_ Typed[Fun[Real, Real]], b, y Typed[Real]) Fact {
+func (th derivativePositiveStrictlyIncreasingReading) At(f, f_ ext.Typed[ext.Fun[Real, Real]], b, y ext.Typed[Real]) Fact {
 	return th.fact.At(f, f_, b, y)
 }
 
@@ -462,7 +463,7 @@ func (th derivativePowThm) DepName() string { return th.entry.Name }
 
 func (th derivativePowThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th derivativePowThm) At(n Typed[Nat], c Typed[Real]) Fact {
+func (th derivativePowThm) At(n ext.Typed[Nat], c ext.Typed[Real]) Fact {
 	return At(th.entry, n, c)
 }
 
@@ -474,7 +475,7 @@ func (th derivativePowSucThm) DepName() string { return th.entry.Name }
 
 func (th derivativePowSucThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th derivativePowSucThm) At(n Typed[Nat], c Typed[Real]) Fact {
+func (th derivativePowSucThm) At(n ext.Typed[Nat], c ext.Typed[Real]) Fact {
 	return At(th.entry, n, c)
 }
 
@@ -486,7 +487,7 @@ func (th derivativeScaleThm) DepName() string { return th.entry.Name }
 
 func (th derivativeScaleThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th derivativeScaleThm) At(f Typed[Fun[Real, Real]], c, l, k Typed[Real]) Fact {
+func (th derivativeScaleThm) At(f ext.Typed[ext.Fun[Real, Real]], c, l, k ext.Typed[Real]) Fact {
 	return At(th.entry, f, c, l, k)
 }
 
@@ -498,7 +499,7 @@ func (th derivativeScaleThm) Read(instance any) derivativeScaleReading {
 	return derivativeScaleReading{fact: Read(th.entry, instance)}
 }
 
-func (th derivativeScaleReading) At(k Typed[Real]) Fact {
+func (th derivativeScaleReading) At(k ext.Typed[Real]) Fact {
 	return th.fact.At(k)
 }
 
@@ -510,7 +511,7 @@ func (th derivativeSubThm) DepName() string { return th.entry.Name }
 
 func (th derivativeSubThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th derivativeSubThm) At(f, g Typed[Fun[Real, Real]], c, l, m Typed[Real]) Fact {
+func (th derivativeSubThm) At(f, g ext.Typed[ext.Fun[Real, Real]], c, l, m ext.Typed[Real]) Fact {
 	return At(th.entry, f, g, c, l, m)
 }
 
@@ -522,7 +523,7 @@ func (th derivativeSubThm) Read(instance any) derivativeSubReading {
 	return derivativeSubReading{fact: Read(th.entry, instance)}
 }
 
-func (th derivativeSubReading) At(g Typed[Fun[Real, Real]], m Typed[Real]) Fact {
+func (th derivativeSubReading) At(g ext.Typed[ext.Fun[Real, Real]], m ext.Typed[Real]) Fact {
 	return th.fact.At(g, m)
 }
 
@@ -534,7 +535,7 @@ func (th derivativeSumThm) DepName() string { return th.entry.Name }
 
 func (th derivativeSumThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th derivativeSumThm) At(F Typed[Fun2[Nat, Real, Real]], G Typed[Fun[Nat, Real]], n Typed[Nat], x Typed[Real]) Fact {
+func (th derivativeSumThm) At(F ext.Typed[ext.Fun2[Nat, Real, Real]], G ext.Typed[ext.Fun[Nat, Real]], n ext.Typed[Nat], x ext.Typed[Real]) Fact {
 	return At(th.entry, F, G, n, x)
 }
 
@@ -546,7 +547,7 @@ func (th derivativeUniqueThm) DepName() string { return th.entry.Name }
 
 func (th derivativeUniqueThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th derivativeUniqueThm) At(f Typed[Fun[Real, Real]], c, l, m Typed[Real]) Fact {
+func (th derivativeUniqueThm) At(f ext.Typed[ext.Fun[Real, Real]], c, l, m ext.Typed[Real]) Fact {
 	return At(th.entry, f, c, l, m)
 }
 
@@ -558,7 +559,7 @@ func (th derivativeUniqueThm) Read(instance any) derivativeUniqueReading {
 	return derivativeUniqueReading{fact: Read(th.entry, instance)}
 }
 
-func (th derivativeUniqueReading) At(m Typed[Real]) Fact {
+func (th derivativeUniqueReading) At(m ext.Typed[Real]) Fact {
 	return th.fact.At(m)
 }
 
@@ -570,7 +571,7 @@ func (th derivativeZeroConstantThm) DepName() string { return th.entry.Name }
 
 func (th derivativeZeroConstantThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th derivativeZeroConstantThm) At(f Typed[Fun[Real, Real]], a, b, x Typed[Real]) Fact {
+func (th derivativeZeroConstantThm) At(f ext.Typed[ext.Fun[Real, Real]], a, b, x ext.Typed[Real]) Fact {
 	return At(th.entry, f, a, b, x)
 }
 
@@ -582,7 +583,7 @@ func (th derivativeZeroConstantThm) Read(instance any) derivativeZeroConstantRea
 	return derivativeZeroConstantReading{fact: Read(th.entry, instance)}
 }
 
-func (th derivativeZeroConstantReading) At(f Typed[Fun[Real, Real]], b Typed[Real]) Fact {
+func (th derivativeZeroConstantReading) At(f ext.Typed[ext.Fun[Real, Real]], b ext.Typed[Real]) Fact {
 	return th.fact.At(f, b)
 }
 
@@ -594,7 +595,7 @@ func (th flatDerivativeZeroThm) DepName() string { return th.entry.Name }
 
 func (th flatDerivativeZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th flatDerivativeZeroThm) At(H Typed[Fun[Real, Real]], h Typed[Real]) Fact {
+func (th flatDerivativeZeroThm) At(H ext.Typed[ext.Fun[Real, Real]], h ext.Typed[Real]) Fact {
 	return At(th.entry, H, h)
 }
 
@@ -606,7 +607,7 @@ func (th increasingDerivativeNonnegThm) DepName() string { return th.entry.Name 
 
 func (th increasingDerivativeNonnegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th increasingDerivativeNonnegThm) At(f Typed[Fun[Real, Real]], c, d, l Typed[Real]) Fact {
+func (th increasingDerivativeNonnegThm) At(f ext.Typed[ext.Fun[Real, Real]], c, d, l ext.Typed[Real]) Fact {
 	return At(th.entry, f, c, d, l)
 }
 
@@ -618,7 +619,7 @@ func (th increasingDerivativeNonnegThm) Read(instance any) increasingDerivativeN
 	return increasingDerivativeNonnegReading{fact: Read(th.entry, instance)}
 }
 
-func (th increasingDerivativeNonnegReading) At(d Typed[Real]) Fact {
+func (th increasingDerivativeNonnegReading) At(d ext.Typed[Real]) Fact {
 	return th.fact.At(d)
 }
 
@@ -630,7 +631,7 @@ func (th increasingIffDerivativeNonnegThm) DepName() string { return th.entry.Na
 
 func (th increasingIffDerivativeNonnegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th increasingIffDerivativeNonnegThm) At(f, f_ Typed[Fun[Real, Real]], a, b Typed[Real]) Fact {
+func (th increasingIffDerivativeNonnegThm) At(f, f_ ext.Typed[ext.Fun[Real, Real]], a, b ext.Typed[Real]) Fact {
 	return At(th.entry, f, f_, a, b)
 }
 
@@ -642,7 +643,7 @@ func (th localMaxDerivativeZeroThm) DepName() string { return th.entry.Name }
 
 func (th localMaxDerivativeZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th localMaxDerivativeZeroThm) At(f Typed[Fun[Real, Real]], c, d, l Typed[Real]) Fact {
+func (th localMaxDerivativeZeroThm) At(f ext.Typed[ext.Fun[Real, Real]], c, d, l ext.Typed[Real]) Fact {
 	return At(th.entry, f, c, d, l)
 }
 
@@ -654,7 +655,7 @@ func (th localMaxDerivativeZeroThm) Read(instance any) localMaxDerivativeZeroRea
 	return localMaxDerivativeZeroReading{fact: Read(th.entry, instance)}
 }
 
-func (th localMaxDerivativeZeroReading) At(d Typed[Real]) Fact {
+func (th localMaxDerivativeZeroReading) At(d ext.Typed[Real]) Fact {
 	return th.fact.At(d)
 }
 
@@ -666,7 +667,7 @@ func (th localMinDerivativeZeroThm) DepName() string { return th.entry.Name }
 
 func (th localMinDerivativeZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th localMinDerivativeZeroThm) At(f Typed[Fun[Real, Real]], c, d, l Typed[Real]) Fact {
+func (th localMinDerivativeZeroThm) At(f ext.Typed[ext.Fun[Real, Real]], c, d, l ext.Typed[Real]) Fact {
 	return At(th.entry, f, c, d, l)
 }
 
@@ -678,7 +679,7 @@ func (th localMinDerivativeZeroThm) Read(instance any) localMinDerivativeZeroRea
 	return localMinDerivativeZeroReading{fact: Read(th.entry, instance)}
 }
 
-func (th localMinDerivativeZeroReading) At(d Typed[Real]) Fact {
+func (th localMinDerivativeZeroReading) At(d ext.Typed[Real]) Fact {
 	return th.fact.At(d)
 }
 
@@ -690,7 +691,7 @@ func (th meanValueThm) DepName() string { return th.entry.Name }
 
 func (th meanValueThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th meanValueThm) At(f, f_ Typed[Fun[Real, Real]], a, b Typed[Real]) Fact {
+func (th meanValueThm) At(f, f_ ext.Typed[ext.Fun[Real, Real]], a, b ext.Typed[Real]) Fact {
 	return At(th.entry, f, f_, a, b)
 }
 
@@ -702,7 +703,7 @@ func (th meanValueThm) Read(instance any) meanValueReading {
 	return meanValueReading{fact: Read(th.entry, instance)}
 }
 
-func (th meanValueReading) At(f, f_ Typed[Fun[Real, Real]]) Fact {
+func (th meanValueReading) At(f, f_ ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return th.fact.At(f, f_)
 }
 
@@ -714,7 +715,7 @@ func (th meanValueBetweenThm) DepName() string { return th.entry.Name }
 
 func (th meanValueBetweenThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th meanValueBetweenThm) At(f, f_ Typed[Fun[Real, Real]], a, b, x, y Typed[Real]) Fact {
+func (th meanValueBetweenThm) At(f, f_ ext.Typed[ext.Fun[Real, Real]], a, b, x, y ext.Typed[Real]) Fact {
 	return At(th.entry, f, f_, a, b, x, y)
 }
 
@@ -726,7 +727,7 @@ func (th meanValueBetweenThm) Read(instance any) meanValueBetweenReading {
 	return meanValueBetweenReading{fact: Read(th.entry, instance)}
 }
 
-func (th meanValueBetweenReading) At(f, f_ Typed[Fun[Real, Real]], b, y Typed[Real]) Fact {
+func (th meanValueBetweenReading) At(f, f_ ext.Typed[ext.Fun[Real, Real]], b, y ext.Typed[Real]) Fact {
 	return th.fact.At(f, f_, b, y)
 }
 
@@ -738,7 +739,7 @@ func (th meanValueComparisonThm) DepName() string { return th.entry.Name }
 
 func (th meanValueComparisonThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th meanValueComparisonThm) At(f, f_, g, g_ Typed[Fun[Real, Real]], a, b Typed[Real]) Fact {
+func (th meanValueComparisonThm) At(f, f_, g, g_ ext.Typed[ext.Fun[Real, Real]], a, b ext.Typed[Real]) Fact {
 	return At(th.entry, f, f_, g, g_, a, b)
 }
 
@@ -750,7 +751,7 @@ func (th meanValueComparisonThm) Read(instance any) meanValueComparisonReading {
 	return meanValueComparisonReading{fact: Read(th.entry, instance)}
 }
 
-func (th meanValueComparisonReading) At(f, f_, g, g_ Typed[Fun[Real, Real]]) Fact {
+func (th meanValueComparisonReading) At(f, f_, g, g_ ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return th.fact.At(f, f_, g, g_)
 }
 
@@ -762,7 +763,7 @@ func (th meanValueInequalityThm) DepName() string { return th.entry.Name }
 
 func (th meanValueInequalityThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th meanValueInequalityThm) At(f, f_ Typed[Fun[Real, Real]], a, b, K, x, y Typed[Real]) Fact {
+func (th meanValueInequalityThm) At(f, f_ ext.Typed[ext.Fun[Real, Real]], a, b, K, x, y ext.Typed[Real]) Fact {
 	return At(th.entry, f, f_, a, b, K, x, y)
 }
 
@@ -774,7 +775,7 @@ func (th meanValueInequalityThm) Read(instance any) meanValueInequalityReading {
 	return meanValueInequalityReading{fact: Read(th.entry, instance)}
 }
 
-func (th meanValueInequalityReading) At(f, f_ Typed[Fun[Real, Real]], b, K, y Typed[Real]) Fact {
+func (th meanValueInequalityReading) At(f, f_ ext.Typed[ext.Fun[Real, Real]], b, K, y ext.Typed[Real]) Fact {
 	return th.fact.At(f, f_, b, K, y)
 }
 
@@ -786,7 +787,7 @@ func (th meanValueNearSlopeThm) DepName() string { return th.entry.Name }
 
 func (th meanValueNearSlopeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th meanValueNearSlopeThm) At(f, f_ Typed[Fun[Real, Real]], a, b, d, K, x, y Typed[Real]) Fact {
+func (th meanValueNearSlopeThm) At(f, f_ ext.Typed[ext.Fun[Real, Real]], a, b, d, K, x, y ext.Typed[Real]) Fact {
 	return At(th.entry, f, f_, a, b, d, K, x, y)
 }
 
@@ -798,7 +799,7 @@ func (th meanValueNearSlopeThm) Read(instance any) meanValueNearSlopeReading {
 	return meanValueNearSlopeReading{fact: Read(th.entry, instance)}
 }
 
-func (th meanValueNearSlopeReading) At(f, f_ Typed[Fun[Real, Real]], b, d, K, y Typed[Real]) Fact {
+func (th meanValueNearSlopeReading) At(f, f_ ext.Typed[ext.Fun[Real, Real]], b, d, K, y ext.Typed[Real]) Fact {
 	return th.fact.At(f, f_, b, d, K, y)
 }
 
@@ -810,7 +811,7 @@ func (th meanValueOnIntervalThm) DepName() string { return th.entry.Name }
 
 func (th meanValueOnIntervalThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th meanValueOnIntervalThm) At(f, f_ Typed[Fun[Real, Real]], s Typed[Set[Real]], x, y Typed[Real]) Fact {
+func (th meanValueOnIntervalThm) At(f, f_ ext.Typed[ext.Fun[Real, Real]], s ext.Typed[ext.Set[Real]], x, y ext.Typed[Real]) Fact {
 	return At(th.entry, f, f_, s, x, y)
 }
 
@@ -822,7 +823,7 @@ func (th meanValueOnIntervalThm) Read(instance any) meanValueOnIntervalReading {
 	return meanValueOnIntervalReading{fact: Read(th.entry, instance)}
 }
 
-func (th meanValueOnIntervalReading) At(f, f_ Typed[Fun[Real, Real]], x, y *Member[Real, on.Any]) proof.PremiseGroup {
+func (th meanValueOnIntervalReading) At(f, f_ ext.Typed[ext.Fun[Real, Real]], x, y *proof.Member[Real, on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(f, f_, x, y), x, y)
 }
 
@@ -834,7 +835,7 @@ func (th negativeDerivativeFallsThm) DepName() string { return th.entry.Name }
 
 func (th negativeDerivativeFallsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th negativeDerivativeFallsThm) At(f Typed[Fun[Real, Real]], c, l Typed[Real]) Fact {
+func (th negativeDerivativeFallsThm) At(f ext.Typed[ext.Fun[Real, Real]], c, l ext.Typed[Real]) Fact {
 	return At(th.entry, f, c, l)
 }
 
@@ -854,7 +855,7 @@ func (th positiveDerivativeRisesThm) DepName() string { return th.entry.Name }
 
 func (th positiveDerivativeRisesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th positiveDerivativeRisesThm) At(f Typed[Fun[Real, Real]], c, l Typed[Real]) Fact {
+func (th positiveDerivativeRisesThm) At(f ext.Typed[ext.Fun[Real, Real]], c, l ext.Typed[Real]) Fact {
 	return At(th.entry, f, c, l)
 }
 
@@ -878,7 +879,7 @@ func (th realDerivativeAtDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th realDerivativeAtDefThm) At(f Typed[Fun[Real, Real]], c, l Typed[Real]) Fact {
+func (th realDerivativeAtDefThm) At(f ext.Typed[ext.Fun[Real, Real]], c, l ext.Typed[Real]) Fact {
 	return At(th.entry, f, c, l)
 }
 
@@ -890,7 +891,7 @@ func (th rolleThm) DepName() string { return th.entry.Name }
 
 func (th rolleThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rolleThm) At(f, f_ Typed[Fun[Real, Real]], a, b Typed[Real]) Fact {
+func (th rolleThm) At(f, f_ ext.Typed[ext.Fun[Real, Real]], a, b ext.Typed[Real]) Fact {
 	return At(th.entry, f, f_, a, b)
 }
 
@@ -902,6 +903,6 @@ func (th rolleThm) Read(instance any) rolleReading {
 	return rolleReading{fact: Read(th.entry, instance)}
 }
 
-func (th rolleReading) At(f, f_ Typed[Fun[Real, Real]]) Fact {
+func (th rolleReading) At(f, f_ ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return th.fact.At(f, f_)
 }

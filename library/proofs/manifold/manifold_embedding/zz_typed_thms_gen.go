@@ -7,6 +7,7 @@
 package manifold_embedding
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/manifold/smooth_manifold"
 	"github.com/euc-ai/xugo/library/registry"
@@ -35,7 +36,7 @@ func (th compactSmoothEmbeddingThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th compactSmoothEmbeddingThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]]) Fact {
+func (th compactSmoothEmbeddingThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(M)
 }
 
@@ -59,7 +60,7 @@ func (th compactTubularRetractionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th compactTubularRetractionThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], i Typed[Fun2[Type0, Nat, Real]]) Fact {
+func (th compactTubularRetractionThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[Nat], i ext.Typed[ext.Fun2[Type0, Nat, Real]]) Fact {
 	return th.Inst[Type0]().At(M, N, i)
 }
 
@@ -75,7 +76,7 @@ func (th embeddingProjectionStepThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th embeddingProjectionStepThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], i Typed[Fun2[Type0, Nat, Real]]) Fact {
+func (th embeddingProjectionStepThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[Nat], i ext.Typed[ext.Fun2[Type0, Nat, Real]]) Fact {
 	return th.Inst[Type0]().At(M, N, i)
 }
 
@@ -91,7 +92,7 @@ func (th embeddingStabilizationIsotopyThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th embeddingStabilizationIsotopyThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N_1, N_2 Typed[Nat], f_1, f_2 Typed[Fun2[Type0, Nat, Real]]) Fact {
+func (th embeddingStabilizationIsotopyThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N_1, N_2 ext.Typed[Nat], f_1, f_2 ext.Typed[ext.Fun2[Type0, Nat, Real]]) Fact {
 	return th.Inst[Type0]().At(M, N_1, N_2, f_1, f_2)
 }
 
@@ -107,7 +108,7 @@ func (th immersionProjectionStepThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th immersionProjectionStepThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], i Typed[Fun2[Type0, Nat, Real]]) Fact {
+func (th immersionProjectionStepThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[Nat], i ext.Typed[ext.Fun2[Type0, Nat, Real]]) Fact {
 	return th.Inst[Type0]().At(M, N, i)
 }
 
@@ -119,7 +120,7 @@ func (th pointEmbeddingThm) DepName() string { return th.entry.Name }
 
 func (th pointEmbeddingThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th pointEmbeddingThm) At(N Typed[Nat]) Fact {
+func (th pointEmbeddingThm) At(N ext.Typed[Nat]) Fact {
 	return At(th.entry, N)
 }
 
@@ -135,7 +136,7 @@ func (th whitneyEmbeddingThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th whitneyEmbeddingThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]]) Fact {
+func (th whitneyEmbeddingThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(M)
 }
 
@@ -159,7 +160,7 @@ func (th whitneyImmersionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th whitneyImmersionThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]]) Fact {
+func (th whitneyImmersionThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(M)
 }
 

@@ -7,6 +7,7 @@
 package spectral_extension
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/real/extended_nonneg_real"
@@ -46,7 +47,7 @@ func (th familySpectralLimitThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th familySpectralLimitThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], U Typed[Set[Set[Nat]]], M Typed[Fun2[Nat, Fun[Nat, Real], Bool]], d Typed[Fun3[Nat, Fun[Nat, Real], Fun[Nat, Real], Real]], o Typed[Fun2[Nat, Nat, Real]], a Typed[Fun[Nat, Real]], H Typed[Fun2[Nat, SiteTensor[Type0, Fun[Nat, Real]], Real]]) Fact {
+func (th familySpectralLimitThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], U ext.Typed[ext.Set[ext.Set[Nat]]], M ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Real], Bool]], d ext.Typed[ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun[Nat, Real], Real]], o ext.Typed[ext.Fun2[Nat, Nat, Real]], a ext.Typed[ext.Fun[Nat, Real]], H ext.Typed[ext.Fun2[Nat, SiteTensor[Type0, ext.Fun[Nat, Real]], Real]]) Fact {
 	return th.Inst[Type0]().At(R, U, M, d, o, a, H)
 }
 
@@ -58,7 +59,7 @@ func (th familySpectralLimitThm) Read(instance any) familySpectralLimitReading {
 	return familySpectralLimitReading{fact: Read(th.entry, instance)}
 }
 
-func (th familySpectralLimitReading) At[Type0 TypePhantom](R Typed[RingOps[Type0]], M Typed[Fun2[Nat, Fun[Nat, Real], Bool]], d Typed[Fun3[Nat, Fun[Nat, Real], Fun[Nat, Real], Real]], o Typed[Fun2[Nat, Nat, Real]], a Typed[Fun[Nat, Real]], H Typed[Fun2[Nat, SiteTensor[Type0, Fun[Nat, Real]], Real]]) Fact {
+func (th familySpectralLimitReading) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Real], Bool]], d ext.Typed[ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun[Nat, Real], Real]], o ext.Typed[ext.Fun2[Nat, Nat, Real]], a ext.Typed[ext.Fun[Nat, Real]], H ext.Typed[ext.Fun2[Nat, SiteTensor[Type0, ext.Fun[Nat, Real]], Real]]) Fact {
 	return th.fact.At(R, M, d, o, a, H)
 }
 
@@ -74,7 +75,7 @@ func (th proportionalPointThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th proportionalPointThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], J, B Typed[Set[Type1]], m Typed[Fun[Set[Fun[SiteTensor[Type0, Type1], Real]], ExtendedNonnegReal]], h Typed[Fun[SiteTensor[Type0, Type1], Real]], Y, l Typed[Fun[Fun[SiteTensor[Type0, Type1], Real], Real]], w, M Typed[Real]) Fact {
+func (th proportionalPointThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J, B ext.Typed[ext.Set[Type1]], m ext.Typed[ext.Fun[ext.Set[ext.Fun[SiteTensor[Type0, Type1], Real]], ExtendedNonnegReal]], h ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]], Y, l ext.Typed[ext.Fun[ext.Fun[SiteTensor[Type0, Type1], Real], Real]], w, M ext.Typed[Real]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, B, m, h, Y, l, w, M)
 }
 
@@ -86,7 +87,7 @@ func (th proportionalPointThm) Read(instance any) proportionalPointReading {
 	return proportionalPointReading{fact: Read(th.entry, instance)}
 }
 
-func (th proportionalPointReading) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], B Typed[Set[Type1]], m Typed[Fun[Set[Fun[SiteTensor[Type0, Type1], Real]], ExtendedNonnegReal]], h Typed[Fun[SiteTensor[Type0, Type1], Real]], Y, l Typed[Fun[Fun[SiteTensor[Type0, Type1], Real], Real]], w, M Typed[Real]) Fact {
+func (th proportionalPointReading) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], B ext.Typed[ext.Set[Type1]], m ext.Typed[ext.Fun[ext.Set[ext.Fun[SiteTensor[Type0, Type1], Real]], ExtendedNonnegReal]], h ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]], Y, l ext.Typed[ext.Fun[ext.Fun[SiteTensor[Type0, Type1], Real], Real]], w, M ext.Typed[Real]) Fact {
 	return th.fact.At(R, B, m, h, Y, l, w, M)
 }
 
@@ -102,7 +103,7 @@ func (th simultaneousBoundsThm) Inst(bindA, bindB, bindI TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindI)
 }
 
-func (th simultaneousBoundsThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], J Typed[Set[Type1]], U, V Typed[Set[Type2]], X Typed[Fun[Type2, SiteTensor[Type0, Type1]]], b Typed[Fun[Type2, Real]]) Fact {
+func (th simultaneousBoundsThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]], U, V ext.Typed[ext.Set[Type2]], X ext.Typed[ext.Fun[Type2, SiteTensor[Type0, Type1]]], b ext.Typed[ext.Fun[Type2, Real]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindI[Type2]()).At(R, J, U, V, X, b)
 }
 
@@ -114,7 +115,7 @@ func (th simultaneousBoundsThm) Read(instance any) simultaneousBoundsReading {
 	return simultaneousBoundsReading{fact: Read(th.entry, instance)}
 }
 
-func (th simultaneousBoundsReading) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], U, V Typed[Set[Type2]], X Typed[Fun[Type2, SiteTensor[Type0, Type1]]], b Typed[Fun[Type2, Real]]) Fact {
+func (th simultaneousBoundsReading) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], U, V ext.Typed[ext.Set[Type2]], X ext.Typed[ext.Fun[Type2, SiteTensor[Type0, Type1]]], b ext.Typed[ext.Fun[Type2, Real]]) Fact {
 	return th.fact.At(R, U, V, X, b)
 }
 
@@ -130,7 +131,7 @@ func (th spectralExtensionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th spectralExtensionThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], M Typed[Set[Fun[Nat, Real]]], H Typed[Fun[SiteTensor[Type0, Fun[Nat, Real]], Real]]) Fact {
+func (th spectralExtensionThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ext.Set[ext.Fun[Nat, Real]]], H ext.Typed[ext.Fun[SiteTensor[Type0, ext.Fun[Nat, Real]], Real]]) Fact {
 	return th.Inst[Type0]().At(R, M, H)
 }
 
@@ -154,7 +155,7 @@ func (th standardSpectrumThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th standardSpectrumThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], J Typed[Set[Type1]]) Fact {
+func (th standardSpectrumThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J)
 }
 
@@ -166,6 +167,6 @@ func (th standardSpectrumThm) Read(instance any) standardSpectrumReading {
 	return standardSpectrumReading{fact: Read(th.entry, instance)}
 }
 
-func (th standardSpectrumReading) At[Type0 TypePhantom](R Typed[RingOps[Type0]]) Fact {
+func (th standardSpectrumReading) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]]) Fact {
 	return th.fact.At(R)
 }

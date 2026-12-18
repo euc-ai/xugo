@@ -8,6 +8,7 @@ package etale_algebra
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -39,7 +40,7 @@ func (th compositeAwayThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th compositeAwayThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], t Typed[Type0], S, T Typed[Set[Type0]], p Typed[Nat], C, D Typed[Fun2[Nat, Type0, Bool]], q Typed[Fun2[Nat, Type0, Type0]]) Fact {
+func (th compositeAwayThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], t ext.Typed[Type0], S, T ext.Typed[ext.Set[Type0]], p ext.Typed[Nat], C, D ext.Typed[ext.Fun2[Nat, Type0, Bool]], q ext.Typed[ext.Fun2[Nat, Type0, Type0]]) Fact {
 	return th.Inst[Type0]().At(F, t, S, T, p, C, D, q)
 }
 
@@ -54,7 +55,7 @@ func (th compositeAwayThm) Read[S interface {
 	return compositeAwayReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th compositeAwayReading[Car0]) At[Type0 TypePhantom](t Typed[Type0], S, T Typed[Set[Type0]], p Typed[Nat], C, D Typed[Fun2[Nat, Type0, Bool]], q Typed[Fun2[Nat, Type0, Type0]]) Fact {
+func (th compositeAwayReading[Car0]) At[Type0 TypePhantom](t ext.Typed[Type0], S, T ext.Typed[ext.Set[Type0]], p ext.Typed[Nat], C, D ext.Typed[ext.Fun2[Nat, Type0, Bool]], q ext.Typed[ext.Fun2[Nat, Type0, Type0]]) Fact {
 	return th.fact.At(t, S, T, p, C, D, q)
 }
 
@@ -70,7 +71,7 @@ func (th compositeTowerThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th compositeTowerThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], B Typed[Set[Type0]], p Typed[Nat], C Typed[Fun2[Nat, Type0, Bool]], q Typed[Fun2[Nat, Type0, Type0]]) Fact {
+func (th compositeTowerThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], B ext.Typed[ext.Set[Type0]], p ext.Typed[Nat], C ext.Typed[ext.Fun2[Nat, Type0, Bool]], q ext.Typed[ext.Fun2[Nat, Type0, Type0]]) Fact {
 	return th.Inst[Type0]().At(F, B, p, C, q)
 }
 
@@ -85,7 +86,7 @@ func (th compositeTowerThm) Read[S interface {
 	return compositeTowerReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th compositeTowerReading[Car0]) At[Type0 TypePhantom](B Typed[Set[Type0]], p Typed[Nat], C Typed[Fun2[Nat, Type0, Bool]], q Typed[Fun2[Nat, Type0, Type0]]) Fact {
+func (th compositeTowerReading[Car0]) At[Type0 TypePhantom](B ext.Typed[ext.Set[Type0]], p ext.Typed[Nat], C ext.Typed[ext.Fun2[Nat, Type0, Bool]], q ext.Typed[ext.Fun2[Nat, Type0, Type0]]) Fact {
 	return th.fact.At(B, p, C, q)
 }
 
@@ -105,7 +106,7 @@ func (th etaleAlgebraDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th etaleAlgebraDefThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], S Typed[RingOps[Type1]], f Typed[Fun[Type0, Type1]]) Fact {
+func (th etaleAlgebraDefThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[RingOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, S, f)
 }
 
@@ -121,7 +122,7 @@ func (th etaleLocallyStandardThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th etaleLocallyStandardThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], S, B Typed[Set[Type0]]) Fact {
+func (th etaleLocallyStandardThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], S, B ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(F, S, B)
 }
 
@@ -136,7 +137,7 @@ func (th etaleLocallyStandardThm) Read[S interface {
 	return etaleLocallyStandardReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th etaleLocallyStandardReading[Car0]) At[Type0 TypePhantom](S, B Typed[Set[Type0]]) Fact {
+func (th etaleLocallyStandardReading[Car0]) At[Type0 TypePhantom](S, B ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S, B)
 }
 
@@ -152,7 +153,7 @@ func (th etaleOverFieldIffThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th etaleOverFieldIffThm) At[Type0, Type1 TypePhantom](K Typed[FieldOps[Type0]], S Typed[RingOps[Type1]], f Typed[Fun[Type0, Type1]]) Fact {
+func (th etaleOverFieldIffThm) At[Type0, Type1 TypePhantom](K ext.Typed[FieldOps[Type0]], S ext.Typed[RingOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(K, S, f)
 }
 
@@ -167,7 +168,7 @@ func (th etaleOverFieldIffThm) Read[S interface {
 	return etaleOverFieldIffReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th etaleOverFieldIffReading[Car0]) At[Type0, Type1 TypePhantom](S Typed[RingOps[Type1]], f Typed[Fun[Type0, Type1]]) Fact {
+func (th etaleOverFieldIffReading[Car0]) At[Type0, Type1 TypePhantom](S ext.Typed[RingOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.fact.At(S, f)
 }
 
@@ -183,7 +184,7 @@ func (th kummerDedekindMultiplierThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th kummerDedekindMultiplierThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], S, T, m Typed[Set[Type0]], θ Typed[Type0], p Typed[Fun[Nat, Type0]]) Fact {
+func (th kummerDedekindMultiplierThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], S, T, m ext.Typed[ext.Set[Type0]], θ ext.Typed[Type0], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(F, S, T, m, θ, p)
 }
 
@@ -198,7 +199,7 @@ func (th kummerDedekindMultiplierThm) Read[S interface {
 	return kummerDedekindMultiplierReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th kummerDedekindMultiplierReading[Car0]) At[Type0 TypePhantom](S, T, m Typed[Set[Type0]], θ Typed[Type0], p Typed[Fun[Nat, Type0]]) Fact {
+func (th kummerDedekindMultiplierReading[Car0]) At[Type0 TypePhantom](S, T, m ext.Typed[ext.Set[Type0]], θ ext.Typed[Type0], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(S, T, m, θ, p)
 }
 
@@ -214,7 +215,7 @@ func (th separableGeneratorStandardEtaleThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th separableGeneratorStandardEtaleThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], K, R Typed[Set[Type0]], θ Typed[Type0]) Fact {
+func (th separableGeneratorStandardEtaleThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], K, R ext.Typed[ext.Set[Type0]], θ ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(F, K, R, θ)
 }
 
@@ -229,7 +230,7 @@ func (th separableGeneratorStandardEtaleThm) Read[S interface {
 	return separableGeneratorStandardEtaleReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th separableGeneratorStandardEtaleReading[Car0]) At[Type0 TypePhantom](K, R Typed[Set[Type0]], θ *Member[Type0, Car0]) proof.PremiseGroup {
+func (th separableGeneratorStandardEtaleReading[Car0]) At[Type0 TypePhantom](K, R ext.Typed[ext.Set[Type0]], θ *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(K, R, θ), θ)
 }
 
@@ -245,7 +246,7 @@ func (th standardEtaleBaseChangeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th standardEtaleBaseChangeThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], S, S_, B Typed[Set[Type0]], τ Typed[Fun[Type0, Type0]]) Fact {
+func (th standardEtaleBaseChangeThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], S, S_, B ext.Typed[ext.Set[Type0]], τ ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.Inst[Type0]().At(F, S, S_, B, τ)
 }
 
@@ -260,7 +261,7 @@ func (th standardEtaleBaseChangeThm) Read[S interface {
 	return standardEtaleBaseChangeReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th standardEtaleBaseChangeReading[Car0]) At[Type0 TypePhantom](S, S_, B Typed[Set[Type0]], τ Typed[Fun[Type0, Type0]]) Fact {
+func (th standardEtaleBaseChangeReading[Car0]) At[Type0 TypePhantom](S, S_, B ext.Typed[ext.Set[Type0]], τ ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.fact.At(S, S_, B, τ)
 }
 
@@ -276,7 +277,7 @@ func (th standardEtaleChartRegularThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th standardEtaleChartRegularThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], k, S, B Typed[Set[Type0]]) Fact {
+func (th standardEtaleChartRegularThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], k, S, B ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(F, k, S, B)
 }
 
@@ -291,7 +292,7 @@ func (th standardEtaleChartRegularThm) Read[S interface {
 	return standardEtaleChartRegularReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th standardEtaleChartRegularReading[Car0]) At[Type0 TypePhantom](k, S, B Typed[Set[Type0]]) Fact {
+func (th standardEtaleChartRegularReading[Car0]) At[Type0 TypePhantom](k, S, B ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(k, S, B)
 }
 
@@ -307,7 +308,7 @@ func (th standardEtaleDedekindChartThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th standardEtaleDedekindChartThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], k, S, B Typed[Set[Type0]]) Fact {
+func (th standardEtaleDedekindChartThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], k, S, B ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(F, k, S, B)
 }
 
@@ -322,7 +323,7 @@ func (th standardEtaleDedekindChartThm) Read[S interface {
 	return standardEtaleDedekindChartReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th standardEtaleDedekindChartReading[Car0]) At[Type0 TypePhantom](k, S, B Typed[Set[Type0]]) Fact {
+func (th standardEtaleDedekindChartReading[Car0]) At[Type0 TypePhantom](k, S, B ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(k, S, B)
 }
 
@@ -338,7 +339,7 @@ func (th standardEtaleExamplesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th standardEtaleExamplesThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], S Typed[Set[Type0]], a, θ Typed[Type0], n Typed[Nat]) Fact {
+func (th standardEtaleExamplesThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], S ext.Typed[ext.Set[Type0]], a, θ ext.Typed[Type0], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(F, S, a, θ, n)
 }
 
@@ -353,7 +354,7 @@ func (th standardEtaleExamplesThm) Read[S interface {
 	return standardEtaleExamplesReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th standardEtaleExamplesReading[Car0]) At[Type0 TypePhantom](S Typed[Set[Type0]], a, θ Typed[Type0], n Typed[Nat]) Fact {
+func (th standardEtaleExamplesReading[Car0]) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], a, θ ext.Typed[Type0], n ext.Typed[Nat]) Fact {
 	return th.fact.At(S, a, θ, n)
 }
 
@@ -373,7 +374,7 @@ func (th standardEtaleExtensionDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th standardEtaleExtensionDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], S, B Typed[Set[Type0]]) Fact {
+func (th standardEtaleExtensionDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], S, B ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(F, S, B)
 }
 
@@ -389,7 +390,7 @@ func (th standardEtaleExtensionGeneratorsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th standardEtaleExtensionGeneratorsThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], X, B Typed[Set[Type0]]) Fact {
+func (th standardEtaleExtensionGeneratorsThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], X, B ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(F, X, B)
 }
 
@@ -404,7 +405,7 @@ func (th standardEtaleExtensionGeneratorsThm) Read[S interface {
 	return standardEtaleExtensionGeneratorsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th standardEtaleExtensionGeneratorsReading[Car0]) At[Type0 TypePhantom](X, B Typed[Set[Type0]]) Fact {
+func (th standardEtaleExtensionGeneratorsReading[Car0]) At[Type0 TypePhantom](X, B ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(X, B)
 }
 
@@ -420,7 +421,7 @@ func (th standardEtaleExtensionSubringThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th standardEtaleExtensionSubringThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], S, B Typed[Set[Type0]]) Fact {
+func (th standardEtaleExtensionSubringThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], S, B ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(F, S, B)
 }
 
@@ -435,7 +436,7 @@ func (th standardEtaleExtensionSubringThm) Read[S interface {
 	return standardEtaleExtensionSubringReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th standardEtaleExtensionSubringReading[Car0]) At[Type0 TypePhantom](S, B Typed[Set[Type0]]) Fact {
+func (th standardEtaleExtensionSubringReading[Car0]) At[Type0 TypePhantom](S, B ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S, B)
 }
 
@@ -451,7 +452,7 @@ func (th standardEtaleIsEtaleThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th standardEtaleIsEtaleThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], S, B Typed[Set[Type0]]) Fact {
+func (th standardEtaleIsEtaleThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], S, B ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(F, S, B)
 }
 
@@ -466,7 +467,7 @@ func (th standardEtaleIsEtaleThm) Read[S interface {
 	return standardEtaleIsEtaleReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th standardEtaleIsEtaleReading[Car0]) At[Type0 TypePhantom](S, B Typed[Set[Type0]]) Fact {
+func (th standardEtaleIsEtaleReading[Car0]) At[Type0 TypePhantom](S, B ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S, B)
 }
 
@@ -482,7 +483,7 @@ func (th standardEtaleTowerComposeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th standardEtaleTowerComposeThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], S, B, C Typed[Set[Type0]]) Fact {
+func (th standardEtaleTowerComposeThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], S, B, C ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(F, S, B, C)
 }
 
@@ -497,7 +498,7 @@ func (th standardEtaleTowerComposeThm) Read[S interface {
 	return standardEtaleTowerComposeReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th standardEtaleTowerComposeReading[Car0]) At[Type0 TypePhantom](S, B, C Typed[Set[Type0]]) Fact {
+func (th standardEtaleTowerComposeReading[Car0]) At[Type0 TypePhantom](S, B, C ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S, B, C)
 }
 
@@ -517,7 +518,7 @@ func (th standardEtaleTowerDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th standardEtaleTowerDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], S, B Typed[Set[Type0]]) Fact {
+func (th standardEtaleTowerDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], S, B ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(F, S, B)
 }
 
@@ -533,7 +534,7 @@ func (th standardEtaleTowerFinitelyGeneratedThm) Inst[Type0 TypePhantom]() Fact 
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th standardEtaleTowerFinitelyGeneratedThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], S, B Typed[Set[Type0]]) Fact {
+func (th standardEtaleTowerFinitelyGeneratedThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], S, B ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(F, S, B)
 }
 
@@ -548,7 +549,7 @@ func (th standardEtaleTowerFinitelyGeneratedThm) Read[S interface {
 	return standardEtaleTowerFinitelyGeneratedReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th standardEtaleTowerFinitelyGeneratedReading[Car0]) At[Type0 TypePhantom](S, B Typed[Set[Type0]]) Fact {
+func (th standardEtaleTowerFinitelyGeneratedReading[Car0]) At[Type0 TypePhantom](S, B ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S, B)
 }
 
@@ -564,7 +565,7 @@ func (th standardEtaleTowerInductionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th standardEtaleTowerInductionThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], P Typed[Set[Set[Type0]]], S, B Typed[Set[Type0]]) Fact {
+func (th standardEtaleTowerInductionThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], P ext.Typed[ext.Set[ext.Set[Type0]]], S, B ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(F, P, S, B)
 }
 
@@ -576,7 +577,7 @@ func (th standardEtaleTowerInductionThm) Read(instance any) standardEtaleTowerIn
 	return standardEtaleTowerInductionReading{fact: Read(th.entry, instance)}
 }
 
-func (th standardEtaleTowerInductionReading) At[Type0 TypePhantom](P Typed[Set[Set[Type0]]]) Fact {
+func (th standardEtaleTowerInductionReading) At[Type0 TypePhantom](P ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.fact.At(P)
 }
 
@@ -592,7 +593,7 @@ func (th standardEtaleTowerRationalRigidThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th standardEtaleTowerRationalRigidThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], k, S, B, E, T, D, N Typed[Set[Type0]], σ, τ Typed[Fun[Type0, Type0]], x Typed[Type0]) Fact {
+func (th standardEtaleTowerRationalRigidThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], k, S, B, E, T, D, N ext.Typed[ext.Set[Type0]], σ, τ ext.Typed[ext.Fun[Type0, Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(F, k, S, B, E, T, D, N, σ, τ, x)
 }
 
@@ -607,7 +608,7 @@ func (th standardEtaleTowerRationalRigidThm) Read[S interface {
 	return standardEtaleTowerRationalRigidReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th standardEtaleTowerRationalRigidReading[Car0]) At[Type0 TypePhantom](k, S, B, E, T, D, N Typed[Set[Type0]], σ, τ Typed[Fun[Type0, Type0]], x Typed[Type0]) Fact {
+func (th standardEtaleTowerRationalRigidReading[Car0]) At[Type0 TypePhantom](k, S, B, E, T, D, N ext.Typed[ext.Set[Type0]], σ, τ ext.Typed[ext.Fun[Type0, Type0]], x ext.Typed[Type0]) Fact {
 	return th.fact.At(k, S, B, E, T, D, N, σ, τ, x)
 }
 
@@ -623,7 +624,7 @@ func (th standardEtaleTowerRigidThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th standardEtaleTowerRigidThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], S, B, E, T, D Typed[Set[Type0]], σ, τ, φ Typed[Fun[Type0, Type0]], x Typed[Type0]) Fact {
+func (th standardEtaleTowerRigidThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], S, B, E, T, D ext.Typed[ext.Set[Type0]], σ, τ, φ ext.Typed[ext.Fun[Type0, Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(F, S, B, E, T, D, σ, τ, φ, x)
 }
 
@@ -638,7 +639,7 @@ func (th standardEtaleTowerRigidThm) Read[S interface {
 	return standardEtaleTowerRigidReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th standardEtaleTowerRigidReading[Car0]) At[Type0 TypePhantom](S, B, E, T, D Typed[Set[Type0]], σ, τ, φ Typed[Fun[Type0, Type0]], x Typed[Type0]) Fact {
+func (th standardEtaleTowerRigidReading[Car0]) At[Type0 TypePhantom](S, B, E, T, D ext.Typed[ext.Set[Type0]], σ, τ, φ ext.Typed[ext.Fun[Type0, Type0]], x ext.Typed[Type0]) Fact {
 	return th.fact.At(S, B, E, T, D, σ, τ, φ, x)
 }
 
@@ -654,7 +655,7 @@ func (th standardEtaleTowerSubringThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th standardEtaleTowerSubringThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], S, B Typed[Set[Type0]]) Fact {
+func (th standardEtaleTowerSubringThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], S, B ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(F, S, B)
 }
 
@@ -669,7 +670,7 @@ func (th standardEtaleTowerSubringThm) Read[S interface {
 	return standardEtaleTowerSubringReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th standardEtaleTowerSubringReading[Car0]) At[Type0 TypePhantom](S, B Typed[Set[Type0]]) Fact {
+func (th standardEtaleTowerSubringReading[Car0]) At[Type0 TypePhantom](S, B ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S, B)
 }
 
@@ -685,7 +686,7 @@ func (th standardEtaleTowerValuationLiftThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th standardEtaleTowerValuationLiftThm) At[Type0 TypePhantom](T Typed[FieldOps[Type0]], Λ, k, S, B, N, O Typed[Set[Type0]]) Fact {
+func (th standardEtaleTowerValuationLiftThm) At[Type0 TypePhantom](T ext.Typed[FieldOps[Type0]], Λ, k, S, B, N, O ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, Λ, k, S, B, N, O)
 }
 
@@ -700,7 +701,7 @@ func (th standardEtaleTowerValuationLiftThm) Read[S interface {
 	return standardEtaleTowerValuationLiftReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th standardEtaleTowerValuationLiftReading[Car0]) At[Type0 TypePhantom](Λ, k, S, B, N, O Typed[Set[Type0]]) Fact {
+func (th standardEtaleTowerValuationLiftReading[Car0]) At[Type0 TypePhantom](Λ, k, S, B, N, O ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(Λ, k, S, B, N, O)
 }
 
@@ -716,7 +717,7 @@ func (th agreeModuloSubringThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th agreeModuloSubringThm) At[Type0 TypePhantom](T Typed[FieldOps[Type0]], O, I, G, B, k Typed[Set[Type0]], w, φ Typed[Fun[Type0, Type0]]) Fact {
+func (th agreeModuloSubringThm) At[Type0 TypePhantom](T ext.Typed[FieldOps[Type0]], O, I, G, B, k ext.Typed[ext.Set[Type0]], w, φ ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.Inst[Type0]().At(T, O, I, G, B, k, w, φ)
 }
 
@@ -731,7 +732,7 @@ func (th agreeModuloSubringThm) Read[S interface {
 	return agreeModuloSubringReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th agreeModuloSubringReading[Car0]) At[Type0 TypePhantom](O, I, G, B, k Typed[Set[Type0]], w, φ Typed[Fun[Type0, Type0]]) Fact {
+func (th agreeModuloSubringReading[Car0]) At[Type0 TypePhantom](O, I, G, B, k ext.Typed[ext.Set[Type0]], w, φ ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.fact.At(O, I, G, B, k, w, φ)
 }
 
@@ -747,7 +748,7 @@ func (th standardEtaleStepValuationLiftThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th standardEtaleStepValuationLiftThm) At[Type0 TypePhantom](T Typed[FieldOps[Type0]], Λ, k, X, Y, B, O Typed[Set[Type0]], φ, y Typed[Fun[Type0, Type0]]) Fact {
+func (th standardEtaleStepValuationLiftThm) At[Type0 TypePhantom](T ext.Typed[FieldOps[Type0]], Λ, k, X, Y, B, O ext.Typed[ext.Set[Type0]], φ, y ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.Inst[Type0]().At(T, Λ, k, X, Y, B, O, φ, y)
 }
 
@@ -762,6 +763,6 @@ func (th standardEtaleStepValuationLiftThm) Read[S interface {
 	return standardEtaleStepValuationLiftReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th standardEtaleStepValuationLiftReading[Car0]) At[Type0 TypePhantom](Λ, k, X, Y, B, O Typed[Set[Type0]], φ, y Typed[Fun[Type0, Type0]]) Fact {
+func (th standardEtaleStepValuationLiftReading[Car0]) At[Type0 TypePhantom](Λ, k, X, Y, B, O ext.Typed[ext.Set[Type0]], φ, y ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.fact.At(Λ, k, X, Y, B, O, φ, y)
 }

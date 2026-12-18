@@ -8,6 +8,7 @@ package stopping_time
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/datatypes/option"
 	"github.com/euc-ai/xugo/library/registry"
@@ -40,7 +41,7 @@ func (th firstEntranceDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th firstEntranceDefThm) At[Type0 TypePhantom](B Typed[Set[Real]], M Typed[Fun2[Nat, Type0, Real]], x Typed[Type0]) Fact {
+func (th firstEntranceDefThm) At[Type0 TypePhantom](B ext.Typed[ext.Set[Real]], M ext.Typed[ext.Fun2[Nat, Type0, Real]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(B, M, x)
 }
 
@@ -56,7 +57,7 @@ func (th firstEntranceStoppingThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th firstEntranceStoppingThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], F Typed[Fun2[Nat, Set[Type0], Bool]], M Typed[Fun2[Nat, Type0, Real]], B Typed[Set[Real]]) Fact {
+func (th firstEntranceStoppingThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], F ext.Typed[ext.Fun2[Nat, ext.Set[Type0], Bool]], M ext.Typed[ext.Fun2[Nat, Type0, Real]], B ext.Typed[ext.Set[Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, F, M, B)
 }
 
@@ -68,7 +69,7 @@ func (th firstEntranceStoppingThm) Read(instance any) firstEntranceStoppingReadi
 	return firstEntranceStoppingReading{fact: Read(th.entry, instance)}
 }
 
-func (th firstEntranceStoppingReading) At[Type0 TypePhantom](M Typed[Fun2[Nat, Type0, Real]], B Typed[Set[Real]]) Fact {
+func (th firstEntranceStoppingReading) At[Type0 TypePhantom](M ext.Typed[ext.Fun2[Nat, Type0, Real]], B ext.Typed[ext.Set[Real]]) Fact {
 	return th.fact.At(M, B)
 }
 
@@ -84,7 +85,7 @@ func (th stoppedAmbientMeasurableThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th stoppedAmbientMeasurableThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], F Typed[Fun2[Nat, Set[Type0], Bool]], T Typed[Fun[Type0, Option[Nat]]], M Typed[Fun2[Nat, Type0, Real]]) Fact {
+func (th stoppedAmbientMeasurableThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], F ext.Typed[ext.Fun2[Nat, ext.Set[Type0], Bool]], T ext.Typed[ext.Fun[Type0, Option[Nat]]], M ext.Typed[ext.Fun2[Nat, Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, F, T, M)
 }
 
@@ -96,7 +97,7 @@ func (th stoppedAmbientMeasurableThm) Read(instance any) stoppedAmbientMeasurabl
 	return stoppedAmbientMeasurableReading{fact: Read(th.entry, instance)}
 }
 
-func (th stoppedAmbientMeasurableReading) At[Type0 TypePhantom](T Typed[Fun[Type0, Option[Nat]]], M Typed[Fun2[Nat, Type0, Real]]) Fact {
+func (th stoppedAmbientMeasurableReading) At[Type0 TypePhantom](T ext.Typed[ext.Fun[Type0, Option[Nat]]], M ext.Typed[ext.Fun2[Nat, Type0, Real]]) Fact {
 	return th.fact.At(T, M)
 }
 
@@ -112,7 +113,7 @@ func (th stoppedIncrementThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th stoppedIncrementThm) At[Type0 TypePhantom](M Typed[Fun2[Nat, Type0, Real]], T Typed[Fun[Type0, Option[Nat]]], n Typed[Nat], x Typed[Type0]) Fact {
+func (th stoppedIncrementThm) At[Type0 TypePhantom](M ext.Typed[ext.Fun2[Nat, Type0, Real]], T ext.Typed[ext.Fun[Type0, Option[Nat]]], n ext.Typed[Nat], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, T, n, x)
 }
 
@@ -128,7 +129,7 @@ func (th stoppedProcessAtBoundThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th stoppedProcessAtBoundThm) At[Type0 TypePhantom](M Typed[Fun2[Nat, Type0, Real]], T Typed[Fun[Type0, Option[Nat]]], N Typed[Nat], x Typed[Type0]) Fact {
+func (th stoppedProcessAtBoundThm) At[Type0 TypePhantom](M ext.Typed[ext.Fun2[Nat, Type0, Real]], T ext.Typed[ext.Fun[Type0, Option[Nat]]], N ext.Typed[Nat], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, T, N, x)
 }
 
@@ -148,7 +149,7 @@ func (th stoppedProcessDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th stoppedProcessDefThm) At[Type0 TypePhantom](M Typed[Fun2[Nat, Type0, Real]], T Typed[Fun[Type0, Option[Nat]]], n Typed[Nat], x Typed[Type0]) Fact {
+func (th stoppedProcessDefThm) At[Type0 TypePhantom](M ext.Typed[ext.Fun2[Nat, Type0, Real]], T ext.Typed[ext.Fun[Type0, Option[Nat]]], n ext.Typed[Nat], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, T, n, x)
 }
 
@@ -164,7 +165,7 @@ func (th stoppedSigmaAlgebraThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th stoppedSigmaAlgebraThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], F Typed[Fun2[Nat, Set[Type0], Bool]], T Typed[Fun[Type0, Option[Nat]]]) Fact {
+func (th stoppedSigmaAlgebraThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], F ext.Typed[ext.Fun2[Nat, ext.Set[Type0], Bool]], T ext.Typed[ext.Fun[Type0, Option[Nat]]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, F, T)
 }
 
@@ -176,7 +177,7 @@ func (th stoppedSigmaAlgebraThm) Read(instance any) stoppedSigmaAlgebraReading {
 	return stoppedSigmaAlgebraReading{fact: Read(th.entry, instance)}
 }
 
-func (th stoppedSigmaAlgebraReading) At[Type0 TypePhantom](F Typed[Fun2[Nat, Set[Type0], Bool]], T Typed[Fun[Type0, Option[Nat]]]) Fact {
+func (th stoppedSigmaAlgebraReading) At[Type0 TypePhantom](F ext.Typed[ext.Fun2[Nat, ext.Set[Type0], Bool]], T ext.Typed[ext.Fun[Type0, Option[Nat]]]) Fact {
 	return th.fact.At(F, T)
 }
 
@@ -196,7 +197,7 @@ func (th stoppedSigmaDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th stoppedSigmaDefThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], F Typed[Fun2[Nat, Set[Type0], Bool]], T Typed[Fun[Type0, Option[Nat]]]) Fact {
+func (th stoppedSigmaDefThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], F ext.Typed[ext.Fun2[Nat, ext.Set[Type0], Bool]], T ext.Typed[ext.Fun[Type0, Option[Nat]]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, F, T)
 }
 
@@ -212,7 +213,7 @@ func (th stoppedSigmaMonoThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th stoppedSigmaMonoThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], F Typed[Fun2[Nat, Set[Type0], Bool]], T, U Typed[Fun[Type0, Option[Nat]]]) Fact {
+func (th stoppedSigmaMonoThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], F ext.Typed[ext.Fun2[Nat, ext.Set[Type0], Bool]], T, U ext.Typed[ext.Fun[Type0, Option[Nat]]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, F, T, U)
 }
 
@@ -224,7 +225,7 @@ func (th stoppedSigmaMonoThm) Read(instance any) stoppedSigmaMonoReading {
 	return stoppedSigmaMonoReading{fact: Read(th.entry, instance)}
 }
 
-func (th stoppedSigmaMonoReading) At[Type0 TypePhantom](T, U Typed[Fun[Type0, Option[Nat]]]) Fact {
+func (th stoppedSigmaMonoReading) At[Type0 TypePhantom](T, U ext.Typed[ext.Fun[Type0, Option[Nat]]]) Fact {
 	return th.fact.At(T, U)
 }
 
@@ -240,7 +241,7 @@ func (th stoppedValueAtTruncationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th stoppedValueAtTruncationThm) At[Type0 TypePhantom](M Typed[Fun2[Nat, Type0, Real]], T Typed[Fun[Type0, Option[Nat]]], n Typed[Nat]) Fact {
+func (th stoppedValueAtTruncationThm) At[Type0 TypePhantom](M ext.Typed[ext.Fun2[Nat, Type0, Real]], T ext.Typed[ext.Fun[Type0, Option[Nat]]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, T, n)
 }
 
@@ -260,7 +261,7 @@ func (th stoppedValueDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th stoppedValueDefThm) At[Type0 TypePhantom](M Typed[Fun2[Nat, Type0, Real]], T Typed[Fun[Type0, Option[Nat]]], x Typed[Type0]) Fact {
+func (th stoppedValueDefThm) At[Type0 TypePhantom](M ext.Typed[ext.Fun2[Nat, Type0, Real]], T ext.Typed[ext.Fun[Type0, Option[Nat]]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, T, x)
 }
 
@@ -276,7 +277,7 @@ func (th stoppedValueMeasurableThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th stoppedValueMeasurableThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], F Typed[Fun2[Nat, Set[Type0], Bool]], T Typed[Fun[Type0, Option[Nat]]], M Typed[Fun2[Nat, Type0, Real]]) Fact {
+func (th stoppedValueMeasurableThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], F ext.Typed[ext.Fun2[Nat, ext.Set[Type0], Bool]], T ext.Typed[ext.Fun[Type0, Option[Nat]]], M ext.Typed[ext.Fun2[Nat, Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, F, T, M)
 }
 
@@ -288,7 +289,7 @@ func (th stoppedValueMeasurableThm) Read(instance any) stoppedValueMeasurableRea
 	return stoppedValueMeasurableReading{fact: Read(th.entry, instance)}
 }
 
-func (th stoppedValueMeasurableReading) At[Type0 TypePhantom](T Typed[Fun[Type0, Option[Nat]]], M Typed[Fun2[Nat, Type0, Real]]) Fact {
+func (th stoppedValueMeasurableReading) At[Type0 TypePhantom](T ext.Typed[ext.Fun[Type0, Option[Nat]]], M ext.Typed[ext.Fun2[Nat, Type0, Real]]) Fact {
 	return th.fact.At(T, M)
 }
 
@@ -304,7 +305,7 @@ func (th stoppedValueSomeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th stoppedValueSomeThm) At[Type0 TypePhantom](M Typed[Fun2[Nat, Type0, Real]], T Typed[Fun[Type0, Option[Nat]]], x Typed[Type0], k Typed[Nat]) Fact {
+func (th stoppedValueSomeThm) At[Type0 TypePhantom](M ext.Typed[ext.Fun2[Nat, Type0, Real]], T ext.Typed[ext.Fun[Type0, Option[Nat]]], x ext.Typed[Type0], k ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, T, x, k)
 }
 
@@ -320,7 +321,7 @@ func (th stoppingConstantsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th stoppingConstantsThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], F Typed[Fun2[Nat, Set[Type0], Bool]], n Typed[Nat]) Fact {
+func (th stoppingConstantsThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], F ext.Typed[ext.Fun2[Nat, ext.Set[Type0], Bool]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(Ω, F, n)
 }
 
@@ -336,7 +337,7 @@ func (th stoppingMinMaxThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th stoppingMinMaxThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], F Typed[Fun2[Nat, Set[Type0], Bool]], T, U Typed[Fun[Type0, Option[Nat]]]) Fact {
+func (th stoppingMinMaxThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], F ext.Typed[ext.Fun2[Nat, ext.Set[Type0], Bool]], T, U ext.Typed[ext.Fun[Type0, Option[Nat]]]) Fact {
 	return th.Inst[Type0]().At(Ω, F, T, U)
 }
 
@@ -348,7 +349,7 @@ func (th stoppingMinMaxThm) Read(instance any) stoppingMinMaxReading {
 	return stoppingMinMaxReading{fact: Read(th.entry, instance)}
 }
 
-func (th stoppingMinMaxReading) At[Type0 TypePhantom](U Typed[Fun[Type0, Option[Nat]]]) Fact {
+func (th stoppingMinMaxReading) At[Type0 TypePhantom](U ext.Typed[ext.Fun[Type0, Option[Nat]]]) Fact {
 	return th.fact.At(U)
 }
 
@@ -368,7 +369,7 @@ func (th stoppingTimeDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th stoppingTimeDefThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], F Typed[Fun2[Nat, Set[Type0], Bool]], T Typed[Fun[Type0, Option[Nat]]]) Fact {
+func (th stoppingTimeDefThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], F ext.Typed[ext.Fun2[Nat, ext.Set[Type0], Bool]], T ext.Typed[ext.Fun[Type0, Option[Nat]]]) Fact {
 	return th.Inst[Type0]().At(Ω, F, T)
 }
 
@@ -384,7 +385,7 @@ func (th stoppingTimeExtendedMeasurableThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th stoppingTimeExtendedMeasurableThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], T Typed[Fun[Type0, Option[Nat]]]) Fact {
+func (th stoppingTimeExtendedMeasurableThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], T ext.Typed[ext.Fun[Type0, Option[Nat]]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, T)
 }
 
@@ -396,7 +397,7 @@ func (th stoppingTimeExtendedMeasurableThm) Read(instance any) stoppingTimeExten
 	return stoppingTimeExtendedMeasurableReading{fact: Read(th.entry, instance)}
 }
 
-func (th stoppingTimeExtendedMeasurableReading) At[Type0 TypePhantom](T Typed[Fun[Type0, Option[Nat]]]) Fact {
+func (th stoppingTimeExtendedMeasurableReading) At[Type0 TypePhantom](T ext.Typed[ext.Fun[Type0, Option[Nat]]]) Fact {
 	return th.fact.At(T)
 }
 
@@ -412,7 +413,7 @@ func (th stoppingTimeLevelSetsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th stoppingTimeLevelSetsThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], F Typed[Fun2[Nat, Set[Type0], Bool]], T Typed[Fun[Type0, Option[Nat]]]) Fact {
+func (th stoppingTimeLevelSetsThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], F ext.Typed[ext.Fun2[Nat, ext.Set[Type0], Bool]], T ext.Typed[ext.Fun[Type0, Option[Nat]]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, F, T)
 }
 
@@ -424,7 +425,7 @@ func (th stoppingTimeLevelSetsThm) Read(instance any) stoppingTimeLevelSetsReadi
 	return stoppingTimeLevelSetsReading{fact: Read(th.entry, instance)}
 }
 
-func (th stoppingTimeLevelSetsReading) At[Type0 TypePhantom](T Typed[Fun[Type0, Option[Nat]]]) Fact {
+func (th stoppingTimeLevelSetsReading) At[Type0 TypePhantom](T ext.Typed[ext.Fun[Type0, Option[Nat]]]) Fact {
 	return th.fact.At(T)
 }
 
@@ -440,7 +441,7 @@ func (th stoppingTruncationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th stoppingTruncationThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], F Typed[Fun2[Nat, Set[Type0], Bool]], T Typed[Fun[Type0, Option[Nat]]], n Typed[Nat]) Fact {
+func (th stoppingTruncationThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], F ext.Typed[ext.Fun2[Nat, ext.Set[Type0], Bool]], T ext.Typed[ext.Fun[Type0, Option[Nat]]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(Ω, F, T, n)
 }
 
@@ -452,7 +453,7 @@ func (th stoppingTruncationThm) Read(instance any) stoppingTruncationReading {
 	return stoppingTruncationReading{fact: Read(th.entry, instance)}
 }
 
-func (th stoppingTruncationReading) At(n Typed[Nat]) Fact {
+func (th stoppingTruncationReading) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -464,7 +465,7 @@ func (th timeLeClausesThm) DepName() string { return th.entry.Name }
 
 func (th timeLeClausesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th timeLeClausesThm) At(m, n Typed[Nat]) Fact {
+func (th timeLeClausesThm) At(m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -480,7 +481,7 @@ func (th timeLeDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th timeLeDefThm) At(s, t Typed[Option[Nat]]) Fact {
+func (th timeLeDefThm) At(s, t ext.Typed[Option[Nat]]) Fact {
 	return At(th.entry, s, t)
 }
 
@@ -492,7 +493,7 @@ func (th timeLeSomeThm) DepName() string { return th.entry.Name }
 
 func (th timeLeSomeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th timeLeSomeThm) At(t Typed[Option[Nat]], n Typed[Nat]) Fact {
+func (th timeLeSomeThm) At(t ext.Typed[Option[Nat]], n ext.Typed[Nat]) Fact {
 	return At(th.entry, t, n)
 }
 
@@ -504,7 +505,7 @@ func (th timeLeTransThm) DepName() string { return th.entry.Name }
 
 func (th timeLeTransThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th timeLeTransThm) At(r, s, t Typed[Option[Nat]]) Fact {
+func (th timeLeTransThm) At(r, s, t ext.Typed[Option[Nat]]) Fact {
 	return At(th.entry, r, s, t)
 }
 
@@ -516,7 +517,7 @@ func (th timeLeTransThm) Read(instance any) timeLeTransReading {
 	return timeLeTransReading{fact: Read(th.entry, instance)}
 }
 
-func (th timeLeTransReading) At(t Typed[Option[Nat]]) Fact {
+func (th timeLeTransReading) At(t ext.Typed[Option[Nat]]) Fact {
 	return th.fact.At(t)
 }
 
@@ -528,7 +529,7 @@ func (th timeMinNatClausesThm) DepName() string { return th.entry.Name }
 
 func (th timeMinNatClausesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th timeMinNatClausesThm) At(t Typed[Option[Nat]], n Typed[Nat]) Fact {
+func (th timeMinNatClausesThm) At(t ext.Typed[Option[Nat]], n ext.Typed[Nat]) Fact {
 	return At(th.entry, t, n)
 }
 
@@ -544,7 +545,7 @@ func (th timeMinNatDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th timeMinNatDefThm) At(t Typed[Option[Nat]], n Typed[Nat]) Fact {
+func (th timeMinNatDefThm) At(t ext.Typed[Option[Nat]], n ext.Typed[Nat]) Fact {
 	return At(th.entry, t, n)
 }
 
@@ -560,6 +561,6 @@ func (th timeToExtendedDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th timeToExtendedDefThm) At(t Typed[Option[Nat]]) Fact {
+func (th timeToExtendedDefThm) At(t ext.Typed[Option[Nat]]) Fact {
 	return At(th.entry, t)
 }

@@ -1,6 +1,7 @@
 package certified_separator
 
 import (
+	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -136,7 +137,7 @@ var PortNamesDef = portNamesDefThm{family.Define(registry.DefEntry{
 
 var PortSchemeDef = portSchemeDefThm{family.Define(registry.DefEntry{
 	Name: "PortSchemeDef",
-	Key:  "prop_c55f708aeea52a2e",
+	Key:  "prop_dbd94f092a509df0",
 	Deps: []registry.EntryLike{
 		PortChecksDef,
 		PortNamesDef,
@@ -159,16 +160,16 @@ var PortSchemeDef = portSchemeDefThm{family.Define(registry.DefEntry{
 			"    port_scheme(a, K, M, A, t, r) ⇔ " +
 			"    ∀V:set(num). ∀σ:(prod(num, num) → prod(num, num)). ∀p:(num → num). " +
 			"        port_map_on(V, σ) ∧ port_names(V, M, p) ⇒ " +
-			"        ∃z:(num → num). " +
-			"            port_checks(V, σ, p, A, t, z) ∧ " +
-			"            (∀y:(num → num). port_checks(V, σ, p, A, t, y) ⇒ y = z) ∧ " +
+			"        (∃!z:(num → num). port_checks(V, σ, p, A, t, z)) ∧ " +
+			"        (∀z:(num → num). " +
+			"            port_checks(V, σ, p, A, t, z) ⇒ " +
 			"            port_clusters(V, σ, λu:num. r(z(u))) ∧ " +
 			"            (∀u:num. " +
 			"                u ∈ V ⇒ " +
 			"                (∃v:num. v ∈ V ∧ p(v) = r(z(u)) ∧ r(z(v)) = r(z(u))) ∧ " +
 			"                card({v:num | v ∈ V ∧ r(z(v)) = r(z(u))}) ≤ K) ∧ " +
 			"            (∀k:num. " +
-			"                port_sparse(V, σ, k) ⇒ a * port_cross(V, σ, λu:num. r(z(u))) ≤ card(V) + K * k)",
+			"                port_sparse(V, σ, k) ⇒ a * port_cross(V, σ, λu:num. r(z(u))) ≤ card(V) + K * k))",
 	},
 })}
 
@@ -185,5 +186,53 @@ var PortTestInputDef = portTestInputDefThm{family.Define(registry.DefEntry{
 			"    2 ^ d * z + " +
 			"    nat_sum({i:num | i < 4}, " +
 			"        λi:num. 2 ^ (2 * d + (2 * d + 2) * i) * (u(i) + 4 * (v(i) + 2 ^ d * w(i))))",
+	},
+})}
+
+// PortTreeTestDef — the radius-one test of a spanning-tree label. A label x
+// packs five fields in base B: the size of the component in the lowest digit,
+// then the name of the root, the depth below the root and the port towards
+// the parent, and the subtree total above them. A vertex named a reads its
+// own label x, the reverse ports P, the names Q and the labels Z behind its
+// four ports; a port is a real edge where the name behind it is not a. The
+// test asks that the root's name is the least name seen and a has depth 0
+// exactly when it is the root's name; that root and size agree across every
+// edge and the depth drops by at most one along it; that the root has port 0
+// and size equal to its total; that any other vertex names as parent its
+// first port towards depth one less; and that the total is one more than the
+// totals behind the ports whose vertex names this vertex as its parent.
+var PortTreeTestDef = portTreeTestDefThm{family.Define(registry.DefEntry{
+	Name:  "PortTreeTestDef",
+	Key:   "prop_49ddafb178978279",
+	Deps:  []registry.EntryLike{},
+	Const: "port_tree_test",
+	Type:  "num → num → num → (num → num) → (num → num) → (num → num) → bool",
+	Equations: []string{
+		"∀B a x:num. ∀P Q Z:(num → num). " +
+			"    port_tree_test(B, a, x, P, Q, Z) ⇔ " +
+			"    «root»(x) ≤ a ∧ " +
+			"    («depth»(x) = 0 ⇔ a = «root»(x)) ∧ " +
+			"    (∀i:num. " +
+			"        i < 4 ∧ Q(i) ≠ a ⇒ " +
+			"        «root»(Z(i)) = «root»(x) ∧ rem(Z(i), B) = rem(x, B) ∧ «depth»(x) ≤ «depth»(Z(i)) + 1) ∧ " +
+			"    («depth»(x) = 0 ⇒ «port»(x) = 0 ∧ rem(x, B) = «total»(x)) ∧ " +
+			"    (0 < «depth»(x) ⇒ " +
+			"        «port»(x) < 4 ∧ " +
+			"        Q(«port»(x)) ≠ a ∧ " +
+			"        «depth»(Z(«port»(x))) + 1 = «depth»(x) ∧ " +
+			"        (∀i:num. i < «port»(x) ∧ Q(i) ≠ a ⇒ «depth»(Z(i)) + 1 ≠ «depth»(x))) ∧ " +
+			"    «total»(x) = " +
+			"    1 + " +
+			"    sum({i:num | i < 4}, " +
+			"        λi:num. " +
+			"            COND(Q(i) ≠ a ∧ «depth»(Z(i)) = «depth»(x) + 1 ∧ «port»(Z(i)) = P(i), " +
+			"                «total»(Z(i)), " +
+			"                0))",
+	},
+	Abbrev: Abbrev{
+		{Name: "root", Text: "λy:num. rem(div(y, B), B)"},
+		{Name: "depth", Text: "λy:num. rem(div(div(y, B), B), B)"},
+		{Name: "port", Text: "λy:num. rem(div(div(div(y, B), B), B), B)"},
+		{Name: "total", Text: "λy:num. div(div(div(div(y, B), B), B), B)"},
 	},
 })}

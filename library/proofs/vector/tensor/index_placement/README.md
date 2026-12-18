@@ -34,6 +34,8 @@ Statements and their proofs follow the constitution
 | `GroupCoeffPacking` | at the packs of a choice of T's labels over the indices placed at each site, the grouped coefficient is T's at the choice read off in the fibres |
 | `GroupNonzero` | placing the indices of a nonzero tensor at sites gives a nonzero tensor, for a tensor whose indices outside I carry the one label λk. 0 and whose coefficient vanishes off its choices of labels on I |
 | `GroupNonzeroConverse` | where the grouped tensor's coefficient is not zero, so is T's at the choice it unpacks to |
+| `GroupSiteNonzero` | placing the indices of a nonzero tensor on I at sites gives a nonzero tensor |
+| `GroupSiteNonzeroConverse` | a tensor whose placed tensor is nonzero is nonzero |
 | `GroupSum` | placing indices at sites is additive: the placed sum of two tensors with the same labels is the sum of the placed tensors |
 | `GroupCongruence` | where a tensor whose indices outside I carry the one label `λk. 0` is placed depends only on the places of the indices in I |
 

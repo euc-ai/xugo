@@ -166,6 +166,7 @@ fails on a stale file and names the command.
 | the landmarks list in `site/landmarks.html` and `site/zh/landmarks.html`, between their `<!-- landmarks … -->` marks, from `site/landmarks.json` | `go generate ./library/landmarks` |
 | a `*.pb.go` | `protoc`, by the command in its `.proto`'s header |
 | `.agents/skills/prove/SKILL.md`, `.gemini/skills/prove/SKILL.md`: the /prove skill, for harnesses that look for a skill there | `mkdir -p .agents/skills/prove .gemini/skills/prove && cp .claude/skills/prove/SKILL.md .agents/skills/prove/SKILL.md && cp .claude/skills/prove/SKILL.md .gemini/skills/prove/SKILL.md`; the skill is edited under `.claude/` |
+| `.agents/skills/narrate/`, `.gemini/skills/narrate/` | `cp -R .claude/skills/narrate .agents/skills/ && cp -R .claude/skills/narrate .gemini/skills/` from the edited skill under `.claude/` |
 
 `go generate ./library/...` runs the first five; `TestLintSiteLandmarksCurrent` holds the landmarks pages to their list.
 The family generator links the whole corpus, so `go generate

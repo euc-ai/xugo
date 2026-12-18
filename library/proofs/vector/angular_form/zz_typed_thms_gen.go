@@ -8,6 +8,8 @@ package angular_form
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
+	"github.com/euc-ai/xugo/ext/dimtypes"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -25,7 +27,7 @@ func (th angularVolumeDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th angularVolumeDefThm) At(m Typed[Nat], y Typed[Fun[Nat, Real]], P Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th angularVolumeDefThm) At(m ext.Typed[Nat], y ext.Typed[ext.Fun[Nat, Real]], P ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return At(th.entry, m, y, P)
 }
 
@@ -41,7 +43,7 @@ func (th connectionDifferenceDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th connectionDifferenceDefThm) At[DimD DimPhantom](r Typed[Nat], W Typed[Set[Fun[Nat, Real]]], B Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]], u Typed[Fun2[Nat, Fun[Nat, Real], Real]], i, j Typed[Nat], x *Vec[Real, DimD], P Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th connectionDifferenceDefThm) At[DimD DimPhantom](r ext.Typed[Nat], W ext.Typed[ext.Set[ext.Fun[Nat, Real]]], B ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]], u ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Real], Real]], i, j ext.Typed[Nat], x *dimtypes.Vec[Real, DimD], P ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return At(th.entry, proof.SameDimension(x.Dim()), r, W, B, u, i, j, x, P)
 }
 
@@ -57,7 +59,7 @@ func (th radialCutoffDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th radialCutoffDefThm) At(a, b Typed[Real], ρ Typed[Fun[Real, Real]]) Fact {
+func (th radialCutoffDefThm) At(a, b ext.Typed[Real], ρ ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return At(th.entry, a, b, ρ)
 }
 
@@ -69,7 +71,7 @@ func (th radialCutoffExistsThm) DepName() string { return th.entry.Name }
 
 func (th radialCutoffExistsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th radialCutoffExistsThm) At(a, b Typed[Real]) Fact {
+func (th radialCutoffExistsThm) At(a, b ext.Typed[Real]) Fact {
 	return At(th.entry, a, b)
 }
 
@@ -93,6 +95,6 @@ func (th transgressionDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th transgressionDefThm) At(d, r Typed[Nat], W Typed[Set[Fun[Nat, Real]]], B Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]], u Typed[Fun2[Nat, Fun[Nat, Real], Real]]) Fact {
+func (th transgressionDefThm) At(d, r ext.Typed[Nat], W ext.Typed[ext.Set[ext.Fun[Nat, Real]]], B ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]], u ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Real], Real]]) Fact {
 	return At(th.entry, d, r, W, B, u)
 }

@@ -149,6 +149,10 @@ up the whole set (`OpenCountableIntervalUnion`).
 | `ConnectedImpInterval` | `connected_in(real_topology, s) ⇒ real_interval(s)` |
 | `ConnectedIffInterval` | `connected_in(real_topology, s) ⇔ real_interval(s)` |
 | `ClosedIntervalCompact` | `compact_in(real_topology, ⟦a, b⟧)` |
+| `NonpositiveClosed` | `closed_in(real_topology, {x \| x ≤ &0})` |
+| `ClosedIntervalSubspace` | A closed interval, as a subspace of the line, has the interval as its points, is compact, and includes continuously into the line. |
+| `CoordinateBoxCompact` | The functions lying between two bounds coordinate by coordinate form a compact set of the power of the line. |
+| `IntervalBoxCompact` | A product of closed intervals, one for each index of a set, is compact in the product of real lines over the set. |
 | `CompactBounded` | `compact_in(real_topology, k) ⇒ ∃B. ∀x. x ∈ k ⇒ real_abs(x) ≤ B` |
 | `SupClosedAttained` | `closed_in(real_topology, s) ∧ s ≠ ∅ ∧ (∃b. ∀x. x ∈ s ⇒ x ≤ b) ⇒ sup(s) ∈ s` |
 | `InfClosedAttained` | `closed_in(real_topology, s) ∧ s ≠ ∅ ∧ (∃b. ∀x. x ∈ s ⇒ b ≤ x) ⇒ inf(s) ∈ s` |

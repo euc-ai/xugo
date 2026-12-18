@@ -8,6 +8,7 @@ package tensor_envelope
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
@@ -36,7 +37,7 @@ func (th capRelaySharedTightThm) DepName() string { return th.entry.Name }
 
 func (th capRelaySharedTightThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th capRelaySharedTightThm) At(K Typed[FieldOps[Complex]], P Typed[Set[Complex]], t Typed[Real], H, p Typed[Fun[SiteTensor[Complex, Fun[Nat, Real]], Real]]) Fact {
+func (th capRelaySharedTightThm) At(K ext.Typed[FieldOps[Complex]], P ext.Typed[ext.Set[Complex]], t ext.Typed[Real], H, p ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]]) Fact {
 	return At(th.entry, K, P, t, H, p)
 }
 
@@ -48,7 +49,7 @@ func (th capRelaySharedTightThm) Read(instance any) capRelaySharedTightReading {
 	return capRelaySharedTightReading{fact: Read(th.entry, instance)}
 }
 
-func (th capRelaySharedTightReading) At(P Typed[Set[Complex]], t Typed[Real], H, p Typed[Fun[SiteTensor[Complex, Fun[Nat, Real]], Real]]) Fact {
+func (th capRelaySharedTightReading) At(P ext.Typed[ext.Set[Complex]], t ext.Typed[Real], H, p ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]]) Fact {
 	return th.fact.At(P, t, H, p)
 }
 
@@ -64,7 +65,7 @@ func (th capZeroMaskDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th capZeroMaskDefThm) At(k, m Typed[Nat], h, u, v, g Typed[Fun[Nat, Nat]]) Fact {
+func (th capZeroMaskDefThm) At(k, m ext.Typed[Nat], h, u, v, g ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return At(th.entry, k, m, h, u, v, g)
 }
 
@@ -76,7 +77,7 @@ func (th capZeroSumMaskThm) DepName() string { return th.entry.Name }
 
 func (th capZeroSumMaskThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th capZeroSumMaskThm) At(k, m Typed[Nat], h, u, v, g Typed[Fun[Nat, Nat]]) Fact {
+func (th capZeroSumMaskThm) At(k, m ext.Typed[Nat], h, u, v, g ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return At(th.entry, k, m, h, u, v, g)
 }
 
@@ -88,7 +89,7 @@ func (th envelopeMinorantThm) DepName() string { return th.entry.Name }
 
 func (th envelopeMinorantThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th envelopeMinorantThm) At(K Typed[FieldOps[Complex]], P Typed[Set[Complex]], t Typed[Real], H Typed[Fun[SiteTensor[Complex, Fun[Nat, Real]], Real]], S Typed[Set[Fun[Nat, Real]]], w Typed[Real], T Typed[SiteTensor[Complex, Fun[Nat, Real]]]) Fact {
+func (th envelopeMinorantThm) At(K ext.Typed[FieldOps[Complex]], P ext.Typed[ext.Set[Complex]], t ext.Typed[Real], H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], w ext.Typed[Real], T ext.Typed[SiteTensor[Complex, ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, K, P, t, H, S, w, T)
 }
 
@@ -100,7 +101,7 @@ func (th envelopeMinorantThm) Read(instance any) envelopeMinorantReading {
 	return envelopeMinorantReading{fact: Read(th.entry, instance)}
 }
 
-func (th envelopeMinorantReading) At(P Typed[Set[Complex]], t Typed[Real], H Typed[Fun[SiteTensor[Complex, Fun[Nat, Real]], Real]], S Typed[Set[Fun[Nat, Real]]], w Typed[Real], T Typed[SiteTensor[Complex, Fun[Nat, Real]]]) Fact {
+func (th envelopeMinorantReading) At(P ext.Typed[ext.Set[Complex]], t ext.Typed[Real], H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], w ext.Typed[Real], T ext.Typed[SiteTensor[Complex, ext.Fun[Nat, Real]]]) Fact {
 	return th.fact.At(P, t, H, S, w, T)
 }
 
@@ -112,7 +113,7 @@ func (th integralCapRelayThm) DepName() string { return th.entry.Name }
 
 func (th integralCapRelayThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th integralCapRelayThm) At(K Typed[FieldOps[Complex]], P Typed[Set[Complex]], t Typed[Real], H, p Typed[Fun[SiteTensor[Complex, Fun[Nat, Real]], Real]], S, U Typed[Set[Fun[Nat, Real]]], a, b, c Typed[Fun[Nat, Real]], n Typed[Nat]) Fact {
+func (th integralCapRelayThm) At(K ext.Typed[FieldOps[Complex]], P ext.Typed[ext.Set[Complex]], t ext.Typed[Real], H, p ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], S, U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], a, b, c ext.Typed[ext.Fun[Nat, Real]], n ext.Typed[Nat]) Fact {
 	return At(th.entry, K, P, t, H, p, S, U, a, b, c, n)
 }
 
@@ -124,7 +125,7 @@ func (th integralCapRelayThm) Read(instance any) integralCapRelayReading {
 	return integralCapRelayReading{fact: Read(th.entry, instance)}
 }
 
-func (th integralCapRelayReading) At(P Typed[Set[Complex]], t Typed[Real], H, p Typed[Fun[SiteTensor[Complex, Fun[Nat, Real]], Real]], S, U Typed[Set[Fun[Nat, Real]]], a, b, c Typed[Fun[Nat, Real]], n Typed[Nat]) Fact {
+func (th integralCapRelayReading) At(P ext.Typed[ext.Set[Complex]], t ext.Typed[Real], H, p ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], S, U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], a, b, c ext.Typed[ext.Fun[Nat, Real]], n ext.Typed[Nat]) Fact {
 	return th.fact.At(P, t, H, p, S, U, a, b, c, n)
 }
 
@@ -136,7 +137,7 @@ func (th localAffordableSplitThm) DepName() string { return th.entry.Name }
 
 func (th localAffordableSplitThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th localAffordableSplitThm) At(K Typed[FieldOps[Complex]], S Typed[Set[Fun[Nat, Real]]], T Typed[SiteTensor[Complex, Fun[Nat, Real]]], H Typed[Fun[SiteTensor[Complex, Fun[Nat, Real]], Real]], V Typed[Set[Set[Complex]]], t Typed[Real]) Fact {
+func (th localAffordableSplitThm) At(K ext.Typed[FieldOps[Complex]], S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], T ext.Typed[SiteTensor[Complex, ext.Fun[Nat, Real]]], H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], V ext.Typed[ext.Set[ext.Set[Complex]]], t ext.Typed[Real]) Fact {
 	return At(th.entry, K, S, T, H, V, t)
 }
 
@@ -148,7 +149,7 @@ func (th localAffordableSplitThm) Read(instance any) localAffordableSplitReading
 	return localAffordableSplitReading{fact: Read(th.entry, instance)}
 }
 
-func (th localAffordableSplitReading) At(S Typed[Set[Fun[Nat, Real]]], T Typed[SiteTensor[Complex, Fun[Nat, Real]]], H Typed[Fun[SiteTensor[Complex, Fun[Nat, Real]], Real]], V Typed[Set[Set[Complex]]], t Typed[Real]) Fact {
+func (th localAffordableSplitReading) At(S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], T ext.Typed[SiteTensor[Complex, ext.Fun[Nat, Real]]], H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], V ext.Typed[ext.Set[ext.Set[Complex]]], t ext.Typed[Real]) Fact {
 	return th.fact.At(S, T, H, V, t)
 }
 
@@ -160,7 +161,7 @@ func (th localSelectionThm) DepName() string { return th.entry.Name }
 
 func (th localSelectionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th localSelectionThm) At(K Typed[FieldOps[Complex]], S Typed[Set[Fun[Nat, Real]]], T Typed[SiteTensor[Complex, Fun[Nat, Real]]], H Typed[Fun[SiteTensor[Complex, Fun[Nat, Real]], Real]], V Typed[Set[Set[Complex]]], t Typed[Real]) Fact {
+func (th localSelectionThm) At(K ext.Typed[FieldOps[Complex]], S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], T ext.Typed[SiteTensor[Complex, ext.Fun[Nat, Real]]], H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], V ext.Typed[ext.Set[ext.Set[Complex]]], t ext.Typed[Real]) Fact {
 	return At(th.entry, K, S, T, H, V, t)
 }
 
@@ -172,7 +173,7 @@ func (th localSelectionThm) Read(instance any) localSelectionReading {
 	return localSelectionReading{fact: Read(th.entry, instance)}
 }
 
-func (th localSelectionReading) At(S Typed[Set[Fun[Nat, Real]]], T Typed[SiteTensor[Complex, Fun[Nat, Real]]], H Typed[Fun[SiteTensor[Complex, Fun[Nat, Real]], Real]], V Typed[Set[Set[Complex]]], t Typed[Real]) Fact {
+func (th localSelectionReading) At(S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], T ext.Typed[SiteTensor[Complex, ext.Fun[Nat, Real]]], H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], V ext.Typed[ext.Set[ext.Set[Complex]]], t ext.Typed[Real]) Fact {
 	return th.fact.At(S, T, H, V, t)
 }
 
@@ -184,7 +185,7 @@ func (th orbitExtractionThm) DepName() string { return th.entry.Name }
 
 func (th orbitExtractionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th orbitExtractionThm) At(K Typed[FieldOps[Complex]], P Typed[Set[Complex]], t Typed[Real], H Typed[Fun[SiteTensor[Complex, Fun[Nat, Real]], Real]], S Typed[Set[Fun[Nat, Real]]], w Typed[Real], T Typed[SiteTensor[Complex, Fun[Nat, Real]]]) Fact {
+func (th orbitExtractionThm) At(K ext.Typed[FieldOps[Complex]], P ext.Typed[ext.Set[Complex]], t ext.Typed[Real], H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], w ext.Typed[Real], T ext.Typed[SiteTensor[Complex, ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, K, P, t, H, S, w, T)
 }
 
@@ -196,7 +197,7 @@ func (th orbitExtractionThm) Read(instance any) orbitExtractionReading {
 	return orbitExtractionReading{fact: Read(th.entry, instance)}
 }
 
-func (th orbitExtractionReading) At(P Typed[Set[Complex]], t Typed[Real], H Typed[Fun[SiteTensor[Complex, Fun[Nat, Real]], Real]], S Typed[Set[Fun[Nat, Real]]], w Typed[Real], T Typed[SiteTensor[Complex, Fun[Nat, Real]]]) Fact {
+func (th orbitExtractionReading) At(P ext.Typed[ext.Set[Complex]], t ext.Typed[Real], H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], w ext.Typed[Real], T ext.Typed[SiteTensor[Complex, ext.Fun[Nat, Real]]]) Fact {
 	return th.fact.At(P, t, H, S, w, T)
 }
 
@@ -208,7 +209,7 @@ func (th subadditiveHullThm) DepName() string { return th.entry.Name }
 
 func (th subadditiveHullThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th subadditiveHullThm) At(K Typed[FieldOps[Complex]], P Typed[Set[Complex]], t Typed[Real], H Typed[Fun[SiteTensor[Complex, Fun[Nat, Real]], Real]], S Typed[Set[Fun[Nat, Real]]], w Typed[Real], T, U Typed[SiteTensor[Complex, Fun[Nat, Real]]]) Fact {
+func (th subadditiveHullThm) At(K ext.Typed[FieldOps[Complex]], P ext.Typed[ext.Set[Complex]], t ext.Typed[Real], H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], w ext.Typed[Real], T, U ext.Typed[SiteTensor[Complex, ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, K, P, t, H, S, w, T, U)
 }
 
@@ -220,7 +221,7 @@ func (th subadditiveHullThm) Read(instance any) subadditiveHullReading {
 	return subadditiveHullReading{fact: Read(th.entry, instance)}
 }
 
-func (th subadditiveHullReading) At(P Typed[Set[Complex]], t Typed[Real], H Typed[Fun[SiteTensor[Complex, Fun[Nat, Real]], Real]], S Typed[Set[Fun[Nat, Real]]], w Typed[Real], T, U Typed[SiteTensor[Complex, Fun[Nat, Real]]]) Fact {
+func (th subadditiveHullReading) At(P ext.Typed[ext.Set[Complex]], t ext.Typed[Real], H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], w ext.Typed[Real], T, U ext.Typed[SiteTensor[Complex, ext.Fun[Nat, Real]]]) Fact {
 	return th.fact.At(P, t, H, S, w, T, U)
 }
 
@@ -236,7 +237,7 @@ func (th tensorHullCostsDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th tensorHullCostsDefThm) At(K Typed[FieldOps[Complex]], P Typed[Set[Complex]], t Typed[Real], H Typed[Fun[SiteTensor[Complex, Fun[Nat, Real]], Real]], S Typed[Set[Fun[Nat, Real]]], w Typed[Real], T Typed[SiteTensor[Complex, Fun[Nat, Real]]]) Fact {
+func (th tensorHullCostsDefThm) At(K ext.Typed[FieldOps[Complex]], P ext.Typed[ext.Set[Complex]], t ext.Typed[Real], H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], w ext.Typed[Real], T ext.Typed[SiteTensor[Complex, ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, K, P, t, H, S, w, T)
 }
 
@@ -252,7 +253,7 @@ func (th tensorHullDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th tensorHullDefThm) At(K Typed[FieldOps[Complex]], P Typed[Set[Complex]], t Typed[Real], H Typed[Fun[SiteTensor[Complex, Fun[Nat, Real]], Real]], S Typed[Set[Fun[Nat, Real]]], w Typed[Real], T Typed[SiteTensor[Complex, Fun[Nat, Real]]]) Fact {
+func (th tensorHullDefThm) At(K ext.Typed[FieldOps[Complex]], P ext.Typed[ext.Set[Complex]], t ext.Typed[Real], H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], w ext.Typed[Real], T ext.Typed[SiteTensor[Complex, ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, K, P, t, H, S, w, T)
 }
 
@@ -268,7 +269,7 @@ func (th tensorMinorantDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th tensorMinorantDefThm) At(K Typed[FieldOps[Complex]], P Typed[Set[Complex]], t Typed[Real], H, p Typed[Fun[SiteTensor[Complex, Fun[Nat, Real]], Real]]) Fact {
+func (th tensorMinorantDefThm) At(K ext.Typed[FieldOps[Complex]], P ext.Typed[ext.Set[Complex]], t ext.Typed[Real], H, p ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]]) Fact {
 	return At(th.entry, K, P, t, H, p)
 }
 
@@ -284,7 +285,7 @@ func (th tensorTightDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th tensorTightDefThm) At(H, p Typed[Fun[SiteTensor[Complex, Fun[Nat, Real]], Real]], d Typed[Nat]) Fact {
+func (th tensorTightDefThm) At(H, p ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], d ext.Typed[Nat]) Fact {
 	return At(th.entry, H, p, d)
 }
 
@@ -296,7 +297,7 @@ func (th upgradeLocalPriceThm) DepName() string { return th.entry.Name }
 
 func (th upgradeLocalPriceThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th upgradeLocalPriceThm) At(K Typed[FieldOps[Complex]], P Typed[Set[Complex]], t Typed[Real], H, p Typed[Fun[SiteTensor[Complex, Fun[Nat, Real]], Real]]) Fact {
+func (th upgradeLocalPriceThm) At(K ext.Typed[FieldOps[Complex]], P ext.Typed[ext.Set[Complex]], t ext.Typed[Real], H, p ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]]) Fact {
 	return At(th.entry, K, P, t, H, p)
 }
 
@@ -308,7 +309,7 @@ func (th upgradeLocalPriceThm) Read(instance any) upgradeLocalPriceReading {
 	return upgradeLocalPriceReading{fact: Read(th.entry, instance)}
 }
 
-func (th upgradeLocalPriceReading) At(P Typed[Set[Complex]], t Typed[Real], H, p Typed[Fun[SiteTensor[Complex, Fun[Nat, Real]], Real]]) Fact {
+func (th upgradeLocalPriceReading) At(P ext.Typed[ext.Set[Complex]], t ext.Typed[Real], H, p ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]]) Fact {
 	return th.fact.At(P, t, H, p)
 }
 
@@ -320,7 +321,7 @@ func (th wireConcatenationTightThm) DepName() string { return th.entry.Name }
 
 func (th wireConcatenationTightThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th wireConcatenationTightThm) At(K Typed[FieldOps[Complex]], S Typed[Set[Fun[Nat, Real]]], T Typed[SiteTensor[Complex, Fun[Nat, Real]]], H Typed[Fun[SiteTensor[Complex, Fun[Nat, Real]], Real]], V Typed[Set[Set[Complex]]], t Typed[Real]) Fact {
+func (th wireConcatenationTightThm) At(K ext.Typed[FieldOps[Complex]], S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], T ext.Typed[SiteTensor[Complex, ext.Fun[Nat, Real]]], H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], V ext.Typed[ext.Set[ext.Set[Complex]]], t ext.Typed[Real]) Fact {
 	return At(th.entry, K, S, T, H, V, t)
 }
 
@@ -332,6 +333,6 @@ func (th wireConcatenationTightThm) Read(instance any) wireConcatenationTightRea
 	return wireConcatenationTightReading{fact: Read(th.entry, instance)}
 }
 
-func (th wireConcatenationTightReading) At(S Typed[Set[Fun[Nat, Real]]], T Typed[SiteTensor[Complex, Fun[Nat, Real]]], H Typed[Fun[SiteTensor[Complex, Fun[Nat, Real]], Real]], V Typed[Set[Set[Complex]]], t Typed[Real]) Fact {
+func (th wireConcatenationTightReading) At(S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], T ext.Typed[SiteTensor[Complex, ext.Fun[Nat, Real]]], H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], V ext.Typed[ext.Set[ext.Set[Complex]]], t ext.Typed[Real]) Fact {
 	return th.fact.At(S, T, H, V, t)
 }

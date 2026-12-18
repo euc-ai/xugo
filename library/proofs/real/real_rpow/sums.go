@@ -1,7 +1,7 @@
 // sums.go — sums and growth of real powers of the natural numbers: the
 // step between consecutive powers, the tail and the head of the sum of
 // n^(−x−1) and n^(x−1), the convergence of Σ n^(−σ) for σ > 1, and the
-// logarithm against a small power.
+// logarithm against a small power and against n itself.
 
 package real_rpow
 
@@ -588,6 +588,39 @@ var LogOverRpowTendsToZero = logOverRpowTendsToZeroThm{family.Add(registry.Proof
 						"c", upper).Where(
 						"N", a.TermAs[Nat]("0"))))
 		}),
+})}
+
+// LogOverIndexTendsToZero — log n / n tends to zero: past 0 it is the
+// quotient by the first real power, shifted by one, which tends to zero.
+var LogOverIndexTendsToZero = logOverIndexTendsToZeroThm{family.Add(registry.ProofEntry{
+	Name: "LogOverIndexTendsToZero",
+	Key:  "prop_b14976043a0a3836",
+	Build: family.Theorem("(λn:num. log(&n) / &n) ⟶ &0", func(a *Argument) {
+		rpowRatio := a.TermAs[Fun[Nat, Real]]("λn:num. log(&(n + 1)) / real_rpow(&(n + 1), &1)")
+		shifted := a.TermAs[Fun[Nat, Real]]("λn:num. log(&(n + 1)) / &(n + 1)")
+		zero := a.TermAs[Real]("&0")
+		firstPower := a.Have(
+			"the first real power of n + 1 is n + 1",
+			"∀n:num. log(&(n + 1)) / real_rpow(&(n + 1), &1) = log(&(n + 1)) / &(n + 1)",
+			Derive(func(b *Argument) {
+				b.FixAs[Nat]("n")
+				b.Show(
+					"the denominators agree",
+					ByArith(RpowOneExponent.At(b.TermAs[Real]("&(n + 1)"))))
+			}))
+		shiftedLimit := a.Have(
+			"so log(n + 1)/(n + 1) tends to zero, as the quotient by the first power does",
+			"(λn:num. log(&(n + 1)) / &(n + 1)) ⟶ &0",
+			By(
+				firstPower,
+				LogOverRpowTendsToZero.At(a.TermAs[Real]("&1")),
+				real_sequences.LimitEventuallyEqual.At(rpowRatio, shifted, zero, a.TermAs[Nat]("0"))))
+		a.Show(
+			"shifting the index back keeps the limit",
+			By(
+				shiftedLimit,
+				real_sequences.LimitShift.At(a.TermAs[Fun[Nat, Real]]("λn:num. log(&n) / &n"), zero)))
+	}),
 })}
 
 // RpowNegTendsToZero — a negative power of the positive naturals tends to

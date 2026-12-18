@@ -323,7 +323,8 @@ var PlaneModelArithmeticGenus = planeModelArithmeticGenusThm{family.Add(registry
 			By(
 				image,
 				counted,
-				a.Unfolded(num_segment.HasSizeBelowStrict.At(degree), cardinality.HasSizeDef),
+				num_segment.FiniteBelowStrict.At(degree),
+				num_segment.CardBelowStrict.At(degree),
 				cardinality.ImageImpInjectiveGen.At(exponents, powers, power)))
 
 		// The twist: N(zⁱ) = −bi.

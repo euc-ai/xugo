@@ -8,6 +8,7 @@ package analytic_index
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	"github.com/euc-ai/xugo/library/proofs/manifold/smooth_manifold"
@@ -48,7 +49,7 @@ func (th analyticIndexDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th analyticIndexDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], a Typed[Set[RelativeTriple[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]]]]]) Fact {
+func (th analyticIndexDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], a ext.Typed[ext.Set[RelativeTriple[ext.Prod[Type0, ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]]]]]) Fact {
 	return th.Inst[Type0]().At(M, a)
 }
 
@@ -64,7 +65,7 @@ func (th analyticIndexHomomorphismThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th analyticIndexHomomorphismThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]]) Fact {
+func (th analyticIndexHomomorphismThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(M)
 }
 
@@ -88,7 +89,7 @@ func (th analyticIndexOnOperatorsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th analyticIndexOnOperatorsThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E, F Typed[ProjectionBundleOps[Type0]], L Typed[SobolevLocalization[Type0]], σ Typed[Fun3[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]], D Typed[Fun3[Fun2[Type0, Nat, Complex], Type0, Nat, Complex]]) Fact {
+func (th analyticIndexOnOperatorsThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], E, F ext.Typed[ProjectionBundleOps[Type0]], L ext.Typed[SobolevLocalization[Type0]], σ ext.Typed[ext.Fun3[ext.Prod[Type0, ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]], D ext.Typed[ext.Fun3[ext.Fun2[Type0, Nat, Complex], Type0, Nat, Complex]]) Fact {
 	return th.Inst[Type0]().At(M, E, F, L, σ, D)
 }
 
@@ -100,7 +101,7 @@ func (th analyticIndexOnOperatorsThm) Read(instance any) analyticIndexOnOperator
 	return analyticIndexOnOperatorsReading{fact: Read(th.entry, instance)}
 }
 
-func (th analyticIndexOnOperatorsReading) At[Type0 TypePhantom](E, F Typed[ProjectionBundleOps[Type0]], σ Typed[Fun3[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]], D Typed[Fun3[Fun2[Type0, Nat, Complex], Type0, Nat, Complex]]) Fact {
+func (th analyticIndexOnOperatorsReading) At[Type0 TypePhantom](E, F ext.Typed[ProjectionBundleOps[Type0]], σ ext.Typed[ext.Fun3[ext.Prod[Type0, ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]], D ext.Typed[ext.Fun3[ext.Fun2[Type0, Nat, Complex], Type0, Nat, Complex]]) Fact {
 	return th.fact.At(E, F, σ, D)
 }
 
@@ -120,7 +121,7 @@ func (th ellipticOperatorIndexDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th ellipticOperatorIndexDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E, F Typed[ProjectionBundleOps[Type0]], m Typed[Int], D Typed[Fun3[Fun2[Type0, Nat, Complex], Type0, Nat, Complex]]) Fact {
+func (th ellipticOperatorIndexDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], E, F ext.Typed[ProjectionBundleOps[Type0]], m ext.Typed[Int], D ext.Typed[ext.Fun3[ext.Fun2[Type0, Nat, Complex], Type0, Nat, Complex]]) Fact {
 	return th.Inst[Type0]().At(M, E, F, m, D)
 }
 
@@ -136,7 +137,7 @@ func (th indexClassIndependentThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th indexClassIndependentThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E_1, F_1, E_2, F_2 Typed[ProjectionBundleOps[Type0]], L_1, L_2 Typed[SobolevLocalization[Type0]], σ, τ Typed[Fun3[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]], D_1, D_2 Typed[Fun3[Fun2[Type0, Nat, Complex], Type0, Nat, Complex]]) Fact {
+func (th indexClassIndependentThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], E_1, F_1, E_2, F_2 ext.Typed[ProjectionBundleOps[Type0]], L_1, L_2 ext.Typed[SobolevLocalization[Type0]], σ, τ ext.Typed[ext.Fun3[ext.Prod[Type0, ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]], D_1, D_2 ext.Typed[ext.Fun3[ext.Fun2[Type0, Nat, Complex], Type0, Nat, Complex]]) Fact {
 	return th.Inst[Type0]().At(M, E_1, F_1, E_2, F_2, L_1, L_2, σ, τ, D_1, D_2)
 }
 
@@ -148,7 +149,7 @@ func (th indexClassIndependentThm) Read(instance any) indexClassIndependentReadi
 	return indexClassIndependentReading{fact: Read(th.entry, instance)}
 }
 
-func (th indexClassIndependentReading) At[Type0 TypePhantom](E_1, F_1, E_2, F_2 Typed[ProjectionBundleOps[Type0]], L_2 Typed[SobolevLocalization[Type0]], σ, τ Typed[Fun3[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]], D_1, D_2 Typed[Fun3[Fun2[Type0, Nat, Complex], Type0, Nat, Complex]]) Fact {
+func (th indexClassIndependentReading) At[Type0 TypePhantom](E_1, F_1, E_2, F_2 ext.Typed[ProjectionBundleOps[Type0]], L_2 ext.Typed[SobolevLocalization[Type0]], σ, τ ext.Typed[ext.Fun3[ext.Prod[Type0, ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]], D_1, D_2 ext.Typed[ext.Fun3[ext.Fun2[Type0, Nat, Complex], Type0, Nat, Complex]]) Fact {
 	return th.fact.At(E_1, F_1, E_2, F_2, L_2, σ, τ, D_1, D_2)
 }
 
@@ -164,7 +165,7 @@ func (th indexLocalizationIndependentThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th indexLocalizationIndependentThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E, F Typed[ProjectionBundleOps[Type0]], L_1, L_2 Typed[SobolevLocalization[Type0]], m, s Typed[Int], σ Typed[Fun3[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]], D Typed[Fun3[Fun2[Type0, Nat, Complex], Type0, Nat, Complex]]) Fact {
+func (th indexLocalizationIndependentThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], E, F ext.Typed[ProjectionBundleOps[Type0]], L_1, L_2 ext.Typed[SobolevLocalization[Type0]], m, s ext.Typed[Int], σ ext.Typed[ext.Fun3[ext.Prod[Type0, ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]], D ext.Typed[ext.Fun3[ext.Fun2[Type0, Nat, Complex], Type0, Nat, Complex]]) Fact {
 	return th.Inst[Type0]().At(M, E, F, L_1, L_2, m, s, σ, D)
 }
 
@@ -176,7 +177,7 @@ func (th indexLocalizationIndependentThm) Read(instance any) indexLocalizationIn
 	return indexLocalizationIndependentReading{fact: Read(th.entry, instance)}
 }
 
-func (th indexLocalizationIndependentReading) At[Type0 TypePhantom](L_1, L_2 Typed[SobolevLocalization[Type0]], s Typed[Int]) Fact {
+func (th indexLocalizationIndependentReading) At[Type0 TypePhantom](L_1, L_2 ext.Typed[SobolevLocalization[Type0]], s ext.Typed[Int]) Fact {
 	return th.fact.At(L_1, L_2, s)
 }
 
@@ -192,7 +193,7 @@ func (th indexSameSymbolThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th indexSameSymbolThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E, F Typed[ProjectionBundleOps[Type0]], L Typed[SobolevLocalization[Type0]], m, s Typed[Int], σ Typed[Fun3[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]], D_1, D_2 Typed[Fun3[Fun2[Type0, Nat, Complex], Type0, Nat, Complex]]) Fact {
+func (th indexSameSymbolThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], E, F ext.Typed[ProjectionBundleOps[Type0]], L ext.Typed[SobolevLocalization[Type0]], m, s ext.Typed[Int], σ ext.Typed[ext.Fun3[ext.Prod[Type0, ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]], D_1, D_2 ext.Typed[ext.Fun3[ext.Fun2[Type0, Nat, Complex], Type0, Nat, Complex]]) Fact {
 	return th.Inst[Type0]().At(M, E, F, L, m, s, σ, D_1, D_2)
 }
 
@@ -204,7 +205,7 @@ func (th indexSameSymbolThm) Read(instance any) indexSameSymbolReading {
 	return indexSameSymbolReading{fact: Read(th.entry, instance)}
 }
 
-func (th indexSameSymbolReading) At[Type0 TypePhantom](L Typed[SobolevLocalization[Type0]], s Typed[Int], D_2 Typed[Fun3[Fun2[Type0, Nat, Complex], Type0, Nat, Complex]]) Fact {
+func (th indexSameSymbolReading) At[Type0 TypePhantom](L ext.Typed[SobolevLocalization[Type0]], s ext.Typed[Int], D_2 ext.Typed[ext.Fun3[ext.Fun2[Type0, Nat, Complex], Type0, Nat, Complex]]) Fact {
 	return th.fact.At(L, s, D_2)
 }
 
@@ -220,7 +221,7 @@ func (th indexSobolevIndependentThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th indexSobolevIndependentThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E, F Typed[ProjectionBundleOps[Type0]], L Typed[SobolevLocalization[Type0]], m, s, t Typed[Int], σ Typed[Fun3[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]], D Typed[Fun3[Fun2[Type0, Nat, Complex], Type0, Nat, Complex]]) Fact {
+func (th indexSobolevIndependentThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], E, F ext.Typed[ProjectionBundleOps[Type0]], L ext.Typed[SobolevLocalization[Type0]], m, s, t ext.Typed[Int], σ ext.Typed[ext.Fun3[ext.Prod[Type0, ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]], D ext.Typed[ext.Fun3[ext.Fun2[Type0, Nat, Complex], Type0, Nat, Complex]]) Fact {
 	return th.Inst[Type0]().At(M, E, F, L, m, s, t, σ, D)
 }
 
@@ -232,7 +233,7 @@ func (th indexSobolevIndependentThm) Read(instance any) indexSobolevIndependentR
 	return indexSobolevIndependentReading{fact: Read(th.entry, instance)}
 }
 
-func (th indexSobolevIndependentReading) At[Type0 TypePhantom](L Typed[SobolevLocalization[Type0]], s, t Typed[Int]) Fact {
+func (th indexSobolevIndependentReading) At[Type0 TypePhantom](L ext.Typed[SobolevLocalization[Type0]], s, t ext.Typed[Int]) Fact {
 	return th.fact.At(L, s, t)
 }
 
@@ -252,7 +253,7 @@ func (th operatorIndexDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th operatorIndexDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E, F Typed[ProjectionBundleOps[Type0]], L Typed[SobolevLocalization[Type0]], m, s Typed[Int], D Typed[Fun3[Fun2[Type0, Nat, Complex], Type0, Nat, Complex]]) Fact {
+func (th operatorIndexDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], E, F ext.Typed[ProjectionBundleOps[Type0]], L ext.Typed[SobolevLocalization[Type0]], m, s ext.Typed[Int], D ext.Typed[ext.Fun3[ext.Fun2[Type0, Nat, Complex], Type0, Nat, Complex]]) Fact {
 	return th.Inst[Type0]().At(M, E, F, L, m, s, D)
 }
 
@@ -268,7 +269,7 @@ func (th orderReductionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th orderReductionThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E, F Typed[ProjectionBundleOps[Type0]], L Typed[SobolevLocalization[Type0]], m, s Typed[Int], σ Typed[Fun3[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]], D Typed[Fun3[Fun2[Type0, Nat, Complex], Type0, Nat, Complex]]) Fact {
+func (th orderReductionThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], E, F ext.Typed[ProjectionBundleOps[Type0]], L ext.Typed[SobolevLocalization[Type0]], m, s ext.Typed[Int], σ ext.Typed[ext.Fun3[ext.Prod[Type0, ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]], D ext.Typed[ext.Fun3[ext.Fun2[Type0, Nat, Complex], Type0, Nat, Complex]]) Fact {
 	return th.Inst[Type0]().At(M, E, F, L, m, s, σ, D)
 }
 
@@ -280,7 +281,7 @@ func (th orderReductionThm) Read(instance any) orderReductionReading {
 	return orderReductionReading{fact: Read(th.entry, instance)}
 }
 
-func (th orderReductionReading) At[Type0 TypePhantom](L Typed[SobolevLocalization[Type0]], s Typed[Int]) Fact {
+func (th orderReductionReading) At[Type0 TypePhantom](L ext.Typed[SobolevLocalization[Type0]], s ext.Typed[Int]) Fact {
 	return th.fact.At(L, s)
 }
 
@@ -296,7 +297,7 @@ func (th symbolClassRealizationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th symbolClassRealizationThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], a Typed[Set[RelativeTriple[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]]]]]) Fact {
+func (th symbolClassRealizationThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], a ext.Typed[ext.Set[RelativeTriple[ext.Prod[Type0, ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]]]]]) Fact {
 	return th.Inst[Type0]().At(M, a)
 }
 
@@ -308,7 +309,7 @@ func (th symbolClassRealizationThm) Read(instance any) symbolClassRealizationRea
 	return symbolClassRealizationReading{fact: Read(th.entry, instance)}
 }
 
-func (th symbolClassRealizationReading) At[Type0 TypePhantom](a Typed[Set[RelativeTriple[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]]]]]) Fact {
+func (th symbolClassRealizationReading) At[Type0 TypePhantom](a ext.Typed[ext.Set[RelativeTriple[ext.Prod[Type0, ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]]]]]) Fact {
 	return th.fact.At(a)
 }
 
@@ -324,7 +325,7 @@ func (th symbolExtensionExistsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th symbolExtensionExistsThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E, F Typed[ProjectionBundleOps[Type0]], m Typed[Int], σ Typed[Fun3[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]]) Fact {
+func (th symbolExtensionExistsThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], E, F ext.Typed[ProjectionBundleOps[Type0]], m ext.Typed[Int], σ ext.Typed[ext.Fun3[ext.Prod[Type0, ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]]) Fact {
 	return th.Inst[Type0]().At(M, E, F, m, σ)
 }
 
@@ -348,7 +349,7 @@ func (th symbolExtensionIndependentThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th symbolExtensionIndependentThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E, F Typed[ProjectionBundleOps[Type0]], m Typed[Int], σ, τ, υ Typed[Fun3[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]]) Fact {
+func (th symbolExtensionIndependentThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], E, F ext.Typed[ProjectionBundleOps[Type0]], m ext.Typed[Int], σ, τ, υ ext.Typed[ext.Fun3[ext.Prod[Type0, ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]]) Fact {
 	return th.Inst[Type0]().At(M, E, F, m, σ, τ, υ)
 }
 
@@ -360,7 +361,7 @@ func (th symbolExtensionIndependentThm) Read(instance any) symbolExtensionIndepe
 	return symbolExtensionIndependentReading{fact: Read(th.entry, instance)}
 }
 
-func (th symbolExtensionIndependentReading) At[Type0 TypePhantom](τ, υ Typed[Fun3[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]]) Fact {
+func (th symbolExtensionIndependentReading) At[Type0 TypePhantom](τ, υ ext.Typed[ext.Fun3[ext.Prod[Type0, ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]]) Fact {
 	return th.fact.At(τ, υ)
 }
 
@@ -378,7 +379,7 @@ func (th classDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th classDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E, F Typed[ProjectionBundleOps[Type0]], σ Typed[Fun3[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]]) Fact {
+func (th classDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], E, F ext.Typed[ProjectionBundleOps[Type0]], σ ext.Typed[ext.Fun3[ext.Prod[Type0, ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]]) Fact {
 	return th.Inst[Type0]().At(M, E, F, σ)
 }
 
@@ -398,7 +399,7 @@ func (th extensionDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th extensionDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E, F Typed[ProjectionBundleOps[Type0]], σ, τ Typed[Fun3[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]]) Fact {
+func (th extensionDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], E, F ext.Typed[ProjectionBundleOps[Type0]], σ, τ ext.Typed[ext.Fun3[ext.Prod[Type0, ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]]) Fact {
 	return th.Inst[Type0]().At(M, E, F, σ, τ)
 }
 
@@ -418,6 +419,6 @@ func (th tripleDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th tripleDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E, F Typed[ProjectionBundleOps[Type0]], σ Typed[Fun3[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]]) Fact {
+func (th tripleDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], E, F ext.Typed[ProjectionBundleOps[Type0]], σ ext.Typed[ext.Fun3[ext.Prod[Type0, ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]], Nat, Nat, Complex]]) Fact {
 	return th.Inst[Type0]().At(M, E, F, σ)
 }

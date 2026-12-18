@@ -150,6 +150,7 @@ first use and the extrema laws.
 | `RealConvergesToDef` | `a ⟶ l ⇔ ∀ε. &0 < ε ⇒ ∃N. ∀n. N ≤ n ⇒ real_abs(a(n) − l) < ε` |
 | `LimitCommonIndex` | `a ⟶ l ∧ b ⟶ m ⇒ ∀ε. &0 < ε ⇒ ∃N. ∀n. N ≤ n ⇒ real_abs(a(n) − l) < ε ∧ real_abs(b(n) − m) < ε` |
 | `LimitLessEq` | `(∀n. N ≤ n ⇒ a(n) ≤ b(n)) ∧ a ⟶ l ∧ b ⟶ m ⇒ l ≤ m` |
+| `LimitLessEqMax` | `(∀n. N ≤ n ⇒ a(n) ≤ max(b(n), c(n))) ∧ a ⟶ x ∧ b ⟶ y ∧ c ⟶ z ⇒ x ≤ max(y, z)` |
 | `LimitLessEqBound` | `a ⟶ l ∧ (∀n. a(n) ≤ M) ⇒ l ≤ M` |
 | `BoundLessEqLimit` | `a ⟶ l ∧ (∀n. M ≤ a(n)) ⇒ M ≤ l` |
 | `LimitAboveIff` | `a ⟶ l ⇒ (c < l ⇔ ∃k N. ∀m. c + real_inv(&k + &1) < a(N + m))` |
@@ -171,6 +172,8 @@ first use and the extrema laws.
 | `DecreasingBoundedConvergesToInf` | `(∀n. a(n + 1) ≤ a(n)) ∧ (∀n. B ≤ a(n)) ⇒ a ⟶ real_inf(image(a, 𝕌))` |
 | `MonotoneBoundedConvergent` | `((∀n. a(n) ≤ a(n + 1)) ∨ (∀n. a(n + 1) ≤ a(n))) ∧ (∀n. \|a(n)\| ≤ B) ⇒ ∃l. a ⟶ l` |
 | `PowerTendsToZero` | `real_abs(x) < &1 ⇒ (λn. real_pow(x, n)) ⟶ &0` |
+| `ReciprocalTendsToZero` | `(λn. real_inv(&n)) ⟶ &0` |
+| `SquareMultipleEventuallyAbove` | `&0 < x ⇒ ∃N. ∀n. N ≤ n ⇒ B ≤ x · &n²` |
 | `RealLimsupDef` | `real_limsup(a) = real_inf(image(λN. real_sup(image(a, {n \| N ≤ n})), 𝕌))` |
 | `RealLiminfDef` | `real_liminf(a) = real_sup(image(λN. real_inf(image(a, {n \| N ≤ n})), 𝕌))` |
 | `RealClusterPointDef` | `real_cluster_point(a, l) ⇔ ∀ε. &0 < ε ⇒ ∀N. ∃n. N ≤ n ∧ real_abs(a(n) − l) < ε` |

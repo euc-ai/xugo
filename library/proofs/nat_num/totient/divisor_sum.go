@@ -234,7 +234,7 @@ var DivisorSum = divisorSumThm{family.Add(registry.ProofEntry{
 							a.TermAs[Fun[Nat, Nat]]("totient")))),
 				FinalLeg(
 					"there are n residues below n",
-					By(num_segment.HasSizeBelowStrict.At(n), cardinality.CardOfSized.At(residues, n)))))
+					By(num_segment.CardBelowStrict.At(n)))))
 	}),
 })}
 

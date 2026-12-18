@@ -8,6 +8,7 @@ package de_rham_comparison
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/manifold/smooth_manifold"
@@ -37,7 +38,7 @@ func (th bettiComparisonThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th bettiComparisonThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], k Typed[Nat]) Fact {
+func (th bettiComparisonThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], k ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, k)
 }
 
@@ -49,7 +50,7 @@ func (th bettiComparisonThm) Read(instance any) bettiComparisonReading {
 	return bettiComparisonReading{fact: Read(th.entry, instance)}
 }
 
-func (th bettiComparisonReading) At(k Typed[Nat]) Fact {
+func (th bettiComparisonReading) At(k ext.Typed[Nat]) Fact {
 	return th.fact.At(k)
 }
 
@@ -69,7 +70,7 @@ func (th comparisonDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th comparisonDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], k Typed[Nat], s Typed[Set[Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th comparisonDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], k ext.Typed[Nat], s ext.Typed[ext.Set[ext.Fun3[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return th.Inst[Type0]().At(M, k, s)
 }
 
@@ -85,7 +86,7 @@ func (th comparisonHomomorphismsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th comparisonHomomorphismsThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], k Typed[Nat]) Fact {
+func (th comparisonHomomorphismsThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], k ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, k)
 }
 
@@ -97,7 +98,7 @@ func (th comparisonHomomorphismsThm) Read(instance any) comparisonHomomorphismsR
 	return comparisonHomomorphismsReading{fact: Read(th.entry, instance)}
 }
 
-func (th comparisonHomomorphismsReading) At(k Typed[Nat]) Fact {
+func (th comparisonHomomorphismsReading) At(k ext.Typed[Nat]) Fact {
 	return th.fact.At(k)
 }
 
@@ -113,7 +114,7 @@ func (th comparisonNaturalityThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th comparisonNaturalityThm) At[Type0, Type1 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[ManifoldOps[Type1]], f Typed[Fun[Type0, Type1]], k Typed[Nat], s Typed[Set[Fun3[Prod[Set[Type1], Fun2[Type1, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th comparisonNaturalityThm) At[Type0, Type1 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[ManifoldOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], k ext.Typed[Nat], s ext.Typed[ext.Set[ext.Fun3[ext.Prod[ext.Set[Type1], ext.Fun2[Type1, Nat, Real]], ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, N, f, k, s)
 }
 
@@ -125,7 +126,7 @@ func (th comparisonNaturalityThm) Read(instance any) comparisonNaturalityReading
 	return comparisonNaturalityReading{fact: Read(th.entry, instance)}
 }
 
-func (th comparisonNaturalityReading) At[Type1 TypePhantom](k Typed[Nat], s Typed[Set[Fun3[Prod[Set[Type1], Fun2[Type1, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th comparisonNaturalityReading) At[Type1 TypePhantom](k ext.Typed[Nat], s ext.Typed[ext.Set[ext.Fun3[ext.Prod[ext.Set[Type1], ext.Fun2[Type1, Nat, Real]], ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return th.fact.At(k, s)
 }
 
@@ -141,7 +142,7 @@ func (th deRhamComparisonIsomorphismsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th deRhamComparisonIsomorphismsThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], k Typed[Nat]) Fact {
+func (th deRhamComparisonIsomorphismsThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], k ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, k)
 }
 
@@ -153,7 +154,7 @@ func (th deRhamComparisonIsomorphismsThm) Read(instance any) deRhamComparisonIso
 	return deRhamComparisonIsomorphismsReading{fact: Read(th.entry, instance)}
 }
 
-func (th deRhamComparisonIsomorphismsReading) At(k Typed[Nat]) Fact {
+func (th deRhamComparisonIsomorphismsReading) At(k ext.Typed[Nat]) Fact {
 	return th.fact.At(k)
 }
 
@@ -169,7 +170,7 @@ func (th deRhamTheoremThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th deRhamTheoremThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], k Typed[Nat]) Fact {
+func (th deRhamTheoremThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], k ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, k)
 }
 
@@ -181,7 +182,7 @@ func (th deRhamTheoremThm) Read(instance any) deRhamTheoremReading {
 	return deRhamTheoremReading{fact: Read(th.entry, instance)}
 }
 
-func (th deRhamTheoremReading) At(k Typed[Nat]) Fact {
+func (th deRhamTheoremReading) At(k ext.Typed[Nat]) Fact {
 	return th.fact.At(k)
 }
 
@@ -197,7 +198,7 @@ func (th eulerComparisonThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th eulerComparisonThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]]) Fact {
+func (th eulerComparisonThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(M)
 }
 
@@ -221,7 +222,7 @@ func (th fourCohomologyComparisonsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fourCohomologyComparisonsThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], U Typed[Set[Type0]], 𝒮 Typed[Set[Set[Type0]]], k Typed[Nat]) Fact {
+func (th fourCohomologyComparisonsThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], U ext.Typed[ext.Set[Type0]], 𝒮 ext.Typed[ext.Set[ext.Set[Type0]]], k ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, U, 𝒮, k)
 }
 
@@ -233,7 +234,7 @@ func (th fourCohomologyComparisonsThm) Read(instance any) fourCohomologyComparis
 	return fourCohomologyComparisonsReading{fact: Read(th.entry, instance)}
 }
 
-func (th fourCohomologyComparisonsReading) At[Type0 TypePhantom](U Typed[Set[Type0]], 𝒮 Typed[Set[Set[Type0]]], k Typed[Nat]) Fact {
+func (th fourCohomologyComparisonsReading) At[Type0 TypePhantom](U ext.Typed[ext.Set[Type0]], 𝒮 ext.Typed[ext.Set[ext.Set[Type0]]], k ext.Typed[Nat]) Fact {
 	return th.fact.At(U, 𝒮, k)
 }
 
@@ -249,7 +250,7 @@ func (th integrationClassNaturalityThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th integrationClassNaturalityThm) At[Type0, Type1 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[ManifoldOps[Type1]], f Typed[Fun[Type0, Type1]], k Typed[Nat], s Typed[Set[Fun3[Prod[Set[Type1], Fun2[Type1, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th integrationClassNaturalityThm) At[Type0, Type1 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[ManifoldOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], k ext.Typed[Nat], s ext.Typed[ext.Set[ext.Fun3[ext.Prod[ext.Set[Type1], ext.Fun2[Type1, Nat, Real]], ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, N, f, k, s)
 }
 
@@ -261,7 +262,7 @@ func (th integrationClassNaturalityThm) Read(instance any) integrationClassNatur
 	return integrationClassNaturalityReading{fact: Read(th.entry, instance)}
 }
 
-func (th integrationClassNaturalityReading) At[Type1 TypePhantom](k Typed[Nat], s Typed[Set[Fun3[Prod[Set[Type1], Fun2[Type1, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th integrationClassNaturalityReading) At[Type1 TypePhantom](k ext.Typed[Nat], s ext.Typed[ext.Set[ext.Fun3[ext.Prod[ext.Set[Type1], ext.Fun2[Type1, Nat, Real]], ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return th.fact.At(k, s)
 }
 
@@ -277,7 +278,7 @@ func (th integrationResolutionMapThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integrationResolutionMapThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]]) Fact {
+func (th integrationResolutionMapThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(M)
 }
 
@@ -305,7 +306,7 @@ func (th restrictionCochainThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th restrictionCochainThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]]) Fact {
+func (th restrictionCochainThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(M)
 }
 
@@ -321,7 +322,7 @@ func (th restrictionNaturalityThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th restrictionNaturalityThm) At[Type0, Type1 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[ManifoldOps[Type1]], f Typed[Fun[Type0, Type1]], k Typed[Nat], s Typed[Set[Fun[Fun[Fun[Nat, Real], Type1], Real]]]) Fact {
+func (th restrictionNaturalityThm) At[Type0, Type1 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[ManifoldOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], k ext.Typed[Nat], s ext.Typed[ext.Set[ext.Fun[ext.Fun[ext.Fun[Nat, Real], Type1], Real]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, N, f, k, s)
 }
 
@@ -333,7 +334,7 @@ func (th restrictionNaturalityThm) Read(instance any) restrictionNaturalityReadi
 	return restrictionNaturalityReading{fact: Read(th.entry, instance)}
 }
 
-func (th restrictionNaturalityReading) At[Type1 TypePhantom](k Typed[Nat], s Typed[Set[Fun[Fun[Fun[Nat, Real], Type1], Real]]]) Fact {
+func (th restrictionNaturalityReading) At[Type1 TypePhantom](k ext.Typed[Nat], s ext.Typed[ext.Set[ext.Fun[ext.Fun[ext.Fun[Nat, Real], Type1], Real]]]) Fact {
 	return th.fact.At(k, s)
 }
 
@@ -349,7 +350,7 @@ func (th sheafComparisonAgreementThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th sheafComparisonAgreementThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], U Typed[Set[Type0]], k Typed[Nat], c Typed[Set[Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th sheafComparisonAgreementThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], U ext.Typed[ext.Set[Type0]], k ext.Typed[Nat], c ext.Typed[ext.Set[ext.Fun3[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return th.Inst[Type0]().At(M, U, k, c)
 }
 
@@ -361,7 +362,7 @@ func (th sheafComparisonAgreementThm) Read(instance any) sheafComparisonAgreemen
 	return sheafComparisonAgreementReading{fact: Read(th.entry, instance)}
 }
 
-func (th sheafComparisonAgreementReading) At[Type0 TypePhantom](U *Member[Set[Type0], on.Any], k Typed[Nat], c Typed[Set[Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) proof.PremiseGroup {
+func (th sheafComparisonAgreementReading) At[Type0 TypePhantom](U *proof.Member[ext.Set[Type0], on.Any], k ext.Typed[Nat], c ext.Typed[ext.Set[ext.Fun3[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(U, k, c), U)
 }
 
@@ -377,7 +378,7 @@ func (th sheafIntegrationTriangleThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th sheafIntegrationTriangleThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], U Typed[Set[Type0]], k Typed[Nat]) Fact {
+func (th sheafIntegrationTriangleThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], U ext.Typed[ext.Set[Type0]], k ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, U, k)
 }
 
@@ -389,7 +390,7 @@ func (th sheafIntegrationTriangleThm) Read(instance any) sheafIntegrationTriangl
 	return sheafIntegrationTriangleReading{fact: Read(th.entry, instance)}
 }
 
-func (th sheafIntegrationTriangleReading) At[Type0 TypePhantom](U *Member[Set[Type0], on.Any], k Typed[Nat]) proof.PremiseGroup {
+func (th sheafIntegrationTriangleReading) At[Type0 TypePhantom](U *proof.Member[ext.Set[Type0], on.Any], k ext.Typed[Nat]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(U, k), U)
 }
 
@@ -405,7 +406,7 @@ func (th singularHomologyAboveDimensionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th singularHomologyAboveDimensionThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], k Typed[Nat]) Fact {
+func (th singularHomologyAboveDimensionThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], k ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, k)
 }
 
@@ -417,7 +418,7 @@ func (th singularHomologyAboveDimensionThm) Read(instance any) singularHomologyA
 	return singularHomologyAboveDimensionReading{fact: Read(th.entry, instance)}
 }
 
-func (th singularHomologyAboveDimensionReading) At(k Typed[Nat]) Fact {
+func (th singularHomologyAboveDimensionReading) At(k ext.Typed[Nat]) Fact {
 	return th.fact.At(k)
 }
 
@@ -433,7 +434,7 @@ func (th singularHomologyFiniteThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th singularHomologyFiniteThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], k Typed[Nat]) Fact {
+func (th singularHomologyFiniteThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], k ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, k)
 }
 
@@ -445,6 +446,6 @@ func (th singularHomologyFiniteThm) Read(instance any) singularHomologyFiniteRea
 	return singularHomologyFiniteReading{fact: Read(th.entry, instance)}
 }
 
-func (th singularHomologyFiniteReading) At(k Typed[Nat]) Fact {
+func (th singularHomologyFiniteReading) At(k ext.Typed[Nat]) Fact {
 	return th.fact.At(k)
 }

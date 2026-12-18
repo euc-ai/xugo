@@ -219,4 +219,4 @@ family.go's header and the constitution's.
 
 | Member | Statement |
 |---|---|
-| `RectangleIndex` | [P31](../../../erh_card_graph.md#p31) The four oriented sides of a positively oriented nondegenerate rectangle form a closed path of winding number one at every interior point. — card |
+| `RectangleIndex` | The four oriented sides of a positively oriented nondegenerate rectangle form a closed path of winding number one at every interior point. — card |

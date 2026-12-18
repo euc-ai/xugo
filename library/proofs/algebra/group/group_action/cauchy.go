@@ -753,15 +753,16 @@ var Cauchy = cauchyThm{family.Add(registry.ProofEntry{
 						"the tuples are finitely many",
 						"finite(«tuples»(p))",
 						By(counted, cardinality.HasSizeDef))
-					residues := b.Have(
-						"there are p residues mod p",
-						"finite({i:num | i < p}) ∧ card({i:num | i < p}) = p",
-						By(num_segment.HasSizeBelowStrict.At(p), cardinality.HasSizeDef))
 					pGroup := b.Have(
 						"so the residues form a p-group, a finite group of order p = p ^ 1",
 						"p_group(«residues»(p), p)",
 						Simp(Fwd(finite_group.PGroupDef)),
-						By(positive, residues, nat_arith.PowOne.At(p), ResidueAddGroupOn.At(p)))
+						By(
+							positive,
+							num_segment.FiniteBelowStrict.At(p),
+							num_segment.CardBelowStrict.At(p),
+							nat_arith.PowOne.At(p),
+							ResidueAddGroupOn.At(p)))
 					b.Show(
 						"a p-group fixes, mod p, as many points as it acts on",
 						By(tuplesFinite, prime, pGroup, PrimePowerFixedPoints.Read(rotation).At(p)))

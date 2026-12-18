@@ -8,6 +8,7 @@ package biaffine_scheme
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -39,7 +40,7 @@ func (th biaffineChartIsSpecThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th biaffineChartIsSpecThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], A_0, A_1 Typed[Set[Type0]], t, s Typed[Type0]) Fact {
+func (th biaffineChartIsSpecThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], A_0, A_1 ext.Typed[ext.Set[Type0]], t, s ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, A_0, A_1, t, s)
 }
 
@@ -63,7 +64,7 @@ func (th biaffineChartOpenThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th biaffineChartOpenThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], A_0, A_1 Typed[Set[Type0]], t, s Typed[Type0]) Fact {
+func (th biaffineChartOpenThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], A_0, A_1 ext.Typed[ext.Set[Type0]], t, s ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, A_0, A_1, t, s)
 }
 
@@ -87,7 +88,7 @@ func (th biaffineChartSectionsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th biaffineChartSectionsThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], A_0, A_1 Typed[Set[Type0]], t, s Typed[Type0]) Fact {
+func (th biaffineChartSectionsThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], A_0, A_1 ext.Typed[ext.Set[Type0]], t, s ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, A_0, A_1, t, s)
 }
 
@@ -111,7 +112,7 @@ func (th biaffineGlobalSectionsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th biaffineGlobalSectionsThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], A_0, A_1 Typed[Set[Type0]], t, s Typed[Type0]) Fact {
+func (th biaffineGlobalSectionsThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], A_0, A_1 ext.Typed[ext.Set[Type0]], t, s ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, A_0, A_1, t, s)
 }
 
@@ -135,7 +136,7 @@ func (th biaffineIsTopologyThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th biaffineIsTopologyThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], A_0, A_1 Typed[Set[Type0]], t, s Typed[Type0]) Fact {
+func (th biaffineIsTopologyThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], A_0, A_1 ext.Typed[ext.Set[Type0]], t, s ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, A_0, A_1, t, s)
 }
 
@@ -163,7 +164,7 @@ func (th biaffineLocallyRingedThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th biaffineLocallyRingedThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], A_0, A_1 Typed[Set[Type0]], t, s Typed[Type0]) Fact {
+func (th biaffineLocallyRingedThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], A_0, A_1 ext.Typed[ext.Set[Type0]], t, s ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, A_0, A_1, t, s)
 }
 
@@ -191,7 +192,7 @@ func (th biaffineOverlapBasicOpenThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th biaffineOverlapBasicOpenThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], A_0, A_1 Typed[Set[Type0]], t, s Typed[Type0]) Fact {
+func (th biaffineOverlapBasicOpenThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], A_0, A_1 ext.Typed[ext.Set[Type0]], t, s ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, A_0, A_1, t, s)
 }
 
@@ -215,7 +216,7 @@ func (th biaffineOverlapPrimeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th biaffineOverlapPrimeThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], A_0, A_1 Typed[Set[Type0]], t, s Typed[Type0], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th biaffineOverlapPrimeThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], A_0, A_1 ext.Typed[ext.Set[Type0]], t, s ext.Typed[Type0], P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(R, A_0, A_1, t, s, P)
 }
 
@@ -227,7 +228,7 @@ func (th biaffineOverlapPrimeThm) Read(instance any) biaffineOverlapPrimeReading
 	return biaffineOverlapPrimeReading{fact: Read(th.entry, instance)}
 }
 
-func (th biaffineOverlapPrimeReading) At[Type0 TypePhantom](P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th biaffineOverlapPrimeReading) At[Type0 TypePhantom](P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.fact.At(P)
 }
 
@@ -243,7 +244,7 @@ func (th biaffinePointOverPrimeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th biaffinePointOverPrimeThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], A_0, A_1 Typed[Set[Type0]], t, s Typed[Type0]) Fact {
+func (th biaffinePointOverPrimeThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], A_0, A_1 ext.Typed[ext.Set[Type0]], t, s ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, A_0, A_1, t, s)
 }
 
@@ -267,7 +268,7 @@ func (th biaffineSchemeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th biaffineSchemeThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], A_0, A_1 Typed[Set[Type0]], t, s Typed[Type0]) Fact {
+func (th biaffineSchemeThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], A_0, A_1 ext.Typed[ext.Set[Type0]], t, s ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, A_0, A_1, t, s)
 }
 
@@ -295,7 +296,7 @@ func (th biaffineSheafIsSheafThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th biaffineSheafIsSheafThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], A_0, A_1 Typed[Set[Type0]], t, s Typed[Type0]) Fact {
+func (th biaffineSheafIsSheafThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], A_0, A_1 ext.Typed[ext.Set[Type0]], t, s ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, A_0, A_1, t, s)
 }
 
@@ -323,7 +324,7 @@ func (th biaffineSheafOfRingsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th biaffineSheafOfRingsThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], A_0, A_1 Typed[Set[Type0]], t, s Typed[Type0]) Fact {
+func (th biaffineSheafOfRingsThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], A_0, A_1 ext.Typed[ext.Set[Type0]], t, s ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, A_0, A_1, t, s)
 }
 
@@ -351,7 +352,7 @@ func (th biaffineSheafPresheafThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th biaffineSheafPresheafThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], A_0, A_1 Typed[Set[Type0]], t, s Typed[Type0]) Fact {
+func (th biaffineSheafPresheafThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], A_0, A_1 ext.Typed[ext.Set[Type0]], t, s ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, A_0, A_1, t, s)
 }
 
@@ -379,7 +380,7 @@ func (th biaffineSpaceThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th biaffineSpaceThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], A_0, A_1 Typed[Set[Type0]], t, s Typed[Type0]) Fact {
+func (th biaffineSpaceThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], A_0, A_1 ext.Typed[ext.Set[Type0]], t, s ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, A_0, A_1, t, s)
 }
 
@@ -403,7 +404,7 @@ func (th biaffineStalkLocalThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th biaffineStalkLocalThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], A_0, A_1 Typed[Set[Type0]], t, s Typed[Type0], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th biaffineStalkLocalThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], A_0, A_1 ext.Typed[ext.Set[Type0]], t, s ext.Typed[Type0], P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(R, A_0, A_1, t, s, P)
 }
 
@@ -415,7 +416,7 @@ func (th biaffineStalkLocalThm) Read(instance any) biaffineStalkLocalReading {
 	return biaffineStalkLocalReading{fact: Read(th.entry, instance)}
 }
 
-func (th biaffineStalkLocalReading) At[Type0 TypePhantom](P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th biaffineStalkLocalReading) At[Type0 TypePhantom](P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.fact.At(P)
 }
 
@@ -431,7 +432,7 @@ func (th projectiveLineSchemeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th projectiveLineSchemeThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0]) Fact {
+func (th projectiveLineSchemeThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, k, t)
 }
 
@@ -446,7 +447,7 @@ func (th projectiveLineSchemeThm) Read[S interface {
 	return projectiveLineSchemeReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th projectiveLineSchemeReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], t *Member[Type0, Car0]) proof.PremiseGroup {
+func (th projectiveLineSchemeReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], t *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, t), t)
 }
 
@@ -462,7 +463,7 @@ func (th rationalPointIsClosedPointThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th rationalPointIsClosedPointThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], A_0, A_1 Typed[Set[Type0]], t, s Typed[Type0], k Typed[Set[Type0]], inv Typed[Fun[Type0, Type0]], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th rationalPointIsClosedPointThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], A_0, A_1 ext.Typed[ext.Set[Type0]], t, s ext.Typed[Type0], k ext.Typed[ext.Set[Type0]], inv ext.Typed[ext.Fun[Type0, Type0]], P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(R, A_0, A_1, t, s, k, inv, P)
 }
 
@@ -474,7 +475,7 @@ func (th rationalPointIsClosedPointThm) Read(instance any) rationalPointIsClosed
 	return rationalPointIsClosedPointReading{fact: Read(th.entry, instance)}
 }
 
-func (th rationalPointIsClosedPointReading) At[Type0 TypePhantom](k Typed[Set[Type0]], inv Typed[Fun[Type0, Type0]], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th rationalPointIsClosedPointReading) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], inv ext.Typed[ext.Fun[Type0, Type0]], P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.fact.At(k, inv, P)
 }
 
@@ -494,7 +495,7 @@ func (th biaffineAddDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th biaffineAddDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], A_0, A_1 Typed[Set[Type0]], U Typed[Set[Prod[Set[Type0], Set[Type0]]]], σ, τ Typed[Prod[Fun2[Set[Type0], Prod[Type0, Type0], Bool], Fun2[Set[Type0], Prod[Type0, Type0], Bool]]]) Fact {
+func (th biaffineAddDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], A_0, A_1 ext.Typed[ext.Set[Type0]], U ext.Typed[ext.Set[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]], σ, τ ext.Typed[ext.Prod[ext.Fun2[ext.Set[Type0], ext.Prod[Type0, Type0], Bool], ext.Fun2[ext.Set[Type0], ext.Prod[Type0, Type0], Bool]]]) Fact {
 	return th.Inst[Type0]().At(R, A_0, A_1, U, σ, τ)
 }
 
@@ -514,7 +515,7 @@ func (th biaffineMulDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th biaffineMulDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], A_0, A_1 Typed[Set[Type0]], U Typed[Set[Prod[Set[Type0], Set[Type0]]]], σ, τ Typed[Prod[Fun2[Set[Type0], Prod[Type0, Type0], Bool], Fun2[Set[Type0], Prod[Type0, Type0], Bool]]]) Fact {
+func (th biaffineMulDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], A_0, A_1 ext.Typed[ext.Set[Type0]], U ext.Typed[ext.Set[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]], σ, τ ext.Typed[ext.Prod[ext.Fun2[ext.Set[Type0], ext.Prod[Type0, Type0], Bool], ext.Fun2[ext.Set[Type0], ext.Prod[Type0, Type0], Bool]]]) Fact {
 	return th.Inst[Type0]().At(R, A_0, A_1, U, σ, τ)
 }
 
@@ -534,7 +535,7 @@ func (th biaffineNegDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th biaffineNegDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], A_0, A_1 Typed[Set[Type0]], U Typed[Set[Prod[Set[Type0], Set[Type0]]]], σ Typed[Prod[Fun2[Set[Type0], Prod[Type0, Type0], Bool], Fun2[Set[Type0], Prod[Type0, Type0], Bool]]]) Fact {
+func (th biaffineNegDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], A_0, A_1 ext.Typed[ext.Set[Type0]], U ext.Typed[ext.Set[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]], σ ext.Typed[ext.Prod[ext.Fun2[ext.Set[Type0], ext.Prod[Type0, Type0], Bool], ext.Fun2[ext.Set[Type0], ext.Prod[Type0, Type0], Bool]]]) Fact {
 	return th.Inst[Type0]().At(R, A_0, A_1, U, σ)
 }
 
@@ -554,7 +555,7 @@ func (th biaffineOneDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th biaffineOneDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], A_0, A_1 Typed[Set[Type0]], U Typed[Set[Prod[Set[Type0], Set[Type0]]]]) Fact {
+func (th biaffineOneDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], A_0, A_1 ext.Typed[ext.Set[Type0]], U ext.Typed[ext.Set[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]]) Fact {
 	return th.Inst[Type0]().At(R, A_0, A_1, U)
 }
 
@@ -574,7 +575,7 @@ func (th biaffinePointsDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th biaffinePointsDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], A_0, A_1 Typed[Set[Type0]]) Fact {
+func (th biaffinePointsDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], A_0, A_1 ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(R, A_0, A_1)
 }
 
@@ -594,7 +595,7 @@ func (th biaffineRestrictDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th biaffineRestrictDefThm) At[Type0 TypePhantom](A_0, A_1 Typed[Set[Type0]], U, V Typed[Set[Prod[Set[Type0], Set[Type0]]]], σ Typed[Prod[Fun2[Set[Type0], Prod[Type0, Type0], Bool], Fun2[Set[Type0], Prod[Type0, Type0], Bool]]]) Fact {
+func (th biaffineRestrictDefThm) At[Type0 TypePhantom](A_0, A_1 ext.Typed[ext.Set[Type0]], U, V ext.Typed[ext.Set[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]], σ ext.Typed[ext.Prod[ext.Fun2[ext.Set[Type0], ext.Prod[Type0, Type0], Bool], ext.Fun2[ext.Set[Type0], ext.Prod[Type0, Type0], Bool]]]) Fact {
 	return th.Inst[Type0]().At(A_0, A_1, U, V, σ)
 }
 
@@ -614,7 +615,7 @@ func (th biaffineSectionOpsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th biaffineSectionOpsThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], X, Y Typed[Set[Type0]], W Typed[Set[Prod[Set[Type0], Set[Type0]]]]) Fact {
+func (th biaffineSectionOpsThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], X, Y ext.Typed[ext.Set[Type0]], W ext.Typed[ext.Set[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]]) Fact {
 	return th.Inst[Type0]().At(R, X, Y, W)
 }
 
@@ -634,7 +635,7 @@ func (th biaffineSectionsDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th biaffineSectionsDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], A_0, A_1 Typed[Set[Type0]], U Typed[Set[Prod[Set[Type0], Set[Type0]]]]) Fact {
+func (th biaffineSectionsDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], A_0, A_1 ext.Typed[ext.Set[Type0]], U ext.Typed[ext.Set[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]]) Fact {
 	return th.Inst[Type0]().At(R, A_0, A_1, U)
 }
 
@@ -654,7 +655,7 @@ func (th biaffineStalkOpsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th biaffineStalkOpsThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], X, Y Typed[Set[Type0]], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th biaffineStalkOpsThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], X, Y ext.Typed[ext.Set[Type0]], P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(R, X, Y, P)
 }
 
@@ -674,7 +675,7 @@ func (th biaffineSubDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th biaffineSubDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], A_0, A_1 Typed[Set[Type0]], U Typed[Set[Prod[Set[Type0], Set[Type0]]]], σ, τ Typed[Prod[Fun2[Set[Type0], Prod[Type0, Type0], Bool], Fun2[Set[Type0], Prod[Type0, Type0], Bool]]]) Fact {
+func (th biaffineSubDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], A_0, A_1 ext.Typed[ext.Set[Type0]], U ext.Typed[ext.Set[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]], σ, τ ext.Typed[ext.Prod[ext.Fun2[ext.Set[Type0], ext.Prod[Type0, Type0], Bool], ext.Fun2[ext.Set[Type0], ext.Prod[Type0, Type0], Bool]]]) Fact {
 	return th.Inst[Type0]().At(R, A_0, A_1, U, σ, τ)
 }
 
@@ -694,7 +695,7 @@ func (th biaffineTopologyDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th biaffineTopologyDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], A_0, A_1 Typed[Set[Type0]]) Fact {
+func (th biaffineTopologyDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], A_0, A_1 ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(R, A_0, A_1)
 }
 
@@ -714,7 +715,7 @@ func (th biaffineTraceDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th biaffineTraceDefThm) At[Type0 TypePhantom](S Typed[Set[Type0]], projection Typed[Fun2[Prod[Set[Type0], Set[Type0]], Type0, Bool]], U Typed[Set[Prod[Set[Type0], Set[Type0]]]]) Fact {
+func (th biaffineTraceDefThm) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], projection ext.Typed[ext.Fun2[ext.Prod[ext.Set[Type0], ext.Set[Type0]], Type0, Bool]], U ext.Typed[ext.Set[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]]) Fact {
 	return th.Inst[Type0]().At(S, projection, U)
 }
 
@@ -734,6 +735,6 @@ func (th biaffineZeroDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th biaffineZeroDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], A_0, A_1 Typed[Set[Type0]], U Typed[Set[Prod[Set[Type0], Set[Type0]]]]) Fact {
+func (th biaffineZeroDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], A_0, A_1 ext.Typed[ext.Set[Type0]], U ext.Typed[ext.Set[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]]) Fact {
 	return th.Inst[Type0]().At(R, A_0, A_1, U)
 }

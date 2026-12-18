@@ -8,6 +8,7 @@ package plane_model
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -58,7 +59,7 @@ func (th absoluteEquationGenericModelThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th absoluteEquationGenericModelThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k Typed[Set[Type0]], F Typed[Fun2[Nat, Nat, Type0]], t Typed[Type0]) Fact {
+func (th absoluteEquationGenericModelThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], F ext.Typed[ext.Fun2[Nat, Nat, Type0]], t ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, k, F, t)
 }
 
@@ -73,7 +74,7 @@ func (th absoluteEquationGenericModelThm) Read[S interface {
 	return absoluteEquationGenericModelReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th absoluteEquationGenericModelReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], F Typed[Fun2[Nat, Nat, Type0]], t *Member[Type0, Car0]) proof.PremiseGroup {
+func (th absoluteEquationGenericModelReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], F ext.Typed[ext.Fun2[Nat, Nat, Type0]], t *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, F, t), t)
 }
 
@@ -93,7 +94,7 @@ func (th absolutePlaneEquationDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th absolutePlaneEquationDefThm) At[Type0 TypePhantom](R Typed[FieldOps[Type0]], k Typed[Set[Type0]], F Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th absolutePlaneEquationDefThm) At[Type0 TypePhantom](R ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], F ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, k, F)
 }
 
@@ -109,7 +110,7 @@ func (th functionFieldModelsAgreeOffFiniteSetThm) Inst[Type0 TypePhantom]() Fact
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th functionFieldModelsAgreeOffFiniteSetThm) At[Type0 TypePhantom](P Typed[PlaneModel[Type0]], A_0, A_1, A_01 Typed[Set[Type0]]) Fact {
+func (th functionFieldModelsAgreeOffFiniteSetThm) At[Type0 TypePhantom](P ext.Typed[PlaneModel[Type0]], A_0, A_1, A_01 ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(P, A_0, A_1, A_01)
 }
 
@@ -121,7 +122,7 @@ func (th functionFieldModelsAgreeOffFiniteSetThm) Read(instance any) functionFie
 	return functionFieldModelsAgreeOffFiniteSetReading{fact: Read(th.entry, instance)}
 }
 
-func (th functionFieldModelsAgreeOffFiniteSetReading) At[Type0 TypePhantom](A_0, A_1, A_01 Typed[Set[Type0]]) Fact {
+func (th functionFieldModelsAgreeOffFiniteSetReading) At[Type0 TypePhantom](A_0, A_1, A_01 ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(A_0, A_1, A_01)
 }
 
@@ -137,7 +138,7 @@ func (th integralPlaneModelThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.ProofEntry)
 }
 
-func (th integralPlaneModelThm) At[Type0 TypePhantom](P Typed[PlaneModel[Type0]]) Fact {
+func (th integralPlaneModelThm) At[Type0 TypePhantom](P ext.Typed[PlaneModel[Type0]]) Fact {
 	return th.Inst[Type0]().At(P)
 }
 
@@ -153,7 +154,7 @@ func (th integralPlaneModelExistsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integralPlaneModelExistsThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k Typed[Set[Type0]], t Typed[Type0]) Fact {
+func (th integralPlaneModelExistsThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, K, k, t)
 }
 
@@ -168,7 +169,7 @@ func (th integralPlaneModelExistsThm) Read[S interface {
 	return integralPlaneModelExistsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th integralPlaneModelExistsReading[Car0]) At[Type0 TypePhantom](K, k Typed[Set[Type0]], t Typed[Type0]) Fact {
+func (th integralPlaneModelExistsReading[Car0]) At[Type0 TypePhantom](K, k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0]) Fact {
 	return th.fact.At(K, k, t)
 }
 
@@ -184,7 +185,7 @@ func (th mkPlaneInjectiveThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th mkPlaneInjectiveThm) At[Type0 TypePhantom](a0 Typed[FieldOps[Type0]], a1, a2 Typed[Set[Type0]], a3, a4 Typed[Type0], a5 Typed[Fun[Nat, Type0]], a6 Typed[Nat], a0_ Typed[FieldOps[Type0]], a1_, a2_ Typed[Set[Type0]], a3_, a4_ Typed[Type0], a5_ Typed[Fun[Nat, Type0]], a6_ Typed[Nat]) Fact {
+func (th mkPlaneInjectiveThm) At[Type0 TypePhantom](a0 ext.Typed[FieldOps[Type0]], a1, a2 ext.Typed[ext.Set[Type0]], a3, a4 ext.Typed[Type0], a5 ext.Typed[ext.Fun[Nat, Type0]], a6 ext.Typed[Nat], a0_ ext.Typed[FieldOps[Type0]], a1_, a2_ ext.Typed[ext.Set[Type0]], a3_, a4_ ext.Typed[Type0], a5_ ext.Typed[ext.Fun[Nat, Type0]], a6_ ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(a0, a1, a2, a3, a4, a5, a6, a0_, a1_, a2_, a3_, a4_, a5_, a6_)
 }
 
@@ -200,7 +201,7 @@ func (th planeChartFibreBoundThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th planeChartFibreBoundThm) At[Type0 TypePhantom](P Typed[PlaneModel[Type0]], l Typed[Set[Type0]], y Typed[Type0]) Fact {
+func (th planeChartFibreBoundThm) At[Type0 TypePhantom](P ext.Typed[PlaneModel[Type0]], l ext.Typed[ext.Set[Type0]], y ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(P, l, y)
 }
 
@@ -212,7 +213,7 @@ func (th planeChartFibreBoundThm) Read(instance any) planeChartFibreBoundReading
 	return planeChartFibreBoundReading{fact: Read(th.entry, instance)}
 }
 
-func (th planeChartFibreBoundReading) At[Type0 TypePhantom](l Typed[Set[Type0]], y Typed[Type0]) Fact {
+func (th planeChartFibreBoundReading) At[Type0 TypePhantom](l ext.Typed[ext.Set[Type0]], y ext.Typed[Type0]) Fact {
 	return th.fact.At(l, y)
 }
 
@@ -228,7 +229,7 @@ func (th planeChartOneBasisThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th planeChartOneBasisThm) At[Type0 TypePhantom](P Typed[PlaneModel[Type0]]) Fact {
+func (th planeChartOneBasisThm) At[Type0 TypePhantom](P ext.Typed[PlaneModel[Type0]]) Fact {
 	return th.Inst[Type0]().At(P)
 }
 
@@ -256,7 +257,7 @@ func (th planeChartOneDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th planeChartOneDefThm) At[Type0 TypePhantom](R Typed[FieldOps[Type0]], k Typed[Set[Type0]], t, z Typed[Type0], b Typed[Nat]) Fact {
+func (th planeChartOneDefThm) At[Type0 TypePhantom](R ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t, z ext.Typed[Type0], b ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(R, k, t, z, b)
 }
 
@@ -276,7 +277,7 @@ func (th planeChartZeroDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th planeChartZeroDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], k Typed[Set[Type0]], t, z Typed[Type0]) Fact {
+func (th planeChartZeroDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], k ext.Typed[ext.Set[Type0]], t, z ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, k, t, z)
 }
 
@@ -292,7 +293,7 @@ func (th planeChartsBiaffineThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th planeChartsBiaffineThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k Typed[Set[Type0]], t, z Typed[Type0], b Typed[Nat]) Fact {
+func (th planeChartsBiaffineThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t, z ext.Typed[Type0], b ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, k, t, z, b)
 }
 
@@ -307,7 +308,7 @@ func (th planeChartsBiaffineThm) Read[S interface {
 	return planeChartsBiaffineReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th planeChartsBiaffineReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], t, z *Member[Type0, Car0], b Typed[Nat]) proof.PremiseGroup {
+func (th planeChartsBiaffineReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], t, z *proof.Member[Type0, Car0], b ext.Typed[Nat]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, t, z, b), t, z)
 }
 
@@ -323,7 +324,7 @@ func (th planeChartsInAmbientThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th planeChartsInAmbientThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k Typed[Set[Type0]], t, z Typed[Type0], b Typed[Nat]) Fact {
+func (th planeChartsInAmbientThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, k ext.Typed[ext.Set[Type0]], t, z ext.Typed[Type0], b ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, K, k, t, z, b)
 }
 
@@ -339,7 +340,7 @@ func (th planeChartsMeetThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th planeChartsMeetThm) At[Type0 TypePhantom](P Typed[PlaneModel[Type0]]) Fact {
+func (th planeChartsMeetThm) At[Type0 TypePhantom](P ext.Typed[PlaneModel[Type0]]) Fact {
 	return th.Inst[Type0]().At(P)
 }
 
@@ -363,7 +364,7 @@ func (th planeCountNearChartThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th planeCountNearChartThm) At[Type0 TypePhantom](P Typed[PlaneModel[Type0]], l Typed[Set[Type0]]) Fact {
+func (th planeCountNearChartThm) At[Type0 TypePhantom](P ext.Typed[PlaneModel[Type0]], l ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(P, l)
 }
 
@@ -375,7 +376,7 @@ func (th planeCountNearChartThm) Read(instance any) planeCountNearChartReading {
 	return planeCountNearChartReading{fact: Read(th.entry, instance)}
 }
 
-func (th planeCountNearChartReading) At[Type0 TypePhantom](l Typed[Set[Type0]]) Fact {
+func (th planeCountNearChartReading) At[Type0 TypePhantom](l ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(l)
 }
 
@@ -391,7 +392,7 @@ func (th planeEquationBiaffineCurveThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th planeEquationBiaffineCurveThm) At[Type0 TypePhantom](P Typed[PlaneModel[Type0]]) Fact {
+func (th planeEquationBiaffineCurveThm) At[Type0 TypePhantom](P ext.Typed[PlaneModel[Type0]]) Fact {
 	return th.Inst[Type0]().At(P)
 }
 
@@ -419,7 +420,7 @@ func (th planeEquationCountDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th planeEquationCountDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], l Typed[Set[Type0]], F Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th planeEquationCountDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], l ext.Typed[ext.Set[Type0]], F ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, l, F)
 }
 
@@ -439,7 +440,7 @@ func (th planeGoodCertificateDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th planeGoodCertificateDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], k Typed[Set[Type0]], t Typed[Type0], F, a, U, V Typed[Fun[Nat, Type0]]) Fact {
+func (th planeGoodCertificateDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], F, a, U, V ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, k, t, F, a, U, V)
 }
 
@@ -455,7 +456,7 @@ func (th planeGoodOpenUniformBadPointBoundThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th planeGoodOpenUniformBadPointBoundThm) At[Type0 TypePhantom](P Typed[PlaneModel[Type0]], l Typed[Set[Type0]], a, U, V Typed[Fun[Nat, Type0]]) Fact {
+func (th planeGoodOpenUniformBadPointBoundThm) At[Type0 TypePhantom](P ext.Typed[PlaneModel[Type0]], l ext.Typed[ext.Set[Type0]], a, U, V ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(P, l, a, U, V)
 }
 
@@ -467,7 +468,7 @@ func (th planeGoodOpenUniformBadPointBoundThm) Read(instance any) planeGoodOpenU
 	return planeGoodOpenUniformBadPointBoundReading{fact: Read(th.entry, instance)}
 }
 
-func (th planeGoodOpenUniformBadPointBoundReading) At[Type0 TypePhantom](l Typed[Set[Type0]], a, U, V Typed[Fun[Nat, Type0]]) Fact {
+func (th planeGoodOpenUniformBadPointBoundReading) At[Type0 TypePhantom](l ext.Typed[ext.Set[Type0]], a, U, V ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(l, a, U, V)
 }
 
@@ -487,7 +488,7 @@ func (th planeModelAmbientDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th planeModelAmbientDefThm) At[Type0 TypePhantom](a Typed[FieldOps[Type0]], b, c Typed[Set[Type0]], d, e Typed[Type0], f Typed[Fun[Nat, Type0]], g Typed[Nat]) Fact {
+func (th planeModelAmbientDefThm) At[Type0 TypePhantom](a ext.Typed[FieldOps[Type0]], b, c ext.Typed[ext.Set[Type0]], d, e ext.Typed[Type0], f ext.Typed[ext.Fun[Nat, Type0]], g ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(a, b, c, d, e, f, g)
 }
 
@@ -503,7 +504,7 @@ func (th planeModelAmbientFieldThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th planeModelAmbientFieldThm) At[Type0 TypePhantom](P Typed[PlaneModel[Type0]]) Fact {
+func (th planeModelAmbientFieldThm) At[Type0 TypePhantom](P ext.Typed[PlaneModel[Type0]]) Fact {
 	return th.Inst[Type0]().At(P)
 }
 
@@ -531,7 +532,7 @@ func (th planeModelArithmeticGenusThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th planeModelArithmeticGenusThm) At[Type0 TypePhantom](P Typed[PlaneModel[Type0]]) Fact {
+func (th planeModelArithmeticGenusThm) At[Type0 TypePhantom](P ext.Typed[PlaneModel[Type0]]) Fact {
 	return th.Inst[Type0]().At(P)
 }
 
@@ -555,7 +556,7 @@ func (th planeModelBaseChangeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th planeModelBaseChangeThm) At[Type0 TypePhantom](P Typed[PlaneModel[Type0]], l Typed[Set[Type0]]) Fact {
+func (th planeModelBaseChangeThm) At[Type0 TypePhantom](P ext.Typed[PlaneModel[Type0]], l ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(P, l)
 }
 
@@ -567,7 +568,7 @@ func (th planeModelBaseChangeThm) Read(instance any) planeModelBaseChangeReading
 	return planeModelBaseChangeReading{fact: Read(th.entry, instance)}
 }
 
-func (th planeModelBaseChangeReading) At[Type0 TypePhantom](l Typed[Set[Type0]]) Fact {
+func (th planeModelBaseChangeReading) At[Type0 TypePhantom](l ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(l)
 }
 
@@ -587,7 +588,7 @@ func (th planeModelConstantsDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th planeModelConstantsDefThm) At[Type0 TypePhantom](a Typed[FieldOps[Type0]], b, c Typed[Set[Type0]], d, e Typed[Type0], f Typed[Fun[Nat, Type0]], g Typed[Nat]) Fact {
+func (th planeModelConstantsDefThm) At[Type0 TypePhantom](a ext.Typed[FieldOps[Type0]], b, c ext.Typed[ext.Set[Type0]], d, e ext.Typed[Type0], f ext.Typed[ext.Fun[Nat, Type0]], g ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(a, b, c, d, e, f, g)
 }
 
@@ -603,7 +604,7 @@ func (th planeModelEqThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th planeModelEqThm) At[Type0 TypePhantom](u, v Typed[PlaneModel[Type0]]) Fact {
+func (th planeModelEqThm) At[Type0 TypePhantom](u, v ext.Typed[PlaneModel[Type0]]) Fact {
 	return th.Inst[Type0]().At(u, v)
 }
 
@@ -623,7 +624,7 @@ func (th planeModelEquationDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th planeModelEquationDefThm) At[Type0 TypePhantom](a Typed[FieldOps[Type0]], b, c Typed[Set[Type0]], d, e Typed[Type0], f Typed[Fun[Nat, Type0]], g Typed[Nat]) Fact {
+func (th planeModelEquationDefThm) At[Type0 TypePhantom](a ext.Typed[FieldOps[Type0]], b, c ext.Typed[ext.Set[Type0]], d, e ext.Typed[Type0], f ext.Typed[ext.Fun[Nat, Type0]], g ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(a, b, c, d, e, f, g)
 }
 
@@ -643,7 +644,7 @@ func (th planeModelFunctionsDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th planeModelFunctionsDefThm) At[Type0 TypePhantom](a Typed[FieldOps[Type0]], b, c Typed[Set[Type0]], d, e Typed[Type0], f Typed[Fun[Nat, Type0]], g Typed[Nat]) Fact {
+func (th planeModelFunctionsDefThm) At[Type0 TypePhantom](a ext.Typed[FieldOps[Type0]], b, c ext.Typed[ext.Set[Type0]], d, e ext.Typed[Type0], f ext.Typed[ext.Fun[Nat, Type0]], g ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(a, b, c, d, e, f, g)
 }
 
@@ -659,7 +660,7 @@ func (th planeModelFunctionsSubfieldThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th planeModelFunctionsSubfieldThm) At[Type0 TypePhantom](P Typed[PlaneModel[Type0]]) Fact {
+func (th planeModelFunctionsSubfieldThm) At[Type0 TypePhantom](P ext.Typed[PlaneModel[Type0]]) Fact {
 	return th.Inst[Type0]().At(P)
 }
 
@@ -687,7 +688,7 @@ func (th planeModelGeneratorDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th planeModelGeneratorDefThm) At[Type0 TypePhantom](a Typed[FieldOps[Type0]], b, c Typed[Set[Type0]], d, e Typed[Type0], f Typed[Fun[Nat, Type0]], g Typed[Nat]) Fact {
+func (th planeModelGeneratorDefThm) At[Type0 TypePhantom](a ext.Typed[FieldOps[Type0]], b, c ext.Typed[ext.Set[Type0]], d, e ext.Typed[Type0], f ext.Typed[ext.Fun[Nat, Type0]], g ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(a, b, c, d, e, f, g)
 }
 
@@ -703,7 +704,7 @@ func (th planeModelInAmbientThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th planeModelInAmbientThm) At[Type0 TypePhantom](P Typed[PlaneModel[Type0]]) Fact {
+func (th planeModelInAmbientThm) At[Type0 TypePhantom](P ext.Typed[PlaneModel[Type0]]) Fact {
 	return th.Inst[Type0]().At(P)
 }
 
@@ -727,7 +728,7 @@ func (th planeModelInductionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th planeModelInductionThm) At[Type0 TypePhantom](P Typed[Set[PlaneModel[Type0]]], x Typed[PlaneModel[Type0]]) Fact {
+func (th planeModelInductionThm) At[Type0 TypePhantom](P ext.Typed[ext.Set[PlaneModel[Type0]]], x ext.Typed[PlaneModel[Type0]]) Fact {
 	return th.Inst[Type0]().At(P, x)
 }
 
@@ -743,7 +744,7 @@ func (th planeModelOverPolynomialsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th planeModelOverPolynomialsThm) At[Type0 TypePhantom](P Typed[PlaneModel[Type0]]) Fact {
+func (th planeModelOverPolynomialsThm) At[Type0 TypePhantom](P ext.Typed[PlaneModel[Type0]]) Fact {
 	return th.Inst[Type0]().At(P)
 }
 
@@ -771,7 +772,7 @@ func (th planeModelParameterDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th planeModelParameterDefThm) At[Type0 TypePhantom](a Typed[FieldOps[Type0]], b, c Typed[Set[Type0]], d, e Typed[Type0], f Typed[Fun[Nat, Type0]], g Typed[Nat]) Fact {
+func (th planeModelParameterDefThm) At[Type0 TypePhantom](a ext.Typed[FieldOps[Type0]], b, c ext.Typed[ext.Set[Type0]], d, e ext.Typed[Type0], f ext.Typed[ext.Fun[Nat, Type0]], g ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(a, b, c, d, e, f, g)
 }
 
@@ -787,7 +788,7 @@ func (th planeModelRecursionThm) Inst(bindA, bindZ TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindZ)
 }
 
-func (th planeModelRecursionThm) At[Type0, Type1 TypePhantom](mk_plane_ Typed[Fun[FieldOps[Type0], Fun[Set[Type0], Fun[Set[Type0], Fun[Type0, Fun3[Type0, Fun[Nat, Type0], Nat, Type1]]]]]]) Fact {
+func (th planeModelRecursionThm) At[Type0, Type1 TypePhantom](mk_plane_ ext.Typed[ext.Fun[FieldOps[Type0], ext.Fun[ext.Set[Type0], ext.Fun[ext.Set[Type0], ext.Fun[Type0, ext.Fun3[Type0, ext.Fun[Nat, Type0], Nat, Type1]]]]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindZ[Type1]()).At(mk_plane_)
 }
 
@@ -803,7 +804,7 @@ func (th planeModelRelationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th planeModelRelationThm) At[Type0 TypePhantom](P Typed[PlaneModel[Type0]]) Fact {
+func (th planeModelRelationThm) At[Type0 TypePhantom](P ext.Typed[PlaneModel[Type0]]) Fact {
 	return th.Inst[Type0]().At(P)
 }
 
@@ -831,7 +832,7 @@ func (th planeModelWeightDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th planeModelWeightDefThm) At[Type0 TypePhantom](a Typed[FieldOps[Type0]], b, c Typed[Set[Type0]], d, e Typed[Type0], f Typed[Fun[Nat, Type0]], g Typed[Nat]) Fact {
+func (th planeModelWeightDefThm) At[Type0 TypePhantom](a ext.Typed[FieldOps[Type0]], b, c ext.Typed[ext.Set[Type0]], d, e ext.Typed[Type0], f ext.Typed[ext.Fun[Nat, Type0]], g ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(a, b, c, d, e, f, g)
 }
 
@@ -847,7 +848,7 @@ func (th planeRegularPointsFromBezoutThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th planeRegularPointsFromBezoutThm) At[Type0 TypePhantom](P Typed[PlaneModel[Type0]], l Typed[Set[Type0]], a, U, V Typed[Fun[Nat, Type0]], phi Typed[Fun[Type0, Type0]]) Fact {
+func (th planeRegularPointsFromBezoutThm) At[Type0 TypePhantom](P ext.Typed[PlaneModel[Type0]], l ext.Typed[ext.Set[Type0]], a, U, V ext.Typed[ext.Fun[Nat, Type0]], phi ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.Inst[Type0]().At(P, l, a, U, V, phi)
 }
 
@@ -859,7 +860,7 @@ func (th planeRegularPointsFromBezoutThm) Read(instance any) planeRegularPointsF
 	return planeRegularPointsFromBezoutReading{fact: Read(th.entry, instance)}
 }
 
-func (th planeRegularPointsFromBezoutReading) At[Type0 TypePhantom](l Typed[Set[Type0]], a, U, V Typed[Fun[Nat, Type0]], phi Typed[Fun[Type0, Type0]]) Fact {
+func (th planeRegularPointsFromBezoutReading) At[Type0 TypePhantom](l ext.Typed[ext.Set[Type0]], a, U, V ext.Typed[ext.Fun[Nat, Type0]], phi ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.fact.At(l, a, U, V, phi)
 }
 
@@ -875,7 +876,7 @@ func (th planeScaledMinimalPolynomialThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th planeScaledMinimalPolynomialThm) At[Type0 TypePhantom](P Typed[PlaneModel[Type0]]) Fact {
+func (th planeScaledMinimalPolynomialThm) At[Type0 TypePhantom](P ext.Typed[PlaneModel[Type0]]) Fact {
 	return th.Inst[Type0]().At(P)
 }
 
@@ -899,7 +900,7 @@ func (th planeSolutionPointThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th planeSolutionPointThm) At[Type0 TypePhantom](P Typed[PlaneModel[Type0]], l Typed[Set[Type0]], F Typed[Fun2[Nat, Nat, Type0]], x, y Typed[Type0]) Fact {
+func (th planeSolutionPointThm) At[Type0 TypePhantom](P ext.Typed[PlaneModel[Type0]], l ext.Typed[ext.Set[Type0]], F ext.Typed[ext.Fun2[Nat, Nat, Type0]], x, y ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(P, l, F, x, y)
 }
 
@@ -911,7 +912,7 @@ func (th planeSolutionPointThm) Read(instance any) planeSolutionPointReading {
 	return planeSolutionPointReading{fact: Read(th.entry, instance)}
 }
 
-func (th planeSolutionPointReading) At[Type0 TypePhantom](l Typed[Set[Type0]], F Typed[Fun2[Nat, Nat, Type0]], x, y Typed[Type0]) Fact {
+func (th planeSolutionPointReading) At[Type0 TypePhantom](l ext.Typed[ext.Set[Type0]], F ext.Typed[ext.Fun2[Nat, Nat, Type0]], x, y ext.Typed[Type0]) Fact {
 	return th.fact.At(l, F, x, y)
 }
 
@@ -927,7 +928,7 @@ func (th planeStructurePairFreeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th planeStructurePairFreeThm) At[Type0 TypePhantom](P Typed[PlaneModel[Type0]], N Typed[Fun[Type0, Int]]) Fact {
+func (th planeStructurePairFreeThm) At[Type0 TypePhantom](P ext.Typed[PlaneModel[Type0]], N ext.Typed[ext.Fun[Type0, Int]]) Fact {
 	return th.Inst[Type0]().At(P, N)
 }
 
@@ -939,7 +940,7 @@ func (th planeStructurePairFreeThm) Read(instance any) planeStructurePairFreeRea
 	return planeStructurePairFreeReading{fact: Read(th.entry, instance)}
 }
 
-func (th planeStructurePairFreeReading) At[Type0 TypePhantom](N Typed[Fun[Type0, Int]]) Fact {
+func (th planeStructurePairFreeReading) At[Type0 TypePhantom](N ext.Typed[ext.Fun[Type0, Int]]) Fact {
 	return th.fact.At(N)
 }
 
@@ -955,7 +956,7 @@ func (th scaledMonicEquationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th scaledMonicEquationThm) At[Type0 TypePhantom](P Typed[PlaneModel[Type0]]) Fact {
+func (th scaledMonicEquationThm) At[Type0 TypePhantom](P ext.Typed[PlaneModel[Type0]]) Fact {
 	return th.Inst[Type0]().At(P)
 }
 
@@ -979,7 +980,7 @@ func (th secondChartRegularThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th secondChartRegularThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01, m Typed[Set[Type0]], t, z, t_0, z_0, g, h Typed[Type0], b Typed[Nat]) Fact {
+func (th secondChartRegularThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, A_0, A_1, A_01, m ext.Typed[ext.Set[Type0]], t, z, t_0, z_0, g, h ext.Typed[Type0], b ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, m, t, z, t_0, z_0, g, h, b)
 }
 
@@ -994,6 +995,6 @@ func (th secondChartRegularThm) Read[S interface {
 	return secondChartRegularReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th secondChartRegularReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01, m Typed[Set[Type0]], t, z, t_0, z_0, g, h Typed[Type0], b Typed[Nat]) Fact {
+func (th secondChartRegularReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01, m ext.Typed[ext.Set[Type0]], t, z, t_0, z_0, g, h ext.Typed[Type0], b ext.Typed[Nat]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, m, t, z, t_0, z_0, g, h, b)
 }

@@ -8,6 +8,7 @@ package separable_trace_norm
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -25,6 +26,99 @@ type (
 	FieldOps[X TypePhantom] = field.FieldOps[X]
 )
 
+type characteristicZeroAlongEmbeddingThm struct{ entry *registry.ProofEntry }
+
+func (th characteristicZeroAlongEmbeddingThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th characteristicZeroAlongEmbeddingThm) DepName() string { return th.entry.Name }
+
+func (th characteristicZeroAlongEmbeddingThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th characteristicZeroAlongEmbeddingThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th characteristicZeroAlongEmbeddingThm) At[Type0, Type1 TypePhantom](F ext.Typed[FieldOps[Type0]], E ext.Typed[FieldOps[Type1]], u ext.Typed[ext.Fun[Type0, Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(F, E, u)
+}
+
+type characteristicZeroAlongEmbeddingReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th characteristicZeroAlongEmbeddingReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th characteristicZeroAlongEmbeddingThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) characteristicZeroAlongEmbeddingReading[Car0] {
+	return characteristicZeroAlongEmbeddingReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th characteristicZeroAlongEmbeddingReading[Car0]) At[Type0, Type1 TypePhantom](E ext.Typed[FieldOps[Type1]], u ext.Typed[ext.Fun[Type0, Type1]]) Fact {
+	return th.fact.At(E, u)
+}
+
+type embeddingBasisExpansionThm struct{ entry *registry.ProofEntry }
+
+func (th embeddingBasisExpansionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th embeddingBasisExpansionThm) DepName() string { return th.entry.Name }
+
+func (th embeddingBasisExpansionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th embeddingBasisExpansionThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th embeddingBasisExpansionThm) At[Type0, Type1 TypePhantom](L ext.Typed[FieldOps[Type0]], O ext.Typed[FieldOps[Type1]], T ext.Typed[ext.Set[Type0]], u, f ext.Typed[ext.Fun[Type0, Type1]], n ext.Typed[Nat], e ext.Typed[ext.Fun[Nat, Type0]], y ext.Typed[Type0]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(L, O, T, u, f, n, e, y)
+}
+
+type embeddingBasisExpansionReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th embeddingBasisExpansionReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th embeddingBasisExpansionThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) embeddingBasisExpansionReading[Car0] {
+	return embeddingBasisExpansionReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th embeddingBasisExpansionReading[Car0]) At[Type0, Type1 TypePhantom](O ext.Typed[FieldOps[Type1]], T ext.Typed[ext.Set[Type0]], u, f ext.Typed[ext.Fun[Type0, Type1]], n ext.Typed[Nat], e ext.Typed[ext.Fun[Nat, Type0]], y *proof.Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(O, T, u, f, n, e, y), y)
+}
+
+type embeddingEvaluationNonsingularThm struct{ entry *registry.ProofEntry }
+
+func (th embeddingEvaluationNonsingularThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th embeddingEvaluationNonsingularThm) DepName() string { return th.entry.Name }
+
+func (th embeddingEvaluationNonsingularThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th embeddingEvaluationNonsingularThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th embeddingEvaluationNonsingularThm) At[Type0, Type1 TypePhantom](L ext.Typed[FieldOps[Type0]], O ext.Typed[FieldOps[Type1]], T ext.Typed[ext.Set[Type0]], u ext.Typed[ext.Fun[Type0, Type1]], n ext.Typed[Nat], e ext.Typed[ext.Fun[Nat, Type0]], σ ext.Typed[ext.Fun2[Nat, Type0, Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(L, O, T, u, n, e, σ)
+}
+
+type embeddingEvaluationNonsingularReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th embeddingEvaluationNonsingularReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th embeddingEvaluationNonsingularThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) embeddingEvaluationNonsingularReading[Car0] {
+	return embeddingEvaluationNonsingularReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th embeddingEvaluationNonsingularReading[Car0]) At[Type0, Type1 TypePhantom](O ext.Typed[FieldOps[Type1]], T ext.Typed[ext.Set[Type0]], u ext.Typed[ext.Fun[Type0, Type1]], n ext.Typed[Nat], e ext.Typed[ext.Fun[Nat, Type0]], σ ext.Typed[ext.Fun2[Nat, Type0, Type1]]) Fact {
+	return th.fact.At(O, T, u, n, e, σ)
+}
+
 type embeddingFibresThm struct{ entry *registry.ProofEntry }
 
 func (th embeddingFibresThm) Entry() *registry.ProofEntry { return th.entry }
@@ -37,7 +131,7 @@ func (th embeddingFibresThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th embeddingFibresThm) At[Type0, Type1 TypePhantom](L Typed[FieldOps[Type0]], O Typed[FieldOps[Type1]], T Typed[Set[Type0]], u Typed[Fun[Type0, Type1]]) Fact {
+func (th embeddingFibresThm) At[Type0, Type1 TypePhantom](L ext.Typed[FieldOps[Type0]], O ext.Typed[FieldOps[Type1]], T ext.Typed[ext.Set[Type0]], u ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(L, O, T, u)
 }
 
@@ -52,8 +146,55 @@ func (th embeddingFibresThm) Read[S interface {
 	return embeddingFibresReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th embeddingFibresReading[Car0]) At[Type0, Type1 TypePhantom](O Typed[FieldOps[Type1]], T Typed[Set[Type0]], u Typed[Fun[Type0, Type1]]) Fact {
+func (th embeddingFibresReading[Car0]) At[Type0, Type1 TypePhantom](O ext.Typed[FieldOps[Type1]], T ext.Typed[ext.Set[Type0]], u ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.fact.At(O, T, u)
+}
+
+type embeddingsSeparatedThm struct{ entry *registry.ProofEntry }
+
+func (th embeddingsSeparatedThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th embeddingsSeparatedThm) DepName() string { return th.entry.Name }
+
+func (th embeddingsSeparatedThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th embeddingsSeparatedThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th embeddingsSeparatedThm) At[Type0, Type1 TypePhantom](L ext.Typed[FieldOps[Type0]], O ext.Typed[FieldOps[Type1]], T ext.Typed[ext.Set[Type0]], u, f, g ext.Typed[ext.Fun[Type0, Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(L, O, T, u, f, g)
+}
+
+type multiplicationIntertwinesDiagonalThm struct{ entry *registry.ProofEntry }
+
+func (th multiplicationIntertwinesDiagonalThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th multiplicationIntertwinesDiagonalThm) DepName() string { return th.entry.Name }
+
+func (th multiplicationIntertwinesDiagonalThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th multiplicationIntertwinesDiagonalThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th multiplicationIntertwinesDiagonalThm) At[Type0, Type1 TypePhantom](L ext.Typed[FieldOps[Type0]], O ext.Typed[FieldOps[Type1]], T ext.Typed[ext.Set[Type0]], u ext.Typed[ext.Fun[Type0, Type1]], x ext.Typed[Type0], n ext.Typed[Nat], e ext.Typed[ext.Fun[Nat, Type0]], σ ext.Typed[ext.Fun2[Nat, Type0, Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(L, O, T, u, x, n, e, σ)
+}
+
+type multiplicationIntertwinesDiagonalReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th multiplicationIntertwinesDiagonalReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th multiplicationIntertwinesDiagonalThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) multiplicationIntertwinesDiagonalReading[Car0] {
+	return multiplicationIntertwinesDiagonalReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th multiplicationIntertwinesDiagonalReading[Car0]) At[Type0, Type1 TypePhantom](O ext.Typed[FieldOps[Type1]], T ext.Typed[ext.Set[Type0]], u ext.Typed[ext.Fun[Type0, Type1]], x *proof.Member[Type0, Car0], n ext.Typed[Nat], e ext.Typed[ext.Fun[Nat, Type0]], σ ext.Typed[ext.Fun2[Nat, Type0, Type1]]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(O, T, u, x, n, e, σ), x)
 }
 
 type relativeNormDefThm struct{ entry *registry.ProofEntry }
@@ -72,7 +213,7 @@ func (th relativeNormDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th relativeNormDefThm) At[Type0, Type1 TypePhantom](F Typed[FieldOps[Type0]], E Typed[FieldOps[Type1]], u Typed[Fun[Type0, Type1]], x Typed[Type1]) Fact {
+func (th relativeNormDefThm) At[Type0, Type1 TypePhantom](F ext.Typed[FieldOps[Type0]], E ext.Typed[FieldOps[Type1]], u ext.Typed[ext.Fun[Type0, Type1]], x ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(F, E, u, x)
 }
 
@@ -92,8 +233,36 @@ func (th relativeTraceDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th relativeTraceDefThm) At[Type0, Type1 TypePhantom](F Typed[FieldOps[Type0]], E Typed[FieldOps[Type1]], u Typed[Fun[Type0, Type1]], x Typed[Type1]) Fact {
+func (th relativeTraceDefThm) At[Type0, Type1 TypePhantom](F ext.Typed[FieldOps[Type0]], E ext.Typed[FieldOps[Type1]], u ext.Typed[ext.Fun[Type0, Type1]], x ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(F, E, u, x)
+}
+
+type relativeTraceNormValuesThm struct{ entry *registry.ProofEntry }
+
+func (th relativeTraceNormValuesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th relativeTraceNormValuesThm) DepName() string { return th.entry.Name }
+
+func (th relativeTraceNormValuesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th relativeTraceNormValuesThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th relativeTraceNormValuesThm) At[Type0, Type1 TypePhantom](F ext.Typed[FieldOps[Type0]], E ext.Typed[FieldOps[Type1]], u ext.Typed[ext.Fun[Type0, Type1]], x ext.Typed[Type1]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(F, E, u, x)
+}
+
+type relativeTraceNormValuesReading struct{ fact Fact }
+
+func (th relativeTraceNormValuesReading) AsFact() Fact { return th.fact }
+
+func (th relativeTraceNormValuesThm) Read(instance any) relativeTraceNormValuesReading {
+	return relativeTraceNormValuesReading{fact: Read(th.entry, instance)}
+}
+
+func (th relativeTraceNormValuesReading) At[Type1 TypePhantom](x *proof.Member[Type1, on.Any]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(x), x)
 }
 
 type separableEmbeddingsDefThm struct{ entry *registry.ProofEntry }
@@ -112,7 +281,7 @@ func (th separableEmbeddingsDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th separableEmbeddingsDefThm) At[Type0, Type1 TypePhantom](L Typed[FieldOps[Type0]], O Typed[FieldOps[Type1]], T Typed[Set[Type0]], u Typed[Fun[Type0, Type1]]) Fact {
+func (th separableEmbeddingsDefThm) At[Type0, Type1 TypePhantom](L ext.Typed[FieldOps[Type0]], O ext.Typed[FieldOps[Type1]], T ext.Typed[ext.Set[Type0]], u ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(L, O, T, u)
 }
 
@@ -132,8 +301,36 @@ func (th traceBaseMapDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th traceBaseMapDefThm) At[Type0, Type1 TypePhantom](F Typed[FieldOps[Type0]], E Typed[FieldOps[Type1]], u Typed[Fun[Type0, Type1]]) Fact {
+func (th traceBaseMapDefThm) At[Type0, Type1 TypePhantom](F ext.Typed[FieldOps[Type0]], E ext.Typed[FieldOps[Type1]], u ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(F, E, u)
+}
+
+type traceNormCompositeThm struct{ entry *registry.ProofEntry }
+
+func (th traceNormCompositeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th traceNormCompositeThm) DepName() string { return th.entry.Name }
+
+func (th traceNormCompositeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th traceNormCompositeThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC)
+}
+
+func (th traceNormCompositeThm) At[Type0, Type1, Type2 TypePhantom](F ext.Typed[FieldOps[Type0]], E ext.Typed[FieldOps[Type1]], L ext.Typed[FieldOps[Type2]], u ext.Typed[ext.Fun[Type0, Type1]], v ext.Typed[ext.Fun[Type1, Type2]], x ext.Typed[Type2]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(F, E, L, u, v, x)
+}
+
+type traceNormCompositeReading struct{ fact Fact }
+
+func (th traceNormCompositeReading) AsFact() Fact { return th.fact }
+
+func (th traceNormCompositeThm) Read(instance any) traceNormCompositeReading {
+	return traceNormCompositeReading{fact: Read(th.entry, instance)}
+}
+
+func (th traceNormCompositeReading) At[Type1, Type2 TypePhantom](L ext.Typed[FieldOps[Type2]], v ext.Typed[ext.Fun[Type1, Type2]], x ext.Typed[Type2]) Fact {
+	return th.fact.At(L, v, x)
 }
 
 type traceNormEmbeddingsThm struct{ entry *registry.ProofEntry }
@@ -148,7 +345,7 @@ func (th traceNormEmbeddingsThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th traceNormEmbeddingsThm) At[Type0, Type1 TypePhantom](L Typed[FieldOps[Type0]], O Typed[FieldOps[Type1]], T Typed[Set[Type0]], u Typed[Fun[Type0, Type1]], x Typed[Type0]) Fact {
+func (th traceNormEmbeddingsThm) At[Type0, Type1 TypePhantom](L ext.Typed[FieldOps[Type0]], O ext.Typed[FieldOps[Type1]], T ext.Typed[ext.Set[Type0]], u ext.Typed[ext.Fun[Type0, Type1]], x ext.Typed[Type0]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(L, O, T, u, x)
 }
 
@@ -163,8 +360,70 @@ func (th traceNormEmbeddingsThm) Read[S interface {
 	return traceNormEmbeddingsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th traceNormEmbeddingsReading[Car0]) At[Type0, Type1 TypePhantom](O Typed[FieldOps[Type1]], T Typed[Set[Type0]], u Typed[Fun[Type0, Type1]], x *Member[Type0, Car0]) proof.PremiseGroup {
+func (th traceNormEmbeddingsReading[Car0]) At[Type0, Type1 TypePhantom](O ext.Typed[FieldOps[Type1]], T ext.Typed[ext.Set[Type0]], u ext.Typed[ext.Fun[Type0, Type1]], x *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(O, T, u, x), x)
+}
+
+type traceNormInBaseThm struct{ entry *registry.ProofEntry }
+
+func (th traceNormInBaseThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th traceNormInBaseThm) DepName() string { return th.entry.Name }
+
+func (th traceNormInBaseThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th traceNormInBaseThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th traceNormInBaseThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S ext.Typed[ext.Set[Type0]], x ext.Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(L, S, x)
+}
+
+type traceNormInBaseReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th traceNormInBaseReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th traceNormInBaseThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) traceNormInBaseReading[Car0] {
+	return traceNormInBaseReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th traceNormInBaseReading[Car0]) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], x *proof.Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(S, x), x)
+}
+
+type traceNormIsomorphismThm struct{ entry *registry.ProofEntry }
+
+func (th traceNormIsomorphismThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th traceNormIsomorphismThm) DepName() string { return th.entry.Name }
+
+func (th traceNormIsomorphismThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th traceNormIsomorphismThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th traceNormIsomorphismThm) At[Type0, Type1 TypePhantom](F ext.Typed[FieldOps[Type0]], E ext.Typed[FieldOps[Type1]], S ext.Typed[ext.Set[Type0]], j ext.Typed[ext.Fun[Type0, Type1]], x ext.Typed[Type0]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(F, E, S, j, x)
+}
+
+type traceNormIsomorphismReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th traceNormIsomorphismReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th traceNormIsomorphismThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) traceNormIsomorphismReading[Car0] {
+	return traceNormIsomorphismReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th traceNormIsomorphismReading[Car0]) At[Type0, Type1 TypePhantom](E ext.Typed[FieldOps[Type1]], S ext.Typed[ext.Set[Type0]], j ext.Typed[ext.Fun[Type0, Type1]], x *proof.Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(E, S, j, x), x)
 }
 
 type traceNormTowerThm struct{ entry *registry.ProofEntry }
@@ -179,7 +438,7 @@ func (th traceNormTowerThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th traceNormTowerThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], T, S Typed[Set[Type0]], x Typed[Type0]) Fact {
+func (th traceNormTowerThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], T, S ext.Typed[ext.Set[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, T, S, x)
 }
 
@@ -194,7 +453,7 @@ func (th traceNormTowerThm) Read[S interface {
 	return traceNormTowerReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th traceNormTowerReading[Car0]) At[Type0 TypePhantom](T, S Typed[Set[Type0]], x *Member[Type0, Car0]) proof.PremiseGroup {
+func (th traceNormTowerReading[Car0]) At[Type0 TypePhantom](T, S ext.Typed[ext.Set[Type0]], x *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(T, S, x), x)
 }
 
@@ -210,8 +469,8 @@ func (th traceNormTransportThm) Inst(bindA, bindB, bindC, bindD TypeBinding) Fac
 	return Inst(th.entry, bindA, bindB, bindC, bindD)
 }
 
-func (th traceNormTransportThm) At[Type0, Type1, Type2, Type3 TypePhantom](F Typed[FieldOps[Type0]], E Typed[FieldOps[Type1]], L Typed[FieldOps[Type2]], u Typed[Fun[Type0, Type1]], v Typed[Fun[Type1, Type2]], x Typed[Type2]) Fact {
-	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2](), TypeBinder.BindD[Type3]()).At(F, E, L, u, v, x)
+func (th traceNormTransportThm) At[Type0, Type1, Type2, Type3 TypePhantom](F ext.Typed[FieldOps[Type0]], E ext.Typed[FieldOps[Type1]], K ext.Typed[FieldOps[Type2]], M ext.Typed[FieldOps[Type3]], u ext.Typed[ext.Fun[Type0, Type1]], i ext.Typed[ext.Fun[Type0, Type2]], j ext.Typed[ext.Fun[Type1, Type3]], t ext.Typed[ext.Fun[Type2, Type3]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2](), TypeBinder.BindD[Type3]()).At(F, E, K, M, u, i, j, t)
 }
 
 type traceNormTransportReading struct{ fact Fact }
@@ -222,6 +481,6 @@ func (th traceNormTransportThm) Read(instance any) traceNormTransportReading {
 	return traceNormTransportReading{fact: Read(th.entry, instance)}
 }
 
-func (th traceNormTransportReading) At[Type1, Type2 TypePhantom](L Typed[FieldOps[Type2]], v Typed[Fun[Type1, Type2]], x Typed[Type2]) Fact {
-	return th.fact.At(L, v, x)
+func (th traceNormTransportReading) At[Type0, Type1, Type2, Type3 TypePhantom](K ext.Typed[FieldOps[Type2]], M ext.Typed[FieldOps[Type3]], i ext.Typed[ext.Fun[Type0, Type2]], j ext.Typed[ext.Fun[Type1, Type3]], t ext.Typed[ext.Fun[Type2, Type3]]) Fact {
+	return th.fact.At(K, M, i, j, t)
 }

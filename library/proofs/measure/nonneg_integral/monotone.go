@@ -1020,7 +1020,7 @@ var NonnegIntegralIndicator = nonnegIntegralIndicatorThm{family.Add(registry.Pro
 // identity to it.
 var NonnegIntegralPushforward = nonnegIntegralPushforwardThm{family.Add(registry.ProofEntry{
 	Name: "NonnegIntegralPushforward",
-	Key:  "prop_91980d7aec288254",
+	Key:  "prop_60a198e0a5ec0696",
 	Build: family.Sections(Statement{
 		Binders: "∀Ω:set(A). " +
 			"∀S:set(set(A)). " +
@@ -1033,8 +1033,7 @@ var NonnegIntegralPushforward = nonnegIntegralPushforwardThm{family.Add(registry
 		Hypotheses: []string{
 			"measure_on(Ω, S, μ)",
 			"measure_on(V, T, ν)",
-			"measurable_map(Ω, S, V, T, F)",
-			"∀E:set(B). E ∈ T ⇒ ν(E) = μ(preimage_on(Ω, F, E))",
+			"measure_preserving(Ω, S, μ, V, T, ν, F)",
 			"extended_measurable(V, T, k)",
 		},
 		Conclusion: "nonneg_integral(V, T, ν, k) = nonneg_integral(Ω, S, μ, λx:A. k(F(x)))",
@@ -1051,16 +1050,20 @@ var NonnegIntegralPushforward = nonnegIntegralPushforwardThm{family.Add(registry
 			Hypotheses: []string{
 				"measure_on(Ω, S, μ)",
 				"measure_on(V, T, ν)",
-				"measurable_map(Ω, S, V, T, F)",
-				"∀E:set(B). E ∈ T ⇒ ν(E) = μ(preimage_on(Ω, F, E))",
+				"measure_preserving(Ω, S, μ, V, T, ν, F)",
 				"measure_simple(V, T, s)",
 			},
 			Conclusion: "nonneg_integral(V, T, ν, λy:B. extended_of_real(s(y))) = " +
 				"nonneg_integral(Ω, S, μ, λx:A. extended_of_real(s(F(x))))",
 		}, func(a *Argument, Ω *Expr[Set[A]], S *Expr[Set[Set[A]]], μ *Arrow[Set[A], ExtendedNonnegReal],
 			V *Expr[Set[B]], T *Expr[Set[Set[B]]], ν *Arrow[Set[B], ExtendedNonnegReal], F *Arrow[A, B],
-			s *Arrow[B, Real], measure, targetMeasure, fMeasurable, agreement, sSimple Fact) {
+			s *Arrow[B, Real], measure, targetMeasure, preserving, sSimple Fact) {
 			targetSigma := measure_space.MeasureSigmaAlgebra.Read(targetMeasure)
+			carried := a.Conjuncts(
+				a.Unfolded(preserving, measure_space.MeasurePreservingDef),
+				"F is measurable",
+				"each set of T has under ν the μ-mass of its preimage")
+			fMeasurable, agreement := carried[0], carried[1]
 			parts := a.Have(
 				"F maps into V and the simple function is measurable, finite-valued, and nonnegative there",
 				"image(F, Ω) ⊆ V ∧ real_measurable(V, T, s) ∧ finite(image(s, V)) ∧ (∀y:B. y ∈ V ⇒ &0 ≤ s(y))",
@@ -1201,9 +1204,13 @@ var NonnegIntegralPushforward = nonnegIntegralPushforwardThm{family.Add(registry
 			ν *Arrow[Set[B], ExtendedNonnegReal],
 			F *Arrow[A, B],
 			k *Arrow[B, ExtendedNonnegReal],
-			measure, targetMeasure, fMeasurable, agreement, kMeasurable Fact,
+			measure, targetMeasure, preserving, kMeasurable Fact,
 		) {
 			targetSigma := measure_space.MeasureSigmaAlgebra.Read(targetMeasure)
+			fMeasurable := a.Conjuncts(
+				a.Unfolded(preserving, measure_space.MeasurePreservingDef),
+				"F is measurable",
+				"and carries μ to ν")[0]
 			_, chosen := a.UnpackAs[Fun2[Nat, B, Real]](
 				GroupPremises(targetSigma, kMeasurable, measure_simple.SimpleApproximation.At(V, T, k)), "s")
 			approximation := a.Conjuncts(
@@ -1344,8 +1351,7 @@ var NonnegIntegralPushforward = nonnegIntegralPushforwardThm{family.Add(registry
 						By(
 							measure,
 							targetMeasure,
-							fMeasurable,
-							agreement,
+							preserving,
 							approximation[0].At(n),
 							At(simple, Ω, S, μ, V, T, ν, F, b.TermAs[Fun[B, Real]]("s(n)"))))
 				}))

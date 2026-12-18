@@ -8,6 +8,7 @@ package chunk_boundary
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
@@ -36,7 +37,7 @@ func (th boundaryComparisonThm) DepName() string { return th.entry.Name }
 
 func (th boundaryComparisonThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th boundaryComparisonThm) At(K Typed[FieldOps[Complex]], B Typed[Set[Fun[Nat, Real]]], H Typed[Fun[SiteTensor[Complex, Fun[Nat, Real]], Real]], A Typed[Set[SiteTensor[Complex, Fun[Nat, Real]]]], e Typed[Real], S Typed[Set[Fun[Nat, Real]]], T Typed[SiteTensor[Complex, Fun[Nat, Real]]], L Typed[Set[SiteTensor[Complex, Fun[Nat, Real]]]], β Typed[Real], C Typed[Nat], M Typed[Real]) Fact {
+func (th boundaryComparisonThm) At(K ext.Typed[FieldOps[Complex]], B ext.Typed[ext.Set[ext.Fun[Nat, Real]]], H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], A ext.Typed[ext.Set[SiteTensor[Complex, ext.Fun[Nat, Real]]]], e ext.Typed[Real], S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], T ext.Typed[SiteTensor[Complex, ext.Fun[Nat, Real]]], L ext.Typed[ext.Set[SiteTensor[Complex, ext.Fun[Nat, Real]]]], β ext.Typed[Real], C ext.Typed[Nat], M ext.Typed[Real]) Fact {
 	return At(th.entry, K, B, H, A, e, S, T, L, β, C, M)
 }
 
@@ -48,7 +49,7 @@ func (th boundaryComparisonThm) Read(instance any) boundaryComparisonReading {
 	return boundaryComparisonReading{fact: Read(th.entry, instance)}
 }
 
-func (th boundaryComparisonReading) At(B Typed[Set[Fun[Nat, Real]]], H Typed[Fun[SiteTensor[Complex, Fun[Nat, Real]], Real]], A Typed[Set[SiteTensor[Complex, Fun[Nat, Real]]]], e Typed[Real], S Typed[Set[Fun[Nat, Real]]], T Typed[SiteTensor[Complex, Fun[Nat, Real]]], L Typed[Set[SiteTensor[Complex, Fun[Nat, Real]]]], β Typed[Real], C Typed[Nat], M Typed[Real]) Fact {
+func (th boundaryComparisonReading) At(B ext.Typed[ext.Set[ext.Fun[Nat, Real]]], H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], A ext.Typed[ext.Set[SiteTensor[Complex, ext.Fun[Nat, Real]]]], e ext.Typed[Real], S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], T ext.Typed[SiteTensor[Complex, ext.Fun[Nat, Real]]], L ext.Typed[ext.Set[SiteTensor[Complex, ext.Fun[Nat, Real]]]], β ext.Typed[Real], C ext.Typed[Nat], M ext.Typed[Real]) Fact {
 	return th.fact.At(B, H, A, e, S, T, L, β, C, M)
 }
 
@@ -64,7 +65,7 @@ func (th chunkCoarsensDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th chunkCoarsensDefThm) At(n Typed[Nat], s, p Typed[Fun[Nat, Nat]]) Fact {
+func (th chunkCoarsensDefThm) At(n ext.Typed[Nat], s, p ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return At(th.entry, n, s, p)
 }
 
@@ -80,7 +81,7 @@ func (th chunkComparisonDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th chunkComparisonDefThm) At(K Typed[FieldOps[Complex]], S Typed[Set[Fun[Nat, Real]]], Y Typed[SiteTensor[Complex, Fun[Nat, Real]]], I Typed[Set[Nat]], X Typed[Fun[Nat, SiteTensor[Complex, Fun[Nat, Real]]]], l Typed[Fun[Nat, Nat]], w Typed[Fun[Nat, Int]]) Fact {
+func (th chunkComparisonDefThm) At(K ext.Typed[FieldOps[Complex]], S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], Y ext.Typed[SiteTensor[Complex, ext.Fun[Nat, Real]]], I ext.Typed[ext.Set[Nat]], X ext.Typed[ext.Fun[Nat, SiteTensor[Complex, ext.Fun[Nat, Real]]]], l ext.Typed[ext.Fun[Nat, Nat]], w ext.Typed[ext.Fun[Nat, Int]]) Fact {
 	return At(th.entry, K, S, Y, I, X, l, w)
 }
 
@@ -96,7 +97,7 @@ func (th chunkLabelDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th chunkLabelDefThm) At(n Typed[Nat], p Typed[Fun[Nat, Nat]], j Typed[Nat], x Typed[Fun[Nat, Nat]]) Fact {
+func (th chunkLabelDefThm) At(n ext.Typed[Nat], p ext.Typed[ext.Fun[Nat, Nat]], j ext.Typed[Nat], x ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return At(th.entry, n, p, j, x)
 }
 
@@ -112,7 +113,7 @@ func (th chunkMapsDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th chunkMapsDefThm) At(K Typed[FieldOps[Complex]], S Typed[Set[Fun[Nat, Real]]], D, Y Typed[SiteTensor[Complex, Fun[Nat, Real]]], n, b Typed[Nat], p Typed[Fun[Nat, Nat]], A Typed[Set[Fun3[Fun[Nat, Real], Fun[Nat, Nat], Fun[Nat, Nat], Complex]]], h, m Typed[Real], P Typed[Fun[Fun2[Fun[Nat, Real], Nat, Nat], Complex]]) Fact {
+func (th chunkMapsDefThm) At(K ext.Typed[FieldOps[Complex]], S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], D, Y ext.Typed[SiteTensor[Complex, ext.Fun[Nat, Real]]], n, b ext.Typed[Nat], p ext.Typed[ext.Fun[Nat, Nat]], A ext.Typed[ext.Set[ext.Fun3[ext.Fun[Nat, Real], ext.Fun[Nat, Nat], ext.Fun[Nat, Nat], Complex]]], h, m ext.Typed[Real], P ext.Typed[ext.Fun[ext.Fun2[ext.Fun[Nat, Real], Nat, Nat], Complex]]) Fact {
 	return At(th.entry, K, S, D, Y, n, b, p, A, h, m, P)
 }
 
@@ -128,7 +129,7 @@ func (th chunkPlanDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th chunkPlanDefThm) At(n, b Typed[Nat], s, p Typed[Fun[Nat, Nat]]) Fact {
+func (th chunkPlanDefThm) At(n, b ext.Typed[Nat], s, p ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return At(th.entry, n, b, s, p)
 }
 
@@ -140,7 +141,7 @@ func (th chunkPriceBudgetThm) DepName() string { return th.entry.Name }
 
 func (th chunkPriceBudgetThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th chunkPriceBudgetThm) At(A Typed[Set[Nat]], H, β, M, C, J, l, W, m, p Typed[Real], u, v, e Typed[Fun[Nat, Real]], α Typed[Real]) Fact {
+func (th chunkPriceBudgetThm) At(A ext.Typed[ext.Set[Nat]], H, β, M, C, J, l, W, m, p ext.Typed[Real], u, v, e ext.Typed[ext.Fun[Nat, Real]], α ext.Typed[Real]) Fact {
 	return At(th.entry, A, H, β, M, C, J, l, W, m, p, u, v, e, α)
 }
 
@@ -152,7 +153,7 @@ func (th chunkPriceBudgetThm) Read(instance any) chunkPriceBudgetReading {
 	return chunkPriceBudgetReading{fact: Read(th.entry, instance)}
 }
 
-func (th chunkPriceBudgetReading) At(H, β, M, C, J, l, W, m, p Typed[Real], u, v, e Typed[Fun[Nat, Real]], α Typed[Real]) Fact {
+func (th chunkPriceBudgetReading) At(H, β, M, C, J, l, W, m, p ext.Typed[Real], u, v, e ext.Typed[ext.Fun[Nat, Real]], α ext.Typed[Real]) Fact {
 	return th.fact.At(H, β, M, C, J, l, W, m, p, u, v, e, α)
 }
 
@@ -168,7 +169,7 @@ func (th chunkProductDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th chunkProductDefThm) At(X Typed[Fun[Nat, SiteTensor[Complex, Fun[Nat, Real]]]], h Typed[Nat], f Typed[Fun[Nat, Nat]], P Typed[SiteTensor[Complex, Fun[Nat, Real]]]) Fact {
+func (th chunkProductDefThm) At(X ext.Typed[ext.Fun[Nat, SiteTensor[Complex, ext.Fun[Nat, Real]]]], h ext.Typed[Nat], f ext.Typed[ext.Fun[Nat, Nat]], P ext.Typed[SiteTensor[Complex, ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, X, h, f, P)
 }
 
@@ -184,7 +185,7 @@ func (th chunkTableDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th chunkTableDefThm) At(K Typed[FieldOps[Complex]], S Typed[Set[Fun[Nat, Real]]], A Typed[Set[Fun3[Fun[Nat, Real], Fun[Nat, Nat], Fun[Nat, Nat], Complex]]], h Typed[Real]) Fact {
+func (th chunkTableDefThm) At(K ext.Typed[FieldOps[Complex]], S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], A ext.Typed[ext.Set[ext.Fun3[ext.Fun[Nat, Real], ext.Fun[Nat, Nat], ext.Fun[Nat, Nat], Complex]]], h ext.Typed[Real]) Fact {
 	return At(th.entry, K, S, A, h)
 }
 
@@ -200,7 +201,7 @@ func (th cubeBondDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th cubeBondDefThm) At(K Typed[FieldOps[Complex]], B Typed[Set[Fun[Nat, Real]]], Y Typed[SiteTensor[Complex, Fun[Nat, Real]]]) Fact {
+func (th cubeBondDefThm) At(K ext.Typed[FieldOps[Complex]], B ext.Typed[ext.Set[ext.Fun[Nat, Real]]], Y ext.Typed[SiteTensor[Complex, ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, K, B, Y)
 }
 
@@ -216,7 +217,7 @@ func (th cubeGridProductDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th cubeGridProductDefThm) At(S Typed[Set[Fun[Nat, Real]]], T Typed[SiteTensor[Complex, Fun[Nat, Real]]], N, J Typed[Nat], U Typed[Set[Fun[Nat, Real]]], F Typed[SiteTensor[Complex, Fun[Nat, Real]]], f Typed[Fun3[Nat, Fun[Nat, Real], Nat, Real]]) Fact {
+func (th cubeGridProductDefThm) At(S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], T ext.Typed[SiteTensor[Complex, ext.Fun[Nat, Real]]], N, J ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], F ext.Typed[SiteTensor[Complex, ext.Fun[Nat, Real]]], f ext.Typed[ext.Fun3[Nat, ext.Fun[Nat, Real], Nat, Real]]) Fact {
 	return At(th.entry, S, T, N, J, U, F, f)
 }
 
@@ -232,7 +233,7 @@ func (th cubePricesSeparatedDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th cubePricesSeparatedDefThm) At(K Typed[FieldOps[Complex]], B Typed[Set[Fun[Nat, Real]]], H Typed[Fun[SiteTensor[Complex, Fun[Nat, Real]], Real]], A Typed[Set[SiteTensor[Complex, Fun[Nat, Real]]]], e, κ, M Typed[Real], m Typed[Nat], Z, D, Y Typed[SiteTensor[Complex, Fun[Nat, Real]]]) Fact {
+func (th cubePricesSeparatedDefThm) At(K ext.Typed[FieldOps[Complex]], B ext.Typed[ext.Set[ext.Fun[Nat, Real]]], H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], A ext.Typed[ext.Set[SiteTensor[Complex, ext.Fun[Nat, Real]]]], e, κ, M ext.Typed[Real], m ext.Typed[Nat], Z, D, Y ext.Typed[SiteTensor[Complex, ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, K, B, H, A, e, κ, M, m, Z, D, Y)
 }
 
@@ -244,7 +245,7 @@ func (th dyadicTileThm) DepName() string { return th.entry.Name }
 
 func (th dyadicTileThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th dyadicTileThm) At(K Typed[FieldOps[Complex]], S Typed[Set[Fun[Nat, Real]]], T Typed[SiteTensor[Complex, Fun[Nat, Real]]], H Typed[Fun[SiteTensor[Complex, Fun[Nat, Real]], Real]]) Fact {
+func (th dyadicTileThm) At(K ext.Typed[FieldOps[Complex]], S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], T ext.Typed[SiteTensor[Complex, ext.Fun[Nat, Real]]], H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]]) Fact {
 	return At(th.entry, K, S, T, H)
 }
 
@@ -256,7 +257,7 @@ func (th dyadicTileThm) Read(instance any) dyadicTileReading {
 	return dyadicTileReading{fact: Read(th.entry, instance)}
 }
 
-func (th dyadicTileReading) At(S Typed[Set[Fun[Nat, Real]]], T Typed[SiteTensor[Complex, Fun[Nat, Real]]], H Typed[Fun[SiteTensor[Complex, Fun[Nat, Real]], Real]]) Fact {
+func (th dyadicTileReading) At(S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], T ext.Typed[SiteTensor[Complex, ext.Fun[Nat, Real]]], H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]]) Fact {
 	return th.fact.At(S, T, H)
 }
 
@@ -268,7 +269,7 @@ func (th finiteChunkMapsThm) DepName() string { return th.entry.Name }
 
 func (th finiteChunkMapsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th finiteChunkMapsThm) At(K Typed[FieldOps[Complex]], S Typed[Set[Fun[Nat, Real]]], D, Y Typed[SiteTensor[Complex, Fun[Nat, Real]]], I Typed[Set[Nat]], X Typed[Fun[Nat, SiteTensor[Complex, Fun[Nat, Real]]]], l Typed[Fun[Nat, Nat]], w Typed[Fun[Nat, Int]], d Typed[Nat], ε Typed[Real]) Fact {
+func (th finiteChunkMapsThm) At(K ext.Typed[FieldOps[Complex]], S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], D, Y ext.Typed[SiteTensor[Complex, ext.Fun[Nat, Real]]], I ext.Typed[ext.Set[Nat]], X ext.Typed[ext.Fun[Nat, SiteTensor[Complex, ext.Fun[Nat, Real]]]], l ext.Typed[ext.Fun[Nat, Nat]], w ext.Typed[ext.Fun[Nat, Int]], d ext.Typed[Nat], ε ext.Typed[Real]) Fact {
 	return At(th.entry, K, S, D, Y, I, X, l, w, d, ε)
 }
 
@@ -280,7 +281,7 @@ func (th finiteChunkMapsThm) Read(instance any) finiteChunkMapsReading {
 	return finiteChunkMapsReading{fact: Read(th.entry, instance)}
 }
 
-func (th finiteChunkMapsReading) At(S Typed[Set[Fun[Nat, Real]]], D, Y Typed[SiteTensor[Complex, Fun[Nat, Real]]], I Typed[Set[Nat]], X Typed[Fun[Nat, SiteTensor[Complex, Fun[Nat, Real]]]], l Typed[Fun[Nat, Nat]], w Typed[Fun[Nat, Int]], d Typed[Nat], ε Typed[Real]) Fact {
+func (th finiteChunkMapsReading) At(S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], D, Y ext.Typed[SiteTensor[Complex, ext.Fun[Nat, Real]]], I ext.Typed[ext.Set[Nat]], X ext.Typed[ext.Fun[Nat, SiteTensor[Complex, ext.Fun[Nat, Real]]]], l ext.Typed[ext.Fun[Nat, Nat]], w ext.Typed[ext.Fun[Nat, Int]], d ext.Typed[Nat], ε ext.Typed[Real]) Fact {
 	return th.fact.At(S, D, Y, I, X, l, w, d, ε)
 }
 
@@ -296,7 +297,7 @@ func (th heightComparisonDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th heightComparisonDefThm) At(K Typed[FieldOps[Complex]], H Typed[Fun[SiteTensor[Complex, Fun[Nat, Real]], Real]]) Fact {
+func (th heightComparisonDefThm) At(K ext.Typed[FieldOps[Complex]], H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]]) Fact {
 	return At(th.entry, K, H)
 }
 
@@ -312,7 +313,7 @@ func (th tensorAffordableDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th tensorAffordableDefThm) At(K Typed[FieldOps[Complex]], S Typed[Set[Fun[Nat, Real]]], T Typed[SiteTensor[Complex, Fun[Nat, Real]]], H Typed[Fun[SiteTensor[Complex, Fun[Nat, Real]], Real]], V Typed[Set[Set[Complex]]], a Typed[Fun[Set[Complex], Real]], d Typed[Real]) Fact {
+func (th tensorAffordableDefThm) At(K ext.Typed[FieldOps[Complex]], S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], T ext.Typed[SiteTensor[Complex, ext.Fun[Nat, Real]]], H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], V ext.Typed[ext.Set[ext.Set[Complex]]], a ext.Typed[ext.Fun[ext.Set[Complex], Real]], d ext.Typed[Real]) Fact {
 	return At(th.entry, K, S, T, H, V, a, d)
 }
 
@@ -328,7 +329,7 @@ func (th tensorArchCounterexampleDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th tensorArchCounterexampleDefThm) At(K Typed[FieldOps[Complex]], S Typed[Set[Fun[Nat, Real]]], T Typed[SiteTensor[Complex, Fun[Nat, Real]]], H Typed[Fun[SiteTensor[Complex, Fun[Nat, Real]], Real]]) Fact {
+func (th tensorArchCounterexampleDefThm) At(K ext.Typed[FieldOps[Complex]], S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], T ext.Typed[SiteTensor[Complex, ext.Fun[Nat, Real]]], H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]]) Fact {
 	return At(th.entry, K, S, T, H)
 }
 
@@ -344,6 +345,6 @@ func (th tensorSplitDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th tensorSplitDefThm) At(K Typed[FieldOps[Complex]], S Typed[Set[Fun[Nat, Real]]], T, X, Z Typed[SiteTensor[Complex, Fun[Nat, Real]]]) Fact {
+func (th tensorSplitDefThm) At(K ext.Typed[FieldOps[Complex]], S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], T, X, Z ext.Typed[SiteTensor[Complex, ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, K, S, T, X, Z)
 }

@@ -8,6 +8,7 @@ package manifold_critical_point
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/manifold/smooth_manifold"
@@ -37,7 +38,7 @@ func (th criticalPointCoordinateThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th criticalPointCoordinateThm) At[Type0, Type1 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[ManifoldOps[Type1]], f Typed[Fun[Type0, Type1]], x Typed[Type0], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], d Typed[Prod[Set[Type1], Fun2[Type1, Nat, Real]]]) Fact {
+func (th criticalPointCoordinateThm) At[Type0, Type1 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[ManifoldOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], x ext.Typed[Type0], c ext.Typed[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]], d ext.Typed[ext.Prod[ext.Set[Type1], ext.Fun2[Type1, Nat, Real]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, N, f, x, c, d)
 }
 
@@ -49,7 +50,7 @@ func (th criticalPointCoordinateThm) Read(instance any) criticalPointCoordinateR
 	return criticalPointCoordinateReading{fact: Read(th.entry, instance)}
 }
 
-func (th criticalPointCoordinateReading) At[Type0, Type1 TypePhantom](x Typed[Type0], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], d Typed[Prod[Set[Type1], Fun2[Type1, Nat, Real]]]) Fact {
+func (th criticalPointCoordinateReading) At[Type0, Type1 TypePhantom](x ext.Typed[Type0], c ext.Typed[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]], d ext.Typed[ext.Prod[ext.Set[Type1], ext.Fun2[Type1, Nat, Real]]]) Fact {
 	return th.fact.At(x, c, d)
 }
 
@@ -69,7 +70,7 @@ func (th criticalPointDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th criticalPointDefThm) At[Type0, Type1 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[ManifoldOps[Type1]], f Typed[Fun[Type0, Type1]], x Typed[Type0]) Fact {
+func (th criticalPointDefThm) At[Type0, Type1 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[ManifoldOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], x ext.Typed[Type0]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, N, f, x)
 }
 
@@ -85,7 +86,7 @@ func (th manifoldSardThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th manifoldSardThm) At[Type0, Type1 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[ManifoldOps[Type1]], f Typed[Fun[Type0, Type1]]) Fact {
+func (th manifoldSardThm) At[Type0, Type1 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[ManifoldOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, N, f)
 }
 
@@ -109,7 +110,7 @@ func (th nullAtlasCriterionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th nullAtlasCriterionThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], K Typed[Set[Type0]]) Fact {
+func (th nullAtlasCriterionThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], K ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, K)
 }
 
@@ -121,7 +122,7 @@ func (th nullAtlasCriterionThm) Read(instance any) nullAtlasCriterionReading {
 	return nullAtlasCriterionReading{fact: Read(th.entry, instance)}
 }
 
-func (th nullAtlasCriterionReading) At[Type0 TypePhantom](K Typed[Set[Type0]]) Fact {
+func (th nullAtlasCriterionReading) At[Type0 TypePhantom](K ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(K)
 }
 
@@ -137,7 +138,7 @@ func (th nullAtlasInvariantThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th nullAtlasInvariantThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], ℬ Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], K Typed[Set[Type0]]) Fact {
+func (th nullAtlasInvariantThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], ℬ ext.Typed[ext.Set[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]]], K ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, ℬ, K)
 }
 
@@ -149,7 +150,7 @@ func (th nullAtlasInvariantThm) Read(instance any) nullAtlasInvariantReading {
 	return nullAtlasInvariantReading{fact: Read(th.entry, instance)}
 }
 
-func (th nullAtlasInvariantReading) At[Type0 TypePhantom](ℬ Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], K Typed[Set[Type0]]) Fact {
+func (th nullAtlasInvariantReading) At[Type0 TypePhantom](ℬ ext.Typed[ext.Set[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]]], K ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(ℬ, K)
 }
 
@@ -165,7 +166,7 @@ func (th nullCountableUnionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th nullCountableUnionThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], 𝒦 Typed[Set[Set[Type0]]]) Fact {
+func (th nullCountableUnionThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], 𝒦 ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(M, 𝒦)
 }
 
@@ -177,7 +178,7 @@ func (th nullCountableUnionThm) Read(instance any) nullCountableUnionReading {
 	return nullCountableUnionReading{fact: Read(th.entry, instance)}
 }
 
-func (th nullCountableUnionReading) At[Type0 TypePhantom](𝒦 Typed[Set[Set[Type0]]]) Fact {
+func (th nullCountableUnionReading) At[Type0 TypePhantom](𝒦 ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.fact.At(𝒦)
 }
 
@@ -193,7 +194,7 @@ func (th nullDiffeomorphismThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th nullDiffeomorphismThm) At[Type0, Type1 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[ManifoldOps[Type1]], f Typed[Fun[Type0, Type1]], K Typed[Set[Type0]]) Fact {
+func (th nullDiffeomorphismThm) At[Type0, Type1 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[ManifoldOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], K ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, N, f, K)
 }
 
@@ -205,7 +206,7 @@ func (th nullDiffeomorphismThm) Read(instance any) nullDiffeomorphismReading {
 	return nullDiffeomorphismReading{fact: Read(th.entry, instance)}
 }
 
-func (th nullDiffeomorphismReading) At[Type0 TypePhantom](K Typed[Set[Type0]]) Fact {
+func (th nullDiffeomorphismReading) At[Type0 TypePhantom](K ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(K)
 }
 
@@ -221,7 +222,7 @@ func (th nullEmptyThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th nullEmptyThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]]) Fact {
+func (th nullEmptyThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(M)
 }
 
@@ -241,7 +242,7 @@ func (th nullEuclideanThm) DepName() string { return th.entry.Name }
 
 func (th nullEuclideanThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th nullEuclideanThm) At(n Typed[Nat], U, K Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th nullEuclideanThm) At(n ext.Typed[Nat], U, K ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, n, U, K)
 }
 
@@ -253,7 +254,7 @@ func (th nullEuclideanThm) Read(instance any) nullEuclideanReading {
 	return nullEuclideanReading{fact: Read(th.entry, instance)}
 }
 
-func (th nullEuclideanReading) At(n Typed[Nat]) Fact {
+func (th nullEuclideanReading) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -269,7 +270,7 @@ func (th nullOpenIffEmptyThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th nullOpenIffEmptyThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], U Typed[Set[Type0]]) Fact {
+func (th nullOpenIffEmptyThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], U ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, U)
 }
 
@@ -281,7 +282,7 @@ func (th nullOpenIffEmptyThm) Read(instance any) nullOpenIffEmptyReading {
 	return nullOpenIffEmptyReading{fact: Read(th.entry, instance)}
 }
 
-func (th nullOpenIffEmptyReading) At[Type0 TypePhantom](U *Member[Set[Type0], on.Any]) proof.PremiseGroup {
+func (th nullOpenIffEmptyReading) At[Type0 TypePhantom](U *proof.Member[ext.Set[Type0], on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(U), U)
 }
 
@@ -297,7 +298,7 @@ func (th nullOpenRestrictThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th nullOpenRestrictThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], U, K Typed[Set[Type0]]) Fact {
+func (th nullOpenRestrictThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], U, K ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, U, K)
 }
 
@@ -309,7 +310,7 @@ func (th nullOpenRestrictThm) Read(instance any) nullOpenRestrictReading {
 	return nullOpenRestrictReading{fact: Read(th.entry, instance)}
 }
 
-func (th nullOpenRestrictReading) At[Type0 TypePhantom](U *Member[Set[Type0], on.Any], K Typed[Set[Type0]]) proof.PremiseGroup {
+func (th nullOpenRestrictReading) At[Type0 TypePhantom](U *proof.Member[ext.Set[Type0], on.Any], K ext.Typed[ext.Set[Type0]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(U, K), U)
 }
 
@@ -329,7 +330,7 @@ func (th nullSetDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th nullSetDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], K Typed[Set[Type0]]) Fact {
+func (th nullSetDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], K ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, K)
 }
 
@@ -345,7 +346,7 @@ func (th nullSubsetThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th nullSubsetThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], K, L Typed[Set[Type0]]) Fact {
+func (th nullSubsetThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], K, L ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, K, L)
 }
 
@@ -357,7 +358,7 @@ func (th nullSubsetThm) Read(instance any) nullSubsetReading {
 	return nullSubsetReading{fact: Read(th.entry, instance)}
 }
 
-func (th nullSubsetReading) At[Type0 TypePhantom](K, L Typed[Set[Type0]]) Fact {
+func (th nullSubsetReading) At[Type0 TypePhantom](K, L ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(K, L)
 }
 
@@ -373,7 +374,7 @@ func (th nullZeroDimensionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th nullZeroDimensionThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], K Typed[Set[Type0]]) Fact {
+func (th nullZeroDimensionThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], K ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, K)
 }
 
@@ -385,7 +386,7 @@ func (th nullZeroDimensionThm) Read(instance any) nullZeroDimensionReading {
 	return nullZeroDimensionReading{fact: Read(th.entry, instance)}
 }
 
-func (th nullZeroDimensionReading) At[Type0 TypePhantom](K Typed[Set[Type0]]) Fact {
+func (th nullZeroDimensionReading) At[Type0 TypePhantom](K ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(K)
 }
 
@@ -401,7 +402,7 @@ func (th regularLevelSubmanifoldThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th regularLevelSubmanifoldThm) At[Type0, Type1 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[ManifoldOps[Type1]], f Typed[Fun[Type0, Type1]], y Typed[Type1]) Fact {
+func (th regularLevelSubmanifoldThm) At[Type0, Type1 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[ManifoldOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], y ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, N, f, y)
 }
 
@@ -413,7 +414,7 @@ func (th regularLevelSubmanifoldThm) Read(instance any) regularLevelSubmanifoldR
 	return regularLevelSubmanifoldReading{fact: Read(th.entry, instance)}
 }
 
-func (th regularLevelSubmanifoldReading) At[Type1 TypePhantom](y Typed[Type1]) Fact {
+func (th regularLevelSubmanifoldReading) At[Type1 TypePhantom](y ext.Typed[Type1]) Fact {
 	return th.fact.At(y)
 }
 
@@ -429,7 +430,7 @@ func (th regularPointCoordinatesThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th regularPointCoordinatesThm) At[Type0, Type1 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[ManifoldOps[Type1]], f Typed[Fun[Type0, Type1]], x Typed[Type0]) Fact {
+func (th regularPointCoordinatesThm) At[Type0, Type1 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[ManifoldOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], x ext.Typed[Type0]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, N, f, x)
 }
 
@@ -441,7 +442,7 @@ func (th regularPointCoordinatesThm) Read(instance any) regularPointCoordinatesR
 	return regularPointCoordinatesReading{fact: Read(th.entry, instance)}
 }
 
-func (th regularPointCoordinatesReading) At[Type0 TypePhantom](x Typed[Type0]) Fact {
+func (th regularPointCoordinatesReading) At[Type0 TypePhantom](x ext.Typed[Type0]) Fact {
 	return th.fact.At(x)
 }
 
@@ -457,7 +458,7 @@ func (th regularPointDimensionBoundThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th regularPointDimensionBoundThm) At[Type0, Type1 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[ManifoldOps[Type1]], f Typed[Fun[Type0, Type1]], x Typed[Type0]) Fact {
+func (th regularPointDimensionBoundThm) At[Type0, Type1 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[ManifoldOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], x ext.Typed[Type0]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, N, f, x)
 }
 
@@ -469,7 +470,7 @@ func (th regularPointDimensionBoundThm) Read(instance any) regularPointDimension
 	return regularPointDimensionBoundReading{fact: Read(th.entry, instance)}
 }
 
-func (th regularPointDimensionBoundReading) At[Type0 TypePhantom](x Typed[Type0]) Fact {
+func (th regularPointDimensionBoundReading) At[Type0 TypePhantom](x ext.Typed[Type0]) Fact {
 	return th.fact.At(x)
 }
 
@@ -489,7 +490,7 @@ func (th regularValueDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th regularValueDefThm) At[Type0, Type1 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[ManifoldOps[Type1]], f Typed[Fun[Type0, Type1]], y Typed[Type1]) Fact {
+func (th regularValueDefThm) At[Type0, Type1 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[ManifoldOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], y ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, N, f, y)
 }
 
@@ -505,7 +506,7 @@ func (th regularValueIffThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th regularValueIffThm) At[Type0, Type1 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[ManifoldOps[Type1]], f Typed[Fun[Type0, Type1]], y Typed[Type1]) Fact {
+func (th regularValueIffThm) At[Type0, Type1 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[ManifoldOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], y ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, N, f, y)
 }
 
@@ -521,7 +522,7 @@ func (th regularValuesDenseThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th regularValuesDenseThm) At[Type0, Type1 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[ManifoldOps[Type1]], f Typed[Fun[Type0, Type1]]) Fact {
+func (th regularValuesDenseThm) At[Type0, Type1 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[ManifoldOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, N, f)
 }
 

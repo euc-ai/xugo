@@ -8,6 +8,7 @@ package singular_cohomology
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/simplicial/simplicial_set"
@@ -39,7 +40,7 @@ func (th bettiDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th bettiDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], k Typed[Nat]) Fact {
+func (th bettiDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], k ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(T, k)
 }
 
@@ -55,7 +56,7 @@ func (th chainHomotopicPullbackThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th chainHomotopicPullbackThm) At[Type0, Type1 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], L Typed[SimplicialOps[Fun[Fun[Nat, Real], Type1]]], f, g Typed[Fun[Type0, Type1]], h Typed[Fun3[Nat, Fun[Fun[Fun[Nat, Real], Type0], Real], Fun[Fun[Nat, Real], Type1], Real]], k Typed[Nat], s Typed[Set[Fun[Fun[Fun[Nat, Real], Type1], Real]]]) Fact {
+func (th chainHomotopicPullbackThm) At[Type0, Type1 TypePhantom](K ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]], L ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type1]]], f, g ext.Typed[ext.Fun[Type0, Type1]], h ext.Typed[ext.Fun3[Nat, ext.Fun[ext.Fun[ext.Fun[Nat, Real], Type0], Real], ext.Fun[ext.Fun[Nat, Real], Type1], Real]], k ext.Typed[Nat], s ext.Typed[ext.Set[ext.Fun[ext.Fun[ext.Fun[Nat, Real], Type1], Real]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(K, L, f, g, h, k, s)
 }
 
@@ -71,7 +72,7 @@ func (th coboundaryPairingThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th coboundaryPairingThm) At[Type0 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], k Typed[Nat], c, y Typed[Fun[Fun[Fun[Nat, Real], Type0], Real]]) Fact {
+func (th coboundaryPairingThm) At[Type0 TypePhantom](K ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]], k ext.Typed[Nat], c, y ext.Typed[ext.Fun[ext.Fun[ext.Fun[Nat, Real], Type0], Real]]) Fact {
 	return th.Inst[Type0]().At(K, k, c, y)
 }
 
@@ -87,7 +88,7 @@ func (th cochainComplexThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th cochainComplexThm) At[Type0 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]]) Fact {
+func (th cochainComplexThm) At[Type0 TypePhantom](K ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]]) Fact {
 	return th.Inst[Type0]().At(K)
 }
 
@@ -115,7 +116,7 @@ func (th cochainFunctionModuleThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th cochainFunctionModuleThm) At[Type0 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], k Typed[Nat]) Fact {
+func (th cochainFunctionModuleThm) At[Type0 TypePhantom](K ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]], k ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(K, k)
 }
 
@@ -131,7 +132,7 @@ func (th cochainsFreeDualThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th cochainsFreeDualThm) At[Type0 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]]) Fact {
+func (th cochainsFreeDualThm) At[Type0 TypePhantom](K ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]]) Fact {
 	return th.Inst[Type0]().At(K)
 }
 
@@ -151,7 +152,7 @@ func (th cohomologyRestrictionDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th cohomologyRestrictionDefThm) At[Type0 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]]) Fact {
+func (th cohomologyRestrictionDefThm) At[Type0 TypePhantom](K ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]]) Fact {
 	return th.Inst[Type0]().At(K)
 }
 
@@ -171,7 +172,7 @@ func (th complexDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th complexDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th complexDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -191,7 +192,7 @@ func (th complexOfDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th complexOfDefThm) At[Type0 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]]) Fact {
+func (th complexOfDefThm) At[Type0 TypePhantom](K ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]]) Fact {
 	return th.Inst[Type0]().At(K)
 }
 
@@ -207,7 +208,7 @@ func (th edgeCoboundaryThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th edgeCoboundaryThm) At[Type0 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], c Typed[Fun[Fun[Fun[Nat, Real], Type0], Real]], σ Typed[Fun[Fun[Nat, Real], Type0]]) Fact {
+func (th edgeCoboundaryThm) At[Type0 TypePhantom](K ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]], c ext.Typed[ext.Fun[ext.Fun[ext.Fun[Nat, Real], Type0], Real]], σ ext.Typed[ext.Fun[ext.Fun[Nat, Real], Type0]]) Fact {
 	return th.Inst[Type0]().At(K, c, σ)
 }
 
@@ -225,7 +226,7 @@ func (th eulerDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th eulerDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], n Typed[Nat]) Fact {
+func (th eulerDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(T, n)
 }
 
@@ -245,7 +246,7 @@ func (th evaluationDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th evaluationDefThm) At[Type0 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], k Typed[Nat]) Fact {
+func (th evaluationDefThm) At[Type0 TypePhantom](K ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]], k ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(K, k)
 }
 
@@ -261,7 +262,7 @@ func (th evaluationOfClassesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th evaluationOfClassesThm) At[Type0 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], k Typed[Nat], c, z Typed[Fun[Fun[Fun[Nat, Real], Type0], Real]]) Fact {
+func (th evaluationOfClassesThm) At[Type0 TypePhantom](K ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]], k ext.Typed[Nat], c, z ext.Typed[ext.Fun[ext.Fun[ext.Fun[Nat, Real], Type0], Real]]) Fact {
 	return th.Inst[Type0]().At(K, k, c, z)
 }
 
@@ -273,7 +274,7 @@ func (th evaluationOfClassesThm) Read(instance any) evaluationOfClassesReading {
 	return evaluationOfClassesReading{fact: Read(th.entry, instance)}
 }
 
-func (th evaluationOfClassesReading) At[Type0 TypePhantom](k Typed[Nat], c, z Typed[Fun[Fun[Fun[Nat, Real], Type0], Real]]) Fact {
+func (th evaluationOfClassesReading) At[Type0 TypePhantom](k ext.Typed[Nat], c, z ext.Typed[ext.Fun[ext.Fun[ext.Fun[Nat, Real], Type0], Real]]) Fact {
 	return th.fact.At(k, c, z)
 }
 
@@ -289,7 +290,7 @@ func (th evaluationRepresentativesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th evaluationRepresentativesThm) At[Type0 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], k Typed[Nat], s, t Typed[Set[Fun[Fun[Fun[Nat, Real], Type0], Real]]], c, z Typed[Fun[Fun[Fun[Nat, Real], Type0], Real]]) Fact {
+func (th evaluationRepresentativesThm) At[Type0 TypePhantom](K ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]], k ext.Typed[Nat], s, t ext.Typed[ext.Set[ext.Fun[ext.Fun[ext.Fun[Nat, Real], Type0], Real]]], c, z ext.Typed[ext.Fun[ext.Fun[ext.Fun[Nat, Real], Type0], Real]]) Fact {
 	return th.Inst[Type0]().At(K, k, s, t, c, z)
 }
 
@@ -301,7 +302,7 @@ func (th evaluationRepresentativesThm) Read(instance any) evaluationRepresentati
 	return evaluationRepresentativesReading{fact: Read(th.entry, instance)}
 }
 
-func (th evaluationRepresentativesReading) At[Type0 TypePhantom](k Typed[Nat], s, t Typed[Set[Fun[Fun[Fun[Nat, Real], Type0], Real]]], c, z Typed[Fun[Fun[Fun[Nat, Real], Type0], Real]]) Fact {
+func (th evaluationRepresentativesReading) At[Type0 TypePhantom](k ext.Typed[Nat], s, t ext.Typed[ext.Set[ext.Fun[ext.Fun[ext.Fun[Nat, Real], Type0], Real]]], c, z ext.Typed[ext.Fun[ext.Fun[ext.Fun[Nat, Real], Type0], Real]]) Fact {
 	return th.fact.At(k, s, t, c, z)
 }
 
@@ -317,7 +318,7 @@ func (th pairingCochainLinearThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pairingCochainLinearThm) At[Type0 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], k Typed[Nat], z, c, d Typed[Fun[Fun[Fun[Nat, Real], Type0], Real]], r Typed[Real]) Fact {
+func (th pairingCochainLinearThm) At[Type0 TypePhantom](K ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]], k ext.Typed[Nat], z, c, d ext.Typed[ext.Fun[ext.Fun[ext.Fun[Nat, Real], Type0], Real]], r ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(K, k, z, c, d, r)
 }
 
@@ -333,7 +334,7 @@ func (th pairingExtendsCochainThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pairingExtendsCochainThm) At[Type0 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], k Typed[Nat], c Typed[Fun[Fun[Fun[Nat, Real], Type0], Real]]) Fact {
+func (th pairingExtendsCochainThm) At[Type0 TypePhantom](K ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]], k ext.Typed[Nat], c ext.Typed[ext.Fun[ext.Fun[ext.Fun[Nat, Real], Type0], Real]]) Fact {
 	return th.Inst[Type0]().At(K, k, c)
 }
 
@@ -349,7 +350,7 @@ func (th pullbackCochainThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th pullbackCochainThm) At[Type0, Type1 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], L Typed[SimplicialOps[Fun[Fun[Nat, Real], Type1]]], f Typed[Fun[Type0, Type1]]) Fact {
+func (th pullbackCochainThm) At[Type0, Type1 TypePhantom](K ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]], L ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type1]]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(K, L, f)
 }
 
@@ -369,7 +370,7 @@ func (th pullbackDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th pullbackDefThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], f Typed[Fun[Type0, Type1]]) Fact {
+func (th pullbackDefThm) At[Type0, Type1 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, f)
 }
 
@@ -385,7 +386,7 @@ func (th pullbackFreeDualThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th pullbackFreeDualThm) At[Type0, Type1 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], f Typed[Fun[Type0, Type1]]) Fact {
+func (th pullbackFreeDualThm) At[Type0, Type1 TypePhantom](K ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(K, f)
 }
 
@@ -405,7 +406,7 @@ func (th pullbackOfDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th pullbackOfDefThm) At[Type0, Type1 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], f Typed[Fun[Type0, Type1]], k Typed[Nat], c Typed[Fun[Fun[Fun[Nat, Real], Type1], Real]], σ Typed[Fun[Fun[Nat, Real], Type0]]) Fact {
+func (th pullbackOfDefThm) At[Type0, Type1 TypePhantom](K ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]], f ext.Typed[ext.Fun[Type0, Type1]], k ext.Typed[Nat], c ext.Typed[ext.Fun[ext.Fun[ext.Fun[Nat, Real], Type1], Real]], σ ext.Typed[ext.Fun[ext.Fun[Nat, Real], Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(K, f, k, c, σ)
 }
 
@@ -421,7 +422,7 @@ func (th restrictedSetWholeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th restrictedSetWholeThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]]) Fact {
+func (th restrictedSetWholeThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]]) Fact {
 	return th.Inst[Type0]().At(T, K)
 }
 
@@ -437,7 +438,7 @@ func (th restrictionCochainMapThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th restrictionCochainMapThm) At[Type0 TypePhantom](K, K_ Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]]) Fact {
+func (th restrictionCochainMapThm) At[Type0 TypePhantom](K, K_ ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]]) Fact {
 	return th.Inst[Type0]().At(K, K_)
 }
 
@@ -461,7 +462,7 @@ func (th restrictionCohomologyIsomorphismThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th restrictionCohomologyIsomorphismThm) At[Type0 TypePhantom](K, K_ Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], ρ Typed[Fun3[Nat, Fun[Fun[Fun[Nat, Real], Type0], Real], Fun[Fun[Nat, Real], Type0], Real]], k Typed[Nat]) Fact {
+func (th restrictionCohomologyIsomorphismThm) At[Type0 TypePhantom](K, K_ ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]], ρ ext.Typed[ext.Fun3[Nat, ext.Fun[ext.Fun[ext.Fun[Nat, Real], Type0], Real], ext.Fun[ext.Fun[Nat, Real], Type0], Real]], k ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(K, K_, ρ, k)
 }
 
@@ -481,7 +482,7 @@ func (th restrictionDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th restrictionDefThm) At[Type0 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], k Typed[Nat], c Typed[Fun[Fun[Fun[Nat, Real], Type0], Real]]) Fact {
+func (th restrictionDefThm) At[Type0 TypePhantom](K ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]], k ext.Typed[Nat], c ext.Typed[ext.Fun[ext.Fun[ext.Fun[Nat, Real], Type0], Real]]) Fact {
 	return th.Inst[Type0]().At(K, k, c)
 }
 
@@ -497,7 +498,7 @@ func (th restrictionFreeDualThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th restrictionFreeDualThm) At[Type0 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]]) Fact {
+func (th restrictionFreeDualThm) At[Type0 TypePhantom](K ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]]) Fact {
 	return th.Inst[Type0]().At(K)
 }
 
@@ -513,7 +514,7 @@ func (th smallCochainsQuasiIsomorphismThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th smallCochainsQuasiIsomorphismThm) At[Type0 TypePhantom](T, 𝒰 Typed[Set[Set[Type0]]], k Typed[Nat]) Fact {
+func (th smallCochainsQuasiIsomorphismThm) At[Type0 TypePhantom](T, 𝒰 ext.Typed[ext.Set[ext.Set[Type0]]], k ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(T, 𝒰, k)
 }
 
@@ -525,7 +526,7 @@ func (th smallCochainsQuasiIsomorphismThm) Read(instance any) smallCochainsQuasi
 	return smallCochainsQuasiIsomorphismReading{fact: Read(th.entry, instance)}
 }
 
-func (th smallCochainsQuasiIsomorphismReading) At(k Typed[Nat]) Fact {
+func (th smallCochainsQuasiIsomorphismReading) At(k ext.Typed[Nat]) Fact {
 	return th.fact.At(k)
 }
 
@@ -541,7 +542,7 @@ func (th smallCochainsQuasiIsomorphismOfThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th smallCochainsQuasiIsomorphismOfThm) At[Type0 TypePhantom](T, 𝒰 Typed[Set[Set[Type0]]], K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], k Typed[Nat]) Fact {
+func (th smallCochainsQuasiIsomorphismOfThm) At[Type0 TypePhantom](T, 𝒰 ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]], k ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(T, 𝒰, K, k)
 }
 
@@ -553,7 +554,7 @@ func (th smallCochainsQuasiIsomorphismOfThm) Read(instance any) smallCochainsQua
 	return smallCochainsQuasiIsomorphismOfReading{fact: Read(th.entry, instance)}
 }
 
-func (th smallCochainsQuasiIsomorphismOfReading) At[Type0 TypePhantom](T, 𝒰 Typed[Set[Set[Type0]]], k Typed[Nat]) Fact {
+func (th smallCochainsQuasiIsomorphismOfReading) At[Type0 TypePhantom](T, 𝒰 ext.Typed[ext.Set[ext.Set[Type0]]], k ext.Typed[Nat]) Fact {
 	return th.fact.At(T, 𝒰, k)
 }
 
@@ -569,7 +570,7 @@ func (th subspaceComplexThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th subspaceComplexThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], U Typed[Set[Type0]]) Fact {
+func (th subspaceComplexThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], U ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, U)
 }
 
@@ -585,7 +586,7 @@ func (th topologicalUniversalCoefficientThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th topologicalUniversalCoefficientThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], k Typed[Nat]) Fact {
+func (th topologicalUniversalCoefficientThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], k ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(T, k)
 }
 
@@ -601,7 +602,7 @@ func (th universalCoefficientThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th universalCoefficientThm) At[Type0 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], k Typed[Nat]) Fact {
+func (th universalCoefficientThm) At[Type0 TypePhantom](K ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]], k ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(K, k)
 }
 
@@ -613,7 +614,7 @@ func (th universalCoefficientThm) Read(instance any) universalCoefficientReading
 	return universalCoefficientReading{fact: Read(th.entry, instance)}
 }
 
-func (th universalCoefficientReading) At(k Typed[Nat]) Fact {
+func (th universalCoefficientReading) At(k ext.Typed[Nat]) Fact {
 	return th.fact.At(k)
 }
 
@@ -629,7 +630,7 @@ func (th boundaryExtendsFaceSumsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th boundaryExtendsFaceSumsThm) At[Type0 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], S Typed[Set[Fun[Fun[Nat, Real], Type0]]], n Typed[Nat]) Fact {
+func (th boundaryExtendsFaceSumsThm) At[Type0 TypePhantom](K ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]], S ext.Typed[ext.Set[ext.Fun[ext.Fun[Nat, Real], Type0]]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(K, S, n)
 }
 
@@ -645,7 +646,7 @@ func (th chainMapPushforwardThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th chainMapPushforwardThm) At[Type0, Type1 TypePhantom](F Typed[Fun3[Nat, Fun[Fun[Nat, Real], Type0], Fun[Nat, Real], Type1]]) Fact {
+func (th chainMapPushforwardThm) At[Type0, Type1 TypePhantom](F ext.Typed[ext.Fun3[Nat, ext.Fun[ext.Fun[Nat, Real], Type0], ext.Fun[Nat, Real], Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(F)
 }
 
@@ -661,7 +662,7 @@ func (th pairingAtGeneratorThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pairingAtGeneratorThm) At[Type0 TypePhantom](c Typed[Fun[Fun[Fun[Nat, Real], Type0], Real]], σ Typed[Fun[Fun[Nat, Real], Type0]]) Fact {
+func (th pairingAtGeneratorThm) At[Type0 TypePhantom](c ext.Typed[ext.Fun[ext.Fun[ext.Fun[Nat, Real], Type0], Real]], σ ext.Typed[ext.Fun[ext.Fun[Nat, Real], Type0]]) Fact {
 	return th.Inst[Type0]().At(c, σ)
 }
 
@@ -677,7 +678,7 @@ func (th realChainsBasedThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th realChainsBasedThm) At[Type0 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]]) Fact {
+func (th realChainsBasedThm) At[Type0 TypePhantom](K ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]]) Fact {
 	return th.Inst[Type0]().At(K)
 }
 

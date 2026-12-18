@@ -8,6 +8,7 @@ package real_uniform_convergence
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
@@ -26,7 +27,7 @@ func (th realConvergesUniformlyOnDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th realConvergesUniformlyOnDefThm) At(s Typed[Set[Real]], f Typed[Fun2[Nat, Real, Real]], g Typed[Fun[Real, Real]]) Fact {
+func (th realConvergesUniformlyOnDefThm) At(s ext.Typed[ext.Set[Real]], f ext.Typed[ext.Fun2[Nat, Real, Real]], g ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return At(th.entry, s, f, g)
 }
 
@@ -38,7 +39,7 @@ func (th uniformCauchyThm) DepName() string { return th.entry.Name }
 
 func (th uniformCauchyThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th uniformCauchyThm) At(f Typed[Fun2[Nat, Real, Real]], s Typed[Set[Real]]) Fact {
+func (th uniformCauchyThm) At(f ext.Typed[ext.Fun2[Nat, Real, Real]], s ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, f, s)
 }
 
@@ -50,7 +51,7 @@ func (th uniformImpPointwiseThm) DepName() string { return th.entry.Name }
 
 func (th uniformImpPointwiseThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th uniformImpPointwiseThm) At(f Typed[Fun2[Nat, Real, Real]], g Typed[Fun[Real, Real]], s Typed[Set[Real]], x Typed[Real]) Fact {
+func (th uniformImpPointwiseThm) At(f ext.Typed[ext.Fun2[Nat, Real, Real]], g ext.Typed[ext.Fun[Real, Real]], s ext.Typed[ext.Set[Real]], x ext.Typed[Real]) Fact {
 	return At(th.entry, f, g, s, x)
 }
 
@@ -62,7 +63,7 @@ func (th uniformImpPointwiseThm) Read(instance any) uniformImpPointwiseReading {
 	return uniformImpPointwiseReading{fact: Read(th.entry, instance)}
 }
 
-func (th uniformImpPointwiseReading) At(x *Member[Real, on.Any]) proof.PremiseGroup {
+func (th uniformImpPointwiseReading) At(x *proof.Member[Real, on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x), x)
 }
 
@@ -74,7 +75,7 @@ func (th uniformLimitCongruenceThm) DepName() string { return th.entry.Name }
 
 func (th uniformLimitCongruenceThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th uniformLimitCongruenceThm) At(f Typed[Fun2[Nat, Real, Real]], g, h Typed[Fun[Real, Real]], s Typed[Set[Real]]) Fact {
+func (th uniformLimitCongruenceThm) At(f ext.Typed[ext.Fun2[Nat, Real, Real]], g, h ext.Typed[ext.Fun[Real, Real]], s ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, f, g, h, s)
 }
 
@@ -86,7 +87,7 @@ func (th uniformLimitCongruenceThm) Read(instance any) uniformLimitCongruenceRea
 	return uniformLimitCongruenceReading{fact: Read(th.entry, instance)}
 }
 
-func (th uniformLimitCongruenceReading) At(h Typed[Fun[Real, Real]]) Fact {
+func (th uniformLimitCongruenceReading) At(h ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return th.fact.At(h)
 }
 
@@ -98,7 +99,7 @@ func (th uniformLimitContinuousThm) DepName() string { return th.entry.Name }
 
 func (th uniformLimitContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th uniformLimitContinuousThm) At(f Typed[Fun2[Nat, Real, Real]], g Typed[Fun[Real, Real]], s Typed[Set[Real]]) Fact {
+func (th uniformLimitContinuousThm) At(f ext.Typed[ext.Fun2[Nat, Real, Real]], g ext.Typed[ext.Fun[Real, Real]], s ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, f, g, s)
 }
 
@@ -118,7 +119,7 @@ func (th uniformLimitDerivativeThm) DepName() string { return th.entry.Name }
 
 func (th uniformLimitDerivativeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th uniformLimitDerivativeThm) At(f, f_ Typed[Fun2[Nat, Real, Real]], h Typed[Fun[Real, Real]], a, b, c, l Typed[Real]) Fact {
+func (th uniformLimitDerivativeThm) At(f, f_ ext.Typed[ext.Fun2[Nat, Real, Real]], h ext.Typed[ext.Fun[Real, Real]], a, b, c, l ext.Typed[Real]) Fact {
 	return At(th.entry, f, f_, h, a, b, c, l)
 }
 
@@ -130,7 +131,7 @@ func (th uniformLimitDerivativeThm) Read(instance any) uniformLimitDerivativeRea
 	return uniformLimitDerivativeReading{fact: Read(th.entry, instance)}
 }
 
-func (th uniformLimitDerivativeReading) At(f, f_ Typed[Fun2[Nat, Real, Real]], h Typed[Fun[Real, Real]], b, l Typed[Real]) Fact {
+func (th uniformLimitDerivativeReading) At(f, f_ ext.Typed[ext.Fun2[Nat, Real, Real]], h ext.Typed[ext.Fun[Real, Real]], b, l ext.Typed[Real]) Fact {
 	return th.fact.At(f, f_, h, b, l)
 }
 
@@ -142,7 +143,7 @@ func (th uniformLimitIntegralThm) DepName() string { return th.entry.Name }
 
 func (th uniformLimitIntegralThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th uniformLimitIntegralThm) At(f Typed[Fun2[Nat, Real, Real]], g Typed[Fun[Real, Real]], a, b Typed[Real], I Typed[Fun[Nat, Real]]) Fact {
+func (th uniformLimitIntegralThm) At(f ext.Typed[ext.Fun2[Nat, Real, Real]], g ext.Typed[ext.Fun[Real, Real]], a, b ext.Typed[Real], I ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, f, g, a, b, I)
 }
 
@@ -154,7 +155,7 @@ func (th uniformSumsIntegralThm) DepName() string { return th.entry.Name }
 
 func (th uniformSumsIntegralThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th uniformSumsIntegralThm) At(u Typed[Fun2[Nat, Real, Real]], c Typed[Fun[Nat, Real]], g Typed[Fun[Real, Real]], a, b Typed[Real]) Fact {
+func (th uniformSumsIntegralThm) At(u ext.Typed[ext.Fun2[Nat, Real, Real]], c ext.Typed[ext.Fun[Nat, Real]], g ext.Typed[ext.Fun[Real, Real]], a, b ext.Typed[Real]) Fact {
 	return At(th.entry, u, c, g, a, b)
 }
 
@@ -166,7 +167,7 @@ func (th weierstrassMajorantThm) DepName() string { return th.entry.Name }
 
 func (th weierstrassMajorantThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th weierstrassMajorantThm) At(u Typed[Fun2[Nat, Real, Real]], M Typed[Fun[Nat, Real]], s Typed[Set[Real]], t Typed[Real]) Fact {
+func (th weierstrassMajorantThm) At(u ext.Typed[ext.Fun2[Nat, Real, Real]], M ext.Typed[ext.Fun[Nat, Real]], s ext.Typed[ext.Set[Real]], t ext.Typed[Real]) Fact {
 	return At(th.entry, u, M, s, t)
 }
 
@@ -178,6 +179,6 @@ func (th weierstrassMajorantThm) Read(instance any) weierstrassMajorantReading {
 	return weierstrassMajorantReading{fact: Read(th.entry, instance)}
 }
 
-func (th weierstrassMajorantReading) At(u Typed[Fun2[Nat, Real, Real]], s Typed[Set[Real]]) Fact {
+func (th weierstrassMajorantReading) At(u ext.Typed[ext.Fun2[Nat, Real, Real]], s ext.Typed[ext.Set[Real]]) Fact {
 	return th.fact.At(u, s)
 }

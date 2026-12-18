@@ -8,6 +8,7 @@ package intervention
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/causal/structural_model"
 	"github.com/euc-ai/xugo/library/registry"
@@ -43,7 +44,7 @@ func (th doComposeThm) Inst(bindA, bindB, bindI TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindI)
 }
 
-func (th doComposeThm) At[Type0, Type1, Type2 TypePhantom](M Typed[ScmModel[Type0, Type1, Type2]], X, Z Typed[Set[Type2]], x, z Typed[Fun[Type2, Type1]]) Fact {
+func (th doComposeThm) At[Type0, Type1, Type2 TypePhantom](M ext.Typed[ScmModel[Type0, Type1, Type2]], X, Z ext.Typed[ext.Set[Type2]], x, z ext.Typed[ext.Fun[Type2, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindI[Type2]()).At(M, X, Z, x, z)
 }
 
@@ -59,7 +60,7 @@ func (th doCoordinateThm) Inst(bindA, bindB, bindI TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindI)
 }
 
-func (th doCoordinateThm) At[Type0, Type1, Type2 TypePhantom](M Typed[ScmModel[Type0, Type1, Type2]], X Typed[Set[Type2]], x Typed[Fun[Type2, Type1]], u Typed[Type0], i Typed[Type2]) Fact {
+func (th doCoordinateThm) At[Type0, Type1, Type2 TypePhantom](M ext.Typed[ScmModel[Type0, Type1, Type2]], X ext.Typed[ext.Set[Type2]], x ext.Typed[ext.Fun[Type2, Type1]], u ext.Typed[Type0], i ext.Typed[Type2]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindI[Type2]()).At(M, X, x, u, i)
 }
 
@@ -71,7 +72,7 @@ func (th doCoordinateThm) Read(instance any) doCoordinateReading {
 	return doCoordinateReading{fact: Read(th.entry, instance)}
 }
 
-func (th doCoordinateReading) At[Type0, Type1, Type2 TypePhantom](M Typed[ScmModel[Type0, Type1, Type2]], x Typed[Fun[Type2, Type1]], u Typed[Type0]) Fact {
+func (th doCoordinateReading) At[Type0, Type1, Type2 TypePhantom](M ext.Typed[ScmModel[Type0, Type1, Type2]], x ext.Typed[ext.Fun[Type2, Type1]], u ext.Typed[Type0]) Fact {
 	return th.fact.At(M, x, u)
 }
 
@@ -89,7 +90,7 @@ func (th doDefThm) Inst(bindA, bindB, bindI TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindI)
 }
 
-func (th doDefThm) At[Type0, Type1, Type2 TypePhantom](M Typed[ScmModel[Type0, Type1, Type2]], X Typed[Set[Type2]], x Typed[Fun[Type2, Type1]]) Fact {
+func (th doDefThm) At[Type0, Type1, Type2 TypePhantom](M ext.Typed[ScmModel[Type0, Type1, Type2]], X ext.Typed[ext.Set[Type2]], x ext.Typed[ext.Fun[Type2, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindI[Type2]()).At(M, X, x)
 }
 
@@ -105,7 +106,7 @@ func (th doEmptyThm) Inst(bindA, bindB, bindI TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindI)
 }
 
-func (th doEmptyThm) At[Type0, Type1, Type2 TypePhantom](M Typed[ScmModel[Type0, Type1, Type2]], x Typed[Fun[Type2, Type1]]) Fact {
+func (th doEmptyThm) At[Type0, Type1, Type2 TypePhantom](M ext.Typed[ScmModel[Type0, Type1, Type2]], x ext.Typed[ext.Fun[Type2, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindI[Type2]()).At(M, x)
 }
 
@@ -121,7 +122,7 @@ func (th doLegalThm) Inst(bindA, bindB, bindI TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindI)
 }
 
-func (th doLegalThm) At[Type0, Type1, Type2 TypePhantom](M Typed[ScmModel[Type0, Type1, Type2]], X Typed[Set[Type2]], x Typed[Fun[Type2, Type1]]) Fact {
+func (th doLegalThm) At[Type0, Type1, Type2 TypePhantom](M ext.Typed[ScmModel[Type0, Type1, Type2]], X ext.Typed[ext.Set[Type2]], x ext.Typed[ext.Fun[Type2, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindI[Type2]()).At(M, X, x)
 }
 
@@ -133,7 +134,7 @@ func (th doLegalThm) Read(instance any) doLegalReading {
 	return doLegalReading{fact: Read(th.entry, instance)}
 }
 
-func (th doLegalReading) At[Type1, Type2 TypePhantom](X Typed[Set[Type2]], x Typed[Fun[Type2, Type1]]) Fact {
+func (th doLegalReading) At[Type1, Type2 TypePhantom](X ext.Typed[ext.Set[Type2]], x ext.Typed[ext.Fun[Type2, Type1]]) Fact {
 	return th.fact.At(X, x)
 }
 
@@ -149,7 +150,7 @@ func (th doNonDescendantThm) Inst(bindA, bindB, bindI TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindI)
 }
 
-func (th doNonDescendantThm) At[Type0, Type1, Type2 TypePhantom](M Typed[ScmModel[Type0, Type1, Type2]], X Typed[Set[Type2]], x Typed[Fun[Type2, Type1]], u Typed[Type0], i Typed[Type2]) Fact {
+func (th doNonDescendantThm) At[Type0, Type1, Type2 TypePhantom](M ext.Typed[ScmModel[Type0, Type1, Type2]], X ext.Typed[ext.Set[Type2]], x ext.Typed[ext.Fun[Type2, Type1]], u ext.Typed[Type0], i ext.Typed[Type2]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindI[Type2]()).At(M, X, x, u, i)
 }
 
@@ -165,7 +166,7 @@ func (th doSolveJointMeasurableThm) Inst(bindA, bindB, bindI TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindI)
 }
 
-func (th doSolveJointMeasurableThm) At[Type0, Type1, Type2 TypePhantom](M Typed[ScmModel[Type0, Type1, Type2]], Z Typed[Set[Type2]]) Fact {
+func (th doSolveJointMeasurableThm) At[Type0, Type1, Type2 TypePhantom](M ext.Typed[ScmModel[Type0, Type1, Type2]], Z ext.Typed[ext.Set[Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindI[Type2]()).At(M, Z)
 }
 
@@ -177,7 +178,7 @@ func (th doSolveJointMeasurableThm) Read(instance any) doSolveJointMeasurableRea
 	return doSolveJointMeasurableReading{fact: Read(th.entry, instance)}
 }
 
-func (th doSolveJointMeasurableReading) At[Type2 TypePhantom](Z Typed[Set[Type2]]) Fact {
+func (th doSolveJointMeasurableReading) At[Type2 TypePhantom](Z ext.Typed[ext.Set[Type2]]) Fact {
 	return th.fact.At(Z)
 }
 
@@ -193,7 +194,7 @@ func (th interventionConsistencyThm) Inst(bindA, bindB, bindI TypeBinding) Fact 
 	return Inst(th.entry, bindA, bindB, bindI)
 }
 
-func (th interventionConsistencyThm) At[Type0, Type1, Type2 TypePhantom](M Typed[ScmModel[Type0, Type1, Type2]], X Typed[Set[Type2]], x Typed[Fun[Type2, Type1]], u Typed[Type0]) Fact {
+func (th interventionConsistencyThm) At[Type0, Type1, Type2 TypePhantom](M ext.Typed[ScmModel[Type0, Type1, Type2]], X ext.Typed[ext.Set[Type2]], x ext.Typed[ext.Fun[Type2, Type1]], u ext.Typed[Type0]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindI[Type2]()).At(M, X, x, u)
 }
 
@@ -209,7 +210,7 @@ func (th interventionConsistencyMeasureThm) Inst(bindA, bindB, bindI TypeBinding
 	return Inst(th.entry, bindA, bindB, bindI)
 }
 
-func (th interventionConsistencyMeasureThm) At[Type0, Type1, Type2 TypePhantom](M Typed[ScmModel[Type0, Type1, Type2]], X Typed[Set[Type2]], x Typed[Fun[Type2, Type1]], E Typed[Set[Fun[Type2, Type1]]]) Fact {
+func (th interventionConsistencyMeasureThm) At[Type0, Type1, Type2 TypePhantom](M ext.Typed[ScmModel[Type0, Type1, Type2]], X ext.Typed[ext.Set[Type2]], x ext.Typed[ext.Fun[Type2, Type1]], E ext.Typed[ext.Set[ext.Fun[Type2, Type1]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindI[Type2]()).At(M, X, x, E)
 }
 
@@ -221,7 +222,7 @@ func (th interventionConsistencyMeasureThm) Read(instance any) interventionConsi
 	return interventionConsistencyMeasureReading{fact: Read(th.entry, instance)}
 }
 
-func (th interventionConsistencyMeasureReading) At[Type1, Type2 TypePhantom](X Typed[Set[Type2]], x Typed[Fun[Type2, Type1]], E Typed[Set[Fun[Type2, Type1]]]) Fact {
+func (th interventionConsistencyMeasureReading) At[Type1, Type2 TypePhantom](X ext.Typed[ext.Set[Type2]], x ext.Typed[ext.Fun[Type2, Type1]], E ext.Typed[ext.Set[ext.Fun[Type2, Type1]]]) Fact {
 	return th.fact.At(X, x, E)
 }
 
@@ -237,7 +238,7 @@ func (th regimeFacesThm) Inst(bindA, bindB, bindI TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindI)
 }
 
-func (th regimeFacesThm) At[Type0, Type1, Type2 TypePhantom](M Typed[ScmModel[Type0, Type1, Type2]], Z Typed[Set[Type2]], z Typed[Fun[Type2, Type1]], E Typed[Set[Fun[Type2, Type1]]]) Fact {
+func (th regimeFacesThm) At[Type0, Type1, Type2 TypePhantom](M ext.Typed[ScmModel[Type0, Type1, Type2]], Z ext.Typed[ext.Set[Type2]], z ext.Typed[ext.Fun[Type2, Type1]], E ext.Typed[ext.Set[ext.Fun[Type2, Type1]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindI[Type2]()).At(M, Z, z, E)
 }
 
@@ -257,6 +258,6 @@ func (th regimeSolveDefThm) Inst(bindA, bindB, bindI TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindI)
 }
 
-func (th regimeSolveDefThm) At[Type0, Type1, Type2 TypePhantom](M Typed[ScmModel[Type0, Type1, Type2]], Z Typed[Set[Type2]], z Typed[Fun[Type2, Type1]], p Typed[Prod[Type0, Bool]]) Fact {
+func (th regimeSolveDefThm) At[Type0, Type1, Type2 TypePhantom](M ext.Typed[ScmModel[Type0, Type1, Type2]], Z ext.Typed[ext.Set[Type2]], z ext.Typed[ext.Fun[Type2, Type1]], p ext.Typed[ext.Prod[Type0, Bool]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindI[Type2]()).At(M, Z, z, p)
 }

@@ -8,6 +8,7 @@ package affine_subdivision
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
@@ -38,7 +39,7 @@ func (th affineBarycenterDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th affineBarycenterDefThm) At(k Typed[Nat], w Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th affineBarycenterDefThm) At(k ext.Typed[Nat], w ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return At(th.entry, k, w)
 }
 
@@ -50,7 +51,7 @@ func (th affineBarycenterInThm) DepName() string { return th.entry.Name }
 
 func (th affineBarycenterInThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th affineBarycenterInThm) At(S Typed[Set[Fun[Nat, Real]]], k Typed[Nat], w Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th affineBarycenterInThm) At(S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], k ext.Typed[Nat], w ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return At(th.entry, S, k, w)
 }
 
@@ -62,7 +63,7 @@ func (th affineBarycenterInThm) Read(instance any) affineBarycenterInReading {
 	return affineBarycenterInReading{fact: Read(th.entry, instance)}
 }
 
-func (th affineBarycenterInReading) At(k Typed[Nat], w Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th affineBarycenterInReading) At(k ext.Typed[Nat], w ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return th.fact.At(k, w)
 }
 
@@ -78,7 +79,7 @@ func (th affineConeBoundaryThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th affineConeBoundaryThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], S Typed[Set[Fun[Nat, Real]]], b Typed[Fun[Nat, Real]], k Typed[Nat], c Typed[Fun[Fun2[Nat, Nat, Real], Type0]]) Fact {
+func (th affineConeBoundaryThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], b ext.Typed[ext.Fun[Nat, Real]], k ext.Typed[Nat], c ext.Typed[ext.Fun[ext.Fun2[Nat, Nat, Real], Type0]]) Fact {
 	return th.Inst[Type0]().At(R, S, b, k, c)
 }
 
@@ -93,7 +94,7 @@ func (th affineConeBoundaryThm) Read[S interface {
 	return affineConeBoundaryReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th affineConeBoundaryReading[Car0]) At[Type0 TypePhantom](S Typed[Set[Fun[Nat, Real]]], b Typed[Fun[Nat, Real]], k Typed[Nat], c Typed[Fun[Fun2[Nat, Nat, Real], Type0]]) Fact {
+func (th affineConeBoundaryReading[Car0]) At[Type0 TypePhantom](S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], b ext.Typed[ext.Fun[Nat, Real]], k ext.Typed[Nat], c ext.Typed[ext.Fun[ext.Fun2[Nat, Nat, Real], Type0]]) Fact {
 	return th.fact.At(S, b, k, c)
 }
 
@@ -105,7 +106,7 @@ func (th affineMapContinuousThm) DepName() string { return th.entry.Name }
 
 func (th affineMapContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th affineMapContinuousThm) At(k, m Typed[Nat], w Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th affineMapContinuousThm) At(k, m ext.Typed[Nat], w ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return At(th.entry, k, m, w)
 }
 
@@ -121,7 +122,7 @@ func (th affineMapDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th affineMapDefThm) At(m Typed[Nat], w Typed[Fun2[Nat, Nat, Real]], t Typed[Fun[Nat, Real]]) Fact {
+func (th affineMapDefThm) At(m ext.Typed[Nat], w ext.Typed[ext.Fun2[Nat, Nat, Real]], t ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, m, w, t)
 }
 
@@ -133,7 +134,7 @@ func (th affineMapFaceThm) DepName() string { return th.entry.Name }
 
 func (th affineMapFaceThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th affineMapFaceThm) At(m, i Typed[Nat], w Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th affineMapFaceThm) At(m, i ext.Typed[Nat], w ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return At(th.entry, m, i, w)
 }
 
@@ -145,7 +146,7 @@ func (th affineMapInThm) DepName() string { return th.entry.Name }
 
 func (th affineMapInThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th affineMapInThm) At(S Typed[Set[Fun[Nat, Real]]], m Typed[Nat], w Typed[Fun2[Nat, Nat, Real]], t Typed[Fun[Nat, Real]]) Fact {
+func (th affineMapInThm) At(S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], m ext.Typed[Nat], w ext.Typed[ext.Fun2[Nat, Nat, Real]], t ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, S, m, w, t)
 }
 
@@ -157,7 +158,7 @@ func (th affineMapInThm) Read(instance any) affineMapInReading {
 	return affineMapInReading{fact: Read(th.entry, instance)}
 }
 
-func (th affineMapInReading) At(m Typed[Nat], w Typed[Fun2[Nat, Nat, Real]], t Typed[Fun[Nat, Real]]) Fact {
+func (th affineMapInReading) At(m ext.Typed[Nat], w ext.Typed[ext.Fun2[Nat, Nat, Real]], t ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return th.fact.At(m, w, t)
 }
 
@@ -169,7 +170,7 @@ func (th affineMapLinearThm) DepName() string { return th.entry.Name }
 
 func (th affineMapLinearThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th affineMapLinearThm) At(m Typed[Nat], w Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th affineMapLinearThm) At(m ext.Typed[Nat], w ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return At(th.entry, m, w)
 }
 
@@ -181,7 +182,7 @@ func (th affineMapNaturalThm) DepName() string { return th.entry.Name }
 
 func (th affineMapNaturalThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th affineMapNaturalThm) At(L Typed[Fun2[Fun[Nat, Real], Nat, Real]], m Typed[Nat], w Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th affineMapNaturalThm) At(L ext.Typed[ext.Fun2[ext.Fun[Nat, Real], Nat, Real]], m ext.Typed[Nat], w ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return At(th.entry, L, m, w)
 }
 
@@ -193,7 +194,7 @@ func (th affineMapSimplexThm) DepName() string { return th.entry.Name }
 
 func (th affineMapSimplexThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th affineMapSimplexThm) At(k, m Typed[Nat], w Typed[Fun2[Nat, Nat, Real]], t Typed[Fun[Nat, Real]]) Fact {
+func (th affineMapSimplexThm) At(k, m ext.Typed[Nat], w ext.Typed[ext.Fun2[Nat, Nat, Real]], t ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, k, m, w, t)
 }
 
@@ -205,7 +206,7 @@ func (th affineMapStandardVertexThm) DepName() string { return th.entry.Name }
 
 func (th affineMapStandardVertexThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th affineMapStandardVertexThm) At(k Typed[Nat], v Typed[Fun2[Nat, Nat, Real]], j Typed[Nat]) Fact {
+func (th affineMapStandardVertexThm) At(k ext.Typed[Nat], v ext.Typed[ext.Fun2[Nat, Nat, Real]], j ext.Typed[Nat]) Fact {
 	return At(th.entry, k, v, j)
 }
 
@@ -217,7 +218,7 @@ func (th affineMapStandardVertexThm) Read(instance any) affineMapStandardVertexR
 	return affineMapStandardVertexReading{fact: Read(th.entry, instance)}
 }
 
-func (th affineMapStandardVertexReading) At(v Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th affineMapStandardVertexReading) At(v ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return th.fact.At(v)
 }
 
@@ -229,7 +230,7 @@ func (th affineMapStandardVerticesThm) DepName() string { return th.entry.Name }
 
 func (th affineMapStandardVerticesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th affineMapStandardVerticesThm) At(S Typed[Set[Fun[Nat, Real]]], k Typed[Nat], v Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th affineMapStandardVerticesThm) At(S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], k ext.Typed[Nat], v ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return At(th.entry, S, k, v)
 }
 
@@ -245,7 +246,7 @@ func (th affineSetDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th affineSetDefThm) At(S Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th affineSetDefThm) At(S ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, S)
 }
 
@@ -261,7 +262,7 @@ func (th affineSetSimplicialThm) InstanceOf(proof.AnyStructure, on.Any) {}
 
 func (th affineSetSimplicialThm) InstanceOf2(proof.AnyStructure, on.Any, on.Any) {}
 
-func (th affineSetSimplicialThm) At(S Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th affineSetSimplicialThm) At(S ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, S)
 }
 
@@ -277,7 +278,7 @@ func (th affineSimplicesDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th affineSimplicesDefThm) At(S Typed[Set[Fun[Nat, Real]]], k Typed[Nat]) Fact {
+func (th affineSimplicesDefThm) At(S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], k ext.Typed[Nat]) Fact {
 	return At(th.entry, S, k)
 }
 
@@ -293,7 +294,7 @@ func (th affineSubdivisionChainMapThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th affineSubdivisionChainMapThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], S Typed[Set[Fun[Nat, Real]]], k Typed[Nat], w Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th affineSubdivisionChainMapThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], k ext.Typed[Nat], w ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return th.Inst[Type0]().At(R, S, k, w)
 }
 
@@ -308,7 +309,7 @@ func (th affineSubdivisionChainMapThm) Read[S interface {
 	return affineSubdivisionChainMapReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th affineSubdivisionChainMapReading[Car0]) At(S Typed[Set[Fun[Nat, Real]]], k Typed[Nat], w Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th affineSubdivisionChainMapReading[Car0]) At(S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], k ext.Typed[Nat], w ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return th.fact.At(S, k, w)
 }
 
@@ -324,7 +325,7 @@ func (th affineSubdivisionChainsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th affineSubdivisionChainsThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], S Typed[Set[Fun[Nat, Real]]], k Typed[Nat], w Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th affineSubdivisionChainsThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], k ext.Typed[Nat], w ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return th.Inst[Type0]().At(R, S, k, w)
 }
 
@@ -339,7 +340,7 @@ func (th affineSubdivisionChainsThm) Read[S interface {
 	return affineSubdivisionChainsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th affineSubdivisionChainsReading[Car0]) At(S Typed[Set[Fun[Nat, Real]]], k Typed[Nat], w Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th affineSubdivisionChainsReading[Car0]) At(S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], k ext.Typed[Nat], w ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return th.fact.At(S, k, w)
 }
 
@@ -371,7 +372,7 @@ func (th affineSubdivisionHomotopyThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th affineSubdivisionHomotopyThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], S Typed[Set[Fun[Nat, Real]]], k Typed[Nat], w Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th affineSubdivisionHomotopyThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], k ext.Typed[Nat], w ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return th.Inst[Type0]().At(R, S, k, w)
 }
 
@@ -386,7 +387,7 @@ func (th affineSubdivisionHomotopyThm) Read[S interface {
 	return affineSubdivisionHomotopyReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th affineSubdivisionHomotopyReading[Car0]) At(S Typed[Set[Fun[Nat, Real]]], k Typed[Nat], w Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th affineSubdivisionHomotopyReading[Car0]) At(S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], k ext.Typed[Nat], w ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return th.fact.At(S, k, w)
 }
 
@@ -430,7 +431,7 @@ func (th affineSubdivisionNaturalThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th affineSubdivisionNaturalThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], L Typed[Fun2[Fun[Nat, Real], Nat, Real]], k Typed[Nat], w Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th affineSubdivisionNaturalThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], L ext.Typed[ext.Fun2[ext.Fun[Nat, Real], Nat, Real]], k ext.Typed[Nat], w ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return th.Inst[Type0]().At(R, L, k, w)
 }
 
@@ -445,7 +446,7 @@ func (th affineSubdivisionNaturalThm) Read[S interface {
 	return affineSubdivisionNaturalReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th affineSubdivisionNaturalReading[Car0]) At(L Typed[Fun2[Fun[Nat, Real], Nat, Real]], k Typed[Nat], w Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th affineSubdivisionNaturalReading[Car0]) At(L ext.Typed[ext.Fun2[ext.Fun[Nat, Real], Nat, Real]], k ext.Typed[Nat], w ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return th.fact.At(L, k, w)
 }
 
@@ -469,7 +470,7 @@ func (th affineSubdivisionSimplicesInThm) DepName() string { return th.entry.Nam
 
 func (th affineSubdivisionSimplicesInThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th affineSubdivisionSimplicesInThm) At(S Typed[Set[Fun[Nat, Real]]], k Typed[Nat], w Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th affineSubdivisionSimplicesInThm) At(S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], k ext.Typed[Nat], w ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return At(th.entry, S, k, w)
 }
 
@@ -481,7 +482,7 @@ func (th affineSubdivisionSimplicesInThm) Read(instance any) affineSubdivisionSi
 	return affineSubdivisionSimplicesInReading{fact: Read(th.entry, instance)}
 }
 
-func (th affineSubdivisionSimplicesInReading) At(k Typed[Nat], w Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th affineSubdivisionSimplicesInReading) At(k ext.Typed[Nat], w ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return th.fact.At(k, w)
 }
 
@@ -493,7 +494,7 @@ func (th affineSubdivisionSimplicesNaturalThm) DepName() string { return th.entr
 
 func (th affineSubdivisionSimplicesNaturalThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th affineSubdivisionSimplicesNaturalThm) At(L Typed[Fun2[Fun[Nat, Real], Nat, Real]], k Typed[Nat], w Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th affineSubdivisionSimplicesNaturalThm) At(L ext.Typed[ext.Fun2[ext.Fun[Nat, Real], Nat, Real]], k ext.Typed[Nat], w ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return At(th.entry, L, k, w)
 }
 
@@ -505,7 +506,7 @@ func (th barycenterVertexDistanceThm) DepName() string { return th.entry.Name }
 
 func (th barycenterVertexDistanceThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th barycenterVertexDistanceThm) At(N, k Typed[Nat], w Typed[Fun2[Nat, Nat, Real]], D Typed[Real], s Typed[Nat]) Fact {
+func (th barycenterVertexDistanceThm) At(N, k ext.Typed[Nat], w ext.Typed[ext.Fun2[Nat, Nat, Real]], D ext.Typed[Real], s ext.Typed[Nat]) Fact {
 	return At(th.entry, N, k, w, D, s)
 }
 
@@ -517,7 +518,7 @@ func (th barycenterVertexDistanceThm) Read(instance any) barycenterVertexDistanc
 	return barycenterVertexDistanceReading{fact: Read(th.entry, instance)}
 }
 
-func (th barycenterVertexDistanceReading) At(N Typed[Nat], w Typed[Fun2[Nat, Nat, Real]], D Typed[Real]) Fact {
+func (th barycenterVertexDistanceReading) At(N ext.Typed[Nat], w ext.Typed[ext.Fun2[Nat, Nat, Real]], D ext.Typed[Real]) Fact {
 	return th.fact.At(N, w, D)
 }
 
@@ -529,7 +530,7 @@ func (th cofaceStandardVerticesThm) DepName() string { return th.entry.Name }
 
 func (th cofaceStandardVerticesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cofaceStandardVerticesThm) At(k, i Typed[Nat]) Fact {
+func (th cofaceStandardVerticesThm) At(k, i ext.Typed[Nat]) Fact {
 	return At(th.entry, k, i)
 }
 
@@ -541,7 +542,7 @@ func (th iterateSimplicesInThm) DepName() string { return th.entry.Name }
 
 func (th iterateSimplicesInThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th iterateSimplicesInThm) At(S Typed[Set[Fun[Nat, Real]]], k Typed[Nat], w Typed[Fun2[Nat, Nat, Real]], m Typed[Nat]) Fact {
+func (th iterateSimplicesInThm) At(S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], k ext.Typed[Nat], w ext.Typed[ext.Fun2[Nat, Nat, Real]], m ext.Typed[Nat]) Fact {
 	return At(th.entry, S, k, w, m)
 }
 
@@ -553,7 +554,7 @@ func (th iterateSimplicesInThm) Read(instance any) iterateSimplicesInReading {
 	return iterateSimplicesInReading{fact: Read(th.entry, instance)}
 }
 
-func (th iterateSimplicesInReading) At(k Typed[Nat], w Typed[Fun2[Nat, Nat, Real]], m Typed[Nat]) Fact {
+func (th iterateSimplicesInReading) At(k ext.Typed[Nat], w ext.Typed[ext.Fun2[Nat, Nat, Real]], m ext.Typed[Nat]) Fact {
 	return th.fact.At(k, w, m)
 }
 
@@ -565,7 +566,7 @@ func (th iterateSimplicesNaturalThm) DepName() string { return th.entry.Name }
 
 func (th iterateSimplicesNaturalThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th iterateSimplicesNaturalThm) At(L Typed[Fun2[Fun[Nat, Real], Nat, Real]], k Typed[Nat], w Typed[Fun2[Nat, Nat, Real]], m Typed[Nat], v Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th iterateSimplicesNaturalThm) At(L ext.Typed[ext.Fun2[ext.Fun[Nat, Real], Nat, Real]], k ext.Typed[Nat], w ext.Typed[ext.Fun2[Nat, Nat, Real]], m ext.Typed[Nat], v ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return At(th.entry, L, k, w, m, v)
 }
 
@@ -577,7 +578,7 @@ func (th iteratedFaceSimplexThm) DepName() string { return th.entry.Name }
 
 func (th iteratedFaceSimplexThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th iteratedFaceSimplexThm) At(k Typed[Nat], w Typed[Fun2[Nat, Nat, Real]], i, m Typed[Nat], v Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th iteratedFaceSimplexThm) At(k ext.Typed[Nat], w ext.Typed[ext.Fun2[Nat, Nat, Real]], i, m ext.Typed[Nat], v ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return At(th.entry, k, w, i, m, v)
 }
 
@@ -589,7 +590,7 @@ func (th iteratedSubdivisionDistanceThm) DepName() string { return th.entry.Name
 
 func (th iteratedSubdivisionDistanceThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th iteratedSubdivisionDistanceThm) At(N, k Typed[Nat], w Typed[Fun2[Nat, Nat, Real]], D Typed[Real], m Typed[Nat], v Typed[Fun2[Nat, Nat, Real]], p, q Typed[Nat]) Fact {
+func (th iteratedSubdivisionDistanceThm) At(N, k ext.Typed[Nat], w ext.Typed[ext.Fun2[Nat, Nat, Real]], D ext.Typed[Real], m ext.Typed[Nat], v ext.Typed[ext.Fun2[Nat, Nat, Real]], p, q ext.Typed[Nat]) Fact {
 	return At(th.entry, N, k, w, D, m, v, p, q)
 }
 
@@ -601,7 +602,7 @@ func (th iteratedSubdivisionDistanceThm) Read(instance any) iteratedSubdivisionD
 	return iteratedSubdivisionDistanceReading{fact: Read(th.entry, instance)}
 }
 
-func (th iteratedSubdivisionDistanceReading) At(N Typed[Nat], w Typed[Fun2[Nat, Nat, Real]], D Typed[Real], m Typed[Nat], v Typed[Fun2[Nat, Nat, Real]], q Typed[Nat]) Fact {
+func (th iteratedSubdivisionDistanceReading) At(N ext.Typed[Nat], w ext.Typed[ext.Fun2[Nat, Nat, Real]], D ext.Typed[Real], m ext.Typed[Nat], v ext.Typed[ext.Fun2[Nat, Nat, Real]], q ext.Typed[Nat]) Fact {
 	return th.fact.At(N, w, D, m, v, q)
 }
 
@@ -613,7 +614,7 @@ func (th iteratedSubdivisionFineThm) DepName() string { return th.entry.Name }
 
 func (th iteratedSubdivisionFineThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th iteratedSubdivisionFineThm) At(k Typed[Nat], δ Typed[Real]) Fact {
+func (th iteratedSubdivisionFineThm) At(k ext.Typed[Nat], δ ext.Typed[Real]) Fact {
 	return At(th.entry, k, δ)
 }
 
@@ -625,7 +626,7 @@ func (th iteratedSubdivisionSmallThm) DepName() string { return th.entry.Name }
 
 func (th iteratedSubdivisionSmallThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th iteratedSubdivisionSmallThm) At(k, m Typed[Nat], v Typed[Fun2[Nat, Nat, Real]], t Typed[Fun[Nat, Real]]) Fact {
+func (th iteratedSubdivisionSmallThm) At(k, m ext.Typed[Nat], v ext.Typed[ext.Fun2[Nat, Nat, Real]], t ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, k, m, v, t)
 }
 
@@ -641,7 +642,7 @@ func (th standardVerticesDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th standardVerticesDefThm) At(k, j Typed[Nat]) Fact {
+func (th standardVerticesDefThm) At(k, j ext.Typed[Nat]) Fact {
 	return At(th.entry, k, j)
 }
 
@@ -653,7 +654,7 @@ func (th standardVerticesRealizeThm) DepName() string { return th.entry.Name }
 
 func (th standardVerticesRealizeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th standardVerticesRealizeThm) At(k Typed[Nat]) Fact {
+func (th standardVerticesRealizeThm) At(k ext.Typed[Nat]) Fact {
 	return At(th.entry, k)
 }
 
@@ -665,7 +666,7 @@ func (th subdivisionFaceSimplexThm) DepName() string { return th.entry.Name }
 
 func (th subdivisionFaceSimplexThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th subdivisionFaceSimplexThm) At(k Typed[Nat], w Typed[Fun2[Nat, Nat, Real]], i Typed[Nat], v Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th subdivisionFaceSimplexThm) At(k ext.Typed[Nat], w ext.Typed[ext.Fun2[Nat, Nat, Real]], i ext.Typed[Nat], v ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return At(th.entry, k, w, i, v)
 }
 
@@ -677,7 +678,7 @@ func (th subdivisionRealizationInThm) DepName() string { return th.entry.Name }
 
 func (th subdivisionRealizationInThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th subdivisionRealizationInThm) At(k Typed[Nat], v, w Typed[Fun2[Nat, Nat, Real]], t Typed[Fun[Nat, Real]]) Fact {
+func (th subdivisionRealizationInThm) At(k ext.Typed[Nat], v, w ext.Typed[ext.Fun2[Nat, Nat, Real]], t ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, k, v, w, t)
 }
 
@@ -689,7 +690,7 @@ func (th subdivisionVertexDistanceThm) DepName() string { return th.entry.Name }
 
 func (th subdivisionVertexDistanceThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th subdivisionVertexDistanceThm) At(N, k Typed[Nat], w Typed[Fun2[Nat, Nat, Real]], D Typed[Real], v Typed[Fun2[Nat, Nat, Real]], p, q Typed[Nat]) Fact {
+func (th subdivisionVertexDistanceThm) At(N, k ext.Typed[Nat], w ext.Typed[ext.Fun2[Nat, Nat, Real]], D ext.Typed[Real], v ext.Typed[ext.Fun2[Nat, Nat, Real]], p, q ext.Typed[Nat]) Fact {
 	return At(th.entry, N, k, w, D, v, p, q)
 }
 
@@ -701,7 +702,7 @@ func (th subdivisionVertexDistanceThm) Read(instance any) subdivisionVertexDista
 	return subdivisionVertexDistanceReading{fact: Read(th.entry, instance)}
 }
 
-func (th subdivisionVertexDistanceReading) At(N Typed[Nat], w Typed[Fun2[Nat, Nat, Real]], D Typed[Real], v Typed[Fun2[Nat, Nat, Real]], q Typed[Nat]) Fact {
+func (th subdivisionVertexDistanceReading) At(N ext.Typed[Nat], w ext.Typed[ext.Fun2[Nat, Nat, Real]], D ext.Typed[Real], v ext.Typed[ext.Fun2[Nat, Nat, Real]], q ext.Typed[Nat]) Fact {
 	return th.fact.At(N, w, D, v, q)
 }
 
@@ -713,7 +714,7 @@ func (th subdivisionVertexInThm) DepName() string { return th.entry.Name }
 
 func (th subdivisionVertexInThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th subdivisionVertexInThm) At(S Typed[Set[Fun[Nat, Real]]], k Typed[Nat], w, v Typed[Fun2[Nat, Nat, Real]], p Typed[Nat]) Fact {
+func (th subdivisionVertexInThm) At(S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], k ext.Typed[Nat], w, v ext.Typed[ext.Fun2[Nat, Nat, Real]], p ext.Typed[Nat]) Fact {
 	return At(th.entry, S, k, w, v, p)
 }
 
@@ -725,7 +726,7 @@ func (th subdivisionVertexInThm) Read(instance any) subdivisionVertexInReading {
 	return subdivisionVertexInReading{fact: Read(th.entry, instance)}
 }
 
-func (th subdivisionVertexInReading) At(k Typed[Nat], w, v Typed[Fun2[Nat, Nat, Real]], p Typed[Nat]) Fact {
+func (th subdivisionVertexInReading) At(k ext.Typed[Nat], w, v ext.Typed[ext.Fun2[Nat, Nat, Real]], p ext.Typed[Nat]) Fact {
 	return th.fact.At(k, w, v, p)
 }
 
@@ -741,7 +742,7 @@ func (th affineBoundaryHomThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th affineBoundaryHomThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], S Typed[Set[Fun[Nat, Real]]], n Typed[Nat]) Fact {
+func (th affineBoundaryHomThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(R, S, n)
 }
 
@@ -756,7 +757,7 @@ func (th affineBoundaryHomThm) Read[S interface {
 	return affineBoundaryHomReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th affineBoundaryHomReading[Car0]) At(S Typed[Set[Fun[Nat, Real]]], n Typed[Nat]) Fact {
+func (th affineBoundaryHomReading[Car0]) At(S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], n ext.Typed[Nat]) Fact {
 	return th.fact.At(S, n)
 }
 
@@ -768,7 +769,7 @@ func (th barycenterNaturalThm) DepName() string { return th.entry.Name }
 
 func (th barycenterNaturalThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th barycenterNaturalThm) At(L Typed[Fun2[Fun[Nat, Real], Nat, Real]], n Typed[Nat], v Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th barycenterNaturalThm) At(L ext.Typed[ext.Fun2[ext.Fun[Nat, Real], Nat, Real]], n ext.Typed[Nat], v ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return At(th.entry, L, n, v)
 }
 
@@ -780,7 +781,7 @@ func (th barycenterRealizedThm) DepName() string { return th.entry.Name }
 
 func (th barycenterRealizedThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th barycenterRealizedThm) At(k Typed[Nat], w Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th barycenterRealizedThm) At(k ext.Typed[Nat], w ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return At(th.entry, k, w)
 }
 
@@ -796,7 +797,7 @@ func (th boundaryNaturalThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th boundaryNaturalThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], L Typed[Fun2[Fun[Nat, Real], Nat, Real]], n Typed[Nat], v Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th boundaryNaturalThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], L ext.Typed[ext.Fun2[ext.Fun[Nat, Real], Nat, Real]], n ext.Typed[Nat], v ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return th.Inst[Type0]().At(R, L, n, v)
 }
 
@@ -811,7 +812,7 @@ func (th boundaryNaturalThm) Read[S interface {
 	return boundaryNaturalReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th boundaryNaturalReading[Car0]) At(L Typed[Fun2[Fun[Nat, Real], Nat, Real]], n Typed[Nat], v Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th boundaryNaturalReading[Car0]) At(L ext.Typed[ext.Fun2[ext.Fun[Nat, Real], Nat, Real]], n ext.Typed[Nat], v ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return th.fact.At(L, n, v)
 }
 
@@ -827,7 +828,7 @@ func (th coneFaceSumThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th coneFaceSumThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], b Typed[Fun[Nat, Real]], k Typed[Nat], x Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th coneFaceSumThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], b ext.Typed[ext.Fun[Nat, Real]], k ext.Typed[Nat], x ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return th.Inst[Type0]().At(R, b, k, x)
 }
 
@@ -842,7 +843,7 @@ func (th coneFaceSumThm) Read[S interface {
 	return coneFaceSumReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th coneFaceSumReading[Car0]) At(b Typed[Fun[Nat, Real]], k Typed[Nat], x Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th coneFaceSumReading[Car0]) At(b ext.Typed[ext.Fun[Nat, Real]], k ext.Typed[Nat], x ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return th.fact.At(b, k, x)
 }
 
@@ -858,7 +859,7 @@ func (th coneNaturalThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th coneNaturalThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], L Typed[Fun2[Fun[Nat, Real], Nat, Real]], b Typed[Fun[Nat, Real]], P Typed[Set[Fun2[Nat, Nat, Real]]], c Typed[Fun[Fun2[Nat, Nat, Real], Type0]]) Fact {
+func (th coneNaturalThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], L ext.Typed[ext.Fun2[ext.Fun[Nat, Real], Nat, Real]], b ext.Typed[ext.Fun[Nat, Real]], P ext.Typed[ext.Set[ext.Fun2[Nat, Nat, Real]]], c ext.Typed[ext.Fun[ext.Fun2[Nat, Nat, Real], Type0]]) Fact {
 	return th.Inst[Type0]().At(R, L, b, P, c)
 }
 
@@ -873,7 +874,7 @@ func (th coneNaturalThm) Read[S interface {
 	return coneNaturalReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th coneNaturalReading[Car0]) At[Type0 TypePhantom](L Typed[Fun2[Fun[Nat, Real], Nat, Real]], b Typed[Fun[Nat, Real]], P Typed[Set[Fun2[Nat, Nat, Real]]], c Typed[Fun[Fun2[Nat, Nat, Real], Type0]]) Fact {
+func (th coneNaturalReading[Car0]) At[Type0 TypePhantom](L ext.Typed[ext.Fun2[ext.Fun[Nat, Real], Nat, Real]], b ext.Typed[ext.Fun[Nat, Real]], P ext.Typed[ext.Set[ext.Fun2[Nat, Nat, Real]]], c ext.Typed[ext.Fun[ext.Fun2[Nat, Nat, Real], Type0]]) Fact {
 	return th.fact.At(L, b, P, c)
 }
 
@@ -889,7 +890,7 @@ func (th extendHomotopyThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th extendHomotopyThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], S Typed[Set[Fun[Nat, Real]]], k Typed[Nat], c Typed[Fun[Fun2[Nat, Nat, Real], Type0]]) Fact {
+func (th extendHomotopyThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], k ext.Typed[Nat], c ext.Typed[ext.Fun[ext.Fun2[Nat, Nat, Real], Type0]]) Fact {
 	return th.Inst[Type0]().At(R, S, k, c)
 }
 
@@ -904,7 +905,7 @@ func (th extendHomotopyThm) Read[S interface {
 	return extendHomotopyReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th extendHomotopyReading[Car0]) At[Type0 TypePhantom](S Typed[Set[Fun[Nat, Real]]], k Typed[Nat], c Typed[Fun[Fun2[Nat, Nat, Real], Type0]]) Fact {
+func (th extendHomotopyReading[Car0]) At[Type0 TypePhantom](S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], k ext.Typed[Nat], c ext.Typed[ext.Fun[ext.Fun2[Nat, Nat, Real], Type0]]) Fact {
 	return th.fact.At(S, k, c)
 }
 
@@ -920,7 +921,7 @@ func (th homotopyOnBoundaryThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th homotopyOnBoundaryThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], S Typed[Set[Fun[Nat, Real]]], k Typed[Nat], w Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th homotopyOnBoundaryThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], k ext.Typed[Nat], w ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return th.Inst[Type0]().At(R, S, k, w)
 }
 
@@ -935,7 +936,7 @@ func (th homotopyOnBoundaryThm) Read[S interface {
 	return homotopyOnBoundaryReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th homotopyOnBoundaryReading[Car0]) At(S Typed[Set[Fun[Nat, Real]]], k Typed[Nat], w Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th homotopyOnBoundaryReading[Car0]) At(S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], k ext.Typed[Nat], w ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return th.fact.At(S, k, w)
 }
 
@@ -951,7 +952,7 @@ func (th homotopyOnCyclesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th homotopyOnCyclesThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], S Typed[Set[Fun[Nat, Real]]], k Typed[Nat], z Typed[Fun[Fun2[Nat, Nat, Real], Type0]]) Fact {
+func (th homotopyOnCyclesThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], k ext.Typed[Nat], z ext.Typed[ext.Fun[ext.Fun2[Nat, Nat, Real], Type0]]) Fact {
 	return th.Inst[Type0]().At(R, S, k, z)
 }
 
@@ -966,7 +967,7 @@ func (th homotopyOnCyclesThm) Read[S interface {
 	return homotopyOnCyclesReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th homotopyOnCyclesReading[Car0]) At[Type0 TypePhantom](S Typed[Set[Fun[Nat, Real]]], k Typed[Nat], z Typed[Fun[Fun2[Nat, Nat, Real], Type0]]) Fact {
+func (th homotopyOnCyclesReading[Car0]) At[Type0 TypePhantom](S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], k ext.Typed[Nat], z ext.Typed[ext.Fun[ext.Fun2[Nat, Nat, Real], Type0]]) Fact {
 	return th.fact.At(S, k, z)
 }
 
@@ -978,7 +979,7 @@ func (th mappedSimplexThm) DepName() string { return th.entry.Name }
 
 func (th mappedSimplexThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th mappedSimplexThm) At(L Typed[Fun2[Fun[Nat, Real], Nat, Real]], S, T Typed[Set[Fun[Nat, Real]]], n Typed[Nat], v Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th mappedSimplexThm) At(L ext.Typed[ext.Fun2[ext.Fun[Nat, Real], Nat, Real]], S, T ext.Typed[ext.Set[ext.Fun[Nat, Real]]], n ext.Typed[Nat], v ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return At(th.entry, L, S, T, n, v)
 }
 
@@ -990,7 +991,7 @@ func (th prependSimplexThm) DepName() string { return th.entry.Name }
 
 func (th prependSimplexThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th prependSimplexThm) At(S Typed[Set[Fun[Nat, Real]]], b Typed[Fun[Nat, Real]], n Typed[Nat], x Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th prependSimplexThm) At(S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], b ext.Typed[ext.Fun[Nat, Real]], n ext.Typed[Nat], x ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return At(th.entry, S, b, n, x)
 }
 
@@ -1002,7 +1003,7 @@ func (th prependSimplexThm) Read(instance any) prependSimplexReading {
 	return prependSimplexReading{fact: Read(th.entry, instance)}
 }
 
-func (th prependSimplexReading) At(n Typed[Nat], x Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th prependSimplexReading) At(n ext.Typed[Nat], x ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return th.fact.At(n, x)
 }
 
@@ -1018,7 +1019,7 @@ func (th subdivisionDegreeZeroThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th subdivisionDegreeZeroThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], P Typed[Set[Fun2[Nat, Nat, Real]]], c Typed[Fun[Fun2[Nat, Nat, Real], Type0]]) Fact {
+func (th subdivisionDegreeZeroThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], P ext.Typed[ext.Set[ext.Fun2[Nat, Nat, Real]]], c ext.Typed[ext.Fun[ext.Fun2[Nat, Nat, Real], Type0]]) Fact {
 	return th.Inst[Type0]().At(R, P, c)
 }
 
@@ -1033,7 +1034,7 @@ func (th subdivisionDegreeZeroThm) Read[S interface {
 	return subdivisionDegreeZeroReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th subdivisionDegreeZeroReading[Car0]) At[Type0 TypePhantom](P Typed[Set[Fun2[Nat, Nat, Real]]], c Typed[Fun[Fun2[Nat, Nat, Real], Type0]]) Fact {
+func (th subdivisionDegreeZeroReading[Car0]) At[Type0 TypePhantom](P ext.Typed[ext.Set[ext.Fun2[Nat, Nat, Real]]], c ext.Typed[ext.Fun[ext.Fun2[Nat, Nat, Real], Type0]]) Fact {
 	return th.fact.At(P, c)
 }
 
@@ -1049,6 +1050,6 @@ func (th subdivisionRecursionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th subdivisionRecursionThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], k Typed[Nat], w Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th subdivisionRecursionThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], k ext.Typed[Nat], w ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return th.Inst[Type0]().At(R, k, w)
 }

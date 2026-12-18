@@ -7,6 +7,7 @@
 package separating_parameter
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -36,7 +37,7 @@ func (th finiteGaloisClosureExistsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th finiteGaloisClosureExistsThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, K Typed[Set[Type0]], t Typed[Type0]) Fact {
+func (th finiteGaloisClosureExistsThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k, K ext.Typed[ext.Set[Type0]], t ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, k, K, t)
 }
 
@@ -51,7 +52,7 @@ func (th finiteGaloisClosureExistsThm) Read[S interface {
 	return finiteGaloisClosureExistsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th finiteGaloisClosureExistsReading[Car0]) At[Type0 TypePhantom](k, K Typed[Set[Type0]], t Typed[Type0]) Fact {
+func (th finiteGaloisClosureExistsReading[Car0]) At[Type0 TypePhantom](k, K ext.Typed[ext.Set[Type0]], t ext.Typed[Type0]) Fact {
 	return th.fact.At(k, K, t)
 }
 
@@ -67,7 +68,7 @@ func (th integralPrimitiveElementThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integralPrimitiveElementThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, K Typed[Set[Type0]], t Typed[Type0]) Fact {
+func (th integralPrimitiveElementThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k, K ext.Typed[ext.Set[Type0]], t ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, k, K, t)
 }
 
@@ -82,7 +83,7 @@ func (th integralPrimitiveElementThm) Read[S interface {
 	return integralPrimitiveElementReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th integralPrimitiveElementReading[Car0]) At[Type0 TypePhantom](k, K Typed[Set[Type0]], t Typed[Type0]) Fact {
+func (th integralPrimitiveElementReading[Car0]) At[Type0 TypePhantom](k, K ext.Typed[ext.Set[Type0]], t ext.Typed[Type0]) Fact {
 	return th.fact.At(k, K, t)
 }
 
@@ -98,7 +99,7 @@ func (th powerSubfieldIndexBoundThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th powerSubfieldIndexBoundThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], t Typed[Type0], p Typed[Nat]) Fact {
+func (th powerSubfieldIndexBoundThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k, L ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], p ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, k, L, t, p)
 }
 
@@ -113,7 +114,7 @@ func (th powerSubfieldIndexBoundThm) Read[S interface {
 	return powerSubfieldIndexBoundReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th powerSubfieldIndexBoundReading[Car0]) At[Type0 TypePhantom](k, L Typed[Set[Type0]], t Typed[Type0], p Typed[Nat]) Fact {
+func (th powerSubfieldIndexBoundReading[Car0]) At[Type0 TypePhantom](k, L ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], p ext.Typed[Nat]) Fact {
 	return th.fact.At(k, L, t, p)
 }
 
@@ -129,7 +130,7 @@ func (th separableOffPowerSubfieldThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th separableOffPowerSubfieldThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, K Typed[Set[Type0]], t, x Typed[Type0], p Typed[Nat]) Fact {
+func (th separableOffPowerSubfieldThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k, K ext.Typed[ext.Set[Type0]], t, x ext.Typed[Type0], p ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, k, K, t, x, p)
 }
 
@@ -144,7 +145,7 @@ func (th separableOffPowerSubfieldThm) Read[S interface {
 	return separableOffPowerSubfieldReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th separableOffPowerSubfieldReading[Car0]) At[Type0 TypePhantom](k, K Typed[Set[Type0]], t, x Typed[Type0], p Typed[Nat]) Fact {
+func (th separableOffPowerSubfieldReading[Car0]) At[Type0 TypePhantom](k, K ext.Typed[ext.Set[Type0]], t, x ext.Typed[Type0], p ext.Typed[Nat]) Fact {
 	return th.fact.At(k, K, t, x, p)
 }
 
@@ -160,7 +161,7 @@ func (th separatingParameterExistsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th separatingParameterExistsThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, K Typed[Set[Type0]]) Fact {
+func (th separatingParameterExistsThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k, K ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, k, K)
 }
 
@@ -175,7 +176,7 @@ func (th separatingParameterExistsThm) Read[S interface {
 	return separatingParameterExistsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th separatingParameterExistsReading[Car0]) At[Type0 TypePhantom](k, K Typed[Set[Type0]]) Fact {
+func (th separatingParameterExistsReading[Car0]) At[Type0 TypePhantom](k, K ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(k, K)
 }
 
@@ -191,7 +192,7 @@ func (th transcendentalOutsidePowerAdjoinThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th transcendentalOutsidePowerAdjoinThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0], p Typed[Nat]) Fact {
+func (th transcendentalOutsidePowerAdjoinThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], p ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, k, t, p)
 }
 
@@ -206,6 +207,6 @@ func (th transcendentalOutsidePowerAdjoinThm) Read[S interface {
 	return transcendentalOutsidePowerAdjoinReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th transcendentalOutsidePowerAdjoinReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], t *Member[Type0, Car0], p Typed[Nat]) proof.PremiseGroup {
+func (th transcendentalOutsidePowerAdjoinReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], t *proof.Member[Type0, Car0], p ext.Typed[Nat]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, t, p), t)
 }

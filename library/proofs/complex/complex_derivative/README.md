@@ -125,6 +125,7 @@ f(z) − f(c) − l·(z − c) is at most 4η|z − c|.
 | `DerivativeZeroConstantOnConvex` | `(∀u v t. u ∈ U ∧ v ∈ U ∧ &0 ≤ t ∧ t ≤ &1 ⇒ u + &t * (v − u) ∈ U) ∧ (∀u. u ∈ U ⇒ complex_derivative_at(f, u, &0)) ∧ z ∈ U ∧ w ∈ U ⇒ f(z) = f(w)` |
 | `DerivativeZeroConstant` | `(∀w. \|w − c\| < r ⇒ complex_derivative_at(f, w, &0)) ∧ \|z − c\| < r ⇒ f(z) = f(c)` |
 | `CauchyRiemannConverse` | `&0 < r ∧ (∀z. \|z − c\| < r ⇒ real_derivative_at(λt. re(f(z + &t)), &0, ux(z))) ∧ …` (uy, vx, vy alike) `∧ complex_continuous_at(λz. &(ux(z)), c) ∧ …` (uy, vx, vy) `∧ ux(c) = vy(c) ∧ uy(c) = −vx(c) ⇒ complex_derivative_at(f, c, &(ux(c)) + complex_i * &(vx(c)))` |
+| `PathDerivativeTimesReal` | The product rule for a path times a real function: γ·g has derivative d·g(t) + γ(t)·e where γ has d and g has e. |
 
 Framework mechanics (family manifest, shared CNF cache, replay) are
 family.go's header and the constitution's.

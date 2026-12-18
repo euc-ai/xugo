@@ -7,6 +7,7 @@
 package adjustment
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/causal/structural_model"
 	"github.com/euc-ai/xugo/library/registry"
@@ -42,7 +43,7 @@ func (th backdoorAdjustmentThm) Inst(bindA, bindB, bindI TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindI)
 }
 
-func (th backdoorAdjustmentThm) At[Type0, Type1, Type2 TypePhantom](M Typed[ScmModel[Type0, Type1, Type2]], X, Y, Z Typed[Set[Type2]], v Typed[Fun[Type2, Type1]], E Typed[Set[Fun[Type2, Type1]]]) Fact {
+func (th backdoorAdjustmentThm) At[Type0, Type1, Type2 TypePhantom](M ext.Typed[ScmModel[Type0, Type1, Type2]], X, Y, Z ext.Typed[ext.Set[Type2]], v ext.Typed[ext.Fun[Type2, Type1]], E ext.Typed[ext.Set[ext.Fun[Type2, Type1]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindI[Type2]()).At(M, X, Y, Z, v, E)
 }
 
@@ -54,7 +55,7 @@ func (th backdoorAdjustmentThm) Read(instance any) backdoorAdjustmentReading {
 	return backdoorAdjustmentReading{fact: Read(th.entry, instance)}
 }
 
-func (th backdoorAdjustmentReading) At[Type1, Type2 TypePhantom](X, Y, Z Typed[Set[Type2]], v Typed[Fun[Type2, Type1]], E Typed[Set[Fun[Type2, Type1]]]) Fact {
+func (th backdoorAdjustmentReading) At[Type1, Type2 TypePhantom](X, Y, Z ext.Typed[ext.Set[Type2]], v ext.Typed[ext.Fun[Type2, Type1]], E ext.Typed[ext.Set[ext.Fun[Type2, Type1]]]) Fact {
 	return th.fact.At(X, Y, Z, v, E)
 }
 
@@ -70,7 +71,7 @@ func (th frontdoorAdjustmentThm) Inst(bindA, bindB, bindI TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindI)
 }
 
-func (th frontdoorAdjustmentThm) At[Type0, Type1, Type2 TypePhantom](M Typed[ScmModel[Type0, Type1, Type2]], X, Y, Z Typed[Set[Type2]], v Typed[Fun[Type2, Type1]], E Typed[Set[Fun[Type2, Type1]]]) Fact {
+func (th frontdoorAdjustmentThm) At[Type0, Type1, Type2 TypePhantom](M ext.Typed[ScmModel[Type0, Type1, Type2]], X, Y, Z ext.Typed[ext.Set[Type2]], v ext.Typed[ext.Fun[Type2, Type1]], E ext.Typed[ext.Set[ext.Fun[Type2, Type1]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindI[Type2]()).At(M, X, Y, Z, v, E)
 }
 
@@ -82,6 +83,6 @@ func (th frontdoorAdjustmentThm) Read(instance any) frontdoorAdjustmentReading {
 	return frontdoorAdjustmentReading{fact: Read(th.entry, instance)}
 }
 
-func (th frontdoorAdjustmentReading) At[Type1, Type2 TypePhantom](X, Y, Z Typed[Set[Type2]], v Typed[Fun[Type2, Type1]], E Typed[Set[Fun[Type2, Type1]]]) Fact {
+func (th frontdoorAdjustmentReading) At[Type1, Type2 TypePhantom](X, Y, Z ext.Typed[ext.Set[Type2]], v ext.Typed[ext.Fun[Type2, Type1]], E ext.Typed[ext.Set[ext.Fun[Type2, Type1]]]) Fact {
 	return th.fact.At(X, Y, Z, v, E)
 }

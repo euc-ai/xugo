@@ -48,10 +48,9 @@ var PointedUltralimit = pointedUltralimitThm{family.Add(registry.ProofEntry{
 			"            bounded_section(M, d, o, a, x) ⇒ " +
 			"            ultra_limit(U, real_topology, λi:num. f(i, x(i)), g(r(x))))",
 	},
-		"P03 · §16 · Schanuel/CAT/Ultralimit. Keep sections at uniformly bounded "+
-			"rescaled distance from the basepoint. Use P20 for zero-distance classes "+
-			"and pass distances and data to representatives. For a free ultrafilter on "+
-			"the naturals, diagonalize along decreasing good sets to prove completeness."),
+		"Keep sections at uniformly bounded rescaled distance from the basepoint. Use RepresentativeHost "+
+			"for zero-distance classes and pass distances and data to representatives. For a free "+
+			"ultrafilter on the naturals, diagonalize along decreasing good sets to prove completeness."),
 })}
 
 var FlatTangent = flatTangentThm{family.Add(registry.ProofEntry{
@@ -96,6 +95,6 @@ var FlatTangent = flatTangentThm{family.Add(registry.ProofEntry{
 			"            F(s, t) ∈ M ∧ " +
 			"            d(F(s, t), F(a, b)) ^ 2 = (s - a) ^ 2 + (t - b) ^ 2 + &2 * c * (s - a) * (t - b)))",
 	},
-		"P07 · Lemma 16.4 · Schanuel/CAT/LimitGeometry. Prove the CAT(0) flat triangle lemma "+
-			"and apply equality at each pair of fixed radii. Treat angles zero and π as segments."),
+		"Prove the CAT(0) flat triangle lemma and apply equality at "+
+			"each pair of fixed radii. Treat angles zero and π as segments."),
 })}

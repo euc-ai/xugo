@@ -15,7 +15,7 @@ import (
 
 var FinitePriceTest = finitePriceTestThm{family.Add(registry.ProofEntry{
 	Name: "FinitePriceTest",
-	Key:  "prop_588d743b4b875bd8",
+	Key:  "prop_414d0bdc7d9fd66f",
 	Reading: "For a nonzero tile T and a finite test list, enlarge the sites and " +
 		"tests and choose 0 < η ≤ 1/4. Any blocked modular price with wire errors at " +
 		"most η and test prices within η above reference satisfies p(T) ≥ H(T)−1/8.",
@@ -38,7 +38,7 @@ var FinitePriceTest = finitePriceTestThm{family.Add(registry.ProofEntry{
 			"∀A:set(site_tensor(complex, num → real)).",
 		Hypotheses: []string{
 			"nf_host(K)",
-			"S ⊆ {x:num → real | vec⟨2⟩(real_of_num(0), x)}",
+			"S ⊆ vec_plane",
 			"S ≠ ∅",
 			"site_tensor_on(field_ring(K), S, T)",
 			"site_nonzero(field_ring(K), T)",
@@ -52,7 +52,7 @@ var FinitePriceTest = finitePriceTestThm{family.Add(registry.ProofEntry{
 			"    S ⊆ I ∧ " +
 			"    finite(I) ∧ " +
 			"    2 ≤ card(I) ∧ " +
-			"    I ⊆ {x:num → real | vec⟨2⟩(real_of_num(0), x)} ∧ " +
+			"    I ⊆ vec_plane ∧ " +
 			"    A ⊆ L ∧ " +
 			"    finite(L) ∧ " +
 			"    (∀X:site_tensor(complex, num → real). " +
@@ -65,21 +65,22 @@ var FinitePriceTest = finitePriceTestThm{family.Add(registry.ProofEntry{
 			"        (∀x y:(num → real). " +
 			"            x ∈ I ∧ y ∈ I ⇒ " +
 			"            |c * " +
-			"            log(p(site_diagonal(complex_ring, {x, y}, number_labels(2)))) / " +
-			"            log(real_of_num(2)) - " +
-			"            ‖λi:num. x(i) - y(i)‖_2| ≤ e) ∧ " +
+			"                log(p(site_diagonal(complex_ring, {x, y}, number_labels(2)))) / " +
+			"                log(real_of_num(2)) - " +
+			"                ‖λi:num. x(i) - y(i)‖_2| ≤ " +
+			"            e) ∧ " +
 			"        (∀X:site_tensor(complex, num → real). X ∈ L ⇒ c * log(p(X)) ≤ H(X) + e) ⇒ " +
 			"        H(T) ≤ c * log(p(T)) + real_of_num(1) / &8)",
 	},
-		"A84 · §4 · Schanuel/Cube/Plane. Impose the distance constraints, upper tests and the contrary "+
-			"bound p(T) ≤ H(T)−1/8 as closed conditions. Extract a finite witness by compactness. Relabel "+
-			"using the image of the original placement. Include the nonzero split parts and the binary "+
+		"Impose the distance constraints, upper tests and the contrary bound p(T) ≤ H(T)−1/8 "+
+			"as closed conditions. Extract a finite witness by compactness. Relabel using the "+
+			"image of the original placement. Include the nonzero split parts and the binary "+
 			"diagonal on the original support. Apply the lower test only to modular prices."),
 })}
 
 var CubeScaffold = cubeScaffoldThm{family.Add(registry.ProofEntry{
 	Name: "CubeScaffold",
-	Key:  "prop_1334b92aa70873b5",
+	Key:  "prop_4d3e876e0af1177a",
 	Reading: "One coarse boundary and neighbourhood serve every refinement. The mesh carries " +
 		"NJ translated tiles and a binary scaffold with bounded support, a lower baseline, " +
 		"pointwise anchor control for cheap modular extensions and a collapsing ordinary extension.",
@@ -105,7 +106,7 @@ var CubeScaffold = cubeScaffoldThm{family.Add(registry.ProofEntry{
 		Hypotheses: []string{
 			"nf_host(K)",
 			"complex_i ∈ K.carrier",
-			"S ⊆ {x:num → real | vec⟨2⟩(real_of_num(0), x)}",
+			"S ⊆ vec_plane",
 			"blocked_minimal(K, H)",
 			"finite(L)",
 			"T ∈ L",
@@ -163,12 +164,11 @@ var CubeScaffold = cubeScaffoldThm{family.Add(registry.ProofEntry{
 			"                    (∀j:num. ∀X:site_tensor(complex, num → real). " +
 			"                        j < N * J ∧ X ∈ L ⇒ q(cube_relabel(S, f(j), X)) = &0)))",
 	},
-		"A85 · §4 · Schanuel/Cube/Scaffold. Place anchors through the extra terminal layer "+
-			"and include the scaled beacons. In each coarse cell repeat the shared bit on its "+
-			"corners and hidden points R²J times. Normalize with the boundary bit. Continuity "+
-			"on the finite boundary test set controls the baseline, distances and beacon "+
-			"prices. Bound each cell increment by the total excess and compare its corners to "+
-			"a star. Collapsing all hidden points onto the origin gives the ordinary estimate."),
+		"Place anchors through the extra terminal layer and include the scaled beacons. In each "+
+			"coarse cell repeat the shared bit on its corners and hidden points R²J times. Normalize "+
+			"with the boundary bit. Continuity on the finite boundary test set controls the baseline, "+
+			"distances and beacon prices. Bound each cell increment by the total excess and compare its "+
+			"corners to a star. Collapsing all hidden points onto the origin gives the ordinary estimate."),
 })}
 
 var DyadicSmoothing = dyadicSmoothingThm{family.Add(registry.ProofEntry{
@@ -211,7 +211,8 @@ var DyadicSmoothing = dyadicSmoothingThm{family.Add(registry.ProofEntry{
 				"    (∀i:num. " +
 				"        i < k ⇒ " +
 				"        |d(u(x), F(i)) - " +
-				"        ‖λq:num. cube_position(k, v, R ^ 2, cube_cell(b, x), q) - &R * v(i, q)‖_2| ≤ &l * C / (&N * &R) + real_of_num(1) / &R ^ 3) ∧ " +
+				"            ‖λq:num. cube_position(k, v, R ^ 2, cube_cell(b, x), q) - &R * v(i, q)‖_2| ≤ " +
+				"        &l * C / (&N * &R) + real_of_num(1) / &R ^ 3) ∧ " +
 				"    (∀i:num. " +
 				"        i < k ∧ x(i) < m ⇒ " +
 				"        d(u(x), u(cube_shift(x, i, l))) ≤ &l * (‖v(i)‖_2 + (&2 * C + &1) / &R) / &N)",
@@ -237,11 +238,11 @@ var DyadicSmoothing = dyadicSmoothingThm{family.Add(registry.ProofEntry{
 			"                i < k ∧ x(i) < m ⇒ " +
 			"                &N * d(f(j, x), f(j, cube_shift(x, i, s(j, i)))) ≤ &s(j, i) * (‖v(i)‖_2 + t)))",
 	},
-		"A42 · §4 · Schanuel/Cube/Displacement. Start with step Rb on the inner cube or b on the full "+
-			"cube. Halve one axis per round. On that axis the adjacent midpoints have a common endpoint. "+
-			"On the other axes use convexity of the distance between two midpoints. Record the whole "+
-			"history in the original metric space. The accumulated shifts stay below one initial step on "+
-			"each axis, so the triangle inequality transfers the reference estimates to the final grid."),
+		"Start with step Rb on the inner cube or b on the full cube. Halve one axis per "+
+			"round. On that axis the adjacent midpoints have a common endpoint. On the other axes "+
+			"use convexity of the distance between two midpoints. Record the whole history in the "+
+			"original metric space. The accumulated shifts stay below one initial step on each "+
+			"axis, so the triangle inequality transfers the reference estimates to the final grid."),
 })}
 
 var BeaconDisplacement = beaconDisplacementThm{family.Add(registry.ProofEntry{
@@ -292,11 +293,11 @@ var BeaconDisplacement = beaconDisplacementThm{family.Add(registry.ProofEntry{
 			"    &m ^ k ≤ " +
 			"    cube_average_bound(k, v, t))",
 	},
-		"A43 · §4 · Schanuel/Cube/Displacement. Subtract the affine trend from each squared beacon "+
-			"distance divided by R. Sum forward differences on each axis and bound the two surviving "+
-			"faces. Use the squared chord estimate for displacement. For pairs, combine the four-point "+
-			"difference inequality with common-origin convexity. Apply the finite mean-square inequality "+
-			"and sum the resulting bounds. Only the fixed placement and t enter the continuous majorant."),
+		"Subtract the affine trend from each squared beacon distance divided by R. Sum forward "+
+			"differences on each axis and bound the two surviving faces. Use the squared chord "+
+			"estimate for displacement. For pairs, combine the four-point difference inequality "+
+			"with common-origin convexity. Apply the finite mean-square inequality and sum the "+
+			"resulting bounds. Only the fixed placement and t enter the continuous majorant."),
 })}
 
 var StencilPrices = stencilPricesThm{family.Add(registry.ProofEntry{
@@ -339,15 +340,15 @@ var StencilPrices = stencilPricesThm{family.Add(registry.ProofEntry{
 			"    &2 * real_sum(X, r) ≤ &card(X) ∧ " +
 			"    (∀x:A. x ∈ X ⇒ &0 ≤ r(x) ∧ H(T) ≤ z(x, T) + r(x) ∧ (∀W:B. W ∈ L ⇒ z(x, W) ≤ H(W) + r(x)))",
 	},
-		"A86 · §4 · Schanuel/Cube/Amplification. Send the legs along dyadic chords from one origin "+
-			"toward their beacons. Use joint convexity and the distant upper bounds. Apply A84 on cells "+
-			"with bill at most η² and pay full price by nonnegativity elsewhere. Move back to the actual "+
-			"unit offsets by G05. Choose the coarse scale to cover the loss of core volume as well."),
+		"Send the legs along dyadic chords from one origin toward their beacons. Use joint "+
+			"convexity and the distant upper bounds. Apply FinitePriceTest on cells with bill at most "+
+			"η² and pay full price by nonnegativity elsewhere. Move back to the actual unit offsets "+
+			"by JointMotion. Choose the coarse scale to cover the loss of core volume as well."),
 })}
 
 var OrdinaryCubeUpper = ordinaryCubeUpperThm{family.Add(registry.ProofEntry{
 	Name: "OrdinaryCubeUpper",
-	Key:  "prop_155aef4b883bc7d7",
+	Key:  "prop_a047fb15ae00f3ea",
 	Reading: "Every ordinary boundary price in the neighbourhood has a full " +
 		"extension of scaffold cost at most J(β+1). All tests simultaneously " +
 		"satisfy Np(Wₓ) ≤ H(W)+eₓ with nonnegative errors totalling at most NJ.",
@@ -367,7 +368,7 @@ var OrdinaryCubeUpper = ordinaryCubeUpperThm{family.Add(registry.ProofEntry{
 			"∀L:set(site_tensor(complex, num → real)).",
 		Hypotheses: []string{
 			"nf_host(K)",
-			"S ⊆ {x:num → real | vec⟨2⟩(real_of_num(0), x)}",
+			"S ⊆ vec_plane",
 			"S ≠ ∅",
 			"site_tensor_on(field_ring(K), S, T)",
 			"site_nonzero(field_ring(K), T)",
@@ -395,15 +396,15 @@ var OrdinaryCubeUpper = ordinaryCubeUpperThm{family.Add(registry.ProofEntry{
 			"        J = N ^ (k - 1) ∧ " +
 			"        cube_upper(K, B, H, A, e, S, T, L, β, C, N, J, U, F, f))",
 	},
-		"A83 · §4 · Schanuel/Cube/Amplification. Insert the required midpoints by G30. "+
-			"Translate the coarse anchor map by at most one cell so each value stays among "+
-			"that cell’s corners. Apply G05 to the whole scaffold along the midpoint tree, "+
-			"then A86 on the full grid. Preserve relabelled or enlarged boundaries."),
+		"Insert the required midpoints by FiniteMidpointExtension. Translate the coarse "+
+			"anchor map by at most one cell so each value stays among that cell’s corners. "+
+			"Apply JointMotion to the whole scaffold along the midpoint tree, then "+
+			"StencilPrices on the full grid. Preserve relabelled or enlarged boundaries."),
 })}
 
 var ModularCubeLower = modularCubeLowerThm{family.Add(registry.ProofEntry{
 	Name: "ModularCubeLower",
-	Key:  "prop_1df162614bce3a88",
+	Key:  "prop_8e64ae9c8999f4ce",
 	Reading: "For the common reference boundary and every refinement, all nearby blocked modular " +
 		"extensions satisfy p(G_N) ≥ J(β+H(T)−1), where G_N multiplies the scaffold and NJ target tiles.",
 	Deps: []registry.EntryLike{
@@ -422,7 +423,7 @@ var ModularCubeLower = modularCubeLowerThm{family.Add(registry.ProofEntry{
 			"∀L:set(site_tensor(complex, num → real)).",
 		Hypotheses: []string{
 			"nf_host(K)",
-			"S ⊆ {x:num → real | vec⟨2⟩(real_of_num(0), x)}",
+			"S ⊆ vec_plane",
 			"S ≠ ∅",
 			"site_tensor_on(field_ring(K), S, T)",
 			"site_nonzero(field_ring(K), T)",
@@ -450,8 +451,8 @@ var ModularCubeLower = modularCubeLowerThm{family.Add(registry.ProofEntry{
 			"        J = N ^ (k - 1) ∧ " +
 			"        cube_lower(K, B, H, A, e, S, T, L, β, C, N, J, U, F, f))",
 	},
-		"A22 · §4 · Schanuel/Cube/Amplification. An expensive scaffold gives the bound immediately. "+
-			"Otherwise A85 anchors the hidden points. Insert finitely many midpoints by A41. Apply A86 on "+
+		"An expensive scaffold gives the bound immediately. Otherwise CubeScaffold anchors the "+
+			"hidden points. Insert finitely many midpoints by ModularMidpoints. Apply StencilPrices on "+
 			"the core. Each translation is injective, and joint midpoint convexity bounds the smoothed "+
 			"core sum by the original full sum. Account for the core fraction and the baseline error."),
 })}

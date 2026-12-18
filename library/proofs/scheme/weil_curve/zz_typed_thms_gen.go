@@ -8,6 +8,7 @@ package weil_curve
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -47,7 +48,7 @@ func (th curveReciprocalRootsDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th curveReciprocalRootsDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], a Typed[Fun[Nat, Complex]]) Fact {
+func (th curveReciprocalRootsDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], a ext.Typed[ext.Fun[Nat, Complex]]) Fact {
 	return th.Inst[Type0]().At(R, k, A_0, A_1, A_01, a)
 }
 
@@ -63,7 +64,7 @@ func (th curveReciprocalRootsExistThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th curveReciprocalRootsExistThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]]) Fact {
+func (th curveReciprocalRootsExistThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]]) Fact {
 	return th.Inst[Type0]().At(X)
 }
 
@@ -87,7 +88,7 @@ func (th curveReciprocalRootsProductThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th curveReciprocalRootsProductThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], a Typed[Fun[Nat, Complex]]) Fact {
+func (th curveReciprocalRootsProductThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]], a ext.Typed[ext.Fun[Nat, Complex]]) Fact {
 	return th.Inst[Type0]().At(X, a)
 }
 
@@ -99,7 +100,7 @@ func (th curveReciprocalRootsProductThm) Read(instance any) curveReciprocalRoots
 	return curveReciprocalRootsProductReading{fact: Read(th.entry, instance)}
 }
 
-func (th curveReciprocalRootsProductReading) At(a Typed[Fun[Nat, Complex]]) Fact {
+func (th curveReciprocalRootsProductReading) At(a ext.Typed[ext.Fun[Nat, Complex]]) Fact {
 	return th.fact.At(a)
 }
 
@@ -115,7 +116,7 @@ func (th curveReciprocalRootsUpperModulusThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th curveReciprocalRootsUpperModulusThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], a Typed[Fun[Nat, Complex]], i Typed[Nat]) Fact {
+func (th curveReciprocalRootsUpperModulusThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]], a ext.Typed[ext.Fun[Nat, Complex]], i ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(X, a, i)
 }
 
@@ -127,7 +128,7 @@ func (th curveReciprocalRootsUpperModulusThm) Read(instance any) curveReciprocal
 	return curveReciprocalRootsUpperModulusReading{fact: Read(th.entry, instance)}
 }
 
-func (th curveReciprocalRootsUpperModulusReading) At(a Typed[Fun[Nat, Complex]], i Typed[Nat]) Fact {
+func (th curveReciprocalRootsUpperModulusReading) At(a ext.Typed[ext.Fun[Nat, Complex]], i ext.Typed[Nat]) Fact {
 	return th.fact.At(a, i)
 }
 
@@ -143,7 +144,7 @@ func (th fullWeilConjecturesCurvesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fullWeilConjecturesCurvesThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]]) Fact {
+func (th fullWeilConjecturesCurvesThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]]) Fact {
 	return th.Inst[Type0]().At(X)
 }
 
@@ -167,7 +168,7 @@ func (th fullWeilProjectiveEquationCurvesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fullWeilProjectiveEquationCurvesThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k Typed[Set[Type0]], n Typed[Nat], E Typed[Set[Fun[Fun[Nat, Nat], Type0]]]) Fact {
+func (th fullWeilProjectiveEquationCurvesThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], n ext.Typed[Nat], E ext.Typed[ext.Set[ext.Fun[ext.Fun[Nat, Nat], Type0]]]) Fact {
 	return th.Inst[Type0]().At(M, k, n, E)
 }
 
@@ -182,7 +183,7 @@ func (th fullWeilProjectiveEquationCurvesThm) Read[S interface {
 	return fullWeilProjectiveEquationCurvesReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fullWeilProjectiveEquationCurvesReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], n Typed[Nat], E Typed[Set[Fun[Fun[Nat, Nat], Type0]]]) Fact {
+func (th fullWeilProjectiveEquationCurvesReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], n ext.Typed[Nat], E ext.Typed[ext.Set[ext.Fun[ext.Fun[Nat, Nat], Type0]]]) Fact {
 	return th.fact.At(k, n, E)
 }
 
@@ -198,7 +199,7 @@ func (th hasseWeilAllExtensionsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th hasseWeilAllExtensionsThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], m Typed[Nat]) Fact {
+func (th hasseWeilAllExtensionsThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]], m ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(X, m)
 }
 
@@ -210,7 +211,7 @@ func (th hasseWeilAllExtensionsThm) Read(instance any) hasseWeilAllExtensionsRea
 	return hasseWeilAllExtensionsReading{fact: Read(th.entry, instance)}
 }
 
-func (th hasseWeilAllExtensionsReading) At(m Typed[Nat]) Fact {
+func (th hasseWeilAllExtensionsReading) At(m ext.Typed[Nat]) Fact {
 	return th.fact.At(m)
 }
 
@@ -226,7 +227,7 @@ func (th pointCountPowerSumThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pointCountPowerSumThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], a Typed[Fun[Nat, Complex]], m Typed[Nat]) Fact {
+func (th pointCountPowerSumThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]], a ext.Typed[ext.Fun[Nat, Complex]], m ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(X, a, m)
 }
 
@@ -238,7 +239,7 @@ func (th pointCountPowerSumThm) Read(instance any) pointCountPowerSumReading {
 	return pointCountPowerSumReading{fact: Read(th.entry, instance)}
 }
 
-func (th pointCountPowerSumReading) At(a Typed[Fun[Nat, Complex]], m Typed[Nat]) Fact {
+func (th pointCountPowerSumReading) At(a ext.Typed[ext.Fun[Nat, Complex]], m ext.Typed[Nat]) Fact {
 	return th.fact.At(a, m)
 }
 
@@ -254,7 +255,7 @@ func (th powerSumIsPointDefectThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th powerSumIsPointDefectThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], a Typed[Fun[Nat, Complex]], m Typed[Nat]) Fact {
+func (th powerSumIsPointDefectThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]], a ext.Typed[ext.Fun[Nat, Complex]], m ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(X, a, m)
 }
 
@@ -266,7 +267,7 @@ func (th powerSumIsPointDefectThm) Read(instance any) powerSumIsPointDefectReadi
 	return powerSumIsPointDefectReading{fact: Read(th.entry, instance)}
 }
 
-func (th powerSumIsPointDefectReading) At(a Typed[Fun[Nat, Complex]], m Typed[Nat]) Fact {
+func (th powerSumIsPointDefectReading) At(a ext.Typed[ext.Fun[Nat, Complex]], m ext.Typed[Nat]) Fact {
 	return th.fact.At(a, m)
 }
 
@@ -282,7 +283,7 @@ func (th riemannHypothesisGeneralCurvesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th riemannHypothesisGeneralCurvesThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], a Typed[Fun[Nat, Complex]]) Fact {
+func (th riemannHypothesisGeneralCurvesThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]], a ext.Typed[ext.Fun[Nat, Complex]]) Fact {
 	return th.Inst[Type0]().At(X, a)
 }
 
@@ -294,7 +295,7 @@ func (th riemannHypothesisGeneralCurvesThm) Read(instance any) riemannHypothesis
 	return riemannHypothesisGeneralCurvesReading{fact: Read(th.entry, instance)}
 }
 
-func (th riemannHypothesisGeneralCurvesReading) At(a Typed[Fun[Nat, Complex]]) Fact {
+func (th riemannHypothesisGeneralCurvesReading) At(a ext.Typed[ext.Fun[Nat, Complex]]) Fact {
 	return th.fact.At(a)
 }
 
@@ -310,7 +311,7 @@ func (th rootOfConstantsPositiveThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th rootOfConstantsPositiveThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
+func (th rootOfConstantsPositiveThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(F, k, A_0, A_1, A_01, t)
 }
 
@@ -334,7 +335,7 @@ func (th weilConjecturesDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th weilConjecturesDefThm) At(q, g Typed[Nat], N Typed[Fun[Nat, Nat]], P Typed[Fun[Nat, Int]]) Fact {
+func (th weilConjecturesDefThm) At(q, g ext.Typed[Nat], N ext.Typed[ext.Fun[Nat, Nat]], P ext.Typed[ext.Fun[Nat, Int]]) Fact {
 	return At(th.entry, q, g, N, P)
 }
 
@@ -346,7 +347,7 @@ func (th weilConjecturesOfAgreeingCountsThm) DepName() string { return th.entry.
 
 func (th weilConjecturesOfAgreeingCountsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th weilConjecturesOfAgreeingCountsThm) At(q, g Typed[Nat], N, N_1 Typed[Fun[Nat, Nat]], P Typed[Fun[Nat, Int]]) Fact {
+func (th weilConjecturesOfAgreeingCountsThm) At(q, g ext.Typed[Nat], N, N_1 ext.Typed[ext.Fun[Nat, Nat]], P ext.Typed[ext.Fun[Nat, Int]]) Fact {
 	return At(th.entry, q, g, N, N_1, P)
 }
 
@@ -358,7 +359,7 @@ func (th weilConjecturesOfAgreeingCountsThm) Read(instance any) weilConjecturesO
 	return weilConjecturesOfAgreeingCountsReading{fact: Read(th.entry, instance)}
 }
 
-func (th weilConjecturesOfAgreeingCountsReading) At(N_1 Typed[Fun[Nat, Nat]]) Fact {
+func (th weilConjecturesOfAgreeingCountsReading) At(N_1 ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return th.fact.At(N_1)
 }
 
@@ -374,7 +375,7 @@ func (th weilConjecturesOverFiniteFieldsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th weilConjecturesOverFiniteFieldsThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k Typed[Set[Type0]], n Typed[Nat], E Typed[Set[Fun[Fun[Nat, Nat], Type0]]]) Fact {
+func (th weilConjecturesOverFiniteFieldsThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], n ext.Typed[Nat], E ext.Typed[ext.Set[ext.Fun[ext.Fun[Nat, Nat], Type0]]]) Fact {
 	return th.Inst[Type0]().At(M, k, n, E)
 }
 
@@ -389,6 +390,6 @@ func (th weilConjecturesOverFiniteFieldsThm) Read[S interface {
 	return weilConjecturesOverFiniteFieldsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th weilConjecturesOverFiniteFieldsReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], n Typed[Nat], E Typed[Set[Fun[Fun[Nat, Nat], Type0]]]) Fact {
+func (th weilConjecturesOverFiniteFieldsReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], n ext.Typed[Nat], E ext.Typed[ext.Set[ext.Fun[ext.Fun[Nat, Nat], Type0]]]) Fact {
 	return th.fact.At(k, n, E)
 }

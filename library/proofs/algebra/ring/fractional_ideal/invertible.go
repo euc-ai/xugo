@@ -303,6 +303,26 @@ var InvertibleFractionalNonzero = invertibleFractionalNonzeroThm{family.Add(regi
 		}),
 })}
 
+// InvertibleFractionalInField — an invertible fractional ideal lies in the
+// field: it is a submodule of the field over the subring.
+var InvertibleFractionalInField = invertibleFractionalInFieldThm{family.Add(registry.ProofEntry{
+	Name: "InvertibleFractionalInField",
+	Key:  "prop_f40dc431c9e41711",
+	Build: family.Theorem(Statement{
+		Binders:    "∀L:field_ops(A). ∀S M:set(A).",
+		Hypotheses: []string{"«wfInvertible»(M)"},
+		Conclusion: "M ⊆ L.carrier",
+	}, func(a *Argument, L *Expr[FieldOps[A]], S, M *Expr[Set[A]], invertible Fact) {
+		fractional := a.Conjuncts(
+			a.Unfolded(invertible, InvertibleFractionalDef),
+			"M is a fractional ideal",
+			"whose product with (S : M) is S")[0]
+		a.Show(
+			"a submodule of the field lies in its carrier",
+			By(fractional, submodule.SubmoduleSubset, module_record.RegularModuleDef, field.FieldRingDef))
+	}),
+})}
+
 // InvertibleIdealPowers — the natural powers of an invertible ideal N inside
 // S are invertible ideals inside S. By induction on n: the zeroth power is S,
 // invertible and its own inverse; the next is N · Nⁿ, a product of invertible

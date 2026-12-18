@@ -43,6 +43,11 @@ import (
 //     rule); a bound variable is nobody's target, and its name is the
 //     binder's.
 //
+// The pass folds: `f(p) + f(q) = f(p + q)` rewrites the sum to the
+// application. A goal that spells the sum multiplied out holds no such
+// sum, and is decided with the application read at the sum instead, by the
+// application-sided rule of a decision (variable_subst.go).
+//
 // The pass runs to its own fixpoint BEFORE the composed leaves, not as one
 // more leaf among them: every fire strictly shrinks the term, so the pass
 // terminates on its own, while interleaved with the variable rule — which

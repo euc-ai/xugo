@@ -1,11 +1,9 @@
 # holomorphic_integral — holomorphic dependence under an integral
 
-Use a segment inside a smaller disk to bound difference quotients. Along any nonzero sequence tending to zero their limit is measurable. Apply complex dominated convergence. Check the extra logarithmic factor separately for Mellin kernels. Counting measure gives the series case.
-
-Follow the [proof route for P29](../../../erh_card_graph.md#p29) for prerequisites and sources.
+One theorem, `HolomorphicIntegral`: an integral over a measure space of a family holomorphic in a complex parameter is holomorphic in the parameter, and its derivative is the integral of the pointwise derivative. The family is asked to be measurable, holomorphic off one null set, and dominated together with its derivative by an integrable function on a closed disk around each point. The lemmas the proof rests on (integrability from an almost-everywhere bound, the segment bound on a difference quotient, the integral of a difference quotient, differentiation under the integral at one point) are sections of the member, in `differentiation.go`.
 
 ## Members
 
 | Member | Statement |
 |---|---|
-| `HolomorphicIntegral` | [P29](../../../erh_card_graph.md#p29) A measurable family holomorphic off a common null set integrates to a holomorphic function if both integrand and derivative have a common integrable bound on each small closed disk. Differentiation passes through the integral. — card |
+| `HolomorphicIntegral` | A measurable family holomorphic off a common null set integrates to a holomorphic function if both integrand and derivative have a common integrable bound on each small closed disk. Differentiation passes through the integral. |

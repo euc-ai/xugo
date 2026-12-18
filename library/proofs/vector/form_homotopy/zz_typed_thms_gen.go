@@ -8,6 +8,8 @@ package form_homotopy
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
+	"github.com/euc-ai/xugo/ext/dimtypes"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -21,7 +23,7 @@ func (th exteriorDerivativeTimeFrameThm) DepName() string { return th.entry.Name
 
 func (th exteriorDerivativeTimeFrameThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th exteriorDerivativeTimeFrameThm) At(n, k Typed[Nat], W Typed[Set[Fun[Nat, Real]]], ω Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]], z Typed[Fun[Nat, Real]], P Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th exteriorDerivativeTimeFrameThm) At(n, k ext.Typed[Nat], W ext.Typed[ext.Set[ext.Fun[Nat, Real]]], ω ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]], z ext.Typed[ext.Fun[Nat, Real]], P ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return At(th.entry, n, k, W, ω, z, P)
 }
 
@@ -33,7 +35,7 @@ func (th exteriorDerivativeTimeFrameThm) Read(instance any) exteriorDerivativeTi
 	return exteriorDerivativeTimeFrameReading{fact: Read(th.entry, instance)}
 }
 
-func (th exteriorDerivativeTimeFrameReading) At(n, k Typed[Nat], ω Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]], P Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th exteriorDerivativeTimeFrameReading) At(n, k ext.Typed[Nat], ω ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]], P ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return th.fact.At(n, k, ω, P)
 }
 
@@ -49,7 +51,7 @@ func (th homotopyDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th homotopyDefThm) At[DimN DimPhantom](k Typed[Nat], U Typed[Set[Fun[Nat, Real]]], ω Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]], x *Vec[Real, DimN], P Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th homotopyDefThm) At[DimN DimPhantom](k ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], ω ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]], x *dimtypes.Vec[Real, DimN], P ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return At(th.entry, proof.SameDimension(x.Dim()), k, U, ω, x, P)
 }
 
@@ -61,7 +63,7 @@ func (th homotopyFormThm) DepName() string { return th.entry.Name }
 
 func (th homotopyFormThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th homotopyFormThm) At(n, k Typed[Nat], U, W Typed[Set[Fun[Nat, Real]]], ω Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) Fact {
+func (th homotopyFormThm) At(n, k ext.Typed[Nat], U, W ext.Typed[ext.Set[ext.Fun[Nat, Real]]], ω ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]) Fact {
 	return At(th.entry, n, k, U, W, ω)
 }
 
@@ -73,7 +75,7 @@ func (th homotopyLinearThm) DepName() string { return th.entry.Name }
 
 func (th homotopyLinearThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th homotopyLinearThm) At(n, k Typed[Nat], U, W Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th homotopyLinearThm) At(n, k ext.Typed[Nat], U, W ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, n, k, U, W)
 }
 
@@ -85,7 +87,7 @@ func (th homotopyOperatorThm) DepName() string { return th.entry.Name }
 
 func (th homotopyOperatorThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th homotopyOperatorThm) At(n, k Typed[Nat], U, W Typed[Set[Fun[Nat, Real]]], ω Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) Fact {
+func (th homotopyOperatorThm) At(n, k ext.Typed[Nat], U, W ext.Typed[ext.Set[ext.Fun[Nat, Real]]], ω ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]) Fact {
 	return At(th.entry, n, k, U, W, ω)
 }
 
@@ -97,7 +99,7 @@ func (th homotopyOperatorZeroDegreeThm) DepName() string { return th.entry.Name 
 
 func (th homotopyOperatorZeroDegreeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th homotopyOperatorZeroDegreeThm) At(n Typed[Nat], U, W Typed[Set[Fun[Nat, Real]]], ω Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) Fact {
+func (th homotopyOperatorZeroDegreeThm) At(n ext.Typed[Nat], U, W ext.Typed[ext.Set[ext.Fun[Nat, Real]]], ω ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]) Fact {
 	return At(th.entry, n, U, W, ω)
 }
 
@@ -109,7 +111,7 @@ func (th homotopyPartialDerivativeThm) DepName() string { return th.entry.Name }
 
 func (th homotopyPartialDerivativeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th homotopyPartialDerivativeThm) At(n, k Typed[Nat], U, W Typed[Set[Fun[Nat, Real]]], ω Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]], Q Typed[Fun2[Nat, Nat, Real]], r Typed[Nat], x Typed[Fun[Nat, Real]]) Fact {
+func (th homotopyPartialDerivativeThm) At(n, k ext.Typed[Nat], U, W ext.Typed[ext.Set[ext.Fun[Nat, Real]]], ω ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]], Q ext.Typed[ext.Fun2[Nat, Nat, Real]], r ext.Typed[Nat], x ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, n, k, U, W, ω, Q, r, x)
 }
 
@@ -121,7 +123,7 @@ func (th homotopyPartialDerivativeThm) Read(instance any) homotopyPartialDerivat
 	return homotopyPartialDerivativeReading{fact: Read(th.entry, instance)}
 }
 
-func (th homotopyPartialDerivativeReading) At(k Typed[Nat], U, W Typed[Set[Fun[Nat, Real]]], ω Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]], Q Typed[Fun2[Nat, Nat, Real]], x Typed[Fun[Nat, Real]]) Fact {
+func (th homotopyPartialDerivativeReading) At(k ext.Typed[Nat], U, W ext.Typed[ext.Set[ext.Fun[Nat, Real]]], ω ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]], Q ext.Typed[ext.Fun2[Nat, Nat, Real]], x ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return th.fact.At(k, U, W, ω, Q, x)
 }
 
@@ -133,7 +135,7 @@ func (th poincareLemmaThm) DepName() string { return th.entry.Name }
 
 func (th poincareLemmaThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th poincareLemmaThm) At(n Typed[Nat], O Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th poincareLemmaThm) At(n ext.Typed[Nat], O ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, n, O)
 }
 
@@ -153,7 +155,7 @@ func (th pullbackAppendThm) DepName() string { return th.entry.Name }
 
 func (th pullbackAppendThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th pullbackAppendThm) At[DimN DimPhantom](k Typed[Nat], U Typed[Set[Fun[Nat, Real]]], c Typed[Real], ω Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]], x *Vec[Real, DimN], P Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th pullbackAppendThm) At[DimN DimPhantom](k ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], c ext.Typed[Real], ω ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]], x *dimtypes.Vec[Real, DimN], P ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return At(th.entry, proof.SameDimension(x.Dim()), k, U, c, ω, x, P)
 }
 
@@ -165,6 +167,6 @@ func (th pullbackAppendThm) Read(instance any) pullbackAppendReading {
 	return pullbackAppendReading{fact: Read(th.entry, instance)}
 }
 
-func (th pullbackAppendReading) At(n, k Typed[Nat], c Typed[Real], ω Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]], P Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th pullbackAppendReading) At(n, k ext.Typed[Nat], c ext.Typed[Real], ω ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]], P ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return th.fact.At(n, k, c, ω, P)
 }

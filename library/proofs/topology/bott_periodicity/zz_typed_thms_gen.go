@@ -8,6 +8,7 @@ package bott_periodicity
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
@@ -54,7 +55,7 @@ func (th bottHomomorphismThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th bottHomomorphismThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th bottHomomorphismThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -81,7 +82,7 @@ func (th bottInjectiveThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th bottInjectiveThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th bottInjectiveThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -112,7 +113,7 @@ func (th bottMapDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th bottMapDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], a Typed[Set[VirtualBundle[Type0]]]) Fact {
+func (th bottMapDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], a ext.Typed[ext.Set[VirtualBundle[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T, a)
 }
 
@@ -128,7 +129,7 @@ func (th bottPeriodicityThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th bottPeriodicityThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th bottPeriodicityThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -155,7 +156,7 @@ func (th bottSurjectiveThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th bottSurjectiveThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th bottSurjectiveThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -190,7 +191,7 @@ func (th clutchingIndexOnPolynomializationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th clutchingIndexOnPolynomializationThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], r, N, d Typed[Nat], g Typed[Fun[Type0, Fun3[Complex, Nat, Nat, Complex]]], c Typed[Real], a Typed[Fun[Type0, Fun3[Nat, Nat, Nat, Complex]]]) Fact {
+func (th clutchingIndexOnPolynomializationThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], r, N, d ext.Typed[Nat], g ext.Typed[ext.Fun[Type0, ext.Fun3[Complex, Nat, Nat, Complex]]], c ext.Typed[Real], a ext.Typed[ext.Fun[Type0, ext.Fun3[Nat, Nat, Nat, Complex]]]) Fact {
 	return th.Inst[Type0]().At(T, r, N, d, g, c, a)
 }
 
@@ -205,7 +206,7 @@ func (th clutchingIndexOnPolynomializationThm) Read[S interface {
 	return clutchingIndexOnPolynomializationReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th clutchingIndexOnPolynomializationReading[Car0]) At[Type0 TypePhantom](r, N, d Typed[Nat], g Typed[Fun[Type0, Fun3[Complex, Nat, Nat, Complex]]], c Typed[Real], a Typed[Fun[Type0, Fun3[Nat, Nat, Nat, Complex]]]) Fact {
+func (th clutchingIndexOnPolynomializationReading[Car0]) At[Type0 TypePhantom](r, N, d ext.Typed[Nat], g ext.Typed[ext.Fun[Type0, ext.Fun3[Complex, Nat, Nat, Complex]]], c ext.Typed[Real], a ext.Typed[ext.Fun[Type0, ext.Fun3[Nat, Nat, Nat, Complex]]]) Fact {
 	return th.fact.At(r, N, d, g, c, a)
 }
 
@@ -221,7 +222,7 @@ func (th clutchingRepresentationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th clutchingRepresentationThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], a Typed[Set[RelativeTriple[Prod[Type0, Complex]]]]) Fact {
+func (th clutchingRepresentationThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], a ext.Typed[ext.Set[RelativeTriple[ext.Prod[Type0, Complex]]]]) Fact {
 	return th.Inst[Type0]().At(T, a)
 }
 
@@ -236,7 +237,7 @@ func (th clutchingRepresentationThm) Read[S interface {
 	return clutchingRepresentationReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th clutchingRepresentationReading[Car0]) At[Type0 TypePhantom](a Typed[Set[RelativeTriple[Prod[Type0, Complex]]]]) Fact {
+func (th clutchingRepresentationReading[Car0]) At[Type0 TypePhantom](a ext.Typed[ext.Set[RelativeTriple[ext.Prod[Type0, Complex]]]]) Fact {
 	return th.fact.At(a)
 }
 
@@ -252,7 +253,7 @@ func (th clutchingTripleThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th clutchingTripleThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], r Typed[Nat], g Typed[Fun[Type0, Fun3[Complex, Nat, Nat, Complex]]]) Fact {
+func (th clutchingTripleThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], r ext.Typed[Nat], g ext.Typed[ext.Fun[Type0, ext.Fun3[Complex, Nat, Nat, Complex]]]) Fact {
 	return th.Inst[Type0]().At(T, r, g)
 }
 
@@ -267,7 +268,7 @@ func (th clutchingTripleThm) Read[S interface {
 	return clutchingTripleReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th clutchingTripleReading[Car0]) At[Type0 TypePhantom](r Typed[Nat], g Typed[Fun[Type0, Fun3[Complex, Nat, Nat, Complex]]]) Fact {
+func (th clutchingTripleReading[Car0]) At[Type0 TypePhantom](r ext.Typed[Nat], g ext.Typed[ext.Fun[Type0, ext.Fun3[Complex, Nat, Nat, Complex]]]) Fact {
 	return th.fact.At(r, g)
 }
 
@@ -283,7 +284,7 @@ func (th compactInverseThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th compactInverseThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], a Typed[Set[VirtualBundle[Type0]]], b Typed[Set[RelativeTriple[Type0]]]) Fact {
+func (th compactInverseThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], a ext.Typed[ext.Set[VirtualBundle[Type0]]], b ext.Typed[ext.Set[RelativeTriple[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T, a, b)
 }
 
@@ -298,7 +299,7 @@ func (th compactInverseThm) Read[S interface {
 	return compactInverseReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th compactInverseReading[Car0]) At[Type0 TypePhantom](a Typed[Set[VirtualBundle[Type0]]], b Typed[Set[RelativeTriple[Type0]]]) Fact {
+func (th compactInverseReading[Car0]) At[Type0 TypePhantom](a ext.Typed[ext.Set[VirtualBundle[Type0]]], b ext.Typed[ext.Set[RelativeTriple[Type0]]]) Fact {
 	return th.fact.At(a, b)
 }
 
@@ -314,7 +315,7 @@ func (th compactSupportBottThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th compactSupportBottThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th compactSupportBottThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -341,7 +342,7 @@ func (th companionInsideBundleThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th companionInsideBundleThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], r, d Typed[Nat], a Typed[Fun[Type0, Fun3[Nat, Nat, Nat, Complex]]]) Fact {
+func (th companionInsideBundleThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], r, d ext.Typed[Nat], a ext.Typed[ext.Fun[Type0, ext.Fun3[Nat, Nat, Nat, Complex]]]) Fact {
 	return th.Inst[Type0]().At(T, r, d, a)
 }
 
@@ -356,7 +357,7 @@ func (th companionInsideBundleThm) Read[S interface {
 	return companionInsideBundleReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th companionInsideBundleReading[Car0]) At[Type0 TypePhantom](r, d Typed[Nat], a Typed[Fun[Type0, Fun3[Nat, Nat, Nat, Complex]]]) Fact {
+func (th companionInsideBundleReading[Car0]) At[Type0 TypePhantom](r, d ext.Typed[Nat], a ext.Typed[ext.Fun[Type0, ext.Fun3[Nat, Nat, Nat, Complex]]]) Fact {
 	return th.fact.At(r, d, a)
 }
 
@@ -372,7 +373,7 @@ func (th companionLinearLoopThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th companionLinearLoopThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], r, d Typed[Nat], a Typed[Fun[Type0, Fun3[Nat, Nat, Nat, Complex]]]) Fact {
+func (th companionLinearLoopThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], r, d ext.Typed[Nat], a ext.Typed[ext.Fun[Type0, ext.Fun3[Nat, Nat, Nat, Complex]]]) Fact {
 	return th.Inst[Type0]().At(T, r, d, a)
 }
 
@@ -387,7 +388,7 @@ func (th companionLinearLoopThm) Read[S interface {
 	return companionLinearLoopReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th companionLinearLoopReading[Car0]) At[Type0 TypePhantom](r, d Typed[Nat], a Typed[Fun[Type0, Fun3[Nat, Nat, Nat, Complex]]]) Fact {
+func (th companionLinearLoopReading[Car0]) At[Type0 TypePhantom](r, d ext.Typed[Nat], a ext.Typed[ext.Fun[Type0, ext.Fun3[Nat, Nat, Nat, Complex]]]) Fact {
 	return th.fact.At(r, d, a)
 }
 
@@ -403,7 +404,7 @@ func (th insideProjectionBundleThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th insideProjectionBundleThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], r Typed[Nat], C Typed[Fun3[Type0, Nat, Nat, Complex]]) Fact {
+func (th insideProjectionBundleThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], r ext.Typed[Nat], C ext.Typed[ext.Fun3[Type0, Nat, Nat, Complex]]) Fact {
 	return th.Inst[Type0]().At(T, r, C)
 }
 
@@ -418,7 +419,7 @@ func (th insideProjectionBundleThm) Read[S interface {
 	return insideProjectionBundleReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th insideProjectionBundleReading[Car0]) At[Type0 TypePhantom](r Typed[Nat], C Typed[Fun3[Type0, Nat, Nat, Complex]]) Fact {
+func (th insideProjectionBundleReading[Car0]) At[Type0 TypePhantom](r ext.Typed[Nat], C ext.Typed[ext.Fun3[Type0, Nat, Nat, Complex]]) Fact {
 	return th.fact.At(r, C)
 }
 
@@ -434,7 +435,7 @@ func (th inverseBottNormalizationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th inverseBottNormalizationThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], a Typed[Set[VirtualBundle[Type0]]]) Fact {
+func (th inverseBottNormalizationThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], a ext.Typed[ext.Set[VirtualBundle[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T, a)
 }
 
@@ -449,7 +450,7 @@ func (th inverseBottNormalizationThm) Read[S interface {
 	return inverseBottNormalizationReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th inverseBottNormalizationReading[Car0]) At[Type0 TypePhantom](a Typed[Set[VirtualBundle[Type0]]]) Fact {
+func (th inverseBottNormalizationReading[Car0]) At[Type0 TypePhantom](a ext.Typed[ext.Set[VirtualBundle[Type0]]]) Fact {
 	return th.fact.At(a)
 }
 
@@ -465,7 +466,7 @@ func (th laurentApproximationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th laurentApproximationThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], r Typed[Nat], g Typed[Fun[Type0, Fun3[Complex, Nat, Nat, Complex]]]) Fact {
+func (th laurentApproximationThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], r ext.Typed[Nat], g ext.Typed[ext.Fun[Type0, ext.Fun3[Complex, Nat, Nat, Complex]]]) Fact {
 	return th.Inst[Type0]().At(T, r, g)
 }
 
@@ -480,7 +481,7 @@ func (th laurentApproximationThm) Read[S interface {
 	return laurentApproximationReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th laurentApproximationReading[Car0]) At[Type0 TypePhantom](r Typed[Nat], g Typed[Fun[Type0, Fun3[Complex, Nat, Nat, Complex]]]) Fact {
+func (th laurentApproximationReading[Car0]) At[Type0 TypePhantom](r ext.Typed[Nat], g ext.Typed[ext.Fun[Type0, ext.Fun3[Complex, Nat, Nat, Complex]]]) Fact {
 	return th.fact.At(r, g)
 }
 
@@ -496,7 +497,7 @@ func (th laurentClutchingFormulaThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th laurentClutchingFormulaThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], r Typed[Nat], g Typed[Fun[Type0, Fun3[Complex, Nat, Nat, Complex]]]) Fact {
+func (th laurentClutchingFormulaThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], r ext.Typed[Nat], g ext.Typed[ext.Fun[Type0, ext.Fun3[Complex, Nat, Nat, Complex]]]) Fact {
 	return th.Inst[Type0]().At(T, r, g)
 }
 
@@ -511,7 +512,7 @@ func (th laurentClutchingFormulaThm) Read[S interface {
 	return laurentClutchingFormulaReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th laurentClutchingFormulaReading[Car0]) At[Type0 TypePhantom](r Typed[Nat], g Typed[Fun[Type0, Fun3[Complex, Nat, Nat, Complex]]]) Fact {
+func (th laurentClutchingFormulaReading[Car0]) At[Type0 TypePhantom](r ext.Typed[Nat], g ext.Typed[ext.Fun[Type0, ext.Fun3[Complex, Nat, Nat, Complex]]]) Fact {
 	return th.fact.At(r, g)
 }
 
@@ -527,7 +528,7 @@ func (th polynomializationExistsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th polynomializationExistsThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], r Typed[Nat], g Typed[Fun[Type0, Fun3[Complex, Nat, Nat, Complex]]]) Fact {
+func (th polynomializationExistsThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], r ext.Typed[Nat], g ext.Typed[ext.Fun[Type0, ext.Fun3[Complex, Nat, Nat, Complex]]]) Fact {
 	return th.Inst[Type0]().At(T, r, g)
 }
 
@@ -542,7 +543,7 @@ func (th polynomializationExistsThm) Read[S interface {
 	return polynomializationExistsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th polynomializationExistsReading[Car0]) At[Type0 TypePhantom](r Typed[Nat], g Typed[Fun[Type0, Fun3[Complex, Nat, Nat, Complex]]]) Fact {
+func (th polynomializationExistsReading[Car0]) At[Type0 TypePhantom](r ext.Typed[Nat], g ext.Typed[ext.Fun[Type0, ext.Fun3[Complex, Nat, Nat, Complex]]]) Fact {
 	return th.fact.At(r, g)
 }
 
@@ -558,7 +559,7 @@ func (th polynomializationIndependentThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th polynomializationIndependentThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], r, N, d, M, e Typed[Nat], g Typed[Fun[Type0, Fun3[Complex, Nat, Nat, Complex]]], c, b Typed[Real], a, q Typed[Fun[Type0, Fun3[Nat, Nat, Nat, Complex]]]) Fact {
+func (th polynomializationIndependentThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], r, N, d, M, e ext.Typed[Nat], g ext.Typed[ext.Fun[Type0, ext.Fun3[Complex, Nat, Nat, Complex]]], c, b ext.Typed[Real], a, q ext.Typed[ext.Fun[Type0, ext.Fun3[Nat, Nat, Nat, Complex]]]) Fact {
 	return th.Inst[Type0]().At(T, r, N, d, M, e, g, c, b, a, q)
 }
 
@@ -573,7 +574,7 @@ func (th polynomializationIndependentThm) Read[S interface {
 	return polynomializationIndependentReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th polynomializationIndependentReading[Car0]) At[Type0 TypePhantom](r, N, d, M, e Typed[Nat], g Typed[Fun[Type0, Fun3[Complex, Nat, Nat, Complex]]], c, b Typed[Real], a, q Typed[Fun[Type0, Fun3[Nat, Nat, Nat, Complex]]]) Fact {
+func (th polynomializationIndependentReading[Car0]) At[Type0 TypePhantom](r, N, d, M, e ext.Typed[Nat], g ext.Typed[ext.Fun[Type0, ext.Fun3[Complex, Nat, Nat, Complex]]], c, b ext.Typed[Real], a, q ext.Typed[ext.Fun[Type0, ext.Fun3[Nat, Nat, Nat, Complex]]]) Fact {
 	return th.fact.At(r, N, d, M, e, g, c, b, a, q)
 }
 
@@ -589,7 +590,7 @@ func (th relativeClutchingIndexThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th relativeClutchingIndexThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], r, s Typed[Nat], g, h Typed[Fun[Type0, Fun3[Complex, Nat, Nat, Complex]]]) Fact {
+func (th relativeClutchingIndexThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], r, s ext.Typed[Nat], g, h ext.Typed[ext.Fun[Type0, ext.Fun3[Complex, Nat, Nat, Complex]]]) Fact {
 	return th.Inst[Type0]().At(T, r, s, g, h)
 }
 
@@ -604,7 +605,7 @@ func (th relativeClutchingIndexThm) Read[S interface {
 	return relativeClutchingIndexReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th relativeClutchingIndexReading[Car0]) At[Type0 TypePhantom](r, s Typed[Nat], g, h Typed[Fun[Type0, Fun3[Complex, Nat, Nat, Complex]]]) Fact {
+func (th relativeClutchingIndexReading[Car0]) At[Type0 TypePhantom](r, s ext.Typed[Nat], g, h ext.Typed[ext.Fun[Type0, ext.Fun3[Complex, Nat, Nat, Complex]]]) Fact {
 	return th.fact.At(r, s, g, h)
 }
 
@@ -648,7 +649,7 @@ func (th clutchingDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th clutchingDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], r Typed[Nat], g Typed[Fun[Type0, Fun3[Complex, Nat, Nat, Complex]]]) Fact {
+func (th clutchingDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], r ext.Typed[Nat], g ext.Typed[ext.Fun[Type0, ext.Fun3[Complex, Nat, Nat, Complex]]]) Fact {
 	return th.Inst[Type0]().At(T, r, g)
 }
 
@@ -668,7 +669,7 @@ func (th clutchingIndexDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th clutchingIndexDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], r Typed[Nat], g Typed[Fun[Type0, Fun3[Complex, Nat, Nat, Complex]]]) Fact {
+func (th clutchingIndexDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], r ext.Typed[Nat], g ext.Typed[ext.Fun[Type0, ext.Fun3[Complex, Nat, Nat, Complex]]]) Fact {
 	return th.Inst[Type0]().At(T, r, g)
 }
 
@@ -688,7 +689,7 @@ func (th clutchingInverseDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th clutchingInverseDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], a Typed[Set[RelativeTriple[Prod[Type0, Complex]]]]) Fact {
+func (th clutchingInverseDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], a ext.Typed[ext.Set[RelativeTriple[ext.Prod[Type0, Complex]]]]) Fact {
 	return th.Inst[Type0]().At(T, a)
 }
 
@@ -708,7 +709,7 @@ func (th clutchingTripleDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th clutchingTripleDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], r Typed[Nat], g Typed[Fun[Type0, Fun3[Complex, Nat, Nat, Complex]]]) Fact {
+func (th clutchingTripleDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], r ext.Typed[Nat], g ext.Typed[ext.Fun[Type0, ext.Fun3[Complex, Nat, Nat, Complex]]]) Fact {
 	return th.Inst[Type0]().At(T, r, g)
 }
 
@@ -728,7 +729,7 @@ func (th compactInverseDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th compactInverseDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], C Typed[Set[VirtualBundle[Type0]]]) Fact {
+func (th compactInverseDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], C ext.Typed[ext.Set[VirtualBundle[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T, C)
 }
 
@@ -748,7 +749,7 @@ func (th compactSupportBottDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th compactSupportBottDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], a Typed[Set[RelativeTriple[Type0]]]) Fact {
+func (th compactSupportBottDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], a ext.Typed[ext.Set[RelativeTriple[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T, a)
 }
 
@@ -768,7 +769,7 @@ func (th companionDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th companionDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], r, d Typed[Nat], a Typed[Fun[Type0, Fun3[Nat, Nat, Nat, Complex]]], x Typed[Type0], i, j Typed[Nat]) Fact {
+func (th companionDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], r, d ext.Typed[Nat], a ext.Typed[ext.Fun[Type0, ext.Fun3[Nat, Nat, Nat, Complex]]], x ext.Typed[Type0], i, j ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(T, r, d, a, x, i, j)
 }
 
@@ -788,7 +789,7 @@ func (th insideProjectionDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th insideProjectionDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], r Typed[Nat], C Typed[Fun3[Type0, Nat, Nat, Complex]]) Fact {
+func (th insideProjectionDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], r ext.Typed[Nat], C ext.Typed[ext.Fun3[Type0, Nat, Nat, Complex]]) Fact {
 	return th.Inst[Type0]().At(T, r, C)
 }
 
@@ -808,7 +809,7 @@ func (th laurentDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th laurentDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], r Typed[Nat], p Typed[Fun[Type0, Fun3[Complex, Nat, Nat, Complex]]]) Fact {
+func (th laurentDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], r ext.Typed[Nat], p ext.Typed[ext.Fun[Type0, ext.Fun3[Complex, Nat, Nat, Complex]]]) Fact {
 	return th.Inst[Type0]().At(T, r, p)
 }
 
@@ -828,7 +829,7 @@ func (th linearLoopDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th linearLoopDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], r Typed[Nat], C Typed[Fun3[Type0, Nat, Nat, Complex]], x Typed[Type0], z Typed[Complex], i, j Typed[Nat]) Fact {
+func (th linearLoopDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], r ext.Typed[Nat], C ext.Typed[ext.Fun3[Type0, Nat, Nat, Complex]], x ext.Typed[Type0], z ext.Typed[Complex], i, j ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(T, r, C, x, z, i, j)
 }
 
@@ -848,7 +849,7 @@ func (th polynomialCoefficientsDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th polynomialCoefficientsDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], r, d Typed[Nat], a Typed[Fun[Type0, Fun3[Nat, Nat, Nat, Complex]]]) Fact {
+func (th polynomialCoefficientsDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], r, d ext.Typed[Nat], a ext.Typed[ext.Fun[Type0, ext.Fun3[Nat, Nat, Nat, Complex]]]) Fact {
 	return th.Inst[Type0]().At(T, r, d, a)
 }
 
@@ -868,7 +869,7 @@ func (th polynomialDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th polynomialDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], r, d Typed[Nat], a Typed[Fun[Type0, Fun3[Nat, Nat, Nat, Complex]]], x Typed[Type0], z Typed[Complex], i, j Typed[Nat]) Fact {
+func (th polynomialDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], r, d ext.Typed[Nat], a ext.Typed[ext.Fun[Type0, ext.Fun3[Nat, Nat, Nat, Complex]]], x ext.Typed[Type0], z ext.Typed[Complex], i, j ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(T, r, d, a, x, z, i, j)
 }
 
@@ -888,7 +889,7 @@ func (th polynomialLoopDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th polynomialLoopDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], r, d Typed[Nat], a Typed[Fun[Type0, Fun3[Nat, Nat, Nat, Complex]]], x Typed[Type0], z Typed[Complex], i, j Typed[Nat]) Fact {
+func (th polynomialLoopDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], r, d ext.Typed[Nat], a ext.Typed[ext.Fun[Type0, ext.Fun3[Nat, Nat, Nat, Complex]]], x ext.Typed[Type0], z ext.Typed[Complex], i, j ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(T, r, d, a, x, z, i, j)
 }
 
@@ -908,6 +909,6 @@ func (th polynomializationDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th polynomializationDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], r, N, d Typed[Nat], g Typed[Fun[Type0, Fun3[Complex, Nat, Nat, Complex]]], c Typed[Real], a Typed[Fun[Type0, Fun3[Nat, Nat, Nat, Complex]]]) Fact {
+func (th polynomializationDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], r, N, d ext.Typed[Nat], g ext.Typed[ext.Fun[Type0, ext.Fun3[Complex, Nat, Nat, Complex]]], c ext.Typed[Real], a ext.Typed[ext.Fun[Type0, ext.Fun3[Nat, Nat, Nat, Complex]]]) Fact {
 	return th.Inst[Type0]().At(T, r, N, d, g, c, a)
 }

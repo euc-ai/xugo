@@ -372,6 +372,73 @@ var LogPowerLessEq = logPowerLessEqThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// PowersOutgrowConstant — if 0 < b < a, then aⁿ outgrows c·bⁿ for any positive
+// constant c: the logarithms grow apart linearly in n.
+var PowersOutgrowConstant = powersOutgrowConstantThm{family.Add(registry.ProofEntry{
+	Name: "PowersOutgrowConstant",
+	Key:  "prop_dd2a4ef61fe0f82f",
+	Build: family.Theorem(Statement{
+		Binders: "∀a b c:real.",
+		Hypotheses: []string{
+			"&0 < b",
+			"b < a",
+			"&0 < c",
+		},
+		Conclusion: "∃n:num. c * b ^ n < a ^ n",
+	}, func(arg *Argument, a, b, c *Expr[Real], bPositive, smaller, cPositive Fact) {
+		aPositive := arg.Have(
+			"a is positive",
+			"&0 < a",
+			ByArith(Normalized, bPositive, smaller))
+		logOrder := arg.Have(
+			"the logarithm is increasing",
+			"log(b) < log(a)",
+			By(aPositive, bPositive, smaller, LogLessIff.At(b, a)))
+		gap := arg.Have(
+			"the logarithms differ by a positive gap",
+			"&0 < log(a) - log(b)",
+			ByArith(Normalized, logOrder))
+		n, beyond := arg.ObtainAs[Nat](
+			"by the Archimedean property, n gaps exceed log(c)",
+			"∃n:num. log(c) < &n * (log(a) - log(b))",
+			By(
+				gap,
+				real_archimedean.Archimedean.At(arg.TermAs[Real]("log(a) - log(b)"), arg.TermAs[Real]("log(c)"))))
+		arg.Take(n)
+		aPower := arg.Have(
+			"aⁿ is positive",
+			"&0 < a ^ n",
+			By(aPositive, real_pow.PowPos.At(a, n)))
+		bPower := arg.Have(
+			"bⁿ is positive",
+			"&0 < b ^ n",
+			By(bPositive, real_pow.PowPos.At(b, n)))
+		scaled := arg.Have(
+			"c·bⁿ is positive",
+			"&0 < c * b ^ n",
+			ByArith(Normalized, cPositive, bPower))
+		logA := arg.Have(
+			"the logarithm of aⁿ is n times log(a)",
+			"log(a ^ n) = &n * log(a)",
+			By(aPositive, LogPow.At(a, n)))
+		logB := arg.Have(
+			"the logarithm of bⁿ is n times log(b)",
+			"log(b ^ n) = &n * log(b)",
+			By(bPositive, LogPow.At(b, n)))
+		logScaled := arg.Have(
+			"the logarithm of c·bⁿ is log(c) plus the logarithm of bⁿ",
+			"log(c * b ^ n) = log(c) + log(b ^ n)",
+			By(cPositive, bPower, LogMul.At(c, arg.TermAs[Real]("b ^ n"))))
+		logs := arg.Have(
+			"so the logarithm of c·bⁿ is below that of aⁿ",
+			"log(c * b ^ n) < log(a ^ n)",
+			ByArith(Normalized, beyond, logA, logB, logScaled))
+		arg.Show(
+			"the logarithm is increasing, so c·bⁿ < aⁿ",
+			By(aPower, scaled, logs, LogLessIff.At(arg.TermAs[Real]("c * b ^ n"), arg.TermAs[Real]("a ^ n"))))
+	}),
+})}
+
 // LogContinuous — log is continuous at every positive y, because exp is
 // strictly increasing. Given ε, y = exp(log y) lies strictly between
 // exp(log y − ε) and exp(log y + ε), and the radius is y's distance to

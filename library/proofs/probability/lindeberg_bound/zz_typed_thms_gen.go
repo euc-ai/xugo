@@ -8,6 +8,7 @@ package lindeberg_bound
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/real/extended_nonneg_real"
 	"github.com/euc-ai/xugo/library/registry"
@@ -40,7 +41,7 @@ func (th lindebergSumDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th lindebergSumDefThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], n Typed[Nat], ξ Typed[Fun2[Nat, Type0, Real]], ε Typed[Real]) Fact {
+func (th lindebergSumDefThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], n ext.Typed[Nat], ξ ext.Typed[ext.Fun2[Nat, Type0, Real]], ε ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, n, ξ, ε)
 }
 
@@ -56,7 +57,7 @@ func (th lindebergSumNonnegativeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th lindebergSumNonnegativeThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], n Typed[Nat], ξ Typed[Fun2[Nat, Type0, Real]], ε Typed[Real]) Fact {
+func (th lindebergSumNonnegativeThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], n ext.Typed[Nat], ξ ext.Typed[ext.Fun2[Nat, Type0, Real]], ε ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, n, ξ, ε)
 }
 
@@ -72,7 +73,7 @@ func (th martingaleLindebergBoundThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th martingaleLindebergBoundThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], F Typed[Fun2[Nat, Set[Type0], Bool]], n Typed[Nat], ξ, v Typed[Fun2[Nat, Type0, Real]], D Typed[Fun2[Nat, Real, Real]], M_2, M_3, ε Typed[Real]) Fact {
+func (th martingaleLindebergBoundThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], F ext.Typed[ext.Fun2[Nat, ext.Set[Type0], Bool]], n ext.Typed[Nat], ξ, v ext.Typed[ext.Fun2[Nat, Type0, Real]], D ext.Typed[ext.Fun2[Nat, Real, Real]], M_2, M_3, ε ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, F, n, ξ, v, D, M_2, M_3, ε)
 }
 
@@ -84,7 +85,7 @@ func (th martingaleLindebergBoundThm) Read(instance any) martingaleLindebergBoun
 	return martingaleLindebergBoundReading{fact: Read(th.entry, instance)}
 }
 
-func (th martingaleLindebergBoundReading) At[Type0 TypePhantom](F Typed[Fun2[Nat, Set[Type0], Bool]], n Typed[Nat], ξ, v Typed[Fun2[Nat, Type0, Real]], D Typed[Fun2[Nat, Real, Real]], M_2, M_3, ε Typed[Real]) Fact {
+func (th martingaleLindebergBoundReading) At[Type0 TypePhantom](F ext.Typed[ext.Fun2[Nat, ext.Set[Type0], Bool]], n ext.Typed[Nat], ξ, v ext.Typed[ext.Fun2[Nat, Type0, Real]], D ext.Typed[ext.Fun2[Nat, Real, Real]], M_2, M_3, ε ext.Typed[Real]) Fact {
 	return th.fact.At(F, n, ξ, v, D, M_2, M_3, ε)
 }
 
@@ -100,7 +101,7 @@ func (th martingaleLindebergSmoothingThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th martingaleLindebergSmoothingThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], F Typed[Fun2[Nat, Set[Type0], Bool]], n Typed[Nat], ξ, v Typed[Fun2[Nat, Type0, Real]], D Typed[Fun2[Nat, Real, Real]], c, M_2, M_3, ε Typed[Real]) Fact {
+func (th martingaleLindebergSmoothingThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], F ext.Typed[ext.Fun2[Nat, ext.Set[Type0], Bool]], n ext.Typed[Nat], ξ, v ext.Typed[ext.Fun2[Nat, Type0, Real]], D ext.Typed[ext.Fun2[Nat, Real, Real]], c, M_2, M_3, ε ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, F, n, ξ, v, D, c, M_2, M_3, ε)
 }
 
@@ -112,7 +113,7 @@ func (th martingaleLindebergSmoothingThm) Read(instance any) martingaleLindeberg
 	return martingaleLindebergSmoothingReading{fact: Read(th.entry, instance)}
 }
 
-func (th martingaleLindebergSmoothingReading) At[Type0 TypePhantom](F Typed[Fun2[Nat, Set[Type0], Bool]], n Typed[Nat], ξ, v Typed[Fun2[Nat, Type0, Real]], D Typed[Fun2[Nat, Real, Real]], c, M_2, M_3, ε Typed[Real]) Fact {
+func (th martingaleLindebergSmoothingReading) At[Type0 TypePhantom](F ext.Typed[ext.Fun2[Nat, ext.Set[Type0], Bool]], n ext.Typed[Nat], ξ, v ext.Typed[ext.Fun2[Nat, Type0, Real]], D ext.Typed[ext.Fun2[Nat, Real, Real]], c, M_2, M_3, ε ext.Typed[Real]) Fact {
 	return th.fact.At(F, n, ξ, v, D, c, M_2, M_3, ε)
 }
 
@@ -128,7 +129,7 @@ func (th conditionalVarianceExcessThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th conditionalVarianceExcessThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], G Typed[Set[Set[Type0]]], ξ, v Typed[Fun[Type0, Real]], ε Typed[Real]) Fact {
+func (th conditionalVarianceExcessThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], G ext.Typed[ext.Set[ext.Set[Type0]]], ξ, v ext.Typed[ext.Fun[Type0, Real]], ε ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, G, ξ, v, ε)
 }
 
@@ -140,7 +141,7 @@ func (th conditionalVarianceExcessThm) Read(instance any) conditionalVarianceExc
 	return conditionalVarianceExcessReading{fact: Read(th.entry, instance)}
 }
 
-func (th conditionalVarianceExcessReading) At[Type0 TypePhantom](G Typed[Set[Set[Type0]]], ξ, v Typed[Fun[Type0, Real]], ε Typed[Real]) Fact {
+func (th conditionalVarianceExcessReading) At[Type0 TypePhantom](G ext.Typed[ext.Set[ext.Set[Type0]]], ξ, v ext.Typed[ext.Fun[Type0, Real]], ε ext.Typed[Real]) Fact {
 	return th.fact.At(G, ξ, v, ε)
 }
 
@@ -156,7 +157,7 @@ func (th threeHalvesPowerSumBoundThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th threeHalvesPowerSumBoundThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], n Typed[Nat], d, c Typed[Real], v Typed[Fun2[Nat, Type0, Real]], e Typed[Fun[Nat, Real]]) Fact {
+func (th threeHalvesPowerSumBoundThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], n ext.Typed[Nat], d, c ext.Typed[Real], v ext.Typed[ext.Fun2[Nat, Type0, Real]], e ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, n, d, c, v, e)
 }
 
@@ -168,6 +169,6 @@ func (th threeHalvesPowerSumBoundThm) Read(instance any) threeHalvesPowerSumBoun
 	return threeHalvesPowerSumBoundReading{fact: Read(th.entry, instance)}
 }
 
-func (th threeHalvesPowerSumBoundReading) At[Type0 TypePhantom](n Typed[Nat], d, c Typed[Real], v Typed[Fun2[Nat, Type0, Real]], e Typed[Fun[Nat, Real]]) Fact {
+func (th threeHalvesPowerSumBoundReading) At[Type0 TypePhantom](n ext.Typed[Nat], d, c ext.Typed[Real], v ext.Typed[ext.Fun2[Nat, Type0, Real]], e ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return th.fact.At(n, d, c, v, e)
 }

@@ -281,8 +281,7 @@ var SeparationGivesCertificate = separationGivesCertificateThm{family.Add(regist
 						endpoints,
 						moralInC,
 						equivalence.RelationOnDef.At(allowed, moral, u, v),
-						closure.TransitiveClosureRules.At(walk),
-						closure.ReflexiveTransitiveClosureDef.At(walk, u, v)))
+						closure.ReflexiveTransitiveClosureStep.At(walk, u, v)))
 				b.Show(
 					"append the moral step",
 					By(read.At(v), link, step, reach, closure.ReflexiveTransitiveClosureTransitive.At(walk, x, u, v)))

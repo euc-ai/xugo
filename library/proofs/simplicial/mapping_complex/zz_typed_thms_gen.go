@@ -8,6 +8,7 @@ package mapping_complex
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/simplicial/simplicial_set"
 	"github.com/euc-ai/xugo/library/registry"
@@ -36,7 +37,7 @@ func (th mappingComplexComponentsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th mappingComplexComponentsThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], x, y Typed[Type0]) Fact {
+func (th mappingComplexComponentsThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], x, y ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(X, x, y)
 }
 
@@ -48,7 +49,7 @@ func (th mappingComplexComponentsThm) Read(instance any) mappingComplexComponent
 	return mappingComplexComponentsReading{fact: Read(th.entry, instance)}
 }
 
-func (th mappingComplexComponentsReading) At[Type0 TypePhantom](x, y Typed[Type0]) Fact {
+func (th mappingComplexComponentsReading) At[Type0 TypePhantom](x, y ext.Typed[Type0]) Fact {
 	return th.fact.At(x, y)
 }
 
@@ -68,7 +69,7 @@ func (th mappingComplexDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th mappingComplexDefThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], x, y Typed[Type0]) Fact {
+func (th mappingComplexDefThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], x, y ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(X, x, y)
 }
 
@@ -84,7 +85,7 @@ func (th mappingComplexEdgesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th mappingComplexEdgesThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], x, y, f, g Typed[Type0]) Fact {
+func (th mappingComplexEdgesThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], x, y, f, g ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(X, x, y, f, g)
 }
 
@@ -96,7 +97,7 @@ func (th mappingComplexEdgesThm) Read(instance any) mappingComplexEdgesReading {
 	return mappingComplexEdgesReading{fact: Read(th.entry, instance)}
 }
 
-func (th mappingComplexEdgesReading) At[Type0 TypePhantom](x, y, f, g Typed[Type0]) Fact {
+func (th mappingComplexEdgesReading) At[Type0 TypePhantom](x, y, f, g ext.Typed[Type0]) Fact {
 	return th.fact.At(x, y, f, g)
 }
 
@@ -112,7 +113,7 @@ func (th mappingComplexKanThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th mappingComplexKanThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], x, y Typed[Type0]) Fact {
+func (th mappingComplexKanThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], x, y ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(X, x, y)
 }
 
@@ -124,7 +125,7 @@ func (th mappingComplexKanThm) Read(instance any) mappingComplexKanReading {
 	return mappingComplexKanReading{fact: Read(th.entry, instance)}
 }
 
-func (th mappingComplexKanReading) At[Type0 TypePhantom](x, y Typed[Type0]) Fact {
+func (th mappingComplexKanReading) At[Type0 TypePhantom](x, y ext.Typed[Type0]) Fact {
 	return th.fact.At(x, y)
 }
 
@@ -140,7 +141,7 @@ func (th mappingComplexSimplicialSetThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th mappingComplexSimplicialSetThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], x, y Typed[Type0]) Fact {
+func (th mappingComplexSimplicialSetThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], x, y ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(X, x, y)
 }
 
@@ -152,7 +153,7 @@ func (th mappingComplexSimplicialSetThm) Read(instance any) mappingComplexSimpli
 	return mappingComplexSimplicialSetReading{fact: Read(th.entry, instance)}
 }
 
-func (th mappingComplexSimplicialSetReading) At[Type0 TypePhantom](x, y Typed[Type0]) Fact {
+func (th mappingComplexSimplicialSetReading) At[Type0 TypePhantom](x, y ext.Typed[Type0]) Fact {
 	return th.fact.At(x, y)
 }
 
@@ -168,7 +169,7 @@ func (th mappingComplexVerticesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th mappingComplexVerticesThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], x, y, f Typed[Type0]) Fact {
+func (th mappingComplexVerticesThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], x, y, f ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(X, x, y, f)
 }
 
@@ -180,7 +181,7 @@ func (th mappingComplexVerticesThm) Read(instance any) mappingComplexVerticesRea
 	return mappingComplexVerticesReading{fact: Read(th.entry, instance)}
 }
 
-func (th mappingComplexVerticesReading) At[Type0 TypePhantom](x, y, f Typed[Type0]) Fact {
+func (th mappingComplexVerticesReading) At[Type0 TypePhantom](x, y, f ext.Typed[Type0]) Fact {
 	return th.fact.At(x, y, f)
 }
 
@@ -200,7 +201,7 @@ func (th mappingComplexDegeneracyDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th mappingComplexDegeneracyDefThm) At[Type0 TypePhantom](s Typed[Fun3[Nat, Nat, Type0, Type0]]) Fact {
+func (th mappingComplexDegeneracyDefThm) At[Type0 TypePhantom](s ext.Typed[ext.Fun3[Nat, Nat, Type0, Type0]]) Fact {
 	return th.Inst[Type0]().At(s)
 }
 
@@ -220,7 +221,7 @@ func (th mappingComplexFaceDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th mappingComplexFaceDefThm) At[Type0 TypePhantom](d Typed[Fun3[Nat, Nat, Type0, Type0]]) Fact {
+func (th mappingComplexFaceDefThm) At[Type0 TypePhantom](d ext.Typed[ext.Fun3[Nat, Nat, Type0, Type0]]) Fact {
 	return th.Inst[Type0]().At(d)
 }
 
@@ -240,6 +241,6 @@ func (th mappingComplexSimplicesDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th mappingComplexSimplicesDefThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], x, y Typed[Type0]) Fact {
+func (th mappingComplexSimplicesDefThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], x, y ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(X, x, y)
 }

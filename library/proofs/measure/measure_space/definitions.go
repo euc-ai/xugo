@@ -98,6 +98,37 @@ var PushforwardMeasureDef = pushforwardMeasureDefThm{family.Define(registry.DefE
 	},
 })}
 
+// MeasurePreservingDef — `measure_preserving(Ω, S, μ, V, T, ν, f)` says that
+// f is a measurable map from (Ω, S) to (V, T) carrying μ to ν: each set of T
+// has under ν the μ-measure of its preimage in Ω.
+var MeasurePreservingDef = measurePreservingDefThm{family.Define(registry.DefEntry{
+	Name:  "MeasurePreservingDef",
+	Key:   "prop_298b2491b39f803a",
+	Const: "measure_preserving",
+	Type: "set(A) → " +
+		"set(set(A)) → " +
+		"(set(A) → extended_nonneg_real) → " +
+		"set(B) → " +
+		"set(set(B)) → " +
+		"(set(B) → extended_nonneg_real) → " +
+		"(A → B) → " +
+		"bool",
+	Reading: "The two measures are compared on the sets of T alone, each " +
+		"against the preimage of the set taken inside Ω; neither is asked to be " +
+		"a measure, which the theorems that read the predicate assume beside it.",
+	Equations: []string{
+		"∀Ω:set(A). " +
+			"∀S:set(set(A)). " +
+			"∀μ:(set(A) → extended_nonneg_real). " +
+			"∀V:set(B). " +
+			"∀T:set(set(B)). " +
+			"∀ν:(set(B) → extended_nonneg_real). " +
+			"∀f:(A → B). " +
+			"    measure_preserving(Ω, S, μ, V, T, ν, f) ⇔ " +
+			"    measurable_map(Ω, S, V, T, f) ∧ (∀E:set(B). E ∈ T ⇒ ν(E) = μ(preimage_on(Ω, f, E)))",
+	},
+})}
+
 var DiscreteMeasureDef = discreteMeasureDefThm{family.Define(registry.DefEntry{
 	Name:  "DiscreteMeasureDef",
 	Key:   "prop_b99c9c7e96a67f7e",

@@ -8,6 +8,7 @@ package eudoxus_slope
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
@@ -22,7 +23,7 @@ func (th addThm) DepName() string { return th.entry.Name }
 
 func (th addThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th addThm) At(n Typed[Nat], x, y Typed[Nadd]) Fact {
+func (th addThm) At(n ext.Typed[Nat], x, y ext.Typed[Nadd]) Fact {
 	return At(th.entry, n, x, y)
 }
 
@@ -34,7 +35,7 @@ func (th addAssocThm) DepName() string { return th.entry.Name }
 
 func (th addAssocThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th addAssocThm) At(x, y, z Typed[Nadd]) Fact {
+func (th addAssocThm) At(x, y, z ext.Typed[Nadd]) Fact {
 	return At(th.entry, x, y, z)
 }
 
@@ -46,7 +47,7 @@ func (th addLeftCancelThm) DepName() string { return th.entry.Name }
 
 func (th addLeftCancelThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th addLeftCancelThm) At(x, y, z Typed[Nadd]) Fact {
+func (th addLeftCancelThm) At(x, y, z ext.Typed[Nadd]) Fact {
 	return At(th.entry, x, y, z)
 }
 
@@ -58,7 +59,7 @@ func (th addLeftIdThm) DepName() string { return th.entry.Name }
 
 func (th addLeftIdThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th addLeftIdThm) At(x Typed[Nadd]) Fact {
+func (th addLeftIdThm) At(x ext.Typed[Nadd]) Fact {
 	return At(th.entry, x)
 }
 
@@ -70,7 +71,7 @@ func (th addSymThm) DepName() string { return th.entry.Name }
 
 func (th addSymThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th addSymThm) At(x, y Typed[Nadd]) Fact {
+func (th addSymThm) At(x, y ext.Typed[Nadd]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -82,7 +83,7 @@ func (th addWellDefThm) DepName() string { return th.entry.Name }
 
 func (th addWellDefThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th addWellDefThm) At(x, x_, y, y_ Typed[Nadd]) Fact {
+func (th addWellDefThm) At(x, x_, y, y_ ext.Typed[Nadd]) Fact {
 	return At(th.entry, x, x_, y, y_)
 }
 
@@ -94,7 +95,7 @@ func (th addWellDefThm) Read(instance any) addWellDefReading {
 	return addWellDefReading{fact: Read(th.entry, instance)}
 }
 
-func (th addWellDefReading) At(y, y_ Typed[Nadd]) Fact {
+func (th addWellDefReading) At(y, y_ ext.Typed[Nadd]) Fact {
 	return th.fact.At(y, y_)
 }
 
@@ -106,7 +107,7 @@ func (th archMultThm) DepName() string { return th.entry.Name }
 
 func (th archMultThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th archMultThm) At(x Typed[Nadd], k Typed[Nat]) Fact {
+func (th archMultThm) At(x ext.Typed[Nadd], k ext.Typed[Nat]) Fact {
 	return At(th.entry, x, k)
 }
 
@@ -118,7 +119,7 @@ func (th cauchyThm) DepName() string { return th.entry.Name }
 
 func (th cauchyThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cauchyThm) At(x Typed[Nadd]) Fact {
+func (th cauchyThm) At(x ext.Typed[Nadd]) Fact {
 	return At(th.entry, x)
 }
 
@@ -130,7 +131,7 @@ func (th invWellDefThm) DepName() string { return th.entry.Name }
 
 func (th invWellDefThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th invWellDefThm) At(x, y Typed[Nadd]) Fact {
+func (th invWellDefThm) At(x, y ext.Typed[Nadd]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -154,7 +155,7 @@ func (th isNaddDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th isNaddDefThm) At(x Typed[Fun[Nat, Nat]]) Fact {
+func (th isNaddDefThm) At(x ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return At(th.entry, x)
 }
 
@@ -166,7 +167,7 @@ func (th leftDistribThm) DepName() string { return th.entry.Name }
 
 func (th leftDistribThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th leftDistribThm) At(x, y, z Typed[Nadd]) Fact {
+func (th leftDistribThm) At(x, y, z ext.Typed[Nadd]) Fact {
 	return At(th.entry, x, y, z)
 }
 
@@ -178,7 +179,7 @@ func (th lessEqAddLeftThm) DepName() string { return th.entry.Name }
 
 func (th lessEqAddLeftThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessEqAddLeftThm) At(x, y, z Typed[Nadd]) Fact {
+func (th lessEqAddLeftThm) At(x, y, z ext.Typed[Nadd]) Fact {
 	return At(th.entry, x, y, z)
 }
 
@@ -190,7 +191,7 @@ func (th lessEqAddRightThm) DepName() string { return th.entry.Name }
 
 func (th lessEqAddRightThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessEqAddRightThm) At(x, y, z Typed[Nadd]) Fact {
+func (th lessEqAddRightThm) At(x, y, z ext.Typed[Nadd]) Fact {
 	return At(th.entry, x, y, z)
 }
 
@@ -202,7 +203,7 @@ func (th lessEqAntisymThm) DepName() string { return th.entry.Name }
 
 func (th lessEqAntisymThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessEqAntisymThm) At(x, y Typed[Nadd]) Fact {
+func (th lessEqAntisymThm) At(x, y ext.Typed[Nadd]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -214,7 +215,7 @@ func (th lessEqExistsThm) DepName() string { return th.entry.Name }
 
 func (th lessEqExistsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessEqExistsThm) At(x, y Typed[Nadd]) Fact {
+func (th lessEqExistsThm) At(x, y ext.Typed[Nadd]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -234,7 +235,7 @@ func (th lessEqMulLeftThm) DepName() string { return th.entry.Name }
 
 func (th lessEqMulLeftThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessEqMulLeftThm) At(x, y, z Typed[Nadd]) Fact {
+func (th lessEqMulLeftThm) At(x, y, z ext.Typed[Nadd]) Fact {
 	return At(th.entry, x, y, z)
 }
 
@@ -246,7 +247,7 @@ func (th lessEqMulLeftThm) Read(instance any) lessEqMulLeftReading {
 	return lessEqMulLeftReading{fact: Read(th.entry, instance)}
 }
 
-func (th lessEqMulLeftReading) At(x Typed[Nadd]) Fact {
+func (th lessEqMulLeftReading) At(x ext.Typed[Nadd]) Fact {
 	return th.fact.At(x)
 }
 
@@ -258,7 +259,7 @@ func (th lessEqMulRightThm) DepName() string { return th.entry.Name }
 
 func (th lessEqMulRightThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessEqMulRightThm) At(x, y, z Typed[Nadd]) Fact {
+func (th lessEqMulRightThm) At(x, y, z ext.Typed[Nadd]) Fact {
 	return At(th.entry, x, y, z)
 }
 
@@ -270,7 +271,7 @@ func (th lessEqMulRightThm) Read(instance any) lessEqMulRightReading {
 	return lessEqMulRightReading{fact: Read(th.entry, instance)}
 }
 
-func (th lessEqMulRightReading) At(z Typed[Nadd]) Fact {
+func (th lessEqMulRightReading) At(z ext.Typed[Nadd]) Fact {
 	return th.fact.At(z)
 }
 
@@ -282,7 +283,7 @@ func (th lessEqSelfAddThm) DepName() string { return th.entry.Name }
 
 func (th lessEqSelfAddThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessEqSelfAddThm) At(x, y Typed[Nadd]) Fact {
+func (th lessEqSelfAddThm) At(x, y ext.Typed[Nadd]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -294,7 +295,7 @@ func (th lessEqTotalThm) DepName() string { return th.entry.Name }
 
 func (th lessEqTotalThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessEqTotalThm) At(y, x Typed[Nadd]) Fact {
+func (th lessEqTotalThm) At(y, x ext.Typed[Nadd]) Fact {
 	return At(th.entry, y, x)
 }
 
@@ -306,7 +307,7 @@ func (th lessEqTransThm) DepName() string { return th.entry.Name }
 
 func (th lessEqTransThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessEqTransThm) At(x, y, z Typed[Nadd]) Fact {
+func (th lessEqTransThm) At(x, y, z ext.Typed[Nadd]) Fact {
 	return At(th.entry, x, y, z)
 }
 
@@ -318,7 +319,7 @@ func (th lessEqTransThm) Read(instance any) lessEqTransReading {
 	return lessEqTransReading{fact: Read(th.entry, instance)}
 }
 
-func (th lessEqTransReading) At(z Typed[Nadd]) Fact {
+func (th lessEqTransReading) At(z ext.Typed[Nadd]) Fact {
 	return th.fact.At(z)
 }
 
@@ -330,7 +331,7 @@ func (th lessEqWellDefThm) DepName() string { return th.entry.Name }
 
 func (th lessEqWellDefThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessEqWellDefThm) At(x, x_, y, y_ Typed[Nadd]) Fact {
+func (th lessEqWellDefThm) At(x, x_, y, y_ ext.Typed[Nadd]) Fact {
 	return At(th.entry, x, x_, y, y_)
 }
 
@@ -342,7 +343,7 @@ func (th lessEqWellDefThm) Read(instance any) lessEqWellDefReading {
 	return lessEqWellDefReading{fact: Read(th.entry, instance)}
 }
 
-func (th lessEqWellDefReading) At(y, y_ Typed[Nadd]) Fact {
+func (th lessEqWellDefReading) At(y, y_ ext.Typed[Nadd]) Fact {
 	return th.fact.At(y, y_)
 }
 
@@ -354,7 +355,7 @@ func (th linearBoundThm) DepName() string { return th.entry.Name }
 
 func (th linearBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th linearBoundThm) At(x Typed[Nadd]) Fact {
+func (th linearBoundThm) At(x ext.Typed[Nadd]) Fact {
 	return At(th.entry, x)
 }
 
@@ -366,7 +367,7 @@ func (th mulThm) DepName() string { return th.entry.Name }
 
 func (th mulThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th mulThm) At(n Typed[Nat], x, y Typed[Nadd]) Fact {
+func (th mulThm) At(n ext.Typed[Nat], x, y ext.Typed[Nadd]) Fact {
 	return At(th.entry, n, x, y)
 }
 
@@ -378,7 +379,7 @@ func (th mulAssocThm) DepName() string { return th.entry.Name }
 
 func (th mulAssocThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th mulAssocThm) At(x, y, z Typed[Nadd]) Fact {
+func (th mulAssocThm) At(x, y, z ext.Typed[Nadd]) Fact {
 	return At(th.entry, x, y, z)
 }
 
@@ -390,7 +391,7 @@ func (th mulLeftIdThm) DepName() string { return th.entry.Name }
 
 func (th mulLeftIdThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th mulLeftIdThm) At(x Typed[Nadd]) Fact {
+func (th mulLeftIdThm) At(x ext.Typed[Nadd]) Fact {
 	return At(th.entry, x)
 }
 
@@ -402,7 +403,7 @@ func (th mulLeftInverseThm) DepName() string { return th.entry.Name }
 
 func (th mulLeftInverseThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th mulLeftInverseThm) At(x Typed[Nadd]) Fact {
+func (th mulLeftInverseThm) At(x ext.Typed[Nadd]) Fact {
 	return At(th.entry, x)
 }
 
@@ -414,7 +415,7 @@ func (th mulSymThm) DepName() string { return th.entry.Name }
 
 func (th mulSymThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th mulSymThm) At(x, y Typed[Nadd]) Fact {
+func (th mulSymThm) At(x, y ext.Typed[Nadd]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -426,7 +427,7 @@ func (th mulWellDefThm) DepName() string { return th.entry.Name }
 
 func (th mulWellDefThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th mulWellDefThm) At(x, x_, y, y_ Typed[Nadd]) Fact {
+func (th mulWellDefThm) At(x, x_, y, y_ ext.Typed[Nadd]) Fact {
 	return At(th.entry, x, x_, y, y_)
 }
 
@@ -438,7 +439,7 @@ func (th mulWellDefThm) Read(instance any) mulWellDefReading {
 	return mulWellDefReading{fact: Read(th.entry, instance)}
 }
 
-func (th mulWellDefReading) At(y, y_ Typed[Nadd]) Fact {
+func (th mulWellDefReading) At(y, y_ ext.Typed[Nadd]) Fact {
 	return th.fact.At(y, y_)
 }
 
@@ -454,7 +455,7 @@ func (th naddAddDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th naddAddDefThm) At(x, y Typed[Nadd]) Fact {
+func (th naddAddDefThm) At(x, y ext.Typed[Nadd]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -470,7 +471,7 @@ func (th naddEqDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th naddEqDefThm) At(x, y Typed[Nadd]) Fact {
+func (th naddEqDefThm) At(x, y ext.Typed[Nadd]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -494,7 +495,7 @@ func (th naddEqImpliesLessEqThm) DepName() string { return th.entry.Name }
 
 func (th naddEqImpliesLessEqThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th naddEqImpliesLessEqThm) At(x, y Typed[Nadd]) Fact {
+func (th naddEqImpliesLessEqThm) At(x, y ext.Typed[Nadd]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -514,7 +515,7 @@ func (th naddEqReflThm) DepName() string { return th.entry.Name }
 
 func (th naddEqReflThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th naddEqReflThm) At(x Typed[Nadd]) Fact {
+func (th naddEqReflThm) At(x ext.Typed[Nadd]) Fact {
 	return At(th.entry, x)
 }
 
@@ -526,7 +527,7 @@ func (th naddEqSymThm) DepName() string { return th.entry.Name }
 
 func (th naddEqSymThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th naddEqSymThm) At(x, y Typed[Nadd]) Fact {
+func (th naddEqSymThm) At(x, y ext.Typed[Nadd]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -538,7 +539,7 @@ func (th naddEqTransThm) DepName() string { return th.entry.Name }
 
 func (th naddEqTransThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th naddEqTransThm) At(x, y, z Typed[Nadd]) Fact {
+func (th naddEqTransThm) At(x, y, z ext.Typed[Nadd]) Fact {
 	return At(th.entry, x, y, z)
 }
 
@@ -550,7 +551,7 @@ func (th naddEqTransThm) Read(instance any) naddEqTransReading {
 	return naddEqTransReading{fact: Read(th.entry, instance)}
 }
 
-func (th naddEqTransReading) At(z Typed[Nadd]) Fact {
+func (th naddEqTransReading) At(z ext.Typed[Nadd]) Fact {
 	return th.fact.At(z)
 }
 
@@ -566,7 +567,7 @@ func (th naddInvDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th naddInvDefThm) At(x Typed[Nadd]) Fact {
+func (th naddInvDefThm) At(x ext.Typed[Nadd]) Fact {
 	return At(th.entry, x)
 }
 
@@ -582,7 +583,7 @@ func (th naddLeDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th naddLeDefThm) At(x, y Typed[Nadd]) Fact {
+func (th naddLeDefThm) At(x, y ext.Typed[Nadd]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -594,7 +595,7 @@ func (th naddMembershipThm) DepName() string { return th.entry.Name }
 
 func (th naddMembershipThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th naddMembershipThm) At(r Typed[Fun[Nat, Nat]]) Fact {
+func (th naddMembershipThm) At(r ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return At(th.entry, r)
 }
 
@@ -610,7 +611,7 @@ func (th naddMulDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th naddMulDefThm) At(x, y Typed[Nadd]) Fact {
+func (th naddMulDefThm) At(x, y ext.Typed[Nadd]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -626,7 +627,7 @@ func (th naddOfNumDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th naddOfNumDefThm) At(k Typed[Nat]) Fact {
+func (th naddOfNumDefThm) At(k ext.Typed[Nat]) Fact {
 	return At(th.entry, k)
 }
 
@@ -638,7 +639,7 @@ func (th naddRetractionThm) DepName() string { return th.entry.Name }
 
 func (th naddRetractionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th naddRetractionThm) At(a Typed[Nadd]) Fact {
+func (th naddRetractionThm) At(a ext.Typed[Nadd]) Fact {
 	return At(th.entry, a)
 }
 
@@ -650,7 +651,7 @@ func (th ofNumThm) DepName() string { return th.entry.Name }
 
 func (th ofNumThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th ofNumThm) At(k, n Typed[Nat]) Fact {
+func (th ofNumThm) At(k, n ext.Typed[Nat]) Fact {
 	return At(th.entry, k, n)
 }
 
@@ -662,7 +663,7 @@ func (th ofNumAddThm) DepName() string { return th.entry.Name }
 
 func (th ofNumAddThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th ofNumAddThm) At(m, n Typed[Nat]) Fact {
+func (th ofNumAddThm) At(m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -674,7 +675,7 @@ func (th ofNumEqThm) DepName() string { return th.entry.Name }
 
 func (th ofNumEqThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th ofNumEqThm) At(m, n Typed[Nat]) Fact {
+func (th ofNumEqThm) At(m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -686,7 +687,7 @@ func (th ofNumLessEqThm) DepName() string { return th.entry.Name }
 
 func (th ofNumLessEqThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th ofNumLessEqThm) At(m, n Typed[Nat]) Fact {
+func (th ofNumLessEqThm) At(m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -698,7 +699,7 @@ func (th ofNumMulThm) DepName() string { return th.entry.Name }
 
 func (th ofNumMulThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th ofNumMulThm) At(m, n Typed[Nat]) Fact {
+func (th ofNumMulThm) At(m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -710,7 +711,7 @@ func (th ofNumWellDefThm) DepName() string { return th.entry.Name }
 
 func (th ofNumWellDefThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th ofNumWellDefThm) At(m, n Typed[Nat]) Fact {
+func (th ofNumWellDefThm) At(m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -730,7 +731,7 @@ func (th rightDistribThm) DepName() string { return th.entry.Name }
 
 func (th rightDistribThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rightDistribThm) At(x, y, z Typed[Nadd]) Fact {
+func (th rightDistribThm) At(x, y, z ext.Typed[Nadd]) Fact {
 	return At(th.entry, x, y, z)
 }
 
@@ -750,7 +751,7 @@ func (th zeroLessEqThm) DepName() string { return th.entry.Name }
 
 func (th zeroLessEqThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th zeroLessEqThm) At(x Typed[Nadd]) Fact {
+func (th zeroLessEqThm) At(x ext.Typed[Nadd]) Fact {
 	return At(th.entry, x)
 }
 
@@ -762,7 +763,7 @@ func (th additiveThm) DepName() string { return th.entry.Name }
 
 func (th additiveThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th additiveThm) At(x Typed[Nadd]) Fact {
+func (th additiveThm) At(x ext.Typed[Nadd]) Fact {
 	return At(th.entry, x)
 }
 
@@ -774,7 +775,7 @@ func (th homogeneousThm) DepName() string { return th.entry.Name }
 
 func (th homogeneousThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th homogeneousThm) At(x Typed[Nadd]) Fact {
+func (th homogeneousThm) At(x ext.Typed[Nadd]) Fact {
 	return At(th.entry, x)
 }
 
@@ -786,7 +787,7 @@ func (th invThm) DepName() string { return th.entry.Name }
 
 func (th invThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th invThm) At(ẋ Typed[Nat], x Typed[Nadd]) Fact {
+func (th invThm) At(ẋ ext.Typed[Nat], x ext.Typed[Nadd]) Fact {
 	return At(th.entry, ẋ, x)
 }
 
@@ -798,7 +799,7 @@ func (th lipschitzThm) DepName() string { return th.entry.Name }
 
 func (th lipschitzThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lipschitzThm) At(x Typed[Nadd]) Fact {
+func (th lipschitzThm) At(x ext.Typed[Nadd]) Fact {
 	return At(th.entry, x)
 }
 
@@ -810,7 +811,7 @@ func (th lowerBoundThm) DepName() string { return th.entry.Name }
 
 func (th lowerBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lowerBoundThm) At(x Typed[Nadd]) Fact {
+func (th lowerBoundThm) At(x ext.Typed[Nadd]) Fact {
 	return At(th.entry, x)
 }
 
@@ -822,7 +823,7 @@ func (th mulAltThm) DepName() string { return th.entry.Name }
 
 func (th mulAltThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th mulAltThm) At(x, y Typed[Nadd]) Fact {
+func (th mulAltThm) At(x, y ext.Typed[Nadd]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -834,7 +835,7 @@ func (th mulWellDefRightThm) DepName() string { return th.entry.Name }
 
 func (th mulWellDefRightThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th mulWellDefRightThm) At(x, y, y_ Typed[Nadd]) Fact {
+func (th mulWellDefRightThm) At(x, y, y_ ext.Typed[Nadd]) Fact {
 	return At(th.entry, x, y, y_)
 }
 
@@ -846,7 +847,7 @@ func (th mulWellDefRightThm) Read(instance any) mulWellDefRightReading {
 	return mulWellDefRightReading{fact: Read(th.entry, instance)}
 }
 
-func (th mulWellDefRightReading) At(x Typed[Nadd]) Fact {
+func (th mulWellDefRightReading) At(x ext.Typed[Nadd]) Fact {
 	return th.fact.At(x)
 }
 
@@ -862,7 +863,7 @@ func (th naddRinvDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th naddRinvDefThm) At(x Typed[Nadd], n Typed[Nat]) Fact {
+func (th naddRinvDefThm) At(x ext.Typed[Nadd], n ext.Typed[Nat]) Fact {
 	return At(th.entry, x, n)
 }
 
@@ -874,7 +875,7 @@ func (th nonzeroThm) DepName() string { return th.entry.Name }
 
 func (th nonzeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th nonzeroThm) At(x Typed[Nadd]) Fact {
+func (th nonzeroThm) At(x ext.Typed[Nadd]) Fact {
 	return At(th.entry, x)
 }
 
@@ -886,7 +887,7 @@ func (th recipApproxThm) DepName() string { return th.entry.Name }
 
 func (th recipApproxThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th recipApproxThm) At(x Typed[Nadd]) Fact {
+func (th recipApproxThm) At(x ext.Typed[Nadd]) Fact {
 	return At(th.entry, x)
 }
 
@@ -898,7 +899,7 @@ func (th recipCauchyThm) DepName() string { return th.entry.Name }
 
 func (th recipCauchyThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th recipCauchyThm) At(x Typed[Nadd]) Fact {
+func (th recipCauchyThm) At(x ext.Typed[Nadd]) Fact {
 	return At(th.entry, x)
 }
 
@@ -910,7 +911,7 @@ func (th recipGrowthBoundThm) DepName() string { return th.entry.Name }
 
 func (th recipGrowthBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th recipGrowthBoundThm) At(x Typed[Nadd]) Fact {
+func (th recipGrowthBoundThm) At(x ext.Typed[Nadd]) Fact {
 	return At(th.entry, x)
 }
 
@@ -922,7 +923,7 @@ func (th shiftBoundThm) DepName() string { return th.entry.Name }
 
 func (th shiftBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th shiftBoundThm) At(x Typed[Nadd]) Fact {
+func (th shiftBoundThm) At(x ext.Typed[Nadd]) Fact {
 	return At(th.entry, x)
 }
 
@@ -934,7 +935,7 @@ func (th stepBoundThm) DepName() string { return th.entry.Name }
 
 func (th stepBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th stepBoundThm) At(x Typed[Nadd]) Fact {
+func (th stepBoundThm) At(x ext.Typed[Nadd]) Fact {
 	return At(th.entry, x)
 }
 
@@ -946,6 +947,6 @@ func (th upperBoundThm) DepName() string { return th.entry.Name }
 
 func (th upperBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th upperBoundThm) At(x Typed[Nadd]) Fact {
+func (th upperBoundThm) At(x ext.Typed[Nadd]) Fact {
 	return At(th.entry, x)
 }

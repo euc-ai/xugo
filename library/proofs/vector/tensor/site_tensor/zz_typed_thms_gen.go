@@ -8,11 +8,13 @@ package site_tensor
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
 )
@@ -41,6 +43,34 @@ var (
 	SiteLabelsDef = siteLabelsDefThm{SiteTensorData.Fields[0]}
 )
 
+type defaultSiteRemovableThm struct{ entry *registry.ProofEntry }
+
+func (th defaultSiteRemovableThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th defaultSiteRemovableThm) DepName() string { return th.entry.Name }
+
+func (th defaultSiteRemovableThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th defaultSiteRemovableThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th defaultSiteRemovableThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]], T ext.Typed[SiteTensor[Type0, Type1]], s ext.Typed[Type1]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, T, s)
+}
+
+type defaultSiteRemovableReading struct{ fact Fact }
+
+func (th defaultSiteRemovableReading) AsFact() Fact { return th.fact }
+
+func (th defaultSiteRemovableThm) Read(instance any) defaultSiteRemovableReading {
+	return defaultSiteRemovableReading{fact: Read(th.entry, instance)}
+}
+
+func (th defaultSiteRemovableReading) At[Type1 TypePhantom](s ext.Typed[Type1]) Fact {
+	return th.fact.At(s)
+}
+
 type diagonalBelowThm struct{ entry *registry.ProofEntry }
 
 func (th diagonalBelowThm) Entry() *registry.ProofEntry { return th.entry }
@@ -53,7 +83,7 @@ func (th diagonalBelowThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th diagonalBelowThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], J, S Typed[Set[Type1]], L, K Typed[Set[Fun[Nat, Nat]]]) Fact {
+func (th diagonalBelowThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J, S ext.Typed[ext.Set[Type1]], L, K ext.Typed[ext.Set[ext.Fun[Nat, Nat]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, S, L, K)
 }
 
@@ -68,7 +98,7 @@ func (th diagonalBelowThm) Read[S interface {
 	return diagonalBelowReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th diagonalBelowReading[Car0]) At[Type1 TypePhantom](J, S Typed[Set[Type1]], L, K Typed[Set[Fun[Nat, Nat]]]) Fact {
+func (th diagonalBelowReading[Car0]) At[Type1 TypePhantom](J, S ext.Typed[ext.Set[Type1]], L, K ext.Typed[ext.Set[ext.Fun[Nat, Nat]]]) Fact {
 	return th.fact.At(J, S, L, K)
 }
 
@@ -84,7 +114,7 @@ func (th diagonalDirectSumThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th diagonalDirectSumThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], J Typed[Set[Type1]], L, K Typed[Set[Fun[Nat, Nat]]]) Fact {
+func (th diagonalDirectSumThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]], L, K ext.Typed[ext.Set[ext.Fun[Nat, Nat]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, L, K)
 }
 
@@ -100,7 +130,7 @@ func (th diagonalNonzeroThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th diagonalNonzeroThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], S Typed[Set[Type1]], L Typed[Set[Fun[Nat, Nat]]]) Fact {
+func (th diagonalNonzeroThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Set[Type1]], L ext.Typed[ext.Set[ext.Fun[Nat, Nat]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, S, L)
 }
 
@@ -116,7 +146,7 @@ func (th diagonalOnThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th diagonalOnThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], J, S Typed[Set[Type1]], L Typed[Set[Fun[Nat, Nat]]]) Fact {
+func (th diagonalOnThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J, S ext.Typed[ext.Set[Type1]], L ext.Typed[ext.Set[ext.Fun[Nat, Nat]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, S, L)
 }
 
@@ -131,7 +161,7 @@ func (th diagonalOnThm) Read[S interface {
 	return diagonalOnReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th diagonalOnReading[Car0]) At[Type1 TypePhantom](J, S Typed[Set[Type1]], L Typed[Set[Fun[Nat, Nat]]]) Fact {
+func (th diagonalOnReading[Car0]) At[Type1 TypePhantom](J, S ext.Typed[ext.Set[Type1]], L ext.Typed[ext.Set[ext.Fun[Nat, Nat]]]) Fact {
 	return th.fact.At(J, S, L)
 }
 
@@ -147,7 +177,7 @@ func (th diagonalProductThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th diagonalProductThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], S Typed[Set[Type1]], L, K Typed[Set[Fun[Nat, Nat]]]) Fact {
+func (th diagonalProductThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Set[Type1]], L, K ext.Typed[ext.Set[ext.Fun[Nat, Nat]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, S, L, K)
 }
 
@@ -162,7 +192,7 @@ func (th diagonalProductThm) Read[S interface {
 	return diagonalProductReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th diagonalProductReading[Car0]) At[Type1 TypePhantom](S Typed[Set[Type1]], L, K Typed[Set[Fun[Nat, Nat]]]) Fact {
+func (th diagonalProductReading[Car0]) At[Type1 TypePhantom](S ext.Typed[ext.Set[Type1]], L, K ext.Typed[ext.Set[ext.Fun[Nat, Nat]]]) Fact {
 	return th.fact.At(S, L, K)
 }
 
@@ -178,7 +208,7 @@ func (th diagonalSingletonUnitThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th diagonalSingletonUnitThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], J, S Typed[Set[Type1]], l Typed[Fun[Nat, Nat]]) Fact {
+func (th diagonalSingletonUnitThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J, S ext.Typed[ext.Set[Type1]], l ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, S, l)
 }
 
@@ -193,8 +223,39 @@ func (th diagonalSingletonUnitThm) Read[S interface {
 	return diagonalSingletonUnitReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th diagonalSingletonUnitReading[Car0]) At[Type1 TypePhantom](J, S Typed[Set[Type1]], l Typed[Fun[Nat, Nat]]) Fact {
+func (th diagonalSingletonUnitReading[Car0]) At[Type1 TypePhantom](J, S ext.Typed[ext.Set[Type1]], l ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return th.fact.At(J, S, l)
+}
+
+type diagonalWordSumThm struct{ entry *registry.ProofEntry }
+
+func (th diagonalWordSumThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th diagonalWordSumThm) DepName() string { return th.entry.Name }
+
+func (th diagonalWordSumThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th diagonalWordSumThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th diagonalWordSumThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]], L ext.Typed[ext.Set[ext.Fun[Nat, Nat]]], F ext.Typed[ext.Fun[ext.Fun2[Type1, Nat, Nat], Type0]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, L, F)
+}
+
+type diagonalWordSumReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th diagonalWordSumReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th diagonalWordSumThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) diagonalWordSumReading[Car0] {
+	return diagonalWordSumReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th diagonalWordSumReading[Car0]) At[Type0, Type1 TypePhantom](J ext.Typed[ext.Set[Type1]], L ext.Typed[ext.Set[ext.Fun[Nat, Nat]]], F ext.Typed[ext.Fun[ext.Fun2[Type1, Nat, Nat], Type0]]) Fact {
+	return th.fact.At(J, L, F)
 }
 
 type directSumFirstBlockThm struct{ entry *registry.ProofEntry }
@@ -209,7 +270,7 @@ func (th directSumFirstBlockThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th directSumFirstBlockThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], J Typed[Set[Type1]], T, U Typed[SiteTensor[Type0, Type1]], w Typed[Fun2[Type1, Nat, Nat]]) Fact {
+func (th directSumFirstBlockThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]], T, U ext.Typed[SiteTensor[Type0, Type1]], w ext.Typed[ext.Fun2[Type1, Nat, Nat]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, T, U, w)
 }
 
@@ -225,7 +286,7 @@ func (th directSumMixedVanishesThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th directSumMixedVanishesThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], J Typed[Set[Type1]], T, U Typed[SiteTensor[Type0, Type1]], z Typed[Fun2[Type1, Nat, Nat]], a, b Typed[Type1], p, q Typed[Fun[Nat, Nat]]) Fact {
+func (th directSumMixedVanishesThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]], T, U ext.Typed[SiteTensor[Type0, Type1]], z ext.Typed[ext.Fun2[Type1, Nat, Nat]], a, b ext.Typed[Type1], p, q ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, T, U, z, a, b, p, q)
 }
 
@@ -237,7 +298,7 @@ func (th directSumMixedVanishesThm) Read(instance any) directSumMixedVanishesRea
 	return directSumMixedVanishesReading{fact: Read(th.entry, instance)}
 }
 
-func (th directSumMixedVanishesReading) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], T, U Typed[SiteTensor[Type0, Type1]], z Typed[Fun2[Type1, Nat, Nat]], b *Member[Type1, on.Any], p, q Typed[Fun[Nat, Nat]]) proof.PremiseGroup {
+func (th directSumMixedVanishesReading) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], T, U ext.Typed[SiteTensor[Type0, Type1]], z ext.Typed[ext.Fun2[Type1, Nat, Nat]], b *proof.Member[Type1, on.Any], p, q ext.Typed[ext.Fun[Nat, Nat]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(R, T, U, z, b, p, q), b)
 }
 
@@ -253,7 +314,7 @@ func (th directSumOnThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th directSumOnThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], J Typed[Set[Type1]], T, U Typed[SiteTensor[Type0, Type1]]) Fact {
+func (th directSumOnThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]], T, U ext.Typed[SiteTensor[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, T, U)
 }
 
@@ -268,7 +329,7 @@ func (th directSumOnThm) Read[S interface {
 	return directSumOnReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th directSumOnReading[Car0]) At[Type0, Type1 TypePhantom](J Typed[Set[Type1]], T, U Typed[SiteTensor[Type0, Type1]]) Fact {
+func (th directSumOnReading[Car0]) At[Type0, Type1 TypePhantom](J ext.Typed[ext.Set[Type1]], T, U ext.Typed[SiteTensor[Type0, Type1]]) Fact {
 	return th.fact.At(J, T, U)
 }
 
@@ -284,7 +345,7 @@ func (th directSumSecondBlockThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th directSumSecondBlockThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], J Typed[Set[Type1]], T, U Typed[SiteTensor[Type0, Type1]], w Typed[Fun2[Type1, Nat, Nat]]) Fact {
+func (th directSumSecondBlockThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]], T, U ext.Typed[SiteTensor[Type0, Type1]], w ext.Typed[ext.Fun2[Type1, Nat, Nat]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, T, U, w)
 }
 
@@ -300,7 +361,7 @@ func (th labelNumberingThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th labelNumberingThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], J Typed[Set[Type1]], T Typed[SiteTensor[Type0, Type1]]) Fact {
+func (th labelNumberingThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]], T ext.Typed[SiteTensor[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, T)
 }
 
@@ -315,7 +376,7 @@ func (th labelNumberingThm) Read[S interface {
 	return labelNumberingReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th labelNumberingReading[Car0]) At[Type0, Type1 TypePhantom](J Typed[Set[Type1]], T Typed[SiteTensor[Type0, Type1]]) Fact {
+func (th labelNumberingReading[Car0]) At[Type0, Type1 TypePhantom](J ext.Typed[ext.Set[Type1]], T ext.Typed[SiteTensor[Type0, Type1]]) Fact {
 	return th.fact.At(J, T)
 }
 
@@ -331,7 +392,7 @@ func (th labelPairDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th labelPairDefThm) At(u, v Typed[Fun[Nat, Nat]], k Typed[Nat]) Fact {
+func (th labelPairDefThm) At(u, v ext.Typed[ext.Fun[Nat, Nat]], k ext.Typed[Nat]) Fact {
 	return At(th.entry, u, v, k)
 }
 
@@ -343,7 +404,7 @@ func (th labelPairEvalThm) DepName() string { return th.entry.Name }
 
 func (th labelPairEvalThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th labelPairEvalThm) At(u, v Typed[Fun[Nat, Nat]], k Typed[Nat]) Fact {
+func (th labelPairEvalThm) At(u, v ext.Typed[ext.Fun[Nat, Nat]], k ext.Typed[Nat]) Fact {
 	return At(th.entry, u, v, k)
 }
 
@@ -355,7 +416,7 @@ func (th labelPairInjectiveThm) DepName() string { return th.entry.Name }
 
 func (th labelPairInjectiveThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th labelPairInjectiveThm) At(u, v, p, q Typed[Fun[Nat, Nat]]) Fact {
+func (th labelPairInjectiveThm) At(u, v, p, q ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return At(th.entry, u, v, p, q)
 }
 
@@ -375,7 +436,7 @@ func (th labelPairsCardThm) DepName() string { return th.entry.Name }
 
 func (th labelPairsCardThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th labelPairsCardThm) At(L, K Typed[Set[Fun[Nat, Nat]]]) Fact {
+func (th labelPairsCardThm) At(L, K ext.Typed[ext.Set[ext.Fun[Nat, Nat]]]) Fact {
 	return At(th.entry, L, K)
 }
 
@@ -387,7 +448,7 @@ func (th labelPairsCardThm) Read(instance any) labelPairsCardReading {
 	return labelPairsCardReading{fact: Read(th.entry, instance)}
 }
 
-func (th labelPairsCardReading) At(K Typed[Set[Fun[Nat, Nat]]]) Fact {
+func (th labelPairsCardReading) At(K ext.Typed[ext.Set[ext.Fun[Nat, Nat]]]) Fact {
 	return th.fact.At(K)
 }
 
@@ -403,7 +464,7 @@ func (th mapOnThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th mapOnThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], J Typed[Set[Type1]], s Typed[Type1], L Typed[Set[Fun[Nat, Nat]]], M Typed[Fun2[Fun[Nat, Nat], Fun[Nat, Nat], Type0]], T Typed[SiteTensor[Type0, Type1]]) Fact {
+func (th mapOnThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]], s ext.Typed[Type1], L ext.Typed[ext.Set[ext.Fun[Nat, Nat]]], M ext.Typed[ext.Fun2[ext.Fun[Nat, Nat], ext.Fun[Nat, Nat], Type0]], T ext.Typed[SiteTensor[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, s, L, M, T)
 }
 
@@ -418,7 +479,7 @@ func (th mapOnThm) Read[S interface {
 	return mapOnReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th mapOnReading[Car0]) At[Type0, Type1 TypePhantom](J Typed[Set[Type1]], s Typed[Type1], L Typed[Set[Fun[Nat, Nat]]], M Typed[Fun2[Fun[Nat, Nat], Fun[Nat, Nat], Type0]], T Typed[SiteTensor[Type0, Type1]]) Fact {
+func (th mapOnReading[Car0]) At[Type0, Type1 TypePhantom](J ext.Typed[ext.Set[Type1]], s ext.Typed[Type1], L ext.Typed[ext.Set[ext.Fun[Nat, Nat]]], M ext.Typed[ext.Fun2[ext.Fun[Nat, Nat], ext.Fun[Nat, Nat], Type0]], T ext.Typed[SiteTensor[Type0, Type1]]) Fact {
 	return th.fact.At(J, s, L, M, T)
 }
 
@@ -434,7 +495,7 @@ func (th nonzeroAtLabelsThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th nonzeroAtLabelsThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], J Typed[Set[Type1]], T Typed[SiteTensor[Type0, Type1]], y Typed[Fun2[Type1, Nat, Nat]], s Typed[Type1]) Fact {
+func (th nonzeroAtLabelsThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]], T ext.Typed[SiteTensor[Type0, Type1]], y ext.Typed[ext.Fun2[Type1, Nat, Nat]], s ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, T, y, s)
 }
 
@@ -446,7 +507,7 @@ func (th nonzeroAtLabelsThm) Read(instance any) nonzeroAtLabelsReading {
 	return nonzeroAtLabelsReading{fact: Read(th.entry, instance)}
 }
 
-func (th nonzeroAtLabelsReading) At[Type1 TypePhantom](y Typed[Fun2[Type1, Nat, Nat]], s Typed[Type1]) Fact {
+func (th nonzeroAtLabelsReading) At[Type1 TypePhantom](y ext.Typed[ext.Fun2[Type1, Nat, Nat]], s ext.Typed[Type1]) Fact {
 	return th.fact.At(y, s)
 }
 
@@ -462,7 +523,7 @@ func (th nonzeroLabelledThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th nonzeroLabelledThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], J Typed[Set[Type1]], T Typed[SiteTensor[Type0, Type1]], s Typed[Type1]) Fact {
+func (th nonzeroLabelledThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]], T ext.Typed[SiteTensor[Type0, Type1]], s ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, T, s)
 }
 
@@ -474,7 +535,7 @@ func (th nonzeroLabelledThm) Read(instance any) nonzeroLabelledReading {
 	return nonzeroLabelledReading{fact: Read(th.entry, instance)}
 }
 
-func (th nonzeroLabelledReading) At[Type1 TypePhantom](s Typed[Type1]) Fact {
+func (th nonzeroLabelledReading) At[Type1 TypePhantom](s ext.Typed[Type1]) Fact {
 	return th.fact.At(s)
 }
 
@@ -490,7 +551,7 @@ func (th numberLabelDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th numberLabelDefThm) At(a, k Typed[Nat]) Fact {
+func (th numberLabelDefThm) At(a, k ext.Typed[Nat]) Fact {
 	return At(th.entry, a, k)
 }
 
@@ -502,7 +563,7 @@ func (th numberLabelsBijectionThm) DepName() string { return th.entry.Name }
 
 func (th numberLabelsBijectionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th numberLabelsBijectionThm) At(L Typed[Set[Fun[Nat, Nat]]]) Fact {
+func (th numberLabelsBijectionThm) At(L ext.Typed[ext.Set[ext.Fun[Nat, Nat]]]) Fact {
 	return At(th.entry, L)
 }
 
@@ -522,7 +583,7 @@ func (th numberLabelsCardThm) DepName() string { return th.entry.Name }
 
 func (th numberLabelsCardThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th numberLabelsCardThm) At(Q Typed[Nat]) Fact {
+func (th numberLabelsCardThm) At(Q ext.Typed[Nat]) Fact {
 	return At(th.entry, Q)
 }
 
@@ -538,7 +599,7 @@ func (th numberLabelsDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th numberLabelsDefThm) At(k Typed[Nat]) Fact {
+func (th numberLabelsDefThm) At(k ext.Typed[Nat]) Fact {
 	return At(th.entry, k)
 }
 
@@ -554,7 +615,7 @@ func (th onChoiceCoeffThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th onChoiceCoeffThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], J Typed[Set[Type1]], T Typed[SiteTensor[Type0, Type1]], y Typed[Fun2[Type1, Nat, Nat]]) Fact {
+func (th onChoiceCoeffThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]], T ext.Typed[SiteTensor[Type0, Type1]], y ext.Typed[ext.Fun2[Type1, Nat, Nat]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, T, y)
 }
 
@@ -566,7 +627,7 @@ func (th onChoiceCoeffThm) Read(instance any) onChoiceCoeffReading {
 	return onChoiceCoeffReading{fact: Read(th.entry, instance)}
 }
 
-func (th onChoiceCoeffReading) At[Type1 TypePhantom](y Typed[Fun2[Type1, Nat, Nat]]) Fact {
+func (th onChoiceCoeffReading) At[Type1 TypePhantom](y ext.Typed[ext.Fun2[Type1, Nat, Nat]]) Fact {
 	return th.fact.At(y)
 }
 
@@ -582,7 +643,7 @@ func (th onCoeffInThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th onCoeffInThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], J Typed[Set[Type1]], T Typed[SiteTensor[Type0, Type1]], y Typed[Fun2[Type1, Nat, Nat]]) Fact {
+func (th onCoeffInThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]], T ext.Typed[SiteTensor[Type0, Type1]], y ext.Typed[ext.Fun2[Type1, Nat, Nat]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, T, y)
 }
 
@@ -597,7 +658,7 @@ func (th onCoeffInThm) Read[S interface {
 	return onCoeffInReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th onCoeffInReading[Car0]) At[Type0, Type1 TypePhantom](J Typed[Set[Type1]], T Typed[SiteTensor[Type0, Type1]], y Typed[Fun2[Type1, Nat, Nat]]) Fact {
+func (th onCoeffInReading[Car0]) At[Type0, Type1 TypePhantom](J ext.Typed[ext.Set[Type1]], T ext.Typed[SiteTensor[Type0, Type1]], y ext.Typed[ext.Fun2[Type1, Nat, Nat]]) Fact {
 	return th.fact.At(J, T, y)
 }
 
@@ -613,7 +674,7 @@ func (th onFiniteThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th onFiniteThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], J Typed[Set[Type1]], T Typed[SiteTensor[Type0, Type1]]) Fact {
+func (th onFiniteThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]], T ext.Typed[SiteTensor[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, T)
 }
 
@@ -637,7 +698,7 @@ func (th onLabelsFiniteThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th onLabelsFiniteThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], J Typed[Set[Type1]], T Typed[SiteTensor[Type0, Type1]], s Typed[Type1]) Fact {
+func (th onLabelsFiniteThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]], T ext.Typed[SiteTensor[Type0, Type1]], s ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, T, s)
 }
 
@@ -649,7 +710,7 @@ func (th onLabelsFiniteThm) Read(instance any) onLabelsFiniteReading {
 	return onLabelsFiniteReading{fact: Read(th.entry, instance)}
 }
 
-func (th onLabelsFiniteReading) At[Type1 TypePhantom](s Typed[Type1]) Fact {
+func (th onLabelsFiniteReading) At[Type1 TypePhantom](s ext.Typed[Type1]) Fact {
 	return th.fact.At(s)
 }
 
@@ -665,7 +726,7 @@ func (th onMonoThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th onMonoThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], J, K Typed[Set[Type1]], T Typed[SiteTensor[Type0, Type1]]) Fact {
+func (th onMonoThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J, K ext.Typed[ext.Set[Type1]], T ext.Typed[SiteTensor[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, K, T)
 }
 
@@ -677,7 +738,7 @@ func (th onMonoThm) Read(instance any) onMonoReading {
 	return onMonoReading{fact: Read(th.entry, instance)}
 }
 
-func (th onMonoReading) At[Type1 TypePhantom](K Typed[Set[Type1]]) Fact {
+func (th onMonoReading) At[Type1 TypePhantom](K ext.Typed[ext.Set[Type1]]) Fact {
 	return th.fact.At(K)
 }
 
@@ -693,7 +754,7 @@ func (th onOffChoiceZeroThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th onOffChoiceZeroThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], J Typed[Set[Type1]], T Typed[SiteTensor[Type0, Type1]], y Typed[Fun2[Type1, Nat, Nat]]) Fact {
+func (th onOffChoiceZeroThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]], T ext.Typed[SiteTensor[Type0, Type1]], y ext.Typed[ext.Fun2[Type1, Nat, Nat]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, T, y)
 }
 
@@ -705,7 +766,7 @@ func (th onOffChoiceZeroThm) Read(instance any) onOffChoiceZeroReading {
 	return onOffChoiceZeroReading{fact: Read(th.entry, instance)}
 }
 
-func (th onOffChoiceZeroReading) At[Type1 TypePhantom](y Typed[Fun2[Type1, Nat, Nat]]) Fact {
+func (th onOffChoiceZeroReading) At[Type1 TypePhantom](y ext.Typed[ext.Fun2[Type1, Nat, Nat]]) Fact {
 	return th.fact.At(y)
 }
 
@@ -721,7 +782,7 @@ func (th onOutsideThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th onOutsideThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], J Typed[Set[Type1]], T Typed[SiteTensor[Type0, Type1]], s Typed[Type1]) Fact {
+func (th onOutsideThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]], T ext.Typed[SiteTensor[Type0, Type1]], s ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, T, s)
 }
 
@@ -733,8 +794,20 @@ func (th onOutsideThm) Read(instance any) onOutsideReading {
 	return onOutsideReading{fact: Read(th.entry, instance)}
 }
 
-func (th onOutsideReading) At[Type1 TypePhantom](s Typed[Type1]) Fact {
+func (th onOutsideReading) At[Type1 TypePhantom](s ext.Typed[Type1]) Fact {
 	return th.fact.At(s)
+}
+
+type pairLabelProjectionsThm struct{ entry *registry.ProofEntry }
+
+func (th pairLabelProjectionsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th pairLabelProjectionsThm) DepName() string { return th.entry.Name }
+
+func (th pairLabelProjectionsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th pairLabelProjectionsThm) At(L, K ext.Typed[ext.Set[ext.Fun[Nat, Nat]]], x ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return At(th.entry, L, K, x)
 }
 
 type powerLabelsCardThm struct{ entry *registry.ProofEntry }
@@ -749,7 +822,7 @@ func (th powerLabelsCardThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th powerLabelsCardThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], T Typed[SiteTensor[Type0, Type1]], n Typed[Nat], s Typed[Type1]) Fact {
+func (th powerLabelsCardThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], T ext.Typed[SiteTensor[Type0, Type1]], n ext.Typed[Nat], s ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, T, n, s)
 }
 
@@ -765,7 +838,7 @@ func (th powerNonzeroThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th powerNonzeroThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], J Typed[Set[Type1]], T Typed[SiteTensor[Type0, Type1]], n Typed[Nat], y Typed[Fun2[Type1, Nat, Nat]]) Fact {
+func (th powerNonzeroThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]], T ext.Typed[SiteTensor[Type0, Type1]], n ext.Typed[Nat], y ext.Typed[ext.Fun2[Type1, Nat, Nat]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, T, n, y)
 }
 
@@ -780,7 +853,7 @@ func (th powerNonzeroThm) Read[S interface {
 	return powerNonzeroReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th powerNonzeroReading[Car0]) At[Type0, Type1 TypePhantom](J Typed[Set[Type1]], T Typed[SiteTensor[Type0, Type1]], n Typed[Nat], y Typed[Fun2[Type1, Nat, Nat]]) Fact {
+func (th powerNonzeroReading[Car0]) At[Type0, Type1 TypePhantom](J ext.Typed[ext.Set[Type1]], T ext.Typed[SiteTensor[Type0, Type1]], n ext.Typed[Nat], y ext.Typed[ext.Fun2[Type1, Nat, Nat]]) Fact {
 	return th.fact.At(J, T, n, y)
 }
 
@@ -796,7 +869,7 @@ func (th powerOnThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th powerOnThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], J Typed[Set[Type1]], T Typed[SiteTensor[Type0, Type1]], n Typed[Nat]) Fact {
+func (th powerOnThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]], T ext.Typed[SiteTensor[Type0, Type1]], n ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, T, n)
 }
 
@@ -811,7 +884,7 @@ func (th powerOnThm) Read[S interface {
 	return powerOnReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th powerOnReading[Car0]) At[Type0, Type1 TypePhantom](J Typed[Set[Type1]], T Typed[SiteTensor[Type0, Type1]], n Typed[Nat]) Fact {
+func (th powerOnReading[Car0]) At[Type0, Type1 TypePhantom](J ext.Typed[ext.Set[Type1]], T ext.Typed[SiteTensor[Type0, Type1]], n ext.Typed[Nat]) Fact {
 	return th.fact.At(J, T, n)
 }
 
@@ -827,7 +900,7 @@ func (th productCoeffPairingThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th productCoeffPairingThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], T, U Typed[SiteTensor[Type0, Type1]], y, z Typed[Fun2[Type1, Nat, Nat]]) Fact {
+func (th productCoeffPairingThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], T, U ext.Typed[SiteTensor[Type0, Type1]], y, z ext.Typed[ext.Fun2[Type1, Nat, Nat]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, T, U, y, z)
 }
 
@@ -843,7 +916,7 @@ func (th productNonzeroThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th productNonzeroThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], J Typed[Set[Type1]], T, U Typed[SiteTensor[Type0, Type1]], y, z Typed[Fun2[Type1, Nat, Nat]]) Fact {
+func (th productNonzeroThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]], T, U ext.Typed[SiteTensor[Type0, Type1]], y, z ext.Typed[ext.Fun2[Type1, Nat, Nat]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, T, U, y, z)
 }
 
@@ -858,7 +931,7 @@ func (th productNonzeroThm) Read[S interface {
 	return productNonzeroReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th productNonzeroReading[Car0]) At[Type0, Type1 TypePhantom](J Typed[Set[Type1]], T, U Typed[SiteTensor[Type0, Type1]], y, z Typed[Fun2[Type1, Nat, Nat]]) Fact {
+func (th productNonzeroReading[Car0]) At[Type0, Type1 TypePhantom](J ext.Typed[ext.Set[Type1]], T, U ext.Typed[SiteTensor[Type0, Type1]], y, z ext.Typed[ext.Fun2[Type1, Nat, Nat]]) Fact {
 	return th.fact.At(J, T, U, y, z)
 }
 
@@ -874,7 +947,7 @@ func (th productOnThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th productOnThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], J Typed[Set[Type1]], T, U Typed[SiteTensor[Type0, Type1]]) Fact {
+func (th productOnThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]], T, U ext.Typed[SiteTensor[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, T, U)
 }
 
@@ -889,7 +962,7 @@ func (th productOnThm) Read[S interface {
 	return productOnReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th productOnReading[Car0]) At[Type0, Type1 TypePhantom](J Typed[Set[Type1]], T, U Typed[SiteTensor[Type0, Type1]]) Fact {
+func (th productOnReading[Car0]) At[Type0, Type1 TypePhantom](J ext.Typed[ext.Set[Type1]], T, U ext.Typed[SiteTensor[Type0, Type1]]) Fact {
 	return th.fact.At(J, T, U)
 }
 
@@ -905,7 +978,7 @@ func (th restrictionBothWaysThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th restrictionBothWaysThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], J Typed[Set[Type1]], T, U Typed[SiteTensor[Type0, Type1]], φ, ψ Typed[Fun3[Type1, Fun[Nat, Nat], Nat, Nat]]) Fact {
+func (th restrictionBothWaysThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]], T, U ext.Typed[SiteTensor[Type0, Type1]], φ, ψ ext.Typed[ext.Fun3[Type1, ext.Fun[Nat, Nat], Nat, Nat]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, T, U, φ, ψ)
 }
 
@@ -920,7 +993,7 @@ func (th restrictionBothWaysThm) Read[S interface {
 	return restrictionBothWaysReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th restrictionBothWaysReading[Car0]) At[Type0, Type1 TypePhantom](J Typed[Set[Type1]], T, U Typed[SiteTensor[Type0, Type1]], φ, ψ Typed[Fun3[Type1, Fun[Nat, Nat], Nat, Nat]]) Fact {
+func (th restrictionBothWaysReading[Car0]) At[Type0, Type1 TypePhantom](J ext.Typed[ext.Set[Type1]], T, U ext.Typed[SiteTensor[Type0, Type1]], φ, ψ ext.Typed[ext.Fun3[Type1, ext.Fun[Nat, Nat], Nat, Nat]]) Fact {
 	return th.fact.At(J, T, U, φ, ψ)
 }
 
@@ -936,7 +1009,7 @@ func (th restrictionByLabelMapThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th restrictionByLabelMapThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], J Typed[Set[Type1]], T, U Typed[SiteTensor[Type0, Type1]], φ Typed[Fun3[Type1, Fun[Nat, Nat], Nat, Nat]]) Fact {
+func (th restrictionByLabelMapThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]], T, U ext.Typed[SiteTensor[Type0, Type1]], φ ext.Typed[ext.Fun3[Type1, ext.Fun[Nat, Nat], Nat, Nat]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, T, U, φ)
 }
 
@@ -951,7 +1024,7 @@ func (th restrictionByLabelMapThm) Read[S interface {
 	return restrictionByLabelMapReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th restrictionByLabelMapReading[Car0]) At[Type0, Type1 TypePhantom](J Typed[Set[Type1]], T, U Typed[SiteTensor[Type0, Type1]], φ Typed[Fun3[Type1, Fun[Nat, Nat], Nat, Nat]]) Fact {
+func (th restrictionByLabelMapReading[Car0]) At[Type0, Type1 TypePhantom](J ext.Typed[ext.Set[Type1]], T, U ext.Typed[SiteTensor[Type0, Type1]], φ ext.Typed[ext.Fun3[Type1, ext.Fun[Nat, Nat], Nat, Nat]]) Fact {
 	return th.fact.At(J, T, U, φ)
 }
 
@@ -967,7 +1040,7 @@ func (th restrictionByMatricesThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th restrictionByMatricesThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], J, K Typed[Set[Type1]], T, U Typed[SiteTensor[Type0, Type1]], M Typed[Fun3[Type1, Fun[Nat, Nat], Fun[Nat, Nat], Type0]]) Fact {
+func (th restrictionByMatricesThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J, K ext.Typed[ext.Set[Type1]], T, U ext.Typed[SiteTensor[Type0, Type1]], M ext.Typed[ext.Fun3[Type1, ext.Fun[Nat, Nat], ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, K, T, U, M)
 }
 
@@ -982,7 +1055,7 @@ func (th restrictionByMatricesThm) Read[S interface {
 	return restrictionByMatricesReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th restrictionByMatricesReading[Car0]) At[Type0, Type1 TypePhantom](J, K Typed[Set[Type1]], T, U Typed[SiteTensor[Type0, Type1]], M Typed[Fun3[Type1, Fun[Nat, Nat], Fun[Nat, Nat], Type0]]) Fact {
+func (th restrictionByMatricesReading[Car0]) At[Type0, Type1 TypePhantom](J, K ext.Typed[ext.Set[Type1]], T, U ext.Typed[SiteTensor[Type0, Type1]], M ext.Typed[ext.Fun3[Type1, ext.Fun[Nat, Nat], ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.fact.At(J, K, T, U, M)
 }
 
@@ -998,7 +1071,7 @@ func (th restrictionByMatricesEverySiteThm) Inst(bindA, bindB TypeBinding) Fact 
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th restrictionByMatricesEverySiteThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], J Typed[Set[Type1]], T, U Typed[SiteTensor[Type0, Type1]], M Typed[Fun3[Type1, Fun[Nat, Nat], Fun[Nat, Nat], Type0]]) Fact {
+func (th restrictionByMatricesEverySiteThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]], T, U ext.Typed[SiteTensor[Type0, Type1]], M ext.Typed[ext.Fun3[Type1, ext.Fun[Nat, Nat], ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, T, U, M)
 }
 
@@ -1013,7 +1086,7 @@ func (th restrictionByMatricesEverySiteThm) Read[S interface {
 	return restrictionByMatricesEverySiteReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th restrictionByMatricesEverySiteReading[Car0]) At[Type0, Type1 TypePhantom](J Typed[Set[Type1]], T, U Typed[SiteTensor[Type0, Type1]], M Typed[Fun3[Type1, Fun[Nat, Nat], Fun[Nat, Nat], Type0]]) Fact {
+func (th restrictionByMatricesEverySiteReading[Car0]) At[Type0, Type1 TypePhantom](J ext.Typed[ext.Set[Type1]], T, U ext.Typed[SiteTensor[Type0, Type1]], M ext.Typed[ext.Fun3[Type1, ext.Fun[Nat, Nat], ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.fact.At(J, T, U, M)
 }
 
@@ -1029,7 +1102,7 @@ func (th restrictionMapThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th restrictionMapThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], J Typed[Set[Type1]], s Typed[Type1], L Typed[Set[Fun[Nat, Nat]]], M Typed[Fun2[Fun[Nat, Nat], Fun[Nat, Nat], Type0]], T, U Typed[SiteTensor[Type0, Type1]]) Fact {
+func (th restrictionMapThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]], s ext.Typed[Type1], L ext.Typed[ext.Set[ext.Fun[Nat, Nat]]], M ext.Typed[ext.Fun2[ext.Fun[Nat, Nat], ext.Fun[Nat, Nat], Type0]], T, U ext.Typed[SiteTensor[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, s, L, M, T, U)
 }
 
@@ -1041,7 +1114,7 @@ func (th restrictionMapThm) Read(instance any) restrictionMapReading {
 	return restrictionMapReading{fact: Read(th.entry, instance)}
 }
 
-func (th restrictionMapReading) At[Type0, Type1 TypePhantom](s *Member[Type1, on.Any], L Typed[Set[Fun[Nat, Nat]]], M Typed[Fun2[Fun[Nat, Nat], Fun[Nat, Nat], Type0]]) proof.PremiseGroup {
+func (th restrictionMapReading) At[Type0, Type1 TypePhantom](s *proof.Member[Type1, on.Any], L ext.Typed[ext.Set[ext.Fun[Nat, Nat]]], M ext.Typed[ext.Fun2[ext.Fun[Nat, Nat], ext.Fun[Nat, Nat], Type0]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(s, L, M), s)
 }
 
@@ -1057,7 +1130,7 @@ func (th restrictionMonoThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th restrictionMonoThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], J, K Typed[Set[Type1]], T, U Typed[SiteTensor[Type0, Type1]]) Fact {
+func (th restrictionMonoThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J, K ext.Typed[ext.Set[Type1]], T, U ext.Typed[SiteTensor[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, K, T, U)
 }
 
@@ -1069,7 +1142,7 @@ func (th restrictionMonoThm) Read(instance any) restrictionMonoReading {
 	return restrictionMonoReading{fact: Read(th.entry, instance)}
 }
 
-func (th restrictionMonoReading) At[Type1 TypePhantom](K Typed[Set[Type1]]) Fact {
+func (th restrictionMonoReading) At[Type1 TypePhantom](K ext.Typed[ext.Set[Type1]]) Fact {
 	return th.fact.At(K)
 }
 
@@ -1085,7 +1158,7 @@ func (th restrictionNonzeroThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th restrictionNonzeroThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], J Typed[Set[Type1]], T, U Typed[SiteTensor[Type0, Type1]]) Fact {
+func (th restrictionNonzeroThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]], T, U ext.Typed[SiteTensor[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, T, U)
 }
 
@@ -1100,7 +1173,7 @@ func (th restrictionNonzeroThm) Read[S interface {
 	return restrictionNonzeroReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th restrictionNonzeroReading[Car0]) At[Type0, Type1 TypePhantom](J Typed[Set[Type1]], T, U Typed[SiteTensor[Type0, Type1]]) Fact {
+func (th restrictionNonzeroReading[Car0]) At[Type0, Type1 TypePhantom](J ext.Typed[ext.Set[Type1]], T, U ext.Typed[SiteTensor[Type0, Type1]]) Fact {
 	return th.fact.At(J, T, U)
 }
 
@@ -1116,7 +1189,7 @@ func (th restrictionOnThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th restrictionOnThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], J Typed[Set[Type1]], T, U Typed[SiteTensor[Type0, Type1]]) Fact {
+func (th restrictionOnThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]], T, U ext.Typed[SiteTensor[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, T, U)
 }
 
@@ -1131,7 +1204,7 @@ func (th restrictionOnThm) Read[S interface {
 	return restrictionOnReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th restrictionOnReading[Car0]) At[Type0, Type1 TypePhantom](J Typed[Set[Type1]], T, U Typed[SiteTensor[Type0, Type1]]) Fact {
+func (th restrictionOnReading[Car0]) At[Type0, Type1 TypePhantom](J ext.Typed[ext.Set[Type1]], T, U ext.Typed[SiteTensor[Type0, Type1]]) Fact {
 	return th.fact.At(J, T, U)
 }
 
@@ -1147,7 +1220,7 @@ func (th restrictionReflThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th restrictionReflThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], J Typed[Set[Type1]], T Typed[SiteTensor[Type0, Type1]]) Fact {
+func (th restrictionReflThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]], T ext.Typed[SiteTensor[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, T)
 }
 
@@ -1171,7 +1244,7 @@ func (th restrictionTransThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th restrictionTransThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], J Typed[Set[Type1]], T, U, V Typed[SiteTensor[Type0, Type1]]) Fact {
+func (th restrictionTransThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]], T, U, V ext.Typed[SiteTensor[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, T, U, V)
 }
 
@@ -1183,8 +1256,225 @@ func (th restrictionTransThm) Read(instance any) restrictionTransReading {
 	return restrictionTransReading{fact: Read(th.entry, instance)}
 }
 
-func (th restrictionTransReading) At[Type0, Type1 TypePhantom](V Typed[SiteTensor[Type0, Type1]]) Fact {
+func (th restrictionTransReading) At[Type0, Type1 TypePhantom](V ext.Typed[SiteTensor[Type0, Type1]]) Fact {
 	return th.fact.At(V)
+}
+
+type restrictsFromWordDiagonalThm struct{ entry *registry.ProofEntry }
+
+func (th restrictsFromWordDiagonalThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th restrictsFromWordDiagonalThm) DepName() string { return th.entry.Name }
+
+func (th restrictsFromWordDiagonalThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th restrictsFromWordDiagonalThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th restrictsFromWordDiagonalThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]], T ext.Typed[SiteTensor[Type0, Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, T)
+}
+
+type restrictsFromWordDiagonalReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th restrictsFromWordDiagonalReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th restrictsFromWordDiagonalThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) restrictsFromWordDiagonalReading[Car0] {
+	return restrictsFromWordDiagonalReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th restrictsFromWordDiagonalReading[Car0]) At[Type0, Type1 TypePhantom](J ext.Typed[ext.Set[Type1]], T ext.Typed[SiteTensor[Type0, Type1]]) Fact {
+	return th.fact.At(J, T)
+}
+
+type scalarLiftInverseThm struct{ entry *registry.ProofEntry }
+
+func (th scalarLiftInverseThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th scalarLiftInverseThm) DepName() string { return th.entry.Name }
+
+func (th scalarLiftInverseThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th scalarLiftInverseThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC)
+}
+
+func (th scalarLiftInverseThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]], i ext.Typed[ext.Fun[Type0, Type2]], j ext.Typed[ext.Fun[Type2, Type0]], T ext.Typed[SiteTensor[Type0, Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(R, J, i, j, T)
+}
+
+type scalarLiftInverseReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th scalarLiftInverseReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th scalarLiftInverseThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) scalarLiftInverseReading[Car0] {
+	return scalarLiftInverseReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th scalarLiftInverseReading[Car0]) At[Type0, Type1, Type2 TypePhantom](J ext.Typed[ext.Set[Type1]], i ext.Typed[ext.Fun[Type0, Type2]], j ext.Typed[ext.Fun[Type2, Type0]], T ext.Typed[SiteTensor[Type0, Type1]]) Fact {
+	return th.fact.At(J, i, j, T)
+}
+
+type scalarLiftMapThm struct{ entry *registry.ProofEntry }
+
+func (th scalarLiftMapThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th scalarLiftMapThm) DepName() string { return th.entry.Name }
+
+func (th scalarLiftMapThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th scalarLiftMapThm) Inst(bindA, bindC, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindC, bindB)
+}
+
+func (th scalarLiftMapThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[RingOps[Type1]], J ext.Typed[ext.Set[Type2]], i ext.Typed[ext.Fun[Type0, Type1]], s ext.Typed[Type2], L ext.Typed[ext.Set[ext.Fun[Nat, Nat]]], M ext.Typed[ext.Fun2[ext.Fun[Nat, Nat], ext.Fun[Nat, Nat], Type0]], T ext.Typed[SiteTensor[Type0, Type2]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindB[Type2]()).At(R, S, J, i, s, L, M, T)
+}
+
+type scalarLiftMapReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th scalarLiftMapReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th scalarLiftMapThm) Read[S interface {
+	proof.StructurePhantom
+	ring_homomorphism.RingHomomorphismStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) scalarLiftMapReading[Car0, Car1] {
+	return scalarLiftMapReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}
+
+func (th scalarLiftMapReading[Car0, Car1]) At[Type0, Type2 TypePhantom](J ext.Typed[ext.Set[Type2]], s ext.Typed[Type2], L ext.Typed[ext.Set[ext.Fun[Nat, Nat]]], M ext.Typed[ext.Fun2[ext.Fun[Nat, Nat], ext.Fun[Nat, Nat], Type0]], T ext.Typed[SiteTensor[Type0, Type2]]) Fact {
+	return th.fact.At(J, s, L, M, T)
+}
+
+type scalarLiftOnThm struct{ entry *registry.ProofEntry }
+
+func (th scalarLiftOnThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th scalarLiftOnThm) DepName() string { return th.entry.Name }
+
+func (th scalarLiftOnThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th scalarLiftOnThm) Inst(bindA, bindC, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindC, bindB)
+}
+
+func (th scalarLiftOnThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[RingOps[Type1]], J ext.Typed[ext.Set[Type2]], i ext.Typed[ext.Fun[Type0, Type1]], T ext.Typed[SiteTensor[Type0, Type2]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindB[Type2]()).At(R, S, J, i, T)
+}
+
+type scalarLiftOnReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th scalarLiftOnReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th scalarLiftOnThm) Read[S interface {
+	proof.StructurePhantom
+	ring_homomorphism.RingHomomorphismStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) scalarLiftOnReading[Car0, Car1] {
+	return scalarLiftOnReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}
+
+func (th scalarLiftOnReading[Car0, Car1]) At[Type0, Type2 TypePhantom](J ext.Typed[ext.Set[Type2]], T ext.Typed[SiteTensor[Type0, Type2]]) Fact {
+	return th.fact.At(J, T)
+}
+
+type scalarLiftProductSumThm struct{ entry *registry.ProofEntry }
+
+func (th scalarLiftProductSumThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th scalarLiftProductSumThm) DepName() string { return th.entry.Name }
+
+func (th scalarLiftProductSumThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th scalarLiftProductSumThm) Inst(bindA, bindC, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindC, bindB)
+}
+
+func (th scalarLiftProductSumThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[RingOps[Type1]], J ext.Typed[ext.Set[Type2]], i ext.Typed[ext.Fun[Type0, Type1]], T, U ext.Typed[SiteTensor[Type0, Type2]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindB[Type2]()).At(R, S, J, i, T, U)
+}
+
+type scalarLiftProductSumReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th scalarLiftProductSumReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th scalarLiftProductSumThm) Read[S interface {
+	proof.StructurePhantom
+	ring_homomorphism.RingHomomorphismStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) scalarLiftProductSumReading[Car0, Car1] {
+	return scalarLiftProductSumReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}
+
+func (th scalarLiftProductSumReading[Car0, Car1]) At[Type0, Type2 TypePhantom](J ext.Typed[ext.Set[Type2]], T, U ext.Typed[SiteTensor[Type0, Type2]]) Fact {
+	return th.fact.At(J, T, U)
+}
+
+type scalarLiftRestrictionThm struct{ entry *registry.ProofEntry }
+
+func (th scalarLiftRestrictionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th scalarLiftRestrictionThm) DepName() string { return th.entry.Name }
+
+func (th scalarLiftRestrictionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th scalarLiftRestrictionThm) Inst(bindA, bindC, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindC, bindB)
+}
+
+func (th scalarLiftRestrictionThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[RingOps[Type1]], J ext.Typed[ext.Set[Type2]], i ext.Typed[ext.Fun[Type0, Type1]], T, U ext.Typed[SiteTensor[Type0, Type2]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindB[Type2]()).At(R, S, J, i, T, U)
+}
+
+type scalarLiftRestrictionReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th scalarLiftRestrictionReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th scalarLiftRestrictionThm) Read[S interface {
+	proof.StructurePhantom
+	ring_homomorphism.RingHomomorphismStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) scalarLiftRestrictionReading[Car0, Car1] {
+	return scalarLiftRestrictionReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}
+
+func (th scalarLiftRestrictionReading[Car0, Car1]) At[Type0, Type2 TypePhantom](J ext.Typed[ext.Set[Type2]], T, U ext.Typed[SiteTensor[Type0, Type2]]) Fact {
+	return th.fact.At(J, T, U)
+}
+
+type scalarLiftUnitDiagonalThm struct{ entry *registry.ProofEntry }
+
+func (th scalarLiftUnitDiagonalThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th scalarLiftUnitDiagonalThm) DepName() string { return th.entry.Name }
+
+func (th scalarLiftUnitDiagonalThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th scalarLiftUnitDiagonalThm) Inst(bindA, bindC, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindC, bindB)
+}
+
+func (th scalarLiftUnitDiagonalThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[RingOps[Type1]], J ext.Typed[ext.Set[Type2]], i ext.Typed[ext.Fun[Type0, Type1]], L ext.Typed[ext.Set[ext.Fun[Nat, Nat]]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindB[Type2]()).At(R, S, J, i, L)
+}
+
+type scalarLiftUnitDiagonalReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th scalarLiftUnitDiagonalReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th scalarLiftUnitDiagonalThm) Read[S interface {
+	proof.StructurePhantom
+	ring_homomorphism.RingHomomorphismStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) scalarLiftUnitDiagonalReading[Car0, Car1] {
+	return scalarLiftUnitDiagonalReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}
+
+func (th scalarLiftUnitDiagonalReading[Car0, Car1]) At[Type2 TypePhantom](J ext.Typed[ext.Set[Type2]], L ext.Typed[ext.Set[ext.Fun[Nat, Nat]]]) Fact {
+	return th.fact.At(J, L)
 }
 
 type siteCoeffDefThm struct{ entry *registry.ProofEntry }
@@ -1203,8 +1493,28 @@ func (th siteCoeffDefThm) Inst(bindB, bindA TypeBinding) Fact {
 	return Inst(th.entry, bindB, bindA)
 }
 
-func (th siteCoeffDefThm) At[Type0, Type1 TypePhantom](a Typed[Fun2[Type0, Fun[Nat, Nat], Bool]], b Typed[Fun[Fun2[Type0, Nat, Nat], Type1]]) Fact {
+func (th siteCoeffDefThm) At[Type0, Type1 TypePhantom](a ext.Typed[ext.Fun2[Type0, ext.Fun[Nat, Nat], Bool]], b ext.Typed[ext.Fun[ext.Fun2[Type0, Nat, Nat], Type1]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1]()).At(a, b)
+}
+
+type siteCutFactorizationDefThm struct{ entry *registry.ProofEntry }
+
+func (th siteCutFactorizationDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th siteCutFactorizationDefThm) DepName() string { return th.entry.Name }
+
+func (th siteCutFactorizationDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th siteCutFactorizationDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th siteCutFactorizationDefThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC)
+}
+
+func (th siteCutFactorizationDefThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], J, S ext.Typed[ext.Set[Type1]], K ext.Typed[ext.Set[Type2]], T ext.Typed[SiteTensor[Type0, Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(R, J, S, K, T)
 }
 
 type siteDiagonalDefThm struct{ entry *registry.ProofEntry }
@@ -1223,7 +1533,7 @@ func (th siteDiagonalDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th siteDiagonalDefThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], S Typed[Set[Type1]], L Typed[Set[Fun[Nat, Nat]]]) Fact {
+func (th siteDiagonalDefThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Set[Type1]], L ext.Typed[ext.Set[ext.Fun[Nat, Nat]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, S, L)
 }
 
@@ -1243,7 +1553,7 @@ func (th siteDirectSumDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th siteDirectSumDefThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], J Typed[Set[Type1]], T, U Typed[SiteTensor[Type0, Type1]]) Fact {
+func (th siteDirectSumDefThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]], T, U ext.Typed[SiteTensor[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, T, U)
 }
 
@@ -1263,7 +1573,7 @@ func (th siteLabelsDefThm) Inst(bindB, bindA TypeBinding) Fact {
 	return Inst(th.entry, bindB, bindA)
 }
 
-func (th siteLabelsDefThm) At[Type0, Type1 TypePhantom](a Typed[Fun2[Type0, Fun[Nat, Nat], Bool]], b Typed[Fun[Fun2[Type0, Nat, Nat], Type1]]) Fact {
+func (th siteLabelsDefThm) At[Type0, Type1 TypePhantom](a ext.Typed[ext.Fun2[Type0, ext.Fun[Nat, Nat], Bool]], b ext.Typed[ext.Fun[ext.Fun2[Type0, Nat, Nat], Type1]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1]()).At(a, b)
 }
 
@@ -1283,8 +1593,28 @@ func (th siteMapDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th siteMapDefThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], s Typed[Type1], L Typed[Set[Fun[Nat, Nat]]], M Typed[Fun2[Fun[Nat, Nat], Fun[Nat, Nat], Type0]], T Typed[SiteTensor[Type0, Type1]]) Fact {
+func (th siteMapDefThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], s ext.Typed[Type1], L ext.Typed[ext.Set[ext.Fun[Nat, Nat]]], M ext.Typed[ext.Fun2[ext.Fun[Nat, Nat], ext.Fun[Nat, Nat], Type0]], T ext.Typed[SiteTensor[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, s, L, M, T)
+}
+
+type siteNonzeroDefThm struct{ entry *registry.ProofEntry }
+
+func (th siteNonzeroDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th siteNonzeroDefThm) DepName() string { return th.entry.Name }
+
+func (th siteNonzeroDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th siteNonzeroDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th siteNonzeroDefThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th siteNonzeroDefThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], T ext.Typed[SiteTensor[Type0, Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, T)
 }
 
 type siteProductDefThm struct{ entry *registry.ProofEntry }
@@ -1303,7 +1633,7 @@ func (th siteProductDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th siteProductDefThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], T, U Typed[SiteTensor[Type0, Type1]]) Fact {
+func (th siteProductDefThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], T, U ext.Typed[SiteTensor[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, T, U)
 }
 
@@ -1323,8 +1653,39 @@ func (th siteRestrictionDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th siteRestrictionDefThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], J Typed[Set[Type1]], T, U Typed[SiteTensor[Type0, Type1]]) Fact {
+func (th siteRestrictionDefThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]], T, U ext.Typed[SiteTensor[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, T, U)
+}
+
+type siteSliceRestrictionThm struct{ entry *registry.ProofEntry }
+
+func (th siteSliceRestrictionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th siteSliceRestrictionThm) DepName() string { return th.entry.Name }
+
+func (th siteSliceRestrictionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th siteSliceRestrictionThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th siteSliceRestrictionThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]], T ext.Typed[SiteTensor[Type0, Type1]], s ext.Typed[Type1], K ext.Typed[ext.Set[ext.Fun[Nat, Nat]]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, T, s, K)
+}
+
+type siteSliceRestrictionReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th siteSliceRestrictionReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th siteSliceRestrictionThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) siteSliceRestrictionReading[Car0] {
+	return siteSliceRestrictionReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th siteSliceRestrictionReading[Car0]) At[Type0, Type1 TypePhantom](J ext.Typed[ext.Set[Type1]], T ext.Typed[SiteTensor[Type0, Type1]], s ext.Typed[Type1], K ext.Typed[ext.Set[ext.Fun[Nat, Nat]]]) Fact {
+	return th.fact.At(J, T, s, K)
 }
 
 type siteSumDefThm struct{ entry *registry.ProofEntry }
@@ -1343,7 +1704,7 @@ func (th siteSumDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th siteSumDefThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], T, U Typed[SiteTensor[Type0, Type1]]) Fact {
+func (th siteSumDefThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], T, U ext.Typed[SiteTensor[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, T, U)
 }
 
@@ -1359,7 +1720,7 @@ func (th siteTensorEqThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th siteTensorEqThm) At[Type0, Type1 TypePhantom](u, v Typed[SiteTensor[Type0, Type1]]) Fact {
+func (th siteTensorEqThm) At[Type0, Type1 TypePhantom](u, v ext.Typed[SiteTensor[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(u, v)
 }
 
@@ -1375,7 +1736,7 @@ func (th siteTensorInductionThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th siteTensorInductionThm) At[Type0, Type1 TypePhantom](P Typed[Set[SiteTensor[Type0, Type1]]], x Typed[SiteTensor[Type0, Type1]]) Fact {
+func (th siteTensorInductionThm) At[Type0, Type1 TypePhantom](P ext.Typed[ext.Set[SiteTensor[Type0, Type1]]], x ext.Typed[SiteTensor[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(P, x)
 }
 
@@ -1391,7 +1752,7 @@ func (th siteTensorOfInjectiveThm) Inst(bindB, bindA TypeBinding) Fact {
 	return Inst(th.entry, bindB, bindA)
 }
 
-func (th siteTensorOfInjectiveThm) At[Type0, Type1 TypePhantom](a0 Typed[Fun2[Type0, Fun[Nat, Nat], Bool]], a1 Typed[Fun[Fun2[Type0, Nat, Nat], Type1]], a0_ Typed[Fun2[Type0, Fun[Nat, Nat], Bool]], a1_ Typed[Fun[Fun2[Type0, Nat, Nat], Type1]]) Fact {
+func (th siteTensorOfInjectiveThm) At[Type0, Type1 TypePhantom](a0 ext.Typed[ext.Fun2[Type0, ext.Fun[Nat, Nat], Bool]], a1 ext.Typed[ext.Fun[ext.Fun2[Type0, Nat, Nat], Type1]], a0_ ext.Typed[ext.Fun2[Type0, ext.Fun[Nat, Nat], Bool]], a1_ ext.Typed[ext.Fun[ext.Fun2[Type0, Nat, Nat], Type1]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1]()).At(a0, a1, a0_, a1_)
 }
 
@@ -1411,7 +1772,7 @@ func (th siteTensorOnDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th siteTensorOnDefThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], J Typed[Set[Type1]], T Typed[SiteTensor[Type0, Type1]]) Fact {
+func (th siteTensorOnDefThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]], T ext.Typed[SiteTensor[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, T)
 }
 
@@ -1427,7 +1788,7 @@ func (th siteTensorRecursionThm) Inst(bindB, bindA, bindZ TypeBinding) Fact {
 	return Inst(th.entry, bindB, bindA, bindZ)
 }
 
-func (th siteTensorRecursionThm) At[Type0, Type1, Type2 TypePhantom](site_tensor_of_ Typed[Fun2[Fun2[Type0, Fun[Nat, Nat], Bool], Fun[Fun2[Type0, Nat, Nat], Type1], Type2]]) Fact {
+func (th siteTensorRecursionThm) At[Type0, Type1, Type2 TypePhantom](site_tensor_of_ ext.Typed[ext.Fun2[ext.Fun2[Type0, ext.Fun[Nat, Nat], Bool], ext.Fun[ext.Fun2[Type0, Nat, Nat], Type1], Type2]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindZ[Type2]()).At(site_tensor_of_)
 }
 
@@ -1447,7 +1808,7 @@ func (th siteUnitDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th siteUnitDefThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]]) Fact {
+func (th siteUnitDefThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R)
 }
 
@@ -1463,7 +1824,7 @@ func (th sumBelowDirectSumThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th sumBelowDirectSumThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], J Typed[Set[Type1]], T, U Typed[SiteTensor[Type0, Type1]]) Fact {
+func (th sumBelowDirectSumThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]], T, U ext.Typed[SiteTensor[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, T, U)
 }
 
@@ -1478,7 +1839,7 @@ func (th sumBelowDirectSumThm) Read[S interface {
 	return sumBelowDirectSumReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th sumBelowDirectSumReading[Car0]) At[Type0, Type1 TypePhantom](J Typed[Set[Type1]], T, U Typed[SiteTensor[Type0, Type1]]) Fact {
+func (th sumBelowDirectSumReading[Car0]) At[Type0, Type1 TypePhantom](J ext.Typed[ext.Set[Type1]], T, U ext.Typed[SiteTensor[Type0, Type1]]) Fact {
 	return th.fact.At(J, T, U)
 }
 
@@ -1490,7 +1851,7 @@ func (th taggedLabelsApartThm) DepName() string { return th.entry.Name }
 
 func (th taggedLabelsApartThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th taggedLabelsApartThm) At(u, v Typed[Fun[Nat, Nat]]) Fact {
+func (th taggedLabelsApartThm) At(u, v ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return At(th.entry, u, v)
 }
 
@@ -1506,7 +1867,7 @@ func (th unitDiagonalThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th unitDiagonalThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], S Typed[Set[Type1]]) Fact {
+func (th unitDiagonalThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, S)
 }
 
@@ -1522,7 +1883,7 @@ func (th unitOnThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th unitOnThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], J Typed[Set[Type1]]) Fact {
+func (th unitOnThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J)
 }
 
@@ -1537,8 +1898,32 @@ func (th unitOnThm) Read[S interface {
 	return unitOnReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th unitOnReading[Car0]) At[Type1 TypePhantom](J Typed[Set[Type1]]) Fact {
+func (th unitOnReading[Car0]) At[Type1 TypePhantom](J ext.Typed[ext.Set[Type1]]) Fact {
 	return th.fact.At(J)
+}
+
+type wordsOfFormatThm struct{ entry *registry.ProofEntry }
+
+func (th wordsOfFormatThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th wordsOfFormatThm) DepName() string { return th.entry.Name }
+
+func (th wordsOfFormatThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th wordsOfFormatThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th wordsOfFormatThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]], T ext.Typed[SiteTensor[Type0, Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, T)
+}
+
+type wordsOfFormatReading struct{ fact Fact }
+
+func (th wordsOfFormatReading) AsFact() Fact { return th.fact }
+
+func (th wordsOfFormatThm) Read(instance any) wordsOfFormatReading {
+	return wordsOfFormatReading{fact: Read(th.entry, instance)}
 }
 
 type zeroRestrictionThm struct{ entry *registry.ProofEntry }
@@ -1553,7 +1938,7 @@ func (th zeroRestrictionThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th zeroRestrictionThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], J Typed[Set[Type1]], T, U Typed[SiteTensor[Type0, Type1]]) Fact {
+func (th zeroRestrictionThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]], T, U ext.Typed[SiteTensor[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, T, U)
 }
 
@@ -1568,7 +1953,7 @@ func (th zeroRestrictionThm) Read[S interface {
 	return zeroRestrictionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th zeroRestrictionReading[Car0]) At[Type0, Type1 TypePhantom](J Typed[Set[Type1]], T, U Typed[SiteTensor[Type0, Type1]]) Fact {
+func (th zeroRestrictionReading[Car0]) At[Type0, Type1 TypePhantom](J ext.Typed[ext.Set[Type1]], T, U ext.Typed[SiteTensor[Type0, Type1]]) Fact {
 	return th.fact.At(J, T, U)
 }
 
@@ -1584,6 +1969,6 @@ func (th taggedChoiceThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th taggedChoiceThm) At[Type0 TypePhantom](J Typed[Set[Type0]], X Typed[Fun2[Type0, Fun[Nat, Nat], Bool]], t Typed[Fun[Nat, Nat]], w Typed[Fun2[Type0, Nat, Nat]]) Fact {
+func (th taggedChoiceThm) At[Type0 TypePhantom](J ext.Typed[ext.Set[Type0]], X ext.Typed[ext.Fun2[Type0, ext.Fun[Nat, Nat], Bool]], t ext.Typed[ext.Fun[Nat, Nat]], w ext.Typed[ext.Fun2[Type0, Nat, Nat]]) Fact {
 	return th.Inst[Type0]().At(J, X, t, w)
 }

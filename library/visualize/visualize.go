@@ -36,9 +36,26 @@ var familyGraphTemplate string
 //go:embed proofgraph.html.tmpl
 var proofGraphTemplate string
 
+// narrativeTemplate is the page of a member that has a narrative: the
+// member's page with the narrative where the graph is (narrative.go).
+//
+//go:embed narrative.html.tmpl
+var narrativeTemplate string
+
+// The narrative's page's two slots of its own: the tongue its questions
+// and answers are shown in, empty for English, which the page's script
+// reads to pick them from the narrative, and the links to the
+// narrative's pages in its other tongues.
+const (
+	narrativeTongueSlot  = "<!--TONGUE-->"
+	narrativeTonguesSlot = "<!--TONGUES-->"
+)
+
 // siteFragment is what the two pages share: the reading of the site's
 // files, the links from a page to another, the search, with its style,
-// and the look of the top bar and the sidebar both pages hold.
+// the look of the top bar and the sidebar both pages hold, the sidebar
+// a drawer a page takes in and brings out, and the card of the node
+// under the pointer.
 //
 //go:embed site.html.tmpl
 var siteFragment string

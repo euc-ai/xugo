@@ -7,6 +7,8 @@
 package real_polynomial_geometry
 
 import (
+	"github.com/euc-ai/xugo/ext"
+	"github.com/euc-ai/xugo/ext/dimtypes"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -20,7 +22,7 @@ func (th boxAppendImageThm) DepName() string { return th.entry.Name }
 
 func (th boxAppendImageThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th boxAppendImageThm) At(n Typed[Nat], M Typed[Real]) Fact {
+func (th boxAppendImageThm) At(n ext.Typed[Nat], M ext.Typed[Real]) Fact {
 	return At(th.entry, n, M)
 }
 
@@ -32,7 +34,7 @@ func (th boxCompactThm) DepName() string { return th.entry.Name }
 
 func (th boxCompactThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th boxCompactThm) At(n Typed[Nat], M Typed[Real]) Fact {
+func (th boxCompactThm) At(n ext.Typed[Nat], M ext.Typed[Real]) Fact {
 	return At(th.entry, n, M)
 }
 
@@ -44,7 +46,7 @@ func (th brouwerSourceThm) DepName() string { return th.entry.Name }
 
 func (th brouwerSourceThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th brouwerSourceThm) At(n, d Typed[Nat]) Fact {
+func (th brouwerSourceThm) At(n, d ext.Typed[Nat]) Fact {
 	return At(th.entry, n, d)
 }
 
@@ -56,7 +58,7 @@ func (th closedConstraintsCompactThm) DepName() string { return th.entry.Name }
 
 func (th closedConstraintsCompactThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th closedConstraintsCompactThm) At(n, s, t Typed[Nat], S Typed[Set[Nat]], g, h Typed[Fun2[Nat, Fun[Nat, Nat], Real]], M Typed[Real]) Fact {
+func (th closedConstraintsCompactThm) At(n, s, t ext.Typed[Nat], S ext.Typed[ext.Set[Nat]], g, h ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Real]], M ext.Typed[Real]) Fact {
 	return At(th.entry, n, s, t, S, g, h, M)
 }
 
@@ -68,7 +70,7 @@ func (th compactPolynomialMinimumThm) DepName() string { return th.entry.Name }
 
 func (th compactPolynomialMinimumThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th compactPolynomialMinimumThm) At(n Typed[Nat], K Typed[Set[Fun[Nat, Real]]], S Typed[Set[Nat]], p Typed[Fun[Fun[Nat, Nat], Real]]) Fact {
+func (th compactPolynomialMinimumThm) At(n ext.Typed[Nat], K ext.Typed[ext.Set[ext.Fun[Nat, Real]]], S ext.Typed[ext.Set[Nat]], p ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Real]]) Fact {
 	return At(th.entry, n, K, S, p)
 }
 
@@ -80,7 +82,7 @@ func (th cubePositiveSourceThm) DepName() string { return th.entry.Name }
 
 func (th cubePositiveSourceThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cubePositiveSourceThm) At(n, d Typed[Nat]) Fact {
+func (th cubePositiveSourceThm) At(n, d ext.Typed[Nat]) Fact {
 	return At(th.entry, n, d)
 }
 
@@ -92,7 +94,7 @@ func (th intervalMinimumSourceThm) DepName() string { return th.entry.Name }
 
 func (th intervalMinimumSourceThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th intervalMinimumSourceThm) At(n Typed[Nat]) Fact {
+func (th intervalMinimumSourceThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -104,7 +106,7 @@ func (th lexicographicSourceThm) DepName() string { return th.entry.Name }
 
 func (th lexicographicSourceThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lexicographicSourceThm) At(n, s, t, d Typed[Nat]) Fact {
+func (th lexicographicSourceThm) At(n, s, t, d ext.Typed[Nat]) Fact {
 	return At(th.entry, n, s, t, d)
 }
 
@@ -116,7 +118,7 @@ func (th polynomialContinuousThm) DepName() string { return th.entry.Name }
 
 func (th polynomialContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th polynomialContinuousThm) At(n Typed[Nat], S Typed[Set[Nat]], p Typed[Fun[Fun[Nat, Nat], Real]]) Fact {
+func (th polynomialContinuousThm) At(n ext.Typed[Nat], S ext.Typed[ext.Set[Nat]], p ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Real]]) Fact {
 	return At(th.entry, n, S, p)
 }
 
@@ -128,7 +130,7 @@ func (th polynomialMapContinuousThm) DepName() string { return th.entry.Name }
 
 func (th polynomialMapContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th polynomialMapContinuousThm) At(n Typed[Nat], S Typed[Set[Nat]], P Typed[Fun2[Nat, Fun[Nat, Nat], Real]]) Fact {
+func (th polynomialMapContinuousThm) At(n ext.Typed[Nat], S ext.Typed[ext.Set[Nat]], P ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Real]]) Fact {
 	return At(th.entry, n, S, P)
 }
 
@@ -140,7 +142,7 @@ func (th polynomialNearbyThm) DepName() string { return th.entry.Name }
 
 func (th polynomialNearbyThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th polynomialNearbyThm) At[DimN DimPhantom](S Typed[Set[Nat]], p Typed[Fun[Fun[Nat, Nat], Real]], x *Inhabited[Real, DimN], ε Typed[Real]) proof.PremiseGroup {
+func (th polynomialNearbyThm) At[DimN DimPhantom](S ext.Typed[ext.Set[Nat]], p ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Real]], x *proof.Inhabited[Real, DimN], ε ext.Typed[Real]) proof.PremiseGroup {
 	return GroupPremises(x, At(th.entry, proof.SameDimension(x.Dim()), S, p, x, ε))
 }
 
@@ -152,7 +154,7 @@ func (th realCarrierCubeThm) DepName() string { return th.entry.Name }
 
 func (th realCarrierCubeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th realCarrierCubeThm) At(n Typed[Nat]) Fact {
+func (th realCarrierCubeThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -164,6 +166,6 @@ func (th realRingTupleThm) DepName() string { return th.entry.Name }
 
 func (th realRingTupleThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th realRingTupleThm) At[DimN DimPhantom](x *Vec[Real, DimN]) Fact {
+func (th realRingTupleThm) At[DimN DimPhantom](x *dimtypes.Vec[Real, DimN]) Fact {
 	return At(th.entry, proof.SameDimension(x.Dim()), x)
 }

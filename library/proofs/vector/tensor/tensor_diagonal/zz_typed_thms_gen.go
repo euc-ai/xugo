@@ -8,6 +8,7 @@ package tensor_diagonal
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -21,7 +22,7 @@ func (th cableAssemblyThm) DepName() string { return th.entry.Name }
 
 func (th cableAssemblyThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cableAssemblyThm) At(V Typed[Set[Nat]], σ Typed[Fun[Prod[Nat, Nat], Prod[Nat, Nat]]], p Typed[Fun[Nat, Nat]], L, n Typed[Nat], b Typed[Fun2[Nat, Nat, Prod[Nat, Nat]]]) Fact {
+func (th cableAssemblyThm) At(V ext.Typed[ext.Set[Nat]], σ ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ext.Prod[Nat, Nat]]], p ext.Typed[ext.Fun[Nat, Nat]], L, n ext.Typed[Nat], b ext.Typed[ext.Fun2[Nat, Nat, ext.Prod[Nat, Nat]]]) Fact {
 	return At(th.entry, V, σ, p, L, n, b)
 }
 
@@ -33,7 +34,7 @@ func (th cableAssemblyThm) Read(instance any) cableAssemblyReading {
 	return cableAssemblyReading{fact: Read(th.entry, instance)}
 }
 
-func (th cableAssemblyReading) At(p Typed[Fun[Nat, Nat]], L, n Typed[Nat], b Typed[Fun2[Nat, Nat, Prod[Nat, Nat]]]) Fact {
+func (th cableAssemblyReading) At(p ext.Typed[ext.Fun[Nat, Nat]], L, n ext.Typed[Nat], b ext.Typed[ext.Fun2[Nat, Nat, ext.Prod[Nat, Nat]]]) Fact {
 	return th.fact.At(p, L, n, b)
 }
 
@@ -49,7 +50,7 @@ func (th diagCableAssemblyDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th diagCableAssemblyDefThm) At(V Typed[Set[Nat]], σ Typed[Fun[Prod[Nat, Nat], Prod[Nat, Nat]]], p Typed[Fun[Nat, Nat]], L, n Typed[Nat], b Typed[Fun2[Nat, Nat, Prod[Nat, Nat]]]) Fact {
+func (th diagCableAssemblyDefThm) At(V ext.Typed[ext.Set[Nat]], σ ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ext.Prod[Nat, Nat]]], p ext.Typed[ext.Fun[Nat, Nat]], L, n ext.Typed[Nat], b ext.Typed[ext.Fun2[Nat, Nat, ext.Prod[Nat, Nat]]]) Fact {
 	return At(th.entry, V, σ, p, L, n, b)
 }
 
@@ -89,7 +90,7 @@ func (th slabDistributionDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th slabDistributionDefThm) At(R, C Typed[Set[Nat]], p Typed[Fun[Nat, Nat]], c Typed[Fun2[Nat, Nat, Int]], e Typed[Fun[Nat, Int]], j Typed[Nat], m Typed[Fun[Nat, Nat]], h, w Typed[Nat], y Typed[Fun[Nat, Nat]]) Fact {
+func (th slabDistributionDefThm) At(R, C ext.Typed[ext.Set[Nat]], p ext.Typed[ext.Fun[Nat, Nat]], c ext.Typed[ext.Fun2[Nat, Nat, Int]], e ext.Typed[ext.Fun[Nat, Int]], j ext.Typed[Nat], m ext.Typed[ext.Fun[Nat, Nat]], h, w ext.Typed[Nat], y ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return At(th.entry, R, C, p, c, e, j, m, h, w, y)
 }
 
@@ -113,6 +114,6 @@ func (th slabSignedCountDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th slabSignedCountDefThm) At(R, C Typed[Set[Nat]], p Typed[Fun[Nat, Nat]], c Typed[Fun2[Nat, Nat, Int]], e, g Typed[Fun[Nat, Int]], j, h, w, M Typed[Nat], y Typed[Fun[Nat, Nat]]) Fact {
+func (th slabSignedCountDefThm) At(R, C ext.Typed[ext.Set[Nat]], p ext.Typed[ext.Fun[Nat, Nat]], c ext.Typed[ext.Fun2[Nat, Nat, Int]], e, g ext.Typed[ext.Fun[Nat, Int]], j, h, w, M ext.Typed[Nat], y ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return At(th.entry, R, C, p, c, e, g, j, h, w, M, y)
 }

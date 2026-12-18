@@ -8,6 +8,7 @@ package kuhn
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
@@ -22,7 +23,7 @@ func (th kuhnApexOppositeGreatestThm) DepName() string { return th.entry.Name }
 
 func (th kuhnApexOppositeGreatestThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th kuhnApexOppositeGreatestThm) At(p, n Typed[Nat], v, τ Typed[Fun[Nat, Nat]], s Typed[Set[Fun[Nat, Nat]]], b Typed[Fun[Nat, Nat]]) Fact {
+func (th kuhnApexOppositeGreatestThm) At(p, n ext.Typed[Nat], v, τ ext.Typed[ext.Fun[Nat, Nat]], s ext.Typed[ext.Set[ext.Fun[Nat, Nat]]], b ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return At(th.entry, p, n, v, τ, s, b)
 }
 
@@ -34,7 +35,7 @@ func (th kuhnApexOppositeInnerThm) DepName() string { return th.entry.Name }
 
 func (th kuhnApexOppositeInnerThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th kuhnApexOppositeInnerThm) At(p, n Typed[Nat], v, τ Typed[Fun[Nat, Nat]], s Typed[Set[Fun[Nat, Nat]]], m Typed[Nat], b Typed[Fun[Nat, Nat]]) Fact {
+func (th kuhnApexOppositeInnerThm) At(p, n ext.Typed[Nat], v, τ ext.Typed[ext.Fun[Nat, Nat]], s ext.Typed[ext.Set[ext.Fun[Nat, Nat]]], m ext.Typed[Nat], b ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return At(th.entry, p, n, v, τ, s, m, b)
 }
 
@@ -46,7 +47,7 @@ func (th kuhnApexOppositeInnerThm) Read(instance any) kuhnApexOppositeInnerReadi
 	return kuhnApexOppositeInnerReading{fact: Read(th.entry, instance)}
 }
 
-func (th kuhnApexOppositeInnerReading) At(p Typed[Nat], v, τ Typed[Fun[Nat, Nat]], s Typed[Set[Fun[Nat, Nat]]], b Typed[Fun[Nat, Nat]]) Fact {
+func (th kuhnApexOppositeInnerReading) At(p ext.Typed[Nat], v, τ ext.Typed[ext.Fun[Nat, Nat]], s ext.Typed[ext.Set[ext.Fun[Nat, Nat]]], b ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return th.fact.At(p, v, τ, s, b)
 }
 
@@ -58,7 +59,7 @@ func (th kuhnApexOppositeLeastThm) DepName() string { return th.entry.Name }
 
 func (th kuhnApexOppositeLeastThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th kuhnApexOppositeLeastThm) At(p, n Typed[Nat], v, τ Typed[Fun[Nat, Nat]], s Typed[Set[Fun[Nat, Nat]]], b Typed[Fun[Nat, Nat]]) Fact {
+func (th kuhnApexOppositeLeastThm) At(p, n ext.Typed[Nat], v, τ ext.Typed[ext.Fun[Nat, Nat]], s ext.Typed[ext.Set[ext.Fun[Nat, Nat]]], b ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return At(th.entry, p, n, v, τ, s, b)
 }
 
@@ -70,7 +71,7 @@ func (th kuhnChainAgreeThm) DepName() string { return th.entry.Name }
 
 func (th kuhnChainAgreeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th kuhnChainAgreeThm) At(n Typed[Nat], v, τ Typed[Fun[Nat, Nat]], j, l Typed[Nat], b, c Typed[Fun[Nat, Nat]]) Fact {
+func (th kuhnChainAgreeThm) At(n ext.Typed[Nat], v, τ ext.Typed[ext.Fun[Nat, Nat]], j, l ext.Typed[Nat], b, c ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return At(th.entry, n, v, τ, j, l, b, c)
 }
 
@@ -82,7 +83,7 @@ func (th kuhnChainDistinctThm) DepName() string { return th.entry.Name }
 
 func (th kuhnChainDistinctThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th kuhnChainDistinctThm) At(n Typed[Nat], v, τ Typed[Fun[Nat, Nat]], j, l Typed[Nat]) Fact {
+func (th kuhnChainDistinctThm) At(n ext.Typed[Nat], v, τ ext.Typed[ext.Fun[Nat, Nat]], j, l ext.Typed[Nat]) Fact {
 	return At(th.entry, n, v, τ, j, l)
 }
 
@@ -94,7 +95,7 @@ func (th kuhnChainDistinctThm) Read(instance any) kuhnChainDistinctReading {
 	return kuhnChainDistinctReading{fact: Read(th.entry, instance)}
 }
 
-func (th kuhnChainDistinctReading) At(n Typed[Nat], v, τ Typed[Fun[Nat, Nat]]) Fact {
+func (th kuhnChainDistinctReading) At(n ext.Typed[Nat], v, τ ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return th.fact.At(n, v, τ)
 }
 
@@ -106,7 +107,7 @@ func (th kuhnChainFacePointsThm) DepName() string { return th.entry.Name }
 
 func (th kuhnChainFacePointsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th kuhnChainFacePointsThm) At(n Typed[Nat], v, τ Typed[Fun[Nat, Nat]], s Typed[Set[Fun[Nat, Nat]]], m Typed[Nat], x Typed[Fun[Nat, Nat]]) Fact {
+func (th kuhnChainFacePointsThm) At(n ext.Typed[Nat], v, τ ext.Typed[ext.Fun[Nat, Nat]], s ext.Typed[ext.Set[ext.Fun[Nat, Nat]]], m ext.Typed[Nat], x ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return At(th.entry, n, v, τ, s, m, x)
 }
 
@@ -118,7 +119,7 @@ func (th kuhnChainFaceVerticesThm) DepName() string { return th.entry.Name }
 
 func (th kuhnChainFaceVerticesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th kuhnChainFaceVerticesThm) At(n Typed[Nat], v, τ Typed[Fun[Nat, Nat]], s Typed[Set[Fun[Nat, Nat]]], j, m Typed[Nat]) Fact {
+func (th kuhnChainFaceVerticesThm) At(n ext.Typed[Nat], v, τ ext.Typed[ext.Fun[Nat, Nat]], s ext.Typed[ext.Set[ext.Fun[Nat, Nat]]], j, m ext.Typed[Nat]) Fact {
 	return At(th.entry, n, v, τ, s, j, m)
 }
 
@@ -130,7 +131,7 @@ func (th kuhnChainFaceVerticesThm) Read(instance any) kuhnChainFaceVerticesReadi
 	return kuhnChainFaceVerticesReading{fact: Read(th.entry, instance)}
 }
 
-func (th kuhnChainFaceVerticesReading) At(v, τ Typed[Fun[Nat, Nat]], s Typed[Set[Fun[Nat, Nat]]], m Typed[Nat]) Fact {
+func (th kuhnChainFaceVerticesReading) At(v, τ ext.Typed[ext.Fun[Nat, Nat]], s ext.Typed[ext.Set[ext.Fun[Nat, Nat]]], m ext.Typed[Nat]) Fact {
 	return th.fact.At(v, τ, s, m)
 }
 
@@ -142,7 +143,7 @@ func (th kuhnChainOrderedThm) DepName() string { return th.entry.Name }
 
 func (th kuhnChainOrderedThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th kuhnChainOrderedThm) At(n Typed[Nat], v, τ Typed[Fun[Nat, Nat]], j, l Typed[Nat]) Fact {
+func (th kuhnChainOrderedThm) At(n ext.Typed[Nat], v, τ ext.Typed[ext.Fun[Nat, Nat]], j, l ext.Typed[Nat]) Fact {
 	return At(th.entry, n, v, τ, j, l)
 }
 
@@ -154,7 +155,7 @@ func (th kuhnChainOrderedThm) Read(instance any) kuhnChainOrderedReading {
 	return kuhnChainOrderedReading{fact: Read(th.entry, instance)}
 }
 
-func (th kuhnChainOrderedReading) At(n Typed[Nat], v, τ Typed[Fun[Nat, Nat]]) Fact {
+func (th kuhnChainOrderedReading) At(n ext.Typed[Nat], v, τ ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return th.fact.At(n, v, τ)
 }
 
@@ -166,7 +167,7 @@ func (th kuhnChainSqueezeThm) DepName() string { return th.entry.Name }
 
 func (th kuhnChainSqueezeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th kuhnChainSqueezeThm) At(n Typed[Nat], v, τ Typed[Fun[Nat, Nat]], j, l Typed[Nat], b Typed[Fun[Nat, Nat]]) Fact {
+func (th kuhnChainSqueezeThm) At(n ext.Typed[Nat], v, τ ext.Typed[ext.Fun[Nat, Nat]], j, l ext.Typed[Nat], b ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return At(th.entry, n, v, τ, j, l, b)
 }
 
@@ -178,7 +179,7 @@ func (th kuhnCofaceApexThm) DepName() string { return th.entry.Name }
 
 func (th kuhnCofaceApexThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th kuhnCofaceApexThm) At(p, n Typed[Nat], s Typed[Set[Fun[Nat, Nat]]], a Typed[Fun[Nat, Nat]], u Typed[Set[Fun[Nat, Nat]]]) Fact {
+func (th kuhnCofaceApexThm) At(p, n ext.Typed[Nat], s ext.Typed[ext.Set[ext.Fun[Nat, Nat]]], a ext.Typed[ext.Fun[Nat, Nat]], u ext.Typed[ext.Set[ext.Fun[Nat, Nat]]]) Fact {
 	return At(th.entry, p, n, s, a, u)
 }
 
@@ -190,7 +191,7 @@ func (th kuhnEarlierBelowExchangedThm) DepName() string { return th.entry.Name }
 
 func (th kuhnEarlierBelowExchangedThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th kuhnEarlierBelowExchangedThm) At(n Typed[Nat], v, τ Typed[Fun[Nat, Nat]], j, m Typed[Nat]) Fact {
+func (th kuhnEarlierBelowExchangedThm) At(n ext.Typed[Nat], v, τ ext.Typed[ext.Fun[Nat, Nat]], j, m ext.Typed[Nat]) Fact {
 	return At(th.entry, n, v, τ, j, m)
 }
 
@@ -202,7 +203,7 @@ func (th kuhnEarlierBelowExchangedThm) Read(instance any) kuhnEarlierBelowExchan
 	return kuhnEarlierBelowExchangedReading{fact: Read(th.entry, instance)}
 }
 
-func (th kuhnEarlierBelowExchangedReading) At(n Typed[Nat], v, τ Typed[Fun[Nat, Nat]]) Fact {
+func (th kuhnEarlierBelowExchangedReading) At(n ext.Typed[Nat], v, τ ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return th.fact.At(n, v, τ)
 }
 
@@ -214,7 +215,7 @@ func (th kuhnExchangedBelowLaterThm) DepName() string { return th.entry.Name }
 
 func (th kuhnExchangedBelowLaterThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th kuhnExchangedBelowLaterThm) At(n Typed[Nat], v, τ Typed[Fun[Nat, Nat]], j, m Typed[Nat]) Fact {
+func (th kuhnExchangedBelowLaterThm) At(n ext.Typed[Nat], v, τ ext.Typed[ext.Fun[Nat, Nat]], j, m ext.Typed[Nat]) Fact {
 	return At(th.entry, n, v, τ, j, m)
 }
 
@@ -226,7 +227,7 @@ func (th kuhnExchangedBelowLaterThm) Read(instance any) kuhnExchangedBelowLaterR
 	return kuhnExchangedBelowLaterReading{fact: Read(th.entry, instance)}
 }
 
-func (th kuhnExchangedBelowLaterReading) At(n Typed[Nat], v, τ Typed[Fun[Nat, Nat]]) Fact {
+func (th kuhnExchangedBelowLaterReading) At(n ext.Typed[Nat], v, τ ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return th.fact.At(n, v, τ)
 }
 
@@ -238,7 +239,7 @@ func (th kuhnFaceInteriorThm) DepName() string { return th.entry.Name }
 
 func (th kuhnFaceInteriorThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th kuhnFaceInteriorThm) At(p, n Typed[Nat], s Typed[Set[Fun[Nat, Nat]]], a Typed[Fun[Nat, Nat]]) Fact {
+func (th kuhnFaceInteriorThm) At(p, n ext.Typed[Nat], s ext.Typed[ext.Set[ext.Fun[Nat, Nat]]], a ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return At(th.entry, p, n, s, a)
 }
 
@@ -250,7 +251,7 @@ func (th kuhnFaceInteriorThm) Read(instance any) kuhnFaceInteriorReading {
 	return kuhnFaceInteriorReading{fact: Read(th.entry, instance)}
 }
 
-func (th kuhnFaceInteriorReading) At(a *Member[Fun[Nat, Nat], on.Any]) proof.PremiseGroup {
+func (th kuhnFaceInteriorReading) At(a *proof.Member[ext.Fun[Nat, Nat], on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(a), a)
 }
 
@@ -262,7 +263,7 @@ func (th kuhnFaceTopPlaneThm) DepName() string { return th.entry.Name }
 
 func (th kuhnFaceTopPlaneThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th kuhnFaceTopPlaneThm) At(p, n, j Typed[Nat], s Typed[Set[Fun[Nat, Nat]]], a Typed[Fun[Nat, Nat]]) Fact {
+func (th kuhnFaceTopPlaneThm) At(p, n, j ext.Typed[Nat], s ext.Typed[ext.Set[ext.Fun[Nat, Nat]]], a ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return At(th.entry, p, n, j, s, a)
 }
 
@@ -274,7 +275,7 @@ func (th kuhnFaceTopPlaneThm) Read(instance any) kuhnFaceTopPlaneReading {
 	return kuhnFaceTopPlaneReading{fact: Read(th.entry, instance)}
 }
 
-func (th kuhnFaceTopPlaneReading) At(j Typed[Nat], a *Member[Fun[Nat, Nat], on.Any]) proof.PremiseGroup {
+func (th kuhnFaceTopPlaneReading) At(j ext.Typed[Nat], a *proof.Member[ext.Fun[Nat, Nat], on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(j, a), a)
 }
 
@@ -286,7 +287,7 @@ func (th kuhnFaceZeroPlaneThm) DepName() string { return th.entry.Name }
 
 func (th kuhnFaceZeroPlaneThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th kuhnFaceZeroPlaneThm) At(p, n, j Typed[Nat], s Typed[Set[Fun[Nat, Nat]]], a Typed[Fun[Nat, Nat]]) Fact {
+func (th kuhnFaceZeroPlaneThm) At(p, n, j ext.Typed[Nat], s ext.Typed[ext.Set[ext.Fun[Nat, Nat]]], a ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return At(th.entry, p, n, j, s, a)
 }
 
@@ -298,7 +299,7 @@ func (th kuhnFaceZeroPlaneThm) Read(instance any) kuhnFaceZeroPlaneReading {
 	return kuhnFaceZeroPlaneReading{fact: Read(th.entry, instance)}
 }
 
-func (th kuhnFaceZeroPlaneReading) At(j Typed[Nat], a *Member[Fun[Nat, Nat], on.Any]) proof.PremiseGroup {
+func (th kuhnFaceZeroPlaneReading) At(j ext.Typed[Nat], a *proof.Member[ext.Fun[Nat, Nat], on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(j, a), a)
 }
 
@@ -314,7 +315,7 @@ func (th kuhnGridDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th kuhnGridDefThm) At(p, n Typed[Nat]) Fact {
+func (th kuhnGridDefThm) At(p, n ext.Typed[Nat]) Fact {
 	return At(th.entry, p, n)
 }
 
@@ -326,7 +327,7 @@ func (th kuhnGridExtendThm) DepName() string { return th.entry.Name }
 
 func (th kuhnGridExtendThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th kuhnGridExtendThm) At(p, n Typed[Nat], x Typed[Fun[Nat, Nat]], q Typed[Nat]) Fact {
+func (th kuhnGridExtendThm) At(p, n ext.Typed[Nat], x ext.Typed[ext.Fun[Nat, Nat]], q ext.Typed[Nat]) Fact {
 	return At(th.entry, p, n, x, q)
 }
 
@@ -338,7 +339,7 @@ func (th kuhnGridExtendThm) Read(instance any) kuhnGridExtendReading {
 	return kuhnGridExtendReading{fact: Read(th.entry, instance)}
 }
 
-func (th kuhnGridExtendReading) At(n Typed[Nat], x Typed[Fun[Nat, Nat]]) Fact {
+func (th kuhnGridExtendReading) At(n ext.Typed[Nat], x ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return th.fact.At(n, x)
 }
 
@@ -350,7 +351,7 @@ func (th kuhnGridTakeThm) DepName() string { return th.entry.Name }
 
 func (th kuhnGridTakeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th kuhnGridTakeThm) At(p, n Typed[Nat], y Typed[Fun[Nat, Nat]]) Fact {
+func (th kuhnGridTakeThm) At(p, n ext.Typed[Nat], y ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return At(th.entry, p, n, y)
 }
 
@@ -366,7 +367,7 @@ func (th kuhnLeDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th kuhnLeDefThm) At(n Typed[Nat], x, y Typed[Fun[Nat, Nat]]) Fact {
+func (th kuhnLeDefThm) At(n ext.Typed[Nat], x, y ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return At(th.entry, n, x, y)
 }
 
@@ -378,7 +379,7 @@ func (th kuhnLeExtendThm) DepName() string { return th.entry.Name }
 
 func (th kuhnLeExtendThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th kuhnLeExtendThm) At(n Typed[Nat], x, y Typed[Fun[Nat, Nat]], q, r Typed[Nat]) Fact {
+func (th kuhnLeExtendThm) At(n ext.Typed[Nat], x, y ext.Typed[ext.Fun[Nat, Nat]], q, r ext.Typed[Nat]) Fact {
 	return At(th.entry, n, x, y, q, r)
 }
 
@@ -390,7 +391,7 @@ func (th kuhnLeExtendThm) Read(instance any) kuhnLeExtendReading {
 	return kuhnLeExtendReading{fact: Read(th.entry, instance)}
 }
 
-func (th kuhnLeExtendReading) At(q, r Typed[Nat]) Fact {
+func (th kuhnLeExtendReading) At(q, r ext.Typed[Nat]) Fact {
 	return th.fact.At(q, r)
 }
 
@@ -402,7 +403,7 @@ func (th kuhnLeReflThm) DepName() string { return th.entry.Name }
 
 func (th kuhnLeReflThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th kuhnLeReflThm) At(n Typed[Nat], x Typed[Fun[Nat, Nat]]) Fact {
+func (th kuhnLeReflThm) At(n ext.Typed[Nat], x ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return At(th.entry, n, x)
 }
 
@@ -414,7 +415,7 @@ func (th kuhnLeTakeThm) DepName() string { return th.entry.Name }
 
 func (th kuhnLeTakeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th kuhnLeTakeThm) At(n Typed[Nat], x, y Typed[Fun[Nat, Nat]]) Fact {
+func (th kuhnLeTakeThm) At(n ext.Typed[Nat], x, y ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return At(th.entry, n, x, y)
 }
 
@@ -426,7 +427,7 @@ func (th kuhnRaisedSimplexFaceThm) DepName() string { return th.entry.Name }
 
 func (th kuhnRaisedSimplexFaceThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th kuhnRaisedSimplexFaceThm) At(p, n Typed[Nat], f Typed[Set[Fun[Nat, Nat]]]) Fact {
+func (th kuhnRaisedSimplexFaceThm) At(p, n ext.Typed[Nat], f ext.Typed[ext.Set[ext.Fun[Nat, Nat]]]) Fact {
 	return At(th.entry, p, n, f)
 }
 
@@ -446,7 +447,7 @@ func (th kuhnSimplexChainThm) DepName() string { return th.entry.Name }
 
 func (th kuhnSimplexChainThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th kuhnSimplexChainThm) At(p, n Typed[Nat], s Typed[Set[Fun[Nat, Nat]]]) Fact {
+func (th kuhnSimplexChainThm) At(p, n ext.Typed[Nat], s ext.Typed[ext.Set[ext.Fun[Nat, Nat]]]) Fact {
 	return At(th.entry, p, n, s)
 }
 
@@ -470,7 +471,7 @@ func (th kuhnSimplexDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th kuhnSimplexDefThm) At(p, n Typed[Nat], s Typed[Set[Fun[Nat, Nat]]]) Fact {
+func (th kuhnSimplexDefThm) At(p, n ext.Typed[Nat], s ext.Typed[ext.Set[ext.Fun[Nat, Nat]]]) Fact {
 	return At(th.entry, p, n, s)
 }
 
@@ -482,7 +483,7 @@ func (th kuhnSimplexExtremaThm) DepName() string { return th.entry.Name }
 
 func (th kuhnSimplexExtremaThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th kuhnSimplexExtremaThm) At(p, n Typed[Nat], s Typed[Set[Fun[Nat, Nat]]]) Fact {
+func (th kuhnSimplexExtremaThm) At(p, n ext.Typed[Nat], s ext.Typed[ext.Set[ext.Fun[Nat, Nat]]]) Fact {
 	return At(th.entry, p, n, s)
 }
 
@@ -502,7 +503,7 @@ func (th kuhnSimplexReplaceThm) DepName() string { return th.entry.Name }
 
 func (th kuhnSimplexReplaceThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th kuhnSimplexReplaceThm) At(p, n Typed[Nat], s Typed[Set[Fun[Nat, Nat]]], a, b Typed[Fun[Nat, Nat]]) Fact {
+func (th kuhnSimplexReplaceThm) At(p, n ext.Typed[Nat], s ext.Typed[ext.Set[ext.Fun[Nat, Nat]]], a, b ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return At(th.entry, p, n, s, a, b)
 }
 
@@ -514,7 +515,7 @@ func (th kuhnSimplexReplaceThm) Read(instance any) kuhnSimplexReplaceReading {
 	return kuhnSimplexReplaceReading{fact: Read(th.entry, instance)}
 }
 
-func (th kuhnSimplexReplaceReading) At(a *Member[Fun[Nat, Nat], on.Any], b Typed[Fun[Nat, Nat]]) proof.PremiseGroup {
+func (th kuhnSimplexReplaceReading) At(a *proof.Member[ext.Fun[Nat, Nat], on.Any], b ext.Typed[ext.Fun[Nat, Nat]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(a, b), a)
 }
 
@@ -526,7 +527,7 @@ func (th kuhnSimplicesFiniteThm) DepName() string { return th.entry.Name }
 
 func (th kuhnSimplicesFiniteThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th kuhnSimplicesFiniteThm) At(p, n Typed[Nat]) Fact {
+func (th kuhnSimplicesFiniteThm) At(p, n ext.Typed[Nat]) Fact {
 	return At(th.entry, p, n)
 }
 
@@ -538,7 +539,7 @@ func (th kuhnSingleCofaceThm) DepName() string { return th.entry.Name }
 
 func (th kuhnSingleCofaceThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th kuhnSingleCofaceThm) At(p, n Typed[Nat], s Typed[Set[Fun[Nat, Nat]]], a Typed[Fun[Nat, Nat]]) Fact {
+func (th kuhnSingleCofaceThm) At(p, n ext.Typed[Nat], s ext.Typed[ext.Set[ext.Fun[Nat, Nat]]], a ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return At(th.entry, p, n, s, a)
 }
 
@@ -550,7 +551,7 @@ func (th kuhnSingleCofaceThm) Read(instance any) kuhnSingleCofaceReading {
 	return kuhnSingleCofaceReading{fact: Read(th.entry, instance)}
 }
 
-func (th kuhnSingleCofaceReading) At(a *Member[Fun[Nat, Nat], on.Any]) proof.PremiseGroup {
+func (th kuhnSingleCofaceReading) At(a *proof.Member[ext.Fun[Nat, Nat], on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(a), a)
 }
 
@@ -562,7 +563,7 @@ func (th kuhnTopFaceTruncationThm) DepName() string { return th.entry.Name }
 
 func (th kuhnTopFaceTruncationThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th kuhnTopFaceTruncationThm) At(p, n Typed[Nat], s Typed[Set[Fun[Nat, Nat]]], a Typed[Fun[Nat, Nat]]) Fact {
+func (th kuhnTopFaceTruncationThm) At(p, n ext.Typed[Nat], s ext.Typed[ext.Set[ext.Fun[Nat, Nat]]], a ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return At(th.entry, p, n, s, a)
 }
 
@@ -574,6 +575,6 @@ func (th kuhnTopFaceTruncationThm) Read(instance any) kuhnTopFaceTruncationReadi
 	return kuhnTopFaceTruncationReading{fact: Read(th.entry, instance)}
 }
 
-func (th kuhnTopFaceTruncationReading) At(p, n Typed[Nat]) Fact {
+func (th kuhnTopFaceTruncationReading) At(p, n ext.Typed[Nat]) Fact {
 	return th.fact.At(p, n)
 }

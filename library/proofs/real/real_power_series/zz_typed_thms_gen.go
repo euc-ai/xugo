@@ -7,6 +7,7 @@
 package real_power_series
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -20,7 +21,7 @@ func (th lambertExpansionThm) DepName() string { return th.entry.Name }
 
 func (th lambertExpansionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lambertExpansionThm) At(a Typed[Fun[Nat, Real]], t Typed[Real]) Fact {
+func (th lambertExpansionThm) At(a ext.Typed[ext.Fun[Nat, Real]], t ext.Typed[Real]) Fact {
 	return At(th.entry, a, t)
 }
 
@@ -32,7 +33,7 @@ func (th powRemainderBoundThm) DepName() string { return th.entry.Name }
 
 func (th powRemainderBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th powRemainderBoundThm) At(c, h, δ Typed[Real], n Typed[Nat]) Fact {
+func (th powRemainderBoundThm) At(c, h, δ ext.Typed[Real], n ext.Typed[Nat]) Fact {
 	return At(th.entry, c, h, δ, n)
 }
 
@@ -44,7 +45,7 @@ func (th powerSeriesAbelThm) DepName() string { return th.entry.Name }
 
 func (th powerSeriesAbelThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th powerSeriesAbelThm) At(a Typed[Fun[Nat, Real]], r, x Typed[Real]) Fact {
+func (th powerSeriesAbelThm) At(a ext.Typed[ext.Fun[Nat, Real]], r, x ext.Typed[Real]) Fact {
 	return At(th.entry, a, r, x)
 }
 
@@ -56,7 +57,7 @@ func (th powerSeriesAbelBoundedThm) DepName() string { return th.entry.Name }
 
 func (th powerSeriesAbelBoundedThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th powerSeriesAbelBoundedThm) At(a Typed[Fun[Nat, Real]], r, B, x Typed[Real]) Fact {
+func (th powerSeriesAbelBoundedThm) At(a ext.Typed[ext.Fun[Nat, Real]], r, B, x ext.Typed[Real]) Fact {
 	return At(th.entry, a, r, B, x)
 }
 
@@ -68,7 +69,7 @@ func (th powerSeriesAbsoluteBeyondThm) DepName() string { return th.entry.Name }
 
 func (th powerSeriesAbsoluteBeyondThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th powerSeriesAbsoluteBeyondThm) At(a Typed[Fun[Nat, Real]], R, x Typed[Real]) Fact {
+func (th powerSeriesAbsoluteBeyondThm) At(a ext.Typed[ext.Fun[Nat, Real]], R, x ext.Typed[Real]) Fact {
 	return At(th.entry, a, R, x)
 }
 
@@ -80,7 +81,7 @@ func (th powerSeriesAbsoluteInsideThm) DepName() string { return th.entry.Name }
 
 func (th powerSeriesAbsoluteInsideThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th powerSeriesAbsoluteInsideThm) At(a Typed[Fun[Nat, Real]], R, x Typed[Real]) Fact {
+func (th powerSeriesAbsoluteInsideThm) At(a ext.Typed[ext.Fun[Nat, Real]], R, x ext.Typed[Real]) Fact {
 	return At(th.entry, a, R, x)
 }
 
@@ -92,7 +93,7 @@ func (th powerSeriesAntiderivativeThm) DepName() string { return th.entry.Name }
 
 func (th powerSeriesAntiderivativeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th powerSeriesAntiderivativeThm) At(a Typed[Fun[Nat, Real]], f, F Typed[Fun[Real, Real]], R, c Typed[Real]) Fact {
+func (th powerSeriesAntiderivativeThm) At(a ext.Typed[ext.Fun[Nat, Real]], f, F ext.Typed[ext.Fun[Real, Real]], R, c ext.Typed[Real]) Fact {
 	return At(th.entry, a, f, F, R, c)
 }
 
@@ -104,7 +105,7 @@ func (th powerSeriesContinuousThm) DepName() string { return th.entry.Name }
 
 func (th powerSeriesContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th powerSeriesContinuousThm) At(a Typed[Fun[Nat, Real]], f Typed[Fun[Real, Real]], R, c Typed[Real]) Fact {
+func (th powerSeriesContinuousThm) At(a ext.Typed[ext.Fun[Nat, Real]], f ext.Typed[ext.Fun[Real, Real]], R, c ext.Typed[Real]) Fact {
 	return At(th.entry, a, f, R, c)
 }
 
@@ -116,7 +117,7 @@ func (th powerSeriesDerivativeThm) DepName() string { return th.entry.Name }
 
 func (th powerSeriesDerivativeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th powerSeriesDerivativeThm) At(a Typed[Fun[Nat, Real]], f Typed[Fun[Real, Real]], R, c Typed[Real]) Fact {
+func (th powerSeriesDerivativeThm) At(a ext.Typed[ext.Fun[Nat, Real]], f ext.Typed[ext.Fun[Real, Real]], R, c ext.Typed[Real]) Fact {
 	return At(th.entry, a, f, R, c)
 }
 
@@ -128,7 +129,7 @@ func (th powerSeriesDerivedConvergesThm) DepName() string { return th.entry.Name
 
 func (th powerSeriesDerivedConvergesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th powerSeriesDerivedConvergesThm) At(a Typed[Fun[Nat, Real]], R, x Typed[Real]) Fact {
+func (th powerSeriesDerivedConvergesThm) At(a ext.Typed[ext.Fun[Nat, Real]], R, x ext.Typed[Real]) Fact {
 	return At(th.entry, a, R, x)
 }
 
@@ -140,7 +141,7 @@ func (th powerSeriesIntegralThm) DepName() string { return th.entry.Name }
 
 func (th powerSeriesIntegralThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th powerSeriesIntegralThm) At(a Typed[Fun[Nat, Real]], f Typed[Fun[Real, Real]], R, x Typed[Real]) Fact {
+func (th powerSeriesIntegralThm) At(a ext.Typed[ext.Fun[Nat, Real]], f ext.Typed[ext.Fun[Real, Real]], R, x ext.Typed[Real]) Fact {
 	return At(th.entry, a, f, R, x)
 }
 
@@ -152,7 +153,7 @@ func (th powerSeriesIntegratedConvergesThm) DepName() string { return th.entry.N
 
 func (th powerSeriesIntegratedConvergesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th powerSeriesIntegratedConvergesThm) At(a Typed[Fun[Nat, Real]], R, x Typed[Real]) Fact {
+func (th powerSeriesIntegratedConvergesThm) At(a ext.Typed[ext.Fun[Nat, Real]], R, x ext.Typed[Real]) Fact {
 	return At(th.entry, a, R, x)
 }
 
@@ -164,7 +165,7 @@ func (th powerSeriesUniformThm) DepName() string { return th.entry.Name }
 
 func (th powerSeriesUniformThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th powerSeriesUniformThm) At(a Typed[Fun[Nat, Real]], f Typed[Fun[Real, Real]], R, r Typed[Real]) Fact {
+func (th powerSeriesUniformThm) At(a ext.Typed[ext.Fun[Nat, Real]], f ext.Typed[ext.Fun[Real, Real]], R, r ext.Typed[Real]) Fact {
 	return At(th.entry, a, f, R, r)
 }
 
@@ -176,7 +177,7 @@ func (th powerSeriesUniformThm) Read(instance any) powerSeriesUniformReading {
 	return powerSeriesUniformReading{fact: Read(th.entry, instance)}
 }
 
-func (th powerSeriesUniformReading) At(a Typed[Fun[Nat, Real]], f Typed[Fun[Real, Real]]) Fact {
+func (th powerSeriesUniformReading) At(a ext.Typed[ext.Fun[Nat, Real]], f ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return th.fact.At(a, f)
 }
 
@@ -188,6 +189,6 @@ func (th radiusOfConvergenceThm) DepName() string { return th.entry.Name }
 
 func (th radiusOfConvergenceThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th radiusOfConvergenceThm) At(a Typed[Fun[Nat, Real]]) Fact {
+func (th radiusOfConvergenceThm) At(a ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, a)
 }

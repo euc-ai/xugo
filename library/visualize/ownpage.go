@@ -2,7 +2,9 @@ package visualize
 
 // A member's own page is the member's page, proof.html, written as a
 // file of its own at member/<family>/<Name>.html (MemberPage), for the
-// members a site is told to give one (Site.Own). It is painted by the
+// members a site is told to give one (Site.Own). The own page of a
+// member with a narrative (Site.Narrate) is the narrative's page
+// instead, written the same way. It is painted by the
 // same script from the same files as every member's page; what it adds
 // is written into the page itself, for a reader that runs no script, a
 // search engine's among them: a title in a reader's words, a
@@ -75,8 +77,11 @@ func (s *Site) Own(titles map[string]string) error {
 	return nil
 }
 
-// ownPage is the own page of the unit with this id (memberAt).
-func (s *Site) ownPage(id string) ([]byte, error) {
+// ownPage is the own page of the unit with this id (memberAt), or, for
+// a tongue, the page of its narrative with its questions in that tongue
+// (tongueAt), which is the same page set a directory deeper. A narrative's page names its tongue and links its other
+// tongues' pages (narrativeTongueSlots).
+func (s *Site) ownPage(id, tongue string) ([]byte, error) {
 	family := s.fold.family(id)
 	said, err := s.family(s.fold.byFamily[family])
 	if err != nil {
@@ -101,9 +106,36 @@ func (s *Site) ownPage(id string) ([]byte, error) {
 	if description == "" && len(unit.Members) > 0 {
 		description = unit.Members[0].Text
 	}
+	at := MemberPage(id)
+	told := s.told[id]
+	if tongue != "" {
+		at = TonguePage(id, tongue)
+	}
 	head := fmt.Sprintf("<base href=\"%s\" />\n<title>%s</title>\n<meta name=\"description\" content=\"%s\" />",
-		strings.Repeat("../", strings.Count(MemberPage(id), "/")), html.EscapeString(title), html.EscapeString(description))
-	return s.filled(proofGraphTemplate, head, s.ownSide(id, family, heading, unit)), nil
+		strings.Repeat("../", strings.Count(at, "/")), html.EscapeString(title), html.EscapeString(description))
+	if told == nil {
+		return s.filled(proofGraphTemplate, head, s.ownSide(id, family, heading, unit)), nil
+	}
+	page := string(s.filled(narrativeTemplate, head, s.ownSide(id, family, heading, unit)))
+	// The page's tongue, and a link to the narrative's page in each
+	// other: the English page by narrativeEnglish, another by its
+	// tongue's name.
+	var others strings.Builder
+	if tongue != "" {
+		fmt.Fprintf(&others, `<a class="pill-btn" lang="en" href="%s">%s</a>`, html.EscapeString(pathEscape(pageAddress(MemberPage(id)))), narrativeEnglish)
+	}
+	for _, other := range told.tongues {
+		if other != tongue {
+			fmt.Fprintf(&others, `<a class="pill-btn" lang="%s" href="%s">%s</a>`, other, html.EscapeString(pathEscape(pageAddress(TonguePage(id, other)))), narrativeTongues[other])
+		}
+	}
+	for _, slot := range [][2]string{{narrativeTongueSlot, tongue}, {narrativeTonguesSlot, others.String()}} {
+		if strings.Count(page, slot[0]) != 1 {
+			panic(fmt.Sprintf("visualize: the narrative's page holds %q %d times, not once", slot[0], strings.Count(page, slot[0])))
+		}
+		page = strings.Replace(page, slot[0], slot[1], 1)
+	}
+	return []byte(page), nil
 }
 
 // ownSide is the sidebar a member's own page is written with: the words
@@ -176,10 +208,10 @@ func (s *Site) registryList(head string, ids []string) string {
 
 // link is the address of a unit's page relative to the site's
 // directory, as the script's links write it (pageOf): its page of its
-// own where the site gives it one (Own), and proof.html naming it
+// own where the site gives it one (owned), and proof.html naming it
 // otherwise, each at its pageAddress.
 func (s *Site) link(id string) string {
-	if _, own := s.own[id]; own {
+	if s.hasOwn(id) {
 		return pathEscape(pageAddress(MemberPage(id)))
 	}
 	return pageAddress(siteProofPage) + "?m=" + pathEscape(id)

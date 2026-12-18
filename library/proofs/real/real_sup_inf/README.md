@@ -282,3 +282,14 @@ shape: `LessEqSupFinite`/`InfLessEqFinite` (`a ≤ sup s ⇔ ∃x ∈ s. a ≤ x
 
 Framework mechanics (family manifest, shared CNF cache, replay) are
 family.go's header + the registry docs.
+
+## Extrema on finite sets
+
+`FiniteImageExtrema`: a real function on a finite inhabited set attains its
+supremum and its infimum there and lies between them. `SupImageAttained` /
+`InfImageAttained`: a value of the function bounding every value from above
+(below) is the supremum (infimum) of its values. `FiniteImageExtremaBound`:
+a pointwise bound F ≤ G + d passes to the suprema and to the infima.
+`FinitePairImageExtrema`: when H(K(i, j)) = F(i) + G(j) on the pairs of two
+finite inhabited sets, the extrema of H on the pair values are the sums of
+the extrema of F and G.

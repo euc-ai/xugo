@@ -154,6 +154,7 @@ chapter's abbreviations (family.go).
 | `IntegralAdditiveOrdered` | `a ≤ b ∧ b ≤ c ∧ real_has_integral(f, a, b, I) ∧ real_has_integral(f, b, c, J) ⇒ real_integral(f, a, b) + real_integral(f, b, c) = real_integral(f, a, c)` |
 | `IntegralReverse` | `real_has_integral(f, a, b, I) ⇒ real_integral(f, b, a) = −real_integral(f, a, b)` |
 | `IntegralOverPoint` | `real_integral(f, a, a) = &0` |
+| `IntegralUpperEndMonotone` | The integral of a continuous f from a grows with its upper end where f is not negative: `real_integral(f, a, x) ≤ real_integral(f, a, y)` for a ≤ x ≤ y |
 | `IntegralAdditive` | `real_continuous_on(⟦l, r⟧, f)` ∧ a, b, c in ⟦l, r⟧ `⇒ real_integral(f, a, b) + real_integral(f, b, c) = real_integral(f, a, c)` |
 | `NonnegIntegralZeroVanishes` | `a < b ∧ real_continuous_on(⟦a, b⟧, f) ∧ (∀t. a ≤ t ∧ t ≤ b ⇒ &0 ≤ f(t)) ∧ real_integral(f, a, b) = &0 ∧ a ≤ x ∧ x ≤ b ⇒ f(x) = &0` — were f(x) > 0, continuity would keep f above f(x)/2 on a stretch of positive length about x, and the integral, split there, would be positive |
 | `NewtonLeibniz` | `real_continuous_on(⟦a, b⟧, F) ∧ (∀x. a < x ∧ x < b ⇒ real_derivative_at(F, x, f(x))) ∧ real_has_integral(f, a, b, I) ⇒ I = F(b) − F(a)` |

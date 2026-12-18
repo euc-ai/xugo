@@ -11,6 +11,7 @@ package nat_product
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/iterate/monoidal"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
@@ -77,6 +78,18 @@ var MonoidalNatMul = monoidalNatMulThm{family.Add(registry.ProofEntry{
 					Cite(nat_arith.OneMul)),
 			))
 		}),
+})}
+
+// CommMonoidNatMul — natural multiplication, with one, is a commutative monoid:
+// the operation folds, and the fold's neutral element is 1.
+var CommMonoidNatMul = commMonoidNatMulThm{family.Add(registry.ProofEntry{
+	Name: "CommMonoidNatMul",
+	Key:  "prop_37f33eb365d005dd",
+	Build: family.Theorem("comm_monoid(*, 1)", By(
+		Normalized,
+		comm_monoid.FromMonoidal,
+		MonoidalNatMul,
+		NeutralNatMul)),
 })}
 
 // ---------------------------------------------------------------------------

@@ -1,4 +1,5 @@
-// Coordinatewise open boxes are open, convex, and form a basis of ℝⁿ.
+// Coordinatewise open boxes are open, convex, and form a basis of ℝⁿ; the
+// half-open box is defined beside them.
 
 package euclidean_topology
 
@@ -32,6 +33,24 @@ var OpenBoxDef = openBoxDefThm{family.Define(registry.DefEntry{
 		"∀n:num. ∀a b:(num → real). " +
 			"    euclidean_open_box⟨n⟩(a, b) = " +
 			"    {x:num → real | vec⟨n⟩(x) ∧ (∀i:num. i < n ⇒ a(i) < x(i) ∧ x(i) < b(i))}",
+	},
+})}
+
+// BoxDef — `euclidean_box⟨n⟩(a, b)`: the half-open box of ℝⁿ, the n-vectors
+// whose coordinate i lies in ⟦a(i), b(i)⟭ for each i below n.
+var BoxDef = boxDefThm{family.Define(registry.DefEntry{
+	Name:  "BoxDef",
+	Key:   "prop_f5ae1bf83ed7adf5",
+	Const: "euclidean_box",
+	Type:  "num → (num → real) → (num → real) → set(num → real)",
+	Dim:   "n",
+	Reading: "Only the first n coordinates of the bounds are read; " +
+		"their tails are arbitrary. Points are zero-padded n-vectors. If " +
+		"n=0 every box is the singleton zero vector, whatever its bounds.",
+	Equations: []string{
+		"∀n:num. ∀a b:(num → real). " +
+			"    euclidean_box⟨n⟩(a, b) = " +
+			"    {x:num → real | vec⟨n⟩(x) ∧ (∀i:num. i < n ⇒ a(i) ≤ x(i) ∧ x(i) < b(i))}",
 	},
 })}
 

@@ -7,6 +7,7 @@
 package invertible_fractional_ideal
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -36,7 +37,7 @@ func (th inverseMulInsideThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th inverseMulInsideThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, X, Y Typed[Set[Type0]]) Fact {
+func (th inverseMulInsideThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, X, Y ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, S, X, Y)
 }
 
@@ -51,7 +52,7 @@ func (th inverseMulInsideThm) Read[S interface {
 	return inverseMulInsideReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th inverseMulInsideReading[Car0]) At[Type0 TypePhantom](S, X, Y Typed[Set[Type0]]) Fact {
+func (th inverseMulInsideReading[Car0]) At[Type0 TypePhantom](S, X, Y ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S, X, Y)
 }
 
@@ -67,7 +68,7 @@ func (th invertibleCommonDenominatorThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th invertibleCommonDenominatorThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, M Typed[Set[Type0]]) Fact {
+func (th invertibleCommonDenominatorThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, M ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, S, M)
 }
 
@@ -82,7 +83,7 @@ func (th invertibleCommonDenominatorThm) Read[S interface {
 	return invertibleCommonDenominatorReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th invertibleCommonDenominatorReading[Car0]) At[Type0 TypePhantom](S, M Typed[Set[Type0]]) Fact {
+func (th invertibleCommonDenominatorReading[Car0]) At[Type0 TypePhantom](S, M ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S, M)
 }
 
@@ -98,7 +99,7 @@ func (th invertibleContainsPrincipalThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th invertibleContainsPrincipalThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, J Typed[Set[Type0]]) Fact {
+func (th invertibleContainsPrincipalThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, J ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, S, J)
 }
 
@@ -113,7 +114,7 @@ func (th invertibleContainsPrincipalThm) Read[S interface {
 	return invertibleContainsPrincipalReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th invertibleContainsPrincipalReading[Car0]) At[Type0 TypePhantom](S, J Typed[Set[Type0]]) Fact {
+func (th invertibleContainsPrincipalReading[Car0]) At[Type0 TypePhantom](S, J ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S, J)
 }
 
@@ -129,7 +130,7 @@ func (th invertibleGeneratedThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th invertibleGeneratedThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, M Typed[Set[Type0]]) Fact {
+func (th invertibleGeneratedThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, M ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, S, M)
 }
 
@@ -144,7 +145,7 @@ func (th invertibleGeneratedThm) Read[S interface {
 	return invertibleGeneratedReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th invertibleGeneratedReading[Car0]) At[Type0 TypePhantom](S, M Typed[Set[Type0]]) Fact {
+func (th invertibleGeneratedReading[Car0]) At[Type0 TypePhantom](S, M ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S, M)
 }
 
@@ -160,7 +161,7 @@ func (th invertiblePartitionOfUnityThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th invertiblePartitionOfUnityThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, M Typed[Set[Type0]]) Fact {
+func (th invertiblePartitionOfUnityThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, M ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, S, M)
 }
 
@@ -175,7 +176,7 @@ func (th invertiblePartitionOfUnityThm) Read[S interface {
 	return invertiblePartitionOfUnityReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th invertiblePartitionOfUnityReading[Car0]) At[Type0 TypePhantom](S, M Typed[Set[Type0]]) Fact {
+func (th invertiblePartitionOfUnityReading[Car0]) At[Type0 TypePhantom](S, M ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S, M)
 }
 
@@ -191,7 +192,7 @@ func (th invertibleSelfColonThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th invertibleSelfColonThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, X Typed[Set[Type0]]) Fact {
+func (th invertibleSelfColonThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, X ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, S, X)
 }
 
@@ -206,7 +207,7 @@ func (th invertibleSelfColonThm) Read[S interface {
 	return invertibleSelfColonReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th invertibleSelfColonReading[Car0]) At[Type0 TypePhantom](S, X Typed[Set[Type0]]) Fact {
+func (th invertibleSelfColonReading[Car0]) At[Type0 TypePhantom](S, X ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S, X)
 }
 
@@ -222,7 +223,7 @@ func (th jacobianRelationInvertibleThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th jacobianRelationInvertibleThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, S, m Typed[Set[Type0]], u, v, g, h Typed[Type0]) Fact {
+func (th jacobianRelationInvertibleThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, S, m ext.Typed[ext.Set[Type0]], u, v, g, h ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, k, S, m, u, v, g, h)
 }
 
@@ -237,7 +238,7 @@ func (th jacobianRelationInvertibleThm) Read[S interface {
 	return jacobianRelationInvertibleReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th jacobianRelationInvertibleReading[Car0]) At[Type0 TypePhantom](k, S, m Typed[Set[Type0]], u, v, g, h Typed[Type0]) Fact {
+func (th jacobianRelationInvertibleReading[Car0]) At[Type0 TypePhantom](k, S, m ext.Typed[ext.Set[Type0]], u, v, g, h ext.Typed[Type0]) Fact {
 	return th.fact.At(k, S, m, u, v, g, h)
 }
 
@@ -253,7 +254,7 @@ func (th maximalInvertibleIffLocallyPrincipalThm) Inst[Type0 TypePhantom]() Fact
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th maximalInvertibleIffLocallyPrincipalThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, m Typed[Set[Type0]]) Fact {
+func (th maximalInvertibleIffLocallyPrincipalThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, m ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, S, m)
 }
 
@@ -268,7 +269,7 @@ func (th maximalInvertibleIffLocallyPrincipalThm) Read[S interface {
 	return maximalInvertibleIffLocallyPrincipalReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th maximalInvertibleIffLocallyPrincipalReading[Car0]) At[Type0 TypePhantom](S, m Typed[Set[Type0]]) Fact {
+func (th maximalInvertibleIffLocallyPrincipalReading[Car0]) At[Type0 TypePhantom](S, m ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S, m)
 }
 
@@ -284,7 +285,7 @@ func (th mulInverseIsColonThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th mulInverseIsColonThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, X, Y Typed[Set[Type0]]) Fact {
+func (th mulInverseIsColonThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, X, Y ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, S, X, Y)
 }
 
@@ -299,7 +300,7 @@ func (th mulInverseIsColonThm) Read[S interface {
 	return mulInverseIsColonReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th mulInverseIsColonReading[Car0]) At[Type0 TypePhantom](S, X, Y Typed[Set[Type0]]) Fact {
+func (th mulInverseIsColonReading[Car0]) At[Type0 TypePhantom](S, X, Y ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S, X, Y)
 }
 
@@ -315,7 +316,7 @@ func (th partitionOfUnityExpansionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th partitionOfUnityExpansionThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], c Typed[Type0], n Typed[Nat], x, y Typed[Fun[Nat, Type0]]) Fact {
+func (th partitionOfUnityExpansionThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], c ext.Typed[Type0], n ext.Typed[Nat], x, y ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(L, c, n, x, y)
 }
 
@@ -330,7 +331,7 @@ func (th partitionOfUnityExpansionThm) Read[S interface {
 	return partitionOfUnityExpansionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th partitionOfUnityExpansionReading[Car0]) At[Type0 TypePhantom](c *Member[Type0, Car0], n Typed[Nat], x, y Typed[Fun[Nat, Type0]]) proof.PremiseGroup {
+func (th partitionOfUnityExpansionReading[Car0]) At[Type0 TypePhantom](c *proof.Member[Type0, Car0], n ext.Typed[Nat], x, y ext.Typed[ext.Fun[Nat, Type0]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(c, n, x, y), c)
 }
 
@@ -346,7 +347,7 @@ func (th relationIdealInvertibleThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th relationIdealInvertibleThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S Typed[Set[Type0]], u, v, g, h Typed[Type0]) Fact {
+func (th relationIdealInvertibleThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S ext.Typed[ext.Set[Type0]], u, v, g, h ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, S, u, v, g, h)
 }
 
@@ -361,6 +362,6 @@ func (th relationIdealInvertibleThm) Read[S interface {
 	return relationIdealInvertibleReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th relationIdealInvertibleReading[Car0]) At[Type0 TypePhantom](S Typed[Set[Type0]], u, v, g, h Typed[Type0]) Fact {
+func (th relationIdealInvertibleReading[Car0]) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], u, v, g, h ext.Typed[Type0]) Fact {
 	return th.fact.At(S, u, v, g, h)
 }

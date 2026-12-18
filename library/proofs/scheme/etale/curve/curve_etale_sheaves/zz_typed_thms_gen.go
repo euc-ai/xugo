@@ -8,6 +8,7 @@ package curve_etale_sheaves
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -47,7 +48,7 @@ func (th chartAutomorphismDivisorMapThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chartAutomorphismDivisorMapThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], p Typed[Permutation[Type0]], W Typed[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]]], g Typed[Type0]) Fact {
+func (th chartAutomorphismDivisorMapThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]], p ext.Typed[Permutation[Type0]], W ext.Typed[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]]], g ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(X, p, W, g)
 }
 
@@ -59,7 +60,7 @@ func (th chartAutomorphismDivisorMapThm) Read(instance any) chartAutomorphismDiv
 	return chartAutomorphismDivisorMapReading{fact: Read(th.entry, instance)}
 }
 
-func (th chartAutomorphismDivisorMapReading) At[Type0 TypePhantom](p Typed[Permutation[Type0]], W Typed[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]]], g Typed[Type0]) Fact {
+func (th chartAutomorphismDivisorMapReading) At[Type0 TypePhantom](p ext.Typed[Permutation[Type0]], W ext.Typed[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]]], g ext.Typed[Type0]) Fact {
 	return th.fact.At(p, W, g)
 }
 
@@ -75,7 +76,7 @@ func (th chartAutomorphismDivisorsTransportThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chartAutomorphismDivisorsTransportThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], p Typed[Permutation[Type0]]) Fact {
+func (th chartAutomorphismDivisorsTransportThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]], p ext.Typed[Permutation[Type0]]) Fact {
 	return th.Inst[Type0]().At(X, p)
 }
 
@@ -87,7 +88,7 @@ func (th chartAutomorphismDivisorsTransportThm) Read(instance any) chartAutomorp
 	return chartAutomorphismDivisorsTransportReading{fact: Read(th.entry, instance)}
 }
 
-func (th chartAutomorphismDivisorsTransportReading) At[Type0 TypePhantom](p Typed[Permutation[Type0]]) Fact {
+func (th chartAutomorphismDivisorsTransportReading) At[Type0 TypePhantom](p ext.Typed[Permutation[Type0]]) Fact {
 	return th.fact.At(p)
 }
 
@@ -103,7 +104,7 @@ func (th chartAutomorphismPullbackNaturalThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chartAutomorphismPullbackNaturalThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], p Typed[Permutation[Type0]], f Typed[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]], s Typed[Type0]) Fact {
+func (th chartAutomorphismPullbackNaturalThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]], p ext.Typed[Permutation[Type0]], f ext.Typed[MorphismTriple[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]], ext.Fun[Type0, Type0]]], s ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(X, p, f, s)
 }
 
@@ -115,7 +116,7 @@ func (th chartAutomorphismPullbackNaturalThm) Read(instance any) chartAutomorphi
 	return chartAutomorphismPullbackNaturalReading{fact: Read(th.entry, instance)}
 }
 
-func (th chartAutomorphismPullbackNaturalReading) At[Type0 TypePhantom](p Typed[Permutation[Type0]], f Typed[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]], s Typed[Type0]) Fact {
+func (th chartAutomorphismPullbackNaturalReading) At[Type0 TypePhantom](p ext.Typed[Permutation[Type0]], f ext.Typed[MorphismTriple[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]], ext.Fun[Type0, Type0]]], s ext.Typed[Type0]) Fact {
 	return th.fact.At(p, f, s)
 }
 
@@ -131,7 +132,7 @@ func (th chartAutomorphismRationalUnitsTransportThm) Inst[Type0 TypePhantom]() F
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chartAutomorphismRationalUnitsTransportThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], p Typed[Permutation[Type0]]) Fact {
+func (th chartAutomorphismRationalUnitsTransportThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]], p ext.Typed[Permutation[Type0]]) Fact {
 	return th.Inst[Type0]().At(X, p)
 }
 
@@ -143,7 +144,7 @@ func (th chartAutomorphismRationalUnitsTransportThm) Read(instance any) chartAut
 	return chartAutomorphismRationalUnitsTransportReading{fact: Read(th.entry, instance)}
 }
 
-func (th chartAutomorphismRationalUnitsTransportReading) At[Type0 TypePhantom](p Typed[Permutation[Type0]]) Fact {
+func (th chartAutomorphismRationalUnitsTransportReading) At[Type0 TypePhantom](p ext.Typed[Permutation[Type0]]) Fact {
 	return th.fact.At(p)
 }
 
@@ -159,7 +160,7 @@ func (th chartAutomorphismRootsOfUnityTransportThm) Inst[Type0 TypePhantom]() Fa
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chartAutomorphismRootsOfUnityTransportThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], p Typed[Permutation[Type0]], n Typed[Nat]) Fact {
+func (th chartAutomorphismRootsOfUnityTransportThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]], p ext.Typed[Permutation[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(X, p, n)
 }
 
@@ -171,7 +172,7 @@ func (th chartAutomorphismRootsOfUnityTransportThm) Read(instance any) chartAuto
 	return chartAutomorphismRootsOfUnityTransportReading{fact: Read(th.entry, instance)}
 }
 
-func (th chartAutomorphismRootsOfUnityTransportReading) At[Type0 TypePhantom](p Typed[Permutation[Type0]], n Typed[Nat]) Fact {
+func (th chartAutomorphismRootsOfUnityTransportReading) At[Type0 TypePhantom](p ext.Typed[Permutation[Type0]], n ext.Typed[Nat]) Fact {
 	return th.fact.At(p, n)
 }
 
@@ -187,7 +188,7 @@ func (th chartAutomorphismUnitsTransportThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chartAutomorphismUnitsTransportThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], p Typed[Permutation[Type0]]) Fact {
+func (th chartAutomorphismUnitsTransportThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]], p ext.Typed[Permutation[Type0]]) Fact {
 	return th.Inst[Type0]().At(X, p)
 }
 
@@ -199,7 +200,7 @@ func (th chartAutomorphismUnitsTransportThm) Read(instance any) chartAutomorphis
 	return chartAutomorphismUnitsTransportReading{fact: Read(th.entry, instance)}
 }
 
-func (th chartAutomorphismUnitsTransportReading) At[Type0 TypePhantom](p Typed[Permutation[Type0]]) Fact {
+func (th chartAutomorphismUnitsTransportReading) At[Type0 TypePhantom](p ext.Typed[Permutation[Type0]]) Fact {
 	return th.fact.At(p)
 }
 
@@ -215,7 +216,7 @@ func (th deckAutomorphismTrivialThm) Inst(bindA, bindB, bindD TypeBinding) Fact 
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th deckAutomorphismTrivialThm) At[Type0, Type1, Type2 TypePhantom](X Typed[CurveModel[Type0]], p Typed[Permutation[Type0]]) Fact {
+func (th deckAutomorphismTrivialThm) At[Type0, Type1, Type2 TypePhantom](X ext.Typed[CurveModel[Type0]], p ext.Typed[Permutation[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(X, p)
 }
 
@@ -227,7 +228,7 @@ func (th deckAutomorphismTrivialThm) Read(instance any) deckAutomorphismTrivialR
 	return deckAutomorphismTrivialReading{fact: Read(th.entry, instance)}
 }
 
-func (th deckAutomorphismTrivialReading) At[Type0 TypePhantom](p Typed[Permutation[Type0]]) Fact {
+func (th deckAutomorphismTrivialReading) At[Type0 TypePhantom](p ext.Typed[Permutation[Type0]]) Fact {
 	return th.fact.At(p)
 }
 
@@ -243,7 +244,7 @@ func (th divisorLocallyPrincipalThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th divisorLocallyPrincipalThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], U Typed[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]]], D Typed[Fun[Prod[Set[Type0], Set[Type0]], Int]], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th divisorLocallyPrincipalThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]], U ext.Typed[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]]], D ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Set[Type0]], Int]], P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(X, U, D, P)
 }
 
@@ -255,7 +256,7 @@ func (th divisorLocallyPrincipalThm) Read(instance any) divisorLocallyPrincipalR
 	return divisorLocallyPrincipalReading{fact: Read(th.entry, instance)}
 }
 
-func (th divisorLocallyPrincipalReading) At[Type0 TypePhantom](U Typed[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]]], D Typed[Fun[Prod[Set[Type0], Set[Type0]], Int]], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th divisorLocallyPrincipalReading) At[Type0 TypePhantom](U ext.Typed[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]]], D ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Set[Type0]], Int]], P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.fact.At(U, D, P)
 }
 
@@ -271,7 +272,7 @@ func (th divisorReindexThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th divisorReindexThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], U, V Typed[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]]], φ, ψ Typed[Fun[Prod[Set[Type0], Set[Type0]], Prod[Set[Type0], Set[Type0]]]], D Typed[Fun[Prod[Set[Type0], Set[Type0]], Int]]) Fact {
+func (th divisorReindexThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], U, V ext.Typed[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]]], φ, ψ ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Set[Type0]], ext.Prod[ext.Set[Type0], ext.Set[Type0]]]], D ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Set[Type0]], Int]]) Fact {
 	return th.Inst[Type0]().At(F, U, V, φ, ψ, D)
 }
 
@@ -287,7 +288,7 @@ func (th divisorSequenceExactThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th divisorSequenceExactThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]]) Fact {
+func (th divisorSequenceExactThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]]) Fact {
 	return th.Inst[Type0]().At(X)
 }
 
@@ -311,7 +312,7 @@ func (th divisorSheafMapThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th divisorSheafMapThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]]) Fact {
+func (th divisorSheafMapThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]]) Fact {
 	return th.Inst[Type0]().At(X)
 }
 
@@ -339,7 +340,7 @@ func (th divisorsCarrierThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th divisorsCarrierThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], U Typed[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]]], s Typed[Fun[Prod[Set[Type0], Set[Type0]], Int]]) Fact {
+func (th divisorsCarrierThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], U ext.Typed[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]]], s ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Set[Type0]], Int]]) Fact {
 	return th.Inst[Type0]().At(F, U, s)
 }
 
@@ -355,7 +356,7 @@ func (th divisorsPresheafThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th divisorsPresheafThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]]) Fact {
+func (th divisorsPresheafThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]]) Fact {
 	return th.Inst[Type0]().At(X)
 }
 
@@ -383,7 +384,7 @@ func (th divisorsSheafThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th divisorsSheafThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]]) Fact {
+func (th divisorsSheafThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]]) Fact {
 	return th.Inst[Type0]().At(X)
 }
 
@@ -411,7 +412,7 @@ func (th etaleDivisorMapDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th etaleDivisorMapDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], U Typed[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]]], g Typed[Type0], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th etaleDivisorMapDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], U ext.Typed[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]]], g ext.Typed[Type0], P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(F, U, g, P)
 }
 
@@ -431,7 +432,7 @@ func (th etaleDivisorsDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th etaleDivisorsDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], U Typed[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]]]) Fact {
+func (th etaleDivisorsDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], U ext.Typed[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]]]) Fact {
 	return th.Inst[Type0]().At(F, U)
 }
 
@@ -451,7 +452,7 @@ func (th etaleRationalUnitsDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th etaleRationalUnitsDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], U Typed[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]]]) Fact {
+func (th etaleRationalUnitsDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], U ext.Typed[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]]]) Fact {
 	return th.Inst[Type0]().At(F, U)
 }
 
@@ -471,7 +472,7 @@ func (th etaleRootsOfUnityDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th etaleRootsOfUnityDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], n Typed[Nat], U Typed[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]]]) Fact {
+func (th etaleRootsOfUnityDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], n ext.Typed[Nat], U ext.Typed[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]]]) Fact {
 	return th.Inst[Type0]().At(F, n, U)
 }
 
@@ -491,7 +492,7 @@ func (th etaleUnitsDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th etaleUnitsDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], U Typed[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]]]) Fact {
+func (th etaleUnitsDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], U ext.Typed[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]]]) Fact {
 	return th.Inst[Type0]().At(F, U)
 }
 
@@ -507,7 +508,7 @@ func (th frobeniusExtensionKeepsChartsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th frobeniusExtensionKeepsChartsThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], p Typed[Permutation[Type0]]) Fact {
+func (th frobeniusExtensionKeepsChartsThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]], p ext.Typed[Permutation[Type0]]) Fact {
 	return th.Inst[Type0]().At(X, p)
 }
 
@@ -519,7 +520,7 @@ func (th frobeniusExtensionKeepsChartsThm) Read(instance any) frobeniusExtension
 	return frobeniusExtensionKeepsChartsReading{fact: Read(th.entry, instance)}
 }
 
-func (th frobeniusExtensionKeepsChartsReading) At[Type0 TypePhantom](p Typed[Permutation[Type0]]) Fact {
+func (th frobeniusExtensionKeepsChartsReading) At[Type0 TypePhantom](p ext.Typed[Permutation[Type0]]) Fact {
 	return th.fact.At(p)
 }
 
@@ -535,7 +536,7 @@ func (th functionsGlueThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th functionsGlueThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], U Typed[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]]], S Typed[Set[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]]], σ Typed[Fun[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]], Type0]]) Fact {
+func (th functionsGlueThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]], U ext.Typed[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]]], S ext.Typed[ext.Set[MorphismTriple[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]], ext.Fun[Type0, Type0]]]], σ ext.Typed[ext.Fun[MorphismTriple[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]], ext.Fun[Type0, Type0]], Type0]]) Fact {
 	return th.Inst[Type0]().At(X, U, S, σ)
 }
 
@@ -547,7 +548,7 @@ func (th functionsGlueThm) Read(instance any) functionsGlueReading {
 	return functionsGlueReading{fact: Read(th.entry, instance)}
 }
 
-func (th functionsGlueReading) At[Type0 TypePhantom](U Typed[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]]], S Typed[Set[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]]], σ Typed[Fun[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]], Type0]]) Fact {
+func (th functionsGlueReading) At[Type0 TypePhantom](U ext.Typed[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]]], S ext.Typed[ext.Set[MorphismTriple[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]], ext.Fun[Type0, Type0]]]], σ ext.Typed[ext.Fun[MorphismTriple[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]], ext.Fun[Type0, Type0]], Type0]]) Fact {
 	return th.fact.At(U, S, σ)
 }
 
@@ -563,7 +564,7 @@ func (th functionsSeparatedThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th functionsSeparatedThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], U Typed[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]]], S Typed[Set[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]]], x, y Typed[Type0]) Fact {
+func (th functionsSeparatedThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]], U ext.Typed[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]]], S ext.Typed[ext.Set[MorphismTriple[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]], ext.Fun[Type0, Type0]]]], x, y ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(X, U, S, x, y)
 }
 
@@ -575,7 +576,7 @@ func (th functionsSeparatedThm) Read(instance any) functionsSeparatedReading {
 	return functionsSeparatedReading{fact: Read(th.entry, instance)}
 }
 
-func (th functionsSeparatedReading) At[Type0 TypePhantom](U Typed[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]]], S Typed[Set[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]]], x, y Typed[Type0]) Fact {
+func (th functionsSeparatedReading) At[Type0 TypePhantom](U ext.Typed[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]]], S ext.Typed[ext.Set[MorphismTriple[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]], ext.Fun[Type0, Type0]]]], x, y ext.Typed[Type0]) Fact {
 	return th.fact.At(U, S, x, y)
 }
 
@@ -591,7 +592,7 @@ func (th geometricBaseDivisorsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th geometricBaseDivisorsThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]]) Fact {
+func (th geometricBaseDivisorsThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]]) Fact {
 	return th.Inst[Type0]().At(X)
 }
 
@@ -615,7 +616,7 @@ func (th geometricBaseUnitsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th geometricBaseUnitsThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]]) Fact {
+func (th geometricBaseUnitsThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]]) Fact {
 	return th.Inst[Type0]().At(X)
 }
 
@@ -639,7 +640,7 @@ func (th kummerSequenceExactThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th kummerSequenceExactThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], n Typed[Nat]) Fact {
+func (th kummerSequenceExactThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(X, n)
 }
 
@@ -651,7 +652,7 @@ func (th kummerSequenceExactThm) Read(instance any) kummerSequenceExactReading {
 	return kummerSequenceExactReading{fact: Read(th.entry, instance)}
 }
 
-func (th kummerSequenceExactReading) At(n Typed[Nat]) Fact {
+func (th kummerSequenceExactReading) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -667,7 +668,7 @@ func (th multiplicativeSheavesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th multiplicativeSheavesThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], n Typed[Nat]) Fact {
+func (th multiplicativeSheavesThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(X, n)
 }
 
@@ -679,7 +680,7 @@ func (th multiplicativeSheavesThm) Read(instance any) multiplicativeSheavesReadi
 	return multiplicativeSheavesReading{fact: Read(th.entry, instance)}
 }
 
-func (th multiplicativeSheavesReading) At(n Typed[Nat]) Fact {
+func (th multiplicativeSheavesReading) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -695,7 +696,7 @@ func (th rationalUnitsPresheafThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th rationalUnitsPresheafThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]]) Fact {
+func (th rationalUnitsPresheafThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]]) Fact {
 	return th.Inst[Type0]().At(X)
 }
 
@@ -723,7 +724,7 @@ func (th rationalUnitsSheafThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th rationalUnitsSheafThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]]) Fact {
+func (th rationalUnitsSheafThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]]) Fact {
 	return th.Inst[Type0]().At(X)
 }
 
@@ -747,7 +748,7 @@ func (th regularFunctionsLocalThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th regularFunctionsLocalThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], U Typed[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]]], S Typed[Set[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]]], s Typed[Type0]) Fact {
+func (th regularFunctionsLocalThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]], U ext.Typed[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]]], S ext.Typed[ext.Set[MorphismTriple[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]], ext.Fun[Type0, Type0]]]], s ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(X, U, S, s)
 }
 
@@ -759,7 +760,7 @@ func (th regularFunctionsLocalThm) Read(instance any) regularFunctionsLocalReadi
 	return regularFunctionsLocalReading{fact: Read(th.entry, instance)}
 }
 
-func (th regularFunctionsLocalReading) At[Type0 TypePhantom](U Typed[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]]], S Typed[Set[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]]], s Typed[Type0]) Fact {
+func (th regularFunctionsLocalReading) At[Type0 TypePhantom](U ext.Typed[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]]], S ext.Typed[ext.Set[MorphismTriple[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]], ext.Fun[Type0, Type0]]]], s ext.Typed[Type0]) Fact {
 	return th.fact.At(U, S, s)
 }
 
@@ -775,7 +776,7 @@ func (th rootsOfUnityInclusionSheafMapThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th rootsOfUnityInclusionSheafMapThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], n Typed[Nat]) Fact {
+func (th rootsOfUnityInclusionSheafMapThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(X, n)
 }
 
@@ -787,7 +788,7 @@ func (th rootsOfUnityInclusionSheafMapThm) Read(instance any) rootsOfUnityInclus
 	return rootsOfUnityInclusionSheafMapReading{fact: Read(th.entry, instance)}
 }
 
-func (th rootsOfUnityInclusionSheafMapReading) At(n Typed[Nat]) Fact {
+func (th rootsOfUnityInclusionSheafMapReading) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -803,7 +804,7 @@ func (th rootsOfUnitySheafThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th rootsOfUnitySheafThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], n Typed[Nat]) Fact {
+func (th rootsOfUnitySheafThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(X, n)
 }
 
@@ -815,7 +816,7 @@ func (th rootsOfUnitySheafThm) Read(instance any) rootsOfUnitySheafReading {
 	return rootsOfUnitySheafReading{fact: Read(th.entry, instance)}
 }
 
-func (th rootsOfUnitySheafReading) At(n Typed[Nat]) Fact {
+func (th rootsOfUnitySheafReading) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -831,7 +832,7 @@ func (th rootsOfUnityTorsionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th rootsOfUnityTorsionThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], n Typed[Nat], U Typed[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]]]) Fact {
+func (th rootsOfUnityTorsionThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], n ext.Typed[Nat], U ext.Typed[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]]]) Fact {
 	return th.Inst[Type0]().At(F, n, U)
 }
 
@@ -847,7 +848,7 @@ func (th unitsInRationalUnitsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th unitsInRationalUnitsThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], U Typed[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]]]) Fact {
+func (th unitsInRationalUnitsThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]], U ext.Typed[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]]]) Fact {
 	return th.Inst[Type0]().At(X, U)
 }
 
@@ -859,7 +860,7 @@ func (th unitsInRationalUnitsThm) Read(instance any) unitsInRationalUnitsReading
 	return unitsInRationalUnitsReading{fact: Read(th.entry, instance)}
 }
 
-func (th unitsInRationalUnitsReading) At[Type0 TypePhantom](U Typed[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]]]) Fact {
+func (th unitsInRationalUnitsReading) At[Type0 TypePhantom](U ext.Typed[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]]]) Fact {
 	return th.fact.At(U)
 }
 
@@ -875,7 +876,7 @@ func (th unitsInclusionSheafMapThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th unitsInclusionSheafMapThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]]) Fact {
+func (th unitsInclusionSheafMapThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]]) Fact {
 	return th.Inst[Type0]().At(X)
 }
 
@@ -903,7 +904,7 @@ func (th unitsLocalThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th unitsLocalThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], U Typed[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]]], S Typed[Set[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]]], s Typed[Type0]) Fact {
+func (th unitsLocalThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]], U ext.Typed[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]]], S ext.Typed[ext.Set[MorphismTriple[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]], ext.Fun[Type0, Type0]]]], s ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(X, U, S, s)
 }
 
@@ -915,7 +916,7 @@ func (th unitsLocalThm) Read(instance any) unitsLocalReading {
 	return unitsLocalReading{fact: Read(th.entry, instance)}
 }
 
-func (th unitsLocalReading) At[Type0 TypePhantom](U Typed[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]]], S Typed[Set[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]]], s Typed[Type0]) Fact {
+func (th unitsLocalReading) At[Type0 TypePhantom](U ext.Typed[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]]], S ext.Typed[ext.Set[MorphismTriple[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]], ext.Fun[Type0, Type0]]]], s ext.Typed[Type0]) Fact {
 	return th.fact.At(U, S, s)
 }
 
@@ -931,7 +932,7 @@ func (th unitsOrderZeroThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th unitsOrderZeroThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], U Typed[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]]], g Typed[Type0]) Fact {
+func (th unitsOrderZeroThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]], U ext.Typed[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]]], g ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(X, U, g)
 }
 
@@ -943,7 +944,7 @@ func (th unitsOrderZeroThm) Read(instance any) unitsOrderZeroReading {
 	return unitsOrderZeroReading{fact: Read(th.entry, instance)}
 }
 
-func (th unitsOrderZeroReading) At[Type0 TypePhantom](U Typed[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]]], g Typed[Type0]) Fact {
+func (th unitsOrderZeroReading) At[Type0 TypePhantom](U ext.Typed[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]]], g ext.Typed[Type0]) Fact {
 	return th.fact.At(U, g)
 }
 
@@ -959,7 +960,7 @@ func (th unitsPowerSheafMapThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th unitsPowerSheafMapThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], l Typed[Nat]) Fact {
+func (th unitsPowerSheafMapThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]], l ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(X, l)
 }
 
@@ -971,7 +972,7 @@ func (th unitsPowerSheafMapThm) Read(instance any) unitsPowerSheafMapReading {
 	return unitsPowerSheafMapReading{fact: Read(th.entry, instance)}
 }
 
-func (th unitsPowerSheafMapReading) At(l Typed[Nat]) Fact {
+func (th unitsPowerSheafMapReading) At(l ext.Typed[Nat]) Fact {
 	return th.fact.At(l)
 }
 
@@ -987,7 +988,7 @@ func (th unitsSheafThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th unitsSheafThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]]) Fact {
+func (th unitsSheafThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]]) Fact {
 	return th.Inst[Type0]().At(X)
 }
 
@@ -1011,7 +1012,7 @@ func (th deckTransformationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th deckTransformationThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], t Typed[Type0], A_0, A_1, A_01 Typed[Set[Type0]], p Typed[Permutation[Type0]]) Fact {
+func (th deckTransformationThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], t ext.Typed[Type0], A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], p ext.Typed[Permutation[Type0]]) Fact {
 	return th.Inst[Type0]().At(F, t, A_0, A_1, A_01, p)
 }
 
@@ -1026,7 +1027,7 @@ func (th deckTransformationThm) Read[S interface {
 	return deckTransformationReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th deckTransformationReading[Car0]) At[Type0 TypePhantom](t Typed[Type0], A_0, A_1, A_01 Typed[Set[Type0]], p Typed[Permutation[Type0]]) Fact {
+func (th deckTransformationReading[Car0]) At[Type0 TypePhantom](t ext.Typed[Type0], A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], p ext.Typed[Permutation[Type0]]) Fact {
 	return th.fact.At(t, A_0, A_1, A_01, p)
 }
 
@@ -1042,7 +1043,7 @@ func (th functionsAgreeAlongLiftsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th functionsAgreeAlongLiftsThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], U Typed[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]]], S Typed[Set[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]]], σ Typed[Fun[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]], Type0]], f, f_ Typed[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]], ι, ι_ Typed[Fun[Type0, Type0]]) Fact {
+func (th functionsAgreeAlongLiftsThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]], U ext.Typed[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]]], S ext.Typed[ext.Set[MorphismTriple[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]], ext.Fun[Type0, Type0]]]], σ ext.Typed[ext.Fun[MorphismTriple[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]], ext.Fun[Type0, Type0]], Type0]], f, f_ ext.Typed[MorphismTriple[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]], ext.Fun[Type0, Type0]]], ι, ι_ ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.Inst[Type0]().At(X, U, S, σ, f, f_, ι, ι_)
 }
 
@@ -1054,7 +1055,7 @@ func (th functionsAgreeAlongLiftsThm) Read(instance any) functionsAgreeAlongLift
 	return functionsAgreeAlongLiftsReading{fact: Read(th.entry, instance)}
 }
 
-func (th functionsAgreeAlongLiftsReading) At[Type0 TypePhantom](U Typed[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]]], S Typed[Set[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]]], σ Typed[Fun[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]], Type0]], f, f_ Typed[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]], ι, ι_ Typed[Fun[Type0, Type0]]) Fact {
+func (th functionsAgreeAlongLiftsReading) At[Type0 TypePhantom](U ext.Typed[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]]], S ext.Typed[ext.Set[MorphismTriple[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]], ext.Fun[Type0, Type0]]]], σ ext.Typed[ext.Fun[MorphismTriple[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]], ext.Fun[Type0, Type0]], Type0]], f, f_ ext.Typed[MorphismTriple[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]], ext.Fun[Type0, Type0]]], ι, ι_ ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.fact.At(U, S, σ, f, f_, ι, ι_)
 }
 
@@ -1070,7 +1071,7 @@ func (th functionsCompatibleOnFieldSiteThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th functionsCompatibleOnFieldSiteThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], U Typed[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]]], S Typed[Set[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]]], σ Typed[Fun[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]], Type0]], f, f_ Typed[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]], φ, φ_, g, g_ Typed[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]) Fact {
+func (th functionsCompatibleOnFieldSiteThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]], U ext.Typed[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]]], S ext.Typed[ext.Set[MorphismTriple[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]], ext.Fun[Type0, Type0]]]], σ ext.Typed[ext.Fun[MorphismTriple[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]], ext.Fun[Type0, Type0]], Type0]], f, f_ ext.Typed[MorphismTriple[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]], ext.Fun[Type0, Type0]]], φ, φ_, g, g_ ext.Typed[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]) Fact {
 	return th.Inst[Type0]().At(X, U, S, σ, f, f_, φ, φ_, g, g_)
 }
 
@@ -1082,6 +1083,6 @@ func (th functionsCompatibleOnFieldSiteThm) Read(instance any) functionsCompatib
 	return functionsCompatibleOnFieldSiteReading{fact: Read(th.entry, instance)}
 }
 
-func (th functionsCompatibleOnFieldSiteReading) At[Type0 TypePhantom](U Typed[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]]], S Typed[Set[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]]], σ Typed[Fun[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]], Type0]], f, f_ Typed[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]], φ, φ_, g, g_ Typed[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]) Fact {
+func (th functionsCompatibleOnFieldSiteReading) At[Type0 TypePhantom](U ext.Typed[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]]], S ext.Typed[ext.Set[MorphismTriple[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]], ext.Fun[Type0, Type0]]]], σ ext.Typed[ext.Fun[MorphismTriple[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]], ext.Fun[Type0, Type0]], Type0]], f, f_ ext.Typed[MorphismTriple[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]], ext.Fun[Type0, Type0]]], φ, φ_, g, g_ ext.Typed[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]) Fact {
 	return th.fact.At(U, S, σ, f, f_, φ, φ_, g, g_)
 }

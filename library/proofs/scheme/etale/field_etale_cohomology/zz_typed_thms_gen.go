@@ -8,6 +8,7 @@ package field_etale_cohomology
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -61,7 +62,7 @@ func (th fieldEtaleLiftActionDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldEtaleLiftActionDefThm) At[Type0 TypePhantom](σ Typed[Permutation[Type0]], U Typed[Set[Type0]], x Typed[Fun[Type0, Type0]]) Fact {
+func (th fieldEtaleLiftActionDefThm) At[Type0 TypePhantom](σ ext.Typed[Permutation[Type0]], U ext.Typed[ext.Set[Type0]], x ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.Inst[Type0]().At(σ, U, x)
 }
 
@@ -77,7 +78,7 @@ func (th fieldSiteCohomologyThm) Inst(bindA, bindB, bindD, bindI TypeBinding) Fa
 	return Inst(th.entry, bindA, bindB, bindD, bindI)
 }
 
-func (th fieldSiteCohomologyThm) At[Type0, Type1, Type2, Type3 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]], R Typed[RingOps[Type1]], F Typed[Fun[Set[Type0], ModuleOps[Type1, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type2, Type2]], X Typed[Set[Type3]], E Typed[Set[Type0]], n Typed[Nat]) Fact {
+func (th fieldSiteCohomologyThm) At[Type0, Type1, Type2, Type3 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], R ext.Typed[RingOps[Type1]], F ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type2, Type2]], X ext.Typed[ext.Set[Type3]], E ext.Typed[ext.Set[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindI[Type3]()).At(M, K, R, F, res, X, E, n)
 }
 
@@ -92,7 +93,7 @@ func (th fieldSiteCohomologyThm) Read[S interface {
 	return fieldSiteCohomologyReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldSiteCohomologyReading[Car0]) At[Type0, Type1, Type2, Type3 TypePhantom](K Typed[Set[Type0]], R Typed[RingOps[Type1]], F Typed[Fun[Set[Type0], ModuleOps[Type1, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type2, Type2]], X Typed[Set[Type3]], E Typed[Set[Type0]], n Typed[Nat]) Fact {
+func (th fieldSiteCohomologyReading[Car0]) At[Type0, Type1, Type2, Type3 TypePhantom](K ext.Typed[ext.Set[Type0]], R ext.Typed[RingOps[Type1]], F ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type2, Type2]], X ext.Typed[ext.Set[Type3]], E ext.Typed[ext.Set[Type0]], n ext.Typed[Nat]) Fact {
 	return th.fact.At(K, R, F, res, X, E, n)
 }
 
@@ -108,7 +109,7 @@ func (th fieldUnitsAcyclicThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldUnitsAcyclicThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]]) Fact {
+func (th fieldUnitsAcyclicThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, K)
 }
 
@@ -123,7 +124,7 @@ func (th fieldUnitsAcyclicThm) Read[S interface {
 	return fieldUnitsAcyclicReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldUnitsAcyclicReading[Car0]) At[Type0 TypePhantom](K Typed[Set[Type0]]) Fact {
+func (th fieldUnitsAcyclicReading[Car0]) At[Type0 TypePhantom](K ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(K)
 }
 
@@ -139,7 +140,7 @@ func (th fieldUnitsFirstVanishingThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldUnitsFirstVanishingThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, E Typed[Set[Type0]], S Typed[Set[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]]) Fact {
+func (th fieldUnitsFirstVanishingThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, E ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]]) Fact {
 	return th.Inst[Type0]().At(M, K, E, S)
 }
 
@@ -154,7 +155,7 @@ func (th fieldUnitsFirstVanishingThm) Read[S interface {
 	return fieldUnitsFirstVanishingReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldUnitsFirstVanishingReading[Car0]) At[Type0 TypePhantom](K, E Typed[Set[Type0]], S Typed[Set[MorphismTriple[Set[Type0], Fun[Type0, Type0]]]]) Fact {
+func (th fieldUnitsFirstVanishingReading[Car0]) At[Type0 TypePhantom](K, E ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]]]) Fact {
 	return th.fact.At(K, E, S)
 }
 
@@ -170,7 +171,7 @@ func (th fieldUnitsSheafThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldUnitsSheafThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]]) Fact {
+func (th fieldUnitsSheafThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, K)
 }
 
@@ -185,7 +186,7 @@ func (th fieldUnitsSheafThm) Read[S interface {
 	return fieldUnitsSheafReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldUnitsSheafReading[Car0]) At[Type0 TypePhantom](K Typed[Set[Type0]]) Fact {
+func (th fieldUnitsSheafReading[Car0]) At[Type0 TypePhantom](K ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(K)
 }
 
@@ -201,7 +202,7 @@ func (th fieldUnitsStalkThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldUnitsStalkThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]]) Fact {
+func (th fieldUnitsStalkThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, K)
 }
 
@@ -216,7 +217,7 @@ func (th fieldUnitsStalkThm) Read[S interface {
 	return fieldUnitsStalkReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldUnitsStalkReading[Car0]) At[Type0 TypePhantom](K Typed[Set[Type0]]) Fact {
+func (th fieldUnitsStalkReading[Car0]) At[Type0 TypePhantom](K ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(K)
 }
 
@@ -232,7 +233,7 @@ func (th fieldEtaleAbsoluteAcyclicFromGermFamiliesThm) Inst(bindA, bindB, bindD,
 	return Inst(th.entry, bindA, bindB, bindD, bindE, bindI)
 }
 
-func (th fieldEtaleAbsoluteAcyclicFromGermFamiliesThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]], R Typed[RingOps[Type1]], F Typed[Fun[Set[Type0], ModuleOps[Type1, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type2, Type2]], G Typed[Fun[Set[Type0], ModuleOps[Type1, Type3]]], rest Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type3, Type3]], X Typed[Set[Type4]], φ Typed[Fun[Set[Type0], Fun3[Type2, Prod[Type4, Fun[Type0, Type0]], Prod[Set[Type0], Prod[Fun[Type0, Type0], Type3]], Bool]]], E Typed[Set[Type0]], n Typed[Nat]) Fact {
+func (th fieldEtaleAbsoluteAcyclicFromGermFamiliesThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], R ext.Typed[RingOps[Type1]], F ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type2, Type2]], G ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type3]]], rest ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type3, Type3]], X ext.Typed[ext.Set[Type4]], φ ext.Typed[ext.Fun[ext.Set[Type0], ext.Fun3[Type2, ext.Prod[Type4, ext.Fun[Type0, Type0]], ext.Prod[ext.Set[Type0], ext.Prod[ext.Fun[Type0, Type0], Type3]], Bool]]], E ext.Typed[ext.Set[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindE[Type3](), TypeBinder.BindI[Type4]()).At(M, K, R, F, res, G, rest, X, φ, E, n)
 }
 
@@ -247,7 +248,7 @@ func (th fieldEtaleAbsoluteAcyclicFromGermFamiliesThm) Read[S interface {
 	return fieldEtaleAbsoluteAcyclicFromGermFamiliesReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtaleAbsoluteAcyclicFromGermFamiliesReading[Car0]) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](K Typed[Set[Type0]], R Typed[RingOps[Type1]], F Typed[Fun[Set[Type0], ModuleOps[Type1, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type2, Type2]], G Typed[Fun[Set[Type0], ModuleOps[Type1, Type3]]], rest Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type3, Type3]], X Typed[Set[Type4]], φ Typed[Fun[Set[Type0], Fun3[Type2, Prod[Type4, Fun[Type0, Type0]], Prod[Set[Type0], Prod[Fun[Type0, Type0], Type3]], Bool]]], E Typed[Set[Type0]], n Typed[Nat]) Fact {
+func (th fieldEtaleAbsoluteAcyclicFromGermFamiliesReading[Car0]) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](K ext.Typed[ext.Set[Type0]], R ext.Typed[RingOps[Type1]], F ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type2, Type2]], G ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type3]]], rest ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type3, Type3]], X ext.Typed[ext.Set[Type4]], φ ext.Typed[ext.Fun[ext.Set[Type0], ext.Fun3[Type2, ext.Prod[Type4, ext.Fun[Type0, Type0]], ext.Prod[ext.Set[Type0], ext.Prod[ext.Fun[Type0, Type0], Type3]], Bool]]], E ext.Typed[ext.Set[Type0]], n ext.Typed[Nat]) Fact {
 	return th.fact.At(K, R, F, res, G, rest, X, φ, E, n)
 }
 
@@ -263,7 +264,7 @@ func (th fieldEtaleAbsoluteExtendsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldEtaleAbsoluteExtendsThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, E, L, W Typed[Set[Type0]], p Typed[Permutation[Type0]]) Fact {
+func (th fieldEtaleAbsoluteExtendsThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, E, L, W ext.Typed[ext.Set[Type0]], p ext.Typed[Permutation[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, K, E, L, W, p)
 }
 
@@ -278,7 +279,7 @@ func (th fieldEtaleAbsoluteExtendsThm) Read[S interface {
 	return fieldEtaleAbsoluteExtendsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtaleAbsoluteExtendsReading[Car0]) At[Type0 TypePhantom](K, E, L, W Typed[Set[Type0]], p Typed[Permutation[Type0]]) Fact {
+func (th fieldEtaleAbsoluteExtendsReading[Car0]) At[Type0 TypePhantom](K, E, L, W ext.Typed[ext.Set[Type0]], p ext.Typed[Permutation[Type0]]) Fact {
 	return th.fact.At(K, E, L, W, p)
 }
 
@@ -294,7 +295,7 @@ func (th fieldEtaleAbsoluteShortExactThm) Inst(bindA, bindB, bindD, bindE, bindI
 	return Inst(th.entry, bindA, bindB, bindD, bindE, bindI)
 }
 
-func (th fieldEtaleAbsoluteShortExactThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]], R Typed[RingOps[Type1]], F Typed[Fun[Set[Type0], ModuleOps[Type1, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type2, Type2]], G Typed[Fun[Set[Type0], ModuleOps[Type1, Type3]]], rest Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type3, Type3]], T Typed[Fun[Set[Type0], ModuleOps[Type1, Type4]]], rt Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type4, Type4]], f Typed[Fun2[Set[Type0], Type2, Type3]], p Typed[Fun2[Set[Type0], Type3, Type4]], E Typed[Set[Type0]]) Fact {
+func (th fieldEtaleAbsoluteShortExactThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], R ext.Typed[RingOps[Type1]], F ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type2, Type2]], G ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type3]]], rest ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type3, Type3]], T ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type4]]], rt ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type4, Type4]], f ext.Typed[ext.Fun2[ext.Set[Type0], Type2, Type3]], p ext.Typed[ext.Fun2[ext.Set[Type0], Type3, Type4]], E ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindE[Type3](), TypeBinder.BindI[Type4]()).At(M, K, R, F, res, G, rest, T, rt, f, p, E)
 }
 
@@ -309,7 +310,7 @@ func (th fieldEtaleAbsoluteShortExactThm) Read[S interface {
 	return fieldEtaleAbsoluteShortExactReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtaleAbsoluteShortExactReading[Car0]) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](K Typed[Set[Type0]], R Typed[RingOps[Type1]], F Typed[Fun[Set[Type0], ModuleOps[Type1, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type2, Type2]], G Typed[Fun[Set[Type0], ModuleOps[Type1, Type3]]], rest Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type3, Type3]], T Typed[Fun[Set[Type0], ModuleOps[Type1, Type4]]], rt Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type4, Type4]], f Typed[Fun2[Set[Type0], Type2, Type3]], p Typed[Fun2[Set[Type0], Type3, Type4]], E Typed[Set[Type0]]) Fact {
+func (th fieldEtaleAbsoluteShortExactReading[Car0]) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](K ext.Typed[ext.Set[Type0]], R ext.Typed[RingOps[Type1]], F ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type2, Type2]], G ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type3]]], rest ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type3, Type3]], T ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type4]]], rt ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type4, Type4]], f ext.Typed[ext.Fun2[ext.Set[Type0], Type2, Type3]], p ext.Typed[ext.Fun2[ext.Set[Type0], Type3, Type4]], E ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(K, R, F, res, G, rest, T, rt, f, p, E)
 }
 
@@ -325,7 +326,7 @@ func (th fieldEtaleAbsoluteStalkMapThm) Inst(bindA, bindB, bindD, bindE TypeBind
 	return Inst(th.entry, bindA, bindB, bindD, bindE)
 }
 
-func (th fieldEtaleAbsoluteStalkMapThm) At[Type0, Type1, Type2, Type3 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]], R Typed[RingOps[Type1]], F Typed[Fun[Set[Type0], ModuleOps[Type1, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type2, Type2]], G Typed[Fun[Set[Type0], ModuleOps[Type1, Type3]]], rest Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type3, Type3]], f Typed[Fun2[Set[Type0], Type2, Type3]], E Typed[Set[Type0]]) Fact {
+func (th fieldEtaleAbsoluteStalkMapThm) At[Type0, Type1, Type2, Type3 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], R ext.Typed[RingOps[Type1]], F ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type2, Type2]], G ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type3]]], rest ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type3, Type3]], f ext.Typed[ext.Fun2[ext.Set[Type0], Type2, Type3]], E ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindE[Type3]()).At(M, K, R, F, res, G, rest, f, E)
 }
 
@@ -340,7 +341,7 @@ func (th fieldEtaleAbsoluteStalkMapThm) Read[S interface {
 	return fieldEtaleAbsoluteStalkMapReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtaleAbsoluteStalkMapReading[Car0]) At[Type0, Type1, Type2, Type3 TypePhantom](K Typed[Set[Type0]], R Typed[RingOps[Type1]], F Typed[Fun[Set[Type0], ModuleOps[Type1, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type2, Type2]], G Typed[Fun[Set[Type0], ModuleOps[Type1, Type3]]], rest Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type3, Type3]], f Typed[Fun2[Set[Type0], Type2, Type3]], E Typed[Set[Type0]]) Fact {
+func (th fieldEtaleAbsoluteStalkMapReading[Car0]) At[Type0, Type1, Type2, Type3 TypePhantom](K ext.Typed[ext.Set[Type0]], R ext.Typed[RingOps[Type1]], F ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type2, Type2]], G ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type3]]], rest ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type3, Type3]], f ext.Typed[ext.Fun2[ext.Set[Type0], Type2, Type3]], E ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(K, R, F, res, G, rest, f, E)
 }
 
@@ -356,7 +357,7 @@ func (th fieldEtaleAbsoluteTransportExactnessThm) Inst(bindA, bindB, bindD, bind
 	return Inst(th.entry, bindA, bindB, bindD, bindE)
 }
 
-func (th fieldEtaleAbsoluteTransportExactnessThm) At[Type0, Type1, Type2, Type3 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]], R Typed[RingOps[Type1]], F Typed[Fun[Set[Type0], ModuleOps[Type1, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type2, Type2]], G Typed[Fun[Set[Type0], ModuleOps[Type1, Type3]]], rest Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type3, Type3]], f Typed[Fun2[Set[Type0], Type2, Type3]], E Typed[Set[Type0]], n Typed[Nat]) Fact {
+func (th fieldEtaleAbsoluteTransportExactnessThm) At[Type0, Type1, Type2, Type3 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], R ext.Typed[RingOps[Type1]], F ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type2, Type2]], G ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type3]]], rest ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type3, Type3]], f ext.Typed[ext.Fun2[ext.Set[Type0], Type2, Type3]], E ext.Typed[ext.Set[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindE[Type3]()).At(M, K, R, F, res, G, rest, f, E, n)
 }
 
@@ -371,7 +372,7 @@ func (th fieldEtaleAbsoluteTransportExactnessThm) Read[S interface {
 	return fieldEtaleAbsoluteTransportExactnessReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtaleAbsoluteTransportExactnessReading[Car0]) At[Type0, Type1, Type2, Type3 TypePhantom](K Typed[Set[Type0]], R Typed[RingOps[Type1]], F Typed[Fun[Set[Type0], ModuleOps[Type1, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type2, Type2]], G Typed[Fun[Set[Type0], ModuleOps[Type1, Type3]]], rest Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type3, Type3]], f Typed[Fun2[Set[Type0], Type2, Type3]], E Typed[Set[Type0]], n Typed[Nat]) Fact {
+func (th fieldEtaleAbsoluteTransportExactnessReading[Car0]) At[Type0, Type1, Type2, Type3 TypePhantom](K ext.Typed[ext.Set[Type0]], R ext.Typed[RingOps[Type1]], F ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type2, Type2]], G ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type3]]], rest ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type3, Type3]], f ext.Typed[ext.Fun2[ext.Set[Type0], Type2, Type3]], E ext.Typed[ext.Set[Type0]], n ext.Typed[Nat]) Fact {
 	return th.fact.At(K, R, F, res, G, rest, f, E, n)
 }
 
@@ -387,7 +388,7 @@ func (th fieldEtaleAbsoluteZeroSectionsThm) Inst(bindA, bindB, bindD TypeBinding
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th fieldEtaleAbsoluteZeroSectionsThm) At[Type0, Type1, Type2 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]], R Typed[RingOps[Type1]], F Typed[Fun[Set[Type0], ModuleOps[Type1, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type2, Type2]], E Typed[Set[Type0]]) Fact {
+func (th fieldEtaleAbsoluteZeroSectionsThm) At[Type0, Type1, Type2 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], R ext.Typed[RingOps[Type1]], F ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type2, Type2]], E ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(M, K, R, F, res, E)
 }
 
@@ -402,7 +403,7 @@ func (th fieldEtaleAbsoluteZeroSectionsThm) Read[S interface {
 	return fieldEtaleAbsoluteZeroSectionsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtaleAbsoluteZeroSectionsReading[Car0]) At[Type0, Type1, Type2 TypePhantom](K Typed[Set[Type0]], R Typed[RingOps[Type1]], F Typed[Fun[Set[Type0], ModuleOps[Type1, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type2, Type2]], E Typed[Set[Type0]]) Fact {
+func (th fieldEtaleAbsoluteZeroSectionsReading[Car0]) At[Type0, Type1, Type2 TypePhantom](K ext.Typed[ext.Set[Type0]], R ext.Typed[RingOps[Type1]], F ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type2, Type2]], E ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(K, R, F, res, E)
 }
 
@@ -418,7 +419,7 @@ func (th fieldEtaleAbsoluteZeroSectionsNaturalityThm) Inst(bindA, bindB, bindD, 
 	return Inst(th.entry, bindA, bindB, bindD, bindE)
 }
 
-func (th fieldEtaleAbsoluteZeroSectionsNaturalityThm) At[Type0, Type1, Type2, Type3 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]], R Typed[RingOps[Type1]], F Typed[Fun[Set[Type0], ModuleOps[Type1, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type2, Type2]], G Typed[Fun[Set[Type0], ModuleOps[Type1, Type3]]], rest Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type3, Type3]], f Typed[Fun2[Set[Type0], Type2, Type3]], E Typed[Set[Type0]], s Typed[Type2]) Fact {
+func (th fieldEtaleAbsoluteZeroSectionsNaturalityThm) At[Type0, Type1, Type2, Type3 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], R ext.Typed[RingOps[Type1]], F ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type2, Type2]], G ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type3]]], rest ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type3, Type3]], f ext.Typed[ext.Fun2[ext.Set[Type0], Type2, Type3]], E ext.Typed[ext.Set[Type0]], s ext.Typed[Type2]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindE[Type3]()).At(M, K, R, F, res, G, rest, f, E, s)
 }
 
@@ -433,7 +434,7 @@ func (th fieldEtaleAbsoluteZeroSectionsNaturalityThm) Read[S interface {
 	return fieldEtaleAbsoluteZeroSectionsNaturalityReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtaleAbsoluteZeroSectionsNaturalityReading[Car0]) At[Type0, Type1, Type2, Type3 TypePhantom](K Typed[Set[Type0]], R Typed[RingOps[Type1]], F Typed[Fun[Set[Type0], ModuleOps[Type1, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type2, Type2]], G Typed[Fun[Set[Type0], ModuleOps[Type1, Type3]]], rest Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type3, Type3]], f Typed[Fun2[Set[Type0], Type2, Type3]], E Typed[Set[Type0]], s Typed[Type2]) Fact {
+func (th fieldEtaleAbsoluteZeroSectionsNaturalityReading[Car0]) At[Type0, Type1, Type2, Type3 TypePhantom](K ext.Typed[ext.Set[Type0]], R ext.Typed[RingOps[Type1]], F ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type2, Type2]], G ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type3]]], rest ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type3, Type3]], f ext.Typed[ext.Fun2[ext.Set[Type0], Type2, Type3]], E ext.Typed[ext.Set[Type0]], s ext.Typed[Type2]) Fact {
 	return th.fact.At(K, R, F, res, G, rest, f, E, s)
 }
 
@@ -449,7 +450,7 @@ func (th fieldEtaleCechAcyclicGaloisThm) Inst(bindA, bindB, bindD TypeBinding) F
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th fieldEtaleCechAcyclicGaloisThm) At[Type0, Type1, Type2 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]], R Typed[RingOps[Type1]], F Typed[Fun[Set[Type0], ModuleOps[Type1, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type2, Type2]], E Typed[Set[Type0]], n Typed[Nat]) Fact {
+func (th fieldEtaleCechAcyclicGaloisThm) At[Type0, Type1, Type2 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], R ext.Typed[RingOps[Type1]], F ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type2, Type2]], E ext.Typed[ext.Set[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(M, K, R, F, res, E, n)
 }
 
@@ -464,7 +465,7 @@ func (th fieldEtaleCechAcyclicGaloisThm) Read[S interface {
 	return fieldEtaleCechAcyclicGaloisReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtaleCechAcyclicGaloisReading[Car0]) At[Type0, Type1, Type2 TypePhantom](K Typed[Set[Type0]], R Typed[RingOps[Type1]], F Typed[Fun[Set[Type0], ModuleOps[Type1, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type2, Type2]], E Typed[Set[Type0]], n Typed[Nat]) Fact {
+func (th fieldEtaleCechAcyclicGaloisReading[Car0]) At[Type0, Type1, Type2 TypePhantom](K ext.Typed[ext.Set[Type0]], R ext.Typed[RingOps[Type1]], F ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type2, Type2]], E ext.Typed[ext.Set[Type0]], n ext.Typed[Nat]) Fact {
 	return th.fact.At(K, R, F, res, E, n)
 }
 
@@ -480,7 +481,7 @@ func (th fieldEtaleFirstCohomologyShortExactThm) Inst(bindA, bindB, bindD, bindE
 	return Inst(th.entry, bindA, bindB, bindD, bindE, bindI, bindH)
 }
 
-func (th fieldEtaleFirstCohomologyShortExactThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]], R Typed[RingOps[Type1]], F Typed[Fun[Set[Type0], ModuleOps[Type1, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type2, Type2]], G Typed[Fun[Set[Type0], ModuleOps[Type1, Type3]]], rest Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type3, Type3]], T Typed[Fun[Set[Type0], ModuleOps[Type1, Type4]]], rt Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type4, Type4]], f Typed[Fun2[Set[Type0], Type2, Type3]], p Typed[Fun2[Set[Type0], Type3, Type4]], X Typed[Set[Type5]], E Typed[Set[Type0]]) Fact {
+func (th fieldEtaleFirstCohomologyShortExactThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], R ext.Typed[RingOps[Type1]], F ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type2, Type2]], G ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type3]]], rest ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type3, Type3]], T ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type4]]], rt ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type4, Type4]], f ext.Typed[ext.Fun2[ext.Set[Type0], Type2, Type3]], p ext.Typed[ext.Fun2[ext.Set[Type0], Type3, Type4]], X ext.Typed[ext.Set[Type5]], E ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindE[Type3](), TypeBinder.BindI[Type4](), TypeBinder.BindH[Type5]()).At(M, K, R, F, res, G, rest, T, rt, f, p, X, E)
 }
 
@@ -495,7 +496,7 @@ func (th fieldEtaleFirstCohomologyShortExactThm) Read[S interface {
 	return fieldEtaleFirstCohomologyShortExactReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtaleFirstCohomologyShortExactReading[Car0]) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](K Typed[Set[Type0]], R Typed[RingOps[Type1]], F Typed[Fun[Set[Type0], ModuleOps[Type1, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type2, Type2]], G Typed[Fun[Set[Type0], ModuleOps[Type1, Type3]]], rest Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type3, Type3]], T Typed[Fun[Set[Type0], ModuleOps[Type1, Type4]]], rt Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type4, Type4]], f Typed[Fun2[Set[Type0], Type2, Type3]], p Typed[Fun2[Set[Type0], Type3, Type4]], X Typed[Set[Type5]], E Typed[Set[Type0]]) Fact {
+func (th fieldEtaleFirstCohomologyShortExactReading[Car0]) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](K ext.Typed[ext.Set[Type0]], R ext.Typed[RingOps[Type1]], F ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type2, Type2]], G ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type3]]], rest ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type3, Type3]], T ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type4]]], rt ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type4, Type4]], f ext.Typed[ext.Fun2[ext.Set[Type0], Type2, Type3]], p ext.Typed[ext.Fun2[ext.Set[Type0], Type3, Type4]], X ext.Typed[ext.Set[Type5]], E ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(K, R, F, res, G, rest, T, rt, f, p, X, E)
 }
 
@@ -511,7 +512,7 @@ func (th fieldEtaleGaloisLevelObjectThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldEtaleGaloisLevelObjectThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, E, L Typed[Set[Type0]]) Fact {
+func (th fieldEtaleGaloisLevelObjectThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, E, L ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, K, E, L)
 }
 
@@ -526,7 +527,7 @@ func (th fieldEtaleGaloisLevelObjectThm) Read[S interface {
 	return fieldEtaleGaloisLevelObjectReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtaleGaloisLevelObjectReading[Car0]) At[Type0 TypePhantom](K, E, L Typed[Set[Type0]]) Fact {
+func (th fieldEtaleGaloisLevelObjectReading[Car0]) At[Type0 TypePhantom](K, E, L ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(K, E, L)
 }
 
@@ -542,7 +543,7 @@ func (th fieldEtaleGermAutomorphismRestrictionThm) Inst(bindA, bindB, bindD Type
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th fieldEtaleGermAutomorphismRestrictionThm) At[Type0, Type1, Type2 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]], R Typed[RingOps[Type1]], F Typed[Fun[Set[Type0], ModuleOps[Type1, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type2, Type2]], E, L, W Typed[Set[Type0]], p, q Typed[Permutation[Type0]], s Typed[Type2]) Fact {
+func (th fieldEtaleGermAutomorphismRestrictionThm) At[Type0, Type1, Type2 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], R ext.Typed[RingOps[Type1]], F ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type2, Type2]], E, L, W ext.Typed[ext.Set[Type0]], p, q ext.Typed[Permutation[Type0]], s ext.Typed[Type2]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(M, K, R, F, res, E, L, W, p, q, s)
 }
 
@@ -557,7 +558,7 @@ func (th fieldEtaleGermAutomorphismRestrictionThm) Read[S interface {
 	return fieldEtaleGermAutomorphismRestrictionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtaleGermAutomorphismRestrictionReading[Car0]) At[Type0, Type1, Type2 TypePhantom](K Typed[Set[Type0]], R Typed[RingOps[Type1]], F Typed[Fun[Set[Type0], ModuleOps[Type1, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type2, Type2]], E, L, W Typed[Set[Type0]], p, q Typed[Permutation[Type0]], s Typed[Type2]) Fact {
+func (th fieldEtaleGermAutomorphismRestrictionReading[Car0]) At[Type0, Type1, Type2 TypePhantom](K ext.Typed[ext.Set[Type0]], R ext.Typed[RingOps[Type1]], F ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type2, Type2]], E, L, W ext.Typed[ext.Set[Type0]], p, q ext.Typed[Permutation[Type0]], s ext.Typed[Type2]) Fact {
 	return th.fact.At(K, R, F, res, E, L, W, p, q, s)
 }
 
@@ -573,7 +574,7 @@ func (th fieldEtaleGodementTermsAcyclicThm) Inst(bindA, bindB, bindD, bindI Type
 	return Inst(th.entry, bindA, bindB, bindD, bindI)
 }
 
-func (th fieldEtaleGodementTermsAcyclicThm) At[Type0, Type1, Type2, Type3 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]], R Typed[RingOps[Type1]], F Typed[Fun[Set[Type0], ModuleOps[Type1, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type2, Type2]], X Typed[Set[Type3]], E Typed[Set[Type0]], k, m Typed[Nat]) Fact {
+func (th fieldEtaleGodementTermsAcyclicThm) At[Type0, Type1, Type2, Type3 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], R ext.Typed[RingOps[Type1]], F ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type2, Type2]], X ext.Typed[ext.Set[Type3]], E ext.Typed[ext.Set[Type0]], k, m ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindI[Type3]()).At(M, K, R, F, res, X, E, k, m)
 }
 
@@ -588,7 +589,7 @@ func (th fieldEtaleGodementTermsAcyclicThm) Read[S interface {
 	return fieldEtaleGodementTermsAcyclicReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtaleGodementTermsAcyclicReading[Car0]) At[Type0, Type1, Type2, Type3 TypePhantom](K Typed[Set[Type0]], R Typed[RingOps[Type1]], F Typed[Fun[Set[Type0], ModuleOps[Type1, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type2, Type2]], X Typed[Set[Type3]], E Typed[Set[Type0]], k, m Typed[Nat]) Fact {
+func (th fieldEtaleGodementTermsAcyclicReading[Car0]) At[Type0, Type1, Type2, Type3 TypePhantom](K ext.Typed[ext.Set[Type0]], R ext.Typed[RingOps[Type1]], F ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type2, Type2]], X ext.Typed[ext.Set[Type3]], E ext.Typed[ext.Set[Type0]], k, m ext.Typed[Nat]) Fact {
 	return th.fact.At(K, R, F, res, X, E, k, m)
 }
 
@@ -604,7 +605,7 @@ func (th fieldEtaleLevelVanishingThm) Inst(bindA, bindB, bindD TypeBinding) Fact
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th fieldEtaleLevelVanishingThm) At[Type0, Type1, Type2 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]], R Typed[RingOps[Type1]], F Typed[Fun[Set[Type0], ModuleOps[Type1, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type2, Type2]], E, L Typed[Set[Type0]], m Typed[Nat]) Fact {
+func (th fieldEtaleLevelVanishingThm) At[Type0, Type1, Type2 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], R ext.Typed[RingOps[Type1]], F ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type2, Type2]], E, L ext.Typed[ext.Set[Type0]], m ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(M, K, R, F, res, E, L, m)
 }
 
@@ -619,7 +620,7 @@ func (th fieldEtaleLevelVanishingThm) Read[S interface {
 	return fieldEtaleLevelVanishingReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtaleLevelVanishingReading[Car0]) At[Type0, Type1, Type2 TypePhantom](K Typed[Set[Type0]], R Typed[RingOps[Type1]], F Typed[Fun[Set[Type0], ModuleOps[Type1, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type2, Type2]], E, L Typed[Set[Type0]], m Typed[Nat]) Fact {
+func (th fieldEtaleLevelVanishingReading[Car0]) At[Type0, Type1, Type2 TypePhantom](K ext.Typed[ext.Set[Type0]], R ext.Typed[RingOps[Type1]], F ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type2, Type2]], E, L ext.Typed[ext.Set[Type0]], m ext.Typed[Nat]) Fact {
 	return th.fact.At(K, R, F, res, E, L, m)
 }
 
@@ -635,7 +636,7 @@ func (th fieldEtaleLiftActionCompositionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldEtaleLiftActionCompositionThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], E, U Typed[Set[Type0]], p, q Typed[Permutation[Type0]], x Typed[Fun[Type0, Type0]]) Fact {
+func (th fieldEtaleLiftActionCompositionThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], E, U ext.Typed[ext.Set[Type0]], p, q ext.Typed[Permutation[Type0]], x ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.Inst[Type0]().At(M, E, U, p, q, x)
 }
 
@@ -651,7 +652,7 @@ func (th fieldEtaleLiftActionNaturalThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldEtaleLiftActionNaturalThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, E Typed[Set[Type0]], p Typed[Permutation[Type0]]) Fact {
+func (th fieldEtaleLiftActionNaturalThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, E ext.Typed[ext.Set[Type0]], p ext.Typed[Permutation[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, K, E, p)
 }
 
@@ -666,7 +667,7 @@ func (th fieldEtaleLiftActionNaturalThm) Read[S interface {
 	return fieldEtaleLiftActionNaturalReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtaleLiftActionNaturalReading[Car0]) At[Type0 TypePhantom](K, E Typed[Set[Type0]], p Typed[Permutation[Type0]]) Fact {
+func (th fieldEtaleLiftActionNaturalReading[Car0]) At[Type0 TypePhantom](K, E ext.Typed[ext.Set[Type0]], p ext.Typed[Permutation[Type0]]) Fact {
 	return th.fact.At(K, E, p)
 }
 
@@ -682,7 +683,7 @@ func (th fieldEtaleLiftActionPreservesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldEtaleLiftActionPreservesThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, E, U Typed[Set[Type0]], p Typed[Permutation[Type0]], x Typed[Fun[Type0, Type0]]) Fact {
+func (th fieldEtaleLiftActionPreservesThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, E, U ext.Typed[ext.Set[Type0]], p ext.Typed[Permutation[Type0]], x ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.Inst[Type0]().At(M, K, E, U, p, x)
 }
 
@@ -697,7 +698,7 @@ func (th fieldEtaleLiftActionPreservesThm) Read[S interface {
 	return fieldEtaleLiftActionPreservesReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtaleLiftActionPreservesReading[Car0]) At[Type0 TypePhantom](K, E, U Typed[Set[Type0]], p Typed[Permutation[Type0]], x Typed[Fun[Type0, Type0]]) Fact {
+func (th fieldEtaleLiftActionPreservesReading[Car0]) At[Type0 TypePhantom](K, E, U ext.Typed[ext.Set[Type0]], p ext.Typed[Permutation[Type0]], x ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.fact.At(K, E, U, p, x)
 }
 
@@ -713,7 +714,7 @@ func (th fieldEtaleLiftActionPushThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldEtaleLiftActionPushThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]], f Typed[MorphismTriple[Set[Type0], Fun[Type0, Type0]]], p Typed[Permutation[Type0]], x Typed[Fun[Type0, Type0]]) Fact {
+func (th fieldEtaleLiftActionPushThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], f ext.Typed[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]], p ext.Typed[Permutation[Type0]], x ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.Inst[Type0]().At(M, K, f, p, x)
 }
 
@@ -729,7 +730,7 @@ func (th fieldEtaleLiftSeparableRangeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldEtaleLiftSeparableRangeThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, E, U Typed[Set[Type0]], x Typed[Fun[Type0, Type0]]) Fact {
+func (th fieldEtaleLiftSeparableRangeThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, E, U ext.Typed[ext.Set[Type0]], x ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.Inst[Type0]().At(M, K, E, U, x)
 }
 
@@ -744,7 +745,7 @@ func (th fieldEtaleLiftSeparableRangeThm) Read[S interface {
 	return fieldEtaleLiftSeparableRangeReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtaleLiftSeparableRangeReading[Car0]) At[Type0 TypePhantom](K, E, U Typed[Set[Type0]], x Typed[Fun[Type0, Type0]]) Fact {
+func (th fieldEtaleLiftSeparableRangeReading[Car0]) At[Type0 TypePhantom](K, E, U ext.Typed[ext.Set[Type0]], x ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.fact.At(K, E, U, x)
 }
 
@@ -760,7 +761,7 @@ func (th fieldEtalePositiveCohomologyFromRowsThm) Inst(bindA, bindB, bindI, bind
 	return Inst(th.entry, bindA, bindB, bindI, bindD)
 }
 
-func (th fieldEtalePositiveCohomologyFromRowsThm) At[Type0, Type1, Type2, Type3 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]], R Typed[RingOps[Type1]], X Typed[Set[Type2]], E Typed[Set[Type0]], Z Typed[Fun2[Nat, Set[Type0], ModuleOps[Type1, Type3]]], rz Typed[Fun3[Nat, MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type3, Type3]], T Typed[Fun2[Nat, Set[Type0], ModuleOps[Type1, Type3]]], rt Typed[Fun3[Nat, MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type3, Type3]], i, p Typed[Fun3[Nat, Set[Type0], Type3, Type3]], n Typed[Nat]) Fact {
+func (th fieldEtalePositiveCohomologyFromRowsThm) At[Type0, Type1, Type2, Type3 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], R ext.Typed[RingOps[Type1]], X ext.Typed[ext.Set[Type2]], E ext.Typed[ext.Set[Type0]], Z ext.Typed[ext.Fun2[Nat, ext.Set[Type0], ModuleOps[Type1, Type3]]], rz ext.Typed[ext.Fun3[Nat, MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type3, Type3]], T ext.Typed[ext.Fun2[Nat, ext.Set[Type0], ModuleOps[Type1, Type3]]], rt ext.Typed[ext.Fun3[Nat, MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type3, Type3]], i, p ext.Typed[ext.Fun3[Nat, ext.Set[Type0], Type3, Type3]], n ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindI[Type2](), TypeBinder.BindD[Type3]()).At(M, K, R, X, E, Z, rz, T, rt, i, p, n)
 }
 
@@ -775,7 +776,7 @@ func (th fieldEtalePositiveCohomologyFromRowsThm) Read[S interface {
 	return fieldEtalePositiveCohomologyFromRowsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtalePositiveCohomologyFromRowsReading[Car0]) At[Type0, Type1, Type2, Type3 TypePhantom](K Typed[Set[Type0]], R Typed[RingOps[Type1]], X Typed[Set[Type2]], E Typed[Set[Type0]], Z Typed[Fun2[Nat, Set[Type0], ModuleOps[Type1, Type3]]], rz Typed[Fun3[Nat, MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type3, Type3]], T Typed[Fun2[Nat, Set[Type0], ModuleOps[Type1, Type3]]], rt Typed[Fun3[Nat, MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type3, Type3]], i, p Typed[Fun3[Nat, Set[Type0], Type3, Type3]], n Typed[Nat]) Fact {
+func (th fieldEtalePositiveCohomologyFromRowsReading[Car0]) At[Type0, Type1, Type2, Type3 TypePhantom](K ext.Typed[ext.Set[Type0]], R ext.Typed[RingOps[Type1]], X ext.Typed[ext.Set[Type2]], E ext.Typed[ext.Set[Type0]], Z ext.Typed[ext.Fun2[Nat, ext.Set[Type0], ModuleOps[Type1, Type3]]], rz ext.Typed[ext.Fun3[Nat, MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type3, Type3]], T ext.Typed[ext.Fun2[Nat, ext.Set[Type0], ModuleOps[Type1, Type3]]], rt ext.Typed[ext.Fun3[Nat, MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type3, Type3]], i, p ext.Typed[ext.Fun3[Nat, ext.Set[Type0], Type3, Type3]], n ext.Typed[Nat]) Fact {
 	return th.fact.At(K, R, X, E, Z, rz, T, rt, i, p, n)
 }
 
@@ -791,7 +792,7 @@ func (th fieldEtaleShiftPositiveCohomologyThm) Inst(bindA, bindB, bindD, bindE, 
 	return Inst(th.entry, bindA, bindB, bindD, bindE, bindI, bindH)
 }
 
-func (th fieldEtaleShiftPositiveCohomologyThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]], R Typed[RingOps[Type1]], F Typed[Fun[Set[Type0], ModuleOps[Type1, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type2, Type2]], G Typed[Fun[Set[Type0], ModuleOps[Type1, Type3]]], rest Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type3, Type3]], T Typed[Fun[Set[Type0], ModuleOps[Type1, Type4]]], rt Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type4, Type4]], f Typed[Fun2[Set[Type0], Type2, Type3]], p Typed[Fun2[Set[Type0], Type3, Type4]], X Typed[Set[Type5]], E Typed[Set[Type0]], n Typed[Nat]) Fact {
+func (th fieldEtaleShiftPositiveCohomologyThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], R ext.Typed[RingOps[Type1]], F ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type2, Type2]], G ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type3]]], rest ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type3, Type3]], T ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type4]]], rt ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type4, Type4]], f ext.Typed[ext.Fun2[ext.Set[Type0], Type2, Type3]], p ext.Typed[ext.Fun2[ext.Set[Type0], Type3, Type4]], X ext.Typed[ext.Set[Type5]], E ext.Typed[ext.Set[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindE[Type3](), TypeBinder.BindI[Type4](), TypeBinder.BindH[Type5]()).At(M, K, R, F, res, G, rest, T, rt, f, p, X, E, n)
 }
 
@@ -806,7 +807,7 @@ func (th fieldEtaleShiftPositiveCohomologyThm) Read[S interface {
 	return fieldEtaleShiftPositiveCohomologyReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtaleShiftPositiveCohomologyReading[Car0]) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](K Typed[Set[Type0]], R Typed[RingOps[Type1]], F Typed[Fun[Set[Type0], ModuleOps[Type1, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type2, Type2]], G Typed[Fun[Set[Type0], ModuleOps[Type1, Type3]]], rest Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type3, Type3]], T Typed[Fun[Set[Type0], ModuleOps[Type1, Type4]]], rt Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type4, Type4]], f Typed[Fun2[Set[Type0], Type2, Type3]], p Typed[Fun2[Set[Type0], Type3, Type4]], X Typed[Set[Type5]], E Typed[Set[Type0]], n Typed[Nat]) Fact {
+func (th fieldEtaleShiftPositiveCohomologyReading[Car0]) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](K ext.Typed[ext.Set[Type0]], R ext.Typed[RingOps[Type1]], F ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type2, Type2]], G ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type3]]], rest ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type3, Type3]], T ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type4]]], rt ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type4, Type4]], f ext.Typed[ext.Fun2[ext.Set[Type0], Type2, Type3]], p ext.Typed[ext.Fun2[ext.Set[Type0], Type3, Type4]], X ext.Typed[ext.Set[Type5]], E ext.Typed[ext.Set[Type0]], n ext.Typed[Nat]) Fact {
 	return th.fact.At(K, R, F, res, G, rest, T, rt, f, p, X, E, n)
 }
 
@@ -822,7 +823,7 @@ func (th fieldEtaleShortExactStalksThm) Inst(bindA, bindB, bindD, bindE, bindI T
 	return Inst(th.entry, bindA, bindB, bindD, bindE, bindI)
 }
 
-func (th fieldEtaleShortExactStalksThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]], R Typed[RingOps[Type1]], F Typed[Fun[Set[Type0], ModuleOps[Type1, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type2, Type2]], G Typed[Fun[Set[Type0], ModuleOps[Type1, Type3]]], rest Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type3, Type3]], T Typed[Fun[Set[Type0], ModuleOps[Type1, Type4]]], rt Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type4, Type4]], f Typed[Fun2[Set[Type0], Type2, Type3]], p Typed[Fun2[Set[Type0], Type3, Type4]]) Fact {
+func (th fieldEtaleShortExactStalksThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], R ext.Typed[RingOps[Type1]], F ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type2, Type2]], G ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type3]]], rest ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type3, Type3]], T ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type4]]], rt ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type4, Type4]], f ext.Typed[ext.Fun2[ext.Set[Type0], Type2, Type3]], p ext.Typed[ext.Fun2[ext.Set[Type0], Type3, Type4]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindE[Type3](), TypeBinder.BindI[Type4]()).At(M, K, R, F, res, G, rest, T, rt, f, p)
 }
 
@@ -837,7 +838,7 @@ func (th fieldEtaleShortExactStalksThm) Read[S interface {
 	return fieldEtaleShortExactStalksReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtaleShortExactStalksReading[Car0]) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](K Typed[Set[Type0]], R Typed[RingOps[Type1]], F Typed[Fun[Set[Type0], ModuleOps[Type1, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type2, Type2]], G Typed[Fun[Set[Type0], ModuleOps[Type1, Type3]]], rest Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type3, Type3]], T Typed[Fun[Set[Type0], ModuleOps[Type1, Type4]]], rt Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type4, Type4]], f Typed[Fun2[Set[Type0], Type2, Type3]], p Typed[Fun2[Set[Type0], Type3, Type4]]) Fact {
+func (th fieldEtaleShortExactStalksReading[Car0]) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](K ext.Typed[ext.Set[Type0]], R ext.Typed[RingOps[Type1]], F ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type2, Type2]], G ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type3]]], rest ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type3, Type3]], T ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type4]]], rt ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type4, Type4]], f ext.Typed[ext.Fun2[ext.Set[Type0], Type2, Type3]], p ext.Typed[ext.Fun2[ext.Set[Type0], Type3, Type4]]) Fact {
 	return th.fact.At(K, R, F, res, G, rest, T, rt, f, p)
 }
 
@@ -853,7 +854,7 @@ func (th fieldEtaleStalkDiscreteThm) Inst(bindA, bindB, bindD TypeBinding) Fact 
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th fieldEtaleStalkDiscreteThm) At[Type0, Type1, Type2 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]], R Typed[RingOps[Type1]], F Typed[Fun[Set[Type0], ModuleOps[Type1, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type2, Type2]], E Typed[Set[Type0]]) Fact {
+func (th fieldEtaleStalkDiscreteThm) At[Type0, Type1, Type2 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], R ext.Typed[RingOps[Type1]], F ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type2, Type2]], E ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(M, K, R, F, res, E)
 }
 
@@ -868,7 +869,7 @@ func (th fieldEtaleStalkDiscreteThm) Read[S interface {
 	return fieldEtaleStalkDiscreteReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtaleStalkDiscreteReading[Car0]) At[Type0, Type1, Type2 TypePhantom](K Typed[Set[Type0]], R Typed[RingOps[Type1]], F Typed[Fun[Set[Type0], ModuleOps[Type1, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type2, Type2]], E Typed[Set[Type0]]) Fact {
+func (th fieldEtaleStalkDiscreteReading[Car0]) At[Type0, Type1, Type2 TypePhantom](K ext.Typed[ext.Set[Type0]], R ext.Typed[RingOps[Type1]], F ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type2, Type2]], E ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(K, R, F, res, E)
 }
 
@@ -884,7 +885,7 @@ func (th fieldEtaleStalkGaloisRepresentativeThm) Inst(bindA, bindB, bindD TypeBi
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th fieldEtaleStalkGaloisRepresentativeThm) At[Type0, Type1, Type2 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]], R Typed[RingOps[Type1]], F Typed[Fun[Set[Type0], ModuleOps[Type1, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type2, Type2]], L Typed[Set[Type0]], γ Typed[Set[Prod[Set[Type0], Prod[Fun[Type0, Type0], Type2]]]]) Fact {
+func (th fieldEtaleStalkGaloisRepresentativeThm) At[Type0, Type1, Type2 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], R ext.Typed[RingOps[Type1]], F ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type2, Type2]], L ext.Typed[ext.Set[Type0]], γ ext.Typed[ext.Set[ext.Prod[ext.Set[Type0], ext.Prod[ext.Fun[Type0, Type0], Type2]]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(M, K, R, F, res, L, γ)
 }
 
@@ -899,7 +900,7 @@ func (th fieldEtaleStalkGaloisRepresentativeThm) Read[S interface {
 	return fieldEtaleStalkGaloisRepresentativeReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtaleStalkGaloisRepresentativeReading[Car0]) At[Type0, Type1, Type2 TypePhantom](K Typed[Set[Type0]], R Typed[RingOps[Type1]], F Typed[Fun[Set[Type0], ModuleOps[Type1, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type2, Type2]], L Typed[Set[Type0]], γ Typed[Set[Prod[Set[Type0], Prod[Fun[Type0, Type0], Type2]]]]) Fact {
+func (th fieldEtaleStalkGaloisRepresentativeReading[Car0]) At[Type0, Type1, Type2 TypePhantom](K ext.Typed[ext.Set[Type0]], R ext.Typed[RingOps[Type1]], F ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type2, Type2]], L ext.Typed[ext.Set[Type0]], γ ext.Typed[ext.Set[ext.Prod[ext.Set[Type0], ext.Prod[ext.Fun[Type0, Type0], Type2]]]]) Fact {
 	return th.fact.At(K, R, F, res, L, γ)
 }
 
@@ -915,7 +916,7 @@ func (th fieldEtaleStalkGermActionThm) Inst(bindA, bindB, bindD TypeBinding) Fac
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th fieldEtaleStalkGermActionThm) At[Type0, Type1, Type2 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]], F Typed[Fun[Set[Type0], ModuleOps[Type1, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type2, Type2]], E, U Typed[Set[Type0]], p Typed[Permutation[Type0]], x Typed[Fun[Type0, Type0]], s Typed[Type2]) Fact {
+func (th fieldEtaleStalkGermActionThm) At[Type0, Type1, Type2 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], F ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type2, Type2]], E, U ext.Typed[ext.Set[Type0]], p ext.Typed[Permutation[Type0]], x ext.Typed[ext.Fun[Type0, Type0]], s ext.Typed[Type2]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(M, K, F, res, E, U, p, x, s)
 }
 
@@ -930,7 +931,7 @@ func (th fieldEtaleStalkGermActionThm) Read[S interface {
 	return fieldEtaleStalkGermActionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtaleStalkGermActionReading[Car0]) At[Type0, Type1, Type2 TypePhantom](K Typed[Set[Type0]], F Typed[Fun[Set[Type0], ModuleOps[Type1, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type2, Type2]], E, U Typed[Set[Type0]], p Typed[Permutation[Type0]], x Typed[Fun[Type0, Type0]], s Typed[Type2]) Fact {
+func (th fieldEtaleStalkGermActionReading[Car0]) At[Type0, Type1, Type2 TypePhantom](K ext.Typed[ext.Set[Type0]], F ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type2, Type2]], E, U ext.Typed[ext.Set[Type0]], p ext.Typed[Permutation[Type0]], x ext.Typed[ext.Fun[Type0, Type0]], s ext.Typed[Type2]) Fact {
 	return th.fact.At(K, F, res, E, U, p, x, s)
 }
 
@@ -946,7 +947,7 @@ func (th fieldEtaleStalkGermInjectiveThm) Inst(bindA, bindB, bindD TypeBinding) 
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th fieldEtaleStalkGermInjectiveThm) At[Type0, Type1, Type2 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]], R Typed[RingOps[Type1]], F Typed[Fun[Set[Type0], ModuleOps[Type1, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type2, Type2]], U Typed[Set[Type0]], x Typed[Fun[Type0, Type0]]) Fact {
+func (th fieldEtaleStalkGermInjectiveThm) At[Type0, Type1, Type2 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], R ext.Typed[RingOps[Type1]], F ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type2, Type2]], U ext.Typed[ext.Set[Type0]], x ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(M, K, R, F, res, U, x)
 }
 
@@ -961,7 +962,7 @@ func (th fieldEtaleStalkGermInjectiveThm) Read[S interface {
 	return fieldEtaleStalkGermInjectiveReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtaleStalkGermInjectiveReading[Car0]) At[Type0, Type1, Type2 TypePhantom](K Typed[Set[Type0]], R Typed[RingOps[Type1]], F Typed[Fun[Set[Type0], ModuleOps[Type1, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type2, Type2]], U Typed[Set[Type0]], x Typed[Fun[Type0, Type0]]) Fact {
+func (th fieldEtaleStalkGermInjectiveReading[Car0]) At[Type0, Type1, Type2 TypePhantom](K ext.Typed[ext.Set[Type0]], R ext.Typed[RingOps[Type1]], F ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type2, Type2]], U ext.Typed[ext.Set[Type0]], x ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.fact.At(K, R, F, res, U, x)
 }
 
@@ -977,7 +978,7 @@ func (th fieldEtaleStalkGroupModuleThm) Inst(bindA, bindB, bindD TypeBinding) Fa
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th fieldEtaleStalkGroupModuleThm) At[Type0, Type1, Type2 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]], R Typed[RingOps[Type1]], F Typed[Fun[Set[Type0], ModuleOps[Type1, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type2, Type2]], E Typed[Set[Type0]]) Fact {
+func (th fieldEtaleStalkGroupModuleThm) At[Type0, Type1, Type2 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], R ext.Typed[RingOps[Type1]], F ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type2, Type2]], E ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(M, K, R, F, res, E)
 }
 
@@ -992,7 +993,7 @@ func (th fieldEtaleStalkGroupModuleThm) Read[S interface {
 	return fieldEtaleStalkGroupModuleReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtaleStalkGroupModuleReading[Car0]) At[Type0, Type1, Type2 TypePhantom](K Typed[Set[Type0]], R Typed[RingOps[Type1]], F Typed[Fun[Set[Type0], ModuleOps[Type1, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type2, Type2]], E Typed[Set[Type0]]) Fact {
+func (th fieldEtaleStalkGroupModuleReading[Car0]) At[Type0, Type1, Type2 TypePhantom](K ext.Typed[ext.Set[Type0]], R ext.Typed[RingOps[Type1]], F ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type2, Type2]], E ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(K, R, F, res, E)
 }
 
@@ -1008,7 +1009,7 @@ func (th fieldEtaleStalkInvariantModuleThm) Inst(bindA, bindB, bindD TypeBinding
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th fieldEtaleStalkInvariantModuleThm) At[Type0, Type1, Type2 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]], R Typed[RingOps[Type1]], F Typed[Fun[Set[Type0], ModuleOps[Type1, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type2, Type2]], E, L Typed[Set[Type0]]) Fact {
+func (th fieldEtaleStalkInvariantModuleThm) At[Type0, Type1, Type2 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], R ext.Typed[RingOps[Type1]], F ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type2, Type2]], E, L ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(M, K, R, F, res, E, L)
 }
 
@@ -1023,7 +1024,7 @@ func (th fieldEtaleStalkInvariantModuleThm) Read[S interface {
 	return fieldEtaleStalkInvariantModuleReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtaleStalkInvariantModuleReading[Car0]) At[Type0, Type1, Type2 TypePhantom](K Typed[Set[Type0]], R Typed[RingOps[Type1]], F Typed[Fun[Set[Type0], ModuleOps[Type1, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type2, Type2]], E, L Typed[Set[Type0]]) Fact {
+func (th fieldEtaleStalkInvariantModuleReading[Car0]) At[Type0, Type1, Type2 TypePhantom](K ext.Typed[ext.Set[Type0]], R ext.Typed[RingOps[Type1]], F ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type2, Type2]], E, L ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(K, R, F, res, E, L)
 }
 
@@ -1039,7 +1040,7 @@ func (th fieldEtaleStalkInvariantSectionsThm) Inst(bindA, bindB, bindD TypeBindi
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th fieldEtaleStalkInvariantSectionsThm) At[Type0, Type1, Type2 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]], R Typed[RingOps[Type1]], F Typed[Fun[Set[Type0], ModuleOps[Type1, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type2, Type2]], E, L Typed[Set[Type0]]) Fact {
+func (th fieldEtaleStalkInvariantSectionsThm) At[Type0, Type1, Type2 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], R ext.Typed[RingOps[Type1]], F ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type2, Type2]], E, L ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(M, K, R, F, res, E, L)
 }
 
@@ -1054,7 +1055,7 @@ func (th fieldEtaleStalkInvariantSectionsThm) Read[S interface {
 	return fieldEtaleStalkInvariantSectionsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEtaleStalkInvariantSectionsReading[Car0]) At[Type0, Type1, Type2 TypePhantom](K Typed[Set[Type0]], R Typed[RingOps[Type1]], F Typed[Fun[Set[Type0], ModuleOps[Type1, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type2, Type2]], E, L Typed[Set[Type0]]) Fact {
+func (th fieldEtaleStalkInvariantSectionsReading[Car0]) At[Type0, Type1, Type2 TypePhantom](K ext.Typed[ext.Set[Type0]], R ext.Typed[RingOps[Type1]], F ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type2, Type2]], E, L ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(K, R, F, res, E, L)
 }
 
@@ -1070,7 +1071,7 @@ func (th fieldSiteCohomologyPositiveThm) Inst(bindA, bindB, bindD, bindI TypeBin
 	return Inst(th.entry, bindA, bindB, bindD, bindI)
 }
 
-func (th fieldSiteCohomologyPositiveThm) At[Type0, Type1, Type2, Type3 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]], R Typed[RingOps[Type1]], F Typed[Fun[Set[Type0], ModuleOps[Type1, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type2, Type2]], X Typed[Set[Type3]], E Typed[Set[Type0]], n Typed[Nat]) Fact {
+func (th fieldSiteCohomologyPositiveThm) At[Type0, Type1, Type2, Type3 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], R ext.Typed[RingOps[Type1]], F ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type2, Type2]], X ext.Typed[ext.Set[Type3]], E ext.Typed[ext.Set[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindI[Type3]()).At(M, K, R, F, res, X, E, n)
 }
 
@@ -1085,6 +1086,6 @@ func (th fieldSiteCohomologyPositiveThm) Read[S interface {
 	return fieldSiteCohomologyPositiveReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldSiteCohomologyPositiveReading[Car0]) At[Type0, Type1, Type2, Type3 TypePhantom](K Typed[Set[Type0]], R Typed[RingOps[Type1]], F Typed[Fun[Set[Type0], ModuleOps[Type1, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type0], Fun[Type0, Type0]], Type2, Type2]], X Typed[Set[Type3]], E Typed[Set[Type0]], n Typed[Nat]) Fact {
+func (th fieldSiteCohomologyPositiveReading[Car0]) At[Type0, Type1, Type2, Type3 TypePhantom](K ext.Typed[ext.Set[Type0]], R ext.Typed[RingOps[Type1]], F ext.Typed[ext.Fun[ext.Set[Type0], ModuleOps[Type1, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]], Type2, Type2]], X ext.Typed[ext.Set[Type3]], E ext.Typed[ext.Set[Type0]], n ext.Typed[Nat]) Fact {
 	return th.fact.At(K, R, F, res, X, E, n)
 }

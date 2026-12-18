@@ -8,9 +8,14 @@ package dedekind_zeta
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
+	"github.com/euc-ai/xugo/ext/dimtypes"
+	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
+	"github.com/euc-ai/xugo/library/proofs/measure/measure_space"
+	"github.com/euc-ai/xugo/library/proofs/real/extended_nonneg_real"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
 )
@@ -23,8 +28,468 @@ import (
 // signature spells it. A proof file of this family names them bare.
 type (
 	Complex                 = complex_field.Complex
+	ExtendedNonnegReal      = extended_nonneg_real.ExtendedNonnegReal
 	FieldOps[X TypePhantom] = field.FieldOps[X]
 )
+
+type affineFormMeasurableThm struct{ entry *registry.ProofEntry }
+
+func (th affineFormMeasurableThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th affineFormMeasurableThm) DepName() string { return th.entry.Name }
+
+func (th affineFormMeasurableThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th affineFormMeasurableThm) At(n ext.Typed[Nat], m ext.Typed[ext.Fun[Nat, Real]], b ext.Typed[Real]) Fact {
+	return At(th.entry, n, m, b)
+}
+
+type affinePreimageBorelThm struct{ entry *registry.ProofEntry }
+
+func (th affinePreimageBorelThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th affinePreimageBorelThm) DepName() string { return th.entry.Name }
+
+func (th affinePreimageBorelThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th affinePreimageBorelThm) At[DimN DimPhantom](k ext.Typed[Real], a *proof.Inhabited[Real, DimN], E ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) proof.PremiseGroup {
+	return GroupPremises(a, At(th.entry, proof.SameDimension(a.Dim()), k, a, E))
+}
+
+type archChartPositiveThm struct{ entry *registry.ProofEntry }
+
+func (th archChartPositiveThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th archChartPositiveThm) DepName() string { return th.entry.Name }
+
+func (th archChartPositiveThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th archChartPositiveThm) At(K ext.Typed[FieldOps[Complex]], n ext.Typed[Nat], u ext.Typed[ext.Fun2[Nat, Complex, Complex]]) Fact {
+	return At(th.entry, K, n, u)
+}
+
+type archChartPositiveReading struct{ fact Fact }
+
+func (th archChartPositiveReading) AsFact() Fact { return th.fact }
+
+func (th archChartPositiveThm) Read(instance any) archChartPositiveReading {
+	return archChartPositiveReading{fact: Read(th.entry, instance)}
+}
+
+func (th archChartPositiveReading) At(n ext.Typed[Nat], u ext.Typed[ext.Fun2[Nat, Complex, Complex]]) Fact {
+	return th.fact.At(n, u)
+}
+
+type archChartTransitionThm struct{ entry *registry.ProofEntry }
+
+func (th archChartTransitionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th archChartTransitionThm) DepName() string { return th.entry.Name }
+
+func (th archChartTransitionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th archChartTransitionThm) At(K ext.Typed[FieldOps[Complex]], n ext.Typed[Nat], u, v ext.Typed[ext.Fun2[Nat, Complex, Complex]]) Fact {
+	return At(th.entry, K, n, u, v)
+}
+
+type archChartTransitionReading struct{ fact Fact }
+
+func (th archChartTransitionReading) AsFact() Fact { return th.fact }
+
+func (th archChartTransitionThm) Read(instance any) archChartTransitionReading {
+	return archChartTransitionReading{fact: Read(th.entry, instance)}
+}
+
+func (th archChartTransitionReading) At(v ext.Typed[ext.Fun2[Nat, Complex, Complex]]) Fact {
+	return th.fact.At(v)
+}
+
+type archChartWeightedSumThm struct{ entry *registry.ProofEntry }
+
+func (th archChartWeightedSumThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th archChartWeightedSumThm) DepName() string { return th.entry.Name }
+
+func (th archChartWeightedSumThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th archChartWeightedSumThm) At(K ext.Typed[FieldOps[Complex]], n ext.Typed[Nat], u ext.Typed[ext.Fun2[Nat, Complex, Complex]], x ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, K, n, u, x)
+}
+
+type archChartWeightedSumReading struct{ fact Fact }
+
+func (th archChartWeightedSumReading) AsFact() Fact { return th.fact }
+
+func (th archChartWeightedSumThm) Read(instance any) archChartWeightedSumReading {
+	return archChartWeightedSumReading{fact: Read(th.entry, instance)}
+}
+
+func (th archChartWeightedSumReading) At(x ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return th.fact.At(x)
+}
+
+type archimedeanReciprocalsThm struct{ entry *registry.ProofEntry }
+
+func (th archimedeanReciprocalsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th archimedeanReciprocalsThm) DepName() string { return th.entry.Name }
+
+func (th archimedeanReciprocalsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th archimedeanReciprocalsThm) At(m ext.Typed[Nat]) Fact {
+	return At(th.entry, m)
+}
+
+type classSectionBijectionThm struct{ entry *registry.ProofEntry }
+
+func (th classSectionBijectionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th classSectionBijectionThm) DepName() string { return th.entry.Name }
+
+func (th classSectionBijectionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th classSectionBijectionThm) At(K ext.Typed[FieldOps[Complex]], T ext.Typed[ext.Set[ext.Set[Complex]]]) Fact {
+	return At(th.entry, K, T)
+}
+
+type classSectionBijectionReading struct{ fact Fact }
+
+func (th classSectionBijectionReading) AsFact() Fact { return th.fact }
+
+func (th classSectionBijectionThm) Read(instance any) classSectionBijectionReading {
+	return classSectionBijectionReading{fact: Read(th.entry, instance)}
+}
+
+func (th classSectionBijectionReading) At(T ext.Typed[ext.Set[ext.Set[Complex]]]) Fact {
+	return th.fact.At(T)
+}
+
+type classSectionSumThm struct{ entry *registry.ProofEntry }
+
+func (th classSectionSumThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th classSectionSumThm) DepName() string { return th.entry.Name }
+
+func (th classSectionSumThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th classSectionSumThm) At(K ext.Typed[FieldOps[Complex]], T, U ext.Typed[ext.Set[ext.Set[Complex]]], f, g ext.Typed[ext.Fun[ext.Set[Complex], Complex]]) Fact {
+	return At(th.entry, K, T, U, f, g)
+}
+
+type classSectionSumReading struct{ fact Fact }
+
+func (th classSectionSumReading) AsFact() Fact { return th.fact }
+
+func (th classSectionSumThm) Read(instance any) classSectionSumReading {
+	return classSectionSumReading{fact: Read(th.entry, instance)}
+}
+
+func (th classSectionSumReading) At(T, U ext.Typed[ext.Set[ext.Set[Complex]]], f, g ext.Typed[ext.Fun[ext.Set[Complex], Complex]]) Fact {
+	return th.fact.At(T, U, f, g)
+}
+
+type completionFactorReciprocalThm struct{ entry *registry.ProofEntry }
+
+func (th completionFactorReciprocalThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th completionFactorReciprocalThm) DepName() string { return th.entry.Name }
+
+func (th completionFactorReciprocalThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th completionFactorReciprocalThm) At(K ext.Typed[FieldOps[Complex]]) Fact {
+	return At(th.entry, K)
+}
+
+type completionFactorReciprocalReading struct{ fact Fact }
+
+func (th completionFactorReciprocalReading) AsFact() Fact { return th.fact }
+
+func (th completionFactorReciprocalThm) Read(instance any) completionFactorReciprocalReading {
+	return completionFactorReciprocalReading{fact: Read(th.entry, instance)}
+}
+
+type complexAddPowThm struct{ entry *registry.ProofEntry }
+
+func (th complexAddPowThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th complexAddPowThm) DepName() string { return th.entry.Name }
+
+func (th complexAddPowThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th complexAddPowThm) At(n ext.Typed[Nat], x ext.Typed[Complex]) Fact {
+	return At(th.entry, n, x)
+}
+
+type complexExpIntervalIntegralThm struct{ entry *registry.ProofEntry }
+
+func (th complexExpIntervalIntegralThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th complexExpIntervalIntegralThm) DepName() string { return th.entry.Name }
+
+func (th complexExpIntervalIntegralThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th complexExpIntervalIntegralThm) At(c ext.Typed[Complex], a, b ext.Typed[Real]) Fact {
+	return At(th.entry, c, a, b)
+}
+
+type complexExpIntervalIntegralReading struct{ fact Fact }
+
+func (th complexExpIntervalIntegralReading) AsFact() Fact { return th.fact }
+
+func (th complexExpIntervalIntegralThm) Read(instance any) complexExpIntervalIntegralReading {
+	return complexExpIntervalIntegralReading{fact: Read(th.entry, instance)}
+}
+
+func (th complexExpIntervalIntegralReading) At(c ext.Typed[Complex]) Fact {
+	return th.fact.At(c)
+}
+
+type complexIntegralSubThm struct{ entry *registry.ProofEntry }
+
+func (th complexIntegralSubThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th complexIntegralSubThm) DepName() string { return th.entry.Name }
+
+func (th complexIntegralSubThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th complexIntegralSubThm) At(f, g ext.Typed[ext.Fun[Real, Complex]], a, b ext.Typed[Real]) Fact {
+	return At(th.entry, f, g, a, b)
+}
+
+type complexIntegralSubReading struct{ fact Fact }
+
+func (th complexIntegralSubReading) AsFact() Fact { return th.fact }
+
+func (th complexIntegralSubThm) Read(instance any) complexIntegralSubReading {
+	return complexIntegralSubReading{fact: Read(th.entry, instance)}
+}
+
+func (th complexIntegralSubReading) At(f, g ext.Typed[ext.Fun[Real, Complex]]) Fact {
+	return th.fact.At(f, g)
+}
+
+type complexMeasurableAfterMapThm struct{ entry *registry.ProofEntry }
+
+func (th complexMeasurableAfterMapThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th complexMeasurableAfterMapThm) DepName() string { return th.entry.Name }
+
+func (th complexMeasurableAfterMapThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th complexMeasurableAfterMapThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th complexMeasurableAfterMapThm) At[Type0, Type1 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], V ext.Typed[ext.Set[Type1]], T ext.Typed[ext.Set[ext.Set[Type1]]], φ ext.Typed[ext.Fun[Type0, Type1]], h ext.Typed[ext.Fun[Type1, Complex]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(Ω, S, V, T, φ, h)
+}
+
+type complexMeasurableAfterMapReading struct{ fact Fact }
+
+func (th complexMeasurableAfterMapReading) AsFact() Fact { return th.fact }
+
+func (th complexMeasurableAfterMapThm) Read(instance any) complexMeasurableAfterMapReading {
+	return complexMeasurableAfterMapReading{fact: Read(th.entry, instance)}
+}
+
+func (th complexMeasurableAfterMapReading) At[Type1 TypePhantom](h ext.Typed[ext.Fun[Type1, Complex]]) Fact {
+	return th.fact.At(h)
+}
+
+type complexMeasurableCoverPullbackThm struct{ entry *registry.ProofEntry }
+
+func (th complexMeasurableCoverPullbackThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th complexMeasurableCoverPullbackThm) DepName() string { return th.entry.Name }
+
+func (th complexMeasurableCoverPullbackThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th complexMeasurableCoverPullbackThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th complexMeasurableCoverPullbackThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], E ext.Typed[ext.Fun2[Nat, Type0, Bool]], φ ext.Typed[ext.Fun2[Nat, Type0, Type0]], f, g ext.Typed[ext.Fun[Type0, Complex]]) Fact {
+	return th.Inst[Type0]().At(Ω, S, E, φ, f, g)
+}
+
+type complexMeasurableCoverPullbackReading struct{ fact Fact }
+
+func (th complexMeasurableCoverPullbackReading) AsFact() Fact { return th.fact }
+
+func (th complexMeasurableCoverPullbackThm) Read(instance any) complexMeasurableCoverPullbackReading {
+	return complexMeasurableCoverPullbackReading{fact: Read(th.entry, instance)}
+}
+
+func (th complexMeasurableCoverPullbackReading) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Nat, Type0, Bool]], φ ext.Typed[ext.Fun2[Nat, Type0, Type0]], f, g ext.Typed[ext.Fun[Type0, Complex]]) Fact {
+	return th.fact.At(E, φ, f, g)
+}
+
+type complexMeasurableExponentialOfRealThm struct{ entry *registry.ProofEntry }
+
+func (th complexMeasurableExponentialOfRealThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th complexMeasurableExponentialOfRealThm) DepName() string { return th.entry.Name }
+
+func (th complexMeasurableExponentialOfRealThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th complexMeasurableExponentialOfRealThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th complexMeasurableExponentialOfRealThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], r ext.Typed[ext.Fun[Type0, Real]]) Fact {
+	return th.Inst[Type0]().At(Ω, S, r)
+}
+
+type complexMeasurableExponentialOfRealReading struct{ fact Fact }
+
+func (th complexMeasurableExponentialOfRealReading) AsFact() Fact { return th.fact }
+
+func (th complexMeasurableExponentialOfRealThm) Read(instance any) complexMeasurableExponentialOfRealReading {
+	return complexMeasurableExponentialOfRealReading{fact: Read(th.entry, instance)}
+}
+
+func (th complexMeasurableExponentialOfRealReading) At[Type0 TypePhantom](r ext.Typed[ext.Fun[Type0, Real]]) Fact {
+	return th.fact.At(r)
+}
+
+type complexMeasurableOnEventThm struct{ entry *registry.ProofEntry }
+
+func (th complexMeasurableOnEventThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th complexMeasurableOnEventThm) DepName() string { return th.entry.Name }
+
+func (th complexMeasurableOnEventThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th complexMeasurableOnEventThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th complexMeasurableOnEventThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], E ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Type0, Complex]]) Fact {
+	return th.Inst[Type0]().At(Ω, S, E, f)
+}
+
+type complexMeasurableOnEventReading struct{ fact Fact }
+
+func (th complexMeasurableOnEventReading) AsFact() Fact { return th.fact }
+
+func (th complexMeasurableOnEventThm) Read(instance any) complexMeasurableOnEventReading {
+	return complexMeasurableOnEventReading{fact: Read(th.entry, instance)}
+}
+
+func (th complexMeasurableOnEventReading) At[Type0 TypePhantom](E *proof.Member[ext.Set[Type0], on.Any], f ext.Typed[ext.Fun[Type0, Complex]]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(E, f), E)
+}
+
+type complexMeasurableRealComposeThm struct{ entry *registry.ProofEntry }
+
+func (th complexMeasurableRealComposeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th complexMeasurableRealComposeThm) DepName() string { return th.entry.Name }
+
+func (th complexMeasurableRealComposeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th complexMeasurableRealComposeThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th complexMeasurableRealComposeThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], r ext.Typed[ext.Fun[Type0, Real]], f ext.Typed[ext.Fun[Real, Complex]]) Fact {
+	return th.Inst[Type0]().At(Ω, S, r, f)
+}
+
+type complexMeasurableRealComposeReading struct{ fact Fact }
+
+func (th complexMeasurableRealComposeReading) AsFact() Fact { return th.fact }
+
+func (th complexMeasurableRealComposeThm) Read(instance any) complexMeasurableRealComposeReading {
+	return complexMeasurableRealComposeReading{fact: Read(th.entry, instance)}
+}
+
+func (th complexMeasurableRealComposeReading) At(f ext.Typed[ext.Fun[Real, Complex]]) Fact {
+	return th.fact.At(f)
+}
+
+type countableCoverMeasurableThm struct{ entry *registry.ProofEntry }
+
+func (th countableCoverMeasurableThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th countableCoverMeasurableThm) DepName() string { return th.entry.Name }
+
+func (th countableCoverMeasurableThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th countableCoverMeasurableThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th countableCoverMeasurableThm) At[Type0, Type1 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], V ext.Typed[ext.Set[Type1]], T ext.Typed[ext.Set[ext.Set[Type1]]], E ext.Typed[ext.Fun2[Nat, Type0, Bool]], F ext.Typed[ext.Fun2[Nat, Type0, Type1]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(Ω, S, V, T, E, F, f)
+}
+
+type countableCoverMeasurableReading struct{ fact Fact }
+
+func (th countableCoverMeasurableReading) AsFact() Fact { return th.fact }
+
+func (th countableCoverMeasurableThm) Read(instance any) countableCoverMeasurableReading {
+	return countableCoverMeasurableReading{fact: Read(th.entry, instance)}
+}
+
+func (th countableCoverMeasurableReading) At[Type0, Type1 TypePhantom](V ext.Typed[ext.Set[Type1]], T ext.Typed[ext.Set[ext.Set[Type1]]], E ext.Typed[ext.Fun2[Nat, Type0, Bool]], F ext.Typed[ext.Fun2[Nat, Type0, Type1]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
+	return th.fact.At(V, T, E, F, f)
+}
+
+type countablePartitionIntegralThm struct{ entry *registry.ProofEntry }
+
+func (th countablePartitionIntegralThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th countablePartitionIntegralThm) DepName() string { return th.entry.Name }
+
+func (th countablePartitionIntegralThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th countablePartitionIntegralThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th countablePartitionIntegralThm) At[Type0, Type1 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], J ext.Typed[ext.Set[Type1]], E ext.Typed[ext.Fun2[Type1, Type0, Bool]], h ext.Typed[ext.Fun[Type0, Complex]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(Ω, S, μ, J, E, h)
+}
+
+type countablePartitionIntegralReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th countablePartitionIntegralReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th countablePartitionIntegralThm) Read[S interface {
+	proof.StructurePhantom
+	measure_space.MeasureStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) countablePartitionIntegralReading[Car0, Car1] {
+	return countablePartitionIntegralReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}
+
+func (th countablePartitionIntegralReading[Car0, Car1]) At[Type0, Type1 TypePhantom](J ext.Typed[ext.Set[Type1]], E ext.Typed[ext.Fun2[Type1, Type0, Bool]], h ext.Typed[ext.Fun[Type0, Complex]]) Fact {
+	return th.fact.At(J, E, h)
+}
+
+type coveringTranslatesPositiveMeasureThm struct{ entry *registry.ProofEntry }
+
+func (th coveringTranslatesPositiveMeasureThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th coveringTranslatesPositiveMeasureThm) DepName() string { return th.entry.Name }
+
+func (th coveringTranslatesPositiveMeasureThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th coveringTranslatesPositiveMeasureThm) At(k ext.Typed[Nat], D, E ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
+	return At(th.entry, k, D, E)
+}
+
+type coveringTranslatesPositiveMeasureReading struct{ fact Fact }
+
+func (th coveringTranslatesPositiveMeasureReading) AsFact() Fact { return th.fact }
+
+func (th coveringTranslatesPositiveMeasureThm) Read(instance any) coveringTranslatesPositiveMeasureReading {
+	return coveringTranslatesPositiveMeasureReading{fact: Read(th.entry, instance)}
+}
+
+func (th coveringTranslatesPositiveMeasureReading) At(k ext.Typed[Nat], E ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
+	return th.fact.At(k, E)
+}
 
 type dedekindContinuationThm struct{ entry *registry.ProofEntry }
 
@@ -38,7 +503,7 @@ func (th dedekindContinuationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th dedekindContinuationThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]]) Fact {
+func (th dedekindContinuationThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(F)
 }
 
@@ -66,7 +531,7 @@ func (th dedekindRegularDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th dedekindRegularDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]]) Fact {
+func (th dedekindRegularDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(F)
 }
 
@@ -86,8 +551,403 @@ func (th dedekindZetaDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th dedekindZetaDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], s Typed[Complex]) Fact {
+func (th dedekindZetaDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], s ext.Typed[Complex]) Fact {
 	return th.Inst[Type0]().At(F, s)
+}
+
+type doubleExponentialDecayBoundThm struct{ entry *registry.ProofEntry }
+
+func (th doubleExponentialDecayBoundThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th doubleExponentialDecayBoundThm) DepName() string { return th.entry.Name }
+
+func (th doubleExponentialDecayBoundThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th doubleExponentialDecayBoundThm) At(d, c, A, L ext.Typed[Real]) Fact {
+	return At(th.entry, d, c, A, L)
+}
+
+type entireExponentialMellinIntegralThm struct{ entry *registry.ProofEntry }
+
+func (th entireExponentialMellinIntegralThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th entireExponentialMellinIntegralThm) DepName() string { return th.entry.Name }
+
+func (th entireExponentialMellinIntegralThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th entireExponentialMellinIntegralThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th entireExponentialMellinIntegralThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], a ext.Typed[ext.Fun[Type0, Complex]], r ext.Typed[ext.Fun[Type0, Real]]) Fact {
+	return th.Inst[Type0]().At(Ω, S, μ, a, r)
+}
+
+type entireExponentialMellinIntegralReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th entireExponentialMellinIntegralReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th entireExponentialMellinIntegralThm) Read[S interface {
+	proof.StructurePhantom
+	measure_space.MeasureStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) entireExponentialMellinIntegralReading[Car0, Car1] {
+	return entireExponentialMellinIntegralReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}
+
+func (th entireExponentialMellinIntegralReading[Car0, Car1]) At[Type0 TypePhantom](a ext.Typed[ext.Fun[Type0, Complex]], r ext.Typed[ext.Fun[Type0, Real]]) Fact {
+	return th.fact.At(a, r)
+}
+
+type entireHalfPlaneAgreementThm struct{ entry *registry.ProofEntry }
+
+func (th entireHalfPlaneAgreementThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th entireHalfPlaneAgreementThm) DepName() string { return th.entry.Name }
+
+func (th entireHalfPlaneAgreementThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th entireHalfPlaneAgreementThm) At(f, g ext.Typed[ext.Fun[Complex, Complex]]) Fact {
+	return At(th.entry, f, g)
+}
+
+type entireProductReciprocalsThm struct{ entry *registry.ProofEntry }
+
+func (th entireProductReciprocalsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th entireProductReciprocalsThm) DepName() string { return th.entry.Name }
+
+func (th entireProductReciprocalsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th entireProductReciprocalsThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th entireProductReciprocalsThm) At[Type0 TypePhantom](a ext.Typed[ext.Fun2[Type0, Complex, Complex]], T ext.Typed[ext.Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(a, T)
+}
+
+type entireProductReciprocalsReading struct{ fact Fact }
+
+func (th entireProductReciprocalsReading) AsFact() Fact { return th.fact }
+
+func (th entireProductReciprocalsThm) Read(instance any) entireProductReciprocalsReading {
+	return entireProductReciprocalsReading{fact: Read(th.entry, instance)}
+}
+
+func (th entireProductReciprocalsReading) At[Type0 TypePhantom](a ext.Typed[ext.Fun2[Type0, Complex, Complex]]) Fact {
+	return th.fact.At(a)
+}
+
+type expNegativeMultiplesTendToZeroThm struct{ entry *registry.ProofEntry }
+
+func (th expNegativeMultiplesTendToZeroThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th expNegativeMultiplesTendToZeroThm) DepName() string { return th.entry.Name }
+
+func (th expNegativeMultiplesTendToZeroThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th expNegativeMultiplesTendToZeroThm) At(z ext.Typed[Complex]) Fact {
+	return At(th.entry, z)
+}
+
+type exponentialDecayCauchyBoundThm struct{ entry *registry.ProofEntry }
+
+func (th exponentialDecayCauchyBoundThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th exponentialDecayCauchyBoundThm) DepName() string { return th.entry.Name }
+
+func (th exponentialDecayCauchyBoundThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th exponentialDecayCauchyBoundThm) At(a, t ext.Typed[Real]) Fact {
+	return At(th.entry, a, t)
+}
+
+type firstRowMatrixActionThm struct{ entry *registry.ProofEntry }
+
+func (th firstRowMatrixActionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th firstRowMatrixActionThm) DepName() string { return th.entry.Name }
+
+func (th firstRowMatrixActionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th firstRowMatrixActionThm) At[DimN DimPhantom](m ext.Typed[ext.Fun[Nat, Real]], x *dimtypes.Vec[Real, DimN], i ext.Typed[Nat]) Fact {
+	return At(th.entry, proof.SameDimension(x.Dim()), m, x, i)
+}
+
+type firstRowMatrixDeterminantThm struct{ entry *registry.ProofEntry }
+
+func (th firstRowMatrixDeterminantThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th firstRowMatrixDeterminantThm) DepName() string { return th.entry.Name }
+
+func (th firstRowMatrixDeterminantThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th firstRowMatrixDeterminantThm) At(n ext.Typed[Nat], m ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, n, m)
+}
+
+type fundamentalDomainPullbackThm struct{ entry *registry.ProofEntry }
+
+func (th fundamentalDomainPullbackThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th fundamentalDomainPullbackThm) DepName() string { return th.entry.Name }
+
+func (th fundamentalDomainPullbackThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th fundamentalDomainPullbackThm) At(n ext.Typed[Nat], D, E, B ext.Typed[ext.Set[ext.Fun[Nat, Real]]], F, p ext.Typed[ext.Fun2[ext.Fun[Nat, Real], Nat, Real]], x ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, n, D, E, B, F, p, x)
+}
+
+type fundamentalDomainPullbackReading struct{ fact Fact }
+
+func (th fundamentalDomainPullbackReading) AsFact() Fact { return th.fact }
+
+func (th fundamentalDomainPullbackThm) Read(instance any) fundamentalDomainPullbackReading {
+	return fundamentalDomainPullbackReading{fact: Read(th.entry, instance)}
+}
+
+func (th fundamentalDomainPullbackReading) At(n ext.Typed[Nat], E, B ext.Typed[ext.Set[ext.Fun[Nat, Real]]], F ext.Typed[ext.Fun2[ext.Fun[Nat, Real], Nat, Real]], x ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return th.fact.At(n, E, B, F, x)
+}
+
+type gammaModelReciprocalsThm struct{ entry *registry.ProofEntry }
+
+func (th gammaModelReciprocalsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th gammaModelReciprocalsThm) DepName() string { return th.entry.Name }
+
+func (th gammaModelReciprocalsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th gammaModelReciprocalsThm) At(a, b, c ext.Typed[Real]) Fact {
+	return At(th.entry, a, b, c)
+}
+
+type gaussianIntegrableEuclideanThm struct{ entry *registry.ProofEntry }
+
+func (th gaussianIntegrableEuclideanThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th gaussianIntegrableEuclideanThm) DepName() string { return th.entry.Name }
+
+func (th gaussianIntegrableEuclideanThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th gaussianIntegrableEuclideanThm) At(n ext.Typed[Nat]) Fact {
+	return At(th.entry, n)
+}
+
+type halfWeightedTailEntireThm struct{ entry *registry.ProofEntry }
+
+func (th halfWeightedTailEntireThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th halfWeightedTailEntireThm) DepName() string { return th.entry.Name }
+
+func (th halfWeightedTailEntireThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th halfWeightedTailEntireThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th halfWeightedTailEntireThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], a ext.Typed[ext.Fun[Type0, Complex]], r ext.Typed[ext.Fun[Type0, Real]]) Fact {
+	return th.Inst[Type0]().At(Ω, S, μ, a, r)
+}
+
+type halfWeightedTailEntireReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th halfWeightedTailEntireReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th halfWeightedTailEntireThm) Read[S interface {
+	proof.StructurePhantom
+	measure_space.MeasureStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) halfWeightedTailEntireReading[Car0, Car1] {
+	return halfWeightedTailEntireReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}
+
+func (th halfWeightedTailEntireReading[Car0, Car1]) At[Type0 TypePhantom](a ext.Typed[ext.Fun[Type0, Complex]], r ext.Typed[ext.Fun[Type0, Real]]) Fact {
+	return th.fact.At(a, r)
+}
+
+type holomorphicMellinIntegralThm struct{ entry *registry.ProofEntry }
+
+func (th holomorphicMellinIntegralThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th holomorphicMellinIntegralThm) DepName() string { return th.entry.Name }
+
+func (th holomorphicMellinIntegralThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th holomorphicMellinIntegralThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th holomorphicMellinIntegralThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], a ext.Typed[ext.Fun[Type0, Complex]], q ext.Typed[ext.Fun[Type0, Real]]) Fact {
+	return th.Inst[Type0]().At(Ω, S, μ, a, q)
+}
+
+type holomorphicMellinIntegralReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th holomorphicMellinIntegralReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th holomorphicMellinIntegralThm) Read[S interface {
+	proof.StructurePhantom
+	measure_space.MeasureStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) holomorphicMellinIntegralReading[Car0, Car1] {
+	return holomorphicMellinIntegralReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}
+
+func (th holomorphicMellinIntegralReading[Car0, Car1]) At[Type0 TypePhantom](a ext.Typed[ext.Fun[Type0, Complex]], q ext.Typed[ext.Fun[Type0, Real]]) Fact {
+	return th.fact.At(a, q)
+}
+
+type hostZetaRegularizationThm struct{ entry *registry.ProofEntry }
+
+func (th hostZetaRegularizationThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th hostZetaRegularizationThm) DepName() string { return th.entry.Name }
+
+func (th hostZetaRegularizationThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th hostZetaRegularizationThm) At(K ext.Typed[FieldOps[Complex]]) Fact {
+	return At(th.entry, K)
+}
+
+type hostZetaRegularizationReading struct{ fact Fact }
+
+func (th hostZetaRegularizationReading) AsFact() Fact { return th.fact }
+
+func (th hostZetaRegularizationThm) Read(instance any) hostZetaRegularizationReading {
+	return hostZetaRegularizationReading{fact: Read(th.entry, instance)}
+}
+
+type idealBasisLatticeThm struct{ entry *registry.ProofEntry }
+
+func (th idealBasisLatticeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th idealBasisLatticeThm) DepName() string { return th.entry.Name }
+
+func (th idealBasisLatticeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th idealBasisLatticeThm) At(K ext.Typed[FieldOps[Complex]], J ext.Typed[ext.Set[Complex]], e, f ext.Typed[ext.Fun[Nat, Complex]], α, β ext.Typed[ext.Fun2[Complex, Nat, Real]]) Fact {
+	return At(th.entry, K, J, e, f, α, β)
+}
+
+type idealBasisLatticeReading struct{ fact Fact }
+
+func (th idealBasisLatticeReading) AsFact() Fact { return th.fact }
+
+func (th idealBasisLatticeThm) Read(instance any) idealBasisLatticeReading {
+	return idealBasisLatticeReading{fact: Read(th.entry, instance)}
+}
+
+func (th idealBasisLatticeReading) At(J ext.Typed[ext.Set[Complex]], e, f ext.Typed[ext.Fun[Nat, Complex]], α, β ext.Typed[ext.Fun2[Complex, Nat, Real]]) Fact {
+	return th.fact.At(J, e, f, α, β)
+}
+
+type idealClassEqIffUnitMultipleThm struct{ entry *registry.ProofEntry }
+
+func (th idealClassEqIffUnitMultipleThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th idealClassEqIffUnitMultipleThm) DepName() string { return th.entry.Name }
+
+func (th idealClassEqIffUnitMultipleThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th idealClassEqIffUnitMultipleThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th idealClassEqIffUnitMultipleThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, I, J ext.Typed[ext.Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(L, S, I, J)
+}
+
+type idealClassEqIffUnitMultipleReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th idealClassEqIffUnitMultipleReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th idealClassEqIffUnitMultipleThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) idealClassEqIffUnitMultipleReading[Car0] {
+	return idealClassEqIffUnitMultipleReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th idealClassEqIffUnitMultipleReading[Car0]) At[Type0 TypePhantom](S, I, J ext.Typed[ext.Set[Type0]]) Fact {
+	return th.fact.At(S, I, J)
+}
+
+type idealClassMemberIffThm struct{ entry *registry.ProofEntry }
+
+func (th idealClassMemberIffThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th idealClassMemberIffThm) DepName() string { return th.entry.Name }
+
+func (th idealClassMemberIffThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th idealClassMemberIffThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th idealClassMemberIffThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, I, J ext.Typed[ext.Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(L, S, I, J)
+}
+
+type idealClassMemberIffReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th idealClassMemberIffReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th idealClassMemberIffThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) idealClassMemberIffReading[Car0] {
+	return idealClassMemberIffReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th idealClassMemberIffReading[Car0]) At[Type0 TypePhantom](S, I, J ext.Typed[ext.Set[Type0]]) Fact {
+	return th.fact.At(S, I, J)
+}
+
+type idealCoordinatesThm struct{ entry *registry.ProofEntry }
+
+func (th idealCoordinatesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th idealCoordinatesThm) DepName() string { return th.entry.Name }
+
+func (th idealCoordinatesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th idealCoordinatesThm) At(K ext.Typed[FieldOps[Complex]], I ext.Typed[ext.Set[Complex]]) Fact {
+	return At(th.entry, K, I)
+}
+
+type idealCoordinatesReading struct{ fact Fact }
+
+func (th idealCoordinatesReading) AsFact() Fact { return th.fact }
+
+func (th idealCoordinatesThm) Read(instance any) idealCoordinatesReading {
+	return idealCoordinatesReading{fact: Read(th.entry, instance)}
+}
+
+func (th idealCoordinatesReading) At(I ext.Typed[ext.Set[Complex]]) Fact {
+	return th.fact.At(I)
+}
+
+type idealNormFibresThm struct{ entry *registry.ProofEntry }
+
+func (th idealNormFibresThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th idealNormFibresThm) DepName() string { return th.entry.Name }
+
+func (th idealNormFibresThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th idealNormFibresThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th idealNormFibresThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(F)
+}
+
+type idealNormFibresReading struct{ fact Fact }
+
+func (th idealNormFibresReading) AsFact() Fact { return th.fact }
+
+func (th idealNormFibresThm) Read(instance any) idealNormFibresReading {
+	return idealNormFibresReading{fact: Read(th.entry, instance)}
 }
 
 type idealThetaThm struct{ entry *registry.ProofEntry }
@@ -98,7 +958,7 @@ func (th idealThetaThm) DepName() string { return th.entry.Name }
 
 func (th idealThetaThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th idealThetaThm) At(K Typed[FieldOps[Complex]], I Typed[Set[Complex]], t Typed[Fun[Fun[Complex, Complex], Real]]) Fact {
+func (th idealThetaThm) At(K ext.Typed[FieldOps[Complex]], I ext.Typed[ext.Set[Complex]], t ext.Typed[ext.Fun[ext.Fun[Complex, Complex], Real]]) Fact {
 	return At(th.entry, K, I, t)
 }
 
@@ -110,8 +970,32 @@ func (th idealThetaThm) Read(instance any) idealThetaReading {
 	return idealThetaReading{fact: Read(th.entry, instance)}
 }
 
-func (th idealThetaReading) At(I Typed[Set[Complex]], t Typed[Fun[Fun[Complex, Complex], Real]]) Fact {
+func (th idealThetaReading) At(I ext.Typed[ext.Set[Complex]], t ext.Typed[ext.Fun[ext.Fun[Complex, Complex], Real]]) Fact {
 	return th.fact.At(I, t)
+}
+
+type mellinKernelDerivativeThm struct{ entry *registry.ProofEntry }
+
+func (th mellinKernelDerivativeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th mellinKernelDerivativeThm) DepName() string { return th.entry.Name }
+
+func (th mellinKernelDerivativeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th mellinKernelDerivativeThm) At(q ext.Typed[Real], a, s ext.Typed[Complex]) Fact {
+	return At(th.entry, q, a, s)
+}
+
+type negationChangeOfVariablesThm struct{ entry *registry.ProofEntry }
+
+func (th negationChangeOfVariablesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th negationChangeOfVariablesThm) DepName() string { return th.entry.Name }
+
+func (th negationChangeOfVariablesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th negationChangeOfVariablesThm) At(n ext.Typed[Nat], f ext.Typed[ext.Fun[ext.Fun[Nat, Real], Complex]]) Fact {
+	return At(th.entry, n, f)
 }
 
 type nfClassSectionDefThm struct{ entry *registry.ProofEntry }
@@ -126,7 +1010,7 @@ func (th nfClassSectionDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th nfClassSectionDefThm) At(K Typed[FieldOps[Complex]], T Typed[Set[Set[Complex]]]) Fact {
+func (th nfClassSectionDefThm) At(K ext.Typed[FieldOps[Complex]], T ext.Typed[ext.Set[ext.Set[Complex]]]) Fact {
 	return At(th.entry, K, T)
 }
 
@@ -142,7 +1026,7 @@ func (th nfCompletionFactorDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th nfCompletionFactorDefThm) At(K Typed[FieldOps[Complex]], s Typed[Complex]) Fact {
+func (th nfCompletionFactorDefThm) At(K ext.Typed[FieldOps[Complex]], s ext.Typed[Complex]) Fact {
 	return At(th.entry, K, s)
 }
 
@@ -162,7 +1046,7 @@ func (th nfContinuationDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th nfContinuationDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], h Typed[Fun[Complex, Complex]]) Fact {
+func (th nfContinuationDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], h ext.Typed[ext.Fun[Complex, Complex]]) Fact {
 	return th.Inst[Type0]().At(F, h)
 }
 
@@ -182,7 +1066,7 @@ func (th nfDirichletDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th nfDirichletDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], s Typed[Complex]) Fact {
+func (th nfDirichletDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], s ext.Typed[Complex]) Fact {
 	return th.Inst[Type0]().At(F, s)
 }
 
@@ -198,7 +1082,7 @@ func (th nfOrbitMellinDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th nfOrbitMellinDefThm) At(K Typed[FieldOps[Complex]], x, s Typed[Complex]) Fact {
+func (th nfOrbitMellinDefThm) At(K ext.Typed[FieldOps[Complex]], x, s ext.Typed[Complex]) Fact {
 	return At(th.entry, K, x, s)
 }
 
@@ -214,7 +1098,7 @@ func (th nfThetaDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th nfThetaDefThm) At(K Typed[FieldOps[Complex]], I Typed[Set[Complex]], t Typed[Fun[Fun[Complex, Complex], Real]]) Fact {
+func (th nfThetaDefThm) At(K ext.Typed[FieldOps[Complex]], I ext.Typed[ext.Set[Complex]], t ext.Typed[ext.Fun[ext.Fun[Complex, Complex], Real]]) Fact {
 	return At(th.entry, K, I, t)
 }
 
@@ -230,8 +1114,540 @@ func (th nfThetaIntegrandDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th nfThetaIntegrandDefThm) At(K Typed[FieldOps[Complex]], n Typed[Nat], u Typed[Fun2[Nat, Complex, Complex]], B Typed[Set[Fun[Nat, Real]]], s Typed[Complex], I Typed[Set[Complex]], x Typed[Fun[Nat, Real]]) Fact {
+func (th nfThetaIntegrandDefThm) At(K ext.Typed[FieldOps[Complex]], n ext.Typed[Nat], u ext.Typed[ext.Fun2[Nat, Complex, Complex]], B ext.Typed[ext.Set[ext.Fun[Nat, Real]]], s ext.Typed[Complex], I ext.Typed[ext.Set[Complex]], x ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, K, n, u, B, s, I, x)
+}
+
+type orthogonalChangeOfVariablesThm struct{ entry *registry.ProofEntry }
+
+func (th orthogonalChangeOfVariablesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th orthogonalChangeOfVariablesThm) DepName() string { return th.entry.Name }
+
+func (th orthogonalChangeOfVariablesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th orthogonalChangeOfVariablesThm) At[DimN DimPhantom](M ext.Typed[ext.Fun2[Nat, Nat, Real]], a *proof.Inhabited[Real, DimN], f ext.Typed[ext.Fun[ext.Fun[Nat, Real], Complex]]) proof.PremiseGroup {
+	return GroupPremises(a, At(th.entry, proof.SameDimension(a.Dim()), M, a, f))
+}
+
+type periodicMeasurableFromDomainThm struct{ entry *registry.ProofEntry }
+
+func (th periodicMeasurableFromDomainThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th periodicMeasurableFromDomainThm) DepName() string { return th.entry.Name }
+
+func (th periodicMeasurableFromDomainThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th periodicMeasurableFromDomainThm) At(n ext.Typed[Nat], D, B ext.Typed[ext.Set[ext.Fun[Nat, Real]]], f ext.Typed[ext.Fun[ext.Fun[Nat, Real], Complex]]) Fact {
+	return At(th.entry, n, D, B, f)
+}
+
+type periodicMeasurableFromDomainReading struct{ fact Fact }
+
+func (th periodicMeasurableFromDomainReading) AsFact() Fact { return th.fact }
+
+func (th periodicMeasurableFromDomainThm) Read(instance any) periodicMeasurableFromDomainReading {
+	return periodicMeasurableFromDomainReading{fact: Read(th.entry, instance)}
+}
+
+func (th periodicMeasurableFromDomainReading) At(n ext.Typed[Nat], B ext.Typed[ext.Set[ext.Fun[Nat, Real]]], f ext.Typed[ext.Fun[ext.Fun[Nat, Real], Complex]]) Fact {
+	return th.fact.At(n, B, f)
+}
+
+type permutedAffineMeasurableThm struct{ entry *registry.ProofEntry }
+
+func (th permutedAffineMeasurableThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th permutedAffineMeasurableThm) DepName() string { return th.entry.Name }
+
+func (th permutedAffineMeasurableThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th permutedAffineMeasurableThm) At[DimN DimPhantom](p ext.Typed[ext.Fun[Nat, Nat]], k ext.Typed[Real], a *proof.Inhabited[Real, DimN]) proof.PremiseGroup {
+	return GroupPremises(a, At(th.entry, proof.SameDimension(a.Dim()), p, k, a))
+}
+
+type polynomialMinusExponentialBoundedThm struct{ entry *registry.ProofEntry }
+
+func (th polynomialMinusExponentialBoundedThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th polynomialMinusExponentialBoundedThm) DepName() string { return th.entry.Name }
+
+func (th polynomialMinusExponentialBoundedThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th polynomialMinusExponentialBoundedThm) At(d, c ext.Typed[Real], p ext.Typed[ext.Fun[Real, Real]]) Fact {
+	return At(th.entry, d, c, p)
+}
+
+type polynomialMinusExponentialBoundedReading struct{ fact Fact }
+
+func (th polynomialMinusExponentialBoundedReading) AsFact() Fact { return th.fact }
+
+func (th polynomialMinusExponentialBoundedThm) Read(instance any) polynomialMinusExponentialBoundedReading {
+	return polynomialMinusExponentialBoundedReading{fact: Read(th.entry, instance)}
+}
+
+func (th polynomialMinusExponentialBoundedReading) At(d, c ext.Typed[Real]) Fact {
+	return th.fact.At(d, c)
+}
+
+type radialProductIntegralThm struct{ entry *registry.ProofEntry }
+
+func (th radialProductIntegralThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th radialProductIntegralThm) DepName() string { return th.entry.Name }
+
+func (th radialProductIntegralThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th radialProductIntegralThm) At(k ext.Typed[Nat], m ext.Typed[ext.Fun[Nat, Real]], b ext.Typed[Real], g, h ext.Typed[ext.Fun[ext.Fun[Nat, Real], Complex]]) Fact {
+	return At(th.entry, k, m, b, g, h)
+}
+
+type signedPermutationChangeOfVariablesThm struct{ entry *registry.ProofEntry }
+
+func (th signedPermutationChangeOfVariablesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th signedPermutationChangeOfVariablesThm) DepName() string { return th.entry.Name }
+
+func (th signedPermutationChangeOfVariablesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th signedPermutationChangeOfVariablesThm) At[DimN DimPhantom](p ext.Typed[ext.Fun[Nat, Nat]], k ext.Typed[Real], a *proof.Inhabited[Real, DimN], f ext.Typed[ext.Fun[ext.Fun[Nat, Real], Complex]]) proof.PremiseGroup {
+	return GroupPremises(a, At(th.entry, proof.SameDimension(a.Dim()), p, k, a, f))
+}
+
+type signedPermutationOrthogonalThm struct{ entry *registry.ProofEntry }
+
+func (th signedPermutationOrthogonalThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th signedPermutationOrthogonalThm) DepName() string { return th.entry.Name }
+
+func (th signedPermutationOrthogonalThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th signedPermutationOrthogonalThm) At(n ext.Typed[Nat], p ext.Typed[ext.Fun[Nat, Nat]], k ext.Typed[Real]) Fact {
+	return At(th.entry, n, p, k)
+}
+
+type thetaDependsOnArchWidthsThm struct{ entry *registry.ProofEntry }
+
+func (th thetaDependsOnArchWidthsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th thetaDependsOnArchWidthsThm) DepName() string { return th.entry.Name }
+
+func (th thetaDependsOnArchWidthsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th thetaDependsOnArchWidthsThm) At(K ext.Typed[FieldOps[Complex]], I ext.Typed[ext.Set[Complex]], t, v ext.Typed[ext.Fun[ext.Fun[Complex, Complex], Real]]) Fact {
+	return At(th.entry, K, I, t, v)
+}
+
+type thetaInversionAtLogWidthsThm struct{ entry *registry.ProofEntry }
+
+func (th thetaInversionAtLogWidthsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th thetaInversionAtLogWidthsThm) DepName() string { return th.entry.Name }
+
+func (th thetaInversionAtLogWidthsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th thetaInversionAtLogWidthsThm) At(K ext.Typed[FieldOps[Complex]], I ext.Typed[ext.Set[Complex]], x ext.Typed[ext.Fun[ext.Fun[Complex, Complex], Real]]) Fact {
+	return At(th.entry, K, I, x)
+}
+
+type thetaInversionAtLogWidthsReading struct{ fact Fact }
+
+func (th thetaInversionAtLogWidthsReading) AsFact() Fact { return th.fact }
+
+func (th thetaInversionAtLogWidthsThm) Read(instance any) thetaInversionAtLogWidthsReading {
+	return thetaInversionAtLogWidthsReading{fact: Read(th.entry, instance)}
+}
+
+func (th thetaInversionAtLogWidthsReading) At(I ext.Typed[ext.Set[Complex]], x ext.Typed[ext.Fun[ext.Fun[Complex, Complex], Real]]) Fact {
+	return th.fact.At(I, x)
+}
+
+type thetaLatticeSumThm struct{ entry *registry.ProofEntry }
+
+func (th thetaLatticeSumThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th thetaLatticeSumThm) DepName() string { return th.entry.Name }
+
+func (th thetaLatticeSumThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th thetaLatticeSumThm) At(K ext.Typed[FieldOps[Complex]], Λ ext.Typed[ext.Set[Complex]], t ext.Typed[ext.Fun[ext.Fun[Complex, Complex], Real]], L ext.Typed[ext.Set[ext.Fun[Nat, Real]]], χ ext.Typed[ext.Fun2[Complex, Nat, Real]], E ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
+	return At(th.entry, K, Λ, t, L, χ, E)
+}
+
+type thetaLatticeSumReading struct{ fact Fact }
+
+func (th thetaLatticeSumReading) AsFact() Fact { return th.fact }
+
+func (th thetaLatticeSumThm) Read(instance any) thetaLatticeSumReading {
+	return thetaLatticeSumReading{fact: Read(th.entry, instance)}
+}
+
+func (th thetaLatticeSumReading) At(K ext.Typed[FieldOps[Complex]], t ext.Typed[ext.Fun[ext.Fun[Complex, Complex], Real]], L ext.Typed[ext.Set[ext.Fun[Nat, Real]]], E ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
+	return th.fact.At(K, t, L, E)
+}
+
+type thetaScaledIdealThm struct{ entry *registry.ProofEntry }
+
+func (th thetaScaledIdealThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th thetaScaledIdealThm) DepName() string { return th.entry.Name }
+
+func (th thetaScaledIdealThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th thetaScaledIdealThm) At(K ext.Typed[FieldOps[Complex]], I ext.Typed[ext.Set[Complex]], a ext.Typed[Complex], t ext.Typed[ext.Fun[ext.Fun[Complex, Complex], Real]]) Fact {
+	return At(th.entry, K, I, a, t)
+}
+
+type thetaScaledIdealReading struct{ fact Fact }
+
+func (th thetaScaledIdealReading) AsFact() Fact { return th.fact }
+
+func (th thetaScaledIdealThm) Read(instance any) thetaScaledIdealReading {
+	return thetaScaledIdealReading{fact: Read(th.entry, instance)}
+}
+
+func (th thetaScaledIdealReading) At(I ext.Typed[ext.Set[Complex]], a *proof.Member[Complex, on.Any], t ext.Typed[ext.Fun[ext.Fun[Complex, Complex], Real]]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(I, a, t), a)
+}
+
+type thetaUnitInvariantThm struct{ entry *registry.ProofEntry }
+
+func (th thetaUnitInvariantThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th thetaUnitInvariantThm) DepName() string { return th.entry.Name }
+
+func (th thetaUnitInvariantThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th thetaUnitInvariantThm) At(K ext.Typed[FieldOps[Complex]], I ext.Typed[ext.Set[Complex]], t ext.Typed[ext.Fun[ext.Fun[Complex, Complex], Real]], a ext.Typed[Complex]) Fact {
+	return At(th.entry, K, I, t, a)
+}
+
+type thetaUnitInvariantReading struct{ fact Fact }
+
+func (th thetaUnitInvariantReading) AsFact() Fact { return th.fact }
+
+func (th thetaUnitInvariantThm) Read(instance any) thetaUnitInvariantReading {
+	return thetaUnitInvariantReading{fact: Read(th.entry, instance)}
+}
+
+func (th thetaUnitInvariantReading) At(I ext.Typed[ext.Set[Complex]], t ext.Typed[ext.Fun[ext.Fun[Complex, Complex], Real]], a ext.Typed[Complex]) Fact {
+	return th.fact.At(I, t, a)
+}
+
+type traceDualClassSectionThm struct{ entry *registry.ProofEntry }
+
+func (th traceDualClassSectionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th traceDualClassSectionThm) DepName() string { return th.entry.Name }
+
+func (th traceDualClassSectionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th traceDualClassSectionThm) At(K ext.Typed[FieldOps[Complex]], T ext.Typed[ext.Set[ext.Set[Complex]]]) Fact {
+	return At(th.entry, K, T)
+}
+
+type traceDualClassSectionReading struct{ fact Fact }
+
+func (th traceDualClassSectionReading) AsFact() Fact { return th.fact }
+
+func (th traceDualClassSectionThm) Read(instance any) traceDualClassSectionReading {
+	return traceDualClassSectionReading{fact: Read(th.entry, instance)}
+}
+
+func (th traceDualClassSectionReading) At(T ext.Typed[ext.Set[ext.Set[Complex]]]) Fact {
+	return th.fact.At(T)
+}
+
+type traceDualIdealClassThm struct{ entry *registry.ProofEntry }
+
+func (th traceDualIdealClassThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th traceDualIdealClassThm) DepName() string { return th.entry.Name }
+
+func (th traceDualIdealClassThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th traceDualIdealClassThm) At(K ext.Typed[FieldOps[Complex]], I, J ext.Typed[ext.Set[Complex]]) Fact {
+	return At(th.entry, K, I, J)
+}
+
+type traceDualIdealClassReading struct{ fact Fact }
+
+func (th traceDualIdealClassReading) AsFact() Fact { return th.fact }
+
+func (th traceDualIdealClassThm) Read(instance any) traceDualIdealClassReading {
+	return traceDualIdealClassReading{fact: Read(th.entry, instance)}
+}
+
+func (th traceDualIdealClassReading) At(I, J ext.Typed[ext.Set[Complex]]) Fact {
+	return th.fact.At(I, J)
+}
+
+type traceDualInjectiveOnSectionThm struct{ entry *registry.ProofEntry }
+
+func (th traceDualInjectiveOnSectionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th traceDualInjectiveOnSectionThm) DepName() string { return th.entry.Name }
+
+func (th traceDualInjectiveOnSectionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th traceDualInjectiveOnSectionThm) At(K ext.Typed[FieldOps[Complex]], T ext.Typed[ext.Set[ext.Set[Complex]]]) Fact {
+	return At(th.entry, K, T)
+}
+
+type traceDualInjectiveOnSectionReading struct{ fact Fact }
+
+func (th traceDualInjectiveOnSectionReading) AsFact() Fact { return th.fact }
+
+func (th traceDualInjectiveOnSectionThm) Read(instance any) traceDualInjectiveOnSectionReading {
+	return traceDualInjectiveOnSectionReading{fact: Read(th.entry, instance)}
+}
+
+func (th traceDualInjectiveOnSectionReading) At(T ext.Typed[ext.Set[ext.Set[Complex]]]) Fact {
+	return th.fact.At(T)
+}
+
+type traceDualOfMultipleThm struct{ entry *registry.ProofEntry }
+
+func (th traceDualOfMultipleThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th traceDualOfMultipleThm) DepName() string { return th.entry.Name }
+
+func (th traceDualOfMultipleThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th traceDualOfMultipleThm) At(K ext.Typed[FieldOps[Complex]], I ext.Typed[ext.Set[Complex]], a ext.Typed[Complex]) Fact {
+	return At(th.entry, K, I, a)
+}
+
+type traceDualOfMultipleReading struct{ fact Fact }
+
+func (th traceDualOfMultipleReading) AsFact() Fact { return th.fact }
+
+func (th traceDualOfMultipleThm) Read(instance any) traceDualOfMultipleReading {
+	return traceDualOfMultipleReading{fact: Read(th.entry, instance)}
+}
+
+func (th traceDualOfMultipleReading) At(I ext.Typed[ext.Set[Complex]], a *proof.Member[Complex, on.Any]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(I, a), a)
+}
+
+type translatePreimagesBorelThm struct{ entry *registry.ProofEntry }
+
+func (th translatePreimagesBorelThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th translatePreimagesBorelThm) DepName() string { return th.entry.Name }
+
+func (th translatePreimagesBorelThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th translatePreimagesBorelThm) At[DimN DimPhantom](d *proof.Inhabited[Real, DimN], E ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) proof.PremiseGroup {
+	return GroupPremises(d, At(th.entry, proof.SameDimension(d.Dim()), d, E))
+}
+
+type translatedFundamentalDomainIntegralThm struct{ entry *registry.ProofEntry }
+
+func (th translatedFundamentalDomainIntegralThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th translatedFundamentalDomainIntegralThm) DepName() string { return th.entry.Name }
+
+func (th translatedFundamentalDomainIntegralThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th translatedFundamentalDomainIntegralThm) At(n ext.Typed[Nat], D, B, C ext.Typed[ext.Set[ext.Fun[Nat, Real]]], f ext.Typed[ext.Fun[ext.Fun[Nat, Real], Complex]]) Fact {
+	return At(th.entry, n, D, B, C, f)
+}
+
+type translatedFundamentalDomainIntegralReading struct{ fact Fact }
+
+func (th translatedFundamentalDomainIntegralReading) AsFact() Fact { return th.fact }
+
+func (th translatedFundamentalDomainIntegralThm) Read(instance any) translatedFundamentalDomainIntegralReading {
+	return translatedFundamentalDomainIntegralReading{fact: Read(th.entry, instance)}
+}
+
+func (th translatedFundamentalDomainIntegralReading) At(n ext.Typed[Nat], B, C ext.Typed[ext.Set[ext.Fun[Nat, Real]]], f ext.Typed[ext.Fun[ext.Fun[Nat, Real], Complex]]) Fact {
+	return th.fact.At(n, B, C, f)
+}
+
+type unitLogShiftNegativeThm struct{ entry *registry.ProofEntry }
+
+func (th unitLogShiftNegativeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th unitLogShiftNegativeThm) DepName() string { return th.entry.Name }
+
+func (th unitLogShiftNegativeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th unitLogShiftNegativeThm) At[DimN DimPhantom](K ext.Typed[FieldOps[Complex]], u ext.Typed[ext.Fun2[Nat, Complex, Complex]], d *dimtypes.Vec[Real, DimN]) Fact {
+	return At(th.entry, K, proof.SameDimension(d.Dim()), u, d)
+}
+
+type unitLogShiftNegativeReading struct{ fact Fact }
+
+func (th unitLogShiftNegativeReading) AsFact() Fact { return th.fact }
+
+func (th unitLogShiftNegativeThm) Read(instance any) unitLogShiftNegativeReading {
+	return unitLogShiftNegativeReading{fact: Read(th.entry, instance)}
+}
+
+func (th unitLogShiftNegativeReading) At[DimN DimPhantom](u ext.Typed[ext.Fun2[Nat, Complex, Complex]], d *dimtypes.Vec[Real, DimN]) Fact {
+	return th.fact.At(proof.SameDimension(d.Dim()), u, d)
+}
+
+type unitLogShiftQuotientThm struct{ entry *registry.ProofEntry }
+
+func (th unitLogShiftQuotientThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th unitLogShiftQuotientThm) DepName() string { return th.entry.Name }
+
+func (th unitLogShiftQuotientThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th unitLogShiftQuotientThm) At(K ext.Typed[FieldOps[Complex]], n ext.Typed[Nat], u ext.Typed[ext.Fun2[Nat, Complex, Complex]], a, b ext.Typed[Complex]) Fact {
+	return At(th.entry, K, n, u, a, b)
+}
+
+type unitLogShiftQuotientReading struct{ fact Fact }
+
+func (th unitLogShiftQuotientReading) AsFact() Fact { return th.fact }
+
+func (th unitLogShiftQuotientThm) Read(instance any) unitLogShiftQuotientReading {
+	return unitLogShiftQuotientReading{fact: Read(th.entry, instance)}
+}
+
+func (th unitLogShiftQuotientReading) At(n ext.Typed[Nat], u ext.Typed[ext.Fun2[Nat, Complex, Complex]], a, b ext.Typed[Complex]) Fact {
+	return th.fact.At(n, u, a, b)
+}
+
+type unitLogShiftsCountableThm struct{ entry *registry.ProofEntry }
+
+func (th unitLogShiftsCountableThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th unitLogShiftsCountableThm) DepName() string { return th.entry.Name }
+
+func (th unitLogShiftsCountableThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th unitLogShiftsCountableThm) At(K ext.Typed[FieldOps[Complex]], n ext.Typed[Nat], u ext.Typed[ext.Fun2[Nat, Complex, Complex]]) Fact {
+	return At(th.entry, K, n, u)
+}
+
+type unitLogShiftsCountableReading struct{ fact Fact }
+
+func (th unitLogShiftsCountableReading) AsFact() Fact { return th.fact }
+
+func (th unitLogShiftsCountableThm) Read(instance any) unitLogShiftsCountableReading {
+	return unitLogShiftsCountableReading{fact: Read(th.entry, instance)}
+}
+
+func (th unitLogShiftsCountableReading) At(n ext.Typed[Nat], u ext.Typed[ext.Fun2[Nat, Complex, Complex]]) Fact {
+	return th.fact.At(n, u)
+}
+
+type unitStripOrbitRepresentativeThm struct{ entry *registry.ProofEntry }
+
+func (th unitStripOrbitRepresentativeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th unitStripOrbitRepresentativeThm) DepName() string { return th.entry.Name }
+
+func (th unitStripOrbitRepresentativeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th unitStripOrbitRepresentativeThm) At[DimN DimPhantom](K ext.Typed[FieldOps[Complex]], u ext.Typed[ext.Fun2[Nat, Complex, Complex]], B ext.Typed[ext.Set[ext.Fun[Nat, Real]]], x *dimtypes.Vec[Real, DimN]) Fact {
+	return At(th.entry, K, proof.SameDimension(x.Dim()), u, B, x)
+}
+
+type unitStripOrbitRepresentativeReading struct{ fact Fact }
+
+func (th unitStripOrbitRepresentativeReading) AsFact() Fact { return th.fact }
+
+func (th unitStripOrbitRepresentativeThm) Read(instance any) unitStripOrbitRepresentativeReading {
+	return unitStripOrbitRepresentativeReading{fact: Read(th.entry, instance)}
+}
+
+func (th unitStripOrbitRepresentativeReading) At[DimN DimPhantom](u ext.Typed[ext.Fun2[Nat, Complex, Complex]], B ext.Typed[ext.Set[ext.Fun[Nat, Real]]], x *dimtypes.Vec[Real, DimN]) Fact {
+	return th.fact.At(proof.SameDimension(x.Dim()), u, B, x)
+}
+
+type unitStripReflectionThm struct{ entry *registry.ProofEntry }
+
+func (th unitStripReflectionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th unitStripReflectionThm) DepName() string { return th.entry.Name }
+
+func (th unitStripReflectionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th unitStripReflectionThm) At(K ext.Typed[FieldOps[Complex]], n ext.Typed[Nat], u ext.Typed[ext.Fun2[Nat, Complex, Complex]], B ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
+	return At(th.entry, K, n, u, B)
+}
+
+type unitStripReflectionReading struct{ fact Fact }
+
+func (th unitStripReflectionReading) AsFact() Fact { return th.fact }
+
+func (th unitStripReflectionThm) Read(instance any) unitStripReflectionReading {
+	return unitStripReflectionReading{fact: Read(th.entry, instance)}
+}
+
+func (th unitStripReflectionReading) At(n ext.Typed[Nat], u ext.Typed[ext.Fun2[Nat, Complex, Complex]], B ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
+	return th.fact.At(n, u, B)
+}
+
+type unitStripTransverseSectionThm struct{ entry *registry.ProofEntry }
+
+func (th unitStripTransverseSectionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th unitStripTransverseSectionThm) DepName() string { return th.entry.Name }
+
+func (th unitStripTransverseSectionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th unitStripTransverseSectionThm) At(K ext.Typed[FieldOps[Complex]], k ext.Typed[Nat], u ext.Typed[ext.Fun2[Nat, Complex, Complex]], B ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
+	return At(th.entry, K, k, u, B)
+}
+
+type unitStripTransverseSectionReading struct{ fact Fact }
+
+func (th unitStripTransverseSectionReading) AsFact() Fact { return th.fact }
+
+func (th unitStripTransverseSectionThm) Read(instance any) unitStripTransverseSectionReading {
+	return unitStripTransverseSectionReading{fact: Read(th.entry, instance)}
+}
+
+func (th unitStripTransverseSectionReading) At(k ext.Typed[Nat], u ext.Typed[ext.Fun2[Nat, Complex, Complex]], B ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
+	return th.fact.At(k, u, B)
+}
+
+type weightedSumUpperBoundThm struct{ entry *registry.ProofEntry }
+
+func (th weightedSumUpperBoundThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th weightedSumUpperBoundThm) DepName() string { return th.entry.Name }
+
+func (th weightedSumUpperBoundThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th weightedSumUpperBoundThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th weightedSumUpperBoundThm) At[Type0 TypePhantom](P ext.Typed[ext.Set[Type0]], m, x ext.Typed[ext.Fun[Type0, Real]], R ext.Typed[Real], v ext.Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(P, m, x, R, v)
+}
+
+type weightedSumUpperBoundReading struct{ fact Fact }
+
+func (th weightedSumUpperBoundReading) AsFact() Fact { return th.fact }
+
+func (th weightedSumUpperBoundThm) Read(instance any) weightedSumUpperBoundReading {
+	return weightedSumUpperBoundReading{fact: Read(th.entry, instance)}
+}
+
+func (th weightedSumUpperBoundReading) At[Type0 TypePhantom](m, x ext.Typed[ext.Fun[Type0, Real]], R ext.Typed[Real], v ext.Typed[Type0]) Fact {
+	return th.fact.At(m, x, R, v)
+}
+
+type zeroModeLineIntegralThm struct{ entry *registry.ProofEntry }
+
+func (th zeroModeLineIntegralThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th zeroModeLineIntegralThm) DepName() string { return th.entry.Name }
+
+func (th zeroModeLineIntegralThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th zeroModeLineIntegralThm) At(z, w ext.Typed[Complex]) Fact {
+	return At(th.entry, z, w)
 }
 
 type zetaFunctionalEquationThm struct{ entry *registry.ProofEntry }
@@ -242,7 +1658,7 @@ func (th zetaFunctionalEquationThm) DepName() string { return th.entry.Name }
 
 func (th zetaFunctionalEquationThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th zetaFunctionalEquationThm) At(K Typed[FieldOps[Complex]]) Fact {
+func (th zetaFunctionalEquationThm) At(K ext.Typed[FieldOps[Complex]]) Fact {
 	return At(th.entry, K)
 }
 
@@ -262,7 +1678,7 @@ func (th zetaUnfoldThm) DepName() string { return th.entry.Name }
 
 func (th zetaUnfoldThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th zetaUnfoldThm) At(K Typed[FieldOps[Complex]], s Typed[Complex]) Fact {
+func (th zetaUnfoldThm) At(K ext.Typed[FieldOps[Complex]], s ext.Typed[Complex]) Fact {
 	return At(th.entry, K, s)
 }
 
@@ -274,6 +1690,6 @@ func (th zetaUnfoldThm) Read(instance any) zetaUnfoldReading {
 	return zetaUnfoldReading{fact: Read(th.entry, instance)}
 }
 
-func (th zetaUnfoldReading) At(s Typed[Complex]) Fact {
+func (th zetaUnfoldReading) At(s ext.Typed[Complex]) Fact {
 	return th.fact.At(s)
 }

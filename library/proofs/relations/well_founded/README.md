@@ -86,6 +86,19 @@ and both get it by counting.
   guard puts inside the finite `s`, so the sets below `t` are among
   `s`'s subsets, and those form a finite collection.
 
+- **HeavierFirstWellFounded** — the criterion spent once more, at an
+  order a greedy procedure processes items in: on a finite set of
+  indices, heavier first, ties broken by increasing index. It is
+  irreflexive and transitive by the arithmetic of the comparisons, and
+  what stands below an index lies in the finite set.
+
+- **ParentInduction** — induction along parent pointers: on a set
+  where every vertex but the roots has its parent in the set one level
+  up in a depth, a property that holds at the roots and passes from a
+  parent to its child holds everywhere. By induction on a bound for the
+  depth; the rooted trees of `simple_graph` and the radius-one labels of
+  `certified_separator` induct this way.
+
 ## Recursion along a well-founded relation
 
 The reason the chapter exists. A recursive description whose value at

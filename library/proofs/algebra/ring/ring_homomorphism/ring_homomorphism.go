@@ -1,6 +1,7 @@
 // ring_homomorphism.go — the chapter: a map between two rings on sets
 // that keeps the addition, the multiplication and the one, and with them
-// the numerals; its kernel;
+// the numerals; its kernel; the ideals it pulls back, and the products and
+// powers of ideals along the inclusion of a subring;
 // the image of a commutative ring along a map that keeps its operations;
 // and the isomorphisms.
 //
@@ -1322,6 +1323,154 @@ var IdealSpanImage = idealSpanImageThm{family.Add(registry.ProofEntry{
 			"each ideal lies in the other: a member y of the ideal f(E) "+
 				"spans is f of its inverse, which lies in the ideal E spans",
 			BySets(pulled, pushed, onto, At(functions.InverseOnRight, carrierR, f)))
+	}),
+})}
+
+// IdealProductInclusion — for a subring R of a ring T, sharing its multiplication,
+// ideals I ⊆ U and J ⊆ V of R and of T give I·J ⊆ U·V: the products generating I·J
+// lie in U·V, whose elements in R form an ideal of R.
+var IdealProductInclusion = idealProductInclusionThm{family.Add(registry.ProofEntry{
+	Name: "IdealProductInclusion",
+	Key:  "prop_25bce9e3c0c9c595",
+	Build: family.Theorem(Statement{
+		Binders: "∀R T:ring_ops(A). ∀I J U V:set(A).",
+		Hypotheses: []string{
+			"comm_ring_on(R)",
+			"comm_ring_on(T)",
+			"ring_homomorphism(R, T, λz:A. z)",
+			"R.mul = T.mul",
+			"ring_ideal(R, I)",
+			"ring_ideal(R, J)",
+			"ring_ideal(T, U)",
+			"ring_ideal(T, V)",
+			"I ⊆ U",
+			"J ⊆ V",
+		},
+		Conclusion: "ideal_mul(R, I, J) ⊆ ideal_mul(T, U, V)",
+		Abbrev: Abbrev{
+			{Name: "trace", Text: "preimage_on(R.carrier, λx:A. x, ideal_mul(T, U, V))"},
+		},
+	}, func(
+		a *Argument,
+		R, T *Expr[RingOps[A]],
+		I, J, U, V *Expr[Set[A]],
+		ringR, ringT, inclusion, sameMul, idealI, idealJ, idealU, idealV, iInU, jInV Fact,
+	) {
+		product := a.TermAs[Set[A]]("ideal_mul(T, U, V)")
+		productIdeal := a.Have(
+			"U·V is an ideal of T",
+			"ring_ideal(T, ideal_mul(T, U, V))",
+			By(
+				ringT,
+				idealU,
+				idealV,
+				ring_ideal.IdealSubset.At(T, U),
+				ring_ideal.IdealSubset.At(T, V),
+				ring_ideal.IdealMulIdeal.At(T, U, V)))
+		trace := a.Have(
+			"so its elements in R form an ideal of R",
+			"ring_ideal(R, «trace»)",
+			By(inclusion, productIdeal, PreimageIdeal.At(R, T, a.TermAs[Fun[A, A]]("λx:A. x"), product)))
+		inR := a.Have(
+			"I and J lie in R",
+			"I ⊆ R.carrier ∧ J ⊆ R.carrier",
+			By(idealI, idealJ, ring_ideal.IdealSubset.At(R, I), ring_ideal.IdealSubset.At(R, J)))
+		products := a.Have(
+			"a product x · y of x ∈ I and y ∈ J is an element of R in U·V",
+			"∀x y:A. x ∈ I ∧ y ∈ J ⇒ R.mul(x, y) ∈ «trace»",
+			Derive(func(b *Argument) {
+				x := b.FixAs[A]("x")
+				y := b.FixAs[A]("y")
+				xy := b.Assume()
+				b.Show(
+					"as x ∈ U and y ∈ V",
+					BySets(
+						ringR,
+						ringT,
+						inclusion,
+						sameMul,
+						iInU,
+						jInV,
+						inR,
+						xy,
+						ring_ideal.IdealMulHolds.At(T, U, V, x, y),
+						comm_ring.MulIn.At(R, x, y)))
+			}))
+		generators := a.TermAs[Set[A]]("{R.mul(x, y):A | x:A, y:A | x ∈ I ∧ y ∈ J}")
+		generated := a.Have(
+			"so the products generating I·J lie in that ideal",
+			"{R.mul(x, y):A | x:A, y:A | x ∈ I ∧ y ∈ J} ⊆ «trace»",
+			BySets(products))
+		inTrace := a.Have(
+			"so does the ideal I·J they generate",
+			"ideal_mul(R, I, J) ⊆ «trace»",
+			By(
+				trace,
+				generated,
+				ring_ideal.IdealMulDef.At(R, I, J),
+				ring_ideal.SpanLeast.At(R, generators, a.TermAs[Set[A]]("«trace»"))))
+		a.Show(
+			"so I·J ⊆ U·V",
+			BySets(inTrace))
+	}),
+})}
+
+// IdealPowerInclusion — for a subring R of a ring T, sharing its multiplication, an
+// ideal P of R inside an ideal Q of T has each power Pⁿ inside Qⁿ: by induction on
+// n, Pⁿ⁺¹ = P·Pⁿ ⊆ Q·Qⁿ = Qⁿ⁺¹.
+var IdealPowerInclusion = idealPowerInclusionThm{family.Add(registry.ProofEntry{
+	Name: "IdealPowerInclusion",
+	Key:  "prop_88eec89762861447",
+	Build: family.Theorem(Statement{
+		Binders: "∀R T:ring_ops(A). ∀P Q:set(A). ∀n:num.",
+		Hypotheses: []string{
+			"comm_ring_on(R)",
+			"comm_ring_on(T)",
+			"ring_homomorphism(R, T, λz:A. z)",
+			"R.mul = T.mul",
+			"ring_ideal(R, P)",
+			"ring_ideal(T, Q)",
+			"P ⊆ Q",
+		},
+		Conclusion: "ideal_pow(R, P, n) ⊆ ideal_pow(T, Q, n)",
+	}, func(
+		a *Argument,
+		R, T *Expr[RingOps[A]],
+		P, Q *Expr[Set[A]],
+		n *Expr[Nat],
+		ringR, ringT, inclusion, sameMul, idealP, idealQ, pInQ Fact,
+	) {
+		carriers := a.Have(
+			"R lies in T, the inclusion being a homomorphism",
+			"R.carrier ⊆ T.carrier",
+			BySets(inclusion, RingHomomorphism.At(R, T, a.TermAs[Fun[A, A]]("λx:A. x"))))
+		a.Induct(n)
+		a.Base(
+			"the zeroth powers are the carriers R ⊆ T",
+			By(Normalized, carriers, ring_ideal.IdealPowZero.At(R, P), ring_ideal.IdealPowZero.At(T, Q)))
+		a.Step(
+			"Pⁿ⁺¹ = P·Pⁿ ⊆ Q·Qⁿ = Qⁿ⁺¹",
+			func(b *Argument, below Fact) {
+				powerP := b.TermAs[Set[A]]("ideal_pow(R, P, n)")
+				powerQ := b.TermAs[Set[A]]("ideal_pow(T, Q, n)")
+				b.Show(
+					"the products of the inclusions P ⊆ Q and Pⁿ ⊆ Qⁿ",
+					By(
+						Normalized,
+						below,
+						ringR,
+						ringT,
+						inclusion,
+						sameMul,
+						idealP,
+						idealQ,
+						pInQ,
+						ring_ideal.IdealPowIdeal.At(R, P, n),
+						ring_ideal.IdealPowIdeal.At(T, Q, n),
+						IdealProductInclusion.At(R, T, P, powerP, Q, powerQ),
+						ring_ideal.IdealPowSuc.At(R, P, n),
+						ring_ideal.IdealPowSuc.At(T, Q, n)))
+			})
 	}),
 })}
 

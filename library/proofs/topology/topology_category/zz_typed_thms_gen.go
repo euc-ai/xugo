@@ -8,6 +8,7 @@ package topology_category
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
@@ -93,7 +94,7 @@ func (th topologyIsomorphicIffThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th topologyIsomorphicIffThm) At[Type0 TypePhantom](T, S Typed[Set[Set[Type0]]]) Fact {
+func (th topologyIsomorphicIffThm) At[Type0 TypePhantom](T, S ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T, S)
 }
 
@@ -109,6 +110,6 @@ func (th topologyIsomorphismIffThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th topologyIsomorphismIffThm) At[Type0 TypePhantom](T, S Typed[Set[Set[Type0]]], f Typed[Fun[Type0, Type0]]) Fact {
+func (th topologyIsomorphismIffThm) At[Type0 TypePhantom](T, S ext.Typed[ext.Set[ext.Set[Type0]]], f ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.Inst[Type0]().At(T, S, f)
 }

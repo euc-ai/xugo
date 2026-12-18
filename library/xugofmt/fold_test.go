@@ -193,6 +193,41 @@ func TestFoldTextLayout(t *testing.T) {
 		text:  "«a b» ∧ «c d»",
 		first: 6, rest: 6,
 		want: []string{"«a b» ∧ ", "«c d»"},
+	}, {
+		name:  "a set-builder breaks at its bar and not at the bars of an absolute value inside it",
+		text:  "{i:num | p(i) ∧ |f(i)| < e ∧ q(i)}",
+		first: 20, rest: 20,
+		want: []string{"{i:num | ", "    p(i) ∧ ", "    |f(i)| < e ∧ ", "    q(i)}"},
+	}, {
+		name:  "a set-builder of three parts breaks at its two bars, an absolute value in any part",
+		text:  "{|f(x)| | x:A | p(x) ∧ |x| < e}",
+		first: 16, rest: 16,
+		want: []string{"{|f(x)| | ", "    x:A | ", "    p(x) ∧ |x| < e}"},
+	}, {
+		name:  "an absolute value is a group: it breaks inside its bars, later lines four spaces in",
+		text:  "|alpha + beta + gamma| ≤ c",
+		first: 16, rest: 16,
+		want: []string{"|alpha + ", "    beta + ", "    gamma| ≤ ", "c"},
+	}, {
+		name:  "an operator inside an absolute value is not one of the chain around it",
+		text:  "a * |alpha + beta| ≤ c",
+		first: 14, rest: 14,
+		want: []string{"a * ", "|alpha + ", "    beta| ≤ ", "c"},
+	}, {
+		name:  "a minus after an absolute value is the binary one, an operator of its chain",
+		text:  "c ≤ |alpha| - |beta|",
+		first: 12, rest: 12,
+		want: []string{"c ≤ ", "|alpha| - ", "|beta|"},
+	}, {
+		name:  "the bars of an absolute value take no blank inside them, a set-builder's bar keeps its own",
+		text:  "norm(| x |, { |y| | y:A | | y | < e })",
+		first: 40, rest: 40,
+		want: []string{"norm(|x|, {|y| | y:A | |y| < e})"},
+	}, {
+		name:  "a notation's subscript stays on the line its closer ends",
+		text:  "⟪alpha_one, beta_two⟫_n ≤ |alpha_one + beta_two|_p",
+		first: 16, rest: 16,
+		want: []string{"⟪alpha_one, ", "    beta_two⟫_n ≤ ", "|alpha_one + ", "    beta_two|_p"},
 	}}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {

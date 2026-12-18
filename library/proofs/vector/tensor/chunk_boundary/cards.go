@@ -5,8 +5,8 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field_places"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/balanced_monoid"
 	"github.com/euc-ai/xugo/library/proofs/topology/real_valued"
+	"github.com/euc-ai/xugo/library/proofs/topology/spectral_separation"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/finite_spectral_geometry"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/spectral_separation"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_blocked_spectrum"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_cube"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_mean_width"
@@ -16,7 +16,7 @@ import (
 
 var DyadicTile = dyadicTileThm{family.Add(registry.ProofEntry{
 	Name: "DyadicTile",
-	Key:  "prop_8ee4e0ba544915ba",
+	Key:  "prop_b0be94c14c248ce1",
 	Reading: "One split over E works at all infinite places. With r = ⌊m/3⌋ the tile " +
 		"2ʳT₀^⊗m is divisible by 2ʳ. For fixed rational α > 0 and large m, cheap frequency t " +
 		"≤ α gives mean log norm at most −100 and t ≥ α gives mean price at most H(T)−100W★.",
@@ -32,7 +32,7 @@ var DyadicTile = dyadicTileThm{family.Add(registry.ProofEntry{
 			"∀H:(site_tensor(complex, num → real) → real).",
 		Hypotheses: []string{
 			"nf_host(K)",
-			"S ⊆ {x:num → real | vec⟨2⟩(real_of_num(0), x)}",
+			"S ⊆ vec_plane",
 			"S ≠ ∅",
 			"site_tensor_on(field_ring(K), S, T)",
 			"site_nonzero(field_ring(K), T)",
@@ -68,11 +68,10 @@ var DyadicTile = dyadicTileThm{family.Add(registry.ProofEntry{
 			"                            -real_of_num(100)) ∧ " +
 			"                    (a ≤ t ⇒ (&1 - t) * H(X) + t * H(Z) ≤ &m * H(T) - &100 * W)))",
 	},
-		"A45 · §4 · Schanuel/TensorHeight/Amplification. Preserve the real placement. "+
-			"Scaling keeps price and leaves error norm at most exp(−(1−log(2)/3)m). "+
-			"Choose α from the exponential bound on the other component. Then let the "+
-			"linear saving dominate the fixed tree cost. Count only nonzero factors that "+
-			"occur. The tile is integral while the two parts may have field coefficients."),
+		"Preserve the real placement. Scaling keeps price and leaves error norm at most "+
+			"exp(−(1−log(2)/3)m). Choose α from the exponential bound on the other component. "+
+			"Then let the linear saving dominate the fixed tree cost. Count only nonzero factors "+
+			"that occur. The tile is integral while the two parts may have field coefficients."),
 })}
 
 var ChunkPriceBudget = chunkPriceBudgetThm{family.Add(registry.ProofEntry{
@@ -109,15 +108,14 @@ var ChunkPriceBudget = chunkPriceBudgetThm{family.Add(registry.ProofEntry{
 		},
 		Conclusion: "p ≤ J * l * (m * (β + C - &10))",
 	},
-		"A87 · §4 · Schanuel/TensorHeight/Boundary. Pay for binomial types by the "+
-			"binary diagonal on the original support. Use the same cell error for each "+
-			"tile. Sum the frequencies over all chunks before applying the weight "+
-			"condition. For an arbitrary exterior price use the collapsing extension of A85."),
+		"Pay for binomial types by the binary diagonal on the original support. Use the same cell "+
+			"error for each tile. Sum the frequencies over all chunks before applying the weight "+
+			"condition. For an arbitrary exterior price use the collapsing extension of CubeScaffold."),
 })}
 
 var BoundaryComparison = boundaryComparisonThm{family.Add(registry.ProofEntry{
 	Name: "BoundaryComparison",
-	Key:  "prop_35f176e68ad8f19e",
+	Key:  "prop_d48e026c25dff6ff",
 	Reading: "With the coarse scale fixed there are common integral boundary tensors " +
 		"C,D,Y and m₀ ≥ 1 with H(Y) < H(D) and Dᴶ ≼ G_N^m₀ Cᴶ for every allowed refinement. " +
 		"Matching powers of Y strictly dominate nonzero closures of nonnegative total weight.",
@@ -147,7 +145,7 @@ var BoundaryComparison = boundaryComparisonThm{family.Add(registry.ProofEntry{
 			"∀M:real.",
 		Hypotheses: []string{
 			"nf_host(K)",
-			"S ⊆ {x:num → real | vec⟨2⟩(real_of_num(0), x)}",
+			"S ⊆ vec_plane",
 			"S ≠ ∅",
 			"site_tensor_on(field_ring(K), S, T)",
 			"site_nonzero(field_ring(K), T)",
@@ -176,10 +174,10 @@ var BoundaryComparison = boundaryComparisonThm{family.Add(registry.ProofEntry{
 			"                modular_power(cube_grid_product(S, T, N, J, U, F, f), m), " +
 			"                modular_power(Z, J))))",
 	},
-		"A23 · §4 · Schanuel/TensorHeight/Boundary. Approximate the two price "+
-			"differences on the normalized boundary spectrum by continuous cutoffs. Use A22 "+
-			"and modular comparison to supply D. Use A83 and A87 for the ordinary price "+
-			"bound supplying Y. Treat exterior prices and collapsed boundaries separately."),
+		"Approximate the two price differences on the normalized boundary spectrum by "+
+			"continuous cutoffs. Use ModularCubeLower and modular comparison to supply D. "+
+			"Use OrdinaryCubeUpper and ChunkPriceBudget for the ordinary price bound "+
+			"supplying Y. Treat exterior prices and collapsed boundaries separately."),
 })}
 
 var FiniteChunkMaps = finiteChunkMapsThm{family.Add(registry.ProofEntry{
@@ -250,10 +248,10 @@ var FiniteChunkMaps = finiteChunkMapsThm{family.Add(registry.ProofEntry{
 			"                    image(p, {j:num | j < n}), " +
 			"                    λj:num. X(f(j)).coeff(λi:(num → real). chunk_label(n, p, j, x(i))))))",
 	},
-		"A46 · §4 · Schanuel/TensorHeight/FiniteGeneration. Apply finite generation to the integer "+
-			"weight inequality. Compare the nonzero generator products strictly at every ordinary "+
-			"spectral point and fix a common batch size. Use exact restrictions on batches and a finite "+
-			"list of entry expansions for remainders. Regroup by permutations without splitting chunks. "+
-			"Clear all component and matrix denominators into the external field scalar and bound its "+
+		"Apply finite generation to the integer weight inequality. Compare the nonzero "+
+			"generator products strictly at every ordinary spectral point and fix a common "+
+			"batch size. Use exact restrictions on batches and a finite list of entry "+
+			"expansions for remainders. Regroup by permutations without splitting chunks. Clear "+
+			"all component and matrix denominators into the external field scalar and bound its "+
 			"conjugates exponentially. The table is chosen before the order and the embedding."),
 })}

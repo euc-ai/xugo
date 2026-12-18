@@ -44,10 +44,9 @@ var MomentumClosure = momentumClosureThm{family.Add(registry.ProofEntry{
 			"        ‖v‖_2 = &1 ∧ " +
 			"        (∀y:(num → real). &0 < dot⟨2⟩(real_add, real_mul, v, y) ⇒ P(y) = &1))",
 	},
-		"P04 · §20.5.1 · Activation/Transfer/Momentum. Close the addition graph in "+
-			"the triple product. Pass bounds to limits along nets, avoiding cancellation "+
-			"of opposite infinities. Separate distinct candidate directions by a linear "+
-			"form of opposite strict signs. A polytope with positive support in the "+
+		"Close the addition graph in the triple product. Pass bounds to limits along nets, "+
+			"avoiding cancellation of opposite infinities. Separate distinct candidate directions "+
+			"by a linear form of opposite strict signs. A polytope with positive support in the "+
 			"limiting direction has infinite support there by the finite vertex formula."),
 })}
 
@@ -91,8 +90,8 @@ var CompactProfiles = compactProfilesThm{family.Add(registry.ProofEntry{
 			"            momentum_bound(f(x))) ⇒ " +
 			"        ∀P:((num → real) → real). momentum(P) ⇒ g(P) = h(P))",
 	},
-		"G27 · §10 · Activation/Transfer/Momentum. Extend each linear coordinate with its finite "+
-			"intercept, then apply finite maxima and minima. Density transfers weak inequalities and "+
-			"continuity opens strict superlevel sets. Normalize a convolution on the plane before extending "+
-			"it. Use the addition relation and approximating nets at infinity to avoid indeterminate sums."),
+		"Extend each linear coordinate with its finite intercept, then apply finite maxima "+
+			"and minima. Density transfers weak inequalities and continuity opens strict "+
+			"superlevel sets. Normalize a convolution on the plane before extending it. Use the "+
+			"addition relation and approximating nets at infinity to avoid indeterminate sums."),
 })}

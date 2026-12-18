@@ -939,10 +939,9 @@ var LessEqExists = lessEqExistsThm{family.Add(registry.ProofEntry{
 			// mk_nadd(d) realizes the gap: y ≈ x + mk_nadd(d).
 			realizes := ctx.Lemma("∀B:num. ∀x y:nadd. ∀d:(num → num). ∃n:num. "+
 				"    dest_nadd(x, n) + d(n) ≠ dest_nadd(y, n) + B ∨ nadd_eq(y, x + mk_nadd(d))",
-				func(a *Argument) {
+				func(a *Argument, B, x, y, d Term) {
 					a.Do(
-						StripQuant(),
-						ByCaseStep(v.NaddEq.Apply(y_0, v.NaddAdd.Apply(x_0, v.MkNadd.Apply(d_0))),
+						ByCaseStep(v.NaddEq.Apply(y, v.NaddAdd.Apply(x, v.MkNadd.Apply(d))),
 							Case(
 								"the equivalence already holds — any point witnesses the disjunction",
 								TrivialNormalized(),
@@ -971,8 +970,7 @@ var LessEqExists = lessEqExistsThm{family.Add(registry.ProofEntry{
 			// is Skolemized into a single slack function, and weaken realizes it.
 			assemble := ctx.Lemma("∀B:num. ∀x y:nadd. ∃d:nadd. ∃n:num. "+
 				"    ¬(dest_nadd(x, n) ≤ dest_nadd(y, n) + B) ∨ nadd_eq(y, x + d)",
-				func(a *Argument) {
-					a.Do(StripQuant())
+				func(a *Argument, B, x, y Term) {
 					perPoint := a.Have(
 						"per-point choice: wherever the bound holds, y₀(n) + B₀ exceeds x₀(n) by some difference",
 						"∀n:num. ∃dd:num. "+

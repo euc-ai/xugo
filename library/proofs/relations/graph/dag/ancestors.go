@@ -43,7 +43,7 @@ var AncestorsClosed = ancestorsClosedThm{family.Add(registry.ProofEntry{
 					edgeWalk := b.Have(
 						"the edge is a walk from u to v",
 						"reflexive_transitive_closure(E, u, v)",
-						By(parts[0], closure.TransitiveClosureRules.At(E), closure.ReflexiveTransitiveClosureDef))
+						By(parts[0], closure.ReflexiveTransitiveClosureStep.At(E, u, v)))
 					endpoint := b.Conjuncts(
 						witness,
 						"x belongs to X",

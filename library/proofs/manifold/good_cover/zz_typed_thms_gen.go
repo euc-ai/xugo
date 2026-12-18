@@ -8,6 +8,8 @@ package good_cover
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
+	"github.com/euc-ai/xugo/ext/dimtypes"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/manifold/smooth_manifold"
@@ -37,7 +39,7 @@ func (th chartImageConnectedThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chartImageConnectedThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], e Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], V Typed[Set[Type0]]) Fact {
+func (th chartImageConnectedThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], e ext.Typed[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]], V ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, e, V)
 }
 
@@ -49,7 +51,7 @@ func (th chartImageConnectedThm) Read(instance any) chartImageConnectedReading {
 	return chartImageConnectedReading{fact: Read(th.entry, instance)}
 }
 
-func (th chartImageConnectedReading) At[Type0 TypePhantom](e Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], V *Member[Set[Type0], on.Any]) proof.PremiseGroup {
+func (th chartImageConnectedReading) At[Type0 TypePhantom](e ext.Typed[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]], V *proof.Member[ext.Set[Type0], on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(e, V), V)
 }
 
@@ -69,7 +71,7 @@ func (th chartPartitionDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chartPartitionDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], ρ Typed[Fun2[Nat, Type0, Real]], c Typed[Fun[Nat, Prod[Set[Type0], Fun2[Type0, Nat, Real]]]]) Fact {
+func (th chartPartitionDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], ρ ext.Typed[ext.Fun2[Nat, Type0, Real]], c ext.Typed[ext.Fun[Nat, ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]]]) Fact {
 	return th.Inst[Type0]().At(M, ρ, c)
 }
 
@@ -85,7 +87,7 @@ func (th chartPartitionExistsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chartPartitionExistsThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]]) Fact {
+func (th chartPartitionExistsThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(M)
 }
 
@@ -109,7 +111,7 @@ func (th chartPartitionPositiveWeightThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chartPartitionPositiveWeightThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], ρ Typed[Fun2[Nat, Type0, Real]], c Typed[Fun[Nat, Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], p Typed[Type0]) Fact {
+func (th chartPartitionPositiveWeightThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], ρ ext.Typed[ext.Fun2[Nat, Type0, Real]], c ext.Typed[ext.Fun[Nat, ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]]], p ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, ρ, c, p)
 }
 
@@ -121,7 +123,7 @@ func (th chartPartitionPositiveWeightThm) Read(instance any) chartPartitionPosit
 	return chartPartitionPositiveWeightReading{fact: Read(th.entry, instance)}
 }
 
-func (th chartPartitionPositiveWeightReading) At[Type0 TypePhantom](p Typed[Type0]) Fact {
+func (th chartPartitionPositiveWeightReading) At[Type0 TypePhantom](p ext.Typed[Type0]) Fact {
 	return th.fact.At(p)
 }
 
@@ -141,7 +143,7 @@ func (th chordBallDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chordBallDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], ρ Typed[Fun2[Nat, Type0, Real]], c Typed[Fun[Nat, Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], x Typed[Type0], r Typed[Real]) Fact {
+func (th chordBallDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], ρ ext.Typed[ext.Fun2[Nat, Type0, Real]], c ext.Typed[ext.Fun[Nat, ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]]], x ext.Typed[Type0], r ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(M, ρ, c, x, r)
 }
 
@@ -157,7 +159,7 @@ func (th chordBallOpenThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chordBallOpenThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], ρ Typed[Fun2[Nat, Type0, Real]], c Typed[Fun[Nat, Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], x Typed[Type0], r Typed[Real]) Fact {
+func (th chordBallOpenThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], ρ ext.Typed[ext.Fun2[Nat, Type0, Real]], c ext.Typed[ext.Fun[Nat, ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]]], x ext.Typed[Type0], r ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(M, ρ, c, x, r)
 }
 
@@ -169,7 +171,7 @@ func (th chordBallOpenThm) Read(instance any) chordBallOpenReading {
 	return chordBallOpenReading{fact: Read(th.entry, instance)}
 }
 
-func (th chordBallOpenReading) At[Type0 TypePhantom](x Typed[Type0], r Typed[Real]) Fact {
+func (th chordBallOpenReading) At[Type0 TypePhantom](x ext.Typed[Type0], r ext.Typed[Real]) Fact {
 	return th.fact.At(x, r)
 }
 
@@ -185,7 +187,7 @@ func (th chordBallsConvexThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chordBallsConvexThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], ρ Typed[Fun2[Nat, Type0, Real]], c Typed[Fun[Nat, Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], x Typed[Type0]) Fact {
+func (th chordBallsConvexThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], ρ ext.Typed[ext.Fun2[Nat, Type0, Real]], c ext.Typed[ext.Fun[Nat, ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, ρ, c, x)
 }
 
@@ -197,7 +199,7 @@ func (th chordBallsConvexThm) Read(instance any) chordBallsConvexReading {
 	return chordBallsConvexReading{fact: Read(th.entry, instance)}
 }
 
-func (th chordBallsConvexReading) At[Type0 TypePhantom](x Typed[Type0]) Fact {
+func (th chordBallsConvexReading) At[Type0 TypePhantom](x ext.Typed[Type0]) Fact {
 	return th.fact.At(x)
 }
 
@@ -213,7 +215,7 @@ func (th chordConvexNeighbourhoodThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chordConvexNeighbourhoodThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], ρ Typed[Fun2[Nat, Type0, Real]], c Typed[Fun[Nat, Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], V Typed[Set[Type0]], x Typed[Type0]) Fact {
+func (th chordConvexNeighbourhoodThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], ρ ext.Typed[ext.Fun2[Nat, Type0, Real]], c ext.Typed[ext.Fun[Nat, ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]]], V ext.Typed[ext.Set[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, ρ, c, V, x)
 }
 
@@ -225,7 +227,7 @@ func (th chordConvexNeighbourhoodThm) Read(instance any) chordConvexNeighbourhoo
 	return chordConvexNeighbourhoodReading{fact: Read(th.entry, instance)}
 }
 
-func (th chordConvexNeighbourhoodReading) At[Type0 TypePhantom](V *Member[Set[Type0], on.Any], x Typed[Type0]) proof.PremiseGroup {
+func (th chordConvexNeighbourhoodReading) At[Type0 TypePhantom](V *proof.Member[ext.Set[Type0], on.Any], x ext.Typed[Type0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(V, x), V)
 }
 
@@ -241,7 +243,7 @@ func (th chordDistanceContinuousThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chordDistanceContinuousThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], ρ Typed[Fun2[Nat, Type0, Real]], c Typed[Fun[Nat, Prod[Set[Type0], Fun2[Type0, Nat, Real]]]]) Fact {
+func (th chordDistanceContinuousThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], ρ ext.Typed[ext.Fun2[Nat, Type0, Real]], c ext.Typed[ext.Fun[Nat, ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]]]) Fact {
 	return th.Inst[Type0]().At(M, ρ, c)
 }
 
@@ -273,7 +275,7 @@ func (th chordDistanceDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chordDistanceDefThm) At[Type0 TypePhantom, DimN DimPhantom](ρ Typed[Fun2[Nat, Type0, Real]], c *Vec[Prod[Set[Type0], Fun2[Type0, Nat, Real]], DimN], p, z Typed[Type0]) Fact {
+func (th chordDistanceDefThm) At[Type0 TypePhantom, DimN DimPhantom](ρ ext.Typed[ext.Fun2[Nat, Type0, Real]], c *dimtypes.Vec[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], DimN], p, z ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(proof.SameDimension(c.Dim()), ρ, c, p, z)
 }
 
@@ -289,7 +291,7 @@ func (th chordDistanceDiagonalHessianThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chordDistanceDiagonalHessianThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], ρ Typed[Fun2[Nat, Type0, Real]], c Typed[Fun[Nat, Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], p Typed[Type0], e Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], v Typed[Fun[Nat, Real]]) Fact {
+func (th chordDistanceDiagonalHessianThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], ρ ext.Typed[ext.Fun2[Nat, Type0, Real]], c ext.Typed[ext.Fun[Nat, ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]]], p ext.Typed[Type0], e ext.Typed[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]], v ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return th.Inst[Type0]().At(M, ρ, c, p, e, v)
 }
 
@@ -301,7 +303,7 @@ func (th chordDistanceDiagonalHessianThm) Read(instance any) chordDistanceDiagon
 	return chordDistanceDiagonalHessianReading{fact: Read(th.entry, instance)}
 }
 
-func (th chordDistanceDiagonalHessianReading) At[Type0 TypePhantom](p Typed[Type0], e Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], v Typed[Fun[Nat, Real]]) Fact {
+func (th chordDistanceDiagonalHessianReading) At[Type0 TypePhantom](p ext.Typed[Type0], e ext.Typed[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]], v ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return th.fact.At(p, e, v)
 }
 
@@ -317,7 +319,7 @@ func (th chordDistanceFeaturePrefixThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chordDistanceFeaturePrefixThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], ρ Typed[Fun2[Nat, Type0, Real]], c Typed[Fun[Nat, Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], N Typed[Nat]) Fact {
+func (th chordDistanceFeaturePrefixThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], ρ ext.Typed[ext.Fun2[Nat, Type0, Real]], c ext.Typed[ext.Fun[Nat, ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]]], N ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, ρ, c, N)
 }
 
@@ -333,7 +335,7 @@ func (th chordDistanceFinitePrefixThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chordDistanceFinitePrefixThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], ρ Typed[Fun2[Nat, Type0, Real]], c Typed[Fun[Nat, Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], x, y Typed[Type0], N Typed[Nat]) Fact {
+func (th chordDistanceFinitePrefixThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], ρ ext.Typed[ext.Fun2[Nat, Type0, Real]], c ext.Typed[ext.Fun[Nat, ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]]], x, y ext.Typed[Type0], N ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, ρ, c, x, y, N)
 }
 
@@ -349,7 +351,7 @@ func (th chordGoodCoverThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chordGoodCoverThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], ρ Typed[Fun2[Nat, Type0, Real]], c Typed[Fun[Nat, Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], 𝒟 Typed[Set[Set[Type0]]]) Fact {
+func (th chordGoodCoverThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], ρ ext.Typed[ext.Fun2[Nat, Type0, Real]], c ext.Typed[ext.Fun[Nat, ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]]], 𝒟 ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(M, ρ, c, 𝒟)
 }
 
@@ -361,7 +363,7 @@ func (th chordGoodCoverThm) Read(instance any) chordGoodCoverReading {
 	return chordGoodCoverReading{fact: Read(th.entry, instance)}
 }
 
-func (th chordGoodCoverReading) At[Type0 TypePhantom](ρ Typed[Fun2[Nat, Type0, Real]], c Typed[Fun[Nat, Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], 𝒟 Typed[Set[Set[Type0]]]) Fact {
+func (th chordGoodCoverReading) At[Type0 TypePhantom](ρ ext.Typed[ext.Fun2[Nat, Type0, Real]], c ext.Typed[ext.Fun[Nat, ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]]], 𝒟 ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.fact.At(ρ, c, 𝒟)
 }
 
@@ -377,7 +379,7 @@ func (th chordGoodIntersectionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chordGoodIntersectionThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], ρ Typed[Fun2[Nat, Type0, Real]], c Typed[Fun[Nat, Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], 𝒱 Typed[Set[Set[Type0]]]) Fact {
+func (th chordGoodIntersectionThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], ρ ext.Typed[ext.Fun2[Nat, Type0, Real]], c ext.Typed[ext.Fun[Nat, ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]]], 𝒱 ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(M, ρ, c, 𝒱)
 }
 
@@ -389,7 +391,7 @@ func (th chordGoodIntersectionThm) Read(instance any) chordGoodIntersectionReadi
 	return chordGoodIntersectionReading{fact: Read(th.entry, instance)}
 }
 
-func (th chordGoodIntersectionReading) At[Type0 TypePhantom](ρ Typed[Fun2[Nat, Type0, Real]], c Typed[Fun[Nat, Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], 𝒱 Typed[Set[Set[Type0]]]) Fact {
+func (th chordGoodIntersectionReading) At[Type0 TypePhantom](ρ ext.Typed[ext.Fun2[Nat, Type0, Real]], c ext.Typed[ext.Fun[Nat, ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]]], 𝒱 ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.fact.At(ρ, c, 𝒱)
 }
 
@@ -405,7 +407,7 @@ func (th chordInvariantContractibleThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chordInvariantContractibleThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], ρ Typed[Fun2[Nat, Type0, Real]], c Typed[Fun[Nat, Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], V, W Typed[Set[Type0]], e Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]) Fact {
+func (th chordInvariantContractibleThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], ρ ext.Typed[ext.Fun2[Nat, Type0, Real]], c ext.Typed[ext.Fun[Nat, ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]]], V, W ext.Typed[ext.Set[Type0]], e ext.Typed[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]]) Fact {
 	return th.Inst[Type0]().At(M, ρ, c, V, W, e)
 }
 
@@ -417,7 +419,7 @@ func (th chordInvariantContractibleThm) Read(instance any) chordInvariantContrac
 	return chordInvariantContractibleReading{fact: Read(th.entry, instance)}
 }
 
-func (th chordInvariantContractibleReading) At[Type0 TypePhantom](V, W *Member[Set[Type0], on.Any], e Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]) proof.PremiseGroup {
+func (th chordInvariantContractibleReading) At[Type0 TypePhantom](V, W *proof.Member[ext.Set[Type0], on.Any], e ext.Typed[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(V, W, e), V, W)
 }
 
@@ -437,7 +439,7 @@ func (th chordMinimizerDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chordMinimizerDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], ρ Typed[Fun2[Nat, Type0, Real]], c Typed[Fun[Nat, Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], p, q Typed[Type0], s Typed[Real]) Fact {
+func (th chordMinimizerDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], ρ ext.Typed[ext.Fun2[Nat, Type0, Real]], c ext.Typed[ext.Fun[Nat, ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]]], p, q ext.Typed[Type0], s ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(M, ρ, c, p, q, s)
 }
 
@@ -453,7 +455,7 @@ func (th chordMinimizerEscapeBoundThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chordMinimizerEscapeBoundThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], ρ Typed[Fun2[Nat, Type0, Real]], c Typed[Fun[Nat, Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], p, q, z Typed[Type0], s Typed[Real]) Fact {
+func (th chordMinimizerEscapeBoundThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], ρ ext.Typed[ext.Fun2[Nat, Type0, Real]], c ext.Typed[ext.Fun[Nat, ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]]], p, q, z ext.Typed[Type0], s ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(M, ρ, c, p, q, z, s)
 }
 
@@ -465,7 +467,7 @@ func (th chordMinimizerEscapeBoundThm) Read(instance any) chordMinimizerEscapeBo
 	return chordMinimizerEscapeBoundReading{fact: Read(th.entry, instance)}
 }
 
-func (th chordMinimizerEscapeBoundReading) At[Type0 TypePhantom](p, q, z Typed[Type0], s Typed[Real]) Fact {
+func (th chordMinimizerEscapeBoundReading) At[Type0 TypePhantom](p, q, z ext.Typed[Type0], s ext.Typed[Real]) Fact {
 	return th.fact.At(p, q, z, s)
 }
 
@@ -481,7 +483,7 @@ func (th chordMinimizerLocalPatchThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chordMinimizerLocalPatchThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], ρ Typed[Fun2[Nat, Type0, Real]], c Typed[Fun[Nat, Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], e Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], x Typed[Type0], s Typed[Real]) Fact {
+func (th chordMinimizerLocalPatchThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], ρ ext.Typed[ext.Fun2[Nat, Type0, Real]], c ext.Typed[ext.Fun[Nat, ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]]], e ext.Typed[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]], x ext.Typed[Type0], s ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(M, ρ, c, e, x, s)
 }
 
@@ -493,7 +495,7 @@ func (th chordMinimizerLocalPatchThm) Read(instance any) chordMinimizerLocalPatc
 	return chordMinimizerLocalPatchReading{fact: Read(th.entry, instance)}
 }
 
-func (th chordMinimizerLocalPatchReading) At[Type0 TypePhantom](e Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], x Typed[Type0], s Typed[Real]) Fact {
+func (th chordMinimizerLocalPatchReading) At[Type0 TypePhantom](e ext.Typed[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]], x ext.Typed[Type0], s ext.Typed[Real]) Fact {
 	return th.fact.At(e, x, s)
 }
 
@@ -509,7 +511,7 @@ func (th chordMinimizerLocalizedThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chordMinimizerLocalizedThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], ρ Typed[Fun2[Nat, Type0, Real]], c Typed[Fun[Nat, Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], x Typed[Type0], V Typed[Set[Type0]]) Fact {
+func (th chordMinimizerLocalizedThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], ρ ext.Typed[ext.Fun2[Nat, Type0, Real]], c ext.Typed[ext.Fun[Nat, ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]]], x ext.Typed[Type0], V ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, ρ, c, x, V)
 }
 
@@ -521,7 +523,7 @@ func (th chordMinimizerLocalizedThm) Read(instance any) chordMinimizerLocalizedR
 	return chordMinimizerLocalizedReading{fact: Read(th.entry, instance)}
 }
 
-func (th chordMinimizerLocalizedReading) At[Type0 TypePhantom](x Typed[Type0], V *Member[Set[Type0], on.Any]) proof.PremiseGroup {
+func (th chordMinimizerLocalizedReading) At[Type0 TypePhantom](x ext.Typed[Type0], V *proof.Member[ext.Set[Type0], on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x, V), V)
 }
 
@@ -537,7 +539,7 @@ func (th chordMinimizerMapThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chordMinimizerMapThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], ρ Typed[Fun2[Nat, Type0, Real]], c Typed[Fun[Nat, Prod[Set[Type0], Fun2[Type0, Nat, Real]]]]) Fact {
+func (th chordMinimizerMapThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], ρ ext.Typed[ext.Fun2[Nat, Type0, Real]], c ext.Typed[ext.Fun[Nat, ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]]]) Fact {
 	return th.Inst[Type0]().At(M, ρ, c)
 }
 
@@ -561,7 +563,7 @@ func (th chordMinimumStationaryInChartThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chordMinimumStationaryInChartThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], ρ Typed[Fun2[Nat, Type0, Real]], c Typed[Fun[Nat, Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], p, q, u Typed[Type0], s Typed[Real], e Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], i Typed[Nat]) Fact {
+func (th chordMinimumStationaryInChartThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], ρ ext.Typed[ext.Fun2[Nat, Type0, Real]], c ext.Typed[ext.Fun[Nat, ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]]], p, q, u ext.Typed[Type0], s ext.Typed[Real], e ext.Typed[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]], i ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, ρ, c, p, q, u, s, e, i)
 }
 
@@ -573,7 +575,7 @@ func (th chordMinimumStationaryInChartThm) Read(instance any) chordMinimumStatio
 	return chordMinimumStationaryInChartReading{fact: Read(th.entry, instance)}
 }
 
-func (th chordMinimumStationaryInChartReading) At[Type0 TypePhantom](ρ Typed[Fun2[Nat, Type0, Real]], c Typed[Fun[Nat, Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], p, q, u Typed[Type0], s Typed[Real], i Typed[Nat]) Fact {
+func (th chordMinimumStationaryInChartReading) At[Type0 TypePhantom](ρ ext.Typed[ext.Fun2[Nat, Type0, Real]], c ext.Typed[ext.Fun[Nat, ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]]], p, q, u ext.Typed[Type0], s ext.Typed[Real], i ext.Typed[Nat]) Fact {
 	return th.fact.At(ρ, c, p, q, u, s, i)
 }
 
@@ -585,7 +587,7 @@ func (th chordParameterPackingThm) DepName() string { return th.entry.Name }
 
 func (th chordParameterPackingThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th chordParameterPackingThm) At(n Typed[Nat]) Fact {
+func (th chordParameterPackingThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -597,7 +599,7 @@ func (th chordProjectionDistanceBoundThm) DepName() string { return th.entry.Nam
 
 func (th chordProjectionDistanceBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th chordProjectionDistanceBoundThm) At(n Typed[Nat], a, p, q, z, w Typed[Fun[Nat, Real]], s, C Typed[Real]) Fact {
+func (th chordProjectionDistanceBoundThm) At(n ext.Typed[Nat], a, p, q, z, w ext.Typed[ext.Fun[Nat, Real]], s, C ext.Typed[Real]) Fact {
 	return At(th.entry, n, a, p, q, z, w, s, C)
 }
 
@@ -609,7 +611,7 @@ func (th chordProjectionInSmallBallThm) DepName() string { return th.entry.Name 
 
 func (th chordProjectionInSmallBallThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th chordProjectionInSmallBallThm) At(n Typed[Nat], a, p, q, z, w Typed[Fun[Nat, Real]], s, C, h Typed[Real]) Fact {
+func (th chordProjectionInSmallBallThm) At(n ext.Typed[Nat], a, p, q, z, w ext.Typed[ext.Fun[Nat, Real]], s, C, h ext.Typed[Real]) Fact {
 	return At(th.entry, n, a, p, q, z, w, s, C, h)
 }
 
@@ -625,7 +627,7 @@ func (th countableSmoothGoodCoverThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th countableSmoothGoodCoverThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], U Typed[Set[Type0]], 𝒞 Typed[Set[Set[Type0]]]) Fact {
+func (th countableSmoothGoodCoverThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], U ext.Typed[ext.Set[Type0]], 𝒞 ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(M, U, 𝒞)
 }
 
@@ -637,7 +639,7 @@ func (th countableSmoothGoodCoverThm) Read(instance any) countableSmoothGoodCove
 	return countableSmoothGoodCoverReading{fact: Read(th.entry, instance)}
 }
 
-func (th countableSmoothGoodCoverReading) At[Type0 TypePhantom](U *Member[Set[Type0], on.Any], 𝒞 Typed[Set[Set[Type0]]]) proof.PremiseGroup {
+func (th countableSmoothGoodCoverReading) At[Type0 TypePhantom](U *proof.Member[ext.Set[Type0], on.Any], 𝒞 ext.Typed[ext.Set[ext.Set[Type0]]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(U, 𝒞), U)
 }
 
@@ -649,20 +651,8 @@ func (th fixedFirstBlockCoordinatesThm) DepName() string { return th.entry.Name 
 
 func (th fixedFirstBlockCoordinatesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th fixedFirstBlockCoordinatesThm) At[DimN DimPhantom](a, x *Inhabited[Real, DimN], t Typed[Real]) proof.PremiseGroup {
+func (th fixedFirstBlockCoordinatesThm) At[DimN DimPhantom](a, x *proof.Inhabited[Real, DimN], t ext.Typed[Real]) proof.PremiseGroup {
 	return GroupPremises(a, x, At(th.entry, proof.SameDimension(a.Dim(), x.Dim()), a, x, t))
-}
-
-type matrixKernelDeterminantNonzeroThm struct{ entry *registry.ProofEntry }
-
-func (th matrixKernelDeterminantNonzeroThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th matrixKernelDeterminantNonzeroThm) DepName() string { return th.entry.Name }
-
-func (th matrixKernelDeterminantNonzeroThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th matrixKernelDeterminantNonzeroThm) At[DimN DimPhantom](P *InhabitedMat[Real, DimN, DimN]) proof.PremiseGroup {
-	return GroupPremises(P, At(th.entry, proof.SameDimension(P.Rows(), P.Cols()), P))
 }
 
 type openGoodCoverAmbientThm struct{ entry *registry.ProofEntry }
@@ -677,7 +667,7 @@ func (th openGoodCoverAmbientThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th openGoodCoverAmbientThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], U Typed[Set[Type0]], 𝒟 Typed[Set[Set[Type0]]]) Fact {
+func (th openGoodCoverAmbientThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], U ext.Typed[ext.Set[Type0]], 𝒟 ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(M, U, 𝒟)
 }
 
@@ -689,7 +679,7 @@ func (th openGoodCoverAmbientThm) Read(instance any) openGoodCoverAmbientReading
 	return openGoodCoverAmbientReading{fact: Read(th.entry, instance)}
 }
 
-func (th openGoodCoverAmbientReading) At[Type0 TypePhantom](U *Member[Set[Type0], on.Any], 𝒟 Typed[Set[Set[Type0]]]) proof.PremiseGroup {
+func (th openGoodCoverAmbientReading) At[Type0 TypePhantom](U *proof.Member[ext.Set[Type0], on.Any], 𝒟 ext.Typed[ext.Set[ext.Set[Type0]]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(U, 𝒟), U)
 }
 
@@ -701,7 +691,7 @@ func (th packedGradientJacobianKernelThm) DepName() string { return th.entry.Nam
 
 func (th packedGradientJacobianKernelThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th packedGradientJacobianKernelThm) At(m, n Typed[Nat], a, b, v Typed[Fun[Nat, Real]], F Typed[Fun[Fun[Nat, Real], Real]], H Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th packedGradientJacobianKernelThm) At(m, n ext.Typed[Nat], a, b, v ext.Typed[ext.Fun[Nat, Real]], F ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]], H ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return At(th.entry, m, n, a, b, v, F, H)
 }
 
@@ -713,7 +703,7 @@ func (th packedHomotopyContractibleThm) DepName() string { return th.entry.Name 
 
 func (th packedHomotopyContractibleThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th packedHomotopyContractibleThm) At[DimN DimPhantom](O, P Typed[Set[Fun[Nat, Real]]], a *Inhabited[Real, DimN], b Typed[Fun[Nat, Real]], H Typed[Fun2[Fun[Nat, Real], Nat, Real]]) proof.PremiseGroup {
+func (th packedHomotopyContractibleThm) At[DimN DimPhantom](O, P ext.Typed[ext.Set[ext.Fun[Nat, Real]]], a *proof.Inhabited[Real, DimN], b ext.Typed[ext.Fun[Nat, Real]], H ext.Typed[ext.Fun2[ext.Fun[Nat, Real], Nat, Real]]) proof.PremiseGroup {
 	return GroupPremises(a, At(th.entry, proof.SameDimension(a.Dim()), O, P, a, b, H))
 }
 
@@ -725,7 +715,7 @@ func (th packedParameterRangeOpenThm) DepName() string { return th.entry.Name }
 
 func (th packedParameterRangeOpenThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th packedParameterRangeOpenThm) At(n Typed[Nat], U, V Typed[Set[Fun[Nat, Real]]], a, b Typed[Real]) Fact {
+func (th packedParameterRangeOpenThm) At(n ext.Typed[Nat], U, V ext.Typed[ext.Set[ext.Fun[Nat, Real]]], a, b ext.Typed[Real]) Fact {
 	return At(th.entry, n, U, V, a, b)
 }
 
@@ -737,7 +727,7 @@ func (th packedParameterTubeThm) DepName() string { return th.entry.Name }
 
 func (th packedParameterTubeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th packedParameterTubeThm) At(n Typed[Nat], H, V Typed[Set[Fun[Nat, Real]]], x Typed[Fun[Nat, Real]]) Fact {
+func (th packedParameterTubeThm) At(n ext.Typed[Nat], H, V ext.Typed[ext.Set[ext.Fun[Nat, Real]]], x ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, n, H, V, x)
 }
 
@@ -749,7 +739,7 @@ func (th packedParameterTubeThm) Read(instance any) packedParameterTubeReading {
 	return packedParameterTubeReading{fact: Read(th.entry, instance)}
 }
 
-func (th packedParameterTubeReading) At(n Typed[Nat], H Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th packedParameterTubeReading) At(n ext.Typed[Nat], H ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return th.fact.At(n, H)
 }
 
@@ -765,7 +755,7 @@ func (th partitionChordDistanceThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th partitionChordDistanceThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], ρ Typed[Fun2[Nat, Type0, Real]], c Typed[Fun[Nat, Prod[Set[Type0], Fun2[Type0, Nat, Real]]]]) Fact {
+func (th partitionChordDistanceThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], ρ ext.Typed[ext.Fun2[Nat, Type0, Real]], c ext.Typed[ext.Fun[Nat, ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]]]) Fact {
 	return th.Inst[Type0]().At(M, ρ, c)
 }
 
@@ -789,7 +779,7 @@ func (th partitionFeatureSmoothThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th partitionFeatureSmoothThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], ρ Typed[Fun2[Nat, Type0, Real]], c Typed[Fun[Nat, Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], i, j Typed[Nat]) Fact {
+func (th partitionFeatureSmoothThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], ρ ext.Typed[ext.Fun2[Nat, Type0, Real]], c ext.Typed[ext.Fun[Nat, ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]]], i, j ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, ρ, c, i, j)
 }
 
@@ -801,7 +791,7 @@ func (th partitionFeatureSmoothThm) Read(instance any) partitionFeatureSmoothRea
 	return partitionFeatureSmoothReading{fact: Read(th.entry, instance)}
 }
 
-func (th partitionFeatureSmoothReading) At(i, j Typed[Nat]) Fact {
+func (th partitionFeatureSmoothReading) At(i, j ext.Typed[Nat]) Fact {
 	return th.fact.At(i, j)
 }
 
@@ -813,7 +803,7 @@ func (th positiveWeightCoordinateBoundThm) DepName() string { return th.entry.Na
 
 func (th positiveWeightCoordinateBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th positiveWeightCoordinateBoundThm) At(n, m Typed[Nat], p, q, u, v Typed[Fun[Nat, Real]], a, b, e, H Typed[Real]) Fact {
+func (th positiveWeightCoordinateBoundThm) At(n, m ext.Typed[Nat], p, q, u, v ext.Typed[ext.Fun[Nat, Real]], a, b, e, H ext.Typed[Real]) Fact {
 	return At(th.entry, n, m, p, q, u, v, a, b, e, H)
 }
 
@@ -825,7 +815,7 @@ func (th positiveWeightCoordinateBoundThm) Read(instance any) positiveWeightCoor
 	return positiveWeightCoordinateBoundReading{fact: Read(th.entry, instance)}
 }
 
-func (th positiveWeightCoordinateBoundReading) At(n, m Typed[Nat], p, q, u, v Typed[Fun[Nat, Real]], b, H Typed[Real]) Fact {
+func (th positiveWeightCoordinateBoundReading) At(n, m ext.Typed[Nat], p, q, u, v ext.Typed[ext.Fun[Nat, Real]], b, H ext.Typed[Real]) Fact {
 	return th.fact.At(n, m, p, q, u, v, b, H)
 }
 
@@ -837,7 +827,7 @@ func (th scalarChordDeviationBoundThm) DepName() string { return th.entry.Name }
 
 func (th scalarChordDeviationBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th scalarChordDeviationBoundThm) At(f, g, h Typed[Fun[Real, Real]], B, s Typed[Real]) Fact {
+func (th scalarChordDeviationBoundThm) At(f, g, h ext.Typed[ext.Fun[Real, Real]], B, s ext.Typed[Real]) Fact {
 	return At(th.entry, f, g, h, B, s)
 }
 
@@ -849,7 +839,7 @@ func (th smoothContractibleConnectedThm) DepName() string { return th.entry.Name
 
 func (th smoothContractibleConnectedThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th smoothContractibleConnectedThm) At(n Typed[Nat], U Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th smoothContractibleConnectedThm) At(n ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, n, U)
 }
 
@@ -877,7 +867,7 @@ func (th smoothGoodCoverDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th smoothGoodCoverDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], U Typed[Set[Type0]], 𝒮 Typed[Set[Set[Type0]]]) Fact {
+func (th smoothGoodCoverDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], U ext.Typed[ext.Set[Type0]], 𝒮 ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(M, U, 𝒮)
 }
 
@@ -889,7 +879,7 @@ func (th smoothStationaryBranchThm) DepName() string { return th.entry.Name }
 
 func (th smoothStationaryBranchThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th smoothStationaryBranchThm) At[DimM, DimN DimPhantom](U Typed[Set[Fun[Nat, Real]]], a *Inhabited[Real, DimM], b *Inhabited[Real, DimN], F Typed[Fun[Fun[Nat, Real], Real]]) proof.PremiseGroup {
+func (th smoothStationaryBranchThm) At[DimM, DimN DimPhantom](U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], a *proof.Inhabited[Real, DimM], b *proof.Inhabited[Real, DimN], F ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) proof.PremiseGroup {
 	return GroupPremises(a, b, At(th.entry, proof.SameDimension(a.Dim()), proof.SameDimension(b.Dim()), U, a, b, F))
 }
 
@@ -901,7 +891,7 @@ func (th smoothVectorChordDeviationBoundThm) DepName() string { return th.entry.
 
 func (th smoothVectorChordDeviationBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th smoothVectorChordDeviationBoundThm) At(n, m Typed[Nat], U, K Typed[Set[Fun[Nat, Real]]], F Typed[Fun2[Fun[Nat, Real], Nat, Real]]) Fact {
+func (th smoothVectorChordDeviationBoundThm) At(n, m ext.Typed[Nat], U, K ext.Typed[ext.Set[ext.Fun[Nat, Real]]], F ext.Typed[ext.Fun2[ext.Fun[Nat, Real], Nat, Real]]) Fact {
 	return At(th.entry, n, m, U, K, F)
 }
 
@@ -913,7 +903,7 @@ func (th smoothVectorChordDeviationBoundThm) Read(instance any) smoothVectorChor
 	return smoothVectorChordDeviationBoundReading{fact: Read(th.entry, instance)}
 }
 
-func (th smoothVectorChordDeviationBoundReading) At(n, m Typed[Nat], F Typed[Fun2[Fun[Nat, Real], Nat, Real]]) Fact {
+func (th smoothVectorChordDeviationBoundReading) At(n, m ext.Typed[Nat], F ext.Typed[ext.Fun2[ext.Fun[Nat, Real], Nat, Real]]) Fact {
 	return th.fact.At(n, m, F)
 }
 
@@ -925,7 +915,7 @@ func (th squaredNormChordIdentityThm) DepName() string { return th.entry.Name }
 
 func (th squaredNormChordIdentityThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th squaredNormChordIdentityThm) At[DimN DimPhantom](u, v *Vec[Real, DimN], s Typed[Real]) Fact {
+func (th squaredNormChordIdentityThm) At[DimN DimPhantom](u, v *dimtypes.Vec[Real, DimN], s ext.Typed[Real]) Fact {
 	return At(th.entry, proof.SameDimension(u.Dim(), v.Dim()), u, v, s)
 }
 
@@ -941,7 +931,7 @@ func (th weightedChartCoordinateSmoothThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th weightedChartCoordinateSmoothThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], ρ Typed[Fun2[Nat, Type0, Real]], c Typed[Fun[Nat, Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], k, i Typed[Nat]) Fact {
+func (th weightedChartCoordinateSmoothThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], ρ ext.Typed[ext.Fun2[Nat, Type0, Real]], c ext.Typed[ext.Fun[Nat, ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]]], k, i ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, ρ, c, k, i)
 }
 
@@ -953,6 +943,6 @@ func (th weightedChartCoordinateSmoothThm) Read(instance any) weightedChartCoord
 	return weightedChartCoordinateSmoothReading{fact: Read(th.entry, instance)}
 }
 
-func (th weightedChartCoordinateSmoothReading) At(k, i Typed[Nat]) Fact {
+func (th weightedChartCoordinateSmoothReading) At(k, i ext.Typed[Nat]) Fact {
 	return th.fact.At(k, i)
 }

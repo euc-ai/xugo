@@ -37,10 +37,10 @@ var IntegralRestriction = integralRestrictionThm{family.Add(registry.ProofEntry{
 			"    site_product(complex_ring, Y, U)) ∧ " +
 			"(integral_restriction(K, P, S, Y, Z) ⇒ integral_restriction(K, P, S, X, U))",
 	},
-		"A01 · §4.2 · Price/IResAPI. Track integrality entry by entry. Scalars act reversibly for "+
-			"local units. Price nonzero tensors only. Delete zero blocks before applying the soft "+
-			"sum, using the maximum at width zero. Integral inclusions and projections preserve a "+
-			"single block. Inverse permutation matrices preserve prices under relabelling at a site."),
+		"Track integrality entry by entry. Scalars act reversibly for local units. Price "+
+			"nonzero tensors only. Delete zero blocks before applying the soft sum, using the "+
+			"maximum at width zero. Integral inclusions and projections preserve a single "+
+			"block. Inverse permutation matrices preserve prices under relabelling at a site."),
 })}
 
 var LocalJointMotion = localJointMotionThm{family.Add(registry.ProofEntry{
@@ -76,10 +76,10 @@ var LocalJointMotion = localJointMotionThm{family.Add(registry.ProofEntry{
 		Conclusion: "p(site_group(complex_ring, X, λi:num. λj:num. (&1 - a) * x(i, j) + a * y(i, j))) ≤ " +
 			"(&1 - a) * p(site_group(complex_ring, X, x)) + a * p(site_group(complex_ring, X, y))",
 	},
-		"A02 · Lemma 4.4 · Price/Joint/Convex. Exhibit integral matrices for exterior "+
-			"products, contractions, wires and permutations, then couple the midpoints. Work "+
-			"directly with the local axioms. When one summand vanishes retain only the other "+
-			"exterior contribution. Omit all zero terms and fold only when the result is nonzero."),
+		"Exhibit integral matrices for exterior products, contractions, wires and "+
+			"permutations, then couple the midpoints. Work directly with the local "+
+			"axioms. When one summand vanishes retain only the other exterior "+
+			"contribution. Omit all zero terms and fold only when the result is nonzero."),
 })}
 
 var ResidueSlope = residueSlopeThm{family.Add(registry.ProofEntry{
@@ -107,8 +107,7 @@ var ResidueSlope = residueSlopeThm{family.Add(registry.ProofEntry{
 		},
 		Conclusion: "∃J:(site_tensor(set(complex), num → real) → real). local_slope(K, P, p, J)",
 	},
-		"A14 · Lemma 4.3 · Price/Residue. Use convexity from A02 and take the right "+
-			"limit of Pₐ/a at P₀ = 0. A nonzero difference of lifts has strictly negative "+
-			"origin price, giving folding error o(a). Width scales with a, so two copies "+
-			"of the unit give W(S) log 2. Check products, scaling and restrictions."),
+		"Use convexity from LocalJointMotion and take the right limit of Pₐ/a at P₀ = 0. A nonzero "+
+			"difference of lifts has strictly negative origin price, giving folding error o(a). Width scales "+
+			"with a, so two copies of the unit give W(S) log 2. Check products, scaling and restrictions."),
 })}

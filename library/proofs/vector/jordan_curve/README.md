@@ -39,7 +39,8 @@ oriented_curve_barrier.go.
 | member | statement |
 |---|---|
 | `RectangleCrossing` | a path f in the horizontal strip `b ≤ y ≤ t` with `f(&0)(0) = l`, `f(&1)(0) = r` meets a path g in the vertical strip `l ≤ x ≤ r` with `g(&0)(1) = b`, `g(&1)(1) = t`: `∃σ τ. σ, τ ∈ ⟦0, 1⟧ ∧ f(σ) = g(τ)` |
-| `ArcComplementPathConnected` | `s ⊆ «plane» ∧ homeomorphic(«I», subtopology(euclidean_topology(2), s)) ⇒ path_connected_in(euclidean_topology(2), «plane» ∖ s)` |
+| `EuclideanPlanePoints` | The points of the Euclidean topology on ℝ² are the plane. |
+| `ArcComplementPathConnected` | `s ⊆ vec_plane ∧ homeomorphic(«I», subtopology(euclidean_topology(2), s)) ⇒ path_connected_in(euclidean_topology(2), vec_plane ∖ s)` |
 | `JordanCurve` | for `c ⊆ {x \| vec⟨2⟩(x)}` with `homeomorphic(euclidean_sphere_topology(1), subtopology(euclidean_topology(2), c))`: there are disjoint nonempty open path-connected u and v with `u ∪ v = {x \| vec⟨2⟩(x)} ∖ c`, u bounded, and `frontier(euclidean_topology(2), u) = c = frontier(euclidean_topology(2), v)` |
 
 ## Crossings and frontiers

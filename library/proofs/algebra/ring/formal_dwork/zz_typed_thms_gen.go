@@ -8,6 +8,7 @@ package formal_dwork
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -25,7 +26,7 @@ func (th artinHasseDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th artinHasseDefThm) At(p Typed[Nat]) Fact {
+func (th artinHasseDefThm) At(p ext.Typed[Nat]) Fact {
 	return At(th.entry, p)
 }
 
@@ -37,7 +38,7 @@ func (th artinHasseIntegralThm) DepName() string { return th.entry.Name }
 
 func (th artinHasseIntegralThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th artinHasseIntegralThm) At(p Typed[Nat], F Typed[Fun[Nat, Real]]) Fact {
+func (th artinHasseIntegralThm) At(p ext.Typed[Nat], F ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, p, F)
 }
 
@@ -49,7 +50,7 @@ func (th artinHasseIntegralThm) Read(instance any) artinHasseIntegralReading {
 	return artinHasseIntegralReading{fact: Read(th.entry, instance)}
 }
 
-func (th artinHasseIntegralReading) At(F Typed[Fun[Nat, Real]]) Fact {
+func (th artinHasseIntegralReading) At(F ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return th.fact.At(F)
 }
 
@@ -65,6 +66,6 @@ func (th dworkIntegralDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th dworkIntegralDefThm) At(p Typed[Nat], x Typed[Real]) Fact {
+func (th dworkIntegralDefThm) At(p ext.Typed[Nat], x ext.Typed[Real]) Fact {
 	return At(th.entry, p, x)
 }

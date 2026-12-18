@@ -8,6 +8,7 @@ package biaffine_rational_point
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -39,7 +40,7 @@ func (th affineCharacterTransitionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th affineCharacterTransitionThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], U, V Typed[Set[Type0]], t, s Typed[Type0], k Typed[Set[Type0]], inv, a Typed[Fun[Type0, Type0]]) Fact {
+func (th affineCharacterTransitionThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], U, V ext.Typed[ext.Set[Type0]], t, s ext.Typed[Type0], k ext.Typed[ext.Set[Type0]], inv, a ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, U, V, t, s, k, inv, a)
 }
 
@@ -51,7 +52,7 @@ func (th affineCharacterTransitionThm) Read(instance any) affineCharacterTransit
 	return affineCharacterTransitionReading{fact: Read(th.entry, instance)}
 }
 
-func (th affineCharacterTransitionReading) At[Type0 TypePhantom](k Typed[Set[Type0]], inv, a Typed[Fun[Type0, Type0]]) Fact {
+func (th affineCharacterTransitionReading) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], inv, a ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.fact.At(k, inv, a)
 }
 
@@ -71,7 +72,7 @@ func (th biaffineRationalPointDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th biaffineRationalPointDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], k, A_0, A_1 Typed[Set[Type0]], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th biaffineRationalPointDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], k, A_0, A_1 ext.Typed[ext.Set[Type0]], P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(R, k, A_0, A_1, P)
 }
 
@@ -91,7 +92,7 @@ func (th pointChartDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pointChartDefThm) At[Type0 TypePhantom](A_0, A_1 Typed[Set[Type0]], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th pointChartDefThm) At[Type0 TypePhantom](A_0, A_1 ext.Typed[ext.Set[Type0]], P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(A_0, A_1, P)
 }
 
@@ -111,7 +112,7 @@ func (th pointIdealDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pointIdealDefThm) At[Type0 TypePhantom](A_0 Typed[Set[Type0]], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th pointIdealDefThm) At[Type0 TypePhantom](A_0 ext.Typed[ext.Set[Type0]], P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(A_0, P)
 }
 
@@ -127,7 +128,7 @@ func (th pointIdealLatticeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pointIdealLatticeThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], A_0, A_1 Typed[Set[Type0]], t, s Typed[Type0], k Typed[Set[Type0]], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th pointIdealLatticeThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], A_0, A_1 ext.Typed[ext.Set[Type0]], t, s ext.Typed[Type0], k ext.Typed[ext.Set[Type0]], P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(R, A_0, A_1, t, s, k, P)
 }
 
@@ -139,7 +140,7 @@ func (th pointIdealLatticeThm) Read(instance any) pointIdealLatticeReading {
 	return pointIdealLatticeReading{fact: Read(th.entry, instance)}
 }
 
-func (th pointIdealLatticeReading) At[Type0 TypePhantom](k Typed[Set[Type0]], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th pointIdealLatticeReading) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.fact.At(k, P)
 }
 
@@ -155,7 +156,7 @@ func (th pointOffChartZeroThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pointOffChartZeroThm) At[Type0 TypePhantom](A_0, A_1 Typed[Set[Type0]], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th pointOffChartZeroThm) At[Type0 TypePhantom](A_0, A_1 ext.Typed[ext.Set[Type0]], P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(A_0, A_1, P)
 }
 
@@ -171,7 +172,7 @@ func (th pointOnChartZeroThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pointOnChartZeroThm) At[Type0 TypePhantom](A_0, A_1 Typed[Set[Type0]], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th pointOnChartZeroThm) At[Type0 TypePhantom](A_0, A_1 ext.Typed[ext.Set[Type0]], P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(A_0, A_1, P)
 }
 
@@ -187,7 +188,7 @@ func (th rationalChartSeparateThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th rationalChartSeparateThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], A_0, A_1 Typed[Set[Type0]], t, s Typed[Type0], k Typed[Set[Type0]], inv Typed[Fun[Type0, Type0]], P, Q Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th rationalChartSeparateThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], A_0, A_1 ext.Typed[ext.Set[Type0]], t, s ext.Typed[Type0], k ext.Typed[ext.Set[Type0]], inv ext.Typed[ext.Fun[Type0, Type0]], P, Q ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(R, A_0, A_1, t, s, k, inv, P, Q)
 }
 
@@ -199,7 +200,7 @@ func (th rationalChartSeparateThm) Read(instance any) rationalChartSeparateReadi
 	return rationalChartSeparateReading{fact: Read(th.entry, instance)}
 }
 
-func (th rationalChartSeparateReading) At[Type0 TypePhantom](k Typed[Set[Type0]], inv Typed[Fun[Type0, Type0]], P, Q Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th rationalChartSeparateReading) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], inv ext.Typed[ext.Fun[Type0, Type0]], P, Q ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.fact.At(k, inv, P, Q)
 }
 
@@ -215,7 +216,7 @@ func (th rationalPointChartThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th rationalPointChartThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th rationalPointChartThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, P)
 }
 
@@ -230,7 +231,7 @@ func (th rationalPointChartThm) Read[S interface {
 	return rationalPointChartReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th rationalPointChartReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th rationalPointChartReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, P)
 }
 
@@ -246,7 +247,7 @@ func (th rationalPointChartIdealsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th rationalPointChartIdealsThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], A_0, A_1 Typed[Set[Type0]], t, s Typed[Type0], k Typed[Set[Type0]], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th rationalPointChartIdealsThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], A_0, A_1 ext.Typed[ext.Set[Type0]], t, s ext.Typed[Type0], k ext.Typed[ext.Set[Type0]], P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(R, A_0, A_1, t, s, k, P)
 }
 
@@ -258,7 +259,7 @@ func (th rationalPointChartIdealsThm) Read(instance any) rationalPointChartIdeal
 	return rationalPointChartIdealsReading{fact: Read(th.entry, instance)}
 }
 
-func (th rationalPointChartIdealsReading) At[Type0 TypePhantom](k Typed[Set[Type0]], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th rationalPointChartIdealsReading) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.fact.At(k, P)
 }
 
@@ -274,7 +275,7 @@ func (th rationalPointColengthsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th rationalPointColengthsThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], A_0, A_1 Typed[Set[Type0]], t, s Typed[Type0], k Typed[Set[Type0]], inv Typed[Fun[Type0, Type0]], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th rationalPointColengthsThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], A_0, A_1 ext.Typed[ext.Set[Type0]], t, s ext.Typed[Type0], k ext.Typed[ext.Set[Type0]], inv ext.Typed[ext.Fun[Type0, Type0]], P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(R, A_0, A_1, t, s, k, inv, P)
 }
 
@@ -286,7 +287,7 @@ func (th rationalPointColengthsThm) Read(instance any) rationalPointColengthsRea
 	return rationalPointColengthsReading{fact: Read(th.entry, instance)}
 }
 
-func (th rationalPointColengthsReading) At[Type0 TypePhantom](k Typed[Set[Type0]], inv Typed[Fun[Type0, Type0]], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th rationalPointColengthsReading) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], inv ext.Typed[ext.Fun[Type0, Type0]], P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.fact.At(k, inv, P)
 }
 
@@ -302,7 +303,7 @@ func (th rationalPointHomomorphismThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th rationalPointHomomorphismThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], A_0, A_1 Typed[Set[Type0]], t, s Typed[Type0], k Typed[Set[Type0]], inv Typed[Fun[Type0, Type0]], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th rationalPointHomomorphismThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], A_0, A_1 ext.Typed[ext.Set[Type0]], t, s ext.Typed[Type0], k ext.Typed[ext.Set[Type0]], inv ext.Typed[ext.Fun[Type0, Type0]], P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(R, A_0, A_1, t, s, k, inv, P)
 }
 
@@ -314,7 +315,7 @@ func (th rationalPointHomomorphismThm) Read(instance any) rationalPointHomomorph
 	return rationalPointHomomorphismReading{fact: Read(th.entry, instance)}
 }
 
-func (th rationalPointHomomorphismReading) At[Type0 TypePhantom](k Typed[Set[Type0]], inv Typed[Fun[Type0, Type0]], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th rationalPointHomomorphismReading) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], inv ext.Typed[ext.Fun[Type0, Type0]], P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.fact.At(k, inv, P)
 }
 
@@ -330,7 +331,7 @@ func (th rationalPointMaximalThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th rationalPointMaximalThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], A_0, A_1 Typed[Set[Type0]], t, s Typed[Type0], k Typed[Set[Type0]], inv Typed[Fun[Type0, Type0]], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th rationalPointMaximalThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], A_0, A_1 ext.Typed[ext.Set[Type0]], t, s ext.Typed[Type0], k ext.Typed[ext.Set[Type0]], inv ext.Typed[ext.Fun[Type0, Type0]], P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(R, A_0, A_1, t, s, k, inv, P)
 }
 
@@ -342,7 +343,7 @@ func (th rationalPointMaximalThm) Read(instance any) rationalPointMaximalReading
 	return rationalPointMaximalReading{fact: Read(th.entry, instance)}
 }
 
-func (th rationalPointMaximalReading) At[Type0 TypePhantom](k Typed[Set[Type0]], inv Typed[Fun[Type0, Type0]], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th rationalPointMaximalReading) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], inv ext.Typed[ext.Fun[Type0, Type0]], P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.fact.At(k, inv, P)
 }
 
@@ -358,7 +359,7 @@ func (th rationalPointOverlapThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th rationalPointOverlapThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], A_0, A_1 Typed[Set[Type0]], t, s Typed[Type0], k Typed[Set[Type0]], inv Typed[Fun[Type0, Type0]], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th rationalPointOverlapThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], A_0, A_1 ext.Typed[ext.Set[Type0]], t, s ext.Typed[Type0], k ext.Typed[ext.Set[Type0]], inv ext.Typed[ext.Fun[Type0, Type0]], P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(R, A_0, A_1, t, s, k, inv, P)
 }
 
@@ -370,7 +371,7 @@ func (th rationalPointOverlapThm) Read(instance any) rationalPointOverlapReading
 	return rationalPointOverlapReading{fact: Read(th.entry, instance)}
 }
 
-func (th rationalPointOverlapReading) At[Type0 TypePhantom](k Typed[Set[Type0]], inv Typed[Fun[Type0, Type0]], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th rationalPointOverlapReading) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], inv ext.Typed[ext.Fun[Type0, Type0]], P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.fact.At(k, inv, P)
 }
 
@@ -386,7 +387,7 @@ func (th rationalPointSwapThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th rationalPointSwapThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], k, A_0, A_1 Typed[Set[Type0]], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th rationalPointSwapThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], k, A_0, A_1 ext.Typed[ext.Set[Type0]], P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(R, k, A_0, A_1, P)
 }
 
@@ -410,7 +411,7 @@ func (th rationalPointsSeparateThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th rationalPointsSeparateThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], A_0, A_1 Typed[Set[Type0]], t, s Typed[Type0], k Typed[Set[Type0]], inv Typed[Fun[Type0, Type0]], P, Q Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th rationalPointsSeparateThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], A_0, A_1 ext.Typed[ext.Set[Type0]], t, s ext.Typed[Type0], k ext.Typed[ext.Set[Type0]], inv ext.Typed[ext.Fun[Type0, Type0]], P, Q ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(R, A_0, A_1, t, s, k, inv, P, Q)
 }
 
@@ -422,7 +423,7 @@ func (th rationalPointsSeparateThm) Read(instance any) rationalPointsSeparateRea
 	return rationalPointsSeparateReading{fact: Read(th.entry, instance)}
 }
 
-func (th rationalPointsSeparateReading) At[Type0 TypePhantom](k Typed[Set[Type0]], inv Typed[Fun[Type0, Type0]], P, Q Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th rationalPointsSeparateReading) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], inv ext.Typed[ext.Fun[Type0, Type0]], P, Q ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.fact.At(k, inv, P, Q)
 }
 
@@ -438,7 +439,7 @@ func (th transitionCoordinateRowsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th transitionCoordinateRowsThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], U, V Typed[Set[Type0]], t, s Typed[Type0], k Typed[Set[Type0]], inv Typed[Fun[Type0, Type0]], S Typed[Set[Nat]], i Typed[Nat], Q Typed[Fun2[Type0, Fun[Nat, Nat], Type0]]) Fact {
+func (th transitionCoordinateRowsThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], U, V ext.Typed[ext.Set[Type0]], t, s ext.Typed[Type0], k ext.Typed[ext.Set[Type0]], inv ext.Typed[ext.Fun[Type0, Type0]], S ext.Typed[ext.Set[Nat]], i ext.Typed[Nat], Q ext.Typed[ext.Fun2[Type0, ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.Inst[Type0]().At(R, U, V, t, s, k, inv, S, i, Q)
 }
 
@@ -450,6 +451,6 @@ func (th transitionCoordinateRowsThm) Read(instance any) transitionCoordinateRow
 	return transitionCoordinateRowsReading{fact: Read(th.entry, instance)}
 }
 
-func (th transitionCoordinateRowsReading) At[Type0 TypePhantom](k Typed[Set[Type0]], inv Typed[Fun[Type0, Type0]], S Typed[Set[Nat]], i Typed[Nat], Q Typed[Fun2[Type0, Fun[Nat, Nat], Type0]]) Fact {
+func (th transitionCoordinateRowsReading) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], inv ext.Typed[ext.Fun[Type0, Type0]], S ext.Typed[ext.Set[Nat]], i ext.Typed[Nat], Q ext.Typed[ext.Fun2[Type0, ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.fact.At(k, inv, S, i, Q)
 }

@@ -3,13 +3,15 @@
 // Typed theorem wrappers. See engine/xugo-engine.md, "The generated wrappers".
 // Regenerate with go generate ./library/proofs.
 
-// Package dedekind_critical_line — zeros of Dedekind zeta functions in the open critical strip.
+// Package dedekind_critical_line — zeros of Dedekind zeta functions in the open critical strip, from the bound on the double-window error.
 package dedekind_critical_line
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/double_window"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/symmetric_group"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	"github.com/euc-ai/xugo/library/registry"
@@ -24,6 +26,7 @@ import (
 // signature spells it. A proof file of this family names them bare.
 type (
 	Complex                    = complex_field.Complex
+	DoubleWindow               = double_window.DoubleWindow
 	FieldOps[X TypePhantom]    = field.FieldOps[X]
 	Permutation[X TypePhantom] = symmetric_group.Permutation[X]
 )
@@ -36,7 +39,7 @@ func (th cyclicHeckeCriticalLineThm) DepName() string { return th.entry.Name }
 
 func (th cyclicHeckeCriticalLineThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cyclicHeckeCriticalLineThm) At(F, E Typed[FieldOps[Complex]], ψ Typed[Fun[Prod[Fun[Set[Complex], Complex], Fun[Fun[Complex, Complex], Complex]], Complex]], ρ Typed[Fun[Permutation[Complex], Complex]], s Typed[Complex]) Fact {
+func (th cyclicHeckeCriticalLineThm) At(F, E ext.Typed[FieldOps[Complex]], ψ ext.Typed[ext.Fun[ext.Prod[ext.Fun[ext.Set[Complex], Complex], ext.Fun[ext.Fun[Complex, Complex], Complex]], Complex]], ρ ext.Typed[ext.Fun[Permutation[Complex], Complex]], s ext.Typed[Complex]) Fact {
 	return At(th.entry, F, E, ψ, ρ, s)
 }
 
@@ -48,7 +51,7 @@ func (th cyclicHeckeCriticalLineThm) Read(instance any) cyclicHeckeCriticalLineR
 	return cyclicHeckeCriticalLineReading{fact: Read(th.entry, instance)}
 }
 
-func (th cyclicHeckeCriticalLineReading) At(ψ Typed[Fun[Prod[Fun[Set[Complex], Complex], Fun[Fun[Complex, Complex], Complex]], Complex]], ρ Typed[Fun[Permutation[Complex], Complex]], s Typed[Complex]) Fact {
+func (th cyclicHeckeCriticalLineReading) At(ψ ext.Typed[ext.Fun[ext.Prod[ext.Fun[ext.Set[Complex], Complex], ext.Fun[ext.Fun[Complex, Complex], Complex]], Complex]], ρ ext.Typed[ext.Fun[Permutation[Complex], Complex]], s ext.Typed[Complex]) Fact {
 	return th.fact.At(ψ, ρ, s)
 }
 
@@ -64,7 +67,7 @@ func (th dedekindCriticalLineThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th dedekindCriticalLineThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], z Typed[Complex]) Fact {
+func (th dedekindCriticalLineThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], z ext.Typed[Complex]) Fact {
 	return th.Inst[Type0]().At(F, z)
 }
 
@@ -76,8 +79,80 @@ func (th dedekindCriticalLineThm) Read(instance any) dedekindCriticalLineReading
 	return dedekindCriticalLineReading{fact: Read(th.entry, instance)}
 }
 
-func (th dedekindCriticalLineReading) At(z Typed[Complex]) Fact {
+func (th dedekindCriticalLineReading) At(z ext.Typed[Complex]) Fact {
 	return th.fact.At(z)
+}
+
+type dedekindRightHalfStripThm struct{ entry *registry.ProofEntry }
+
+func (th dedekindRightHalfStripThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th dedekindRightHalfStripThm) DepName() string { return th.entry.Name }
+
+func (th dedekindRightHalfStripThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th dedekindRightHalfStripThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th dedekindRightHalfStripThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], z ext.Typed[Complex]) Fact {
+	return th.Inst[Type0]().At(F, z)
+}
+
+type dedekindRightHalfStripReading struct{ fact Fact }
+
+func (th dedekindRightHalfStripReading) AsFact() Fact { return th.fact }
+
+func (th dedekindRightHalfStripThm) Read(instance any) dedekindRightHalfStripReading {
+	return dedekindRightHalfStripReading{fact: Read(th.entry, instance)}
+}
+
+func (th dedekindRightHalfStripReading) At(z ext.Typed[Complex]) Fact {
+	return th.fact.At(z)
+}
+
+type frobeniusResiduesVanishThm struct{ entry *registry.ProofEntry }
+
+func (th frobeniusResiduesVanishThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th frobeniusResiduesVanishThm) DepName() string { return th.entry.Name }
+
+func (th frobeniusResiduesVanishThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th frobeniusResiduesVanishThm) At(K ext.Typed[FieldOps[Complex]], g ext.Typed[Permutation[Complex]], z ext.Typed[Complex]) Fact {
+	return At(th.entry, K, g, z)
+}
+
+type frobeniusResiduesVanishReading struct{ fact Fact }
+
+func (th frobeniusResiduesVanishReading) AsFact() Fact { return th.fact }
+
+func (th frobeniusResiduesVanishThm) Read(instance any) frobeniusResiduesVanishReading {
+	return frobeniusResiduesVanishReading{fact: Read(th.entry, instance)}
+}
+
+func (th frobeniusResiduesVanishReading) At(g ext.Typed[Permutation[Complex]], z ext.Typed[Complex]) Fact {
+	return th.fact.At(g, z)
+}
+
+type galoisWindowErrorBoundThm struct{ entry *registry.ProofEntry }
+
+func (th galoisWindowErrorBoundThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th galoisWindowErrorBoundThm) DepName() string { return th.entry.Name }
+
+func (th galoisWindowErrorBoundThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th galoisWindowErrorBoundThm) At(L ext.Typed[FieldOps[Complex]]) Fact {
+	return At(th.entry, L)
+}
+
+type galoisWindowErrorBoundReading struct{ fact Fact }
+
+func (th galoisWindowErrorBoundReading) AsFact() Fact { return th.fact }
+
+func (th galoisWindowErrorBoundThm) Read(instance any) galoisWindowErrorBoundReading {
+	return galoisWindowErrorBoundReading{fact: Read(th.entry, instance)}
 }
 
 type rationalHostDefThm struct{ entry *registry.ProofEntry }
@@ -100,6 +175,18 @@ func (th rationalIdealSeriesThm) DepName() string { return th.entry.Name }
 
 func (th rationalIdealSeriesThm) AsFact() Fact { return proof.NamedFact(th) }
 
+type rationalWindowErrorBoundThm struct{ entry *registry.ProofEntry }
+
+func (th rationalWindowErrorBoundThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rationalWindowErrorBoundThm) DepName() string { return th.entry.Name }
+
+func (th rationalWindowErrorBoundThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rationalWindowErrorBoundThm) At(k ext.Typed[Nat]) Fact {
+	return At(th.entry, k)
+}
+
 type riemannHypothesisThm struct{ entry *registry.ProofEntry }
 
 func (th riemannHypothesisThm) Entry() *registry.ProofEntry { return th.entry }
@@ -108,6 +195,102 @@ func (th riemannHypothesisThm) DepName() string { return th.entry.Name }
 
 func (th riemannHypothesisThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th riemannHypothesisThm) At(z Typed[Complex]) Fact {
+func (th riemannHypothesisThm) At(z ext.Typed[Complex]) Fact {
+	return At(th.entry, z)
+}
+
+type scalarCalibratedSystemExistsThm struct{ entry *registry.ProofEntry }
+
+func (th scalarCalibratedSystemExistsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th scalarCalibratedSystemExistsThm) DepName() string { return th.entry.Name }
+
+func (th scalarCalibratedSystemExistsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th scalarCalibratedSystemExistsThm) At(𝒲 ext.Typed[DoubleWindow], k ext.Typed[Nat], F ext.Typed[ext.Set[Nat]], U ext.Typed[Real], a ext.Typed[Nat], ε ext.Typed[Real]) Fact {
+	return At(th.entry, 𝒲, k, F, U, a, ε)
+}
+
+type scalarCalibratedSystemExistsReading struct{ fact Fact }
+
+func (th scalarCalibratedSystemExistsReading) AsFact() Fact { return th.fact }
+
+func (th scalarCalibratedSystemExistsThm) Read(instance any) scalarCalibratedSystemExistsReading {
+	return scalarCalibratedSystemExistsReading{fact: Read(th.entry, instance)}
+}
+
+func (th scalarCalibratedSystemExistsReading) At(F ext.Typed[ext.Set[Nat]], U ext.Typed[Real], a ext.Typed[Nat], ε ext.Typed[Real]) Fact {
+	return th.fact.At(F, U, a, ε)
+}
+
+type windowErrorUniformBoundThm struct{ entry *registry.ProofEntry }
+
+func (th windowErrorUniformBoundThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowErrorUniformBoundThm) DepName() string { return th.entry.Name }
+
+func (th windowErrorUniformBoundThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowErrorUniformBoundThm) At(K, E ext.Typed[FieldOps[Complex]], b ext.Typed[Real], k ext.Typed[Nat]) Fact {
+	return At(th.entry, K, E, b, k)
+}
+
+type windowErrorUniformBoundReading struct{ fact Fact }
+
+func (th windowErrorUniformBoundReading) AsFact() Fact { return th.fact }
+
+func (th windowErrorUniformBoundThm) Read(instance any) windowErrorUniformBoundReading {
+	return windowErrorUniformBoundReading{fact: Read(th.entry, instance)}
+}
+
+func (th windowErrorUniformBoundReading) At(E ext.Typed[FieldOps[Complex]], b ext.Typed[Real], k ext.Typed[Nat]) Fact {
+	return th.fact.At(E, b, k)
+}
+
+type windowScalarComparisonThm struct{ entry *registry.ProofEntry }
+
+func (th windowScalarComparisonThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th windowScalarComparisonThm) DepName() string { return th.entry.Name }
+
+func (th windowScalarComparisonThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th windowScalarComparisonThm) At(K, E ext.Typed[FieldOps[Complex]], b ext.Typed[Real], k ext.Typed[Nat]) Fact {
+	return At(th.entry, K, E, b, k)
+}
+
+type windowScalarComparisonReading struct{ fact Fact }
+
+func (th windowScalarComparisonReading) AsFact() Fact { return th.fact }
+
+func (th windowScalarComparisonThm) Read(instance any) windowScalarComparisonReading {
+	return windowScalarComparisonReading{fact: Read(th.entry, instance)}
+}
+
+func (th windowScalarComparisonReading) At(E ext.Typed[FieldOps[Complex]], b ext.Typed[Real], k ext.Typed[Nat]) Fact {
+	return th.fact.At(E, b, k)
+}
+
+type zetaRightHalfStripThm struct{ entry *registry.ProofEntry }
+
+func (th zetaRightHalfStripThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th zetaRightHalfStripThm) DepName() string { return th.entry.Name }
+
+func (th zetaRightHalfStripThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th zetaRightHalfStripThm) At(z ext.Typed[Complex]) Fact {
+	return At(th.entry, z)
+}
+
+type zetaZeroReflectionThm struct{ entry *registry.ProofEntry }
+
+func (th zetaZeroReflectionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th zetaZeroReflectionThm) DepName() string { return th.entry.Name }
+
+func (th zetaZeroReflectionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th zetaZeroReflectionThm) At(z ext.Typed[Complex]) Fact {
 	return At(th.entry, z)
 }

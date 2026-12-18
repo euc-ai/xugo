@@ -8,6 +8,7 @@ package convex
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
@@ -22,7 +23,7 @@ func (th combinationThm) DepName() string { return th.entry.Name }
 
 func (th combinationThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th combinationThm) At(s Typed[Set[Fun[Nat, Real]]], k Typed[Set[Nat]], u Typed[Fun[Nat, Real]], x Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th combinationThm) At(s ext.Typed[ext.Set[ext.Fun[Nat, Real]]], k ext.Typed[ext.Set[Nat]], u ext.Typed[ext.Fun[Nat, Real]], x ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return At(th.entry, s, k, u, x)
 }
 
@@ -34,7 +35,7 @@ func (th combinationThm) Read(instance any) combinationReading {
 	return combinationReading{fact: Read(th.entry, instance)}
 }
 
-func (th combinationReading) At(k Typed[Set[Nat]], u Typed[Fun[Nat, Real]], x Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th combinationReading) At(k ext.Typed[ext.Set[Nat]], u ext.Typed[ext.Fun[Nat, Real]], x ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return th.fact.At(k, u, x)
 }
 
@@ -46,7 +47,7 @@ func (th coneIterateThm) DepName() string { return th.entry.Name }
 
 func (th coneIterateThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th coneIterateThm) At(s Typed[Set[Fun[Nat, Real]]], k Typed[Set[Nat]], u Typed[Fun[Nat, Real]], x Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th coneIterateThm) At(s ext.Typed[ext.Set[ext.Fun[Nat, Real]]], k ext.Typed[ext.Set[Nat]], u ext.Typed[ext.Fun[Nat, Real]], x ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return At(th.entry, s, k, u, x)
 }
 
@@ -58,7 +59,7 @@ func (th coneIterateThm) Read(instance any) coneIterateReading {
 	return coneIterateReading{fact: Read(th.entry, instance)}
 }
 
-func (th coneIterateReading) At(k Typed[Set[Nat]], u Typed[Fun[Nat, Real]], x Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th coneIterateReading) At(k ext.Typed[ext.Set[Nat]], u ext.Typed[ext.Fun[Nat, Real]], x ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return th.fact.At(k, u, x)
 }
 
@@ -74,7 +75,7 @@ func (th convexDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th convexDefThm) At(s Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th convexDefThm) At(s ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, s)
 }
 
@@ -94,7 +95,7 @@ func (th interThm) DepName() string { return th.entry.Name }
 
 func (th interThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th interThm) At(s, t Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th interThm) At(s, t ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, s, t)
 }
 
@@ -106,7 +107,7 @@ func (th interThm) Read(instance any) interReading {
 	return interReading{fact: Read(th.entry, instance)}
 }
 
-func (th interReading) At(t Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th interReading) At(t ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return th.fact.At(t)
 }
 
@@ -118,7 +119,7 @@ func (th linearImageThm) DepName() string { return th.entry.Name }
 
 func (th linearImageThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th linearImageThm) At(L Typed[Fun2[Fun[Nat, Real], Nat, Real]], s Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th linearImageThm) At(L ext.Typed[ext.Fun2[ext.Fun[Nat, Real], Nat, Real]], s ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, L, s)
 }
 
@@ -130,7 +131,7 @@ func (th linearImageThm) Read(instance any) linearImageReading {
 	return linearImageReading{fact: Read(th.entry, instance)}
 }
 
-func (th linearImageReading) At(L Typed[Fun2[Fun[Nat, Real], Nat, Real]]) Fact {
+func (th linearImageReading) At(L ext.Typed[ext.Fun2[ext.Fun[Nat, Real], Nat, Real]]) Fact {
 	return th.fact.At(L)
 }
 
@@ -142,7 +143,7 @@ func (th positiveCombinationThm) DepName() string { return th.entry.Name }
 
 func (th positiveCombinationThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th positiveCombinationThm) At(s Typed[Set[Fun[Nat, Real]]], a, b Typed[Real], p, q Typed[Fun[Nat, Real]]) Fact {
+func (th positiveCombinationThm) At(s ext.Typed[ext.Set[ext.Fun[Nat, Real]]], a, b ext.Typed[Real], p, q ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, s, a, b, p, q)
 }
 
@@ -154,7 +155,7 @@ func (th positiveCombinationThm) Read(instance any) positiveCombinationReading {
 	return positiveCombinationReading{fact: Read(th.entry, instance)}
 }
 
-func (th positiveCombinationReading) At(a, b Typed[Real], p, q *Member[Fun[Nat, Real], on.Any]) proof.PremiseGroup {
+func (th positiveCombinationReading) At(a, b ext.Typed[Real], p, q *proof.Member[ext.Fun[Nat, Real], on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(a, b, p, q), p, q)
 }
 
@@ -166,7 +167,7 @@ func (th segmentThm) DepName() string { return th.entry.Name }
 
 func (th segmentThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th segmentThm) At(s Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th segmentThm) At(s ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, s)
 }
 
@@ -186,7 +187,7 @@ func (th vanishingWeightsThm) DepName() string { return th.entry.Name }
 
 func (th vanishingWeightsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th vanishingWeightsThm) At(k Typed[Set[Nat]], u Typed[Fun[Nat, Real]], x Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th vanishingWeightsThm) At(k ext.Typed[ext.Set[Nat]], u ext.Typed[ext.Fun[Nat, Real]], x ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return At(th.entry, k, u, x)
 }
 
@@ -198,6 +199,6 @@ func (th vanishingWeightsThm) Read(instance any) vanishingWeightsReading {
 	return vanishingWeightsReading{fact: Read(th.entry, instance)}
 }
 
-func (th vanishingWeightsReading) At(u Typed[Fun[Nat, Real]], x Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th vanishingWeightsReading) At(u ext.Typed[ext.Fun[Nat, Real]], x ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return th.fact.At(u, x)
 }

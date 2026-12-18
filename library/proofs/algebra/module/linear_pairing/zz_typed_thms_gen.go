@@ -8,6 +8,7 @@ package linear_pairing
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -44,7 +45,7 @@ func (th bilinearPairingDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th bilinearPairingDefThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], b Typed[Fun2[Type1, Type1, Type0]]) Fact {
+func (th bilinearPairingDefThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ModuleOps[Type0, Type1]], b ext.Typed[ext.Fun2[Type1, Type1, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, b)
 }
 
@@ -60,7 +61,7 @@ func (th nondegeneratePairingDualBasisThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th nondegeneratePairingDualBasisThm) At[Type0, Type1 TypePhantom](K Typed[FieldOps[Type0]], M Typed[ModuleOps[Type0, Type1]], b Typed[Fun2[Type1, Type1, Type0]], E Typed[Set[Type1]]) Fact {
+func (th nondegeneratePairingDualBasisThm) At[Type0, Type1 TypePhantom](K ext.Typed[FieldOps[Type0]], M ext.Typed[ModuleOps[Type0, Type1]], b ext.Typed[ext.Fun2[Type1, Type1, Type0]], E ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(K, M, b, E)
 }
 
@@ -75,7 +76,7 @@ func (th nondegeneratePairingDualBasisThm) Read[S interface {
 	return nondegeneratePairingDualBasisReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th nondegeneratePairingDualBasisReading[Car0]) At[Type0, Type1 TypePhantom](M Typed[ModuleOps[Type0, Type1]], b Typed[Fun2[Type1, Type1, Type0]], E Typed[Set[Type1]]) Fact {
+func (th nondegeneratePairingDualBasisReading[Car0]) At[Type0, Type1 TypePhantom](M ext.Typed[ModuleOps[Type0, Type1]], b ext.Typed[ext.Fun2[Type1, Type1, Type0]], E ext.Typed[ext.Set[Type1]]) Fact {
 	return th.fact.At(M, b, E)
 }
 
@@ -91,7 +92,7 @@ func (th nondegeneratePairingDualityIsoThm) Inst(bindA, bindB TypeBinding) Fact 
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th nondegeneratePairingDualityIsoThm) At[Type0, Type1 TypePhantom](K Typed[FieldOps[Type0]], M Typed[ModuleOps[Type0, Type1]], b Typed[Fun2[Type1, Type1, Type0]]) Fact {
+func (th nondegeneratePairingDualityIsoThm) At[Type0, Type1 TypePhantom](K ext.Typed[FieldOps[Type0]], M ext.Typed[ModuleOps[Type0, Type1]], b ext.Typed[ext.Fun2[Type1, Type1, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(K, M, b)
 }
 
@@ -106,7 +107,7 @@ func (th nondegeneratePairingDualityIsoThm) Read[S interface {
 	return nondegeneratePairingDualityIsoReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th nondegeneratePairingDualityIsoReading[Car0]) At[Type0, Type1 TypePhantom](M Typed[ModuleOps[Type0, Type1]], b Typed[Fun2[Type1, Type1, Type0]]) Fact {
+func (th nondegeneratePairingDualityIsoReading[Car0]) At[Type0, Type1 TypePhantom](M ext.Typed[ModuleOps[Type0, Type1]], b ext.Typed[ext.Fun2[Type1, Type1, Type0]]) Fact {
 	return th.fact.At(M, b)
 }
 
@@ -126,6 +127,6 @@ func (th pairingNondegenerateDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th pairingNondegenerateDefThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], b Typed[Fun2[Type1, Type1, Type0]]) Fact {
+func (th pairingNondegenerateDefThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ModuleOps[Type0, Type1]], b ext.Typed[ext.Fun2[Type1, Type1, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, b)
 }

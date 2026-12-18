@@ -8,6 +8,7 @@ package ring_transport
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -39,7 +40,7 @@ func (th transportBinaryOpAtImageThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th transportBinaryOpAtImageThm) At[Type0, Type1 TypePhantom](ι Typed[Fun[Type0, Type1]], c Typed[Set[Type0]], op Typed[Op[Type0]], x, y Typed[Type0]) Fact {
+func (th transportBinaryOpAtImageThm) At[Type0, Type1 TypePhantom](ι ext.Typed[ext.Fun[Type0, Type1]], c ext.Typed[ext.Set[Type0]], op ext.Typed[ext.Op[Type0]], x, y ext.Typed[Type0]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(ι, c, op, x, y)
 }
 
@@ -51,7 +52,7 @@ func (th transportBinaryOpAtImageThm) Read(instance any) transportBinaryOpAtImag
 	return transportBinaryOpAtImageReading{fact: Read(th.entry, instance)}
 }
 
-func (th transportBinaryOpAtImageReading) At[Type0 TypePhantom](op Typed[Op[Type0]], x, y *Member[Type0, on.Any]) proof.PremiseGroup {
+func (th transportBinaryOpAtImageReading) At[Type0 TypePhantom](op ext.Typed[ext.Op[Type0]], x, y *proof.Member[Type0, on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(op, x, y), x, y)
 }
 
@@ -71,7 +72,7 @@ func (th transportBinaryOpDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th transportBinaryOpDefThm) At[Type0, Type1 TypePhantom](ι Typed[Fun[Type0, Type1]], c Typed[Set[Type0]], op Typed[Op[Type0]], u, v Typed[Type1]) Fact {
+func (th transportBinaryOpDefThm) At[Type0, Type1 TypePhantom](ι ext.Typed[ext.Fun[Type0, Type1]], c ext.Typed[ext.Set[Type0]], op ext.Typed[ext.Op[Type0]], u, v ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(ι, c, op, u, v)
 }
 
@@ -87,7 +88,7 @@ func (th transportCommRingOnThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th transportCommRingOnThm) At[Type0, Type1 TypePhantom](ι Typed[Fun[Type0, Type1]], R Typed[RingOps[Type0]], c Typed[Set[Type0]]) Fact {
+func (th transportCommRingOnThm) At[Type0, Type1 TypePhantom](ι ext.Typed[ext.Fun[Type0, Type1]], R ext.Typed[RingOps[Type0]], c ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(ι, R, c)
 }
 
@@ -107,7 +108,7 @@ func (th transportFieldDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th transportFieldDefThm) At[Type0, Type1 TypePhantom](ι Typed[Fun[Type0, Type1]], F Typed[FieldOps[Type0]]) Fact {
+func (th transportFieldDefThm) At[Type0, Type1 TypePhantom](ι ext.Typed[ext.Fun[Type0, Type1]], F ext.Typed[FieldOps[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(ι, F)
 }
 
@@ -123,7 +124,7 @@ func (th transportFieldHomomorphismThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th transportFieldHomomorphismThm) At[Type0, Type1 TypePhantom](ι Typed[Fun[Type0, Type1]], F Typed[FieldOps[Type0]]) Fact {
+func (th transportFieldHomomorphismThm) At[Type0, Type1 TypePhantom](ι ext.Typed[ext.Fun[Type0, Type1]], F ext.Typed[FieldOps[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(ι, F)
 }
 
@@ -138,7 +139,7 @@ func (th transportFieldHomomorphismThm) Read[S interface {
 	return transportFieldHomomorphismReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th transportFieldHomomorphismReading[Car0]) At[Type0, Type1 TypePhantom](ι Typed[Fun[Type0, Type1]]) Fact {
+func (th transportFieldHomomorphismReading[Car0]) At[Type0, Type1 TypePhantom](ι ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.fact.At(ι)
 }
 
@@ -154,7 +155,7 @@ func (th transportFieldOnThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th transportFieldOnThm) At[Type0, Type1 TypePhantom](ι Typed[Fun[Type0, Type1]], F Typed[FieldOps[Type0]]) Fact {
+func (th transportFieldOnThm) At[Type0, Type1 TypePhantom](ι ext.Typed[ext.Fun[Type0, Type1]], F ext.Typed[FieldOps[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(ι, F)
 }
 
@@ -169,7 +170,7 @@ func (th transportFieldOnThm) Read[S interface {
 	return transportFieldOnReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th transportFieldOnReading[Car0]) At[Type0, Type1 TypePhantom](ι Typed[Fun[Type0, Type1]]) Fact {
+func (th transportFieldOnReading[Car0]) At[Type0, Type1 TypePhantom](ι ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.fact.At(ι)
 }
 
@@ -189,7 +190,7 @@ func (th transportRingDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th transportRingDefThm) At[Type0, Type1 TypePhantom](ι Typed[Fun[Type0, Type1]], R Typed[RingOps[Type0]]) Fact {
+func (th transportRingDefThm) At[Type0, Type1 TypePhantom](ι ext.Typed[ext.Fun[Type0, Type1]], R ext.Typed[RingOps[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(ι, R)
 }
 
@@ -205,7 +206,7 @@ func (th transportRingIsomorphismThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th transportRingIsomorphismThm) At[Type0, Type1 TypePhantom](ι Typed[Fun[Type0, Type1]], R Typed[RingOps[Type0]], c Typed[Set[Type0]]) Fact {
+func (th transportRingIsomorphismThm) At[Type0, Type1 TypePhantom](ι ext.Typed[ext.Fun[Type0, Type1]], R ext.Typed[RingOps[Type0]], c ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(ι, R, c)
 }
 
@@ -221,7 +222,7 @@ func (th transportUnaryOpAtImageThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th transportUnaryOpAtImageThm) At[Type0, Type1 TypePhantom](ι Typed[Fun[Type0, Type1]], c Typed[Set[Type0]], op Typed[Fun[Type0, Type0]], x Typed[Type0]) Fact {
+func (th transportUnaryOpAtImageThm) At[Type0, Type1 TypePhantom](ι ext.Typed[ext.Fun[Type0, Type1]], c ext.Typed[ext.Set[Type0]], op ext.Typed[ext.Fun[Type0, Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(ι, c, op, x)
 }
 
@@ -233,7 +234,7 @@ func (th transportUnaryOpAtImageThm) Read(instance any) transportUnaryOpAtImageR
 	return transportUnaryOpAtImageReading{fact: Read(th.entry, instance)}
 }
 
-func (th transportUnaryOpAtImageReading) At[Type0 TypePhantom](op Typed[Fun[Type0, Type0]], x *Member[Type0, on.Any]) proof.PremiseGroup {
+func (th transportUnaryOpAtImageReading) At[Type0 TypePhantom](op ext.Typed[ext.Fun[Type0, Type0]], x *proof.Member[Type0, on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(op, x), x)
 }
 
@@ -253,6 +254,6 @@ func (th transportUnaryOpDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th transportUnaryOpDefThm) At[Type0, Type1 TypePhantom](ι Typed[Fun[Type0, Type1]], c Typed[Set[Type0]], op Typed[Fun[Type0, Type0]], u Typed[Type1]) Fact {
+func (th transportUnaryOpDefThm) At[Type0, Type1 TypePhantom](ι ext.Typed[ext.Fun[Type0, Type1]], c ext.Typed[ext.Set[Type0]], op ext.Typed[ext.Fun[Type0, Type0]], u ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(ι, c, op, u)
 }

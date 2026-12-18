@@ -2,6 +2,7 @@
 package measure
 
 import (
+	_ "github.com/euc-ai/xugo/library/proofs/measure/geometry_of_numbers"
 	_ "github.com/euc-ai/xugo/library/proofs/measure/product_coordinates"
 	_ "github.com/euc-ai/xugo/library/proofs/measure/radon_representation"
 	_ "github.com/euc-ai/xugo/library/proofs/measure/smooth_average"

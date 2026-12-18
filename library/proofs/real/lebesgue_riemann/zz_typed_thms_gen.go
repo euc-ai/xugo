@@ -7,6 +7,7 @@
 package lebesgue_riemann
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -28,7 +29,7 @@ func (th arctanIntegralScaleThm) DepName() string { return th.entry.Name }
 
 func (th arctanIntegralScaleThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th arctanIntegralScaleThm) At(c Typed[Real]) Fact {
+func (th arctanIntegralScaleThm) At(c ext.Typed[Real]) Fact {
 	return At(th.entry, c)
 }
 
@@ -48,7 +49,7 @@ func (th lebesgueIntegralByCenteredWindowsThm) DepName() string { return th.entr
 
 func (th lebesgueIntegralByCenteredWindowsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lebesgueIntegralByCenteredWindowsThm) At(f Typed[Fun[Real, Real]], L Typed[Real]) Fact {
+func (th lebesgueIntegralByCenteredWindowsThm) At(f ext.Typed[ext.Fun[Real, Real]], L ext.Typed[Real]) Fact {
 	return At(th.entry, f, L)
 }
 
@@ -60,7 +61,7 @@ func (th lebesgueIntegralByWindowsThm) DepName() string { return th.entry.Name }
 
 func (th lebesgueIntegralByWindowsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lebesgueIntegralByWindowsThm) At(f Typed[Fun[Real, Real]], l, u Typed[Fun[Nat, Real]], L Typed[Real]) Fact {
+func (th lebesgueIntegralByWindowsThm) At(f ext.Typed[ext.Fun[Real, Real]], l, u ext.Typed[ext.Fun[Nat, Real]], L ext.Typed[Real]) Fact {
 	return At(th.entry, f, l, u, L)
 }
 
@@ -72,7 +73,7 @@ func (th lebesgueIntegralCutOffThm) DepName() string { return th.entry.Name }
 
 func (th lebesgueIntegralCutOffThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lebesgueIntegralCutOffThm) At(φ Typed[Fun[Real, Real]], a Typed[Real]) Fact {
+func (th lebesgueIntegralCutOffThm) At(φ ext.Typed[ext.Fun[Real, Real]], a ext.Typed[Real]) Fact {
 	return At(th.entry, φ, a)
 }
 
@@ -84,7 +85,7 @@ func (th lebesgueIntegralIntervalThm) DepName() string { return th.entry.Name }
 
 func (th lebesgueIntegralIntervalThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lebesgueIntegralIntervalThm) At(f Typed[Fun[Real, Real]], a, b Typed[Real]) Fact {
+func (th lebesgueIntegralIntervalThm) At(f ext.Typed[ext.Fun[Real, Real]], a, b ext.Typed[Real]) Fact {
 	return At(th.entry, f, a, b)
 }
 
@@ -96,7 +97,7 @@ func (th lebesgueIntegralIntervalThm) Read(instance any) lebesgueIntegralInterva
 	return lebesgueIntegralIntervalReading{fact: Read(th.entry, instance)}
 }
 
-func (th lebesgueIntegralIntervalReading) At(f Typed[Fun[Real, Real]]) Fact {
+func (th lebesgueIntegralIntervalReading) At(f ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return th.fact.At(f)
 }
 
@@ -108,7 +109,7 @@ func (th lebesgueNonnegIntegralAffineChangeThm) DepName() string { return th.ent
 
 func (th lebesgueNonnegIntegralAffineChangeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lebesgueNonnegIntegralAffineChangeThm) At(f Typed[Fun[Real, Real]], p, q Typed[Real]) Fact {
+func (th lebesgueNonnegIntegralAffineChangeThm) At(f ext.Typed[ext.Fun[Real, Real]], p, q ext.Typed[Real]) Fact {
 	return At(th.entry, f, p, q)
 }
 
@@ -120,7 +121,7 @@ func (th lebesgueNonnegIntegralBySymmetricWindowsThm) DepName() string { return 
 
 func (th lebesgueNonnegIntegralBySymmetricWindowsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lebesgueNonnegIntegralBySymmetricWindowsThm) At(f Typed[Fun[Real, Real]], m, w Typed[Real]) Fact {
+func (th lebesgueNonnegIntegralBySymmetricWindowsThm) At(f ext.Typed[ext.Fun[Real, Real]], m, w ext.Typed[Real]) Fact {
 	return At(th.entry, f, m, w)
 }
 
@@ -132,7 +133,7 @@ func (th lebesgueNonnegIntegralByWindowsThm) DepName() string { return th.entry.
 
 func (th lebesgueNonnegIntegralByWindowsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lebesgueNonnegIntegralByWindowsThm) At(f Typed[Fun[Real, Real]], l, u Typed[Fun[Nat, Real]]) Fact {
+func (th lebesgueNonnegIntegralByWindowsThm) At(f ext.Typed[ext.Fun[Real, Real]], l, u ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, f, l, u)
 }
 
@@ -144,7 +145,7 @@ func (th lebesgueNonnegIntegralOnIntervalThm) DepName() string { return th.entry
 
 func (th lebesgueNonnegIntegralOnIntervalThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lebesgueNonnegIntegralOnIntervalThm) At(f Typed[Fun[Real, Real]], l, u Typed[Real]) Fact {
+func (th lebesgueNonnegIntegralOnIntervalThm) At(f ext.Typed[ext.Fun[Real, Real]], l, u ext.Typed[Real]) Fact {
 	return At(th.entry, f, l, u)
 }
 
@@ -156,6 +157,6 @@ func (th lebesgueNonnegIntegralOnIntervalThm) Read(instance any) lebesgueNonnegI
 	return lebesgueNonnegIntegralOnIntervalReading{fact: Read(th.entry, instance)}
 }
 
-func (th lebesgueNonnegIntegralOnIntervalReading) At(f Typed[Fun[Real, Real]]) Fact {
+func (th lebesgueNonnegIntegralOnIntervalReading) At(f ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return th.fact.At(f)
 }

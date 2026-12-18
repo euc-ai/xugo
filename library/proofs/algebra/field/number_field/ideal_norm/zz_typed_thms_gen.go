@@ -8,6 +8,7 @@ package ideal_norm
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -39,7 +40,7 @@ func (th boundedNormIdealsFiniteThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th boundedNormIdealsFiniteThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], B Typed[Nat]) Fact {
+func (th boundedNormIdealsFiniteThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], B ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(L, B)
 }
 
@@ -54,7 +55,7 @@ func (th boundedNormIdealsFiniteThm) Read[S interface {
 	return boundedNormIdealsFiniteReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th boundedNormIdealsFiniteReading[Car0]) At(B Typed[Nat]) Fact {
+func (th boundedNormIdealsFiniteReading[Car0]) At(B ext.Typed[Nat]) Fact {
 	return th.fact.At(B)
 }
 
@@ -74,7 +75,7 @@ func (th fractionalNormDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fractionalNormDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], I Typed[Set[Type0]]) Fact {
+func (th fractionalNormDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], I ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(F, I)
 }
 
@@ -90,7 +91,7 @@ func (th fractionalNormExtensionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fractionalNormExtensionThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], I, J Typed[Set[Type0]]) Fact {
+func (th fractionalNormExtensionThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], I, J ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, I, J)
 }
 
@@ -105,7 +106,7 @@ func (th fractionalNormExtensionThm) Read[S interface {
 	return fractionalNormExtensionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fractionalNormExtensionReading[Car0]) At[Type0 TypePhantom](I, J Typed[Set[Type0]]) Fact {
+func (th fractionalNormExtensionReading[Car0]) At[Type0 TypePhantom](I, J ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(I, J)
 }
 
@@ -121,7 +122,7 @@ func (th idealNormAntitoneThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th idealNormAntitoneThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], I, J Typed[Set[Type0]]) Fact {
+func (th idealNormAntitoneThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], I, J ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, I, J)
 }
 
@@ -136,7 +137,7 @@ func (th idealNormAntitoneThm) Read[S interface {
 	return idealNormAntitoneReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th idealNormAntitoneReading[Car0]) At[Type0 TypePhantom](I, J Typed[Set[Type0]]) Fact {
+func (th idealNormAntitoneReading[Car0]) At[Type0 TypePhantom](I, J ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(I, J)
 }
 
@@ -156,7 +157,7 @@ func (th idealNormDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th idealNormDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], I Typed[Set[Type0]]) Fact {
+func (th idealNormDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], I ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(R, I)
 }
 
@@ -172,7 +173,7 @@ func (th idealNormMultiplicativeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th idealNormMultiplicativeThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], I, J Typed[Set[Type0]]) Fact {
+func (th idealNormMultiplicativeThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], I, J ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, I, J)
 }
 
@@ -187,7 +188,7 @@ func (th idealNormMultiplicativeThm) Read[S interface {
 	return idealNormMultiplicativeReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th idealNormMultiplicativeReading[Car0]) At[Type0 TypePhantom](I, J Typed[Set[Type0]]) Fact {
+func (th idealNormMultiplicativeReading[Car0]) At[Type0 TypePhantom](I, J ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(I, J)
 }
 
@@ -203,7 +204,7 @@ func (th idealNormPositiveThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th idealNormPositiveThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], I Typed[Set[Type0]]) Fact {
+func (th idealNormPositiveThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], I ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, I)
 }
 
@@ -218,7 +219,7 @@ func (th idealNormPositiveThm) Read[S interface {
 	return idealNormPositiveReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th idealNormPositiveReading[Car0]) At[Type0 TypePhantom](I Typed[Set[Type0]]) Fact {
+func (th idealNormPositiveReading[Car0]) At[Type0 TypePhantom](I ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(I)
 }
 
@@ -234,7 +235,7 @@ func (th numberIdealNormAsIdealIndexThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th numberIdealNormAsIdealIndexThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], I Typed[Set[Type0]]) Fact {
+func (th numberIdealNormAsIdealIndexThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], I ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(R, I)
 }
 
@@ -250,7 +251,7 @@ func (th principalIdealIndexAbsNormThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th principalIdealIndexAbsNormThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], a Typed[Type0]) Fact {
+func (th principalIdealIndexAbsNormThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], a ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, a)
 }
 
@@ -265,6 +266,6 @@ func (th principalIdealIndexAbsNormThm) Read[S interface {
 	return principalIdealIndexAbsNormReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th principalIdealIndexAbsNormReading[Car0]) At[Type0 TypePhantom](a Typed[Type0]) Fact {
+func (th principalIdealIndexAbsNormReading[Car0]) At[Type0 TypePhantom](a ext.Typed[Type0]) Fact {
 	return th.fact.At(a)
 }

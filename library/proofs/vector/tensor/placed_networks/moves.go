@@ -21,7 +21,7 @@ import (
 	"github.com/euc-ai/xugo/library/registry"
 )
 
-// moveAlongWire — moving the index m of a placed tensor to the site of a fresh
+// MoveAlongWire — moving the index m of a placed tensor to the site of a fresh
 // index α is a restriction of the tensor with a wire adjoined between α and a
 // second fresh index β that sits with m, the wire carrying the labels of m. The
 // restriction is a network of gates, one at each index of I and one at α, each
@@ -33,8 +33,8 @@ import (
 // coefficient is T's at t; at any other choice of the wired labels a gate fails
 // or the wire's ends disagree, and the term is zero. So T's coefficient at t is
 // the sum NetworkRestriction asks for, and the gates make the restriction.
-var moveAlongWire = moveAlongWireThm{family.Add(registry.ProofEntry{
-	Name: "moveAlongWire",
+var MoveAlongWire = moveAlongWireThm{family.Add(registry.ProofEntry{
+	Name: "MoveAlongWire",
 	Key:  "prop_91f38a0d9c75a853",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:comm_ring_on(A). ∀I:set(num). ∀T:site_tensor(A, num). ∀q:(num → B). ∀m α β:num.",
@@ -357,12 +357,12 @@ var moveAlongWire = moveAlongWireThm{family.Add(registry.ProofEntry{
 // of m. Where a = b there is nothing to move and the distance is zero.
 // Otherwise take two indices α and β outside I and adjoin a wire between them
 // carrying the labels of m, its end α at a and its end β with m at b. T with m
-// at a is a restriction of that wired tensor (moveAlongWire), so it costs no
+// at a is a restriction of that wired tensor (MoveAlongWire), so it costs no
 // more; and the wired tensor costs T with m at b plus the distance from a to b
 // times log₂ of the number of labels (WiredPrice).
 var PlacedIndexMove = placedIndexMoveThm{family.Add(registry.ProofEntry{
 	Name: "PlacedIndexMove",
-	Key:  "prop_b942d06ffc511145",
+	Key:  "prop_2438c6e9f3d45b1",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:integral_domain_on(A). " +
 			"∀M:set(B). " +
@@ -375,7 +375,7 @@ var PlacedIndexMove = placedIndexMoveThm{family.Add(registry.ProofEntry{
 		Hypotheses: []string{
 			"spectral_prices(R, M, H)",
 			"site_tensor_on(R, I, T)",
-			"∃y:(num → num → num). T.coeff(y) ≠ R.zero",
+			"site_nonzero(R, T)",
 			"m ∈ I",
 			"∀i:num. i ∈ I ∧ i ≠ m ⇒ p(i) ∈ M",
 			"a ∈ M",
@@ -447,7 +447,7 @@ var PlacedIndexMove = placedIndexMoveThm{family.Add(registry.ProofEntry{
 					"T is nonzero at a choice of its labels, which carries a label at m",
 					"T.labels(m) ≠ ∅",
 					BySets(
-						nonzero,
+						c.Unfolded(nonzero, site_tensor.SiteNonzeroDef),
 						offChoices,
 						mInI,
 						indexed_functions.IndexedFunctionsDef.At(
@@ -460,14 +460,15 @@ var PlacedIndexMove = placedIndexMoveThm{family.Add(registry.ProofEntry{
 						"    image(q, I ∪ {α, β}), "+
 						"    site_group(R, T, λi:num. COND(i = m, q(α), q(i))), "+
 						"    site_group(R, «wired»(T, α, β, T.labels(m)), q))",
-					By(onI, mInI, fresh, places, Read(moveAlongWire, ring).At(I, T, q, m, α, β)))
+					By(onI, mInI, fresh, places, Read(MoveAlongWire, ring).At(I, T, q, m, α, β)))
 				movedNonzero := c.Have(
 					"T is nonzero, and so is T placed with m moved",
-					"∃z:(B → num → num). site_group(R, T, λi:num. COND(i = m, q(α), q(i))).coeff(z) ≠ R.zero",
+					"site_nonzero(R, site_group(R, T, λi:num. COND(i = m, q(α), q(i))))",
 					By(
 						outside,
 						offChoices,
 						nonzero,
+						site_tensor.SiteNonzeroDef,
 						At(
 							index_placement.GroupNonzero,
 							ringOps,

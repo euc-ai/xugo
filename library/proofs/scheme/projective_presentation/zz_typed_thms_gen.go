@@ -7,6 +7,7 @@
 package projective_presentation
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -36,7 +37,7 @@ func (th chartEvaluationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chartEvaluationThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, K, l Typed[Set[Type0]], n, r Typed[Nat], x, z Typed[Fun[Nat, Type0]], H Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
+func (th chartEvaluationThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k, K, l ext.Typed[ext.Set[Type0]], n, r ext.Typed[Nat], x, z ext.Typed[ext.Fun[Nat, Type0]], H ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.Inst[Type0]().At(M, k, K, l, n, r, x, z, H)
 }
 
@@ -51,7 +52,7 @@ func (th chartEvaluationThm) Read[S interface {
 	return chartEvaluationReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th chartEvaluationReading[Car0]) At[Type0 TypePhantom](k, K, l Typed[Set[Type0]], n, r Typed[Nat], x, z Typed[Fun[Nat, Type0]], H Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
+func (th chartEvaluationReading[Car0]) At[Type0 TypePhantom](k, K, l ext.Typed[ext.Set[Type0]], n, r ext.Typed[Nat], x, z ext.Typed[ext.Fun[Nat, Type0]], H ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.fact.At(k, K, l, n, r, x, z, H)
 }
 
@@ -67,7 +68,7 @@ func (th chartPointFromMapThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chartPointFromMapThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, K, l Typed[Set[Type0]], n, r Typed[Nat], E Typed[Set[Fun[Fun[Nat, Nat], Type0]]], x Typed[Fun[Nat, Type0]], H Typed[Fun[Fun[Nat, Nat], Type0]], φ Typed[Fun[Type0, Type0]]) Fact {
+func (th chartPointFromMapThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k, K, l ext.Typed[ext.Set[Type0]], n, r ext.Typed[Nat], E ext.Typed[ext.Set[ext.Fun[ext.Fun[Nat, Nat], Type0]]], x ext.Typed[ext.Fun[Nat, Type0]], H ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]], φ ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.Inst[Type0]().At(M, k, K, l, n, r, E, x, H, φ)
 }
 
@@ -82,7 +83,7 @@ func (th chartPointFromMapThm) Read[S interface {
 	return chartPointFromMapReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th chartPointFromMapReading[Car0]) At[Type0 TypePhantom](k, K, l Typed[Set[Type0]], n, r Typed[Nat], E Typed[Set[Fun[Fun[Nat, Nat], Type0]]], x Typed[Fun[Nat, Type0]], H Typed[Fun[Fun[Nat, Nat], Type0]], φ Typed[Fun[Type0, Type0]]) Fact {
+func (th chartPointFromMapReading[Car0]) At[Type0 TypePhantom](k, K, l ext.Typed[ext.Set[Type0]], n, r ext.Typed[Nat], E ext.Typed[ext.Set[ext.Fun[ext.Fun[Nat, Nat], Type0]]], x ext.Typed[ext.Fun[Nat, Type0]], H ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]], φ ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.fact.At(k, K, l, n, r, E, x, H, φ)
 }
 
@@ -98,7 +99,7 @@ func (th chartPointsDeterminedThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chartPointsDeterminedThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, K, l Typed[Set[Type0]], n, r Typed[Nat], x Typed[Fun[Nat, Type0]], H Typed[Fun[Fun[Nat, Nat], Type0]], φ, ψ Typed[Fun[Type0, Type0]]) Fact {
+func (th chartPointsDeterminedThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k, K, l ext.Typed[ext.Set[Type0]], n, r ext.Typed[Nat], x ext.Typed[ext.Fun[Nat, Type0]], H ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]], φ, ψ ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.Inst[Type0]().At(M, k, K, l, n, r, x, H, φ, ψ)
 }
 
@@ -113,7 +114,7 @@ func (th chartPointsDeterminedThm) Read[S interface {
 	return chartPointsDeterminedReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th chartPointsDeterminedReading[Car0]) At[Type0 TypePhantom](k, K, l Typed[Set[Type0]], n, r Typed[Nat], x Typed[Fun[Nat, Type0]], H Typed[Fun[Fun[Nat, Nat], Type0]], φ, ψ Typed[Fun[Type0, Type0]]) Fact {
+func (th chartPointsDeterminedReading[Car0]) At[Type0 TypePhantom](k, K, l ext.Typed[ext.Set[Type0]], n, r ext.Typed[Nat], x ext.Typed[ext.Fun[Nat, Type0]], H ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]], φ, ψ ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.fact.At(k, K, l, n, r, x, H, φ, ψ)
 }
 
@@ -129,7 +130,7 @@ func (th formRatiosDetermineThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th formRatiosDetermineThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k Typed[Set[Type0]], n, r Typed[Nat], E Typed[Set[Fun[Fun[Nat, Nat], Type0]]], z, w Typed[Fun[Nat, Type0]], H Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
+func (th formRatiosDetermineThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], n, r ext.Typed[Nat], E ext.Typed[ext.Set[ext.Fun[ext.Fun[Nat, Nat], Type0]]], z, w ext.Typed[ext.Fun[Nat, Type0]], H ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.Inst[Type0]().At(M, k, n, r, E, z, w, H)
 }
 
@@ -144,7 +145,7 @@ func (th formRatiosDetermineThm) Read[S interface {
 	return formRatiosDetermineReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th formRatiosDetermineReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], n, r Typed[Nat], E Typed[Set[Fun[Fun[Nat, Nat], Type0]]], z, w Typed[Fun[Nat, Type0]], H Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
+func (th formRatiosDetermineReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], n, r ext.Typed[Nat], E ext.Typed[ext.Set[ext.Fun[ext.Fun[Nat, Nat], Type0]]], z, w ext.Typed[ext.Fun[Nat, Type0]], H ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.fact.At(k, n, r, E, z, w, H)
 }
 
@@ -160,7 +161,7 @@ func (th pointsMatchChartsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pointsMatchChartsThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, K Typed[Set[Type0]], n, r, m Typed[Nat], E Typed[Set[Fun[Fun[Nat, Nat], Type0]]], x Typed[Fun[Nat, Type0]], F, G Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
+func (th pointsMatchChartsThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k, K ext.Typed[ext.Set[Type0]], n, r, m ext.Typed[Nat], E ext.Typed[ext.Set[ext.Fun[ext.Fun[Nat, Nat], Type0]]], x ext.Typed[ext.Fun[Nat, Type0]], F, G ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.Inst[Type0]().At(M, k, K, n, r, m, E, x, F, G)
 }
 
@@ -175,7 +176,7 @@ func (th pointsMatchChartsThm) Read[S interface {
 	return pointsMatchChartsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th pointsMatchChartsReading[Car0]) At[Type0 TypePhantom](k, K Typed[Set[Type0]], n, r, m Typed[Nat], E Typed[Set[Fun[Fun[Nat, Nat], Type0]]], x Typed[Fun[Nat, Type0]], F, G Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
+func (th pointsMatchChartsReading[Car0]) At[Type0 TypePhantom](k, K ext.Typed[ext.Set[Type0]], n, r, m ext.Typed[Nat], E ext.Typed[ext.Set[ext.Fun[ext.Fun[Nat, Nat], Type0]]], x ext.Typed[ext.Fun[Nat, Type0]], F, G ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.fact.At(k, K, n, r, m, E, x, F, G)
 }
 
@@ -191,7 +192,7 @@ func (th projectiveGenusIsCurveGenusThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th projectiveGenusIsCurveGenusThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, K Typed[Set[Type0]], n, r Typed[Nat], E Typed[Set[Fun[Fun[Nat, Nat], Type0]]], x Typed[Fun[Nat, Type0]], F, G Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
+func (th projectiveGenusIsCurveGenusThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k, K ext.Typed[ext.Set[Type0]], n, r ext.Typed[Nat], E ext.Typed[ext.Set[ext.Fun[ext.Fun[Nat, Nat], Type0]]], x ext.Typed[ext.Fun[Nat, Type0]], F, G ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.Inst[Type0]().At(M, k, K, n, r, E, x, F, G)
 }
 
@@ -206,7 +207,7 @@ func (th projectiveGenusIsCurveGenusThm) Read[S interface {
 	return projectiveGenusIsCurveGenusReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th projectiveGenusIsCurveGenusReading[Car0]) At[Type0 TypePhantom](k, K Typed[Set[Type0]], n, r Typed[Nat], E Typed[Set[Fun[Fun[Nat, Nat], Type0]]], x Typed[Fun[Nat, Type0]], F, G Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
+func (th projectiveGenusIsCurveGenusReading[Car0]) At[Type0 TypePhantom](k, K ext.Typed[ext.Set[Type0]], n, r ext.Typed[Nat], E ext.Typed[ext.Set[ext.Fun[ext.Fun[Nat, Nat], Type0]]], x ext.Typed[ext.Fun[Nat, Type0]], F, G ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.fact.At(k, K, n, r, E, x, F, G)
 }
 
@@ -222,7 +223,7 @@ func (th smoothProjectiveBiaffinePresentationThm) Inst[Type0 TypePhantom]() Fact
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th smoothProjectiveBiaffinePresentationThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k Typed[Set[Type0]], n Typed[Nat], E Typed[Set[Fun[Fun[Nat, Nat], Type0]]]) Fact {
+func (th smoothProjectiveBiaffinePresentationThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], n ext.Typed[Nat], E ext.Typed[ext.Set[ext.Fun[ext.Fun[Nat, Nat], Type0]]]) Fact {
 	return th.Inst[Type0]().At(M, k, n, E)
 }
 
@@ -237,6 +238,6 @@ func (th smoothProjectiveBiaffinePresentationThm) Read[S interface {
 	return smoothProjectiveBiaffinePresentationReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th smoothProjectiveBiaffinePresentationReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], n Typed[Nat], E Typed[Set[Fun[Fun[Nat, Nat], Type0]]]) Fact {
+func (th smoothProjectiveBiaffinePresentationReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], n ext.Typed[Nat], E ext.Typed[ext.Set[ext.Fun[ext.Fun[Nat, Nat], Type0]]]) Fact {
 	return th.fact.At(k, n, E)
 }

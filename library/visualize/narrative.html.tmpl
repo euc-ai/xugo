@@ -1,0 +1,759 @@
+<!doctype html>
+<!--NOTICE-->
+<html lang="en" data-tongue="<!--TONGUE-->">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<!--HEAD-->
+<script>document.documentElement.classList.add("scripted");</script>
+<style>
+  /* The site's colours, and with them a hue for each stream of the
+     watershed that is not the root's own. */
+  :root, :root.light, :root[data-theme="light"] {
+    --bg: #ffffff;
+    --foreground: #0f172a;
+    --muted-foreground: #64748b;
+    --card: #f8fafc;
+    --card-border: #cbd5e1;
+    --primary: #2563eb;
+    --primary-foreground: #ffffff;
+    --down: #4d8579;
+    --focus: #ea580c;
+    --up: #b98a2a;
+    --warning: #d97706;
+    --faint: #94a3b8;
+    --band: #f1f5f9;
+    --stem: #334155;
+    --h1: #2f6fdb; --h2: #0f8a6d; --h3: #d2691e; --h4: #7c55d4; --h5: #cf4777; --h6: #1290a3; --h7: #a3830f;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not(.light):not([data-theme="light"]) {
+      --bg: #0f172a;
+      --foreground: #e2e8f0;
+      --muted-foreground: #94a3b8;
+      --card: #1e293b;
+      --card-border: #334155;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --down: #7dbcae;
+      --focus: #f97316;
+      --up: #e0b455;
+      --warning: #f59e0b;
+      --faint: #64748b;
+      --band: #1c2940;
+      --stem: #cbd5e1;
+      --h1: #7aa7f5; --h2: #4cc9a4; --h3: #f0a35e; --h4: #b79cf5; --h5: #ee8db1; --h6: #5ccbdc; --h7: #d8be55;
+      color-scheme: dark;
+    }
+  }
+  :root.dark, :root[data-theme="dark"] {
+    --bg: #0f172a;
+    --foreground: #e2e8f0;
+    --muted-foreground: #94a3b8;
+    --card: #1e293b;
+    --card-border: #334155;
+    --primary: #3b82f6;
+    --primary-foreground: #ffffff;
+    --down: #7dbcae;
+    --focus: #f97316;
+    --up: #e0b455;
+    --warning: #f59e0b;
+    --faint: #64748b;
+    --band: #1c2940;
+    --stem: #cbd5e1;
+    --h1: #7aa7f5; --h2: #4cc9a4; --h3: #f0a35e; --h4: #b79cf5; --h5: #ee8db1; --h6: #5ccbdc; --h7: #d8be55;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    color: var(--foreground);
+    font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .main { flex: 1; min-height: 0; display: flex; }
+  /* The narrative is read down its pane: the watershed, at the size it
+     is drawn at and scrolled sideways where the pane is narrower, and
+     under it the questions and their answers in a column a line reads
+     in. The title, the watershed and the column are set in the window's
+     width, not the pane's, so that none of them moves as the sidebar
+     comes out and goes in: the sidebar stands over what of them it
+     covers. --room is the window's width within the pane's padding. */
+  .story { --room: calc(100vw - 48px); flex: 1; min-width: 0; overflow-x: hidden; overflow-y: auto; padding: 30px 24px 380px; }
+  .story-head { width: min(1120px, var(--room)); margin: 0 0 26px max(0px, calc((var(--room) - 1120px) / 2)); text-align: center; }
+  .story-head h1, .qa h2 { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Songti SC", "Noto Serif CJK SC", serif; }
+  .story-head h1 { margin: 0; font-size: 27px; line-height: 1.35; font-weight: 650; }
+  .figure { overflow-x: auto; margin: 0 0 44px; padding: 0 0 44px; border-bottom: 1px solid var(--card-border); }
+  .text { width: min(720px, var(--room)); margin: 0 0 0 max(0px, calc((var(--room) - 720px) / 2)); font-size: 16px; line-height: 1.8; }
+  .text code, .sh code { padding: 0.1em 0.35em; border-radius: 4px; background: var(--card); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88em; }
+  .text a { color: inherit; text-decoration-color: var(--faint); text-underline-offset: 3px; }
+  .text a:hover { color: var(--primary); }
+  .qa { position: relative; margin: 0 0 42px; }
+  .qa h2 { margin: 0 0 10px; font-size: 20px; line-height: 1.5; font-weight: 650; }
+  .qa .n { position: absolute; left: -2.6em; top: 0.72em; width: 1.9em; text-align: right; color: var(--faint); font: 500 13px/1 system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+  .qa p { margin: 0 0 14px; }
+  .qa p:last-child { margin-bottom: 0; }
+  @media (max-width: 859px) { .qa .n { position: static; display: inline-block; width: auto; margin-right: 0.6em; } }
+  /* The card in the pane's bottom left corner, which stays where it is
+     as the narrative is scrolled under it: where a reader's own
+     questions go. */
+  .ask {
+    position: absolute;
+    left: 16px;
+    bottom: 18px;
+    z-index: 3;
+    width: 200px;
+    max-width: calc(100% - 32px);
+    margin: 0;
+    padding: 11px 14px 12px;
+    border: 1px solid var(--card-border);
+    border-radius: 6px;
+    background: var(--bg);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
+    font-size: 13px;
+    line-height: 1.65;
+  }
+  .ask a { color: var(--primary); text-underline-offset: 3px; }
+  /* The card's close button, in its top right corner with the first
+     lines of the card's words around it. A reader that runs no script
+     is not offered it. */
+  .ask-close {
+    display: none;
+    float: right;
+    width: 22px;
+    height: 22px;
+    margin: -6px -9px 0 6px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--muted-foreground);
+    font: 18px/22px system-ui, sans-serif;
+    cursor: pointer;
+  }
+  .scripted .ask-close { display: block; }
+  .ask-close:hover, .ask-close:focus-visible { background: var(--card); color: var(--foreground); }
+  /* The card is said in the tongue of the page's questions. */
+  .ask[lang="zh"], [data-tongue="zh"] .ask[lang="en"] { display: none; }
+  [data-tongue="zh"] .ask[lang="zh"] { display: block; }
+  /* The links to the narrative in its other tongues, at the top bar's
+     right end. */
+  .tongues { display: flex; gap: 6px; }
+  /* Words that name a member: one of the watershed in the colour of its
+     stream, any other in grey. */
+  .ref { --c: var(--muted-foreground); border-bottom: 1.5px solid color-mix(in srgb, var(--c) 50%, transparent); border-radius: 2px 2px 0 0; cursor: pointer; transition: background-color 120ms ease, border-color 120ms ease; }
+  .ref:hover, .ref:focus-visible, .ref.lit { background: color-mix(in srgb, var(--c) 16%, transparent); border-bottom-color: var(--c); outline: none; }
+  /* The watershed: a stream a column, a member a row. */
+  #river { display: block; height: auto; margin: 0 0 0 max(0px, calc((var(--room) - var(--drawn, 0px)) / 2)); overflow: visible; }
+  #river text { font-size: 12.5px; fill: var(--foreground); }
+  #river .root text { font-weight: 700; }
+  #river .line { fill: none; stroke: var(--c); }
+  #river .edge { fill: none; stroke: var(--c); stroke-width: 2.6; stroke-linecap: round; opacity: 0; }
+  #river .canal { color: var(--faint); opacity: 0.8; }
+  #river .canal path { fill: none; stroke: currentColor; stroke-width: 1.2; stroke-dasharray: 3 3; }
+  #river .canal polygon { fill: currentColor; }
+  #river .canal.on { opacity: 1; color: var(--c); }
+  #river .canal.on path { stroke-width: 1.6; }
+  #river .node circle { fill: var(--c); stroke: var(--bg); stroke-width: 1.5; }
+  #river .ghost circle { fill: var(--bg); stroke: var(--c); }
+  #river .ghost text { fill: var(--muted-foreground); }
+  #river .band { fill: var(--band); opacity: 0; }
+  #river .hit { fill: transparent; cursor: pointer; }
+  #river .lines, #river .canal, #river .node, #river .edge, #river .band { transition: opacity 120ms ease; }
+  #river.focus .lines { opacity: 0.3; }
+  #river.focus .canal { opacity: 0.2; }
+  #river.focus .node { opacity: 0.4; }
+  #river.focus .node.warm, #river.focus .node.near, #river.focus .node.hot, #river.focus .node.pin { opacity: 1; }
+  #river .node.hot text, #river .node.pin text { font-weight: 700; fill: var(--foreground); }
+  #river .node.hot circle { stroke: var(--c); stroke-width: 3.5; }
+  #river .ghost.hot circle { stroke-width: 2.5; }
+  #river .band.on, #river .edge.on { opacity: 1; }
+  #river .band.pin { opacity: 1; stroke: var(--faint); }
+  /* The head of a stream's column: its title, and the paragraph on what
+     the stream gives the proof. It is laid out once in the gauge, outside
+     the figure, to learn its height. */
+  .sh { font-size: 12px; line-height: 1.62; color: color-mix(in srgb, var(--foreground) 84%, var(--bg)); }
+  .sh .s-title { margin: 0 0 4px; font-size: 13.5px; line-height: 1.4; font-weight: 650; color: var(--c); }
+  .sh p { margin: 0 0 6px; }
+  .sh p:last-child { margin: 0; }
+  #gauge { position: absolute; left: -9999px; top: 0; visibility: hidden; }
+  /* The page holds its sidebar as written (visualize.ownSide) for a
+     reader that runs no script; a page whose script runs writes the
+     sidebar itself. */
+  .scripted .prerendered { display: none; }
+  .prerendered { display: flex; flex-direction: column; gap: 18px; }
+  .prerendered h1 { margin: 0; font-size: 19px; }
+  .prerendered ul { margin: 4px 0 0; padding-left: 16px; }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <div class="controls">
+    <a class="pill-btn" href="../" title="The site's front page, one directory above the corpus">XuGo</a>
+    <a class="pill-btn" href="./" title="The family graph: the whole corpus">Corpus</a>
+    <input id="search" class="search-input" type="text" placeholder="Find a theorem or a family" />
+    <button id="btn-clear" class="pill-btn hidden" type="button">Clear focus</button>
+  </div>
+  <div id="readout" class="readout"></div>
+  <div class="tongues"><!--TONGUES--></div>
+</div>
+
+<div class="main">
+  <div class="canvas-pane">
+    <div id="story" class="story">
+      <header class="story-head">
+        <h1 id="title"></h1>
+      </header>
+      <div class="figure"><svg id="river" role="img" aria-label="The proof's outline drawn downward: a stream a column, premises flowing into the results that cite them"></svg></div>
+      <div class="text" id="text"></div>
+    </div>
+    <p class="ask" lang="en"><button class="ask-close" type="button" aria-label="Close" title="Close">×</button>If you have other questions about this proof, ask your AI assistant to read <a class="proof-data">proof_data.json</a>. It holds the proof's complete citation graph, the definitions its statements use, and a structural analysis; your assistant can analyze it and answer. If the assistant needs other statements, glosses or cards, have it visit the corresponding XuGo pages.</p>
+    <p class="ask" lang="zh"><button class="ask-close" type="button" aria-label="关闭" title="关闭">×</button>如果你有关于这个证明的其它问题，请让你的 AI 助手读取这份 <a class="proof-data">proof_data.json</a>，里面有完整的证明引用图、命题用到的定义和结构分析，你的 AI 助手会分析其内容并回答。如果 AI 助手需要查阅其它相关命题、说明和卡片的内容，请让它访问对应的 XuGo 页面。</p>
+  </div>
+
+  <div class="divider" role="separator" aria-orientation="vertical" aria-label="Resize the sidebar" tabindex="0"
+       title="Drag to resize the sidebar; double-click for its first width"></div>
+
+  <aside id="sidebar" class="sidebar unit-side">
+    <div id="side" class="side-body"><!--SIDE--></div>
+  </aside>
+</div>
+<div id="gauge" class="sh" aria-hidden="true"></div>
+
+<!--SHARED-->
+<script>
+(async function () {
+  "use strict";
+
+  // The narrative of the unit the page is written for, which its
+  // sidebar as written names (visualize.Narrative): the page reads it
+  // from the site's files, draws its watershed and sets its questions
+  // and answers under it, in the page's tongue. What the sidebar and a card say of a member is
+  // read from the member's family's file, as on every member's page.
+  const SITE = window.xugoSite;
+  const { plural, escHtml, unitSide, unitCard } = SITE.say;
+  const side = document.getElementById("side");
+  const named = side.querySelector("[data-member]").dataset.member;
+  // The card's close button takes the card away, in both tongues, until
+  // the page is opened again.
+  document.querySelectorAll(".ask-close").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll(".ask").forEach(card => card.remove());
+  }));
+  let DATA, UNITS;
+  try {
+    DATA = await SITE.narrative(named);
+    const nodes = Object.entries(DATA.watershed.nodes);
+    UNITS = new Map(await Promise.all(nodes.map(async ([key, id]) => [key, await SITE.unit(id)])));
+  } catch (refused) {
+    side.innerHTML = `<div class="muted">The narrative of ${escHtml(named)} could not be read (${escHtml(refused.message)}).</div>`;
+    return;
+  }
+  const W = DATA.watershed;
+  const byId = {};
+  for (const key in W.nodes) byId[W.nodes[key]] = key;
+
+  const main = document.querySelector(".main");
+  const story = document.getElementById("story");
+  const figure = document.querySelector(".figure");
+  const svg = document.getElementById("river");
+  const text = document.getElementById("text");
+  const gauge = document.getElementById("gauge");
+  const sidebar = document.getElementById("sidebar");
+  const readout = document.getElementById("readout");
+  const btnClear = document.getElementById("btn-clear");
+  const searchEl = document.getElementById("search");
+
+  // The watershed's measures, in the units of its drawing: a row's
+  // height, the least width of a column whose head has a description, a
+  // lane's width, and the gaps between columns side by side and between
+  // a column and the member it joins.
+  const ROW = 23, HEAD = 264, LANE = 16, GAPX = 24, GAPY = 58;
+  // A member's name on its row: a long one is cut, and its card gives it
+  // whole.
+  const short = k => k.length > 28 ? k.slice(0, 27) + "…" : k;
+
+  // The member locked, by its key, and the row of it kept in sight; a
+  // member the text names that is not on the watershed, held in the
+  // sidebar by its ID; the sidebar, a drawer, out as the page opens; what
+  // the search asks; and what is under the pointer (light).
+  let pinned = null;
+  let anchor = null;
+  let beside = null;
+  let sideOpen = true;
+  let query = "";
+  let shown = [[], []];
+  let sideKey = null;
+  let els = { nodes: [], bands: [], links: [] };
+
+  // The watershed as a river tree. Every member flows along one
+  // citation, its first in its own stream, to the member that cites it.
+  // A member's own stream is the one furthest upstream that cites it;
+  // the root, which nothing cites, lies in the stream listed first,
+  // whether or not that stream has an edge. A second citation of a
+  // member is a canal, a dashed grey line, when both ends lie in one
+  // piece of a stream, and otherwise a ghost: the member named once more
+  // beside the one that cites it, with a line in the colour of the
+  // stream it lies in.
+  function model(W) {
+    const K = Object.keys(W.nodes), nS = W.streams.length, E = [];
+    W.streams.forEach((s, si) => s.edges.forEach(([a, b], i) => { if (a !== b) E.push({a, b, s: si, i}); }));
+    const from = {}, into = {};
+    K.forEach(k => { from[k] = new Set(); into[k] = new Set(); });
+    E.forEach(e => { from[e.a].add(e.s); into[e.b].add(e.s); });
+    // A stream that proves what another cites lies upstream of it;
+    // the listing orders the rest.
+    const before = Array.from({length: nS}, () => new Set());
+    K.forEach(k => into[k].forEach(a => from[k].forEach(b => { if (a !== b) before[b].add(a); })));
+    const rank = [], done = new Set();
+    while (done.size < nS) {
+      const open = [...Array(nS).keys()].filter(s => !done.has(s));
+      const s = open.find(s => [...before[s]].every(a => done.has(a))) ?? open[0];
+      rank[s] = done.size; done.add(s);
+    }
+    const first = set => [...set].sort((a, b) => rank[a] - rank[b])[0];
+    const home = {}, out = {}, ins = {}, main = {}, canals = {};
+    K.forEach(k => { home[k] = (from[k].size ? first(from[k]) : first(into[k])) ?? 0; ins[k] = []; });
+    if (W.root in home && !from[W.root].size) home[W.root] = 0;
+    K.forEach(k => { out[k] = E.find(e => e.a === k && e.s === home[k]); });
+    // The piece of a stream a member lies in, named by the member
+    // where the piece leaves the stream.
+    const piece = k => { let n = k; for (let i = 0; i < K.length && out[n] && home[out[n].b] === home[n]; i++) n = out[n].b; return n; };
+    const seen = new Set(E.filter(e => out[e.a] === e).map(e => e.a + ">" + e.b));
+    [...E].sort((x, y) => rank[x.s] - rank[y.s] || x.i - y.i).forEach(e => {
+      const id = e.a + ">" + e.b;
+      if (out[e.a] === e) ins[e.b].push({k: e.a, e});
+      else if (!seen.has(id)) {
+        seen.add(id);
+        if (piece(e.a) === piece(e.b)) (canals[piece(e.b)] ||= []).push(e);
+        else ins[e.b].push({k: e.a, e, ghost: true});
+      }
+    });
+    // Along a stream, the member that continues it stands straight
+    // above its user.
+    K.forEach(k => { main[k] = ins[k].find(it => !it.ghost && home[it.k] === home[k])?.k; });
+    const flow = {}, walking = new Set();
+    const count = k => {
+      if (flow[k] !== undefined) return flow[k];
+      if (walking.has(k)) return 0;
+      walking.add(k);
+      return flow[k] = 1 + ins[k].reduce((n, it) => n + (it.ghost ? 0 : count(it.k)), 0);
+    };
+    K.forEach(count);
+    const rootStream = home[W.root] ?? 0, hue = {};
+    let h = 0;
+    W.streams.forEach((_, s) => { hue[s] = s === rootStream ? "var(--stem)" : `var(--h${1 + h++ % 7})`; });
+    const tops = K.filter(k => !out[k]).sort((a, b) => (a === W.root) - (b === W.root));
+    return {K, home, out, ins, main, flow, canals, hue, tops};
+  }
+  const M = model(W);
+
+  // A piece of a stream is a column, one member a row: the member that
+  // continues the stream in the lane of its user, every other inflow
+  // from the same stream one lane to the right. The streams that flow
+  // into a member of the column from outside stand side by side above
+  // that member, each a column of its own. A stream's title and
+  // description head its column, above its first row.
+  function draw() {
+    const {home, out, ins, main, flow, canals, hue, tops} = M;
+    const ctx = document.createElement("canvas").getContext("2d"), family = getComputedStyle(document.body).fontFamily;
+    const wide = (t, weight, px) => { ctx.font = `${weight} ${px}px ${family}`; return ctx.measureText(t).width; };
+    const titled = new Set(), boxes = [], pos = {};
+    // A head's HTML at the width it will have in the figure, and its
+    // height there.
+    const gauged = (html, width) => {
+      gauge.style.width = `${width}px`;
+      gauge.innerHTML = html;
+      return {html: gauge.innerHTML, w: width, h: Math.ceil(gauge.getBoundingClientRect().height)};
+    };
+
+    const layout = O => {
+      const rows = [], done = new Set();
+      const walk = (k, lane) => {
+        if (done.has(k)) return null;
+        done.add(k);
+        const r = {k, lane, sides: [], tribs: []};
+        if (main[k]) r.main = walk(main[k], lane);
+        r.first = rows.length;
+        ins[k].forEach(it => {
+          if (it.ghost) { const g = {k: it.k, lane: lane + 1, ghost: true}; rows.push(g); r.sides.push(g); }
+          else if (it.k === main[k]) return;
+          else if (home[it.k] === home[k]) { const c = walk(it.k, lane + 1); if (c) r.sides.push(c); }
+          else r.tribs.push(it.k);
+        });
+        rows.push(r);
+        return r;
+      };
+      walk(O, 0);
+      const rowOf = {};
+      rows.forEach((r, i) => { if (!r.ghost) rowOf[r.k] = i; });
+      const maxLane = Math.max(...rows.map(r => r.lane)), taken = [];
+      // A canal runs down a lane of its own between the tree and
+      // the names; the shorter ones take the inner lanes.
+      const own = (canals[O] || []).map(e => ({e, lo: Math.min(rowOf[e.a], rowOf[e.b]), hi: Math.max(rowOf[e.a], rowOf[e.b])}));
+      [...own].sort((p, q) => (p.hi - p.lo) - (q.hi - q.lo)).forEach(c => {
+        let n = 0;
+        while ((taken[n] ||= []).some(([lo, hi]) => lo <= c.hi && c.lo <= hi)) n++;
+        taken[n].push([c.lo, c.hi]); c.lane = n;
+      });
+      const X = lane => 10 + lane * LANE, canalX = n => X(maxLane) + 13 + n * 7;
+      const labelX = (taken.length ? canalX(taken.length - 1) : X(maxLane)) + 12;
+      const s = home[O], stream = titled.has(s) ? null : W.streams[s];
+      titled.add(s);
+      // The streams that join a member stand above its side
+      // inflows; where two members open at one row, the outer
+      // first.
+      const joins = {};
+      rows.forEach(r => { if (r.tribs && r.tribs.length) (joins[r.first] ||= []).push(r); });
+      Object.values(joins).forEach(rs => rs.sort((p, q) => p.lane - q.lane));
+      // The head stands clear of the lines that come down from the
+      // streams joining the column's first row.
+      const headX = joins[0] ? X(Math.max(...joins[0].map(r => r.lane))) + 12 : 0;
+      let cw = labelX + Math.max(...rows.map(r => wide(short(r.k), 700, 12.5))) + 8, head = null;
+      if (stream) {
+        const html = `<div class="s-title">${words(stream.title)}</div>${stream.description ? prose(stream.description) : ""}`;
+        cw = Math.max(cw, headX + (stream.description ? HEAD : Math.min(HEAD, wide(stream.title, 650, 13.5) + 2)) + 8);
+        head = gauged(html, cw - headX - 6);
+      }
+
+      let w = cw, colX = 0, y = 0, headY = 0;
+      const kids = [];
+      rows.forEach((row, i) => {
+        (joins[i] || []).forEach(r => {
+          const boxes = r.tribs.map(layout);
+          if (!y && !kids.length) {
+            // Over the head of the column: side by side, the
+            // column centred under them.
+            let x = 0;
+            boxes.forEach(b => { kids.push({b, x}); x += b.w + GAPX; });
+            colX = Math.max(0, Math.round((x - GAPX - cw) / 2));
+            w = Math.max(x - GAPX, colX + cw);
+          } else {
+            // Beside what already stands above: the first to
+            // its right, the next to its left, and so on
+            // outward.
+            const left = boxes.filter((_, j) => j % 2), right = boxes.filter((_, j) => j % 2 === 0);
+            const room = left.reduce((sum, b) => sum + b.w + GAPX, 0);
+            kids.forEach(c => { c.x += room; });
+            colX += room;
+            let x = room - GAPX;
+            left.forEach(b => { x -= b.w; kids.push({b, x}); x -= GAPX; });
+            x = room + w + GAPX;
+            right.forEach(b => { kids.push({b, x}); x += b.w + GAPX; });
+            w = x - GAPX;
+          }
+          r.foot = Math.max(y, ...boxes.map(b => b.h));
+          y = r.join = r.foot + GAPY;
+        });
+        if (!i && head) { headY = y; y += head.h + 12; }
+        row.y = y + ROW / 2; y += ROW;
+      });
+      return {O, s, rows, own, kids, w, h: y, colX, cw, X, canalX, labelX, head, headX, headY};
+    };
+    const place = (b, ax, ay) => {
+      b.ax = ax; b.ay = ay; boxes.push(b);
+      b.rows.forEach(r => { r.ax = ax + b.colX + b.X(r.lane); r.ay = ay + r.y; if (!r.ghost) pos[r.k] = r; });
+      b.kids.forEach(c => place(c.b, ax + c.x, ay));
+    };
+    const whole = tops.map(layout), height = Math.max(...whole.map(b => b.h));
+    const width = whole.reduce((w, b) => w + b.w, 0) + GAPX * (whole.length - 1);
+    let left = 0;
+    whole.forEach(b => { place(b, left, height - b.h); left += b.w + GAPX; });
+
+    const thick = f => 1.6 + 1.15 * (Math.sqrt(f) - 1);
+    const line = (c, wd, d) => `<path class="line" style="--c:${c}" stroke-width="${wd.toFixed(2)}" d="${d}"/>`;
+    const edge = (c, a, b, d) => `<path class="edge" style="--c:${c}" data-a="${escHtml(a)}" data-b="${escHtml(b)}" d="${d}"/>`;
+    let lines = "", edges = "", canalsSvg = "", bands = "", nodes = "", hits = "", heads = "";
+    boxes.forEach(b => {
+      const left = b.ax + b.colX;
+      if (b.head) heads += `<foreignObject x="${left + b.headX}" y="${b.ay + b.headY}" width="${b.head.w}" height="${b.head.h}">` +
+        `<div class="sh" style="--c:${hue[b.s]}">${b.head.html}</div></foreignObject>`;
+      b.rows.forEach(r => {
+        const c0 = hue[home[r.k]], top = r.ay - ROW / 2, root = r.k === W.root;
+        bands += `<rect class="band" data-k="${escHtml(r.k)}" x="${left}" y="${top}" width="${b.cw}" height="${ROW}" rx="4"/>`;
+        nodes += `<g class="node${r.ghost ? " ghost" : ""}${root ? " root" : ""}" data-k="${escHtml(r.k)}" style="--c:${c0}">` +
+          `<circle cx="${r.ax}" cy="${r.ay}" r="${root ? 5.5 : r.ghost ? 3.4 : 4}"/>` +
+          `<text x="${left + b.labelX}" y="${r.ay + 4.3}">${escHtml(short(r.k))}</text></g>`;
+        hits += `<rect class="hit"${r.ghost ? " data-ghost" : ""} data-k="${escHtml(r.k)}" x="${left}" y="${top}" width="${b.cw}" height="${ROW}"/>`;
+        if (r.ghost) return;
+        // What flows into this member: the stream from straight
+        // above, the other streams where they join it, then its
+        // side inflows.
+        const n = r.k, x = r.ax;
+        let at = null, acc = 0;
+        const reach = to => { if (at !== null) lines += line(c0, thick(acc), `M${x} ${at}V${to}`); };
+        if (r.main) {
+          at = r.main.ay; acc = flow[r.main.k];
+          edges += edge(hue[out[r.main.k].s], r.main.k, n, `M${x} ${at}V${r.ay}`);
+        }
+        if (r.tribs.length) {
+          const join = b.ay + r.join, foot = b.ay + r.foot, bend = GAPY * 0.55;
+          reach(join);
+          r.tribs.forEach(c => {
+            const p = pos[c], cc = hue[out[c].s];
+            const d = `M${p.ax} ${p.ay}V${foot}C${p.ax} ${foot + bend} ${x} ${join - bend} ${x} ${join}`;
+            lines += line(cc, thick(flow[c]), d);
+            edges += edge(cc, c, n, `${d}V${r.ay}`);
+            acc += flow[c];
+          });
+          at = join;
+        }
+        r.sides.forEach(sd => {
+          const join = sd.ay + ROW * 0.8, bend = ROW * 0.42;
+          const d = `M${sd.ax} ${sd.ay}C${sd.ax} ${sd.ay + bend} ${x} ${join - bend} ${x} ${join}`;
+          if (sd.ghost) {
+            // A member of another stream used here: a line in
+            // that stream's colour, as far as this stream's
+            // own line.
+            const cg = hue[home[sd.k]];
+            lines += line(cg, thick(1), `${d}${at === null ? `V${r.ay}` : ""}`);
+            edges += edge(cg, sd.k, n, `${d}V${r.ay}`);
+            return;
+          }
+          const cc = hue[out[sd.k].s];
+          reach(join);
+          lines += line(cc, thick(flow[sd.k]), d);
+          edges += edge(cc, sd.k, n, `${d}V${r.ay}`);
+          at = join; acc += flow[sd.k];
+        });
+        reach(r.ay);
+      });
+      b.own.forEach(({e, lane}) => {
+        const pa = pos[e.a], pb = pos[e.b], xc = left + b.canalX(lane), down = pb.ay >= pa.ay ? 1 : -1;
+        const ya = pa.ay + 2.5 * down, yb = pb.ay - 2.5 * down, r = 5;
+        canalsSvg += `<g class="canal" style="--c:${hue[e.s]}" data-a="${escHtml(e.a)}" data-b="${escHtml(e.b)}">` +
+          `<path d="M${pa.ax} ${ya}H${xc - r}Q${xc} ${ya} ${xc} ${ya + r * down}V${yb - r * down}Q${xc} ${yb} ${xc - r} ${yb}H${pb.ax + 10}"/>` +
+          `<polygon points="${pb.ax + 6},${yb} ${pb.ax + 11.5},${yb - 3} ${pb.ax + 11.5},${yb + 3}"/></g>`;
+      });
+    });
+    svg.setAttribute("viewBox", `-6 -4 ${Math.ceil(width) + 12} ${Math.ceil(height) + 12}`);
+    // The figure is shown at the size it is drawn at, its text at the
+    // size it is set in: a pane narrower than it scrolls it sideways.
+    svg.style.width = `${Math.ceil(width) + 12}px`;
+    svg.style.setProperty("--drawn", svg.style.width);
+    svg.innerHTML = `<g>${bands}</g><g class="lines">${lines}</g><g>${canalsSvg}</g><g>${edges}</g><g>${nodes}</g><g>${hits}</g><g>${heads}</g>`;
+    gauge.innerHTML = "";
+    els = {nodes: [...svg.querySelectorAll(".node")], bands: [...svg.querySelectorAll(".band")], links: [...svg.querySelectorAll(".edge, .canal")]};
+  }
+
+  // A text of the narrative: paragraphs, a formula as MathML between
+  // two marks (visualize.typeset), backticks for code, and links. A link
+  // to xugo:<id> names a member, and its words, clicked, bring the
+  // sidebar out on the member: one on the watershed is in its stream's
+  // colour and lights its row, and any other is in grey.
+  function prose(src) {
+    const kept = [], keep = html => `\u0000${kept.push(html) - 1}\u0000`;
+    const inline = s => escHtml(s
+        .replace(/\u0002([^\u0003]*)\u0003/g, (_, math) => keep(math))
+        .replace(/`([^`]+)`/g, (_, code) => keep(`<code>${escHtml(code)}</code>`)))
+      .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label, url) => {
+        if (!url.startsWith("xugo:")) return `<a href="${url}">${label}</a>`;
+        const id = url.slice(5), key = byId[id];
+        return key === undefined
+          ? `<span class="ref" tabindex="0" data-id="${escHtml(id)}">${label}</span>`
+          : `<span class="ref" tabindex="0" data-k="${escHtml(key)}" style="--c:${M.hue[M.home[key]]}">${label}</span>`;
+      })
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+      .replace(/\u0000(\d+)\u0000/g, (_, i) => kept[i]);
+    return src.split(/\n{2,}/).map(p => `<p>${inline(p.trim())}</p>`).join("");
+  }
+  // words is a text of one line: a title or a question.
+  const words = src => prose(src).replace(/^<p>|<\/p>$/g, "");
+
+  // What is lit: hot are the members under the pointer, in the figure
+  // or as words of the text, and warm the members the answer or the
+  // stream's head under the pointer names, and those the search finds.
+  // With nothing under the pointer the locked member is the hot one, and
+  // its row is marked whatever else is lit.
+  function light(hot, warm) {
+    shown = [hot, warm];
+    const q = query.trim().toLowerCase();
+    const found = q ? M.K.filter(k => k.toLowerCase().includes(q) || W.nodes[k].toLowerCase().includes(q)) : [];
+    const H = new Set(hot.length || pinned === null ? hot : [pinned]), Wm = new Set([...warm, ...found]), near = new Set();
+    els.links.forEach(el => {
+      const on = H.has(el.dataset.a) || H.has(el.dataset.b);
+      el.classList.toggle("on", on);
+      if (on) { near.add(el.dataset.a); near.add(el.dataset.b); }
+    });
+    svg.classList.toggle("focus", H.size + Wm.size > 0);
+    els.nodes.forEach(el => {
+      el.classList.toggle("hot", H.has(el.dataset.k));
+      el.classList.toggle("warm", Wm.has(el.dataset.k));
+      el.classList.toggle("near", near.has(el.dataset.k));
+      el.classList.toggle("pin", el.dataset.k === pinned);
+    });
+    els.bands.forEach(el => {
+      el.classList.toggle("on", H.has(el.dataset.k));
+      el.classList.toggle("pin", el.dataset.k === pinned);
+    });
+    document.querySelectorAll(".ref[data-k]").forEach(el => el.classList.toggle("lit", H.has(el.dataset.k)));
+    document.querySelectorAll(".ref[data-id]").forEach(el => el.classList.toggle("lit", el.dataset.id === beside));
+    // The top bar counts what a search finds, and says nothing else.
+    readout.textContent = q ? `${found.length} of ${plural(M.K.length, "result", "results")} match` : "";
+  }
+
+  // The sidebar, while it is out, holds the member held from the text,
+  // else the locked member, else the page's own theorem: it comes out on
+  // a member as the member is locked or held, goes in as the member is
+  // let go, and comes out on the theorem from being in. A member that is
+  // not on the watershed is read from its family's file as it is held.
+  // A member under the pointer says what it is on its card (tell) and
+  // leaves the sidebar as it is.
+  function showSide() {
+    main.classList.toggle("shut", !sideOpen);
+    const id = beside !== null ? beside : W.nodes[pinned !== null ? pinned : W.root];
+    if (id === sideKey) return;
+    sideKey = id;
+    sidebar.scrollTop = 0;
+    const write = html => { if (sideKey === id) side.innerHTML = html; };
+    if (byId[id] !== undefined) {
+      write(unitSide(UNITS.get(byId[id]), { own: id === named }));
+      return;
+    }
+    SITE.unit(id).then(
+      unit => write(unitSide(unit)),
+      refused => write(`<div class="muted">${escHtml(id)} could not be read (${escHtml(refused.message)}).</div>`));
+  }
+
+  // tell shows the card of the member whose row is under the pointer,
+  // or of none. The member the sidebar holds has no card: the sidebar
+  // says more.
+  function tell(row) {
+    if (!row || (sideOpen && row.dataset.k === (pinned !== null ? pinned : W.root))) {
+      SITE.tip(null);
+      return;
+    }
+    SITE.tip(unitCard(UNITS.get(row.dataset.k)), row, true);
+  }
+
+  function apply() {
+    btnClear.classList.toggle("hidden", pinned === null && beside === null && query === "");
+    light(...shown);
+    showSide();
+  }
+
+  // pin locks a member, by its key, and brings the sidebar out on it,
+  // or lets the locked one go, and the sidebar goes in. The row kept in
+  // sight is the one clicked, or else the member's own row.
+  function pin(key, row) {
+    pinned = key;
+    beside = null;
+    anchor = key === null ? null : row || [...svg.querySelectorAll(".hit:not([data-ghost])")].find(h => h.dataset.k === key);
+    sideOpen = key !== null;
+    SITE.tip(null);
+    apply();
+    reveal();
+  }
+  // hold brings the sidebar out on a member the text names that is not
+  // on the watershed, by its ID, or lets the one held go.
+  function hold(id) {
+    pinned = null;
+    anchor = null;
+    beside = id;
+    sideOpen = id !== null;
+    SITE.tip(null);
+    apply();
+  }
+  // The locked member's row stays in sight beside the sidebar: the
+  // figure is scrolled sideways as little as shows it.
+  function reveal() {
+    if (!anchor) return;
+    const pane = figure.getBoundingClientRect(), row = anchor.getBoundingClientRect();
+    const by = row.right + 16 > pane.right ? row.right + 16 - pane.right : row.left - 16 < pane.left ? row.left - 16 - pane.left : 0;
+    if (by) figure.scrollBy({ left: by, behavior: "smooth" });
+  }
+  SITE.moved(reveal);
+
+  // release lets the locked member go and empties the search, and has
+  // the sidebar out or in. The Clear focus button takes it in with the
+  // member it held, and leaves it as it is where it held the theorem.
+  function release(out) {
+    pinned = null;
+    beside = null;
+    anchor = null;
+    query = "";
+    searchEl.value = "";
+    sideOpen = out;
+    apply();
+  }
+
+  // The card's link is to the file of the proof's data the site holds
+  // beside the narrative.
+  document.querySelectorAll(".proof-data").forEach(a => { a.href = SITE.narrativeAt(named, ".proof_data.json"); });
+  // The questions and answers are said in the page's tongue
+  // (visualize.narrativeTongueSlot), which the narrative gives each of
+  // them in beside English; the title and the watershed are in English
+  // on every page.
+  const tongue = document.documentElement.dataset.tongue;
+  if (tongue) text.lang = tongue;
+  document.getElementById("title").innerHTML = words(W.title);
+  text.innerHTML = DATA.qa.map(q => tongue ? q[tongue] : q).map((q, i) =>
+    `<section class="qa"><h2><span class="n">${i + 1}</span>${words(q.question)}</h2>${prose(q.answer)}</section>`).join("");
+  if (!DATA.qa.length) figure.style.borderBottom = "0";
+  draw();
+  apply();
+
+  // Under the pointer: a row of the figure or words that name a member
+  // are hot; the members an answer or a stream's head names are warm
+  // while the pointer is anywhere in it.
+  const namedIn = el => [...new Set([...el.querySelectorAll(".ref[data-k]")].map(r => r.dataset.k))];
+  const over = e => {
+    const row = e.target.closest(".hit"), ref = e.target.closest(".ref[data-k]"), part = e.target.closest(".qa, .sh");
+    light(row ? [row.dataset.k] : ref ? [ref.dataset.k] : [], part ? namedIn(part) : []);
+    tell(row);
+  };
+  const away = () => { light([], []); tell(null); };
+  [text, svg].forEach(el => {
+    el.addEventListener("pointerover", over);
+    el.addEventListener("focusin", over);
+    el.addEventListener("pointerleave", away);
+    el.addEventListener("focusout", away);
+  });
+  // A pane or a figure scrolled moves from under a card.
+  story.addEventListener("scroll", () => tell(null), { passive: true });
+  figure.addEventListener("scroll", () => tell(null), { passive: true });
+
+  // A click on a member, on its row or on words that name it, locks it
+  // and brings the sidebar out on it; on the locked member, lets it go.
+  // Words that name a member not on the watershed hold it the same way.
+  // A click anywhere else in the pane but on a link, unless it ends a
+  // selection of text, clears the focus and takes the sidebar in; where
+  // the sidebar is in, it brings it out, on the theorem. Escape takes it
+  // in. A row clicked twice opens its member's page.
+  const toggle = at => {
+    if (at.dataset.id !== undefined) hold(at.dataset.id === beside ? null : at.dataset.id);
+    else pin(at.dataset.k === pinned ? null : at.dataset.k, at.matches(".hit") ? at : null);
+  };
+  story.addEventListener("click", e => {
+    const at = e.target.closest(".hit, .ref[data-k], .ref[data-id]");
+    if (at) {
+      toggle(at);
+      return;
+    }
+    if (e.target.closest("a") || !getSelection().isCollapsed) return;
+    release(!sideOpen);
+  });
+  svg.addEventListener("dblclick", e => {
+    const row = e.target.closest(".hit");
+    if (row && row.dataset.k !== W.root) location.href = SITE.pageOf(W.nodes[row.dataset.k]);
+  });
+  window.addEventListener("keydown", e => {
+    if (e.key === "Enter" && e.target.matches && e.target.matches(".ref[data-k], .ref[data-id]")) toggle(e.target);
+    if (e.key !== "Escape" || e.target === searchEl || !sideOpen) return;
+    sideOpen = false;
+    apply();
+  });
+  btnClear.addEventListener("click", () => release(sideOpen && pinned === null && beside === null));
+  searchEl.addEventListener("input", () => {
+    query = searchEl.value;
+    apply();
+  });
+  SITE.ease();
+})();
+</script>
+</body>
+</html>

@@ -176,7 +176,7 @@ var UniformLimitIntegral = uniformLimitIntegralThm{family.Add(registry.ProofEntr
 									sums := d.Have(
 										"the Riemann sums of f(N₁ + N₂) and of g differ by at most η·(b − a)",
 										"|Σ_{k∈0 .. n} f(N₁ + N₂)(t(k)) * (p(k + 1) - p(k)) - "+
-											"Σ_{k∈0 .. n} g(t(k)) * (p(k + 1) - p(k))| ≤ "+
+											"    Σ_{k∈0 .. n} g(t(k)) * (p(k + 1) - p(k))| ≤ "+
 											"η * (b - a)",
 										By(
 											closeToG,

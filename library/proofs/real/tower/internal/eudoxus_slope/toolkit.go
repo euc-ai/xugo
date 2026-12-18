@@ -251,8 +251,6 @@ var shiftBound = shiftBoundThm{family.Add(registry.ProofEntry{
 			v := ops(ctx)
 
 			B_0 := ctx.Var("B_0", NumType)
-			m_0 := ctx.Var("m_0", NumType)
-			n_0 := ctx.Var("n_0", NumType)
 
 			// lemma1 — the iterated step bound, by induction on the shift n. Each
 			// induction step inserts the waypoint x(m+n) between x(m+suc n) and
@@ -267,11 +265,11 @@ var shiftBound = shiftBoundThm{family.Add(registry.ProofEntry{
 				Conclusion: "∀m n:num. dist((dest_nadd(x, m + n), dest_nadd(x, m))) ≤ B * n",
 			},
 				// unitStep is the ⇒-antecedent, the unit-step bound
-				// ∀k. nat_dist(x(suc k), x(k)) ≤ B.
-				func(a *Argument, x, B Term, unitStep Fact) {
+				// ∀k. nat_dist(x(suc k), x(k)) ≤ B; m and n are the shift's
+				// arguments.
+				func(a *Argument, x, B Term, unitStep Fact, m, n Term) {
 					a.Do(
-						StripQuant(), // fix the shift's arguments m₀, n₀
-						ctx.InductStep(n_0,
+						ctx.InductStep(n,
 							Case(
 								"a zero shift moves nothing — dist(x(m+0), x(m)) = 0 = B·0, by arith's dist/num normalization",
 								ByArith(),
@@ -296,13 +294,13 @@ var shiftBound = shiftBoundThm{family.Add(registry.ProofEntry{
 											ih,
 											sucBound,
 											// leg 1 — the unit step at k := m+n
-											unitStep.At(v.sum(m_0, n_0)),
+											unitStep.At(v.sum(m, n)),
 											// leg 2 is the induction hypothesis; nat_monus.DistTriangle joins them at the waypoint
 											At(
 												nat_monus.DistTriangle,
-												v.at(x, v.Suc.Apply(v.sum(m_0, n_0))),
-												v.at(x, v.sum(m_0, n_0)),
-												v.at(x, m_0))))
+												v.at(x, v.Suc.Apply(v.sum(m, n))),
+												v.at(x, v.sum(m, n)),
+												v.at(x, m))))
 								}),
 							),
 						),
@@ -647,14 +645,13 @@ var additive = additiveThm{family.Add(registry.ProofEntry{
 			zero := ctx.Numeral(0)
 
 			// Skolem constants as the strips mint them: m_0, n_0 the two
-			// arguments, B_0 the Cauchy constant, x_0 the slope; u_0, v_0,
-			// w_0 are lemma1's opaque stand-ins for x(m+n), x(m), x(n).
+			// arguments, B_0 the Cauchy constant, x_0 the slope; v_0 is
+			// lemma1's binder v, which its closure cannot call v, the
+			// vocabulary's name.
 			B_0 := ctx.Var("B_0", NumType)
 			m_0 := ctx.Var("m_0", NumType)
 			n_0 := ctx.Var("n_0", NumType)
-			u_0 := ctx.Var("u_0", NumType)
 			v_0 := ctx.Var("v_0", NumType)
-			w_0 := ctx.Var("w_0", NumType)
 			x_0 := ctx.Var("x_0", MakeType("nadd"))
 
 			// lemma1 — the core estimate, pure dist algebra over ℕ. Read
@@ -665,23 +662,17 @@ var additive = additiveThm{family.Add(registry.ProofEntry{
 			lemma1 := ctx.Lemma("∀m n u v w B:num. "+
 				"    dist((m * u, (m + n) * v)) ≤ B * (m + (m + n)) ⇒ "+
 				"    (dist((n * u, (m + n) * w)) ≤ B * (n + (m + n)) ⇒ (m + n ≠ 0 ⇒ dist((u, v + w)) ≤ 3 * B))",
-				func(a *Argument) {
-					a.Do(
-						StripQuant(),
-						StripImp(), // h: nat_dist(m₀·u₀, (m₀+n₀)·v₀) ≤ B₀·(m₀+(m₀+n₀))
-						StripImp(), // h: nat_dist(n₀·u₀, (m₀+n₀)·w₀) ≤ B₀·(n₀+(m₀+n₀))
-						StripImp(), // h: (m₀+n₀) ≠ 0
-						Derive(func(b *Argument) {
-							b.Have(
-								"the defect scaled by m₀+n₀ is bounded by (m₀+n₀)·(3B₀)",
-								"(m₀ + n₀) * dist((u₀, v₀ + w₀)) ≤ (m₀ + n₀) * (3 * B₀)",
-								additiveScaledDefectBound(v, m_0, n_0, u_0, v_0, w_0))
-							b.Show(
-								"cancel the factor m₀+n₀ ≠ 0 — nat_order.LessEqMulCancel's "+
-									"iff turns the scaled bound into dist(u₀, v₀+w₀) ≤ 3B₀",
-								Cite(nat_order.LessEqMulCancel))
-						}),
-					)
+				// crossM and crossN are the two Cauchy instances, and m + n ≠ 0
+				// is read by the cancellation; the binder v is v_0.
+				func(a *Argument, m, n, u, _, w, B Term, crossM, crossN, _ Fact) {
+					a.Have(
+						"the defect scaled by m₀+n₀ is bounded by (m₀+n₀)·(3B₀)",
+						"(m₀ + n₀) * dist((u₀, v₀ + w₀)) ≤ (m₀ + n₀) * (3 * B₀)",
+						additiveScaledDefectBound(v, crossM, crossN, m, n, u, v_0, w))
+					a.Show(
+						"cancel the factor m₀+n₀ ≠ 0 — nat_order.LessEqMulCancel's "+
+							"iff turns the scaled bound into dist(u₀, v₀+w₀) ≤ 3B₀",
+						Cite(nat_order.LessEqMulCancel))
 				})
 
 			three := ctx.Numeral(3)
@@ -713,12 +704,16 @@ var additive = additiveThm{family.Add(registry.ProofEntry{
 })}
 
 // additiveScaledDefectBound: (m₀+n₀)·nat_dist(u₀, v₀+w₀) ≤ (m₀+n₀)·(3B₀),
-// from the two hypothesis bounds. Factor the scaled dist into the two
-// cross terms, then triangle inequality + the hypotheses.
-func additiveScaledDefectBound(v *slopeVocab, m_0, n_0, u_0, v_0, w_0 Term) Action {
+// from the two hypothesis bounds, crossM: dist(m₀·u₀, (m₀+n₀)·v₀) ≤
+// B₀·(m₀+(m₀+n₀)) and crossN: dist(n₀·u₀, (m₀+n₀)·w₀) ≤ B₀·(n₀+(m₀+n₀)).
+// Factor the scaled dist into the two cross terms, then triangle
+// inequality + the hypotheses.
+func additiveScaledDefectBound(
+	v *slopeVocab,
+	crossM, crossN Fact,
+	m_0, n_0, u_0, v_0, w_0 Term,
+) Action {
 	return Derive(func(a *Argument) {
-		crossM := a.Hyp("dist((m₀ * u₀, (m₀ + n₀) * v₀)) ≤ B₀ * (m₀ + (m₀ + n₀))")
-		crossN := a.Hyp("dist((n₀ * u₀, (m₀ + n₀) * w₀)) ≤ B₀ * (n₀ + (m₀ + n₀))")
 		factored := a.Have(
 			"factor — nat_monus.DistLeftMul pulls m₀+n₀ inside dist, then the "+
 				"two distributive laws split each component into the cross terms",
@@ -812,30 +807,14 @@ var mulAlt = mulAltThm{family.Add(registry.ProofEntry{
 		func(ctx *Script, headline string) *GoalStackNode {
 			v := ops(ctx)
 
-			// lemma1/lemma2 frees (minted by the strips from the binders
-			// b, a, n, c, w): b is the Cauchy constant, a·n + c the linear
-			// bound, w the bounded quantity (instantiated with y(n)).
-			a_0 := ctx.Var("a_0", NumType)
-			b_0 := ctx.Var("b_0", NumType)
-			c_0 := ctx.Var("c_0", NumType)
+			// goal frees: the slopes x₀, y₀ and the point n₀ (the skolemized
+			// constants B₀ from Cauchy at x₀ and (A₀, B₁) from LinearBound at
+			// y₀ arrive as the goal section's Unpack values).
 			n_0 := ctx.Var("n_0", NumType)
-			w_0 := ctx.Var("w_0", NumType)
-			// goal frees: the slopes x₀, y₀ (the skolemized constants B₀ from
-			// Cauchy at x₀ and (A₀, B₁) from LinearBound at y₀ arrive as the
-			// goal section's Unpack values).
 			x_0 := ctx.Var("x_0", MakeType("nadd"))
 			y_0 := ctx.Var("y_0", MakeType("nadd"))
 
 			one := ctx.Numeral(1)
-
-			// Ladder terms for lemma1 (b₀, a₀, n₀, c₀ are the stripped frees).
-			bn := v.mul(b_0, n_0)
-			ban := v.mul(b_0, v.mul(a_0, n_0))
-			bc := v.mul(b_0, c_0)
-			m1 := v.sum(v.sum(bn, ban), bc)                                      // (b·n + b·(a·n)) + b·c
-			m2 := v.sum(v.mul(b_0, v.sum(n_0, v.mul(a_0, n_0))), bc)             // b·(n + a·n) + b·c
-			m3 := v.sum(v.mul(b_0, v.sum(v.mul(one, n_0), v.mul(a_0, n_0))), bc) // b·(1·n + a·n) + b·c
-			m4 := v.sum(v.mul(b_0, v.mul(v.sum(one, a_0), n_0)), bc)             // b·((1+a)·n) + b·c
 
 			// lemma1 — the ring identity behind the witness constants: with
 			// b := B₀ the Cauchy constant and a·n + c := A₀·n + B₁ the growth
@@ -844,9 +823,16 @@ var mulAlt = mulAltThm{family.Add(registry.ProofEntry{
 			// ∃A ∃B witnesses. Proved as a transitivity ladder, one
 			// distributivity/associativity law per rung.
 			lemma1 := ctx.Lemma("∀b a n c:num. b * (n + (a * n + c)) = b * (1 + a) * n + b * c",
-				func(d *Argument) {
+				func(d *Argument, b, a, n, c Term) {
+					// The ladder's rungs.
+					bn := v.mul(b, n)
+					ban := v.mul(b, v.mul(a, n))
+					bc := v.mul(b, c)
+					m1 := v.sum(v.sum(bn, ban), bc)                              // (b·n + b·(a·n)) + b·c
+					m2 := v.sum(v.mul(b, v.sum(n, v.mul(a, n))), bc)             // b·(n + a·n) + b·c
+					m3 := v.sum(v.mul(b, v.sum(v.mul(one, n), v.mul(a, n))), bc) // b·(1·n + a·n) + b·c
+					m4 := v.sum(v.mul(b, v.mul(v.sum(one, a), n)), bc)           // b·((1+a)·n) + b·c
 					d.Do(
-						StripQuant(),
 						// b·(n+(a·n+c)) = (b·n + b·(a·n)) + b·c
 						// = b·(n + a·n) + b·c
 						// = b·(1·n + a·n) + b·c
@@ -893,16 +879,16 @@ var mulAlt = mulAltThm{family.Add(registry.ProofEntry{
 				},
 				Conclusion: "b * (n + w) ≤ b * (1 + a) * n + b * c",
 			},
-				func(d *Argument) {
+				// The antecedent w ≤ a·n + c is resident: the two ⇔s below reduce
+				// the goal to it.
+				func(d *Argument, b, n, w, a, c Term, _ Fact) {
 					d.Do(
-						StripQuant(),
-						StripImp(),
 						// w ≤ a·n+c ⇔ n+w ≤ n+(a·n+c): nat_order.LessEqAddCancel at (n, w, a·n+c).
 						Cite(nat_order.LessEqAddCancel,
-							n_0, w_0, v.sum(v.mul(a_0, n_0), c_0)),
+							n, w, v.sum(v.mul(a, n), c)),
 						// b·(n+w) ≤ b·(n+(a·n+c)) ⇔ n+w ≤ n+(a·n+c) ∨ b = 0: nat_order.LessEqMulCancel.
 						Cite(nat_order.LessEqMulCancel,
-							b_0, v.sum(n_0, w_0), v.sum(n_0, v.sum(v.mul(a_0, n_0), c_0))),
+							b, v.sum(n, w), v.sum(n, v.sum(v.mul(a, n), c))),
 						// Rewrite the goal's RHS by the ring identity; the two ⇔s reduce
 						// the goal to the antecedent hypothesis and the section closes.
 						Cite(lemma1),

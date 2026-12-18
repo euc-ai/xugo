@@ -7,6 +7,7 @@
 package scheme
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
@@ -51,7 +52,7 @@ func (th locallyRingedThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th locallyRingedThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], F Typed[Fun[Set[Type0], RingOps[Type1]]], res Typed[Fun3[Set[Type0], Set[Type0], Type1, Type1]]) Fact {
+func (th locallyRingedThm) At[Type0, Type1 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], F ext.Typed[ext.Fun[ext.Set[Type0], RingOps[Type1]]], res ext.Typed[ext.Fun3[ext.Set[Type0], ext.Set[Type0], Type1, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, F, res)
 }
 
@@ -74,7 +75,7 @@ func (th schemeThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.ProofEntry, bindA, bindB)
 }
 
-func (th schemeThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], F Typed[Fun[Set[Type0], RingOps[Type1]]], res Typed[Fun3[Set[Type0], Set[Type0], Type1, Type1]]) Fact {
+func (th schemeThm) At[Type0, Type1 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], F ext.Typed[ext.Fun[ext.Set[Type0], RingOps[Type1]]], res ext.Typed[ext.Fun3[ext.Set[Type0], ext.Set[Type0], Type1, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, F, res)
 }
 
@@ -90,7 +91,7 @@ func (th specSchemeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th specSchemeThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]]) Fact {
+func (th specSchemeThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(R)
 }
 

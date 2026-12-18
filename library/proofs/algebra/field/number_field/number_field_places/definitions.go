@@ -197,6 +197,24 @@ var NfOrderDef = nfOrderDefThm{family.Define(registry.DefEntry{
 	},
 })}
 
+var NfSupportDef = nfSupportDefThm{family.Define(registry.DefEntry{
+	Name: "NfSupportDef",
+	Key:  "prop_3d5cc4e6ac632246",
+	Deps: []registry.EntryLike{
+		NfPrimeDef,
+		NfOrderDef,
+	},
+	Const: "nf_support",
+	Type:  "field_ops(complex) → complex → set(set(complex))",
+	Equations: []string{
+		"∀K:field_ops(complex). ∀x:complex. " +
+			"    nf_support(K, x) = {P:set(complex) | nf_prime(K, P) ∧ nf_order(K, P, x) ≠ int_of_num(0)}",
+	},
+	Reading: "The primes of K at which x has nonzero order, those " +
+		"occurring in the fractional ideal x𝒪. For a nonzero x in K the " +
+		"set is finite (ProductFormula); the definition does not ask it.",
+})}
+
 var NfEDef = nfEDefThm{family.Define(registry.DefEntry{
 	Name: "NfEDef",
 	Key:  "prop_c1a4460006e31ef3",

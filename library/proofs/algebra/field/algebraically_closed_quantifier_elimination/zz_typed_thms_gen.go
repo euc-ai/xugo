@@ -8,6 +8,7 @@ package algebraically_closed_quantifier_elimination
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/algebraic_closure"
@@ -44,7 +45,7 @@ func (th decisionByCasesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th decisionByCasesThm) At[Type0 TypePhantom](U Typed[Set[Nat]], c Typed[IntegerPolynomial], Φ Typed[Fun2[FieldOps[Type0], Fun[Nat, Type0], Bool]]) Fact {
+func (th decisionByCasesThm) At[Type0 TypePhantom](U ext.Typed[ext.Set[Nat]], c ext.Typed[IntegerPolynomial], Φ ext.Typed[ext.Fun2[FieldOps[Type0], ext.Fun[Nat, Type0], Bool]]) Fact {
 	return th.Inst[Type0]().At(U, c, Φ)
 }
 
@@ -60,7 +61,7 @@ func (th decisionByEquivalenceThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th decisionByEquivalenceThm) At[Type0 TypePhantom](U Typed[Set[Nat]], M, N, Φ, Ψ Typed[Fun2[FieldOps[Type0], Fun[Nat, Type0], Bool]]) Fact {
+func (th decisionByEquivalenceThm) At[Type0 TypePhantom](U ext.Typed[ext.Set[Nat]], M, N, Φ, Ψ ext.Typed[ext.Fun2[FieldOps[Type0], ext.Fun[Nat, Type0], Bool]]) Fact {
 	return th.Inst[Type0]().At(U, M, N, Φ, Ψ)
 }
 
@@ -72,7 +73,7 @@ func (th decisionByEquivalenceThm) Read(instance any) decisionByEquivalenceReadi
 	return decisionByEquivalenceReading{fact: Read(th.entry, instance)}
 }
 
-func (th decisionByEquivalenceReading) At[Type0 TypePhantom](N, Φ Typed[Fun2[FieldOps[Type0], Fun[Nat, Type0], Bool]]) Fact {
+func (th decisionByEquivalenceReading) At[Type0 TypePhantom](N, Φ ext.Typed[ext.Fun2[FieldOps[Type0], ext.Fun[Nat, Type0], Bool]]) Fact {
 	return th.fact.At(N, Φ)
 }
 
@@ -88,7 +89,7 @@ func (th decisionByLargerListThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th decisionByLargerListThm) At[Type0 TypePhantom](E_1, E_2 Typed[List[IntegerPolynomial]], M, Φ Typed[Fun2[FieldOps[Type0], Fun[Nat, Type0], Bool]]) Fact {
+func (th decisionByLargerListThm) At[Type0 TypePhantom](E_1, E_2 ext.Typed[List[IntegerPolynomial]], M, Φ ext.Typed[ext.Fun2[FieldOps[Type0], ext.Fun[Nat, Type0], Bool]]) Fact {
 	return th.Inst[Type0]().At(E_1, E_2, M, Φ)
 }
 
@@ -100,7 +101,7 @@ func (th decisionByLargerListThm) Read(instance any) decisionByLargerListReading
 	return decisionByLargerListReading{fact: Read(th.entry, instance)}
 }
 
-func (th decisionByLargerListReading) At(E_2 Typed[List[IntegerPolynomial]]) Fact {
+func (th decisionByLargerListReading) At(E_2 ext.Typed[List[IntegerPolynomial]]) Fact {
 	return th.fact.At(E_2)
 }
 
@@ -116,7 +117,7 @@ func (th formulaFiniteOrCofiniteThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th formulaFiniteOrCofiniteThm) At[Type0, Type1 TypePhantom](F Typed[FieldOps[Type0]], T Typed[Set[Type1]], ρ Typed[Fun2[Type1, Nat, Type0]], φ Typed[Formula[IntegerPolynomial]]) Fact {
+func (th formulaFiniteOrCofiniteThm) At[Type0, Type1 TypePhantom](F ext.Typed[FieldOps[Type0]], T ext.Typed[ext.Set[Type1]], ρ ext.Typed[ext.Fun2[Type1, Nat, Type0]], φ ext.Typed[Formula[IntegerPolynomial]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(F, T, ρ, φ)
 }
 
@@ -131,7 +132,7 @@ func (th formulaFiniteOrCofiniteThm) Read[S interface {
 	return formulaFiniteOrCofiniteReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th formulaFiniteOrCofiniteReading[Car0]) At[Type0, Type1 TypePhantom](T Typed[Set[Type1]], ρ Typed[Fun2[Type1, Nat, Type0]], φ Typed[Formula[IntegerPolynomial]]) Fact {
+func (th formulaFiniteOrCofiniteReading[Car0]) At[Type0, Type1 TypePhantom](T ext.Typed[ext.Set[Type1]], ρ ext.Typed[ext.Fun2[Type1, Nat, Type0]], φ ext.Typed[Formula[IntegerPolynomial]]) Fact {
 	return th.fact.At(T, ρ, φ)
 }
 
@@ -147,7 +148,7 @@ func (th formulaOnRationalPointsThm) Inst(bindA, bindB, bindC TypeBinding) Fact 
 	return Inst(th.entry, bindA, bindB, bindC)
 }
 
-func (th formulaOnRationalPointsThm) At[Type0, Type1, Type2 TypePhantom](F Typed[FieldOps[Type0]], S Typed[RingOps[Type1]], T Typed[Set[Type2]], π Typed[Fun2[Type2, Type1, Type0]], ξ Typed[Fun[Nat, Type1]], φ Typed[Formula[IntegerPolynomial]]) Fact {
+func (th formulaOnRationalPointsThm) At[Type0, Type1, Type2 TypePhantom](F ext.Typed[FieldOps[Type0]], S ext.Typed[RingOps[Type1]], T ext.Typed[ext.Set[Type2]], π ext.Typed[ext.Fun2[Type2, Type1, Type0]], ξ ext.Typed[ext.Fun[Nat, Type1]], φ ext.Typed[Formula[IntegerPolynomial]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(F, S, T, π, ξ, φ)
 }
 
@@ -162,7 +163,7 @@ func (th formulaOnRationalPointsThm) Read[S interface {
 	return formulaOnRationalPointsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th formulaOnRationalPointsReading[Car0]) At[Type0, Type1, Type2 TypePhantom](S Typed[RingOps[Type1]], T Typed[Set[Type2]], π Typed[Fun2[Type2, Type1, Type0]], ξ Typed[Fun[Nat, Type1]], φ Typed[Formula[IntegerPolynomial]]) Fact {
+func (th formulaOnRationalPointsReading[Car0]) At[Type0, Type1, Type2 TypePhantom](S ext.Typed[RingOps[Type1]], T ext.Typed[ext.Set[Type2]], π ext.Typed[ext.Fun2[Type2, Type1, Type0]], ξ ext.Typed[ext.Fun[Nat, Type1]], φ ext.Typed[Formula[IntegerPolynomial]]) Fact {
 	return th.fact.At(S, T, π, ξ, φ)
 }
 
@@ -178,7 +179,7 @@ func (th modelSpecializationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th modelSpecializationThm) At[Type0 TypePhantom](U Typed[Set[Nat]], F Typed[FieldOps[Type0]], ρ Typed[Fun[Nat, Type0]]) Fact {
+func (th modelSpecializationThm) At[Type0 TypePhantom](U ext.Typed[ext.Set[Nat]], F ext.Typed[FieldOps[Type0]], ρ ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(U, F, ρ)
 }
 
@@ -193,7 +194,7 @@ func (th modelSpecializationThm) Read[S interface {
 	return modelSpecializationReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th modelSpecializationReading[Car0]) At[Type0 TypePhantom](U Typed[Set[Nat]], ρ Typed[Fun[Nat, Type0]]) Fact {
+func (th modelSpecializationReading[Car0]) At[Type0 TypePhantom](U ext.Typed[ext.Set[Nat]], ρ ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(U, ρ)
 }
 
@@ -209,7 +210,7 @@ func (th noEquationDecisionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th noEquationDecisionThm) At[Type0 TypePhantom](U Typed[Set[Nat]], h Typed[Fun[Nat, IntegerPolynomial]]) Fact {
+func (th noEquationDecisionThm) At[Type0 TypePhantom](U ext.Typed[ext.Set[Nat]], h ext.Typed[ext.Fun[Nat, IntegerPolynomial]]) Fact {
 	return th.Inst[Type0]().At(U, h)
 }
 
@@ -225,7 +226,7 @@ func (th oneVariableEliminationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th oneVariableEliminationThm) At[Type0 TypePhantom](φ Typed[Formula[IntegerPolynomial]], v Typed[Nat]) Fact {
+func (th oneVariableEliminationThm) At[Type0 TypePhantom](φ ext.Typed[Formula[IntegerPolynomial]], v ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(φ, v)
 }
 
@@ -237,7 +238,7 @@ func (th oneVariableEliminationThm) Read(instance any) oneVariableEliminationRea
 	return oneVariableEliminationReading{fact: Read(th.entry, instance)}
 }
 
-func (th oneVariableEliminationReading) At(v Typed[Nat]) Fact {
+func (th oneVariableEliminationReading) At(v ext.Typed[Nat]) Fact {
 	return th.fact.At(v)
 }
 
@@ -253,7 +254,7 @@ func (th pairReductionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pairReductionThm) At[Type0 TypePhantom](U Typed[Set[Nat]], k Typed[Nat], g Typed[Fun2[Nat, Nat, IntegerPolynomial]], h Typed[Fun[Nat, IntegerPolynomial]]) Fact {
+func (th pairReductionThm) At[Type0 TypePhantom](U ext.Typed[ext.Set[Nat]], k ext.Typed[Nat], g ext.Typed[ext.Fun2[Nat, Nat, IntegerPolynomial]], h ext.Typed[ext.Fun[Nat, IntegerPolynomial]]) Fact {
 	return th.Inst[Type0]().At(U, k, g, h)
 }
 
@@ -269,7 +270,7 @@ func (th parameterizedSystemDecisionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th parameterizedSystemDecisionThm) At[Type0 TypePhantom](U Typed[Set[Nat]], k Typed[Nat], g Typed[Fun2[Nat, Nat, IntegerPolynomial]], h Typed[Fun[Nat, IntegerPolynomial]]) Fact {
+func (th parameterizedSystemDecisionThm) At[Type0 TypePhantom](U ext.Typed[ext.Set[Nat]], k ext.Typed[Nat], g ext.Typed[ext.Fun2[Nat, Nat, IntegerPolynomial]], h ext.Typed[ext.Fun[Nat, IntegerPolynomial]]) Fact {
 	return th.Inst[Type0]().At(U, k, g, h)
 }
 
@@ -285,7 +286,7 @@ func (th parameterizedZeroPatternsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th parameterizedZeroPatternsThm) At[Type0 TypePhantom](U Typed[Set[Nat]], v Typed[Nat], P Typed[List[IntegerPolynomial]]) Fact {
+func (th parameterizedZeroPatternsThm) At[Type0 TypePhantom](U ext.Typed[ext.Set[Nat]], v ext.Typed[Nat], P ext.Typed[List[IntegerPolynomial]]) Fact {
 	return th.Inst[Type0]().At(U, v, P)
 }
 
@@ -301,7 +302,7 @@ func (th quantifierEliminationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th quantifierEliminationThm) At[Type0 TypePhantom](φ Typed[Formula[IntegerPolynomial]]) Fact {
+func (th quantifierEliminationThm) At[Type0 TypePhantom](φ ext.Typed[Formula[IntegerPolynomial]]) Fact {
 	return th.Inst[Type0]().At(φ)
 }
 
@@ -325,7 +326,7 @@ func (th singleEquationDecisionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th singleEquationDecisionThm) At[Type0 TypePhantom](U Typed[Set[Nat]], g, h Typed[Fun[Nat, IntegerPolynomial]]) Fact {
+func (th singleEquationDecisionThm) At[Type0 TypePhantom](U ext.Typed[ext.Set[Nat]], g, h ext.Typed[ext.Fun[Nat, IntegerPolynomial]]) Fact {
 	return th.Inst[Type0]().At(U, g, h)
 }
 
@@ -341,7 +342,7 @@ func (th zeroConditionFormulaThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th zeroConditionFormulaThm) At[Type0 TypePhantom](U Typed[Set[Nat]], E Typed[List[IntegerPolynomial]], G Typed[Set[List[Bool]]]) Fact {
+func (th zeroConditionFormulaThm) At[Type0 TypePhantom](U ext.Typed[ext.Set[Nat]], E ext.Typed[List[IntegerPolynomial]], G ext.Typed[ext.Set[List[Bool]]]) Fact {
 	return th.Inst[Type0]().At(U, E, G)
 }
 
@@ -353,7 +354,7 @@ func (th zeroConditionFormulaThm) Read(instance any) zeroConditionFormulaReading
 	return zeroConditionFormulaReading{fact: Read(th.entry, instance)}
 }
 
-func (th zeroConditionFormulaReading) At(G Typed[Set[List[Bool]]]) Fact {
+func (th zeroConditionFormulaReading) At(G ext.Typed[ext.Set[List[Bool]]]) Fact {
 	return th.fact.At(G)
 }
 
@@ -369,7 +370,7 @@ func (th zeroPatternAgreementThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th zeroPatternAgreementThm) At[Type0 TypePhantom](F_1, F_2 Typed[FieldOps[Type0]], ρ_1, ρ_2 Typed[Fun[Nat, Type0]], E Typed[List[IntegerPolynomial]]) Fact {
+func (th zeroPatternAgreementThm) At[Type0 TypePhantom](F_1, F_2 ext.Typed[FieldOps[Type0]], ρ_1, ρ_2 ext.Typed[ext.Fun[Nat, Type0]], E ext.Typed[List[IntegerPolynomial]]) Fact {
 	return th.Inst[Type0]().At(F_1, F_2, ρ_1, ρ_2, E)
 }
 
@@ -385,7 +386,7 @@ func (th zeroPatternValueThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th zeroPatternValueThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], ρ Typed[Fun[Nat, Type0]], P Typed[List[IntegerPolynomial]], σ Typed[Set[IntegerPolynomial]], φ Typed[Formula[IntegerPolynomial]]) Fact {
+func (th zeroPatternValueThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], ρ ext.Typed[ext.Fun[Nat, Type0]], P ext.Typed[List[IntegerPolynomial]], σ ext.Typed[ext.Set[IntegerPolynomial]], φ ext.Typed[Formula[IntegerPolynomial]]) Fact {
 	return th.Inst[Type0]().At(F, ρ, P, σ, φ)
 }
 
@@ -397,7 +398,7 @@ func (th zeroPatternValueThm) Read(instance any) zeroPatternValueReading {
 	return zeroPatternValueReading{fact: Read(th.entry, instance)}
 }
 
-func (th zeroPatternValueReading) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], ρ Typed[Fun[Nat, Type0]], P Typed[List[IntegerPolynomial]], σ Typed[Set[IntegerPolynomial]]) Fact {
+func (th zeroPatternValueReading) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], ρ ext.Typed[ext.Fun[Nat, Type0]], P ext.Typed[List[IntegerPolynomial]], σ ext.Typed[ext.Set[IntegerPolynomial]]) Fact {
 	return th.fact.At(F, ρ, P, σ)
 }
 
@@ -417,7 +418,7 @@ func (th decidedByZeroPatternsDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th decidedByZeroPatternsDefThm) At[Type0 TypePhantom](U Typed[Set[Nat]], M, Φ Typed[Fun2[FieldOps[Type0], Fun[Nat, Type0], Bool]]) Fact {
+func (th decidedByZeroPatternsDefThm) At[Type0 TypePhantom](U ext.Typed[ext.Set[Nat]], M, Φ ext.Typed[ext.Fun2[FieldOps[Type0], ext.Fun[Nat, Type0], Bool]]) Fact {
 	return th.Inst[Type0]().At(U, M, Φ)
 }
 
@@ -437,7 +438,7 @@ func (th zeroPatternDecidesDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th zeroPatternDecidesDefThm) At[Type0 TypePhantom](E Typed[List[IntegerPolynomial]], M, Φ Typed[Fun2[FieldOps[Type0], Fun[Nat, Type0], Bool]]) Fact {
+func (th zeroPatternDecidesDefThm) At[Type0 TypePhantom](E ext.Typed[List[IntegerPolynomial]], M, Φ ext.Typed[ext.Fun2[FieldOps[Type0], ext.Fun[Nat, Type0], Bool]]) Fact {
 	return th.Inst[Type0]().At(E, M, Φ)
 }
 
@@ -457,6 +458,6 @@ func (th zeroPatternDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th zeroPatternDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], ρ Typed[Fun[Nat, Type0]], P Typed[List[IntegerPolynomial]]) Fact {
+func (th zeroPatternDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], ρ ext.Typed[ext.Fun[Nat, Type0]], P ext.Typed[List[IntegerPolynomial]]) Fact {
 	return th.Inst[Type0]().At(F, ρ, P)
 }

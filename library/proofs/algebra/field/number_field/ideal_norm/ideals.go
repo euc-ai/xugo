@@ -115,8 +115,8 @@ var PrincipalIdealIndexAbsNorm = principalIdealIndexAbsNormThm{family.Add(regist
 				"    injective_on({k:num | k < card(E)}, e)",
 			By(
 				basis,
-				num_segment.HasSizeBelowStrict.At(n),
-				cardinality.HasSizeDef.At(segment, n),
+				num_segment.FiniteBelowStrict.At(n),
+				num_segment.CardBelowStrict.At(n),
 				cardinality.CardEqBijection.At(segment, E)))
 		e, enumeration := arg.UnpackAs[Fun[Nat, A]](enumerationExists, "e")
 		basisImage := arg.Have(

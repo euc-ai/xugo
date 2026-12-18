@@ -8,6 +8,7 @@ package basis
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
@@ -38,7 +39,7 @@ func (th basisLengthUniqueThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th basisLengthUniqueThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], k, m Typed[Nat], e, f Typed[Fun2[Nat, Nat, Type0]], s Typed[Set[Fun[Nat, Type0]]]) Fact {
+func (th basisLengthUniqueThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], k, m ext.Typed[Nat], e, f ext.Typed[ext.Fun2[Nat, Nat, Type0]], s ext.Typed[ext.Set[ext.Fun[Nat, Type0]]]) Fact {
 	return th.Inst[Type0]().At(F, k, m, e, f, s)
 }
 
@@ -50,7 +51,7 @@ func (th basisLengthUniqueThm) Read(instance any) basisLengthUniqueReading {
 	return basisLengthUniqueReading{fact: Read(th.entry, instance)}
 }
 
-func (th basisLengthUniqueReading) At[Type0 TypePhantom](k, m Typed[Nat], e, f Typed[Fun2[Nat, Nat, Type0]], s Typed[Set[Fun[Nat, Type0]]]) Fact {
+func (th basisLengthUniqueReading) At[Type0 TypePhantom](k, m ext.Typed[Nat], e, f ext.Typed[ext.Fun2[Nat, Nat, Type0]], s ext.Typed[ext.Set[ext.Fun[Nat, Type0]]]) Fact {
 	return th.fact.At(k, m, e, f, s)
 }
 
@@ -66,7 +67,7 @@ func (th dimBasisThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th dimBasisThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], k Typed[Nat], e Typed[Fun2[Nat, Nat, Type0]], s Typed[Set[Fun[Nat, Type0]]]) Fact {
+func (th dimBasisThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], k ext.Typed[Nat], e ext.Typed[ext.Fun2[Nat, Nat, Type0]], s ext.Typed[ext.Set[ext.Fun[Nat, Type0]]]) Fact {
 	return th.Inst[Type0]().At(F, k, e, s)
 }
 
@@ -78,7 +79,7 @@ func (th dimBasisThm) Read(instance any) dimBasisReading {
 	return dimBasisReading{fact: Read(th.entry, instance)}
 }
 
-func (th dimBasisReading) At[Type0 TypePhantom](k Typed[Nat], e Typed[Fun2[Nat, Nat, Type0]], s Typed[Set[Fun[Nat, Type0]]]) Fact {
+func (th dimBasisReading) At[Type0 TypePhantom](k ext.Typed[Nat], e ext.Typed[ext.Fun2[Nat, Nat, Type0]], s ext.Typed[ext.Set[ext.Fun[Nat, Type0]]]) Fact {
 	return th.fact.At(k, e, s)
 }
 
@@ -94,7 +95,7 @@ func (th dimVecThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th dimVecThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], n Typed[Nat]) Fact {
+func (th dimVecThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(F, n)
 }
 
@@ -106,7 +107,7 @@ func (th dimVecThm) Read(instance any) dimVecReading {
 	return dimVecReading{fact: Read(th.entry, instance)}
 }
 
-func (th dimVecReading) At(n Typed[Nat]) Fact {
+func (th dimVecReading) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -122,7 +123,7 @@ func (th exchangeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th exchangeThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], k, j Typed[Nat], e Typed[Fun2[Nat, Nat, Type0]], c, y Typed[Fun[Nat, Type0]]) Fact {
+func (th exchangeThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], k, j ext.Typed[Nat], e ext.Typed[ext.Fun2[Nat, Nat, Type0]], c, y ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(F, k, j, e, c, y)
 }
 
@@ -134,7 +135,7 @@ func (th exchangeThm) Read(instance any) exchangeReading {
 	return exchangeReading{fact: Read(th.entry, instance)}
 }
 
-func (th exchangeReading) At[Type0 TypePhantom](k, j Typed[Nat], e Typed[Fun2[Nat, Nat, Type0]], c, y Typed[Fun[Nat, Type0]]) Fact {
+func (th exchangeReading) At[Type0 TypePhantom](k, j ext.Typed[Nat], e ext.Typed[ext.Fun2[Nat, Nat, Type0]], c, y ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(k, j, e, c, y)
 }
 
@@ -150,7 +151,7 @@ func (th independentBoundThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th independentBoundThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], n, k Typed[Nat], e Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th independentBoundThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], n, k ext.Typed[Nat], e ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(F, n, k, e)
 }
 
@@ -162,7 +163,7 @@ func (th independentBoundThm) Read(instance any) independentBoundReading {
 	return independentBoundReading{fact: Read(th.entry, instance)}
 }
 
-func (th independentBoundReading) At[Type0 TypePhantom](n, k Typed[Nat], e Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th independentBoundReading) At[Type0 TypePhantom](n, k ext.Typed[Nat], e ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.fact.At(n, k, e)
 }
 
@@ -178,7 +179,7 @@ func (th independentNotInEarlierSpanThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th independentNotInEarlierSpanThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], k, t Typed[Nat], e Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th independentNotInEarlierSpanThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], k, t ext.Typed[Nat], e ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, k, t, e)
 }
 
@@ -190,7 +191,7 @@ func (th independentNotInEarlierSpanThm) Read(instance any) independentNotInEarl
 	return independentNotInEarlierSpanReading{fact: Read(th.entry, instance)}
 }
 
-func (th independentNotInEarlierSpanReading) At[Type0 TypePhantom](k, t Typed[Nat], e Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th independentNotInEarlierSpanReading) At[Type0 TypePhantom](k, t ext.Typed[Nat], e ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.fact.At(k, t, e)
 }
 
@@ -206,7 +207,7 @@ func (th replacementPivotThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th replacementPivotThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], k, m, t Typed[Nat], e, g Typed[Fun2[Nat, Nat, Type0]], c Typed[Fun[Nat, Type0]]) Fact {
+func (th replacementPivotThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], k, m, t ext.Typed[Nat], e, g ext.Typed[ext.Fun2[Nat, Nat, Type0]], c ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, k, m, t, e, g, c)
 }
 
@@ -218,7 +219,7 @@ func (th replacementPivotThm) Read(instance any) replacementPivotReading {
 	return replacementPivotReading{fact: Read(th.entry, instance)}
 }
 
-func (th replacementPivotReading) At[Type0 TypePhantom](k, m, t Typed[Nat], e, g Typed[Fun2[Nat, Nat, Type0]], c Typed[Fun[Nat, Type0]]) Fact {
+func (th replacementPivotReading) At[Type0 TypePhantom](k, m, t ext.Typed[Nat], e, g ext.Typed[ext.Fun2[Nat, Nat, Type0]], c ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(k, m, t, e, g, c)
 }
 
@@ -234,7 +235,7 @@ func (th replacementStepThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th replacementStepThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], k, m, t Typed[Nat], e, g Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th replacementStepThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], k, m, t ext.Typed[Nat], e, g ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(F, k, m, t, e, g)
 }
 
@@ -246,7 +247,7 @@ func (th replacementStepThm) Read(instance any) replacementStepReading {
 	return replacementStepReading{fact: Read(th.entry, instance)}
 }
 
-func (th replacementStepReading) At[Type0 TypePhantom](k, m, t Typed[Nat], e, g Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th replacementStepReading) At[Type0 TypePhantom](k, m, t ext.Typed[Nat], e, g ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.fact.At(k, m, t, e, g)
 }
 
@@ -262,7 +263,7 @@ func (th solveForMemberThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th solveForMemberThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], s Typed[Set[Fun[Nat, Type0]]], k, j Typed[Nat], e Typed[Fun2[Nat, Nat, Type0]], c Typed[Fun[Nat, Type0]]) Fact {
+func (th solveForMemberThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], s ext.Typed[ext.Set[ext.Fun[Nat, Type0]]], k, j ext.Typed[Nat], e ext.Typed[ext.Fun2[Nat, Nat, Type0]], c ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(F, s, k, j, e, c)
 }
 
@@ -274,7 +275,7 @@ func (th solveForMemberThm) Read(instance any) solveForMemberReading {
 	return solveForMemberReading{fact: Read(th.entry, instance)}
 }
 
-func (th solveForMemberReading) At[Type0 TypePhantom](s Typed[Set[Fun[Nat, Type0]]], k, j Typed[Nat], e Typed[Fun2[Nat, Nat, Type0]], c Typed[Fun[Nat, Type0]]) Fact {
+func (th solveForMemberReading) At[Type0 TypePhantom](s ext.Typed[ext.Set[ext.Fun[Nat, Type0]]], k, j ext.Typed[Nat], e ext.Typed[ext.Fun2[Nat, Nat, Type0]], c ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(s, k, j, e, c)
 }
 
@@ -290,7 +291,7 @@ func (th standardBasisThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th standardBasisThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n Typed[Nat]) Fact {
+func (th standardBasisThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(R, n)
 }
 
@@ -302,7 +303,7 @@ func (th standardBasisThm) Read(instance any) standardBasisReading {
 	return standardBasisReading{fact: Read(th.entry, instance)}
 }
 
-func (th standardBasisReading) At(n Typed[Nat]) Fact {
+func (th standardBasisReading) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -318,7 +319,7 @@ func (th steinitzThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th steinitzThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], k, m Typed[Nat], e, f Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th steinitzThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], k, m ext.Typed[Nat], e, f ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(F, k, m, e, f)
 }
 
@@ -330,7 +331,7 @@ func (th steinitzThm) Read(instance any) steinitzReading {
 	return steinitzReading{fact: Read(th.entry, instance)}
 }
 
-func (th steinitzReading) At[Type0 TypePhantom](k, m Typed[Nat], e, f Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th steinitzReading) At[Type0 TypePhantom](k, m ext.Typed[Nat], e, f ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.fact.At(k, m, e, f)
 }
 
@@ -350,7 +351,7 @@ func (th vecBasisDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th vecBasisDefThm) At[Type0 TypePhantom](add Typed[Op[Type0]], zero Typed[Type0], mul Typed[Op[Type0]], k Typed[Nat], e Typed[Fun2[Nat, Nat, Type0]], s Typed[Set[Fun[Nat, Type0]]]) Fact {
+func (th vecBasisDefThm) At[Type0 TypePhantom](add ext.Typed[ext.Op[Type0]], zero ext.Typed[Type0], mul ext.Typed[ext.Op[Type0]], k ext.Typed[Nat], e ext.Typed[ext.Fun2[Nat, Nat, Type0]], s ext.Typed[ext.Set[ext.Fun[Nat, Type0]]]) Fact {
 	return th.Inst[Type0]().At(add, zero, mul, k, e, s)
 }
 
@@ -370,7 +371,7 @@ func (th vecDimDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th vecDimDefThm) At[Type0 TypePhantom](add Typed[Op[Type0]], zero Typed[Type0], mul Typed[Op[Type0]], s Typed[Set[Fun[Nat, Type0]]]) Fact {
+func (th vecDimDefThm) At[Type0 TypePhantom](add ext.Typed[ext.Op[Type0]], zero ext.Typed[Type0], mul ext.Typed[ext.Op[Type0]], s ext.Typed[ext.Set[ext.Fun[Nat, Type0]]]) Fact {
 	return th.Inst[Type0]().At(add, zero, mul, s)
 }
 
@@ -390,6 +391,6 @@ func (th vecIndependentDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th vecIndependentDefThm) At[Type0 TypePhantom](add Typed[Op[Type0]], zero Typed[Type0], mul Typed[Op[Type0]], k Typed[Nat], e Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th vecIndependentDefThm) At[Type0 TypePhantom](add ext.Typed[ext.Op[Type0]], zero ext.Typed[Type0], mul ext.Typed[ext.Op[Type0]], k ext.Typed[Nat], e ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(add, zero, mul, k, e)
 }

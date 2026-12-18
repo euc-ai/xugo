@@ -6,7 +6,7 @@ import (
 
 var GammaPartialDef = gammaPartialDefThm{family.Define(registry.DefEntry{
 	Name:  "GammaPartialDef",
-	Key:   "prop_6346c2e3a2cca6f5",
+	Key:   "prop_cf3ab9aed7590909",
 	Deps:  []registry.EntryLike{},
 	Const: "gamma_partial",
 	Type:  "complex → num → complex",
@@ -15,32 +15,38 @@ var GammaPartialDef = gammaPartialDefThm{family.Define(registry.DefEntry{
 			"    gamma_partial(s, n) = " +
 			"    complex_of_real(&factorial(n)) * " +
 			"    complex_cpow(complex_of_real(&n), s) / " +
-			"    complex_product({k:num | k ≤ n}, λk:num. s + complex_of_real(&k))",
+			"    complex_rising(s, n + 1)",
+	},
+})}
+
+// GammaCutoffDef — the gamma integral cut off to ⟦1/(n + 1), n + 1⟧:
+// ∫ t^(s−1) e^(−t) dt over that interval.
+var GammaCutoffDef = gammaCutoffDefThm{family.Define(registry.DefEntry{
+	Name:  "GammaCutoffDef",
+	Key:   "prop_fb1c8658886d8c28",
+	Const: "gamma_cutoff",
+	Type:  "complex → num → complex",
+	Equations: []string{
+		"∀s:complex. ∀n:num. " +
+			"    gamma_cutoff(s, n) = " +
+			"    complex_integral(λt:real. complex_cpow(&t, s - &1) * &exp(-t), &1 / &suc(n), &suc(n))",
 	},
 })}
 
 var GammaMellinDef = gammaMellinDefThm{family.Define(registry.DefEntry{
 	Name:  "GammaMellinDef",
-	Key:   "prop_ebe2c8c134df44e4",
-	Deps:  []registry.EntryLike{},
+	Key:   "prop_82d5a53914ac3730",
+	Deps:  []registry.EntryLike{GammaCutoffDef},
 	Const: "gamma_mellin",
 	Type:  "complex → complex",
 	Equations: []string{
-		"∀s:complex. " +
-			"    gamma_mellin(s) = " +
-			"    εw:complex. " +
-			"        (λn:num. " +
-			"            complex_integral( " +
-			"                λt:real. complex_cpow(complex_of_real(t), s - &1) * complex_of_real(exp(-t)), " +
-			"                real_of_num(1) / real_of_num(suc(n)), " +
-			"                &suc(n))) ⟶ " +
-			"        w",
+		"∀s:complex. gamma_mellin(s) = εw:complex. (λn:num. gamma_cutoff(s, n)) ⟶ w",
 	},
 })}
 
 var EulerGammaDef = eulerGammaDefThm{family.Define(registry.DefEntry{
 	Name: "EulerGammaDef",
-	Key:  "prop_7de889f5b305f609",
+	Key:  "prop_34fb6236a129b2af",
 	Deps: []registry.EntryLike{
 		GammaMellinDef,
 	},
@@ -50,10 +56,7 @@ var EulerGammaDef = eulerGammaDefThm{family.Define(registry.DefEntry{
 		"∀s:complex. " +
 			"    euler_gamma(s) = " +
 			"    εw:complex. ∃n:num. " +
-			"        &0 < re(s) + &n ∧ " +
-			"        w = " +
-			"        gamma_mellin(s + complex_of_real(&n)) / " +
-			"        complex_product({j:num | j < n}, λj:num. s + complex_of_real(&j))",
+			"        &0 < re(s) + &n ∧ w = gamma_mellin(s + complex_of_real(&n)) / complex_rising(s, n)",
 	},
 })}
 

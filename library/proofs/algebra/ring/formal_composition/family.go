@@ -2,6 +2,7 @@ package formal_composition
 
 import (
 	_ "embed"
+	. "github.com/euc-ai/xugo/library/authoring"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/rational_image"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
@@ -24,4 +25,5 @@ import (
 //go:embed formal_composition.cnf.pb
 var familyCNF []byte
 
-var family = registry.NewFamily("algebra/ring/formal_composition", familyCNF)
+var family = registry.NewFamily("algebra/ring/formal_composition", familyCNF).WithCoerceDomain(
+	RealDomain)

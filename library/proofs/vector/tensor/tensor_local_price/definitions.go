@@ -1,6 +1,9 @@
 package tensor_local_price
 
 import (
+	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/sets/indexed_functions"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/site_tensor"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -14,6 +17,83 @@ var ModularIndicesDef = modularIndicesDefThm{family.Define(registry.DefEntry{
 		"∀S:set(B). ∀T:site_tensor(complex, B). " +
 			"    modular_indices(S, T) = indexed_functions(S, λs:B. λk:num. 0, T.labels)",
 	},
+})}
+
+// ModularIndexMembership: a word on the sites is an index of a tensor X on S exactly when it takes a label of
+// X at every site — off S the only label is zero, which an index takes there.
+var ModularIndexMembership = modularIndexMembershipThm{family.Add(registry.ProofEntry{
+	Name: "ModularIndexMembership",
+	Key:  "prop_228518e46d9a60ea",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:ring_ops(complex). ∀S:set(B). ∀X:site_tensor(complex, B). ∀x:(B → num → num).",
+		Hypotheses: []string{
+			"site_tensor_on(R, S, X)",
+		},
+		Conclusion: "x ∈ modular_indices(S, X) ⇔ ∀s:B. x(s) ∈ X.labels(s)",
+	},
+		func(
+			a *Argument,
+			R *Expr[RingOps[Complex]],
+			S *Expr[Set[B]],
+			X *Expr[SiteTensor[Complex, B]],
+			x *Arrow2[B, Nat, Nat],
+			onX Fact,
+		) {
+			padding := a.Have(
+				"off S the only label is zero",
+				"∀s:B. s ∉ S ⇒ X.labels(s) = {λk:num. 0}",
+				By(
+					onX,
+					At(site_tensor.SiteTensorOnDef.Inst(TypeBinder.BindA[Complex](), TypeBinder.BindB[B]()), R, S, X)),
+			)
+			a.Do(
+				Simp(Fwd(ModularIndicesDef), Fwd(indexed_functions.IndexedFunctionsDef)),
+			)
+			a.Iff()
+			a.Forward(
+				"an index takes a label at every site",
+				func(b *Argument, index Fact) {
+					s := b.FixAs[B]("s")
+					indexParts := b.Conjuncts(
+						index,
+						"on S it takes labels",
+						"off S it is zero")
+					b.Cases(b.TermAs[Bool]("s ∈ S"))
+					b.When(
+						"on S the coordinate is a label",
+						func(c *Argument, inS Fact) {
+							c.Show(
+								"the index takes a label at s",
+								By(inS, indexParts[0].At(s)))
+						})
+					b.Otherwise(
+						"off S the coordinate is zero, the only label there",
+						func(c *Argument, outS Fact) {
+							c.Show(
+								"zero is the label at s",
+								BySets(outS, padding.At(s), indexParts[1].At(s)))
+						})
+				})
+			a.Backward(
+				"a word labelled at every site is an index",
+				func(b *Argument, labelled Fact) {
+					zeroOff := b.Have(
+						"off S the word is zero",
+						"∀s:B. s ∉ S ⇒ x(s) = λk:num. 0",
+						Derive(func(c *Argument) {
+							s := c.FixAs[B]("s")
+							outS := c.Assume()
+							c.Show(
+								"the only label off S is zero",
+								BySets(outS, padding.At(s), labelled.At(s)))
+						}),
+					)
+					b.Show(
+						"so it is labelled on S and zero off it",
+						BySets(Normalized, labelled, zeroOff),
+					)
+				})
+		}),
 })}
 
 var ModularScaleDef = modularScaleDefThm{family.Define(registry.DefEntry{
@@ -150,7 +230,7 @@ var LocalTensorSoftDef = localTensorSoftDefThm{family.Define(registry.DefEntry{
 
 var LocalPriceDef = localPriceDefThm{family.Define(registry.DefEntry{
 	Name: "LocalPriceDef",
-	Key:  "prop_633b903667ddbd96",
+	Key:  "prop_7a232b0c64cb7f4f",
 	Deps: []registry.EntryLike{
 		IntegralRestrictionDef,
 		LocalTensorSoftDef,
@@ -168,7 +248,7 @@ var LocalPriceDef = localPriceDefThm{family.Define(registry.DefEntry{
 			"    local_price(K, P, t, p) ⇔ " +
 			"    p(site_unit⟨A:complex, B:num → real⟩(complex_ring)) = &0 ∧ " +
 			"    (∀S:set(num → real). ∀T:site_tensor(complex, num → real). " +
-			"        S ⊆ {x:num → real | vec⟨2⟩(real_of_num(0), x)} ∧ " +
+			"        S ⊆ vec_plane ∧ " +
 			"        S ≠ ∅ ∧ " +
 			"        site_tensor_on(field_ring(K), S, T) ∧ " +
 			"        site_nonzero(field_ring(K), T) ⇒ " +
@@ -179,7 +259,7 @@ var LocalPriceDef = localPriceDefThm{family.Define(registry.DefEntry{
 			"    (∀S:set(num → real). " +
 			"    ∀T:site_tensor(complex, num → real). " +
 			"    ∀U:site_tensor(complex, num → real). " +
-			"        S ⊆ {x:num → real | vec⟨2⟩(real_of_num(0), x)} ∧ " +
+			"        S ⊆ vec_plane ∧ " +
 			"        S ≠ ∅ ∧ " +
 			"        site_tensor_on(field_ring(K), S, T) ∧ " +
 			"        site_nonzero(field_ring(K), T) ∧ " +
@@ -194,7 +274,7 @@ var LocalPriceDef = localPriceDefThm{family.Define(registry.DefEntry{
 
 var LocalSlopeDef = localSlopeDefThm{family.Define(registry.DefEntry{
 	Name: "LocalSlopeDef",
-	Key:  "prop_2578048b340561e7",
+	Key:  "prop_c5030959405e32ac",
 	Deps: []registry.EntryLike{
 		TensorResidueDef,
 		TensorValuationRingDef,
@@ -213,7 +293,7 @@ var LocalSlopeDef = localSlopeDefThm{family.Define(registry.DefEntry{
 			"    local_slope(K, P, p, J) ⇔ " +
 			"    geom_price(ideal_quotient_ring(nf_integers(K), P), J) ∧ " +
 			"    (∀S:set(num → real). ∀T:site_tensor(complex, num → real). " +
-			"        S ⊆ {x:num → real | vec⟨2⟩(real_of_num(0), x)} ∧ " +
+			"        S ⊆ vec_plane ∧ " +
 			"        S ≠ ∅ ∧ " +
 			"        site_tensor_on(tensor_valuation_ring(K, P), S, T) ∧ " +
 			"        site_nonzero(ideal_quotient_ring(nf_integers(K), P), tensor_residue(K, P, T)) ⇒ " +
@@ -248,7 +328,7 @@ var TensorLocalCostDef = tensorLocalCostDefThm{family.Define(registry.DefEntry{
 
 var TensorPriceDomainDef = tensorPriceDomainDefThm{family.Define(registry.DefEntry{
 	Name:  "TensorPriceDomainDef",
-	Key:   "prop_950cfbe637a7ca8e",
+	Key:   "prop_f27104efc6444516",
 	Deps:  []registry.EntryLike{},
 	Const: "tensor_price_domain",
 	Type:  "set(site_tensor(complex, num → real))",
@@ -257,7 +337,7 @@ var TensorPriceDomainDef = tensorPriceDomainDefThm{family.Define(registry.DefEnt
 			"{T:site_tensor(complex, num → real) | " +
 			"    ∃K:field_ops(complex). ∃S:set(num → real). " +
 			"        nf_host(K) ∧ " +
-			"        S ⊆ {x:num → real | vec⟨2⟩(real_of_num(0), x)} ∧ " +
+			"        S ⊆ vec_plane ∧ " +
 			"        S ≠ ∅ ∧ " +
 			"        site_tensor_on(field_ring(K), S, T) ∧ " +
 			"        site_nonzero(field_ring(K), T)}",
@@ -282,7 +362,7 @@ var TensorArchNormDef = tensorArchNormDefThm{family.Define(registry.DefEntry{
 
 var TensorLocalBoundDef = tensorLocalBoundDefThm{family.Define(registry.DefEntry{
 	Name: "TensorLocalBoundDef",
-	Key:  "prop_1451c1ffa4ad4f4e",
+	Key:  "prop_9106281968e6bb32",
 	Deps: []registry.EntryLike{
 		TensorLocalCostDef,
 	},
@@ -301,7 +381,7 @@ var TensorLocalBoundDef = tensorLocalBoundDefThm{family.Define(registry.DefEntry
 			"∀p:(site_tensor(complex, num → real) → real). " +
 			"    tensor_local_bound(K, P, t, H, p) ⇔ " +
 			"    ∀S:set(num → real). ∀T:site_tensor(complex, num → real). " +
-			"        S ⊆ {x:num → real | vec⟨2⟩(real_of_num(0), x)} ∧ " +
+			"        S ⊆ vec_plane ∧ " +
 			"        S ≠ ∅ ∧ " +
 			"        site_tensor_on(field_ring(K), S, T) ∧ " +
 			"        site_nonzero(field_ring(K), T) ⇒ " +
@@ -311,7 +391,7 @@ var TensorLocalBoundDef = tensorLocalBoundDefThm{family.Define(registry.DefEntry
 
 var TensorPriceBoxDef = tensorPriceBoxDefThm{family.Define(registry.DefEntry{
 	Name: "TensorPriceBoxDef",
-	Key:  "prop_f4f6733813b8de2c",
+	Key:  "prop_269df6f00ea62fee",
 	Deps: []registry.EntryLike{
 		ModularIndicesDef,
 		TensorPriceDomainDef,
@@ -324,7 +404,7 @@ var TensorPriceBoxDef = tensorPriceBoxDefThm{family.Define(registry.DefEntry{
 			"    (∀T:site_tensor(complex, num → real). T ∉ tensor_price_domain ⇒ H(T) = &0) ∧ " +
 			"    (∀K:field_ops(complex). ∀S:set(num → real). ∀T:site_tensor(complex, num → real). " +
 			"        nf_host(K) ∧ " +
-			"        S ⊆ {x:num → real | vec⟨2⟩(real_of_num(0), x)} ∧ " +
+			"        S ⊆ vec_plane ∧ " +
 			"        S ≠ ∅ ∧ " +
 			"        site_tensor_on(field_ring(K), S, T) ∧ " +
 			"        site_nonzero(field_ring(K), T) ⇒ " +
@@ -411,7 +491,7 @@ var TensorSampleDef = tensorSampleDefThm{family.Define(registry.DefEntry{
 
 var TensorComparisonAtDef = tensorComparisonAtDefThm{family.Define(registry.DefEntry{
 	Name: "TensorComparisonAtDef",
-	Key:  "prop_c7045b920a626f90",
+	Key:  "prop_eca216ff9730c9d9",
 	Deps: []registry.EntryLike{
 		TensorSampleDef,
 	},
@@ -422,7 +502,7 @@ var TensorComparisonAtDef = tensorComparisonAtDefThm{family.Define(registry.DefE
 			"    tensor_comparison_at(K, H) ⇔ " +
 			"    geom_price(field_ring(K), H) ∧ " +
 			"    (∀S:set(num → real). ∀T:site_tensor(complex, num → real). ∀V:set(set(complex)). ∀t:real. " +
-			"        S ⊆ {x:num → real | vec⟨2⟩(real_of_num(0), x)} ∧ " +
+			"        S ⊆ vec_plane ∧ " +
 			"        S ≠ ∅ ∧ " +
 			"        site_tensor_on(field_ring(K), S, T) ∧ " +
 			"        site_nonzero(field_ring(K), T) ∧ " +

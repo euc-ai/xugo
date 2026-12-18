@@ -8,6 +8,7 @@ package boolean_function
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -25,7 +26,7 @@ func (th localSensitivityConstantThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th localSensitivityConstantThm) At[Type0 TypePhantom](U, X Typed[Set[Type0]], c Typed[Bool]) Fact {
+func (th localSensitivityConstantThm) At[Type0 TypePhantom](U, X ext.Typed[ext.Set[Type0]], c ext.Typed[Bool]) Fact {
 	return th.Inst[Type0]().At(U, X, c)
 }
 
@@ -45,7 +46,7 @@ func (th localSensitivityDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th localSensitivityDefThm) At[Type0 TypePhantom](U Typed[Set[Type0]], f Typed[Set[Set[Type0]]], X Typed[Set[Type0]]) Fact {
+func (th localSensitivityDefThm) At[Type0 TypePhantom](U ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Set[ext.Set[Type0]]], X ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(U, f, X)
 }
 
@@ -61,7 +62,7 @@ func (th localSensitivityLeCardThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th localSensitivityLeCardThm) At[Type0 TypePhantom](U Typed[Set[Type0]], f Typed[Set[Set[Type0]]], X Typed[Set[Type0]]) Fact {
+func (th localSensitivityLeCardThm) At[Type0 TypePhantom](U ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Set[ext.Set[Type0]]], X ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(U, f, X)
 }
 
@@ -73,7 +74,7 @@ func (th localSensitivityLeCardThm) Read(instance any) localSensitivityLeCardRea
 	return localSensitivityLeCardReading{fact: Read(th.entry, instance)}
 }
 
-func (th localSensitivityLeCardReading) At[Type0 TypePhantom](f Typed[Set[Set[Type0]]], X Typed[Set[Type0]]) Fact {
+func (th localSensitivityLeCardReading) At[Type0 TypePhantom](f ext.Typed[ext.Set[ext.Set[Type0]]], X ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(f, X)
 }
 
@@ -89,7 +90,7 @@ func (th sensitivityBoundsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th sensitivityBoundsThm) At[Type0 TypePhantom](U Typed[Set[Type0]], f Typed[Set[Set[Type0]]], X Typed[Set[Type0]]) Fact {
+func (th sensitivityBoundsThm) At[Type0 TypePhantom](U ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Set[ext.Set[Type0]]], X ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(U, f, X)
 }
 
@@ -101,7 +102,7 @@ func (th sensitivityBoundsThm) Read(instance any) sensitivityBoundsReading {
 	return sensitivityBoundsReading{fact: Read(th.entry, instance)}
 }
 
-func (th sensitivityBoundsReading) At[Type0 TypePhantom](f Typed[Set[Set[Type0]]], X Typed[Set[Type0]]) Fact {
+func (th sensitivityBoundsReading) At[Type0 TypePhantom](f ext.Typed[ext.Set[ext.Set[Type0]]], X ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(f, X)
 }
 
@@ -117,7 +118,7 @@ func (th sensitivityConstantThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th sensitivityConstantThm) At[Type0 TypePhantom](U Typed[Set[Type0]], c Typed[Bool]) Fact {
+func (th sensitivityConstantThm) At[Type0 TypePhantom](U ext.Typed[ext.Set[Type0]], c ext.Typed[Bool]) Fact {
 	return th.Inst[Type0]().At(U, c)
 }
 
@@ -129,7 +130,7 @@ func (th sensitivityConstantThm) Read(instance any) sensitivityConstantReading {
 	return sensitivityConstantReading{fact: Read(th.entry, instance)}
 }
 
-func (th sensitivityConstantReading) At(c Typed[Bool]) Fact {
+func (th sensitivityConstantReading) At(c ext.Typed[Bool]) Fact {
 	return th.fact.At(c)
 }
 
@@ -149,7 +150,7 @@ func (th sensitivityDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th sensitivityDefThm) At[Type0 TypePhantom](U Typed[Set[Type0]], f Typed[Set[Set[Type0]]]) Fact {
+func (th sensitivityDefThm) At[Type0 TypePhantom](U ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(U, f)
 }
 
@@ -165,7 +166,7 @@ func (th sensitivityEmptyThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th sensitivityEmptyThm) At[Type0 TypePhantom](f Typed[Set[Set[Type0]]]) Fact {
+func (th sensitivityEmptyThm) At[Type0 TypePhantom](f ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(f)
 }
 
@@ -181,7 +182,7 @@ func (th sensitivityLeCardThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th sensitivityLeCardThm) At[Type0 TypePhantom](U Typed[Set[Type0]], f Typed[Set[Set[Type0]]]) Fact {
+func (th sensitivityLeCardThm) At[Type0 TypePhantom](U ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(U, f)
 }
 
@@ -193,7 +194,7 @@ func (th sensitivityLeCardThm) Read(instance any) sensitivityLeCardReading {
 	return sensitivityLeCardReading{fact: Read(th.entry, instance)}
 }
 
-func (th sensitivityLeCardReading) At[Type0 TypePhantom](f Typed[Set[Set[Type0]]]) Fact {
+func (th sensitivityLeCardReading) At[Type0 TypePhantom](f ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.fact.At(f)
 }
 
@@ -209,7 +210,7 @@ func (th sensitivityMaximumThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th sensitivityMaximumThm) At[Type0 TypePhantom](U Typed[Set[Type0]], f Typed[Set[Set[Type0]]]) Fact {
+func (th sensitivityMaximumThm) At[Type0 TypePhantom](U ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(U, f)
 }
 
@@ -221,6 +222,6 @@ func (th sensitivityMaximumThm) Read(instance any) sensitivityMaximumReading {
 	return sensitivityMaximumReading{fact: Read(th.entry, instance)}
 }
 
-func (th sensitivityMaximumReading) At[Type0 TypePhantom](f Typed[Set[Set[Type0]]]) Fact {
+func (th sensitivityMaximumReading) At[Type0 TypePhantom](f ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.fact.At(f)
 }

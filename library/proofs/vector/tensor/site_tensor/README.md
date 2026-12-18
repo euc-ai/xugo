@@ -52,12 +52,15 @@ Statements and their proofs follow the constitution
 | `SiteProductDef` | `site_product(R, T, U)`: the tensor product |
 | `SiteDirectSumDef` | `site_direct_sum(R, J, T, U)`: the direct sum on J |
 | `SiteSumDef` | `site_sum(R, T, U)`: the sum of two tensors, with T's labels |
+| `SiteNonzeroDef` | `site_nonzero(R, T)`: T is nonzero over R, some coefficient other than R's zero |
+| `SiteCutFactorizationDef` | `site_cut_factorization(R, J, S, K, T)`: T factors across the cut S of its sites J through the index set K, its coefficient at each choice of labels a sum over K of products of a function of the labels on S and one of the labels on J ∖ S |
 
 ## Labels (labels.go)
 
 | Member | Statement |
 |---|---|
 | `LabelPairEval` | the even places of `label_pair(u, v)` read u and the odd places read v |
+| `PairLabelProjections` | a label among the pairs of a label of L and a label of K splits into its even places, a label of L, and its odd places, a label of K, and is their pair |
 | `LabelPairInjective` | `label_pair(u, v) = label_pair(p, q) ⇔ u = p ∧ v = q` |
 | `LabelPairZero` | the pair of two zero labels is the zero label `λk. 0` |
 | `NumberLabelsCard` | `finite(number_labels(Q)) ∧ card(number_labels(Q)) = Q` |
@@ -71,6 +74,7 @@ Statements and their proofs follow the constitution
 | `RestrictionRefl` | a tensor on J is a restriction of itself |
 | `RestrictionTrans` | a restriction of a restriction of V is a restriction of V |
 | `RestrictionMap` | a map at a site of J applied to a restriction of U is a restriction of U |
+| `SiteSliceRestriction` | over a commutative ring, contracting a site s ∈ J of a tensor against the indicator of a set K of its labels at s gives a restriction of the tensor that is a tensor on J ∖ {s}, keeps the labels at the other sites, and at each word sums the tensor's coefficients over the labels of K at s |
 | `RestrictionMono` | a restriction on J is a restriction on every finite set of sites containing J |
 | `RestrictionOn` | over a commutative ring, a restriction of a tensor on J is a tensor on J |
 | `RestrictionByMatrices` | T is a restriction of U on J when one matrix at each site of K ⊆ J takes U to T: off K the labels agree, and `T.coeff(y)` sums, over the choices z of U's labels on K, the product over K of `M(s, y(s), z(s))` times U's coefficient at y with z laid on K |
@@ -91,7 +95,9 @@ Statements and their proofs follow the constitution
 | `OnChoiceCoeff` | at a choice of the tensor's labels its coefficient lies in the carrier |
 | `OnOffChoiceZero` | at any other choice its coefficient is zero |
 | `OnCoeffIn` | over a commutative ring every coefficient of a tensor on J lies in the carrier |
+| `WordsOfFormat` | a tensor on J has finitely many words, each taking a label of the tensor at every site and the label λk. 0 off J |
 | `OnMono` | a tensor on J is a tensor on every finite set of sites containing J |
+| `DefaultSiteRemovable` | a tensor on J whose only label at s is λk. 0 is a tensor on J ∖ {s} |
 | `MapOn` | a map at a site of J, with finitely many new labels and entries in the ring, keeps a tensor on J a tensor on J |
 | `UnitOn` | the unit tensor is a tensor on every finite set of sites |
 | `DiagonalOn` | the diagonal on S ⊆ J with finitely many labels is a tensor on J |
@@ -99,6 +105,19 @@ Statements and their proofs follow the constitution
 | `DirectSumOn` | the direct sum on J of two tensors on J is a tensor on J |
 | `NonzeroAtLabels` | a tensor on J that does not vanish at y takes one of its labels at y at every site |
 | `NonzeroLabelled` | a nonzero tensor on J carries at least one label at every site |
+
+## Scalar lift (scalar_lift.go)
+
+The lift of a tensor T along a map i of scalars is `site_tensor_of(T.labels, λx. i(T.coeff(x)))`, the tensor with its coefficients carried along i.
+
+| Member | Statement |
+|---|---|
+| `ScalarLiftOn` | lifting the coefficients of a tensor on J along a ring homomorphism gives a tensor on J over the target ring |
+| `ScalarLiftUnitDiagonal` | the lift of the unit and of a diagonal is the unit and the diagonal over the target ring |
+| `ScalarLiftProductSum` | the lift commutes with the tensor product and with the direct sum of two tensors on J |
+| `ScalarLiftMap` | the lift of a one-site map is the one-site map by the lifted matrix, applied to the lift |
+| `ScalarLiftRestriction` | the lift keeps restrictions |
+| `ScalarLiftInverse` | lifting along i and then along a map that undoes i on the ring gives the tensor back |
 
 ## Diagonals (diagonals.go)
 
@@ -109,6 +128,8 @@ Statements and their proofs follow the constitution
 | `DiagonalDirectSum` | on a nonempty J, the direct sum of the diagonals with labels L and K is the diagonal whose labels are those of L tagged 0 and those of K tagged 1 |
 | `DiagonalSingletonUnit` | on a finite J ⊇ S, the diagonal on S with one label and the unit tensor are restrictions of each other |
 | `DiagonalBelow` | on a finite J ⊇ S, the diagonal on S with the nonempty labels L is a restriction of the diagonal with labels K when card(L) ≤ card(K) |
+| `RestrictsFromWordDiagonal` | over a commutative ring, a tensor on a nonempty J is a restriction of the diagonal on J with one label for each of its words |
+| `DiagonalWordSum` | a sum against a diagonal's coefficients over its words is the sum over its labels at their constant words |
 | `DiagonalNonzero` | over a nonzero ring, a diagonal with at least one label has a nonzero coefficient |
 
 ## Products (products.go)

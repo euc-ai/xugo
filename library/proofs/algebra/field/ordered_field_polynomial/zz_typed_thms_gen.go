@@ -7,6 +7,7 @@
 package ordered_field_polynomial
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -40,7 +41,7 @@ func (th monicEventuallyAtLeastOneThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th monicEventuallyAtLeastOneThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], p Typed[Fun[Nat, Type0]]) Fact {
+func (th monicEventuallyAtLeastOneThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(F, lt, p)
 }
 
@@ -55,7 +56,7 @@ func (th monicEventuallyAtLeastOneThm) Read[S interface {
 	return monicEventuallyAtLeastOneReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th monicEventuallyAtLeastOneReading[Car0]) At[Type0 TypePhantom](p Typed[Fun[Nat, Type0]]) Fact {
+func (th monicEventuallyAtLeastOneReading[Car0]) At[Type0 TypePhantom](p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(p)
 }
 
@@ -71,7 +72,7 @@ func (th pseudoRemainderSignsThm) Inst(bindB, bindA TypeBinding) Fact {
 	return Inst(th.entry, bindB, bindA)
 }
 
-func (th pseudoRemainderSignsThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], f, g Typed[Fun[Nat, Type0]]) Fact {
+func (th pseudoRemainderSignsThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], f, g ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1]()).At(R, f, g)
 }
 
@@ -86,7 +87,7 @@ func (th pseudoRemainderSignsThm) Read[S interface {
 	return pseudoRemainderSignsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th pseudoRemainderSignsReading[Car0]) At[Type0 TypePhantom](f, g Typed[Fun[Nat, Type0]]) Fact {
+func (th pseudoRemainderSignsReading[Car0]) At[Type0 TypePhantom](f, g ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(f, g)
 }
 
@@ -102,7 +103,7 @@ func (th signAtPositiveInfinityThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th signAtPositiveInfinityThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], p Typed[Fun[Nat, Type0]]) Fact {
+func (th signAtPositiveInfinityThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(F, lt, p)
 }
 
@@ -117,7 +118,7 @@ func (th signAtPositiveInfinityThm) Read[S interface {
 	return signAtPositiveInfinityReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th signAtPositiveInfinityReading[Car0]) At[Type0 TypePhantom](p Typed[Fun[Nat, Type0]]) Fact {
+func (th signAtPositiveInfinityReading[Car0]) At[Type0 TypePhantom](p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(p)
 }
 
@@ -133,7 +134,7 @@ func (th signsAtBothEndsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th signsAtBothEndsThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], p Typed[Fun[Nat, Type0]]) Fact {
+func (th signsAtBothEndsThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(F, lt, p)
 }
 
@@ -148,7 +149,7 @@ func (th signsAtBothEndsThm) Read[S interface {
 	return signsAtBothEndsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th signsAtBothEndsReading[Car0]) At[Type0 TypePhantom](p Typed[Fun[Nat, Type0]]) Fact {
+func (th signsAtBothEndsReading[Car0]) At[Type0 TypePhantom](p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(p)
 }
 
@@ -164,7 +165,7 @@ func (th signsAtInfinityThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th signsAtInfinityThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], p Typed[Fun[Nat, Type0]]) Fact {
+func (th signsAtInfinityThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(F, lt, p)
 }
 
@@ -179,6 +180,6 @@ func (th signsAtInfinityThm) Read[S interface {
 	return signsAtInfinityReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th signsAtInfinityReading[Car0]) At[Type0 TypePhantom](p Typed[Fun[Nat, Type0]]) Fact {
+func (th signsAtInfinityReading[Car0]) At[Type0 TypePhantom](p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(p)
 }

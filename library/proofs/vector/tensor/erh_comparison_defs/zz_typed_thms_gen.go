@@ -3,17 +3,16 @@
 // Typed theorem wrappers. See engine/xugo-engine.md, "The generated wrappers".
 // Regenerate with go generate ./library/proofs.
 
-// Package erh_comparison_defs — common scales, digit data, spectral tests and normalized gain.
+// Package erh_comparison_defs — prime bands with their Frobenius density, and the momentum of a profile.
 package erh_comparison_defs
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/symmetric_group"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/site_tensor"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
 )
@@ -25,44 +24,10 @@ import (
 // family reads it from there, so the Go type is ONE type wherever a
 // signature spells it. A proof file of this family names them bare.
 type (
-	Complex                      = complex_field.Complex
-	FieldOps[X TypePhantom]      = field.FieldOps[X]
-	Permutation[X TypePhantom]   = symmetric_group.Permutation[X]
-	RingOps[X TypePhantom]       = module_record.RingOps[X]
-	SiteTensor[X, Y TypePhantom] = site_tensor.SiteTensor[X, Y]
+	Complex                    = complex_field.Complex
+	FieldOps[X TypePhantom]    = field.FieldOps[X]
+	Permutation[X TypePhantom] = symmetric_group.Permutation[X]
 )
-
-type admissibleDefThm struct{ entry *registry.ProofEntry }
-
-func (th admissibleDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th admissibleDefThm) DepName() string { return th.entry.Name }
-
-func (th admissibleDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th admissibleDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th admissibleDefThm) At(K Typed[FieldOps[Complex]], q, b, m Typed[Nat], I Typed[Set[Prod[Real, Real]]], C, n Typed[Nat], E Typed[Set[Nat]], V Typed[Fun3[Fun[Nat, Real], Nat, Nat, Nat]], D Typed[Set[Nat]], x Typed[Fun2[Nat, Nat, Complex]], h, t, v Typed[Fun[Nat, Real]], U Typed[Fun2[Nat, Fun[Nat, Real], Bool]], B Typed[Fun2[Nat, Prod[Real, Real], Bool]], y Typed[Fun2[Nat, Nat, Complex]]) Fact {
-	return At(th.entry, K, q, b, m, I, C, n, E, V, D, x, h, t, v, U, B, y)
-}
-
-type admissibleGainDefThm struct{ entry *registry.ProofEntry }
-
-func (th admissibleGainDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th admissibleGainDefThm) DepName() string { return th.entry.Name }
-
-func (th admissibleGainDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th admissibleGainDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th admissibleGainDefThm) At(K Typed[FieldOps[Complex]], q Typed[Nat], red Typed[Fun2[Nat, Complex, Nat]], b, m Typed[Nat], I Typed[Set[Prod[Real, Real]]], C Typed[Nat], H Typed[Fun[SiteTensor[Complex, Fun[Nat, Real]], Real]], J Typed[Fun[SiteTensor[Nat, Fun[Nat, Real]], Real]], a Typed[Real]) Fact {
-	return At(th.entry, K, q, red, b, m, I, C, H, J, a)
-}
 
 type bandLengthDefThm struct{ entry *registry.ProofEntry }
 
@@ -76,7 +41,7 @@ func (th bandLengthDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th bandLengthDefThm) At(B Typed[Set[Prod[Real, Real]]]) Fact {
+func (th bandLengthDefThm) At(B ext.Typed[ext.Set[ext.Prod[Real, Real]]]) Fact {
 	return At(th.entry, B)
 }
 
@@ -92,7 +57,7 @@ func (th bandMassDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th bandMassDefThm) At(K Typed[FieldOps[Complex]], g Typed[Permutation[Complex]], B Typed[Set[Prod[Real, Real]]], t Typed[Real]) Fact {
+func (th bandMassDefThm) At(K ext.Typed[FieldOps[Complex]], g ext.Typed[Permutation[Complex]], B ext.Typed[ext.Set[ext.Prod[Real, Real]]], t ext.Typed[Real]) Fact {
 	return At(th.entry, K, g, B, t)
 }
 
@@ -108,40 +73,8 @@ func (th bandPointsDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th bandPointsDefThm) At(B Typed[Set[Prod[Real, Real]]]) Fact {
+func (th bandPointsDefThm) At(B ext.Typed[ext.Set[ext.Prod[Real, Real]]]) Fact {
 	return At(th.entry, B)
-}
-
-type digitCostDefThm struct{ entry *registry.ProofEntry }
-
-func (th digitCostDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th digitCostDefThm) DepName() string { return th.entry.Name }
-
-func (th digitCostDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th digitCostDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th digitCostDefThm) At(K Typed[FieldOps[Complex]], q Typed[Nat]) Fact {
-	return At(th.entry, K, q)
-}
-
-type digitDataDefThm struct{ entry *registry.ProofEntry }
-
-func (th digitDataDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th digitDataDefThm) DepName() string { return th.entry.Name }
-
-func (th digitDataDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th digitDataDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th digitDataDefThm) At(K Typed[FieldOps[Complex]], q Typed[Nat], P Typed[Set[Complex]], β Typed[Fun[Nat, Complex]], red Typed[Fun2[Nat, Complex, Nat]], rep Typed[Fun2[Nat, Nat, Complex]], w Typed[Real]) Fact {
-	return At(th.entry, K, q, P, β, red, rep, w)
 }
 
 type digitRingDefThm struct{ entry *registry.ProofEntry }
@@ -156,118 +89,8 @@ func (th digitRingDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th digitRingDefThm) At(q Typed[Nat]) Fact {
+func (th digitRingDefThm) At(q ext.Typed[Nat]) Fact {
 	return At(th.entry, q)
-}
-
-type eventuallyScaleDefThm struct{ entry *registry.ProofEntry }
-
-func (th eventuallyScaleDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th eventuallyScaleDefThm) DepName() string { return th.entry.Name }
-
-func (th eventuallyScaleDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th eventuallyScaleDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th eventuallyScaleDefThm) At(q, j Typed[Nat], c Typed[Real], P Typed[Fun[Nat, Fun[Nat, Fun3[Set[Prod[Real, Real]], Set[Prod[Real, Real]], Set[Prod[Real, Real]], Bool]]]]) Fact {
-	return At(th.entry, q, j, c, P)
-}
-
-type excessPerLaneDefThm struct{ entry *registry.ProofEntry }
-
-func (th excessPerLaneDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th excessPerLaneDefThm) DepName() string { return th.entry.Name }
-
-func (th excessPerLaneDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th excessPerLaneDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th excessPerLaneDefThm) At(K Typed[FieldOps[Complex]], q, n Typed[Nat], H Typed[Fun[SiteTensor[Complex, Fun[Nat, Real]], Real]], J Typed[Fun[SiteTensor[Nat, Fun[Nat, Real]], Real]], E Typed[Set[Nat]], V, Z Typed[Fun3[Fun[Nat, Real], Nat, Nat, Nat]], D Typed[Set[Nat]], v Typed[Fun[Nat, Real]], U Typed[Fun2[Nat, Fun[Nat, Real], Bool]]) Fact {
-	return At(th.entry, K, q, n, H, J, E, V, Z, D, v, U)
-}
-
-type fundamentalBandDefThm struct{ entry *registry.ProofEntry }
-
-func (th fundamentalBandDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th fundamentalBandDefThm) DepName() string { return th.entry.Name }
-
-func (th fundamentalBandDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th fundamentalBandDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th fundamentalBandDefThm) At(q Typed[Nat], B Typed[Set[Prod[Real, Real]]]) Fact {
-	return At(th.entry, q, B)
-}
-
-type geomPricePairDefThm struct{ entry *registry.ProofEntry }
-
-func (th geomPricePairDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th geomPricePairDefThm) DepName() string { return th.entry.Name }
-
-func (th geomPricePairDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th geomPricePairDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th geomPricePairDefThm) At(K Typed[FieldOps[Complex]], q Typed[Nat], H Typed[Fun[SiteTensor[Complex, Fun[Nat, Real]], Real]], J Typed[Fun[SiteTensor[Nat, Fun[Nat, Real]], Real]]) Fact {
-	return At(th.entry, K, q, H, J)
-}
-
-type integralWidthDefThm struct{ entry *registry.ProofEntry }
-
-func (th integralWidthDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th integralWidthDefThm) DepName() string { return th.entry.Name }
-
-func (th integralWidthDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th integralWidthDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th integralWidthDefThm) At(K Typed[FieldOps[Complex]], x Typed[Complex], h Typed[Real]) Fact {
-	return At(th.entry, K, x, h)
-}
-
-type lowChargeDefThm struct{ entry *registry.ProofEntry }
-
-func (th lowChargeDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th lowChargeDefThm) DepName() string { return th.entry.Name }
-
-func (th lowChargeDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th lowChargeDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th lowChargeDefThm) At(q Typed[Nat], D Typed[Set[Nat]], v Typed[Fun[Nat, Real]], U Typed[Fun2[Nat, Fun[Nat, Real], Bool]]) Fact {
-	return At(th.entry, q, D, v, U)
-}
-
-type lowOkDefThm struct{ entry *registry.ProofEntry }
-
-func (th lowOkDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th lowOkDefThm) DepName() string { return th.entry.Name }
-
-func (th lowOkDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th lowOkDefThm) DefinedConstant() core.ConstTermMeta { return registry.DefinedConstant(th.entry) }
-
-func (th lowOkDefThm) At(K Typed[FieldOps[Complex]], q, b, m, C, n Typed[Nat], E Typed[Set[Nat]], V Typed[Fun3[Fun[Nat, Real], Nat, Nat, Nat]], D Typed[Set[Nat]], x Typed[Fun2[Nat, Nat, Complex]], h, t, v Typed[Fun[Nat, Real]], U Typed[Fun2[Nat, Fun[Nat, Real], Bool]], B Typed[Fun2[Nat, Prod[Real, Real], Bool]]) Fact {
-	return At(th.entry, K, q, b, m, C, n, E, V, D, x, h, t, v, U, B)
 }
 
 type momentumBoundDefThm struct{ entry *registry.ProofEntry }
@@ -282,24 +105,8 @@ func (th momentumBoundDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th momentumBoundDefThm) At(x Typed[Real]) Fact {
+func (th momentumBoundDefThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
-}
-
-type momentumClosedDefThm struct{ entry *registry.ProofEntry }
-
-func (th momentumClosedDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th momentumClosedDefThm) DepName() string { return th.entry.Name }
-
-func (th momentumClosedDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th momentumClosedDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th momentumClosedDefThm) At(S Typed[Set[Fun[Fun[Nat, Real], Real]]]) Fact {
-	return At(th.entry, S)
 }
 
 type momentumDefThm struct{ entry *registry.ProofEntry }
@@ -314,7 +121,7 @@ func (th momentumDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th momentumDefThm) At(P Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+func (th momentumDefThm) At(P ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
 	return At(th.entry, P)
 }
 
@@ -330,20 +137,8 @@ func (th momentumNearDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th momentumNearDefThm) At(P Typed[Fun[Fun[Nat, Real], Real]], U Typed[Set[Fun[Nat, Real]]], d, x, y Typed[Real]) Fact {
+func (th momentumNearDefThm) At(P ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], d, x, y ext.Typed[Real]) Fact {
 	return At(th.entry, P, U, d, x, y)
-}
-
-type momentumOriginDefThm struct{ entry *registry.ProofEntry }
-
-func (th momentumOriginDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th momentumOriginDefThm) DepName() string { return th.entry.Name }
-
-func (th momentumOriginDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th momentumOriginDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
 }
 
 type momentumSumDefThm struct{ entry *registry.ProofEntry }
@@ -358,24 +153,8 @@ func (th momentumSumDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th momentumSumDefThm) At(P, Q, R Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+func (th momentumSumDefThm) At(P, Q, R ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
 	return At(th.entry, P, Q, R)
-}
-
-type outputLabelsDefThm struct{ entry *registry.ProofEntry }
-
-func (th outputLabelsDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th outputLabelsDefThm) DepName() string { return th.entry.Name }
-
-func (th outputLabelsDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th outputLabelsDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th outputLabelsDefThm) At(E Typed[Set[Nat]], V Typed[Fun3[Fun[Nat, Real], Nat, Nat, Nat]], D Typed[Set[Nat]], x Typed[Fun2[Nat, Nat, Complex]], v Typed[Fun[Nat, Real]], n Typed[Nat], y Typed[Fun2[Nat, Nat, Complex]], πq Typed[Fun[Complex, Nat]], Z Typed[Fun3[Fun[Nat, Real], Nat, Nat, Nat]]) Fact {
-	return At(th.entry, E, V, D, x, v, n, y, πq, Z)
 }
 
 type primeBandDefThm struct{ entry *registry.ProofEntry }
@@ -390,7 +169,7 @@ func (th primeBandDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th primeBandDefThm) At(B Typed[Set[Prod[Real, Real]]]) Fact {
+func (th primeBandDefThm) At(B ext.Typed[ext.Set[ext.Prod[Real, Real]]]) Fact {
 	return At(th.entry, B)
 }
 
@@ -406,134 +185,6 @@ func (th primeDensityDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th primeDensityDefThm) At(K Typed[FieldOps[Complex]]) Fact {
+func (th primeDensityDefThm) At(K ext.Typed[FieldOps[Complex]]) Fact {
 	return At(th.entry, K)
-}
-
-type primeExcessAtDefThm struct{ entry *registry.ProofEntry }
-
-func (th primeExcessAtDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th primeExcessAtDefThm) DepName() string { return th.entry.Name }
-
-func (th primeExcessAtDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th primeExcessAtDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th primeExcessAtDefThm) At(K Typed[FieldOps[Complex]], q, b, m Typed[Nat], I, W Typed[Set[Prod[Real, Real]]], g Typed[Permutation[Complex]]) Fact {
-	return At(th.entry, K, q, b, m, I, W, g)
-}
-
-type regularScaleDefThm struct{ entry *registry.ProofEntry }
-
-func (th regularScaleDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th regularScaleDefThm) DepName() string { return th.entry.Name }
-
-func (th regularScaleDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th regularScaleDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th regularScaleDefThm) At(q, j Typed[Nat], c Typed[Real], b, m Typed[Nat], L, I, W Typed[Set[Prod[Real, Real]]]) Fact {
-	return At(th.entry, q, j, c, b, m, L, I, W)
-}
-
-type tagFactorDefThm struct{ entry *registry.ProofEntry }
-
-func (th tagFactorDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th tagFactorDefThm) DepName() string { return th.entry.Name }
-
-func (th tagFactorDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th tagFactorDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th tagFactorDefThm) At(S Typed[Fun3[Nat, Fun[Nat, Real], Fun[Fun[Nat, Real], Real], Bool]], x, y Typed[Fun[Nat, Real]], i Typed[Nat], P Typed[Fun[Fun[Nat, Real], Real]]) Fact {
-	return At(th.entry, S, x, y, i, P)
-}
-
-type tagLinearDefThm struct{ entry *registry.ProofEntry }
-
-func (th tagLinearDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th tagLinearDefThm) DepName() string { return th.entry.Name }
-
-func (th tagLinearDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th tagLinearDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th tagLinearDefThm) At(k Typed[FieldOps[Fun[Nat, Real]]], A Typed[RingOps[Fun[Nat, Real]]], ι, L Typed[Fun2[Fun[Nat, Real], Nat, Real]]) Fact {
-	return At(th.entry, k, A, ι, L)
-}
-
-type tagSplitDefThm struct{ entry *registry.ProofEntry }
-
-func (th tagSplitDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th tagSplitDefThm) DepName() string { return th.entry.Name }
-
-func (th tagSplitDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th tagSplitDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th tagSplitDefThm) At(k Typed[FieldOps[Fun[Nat, Real]]], A Typed[RingOps[Fun[Nat, Real]]], ι Typed[Fun2[Fun[Nat, Real], Nat, Real]], S Typed[Fun3[Nat, Fun[Nat, Real], Fun[Fun[Nat, Real], Real], Bool]], u Typed[Fun[Nat, Real]], b Typed[Real], L, R Typed[Fun2[Fun[Nat, Real], Nat, Real]]) Fact {
-	return At(th.entry, k, A, ι, S, u, b, L, R)
-}
-
-type tagTestDefThm struct{ entry *registry.ProofEntry }
-
-func (th tagTestDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th tagTestDefThm) DepName() string { return th.entry.Name }
-
-func (th tagTestDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th tagTestDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th tagTestDefThm) At(K Typed[FieldOps[Complex]], q, m Typed[Nat], I Typed[Set[Prod[Real, Real]]], E Typed[Set[Nat]], V Typed[Fun3[Fun[Nat, Real], Nat, Nat, Nat]], D Typed[Set[Nat]], x Typed[Fun2[Nat, Nat, Complex]], v Typed[Fun[Nat, Real]], B Typed[Fun2[Nat, Prod[Real, Real], Bool]], k Typed[FieldOps[Fun[Nat, Real]]], A Typed[RingOps[Fun[Nat, Real]]], ι Typed[Fun2[Fun[Nat, Real], Nat, Real]], S Typed[Fun3[Nat, Fun[Nat, Real], Fun[Fun[Nat, Real], Real], Bool]], ρ Typed[Fun2[Complex, Nat, Real]], φ Typed[Fun2[Fun2[Nat, Nat, Real], Nat, Real]], l Typed[Real]) Fact {
-	return At(th.entry, K, q, m, I, E, V, D, x, v, B, k, A, ι, S, ρ, φ, l)
-}
-
-type testMapDefThm struct{ entry *registry.ProofEntry }
-
-func (th testMapDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th testMapDefThm) DepName() string { return th.entry.Name }
-
-func (th testMapDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th testMapDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th testMapDefThm) At(E Typed[Set[Nat]], k Typed[FieldOps[Fun[Nat, Real]]], A Typed[RingOps[Fun[Nat, Real]]], ι Typed[Fun2[Fun[Nat, Real], Nat, Real]], φ Typed[Fun2[Fun2[Nat, Nat, Real], Nat, Real]]) Fact {
-	return At(th.entry, E, k, A, ι, φ)
-}
-
-type virtualSpectralAlgebraDefThm struct{ entry *registry.ProofEntry }
-
-func (th virtualSpectralAlgebraDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th virtualSpectralAlgebraDefThm) DepName() string { return th.entry.Name }
-
-func (th virtualSpectralAlgebraDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th virtualSpectralAlgebraDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th virtualSpectralAlgebraDefThm) At(m Typed[Nat], k Typed[FieldOps[Fun[Nat, Real]]], A Typed[RingOps[Fun[Nat, Real]]], ι Typed[Fun2[Fun[Nat, Real], Nat, Real]], S Typed[Fun3[Nat, Fun[Nat, Real], Fun[Fun[Nat, Real], Real], Bool]]) Fact {
-	return At(th.entry, m, k, A, ι, S)
 }

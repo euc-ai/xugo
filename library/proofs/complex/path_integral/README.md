@@ -71,6 +71,8 @@ which asks nothing of |g| beyond the bound.
 | `ComplexHasIntegralBound` | `(∀t. a ≤ t ∧ t ≤ b ⇒ \|g(t)\| ≤ M) ∧ complex_has_integral(g, a, b, I) ⇒ \|I\| ≤ M * (b − a)` |
 | `ComplexNewtonLeibnizOffFinite` | `finite(k) ∧ real_continuous_on(⟦a, b⟧, λt. re(G(t))) ∧ real_continuous_on(⟦a, b⟧, λt. im(G(t))) ∧ (∀t. a < t ∧ t < b ∧ t ∉ k ⇒ path_derivative_at(G, t, g(t))) ∧ complex_has_integral(g, a, b, I) ⇒ I = G(b) − G(a)` |
 | `ComplexNewtonLeibniz` | `real_continuous_on(⟦a, b⟧, λt. re(G(t))) ∧ real_continuous_on(⟦a, b⟧, λt. im(G(t))) ∧ (∀t. a < t ∧ t < b ⇒ path_derivative_at(G, t, g(t))) ∧ complex_has_integral(g, a, b, I) ⇒ I = G(b) − G(a)` |
+| `ComplexIntegralCongruence` | Integrands that agree on the interval have equal complex integrals. |
+| `ComplexIntegralSubstitution` | The substitution u = g(t) in a complex integral, part by part. |
 
 ## Paths (paths.go)
 
@@ -173,6 +175,18 @@ modulus along it is at most M times the arc's length R·(β − α).
 | `CircleIntegralPrimitive` | `&0 < r ∧ (∀u. \|u − c\| = r ⇒ complex_derivative_at(F, u, f(u)) ∧ complex_continuous_at(f, u)) ⇒ «circleInt»(f, c, r) = &0` |
 | `CircleIntegralBound` | `&0 < r ∧ (∀u. \|u − c\| = r ⇒ complex_continuous_at(f, u) ∧ \|f(u)\| ≤ B) ⇒ \|«circleInt»(f, c, r)\| ≤ &2 * π * r * B` |
 | `ArcIntegralBound` | `&0 < R ∧ α ≤ β ∧ (∀t. α ≤ t ∧ t ≤ β ⇒ complex_continuous_at(f, circle_path(&0, R, t)) ∧ \|f(circle_path(&0, R, t))\| ≤ M) ⇒ \|path_integral(f, circle_path(&0, R), λt. complex_i * &R * exp(complex_i * &t), α, β)\| ≤ M * (R * (β − α))` |
+
+## Integrals dominated by explicit functions (bounds.go)
+
+An integrand dominated by a function with a known primitive has an
+integral of modulus at most the dominating function's integral, which
+Newton–Leibniz evaluates (`ComplexHasIntegralDominated`).
+
+| member | statement |
+|---|---|
+| `IntegralBoundByHalfExp` | An integrand dominated by C·e^(−t/2) on ⟦a, b⟧ has integral of modulus at most 2C(e^(−a/2) − e^(−b/2)). |
+| `IntegralBoundByRpow` | An integrand dominated by t^(σ−1) on ⟦a, b⟧, 0 < a, has integral of modulus at most (b^σ − a^σ)/σ. |
+| `WindowIntegralLimit` | The integrals over [−n, n] of an integrable function with continuous parts converge to its integral. |
 
 Framework mechanics (family manifest, shared CNF cache, replay) are
 family.go's header and the constitution's.

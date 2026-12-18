@@ -359,9 +359,20 @@ func TestByArith_ScaledBareReading(t *testing.T) {
 		ByHyps: []ByHypSpec{{HypIndex: field}, {HypIndex: members}}, WithLemmas: []LemmaWithSpec{reading}}})
 	require.NoError(t, err)
 	require.Equal(t, "close", res.Effect, "the scaled bare reading did not close: %+v", res.Diagnostics)
-	// The recorded step renders as the Go spelling the macro accepts.
+	// The recorded step renders as the Go spelling the macro accepts,
+	// wherever the layout breaks the call, and the member replays as
+	// emitted.
 	out, err := e.EmitSection(&EmitSectionRequest{SessionID: info.ID, Section: 0, FuncName: "Build_SCALED_READING", Family: "scheme/elliptic_curve"})
 	require.NoError(t, err)
-	require.Contains(t, out.Go, "Scaled(q, ", "--- source: ---\n%s", out.Go)
-	require.Contains(t, out.Go, "WeierstrassEquation.Read(", "--- source: ---\n%s", out.Go)
+	require.Contains(t, unspaced(out.Go), "Scaled(q,WeierstrassEquation.Read(", "--- source: ---\n%s", out.Go)
+	const pkg, member = "zzscaledbarereading", "ZzScaledBareReading"
+	replayEmittedWithPhantoms(t, pkg, member, emitInto(t, e, s, pkg, member), "package "+pkg+`
+
+import (
+	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
+)
+
+type FieldOps[X TypePhantom] = field.FieldOps[X]
+`)
 }

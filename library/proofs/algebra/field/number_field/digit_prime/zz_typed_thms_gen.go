@@ -3,10 +3,11 @@
 // Typed theorem wrappers. See engine/xugo-engine.md, "The generated wrappers".
 // Regenerate with go generate ./library/proofs.
 
-// Package digit_prime — principal unramified digit primes and balanced lifts.
+// Package digit_prime — principal primes of degree one and balanced generators of their powers.
 package digit_prime
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
@@ -33,7 +34,7 @@ func (th balancedGeneratorsThm) DepName() string { return th.entry.Name }
 
 func (th balancedGeneratorsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th balancedGeneratorsThm) At(K Typed[FieldOps[Complex]], p Typed[Nat], P Typed[Set[Complex]], R Typed[Real]) Fact {
+func (th balancedGeneratorsThm) At(K ext.Typed[FieldOps[Complex]], p ext.Typed[Nat], P ext.Typed[ext.Set[Complex]], R ext.Typed[Real]) Fact {
 	return At(th.entry, K, p, P, R)
 }
 
@@ -45,56 +46,8 @@ func (th balancedGeneratorsThm) Read(instance any) balancedGeneratorsReading {
 	return balancedGeneratorsReading{fact: Read(th.entry, instance)}
 }
 
-func (th balancedGeneratorsReading) At(p Typed[Nat], P Typed[Set[Complex]], R Typed[Real]) Fact {
+func (th balancedGeneratorsReading) At(p ext.Typed[Nat], P ext.Typed[ext.Set[Complex]], R ext.Typed[Real]) Fact {
 	return th.fact.At(p, P, R)
-}
-
-type digitCoordinatesThm struct{ entry *registry.ProofEntry }
-
-func (th digitCoordinatesThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th digitCoordinatesThm) DepName() string { return th.entry.Name }
-
-func (th digitCoordinatesThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th digitCoordinatesThm) At(K Typed[FieldOps[Complex]], p Typed[Nat], P Typed[Set[Complex]]) Fact {
-	return At(th.entry, K, p, P)
-}
-
-type digitCoordinatesReading struct{ fact Fact }
-
-func (th digitCoordinatesReading) AsFact() Fact { return th.fact }
-
-func (th digitCoordinatesThm) Read(instance any) digitCoordinatesReading {
-	return digitCoordinatesReading{fact: Read(th.entry, instance)}
-}
-
-func (th digitCoordinatesReading) At(p Typed[Nat], P Typed[Set[Complex]]) Fact {
-	return th.fact.At(p, P)
-}
-
-type hasDigitPrimesThm struct{ entry *registry.ProofEntry }
-
-func (th hasDigitPrimesThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th hasDigitPrimesThm) DepName() string { return th.entry.Name }
-
-func (th hasDigitPrimesThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th hasDigitPrimesThm) At(K Typed[FieldOps[Complex]], M Typed[Nat]) Fact {
-	return At(th.entry, K, M)
-}
-
-type hasDigitPrimesReading struct{ fact Fact }
-
-func (th hasDigitPrimesReading) AsFact() Fact { return th.fact }
-
-func (th hasDigitPrimesThm) Read(instance any) hasDigitPrimesReading {
-	return hasDigitPrimesReading{fact: Read(th.entry, instance)}
-}
-
-func (th hasDigitPrimesReading) At(M Typed[Nat]) Fact {
-	return th.fact.At(M)
 }
 
 type principalPrimesThm struct{ entry *registry.ProofEntry }
@@ -105,7 +58,7 @@ func (th principalPrimesThm) DepName() string { return th.entry.Name }
 
 func (th principalPrimesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th principalPrimesThm) At(K Typed[FieldOps[Complex]], M Typed[Nat]) Fact {
+func (th principalPrimesThm) At(K ext.Typed[FieldOps[Complex]], M ext.Typed[Nat]) Fact {
 	return At(th.entry, K, M)
 }
 
@@ -117,6 +70,6 @@ func (th principalPrimesThm) Read(instance any) principalPrimesReading {
 	return principalPrimesReading{fact: Read(th.entry, instance)}
 }
 
-func (th principalPrimesReading) At(M Typed[Nat]) Fact {
+func (th principalPrimesReading) At(M ext.Typed[Nat]) Fact {
 	return th.fact.At(M)
 }

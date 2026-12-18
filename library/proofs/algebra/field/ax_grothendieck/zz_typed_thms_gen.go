@@ -8,6 +8,7 @@ package ax_grothendieck
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/algebraic_closure"
@@ -38,7 +39,7 @@ func (th algebraicallyClosedAxPropertyThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th algebraicallyClosedAxPropertyThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], n, d Typed[Nat]) Fact {
+func (th algebraicallyClosedAxPropertyThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], n, d ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(F, n, d)
 }
 
@@ -53,7 +54,7 @@ func (th algebraicallyClosedAxPropertyThm) Read[S interface {
 	return algebraicallyClosedAxPropertyReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th algebraicallyClosedAxPropertyReading[Car0]) At(n, d Typed[Nat]) Fact {
+func (th algebraicallyClosedAxPropertyReading[Car0]) At(n, d ext.Typed[Nat]) Fact {
 	return th.fact.At(n, d)
 }
 
@@ -69,7 +70,7 @@ func (th axGrothendieckThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th axGrothendieckThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], n Typed[Nat], P Typed[Fun2[Nat, Fun[Nat, Nat], Type0]]) Fact {
+func (th axGrothendieckThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], n ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.Inst[Type0]().At(F, n, P)
 }
 
@@ -84,7 +85,7 @@ func (th axGrothendieckThm) Read[S interface {
 	return axGrothendieckReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th axGrothendieckReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], P Typed[Fun2[Nat, Fun[Nat, Nat], Type0]]) Fact {
+func (th axGrothendieckReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.fact.At(n, P)
 }
 
@@ -104,7 +105,7 @@ func (th axPropertyDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th axPropertyDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], n, d Typed[Nat]) Fact {
+func (th axPropertyDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], n, d ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(F, n, d)
 }
 
@@ -120,7 +121,7 @@ func (th locallyFiniteSourceThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th locallyFiniteSourceThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], n, d Typed[Nat]) Fact {
+func (th locallyFiniteSourceThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], n, d ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(F, n, d)
 }
 
@@ -132,6 +133,6 @@ func (th locallyFiniteSourceThm) Read(instance any) locallyFiniteSourceReading {
 	return locallyFiniteSourceReading{fact: Read(th.entry, instance)}
 }
 
-func (th locallyFiniteSourceReading) At(n, d Typed[Nat]) Fact {
+func (th locallyFiniteSourceReading) At(n, d ext.Typed[Nat]) Fact {
 	return th.fact.At(n, d)
 }

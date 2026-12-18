@@ -7,6 +7,7 @@
 package polynomial_optimization
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -37,7 +38,7 @@ func (th closedIntervalExtremaThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th closedIntervalExtremaThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], p Typed[Fun[Nat, Type0]], a, b Typed[Type0]) Fact {
+func (th closedIntervalExtremaThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], p ext.Typed[ext.Fun[Nat, Type0]], a, b ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(F, lt, p, a, b)
 }
 
@@ -52,7 +53,7 @@ func (th closedIntervalExtremaThm) Read[S interface {
 	return closedIntervalExtremaReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th closedIntervalExtremaReading[Car0]) At[Type0 TypePhantom](p Typed[Fun[Nat, Type0]], a, b *Member[Type0, Car0]) proof.PremiseGroup {
+func (th closedIntervalExtremaReading[Car0]) At[Type0 TypePhantom](p ext.Typed[ext.Fun[Nat, Type0]], a, b *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(p, a, b), a, b)
 }
 
@@ -68,7 +69,7 @@ func (th closedIntervalMinimumThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th closedIntervalMinimumThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], p Typed[Fun[Nat, Type0]], a, b Typed[Type0]) Fact {
+func (th closedIntervalMinimumThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], p ext.Typed[ext.Fun[Nat, Type0]], a, b ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(F, lt, p, a, b)
 }
 
@@ -83,7 +84,7 @@ func (th closedIntervalMinimumThm) Read[S interface {
 	return closedIntervalMinimumReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th closedIntervalMinimumReading[Car0]) At[Type0 TypePhantom](p Typed[Fun[Nat, Type0]], a, b *Member[Type0, Car0]) proof.PremiseGroup {
+func (th closedIntervalMinimumReading[Car0]) At[Type0 TypePhantom](p ext.Typed[ext.Fun[Nat, Type0]], a, b *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(p, a, b), a, b)
 }
 
@@ -99,7 +100,7 @@ func (th cubePositiveLowerBoundThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th cubePositiveLowerBoundThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], n Typed[Nat], p Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
+func (th cubePositiveLowerBoundThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], n ext.Typed[Nat], p ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.Inst[Type0]().At(F, lt, n, p)
 }
 
@@ -114,7 +115,7 @@ func (th cubePositiveLowerBoundThm) Read[S interface {
 	return cubePositiveLowerBoundReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th cubePositiveLowerBoundReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], p Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
+func (th cubePositiveLowerBoundReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], p ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.fact.At(n, p)
 }
 
@@ -130,7 +131,7 @@ func (th lexicographicMinimumThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th lexicographicMinimumThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], n, s, t Typed[Nat], f, q Typed[Fun[Fun[Nat, Nat], Type0]], g, h Typed[Fun2[Nat, Fun[Nat, Nat], Type0]], M Typed[Type0]) Fact {
+func (th lexicographicMinimumThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], n, s, t ext.Typed[Nat], f, q ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]], g, h ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Type0]], M ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(F, lt, n, s, t, f, q, g, h, M)
 }
 
@@ -145,6 +146,6 @@ func (th lexicographicMinimumThm) Read[S interface {
 	return lexicographicMinimumReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th lexicographicMinimumReading[Car0]) At[Type0 TypePhantom](n, s, t Typed[Nat], f, q Typed[Fun[Fun[Nat, Nat], Type0]], g, h Typed[Fun2[Nat, Fun[Nat, Nat], Type0]], M Typed[Type0]) Fact {
+func (th lexicographicMinimumReading[Car0]) At[Type0 TypePhantom](n, s, t ext.Typed[Nat], f, q ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]], g, h ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Type0]], M ext.Typed[Type0]) Fact {
 	return th.fact.At(n, s, t, f, q, g, h, M)
 }

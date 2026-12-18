@@ -239,10 +239,12 @@ var PrincipalMangoldtPole = principalMangoldtPoleThm{family.Add(registry.ProofEn
 			"    ∀σ:real. " +
 			"        &1 < σ ∧ σ < &1 + δ ⇒ " +
 			"        |complex_of_real(σ - &1) * " +
-			"        dirichlet_series(λn:num. " +
-			"                COND(nat_coprime(n, q), complex_of_real(von_mangoldt(n)), complex_of_real(&0)), " +
-			"            complex_of_real(σ)) - " +
-			"        complex_of_real(&1)| < " +
+			"            dirichlet_series(λn:num. " +
+			"                    COND(nat_coprime(n, q), " +
+			"                        complex_of_real(von_mangoldt(n)), " +
+			"                        complex_of_real(&0)), " +
+			"                complex_of_real(σ)) - " +
+			"            complex_of_real(&1)| < " +
 			"        ε",
 	}, func(a *Argument, q *Expr[Nat], ε *Expr[Real], guards Fact) {
 		M, higherPowers := a.UnpackAs[Real](prime_distribution.MangoldtPrimePowersConverge, "M")
@@ -270,7 +272,7 @@ var PrincipalMangoldtPole = principalMangoldtPoleThm{family.Add(registry.ProofEn
 				Binders:    "∀σ:real.",
 				Hypotheses: []string{"&1 < σ"},
 				Conclusion: "|dirichlet_series(λn:num. complex_of_real(von_mangoldt(n)), complex_of_real(σ)) - " +
-					"dirichlet_series(λn:num. complex_of_real(G(n)), complex_of_real(σ))| ≤ " +
+					"    dirichlet_series(λn:num. complex_of_real(G(n)), complex_of_real(σ))| ≤ " +
 					"M + k",
 			},
 			Derive(func(b *Argument) {
@@ -464,10 +466,10 @@ var ProgressionMangoldtDensity = progressionMangoldtDensityThm{family.Add(regist
 			"    ∀σ:real. " +
 			"        &1 < σ ∧ σ < &1 + δ ⇒ " +
 			"        |complex_of_real(σ - &1) * " +
-			"        dirichlet_series( " +
-			"            λn:num. COND(n ≡ a (mod q), complex_of_real(von_mangoldt(n)), complex_of_real(&0)), " +
-			"            complex_of_real(σ)) - " +
-			"        complex_of_real(&1 / &(totient(q)))| < " +
+			"            dirichlet_series(λn:num. " +
+			"                    COND(n ≡ a (mod q), complex_of_real(von_mangoldt(n)), complex_of_real(&0)), " +
+			"                complex_of_real(σ)) - " +
+			"            complex_of_real(&1 / &(totient(q)))| < " +
 			"        ε",
 	},
 		func(arg *Argument, q, a *Expr[Nat], ε *Expr[Real], guards Fact) {

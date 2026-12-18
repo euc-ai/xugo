@@ -54,7 +54,7 @@ var HerbrandQuotient = herbrandQuotientThm{family.Add(registry.ProofEntry{
 			"        real_product(image(group_orbit(G, t), X), " +
 			"            λO:set(C). real_of_num(card(G.carrier)) / &card(O))))",
 	},
-		"H20 · §3 · Arith/Herbrand. Join the degree-zero Tate quotient and norm-kernel quotient to "+
-			"cyclic cohomology using the connecting maps. Check finiteness along the periodic exact "+
-			"sequence and take alternating products of orders. Compute each transitive orbit separately."),
+		"Join the degree-zero Tate quotient and norm-kernel quotient to cyclic cohomology "+
+			"using the connecting maps. Check finiteness along the periodic exact sequence and "+
+			"take alternating products of orders. Compute each transitive orbit separately."),
 })}

@@ -7,6 +7,7 @@
 package roots_of_unity
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -33,7 +34,7 @@ func (th closedFieldOfCharacteristicThm) DepName() string { return th.entry.Name
 
 func (th closedFieldOfCharacteristicThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th closedFieldOfCharacteristicThm) At(q Typed[Nat]) Fact {
+func (th closedFieldOfCharacteristicThm) At(q ext.Typed[Nat]) Fact {
 	return At(th.entry, q)
 }
 
@@ -57,7 +58,7 @@ func (th finiteFieldUnitsCyclicThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th finiteFieldUnitsCyclicThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]]) Fact {
+func (th finiteFieldUnitsCyclicThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(F)
 }
 
@@ -84,7 +85,7 @@ func (th finiteSubgroupCyclicThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th finiteSubgroupCyclicThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], H Typed[Set[Type0]]) Fact {
+func (th finiteSubgroupCyclicThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], H ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(F, H)
 }
 
@@ -99,7 +100,7 @@ func (th finiteSubgroupCyclicThm) Read[S interface {
 	return finiteSubgroupCyclicReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th finiteSubgroupCyclicReading[Car0]) At[Type0 TypePhantom](H Typed[Set[Type0]]) Fact {
+func (th finiteSubgroupCyclicReading[Car0]) At[Type0 TypePhantom](H ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(H)
 }
 
@@ -115,7 +116,7 @@ func (th positiveOrderRootOfUnityThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th positiveOrderRootOfUnityThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], ζ Typed[Type0], n Typed[Nat]) Fact {
+func (th positiveOrderRootOfUnityThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], ζ ext.Typed[Type0], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(L, ζ, n)
 }
 
@@ -130,7 +131,7 @@ func (th positiveOrderRootOfUnityThm) Read[S interface {
 	return positiveOrderRootOfUnityReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th positiveOrderRootOfUnityReading[Car0]) At[Type0 TypePhantom](ζ *Member[Type0, Car0], n Typed[Nat]) proof.PremiseGroup {
+func (th positiveOrderRootOfUnityReading[Car0]) At[Type0 TypePhantom](ζ *proof.Member[Type0, Car0], n ext.Typed[Nat]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(ζ, n), ζ)
 }
 
@@ -146,7 +147,7 @@ func (th powIdentityIffPrimeDividesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th powIdentityIffPrimeDividesThm) At[Type0 TypePhantom](c Typed[Set[Type0]], op Typed[Op[Type0]], e, x Typed[Type0], p, k Typed[Nat]) Fact {
+func (th powIdentityIffPrimeDividesThm) At[Type0 TypePhantom](c ext.Typed[ext.Set[Type0]], op ext.Typed[ext.Op[Type0]], e, x ext.Typed[Type0], p, k ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(c, op, e, x, p, k)
 }
 
@@ -161,7 +162,7 @@ func (th powIdentityIffPrimeDividesThm) Read[S interface {
 	return powIdentityIffPrimeDividesReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th powIdentityIffPrimeDividesReading[Car0]) At[Type0 TypePhantom](x *Member[Type0, Car0], p, k Typed[Nat]) proof.PremiseGroup {
+func (th powIdentityIffPrimeDividesReading[Car0]) At[Type0 TypePhantom](x *proof.Member[Type0, Car0], p, k ext.Typed[Nat]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x, p, k), x)
 }
 
@@ -177,7 +178,7 @@ func (th powerMinusOneSplitsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th powerMinusOneSplitsThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], ζ Typed[Type0], n Typed[Nat]) Fact {
+func (th powerMinusOneSplitsThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], ζ ext.Typed[Type0], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(L, ζ, n)
 }
 
@@ -192,7 +193,7 @@ func (th powerMinusOneSplitsThm) Read[S interface {
 	return powerMinusOneSplitsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th powerMinusOneSplitsReading[Car0]) At[Type0 TypePhantom](ζ *Member[Type0, Car0], n Typed[Nat]) proof.PremiseGroup {
+func (th powerMinusOneSplitsReading[Car0]) At[Type0 TypePhantom](ζ *proof.Member[Type0, Car0], n ext.Typed[Nat]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(ζ, n), ζ)
 }
 
@@ -208,7 +209,7 @@ func (th primitiveRootsArePowersThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th primitiveRootsArePowersThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], ζ Typed[Type0], n Typed[Nat]) Fact {
+func (th primitiveRootsArePowersThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], ζ ext.Typed[Type0], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(L, ζ, n)
 }
 
@@ -223,7 +224,7 @@ func (th primitiveRootsArePowersThm) Read[S interface {
 	return primitiveRootsArePowersReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th primitiveRootsArePowersReading[Car0]) At[Type0 TypePhantom](ζ *Member[Type0, Car0], n Typed[Nat]) proof.PremiseGroup {
+func (th primitiveRootsArePowersReading[Car0]) At[Type0 TypePhantom](ζ *proof.Member[Type0, Car0], n ext.Typed[Nat]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(ζ, n), ζ)
 }
 
@@ -239,7 +240,7 @@ func (th rootOfUnityInClosedFieldThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th rootOfUnityInClosedFieldThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], p, q Typed[Nat]) Fact {
+func (th rootOfUnityInClosedFieldThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], p, q ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, p, q)
 }
 
@@ -254,7 +255,7 @@ func (th rootOfUnityInClosedFieldThm) Read[S interface {
 	return rootOfUnityInClosedFieldReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th rootOfUnityInClosedFieldReading[Car0]) At(p, q Typed[Nat]) Fact {
+func (th rootOfUnityInClosedFieldReading[Car0]) At(p, q ext.Typed[Nat]) Fact {
 	return th.fact.At(p, q)
 }
 
@@ -270,7 +271,7 @@ func (th rootOfUnityIsPowerThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th rootOfUnityIsPowerThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], ω, z Typed[Type0], m Typed[Nat]) Fact {
+func (th rootOfUnityIsPowerThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], ω, z ext.Typed[Type0], m ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(F, ω, z, m)
 }
 
@@ -285,7 +286,7 @@ func (th rootOfUnityIsPowerThm) Read[S interface {
 	return rootOfUnityIsPowerReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th rootOfUnityIsPowerReading[Car0]) At[Type0 TypePhantom](ω Typed[Type0], z *Member[Type0, Car0], m Typed[Nat]) proof.PremiseGroup {
+func (th rootOfUnityIsPowerReading[Car0]) At[Type0 TypePhantom](ω ext.Typed[Type0], z *proof.Member[Type0, Car0], m ext.Typed[Nat]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(ω, z, m), z)
 }
 
@@ -301,7 +302,7 @@ func (th rootOfUnityMinimalPolynomialThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th rootOfUnityMinimalPolynomialThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], z Typed[Type0], n Typed[Nat]) Fact {
+func (th rootOfUnityMinimalPolynomialThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], z ext.Typed[Type0], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(L, z, n)
 }
 
@@ -316,7 +317,7 @@ func (th rootOfUnityMinimalPolynomialThm) Read[S interface {
 	return rootOfUnityMinimalPolynomialReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th rootOfUnityMinimalPolynomialReading[Car0]) At[Type0 TypePhantom](z *Member[Type0, Car0], n Typed[Nat]) proof.PremiseGroup {
+func (th rootOfUnityMinimalPolynomialReading[Car0]) At[Type0 TypePhantom](z *proof.Member[Type0, Car0], n ext.Typed[Nat]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(z, n), z)
 }
 
@@ -332,7 +333,7 @@ func (th rootOfUnityPowerSumThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th rootOfUnityPowerSumThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], ζ Typed[Type0], p, k Typed[Nat]) Fact {
+func (th rootOfUnityPowerSumThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], ζ ext.Typed[Type0], p, k ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(F, ζ, p, k)
 }
 
@@ -347,7 +348,7 @@ func (th rootOfUnityPowerSumThm) Read[S interface {
 	return rootOfUnityPowerSumReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th rootOfUnityPowerSumReading[Car0]) At[Type0 TypePhantom](ζ *Member[Type0, Car0], p, k Typed[Nat]) proof.PremiseGroup {
+func (th rootOfUnityPowerSumReading[Car0]) At[Type0 TypePhantom](ζ *proof.Member[Type0, Car0], p, k ext.Typed[Nat]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(ζ, p, k), ζ)
 }
 
@@ -363,7 +364,7 @@ func (th rootsOfUnityCyclicThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th rootsOfUnityCyclicThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], n Typed[Nat]) Fact {
+func (th rootsOfUnityCyclicThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, n)
 }
 
@@ -378,6 +379,6 @@ func (th rootsOfUnityCyclicThm) Read[S interface {
 	return rootsOfUnityCyclicReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th rootsOfUnityCyclicReading[Car0]) At(n Typed[Nat]) Fact {
+func (th rootsOfUnityCyclicReading[Car0]) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }

@@ -97,6 +97,9 @@ func (t *AbbreviationTable) Terms(ctx map[string]core.HolType, scope *ParseScope
 // A fold cuts no application a notation writes whole: where an entry's
 // body applies one of its binders, `λf. λx. suc(f(x))`, the term's
 // `suc(a + b)` is no instance at `+(a)` and `b` (instanceArguments).
+//
+// Each argument of an instance is smaller than the subterm it folds
+// (abbreviationInstance), so folding the arguments in turn ends.
 func FoldAbbreviations(term core.Term, entries []AbbreviationTerm) core.Term {
 	if term == nil || len(entries) == 0 {
 		return term
@@ -278,6 +281,15 @@ func peelLambda(term core.Term) lambdaEntry {
 // checked by substitution: body at the candidates is t up to α, or t
 // is no instance. A λ of no binders, a partial instance (fewer
 // arguments than binders) and a term of another type are none.
+//
+// Nor is an instance at an argument as large as t. An argument is a
+// subterm of t, abstracted over the variables t binds where it stands,
+// so one as large as t is t itself up to those binders: the entry's
+// body is one of its binders, `λx. x`, or a binder applied to the
+// variables the body binds, `λg. λi. g(i)`. Such an entry reads every
+// term of its type as itself at that term. «Name»(t) folds nothing of
+// t, and t's own subterms fold as they do anywhere; the entry still
+// folds where its λ stands unapplied (typeInstance).
 func abbreviationInstance(e AbbreviationTerm, t core.Term) (lambdaEntry, []core.Term, []core.TypeSubst, bool) {
 	at := peelLambda(e.Term)
 	if len(at.binders) == 0 {
@@ -301,7 +313,7 @@ func abbreviationInstance(e AbbreviationTerm, t core.Term) (lambdaEntry, []core.
 		return lambdaEntry{}, nil, nil, false
 	}
 	for _, a := range args {
-		if a == nil {
+		if a == nil || a.Size() >= t.Size() {
 			return lambdaEntry{}, nil, nil, false
 		}
 	}

@@ -7,6 +7,7 @@
 package bitwise_algebra
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -20,7 +21,7 @@ func (th andAssocThm) DepName() string { return th.entry.Name }
 
 func (th andAssocThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th andAssocThm) At(x, y, z Typed[Nat]) Fact {
+func (th andAssocThm) At(x, y, z ext.Typed[Nat]) Fact {
 	return At(th.entry, x, y, z)
 }
 
@@ -32,7 +33,7 @@ func (th andNotZeroThm) DepName() string { return th.entry.Name }
 
 func (th andNotZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th andNotZeroThm) At(n, x Typed[Nat]) Fact {
+func (th andNotZeroThm) At(n, x ext.Typed[Nat]) Fact {
 	return At(th.entry, n, x)
 }
 
@@ -44,7 +45,7 @@ func (th andReflThm) DepName() string { return th.entry.Name }
 
 func (th andReflThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th andReflThm) At(x Typed[Nat]) Fact {
+func (th andReflThm) At(x ext.Typed[Nat]) Fact {
 	return At(th.entry, x)
 }
 
@@ -56,7 +57,7 @@ func (th andSymThm) DepName() string { return th.entry.Name }
 
 func (th andSymThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th andSymThm) At(x, y Typed[Nat]) Fact {
+func (th andSymThm) At(x, y ext.Typed[Nat]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -68,7 +69,7 @@ func (th andZeroThm) DepName() string { return th.entry.Name }
 
 func (th andZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th andZeroThm) At(x Typed[Nat]) Fact {
+func (th andZeroThm) At(x ext.Typed[Nat]) Fact {
 	return At(th.entry, x)
 }
 
@@ -80,7 +81,7 @@ func (th notAndThm) DepName() string { return th.entry.Name }
 
 func (th notAndThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th notAndThm) At(n, x, y Typed[Nat]) Fact {
+func (th notAndThm) At(n, x, y ext.Typed[Nat]) Fact {
 	return At(th.entry, n, x, y)
 }
 
@@ -92,7 +93,7 @@ func (th notNotThm) DepName() string { return th.entry.Name }
 
 func (th notNotThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th notNotThm) At(n, x Typed[Nat]) Fact {
+func (th notNotThm) At(n, x ext.Typed[Nat]) Fact {
 	return At(th.entry, n, x)
 }
 
@@ -104,7 +105,7 @@ func (th notOrThm) DepName() string { return th.entry.Name }
 
 func (th notOrThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th notOrThm) At(n, x, y Typed[Nat]) Fact {
+func (th notOrThm) At(n, x, y ext.Typed[Nat]) Fact {
 	return At(th.entry, n, x, y)
 }
 
@@ -116,7 +117,7 @@ func (th orAssocThm) DepName() string { return th.entry.Name }
 
 func (th orAssocThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th orAssocThm) At(x, y, z Typed[Nat]) Fact {
+func (th orAssocThm) At(x, y, z ext.Typed[Nat]) Fact {
 	return At(th.entry, x, y, z)
 }
 
@@ -128,7 +129,7 @@ func (th orEqZeroThm) DepName() string { return th.entry.Name }
 
 func (th orEqZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th orEqZeroThm) At(x, y Typed[Nat]) Fact {
+func (th orEqZeroThm) At(x, y ext.Typed[Nat]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -140,7 +141,7 @@ func (th orNotZeroThm) DepName() string { return th.entry.Name }
 
 func (th orNotZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th orNotZeroThm) At(n, x Typed[Nat]) Fact {
+func (th orNotZeroThm) At(n, x ext.Typed[Nat]) Fact {
 	return At(th.entry, n, x)
 }
 
@@ -152,7 +153,7 @@ func (th orReflThm) DepName() string { return th.entry.Name }
 
 func (th orReflThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th orReflThm) At(x Typed[Nat]) Fact {
+func (th orReflThm) At(x ext.Typed[Nat]) Fact {
 	return At(th.entry, x)
 }
 
@@ -164,7 +165,7 @@ func (th orSymThm) DepName() string { return th.entry.Name }
 
 func (th orSymThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th orSymThm) At(x, y Typed[Nat]) Fact {
+func (th orSymThm) At(x, y ext.Typed[Nat]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -176,7 +177,7 @@ func (th orZeroThm) DepName() string { return th.entry.Name }
 
 func (th orZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th orZeroThm) At(x Typed[Nat]) Fact {
+func (th orZeroThm) At(x ext.Typed[Nat]) Fact {
 	return At(th.entry, x)
 }
 
@@ -188,7 +189,7 @@ func (th xorAssocThm) DepName() string { return th.entry.Name }
 
 func (th xorAssocThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th xorAssocThm) At(x, y, z Typed[Nat]) Fact {
+func (th xorAssocThm) At(x, y, z ext.Typed[Nat]) Fact {
 	return At(th.entry, x, y, z)
 }
 
@@ -200,7 +201,7 @@ func (th xorEqZeroThm) DepName() string { return th.entry.Name }
 
 func (th xorEqZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th xorEqZeroThm) At(x, y Typed[Nat]) Fact {
+func (th xorEqZeroThm) At(x, y ext.Typed[Nat]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -212,7 +213,7 @@ func (th xorNotThm) DepName() string { return th.entry.Name }
 
 func (th xorNotThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th xorNotThm) At(n, x, y Typed[Nat]) Fact {
+func (th xorNotThm) At(n, x, y ext.Typed[Nat]) Fact {
 	return At(th.entry, n, x, y)
 }
 
@@ -224,7 +225,7 @@ func (th xorNotZeroThm) DepName() string { return th.entry.Name }
 
 func (th xorNotZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th xorNotZeroThm) At(n, x Typed[Nat]) Fact {
+func (th xorNotZeroThm) At(n, x ext.Typed[Nat]) Fact {
 	return At(th.entry, n, x)
 }
 
@@ -236,7 +237,7 @@ func (th xorReflThm) DepName() string { return th.entry.Name }
 
 func (th xorReflThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th xorReflThm) At(x Typed[Nat]) Fact {
+func (th xorReflThm) At(x ext.Typed[Nat]) Fact {
 	return At(th.entry, x)
 }
 
@@ -248,7 +249,7 @@ func (th xorSymThm) DepName() string { return th.entry.Name }
 
 func (th xorSymThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th xorSymThm) At(x, y Typed[Nat]) Fact {
+func (th xorSymThm) At(x, y ext.Typed[Nat]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -260,6 +261,6 @@ func (th xorZeroThm) DepName() string { return th.entry.Name }
 
 func (th xorZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th xorZeroThm) At(x Typed[Nat]) Fact {
+func (th xorZeroThm) At(x ext.Typed[Nat]) Fact {
 	return At(th.entry, x)
 }

@@ -21,5 +21,5 @@ The nonnegative integral accepts extended nonnegative functions and is the supre
 | `MonotoneConvergence` | nonneg_integral(Ω, S, μ, λx:A. extended_sup(image(λn:num. f(n, x), 𝕌))) = extended_sup(image(λn:num. nonneg_integral(Ω, S, μ, f(n)), 𝕌)) |
 | `MonotoneConvergenceSimple` | nonneg_integral(Ω, S, μ, g) = extended_sup(image(λn:num. measure_simple_integral(Ω, μ, s(n)), 𝕌)) |
 | `NonnegIntegralAdd` | nonneg_integral(Ω, S, μ, λx:A. f(x) + g(x)) = nonneg_integral(Ω, S, μ, f) + nonneg_integral(Ω, S, μ, g) |
-| `NonnegIntegralPushforward` | `measurable_map(Ω, S, V, T, F) ∧ (∀E. E ∈ T ⇒ ν(E) = μ(preimage_on(Ω, F, E))) ∧ extended_measurable(V, T, k) ⇒ nonneg_integral(V, T, ν, k) = nonneg_integral(Ω, S, μ, λx. k(F(x)))` under `measure_on(Ω, S, μ)` and `measure_on(V, T, ν)` |
+| `NonnegIntegralPushforward` | `measure_preserving(Ω, S, μ, V, T, ν, F) ∧ extended_measurable(V, T, k) ⇒ nonneg_integral(V, T, ν, k) = nonneg_integral(Ω, S, μ, λx. k(F(x)))` under `measure_on(Ω, S, μ)` and `measure_on(V, T, ν)` |
 | `NonnegIntegralEqOn` | functions equal on Ω have equal nonnegative integrals, no structure hypothesis |

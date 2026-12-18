@@ -17,6 +17,7 @@ package free_module
 import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
@@ -162,6 +163,37 @@ var FiniteFreeModuleMember = finiteFreeModuleMemberThm{family.Add(registry.Proof
 	}),
 })}
 
+// FreeModuleValueIn — a vector of the free module R^J takes its values among the scalars of R.
+var FreeModuleValueIn = freeModuleValueInThm{family.Add(registry.ProofEntry{
+	Name: "FreeModuleValueIn",
+	Key:  "prop_12a833ccb3501290",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:ring_ops(A). ∀J:set(B). ∀a:(B → A). ∀i:B.",
+		Hypotheses: []string{
+			"a ∈ free_module_record(R, J).carrier",
+		},
+		Conclusion: "a(i) ∈ R.carrier",
+	},
+		func(
+			arg *Argument,
+			R *Expr[module_record.RingOps[A]],
+			J *Expr[Set[B]],
+			a *Arrow[B, A],
+			i *Expr[B],
+			inFreeModule Fact,
+		) {
+			finiteSupport := arg.Simplified(
+				inFreeModule,
+				Fwd(FreeModuleRecordDef),
+				Fwd(module_record.ModCarrierDef),
+			)
+			arg.Show(
+				"a finitely supported function on J takes its values in R",
+				By(finiteSupport, function_module.FiniteSuppMember),
+			)
+		}),
+})}
+
 // CoordinateProjectionLinear — reading the functions of the free module on
 // S at one index x is a linear functional on it, into R as a module over
 // itself: both records are modules over the commutative ring R, a member
@@ -196,6 +228,66 @@ var CoordinateProjectionLinear = coordinateProjectionLinearThm{family.Add(regist
 				Unfold(module_homomorphism.ModuleHomomorphismDef),
 				Simp(Fwd(function_module.FunAddDef), Fwd(function_module.FunSmulDef)),
 				By(free, regular, values))
+		}),
+})}
+
+// FreeModuleSumApply — a finite combination Σ a(u) • g(u) of vectors of the free module R^J, read at a
+// coordinate i, is the combination Σ a(u) · g(u, i) of their entries.
+var FreeModuleSumApply = freeModuleSumApplyThm{family.Add(registry.ProofEntry{
+	Name: "FreeModuleSumApply",
+	Key:  "prop_bae8d74539a5d50",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:comm_ring_on(A). ∀J:set(B). ∀E:set(C). ∀g:(C → B → A). ∀a:(C → A). ∀i:B.",
+		Hypotheses: []string{
+			"finite(E)",
+			"∀u:C. u ∈ E ⇒ a(u) ∈ R.carrier",
+			"∀u:C. ∀j:B. u ∈ E ⇒ g(u, j) ∈ R.carrier",
+		},
+		Conclusion: "module_sum(free_module_record(R, J).add, " +
+			"    free_module_record(R, J).zero, " +
+			"    E, " +
+			"    λu:C. free_module_record(R, J).smul(a(u), g(u)), " +
+			"    i) = " +
+			"module_sum(R.add, R.zero, E, λu:C. a(u) * g(u, i))",
+	},
+		func(
+			arg *Argument,
+			R comm_ring.CommRingFact[on.R],
+			J *Expr[Set[B]],
+			E *Expr[Set[C]],
+			g *Arrow2[C, B, A],
+			a *Arrow[C, A],
+			i *Expr[B],
+			finiteE, coefficients, generators Fact,
+		) {
+			regular := arg.Have(
+				"the scalars form the regular module",
+				"module_on(R, regular_module(R))",
+				By(R, module.RegularModuleOn),
+			)
+			termsIn := arg.Have(
+				"the weighted entries lie in the ring",
+				"∀u:C. ∀j:B. u ∈ E ⇒ a(u) * g(u, j) ∈ R.carrier",
+				By(R, generators, coefficients, At(comm_ring.MulIn.Inst[A](), arg.Term("R"))),
+			)
+			arg.Show(
+				"the free module's operations are pointwise, and a finite sum of functions is read term by term",
+				Simp(
+					Fwd(FreeModuleRecordDef),
+					Fwd(module_record.ModAddDef),
+					Fwd(module_record.ModZeroDef),
+					Fwd(module_record.ModSmulDef),
+					Fwd(function_module.FunSmulDef)),
+				By(
+					finiteE,
+					termsIn,
+					At(
+						function_module.ModuleSumApply.Read(regular),
+						E,
+						arg.TermAs[Fun2[C, B, A]]("λu:C. λj:B. a(u) * g(u, j)"),
+						i),
+					At(module_record.RegularModuleDef.Inst[A](), arg.Term("R"))),
+			)
 		}),
 })}
 
@@ -379,6 +471,121 @@ var DeltaAtInjective = deltaAtInjectiveThm{family.Add(registry.ProofEntry{
 			Simp(Fwd(functions.InjectiveOnDef)),
 			By(oneNotZero, DeltaAtDef))
 	}),
+})}
+
+// DeltaSelectsCoordinate — weighting the entries of v over a finite coordinate set J by the point mass
+// at a coordinate j and summing leaves the entry v(j).
+var DeltaSelectsCoordinate = deltaSelectsCoordinateThm{family.Add(registry.ProofEntry{
+	Name: "DeltaSelectsCoordinate",
+	Key:  "prop_c95dd55f068238b6",
+	Build: family.Theorem(Statement{
+		Binders: "∀F:field_on(A). ∀J:set(B). ∀v:(B → A). ∀j:B.",
+		Hypotheses: []string{
+			"finite(J)",
+			"j ∈ J",
+			"∀i:B. i ∈ J ⇒ v(i) ∈ field_ring(F).carrier",
+		},
+		Conclusion: "module_sum(F.add, F.zero, J, λi:B. v(i) * delta_at(j, i)) = v(j)",
+	},
+		func(
+			a *Argument,
+			F field.FieldFact[on.F],
+			J *Expr[Set[B]],
+			v *Arrow[B, A],
+			j *Expr[B],
+			finiteJ, jInJ, inField Fact,
+		) {
+			ring := a.Have(
+				"the field supplies a commutative coefficient ring",
+				"comm_ring_on(field_ring(F))",
+				By(F, field.RingOn),
+			)
+			addition := a.Have(
+				"addition is a commutative monoid on the scalars",
+				"comm_monoid_on(field_ring(F).carrier, F.add, F.zero)",
+				By(comm_ring.AddMonoidOn.Read(ring), At(field.FieldRingDef.Inst[A](), a.TermAs[FieldOps[A]]("F"))),
+			)
+			deltaIn := a.Have(
+				"the point mass at j takes scalar values",
+				"∀i:B. delta_at(F.zero, F.one, j, i) ∈ field_ring(F).carrier",
+				By(
+					jInJ,
+					ring,
+					At(
+						DeltaAtIn.Inst(TypeBinder.BindA[A](), TypeBinder.BindD[B]()),
+						a.Term("field_ring(F)"),
+						J,
+						j),
+					function_module.FiniteSuppMember,
+					At(field.FieldRingDef.Inst[A](), a.TermAs[FieldOps[A]]("F"))),
+			)
+			termsIn := a.Have(
+				"so do the weighted entries",
+				"∀i:B. i ∈ J ⇒ v(i) * delta_at(F.zero, F.one, j, i) ∈ field_ring(F).carrier",
+				By(
+					ring,
+					deltaIn,
+					inField,
+					At(comm_ring.MulIn.Inst[A](), a.Term("field_ring(F)")),
+					At(field.FieldRingDef.Inst[A](), a.TermAs[FieldOps[A]]("F"))),
+			)
+			offJ := a.Have(
+				"every term off j vanishes",
+				"∀i:B. i ∈ J ∧ i ≠ j ⇒ v(i) * delta_at(F.zero, F.one, j, i) = F.zero",
+				Derive(func(b *Argument) {
+					i := b.FixAs[B]("i")
+					other := b.Assume()
+
+					otherParts := b.Conjuncts(
+						other,
+						"i is a coordinate",
+						"i is not j")
+					b.Show(
+						"the point mass at j vanishes at i",
+						Simp(Fwd(DeltaAtDef)),
+						By(
+							ring,
+							At(inField, i),
+							otherParts[0],
+							At(
+								comm_ring.MulRightZeroOn.Inst[A](),
+								b.Term("field_ring(F)"),
+								b.TermAs[A]("v(i)")),
+							At(field.FieldRingDef.Inst[A](), b.TermAs[FieldOps[A]]("F"))),
+					)
+				}),
+			)
+			collapse := a.Have(
+				"so the sum is its term at j",
+				"module_sum(F.add, F.zero, J, λi:B. v(i) * delta_at(F.zero, F.one, j, i)) = "+
+					"v(j) * delta_at(F.zero, F.one, j, j)",
+				By(
+					finiteJ,
+					jInJ,
+					termsIn,
+					offJ,
+					At(
+						finite_sum.ModuleSumAtOneIndex.Read(addition),
+						J,
+						j,
+						a.TermAs[Fun[B, A]]("λi:B. v(i) * delta_at(F.zero, F.one, j, i)"))),
+			)
+			atJ := a.Have(
+				"the point mass at j is one at j",
+				"v(j) * delta_at(F.zero, F.one, j, j) = v(j)",
+				By(
+					Normalized,
+					comm_monoid.RightIdentityOn.Read(comm_ring.MulMonoidOn.Read(ring)),
+					At(inField, j),
+					jInJ,
+					DeltaAtDef,
+					At(field.FieldRingDef.Inst[A](), a.TermAs[FieldOps[A]]("F"))),
+			)
+			a.Show(
+				"the sum is v(j)",
+				By(collapse, atJ),
+			)
+		}),
 })}
 
 // HomDeltaIn — a homomorphism from the free module on S to the free

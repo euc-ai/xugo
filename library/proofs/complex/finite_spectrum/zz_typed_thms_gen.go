@@ -8,6 +8,7 @@ package finite_spectrum
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
@@ -33,7 +34,7 @@ func (th boundedExponentialSumGrowthThm) DepName() string { return th.entry.Name
 
 func (th boundedExponentialSumGrowthThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th boundedExponentialSumGrowthThm) At(s Typed[Nat], a, c Typed[Fun[Nat, Complex]], k Typed[Nat]) Fact {
+func (th boundedExponentialSumGrowthThm) At(s ext.Typed[Nat], a, c ext.Typed[ext.Fun[Nat, Complex]], k ext.Typed[Nat]) Fact {
 	return At(th.entry, s, a, c, k)
 }
 
@@ -45,7 +46,7 @@ func (th boundedExponentialSumGrowthThm) Read(instance any) boundedExponentialSu
 	return boundedExponentialSumGrowthReading{fact: Read(th.entry, instance)}
 }
 
-func (th boundedExponentialSumGrowthReading) At(a, c Typed[Fun[Nat, Complex]]) Fact {
+func (th boundedExponentialSumGrowthReading) At(a, c ext.Typed[ext.Fun[Nat, Complex]]) Fact {
 	return th.fact.At(a, c)
 }
 
@@ -61,7 +62,7 @@ func (th boundedFiniteExponentialSumGrowthThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th boundedFiniteExponentialSumGrowthThm) At[Type0 TypePhantom](a, c Typed[Fun[Type0, Complex]], T Typed[Set[Type0]], k Typed[Type0]) Fact {
+func (th boundedFiniteExponentialSumGrowthThm) At[Type0 TypePhantom](a, c ext.Typed[ext.Fun[Type0, Complex]], T ext.Typed[ext.Set[Type0]], k ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(a, c, T, k)
 }
 
@@ -73,7 +74,7 @@ func (th boundedFiniteExponentialSumGrowthThm) Read(instance any) boundedFiniteE
 	return boundedFiniteExponentialSumGrowthReading{fact: Read(th.entry, instance)}
 }
 
-func (th boundedFiniteExponentialSumGrowthReading) At[Type0 TypePhantom](a, c Typed[Fun[Type0, Complex]], k *Member[Type0, on.Any]) proof.PremiseGroup {
+func (th boundedFiniteExponentialSumGrowthReading) At[Type0 TypePhantom](a, c ext.Typed[ext.Fun[Type0, Complex]], k *proof.Member[Type0, on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(a, c, k), k)
 }
 
@@ -85,7 +86,7 @@ func (th boundedProgressionPowerSumsThm) DepName() string { return th.entry.Name
 
 func (th boundedProgressionPowerSumsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th boundedProgressionPowerSumsThm) At(s, h Typed[Nat], a Typed[Fun[Nat, Complex]], k Typed[Nat]) Fact {
+func (th boundedProgressionPowerSumsThm) At(s, h ext.Typed[Nat], a ext.Typed[ext.Fun[Nat, Complex]], k ext.Typed[Nat]) Fact {
 	return At(th.entry, s, h, a, k)
 }
 
@@ -97,7 +98,7 @@ func (th boundedProgressionPowerSumsThm) Read(instance any) boundedProgressionPo
 	return boundedProgressionPowerSumsReading{fact: Read(th.entry, instance)}
 }
 
-func (th boundedProgressionPowerSumsReading) At(h Typed[Nat], a Typed[Fun[Nat, Complex]]) Fact {
+func (th boundedProgressionPowerSumsReading) At(h ext.Typed[Nat], a ext.Typed[ext.Fun[Nat, Complex]]) Fact {
 	return th.fact.At(h, a)
 }
 
@@ -109,7 +110,7 @@ func (th boundedScaledPowersThm) DepName() string { return th.entry.Name }
 
 func (th boundedScaledPowersThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th boundedScaledPowersThm) At(z, c Typed[Complex]) Fact {
+func (th boundedScaledPowersThm) At(z, c ext.Typed[Complex]) Fact {
 	return At(th.entry, z, c)
 }
 
@@ -121,7 +122,7 @@ func (th complexPolynomialReciprocalFactorizationThm) DepName() string { return 
 
 func (th complexPolynomialReciprocalFactorizationThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th complexPolynomialReciprocalFactorizationThm) At(P Typed[Fun[Nat, Complex]]) Fact {
+func (th complexPolynomialReciprocalFactorizationThm) At(P ext.Typed[ext.Fun[Nat, Complex]]) Fact {
 	return At(th.entry, P)
 }
 
@@ -133,7 +134,7 @@ func (th complexPolynomialSplittingThm) DepName() string { return th.entry.Name 
 
 func (th complexPolynomialSplittingThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th complexPolynomialSplittingThm) At(P Typed[Fun[Nat, Complex]]) Fact {
+func (th complexPolynomialSplittingThm) At(P ext.Typed[ext.Fun[Nat, Complex]]) Fact {
 	return At(th.entry, P)
 }
 
@@ -149,7 +150,7 @@ func (th finiteExponentialSumDifferenceThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th finiteExponentialSumDifferenceThm) At[Type0 TypePhantom](a, c Typed[Fun[Type0, Complex]], T Typed[Set[Type0]], j Typed[Type0], n Typed[Nat]) Fact {
+func (th finiteExponentialSumDifferenceThm) At[Type0 TypePhantom](a, c ext.Typed[ext.Fun[Type0, Complex]], T ext.Typed[ext.Set[Type0]], j ext.Typed[Type0], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(a, c, T, j, n)
 }
 
@@ -161,7 +162,7 @@ func (th finiteExponentialSumDifferenceThm) Read(instance any) finiteExponential
 	return finiteExponentialSumDifferenceReading{fact: Read(th.entry, instance)}
 }
 
-func (th finiteExponentialSumDifferenceReading) At[Type0 TypePhantom](a, c Typed[Fun[Type0, Complex]], j *Member[Type0, on.Any], n Typed[Nat]) proof.PremiseGroup {
+func (th finiteExponentialSumDifferenceReading) At[Type0 TypePhantom](a, c ext.Typed[ext.Fun[Type0, Complex]], j *proof.Member[Type0, on.Any], n ext.Typed[Nat]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(a, c, j, n), j)
 }
 
@@ -173,7 +174,7 @@ func (th linearFactorBinomialThm) DepName() string { return th.entry.Name }
 
 func (th linearFactorBinomialThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th linearFactorBinomialThm) At(r Typed[Complex]) Fact {
+func (th linearFactorBinomialThm) At(r ext.Typed[Complex]) Fact {
 	return At(th.entry, r)
 }
 
@@ -185,7 +186,7 @@ func (th powerSumClausesThm) DepName() string { return th.entry.Name }
 
 func (th powerSumClausesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th powerSumClausesThm) At(s, m Typed[Nat], a Typed[Fun[Nat, Complex]]) Fact {
+func (th powerSumClausesThm) At(s, m ext.Typed[Nat], a ext.Typed[ext.Fun[Nat, Complex]]) Fact {
 	return At(th.entry, s, m, a)
 }
 
@@ -201,7 +202,7 @@ func (th powerSumDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th powerSumDefThm) At(s, m Typed[Nat], a Typed[Fun[Nat, Complex]]) Fact {
+func (th powerSumDefThm) At(s, m ext.Typed[Nat], a ext.Typed[ext.Fun[Nat, Complex]]) Fact {
 	return At(th.entry, s, m, a)
 }
 
@@ -213,7 +214,7 @@ func (th powerSumModulusBoundThm) DepName() string { return th.entry.Name }
 
 func (th powerSumModulusBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th powerSumModulusBoundThm) At(s, m Typed[Nat], a Typed[Fun[Nat, Complex]], c Typed[Real]) Fact {
+func (th powerSumModulusBoundThm) At(s, m ext.Typed[Nat], a ext.Typed[ext.Fun[Nat, Complex]], c ext.Typed[Real]) Fact {
 	return At(th.entry, s, m, a, c)
 }
 
@@ -225,7 +226,7 @@ func (th productModulusAtBoundThm) DepName() string { return th.entry.Name }
 
 func (th productModulusAtBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th productModulusAtBoundThm) At(s Typed[Nat], a Typed[Fun[Nat, Complex]], c Typed[Real], k Typed[Nat]) Fact {
+func (th productModulusAtBoundThm) At(s ext.Typed[Nat], a ext.Typed[ext.Fun[Nat, Complex]], c ext.Typed[Real], k ext.Typed[Nat]) Fact {
 	return At(th.entry, s, a, c, k)
 }
 
@@ -237,7 +238,7 @@ func (th productModulusAtBoundThm) Read(instance any) productModulusAtBoundReadi
 	return productModulusAtBoundReading{fact: Read(th.entry, instance)}
 }
 
-func (th productModulusAtBoundReading) At(a Typed[Fun[Nat, Complex]], c Typed[Real]) Fact {
+func (th productModulusAtBoundReading) At(a ext.Typed[ext.Fun[Nat, Complex]], c ext.Typed[Real]) Fact {
 	return th.fact.At(a, c)
 }
 
@@ -249,7 +250,7 @@ func (th reciprocalLinearConvolutionThm) DepName() string { return th.entry.Name
 
 func (th reciprocalLinearConvolutionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th reciprocalLinearConvolutionThm) At(r Typed[Complex], p Typed[Fun[Nat, Complex]], n Typed[Nat]) Fact {
+func (th reciprocalLinearConvolutionThm) At(r ext.Typed[Complex], p ext.Typed[ext.Fun[Nat, Complex]], n ext.Typed[Nat]) Fact {
 	return At(th.entry, r, p, n)
 }
 
@@ -261,7 +262,7 @@ func (th reciprocalLinearRecurrenceThm) DepName() string { return th.entry.Name 
 
 func (th reciprocalLinearRecurrenceThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th reciprocalLinearRecurrenceThm) At(r Typed[Complex]) Fact {
+func (th reciprocalLinearRecurrenceThm) At(r ext.Typed[Complex]) Fact {
 	return At(th.entry, r)
 }
 
@@ -273,7 +274,7 @@ func (th reciprocalLinearValueThm) DepName() string { return th.entry.Name }
 
 func (th reciprocalLinearValueThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th reciprocalLinearValueThm) At(r, z Typed[Complex]) Fact {
+func (th reciprocalLinearValueThm) At(r, z ext.Typed[Complex]) Fact {
 	return At(th.entry, r, z)
 }
 
@@ -285,7 +286,7 @@ func (th reciprocalProductClausesThm) DepName() string { return th.entry.Name }
 
 func (th reciprocalProductClausesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th reciprocalProductClausesThm) At(s Typed[Nat], a Typed[Fun[Nat, Complex]]) Fact {
+func (th reciprocalProductClausesThm) At(s ext.Typed[Nat], a ext.Typed[ext.Fun[Nat, Complex]]) Fact {
 	return At(th.entry, s, a)
 }
 
@@ -297,7 +298,7 @@ func (th reciprocalProductCongruenceThm) DepName() string { return th.entry.Name
 
 func (th reciprocalProductCongruenceThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th reciprocalProductCongruenceThm) At(s Typed[Nat], a, b Typed[Fun[Nat, Complex]]) Fact {
+func (th reciprocalProductCongruenceThm) At(s ext.Typed[Nat], a, b ext.Typed[ext.Fun[Nat, Complex]]) Fact {
 	return At(th.entry, s, a, b)
 }
 
@@ -313,7 +314,7 @@ func (th reciprocalProductDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th reciprocalProductDefThm) At(s Typed[Nat], a Typed[Fun[Nat, Complex]]) Fact {
+func (th reciprocalProductDefThm) At(s ext.Typed[Nat], a ext.Typed[ext.Fun[Nat, Complex]]) Fact {
 	return At(th.entry, s, a)
 }
 
@@ -325,7 +326,7 @@ func (th reciprocalProductOverThm) DepName() string { return th.entry.Name }
 
 func (th reciprocalProductOverThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th reciprocalProductOverThm) At(s Typed[Nat], a Typed[Fun[Nat, Complex]]) Fact {
+func (th reciprocalProductOverThm) At(s ext.Typed[Nat], a ext.Typed[ext.Fun[Nat, Complex]]) Fact {
 	return At(th.entry, s, a)
 }
 
@@ -337,7 +338,7 @@ func (th reciprocalProductRecurrenceThm) DepName() string { return th.entry.Name
 
 func (th reciprocalProductRecurrenceThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th reciprocalProductRecurrenceThm) At(s Typed[Nat], a Typed[Fun[Nat, Complex]]) Fact {
+func (th reciprocalProductRecurrenceThm) At(s ext.Typed[Nat], a ext.Typed[ext.Fun[Nat, Complex]]) Fact {
 	return At(th.entry, s, a)
 }
 
@@ -349,7 +350,7 @@ func (th reciprocalProductTopThm) DepName() string { return th.entry.Name }
 
 func (th reciprocalProductTopThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th reciprocalProductTopThm) At(s Typed[Nat], a Typed[Fun[Nat, Complex]]) Fact {
+func (th reciprocalProductTopThm) At(s ext.Typed[Nat], a ext.Typed[ext.Fun[Nat, Complex]]) Fact {
 	return At(th.entry, s, a)
 }
 
@@ -361,7 +362,7 @@ func (th reciprocalProductZeroThm) DepName() string { return th.entry.Name }
 
 func (th reciprocalProductZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th reciprocalProductZeroThm) At(s Typed[Nat], a Typed[Fun[Nat, Complex]], z Typed[Complex]) Fact {
+func (th reciprocalProductZeroThm) At(s ext.Typed[Nat], a ext.Typed[ext.Fun[Nat, Complex]], z ext.Typed[Complex]) Fact {
 	return At(th.entry, s, a, z)
 }
 
@@ -373,7 +374,7 @@ func (th rootOfUnityRatiosKilledByPowerThm) DepName() string { return th.entry.N
 
 func (th rootOfUnityRatiosKilledByPowerThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rootOfUnityRatiosKilledByPowerThm) At(s, R_0 Typed[Nat], a Typed[Fun[Nat, Complex]]) Fact {
+func (th rootOfUnityRatiosKilledByPowerThm) At(s, R_0 ext.Typed[Nat], a ext.Typed[ext.Fun[Nat, Complex]]) Fact {
 	return At(th.entry, s, R_0, a)
 }
 
@@ -385,7 +386,7 @@ func (th scaledProgressionModulusBoundThm) DepName() string { return th.entry.Na
 
 func (th scaledProgressionModulusBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th scaledProgressionModulusBoundThm) At(s, R, h Typed[Nat], c Typed[Real], a Typed[Fun[Nat, Complex]], k Typed[Nat]) Fact {
+func (th scaledProgressionModulusBoundThm) At(s, R, h ext.Typed[Nat], c ext.Typed[Real], a ext.Typed[ext.Fun[Nat, Complex]], k ext.Typed[Nat]) Fact {
 	return At(th.entry, s, R, h, c, a, k)
 }
 
@@ -397,6 +398,6 @@ func (th scaledProgressionModulusBoundThm) Read(instance any) scaledProgressionM
 	return scaledProgressionModulusBoundReading{fact: Read(th.entry, instance)}
 }
 
-func (th scaledProgressionModulusBoundReading) At(R, h Typed[Nat], c Typed[Real], a Typed[Fun[Nat, Complex]]) Fact {
+func (th scaledProgressionModulusBoundReading) At(R, h ext.Typed[Nat], c ext.Typed[Real], a ext.Typed[ext.Fun[Nat, Complex]]) Fact {
 	return th.fact.At(R, h, c, a)
 }

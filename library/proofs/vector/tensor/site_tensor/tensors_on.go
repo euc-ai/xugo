@@ -1,6 +1,7 @@
-// tensors_on.go — the tensors on a set of sites: which constructions are
-// tensors on J — the unit, the diagonals, the one-site maps, the products
-// and the direct sums — and how the set of sites may grow.
+// tensors_on.go — the tensors on a set of sites: their finitely many words,
+// which constructions are tensors on J — the unit, the diagonals, the
+// one-site maps, the products and the direct sums — and how the set of
+// sites may grow.
 
 package site_tensor
 
@@ -89,6 +90,64 @@ var OnCoeffIn = onCoeffInThm{family.Add(registry.ProofEntry{
 	}),
 })}
 
+// WordsOfFormat — a tensor on finitely many sites has finitely many words, and
+// each word picks a label of the tensor at every site and is the padding word off
+// the sites.
+var WordsOfFormat = wordsOfFormatThm{family.Add(registry.ProofEntry{
+	Name: "WordsOfFormat",
+	Key:  "prop_49e00274574e6e11",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:ring_ops(A). ∀J:set(B). ∀T:site_tensor(A, B).",
+		Hypotheses: []string{
+			"site_tensor_on(R, J, T)",
+		},
+		Conclusion: "finite(indexed_functions(J, λs:B. λk:num. 0, T.labels)) ∧ " +
+			"(∀w:(B → num → num). " +
+			"    w ∈ indexed_functions(J, λs:B. λk:num. 0, T.labels) ⇒ " +
+			"    (∀s:B. w(s) ∈ T.labels(s)) ∧ (∀s:B. s ∉ J ⇒ w(s) = λk:num. 0))",
+	}, func(a *Argument, R *Expr[RingOps[A]], J *Expr[Set[B]], T *Expr[SiteTensor[A, B]], onT Fact) {
+		a.Show(
+			"the words choose a label at each of finitely many sites, and are padded off J",
+			SplitConj(
+				Case(
+					"finitely many sites with finitely many labels give finitely many words",
+					By(
+						onT,
+						OnFinite.At(R, J, T),
+						At(OnLabelsFinite.Inst(TypeBinder.BindA[A](), TypeBinder.BindB[B]()), R, J, T),
+						At(
+							indexed_functions.IndexedFunctionsFinite.Inst(
+								TypeBinder.BindA[Fun[Nat, Nat]](), TypeBinder.BindI[B]()),
+							J,
+							a.TermAs[Fun2[B, Nat, Nat]]("λs:B. λk:num. 0"),
+							a.TermAs[Fun2[B, Fun[Nat, Nat], Bool]]("T.labels")))),
+				Case(
+					"a word picks a label at every site and is the padding word off J",
+					Derive(func(b *Argument) {
+						b.FixAs[Fun2[B, Nat, Nat]]("w")
+						word := b.Assume()
+						conditions := b.Simplified(word, Fwd(indexed_functions.IndexedFunctionsDef))
+						b.Show(
+							"read the two conditions off the word",
+							SplitConj(
+								Case(
+									"w picks a label of T at every site, the padding label off J",
+									Derive(func(c *Argument) {
+										padded := c.Have(
+											"off J the labels of T are the padding label",
+											"∀s:B. s ∉ J ⇒ T.labels(s) = {λk:num. 0}",
+											By(onT, At(OnOutside.Inst(TypeBinder.BindA[A](), TypeBinder.BindB[B]()), R, J, T)))
+										c.Show(
+											"so w picks a label of T at every site",
+											BySets(Normalized, conditions, padded))
+									})),
+								Case(
+									"w is the padding word off J",
+									BySets(Normalized, conditions))))
+					}))))
+	}),
+})}
+
 // OnMono — a tensor on J is a tensor on every finite set of sites
 // containing J. A site of K outside J carries the one label λk. 0, which
 // is also the default label, so the label choices over J are those over
@@ -124,6 +183,82 @@ var OnMono = onMonoThm{family.Add(registry.ProofEntry{
 			Simp(Fwd(SiteTensorOnDef)),
 			sameChoices.RwRev(),
 			BySets(finiteK, inK, tensor))
+	}),
+})}
+
+// DefaultSiteRemovable — a site whose only label is the default one carries no choice, so a tensor
+// on a set of sites is a tensor on that set with the site removed.
+var DefaultSiteRemovable = defaultSiteRemovableThm{family.Add(registry.ProofEntry{
+	Name: "DefaultSiteRemovable",
+	Key:  "prop_5699a7fb72e81e20",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:ring_ops(A). ∀J:set(B). ∀T:site_tensor(A, B). ∀s:B.",
+		Hypotheses: []string{
+			"site_tensor_on(R, J, T)",
+			"T.labels(s) = {λk:num. 0}",
+		},
+		Conclusion: "site_tensor_on(R, J ∖ {s}, T)",
+		Abbrev: Abbrev{
+			{Name: "words", Text: "λJ:set(B). λL:(B → set(num → num)). " +
+				"    indexed_functions(J, λt:B. λk:num. 0, L)"},
+		},
+	}, func(
+		a *Argument,
+		R *Expr[RingOps[A]],
+		J *Expr[Set[B]],
+		T *Expr[SiteTensor[A, B]],
+		s *Expr[B],
+		onT, defaultOnly Fact,
+	) {
+		remaining := a.TermAs[Set[B]]("J ∖ {s}")
+		smaller := a.Have(
+			"removing s leaves a part of J",
+			"J ∖ {s} ⊆ J",
+			BySets())
+		removedSites := a.Have(
+			"the one removed site has the default label alone",
+			"∀t:B. t ∈ J ∧ t ∉ J ∖ {s} ⇒ T.labels(t) = {λk:num. 0}",
+			BySets(defaultOnly))
+		sameWords := a.Have(
+			"so the words on J ∖ {s} are the words on J",
+			"«words»(J ∖ {s}, T.labels) = «words»(J, T.labels)",
+			By(
+				smaller,
+				removedSites,
+				indexed_functions.IndexedFunctionsSingletonFactors.At(
+					remaining,
+					J,
+					a.TermAs[Fun2[B, Nat, Nat]]("λt:B. λk:num. 0"),
+					a.TermAs[Fun2[B, Fun[Nat, Nat], Bool]]("T.labels"))))
+		parts := a.Conjuncts(
+			a.Unfolded(onT, SiteTensorOnDef),
+			"J is finite",
+			"every label set is finite",
+			"off J only the default label",
+			"coefficients on the words of J lie in the carrier",
+			"coefficients off the words of J vanish")
+		finiteJ, finiteLabels, outsideJ, wordCoefficients, otherCoefficients :=
+			parts[0], parts[1], parts[2], parts[3], parts[4]
+		a.Show(
+			"each clause of a tensor on J ∖ {s} is a clause on J",
+			Unfold(SiteTensorOnDef),
+			Simp(Fwd(sameWords)),
+			SplitConjAll(
+				Case(
+					"J ∖ {s} is finite",
+					By(finiteJ, smaller, finite_set.FiniteSubset)),
+				Case(
+					"every label set is finite",
+					By(finiteLabels)),
+				Case(
+					"off J ∖ {s} only the default label",
+					BySets(outsideJ, defaultOnly)),
+				Case(
+					"the coefficients on the words lie in the carrier",
+					By(wordCoefficients)),
+				Case(
+					"the coefficients off the words vanish",
+					By(otherCoefficients))))
 	}),
 })}
 
@@ -630,12 +765,12 @@ var NonzeroAtLabels = nonzeroAtLabelsThm{family.Add(registry.ProofEntry{
 // site: a choice of labels at which it does not vanish picks one there.
 var NonzeroLabelled = nonzeroLabelledThm{family.Add(registry.ProofEntry{
 	Name: "NonzeroLabelled",
-	Key:  "prop_ba867b03b6d7ca28",
+	Key:  "prop_4225c48103a75b2",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:ring_ops(A). ∀J:set(B). ∀T:site_tensor(A, B). ∀s:B.",
 		Hypotheses: []string{
 			"site_tensor_on(R, J, T)",
-			"(∃y:(B → num → num). T.coeff(y) ≠ R.zero)",
+			"site_nonzero(R, T)",
 		},
 		Conclusion: "1 ≤ card(T.labels(s))",
 	}, func(
@@ -646,7 +781,7 @@ var NonzeroLabelled = nonzeroLabelledThm{family.Add(registry.ProofEntry{
 		s *Expr[B],
 		onT, nonzero Fact,
 	) {
-		y, atY := a.UnpackAs[Fun2[B, Nat, Nat]](nonzero, "y")
+		y, atY := a.UnpackAs[Fun2[B, Nat, Nat]](a.Unfolded(nonzero, SiteNonzeroDef), "y")
 		label := a.Have(
 			"T does not vanish at y, so y(s) is a label of T at s",
 			"y(s) ∈ T.labels(s)",

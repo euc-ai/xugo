@@ -8,6 +8,8 @@ package vec_form
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
+	"github.com/euc-ai/xugo/ext/dimtypes"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/symmetric_group"
@@ -33,7 +35,7 @@ func (th adjacentSwapThm) DepName() string { return th.entry.Name }
 
 func (th adjacentSwapThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th adjacentSwapThm) At(k Typed[Nat], F Typed[Fun[Fun2[Nat, Nat, Real], Real]], P Typed[Fun2[Nat, Nat, Real]], j Typed[Nat]) Fact {
+func (th adjacentSwapThm) At(k ext.Typed[Nat], F ext.Typed[ext.Fun[ext.Fun2[Nat, Nat, Real], Real]], P ext.Typed[ext.Fun2[Nat, Nat, Real]], j ext.Typed[Nat]) Fact {
 	return At(th.entry, k, F, P, j)
 }
 
@@ -45,7 +47,7 @@ func (th alternatingDoubleSumThm) DepName() string { return th.entry.Name }
 
 func (th alternatingDoubleSumThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th alternatingDoubleSumThm) At(N Typed[Nat], A Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th alternatingDoubleSumThm) At(N ext.Typed[Nat], A ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return At(th.entry, N, A)
 }
 
@@ -57,7 +59,7 @@ func (th alternatingExpansionThm) DepName() string { return th.entry.Name }
 
 func (th alternatingExpansionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th alternatingExpansionThm) At(n, k Typed[Nat], F Typed[Fun[Fun2[Nat, Nat, Real], Real]], P Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th alternatingExpansionThm) At(n, k ext.Typed[Nat], F ext.Typed[ext.Fun[ext.Fun2[Nat, Nat, Real], Real]], P ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return At(th.entry, n, k, F, P)
 }
 
@@ -69,7 +71,7 @@ func (th alternatingVanishingThm) DepName() string { return th.entry.Name }
 
 func (th alternatingVanishingThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th alternatingVanishingThm) At(n, k Typed[Nat], F Typed[Fun[Fun2[Nat, Nat, Real], Real]], P Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th alternatingVanishingThm) At(n, k ext.Typed[Nat], F ext.Typed[ext.Fun[ext.Fun2[Nat, Nat, Real], Real]], P ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return At(th.entry, n, k, F, P)
 }
 
@@ -81,7 +83,7 @@ func (th columnDeletionsCommuteThm) DepName() string { return th.entry.Name }
 
 func (th columnDeletionsCommuteThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th columnDeletionsCommuteThm) At(n, k Typed[Nat], P Typed[Fun2[Nat, Nat, Real]], i, j Typed[Nat]) Fact {
+func (th columnDeletionsCommuteThm) At(n, k ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Real]], i, j ext.Typed[Nat]) Fact {
 	return At(th.entry, n, k, P, i, j)
 }
 
@@ -93,7 +95,7 @@ func (th columnDeletionsCommuteThm) Read(instance any) columnDeletionsCommuteRea
 	return columnDeletionsCommuteReading{fact: Read(th.entry, instance)}
 }
 
-func (th columnDeletionsCommuteReading) At(n, k Typed[Nat], P Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th columnDeletionsCommuteReading) At(n, k ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return th.fact.At(n, k, P)
 }
 
@@ -105,7 +107,7 @@ func (th coordinateFrameSpanningThm) DepName() string { return th.entry.Name }
 
 func (th coordinateFrameSpanningThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th coordinateFrameSpanningThm) At(n, k Typed[Nat], F Typed[Fun[Fun2[Nat, Nat, Real], Real]], P Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th coordinateFrameSpanningThm) At(n, k ext.Typed[Nat], F ext.Typed[ext.Fun[ext.Fun2[Nat, Nat, Real], Real]], P ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return At(th.entry, n, k, F, P)
 }
 
@@ -117,7 +119,7 @@ func (th curvatureBianchiThm) DepName() string { return th.entry.Name }
 
 func (th curvatureBianchiThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th curvatureBianchiThm) At(n, r Typed[Nat], U Typed[Set[Fun[Nat, Real]]], A Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th curvatureBianchiThm) At(n, r ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], A ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return At(th.entry, n, r, U, A)
 }
 
@@ -129,7 +131,7 @@ func (th curvatureFormThm) DepName() string { return th.entry.Name }
 
 func (th curvatureFormThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th curvatureFormThm) At(n, r Typed[Nat], U Typed[Set[Fun[Nat, Real]]], A Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th curvatureFormThm) At(n, r ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], A ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return At(th.entry, n, r, U, A)
 }
 
@@ -141,7 +143,7 @@ func (th curvatureGaugeThm) DepName() string { return th.entry.Name }
 
 func (th curvatureGaugeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th curvatureGaugeThm) At(n, r Typed[Nat], U Typed[Set[Fun[Nat, Real]]], H, A Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th curvatureGaugeThm) At(n, r ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], H, A ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return At(th.entry, n, r, U, H, A)
 }
 
@@ -153,7 +155,7 @@ func (th curvatureGaugeThm) Read(instance any) curvatureGaugeReading {
 	return curvatureGaugeReading{fact: Read(th.entry, instance)}
 }
 
-func (th curvatureGaugeReading) At(A Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th curvatureGaugeReading) At(A ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return th.fact.At(A)
 }
 
@@ -165,7 +167,7 @@ func (th curvaturePullbackThm) DepName() string { return th.entry.Name }
 
 func (th curvaturePullbackThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th curvaturePullbackThm) At[DimN, DimM DimPhantom](r Typed[Nat], U, V Typed[Set[Fun[Nat, Real]]], f *VecFun[Real, DimN, DimM], A Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th curvaturePullbackThm) At[DimN, DimM DimPhantom](r ext.Typed[Nat], U, V ext.Typed[ext.Set[ext.Fun[Nat, Real]]], f *dimtypes.VecFun[Real, DimN, DimM], A ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return At(th.entry, proof.SameDimension(f.Source()), proof.SameDimension(f.Target()), r, U, V, f, A)
 }
 
@@ -177,7 +179,7 @@ func (th curvaturePullbackThm) Read(instance any) curvaturePullbackReading {
 	return curvaturePullbackReading{fact: Read(th.entry, instance)}
 }
 
-func (th curvaturePullbackReading) At(r Typed[Nat], V Typed[Set[Fun[Nat, Real]]], A Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th curvaturePullbackReading) At(r ext.Typed[Nat], V ext.Typed[ext.Set[ext.Fun[Nat, Real]]], A ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return th.fact.At(r, V, A)
 }
 
@@ -189,7 +191,7 @@ func (th curvatureSkewThm) DepName() string { return th.entry.Name }
 
 func (th curvatureSkewThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th curvatureSkewThm) At(n, r Typed[Nat], U Typed[Set[Fun[Nat, Real]]], A Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th curvatureSkewThm) At(n, r ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], A ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return At(th.entry, n, r, U, A)
 }
 
@@ -201,7 +203,7 @@ func (th edgeFrameExpansionThm) DepName() string { return th.entry.Name }
 
 func (th edgeFrameExpansionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th edgeFrameExpansionThm) At(k Typed[Nat], U Typed[Set[Fun[Nat, Real]]], ω Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]], x Typed[Fun[Nat, Real]]) Fact {
+func (th edgeFrameExpansionThm) At(k ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], ω ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]], x ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, k, U, ω, x)
 }
 
@@ -213,7 +215,7 @@ func (th evenFormMatrixLiftThm) DepName() string { return th.entry.Name }
 
 func (th evenFormMatrixLiftThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th evenFormMatrixLiftThm) At(n, k, r Typed[Nat], U Typed[Set[Fun[Nat, Real]]], B Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th evenFormMatrixLiftThm) At(n, k, r ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], B ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return At(th.entry, n, k, r, U, B)
 }
 
@@ -225,7 +227,7 @@ func (th evenFormMatrixLiftThm) Read(instance any) evenFormMatrixLiftReading {
 	return evenFormMatrixLiftReading{fact: Read(th.entry, instance)}
 }
 
-func (th evenFormMatrixLiftReading) At(n, r Typed[Nat], U Typed[Set[Fun[Nat, Real]]], B Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th evenFormMatrixLiftReading) At(n, r ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], B ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return th.fact.At(n, r, U, B)
 }
 
@@ -237,7 +239,7 @@ func (th evenFormRingThm) DepName() string { return th.entry.Name }
 
 func (th evenFormRingThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th evenFormRingThm) At(n Typed[Nat], U Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th evenFormRingThm) At(n ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, n, U)
 }
 
@@ -249,7 +251,7 @@ func (th evenFormSkewMatrixLiftThm) DepName() string { return th.entry.Name }
 
 func (th evenFormSkewMatrixLiftThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th evenFormSkewMatrixLiftThm) At(n, k, r Typed[Nat], U Typed[Set[Fun[Nat, Real]]], B Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th evenFormSkewMatrixLiftThm) At(n, k, r ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], B ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return At(th.entry, n, k, r, U, B)
 }
 
@@ -261,7 +263,7 @@ func (th evenFormSkewMatrixLiftThm) Read(instance any) evenFormSkewMatrixLiftRea
 	return evenFormSkewMatrixLiftReading{fact: Read(th.entry, instance)}
 }
 
-func (th evenFormSkewMatrixLiftReading) At(n, r Typed[Nat], U Typed[Set[Fun[Nat, Real]]], B Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th evenFormSkewMatrixLiftReading) At(n, r ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], B ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return th.fact.At(n, r, U, B)
 }
 
@@ -273,7 +275,7 @@ func (th evenFormTermThm) DepName() string { return th.entry.Name }
 
 func (th evenFormTermThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th evenFormTermThm) At(n, k Typed[Nat], U Typed[Set[Fun[Nat, Real]]], ω Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) Fact {
+func (th evenFormTermThm) At(n, k ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], ω ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]) Fact {
 	return At(th.entry, n, k, U, ω)
 }
 
@@ -285,7 +287,7 @@ func (th evenFormTermThm) Read(instance any) evenFormTermReading {
 	return evenFormTermReading{fact: Read(th.entry, instance)}
 }
 
-func (th evenFormTermReading) At(n Typed[Nat], U Typed[Set[Fun[Nat, Real]]], ω Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) Fact {
+func (th evenFormTermReading) At(n ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], ω ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]) Fact {
 	return th.fact.At(n, U, ω)
 }
 
@@ -297,7 +299,7 @@ func (th evenFormTermProductThm) DepName() string { return th.entry.Name }
 
 func (th evenFormTermProductThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th evenFormTermProductThm) At(n, p, q Typed[Nat], U Typed[Set[Fun[Nat, Real]]], α, β Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) Fact {
+func (th evenFormTermProductThm) At(n, p, q ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], α, β ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]) Fact {
 	return At(th.entry, n, p, q, U, α, β)
 }
 
@@ -313,7 +315,7 @@ func (th exteriorDerivativeDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th exteriorDerivativeDefThm) At[DimN DimPhantom](k Typed[Nat], U Typed[Set[Fun[Nat, Real]]], ω Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]], x *Vec[Real, DimN], P Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th exteriorDerivativeDefThm) At[DimN DimPhantom](k ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], ω ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]], x *dimtypes.Vec[Real, DimN], P ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return At(th.entry, proof.SameDimension(x.Dim()), k, U, ω, x, P)
 }
 
@@ -325,7 +327,7 @@ func (th exteriorDerivativeFormThm) DepName() string { return th.entry.Name }
 
 func (th exteriorDerivativeFormThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th exteriorDerivativeFormThm) At(n, k Typed[Nat], U Typed[Set[Fun[Nat, Real]]], ω Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) Fact {
+func (th exteriorDerivativeFormThm) At(n, k ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], ω ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]) Fact {
 	return At(th.entry, n, k, U, ω)
 }
 
@@ -345,7 +347,7 @@ func (th exteriorDerivativeIdentityFrameThm) DepName() string { return th.entry.
 
 func (th exteriorDerivativeIdentityFrameThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th exteriorDerivativeIdentityFrameThm) At[DimN DimPhantom](k Typed[Nat], U Typed[Set[Fun[Nat, Real]]], ω Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]], x *Vec[Real, DimN]) Fact {
+func (th exteriorDerivativeIdentityFrameThm) At[DimN DimPhantom](k ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], ω ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]], x *dimtypes.Vec[Real, DimN]) Fact {
 	return At(th.entry, proof.SameDimension(x.Dim()), k, U, ω, x)
 }
 
@@ -357,7 +359,7 @@ func (th exteriorDerivativeIdentityFrameThm) Read(instance any) exteriorDerivati
 	return exteriorDerivativeIdentityFrameReading{fact: Read(th.entry, instance)}
 }
 
-func (th exteriorDerivativeIdentityFrameReading) At[DimN DimPhantom](U Typed[Set[Fun[Nat, Real]]], ω Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]], x *Vec[Real, DimN]) Fact {
+func (th exteriorDerivativeIdentityFrameReading) At[DimN DimPhantom](U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], ω ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]], x *dimtypes.Vec[Real, DimN]) Fact {
 	return th.fact.At(U, ω, x)
 }
 
@@ -369,7 +371,7 @@ func (th exteriorDerivativeLeibnizThm) DepName() string { return th.entry.Name }
 
 func (th exteriorDerivativeLeibnizThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th exteriorDerivativeLeibnizThm) At(n, p, q Typed[Nat], U Typed[Set[Fun[Nat, Real]]], α, β Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) Fact {
+func (th exteriorDerivativeLeibnizThm) At(n, p, q ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], α, β ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]) Fact {
 	return At(th.entry, n, p, q, U, α, β)
 }
 
@@ -381,7 +383,7 @@ func (th exteriorDerivativeLeibnizThm) Read(instance any) exteriorDerivativeLeib
 	return exteriorDerivativeLeibnizReading{fact: Read(th.entry, instance)}
 }
 
-func (th exteriorDerivativeLeibnizReading) At(q Typed[Nat], β Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) Fact {
+func (th exteriorDerivativeLeibnizReading) At(q ext.Typed[Nat], β ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]) Fact {
 	return th.fact.At(q, β)
 }
 
@@ -393,7 +395,7 @@ func (th exteriorDerivativeLinearThm) DepName() string { return th.entry.Name }
 
 func (th exteriorDerivativeLinearThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th exteriorDerivativeLinearThm) At(n, k Typed[Nat], U Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th exteriorDerivativeLinearThm) At(n, k ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, n, k, U)
 }
 
@@ -405,7 +407,7 @@ func (th exteriorDerivativePartialThm) DepName() string { return th.entry.Name }
 
 func (th exteriorDerivativePartialThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th exteriorDerivativePartialThm) At(n, k Typed[Nat], U Typed[Set[Fun[Nat, Real]]], ω Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]], Q Typed[Fun2[Nat, Nat, Real]], r Typed[Nat], x Typed[Fun[Nat, Real]]) Fact {
+func (th exteriorDerivativePartialThm) At(n, k ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], ω ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]], Q ext.Typed[ext.Fun2[Nat, Nat, Real]], r ext.Typed[Nat], x ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, n, k, U, ω, Q, r, x)
 }
 
@@ -417,7 +419,7 @@ func (th exteriorDerivativePartialThm) Read(instance any) exteriorDerivativePart
 	return exteriorDerivativePartialReading{fact: Read(th.entry, instance)}
 }
 
-func (th exteriorDerivativePartialReading) At(Q Typed[Fun2[Nat, Nat, Real]], r Typed[Nat], x *Member[Fun[Nat, Real], on.Any]) proof.PremiseGroup {
+func (th exteriorDerivativePartialReading) At(Q ext.Typed[ext.Fun2[Nat, Nat, Real]], r ext.Typed[Nat], x *proof.Member[ext.Fun[Nat, Real], on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(Q, r, x), x)
 }
 
@@ -429,7 +431,7 @@ func (th exteriorDerivativeRestrictThm) DepName() string { return th.entry.Name 
 
 func (th exteriorDerivativeRestrictThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th exteriorDerivativeRestrictThm) At(n, k Typed[Nat], U, V Typed[Set[Fun[Nat, Real]]], ω Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) Fact {
+func (th exteriorDerivativeRestrictThm) At(n, k ext.Typed[Nat], U, V ext.Typed[ext.Set[ext.Fun[Nat, Real]]], ω ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]) Fact {
 	return At(th.entry, n, k, U, V, ω)
 }
 
@@ -441,7 +443,7 @@ func (th exteriorDerivativeRestrictThm) Read(instance any) exteriorDerivativeRes
 	return exteriorDerivativeRestrictReading{fact: Read(th.entry, instance)}
 }
 
-func (th exteriorDerivativeRestrictReading) At(n, k Typed[Nat], ω Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) Fact {
+func (th exteriorDerivativeRestrictReading) At(n, k ext.Typed[Nat], ω ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]) Fact {
 	return th.fact.At(n, k, ω)
 }
 
@@ -453,7 +455,7 @@ func (th exteriorDerivativeSquareZeroThm) DepName() string { return th.entry.Nam
 
 func (th exteriorDerivativeSquareZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th exteriorDerivativeSquareZeroThm) At(n, k Typed[Nat], U Typed[Set[Fun[Nat, Real]]], ω Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) Fact {
+func (th exteriorDerivativeSquareZeroThm) At(n, k ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], ω ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]) Fact {
 	return At(th.entry, n, k, U, ω)
 }
 
@@ -473,7 +475,7 @@ func (th formAboveDimensionThm) DepName() string { return th.entry.Name }
 
 func (th formAboveDimensionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th formAboveDimensionThm) At(n, k Typed[Nat], U Typed[Set[Fun[Nat, Real]]], ω Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) Fact {
+func (th formAboveDimensionThm) At(n, k ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], ω ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]) Fact {
 	return At(th.entry, n, k, U, ω)
 }
 
@@ -493,7 +495,7 @@ func (th formAlongSmoothMapThm) DepName() string { return th.entry.Name }
 
 func (th formAlongSmoothMapThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th formAlongSmoothMapThm) At[DimN, DimM DimPhantom](k Typed[Nat], U, V Typed[Set[Fun[Nat, Real]]], f *VecFun[Real, DimN, DimM], ω Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]], M Typed[Fun3[Fun[Nat, Real], Nat, Nat, Real]]) Fact {
+func (th formAlongSmoothMapThm) At[DimN, DimM DimPhantom](k ext.Typed[Nat], U, V ext.Typed[ext.Set[ext.Fun[Nat, Real]]], f *dimtypes.VecFun[Real, DimN, DimM], ω ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]], M ext.Typed[ext.Fun3[ext.Fun[Nat, Real], Nat, Nat, Real]]) Fact {
 	return At(th.entry, proof.SameDimension(f.Source()), proof.SameDimension(f.Target()), k, U, V, f, ω, M)
 }
 
@@ -505,7 +507,7 @@ func (th formAlongSmoothMapThm) Read(instance any) formAlongSmoothMapReading {
 	return formAlongSmoothMapReading{fact: Read(th.entry, instance)}
 }
 
-func (th formAlongSmoothMapReading) At(k Typed[Nat], V Typed[Set[Fun[Nat, Real]]], ω Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]], M Typed[Fun3[Fun[Nat, Real], Nat, Nat, Real]]) Fact {
+func (th formAlongSmoothMapReading) At(k ext.Typed[Nat], V ext.Typed[ext.Set[ext.Fun[Nat, Real]]], ω ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]], M ext.Typed[ext.Fun3[ext.Fun[Nat, Real], Nat, Nat, Real]]) Fact {
 	return th.fact.At(k, V, ω, M)
 }
 
@@ -517,7 +519,7 @@ func (th formAlternatingThm) DepName() string { return th.entry.Name }
 
 func (th formAlternatingThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th formAlternatingThm) At(n, k Typed[Nat], U Typed[Set[Fun[Nat, Real]]], ω Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]], x Typed[Fun[Nat, Real]]) Fact {
+func (th formAlternatingThm) At(n, k ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], ω ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]], x ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, n, k, U, ω, x)
 }
 
@@ -529,7 +531,7 @@ func (th formAlternatingThm) Read(instance any) formAlternatingReading {
 	return formAlternatingReading{fact: Read(th.entry, instance)}
 }
 
-func (th formAlternatingReading) At(x Typed[Fun[Nat, Real]]) Fact {
+func (th formAlternatingReading) At(x ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return th.fact.At(x)
 }
 
@@ -541,7 +543,7 @@ func (th formColumnShearThm) DepName() string { return th.entry.Name }
 
 func (th formColumnShearThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th formColumnShearThm) At(n, k Typed[Nat], U Typed[Set[Fun[Nat, Real]]], ω Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]], x Typed[Fun[Nat, Real]], X Typed[Fun2[Nat, Nat, Real]], c Typed[Real], s, m Typed[Nat]) Fact {
+func (th formColumnShearThm) At(n, k ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], ω ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]], x ext.Typed[ext.Fun[Nat, Real]], X ext.Typed[ext.Fun2[Nat, Nat, Real]], c ext.Typed[Real], s, m ext.Typed[Nat]) Fact {
 	return At(th.entry, n, k, U, ω, x, X, c, s, m)
 }
 
@@ -553,7 +555,7 @@ func (th formColumnShearThm) Read(instance any) formColumnShearReading {
 	return formColumnShearReading{fact: Read(th.entry, instance)}
 }
 
-func (th formColumnShearReading) At(x Typed[Fun[Nat, Real]], X Typed[Fun2[Nat, Nat, Real]], c Typed[Real], s, m Typed[Nat]) Fact {
+func (th formColumnShearReading) At(x ext.Typed[ext.Fun[Nat, Real]], X ext.Typed[ext.Fun2[Nat, Nat, Real]], c ext.Typed[Real], s, m ext.Typed[Nat]) Fact {
 	return th.fact.At(x, X, c, s, m)
 }
 
@@ -565,7 +567,7 @@ func (th formColumnSumThm) DepName() string { return th.entry.Name }
 
 func (th formColumnSumThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th formColumnSumThm) At(k Typed[Nat], F Typed[Fun[Fun2[Nat, Nat, Real], Real]], Q Typed[Fun2[Nat, Nat, Real]], l, N Typed[Nat], a Typed[Fun[Nat, Real]], w Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th formColumnSumThm) At(k ext.Typed[Nat], F ext.Typed[ext.Fun[ext.Fun2[Nat, Nat, Real], Real]], Q ext.Typed[ext.Fun2[Nat, Nat, Real]], l, N ext.Typed[Nat], a ext.Typed[ext.Fun[Nat, Real]], w ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return At(th.entry, k, F, Q, l, N, a, w)
 }
 
@@ -577,7 +579,7 @@ func (th formColumnSumThm) Read(instance any) formColumnSumReading {
 	return formColumnSumReading{fact: Read(th.entry, instance)}
 }
 
-func (th formColumnSumReading) At(F Typed[Fun[Fun2[Nat, Nat, Real], Real]], Q Typed[Fun2[Nat, Nat, Real]], N Typed[Nat], a Typed[Fun[Nat, Real]], w Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th formColumnSumReading) At(F ext.Typed[ext.Fun[ext.Fun2[Nat, Nat, Real], Real]], Q ext.Typed[ext.Fun2[Nat, Nat, Real]], N ext.Typed[Nat], a ext.Typed[ext.Fun[Nat, Real]], w ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return th.fact.At(F, Q, N, a, w)
 }
 
@@ -589,7 +591,7 @@ func (th formCombinationThm) DepName() string { return th.entry.Name }
 
 func (th formCombinationThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th formCombinationThm) At(n, k Typed[Nat], U Typed[Set[Fun[Nat, Real]]], α, β Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]], c Typed[Real]) Fact {
+func (th formCombinationThm) At(n, k ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], α, β ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]], c ext.Typed[Real]) Fact {
 	return At(th.entry, n, k, U, α, β, c)
 }
 
@@ -601,7 +603,7 @@ func (th formCombinationThm) Read(instance any) formCombinationReading {
 	return formCombinationReading{fact: Read(th.entry, instance)}
 }
 
-func (th formCombinationReading) At(β Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]], c Typed[Real]) Fact {
+func (th formCombinationReading) At(β ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]], c ext.Typed[Real]) Fact {
 	return th.fact.At(β, c)
 }
 
@@ -617,7 +619,7 @@ func (th formCurvatureDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th formCurvatureDefThm) At[DimN DimPhantom](r Typed[Nat], U Typed[Set[Fun[Nat, Real]]], A Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]], i, j Typed[Nat], x *Vec[Real, DimN], P Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th formCurvatureDefThm) At[DimN DimPhantom](r ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], A ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]], i, j ext.Typed[Nat], x *dimtypes.Vec[Real, DimN], P ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return At(th.entry, proof.SameDimension(x.Dim()), r, U, A, i, j, x, P)
 }
 
@@ -629,7 +631,7 @@ func (th formDeleteEqualColumnsThm) DepName() string { return th.entry.Name }
 
 func (th formDeleteEqualColumnsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th formDeleteEqualColumnsThm) At(n, k Typed[Nat], U Typed[Set[Fun[Nat, Real]]], ω Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]], z Typed[Fun[Nat, Real]], S Typed[Fun2[Nat, Nat, Real]], a, b Typed[Nat]) Fact {
+func (th formDeleteEqualColumnsThm) At(n, k ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], ω ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]], z ext.Typed[ext.Fun[Nat, Real]], S ext.Typed[ext.Fun2[Nat, Nat, Real]], a, b ext.Typed[Nat]) Fact {
 	return At(th.entry, n, k, U, ω, z, S, a, b)
 }
 
@@ -641,7 +643,7 @@ func (th formDeleteEqualColumnsThm) Read(instance any) formDeleteEqualColumnsRea
 	return formDeleteEqualColumnsReading{fact: Read(th.entry, instance)}
 }
 
-func (th formDeleteEqualColumnsReading) At(z Typed[Fun[Nat, Real]], S Typed[Fun2[Nat, Nat, Real]], a, b Typed[Nat]) Fact {
+func (th formDeleteEqualColumnsReading) At(z ext.Typed[ext.Fun[Nat, Real]], S ext.Typed[ext.Fun2[Nat, Nat, Real]], a, b ext.Typed[Nat]) Fact {
 	return th.fact.At(z, S, a, b)
 }
 
@@ -653,7 +655,7 @@ func (th formExpansionThm) DepName() string { return th.entry.Name }
 
 func (th formExpansionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th formExpansionThm) At(n, k Typed[Nat], U Typed[Set[Fun[Nat, Real]]], ω Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]], x Typed[Fun[Nat, Real]], P Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th formExpansionThm) At(n, k ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], ω ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]], x ext.Typed[ext.Fun[Nat, Real]], P ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return At(th.entry, n, k, U, ω, x, P)
 }
 
@@ -665,7 +667,7 @@ func (th formExpansionThm) Read(instance any) formExpansionReading {
 	return formExpansionReading{fact: Read(th.entry, instance)}
 }
 
-func (th formExpansionReading) At(x *Member[Fun[Nat, Real], on.Any], P Typed[Fun2[Nat, Nat, Real]]) proof.PremiseGroup {
+func (th formExpansionReading) At(x *proof.Member[ext.Fun[Nat, Real], on.Any], P ext.Typed[ext.Fun2[Nat, Nat, Real]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x, P), x)
 }
 
@@ -677,7 +679,7 @@ func (th formFromAlternatingThm) DepName() string { return th.entry.Name }
 
 func (th formFromAlternatingThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th formFromAlternatingThm) At(n, k Typed[Nat], U Typed[Set[Fun[Nat, Real]]], ω Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) Fact {
+func (th formFromAlternatingThm) At(n, k ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], ω ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]) Fact {
 	return At(th.entry, n, k, U, ω)
 }
 
@@ -693,7 +695,7 @@ func (th formGaugeConnectionDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th formGaugeConnectionDefThm) At[DimN DimPhantom](r Typed[Nat], U Typed[Set[Fun[Nat, Real]]], H, A Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]], i, j Typed[Nat], x *Vec[Real, DimN], P Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th formGaugeConnectionDefThm) At[DimN DimPhantom](r ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], H, A ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]], i, j ext.Typed[Nat], x *dimtypes.Vec[Real, DimN], P ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return At(th.entry, proof.SameDimension(x.Dim()), r, U, H, A, i, j, x, P)
 }
 
@@ -709,7 +711,7 @@ func (th formIndicesDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th formIndicesDefThm) At(n, k Typed[Nat]) Fact {
+func (th formIndicesDefThm) At(n, k ext.Typed[Nat]) Fact {
 	return At(th.entry, n, k)
 }
 
@@ -721,7 +723,7 @@ func (th formIndicesFiniteThm) DepName() string { return th.entry.Name }
 
 func (th formIndicesFiniteThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th formIndicesFiniteThm) At(n, k Typed[Nat]) Fact {
+func (th formIndicesFiniteThm) At(n, k ext.Typed[Nat]) Fact {
 	return At(th.entry, n, k)
 }
 
@@ -733,7 +735,7 @@ func (th formLocalThm) DepName() string { return th.entry.Name }
 
 func (th formLocalThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th formLocalThm) At(n, k Typed[Nat], U Typed[Set[Fun[Nat, Real]]], ω Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) Fact {
+func (th formLocalThm) At(n, k ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], ω ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]) Fact {
 	return At(th.entry, n, k, U, ω)
 }
 
@@ -749,7 +751,7 @@ func (th formMatrixConjugateDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th formMatrixConjugateDefThm) At(n, k, r Typed[Nat], U Typed[Set[Fun[Nat, Real]]], H, B Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th formMatrixConjugateDefThm) At(n, k, r ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], H, B ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return At(th.entry, n, k, r, U, H, B)
 }
 
@@ -765,7 +767,7 @@ func (th formMatrixDerivativeDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th formMatrixDerivativeDefThm) At[DimN DimPhantom](k, r, s Typed[Nat], U Typed[Set[Fun[Nat, Real]]], A Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]], i, j Typed[Nat], x *Vec[Real, DimN], P Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th formMatrixDerivativeDefThm) At[DimN DimPhantom](k, r, s ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], A ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]], i, j ext.Typed[Nat], x *dimtypes.Vec[Real, DimN], P ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return At(th.entry, proof.SameDimension(x.Dim()), k, r, s, U, A, i, j, x, P)
 }
 
@@ -781,7 +783,7 @@ func (th formMatrixOnDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th formMatrixOnDefThm) At(n, k, r, s Typed[Nat], U Typed[Set[Fun[Nat, Real]]], A Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th formMatrixOnDefThm) At(n, k, r, s ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], A ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return At(th.entry, n, k, r, s, U, A)
 }
 
@@ -797,7 +799,7 @@ func (th formMatrixProductDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th formMatrixProductDefThm) At[DimN DimPhantom](p, q, r, s, t Typed[Nat], U Typed[Set[Fun[Nat, Real]]], A, B Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]], i, j Typed[Nat], x *Vec[Real, DimN], P Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th formMatrixProductDefThm) At[DimN DimPhantom](p, q, r, s, t ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], A, B ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]], i, j ext.Typed[Nat], x *dimtypes.Vec[Real, DimN], P ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return At(th.entry, proof.SameDimension(x.Dim()), p, q, r, s, t, U, A, B, i, j, x, P)
 }
 
@@ -813,7 +815,7 @@ func (th formMatrixPullbackDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th formMatrixPullbackDefThm) At[DimN, DimM DimPhantom](k, r, s Typed[Nat], U Typed[Set[Fun[Nat, Real]]], f *VecFun[Real, DimN, DimM], A Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]], i, j Typed[Nat], x *Vec[Real, DimN], P Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th formMatrixPullbackDefThm) At[DimN, DimM DimPhantom](k, r, s ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], f *dimtypes.VecFun[Real, DimN, DimM], A ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]], i, j ext.Typed[Nat], x *dimtypes.Vec[Real, DimN], P ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return At(th.entry, proof.SameDimension(f.Source(), x.Dim()), proof.SameDimension(f.Target()), k, r, s, U, f, A, i, j, x, P)
 }
 
@@ -825,7 +827,7 @@ func (th formModuleThm) DepName() string { return th.entry.Name }
 
 func (th formModuleThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th formModuleThm) At(n, k Typed[Nat], U Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th formModuleThm) At(n, k ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, n, k, U)
 }
 
@@ -841,7 +843,7 @@ func (th formModuleDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th formModuleDefThm) At(n, k Typed[Nat], U Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th formModuleDefThm) At(n, k ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, n, k, U)
 }
 
@@ -853,7 +855,7 @@ func (th formModuleOperationsThm) DepName() string { return th.entry.Name }
 
 func (th formModuleOperationsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th formModuleOperationsThm) At(n, k Typed[Nat], U Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th formModuleOperationsThm) At(n, k ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, n, k, U)
 }
 
@@ -869,7 +871,7 @@ func (th formOnDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th formOnDefThm) At(n, k Typed[Nat], U Typed[Set[Fun[Nat, Real]]], ω Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) Fact {
+func (th formOnDefThm) At(n, k ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], ω ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]) Fact {
 	return At(th.entry, n, k, U, ω)
 }
 
@@ -885,7 +887,7 @@ func (th formOrthogonalOnDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th formOrthogonalOnDefThm) At(n, r Typed[Nat], U Typed[Set[Fun[Nat, Real]]], H Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th formOrthogonalOnDefThm) At(n, r ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], H ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return At(th.entry, n, r, U, H)
 }
 
@@ -897,7 +899,7 @@ func (th formPartialDerivativeThm) DepName() string { return th.entry.Name }
 
 func (th formPartialDerivativeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th formPartialDerivativeThm) At[DimN, DimM DimPhantom](k Typed[Nat], U, V Typed[Set[Fun[Nat, Real]]], f *VecFun[Real, DimN, DimM], ω Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]], M Typed[Fun3[Fun[Nat, Real], Nat, Nat, Real]], D Typed[Fun2[Nat, Nat, Real]], r Typed[Nat], x Typed[Fun[Nat, Real]]) Fact {
+func (th formPartialDerivativeThm) At[DimN, DimM DimPhantom](k ext.Typed[Nat], U, V ext.Typed[ext.Set[ext.Fun[Nat, Real]]], f *dimtypes.VecFun[Real, DimN, DimM], ω ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]], M ext.Typed[ext.Fun3[ext.Fun[Nat, Real], Nat, Nat, Real]], D ext.Typed[ext.Fun2[Nat, Nat, Real]], r ext.Typed[Nat], x ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, proof.SameDimension(f.Source()), proof.SameDimension(f.Target()), k, U, V, f, ω, M, D, r, x)
 }
 
@@ -909,7 +911,7 @@ func (th formPartialDerivativeThm) Read(instance any) formPartialDerivativeReadi
 	return formPartialDerivativeReading{fact: Read(th.entry, instance)}
 }
 
-func (th formPartialDerivativeReading) At(k Typed[Nat], V Typed[Set[Fun[Nat, Real]]], ω Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]], M Typed[Fun3[Fun[Nat, Real], Nat, Nat, Real]], D Typed[Fun2[Nat, Nat, Real]], r Typed[Nat], x *Member[Fun[Nat, Real], on.Any]) proof.PremiseGroup {
+func (th formPartialDerivativeReading) At(k ext.Typed[Nat], V ext.Typed[ext.Set[ext.Fun[Nat, Real]]], ω ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]], M ext.Typed[ext.Fun3[ext.Fun[Nat, Real], Nat, Nat, Real]], D ext.Typed[ext.Fun2[Nat, Nat, Real]], r ext.Typed[Nat], x *proof.Member[ext.Fun[Nat, Real], on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, V, ω, M, D, r, x), x)
 }
 
@@ -925,7 +927,7 @@ func (th formPfaffianDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th formPfaffianDefThm) At(n, r Typed[Nat], U Typed[Set[Fun[Nat, Real]]], B Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th formPfaffianDefThm) At(n, r ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], B ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return At(th.entry, n, r, U, B)
 }
 
@@ -937,7 +939,7 @@ func (th formRestrictThm) DepName() string { return th.entry.Name }
 
 func (th formRestrictThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th formRestrictThm) At(n, k Typed[Nat], U, V Typed[Set[Fun[Nat, Real]]], ω Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) Fact {
+func (th formRestrictThm) At(n, k ext.Typed[Nat], U, V ext.Typed[ext.Set[ext.Fun[Nat, Real]]], ω ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]) Fact {
 	return At(th.entry, n, k, U, V, ω)
 }
 
@@ -949,7 +951,7 @@ func (th formRestrictThm) Read(instance any) formRestrictReading {
 	return formRestrictReading{fact: Read(th.entry, instance)}
 }
 
-func (th formRestrictReading) At(V Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th formRestrictReading) At(V ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return th.fact.At(V)
 }
 
@@ -965,7 +967,7 @@ func (th formSkewMatrixOnDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th formSkewMatrixOnDefThm) At(n, k, r Typed[Nat], U Typed[Set[Fun[Nat, Real]]], A Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th formSkewMatrixOnDefThm) At(n, k, r ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], A ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return At(th.entry, n, k, r, U, A)
 }
 
@@ -977,7 +979,7 @@ func (th formValueSmoothThm) DepName() string { return th.entry.Name }
 
 func (th formValueSmoothThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th formValueSmoothThm) At(n, k Typed[Nat], U Typed[Set[Fun[Nat, Real]]], ω Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]], P Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th formValueSmoothThm) At(n, k ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], ω ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]], P ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return At(th.entry, n, k, U, ω, P)
 }
 
@@ -989,7 +991,7 @@ func (th formValueSmoothThm) Read(instance any) formValueSmoothReading {
 	return formValueSmoothReading{fact: Read(th.entry, instance)}
 }
 
-func (th formValueSmoothReading) At(P Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th formValueSmoothReading) At(P ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return th.fact.At(P)
 }
 
@@ -1001,7 +1003,7 @@ func (th formZeroDegreeThm) DepName() string { return th.entry.Name }
 
 func (th formZeroDegreeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th formZeroDegreeThm) At(n Typed[Nat], U Typed[Set[Fun[Nat, Real]]], ω Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) Fact {
+func (th formZeroDegreeThm) At(n ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], ω ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]) Fact {
 	return At(th.entry, n, U, ω)
 }
 
@@ -1013,7 +1015,7 @@ func (th gaugeConnectionSkewThm) DepName() string { return th.entry.Name }
 
 func (th gaugeConnectionSkewThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th gaugeConnectionSkewThm) At(n, r Typed[Nat], U Typed[Set[Fun[Nat, Real]]], H, A Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th gaugeConnectionSkewThm) At(n, r ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], H, A ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return At(th.entry, n, r, U, H, A)
 }
 
@@ -1025,7 +1027,7 @@ func (th gaugeConnectionSkewThm) Read(instance any) gaugeConnectionSkewReading {
 	return gaugeConnectionSkewReading{fact: Read(th.entry, instance)}
 }
 
-func (th gaugeConnectionSkewReading) At(A Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th gaugeConnectionSkewReading) At(A ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return th.fact.At(A)
 }
 
@@ -1037,7 +1039,7 @@ func (th matrixDerivativeFormThm) DepName() string { return th.entry.Name }
 
 func (th matrixDerivativeFormThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th matrixDerivativeFormThm) At(n, k, r, s Typed[Nat], U Typed[Set[Fun[Nat, Real]]], A Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th matrixDerivativeFormThm) At(n, k, r, s ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], A ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return At(th.entry, n, k, r, s, U, A)
 }
 
@@ -1057,7 +1059,7 @@ func (th matrixDerivativeLeibnizThm) DepName() string { return th.entry.Name }
 
 func (th matrixDerivativeLeibnizThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th matrixDerivativeLeibnizThm) At(n, p, q, r, s, t Typed[Nat], U Typed[Set[Fun[Nat, Real]]], A, B Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th matrixDerivativeLeibnizThm) At(n, p, q, r, s, t ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], A, B ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return At(th.entry, n, p, q, r, s, t, U, A, B)
 }
 
@@ -1069,7 +1071,7 @@ func (th matrixDerivativeLeibnizThm) Read(instance any) matrixDerivativeLeibnizR
 	return matrixDerivativeLeibnizReading{fact: Read(th.entry, instance)}
 }
 
-func (th matrixDerivativeLeibnizReading) At(q, t Typed[Nat], B Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th matrixDerivativeLeibnizReading) At(q, t ext.Typed[Nat], B ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return th.fact.At(q, t, B)
 }
 
@@ -1081,7 +1083,7 @@ func (th matrixDerivativeSquareZeroThm) DepName() string { return th.entry.Name 
 
 func (th matrixDerivativeSquareZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th matrixDerivativeSquareZeroThm) At(n, k, r, s Typed[Nat], U Typed[Set[Fun[Nat, Real]]], A Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th matrixDerivativeSquareZeroThm) At(n, k, r, s ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], A ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return At(th.entry, n, k, r, s, U, A)
 }
 
@@ -1101,7 +1103,7 @@ func (th matrixProductAssociativeThm) DepName() string { return th.entry.Name }
 
 func (th matrixProductAssociativeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th matrixProductAssociativeThm) At(n, p, q, k, r, s, t, u Typed[Nat], U Typed[Set[Fun[Nat, Real]]], A, B, C Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th matrixProductAssociativeThm) At(n, p, q, k, r, s, t, u ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], A, B, C ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return At(th.entry, n, p, q, k, r, s, t, u, U, A, B, C)
 }
 
@@ -1113,7 +1115,7 @@ func (th matrixProductAssociativeThm) Read(instance any) matrixProductAssociativ
 	return matrixProductAssociativeReading{fact: Read(th.entry, instance)}
 }
 
-func (th matrixProductAssociativeReading) At(q, k, t, u Typed[Nat], B, C Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th matrixProductAssociativeReading) At(q, k, t, u ext.Typed[Nat], B, C ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return th.fact.At(q, k, t, u, B, C)
 }
 
@@ -1125,7 +1127,7 @@ func (th matrixProductFormThm) DepName() string { return th.entry.Name }
 
 func (th matrixProductFormThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th matrixProductFormThm) At(n, p, q, r, s, t Typed[Nat], U Typed[Set[Fun[Nat, Real]]], A, B Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th matrixProductFormThm) At(n, p, q, r, s, t ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], A, B ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return At(th.entry, n, p, q, r, s, t, U, A, B)
 }
 
@@ -1137,7 +1139,7 @@ func (th matrixProductFormThm) Read(instance any) matrixProductFormReading {
 	return matrixProductFormReading{fact: Read(th.entry, instance)}
 }
 
-func (th matrixProductFormReading) At(q, t Typed[Nat], B Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th matrixProductFormReading) At(q, t ext.Typed[Nat], B ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return th.fact.At(q, t, B)
 }
 
@@ -1149,7 +1151,7 @@ func (th matrixPullbackDerivativeThm) DepName() string { return th.entry.Name }
 
 func (th matrixPullbackDerivativeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th matrixPullbackDerivativeThm) At[DimN, DimM DimPhantom](k, r, s Typed[Nat], U, V Typed[Set[Fun[Nat, Real]]], f *VecFun[Real, DimN, DimM], A Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th matrixPullbackDerivativeThm) At[DimN, DimM DimPhantom](k, r, s ext.Typed[Nat], U, V ext.Typed[ext.Set[ext.Fun[Nat, Real]]], f *dimtypes.VecFun[Real, DimN, DimM], A ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return At(th.entry, proof.SameDimension(f.Source()), proof.SameDimension(f.Target()), k, r, s, U, V, f, A)
 }
 
@@ -1161,7 +1163,7 @@ func (th matrixPullbackDerivativeThm) Read(instance any) matrixPullbackDerivativ
 	return matrixPullbackDerivativeReading{fact: Read(th.entry, instance)}
 }
 
-func (th matrixPullbackDerivativeReading) At(k, r, s Typed[Nat], V Typed[Set[Fun[Nat, Real]]], A Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th matrixPullbackDerivativeReading) At(k, r, s ext.Typed[Nat], V ext.Typed[ext.Set[ext.Fun[Nat, Real]]], A ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return th.fact.At(k, r, s, V, A)
 }
 
@@ -1173,7 +1175,7 @@ func (th matrixPullbackFormThm) DepName() string { return th.entry.Name }
 
 func (th matrixPullbackFormThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th matrixPullbackFormThm) At[DimN, DimM DimPhantom](k, r, s Typed[Nat], U, V Typed[Set[Fun[Nat, Real]]], f *VecFun[Real, DimN, DimM], A Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th matrixPullbackFormThm) At[DimN, DimM DimPhantom](k, r, s ext.Typed[Nat], U, V ext.Typed[ext.Set[ext.Fun[Nat, Real]]], f *dimtypes.VecFun[Real, DimN, DimM], A ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return At(th.entry, proof.SameDimension(f.Source()), proof.SameDimension(f.Target()), k, r, s, U, V, f, A)
 }
 
@@ -1185,7 +1187,7 @@ func (th matrixPullbackFormThm) Read(instance any) matrixPullbackFormReading {
 	return matrixPullbackFormReading{fact: Read(th.entry, instance)}
 }
 
-func (th matrixPullbackFormReading) At(k, r, s Typed[Nat], V Typed[Set[Fun[Nat, Real]]], A Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th matrixPullbackFormReading) At(k, r, s ext.Typed[Nat], V ext.Typed[ext.Set[ext.Fun[Nat, Real]]], A ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return th.fact.At(k, r, s, V, A)
 }
 
@@ -1197,7 +1199,7 @@ func (th matrixPullbackProductThm) DepName() string { return th.entry.Name }
 
 func (th matrixPullbackProductThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th matrixPullbackProductThm) At[DimN, DimM DimPhantom](p, q, r, s, t Typed[Nat], U, V Typed[Set[Fun[Nat, Real]]], f *VecFun[Real, DimN, DimM], A, B Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th matrixPullbackProductThm) At[DimN, DimM DimPhantom](p, q, r, s, t ext.Typed[Nat], U, V ext.Typed[ext.Set[ext.Fun[Nat, Real]]], f *dimtypes.VecFun[Real, DimN, DimM], A, B ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return At(th.entry, proof.SameDimension(f.Source()), proof.SameDimension(f.Target()), p, q, r, s, t, U, V, f, A, B)
 }
 
@@ -1209,7 +1211,7 @@ func (th matrixPullbackProductThm) Read(instance any) matrixPullbackProductReadi
 	return matrixPullbackProductReading{fact: Read(th.entry, instance)}
 }
 
-func (th matrixPullbackProductReading) At(p, q, r, s, t Typed[Nat], V Typed[Set[Fun[Nat, Real]]], A, B Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th matrixPullbackProductReading) At(p, q, r, s, t ext.Typed[Nat], V ext.Typed[ext.Set[ext.Fun[Nat, Real]]], A, B ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return th.fact.At(p, q, r, s, t, V, A, B)
 }
 
@@ -1221,7 +1223,7 @@ func (th matrixTraceCyclicThm) DepName() string { return th.entry.Name }
 
 func (th matrixTraceCyclicThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th matrixTraceCyclicThm) At(n, p, q, r, s Typed[Nat], U Typed[Set[Fun[Nat, Real]]], A, B Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th matrixTraceCyclicThm) At(n, p, q, r, s ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], A, B ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return At(th.entry, n, p, q, r, s, U, A, B)
 }
 
@@ -1233,7 +1235,7 @@ func (th matrixTraceCyclicThm) Read(instance any) matrixTraceCyclicReading {
 	return matrixTraceCyclicReading{fact: Read(th.entry, instance)}
 }
 
-func (th matrixTraceCyclicReading) At(q Typed[Nat], B Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th matrixTraceCyclicReading) At(q ext.Typed[Nat], B ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return th.fact.At(q, B)
 }
 
@@ -1245,7 +1247,7 @@ func (th matrixTraceDerivativeThm) DepName() string { return th.entry.Name }
 
 func (th matrixTraceDerivativeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th matrixTraceDerivativeThm) At(n, k, r Typed[Nat], U Typed[Set[Fun[Nat, Real]]], A Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th matrixTraceDerivativeThm) At(n, k, r ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], A ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return At(th.entry, n, k, r, U, A)
 }
 
@@ -1257,7 +1259,7 @@ func (th matrixTraceFormThm) DepName() string { return th.entry.Name }
 
 func (th matrixTraceFormThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th matrixTraceFormThm) At(n, k, r Typed[Nat], U Typed[Set[Fun[Nat, Real]]], A Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th matrixTraceFormThm) At(n, k, r ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], A ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return At(th.entry, n, k, r, U, A)
 }
 
@@ -1269,7 +1271,7 @@ func (th matrixTransposeProductThm) DepName() string { return th.entry.Name }
 
 func (th matrixTransposeProductThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th matrixTransposeProductThm) At(n, p, q, r, s, t Typed[Nat], U Typed[Set[Fun[Nat, Real]]], A, B Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th matrixTransposeProductThm) At(n, p, q, r, s, t ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], A, B ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return At(th.entry, n, p, q, r, s, t, U, A, B)
 }
 
@@ -1281,7 +1283,7 @@ func (th matrixTransposeProductThm) Read(instance any) matrixTransposeProductRea
 	return matrixTransposeProductReading{fact: Read(th.entry, instance)}
 }
 
-func (th matrixTransposeProductReading) At(q, t Typed[Nat], B Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th matrixTransposeProductReading) At(q, t ext.Typed[Nat], B ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return th.fact.At(q, t, B)
 }
 
@@ -1293,7 +1295,7 @@ func (th minorBasisDeltaThm) DepName() string { return th.entry.Name }
 
 func (th minorBasisDeltaThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th minorBasisDeltaThm) At(n, k Typed[Nat], a, b Typed[Fun[Nat, Nat]]) Fact {
+func (th minorBasisDeltaThm) At(n, k ext.Typed[Nat], a, b ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return At(th.entry, n, k, a, b)
 }
 
@@ -1305,7 +1307,7 @@ func (th minorCombinationAlternatingThm) DepName() string { return th.entry.Name
 
 func (th minorCombinationAlternatingThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th minorCombinationAlternatingThm) At(n, k Typed[Nat], w Typed[Fun[Fun[Nat, Nat], Real]]) Fact {
+func (th minorCombinationAlternatingThm) At(n, k ext.Typed[Nat], w ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Real]]) Fact {
 	return At(th.entry, n, k, w)
 }
 
@@ -1317,7 +1319,7 @@ func (th minorDeterminantAlternatingThm) DepName() string { return th.entry.Name
 
 func (th minorDeterminantAlternatingThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th minorDeterminantAlternatingThm) At(n, k Typed[Nat], a Typed[Fun[Nat, Nat]]) Fact {
+func (th minorDeterminantAlternatingThm) At(n, k ext.Typed[Nat], a ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return At(th.entry, n, k, a)
 }
 
@@ -1329,7 +1331,7 @@ func (th pfaffianCongruenceThm) DepName() string { return th.entry.Name }
 
 func (th pfaffianCongruenceThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th pfaffianCongruenceThm) At(n, m Typed[Nat], U Typed[Set[Fun[Nat, Real]]], H, B Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th pfaffianCongruenceThm) At(n, m ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], H, B ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return At(th.entry, n, m, U, H, B)
 }
 
@@ -1341,7 +1343,7 @@ func (th pfaffianCurvatureClosedThm) DepName() string { return th.entry.Name }
 
 func (th pfaffianCurvatureClosedThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th pfaffianCurvatureClosedThm) At(n, r Typed[Nat], U Typed[Set[Fun[Nat, Real]]], A Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th pfaffianCurvatureClosedThm) At(n, r ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], A ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return At(th.entry, n, r, U, A)
 }
 
@@ -1353,7 +1355,7 @@ func (th pfaffianCurvatureGaugeThm) DepName() string { return th.entry.Name }
 
 func (th pfaffianCurvatureGaugeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th pfaffianCurvatureGaugeThm) At(n, m Typed[Nat], U Typed[Set[Fun[Nat, Real]]], H, A Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th pfaffianCurvatureGaugeThm) At(n, m ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], H, A ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return At(th.entry, n, m, U, H, A)
 }
 
@@ -1365,7 +1367,7 @@ func (th pfaffianEmptyThm) DepName() string { return th.entry.Name }
 
 func (th pfaffianEmptyThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th pfaffianEmptyThm) At(n Typed[Nat], U Typed[Set[Fun[Nat, Real]]], B Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th pfaffianEmptyThm) At(n ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], B ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return At(th.entry, n, U, B)
 }
 
@@ -1377,7 +1379,7 @@ func (th pfaffianFormThm) DepName() string { return th.entry.Name }
 
 func (th pfaffianFormThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th pfaffianFormThm) At(n, r Typed[Nat], U Typed[Set[Fun[Nat, Real]]], B Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th pfaffianFormThm) At(n, r ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], B ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return At(th.entry, n, r, U, B)
 }
 
@@ -1389,7 +1391,7 @@ func (th pfaffianHomogeneousThm) DepName() string { return th.entry.Name }
 
 func (th pfaffianHomogeneousThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th pfaffianHomogeneousThm) At(n, r Typed[Nat], U Typed[Set[Fun[Nat, Real]]], B Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th pfaffianHomogeneousThm) At(n, r ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], B ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return At(th.entry, n, r, U, B)
 }
 
@@ -1401,7 +1403,7 @@ func (th pfaffianOddThm) DepName() string { return th.entry.Name }
 
 func (th pfaffianOddThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th pfaffianOddThm) At(n, r Typed[Nat], U Typed[Set[Fun[Nat, Real]]], B Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th pfaffianOddThm) At(n, r ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], B ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return At(th.entry, n, r, U, B)
 }
 
@@ -1413,7 +1415,7 @@ func (th pfaffianOrientedFrameThm) DepName() string { return th.entry.Name }
 
 func (th pfaffianOrientedFrameThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th pfaffianOrientedFrameThm) At(n, m Typed[Nat], U Typed[Set[Fun[Nat, Real]]], H, B Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th pfaffianOrientedFrameThm) At(n, m ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], H, B ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return At(th.entry, n, m, U, H, B)
 }
 
@@ -1425,7 +1427,7 @@ func (th pfaffianPullbackThm) DepName() string { return th.entry.Name }
 
 func (th pfaffianPullbackThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th pfaffianPullbackThm) At[DimN, DimM DimPhantom](r Typed[Nat], U, V Typed[Set[Fun[Nat, Real]]], f *VecFun[Real, DimN, DimM], B Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th pfaffianPullbackThm) At[DimN, DimM DimPhantom](r ext.Typed[Nat], U, V ext.Typed[ext.Set[ext.Fun[Nat, Real]]], f *dimtypes.VecFun[Real, DimN, DimM], B ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return At(th.entry, proof.SameDimension(f.Source()), proof.SameDimension(f.Target()), r, U, V, f, B)
 }
 
@@ -1437,7 +1439,7 @@ func (th pfaffianPullbackThm) Read(instance any) pfaffianPullbackReading {
 	return pfaffianPullbackReading{fact: Read(th.entry, instance)}
 }
 
-func (th pfaffianPullbackReading) At(r Typed[Nat], V Typed[Set[Fun[Nat, Real]]], B Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th pfaffianPullbackReading) At(r ext.Typed[Nat], V ext.Typed[ext.Set[ext.Fun[Nat, Real]]], B ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return th.fact.At(r, V, B)
 }
 
@@ -1449,7 +1451,7 @@ func (th pfaffianScaleThm) DepName() string { return th.entry.Name }
 
 func (th pfaffianScaleThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th pfaffianScaleThm) At(n, m Typed[Nat], U Typed[Set[Fun[Nat, Real]]], B Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]], t Typed[Real]) Fact {
+func (th pfaffianScaleThm) At(n, m ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], B ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]], t ext.Typed[Real]) Fact {
 	return At(th.entry, n, m, U, B, t)
 }
 
@@ -1461,7 +1463,7 @@ func (th pfaffianUnitKernelThm) DepName() string { return th.entry.Name }
 
 func (th pfaffianUnitKernelThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th pfaffianUnitKernelThm) At(n, m Typed[Nat], U Typed[Set[Fun[Nat, Real]]], B Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]], u Typed[Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) Fact {
+func (th pfaffianUnitKernelThm) At(n, m ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], B ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]], u ext.Typed[ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]) Fact {
 	return At(th.entry, n, m, U, B, u)
 }
 
@@ -1473,7 +1475,7 @@ func (th pullbackAtJacobianThm) DepName() string { return th.entry.Name }
 
 func (th pullbackAtJacobianThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th pullbackAtJacobianThm) At[DimM, DimN, DimL DimPhantom](U, W, V Typed[Set[Fun[Nat, Real]]], g *VecFun[Real, DimM, DimN], h *VecFun[Real, DimN, DimL], β Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]], y *Vec[Real, DimM]) Fact {
+func (th pullbackAtJacobianThm) At[DimM, DimN, DimL DimPhantom](U, W, V ext.Typed[ext.Set[ext.Fun[Nat, Real]]], g *dimtypes.VecFun[Real, DimM, DimN], h *dimtypes.VecFun[Real, DimN, DimL], β ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]], y *dimtypes.Vec[Real, DimM]) Fact {
 	return At(th.entry, proof.SameDimension(g.Source(), y.Dim()), proof.SameDimension(g.Target(), h.Source()), proof.SameDimension(h.Target()), U, W, V, g, h, β, y)
 }
 
@@ -1485,7 +1487,7 @@ func (th pullbackAtJacobianThm) Read(instance any) pullbackAtJacobianReading {
 	return pullbackAtJacobianReading{fact: Read(th.entry, instance)}
 }
 
-func (th pullbackAtJacobianReading) At[DimN, DimL, DimM DimPhantom](W, V Typed[Set[Fun[Nat, Real]]], h *VecFun[Real, DimN, DimL], β Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]], y *Vec[Real, DimM]) Fact {
+func (th pullbackAtJacobianReading) At[DimN, DimL, DimM DimPhantom](W, V ext.Typed[ext.Set[ext.Fun[Nat, Real]]], h *dimtypes.VecFun[Real, DimN, DimL], β ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]], y *dimtypes.Vec[Real, DimM]) Fact {
 	return th.fact.At(proof.SameDimension(h.Target()), W, V, h, β, y)
 }
 
@@ -1497,7 +1499,7 @@ func (th pullbackComposeThm) DepName() string { return th.entry.Name }
 
 func (th pullbackComposeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th pullbackComposeThm) At[DimN, DimM, DimL DimPhantom](k Typed[Nat], U, V, W Typed[Set[Fun[Nat, Real]]], f *VecFun[Real, DimN, DimM], g *VecFun[Real, DimM, DimL], ω Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) Fact {
+func (th pullbackComposeThm) At[DimN, DimM, DimL DimPhantom](k ext.Typed[Nat], U, V, W ext.Typed[ext.Set[ext.Fun[Nat, Real]]], f *dimtypes.VecFun[Real, DimN, DimM], g *dimtypes.VecFun[Real, DimM, DimL], ω ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]) Fact {
 	return At(th.entry, proof.SameDimension(f.Source()), proof.SameDimension(f.Target(), g.Source()), proof.SameDimension(g.Target()), k, U, V, W, f, g, ω)
 }
 
@@ -1509,7 +1511,7 @@ func (th pullbackComposeThm) Read(instance any) pullbackComposeReading {
 	return pullbackComposeReading{fact: Read(th.entry, instance)}
 }
 
-func (th pullbackComposeReading) At[DimM, DimL DimPhantom](k Typed[Nat], V, W Typed[Set[Fun[Nat, Real]]], g *VecFun[Real, DimM, DimL], ω Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) Fact {
+func (th pullbackComposeReading) At[DimM, DimL DimPhantom](k ext.Typed[Nat], V, W ext.Typed[ext.Set[ext.Fun[Nat, Real]]], g *dimtypes.VecFun[Real, DimM, DimL], ω ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]) Fact {
 	return th.fact.At(proof.SameDimension(g.Target()), k, V, W, g, ω)
 }
 
@@ -1525,7 +1527,7 @@ func (th pullbackDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th pullbackDefThm) At[DimN, DimM DimPhantom](k Typed[Nat], U Typed[Set[Fun[Nat, Real]]], f *VecFun[Real, DimN, DimM], ω Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]], x *Vec[Real, DimN], P Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th pullbackDefThm) At[DimN, DimM DimPhantom](k ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], f *dimtypes.VecFun[Real, DimN, DimM], ω ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]], x *dimtypes.Vec[Real, DimN], P ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return At(th.entry, proof.SameDimension(f.Source(), x.Dim()), proof.SameDimension(f.Target()), k, U, f, ω, x, P)
 }
 
@@ -1537,7 +1539,7 @@ func (th pullbackExteriorDerivativeThm) DepName() string { return th.entry.Name 
 
 func (th pullbackExteriorDerivativeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th pullbackExteriorDerivativeThm) At[DimN, DimM DimPhantom](k Typed[Nat], U, V Typed[Set[Fun[Nat, Real]]], f *VecFun[Real, DimN, DimM], ω Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) Fact {
+func (th pullbackExteriorDerivativeThm) At[DimN, DimM DimPhantom](k ext.Typed[Nat], U, V ext.Typed[ext.Set[ext.Fun[Nat, Real]]], f *dimtypes.VecFun[Real, DimN, DimM], ω ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]) Fact {
 	return At(th.entry, proof.SameDimension(f.Source()), proof.SameDimension(f.Target()), k, U, V, f, ω)
 }
 
@@ -1549,7 +1551,7 @@ func (th pullbackExteriorDerivativeThm) Read(instance any) pullbackExteriorDeriv
 	return pullbackExteriorDerivativeReading{fact: Read(th.entry, instance)}
 }
 
-func (th pullbackExteriorDerivativeReading) At(k Typed[Nat], V Typed[Set[Fun[Nat, Real]]], ω Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) Fact {
+func (th pullbackExteriorDerivativeReading) At(k ext.Typed[Nat], V ext.Typed[ext.Set[ext.Fun[Nat, Real]]], ω ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]) Fact {
 	return th.fact.At(k, V, ω)
 }
 
@@ -1561,7 +1563,7 @@ func (th pullbackFormThm) DepName() string { return th.entry.Name }
 
 func (th pullbackFormThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th pullbackFormThm) At[DimN, DimM DimPhantom](k Typed[Nat], U, V Typed[Set[Fun[Nat, Real]]], f *VecFun[Real, DimN, DimM], ω Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) Fact {
+func (th pullbackFormThm) At[DimN, DimM DimPhantom](k ext.Typed[Nat], U, V ext.Typed[ext.Set[ext.Fun[Nat, Real]]], f *dimtypes.VecFun[Real, DimN, DimM], ω ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]) Fact {
 	return At(th.entry, proof.SameDimension(f.Source()), proof.SameDimension(f.Target()), k, U, V, f, ω)
 }
 
@@ -1573,7 +1575,7 @@ func (th pullbackFormThm) Read(instance any) pullbackFormReading {
 	return pullbackFormReading{fact: Read(th.entry, instance)}
 }
 
-func (th pullbackFormReading) At(k Typed[Nat], V Typed[Set[Fun[Nat, Real]]], ω Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) Fact {
+func (th pullbackFormReading) At(k ext.Typed[Nat], V ext.Typed[ext.Set[ext.Fun[Nat, Real]]], ω ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]) Fact {
 	return th.fact.At(k, V, ω)
 }
 
@@ -1585,7 +1587,7 @@ func (th pullbackIdentityThm) DepName() string { return th.entry.Name }
 
 func (th pullbackIdentityThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th pullbackIdentityThm) At(n, k Typed[Nat], U Typed[Set[Fun[Nat, Real]]], ω Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) Fact {
+func (th pullbackIdentityThm) At(n, k ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], ω ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]) Fact {
 	return At(th.entry, n, k, U, ω)
 }
 
@@ -1605,7 +1607,7 @@ func (th pullbackIdentityFrameThm) DepName() string { return th.entry.Name }
 
 func (th pullbackIdentityFrameThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th pullbackIdentityFrameThm) At[DimN, DimM DimPhantom](V Typed[Set[Fun[Nat, Real]]], f *VecFun[Real, DimN, DimM], β Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]], x *Vec[Real, DimN]) Fact {
+func (th pullbackIdentityFrameThm) At[DimN, DimM DimPhantom](V ext.Typed[ext.Set[ext.Fun[Nat, Real]]], f *dimtypes.VecFun[Real, DimN, DimM], β ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]], x *dimtypes.Vec[Real, DimN]) Fact {
 	return At(th.entry, proof.SameDimension(f.Source(), x.Dim()), proof.SameDimension(f.Target()), V, f, β, x)
 }
 
@@ -1617,7 +1619,7 @@ func (th pullbackIdentityFrameThm) Read(instance any) pullbackIdentityFrameReadi
 	return pullbackIdentityFrameReading{fact: Read(th.entry, instance)}
 }
 
-func (th pullbackIdentityFrameReading) At[DimN, DimM DimPhantom](f *VecFun[Real, DimN, DimM], β Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) Fact {
+func (th pullbackIdentityFrameReading) At[DimN, DimM DimPhantom](f *dimtypes.VecFun[Real, DimN, DimM], β ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]) Fact {
 	return th.fact.At(proof.SameDimension(f.Source()), proof.SameDimension(f.Target()), f, β)
 }
 
@@ -1629,7 +1631,7 @@ func (th pullbackLinearThm) DepName() string { return th.entry.Name }
 
 func (th pullbackLinearThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th pullbackLinearThm) At[DimN, DimM DimPhantom](k Typed[Nat], U, V Typed[Set[Fun[Nat, Real]]], f *VecFun[Real, DimN, DimM]) Fact {
+func (th pullbackLinearThm) At[DimN, DimM DimPhantom](k ext.Typed[Nat], U, V ext.Typed[ext.Set[ext.Fun[Nat, Real]]], f *dimtypes.VecFun[Real, DimN, DimM]) Fact {
 	return At(th.entry, proof.SameDimension(f.Source()), proof.SameDimension(f.Target()), k, U, V, f)
 }
 
@@ -1641,7 +1643,7 @@ func (th pullbackLinearThm) Read(instance any) pullbackLinearReading {
 	return pullbackLinearReading{fact: Read(th.entry, instance)}
 }
 
-func (th pullbackLinearReading) At(k Typed[Nat], V Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th pullbackLinearReading) At(k ext.Typed[Nat], V ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return th.fact.At(k, V)
 }
 
@@ -1653,7 +1655,7 @@ func (th pullbackLocalFactorThm) DepName() string { return th.entry.Name }
 
 func (th pullbackLocalFactorThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th pullbackLocalFactorThm) At[DimN, DimM, DimL DimPhantom](k Typed[Nat], U, V, W, X Typed[Set[Fun[Nat, Real]]], f *VecFun[Real, DimN, DimM], g *VecFun[Real, DimM, DimL], h *VecFun[Real, DimN, DimL], ω Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) Fact {
+func (th pullbackLocalFactorThm) At[DimN, DimM, DimL DimPhantom](k ext.Typed[Nat], U, V, W, X ext.Typed[ext.Set[ext.Fun[Nat, Real]]], f *dimtypes.VecFun[Real, DimN, DimM], g *dimtypes.VecFun[Real, DimM, DimL], h *dimtypes.VecFun[Real, DimN, DimL], ω ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]) Fact {
 	return At(th.entry, proof.SameDimension(f.Source(), h.Source()), proof.SameDimension(f.Target(), g.Source()), proof.SameDimension(g.Target(), h.Target()), k, U, V, W, X, f, g, h, ω)
 }
 
@@ -1665,7 +1667,7 @@ func (th pullbackLocalFactorThm) Read(instance any) pullbackLocalFactorReading {
 	return pullbackLocalFactorReading{fact: Read(th.entry, instance)}
 }
 
-func (th pullbackLocalFactorReading) At[DimN, DimM, DimL DimPhantom](k Typed[Nat], V, X Typed[Set[Fun[Nat, Real]]], f *VecFun[Real, DimN, DimM], g *VecFun[Real, DimM, DimL], h *VecFun[Real, DimN, DimL], ω Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) Fact {
+func (th pullbackLocalFactorReading) At[DimN, DimM, DimL DimPhantom](k ext.Typed[Nat], V, X ext.Typed[ext.Set[ext.Fun[Nat, Real]]], f *dimtypes.VecFun[Real, DimN, DimM], g *dimtypes.VecFun[Real, DimM, DimL], h *dimtypes.VecFun[Real, DimN, DimL], ω ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]) Fact {
 	return th.fact.At(proof.SameDimension(f.Source(), h.Source()), proof.SameDimension(f.Target(), g.Source()), proof.SameDimension(g.Target(), h.Target()), k, V, X, f, g, h, ω)
 }
 
@@ -1677,7 +1679,7 @@ func (th pullbackNormalizeTargetThm) DepName() string { return th.entry.Name }
 
 func (th pullbackNormalizeTargetThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th pullbackNormalizeTargetThm) At[DimN, DimM DimPhantom](k Typed[Nat], U, V Typed[Set[Fun[Nat, Real]]], f *VecFun[Real, DimN, DimM], ω Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) Fact {
+func (th pullbackNormalizeTargetThm) At[DimN, DimM DimPhantom](k ext.Typed[Nat], U, V ext.Typed[ext.Set[ext.Fun[Nat, Real]]], f *dimtypes.VecFun[Real, DimN, DimM], ω ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]) Fact {
 	return At(th.entry, proof.SameDimension(f.Source()), proof.SameDimension(f.Target()), k, U, V, f, ω)
 }
 
@@ -1689,7 +1691,7 @@ func (th pullbackRestrictThm) DepName() string { return th.entry.Name }
 
 func (th pullbackRestrictThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th pullbackRestrictThm) At[DimN, DimM DimPhantom](k Typed[Nat], U, V Typed[Set[Fun[Nat, Real]]], f, g *VecFun[Real, DimN, DimM], ω Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) Fact {
+func (th pullbackRestrictThm) At[DimN, DimM DimPhantom](k ext.Typed[Nat], U, V ext.Typed[ext.Set[ext.Fun[Nat, Real]]], f, g *dimtypes.VecFun[Real, DimN, DimM], ω ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]) Fact {
 	return At(th.entry, proof.SameDimension(f.Source(), g.Source()), proof.SameDimension(f.Target(), g.Target()), k, U, V, f, g, ω)
 }
 
@@ -1701,7 +1703,7 @@ func (th pullbackRestrictThm) Read(instance any) pullbackRestrictReading {
 	return pullbackRestrictReading{fact: Read(th.entry, instance)}
 }
 
-func (th pullbackRestrictReading) At[DimN, DimM DimPhantom](k Typed[Nat], f, g *VecFun[Real, DimN, DimM], ω Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) Fact {
+func (th pullbackRestrictReading) At[DimN, DimM DimPhantom](k ext.Typed[Nat], f, g *dimtypes.VecFun[Real, DimN, DimM], ω ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]) Fact {
 	return th.fact.At(proof.SameDimension(f.Source(), g.Source()), proof.SameDimension(f.Target(), g.Target()), k, f, g, ω)
 }
 
@@ -1713,7 +1715,7 @@ func (th pullbackWedgeThm) DepName() string { return th.entry.Name }
 
 func (th pullbackWedgeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th pullbackWedgeThm) At[DimN, DimM DimPhantom](p, q Typed[Nat], U, V Typed[Set[Fun[Nat, Real]]], f *VecFun[Real, DimN, DimM], α, β Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) Fact {
+func (th pullbackWedgeThm) At[DimN, DimM DimPhantom](p, q ext.Typed[Nat], U, V ext.Typed[ext.Set[ext.Fun[Nat, Real]]], f *dimtypes.VecFun[Real, DimN, DimM], α, β ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]) Fact {
 	return At(th.entry, proof.SameDimension(f.Source()), proof.SameDimension(f.Target()), p, q, U, V, f, α, β)
 }
 
@@ -1725,7 +1727,7 @@ func (th pullbackWedgeThm) Read(instance any) pullbackWedgeReading {
 	return pullbackWedgeReading{fact: Read(th.entry, instance)}
 }
 
-func (th pullbackWedgeReading) At[DimN, DimM DimPhantom](q Typed[Nat], U Typed[Set[Fun[Nat, Real]]], f *VecFun[Real, DimN, DimM], β Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) Fact {
+func (th pullbackWedgeReading) At[DimN, DimM DimPhantom](q ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], f *dimtypes.VecFun[Real, DimN, DimM], β ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]) Fact {
 	return th.fact.At(proof.SameDimension(f.Source()), q, U, f, β)
 }
 
@@ -1737,7 +1739,7 @@ func (th shuffleAdjacentTranspositionThm) DepName() string { return th.entry.Nam
 
 func (th shuffleAdjacentTranspositionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th shuffleAdjacentTranspositionThm) At(p, q, l Typed[Nat], s Typed[Permutation[Nat]]) Fact {
+func (th shuffleAdjacentTranspositionThm) At(p, q, l ext.Typed[Nat], s ext.Typed[Permutation[Nat]]) Fact {
 	return At(th.entry, p, q, l, s)
 }
 
@@ -1749,7 +1751,7 @@ func (th sortingVanishingThm) DepName() string { return th.entry.Name }
 
 func (th sortingVanishingThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sortingVanishingThm) At(n, k Typed[Nat], g Typed[Fun[Fun[Nat, Nat], Real]], f Typed[Fun[Nat, Nat]]) Fact {
+func (th sortingVanishingThm) At(n, k ext.Typed[Nat], g ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Real]], f ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return At(th.entry, n, k, g, f)
 }
 
@@ -1761,7 +1763,7 @@ func (th topDegreeDeterminantThm) DepName() string { return th.entry.Name }
 
 func (th topDegreeDeterminantThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th topDegreeDeterminantThm) At(n Typed[Nat], U Typed[Set[Fun[Nat, Real]]], ω Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]], x Typed[Fun[Nat, Real]], P Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th topDegreeDeterminantThm) At(n ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], ω ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]], x ext.Typed[ext.Fun[Nat, Real]], P ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return At(th.entry, n, U, ω, x, P)
 }
 
@@ -1773,7 +1775,7 @@ func (th wedgeAssociativeThm) DepName() string { return th.entry.Name }
 
 func (th wedgeAssociativeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th wedgeAssociativeThm) At(n, p, q, r Typed[Nat], U Typed[Set[Fun[Nat, Real]]], α, β, γ Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) Fact {
+func (th wedgeAssociativeThm) At(n, p, q, r ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], α, β, γ ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]) Fact {
 	return At(th.entry, n, p, q, r, U, α, β, γ)
 }
 
@@ -1785,7 +1787,7 @@ func (th wedgeAssociativeThm) Read(instance any) wedgeAssociativeReading {
 	return wedgeAssociativeReading{fact: Read(th.entry, instance)}
 }
 
-func (th wedgeAssociativeReading) At(q, r Typed[Nat], β, γ Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) Fact {
+func (th wedgeAssociativeReading) At(q, r ext.Typed[Nat], β, γ ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]) Fact {
 	return th.fact.At(q, r, β, γ)
 }
 
@@ -1797,7 +1799,7 @@ func (th wedgeBilinearThm) DepName() string { return th.entry.Name }
 
 func (th wedgeBilinearThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th wedgeBilinearThm) At(n, p, q Typed[Nat], U Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th wedgeBilinearThm) At(n, p, q ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, n, p, q, U)
 }
 
@@ -1811,7 +1813,7 @@ func (th wedgeDefThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th wedgeDefThm) DefinedConstant() core.ConstTermMeta { return registry.DefinedConstant(th.entry) }
 
-func (th wedgeDefThm) At[DimN DimPhantom](p, q Typed[Nat], U Typed[Set[Fun[Nat, Real]]], α, β Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]], x *Vec[Real, DimN], P Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th wedgeDefThm) At[DimN DimPhantom](p, q ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], α, β ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]], x *dimtypes.Vec[Real, DimN], P ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return At(th.entry, proof.SameDimension(x.Dim()), p, q, U, α, β, x, P)
 }
 
@@ -1823,7 +1825,7 @@ func (th wedgeFormThm) DepName() string { return th.entry.Name }
 
 func (th wedgeFormThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th wedgeFormThm) At(n, p, q Typed[Nat], U Typed[Set[Fun[Nat, Real]]], α, β Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) Fact {
+func (th wedgeFormThm) At(n, p, q ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], α, β ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]) Fact {
 	return At(th.entry, n, p, q, U, α, β)
 }
 
@@ -1835,7 +1837,7 @@ func (th wedgeFormThm) Read(instance any) wedgeFormReading {
 	return wedgeFormReading{fact: Read(th.entry, instance)}
 }
 
-func (th wedgeFormReading) At(q Typed[Nat], β Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) Fact {
+func (th wedgeFormReading) At(q ext.Typed[Nat], β ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]) Fact {
 	return th.fact.At(q, β)
 }
 
@@ -1847,7 +1849,7 @@ func (th wedgeGradedCommutativeThm) DepName() string { return th.entry.Name }
 
 func (th wedgeGradedCommutativeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th wedgeGradedCommutativeThm) At(n, p, q Typed[Nat], U Typed[Set[Fun[Nat, Real]]], α, β Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) Fact {
+func (th wedgeGradedCommutativeThm) At(n, p, q ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], α, β ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]) Fact {
 	return At(th.entry, n, p, q, U, α, β)
 }
 
@@ -1859,7 +1861,7 @@ func (th wedgeGradedCommutativeThm) Read(instance any) wedgeGradedCommutativeRea
 	return wedgeGradedCommutativeReading{fact: Read(th.entry, instance)}
 }
 
-func (th wedgeGradedCommutativeReading) At(q Typed[Nat], β Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) Fact {
+func (th wedgeGradedCommutativeReading) At(q ext.Typed[Nat], β ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]) Fact {
 	return th.fact.At(q, β)
 }
 
@@ -1871,7 +1873,7 @@ func (th wedgeRestrictThm) DepName() string { return th.entry.Name }
 
 func (th wedgeRestrictThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th wedgeRestrictThm) At(n, p, q Typed[Nat], U, V Typed[Set[Fun[Nat, Real]]], α, β Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) Fact {
+func (th wedgeRestrictThm) At(n, p, q ext.Typed[Nat], U, V ext.Typed[ext.Set[ext.Fun[Nat, Real]]], α, β ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]) Fact {
 	return At(th.entry, n, p, q, U, V, α, β)
 }
 
@@ -1883,7 +1885,7 @@ func (th wedgeRestrictThm) Read(instance any) wedgeRestrictReading {
 	return wedgeRestrictReading{fact: Read(th.entry, instance)}
 }
 
-func (th wedgeRestrictReading) At(n, p, q Typed[Nat], α, β Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) Fact {
+func (th wedgeRestrictReading) At(n, p, q ext.Typed[Nat], α, β ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]) Fact {
 	return th.fact.At(n, p, q, α, β)
 }
 
@@ -1895,7 +1897,7 @@ func (th wedgeUnitThm) DepName() string { return th.entry.Name }
 
 func (th wedgeUnitThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th wedgeUnitThm) At(n, k Typed[Nat], U Typed[Set[Fun[Nat, Real]]], ω Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) Fact {
+func (th wedgeUnitThm) At(n, k ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], ω ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]) Fact {
 	return At(th.entry, n, k, U, ω)
 }
 
@@ -1915,7 +1917,7 @@ func (th wedgeZeroFormLeftThm) DepName() string { return th.entry.Name }
 
 func (th wedgeZeroFormLeftThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th wedgeZeroFormLeftThm) At[DimN DimPhantom](k Typed[Nat], U Typed[Set[Fun[Nat, Real]]], α, β Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]], x *Vec[Real, DimN], P Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th wedgeZeroFormLeftThm) At[DimN DimPhantom](k ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], α, β ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]], x *dimtypes.Vec[Real, DimN], P ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return At(th.entry, proof.SameDimension(x.Dim()), k, U, α, β, x, P)
 }
 
@@ -1927,7 +1929,7 @@ func (th wedgeZeroFormLeftThm) Read(instance any) wedgeZeroFormLeftReading {
 	return wedgeZeroFormLeftReading{fact: Read(th.entry, instance)}
 }
 
-func (th wedgeZeroFormLeftReading) At[DimN DimPhantom](α Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]], x *Vec[Real, DimN], P Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th wedgeZeroFormLeftReading) At[DimN DimPhantom](α ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]], x *dimtypes.Vec[Real, DimN], P ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return th.fact.At(α, x, P)
 }
 
@@ -1943,7 +1945,7 @@ func (th evenFormOnDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th evenFormOnDefThm) At(n Typed[Nat], U Typed[Set[Fun[Nat, Real]]], α Typed[Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) Fact {
+func (th evenFormOnDefThm) At(n ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], α ext.Typed[ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]) Fact {
 	return At(th.entry, n, U, α)
 }
 
@@ -1959,7 +1961,7 @@ func (th evenFormRingDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th evenFormRingDefThm) At(n Typed[Nat], U Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th evenFormRingDefThm) At(n ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, n, U)
 }
 
@@ -1975,7 +1977,7 @@ func (th formBasisDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th formBasisDefThm) At(n, k Typed[Nat], a Typed[Fun[Nat, Nat]], i, j Typed[Nat]) Fact {
+func (th formBasisDefThm) At(n, k ext.Typed[Nat], a ext.Typed[ext.Fun[Nat, Nat]], i, j ext.Typed[Nat]) Fact {
 	return At(th.entry, n, k, a, i, j)
 }
 
@@ -1991,7 +1993,7 @@ func (th formDegreeTermDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th formDegreeTermDefThm) At(k Typed[Nat], ω Typed[Fun2[Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]], q Typed[Nat]) Fact {
+func (th formDegreeTermDefThm) At(k ext.Typed[Nat], ω ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]], q ext.Typed[Nat]) Fact {
 	return At(th.entry, k, ω, q)
 }
 
@@ -2007,6 +2009,6 @@ func (th formMatrixTraceDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th formMatrixTraceDefThm) At(r Typed[Nat], A Typed[Fun[Nat, Fun3[Nat, Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]], x Typed[Fun[Nat, Real]], P Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th formMatrixTraceDefThm) At(r ext.Typed[Nat], A ext.Typed[ext.Fun[Nat, ext.Fun3[Nat, ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]], x ext.Typed[ext.Fun[Nat, Real]], P ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return At(th.entry, r, A, x, P)
 }

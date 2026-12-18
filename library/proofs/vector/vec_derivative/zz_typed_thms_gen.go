@@ -8,6 +8,8 @@ package vec_derivative
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
+	"github.com/euc-ai/xugo/ext/dimtypes"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -21,7 +23,7 @@ func (th continuousPartialsDerivativeThm) DepName() string { return th.entry.Nam
 
 func (th continuousPartialsDerivativeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th continuousPartialsDerivativeThm) At[DimN, DimM DimPhantom](f *VecFun[Real, DimN, DimM], D Typed[Fun3[Fun[Nat, Real], Nat, Nat, Real]], c *Inhabited[Real, DimN], r Typed[Real]) proof.PremiseGroup {
+func (th continuousPartialsDerivativeThm) At[DimN, DimM DimPhantom](f *dimtypes.VecFun[Real, DimN, DimM], D ext.Typed[ext.Fun3[ext.Fun[Nat, Real], Nat, Nat, Real]], c *proof.Inhabited[Real, DimN], r ext.Typed[Real]) proof.PremiseGroup {
 	return GroupPremises(c, At(th.entry, proof.SameDimension(f.Source(), c.Dim()), proof.SameDimension(f.Target()), f, D, c, r))
 }
 
@@ -33,7 +35,7 @@ func (th continuousPartialsIncrementThm) DepName() string { return th.entry.Name
 
 func (th continuousPartialsIncrementThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th continuousPartialsIncrementThm) At[DimN DimPhantom](f Typed[Fun[Fun[Nat, Real], Real]], D Typed[Fun2[Fun[Nat, Real], Nat, Real]], c *Inhabited[Real, DimN], r, ε Typed[Real]) proof.PremiseGroup {
+func (th continuousPartialsIncrementThm) At[DimN DimPhantom](f ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]], D ext.Typed[ext.Fun2[ext.Fun[Nat, Real], Nat, Real]], c *proof.Inhabited[Real, DimN], r, ε ext.Typed[Real]) proof.PremiseGroup {
 	return GroupPremises(c, At(th.entry, proof.SameDimension(c.Dim()), f, D, c, r, ε))
 }
 
@@ -45,7 +47,7 @@ func (th derivativeAlongLineThm) DepName() string { return th.entry.Name }
 
 func (th derivativeAlongLineThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th derivativeAlongLineThm) At[DimN, DimM DimPhantom](i Typed[Nat], f, L *VecFun[Real, DimN, DimM], x, w *Inhabited[Real, DimN], t_0 Typed[Real]) proof.PremiseGroup {
+func (th derivativeAlongLineThm) At[DimN, DimM DimPhantom](i ext.Typed[Nat], f, L *dimtypes.VecFun[Real, DimN, DimM], x, w *proof.Inhabited[Real, DimN], t_0 ext.Typed[Real]) proof.PremiseGroup {
 	return GroupPremises(x, w, At(th.entry, proof.SameDimension(f.Source(), L.Source(), x.Dim(), w.Dim()), proof.SameDimension(f.Target(), L.Target()), i, f, L, x, w, t_0))
 }
 
@@ -57,7 +59,7 @@ func (th derivativeSegmentAgreeThm) DepName() string { return th.entry.Name }
 
 func (th derivativeSegmentAgreeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th derivativeSegmentAgreeThm) At[DimN, DimM DimPhantom](f, g, L, K *VecFun[Real, DimN, DimM], c *Vec[Real, DimN], w *Inhabited[Real, DimN]) proof.PremiseGroup {
+func (th derivativeSegmentAgreeThm) At[DimN, DimM DimPhantom](f, g, L, K *dimtypes.VecFun[Real, DimN, DimM], c *dimtypes.Vec[Real, DimN], w *proof.Inhabited[Real, DimN]) proof.PremiseGroup {
 	return GroupPremises(w, At(th.entry, proof.SameDimension(f.Source(), g.Source(), L.Source(), K.Source(), c.Dim(), w.Dim()), proof.SameDimension(f.Target(), g.Target(), L.Target(), K.Target()), f, g, L, K, c, w))
 }
 
@@ -69,7 +71,7 @@ func (th directionalDerivativeThm) DepName() string { return th.entry.Name }
 
 func (th directionalDerivativeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th directionalDerivativeThm) At[DimN, DimM DimPhantom](i Typed[Nat], f, L *VecFun[Real, DimN, DimM], c *Vec[Real, DimN], w *Inhabited[Real, DimN]) proof.PremiseGroup {
+func (th directionalDerivativeThm) At[DimN, DimM DimPhantom](i ext.Typed[Nat], f, L *dimtypes.VecFun[Real, DimN, DimM], c *dimtypes.Vec[Real, DimN], w *proof.Inhabited[Real, DimN]) proof.PremiseGroup {
 	return GroupPremises(w, At(th.entry, proof.SameDimension(f.Source(), L.Source(), c.Dim(), w.Dim()), proof.SameDimension(f.Target(), L.Target()), i, f, L, c, w))
 }
 
@@ -81,7 +83,7 @@ func (th dotDerivativeAlongLineThm) DepName() string { return th.entry.Name }
 
 func (th dotDerivativeAlongLineThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th dotDerivativeAlongLineThm) At[DimN, DimM DimPhantom](f, L *VecFun[Real, DimN, DimM], u *Vec[Real, DimM], x, w *Inhabited[Real, DimN], t_0 Typed[Real]) proof.PremiseGroup {
+func (th dotDerivativeAlongLineThm) At[DimN, DimM DimPhantom](f, L *dimtypes.VecFun[Real, DimN, DimM], u *dimtypes.Vec[Real, DimM], x, w *proof.Inhabited[Real, DimN], t_0 ext.Typed[Real]) proof.PremiseGroup {
 	return GroupPremises(x, w, At(th.entry, proof.SameDimension(f.Source(), L.Source(), x.Dim(), w.Dim()), proof.SameDimension(f.Target(), L.Target(), u.Dim()), f, L, u, x, w, t_0))
 }
 
@@ -93,7 +95,7 @@ func (th inverseInjectiveThm) DepName() string { return th.entry.Name }
 
 func (th inverseInjectiveThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th inverseInjectiveThm) At[DimN DimPhantom](L, K *VecFun[Real, DimN, DimN], u, v *Inhabited[Real, DimN]) proof.PremiseGroup {
+func (th inverseInjectiveThm) At[DimN DimPhantom](L, K *dimtypes.VecFun[Real, DimN, DimN], u, v *proof.Inhabited[Real, DimN]) proof.PremiseGroup {
 	return GroupPremises(u, v, At(th.entry, proof.SameDimension(L.Source(), L.Target(), K.Source(), K.Target(), u.Dim(), v.Dim()), L, K, u, v))
 }
 
@@ -105,7 +107,7 @@ func (th meanValueInequalityThm) DepName() string { return th.entry.Name }
 
 func (th meanValueInequalityThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th meanValueInequalityThm) At[DimN, DimM DimPhantom](f *VecFun[Real, DimN, DimM], x, y *Inhabited[Real, DimN], B Typed[Real]) proof.PremiseGroup {
+func (th meanValueInequalityThm) At[DimN, DimM DimPhantom](f *dimtypes.VecFun[Real, DimN, DimM], x, y *proof.Inhabited[Real, DimN], B ext.Typed[Real]) proof.PremiseGroup {
 	return GroupPremises(x, y, At(th.entry, proof.SameDimension(f.Source(), x.Dim(), y.Dim()), proof.SameDimension(f.Target()), f, x, y, B))
 }
 
@@ -117,7 +119,7 @@ func (th mixedPartialsCommuteThm) DepName() string { return th.entry.Name }
 
 func (th mixedPartialsCommuteThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th mixedPartialsCommuteThm) At(f, Di, Dj, Dij, Dji Typed[Fun[Fun[Nat, Real], Real]], i, j Typed[Nat], c Typed[Fun[Nat, Real]], r Typed[Real]) Fact {
+func (th mixedPartialsCommuteThm) At(f, Di, Dj, Dij, Dji ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]], i, j ext.Typed[Nat], c ext.Typed[ext.Fun[Nat, Real]], r ext.Typed[Real]) Fact {
 	return At(th.entry, f, Di, Dj, Dij, Dji, i, j, c, r)
 }
 
@@ -129,7 +131,7 @@ func (th partialAlongLineThm) DepName() string { return th.entry.Name }
 
 func (th partialAlongLineThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th partialAlongLineThm) At(f Typed[Fun[Fun[Nat, Real], Real]], j Typed[Nat], x Typed[Fun[Nat, Real]], s, d Typed[Real]) Fact {
+func (th partialAlongLineThm) At(f ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]], j ext.Typed[Nat], x ext.Typed[ext.Fun[Nat, Real]], s, d ext.Typed[Real]) Fact {
 	return At(th.entry, f, j, x, s, d)
 }
 
@@ -145,7 +147,7 @@ func (th partialDerivativeAtDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th partialDerivativeAtDefThm) At(f Typed[Fun[Fun[Nat, Real], Real]], j Typed[Nat], c Typed[Fun[Nat, Real]], d Typed[Real]) Fact {
+func (th partialDerivativeAtDefThm) At(f ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]], j ext.Typed[Nat], c ext.Typed[ext.Fun[Nat, Real]], d ext.Typed[Real]) Fact {
 	return At(th.entry, f, j, c, d)
 }
 
@@ -157,7 +159,7 @@ func (th partialFromDerivativeThm) DepName() string { return th.entry.Name }
 
 func (th partialFromDerivativeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th partialFromDerivativeThm) At[DimN, DimM DimPhantom](i, j Typed[Nat], f, L *VecFun[Real, DimN, DimM], c *Vec[Real, DimN]) Fact {
+func (th partialFromDerivativeThm) At[DimN, DimM DimPhantom](i, j ext.Typed[Nat], f, L *dimtypes.VecFun[Real, DimN, DimM], c *dimtypes.Vec[Real, DimN]) Fact {
 	return At(th.entry, proof.SameDimension(f.Source(), L.Source(), c.Dim()), proof.SameDimension(f.Target(), L.Target()), i, j, f, L, c)
 }
 
@@ -169,7 +171,7 @@ func (th partialFromDerivativeThm) Read(instance any) partialFromDerivativeReadi
 	return partialFromDerivativeReading{fact: Read(th.entry, instance)}
 }
 
-func (th partialFromDerivativeReading) At(i, j Typed[Nat]) Fact {
+func (th partialFromDerivativeReading) At(i, j ext.Typed[Nat]) Fact {
 	return th.fact.At(i, j)
 }
 
@@ -181,7 +183,7 @@ func (th partialMeanValueNearSlopeThm) DepName() string { return th.entry.Name }
 
 func (th partialMeanValueNearSlopeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th partialMeanValueNearSlopeThm) At(H Typed[Fun[Fun[Nat, Real], Real]], j Typed[Nat], p Typed[Fun[Nat, Real]], D Typed[Fun[Real, Real]], c, r, η, s Typed[Real]) Fact {
+func (th partialMeanValueNearSlopeThm) At(H ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]], j ext.Typed[Nat], p ext.Typed[ext.Fun[Nat, Real]], D ext.Typed[ext.Fun[Real, Real]], c, r, η, s ext.Typed[Real]) Fact {
 	return At(th.entry, H, j, p, D, c, r, η, s)
 }
 
@@ -197,7 +199,7 @@ func (th vecContinuousAtDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th vecContinuousAtDefThm) At[DimN, DimM DimPhantom](f *VecFun[Real, DimN, DimM], c *Vec[Real, DimN]) Fact {
+func (th vecContinuousAtDefThm) At[DimN, DimM DimPhantom](f *dimtypes.VecFun[Real, DimN, DimM], c *dimtypes.Vec[Real, DimN]) Fact {
 	return At(th.entry, proof.SameDimension(f.Source(), c.Dim()), proof.SameDimension(f.Target()), f, c)
 }
 
@@ -209,7 +211,7 @@ func (th vecDerivativeAddThm) DepName() string { return th.entry.Name }
 
 func (th vecDerivativeAddThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th vecDerivativeAddThm) At[DimN, DimM DimPhantom](f, g, L, K *VecFun[Real, DimN, DimM], c *Vec[Real, DimN]) Fact {
+func (th vecDerivativeAddThm) At[DimN, DimM DimPhantom](f, g, L, K *dimtypes.VecFun[Real, DimN, DimM], c *dimtypes.Vec[Real, DimN]) Fact {
 	return At(th.entry, proof.SameDimension(f.Source(), g.Source(), L.Source(), K.Source(), c.Dim()), proof.SameDimension(f.Target(), g.Target(), L.Target(), K.Target()), f, g, L, K, c)
 }
 
@@ -221,7 +223,7 @@ func (th vecDerivativeAddThm) Read(instance any) vecDerivativeAddReading {
 	return vecDerivativeAddReading{fact: Read(th.entry, instance)}
 }
 
-func (th vecDerivativeAddReading) At[DimN, DimM DimPhantom](g, K *VecFun[Real, DimN, DimM]) Fact {
+func (th vecDerivativeAddReading) At[DimN, DimM DimPhantom](g, K *dimtypes.VecFun[Real, DimN, DimM]) Fact {
 	return th.fact.At(g, K)
 }
 
@@ -237,7 +239,7 @@ func (th vecDerivativeAtDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th vecDerivativeAtDefThm) At[DimN, DimM DimPhantom](f *VecFun[Real, DimN, DimM], c *Vec[Real, DimN], L *VecFun[Real, DimN, DimM]) Fact {
+func (th vecDerivativeAtDefThm) At[DimN, DimM DimPhantom](f *dimtypes.VecFun[Real, DimN, DimM], c *dimtypes.Vec[Real, DimN], L *dimtypes.VecFun[Real, DimN, DimM]) Fact {
 	return At(th.entry, proof.SameDimension(f.Source(), c.Dim(), L.Source()), proof.SameDimension(f.Target(), L.Target()), f, c, L)
 }
 
@@ -249,7 +251,7 @@ func (th vecDerivativeChainThm) DepName() string { return th.entry.Name }
 
 func (th vecDerivativeChainThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th vecDerivativeChainThm) At[DimN, DimM, DimK DimPhantom](f *VecFun[Real, DimN, DimM], g *VecFun[Real, DimM, DimK], L *VecFun[Real, DimN, DimM], K *VecFun[Real, DimM, DimK], c *Vec[Real, DimN], r Typed[Real]) Fact {
+func (th vecDerivativeChainThm) At[DimN, DimM, DimK DimPhantom](f *dimtypes.VecFun[Real, DimN, DimM], g *dimtypes.VecFun[Real, DimM, DimK], L *dimtypes.VecFun[Real, DimN, DimM], K *dimtypes.VecFun[Real, DimM, DimK], c *dimtypes.Vec[Real, DimN], r ext.Typed[Real]) Fact {
 	return At(th.entry, proof.SameDimension(f.Source(), L.Source(), c.Dim()), proof.SameDimension(f.Target(), g.Source(), L.Target(), K.Source()), proof.SameDimension(g.Target(), K.Target()), f, g, L, K, c, r)
 }
 
@@ -261,7 +263,7 @@ func (th vecDerivativeChainThm) Read(instance any) vecDerivativeChainReading {
 	return vecDerivativeChainReading{fact: Read(th.entry, instance)}
 }
 
-func (th vecDerivativeChainReading) At[DimM, DimK DimPhantom](g, K *VecFun[Real, DimM, DimK], r Typed[Real]) Fact {
+func (th vecDerivativeChainReading) At[DimM, DimK DimPhantom](g, K *dimtypes.VecFun[Real, DimM, DimK], r ext.Typed[Real]) Fact {
 	return th.fact.At(proof.SameDimension(g.Target(), K.Target()), g, K, r)
 }
 
@@ -273,7 +275,7 @@ func (th vecDerivativeConstThm) DepName() string { return th.entry.Name }
 
 func (th vecDerivativeConstThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th vecDerivativeConstThm) At[DimN DimPhantom](m Typed[Nat], k Typed[Fun[Nat, Real]], c *Inhabited[Real, DimN]) proof.PremiseGroup {
+func (th vecDerivativeConstThm) At[DimN DimPhantom](m ext.Typed[Nat], k ext.Typed[ext.Fun[Nat, Real]], c *proof.Inhabited[Real, DimN]) proof.PremiseGroup {
 	return GroupPremises(c, At(th.entry, proof.SameDimension(c.Dim()), m, k, c))
 }
 
@@ -285,7 +287,7 @@ func (th vecDerivativeContinuousThm) DepName() string { return th.entry.Name }
 
 func (th vecDerivativeContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th vecDerivativeContinuousThm) At[DimN, DimM DimPhantom](f, L *VecFun[Real, DimN, DimM], c *Vec[Real, DimN]) Fact {
+func (th vecDerivativeContinuousThm) At[DimN, DimM DimPhantom](f, L *dimtypes.VecFun[Real, DimN, DimM], c *dimtypes.Vec[Real, DimN]) Fact {
 	return At(th.entry, proof.SameDimension(f.Source(), L.Source(), c.Dim()), proof.SameDimension(f.Target(), L.Target()), f, L, c)
 }
 
@@ -305,7 +307,7 @@ func (th vecDerivativeExactIncrementThm) DepName() string { return th.entry.Name
 
 func (th vecDerivativeExactIncrementThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th vecDerivativeExactIncrementThm) At[DimN, DimM DimPhantom](f, L *VecFun[Real, DimN, DimM], c *Inhabited[Real, DimN]) proof.PremiseGroup {
+func (th vecDerivativeExactIncrementThm) At[DimN, DimM DimPhantom](f, L *dimtypes.VecFun[Real, DimN, DimM], c *proof.Inhabited[Real, DimN]) proof.PremiseGroup {
 	return GroupPremises(c, At(th.entry, proof.SameDimension(f.Source(), L.Source(), c.Dim()), proof.SameDimension(f.Target(), L.Target()), f, L, c))
 }
 
@@ -317,7 +319,7 @@ func (th vecDerivativeIdentityThm) DepName() string { return th.entry.Name }
 
 func (th vecDerivativeIdentityThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th vecDerivativeIdentityThm) At[DimN DimPhantom](c *Inhabited[Real, DimN]) proof.PremiseGroup {
+func (th vecDerivativeIdentityThm) At[DimN DimPhantom](c *proof.Inhabited[Real, DimN]) proof.PremiseGroup {
 	return GroupPremises(c, At(th.entry, proof.SameDimension(c.Dim()), c))
 }
 
@@ -329,7 +331,7 @@ func (th vecDerivativeIncrementBoundThm) DepName() string { return th.entry.Name
 
 func (th vecDerivativeIncrementBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th vecDerivativeIncrementBoundThm) At[DimN, DimM DimPhantom](f, L *VecFun[Real, DimN, DimM], c *Vec[Real, DimN]) Fact {
+func (th vecDerivativeIncrementBoundThm) At[DimN, DimM DimPhantom](f, L *dimtypes.VecFun[Real, DimN, DimM], c *dimtypes.Vec[Real, DimN]) Fact {
 	return At(th.entry, proof.SameDimension(f.Source(), L.Source(), c.Dim()), proof.SameDimension(f.Target(), L.Target()), f, L, c)
 }
 
@@ -349,7 +351,7 @@ func (th vecDerivativeLinearThm) DepName() string { return th.entry.Name }
 
 func (th vecDerivativeLinearThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th vecDerivativeLinearThm) At[DimN, DimM DimPhantom](L *VecFun[Real, DimN, DimM], c *Inhabited[Real, DimN]) proof.PremiseGroup {
+func (th vecDerivativeLinearThm) At[DimN, DimM DimPhantom](L *dimtypes.VecFun[Real, DimN, DimM], c *proof.Inhabited[Real, DimN]) proof.PremiseGroup {
 	return GroupPremises(c, At(th.entry, proof.SameDimension(L.Source(), c.Dim()), proof.SameDimension(L.Target()), L, c))
 }
 
@@ -361,7 +363,7 @@ func (th vecDerivativeLocalThm) DepName() string { return th.entry.Name }
 
 func (th vecDerivativeLocalThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th vecDerivativeLocalThm) At[DimN, DimM DimPhantom](f, g, L *VecFun[Real, DimN, DimM], c *Vec[Real, DimN], r Typed[Real]) Fact {
+func (th vecDerivativeLocalThm) At[DimN, DimM DimPhantom](f, g, L *dimtypes.VecFun[Real, DimN, DimM], c *dimtypes.Vec[Real, DimN], r ext.Typed[Real]) Fact {
 	return At(th.entry, proof.SameDimension(f.Source(), g.Source(), L.Source(), c.Dim()), proof.SameDimension(f.Target(), g.Target(), L.Target()), f, g, L, c, r)
 }
 
@@ -373,7 +375,7 @@ func (th vecDerivativeLocalThm) Read(instance any) vecDerivativeLocalReading {
 	return vecDerivativeLocalReading{fact: Read(th.entry, instance)}
 }
 
-func (th vecDerivativeLocalReading) At[DimN, DimM DimPhantom](f *VecFun[Real, DimN, DimM], r Typed[Real]) Fact {
+func (th vecDerivativeLocalReading) At[DimN, DimM DimPhantom](f *dimtypes.VecFun[Real, DimN, DimM], r ext.Typed[Real]) Fact {
 	return th.fact.At(f, r)
 }
 
@@ -385,7 +387,7 @@ func (th vecDerivativeNegThm) DepName() string { return th.entry.Name }
 
 func (th vecDerivativeNegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th vecDerivativeNegThm) At[DimN, DimM DimPhantom](f, L *VecFun[Real, DimN, DimM], c *Vec[Real, DimN]) Fact {
+func (th vecDerivativeNegThm) At[DimN, DimM DimPhantom](f, L *dimtypes.VecFun[Real, DimN, DimM], c *dimtypes.Vec[Real, DimN]) Fact {
 	return At(th.entry, proof.SameDimension(f.Source(), L.Source(), c.Dim()), proof.SameDimension(f.Target(), L.Target()), f, L, c)
 }
 
@@ -405,7 +407,7 @@ func (th vecDerivativeScaleThm) DepName() string { return th.entry.Name }
 
 func (th vecDerivativeScaleThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th vecDerivativeScaleThm) At[DimN, DimM DimPhantom](f, L *VecFun[Real, DimN, DimM], c *Vec[Real, DimN], a Typed[Real]) Fact {
+func (th vecDerivativeScaleThm) At[DimN, DimM DimPhantom](f, L *dimtypes.VecFun[Real, DimN, DimM], c *dimtypes.Vec[Real, DimN], a ext.Typed[Real]) Fact {
 	return At(th.entry, proof.SameDimension(f.Source(), L.Source(), c.Dim()), proof.SameDimension(f.Target(), L.Target()), f, L, c, a)
 }
 
@@ -417,7 +419,7 @@ func (th vecDerivativeScaleThm) Read(instance any) vecDerivativeScaleReading {
 	return vecDerivativeScaleReading{fact: Read(th.entry, instance)}
 }
 
-func (th vecDerivativeScaleReading) At(a Typed[Real]) Fact {
+func (th vecDerivativeScaleReading) At(a ext.Typed[Real]) Fact {
 	return th.fact.At(a)
 }
 
@@ -429,7 +431,7 @@ func (th vecDerivativeSubThm) DepName() string { return th.entry.Name }
 
 func (th vecDerivativeSubThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th vecDerivativeSubThm) At[DimN, DimM DimPhantom](f, g, L, K *VecFun[Real, DimN, DimM], c *Vec[Real, DimN]) Fact {
+func (th vecDerivativeSubThm) At[DimN, DimM DimPhantom](f, g, L, K *dimtypes.VecFun[Real, DimN, DimM], c *dimtypes.Vec[Real, DimN]) Fact {
 	return At(th.entry, proof.SameDimension(f.Source(), g.Source(), L.Source(), K.Source(), c.Dim()), proof.SameDimension(f.Target(), g.Target(), L.Target(), K.Target()), f, g, L, K, c)
 }
 
@@ -441,7 +443,7 @@ func (th vecDerivativeSubThm) Read(instance any) vecDerivativeSubReading {
 	return vecDerivativeSubReading{fact: Read(th.entry, instance)}
 }
 
-func (th vecDerivativeSubReading) At[DimN, DimM DimPhantom](g, K *VecFun[Real, DimN, DimM]) Fact {
+func (th vecDerivativeSubReading) At[DimN, DimM DimPhantom](g, K *dimtypes.VecFun[Real, DimN, DimM]) Fact {
 	return th.fact.At(g, K)
 }
 
@@ -453,7 +455,7 @@ func (th vecDerivativeTangentThm) DepName() string { return th.entry.Name }
 
 func (th vecDerivativeTangentThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th vecDerivativeTangentThm) At[DimN, DimM DimPhantom](f, g, L *VecFun[Real, DimN, DimM], c *Vec[Real, DimN]) Fact {
+func (th vecDerivativeTangentThm) At[DimN, DimM DimPhantom](f, g, L *dimtypes.VecFun[Real, DimN, DimM], c *dimtypes.Vec[Real, DimN]) Fact {
 	return At(th.entry, proof.SameDimension(f.Source(), g.Source(), L.Source(), c.Dim()), proof.SameDimension(f.Target(), g.Target(), L.Target()), f, g, L, c)
 }
 
@@ -465,7 +467,7 @@ func (th vecDerivativeTangentThm) Read(instance any) vecDerivativeTangentReading
 	return vecDerivativeTangentReading{fact: Read(th.entry, instance)}
 }
 
-func (th vecDerivativeTangentReading) At[DimN, DimM DimPhantom](f *VecFun[Real, DimN, DimM]) Fact {
+func (th vecDerivativeTangentReading) At[DimN, DimM DimPhantom](f *dimtypes.VecFun[Real, DimN, DimM]) Fact {
 	return th.fact.At(f)
 }
 
@@ -477,7 +479,7 @@ func (th vecDerivativeUniqueThm) DepName() string { return th.entry.Name }
 
 func (th vecDerivativeUniqueThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th vecDerivativeUniqueThm) At[DimN, DimM DimPhantom](f, L, K *VecFun[Real, DimN, DimM], c *Vec[Real, DimN], u *Inhabited[Real, DimN]) proof.PremiseGroup {
+func (th vecDerivativeUniqueThm) At[DimN, DimM DimPhantom](f, L, K *dimtypes.VecFun[Real, DimN, DimM], c *dimtypes.Vec[Real, DimN], u *proof.Inhabited[Real, DimN]) proof.PremiseGroup {
 	return GroupPremises(u, At(th.entry, proof.SameDimension(f.Source(), L.Source(), K.Source(), c.Dim(), u.Dim()), proof.SameDimension(f.Target(), L.Target(), K.Target()), f, L, K, c, u))
 }
 
@@ -493,6 +495,6 @@ func (th vecInverseOnDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th vecInverseOnDefThm) At[DimN DimPhantom](L, K *VecFun[Real, DimN, DimN]) Fact {
+func (th vecInverseOnDefThm) At[DimN DimPhantom](L, K *dimtypes.VecFun[Real, DimN, DimN]) Fact {
 	return At(th.entry, proof.SameDimension(L.Source(), L.Target(), K.Source(), K.Target()), L, K)
 }

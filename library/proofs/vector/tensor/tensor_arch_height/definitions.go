@@ -23,7 +23,7 @@ var TensorArchLiftsDef = tensorArchLiftsDefThm{family.Define(registry.DefEntry{
 
 var ArchOnlyDef = archOnlyDefThm{family.Define(registry.DefEntry{
 	Name:  "ArchOnlyDef",
-	Key:   "prop_39b4e979f24bfdbd",
+	Key:   "prop_d59eb6cf356c1f28",
 	Deps:  []registry.EntryLike{},
 	Const: "arch_only",
 	Type:  "field_ops(complex) → (site_tensor(complex, num → real) → real) → bool",
@@ -32,7 +32,7 @@ var ArchOnlyDef = archOnlyDefThm{family.Define(registry.DefEntry{
 			"    arch_only(K, H) ⇔ " +
 			"    geom_price(field_ring(K), H) ∧ " +
 			"    (∀S:set(num → real). ∀T:site_tensor(complex, num → real). " +
-			"        S ⊆ {x:num → real | vec⟨2⟩(real_of_num(0), x)} ∧ " +
+			"        S ⊆ vec_plane ∧ " +
 			"        S ≠ ∅ ∧ " +
 			"        site_tensor_on(field_ring(K), S, T) ∧ " +
 			"        site_nonzero(field_ring(K), T) ∧ " +
@@ -298,14 +298,18 @@ var ArchTraceColumnsDef = archTraceColumnsDefThm{family.Define(registry.DefEntry
 			"                        t(j, u) * " +
 			"                        u(modular_term(S, modular_power(modular_power(Y, J), n), F(j), x))) ∧ " +
 			"                |u(modular_power(modular_power(D, J), n).coeff(x) - " +
-			"                    module_sum(complex_add, " +
-			"                        complex_of_real(&0), " +
-			"                        {j:num | j < k}, " +
-			"                        λj:num. " +
-			"                            y(j) * " +
-			"                            modular_term(S, modular_power(modular_power(Y, J), n), F(j), x)) - " +
-			"                    field_trace(L, K.carrier, Q(modular_power(R, n), x))) - " +
-			"                u(modular_power(modular_power(D, J), n).coeff(x) - P(modular_power(R, n), x))| ≤ " +
+			"                        module_sum(complex_add, " +
+			"                            complex_of_real(&0), " +
+			"                            {j:num | j < k}, " +
+			"                            λj:num. " +
+			"                                y(j) * " +
+			"                                modular_term(S, " +
+			"                                    modular_power(modular_power(Y, J), n), " +
+			"                                    F(j), " +
+			"                                    x)) - " +
+			"                        field_trace(L, K.carrier, Q(modular_power(R, n), x))) - " +
+			"                    u(modular_power(modular_power(D, J), n).coeff(x) - " +
+			"                        P(modular_power(R, n), x))| ≤ " +
 			"                real_of_num(1) / &2 ^ (((c + 4) * J) * n)))",
 	},
 })}

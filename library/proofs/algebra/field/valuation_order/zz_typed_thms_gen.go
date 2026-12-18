@@ -3,11 +3,12 @@
 // Typed theorem wrappers. See engine/xugo-engine.md, "The generated wrappers".
 // Regenerate with go generate ./library/proofs.
 
-// Package valuation_order — integer orders of powers and of finite sums.
+// Package valuation_order — integer orders: the ultrametric bounds, integers, powers and finite sums.
 package valuation_order
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -28,6 +29,37 @@ type (
 	RingOps[X TypePhantom]  = module_record.RingOps[X]
 )
 
+type coprimeIntegerOrderThm struct{ entry *registry.ProofEntry }
+
+func (th coprimeIntegerOrderThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th coprimeIntegerOrderThm) DepName() string { return th.entry.Name }
+
+func (th coprimeIntegerOrderThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th coprimeIntegerOrderThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th coprimeIntegerOrderThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], w ext.Typed[ext.Fun[Type0, Int]], p, c ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(F, w, p, c)
+}
+
+type coprimeIntegerOrderReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th coprimeIntegerOrderReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th coprimeIntegerOrderThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) coprimeIntegerOrderReading[Car0] {
+	return coprimeIntegerOrderReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th coprimeIntegerOrderReading[Car0]) At[Type0 TypePhantom](w ext.Typed[ext.Fun[Type0, Int]], p, c ext.Typed[Nat]) Fact {
+	return th.fact.At(w, p, c)
+}
+
 type distinctOrdersSumNonzeroThm struct{ entry *registry.ProofEntry }
 
 func (th distinctOrdersSumNonzeroThm) Entry() *registry.ProofEntry { return th.entry }
@@ -40,7 +72,7 @@ func (th distinctOrdersSumNonzeroThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th distinctOrdersSumNonzeroThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], v Typed[Fun[Type0, Int]], E Typed[Set[Type1]], f Typed[Fun[Type1, Type0]], j Typed[Type1]) Fact {
+func (th distinctOrdersSumNonzeroThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], v ext.Typed[ext.Fun[Type0, Int]], E ext.Typed[ext.Set[Type1]], f ext.Typed[ext.Fun[Type1, Type0]], j ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, v, E, f, j)
 }
 
@@ -55,8 +87,70 @@ func (th distinctOrdersSumNonzeroThm) Read[S interface {
 	return distinctOrdersSumNonzeroReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th distinctOrdersSumNonzeroReading[Car0]) At[Type0, Type1 TypePhantom](v Typed[Fun[Type0, Int]], E Typed[Set[Type1]], f Typed[Fun[Type1, Type0]], j Typed[Type1]) Fact {
+func (th distinctOrdersSumNonzeroReading[Car0]) At[Type0, Type1 TypePhantom](v ext.Typed[ext.Fun[Type0, Int]], E ext.Typed[ext.Set[Type1]], f ext.Typed[ext.Fun[Type1, Type0]], j ext.Typed[Type1]) Fact {
 	return th.fact.At(v, E, f, j)
+}
+
+type integerOrderAtPrimeThm struct{ entry *registry.ProofEntry }
+
+func (th integerOrderAtPrimeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th integerOrderAtPrimeThm) DepName() string { return th.entry.Name }
+
+func (th integerOrderAtPrimeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th integerOrderAtPrimeThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th integerOrderAtPrimeThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], w ext.Typed[ext.Fun[Type0, Int]], p, m ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(F, w, p, m)
+}
+
+type integerOrderAtPrimeReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th integerOrderAtPrimeReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th integerOrderAtPrimeThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) integerOrderAtPrimeReading[Car0] {
+	return integerOrderAtPrimeReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th integerOrderAtPrimeReading[Car0]) At[Type0 TypePhantom](w ext.Typed[ext.Fun[Type0, Int]], p, m ext.Typed[Nat]) Fact {
+	return th.fact.At(w, p, m)
+}
+
+type integerOrderNonnegativeThm struct{ entry *registry.ProofEntry }
+
+func (th integerOrderNonnegativeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th integerOrderNonnegativeThm) DepName() string { return th.entry.Name }
+
+func (th integerOrderNonnegativeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th integerOrderNonnegativeThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th integerOrderNonnegativeThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], w ext.Typed[ext.Fun[Type0, Int]], m ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(F, w, m)
+}
+
+type integerOrderNonnegativeReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th integerOrderNonnegativeReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th integerOrderNonnegativeThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) integerOrderNonnegativeReading[Car0] {
+	return integerOrderNonnegativeReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th integerOrderNonnegativeReading[Car0]) At[Type0 TypePhantom](w ext.Typed[ext.Fun[Type0, Int]], m ext.Typed[Nat]) Fact {
+	return th.fact.At(w, m)
 }
 
 type inverseOrderThm struct{ entry *registry.ProofEntry }
@@ -71,7 +165,7 @@ func (th inverseOrderThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th inverseOrderThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], v Typed[Fun[Type0, Int]]) Fact {
+func (th inverseOrderThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], v ext.Typed[ext.Fun[Type0, Int]]) Fact {
 	return th.Inst[Type0]().At(L, v)
 }
 
@@ -86,8 +180,132 @@ func (th inverseOrderThm) Read[S interface {
 	return inverseOrderReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th inverseOrderReading[Car0]) At[Type0 TypePhantom](v Typed[Fun[Type0, Int]]) Fact {
+func (th inverseOrderReading[Car0]) At[Type0 TypePhantom](v ext.Typed[ext.Fun[Type0, Int]]) Fact {
 	return th.fact.At(v)
+}
+
+type negationOrderThm struct{ entry *registry.ProofEntry }
+
+func (th negationOrderThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th negationOrderThm) DepName() string { return th.entry.Name }
+
+func (th negationOrderThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th negationOrderThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th negationOrderThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], v ext.Typed[ext.Fun[Type0, Int]], x ext.Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(L, v, x)
+}
+
+type negationOrderReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th negationOrderReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th negationOrderThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) negationOrderReading[Car0] {
+	return negationOrderReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th negationOrderReading[Car0]) At[Type0 TypePhantom](v ext.Typed[ext.Fun[Type0, Int]], x *proof.Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(v, x), x)
+}
+
+type orderProductBoundThm struct{ entry *registry.ProofEntry }
+
+func (th orderProductBoundThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th orderProductBoundThm) DepName() string { return th.entry.Name }
+
+func (th orderProductBoundThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th orderProductBoundThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th orderProductBoundThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], w ext.Typed[ext.Fun[Type0, Int]], s, t ext.Typed[Int], x, y ext.Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(F, w, s, t, x, y)
+}
+
+type orderProductBoundReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th orderProductBoundReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th orderProductBoundThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) orderProductBoundReading[Car0] {
+	return orderProductBoundReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th orderProductBoundReading[Car0]) At[Type0 TypePhantom](w ext.Typed[ext.Fun[Type0, Int]], s, t ext.Typed[Int], x, y *proof.Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(w, s, t, x, y), x, y)
+}
+
+type orderSumBoundThm struct{ entry *registry.ProofEntry }
+
+func (th orderSumBoundThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th orderSumBoundThm) DepName() string { return th.entry.Name }
+
+func (th orderSumBoundThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th orderSumBoundThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th orderSumBoundThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], w ext.Typed[ext.Fun[Type0, Int]], t ext.Typed[Int], x, y ext.Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(F, w, t, x, y)
+}
+
+type orderSumBoundReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th orderSumBoundReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th orderSumBoundThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) orderSumBoundReading[Car0] {
+	return orderSumBoundReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th orderSumBoundReading[Car0]) At[Type0 TypePhantom](w ext.Typed[ext.Fun[Type0, Int]], t ext.Typed[Int], x, y *proof.Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(w, t, x, y), x, y)
+}
+
+type orderSumStrictThm struct{ entry *registry.ProofEntry }
+
+func (th orderSumStrictThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th orderSumStrictThm) DepName() string { return th.entry.Name }
+
+func (th orderSumStrictThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th orderSumStrictThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th orderSumStrictThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], w ext.Typed[ext.Fun[Type0, Int]], x, y ext.Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(F, w, x, y)
+}
+
+type orderSumStrictReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th orderSumStrictReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th orderSumStrictThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) orderSumStrictReading[Car0] {
+	return orderSumStrictReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th orderSumStrictReading[Car0]) At[Type0 TypePhantom](w ext.Typed[ext.Fun[Type0, Int]], x, y *proof.Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(w, x, y), x, y)
 }
 
 type powerOrderThm struct{ entry *registry.ProofEntry }
@@ -102,7 +320,7 @@ func (th powerOrderThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th powerOrderThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], v Typed[Fun[Type0, Int]], z Typed[Type0], n Typed[Nat]) Fact {
+func (th powerOrderThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], v ext.Typed[ext.Fun[Type0, Int]], z ext.Typed[Type0], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(L, v, z, n)
 }
 
@@ -117,8 +335,39 @@ func (th powerOrderThm) Read[S interface {
 	return powerOrderReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th powerOrderReading[Car0]) At[Type0 TypePhantom](v Typed[Fun[Type0, Int]], z *Member[Type0, Car0], n Typed[Nat]) proof.PremiseGroup {
+func (th powerOrderReading[Car0]) At[Type0 TypePhantom](v ext.Typed[ext.Fun[Type0, Int]], z *proof.Member[Type0, Car0], n ext.Typed[Nat]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(v, z, n), z)
+}
+
+type sumOrderBoundThm struct{ entry *registry.ProofEntry }
+
+func (th sumOrderBoundThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th sumOrderBoundThm) DepName() string { return th.entry.Name }
+
+func (th sumOrderBoundThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th sumOrderBoundThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th sumOrderBoundThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], v ext.Typed[ext.Fun[Type0, Int]], q ext.Typed[Nat], t ext.Typed[Int], f ext.Typed[ext.Fun[Type1, Type0]], E ext.Typed[ext.Set[Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, v, q, t, f, E)
+}
+
+type sumOrderBoundReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th sumOrderBoundReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th sumOrderBoundThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) sumOrderBoundReading[Car0] {
+	return sumOrderBoundReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th sumOrderBoundReading[Car0]) At[Type0, Type1 TypePhantom](v ext.Typed[ext.Fun[Type0, Int]], q ext.Typed[Nat], t ext.Typed[Int], f ext.Typed[ext.Fun[Type1, Type0]], E ext.Typed[ext.Set[Type1]]) Fact {
+	return th.fact.At(v, q, t, f, E)
 }
 
 type uniformizerKeepsOrderThm struct{ entry *registry.ProofEntry }
@@ -133,7 +382,7 @@ func (th uniformizerKeepsOrderThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th uniformizerKeepsOrderThm) At[Type0, Type1 TypePhantom](F Typed[FieldOps[Type0]], G Typed[FieldOps[Type1]], σ Typed[Fun[Type0, Type1]], v Typed[Fun[Type0, Int]], w Typed[Fun[Type1, Int]], π, g Typed[Type0]) Fact {
+func (th uniformizerKeepsOrderThm) At[Type0, Type1 TypePhantom](F ext.Typed[FieldOps[Type0]], G ext.Typed[FieldOps[Type1]], σ ext.Typed[ext.Fun[Type0, Type1]], v ext.Typed[ext.Fun[Type0, Int]], w ext.Typed[ext.Fun[Type1, Int]], π, g ext.Typed[Type0]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(F, G, σ, v, w, π, g)
 }
 
@@ -148,7 +397,7 @@ func (th uniformizerKeepsOrderThm) Read[S interface {
 	return uniformizerKeepsOrderReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th uniformizerKeepsOrderReading[Car0]) At[Type0, Type1 TypePhantom](G Typed[FieldOps[Type1]], σ Typed[Fun[Type0, Type1]], v Typed[Fun[Type0, Int]], w Typed[Fun[Type1, Int]], π, g *Member[Type0, Car0]) proof.PremiseGroup {
+func (th uniformizerKeepsOrderReading[Car0]) At[Type0, Type1 TypePhantom](G ext.Typed[FieldOps[Type1]], σ ext.Typed[ext.Fun[Type0, Type1]], v ext.Typed[ext.Fun[Type0, Int]], w ext.Typed[ext.Fun[Type1, Int]], π, g *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(G, σ, v, w, π, g), π, g)
 }
 
@@ -164,7 +413,7 @@ func (th uniqueExtremeOrderNonzeroThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th uniqueExtremeOrderNonzeroThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], v Typed[Fun[Type0, Int]], E Typed[Set[Type1]], f Typed[Fun[Type1, Type0]], i Typed[Type1]) Fact {
+func (th uniqueExtremeOrderNonzeroThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], v ext.Typed[ext.Fun[Type0, Int]], E ext.Typed[ext.Set[Type1]], f ext.Typed[ext.Fun[Type1, Type0]], i ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, v, E, f, i)
 }
 
@@ -179,7 +428,7 @@ func (th uniqueExtremeOrderNonzeroThm) Read[S interface {
 	return uniqueExtremeOrderNonzeroReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th uniqueExtremeOrderNonzeroReading[Car0]) At[Type0, Type1 TypePhantom](v Typed[Fun[Type0, Int]], E Typed[Set[Type1]], f Typed[Fun[Type1, Type0]], i Typed[Type1]) Fact {
+func (th uniqueExtremeOrderNonzeroReading[Car0]) At[Type0, Type1 TypePhantom](v ext.Typed[ext.Fun[Type0, Int]], E ext.Typed[ext.Set[Type1]], f ext.Typed[ext.Fun[Type1, Type0]], i ext.Typed[Type1]) Fact {
 	return th.fact.At(v, E, f, i)
 }
 
@@ -199,6 +448,6 @@ func (th valuationOrderDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th valuationOrderDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], v Typed[Fun[Type0, Int]]) Fact {
+func (th valuationOrderDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], v ext.Typed[ext.Fun[Type0, Int]]) Fact {
 	return th.Inst[Type0]().At(R, v)
 }

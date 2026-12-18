@@ -1,8 +1,8 @@
 # ultrafilter — extension and compact limits of ultrafilters
 
-Intersect the closures of the large sets. Use disjoint neighbourhoods for uniqueness. For a refinement, combine inverse images with the new constraints and check finite satisfiability before extending. Distinguish a directed tail filter from a fixed free ultrafilter on the naturals.
+Extend a family with the finite intersection property to a maximal such family. Its maximality gives the ultrafilter laws. Finitely many tails of the natural numbers share every number beyond the largest of their cutoffs, so the tails have the finite intersection property and extend to an ultrafilter containing every tail.
 
-Follow the [proof route for P02](../../../erh_card_graph.md#p02) for prerequisites and sources.
+In a compact space, intersect the closed sets whose inverse images lie in the ultrafilter. Compactness gives a common point. Applying the ultrafilter alternative to the preimage of each closed complement shows that every open neighbourhood of this point has large preimage. Disjoint neighbourhoods give uniqueness in a Hausdorff space. Continuous maps and refinements transport the neighbourhood condition by inverse image.
 
 ## Definitions
 
@@ -15,5 +15,6 @@ Follow the [proof route for P02](../../../erh_card_graph.md#p02) for prerequisit
 
 | Member | Statement |
 |---|---|
-| `FilterExtension` | [P01](../../../erh_card_graph.md#p01) Every family with the finite intersection property extends to an ultrafilter. In particular there is a free ultrafilter on the natural numbers containing every tail. — card |
-| `CompactLimit` | [P02](../../../erh_card_graph.md#p02) An ultrafilter in a compact Hausdorff space has a unique limit. Closed conditions, continuous operations and refinements along projections preserve the limit. — card |
+| `FilterExtension` | Every family with the finite intersection property extends to an ultrafilter. In particular some ultrafilter on the natural numbers contains every tail. |
+| `UltraFiniteMeet` | An ultrafilter holds the meet of finitely many of its sets. |
+| `CompactLimit` | An ultrafilter in a compact Hausdorff space has a unique limit. Closed conditions, continuous operations and refinements along projections preserve the limit. |

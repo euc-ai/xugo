@@ -8,6 +8,7 @@ package euler_class
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/manifold/smooth_manifold"
 	"github.com/euc-ai/xugo/library/registry"
@@ -36,7 +37,7 @@ func (th eulerCharacteristicNowhereZeroFieldThm) Inst[Type0 TypePhantom]() Fact 
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th eulerCharacteristicNowhereZeroFieldThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], s Typed[Fun[Type0, Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]]]]) Fact {
+func (th eulerCharacteristicNowhereZeroFieldThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], s ext.Typed[ext.Fun[Type0, ext.Prod[Type0, ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]]]]) Fact {
 	return th.Inst[Type0]().At(M, s)
 }
 
@@ -48,7 +49,7 @@ func (th eulerCharacteristicNowhereZeroFieldThm) Read(instance any) eulerCharact
 	return eulerCharacteristicNowhereZeroFieldReading{fact: Read(th.entry, instance)}
 }
 
-func (th eulerCharacteristicNowhereZeroFieldReading) At[Type0 TypePhantom](s Typed[Fun[Type0, Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]]]]) Fact {
+func (th eulerCharacteristicNowhereZeroFieldReading) At[Type0 TypePhantom](s ext.Typed[ext.Fun[Type0, ext.Prod[Type0, ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]]]]) Fact {
 	return th.fact.At(s)
 }
 
@@ -68,7 +69,7 @@ func (th eulerClassDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th eulerClassDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]]) Fact {
+func (th eulerClassDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(M)
 }
 
@@ -84,7 +85,7 @@ func (th eulerClassDiagonalThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th eulerClassDiagonalThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], m Typed[Nat]) Fact {
+func (th eulerClassDiagonalThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], m ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, m)
 }
 
@@ -96,7 +97,7 @@ func (th eulerClassDiagonalThm) Read(instance any) eulerClassDiagonalReading {
 	return eulerClassDiagonalReading{fact: Read(th.entry, instance)}
 }
 
-func (th eulerClassDiagonalReading) At(m Typed[Nat]) Fact {
+func (th eulerClassDiagonalReading) At(m ext.Typed[Nat]) Fact {
 	return th.fact.At(m)
 }
 
@@ -112,7 +113,7 @@ func (th eulerClassInThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th eulerClassInThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]]) Fact {
+func (th eulerClassInThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(M)
 }
 
@@ -136,7 +137,7 @@ func (th eulerClassNaturalityThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th eulerClassNaturalityThm) At[Type0, Type1 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[ManifoldOps[Type1]], f Typed[Fun[Type0, Type1]]) Fact {
+func (th eulerClassNaturalityThm) At[Type0, Type1 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[ManifoldOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, N, f)
 }
 
@@ -160,7 +161,7 @@ func (th eulerClassNowhereZeroSectionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th eulerClassNowhereZeroSectionThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], s Typed[Fun[Type0, Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]]]]) Fact {
+func (th eulerClassNowhereZeroSectionThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], s ext.Typed[ext.Fun[Type0, ext.Prod[Type0, ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]]]]) Fact {
 	return th.Inst[Type0]().At(M, s)
 }
 
@@ -172,7 +173,7 @@ func (th eulerClassNowhereZeroSectionThm) Read(instance any) eulerClassNowhereZe
 	return eulerClassNowhereZeroSectionReading{fact: Read(th.entry, instance)}
 }
 
-func (th eulerClassNowhereZeroSectionReading) At[Type0 TypePhantom](s Typed[Fun[Type0, Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]]]]) Fact {
+func (th eulerClassNowhereZeroSectionReading) At[Type0 TypePhantom](s ext.Typed[ext.Fun[Type0, ext.Prod[Type0, ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]]]]) Fact {
 	return th.fact.At(s)
 }
 
@@ -188,7 +189,7 @@ func (th eulerClassOddThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th eulerClassOddThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]]) Fact {
+func (th eulerClassOddThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(M)
 }
 
@@ -212,7 +213,7 @@ func (th eulerClassOrientationReversalThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th eulerClassOrientationReversalThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]]) Fact {
+func (th eulerClassOrientationReversalThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(M)
 }
 
@@ -236,7 +237,7 @@ func (th eulerClassPuncturedPullbackThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th eulerClassPuncturedPullbackThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]]) Fact {
+func (th eulerClassPuncturedPullbackThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(M)
 }
 
@@ -260,7 +261,7 @@ func (th eulerClassRepresentativeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th eulerClassRepresentativeThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], g Typed[Fun[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun3[Fun[Nat, Real], Nat, Nat, Real]]]) Fact {
+func (th eulerClassRepresentativeThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], g ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun3[ext.Fun[Nat, Real], Nat, Nat, Real]]]) Fact {
 	return th.Inst[Type0]().At(M, g)
 }
 
@@ -272,7 +273,7 @@ func (th eulerClassRepresentativeThm) Read(instance any) eulerClassRepresentativ
 	return eulerClassRepresentativeReading{fact: Read(th.entry, instance)}
 }
 
-func (th eulerClassRepresentativeReading) At[Type0 TypePhantom](g Typed[Fun[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun3[Fun[Nat, Real], Nat, Nat, Real]]]) Fact {
+func (th eulerClassRepresentativeReading) At[Type0 TypePhantom](g ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun3[ext.Fun[Nat, Real], Nat, Nat, Real]]]) Fact {
 	return th.fact.At(g)
 }
 
@@ -288,7 +289,7 @@ func (th eulerClassZeroDimensionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th eulerClassZeroDimensionThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]]) Fact {
+func (th eulerClassZeroDimensionThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(M)
 }
 
@@ -312,7 +313,7 @@ func (th eulerClassZeroSectionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th eulerClassZeroSectionThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], g Typed[Fun[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun3[Fun[Nat, Real], Nat, Nat, Real]]], m Typed[Nat], a, b Typed[Real], ρ Typed[Fun[Real, Real]]) Fact {
+func (th eulerClassZeroSectionThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], g ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun3[ext.Fun[Nat, Real], Nat, Nat, Real]]], m ext.Typed[Nat], a, b ext.Typed[Real], ρ ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return th.Inst[Type0]().At(M, g, m, a, b, ρ)
 }
 
@@ -324,7 +325,7 @@ func (th eulerClassZeroSectionThm) Read(instance any) eulerClassZeroSectionReadi
 	return eulerClassZeroSectionReading{fact: Read(th.entry, instance)}
 }
 
-func (th eulerClassZeroSectionReading) At[Type0 TypePhantom](g Typed[Fun[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun3[Fun[Nat, Real], Nat, Nat, Real]]], m Typed[Nat], a, b Typed[Real], ρ Typed[Fun[Real, Real]]) Fact {
+func (th eulerClassZeroSectionReading) At[Type0 TypePhantom](g ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun3[ext.Fun[Nat, Real], Nat, Nat, Real]]], m ext.Typed[Nat], a, b ext.Typed[Real], ρ ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return th.fact.At(g, m, a, b, ρ)
 }
 
@@ -340,7 +341,7 @@ func (th eulerMetricIndependentThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th eulerMetricIndependentThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], g Typed[Fun[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun3[Fun[Nat, Real], Nat, Nat, Real]]], m Typed[Nat], h Typed[Fun[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun3[Fun[Nat, Real], Nat, Nat, Real]]]) Fact {
+func (th eulerMetricIndependentThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], g ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun3[ext.Fun[Nat, Real], Nat, Nat, Real]]], m ext.Typed[Nat], h ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun3[ext.Fun[Nat, Real], Nat, Nat, Real]]]) Fact {
 	return th.Inst[Type0]().At(M, g, m, h)
 }
 
@@ -352,7 +353,7 @@ func (th eulerMetricIndependentThm) Read(instance any) eulerMetricIndependentRea
 	return eulerMetricIndependentReading{fact: Read(th.entry, instance)}
 }
 
-func (th eulerMetricIndependentReading) At[Type0 TypePhantom](g Typed[Fun[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun3[Fun[Nat, Real], Nat, Nat, Real]]], m Typed[Nat], h Typed[Fun[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun3[Fun[Nat, Real], Nat, Nat, Real]]]) Fact {
+func (th eulerMetricIndependentReading) At[Type0 TypePhantom](g ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun3[ext.Fun[Nat, Real], Nat, Nat, Real]]], m ext.Typed[Nat], h ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun3[ext.Fun[Nat, Real], Nat, Nat, Real]]]) Fact {
 	return th.fact.At(g, m, h)
 }
 
@@ -372,7 +373,7 @@ func (th eulerNumberDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th eulerNumberDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]]) Fact {
+func (th eulerNumberDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(M)
 }
 
@@ -388,7 +389,7 @@ func (th eulerNumberEulerCharacteristicThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th eulerNumberEulerCharacteristicThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]]) Fact {
+func (th eulerNumberEulerCharacteristicThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(M)
 }
 
@@ -412,7 +413,7 @@ func (th eulerNumberMetricIndependentThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th eulerNumberMetricIndependentThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], g Typed[Fun[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun3[Fun[Nat, Real], Nat, Nat, Real]]]) Fact {
+func (th eulerNumberMetricIndependentThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], g ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun3[ext.Fun[Nat, Real], Nat, Nat, Real]]]) Fact {
 	return th.Inst[Type0]().At(M, g)
 }
 
@@ -424,7 +425,7 @@ func (th eulerNumberMetricIndependentThm) Read(instance any) eulerNumberMetricIn
 	return eulerNumberMetricIndependentReading{fact: Read(th.entry, instance)}
 }
 
-func (th eulerNumberMetricIndependentReading) At[Type0 TypePhantom](g Typed[Fun[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun3[Fun[Nat, Real], Nat, Nat, Real]]]) Fact {
+func (th eulerNumberMetricIndependentReading) At[Type0 TypePhantom](g ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun3[ext.Fun[Nat, Real], Nat, Nat, Real]]]) Fact {
 	return th.fact.At(g)
 }
 
@@ -440,7 +441,7 @@ func (th eulerNumberRepresentativeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th eulerNumberRepresentativeThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], ω Typed[Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) Fact {
+func (th eulerNumberRepresentativeThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], ω ext.Typed[ext.Fun3[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]) Fact {
 	return th.Inst[Type0]().At(M, ω)
 }
 
@@ -452,7 +453,7 @@ func (th eulerNumberRepresentativeThm) Read(instance any) eulerNumberRepresentat
 	return eulerNumberRepresentativeReading{fact: Read(th.entry, instance)}
 }
 
-func (th eulerNumberRepresentativeReading) At[Type0 TypePhantom](ω Typed[Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) Fact {
+func (th eulerNumberRepresentativeReading) At[Type0 TypePhantom](ω ext.Typed[ext.Fun3[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]) Fact {
 	return th.fact.At(ω)
 }
 
@@ -468,7 +469,7 @@ func (th gaussBonnetChernThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th gaussBonnetChernThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], g Typed[Fun[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun3[Fun[Nat, Real], Nat, Nat, Real]]], m Typed[Nat]) Fact {
+func (th gaussBonnetChernThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], g ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun3[ext.Fun[Nat, Real], Nat, Nat, Real]]], m ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, g, m)
 }
 
@@ -480,7 +481,7 @@ func (th gaussBonnetChernThm) Read(instance any) gaussBonnetChernReading {
 	return gaussBonnetChernReading{fact: Read(th.entry, instance)}
 }
 
-func (th gaussBonnetChernReading) At[Type0 TypePhantom](g Typed[Fun[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun3[Fun[Nat, Real], Nat, Nat, Real]]], m Typed[Nat]) Fact {
+func (th gaussBonnetChernReading) At[Type0 TypePhantom](g ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun3[ext.Fun[Nat, Real], Nat, Nat, Real]]], m ext.Typed[Nat]) Fact {
 	return th.fact.At(g, m)
 }
 
@@ -496,7 +497,7 @@ func (th gaussBonnetChernZeroThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th gaussBonnetChernZeroThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], g Typed[Fun[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun3[Fun[Nat, Real], Nat, Nat, Real]]]) Fact {
+func (th gaussBonnetChernZeroThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], g ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun3[ext.Fun[Nat, Real], Nat, Nat, Real]]]) Fact {
 	return th.Inst[Type0]().At(M, g)
 }
 
@@ -508,7 +509,7 @@ func (th gaussBonnetChernZeroThm) Read(instance any) gaussBonnetChernZeroReading
 	return gaussBonnetChernZeroReading{fact: Read(th.entry, instance)}
 }
 
-func (th gaussBonnetChernZeroReading) At[Type0 TypePhantom](g Typed[Fun[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun3[Fun[Nat, Real], Nat, Nat, Real]]]) Fact {
+func (th gaussBonnetChernZeroReading) At[Type0 TypePhantom](g ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun3[ext.Fun[Nat, Real], Nat, Nat, Real]]]) Fact {
 	return th.fact.At(g)
 }
 
@@ -524,7 +525,7 @@ func (th topologicalGaussBonnetChernThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th topologicalGaussBonnetChernThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], g Typed[Fun[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun3[Fun[Nat, Real], Nat, Nat, Real]]], m Typed[Nat]) Fact {
+func (th topologicalGaussBonnetChernThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], g ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun3[ext.Fun[Nat, Real], Nat, Nat, Real]]], m ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, g, m)
 }
 
@@ -536,6 +537,6 @@ func (th topologicalGaussBonnetChernThm) Read(instance any) topologicalGaussBonn
 	return topologicalGaussBonnetChernReading{fact: Read(th.entry, instance)}
 }
 
-func (th topologicalGaussBonnetChernReading) At[Type0 TypePhantom](g Typed[Fun[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun3[Fun[Nat, Real], Nat, Nat, Real]]], m Typed[Nat]) Fact {
+func (th topologicalGaussBonnetChernReading) At[Type0 TypePhantom](g ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun3[ext.Fun[Nat, Real], Nat, Nat, Real]]], m ext.Typed[Nat]) Fact {
 	return th.fact.At(g, m)
 }

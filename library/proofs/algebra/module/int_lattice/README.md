@@ -2,7 +2,7 @@
 
 Coordinate projection and positive pivots give triangular bases for subgroups of finite-rank integer lattices. Remainder boxes then count finite quotients without requiring a full normal-form algorithm: a submodule of full rank has a triangular basis pivoted on the diagonal, and its index is the product of the pivots. The columns of a square integer matrix with nonzero determinant span such a submodule, and its index is the absolute value of the determinant.
 
-Three sections follow the members table: the integer scalar rings inside a field of characteristic zero, modules over the integers (natural multiples as sums of copies, homomorphisms of the additive group, additive subgroups as submodules), and the integer combinations of degree zero on a set of points.
+Three sections follow the members table: the integer scalar rings inside a field of characteristic zero, modules over the integers (natural multiples as sums of copies, homomorphisms of the additive group, additive subgroups as submodules), and the integer combinations of degree zero on a set of points. The discrete subgroups of ℝʳ and their integer bases are the `real_discrete_subgroup` chapter.
 
 ## Members
 

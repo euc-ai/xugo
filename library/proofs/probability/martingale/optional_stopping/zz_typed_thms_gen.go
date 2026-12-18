@@ -7,6 +7,7 @@
 package optional_stopping
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/datatypes/option"
 	"github.com/euc-ai/xugo/library/proofs/real/extended_nonneg_real"
@@ -37,7 +38,7 @@ func (th optionalSamplingBoundedThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th optionalSamplingBoundedThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], F Typed[Fun2[Nat, Set[Type0], Bool]], M Typed[Fun2[Nat, Type0, Real]], U, T Typed[Fun[Type0, Option[Nat]]], N Typed[Nat]) Fact {
+func (th optionalSamplingBoundedThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], F ext.Typed[ext.Fun2[Nat, ext.Set[Type0], Bool]], M ext.Typed[ext.Fun2[Nat, Type0, Real]], U, T ext.Typed[ext.Fun[Type0, Option[Nat]]], N ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, F, M, U, T, N)
 }
 
@@ -49,7 +50,7 @@ func (th optionalSamplingBoundedThm) Read(instance any) optionalSamplingBoundedR
 	return optionalSamplingBoundedReading{fact: Read(th.entry, instance)}
 }
 
-func (th optionalSamplingBoundedReading) At[Type0 TypePhantom](U, T Typed[Fun[Type0, Option[Nat]]], N Typed[Nat]) Fact {
+func (th optionalSamplingBoundedReading) At[Type0 TypePhantom](U, T ext.Typed[ext.Fun[Type0, Option[Nat]]], N ext.Typed[Nat]) Fact {
 	return th.fact.At(U, T, N)
 }
 
@@ -65,7 +66,7 @@ func (th optionalStoppingBoundedAEThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th optionalStoppingBoundedAEThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], F Typed[Fun2[Nat, Set[Type0], Bool]], M Typed[Fun2[Nat, Type0, Real]], T Typed[Fun[Type0, Option[Nat]]], N Typed[Nat]) Fact {
+func (th optionalStoppingBoundedAEThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], F ext.Typed[ext.Fun2[Nat, ext.Set[Type0], Bool]], M ext.Typed[ext.Fun2[Nat, Type0, Real]], T ext.Typed[ext.Fun[Type0, Option[Nat]]], N ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, F, M, T, N)
 }
 
@@ -77,7 +78,7 @@ func (th optionalStoppingBoundedAEThm) Read(instance any) optionalStoppingBounde
 	return optionalStoppingBoundedAEReading{fact: Read(th.entry, instance)}
 }
 
-func (th optionalStoppingBoundedAEReading) At[Type0 TypePhantom](T Typed[Fun[Type0, Option[Nat]]], N Typed[Nat]) Fact {
+func (th optionalStoppingBoundedAEReading) At[Type0 TypePhantom](T ext.Typed[ext.Fun[Type0, Option[Nat]]], N ext.Typed[Nat]) Fact {
 	return th.fact.At(T, N)
 }
 
@@ -93,7 +94,7 @@ func (th optionalStoppingDominatedThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th optionalStoppingDominatedThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], F Typed[Fun2[Nat, Set[Type0], Bool]], M Typed[Fun2[Nat, Type0, Real]], T Typed[Fun[Type0, Option[Nat]]], Y Typed[Fun[Type0, Real]]) Fact {
+func (th optionalStoppingDominatedThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], F ext.Typed[ext.Fun2[Nat, ext.Set[Type0], Bool]], M ext.Typed[ext.Fun2[Nat, Type0, Real]], T ext.Typed[ext.Fun[Type0, Option[Nat]]], Y ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, F, M, T, Y)
 }
 
@@ -105,7 +106,7 @@ func (th optionalStoppingDominatedThm) Read(instance any) optionalStoppingDomina
 	return optionalStoppingDominatedReading{fact: Read(th.entry, instance)}
 }
 
-func (th optionalStoppingDominatedReading) At[Type0 TypePhantom](T Typed[Fun[Type0, Option[Nat]]], Y Typed[Fun[Type0, Real]]) Fact {
+func (th optionalStoppingDominatedReading) At[Type0 TypePhantom](T ext.Typed[ext.Fun[Type0, Option[Nat]]], Y ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(T, Y)
 }
 
@@ -121,7 +122,7 @@ func (th optionalStoppingIntegrableTimeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th optionalStoppingIntegrableTimeThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], F Typed[Fun2[Nat, Set[Type0], Bool]], M Typed[Fun2[Nat, Type0, Real]], T Typed[Fun[Type0, Option[Nat]]], C Typed[Real]) Fact {
+func (th optionalStoppingIntegrableTimeThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], F ext.Typed[ext.Fun2[Nat, ext.Set[Type0], Bool]], M ext.Typed[ext.Fun2[Nat, Type0, Real]], T ext.Typed[ext.Fun[Type0, Option[Nat]]], C ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, F, M, T, C)
 }
 
@@ -133,7 +134,7 @@ func (th optionalStoppingIntegrableTimeThm) Read(instance any) optionalStoppingI
 	return optionalStoppingIntegrableTimeReading{fact: Read(th.entry, instance)}
 }
 
-func (th optionalStoppingIntegrableTimeReading) At[Type0 TypePhantom](T Typed[Fun[Type0, Option[Nat]]], C Typed[Real]) Fact {
+func (th optionalStoppingIntegrableTimeReading) At[Type0 TypePhantom](T ext.Typed[ext.Fun[Type0, Option[Nat]]], C ext.Typed[Real]) Fact {
 	return th.fact.At(T, C)
 }
 
@@ -149,7 +150,7 @@ func (th optionalStoppingTruncatedThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th optionalStoppingTruncatedThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], F Typed[Fun2[Nat, Set[Type0], Bool]], M Typed[Fun2[Nat, Type0, Real]], T Typed[Fun[Type0, Option[Nat]]], n Typed[Nat]) Fact {
+func (th optionalStoppingTruncatedThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], F ext.Typed[ext.Fun2[Nat, ext.Set[Type0], Bool]], M ext.Typed[ext.Fun2[Nat, Type0, Real]], T ext.Typed[ext.Fun[Type0, Option[Nat]]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, F, M, T, n)
 }
 
@@ -161,6 +162,6 @@ func (th optionalStoppingTruncatedThm) Read(instance any) optionalStoppingTrunca
 	return optionalStoppingTruncatedReading{fact: Read(th.entry, instance)}
 }
 
-func (th optionalStoppingTruncatedReading) At[Type0 TypePhantom](T Typed[Fun[Type0, Option[Nat]]], n Typed[Nat]) Fact {
+func (th optionalStoppingTruncatedReading) At[Type0 TypePhantom](T ext.Typed[ext.Fun[Type0, Option[Nat]]], n ext.Typed[Nat]) Fact {
 	return th.fact.At(T, n)
 }

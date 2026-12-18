@@ -1,6 +1,7 @@
 package omega
 
 import (
+	"iter"
 	"slices"
 
 	"github.com/euc-ai/xugo/ext"
@@ -87,7 +88,9 @@ func (p ArithPolicy) guardCarriers(own *Domain, reader *LibraryReader) []guardCa
 		out = append(out, guardCarrier{
 			reads: IsLinComparisonGoal,
 			decide: func(hyps []Term, atom Term) (*prop.PropWrapper, bool) {
-				return decideCmp(proveDecAtom, slices.Values(hyps), atom)
+				return decideCmp(func(hyps iter.Seq[Term], goal Term) (*prop.PropWrapper, bool) {
+					return proveDecAtomWithin(p.Stop, hyps, goal)
+				}, slices.Values(hyps), atom)
 			},
 			complement: negComparison,
 		})
@@ -106,7 +109,7 @@ func (p ArithPolicy) guardCarriers(own *Domain, reader *LibraryReader) []guardCa
 		out = append(out, guardCarrier{
 			reads: isIntComparisonGoal,
 			decide: func(hyps []Term, atom Term) (*prop.PropWrapper, bool) {
-				return intDecideCmp(intProveDecAtomNoSignSplit, slices.Values(hyps), atom)
+				return intDecideCmp(intProverNoSignSplit(p.Stop), slices.Values(hyps), atom)
 			},
 			complement: intNegComparison,
 		})
@@ -247,7 +250,7 @@ func (g guardReading) read(hyps []Term, goal Term) (*prop.PropWrapper, bool) {
 // goal read ⊤ there by the collapse rewrite. ok=false where hyps hold no
 // definition, and where goal does not read ⊤.
 func (g guardReading) atDefinitions(hyps []Term, goal Term) (*prop.PropWrapper, bool) {
-	defs := readAtDefinitions(hyps, g.policy)
+	defs := readAtDefinitions(hyps, g.policy, nil)
 	if defs == nil {
 		return nil, false
 	}

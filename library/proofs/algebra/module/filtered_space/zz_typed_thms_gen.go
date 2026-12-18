@@ -7,6 +7,7 @@
 package filtered_space
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -38,7 +39,7 @@ func (th filteredSpaceAdaptedBasisThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th filteredSpaceAdaptedBasisThm) At[Type0, Type1 TypePhantom](K Typed[FieldOps[Type0]], M Typed[ModuleOps[Type0, Type1]], F Typed[Fun2[Nat, Type1, Bool]], r Typed[Nat]) Fact {
+func (th filteredSpaceAdaptedBasisThm) At[Type0, Type1 TypePhantom](K ext.Typed[FieldOps[Type0]], M ext.Typed[ModuleOps[Type0, Type1]], F ext.Typed[ext.Fun2[Nat, Type1, Bool]], r ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(K, M, F, r)
 }
 
@@ -53,6 +54,6 @@ func (th filteredSpaceAdaptedBasisThm) Read[S interface {
 	return filteredSpaceAdaptedBasisReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th filteredSpaceAdaptedBasisReading[Car0]) At[Type0, Type1 TypePhantom](M Typed[ModuleOps[Type0, Type1]], F Typed[Fun2[Nat, Type1, Bool]], r Typed[Nat]) Fact {
+func (th filteredSpaceAdaptedBasisReading[Car0]) At[Type0, Type1 TypePhantom](M ext.Typed[ModuleOps[Type0, Type1]], F ext.Typed[ext.Fun2[Nat, Type1, Bool]], r ext.Typed[Nat]) Fact {
 	return th.fact.At(M, F, r)
 }

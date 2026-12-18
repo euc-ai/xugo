@@ -7,6 +7,7 @@
 package real_taylor
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -20,7 +21,7 @@ func (th cauchyMeanValueThm) DepName() string { return th.entry.Name }
 
 func (th cauchyMeanValueThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cauchyMeanValueThm) At(f, g, f_, g_ Typed[Fun[Real, Real]], a, b Typed[Real]) Fact {
+func (th cauchyMeanValueThm) At(f, g, f_, g_ ext.Typed[ext.Fun[Real, Real]], a, b ext.Typed[Real]) Fact {
 	return At(th.entry, f, g, f_, g_, a, b)
 }
 
@@ -32,7 +33,7 @@ func (th cauchyMeanValueThm) Read(instance any) cauchyMeanValueReading {
 	return cauchyMeanValueReading{fact: Read(th.entry, instance)}
 }
 
-func (th cauchyMeanValueReading) At(f, g, f_, g_ Typed[Fun[Real, Real]]) Fact {
+func (th cauchyMeanValueReading) At(f, g, f_, g_ ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return th.fact.At(f, g, f_, g_)
 }
 
@@ -44,7 +45,7 @@ func (th lHopitalThm) DepName() string { return th.entry.Name }
 
 func (th lHopitalThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lHopitalThm) At(f, g, f_, g_ Typed[Fun[Real, Real]], c, d, L Typed[Real]) Fact {
+func (th lHopitalThm) At(f, g, f_, g_ ext.Typed[ext.Fun[Real, Real]], c, d, L ext.Typed[Real]) Fact {
 	return At(th.entry, f, g, f_, g_, c, d, L)
 }
 
@@ -56,7 +57,7 @@ func (th lHopitalThm) Read(instance any) lHopitalReading {
 	return lHopitalReading{fact: Read(th.entry, instance)}
 }
 
-func (th lHopitalReading) At(g, f_, g_ Typed[Fun[Real, Real]], d, L Typed[Real]) Fact {
+func (th lHopitalReading) At(g, f_, g_ ext.Typed[ext.Fun[Real, Real]], d, L ext.Typed[Real]) Fact {
 	return th.fact.At(g, f_, g_, d, L)
 }
 
@@ -68,7 +69,7 @@ func (th powerFactorialDerivativeThm) DepName() string { return th.entry.Name }
 
 func (th powerFactorialDerivativeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th powerFactorialDerivativeThm) At(m Typed[Nat], x, y Typed[Real]) Fact {
+func (th powerFactorialDerivativeThm) At(m ext.Typed[Nat], x, y ext.Typed[Real]) Fact {
 	return At(th.entry, m, x, y)
 }
 
@@ -80,7 +81,7 @@ func (th realSegmentTowerBoundThm) DepName() string { return th.entry.Name }
 
 func (th realSegmentTowerBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th realSegmentTowerBoundThm) At(q Typed[Nat], B, L Typed[Real], A Typed[Fun2[Nat, Fun[Nat, Nat], Bool]], H, S Typed[Fun3[Nat, Fun[Nat, Nat], Real, Real]], w Typed[Fun[Nat, Nat]]) Fact {
+func (th realSegmentTowerBoundThm) At(q ext.Typed[Nat], B, L ext.Typed[Real], A ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Bool]], H, S ext.Typed[ext.Fun3[Nat, ext.Fun[Nat, Nat], Real, Real]], w ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return At(th.entry, q, B, L, A, H, S, w)
 }
 
@@ -92,7 +93,7 @@ func (th taylorLagrangeThm) DepName() string { return th.entry.Name }
 
 func (th taylorLagrangeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th taylorLagrangeThm) At(D Typed[Fun2[Nat, Real, Real]], n Typed[Nat], a, b, c, x Typed[Real]) Fact {
+func (th taylorLagrangeThm) At(D ext.Typed[ext.Fun2[Nat, Real, Real]], n ext.Typed[Nat], a, b, c, x ext.Typed[Real]) Fact {
 	return At(th.entry, D, n, a, b, c, x)
 }
 
@@ -104,7 +105,7 @@ func (th taylorLagrangeThm) Read(instance any) taylorLagrangeReading {
 	return taylorLagrangeReading{fact: Read(th.entry, instance)}
 }
 
-func (th taylorLagrangeReading) At(D Typed[Fun2[Nat, Real, Real]], n Typed[Nat], c, x Typed[Real]) Fact {
+func (th taylorLagrangeReading) At(D ext.Typed[ext.Fun2[Nat, Real, Real]], n ext.Typed[Nat], c, x ext.Typed[Real]) Fact {
 	return th.fact.At(D, n, c, x)
 }
 
@@ -116,7 +117,7 @@ func (th taylorLagrangeAboveThm) DepName() string { return th.entry.Name }
 
 func (th taylorLagrangeAboveThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th taylorLagrangeAboveThm) At(D Typed[Fun2[Nat, Real, Real]], n Typed[Nat], c, x Typed[Real]) Fact {
+func (th taylorLagrangeAboveThm) At(D ext.Typed[ext.Fun2[Nat, Real, Real]], n ext.Typed[Nat], c, x ext.Typed[Real]) Fact {
 	return At(th.entry, D, n, c, x)
 }
 
@@ -128,7 +129,7 @@ func (th taylorLagrangeAboveThm) Read(instance any) taylorLagrangeAboveReading {
 	return taylorLagrangeAboveReading{fact: Read(th.entry, instance)}
 }
 
-func (th taylorLagrangeAboveReading) At(D Typed[Fun2[Nat, Real, Real]], n Typed[Nat]) Fact {
+func (th taylorLagrangeAboveReading) At(D ext.Typed[ext.Fun2[Nat, Real, Real]], n ext.Typed[Nat]) Fact {
 	return th.fact.At(D, n)
 }
 
@@ -140,7 +141,7 @@ func (th taylorLagrangeBelowThm) DepName() string { return th.entry.Name }
 
 func (th taylorLagrangeBelowThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th taylorLagrangeBelowThm) At(D Typed[Fun2[Nat, Real, Real]], n Typed[Nat], c, x Typed[Real]) Fact {
+func (th taylorLagrangeBelowThm) At(D ext.Typed[ext.Fun2[Nat, Real, Real]], n ext.Typed[Nat], c, x ext.Typed[Real]) Fact {
 	return At(th.entry, D, n, c, x)
 }
 
@@ -152,7 +153,7 @@ func (th taylorLagrangeBelowThm) Read(instance any) taylorLagrangeBelowReading {
 	return taylorLagrangeBelowReading{fact: Read(th.entry, instance)}
 }
 
-func (th taylorLagrangeBelowReading) At(D Typed[Fun2[Nat, Real, Real]], n Typed[Nat]) Fact {
+func (th taylorLagrangeBelowReading) At(D ext.Typed[ext.Fun2[Nat, Real, Real]], n ext.Typed[Nat]) Fact {
 	return th.fact.At(D, n)
 }
 
@@ -164,7 +165,7 @@ func (th taylorSumDerivativeThm) DepName() string { return th.entry.Name }
 
 func (th taylorSumDerivativeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th taylorSumDerivativeThm) At(D Typed[Fun2[Nat, Real, Real]], n Typed[Nat], x, y Typed[Real]) Fact {
+func (th taylorSumDerivativeThm) At(D ext.Typed[ext.Fun2[Nat, Real, Real]], n ext.Typed[Nat], x, y ext.Typed[Real]) Fact {
 	return At(th.entry, D, n, x, y)
 }
 
@@ -176,6 +177,6 @@ func (th taylorSumRecursionThm) DepName() string { return th.entry.Name }
 
 func (th taylorSumRecursionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th taylorSumRecursionThm) At(D Typed[Fun2[Nat, Real, Real]], n Typed[Nat], x Typed[Real]) Fact {
+func (th taylorSumRecursionThm) At(D ext.Typed[ext.Fun2[Nat, Real, Real]], n ext.Typed[Nat], x ext.Typed[Real]) Fact {
 	return At(th.entry, D, n, x)
 }

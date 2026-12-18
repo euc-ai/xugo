@@ -8,6 +8,7 @@ package pfaffian
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
@@ -38,7 +39,7 @@ func (th pfaffianCongruenceThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pfaffianCongruenceThm) At[Type0 TypePhantom](c Typed[RingOps[Type0]], m Typed[Nat], P, Q Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th pfaffianCongruenceThm) At[Type0 TypePhantom](c ext.Typed[RingOps[Type0]], m ext.Typed[Nat], P, Q ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(c, m, P, Q)
 }
 
@@ -53,7 +54,7 @@ func (th pfaffianCongruenceThm) Read[S interface {
 	return pfaffianCongruenceReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th pfaffianCongruenceReading[Car0]) At[Type0 TypePhantom](m Typed[Nat], P, Q Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th pfaffianCongruenceReading[Car0]) At[Type0 TypePhantom](m ext.Typed[Nat], P, Q ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.fact.At(m, P, Q)
 }
 
@@ -73,7 +74,7 @@ func (th pfaffianDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pfaffianDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th pfaffianDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], n ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, n, P)
 }
 
@@ -89,7 +90,7 @@ func (th pfaffianDeterminantThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pfaffianDeterminantThm) At[Type0 TypePhantom](c Typed[RingOps[Type0]], m Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th pfaffianDeterminantThm) At[Type0 TypePhantom](c ext.Typed[RingOps[Type0]], m ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(c, m, P)
 }
 
@@ -104,7 +105,7 @@ func (th pfaffianDeterminantThm) Read[S interface {
 	return pfaffianDeterminantReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th pfaffianDeterminantReading[Car0]) At[Type0 TypePhantom](m Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th pfaffianDeterminantReading[Car0]) At[Type0 TypePhantom](m ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.fact.At(m, P)
 }
 
@@ -120,7 +121,7 @@ func (th pfaffianEmptyThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pfaffianEmptyThm) At[Type0 TypePhantom](c Typed[RingOps[Type0]], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th pfaffianEmptyThm) At[Type0 TypePhantom](c ext.Typed[RingOps[Type0]], P ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(c, P)
 }
 
@@ -135,7 +136,7 @@ func (th pfaffianEmptyThm) Read[S interface {
 	return pfaffianEmptyReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th pfaffianEmptyReading[Car0]) At[Type0 TypePhantom](P Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th pfaffianEmptyReading[Car0]) At[Type0 TypePhantom](P ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.fact.At(P)
 }
 
@@ -151,7 +152,7 @@ func (th pfaffianInCarrierThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pfaffianInCarrierThm) At[Type0 TypePhantom](c Typed[RingOps[Type0]], n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th pfaffianInCarrierThm) At[Type0 TypePhantom](c ext.Typed[RingOps[Type0]], n ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(c, n, P)
 }
 
@@ -166,7 +167,7 @@ func (th pfaffianInCarrierThm) Read[S interface {
 	return pfaffianInCarrierReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th pfaffianInCarrierReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th pfaffianInCarrierReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.fact.At(n, P)
 }
 
@@ -182,7 +183,7 @@ func (th pfaffianUnimodularKernelThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pfaffianUnimodularKernelThm) At[Type0 TypePhantom](c Typed[RingOps[Type0]], m Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]], v, w Typed[Fun[Nat, Type0]]) Fact {
+func (th pfaffianUnimodularKernelThm) At[Type0 TypePhantom](c ext.Typed[RingOps[Type0]], m ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Type0]], v, w ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(c, m, P, v, w)
 }
 
@@ -197,6 +198,6 @@ func (th pfaffianUnimodularKernelThm) Read[S interface {
 	return pfaffianUnimodularKernelReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th pfaffianUnimodularKernelReading[Car0]) At[Type0 TypePhantom](m Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]], v, w Typed[Fun[Nat, Type0]]) Fact {
+func (th pfaffianUnimodularKernelReading[Car0]) At[Type0 TypePhantom](m ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Type0]], v, w ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(m, P, v, w)
 }

@@ -8,6 +8,7 @@ package pl_profiles
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -21,7 +22,7 @@ func (th latticeProfileThm) DepName() string { return th.entry.Name }
 
 func (th latticeProfileThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th latticeProfileThm) At(f, g Typed[Fun[Fun[Nat, Real], Real]], a Typed[Fun[Nat, Real]], r Typed[Real]) Fact {
+func (th latticeProfileThm) At(f, g ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]], a ext.Typed[ext.Fun[Nat, Real]], r ext.Typed[Real]) Fact {
 	return At(th.entry, f, g, a, r)
 }
 
@@ -33,7 +34,7 @@ func (th latticeProfileThm) Read(instance any) latticeProfileReading {
 	return latticeProfileReading{fact: Read(th.entry, instance)}
 }
 
-func (th latticeProfileReading) At(g Typed[Fun[Fun[Nat, Real], Real]], a Typed[Fun[Nat, Real]], r Typed[Real]) Fact {
+func (th latticeProfileReading) At(g ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]], a ext.Typed[ext.Fun[Nat, Real]], r ext.Typed[Real]) Fact {
 	return th.fact.At(g, a, r)
 }
 
@@ -45,7 +46,7 @@ func (th matchingTapsThm) DepName() string { return th.entry.Name }
 
 func (th matchingTapsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th matchingTapsThm) At(S, T Typed[Set[Fun[Nat, Real]]], f, g Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+func (th matchingTapsThm) At(S, T ext.Typed[ext.Set[ext.Fun[Nat, Real]]], f, g ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
 	return At(th.entry, S, T, f, g)
 }
 
@@ -57,7 +58,7 @@ func (th matchingTapsThm) Read(instance any) matchingTapsReading {
 	return matchingTapsReading{fact: Read(th.entry, instance)}
 }
 
-func (th matchingTapsReading) At(T Typed[Set[Fun[Nat, Real]]], f, g Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+func (th matchingTapsReading) At(T ext.Typed[ext.Set[ext.Fun[Nat, Real]]], f, g ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
 	return th.fact.At(T, f, g)
 }
 
@@ -73,7 +74,7 @@ func (th plProfileDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th plProfileDefThm) At(f Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+func (th plProfileDefThm) At(f ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
 	return At(th.entry, f)
 }
 
@@ -85,7 +86,7 @@ func (th profileConvolutionThm) DepName() string { return th.entry.Name }
 
 func (th profileConvolutionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th profileConvolutionThm) At(f, g Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+func (th profileConvolutionThm) At(f, g ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
 	return At(th.entry, f, g)
 }
 
@@ -97,8 +98,84 @@ func (th profileConvolutionThm) Read(instance any) profileConvolutionReading {
 	return profileConvolutionReading{fact: Read(th.entry, instance)}
 }
 
-func (th profileConvolutionReading) At(g Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+func (th profileConvolutionReading) At(g ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
 	return th.fact.At(g)
+}
+
+type profileFromTablesThm struct{ entry *registry.ProofEntry }
+
+func (th profileFromTablesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th profileFromTablesThm) DepName() string { return th.entry.Name }
+
+func (th profileFromTablesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th profileFromTablesThm) At(f ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]], C ext.Typed[ext.Set[ext.Set[ext.Fun[Nat, Real]]]]) Fact {
+	return At(th.entry, f, C)
+}
+
+type profileFromTablesReading struct{ fact Fact }
+
+func (th profileFromTablesReading) AsFact() Fact { return th.fact }
+
+func (th profileFromTablesThm) Read(instance any) profileFromTablesReading {
+	return profileFromTablesReading{fact: Read(th.entry, instance)}
+}
+
+func (th profileFromTablesReading) At(f ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
+	return th.fact.At(f)
+}
+
+type profileLipschitzThm struct{ entry *registry.ProofEntry }
+
+func (th profileLipschitzThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th profileLipschitzThm) DepName() string { return th.entry.Name }
+
+func (th profileLipschitzThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th profileLipschitzThm) At(f ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
+	return At(th.entry, f)
+}
+
+type profileLipschitzReading struct{ fact Fact }
+
+func (th profileLipschitzReading) AsFact() Fact { return th.fact }
+
+func (th profileLipschitzThm) Read(instance any) profileLipschitzReading {
+	return profileLipschitzReading{fact: Read(th.entry, instance)}
+}
+
+type profileTablesThm struct{ entry *registry.ProofEntry }
+
+func (th profileTablesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th profileTablesThm) DepName() string { return th.entry.Name }
+
+func (th profileTablesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th profileTablesThm) At(f ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
+	return At(th.entry, f)
+}
+
+type profileTablesReading struct{ fact Fact }
+
+func (th profileTablesReading) AsFact() Fact { return th.fact }
+
+func (th profileTablesThm) Read(instance any) profileTablesReading {
+	return profileTablesReading{fact: Read(th.entry, instance)}
+}
+
+type tapLipschitzThm struct{ entry *registry.ProofEntry }
+
+func (th tapLipschitzThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th tapLipschitzThm) DepName() string { return th.entry.Name }
+
+func (th tapLipschitzThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th tapLipschitzThm) At(u, x, y ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, u, x, y)
 }
 
 type tapMaximumDefThm struct{ entry *registry.ProofEntry }
@@ -113,6 +190,18 @@ func (th tapMaximumDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th tapMaximumDefThm) At(S Typed[Set[Fun[Nat, Real]]], x Typed[Fun[Nat, Real]]) Fact {
+func (th tapMaximumDefThm) At(S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], x ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, S, x)
+}
+
+type tapMaximumImageThm struct{ entry *registry.ProofEntry }
+
+func (th tapMaximumImageThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th tapMaximumImageThm) DepName() string { return th.entry.Name }
+
+func (th tapMaximumImageThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th tapMaximumImageThm) At(S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], x ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, S, x)
 }

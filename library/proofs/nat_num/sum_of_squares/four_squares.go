@@ -281,8 +281,7 @@ var PrimeDividesTwoSquaresPlusOne = primeDividesTwoSquaresPlusOneThm{family.Add(
 							inResidues,
 							cardinality.CardSubset.At(union, residues),
 							num_segment.FiniteBelowStrict.At(p),
-							cardinality.CardOfSized.At(residues, p),
-							num_segment.HasSizeBelowStrict.At(p)))
+							num_segment.CardBelowStrict.At(p)))
 					meet := a.Have(
 						"(k + 1) + (k + 1) = p + 1 exceeds p, so A and B meet",
 						"¬(A ∩ B = ∅)",

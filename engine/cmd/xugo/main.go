@@ -2036,8 +2036,8 @@ this machine alone until it is interrupted.
   /member/<family>/<Name>  the member's page as a file of its own: the same page,
                              with its title, a description and its sidebar written
                              in it for a reader that runs no script; a site written
-                             holds those of the members --landmarks names, and the
-                             site's links to those members lead there
+                             holds those of the members the landmarks list names,
+                             and the site's links to those members lead there
   /data/…                  what the two pages paint: the family graph's layout, a
                              file for each family saying what is said of its members,
                              once, and a layout for each member's page. The search
@@ -2051,9 +2051,13 @@ this machine alone until it is interrupted.
   --write DIR              serve nothing: write the same site into DIR, an empty
                              directory or a new one, every member's page with it,
                              and print {"status":"written","dir":…,"files":…,"bytes":…}
-  --landmarks DIR          the site's directory (site): the members its
-                             landmarks.json lists have pages of their own, each
-                             titled with what its row says it is
+  --landmarks DIR          the site's directory: the members its landmarks.json
+                             lists have pages of their own, each titled with what
+                             its row says it is, and a member with a narrative
+                             under its narrative/ has the narrative for its page.
+                             Without it, the module's own site/, where there is
+                             one; a list or a narrative the corpus refuses ends
+                             the command
 
 A page is read at its file's path without .html (proof for proof.html), and
 every link the site writes names that address; its file's path answers too.

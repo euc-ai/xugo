@@ -8,6 +8,7 @@ package boolean_degree
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -29,7 +30,7 @@ func (th booleanCoefficientDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th booleanCoefficientDefThm) At[Type0 TypePhantom](f Typed[Set[Set[Type0]]], S Typed[Set[Type0]]) Fact {
+func (th booleanCoefficientDefThm) At[Type0 TypePhantom](f ext.Typed[ext.Set[ext.Set[Type0]]], S ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(f, S)
 }
 
@@ -49,7 +50,7 @@ func (th booleanDegreeDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th booleanDegreeDefThm) At[Type0 TypePhantom](U Typed[Set[Type0]], f Typed[Set[Set[Type0]]]) Fact {
+func (th booleanDegreeDefThm) At[Type0 TypePhantom](U ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(U, f)
 }
 
@@ -65,7 +66,7 @@ func (th coefficientAsSumThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th coefficientAsSumThm) At[Type0 TypePhantom](S Typed[Set[Type0]], f Typed[Set[Set[Type0]]]) Fact {
+func (th coefficientAsSumThm) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(S, f)
 }
 
@@ -77,7 +78,7 @@ func (th coefficientAsSumThm) Read(instance any) coefficientAsSumReading {
 	return coefficientAsSumReading{fact: Read(th.entry, instance)}
 }
 
-func (th coefficientAsSumReading) At[Type0 TypePhantom](f Typed[Set[Set[Type0]]]) Fact {
+func (th coefficientAsSumReading) At[Type0 TypePhantom](f ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.fact.At(f)
 }
 
@@ -93,7 +94,7 @@ func (th coefficientMajorityThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th coefficientMajorityThm) At[Type0 TypePhantom](S Typed[Set[Type0]], f Typed[Set[Set[Type0]]]) Fact {
+func (th coefficientMajorityThm) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(S, f)
 }
 
@@ -105,7 +106,7 @@ func (th coefficientMajorityThm) Read(instance any) coefficientMajorityReading {
 	return coefficientMajorityReading{fact: Read(th.entry, instance)}
 }
 
-func (th coefficientMajorityReading) At[Type0 TypePhantom](f Typed[Set[Set[Type0]]]) Fact {
+func (th coefficientMajorityReading) At[Type0 TypePhantom](f ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.fact.At(f)
 }
 
@@ -121,7 +122,7 @@ func (th complementParityClassThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th complementParityClassThm) At[Type0 TypePhantom](S Typed[Set[Type0]], f Typed[Set[Set[Type0]]], b Typed[Bool]) Fact {
+func (th complementParityClassThm) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Set[ext.Set[Type0]]], b ext.Typed[Bool]) Fact {
 	return th.Inst[Type0]().At(S, f, b)
 }
 
@@ -133,7 +134,7 @@ func (th complementParityClassThm) Read(instance any) complementParityClassReadi
 	return complementParityClassReading{fact: Read(th.entry, instance)}
 }
 
-func (th complementParityClassReading) At[Type0 TypePhantom](f Typed[Set[Set[Type0]]], b Typed[Bool]) Fact {
+func (th complementParityClassReading) At[Type0 TypePhantom](f ext.Typed[ext.Set[ext.Set[Type0]]], b ext.Typed[Bool]) Fact {
 	return th.fact.At(f, b)
 }
 
@@ -145,7 +146,7 @@ func (th countDichotomyThm) DepName() string { return th.entry.Name }
 
 func (th countDichotomyThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th countDichotomyThm) At(m, n, e, t Typed[Nat]) Fact {
+func (th countDichotomyThm) At(m, n, e, t ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n, e, t)
 }
 
@@ -161,7 +162,7 @@ func (th degreeFaceThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th degreeFaceThm) At[Type0 TypePhantom](U Typed[Set[Type0]], f Typed[Set[Set[Type0]]]) Fact {
+func (th degreeFaceThm) At[Type0 TypePhantom](U ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(U, f)
 }
 
@@ -173,7 +174,7 @@ func (th degreeFaceThm) Read(instance any) degreeFaceReading {
 	return degreeFaceReading{fact: Read(th.entry, instance)}
 }
 
-func (th degreeFaceReading) At[Type0 TypePhantom](f Typed[Set[Set[Type0]]]) Fact {
+func (th degreeFaceReading) At[Type0 TypePhantom](f ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.fact.At(f)
 }
 
@@ -189,7 +190,7 @@ func (th degreeMaximumThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th degreeMaximumThm) At[Type0 TypePhantom](U Typed[Set[Type0]], f Typed[Set[Set[Type0]]]) Fact {
+func (th degreeMaximumThm) At[Type0 TypePhantom](U ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(U, f)
 }
 
@@ -201,7 +202,7 @@ func (th degreeMaximumThm) Read(instance any) degreeMaximumReading {
 	return degreeMaximumReading{fact: Read(th.entry, instance)}
 }
 
-func (th degreeMaximumReading) At[Type0 TypePhantom](f Typed[Set[Set[Type0]]]) Fact {
+func (th degreeMaximumReading) At[Type0 TypePhantom](f ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.fact.At(f)
 }
 
@@ -217,7 +218,7 @@ func (th evenComplementCountsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th evenComplementCountsThm) At[Type0 TypePhantom](S Typed[Set[Type0]]) Fact {
+func (th evenComplementCountsThm) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(S)
 }
 
@@ -241,7 +242,7 @@ func (th inParityClassThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th inParityClassThm) At[Type0 TypePhantom](S Typed[Set[Type0]], f Typed[Set[Set[Type0]]], b Typed[Bool], X Typed[Set[Type0]]) Fact {
+func (th inParityClassThm) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Set[ext.Set[Type0]]], b ext.Typed[Bool], X ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(S, f, b, X)
 }
 
@@ -257,7 +258,7 @@ func (th majorityFaceThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th majorityFaceThm) At[Type0 TypePhantom](U Typed[Set[Type0]], f Typed[Set[Set[Type0]]]) Fact {
+func (th majorityFaceThm) At[Type0 TypePhantom](U ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(U, f)
 }
 
@@ -269,7 +270,7 @@ func (th majorityFaceThm) Read(instance any) majorityFaceReading {
 	return majorityFaceReading{fact: Read(th.entry, instance)}
 }
 
-func (th majorityFaceReading) At[Type0 TypePhantom](f Typed[Set[Set[Type0]]]) Fact {
+func (th majorityFaceReading) At[Type0 TypePhantom](f ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.fact.At(f)
 }
 
@@ -289,7 +290,7 @@ func (th parityClassDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th parityClassDefThm) At[Type0 TypePhantom](S Typed[Set[Type0]], f Typed[Set[Set[Type0]]], b Typed[Bool]) Fact {
+func (th parityClassDefThm) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Set[ext.Set[Type0]]], b ext.Typed[Bool]) Fact {
 	return th.Inst[Type0]().At(S, f, b)
 }
 
@@ -305,7 +306,7 @@ func (th parityClassEdgeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th parityClassEdgeThm) At[Type0 TypePhantom](S Typed[Set[Type0]], f Typed[Set[Set[Type0]]], b Typed[Bool], X Typed[Set[Type0]], i Typed[Type0]) Fact {
+func (th parityClassEdgeThm) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Set[ext.Set[Type0]]], b ext.Typed[Bool], X ext.Typed[ext.Set[Type0]], i ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(S, f, b, X, i)
 }
 
@@ -317,7 +318,7 @@ func (th parityClassEdgeThm) Read(instance any) parityClassEdgeReading {
 	return parityClassEdgeReading{fact: Read(th.entry, instance)}
 }
 
-func (th parityClassEdgeReading) At[Type0 TypePhantom](S Typed[Set[Type0]], f Typed[Set[Set[Type0]]], b Typed[Bool], i Typed[Type0]) Fact {
+func (th parityClassEdgeReading) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Set[ext.Set[Type0]]], b ext.Typed[Bool], i ext.Typed[Type0]) Fact {
 	return th.fact.At(S, f, b, i)
 }
 
@@ -333,7 +334,7 @@ func (th parityComplementThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th parityComplementThm) At[Type0 TypePhantom](S, X Typed[Set[Type0]]) Fact {
+func (th parityComplementThm) At[Type0 TypePhantom](S, X ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(S, X)
 }
 
@@ -345,7 +346,7 @@ func (th parityComplementThm) Read(instance any) parityComplementReading {
 	return parityComplementReading{fact: Read(th.entry, instance)}
 }
 
-func (th parityComplementReading) At[Type0 TypePhantom](X Typed[Set[Type0]]) Fact {
+func (th parityComplementReading) At[Type0 TypePhantom](X ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(X)
 }
 
@@ -361,7 +362,7 @@ func (th realBooleanCoefficientThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th realBooleanCoefficientThm) At[Type0 TypePhantom](S Typed[Set[Type0]], f Typed[Set[Set[Type0]]]) Fact {
+func (th realBooleanCoefficientThm) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(S, f)
 }
 
@@ -373,7 +374,7 @@ func (th realBooleanCoefficientThm) Read(instance any) realBooleanCoefficientRea
 	return realBooleanCoefficientReading{fact: Read(th.entry, instance)}
 }
 
-func (th realBooleanCoefficientReading) At[Type0 TypePhantom](f Typed[Set[Set[Type0]]]) Fact {
+func (th realBooleanCoefficientReading) At[Type0 TypePhantom](f ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.fact.At(f)
 }
 
@@ -389,7 +390,7 @@ func (th realOfIntegerFoldThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th realOfIntegerFoldThm) At[Type0 TypePhantom](T Typed[Set[Type0]], g Typed[Fun[Type0, Int]]) Fact {
+func (th realOfIntegerFoldThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[Type0]], g ext.Typed[ext.Fun[Type0, Int]]) Fact {
 	return th.Inst[Type0]().At(T, g)
 }
 
@@ -401,7 +402,7 @@ func (th realOfIntegerFoldThm) Read(instance any) realOfIntegerFoldReading {
 	return realOfIntegerFoldReading{fact: Read(th.entry, instance)}
 }
 
-func (th realOfIntegerFoldReading) At[Type0 TypePhantom](g Typed[Fun[Type0, Int]]) Fact {
+func (th realOfIntegerFoldReading) At[Type0 TypePhantom](g ext.Typed[ext.Fun[Type0, Int]]) Fact {
 	return th.fact.At(g)
 }
 
@@ -413,7 +414,7 @@ func (th signIndicatorIdentityThm) DepName() string { return th.entry.Name }
 
 func (th signIndicatorIdentityThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th signIndicatorIdentityThm) At(p, q Typed[Bool]) Fact {
+func (th signIndicatorIdentityThm) At(p, q ext.Typed[Bool]) Fact {
 	return At(th.entry, p, q)
 }
 
@@ -425,7 +426,7 @@ func (th signedBooleanCastThm) DepName() string { return th.entry.Name }
 
 func (th signedBooleanCastThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th signedBooleanCastThm) At(p, q Typed[Bool]) Fact {
+func (th signedBooleanCastThm) At(p, q ext.Typed[Bool]) Fact {
 	return At(th.entry, p, q)
 }
 
@@ -441,7 +442,7 @@ func (th signedIndicatorSumThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th signedIndicatorSumThm) At[Type0 TypePhantom](T, P, Q Typed[Set[Type0]]) Fact {
+func (th signedIndicatorSumThm) At[Type0 TypePhantom](T, P, Q ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, P, Q)
 }
 
@@ -453,7 +454,7 @@ func (th signedIndicatorSumThm) Read(instance any) signedIndicatorSumReading {
 	return signedIndicatorSumReading{fact: Read(th.entry, instance)}
 }
 
-func (th signedIndicatorSumReading) At[Type0 TypePhantom](P, Q Typed[Set[Type0]]) Fact {
+func (th signedIndicatorSumReading) At[Type0 TypePhantom](P, Q ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(P, Q)
 }
 
@@ -469,7 +470,7 @@ func (th signedMajorityThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th signedMajorityThm) At[Type0 TypePhantom](T, P, Q Typed[Set[Type0]]) Fact {
+func (th signedMajorityThm) At[Type0 TypePhantom](T, P, Q ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, P, Q)
 }
 
@@ -481,7 +482,7 @@ func (th signedMajorityThm) Read(instance any) signedMajorityReading {
 	return signedMajorityReading{fact: Read(th.entry, instance)}
 }
 
-func (th signedMajorityReading) At[Type0 TypePhantom](P, Q Typed[Set[Type0]]) Fact {
+func (th signedMajorityReading) At[Type0 TypePhantom](P, Q ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(P, Q)
 }
 
@@ -497,7 +498,7 @@ func (th toggleParityThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th toggleParityThm) At[Type0 TypePhantom](i Typed[Type0], X Typed[Set[Type0]]) Fact {
+func (th toggleParityThm) At[Type0 TypePhantom](i ext.Typed[Type0], X ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(i, X)
 }
 
@@ -509,6 +510,6 @@ func (th toggleParityThm) Read(instance any) toggleParityReading {
 	return toggleParityReading{fact: Read(th.entry, instance)}
 }
 
-func (th toggleParityReading) At[Type0 TypePhantom](i Typed[Type0]) Fact {
+func (th toggleParityReading) At[Type0 TypePhantom](i ext.Typed[Type0]) Fact {
 	return th.fact.At(i)
 }

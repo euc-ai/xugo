@@ -8,6 +8,7 @@ package polish_group
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
@@ -48,7 +49,7 @@ func (th borelCoverIsoDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th borelCoverIsoDefThm) At[Type0, Type1 TypePhantom](G Typed[GroupOps[Type0]], T Typed[Set[Set[Type0]]], N Typed[Set[Type0]], H Typed[GroupOps[Type1]], U Typed[Set[Set[Type1]]], M Typed[Set[Type1]], h Typed[Fun2[Set[Type0], Type1, Bool]]) Fact {
+func (th borelCoverIsoDefThm) At[Type0, Type1 TypePhantom](G ext.Typed[GroupOps[Type0]], T ext.Typed[ext.Set[ext.Set[Type0]]], N ext.Typed[ext.Set[Type0]], H ext.Typed[GroupOps[Type1]], U ext.Typed[ext.Set[ext.Set[Type1]]], M ext.Typed[ext.Set[Type1]], h ext.Typed[ext.Fun2[ext.Set[Type0], Type1, Bool]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(G, T, N, H, U, M, h)
 }
 
@@ -68,7 +69,7 @@ func (th borelCoverMapDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th borelCoverMapDefThm) At[Type0, Type1 TypePhantom](G Typed[GroupOps[Type0]], T Typed[Set[Set[Type0]]], N Typed[Set[Type0]], H Typed[GroupOps[Type1]], U Typed[Set[Set[Type1]]], M Typed[Set[Type1]], h Typed[Fun2[Set[Type0], Type1, Bool]]) Fact {
+func (th borelCoverMapDefThm) At[Type0, Type1 TypePhantom](G ext.Typed[GroupOps[Type0]], T ext.Typed[ext.Set[ext.Set[Type0]]], N ext.Typed[ext.Set[Type0]], H ext.Typed[GroupOps[Type1]], U ext.Typed[ext.Set[ext.Set[Type1]]], M ext.Typed[ext.Set[Type1]], h ext.Typed[ext.Fun2[ext.Set[Type0], Type1, Bool]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(G, T, N, H, U, M, h)
 }
 
@@ -84,7 +85,7 @@ func (th borelLiftModuloSubgroupThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th borelLiftModuloSubgroupThm) At[Type0, Type1 TypePhantom](G Typed[GroupOps[Type0]], T Typed[Set[Set[Type0]]], N Typed[Set[Type0]], H Typed[GroupOps[Type1]], U Typed[Set[Set[Type1]]], M Typed[Set[Type1]], f Typed[Fun[Type0, Type1]]) Fact {
+func (th borelLiftModuloSubgroupThm) At[Type0, Type1 TypePhantom](G ext.Typed[GroupOps[Type0]], T ext.Typed[ext.Set[ext.Set[Type0]]], N ext.Typed[ext.Set[Type0]], H ext.Typed[GroupOps[Type1]], U ext.Typed[ext.Set[ext.Set[Type1]]], M ext.Typed[ext.Set[Type1]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(G, T, N, H, U, M, f)
 }
 
@@ -96,7 +97,7 @@ func (th borelLiftModuloSubgroupThm) Read(instance any) borelLiftModuloSubgroupR
 	return borelLiftModuloSubgroupReading{fact: Read(th.entry, instance)}
 }
 
-func (th borelLiftModuloSubgroupReading) At[Type0, Type1 TypePhantom](H Typed[GroupOps[Type1]], U Typed[Set[Set[Type1]]], M Typed[Set[Type1]], f Typed[Fun[Type0, Type1]]) Fact {
+func (th borelLiftModuloSubgroupReading) At[Type0, Type1 TypePhantom](H ext.Typed[GroupOps[Type1]], U ext.Typed[ext.Set[ext.Set[Type1]]], M ext.Typed[ext.Set[Type1]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.fact.At(H, U, M, f)
 }
 
@@ -112,7 +113,7 @@ func (th closedSubgroupPolishThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th closedSubgroupPolishThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], T Typed[Set[Set[Type0]]], N Typed[Set[Type0]]) Fact {
+func (th closedSubgroupPolishThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], T ext.Typed[ext.Set[ext.Set[Type0]]], N ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(G, T, N)
 }
 
@@ -124,7 +125,7 @@ func (th closedSubgroupPolishThm) Read(instance any) closedSubgroupPolishReading
 	return closedSubgroupPolishReading{fact: Read(th.entry, instance)}
 }
 
-func (th closedSubgroupPolishReading) At[Type0 TypePhantom](N Typed[Set[Type0]]) Fact {
+func (th closedSubgroupPolishReading) At[Type0 TypePhantom](N ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(N)
 }
 
@@ -140,7 +141,7 @@ func (th closedSubgroupQuotientPolishThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th closedSubgroupQuotientPolishThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], T Typed[Set[Set[Type0]]], N Typed[Set[Type0]]) Fact {
+func (th closedSubgroupQuotientPolishThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], T ext.Typed[ext.Set[ext.Set[Type0]]], N ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(G, T, N)
 }
 
@@ -152,7 +153,7 @@ func (th closedSubgroupQuotientPolishThm) Read(instance any) closedSubgroupQuoti
 	return closedSubgroupQuotientPolishReading{fact: Read(th.entry, instance)}
 }
 
-func (th closedSubgroupQuotientPolishReading) At[Type0 TypePhantom](N Typed[Set[Type0]]) Fact {
+func (th closedSubgroupQuotientPolishReading) At[Type0 TypePhantom](N ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(N)
 }
 
@@ -168,7 +169,7 @@ func (th continuousHomImagePolishableThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th continuousHomImagePolishableThm) At[Type0, Type1 TypePhantom](G Typed[GroupOps[Type0]], T Typed[Set[Set[Type0]]], H Typed[GroupOps[Type1]], U Typed[Set[Set[Type1]]], f Typed[Fun[Type0, Type1]]) Fact {
+func (th continuousHomImagePolishableThm) At[Type0, Type1 TypePhantom](G ext.Typed[GroupOps[Type0]], T ext.Typed[ext.Set[ext.Set[Type0]]], H ext.Typed[GroupOps[Type1]], U ext.Typed[ext.Set[ext.Set[Type1]]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(G, T, H, U, f)
 }
 
@@ -180,7 +181,7 @@ func (th continuousHomImagePolishableThm) Read(instance any) continuousHomImageP
 	return continuousHomImagePolishableReading{fact: Read(th.entry, instance)}
 }
 
-func (th continuousHomImagePolishableReading) At[Type0, Type1 TypePhantom](H Typed[GroupOps[Type1]], U Typed[Set[Set[Type1]]], f Typed[Fun[Type0, Type1]]) Fact {
+func (th continuousHomImagePolishableReading) At[Type0, Type1 TypePhantom](H ext.Typed[GroupOps[Type1]], U ext.Typed[ext.Set[ext.Set[Type1]]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.fact.At(H, U, f)
 }
 
@@ -196,7 +197,7 @@ func (th continuousLiftBijectiveIsoThm) Inst(bindA, bindB, bindC TypeBinding) Fa
 	return Inst(th.entry, bindA, bindB, bindC)
 }
 
-func (th continuousLiftBijectiveIsoThm) At[Type0, Type1, Type2 TypePhantom](G Typed[GroupOps[Type0]], T Typed[Set[Set[Type0]]], N Typed[Set[Type0]], H Typed[GroupOps[Type1]], U Typed[Set[Set[Type1]]], M Typed[Set[Type1]], P Typed[GroupOps[Type2]], V Typed[Set[Set[Type2]]], q Typed[Fun[Type2, Type1]], f Typed[Fun[Type0, Type1]], h Typed[Fun2[Set[Type0], Type1, Bool]]) Fact {
+func (th continuousLiftBijectiveIsoThm) At[Type0, Type1, Type2 TypePhantom](G ext.Typed[GroupOps[Type0]], T ext.Typed[ext.Set[ext.Set[Type0]]], N ext.Typed[ext.Set[Type0]], H ext.Typed[GroupOps[Type1]], U ext.Typed[ext.Set[ext.Set[Type1]]], M ext.Typed[ext.Set[Type1]], P ext.Typed[GroupOps[Type2]], V ext.Typed[ext.Set[ext.Set[Type2]]], q ext.Typed[ext.Fun[Type2, Type1]], f ext.Typed[ext.Fun[Type0, Type1]], h ext.Typed[ext.Fun2[ext.Set[Type0], Type1, Bool]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(G, T, N, H, U, M, P, V, q, f, h)
 }
 
@@ -208,7 +209,7 @@ func (th continuousLiftBijectiveIsoThm) Read(instance any) continuousLiftBijecti
 	return continuousLiftBijectiveIsoReading{fact: Read(th.entry, instance)}
 }
 
-func (th continuousLiftBijectiveIsoReading) At[Type0, Type1, Type2 TypePhantom](H Typed[GroupOps[Type1]], U Typed[Set[Set[Type1]]], M Typed[Set[Type1]], P Typed[GroupOps[Type2]], V Typed[Set[Set[Type2]]], q Typed[Fun[Type2, Type1]], f Typed[Fun[Type0, Type1]], h Typed[Fun2[Set[Type0], Type1, Bool]]) Fact {
+func (th continuousLiftBijectiveIsoReading) At[Type0, Type1, Type2 TypePhantom](H ext.Typed[GroupOps[Type1]], U ext.Typed[ext.Set[ext.Set[Type1]]], M ext.Typed[ext.Set[Type1]], P ext.Typed[GroupOps[Type2]], V ext.Typed[ext.Set[ext.Set[Type2]]], q ext.Typed[ext.Fun[Type2, Type1]], f ext.Typed[ext.Fun[Type0, Type1]], h ext.Typed[ext.Fun2[ext.Set[Type0], Type1, Bool]]) Fact {
 	return th.fact.At(H, U, M, P, V, q, f, h)
 }
 
@@ -224,7 +225,7 @@ func (th continuousSurjectionBorelSectionThm) Inst(bindA, bindB TypeBinding) Fac
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th continuousSurjectionBorelSectionThm) At[Type0, Type1 TypePhantom](G Typed[GroupOps[Type0]], T Typed[Set[Set[Type0]]], H Typed[GroupOps[Type1]], U Typed[Set[Set[Type1]]], f Typed[Fun[Type0, Type1]]) Fact {
+func (th continuousSurjectionBorelSectionThm) At[Type0, Type1 TypePhantom](G ext.Typed[GroupOps[Type0]], T ext.Typed[ext.Set[ext.Set[Type0]]], H ext.Typed[GroupOps[Type1]], U ext.Typed[ext.Set[ext.Set[Type1]]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(G, T, H, U, f)
 }
 
@@ -236,7 +237,7 @@ func (th continuousSurjectionBorelSectionThm) Read(instance any) continuousSurje
 	return continuousSurjectionBorelSectionReading{fact: Read(th.entry, instance)}
 }
 
-func (th continuousSurjectionBorelSectionReading) At[Type0, Type1 TypePhantom](H Typed[GroupOps[Type1]], U Typed[Set[Set[Type1]]], f Typed[Fun[Type0, Type1]]) Fact {
+func (th continuousSurjectionBorelSectionReading) At[Type0, Type1 TypePhantom](H ext.Typed[GroupOps[Type1]], U ext.Typed[ext.Set[ext.Set[Type1]]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.fact.At(H, U, f)
 }
 
@@ -252,7 +253,7 @@ func (th discreteProductGroupPolishThm) Inst(bindI, bindA TypeBinding) Fact {
 	return Inst(th.entry, bindI, bindA)
 }
 
-func (th discreteProductGroupPolishThm) At[Type0, Type1 TypePhantom](J Typed[Set[Type0]], z Typed[Fun[Type0, Type1]], G Typed[Fun[Type0, GroupOps[Type1]]], H Typed[GroupOps[Fun[Type0, Type1]]]) Fact {
+func (th discreteProductGroupPolishThm) At[Type0, Type1 TypePhantom](J ext.Typed[ext.Set[Type0]], z ext.Typed[ext.Fun[Type0, Type1]], G ext.Typed[ext.Fun[Type0, GroupOps[Type1]]], H ext.Typed[GroupOps[ext.Fun[Type0, Type1]]]) Fact {
 	return th.Inst(TypeBinder.BindI[Type0](), TypeBinder.BindA[Type1]()).At(J, z, G, H)
 }
 
@@ -264,7 +265,7 @@ func (th discreteProductGroupPolishThm) Read(instance any) discreteProductGroupP
 	return discreteProductGroupPolishReading{fact: Read(th.entry, instance)}
 }
 
-func (th discreteProductGroupPolishReading) At[Type0, Type1 TypePhantom](z Typed[Fun[Type0, Type1]], G Typed[Fun[Type0, GroupOps[Type1]]], H Typed[GroupOps[Fun[Type0, Type1]]]) Fact {
+func (th discreteProductGroupPolishReading) At[Type0, Type1 TypePhantom](z ext.Typed[ext.Fun[Type0, Type1]], G ext.Typed[ext.Fun[Type0, GroupOps[Type1]]], H ext.Typed[GroupOps[ext.Fun[Type0, Type1]]]) Fact {
 	return th.fact.At(z, G, H)
 }
 
@@ -280,7 +281,7 @@ func (th leftTranslateOpenThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th leftTranslateOpenThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], T Typed[Set[Set[Type0]]], g Typed[Type0], u Typed[Set[Type0]]) Fact {
+func (th leftTranslateOpenThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], T ext.Typed[ext.Set[ext.Set[Type0]]], g ext.Typed[Type0], u ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(G, T, g, u)
 }
 
@@ -292,7 +293,7 @@ func (th leftTranslateOpenThm) Read(instance any) leftTranslateOpenReading {
 	return leftTranslateOpenReading{fact: Read(th.entry, instance)}
 }
 
-func (th leftTranslateOpenReading) At[Type0 TypePhantom](g *Member[Type0, on.Any], u *Member[Set[Type0], on.Any]) proof.PremiseGroup {
+func (th leftTranslateOpenReading) At[Type0 TypePhantom](g *proof.Member[Type0, on.Any], u *proof.Member[ext.Set[Type0], on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(g, u), g, u)
 }
 
@@ -312,7 +313,7 @@ func (th polishAbelianGroupDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th polishAbelianGroupDefThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], T Typed[Set[Set[Type0]]]) Fact {
+func (th polishAbelianGroupDefThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(G, T)
 }
 
@@ -332,7 +333,7 @@ func (th polishCoverOnDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th polishCoverOnDefThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], T Typed[Set[Set[Type0]]], N Typed[Set[Type0]]) Fact {
+func (th polishCoverOnDefThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], T ext.Typed[ext.Set[ext.Set[Type0]]], N ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(G, T, N)
 }
 
@@ -352,7 +353,7 @@ func (th polishableSubgroupDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th polishableSubgroupDefThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], T Typed[Set[Set[Type0]]], N Typed[Set[Type0]]) Fact {
+func (th polishableSubgroupDefThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], T ext.Typed[ext.Set[ext.Set[Type0]]], N ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(G, T, N)
 }
 
@@ -368,7 +369,7 @@ func (th productGroupPolishThm) Inst(bindI, bindA TypeBinding) Fact {
 	return Inst(th.entry, bindI, bindA)
 }
 
-func (th productGroupPolishThm) At[Type0, Type1 TypePhantom](J Typed[Set[Type0]], z Typed[Fun[Type0, Type1]], G Typed[Fun[Type0, GroupOps[Type1]]], T Typed[Fun2[Type0, Set[Type1], Bool]], H Typed[GroupOps[Fun[Type0, Type1]]]) Fact {
+func (th productGroupPolishThm) At[Type0, Type1 TypePhantom](J ext.Typed[ext.Set[Type0]], z ext.Typed[ext.Fun[Type0, Type1]], G ext.Typed[ext.Fun[Type0, GroupOps[Type1]]], T ext.Typed[ext.Fun2[Type0, ext.Set[Type1], Bool]], H ext.Typed[GroupOps[ext.Fun[Type0, Type1]]]) Fact {
 	return th.Inst(TypeBinder.BindI[Type0](), TypeBinder.BindA[Type1]()).At(J, z, G, T, H)
 }
 
@@ -380,6 +381,6 @@ func (th productGroupPolishThm) Read(instance any) productGroupPolishReading {
 	return productGroupPolishReading{fact: Read(th.entry, instance)}
 }
 
-func (th productGroupPolishReading) At[Type0, Type1 TypePhantom](z Typed[Fun[Type0, Type1]], G Typed[Fun[Type0, GroupOps[Type1]]], T Typed[Fun2[Type0, Set[Type1], Bool]], H Typed[GroupOps[Fun[Type0, Type1]]]) Fact {
+func (th productGroupPolishReading) At[Type0, Type1 TypePhantom](z ext.Typed[ext.Fun[Type0, Type1]], G ext.Typed[ext.Fun[Type0, GroupOps[Type1]]], T ext.Typed[ext.Fun2[Type0, ext.Set[Type1], Bool]], H ext.Typed[GroupOps[ext.Fun[Type0, Type1]]]) Fact {
 	return th.fact.At(z, G, T, H)
 }

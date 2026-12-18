@@ -24,7 +24,6 @@ var EntropyBudget = entropyBudgetThm{family.Add(registry.ProofEntry{
 			"real_convex_on({t:real | &0 ≤ t}, λt:real. -entropy_cost(D, h, t)) ∧ " +
 			"(∀e:real. &0 < e ⇒ ∃r:real. &0 < r ∧ (∀t:real. &0 ≤ t ∧ t < r ⇒ |entropy_cost(D, h, t)| < e))",
 	},
-		"P11 · §11 · Activation/Gain/Global. Take the tangent at k = D exp(−u). Use "+
-			"Jensen for finite weighted means and infima of tangent bounds for integrals. "+
-			"A linear bound avoids having to select a measurable optimizing partition."),
+		"Take the tangent at k = D exp(−u). Use Jensen for finite weighted means and infima of tangent "+
+			"bounds for integrals. A linear bound avoids having to select a measurable optimizing partition."),
 })}

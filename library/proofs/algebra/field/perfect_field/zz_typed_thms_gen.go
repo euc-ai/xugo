@@ -8,6 +8,8 @@ package perfect_field
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
+	"github.com/euc-ai/xugo/ext/dimtypes"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -40,7 +42,7 @@ func (th finiteExtensionPerfectThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th finiteExtensionPerfectThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, l Typed[Set[Type0]]) Fact {
+func (th finiteExtensionPerfectThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k, l ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, k, l)
 }
 
@@ -55,7 +57,7 @@ func (th finiteExtensionPerfectThm) Read[S interface {
 	return finiteExtensionPerfectReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th finiteExtensionPerfectReading[Car0]) At[Type0 TypePhantom](k, l Typed[Set[Type0]]) Fact {
+func (th finiteExtensionPerfectReading[Car0]) At[Type0 TypePhantom](k, l ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(k, l)
 }
 
@@ -71,7 +73,7 @@ func (th finiteFieldIsPerfectThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th finiteFieldIsPerfectThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]]) Fact {
+func (th finiteFieldIsPerfectThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(F)
 }
 
@@ -98,7 +100,7 @@ func (th frobeniusImageDegreeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th frobeniusImageDegreeThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], p Typed[Nat], F, L Typed[Set[Type0]]) Fact {
+func (th frobeniusImageDegreeThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], p ext.Typed[Nat], F, L ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, p, F, L)
 }
 
@@ -113,7 +115,7 @@ func (th frobeniusImageDegreeThm) Read[S interface {
 	return frobeniusImageDegreeReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th frobeniusImageDegreeReading[Car0]) At[Type0 TypePhantom](p Typed[Nat], F, L Typed[Set[Type0]]) Fact {
+func (th frobeniusImageDegreeReading[Car0]) At[Type0 TypePhantom](p ext.Typed[Nat], F, L ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(p, F, L)
 }
 
@@ -129,7 +131,7 @@ func (th frobeniusSurjectivePerfectThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th frobeniusSurjectivePerfectThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], p Typed[Nat]) Fact {
+func (th frobeniusSurjectivePerfectThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], p ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(F, p)
 }
 
@@ -144,7 +146,7 @@ func (th frobeniusSurjectivePerfectThm) Read[S interface {
 	return frobeniusSurjectivePerfectReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th frobeniusSurjectivePerfectReading[Car0]) At(p Typed[Nat]) Fact {
+func (th frobeniusSurjectivePerfectReading[Car0]) At(p ext.Typed[Nat]) Fact {
 	return th.fact.At(p)
 }
 
@@ -160,7 +162,7 @@ func (th inseparablePowerDegreeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th inseparablePowerDegreeThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], F Typed[Set[Type0]], x Typed[Type0], p Typed[Nat]) Fact {
+func (th inseparablePowerDegreeThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], F ext.Typed[ext.Set[Type0]], x ext.Typed[Type0], p ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, F, x, p)
 }
 
@@ -175,7 +177,7 @@ func (th inseparablePowerDegreeThm) Read[S interface {
 	return inseparablePowerDegreeReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th inseparablePowerDegreeReading[Car0]) At[Type0 TypePhantom](F Typed[Set[Type0]], x *Member[Type0, Car0], p Typed[Nat]) proof.PremiseGroup {
+func (th inseparablePowerDegreeReading[Car0]) At[Type0 TypePhantom](F ext.Typed[ext.Set[Type0]], x *proof.Member[Type0, Car0], p ext.Typed[Nat]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(F, x, p), x)
 }
 
@@ -195,7 +197,7 @@ func (th perfectFieldDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th perfectFieldDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]]) Fact {
+func (th perfectFieldDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(F)
 }
 
@@ -211,7 +213,7 @@ func (th perfectFrobeniusSurjectiveThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th perfectFrobeniusSurjectiveThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], p Typed[Nat], a Typed[Type0]) Fact {
+func (th perfectFrobeniusSurjectiveThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], p ext.Typed[Nat], a ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(F, p, a)
 }
 
@@ -226,7 +228,7 @@ func (th perfectFrobeniusSurjectiveThm) Read[S interface {
 	return perfectFrobeniusSurjectiveReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th perfectFrobeniusSurjectiveReading[Car0]) At[Type0 TypePhantom](p Typed[Nat], a *Member[Type0, Car0]) proof.PremiseGroup {
+func (th perfectFrobeniusSurjectiveReading[Car0]) At[Type0 TypePhantom](p ext.Typed[Nat], a *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(p, a), a)
 }
 
@@ -242,7 +244,7 @@ func (th perfectSubfieldPowersThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th perfectSubfieldPowersThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k Typed[Set[Type0]], p Typed[Nat]) Fact {
+func (th perfectSubfieldPowersThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], p ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, k, p)
 }
 
@@ -257,7 +259,7 @@ func (th perfectSubfieldPowersThm) Read[S interface {
 	return perfectSubfieldPowersReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th perfectSubfieldPowersReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], p Typed[Nat]) Fact {
+func (th perfectSubfieldPowersReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], p ext.Typed[Nat]) Fact {
 	return th.fact.At(k, p)
 }
 
@@ -273,7 +275,7 @@ func (th polynomialFrobeniusThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th polynomialFrobeniusThm) At[Type0 TypePhantom, DimN DimPhantom](R Typed[RingOps[Type0]], p Typed[Nat], h *Vec[Type0, DimN]) Fact {
+func (th polynomialFrobeniusThm) At[Type0 TypePhantom, DimN DimPhantom](R ext.Typed[RingOps[Type0]], p ext.Typed[Nat], h *dimtypes.Vec[Type0, DimN]) Fact {
 	return th.Inst[Type0]().At(R, p, proof.SameDimension(h.Dim()), h)
 }
 
@@ -288,7 +290,7 @@ func (th polynomialFrobeniusThm) Read[S interface {
 	return polynomialFrobeniusReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th polynomialFrobeniusReading[Car0]) At[Type0 TypePhantom, DimN DimPhantom](p Typed[Nat], h *Inhabited[Type0, DimN]) proof.PremiseGroup {
+func (th polynomialFrobeniusReading[Car0]) At[Type0 TypePhantom, DimN DimPhantom](p ext.Typed[Nat], h *proof.Inhabited[Type0, DimN]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(p, proof.SameDimension(h.Dim()), h), h)
 }
 
@@ -304,7 +306,7 @@ func (th polynomialPthRootThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th polynomialPthRootThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], p Typed[Nat], f Typed[Fun[Nat, Type0]]) Fact {
+func (th polynomialPthRootThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], p ext.Typed[Nat], f ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(F, p, f)
 }
 
@@ -319,7 +321,7 @@ func (th polynomialPthRootThm) Read[S interface {
 	return polynomialPthRootReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th polynomialPthRootReading[Car0]) At[Type0 TypePhantom](p Typed[Nat], f Typed[Fun[Nat, Type0]]) Fact {
+func (th polynomialPthRootReading[Car0]) At[Type0 TypePhantom](p ext.Typed[Nat], f ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(p, f)
 }
 
@@ -335,7 +337,7 @@ func (th primeRootDegreeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th primeRootDegreeThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], P Typed[Set[Type0]], p Typed[Nat], t Typed[Type0]) Fact {
+func (th primeRootDegreeThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], P ext.Typed[ext.Set[Type0]], p ext.Typed[Nat], t ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, P, p, t)
 }
 
@@ -350,7 +352,7 @@ func (th primeRootDegreeThm) Read[S interface {
 	return primeRootDegreeReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th primeRootDegreeReading[Car0]) At[Type0 TypePhantom](P Typed[Set[Type0]], p Typed[Nat], t *Member[Type0, Car0]) proof.PremiseGroup {
+func (th primeRootDegreeReading[Car0]) At[Type0 TypePhantom](P ext.Typed[ext.Set[Type0]], p ext.Typed[Nat], t *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(P, p, t), t)
 }
 
@@ -366,7 +368,7 @@ func (th separablePrimeRootThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th separablePrimeRootThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], P Typed[Set[Type0]], p Typed[Nat], t Typed[Type0]) Fact {
+func (th separablePrimeRootThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], P ext.Typed[ext.Set[Type0]], p ext.Typed[Nat], t ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, P, p, t)
 }
 
@@ -381,7 +383,7 @@ func (th separablePrimeRootThm) Read[S interface {
 	return separablePrimeRootReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th separablePrimeRootReading[Car0]) At[Type0 TypePhantom](P Typed[Set[Type0]], p Typed[Nat], t *Member[Type0, Car0]) proof.PremiseGroup {
+func (th separablePrimeRootReading[Car0]) At[Type0 TypePhantom](P ext.Typed[ext.Set[Type0]], p ext.Typed[Nat], t *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(P, p, t), t)
 }
 
@@ -397,7 +399,7 @@ func (th zeroDerivativeCoefficientsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th zeroDerivativeCoefficientsThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], p Typed[Nat], f Typed[Fun[Nat, Type0]], i Typed[Nat]) Fact {
+func (th zeroDerivativeCoefficientsThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], p ext.Typed[Nat], f ext.Typed[ext.Fun[Nat, Type0]], i ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(F, p, f, i)
 }
 
@@ -412,7 +414,7 @@ func (th zeroDerivativeCoefficientsThm) Read[S interface {
 	return zeroDerivativeCoefficientsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th zeroDerivativeCoefficientsReading[Car0]) At[Type0 TypePhantom](p Typed[Nat], f Typed[Fun[Nat, Type0]], i Typed[Nat]) Fact {
+func (th zeroDerivativeCoefficientsReading[Car0]) At[Type0 TypePhantom](p ext.Typed[Nat], f ext.Typed[ext.Fun[Nat, Type0]], i ext.Typed[Nat]) Fact {
 	return th.fact.At(p, f, i)
 }
 
@@ -428,7 +430,7 @@ func (th powerMinusConstantDivisorThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th powerMinusConstantDivisorThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], p Typed[Nat], a Typed[Type0], q Typed[Fun[Nat, Type0]]) Fact {
+func (th powerMinusConstantDivisorThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], p ext.Typed[Nat], a ext.Typed[Type0], q ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(F, p, a, q)
 }
 
@@ -443,6 +445,6 @@ func (th powerMinusConstantDivisorThm) Read[S interface {
 	return powerMinusConstantDivisorReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th powerMinusConstantDivisorReading[Car0]) At[Type0 TypePhantom](p Typed[Nat], a *Member[Type0, Car0], q Typed[Fun[Nat, Type0]]) proof.PremiseGroup {
+func (th powerMinusConstantDivisorReading[Car0]) At[Type0 TypePhantom](p ext.Typed[Nat], a *proof.Member[Type0, Car0], q ext.Typed[ext.Fun[Nat, Type0]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(p, a, q), a)
 }

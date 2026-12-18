@@ -8,6 +8,7 @@ package lebesgue_integral
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -21,7 +22,7 @@ func (th continuousLebesgueMeasurableThm) DepName() string { return th.entry.Nam
 
 func (th continuousLebesgueMeasurableThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th continuousLebesgueMeasurableThm) At(f Typed[Fun[Real, Real]]) Fact {
+func (th continuousLebesgueMeasurableThm) At(f ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return At(th.entry, f)
 }
 
@@ -33,7 +34,7 @@ func (th lebesgueHasIntegralIffThm) DepName() string { return th.entry.Name }
 
 func (th lebesgueHasIntegralIffThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lebesgueHasIntegralIffThm) At(f Typed[Fun[Real, Real]], L Typed[Real]) Fact {
+func (th lebesgueHasIntegralIffThm) At(f ext.Typed[ext.Fun[Real, Real]], L ext.Typed[Real]) Fact {
 	return At(th.entry, f, L)
 }
 
@@ -49,7 +50,7 @@ func (th lebesgueIntegrableDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th lebesgueIntegrableDefThm) At(f Typed[Fun[Real, Real]]) Fact {
+func (th lebesgueIntegrableDefThm) At(f ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return At(th.entry, f)
 }
 
@@ -61,7 +62,7 @@ func (th lebesgueIntegrableIffThm) DepName() string { return th.entry.Name }
 
 func (th lebesgueIntegrableIffThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lebesgueIntegrableIffThm) At(f Typed[Fun[Real, Real]]) Fact {
+func (th lebesgueIntegrableIffThm) At(f ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return At(th.entry, f)
 }
 
@@ -73,7 +74,7 @@ func (th lebesgueIntegralBoundThm) DepName() string { return th.entry.Name }
 
 func (th lebesgueIntegralBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lebesgueIntegralBoundThm) At(f Typed[Fun[Real, Real]], a, b, M Typed[Real]) Fact {
+func (th lebesgueIntegralBoundThm) At(f ext.Typed[ext.Fun[Real, Real]], a, b, M ext.Typed[Real]) Fact {
 	return At(th.entry, f, a, b, M)
 }
 
@@ -85,7 +86,7 @@ func (th lebesgueIntegralBoundThm) Read(instance any) lebesgueIntegralBoundReadi
 	return lebesgueIntegralBoundReading{fact: Read(th.entry, instance)}
 }
 
-func (th lebesgueIntegralBoundReading) At(f Typed[Fun[Real, Real]], M Typed[Real]) Fact {
+func (th lebesgueIntegralBoundReading) At(f ext.Typed[ext.Fun[Real, Real]], M ext.Typed[Real]) Fact {
 	return th.fact.At(f, M)
 }
 
@@ -101,7 +102,7 @@ func (th lebesgueIntegralDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th lebesgueIntegralDefThm) At(f Typed[Fun[Real, Real]]) Fact {
+func (th lebesgueIntegralDefThm) At(f ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return At(th.entry, f)
 }
 
@@ -113,7 +114,7 @@ func (th lebesgueIntegralEqThm) DepName() string { return th.entry.Name }
 
 func (th lebesgueIntegralEqThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lebesgueIntegralEqThm) At(f Typed[Fun[Real, Real]]) Fact {
+func (th lebesgueIntegralEqThm) At(f ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return At(th.entry, f)
 }
 
@@ -129,7 +130,7 @@ func (th lebesgueMeasurableFunctionDefThm) DefinedConstant() core.ConstTermMeta 
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th lebesgueMeasurableFunctionDefThm) At(f Typed[Fun[Real, Real]]) Fact {
+func (th lebesgueMeasurableFunctionDefThm) At(f ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return At(th.entry, f)
 }
 
@@ -145,7 +146,7 @@ func (th lebesgueNonnegIntegralDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th lebesgueNonnegIntegralDefThm) At(f Typed[Fun[Real, Real]]) Fact {
+func (th lebesgueNonnegIntegralDefThm) At(f ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return At(th.entry, f)
 }
 
@@ -157,7 +158,7 @@ func (th lebesgueNonnegIntegralEqThm) DepName() string { return th.entry.Name }
 
 func (th lebesgueNonnegIntegralEqThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lebesgueNonnegIntegralEqThm) At(f Typed[Fun[Real, Real]]) Fact {
+func (th lebesgueNonnegIntegralEqThm) At(f ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return At(th.entry, f)
 }
 
@@ -169,7 +170,7 @@ func (th lebesguePositivePartEqThm) DepName() string { return th.entry.Name }
 
 func (th lebesguePositivePartEqThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lebesguePositivePartEqThm) At(f Typed[Fun[Real, Real]]) Fact {
+func (th lebesguePositivePartEqThm) At(f ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return At(th.entry, f)
 }
 
@@ -181,7 +182,7 @@ func (th lebesgueSimpleIffThm) DepName() string { return th.entry.Name }
 
 func (th lebesgueSimpleIffThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lebesgueSimpleIffThm) At(s Typed[Fun[Real, Real]]) Fact {
+func (th lebesgueSimpleIffThm) At(s ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return At(th.entry, s)
 }
 
@@ -197,7 +198,7 @@ func (th lebesgueSimpleIntegralDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th lebesgueSimpleIntegralDefThm) At(f Typed[Fun[Real, Real]]) Fact {
+func (th lebesgueSimpleIntegralDefThm) At(f ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return At(th.entry, f)
 }
 
@@ -209,7 +210,7 @@ func (th lebesgueSimpleIntegralEqThm) DepName() string { return th.entry.Name }
 
 func (th lebesgueSimpleIntegralEqThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lebesgueSimpleIntegralEqThm) At(s Typed[Fun[Real, Real]]) Fact {
+func (th lebesgueSimpleIntegralEqThm) At(s ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return At(th.entry, s)
 }
 
@@ -221,7 +222,7 @@ func (th measurableFunctionIffRealMeasurableThm) DepName() string { return th.en
 
 func (th measurableFunctionIffRealMeasurableThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th measurableFunctionIffRealMeasurableThm) At(f Typed[Fun[Real, Real]]) Fact {
+func (th measurableFunctionIffRealMeasurableThm) At(f ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return At(th.entry, f)
 }
 
@@ -237,6 +238,6 @@ func (th lebesgueSimpleDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th lebesgueSimpleDefThm) At(f Typed[Fun[Real, Real]]) Fact {
+func (th lebesgueSimpleDefThm) At(f ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return At(th.entry, f)
 }

@@ -97,7 +97,7 @@ var PriceDiversityPositive = priceDiversityPositiveThm{family.Add(registry.Proof
 				nonzero := b.Assume()
 				b.Show(
 					"so some coefficient of T is nonzero, and φ reads its price",
-					By(nonzero, spectral[0], vanishing.At(S, φ, T), spectral[1].At(T)))
+					By(nonzero, spectral[0], vanishing.At(S, φ, T), site_tensor.SiteNonzeroDef, spectral[1].At(T)))
 			}))
 
 		bit := a.TermAs[SiteTensor[A, B]]("«bit»(S)")
@@ -228,7 +228,7 @@ var PriceDiversityPositive = priceDiversityPositiveThm{family.Add(registry.Proof
 // times log 2; log 2 is positive as well, and solving for H(T) gives the reading.
 var priceReading = priceReadingThm{family.Add(registry.ProofEntry{
 	Name: "priceReading",
-	Key:  "prop_c695d6c39d126439",
+	Key:  "prop_4a5f2e32a3b3c872",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:comm_ring_on(A). ∀M:set(B). ∀H:(site_tensor(A, B) → real). ∀S:set(B).",
 		Hypotheses: []string{
@@ -245,7 +245,7 @@ var priceReading = priceReadingThm{family.Add(registry.ProofEntry{
 			"    asymptotic_spectrum(R, J, φ) ∧ " +
 			"    &0 < price_diversity(R, H, J) ∧ " +
 			"    (∀T:site_tensor(A, B). " +
-			"        site_tensor_on(R, J, T) ∧ (∃y:(B → num → num). T.coeff(y) ≠ R.zero) ⇒ " +
+			"        site_tensor_on(R, J, T) ∧ site_nonzero(R, T) ⇒ " +
 			"        &0 < φ(T) ∧ H(T) = price_diversity(R, H, J) * log(φ(T)) / log(&2))",
 	}, func(
 		a *Argument,
@@ -292,7 +292,7 @@ var priceReading = priceReadingThm{family.Add(registry.ProofEntry{
 				Binders: "∀T:site_tensor(A, B).",
 				Hypotheses: []string{
 					"site_tensor_on(R, J, T)",
-					"∃y:(B → num → num). T.coeff(y) ≠ R.zero",
+					"site_nonzero(R, T)",
 				},
 				Conclusion: "&0 < φ(T) ∧ H(T) = price_diversity(R, H, J) * log(φ(T)) / log(&2)",
 			},
@@ -433,6 +433,7 @@ var PriceDiagonal = priceDiagonalThm{family.Add(registry.ProofEntry{
 						Read(site_tensor.DiagonalOn, R).At(J, S, K),
 						found[4],
 						vanishing.At(J, φ, diagonal),
+						site_tensor.SiteNonzeroDef,
 						found[6].At(diagonal)))
 			}))
 

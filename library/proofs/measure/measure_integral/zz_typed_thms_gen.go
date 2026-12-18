@@ -8,6 +8,7 @@ package measure_integral
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/measure/measure_space"
@@ -38,7 +39,7 @@ func (th aEBoundedIntegralThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th aEBoundedIntegralThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], f, g Typed[Fun[Type0, Real]]) Fact {
+func (th aEBoundedIntegralThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], f, g ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, f, g)
 }
 
@@ -53,7 +54,7 @@ func (th aEBoundedIntegralThm) Read[S interface {
 	return aEBoundedIntegralReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th aEBoundedIntegralReading[Car0, Car1]) At[Type0 TypePhantom](f, g Typed[Fun[Type0, Real]]) Fact {
+func (th aEBoundedIntegralReading[Car0, Car1]) At[Type0 TypePhantom](f, g ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(f, g)
 }
 
@@ -69,7 +70,7 @@ func (th boundedMeasurableProductThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th boundedMeasurableProductThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], f, h Typed[Fun[Type0, Real]], C Typed[Real]) Fact {
+func (th boundedMeasurableProductThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], f, h ext.Typed[ext.Fun[Type0, Real]], C ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, f, h, C)
 }
 
@@ -84,7 +85,7 @@ func (th boundedMeasurableProductThm) Read[S interface {
 	return boundedMeasurableProductReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th boundedMeasurableProductReading[Car0, Car1]) At[Type0 TypePhantom](f, h Typed[Fun[Type0, Real]], C Typed[Real]) Fact {
+func (th boundedMeasurableProductReading[Car0, Car1]) At[Type0 TypePhantom](f, h ext.Typed[ext.Fun[Type0, Real]], C ext.Typed[Real]) Fact {
 	return th.fact.At(f, h, C)
 }
 
@@ -100,7 +101,7 @@ func (th integrableAEThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integrableAEThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], f, g Typed[Fun[Type0, Real]]) Fact {
+func (th integrableAEThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], f, g ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, f, g)
 }
 
@@ -115,7 +116,7 @@ func (th integrableAEThm) Read[S interface {
 	return integrableAEReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th integrableAEReading[Car0, Car1]) At[Type0 TypePhantom](f, g Typed[Fun[Type0, Real]]) Fact {
+func (th integrableAEReading[Car0, Car1]) At[Type0 TypePhantom](f, g ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(f, g)
 }
 
@@ -131,7 +132,7 @@ func (th integrableAbsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integrableAbsThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], f Typed[Fun[Type0, Real]]) Fact {
+func (th integrableAbsThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, f)
 }
 
@@ -143,7 +144,7 @@ func (th integrableAbsThm) Read(instance any) integrableAbsReading {
 	return integrableAbsReading{fact: Read(th.entry, instance)}
 }
 
-func (th integrableAbsReading) At[Type0 TypePhantom](μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], f Typed[Fun[Type0, Real]]) Fact {
+func (th integrableAbsReading) At[Type0 TypePhantom](μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(μ, f)
 }
 
@@ -159,7 +160,7 @@ func (th integrableAddThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integrableAddThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], f, g Typed[Fun[Type0, Real]]) Fact {
+func (th integrableAddThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], f, g ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, f, g)
 }
 
@@ -174,7 +175,7 @@ func (th integrableAddThm) Read[S interface {
 	return integrableAddReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th integrableAddReading[Car0, Car1]) At[Type0 TypePhantom](f, g Typed[Fun[Type0, Real]]) Fact {
+func (th integrableAddReading[Car0, Car1]) At[Type0 TypePhantom](f, g ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(f, g)
 }
 
@@ -190,7 +191,7 @@ func (th integrableDominatedThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integrableDominatedThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], f, h Typed[Fun[Type0, Real]]) Fact {
+func (th integrableDominatedThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], f, h ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, f, h)
 }
 
@@ -202,7 +203,7 @@ func (th integrableDominatedThm) Read(instance any) integrableDominatedReading {
 	return integrableDominatedReading{fact: Read(th.entry, instance)}
 }
 
-func (th integrableDominatedReading) At[Type0 TypePhantom](μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], h Typed[Fun[Type0, Real]]) Fact {
+func (th integrableDominatedReading) At[Type0 TypePhantom](μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], h ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(μ, h)
 }
 
@@ -218,7 +219,7 @@ func (th integrableIndicatorThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integrableIndicatorThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], E Typed[Set[Type0]], c Typed[Real]) Fact {
+func (th integrableIndicatorThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], E ext.Typed[ext.Set[Type0]], c ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, E, c)
 }
 
@@ -233,7 +234,7 @@ func (th integrableIndicatorThm) Read[S interface {
 	return integrableIndicatorReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th integrableIndicatorReading[Car0, Car1]) At[Type0 TypePhantom](E *Member[Set[Type0], Car1], c Typed[Real]) proof.PremiseGroup {
+func (th integrableIndicatorReading[Car0, Car1]) At[Type0 TypePhantom](E *proof.Member[ext.Set[Type0], Car1], c ext.Typed[Real]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(E, c), E)
 }
 
@@ -249,7 +250,7 @@ func (th integrablePartsFiniteThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integrablePartsFiniteThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], f Typed[Fun[Type0, Real]]) Fact {
+func (th integrablePartsFiniteThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, f)
 }
 
@@ -273,7 +274,7 @@ func (th integrableScaleThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integrableScaleThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], f Typed[Fun[Type0, Real]], c Typed[Real]) Fact {
+func (th integrableScaleThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], f ext.Typed[ext.Fun[Type0, Real]], c ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, f, c)
 }
 
@@ -288,7 +289,7 @@ func (th integrableScaleThm) Read[S interface {
 	return integrableScaleReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th integrableScaleReading[Car0, Car1]) At[Type0 TypePhantom](f Typed[Fun[Type0, Real]], c Typed[Real]) Fact {
+func (th integrableScaleReading[Car0, Car1]) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0, Real]], c ext.Typed[Real]) Fact {
 	return th.fact.At(f, c)
 }
 
@@ -304,7 +305,7 @@ func (th integrableSubThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integrableSubThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], f, g Typed[Fun[Type0, Real]]) Fact {
+func (th integrableSubThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], f, g ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, f, g)
 }
 
@@ -319,7 +320,7 @@ func (th integrableSubThm) Read[S interface {
 	return integrableSubReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th integrableSubReading[Car0, Car1]) At[Type0 TypePhantom](f, g Typed[Fun[Type0, Real]]) Fact {
+func (th integrableSubReading[Car0, Car1]) At[Type0 TypePhantom](f, g ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(f, g)
 }
 
@@ -335,7 +336,7 @@ func (th integralAEThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integralAEThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], f, g Typed[Fun[Type0, Real]]) Fact {
+func (th integralAEThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], f, g ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, f, g)
 }
 
@@ -350,7 +351,7 @@ func (th integralAEThm) Read[S interface {
 	return integralAEReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th integralAEReading[Car0, Car1]) At[Type0 TypePhantom](f, g Typed[Fun[Type0, Real]]) Fact {
+func (th integralAEReading[Car0, Car1]) At[Type0 TypePhantom](f, g ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(f, g)
 }
 
@@ -366,7 +367,7 @@ func (th integralAbsLeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integralAbsLeThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], f Typed[Fun[Type0, Real]]) Fact {
+func (th integralAbsLeThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, f)
 }
 
@@ -390,7 +391,7 @@ func (th integralAbsSubLeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integralAbsSubLeThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], f, g, h Typed[Fun[Type0, Real]]) Fact {
+func (th integralAbsSubLeThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], f, g, h ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, f, g, h)
 }
 
@@ -405,7 +406,7 @@ func (th integralAbsSubLeThm) Read[S interface {
 	return integralAbsSubLeReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th integralAbsSubLeReading[Car0, Car1]) At[Type0 TypePhantom](f, g, h Typed[Fun[Type0, Real]]) Fact {
+func (th integralAbsSubLeReading[Car0, Car1]) At[Type0 TypePhantom](f, g, h ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(f, g, h)
 }
 
@@ -421,7 +422,7 @@ func (th integralAddThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integralAddThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], f, g Typed[Fun[Type0, Real]]) Fact {
+func (th integralAddThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], f, g ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, f, g)
 }
 
@@ -436,7 +437,7 @@ func (th integralAddThm) Read[S interface {
 	return integralAddReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th integralAddReading[Car0, Car1]) At[Type0 TypePhantom](f, g Typed[Fun[Type0, Real]]) Fact {
+func (th integralAddReading[Car0, Car1]) At[Type0 TypePhantom](f, g ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(f, g)
 }
 
@@ -452,7 +453,7 @@ func (th integralBoundThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integralBoundThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], f Typed[Fun[Type0, Real]], E Typed[Set[Type0]], M Typed[Real]) Fact {
+func (th integralBoundThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], f ext.Typed[ext.Fun[Type0, Real]], E ext.Typed[ext.Set[Type0]], M ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, f, E, M)
 }
 
@@ -467,7 +468,7 @@ func (th integralBoundThm) Read[S interface {
 	return integralBoundReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th integralBoundReading[Car0, Car1]) At[Type0 TypePhantom](f Typed[Fun[Type0, Real]], E *Member[Set[Type0], Car1], M Typed[Real]) proof.PremiseGroup {
+func (th integralBoundReading[Car0, Car1]) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0, Real]], E *proof.Member[ext.Set[Type0], Car1], M ext.Typed[Real]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(f, E, M), E)
 }
 
@@ -483,7 +484,7 @@ func (th integralEqualMeasuresThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integralEqualMeasuresThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ, ν Typed[Fun[Set[Type0], ExtendedNonnegReal]], f Typed[Fun[Type0, Real]]) Fact {
+func (th integralEqualMeasuresThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ, ν ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, ν, f)
 }
 
@@ -495,7 +496,7 @@ func (th integralEqualMeasuresThm) Read(instance any) integralEqualMeasuresReadi
 	return integralEqualMeasuresReading{fact: Read(th.entry, instance)}
 }
 
-func (th integralEqualMeasuresReading) At[Type0 TypePhantom](μ, ν Typed[Fun[Set[Type0], ExtendedNonnegReal]], f Typed[Fun[Type0, Real]]) Fact {
+func (th integralEqualMeasuresReading) At[Type0 TypePhantom](μ, ν ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(μ, ν, f)
 }
 
@@ -511,7 +512,7 @@ func (th integralFiniteSumThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integralFiniteSumThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], z Typed[Fun2[Nat, Type0, Real]], n Typed[Nat]) Fact {
+func (th integralFiniteSumThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], z ext.Typed[ext.Fun2[Nat, Type0, Real]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, z, n)
 }
 
@@ -526,7 +527,7 @@ func (th integralFiniteSumThm) Read[S interface {
 	return integralFiniteSumReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th integralFiniteSumReading[Car0, Car1]) At[Type0 TypePhantom](z Typed[Fun2[Nat, Type0, Real]], n Typed[Nat]) Fact {
+func (th integralFiniteSumReading[Car0, Car1]) At[Type0 TypePhantom](z ext.Typed[ext.Fun2[Nat, Type0, Real]], n ext.Typed[Nat]) Fact {
 	return th.fact.At(z, n)
 }
 
@@ -542,7 +543,7 @@ func (th integralIndicatorThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integralIndicatorThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], E Typed[Set[Type0]], c Typed[Real]) Fact {
+func (th integralIndicatorThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], E ext.Typed[ext.Set[Type0]], c ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, E, c)
 }
 
@@ -557,7 +558,7 @@ func (th integralIndicatorThm) Read[S interface {
 	return integralIndicatorReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th integralIndicatorReading[Car0, Car1]) At[Type0 TypePhantom](E *Member[Set[Type0], Car1], c Typed[Real]) proof.PremiseGroup {
+func (th integralIndicatorReading[Car0, Car1]) At[Type0 TypePhantom](E *proof.Member[ext.Set[Type0], Car1], c ext.Typed[Real]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(E, c), E)
 }
 
@@ -573,7 +574,7 @@ func (th integralMonoThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integralMonoThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], f, g Typed[Fun[Type0, Real]]) Fact {
+func (th integralMonoThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], f, g ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, f, g)
 }
 
@@ -585,7 +586,7 @@ func (th integralMonoThm) Read(instance any) integralMonoReading {
 	return integralMonoReading{fact: Read(th.entry, instance)}
 }
 
-func (th integralMonoReading) At[Type0 TypePhantom](g Typed[Fun[Type0, Real]]) Fact {
+func (th integralMonoReading) At[Type0 TypePhantom](g ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(g)
 }
 
@@ -601,7 +602,7 @@ func (th integralNegThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integralNegThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], f Typed[Fun[Type0, Real]]) Fact {
+func (th integralNegThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, f)
 }
 
@@ -617,7 +618,7 @@ func (th integralNonnegThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integralNonnegThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], f Typed[Fun[Type0, Real]]) Fact {
+func (th integralNonnegThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, f)
 }
 
@@ -633,7 +634,7 @@ func (th integralNonnegDifferenceThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integralNonnegDifferenceThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], f, u, v Typed[Fun[Type0, Real]]) Fact {
+func (th integralNonnegDifferenceThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], f, u, v ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, f, u, v)
 }
 
@@ -648,7 +649,7 @@ func (th integralNonnegDifferenceThm) Read[S interface {
 	return integralNonnegDifferenceReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th integralNonnegDifferenceReading[Car0, Car1]) At[Type0 TypePhantom](f, u, v Typed[Fun[Type0, Real]]) Fact {
+func (th integralNonnegDifferenceReading[Car0, Car1]) At[Type0 TypePhantom](f, u, v ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(f, u, v)
 }
 
@@ -664,7 +665,7 @@ func (th integralNonnegEmbeddingThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integralNonnegEmbeddingThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], f Typed[Fun[Type0, Real]]) Fact {
+func (th integralNonnegEmbeddingThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, f)
 }
 
@@ -688,7 +689,7 @@ func (th integralOfNonnegThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integralOfNonnegThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], f Typed[Fun[Type0, Real]]) Fact {
+func (th integralOfNonnegThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, f)
 }
 
@@ -704,7 +705,7 @@ func (th integralScaleThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integralScaleThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], f Typed[Fun[Type0, Real]], c Typed[Real]) Fact {
+func (th integralScaleThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], f ext.Typed[ext.Fun[Type0, Real]], c ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, f, c)
 }
 
@@ -719,7 +720,7 @@ func (th integralScaleThm) Read[S interface {
 	return integralScaleReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th integralScaleReading[Car0, Car1]) At[Type0 TypePhantom](f Typed[Fun[Type0, Real]], c Typed[Real]) Fact {
+func (th integralScaleReading[Car0, Car1]) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0, Real]], c ext.Typed[Real]) Fact {
 	return th.fact.At(f, c)
 }
 
@@ -735,7 +736,7 @@ func (th integralSubThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integralSubThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], f, g Typed[Fun[Type0, Real]]) Fact {
+func (th integralSubThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], f, g ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, f, g)
 }
 
@@ -750,7 +751,7 @@ func (th integralSubThm) Read[S interface {
 	return integralSubReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th integralSubReading[Car0, Car1]) At[Type0 TypePhantom](f, g Typed[Fun[Type0, Real]]) Fact {
+func (th integralSubReading[Car0, Car1]) At[Type0 TypePhantom](f, g ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(f, g)
 }
 
@@ -766,7 +767,7 @@ func (th integralZeroThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integralZeroThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]]) Fact {
+func (th integralZeroThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ)
 }
 
@@ -786,7 +787,7 @@ func (th realIntegrableDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th realIntegrableDefThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], f Typed[Fun[Type0, Real]]) Fact {
+func (th realIntegrableDefThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, f)
 }
 
@@ -802,7 +803,7 @@ func (th realIntegrableEqOnThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th realIntegrableEqOnThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], f, g Typed[Fun[Type0, Real]]) Fact {
+func (th realIntegrableEqOnThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], f, g ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, f, g)
 }
 
@@ -814,7 +815,7 @@ func (th realIntegrableEqOnThm) Read(instance any) realIntegrableEqOnReading {
 	return realIntegrableEqOnReading{fact: Read(th.entry, instance)}
 }
 
-func (th realIntegrableEqOnReading) At[Type0 TypePhantom](g Typed[Fun[Type0, Real]]) Fact {
+func (th realIntegrableEqOnReading) At[Type0 TypePhantom](g ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(g)
 }
 
@@ -834,8 +835,39 @@ func (th realIntegralDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th realIntegralDefThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], f Typed[Fun[Type0, Real]]) Fact {
+func (th realIntegralDefThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, f)
+}
+
+type realIntegralPushforwardThm struct{ entry *registry.ProofEntry }
+
+func (th realIntegralPushforwardThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th realIntegralPushforwardThm) DepName() string { return th.entry.Name }
+
+func (th realIntegralPushforwardThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th realIntegralPushforwardThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th realIntegralPushforwardThm) At[Type0, Type1 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], V ext.Typed[ext.Set[Type1]], T ext.Typed[ext.Set[ext.Set[Type1]]], ν ext.Typed[ext.Fun[ext.Set[Type1], ExtendedNonnegReal]], φ ext.Typed[ext.Fun[Type0, Type1]], h ext.Typed[ext.Fun[Type1, Real]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(Ω, S, μ, V, T, ν, φ, h)
+}
+
+type realIntegralPushforwardReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th realIntegralPushforwardReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th realIntegralPushforwardThm) Read[S interface {
+	proof.StructurePhantom
+	measure_space.MeasureStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) realIntegralPushforwardReading[Car0, Car1] {
+	return realIntegralPushforwardReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}
+
+func (th realIntegralPushforwardReading[Car0, Car1]) At[Type0, Type1 TypePhantom](V ext.Typed[ext.Set[Type1]], T ext.Typed[ext.Set[ext.Set[Type1]]], ν ext.Typed[ext.Fun[ext.Set[Type1], ExtendedNonnegReal]], φ ext.Typed[ext.Fun[Type0, Type1]], h ext.Typed[ext.Fun[Type1, Real]]) Fact {
+	return th.fact.At(V, T, ν, φ, h)
 }
 
 type squareIntegrableSumThm struct{ entry *registry.ProofEntry }
@@ -850,7 +882,7 @@ func (th squareIntegrableSumThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th squareIntegrableSumThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], z Typed[Fun2[Nat, Type0, Real]], n Typed[Nat]) Fact {
+func (th squareIntegrableSumThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], z ext.Typed[ext.Fun2[Nat, Type0, Real]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, z, n)
 }
 
@@ -865,7 +897,7 @@ func (th squareIntegrableSumThm) Read[S interface {
 	return squareIntegrableSumReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th squareIntegrableSumReading[Car0, Car1]) At[Type0 TypePhantom](z Typed[Fun2[Nat, Type0, Real]], n Typed[Nat]) Fact {
+func (th squareIntegrableSumReading[Car0, Car1]) At[Type0 TypePhantom](z ext.Typed[ext.Fun2[Nat, Type0, Real]], n ext.Typed[Nat]) Fact {
 	return th.fact.At(z, n)
 }
 
@@ -881,7 +913,7 @@ func (th subSigmaRealIntegralThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th subSigmaRealIntegralThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], G Typed[Set[Set[Type0]]], f Typed[Fun[Type0, Real]]) Fact {
+func (th subSigmaRealIntegralThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], G ext.Typed[ext.Set[ext.Set[Type0]]], f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, G, f)
 }
 
@@ -896,6 +928,6 @@ func (th subSigmaRealIntegralThm) Read[S interface {
 	return subSigmaRealIntegralReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th subSigmaRealIntegralReading[Car0, Car1]) At[Type0 TypePhantom](G Typed[Set[Set[Type0]]], f Typed[Fun[Type0, Real]]) Fact {
+func (th subSigmaRealIntegralReading[Car0, Car1]) At[Type0 TypePhantom](G ext.Typed[ext.Set[ext.Set[Type0]]], f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(G, f)
 }

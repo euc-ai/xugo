@@ -8,6 +8,7 @@ package frobenius_primes
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/symmetric_group"
@@ -36,7 +37,7 @@ func (th cyclicPrimeSeriesThm) DepName() string { return th.entry.Name }
 
 func (th cyclicPrimeSeriesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cyclicPrimeSeriesThm) At(K Typed[FieldOps[Complex]], g Typed[Permutation[Complex]]) Fact {
+func (th cyclicPrimeSeriesThm) At(K ext.Typed[FieldOps[Complex]], g ext.Typed[Permutation[Complex]]) Fact {
 	return At(th.entry, K, g)
 }
 
@@ -48,7 +49,7 @@ func (th cyclicPrimeSeriesThm) Read(instance any) cyclicPrimeSeriesReading {
 	return cyclicPrimeSeriesReading{fact: Read(th.entry, instance)}
 }
 
-func (th cyclicPrimeSeriesReading) At(g Typed[Permutation[Complex]]) Fact {
+func (th cyclicPrimeSeriesReading) At(g ext.Typed[Permutation[Complex]]) Fact {
 	return th.fact.At(g)
 }
 
@@ -64,7 +65,7 @@ func (th frobContinuationDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th frobContinuationDefThm) At(K Typed[FieldOps[Complex]], g Typed[Permutation[Complex]], f, r Typed[Fun[Complex, Complex]]) Fact {
+func (th frobContinuationDefThm) At(K ext.Typed[FieldOps[Complex]], g ext.Typed[Permutation[Complex]], f, r ext.Typed[ext.Fun[Complex, Complex]]) Fact {
 	return At(th.entry, K, g, f, r)
 }
 
@@ -80,7 +81,7 @@ func (th frobMassDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th frobMassDefThm) At(K Typed[FieldOps[Complex]], g Typed[Permutation[Complex]], p Typed[Nat]) Fact {
+func (th frobMassDefThm) At(K ext.Typed[FieldOps[Complex]], g ext.Typed[Permutation[Complex]], p ext.Typed[Nat]) Fact {
 	return At(th.entry, K, g, p)
 }
 
@@ -96,7 +97,7 @@ func (th frobResidueDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th frobResidueDefThm) At(K Typed[FieldOps[Complex]], g Typed[Permutation[Complex]]) Fact {
+func (th frobResidueDefThm) At(K ext.Typed[FieldOps[Complex]], g ext.Typed[Permutation[Complex]]) Fact {
 	return At(th.entry, K, g)
 }
 
@@ -112,7 +113,7 @@ func (th frobSeriesDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th frobSeriesDefThm) At(K Typed[FieldOps[Complex]], g Typed[Permutation[Complex]]) Fact {
+func (th frobSeriesDefThm) At(K ext.Typed[FieldOps[Complex]], g ext.Typed[Permutation[Complex]]) Fact {
 	return At(th.entry, K, g)
 }
 
@@ -124,7 +125,7 @@ func (th subfieldResiduesThm) DepName() string { return th.entry.Name }
 
 func (th subfieldResiduesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th subfieldResiduesThm) At(K, F Typed[FieldOps[Complex]], z Typed[Complex]) Fact {
+func (th subfieldResiduesThm) At(K, F ext.Typed[FieldOps[Complex]], z ext.Typed[Complex]) Fact {
 	return At(th.entry, K, F, z)
 }
 
@@ -136,7 +137,7 @@ func (th subfieldResiduesThm) Read(instance any) subfieldResiduesReading {
 	return subfieldResiduesReading{fact: Read(th.entry, instance)}
 }
 
-func (th subfieldResiduesReading) At(F Typed[FieldOps[Complex]], z Typed[Complex]) Fact {
+func (th subfieldResiduesReading) At(F ext.Typed[FieldOps[Complex]], z ext.Typed[Complex]) Fact {
 	return th.fact.At(F, z)
 }
 
@@ -148,7 +149,7 @@ func (th weightedChebotarevThm) DepName() string { return th.entry.Name }
 
 func (th weightedChebotarevThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th weightedChebotarevThm) At(K Typed[FieldOps[Complex]]) Fact {
+func (th weightedChebotarevThm) At(K ext.Typed[FieldOps[Complex]]) Fact {
 	return At(th.entry, K)
 }
 

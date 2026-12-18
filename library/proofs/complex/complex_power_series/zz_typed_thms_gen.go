@@ -7,6 +7,7 @@
 package complex_power_series
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	"github.com/euc-ai/xugo/library/registry"
@@ -31,7 +32,7 @@ func (th absExpThm) DepName() string { return th.entry.Name }
 
 func (th absExpThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th absExpThm) At(z Typed[Complex]) Fact {
+func (th absExpThm) At(z ext.Typed[Complex]) Fact {
 	return At(th.entry, z)
 }
 
@@ -43,7 +44,7 @@ func (th coefficientsUniqueThm) DepName() string { return th.entry.Name }
 
 func (th coefficientsUniqueThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th coefficientsUniqueThm) At(a, b Typed[Fun[Nat, Complex]], g Typed[Fun[Complex, Complex]], c Typed[Complex], ρ Typed[Real]) Fact {
+func (th coefficientsUniqueThm) At(a, b ext.Typed[ext.Fun[Nat, Complex]], g ext.Typed[ext.Fun[Complex, Complex]], c ext.Typed[Complex], ρ ext.Typed[Real]) Fact {
 	return At(th.entry, a, b, g, c, ρ)
 }
 
@@ -55,7 +56,7 @@ func (th coefficientsVanishThm) DepName() string { return th.entry.Name }
 
 func (th coefficientsVanishThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th coefficientsVanishThm) At(a Typed[Fun[Nat, Complex]], c Typed[Complex], ρ Typed[Real], n Typed[Nat]) Fact {
+func (th coefficientsVanishThm) At(a ext.Typed[ext.Fun[Nat, Complex]], c ext.Typed[Complex], ρ ext.Typed[Real], n ext.Typed[Nat]) Fact {
 	return At(th.entry, a, c, ρ, n)
 }
 
@@ -67,7 +68,7 @@ func (th cosDerivativeThm) DepName() string { return th.entry.Name }
 
 func (th cosDerivativeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cosDerivativeThm) At(z Typed[Complex]) Fact {
+func (th cosDerivativeThm) At(z ext.Typed[Complex]) Fact {
 	return At(th.entry, z)
 }
 
@@ -79,7 +80,7 @@ func (th expAddThm) DepName() string { return th.entry.Name }
 
 func (th expAddThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th expAddThm) At(z, w Typed[Complex]) Fact {
+func (th expAddThm) At(z, w ext.Typed[Complex]) Fact {
 	return At(th.entry, z, w)
 }
 
@@ -91,7 +92,7 @@ func (th expChainDerivativeThm) DepName() string { return th.entry.Name }
 
 func (th expChainDerivativeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th expChainDerivativeThm) At(g Typed[Fun[Complex, Complex]], s, d Typed[Complex]) Fact {
+func (th expChainDerivativeThm) At(g ext.Typed[ext.Fun[Complex, Complex]], s, d ext.Typed[Complex]) Fact {
 	return At(th.entry, g, s, d)
 }
 
@@ -111,7 +112,7 @@ func (th expDerivativeThm) DepName() string { return th.entry.Name }
 
 func (th expDerivativeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th expDerivativeThm) At(z Typed[Complex]) Fact {
+func (th expDerivativeThm) At(z ext.Typed[Complex]) Fact {
 	return At(th.entry, z)
 }
 
@@ -123,7 +124,7 @@ func (th expNonzeroThm) DepName() string { return th.entry.Name }
 
 func (th expNonzeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th expNonzeroThm) At(z Typed[Complex]) Fact {
+func (th expNonzeroThm) At(z ext.Typed[Complex]) Fact {
 	return At(th.entry, z)
 }
 
@@ -135,8 +136,36 @@ func (th expScaledDerivativeThm) DepName() string { return th.entry.Name }
 
 func (th expScaledDerivativeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th expScaledDerivativeThm) At(k, c Typed[Complex]) Fact {
+func (th expScaledDerivativeThm) At(k, c ext.Typed[Complex]) Fact {
 	return At(th.entry, k, c)
+}
+
+type expSumThm struct{ entry *registry.ProofEntry }
+
+func (th expSumThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th expSumThm) DepName() string { return th.entry.Name }
+
+func (th expSumThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th expSumThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th expSumThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Type0, Complex]]) Fact {
+	return th.Inst[Type0]().At(s, f)
+}
+
+type expSumReading struct{ fact Fact }
+
+func (th expSumReading) AsFact() Fact { return th.fact }
+
+func (th expSumThm) Read(instance any) expSumReading {
+	return expSumReading{fact: Read(th.entry, instance)}
+}
+
+func (th expSumReading) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0, Complex]]) Fact {
+	return th.fact.At(f)
 }
 
 type exponentialOfPrimitiveThm struct{ entry *registry.ProofEntry }
@@ -147,7 +176,7 @@ func (th exponentialOfPrimitiveThm) DepName() string { return th.entry.Name }
 
 func (th exponentialOfPrimitiveThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th exponentialOfPrimitiveThm) At(f, g, f_, g_ Typed[Fun[Complex, Complex]], c Typed[Real]) Fact {
+func (th exponentialOfPrimitiveThm) At(f, g, f_, g_ ext.Typed[ext.Fun[Complex, Complex]], c ext.Typed[Real]) Fact {
 	return At(th.entry, f, g, f_, g_, c)
 }
 
@@ -159,7 +188,7 @@ func (th powRemainderBoundThm) DepName() string { return th.entry.Name }
 
 func (th powRemainderBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th powRemainderBoundThm) At(c, h Typed[Complex], δ Typed[Real], n Typed[Nat]) Fact {
+func (th powRemainderBoundThm) At(c, h ext.Typed[Complex], δ ext.Typed[Real], n ext.Typed[Nat]) Fact {
 	return At(th.entry, c, h, δ, n)
 }
 
@@ -171,7 +200,7 @@ func (th powerSeriesAbelThm) DepName() string { return th.entry.Name }
 
 func (th powerSeriesAbelThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th powerSeriesAbelThm) At(a Typed[Fun[Nat, Complex]], r, z Typed[Complex]) Fact {
+func (th powerSeriesAbelThm) At(a ext.Typed[ext.Fun[Nat, Complex]], r, z ext.Typed[Complex]) Fact {
 	return At(th.entry, a, r, z)
 }
 
@@ -183,7 +212,7 @@ func (th powerSeriesAbelBoundedThm) DepName() string { return th.entry.Name }
 
 func (th powerSeriesAbelBoundedThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th powerSeriesAbelBoundedThm) At(a Typed[Fun[Nat, Complex]], r Typed[Complex], B Typed[Real], z Typed[Complex]) Fact {
+func (th powerSeriesAbelBoundedThm) At(a ext.Typed[ext.Fun[Nat, Complex]], r ext.Typed[Complex], B ext.Typed[Real], z ext.Typed[Complex]) Fact {
 	return At(th.entry, a, r, B, z)
 }
 
@@ -195,7 +224,7 @@ func (th powerSeriesAbsoluteBeyondThm) DepName() string { return th.entry.Name }
 
 func (th powerSeriesAbsoluteBeyondThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th powerSeriesAbsoluteBeyondThm) At(a Typed[Fun[Nat, Complex]], R Typed[Real], z Typed[Complex]) Fact {
+func (th powerSeriesAbsoluteBeyondThm) At(a ext.Typed[ext.Fun[Nat, Complex]], R ext.Typed[Real], z ext.Typed[Complex]) Fact {
 	return At(th.entry, a, R, z)
 }
 
@@ -207,7 +236,7 @@ func (th powerSeriesAbsoluteInsideThm) DepName() string { return th.entry.Name }
 
 func (th powerSeriesAbsoluteInsideThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th powerSeriesAbsoluteInsideThm) At(a Typed[Fun[Nat, Complex]], R Typed[Real], z Typed[Complex]) Fact {
+func (th powerSeriesAbsoluteInsideThm) At(a ext.Typed[ext.Fun[Nat, Complex]], R ext.Typed[Real], z ext.Typed[Complex]) Fact {
 	return At(th.entry, a, R, z)
 }
 
@@ -219,7 +248,7 @@ func (th powerSeriesAtCentreThm) DepName() string { return th.entry.Name }
 
 func (th powerSeriesAtCentreThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th powerSeriesAtCentreThm) At(a Typed[Fun[Nat, Complex]], c Typed[Complex]) Fact {
+func (th powerSeriesAtCentreThm) At(a ext.Typed[ext.Fun[Nat, Complex]], c ext.Typed[Complex]) Fact {
 	return At(th.entry, a, c)
 }
 
@@ -231,7 +260,7 @@ func (th powerSeriesDerivativeThm) DepName() string { return th.entry.Name }
 
 func (th powerSeriesDerivativeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th powerSeriesDerivativeThm) At(a Typed[Fun[Nat, Complex]], f Typed[Fun[Complex, Complex]], R Typed[Real], c Typed[Complex]) Fact {
+func (th powerSeriesDerivativeThm) At(a ext.Typed[ext.Fun[Nat, Complex]], f ext.Typed[ext.Fun[Complex, Complex]], R ext.Typed[Real], c ext.Typed[Complex]) Fact {
 	return At(th.entry, a, f, R, c)
 }
 
@@ -243,7 +272,7 @@ func (th powerSeriesDerivativeDiscThm) DepName() string { return th.entry.Name }
 
 func (th powerSeriesDerivativeDiscThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th powerSeriesDerivativeDiscThm) At(a Typed[Fun[Nat, Complex]], f Typed[Fun[Complex, Complex]], c Typed[Complex], R Typed[Real], w Typed[Complex]) Fact {
+func (th powerSeriesDerivativeDiscThm) At(a ext.Typed[ext.Fun[Nat, Complex]], f ext.Typed[ext.Fun[Complex, Complex]], c ext.Typed[Complex], R ext.Typed[Real], w ext.Typed[Complex]) Fact {
 	return At(th.entry, a, f, c, R, w)
 }
 
@@ -255,7 +284,7 @@ func (th powerSeriesDerivedConvergesThm) DepName() string { return th.entry.Name
 
 func (th powerSeriesDerivedConvergesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th powerSeriesDerivedConvergesThm) At(a Typed[Fun[Nat, Complex]], R Typed[Real], z Typed[Complex]) Fact {
+func (th powerSeriesDerivedConvergesThm) At(a ext.Typed[ext.Fun[Nat, Complex]], R ext.Typed[Real], z ext.Typed[Complex]) Fact {
 	return At(th.entry, a, R, z)
 }
 
@@ -267,7 +296,7 @@ func (th powerSeriesFactorThm) DepName() string { return th.entry.Name }
 
 func (th powerSeriesFactorThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th powerSeriesFactorThm) At(a Typed[Fun[Nat, Complex]], f Typed[Fun[Complex, Complex]], c Typed[Complex], R Typed[Real], m Typed[Nat]) Fact {
+func (th powerSeriesFactorThm) At(a ext.Typed[ext.Fun[Nat, Complex]], f ext.Typed[ext.Fun[Complex, Complex]], c ext.Typed[Complex], R ext.Typed[Real], m ext.Typed[Nat]) Fact {
 	return At(th.entry, a, f, c, R, m)
 }
 
@@ -279,7 +308,7 @@ func (th powerSeriesHolomorphicThm) DepName() string { return th.entry.Name }
 
 func (th powerSeriesHolomorphicThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th powerSeriesHolomorphicThm) At(a Typed[Fun[Nat, Complex]], f Typed[Fun[Complex, Complex]], R Typed[Real]) Fact {
+func (th powerSeriesHolomorphicThm) At(a ext.Typed[ext.Fun[Nat, Complex]], f ext.Typed[ext.Fun[Complex, Complex]], R ext.Typed[Real]) Fact {
 	return At(th.entry, a, f, R)
 }
 
@@ -291,7 +320,7 @@ func (th powerSeriesHolomorphicDiscThm) DepName() string { return th.entry.Name 
 
 func (th powerSeriesHolomorphicDiscThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th powerSeriesHolomorphicDiscThm) At(a Typed[Fun[Nat, Complex]], f Typed[Fun[Complex, Complex]], c Typed[Complex], R Typed[Real]) Fact {
+func (th powerSeriesHolomorphicDiscThm) At(a ext.Typed[ext.Fun[Nat, Complex]], f ext.Typed[ext.Fun[Complex, Complex]], c ext.Typed[Complex], R ext.Typed[Real]) Fact {
 	return At(th.entry, a, f, c, R)
 }
 
@@ -303,6 +332,6 @@ func (th sinDerivativeThm) DepName() string { return th.entry.Name }
 
 func (th sinDerivativeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sinDerivativeThm) At(z Typed[Complex]) Fact {
+func (th sinDerivativeThm) At(z ext.Typed[Complex]) Fact {
 	return At(th.entry, z)
 }

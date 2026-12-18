@@ -8,8 +8,10 @@ package formal_composition
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/registry"
@@ -23,8 +25,57 @@ import (
 // family reads it from there, so the Go type is ONE type wherever a
 // signature spells it. A proof file of this family names them bare.
 type (
-	RingOps[X TypePhantom] = module_record.RingOps[X]
+	FieldOps[X TypePhantom] = field.FieldOps[X]
+	RingOps[X TypePhantom]  = module_record.RingOps[X]
 )
+
+type alternatingPowersInverseThm struct{ entry *registry.ProofEntry }
+
+func (th alternatingPowersInverseThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th alternatingPowersInverseThm) DepName() string { return th.entry.Name }
+
+func (th alternatingPowersInverseThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th alternatingPowersInverseThm) At(g ext.Typed[ext.Fun[Nat, Real]], m ext.Typed[Nat]) Fact {
+	return At(th.entry, g, m)
+}
+
+type composeLiftLagrangeThm struct{ entry *registry.ProofEntry }
+
+func (th composeLiftLagrangeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th composeLiftLagrangeThm) DepName() string { return th.entry.Name }
+
+func (th composeLiftLagrangeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th composeLiftLagrangeThm) At(S ext.Typed[ext.Set[Real]], f, g ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, S, f, g)
+}
+
+type expOfLogCoefficientsThm struct{ entry *registry.ProofEntry }
+
+func (th expOfLogCoefficientsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th expOfLogCoefficientsThm) DepName() string { return th.entry.Name }
+
+func (th expOfLogCoefficientsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th expOfLogCoefficientsThm) At(n ext.Typed[Nat]) Fact {
+	return At(th.entry, n)
+}
+
+type expTailEulerDerivativeThm struct{ entry *registry.ProofEntry }
+
+func (th expTailEulerDerivativeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th expTailEulerDerivativeThm) DepName() string { return th.entry.Name }
+
+func (th expTailEulerDerivativeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th expTailEulerDerivativeThm) At(j ext.Typed[Nat]) Fact {
+	return At(th.entry, j)
+}
 
 type finiteVariableSeriesThm struct{ entry *registry.ProofEntry }
 
@@ -38,7 +89,7 @@ func (th finiteVariableSeriesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th finiteVariableSeriesThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], I, J Typed[Set[Nat]], x Typed[Fun2[Nat, Fun[Nat, Nat], Type0]]) Fact {
+func (th finiteVariableSeriesThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], I, J ext.Typed[ext.Set[Nat]], x ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.Inst[Type0]().At(R, I, J, x)
 }
 
@@ -53,7 +104,7 @@ func (th finiteVariableSeriesThm) Read[S interface {
 	return finiteVariableSeriesReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th finiteVariableSeriesReading[Car0]) At[Type0 TypePhantom](I, J Typed[Set[Nat]], x Typed[Fun2[Nat, Fun[Nat, Nat], Type0]]) Fact {
+func (th finiteVariableSeriesReading[Car0]) At[Type0 TypePhantom](I, J ext.Typed[ext.Set[Nat]], x ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.fact.At(I, J, x)
 }
 
@@ -73,8 +124,117 @@ func (th formalComposeDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th formalComposeDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], I, J Typed[Set[Nat]], p Typed[Fun[Fun[Nat, Nat], Type0]], x Typed[Fun2[Nat, Fun[Nat, Nat], Type0]], m Typed[Fun[Nat, Nat]]) Fact {
+func (th formalComposeDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], I, J ext.Typed[ext.Set[Nat]], p ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]], x ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Type0]], m ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return th.Inst[Type0]().At(R, I, J, p, x, m)
+}
+
+type formalComposeHomThm struct{ entry *registry.ProofEntry }
+
+func (th formalComposeHomThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th formalComposeHomThm) DepName() string { return th.entry.Name }
+
+func (th formalComposeHomThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th formalComposeHomThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th formalComposeHomThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], I, J ext.Typed[ext.Set[Nat]], x ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Type0]]) Fact {
+	return th.Inst[Type0]().At(R, I, J, x)
+}
+
+type formalComposeHomReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th formalComposeHomReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th formalComposeHomThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) formalComposeHomReading[Car0] {
+	return formalComposeHomReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th formalComposeHomReading[Car0]) At[Type0 TypePhantom](I, J ext.Typed[ext.Set[Nat]], x ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Type0]]) Fact {
+	return th.fact.At(I, J, x)
+}
+
+type formalComposeStableThm struct{ entry *registry.ProofEntry }
+
+func (th formalComposeStableThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th formalComposeStableThm) DepName() string { return th.entry.Name }
+
+func (th formalComposeStableThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th formalComposeStableThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th formalComposeStableThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], I, J ext.Typed[ext.Set[Nat]], x ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Type0]], p ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]], d ext.Typed[Nat], m ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return th.Inst[Type0]().At(R, I, J, x, p, d, m)
+}
+
+type formalComposeStableReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th formalComposeStableReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th formalComposeStableThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) formalComposeStableReading[Car0] {
+	return formalComposeStableReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th formalComposeStableReading[Car0]) At[Type0 TypePhantom](I, J ext.Typed[ext.Set[Nat]], x ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Type0]], p ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]], d ext.Typed[Nat], m ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return th.fact.At(I, J, x, p, d, m)
+}
+
+type formalComposeTruncationThm struct{ entry *registry.ProofEntry }
+
+func (th formalComposeTruncationThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th formalComposeTruncationThm) DepName() string { return th.entry.Name }
+
+func (th formalComposeTruncationThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th formalComposeTruncationThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th formalComposeTruncationThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], I, J ext.Typed[ext.Set[Nat]], x ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Type0]], d ext.Typed[Nat], p ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
+	return th.Inst[Type0]().At(R, I, J, x, d, p)
+}
+
+type formalComposeVarThm struct{ entry *registry.ProofEntry }
+
+func (th formalComposeVarThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th formalComposeVarThm) DepName() string { return th.entry.Name }
+
+func (th formalComposeVarThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th formalComposeVarThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th formalComposeVarThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], I, J ext.Typed[ext.Set[Nat]], x ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Type0]], i ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(R, I, J, x, i)
+}
+
+type formalComposeVarReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th formalComposeVarReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th formalComposeVarThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) formalComposeVarReading[Car0] {
+	return formalComposeVarReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th formalComposeVarReading[Car0]) At[Type0 TypePhantom](I, J ext.Typed[ext.Set[Nat]], x ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Type0]], i ext.Typed[Nat]) Fact {
+	return th.fact.At(I, J, x, i)
 }
 
 type formalExpLogThm struct{ entry *registry.ProofEntry }
@@ -85,8 +245,8 @@ func (th formalExpLogThm) DepName() string { return th.entry.Name }
 
 func (th formalExpLogThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th formalExpLogThm) At(n Typed[Nat], x, y Typed[Real]) Fact {
-	return At(th.entry, n, x, y)
+func (th formalExpLogThm) At(n ext.Typed[Nat]) Fact {
+	return At(th.entry, n)
 }
 
 type formalLagrangeTermDefThm struct{ entry *registry.ProofEntry }
@@ -101,8 +261,195 @@ func (th formalLagrangeTermDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th formalLagrangeTermDefThm) At(f, g Typed[Fun[Nat, Real]], n Typed[Nat]) Fact {
+func (th formalLagrangeTermDefThm) At(f, g ext.Typed[ext.Fun[Nat, Real]], n ext.Typed[Nat]) Fact {
 	return At(th.entry, f, g, n)
+}
+
+type formalSeriesCommRingOnThm struct{ entry *registry.ProofEntry }
+
+func (th formalSeriesCommRingOnThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th formalSeriesCommRingOnThm) DepName() string { return th.entry.Name }
+
+func (th formalSeriesCommRingOnThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th formalSeriesCommRingOnThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th formalSeriesCommRingOnThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], I ext.Typed[ext.Set[Nat]]) Fact {
+	return th.Inst[Type0]().At(R, I)
+}
+
+type formalSeriesCommRingOnReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th formalSeriesCommRingOnReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th formalSeriesCommRingOnThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) formalSeriesCommRingOnReading[Car0] {
+	return formalSeriesCommRingOnReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th formalSeriesCommRingOnReading[Car0]) At(I ext.Typed[ext.Set[Nat]]) Fact {
+	return th.fact.At(I)
+}
+
+type formalSeriesConstHomThm struct{ entry *registry.ProofEntry }
+
+func (th formalSeriesConstHomThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th formalSeriesConstHomThm) DepName() string { return th.entry.Name }
+
+func (th formalSeriesConstHomThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th formalSeriesConstHomThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th formalSeriesConstHomThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Nat]]) Fact {
+	return th.Inst[Type0]().At(R, J)
+}
+
+type formalSeriesConstHomReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th formalSeriesConstHomReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th formalSeriesConstHomThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) formalSeriesConstHomReading[Car0] {
+	return formalSeriesConstHomReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th formalSeriesConstHomReading[Car0]) At(J ext.Typed[ext.Set[Nat]]) Fact {
+	return th.fact.At(J)
+}
+
+type formalSeriesInclusionHomThm struct{ entry *registry.ProofEntry }
+
+func (th formalSeriesInclusionHomThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th formalSeriesInclusionHomThm) DepName() string { return th.entry.Name }
+
+func (th formalSeriesInclusionHomThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th formalSeriesInclusionHomThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th formalSeriesInclusionHomThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], I, J ext.Typed[ext.Set[Nat]]) Fact {
+	return th.Inst[Type0]().At(R, I, J)
+}
+
+type formalSeriesInclusionHomReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th formalSeriesInclusionHomReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th formalSeriesInclusionHomThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) formalSeriesInclusionHomReading[Car0] {
+	return formalSeriesInclusionHomReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th formalSeriesInclusionHomReading[Car0]) At(I, J ext.Typed[ext.Set[Nat]]) Fact {
+	return th.fact.At(I, J)
+}
+
+type formalSeriesMemberThm struct{ entry *registry.ProofEntry }
+
+func (th formalSeriesMemberThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th formalSeriesMemberThm) DepName() string { return th.entry.Name }
+
+func (th formalSeriesMemberThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th formalSeriesMemberThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th formalSeriesMemberThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], I ext.Typed[ext.Set[Nat]], p ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
+	return th.Inst[Type0]().At(R, I, p)
+}
+
+type formalSeriesMulInThm struct{ entry *registry.ProofEntry }
+
+func (th formalSeriesMulInThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th formalSeriesMulInThm) DepName() string { return th.entry.Name }
+
+func (th formalSeriesMulInThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th formalSeriesMulInThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th formalSeriesMulInThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], I ext.Typed[ext.Set[Nat]], p, q ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
+	return th.Inst[Type0]().At(R, I, p, q)
+}
+
+type formalSeriesMulInReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th formalSeriesMulInReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th formalSeriesMulInThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) formalSeriesMulInReading[Car0] {
+	return formalSeriesMulInReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th formalSeriesMulInReading[Car0]) At[Type0 TypePhantom](I ext.Typed[ext.Set[Nat]], p, q ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
+	return th.fact.At(I, p, q)
+}
+
+type formalSeriesMulOneThm struct{ entry *registry.ProofEntry }
+
+func (th formalSeriesMulOneThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th formalSeriesMulOneThm) DepName() string { return th.entry.Name }
+
+func (th formalSeriesMulOneThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th formalSeriesMulOneThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th formalSeriesMulOneThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], I ext.Typed[ext.Set[Nat]], p ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
+	return th.Inst[Type0]().At(R, I, p)
+}
+
+type formalSeriesMulOneReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th formalSeriesMulOneReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th formalSeriesMulOneThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) formalSeriesMulOneReading[Car0] {
+	return formalSeriesMulOneReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th formalSeriesMulOneReading[Car0]) At[Type0 TypePhantom](I ext.Typed[ext.Set[Nat]], p ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
+	return th.fact.At(I, p)
+}
+
+type formalSeriesPolynomialsThm struct{ entry *registry.ProofEntry }
+
+func (th formalSeriesPolynomialsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th formalSeriesPolynomialsThm) DepName() string { return th.entry.Name }
+
+func (th formalSeriesPolynomialsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th formalSeriesPolynomialsThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th formalSeriesPolynomialsThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], I ext.Typed[ext.Set[Nat]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
+	return th.Inst[Type0]().At(R, I, f)
 }
 
 type formalSeriesRingDefThm struct{ entry *registry.ProofEntry }
@@ -121,8 +468,114 @@ func (th formalSeriesRingDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th formalSeriesRingDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], I Typed[Set[Nat]]) Fact {
+func (th formalSeriesRingDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], I ext.Typed[ext.Set[Nat]]) Fact {
 	return th.Inst[Type0]().At(R, I)
+}
+
+type formalSubstitutionTruncationThm struct{ entry *registry.ProofEntry }
+
+func (th formalSubstitutionTruncationThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th formalSubstitutionTruncationThm) DepName() string { return th.entry.Name }
+
+func (th formalSubstitutionTruncationThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th formalSubstitutionTruncationThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th formalSubstitutionTruncationThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], I, J ext.Typed[ext.Set[Nat]], x ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Type0]], q ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]], d ext.Typed[Nat], m ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return th.Inst[Type0]().At(R, I, J, x, q, d, m)
+}
+
+type formalSubstitutionTruncationReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th formalSubstitutionTruncationReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th formalSubstitutionTruncationThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) formalSubstitutionTruncationReading[Car0] {
+	return formalSubstitutionTruncationReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th formalSubstitutionTruncationReading[Car0]) At[Type0 TypePhantom](I, J ext.Typed[ext.Set[Nat]], x ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Type0]], q ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]], d ext.Typed[Nat], m ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return th.fact.At(I, J, x, q, d, m)
+}
+
+type formalTruncationAddThm struct{ entry *registry.ProofEntry }
+
+func (th formalTruncationAddThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th formalTruncationAddThm) DepName() string { return th.entry.Name }
+
+func (th formalTruncationAddThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th formalTruncationAddThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th formalTruncationAddThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], I ext.Typed[ext.Set[Nat]], d ext.Typed[Nat], p, q ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
+	return th.Inst[Type0]().At(R, I, d, p, q)
+}
+
+type formalTruncationAddReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th formalTruncationAddReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th formalTruncationAddThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) formalTruncationAddReading[Car0] {
+	return formalTruncationAddReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th formalTruncationAddReading[Car0]) At[Type0 TypePhantom](I ext.Typed[ext.Set[Nat]], d ext.Typed[Nat], p, q ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
+	return th.fact.At(I, d, p, q)
+}
+
+type formalTruncationAgreesThm struct{ entry *registry.ProofEntry }
+
+func (th formalTruncationAgreesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th formalTruncationAgreesThm) DepName() string { return th.entry.Name }
+
+func (th formalTruncationAgreesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th formalTruncationAgreesThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th formalTruncationAgreesThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], I ext.Typed[ext.Set[Nat]], d ext.Typed[Nat], p ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]], m ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return th.Inst[Type0]().At(R, I, d, p, m)
+}
+
+type formalTruncationConstThm struct{ entry *registry.ProofEntry }
+
+func (th formalTruncationConstThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th formalTruncationConstThm) DepName() string { return th.entry.Name }
+
+func (th formalTruncationConstThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th formalTruncationConstThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th formalTruncationConstThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], I ext.Typed[ext.Set[Nat]], d ext.Typed[Nat], c ext.Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(R, I, d, c)
+}
+
+type formalTruncationConstReading struct{ fact Fact }
+
+func (th formalTruncationConstReading) AsFact() Fact { return th.fact }
+
+func (th formalTruncationConstThm) Read(instance any) formalTruncationConstReading {
+	return formalTruncationConstReading{fact: Read(th.entry, instance)}
+}
+
+func (th formalTruncationConstReading) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], d ext.Typed[Nat], c ext.Typed[Type0]) Fact {
+	return th.fact.At(R, d, c)
 }
 
 type formalTruncationDefThm struct{ entry *registry.ProofEntry }
@@ -141,8 +594,286 @@ func (th formalTruncationDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th formalTruncationDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], I Typed[Set[Nat]], d Typed[Nat], p Typed[Fun[Fun[Nat, Nat], Type0]], m Typed[Fun[Nat, Nat]]) Fact {
+func (th formalTruncationDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], I ext.Typed[ext.Set[Nat]], d ext.Typed[Nat], p ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]], m ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return th.Inst[Type0]().At(R, I, d, p, m)
+}
+
+type formalTruncationInThm struct{ entry *registry.ProofEntry }
+
+func (th formalTruncationInThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th formalTruncationInThm) DepName() string { return th.entry.Name }
+
+func (th formalTruncationInThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th formalTruncationInThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th formalTruncationInThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], I ext.Typed[ext.Set[Nat]], d ext.Typed[Nat], p ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
+	return th.Inst[Type0]().At(R, I, d, p)
+}
+
+type formalTruncationInReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th formalTruncationInReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th formalTruncationInThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) formalTruncationInReading[Car0] {
+	return formalTruncationInReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th formalTruncationInReading[Car0]) At[Type0 TypePhantom](I ext.Typed[ext.Set[Nat]], d ext.Typed[Nat], p ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
+	return th.fact.At(I, d, p)
+}
+
+type formalTruncationMulThm struct{ entry *registry.ProofEntry }
+
+func (th formalTruncationMulThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th formalTruncationMulThm) DepName() string { return th.entry.Name }
+
+func (th formalTruncationMulThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th formalTruncationMulThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th formalTruncationMulThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], I ext.Typed[ext.Set[Nat]], d ext.Typed[Nat], p, q ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
+	return th.Inst[Type0]().At(R, I, d, p, q)
+}
+
+type formalTruncationMulReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th formalTruncationMulReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th formalTruncationMulThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) formalTruncationMulReading[Car0] {
+	return formalTruncationMulReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th formalTruncationMulReading[Car0]) At[Type0 TypePhantom](I ext.Typed[ext.Set[Nat]], d ext.Typed[Nat], p, q ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
+	return th.fact.At(I, d, p, q)
+}
+
+type formalTruncationPolynomialThm struct{ entry *registry.ProofEntry }
+
+func (th formalTruncationPolynomialThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th formalTruncationPolynomialThm) DepName() string { return th.entry.Name }
+
+func (th formalTruncationPolynomialThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th formalTruncationPolynomialThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th formalTruncationPolynomialThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], I ext.Typed[ext.Set[Nat]], d ext.Typed[Nat], p ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
+	return th.Inst[Type0]().At(R, I, d, p)
+}
+
+type formalTruncationPolynomialReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th formalTruncationPolynomialReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th formalTruncationPolynomialThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) formalTruncationPolynomialReading[Car0] {
+	return formalTruncationPolynomialReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th formalTruncationPolynomialReading[Car0]) At[Type0 TypePhantom](I ext.Typed[ext.Set[Nat]], d ext.Typed[Nat], p ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
+	return th.fact.At(I, d, p)
+}
+
+type formalTruncationShiftThm struct{ entry *registry.ProofEntry }
+
+func (th formalTruncationShiftThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th formalTruncationShiftThm) DepName() string { return th.entry.Name }
+
+func (th formalTruncationShiftThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th formalTruncationShiftThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th formalTruncationShiftThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], I ext.Typed[ext.Set[Nat]], d, i ext.Typed[Nat], q ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
+	return th.Inst[Type0]().At(R, I, d, i, q)
+}
+
+type formalTruncationShiftReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th formalTruncationShiftReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th formalTruncationShiftThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) formalTruncationShiftReading[Car0] {
+	return formalTruncationShiftReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th formalTruncationShiftReading[Car0]) At[Type0 TypePhantom](I ext.Typed[ext.Set[Nat]], d, i ext.Typed[Nat], q ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
+	return th.fact.At(I, d, i, q)
+}
+
+type formalTruncationTwiceThm struct{ entry *registry.ProofEntry }
+
+func (th formalTruncationTwiceThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th formalTruncationTwiceThm) DepName() string { return th.entry.Name }
+
+func (th formalTruncationTwiceThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th formalTruncationTwiceThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th formalTruncationTwiceThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], I ext.Typed[ext.Set[Nat]], d, e ext.Typed[Nat], p ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
+	return th.Inst[Type0]().At(R, I, d, e, p)
+}
+
+type formalTruncationTwiceReading struct{ fact Fact }
+
+func (th formalTruncationTwiceReading) AsFact() Fact { return th.fact }
+
+func (th formalTruncationTwiceThm) Read(instance any) formalTruncationTwiceReading {
+	return formalTruncationTwiceReading{fact: Read(th.entry, instance)}
+}
+
+func (th formalTruncationTwiceReading) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], I ext.Typed[ext.Set[Nat]], p ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
+	return th.fact.At(R, I, p)
+}
+
+type formalTruncationVarThm struct{ entry *registry.ProofEntry }
+
+func (th formalTruncationVarThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th formalTruncationVarThm) DepName() string { return th.entry.Name }
+
+func (th formalTruncationVarThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th formalTruncationVarThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th formalTruncationVarThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], I ext.Typed[ext.Set[Nat]], d, i ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(R, I, d, i)
+}
+
+type formalTruncationVarReading struct{ fact Fact }
+
+func (th formalTruncationVarReading) AsFact() Fact { return th.fact }
+
+func (th formalTruncationVarThm) Read(instance any) formalTruncationVarReading {
+	return formalTruncationVarReading{fact: Read(th.entry, instance)}
+}
+
+func (th formalTruncationVarReading) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], d ext.Typed[Nat]) Fact {
+	return th.fact.At(R, d)
+}
+
+type lagrangeTermPowersThm struct{ entry *registry.ProofEntry }
+
+func (th lagrangeTermPowersThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th lagrangeTermPowersThm) DepName() string { return th.entry.Name }
+
+func (th lagrangeTermPowersThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th lagrangeTermPowersThm) At(f, g ext.Typed[ext.Fun[Nat, Real]], n ext.Typed[Nat]) Fact {
+	return At(th.entry, f, g, n)
+}
+
+type logOfExpCoefficientsThm struct{ entry *registry.ProofEntry }
+
+func (th logOfExpCoefficientsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th logOfExpCoefficientsThm) DepName() string { return th.entry.Name }
+
+func (th logOfExpCoefficientsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th logOfExpCoefficientsThm) At(n ext.Typed[Nat]) Fact {
+	return At(th.entry, n)
+}
+
+type powerEulerDerivativeThm struct{ entry *registry.ProofEntry }
+
+func (th powerEulerDerivativeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th powerEulerDerivativeThm) DepName() string { return th.entry.Name }
+
+func (th powerEulerDerivativeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th powerEulerDerivativeThm) At(g ext.Typed[ext.Fun[Nat, Real]], j, n ext.Typed[Nat]) Fact {
+	return At(th.entry, g, j, n)
+}
+
+type rationalLagrangeColumnThm struct{ entry *registry.ProofEntry }
+
+func (th rationalLagrangeColumnThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rationalLagrangeColumnThm) DepName() string { return th.entry.Name }
+
+func (th rationalLagrangeColumnThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rationalLagrangeColumnThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th rationalLagrangeColumnThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], f, g ext.Typed[ext.Fun[Nat, Real]], x ext.Typed[Type0], m ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(L, f, g, x, m)
+}
+
+type rationalLagrangeColumnReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th rationalLagrangeColumnReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th rationalLagrangeColumnThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) rationalLagrangeColumnReading[Car0] {
+	return rationalLagrangeColumnReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th rationalLagrangeColumnReading[Car0]) At[Type0 TypePhantom](f, g ext.Typed[ext.Fun[Nat, Real]], x *proof.Member[Type0, Car0], m ext.Typed[Nat]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(f, g, x, m), x)
+}
+
+type rationalPowerLowTermsThm struct{ entry *registry.ProofEntry }
+
+func (th rationalPowerLowTermsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rationalPowerLowTermsThm) DepName() string { return th.entry.Name }
+
+func (th rationalPowerLowTermsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rationalPowerLowTermsThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th rationalPowerLowTermsThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], g ext.Typed[ext.Fun[Nat, Real]], x ext.Typed[Type0], k, m ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(L, g, x, k, m)
+}
+
+type rationalPowerLowTermsReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th rationalPowerLowTermsReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th rationalPowerLowTermsThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) rationalPowerLowTermsReading[Car0] {
+	return rationalPowerLowTermsReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th rationalPowerLowTermsReading[Car0]) At[Type0 TypePhantom](g ext.Typed[ext.Fun[Nat, Real]], x *proof.Member[Type0, Car0], k, m ext.Typed[Nat]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(g, x, k, m), x)
 }
 
 type rationalSeriesLiftDefThm struct{ entry *registry.ProofEntry }
@@ -157,7 +888,7 @@ func (th rationalSeriesLiftDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th rationalSeriesLiftDefThm) At(a Typed[Fun[Nat, Real]], m Typed[Fun[Nat, Nat]]) Fact {
+func (th rationalSeriesLiftDefThm) At(a ext.Typed[ext.Fun[Nat, Real]], m ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return At(th.entry, a, m)
 }
 
@@ -173,7 +904,7 @@ func (th seriesExpTailDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th seriesExpTailDefThm) At(n Typed[Nat]) Fact {
+func (th seriesExpTailDefThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -189,6 +920,264 @@ func (th seriesLogTailDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th seriesLogTailDefThm) At(n Typed[Nat]) Fact {
+func (th seriesLogTailDefThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
+}
+
+type seriesTailsRationalThm struct{ entry *registry.ProofEntry }
+
+func (th seriesTailsRationalThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th seriesTailsRationalThm) DepName() string { return th.entry.Name }
+
+func (th seriesTailsRationalThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th seriesTailsRationalThm) At(i ext.Typed[Nat]) Fact {
+	return At(th.entry, i)
+}
+
+type substitutionEulerDerivativeThm struct{ entry *registry.ProofEntry }
+
+func (th substitutionEulerDerivativeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th substitutionEulerDerivativeThm) DepName() string { return th.entry.Name }
+
+func (th substitutionEulerDerivativeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th substitutionEulerDerivativeThm) At(c, g ext.Typed[ext.Fun[Nat, Real]], n ext.Typed[Nat]) Fact {
+	return At(th.entry, c, g, n)
+}
+
+type liftAddThm struct{ entry *registry.ProofEntry }
+
+func (th liftAddThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th liftAddThm) DepName() string { return th.entry.Name }
+
+func (th liftAddThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th liftAddThm) At(p, q ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, p, q)
+}
+
+type liftInThm struct{ entry *registry.ProofEntry }
+
+func (th liftInThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th liftInThm) DepName() string { return th.entry.Name }
+
+func (th liftInThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th liftInThm) At(S ext.Typed[ext.Set[Real]], p ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, S, p)
+}
+
+type liftMulThm struct{ entry *registry.ProofEntry }
+
+func (th liftMulThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th liftMulThm) DepName() string { return th.entry.Name }
+
+func (th liftMulThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th liftMulThm) At(p, q ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, p, q)
+}
+
+type liftScaleThm struct{ entry *registry.ProofEntry }
+
+func (th liftScaleThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th liftScaleThm) DepName() string { return th.entry.Name }
+
+func (th liftScaleThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th liftScaleThm) At(c ext.Typed[Real], p ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, c, p)
+}
+
+type liftVarThm struct{ entry *registry.ProofEntry }
+
+func (th liftVarThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th liftVarThm) DepName() string { return th.entry.Name }
+
+func (th liftVarThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th liftVarThm) At(S ext.Typed[ext.Set[Real]]) Fact {
+	return At(th.entry, S)
+}
+
+type monomialDegreeSplitThm struct{ entry *registry.ProofEntry }
+
+func (th monomialDegreeSplitThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th monomialDegreeSplitThm) DepName() string { return th.entry.Name }
+
+func (th monomialDegreeSplitThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th monomialDegreeSplitThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th monomialDegreeSplitThm) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], m, u ext.Typed[ext.Fun[Type0, Nat]]) Fact {
+	return th.Inst[Type0]().At(S, m, u)
+}
+
+type monomialDegreeSplitReading struct{ fact Fact }
+
+func (th monomialDegreeSplitReading) AsFact() Fact { return th.fact }
+
+func (th monomialDegreeSplitThm) Read(instance any) monomialDegreeSplitReading {
+	return monomialDegreeSplitReading{fact: Read(th.entry, instance)}
+}
+
+func (th monomialDegreeSplitReading) At[Type0 TypePhantom](m, u ext.Typed[ext.Fun[Type0, Nat]]) Fact {
+	return th.fact.At(m, u)
+}
+
+type monomialOfOneVariableThm struct{ entry *registry.ProofEntry }
+
+func (th monomialOfOneVariableThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th monomialOfOneVariableThm) DepName() string { return th.entry.Name }
+
+func (th monomialOfOneVariableThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th monomialOfOneVariableThm) At(m ext.Typed[ext.Fun[Nat, Nat]], j ext.Typed[Nat]) Fact {
+	return At(th.entry, m, j)
+}
+
+type monomialVarDegreeThm struct{ entry *registry.ProofEntry }
+
+func (th monomialVarDegreeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th monomialVarDegreeThm) DepName() string { return th.entry.Name }
+
+func (th monomialVarDegreeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th monomialVarDegreeThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th monomialVarDegreeThm) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], i ext.Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(S, i)
+}
+
+type monomialVarDegreeReading struct{ fact Fact }
+
+func (th monomialVarDegreeReading) AsFact() Fact { return th.fact }
+
+func (th monomialVarDegreeThm) Read(instance any) monomialVarDegreeReading {
+	return monomialVarDegreeReading{fact: Read(th.entry, instance)}
+}
+
+type polynomialRestrictionThm struct{ entry *registry.ProofEntry }
+
+func (th polynomialRestrictionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th polynomialRestrictionThm) DepName() string { return th.entry.Name }
+
+func (th polynomialRestrictionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th polynomialRestrictionThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th polynomialRestrictionThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], I ext.Typed[ext.Set[Nat]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]], P ext.Typed[ext.Set[ext.Fun[Nat, Nat]]]) Fact {
+	return th.Inst[Type0]().At(R, I, f, P)
+}
+
+type polynomialRestrictionReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th polynomialRestrictionReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th polynomialRestrictionThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) polynomialRestrictionReading[Car0] {
+	return polynomialRestrictionReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th polynomialRestrictionReading[Car0]) At[Type0 TypePhantom](I ext.Typed[ext.Set[Nat]], f ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]], P ext.Typed[ext.Set[ext.Fun[Nat, Nat]]]) Fact {
+	return th.fact.At(I, f, P)
+}
+
+type powerLiftThm struct{ entry *registry.ProofEntry }
+
+func (th powerLiftThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th powerLiftThm) DepName() string { return th.entry.Name }
+
+func (th powerLiftThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th powerLiftThm) At(S ext.Typed[ext.Set[Real]], g ext.Typed[ext.Fun[Nat, Real]], j ext.Typed[Nat]) Fact {
+	return At(th.entry, S, g, j)
+}
+
+type seriesMulLocalThm struct{ entry *registry.ProofEntry }
+
+func (th seriesMulLocalThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th seriesMulLocalThm) DepName() string { return th.entry.Name }
+
+func (th seriesMulLocalThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th seriesMulLocalThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th seriesMulLocalThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Nat]], d ext.Typed[Nat], f, F, G ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]], m ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return th.Inst[Type0]().At(R, J, d, f, F, G, m)
+}
+
+type seriesMulLocalReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th seriesMulLocalReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th seriesMulLocalThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) seriesMulLocalReading[Car0] {
+	return seriesMulLocalReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th seriesMulLocalReading[Car0]) At[Type0 TypePhantom](J ext.Typed[ext.Set[Nat]], d ext.Typed[Nat], f, F, G ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]], m ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return th.fact.At(J, d, f, F, G, m)
+}
+
+type termEvalThm struct{ entry *registry.ProofEntry }
+
+func (th termEvalThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th termEvalThm) DepName() string { return th.entry.Name }
+
+func (th termEvalThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th termEvalThm) At(S ext.Typed[ext.Set[Real]], g ext.Typed[ext.Fun[Nat, Real]], c ext.Typed[Real], j ext.Typed[Nat]) Fact {
+	return At(th.entry, S, g, c, j)
+}
+
+type termEvalReading struct{ fact Fact }
+
+func (th termEvalReading) AsFact() Fact { return th.fact }
+
+func (th termEvalThm) Read(instance any) termEvalReading {
+	return termEvalReading{fact: Read(th.entry, instance)}
+}
+
+func (th termEvalReading) At(g ext.Typed[ext.Fun[Nat, Real]], j ext.Typed[Nat]) Fact {
+	return th.fact.At(g, j)
+}
+
+type truncationEvalThm struct{ entry *registry.ProofEntry }
+
+func (th truncationEvalThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th truncationEvalThm) DepName() string { return th.entry.Name }
+
+func (th truncationEvalThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th truncationEvalThm) At(S ext.Typed[ext.Set[Real]], f, g ext.Typed[ext.Fun[Nat, Real]], d ext.Typed[Nat]) Fact {
+	return At(th.entry, S, f, g, d)
 }

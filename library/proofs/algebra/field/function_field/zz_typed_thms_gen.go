@@ -8,6 +8,7 @@ package function_field
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -37,7 +38,7 @@ func (th exactConstantFieldFiniteThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th exactConstantFieldFiniteThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], t Typed[Type0]) Fact {
+func (th exactConstantFieldFiniteThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k, L ext.Typed[ext.Set[Type0]], t ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, k, L, t)
 }
 
@@ -52,7 +53,7 @@ func (th exactConstantFieldFiniteThm) Read[S interface {
 	return exactConstantFieldFiniteReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th exactConstantFieldFiniteReading[Car0]) At[Type0 TypePhantom](k, L Typed[Set[Type0]], t Typed[Type0]) Fact {
+func (th exactConstantFieldFiniteReading[Car0]) At[Type0 TypePhantom](k, L ext.Typed[ext.Set[Type0]], t ext.Typed[Type0]) Fact {
 	return th.fact.At(k, L, t)
 }
 
@@ -68,7 +69,7 @@ func (th functionFieldEmbeddingThm) Inst(bindB, bindA TypeBinding) Fact {
 	return Inst(th.entry, bindB, bindA)
 }
 
-func (th functionFieldEmbeddingThm) At[Type0, Type1 TypePhantom](F Typed[FieldOps[Type0]], M Typed[FieldOps[Type1]], k_0, K_0 Typed[Set[Type0]], s Typed[Type0], σ Typed[Fun[Type0, Type1]], u Typed[Type1]) Fact {
+func (th functionFieldEmbeddingThm) At[Type0, Type1 TypePhantom](F ext.Typed[FieldOps[Type0]], M ext.Typed[FieldOps[Type1]], k_0, K_0 ext.Typed[ext.Set[Type0]], s ext.Typed[Type0], σ ext.Typed[ext.Fun[Type0, Type1]], u ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1]()).At(F, M, k_0, K_0, s, σ, u)
 }
 
@@ -83,7 +84,7 @@ func (th functionFieldEmbeddingThm) Read[S interface {
 	return functionFieldEmbeddingReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th functionFieldEmbeddingReading[Car0]) At[Type0, Type1 TypePhantom](M Typed[FieldOps[Type1]], k_0, K_0 Typed[Set[Type0]], s Typed[Type0], σ Typed[Fun[Type0, Type1]], u Typed[Type1]) Fact {
+func (th functionFieldEmbeddingReading[Car0]) At[Type0, Type1 TypePhantom](M ext.Typed[FieldOps[Type1]], k_0, K_0 ext.Typed[ext.Set[Type0]], s ext.Typed[Type0], σ ext.Typed[ext.Fun[Type0, Type1]], u ext.Typed[Type1]) Fact {
 	return th.fact.At(M, k_0, K_0, s, σ, u)
 }
 
@@ -103,7 +104,7 @@ func (th regularFunctionFieldDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th regularFunctionFieldDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], k, K Typed[Set[Type0]]) Fact {
+func (th regularFunctionFieldDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], k, K ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(F, k, K)
 }
 
@@ -119,7 +120,7 @@ func (th regularFunctionFieldInAmbientThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th regularFunctionFieldInAmbientThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, K Typed[Set[Type0]]) Fact {
+func (th regularFunctionFieldInAmbientThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k, K ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, k, K)
 }
 
@@ -134,7 +135,7 @@ func (th regularFunctionFieldInAmbientThm) Read[S interface {
 	return regularFunctionFieldInAmbientReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th regularFunctionFieldInAmbientReading[Car0]) At[Type0 TypePhantom](k, K Typed[Set[Type0]]) Fact {
+func (th regularFunctionFieldInAmbientReading[Car0]) At[Type0 TypePhantom](k, K ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(k, K)
 }
 
@@ -150,7 +151,7 @@ func (th regularFunctionFieldInRestrictionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th regularFunctionFieldInRestrictionThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, K Typed[Set[Type0]]) Fact {
+func (th regularFunctionFieldInRestrictionThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k, K ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, k, K)
 }
 
@@ -165,6 +166,6 @@ func (th regularFunctionFieldInRestrictionThm) Read[S interface {
 	return regularFunctionFieldInRestrictionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th regularFunctionFieldInRestrictionReading[Car0]) At[Type0 TypePhantom](k, K Typed[Set[Type0]]) Fact {
+func (th regularFunctionFieldInRestrictionReading[Car0]) At[Type0 TypePhantom](k, K ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(k, K)
 }

@@ -6,14 +6,13 @@ import (
 
 var TapMaximumDef = tapMaximumDefThm{family.Define(registry.DefEntry{
 	Name:  "TapMaximumDef",
-	Key:   "prop_560da8a4e61cfe44",
+	Key:   "prop_bcb3e68b2aa1462b",
 	Deps:  []registry.EntryLike{},
 	Const: "tap_maximum",
 	Type:  "set(num → real) → (num → real) → real",
 	Equations: []string{
 		"∀S:set(num → real). ∀x:(num → real). " +
-			"    tap_maximum(S, x) = " +
-			"    sup({dot⟨2⟩(real_add, real_mul, a, x) + a(2):real | a:num → real | a ∈ S})",
+			"    tap_maximum(S, x) = sup({plane_tap(a, x):real | a:num → real | a ∈ S})",
 	},
 })}
 

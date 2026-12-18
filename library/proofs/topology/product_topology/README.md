@@ -129,6 +129,8 @@ the product of the two metric topologies is `metric_space`'s.
 | `ProductFiniteSupportDense` | When the prescribed values lie in the active factors, the points of the product that differ from the prescribed point at finitely many coordinates are dense. |
 | `IndexedProductSeparable` | A countable indexed product of separable topologies is separable. |
 | `Tychonoff` | `(∀i. i ∈ J ⇒ compact_in(T(i), ⋃T(i))) ⇒ compact_in(indexed_product_topology(J, z, T), indexed_functions(J, z, λi. ⋃T(i)))` |
+| `IndexedPowerWhole` | The power of a space whose points are the whole type, over every index, has every function as a point. |
+| `IndexedPowerCompactIncluded` | A product of compact spaces, each included continuously in a space on the whole type, is compact in the power of that space. |
 
 The product of an indexed family is always a topology, generated on
 the indexed functions. Its finite modifications of one point by values

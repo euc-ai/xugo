@@ -494,3 +494,22 @@ var sameNamedSurface = map[string]bool{
 	"prop.MakeProp":                 true,
 	"prop.Normalize":                true,
 }
+
+var genericTypeAliases = map[string]bool{
+	"dimtypes.Mat":       true,
+	"dimtypes.Vec":       true,
+	"dimtypes.VecFun":    true,
+	"ext.Arrow":          true,
+	"ext.Arrow2":         true,
+	"ext.Expr":           true,
+	"ext.Fun":            true,
+	"ext.Fun2":           true,
+	"ext.Fun3":           true,
+	"ext.Op":             true,
+	"ext.Prod":           true,
+	"ext.Set":            true,
+	"ext.Typed":          true,
+	"proof.Inhabited":    true,
+	"proof.InhabitedMat": true,
+	"proof.Member":       true,
+}

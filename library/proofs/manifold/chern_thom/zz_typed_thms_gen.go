@@ -8,6 +8,7 @@ package chern_thom
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/manifold/smooth_manifold"
 	"github.com/euc-ai/xugo/library/proofs/topology/k_compact_support"
@@ -40,7 +41,7 @@ func (th chernThomThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chernThomThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E Typed[ProjectionBundleOps[Type0]], r Typed[Nat], a Typed[Set[RelativeTriple[Type0]]], k Typed[Nat]) Fact {
+func (th chernThomThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], E ext.Typed[ProjectionBundleOps[Type0]], r ext.Typed[Nat], a ext.Typed[ext.Set[RelativeTriple[Type0]]], k ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, E, r, a, k)
 }
 
@@ -52,7 +53,7 @@ func (th chernThomThm) Read(instance any) chernThomReading {
 	return chernThomReading{fact: Read(th.entry, instance)}
 }
 
-func (th chernThomReading) At[Type0 TypePhantom](r Typed[Nat], a Typed[Set[RelativeTriple[Type0]]], k Typed[Nat]) Fact {
+func (th chernThomReading) At[Type0 TypePhantom](r ext.Typed[Nat], a ext.Typed[ext.Set[RelativeTriple[Type0]]], k ext.Typed[Nat]) Fact {
 	return th.fact.At(r, a, k)
 }
 
@@ -70,7 +71,7 @@ func (th dualDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th dualDefThm) At[Type0 TypePhantom](E Typed[ProjectionBundleOps[Type0]]) Fact {
+func (th dualDefThm) At[Type0 TypePhantom](E ext.Typed[ProjectionBundleOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(E)
 }
 
@@ -86,7 +87,7 @@ func (th inverseToddThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th inverseToddThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E Typed[ProjectionBundleOps[Type0]]) Fact {
+func (th inverseToddThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], E ext.Typed[ProjectionBundleOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, E)
 }
 
@@ -114,7 +115,7 @@ func (th inverseToddDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th inverseToddDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E Typed[ProjectionBundleOps[Type0]]) Fact {
+func (th inverseToddDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], E ext.Typed[ProjectionBundleOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, E)
 }
 
@@ -130,7 +131,7 @@ func (th lineKoszulCharacterThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th lineKoszulCharacterThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E Typed[ProjectionBundleOps[Type0]], r Typed[Nat], a Typed[Set[RelativeTriple[Type0]]], k Typed[Nat]) Fact {
+func (th lineKoszulCharacterThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], E ext.Typed[ProjectionBundleOps[Type0]], r ext.Typed[Nat], a ext.Typed[ext.Set[RelativeTriple[Type0]]], k ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, E, r, a, k)
 }
 
@@ -142,7 +143,7 @@ func (th lineKoszulCharacterThm) Read(instance any) lineKoszulCharacterReading {
 	return lineKoszulCharacterReading{fact: Read(th.entry, instance)}
 }
 
-func (th lineKoszulCharacterReading) At[Type0 TypePhantom](r Typed[Nat], a Typed[Set[RelativeTriple[Type0]]], k Typed[Nat]) Fact {
+func (th lineKoszulCharacterReading) At[Type0 TypePhantom](r ext.Typed[Nat], a ext.Typed[ext.Set[RelativeTriple[Type0]]], k ext.Typed[Nat]) Fact {
 	return th.fact.At(r, a, k)
 }
 
@@ -162,6 +163,6 @@ func (th correctedCharacterDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th correctedCharacterDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E Typed[ProjectionBundleOps[Type0]], a Typed[Set[RelativeTriple[Type0]]], k Typed[Nat]) Fact {
+func (th correctedCharacterDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], E ext.Typed[ProjectionBundleOps[Type0]], a ext.Typed[ext.Set[RelativeTriple[Type0]]], k ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, E, a, k)
 }

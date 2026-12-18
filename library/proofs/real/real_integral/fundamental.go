@@ -1021,8 +1021,8 @@ var DerivativeUnderIntegral = derivativeUnderIntegralThm{family.Add(registry.Pro
 					Binders:    "∀h:real.",
 					Hypotheses: []string{"|h| < d"},
 					Conclusion: "|real_integral(F(t + h), a, b) - " +
-						"real_integral(F(t), a, b) - " +
-						"real_integral(G(t), a, b) * h| ≤ " +
+						"    real_integral(F(t), a, b) - " +
+						"    real_integral(G(t), a, b) * h| ≤ " +
 						"K * (b - a) * h ^ 2",
 				},
 				Derive(func(e *Argument) {

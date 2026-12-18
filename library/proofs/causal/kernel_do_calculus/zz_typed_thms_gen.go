@@ -8,6 +8,7 @@ package kernel_do_calculus
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/causal/structural_model"
 	"github.com/euc-ai/xugo/library/proofs/datatypes/option"
@@ -47,7 +48,7 @@ func (th backdoorAdjustmentKernelThm) Inst(bindA, bindB, bindI TypeBinding) Fact
 	return Inst(th.entry, bindA, bindB, bindI)
 }
 
-func (th backdoorAdjustmentKernelThm) At[Type0, Type1, Type2 TypePhantom](M Typed[ScmModel[Type0, Type1, Type2]], X, Y, Z Typed[Set[Type2]], K Typed[Fun2[Fun[Type2, Type1], Set[Fun[Type2, Type1]], ExtendedNonnegReal]]) Fact {
+func (th backdoorAdjustmentKernelThm) At[Type0, Type1, Type2 TypePhantom](M ext.Typed[ScmModel[Type0, Type1, Type2]], X, Y, Z ext.Typed[ext.Set[Type2]], K ext.Typed[ext.Fun2[ext.Fun[Type2, Type1], ext.Set[ext.Fun[Type2, Type1]], ExtendedNonnegReal]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindI[Type2]()).At(M, X, Y, Z, K)
 }
 
@@ -59,7 +60,7 @@ func (th backdoorAdjustmentKernelThm) Read(instance any) backdoorAdjustmentKerne
 	return backdoorAdjustmentKernelReading{fact: Read(th.entry, instance)}
 }
 
-func (th backdoorAdjustmentKernelReading) At[Type1, Type2 TypePhantom](X, Y, Z Typed[Set[Type2]], K Typed[Fun2[Fun[Type2, Type1], Set[Fun[Type2, Type1]], ExtendedNonnegReal]]) Fact {
+func (th backdoorAdjustmentKernelReading) At[Type1, Type2 TypePhantom](X, Y, Z ext.Typed[ext.Set[Type2]], K ext.Typed[ext.Fun2[ext.Fun[Type2, Type1], ext.Set[ext.Fun[Type2, Type1]], ExtendedNonnegReal]]) Fact {
 	return th.fact.At(X, Y, Z, K)
 }
 
@@ -75,7 +76,7 @@ func (th kernelDoDeleteThm) Inst(bindA, bindB, bindI TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindI)
 }
 
-func (th kernelDoDeleteThm) At[Type0, Type1, Type2 TypePhantom](M Typed[ScmModel[Type0, Type1, Type2]], X, Y, Z, W Typed[Set[Type2]], v Typed[Fun[Type2, Type1]]) Fact {
+func (th kernelDoDeleteThm) At[Type0, Type1, Type2 TypePhantom](M ext.Typed[ScmModel[Type0, Type1, Type2]], X, Y, Z, W ext.Typed[ext.Set[Type2]], v ext.Typed[ext.Fun[Type2, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindI[Type2]()).At(M, X, Y, Z, W, v)
 }
 
@@ -87,7 +88,7 @@ func (th kernelDoDeleteThm) Read(instance any) kernelDoDeleteReading {
 	return kernelDoDeleteReading{fact: Read(th.entry, instance)}
 }
 
-func (th kernelDoDeleteReading) At[Type1, Type2 TypePhantom](X, Y, Z, W Typed[Set[Type2]], v Typed[Fun[Type2, Type1]]) Fact {
+func (th kernelDoDeleteReading) At[Type1, Type2 TypePhantom](X, Y, Z, W ext.Typed[ext.Set[Type2]], v ext.Typed[ext.Fun[Type2, Type1]]) Fact {
 	return th.fact.At(X, Y, Z, W, v)
 }
 
@@ -103,7 +104,7 @@ func (th kernelDoDeleteVersionThm) Inst(bindA, bindB, bindI TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindI)
 }
 
-func (th kernelDoDeleteVersionThm) At[Type0, Type1, Type2 TypePhantom](M Typed[ScmModel[Type0, Type1, Type2]], X, Y, Z, W Typed[Set[Type2]], v Typed[Fun[Type2, Type1]], K Typed[Fun2[Fun[Type2, Type1], Set[Fun[Type2, Type1]], ExtendedNonnegReal]]) Fact {
+func (th kernelDoDeleteVersionThm) At[Type0, Type1, Type2 TypePhantom](M ext.Typed[ScmModel[Type0, Type1, Type2]], X, Y, Z, W ext.Typed[ext.Set[Type2]], v ext.Typed[ext.Fun[Type2, Type1]], K ext.Typed[ext.Fun2[ext.Fun[Type2, Type1], ext.Set[ext.Fun[Type2, Type1]], ExtendedNonnegReal]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindI[Type2]()).At(M, X, Y, Z, W, v, K)
 }
 
@@ -115,7 +116,7 @@ func (th kernelDoDeleteVersionThm) Read(instance any) kernelDoDeleteVersionReadi
 	return kernelDoDeleteVersionReading{fact: Read(th.entry, instance)}
 }
 
-func (th kernelDoDeleteVersionReading) At[Type1, Type2 TypePhantom](X, Y, Z, W Typed[Set[Type2]], v Typed[Fun[Type2, Type1]], K Typed[Fun2[Fun[Type2, Type1], Set[Fun[Type2, Type1]], ExtendedNonnegReal]]) Fact {
+func (th kernelDoDeleteVersionReading) At[Type1, Type2 TypePhantom](X, Y, Z, W ext.Typed[ext.Set[Type2]], v ext.Typed[ext.Fun[Type2, Type1]], K ext.Typed[ext.Fun2[ext.Fun[Type2, Type1], ext.Set[ext.Fun[Type2, Type1]], ExtendedNonnegReal]]) Fact {
 	return th.fact.At(X, Y, Z, W, v, K)
 }
 
@@ -131,7 +132,7 @@ func (th kernelDoExchangeThm) Inst(bindA, bindB, bindI TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindI)
 }
 
-func (th kernelDoExchangeThm) At[Type0, Type1, Type2 TypePhantom](M Typed[ScmModel[Type0, Type1, Type2]], X, Y, Z, W Typed[Set[Type2]], v Typed[Fun[Type2, Type1]]) Fact {
+func (th kernelDoExchangeThm) At[Type0, Type1, Type2 TypePhantom](M ext.Typed[ScmModel[Type0, Type1, Type2]], X, Y, Z, W ext.Typed[ext.Set[Type2]], v ext.Typed[ext.Fun[Type2, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindI[Type2]()).At(M, X, Y, Z, W, v)
 }
 
@@ -143,7 +144,7 @@ func (th kernelDoExchangeThm) Read(instance any) kernelDoExchangeReading {
 	return kernelDoExchangeReading{fact: Read(th.entry, instance)}
 }
 
-func (th kernelDoExchangeReading) At[Type1, Type2 TypePhantom](X, Y, Z, W Typed[Set[Type2]], v Typed[Fun[Type2, Type1]]) Fact {
+func (th kernelDoExchangeReading) At[Type1, Type2 TypePhantom](X, Y, Z, W ext.Typed[ext.Set[Type2]], v ext.Typed[ext.Fun[Type2, Type1]]) Fact {
 	return th.fact.At(X, Y, Z, W, v)
 }
 
@@ -159,7 +160,7 @@ func (th kernelDoExchangeVersionThm) Inst(bindA, bindB, bindI TypeBinding) Fact 
 	return Inst(th.entry, bindA, bindB, bindI)
 }
 
-func (th kernelDoExchangeVersionThm) At[Type0, Type1, Type2 TypePhantom](M Typed[ScmModel[Type0, Type1, Type2]], X, Y, Z, W Typed[Set[Type2]], v Typed[Fun[Type2, Type1]], K Typed[Fun2[Fun[Type2, Type1], Set[Fun[Type2, Type1]], ExtendedNonnegReal]]) Fact {
+func (th kernelDoExchangeVersionThm) At[Type0, Type1, Type2 TypePhantom](M ext.Typed[ScmModel[Type0, Type1, Type2]], X, Y, Z, W ext.Typed[ext.Set[Type2]], v ext.Typed[ext.Fun[Type2, Type1]], K ext.Typed[ext.Fun2[ext.Fun[Type2, Type1], ext.Set[ext.Fun[Type2, Type1]], ExtendedNonnegReal]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindI[Type2]()).At(M, X, Y, Z, W, v, K)
 }
 
@@ -171,7 +172,7 @@ func (th kernelDoExchangeVersionThm) Read(instance any) kernelDoExchangeVersionR
 	return kernelDoExchangeVersionReading{fact: Read(th.entry, instance)}
 }
 
-func (th kernelDoExchangeVersionReading) At[Type1, Type2 TypePhantom](X, Y, Z, W Typed[Set[Type2]], v Typed[Fun[Type2, Type1]], K Typed[Fun2[Fun[Type2, Type1], Set[Fun[Type2, Type1]], ExtendedNonnegReal]]) Fact {
+func (th kernelDoExchangeVersionReading) At[Type1, Type2 TypePhantom](X, Y, Z, W ext.Typed[ext.Set[Type2]], v ext.Typed[ext.Fun[Type2, Type1]], K ext.Typed[ext.Fun2[ext.Fun[Type2, Type1], ext.Set[ext.Fun[Type2, Type1]], ExtendedNonnegReal]]) Fact {
 	return th.fact.At(X, Y, Z, W, v, K)
 }
 
@@ -187,7 +188,7 @@ func (th kernelDoObserveThm) Inst(bindA, bindB, bindI TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindI)
 }
 
-func (th kernelDoObserveThm) At[Type0, Type1, Type2 TypePhantom](M Typed[ScmModel[Type0, Type1, Type2]], X, Y, Z, W Typed[Set[Type2]], v Typed[Fun[Type2, Type1]], K Typed[Fun2[Fun[Type2, Type1], Set[Fun[Type2, Type1]], ExtendedNonnegReal]]) Fact {
+func (th kernelDoObserveThm) At[Type0, Type1, Type2 TypePhantom](M ext.Typed[ScmModel[Type0, Type1, Type2]], X, Y, Z, W ext.Typed[ext.Set[Type2]], v ext.Typed[ext.Fun[Type2, Type1]], K ext.Typed[ext.Fun2[ext.Fun[Type2, Type1], ext.Set[ext.Fun[Type2, Type1]], ExtendedNonnegReal]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindI[Type2]()).At(M, X, Y, Z, W, v, K)
 }
 
@@ -199,7 +200,7 @@ func (th kernelDoObserveThm) Read(instance any) kernelDoObserveReading {
 	return kernelDoObserveReading{fact: Read(th.entry, instance)}
 }
 
-func (th kernelDoObserveReading) At[Type1, Type2 TypePhantom](X, Y, Z, W Typed[Set[Type2]], v Typed[Fun[Type2, Type1]], K Typed[Fun2[Fun[Type2, Type1], Set[Fun[Type2, Type1]], ExtendedNonnegReal]]) Fact {
+func (th kernelDoObserveReading) At[Type1, Type2 TypePhantom](X, Y, Z, W ext.Typed[ext.Set[Type2]], v ext.Typed[ext.Fun[Type2, Type1]], K ext.Typed[ext.Fun2[ext.Fun[Type2, Type1], ext.Set[ext.Fun[Type2, Type1]], ExtendedNonnegReal]]) Fact {
 	return th.fact.At(X, Y, Z, W, v, K)
 }
 
@@ -215,7 +216,7 @@ func (th randomRegimeExchangeIndependenceThm) Inst(bindA, bindB, bindI TypeBindi
 	return Inst(th.entry, bindA, bindB, bindI)
 }
 
-func (th randomRegimeExchangeIndependenceThm) At[Type0, Type1, Type2 TypePhantom](M Typed[ScmModel[Type0, Type1, Type2]], Y, Z, W Typed[Set[Type2]], ρ Typed[Fun[Set[Fun[Type2, Type1]], ExtendedNonnegReal]]) Fact {
+func (th randomRegimeExchangeIndependenceThm) At[Type0, Type1, Type2 TypePhantom](M ext.Typed[ScmModel[Type0, Type1, Type2]], Y, Z, W ext.Typed[ext.Set[Type2]], ρ ext.Typed[ext.Fun[ext.Set[ext.Fun[Type2, Type1]], ExtendedNonnegReal]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindI[Type2]()).At(M, Y, Z, W, ρ)
 }
 
@@ -227,7 +228,7 @@ func (th randomRegimeExchangeIndependenceThm) Read(instance any) randomRegimeExc
 	return randomRegimeExchangeIndependenceReading{fact: Read(th.entry, instance)}
 }
 
-func (th randomRegimeExchangeIndependenceReading) At[Type1, Type2 TypePhantom](Y, Z, W Typed[Set[Type2]], ρ Typed[Fun[Set[Fun[Type2, Type1]], ExtendedNonnegReal]]) Fact {
+func (th randomRegimeExchangeIndependenceReading) At[Type1, Type2 TypePhantom](Y, Z, W ext.Typed[ext.Set[Type2]], ρ ext.Typed[ext.Fun[ext.Set[ext.Fun[Type2, Type1]], ExtendedNonnegReal]]) Fact {
 	return th.fact.At(Y, Z, W, ρ)
 }
 
@@ -243,7 +244,7 @@ func (th randomRegimeFacesThm) Inst(bindA, bindB, bindI TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindI)
 }
 
-func (th randomRegimeFacesThm) At[Type0, Type1, Type2 TypePhantom](M Typed[ScmModel[Type0, Type1, Type2]], Z Typed[Set[Type2]], ρ Typed[Fun[Set[Fun[Type2, Type1]], ExtendedNonnegReal]], E, C Typed[Set[Fun[Type2, Type1]]]) Fact {
+func (th randomRegimeFacesThm) At[Type0, Type1, Type2 TypePhantom](M ext.Typed[ScmModel[Type0, Type1, Type2]], Z ext.Typed[ext.Set[Type2]], ρ ext.Typed[ext.Fun[ext.Set[ext.Fun[Type2, Type1]], ExtendedNonnegReal]], E, C ext.Typed[ext.Set[ext.Fun[Type2, Type1]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindI[Type2]()).At(M, Z, ρ, E, C)
 }
 
@@ -255,7 +256,7 @@ func (th randomRegimeFacesThm) Read(instance any) randomRegimeFacesReading {
 	return randomRegimeFacesReading{fact: Read(th.entry, instance)}
 }
 
-func (th randomRegimeFacesReading) At[Type1, Type2 TypePhantom](Z Typed[Set[Type2]], ρ Typed[Fun[Set[Fun[Type2, Type1]], ExtendedNonnegReal]], E, C Typed[Set[Fun[Type2, Type1]]]) Fact {
+func (th randomRegimeFacesReading) At[Type1, Type2 TypePhantom](Z ext.Typed[ext.Set[Type2]], ρ ext.Typed[ext.Fun[ext.Set[ext.Fun[Type2, Type1]], ExtendedNonnegReal]], E, C ext.Typed[ext.Set[ext.Fun[Type2, Type1]]]) Fact {
 	return th.fact.At(Z, ρ, E, C)
 }
 
@@ -271,7 +272,7 @@ func (th randomRegimeStructuralFamilyThm) Inst(bindA, bindB, bindI TypeBinding) 
 	return Inst(th.entry, bindA, bindB, bindI)
 }
 
-func (th randomRegimeStructuralFamilyThm) At[Type0, Type1, Type2 TypePhantom](M Typed[ScmModel[Type0, Type1, Type2]], Z Typed[Set[Type2]], ρ Typed[Fun[Set[Fun[Type2, Type1]], ExtendedNonnegReal]], G, N Typed[Fun2[Option[Type2], Set[Prod[Prod[Type0, Fun[Type2, Type1]], Bool]], Bool]]) Fact {
+func (th randomRegimeStructuralFamilyThm) At[Type0, Type1, Type2 TypePhantom](M ext.Typed[ScmModel[Type0, Type1, Type2]], Z ext.Typed[ext.Set[Type2]], ρ ext.Typed[ext.Fun[ext.Set[ext.Fun[Type2, Type1]], ExtendedNonnegReal]], G, N ext.Typed[ext.Fun2[Option[Type2], ext.Set[ext.Prod[ext.Prod[Type0, ext.Fun[Type2, Type1]], Bool]], Bool]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindI[Type2]()).At(M, Z, ρ, G, N)
 }
 
@@ -283,7 +284,7 @@ func (th randomRegimeStructuralFamilyThm) Read(instance any) randomRegimeStructu
 	return randomRegimeStructuralFamilyReading{fact: Read(th.entry, instance)}
 }
 
-func (th randomRegimeStructuralFamilyReading) At[Type0, Type1, Type2 TypePhantom](Z Typed[Set[Type2]], ρ Typed[Fun[Set[Fun[Type2, Type1]], ExtendedNonnegReal]], G, N Typed[Fun2[Option[Type2], Set[Prod[Prod[Type0, Fun[Type2, Type1]], Bool]], Bool]]) Fact {
+func (th randomRegimeStructuralFamilyReading) At[Type0, Type1, Type2 TypePhantom](Z ext.Typed[ext.Set[Type2]], ρ ext.Typed[ext.Fun[ext.Set[ext.Fun[Type2, Type1]], ExtendedNonnegReal]], G, N ext.Typed[ext.Fun2[Option[Type2], ext.Set[ext.Prod[ext.Prod[Type0, ext.Fun[Type2, Type1]], Bool]], Bool]]) Fact {
 	return th.fact.At(Z, ρ, G, N)
 }
 
@@ -303,7 +304,7 @@ func (th scmCondKernelDefThm) Inst(bindA, bindB, bindI TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindI)
 }
 
-func (th scmCondKernelDefThm) At[Type0, Type1, Type2 TypePhantom](M Typed[ScmModel[Type0, Type1, Type2]], W, Y Typed[Set[Type2]], K Typed[Fun2[Fun[Type2, Type1], Set[Fun[Type2, Type1]], ExtendedNonnegReal]]) Fact {
+func (th scmCondKernelDefThm) At[Type0, Type1, Type2 TypePhantom](M ext.Typed[ScmModel[Type0, Type1, Type2]], W, Y ext.Typed[ext.Set[Type2]], K ext.Typed[ext.Fun2[ext.Fun[Type2, Type1], ext.Set[ext.Fun[Type2, Type1]], ExtendedNonnegReal]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindI[Type2]()).At(M, W, Y, K)
 }
 
@@ -323,7 +324,7 @@ func (th scmJointLawDefThm) Inst(bindA, bindB, bindI TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindI)
 }
 
-func (th scmJointLawDefThm) At[Type0, Type1, Type2 TypePhantom](M Typed[ScmModel[Type0, Type1, Type2]], W, Y Typed[Set[Type2]]) Fact {
+func (th scmJointLawDefThm) At[Type0, Type1, Type2 TypePhantom](M ext.Typed[ScmModel[Type0, Type1, Type2]], W, Y ext.Typed[ext.Set[Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindI[Type2]()).At(M, W, Y)
 }
 
@@ -343,7 +344,7 @@ func (th scmMarginalDefThm) Inst(bindA, bindB, bindI TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindI)
 }
 
-func (th scmMarginalDefThm) At[Type0, Type1, Type2 TypePhantom](M Typed[ScmModel[Type0, Type1, Type2]], K Typed[Set[Type2]]) Fact {
+func (th scmMarginalDefThm) At[Type0, Type1, Type2 TypePhantom](M ext.Typed[ScmModel[Type0, Type1, Type2]], K ext.Typed[ext.Set[Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindI[Type2]()).At(M, K)
 }
 
@@ -363,6 +364,6 @@ func (th randomRegimeSolveDefThm) Inst(bindA, bindB, bindI TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindI)
 }
 
-func (th randomRegimeSolveDefThm) At[Type0, Type1, Type2 TypePhantom](M Typed[ScmModel[Type0, Type1, Type2]], Z Typed[Set[Type2]], p Typed[Prod[Prod[Type0, Fun[Type2, Type1]], Bool]]) Fact {
+func (th randomRegimeSolveDefThm) At[Type0, Type1, Type2 TypePhantom](M ext.Typed[ScmModel[Type0, Type1, Type2]], Z ext.Typed[ext.Set[Type2]], p ext.Typed[ext.Prod[ext.Prod[Type0, ext.Fun[Type2, Type1]], Bool]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindI[Type2]()).At(M, Z, p)
 }

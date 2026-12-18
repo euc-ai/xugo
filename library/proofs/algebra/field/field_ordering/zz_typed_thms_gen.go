@@ -8,6 +8,7 @@ package field_ordering
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -42,7 +43,7 @@ func (th coneOrderDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th coneOrderDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], P Typed[Set[Type0]], x, y Typed[Type0]) Fact {
+func (th coneOrderDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], P ext.Typed[ext.Set[Type0]], x, y ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(F, P, x, y)
 }
 
@@ -62,7 +63,7 @@ func (th formallyRealDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th formallyRealDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]]) Fact {
+func (th formallyRealDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(F)
 }
 
@@ -78,7 +79,7 @@ func (th orderedFormallyRealThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th orderedFormallyRealThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]]) Fact {
+func (th orderedFormallyRealThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]]) Fact {
 	return th.Inst[Type0]().At(F, lt)
 }
 
@@ -109,7 +110,7 @@ func (th positiveConeDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th positiveConeDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], P Typed[Set[Type0]]) Fact {
+func (th positiveConeDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], P ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(F, P)
 }
 
@@ -125,7 +126,7 @@ func (th positiveConeOrderThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th positiveConeOrderThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], P Typed[Set[Type0]]) Fact {
+func (th positiveConeOrderThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], P ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(F, P)
 }
 
@@ -140,7 +141,7 @@ func (th positiveConeOrderThm) Read[S interface {
 	return positiveConeOrderReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th positiveConeOrderReading[Car0]) At[Type0 TypePhantom](P Typed[Set[Type0]]) Fact {
+func (th positiveConeOrderReading[Car0]) At[Type0 TypePhantom](P ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(P)
 }
 
@@ -160,7 +161,7 @@ func (th preorderingDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th preorderingDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], T Typed[Set[Type0]]) Fact {
+func (th preorderingDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], T ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(F, T)
 }
 
@@ -176,7 +177,7 @@ func (th preorderingExtensionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th preorderingExtensionThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], T Typed[Set[Type0]]) Fact {
+func (th preorderingExtensionThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], T ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(F, T)
 }
 
@@ -191,7 +192,7 @@ func (th preorderingExtensionThm) Read[S interface {
 	return preorderingExtensionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th preorderingExtensionReading[Car0]) At[Type0 TypePhantom](T Typed[Set[Type0]]) Fact {
+func (th preorderingExtensionReading[Car0]) At[Type0 TypePhantom](T ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(T)
 }
 
@@ -207,7 +208,7 @@ func (th separateNonsquareSumThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th separateNonsquareSumThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], a Typed[Type0]) Fact {
+func (th separateNonsquareSumThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], a ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(F, a)
 }
 
@@ -219,7 +220,7 @@ func (th separateNonsquareSumThm) Read(instance any) separateNonsquareSumReading
 	return separateNonsquareSumReading{fact: Read(th.entry, instance)}
 }
 
-func (th separateNonsquareSumReading) At[Type0 TypePhantom](a *Member[Type0, on.Any]) proof.PremiseGroup {
+func (th separateNonsquareSumReading) At[Type0 TypePhantom](a *proof.Member[Type0, on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(a), a)
 }
 
@@ -239,7 +240,7 @@ func (th sumsSquaresDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th sumsSquaresDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]]) Fact {
+func (th sumsSquaresDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(F)
 }
 
@@ -255,7 +256,7 @@ func (th sumsSquaresPreorderingThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th sumsSquaresPreorderingThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]]) Fact {
+func (th sumsSquaresPreorderingThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(F)
 }
 

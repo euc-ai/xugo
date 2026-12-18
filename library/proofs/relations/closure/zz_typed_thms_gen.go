@@ -8,6 +8,7 @@ package closure
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
@@ -26,7 +27,7 @@ func (th casesLeftThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th casesLeftThm) At[Type0 TypePhantom](R Typed[Fun2[Type0, Type0, Bool]], x, z Typed[Type0]) Fact {
+func (th casesLeftThm) At[Type0 TypePhantom](R ext.Typed[ext.Fun2[Type0, Type0, Bool]], x, z ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, x, z)
 }
 
@@ -42,7 +43,7 @@ func (th casesRightThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th casesRightThm) At[Type0 TypePhantom](R Typed[Fun2[Type0, Type0, Bool]], x, z Typed[Type0]) Fact {
+func (th casesRightThm) At[Type0 TypePhantom](R ext.Typed[ext.Fun2[Type0, Type0, Bool]], x, z ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, x, z)
 }
 
@@ -58,7 +59,7 @@ func (th closedThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th closedThm) At[Type0 TypePhantom](R Typed[Fun2[Type0, Type0, Bool]]) Fact {
+func (th closedThm) At[Type0 TypePhantom](R ext.Typed[ext.Fun2[Type0, Type0, Bool]]) Fact {
 	return th.Inst[Type0]().At(R)
 }
 
@@ -74,7 +75,7 @@ func (th idempotentThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th idempotentThm) At[Type0 TypePhantom](R Typed[Fun2[Type0, Type0, Bool]]) Fact {
+func (th idempotentThm) At[Type0 TypePhantom](R ext.Typed[ext.Fun2[Type0, Type0, Bool]]) Fact {
 	return th.Inst[Type0]().At(R)
 }
 
@@ -90,7 +91,7 @@ func (th inductLeftThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th inductLeftThm) At[Type0 TypePhantom](R, P Typed[Fun2[Type0, Type0, Bool]], x, y Typed[Type0]) Fact {
+func (th inductLeftThm) At[Type0 TypePhantom](R, P ext.Typed[ext.Fun2[Type0, Type0, Bool]], x, y ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, P, x, y)
 }
 
@@ -102,7 +103,7 @@ func (th inductLeftThm) Read(instance any) inductLeftReading {
 	return inductLeftReading{fact: Read(th.entry, instance)}
 }
 
-func (th inductLeftReading) At[Type0 TypePhantom](P Typed[Fun2[Type0, Type0, Bool]]) Fact {
+func (th inductLeftReading) At[Type0 TypePhantom](P ext.Typed[ext.Fun2[Type0, Type0, Bool]]) Fact {
 	return th.fact.At(P)
 }
 
@@ -118,7 +119,7 @@ func (th inductRightThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th inductRightThm) At[Type0 TypePhantom](R, P Typed[Fun2[Type0, Type0, Bool]], x, y Typed[Type0]) Fact {
+func (th inductRightThm) At[Type0 TypePhantom](R, P ext.Typed[ext.Fun2[Type0, Type0, Bool]], x, y ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, P, x, y)
 }
 
@@ -130,7 +131,7 @@ func (th inductRightThm) Read(instance any) inductRightReading {
 	return inductRightReading{fact: Read(th.entry, instance)}
 }
 
-func (th inductRightReading) At[Type0 TypePhantom](P Typed[Fun2[Type0, Type0, Bool]]) Fact {
+func (th inductRightReading) At[Type0 TypePhantom](P ext.Typed[ext.Fun2[Type0, Type0, Bool]]) Fact {
 	return th.fact.At(P)
 }
 
@@ -146,7 +147,7 @@ func (th monotoneThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th monotoneThm) At[Type0 TypePhantom](R, S Typed[Fun2[Type0, Type0, Bool]], x, y Typed[Type0]) Fact {
+func (th monotoneThm) At[Type0 TypePhantom](R, S ext.Typed[ext.Fun2[Type0, Type0, Bool]], x, y ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, S, x, y)
 }
 
@@ -158,7 +159,7 @@ func (th monotoneThm) Read(instance any) monotoneReading {
 	return monotoneReading{fact: Read(th.entry, instance)}
 }
 
-func (th monotoneReading) At[Type0 TypePhantom](S Typed[Fun2[Type0, Type0, Bool]]) Fact {
+func (th monotoneReading) At[Type0 TypePhantom](S ext.Typed[ext.Fun2[Type0, Type0, Bool]]) Fact {
 	return th.fact.At(S)
 }
 
@@ -178,7 +179,7 @@ func (th reflexiveTransitiveClosureDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th reflexiveTransitiveClosureDefThm) At[Type0 TypePhantom](R Typed[Fun2[Type0, Type0, Bool]], x, y Typed[Type0]) Fact {
+func (th reflexiveTransitiveClosureDefThm) At[Type0 TypePhantom](R ext.Typed[ext.Fun2[Type0, Type0, Bool]], x, y ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, x, y)
 }
 
@@ -194,7 +195,7 @@ func (th reflexiveTransitiveClosureEquivalenceOnThm) Inst[Type0 TypePhantom]() F
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th reflexiveTransitiveClosureEquivalenceOnThm) At[Type0 TypePhantom](c Typed[Set[Type0]], R Typed[Fun2[Type0, Type0, Bool]]) Fact {
+func (th reflexiveTransitiveClosureEquivalenceOnThm) At[Type0 TypePhantom](c ext.Typed[ext.Set[Type0]], R ext.Typed[ext.Fun2[Type0, Type0, Bool]]) Fact {
 	return th.Inst[Type0]().At(c, R)
 }
 
@@ -211,6 +212,34 @@ func (th reflexiveTransitiveClosureEquivalenceOnThm) Read(instance any) reflexiv
 	return reflexiveTransitiveClosureEquivalenceOnReading{fact: Read(th.entry, instance)}
 }
 
+type reflexiveTransitiveClosureInvariantThm struct{ entry *registry.ProofEntry }
+
+func (th reflexiveTransitiveClosureInvariantThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th reflexiveTransitiveClosureInvariantThm) DepName() string { return th.entry.Name }
+
+func (th reflexiveTransitiveClosureInvariantThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th reflexiveTransitiveClosureInvariantThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th reflexiveTransitiveClosureInvariantThm) At[Type0, Type1 TypePhantom](R ext.Typed[ext.Fun2[Type0, Type0, Bool]], S ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Type0, Type1]], x, y ext.Typed[Type0]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, S, f, x, y)
+}
+
+type reflexiveTransitiveClosureInvariantReading struct{ fact Fact }
+
+func (th reflexiveTransitiveClosureInvariantReading) AsFact() Fact { return th.fact }
+
+func (th reflexiveTransitiveClosureInvariantThm) Read(instance any) reflexiveTransitiveClosureInvariantReading {
+	return reflexiveTransitiveClosureInvariantReading{fact: Read(th.entry, instance)}
+}
+
+func (th reflexiveTransitiveClosureInvariantReading) At[Type0, Type1 TypePhantom](R ext.Typed[ext.Fun2[Type0, Type0, Bool]], f ext.Typed[ext.Fun[Type0, Type1]], y ext.Typed[Type0]) Fact {
+	return th.fact.At(R, f, y)
+}
+
 type reflexiveTransitiveClosureMonotoneThm struct{ entry *registry.ProofEntry }
 
 func (th reflexiveTransitiveClosureMonotoneThm) Entry() *registry.ProofEntry { return th.entry }
@@ -223,7 +252,7 @@ func (th reflexiveTransitiveClosureMonotoneThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th reflexiveTransitiveClosureMonotoneThm) At[Type0 TypePhantom](R, S Typed[Fun2[Type0, Type0, Bool]], x, y Typed[Type0]) Fact {
+func (th reflexiveTransitiveClosureMonotoneThm) At[Type0 TypePhantom](R, S ext.Typed[ext.Fun2[Type0, Type0, Bool]], x, y ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, S, x, y)
 }
 
@@ -235,7 +264,7 @@ func (th reflexiveTransitiveClosureMonotoneThm) Read(instance any) reflexiveTran
 	return reflexiveTransitiveClosureMonotoneReading{fact: Read(th.entry, instance)}
 }
 
-func (th reflexiveTransitiveClosureMonotoneReading) At[Type0 TypePhantom](S Typed[Fun2[Type0, Type0, Bool]]) Fact {
+func (th reflexiveTransitiveClosureMonotoneReading) At[Type0 TypePhantom](S ext.Typed[ext.Fun2[Type0, Type0, Bool]]) Fact {
 	return th.fact.At(S)
 }
 
@@ -251,7 +280,7 @@ func (th reflexiveTransitiveClosurePreservesThm) Inst[Type0 TypePhantom]() Fact 
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th reflexiveTransitiveClosurePreservesThm) At[Type0 TypePhantom](R Typed[Fun2[Type0, Type0, Bool]], P Typed[Set[Type0]], u, v Typed[Type0]) Fact {
+func (th reflexiveTransitiveClosurePreservesThm) At[Type0 TypePhantom](R ext.Typed[ext.Fun2[Type0, Type0, Bool]], P ext.Typed[ext.Set[Type0]], u, v ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, P, u, v)
 }
 
@@ -263,8 +292,24 @@ func (th reflexiveTransitiveClosurePreservesThm) Read(instance any) reflexiveTra
 	return reflexiveTransitiveClosurePreservesReading{fact: Read(th.entry, instance)}
 }
 
-func (th reflexiveTransitiveClosurePreservesReading) At[Type0 TypePhantom](P Typed[Set[Type0]]) Fact {
+func (th reflexiveTransitiveClosurePreservesReading) At[Type0 TypePhantom](P ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(P)
+}
+
+type reflexiveTransitiveClosureStepThm struct{ entry *registry.ProofEntry }
+
+func (th reflexiveTransitiveClosureStepThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th reflexiveTransitiveClosureStepThm) DepName() string { return th.entry.Name }
+
+func (th reflexiveTransitiveClosureStepThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th reflexiveTransitiveClosureStepThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th reflexiveTransitiveClosureStepThm) At[Type0 TypePhantom](R ext.Typed[ext.Fun2[Type0, Type0, Bool]], x, y ext.Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(R, x, y)
 }
 
 type reflexiveTransitiveClosureTransitiveThm struct{ entry *registry.ProofEntry }
@@ -279,7 +324,7 @@ func (th reflexiveTransitiveClosureTransitiveThm) Inst[Type0 TypePhantom]() Fact
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th reflexiveTransitiveClosureTransitiveThm) At[Type0 TypePhantom](R Typed[Fun2[Type0, Type0, Bool]], x, y, z Typed[Type0]) Fact {
+func (th reflexiveTransitiveClosureTransitiveThm) At[Type0 TypePhantom](R ext.Typed[ext.Fun2[Type0, Type0, Bool]], x, y, z ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, x, y, z)
 }
 
@@ -291,7 +336,7 @@ func (th reflexiveTransitiveClosureTransitiveThm) Read(instance any) reflexiveTr
 	return reflexiveTransitiveClosureTransitiveReading{fact: Read(th.entry, instance)}
 }
 
-func (th reflexiveTransitiveClosureTransitiveReading) At[Type0 TypePhantom](z Typed[Type0]) Fact {
+func (th reflexiveTransitiveClosureTransitiveReading) At[Type0 TypePhantom](z ext.Typed[Type0]) Fact {
 	return th.fact.At(z)
 }
 
@@ -307,7 +352,7 @@ func (th transitiveClosureCasesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th transitiveClosureCasesThm) At[Type0 TypePhantom](R Typed[Fun2[Type0, Type0, Bool]], a0, a1 Typed[Type0]) Fact {
+func (th transitiveClosureCasesThm) At[Type0 TypePhantom](R ext.Typed[ext.Fun2[Type0, Type0, Bool]], a0, a1 ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, a0, a1)
 }
 
@@ -323,7 +368,7 @@ func (th transitiveClosureInductThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th transitiveClosureInductThm) At[Type0 TypePhantom](R, P Typed[Fun2[Type0, Type0, Bool]], x0, x1 Typed[Type0]) Fact {
+func (th transitiveClosureInductThm) At[Type0 TypePhantom](R, P ext.Typed[ext.Fun2[Type0, Type0, Bool]], x0, x1 ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, P, x0, x1)
 }
 
@@ -335,7 +380,7 @@ func (th transitiveClosureInductThm) Read(instance any) transitiveClosureInductR
 	return transitiveClosureInductReading{fact: Read(th.entry, instance)}
 }
 
-func (th transitiveClosureInductReading) At[Type0 TypePhantom](P Typed[Fun2[Type0, Type0, Bool]]) Fact {
+func (th transitiveClosureInductReading) At[Type0 TypePhantom](P ext.Typed[ext.Fun2[Type0, Type0, Bool]]) Fact {
 	return th.fact.At(P)
 }
 
@@ -351,7 +396,7 @@ func (th transitiveClosureInductStrongThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th transitiveClosureInductStrongThm) At[Type0 TypePhantom](R, P Typed[Fun2[Type0, Type0, Bool]], x0, x1 Typed[Type0]) Fact {
+func (th transitiveClosureInductStrongThm) At[Type0 TypePhantom](R, P ext.Typed[ext.Fun2[Type0, Type0, Bool]], x0, x1 ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, P, x0, x1)
 }
 
@@ -363,7 +408,7 @@ func (th transitiveClosureInductStrongThm) Read(instance any) transitiveClosureI
 	return transitiveClosureInductStrongReading{fact: Read(th.entry, instance)}
 }
 
-func (th transitiveClosureInductStrongReading) At[Type0 TypePhantom](P Typed[Fun2[Type0, Type0, Bool]]) Fact {
+func (th transitiveClosureInductStrongReading) At[Type0 TypePhantom](P ext.Typed[ext.Fun2[Type0, Type0, Bool]]) Fact {
 	return th.fact.At(P)
 }
 
@@ -379,6 +424,6 @@ func (th transitiveClosureRulesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th transitiveClosureRulesThm) At[Type0 TypePhantom](R Typed[Fun2[Type0, Type0, Bool]]) Fact {
+func (th transitiveClosureRulesThm) At[Type0 TypePhantom](R ext.Typed[ext.Fun2[Type0, Type0, Bool]]) Fact {
 	return th.Inst[Type0]().At(R)
 }

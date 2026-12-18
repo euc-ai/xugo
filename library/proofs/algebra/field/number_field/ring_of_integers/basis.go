@@ -1231,8 +1231,8 @@ var IntegralBasisExists = integralBasisExistsThm{family.Add(registry.ProofEntry{
 			Named("e"),
 			By(
 				basis,
-				num_segment.HasSizeBelowStrict.At(n),
-				cardinality.HasSizeDef.At(segment, n),
+				num_segment.FiniteBelowStrict.At(n),
+				num_segment.CardBelowStrict.At(n),
 				cardinality.CardEqBijection.At(segment, E)))
 		image := a.Have(
 			"the enumeration has exactly E as its image",

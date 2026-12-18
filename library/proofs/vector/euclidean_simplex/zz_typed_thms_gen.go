@@ -8,6 +8,8 @@ package euclidean_simplex
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
+	"github.com/euc-ai/xugo/ext/dimtypes"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
@@ -26,7 +28,7 @@ func (th affineCoordinatesDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th affineCoordinatesDefThm) At(k Typed[Nat], x Typed[Fun[Nat, Real]], i Typed[Nat]) Fact {
+func (th affineCoordinatesDefThm) At(k ext.Typed[Nat], x ext.Typed[ext.Fun[Nat, Real]], i ext.Typed[Nat]) Fact {
 	return At(th.entry, k, x, i)
 }
 
@@ -38,7 +40,7 @@ func (th affineCoordinatesFaceThm) DepName() string { return th.entry.Name }
 
 func (th affineCoordinatesFaceThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th affineCoordinatesFaceThm) At(k, j Typed[Nat]) Fact {
+func (th affineCoordinatesFaceThm) At(k, j ext.Typed[Nat]) Fact {
 	return At(th.entry, k, j)
 }
 
@@ -58,7 +60,7 @@ func (th affineCoordinatesFirstFaceThm) DepName() string { return th.entry.Name 
 
 func (th affineCoordinatesFirstFaceThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th affineCoordinatesFirstFaceThm) At(k Typed[Nat]) Fact {
+func (th affineCoordinatesFirstFaceThm) At(k ext.Typed[Nat]) Fact {
 	return At(th.entry, k)
 }
 
@@ -70,7 +72,7 @@ func (th affineCoordinatesPrependThm) DepName() string { return th.entry.Name }
 
 func (th affineCoordinatesPrependThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th affineCoordinatesPrependThm) At[DimK DimPhantom](y *Inhabited[Real, DimK]) proof.PremiseGroup {
+func (th affineCoordinatesPrependThm) At[DimK DimPhantom](y *proof.Inhabited[Real, DimK]) proof.PremiseGroup {
 	return GroupPremises(y, At(th.entry, proof.SameDimension(y.Dim()), y))
 }
 
@@ -82,7 +84,7 @@ func (th affineCoordinatesSmoothThm) DepName() string { return th.entry.Name }
 
 func (th affineCoordinatesSmoothThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th affineCoordinatesSmoothThm) At(m Typed[Nat]) Fact {
+func (th affineCoordinatesSmoothThm) At(m ext.Typed[Nat]) Fact {
 	return At(th.entry, m)
 }
 
@@ -94,7 +96,7 @@ func (th codegeneracyCodegeneracyThm) DepName() string { return th.entry.Name }
 
 func (th codegeneracyCodegeneracyThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th codegeneracyCodegeneracyThm) At(i, j Typed[Nat]) Fact {
+func (th codegeneracyCodegeneracyThm) At(i, j ext.Typed[Nat]) Fact {
 	return At(th.entry, i, j)
 }
 
@@ -114,7 +116,7 @@ func (th codegeneracyCofaceAboveThm) DepName() string { return th.entry.Name }
 
 func (th codegeneracyCofaceAboveThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th codegeneracyCofaceAboveThm) At(i, j Typed[Nat]) Fact {
+func (th codegeneracyCofaceAboveThm) At(i, j ext.Typed[Nat]) Fact {
 	return At(th.entry, i, j)
 }
 
@@ -126,7 +128,7 @@ func (th codegeneracyCofaceBelowThm) DepName() string { return th.entry.Name }
 
 func (th codegeneracyCofaceBelowThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th codegeneracyCofaceBelowThm) At(i, j Typed[Nat]) Fact {
+func (th codegeneracyCofaceBelowThm) At(i, j ext.Typed[Nat]) Fact {
 	return At(th.entry, i, j)
 }
 
@@ -146,7 +148,7 @@ func (th codegeneracyCofaceIdentityThm) DepName() string { return th.entry.Name 
 
 func (th codegeneracyCofaceIdentityThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th codegeneracyCofaceIdentityThm) At(j Typed[Nat]) Fact {
+func (th codegeneracyCofaceIdentityThm) At(j ext.Typed[Nat]) Fact {
 	return At(th.entry, j)
 }
 
@@ -158,7 +160,7 @@ func (th codegeneracyContinuousThm) DepName() string { return th.entry.Name }
 
 func (th codegeneracyContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th codegeneracyContinuousThm) At(n, i Typed[Nat]) Fact {
+func (th codegeneracyContinuousThm) At(n, i ext.Typed[Nat]) Fact {
 	return At(th.entry, n, i)
 }
 
@@ -182,7 +184,7 @@ func (th codegeneracyLinearThm) DepName() string { return th.entry.Name }
 
 func (th codegeneracyLinearThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th codegeneracyLinearThm) At(i Typed[Nat]) Fact {
+func (th codegeneracyLinearThm) At(i ext.Typed[Nat]) Fact {
 	return At(th.entry, i)
 }
 
@@ -194,7 +196,7 @@ func (th codegeneracySimplexThm) DepName() string { return th.entry.Name }
 
 func (th codegeneracySimplexThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th codegeneracySimplexThm) At(n, i Typed[Nat], t Typed[Fun[Nat, Real]]) Fact {
+func (th codegeneracySimplexThm) At(n, i ext.Typed[Nat], t ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, n, i, t)
 }
 
@@ -206,7 +208,7 @@ func (th codegeneracySimplexThm) Read(instance any) codegeneracySimplexReading {
 	return codegeneracySimplexReading{fact: Read(th.entry, instance)}
 }
 
-func (th codegeneracySimplexReading) At(t Typed[Fun[Nat, Real]]) Fact {
+func (th codegeneracySimplexReading) At(t ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return th.fact.At(t)
 }
 
@@ -218,7 +220,7 @@ func (th codegeneracySumThm) DepName() string { return th.entry.Name }
 
 func (th codegeneracySumThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th codegeneracySumThm) At(i Typed[Nat], t Typed[Fun[Nat, Real]], n Typed[Nat]) Fact {
+func (th codegeneracySumThm) At(i ext.Typed[Nat], t ext.Typed[ext.Fun[Nat, Real]], n ext.Typed[Nat]) Fact {
 	return At(th.entry, i, t, n)
 }
 
@@ -230,7 +232,7 @@ func (th codegeneracySumThm) Read(instance any) codegeneracySumReading {
 	return codegeneracySumReading{fact: Read(th.entry, instance)}
 }
 
-func (th codegeneracySumReading) At(t Typed[Fun[Nat, Real]]) Fact {
+func (th codegeneracySumReading) At(t ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return th.fact.At(t)
 }
 
@@ -242,7 +244,7 @@ func (th codegeneracySumBelowThm) DepName() string { return th.entry.Name }
 
 func (th codegeneracySumBelowThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th codegeneracySumBelowThm) At(i Typed[Nat], t Typed[Fun[Nat, Real]], p Typed[Nat]) Fact {
+func (th codegeneracySumBelowThm) At(i ext.Typed[Nat], t ext.Typed[ext.Fun[Nat, Real]], p ext.Typed[Nat]) Fact {
 	return At(th.entry, i, t, p)
 }
 
@@ -254,7 +256,7 @@ func (th codegeneracySumBelowThm) Read(instance any) codegeneracySumBelowReading
 	return codegeneracySumBelowReading{fact: Read(th.entry, instance)}
 }
 
-func (th codegeneracySumBelowReading) At(t Typed[Fun[Nat, Real]]) Fact {
+func (th codegeneracySumBelowReading) At(t ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return th.fact.At(t)
 }
 
@@ -266,7 +268,7 @@ func (th codegeneracyVecThm) DepName() string { return th.entry.Name }
 
 func (th codegeneracyVecThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th codegeneracyVecThm) At(n, i Typed[Nat], t Typed[Fun[Nat, Real]]) Fact {
+func (th codegeneracyVecThm) At(n, i ext.Typed[Nat], t ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, n, i, t)
 }
 
@@ -278,7 +280,7 @@ func (th codegeneracyVecThm) Read(instance any) codegeneracyVecReading {
 	return codegeneracyVecReading{fact: Read(th.entry, instance)}
 }
 
-func (th codegeneracyVecReading) At(t Typed[Fun[Nat, Real]]) Fact {
+func (th codegeneracyVecReading) At(t ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return th.fact.At(t)
 }
 
@@ -290,7 +292,7 @@ func (th cofaceCofaceThm) DepName() string { return th.entry.Name }
 
 func (th cofaceCofaceThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cofaceCofaceThm) At(i, j Typed[Nat]) Fact {
+func (th cofaceCofaceThm) At(i, j ext.Typed[Nat]) Fact {
 	return At(th.entry, i, j)
 }
 
@@ -314,7 +316,7 @@ func (th cofaceContinuousThm) InstanceOf(proof.AnyStructure, on.Any) {}
 
 func (th cofaceContinuousThm) InstanceOf2(proof.AnyStructure, on.Any, on.Any) {}
 
-func (th cofaceContinuousThm) At(n, i Typed[Nat]) Fact {
+func (th cofaceContinuousThm) At(n, i ext.Typed[Nat]) Fact {
 	return At(th.entry, n, i)
 }
 
@@ -326,7 +328,7 @@ func (th cofaceImageThm) DepName() string { return th.entry.Name }
 
 func (th cofaceImageThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cofaceImageThm) At(n, i Typed[Nat]) Fact {
+func (th cofaceImageThm) At(n, i ext.Typed[Nat]) Fact {
 	return At(th.entry, n, i)
 }
 
@@ -338,7 +340,7 @@ func (th cofaceLinearThm) DepName() string { return th.entry.Name }
 
 func (th cofaceLinearThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cofaceLinearThm) At(i Typed[Nat]) Fact {
+func (th cofaceLinearThm) At(i ext.Typed[Nat]) Fact {
 	return At(th.entry, i)
 }
 
@@ -350,7 +352,7 @@ func (th cofaceSimplexThm) DepName() string { return th.entry.Name }
 
 func (th cofaceSimplexThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cofaceSimplexThm) At(n, i Typed[Nat], t Typed[Fun[Nat, Real]]) Fact {
+func (th cofaceSimplexThm) At(n, i ext.Typed[Nat], t ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, n, i, t)
 }
 
@@ -362,7 +364,7 @@ func (th cofaceSmoothThm) DepName() string { return th.entry.Name }
 
 func (th cofaceSmoothThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cofaceSmoothThm) At(k, j Typed[Nat]) Fact {
+func (th cofaceSmoothThm) At(k, j ext.Typed[Nat]) Fact {
 	return At(th.entry, k, j)
 }
 
@@ -374,7 +376,7 @@ func (th cofaceSumThm) DepName() string { return th.entry.Name }
 
 func (th cofaceSumThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cofaceSumThm) At(i Typed[Nat], t Typed[Fun[Nat, Real]], n Typed[Nat]) Fact {
+func (th cofaceSumThm) At(i ext.Typed[Nat], t ext.Typed[ext.Fun[Nat, Real]], n ext.Typed[Nat]) Fact {
 	return At(th.entry, i, t, n)
 }
 
@@ -386,7 +388,7 @@ func (th cofaceSumThm) Read(instance any) cofaceSumReading {
 	return cofaceSumReading{fact: Read(th.entry, instance)}
 }
 
-func (th cofaceSumReading) At(t Typed[Fun[Nat, Real]]) Fact {
+func (th cofaceSumReading) At(t ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return th.fact.At(t)
 }
 
@@ -398,7 +400,7 @@ func (th cofaceSumBelowThm) DepName() string { return th.entry.Name }
 
 func (th cofaceSumBelowThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cofaceSumBelowThm) At(i Typed[Nat], t Typed[Fun[Nat, Real]], p Typed[Nat]) Fact {
+func (th cofaceSumBelowThm) At(i ext.Typed[Nat], t ext.Typed[ext.Fun[Nat, Real]], p ext.Typed[Nat]) Fact {
 	return At(th.entry, i, t, p)
 }
 
@@ -410,7 +412,7 @@ func (th cofaceSumBelowThm) Read(instance any) cofaceSumBelowReading {
 	return cofaceSumBelowReading{fact: Read(th.entry, instance)}
 }
 
-func (th cofaceSumBelowReading) At(t Typed[Fun[Nat, Real]]) Fact {
+func (th cofaceSumBelowReading) At(t ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return th.fact.At(t)
 }
 
@@ -422,7 +424,7 @@ func (th cofaceVecThm) DepName() string { return th.entry.Name }
 
 func (th cofaceVecThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cofaceVecThm) At(n, i Typed[Nat], t Typed[Fun[Nat, Real]]) Fact {
+func (th cofaceVecThm) At(n, i ext.Typed[Nat], t ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, n, i, t)
 }
 
@@ -434,7 +436,7 @@ func (th coneBaseInSimplexThm) DepName() string { return th.entry.Name }
 
 func (th coneBaseInSimplexThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th coneBaseInSimplexThm) At(k Typed[Nat], t Typed[Fun[Nat, Real]]) Fact {
+func (th coneBaseInSimplexThm) At(k ext.Typed[Nat], t ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, k, t)
 }
 
@@ -446,7 +448,7 @@ func (th coneContinuousThm) DepName() string { return th.entry.Name }
 
 func (th coneContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th coneContinuousThm) At(n, k Typed[Nat], C Typed[Set[Fun[Nat, Real]]], a Typed[Fun[Nat, Real]], F Typed[Fun2[Fun[Nat, Real], Nat, Real]]) Fact {
+func (th coneContinuousThm) At(n, k ext.Typed[Nat], C ext.Typed[ext.Set[ext.Fun[Nat, Real]]], a ext.Typed[ext.Fun[Nat, Real]], F ext.Typed[ext.Fun2[ext.Fun[Nat, Real], Nat, Real]]) Fact {
 	return At(th.entry, n, k, C, a, F)
 }
 
@@ -458,7 +460,7 @@ func (th coneContinuousThm) Read(instance any) coneContinuousReading {
 	return coneContinuousReading{fact: Read(th.entry, instance)}
 }
 
-func (th coneContinuousReading) At(n, k Typed[Nat], a *Member[Fun[Nat, Real], on.Any], F Typed[Fun2[Fun[Nat, Real], Nat, Real]]) proof.PremiseGroup {
+func (th coneContinuousReading) At(n, k ext.Typed[Nat], a *proof.Member[ext.Fun[Nat, Real], on.Any], F ext.Typed[ext.Fun2[ext.Fun[Nat, Real], Nat, Real]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(n, k, a, F), a)
 }
 
@@ -474,7 +476,7 @@ func (th euclideanCodegeneracyDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th euclideanCodegeneracyDefThm) At(i Typed[Nat]) Fact {
+func (th euclideanCodegeneracyDefThm) At(i ext.Typed[Nat]) Fact {
 	return At(th.entry, i)
 }
 
@@ -490,7 +492,7 @@ func (th euclideanCofaceDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th euclideanCofaceDefThm) At(i Typed[Nat]) Fact {
+func (th euclideanCofaceDefThm) At(i ext.Typed[Nat]) Fact {
 	return At(th.entry, i)
 }
 
@@ -506,7 +508,7 @@ func (th euclideanSimplexDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th euclideanSimplexDefThm) At(n Typed[Nat]) Fact {
+func (th euclideanSimplexDefThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -518,7 +520,7 @@ func (th hornRetractionThm) DepName() string { return th.entry.Name }
 
 func (th hornRetractionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th hornRetractionThm) At(n, k Typed[Nat]) Fact {
+func (th hornRetractionThm) At(n, k ext.Typed[Nat]) Fact {
 	return At(th.entry, n, k)
 }
 
@@ -530,7 +532,7 @@ func (th partialSumLinearThm) DepName() string { return th.entry.Name }
 
 func (th partialSumLinearThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th partialSumLinearThm) At(p Typed[Nat]) Fact {
+func (th partialSumLinearThm) At(p ext.Typed[Nat]) Fact {
 	return At(th.entry, p)
 }
 
@@ -542,7 +544,7 @@ func (th simplexCompactThm) DepName() string { return th.entry.Name }
 
 func (th simplexCompactThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th simplexCompactThm) At(n Typed[Nat]) Fact {
+func (th simplexCompactThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -554,7 +556,7 @@ func (th simplexConvexThm) DepName() string { return th.entry.Name }
 
 func (th simplexConvexThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th simplexConvexThm) At(n Typed[Nat]) Fact {
+func (th simplexConvexThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -566,7 +568,7 @@ func (th simplexPartialSumThm) DepName() string { return th.entry.Name }
 
 func (th simplexPartialSumThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th simplexPartialSumThm) At(n, p Typed[Nat], t Typed[Fun[Nat, Real]]) Fact {
+func (th simplexPartialSumThm) At(n, p ext.Typed[Nat], t ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, n, p, t)
 }
 
@@ -578,7 +580,7 @@ func (th simplexReadingThm) DepName() string { return th.entry.Name }
 
 func (th simplexReadingThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th simplexReadingThm) At[DimM DimPhantom](x *Vec[Real, DimM]) Fact {
+func (th simplexReadingThm) At[DimM DimPhantom](x *dimtypes.Vec[Real, DimM]) Fact {
 	return At(th.entry, proof.SameDimension(x.Dim()), x)
 }
 
@@ -590,7 +592,7 @@ func (th simplexSpaceThm) DepName() string { return th.entry.Name }
 
 func (th simplexSpaceThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th simplexSpaceThm) At(n Typed[Nat]) Fact {
+func (th simplexSpaceThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -606,7 +608,7 @@ func (th simplexSquashQuotientThm) InstanceOf(proof.AnyStructure, on.Any) {}
 
 func (th simplexSquashQuotientThm) InstanceOf2(proof.AnyStructure, on.Any, on.Any) {}
 
-func (th simplexSquashQuotientThm) At(k Typed[Nat]) Fact {
+func (th simplexSquashQuotientThm) At(k ext.Typed[Nat]) Fact {
 	return At(th.entry, k)
 }
 
@@ -626,7 +628,7 @@ func (th vertexInSimplexThm) DepName() string { return th.entry.Name }
 
 func (th vertexInSimplexThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th vertexInSimplexThm) At(n, i Typed[Nat]) Fact {
+func (th vertexInSimplexThm) At(n, i ext.Typed[Nat]) Fact {
 	return At(th.entry, n, i)
 }
 

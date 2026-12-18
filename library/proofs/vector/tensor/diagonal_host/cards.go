@@ -2,69 +2,13 @@ package diagonal_host
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/relations/graph/hypercube"
-	"github.com/euc-ai/xugo/library/proofs/relations/graph/simple_graph"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/diagonal_scale"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
-var BitonicNetwork = bitonicNetworkThm{family.Add(registry.ProofEntry{
-	Name: "BitonicNetwork",
-	Key:  "prop_92da8061696818f4",
-	Reading: "A bitonic sorting network on b-bit addresses orders the records " +
-		"in depth at most b² while preserving the multiset and all additive weights.",
-	Deps: []registry.EntryLike{
-		hypercube.CubeAdjacentDef,
-		hypercube.AdjacentSlices,
-	},
-	Build: family.Card(
-		"∀b:num. ∃w:(num → num). ∃s:(num → num → bool). "+
-			"    (∀t j:num. t < b ^ 2 ∧ j < 2 ^ b ⇒ w(t) < b ∧ (s(t, j) ⇔ ¬s(t, cable_flip(b, w(t), j)))) ∧ "+
-			"    (∀x:(num → num). ∃r:(num → num → num). "+
-			"        r(0) = x ∧ "+
-			"        (∀t:num. t < b ^ 2 ⇒ r(t + 1) = cable_stage(b, w(t), s(t), r(t))) ∧ "+
-			"        (∀i j:num. i ≤ j ∧ j < 2 ^ b ⇒ r(b ^ 2, i) ≤ r(b ^ 2, j)) ∧ "+
-			"        (∀a:num. "+
-			"            card({i:num | i < 2 ^ b ∧ r(b ^ 2, i) = a}) = card({i:num | i < 2 ^ b ∧ x(i) = a})))",
-		"A76 · §4 · Shared/Batcher. Use bit slices for comparator pairs. Prove merging by binary "+
-			"threshold induction, then sort recursively in opposite directions. Apply a fixed tie "+
-			"rule and exchange complete records. Verify the sorting invariant at each layer."),
-})}
-
-var CubeCables = cubeCablesThm{family.Add(registry.ProofEntry{
-	Name: "CubeCables",
-	Key:  "prop_e81bad723bb112ad",
-	Reading: "Each L-bit processor address has L neighbouring cables. " +
-		"Bit toggles and the pairing of opposite cable slots are involutions.",
-	Deps: []registry.EntryLike{
-		diagonal_scale.DiagonalScale,
-		hypercube.CubeAdjacentDef,
-		hypercube.SimpleGraph,
-		simple_graph.Handshake,
-		hypercube.AdjacentSlices,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀L n i j:num. ∀X:set(num).",
-		Hypotheses: []string{
-			"X ⊆ {a:num | a < L}",
-			"i < L",
-			"j < n",
-		},
-		Conclusion: "graph_degree({A:set(num) | A ⊆ {a:num | a < L}}, " +
-			"    cube_adjacent({a:num | a < L}), " +
-			"    X) = " +
-			"L ∧ " +
-			"set_toggle(i, set_toggle(i, X)) = X ∧ " +
-			"n - 1 - (n - 1 - j) = j",
-	},
-		"A61 · §4 · Tensor/Diagonal/Soup. Identify addresses with subsets. Each cable carries n shared "+
-			"bits with opposite slot n−1−j. Count 2^L L directed ends by the handshake identity. Split on "+
-			"one address bit and use AdjacentSlices for the internal edges and the matching between slices."),
-})}
-
 var MessageCodec = messageCodecThm{family.Add(registry.ProofEntry{
 	Name: "MessageCodec",
-	Key:  "prop_216a18057d312b9b",
+	Key:  "prop_28419135ba13400d",
 	Reading: "One address space recovers every short row system, including " +
 		"permissions, charges, exponents and signs. Its configurations admit " +
 		"unique padded encodings with two processor blocks fitting in one cable.",
@@ -109,20 +53,20 @@ var MessageCodec = messageCodecThm{family.Add(registry.ProofEntry{
 			"            p) ∧ " +
 			"        x < 2 ^ N ∧ " +
 			"        diag_config(N, R, C, l, c, d, e, g, b, x, m) ⇒ " +
-			"        ∃z:(num → num). " +
-			"            host_slots(N, h, R, m, z) ∧ " +
-			"            (∀y:(num → num). host_slots(N, h, R, m, y) ⇒ y = z) ∧ " +
+			"        (∃!z:(num → num). host_slots(N, h, R, m, z)) ∧ " +
+			"        (∀z:(num → num). " +
+			"            host_slots(N, h, R, m, z) ⇒ " +
 			"            (∀j:num. " +
 			"                j < N ⇒ ∀i:num. i < h ⇒ rem(div(E(z, j), 2 ^ (i * w)), 2 ^ w) = z(j * h + i)) ∧ " +
 			"            (∀j:num. j < N ⇒ E(z, j) < 2 ^ (h * w)) ∧ " +
 			"            U(E(z)) = z ∧ " +
-			"            E(U(E(z))) = E(z))",
+			"            E(U(E(z))) = E(z)))",
 	},
-		"A62 · §4 · Tensor/Diagonal/HostCodec. Tabulate the bounded Boolean programs and their sparse "+
-			"emissions with fixed field widths. Count descriptions on their valid domains, including the cap "+
-			"and the external charges. Allocate one input address per distinct table. Sort the row names "+
-			"with multiplicities, reserve zero for padding and pack successive fields into the low bits of "+
-			"each processor word. Division with remainder recovers each slot and hence every multiplicity."),
+		"Tabulate the bounded Boolean programs and their sparse emissions with fixed field widths. "+
+			"Count descriptions on their valid domains, including the cap and the external charges. "+
+			"Allocate one input address per distinct table. Sort the row names with multiplicities, "+
+			"reserve zero for padding and pack successive fields into the low bits of each processor "+
+			"word. Division with remainder recovers each slot and hence every multiplicity."),
 })}
 
 var HypercubeTrace = hypercubeTraceThm{family.Add(registry.ProofEntry{
@@ -145,10 +89,9 @@ var HypercubeTrace = hypercubeTraceThm{family.Add(registry.ProofEntry{
 			"        (∀t:num. t < b ⇒ r(t + 1) = COND(s(t, r(t)), cable_flip(b, t, r(t)), r(t))) ∧ "+
 			"        r(b) = rem(i + 2 ^ b - 1, 2 ^ b) ∧ "+
 			"        (∀t:num. t < b ⇒ (s(t, r(t)) ⇔ s(t, cable_flip(b, t, r(t)))))",
-		"A77 · §4 · Tensor/Diagonal/HostNetwork. Operate on the low h bits locally "+
-			"and flip high bits along the corresponding cables. Check reversed slot "+
-			"indices, disjoint pairs and transfer directions at each layer. Induct on "+
-			"depth for uniqueness and apply A59 for storage and checking costs."),
+		"Operate on the low h bits locally and flip high bits along the corresponding cables. "+
+			"Check reversed slot indices, disjoint pairs and transfer directions at each layer. "+
+			"Induct on depth for uniqueness and apply DiagonalScale for storage and checking costs."),
 })}
 
 var CargoBalance = cargoBalanceThm{family.Add(registry.ProofEntry{
@@ -173,10 +116,10 @@ var CargoBalance = cargoBalanceThm{family.Add(registry.ProofEntry{
 			"    r(n) = int_of_num(0) ∧ " +
 			"    (∀i:num. i < n ⇒ r(i + 1) = r(i) + w(i) ∧ (0 < i ∧ a(i - 1) ≠ a(i) ⇒ r(i) = int_of_num(0)))",
 	},
-		"A78 · §4 · Tensor/Diagonal/HostCargo. Sort by the full key. Reset each running sum at its "+
-			"address boundary and check the target, cancellations and permission at the end. Use the "+
-			"predecessor shift across processors and treat the first slot separately. Bound all "+
-			"accumulators. A90 folds complete records and canonical multiplicities avoid permutation factors."),
+		"Sort by the full key. Reset each running sum at its address boundary and check the "+
+			"target, cancellations and permission at the end. Use the predecessor shift across "+
+			"processors and treat the first slot separately. Bound all accumulators. RecordArithmetic "+
+			"folds complete records and canonical multiplicities avoid permutation factors."),
 })}
 
 var HostVerification = hostVerificationThm{family.Add(registry.ProofEntry{
@@ -278,11 +221,11 @@ var HostVerification = hostVerificationThm{family.Add(registry.ProofEntry{
 			"            λi:num. " +
 			"                real_of_int(int_sum(diag_cabling(n, L, N), host_term(L, N, G, x, i))) / &2 ^ i))",
 	},
-		"A63 · §4 · Tensor/Diagonal/HostVerify. Route the padded row list through the comparator "+
-			"network. Sort the emitted charges by coordinate, pass the running sum to the cyclic "+
-			"successor and check the permission at each final entry. The header supplies the input "+
-			"bit and exponent. Deterministic routing and padding fix one trace per multiset, even "+
-			"when the weight vanishes. Pair each state with the reverse of its neighbour on every "+
+		"Route the padded row list through the comparator network. Sort the emitted "+
+			"charges by coordinate, pass the running sum to the cyclic successor and check the "+
+			"permission at each final entry. The header supplies the input bit and exponent. "+
+			"Deterministic routing and padding fix one trace per multiset, even when the "+
+			"weight vanishes. Pair each state with the reverse of its neighbour on every "+
 			"cable. Sum the local products by exponent, assigning zero to every failed check."),
 })}
 
@@ -306,7 +249,7 @@ var UniversalHost = universalHostThm{family.Add(registry.ProofEntry{
 			"    diag_host(T, n, L, N, f) ∧ " +
 			"    (∀g:(num → real). diag_short(T, N, g) ⇒ ∃x:num. x < 2 ^ N ∧ f(x) = &1 + g(x))",
 	},
-		"A32 · §4 · Tensor/Diagonal/HostSimulate. Fix the host first. Use A63 to simulate "+
-			"the description at its permission input and add one. Check that local outputs have "+
-			"absolute value at most one and the encoding fits. Use the common A59 parameters."),
+		"Fix the host first. Use HostVerification to simulate the description at its "+
+			"permission input and add one. Check that local outputs have absolute value "+
+			"at most one and the encoding fits. Use the common DiagonalScale parameters."),
 })}

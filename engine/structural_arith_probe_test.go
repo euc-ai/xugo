@@ -344,3 +344,42 @@ func TestInspect_ArithProbeOnASetBuilderComparedWithItself(t *testing.T) {
 	}
 	require.Contains(t, kinds, "arith", "the probe must still report the move it verifies")
 }
+
+func TestInspect_ArithProbeOnNestedNatCases(t *testing.T) {
+	installTestNatBundle()
+	installTestRealBundle()
+	t.Cleanup(func() {
+		setTestNatBundle(nil)
+		setTestRealBundle(nil)
+	})
+
+	// A polynomial identity with truncated natural subtraction takes the
+	// comparison decider through nested cases and bounded-variable trials.
+	const state = "i:num, j:num, k:num, L:num, " +
+		"i ≤ L, j ≤ L, k ≤ L, i + j + k ≤ L, " +
+		"(L - i)^2 + 2*i*j + ((L - j)^2 + 2*j*k) + ((L - k)^2 + 2*k*i) + 2*L*(i+j+k) = 3*L^2 + (i+j+k)^2, " +
+		"L - i + i = L, L - j + j = L, L - k + k = L, " +
+		"(L - i)^2 + 2*L*i = L^2 + i^2, " +
+		"(L - j)^2 + 2*L*j = L^2 + j^2, " +
+		"(L - k)^2 + 2*L*k = L^2 + k^2, " +
+		"i ≤ L ∧ j ≤ L ∧ k ≤ L " +
+		"⊢ (L - i)^2 + 2*i*j + ((L - j)^2 + 2*j*k) + ((L - k)^2 + 2*k*i) = " +
+		"2*L^2 + (i+j+k - L)^2 + (L - (i+j+k))^2"
+	parsed := dsl.ParsePropTextInScope(state, &dsl.ParseScope{
+		Syntax:        constSyntax(),
+		ConstResolver: registryConstResolver,
+	})
+	require.Empty(t, parsed.Errors)
+
+	budget := _ProbeBudget{
+		ctx:    t.Context(),
+		budget: time.Second,
+		overran: func(what string, deadline time.Time, _ string) {
+			t.Errorf("%s exceeded its deadline by %v", what, time.Since(deadline))
+		},
+	}
+	moves := collectStructuralMovesUnder(budget, parsed.Prop)
+	require.True(t, slices.ContainsFunc(moves, func(move StructuralMove) bool {
+		return move.Tactic == "arith"
+	}), "the arithmetic probe must report a verified move or a cutoff")
+}

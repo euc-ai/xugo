@@ -197,7 +197,9 @@ reading order:
   l > 0 to the next number. Beside them, BoundedIndexEnumeration lists a predicate
   bounded by k by a strictly increasing map from an initial segment
   — one plain induction on k, which appends k to the listing when k
-  has the property. ConsecutiveBracket finds a crossing of N by a
+  has the property. CommonBoundBelow gives the indices below n
+  one positive common bound for a property each of them has at some
+  bound and keeps at every larger one, by plain induction on n. ConsecutiveBracket finds a crossing of N by a
   natural-valued sequence f: if f(0) ≤ N and some f(k + 1) > N, then
   f(i) ≤ N < f(i + 1) for some i. WellOrdering chooses the least
   next-term crossing; no monotonicity is required. PowerBracket reads
@@ -207,6 +209,12 @@ reading order:
 Within one part, siblings are mirror pairs proved mutatis mutandis;
 where one member's proof is the other's with AddSym (or the ≤/<
 flip) composed in, the file says so instead of abstracting it away.
+
+Two facts other chapters read stand at the end. LeastChoice: the choice of
+a least number with a property is that number wherever there is one, two
+least numbers lying below each other. PowTwoOvertakesLinear: past 4C the
+powers of two lie above C(i + 1), the bound holding at 4C and the power
+doubling while the line grows by C.
 
 ## Reading the proofs
 

@@ -8,6 +8,7 @@ package l2_martingale
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/real/extended_nonneg_real"
 	"github.com/euc-ai/xugo/library/registry"
@@ -36,7 +37,7 @@ func (th conditionalExpectationMartingaleThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th conditionalExpectationMartingaleThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], F Typed[Fun2[Nat, Set[Type0], Bool]], Z Typed[Fun[Type0, Real]]) Fact {
+func (th conditionalExpectationMartingaleThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], F ext.Typed[ext.Fun2[Nat, ext.Set[Type0], Bool]], Z ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, F, Z)
 }
 
@@ -48,7 +49,7 @@ func (th conditionalExpectationMartingaleThm) Read(instance any) conditionalExpe
 	return conditionalExpectationMartingaleReading{fact: Read(th.entry, instance)}
 }
 
-func (th conditionalExpectationMartingaleReading) At[Type0 TypePhantom](F Typed[Fun2[Nat, Set[Type0], Bool]], Z Typed[Fun[Type0, Real]]) Fact {
+func (th conditionalExpectationMartingaleReading) At[Type0 TypePhantom](F ext.Typed[ext.Fun2[Nat, ext.Set[Type0], Bool]], Z ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(F, Z)
 }
 
@@ -64,7 +65,7 @@ func (th conditionalVarianceDecompositionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th conditionalVarianceDecompositionThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], G Typed[Set[Set[Type0]]], X, Y Typed[Fun[Type0, Real]]) Fact {
+func (th conditionalVarianceDecompositionThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], G ext.Typed[ext.Set[ext.Set[Type0]]], X, Y ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, G, X, Y)
 }
 
@@ -76,7 +77,7 @@ func (th conditionalVarianceDecompositionThm) Read(instance any) conditionalVari
 	return conditionalVarianceDecompositionReading{fact: Read(th.entry, instance)}
 }
 
-func (th conditionalVarianceDecompositionReading) At[Type0 TypePhantom](G Typed[Set[Set[Type0]]], X, Y Typed[Fun[Type0, Real]]) Fact {
+func (th conditionalVarianceDecompositionReading) At[Type0 TypePhantom](G ext.Typed[ext.Set[ext.Set[Type0]]], X, Y ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(G, X, Y)
 }
 
@@ -92,7 +93,7 @@ func (th l2BoundedMartingaleConvergesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th l2BoundedMartingaleConvergesThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], F Typed[Fun2[Nat, Set[Type0], Bool]], M Typed[Fun2[Nat, Type0, Real]]) Fact {
+func (th l2BoundedMartingaleConvergesThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], F ext.Typed[ext.Fun2[Nat, ext.Set[Type0], Bool]], M ext.Typed[ext.Fun2[Nat, Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, F, M)
 }
 
@@ -104,7 +105,7 @@ func (th l2BoundedMartingaleConvergesThm) Read(instance any) l2BoundedMartingale
 	return l2BoundedMartingaleConvergesReading{fact: Read(th.entry, instance)}
 }
 
-func (th l2BoundedMartingaleConvergesReading) At[Type0 TypePhantom](F Typed[Fun2[Nat, Set[Type0], Bool]], M Typed[Fun2[Nat, Type0, Real]]) Fact {
+func (th l2BoundedMartingaleConvergesReading) At[Type0 TypePhantom](F ext.Typed[ext.Fun2[Nat, ext.Set[Type0], Bool]], M ext.Typed[ext.Fun2[Nat, Type0, Real]]) Fact {
 	return th.fact.At(F, M)
 }
 
@@ -124,7 +125,7 @@ func (th l2MartingaleDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th l2MartingaleDefThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], F Typed[Fun2[Nat, Set[Type0], Bool]], M Typed[Fun2[Nat, Type0, Real]]) Fact {
+func (th l2MartingaleDefThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], F ext.Typed[ext.Fun2[Nat, ext.Set[Type0], Bool]], M ext.Typed[ext.Fun2[Nat, Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, F, M)
 }
 
@@ -140,7 +141,7 @@ func (th martingaleEnergyThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th martingaleEnergyThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], F Typed[Fun2[Nat, Set[Type0], Bool]], M Typed[Fun2[Nat, Type0, Real]], n Typed[Nat]) Fact {
+func (th martingaleEnergyThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], F ext.Typed[ext.Fun2[Nat, ext.Set[Type0], Bool]], M ext.Typed[ext.Fun2[Nat, Type0, Real]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, F, M, n)
 }
 
@@ -152,7 +153,7 @@ func (th martingaleEnergyThm) Read(instance any) martingaleEnergyReading {
 	return martingaleEnergyReading{fact: Read(th.entry, instance)}
 }
 
-func (th martingaleEnergyReading) At[Type0 TypePhantom](F Typed[Fun2[Nat, Set[Type0], Bool]], M Typed[Fun2[Nat, Type0, Real]], n Typed[Nat]) Fact {
+func (th martingaleEnergyReading) At[Type0 TypePhantom](F ext.Typed[ext.Fun2[Nat, ext.Set[Type0], Bool]], M ext.Typed[ext.Fun2[Nat, Type0, Real]], n ext.Typed[Nat]) Fact {
 	return th.fact.At(F, M, n)
 }
 
@@ -168,7 +169,7 @@ func (th martingaleIncrementOrthogonalThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th martingaleIncrementOrthogonalThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], F Typed[Fun2[Nat, Set[Type0], Bool]], M Typed[Fun2[Nat, Type0, Real]], n Typed[Nat], Z Typed[Fun[Type0, Real]]) Fact {
+func (th martingaleIncrementOrthogonalThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], F ext.Typed[ext.Fun2[Nat, ext.Set[Type0], Bool]], M ext.Typed[ext.Fun2[Nat, Type0, Real]], n ext.Typed[Nat], Z ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, F, M, n, Z)
 }
 
@@ -180,6 +181,6 @@ func (th martingaleIncrementOrthogonalThm) Read(instance any) martingaleIncremen
 	return martingaleIncrementOrthogonalReading{fact: Read(th.entry, instance)}
 }
 
-func (th martingaleIncrementOrthogonalReading) At[Type0 TypePhantom](F Typed[Fun2[Nat, Set[Type0], Bool]], M Typed[Fun2[Nat, Type0, Real]], n Typed[Nat], Z Typed[Fun[Type0, Real]]) Fact {
+func (th martingaleIncrementOrthogonalReading) At[Type0 TypePhantom](F ext.Typed[ext.Fun2[Nat, ext.Set[Type0], Bool]], M ext.Typed[ext.Fun2[Nat, Type0, Real]], n ext.Typed[Nat], Z ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(F, M, n, Z)
 }

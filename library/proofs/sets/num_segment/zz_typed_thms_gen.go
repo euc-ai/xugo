@@ -8,6 +8,7 @@ package num_segment
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -21,7 +22,7 @@ func (th addSplitThm) DepName() string { return th.entry.Name }
 
 func (th addSplitThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th addSplitThm) At(m, n, p Typed[Nat]) Fact {
+func (th addSplitThm) At(m, n, p ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n, p)
 }
 
@@ -37,7 +38,7 @@ func (th addressesAfterTwoThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th addressesAfterTwoThm) At[Type0 TypePhantom](E Typed[Set[Type0]]) Fact {
+func (th addressesAfterTwoThm) At[Type0 TypePhantom](E ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(E)
 }
 
@@ -57,7 +58,7 @@ func (th belowThm) DepName() string { return th.entry.Name }
 
 func (th belowThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th belowThm) At(n Typed[Nat]) Fact {
+func (th belowThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -77,7 +78,7 @@ func (th belowStrictThm) DepName() string { return th.entry.Name }
 
 func (th belowStrictThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th belowStrictThm) At(n Typed[Nat]) Fact {
+func (th belowStrictThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -97,7 +98,7 @@ func (th belowStrictInjectiveOntoThm) DepName() string { return th.entry.Name }
 
 func (th belowStrictInjectiveOntoThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th belowStrictInjectiveOntoThm) At(k Typed[Nat], p Typed[Fun[Nat, Nat]], j Typed[Nat]) Fact {
+func (th belowStrictInjectiveOntoThm) At(k ext.Typed[Nat], p ext.Typed[ext.Fun[Nat, Nat]], j ext.Typed[Nat]) Fact {
 	return At(th.entry, k, p, j)
 }
 
@@ -109,7 +110,7 @@ func (th belowStrictInjectiveOntoThm) Read(instance any) belowStrictInjectiveOnt
 	return belowStrictInjectiveOntoReading{fact: Read(th.entry, instance)}
 }
 
-func (th belowStrictInjectiveOntoReading) At(p Typed[Fun[Nat, Nat]]) Fact {
+func (th belowStrictInjectiveOntoReading) At(p ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return th.fact.At(p)
 }
 
@@ -121,7 +122,7 @@ func (th belowStrictMonoThm) DepName() string { return th.entry.Name }
 
 func (th belowStrictMonoThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th belowStrictMonoThm) At(k, m Typed[Nat]) Fact {
+func (th belowStrictMonoThm) At(k, m ext.Typed[Nat]) Fact {
 	return At(th.entry, k, m)
 }
 
@@ -141,8 +142,20 @@ func (th cardThm) DepName() string { return th.entry.Name }
 
 func (th cardThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cardThm) At(m, n Typed[Nat]) Fact {
+func (th cardThm) At(m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n)
+}
+
+type cardBelowStrictThm struct{ entry *registry.ProofEntry }
+
+func (th cardBelowStrictThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cardBelowStrictThm) DepName() string { return th.entry.Name }
+
+func (th cardBelowStrictThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cardBelowStrictThm) At(n ext.Typed[Nat]) Fact {
+	return At(th.entry, n)
 }
 
 type cardFromOneThm struct{ entry *registry.ProofEntry }
@@ -153,7 +166,7 @@ func (th cardFromOneThm) DepName() string { return th.entry.Name }
 
 func (th cardFromOneThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cardFromOneThm) At(n Typed[Nat]) Fact {
+func (th cardFromOneThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -165,7 +178,7 @@ func (th cardOfLengthThm) DepName() string { return th.entry.Name }
 
 func (th cardOfLengthThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cardOfLengthThm) At(m, d Typed[Nat]) Fact {
+func (th cardOfLengthThm) At(m, d ext.Typed[Nat]) Fact {
 	return At(th.entry, m, d)
 }
 
@@ -181,7 +194,7 @@ func (th chartPinCoordinatesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chartPinCoordinatesThm) At[Type0 TypePhantom](U, E Typed[Set[Type0]], t Typed[Type0], n, o Typed[Nat], h Typed[Fun[Type0, Nat]]) Fact {
+func (th chartPinCoordinatesThm) At[Type0 TypePhantom](U, E ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], n, o ext.Typed[Nat], h ext.Typed[ext.Fun[Type0, Nat]]) Fact {
 	return th.Inst[Type0]().At(U, E, t, n, o, h)
 }
 
@@ -193,7 +206,7 @@ func (th chartPinCoordinatesThm) Read(instance any) chartPinCoordinatesReading {
 	return chartPinCoordinatesReading{fact: Read(th.entry, instance)}
 }
 
-func (th chartPinCoordinatesReading) At[Type0 TypePhantom](U Typed[Set[Type0]], t Typed[Type0], n, o Typed[Nat], h Typed[Fun[Type0, Nat]]) Fact {
+func (th chartPinCoordinatesReading) At[Type0 TypePhantom](U ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], n, o ext.Typed[Nat], h ext.Typed[ext.Fun[Type0, Nat]]) Fact {
 	return th.fact.At(U, t, n, o, h)
 }
 
@@ -213,7 +226,7 @@ func (th combineLeftThm) DepName() string { return th.entry.Name }
 
 func (th combineLeftThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th combineLeftThm) At(m, p, n Typed[Nat]) Fact {
+func (th combineLeftThm) At(m, p, n ext.Typed[Nat]) Fact {
 	return At(th.entry, m, p, n)
 }
 
@@ -225,7 +238,7 @@ func (th combineLeftThm) Read(instance any) combineLeftReading {
 	return combineLeftReading{fact: Read(th.entry, instance)}
 }
 
-func (th combineLeftReading) At(n Typed[Nat]) Fact {
+func (th combineLeftReading) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -237,7 +250,7 @@ func (th combineRightThm) DepName() string { return th.entry.Name }
 
 func (th combineRightThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th combineRightThm) At(m, p, n Typed[Nat]) Fact {
+func (th combineRightThm) At(m, p, n ext.Typed[Nat]) Fact {
 	return At(th.entry, m, p, n)
 }
 
@@ -249,7 +262,7 @@ func (th combineRightThm) Read(instance any) combineRightReading {
 	return combineRightReading{fact: Read(th.entry, instance)}
 }
 
-func (th combineRightReading) At(m Typed[Nat]) Fact {
+func (th combineRightReading) At(m ext.Typed[Nat]) Fact {
 	return th.fact.At(m)
 }
 
@@ -261,7 +274,7 @@ func (th disjointThm) DepName() string { return th.entry.Name }
 
 func (th disjointThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th disjointThm) At(m, n, p, q Typed[Nat]) Fact {
+func (th disjointThm) At(m, n, p, q ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n, p, q)
 }
 
@@ -273,7 +286,7 @@ func (th emptyThm) DepName() string { return th.entry.Name }
 
 func (th emptyThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th emptyThm) At(m, n Typed[Nat]) Fact {
+func (th emptyThm) At(m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -289,7 +302,7 @@ func (th extendPinnedWitnessThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th extendPinnedWitnessThm) At[Type0 TypePhantom](k Typed[Set[Type0]], n Typed[Nat], W, P, T, D Typed[Set[Fun[Nat, Type0]]]) Fact {
+func (th extendPinnedWitnessThm) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], n ext.Typed[Nat], W, P, T, D ext.Typed[ext.Set[ext.Fun[Nat, Type0]]]) Fact {
 	return th.Inst[Type0]().At(k, n, W, P, T, D)
 }
 
@@ -301,7 +314,7 @@ func (th finiteThm) DepName() string { return th.entry.Name }
 
 func (th finiteThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th finiteThm) At(m, n Typed[Nat]) Fact {
+func (th finiteThm) At(m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -313,7 +326,7 @@ func (th finiteBelowThm) DepName() string { return th.entry.Name }
 
 func (th finiteBelowThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th finiteBelowThm) At(n Typed[Nat]) Fact {
+func (th finiteBelowThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -325,7 +338,7 @@ func (th finiteBelowStrictThm) DepName() string { return th.entry.Name }
 
 func (th finiteBelowStrictThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th finiteBelowStrictThm) At(n Typed[Nat]) Fact {
+func (th finiteBelowStrictThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -341,7 +354,7 @@ func (th finiteEnumerationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th finiteEnumerationThm) At[Type0 TypePhantom](s Typed[Set[Type0]]) Fact {
+func (th finiteEnumerationThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s)
 }
 
@@ -361,7 +374,7 @@ func (th finiteIffBoundedThm) DepName() string { return th.entry.Name }
 
 func (th finiteIffBoundedThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th finiteIffBoundedThm) At(s Typed[Set[Nat]]) Fact {
+func (th finiteIffBoundedThm) At(s ext.Typed[ext.Set[Nat]]) Fact {
 	return At(th.entry, s)
 }
 
@@ -377,7 +390,7 @@ func (th finiteIndexThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th finiteIndexThm) At[Type0 TypePhantom](s Typed[Set[Type0]]) Fact {
+func (th finiteIndexThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s)
 }
 
@@ -389,7 +402,7 @@ func (th finiteMissesTwoThm) DepName() string { return th.entry.Name }
 
 func (th finiteMissesTwoThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th finiteMissesTwoThm) At(I Typed[Set[Nat]]) Fact {
+func (th finiteMissesTwoThm) At(I ext.Typed[ext.Set[Nat]]) Fact {
 	return At(th.entry, I)
 }
 
@@ -413,7 +426,7 @@ func (th finiteNumberingFromThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th finiteNumberingFromThm) At[Type0 TypePhantom](s Typed[Set[Type0]], o Typed[Nat]) Fact {
+func (th finiteNumberingFromThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], o ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(s, o)
 }
 
@@ -425,7 +438,7 @@ func (th finiteNumberingFromThm) Read(instance any) finiteNumberingFromReading {
 	return finiteNumberingFromReading{fact: Read(th.entry, instance)}
 }
 
-func (th finiteNumberingFromReading) At(o Typed[Nat]) Fact {
+func (th finiteNumberingFromReading) At(o ext.Typed[Nat]) Fact {
 	return th.fact.At(o)
 }
 
@@ -441,7 +454,7 @@ func (th finiteRangeRepeatsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th finiteRangeRepeatsThm) At[Type0 TypePhantom](C Typed[Set[Type0]], f Typed[Fun[Nat, Type0]], N Typed[Nat]) Fact {
+func (th finiteRangeRepeatsThm) At[Type0 TypePhantom](C ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Nat, Type0]], N ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(C, f, N)
 }
 
@@ -453,7 +466,7 @@ func (th finiteRangeRepeatsThm) Read(instance any) finiteRangeRepeatsReading {
 	return finiteRangeRepeatsReading{fact: Read(th.entry, instance)}
 }
 
-func (th finiteRangeRepeatsReading) At[Type0 TypePhantom](f Typed[Fun[Nat, Type0]], N Typed[Nat]) Fact {
+func (th finiteRangeRepeatsReading) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Nat, Type0]], N ext.Typed[Nat]) Fact {
 	return th.fact.At(f, N)
 }
 
@@ -469,7 +482,7 @@ func (th finiteTupleAddressesThm) Inst(bindC, bindA TypeBinding) Fact {
 	return Inst(th.entry, bindC, bindA)
 }
 
-func (th finiteTupleAddressesThm) At[Type0, Type1 TypePhantom](B Typed[Set[Type0]], T Typed[Set[Nat]]) Fact {
+func (th finiteTupleAddressesThm) At[Type0, Type1 TypePhantom](B ext.Typed[ext.Set[Type0]], T ext.Typed[ext.Set[Nat]]) Fact {
 	return th.Inst(TypeBinder.BindC[Type0](), TypeBinder.BindA[Type1]()).At(B, T)
 }
 
@@ -481,7 +494,7 @@ func (th finiteTupleAddressesThm) Read(instance any) finiteTupleAddressesReading
 	return finiteTupleAddressesReading{fact: Read(th.entry, instance)}
 }
 
-func (th finiteTupleAddressesReading) At(T Typed[Set[Nat]]) Fact {
+func (th finiteTupleAddressesReading) At(T ext.Typed[ext.Set[Nat]]) Fact {
 	return th.fact.At(T)
 }
 
@@ -493,7 +506,7 @@ func (th hasSizeThm) DepName() string { return th.entry.Name }
 
 func (th hasSizeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th hasSizeThm) At(m, n Typed[Nat]) Fact {
+func (th hasSizeThm) At(m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -505,7 +518,7 @@ func (th hasSizeBelowThm) DepName() string { return th.entry.Name }
 
 func (th hasSizeBelowThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th hasSizeBelowThm) At(n Typed[Nat]) Fact {
+func (th hasSizeBelowThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -517,7 +530,7 @@ func (th hasSizeBelowStrictThm) DepName() string { return th.entry.Name }
 
 func (th hasSizeBelowStrictThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th hasSizeBelowStrictThm) At(n Typed[Nat]) Fact {
+func (th hasSizeBelowStrictThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -529,7 +542,7 @@ func (th hasSizeFromOneThm) DepName() string { return th.entry.Name }
 
 func (th hasSizeFromOneThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th hasSizeFromOneThm) At(n Typed[Nat]) Fact {
+func (th hasSizeFromOneThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -541,7 +554,7 @@ func (th increasingSelfMapIsIdentityThm) DepName() string { return th.entry.Name
 
 func (th increasingSelfMapIsIdentityThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th increasingSelfMapIsIdentityThm) At(n Typed[Nat], f Typed[Fun[Nat, Nat]], i Typed[Nat]) Fact {
+func (th increasingSelfMapIsIdentityThm) At(n ext.Typed[Nat], f ext.Typed[ext.Fun[Nat, Nat]], i ext.Typed[Nat]) Fact {
 	return At(th.entry, n, f, i)
 }
 
@@ -553,7 +566,7 @@ func (th increasingSelfMapIsIdentityThm) Read(instance any) increasingSelfMapIsI
 	return increasingSelfMapIsIdentityReading{fact: Read(th.entry, instance)}
 }
 
-func (th increasingSelfMapIsIdentityReading) At(f Typed[Fun[Nat, Nat]]) Fact {
+func (th increasingSelfMapIsIdentityReading) At(f ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return th.fact.At(f)
 }
 
@@ -573,7 +586,7 @@ func (th interThm) DepName() string { return th.entry.Name }
 
 func (th interThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th interThm) At(m, n, p, q Typed[Nat]) Fact {
+func (th interThm) At(m, n, p, q ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n, p, q)
 }
 
@@ -589,7 +602,7 @@ func (th intervalDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th intervalDefThm) At(m, n Typed[Nat]) Fact {
+func (th intervalDefThm) At(m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -601,7 +614,7 @@ func (th membershipThm) DepName() string { return th.entry.Name }
 
 func (th membershipThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th membershipThm) At(x, m, n Typed[Nat]) Fact {
+func (th membershipThm) At(x, m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, x, m, n)
 }
 
@@ -613,7 +626,7 @@ func (th membershipFromZeroThm) DepName() string { return th.entry.Name }
 
 func (th membershipFromZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th membershipFromZeroThm) At(m, n Typed[Nat]) Fact {
+func (th membershipFromZeroThm) At(m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -629,7 +642,7 @@ func (th normalizeOnSegmentInThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th normalizeOnSegmentInThm) At[Type0 TypePhantom](n Typed[Nat], z Typed[Type0], f Typed[Fun[Nat, Type0]], j Typed[Nat]) Fact {
+func (th normalizeOnSegmentInThm) At[Type0 TypePhantom](n ext.Typed[Nat], z ext.Typed[Type0], f ext.Typed[ext.Fun[Nat, Type0]], j ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(n, z, f, j)
 }
 
@@ -641,7 +654,7 @@ func (th normalizeOnSegmentInThm) Read(instance any) normalizeOnSegmentInReading
 	return normalizeOnSegmentInReading{fact: Read(th.entry, instance)}
 }
 
-func (th normalizeOnSegmentInReading) At[Type0 TypePhantom](z Typed[Type0], f Typed[Fun[Nat, Type0]]) Fact {
+func (th normalizeOnSegmentInReading) At[Type0 TypePhantom](z ext.Typed[Type0], f ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(z, f)
 }
 
@@ -657,7 +670,7 @@ func (th normalizeOnSegmentOutThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th normalizeOnSegmentOutThm) At[Type0 TypePhantom](n Typed[Nat], z Typed[Type0], f Typed[Fun[Nat, Type0]], j Typed[Nat]) Fact {
+func (th normalizeOnSegmentOutThm) At[Type0 TypePhantom](n ext.Typed[Nat], z ext.Typed[Type0], f ext.Typed[ext.Fun[Nat, Type0]], j ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(n, z, f, j)
 }
 
@@ -669,7 +682,7 @@ func (th normalizeOnSegmentOutThm) Read(instance any) normalizeOnSegmentOutReadi
 	return normalizeOnSegmentOutReading{fact: Read(th.entry, instance)}
 }
 
-func (th normalizeOnSegmentOutReading) At[Type0 TypePhantom](z Typed[Type0], f Typed[Fun[Nat, Type0]]) Fact {
+func (th normalizeOnSegmentOutReading) At[Type0 TypePhantom](z ext.Typed[Type0], f ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(z, f)
 }
 
@@ -681,7 +694,7 @@ func (th offsetImageThm) DepName() string { return th.entry.Name }
 
 func (th offsetImageThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th offsetImageThm) At(m, n, p Typed[Nat]) Fact {
+func (th offsetImageThm) At(m, n, p ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n, p)
 }
 
@@ -693,7 +706,7 @@ func (th recThm) DepName() string { return th.entry.Name }
 
 func (th recThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th recThm) At(m, n Typed[Nat]) Fact {
+func (th recThm) At(m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -705,7 +718,7 @@ func (th recLeftThm) DepName() string { return th.entry.Name }
 
 func (th recLeftThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th recLeftThm) At(m, n Typed[Nat]) Fact {
+func (th recLeftThm) At(m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -725,7 +738,7 @@ func (th recRightThm) DepName() string { return th.entry.Name }
 
 func (th recRightThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th recRightThm) At(m, n Typed[Nat]) Fact {
+func (th recRightThm) At(m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -749,7 +762,7 @@ func (th relabelIntoSegmentThm) Inst(bindB, bindA TypeBinding) Fact {
 	return Inst(th.entry, bindB, bindA)
 }
 
-func (th relabelIntoSegmentThm) At[Type0, Type1 TypePhantom](E Typed[Set[Type0]], n Typed[Nat]) Fact {
+func (th relabelIntoSegmentThm) At[Type0, Type1 TypePhantom](E ext.Typed[ext.Set[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1]()).At(E, n)
 }
 
@@ -761,7 +774,7 @@ func (th relabelIntoSegmentThm) Read(instance any) relabelIntoSegmentReading {
 	return relabelIntoSegmentReading{fact: Read(th.entry, instance)}
 }
 
-func (th relabelIntoSegmentReading) At(n Typed[Nat]) Fact {
+func (th relabelIntoSegmentReading) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -773,7 +786,7 @@ func (th restrictAboveThm) DepName() string { return th.entry.Name }
 
 func (th restrictAboveThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th restrictAboveThm) At(m, n, k Typed[Nat]) Fact {
+func (th restrictAboveThm) At(m, n, k ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n, k)
 }
 
@@ -785,7 +798,7 @@ func (th restrictBelowThm) DepName() string { return th.entry.Name }
 
 func (th restrictBelowThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th restrictBelowThm) At(m, n, k Typed[Nat]) Fact {
+func (th restrictBelowThm) At(m, n, k ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n, k)
 }
 
@@ -797,7 +810,7 @@ func (th singThm) DepName() string { return th.entry.Name }
 
 func (th singThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th singThm) At(n Typed[Nat]) Fact {
+func (th singThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -809,7 +822,7 @@ func (th subsetThm) DepName() string { return th.entry.Name }
 
 func (th subsetThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th subsetThm) At(m, n, p, q Typed[Nat]) Fact {
+func (th subsetThm) At(m, n, p, q ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n, p, q)
 }
 
@@ -821,6 +834,6 @@ func (th upperHalfCountThm) DepName() string { return th.entry.Name }
 
 func (th upperHalfCountThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th upperHalfCountThm) At(n Typed[Nat]) Fact {
+func (th upperHalfCountThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }

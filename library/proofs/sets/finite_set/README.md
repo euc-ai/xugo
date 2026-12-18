@@ -173,6 +173,11 @@ straight off the rules.
   points only makes the image smaller, and the induction never counts.
 - **`FiniteCoverByImages`** — a set is finite once each of its elements is the image, under one of
   finitely many maps, of an element of a finite set attached to that map
+- **`FiniteImageNonempty`** — an image of a finite inhabited set is finite
+  and inhabited.
+- **`FinitePairImageNonempty`** — the values of a function of two
+  arguments on the pairs from two finite inhabited sets are finitely many
+  and at least one.
 - **`FiniteImageExpand`** — the same theorem with the image written out
   as the comprehension `image` abbreviates. The two sets are one by the
   constant's own definition, so identifying them is a question about the

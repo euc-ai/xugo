@@ -44,7 +44,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/real/real_sgn_abs"
 	"github.com/euc-ai/xugo/library/proofs/real/real_sqrt"
 	"github.com/euc-ai/xugo/library/proofs/real/tower/real_construction"
-	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
 	"github.com/euc-ai/xugo/library/proofs/vector/dot"
 	"github.com/euc-ai/xugo/library/proofs/vector/vec_space"
@@ -416,8 +415,8 @@ var CoordinateNormBound = coordinateNormBoundThm{family.Add(registry.ProofEntry{
 				DotIsSum.At(vector, vector),
 				real_sum.Bound.At(
 					indices, a.TermAs[Fun[Nat, Real]]("λi:num. u(i) * u(i)"), a.TermAs[Real]("b * b")),
-				num_segment.HasSizeBelowStrict.At(n),
-				cardinality.HasSizeDef.At(indices, n)))
+				num_segment.FiniteBelowStrict.At(n),
+				num_segment.CardBelowStrict.At(n)))
 		a.Cases(a.Term("0 < n"))
 		a.When(
 			"in positive dimension the bound is (n·b)²",

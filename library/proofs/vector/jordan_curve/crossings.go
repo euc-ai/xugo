@@ -465,30 +465,19 @@ var PathConnectedRectangleCrossing = pathConnectedRectangleCrossingThm{family.Ad
 			l, r, b, t *Expr[Real],
 			h, v *Expr[Set[Fun[Nat, Real]]],
 			hl, hr, vb, vt *Arrow[Nat, Real],
-			h2 Fact,
+			hInStrip, vInStrip Fact,
+			hConnected, vConnected Fact,
+			hlInH, hrInH, vbInV, vtInV Fact,
+			hlOnLeft, hrOnRight, vbOnBottom, vtOnTop Fact,
 		) {
-			sides := a.Conjuncts(
-				h2,
-				"h ⊆ «horizontal strip»",
-				"v ⊆ «vertical strip»",
-				"path_connected_in(euclidean_topology(2), h)",
-				"path_connected_in(euclidean_topology(2), v)",
-				"hl ∈ h",
-				"hr ∈ h",
-				"vb ∈ v",
-				"vt ∈ v",
-				"hl(0) = l",
-				"hr(0) = r",
-				"vb(1) = b",
-				"vt(1) = t")
 			leftToRight, horizontal := a.ObtainAs[Fun[Real, Fun[Nat, Real]]](
 				"Take a path from left to right",
 				"∃p:(real → num → real). "+
 					"    path_in(euclidean_topology(2), p) ∧ image(p, ⟦&0, &1⟧) ⊆ h ∧ p(&0) = hl ∧ p(&1) = hr",
 				By(
-					sides[2],
-					sides[4],
-					sides[5],
+					hConnected,
+					hlInH,
+					hrInH,
 					At(
 						path_connected.PathConnectedInDef.Inst[Fun[Nat, Real]](),
 						a.TermAs[Set[Set[Fun[Nat, Real]]]]("euclidean_topology(2)"),
@@ -499,9 +488,9 @@ var PathConnectedRectangleCrossing = pathConnectedRectangleCrossingThm{family.Ad
 				"∃p:(real → num → real). "+
 					"    path_in(euclidean_topology(2), p) ∧ image(p, ⟦&0, &1⟧) ⊆ v ∧ p(&0) = vb ∧ p(&1) = vt",
 				By(
-					sides[3],
-					sides[6],
-					sides[7],
+					vConnected,
+					vbInV,
+					vtInV,
 					At(
 						path_connected.PathConnectedInDef.Inst[Fun[Nat, Real]](),
 						a.TermAs[Set[Set[Fun[Nat, Real]]]]("euclidean_topology(2)"),
@@ -509,20 +498,20 @@ var PathConnectedRectangleCrossing = pathConnectedRectangleCrossingThm{family.Ad
 			)
 			horizontalPath := a.Conjuncts(
 				horizontal,
-				"path_in(euclidean_topology(2), p₀)",
-				"image(p₀, ⟦&0, &1⟧) ⊆ h",
-				"p₀(&0) = hl",
-				"p₀(&1) = hr")
+				"p₀ is a path",
+				"p₀ runs in h",
+				"p₀ starts at hl",
+				"p₀ ends at hr")
 			verticalPath := a.Conjuncts(
 				vertical,
-				"path_in(euclidean_topology(2), p₁)",
-				"image(p₁, ⟦&0, &1⟧) ⊆ v",
-				"p₁(&0) = vb",
-				"p₁(&1) = vt")
+				"p₁ is a path",
+				"p₁ runs in v",
+				"p₁ starts at vb",
+				"p₁ ends at vt")
 			horizontalInStrip := a.Have(
 				"The left-to-right path stays in the horizontal strip",
 				"image(p₀, ⟦&0, &1⟧) ⊆ «horizontal strip»",
-				BySets(horizontalPath[1], sides[0]),
+				BySets(horizontalPath[1], hInStrip),
 			)
 			horizontalBounds := a.Have(
 				"The left-to-right path stays between the bottom and the top",
@@ -554,7 +543,7 @@ var PathConnectedRectangleCrossing = pathConnectedRectangleCrossingThm{family.Ad
 			verticalInStrip := a.Have(
 				"The bottom-to-top path stays in the vertical strip",
 				"image(p₁, ⟦&0, &1⟧) ⊆ «vertical strip»",
-				BySets(verticalPath[1], sides[1]),
+				BySets(verticalPath[1], vInStrip),
 			)
 			verticalBounds := a.Have(
 				"The bottom-to-top path stays between the left and the right",
@@ -586,22 +575,22 @@ var PathConnectedRectangleCrossing = pathConnectedRectangleCrossingThm{family.Ad
 			startsLeft := a.Have(
 				"The horizontal path starts on the left",
 				"p₀(&0, 0) = l",
-				By(Normalized, horizontalPath[2], sides[8]),
+				By(Normalized, horizontalPath[2], hlOnLeft),
 			)
 			endsRight := a.Have(
 				"The horizontal path ends on the right",
 				"p₀(&1, 0) = r",
-				By(Normalized, horizontalPath[3], sides[9]),
+				By(Normalized, horizontalPath[3], hrOnRight),
 			)
 			startsBelow := a.Have(
 				"The vertical path starts at the bottom",
 				"p₁(&0, 1) = b",
-				By(Normalized, verticalPath[2], sides[10]),
+				By(Normalized, verticalPath[2], vbOnBottom),
 			)
 			endsAbove := a.Have(
 				"The vertical path ends at the top",
 				"p₁(&1, 1) = t",
-				By(Normalized, verticalPath[3], sides[11]),
+				By(Normalized, verticalPath[3], vtOnTop),
 			)
 			_, _, crossing := a.Obtain2(
 				"The two paths meet inside the rectangle",
@@ -619,11 +608,11 @@ var PathConnectedRectangleCrossing = pathConnectedRectangleCrossingThm{family.Ad
 			)
 			crossingParameters := a.Conjuncts(
 				crossing,
-				"&0 ≤ s₀",
-				"s₀ ≤ &1",
-				"&0 ≤ t₁",
-				"t₁ ≤ &1",
-				"p₀(s₀) = p₁(t₁)")
+				"s₀ is not below zero",
+				"s₀ is not above one",
+				"t₁ is not below zero",
+				"t₁ is not above one",
+				"the paths agree at s₀ and t₁")
 			horizontalTime := a.Have(
 				"The horizontal parameter belongs to the unit interval",
 				"s₀ ∈ ⟦&0, &1⟧",

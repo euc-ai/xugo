@@ -7,6 +7,7 @@
 package borel_function
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -20,7 +21,7 @@ func (th closedIntervalBorelThm) DepName() string { return th.entry.Name }
 
 func (th closedIntervalBorelThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th closedIntervalBorelThm) At(a, b Typed[Real]) Fact {
+func (th closedIntervalBorelThm) At(a, b ext.Typed[Real]) Fact {
 	return At(th.entry, a, b)
 }
 
@@ -32,7 +33,7 @@ func (th continuousBorelMeasurableThm) DepName() string { return th.entry.Name }
 
 func (th continuousBorelMeasurableThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th continuousBorelMeasurableThm) At(f Typed[Fun[Real, Real]]) Fact {
+func (th continuousBorelMeasurableThm) At(f ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return At(th.entry, f)
 }
 
@@ -52,7 +53,7 @@ func (th raysBorelThm) DepName() string { return th.entry.Name }
 
 func (th raysBorelThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th raysBorelThm) At(b Typed[Real]) Fact {
+func (th raysBorelThm) At(b ext.Typed[Real]) Fact {
 	return At(th.entry, b)
 }
 
@@ -68,7 +69,7 @@ func (th realMeasurableComposeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th realMeasurableComposeThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], u Typed[Fun[Type0, Real]], f Typed[Fun[Real, Real]]) Fact {
+func (th realMeasurableComposeThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], u ext.Typed[ext.Fun[Type0, Real]], f ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, u, f)
 }
 
@@ -80,7 +81,7 @@ func (th realMeasurableComposeThm) Read(instance any) realMeasurableComposeReadi
 	return realMeasurableComposeReading{fact: Read(th.entry, instance)}
 }
 
-func (th realMeasurableComposeReading) At(f Typed[Fun[Real, Real]]) Fact {
+func (th realMeasurableComposeReading) At(f ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return th.fact.At(f)
 }
 
@@ -104,7 +105,7 @@ func (th realPullbackComposeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th realPullbackComposeThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], X Typed[Fun[Type0, Real]], h Typed[Fun[Real, Real]]) Fact {
+func (th realPullbackComposeThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], X ext.Typed[ext.Fun[Type0, Real]], h ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, X, h)
 }
 
@@ -120,6 +121,6 @@ func (th realPullbackSigmaThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th realPullbackSigmaThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], X Typed[Fun[Type0, Real]]) Fact {
+func (th realPullbackSigmaThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], X ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, X)
 }

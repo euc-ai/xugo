@@ -12,6 +12,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/topology/continuous"
 	"github.com/euc-ai/xugo/library/proofs/topology/path_connected"
 	"github.com/euc-ai/xugo/library/proofs/topology/topological_space"
+	"github.com/euc-ai/xugo/library/proofs/vector/euclidean"
 	"github.com/euc-ai/xugo/library/proofs/vector/euclidean_topology"
 	"github.com/euc-ai/xugo/library/proofs/vector/standard_quotient_spaces"
 	"github.com/euc-ai/xugo/library/registry"
@@ -44,7 +45,9 @@ func parametrizeCurve(
 		"the points of the subspace on c are those of c, a set of the plane",
 		"⋃subtopology(euclidean_topology(2), c) = c",
 		By(
+			Normalized,
 			plane,
+			euclidean.VecPlaneDef,
 			euclidean_topology.EuclideanSpace.At(a.TermAs[Nat]("2")),
 			topological_space.SubtopologySpaceOfSubset.At(planeSpace, c)))
 	bijection := a.Conjuncts(
@@ -73,11 +76,11 @@ func parametrizeCurve(
 // and «circle»(1/2) of the circle apart.
 var CurveCompactTwoPoints = curveCompactTwoPointsThm{family.Add(registry.ProofEntry{
 	Name: "CurveCompactTwoPoints",
-	Key:  "prop_c7c488773192743e",
+	Key:  "prop_249bfc4e72c03062",
 	Build: family.Theorem(Statement{
 		Binders: "∀c:set(num → real).",
 		Hypotheses: []string{
-			"c ⊆ {x:num → real | vec⟨2⟩(x)}",
+			"c ⊆ vec_plane",
 			"homeomorphic(euclidean_sphere_topology(1), subtopology(euclidean_topology(2), c))",
 		},
 		Conclusion: "compact_in(euclidean_topology(2), c) ∧ (∃a e:(num → real). a ∈ c ∧ e ∈ c ∧ a ≠ e)",
@@ -138,11 +141,11 @@ var CurveCompactTwoPoints = curveCompactTwoPointsThm{family.Add(registry.ProofEn
 // and the homeomorphism carries its two arcs onto arcs of the curve.
 var CurveTwoArcs = curveTwoArcsThm{family.Add(registry.ProofEntry{
 	Name: "CurveTwoArcs",
-	Key:  "prop_cff1fd28a9f5b841",
+	Key:  "prop_14dd48584c2734fe",
 	Build: family.Sections(Statement{
 		Binders: "∀c:set(num → real). ∀a b:(num → real).",
 		Hypotheses: []string{
-			"c ⊆ {x:(num → real) | vec⟨2⟩(x)}",
+			"c ⊆ vec_plane",
 			"homeomorphic(euclidean_sphere_topology(1), subtopology(euclidean_topology(2), c))",
 			"a ∈ c",
 			"b ∈ c",
@@ -369,11 +372,11 @@ var CurveTwoArcs = curveTwoArcsThm{family.Add(registry.ProofEntry{
 // is homeomorphic to the unit interval as k is.
 var CurveProperClosedSubsetArc = curveProperClosedSubsetArcThm{family.Add(registry.ProofEntry{
 	Name: "CurveProperClosedSubsetArc",
-	Key:  "prop_e8f8cb2b4b9a45cf",
+	Key:  "prop_93c0acab218f16bf",
 	Build: family.Theorem(Statement{
 		Binders: "∀c s:set(num → real).",
 		Hypotheses: []string{
-			"c ⊆ {x:(num → real) | vec⟨2⟩(x)}",
+			"c ⊆ vec_plane",
 			"homeomorphic(euclidean_sphere_topology(1), subtopology(euclidean_topology(2), c))",
 			"closed_in(subtopology(euclidean_topology(2), c), s)",
 			"s ≠ c",
@@ -393,7 +396,9 @@ var CurveProperClosedSubsetArc = curveProperClosedSubsetArcThm{family.Add(regist
 			"the points of c as a subspace of the plane are c, c lying in the plane",
 			"⋃subtopology(euclidean_topology(2), c) = c",
 			By(
+				Normalized,
 				inPlane,
+				euclidean.VecPlaneDef,
 				euclidean_topology.EuclideanSpace.At(a.TermAs[Nat]("2")),
 				topological_space.SubtopologySpaceOfSubset.At(plane, c)))
 		f, homeomorphism := a.UnpackAs[Fun[point, point]](

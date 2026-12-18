@@ -7,6 +7,7 @@
 package rational_point_ideal
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -38,7 +39,7 @@ func (th chartCharacterEquationsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chartCharacterEquationsThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, U, E Typed[Set[Type0]], t Typed[Type0], S Typed[Set[Nat]], slot Typed[Fun[Type0, Nat]]) Fact {
+func (th chartCharacterEquationsThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, U, E ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], S ext.Typed[ext.Set[Nat]], slot ext.Typed[ext.Fun[Type0, Nat]]) Fact {
 	return th.Inst[Type0]().At(L, k, U, E, t, S, slot)
 }
 
@@ -53,7 +54,7 @@ func (th chartCharacterEquationsThm) Read[S interface {
 	return chartCharacterEquationsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th chartCharacterEquationsReading[Car0]) At[Type0 TypePhantom](k, U, E Typed[Set[Type0]], t *Member[Type0, Car0], S Typed[Set[Nat]], slot Typed[Fun[Type0, Nat]]) proof.PremiseGroup {
+func (th chartCharacterEquationsReading[Car0]) At[Type0 TypePhantom](k, U, E ext.Typed[ext.Set[Type0]], t *proof.Member[Type0, Car0], S ext.Typed[ext.Set[Nat]], slot ext.Typed[ext.Fun[Type0, Nat]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, U, E, t, S, slot), t)
 }
 
@@ -69,7 +70,7 @@ func (th chartCharacterTableThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chartCharacterTableThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, U, E Typed[Set[Type0]], t, c Typed[Type0]) Fact {
+func (th chartCharacterTableThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, U, E ext.Typed[ext.Set[Type0]], t, c ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, k, U, E, t, c)
 }
 
@@ -84,7 +85,7 @@ func (th chartCharacterTableThm) Read[S interface {
 	return chartCharacterTableReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th chartCharacterTableReading[Car0]) At[Type0 TypePhantom](k, U, E Typed[Set[Type0]], t *Member[Type0, Car0], c Typed[Type0]) proof.PremiseGroup {
+func (th chartCharacterTableReading[Car0]) At[Type0 TypePhantom](k, U, E ext.Typed[ext.Set[Type0]], t *proof.Member[Type0, Car0], c ext.Typed[Type0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, U, E, t, c), t)
 }
 
@@ -100,7 +101,7 @@ func (th chartPolynomialCoordinatesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chartPolynomialCoordinatesThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, U, E Typed[Set[Type0]], t Typed[Type0], S Typed[Set[Nat]], slot Typed[Fun[Type0, Nat]]) Fact {
+func (th chartPolynomialCoordinatesThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, U, E ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], S ext.Typed[ext.Set[Nat]], slot ext.Typed[ext.Fun[Type0, Nat]]) Fact {
 	return th.Inst[Type0]().At(L, k, U, E, t, S, slot)
 }
 
@@ -115,7 +116,7 @@ func (th chartPolynomialCoordinatesThm) Read[S interface {
 	return chartPolynomialCoordinatesReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th chartPolynomialCoordinatesReading[Car0]) At[Type0 TypePhantom](k, U, E Typed[Set[Type0]], t *Member[Type0, Car0], S Typed[Set[Nat]], slot Typed[Fun[Type0, Nat]]) proof.PremiseGroup {
+func (th chartPolynomialCoordinatesReading[Car0]) At[Type0 TypePhantom](k, U, E ext.Typed[ext.Set[Type0]], t *proof.Member[Type0, Car0], S ext.Typed[ext.Set[Nat]], slot ext.Typed[ext.Fun[Type0, Nat]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, U, E, t, S, slot), t)
 }
 
@@ -131,7 +132,7 @@ func (th monogenicChartSubringThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th monogenicChartSubringThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], l Typed[Set[Type0]], s, y Typed[Type0], ψ Typed[Fun[Type0, Type0]]) Fact {
+func (th monogenicChartSubringThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], l ext.Typed[ext.Set[Type0]], s, y ext.Typed[Type0], ψ ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.Inst[Type0]().At(M, l, s, y, ψ)
 }
 
@@ -146,7 +147,7 @@ func (th monogenicChartSubringThm) Read[S interface {
 	return monogenicChartSubringReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th monogenicChartSubringReading[Car0]) At[Type0 TypePhantom](l Typed[Set[Type0]], s, y *Member[Type0, Car0], ψ Typed[Fun[Type0, Type0]]) proof.PremiseGroup {
+func (th monogenicChartSubringReading[Car0]) At[Type0 TypePhantom](l ext.Typed[ext.Set[Type0]], s, y *proof.Member[Type0, Car0], ψ ext.Typed[ext.Fun[Type0, Type0]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(l, s, y, ψ), s, y)
 }
 
@@ -162,7 +163,7 @@ func (th monogenicPointIdealThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th monogenicPointIdealThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], l Typed[Set[Type0]], s, y Typed[Type0], ψ Typed[Fun[Type0, Type0]]) Fact {
+func (th monogenicPointIdealThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], l ext.Typed[ext.Set[Type0]], s, y ext.Typed[Type0], ψ ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.Inst[Type0]().At(M, l, s, y, ψ)
 }
 
@@ -177,7 +178,7 @@ func (th monogenicPointIdealThm) Read[S interface {
 	return monogenicPointIdealReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th monogenicPointIdealReading[Car0]) At[Type0 TypePhantom](l Typed[Set[Type0]], s, y *Member[Type0, Car0], ψ Typed[Fun[Type0, Type0]]) proof.PremiseGroup {
+func (th monogenicPointIdealReading[Car0]) At[Type0 TypePhantom](l ext.Typed[ext.Set[Type0]], s, y *proof.Member[Type0, Car0], ψ ext.Typed[ext.Fun[Type0, Type0]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(l, s, y, ψ), s, y)
 }
 
@@ -193,7 +194,7 @@ func (th monogenicRelationInvertibleThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th monogenicRelationInvertibleThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], l Typed[Set[Type0]], s, y, g, h Typed[Type0], ψ Typed[Fun[Type0, Type0]]) Fact {
+func (th monogenicRelationInvertibleThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], l ext.Typed[ext.Set[Type0]], s, y, g, h ext.Typed[Type0], ψ ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.Inst[Type0]().At(M, l, s, y, g, h, ψ)
 }
 
@@ -208,7 +209,7 @@ func (th monogenicRelationInvertibleThm) Read[S interface {
 	return monogenicRelationInvertibleReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th monogenicRelationInvertibleReading[Car0]) At[Type0 TypePhantom](l Typed[Set[Type0]], s, y *Member[Type0, Car0], g, h Typed[Type0], ψ Typed[Fun[Type0, Type0]]) proof.PremiseGroup {
+func (th monogenicRelationInvertibleReading[Car0]) At[Type0 TypePhantom](l ext.Typed[ext.Set[Type0]], s, y *proof.Member[Type0, Car0], g, h ext.Typed[Type0], ψ ext.Typed[ext.Fun[Type0, Type0]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(l, s, y, g, h, ψ), s, y)
 }
 
@@ -224,7 +225,7 @@ func (th parametricChartIdealThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th parametricChartIdealThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, T, E Typed[Set[Type0]], s Typed[Type0], S Typed[Set[Nat]], i Typed[Nat], n Typed[Fun[Type0, Nat]], Q Typed[Fun2[Type0, Fun[Nat, Nat], Type0]]) Fact {
+func (th parametricChartIdealThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, T, E ext.Typed[ext.Set[Type0]], s ext.Typed[Type0], S ext.Typed[ext.Set[Nat]], i ext.Typed[Nat], n ext.Typed[ext.Fun[Type0, Nat]], Q ext.Typed[ext.Fun2[Type0, ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.Inst[Type0]().At(L, k, T, E, s, S, i, n, Q)
 }
 
@@ -239,7 +240,7 @@ func (th parametricChartIdealThm) Read[S interface {
 	return parametricChartIdealReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th parametricChartIdealReading[Car0]) At[Type0 TypePhantom](k, T, E Typed[Set[Type0]], s Typed[Type0], S Typed[Set[Nat]], i Typed[Nat], n Typed[Fun[Type0, Nat]], Q Typed[Fun2[Type0, Fun[Nat, Nat], Type0]]) Fact {
+func (th parametricChartIdealReading[Car0]) At[Type0 TypePhantom](k, T, E ext.Typed[ext.Set[Type0]], s ext.Typed[Type0], S ext.Typed[ext.Set[Nat]], i ext.Typed[Nat], n ext.Typed[ext.Fun[Type0, Nat]], Q ext.Typed[ext.Fun2[Type0, ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.fact.At(k, T, E, s, S, i, n, Q)
 }
 
@@ -255,7 +256,7 @@ func (th pointIdealFromModuleGeneratorsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pointIdealFromModuleGeneratorsThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, T, E Typed[Set[Type0]], s Typed[Type0], ψ Typed[Fun[Type0, Type0]]) Fact {
+func (th pointIdealFromModuleGeneratorsThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k, T, E ext.Typed[ext.Set[Type0]], s ext.Typed[Type0], ψ ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.Inst[Type0]().At(M, k, T, E, s, ψ)
 }
 
@@ -270,7 +271,7 @@ func (th pointIdealFromModuleGeneratorsThm) Read[S interface {
 	return pointIdealFromModuleGeneratorsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th pointIdealFromModuleGeneratorsReading[Car0]) At[Type0 TypePhantom](k, T, E Typed[Set[Type0]], s Typed[Type0], ψ Typed[Fun[Type0, Type0]]) Fact {
+func (th pointIdealFromModuleGeneratorsReading[Car0]) At[Type0 TypePhantom](k, T, E ext.Typed[ext.Set[Type0]], s ext.Typed[Type0], ψ ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.fact.At(k, T, E, s, ψ)
 }
 
@@ -286,7 +287,7 @@ func (th pointKillsDifferenceThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pointKillsDifferenceThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], l, T Typed[Set[Type0]], ψ Typed[Fun[Type0, Type0]], x Typed[Type0]) Fact {
+func (th pointKillsDifferenceThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], l, T ext.Typed[ext.Set[Type0]], ψ ext.Typed[ext.Fun[Type0, Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, l, T, ψ, x)
 }
 
@@ -301,7 +302,7 @@ func (th pointKillsDifferenceThm) Read[S interface {
 	return pointKillsDifferenceReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th pointKillsDifferenceReading[Car0]) At[Type0 TypePhantom](l, T Typed[Set[Type0]], ψ Typed[Fun[Type0, Type0]], x Typed[Type0]) Fact {
+func (th pointKillsDifferenceReading[Car0]) At[Type0 TypePhantom](l, T ext.Typed[ext.Set[Type0]], ψ ext.Typed[ext.Fun[Type0, Type0]], x ext.Typed[Type0]) Fact {
 	return th.fact.At(l, T, ψ, x)
 }
 
@@ -317,7 +318,7 @@ func (th pointResidueSubringThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pointResidueSubringThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], l, T, I Typed[Set[Type0]], ψ Typed[Fun[Type0, Type0]]) Fact {
+func (th pointResidueSubringThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], l, T, I ext.Typed[ext.Set[Type0]], ψ ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.Inst[Type0]().At(M, l, T, I, ψ)
 }
 
@@ -332,7 +333,7 @@ func (th pointResidueSubringThm) Read[S interface {
 	return pointResidueSubringReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th pointResidueSubringReading[Car0]) At[Type0 TypePhantom](l, T, I Typed[Set[Type0]], ψ Typed[Fun[Type0, Type0]]) Fact {
+func (th pointResidueSubringReading[Car0]) At[Type0 TypePhantom](l, T, I ext.Typed[ext.Set[Type0]], ψ ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.fact.At(l, T, I, ψ)
 }
 
@@ -348,7 +349,7 @@ func (th simpleRootRelationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th simpleRootRelationThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], l Typed[Set[Type0]], s, y Typed[Type0], G Typed[Fun[Nat, Type0]], ψ Typed[Fun[Type0, Type0]]) Fact {
+func (th simpleRootRelationThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], l ext.Typed[ext.Set[Type0]], s, y ext.Typed[Type0], G ext.Typed[ext.Fun[Nat, Type0]], ψ ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.Inst[Type0]().At(M, l, s, y, G, ψ)
 }
 
@@ -363,7 +364,7 @@ func (th simpleRootRelationThm) Read[S interface {
 	return simpleRootRelationReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th simpleRootRelationReading[Car0]) At[Type0 TypePhantom](l Typed[Set[Type0]], s, y *Member[Type0, Car0], G Typed[Fun[Nat, Type0]], ψ Typed[Fun[Type0, Type0]]) proof.PremiseGroup {
+func (th simpleRootRelationReading[Car0]) At[Type0 TypePhantom](l ext.Typed[ext.Set[Type0]], s, y *proof.Member[Type0, Car0], G ext.Typed[ext.Fun[Nat, Type0]], ψ ext.Typed[ext.Fun[Type0, Type0]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(l, s, y, G, ψ), s, y)
 }
 
@@ -379,7 +380,7 @@ func (th specializedCoordinateRowThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th specializedCoordinateRowThm) At[Type0, Type1 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0], E Typed[Set[Type1]], S Typed[Set[Nat]], j Typed[Fun[Type1, Nat]], b Typed[Fun[Type1, Type0]]) Fact {
+func (th specializedCoordinateRowThm) At[Type0, Type1 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], E ext.Typed[ext.Set[Type1]], S ext.Typed[ext.Set[Nat]], j ext.Typed[ext.Fun[Type1, Nat]], b ext.Typed[ext.Fun[Type1, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(L, k, t, E, S, j, b)
 }
 
@@ -394,6 +395,6 @@ func (th specializedCoordinateRowThm) Read[S interface {
 	return specializedCoordinateRowReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th specializedCoordinateRowReading[Car0]) At[Type0, Type1 TypePhantom](k Typed[Set[Type0]], t *Member[Type0, Car0], E Typed[Set[Type1]], S Typed[Set[Nat]], j Typed[Fun[Type1, Nat]], b Typed[Fun[Type1, Type0]]) proof.PremiseGroup {
+func (th specializedCoordinateRowReading[Car0]) At[Type0, Type1 TypePhantom](k ext.Typed[ext.Set[Type0]], t *proof.Member[Type0, Car0], E ext.Typed[ext.Set[Type1]], S ext.Typed[ext.Set[Nat]], j ext.Typed[ext.Fun[Type1, Nat]], b ext.Typed[ext.Fun[Type1, Type0]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, t, E, S, j, b), t)
 }

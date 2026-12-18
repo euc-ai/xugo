@@ -48,7 +48,7 @@ var PriceDistanceDef = priceDistanceDefThm{family.Define(registry.DefEntry{
 // different sets are one function.
 var SpectralPricesDef = spectralPricesDefThm{family.Define(registry.DefEntry{
 	Name:  "SpectralPricesDef",
-	Key:   "prop_d9fa6a13ab8ffbc",
+	Key:   "prop_f0817bbefbdc1b45",
 	Const: "spectral_prices",
 	Type:  "ring_ops(A) → set(B) → (site_tensor(A, B) → real) → bool",
 	Equations: []string{
@@ -60,7 +60,7 @@ var SpectralPricesDef = spectralPricesDefThm{family.Define(registry.DefEntry{
 			"        ∃φ:(site_tensor(A, B) → real). " +
 			"            asymptotic_spectrum(R, S, φ) ∧ " +
 			"            (∀T:site_tensor(A, B). " +
-			"                site_tensor_on(R, S, T) ∧ (∃y:(B → num → num). T.coeff(y) ≠ R.zero) ⇒ " +
+			"                site_tensor_on(R, S, T) ∧ site_nonzero(R, T) ⇒ " +
 			"                φ(T) = real_rpow(&2, H(T) / price_diversity(R, H, S))))",
 	},
 	Deps: []registry.EntryLike{PriceDistanceDef, PriceDiversityDef},

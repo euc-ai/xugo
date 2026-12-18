@@ -8,6 +8,7 @@ package real_field
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
@@ -58,7 +59,7 @@ func (th realDivDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th realDivDefThm) At(x, y Typed[Real]) Fact {
+func (th realDivDefThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 

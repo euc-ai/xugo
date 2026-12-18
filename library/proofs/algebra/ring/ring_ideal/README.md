@@ -33,6 +33,7 @@ the powers of `f`, and that the second is prime is its own argument.
 | `PrimeIdealIdeal`, `PrimeIdealProper`, `PrimeIdealPrime` | the three conditions of a prime ideal |
 | `PrimeIdealPow` | a prime ideal holding a power of `f` holds `f` |
 | `PrimeIdealMulSubset` | a prime ideal holding the product `ideal_mul(R, I, J)` of two ideals holds `I` or `J` |
+| `PrimeContainsProduct` | a prime ideal holds a finite product exactly when it holds one of the factors |
 | `MaximalIdealIdeal`, `MaximalIdealProper`, `MaximalIdealMaximal` | the three conditions of a maximal ideal |
 | `MaximalIdealCover` | `maximal_ideal(R, m) ⇒ ideal_cover(R, m, R.carrier)`: the carrier covers a maximal ideal |
 | `MaximalIdealNotWhole` | `subring(R, S) ∧ maximal_ideal(restrict_ring(R, S), m) ⇒ m ≠ S`: a maximal ideal of a subring is not all of it |
@@ -117,6 +118,7 @@ product.
 | `PrimeAvoidingPowers` | an ideal holding no power of `f` lies in a prime ideal missing `f` |
 | `MaximalComplement` | `maximal_ideal(R, m) ∧ a ∈ c ∧ a ∉ m ⇒ ideal_span(R, insert(a, m)) = c` |
 | `MaximalUnitModulo` | `maximal_ideal(R, m) ∧ a ∈ c ∧ a ∉ m ⇒ ∃v ∈ c. v * a - one ∈ m` |
+| `MaximalSeparator` | finitely many maximal ideals are separated by one element: for `W` among them some `e` is one modulo `W` and lies in every other |
 | `MaximalPowerUnitModulo` | an element outside a maximal ideal has an inverse modulo every natural power of that ideal |
 | `ZeroMaximalIdealUnique` | where the zero ideal of a ring is maximal it is the only maximal ideal |
 | `MaximalPowerCancel` | for a maximal ideal m and u off m, uv ∈ mⁿ gives v ∈ mⁿ |

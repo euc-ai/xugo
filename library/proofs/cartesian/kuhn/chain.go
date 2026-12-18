@@ -149,7 +149,7 @@ var KuhnSimplexExtrema = kuhnSimplexExtremaThm{family.Add(registry.ProofEntry{
 				descent := c.Have(
 					"otherwise every point of s lies strictly above another point of s",
 					"∀x:(num → num). x ∈ s ⇒ ∃y:(num → num). y ∈ s ∧ «above»(x, y)",
-					By(Normalized, none))
+					By(none))
 				c.Show(
 					"and a finite set along which a strict order descends forever is empty",
 					By(irreflexive, transitive, descent, occupied, finite_set.FiniteTransitivityChain.At(above, s)))
@@ -247,7 +247,7 @@ var KuhnSimplexExtrema = kuhnSimplexExtremaThm{family.Add(registry.ProofEntry{
 					}))
 				c.Show(
 					"so x = y",
-					By(Normalized, agree))
+					By(agree))
 			}))
 
 		// The count of those coordinates tells the points of s apart.
@@ -275,8 +275,8 @@ var KuhnSimplexExtrema = kuhnSimplexExtremaThm{family.Add(registry.ProofEntry{
 					By(
 						xIn,
 						inside.At(x),
-						num_segment.HasSizeBelowStrict.At(n),
-						cardinality.HasSizeDef.At(below, n),
+						num_segment.FiniteBelowStrict.At(n),
+						num_segment.CardBelowStrict.At(n),
 						finite_set.FiniteSubset.At(raisedX, below),
 						cardinality.CardSubset.At(raisedX, below)))
 			}))
@@ -374,8 +374,8 @@ var KuhnSimplexExtrema = kuhnSimplexExtremaThm{family.Add(registry.ProofEntry{
 				topParts[1],
 				bIn,
 				inside.At(b),
-				num_segment.HasSizeBelowStrict.At(n),
-				cardinality.HasSizeDef.At(below, n),
+				num_segment.FiniteBelowStrict.At(n),
+				num_segment.CardBelowStrict.At(n),
 				cardinality.SubsetEqIffSameCount.At(raisedB, below)))
 		coords := arg.Have(
 			"b is a raised by one in each of the n coordinates",
@@ -547,8 +547,8 @@ var KuhnSimplexChain = kuhnSimplexChainThm{family.Add(registry.ProofEntry{
 								By(
 									inside,
 									cardinality.BoundedCountOfSubset.At(raisedX, below, n),
-									num_segment.HasSizeBelowStrict.At(n),
-									cardinality.HasSizeDef,
+									num_segment.FiniteBelowStrict.At(n),
+									num_segment.CardBelowStrict.At(n),
 									nat_order.LessEqRefl))
 						}))
 					determined := a.Have(
@@ -700,8 +700,7 @@ var KuhnSimplexChain = kuhnSimplexChainThm{family.Add(registry.ProofEntry{
 							cardinality.CardSubsetEq.At(a.TermAs[Set[Nat]]("«raised»(v, X(n))"), below),
 							nat_order.LessEqRefl.At(n),
 							num_segment.FiniteBelowStrict.At(n),
-							cardinality.CardOfSized.At(below, n),
-							num_segment.HasSizeBelowStrict.At(n)))
+							num_segment.CardBelowStrict.At(n)))
 					switches := a.Have(
 						"each coordinate below n switches on at some step below n",
 						"∀i:num. i < n ⇒ ∃k:num. k < n ∧ i ∉ «raised»(v, X(k)) ∧ i ∈ «raised»(v, X(k + 1))",

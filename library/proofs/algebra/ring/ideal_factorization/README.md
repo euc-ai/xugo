@@ -1,6 +1,6 @@
 # ideal_factorization — finite-height ideal factorization and exponent arithmetic
 
-A finite index or a finite vector-space colength bounds the chains of ideals above an ideal. When every nonzero ideal has finite index, every nonzero ideal contains a product of nonzero primes — in any commutative ring, as are the laws of the exponent products of ideals (`ideal_exponent_product`) — and, inside a field, nonzero primes are maximal (`quotient_ring.FiniteIndexPrimeMaximal`) and an element with a common denominator for its powers is integral; the prime product makes the inverse of a nonzero maximal ideal strictly larger than S and, S being integrally closed, makes the maximal ideal invertible. Dividing by an invertible maximal ideal moves strictly upward, giving factorization by height induction; uniqueness uses cancellation. Integer exponents then describe bounded fractional ideals and their free abelian group. Conversely, a subring with L as its field of fractions whose nonzero ideals are all invertible is integrally closed: an element integral over it multiplies the bounded, hence invertible, fractional ideal S[z] into itself, and only S does that.
+A finite index or a finite vector-space colength bounds the chains of ideals above an ideal. When every nonzero ideal has finite index, every nonzero ideal contains a product of nonzero primes — in any commutative ring, as are the laws of the exponent products of ideals (`ideal_exponent_product`) — and, inside a field, nonzero primes are maximal (`quotient_ring.FiniteIndexPrimeMaximal`) and an element with a common denominator for its powers is integral; the prime product makes the inverse of a nonzero maximal ideal strictly larger than S and, S being integrally closed, makes the maximal ideal invertible. Dividing by an invertible maximal ideal moves strictly upward, giving factorization by height induction; uniqueness uses cancellation. Integer exponents describe the bounded fractional ideals: the fractional product of an integer exponent vector is a finite product of signed powers of invertible maximal ideals, so exponents add under products and change sign under inversion, and the product is injective, since adding |v| + |w| to two vectors makes them natural, where factorization is unique. A bounded ideal I has exponents: a denominator d makes d · I and d · S nonzero integral ideals, and cancelling d · S leaves I as the product at the difference of their exponents. Conversely, a subring with L as its field of fractions whose nonzero ideals are all invertible is integrally closed: an element integral over it multiplies the bounded, hence invertible, fractional ideal S[z] into itself, and only S does that.
 
 Localization is handled by denominator saturation. An element outside a maximal ideal is a unit modulo every power, so a denominator power cannot add elements of S to the power; leastness of ideal span then gives extension and contraction.
 
@@ -10,11 +10,13 @@ Localization is handled by denominator saturation. An element outside a maximal 
 |---|---|
 | `idealChainDef` | `ideal_chain`: ring_ops(A) → set(A) → (num → set(A)) → num → bool |
 | `FiniteIdealHeightDef` | `finite_ideal_height`: ring_ops(A) → set(A) → bool |
-| `IdealHeightDef` | Use only on an ideal with bounded chain length; otherwise Hilbert choice carries no maximum assertion |
+| `IdealHeightDef` | `ideal_height`: ring_ops(A) → set(A) → num — the greatest length of a strictly ascending chain of ideals above the ideal, meaningful where the lengths are bounded |
 | `IdealExponentProductDef` | `ideal_exponent_product`: ring_ops(A) → (set(A) → num) → set(A) |
 | `IdealExponentProductIntegral` | In a commutative ring, a finite exponent product of ideals is an ideal |
 | `IdealExponentProductZero` | The zero exponent vector has product R.carrier for arbitrary ring operations |
 | `IdealExponentProductSplit` | In a commutative ring, one full power splits from a finite exponent product of ideals, leaving its exponent zero |
+| `IdealPowExponentProduct` | In a commutative ring, the r-th power of an ideal P is the exponent product with exponent r at P and zero elsewhere |
+| `IdealExponentProductPower` | In a commutative ring, the n-th power of a finite exponent product of ideals multiplies every exponent by n |
 | `IdealExponentProductInFactor` | In a commutative ring, a finite exponent product of ideals lies in each ideal it raises to a positive power |
 | `IdealExponentProductIncrement` | In a commutative ring, raising one exponent by one multiplies a finite exponent product of ideals by that ideal |
 | `IdealExponentProductAdd` | In a commutative ring, adding finite natural exponent vectors multiplies their exponent products of ideals |
@@ -37,7 +39,7 @@ Localization is handled by denominator saturation. An element outside a maximal 
 | `IdealFactorizationExists` | A nonzero ideal of finite height factors into invertible nonzero maximal ideals when the maximal ideals containing it are invertible |
 | `IdealFactorizationUnique` | Two finite exponent vectors of invertible maximal ideals with equal products are equal |
 | `NonzeroIdealInvertible` | Every nonzero ideal is invertible when nonzero ideals have finite height and nonzero maximal ideals are invertible |
-| `FractionalIdealInvertibleIffBounded` | when every nonzero integral ideal of `S` is invertible, `invertible_fractional(field_ring(L), S, I) ⇔ bounded_fractional(field_ring(L), S, I)` |
+| `FractionalIdealInvertibleIffBounded` | When every nonzero integral ideal of S is invertible, the invertible fractional ideals are exactly the bounded ones. |
 | `InvertibleIdealsIntegrallyClosed` | A subring with L as its field of fractions whose nonzero ideals are all invertible is integrally closed in L |
 | `IdealContainmentByExponents` | For finite exponent vectors v, w of invertible maximal ideals, the product of v lies in the product of w exactly when w ≤ v at every ideal — card |
 | `FiniteQuotientIdealHeight` | An ideal I of a commutative ring R with finite quotient R/I has finite height: every strict step of a chain above I lowers its index |
@@ -47,14 +49,35 @@ Localization is handled by denominator saturation. An element outside a maximal 
 | `IdealHeightMaximum` | Bounded ideal height is attained by a chain and bounds every chain length |
 | `IdealHeightStrict` | Strict ideal inclusion lowers finite ideal height |
 | `QuotientByMaximalStep` | For I ⊆ m with m an invertible maximal ideal, the index of I is the index of m times the index of I·m⁻¹ |
-| `fractionalExponentProductDef` | `fractional_exponent_product`: ring_ops(A) → set(A) → (set(A) → int) → set(A) |
-| `maximalExponentVectorsDef` | `maximal_exponent_vectors`: ring_ops(A) → set(set(A) → int) |
-| `fractionalExponentsDef` | `fractional_exponents`: ring_ops(A) → set(A) → set(A) → (set(A) → int) |
-| `FractionalExponentArithmetic` | Split positive and negative exponents into integral products and cancel common maximal factors — card |
-| `FractionalExponentsUnique` | Clear a common denominator and subtract the exponent functions of the resulting integral ideal and denominator ideal — card |
-| `FractionalIdealsFreeAbelian` | The unique finite integer exponent function is inverse to the product map — card |
+| `FractionalExponentProductDef` | `fractional_exponent_product`: ring_ops(A) → set(A) → (set(A) → int) → set(A) |
+| `MaximalExponentVectorsDef` | `maximal_exponent_vectors`: ring_ops(A) → set(set(A) → int) |
+| `FractionalExponentsDef` | `fractional_exponents`: ring_ops(A) → set(A) → set(A) → (set(A) → int) |
+| `DedekindSubringDef` | `dedekind_subring`: field_ops(A) → set(A) → bool — S is a subring of L with L its field of fractions, its nonzero ideals of finite height and its nonzero maximal ideals invertible |
+| `FractionalExponentArithmetic` | Over a Dedekind subring, the fractional product of an integer exponent vector is a bounded fractional ideal; exponents add under products and change sign under inversion, and the product is integral exactly when the exponents are nonnegative. |
+| `FractionalExponentsUnique` | The exponents of a bounded fractional ideal are the one exponent vector whose fractional product is the ideal. |
+| `PrincipalFractionalBounded` | Inside the field of fractions of a subring, the principal fractional ideal of a nonzero element is bounded |
+| `ExponentVectorMembership` | An integer exponent vector is a maximal exponent vector exactly when it has finite support on nonzero maximal ideals |
+| `SignedFactorSubmodule` | Each signed power of an ideal at a maximal exponent vector is a fractional ideal |
+| `FractionalExponentProductOnSupport` | The fractional product of a maximal exponent vector is the product of its signed powers over any finite set holding its support |
+| `ExponentVectorOnSupport` | An integer exponent vector supported in a finite set of nonzero maximal ideals is a maximal exponent vector |
+| `FractionalExponentProductMul` | The sum of two maximal exponent vectors is one, and its fractional product is the product of theirs |
+| `FractionalExponentProductZero` | The zero exponent vector has fractional product S |
+| `FractionalExponentProductOpposite` | The fractional product at −v inverts the fractional product at v |
+| `FractionalExponentProductSubmodule` | The fractional product of a maximal exponent vector is a fractional ideal |
+| `NaturalExponentLift` | A finite natural exponent vector on nonzero maximal ideals, read as integers, is a maximal exponent vector whose fractional product is its ideal product |
+| `NonnegativeExponentLift` | A nonnegative maximal exponent vector is a natural one read as integers, its fractional product its ideal product |
+| `NonnegativeExponentsUnique` | Two nonnegative maximal exponent vectors with the same fractional product are equal |
+| `ExponentVectorAbs` | The absolute value of a maximal exponent vector is one |
+| `ExponentVectorMin` | The pointwise minimum of two maximal exponent vectors is one |
+| `FractionalExponentProductInjective` | Two maximal exponent vectors with the same fractional product are equal |
+| `IntegralIdealExponents` | A nonzero ideal is the fractional product of a nonnegative maximal exponent vector |
+| `FractionalExponentsRead` | A fractional ideal that is the product of a maximal exponent vector has that vector as its exponents |
+| `FractionalExponentProductIntegral` | The fractional product of a maximal exponent vector is an ideal exactly when every exponent is nonnegative |
+| `FractionalExponentProductContainment` | One fractional exponent product lies in another exactly when its exponents are at least the other's at every maximal ideal |
+| `FractionalIdealsFreeAbelian` | Over a Dedekind subring, taking exponents is an isomorphism from the invertible fractional ideals onto the integer exponent vectors on the nonzero maximal ideals: a free abelian group. — card |
 | `ComaximalDecomposition` | Comaximal ideals write one as a member of each |
 | `ComaximalIntersectionIsProduct` | Comaximal ideals meet in their product: `I ∩ J = ideal_mul(c, I, J)` |
 | `MaximalPowerLocalization` | Inverting an element outside a maximal ideal leaves every power unchanged after contraction |
 | `DivisionShrinksColength` | Dividing an invertible ideal by an invertible ideal above it does not raise the colength, and lowers it unless the divisor is the ring |
 | `InvertibleIdealsIntegrallyClosedInFractions` | a ring whose nonzero ideals are all invertible is integrally closed in its fraction field |
+| `IntegralProductExponents` | Over a Dedekind subring, the fractional exponents of a finite product of nonzero maximal ideals are the exponents it was built with. |

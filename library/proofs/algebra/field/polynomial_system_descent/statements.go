@@ -5,12 +5,17 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/algebraic_closure"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/homogeneous_polynomial"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_algebra"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_algebra_evaluation"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_encoding"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
+	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
 	"github.com/euc-ai/xugo/library/proofs/vector/vec_space"
 	"github.com/euc-ai/xugo/library/registry"
 
@@ -90,6 +95,889 @@ var SolutionDescent = solutionDescentThm{family.Add(registry.ProofEntry{
 			"solvable over G exactly when over F, i being elementary "+
 				"(algebraically_closed_field_transfer.EmbeddingElementary)",
 			ByElementarity(nil, closedF, closedG, hom, pIn, qIn))
+	}),
+})}
+
+// MatrixEquationsDescend — a finite system of equations c(y) = Σ_z (Π_s x(v(s, y, z)))·q(z)
+// with coefficients in an algebraically closed field F, solvable in an algebraically
+// closed field G that F maps into, is solvable in F. Each equation is a polynomial in
+// finitely many variables over F, whose image in G vanishes at the solution there, so
+// the descent of polynomial systems gives a common zero over F.
+var MatrixEquationsDescend = matrixEquationsDescendThm{family.Add(registry.ProofEntry{
+	Name: "MatrixEquationsDescend",
+	Key:  "prop_4df5f3d4fa4ce655",
+	Build: family.Sections(Statement{
+		Binders: "∀F:field_ops(A). " +
+			"∀G:field_ops(C). " +
+			"∀i:(A → C). " +
+			"∀n:num. " +
+			"∀J:set(B). " +
+			"∀Y:set(E). " +
+			"∀Z:set(D). " +
+			"∀c:(E → A). " +
+			"∀q:(D → A). " +
+			"∀v:(B → E → D → num).",
+		Hypotheses: []string{
+			"algebraically_closed_field_on(F)",
+			"algebraically_closed_field_on(G)",
+			"ring_homomorphism(field_ring(F), field_ring(G), i)",
+			"finite(J)",
+			"finite(Y)",
+			"finite(Z)",
+			"∀y:E. y ∈ Y ⇒ c(y) ∈ field_ring(F).carrier",
+			"∀z:D. z ∈ Z ⇒ q(z) ∈ field_ring(F).carrier",
+			"∀s:B. ∀y:E. ∀z:D. s ∈ J ∧ y ∈ Y ∧ z ∈ Z ⇒ v(s, y, z) < n",
+			"∃x:(num → C). " +
+				"    ring_tuple(field_ring(G), n, x) ∧ " +
+				"    (∀y:E. " +
+				"        y ∈ Y ⇒ " +
+				"        field_ring(G).sub(i(c(y)), " +
+				"            module_sum(field_ring(G).add, " +
+				"                field_ring(G).zero, " +
+				"                Z, " +
+				"                λz:D. " +
+				"                    field_ring(G).mul(module_sum(field_ring(G).mul, " +
+				"                            field_ring(G).one, " +
+				"                            J, " +
+				"                            λs:B. x(v(s, y, z))), " +
+				"                        i(q(z))))) = " +
+				"        field_ring(G).zero)",
+		},
+		Conclusion: "∃x:(num → A). " +
+			"    ring_tuple(field_ring(F), n, x) ∧ " +
+			"    (∀y:E. " +
+			"        y ∈ Y ⇒ " +
+			"        field_ring(F).sub(c(y), " +
+			"            module_sum(field_ring(F).add, " +
+			"                field_ring(F).zero, " +
+			"                Z, " +
+			"                λz:D. " +
+			"                    field_ring(F).mul(module_sum(field_ring(F).mul, " +
+			"                            field_ring(F).one, " +
+			"                            J, " +
+			"                            λs:B. x(v(s, y, z))), " +
+			"                        q(z)))) = " +
+			"        field_ring(F).zero)",
+		Abbrev: Abbrev{
+			{Name: "Variables", Text: "λn:num. {k:num | k < n}"},
+			{Name: "PolynomialRing", Text: "λR:ring_ops(A). λn:num. " +
+				"    polynomial_algebra_ring(R, «Variables»(n))"},
+			{Name: "VariableProduct", Text: "λR:ring_ops(A). λn:num. λJ:set(B). λv:(B → num). " +
+				"    module_sum(«PolynomialRing»(R, n).mul, " +
+				"        «PolynomialRing»(R, n).one, " +
+				"        J, " +
+				"        λs:B. polynomial_algebra_var(R, v(s)))"},
+			{Name: "PolynomialSum", Text: "λR:ring_ops(A). " +
+				"λn:num. " +
+				"λJ:set(B). " +
+				"λZ:set(D). " +
+				"λq:(D → A). " +
+				"λv:(B → D → num). " +
+				"    module_sum(«PolynomialRing»(R, n).add, " +
+				"        «PolynomialRing»(R, n).zero, " +
+				"        Z, " +
+				"        λz:D. " +
+				"            «PolynomialRing»(R, n).mul(«VariableProduct»(R, n, J, λs:B. v(s, z)), " +
+				"                polynomial_algebra_const(R, q(z))))"},
+			{Name: "PolynomialRow", Text: "λR:ring_ops(A). " +
+				"λn:num. " +
+				"λJ:set(B). " +
+				"λZ:set(D). " +
+				"λc:A. " +
+				"λq:(D → A). " +
+				"λv:(B → D → num). " +
+				"    «PolynomialRing»(R, n).sub(polynomial_algebra_const(R, c), " +
+				"        «PolynomialSum»(R, n, J, Z, q, v))"},
+		},
+	}, func(ctx *Script, headline string) *GoalStackNode {
+		rowTerms := ctx.Lemma(Statement{
+			Binders: "∀R:comm_ring_on(A). ∀n:num. ∀J:set(B). ∀Z:set(D). ∀c:A. ∀q:(D → A). ∀v:(B → D → num).",
+			Hypotheses: []string{
+				"finite(J)",
+				"finite(Z)",
+				"c ∈ R.carrier",
+				"∀z:D. z ∈ Z ⇒ q(z) ∈ R.carrier",
+				"∀s:B. ∀z:D. s ∈ J ∧ z ∈ Z ⇒ v(s, z) < n",
+			},
+			Conclusion: "polynomial_algebra_const(R, c) ∈ «PolynomialRing»(R, n).carrier ∧ " +
+				"(∀s:B. ∀z:D. " +
+				"    s ∈ J ∧ z ∈ Z ⇒ polynomial_algebra_var(R, v(s, z)) ∈ «PolynomialRing»(R, n).carrier) ∧ " +
+				"(∀z:D. z ∈ Z ⇒ «VariableProduct»(R, n, J, λs:B. v(s, z)) ∈ «PolynomialRing»(R, n).carrier) ∧ " +
+				"(∀z:D. " +
+				"    z ∈ Z ⇒ " +
+				"    «PolynomialRing»(R, n).mul(«VariableProduct»(R, n, J, λs:B. v(s, z)), " +
+				"        polynomial_algebra_const(R, q(z))) ∈ " +
+				"    «PolynomialRing»(R, n).carrier) ∧ " +
+				"«PolynomialSum»(R, n, J, Z, q, v) ∈ «PolynomialRing»(R, n).carrier ∧ " +
+				"«PolynomialRow»(R, n, J, Z, c, q, v) ∈ polynomial_algebra(R, «Variables»(n))",
+		}, func(
+			a *Argument,
+			R comm_ring.CommRingFact[on.R],
+			n *Expr[Nat],
+			J *Expr[Set[B]],
+			Z *Expr[Set[D]],
+			c *Expr[A],
+			q *Arrow[D, A],
+			v *Arrow2[B, D, Nat],
+			finiteJ, finiteZ, cIn, qIn, bounded Fact,
+		) {
+			ring := a.TermAs[RingOps[A]]("R")
+			variables := a.TermAs[Set[Nat]]("«Variables»(n)")
+			polynomials := a.TermAs[RingOps[Fun[Fun[Nat, Nat], A]]]("«PolynomialRing»(R, n)")
+			polynomialRing := a.Have(
+				"the polynomials in n variables over R form a commutative ring",
+				"comm_ring_on(«PolynomialRing»(R, n))",
+				By(
+					R,
+					At(
+						polynomial_algebra.PolynomialAlgebraCommRingOn.Inst(TypeBinder.BindA[A](), TypeBinder.BindD[Nat]()),
+						ring,
+						variables)))
+			carrier := a.Have(
+				"its carrier is the polynomial algebra",
+				"«PolynomialRing»(R, n).carrier = polynomial_algebra(R, «Variables»(n))",
+				By(
+					At(
+						polynomial_algebra.PolynomialAlgebraRingDef.Inst(TypeBinder.BindA[A](), TypeBinder.BindD[Nat]()),
+						ring,
+						variables),
+					module_record.RingCarrierDef))
+			constant := a.Have(
+				"the constant c is a polynomial",
+				"polynomial_algebra_const(R, c) ∈ «PolynomialRing»(R, n).carrier",
+				By(
+					R,
+					cIn,
+					carrier,
+					At(
+						polynomial_algebra.PolynomialAlgebraConstIn.Inst(TypeBinder.BindA[A](), TypeBinder.BindD[Nat]()),
+						ring,
+						variables,
+						c)))
+			indices := a.Have(
+				"the variable indices are below n",
+				"∀s:B. ∀z:D. s ∈ J ∧ z ∈ Z ⇒ v(s, z) ∈ «Variables»(n)",
+				BySets(Normalized, bounded))
+			variablesIn := a.Have(
+				"the variables are polynomials",
+				"∀s:B. ∀z:D. s ∈ J ∧ z ∈ Z ⇒ polynomial_algebra_var(R, v(s, z)) ∈ «PolynomialRing»(R, n).carrier",
+				By(
+					R,
+					carrier,
+					indices,
+					At(
+						polynomial_algebra.PolynomialAlgebraVarIn.Inst(TypeBinder.BindA[A](), TypeBinder.BindD[Nat]()),
+						ring,
+						variables)))
+			monomials := a.Have(
+				"each monomial over J is a polynomial",
+				"∀z:D. z ∈ Z ⇒ «VariableProduct»(R, n, J, λs:B. v(s, z)) ∈ «PolynomialRing»(R, n).carrier",
+				Derive(func(b *Argument) {
+					b.FixAs[D]("z")
+					inZ := b.Assume()
+					b.Show(
+						"a finite product of polynomials is a polynomial",
+						By(
+							finiteJ,
+							inZ,
+							variablesIn,
+							At(
+								finite_sum.ModuleSumIn.Read(comm_ring.MulMonoidOn.Read(polynomialRing)),
+								J,
+								b.TermAs[Fun2[B, Fun[Nat, Nat], A]]("λs:B. polynomial_algebra_var(R, v(s, z))"))))
+				}))
+			constants := a.Have(
+				"each q(z) is a constant polynomial",
+				"∀z:D. z ∈ Z ⇒ polynomial_algebra_const(R, q(z)) ∈ «PolynomialRing»(R, n).carrier",
+				By(
+					R,
+					qIn,
+					carrier,
+					At(
+						polynomial_algebra.PolynomialAlgebraConstIn.Inst(TypeBinder.BindA[A](), TypeBinder.BindD[Nat]()),
+						ring,
+						variables)))
+			terms := a.Have(
+				"each term of the sum is a polynomial",
+				Statement{
+					Binders: "∀z:D.",
+					Hypotheses: []string{
+						"z ∈ Z",
+					},
+					Conclusion: "«PolynomialRing»(R, n).mul(«VariableProduct»(R, n, J, λs:B. v(s, z)), " +
+						"    polynomial_algebra_const(R, q(z))) ∈ " +
+						"«PolynomialRing»(R, n).carrier",
+				},
+				By(
+					polynomialRing,
+					monomials,
+					constants,
+					At(comm_ring.MulIn.Inst[Fun[Fun[Nat, Nat], A]](), polynomials)))
+			sum := a.Have(
+				"so is their finite sum",
+				"«PolynomialSum»(R, n, J, Z, q, v) ∈ «PolynomialRing»(R, n).carrier",
+				By(
+					finiteZ,
+					terms,
+					At(
+						finite_sum.ModuleSumIn.Read(comm_ring.AddMonoidOn.Read(polynomialRing)),
+						Z,
+						a.TermAs[Fun2[D, Fun[Nat, Nat], A]](
+							"λz:D. "+
+								"    «PolynomialRing»(R, n).mul(«VariableProduct»(R, n, J, λs:B. v(s, z)), "+
+								"        polynomial_algebra_const(R, q(z)))"))))
+			row := a.Have(
+				"and so is the row c minus the sum",
+				"«PolynomialRow»(R, n, J, Z, c, q, v) ∈ polynomial_algebra(R, «Variables»(n))",
+				By(
+					polynomialRing,
+					carrier,
+					constant,
+					sum,
+					At(comm_ring.SubIn.Inst[Fun[Fun[Nat, Nat], A]](), polynomials)))
+			a.Show(
+				"collect the memberships",
+				By(constant, variablesIn, monomials, terms, sum, row))
+		})
+		evaluateRow := ctx.Lemma(Statement{
+			Binders: "∀R:comm_ring_on(A). " +
+				"∀S:ring_ops(C). " +
+				"∀i:(A → C). " +
+				"∀n:num. " +
+				"∀J:set(B). " +
+				"∀Z:set(D). " +
+				"∀c:A. " +
+				"∀q:(D → A). " +
+				"∀v:(B → D → num). " +
+				"∀x:(num → C).",
+			Hypotheses: []string{
+				"finite(J)",
+				"finite(Z)",
+				"c ∈ R.carrier",
+				"∀z:D. z ∈ Z ⇒ q(z) ∈ R.carrier",
+				"∀s:B. ∀z:D. s ∈ J ∧ z ∈ Z ⇒ v(s, z) < n",
+				"ring_homomorphism(R, S, i)",
+				"∀k:num. k < n ⇒ x(k) ∈ S.carrier",
+			},
+			Conclusion: "polynomial_algebra_eval(R, S, i, x, «PolynomialRow»(R, n, J, Z, c, q, v)) = " +
+				"i(c) - " +
+				"module_sum(S.add, S.zero, Z, λz:D. module_sum(S.mul, S.one, J, λs:B. x(v(s, z))) * i(q(z)))",
+		}, func(
+			a *Argument,
+			R comm_ring.CommRingFact[on.R],
+			S *Expr[RingOps[C]],
+			i *Arrow[A, C],
+			n *Expr[Nat],
+			J *Expr[Set[B]],
+			Z *Expr[Set[D]],
+			c *Expr[A],
+			q *Arrow[D, A],
+			v *Arrow2[B, D, Nat],
+			x *Arrow[Nat, C],
+			finiteJ, finiteZ, cIn, qIn, bounded, hom, xIn Fact,
+		) {
+			ring := a.TermAs[RingOps[A]]("R")
+			variables := a.TermAs[Set[Nat]]("«Variables»(n)")
+			polynomials := a.TermAs[RingOps[Fun[Fun[Nat, Nat], A]]]("«PolynomialRing»(R, n)")
+			eval, evalDef := a.LetAs[Fun[Fun[Fun[Nat, Nat], A], C]](
+				"eval", "polynomial_algebra_eval(R, S, i, x)")
+			rows := a.Conjuncts(
+				GroupPremises(
+					R,
+					finiteJ,
+					finiteZ,
+					cIn,
+					qIn,
+					bounded,
+					At(
+						ctx.AtTypeVars(rowTerms, TypeBinder.BindA[A](), TypeBinder.BindB[B](), TypeBinder.BindD[D]()),
+						ring,
+						n,
+						J,
+						Z,
+						c,
+						q,
+						v)),
+				"c is a polynomial",
+				"the variables are polynomials",
+				"the monomials are polynomials",
+				"the terms are polynomials",
+				"the sum is a polynomial",
+				"the row is a polynomial")
+			polynomialRing := a.Have(
+				"the polynomials in n variables over R form a commutative ring",
+				"comm_ring_on(«PolynomialRing»(R, n))",
+				By(
+					R,
+					At(
+						polynomial_algebra.PolynomialAlgebraCommRingOn.Inst(TypeBinder.BindA[A](), TypeBinder.BindD[Nat]()),
+						ring,
+						variables)))
+			xOnVariables := a.Have(
+				"x takes values in S on the variables",
+				"∀k:num. k ∈ «Variables»(n) ⇒ x(k) ∈ S.carrier",
+				BySets(Normalized, xIn))
+			evalHom := a.Have(
+				"evaluation at x is a ring homomorphism from the polynomials to S",
+				"ring_homomorphism(«PolynomialRing»(R, n), S, eval)",
+				By(
+					hom,
+					evalDef,
+					xOnVariables,
+					At(
+						polynomial_algebra_evaluation.PolynomialAlgebraEvalHom.Inst(
+							TypeBinder.BindA[A](), TypeBinder.BindB[C](), TypeBinder.BindD[Nat]()),
+						ring,
+						S,
+						i,
+						x,
+						variables)))
+			atVariables := a.Have(
+				"evaluation sends each variable to its value",
+				"∀s:B. ∀z:D. s ∈ J ∧ z ∈ Z ⇒ eval(polynomial_algebra_var(R, v(s, z))) = x(v(s, z))",
+				By(
+					Normalized,
+					hom,
+					evalDef,
+					bounded,
+					xIn,
+					At(
+						polynomial_algebra_evaluation.PolynomialAlgebraEvalVar.Inst(
+							TypeBinder.BindA[A](), TypeBinder.BindB[C](), TypeBinder.BindD[Nat]()),
+						ring,
+						S,
+						i,
+						x)))
+			atConstants := a.Have(
+				"and each constant q(z) to i(q(z))",
+				"∀z:D. z ∈ Z ⇒ eval(polynomial_algebra_const(R, q(z))) = i(q(z))",
+				By(
+					Normalized,
+					hom,
+					evalDef,
+					qIn,
+					At(
+						polynomial_algebra_evaluation.PolynomialAlgebraEvalConst.Inst(
+							TypeBinder.BindA[A](), TypeBinder.BindB[C](), TypeBinder.BindD[Nat]()),
+						ring,
+						S,
+						i,
+						x)))
+			atC := a.Have(
+				"and the constant c to i(c)",
+				"eval(polynomial_algebra_const(R, c)) = i(c)",
+				By(
+					Normalized,
+					hom,
+					evalDef,
+					cIn,
+					At(
+						polynomial_algebra_evaluation.PolynomialAlgebraEvalConst.Inst(
+							TypeBinder.BindA[A](), TypeBinder.BindB[C](), TypeBinder.BindD[Nat]()),
+						ring,
+						S,
+						i,
+						x,
+						c)))
+			one := a.Have(
+				"evaluation keeps one",
+				"eval(«PolynomialRing»(R, n).one) = S.one",
+				By(evalHom, ring_homomorphism.MapOne.Read(evalHom)))
+			products := a.Have(
+				"evaluation keeps products",
+				Statement{
+					Binders: "∀a b:((num → num) → A).",
+					Hypotheses: []string{
+						"a ∈ «PolynomialRing»(R, n).carrier",
+						"b ∈ «PolynomialRing»(R, n).carrier",
+					},
+					Conclusion: "eval(«PolynomialRing»(R, n).mul(a, b)) = eval(a) * eval(b)",
+				},
+				By(evalHom, ring_homomorphism.MapMul.Read(evalHom)))
+			monomials := a.Have(
+				"evaluation sends each monomial to the product of the values of its variables",
+				Statement{
+					Binders: "∀z:D.",
+					Hypotheses: []string{
+						"z ∈ Z",
+					},
+					Conclusion: "eval(«VariableProduct»(R, n, J, λs:B. v(s, z))) = " +
+						"module_sum(S.mul, S.one, J, λs:B. x(v(s, z)))",
+				},
+				Derive(func(b *Argument) {
+					b.FixAs[D]("z")
+					inZ := b.Assume()
+					product := b.Have(
+						"evaluation is multiplicative over the finite product",
+						"eval(«VariableProduct»(R, n, J, λs:B. v(s, z))) = "+
+							"module_sum(S.mul, S.one, J, λs:B. eval(polynomial_algebra_var(R, v(s, z))))",
+						By(
+							finiteJ,
+							inZ,
+							rows[1],
+							one,
+							products,
+							At(
+								finite_sum.ModuleSumMonoidHomomorphism.Read(comm_ring.MulMonoidOn.Read(polynomialRing)),
+								b.TermAs[Op[C]]("S.mul"),
+								b.TermAs[C]("S.one"),
+								eval,
+								J,
+								b.TermAs[Fun2[B, Fun[Nat, Nat], A]]("λs:B. polynomial_algebra_var(R, v(s, z))"))))
+					b.Show(
+						"which is the product of the values",
+						By(
+							product,
+							atVariables,
+							inZ,
+							finite_sum.ModuleSumCongruence.At(
+								b.TermAs[Op[C]]("S.mul"),
+								b.TermAs[C]("S.one"),
+								J,
+								b.TermAs[Fun[B, C]]("λs:B. eval(polynomial_algebra_var(R, v(s, z)))"),
+								b.TermAs[Fun[B, C]]("λs:B. x(v(s, z))"))))
+				}))
+			carrier := a.Have(
+				"the carrier of the polynomial ring is the polynomial algebra",
+				"«PolynomialRing»(R, n).carrier = polynomial_algebra(R, «Variables»(n))",
+				By(
+					At(
+						polynomial_algebra.PolynomialAlgebraRingDef.Inst(TypeBinder.BindA[A](), TypeBinder.BindD[Nat]()),
+						ring,
+						variables),
+					module_record.RingCarrierDef))
+			constants := a.Have(
+				"each q(z) is a constant polynomial",
+				"∀z:D. z ∈ Z ⇒ polynomial_algebra_const(R, q(z)) ∈ «PolynomialRing»(R, n).carrier",
+				By(
+					R,
+					qIn,
+					carrier,
+					At(
+						polynomial_algebra.PolynomialAlgebraConstIn.Inst(TypeBinder.BindA[A](), TypeBinder.BindD[Nat]()),
+						ring,
+						variables)))
+			termValues := a.Have(
+				"evaluation sends each term to the monomial value times i(q(z))",
+				Statement{
+					Binders: "∀z:D.",
+					Hypotheses: []string{
+						"z ∈ Z",
+					},
+					Conclusion: "eval(«PolynomialRing»(R, n).mul(«VariableProduct»(R, n, J, λs:B. v(s, z)), " +
+						"        polynomial_algebra_const(R, q(z)))) = " +
+						"S.mul(module_sum(S.mul, S.one, J, λs:B. x(v(s, z))), i(q(z)))",
+				},
+				Derive(func(b *Argument) {
+					z := b.FixAs[D]("z")
+					inZ := b.Assume()
+					b.Show(
+						"evaluation is multiplicative",
+						By(
+							inZ,
+							evalHom,
+							rows[2].At(z),
+							constants.At(z),
+							monomials.At(z),
+							atConstants.At(z),
+							At(
+								ring_homomorphism.MapMul.Inst(TypeBinder.BindA[Fun[Fun[Nat, Nat], A]](), TypeBinder.BindB[C]()),
+								polynomials,
+								S,
+								eval,
+								b.TermAs[Fun[Fun[Nat, Nat], A]]("«VariableProduct»(R, n, J, λs:B. v(s, z))"),
+								b.TermAs[Fun[Fun[Nat, Nat], A]]("polynomial_algebra_const(R, q(z))"))))
+				}))
+			sumValue := a.Have(
+				"evaluation sends the sum to the sum of the term values",
+				"eval(«PolynomialSum»(R, n, J, Z, q, v)) = "+
+					"module_sum(S.add, "+
+					"    S.zero, "+
+					"    Z, "+
+					"    λz:D. "+
+					"        eval(«PolynomialRing»(R, n).mul(«VariableProduct»(R, n, J, λs:B. v(s, z)), "+
+					"                polynomial_algebra_const(R, q(z)))))",
+				By(
+					finiteZ,
+					evalHom,
+					rows[3],
+					At(
+						ring_homomorphism.MapSum.Inst(
+							TypeBinder.BindA[Fun[Fun[Nat, Nat], A]](), TypeBinder.BindB[C](), TypeBinder.BindD[D]()),
+						polynomials,
+						S,
+						eval,
+						Z,
+						a.TermAs[Fun2[D, Fun[Nat, Nat], A]](
+							"λz:D. "+
+								"    «PolynomialRing»(R, n).mul(«VariableProduct»(R, n, J, λs:B. v(s, z)), "+
+								"        polynomial_algebra_const(R, q(z)))"))))
+			sumTerms := a.Have(
+				"which is the sum of monomial values times i(q(z))",
+				"module_sum(S.add, "+
+					"    S.zero, "+
+					"    Z, "+
+					"    λz:D. "+
+					"        eval(«PolynomialRing»(R, n).mul(«VariableProduct»(R, n, J, λs:B. v(s, z)), "+
+					"                polynomial_algebra_const(R, q(z))))) = "+
+					"module_sum(S.add, S.zero, Z, λz:D. S.mul(module_sum(S.mul, S.one, J, λs:B. x(v(s, z))), i(q(z))))",
+				By(
+					termValues,
+					finite_sum.ModuleSumCongruence.At(
+						a.TermAs[Op[C]]("S.add"),
+						a.TermAs[C]("S.zero"),
+						Z,
+						a.TermAs[Fun[D, C]](
+							"λz:D. "+
+								"    eval(«PolynomialRing»(R, n).mul(«VariableProduct»(R, n, J, λs:B. v(s, z)), "+
+								"            polynomial_algebra_const(R, q(z))))"),
+						a.TermAs[Fun[D, C]]("λz:D. module_sum(S.mul, S.one, J, λs:B. x(v(s, z))) * i(q(z))"))))
+			a.Show(
+				"evaluation keeps the difference of c and the sum",
+				By(
+					evalHom,
+					rows[0],
+					rows[4],
+					sumValue,
+					atC,
+					sumTerms,
+					At(
+						ring_homomorphism.MapSub.Inst(TypeBinder.BindA[Fun[Fun[Nat, Nat], A]](), TypeBinder.BindB[C]()),
+						polynomials,
+						S,
+						eval,
+						a.TermAs[Fun[Fun[Nat, Nat], A]]("polynomial_algebra_const(R, c)"),
+						a.TermAs[Fun[Fun[Nat, Nat], A]]("«PolynomialSum»(R, n, J, Z, q, v)"))))
+		})
+		return ctx.Theorem(headline, func(
+			a *Argument,
+			F *Expr[FieldOps[A]],
+			G *Expr[FieldOps[C]],
+			i *Arrow[A, C],
+			n *Expr[Nat],
+			J *Expr[Set[B]],
+			Y *Expr[Set[E]],
+			Z *Expr[Set[D]],
+			c *Arrow[E, A],
+			q *Arrow[D, A],
+			v *Expr[Fun3[B, E, D, Nat]],
+			closedF, closedG, hom, finiteJ, finiteY, finiteZ, cIn, qIn, bounded, ambient Fact,
+		) {
+			baseRing := a.TermAs[RingOps[A]]("field_ring(F)")
+			ambientRing := a.TermAs[RingOps[C]]("field_ring(G)")
+			variables := a.TermAs[Set[Nat]]("«Variables»(n)")
+			count := a.TermAs[Nat]("card(Y)")
+			none := a.TermAs[Nat]("0")
+			isField := a.Have(
+				"an algebraically closed field is a field",
+				"field_on(F)",
+				By(closedF, algebraic_closure.AlgebraicallyClosedFieldOnIff.At(F)))
+			baseComm := a.Have(
+				"its ring is commutative",
+				"comm_ring_on(field_ring(F))",
+				By(isField, At(field.RingOn.Inst[A](), F)))
+			_, enumeration := a.ObtainAs[Fun[Nat, E]](
+				"enumerate the finite set Y by the numbers below card(Y)",
+				"∃e:(num → E). "+
+					"    (∀k:num. k < card(Y) ⇒ e(k) ∈ Y) ∧ "+
+					"    (∀x:E. x ∈ Y ⇒ ∃k:num. k < card(Y) ∧ e(k) = x) ∧ "+
+					"    injective_on(«Variables»(card(Y)), e)",
+				By(finiteY, num_segment.FiniteEnumeration.At(Y)),
+				Named("e"))
+			enumerates := a.Conjuncts(
+				enumeration,
+				"e lands in Y",
+				"e reaches every element of Y",
+				"e is injective")
+			lands, reaches := enumerates[0], enumerates[1]
+			P, PDef := a.LetAs[Fun2[Nat, Fun[Nat, Nat], A]](
+				"P", "λj:num. «PolynomialRow»(field_ring(F), n, J, Z, c(e(j)), q, λs:B. λz:D. v(s, e(j), z))")
+			polynomialsP := a.Have(
+				"each P(j) is a polynomial in n variables over F",
+				"∀j:num. j < card(Y) ⇒ P(j) ∈ polynomial_algebra(field_ring(F), «Variables»(n))",
+				Derive(func(b *Argument) {
+					j := b.FixAs[Nat]("j")
+					below := b.Assume()
+					inY := b.Have(
+						"e(j) is in Y",
+						"e(j) ∈ Y",
+						By(below, lands.At(j)))
+					cInF := b.Have(
+						"c(e(j)) is in F",
+						"c(e(j)) ∈ field_ring(F).carrier",
+						By(inY, cIn.At(b.TermAs[E]("e(j)"))))
+					boundedJ := b.Have(
+						"its variable indices are below n",
+						"∀s:B. ∀z:D. s ∈ J ∧ z ∈ Z ⇒ v(s, e(j), z) < n",
+						By(inY, bounded))
+					b.Show(
+						"so the row for e(j) is a polynomial",
+						PDef.Rw(),
+						By(
+							baseComm,
+							finiteJ,
+							finiteZ,
+							cInF,
+							qIn,
+							boundedJ,
+							At(
+								ctx.AtTypeVars(rowTerms, TypeBinder.BindA[A](), TypeBinder.BindB[B](), TypeBinder.BindD[D]()),
+								baseRing,
+								n,
+								J,
+								Z,
+								b.TermAs[A]("c(e(j))"),
+								q,
+								b.TermAs[Fun2[B, D, Nat]]("λs:B. λz:D. v(s, e(j), z)"))))
+				}))
+			ambientSolution, ambientFacts := a.UnpackAs[Fun[Nat, C]](ambient, "ambientSolution")
+			solution := a.Conjuncts(
+				ambientFacts,
+				"the ambient solution is an n-tuple over G",
+				"it solves every equation over G")
+			tuple, solves := solution[0], solution[1]
+			ambientIn := a.Have(
+				"the entries of the ambient solution lie in G",
+				"∀k:num. k < n ⇒ ambientSolution(k) ∈ field_ring(G).carrier",
+				By(tuple, At(polynomial_encoding.RingTupleDef.Inst[C](), ambientRing, n, ambientSolution)))
+			ambientOnVariables := a.Have(
+				"so they do on the variables",
+				"∀k:num. k ∈ «Variables»(n) ⇒ ambientSolution(k) ∈ field_ring(G).carrier",
+				BySets(Normalized, ambientIn))
+			vanishes := a.Have(
+				"each polynomial P(j), mapped into G, vanishes at the ambient solution",
+				Statement{
+					Binders: "∀j:num.",
+					Hypotheses: []string{
+						"j < card(Y)",
+					},
+					Conclusion: "polynomial_value(field_ring(G), λm:(num → num). i(P(j, m)), ambientSolution) = " +
+						"field_ring(G).zero",
+				},
+				Derive(func(b *Argument) {
+					j := b.FixAs[Nat]("j")
+					below := b.Assume()
+					polynomial := b.Have(
+						"P(j) is a polynomial",
+						"P(j) ∈ polynomial_algebra(field_ring(F), «Variables»(n))",
+						By(below, polynomialsP.At(j)))
+					inY := b.Have(
+						"e(j) is in Y",
+						"e(j) ∈ Y",
+						By(below, lands.At(j)))
+					cInF := b.Have(
+						"c(e(j)) is in F",
+						"c(e(j)) ∈ field_ring(F).carrier",
+						By(inY, cIn.At(b.TermAs[E]("e(j)"))))
+					boundedJ := b.Have(
+						"its variable indices are below n",
+						"∀s:B. ∀z:D. s ∈ J ∧ z ∈ Z ⇒ v(s, e(j), z) < n",
+						By(inY, bounded))
+					value := b.Have(
+						"the value of the mapped P(j) is the evaluation of P(j) through i",
+						"polynomial_value(field_ring(G), λm:(num → num). i(P(j, m)), ambientSolution) = "+
+							"polynomial_algebra_eval(field_ring(F), field_ring(G), i, ambientSolution, P(j))",
+						By(
+							hom,
+							polynomial,
+							ambientOnVariables,
+							polynomial_encoding.PolynomialValueDef.At(
+								ambientRing,
+								b.TermAs[Fun[Fun[Nat, Nat], C]]("λm:(num → num). i(P(j, m))"),
+								ambientSolution),
+							polynomial_algebra_evaluation.PolynomialAlgebraEvalMapCoefficients.At(
+								baseRing,
+								ambientRing,
+								i,
+								variables,
+								ambientSolution,
+								b.TermAs[Fun[Fun[Nat, Nat], A]]("P(j)"))))
+					evaluated := b.Have(
+						"which is the equation for e(j) read in G",
+						"polynomial_algebra_eval(field_ring(F), field_ring(G), i, ambientSolution, P(j)) = "+
+							"field_ring(G).sub(i(c(e(j))), "+
+							"    module_sum(field_ring(G).add, "+
+							"        field_ring(G).zero, "+
+							"        Z, "+
+							"        λz:D. "+
+							"            field_ring(G).mul(module_sum(field_ring(G).mul, "+
+							"                    field_ring(G).one, "+
+							"                    J, "+
+							"                    λs:B. ambientSolution(v(s, e(j), z))), "+
+							"                i(q(z)))))",
+						By(
+							PDef,
+							baseComm,
+							hom,
+							finiteJ,
+							finiteZ,
+							qIn,
+							cInF,
+							boundedJ,
+							ambientIn,
+							At(
+								ctx.AtTypeVars(
+									evaluateRow,
+									TypeBinder.BindA[A](),
+									TypeBinder.BindB[B](),
+									TypeBinder.BindC[C](),
+									TypeBinder.BindD[D]()),
+								baseRing,
+								ambientRing,
+								i,
+								n,
+								J,
+								Z,
+								b.TermAs[A]("c(e(j))"),
+								q,
+								b.TermAs[Fun2[B, D, Nat]]("λs:B. λz:D. v(s, e(j), z)"),
+								ambientSolution)))
+					b.Show(
+						"which vanishes, since the ambient solution solves it",
+						By(value, evaluated, inY, solves.At(b.TermAs[E]("e(j)"))))
+				}))
+			system := a.Have(
+				"the mapped polynomials have a common zero in G",
+				"∃x:(num → C). "+
+					"    polynomial_system_solution(field_ring(G), "+
+					"        n, "+
+					"        card(Y), "+
+					"        0, "+
+					"        λj:num. λm:(num → num). i(P(j, m)), "+
+					"        λj:num. λm:(num → num). i(P(j, m)), "+
+					"        x)",
+				Witness(ambientSolution),
+				Simp(Fwd(PolynomialSystemDef)),
+				SplitConjAll(
+					Case(
+						"it is an n-tuple over G",
+						By(tuple)),
+					Case(
+						"it is a zero of every mapped polynomial",
+						By(vanishes)),
+					Case(
+						"there are no inequations",
+						ByArith(Normalized))))
+			x, descended := a.ObtainAs[Fun[Nat, A]](
+				"by the descent of polynomial systems, the polynomials P(j) have a common zero x in F",
+				"∃x:(num → A). polynomial_system_solution(field_ring(F), n, card(Y), 0, P, P, x)",
+				Derive(func(b *Argument) {
+					noInequations := b.Have(
+						"there are no inequations",
+						"∀j:num. j < 0 ⇒ P(j) ∈ polynomial_algebra(field_ring(F), «Variables»(n))",
+						ByArith(Normalized))
+					b.Show(
+						"descend the common zero from G to F",
+						By(
+							closedF,
+							closedG,
+							hom,
+							polynomialsP,
+							noInequations,
+							system,
+							SolutionDescent.At(F, G, i, n, count, none, P, P)))
+				}),
+				Named("x"))
+			systemAtX := PolynomialSystemDef.At(baseRing, n, count, none, P, P, x)
+			a.Show(
+				"x solves the equations over F",
+				Witness(x),
+				SplitConj(
+					Case(
+						"x is an n-tuple over F",
+						By(descended, systemAtX)),
+					Case(
+						"x solves the equation of each y in Y",
+						Derive(func(b *Argument) {
+							y := b.FixAs[E]("y")
+							inY := b.Assume()
+							cInF := b.Have(
+								"c(y) is in F",
+								"c(y) ∈ field_ring(F).carrier",
+								By(inY, cIn.At(y)))
+							boundedY := b.Have(
+								"its variable indices are below n",
+								"∀s:B. ∀z:D. s ∈ J ∧ z ∈ Z ⇒ v(s, y, z) < n",
+								By(inY, bounded))
+							_, indexed := b.ObtainAs[Nat](
+								"y is e(j) for some j below card(Y)",
+								"∃j:num. j < card(Y) ∧ e(j) = y",
+								By(inY, reaches.At(y)),
+								Named("j"))
+							index := b.Conjuncts(
+								indexed,
+								"j is below card(Y)",
+								"e(j) is y")
+							zeroOfP := b.Have(
+								"x is a zero of P(j)",
+								"polynomial_value(field_ring(F), P(j), x) = field_ring(F).zero",
+								By(descended, index[0], systemAtX))
+							xIn := b.Have(
+								"the entries of x lie in F",
+								"∀k:num. k < n ⇒ x(k) ∈ field_ring(F).carrier",
+								By(descended, systemAtX, At(polynomial_encoding.RingTupleDef.Inst[A](), baseRing, n, x)))
+							identity := b.Have(
+								"the identity is a ring homomorphism of F",
+								"ring_homomorphism(field_ring(F), field_ring(F), λa:A. a)",
+								By(baseComm, ring_homomorphism.RingHomIdentity.At(baseRing)))
+							rowOfY := b.Have(
+								"P(j) is the row of y",
+								"P(j) = «PolynomialRow»(field_ring(F), n, J, Z, c(y), q, λs:B. v(s, y))",
+								By(Normalized, PDef, index[1]))
+							zeroOfRow := b.Have(
+								"so x is a zero of that row",
+								"polynomial_value(field_ring(F), "+
+									"    «PolynomialRow»(field_ring(F), n, J, Z, c(y), q, λs:B. v(s, y)), "+
+									"    x) = "+
+									"field_ring(F).zero",
+								By(rowOfY, zeroOfP))
+							rowValue := b.Have(
+								"and the value of the row at x is the equation of y over F",
+								"polynomial_value(field_ring(F), "+
+									"    «PolynomialRow»(field_ring(F), n, J, Z, c(y), q, λs:B. v(s, y)), "+
+									"    x) = "+
+									"field_ring(F).sub(c(y), "+
+									"    module_sum(field_ring(F).add, "+
+									"        field_ring(F).zero, "+
+									"        Z, "+
+									"        λz:D. "+
+									"            field_ring(F).mul( "+
+									"                module_sum(field_ring(F).mul, field_ring(F).one, J, λs:B. x(v(s, y, z))), q(z))))",
+								By(
+									baseComm,
+									identity,
+									finiteJ,
+									finiteZ,
+									qIn,
+									cInF,
+									boundedY,
+									xIn,
+									polynomial_encoding.PolynomialValueDef.At(
+										baseRing,
+										b.TermAs[Fun[Fun[Nat, Nat], A]]("«PolynomialRow»(field_ring(F), n, J, Z, c(y), q, λs:B. v(s, y))"),
+										x),
+									At(
+										ctx.AtTypeVars(
+											evaluateRow,
+											TypeBinder.BindA[A](),
+											TypeBinder.BindB[B](),
+											TypeBinder.BindC[A](),
+											TypeBinder.BindD[D]()),
+										baseRing,
+										baseRing,
+										b.TermAs[Fun[A, A]]("λa:A. a"),
+										n,
+										J,
+										Z,
+										b.TermAs[A]("c(y)"),
+										q,
+										b.TermAs[Fun2[B, D, Nat]]("λs:B. λz:D. v(s, y, z)"),
+										x)))
+							b.Show(
+								"which therefore vanishes",
+								By(zeroOfRow, rowValue))
+						}))))
+		})
 	}),
 })}
 

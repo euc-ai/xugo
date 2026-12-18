@@ -10,11 +10,14 @@ package equivalence
 import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
+	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
 	"github.com/euc-ai/xugo/library/registry"
+	"github.com/euc-ai/xugo/prover/proof"
 )
 
 // ---------------------------------------------------------------------------
@@ -264,4 +267,286 @@ var QuotientOnDisjointOrEqual = quotientOnDisjointOrEqualThm{family.Add(registry
 				Simp(Fwd(ForallInQuotientOnPair)),
 				By(ClassOnDisjointOrEqual, equiv))
 		}),
+})}
+
+// QuotientCountTransfer — a map f from c into d that reads R on c as S on
+// d, and meets every class of S, carries the classes of R one to one onto
+// the classes of S, so a finite quotient of c by R counts the quotient of d
+// by S. R is an equivalence as S is; the class of x goes to the class of
+// f(x), well defined as f carries R into S, onto as every point of d is
+// related to an image, and one to one as f reflects S into R.
+var QuotientCountTransfer = quotientCountTransferThm{family.Add(registry.ProofEntry{
+	Name: "QuotientCountTransfer",
+	Key:  "prop_6d70db3ab2633c0b",
+	Build: family.Theorem(Statement{
+		Binders: "∀c:set(A). ∀R:(A → A → bool). ∀d:set(B). ∀S:(B → B → bool). ∀f:(A → B).",
+		Hypotheses: []string{
+			"equivalence_on(d, S)",
+			"∀x:A. x ∈ c ⇒ f(x) ∈ d",
+			"∀x y:A. x ∈ c ∧ y ∈ c ⇒ (R(x, y) ⇔ S(f(x), f(y)))",
+			"∀y:B. y ∈ d ⇒ ∃x:A. x ∈ c ∧ S(f(x), y)",
+			"finite(quotient_on(c, R))",
+		},
+		Conclusion: "finite(quotient_on(d, S)) ∧ card(quotient_on(d, S)) = card(quotient_on(c, R))",
+		Abbrev: Abbrev{
+			{Name: "g", Text: "induced_map(λx:A. equivalence_class(relation_on(d, S), f(x)))"},
+		},
+	}, func(
+		a *Argument,
+		c *Expr[Set[A]],
+		R *Arrow2[A, A, Bool],
+		d *Expr[Set[B]],
+		S *Arrow2[B, B, Bool],
+		f *Arrow[A, B],
+		equiv Fact,
+		into, reads, onto, finitely Fact,
+	) {
+		g := a.TermAs[Fun[Set[A], Set[B]]]("«g»")
+		classes := a.TermAs[Fun[A, Set[B]]]("λx:A. equivalence_class(relation_on(d, S), f(x))")
+		source := a.TermAs[Set[Set[A]]]("quotient_on(c, R)")
+		target := a.TermAs[Set[Set[B]]]("quotient_on(d, S)")
+
+		// R is an equivalence on c: each axiom read through f from S.
+		equivC := a.Have(
+			"R is an equivalence on c, read through f from S",
+			"equivalence_on(c, R)",
+			Simp(Fwd(EquivalenceOn)),
+			SplitConj(
+				Case(
+					"R is reflexive and symmetric on c",
+					SplitConj(
+						Case(
+							"R is reflexive on c",
+							Derive(func(b *Argument) {
+								x := b.FixAs[A]("x")
+								xIn := b.Assume()
+								fx := proof.MemberOf(b.TermAs[B]("f(x)"), b.Have(
+									"f(x) lies in d",
+									"f(x) ∈ d",
+									By(into.At(x), xIn)))
+								b.Show(
+									"S(f(x), f(x)) holds",
+									By(reads.At(x, x), xIn, ReflexiveOn.Read(equiv).At(fx)))
+							})),
+						Case(
+							"R is symmetric on c",
+							Derive(func(b *Argument) {
+								x := b.FixAs[A]("x")
+								y := b.FixAs[A]("y")
+								xyIn := b.Assume()
+								related := b.Assume()
+								in := b.Conjuncts(
+									xyIn,
+									"x lies in c",
+									"y lies in c")
+								fx := proof.MemberOf(b.TermAs[B]("f(x)"), b.Have(
+									"f(x) lies in d",
+									"f(x) ∈ d",
+									By(into.At(x), in[0])))
+								fy := proof.MemberOf(b.TermAs[B]("f(y)"), b.Have(
+									"f(y) lies in d",
+									"f(y) ∈ d",
+									By(into.At(y), in[1])))
+								b.Show(
+									"S is symmetric",
+									By(related, reads.At(x, y), reads.At(y, x), in[0], in[1], SymmetricOn.Read(equiv).At(fx, fy)))
+							})),
+					)),
+				Case(
+					"R is transitive on c",
+					Derive(func(b *Argument) {
+						x := b.FixAs[A]("x")
+						y := b.FixAs[A]("y")
+						z := b.FixAs[A]("z")
+						xyzIn := b.Assume()
+						related := b.Assume()
+						in := b.Conjuncts(
+							xyzIn,
+							"x lies in c",
+							"y lies in c",
+							"z lies in c")
+						steps := b.Conjuncts(
+							related,
+							"R(x, y)",
+							"R(y, z)")
+						fx := proof.MemberOf(b.TermAs[B]("f(x)"), b.Have(
+							"f(x) lies in d",
+							"f(x) ∈ d",
+							By(into.At(x), in[0])))
+						fy := proof.MemberOf(b.TermAs[B]("f(y)"), b.Have(
+							"f(y) lies in d",
+							"f(y) ∈ d",
+							By(into.At(y), in[1])))
+						fz := proof.MemberOf(b.TermAs[B]("f(z)"), b.Have(
+							"f(z) lies in d",
+							"f(z) ∈ d",
+							By(into.At(z), in[2])))
+						b.Show(
+							"S is transitive",
+							By(
+								steps[0],
+								steps[1],
+								reads.At(x, y),
+								reads.At(y, z),
+								reads.At(x, z),
+								in[0],
+								in[1],
+								in[2],
+								TransitiveOn.Read(equiv).At(fx, fy, fz)))
+					}))))
+
+		// The class of x goes to the class of f(x).
+		respects := a.Have(
+			"related points of c have images of one class",
+			"respects_on(c, R, λx:A. equivalence_class(relation_on(d, S), f(x)))",
+			Simp(Fwd(RespectsOnDef)),
+			Derive(func(b *Argument) {
+				x := b.FixAs[A]("x")
+				y := b.FixAs[A]("y")
+				given := b.Assume()
+				in := b.Conjuncts(
+					given,
+					"x lies in c",
+					"y lies in c",
+					"R(x, y)")
+				fx := proof.MemberOf(b.TermAs[B]("f(x)"), b.Have(
+					"f(x) lies in d",
+					"f(x) ∈ d",
+					By(into.At(x), in[0])))
+				fy := proof.MemberOf(b.TermAs[B]("f(y)"), b.Have(
+					"f(y) lies in d",
+					"f(y) ∈ d",
+					By(into.At(y), in[1])))
+				b.Show(
+					"S(f(x), f(y)), so their classes agree",
+					By(in[2], reads.At(x, y), in[0], in[1], ClassOnEqIff.Read(equiv).At(fx, fy)))
+			}))
+		onClasses := a.Have(
+			"g takes the class of x to the class of f(x)",
+			Statement{
+				Binders: "∀x:A.",
+				Hypotheses: []string{
+					"x ∈ c",
+				},
+				Conclusion: "«g»(equivalence_class(relation_on(c, R), x)) = " +
+					"equivalence_class(relation_on(d, S), f(x))",
+			},
+			Derive(func(b *Argument) {
+				x := b.FixAs[A]("x")
+				xIn := b.Assume()
+				b.Show(
+					"g reads the class at a member",
+					By(respects, InducedMapClass.Read(equivC).At(classes, proof.MemberOf(x, xIn))))
+			}))
+
+		// g carries the classes of R onto the classes of S.
+		into2 := a.Have(
+			"g takes classes of R to classes of S",
+			"image(«g», quotient_on(c, R)) ⊆ quotient_on(d, S)",
+			Simp(Fwd(set_image.ImageSubsetIff), Fwd(ForallInQuotientOn)),
+			Derive(func(b *Argument) {
+				x := b.FixAs[A]("x")
+				xIn := b.Assume()
+				b.Show(
+					"the class of f(x) is a class of S",
+					By(onClasses.At(x), into.At(x), xIn, ClassInQuotientOn.At(d, S, b.TermAs[B]("f(x)"))))
+			}))
+		onto2 := a.Have(
+			"every class of S is the image of a class of R",
+			"quotient_on(d, S) ⊆ image(«g», quotient_on(c, R))",
+			Simp(Fwd(set_basic.SubsetDef), Fwd(ForallInQuotientOn)),
+			Derive(func(b *Argument) {
+				y := b.FixAs[B]("y")
+				yIn := b.Assume()
+				x, preimage := b.ObtainAs[A](
+					"y is related to an image f(x)",
+					"∃x:A. x ∈ c ∧ S(f(x), y)",
+					By(onto.At(y), yIn))
+				parts := b.Conjuncts(
+					preimage,
+					"x lies in c",
+					"S(f(x), y)")
+				fx := proof.MemberOf(b.TermAs[B]("f(x)"), b.Have(
+					"f(x) lies in d",
+					"f(x) ∈ d",
+					By(into.At(x), parts[0])))
+				same := b.Have(
+					"so f(x) and y have one class",
+					"equivalence_class(relation_on(d, S), f(x)) = equivalence_class(relation_on(d, S), y)",
+					By(parts[1], ClassOnEqIff.Read(equiv).At(fx, proof.MemberOf(y, yIn))))
+				b.Show(
+					"which g takes the class of x to",
+					BySets(same, onClasses.At(x), parts[0], ClassInQuotientOn.At(c, R, x)))
+			}))
+		injective := a.Have(
+			"g is one to one on the classes of R, f reflecting S into R",
+			"injective_on(quotient_on(c, R), «g»)",
+			Simp(Fwd(functions.InjectiveOnDef)),
+			Derive(func(b *Argument) {
+				E := b.FixAs[Set[A]]("E")
+				F := b.FixAs[Set[A]]("F")
+				given := b.Assume()
+				parts := b.Conjuncts(
+					given,
+					"E is a class of R",
+					"F is a class of R",
+					"g(E) = g(F)")
+				u, uClass := b.ObtainAs[A](
+					"E is the class of some u in c",
+					"∃u:A. E = equivalence_class(relation_on(c, R), u) ∧ u ∈ c",
+					By(parts[0], InQuotientOn.At(c, R, E)))
+				v, vClass := b.ObtainAs[A](
+					"F is the class of some v in c",
+					"∃v:A. F = equivalence_class(relation_on(c, R), v) ∧ v ∈ c",
+					By(parts[1], InQuotientOn.At(c, R, F)))
+				uParts := b.Conjuncts(
+					uClass,
+					"E is the class of u",
+					"u lies in c")
+				vParts := b.Conjuncts(
+					vClass,
+					"F is the class of v",
+					"v lies in c")
+				fu := proof.MemberOf(b.TermAs[B]("f(u)"), b.Have(
+					"f(u) lies in d",
+					"f(u) ∈ d",
+					By(into.At(u), uParts[1])))
+				fv := proof.MemberOf(b.TermAs[B]("f(v)"), b.Have(
+					"f(v) lies in d",
+					"f(v) ∈ d",
+					By(into.At(v), vParts[1])))
+				images := b.Have(
+					"so f(u) and f(v) have one class",
+					"equivalence_class(relation_on(d, S), f(u)) = equivalence_class(relation_on(d, S), f(v))",
+					By(
+						Normalized,
+						parts[2],
+						uParts[0],
+						vParts[0],
+						onClasses.At(u),
+						onClasses.At(v),
+						uParts[1],
+						vParts[1]))
+				b.Show(
+					"S(f(u), f(v)), so R(u, v), and E = F",
+					By(
+						images,
+						uParts[0],
+						vParts[0],
+						reads.At(u, v),
+						ClassOnEqIff.Read(equiv).At(fu, fv),
+						ClassOnEqIff.Read(equivC).At(
+							proof.MemberOf(u, uParts[1]), proof.MemberOf(v, vParts[1]))))
+			}))
+		a.Show(
+			"so the classes of S are the one-to-one image of the finitely many classes of R",
+			By(
+				set_order.SubsetAntisym.At(a.TermAs[Set[Set[B]]]("image(«g», quotient_on(c, R))"), target),
+				into2,
+				onto2,
+				injective,
+				finitely,
+				cardinality.CardImageInj.At(g, source),
+				finite_set.FiniteImage))
+	}),
 })}

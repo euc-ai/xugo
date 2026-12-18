@@ -7,6 +7,7 @@
 package complex_polynomial
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
@@ -41,7 +42,7 @@ func (th deMoivreThm) DepName() string { return th.entry.Name }
 
 func (th deMoivreThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th deMoivreThm) At(n Typed[Nat], t Typed[Real]) Fact {
+func (th deMoivreThm) At(n ext.Typed[Nat], t ext.Typed[Real]) Fact {
 	return At(th.entry, n, t)
 }
 
@@ -53,7 +54,7 @@ func (th descendingDirectionThm) DepName() string { return th.entry.Name }
 
 func (th descendingDirectionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th descendingDirectionThm) At(k Typed[Nat], d Typed[Complex]) Fact {
+func (th descendingDirectionThm) At(k ext.Typed[Nat], d ext.Typed[Complex]) Fact {
 	return At(th.entry, k, d)
 }
 
@@ -65,7 +66,7 @@ func (th polynomialCoerciveThm) DepName() string { return th.entry.Name }
 
 func (th polynomialCoerciveThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th polynomialCoerciveThm) At(P Typed[Fun[Nat, Complex]], B Typed[Real]) Fact {
+func (th polynomialCoerciveThm) At(P ext.Typed[ext.Fun[Nat, Complex]], B ext.Typed[Real]) Fact {
 	return At(th.entry, P, B)
 }
 
@@ -77,7 +78,7 @@ func (th polynomialGlobalMinimumThm) DepName() string { return th.entry.Name }
 
 func (th polynomialGlobalMinimumThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th polynomialGlobalMinimumThm) At(P Typed[Fun[Nat, Complex]]) Fact {
+func (th polynomialGlobalMinimumThm) At(P ext.Typed[ext.Fun[Nat, Complex]]) Fact {
 	return At(th.entry, P)
 }
 
@@ -89,7 +90,7 @@ func (th polynomialHasRootThm) DepName() string { return th.entry.Name }
 
 func (th polynomialHasRootThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th polynomialHasRootThm) At(P Typed[Fun[Nat, Complex]]) Fact {
+func (th polynomialHasRootThm) At(P ext.Typed[ext.Fun[Nat, Complex]]) Fact {
 	return At(th.entry, P)
 }
 
@@ -101,7 +102,7 @@ func (th polynomialHigherTermsBoundThm) DepName() string { return th.entry.Name 
 
 func (th polynomialHigherTermsBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th polynomialHigherTermsBoundThm) At(p Typed[Fun[Nat, Complex]], k, n Typed[Nat], z Typed[Complex]) Fact {
+func (th polynomialHigherTermsBoundThm) At(p ext.Typed[ext.Fun[Nat, Complex]], k, n ext.Typed[Nat], z ext.Typed[Complex]) Fact {
 	return At(th.entry, p, k, n, z)
 }
 
@@ -113,7 +114,7 @@ func (th polynomialLowerTermsBoundThm) DepName() string { return th.entry.Name }
 
 func (th polynomialLowerTermsBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th polynomialLowerTermsBoundThm) At(d Typed[Nat], p Typed[Fun[Nat, Complex]], z Typed[Complex]) Fact {
+func (th polynomialLowerTermsBoundThm) At(d ext.Typed[Nat], p ext.Typed[ext.Fun[Nat, Complex]], z ext.Typed[Complex]) Fact {
 	return At(th.entry, d, p, z)
 }
 
@@ -125,7 +126,7 @@ func (th polynomialModulusSquareContinuousThm) DepName() string { return th.entr
 
 func (th polynomialModulusSquareContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th polynomialModulusSquareContinuousThm) At(P Typed[Fun[Nat, Complex]]) Fact {
+func (th polynomialModulusSquareContinuousThm) At(P ext.Typed[ext.Fun[Nat, Complex]]) Fact {
 	return At(th.entry, P)
 }
 
@@ -141,7 +142,7 @@ func (th polynomialPartsContinuousThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th polynomialPartsContinuousThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], f Typed[Fun[Type0, Complex]], P Typed[Fun[Nat, Complex]]) Fact {
+func (th polynomialPartsContinuousThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], f ext.Typed[ext.Fun[Type0, Complex]], P ext.Typed[ext.Fun[Nat, Complex]]) Fact {
 	return th.Inst[Type0]().At(T, f, P)
 }
 
@@ -156,7 +157,7 @@ func (th polynomialPartsContinuousThm) Read[S interface {
 	return polynomialPartsContinuousReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th polynomialPartsContinuousReading[Car0]) At[Type0 TypePhantom](f Typed[Fun[Type0, Complex]], P Typed[Fun[Nat, Complex]]) Fact {
+func (th polynomialPartsContinuousReading[Car0]) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0, Complex]], P ext.Typed[ext.Fun[Nat, Complex]]) Fact {
 	return th.fact.At(f, P)
 }
 
@@ -168,7 +169,7 @@ func (th polynomialStrictDecreaseThm) DepName() string { return th.entry.Name }
 
 func (th polynomialStrictDecreaseThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th polynomialStrictDecreaseThm) At(P Typed[Fun[Nat, Complex]]) Fact {
+func (th polynomialStrictDecreaseThm) At(P ext.Typed[ext.Fun[Nat, Complex]]) Fact {
 	return At(th.entry, P)
 }
 
@@ -180,7 +181,7 @@ func (th unitPolarThm) DepName() string { return th.entry.Name }
 
 func (th unitPolarThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th unitPolarThm) At(z Typed[Complex]) Fact {
+func (th unitPolarThm) At(z ext.Typed[Complex]) Fact {
 	return At(th.entry, z)
 }
 
@@ -192,6 +193,6 @@ func (th unitPowerRootThm) DepName() string { return th.entry.Name }
 
 func (th unitPowerRootThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th unitPowerRootThm) At(n Typed[Nat], z Typed[Complex]) Fact {
+func (th unitPowerRootThm) At(n ext.Typed[Nat], z ext.Typed[Complex]) Fact {
 	return At(th.entry, n, z)
 }

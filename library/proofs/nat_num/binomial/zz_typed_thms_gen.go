@@ -8,6 +8,7 @@ package binomial
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -33,7 +34,7 @@ func (th binomialNextRatioThm) DepName() string { return th.entry.Name }
 
 func (th binomialNextRatioThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th binomialNextRatioThm) At(n, k Typed[Nat]) Fact {
+func (th binomialNextRatioThm) At(n, k ext.Typed[Nat]) Fact {
 	return At(th.entry, n, k)
 }
 
@@ -45,7 +46,7 @@ func (th centralBinomialLowerBoundThm) DepName() string { return th.entry.Name }
 
 func (th centralBinomialLowerBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th centralBinomialLowerBoundThm) At(n Typed[Nat]) Fact {
+func (th centralBinomialLowerBoundThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -57,7 +58,7 @@ func (th centralBinomialRecurrenceThm) DepName() string { return th.entry.Name }
 
 func (th centralBinomialRecurrenceThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th centralBinomialRecurrenceThm) At(n Typed[Nat]) Fact {
+func (th centralBinomialRecurrenceThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -77,7 +78,7 @@ func (th columnOneThm) DepName() string { return th.entry.Name }
 
 func (th columnOneThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th columnOneThm) At(n Typed[Nat]) Fact {
+func (th columnOneThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -89,7 +90,7 @@ func (th columnTwoThm) DepName() string { return th.entry.Name }
 
 func (th columnTwoThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th columnTwoThm) At(n Typed[Nat]) Fact {
+func (th columnTwoThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -101,7 +102,7 @@ func (th diagonalThm) DepName() string { return th.entry.Name }
 
 func (th diagonalThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th diagonalThm) At(n Typed[Nat]) Fact {
+func (th diagonalThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -113,7 +114,7 @@ func (th eqZeroThm) DepName() string { return th.entry.Name }
 
 func (th eqZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th eqZeroThm) At(n, k Typed[Nat]) Fact {
+func (th eqZeroThm) At(n, k ext.Typed[Nat]) Fact {
 	return At(th.entry, n, k)
 }
 
@@ -125,7 +126,7 @@ func (th expansionThm) DepName() string { return th.entry.Name }
 
 func (th expansionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th expansionThm) At(n, x, y Typed[Nat]) Fact {
+func (th expansionThm) At(n, x, y ext.Typed[Nat]) Fact {
 	return At(th.entry, n, x, y)
 }
 
@@ -137,7 +138,7 @@ func (th factorialFormulaThm) DepName() string { return th.entry.Name }
 
 func (th factorialFormulaThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th factorialFormulaThm) At(n, k Typed[Nat]) Fact {
+func (th factorialFormulaThm) At(n, k ext.Typed[Nat]) Fact {
 	return At(th.entry, n, k)
 }
 
@@ -157,7 +158,7 @@ func (th middleBinomialOddBoundThm) DepName() string { return th.entry.Name }
 
 func (th middleBinomialOddBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th middleBinomialOddBoundThm) At(m Typed[Nat]) Fact {
+func (th middleBinomialOddBoundThm) At(m ext.Typed[Nat]) Fact {
 	return At(th.entry, m)
 }
 
@@ -169,7 +170,7 @@ func (th powSecondOrderThm) DepName() string { return th.entry.Name }
 
 func (th powSecondOrderThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th powSecondOrderThm) At(a, n Typed[Nat]) Fact {
+func (th powSecondOrderThm) At(a, n ext.Typed[Nat]) Fact {
 	return At(th.entry, a, n)
 }
 
@@ -185,7 +186,7 @@ func (th subsetCountThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th subsetCountThm) At[Type0 TypePhantom](n, k Typed[Nat], s Typed[Set[Type0]]) Fact {
+func (th subsetCountThm) At[Type0 TypePhantom](n, k ext.Typed[Nat], s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(n, k, s)
 }
 
@@ -197,7 +198,7 @@ func (th subsetCountThm) Read(instance any) subsetCountReading {
 	return subsetCountReading{fact: Read(th.entry, instance)}
 }
 
-func (th subsetCountReading) At(k Typed[Nat]) Fact {
+func (th subsetCountReading) At(k ext.Typed[Nat]) Fact {
 	return th.fact.At(k)
 }
 
@@ -209,7 +210,7 @@ func (th symmetryThm) DepName() string { return th.entry.Name }
 
 func (th symmetryThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th symmetryThm) At(n, k Typed[Nat]) Fact {
+func (th symmetryThm) At(n, k ext.Typed[Nat]) Fact {
 	return At(th.entry, n, k)
 }
 
@@ -219,4 +220,40 @@ func (th symmetryReading) AsFact() Fact { return th.fact }
 
 func (th symmetryThm) Read(instance any) symmetryReading {
 	return symmetryReading{fact: Read(th.entry, instance)}
+}
+
+type trinomialRevisionThm struct{ entry *registry.ProofEntry }
+
+func (th trinomialRevisionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th trinomialRevisionThm) DepName() string { return th.entry.Name }
+
+func (th trinomialRevisionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th trinomialRevisionThm) At(r, j, k ext.Typed[Nat]) Fact {
+	return At(th.entry, r, j, k)
+}
+
+type vandermondeThm struct{ entry *registry.ProofEntry }
+
+func (th vandermondeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th vandermondeThm) DepName() string { return th.entry.Name }
+
+func (th vandermondeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th vandermondeThm) At(n, i, k ext.Typed[Nat]) Fact {
+	return At(th.entry, n, i, k)
+}
+
+type vandermondeReading struct{ fact Fact }
+
+func (th vandermondeReading) AsFact() Fact { return th.fact }
+
+func (th vandermondeThm) Read(instance any) vandermondeReading {
+	return vandermondeReading{fact: Read(th.entry, instance)}
+}
+
+func (th vandermondeReading) At(k ext.Typed[Nat]) Fact {
+	return th.fact.At(k)
 }

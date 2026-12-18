@@ -7,6 +7,7 @@
 package nat_div_mod
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -20,7 +21,7 @@ func (th divDivThm) DepName() string { return th.entry.Name }
 
 func (th divDivThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th divDivThm) At(m, n, p Typed[Nat]) Fact {
+func (th divDivThm) At(m, n, p ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n, p)
 }
 
@@ -32,7 +33,7 @@ func (th divEqZeroThm) DepName() string { return th.entry.Name }
 
 func (th divEqZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th divEqZeroThm) At(m, n Typed[Nat]) Fact {
+func (th divEqZeroThm) At(m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -44,7 +45,7 @@ func (th divLessEqThm) DepName() string { return th.entry.Name }
 
 func (th divLessEqThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th divLessEqThm) At(m, n Typed[Nat]) Fact {
+func (th divLessEqThm) At(m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -56,7 +57,7 @@ func (th divModThm) DepName() string { return th.entry.Name }
 
 func (th divModThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th divModThm) At(m, n, p Typed[Nat]) Fact {
+func (th divModThm) At(m, n, p ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n, p)
 }
 
@@ -68,7 +69,7 @@ func (th divModExistThm) DepName() string { return th.entry.Name }
 
 func (th divModExistThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th divModExistThm) At(m, n Typed[Nat]) Fact {
+func (th divModExistThm) At(m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -80,7 +81,7 @@ func (th divModUniqThm) DepName() string { return th.entry.Name }
 
 func (th divModUniqThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th divModUniqThm) At(m, n, q, r Typed[Nat]) Fact {
+func (th divModUniqThm) At(m, n, q, r ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n, q, r)
 }
 
@@ -92,7 +93,7 @@ func (th divModUniqThm) Read(instance any) divModUniqReading {
 	return divModUniqReading{fact: Read(th.entry, instance)}
 }
 
-func (th divModUniqReading) At(m, q Typed[Nat]) Fact {
+func (th divModUniqReading) At(m, q ext.Typed[Nat]) Fact {
 	return th.fact.At(m, q)
 }
 
@@ -104,7 +105,7 @@ func (th divMulLessEqThm) DepName() string { return th.entry.Name }
 
 func (th divMulLessEqThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th divMulLessEqThm) At(m, n Typed[Nat]) Fact {
+func (th divMulLessEqThm) At(m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -116,7 +117,7 @@ func (th divMultThm) DepName() string { return th.entry.Name }
 
 func (th divMultThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th divMultThm) At(m, n Typed[Nat]) Fact {
+func (th divMultThm) At(m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -128,7 +129,7 @@ func (th divMult2Thm) DepName() string { return th.entry.Name }
 
 func (th divMult2Thm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th divMult2Thm) At(m, n, p Typed[Nat]) Fact {
+func (th divMult2Thm) At(m, n, p ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n, p)
 }
 
@@ -148,7 +149,7 @@ func (th divOneThm) DepName() string { return th.entry.Name }
 
 func (th divOneThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th divOneThm) At(n Typed[Nat]) Fact {
+func (th divOneThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -160,7 +161,7 @@ func (th divReflThm) DepName() string { return th.entry.Name }
 
 func (th divReflThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th divReflThm) At(n Typed[Nat]) Fact {
+func (th divReflThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -172,7 +173,7 @@ func (th divUniqThm) DepName() string { return th.entry.Name }
 
 func (th divUniqThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th divUniqThm) At(m, n, q, r Typed[Nat]) Fact {
+func (th divUniqThm) At(m, n, q, r ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n, q, r)
 }
 
@@ -184,7 +185,7 @@ func (th divUniqThm) Read(instance any) divUniqReading {
 	return divUniqReading{fact: Read(th.entry, instance)}
 }
 
-func (th divUniqReading) At(m, q Typed[Nat]) Fact {
+func (th divUniqReading) At(m, q ext.Typed[Nat]) Fact {
 	return th.fact.At(m, q)
 }
 
@@ -196,7 +197,7 @@ func (th divZeroThm) DepName() string { return th.entry.Name }
 
 func (th divZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th divZeroThm) At(n Typed[Nat]) Fact {
+func (th divZeroThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -208,7 +209,7 @@ func (th divisionThm) DepName() string { return th.entry.Name }
 
 func (th divisionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th divisionThm) At(m, n Typed[Nat]) Fact {
+func (th divisionThm) At(m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -220,7 +221,7 @@ func (th floorDoubleBoundThm) DepName() string { return th.entry.Name }
 
 func (th floorDoubleBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th floorDoubleBoundThm) At(n, d Typed[Nat]) Fact {
+func (th floorDoubleBoundThm) At(n, d ext.Typed[Nat]) Fact {
 	return At(th.entry, n, d)
 }
 
@@ -232,7 +233,7 @@ func (th lessEqRightDivEqThm) DepName() string { return th.entry.Name }
 
 func (th lessEqRightDivEqThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessEqRightDivEqThm) At(a, b, n Typed[Nat]) Fact {
+func (th lessEqRightDivEqThm) At(a, b, n ext.Typed[Nat]) Fact {
 	return At(th.entry, a, b, n)
 }
 
@@ -244,7 +245,7 @@ func (th modAddAssocThm) DepName() string { return th.entry.Name }
 
 func (th modAddAssocThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th modAddAssocThm) At(x, y, z, n Typed[Nat]) Fact {
+func (th modAddAssocThm) At(x, y, z, n ext.Typed[Nat]) Fact {
 	return At(th.entry, x, y, z, n)
 }
 
@@ -256,7 +257,7 @@ func (th modAddComplementThm) DepName() string { return th.entry.Name }
 
 func (th modAddComplementThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th modAddComplementThm) At(a, n Typed[Nat]) Fact {
+func (th modAddComplementThm) At(a, n ext.Typed[Nat]) Fact {
 	return At(th.entry, a, n)
 }
 
@@ -268,7 +269,7 @@ func (th modAddModThm) DepName() string { return th.entry.Name }
 
 func (th modAddModThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th modAddModThm) At(a, b, n Typed[Nat]) Fact {
+func (th modAddModThm) At(a, b, n ext.Typed[Nat]) Fact {
 	return At(th.entry, a, b, n)
 }
 
@@ -280,7 +281,7 @@ func (th modAddModLeftThm) DepName() string { return th.entry.Name }
 
 func (th modAddModLeftThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th modAddModLeftThm) At(a, b, n Typed[Nat]) Fact {
+func (th modAddModLeftThm) At(a, b, n ext.Typed[Nat]) Fact {
 	return At(th.entry, a, b, n)
 }
 
@@ -292,7 +293,7 @@ func (th modAddModRightThm) DepName() string { return th.entry.Name }
 
 func (th modAddModRightThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th modAddModRightThm) At(a, b, n Typed[Nat]) Fact {
+func (th modAddModRightThm) At(a, b, n ext.Typed[Nat]) Fact {
 	return At(th.entry, a, b, n)
 }
 
@@ -304,7 +305,7 @@ func (th modDoubleSplitThm) DepName() string { return th.entry.Name }
 
 func (th modDoubleSplitThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th modDoubleSplitThm) At(m, x Typed[Nat]) Fact {
+func (th modDoubleSplitThm) At(m, x ext.Typed[Nat]) Fact {
 	return At(th.entry, m, x)
 }
 
@@ -316,7 +317,7 @@ func (th modEqThm) DepName() string { return th.entry.Name }
 
 func (th modEqThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th modEqThm) At(m, n, p, q Typed[Nat]) Fact {
+func (th modEqThm) At(m, n, p, q ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n, p, q)
 }
 
@@ -328,7 +329,7 @@ func (th modEqZeroThm) DepName() string { return th.entry.Name }
 
 func (th modEqZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th modEqZeroThm) At(m, n Typed[Nat]) Fact {
+func (th modEqZeroThm) At(m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -340,7 +341,7 @@ func (th modInjectiveBelowThm) DepName() string { return th.entry.Name }
 
 func (th modInjectiveBelowThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th modInjectiveBelowThm) At(a, b, n Typed[Nat]) Fact {
+func (th modInjectiveBelowThm) At(a, b, n ext.Typed[Nat]) Fact {
 	return At(th.entry, a, b, n)
 }
 
@@ -352,7 +353,7 @@ func (th modInjectiveBelowThm) Read(instance any) modInjectiveBelowReading {
 	return modInjectiveBelowReading{fact: Read(th.entry, instance)}
 }
 
-func (th modInjectiveBelowReading) At(b Typed[Nat]) Fact {
+func (th modInjectiveBelowReading) At(b ext.Typed[Nat]) Fact {
 	return th.fact.At(b)
 }
 
@@ -364,7 +365,7 @@ func (th modLessEqThm) DepName() string { return th.entry.Name }
 
 func (th modLessEqThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th modLessEqThm) At(m, n Typed[Nat]) Fact {
+func (th modLessEqThm) At(m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -376,7 +377,7 @@ func (th modLessThanThm) DepName() string { return th.entry.Name }
 
 func (th modLessThanThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th modLessThanThm) At(m, n Typed[Nat]) Fact {
+func (th modLessThanThm) At(m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -396,7 +397,7 @@ func (th modModThm) DepName() string { return th.entry.Name }
 
 func (th modModThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th modModThm) At(m, n, p Typed[Nat]) Fact {
+func (th modModThm) At(m, n, p ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n, p)
 }
 
@@ -408,7 +409,7 @@ func (th modModReflThm) DepName() string { return th.entry.Name }
 
 func (th modModReflThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th modModReflThm) At(m, n Typed[Nat]) Fact {
+func (th modModReflThm) At(m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -420,7 +421,7 @@ func (th modMulAssocThm) DepName() string { return th.entry.Name }
 
 func (th modMulAssocThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th modMulAssocThm) At(x, y, z, n Typed[Nat]) Fact {
+func (th modMulAssocThm) At(x, y, z, n ext.Typed[Nat]) Fact {
 	return At(th.entry, x, y, z, n)
 }
 
@@ -432,7 +433,7 @@ func (th modMulModThm) DepName() string { return th.entry.Name }
 
 func (th modMulModThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th modMulModThm) At(m, p, n Typed[Nat]) Fact {
+func (th modMulModThm) At(m, p, n ext.Typed[Nat]) Fact {
 	return At(th.entry, m, p, n)
 }
 
@@ -444,7 +445,7 @@ func (th modMulModLeftThm) DepName() string { return th.entry.Name }
 
 func (th modMulModLeftThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th modMulModLeftThm) At(a, b, n Typed[Nat]) Fact {
+func (th modMulModLeftThm) At(a, b, n ext.Typed[Nat]) Fact {
 	return At(th.entry, a, b, n)
 }
 
@@ -456,7 +457,7 @@ func (th modMulModRightThm) DepName() string { return th.entry.Name }
 
 func (th modMulModRightThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th modMulModRightThm) At(a, b, n Typed[Nat]) Fact {
+func (th modMulModRightThm) At(a, b, n ext.Typed[Nat]) Fact {
 	return At(th.entry, a, b, n)
 }
 
@@ -476,7 +477,7 @@ func (th modOneThm) DepName() string { return th.entry.Name }
 
 func (th modOneThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th modOneThm) At(n Typed[Nat]) Fact {
+func (th modOneThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -488,7 +489,7 @@ func (th modReflThm) DepName() string { return th.entry.Name }
 
 func (th modReflThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th modReflThm) At(n Typed[Nat]) Fact {
+func (th modReflThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -500,7 +501,7 @@ func (th modSmallCasesThm) DepName() string { return th.entry.Name }
 
 func (th modSmallCasesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th modSmallCasesThm) At(a, n Typed[Nat]) Fact {
+func (th modSmallCasesThm) At(a, n ext.Typed[Nat]) Fact {
 	return At(th.entry, a, n)
 }
 
@@ -512,7 +513,7 @@ func (th modUniqThm) DepName() string { return th.entry.Name }
 
 func (th modUniqThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th modUniqThm) At(m, n, q, r Typed[Nat]) Fact {
+func (th modUniqThm) At(m, n, q, r ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n, q, r)
 }
 
@@ -524,7 +525,7 @@ func (th modUniqThm) Read(instance any) modUniqReading {
 	return modUniqReading{fact: Read(th.entry, instance)}
 }
 
-func (th modUniqReading) At(m, q Typed[Nat]) Fact {
+func (th modUniqReading) At(m, q ext.Typed[Nat]) Fact {
 	return th.fact.At(m, q)
 }
 
@@ -536,7 +537,7 @@ func (th modZeroThm) DepName() string { return th.entry.Name }
 
 func (th modZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th modZeroThm) At(n Typed[Nat]) Fact {
+func (th modZeroThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -548,7 +549,7 @@ func (th zeroDivThm) DepName() string { return th.entry.Name }
 
 func (th zeroDivThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th zeroDivThm) At(n Typed[Nat]) Fact {
+func (th zeroDivThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -560,7 +561,7 @@ func (th zeroModThm) DepName() string { return th.entry.Name }
 
 func (th zeroModThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th zeroModThm) At(n Typed[Nat]) Fact {
+func (th zeroModThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -572,7 +573,7 @@ func (th divModExistZeroThm) DepName() string { return th.entry.Name }
 
 func (th divModExistZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th divModExistZeroThm) At(m, n Typed[Nat]) Fact {
+func (th divModExistZeroThm) At(m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -584,7 +585,7 @@ func (th divModSpecThm) DepName() string { return th.entry.Name }
 
 func (th divModSpecThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th divModSpecThm) At(m, n Typed[Nat]) Fact {
+func (th divModSpecThm) At(m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -596,7 +597,7 @@ func (th divModUniqLemmaThm) DepName() string { return th.entry.Name }
 
 func (th divModUniqLemmaThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th divModUniqLemmaThm) At(m, n, q_1, r_1, q_2, r_2 Typed[Nat]) Fact {
+func (th divModUniqLemmaThm) At(m, n, q_1, r_1, q_2, r_2 ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n, q_1, r_1, q_2, r_2)
 }
 
@@ -608,6 +609,6 @@ func (th divModUniqLemmaThm) Read(instance any) divModUniqLemmaReading {
 	return divModUniqLemmaReading{fact: Read(th.entry, instance)}
 }
 
-func (th divModUniqLemmaReading) At(m, q_1, q_2, r_2 Typed[Nat]) Fact {
+func (th divModUniqLemmaReading) At(m, q_1, q_2, r_2 ext.Typed[Nat]) Fact {
 	return th.fact.At(m, q_1, q_2, r_2)
 }

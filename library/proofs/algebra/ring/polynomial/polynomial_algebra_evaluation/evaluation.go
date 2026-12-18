@@ -2,8 +2,10 @@
 // the coefficients and a value for each variable: a monomial's value is
 // the product of the powers of the values, a polynomial's the sum over
 // its support of the mapped coefficients times the values of their
-// monomials. A ring homomorphism carries a monomial's value to its value
-// at the images; evaluation keeps sums and products, so along a ring
+// monomials, and a coefficient table of the free module R^L on a finite
+// set L of monomials is a polynomial whose value is its sum over L. A
+// ring homomorphism carries a monomial's value to its value at the
+// images; evaluation keeps sums and products, so along a ring
 // homomorphism it is a ring homomorphism out of the polynomials of S. It
 // reads only the operations of its two rings, so restricting either ring
 // to a subset of its carrier leaves the value as it is.
@@ -821,6 +823,89 @@ var PolynomialAlgebraEvalOver = polynomialAlgebraEvalOverThm{family.Add(registry
 						a.TermAs[Set[Fun[D, Nat]]]("fun_support(R.zero, f)"),
 						a.TermAs[Fun[Fun[D, Nat], B]]("λm:(D → num). φ(f(m)) * monomial_eval(R', θ, m)"))))
 		}),
+})}
+
+// FiniteTableEvaluation — a coefficient table p of the free module R^L, for a finite set L of monomials
+// over S, is a polynomial, and at values θ of the variables in R it evaluates to the sum over L of
+// each monomial's value times its coefficient: p vanishes off L, so the evaluation reads L alone.
+var FiniteTableEvaluation = finiteTableEvaluationThm{family.Add(registry.ProofEntry{
+	Name: "FiniteTableEvaluation",
+	Key:  "prop_815b5ade898a175e",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:comm_ring_on(A). ∀S:set(D). ∀L:set(D → num). ∀p:((D → num) → A). ∀θ:(D → A).",
+		Hypotheses: []string{
+			"finite(L)",
+			"L ⊆ monomials(S)",
+			"p ∈ free_module_record(R, L).carrier",
+			"∀x:D. x ∈ S ⇒ θ(x) ∈ R.carrier",
+		},
+		Conclusion: "finite(fun_support(R.zero, p)) ∧ " +
+			"(∀m:(D → num). p(m) ∈ R.carrier ∧ (p(m) ≠ R.zero ⇒ finite(fun_support(0, m)))) ∧ " +
+			"polynomial_algebra_eval(R, R, λa:A. a, θ, p) = " +
+			"module_sum(R.add, R.zero, L, λm:(D → num). monomial_eval(R, θ, m) * p(m))",
+	}, func(
+		a *Argument,
+		R comm_ring.CommRingFact[on.R],
+		S *Expr[Set[D]],
+		L *Expr[Set[Fun[D, Nat]]],
+		p *Arrow[Fun[D, Nat], A],
+		θ *Arrow[D, A],
+		finiteL, monomialsL, pIn, values Fact,
+	) {
+		table := a.Have(
+			"p is valued in R and vanishes off L",
+			"(∀m:(D → num). p(m) ∈ R.carrier) ∧ (∀m:(D → num). m ∉ L ⇒ p(m) = R.zero)",
+			By(finiteL, pIn, free_module.FiniteFreeModuleMember))
+		coefficients := a.Conjuncts(
+			table,
+			"p is valued in R",
+			"p vanishes off L")
+		support := a.Have(
+			"so the support of p lies in L",
+			"fun_support(R.zero, p) ⊆ L",
+			BySets(coefficients[1]))
+		finiteSupport := a.Have(
+			"and is finite",
+			"finite(fun_support(R.zero, p))",
+			By(finiteL, support, finite_set.FiniteSubset))
+		polynomial := a.Have(
+			"every monomial p does not kill is a monomial of L, so has finite support",
+			"∀m:(D → num). p(m) ∈ R.carrier ∧ (p(m) ≠ R.zero ⇒ finite(fun_support(0, m)))",
+			By(
+				coefficients[0],
+				support,
+				monomialsL,
+				polynomial_algebra.MonomialsMember,
+				functions.InFunSupport,
+				set_basic.SubsetDef))
+		identity := a.Have(
+			"the coefficients are read in R itself",
+			"ring_homomorphism(R, R, λa:A. a)",
+			By(R, ring_homomorphism.RingHomIdentity))
+		evaluation := a.Have(
+			"the evaluation is the sum over L of the coefficients times the monomial values",
+			"polynomial_algebra_eval(R, R, λa:A. a, θ, p) = "+
+				"module_sum(R.add, R.zero, L, λm:(D → num). p(m) * monomial_eval(R, θ, m))",
+			By(
+				identity,
+				values,
+				coefficients[0],
+				finiteL,
+				monomialsL,
+				support,
+				Where(PolynomialAlgebraEvalOver, "S", S)))
+		monomialValues := a.Have(
+			"each monomial of L takes a value in R",
+			"∀m:(D → num). m ∈ L ⇒ monomial_eval(R, θ, m) ∈ R.carrier",
+			By(R, values, monomialsL, Where(MonomialEvalIn, "S", S), set_basic.SubsetDef))
+		commuted := a.Have(
+			"R is commutative, so each term may be written value first",
+			"∀m:(D → num). m ∈ L ⇒ p(m) * monomial_eval(R, θ, m) = monomial_eval(R, θ, m) * p(m)",
+			By(R, coefficients[0], monomialValues, comm_ring.MulCommOn))
+		a.Show(
+			"the two sums agree term by term",
+			By(finiteSupport, polynomial, evaluation, commuted, finite_sum.ModuleSumCongruence))
+	}),
 })}
 
 // PolynomialAlgebraEvalIn — a polynomial of S takes its value in R': the

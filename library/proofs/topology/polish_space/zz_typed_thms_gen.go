@@ -8,6 +8,7 @@ package polish_space
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -32,7 +33,7 @@ func (th closedSubspacePolishThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th closedSubspacePolishThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], X Typed[Set[Type0]]) Fact {
+func (th closedSubspacePolishThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], X ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, X)
 }
 
@@ -44,7 +45,7 @@ func (th closedSubspacePolishThm) Read(instance any) closedSubspacePolishReading
 	return closedSubspacePolishReading{fact: Read(th.entry, instance)}
 }
 
-func (th closedSubspacePolishReading) At[Type0 TypePhantom](X Typed[Set[Type0]]) Fact {
+func (th closedSubspacePolishReading) At[Type0 TypePhantom](X ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(X)
 }
 
@@ -60,7 +61,7 @@ func (th countableDiscretePolishThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th countableDiscretePolishThm) At[Type0 TypePhantom](X Typed[Set[Type0]]) Fact {
+func (th countableDiscretePolishThm) At[Type0 TypePhantom](X ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(X)
 }
 
@@ -84,7 +85,7 @@ func (th countableDiscreteStandardBorelThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th countableDiscreteStandardBorelThm) At[Type0 TypePhantom](V Typed[Set[Type0]]) Fact {
+func (th countableDiscreteStandardBorelThm) At[Type0 TypePhantom](V ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(V)
 }
 
@@ -108,7 +109,7 @@ func (th countableProductPolishThm) Inst(bindI, bindA TypeBinding) Fact {
 	return Inst(th.entry, bindI, bindA)
 }
 
-func (th countableProductPolishThm) At[Type0, Type1 TypePhantom](J Typed[Set[Type0]], z Typed[Fun[Type0, Type1]], T Typed[Fun2[Type0, Set[Type1], Bool]]) Fact {
+func (th countableProductPolishThm) At[Type0, Type1 TypePhantom](J ext.Typed[ext.Set[Type0]], z ext.Typed[ext.Fun[Type0, Type1]], T ext.Typed[ext.Fun2[Type0, ext.Set[Type1], Bool]]) Fact {
 	return th.Inst(TypeBinder.BindI[Type0](), TypeBinder.BindA[Type1]()).At(J, z, T)
 }
 
@@ -120,7 +121,7 @@ func (th countableProductPolishThm) Read(instance any) countableProductPolishRea
 	return countableProductPolishReading{fact: Read(th.entry, instance)}
 }
 
-func (th countableProductPolishReading) At[Type0, Type1 TypePhantom](z Typed[Fun[Type0, Type1]], T Typed[Fun2[Type0, Set[Type1], Bool]]) Fact {
+func (th countableProductPolishReading) At[Type0, Type1 TypePhantom](z ext.Typed[ext.Fun[Type0, Type1]], T ext.Typed[ext.Fun2[Type0, ext.Set[Type1], Bool]]) Fact {
 	return th.fact.At(z, T)
 }
 
@@ -136,7 +137,7 @@ func (th finiteCoordinateContinuousThm) Inst(bindI, bindD, bindA, bindB TypeBind
 	return Inst(th.entry, bindI, bindD, bindA, bindB)
 }
 
-func (th finiteCoordinateContinuousThm) At[Type0, Type1, Type2, Type3 TypePhantom](J Typed[Set[Type0]], K Typed[Set[Type1]], z Typed[Fun[Type0, Type2]], w Typed[Fun[Type1, Type3]], X Typed[Fun2[Type0, Type2, Bool]], Y Typed[Fun2[Type1, Type3, Bool]], C Typed[Set[Fun[Type0, Type2]]], E Typed[Set[Fun[Type1, Type3]]], f Typed[Fun2[Fun[Type0, Type2], Type1, Type3]]) Fact {
+func (th finiteCoordinateContinuousThm) At[Type0, Type1, Type2, Type3 TypePhantom](J ext.Typed[ext.Set[Type0]], K ext.Typed[ext.Set[Type1]], z ext.Typed[ext.Fun[Type0, Type2]], w ext.Typed[ext.Fun[Type1, Type3]], X ext.Typed[ext.Fun2[Type0, Type2, Bool]], Y ext.Typed[ext.Fun2[Type1, Type3, Bool]], C ext.Typed[ext.Set[ext.Fun[Type0, Type2]]], E ext.Typed[ext.Set[ext.Fun[Type1, Type3]]], f ext.Typed[ext.Fun2[ext.Fun[Type0, Type2], Type1, Type3]]) Fact {
 	return th.Inst(TypeBinder.BindI[Type0](), TypeBinder.BindD[Type1](), TypeBinder.BindA[Type2](), TypeBinder.BindB[Type3]()).At(J, K, z, w, X, Y, C, E, f)
 }
 
@@ -152,7 +153,7 @@ func (th finiteCoordinateProductContinuousThm) Inst(bindI, bindA, bindD, bindB T
 	return Inst(th.entry, bindI, bindA, bindD, bindB)
 }
 
-func (th finiteCoordinateProductContinuousThm) At[Type0, Type1, Type2, Type3 TypePhantom](J Typed[Set[Type0]], z Typed[Fun[Type0, Type1]], T Typed[Fun2[Type0, Set[Type1], Bool]], K Typed[Set[Type2]], w Typed[Fun[Type2, Type3]], U Typed[Fun2[Type2, Set[Type3], Bool]], C Typed[Set[Fun[Type0, Type1]]], E Typed[Set[Fun[Type2, Type3]]], f Typed[Fun2[Fun[Type0, Type1], Type2, Type3]], F Typed[Fun2[Type2, Type0, Bool]], h Typed[Fun2[Type2, Fun[Type0, Type1], Type3]]) Fact {
+func (th finiteCoordinateProductContinuousThm) At[Type0, Type1, Type2, Type3 TypePhantom](J ext.Typed[ext.Set[Type0]], z ext.Typed[ext.Fun[Type0, Type1]], T ext.Typed[ext.Fun2[Type0, ext.Set[Type1], Bool]], K ext.Typed[ext.Set[Type2]], w ext.Typed[ext.Fun[Type2, Type3]], U ext.Typed[ext.Fun2[Type2, ext.Set[Type3], Bool]], C ext.Typed[ext.Set[ext.Fun[Type0, Type1]]], E ext.Typed[ext.Set[ext.Fun[Type2, Type3]]], f ext.Typed[ext.Fun2[ext.Fun[Type0, Type1], Type2, Type3]], F ext.Typed[ext.Fun2[Type2, Type0, Bool]], h ext.Typed[ext.Fun2[Type2, ext.Fun[Type0, Type1], Type3]]) Fact {
 	return th.Inst(TypeBinder.BindI[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindB[Type3]()).At(J, z, T, K, w, U, C, E, f, F, h)
 }
 
@@ -168,7 +169,7 @@ func (th finiteSupportDenseThm) Inst(bindI, bindA TypeBinding) Fact {
 	return Inst(th.entry, bindI, bindA)
 }
 
-func (th finiteSupportDenseThm) At[Type0, Type1 TypePhantom](J Typed[Set[Type0]], z Typed[Fun[Type0, Type1]], X Typed[Fun2[Type0, Type1, Bool]]) Fact {
+func (th finiteSupportDenseThm) At[Type0, Type1 TypePhantom](J ext.Typed[ext.Set[Type0]], z ext.Typed[ext.Fun[Type0, Type1]], X ext.Typed[ext.Fun2[Type0, Type1, Bool]]) Fact {
 	return th.Inst(TypeBinder.BindI[Type0](), TypeBinder.BindA[Type1]()).At(J, z, X)
 }
 
@@ -188,7 +189,7 @@ func (th indexedDiscreteTopologyDefThm) Inst(bindI, bindA TypeBinding) Fact {
 	return Inst(th.entry, bindI, bindA)
 }
 
-func (th indexedDiscreteTopologyDefThm) At[Type0, Type1 TypePhantom](J Typed[Set[Type0]], z Typed[Fun[Type0, Type1]], X Typed[Fun2[Type0, Type1, Bool]]) Fact {
+func (th indexedDiscreteTopologyDefThm) At[Type0, Type1 TypePhantom](J ext.Typed[ext.Set[Type0]], z ext.Typed[ext.Fun[Type0, Type1]], X ext.Typed[ext.Fun2[Type0, Type1, Bool]]) Fact {
 	return th.Inst(TypeBinder.BindI[Type0](), TypeBinder.BindA[Type1]()).At(J, z, X)
 }
 
@@ -204,7 +205,7 @@ func (th indexedProductStandardBorelThm) Inst(bindI, bindA TypeBinding) Fact {
 	return Inst(th.entry, bindI, bindA)
 }
 
-func (th indexedProductStandardBorelThm) At[Type0, Type1 TypePhantom](J Typed[Set[Type0]], z Typed[Fun[Type0, Type1]], D Typed[Fun2[Type0, Type1, Bool]], T Typed[Fun2[Type0, Set[Type1], Bool]]) Fact {
+func (th indexedProductStandardBorelThm) At[Type0, Type1 TypePhantom](J ext.Typed[ext.Set[Type0]], z ext.Typed[ext.Fun[Type0, Type1]], D ext.Typed[ext.Fun2[Type0, Type1, Bool]], T ext.Typed[ext.Fun2[Type0, ext.Set[Type1], Bool]]) Fact {
 	return th.Inst(TypeBinder.BindI[Type0](), TypeBinder.BindA[Type1]()).At(J, z, D, T)
 }
 
@@ -216,7 +217,7 @@ func (th indexedProductStandardBorelThm) Read(instance any) indexedProductStanda
 	return indexedProductStandardBorelReading{fact: Read(th.entry, instance)}
 }
 
-func (th indexedProductStandardBorelReading) At[Type0, Type1 TypePhantom](z Typed[Fun[Type0, Type1]], D Typed[Fun2[Type0, Type1, Bool]], T Typed[Fun2[Type0, Set[Type1], Bool]]) Fact {
+func (th indexedProductStandardBorelReading) At[Type0, Type1 TypePhantom](z ext.Typed[ext.Fun[Type0, Type1]], D ext.Typed[ext.Fun2[Type0, Type1, Bool]], T ext.Typed[ext.Fun2[Type0, ext.Set[Type1], Bool]]) Fact {
 	return th.fact.At(z, D, T)
 }
 
@@ -232,7 +233,7 @@ func (th lusinSouslinThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th lusinSouslinThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], U Typed[Set[Set[Type1]]], f Typed[Fun[Type0, Type1]], s Typed[Set[Type0]]) Fact {
+func (th lusinSouslinThm) At[Type0, Type1 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], U ext.Typed[ext.Set[ext.Set[Type1]]], f ext.Typed[ext.Fun[Type0, Type1]], s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, U, f, s)
 }
 
@@ -244,7 +245,7 @@ func (th lusinSouslinThm) Read(instance any) lusinSouslinReading {
 	return lusinSouslinReading{fact: Read(th.entry, instance)}
 }
 
-func (th lusinSouslinReading) At[Type0, Type1 TypePhantom](U Typed[Set[Set[Type1]]], f Typed[Fun[Type0, Type1]], s Typed[Set[Type0]]) Fact {
+func (th lusinSouslinReading) At[Type0, Type1 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type1]]], f ext.Typed[ext.Fun[Type0, Type1]], s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(U, f, s)
 }
 
@@ -264,7 +265,7 @@ func (th polishSpaceDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th polishSpaceDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th polishSpaceDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -292,6 +293,6 @@ func (th standardBorelDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th standardBorelDefThm) At[Type0 TypePhantom](V Typed[Set[Type0]], T Typed[Set[Set[Type0]]]) Fact {
+func (th standardBorelDefThm) At[Type0 TypePhantom](V ext.Typed[ext.Set[Type0]], T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(V, T)
 }

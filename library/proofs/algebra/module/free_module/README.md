@@ -55,8 +55,10 @@ carrier `finite_supp(R.zero, R.carrier, S)` into one `module_ops` value.
 | `FreeModuleRecordFiniteSupp` | `free_module_record(R, S) = finite_supp_module(regular_module(R), S)` |
 | `FreeModulePointwise` | the sum, negative, scalar multiple and zero of the free module are R's, read at each index |
 | `FiniteFreeModuleMember` | over a finite index set, a function lies in the free module exactly when its values lie in R and it vanishes off the set |
+| `FreeModuleValueIn` | a vector of the free module takes its values in R: `a ∈ free_module_record(R, J).carrier ⇒ a(i) ∈ R.carrier` |
 | `FreeModuleOn` | `comm_ring_on(R) ⇒ module_on(R, free_module_record(R, S))` |
 | `CoordinateProjectionLinear` | `comm_ring_on(R) ⇒` reading a member of the free module on `S` at one index `x` is a linear functional, `module_homomorphism(R, free_module_record(R, S), regular_module(R), λv. v(x))` |
+| `FreeModuleSumApply` | over a commutative ring, a finite combination `Σ_{u∈E} a(u) • g(u)` of vectors of the free module, read at a coordinate `i`, is `Σ_{u∈E} a(u) * g(u, i)` |
 | `CoordinateRelation` | a coordinate of a vanishing finite combination of a family of the free module vanishes: `Σ_{t∈T} c(t) • e(t) = 0` gives `Σ_{t∈T} c(t) * e(t, x) = R.zero` at every `x` |
 
 ## Generators and the universal property
@@ -67,6 +69,7 @@ carrier `finite_supp(R.zero, R.carrier, S)` into one `module_ops` value.
 | `DeltaAtIn` | `x ∈ S ⇒ delta_at(x) ∈ finite_supp(zero, c, S)` |
 | `DeltaAtCoefficientIn` | `r ∈ R.carrier ∧ x ∈ S ⇒ delta_at(R.zero, r, x) ∈ finite_supp(zero, c, S)`: the function r at x and zero elsewhere, for any r in the carrier |
 | `DeltaAtInjective` | `R.one ≠ R.zero ⇒ injective_on(S, delta_at(R.zero, R.one))`: distinct points have distinct generators |
+| `DeltaSelectsCoordinate` | over a field, J finite and `j ∈ J`: `Σ_{i∈J} v(i) * delta_at(j, i) = v(j)`, the generator at j picks out the entry v(j) |
 | `HomDeltaIn` | a homomorphism k of the free module on S into the free module on T: `x ∈ S ⇒ k(delta_at(R.zero, R.one, x)) ∈ finite_supp(R.zero, R.carrier, T)` |
 | `FreeModuleExpand` | `f = Σ_{supp f} f(x) • delta_at(x)` |
 | `DeltaAtBasis` | `comm_ring_on(R) ⇒ module_basis(R, free_module_record(R, S), image(delta_at(R.zero, R.one), S))`: the generators are a basis |

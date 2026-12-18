@@ -25,6 +25,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/real/tower/real_construction"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -473,4 +474,41 @@ var OneSubProductTelescope = oneSubProductTelescopeThm{family.Add(registry.Proof
 						ByArith(ih, real_sum.BelowClauses.At(terms), BelowClauses.At(factors)))
 				})
 		}),
+})}
+
+// TwoFactors — a product whose factors are 1 away from two distinct indices
+// i and j of K is h(i)·h(j): enlarging {i, j} to K adds only factors 1, and
+// the product over the pair is its two factors.
+var TwoFactors = twoFactorsThm{family.Add(registry.ProofEntry{
+	Name: "TwoFactors",
+	Key:  "prop_bbc3a90d674cfc7b",
+	Build: family.Theorem(Statement{
+		Binders: "∀K:set(A). ∀i j:A. ∀h:(A → real).",
+		Hypotheses: []string{
+			"i ∈ K",
+			"j ∈ K",
+			"i ≠ j",
+			"∀k:A. k ∈ K ∧ k ≠ i ∧ k ≠ j ⇒ h(k) = &1",
+		},
+		Conclusion: "(Π_{k∈K} h(k)) = h(i) * h(j)",
+	}, func(
+		arg *Argument,
+		K *Expr[Set[A]],
+		i, j *Expr[A],
+		h *Arrow[A, Real],
+		inI, inJ, distinct, unitElsewhere Fact,
+	) {
+		pair := arg.TermAs[Set[A]]("{i, j}")
+		restricted := arg.Have(
+			"unit factors outside the two indices drop out",
+			"(Π_{k∈K} h(k)) = Π_{k∈{i, j}} h(k)",
+			BySets(unitElsewhere, inI, inJ, Superset.At(pair, K, h)))
+		factors := arg.Have(
+			"the two remaining factors have product h(i) times h(j)",
+			"(Π_{k∈{i, j}} h(k)) = h(i) * h(j)",
+			By(distinct, finite_set.FiniteSing, set_basic.InSing, ProductClauses, Sing))
+		arg.Show(
+			"only the two prescribed factors remain",
+			By(restricted, factors))
+	}),
 })}

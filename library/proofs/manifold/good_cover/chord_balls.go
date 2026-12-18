@@ -17,7 +17,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/real/real_sgn_abs"
 	"github.com/euc-ai/xugo/library/proofs/real/real_topology"
 	"github.com/euc-ai/xugo/library/proofs/real/tower/real_construction"
-	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
@@ -2008,15 +2007,11 @@ var SmoothVectorChordDeviationBound = smoothVectorChordDeviationBoundThm{family.
 			Conclusion: "|Σ_{i<n} f(i)| ≤ &n * D",
 		}, func(a *Argument, n *Expr[Nat], f *Arrow[Nat, Real], D *Expr[Real], pointwise Fact) {
 			prefix := a.TermAs[Set[Nat]]("{i:num | i < n}")
-			count := a.Have(
-				"the prefix has n indices",
-				"card({i:num | i < n}) = n",
-				By(num_segment.HasSizeBelowStrict.At(n), cardinality.HasSizeDef.At(prefix, n)))
 			a.Show(
 				"sum the uniform bounds on the terms",
 				BySets(
 					pointwise,
-					count,
+					num_segment.CardBelowStrict.At(n),
 					num_segment.FiniteBelowStrict.At(n),
 					real_sum.TriangleBound.At(prefix, f, D)))
 		})

@@ -8,6 +8,7 @@ package radon_representation
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/real/extended_nonneg_real"
@@ -38,7 +39,7 @@ func (th compactCutoffsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th compactCutoffsThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], K Typed[Set[Type0]], U Typed[Set[Set[Type0]]]) Fact {
+func (th compactCutoffsThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Set[Type0]], U ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T, K, U)
 }
 
@@ -53,7 +54,7 @@ func (th compactCutoffsThm) Read[S interface {
 	return compactCutoffsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th compactCutoffsReading[Car0]) At[Type0 TypePhantom](K Typed[Set[Type0]], U Typed[Set[Set[Type0]]]) Fact {
+func (th compactCutoffsReading[Car0]) At[Type0 TypePhantom](K ext.Typed[ext.Set[Type0]], U ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.fact.At(K, U)
 }
 
@@ -69,7 +70,7 @@ func (th positiveExtensionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th positiveExtensionThm) At[Type0 TypePhantom](V Typed[Set[Fun[Type0, Real]]], L Typed[Fun[Fun[Type0, Real], Real]], h Typed[Fun[Type0, Real]]) Fact {
+func (th positiveExtensionThm) At[Type0 TypePhantom](V ext.Typed[ext.Set[ext.Fun[Type0, Real]]], L ext.Typed[ext.Fun[ext.Fun[Type0, Real], Real]], h ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(V, L, h)
 }
 
@@ -81,7 +82,7 @@ func (th positiveExtensionThm) Read(instance any) positiveExtensionReading {
 	return positiveExtensionReading{fact: Read(th.entry, instance)}
 }
 
-func (th positiveExtensionReading) At[Type0 TypePhantom](L Typed[Fun[Fun[Type0, Real], Real]]) Fact {
+func (th positiveExtensionReading) At[Type0 TypePhantom](L ext.Typed[ext.Fun[ext.Fun[Type0, Real], Real]]) Fact {
 	return th.fact.At(L)
 }
 
@@ -97,7 +98,7 @@ func (th positiveOuterMeasureThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th positiveOuterMeasureThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], L Typed[Fun[Fun[Type0, Real], Real]], d Typed[Fun2[Type0, Type0, Real]]) Fact {
+func (th positiveOuterMeasureThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], L ext.Typed[ext.Fun[ext.Fun[Type0, Real], Real]], d ext.Typed[ext.Fun2[Type0, Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(T, L, d)
 }
 
@@ -112,7 +113,7 @@ func (th positiveOuterMeasureThm) Read[S interface {
 	return positiveOuterMeasureReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th positiveOuterMeasureReading[Car0]) At[Type0 TypePhantom](L Typed[Fun[Fun[Type0, Real], Real]], d Typed[Fun2[Type0, Type0, Real]]) Fact {
+func (th positiveOuterMeasureReading[Car0]) At[Type0 TypePhantom](L ext.Typed[ext.Fun[ext.Fun[Type0, Real], Real]], d ext.Typed[ext.Fun2[Type0, Type0, Real]]) Fact {
 	return th.fact.At(L, d)
 }
 
@@ -132,7 +133,7 @@ func (th positiveRadonDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th positiveRadonDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], m Typed[Fun[Set[Type0], ExtendedNonnegReal]]) Fact {
+func (th positiveRadonDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], m ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]]) Fact {
 	return th.Inst[Type0]().At(T, m)
 }
 
@@ -152,7 +153,7 @@ func (th radonOuterDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th radonOuterDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], L Typed[Fun[Fun[Type0, Real], Real]], B Typed[Set[Type0]]) Fact {
+func (th radonOuterDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], L ext.Typed[ext.Fun[ext.Fun[Type0, Real], Real]], B ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, L, B)
 }
 
@@ -168,7 +169,7 @@ func (th radonRegularityThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th radonRegularityThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], L Typed[Fun[Fun[Type0, Real], Real]]) Fact {
+func (th radonRegularityThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], L ext.Typed[ext.Fun[ext.Fun[Type0, Real], Real]]) Fact {
 	return th.Inst[Type0]().At(T, L)
 }
 
@@ -183,7 +184,7 @@ func (th radonRegularityThm) Read[S interface {
 	return radonRegularityReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th radonRegularityReading[Car0]) At[Type0 TypePhantom](L Typed[Fun[Fun[Type0, Real], Real]]) Fact {
+func (th radonRegularityReading[Car0]) At[Type0 TypePhantom](L ext.Typed[ext.Fun[ext.Fun[Type0, Real], Real]]) Fact {
 	return th.fact.At(L)
 }
 
@@ -199,7 +200,7 @@ func (th radonRepresentationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th radonRepresentationThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], L Typed[Fun[Fun[Type0, Real], Real]]) Fact {
+func (th radonRepresentationThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], L ext.Typed[ext.Fun[ext.Fun[Type0, Real], Real]]) Fact {
 	return th.Inst[Type0]().At(T, L)
 }
 
@@ -214,7 +215,7 @@ func (th radonRepresentationThm) Read[S interface {
 	return radonRepresentationReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th radonRepresentationReading[Car0]) At[Type0 TypePhantom](L Typed[Fun[Fun[Type0, Real], Real]]) Fact {
+func (th radonRepresentationReading[Car0]) At[Type0 TypePhantom](L ext.Typed[ext.Fun[ext.Fun[Type0, Real], Real]]) Fact {
 	return th.fact.At(L)
 }
 
@@ -234,7 +235,7 @@ func (th radonTestsDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th radonTestsDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th radonTestsDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -254,6 +255,6 @@ func (th testLinearDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th testLinearDefThm) At[Type0 TypePhantom](V Typed[Set[Fun[Type0, Real]]], L Typed[Fun[Fun[Type0, Real], Real]]) Fact {
+func (th testLinearDefThm) At[Type0 TypePhantom](V ext.Typed[ext.Set[ext.Fun[Type0, Real]]], L ext.Typed[ext.Fun[ext.Fun[Type0, Real], Real]]) Fact {
 	return th.Inst[Type0]().At(V, L)
 }

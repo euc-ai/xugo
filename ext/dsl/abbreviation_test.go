@@ -302,6 +302,40 @@ func TestAbbreviationFoldKeepsAnAppliedLambda(t *testing.T) {
 	assert.Contains(t, mixed, "g(«through»)")
 }
 
+// An entry whose body is one of its binders — λx. x, or a binder applied
+// to the variables the body binds, λh. λi. h(i) — reads every term of
+// its type as itself at that term. No applied instance of it folds:
+// «inclusion»(a) names nothing of a, and folding the argument in turn
+// would never end. Its λ handed whole is its name, and the other
+// entries fold as they do without it.
+func TestAbbreviationFoldSkipsAnEntryThatIsItsArgument(t *testing.T) {
+	fun := core.MakeFun(core.TypeA(), core.TypeA())
+	ctx := map[string]core.HolType{"a": core.TypeA(), "f": fun, "g": core.MakeFun(fun, core.TypeA())}
+	table := mustTable(t, Abbrev{
+		{Name: "inclusion", Text: "λx:A. x"},
+		{Name: "eta", Text: "λh:(A → A). λi:A. h(i)"},
+		{Name: "through", Text: "λx:A. f(x)"},
+	})
+	scope := &ParseScope{Abbreviations: table}
+	terms := table.Terms(ctx, nil)
+	for text, want := range map[string]string{
+		"a":                "a",
+		"f(f(a))":          "«through»(«through»(a))",
+		"g(λx:A. x)":       "g(«inclusion»)",
+		"g(λi:A. a)":       "g(λi.a)",
+		"g(λi:A. f(f(i)))": "g(λi.«through»(«through»(i)))",
+	} {
+		written := ParseTermText(text, ctx, nil)
+		require.Empty(t, written.Errors, "%s", text)
+		term := FoldAbbreviations(written.Term, terms)
+		assert.Equal(t, want, ext.PrintTerm(term), "%s", text)
+		folded := ext.FormatTermForParser(term)
+		read := ParseTermTextInScope(folded, ctx, scope, nil)
+		require.Empty(t, read.Errors, "%s", folded)
+		assert.True(t, read.Term.AlphaEquals(written.Term), "%s folds to %s, which reads as %s", text, folded, ext.PrintTerm(read.Term))
+	}
+}
+
 // A slot the entry's body applies — `f` in `λf. λx. suc(f(x))` — is read
 // off an application of the term where the function part is a term of
 // its own: a name, a variable at its leading arguments, an operator at

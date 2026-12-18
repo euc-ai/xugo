@@ -129,7 +129,7 @@ var NaturalScalarIteratedSum = naturalScalarIteratedSumThm{family.Add(registry.P
 		size := a.Have(
 			"the initial segment contains m indices",
 			"finite({j:num | j < m}) ∧ card({j:num | j < m}) = m",
-			By(num_segment.HasSizeBelowStrict.At(m), cardinality.HasSizeDef.At(indices, m)))
+			By(num_segment.FiniteBelowStrict.At(m), num_segment.CardBelowStrict.At(m)))
 		monoid := a.Have(
 			"module addition is a commutative monoid",
 			"comm_monoid_on(M.carrier, M.add, M.zero)",

@@ -49,6 +49,10 @@ asks anything of the axioms.
 | `CompactUnions` | `finite(f) ∧ (∀k. k ∈ f ⇒ compact_in(T, k)) ⇒ compact_in(T, ⋃f)` |
 | `CompactFip` | `compact_in(T, k) ⇔ k ⊆ ⋃T ∧ ∀f. (∀c. c ∈ f ⇒ closed_in(T, c)) ∧ (∀g. finite(g) ∧ g ⊆ f ⇒ ¬(k ∩ ⋂g = ∅)) ⇒ ¬(k ∩ ⋂f = ∅)` |
 | `CompactNest` | `compact_in(T, ⋃T) ∧ (∀n. closed_in(T, c(n)) ∧ ¬(c(n) = ∅) ∧ c(n + 1) ⊆ c(n)) ⇒ ¬(⋂image(c, 𝕌) = ∅)` |
+| `CompactMeetsRefinedFamily` | A family of closed sets meets a compact set in a common point once a nonempty family of sets meeting the compact set refines it. |
+| `CompactMeetsDirectedFamily` | A nonempty downward-directed family of closed sets, each meeting a compact set, has a common point in it. |
+| `CompactMeetsChain` | A nonempty chain of closed sets, each meeting a compact set, has a common point in it. |
+| `CompactMeetsFiniteSubsetFamily` | Closed sets indexed by the finite subsets of a set, shrinking as the subset grows and each meeting a compact set, have a common point in it. |
 | `CompactLimitPoint` | `compact_in(T, k) ∧ s ⊆ k ∧ infinite(s) ⇒ ∃x. x ∈ k ∧ x ∈ derived_set(T, s)` |
 | `CompactPointwiseSubcover` | `compact_in(T, k) ∧ (∀x. x ∈ k ⇒ x ∈ g(x) ∧ g(x) ∈ T) ⇒ ∃N y. (∀i. i < N ⇒ y(i) ∈ k) ∧ ∀x. x ∈ k ⇒ ∃i. i < N ∧ x ∈ g(y(i))` |
 | `DiscreteCompactIffFinite` | `compact_in({t \| t ⊆ X}, k) ⇔ finite(k) ∧ k ⊆ X` |

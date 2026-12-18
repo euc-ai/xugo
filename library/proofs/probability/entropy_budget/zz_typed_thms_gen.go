@@ -8,6 +8,7 @@ package entropy_budget
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -21,7 +22,7 @@ func (th entropyBudgetThm) DepName() string { return th.entry.Name }
 
 func (th entropyBudgetThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th entropyBudgetThm) At(D, h, k, u Typed[Real]) Fact {
+func (th entropyBudgetThm) At(D, h, k, u ext.Typed[Real]) Fact {
 	return At(th.entry, D, h, k, u)
 }
 
@@ -37,6 +38,6 @@ func (th entropyCostDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th entropyCostDefThm) At(D, h, k Typed[Real]) Fact {
+func (th entropyCostDefThm) At(D, h, k ext.Typed[Real]) Fact {
 	return At(th.entry, D, h, k)
 }

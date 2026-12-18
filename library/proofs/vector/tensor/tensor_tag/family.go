@@ -6,6 +6,7 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/ring/formal_composition"
 	_ "github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
 	_ "github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	_ "github.com/euc-ai/xugo/library/proofs/iterate/monoidal"

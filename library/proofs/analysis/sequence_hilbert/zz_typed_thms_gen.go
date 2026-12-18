@@ -8,6 +8,7 @@ package sequence_hilbert
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	"github.com/euc-ai/xugo/library/registry"
@@ -43,7 +44,7 @@ func (th finiteSupportDenseThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th finiteSupportDenseThm) At[Type0 TypePhantom](J Typed[Set[Type0]], w Typed[Fun[Type0, Real]], u Typed[Fun[Type0, Complex]], ε Typed[Real]) Fact {
+func (th finiteSupportDenseThm) At[Type0 TypePhantom](J ext.Typed[ext.Set[Type0]], w ext.Typed[ext.Fun[Type0, Real]], u ext.Typed[ext.Fun[Type0, Complex]], ε ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(J, w, u, ε)
 }
 
@@ -55,7 +56,7 @@ func (th finiteSupportDenseThm) Read(instance any) finiteSupportDenseReading {
 	return finiteSupportDenseReading{fact: Read(th.entry, instance)}
 }
 
-func (th finiteSupportDenseReading) At(ε Typed[Real]) Fact {
+func (th finiteSupportDenseReading) At(ε ext.Typed[Real]) Fact {
 	return th.fact.At(ε)
 }
 
@@ -71,7 +72,7 @@ func (th innerProductSumThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th innerProductSumThm) At[Type0 TypePhantom](J Typed[Set[Type0]], w Typed[Fun[Type0, Real]], u, v Typed[Fun[Type0, Complex]]) Fact {
+func (th innerProductSumThm) At[Type0 TypePhantom](J ext.Typed[ext.Set[Type0]], w ext.Typed[ext.Fun[Type0, Real]], u, v ext.Typed[ext.Fun[Type0, Complex]]) Fact {
 	return th.Inst[Type0]().At(J, w, u, v)
 }
 
@@ -83,7 +84,7 @@ func (th innerProductSumThm) Read(instance any) innerProductSumReading {
 	return innerProductSumReading{fact: Read(th.entry, instance)}
 }
 
-func (th innerProductSumReading) At[Type0 TypePhantom](v Typed[Fun[Type0, Complex]]) Fact {
+func (th innerProductSumReading) At[Type0 TypePhantom](v ext.Typed[ext.Fun[Type0, Complex]]) Fact {
 	return th.fact.At(v)
 }
 
@@ -99,7 +100,7 @@ func (th normSquaredFiniteSupThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th normSquaredFiniteSupThm) At[Type0 TypePhantom](J Typed[Set[Type0]], w Typed[Fun[Type0, Real]], u Typed[Fun[Type0, Complex]]) Fact {
+func (th normSquaredFiniteSupThm) At[Type0 TypePhantom](J ext.Typed[ext.Set[Type0]], w ext.Typed[ext.Fun[Type0, Real]], u ext.Typed[ext.Fun[Type0, Complex]]) Fact {
 	return th.Inst[Type0]().At(J, w, u)
 }
 
@@ -127,7 +128,7 @@ func (th sequenceInnerDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th sequenceInnerDefThm) At[Type0 TypePhantom](J Typed[Set[Type0]], w Typed[Fun[Type0, Real]], u, v Typed[Fun[Type0, Complex]]) Fact {
+func (th sequenceInnerDefThm) At[Type0 TypePhantom](J ext.Typed[ext.Set[Type0]], w ext.Typed[ext.Fun[Type0, Real]], u, v ext.Typed[ext.Fun[Type0, Complex]]) Fact {
 	return th.Inst[Type0]().At(J, w, u, v)
 }
 
@@ -147,7 +148,7 @@ func (th sequenceModuleDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th sequenceModuleDefThm) At[Type0 TypePhantom](J Typed[Set[Type0]], w Typed[Fun[Type0, Real]]) Fact {
+func (th sequenceModuleDefThm) At[Type0 TypePhantom](J ext.Typed[ext.Set[Type0]], w ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(J, w)
 }
 
@@ -167,7 +168,7 @@ func (th sequenceTruncateDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th sequenceTruncateDefThm) At[Type0 TypePhantom](F Typed[Set[Type0]], u Typed[Fun[Type0, Complex]], i Typed[Type0]) Fact {
+func (th sequenceTruncateDefThm) At[Type0 TypePhantom](F ext.Typed[ext.Set[Type0]], u ext.Typed[ext.Fun[Type0, Complex]], i ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(F, u, i)
 }
 
@@ -183,7 +184,7 @@ func (th weightedHilbertThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th weightedHilbertThm) At[Type0 TypePhantom](J Typed[Set[Type0]], w Typed[Fun[Type0, Real]]) Fact {
+func (th weightedHilbertThm) At[Type0 TypePhantom](J ext.Typed[ext.Set[Type0]], w ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(J, w)
 }
 
@@ -203,6 +204,6 @@ func (th weightedSquareSummableDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th weightedSquareSummableDefThm) At[Type0 TypePhantom](J Typed[Set[Type0]], w Typed[Fun[Type0, Real]], u Typed[Fun[Type0, Complex]]) Fact {
+func (th weightedSquareSummableDefThm) At[Type0 TypePhantom](J ext.Typed[ext.Set[Type0]], w ext.Typed[ext.Fun[Type0, Real]], u ext.Typed[ext.Fun[Type0, Complex]]) Fact {
 	return th.Inst[Type0]().At(J, w, u)
 }

@@ -47,7 +47,12 @@ tails become uniformly small has Cauchy partial sums, and conversely.
 The sum the criterion finds is named in the proof — the upper limit of
 the partial sums — and the statement keeps only its existence. Read at
 a one-term tail, `Σ_{k∈n .. n} a(k) = a(n)`, the criterion says the
-terms of a convergent series tend to 0.
+terms of a convergent series tend to 0. Completeness also gives small
+tails to a family over any index set whose finite partial sums are
+bounded above: some partial sum over a finite F₀ comes within ε of the
+supremum of them all, and a finite S outside F₀ adds its sum to F₀'s
+without passing the supremum, so it sums to less than ε
+(`PartialSumTail`).
 
 **The geometric series (geometric.go).** Multiplying `Σ_{k∈0 .. n} xᵏ`
 by `1 − x` turns every term into a difference of consecutive powers,
@@ -108,6 +113,7 @@ lie within a vanishing distance of the square sums, which tend to
 | `SumsCauchy` | `(∃s. real_sums(a, s)) ⇔ ∀ε. &0 < ε ⇒ ∃N. ∀m n. N ≤ m ⇒ real_abs(Σ_{k∈m .. n} a(k)) < ε` |
 | `SumsTermsTendToZero` | `real_sums(a, s) ⇒ a ⟶ &0` |
 | `SumsTermsBounded` | `(∃s. real_sums(a, s)) ⇒ ∃B. ∀n. real_abs(a(n)) ≤ B` |
+| `PartialSumTail` | `(∀F. finite(F) ∧ F ⊆ J ⇒ Σ_{i∈F} g(i) ≤ C) ∧ &0 < ε ⇒ ∃F₀. finite(F₀) ∧ F₀ ⊆ J ∧ ∀S. finite(S) ∧ S ⊆ J ∖ F₀ ⇒ Σ_{i∈S} g(i) < ε` |
 | `GeometricPartialSum` | `(&1 − x) · Σ_{k∈0 .. n} xᵏ = &1 − xⁿ⁺¹` |
 | `Geometric` | `real_abs(x) < &1 ⇒ real_sums(λn. xⁿ, real_inv(&1 − x))` |
 | `SquarePowersUnbounded` | `∃t M. &0 ≤ t ∧ t < &1 ∧ B ≤ Σ_{m∈1 .. M} real_pow(t, m · m)` |

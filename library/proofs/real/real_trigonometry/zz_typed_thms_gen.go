@@ -8,6 +8,7 @@ package real_trigonometry
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
@@ -22,7 +23,7 @@ func (th circleParametrizationThm) DepName() string { return th.entry.Name }
 
 func (th circleParametrizationThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th circleParametrizationThm) At(a, b Typed[Real]) Fact {
+func (th circleParametrizationThm) At(a, b ext.Typed[Real]) Fact {
 	return At(th.entry, a, b)
 }
 
@@ -34,7 +35,7 @@ func (th cosAbsLessEqOneThm) DepName() string { return th.entry.Name }
 
 func (th cosAbsLessEqOneThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cosAbsLessEqOneThm) At(x Typed[Real]) Fact {
+func (th cosAbsLessEqOneThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -46,7 +47,7 @@ func (th cosAbsolutelyConvergentThm) DepName() string { return th.entry.Name }
 
 func (th cosAbsolutelyConvergentThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cosAbsolutelyConvergentThm) At(x Typed[Real]) Fact {
+func (th cosAbsolutelyConvergentThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -58,7 +59,7 @@ func (th cosAddThm) DepName() string { return th.entry.Name }
 
 func (th cosAddThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cosAddThm) At(x, y Typed[Real]) Fact {
+func (th cosAddThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -70,7 +71,7 @@ func (th cosAddPiThm) DepName() string { return th.entry.Name }
 
 func (th cosAddPiThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cosAddPiThm) At(x Typed[Real]) Fact {
+func (th cosAddPiThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -94,7 +95,7 @@ func (th cosContinuousOnThm) DepName() string { return th.entry.Name }
 
 func (th cosContinuousOnThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cosContinuousOnThm) At(s Typed[Set[Real]]) Fact {
+func (th cosContinuousOnThm) At(s ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, s)
 }
 
@@ -106,7 +107,7 @@ func (th cosDerivativeThm) DepName() string { return th.entry.Name }
 
 func (th cosDerivativeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cosDerivativeThm) At(c Typed[Real]) Fact {
+func (th cosDerivativeThm) At(c ext.Typed[Real]) Fact {
 	return At(th.entry, c)
 }
 
@@ -118,7 +119,7 @@ func (th cosEqZeroIffThm) DepName() string { return th.entry.Name }
 
 func (th cosEqZeroIffThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cosEqZeroIffThm) At(x Typed[Real]) Fact {
+func (th cosEqZeroIffThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -130,7 +131,7 @@ func (th cosNegThm) DepName() string { return th.entry.Name }
 
 func (th cosNegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cosNegThm) At(x Typed[Real]) Fact {
+func (th cosNegThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -142,7 +143,7 @@ func (th cosNonnegHalfPiThm) DepName() string { return th.entry.Name }
 
 func (th cosNonnegHalfPiThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cosNonnegHalfPiThm) At(t Typed[Real]) Fact {
+func (th cosNonnegHalfPiThm) At(t ext.Typed[Real]) Fact {
 	return At(th.entry, t)
 }
 
@@ -154,7 +155,7 @@ func (th cosOneSinZeroIffThm) DepName() string { return th.entry.Name }
 
 func (th cosOneSinZeroIffThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cosOneSinZeroIffThm) At(x Typed[Real]) Fact {
+func (th cosOneSinZeroIffThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -166,7 +167,7 @@ func (th cosPeriodicThm) DepName() string { return th.entry.Name }
 
 func (th cosPeriodicThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cosPeriodicThm) At(x Typed[Real]) Fact {
+func (th cosPeriodicThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -178,7 +179,7 @@ func (th cosPeriodicIntegerThm) DepName() string { return th.entry.Name }
 
 func (th cosPeriodicIntegerThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cosPeriodicIntegerThm) At(x, k Typed[Real]) Fact {
+func (th cosPeriodicIntegerThm) At(x, k ext.Typed[Real]) Fact {
 	return At(th.entry, x, k)
 }
 
@@ -190,7 +191,7 @@ func (th cosPeriodicIntegerThm) Read(instance any) cosPeriodicIntegerReading {
 	return cosPeriodicIntegerReading{fact: Read(th.entry, instance)}
 }
 
-func (th cosPeriodicIntegerReading) At(x Typed[Real]) Fact {
+func (th cosPeriodicIntegerReading) At(x ext.Typed[Real]) Fact {
 	return th.fact.At(x)
 }
 
@@ -210,7 +211,7 @@ func (th cosPositiveHalfPiThm) DepName() string { return th.entry.Name }
 
 func (th cosPositiveHalfPiThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cosPositiveHalfPiThm) At(x Typed[Real]) Fact {
+func (th cosPositiveHalfPiThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -222,7 +223,7 @@ func (th cosProductTermThm) DepName() string { return th.entry.Name }
 
 func (th cosProductTermThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cosProductTermThm) At(x, y Typed[Real], n Typed[Nat]) Fact {
+func (th cosProductTermThm) At(x, y ext.Typed[Real], n ext.Typed[Nat]) Fact {
 	return At(th.entry, x, y, n)
 }
 
@@ -234,7 +235,7 @@ func (th cosQuadraticBoundThm) DepName() string { return th.entry.Name }
 
 func (th cosQuadraticBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cosQuadraticBoundThm) At(h Typed[Real]) Fact {
+func (th cosQuadraticBoundThm) At(h ext.Typed[Real]) Fact {
 	return At(th.entry, h)
 }
 
@@ -246,7 +247,7 @@ func (th cosSinEqIffThm) DepName() string { return th.entry.Name }
 
 func (th cosSinEqIffThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cosSinEqIffThm) At(s, t Typed[Real]) Fact {
+func (th cosSinEqIffThm) At(s, t ext.Typed[Real]) Fact {
 	return At(th.entry, s, t)
 }
 
@@ -258,7 +259,7 @@ func (th cosSinInjectiveThm) DepName() string { return th.entry.Name }
 
 func (th cosSinInjectiveThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cosSinInjectiveThm) At(s, t Typed[Real]) Fact {
+func (th cosSinInjectiveThm) At(s, t ext.Typed[Real]) Fact {
 	return At(th.entry, s, t)
 }
 
@@ -270,7 +271,7 @@ func (th cosStrictlyDecreasingThm) DepName() string { return th.entry.Name }
 
 func (th cosStrictlyDecreasingThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cosStrictlyDecreasingThm) At(x, y Typed[Real]) Fact {
+func (th cosStrictlyDecreasingThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -290,7 +291,7 @@ func (th cosSubThm) DepName() string { return th.entry.Name }
 
 func (th cosSubThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cosSubThm) At(x, y Typed[Real]) Fact {
+func (th cosSubThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -302,7 +303,7 @@ func (th cosSubHalfPiThm) DepName() string { return th.entry.Name }
 
 func (th cosSubHalfPiThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cosSubHalfPiThm) At(x Typed[Real]) Fact {
+func (th cosSubHalfPiThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -314,7 +315,7 @@ func (th cosSumsThm) DepName() string { return th.entry.Name }
 
 func (th cosSumsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cosSumsThm) At(x Typed[Real]) Fact {
+func (th cosSumsThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -326,7 +327,7 @@ func (th cosTaylorBoundsThm) DepName() string { return th.entry.Name }
 
 func (th cosTaylorBoundsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cosTaylorBoundsThm) At(x Typed[Real]) Fact {
+func (th cosTaylorBoundsThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -372,6 +373,18 @@ func (th piHalfZeroThm) DepName() string { return th.entry.Name }
 
 func (th piHalfZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
+type planePolarCoordinatesThm struct{ entry *registry.ProofEntry }
+
+func (th planePolarCoordinatesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th planePolarCoordinatesThm) DepName() string { return th.entry.Name }
+
+func (th planePolarCoordinatesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th planePolarCoordinatesThm) At(p, q ext.Typed[Real]) Fact {
+	return At(th.entry, p, q)
+}
+
 type realCosDefThm struct{ entry *registry.ProofEntry }
 
 func (th realCosDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -384,7 +397,7 @@ func (th realCosDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th realCosDefThm) At(x Typed[Real]) Fact {
+func (th realCosDefThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -400,8 +413,20 @@ func (th realSinDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th realSinDefThm) At(x Typed[Real]) Fact {
+func (th realSinDefThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
+}
+
+type signedPolarCoordinatesThm struct{ entry *registry.ProofEntry }
+
+func (th signedPolarCoordinatesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th signedPolarCoordinatesThm) DepName() string { return th.entry.Name }
+
+func (th signedPolarCoordinatesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th signedPolarCoordinatesThm) At(p, q ext.Typed[Real]) Fact {
+	return At(th.entry, p, q)
 }
 
 type sinAbsLessEqOneThm struct{ entry *registry.ProofEntry }
@@ -412,7 +437,7 @@ func (th sinAbsLessEqOneThm) DepName() string { return th.entry.Name }
 
 func (th sinAbsLessEqOneThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sinAbsLessEqOneThm) At(x Typed[Real]) Fact {
+func (th sinAbsLessEqOneThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -424,7 +449,7 @@ func (th sinAbsolutelyConvergentThm) DepName() string { return th.entry.Name }
 
 func (th sinAbsolutelyConvergentThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sinAbsolutelyConvergentThm) At(x Typed[Real]) Fact {
+func (th sinAbsolutelyConvergentThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -436,7 +461,7 @@ func (th sinAddThm) DepName() string { return th.entry.Name }
 
 func (th sinAddThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sinAddThm) At(x, y Typed[Real]) Fact {
+func (th sinAddThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -448,7 +473,7 @@ func (th sinAddPiThm) DepName() string { return th.entry.Name }
 
 func (th sinAddPiThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sinAddPiThm) At(x Typed[Real]) Fact {
+func (th sinAddPiThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -472,7 +497,7 @@ func (th sinContinuousOnThm) DepName() string { return th.entry.Name }
 
 func (th sinContinuousOnThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sinContinuousOnThm) At(s Typed[Set[Real]]) Fact {
+func (th sinContinuousOnThm) At(s ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, s)
 }
 
@@ -484,7 +509,7 @@ func (th sinDerivativeThm) DepName() string { return th.entry.Name }
 
 func (th sinDerivativeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sinDerivativeThm) At(c Typed[Real]) Fact {
+func (th sinDerivativeThm) At(c ext.Typed[Real]) Fact {
 	return At(th.entry, c)
 }
 
@@ -504,7 +529,43 @@ func (th sinNegThm) DepName() string { return th.entry.Name }
 
 func (th sinNegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sinNegThm) At(x Typed[Real]) Fact {
+func (th sinNegThm) At(x ext.Typed[Real]) Fact {
+	return At(th.entry, x)
+}
+
+type sinNonnegHalfTurnThm struct{ entry *registry.ProofEntry }
+
+func (th sinNonnegHalfTurnThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th sinNonnegHalfTurnThm) DepName() string { return th.entry.Name }
+
+func (th sinNonnegHalfTurnThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th sinNonnegHalfTurnThm) At(x ext.Typed[Real]) Fact {
+	return At(th.entry, x)
+}
+
+type sinNonposNegativeHalfTurnThm struct{ entry *registry.ProofEntry }
+
+func (th sinNonposNegativeHalfTurnThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th sinNonposNegativeHalfTurnThm) DepName() string { return th.entry.Name }
+
+func (th sinNonposNegativeHalfTurnThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th sinNonposNegativeHalfTurnThm) At(x ext.Typed[Real]) Fact {
+	return At(th.entry, x)
+}
+
+type sinNonposSecondHalfTurnThm struct{ entry *registry.ProofEntry }
+
+func (th sinNonposSecondHalfTurnThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th sinNonposSecondHalfTurnThm) DepName() string { return th.entry.Name }
+
+func (th sinNonposSecondHalfTurnThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th sinNonposSecondHalfTurnThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -516,7 +577,7 @@ func (th sinPeriodicThm) DepName() string { return th.entry.Name }
 
 func (th sinPeriodicThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sinPeriodicThm) At(x Typed[Real]) Fact {
+func (th sinPeriodicThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -528,7 +589,7 @@ func (th sinPeriodicIntegerThm) DepName() string { return th.entry.Name }
 
 func (th sinPeriodicIntegerThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sinPeriodicIntegerThm) At(x, k Typed[Real]) Fact {
+func (th sinPeriodicIntegerThm) At(x, k ext.Typed[Real]) Fact {
 	return At(th.entry, x, k)
 }
 
@@ -540,7 +601,7 @@ func (th sinPeriodicIntegerThm) Read(instance any) sinPeriodicIntegerReading {
 	return sinPeriodicIntegerReading{fact: Read(th.entry, instance)}
 }
 
-func (th sinPeriodicIntegerReading) At(x Typed[Real]) Fact {
+func (th sinPeriodicIntegerReading) At(x ext.Typed[Real]) Fact {
 	return th.fact.At(x)
 }
 
@@ -568,7 +629,7 @@ func (th sinPositiveThm) DepName() string { return th.entry.Name }
 
 func (th sinPositiveThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sinPositiveThm) At(x Typed[Real]) Fact {
+func (th sinPositiveThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -580,7 +641,7 @@ func (th sinPositivePiThm) DepName() string { return th.entry.Name }
 
 func (th sinPositivePiThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sinPositivePiThm) At(x Typed[Real]) Fact {
+func (th sinPositivePiThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -592,7 +653,7 @@ func (th sinProductTermThm) DepName() string { return th.entry.Name }
 
 func (th sinProductTermThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sinProductTermThm) At(x, y Typed[Real], n Typed[Nat]) Fact {
+func (th sinProductTermThm) At(x, y ext.Typed[Real], n ext.Typed[Nat]) Fact {
 	return At(th.entry, x, y, n)
 }
 
@@ -604,7 +665,7 @@ func (th sinQuadraticBoundThm) DepName() string { return th.entry.Name }
 
 func (th sinQuadraticBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sinQuadraticBoundThm) At(h Typed[Real]) Fact {
+func (th sinQuadraticBoundThm) At(h ext.Typed[Real]) Fact {
 	return At(th.entry, h)
 }
 
@@ -616,7 +677,7 @@ func (th sinSquareAddCosSquareThm) DepName() string { return th.entry.Name }
 
 func (th sinSquareAddCosSquareThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sinSquareAddCosSquareThm) At(x Typed[Real]) Fact {
+func (th sinSquareAddCosSquareThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -628,7 +689,7 @@ func (th sinStrictlyIncreasingHalfPiThm) DepName() string { return th.entry.Name
 
 func (th sinStrictlyIncreasingHalfPiThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sinStrictlyIncreasingHalfPiThm) At(x, y Typed[Real]) Fact {
+func (th sinStrictlyIncreasingHalfPiThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -648,7 +709,7 @@ func (th sinSubThm) DepName() string { return th.entry.Name }
 
 func (th sinSubThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sinSubThm) At(x, y Typed[Real]) Fact {
+func (th sinSubThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -660,7 +721,7 @@ func (th sinSubHalfPiThm) DepName() string { return th.entry.Name }
 
 func (th sinSubHalfPiThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sinSubHalfPiThm) At(x Typed[Real]) Fact {
+func (th sinSubHalfPiThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -672,7 +733,7 @@ func (th sinSumsThm) DepName() string { return th.entry.Name }
 
 func (th sinSumsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sinSumsThm) At(x Typed[Real]) Fact {
+func (th sinSumsThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -684,7 +745,7 @@ func (th sinSurjectiveHalfPiThm) DepName() string { return th.entry.Name }
 
 func (th sinSurjectiveHalfPiThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sinSurjectiveHalfPiThm) At(y Typed[Real]) Fact {
+func (th sinSurjectiveHalfPiThm) At(y ext.Typed[Real]) Fact {
 	return At(th.entry, y)
 }
 
@@ -696,7 +757,7 @@ func (th sinTaylorBoundsThm) DepName() string { return th.entry.Name }
 
 func (th sinTaylorBoundsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sinTaylorBoundsThm) At(x Typed[Real]) Fact {
+func (th sinTaylorBoundsThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -707,3 +768,27 @@ func (th sinZeroThm) Entry() *registry.ProofEntry { return th.entry }
 func (th sinZeroThm) DepName() string { return th.entry.Name }
 
 func (th sinZeroThm) AsFact() Fact { return proof.NamedFact(th) }
+
+type trigFormZerosFiniteThm struct{ entry *registry.ProofEntry }
+
+func (th trigFormZerosFiniteThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th trigFormZerosFiniteThm) DepName() string { return th.entry.Name }
+
+func (th trigFormZerosFiniteThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th trigFormZerosFiniteThm) At(p, q ext.Typed[Real]) Fact {
+	return At(th.entry, p, q)
+}
+
+type turnAngleUniqueThm struct{ entry *registry.ProofEntry }
+
+func (th turnAngleUniqueThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th turnAngleUniqueThm) DepName() string { return th.entry.Name }
+
+func (th turnAngleUniqueThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th turnAngleUniqueThm) At(s, t ext.Typed[Real]) Fact {
+	return At(th.entry, s, t)
+}

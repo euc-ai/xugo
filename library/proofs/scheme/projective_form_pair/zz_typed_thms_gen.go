@@ -7,6 +7,7 @@
 package projective_form_pair
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -36,7 +37,7 @@ func (th anisotropicFormThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th anisotropicFormThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k Typed[Set[Type0]], n, s Typed[Nat]) Fact {
+func (th anisotropicFormThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], n, s ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, k, n, s)
 }
 
@@ -51,7 +52,7 @@ func (th anisotropicFormThm) Read[S interface {
 	return anisotropicFormReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th anisotropicFormReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], n, s Typed[Nat]) Fact {
+func (th anisotropicFormReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], n, s ext.Typed[Nat]) Fact {
 	return th.fact.At(k, n, s)
 }
 
@@ -67,7 +68,7 @@ func (th commonZeroWithoutPowerThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th commonZeroWithoutPowerThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k Typed[Set[Type0]], n, b, N_0, i Typed[Nat], X Typed[Fun2[Nat, Fun[Fun[Nat, Nat], Type0], Bool]]) Fact {
+func (th commonZeroWithoutPowerThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], n, b, N_0, i ext.Typed[Nat], X ext.Typed[ext.Fun2[Nat, ext.Fun[ext.Fun[Nat, Nat], Type0], Bool]]) Fact {
 	return th.Inst[Type0]().At(M, k, n, b, N_0, i, X)
 }
 
@@ -82,7 +83,7 @@ func (th commonZeroWithoutPowerThm) Read[S interface {
 	return commonZeroWithoutPowerReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th commonZeroWithoutPowerReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], n, b, N_0, i Typed[Nat], X Typed[Fun2[Nat, Fun[Fun[Nat, Nat], Type0], Bool]]) Fact {
+func (th commonZeroWithoutPowerReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], n, b, N_0, i ext.Typed[Nat], X ext.Typed[ext.Fun2[Nat, ext.Fun[ext.Fun[Nat, Nat], Type0], Bool]]) Fact {
 	return th.fact.At(k, n, b, N_0, i, X)
 }
 
@@ -98,7 +99,7 @@ func (th coprimeFormsGenerateThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th coprimeFormsGenerateThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k Typed[Set[Type0]], n, r Typed[Nat], E Typed[Set[Fun[Fun[Nat, Nat], Type0]]], F, G Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
+func (th coprimeFormsGenerateThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], n, r ext.Typed[Nat], E ext.Typed[ext.Set[ext.Fun[ext.Fun[Nat, Nat], Type0]]], F, G ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.Inst[Type0]().At(M, k, n, r, E, F, G)
 }
 
@@ -113,7 +114,7 @@ func (th coprimeFormsGenerateThm) Read[S interface {
 	return coprimeFormsGenerateReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th coprimeFormsGenerateReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], n, r Typed[Nat], E Typed[Set[Fun[Fun[Nat, Nat], Type0]]], F, G Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
+func (th coprimeFormsGenerateReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], n, r ext.Typed[Nat], E ext.Typed[ext.Set[ext.Fun[ext.Fun[Nat, Nat], Type0]]], F, G ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.fact.At(k, n, r, E, F, G)
 }
 
@@ -129,7 +130,7 @@ func (th coprimeValuesGenerateThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th coprimeValuesGenerateThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, K Typed[Set[Type0]], n, r Typed[Nat], E Typed[Set[Fun[Fun[Nat, Nat], Type0]]], x Typed[Fun[Nat, Type0]], F, G Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
+func (th coprimeValuesGenerateThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k, K ext.Typed[ext.Set[Type0]], n, r ext.Typed[Nat], E ext.Typed[ext.Set[ext.Fun[ext.Fun[Nat, Nat], Type0]]], x ext.Typed[ext.Fun[Nat, Type0]], F, G ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.Inst[Type0]().At(M, k, K, n, r, E, x, F, G)
 }
 
@@ -144,7 +145,7 @@ func (th coprimeValuesGenerateThm) Read[S interface {
 	return coprimeValuesGenerateReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th coprimeValuesGenerateReading[Car0]) At[Type0 TypePhantom](k, K Typed[Set[Type0]], n, r Typed[Nat], E Typed[Set[Fun[Fun[Nat, Nat], Type0]]], x Typed[Fun[Nat, Type0]], F, G Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
+func (th coprimeValuesGenerateReading[Car0]) At[Type0 TypePhantom](k, K ext.Typed[ext.Set[Type0]], n, r ext.Typed[Nat], E ext.Typed[ext.Set[ext.Fun[ext.Fun[Nat, Nat], Type0]]], x ext.Typed[ext.Fun[Nat, Type0]], F, G ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.fact.At(k, K, n, r, E, x, F, G)
 }
 
@@ -160,7 +161,7 @@ func (th formValuesBoundThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th formValuesBoundThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k Typed[Set[Type0]], n, r, d Typed[Nat], E Typed[Set[Fun[Fun[Nat, Nat], Type0]]], F Typed[Fun[Fun[Nat, Nat], Type0]], z Typed[Fun[Nat, Type0]]) Fact {
+func (th formValuesBoundThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], n, r, d ext.Typed[Nat], E ext.Typed[ext.Set[ext.Fun[ext.Fun[Nat, Nat], Type0]]], F ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]], z ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(M, k, n, r, d, E, F, z)
 }
 
@@ -175,7 +176,7 @@ func (th formValuesBoundThm) Read[S interface {
 	return formValuesBoundReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th formValuesBoundReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], n, r, d Typed[Nat], E Typed[Set[Fun[Fun[Nat, Nat], Type0]]], F Typed[Fun[Fun[Nat, Nat], Type0]], z Typed[Fun[Nat, Type0]]) Fact {
+func (th formValuesBoundReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], n, r, d ext.Typed[Nat], E ext.Typed[ext.Set[ext.Fun[ext.Fun[Nat, Nat], Type0]]], F ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]], z ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(k, n, r, d, E, F, z)
 }
 
@@ -191,7 +192,7 @@ func (th formZerosRationalThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th formZerosRationalThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k Typed[Set[Type0]], n, r Typed[Nat], E Typed[Set[Fun[Fun[Nat, Nat], Type0]]], F Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
+func (th formZerosRationalThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], n, r ext.Typed[Nat], E ext.Typed[ext.Set[ext.Fun[ext.Fun[Nat, Nat], Type0]]], F ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.Inst[Type0]().At(M, k, n, r, E, F)
 }
 
@@ -206,7 +207,7 @@ func (th formZerosRationalThm) Read[S interface {
 	return formZerosRationalReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th formZerosRationalReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], n, r Typed[Nat], E Typed[Set[Fun[Fun[Nat, Nat], Type0]]], F Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
+func (th formZerosRationalReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], n, r ext.Typed[Nat], E ext.Typed[ext.Set[ext.Fun[ext.Fun[Nat, Nat], Type0]]], F ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.fact.At(k, n, r, E, F)
 }
 
@@ -222,7 +223,7 @@ func (th generatedIdealFormsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th generatedIdealFormsThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k Typed[Set[Type0]], n, N_0, t Typed[Nat], X Typed[Fun2[Nat, Fun[Fun[Nat, Nat], Type0], Bool]]) Fact {
+func (th generatedIdealFormsThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], n, N_0, t ext.Typed[Nat], X ext.Typed[ext.Fun2[Nat, ext.Fun[ext.Fun[Nat, Nat], Type0], Bool]]) Fact {
 	return th.Inst[Type0]().At(M, k, n, N_0, t, X)
 }
 
@@ -237,7 +238,7 @@ func (th generatedIdealFormsThm) Read[S interface {
 	return generatedIdealFormsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th generatedIdealFormsReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], n, N_0, t Typed[Nat], X Typed[Fun2[Nat, Fun[Fun[Nat, Nat], Type0], Bool]]) Fact {
+func (th generatedIdealFormsReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], n, N_0, t ext.Typed[Nat], X ext.Typed[ext.Fun2[Nat, ext.Fun[ext.Fun[Nat, Nat], Type0], Bool]]) Fact {
 	return th.fact.At(k, n, N_0, t, X)
 }
 
@@ -253,7 +254,7 @@ func (th gradedNullstellensatzThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th gradedNullstellensatzThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k Typed[Set[Type0]], n, b, N_0 Typed[Nat], X Typed[Fun2[Nat, Fun[Fun[Nat, Nat], Type0], Bool]]) Fact {
+func (th gradedNullstellensatzThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], n, b, N_0 ext.Typed[Nat], X ext.Typed[ext.Fun2[Nat, ext.Fun[ext.Fun[Nat, Nat], Type0], Bool]]) Fact {
 	return th.Inst[Type0]().At(M, k, n, b, N_0, X)
 }
 
@@ -268,6 +269,6 @@ func (th gradedNullstellensatzThm) Read[S interface {
 	return gradedNullstellensatzReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th gradedNullstellensatzReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], n, b, N_0 Typed[Nat], X Typed[Fun2[Nat, Fun[Fun[Nat, Nat], Type0], Bool]]) Fact {
+func (th gradedNullstellensatzReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], n, b, N_0 ext.Typed[Nat], X ext.Typed[ext.Fun2[Nat, ext.Fun[ext.Fun[Nat, Nat], Type0], Bool]]) Fact {
 	return th.fact.At(k, n, b, N_0, X)
 }

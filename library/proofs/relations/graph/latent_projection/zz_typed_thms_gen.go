@@ -8,6 +8,7 @@ package latent_projection
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/relations/graph/dag"
@@ -27,7 +28,7 @@ func (th districtPredecessorSeparationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th districtPredecessorSeparationThm) At[Type0 TypePhantom](V Typed[Set[Type0]], E Typed[Fun2[Type0, Type0, Bool]], O, S, P Typed[Set[Type0]], v Typed[Type0]) Fact {
+func (th districtPredecessorSeparationThm) At[Type0 TypePhantom](V ext.Typed[ext.Set[Type0]], E ext.Typed[ext.Fun2[Type0, Type0, Bool]], O, S, P ext.Typed[ext.Set[Type0]], v ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(V, E, O, S, P, v)
 }
 
@@ -42,7 +43,7 @@ func (th districtPredecessorSeparationThm) Read[S interface {
 	return districtPredecessorSeparationReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th districtPredecessorSeparationReading[Car0]) At[Type0 TypePhantom](O, S, P Typed[Set[Type0]], v Typed[Type0]) Fact {
+func (th districtPredecessorSeparationReading[Car0]) At[Type0 TypePhantom](O, S, P ext.Typed[ext.Set[Type0]], v ext.Typed[Type0]) Fact {
 	return th.fact.At(O, S, P, v)
 }
 
@@ -62,7 +63,7 @@ func (th latentBidirectedDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th latentBidirectedDefThm) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], O Typed[Set[Type0]], a, b Typed[Type0]) Fact {
+func (th latentBidirectedDefThm) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], O ext.Typed[ext.Set[Type0]], a, b ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(E, O, a, b)
 }
 
@@ -82,7 +83,7 @@ func (th latentDirectedDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th latentDirectedDefThm) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], O Typed[Set[Type0]], a, b Typed[Type0]) Fact {
+func (th latentDirectedDefThm) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], O ext.Typed[ext.Set[Type0]], a, b ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(E, O, a, b)
 }
 
@@ -98,7 +99,7 @@ func (th latentProjectionAdmgThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th latentProjectionAdmgThm) At[Type0 TypePhantom](V Typed[Set[Type0]], E Typed[Fun2[Type0, Type0, Bool]], O Typed[Set[Type0]]) Fact {
+func (th latentProjectionAdmgThm) At[Type0 TypePhantom](V ext.Typed[ext.Set[Type0]], E ext.Typed[ext.Fun2[Type0, Type0, Bool]], O ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(V, E, O)
 }
 
@@ -113,7 +114,7 @@ func (th latentProjectionAdmgThm) Read[S interface {
 	return latentProjectionAdmgReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th latentProjectionAdmgReading[Car0]) At[Type0 TypePhantom](O Typed[Set[Type0]]) Fact {
+func (th latentProjectionAdmgReading[Car0]) At[Type0 TypePhantom](O ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(O)
 }
 
@@ -129,7 +130,7 @@ func (th latentProjectionAncestorsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th latentProjectionAncestorsThm) At[Type0 TypePhantom](V Typed[Set[Type0]], E Typed[Fun2[Type0, Type0, Bool]], O, X Typed[Set[Type0]]) Fact {
+func (th latentProjectionAncestorsThm) At[Type0 TypePhantom](V ext.Typed[ext.Set[Type0]], E ext.Typed[ext.Fun2[Type0, Type0, Bool]], O, X ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(V, E, O, X)
 }
 
@@ -144,7 +145,7 @@ func (th latentProjectionAncestorsThm) Read[S interface {
 	return latentProjectionAncestorsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th latentProjectionAncestorsReading[Car0]) At[Type0 TypePhantom](O, X Typed[Set[Type0]]) Fact {
+func (th latentProjectionAncestorsReading[Car0]) At[Type0 TypePhantom](O, X ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(O, X)
 }
 
@@ -160,7 +161,7 @@ func (th latentProjectionAncestralThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th latentProjectionAncestralThm) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], P, O Typed[Set[Type0]]) Fact {
+func (th latentProjectionAncestralThm) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], P, O ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(E, P, O)
 }
 
@@ -172,7 +173,7 @@ func (th latentProjectionAncestralThm) Read(instance any) latentProjectionAncest
 	return latentProjectionAncestralReading{fact: Read(th.entry, instance)}
 }
 
-func (th latentProjectionAncestralReading) At[Type0 TypePhantom](O Typed[Set[Type0]]) Fact {
+func (th latentProjectionAncestralReading) At[Type0 TypePhantom](O ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(O)
 }
 
@@ -188,7 +189,7 @@ func (th latentProjectionRemoveThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th latentProjectionRemoveThm) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], O, D Typed[Set[Type0]]) Fact {
+func (th latentProjectionRemoveThm) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], O, D ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(E, O, D)
 }
 
@@ -200,7 +201,7 @@ func (th latentProjectionRemoveThm) Read(instance any) latentProjectionRemoveRea
 	return latentProjectionRemoveReading{fact: Read(th.entry, instance)}
 }
 
-func (th latentProjectionRemoveReading) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]]) Fact {
+func (th latentProjectionRemoveReading) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]]) Fact {
 	return th.fact.At(E)
 }
 
@@ -216,7 +217,7 @@ func (th latentProjectionSeparationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th latentProjectionSeparationThm) At[Type0 TypePhantom](V Typed[Set[Type0]], E Typed[Fun2[Type0, Type0, Bool]], O, X, Y, Z Typed[Set[Type0]]) Fact {
+func (th latentProjectionSeparationThm) At[Type0 TypePhantom](V ext.Typed[ext.Set[Type0]], E ext.Typed[ext.Fun2[Type0, Type0, Bool]], O, X, Y, Z ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(V, E, O, X, Y, Z)
 }
 
@@ -231,7 +232,7 @@ func (th latentProjectionSeparationThm) Read[S interface {
 	return latentProjectionSeparationReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th latentProjectionSeparationReading[Car0]) At[Type0 TypePhantom](O, X, Y, Z Typed[Set[Type0]]) Fact {
+func (th latentProjectionSeparationReading[Car0]) At[Type0 TypePhantom](O, X, Y, Z ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(O, X, Y, Z)
 }
 
@@ -251,6 +252,6 @@ func (th latentReachDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th latentReachDefThm) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], O Typed[Set[Type0]], u, v Typed[Type0]) Fact {
+func (th latentReachDefThm) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], O ext.Typed[ext.Set[Type0]], u, v ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(E, O, u, v)
 }

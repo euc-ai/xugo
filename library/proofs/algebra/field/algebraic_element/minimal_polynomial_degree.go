@@ -384,9 +384,9 @@ var BoundedPowersDegree = boundedPowersDegreeThm{family.Add(registry.ProofEntry{
 				"card({i:num | i < polynomial_degree(minimal_polynomial(L, K, a))}) = card(«powersBelowDegree»)",
 			By(
 				basis[1],
-				num_segment.HasSizeBelowStrict.At(degree),
-				cardinality.HasSizeDef.At(powersBelow, degree),
-				cardinality.HasSizeDef.At(below, degree)))
+				num_segment.FiniteBelowStrict.At(degree),
+				num_segment.CardBelowStrict.At(degree),
+				cardinality.HasSizeDef.At(powersBelow, degree)))
 		distinctBelow := arg.Have(
 			"so i ↦ aⁱ is one-to-one below m",
 			"injective_on({i:num | i < polynomial_degree(minimal_polynomial(L, K, a))}, «powerMap»)",

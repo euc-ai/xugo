@@ -8,6 +8,7 @@ package square_zero_classification
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
@@ -52,7 +53,7 @@ func (th extensionClassWellDefinedThm) Inst(bindA, bindB, bindD, bindC, bindU, b
 	return Inst(th.entry, bindA, bindB, bindD, bindC, bindU, bindI)
 }
 
-func (th extensionClassWellDefinedThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], S Typed[RingOps[Type1]], f Typed[Fun[Type0, Type1]], N Typed[ModuleOps[Type1, Type2]], E Typed[SquareZeroOps[Type0, Type1, Type3, Type2]]) Fact {
+func (th extensionClassWellDefinedThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[RingOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], N ext.Typed[ModuleOps[Type1, Type2]], E ext.Typed[SquareZeroOps[Type0, Type1, Type3, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindC[Type3](), TypeBinder.BindU[Type4](), TypeBinder.BindI[Type5]()).At(R, S, f, N, E)
 }
 
@@ -67,7 +68,7 @@ func (th extensionClassWellDefinedThm) Read[S interface {
 	return extensionClassWellDefinedReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th extensionClassWellDefinedReading[Car0, Car1]) At[Type0, Type1, Type2, Type3 TypePhantom](N Typed[ModuleOps[Type1, Type2]], E Typed[SquareZeroOps[Type0, Type1, Type3, Type2]]) Fact {
+func (th extensionClassWellDefinedReading[Car0, Car1]) At[Type0, Type1, Type2, Type3 TypePhantom](N ext.Typed[ModuleOps[Type1, Type2]], E ext.Typed[SquareZeroOps[Type0, Type1, Type3, Type2]]) Fact {
 	return th.fact.At(N, E)
 }
 
@@ -83,7 +84,7 @@ func (th extensionIsoIffSameClassThm) Inst(bindA, bindB, bindD, bindC, bindI, bi
 	return Inst(th.entry, bindA, bindB, bindD, bindC, bindI, bindU)
 }
 
-func (th extensionIsoIffSameClassThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], S Typed[RingOps[Type1]], f Typed[Fun[Type0, Type1]], N Typed[ModuleOps[Type1, Type2]], E Typed[SquareZeroOps[Type0, Type1, Type3, Type2]], E_ Typed[SquareZeroOps[Type0, Type1, Type4, Type2]]) Fact {
+func (th extensionIsoIffSameClassThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[RingOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], N ext.Typed[ModuleOps[Type1, Type2]], E ext.Typed[SquareZeroOps[Type0, Type1, Type3, Type2]], E_ ext.Typed[SquareZeroOps[Type0, Type1, Type4, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindC[Type3](), TypeBinder.BindI[Type4](), TypeBinder.BindU[Type5]()).At(R, S, f, N, E, E_)
 }
 
@@ -98,7 +99,7 @@ func (th extensionIsoIffSameClassThm) Read[S interface {
 	return extensionIsoIffSameClassReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th extensionIsoIffSameClassReading[Car0, Car1]) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](N Typed[ModuleOps[Type1, Type2]], E Typed[SquareZeroOps[Type0, Type1, Type3, Type2]], E_ Typed[SquareZeroOps[Type0, Type1, Type4, Type2]]) Fact {
+func (th extensionIsoIffSameClassReading[Car0, Car1]) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](N ext.Typed[ModuleOps[Type1, Type2]], E ext.Typed[SquareZeroOps[Type0, Type1, Type3, Type2]], E_ ext.Typed[SquareZeroOps[Type0, Type1, Type4, Type2]]) Fact {
 	return th.fact.At(N, E, E_)
 }
 
@@ -114,7 +115,7 @@ func (th extensionRealizeClassThm) Inst(bindA, bindB, bindD, bindU TypeBinding) 
 	return Inst(th.entry, bindA, bindB, bindD, bindU)
 }
 
-func (th extensionRealizeClassThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], S Typed[RingOps[Type1]], f Typed[Fun[Type0, Type1]], N Typed[ModuleOps[Type1, Type2]], ξ Typed[Set[Fun[Type3, Type2]]]) Fact {
+func (th extensionRealizeClassThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[RingOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], N ext.Typed[ModuleOps[Type1, Type2]], ξ ext.Typed[ext.Set[ext.Fun[Type3, Type2]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindU[Type3]()).At(R, S, f, N, ξ)
 }
 
@@ -129,7 +130,7 @@ func (th extensionRealizeClassThm) Read[S interface {
 	return extensionRealizeClassReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th extensionRealizeClassReading[Car0, Car1]) At[Type1, Type2, Type3 TypePhantom](N Typed[ModuleOps[Type1, Type2]], ξ Typed[Set[Fun[Type3, Type2]]]) Fact {
+func (th extensionRealizeClassReading[Car0, Car1]) At[Type1, Type2, Type3 TypePhantom](N ext.Typed[ModuleOps[Type1, Type2]], ξ ext.Typed[ext.Set[ext.Fun[Type3, Type2]]]) Fact {
 	return th.fact.At(N, ξ)
 }
 
@@ -145,7 +146,7 @@ func (th extensionRealizeRoundTripThm) Inst(bindA, bindB, bindD, bindC, bindU Ty
 	return Inst(th.entry, bindA, bindB, bindD, bindC, bindU)
 }
 
-func (th extensionRealizeRoundTripThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R Typed[RingOps[Type0]], S Typed[RingOps[Type1]], f Typed[Fun[Type0, Type1]], N Typed[ModuleOps[Type1, Type2]], E Typed[SquareZeroOps[Type0, Type1, Type3, Type2]]) Fact {
+func (th extensionRealizeRoundTripThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[RingOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], N ext.Typed[ModuleOps[Type1, Type2]], E ext.Typed[SquareZeroOps[Type0, Type1, Type3, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindC[Type3](), TypeBinder.BindU[Type4]()).At(R, S, f, N, E)
 }
 
@@ -160,7 +161,7 @@ func (th extensionRealizeRoundTripThm) Read[S interface {
 	return extensionRealizeRoundTripReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th extensionRealizeRoundTripReading[Car0, Car1]) At[Type0, Type1, Type2, Type3 TypePhantom](N Typed[ModuleOps[Type1, Type2]], E Typed[SquareZeroOps[Type0, Type1, Type3, Type2]]) Fact {
+func (th extensionRealizeRoundTripReading[Car0, Car1]) At[Type0, Type1, Type2, Type3 TypePhantom](N ext.Typed[ModuleOps[Type1, Type2]], E ext.Typed[SquareZeroOps[Type0, Type1, Type3, Type2]]) Fact {
 	return th.fact.At(N, E)
 }
 
@@ -180,7 +181,7 @@ func (th squareZeroClassDefThm) Inst(bindA, bindB, bindD, bindC, bindU TypeBindi
 	return Inst(th.entry, bindA, bindB, bindD, bindC, bindU)
 }
 
-func (th squareZeroClassDefThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R Typed[RingOps[Type0]], S Typed[RingOps[Type1]], f Typed[Fun[Type0, Type1]], N Typed[ModuleOps[Type1, Type2]], E Typed[SquareZeroOps[Type0, Type1, Type3, Type2]]) Fact {
+func (th squareZeroClassDefThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[RingOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], N ext.Typed[ModuleOps[Type1, Type2]], E ext.Typed[SquareZeroOps[Type0, Type1, Type3, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindC[Type3](), TypeBinder.BindU[Type4]()).At(R, S, f, N, E)
 }
 
@@ -200,7 +201,7 @@ func (th squareZeroRealizationDefThm) Inst(bindA, bindB, bindD, bindU TypeBindin
 	return Inst(th.entry, bindA, bindB, bindD, bindU)
 }
 
-func (th squareZeroRealizationDefThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], S Typed[RingOps[Type1]], f Typed[Fun[Type0, Type1]], N Typed[ModuleOps[Type1, Type2]], ξ Typed[Set[Fun[Type3, Type2]]]) Fact {
+func (th squareZeroRealizationDefThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[RingOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], N ext.Typed[ModuleOps[Type1, Type2]], ξ ext.Typed[ext.Set[ext.Fun[Type3, Type2]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindU[Type3]()).At(R, S, f, N, ξ)
 }
 
@@ -216,7 +217,7 @@ func (th standardExtensionLiftExistsThm) Inst(bindA, bindB, bindD, bindC, bindU 
 	return Inst(th.entry, bindA, bindB, bindD, bindC, bindU)
 }
 
-func (th standardExtensionLiftExistsThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R Typed[RingOps[Type0]], S Typed[RingOps[Type1]], f Typed[Fun[Type0, Type1]], N Typed[ModuleOps[Type1, Type2]], E Typed[SquareZeroOps[Type0, Type1, Type3, Type2]]) Fact {
+func (th standardExtensionLiftExistsThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[RingOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], N ext.Typed[ModuleOps[Type1, Type2]], E ext.Typed[SquareZeroOps[Type0, Type1, Type3, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindC[Type3](), TypeBinder.BindU[Type4]()).At(R, S, f, N, E)
 }
 
@@ -231,6 +232,6 @@ func (th standardExtensionLiftExistsThm) Read[S interface {
 	return standardExtensionLiftExistsReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th standardExtensionLiftExistsReading[Car0, Car1]) At[Type0, Type1, Type2, Type3 TypePhantom](N Typed[ModuleOps[Type1, Type2]], E Typed[SquareZeroOps[Type0, Type1, Type3, Type2]]) Fact {
+func (th standardExtensionLiftExistsReading[Car0, Car1]) At[Type0, Type1, Type2, Type3 TypePhantom](N ext.Typed[ModuleOps[Type1, Type2]], E ext.Typed[SquareZeroOps[Type0, Type1, Type3, Type2]]) Fact {
 	return th.fact.At(N, E)
 }

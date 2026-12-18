@@ -486,6 +486,84 @@ func TestByGrounding_PlanIgnoresFreeNames(t *testing.T) {
 	require.True(t, n2.Proved())
 }
 
+// redexFixture is a leaf whose goal the two spellings state alike up to
+// β:
+//
+//	∀x. P(x) ⇒ Q(x),  P(a)  ⊢  R(a, b)
+//
+// reduced, and with redex the goal spelled `(λu v. R(v, u))(b, a)`. The
+// stage grounds the law at a, through its antecedent, on both.
+func redexFixture(t *testing.T, redex bool) Prop {
+	t.Helper()
+	P, Q := ext.WrapTerm(zpConst), ext.WrapTerm(zqConst)
+	R := ext.Var("R", core.MakeFun(TypeInd, core.MakeFun(TypeInd, core.TypeBool())))
+	a, b := ext.Var("a", TypeInd), ext.Var("b", TypeInd)
+	x, u, v := ext.Var("x", TypeInd), ext.Var("u", TypeInd), ext.Var("v", TypeInd)
+	concl := R.Apply(a, b)
+	if redex {
+		concl = u.To(v.To(R.Apply(v, u))).Apply(b, a)
+	}
+	return prop.MakeProp(concl.Core(), ext.ForAll(x)(P.Apply(x).Imply(Q.Apply(x))).Core(), P.Apply(a).Core())
+}
+
+// TestGroundStage_APlanIsStoredUnderTheNamesOfTheLeafAsSpelled pins a
+// gap. A plan's key is taken on the leaf's β-normal form (planKey), and
+// the canonical names its terms are stored under on the leaf as spelled
+// (prop.CanonicalFreeRenaming). A leaf that spells a redex and the same
+// leaf reduced share the key and can take different names — here a and
+// b change places — so the plan of one, read back on the other, grounds
+// the law at b: it does not land on the key it records. A strict replay
+// stops there. A live run grounds afresh, and its close writes a plan of
+// its own under the shared key, which the first spelling's replay stops
+// at in turn — where the one plan was to serve both.
+//
+// Once the names are taken on the β-normal form, as the key is, the plan
+// applies on both: this test then fails, and is to hold instead that the
+// strict stage lands the redex spelling on the recorded key.
+func TestGroundStage_APlanIsStoredUnderTheNamesOfTheLeafAsSpelled(t *testing.T) {
+	reduced, spelled := redexFixture(t, false), redexFixture(t, true)
+	require.Equal(t, planKey(reduced), planKey(spelled), "one plan key for both spellings")
+	a := ext.Var("a", TypeInd).Core()
+	named := func(goal Prop) core.Term {
+		to, _ := prop.CanonicalFreeRenaming(goal)
+		return a.Substitute(to...)
+	}
+	require.False(t, named(reduced).Equals(named(spelled)), "and two canonical names for a")
+
+	st := NewMemoryCNFStore()
+	stage := func(goal Prop, strict bool) (*conditioner, Prop) {
+		env := ladderRunsEnv(t)
+		env.ProofService.CNFStore = st
+		env.RequireCNFCacheHit = strict
+		c := &conditioner{env: env, ctx: t.Context(), s4: &byS4State{}}
+		root := CreateGoalStack(goal)
+		c.conditionLeaf(root, conditionOpts{ground: true})
+		return c, byWorkingLeaf(root, nil).Goal
+	}
+	instance := func(at string) core.Term {
+		P, Q := ext.WrapTerm(zpConst), ext.WrapTerm(zqConst)
+		w := ext.Var(core.TermName(at), TypeInd)
+		return P.Apply(w).Imply(Q.Apply(w)).Core()
+	}
+	rec, grounded := stage(reduced, false)
+	require.True(t, grounded.HasHyp(instance("a")), "the reduced leaf is grounded at a")
+	rec.persistConditionPlans()
+	plan := onlyPlan(t, st)
+
+	failure := func() (r any) {
+		defer func() { r = recover() }()
+		stage(spelled, true)
+		return nil
+	}()
+	require.Contains(t, anyToString(failure), "landed on", "read back on the redex spelling, the plan grounds elsewhere")
+
+	live, grounded := stage(spelled, false)
+	require.True(t, grounded.HasHyp(instance("a")), "a live stage grounds the redex spelling afresh, at a")
+	require.False(t, grounded.HasHyp(instance("b")), "the stored plan's instance at b left off the leaf")
+	require.Len(t, live.s4.pending, 1, "a grounding to record in the stored plan's place")
+	require.Same(t, plan, onlyPlan(t, st))
+}
+
 // renameFrees is goal with the free variables names maps renamed.
 func renameFrees(goal Prop, names map[string]string) Prop {
 	var subst []core.TermSubst

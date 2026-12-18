@@ -8,6 +8,7 @@ package k_thom
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
@@ -44,7 +45,7 @@ func (th compactRelationLocalizationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th compactRelationLocalizationThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], a, b Typed[RelativeTriple[Type0]]) Fact {
+func (th compactRelationLocalizationThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], a, b ext.Typed[RelativeTriple[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, a, b)
 }
 
@@ -59,7 +60,7 @@ func (th compactRelationLocalizationThm) Read[S interface {
 	return compactRelationLocalizationReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th compactRelationLocalizationReading[Car0]) At[Type0 TypePhantom](a, b Typed[RelativeTriple[Type0]]) Fact {
+func (th compactRelationLocalizationReading[Car0]) At[Type0 TypePhantom](a, b ext.Typed[RelativeTriple[Type0]]) Fact {
 	return th.fact.At(a, b)
 }
 
@@ -75,7 +76,7 @@ func (th compactThomIsomorphismThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th compactThomIsomorphismThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], P Typed[ProjectionBundleOps[Type0]]) Fact {
+func (th compactThomIsomorphismThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], P ext.Typed[ProjectionBundleOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, P)
 }
 
@@ -103,7 +104,7 @@ func (th compactThomMapDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th compactThomMapDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], P Typed[ProjectionBundleOps[Type0]], a Typed[Set[VirtualBundle[Type0]]]) Fact {
+func (th compactThomMapDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], P ext.Typed[ProjectionBundleOps[Type0]], a ext.Typed[ext.Set[VirtualBundle[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T, P, a)
 }
 
@@ -119,7 +120,7 @@ func (th exteriorProjectionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th exteriorProjectionThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], P Typed[ProjectionBundleOps[Type0]], e Typed[Nat]) Fact {
+func (th exteriorProjectionThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], P ext.Typed[ProjectionBundleOps[Type0]], e ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(T, P, e)
 }
 
@@ -131,7 +132,7 @@ func (th exteriorProjectionThm) Read(instance any) exteriorProjectionReading {
 	return exteriorProjectionReading{fact: Read(th.entry, instance)}
 }
 
-func (th exteriorProjectionReading) At(e Typed[Nat]) Fact {
+func (th exteriorProjectionReading) At(e ext.Typed[Nat]) Fact {
 	return th.fact.At(e)
 }
 
@@ -151,7 +152,7 @@ func (th isomorphismPredicateDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th isomorphismPredicateDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], P Typed[ProjectionBundleOps[Type0]]) Fact {
+func (th isomorphismPredicateDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], P ext.Typed[ProjectionBundleOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, P)
 }
 
@@ -167,7 +168,7 @@ func (th koszulCompactSupportThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th koszulCompactSupportThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], P Typed[ProjectionBundleOps[Type0]]) Fact {
+func (th koszulCompactSupportThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], P ext.Typed[ProjectionBundleOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, P)
 }
 
@@ -191,7 +192,7 @@ func (th koszulInvertibleThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th koszulInvertibleThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], P Typed[ProjectionBundleOps[Type0]], p Typed[Prod[Type0, Fun[Nat, Complex]]]) Fact {
+func (th koszulInvertibleThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], P ext.Typed[ProjectionBundleOps[Type0]], p ext.Typed[ext.Prod[Type0, ext.Fun[Nat, Complex]]]) Fact {
 	return th.Inst[Type0]().At(T, P, p)
 }
 
@@ -203,7 +204,7 @@ func (th koszulInvertibleThm) Read(instance any) koszulInvertibleReading {
 	return koszulInvertibleReading{fact: Read(th.entry, instance)}
 }
 
-func (th koszulInvertibleReading) At[Type0 TypePhantom](p Typed[Prod[Type0, Fun[Nat, Complex]]]) Fact {
+func (th koszulInvertibleReading) At[Type0 TypePhantom](p ext.Typed[ext.Prod[Type0, ext.Fun[Nat, Complex]]]) Fact {
 	return th.fact.At(p)
 }
 
@@ -219,7 +220,7 @@ func (th koszulMapThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th koszulMapThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], P Typed[ProjectionBundleOps[Type0]]) Fact {
+func (th koszulMapThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], P ext.Typed[ProjectionBundleOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, P)
 }
 
@@ -243,7 +244,7 @@ func (th thomCompactSupportThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th thomCompactSupportThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], P Typed[ProjectionBundleOps[Type0]], a Typed[RelativeTriple[Type0]]) Fact {
+func (th thomCompactSupportThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], P ext.Typed[ProjectionBundleOps[Type0]], a ext.Typed[RelativeTriple[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, P, a)
 }
 
@@ -255,7 +256,7 @@ func (th thomCompactSupportThm) Read(instance any) thomCompactSupportReading {
 	return thomCompactSupportReading{fact: Read(th.entry, instance)}
 }
 
-func (th thomCompactSupportReading) At[Type0 TypePhantom](a Typed[RelativeTriple[Type0]]) Fact {
+func (th thomCompactSupportReading) At[Type0 TypePhantom](a ext.Typed[RelativeTriple[Type0]]) Fact {
 	return th.fact.At(a)
 }
 
@@ -271,7 +272,7 @@ func (th thomDirectSumThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th thomDirectSumThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], P, Q Typed[ProjectionBundleOps[Type0]], a Typed[Set[RelativeTriple[Type0]]]) Fact {
+func (th thomDirectSumThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], P, Q ext.Typed[ProjectionBundleOps[Type0]], a ext.Typed[ext.Set[RelativeTriple[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T, P, Q, a)
 }
 
@@ -283,7 +284,7 @@ func (th thomDirectSumThm) Read(instance any) thomDirectSumReading {
 	return thomDirectSumReading{fact: Read(th.entry, instance)}
 }
 
-func (th thomDirectSumReading) At[Type0 TypePhantom](Q Typed[ProjectionBundleOps[Type0]], a Typed[Set[RelativeTriple[Type0]]]) Fact {
+func (th thomDirectSumReading) At[Type0 TypePhantom](Q ext.Typed[ProjectionBundleOps[Type0]], a ext.Typed[ext.Set[RelativeTriple[Type0]]]) Fact {
 	return th.fact.At(Q, a)
 }
 
@@ -299,7 +300,7 @@ func (th thomHomomorphismThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th thomHomomorphismThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], P Typed[ProjectionBundleOps[Type0]]) Fact {
+func (th thomHomomorphismThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], P ext.Typed[ProjectionBundleOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, P)
 }
 
@@ -323,7 +324,7 @@ func (th thomIsomorphismThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th thomIsomorphismThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], P Typed[ProjectionBundleOps[Type0]]) Fact {
+func (th thomIsomorphismThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], P ext.Typed[ProjectionBundleOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, P)
 }
 
@@ -351,7 +352,7 @@ func (th thomMapDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th thomMapDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], P Typed[ProjectionBundleOps[Type0]], a Typed[Set[RelativeTriple[Type0]]]) Fact {
+func (th thomMapDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], P ext.Typed[ProjectionBundleOps[Type0]], a ext.Typed[ext.Set[RelativeTriple[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T, P, a)
 }
 
@@ -367,7 +368,7 @@ func (th thomMapDescendsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th thomMapDescendsThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], P Typed[ProjectionBundleOps[Type0]], b Typed[RelativeTriple[Type0]]) Fact {
+func (th thomMapDescendsThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], P ext.Typed[ProjectionBundleOps[Type0]], b ext.Typed[RelativeTriple[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, P, b)
 }
 
@@ -379,7 +380,7 @@ func (th thomMapDescendsThm) Read(instance any) thomMapDescendsReading {
 	return thomMapDescendsReading{fact: Read(th.entry, instance)}
 }
 
-func (th thomMapDescendsReading) At[Type0 TypePhantom](b Typed[RelativeTriple[Type0]]) Fact {
+func (th thomMapDescendsReading) At[Type0 TypePhantom](b ext.Typed[RelativeTriple[Type0]]) Fact {
 	return th.fact.At(b)
 }
 
@@ -395,7 +396,7 @@ func (th trivialBundleThomThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th trivialBundleThomThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], P Typed[ProjectionBundleOps[Type0]], r Typed[Nat]) Fact {
+func (th trivialBundleThomThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], P ext.Typed[ProjectionBundleOps[Type0]], r ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(T, P, r)
 }
 
@@ -407,7 +408,7 @@ func (th trivialBundleThomThm) Read(instance any) trivialBundleThomReading {
 	return trivialBundleThomReading{fact: Read(th.entry, instance)}
 }
 
-func (th trivialBundleThomReading) At(r Typed[Nat]) Fact {
+func (th trivialBundleThomReading) At(r ext.Typed[Nat]) Fact {
 	return th.fact.At(r)
 }
 
@@ -423,7 +424,7 @@ func (th trivialExteriorThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th trivialExteriorThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], r, e Typed[Nat]) Fact {
+func (th trivialExteriorThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], r, e ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(T, r, e)
 }
 
@@ -439,7 +440,7 @@ func (th twoOpenThomGluingThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th twoOpenThomGluingThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], P Typed[ProjectionBundleOps[Type0]], U, V Typed[Set[Type0]]) Fact {
+func (th twoOpenThomGluingThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], P ext.Typed[ProjectionBundleOps[Type0]], U, V ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, P, U, V)
 }
 
@@ -451,7 +452,7 @@ func (th twoOpenThomGluingThm) Read(instance any) twoOpenThomGluingReading {
 	return twoOpenThomGluingReading{fact: Read(th.entry, instance)}
 }
 
-func (th twoOpenThomGluingReading) At[Type0 TypePhantom](U, V *Member[Set[Type0], on.Any]) proof.PremiseGroup {
+func (th twoOpenThomGluingReading) At[Type0 TypePhantom](U, V *proof.Member[ext.Set[Type0], on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(U, V), U, V)
 }
 
@@ -471,7 +472,7 @@ func (th exteriorDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th exteriorDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], P Typed[ProjectionBundleOps[Type0]], e Typed[Nat]) Fact {
+func (th exteriorDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], P ext.Typed[ProjectionBundleOps[Type0]], e ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(T, P, e)
 }
 
@@ -491,7 +492,7 @@ func (th koszulMapDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th koszulMapDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], P Typed[ProjectionBundleOps[Type0]], p Typed[Prod[Type0, Fun[Nat, Complex]]], a, b Typed[Nat]) Fact {
+func (th koszulMapDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], P ext.Typed[ProjectionBundleOps[Type0]], p ext.Typed[ext.Prod[Type0, ext.Fun[Nat, Complex]]], a, b ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(T, P, p, a, b)
 }
 
@@ -511,6 +512,6 @@ func (th koszulTripleDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th koszulTripleDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], P Typed[ProjectionBundleOps[Type0]]) Fact {
+func (th koszulTripleDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], P ext.Typed[ProjectionBundleOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, P)
 }

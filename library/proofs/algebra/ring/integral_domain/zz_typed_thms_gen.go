@@ -7,6 +7,7 @@
 package integral_domain
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
@@ -50,7 +51,7 @@ func (th finiteDomainIsFieldThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th finiteDomainIsFieldThm) At[Type0 TypePhantom](c Typed[RingOps[Type0]], a Typed[Type0]) Fact {
+func (th finiteDomainIsFieldThm) At[Type0 TypePhantom](c ext.Typed[RingOps[Type0]], a ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(c, a)
 }
 
@@ -65,7 +66,7 @@ func (th finiteDomainIsFieldThm) Read[S interface {
 	return finiteDomainIsFieldReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th finiteDomainIsFieldReading[Car0]) At[Type0 TypePhantom](a *Member[Type0, Car0]) proof.PremiseGroup {
+func (th finiteDomainIsFieldReading[Car0]) At[Type0 TypePhantom](a *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(a), a)
 }
 
@@ -81,7 +82,7 @@ func (th integralDomainOnThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.ProofEntry)
 }
 
-func (th integralDomainOnThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]]) Fact {
+func (th integralDomainOnThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(R)
 }
 
@@ -97,7 +98,7 @@ func (th mulCancelLeftThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th mulCancelLeftThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], x, y, z Typed[Type0]) Fact {
+func (th mulCancelLeftThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], x, y, z ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, x, y, z)
 }
 
@@ -112,7 +113,7 @@ func (th mulCancelLeftThm) Read[S interface {
 	return mulCancelLeftReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th mulCancelLeftReading[Car0]) At[Type0 TypePhantom](x, y, z *Member[Type0, Car0]) proof.PremiseGroup {
+func (th mulCancelLeftReading[Car0]) At[Type0 TypePhantom](x, y, z *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x, y, z), x, y, z)
 }
 
@@ -128,7 +129,7 @@ func (th mulCancelRightThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th mulCancelRightThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], x, y, z Typed[Type0]) Fact {
+func (th mulCancelRightThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], x, y, z ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, x, y, z)
 }
 
@@ -143,7 +144,7 @@ func (th mulCancelRightThm) Read[S interface {
 	return mulCancelRightReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th mulCancelRightReading[Car0]) At[Type0 TypePhantom](x, y, z *Member[Type0, Car0]) proof.PremiseGroup {
+func (th mulCancelRightReading[Car0]) At[Type0 TypePhantom](x, y, z *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x, y, z), x, y, z)
 }
 
@@ -159,7 +160,7 @@ func (th noZeroDivisorsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th noZeroDivisorsThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], x, y Typed[Type0]) Fact {
+func (th noZeroDivisorsThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], x, y ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, x, y)
 }
 
@@ -174,7 +175,7 @@ func (th noZeroDivisorsThm) Read[S interface {
 	return noZeroDivisorsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th noZeroDivisorsReading[Car0]) At[Type0 TypePhantom](x, y *Member[Type0, Car0]) proof.PremiseGroup {
+func (th noZeroDivisorsReading[Car0]) At[Type0 TypePhantom](x, y *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x, y), x, y)
 }
 
@@ -190,7 +191,7 @@ func (th oneNotZeroThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th oneNotZeroThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]]) Fact {
+func (th oneNotZeroThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(R)
 }
 
@@ -217,7 +218,7 @@ func (th powEqZeroThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th powEqZeroThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], x Typed[Type0], n Typed[Nat]) Fact {
+func (th powEqZeroThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], x ext.Typed[Type0], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(R, x, n)
 }
 
@@ -232,7 +233,7 @@ func (th powEqZeroThm) Read[S interface {
 	return powEqZeroReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th powEqZeroReading[Car0]) At[Type0 TypePhantom](x *Member[Type0, Car0], n Typed[Nat]) proof.PremiseGroup {
+func (th powEqZeroReading[Car0]) At[Type0 TypePhantom](x *proof.Member[Type0, Car0], n ext.Typed[Nat]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x, n), x)
 }
 
@@ -248,7 +249,7 @@ func (th ringThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th ringThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]]) Fact {
+func (th ringThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(R)
 }
 
@@ -271,7 +272,7 @@ func (th subringOfDomainIsDomainThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th subringOfDomainIsDomainThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], S Typed[Set[Type0]]) Fact {
+func (th subringOfDomainIsDomainThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(R, S)
 }
 
@@ -286,6 +287,6 @@ func (th subringOfDomainIsDomainThm) Read[S interface {
 	return subringOfDomainIsDomainReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th subringOfDomainIsDomainReading[Car0]) At[Type0 TypePhantom](S Typed[Set[Type0]]) Fact {
+func (th subringOfDomainIsDomainReading[Car0]) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S)
 }

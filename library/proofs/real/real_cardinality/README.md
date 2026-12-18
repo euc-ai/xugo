@@ -75,6 +75,12 @@ different cuts, and every cut is a set of naturals. Each set injecting
 into the other, Schröder–Bernstein makes them the same size
 (`RealCardEqPowersetNum`).
 
+The same coding counts the complex sequences (`ComplexSequencesInject`):
+the real and imaginary parts of each term are sets of naturals, a
+pairing of ℕ × ℕ with ℕ packs all of them into one set of naturals, and
+that set read as a real is a complex number, different for different
+sequences.
+
 ## Members
 
 The definition (definitions.go):
@@ -110,6 +116,7 @@ The reals are not countable, and the continuum (continuum.go):
 | `IrrationalUncountable` | `¬countable({x:real \| ¬rational(x)})` |
 | `RealLePowersetNum` | `card_le(𝕌⟨real⟩, 𝕌⟨set(num)⟩)` |
 | `RealCardEqPowersetNum` | `card_eq(𝕌⟨real⟩, 𝕌⟨set(num)⟩)` |
+| `ComplexSequencesInject` | The sequences of complex numbers inject into ℂ |
 
 Framework mechanics (family manifest, shared CNF cache, replay) are
 family.go's header and the constitution's.

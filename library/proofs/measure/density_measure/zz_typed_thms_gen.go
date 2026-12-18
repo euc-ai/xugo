@@ -8,6 +8,7 @@ package density_measure
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/measure/measure_space"
@@ -38,7 +39,7 @@ func (th densityMeasureThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th densityMeasureThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], ρ Typed[Fun[Type0, ExtendedNonnegReal]]) Fact {
+func (th densityMeasureThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], ρ ext.Typed[ext.Fun[Type0, ExtendedNonnegReal]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, ρ)
 }
 
@@ -53,7 +54,7 @@ func (th densityMeasureThm) Read[S interface {
 	return densityMeasureReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th densityMeasureReading[Car0, Car1]) At[Type0 TypePhantom](ρ Typed[Fun[Type0, ExtendedNonnegReal]]) Fact {
+func (th densityMeasureReading[Car0, Car1]) At[Type0 TypePhantom](ρ ext.Typed[ext.Fun[Type0, ExtendedNonnegReal]]) Fact {
 	return th.fact.At(ρ)
 }
 
@@ -73,7 +74,7 @@ func (th densityMeasureDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th densityMeasureDefThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], ρ Typed[Fun[Type0, ExtendedNonnegReal]], E Typed[Set[Type0]]) Fact {
+func (th densityMeasureDefThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], ρ ext.Typed[ext.Fun[Type0, ExtendedNonnegReal]], E ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, ρ, E)
 }
 
@@ -89,7 +90,7 @@ func (th densityMeasureIntegralThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th densityMeasureIntegralThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], g, f Typed[Fun[Type0, Real]]) Fact {
+func (th densityMeasureIntegralThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], g, f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, g, f)
 }
 
@@ -104,7 +105,7 @@ func (th densityMeasureIntegralThm) Read[S interface {
 	return densityMeasureIntegralReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th densityMeasureIntegralReading[Car0, Car1]) At[Type0 TypePhantom](g, f Typed[Fun[Type0, Real]]) Fact {
+func (th densityMeasureIntegralReading[Car0, Car1]) At[Type0 TypePhantom](g, f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(g, f)
 }
 
@@ -120,7 +121,7 @@ func (th densityMeasureNonnegIntegralThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th densityMeasureNonnegIntegralThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], ρ, f Typed[Fun[Type0, ExtendedNonnegReal]]) Fact {
+func (th densityMeasureNonnegIntegralThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], ρ, f ext.Typed[ext.Fun[Type0, ExtendedNonnegReal]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, ρ, f)
 }
 
@@ -135,6 +136,6 @@ func (th densityMeasureNonnegIntegralThm) Read[S interface {
 	return densityMeasureNonnegIntegralReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th densityMeasureNonnegIntegralReading[Car0, Car1]) At[Type0 TypePhantom](ρ, f Typed[Fun[Type0, ExtendedNonnegReal]]) Fact {
+func (th densityMeasureNonnegIntegralReading[Car0, Car1]) At[Type0 TypePhantom](ρ, f ext.Typed[ext.Fun[Type0, ExtendedNonnegReal]]) Fact {
 	return th.fact.At(ρ, f)
 }

@@ -7,6 +7,7 @@
 package greedy_basis_tree
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -45,7 +46,7 @@ func (th potentialTreeBasisThm) Inst(bindB, bindA TypeBinding) Fact {
 	return Inst(th.entry, bindB, bindA)
 }
 
-func (th potentialTreeBasisThm) At[Type0, Type1 TypePhantom](V Typed[Set[Type0]], R, T Typed[Fun2[Type0, Type0, Bool]], F Typed[FieldOps[Type1]], u, v Typed[Fun[Set[Type0], Type0]], x Typed[Type0]) Fact {
+func (th potentialTreeBasisThm) At[Type0, Type1 TypePhantom](V ext.Typed[ext.Set[Type0]], R, T ext.Typed[ext.Fun2[Type0, Type0, Bool]], F ext.Typed[FieldOps[Type1]], u, v ext.Typed[ext.Fun[ext.Set[Type0], Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1]()).At(V, R, T, F, u, v, x)
 }
 
@@ -57,7 +58,7 @@ func (th potentialTreeBasisThm) Read(instance any) potentialTreeBasisReading {
 	return potentialTreeBasisReading{fact: Read(th.entry, instance)}
 }
 
-func (th potentialTreeBasisReading) At[Type0, Type1 TypePhantom](R, T Typed[Fun2[Type0, Type0, Bool]], F Typed[FieldOps[Type1]], u, v Typed[Fun[Set[Type0], Type0]], x *Member[Type0, on.Any]) proof.PremiseGroup {
+func (th potentialTreeBasisReading) At[Type0, Type1 TypePhantom](R, T ext.Typed[ext.Fun2[Type0, Type0, Bool]], F ext.Typed[FieldOps[Type1]], u, v ext.Typed[ext.Fun[ext.Set[Type0], Type0]], x *proof.Member[Type0, on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(R, T, F, u, v, x), x)
 }
 
@@ -73,7 +74,7 @@ func (th thresholdBasisThm) Inst(bindA, bindB, bindI TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindI)
 }
 
-func (th thresholdBasisThm) At[Type0, Type1, Type2 TypePhantom](F Typed[FieldOps[Type0]], M Typed[ModuleOps[Type0, Type1]], I Typed[Set[Type2]], x Typed[Fun[Type2, Type1]], w Typed[Fun[Type2, Real]]) Fact {
+func (th thresholdBasisThm) At[Type0, Type1, Type2 TypePhantom](F ext.Typed[FieldOps[Type0]], M ext.Typed[ModuleOps[Type0, Type1]], I ext.Typed[ext.Set[Type2]], x ext.Typed[ext.Fun[Type2, Type1]], w ext.Typed[ext.Fun[Type2, Real]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindI[Type2]()).At(F, M, I, x, w)
 }
 
@@ -88,7 +89,7 @@ func (th thresholdBasisThm) Read[S interface {
 	return thresholdBasisReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th thresholdBasisReading[Car0]) At[Type0, Type1, Type2 TypePhantom](M Typed[ModuleOps[Type0, Type1]], I Typed[Set[Type2]], x Typed[Fun[Type2, Type1]], w Typed[Fun[Type2, Real]]) Fact {
+func (th thresholdBasisReading[Car0]) At[Type0, Type1, Type2 TypePhantom](M ext.Typed[ModuleOps[Type0, Type1]], I ext.Typed[ext.Set[Type2]], x ext.Typed[ext.Fun[Type2, Type1]], w ext.Typed[ext.Fun[Type2, Real]]) Fact {
 	return th.fact.At(M, I, x, w)
 }
 
@@ -104,7 +105,7 @@ func (th treeThresholdSpanThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th treeThresholdSpanThm) At[Type0 TypePhantom](V Typed[Set[Type0]], R, T Typed[Fun2[Type0, Type0, Bool]], w Typed[Fun[Set[Type0], Real]], t Typed[Real]) Fact {
+func (th treeThresholdSpanThm) At[Type0 TypePhantom](V ext.Typed[ext.Set[Type0]], R, T ext.Typed[ext.Fun2[Type0, Type0, Bool]], w ext.Typed[ext.Fun[ext.Set[Type0], Real]], t ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(V, R, T, w, t)
 }
 
@@ -116,6 +117,6 @@ func (th treeThresholdSpanThm) Read(instance any) treeThresholdSpanReading {
 	return treeThresholdSpanReading{fact: Read(th.entry, instance)}
 }
 
-func (th treeThresholdSpanReading) At[Type0 TypePhantom](R, T Typed[Fun2[Type0, Type0, Bool]], w Typed[Fun[Set[Type0], Real]], t Typed[Real]) Fact {
+func (th treeThresholdSpanReading) At[Type0 TypePhantom](R, T ext.Typed[ext.Fun2[Type0, Type0, Bool]], w ext.Typed[ext.Fun[ext.Set[Type0], Real]], t ext.Typed[Real]) Fact {
 	return th.fact.At(R, T, w, t)
 }

@@ -7,6 +7,7 @@
 package outer_measure
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/real/extended_nonneg_real"
@@ -49,7 +50,7 @@ func (th outerMeasureOnThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.ProofEntry)
 }
 
-func (th outerMeasureOnThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]]) Fact {
+func (th outerMeasureOnThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]]) Fact {
 	return th.Inst[Type0]().At(Ω, μ)
 }
 
@@ -65,7 +66,7 @@ func (th subadditiveThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th subadditiveThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], s, t Typed[Set[Type0]]) Fact {
+func (th subadditiveThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], s, t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(Ω, μ, s, t)
 }
 
@@ -80,6 +81,6 @@ func (th subadditiveThm) Read[S interface {
 	return subadditiveReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th subadditiveReading[Car0]) At[Type0 TypePhantom](s, t Typed[Set[Type0]]) Fact {
+func (th subadditiveReading[Car0]) At[Type0 TypePhantom](s, t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(s, t)
 }

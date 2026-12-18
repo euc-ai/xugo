@@ -8,6 +8,7 @@ package preorder_category
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/category/category"
 	"github.com/euc-ai/xugo/library/registry"
@@ -36,7 +37,7 @@ func (th preorderCategoryThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th preorderCategoryThm) At[Type0 TypePhantom](R Typed[Fun2[Type0, Type0, Bool]], c Typed[Set[Type0]]) Fact {
+func (th preorderCategoryThm) At[Type0 TypePhantom](R ext.Typed[ext.Fun2[Type0, Type0, Bool]], c ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(R, c)
 }
 
@@ -48,7 +49,7 @@ func (th preorderCategoryThm) Read(instance any) preorderCategoryReading {
 	return preorderCategoryReading{fact: Read(th.entry, instance)}
 }
 
-func (th preorderCategoryReading) At[Type0 TypePhantom](c Typed[Set[Type0]]) Fact {
+func (th preorderCategoryReading) At[Type0 TypePhantom](c ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(c)
 }
 
@@ -68,7 +69,7 @@ func (th preorderCategoryDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th preorderCategoryDefThm) At[Type0 TypePhantom](R Typed[Fun2[Type0, Type0, Bool]], c Typed[Set[Type0]]) Fact {
+func (th preorderCategoryDefThm) At[Type0 TypePhantom](R ext.Typed[ext.Fun2[Type0, Type0, Bool]], c ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(R, c)
 }
 
@@ -84,6 +85,6 @@ func (th preorderCategoryThinThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th preorderCategoryThinThm) At[Type0 TypePhantom](R Typed[Fun2[Type0, Type0, Bool]], c Typed[Set[Type0]], t, t_ Typed[MorphismTriple[Type0, Bool]]) Fact {
+func (th preorderCategoryThinThm) At[Type0 TypePhantom](R ext.Typed[ext.Fun2[Type0, Type0, Bool]], c ext.Typed[ext.Set[Type0]], t, t_ ext.Typed[MorphismTriple[Type0, Bool]]) Fact {
 	return th.Inst[Type0]().At(R, c, t, t_)
 }

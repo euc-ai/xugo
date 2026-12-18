@@ -8,6 +8,7 @@ package real_polynomial
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -21,7 +22,7 @@ func (th addThm) DepName() string { return th.entry.Name }
 
 func (th addThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th addThm) At(p, q Typed[Fun[Real, Real]]) Fact {
+func (th addThm) At(p, q ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return At(th.entry, p, q)
 }
 
@@ -33,7 +34,7 @@ func (th addThm) Read(instance any) addReading {
 	return addReading{fact: Read(th.entry, instance)}
 }
 
-func (th addReading) At(q Typed[Fun[Real, Real]]) Fact {
+func (th addReading) At(q ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return th.fact.At(q)
 }
 
@@ -45,7 +46,7 @@ func (th composeThm) DepName() string { return th.entry.Name }
 
 func (th composeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th composeThm) At(q, p Typed[Fun[Real, Real]]) Fact {
+func (th composeThm) At(q, p ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return At(th.entry, q, p)
 }
 
@@ -57,7 +58,7 @@ func (th composeThm) Read(instance any) composeReading {
 	return composeReading{fact: Read(th.entry, instance)}
 }
 
-func (th composeReading) At(p Typed[Fun[Real, Real]]) Fact {
+func (th composeReading) At(p ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return th.fact.At(p)
 }
 
@@ -69,7 +70,7 @@ func (th constThm) DepName() string { return th.entry.Name }
 
 func (th constThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th constThm) At(c Typed[Real]) Fact {
+func (th constThm) At(c ext.Typed[Real]) Fact {
 	return At(th.entry, c)
 }
 
@@ -81,7 +82,7 @@ func (th differenceFactorsThm) DepName() string { return th.entry.Name }
 
 func (th differenceFactorsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th differenceFactorsThm) At(a Typed[Fun[Nat, Real]], x, y Typed[Real], n Typed[Nat]) Fact {
+func (th differenceFactorsThm) At(a ext.Typed[ext.Fun[Nat, Real]], x, y ext.Typed[Real], n ext.Typed[Nat]) Fact {
 	return At(th.entry, a, x, y, n)
 }
 
@@ -93,7 +94,7 @@ func (th finiteLevelSetsThm) DepName() string { return th.entry.Name }
 
 func (th finiteLevelSetsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th finiteLevelSetsThm) At(p Typed[Fun[Real, Real]], a Typed[Real]) Fact {
+func (th finiteLevelSetsThm) At(p ext.Typed[ext.Fun[Real, Real]], a ext.Typed[Real]) Fact {
 	return At(th.entry, p, a)
 }
 
@@ -105,7 +106,7 @@ func (th finiteLevelSetsThm) Read(instance any) finiteLevelSetsReading {
 	return finiteLevelSetsReading{fact: Read(th.entry, instance)}
 }
 
-func (th finiteLevelSetsReading) At(a Typed[Real]) Fact {
+func (th finiteLevelSetsReading) At(a ext.Typed[Real]) Fact {
 	return th.fact.At(a)
 }
 
@@ -117,7 +118,7 @@ func (th finiteRootsIffNonzeroThm) DepName() string { return th.entry.Name }
 
 func (th finiteRootsIffNonzeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th finiteRootsIffNonzeroThm) At(n Typed[Nat], c Typed[Fun[Nat, Real]]) Fact {
+func (th finiteRootsIffNonzeroThm) At(n ext.Typed[Nat], c ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, n, c)
 }
 
@@ -129,7 +130,7 @@ func (th hornerThm) DepName() string { return th.entry.Name }
 
 func (th hornerThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th hornerThm) At(m Typed[Nat], c Typed[Fun[Nat, Real]], x Typed[Real]) Fact {
+func (th hornerThm) At(m ext.Typed[Nat], c ext.Typed[ext.Fun[Nat, Real]], x ext.Typed[Real]) Fact {
 	return At(th.entry, m, c, x)
 }
 
@@ -141,7 +142,7 @@ func (th hornerInductionThm) DepName() string { return th.entry.Name }
 
 func (th hornerInductionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th hornerInductionThm) At(P Typed[Set[Fun[Real, Real]]], m Typed[Nat], c Typed[Fun[Nat, Real]]) Fact {
+func (th hornerInductionThm) At(P ext.Typed[ext.Set[ext.Fun[Real, Real]]], m ext.Typed[Nat], c ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, P, m, c)
 }
 
@@ -169,7 +170,7 @@ func (th inductionThm) DepName() string { return th.entry.Name }
 
 func (th inductionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th inductionThm) At(P Typed[Set[Fun[Real, Real]]], p Typed[Fun[Real, Real]]) Fact {
+func (th inductionThm) At(P ext.Typed[ext.Set[ext.Fun[Real, Real]]], p ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return At(th.entry, P, p)
 }
 
@@ -181,7 +182,7 @@ func (th inductionThm) Read(instance any) inductionReading {
 	return inductionReading{fact: Read(th.entry, instance)}
 }
 
-func (th inductionReading) At(P Typed[Set[Fun[Real, Real]]]) Fact {
+func (th inductionReading) At(P ext.Typed[ext.Set[ext.Fun[Real, Real]]]) Fact {
 	return th.fact.At(P)
 }
 
@@ -193,7 +194,7 @@ func (th mulThm) DepName() string { return th.entry.Name }
 
 func (th mulThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th mulThm) At(p, q Typed[Fun[Real, Real]]) Fact {
+func (th mulThm) At(p, q ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return At(th.entry, p, q)
 }
 
@@ -205,7 +206,7 @@ func (th mulThm) Read(instance any) mulReading {
 	return mulReading{fact: Read(th.entry, instance)}
 }
 
-func (th mulReading) At(q Typed[Fun[Real, Real]]) Fact {
+func (th mulReading) At(q ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return th.fact.At(q)
 }
 
@@ -217,7 +218,7 @@ func (th negThm) DepName() string { return th.entry.Name }
 
 func (th negThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th negThm) At(p Typed[Fun[Real, Real]]) Fact {
+func (th negThm) At(p ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return At(th.entry, p)
 }
 
@@ -233,7 +234,7 @@ func (th polynomialFunctionDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th polynomialFunctionDefThm) At(f Typed[Fun[Real, Real]]) Fact {
+func (th polynomialFunctionDefThm) At(f ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return At(th.entry, f)
 }
 
@@ -245,7 +246,7 @@ func (th powThm) DepName() string { return th.entry.Name }
 
 func (th powThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th powThm) At(p Typed[Fun[Real, Real]], n Typed[Nat]) Fact {
+func (th powThm) At(p ext.Typed[ext.Fun[Real, Real]], n ext.Typed[Nat]) Fact {
 	return At(th.entry, p, n)
 }
 
@@ -257,7 +258,7 @@ func (th powThm) Read(instance any) powReading {
 	return powReading{fact: Read(th.entry, instance)}
 }
 
-func (th powReading) At(n Typed[Nat]) Fact {
+func (th powReading) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -269,7 +270,7 @@ func (th rootBoundThm) DepName() string { return th.entry.Name }
 
 func (th rootBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rootBoundThm) At(n Typed[Nat], c Typed[Fun[Nat, Real]]) Fact {
+func (th rootBoundThm) At(n ext.Typed[Nat], c ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, n, c)
 }
 
@@ -281,7 +282,7 @@ func (th scalarLeftThm) DepName() string { return th.entry.Name }
 
 func (th scalarLeftThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th scalarLeftThm) At(p Typed[Fun[Real, Real]], c Typed[Real]) Fact {
+func (th scalarLeftThm) At(p ext.Typed[ext.Fun[Real, Real]], c ext.Typed[Real]) Fact {
 	return At(th.entry, p, c)
 }
 
@@ -293,7 +294,7 @@ func (th scalarLeftThm) Read(instance any) scalarLeftReading {
 	return scalarLeftReading{fact: Read(th.entry, instance)}
 }
 
-func (th scalarLeftReading) At(c Typed[Real]) Fact {
+func (th scalarLeftReading) At(c ext.Typed[Real]) Fact {
 	return th.fact.At(c)
 }
 
@@ -305,7 +306,7 @@ func (th scalarRightThm) DepName() string { return th.entry.Name }
 
 func (th scalarRightThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th scalarRightThm) At(p Typed[Fun[Real, Real]], c Typed[Real]) Fact {
+func (th scalarRightThm) At(p ext.Typed[ext.Fun[Real, Real]], c ext.Typed[Real]) Fact {
 	return At(th.entry, p, c)
 }
 
@@ -317,7 +318,7 @@ func (th scalarRightThm) Read(instance any) scalarRightReading {
 	return scalarRightReading{fact: Read(th.entry, instance)}
 }
 
-func (th scalarRightReading) At(c Typed[Real]) Fact {
+func (th scalarRightReading) At(c ext.Typed[Real]) Fact {
 	return th.fact.At(c)
 }
 
@@ -329,7 +330,7 @@ func (th subThm) DepName() string { return th.entry.Name }
 
 func (th subThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th subThm) At(p, q Typed[Fun[Real, Real]]) Fact {
+func (th subThm) At(p, q ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return At(th.entry, p, q)
 }
 
@@ -341,7 +342,7 @@ func (th subThm) Read(instance any) subReading {
 	return subReading{fact: Read(th.entry, instance)}
 }
 
-func (th subReading) At(q Typed[Fun[Real, Real]]) Fact {
+func (th subReading) At(q ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return th.fact.At(q)
 }
 
@@ -357,7 +358,7 @@ func (th sumThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th sumThm) At[Type0 TypePhantom](s Typed[Set[Type0]], p Typed[Fun2[Real, Type0, Real]]) Fact {
+func (th sumThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], p ext.Typed[ext.Fun2[Real, Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(s, p)
 }
 
@@ -369,7 +370,7 @@ func (th sumThm) Read(instance any) sumReading {
 	return sumReading{fact: Read(th.entry, instance)}
 }
 
-func (th sumReading) At[Type0 TypePhantom](p Typed[Fun2[Real, Type0, Real]]) Fact {
+func (th sumReading) At[Type0 TypePhantom](p ext.Typed[ext.Fun2[Real, Type0, Real]]) Fact {
 	return th.fact.At(p)
 }
 
@@ -381,7 +382,7 @@ func (th timesXThm) DepName() string { return th.entry.Name }
 
 func (th timesXThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th timesXThm) At(p Typed[Fun[Real, Real]]) Fact {
+func (th timesXThm) At(p ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return At(th.entry, p)
 }
 

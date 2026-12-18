@@ -7,6 +7,7 @@
 package good_localization
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -36,7 +37,7 @@ func (th finiteModelsAgreeAfterLocalizationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th finiteModelsAgreeAfterLocalizationThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, B, C Typed[Set[Type0]]) Fact {
+func (th finiteModelsAgreeAfterLocalizationThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, B, C ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, S, B, C)
 }
 
@@ -51,7 +52,7 @@ func (th finiteModelsAgreeAfterLocalizationThm) Read[S interface {
 	return finiteModelsAgreeAfterLocalizationReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th finiteModelsAgreeAfterLocalizationReading[Car0]) At[Type0 TypePhantom](S, B, C Typed[Set[Type0]]) Fact {
+func (th finiteModelsAgreeAfterLocalizationReading[Car0]) At[Type0 TypePhantom](S, B, C ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S, B, C)
 }
 
@@ -67,7 +68,7 @@ func (th modelsAgreeInSubfieldThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th modelsAgreeInSubfieldThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, S, B, C Typed[Set[Type0]]) Fact {
+func (th modelsAgreeInSubfieldThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, S, B, C ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, K, S, B, C)
 }
 
@@ -82,7 +83,7 @@ func (th modelsAgreeInSubfieldThm) Read[S interface {
 	return modelsAgreeInSubfieldReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th modelsAgreeInSubfieldReading[Car0]) At[Type0 TypePhantom](K, S, B, C Typed[Set[Type0]]) Fact {
+func (th modelsAgreeInSubfieldReading[Car0]) At[Type0 TypePhantom](K, S, B, C ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(K, S, B, C)
 }
 
@@ -98,7 +99,7 @@ func (th separablePolynomialGoodOpenThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th separablePolynomialGoodOpenThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S Typed[Set[Type0]], F Typed[Fun[Nat, Type0]]) Fact {
+func (th separablePolynomialGoodOpenThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S ext.Typed[ext.Set[Type0]], F ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(L, S, F)
 }
 
@@ -113,6 +114,6 @@ func (th separablePolynomialGoodOpenThm) Read[S interface {
 	return separablePolynomialGoodOpenReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th separablePolynomialGoodOpenReading[Car0]) At[Type0 TypePhantom](S Typed[Set[Type0]], F Typed[Fun[Nat, Type0]]) Fact {
+func (th separablePolynomialGoodOpenReading[Car0]) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], F ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(S, F)
 }

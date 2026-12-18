@@ -8,6 +8,7 @@ package open_site
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
@@ -50,7 +51,7 @@ func (th fineSheafAcyclicThm) Inst(bindB, bindA, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindB, bindA, bindD)
 }
 
-func (th fineSheafAcyclicThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], T Typed[Set[Set[Type1]]], F Typed[Fun[Set[Type1], ModuleOps[Type0, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type1], Bool], Type2, Type2]]) Fact {
+func (th fineSheafAcyclicThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], T ext.Typed[ext.Set[ext.Set[Type1]]], F ext.Typed[ext.Fun[ext.Set[Type1], ModuleOps[Type0, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type1], Bool], Type2, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindD[Type2]()).At(R, T, F, res)
 }
 
@@ -65,7 +66,7 @@ func (th fineSheafAcyclicThm) Read[S interface {
 	return fineSheafAcyclicReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fineSheafAcyclicReading[Car0]) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], F Typed[Fun[Set[Type1], ModuleOps[Type0, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type1], Bool], Type2, Type2]]) Fact {
+func (th fineSheafAcyclicReading[Car0]) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], F ext.Typed[ext.Fun[ext.Set[Type1], ModuleOps[Type0, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type1], Bool], Type2, Type2]]) Fact {
 	return th.fact.At(R, F, res)
 }
 
@@ -81,7 +82,7 @@ func (th inclusionsCoveringThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th inclusionsCoveringThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], W Typed[Set[Type0]], P Typed[Set[Set[Type0]]]) Fact {
+func (th inclusionsCoveringThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], W ext.Typed[ext.Set[Type0]], P ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T, W, P)
 }
 
@@ -93,7 +94,7 @@ func (th inclusionsCoveringThm) Read(instance any) inclusionsCoveringReading {
 	return inclusionsCoveringReading{fact: Read(th.entry, instance)}
 }
 
-func (th inclusionsCoveringReading) At[Type0 TypePhantom](P Typed[Set[Set[Type0]]]) Fact {
+func (th inclusionsCoveringReading) At[Type0 TypePhantom](P ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.fact.At(P)
 }
 
@@ -109,7 +110,7 @@ func (th locallyConstantRealSheafThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th locallyConstantRealSheafThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th locallyConstantRealSheafThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -136,7 +137,7 @@ func (th locallyConstantSheafThm) Inst(bindB, bindA, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindB, bindA, bindD)
 }
 
-func (th locallyConstantSheafThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], T Typed[Set[Set[Type1]]], N Typed[ModuleOps[Type0, Type2]]) Fact {
+func (th locallyConstantSheafThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], T ext.Typed[ext.Set[ext.Set[Type1]]], N ext.Typed[ModuleOps[Type0, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindD[Type2]()).At(R, T, N)
 }
 
@@ -151,7 +152,7 @@ func (th locallyConstantSheafThm) Read[S interface {
 	return locallyConstantSheafReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th locallyConstantSheafReading[Car0]) At[Type0, Type2 TypePhantom](R Typed[RingOps[Type0]], N Typed[ModuleOps[Type0, Type2]]) Fact {
+func (th locallyConstantSheafReading[Car0]) At[Type0, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], N ext.Typed[ModuleOps[Type0, Type2]]) Fact {
 	return th.fact.At(R, N)
 }
 
@@ -171,7 +172,7 @@ func (th locallyConstantSheafDefThm) Inst(bindA, bindB, bindD TypeBinding) Fact 
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th locallyConstantSheafDefThm) At[Type0, Type1, Type2 TypePhantom](T Typed[Set[Set[Type0]]], N Typed[ModuleOps[Type1, Type2]], U Typed[Set[Type0]]) Fact {
+func (th locallyConstantSheafDefThm) At[Type0, Type1, Type2 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], N ext.Typed[ModuleOps[Type1, Type2]], U ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(T, N, U)
 }
 
@@ -187,7 +188,7 @@ func (th openCoverInclusionsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th openCoverInclusionsThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], U Typed[Set[Type0]], 𝒮 Typed[Set[Set[Type0]]]) Fact {
+func (th openCoverInclusionsThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], U ext.Typed[ext.Set[Type0]], 𝒮 ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T, U, 𝒮)
 }
 
@@ -199,7 +200,7 @@ func (th openCoverInclusionsThm) Read(instance any) openCoverInclusionsReading {
 	return openCoverInclusionsReading{fact: Read(th.entry, instance)}
 }
 
-func (th openCoverInclusionsReading) At[Type0 TypePhantom](𝒮 Typed[Set[Set[Type0]]]) Fact {
+func (th openCoverInclusionsReading) At[Type0 TypePhantom](𝒮 ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.fact.At(𝒮)
 }
 
@@ -215,7 +216,7 @@ func (th openCoverOverlapComponentsThm) Inst(bindA, bindZ TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindZ)
 }
 
-func (th openCoverOverlapComponentsThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th openCoverOverlapComponentsThm) At[Type0, Type1 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindZ[Type1]()).At(T)
 }
 
@@ -246,7 +247,7 @@ func (th openInclusionsDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th openInclusionsDefThm) At[Type0 TypePhantom](U Typed[Set[Type0]], 𝒮 Typed[Set[Set[Type0]]]) Fact {
+func (th openInclusionsDefThm) At[Type0 TypePhantom](U ext.Typed[ext.Set[Type0]], 𝒮 ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(U, 𝒮)
 }
 
@@ -262,7 +263,7 @@ func (th openLocallyFiniteSectionSumThm) Inst(bindB, bindA, bindD, bindE TypeBin
 	return Inst(th.entry, bindB, bindA, bindD, bindE)
 }
 
-func (th openLocallyFiniteSectionSumThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], T Typed[Set[Set[Type1]]], F Typed[Fun[Set[Type1], ModuleOps[Type0, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type1], Bool], Type2, Type2]], W Typed[Set[Type1]], S Typed[Set[Type3]], h Typed[Fun2[Set[Type1], Type3, Type2]]) Fact {
+func (th openLocallyFiniteSectionSumThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], T ext.Typed[ext.Set[ext.Set[Type1]]], F ext.Typed[ext.Fun[ext.Set[Type1], ModuleOps[Type0, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type1], Bool], Type2, Type2]], W ext.Typed[ext.Set[Type1]], S ext.Typed[ext.Set[Type3]], h ext.Typed[ext.Fun2[ext.Set[Type1], Type3, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindE[Type3]()).At(R, T, F, res, W, S, h)
 }
 
@@ -277,7 +278,7 @@ func (th openLocallyFiniteSectionSumThm) Read[S interface {
 	return openLocallyFiniteSectionSumReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th openLocallyFiniteSectionSumReading[Car0]) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], F Typed[Fun[Set[Type1], ModuleOps[Type0, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type1], Bool], Type2, Type2]], W *Member[Set[Type1], Car0], S Typed[Set[Type3]], h Typed[Fun2[Set[Type1], Type3, Type2]]) proof.PremiseGroup {
+func (th openLocallyFiniteSectionSumReading[Car0]) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], F ext.Typed[ext.Fun[ext.Set[Type1], ModuleOps[Type0, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type1], Bool], Type2, Type2]], W *proof.Member[ext.Set[Type1], Car0], S ext.Typed[ext.Set[Type3]], h ext.Typed[ext.Fun2[ext.Set[Type1], Type3, Type2]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(R, F, res, W, S, h), W)
 }
 
@@ -297,7 +298,7 @@ func (th openOverlapTupleDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th openOverlapTupleDefThm) At[Type0 TypePhantom](p Typed[Nat], f Typed[Fun[Nat, MorphismTriple[Set[Type0], Bool]]]) Fact {
+func (th openOverlapTupleDefThm) At[Type0 TypePhantom](p ext.Typed[Nat], f ext.Typed[ext.Fun[Nat, MorphismTriple[ext.Set[Type0], Bool]]]) Fact {
 	return th.Inst[Type0]().At(p, f)
 }
 
@@ -317,7 +318,7 @@ func (th openPartitionOperatorsDefThm) Inst(bindB, bindA, bindD TypeBinding) Fac
 	return Inst(th.entry, bindB, bindA, bindD)
 }
 
-func (th openPartitionOperatorsDefThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], T Typed[Set[Set[Type1]]], F Typed[Fun[Set[Type1], ModuleOps[Type0, Type2]]], res Typed[Fun2[MorphismTriple[Set[Type1], Bool], Type2, Type2]], U Typed[Set[Type1]], S Typed[Set[MorphismTriple[Set[Type1], Bool]]], e Typed[Fun3[MorphismTriple[Set[Type1], Bool], Set[Type1], Type2, Type2]]) Fact {
+func (th openPartitionOperatorsDefThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], T ext.Typed[ext.Set[ext.Set[Type1]]], F ext.Typed[ext.Fun[ext.Set[Type1], ModuleOps[Type0, Type2]]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type1], Bool], Type2, Type2]], U ext.Typed[ext.Set[Type1]], S ext.Typed[ext.Set[MorphismTriple[ext.Set[Type1], Bool]]], e ext.Typed[ext.Fun3[MorphismTriple[ext.Set[Type1], Bool], ext.Set[Type1], Type2, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindD[Type2]()).At(R, T, F, res, U, S, e)
 }
 
@@ -333,7 +334,7 @@ func (th openSiteConservativePointsThm) Inst(bindA, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindD)
 }
 
-func (th openSiteConservativePointsThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th openSiteConservativePointsThm) At[Type0, Type1 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindD[Type1]()).At(T)
 }
 
@@ -360,7 +361,7 @@ func (th openSiteCoverageThm) Inst(bindA, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindD)
 }
 
-func (th openSiteCoverageThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th openSiteCoverageThm) At[Type0, Type1 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindD[Type1]()).At(T)
 }
 
@@ -391,7 +392,7 @@ func (th openSiteCoverageDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th openSiteCoverageDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], U Typed[Set[Type0]]) Fact {
+func (th openSiteCoverageDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], U ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, U)
 }
 
@@ -411,7 +412,7 @@ func (th openSiteDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th openSiteDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th openSiteDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -431,7 +432,7 @@ func (th openSiteLiftsDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th openSiteLiftsDefThm) At[Type0 TypePhantom](x Typed[Type0], V Typed[Set[Type0]]) Fact {
+func (th openSiteLiftsDefThm) At[Type0 TypePhantom](x ext.Typed[Type0], V ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(x, V)
 }
 
@@ -447,7 +448,7 @@ func (th openSitePartsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th openSitePartsThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th openSitePartsThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -463,7 +464,7 @@ func (th openSitePresheafThm) Inst(bindA, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindD)
 }
 
-func (th openSitePresheafThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], F Typed[Fun2[Set[Type0], Type1, Bool]], res Typed[Fun2[MorphismTriple[Set[Type0], Bool], Type1, Type1]]) Fact {
+func (th openSitePresheafThm) At[Type0, Type1 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], F ext.Typed[ext.Fun2[ext.Set[Type0], Type1, Bool]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], Bool], Type1, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindD[Type1]()).At(T, F, res)
 }
 
@@ -478,7 +479,7 @@ func (th openSitePresheafThm) Read[S interface {
 	return openSitePresheafReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th openSitePresheafReading[Car0]) At[Type0, Type1 TypePhantom](F Typed[Fun2[Set[Type0], Type1, Bool]], res Typed[Fun2[MorphismTriple[Set[Type0], Bool], Type1, Type1]]) Fact {
+func (th openSitePresheafReading[Car0]) At[Type0, Type1 TypePhantom](F ext.Typed[ext.Fun2[ext.Set[Type0], Type1, Bool]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], Bool], Type1, Type1]]) Fact {
 	return th.fact.At(F, res)
 }
 
@@ -494,7 +495,7 @@ func (th openSiteResolutionComparisonThm) Inst(bindA, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindD)
 }
 
-func (th openSiteResolutionComparisonThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], E Typed[Fun[Set[Type0], ComplexOps[Real, Type1]]], r Typed[Fun3[Nat, MorphismTriple[Set[Type0], Bool], Type1, Type1]], ε Typed[Fun2[Set[Type0], Fun[Type0, Real], Type1]], U Typed[Set[Type0]], k Typed[Nat]) Fact {
+func (th openSiteResolutionComparisonThm) At[Type0, Type1 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], E ext.Typed[ext.Fun[ext.Set[Type0], ComplexOps[Real, Type1]]], r ext.Typed[ext.Fun3[Nat, MorphismTriple[ext.Set[Type0], Bool], Type1, Type1]], ε ext.Typed[ext.Fun2[ext.Set[Type0], ext.Fun[Type0, Real], Type1]], U ext.Typed[ext.Set[Type0]], k ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindD[Type1]()).At(T, E, r, ε, U, k)
 }
 
@@ -509,7 +510,7 @@ func (th openSiteResolutionComparisonThm) Read[S interface {
 	return openSiteResolutionComparisonReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th openSiteResolutionComparisonReading[Car0]) At[Type0, Type1 TypePhantom](E Typed[Fun[Set[Type0], ComplexOps[Real, Type1]]], r Typed[Fun3[Nat, MorphismTriple[Set[Type0], Bool], Type1, Type1]], ε Typed[Fun2[Set[Type0], Fun[Type0, Real], Type1]], U *Member[Set[Type0], Car0], k Typed[Nat]) proof.PremiseGroup {
+func (th openSiteResolutionComparisonReading[Car0]) At[Type0, Type1 TypePhantom](E ext.Typed[ext.Fun[ext.Set[Type0], ComplexOps[Real, Type1]]], r ext.Typed[ext.Fun3[Nat, MorphismTriple[ext.Set[Type0], Bool], Type1, Type1]], ε ext.Typed[ext.Fun2[ext.Set[Type0], ext.Fun[Type0, Real], Type1]], U *proof.Member[ext.Set[Type0], Car0], k ext.Typed[Nat]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(E, r, ε, U, k), U)
 }
 
@@ -525,7 +526,7 @@ func (th openSiteSheafThm) Inst(bindA, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindD)
 }
 
-func (th openSiteSheafThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], F Typed[Fun2[Set[Type0], Type1, Bool]], res Typed[Fun2[MorphismTriple[Set[Type0], Bool], Type1, Type1]]) Fact {
+func (th openSiteSheafThm) At[Type0, Type1 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], F ext.Typed[ext.Fun2[ext.Set[Type0], Type1, Bool]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], Bool], Type1, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindD[Type1]()).At(T, F, res)
 }
 
@@ -540,7 +541,7 @@ func (th openSiteSheafThm) Read[S interface {
 	return openSiteSheafReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th openSiteSheafReading[Car0]) At[Type0, Type1 TypePhantom](F Typed[Fun2[Set[Type0], Type1, Bool]], res Typed[Fun2[MorphismTriple[Set[Type0], Bool], Type1, Type1]]) Fact {
+func (th openSiteSheafReading[Car0]) At[Type0, Type1 TypePhantom](F ext.Typed[ext.Fun2[ext.Set[Type0], Type1, Bool]], res ext.Typed[ext.Fun2[MorphismTriple[ext.Set[Type0], Bool], Type1, Type1]]) Fact {
 	return th.fact.At(F, res)
 }
 
@@ -556,6 +557,6 @@ func (th openTopologyCoverageThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th openTopologyCoverageThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th openTopologyCoverageThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }

@@ -82,10 +82,12 @@ On a Galois extension the sum of the conjugates is a `K`-linear form into
 (`field_automorphism.GaloisTraceFixed`), and `GaloisIffFixed` reads the
 fixed field as `K`. The norm is the product of the conjugates
 (`GaloisNormProduct`): enumerate the `[L : K]` automorphisms `σ(j)` alongside
-an indexed `K`-basis `e(i)`; the matrix `P = (σ(j)(e(i)))` is nonsingular by
-Dedekind's lemma tested on the basis (`field_automorphism.DedekindOnBasis`),
-and with `T` the matrix of multiplication by `x` and `D` the diagonal of the
-`σ(j)(x)`, `Tᵀ·P = P·D`, so the norm `det T` is `det D`.
+an indexed `K`-basis `e(i)`; the column map of the matrix
+`P = (σ(j)(e(i)))` has trivial kernel by Dedekind's lemma tested on the
+basis (`field_automorphism.DedekindOnBasis`), so `P` is nonsingular
+(`determinant.ColumnMapKernelNonsingular`), and with `T` the matrix of
+multiplication by `x` and `D` the diagonal of the `σ(j)(x)`, `Tᵀ·P = P·D`,
+so the norm `det T` is `det D` (`determinant.SimilarTraceDeterminant`).
 
 A root field is Galois (`SeparableRootFieldGalois`): adjoining to a subfield
 `K` of `L` every root of finitely many separable polynomials over `K` that
@@ -132,3 +134,10 @@ automorphism; `GaloisIffCard` concludes.
 | `RestrictionOnto` | for `M` Galois over `K` and `E` normal, restriction maps `field_automorphisms(L, K, M)` onto `field_automorphisms(L, K, E)` |
 | `NormalIffNormalSubgroup` | `E` is normal over `K` exactly when its fixing automorphisms are normal in those fixing `K` |
 | `QuotientGalois` | `E` is Galois over `K`, and `induced_map(λp. permutation_restrict(E, p))` is a group isomorphism from `galois_group(L, K, M)` modulo `field_automorphisms(L, E, M)` onto `galois_group(L, K, E)` |
+| `RestrictFieldGalois` | Being Galois, and the automorphisms over a base, read a field's operations alone, so they are unchanged when the field is restricted to a set. |
+
+## Normal bases
+
+| Member | Statement |
+|---|---|
+| `CyclicNormalBasis` | A cyclic Galois extension in characteristic zero has a normal basis: the conjugates of one element form a basis. |

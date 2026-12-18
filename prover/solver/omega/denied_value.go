@@ -150,11 +150,13 @@ func (c comparisonCarrier) deniedBound(t Term) (denial, bool) {
 func (c *ArithCtx) withHyp(h Term) *ArithCtx {
 	simplified, bridges := preSimpHyps([]Term{h}, c.hypFreeSimp)
 	hyps := append(slices.Clone(c.hyps), h)
+	defs, leafDefs := decisionAndLeafDefinitions(hyps, c.policy, c.reader)
 	return &ArithCtx{
 		hyps:           hyps,
 		simplifiedHyps: append(slices.Clone(c.simplifiedHyps), simplified...),
 		bridges:        append(slices.Clone(c.bridges), bridges...),
-		defs:           readAtDefinitions(hyps, c.policy),
+		defs:           defs,
+		leafDefs:       leafDefs,
 		hypFreeSimp:    c.hypFreeSimp,
 		policy:         c.policy,
 		reader:         c.reader,

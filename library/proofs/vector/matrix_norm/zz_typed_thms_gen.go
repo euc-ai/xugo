@@ -7,6 +7,7 @@
 package matrix_norm
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/topology/topological_space"
@@ -26,7 +27,7 @@ func (th compactInjectiveMatrixBoundsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th compactInjectiveMatrixBoundsThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], K Typed[Set[Type0]], n, m Typed[Nat], G Typed[Fun3[Type0, Nat, Nat, Real]]) Fact {
+func (th compactInjectiveMatrixBoundsThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Set[Type0]], n, m ext.Typed[Nat], G ext.Typed[ext.Fun3[Type0, Nat, Nat, Real]]) Fact {
 	return th.Inst[Type0]().At(T, K, n, m, G)
 }
 
@@ -41,7 +42,7 @@ func (th compactInjectiveMatrixBoundsThm) Read[S interface {
 	return compactInjectiveMatrixBoundsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th compactInjectiveMatrixBoundsReading[Car0]) At[Type0 TypePhantom](K Typed[Set[Type0]], n, m Typed[Nat], G Typed[Fun3[Type0, Nat, Nat, Real]]) Fact {
+func (th compactInjectiveMatrixBoundsReading[Car0]) At[Type0 TypePhantom](K ext.Typed[ext.Set[Type0]], n, m ext.Typed[Nat], G ext.Typed[ext.Fun3[Type0, Nat, Nat, Real]]) Fact {
 	return th.fact.At(K, n, m, G)
 }
 
@@ -57,7 +58,7 @@ func (th compactPositiveHomogeneousBoundsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th compactPositiveHomogeneousBoundsThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], K Typed[Set[Type0]], n, d Typed[Nat], f Typed[Fun2[Type0, Fun[Nat, Real], Real]]) Fact {
+func (th compactPositiveHomogeneousBoundsThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Set[Type0]], n, d ext.Typed[Nat], f ext.Typed[ext.Fun2[Type0, ext.Fun[Nat, Real], Real]]) Fact {
 	return th.Inst[Type0]().At(T, K, n, d, f)
 }
 
@@ -72,7 +73,7 @@ func (th compactPositiveHomogeneousBoundsThm) Read[S interface {
 	return compactPositiveHomogeneousBoundsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th compactPositiveHomogeneousBoundsReading[Car0]) At[Type0 TypePhantom](K Typed[Set[Type0]], n, d Typed[Nat], f Typed[Fun2[Type0, Fun[Nat, Real], Real]]) Fact {
+func (th compactPositiveHomogeneousBoundsReading[Car0]) At[Type0 TypePhantom](K ext.Typed[ext.Set[Type0]], n, d ext.Typed[Nat], f ext.Typed[ext.Fun2[Type0, ext.Fun[Nat, Real], Real]]) Fact {
 	return th.fact.At(K, n, d, f)
 }
 
@@ -88,7 +89,7 @@ func (th compactPositiveQuadraticBoundsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th compactPositiveQuadraticBoundsThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], K Typed[Set[Type0]], n Typed[Nat], G Typed[Fun3[Type0, Nat, Nat, Real]]) Fact {
+func (th compactPositiveQuadraticBoundsThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Set[Type0]], n ext.Typed[Nat], G ext.Typed[ext.Fun3[Type0, Nat, Nat, Real]]) Fact {
 	return th.Inst[Type0]().At(T, K, n, G)
 }
 
@@ -103,7 +104,7 @@ func (th compactPositiveQuadraticBoundsThm) Read[S interface {
 	return compactPositiveQuadraticBoundsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th compactPositiveQuadraticBoundsReading[Car0]) At[Type0 TypePhantom](K Typed[Set[Type0]], n Typed[Nat], G Typed[Fun3[Type0, Nat, Nat, Real]]) Fact {
+func (th compactPositiveQuadraticBoundsReading[Car0]) At[Type0 TypePhantom](K ext.Typed[ext.Set[Type0]], n ext.Typed[Nat], G ext.Typed[ext.Fun3[Type0, Nat, Nat, Real]]) Fact {
 	return th.fact.At(K, n, G)
 }
 
@@ -119,7 +120,7 @@ func (th matrixActContinuousThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th matrixActContinuousThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], K Typed[Set[Type0]], n, m Typed[Nat], G Typed[Fun3[Type0, Nat, Nat, Real]]) Fact {
+func (th matrixActContinuousThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Set[Type0]], n, m ext.Typed[Nat], G ext.Typed[ext.Fun3[Type0, Nat, Nat, Real]]) Fact {
 	return th.Inst[Type0]().At(T, K, n, m, G)
 }
 
@@ -134,7 +135,7 @@ func (th matrixActContinuousThm) Read[S interface {
 	return matrixActContinuousReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th matrixActContinuousReading[Car0]) At[Type0 TypePhantom](K Typed[Set[Type0]], n, m Typed[Nat], G Typed[Fun3[Type0, Nat, Nat, Real]]) Fact {
+func (th matrixActContinuousReading[Car0]) At[Type0 TypePhantom](K ext.Typed[ext.Set[Type0]], n, m ext.Typed[Nat], G ext.Typed[ext.Fun3[Type0, Nat, Nat, Real]]) Fact {
 	return th.fact.At(K, n, m, G)
 }
 
@@ -150,7 +151,7 @@ func (th matrixActCoordinateContinuousThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th matrixActCoordinateContinuousThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], K Typed[Set[Type0]], n, i Typed[Nat], G Typed[Fun3[Type0, Nat, Nat, Real]]) Fact {
+func (th matrixActCoordinateContinuousThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[ext.Set[Type0]], n, i ext.Typed[Nat], G ext.Typed[ext.Fun3[Type0, Nat, Nat, Real]]) Fact {
 	return th.Inst[Type0]().At(T, K, n, i, G)
 }
 
@@ -165,6 +166,6 @@ func (th matrixActCoordinateContinuousThm) Read[S interface {
 	return matrixActCoordinateContinuousReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th matrixActCoordinateContinuousReading[Car0]) At[Type0 TypePhantom](K Typed[Set[Type0]], n, i Typed[Nat], G Typed[Fun3[Type0, Nat, Nat, Real]]) Fact {
+func (th matrixActCoordinateContinuousReading[Car0]) At[Type0 TypePhantom](K ext.Typed[ext.Set[Type0]], n, i ext.Typed[Nat], G ext.Typed[ext.Fun3[Type0, Nat, Nat, Real]]) Fact {
 	return th.fact.At(K, n, i, G)
 }

@@ -11,4 +11,7 @@ import (
 //go:embed lattice_poisson.cnf.pb
 var familyCNF []byte
 
-var family = registry.NewFamily("complex/lattice_poisson", familyCNF).WithCoerceDomain(RealDomain)
+var family = registry.NewFamily("complex/lattice_poisson", familyCNF).WithCoerceDomain(
+	RealDomain).WithAbbrev(Abbrev{
+	{Name: "lebesgueSets", Text: "{s:set(real) | lebesgue_measurable(s)}"},
+})

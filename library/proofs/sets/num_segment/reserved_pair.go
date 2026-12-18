@@ -2,7 +2,6 @@ package num_segment
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	card "github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -44,7 +43,7 @@ var AddressesAfterTwo = addressesAfterTwoThm{family.Add(registry.ProofEntry{
 		ext := a.Have(
 			"the larger address interval is finite",
 			"finite(«extended»)",
-			By(HasSizeBelowStrict.At(end), card.HasSizeDef.At(S, end)))
+			By(FiniteBelowStrict.At(end)))
 		lt := a.Have(
 			"the first two slots are present even for an empty index set",
 			"0<2+card(E) ∧ 1<2+card(E)",

@@ -104,6 +104,7 @@ f′ = f·g′ is a constant multiple of exp(g): f/exp(g) has derivative 0 there
 | `SinDerivative` | `complex_derivative_at(sin, z, cos(z))` |
 | `CosDerivative` | `complex_derivative_at(cos, z, −sin(z))` |
 | `ExpAdd` | `exp(z + w) = exp(z) * exp(w)` |
+| `ExpSum` | `finite(s) ⇒ exp(Σ_{i∈s} f(i)) = Π_{i∈s} exp(f(i))` |
 | `ExpNonzero` | `exp(z) ≠ &0` |
 | `AbsExp` | `\|exp(z)\| = exp(re(z))` |
 | `ExponentialOfPrimitive` | `∀f g f' g':(complex → complex). ∀c:real. (∀s:complex. c < re(s) ⇒ complex_derivative_at(f, s, f'(s))) ∧ (∀s:complex. c < re(s) ⇒ complex_derivative_at(g, s, g'(s))) ∧ (∀s:complex. c < re(s) ⇒ f'(s) = f(s) * g'(s)) ⇒ ∃C:complex. ∀s:complex. c < re(s) ⇒ f(s) = C * exp(g(s))` |

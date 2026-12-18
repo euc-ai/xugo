@@ -29,8 +29,7 @@ var LandauSingularity = landauSingularityThm{family.Add(registry.ProofEntry{
 			"        c < x ∧ x < c + r ⇒ " +
 			"        dirichlet_sums(λn:num. complex_of_real(a(n)), complex_of_real(x), f(complex_of_real(x))))",
 	},
-		"H24 · §3 · Arith/Thesis/Positive. Expand just to the right of c. In the leftward "+
-			"Taylor expansion the differentiated terms form a nonnegative double series. A "+
-			"regular disk crossing c would permit interchange and give convergence to its "+
-			"left. Group ideals with the same integer norm before applying this argument."),
+		"Expand just to the right of c. In the leftward Taylor expansion the differentiated terms form "+
+			"a nonnegative double series. A regular disk crossing c would permit interchange and give "+
+			"convergence to its left. Group ideals with the same integer norm before applying this argument."),
 })}

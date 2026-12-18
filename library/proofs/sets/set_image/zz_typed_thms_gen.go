@@ -7,6 +7,7 @@
 package set_image
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -24,7 +25,7 @@ func (th bijectionRestrictsThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th bijectionRestrictsThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], s, u Typed[Set[Type0]], t, v Typed[Set[Type1]]) Fact {
+func (th bijectionRestrictsThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], s, u ext.Typed[ext.Set[Type0]], t, v ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, s, u, t, v)
 }
 
@@ -36,7 +37,7 @@ func (th bijectionRestrictsThm) Read(instance any) bijectionRestrictsReading {
 	return bijectionRestrictsReading{fact: Read(th.entry, instance)}
 }
 
-func (th bijectionRestrictsReading) At[Type0, Type1 TypePhantom](u Typed[Set[Type0]], t, v Typed[Set[Type1]]) Fact {
+func (th bijectionRestrictsReading) At[Type0, Type1 TypePhantom](u ext.Typed[ext.Set[Type0]], t, v ext.Typed[ext.Set[Type1]]) Fact {
 	return th.fact.At(u, t, v)
 }
 
@@ -52,7 +53,7 @@ func (th existsInImageThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th existsInImageThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], s Typed[Set[Type0]], P Typed[Set[Type1]]) Fact {
+func (th existsInImageThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], s ext.Typed[ext.Set[Type0]], P ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, s, P)
 }
 
@@ -68,7 +69,7 @@ func (th forallInImageThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th forallInImageThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], s Typed[Set[Type0]], P Typed[Set[Type1]]) Fact {
+func (th forallInImageThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], s ext.Typed[ext.Set[Type0]], P ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, s, P)
 }
 
@@ -84,7 +85,7 @@ func (th forallInImagePairThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th forallInImagePairThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], P Typed[Fun2[Type1, Type1, Bool]], s Typed[Set[Type0]]) Fact {
+func (th forallInImagePairThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], P ext.Typed[ext.Fun2[Type1, Type1, Bool]], s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, P, s)
 }
 
@@ -100,7 +101,7 @@ func (th forallInImageTripleThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th forallInImageTripleThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], P Typed[Fun3[Type1, Type1, Type1, Bool]], s Typed[Set[Type0]]) Fact {
+func (th forallInImageTripleThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], P ext.Typed[ext.Fun3[Type1, Type1, Type1, Bool]], s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, P, s)
 }
 
@@ -116,7 +117,7 @@ func (th funInImageThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th funInImageThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], s Typed[Set[Type0]], x Typed[Type0]) Fact {
+func (th funInImageThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], s ext.Typed[ext.Set[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, s, x)
 }
 
@@ -128,7 +129,7 @@ func (th funInImageThm) Read(instance any) funInImageReading {
 	return funInImageReading{fact: Read(th.entry, instance)}
 }
 
-func (th funInImageReading) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]]) Fact {
+func (th funInImageReading) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.fact.At(f)
 }
 
@@ -144,7 +145,7 @@ func (th funInRangeThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th funInRangeThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], x Typed[Type0]) Fact {
+func (th funInRangeThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], x ext.Typed[Type0]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, x)
 }
 
@@ -160,7 +161,7 @@ func (th imageClausesThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th imageClausesThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], x Typed[Type0], s Typed[Set[Type0]]) Fact {
+func (th imageClausesThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], x ext.Typed[Type0], s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, x, s)
 }
 
@@ -176,7 +177,7 @@ func (th imageComposeThm) Inst(bindB, bindC, bindA TypeBinding) Fact {
 	return Inst(th.entry, bindB, bindC, bindA)
 }
 
-func (th imageComposeThm) At[Type0, Type1, Type2 TypePhantom](f Typed[Fun[Type0, Type1]], g Typed[Fun[Type2, Type0]], s Typed[Set[Type2]]) Fact {
+func (th imageComposeThm) At[Type0, Type1, Type2 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], g ext.Typed[ext.Fun[Type2, Type0]], s ext.Typed[ext.Set[Type2]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindA[Type2]()).At(f, g, s)
 }
 
@@ -192,7 +193,7 @@ func (th imageCongruenceThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th imageCongruenceThm) At[Type0, Type1 TypePhantom](f, g Typed[Fun[Type0, Type1]], s Typed[Set[Type0]]) Fact {
+func (th imageCongruenceThm) At[Type0, Type1 TypePhantom](f, g ext.Typed[ext.Fun[Type0, Type1]], s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, g, s)
 }
 
@@ -208,7 +209,7 @@ func (th imageDeleteInjThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th imageDeleteInjThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], s Typed[Set[Type0]], a Typed[Type0]) Fact {
+func (th imageDeleteInjThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], s ext.Typed[ext.Set[Type0]], a ext.Typed[Type0]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, s, a)
 }
 
@@ -224,7 +225,7 @@ func (th imageDiffInjThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th imageDiffInjThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], s, t Typed[Set[Type0]]) Fact {
+func (th imageDiffInjThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], s, t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, s, t)
 }
 
@@ -240,7 +241,7 @@ func (th imageDiffInjOnThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th imageDiffInjOnThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], s, t, u Typed[Set[Type0]]) Fact {
+func (th imageDiffInjOnThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], s, t, u ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, s, t, u)
 }
 
@@ -252,7 +253,7 @@ func (th imageDiffInjOnThm) Read(instance any) imageDiffInjOnReading {
 	return imageDiffInjOnReading{fact: Read(th.entry, instance)}
 }
 
-func (th imageDiffInjOnReading) At[Type0 TypePhantom](s, t Typed[Set[Type0]]) Fact {
+func (th imageDiffInjOnReading) At[Type0 TypePhantom](s, t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(s, t)
 }
 
@@ -268,7 +269,7 @@ func (th imageEqEmptyThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th imageEqEmptyThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], s Typed[Set[Type0]]) Fact {
+func (th imageEqEmptyThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, s)
 }
 
@@ -284,7 +285,7 @@ func (th imageEqOfSectionThm) Inst(bindB, bindA TypeBinding) Fact {
 	return Inst(th.entry, bindB, bindA)
 }
 
-func (th imageEqOfSectionThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], g Typed[Fun[Type1, Type0]], s Typed[Set[Type1]], t Typed[Set[Type0]]) Fact {
+func (th imageEqOfSectionThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], g ext.Typed[ext.Fun[Type1, Type0]], s ext.Typed[ext.Set[Type1]], t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1]()).At(f, g, s, t)
 }
 
@@ -300,7 +301,7 @@ func (th imageIThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th imageIThm) At[Type0 TypePhantom](s Typed[Set[Type0]]) Fact {
+func (th imageIThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s)
 }
 
@@ -316,7 +317,7 @@ func (th imageIdentityThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th imageIdentityThm) At[Type0 TypePhantom](s Typed[Set[Type0]]) Fact {
+func (th imageIdentityThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s)
 }
 
@@ -332,7 +333,7 @@ func (th imageInterInjThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th imageInterInjThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], s, t Typed[Set[Type0]]) Fact {
+func (th imageInterInjThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], s, t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, s, t)
 }
 
@@ -348,7 +349,7 @@ func (th imageInterInjOnThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th imageInterInjOnThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], s, t, u Typed[Set[Type0]]) Fact {
+func (th imageInterInjOnThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], s, t, u ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, s, t, u)
 }
 
@@ -360,7 +361,7 @@ func (th imageInterInjOnThm) Read(instance any) imageInterInjOnReading {
 	return imageInterInjOnReading{fact: Read(th.entry, instance)}
 }
 
-func (th imageInterInjOnReading) At[Type0 TypePhantom](s, t Typed[Set[Type0]]) Fact {
+func (th imageInterInjOnReading) At[Type0 TypePhantom](s, t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(s, t)
 }
 
@@ -376,7 +377,7 @@ func (th imageInterSubsetThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th imageInterSubsetThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], s, t Typed[Set[Type0]]) Fact {
+func (th imageInterSubsetThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], s, t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, s, t)
 }
 
@@ -392,7 +393,7 @@ func (th imageIntersSubsetThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th imageIntersSubsetThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], g Typed[Set[Set[Type0]]]) Fact {
+func (th imageIntersSubsetThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], g ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, g)
 }
 
@@ -408,7 +409,7 @@ func (th imageLeftInverseThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th imageLeftInverseThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], g Typed[Fun[Type1, Type0]], u, s Typed[Set[Type0]]) Fact {
+func (th imageLeftInverseThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], g ext.Typed[ext.Fun[Type1, Type0]], u, s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, g, u, s)
 }
 
@@ -420,7 +421,7 @@ func (th imageLeftInverseThm) Read(instance any) imageLeftInverseReading {
 	return imageLeftInverseReading{fact: Read(th.entry, instance)}
 }
 
-func (th imageLeftInverseReading) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], g Typed[Fun[Type1, Type0]]) Fact {
+func (th imageLeftInverseReading) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], g ext.Typed[ext.Fun[Type1, Type0]]) Fact {
 	return th.fact.At(f, g)
 }
 
@@ -436,7 +437,7 @@ func (th imageSquareThm) Inst(bindA, bindB, bindD, bindC TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindD, bindC)
 }
 
-func (th imageSquareThm) At[Type0, Type1, Type2, Type3 TypePhantom](p_1 Typed[Fun[Type0, Type1]], q_1 Typed[Fun[Type1, Type2]], p_2 Typed[Fun[Type0, Type3]], q_2 Typed[Fun[Type3, Type2]], s Typed[Set[Type0]]) Fact {
+func (th imageSquareThm) At[Type0, Type1, Type2, Type3 TypePhantom](p_1 ext.Typed[ext.Fun[Type0, Type1]], q_1 ext.Typed[ext.Fun[Type1, Type2]], p_2 ext.Typed[ext.Fun[Type0, Type3]], q_2 ext.Typed[ext.Fun[Type3, Type2]], s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindC[Type3]()).At(p_1, q_1, p_2, q_2, s)
 }
 
@@ -452,7 +453,7 @@ func (th imageSubsetThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th imageSubsetThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], s, t Typed[Set[Type0]]) Fact {
+func (th imageSubsetThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], s, t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, s, t)
 }
 
@@ -464,7 +465,7 @@ func (th imageSubsetThm) Read(instance any) imageSubsetReading {
 	return imageSubsetReading{fact: Read(th.entry, instance)}
 }
 
-func (th imageSubsetReading) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]]) Fact {
+func (th imageSubsetReading) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.fact.At(f)
 }
 
@@ -480,7 +481,7 @@ func (th imageSubsetIffThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th imageSubsetIffThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], s Typed[Set[Type0]], t Typed[Set[Type1]]) Fact {
+func (th imageSubsetIffThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], s ext.Typed[ext.Set[Type0]], t ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, s, t)
 }
 
@@ -496,7 +497,7 @@ func (th imageUnionThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th imageUnionThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], s, t Typed[Set[Type0]]) Fact {
+func (th imageUnionThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], s, t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, s, t)
 }
 
@@ -512,7 +513,7 @@ func (th imageUnionsThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th imageUnionsThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], s Typed[Set[Set[Type0]]]) Fact {
+func (th imageUnionsThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], s ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, s)
 }
 
@@ -528,7 +529,7 @@ func (th inRangeThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th inRangeThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], y Typed[Type1]) Fact {
+func (th inRangeThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], y ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, y)
 }
 
@@ -544,7 +545,7 @@ func (th injectiveImageThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th injectiveImageThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]]) Fact {
+func (th injectiveImageThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f)
 }
 
@@ -560,7 +561,7 @@ func (th injectiveOnImageThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th injectiveOnImageThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], u Typed[Set[Type0]]) Fact {
+func (th injectiveOnImageThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], u ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, u)
 }
 
@@ -576,7 +577,7 @@ func (th injectiveOnPreimageThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th injectiveOnPreimageThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], s Typed[Set[Type0]], u Typed[Set[Type1]]) Fact {
+func (th injectiveOnPreimageThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], s ext.Typed[ext.Set[Type0]], u ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, s, u)
 }
 
@@ -592,7 +593,7 @@ func (th injectivePreimageThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th injectivePreimageThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]]) Fact {
+func (th injectivePreimageThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f)
 }
 
@@ -608,7 +609,7 @@ func (th intersImageThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th intersImageThm) At[Type0, Type1 TypePhantom](f Typed[Fun2[Type0, Type1, Bool]], s Typed[Set[Type0]]) Fact {
+func (th intersImageThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun2[Type0, Type1, Bool]], s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, s)
 }
 
@@ -624,7 +625,7 @@ func (th simpleImageThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th simpleImageThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], s Typed[Set[Type0]]) Fact {
+func (th simpleImageThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, s)
 }
 
@@ -640,7 +641,7 @@ func (th simpleImageGenThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th simpleImageGenThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], P Typed[Set[Type0]]) Fact {
+func (th simpleImageGenThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], P ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, P)
 }
 
@@ -656,7 +657,7 @@ func (th subsetImageThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th subsetImageThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], s Typed[Set[Type1]], t Typed[Set[Type0]]) Fact {
+func (th subsetImageThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], s ext.Typed[ext.Set[Type1]], t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, s, t)
 }
 
@@ -672,7 +673,7 @@ func (th subsetImageInjThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th subsetImageInjThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], s Typed[Set[Type1]], t Typed[Set[Type0]]) Fact {
+func (th subsetImageInjThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], s ext.Typed[ext.Set[Type1]], t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, s, t)
 }
 
@@ -688,7 +689,7 @@ func (th surjectiveImageThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th surjectiveImageThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]]) Fact {
+func (th surjectiveImageThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f)
 }
 
@@ -704,7 +705,7 @@ func (th surjectiveImageEqThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th surjectiveImageEqThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], s Typed[Set[Type0]], t Typed[Set[Type1]]) Fact {
+func (th surjectiveImageEqThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], s ext.Typed[ext.Set[Type0]], t ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, s, t)
 }
 
@@ -720,7 +721,7 @@ func (th surjectiveImageThmThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th surjectiveImageThmThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]]) Fact {
+func (th surjectiveImageThmThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f)
 }
 
@@ -736,7 +737,7 @@ func (th surjectiveOnImageThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th surjectiveOnImageThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], u Typed[Set[Type0]], v Typed[Set[Type1]]) Fact {
+func (th surjectiveOnImageThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], u ext.Typed[ext.Set[Type0]], v ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, u, v)
 }
 
@@ -752,7 +753,7 @@ func (th surjectiveOnPreimageThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th surjectiveOnPreimageThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], s Typed[Set[Type0]], u Typed[Set[Type1]]) Fact {
+func (th surjectiveOnPreimageThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], s ext.Typed[ext.Set[Type0]], u ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, s, u)
 }
 
@@ -768,7 +769,7 @@ func (th surjectivePreimageThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th surjectivePreimageThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]]) Fact {
+func (th surjectivePreimageThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f)
 }
 
@@ -784,7 +785,7 @@ func (th unionsImageThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th unionsImageThm) At[Type0, Type1 TypePhantom](f Typed[Fun2[Type0, Type1, Bool]], s Typed[Set[Type0]]) Fact {
+func (th unionsImageThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun2[Type0, Type1, Bool]], s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, s)
 }
 
@@ -800,6 +801,6 @@ func (th unionsImageMonotoneThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th unionsImageMonotoneThm) At[Type0, Type1 TypePhantom](f, g Typed[Fun2[Type0, Type1, Bool]], s Typed[Set[Type0]]) Fact {
+func (th unionsImageMonotoneThm) At[Type0, Type1 TypePhantom](f, g ext.Typed[ext.Fun2[Type0, Type1, Bool]], s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, g, s)
 }

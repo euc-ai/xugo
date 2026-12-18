@@ -29,6 +29,7 @@ pairs through the projections.
 | `ProductNonnegIntegral` | Tonelli: for σ-finite factors the inner integrals are measurable and the integral over the product is either iterated integral |
 | `ProductIntegral` | Fubini: for σ-finite factors the integral of an integrable function over the product is either iterated integral |
 | `CaratheodoryFunctionMeasurable` | F on Ω × ℝ measurable in x for each t and continuous in t at each x ∈ Ω, the line's σ-algebra T holding the half-open intervals `⇒ real_measurable(set_cross(Ω, 𝕌), product_sigma(Ω, S, 𝕌, T), λp. F(fst(p), snd(p)))` |
+| `RealProductIntegral` | For σ-finite measures, u(x)·v(y) is integrable on the product with integral ∫u·∫v. |
 
 The framework mechanics are the standard ones — see
 `library/chapter_constitution.md`.

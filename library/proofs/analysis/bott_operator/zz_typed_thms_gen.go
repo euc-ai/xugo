@@ -8,6 +8,8 @@ package bott_operator
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
+	"github.com/euc-ai/xugo/ext/dimtypes"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
@@ -33,7 +35,7 @@ func (th bottFredholmIndexThm) DepName() string { return th.entry.Name }
 
 func (th bottFredholmIndexThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th bottFredholmIndexThm) At(n Typed[Nat]) Fact {
+func (th bottFredholmIndexThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -45,7 +47,7 @@ func (th gaussianKernelThm) DepName() string { return th.entry.Name }
 
 func (th gaussianKernelThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th gaussianKernelThm) At(n Typed[Nat], u Typed[Fun[Prod[Fun[Nat, Nat], Nat], Complex]]) Fact {
+func (th gaussianKernelThm) At(n ext.Typed[Nat], u ext.Typed[ext.Fun[ext.Prod[ext.Fun[Nat, Nat], Nat], Complex]]) Fact {
 	return At(th.entry, n, u)
 }
 
@@ -57,7 +59,7 @@ func (th gaussianPoincareThm) DepName() string { return th.entry.Name }
 
 func (th gaussianPoincareThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th gaussianPoincareThm) At(n Typed[Nat], f Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+func (th gaussianPoincareThm) At(n ext.Typed[Nat], f ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
 	return At(th.entry, n, f)
 }
 
@@ -69,7 +71,7 @@ func (th graphBoundedThm) DepName() string { return th.entry.Name }
 
 func (th graphBoundedThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th graphBoundedThm) At(n Typed[Nat]) Fact {
+func (th graphBoundedThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -81,7 +83,7 @@ func (th groundFrameIndependentThm) DepName() string { return th.entry.Name }
 
 func (th groundFrameIndependentThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th groundFrameIndependentThm) At(n Typed[Nat], O Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th groundFrameIndependentThm) At(n ext.Typed[Nat], O ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return At(th.entry, n, O)
 }
 
@@ -93,7 +95,7 @@ func (th hermiteCompleteThm) DepName() string { return th.entry.Name }
 
 func (th hermiteCompleteThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th hermiteCompleteThm) At(n Typed[Nat], f Typed[Fun[Fun[Nat, Real], Complex]]) Fact {
+func (th hermiteCompleteThm) At(n ext.Typed[Nat], f ext.Typed[ext.Fun[ext.Fun[Nat, Real], Complex]]) Fact {
 	return At(th.entry, n, f)
 }
 
@@ -113,7 +115,7 @@ func (th hermiteCorrespondenceThm) DepName() string { return th.entry.Name }
 
 func (th hermiteCorrespondenceThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th hermiteCorrespondenceThm) At(n Typed[Nat], u Typed[Fun[Prod[Fun[Nat, Nat], Nat], Complex]]) Fact {
+func (th hermiteCorrespondenceThm) At(n ext.Typed[Nat], u ext.Typed[ext.Fun[ext.Prod[ext.Fun[Nat, Nat], Nat], Complex]]) Fact {
 	return At(th.entry, n, u)
 }
 
@@ -133,7 +135,7 @@ func (th hermiteIntertwiningThm) DepName() string { return th.entry.Name }
 
 func (th hermiteIntertwiningThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th hermiteIntertwiningThm) At(n Typed[Nat], f Typed[Fun2[Fun[Nat, Real], Nat, Complex]]) Fact {
+func (th hermiteIntertwiningThm) At(n ext.Typed[Nat], f ext.Typed[ext.Fun2[ext.Fun[Nat, Real], Nat, Complex]]) Fact {
 	return At(th.entry, n, f)
 }
 
@@ -153,7 +155,7 @@ func (th hermiteParsevalThm) DepName() string { return th.entry.Name }
 
 func (th hermiteParsevalThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th hermiteParsevalThm) At(n Typed[Nat], f Typed[Fun2[Fun[Nat, Real], Nat, Complex]]) Fact {
+func (th hermiteParsevalThm) At(n ext.Typed[Nat], f ext.Typed[ext.Fun2[ext.Fun[Nat, Real], Nat, Complex]]) Fact {
 	return At(th.entry, n, f)
 }
 
@@ -173,7 +175,7 @@ func (th hermiteSchwartzThm) DepName() string { return th.entry.Name }
 
 func (th hermiteSchwartzThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th hermiteSchwartzThm) At(n Typed[Nat], α Typed[Fun[Nat, Nat]]) Fact {
+func (th hermiteSchwartzThm) At(n ext.Typed[Nat], α ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return At(th.entry, n, α)
 }
 
@@ -185,7 +187,7 @@ func (th hermiteSynthesisThm) DepName() string { return th.entry.Name }
 
 func (th hermiteSynthesisThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th hermiteSynthesisThm) At(n Typed[Nat], c Typed[Fun[Fun[Nat, Nat], Complex]]) Fact {
+func (th hermiteSynthesisThm) At(n ext.Typed[Nat], c ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Complex]]) Fact {
 	return At(th.entry, n, c)
 }
 
@@ -197,7 +199,7 @@ func (th noOddCokernelThm) DepName() string { return th.entry.Name }
 
 func (th noOddCokernelThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th noOddCokernelThm) At(n Typed[Nat]) Fact {
+func (th noOddCokernelThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -209,7 +211,7 @@ func (th orthogonalCovarianceThm) DepName() string { return th.entry.Name }
 
 func (th orthogonalCovarianceThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th orthogonalCovarianceThm) At(n Typed[Nat], O Typed[Fun2[Nat, Nat, Real]], f Typed[Fun2[Fun[Nat, Real], Nat, Complex]]) Fact {
+func (th orthogonalCovarianceThm) At(n ext.Typed[Nat], O ext.Typed[ext.Fun2[Nat, Nat, Real]], f ext.Typed[ext.Fun2[ext.Fun[Nat, Real], Nat, Complex]]) Fact {
 	return At(th.entry, n, O, f)
 }
 
@@ -221,7 +223,7 @@ func (th orthogonalCovarianceThm) Read(instance any) orthogonalCovarianceReading
 	return orthogonalCovarianceReading{fact: Read(th.entry, instance)}
 }
 
-func (th orthogonalCovarianceReading) At(O Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th orthogonalCovarianceReading) At(O ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return th.fact.At(O)
 }
 
@@ -233,7 +235,7 @@ func (th orthogonalDomainThm) DepName() string { return th.entry.Name }
 
 func (th orthogonalDomainThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th orthogonalDomainThm) At(n, e Typed[Nat], O Typed[Fun2[Nat, Nat, Real]], graph Typed[Bool], u, v Typed[Fun[Prod[Fun[Nat, Nat], Nat], Complex]]) Fact {
+func (th orthogonalDomainThm) At(n, e ext.Typed[Nat], O ext.Typed[ext.Fun2[Nat, Nat, Real]], graph ext.Typed[Bool], u, v ext.Typed[ext.Fun[ext.Prod[ext.Fun[Nat, Nat], Nat], Complex]]) Fact {
 	return At(th.entry, n, e, O, graph, u, v)
 }
 
@@ -245,7 +247,7 @@ func (th orthogonalOperatorCommutesThm) DepName() string { return th.entry.Name 
 
 func (th orthogonalOperatorCommutesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th orthogonalOperatorCommutesThm) At(n, e Typed[Nat], O Typed[Fun2[Nat, Nat, Real]], u Typed[Fun[Prod[Fun[Nat, Nat], Nat], Complex]]) Fact {
+func (th orthogonalOperatorCommutesThm) At(n, e ext.Typed[Nat], O ext.Typed[ext.Fun2[Nat, Nat, Real]], u ext.Typed[ext.Fun[ext.Prod[ext.Fun[Nat, Nat], Nat], Complex]]) Fact {
 	return At(th.entry, n, e, O, u)
 }
 
@@ -257,7 +259,7 @@ func (th rotationIntertwiningThm) DepName() string { return th.entry.Name }
 
 func (th rotationIntertwiningThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rotationIntertwiningThm) At(n Typed[Nat], O Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th rotationIntertwiningThm) At(n ext.Typed[Nat], O ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return At(th.entry, n, O)
 }
 
@@ -269,7 +271,7 @@ func (th schwartzAlgebraThm) DepName() string { return th.entry.Name }
 
 func (th schwartzAlgebraThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th schwartzAlgebraThm) At(n Typed[Nat], f, g Typed[Fun[Fun[Nat, Real], Complex]], c Typed[Complex]) Fact {
+func (th schwartzAlgebraThm) At(n ext.Typed[Nat], f, g ext.Typed[ext.Fun[ext.Fun[Nat, Real], Complex]], c ext.Typed[Complex]) Fact {
 	return At(th.entry, n, f, g, c)
 }
 
@@ -281,7 +283,7 @@ func (th schwartzAlgebraThm) Read(instance any) schwartzAlgebraReading {
 	return schwartzAlgebraReading{fact: Read(th.entry, instance)}
 }
 
-func (th schwartzAlgebraReading) At(g Typed[Fun[Fun[Nat, Real], Complex]], c Typed[Complex]) Fact {
+func (th schwartzAlgebraReading) At(g ext.Typed[ext.Fun[ext.Fun[Nat, Real], Complex]], c ext.Typed[Complex]) Fact {
 	return th.fact.At(g, c)
 }
 
@@ -293,7 +295,7 @@ func (th schwartzDerivativeCoordinateThm) DepName() string { return th.entry.Nam
 
 func (th schwartzDerivativeCoordinateThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th schwartzDerivativeCoordinateThm) At(n, i Typed[Nat], f Typed[Fun[Fun[Nat, Real], Complex]]) Fact {
+func (th schwartzDerivativeCoordinateThm) At(n, i ext.Typed[Nat], f ext.Typed[ext.Fun[ext.Fun[Nat, Real], Complex]]) Fact {
 	return At(th.entry, n, i, f)
 }
 
@@ -305,7 +307,7 @@ func (th schwartzDerivativeCoordinateThm) Read(instance any) schwartzDerivativeC
 	return schwartzDerivativeCoordinateReading{fact: Read(th.entry, instance)}
 }
 
-func (th schwartzDerivativeCoordinateReading) At(i Typed[Nat]) Fact {
+func (th schwartzDerivativeCoordinateReading) At(i ext.Typed[Nat]) Fact {
 	return th.fact.At(i)
 }
 
@@ -317,7 +319,7 @@ func (th schwartzRapidThm) DepName() string { return th.entry.Name }
 
 func (th schwartzRapidThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th schwartzRapidThm) At(n Typed[Nat], f Typed[Fun[Fun[Nat, Real], Complex]]) Fact {
+func (th schwartzRapidThm) At(n ext.Typed[Nat], f ext.Typed[ext.Fun[ext.Fun[Nat, Real], Complex]]) Fact {
 	return At(th.entry, n, f)
 }
 
@@ -341,7 +343,7 @@ func (th sequenceHilbertThm) InstanceOf(proof.AnyStructure, on.Any) {}
 
 func (th sequenceHilbertThm) InstanceOf2(proof.AnyStructure, on.Any, on.Any) {}
 
-func (th sequenceHilbertThm) At(n, e Typed[Nat], graph Typed[Bool]) Fact {
+func (th sequenceHilbertThm) At(n, e ext.Typed[Nat], graph ext.Typed[Bool]) Fact {
 	return At(th.entry, n, e, graph)
 }
 
@@ -353,7 +355,7 @@ func (th sequenceSquareThm) DepName() string { return th.entry.Name }
 
 func (th sequenceSquareThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sequenceSquareThm) At(n Typed[Nat], u Typed[Fun[Prod[Fun[Nat, Nat], Nat], Complex]], z Typed[Prod[Fun[Nat, Nat], Nat]]) Fact {
+func (th sequenceSquareThm) At(n ext.Typed[Nat], u ext.Typed[ext.Fun[ext.Prod[ext.Fun[Nat, Nat], Nat], Complex]], z ext.Typed[ext.Prod[ext.Fun[Nat, Nat], Nat]]) Fact {
 	return At(th.entry, n, u, z)
 }
 
@@ -369,7 +371,7 @@ func (th energyDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th energyDefThm) At(n Typed[Nat], z Typed[Prod[Fun[Nat, Nat], Nat]]) Fact {
+func (th energyDefThm) At(n ext.Typed[Nat], z ext.Typed[ext.Prod[ext.Fun[Nat, Nat], Nat]]) Fact {
 	return At(th.entry, n, z)
 }
 
@@ -385,7 +387,7 @@ func (th groundDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th groundDefThm) At(n Typed[Nat], z Typed[Prod[Fun[Nat, Nat], Nat]]) Fact {
+func (th groundDefThm) At(n ext.Typed[Nat], z ext.Typed[ext.Prod[ext.Fun[Nat, Nat], Nat]]) Fact {
 	return At(th.entry, n, z)
 }
 
@@ -401,7 +403,7 @@ func (th hermiteTransformDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th hermiteTransformDefThm) At(n Typed[Nat], f Typed[Fun2[Fun[Nat, Real], Nat, Complex]], z Typed[Prod[Fun[Nat, Nat], Nat]]) Fact {
+func (th hermiteTransformDefThm) At(n ext.Typed[Nat], f ext.Typed[ext.Fun2[ext.Fun[Nat, Real], Nat, Complex]], z ext.Typed[ext.Prod[ext.Fun[Nat, Nat], Nat]]) Fact {
 	return At(th.entry, n, f, z)
 }
 
@@ -417,7 +419,7 @@ func (th indicesDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th indicesDefThm) At(n Typed[Nat]) Fact {
+func (th indicesDefThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -431,7 +433,7 @@ func (th innerDefThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th innerDefThm) DefinedConstant() core.ConstTermMeta { return registry.DefinedConstant(th.entry) }
 
-func (th innerDefThm) At(n Typed[Nat], graph Typed[Bool]) Fact {
+func (th innerDefThm) At(n ext.Typed[Nat], graph ext.Typed[Bool]) Fact {
 	return At(th.entry, n, graph)
 }
 
@@ -447,7 +449,7 @@ func (th moduleDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th moduleDefThm) At(n, e Typed[Nat], graph Typed[Bool]) Fact {
+func (th moduleDefThm) At(n, e ext.Typed[Nat], graph ext.Typed[Bool]) Fact {
 	return At(th.entry, n, e, graph)
 }
 
@@ -463,7 +465,7 @@ func (th physicalDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th physicalDefThm) At[DimN DimPhantom](f Typed[Fun2[Fun[Nat, Real], Nat, Complex]], x *Vec[Real, DimN], a Typed[Nat]) Fact {
+func (th physicalDefThm) At[DimN DimPhantom](f ext.Typed[ext.Fun2[ext.Fun[Nat, Real], Nat, Complex]], x *dimtypes.Vec[Real, DimN], a ext.Typed[Nat]) Fact {
 	return At(th.entry, proof.SameDimension(x.Dim()), f, x, a)
 }
 
@@ -477,7 +479,7 @@ func (th rapidDefThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th rapidDefThm) DefinedConstant() core.ConstTermMeta { return registry.DefinedConstant(th.entry) }
 
-func (th rapidDefThm) At(n Typed[Nat], u Typed[Fun[Prod[Fun[Nat, Nat], Nat], Complex]]) Fact {
+func (th rapidDefThm) At(n ext.Typed[Nat], u ext.Typed[ext.Fun[ext.Prod[ext.Fun[Nat, Nat], Nat], Complex]]) Fact {
 	return At(th.entry, n, u)
 }
 
@@ -493,7 +495,7 @@ func (th rotationDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th rotationDefThm) At[DimN DimPhantom](O Typed[Fun2[Nat, Nat, Real]], f Typed[Fun2[Fun[Nat, Real], Nat, Complex]], x *Vec[Real, DimN], a Typed[Nat]) Fact {
+func (th rotationDefThm) At[DimN DimPhantom](O ext.Typed[ext.Fun2[Nat, Nat, Real]], f ext.Typed[ext.Fun2[ext.Fun[Nat, Real], Nat, Complex]], x *dimtypes.Vec[Real, DimN], a ext.Typed[Nat]) Fact {
 	return At(th.entry, proof.SameDimension(x.Dim()), O, f, x, a)
 }
 
@@ -509,7 +511,7 @@ func (th rotationOperatorDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th rotationOperatorDefThm) At(n Typed[Nat], O Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th rotationOperatorDefThm) At(n ext.Typed[Nat], O ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return At(th.entry, n, O)
 }
 
@@ -525,7 +527,7 @@ func (th schwartzDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th schwartzDefThm) At(n Typed[Nat], f Typed[Fun[Fun[Nat, Real], Complex]]) Fact {
+func (th schwartzDefThm) At(n ext.Typed[Nat], f ext.Typed[ext.Fun[ext.Fun[Nat, Real], Complex]]) Fact {
 	return At(th.entry, n, f)
 }
 
@@ -541,7 +543,7 @@ func (th schwartzFormDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th schwartzFormDefThm) At(n Typed[Nat], f Typed[Fun2[Fun[Nat, Real], Nat, Complex]]) Fact {
+func (th schwartzFormDefThm) At(n ext.Typed[Nat], f ext.Typed[ext.Fun2[ext.Fun[Nat, Real], Nat, Complex]]) Fact {
 	return At(th.entry, n, f)
 }
 
@@ -557,7 +559,7 @@ func (th sequenceOperatorDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th sequenceOperatorDefThm) At(n Typed[Nat], u Typed[Fun[Prod[Fun[Nat, Nat], Nat], Complex]], z Typed[Prod[Fun[Nat, Nat], Nat]]) Fact {
+func (th sequenceOperatorDefThm) At(n ext.Typed[Nat], u ext.Typed[ext.Fun[ext.Prod[ext.Fun[Nat, Nat], Nat], Complex]], z ext.Typed[ext.Prod[ext.Fun[Nat, Nat], Nat]]) Fact {
 	return At(th.entry, n, u, z)
 }
 
@@ -571,7 +573,7 @@ func (th shiftDefThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th shiftDefThm) DefinedConstant() core.ConstTermMeta { return registry.DefinedConstant(th.entry) }
 
-func (th shiftDefThm) At(n Typed[Nat], α Typed[Fun[Nat, Nat]], j Typed[Nat], up Typed[Bool], i Typed[Nat]) Fact {
+func (th shiftDefThm) At(n ext.Typed[Nat], α ext.Typed[ext.Fun[Nat, Nat]], j ext.Typed[Nat], up ext.Typed[Bool], i ext.Typed[Nat]) Fact {
 	return At(th.entry, n, α, j, up, i)
 }
 
@@ -585,6 +587,6 @@ func (th signDefThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th signDefThm) DefinedConstant() core.ConstTermMeta { return registry.DefinedConstant(th.entry) }
 
-func (th signDefThm) At(n, a, i Typed[Nat]) Fact {
+func (th signDefThm) At(n, a, i ext.Typed[Nat]) Fact {
 	return At(th.entry, n, a, i)
 }

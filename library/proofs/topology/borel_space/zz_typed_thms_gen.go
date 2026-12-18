@@ -8,6 +8,7 @@ package borel_space
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/topology/topological_space"
@@ -27,7 +28,7 @@ func (th borelMapComposeThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindC)
 }
 
-func (th borelMapComposeThm) At[Type0, Type1, Type2 TypePhantom](T Typed[Set[Set[Type0]]], U Typed[Set[Set[Type1]]], V Typed[Set[Set[Type2]]], f Typed[Fun[Type0, Type1]], g Typed[Fun[Type1, Type2]]) Fact {
+func (th borelMapComposeThm) At[Type0, Type1, Type2 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], U ext.Typed[ext.Set[ext.Set[Type1]]], V ext.Typed[ext.Set[ext.Set[Type2]]], f ext.Typed[ext.Fun[Type0, Type1]], g ext.Typed[ext.Fun[Type1, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(T, U, V, f, g)
 }
 
@@ -39,7 +40,7 @@ func (th borelMapComposeThm) Read(instance any) borelMapComposeReading {
 	return borelMapComposeReading{fact: Read(th.entry, instance)}
 }
 
-func (th borelMapComposeReading) At[Type1, Type2 TypePhantom](V Typed[Set[Set[Type2]]], g Typed[Fun[Type1, Type2]]) Fact {
+func (th borelMapComposeReading) At[Type1, Type2 TypePhantom](V ext.Typed[ext.Set[ext.Set[Type2]]], g ext.Typed[ext.Fun[Type1, Type2]]) Fact {
 	return th.fact.At(V, g)
 }
 
@@ -59,7 +60,7 @@ func (th borelMapDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th borelMapDefThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], U Typed[Set[Set[Type1]]], f Typed[Fun[Type0, Type1]]) Fact {
+func (th borelMapDefThm) At[Type0, Type1 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], U ext.Typed[ext.Set[ext.Set[Type1]]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, U, f)
 }
 
@@ -79,7 +80,7 @@ func (th borelSetsDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th borelSetsDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th borelSetsDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -95,7 +96,7 @@ func (th borelSigmaAlgebraThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th borelSigmaAlgebraThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th borelSigmaAlgebraThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -111,7 +112,7 @@ func (th continuousMapBorelThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th continuousMapBorelThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], U Typed[Set[Set[Type1]]], f Typed[Fun[Type0, Type1]]) Fact {
+func (th continuousMapBorelThm) At[Type0, Type1 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], U ext.Typed[ext.Set[ext.Set[Type1]]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, U, f)
 }
 
@@ -126,6 +127,6 @@ func (th continuousMapBorelThm) Read[S interface {
 	return continuousMapBorelReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th continuousMapBorelReading[Car0]) At[Type0, Type1 TypePhantom](U Typed[Set[Set[Type1]]], f Typed[Fun[Type0, Type1]]) Fact {
+func (th continuousMapBorelReading[Car0]) At[Type0, Type1 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type1]]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.fact.At(U, f)
 }

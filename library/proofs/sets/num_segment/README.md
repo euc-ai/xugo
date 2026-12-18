@@ -94,6 +94,9 @@ in the argument. The familiar two-bound form is then a corollary whose
 content is entirely the crossed case, where there is nothing to count
 and truncated subtraction sends the width to 0 with it.
 
+The numbers below n are n in number (`CardBelowStrict`), the count
+`HasSizeBelowStrict` states with finiteness.
+
 The `has_size` forms cost almost nothing on top, because `has_size` is
 by definition "finite, and of this count" — so each of them is this
 movement's count and the previous movement's finiteness, read together.

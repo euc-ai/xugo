@@ -8,6 +8,7 @@ package set_basic
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -29,7 +30,7 @@ func (th bigIntersectionDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th bigIntersectionDefThm) At[Type0 TypePhantom](u Typed[Set[Set[Type0]]]) Fact {
+func (th bigIntersectionDefThm) At[Type0 TypePhantom](u ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(u)
 }
 
@@ -49,7 +50,7 @@ func (th bigUnionDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th bigUnionDefThm) At[Type0 TypePhantom](u Typed[Set[Set[Type0]]]) Fact {
+func (th bigUnionDefThm) At[Type0 TypePhantom](u ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(u)
 }
 
@@ -69,7 +70,7 @@ func (th comprehensionSpecDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th comprehensionSpecDefThm) At[Type0 TypePhantom](v Typed[Type0], p Typed[Bool], t Typed[Type0]) Fact {
+func (th comprehensionSpecDefThm) At[Type0 TypePhantom](v ext.Typed[Type0], p ext.Typed[Bool], t ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(v, p, t)
 }
 
@@ -85,7 +86,7 @@ func (th decompositionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th decompositionThm) At[Type0 TypePhantom](x Typed[Type0], s Typed[Set[Type0]]) Fact {
+func (th decompositionThm) At[Type0 TypePhantom](x ext.Typed[Type0], s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(x, s)
 }
 
@@ -105,7 +106,7 @@ func (th deleteDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th deleteDefThm) At[Type0 TypePhantom](s Typed[Set[Type0]], x Typed[Type0]) Fact {
+func (th deleteDefThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(s, x)
 }
 
@@ -125,7 +126,7 @@ func (th disjointDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th disjointDefThm) At[Type0 TypePhantom](s, t Typed[Set[Type0]]) Fact {
+func (th disjointDefThm) At[Type0 TypePhantom](s, t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s, t)
 }
 
@@ -157,7 +158,7 @@ func (th existsInInsertThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th existsInInsertThm) At[Type0 TypePhantom](P Typed[Set[Type0]], a Typed[Type0], s Typed[Set[Type0]]) Fact {
+func (th existsInInsertThm) At[Type0 TypePhantom](P ext.Typed[ext.Set[Type0]], a ext.Typed[Type0], s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(P, a, s)
 }
 
@@ -173,7 +174,7 @@ func (th existsInUnionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th existsInUnionThm) At[Type0 TypePhantom](P, s, t Typed[Set[Type0]]) Fact {
+func (th existsInUnionThm) At[Type0 TypePhantom](P, s, t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(P, s, t)
 }
 
@@ -189,7 +190,7 @@ func (th existsInUnionsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th existsInUnionsThm) At[Type0 TypePhantom](P Typed[Set[Type0]], s Typed[Set[Set[Type0]]]) Fact {
+func (th existsInUnionsThm) At[Type0 TypePhantom](P ext.Typed[ext.Set[Type0]], s ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(P, s)
 }
 
@@ -205,7 +206,7 @@ func (th extensionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th extensionThm) At[Type0 TypePhantom](s, t Typed[Set[Type0]]) Fact {
+func (th extensionThm) At[Type0 TypePhantom](s, t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s, t)
 }
 
@@ -221,7 +222,7 @@ func (th extensionWithinThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th extensionWithinThm) At[Type0 TypePhantom](c, s, t Typed[Set[Type0]]) Fact {
+func (th extensionWithinThm) At[Type0 TypePhantom](c, s, t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(c, s, t)
 }
 
@@ -233,7 +234,7 @@ func (th extensionWithinThm) Read(instance any) extensionWithinReading {
 	return extensionWithinReading{fact: Read(th.entry, instance)}
 }
 
-func (th extensionWithinReading) At[Type0 TypePhantom](t Typed[Set[Type0]]) Fact {
+func (th extensionWithinReading) At[Type0 TypePhantom](t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(t)
 }
 
@@ -249,7 +250,7 @@ func (th forallInInsertThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th forallInInsertThm) At[Type0 TypePhantom](P Typed[Set[Type0]], a Typed[Type0], s Typed[Set[Type0]]) Fact {
+func (th forallInInsertThm) At[Type0 TypePhantom](P ext.Typed[ext.Set[Type0]], a ext.Typed[Type0], s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(P, a, s)
 }
 
@@ -265,7 +266,7 @@ func (th forallInUnionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th forallInUnionThm) At[Type0 TypePhantom](P, s, t Typed[Set[Type0]]) Fact {
+func (th forallInUnionThm) At[Type0 TypePhantom](P, s, t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(P, s, t)
 }
 
@@ -281,7 +282,7 @@ func (th forallInUnionsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th forallInUnionsThm) At[Type0 TypePhantom](P Typed[Set[Type0]], s Typed[Set[Set[Type0]]]) Fact {
+func (th forallInUnionsThm) At[Type0 TypePhantom](P ext.Typed[ext.Set[Type0]], s ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(P, s)
 }
 
@@ -299,8 +300,24 @@ func (th imageDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th imageDefThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], s Typed[Set[Type0]]) Fact {
+func (th imageDefThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, s)
+}
+
+type imageTransportThm struct{ entry *registry.ProofEntry }
+
+func (th imageTransportThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th imageTransportThm) DepName() string { return th.entry.Name }
+
+func (th imageTransportThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th imageTransportThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC)
+}
+
+func (th imageTransportThm) At[Type0, Type1, Type2 TypePhantom](S ext.Typed[ext.Set[Type0]], T ext.Typed[ext.Set[Type1]], M ext.Typed[ext.Fun[Type0, Type1]], F ext.Typed[ext.Fun[Type0, Type2]], G ext.Typed[ext.Fun[Type1, Type2]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(S, T, M, F, G)
 }
 
 type inDeleteThm struct{ entry *registry.ProofEntry }
@@ -315,7 +332,7 @@ func (th inDeleteThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th inDeleteThm) At[Type0 TypePhantom](s Typed[Set[Type0]], x, y Typed[Type0]) Fact {
+func (th inDeleteThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], x, y ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(s, x, y)
 }
 
@@ -331,7 +348,7 @@ func (th inDiffThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th inDiffThm) At[Type0 TypePhantom](s, t Typed[Set[Type0]], x Typed[Type0]) Fact {
+func (th inDiffThm) At[Type0 TypePhantom](s, t ext.Typed[ext.Set[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(s, t, x)
 }
 
@@ -347,7 +364,7 @@ func (th inImageThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th inImageThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], s Typed[Set[Type0]], y Typed[Type1]) Fact {
+func (th inImageThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], s ext.Typed[ext.Set[Type0]], y ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, s, y)
 }
 
@@ -363,7 +380,7 @@ func (th inInsertThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th inInsertThm) At[Type0 TypePhantom](s Typed[Set[Type0]], x, y Typed[Type0]) Fact {
+func (th inInsertThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], x, y ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(s, x, y)
 }
 
@@ -379,7 +396,7 @@ func (th inInterThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th inInterThm) At[Type0 TypePhantom](s, t Typed[Set[Type0]], x Typed[Type0]) Fact {
+func (th inInterThm) At[Type0 TypePhantom](s, t ext.Typed[ext.Set[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(s, t, x)
 }
 
@@ -395,7 +412,7 @@ func (th inIntersThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th inIntersThm) At[Type0 TypePhantom](s Typed[Set[Set[Type0]]], x Typed[Type0]) Fact {
+func (th inIntersThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[ext.Set[Type0]]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(s, x)
 }
 
@@ -411,7 +428,7 @@ func (th inSingThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th inSingThm) At[Type0 TypePhantom](x, y Typed[Type0]) Fact {
+func (th inSingThm) At[Type0 TypePhantom](x, y ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(x, y)
 }
 
@@ -427,7 +444,7 @@ func (th inToggleThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th inToggleThm) At[Type0 TypePhantom](i Typed[Type0], X Typed[Set[Type0]], j Typed[Type0]) Fact {
+func (th inToggleThm) At[Type0 TypePhantom](i ext.Typed[Type0], X ext.Typed[ext.Set[Type0]], j ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(i, X, j)
 }
 
@@ -443,7 +460,7 @@ func (th inUnionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th inUnionThm) At[Type0 TypePhantom](s, t Typed[Set[Type0]], x Typed[Type0]) Fact {
+func (th inUnionThm) At[Type0 TypePhantom](s, t ext.Typed[ext.Set[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(s, t, x)
 }
 
@@ -459,7 +476,7 @@ func (th inUnionsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th inUnionsThm) At[Type0 TypePhantom](s Typed[Set[Set[Type0]]], x Typed[Type0]) Fact {
+func (th inUnionsThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[ext.Set[Type0]]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(s, x)
 }
 
@@ -475,7 +492,7 @@ func (th inUnivThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th inUnivThm) At[Type0 TypePhantom](x Typed[Type0]) Fact {
+func (th inUnivThm) At[Type0 TypePhantom](x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(x)
 }
 
@@ -495,7 +512,7 @@ func (th insertDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th insertDefThm) At[Type0 TypePhantom](x Typed[Type0], s Typed[Set[Type0]], y Typed[Type0]) Fact {
+func (th insertDefThm) At[Type0 TypePhantom](x ext.Typed[Type0], s ext.Typed[ext.Set[Type0]], y ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(x, s, y)
 }
 
@@ -515,7 +532,7 @@ func (th intersectionDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th intersectionDefThm) At[Type0 TypePhantom](s, t Typed[Set[Type0]]) Fact {
+func (th intersectionDefThm) At[Type0 TypePhantom](s, t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s, t)
 }
 
@@ -531,7 +548,7 @@ func (th memberNotEmptyThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th memberNotEmptyThm) At[Type0 TypePhantom](s Typed[Set[Type0]]) Fact {
+func (th memberNotEmptyThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s)
 }
 
@@ -547,7 +564,7 @@ func (th notEqualSetsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th notEqualSetsThm) At[Type0 TypePhantom](s, t Typed[Set[Type0]]) Fact {
+func (th notEqualSetsThm) At[Type0 TypePhantom](s, t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s, t)
 }
 
@@ -563,7 +580,7 @@ func (th notInEmptyThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th notInEmptyThm) At[Type0 TypePhantom](x Typed[Type0]) Fact {
+func (th notInEmptyThm) At[Type0 TypePhantom](x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(x)
 }
 
@@ -583,7 +600,7 @@ func (th properSubsetDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th properSubsetDefThm) At[Type0 TypePhantom](s, t Typed[Set[Type0]]) Fact {
+func (th properSubsetDefThm) At[Type0 TypePhantom](s, t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s, t)
 }
 
@@ -599,7 +616,7 @@ func (th setCasesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th setCasesThm) At[Type0 TypePhantom](s Typed[Set[Type0]]) Fact {
+func (th setCasesThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s)
 }
 
@@ -619,7 +636,7 @@ func (th setComprehensionDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th setComprehensionDefThm) At[Type0 TypePhantom](p Typed[Set[Type0]]) Fact {
+func (th setComprehensionDefThm) At[Type0 TypePhantom](p ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(p)
 }
 
@@ -639,7 +656,7 @@ func (th setDifferenceDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th setDifferenceDefThm) At[Type0 TypePhantom](s, t Typed[Set[Type0]]) Fact {
+func (th setDifferenceDefThm) At[Type0 TypePhantom](s, t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s, t)
 }
 
@@ -659,7 +676,7 @@ func (th setMemberDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th setMemberDefThm) At[Type0 TypePhantom](x Typed[Type0], s Typed[Set[Type0]]) Fact {
+func (th setMemberDefThm) At[Type0 TypePhantom](x ext.Typed[Type0], s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(x, s)
 }
 
@@ -679,7 +696,7 @@ func (th subsetDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th subsetDefThm) At[Type0 TypePhantom](s, t Typed[Set[Type0]]) Fact {
+func (th subsetDefThm) At[Type0 TypePhantom](s, t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s, t)
 }
 
@@ -699,7 +716,7 @@ func (th toggleDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th toggleDefThm) At[Type0 TypePhantom](i Typed[Type0], X Typed[Set[Type0]]) Fact {
+func (th toggleDefThm) At[Type0 TypePhantom](i ext.Typed[Type0], X ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(i, X)
 }
 
@@ -715,7 +732,7 @@ func (th toggleInjectiveThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th toggleInjectiveThm) At[Type0 TypePhantom](X Typed[Set[Type0]], i, j Typed[Type0]) Fact {
+func (th toggleInjectiveThm) At[Type0 TypePhantom](X ext.Typed[ext.Set[Type0]], i, j ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(X, i, j)
 }
 
@@ -731,7 +748,7 @@ func (th toggleInsertCommuteThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th toggleInsertCommuteThm) At[Type0 TypePhantom](i, j Typed[Type0], X Typed[Set[Type0]]) Fact {
+func (th toggleInsertCommuteThm) At[Type0 TypePhantom](i, j ext.Typed[Type0], X ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(i, j, X)
 }
 
@@ -747,7 +764,7 @@ func (th toggleInvolutionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th toggleInvolutionThm) At[Type0 TypePhantom](i Typed[Type0], X Typed[Set[Type0]]) Fact {
+func (th toggleInvolutionThm) At[Type0 TypePhantom](i ext.Typed[Type0], X ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(i, X)
 }
 
@@ -763,7 +780,7 @@ func (th toggleWhenAbsentThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th toggleWhenAbsentThm) At[Type0 TypePhantom](i Typed[Type0], X Typed[Set[Type0]]) Fact {
+func (th toggleWhenAbsentThm) At[Type0 TypePhantom](i ext.Typed[Type0], X ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(i, X)
 }
 
@@ -779,7 +796,7 @@ func (th toggleWhenMemberThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th toggleWhenMemberThm) At[Type0 TypePhantom](i Typed[Type0], X Typed[Set[Type0]]) Fact {
+func (th toggleWhenMemberThm) At[Type0 TypePhantom](i ext.Typed[Type0], X ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(i, X)
 }
 
@@ -805,7 +822,7 @@ func (th unionDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th unionDefThm) At[Type0 TypePhantom](s, t Typed[Set[Type0]]) Fact {
+func (th unionDefThm) At[Type0 TypePhantom](s, t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s, t)
 }
 

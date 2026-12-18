@@ -8,6 +8,7 @@ package ideal_factorization
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -40,7 +41,7 @@ func (th almostIntegralIsIntegralThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th almostIntegralIsIntegralThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S Typed[Set[Type0]], x, c Typed[Type0]) Fact {
+func (th almostIntegralIsIntegralThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S ext.Typed[ext.Set[Type0]], x, c ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, S, x, c)
 }
 
@@ -55,7 +56,7 @@ func (th almostIntegralIsIntegralThm) Read[S interface {
 	return almostIntegralIsIntegralReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th almostIntegralIsIntegralReading[Car0]) At[Type0 TypePhantom](S Typed[Set[Type0]], x *Member[Type0, Car0], c Typed[Type0]) proof.PremiseGroup {
+func (th almostIntegralIsIntegralReading[Car0]) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], x *proof.Member[Type0, Car0], c ext.Typed[Type0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(S, x, c), x)
 }
 
@@ -71,7 +72,7 @@ func (th comaximalDecompositionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th comaximalDecompositionThm) At[Type0 TypePhantom](c Typed[RingOps[Type0]], I, J Typed[Set[Type0]]) Fact {
+func (th comaximalDecompositionThm) At[Type0 TypePhantom](c ext.Typed[RingOps[Type0]], I, J ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(c, I, J)
 }
 
@@ -86,7 +87,7 @@ func (th comaximalDecompositionThm) Read[S interface {
 	return comaximalDecompositionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th comaximalDecompositionReading[Car0]) At[Type0 TypePhantom](I, J Typed[Set[Type0]]) Fact {
+func (th comaximalDecompositionReading[Car0]) At[Type0 TypePhantom](I, J ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(I, J)
 }
 
@@ -102,7 +103,7 @@ func (th comaximalIntersectionIsProductThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th comaximalIntersectionIsProductThm) At[Type0 TypePhantom](c Typed[RingOps[Type0]], I, J Typed[Set[Type0]]) Fact {
+func (th comaximalIntersectionIsProductThm) At[Type0 TypePhantom](c ext.Typed[RingOps[Type0]], I, J ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(c, I, J)
 }
 
@@ -117,8 +118,28 @@ func (th comaximalIntersectionIsProductThm) Read[S interface {
 	return comaximalIntersectionIsProductReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th comaximalIntersectionIsProductReading[Car0]) At[Type0 TypePhantom](I, J Typed[Set[Type0]]) Fact {
+func (th comaximalIntersectionIsProductReading[Car0]) At[Type0 TypePhantom](I, J ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(I, J)
+}
+
+type dedekindSubringDefThm struct{ entry *registry.ProofEntry }
+
+func (th dedekindSubringDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th dedekindSubringDefThm) DepName() string { return th.entry.Name }
+
+func (th dedekindSubringDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th dedekindSubringDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th dedekindSubringDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th dedekindSubringDefThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S ext.Typed[ext.Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(L, S)
 }
 
 type divideByInvertibleIdealThm struct{ entry *registry.ProofEntry }
@@ -133,7 +154,7 @@ func (th divideByInvertibleIdealThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th divideByInvertibleIdealThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, I, M Typed[Set[Type0]]) Fact {
+func (th divideByInvertibleIdealThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, I, M ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, S, I, M)
 }
 
@@ -148,7 +169,7 @@ func (th divideByInvertibleIdealThm) Read[S interface {
 	return divideByInvertibleIdealReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th divideByInvertibleIdealReading[Car0]) At[Type0 TypePhantom](S, I, M Typed[Set[Type0]]) Fact {
+func (th divideByInvertibleIdealReading[Car0]) At[Type0 TypePhantom](S, I, M ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S, I, M)
 }
 
@@ -164,7 +185,7 @@ func (th divideByMaximalStrictThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th divideByMaximalStrictThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, I, m Typed[Set[Type0]]) Fact {
+func (th divideByMaximalStrictThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, I, m ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, S, I, m)
 }
 
@@ -179,7 +200,7 @@ func (th divideByMaximalStrictThm) Read[S interface {
 	return divideByMaximalStrictReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th divideByMaximalStrictReading[Car0]) At[Type0 TypePhantom](S, I, m Typed[Set[Type0]]) Fact {
+func (th divideByMaximalStrictReading[Car0]) At[Type0 TypePhantom](S, I, m ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S, I, m)
 }
 
@@ -195,7 +216,7 @@ func (th divisionShrinksColengthThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th divisionShrinksColengthThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, S, H, Q Typed[Set[Type0]]) Fact {
+func (th divisionShrinksColengthThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, S, H, Q ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, k, S, H, Q)
 }
 
@@ -210,8 +231,132 @@ func (th divisionShrinksColengthThm) Read[S interface {
 	return divisionShrinksColengthReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th divisionShrinksColengthReading[Car0]) At[Type0 TypePhantom](k, S, H, Q Typed[Set[Type0]]) Fact {
+func (th divisionShrinksColengthReading[Car0]) At[Type0 TypePhantom](k, S, H, Q ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(k, S, H, Q)
+}
+
+type exponentVectorAbsThm struct{ entry *registry.ProofEntry }
+
+func (th exponentVectorAbsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th exponentVectorAbsThm) DepName() string { return th.entry.Name }
+
+func (th exponentVectorAbsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th exponentVectorAbsThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th exponentVectorAbsThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S ext.Typed[ext.Set[Type0]], v ext.Typed[ext.Fun[ext.Set[Type0], Int]]) Fact {
+	return th.Inst[Type0]().At(L, S, v)
+}
+
+type exponentVectorAbsReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th exponentVectorAbsReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th exponentVectorAbsThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) exponentVectorAbsReading[Car0] {
+	return exponentVectorAbsReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th exponentVectorAbsReading[Car0]) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], v ext.Typed[ext.Fun[ext.Set[Type0], Int]]) Fact {
+	return th.fact.At(S, v)
+}
+
+type exponentVectorMembershipThm struct{ entry *registry.ProofEntry }
+
+func (th exponentVectorMembershipThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th exponentVectorMembershipThm) DepName() string { return th.entry.Name }
+
+func (th exponentVectorMembershipThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th exponentVectorMembershipThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th exponentVectorMembershipThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S ext.Typed[ext.Set[Type0]], v ext.Typed[ext.Fun[ext.Set[Type0], Int]]) Fact {
+	return th.Inst[Type0]().At(L, S, v)
+}
+
+type exponentVectorMembershipReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th exponentVectorMembershipReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th exponentVectorMembershipThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) exponentVectorMembershipReading[Car0] {
+	return exponentVectorMembershipReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th exponentVectorMembershipReading[Car0]) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], v ext.Typed[ext.Fun[ext.Set[Type0], Int]]) Fact {
+	return th.fact.At(S, v)
+}
+
+type exponentVectorMinThm struct{ entry *registry.ProofEntry }
+
+func (th exponentVectorMinThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th exponentVectorMinThm) DepName() string { return th.entry.Name }
+
+func (th exponentVectorMinThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th exponentVectorMinThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th exponentVectorMinThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S ext.Typed[ext.Set[Type0]], v, w ext.Typed[ext.Fun[ext.Set[Type0], Int]]) Fact {
+	return th.Inst[Type0]().At(L, S, v, w)
+}
+
+type exponentVectorMinReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th exponentVectorMinReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th exponentVectorMinThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) exponentVectorMinReading[Car0] {
+	return exponentVectorMinReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th exponentVectorMinReading[Car0]) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], v, w ext.Typed[ext.Fun[ext.Set[Type0], Int]]) Fact {
+	return th.fact.At(S, v, w)
+}
+
+type exponentVectorOnSupportThm struct{ entry *registry.ProofEntry }
+
+func (th exponentVectorOnSupportThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th exponentVectorOnSupportThm) DepName() string { return th.entry.Name }
+
+func (th exponentVectorOnSupportThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th exponentVectorOnSupportThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th exponentVectorOnSupportThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S ext.Typed[ext.Set[Type0]], v ext.Typed[ext.Fun[ext.Set[Type0], Int]], U ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
+	return th.Inst[Type0]().At(L, S, v, U)
+}
+
+type exponentVectorOnSupportReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th exponentVectorOnSupportReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th exponentVectorOnSupportThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) exponentVectorOnSupportReading[Car0] {
+	return exponentVectorOnSupportReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th exponentVectorOnSupportReading[Car0]) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], v ext.Typed[ext.Fun[ext.Set[Type0], Int]], U ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
+	return th.fact.At(S, v, U)
 }
 
 type finiteColengthFinitelyGeneratedThm struct{ entry *registry.ProofEntry }
@@ -226,7 +371,7 @@ func (th finiteColengthFinitelyGeneratedThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th finiteColengthFinitelyGeneratedThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, k, H Typed[Set[Type0]]) Fact {
+func (th finiteColengthFinitelyGeneratedThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, k, H ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, S, k, H)
 }
 
@@ -241,7 +386,7 @@ func (th finiteColengthFinitelyGeneratedThm) Read[S interface {
 	return finiteColengthFinitelyGeneratedReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th finiteColengthFinitelyGeneratedReading[Car0]) At[Type0 TypePhantom](S, k, H Typed[Set[Type0]]) Fact {
+func (th finiteColengthFinitelyGeneratedReading[Car0]) At[Type0 TypePhantom](S, k, H ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S, k, H)
 }
 
@@ -257,7 +402,7 @@ func (th finiteColengthIdealHeightThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th finiteColengthIdealHeightThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, k, I Typed[Set[Type0]]) Fact {
+func (th finiteColengthIdealHeightThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, k, I ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, S, k, I)
 }
 
@@ -272,7 +417,7 @@ func (th finiteColengthIdealHeightThm) Read[S interface {
 	return finiteColengthIdealHeightReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th finiteColengthIdealHeightReading[Car0]) At[Type0 TypePhantom](S, k, I Typed[Set[Type0]]) Fact {
+func (th finiteColengthIdealHeightReading[Car0]) At[Type0 TypePhantom](S, k, I ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S, k, I)
 }
 
@@ -292,7 +437,7 @@ func (th finiteIdealHeightDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th finiteIdealHeightDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], I Typed[Set[Type0]]) Fact {
+func (th finiteIdealHeightDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], I ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(R, I)
 }
 
@@ -308,7 +453,7 @@ func (th finiteQuotientIdealHeightThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th finiteQuotientIdealHeightThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], I Typed[Set[Type0]]) Fact {
+func (th finiteQuotientIdealHeightThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], I ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(R, I)
 }
 
@@ -323,7 +468,7 @@ func (th finiteQuotientIdealHeightThm) Read[S interface {
 	return finiteQuotientIdealHeightReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th finiteQuotientIdealHeightReading[Car0]) At[Type0 TypePhantom](I Typed[Set[Type0]]) Fact {
+func (th finiteQuotientIdealHeightReading[Car0]) At[Type0 TypePhantom](I ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(I)
 }
 
@@ -339,7 +484,7 @@ func (th fractionalExponentArithmeticThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fractionalExponentArithmeticThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S Typed[Set[Type0]], v, w Typed[Fun[Set[Type0], Int]]) Fact {
+func (th fractionalExponentArithmeticThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S ext.Typed[ext.Set[Type0]], v, w ext.Typed[ext.Fun[ext.Set[Type0], Int]]) Fact {
 	return th.Inst[Type0]().At(L, S, v, w)
 }
 
@@ -354,8 +499,327 @@ func (th fractionalExponentArithmeticThm) Read[S interface {
 	return fractionalExponentArithmeticReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fractionalExponentArithmeticReading[Car0]) At[Type0 TypePhantom](S Typed[Set[Type0]], v, w Typed[Fun[Set[Type0], Int]]) Fact {
+func (th fractionalExponentArithmeticReading[Car0]) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], v, w ext.Typed[ext.Fun[ext.Set[Type0], Int]]) Fact {
 	return th.fact.At(S, v, w)
+}
+
+type fractionalExponentProductContainmentThm struct{ entry *registry.ProofEntry }
+
+func (th fractionalExponentProductContainmentThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th fractionalExponentProductContainmentThm) DepName() string { return th.entry.Name }
+
+func (th fractionalExponentProductContainmentThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th fractionalExponentProductContainmentThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th fractionalExponentProductContainmentThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S ext.Typed[ext.Set[Type0]], v, w ext.Typed[ext.Fun[ext.Set[Type0], Int]]) Fact {
+	return th.Inst[Type0]().At(L, S, v, w)
+}
+
+type fractionalExponentProductContainmentReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th fractionalExponentProductContainmentReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th fractionalExponentProductContainmentThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) fractionalExponentProductContainmentReading[Car0] {
+	return fractionalExponentProductContainmentReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th fractionalExponentProductContainmentReading[Car0]) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], v, w ext.Typed[ext.Fun[ext.Set[Type0], Int]]) Fact {
+	return th.fact.At(S, v, w)
+}
+
+type fractionalExponentProductDefThm struct{ entry *registry.ProofEntry }
+
+func (th fractionalExponentProductDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th fractionalExponentProductDefThm) DepName() string { return th.entry.Name }
+
+func (th fractionalExponentProductDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th fractionalExponentProductDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th fractionalExponentProductDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th fractionalExponentProductDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Set[Type0]], v ext.Typed[ext.Fun[ext.Set[Type0], Int]]) Fact {
+	return th.Inst[Type0]().At(R, S, v)
+}
+
+type fractionalExponentProductInjectiveThm struct{ entry *registry.ProofEntry }
+
+func (th fractionalExponentProductInjectiveThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th fractionalExponentProductInjectiveThm) DepName() string { return th.entry.Name }
+
+func (th fractionalExponentProductInjectiveThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th fractionalExponentProductInjectiveThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th fractionalExponentProductInjectiveThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S ext.Typed[ext.Set[Type0]], v, w ext.Typed[ext.Fun[ext.Set[Type0], Int]]) Fact {
+	return th.Inst[Type0]().At(L, S, v, w)
+}
+
+type fractionalExponentProductInjectiveReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th fractionalExponentProductInjectiveReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th fractionalExponentProductInjectiveThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) fractionalExponentProductInjectiveReading[Car0] {
+	return fractionalExponentProductInjectiveReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th fractionalExponentProductInjectiveReading[Car0]) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], v, w ext.Typed[ext.Fun[ext.Set[Type0], Int]]) Fact {
+	return th.fact.At(S, v, w)
+}
+
+type fractionalExponentProductIntegralThm struct{ entry *registry.ProofEntry }
+
+func (th fractionalExponentProductIntegralThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th fractionalExponentProductIntegralThm) DepName() string { return th.entry.Name }
+
+func (th fractionalExponentProductIntegralThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th fractionalExponentProductIntegralThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th fractionalExponentProductIntegralThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S ext.Typed[ext.Set[Type0]], v ext.Typed[ext.Fun[ext.Set[Type0], Int]]) Fact {
+	return th.Inst[Type0]().At(L, S, v)
+}
+
+type fractionalExponentProductIntegralReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th fractionalExponentProductIntegralReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th fractionalExponentProductIntegralThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) fractionalExponentProductIntegralReading[Car0] {
+	return fractionalExponentProductIntegralReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th fractionalExponentProductIntegralReading[Car0]) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], v ext.Typed[ext.Fun[ext.Set[Type0], Int]]) Fact {
+	return th.fact.At(S, v)
+}
+
+type fractionalExponentProductMulThm struct{ entry *registry.ProofEntry }
+
+func (th fractionalExponentProductMulThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th fractionalExponentProductMulThm) DepName() string { return th.entry.Name }
+
+func (th fractionalExponentProductMulThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th fractionalExponentProductMulThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th fractionalExponentProductMulThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S ext.Typed[ext.Set[Type0]], v, w ext.Typed[ext.Fun[ext.Set[Type0], Int]]) Fact {
+	return th.Inst[Type0]().At(L, S, v, w)
+}
+
+type fractionalExponentProductMulReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th fractionalExponentProductMulReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th fractionalExponentProductMulThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) fractionalExponentProductMulReading[Car0] {
+	return fractionalExponentProductMulReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th fractionalExponentProductMulReading[Car0]) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], v, w ext.Typed[ext.Fun[ext.Set[Type0], Int]]) Fact {
+	return th.fact.At(S, v, w)
+}
+
+type fractionalExponentProductOnSupportThm struct{ entry *registry.ProofEntry }
+
+func (th fractionalExponentProductOnSupportThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th fractionalExponentProductOnSupportThm) DepName() string { return th.entry.Name }
+
+func (th fractionalExponentProductOnSupportThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th fractionalExponentProductOnSupportThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th fractionalExponentProductOnSupportThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S ext.Typed[ext.Set[Type0]], v ext.Typed[ext.Fun[ext.Set[Type0], Int]], U ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
+	return th.Inst[Type0]().At(L, S, v, U)
+}
+
+type fractionalExponentProductOnSupportReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th fractionalExponentProductOnSupportReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th fractionalExponentProductOnSupportThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) fractionalExponentProductOnSupportReading[Car0] {
+	return fractionalExponentProductOnSupportReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th fractionalExponentProductOnSupportReading[Car0]) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], v ext.Typed[ext.Fun[ext.Set[Type0], Int]], U ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
+	return th.fact.At(S, v, U)
+}
+
+type fractionalExponentProductOppositeThm struct{ entry *registry.ProofEntry }
+
+func (th fractionalExponentProductOppositeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th fractionalExponentProductOppositeThm) DepName() string { return th.entry.Name }
+
+func (th fractionalExponentProductOppositeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th fractionalExponentProductOppositeThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th fractionalExponentProductOppositeThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S ext.Typed[ext.Set[Type0]], v ext.Typed[ext.Fun[ext.Set[Type0], Int]]) Fact {
+	return th.Inst[Type0]().At(L, S, v)
+}
+
+type fractionalExponentProductOppositeReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th fractionalExponentProductOppositeReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th fractionalExponentProductOppositeThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) fractionalExponentProductOppositeReading[Car0] {
+	return fractionalExponentProductOppositeReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th fractionalExponentProductOppositeReading[Car0]) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], v ext.Typed[ext.Fun[ext.Set[Type0], Int]]) Fact {
+	return th.fact.At(S, v)
+}
+
+type fractionalExponentProductSubmoduleThm struct{ entry *registry.ProofEntry }
+
+func (th fractionalExponentProductSubmoduleThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th fractionalExponentProductSubmoduleThm) DepName() string { return th.entry.Name }
+
+func (th fractionalExponentProductSubmoduleThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th fractionalExponentProductSubmoduleThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th fractionalExponentProductSubmoduleThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S ext.Typed[ext.Set[Type0]], v ext.Typed[ext.Fun[ext.Set[Type0], Int]]) Fact {
+	return th.Inst[Type0]().At(L, S, v)
+}
+
+type fractionalExponentProductSubmoduleReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th fractionalExponentProductSubmoduleReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th fractionalExponentProductSubmoduleThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) fractionalExponentProductSubmoduleReading[Car0] {
+	return fractionalExponentProductSubmoduleReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th fractionalExponentProductSubmoduleReading[Car0]) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], v ext.Typed[ext.Fun[ext.Set[Type0], Int]]) Fact {
+	return th.fact.At(S, v)
+}
+
+type fractionalExponentProductZeroThm struct{ entry *registry.ProofEntry }
+
+func (th fractionalExponentProductZeroThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th fractionalExponentProductZeroThm) DepName() string { return th.entry.Name }
+
+func (th fractionalExponentProductZeroThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th fractionalExponentProductZeroThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th fractionalExponentProductZeroThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S ext.Typed[ext.Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(L, S)
+}
+
+type fractionalExponentProductZeroReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th fractionalExponentProductZeroReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th fractionalExponentProductZeroThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) fractionalExponentProductZeroReading[Car0] {
+	return fractionalExponentProductZeroReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th fractionalExponentProductZeroReading[Car0]) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]]) Fact {
+	return th.fact.At(S)
+}
+
+type fractionalExponentsDefThm struct{ entry *registry.ProofEntry }
+
+func (th fractionalExponentsDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th fractionalExponentsDefThm) DepName() string { return th.entry.Name }
+
+func (th fractionalExponentsDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th fractionalExponentsDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th fractionalExponentsDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th fractionalExponentsDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], S, I ext.Typed[ext.Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(R, S, I)
+}
+
+type fractionalExponentsReadThm struct{ entry *registry.ProofEntry }
+
+func (th fractionalExponentsReadThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th fractionalExponentsReadThm) DepName() string { return th.entry.Name }
+
+func (th fractionalExponentsReadThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th fractionalExponentsReadThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th fractionalExponentsReadThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, I ext.Typed[ext.Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(L, S, I)
+}
+
+type fractionalExponentsReadReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th fractionalExponentsReadReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th fractionalExponentsReadThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) fractionalExponentsReadReading[Car0] {
+	return fractionalExponentsReadReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th fractionalExponentsReadReading[Car0]) At[Type0 TypePhantom](S, I ext.Typed[ext.Set[Type0]]) Fact {
+	return th.fact.At(S, I)
 }
 
 type fractionalExponentsUniqueThm struct{ entry *registry.ProofEntry }
@@ -370,7 +834,7 @@ func (th fractionalExponentsUniqueThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fractionalExponentsUniqueThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, I Typed[Set[Type0]]) Fact {
+func (th fractionalExponentsUniqueThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, I ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, S, I)
 }
 
@@ -385,7 +849,7 @@ func (th fractionalExponentsUniqueThm) Read[S interface {
 	return fractionalExponentsUniqueReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fractionalExponentsUniqueReading[Car0]) At[Type0 TypePhantom](S, I Typed[Set[Type0]]) Fact {
+func (th fractionalExponentsUniqueReading[Car0]) At[Type0 TypePhantom](S, I ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S, I)
 }
 
@@ -401,7 +865,7 @@ func (th fractionalIdealInvertibleIffBoundedThm) Inst[Type0 TypePhantom]() Fact 
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fractionalIdealInvertibleIffBoundedThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, I Typed[Set[Type0]]) Fact {
+func (th fractionalIdealInvertibleIffBoundedThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, I ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, S, I)
 }
 
@@ -416,7 +880,7 @@ func (th fractionalIdealInvertibleIffBoundedThm) Read[S interface {
 	return fractionalIdealInvertibleIffBoundedReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fractionalIdealInvertibleIffBoundedReading[Car0]) At[Type0 TypePhantom](S, I Typed[Set[Type0]]) Fact {
+func (th fractionalIdealInvertibleIffBoundedReading[Car0]) At[Type0 TypePhantom](S, I ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S, I)
 }
 
@@ -432,7 +896,7 @@ func (th fractionalIdealsFreeAbelianThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fractionalIdealsFreeAbelianThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S Typed[Set[Type0]]) Fact {
+func (th fractionalIdealsFreeAbelianThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, S)
 }
 
@@ -447,7 +911,7 @@ func (th fractionalIdealsFreeAbelianThm) Read[S interface {
 	return fractionalIdealsFreeAbelianReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fractionalIdealsFreeAbelianReading[Car0]) At[Type0 TypePhantom](S Typed[Set[Type0]]) Fact {
+func (th fractionalIdealsFreeAbelianReading[Car0]) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S)
 }
 
@@ -463,7 +927,7 @@ func (th generatedModuloFiniteColengthThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th generatedModuloFiniteColengthThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, k, H, I Typed[Set[Type0]]) Fact {
+func (th generatedModuloFiniteColengthThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, k, H, I ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, S, k, H, I)
 }
 
@@ -478,7 +942,7 @@ func (th generatedModuloFiniteColengthThm) Read[S interface {
 	return generatedModuloFiniteColengthReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th generatedModuloFiniteColengthReading[Car0]) At[Type0 TypePhantom](S, k, H, I Typed[Set[Type0]]) Fact {
+func (th generatedModuloFiniteColengthReading[Car0]) At[Type0 TypePhantom](S, k, H, I ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S, k, H, I)
 }
 
@@ -494,7 +958,7 @@ func (th idealContainmentByExponentsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th idealContainmentByExponentsThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S Typed[Set[Type0]], v, w Typed[Fun[Set[Type0], Nat]]) Fact {
+func (th idealContainmentByExponentsThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S ext.Typed[ext.Set[Type0]], v, w ext.Typed[ext.Fun[ext.Set[Type0], Nat]]) Fact {
 	return th.Inst[Type0]().At(L, S, v, w)
 }
 
@@ -509,7 +973,7 @@ func (th idealContainmentByExponentsThm) Read[S interface {
 	return idealContainmentByExponentsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th idealContainmentByExponentsReading[Car0]) At[Type0 TypePhantom](S Typed[Set[Type0]], v, w Typed[Fun[Set[Type0], Nat]]) Fact {
+func (th idealContainmentByExponentsReading[Car0]) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], v, w ext.Typed[ext.Fun[ext.Set[Type0], Nat]]) Fact {
 	return th.fact.At(S, v, w)
 }
 
@@ -525,7 +989,7 @@ func (th idealContainsNonzeroPrimeProductThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th idealContainsNonzeroPrimeProductThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], I Typed[Set[Type0]]) Fact {
+func (th idealContainsNonzeroPrimeProductThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], I ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(R, I)
 }
 
@@ -540,7 +1004,7 @@ func (th idealContainsNonzeroPrimeProductThm) Read[S interface {
 	return idealContainsNonzeroPrimeProductReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th idealContainsNonzeroPrimeProductReading[Car0]) At[Type0 TypePhantom](I Typed[Set[Type0]]) Fact {
+func (th idealContainsNonzeroPrimeProductReading[Car0]) At[Type0 TypePhantom](I ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(I)
 }
 
@@ -556,7 +1020,7 @@ func (th idealExponentProductAddThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th idealExponentProductAddThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], v, w Typed[Fun[Set[Type0], Nat]]) Fact {
+func (th idealExponentProductAddThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], v, w ext.Typed[ext.Fun[ext.Set[Type0], Nat]]) Fact {
 	return th.Inst[Type0]().At(R, v, w)
 }
 
@@ -571,7 +1035,7 @@ func (th idealExponentProductAddThm) Read[S interface {
 	return idealExponentProductAddReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th idealExponentProductAddReading[Car0]) At[Type0 TypePhantom](v, w Typed[Fun[Set[Type0], Nat]]) Fact {
+func (th idealExponentProductAddReading[Car0]) At[Type0 TypePhantom](v, w ext.Typed[ext.Fun[ext.Set[Type0], Nat]]) Fact {
 	return th.fact.At(v, w)
 }
 
@@ -587,7 +1051,7 @@ func (th idealExponentProductAsFractionalThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th idealExponentProductAsFractionalThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S Typed[Set[Type0]], v Typed[Fun[Set[Type0], Nat]]) Fact {
+func (th idealExponentProductAsFractionalThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S ext.Typed[ext.Set[Type0]], v ext.Typed[ext.Fun[ext.Set[Type0], Nat]]) Fact {
 	return th.Inst[Type0]().At(L, S, v)
 }
 
@@ -602,7 +1066,7 @@ func (th idealExponentProductAsFractionalThm) Read[S interface {
 	return idealExponentProductAsFractionalReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th idealExponentProductAsFractionalReading[Car0]) At[Type0 TypePhantom](S Typed[Set[Type0]], v Typed[Fun[Set[Type0], Nat]]) Fact {
+func (th idealExponentProductAsFractionalReading[Car0]) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], v ext.Typed[ext.Fun[ext.Set[Type0], Nat]]) Fact {
 	return th.fact.At(S, v)
 }
 
@@ -622,7 +1086,7 @@ func (th idealExponentProductDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th idealExponentProductDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], v Typed[Fun[Set[Type0], Nat]]) Fact {
+func (th idealExponentProductDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], v ext.Typed[ext.Fun[ext.Set[Type0], Nat]]) Fact {
 	return th.Inst[Type0]().At(R, v)
 }
 
@@ -638,7 +1102,7 @@ func (th idealExponentProductInFactorThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th idealExponentProductInFactorThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], v Typed[Fun[Set[Type0], Nat]], m Typed[Set[Type0]]) Fact {
+func (th idealExponentProductInFactorThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], v ext.Typed[ext.Fun[ext.Set[Type0], Nat]], m ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(R, v, m)
 }
 
@@ -653,7 +1117,7 @@ func (th idealExponentProductInFactorThm) Read[S interface {
 	return idealExponentProductInFactorReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th idealExponentProductInFactorReading[Car0]) At[Type0 TypePhantom](v Typed[Fun[Set[Type0], Nat]], m Typed[Set[Type0]]) Fact {
+func (th idealExponentProductInFactorReading[Car0]) At[Type0 TypePhantom](v ext.Typed[ext.Fun[ext.Set[Type0], Nat]], m ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(v, m)
 }
 
@@ -669,7 +1133,7 @@ func (th idealExponentProductIncrementThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th idealExponentProductIncrementThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], m Typed[Set[Type0]], v Typed[Fun[Set[Type0], Nat]]) Fact {
+func (th idealExponentProductIncrementThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], m ext.Typed[ext.Set[Type0]], v ext.Typed[ext.Fun[ext.Set[Type0], Nat]]) Fact {
 	return th.Inst[Type0]().At(R, m, v)
 }
 
@@ -684,7 +1148,7 @@ func (th idealExponentProductIncrementThm) Read[S interface {
 	return idealExponentProductIncrementReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th idealExponentProductIncrementReading[Car0]) At[Type0 TypePhantom](m Typed[Set[Type0]], v Typed[Fun[Set[Type0], Nat]]) Fact {
+func (th idealExponentProductIncrementReading[Car0]) At[Type0 TypePhantom](m ext.Typed[ext.Set[Type0]], v ext.Typed[ext.Fun[ext.Set[Type0], Nat]]) Fact {
 	return th.fact.At(m, v)
 }
 
@@ -700,7 +1164,7 @@ func (th idealExponentProductIntegralThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th idealExponentProductIntegralThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], v Typed[Fun[Set[Type0], Nat]]) Fact {
+func (th idealExponentProductIntegralThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], v ext.Typed[ext.Fun[ext.Set[Type0], Nat]]) Fact {
 	return th.Inst[Type0]().At(R, v)
 }
 
@@ -715,7 +1179,7 @@ func (th idealExponentProductIntegralThm) Read[S interface {
 	return idealExponentProductIntegralReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th idealExponentProductIntegralReading[Car0]) At[Type0 TypePhantom](v Typed[Fun[Set[Type0], Nat]]) Fact {
+func (th idealExponentProductIntegralReading[Car0]) At[Type0 TypePhantom](v ext.Typed[ext.Fun[ext.Set[Type0], Nat]]) Fact {
 	return th.fact.At(v)
 }
 
@@ -731,7 +1195,7 @@ func (th idealExponentProductInvertibleThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th idealExponentProductInvertibleThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S Typed[Set[Type0]], v Typed[Fun[Set[Type0], Nat]]) Fact {
+func (th idealExponentProductInvertibleThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S ext.Typed[ext.Set[Type0]], v ext.Typed[ext.Fun[ext.Set[Type0], Nat]]) Fact {
 	return th.Inst[Type0]().At(L, S, v)
 }
 
@@ -746,8 +1210,39 @@ func (th idealExponentProductInvertibleThm) Read[S interface {
 	return idealExponentProductInvertibleReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th idealExponentProductInvertibleReading[Car0]) At[Type0 TypePhantom](S Typed[Set[Type0]], v Typed[Fun[Set[Type0], Nat]]) Fact {
+func (th idealExponentProductInvertibleReading[Car0]) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], v ext.Typed[ext.Fun[ext.Set[Type0], Nat]]) Fact {
 	return th.fact.At(S, v)
+}
+
+type idealExponentProductPowerThm struct{ entry *registry.ProofEntry }
+
+func (th idealExponentProductPowerThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th idealExponentProductPowerThm) DepName() string { return th.entry.Name }
+
+func (th idealExponentProductPowerThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th idealExponentProductPowerThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th idealExponentProductPowerThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], v ext.Typed[ext.Fun[ext.Set[Type0], Nat]], n ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(R, v, n)
+}
+
+type idealExponentProductPowerReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th idealExponentProductPowerReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th idealExponentProductPowerThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) idealExponentProductPowerReading[Car0] {
+	return idealExponentProductPowerReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th idealExponentProductPowerReading[Car0]) At[Type0 TypePhantom](v ext.Typed[ext.Fun[ext.Set[Type0], Nat]], n ext.Typed[Nat]) Fact {
+	return th.fact.At(v, n)
 }
 
 type idealExponentProductSplitThm struct{ entry *registry.ProofEntry }
@@ -762,7 +1257,7 @@ func (th idealExponentProductSplitThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th idealExponentProductSplitThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], v Typed[Fun[Set[Type0], Nat]], m Typed[Set[Type0]]) Fact {
+func (th idealExponentProductSplitThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], v ext.Typed[ext.Fun[ext.Set[Type0], Nat]], m ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(R, v, m)
 }
 
@@ -777,7 +1272,7 @@ func (th idealExponentProductSplitThm) Read[S interface {
 	return idealExponentProductSplitReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th idealExponentProductSplitReading[Car0]) At[Type0 TypePhantom](v Typed[Fun[Set[Type0], Nat]], m Typed[Set[Type0]]) Fact {
+func (th idealExponentProductSplitReading[Car0]) At[Type0 TypePhantom](v ext.Typed[ext.Fun[ext.Set[Type0], Nat]], m ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(v, m)
 }
 
@@ -793,7 +1288,7 @@ func (th idealExponentProductZeroThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th idealExponentProductZeroThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]]) Fact {
+func (th idealExponentProductZeroThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(R)
 }
 
@@ -809,7 +1304,7 @@ func (th idealFactorizationExistsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th idealFactorizationExistsThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, I Typed[Set[Type0]]) Fact {
+func (th idealFactorizationExistsThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, I ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, S, I)
 }
 
@@ -824,7 +1319,7 @@ func (th idealFactorizationExistsThm) Read[S interface {
 	return idealFactorizationExistsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th idealFactorizationExistsReading[Car0]) At[Type0 TypePhantom](S, I Typed[Set[Type0]]) Fact {
+func (th idealFactorizationExistsReading[Car0]) At[Type0 TypePhantom](S, I ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S, I)
 }
 
@@ -840,7 +1335,7 @@ func (th idealFactorizationUniqueThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th idealFactorizationUniqueThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S Typed[Set[Type0]], v, w Typed[Fun[Set[Type0], Nat]]) Fact {
+func (th idealFactorizationUniqueThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S ext.Typed[ext.Set[Type0]], v, w ext.Typed[ext.Fun[ext.Set[Type0], Nat]]) Fact {
 	return th.Inst[Type0]().At(L, S, v, w)
 }
 
@@ -855,7 +1350,7 @@ func (th idealFactorizationUniqueThm) Read[S interface {
 	return idealFactorizationUniqueReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th idealFactorizationUniqueReading[Car0]) At[Type0 TypePhantom](S Typed[Set[Type0]], v, w Typed[Fun[Set[Type0], Nat]]) Fact {
+func (th idealFactorizationUniqueReading[Car0]) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], v, w ext.Typed[ext.Fun[ext.Set[Type0], Nat]]) Fact {
 	return th.fact.At(S, v, w)
 }
 
@@ -875,7 +1370,7 @@ func (th idealHeightDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th idealHeightDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], I Typed[Set[Type0]]) Fact {
+func (th idealHeightDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], I ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(R, I)
 }
 
@@ -891,7 +1386,7 @@ func (th idealHeightMaximumThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th idealHeightMaximumThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], I Typed[Set[Type0]]) Fact {
+func (th idealHeightMaximumThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], I ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(R, I)
 }
 
@@ -906,7 +1401,7 @@ func (th idealHeightMaximumThm) Read[S interface {
 	return idealHeightMaximumReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th idealHeightMaximumReading[Car0]) At[Type0 TypePhantom](I Typed[Set[Type0]]) Fact {
+func (th idealHeightMaximumReading[Car0]) At[Type0 TypePhantom](I ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(I)
 }
 
@@ -922,7 +1417,7 @@ func (th idealHeightStrictThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th idealHeightStrictThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], I, J Typed[Set[Type0]]) Fact {
+func (th idealHeightStrictThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], I, J ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(R, I, J)
 }
 
@@ -937,7 +1432,7 @@ func (th idealHeightStrictThm) Read[S interface {
 	return idealHeightStrictReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th idealHeightStrictReading[Car0]) At[Type0 TypePhantom](I, J Typed[Set[Type0]]) Fact {
+func (th idealHeightStrictReading[Car0]) At[Type0 TypePhantom](I, J ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(I, J)
 }
 
@@ -953,7 +1448,7 @@ func (th idealInductionByFiniteQuotientThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th idealInductionByFiniteQuotientThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], P Typed[Set[Set[Type0]]], I Typed[Set[Type0]]) Fact {
+func (th idealInductionByFiniteQuotientThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], P ext.Typed[ext.Set[ext.Set[Type0]]], I ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(R, P, I)
 }
 
@@ -968,8 +1463,39 @@ func (th idealInductionByFiniteQuotientThm) Read[S interface {
 	return idealInductionByFiniteQuotientReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th idealInductionByFiniteQuotientReading[Car0]) At[Type0 TypePhantom](P Typed[Set[Set[Type0]]], I Typed[Set[Type0]]) Fact {
+func (th idealInductionByFiniteQuotientReading[Car0]) At[Type0 TypePhantom](P ext.Typed[ext.Set[ext.Set[Type0]]], I ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(P, I)
+}
+
+type idealPowExponentProductThm struct{ entry *registry.ProofEntry }
+
+func (th idealPowExponentProductThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th idealPowExponentProductThm) DepName() string { return th.entry.Name }
+
+func (th idealPowExponentProductThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th idealPowExponentProductThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th idealPowExponentProductThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], P ext.Typed[ext.Set[Type0]], r ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(R, P, r)
+}
+
+type idealPowExponentProductReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th idealPowExponentProductReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th idealPowExponentProductThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) idealPowExponentProductReading[Car0] {
+	return idealPowExponentProductReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th idealPowExponentProductReading[Car0]) At[Type0 TypePhantom](P ext.Typed[ext.Set[Type0]], r ext.Typed[Nat]) Fact {
+	return th.fact.At(P, r)
 }
 
 type idealProductSubsetPrimeThm struct{ entry *registry.ProofEntry }
@@ -984,7 +1510,7 @@ func (th idealProductSubsetPrimeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th idealProductSubsetPrimeThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], p Typed[Set[Type0]], v Typed[Fun[Set[Type0], Nat]]) Fact {
+func (th idealProductSubsetPrimeThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], p ext.Typed[ext.Set[Type0]], v ext.Typed[ext.Fun[ext.Set[Type0], Nat]]) Fact {
 	return th.Inst[Type0]().At(R, p, v)
 }
 
@@ -999,7 +1525,7 @@ func (th idealProductSubsetPrimeThm) Read[S interface {
 	return idealProductSubsetPrimeReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th idealProductSubsetPrimeReading[Car0]) At[Type0 TypePhantom](p Typed[Set[Type0]], v Typed[Fun[Set[Type0], Nat]]) Fact {
+func (th idealProductSubsetPrimeReading[Car0]) At[Type0 TypePhantom](p ext.Typed[ext.Set[Type0]], v ext.Typed[ext.Fun[ext.Set[Type0], Nat]]) Fact {
 	return th.fact.At(p, v)
 }
 
@@ -1015,7 +1541,7 @@ func (th integralFractionalProductThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integralFractionalProductThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, M, N Typed[Set[Type0]]) Fact {
+func (th integralFractionalProductThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, M, N ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, S, M, N)
 }
 
@@ -1030,8 +1556,39 @@ func (th integralFractionalProductThm) Read[S interface {
 	return integralFractionalProductReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th integralFractionalProductReading[Car0]) At[Type0 TypePhantom](S, M, N Typed[Set[Type0]]) Fact {
+func (th integralFractionalProductReading[Car0]) At[Type0 TypePhantom](S, M, N ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S, M, N)
+}
+
+type integralIdealExponentsThm struct{ entry *registry.ProofEntry }
+
+func (th integralIdealExponentsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th integralIdealExponentsThm) DepName() string { return th.entry.Name }
+
+func (th integralIdealExponentsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th integralIdealExponentsThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th integralIdealExponentsThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, I ext.Typed[ext.Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(L, S, I)
+}
+
+type integralIdealExponentsReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th integralIdealExponentsReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th integralIdealExponentsThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) integralIdealExponentsReading[Car0] {
+	return integralIdealExponentsReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th integralIdealExponentsReading[Car0]) At[Type0 TypePhantom](S, I ext.Typed[ext.Set[Type0]]) Fact {
+	return th.fact.At(S, I)
 }
 
 type integralMulAsFractionalThm struct{ entry *registry.ProofEntry }
@@ -1046,7 +1603,7 @@ func (th integralMulAsFractionalThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integralMulAsFractionalThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, I, J Typed[Set[Type0]]) Fact {
+func (th integralMulAsFractionalThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, I, J ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, S, I, J)
 }
 
@@ -1061,7 +1618,7 @@ func (th integralMulAsFractionalThm) Read[S interface {
 	return integralMulAsFractionalReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th integralMulAsFractionalReading[Car0]) At[Type0 TypePhantom](S, I, J Typed[Set[Type0]]) Fact {
+func (th integralMulAsFractionalReading[Car0]) At[Type0 TypePhantom](S, I, J ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S, I, J)
 }
 
@@ -1077,7 +1634,7 @@ func (th integralPowAsFractionalThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integralPowAsFractionalThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, I Typed[Set[Type0]], n Typed[Nat]) Fact {
+func (th integralPowAsFractionalThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, I ext.Typed[ext.Set[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(L, S, I, n)
 }
 
@@ -1092,8 +1649,39 @@ func (th integralPowAsFractionalThm) Read[S interface {
 	return integralPowAsFractionalReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th integralPowAsFractionalReading[Car0]) At[Type0 TypePhantom](S, I Typed[Set[Type0]], n Typed[Nat]) Fact {
+func (th integralPowAsFractionalReading[Car0]) At[Type0 TypePhantom](S, I ext.Typed[ext.Set[Type0]], n ext.Typed[Nat]) Fact {
 	return th.fact.At(S, I, n)
+}
+
+type integralProductExponentsThm struct{ entry *registry.ProofEntry }
+
+func (th integralProductExponentsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th integralProductExponentsThm) DepName() string { return th.entry.Name }
+
+func (th integralProductExponentsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th integralProductExponentsThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th integralProductExponentsThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S ext.Typed[ext.Set[Type0]], v ext.Typed[ext.Fun[ext.Set[Type0], Nat]]) Fact {
+	return th.Inst[Type0]().At(L, S, v)
+}
+
+type integralProductExponentsReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th integralProductExponentsReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th integralProductExponentsThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) integralProductExponentsReading[Car0] {
+	return integralProductExponentsReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th integralProductExponentsReading[Car0]) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], v ext.Typed[ext.Fun[ext.Set[Type0], Nat]]) Fact {
+	return th.fact.At(S, v)
 }
 
 type invertibleIdealsIntegrallyClosedThm struct{ entry *registry.ProofEntry }
@@ -1108,7 +1696,7 @@ func (th invertibleIdealsIntegrallyClosedThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th invertibleIdealsIntegrallyClosedThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S Typed[Set[Type0]]) Fact {
+func (th invertibleIdealsIntegrallyClosedThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, S)
 }
 
@@ -1123,7 +1711,7 @@ func (th invertibleIdealsIntegrallyClosedThm) Read[S interface {
 	return invertibleIdealsIntegrallyClosedReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th invertibleIdealsIntegrallyClosedReading[Car0]) At[Type0 TypePhantom](S Typed[Set[Type0]]) Fact {
+func (th invertibleIdealsIntegrallyClosedReading[Car0]) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S)
 }
 
@@ -1141,7 +1729,7 @@ func (th invertibleIdealsIntegrallyClosedInFractionsThm) Inst[Type0 TypePhantom]
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th invertibleIdealsIntegrallyClosedInFractionsThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S Typed[Set[Type0]]) Fact {
+func (th invertibleIdealsIntegrallyClosedInFractionsThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, S)
 }
 
@@ -1156,7 +1744,7 @@ func (th invertibleIdealsIntegrallyClosedInFractionsThm) Read[S interface {
 	return invertibleIdealsIntegrallyClosedInFractionsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th invertibleIdealsIntegrallyClosedInFractionsReading[Car0]) At[Type0 TypePhantom](S Typed[Set[Type0]]) Fact {
+func (th invertibleIdealsIntegrallyClosedInFractionsReading[Car0]) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S)
 }
 
@@ -1172,7 +1760,7 @@ func (th invertibleMulCancelThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th invertibleMulCancelThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, M, X, Y Typed[Set[Type0]]) Fact {
+func (th invertibleMulCancelThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, M, X, Y ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, S, M, X, Y)
 }
 
@@ -1187,7 +1775,7 @@ func (th invertibleMulCancelThm) Read[S interface {
 	return invertibleMulCancelReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th invertibleMulCancelReading[Car0]) At[Type0 TypePhantom](S, M, X, Y Typed[Set[Type0]]) Fact {
+func (th invertibleMulCancelReading[Car0]) At[Type0 TypePhantom](S, M, X, Y ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S, M, X, Y)
 }
 
@@ -1203,7 +1791,7 @@ func (th invertibleStableChainStepThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th invertibleStableChainStepThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, I, M Typed[Set[Type0]], C Typed[Fun2[Nat, Type0, Bool]], n Typed[Nat]) Fact {
+func (th invertibleStableChainStepThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, I, M ext.Typed[ext.Set[Type0]], C ext.Typed[ext.Fun2[Nat, Type0, Bool]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(L, S, I, M, C, n)
 }
 
@@ -1218,254 +1806,8 @@ func (th invertibleStableChainStepThm) Read[S interface {
 	return invertibleStableChainStepReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th invertibleStableChainStepReading[Car0]) At[Type0 TypePhantom](S, I, M Typed[Set[Type0]], C Typed[Fun2[Nat, Type0, Bool]], n Typed[Nat]) Fact {
+func (th invertibleStableChainStepReading[Car0]) At[Type0 TypePhantom](S, I, M ext.Typed[ext.Set[Type0]], C ext.Typed[ext.Fun2[Nat, Type0, Bool]], n ext.Typed[Nat]) Fact {
 	return th.fact.At(S, I, M, C, n)
-}
-
-type maximalInverseStrictThm struct{ entry *registry.ProofEntry }
-
-func (th maximalInverseStrictThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th maximalInverseStrictThm) DepName() string { return th.entry.Name }
-
-func (th maximalInverseStrictThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th maximalInverseStrictThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th maximalInverseStrictThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, m Typed[Set[Type0]]) Fact {
-	return th.Inst[Type0]().At(L, S, m)
-}
-
-type maximalInverseStrictReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th maximalInverseStrictReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th maximalInverseStrictThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) maximalInverseStrictReading[Car0] {
-	return maximalInverseStrictReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th maximalInverseStrictReading[Car0]) At[Type0 TypePhantom](S, m Typed[Set[Type0]]) Fact {
-	return th.fact.At(S, m)
-}
-
-type maximalPowerLocalizationThm struct{ entry *registry.ProofEntry }
-
-func (th maximalPowerLocalizationThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th maximalPowerLocalizationThm) DepName() string { return th.entry.Name }
-
-func (th maximalPowerLocalizationThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th maximalPowerLocalizationThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th maximalPowerLocalizationThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, m Typed[Set[Type0]], u Typed[Type0], n Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(L, S, m, u, n)
-}
-
-type maximalPowerLocalizationReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th maximalPowerLocalizationReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th maximalPowerLocalizationThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) maximalPowerLocalizationReading[Car0] {
-	return maximalPowerLocalizationReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th maximalPowerLocalizationReading[Car0]) At[Type0 TypePhantom](S, m Typed[Set[Type0]], u Typed[Type0], n Typed[Nat]) Fact {
-	return th.fact.At(S, m, u, n)
-}
-
-type nonzeroIdealInvertibleThm struct{ entry *registry.ProofEntry }
-
-func (th nonzeroIdealInvertibleThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th nonzeroIdealInvertibleThm) DepName() string { return th.entry.Name }
-
-func (th nonzeroIdealInvertibleThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th nonzeroIdealInvertibleThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th nonzeroIdealInvertibleThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, J Typed[Set[Type0]]) Fact {
-	return th.Inst[Type0]().At(L, S, J)
-}
-
-type nonzeroIdealInvertibleReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th nonzeroIdealInvertibleReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th nonzeroIdealInvertibleThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) nonzeroIdealInvertibleReading[Car0] {
-	return nonzeroIdealInvertibleReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th nonzeroIdealInvertibleReading[Car0]) At[Type0 TypePhantom](S, J Typed[Set[Type0]]) Fact {
-	return th.fact.At(S, J)
-}
-
-type nonzeroIdealStabilizerThm struct{ entry *registry.ProofEntry }
-
-func (th nonzeroIdealStabilizerThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th nonzeroIdealStabilizerThm) DepName() string { return th.entry.Name }
-
-func (th nonzeroIdealStabilizerThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th nonzeroIdealStabilizerThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th nonzeroIdealStabilizerThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, I Typed[Set[Type0]], x Typed[Type0]) Fact {
-	return th.Inst[Type0]().At(L, S, I, x)
-}
-
-type nonzeroIdealStabilizerReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th nonzeroIdealStabilizerReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th nonzeroIdealStabilizerThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) nonzeroIdealStabilizerReading[Car0] {
-	return nonzeroIdealStabilizerReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th nonzeroIdealStabilizerReading[Car0]) At[Type0 TypePhantom](S, I Typed[Set[Type0]], x *Member[Type0, Car0]) proof.PremiseGroup {
-	return WithMembers(th.fact.At(S, I, x), x)
-}
-
-type nonzeroMaximalInvertibleThm struct{ entry *registry.ProofEntry }
-
-func (th nonzeroMaximalInvertibleThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th nonzeroMaximalInvertibleThm) DepName() string { return th.entry.Name }
-
-func (th nonzeroMaximalInvertibleThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th nonzeroMaximalInvertibleThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th nonzeroMaximalInvertibleThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, m Typed[Set[Type0]]) Fact {
-	return th.Inst[Type0]().At(L, S, m)
-}
-
-type nonzeroMaximalInvertibleReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th nonzeroMaximalInvertibleReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th nonzeroMaximalInvertibleThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) nonzeroMaximalInvertibleReading[Car0] {
-	return nonzeroMaximalInvertibleReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th nonzeroMaximalInvertibleReading[Car0]) At[Type0 TypePhantom](S, m Typed[Set[Type0]]) Fact {
-	return th.fact.At(S, m)
-}
-
-type quotientByMaximalStepThm struct{ entry *registry.ProofEntry }
-
-func (th quotientByMaximalStepThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th quotientByMaximalStepThm) DepName() string { return th.entry.Name }
-
-func (th quotientByMaximalStepThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th quotientByMaximalStepThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th quotientByMaximalStepThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, I, m Typed[Set[Type0]]) Fact {
-	return th.Inst[Type0]().At(L, S, I, m)
-}
-
-type quotientByMaximalStepReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th quotientByMaximalStepReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th quotientByMaximalStepThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) quotientByMaximalStepReading[Car0] {
-	return quotientByMaximalStepReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th quotientByMaximalStepReading[Car0]) At[Type0 TypePhantom](S, I, m Typed[Set[Type0]]) Fact {
-	return th.fact.At(S, I, m)
-}
-
-type fractionalExponentProductDefThm struct{ entry *registry.ProofEntry }
-
-func (th fractionalExponentProductDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th fractionalExponentProductDefThm) DepName() string { return th.entry.Name }
-
-func (th fractionalExponentProductDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th fractionalExponentProductDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th fractionalExponentProductDefThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th fractionalExponentProductDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], S Typed[Set[Type0]], v Typed[Fun[Set[Type0], Int]]) Fact {
-	return th.Inst[Type0]().At(R, S, v)
-}
-
-type fractionalExponentsDefThm struct{ entry *registry.ProofEntry }
-
-func (th fractionalExponentsDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th fractionalExponentsDefThm) DepName() string { return th.entry.Name }
-
-func (th fractionalExponentsDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th fractionalExponentsDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th fractionalExponentsDefThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th fractionalExponentsDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], S, I Typed[Set[Type0]]) Fact {
-	return th.Inst[Type0]().At(R, S, I)
-}
-
-type idealChainDefThm struct{ entry *registry.ProofEntry }
-
-func (th idealChainDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th idealChainDefThm) DepName() string { return th.entry.Name }
-
-func (th idealChainDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th idealChainDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th idealChainDefThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th idealChainDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], I Typed[Set[Type0]], C Typed[Fun2[Nat, Type0, Bool]], n Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(R, I, C, n)
 }
 
 type maximalExponentVectorsDefThm struct{ entry *registry.ProofEntry }
@@ -1484,6 +1826,367 @@ func (th maximalExponentVectorsDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th maximalExponentVectorsDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]]) Fact {
+func (th maximalExponentVectorsDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(R)
+}
+
+type maximalInverseStrictThm struct{ entry *registry.ProofEntry }
+
+func (th maximalInverseStrictThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th maximalInverseStrictThm) DepName() string { return th.entry.Name }
+
+func (th maximalInverseStrictThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th maximalInverseStrictThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th maximalInverseStrictThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, m ext.Typed[ext.Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(L, S, m)
+}
+
+type maximalInverseStrictReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th maximalInverseStrictReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th maximalInverseStrictThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) maximalInverseStrictReading[Car0] {
+	return maximalInverseStrictReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th maximalInverseStrictReading[Car0]) At[Type0 TypePhantom](S, m ext.Typed[ext.Set[Type0]]) Fact {
+	return th.fact.At(S, m)
+}
+
+type maximalPowerLocalizationThm struct{ entry *registry.ProofEntry }
+
+func (th maximalPowerLocalizationThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th maximalPowerLocalizationThm) DepName() string { return th.entry.Name }
+
+func (th maximalPowerLocalizationThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th maximalPowerLocalizationThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th maximalPowerLocalizationThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, m ext.Typed[ext.Set[Type0]], u ext.Typed[Type0], n ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(L, S, m, u, n)
+}
+
+type maximalPowerLocalizationReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th maximalPowerLocalizationReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th maximalPowerLocalizationThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) maximalPowerLocalizationReading[Car0] {
+	return maximalPowerLocalizationReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th maximalPowerLocalizationReading[Car0]) At[Type0 TypePhantom](S, m ext.Typed[ext.Set[Type0]], u ext.Typed[Type0], n ext.Typed[Nat]) Fact {
+	return th.fact.At(S, m, u, n)
+}
+
+type naturalExponentLiftThm struct{ entry *registry.ProofEntry }
+
+func (th naturalExponentLiftThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th naturalExponentLiftThm) DepName() string { return th.entry.Name }
+
+func (th naturalExponentLiftThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th naturalExponentLiftThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th naturalExponentLiftThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S ext.Typed[ext.Set[Type0]], v ext.Typed[ext.Fun[ext.Set[Type0], Nat]]) Fact {
+	return th.Inst[Type0]().At(L, S, v)
+}
+
+type naturalExponentLiftReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th naturalExponentLiftReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th naturalExponentLiftThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) naturalExponentLiftReading[Car0] {
+	return naturalExponentLiftReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th naturalExponentLiftReading[Car0]) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], v ext.Typed[ext.Fun[ext.Set[Type0], Nat]]) Fact {
+	return th.fact.At(S, v)
+}
+
+type nonnegativeExponentLiftThm struct{ entry *registry.ProofEntry }
+
+func (th nonnegativeExponentLiftThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th nonnegativeExponentLiftThm) DepName() string { return th.entry.Name }
+
+func (th nonnegativeExponentLiftThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th nonnegativeExponentLiftThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th nonnegativeExponentLiftThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S ext.Typed[ext.Set[Type0]], v ext.Typed[ext.Fun[ext.Set[Type0], Int]]) Fact {
+	return th.Inst[Type0]().At(L, S, v)
+}
+
+type nonnegativeExponentLiftReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th nonnegativeExponentLiftReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th nonnegativeExponentLiftThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) nonnegativeExponentLiftReading[Car0] {
+	return nonnegativeExponentLiftReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th nonnegativeExponentLiftReading[Car0]) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], v ext.Typed[ext.Fun[ext.Set[Type0], Int]]) Fact {
+	return th.fact.At(S, v)
+}
+
+type nonnegativeExponentsUniqueThm struct{ entry *registry.ProofEntry }
+
+func (th nonnegativeExponentsUniqueThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th nonnegativeExponentsUniqueThm) DepName() string { return th.entry.Name }
+
+func (th nonnegativeExponentsUniqueThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th nonnegativeExponentsUniqueThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th nonnegativeExponentsUniqueThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S ext.Typed[ext.Set[Type0]], v, w ext.Typed[ext.Fun[ext.Set[Type0], Int]]) Fact {
+	return th.Inst[Type0]().At(L, S, v, w)
+}
+
+type nonnegativeExponentsUniqueReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th nonnegativeExponentsUniqueReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th nonnegativeExponentsUniqueThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) nonnegativeExponentsUniqueReading[Car0] {
+	return nonnegativeExponentsUniqueReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th nonnegativeExponentsUniqueReading[Car0]) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], v, w ext.Typed[ext.Fun[ext.Set[Type0], Int]]) Fact {
+	return th.fact.At(S, v, w)
+}
+
+type nonzeroIdealInvertibleThm struct{ entry *registry.ProofEntry }
+
+func (th nonzeroIdealInvertibleThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th nonzeroIdealInvertibleThm) DepName() string { return th.entry.Name }
+
+func (th nonzeroIdealInvertibleThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th nonzeroIdealInvertibleThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th nonzeroIdealInvertibleThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, J ext.Typed[ext.Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(L, S, J)
+}
+
+type nonzeroIdealInvertibleReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th nonzeroIdealInvertibleReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th nonzeroIdealInvertibleThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) nonzeroIdealInvertibleReading[Car0] {
+	return nonzeroIdealInvertibleReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th nonzeroIdealInvertibleReading[Car0]) At[Type0 TypePhantom](S, J ext.Typed[ext.Set[Type0]]) Fact {
+	return th.fact.At(S, J)
+}
+
+type nonzeroIdealStabilizerThm struct{ entry *registry.ProofEntry }
+
+func (th nonzeroIdealStabilizerThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th nonzeroIdealStabilizerThm) DepName() string { return th.entry.Name }
+
+func (th nonzeroIdealStabilizerThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th nonzeroIdealStabilizerThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th nonzeroIdealStabilizerThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, I ext.Typed[ext.Set[Type0]], x ext.Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(L, S, I, x)
+}
+
+type nonzeroIdealStabilizerReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th nonzeroIdealStabilizerReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th nonzeroIdealStabilizerThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) nonzeroIdealStabilizerReading[Car0] {
+	return nonzeroIdealStabilizerReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th nonzeroIdealStabilizerReading[Car0]) At[Type0 TypePhantom](S, I ext.Typed[ext.Set[Type0]], x *proof.Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(S, I, x), x)
+}
+
+type nonzeroMaximalInvertibleThm struct{ entry *registry.ProofEntry }
+
+func (th nonzeroMaximalInvertibleThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th nonzeroMaximalInvertibleThm) DepName() string { return th.entry.Name }
+
+func (th nonzeroMaximalInvertibleThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th nonzeroMaximalInvertibleThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th nonzeroMaximalInvertibleThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, m ext.Typed[ext.Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(L, S, m)
+}
+
+type nonzeroMaximalInvertibleReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th nonzeroMaximalInvertibleReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th nonzeroMaximalInvertibleThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) nonzeroMaximalInvertibleReading[Car0] {
+	return nonzeroMaximalInvertibleReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th nonzeroMaximalInvertibleReading[Car0]) At[Type0 TypePhantom](S, m ext.Typed[ext.Set[Type0]]) Fact {
+	return th.fact.At(S, m)
+}
+
+type principalFractionalBoundedThm struct{ entry *registry.ProofEntry }
+
+func (th principalFractionalBoundedThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th principalFractionalBoundedThm) DepName() string { return th.entry.Name }
+
+func (th principalFractionalBoundedThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th principalFractionalBoundedThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th principalFractionalBoundedThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S ext.Typed[ext.Set[Type0]], x ext.Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(L, S, x)
+}
+
+type principalFractionalBoundedReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th principalFractionalBoundedReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th principalFractionalBoundedThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) principalFractionalBoundedReading[Car0] {
+	return principalFractionalBoundedReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th principalFractionalBoundedReading[Car0]) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], x *proof.Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(S, x), x)
+}
+
+type quotientByMaximalStepThm struct{ entry *registry.ProofEntry }
+
+func (th quotientByMaximalStepThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th quotientByMaximalStepThm) DepName() string { return th.entry.Name }
+
+func (th quotientByMaximalStepThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th quotientByMaximalStepThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th quotientByMaximalStepThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, I, m ext.Typed[ext.Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(L, S, I, m)
+}
+
+type quotientByMaximalStepReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th quotientByMaximalStepReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th quotientByMaximalStepThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) quotientByMaximalStepReading[Car0] {
+	return quotientByMaximalStepReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th quotientByMaximalStepReading[Car0]) At[Type0 TypePhantom](S, I, m ext.Typed[ext.Set[Type0]]) Fact {
+	return th.fact.At(S, I, m)
+}
+
+type signedFactorSubmoduleThm struct{ entry *registry.ProofEntry }
+
+func (th signedFactorSubmoduleThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th signedFactorSubmoduleThm) DepName() string { return th.entry.Name }
+
+func (th signedFactorSubmoduleThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th signedFactorSubmoduleThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th signedFactorSubmoduleThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S ext.Typed[ext.Set[Type0]], v ext.Typed[ext.Fun[ext.Set[Type0], Int]], I ext.Typed[ext.Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(L, S, v, I)
+}
+
+type signedFactorSubmoduleReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th signedFactorSubmoduleReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th signedFactorSubmoduleThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) signedFactorSubmoduleReading[Car0] {
+	return signedFactorSubmoduleReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th signedFactorSubmoduleReading[Car0]) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], v ext.Typed[ext.Fun[ext.Set[Type0], Int]], I ext.Typed[ext.Set[Type0]]) Fact {
+	return th.fact.At(S, v, I)
+}
+
+type idealChainDefThm struct{ entry *registry.ProofEntry }
+
+func (th idealChainDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th idealChainDefThm) DepName() string { return th.entry.Name }
+
+func (th idealChainDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th idealChainDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th idealChainDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th idealChainDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], I ext.Typed[ext.Set[Type0]], C ext.Typed[ext.Fun2[Nat, Type0, Bool]], n ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(R, I, C, n)
 }

@@ -1,6 +1,7 @@
-// orbits.go — the axioms of an action and its restrictions to a subgroup
-// and to a subset the group keeps; the orbits, which partition X and
-// regroup a sum over it; the stabilizers; and the orbit–stabilizer theorem.
+// orbits.go — the axioms of an action and its restrictions to a subgroup,
+// to a subset the group keeps and to an orbit; the orbits, which partition
+// X and regroup a sum over it; the stabilizers; and the orbit–stabilizer
+// theorem, with the order of a stabilizer of a transitive action.
 
 package group_action
 
@@ -219,6 +220,61 @@ var OrbitSubset = orbitSubsetThm{family.Add(registry.ProofEntry{
 				Simp(Fwd(GroupOrbitDef)),
 				By(ActIn.Read(action), set_image.ImageSubsetIff, xIn))
 		}),
+})}
+
+// OrbitAction — an action restricts to each of its orbits: the orbit of x
+// lies in X, and g carries h·x to (gh)·x, again in the orbit.
+var OrbitAction = orbitActionThm{family.Add(registry.ProofEntry{
+	Name: "OrbitAction",
+	Key:  "prop_21d09c18396bb1d",
+	Build: family.Theorem(Statement{
+		Binders: "∀G:group_ops(A). ∀X:set(B). ∀act:(A → B → B). ∀x:B.",
+		Hypotheses: []string{
+			"group_action(G, X, act)",
+			"x ∈ X",
+		},
+		Conclusion: "group_action(G, group_orbit(G, act, x), act)",
+	}, func(
+		a *Argument,
+		G *Expr[group.GroupOps[A]],
+		X *Expr[Set[B]],
+		act *Arrow2[A, B, B],
+		x *Expr[B],
+		action, inX Fact,
+	) {
+		orbit := a.TermAs[Set[B]]("group_orbit(G, act, x)")
+		orbitIsImage := GroupOrbitDef.At(G, act, x)
+		acting := a.Have(
+			"G is a group",
+			"group_on(G)",
+			By(action, ActingGroup.At(G, X, act)))
+		kept := a.Have(
+			"each g carries the orbit into itself",
+			"∀g:A. ∀y:B. g ∈ G.carrier ∧ y ∈ group_orbit(G, act, x) ⇒ act(g, y) ∈ group_orbit(G, act, x)",
+			Derive(func(b *Argument) {
+				g := b.FixAs[A]("g")
+				b.FixAs[B]("y")
+				given := b.Assume()
+				h, hFacts := b.ObtainAs[A](
+					"y is h·x for some h in G",
+					"∃h:A. h ∈ G.carrier ∧ act(h, x) = y",
+					BySets(given, orbitIsImage))
+				product := b.Have(
+					"gh lies in G",
+					"G.mul(g, h) ∈ G.carrier",
+					By(acting, given, hFacts, group.MulIn.At(G, g, h)))
+				moved := b.Have(
+					"g carries h·x to (gh)·x",
+					"act(G.mul(g, h), x) = act(g, y)",
+					By(Normalized, action, given, hFacts, inX, ActMul.At(G, X, act, g, h, x)))
+				b.Show(
+					"so g·y lies in the orbit",
+					BySets(product, moved, orbitIsImage))
+			}))
+		a.Show(
+			"the orbit lies in X and the group keeps it",
+			By(action, inX, kept, OrbitSubset.At(G, X, act, x), SubsetAction.At(G, X, act, orbit)))
+	}),
 })}
 
 // OrbitOfAct — a point of X and its image under an element of the group
@@ -554,4 +610,53 @@ var OrbitStabilizer = orbitStabilizerThm{family.Add(registry.ProofEntry{
 				"so the group is the orbit's size times the stabilizer's order",
 				By(lagrange, sameCount, nat_arith.MulSym))
 		}),
+})}
+
+// TransitiveStabilizerOrder — when a finite group of order |X|·m acts
+// transitively on X, every stabilizer has order m: the orbit–stabilizer
+// theorem gives |G| = |X|·|Stab(x)|, and X, the image of G, is finite and
+// holds x, so |X| cancels.
+var TransitiveStabilizerOrder = transitiveStabilizerOrderThm{family.Add(registry.ProofEntry{
+	Name: "TransitiveStabilizerOrder",
+	Key:  "prop_7eadce21b090b3b2",
+	Build: family.Theorem(Statement{
+		Binders: "∀G:group_ops(A). ∀X:set(B). ∀act:(A → B → B). ∀x:B. ∀m:num.",
+		Hypotheses: []string{
+			"group_action(G, X, act)",
+			"finite(G.carrier)",
+			"x ∈ X",
+			"group_orbit(G, act, x) = X",
+			"card(G.carrier) = card(X) * m",
+		},
+		Conclusion: "card(group_stabilizer(G, act, x)) = m",
+	}, func(
+		a *Argument,
+		G *Expr[group.GroupOps[A]],
+		X *Expr[Set[B]],
+		act *Arrow2[A, B, B],
+		x *Expr[B],
+		m *Expr[Nat],
+		action, finiteG, inX, transitive, order Fact,
+	) {
+		orbitStabilizer := a.Have(
+			"orbit–stabilizer: |G| = |X|·|Stab(x)|",
+			"card(G.carrier) = card(X) * card(group_stabilizer(G, act, x))",
+			By(Normalized, action, finiteG, inX, transitive, OrbitStabilizer.At(G, X, act, x)))
+		finiteX := a.Have(
+			"X is finite, the image of the finite group under g ↦ g·x",
+			"finite(X)",
+			By(
+				Normalized,
+				finiteG,
+				transitive,
+				GroupOrbitDef.At(G, act, x),
+				finite_set.FiniteImage.At(a.TermAs[Fun[A, B]]("λg:A. act(g, x)"), a.TermAs[Set[A]]("G.carrier"))))
+		nonempty := a.Have(
+			"X holds x, so it is not empty",
+			"card(X) ≠ 0",
+			BySets(finiteX, inX, cardinality.CardEqZero.At(X)))
+		a.Show(
+			"cancel |X|",
+			ByArith(nonempty, orbitStabilizer, order))
+	}),
 })}

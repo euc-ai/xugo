@@ -46,6 +46,15 @@ counts the powers of p dividing n + 1; those are exactly the quotients
 div(n, p ^ i) that grow by one at n + 1. By induction, the multiplicity of
 p in n! is the sum of the quotients div(n, p ^ i) over i from 1 to n.
 
+The formula descends: with q = div(k, p), the quotient of q by pⁱ is the
+quotient of k by pⁱ⁺¹, so Legendre's sum for q! is the sum for k! less its
+first term q, and p divides k! q times more than it divides q!. From the
+descent, (p − 1) times the multiplicity of p in k! stays below k, and so
+does (p − 1) times its multiplicity in k.
+
 | Member | Statement |
 |---|---|
 | `Legendre` | For a prime p, the multiplicity of p in n! is $\sum_{i \in 1 .. n} \operatorname{div}(n, p^i)$ |
+| `FactorialMultiplicityDescent` | For a prime p, the multiplicity of p in k! is div(k, p) plus its multiplicity in div(k, p)! |
+| `FactorialMultiplicityBound` | For a prime p and k > 0, (p − 1) times the multiplicity of p in k! is less than k |
+| `MultiplicityBound` | For a prime p and i > 0, (p − 1) times the multiplicity of p in i is less than i |

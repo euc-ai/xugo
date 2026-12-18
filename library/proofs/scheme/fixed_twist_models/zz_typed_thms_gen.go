@@ -8,6 +8,7 @@ package fixed_twist_models
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -56,7 +57,7 @@ func (th chartModelFactsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chartModelFactsThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, l, S, X Typed[Set[Type0]]) Fact {
+func (th chartModelFactsThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, k, l, S, X ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, K, k, l, S, X)
 }
 
@@ -71,7 +72,7 @@ func (th chartModelFactsThm) Read[S interface {
 	return chartModelFactsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th chartModelFactsReading[Car0]) At[Type0 TypePhantom](K, k, l, S, X Typed[Set[Type0]]) Fact {
+func (th chartModelFactsReading[Car0]) At[Type0 TypePhantom](K, k, l, S, X ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(K, k, l, S, X)
 }
 
@@ -87,7 +88,7 @@ func (th compositeSeparableThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th compositeSeparableThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], t Typed[Type0], r Typed[Nat], x Typed[Type0]) Fact {
+func (th compositeSeparableThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k, L ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], r ext.Typed[Nat], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, k, L, t, r, x)
 }
 
@@ -102,7 +103,7 @@ func (th compositeSeparableThm) Read[S interface {
 	return compositeSeparableReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th compositeSeparableReading[Car0]) At[Type0 TypePhantom](k, L Typed[Set[Type0]], t Typed[Type0], r Typed[Nat], x Typed[Type0]) Fact {
+func (th compositeSeparableReading[Car0]) At[Type0 TypePhantom](k, L ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], r ext.Typed[Nat], x ext.Typed[Type0]) Fact {
 	return th.fact.At(k, L, t, r, x)
 }
 
@@ -118,7 +119,7 @@ func (th fixedTwistActsOnChartThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fixedTwistActsOnChartThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]], T Typed[TwistMaps[Type0]], s Typed[Permutation[Type0]]) Fact {
+func (th fixedTwistActsOnChartThm) At[Type0 TypePhantom](U ext.Typed[GoodOpen[Type0]], T ext.Typed[TwistMaps[Type0]], s ext.Typed[Permutation[Type0]]) Fact {
 	return th.Inst[Type0]().At(U, T, s)
 }
 
@@ -130,7 +131,7 @@ func (th fixedTwistActsOnChartThm) Read(instance any) fixedTwistActsOnChartReadi
 	return fixedTwistActsOnChartReading{fact: Read(th.entry, instance)}
 }
 
-func (th fixedTwistActsOnChartReading) At[Type0 TypePhantom](s Typed[Permutation[Type0]]) Fact {
+func (th fixedTwistActsOnChartReading) At[Type0 TypePhantom](s ext.Typed[Permutation[Type0]]) Fact {
 	return th.fact.At(s)
 }
 
@@ -146,7 +147,7 @@ func (th fixedTwistChartDataThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fixedTwistChartDataThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]], T Typed[TwistMaps[Type0]], s Typed[Permutation[Type0]]) Fact {
+func (th fixedTwistChartDataThm) At[Type0 TypePhantom](U ext.Typed[GoodOpen[Type0]], T ext.Typed[TwistMaps[Type0]], s ext.Typed[Permutation[Type0]]) Fact {
 	return th.Inst[Type0]().At(U, T, s)
 }
 
@@ -158,7 +159,7 @@ func (th fixedTwistChartDataThm) Read(instance any) fixedTwistChartDataReading {
 	return fixedTwistChartDataReading{fact: Read(th.entry, instance)}
 }
 
-func (th fixedTwistChartDataReading) At[Type0 TypePhantom](s Typed[Permutation[Type0]]) Fact {
+func (th fixedTwistChartDataReading) At[Type0 TypePhantom](s ext.Typed[Permutation[Type0]]) Fact {
 	return th.fact.At(s)
 }
 
@@ -174,7 +175,7 @@ func (th fixedTwistModelUpperBoundThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fixedTwistModelUpperBoundThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]], T Typed[TwistMaps[Type0]], s Typed[Permutation[Type0]]) Fact {
+func (th fixedTwistModelUpperBoundThm) At[Type0 TypePhantom](U ext.Typed[GoodOpen[Type0]], T ext.Typed[TwistMaps[Type0]], s ext.Typed[Permutation[Type0]]) Fact {
 	return th.Inst[Type0]().At(U, T, s)
 }
 
@@ -186,7 +187,7 @@ func (th fixedTwistModelUpperBoundThm) Read(instance any) fixedTwistModelUpperBo
 	return fixedTwistModelUpperBoundReading{fact: Read(th.entry, instance)}
 }
 
-func (th fixedTwistModelUpperBoundReading) At[Type0 TypePhantom](s Typed[Permutation[Type0]]) Fact {
+func (th fixedTwistModelUpperBoundReading) At[Type0 TypePhantom](s ext.Typed[Permutation[Type0]]) Fact {
 	return th.fact.At(s)
 }
 
@@ -202,7 +203,7 @@ func (th fixedTwistModelsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.ProofEntry)
 }
 
-func (th fixedTwistModelsThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]], T Typed[TwistMaps[Type0]]) Fact {
+func (th fixedTwistModelsThm) At[Type0 TypePhantom](U ext.Typed[GoodOpen[Type0]], T ext.Typed[TwistMaps[Type0]]) Fact {
 	return th.Inst[Type0]().At(U, T)
 }
 
@@ -218,7 +219,7 @@ func (th fixedTwistModelsAtThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fixedTwistModelsAtThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]], T Typed[TwistMaps[Type0]], s Typed[Permutation[Type0]]) Fact {
+func (th fixedTwistModelsAtThm) At[Type0 TypePhantom](U ext.Typed[GoodOpen[Type0]], T ext.Typed[TwistMaps[Type0]], s ext.Typed[Permutation[Type0]]) Fact {
 	return th.Inst[Type0]().At(U, T, s)
 }
 
@@ -230,7 +231,7 @@ func (th fixedTwistModelsAtThm) Read(instance any) fixedTwistModelsAtReading {
 	return fixedTwistModelsAtReading{fact: Read(th.entry, instance)}
 }
 
-func (th fixedTwistModelsAtReading) At[Type0 TypePhantom](s Typed[Permutation[Type0]]) Fact {
+func (th fixedTwistModelsAtReading) At[Type0 TypePhantom](s ext.Typed[Permutation[Type0]]) Fact {
 	return th.fact.At(s)
 }
 
@@ -246,7 +247,7 @@ func (th fixedTwistModelsGoodOpenThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fixedTwistModelsGoodOpenThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]], T Typed[TwistMaps[Type0]]) Fact {
+func (th fixedTwistModelsGoodOpenThm) At[Type0 TypePhantom](U ext.Typed[GoodOpen[Type0]], T ext.Typed[TwistMaps[Type0]]) Fact {
 	return th.Inst[Type0]().At(U, T)
 }
 
@@ -274,7 +275,7 @@ func (th fixedTwistModelsOnCommonGoodOpenThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fixedTwistModelsOnCommonGoodOpenThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], t Typed[Type0]) Fact {
+func (th fixedTwistModelsOnCommonGoodOpenThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k, L ext.Typed[ext.Set[Type0]], t ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, k, L, t)
 }
 
@@ -289,7 +290,7 @@ func (th fixedTwistModelsOnCommonGoodOpenThm) Read[S interface {
 	return fixedTwistModelsOnCommonGoodOpenReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fixedTwistModelsOnCommonGoodOpenReading[Car0]) At[Type0 TypePhantom](k, L Typed[Set[Type0]], t Typed[Type0]) Fact {
+func (th fixedTwistModelsOnCommonGoodOpenReading[Car0]) At[Type0 TypePhantom](k, L ext.Typed[ext.Set[Type0]], t ext.Typed[Type0]) Fact {
 	return th.fact.At(k, L, t)
 }
 
@@ -305,7 +306,7 @@ func (th fixedTwistPointCorrespondenceThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fixedTwistPointCorrespondenceThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]], T Typed[TwistMaps[Type0]], s Typed[Permutation[Type0]], m Typed[Nat]) Fact {
+func (th fixedTwistPointCorrespondenceThm) At[Type0 TypePhantom](U ext.Typed[GoodOpen[Type0]], T ext.Typed[TwistMaps[Type0]], s ext.Typed[Permutation[Type0]], m ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(U, T, s, m)
 }
 
@@ -317,7 +318,7 @@ func (th fixedTwistPointCorrespondenceThm) Read(instance any) fixedTwistPointCor
 	return fixedTwistPointCorrespondenceReading{fact: Read(th.entry, instance)}
 }
 
-func (th fixedTwistPointCorrespondenceReading) At[Type0 TypePhantom](s Typed[Permutation[Type0]], m Typed[Nat]) Fact {
+func (th fixedTwistPointCorrespondenceReading) At[Type0 TypePhantom](s ext.Typed[Permutation[Type0]], m ext.Typed[Nat]) Fact {
 	return th.fact.At(s, m)
 }
 
@@ -333,7 +334,7 @@ func (th fixedTwistPointsOfAwayThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fixedTwistPointsOfAwayThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]], T Typed[TwistMaps[Type0]], s Typed[Permutation[Type0]], m Typed[Nat]) Fact {
+func (th fixedTwistPointsOfAwayThm) At[Type0 TypePhantom](U ext.Typed[GoodOpen[Type0]], T ext.Typed[TwistMaps[Type0]], s ext.Typed[Permutation[Type0]], m ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(U, T, s, m)
 }
 
@@ -345,7 +346,7 @@ func (th fixedTwistPointsOfAwayThm) Read(instance any) fixedTwistPointsOfAwayRea
 	return fixedTwistPointsOfAwayReading{fact: Read(th.entry, instance)}
 }
 
-func (th fixedTwistPointsOfAwayReading) At[Type0 TypePhantom](s Typed[Permutation[Type0]], m Typed[Nat]) Fact {
+func (th fixedTwistPointsOfAwayReading) At[Type0 TypePhantom](s ext.Typed[Permutation[Type0]], m ext.Typed[Nat]) Fact {
 	return th.fact.At(s, m)
 }
 
@@ -361,7 +362,7 @@ func (th fixedTwistPointsOfGoodOpenThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fixedTwistPointsOfGoodOpenThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]], T Typed[TwistMaps[Type0]], s Typed[Permutation[Type0]], m Typed[Nat]) Fact {
+func (th fixedTwistPointsOfGoodOpenThm) At[Type0 TypePhantom](U ext.Typed[GoodOpen[Type0]], T ext.Typed[TwistMaps[Type0]], s ext.Typed[Permutation[Type0]], m ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(U, T, s, m)
 }
 
@@ -373,7 +374,7 @@ func (th fixedTwistPointsOfGoodOpenThm) Read(instance any) fixedTwistPointsOfGoo
 	return fixedTwistPointsOfGoodOpenReading{fact: Read(th.entry, instance)}
 }
 
-func (th fixedTwistPointsOfGoodOpenReading) At[Type0 TypePhantom](s Typed[Permutation[Type0]], m Typed[Nat]) Fact {
+func (th fixedTwistPointsOfGoodOpenReading) At[Type0 TypePhantom](s ext.Typed[Permutation[Type0]], m ext.Typed[Nat]) Fact {
 	return th.fact.At(s, m)
 }
 
@@ -389,7 +390,7 @@ func (th fixedTwistedUpperBoundThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fixedTwistedUpperBoundThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]], r Typed[Nat]) Fact {
+func (th fixedTwistedUpperBoundThm) At[Type0 TypePhantom](U ext.Typed[GoodOpen[Type0]], r ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(U, r)
 }
 
@@ -401,7 +402,7 @@ func (th fixedTwistedUpperBoundThm) Read(instance any) fixedTwistedUpperBoundRea
 	return fixedTwistedUpperBoundReading{fact: Read(th.entry, instance)}
 }
 
-func (th fixedTwistedUpperBoundReading) At(r Typed[Nat]) Fact {
+func (th fixedTwistedUpperBoundReading) At(r ext.Typed[Nat]) Fact {
 	return th.fact.At(r)
 }
 
@@ -417,7 +418,7 @@ func (th mkTwistsInjectiveThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th mkTwistsInjectiveThm) At[Type0 TypePhantom](a0 Typed[Fun[Permutation[Type0], Type0]], a1 Typed[Fun2[Permutation[Type0], Nat, Type0]], a2 Typed[Fun[Permutation[Type0], Nat]], a0_ Typed[Fun[Permutation[Type0], Type0]], a1_ Typed[Fun2[Permutation[Type0], Nat, Type0]], a2_ Typed[Fun[Permutation[Type0], Nat]]) Fact {
+func (th mkTwistsInjectiveThm) At[Type0 TypePhantom](a0 ext.Typed[ext.Fun[Permutation[Type0], Type0]], a1 ext.Typed[ext.Fun2[Permutation[Type0], Nat, Type0]], a2 ext.Typed[ext.Fun[Permutation[Type0], Nat]], a0_ ext.Typed[ext.Fun[Permutation[Type0], Type0]], a1_ ext.Typed[ext.Fun2[Permutation[Type0], Nat, Type0]], a2_ ext.Typed[ext.Fun[Permutation[Type0], Nat]]) Fact {
 	return th.Inst[Type0]().At(a0, a1, a2, a0_, a1_, a2_)
 }
 
@@ -433,7 +434,7 @@ func (th twistEquationSpreadsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th twistEquationSpreadsThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]], T Typed[TwistMaps[Type0]], s Typed[Permutation[Type0]], m Typed[Nat], K, S Typed[Set[Type0]], ψ Typed[Fun[Type0, Type0]], y Typed[Type0]) Fact {
+func (th twistEquationSpreadsThm) At[Type0 TypePhantom](U ext.Typed[GoodOpen[Type0]], T ext.Typed[TwistMaps[Type0]], s ext.Typed[Permutation[Type0]], m ext.Typed[Nat], K, S ext.Typed[ext.Set[Type0]], ψ ext.Typed[ext.Fun[Type0, Type0]], y ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(U, T, s, m, K, S, ψ, y)
 }
 
@@ -445,7 +446,7 @@ func (th twistEquationSpreadsThm) Read(instance any) twistEquationSpreadsReading
 	return twistEquationSpreadsReading{fact: Read(th.entry, instance)}
 }
 
-func (th twistEquationSpreadsReading) At[Type0 TypePhantom](s Typed[Permutation[Type0]], m Typed[Nat], K, S Typed[Set[Type0]], ψ Typed[Fun[Type0, Type0]], y Typed[Type0]) Fact {
+func (th twistEquationSpreadsReading) At[Type0 TypePhantom](s ext.Typed[Permutation[Type0]], m ext.Typed[Nat], K, S ext.Typed[ext.Set[Type0]], ψ ext.Typed[ext.Fun[Type0, Type0]], y ext.Typed[Type0]) Fact {
 	return th.fact.At(s, m, K, S, ψ, y)
 }
 
@@ -461,7 +462,7 @@ func (th twistMapsEqThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th twistMapsEqThm) At[Type0 TypePhantom](u, v Typed[TwistMaps[Type0]]) Fact {
+func (th twistMapsEqThm) At[Type0 TypePhantom](u, v ext.Typed[TwistMaps[Type0]]) Fact {
 	return th.Inst[Type0]().At(u, v)
 }
 
@@ -481,7 +482,7 @@ func (th twistMapsEquationDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th twistMapsEquationDefThm) At[Type0 TypePhantom](a Typed[Fun[Permutation[Type0], Type0]], b Typed[Fun2[Permutation[Type0], Nat, Type0]], c Typed[Fun[Permutation[Type0], Nat]]) Fact {
+func (th twistMapsEquationDefThm) At[Type0 TypePhantom](a ext.Typed[ext.Fun[Permutation[Type0], Type0]], b ext.Typed[ext.Fun2[Permutation[Type0], Nat, Type0]], c ext.Typed[ext.Fun[Permutation[Type0], Nat]]) Fact {
 	return th.Inst[Type0]().At(a, b, c)
 }
 
@@ -501,7 +502,7 @@ func (th twistMapsGeneratorDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th twistMapsGeneratorDefThm) At[Type0 TypePhantom](a Typed[Fun[Permutation[Type0], Type0]], b Typed[Fun2[Permutation[Type0], Nat, Type0]], c Typed[Fun[Permutation[Type0], Nat]]) Fact {
+func (th twistMapsGeneratorDefThm) At[Type0 TypePhantom](a ext.Typed[ext.Fun[Permutation[Type0], Type0]], b ext.Typed[ext.Fun2[Permutation[Type0], Nat, Type0]], c ext.Typed[ext.Fun[Permutation[Type0], Nat]]) Fact {
 	return th.Inst[Type0]().At(a, b, c)
 }
 
@@ -517,7 +518,7 @@ func (th twistMapsInductionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th twistMapsInductionThm) At[Type0 TypePhantom](P Typed[Set[TwistMaps[Type0]]], x Typed[TwistMaps[Type0]]) Fact {
+func (th twistMapsInductionThm) At[Type0 TypePhantom](P ext.Typed[ext.Set[TwistMaps[Type0]]], x ext.Typed[TwistMaps[Type0]]) Fact {
 	return th.Inst[Type0]().At(P, x)
 }
 
@@ -533,7 +534,7 @@ func (th twistMapsRecursionThm) Inst(bindA, bindZ TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindZ)
 }
 
-func (th twistMapsRecursionThm) At[Type0, Type1 TypePhantom](mk_twists_ Typed[Fun3[Fun[Permutation[Type0], Type0], Fun2[Permutation[Type0], Nat, Type0], Fun[Permutation[Type0], Nat], Type1]]) Fact {
+func (th twistMapsRecursionThm) At[Type0, Type1 TypePhantom](mk_twists_ ext.Typed[ext.Fun3[ext.Fun[Permutation[Type0], Type0], ext.Fun2[Permutation[Type0], Nat, Type0], ext.Fun[Permutation[Type0], Nat], Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindZ[Type1]()).At(mk_twists_)
 }
 
@@ -553,7 +554,7 @@ func (th twistMapsWeightDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th twistMapsWeightDefThm) At[Type0 TypePhantom](a Typed[Fun[Permutation[Type0], Type0]], b Typed[Fun2[Permutation[Type0], Nat, Type0]], c Typed[Fun[Permutation[Type0], Nat]]) Fact {
+func (th twistMapsWeightDefThm) At[Type0 TypePhantom](a ext.Typed[ext.Fun[Permutation[Type0], Type0]], b ext.Typed[ext.Fun2[Permutation[Type0], Nat, Type0]], c ext.Typed[ext.Fun[Permutation[Type0], Nat]]) Fact {
 	return th.Inst[Type0]().At(a, b, c)
 }
 
@@ -569,7 +570,7 @@ func (th twistModelAgreesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th twistModelAgreesThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]], s Typed[Permutation[Type0]]) Fact {
+func (th twistModelAgreesThm) At[Type0 TypePhantom](U ext.Typed[GoodOpen[Type0]], s ext.Typed[Permutation[Type0]]) Fact {
 	return th.Inst[Type0]().At(U, s)
 }
 
@@ -581,7 +582,7 @@ func (th twistModelAgreesThm) Read(instance any) twistModelAgreesReading {
 	return twistModelAgreesReading{fact: Read(th.entry, instance)}
 }
 
-func (th twistModelAgreesReading) At[Type0 TypePhantom](s Typed[Permutation[Type0]]) Fact {
+func (th twistModelAgreesReading) At[Type0 TypePhantom](s ext.Typed[Permutation[Type0]]) Fact {
 	return th.fact.At(s)
 }
 
@@ -597,7 +598,7 @@ func (th twistModelsOnRefinementThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th twistModelsOnRefinementThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]]) Fact {
+func (th twistModelsOnRefinementThm) At[Type0 TypePhantom](U ext.Typed[GoodOpen[Type0]]) Fact {
 	return th.Inst[Type0]().At(U)
 }
 
@@ -621,7 +622,7 @@ func (th twistModelsRefineGoodOpenThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th twistModelsRefineGoodOpenThm) At[Type0 TypePhantom](U Typed[GoodOpen[Type0]]) Fact {
+func (th twistModelsRefineGoodOpenThm) At[Type0 TypePhantom](U ext.Typed[GoodOpen[Type0]]) Fact {
 	return th.Inst[Type0]().At(U)
 }
 

@@ -303,6 +303,99 @@ var IntermediateValueDecreasing = intermediateValueDecreasingThm{family.Add(regi
 		}),
 })}
 
+// ContinuousSignPersists — a function continuous on a closed interval, positive at an interior
+// point and without zeros inside the interval, is nonnegative on the whole closed interval: a
+// negative value would leave a zero between it and the positive point.
+var ContinuousSignPersists = continuousSignPersistsThm{family.Add(registry.ProofEntry{
+	Name: "ContinuousSignPersists",
+	Key:  "prop_3b4a32ac117ae2a1",
+	Build: family.Theorem(Statement{
+		Binders: "∀f:(real → real). ∀l r m t:real.",
+		Hypotheses: []string{
+			"l < m",
+			"m < r",
+			"real_continuous_on(⟦l, r⟧, f)",
+			"&0 < f(m)",
+			"∀s:real. l < s ∧ s < r ⇒ f(s) ≠ &0",
+			"l ≤ t",
+			"t ≤ r",
+		},
+		Conclusion: "&0 ≤ f(t)",
+	}, func(
+		a *Argument,
+		f *Arrow[Real, Real],
+		l, r, m, t *Expr[Real],
+		leftOfMiddle, rightOfMiddle, continuous, positive, noZero, fromLeft, toRight Fact,
+	) {
+		zero := a.TermAs[Real]("&0")
+		whole := a.TermAs[Set[Real]]("⟦l, r⟧")
+		negative := a.SupposeNot()
+		a.Cases(a.TermAs[Bool]("t ≤ m"))
+		a.When(
+			"at or before the interior point a negative value leaves a zero after it",
+			func(b *Argument, before Fact) {
+				part := b.TermAs[Set[Real]]("⟦t, m⟧")
+				inside := b.Have(
+					"the interval from t to the interior point lies in the whole interval",
+					"⟦t, m⟧ ⊆ ⟦l, r⟧",
+					Simp(Fwd(real_topology.ClosedIntervalMembership), Fwd(set_basic.SubsetDef)),
+					Derive(func(c *Argument) {
+						c.FixAs[Real]("x")
+						between := c.Assume()
+						c.Show(
+							"a point between t and the interior point lies between l and r",
+							ByArith(fromLeft, rightOfMiddle, between))
+					}))
+				restricted := b.Have(
+					"the function is continuous on that interval",
+					"real_continuous_on(⟦t, m⟧, f)",
+					By(continuous, inside, ContinuousOnSubset.At(f, whole, part)))
+				x, root := b.ObtainAs[Real](
+					"the intermediate value theorem gives a zero between them",
+					"∃x:real. t ≤ x ∧ x ≤ m ∧ f(x) = &0",
+					ByArith(negative, positive, before, restricted, IntermediateValue.At(f, t, m, zero)))
+				after := b.Have(
+					"the zero lies strictly after t, where the value is negative",
+					"t < x",
+					ByArith(root, negative))
+				b.Show(
+					"so it lies inside the interval, where the function has no zero",
+					ByArith(after, root, fromLeft, rightOfMiddle, noZero.At(x)))
+			})
+		a.Otherwise(
+			"after the interior point a negative value leaves a zero before it",
+			func(b *Argument, beyond Fact) {
+				part := b.TermAs[Set[Real]]("⟦m, t⟧")
+				inside := b.Have(
+					"the interval from the interior point to t lies in the whole interval",
+					"⟦m, t⟧ ⊆ ⟦l, r⟧",
+					Simp(Fwd(real_topology.ClosedIntervalMembership), Fwd(set_basic.SubsetDef)),
+					Derive(func(c *Argument) {
+						c.FixAs[Real]("x")
+						between := c.Assume()
+						c.Show(
+							"a point between the interior point and t lies between l and r",
+							ByArith(leftOfMiddle, toRight, between))
+					}))
+				restricted := b.Have(
+					"the function is continuous on that interval",
+					"real_continuous_on(⟦m, t⟧, f)",
+					By(continuous, inside, ContinuousOnSubset.At(f, whole, part)))
+				x, root := b.ObtainAs[Real](
+					"the intermediate value theorem gives a zero between them",
+					"∃x:real. m ≤ x ∧ x ≤ t ∧ f(x) = &0",
+					ByArith(negative, positive, beyond, restricted, IntermediateValueDecreasing.At(f, m, t, zero)))
+				before := b.Have(
+					"the zero lies strictly before t, where the value is negative",
+					"x < t",
+					ByArith(root, negative))
+				b.Show(
+					"so it lies inside the interval, where the function has no zero",
+					ByArith(before, root, toRight, leftOfMiddle, noZero.At(x)))
+			})
+	}),
+})}
+
 // ---------------------------------------------------------------------------
 // A continuous injective function is strictly monotone: the ordered-field law at ℝ
 // ---------------------------------------------------------------------------

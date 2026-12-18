@@ -8,6 +8,7 @@ package kaehler
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -41,7 +42,7 @@ func (th derivationComposeHomomorphismThm) Inst(bindA, bindB, bindC, bindE TypeB
 	return Inst(th.entry, bindA, bindB, bindC, bindE)
 }
 
-func (th derivationComposeHomomorphismThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], S Typed[RingOps[Type1]], f Typed[Fun[Type0, Type1]], N Typed[ModuleOps[Type1, Type2]], D Typed[Fun[Type1, Type2]], N_ Typed[ModuleOps[Type1, Type3]], h Typed[Fun[Type2, Type3]]) Fact {
+func (th derivationComposeHomomorphismThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[RingOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], N ext.Typed[ModuleOps[Type1, Type2]], D ext.Typed[ext.Fun[Type1, Type2]], N_ ext.Typed[ModuleOps[Type1, Type3]], h ext.Typed[ext.Fun[Type2, Type3]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2](), TypeBinder.BindE[Type3]()).At(R, S, f, N, D, N_, h)
 }
 
@@ -53,7 +54,7 @@ func (th derivationComposeHomomorphismThm) Read(instance any) derivationComposeH
 	return derivationComposeHomomorphismReading{fact: Read(th.entry, instance)}
 }
 
-func (th derivationComposeHomomorphismReading) At[Type1, Type2, Type3 TypePhantom](N_ Typed[ModuleOps[Type1, Type3]], h Typed[Fun[Type2, Type3]]) Fact {
+func (th derivationComposeHomomorphismReading) At[Type1, Type2, Type3 TypePhantom](N_ ext.Typed[ModuleOps[Type1, Type3]], h ext.Typed[ext.Fun[Type2, Type3]]) Fact {
 	return th.fact.At(N_, h)
 }
 
@@ -69,7 +70,7 @@ func (th kaehlerFirstExactThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindC)
 }
 
-func (th kaehlerFirstExactThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], S Typed[RingOps[Type1]], T Typed[RingOps[Type2]], f Typed[Fun[Type0, Type1]], g Typed[Fun[Type1, Type2]]) Fact {
+func (th kaehlerFirstExactThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[RingOps[Type1]], T ext.Typed[RingOps[Type2]], f ext.Typed[ext.Fun[Type0, Type1]], g ext.Typed[ext.Fun[Type1, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(R, S, T, f, g)
 }
 
@@ -84,7 +85,7 @@ func (th kaehlerFirstExactThm) Read[S interface {
 	return kaehlerFirstExactReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th kaehlerFirstExactReading[Car0, Car1]) At[Type1, Type2 TypePhantom](T Typed[RingOps[Type2]], g Typed[Fun[Type1, Type2]]) Fact {
+func (th kaehlerFirstExactReading[Car0, Car1]) At[Type1, Type2 TypePhantom](T ext.Typed[RingOps[Type2]], g ext.Typed[ext.Fun[Type1, Type2]]) Fact {
 	return th.fact.At(T, g)
 }
 
@@ -100,7 +101,7 @@ func (th kaehlerFreeAlgebraThm) Inst(bindD, bindA, bindE TypeBinding) Fact {
 	return Inst(th.entry, bindD, bindA, bindE)
 }
 
-func (th kaehlerFreeAlgebraThm) At[Type0, Type1, Type2 TypePhantom](ι Typed[Fun[Fun[Fun[Type0, Nat], Type1], Type2]], R Typed[RingOps[Type1]], X Typed[Set[Type0]]) Fact {
+func (th kaehlerFreeAlgebraThm) At[Type0, Type1, Type2 TypePhantom](ι ext.Typed[ext.Fun[ext.Fun[ext.Fun[Type0, Nat], Type1], Type2]], R ext.Typed[RingOps[Type1]], X ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindE[Type2]()).At(ι, R, X)
 }
 
@@ -112,7 +113,7 @@ func (th kaehlerFreeAlgebraThm) Read(instance any) kaehlerFreeAlgebraReading {
 	return kaehlerFreeAlgebraReading{fact: Read(th.entry, instance)}
 }
 
-func (th kaehlerFreeAlgebraReading) At[Type0 TypePhantom](X Typed[Set[Type0]]) Fact {
+func (th kaehlerFreeAlgebraReading) At[Type0 TypePhantom](X ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(X)
 }
 
@@ -132,7 +133,7 @@ func (th kaehlerModuleDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th kaehlerModuleDefThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], S Typed[RingOps[Type1]], f Typed[Fun[Type0, Type1]]) Fact {
+func (th kaehlerModuleDefThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[RingOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, S, f)
 }
 
@@ -148,7 +149,7 @@ func (th kaehlerModuleOnThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th kaehlerModuleOnThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], S Typed[RingOps[Type1]], f Typed[Fun[Type0, Type1]]) Fact {
+func (th kaehlerModuleOnThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[RingOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, S, f)
 }
 
@@ -179,7 +180,7 @@ func (th kaehlerOntoVanishesThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th kaehlerOntoVanishesThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], S Typed[RingOps[Type1]], f Typed[Fun[Type0, Type1]]) Fact {
+func (th kaehlerOntoVanishesThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[RingOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, S, f)
 }
 
@@ -210,7 +211,7 @@ func (th kaehlerRelationsDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th kaehlerRelationsDefThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], S Typed[RingOps[Type1]], f Typed[Fun[Type0, Type1]]) Fact {
+func (th kaehlerRelationsDefThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[RingOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, S, f)
 }
 
@@ -226,7 +227,7 @@ func (th kaehlerRelationsSubmoduleThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th kaehlerRelationsSubmoduleThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], S Typed[RingOps[Type1]], f Typed[Fun[Type0, Type1]]) Fact {
+func (th kaehlerRelationsSubmoduleThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[RingOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, S, f)
 }
 
@@ -253,7 +254,7 @@ func (th kaehlerSpanThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th kaehlerSpanThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], S Typed[RingOps[Type1]], f Typed[Fun[Type0, Type1]]) Fact {
+func (th kaehlerSpanThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[RingOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, S, f)
 }
 
@@ -280,7 +281,7 @@ func (th kaehlerUniversalExistsThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindC)
 }
 
-func (th kaehlerUniversalExistsThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], S Typed[RingOps[Type1]], f Typed[Fun[Type0, Type1]], N Typed[ModuleOps[Type1, Type2]], D Typed[Fun[Type1, Type2]]) Fact {
+func (th kaehlerUniversalExistsThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[RingOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], N ext.Typed[ModuleOps[Type1, Type2]], D ext.Typed[ext.Fun[Type1, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(R, S, f, N, D)
 }
 
@@ -304,7 +305,7 @@ func (th kaehlerUniversalUniqueThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindC)
 }
 
-func (th kaehlerUniversalUniqueThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], S Typed[RingOps[Type1]], f Typed[Fun[Type0, Type1]], N Typed[ModuleOps[Type1, Type2]], h, h_ Typed[Fun[Set[Fun[Type1, Type1]], Type2]], t Typed[Set[Fun[Type1, Type1]]]) Fact {
+func (th kaehlerUniversalUniqueThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[RingOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], N ext.Typed[ModuleOps[Type1, Type2]], h, h_ ext.Typed[ext.Fun[ext.Set[ext.Fun[Type1, Type1]], Type2]], t ext.Typed[ext.Set[ext.Fun[Type1, Type1]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(R, S, f, N, h, h_, t)
 }
 
@@ -319,7 +320,7 @@ func (th kaehlerUniversalUniqueThm) Read[S interface {
 	return kaehlerUniversalUniqueReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th kaehlerUniversalUniqueReading[Car0, Car1]) At[Type1, Type2 TypePhantom](N Typed[ModuleOps[Type1, Type2]], h, h_ Typed[Fun[Set[Fun[Type1, Type1]], Type2]], t Typed[Set[Fun[Type1, Type1]]]) Fact {
+func (th kaehlerUniversalUniqueReading[Car0, Car1]) At[Type1, Type2 TypePhantom](N ext.Typed[ModuleOps[Type1, Type2]], h, h_ ext.Typed[ext.Fun[ext.Set[ext.Fun[Type1, Type1]], Type2]], t ext.Typed[ext.Set[ext.Fun[Type1, Type1]]]) Fact {
 	return th.fact.At(N, h, h_, t)
 }
 
@@ -335,7 +336,7 @@ func (th monicEvaluationPresentationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th monicEvaluationPresentationThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, B Typed[Set[Type0]], y Typed[Type0], F Typed[Fun[Nat, Type0]]) Fact {
+func (th monicEvaluationPresentationThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, B ext.Typed[ext.Set[Type0]], y ext.Typed[Type0], F ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(L, S, B, y, F)
 }
 
@@ -350,7 +351,7 @@ func (th monicEvaluationPresentationThm) Read[S interface {
 	return monicEvaluationPresentationReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th monicEvaluationPresentationReading[Car0]) At[Type0 TypePhantom](S, B Typed[Set[Type0]], y Typed[Type0], F Typed[Fun[Nat, Type0]]) Fact {
+func (th monicEvaluationPresentationReading[Car0]) At[Type0 TypePhantom](S, B ext.Typed[ext.Set[Type0]], y ext.Typed[Type0], F ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(S, B, y, F)
 }
 
@@ -370,7 +371,7 @@ func (th universalDerivationDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th universalDerivationDefThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], S Typed[RingOps[Type1]], f Typed[Fun[Type0, Type1]], u Typed[Type1]) Fact {
+func (th universalDerivationDefThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[RingOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], u ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, S, f, u)
 }
 
@@ -386,7 +387,7 @@ func (th universalDerivationIsDerivationThm) Inst(bindA, bindB TypeBinding) Fact
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th universalDerivationIsDerivationThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], S Typed[RingOps[Type1]], f Typed[Fun[Type0, Type1]]) Fact {
+func (th universalDerivationIsDerivationThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[RingOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, S, f)
 }
 

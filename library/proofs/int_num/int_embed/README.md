@@ -118,7 +118,7 @@ is the image of a positive natural, and ℕ has nothing strictly between
 `0` and `1`. **`DiscreteFlipped`** is the same law read through
 `int_gt`/`int_ge`'s definitions. **`Archimedean`** — every integer is
 below some multiple of every nonzero `d` — follows from the image being
-COFINAL (`∀x. ∃n. x < &n`) and one scaling step that is itself
+COFINAL (`∀x. ∃n. x < &n`, **`OfNumCofinal`**) and one scaling step that is itself
 discreteness. **`WellOrderedBelow`** — a nonempty set of nonnegative
 integers has a least element — is ℕ's well-ordering carried across the
 quantifier transports of the image section. **`MeasureInduction`** — a

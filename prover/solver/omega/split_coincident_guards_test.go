@@ -1,12 +1,14 @@
 package omega
 
 import (
+	"context"
 	"slices"
 	"testing"
 
 	"github.com/euc-ai/xugo/core"
 	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/prop"
+	"github.com/euc-ai/xugo/utils"
 )
 
 // A split whose two arms carry one guard is one case: `p ∨ p`, `a ≠ a` read
@@ -74,7 +76,7 @@ func TestSplitCoincidentGuards_Nat(t *testing.T) {
 		{"a = a ⇒ a ≠ a", imply(eqT(a, a), not(eqT(a, a)))},
 	} {
 		hyps := []Term{row.hyp}
-		w, ok := proveSplit(proveLinThenInt, nil, hyps, goal, nil)
+		w, ok := proveSplit(t.Context(), proveLinThenInt, nil, hyps, goal, nil)
 		requireProves(t, row.name, w, ok, hyps, goal)
 	}
 }
@@ -92,7 +94,7 @@ func TestSplitCoincidentGuards_Int(t *testing.T) {
 		{"x = x ⇒ x ≠ x", imply(eqT(x, x), not(eqT(x, x)))},
 	} {
 		hyps := []Term{row.hyp}
-		w, ok := intProveSplit(IntLinProve, nil, hyps, goal, nil)
+		w, ok := intProveSplit(t.Context(), IntLinProve, nil, hyps, goal, nil)
 		requireProves(t, row.name, w, ok, hyps, goal)
 	}
 }
@@ -113,4 +115,20 @@ func TestSplitCoincidentGuards_Real(t *testing.T) {
 		w, ok := realProveSplit(RealLinProve, nil, hyps, goal, nil)
 		requireProves(t, row.name, w, ok, hyps, goal)
 	}
+}
+
+func TestIntSplitStopsBeforeProvingBranch(t *testing.T) {
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+
+	x, y := intVar("x"), intVar("y")
+	first, second := intLtT(x, y), intLeT(y, x)
+	goal := intLtT(x, x)
+	defer func() {
+		cut, ok := utils.AsCut(recover())
+		if !ok || cut.Cause != context.Canceled {
+			t.Fatalf("integer split cutoff = %v, want context canceled", cut)
+		}
+	}()
+	intProveSplit(ctx, IntLinProve, nil, []Term{or(first, second)}, goal, nil)
 }

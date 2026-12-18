@@ -166,3 +166,83 @@ func TestRunFormatsTheCorpus(t *testing.T) {
 		}
 	}
 }
+
+// nearTerms is a chapter file of one statement, on one line as an
+// author writes it: of two real sequences f and g, the indices under n
+// at which they are within e of each other, and four conditions more
+// hold, are finitely many, and the squares of the differences there sum
+// to at most n * e². bound is how the statement writes "within e", in
+// each of its two set-builders.
+func nearTerms(bound string) string {
+	set := "{i:num | i < n ∧ first_condition(f, i) ∧ second_condition(g, i) ∧ third_condition(f, g, i) ∧ " +
+		bound + " ∧ fourth_condition(g, f, i)}"
+	return "package family\n\n" +
+		"var nearTerms = Statement{\n" +
+		"\tBinders: \"∀f g:num → real. ∀n:num. ∀e:real.\",\n" +
+		"\tConclusion: \"finite(" + set + ") ∧ " +
+		"real_sum(" + set + ", λi:num. (f(i) - g(i)) * (f(i) - g(i))) ≤ &n * e * e\",\n" +
+		"}\n"
+}
+
+// nearTermsLaidOut is nearTerms(bound) as the command lays it out,
+// where bound takes the lines given inside each set-builder, one
+// conjunct to a line: the builder breaks at its bar and at each ∧ of
+// its condition.
+func nearTermsLaidOut(bound ...string) string {
+	set := func(indent string) string {
+		lines := []string{"i < n ∧ ", "first_condition(f, i) ∧ ", "second_condition(g, i) ∧ ", "third_condition(f, g, i) ∧ "}
+		lines = append(lines, bound...)
+		lines = append(lines, "fourth_condition(g, f, i)}")
+		out := ""
+		for _, line := range lines[:len(lines)-1] {
+			out += "\t\t\"" + indent + line + "\" +\n"
+		}
+		return out + "\t\t\"" + indent + lines[len(lines)-1]
+	}
+	return "package family\n\n" +
+		"var nearTerms = Statement{\n" +
+		"\tBinders: \"∀f g:num → real. ∀n:num. ∀e:real.\",\n" +
+		"\tConclusion: \"finite({i:num | \" +\n" +
+		set("        ") + ") ∧ \" +\n" +
+		"\t\t\"real_sum({i:num | \" +\n" +
+		set("        ") + ", \" +\n" +
+		"\t\t\"    λi:num. (f(i) - g(i)) * (f(i) - g(i))) ≤ \" +\n" +
+		"\t\t\"&n * e * e\",\n" +
+		"}\n"
+}
+
+// A statement whose set-builder holds an absolute value is laid out as
+// the statement that writes the same bound as two inequalities: the
+// builder breaks at its own bar and its condition one conjunct to a
+// line, the absolute value one of them, and no line runs past the
+// width. The bars of the absolute value are no separators of the
+// builder: read as such, they break the condition after the absolute
+// value and leave the rest of it on one line, whatever its length.
+func TestRunLaysOutAnAbsoluteValueInsideASetBuilder(t *testing.T) {
+	cases := []struct {
+		bound string
+		lines []string
+	}{
+		{"-e < f(i) - g(i) ∧ f(i) - g(i) < e", []string{"-e < f(i) - g(i) ∧ ", "f(i) - g(i) < e ∧ "}},
+		{"|f(i) - g(i)| < e", []string{"|f(i) - g(i)| < e ∧ "}},
+	}
+	for _, c := range cases {
+		_, files := newTree(t)
+		member := files[0]
+		if err := os.WriteFile(member, []byte(nearTerms(c.bound)), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		var stdout, stderr bytes.Buffer
+		if status := run([]string{member}, &stdout, &stderr); status != 0 || stderr.Len() != 0 {
+			t.Fatalf("%s: status %d\n%s", c.bound, status, stderr.String())
+		}
+		if want := nearTermsLaidOut(c.lines...); stdout.String() != want {
+			t.Errorf("%s: the statement is laid out\n%s\nwant\n%s", c.bound, stdout.String(), want)
+		}
+		for _, line := range strings.Split(stdout.String(), "\n") {
+			if width := xugofmt.ContentWidth(line); width > xugofmt.LineWidth {
+				t.Errorf("%s: a line is %d columns wide, past the width %d:\n%s", c.bound, width, xugofmt.LineWidth, line)
+			}
+		}
+	}
+}

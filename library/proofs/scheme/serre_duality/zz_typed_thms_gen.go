@@ -8,6 +8,7 @@ package serre_duality
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -39,7 +40,7 @@ func (th containerMapsAgreeOnBasisThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th containerMapsAgreeOnBasisThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], E Typed[Set[Type0]], φ, ψ Typed[Fun[Type0, Type0]]) Fact {
+func (th containerMapsAgreeOnBasisThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], E ext.Typed[ext.Set[Type0]], φ, ψ ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t, E, φ, ψ)
 }
 
@@ -54,7 +55,7 @@ func (th containerMapsAgreeOnBasisThm) Read[S interface {
 	return containerMapsAgreeOnBasisReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th containerMapsAgreeOnBasisReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], E Typed[Set[Type0]], φ, ψ Typed[Fun[Type0, Type0]]) Fact {
+func (th containerMapsAgreeOnBasisReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], E ext.Typed[ext.Set[Type0]], φ, ψ ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, t, E, φ, ψ)
 }
 
@@ -74,7 +75,7 @@ func (th curveDualizingMapsDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th curveDualizingMapsDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0], A_0, A_1, A_01 Typed[Set[Type0]], M Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th curveDualizingMapsDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], M ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(F, k, t, A_0, A_1, A_01, M)
 }
 
@@ -94,7 +95,7 @@ func (th curveDualizingModuleDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th curveDualizingModuleDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], k Typed[Set[Type0]], t Typed[Type0], A_01 Typed[Set[Type0]]) Fact {
+func (th curveDualizingModuleDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], A_01 ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(R, k, t, A_01)
 }
 
@@ -114,7 +115,7 @@ func (th curveDualizingPairDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th curveDualizingPairDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0], A_0, A_1, A_01 Typed[Set[Type0]]) Fact {
+func (th curveDualizingPairDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], A_0, A_1, A_01 ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(F, k, t, A_0, A_1, A_01)
 }
 
@@ -130,7 +131,7 @@ func (th dualBasisSpansThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th dualBasisSpansThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], E Typed[Set[Type0]]) Fact {
+func (th dualBasisSpansThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], E ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t, E)
 }
 
@@ -145,7 +146,7 @@ func (th dualBasisSpansThm) Read[S interface {
 	return dualBasisSpansReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th dualBasisSpansReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], E Typed[Set[Type0]]) Fact {
+func (th dualBasisSpansReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], E ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, t, E)
 }
 
@@ -161,7 +162,7 @@ func (th dualizingChartSubmoduleThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th dualizingChartSubmoduleThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_01, S, P Typed[Set[Type0]], t Typed[Type0]) Fact {
+func (th dualizingChartSubmoduleThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, A_01, S, P ext.Typed[ext.Set[Type0]], t ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, k, A_01, S, P, t)
 }
 
@@ -176,7 +177,7 @@ func (th dualizingChartSubmoduleThm) Read[S interface {
 	return dualizingChartSubmoduleReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th dualizingChartSubmoduleReading[Car0]) At[Type0 TypePhantom](k, A_01, S, P Typed[Set[Type0]], t Typed[Type0]) Fact {
+func (th dualizingChartSubmoduleReading[Car0]) At[Type0 TypePhantom](k, A_01, S, P ext.Typed[ext.Set[Type0]], t ext.Typed[Type0]) Fact {
 	return th.fact.At(k, A_01, S, P, t)
 }
 
@@ -192,7 +193,7 @@ func (th dualizingChartsSpanThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th dualizingChartsSpanThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
+func (th dualizingChartsSpanThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t)
 }
 
@@ -207,7 +208,7 @@ func (th dualizingChartsSpanThm) Read[S interface {
 	return dualizingChartsSpanReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th dualizingChartsSpanReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
+func (th dualizingChartsSpanReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, t)
 }
 
@@ -223,7 +224,7 @@ func (th dualizingDegreeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th dualizingDegreeThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0], A_0, A_1, A_01 Typed[Set[Type0]], N Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th dualizingDegreeThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], N ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(L, k, t, A_0, A_1, A_01, N)
 }
 
@@ -238,7 +239,7 @@ func (th dualizingDegreeThm) Read[S interface {
 	return dualizingDegreeReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th dualizingDegreeReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], t Typed[Type0], A_0, A_1, A_01 Typed[Set[Type0]], N Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th dualizingDegreeReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], N ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.fact.At(k, t, A_0, A_1, A_01, N)
 }
 
@@ -254,7 +255,7 @@ func (th dualizingDegreeLineThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th dualizingDegreeLineThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0]) Fact {
+func (th dualizingDegreeLineThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, k, t)
 }
 
@@ -269,7 +270,7 @@ func (th dualizingDegreeLineThm) Read[S interface {
 	return dualizingDegreeLineReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th dualizingDegreeLineReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], t *Member[Type0, Car0]) proof.PremiseGroup {
+func (th dualizingDegreeLineReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], t *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, t), t)
 }
 
@@ -289,7 +290,7 @@ func (th dualizingInvertibleDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th dualizingInvertibleDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0], A_0, A_1, A_01 Typed[Set[Type0]]) Fact {
+func (th dualizingInvertibleDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], A_0, A_1, A_01 ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(F, k, t, A_0, A_1, A_01)
 }
 
@@ -305,7 +306,7 @@ func (th dualizingIsLatticeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th dualizingIsLatticeThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
+func (th dualizingIsLatticeThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t)
 }
 
@@ -320,7 +321,7 @@ func (th dualizingIsLatticeThm) Read[S interface {
 	return dualizingIsLatticeReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th dualizingIsLatticeReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
+func (th dualizingIsLatticeReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, t)
 }
 
@@ -336,7 +337,7 @@ func (th dualizingMapsDimensionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th dualizingMapsDimensionThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], N, X Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th dualizingMapsDimensionThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], N, X ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t, N, X)
 }
 
@@ -351,7 +352,7 @@ func (th dualizingMapsDimensionThm) Read[S interface {
 	return dualizingMapsDimensionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th dualizingMapsDimensionReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], N, X Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th dualizingMapsDimensionReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], N, X ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, t, N, X)
 }
 
@@ -367,7 +368,7 @@ func (th dualizingMapsOnLineThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th dualizingMapsOnLineThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], M Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th dualizingMapsOnLineThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], M ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t, M)
 }
 
@@ -382,7 +383,7 @@ func (th dualizingMapsOnLineThm) Read[S interface {
 	return dualizingMapsOnLineReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th dualizingMapsOnLineReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], M Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th dualizingMapsOnLineReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], M ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, t, M)
 }
 
@@ -402,7 +403,7 @@ func (th dualizingModelDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th dualizingModelDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0], A_0, A_1, A_01 Typed[Set[Type0]], N Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th dualizingModelDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], N ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(F, k, t, A_0, A_1, A_01, N)
 }
 
@@ -418,7 +419,7 @@ func (th dualizingModuleOnThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th dualizingModuleOnThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
+func (th dualizingModuleOnThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t)
 }
 
@@ -433,7 +434,7 @@ func (th dualizingModuleOnThm) Read[S interface {
 	return dualizingModuleOnReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th dualizingModuleOnReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
+func (th dualizingModuleOnReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, t)
 }
 
@@ -449,7 +450,7 @@ func (th genusDualThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th genusDualThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
+func (th genusDualThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t)
 }
 
@@ -464,7 +465,7 @@ func (th genusDualThm) Read[S interface {
 	return genusDualReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th genusDualReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
+func (th genusDualReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, t)
 }
 
@@ -480,7 +481,7 @@ func (th homDualizingSectionsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th homDualizingSectionsThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
+func (th homDualizingSectionsThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t)
 }
 
@@ -495,7 +496,7 @@ func (th homDualizingSectionsThm) Read[S interface {
 	return homDualizingSectionsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th homDualizingSectionsReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
+func (th homDualizingSectionsReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, t)
 }
 
@@ -511,7 +512,7 @@ func (th invertibleEndomorphismsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th invertibleEndomorphismsThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], M Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th invertibleEndomorphismsThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], M ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t, M)
 }
 
@@ -526,7 +527,7 @@ func (th invertibleEndomorphismsThm) Read[S interface {
 	return invertibleEndomorphismsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th invertibleEndomorphismsReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], M Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th invertibleEndomorphismsReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], M ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, t, M)
 }
 
@@ -542,7 +543,7 @@ func (th lineDualizingModelThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th lineDualizingModelThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0]) Fact {
+func (th lineDualizingModelThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, k, t)
 }
 
@@ -557,7 +558,7 @@ func (th lineDualizingModelThm) Read[S interface {
 	return lineDualizingModelReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th lineDualizingModelReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], t *Member[Type0, Car0]) proof.PremiseGroup {
+func (th lineDualizingModelReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], t *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, t), t)
 }
 
@@ -573,7 +574,7 @@ func (th riemannRochThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th riemannRochThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], M Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th riemannRochThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], M ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t, M)
 }
 
@@ -588,7 +589,7 @@ func (th riemannRochThm) Read[S interface {
 	return riemannRochReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th riemannRochReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], M Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th riemannRochReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], M ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, t, M)
 }
 
@@ -604,7 +605,7 @@ func (th riemannRochDivisorThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th riemannRochDivisorThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], D Typed[Fun[Prod[Set[Type0], Set[Type0]], Int]]) Fact {
+func (th riemannRochDivisorThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], D ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Set[Type0]], Int]]) Fact {
 	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t, D)
 }
 
@@ -619,7 +620,7 @@ func (th riemannRochDivisorThm) Read[S interface {
 	return riemannRochDivisorReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th riemannRochDivisorReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], D Typed[Fun[Prod[Set[Type0], Set[Type0]], Int]]) Fact {
+func (th riemannRochDivisorReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], D ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Set[Type0]], Int]]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, t, D)
 }
 
@@ -635,7 +636,7 @@ func (th serreDualityThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th serreDualityThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], M Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th serreDualityThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], M ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t, M)
 }
 
@@ -650,7 +651,7 @@ func (th serreDualityThm) Read[S interface {
 	return serreDualityReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th serreDualityReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], M Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th serreDualityReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], M ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, t, M)
 }
 
@@ -666,7 +667,7 @@ func (th serreDualityPairingThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th serreDualityPairingThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], M Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th serreDualityPairingThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], M ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t, M)
 }
 
@@ -681,6 +682,6 @@ func (th serreDualityPairingThm) Read[S interface {
 	return serreDualityPairingReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th serreDualityPairingReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], M Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th serreDualityPairingReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], M ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, t, M)
 }

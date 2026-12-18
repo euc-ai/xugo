@@ -8,8 +8,17 @@ import (
 	"github.com/euc-ai/xugo/core"
 	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/dsl"
+	"github.com/euc-ai/xugo/ext/prop"
 	"github.com/euc-ai/xugo/prover/solver/omega"
 )
+
+func TestEqSimplify_SkipsRewriteUndoneByCleanup(t *testing.T) {
+	p := Var("p", core.TypeBool())
+	P := Var("P", MakeFun(core.TypeBool(), core.TypeBool()))
+	eq := core.Eq(T, core.Eq(p, p))
+	goal := MakeProp(ext.Apply(P, T), eq)
+	require.Nil(t, eqSimplify(fullSearch, new(prop.PreCNFCache), goal, eq, false, true))
+}
 
 // An equation between two sides of one size rewrites in neither
 // direction under the size-monotone guard alone: the larger side would

@@ -1,11 +1,13 @@
 package omega
 
 import (
+	"context"
 	"iter"
 	"slices"
 
 	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/prop"
+	"github.com/euc-ai/xugo/utils"
 )
 
 // isZeroNum / isOneNum recognize the raw bit-tree literals 0 / 1. A literal is
@@ -159,12 +161,19 @@ var natLinMemo, natDecMemo linProveMemo
 // is: an arith step decides each hypothesis under the others and each atom
 // once and once negated, round after round over one context.
 func proveDecAtom(hyps iter.Seq[Term], goal Term) (*prop.PropWrapper, bool) {
+	return proveDecAtomWithin(context.Background(), hyps, goal)
+}
+
+func proveDecAtomWithin(ctx context.Context, hyps iter.Seq[Term], goal Term) (*prop.PropWrapper, bool) {
+	if stop := utils.Stopper(ctx); stop != nil {
+		stop("before deciding a natural-number comparison")
+	}
 	hs := slices.Collect(hyps)
 	key := linQuestionKey(hs, goal)
 	if e, ok := natDecMemo.lookup(key, hs, goal); ok {
 		return e.proof, e.proof != nil
 	}
-	proof, ok := proveDecAtomChain(hs, goal)
+	proof, ok := proveDecAtomChain(ctx, hs, goal)
 	if !ok {
 		proof = nil
 	}
@@ -173,7 +182,7 @@ func proveDecAtom(hyps iter.Seq[Term], goal Term) (*prop.PropWrapper, bool) {
 }
 
 // proveDecAtomChain is the decide chain behind proveDecAtom.
-func proveDecAtomChain(hs []Term, goal Term) (*prop.PropWrapper, bool) {
+func proveDecAtomChain(ctx context.Context, hs []Term, goal Term) (*prop.PropWrapper, bool) {
 	if l, r, ok := ext.MatchesEQ(goal); ok && isNat(l) {
 		if w, ok := RingProveFull(l, r); ok {
 			return w, true
@@ -242,7 +251,10 @@ func proveDecAtomChain(hs []Term, goal Term) (*prop.PropWrapper, bool) {
 	// natProveLeaf.
 	if w, ok := enrichAndCut(
 		func(h []Term) (*prop.PropWrapper, bool) {
-			return proveSplit(proveLinThenInt, natProveLeaf, h, goal, nil)
+			leaf := func(hyps iter.Seq[Term], goal Term) (*prop.PropWrapper, bool) {
+				return natProveLeaf(ctx, hyps, goal)
+			}
+			return proveSplit(ctx, proveLinThenInt, leaf, h, goal, nil)
 		},
 		hs, facts); ok {
 		return w, true
@@ -251,7 +263,7 @@ func proveDecAtomChain(hs []Term, goal Term) (*prop.PropWrapper, bool) {
 	// literal-bounded variable (`x ≤ c ⊢ x*x ≤ 4`) is decided by enumerating the
 	// variable's finitely many values and evaluating each substituted (literal)
 	// instance. Reuses the literal simp/eval stack per value.
-	if w, ok := proveBoundedEnum(hs, goal); ok {
+	if w, ok := proveBoundedEnum(ctx, hs, goal); ok {
 		return w, true
 	}
 	// nat_div/nat_mod symbolic-n=0 case-split (last resort): for a nat_div/nat_mod atom with
@@ -259,7 +271,7 @@ func proveDecAtomChain(hs []Term, goal Term) (*prop.PropWrapper, bool) {
 	// `(n=0) ∨ (0<n)` via PosIffNonzero. The n=0 branch substitutes nat_mod(_,n)=m /
 	// nat_div(_,n)=0; the 0<n branch lets the existing Division-class enricher
 	// fire. Each branch recurses through proveBranchDecAtom.
-	return proveDivModSplitOnZero(hs, goal, nil)
+	return proveDivModSplitOnZero(ctx, hs, goal, nil)
 }
 
 // decideCmp decides a single comparison atom P with the given forward prover,
@@ -353,12 +365,12 @@ func matchNumEq(P Term) (Term, Term, bool) {
 // own goal). Restricting to comparison/equality atoms confines the splitter to a
 // real proposition; buried comparison atoms are still reached, since DeepRewrite
 // recurses into subterms and re-applies this leaf at each.
-func arithDecideLeaf(hyps []Term) prop.Rewrite {
+func arithDecideLeaf(hyps []Term, prove proveFn) prop.Rewrite {
 	return func(t Term) *prop.PropWrapper {
 		if !IsLinComparisonGoal(t) {
 			return nil
 		}
-		if w, ok := decideCmp(proveDecAtom, slices.Values(hyps), t); ok {
+		if w, ok := decideCmp(prove, slices.Values(hyps), t); ok {
 			return w
 		}
 		return nil
@@ -550,7 +562,7 @@ func proveBoolBranchWithPolicy(hyps []Term, goal Term, done []Term, policy Arith
 	}
 	// No further collapse. The residual may be a bare comparison the linear core
 	// decides (after the splits pinned enough atoms), else split another atom.
-	if pf, ok := proveDecAtom(slices.Values(hyps), goal); ok {
+	if pf, ok := proveDecAtomWithin(policy.Stop, slices.Values(hyps), goal); ok {
 		return pf, true
 	}
 	return proveBoolGoalWithPolicy(hyps, goal, done, policy, reader)
@@ -682,7 +694,7 @@ func isVar(t Term) bool { _, ok := t.AsVar(); return ok }
 // only when at least one disjunct is a recognized num comparison (the totality /
 // direct cases the linear prover can act on); otherwise nil, leaving boolean
 // disjunctions to the standard BoolRewrite.
-func arithDisjLeaf(hyps []Term) prop.Rewrite {
+func arithDisjLeaf(hyps []Term, prove proveFn) prop.Rewrite {
 	return func(t Term) *prop.PropWrapper {
 		g0, g1, ok := prop.MatchesOR(t)
 		if !ok {
@@ -691,7 +703,7 @@ func arithDisjLeaf(hyps []Term) prop.Rewrite {
 		if !IsLinComparisonGoal(g0) && !IsLinComparisonGoal(g1) {
 			return nil
 		}
-		if w, ok := proveDisj(proveDecAtom, hyps, g0, g1); ok {
+		if w, ok := proveDisj(prove, hyps, g0, g1); ok {
 			return eqtIntro(w) // ⊢ (g0∨g1) ⇔ ⊤
 		}
 		return nil

@@ -8,6 +8,7 @@ package int_divides
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -21,7 +22,7 @@ func (th absDividendThm) DepName() string { return th.entry.Name }
 
 func (th absDividendThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th absDividendThm) At(d, n Typed[Int]) Fact {
+func (th absDividendThm) At(d, n ext.Typed[Int]) Fact {
 	return At(th.entry, d, n)
 }
 
@@ -33,7 +34,7 @@ func (th absDivisorThm) DepName() string { return th.entry.Name }
 
 func (th absDivisorThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th absDivisorThm) At(d, n Typed[Int]) Fact {
+func (th absDivisorThm) At(d, n ext.Typed[Int]) Fact {
 	return At(th.entry, d, n)
 }
 
@@ -45,7 +46,7 @@ func (th bezoutThm) DepName() string { return th.entry.Name }
 
 func (th bezoutThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th bezoutThm) At(a, b Typed[Int]) Fact {
+func (th bezoutThm) At(a, b ext.Typed[Int]) Fact {
 	return At(th.entry, a, b)
 }
 
@@ -57,7 +58,7 @@ func (th bezoutNonnegThm) DepName() string { return th.entry.Name }
 
 func (th bezoutNonnegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th bezoutNonnegThm) At(a, b Typed[Int]) Fact {
+func (th bezoutNonnegThm) At(a, b ext.Typed[Int]) Fact {
 	return At(th.entry, a, b)
 }
 
@@ -69,7 +70,7 @@ func (th coprimeThm) DepName() string { return th.entry.Name }
 
 func (th coprimeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th coprimeThm) At(a, b Typed[Int]) Fact {
+func (th coprimeThm) At(a, b ext.Typed[Int]) Fact {
 	return At(th.entry, a, b)
 }
 
@@ -81,7 +82,7 @@ func (th dividesOwnMultipleThm) DepName() string { return th.entry.Name }
 
 func (th dividesOwnMultipleThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th dividesOwnMultipleThm) At(d, c Typed[Int]) Fact {
+func (th dividesOwnMultipleThm) At(d, c ext.Typed[Int]) Fact {
 	return At(th.entry, d, c)
 }
 
@@ -93,7 +94,7 @@ func (th dividesProductThm) DepName() string { return th.entry.Name }
 
 func (th dividesProductThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th dividesProductThm) At(d, m, n Typed[Int]) Fact {
+func (th dividesProductThm) At(d, m, n ext.Typed[Int]) Fact {
 	return At(th.entry, d, m, n)
 }
 
@@ -105,7 +106,7 @@ func (th dividesProductThm) Read(instance any) dividesProductReading {
 	return dividesProductReading{fact: Read(th.entry, instance)}
 }
 
-func (th dividesProductReading) At(n Typed[Int]) Fact {
+func (th dividesProductReading) At(n ext.Typed[Int]) Fact {
 	return th.fact.At(n)
 }
 
@@ -117,7 +118,7 @@ func (th divisorBoundedByDividendThm) DepName() string { return th.entry.Name }
 
 func (th divisorBoundedByDividendThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th divisorBoundedByDividendThm) At(x, y Typed[Int]) Fact {
+func (th divisorBoundedByDividendThm) At(x, y ext.Typed[Int]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -141,7 +142,7 @@ func (th intCoprimeDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th intCoprimeDefThm) At(p Typed[Prod[Int, Int]]) Fact {
+func (th intCoprimeDefThm) At(p ext.Typed[ext.Prod[Int, Int]]) Fact {
 	return At(th.entry, p)
 }
 
@@ -157,7 +158,7 @@ func (th intDividesDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th intDividesDefThm) At(m, n Typed[Int]) Fact {
+func (th intDividesDefThm) At(m, n ext.Typed[Int]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -173,7 +174,7 @@ func (th intGcdSpecThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th intGcdSpecThm) At(a, b Typed[Int]) Fact {
+func (th intGcdSpecThm) At(a, b ext.Typed[Int]) Fact {
 	return At(th.entry, a, b)
 }
 
@@ -185,7 +186,7 @@ func (th ofNumDividesThm) DepName() string { return th.entry.Name }
 
 func (th ofNumDividesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th ofNumDividesThm) At(d, n Typed[Nat]) Fact {
+func (th ofNumDividesThm) At(d, n ext.Typed[Nat]) Fact {
 	return At(th.entry, d, n)
 }
 
@@ -197,6 +198,6 @@ func (th unitPlusMinusOneThm) DepName() string { return th.entry.Name }
 
 func (th unitPlusMinusOneThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th unitPlusMinusOneThm) At(r, s Typed[Int]) Fact {
+func (th unitPlusMinusOneThm) At(r, s ext.Typed[Int]) Fact {
 	return At(th.entry, r, s)
 }

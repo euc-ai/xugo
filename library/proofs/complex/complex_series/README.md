@@ -68,6 +68,7 @@ the Dirichlet product reads it along (m, n) ↦ m·n.
 | `SummationByParts` | `∀m n:num. ∀f g:(num → complex). m ≤ n ⇒ Σ_{k∈m .. n} f(k) * (g(k + 1) - g(k)) = f(n + 1) * g(n + 1) - f(m) * g(m) - Σ_{k∈m .. n} g(k + 1) * (f(k + 1) - f(k))` |
 | `SumsOffset` | `complex_sums(a, s) ⇔ complex_sums(λn. a(n + m + 1), s − Σ_{k∈0 .. m} a(k))` |
 | `DoubleSeriesRegroup` | `∀u:(num → num → complex). ∀φ:(num → num → num). ∀R:(num → real). ∀T:real. (∀m:num. real_sums(λn:num. \|u(m, n)\|, R(m))) ∧ real_sums(R, T) ∧ (∀k:num. finite({p:prod(num, num) \| φ(fst(p), snd(p)) = k})) ⇒ ∃r:(num → complex). ∃S:complex. (∀m:num. complex_sums(λn:num. u(m, n), r(m))) ∧ complex_sums(r, S) ∧ complex_sums(λk:num. Σ_{p∈{p:prod(num, num) \| φ(fst(p), snd(p)) = k}} u(fst(p), snd(p)), S)` |
+| `SumTelescope` | Σ_{k=0}^n (a(k+1) − a(k)) = a(n+1) − a(0) for a complex sequence. |
 
 Framework mechanics (family manifest, shared CNF cache, replay) are
 family.go's header and the constitution's.

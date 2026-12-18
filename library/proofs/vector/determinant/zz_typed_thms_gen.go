@@ -8,6 +8,8 @@ package determinant
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
+	"github.com/euc-ai/xugo/ext/dimtypes"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -48,7 +50,7 @@ func (th adjugateDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th adjugateDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]], i, j Typed[Nat]) Fact {
+func (th adjugateDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], n ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Type0]], i, j ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(R, n, P, i, j)
 }
 
@@ -64,7 +66,7 @@ func (th adjugateIdentityThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th adjugateIdentityThm) At[Type0 TypePhantom](c Typed[RingOps[Type0]], n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th adjugateIdentityThm) At[Type0 TypePhantom](c ext.Typed[RingOps[Type0]], n ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(c, n, P)
 }
 
@@ -79,7 +81,7 @@ func (th adjugateIdentityThm) Read[S interface {
 	return adjugateIdentityReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th adjugateIdentityReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th adjugateIdentityReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.fact.At(n, P)
 }
 
@@ -95,7 +97,7 @@ func (th adjugateOverThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th adjugateOverThm) At[Type0 TypePhantom](c Typed[RingOps[Type0]], n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th adjugateOverThm) At[Type0 TypePhantom](c ext.Typed[RingOps[Type0]], n ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(c, n, P)
 }
 
@@ -110,7 +112,7 @@ func (th adjugateOverThm) Read[S interface {
 	return adjugateOverReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th adjugateOverReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th adjugateOverReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.fact.At(n, P)
 }
 
@@ -130,7 +132,7 @@ func (th alternatingFormDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th alternatingFormDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n Typed[Nat], F Typed[Fun[Fun2[Nat, Nat, Type0], Type0]]) Fact {
+func (th alternatingFormDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], n ext.Typed[Nat], F ext.Typed[ext.Fun[ext.Fun2[Nat, Nat, Type0], Type0]]) Fact {
 	return th.Inst[Type0]().At(R, n, F)
 }
 
@@ -146,7 +148,7 @@ func (th alternatingFormPermutationExpansionThm) Inst[Type0 TypePhantom]() Fact 
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th alternatingFormPermutationExpansionThm) At[Type0 TypePhantom](c Typed[RingOps[Type0]], n Typed[Nat], F Typed[Fun[Fun2[Nat, Nat, Type0], Type0]], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th alternatingFormPermutationExpansionThm) At[Type0 TypePhantom](c ext.Typed[RingOps[Type0]], n ext.Typed[Nat], F ext.Typed[ext.Fun[ext.Fun2[Nat, Nat, Type0], Type0]], P ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(c, n, F, P)
 }
 
@@ -161,7 +163,7 @@ func (th alternatingFormPermutationExpansionThm) Read[S interface {
 	return alternatingFormPermutationExpansionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th alternatingFormPermutationExpansionReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], F Typed[Fun[Fun2[Nat, Nat, Type0], Type0]], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th alternatingFormPermutationExpansionReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], F ext.Typed[ext.Fun[ext.Fun2[Nat, Nat, Type0], Type0]], P ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.fact.At(n, F, P)
 }
 
@@ -177,7 +179,7 @@ func (th alternatingFormScalarMultipleThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th alternatingFormScalarMultipleThm) At[Type0 TypePhantom](c Typed[RingOps[Type0]], n Typed[Nat], F Typed[Fun[Fun2[Nat, Nat, Type0], Type0]], t Typed[Type0]) Fact {
+func (th alternatingFormScalarMultipleThm) At[Type0 TypePhantom](c ext.Typed[RingOps[Type0]], n ext.Typed[Nat], F ext.Typed[ext.Fun[ext.Fun2[Nat, Nat, Type0], Type0]], t ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(c, n, F, t)
 }
 
@@ -192,7 +194,7 @@ func (th alternatingFormScalarMultipleThm) Read[S interface {
 	return alternatingFormScalarMultipleReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th alternatingFormScalarMultipleReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], F Typed[Fun[Fun2[Nat, Nat, Type0], Type0]], t *Member[Type0, Car0]) proof.PremiseGroup {
+func (th alternatingFormScalarMultipleReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], F ext.Typed[ext.Fun[ext.Fun2[Nat, Nat, Type0], Type0]], t *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(n, F, t), t)
 }
 
@@ -208,7 +210,7 @@ func (th alternatingFormSwapColumnsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th alternatingFormSwapColumnsThm) At[Type0 TypePhantom](c Typed[RingOps[Type0]], n Typed[Nat], F Typed[Fun[Fun2[Nat, Nat, Type0], Type0]], P Typed[Fun2[Nat, Nat, Type0]], i, j Typed[Nat]) Fact {
+func (th alternatingFormSwapColumnsThm) At[Type0 TypePhantom](c ext.Typed[RingOps[Type0]], n ext.Typed[Nat], F ext.Typed[ext.Fun[ext.Fun2[Nat, Nat, Type0], Type0]], P ext.Typed[ext.Fun2[Nat, Nat, Type0]], i, j ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(c, n, F, P, i, j)
 }
 
@@ -223,7 +225,7 @@ func (th alternatingFormSwapColumnsThm) Read[S interface {
 	return alternatingFormSwapColumnsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th alternatingFormSwapColumnsReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], F Typed[Fun[Fun2[Nat, Nat, Type0], Type0]], P Typed[Fun2[Nat, Nat, Type0]], i, j Typed[Nat]) Fact {
+func (th alternatingFormSwapColumnsReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], F ext.Typed[ext.Fun[ext.Fun2[Nat, Nat, Type0], Type0]], P ext.Typed[ext.Fun2[Nat, Nat, Type0]], i, j ext.Typed[Nat]) Fact {
 	return th.fact.At(n, F, P, i, j)
 }
 
@@ -239,7 +241,7 @@ func (th alternatingFormUniversalThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th alternatingFormUniversalThm) At[Type0 TypePhantom](c Typed[RingOps[Type0]], n Typed[Nat], F Typed[Fun[Fun2[Nat, Nat, Type0], Type0]], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th alternatingFormUniversalThm) At[Type0 TypePhantom](c ext.Typed[RingOps[Type0]], n ext.Typed[Nat], F ext.Typed[ext.Fun[ext.Fun2[Nat, Nat, Type0], Type0]], P ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(c, n, F, P)
 }
 
@@ -254,8 +256,39 @@ func (th alternatingFormUniversalThm) Read[S interface {
 	return alternatingFormUniversalReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th alternatingFormUniversalReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], F Typed[Fun[Fun2[Nat, Nat, Type0], Type0]], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th alternatingFormUniversalReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], F ext.Typed[ext.Fun[ext.Fun2[Nat, Nat, Type0], Type0]], P ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.fact.At(n, F, P)
+}
+
+type columnMapKernelNonsingularThm struct{ entry *registry.ProofEntry }
+
+func (th columnMapKernelNonsingularThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th columnMapKernelNonsingularThm) DepName() string { return th.entry.Name }
+
+func (th columnMapKernelNonsingularThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th columnMapKernelNonsingularThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th columnMapKernelNonsingularThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], n ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(F, n, P)
+}
+
+type columnMapKernelNonsingularReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th columnMapKernelNonsingularReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th columnMapKernelNonsingularThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) columnMapKernelNonsingularReading[Car0] {
+	return columnMapKernelNonsingularReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th columnMapKernelNonsingularReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
+	return th.fact.At(n, P)
 }
 
 type columnMultilinearDefThm struct{ entry *registry.ProofEntry }
@@ -274,7 +307,7 @@ func (th columnMultilinearDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th columnMultilinearDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n Typed[Nat], F Typed[Fun[Fun2[Nat, Nat, Type0], Type0]]) Fact {
+func (th columnMultilinearDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], n ext.Typed[Nat], F ext.Typed[ext.Fun[ext.Fun2[Nat, Nat, Type0], Type0]]) Fact {
 	return th.Inst[Type0]().At(R, n, F)
 }
 
@@ -290,7 +323,7 @@ func (th columnMultilinearHomThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th columnMultilinearHomThm) At[Type0 TypePhantom](c Typed[RingOps[Type0]], n Typed[Nat], F Typed[Fun[Fun2[Nat, Nat, Type0], Type0]], P Typed[Fun2[Nat, Nat, Type0]], j Typed[Nat]) Fact {
+func (th columnMultilinearHomThm) At[Type0 TypePhantom](c ext.Typed[RingOps[Type0]], n ext.Typed[Nat], F ext.Typed[ext.Fun[ext.Fun2[Nat, Nat, Type0], Type0]], P ext.Typed[ext.Fun2[Nat, Nat, Type0]], j ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(c, n, F, P, j)
 }
 
@@ -305,8 +338,20 @@ func (th columnMultilinearHomThm) Read[S interface {
 	return columnMultilinearHomReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th columnMultilinearHomReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], F Typed[Fun[Fun2[Nat, Nat, Type0], Type0]], P Typed[Fun2[Nat, Nat, Type0]], j Typed[Nat]) Fact {
+func (th columnMultilinearHomReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], F ext.Typed[ext.Fun[ext.Fun2[Nat, Nat, Type0], Type0]], P ext.Typed[ext.Fun2[Nat, Nat, Type0]], j ext.Typed[Nat]) Fact {
 	return th.fact.At(n, F, P, j)
+}
+
+type commonPerpendicularThm struct{ entry *registry.ProofEntry }
+
+func (th commonPerpendicularThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th commonPerpendicularThm) DepName() string { return th.entry.Name }
+
+func (th commonPerpendicularThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th commonPerpendicularThm) At(R ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
+	return At(th.entry, R)
 }
 
 type determinantAlternatingThm struct{ entry *registry.ProofEntry }
@@ -321,7 +366,7 @@ func (th determinantAlternatingThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th determinantAlternatingThm) At[Type0 TypePhantom](c Typed[RingOps[Type0]], n Typed[Nat]) Fact {
+func (th determinantAlternatingThm) At[Type0 TypePhantom](c ext.Typed[RingOps[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(c, n)
 }
 
@@ -336,7 +381,7 @@ func (th determinantAlternatingThm) Read[S interface {
 	return determinantAlternatingReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th determinantAlternatingReading[Car0]) At(n Typed[Nat]) Fact {
+func (th determinantAlternatingReading[Car0]) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -352,7 +397,7 @@ func (th determinantChangeBasisThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th determinantChangeBasisThm) At[Type0 TypePhantom](c Typed[RingOps[Type0]], n Typed[Nat], P, Q, U Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th determinantChangeBasisThm) At[Type0 TypePhantom](c ext.Typed[RingOps[Type0]], n ext.Typed[Nat], P, Q, U ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(c, n, P, Q, U)
 }
 
@@ -367,7 +412,7 @@ func (th determinantChangeBasisThm) Read[S interface {
 	return determinantChangeBasisReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th determinantChangeBasisReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], P, Q, U Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th determinantChangeBasisReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], P, Q, U ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.fact.At(n, P, Q, U)
 }
 
@@ -383,7 +428,7 @@ func (th determinantCofactorDerivativeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th determinantCofactorDerivativeThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], L Typed[Fun[Type0, Type0]], n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th determinantCofactorDerivativeThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], L ext.Typed[ext.Fun[Type0, Type0]], n ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, L, n, P)
 }
 
@@ -398,7 +443,7 @@ func (th determinantCofactorDerivativeThm) Read[S interface {
 	return determinantCofactorDerivativeReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th determinantCofactorDerivativeReading[Car0]) At[Type0 TypePhantom](L Typed[Fun[Type0, Type0]], n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th determinantCofactorDerivativeReading[Car0]) At[Type0 TypePhantom](L ext.Typed[ext.Fun[Type0, Type0]], n ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.fact.At(L, n, P)
 }
 
@@ -414,7 +459,7 @@ func (th determinantColumnMultilinearThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th determinantColumnMultilinearThm) At[Type0 TypePhantom](c Typed[RingOps[Type0]], n Typed[Nat]) Fact {
+func (th determinantColumnMultilinearThm) At[Type0 TypePhantom](c ext.Typed[RingOps[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(c, n)
 }
 
@@ -429,7 +474,7 @@ func (th determinantColumnMultilinearThm) Read[S interface {
 	return determinantColumnMultilinearReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th determinantColumnMultilinearReading[Car0]) At(n Typed[Nat]) Fact {
+func (th determinantColumnMultilinearReading[Car0]) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -445,7 +490,7 @@ func (th determinantCongruentThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th determinantCongruentThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], d Typed[Nat], c Typed[Type0], P, Q Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th determinantCongruentThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], d ext.Typed[Nat], c ext.Typed[Type0], P, Q ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, d, c, P, Q)
 }
 
@@ -460,7 +505,7 @@ func (th determinantCongruentThm) Read[S interface {
 	return determinantCongruentReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th determinantCongruentReading[Car0]) At[Type0 TypePhantom](d Typed[Nat], c *Member[Type0, Car0], P, Q Typed[Fun2[Nat, Nat, Type0]]) proof.PremiseGroup {
+func (th determinantCongruentReading[Car0]) At[Type0 TypePhantom](d ext.Typed[Nat], c *proof.Member[Type0, Car0], P, Q ext.Typed[ext.Fun2[Nat, Nat, Type0]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(d, c, P, Q), c)
 }
 
@@ -480,7 +525,7 @@ func (th determinantDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th determinantDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th determinantDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], n ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, n, P)
 }
 
@@ -496,7 +541,7 @@ func (th determinantDependentColumnsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th determinantDependentColumnsThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]], w Typed[Fun[Nat, Type0]], j Typed[Nat]) Fact {
+func (th determinantDependentColumnsThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], n ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Type0]], w ext.Typed[ext.Fun[Nat, Type0]], j ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(R, n, P, w, j)
 }
 
@@ -511,7 +556,7 @@ func (th determinantDependentColumnsThm) Read[S interface {
 	return determinantDependentColumnsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th determinantDependentColumnsReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]], w Typed[Fun[Nat, Type0]], j Typed[Nat]) Fact {
+func (th determinantDependentColumnsReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Type0]], w ext.Typed[ext.Fun[Nat, Type0]], j ext.Typed[Nat]) Fact {
 	return th.fact.At(n, P, w, j)
 }
 
@@ -527,7 +572,7 @@ func (th determinantDerivationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th determinantDerivationThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], L Typed[Fun[Type0, Type0]], n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th determinantDerivationThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], L ext.Typed[ext.Fun[Type0, Type0]], n ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, L, n, P)
 }
 
@@ -542,7 +587,7 @@ func (th determinantDerivationThm) Read[S interface {
 	return determinantDerivationReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th determinantDerivationReading[Car0]) At[Type0 TypePhantom](L Typed[Fun[Type0, Type0]], n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th determinantDerivationReading[Car0]) At[Type0 TypePhantom](L ext.Typed[ext.Fun[Type0, Type0]], n ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.fact.At(L, n, P)
 }
 
@@ -558,7 +603,7 @@ func (th determinantDerivativeTraceThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th determinantDerivativeTraceThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], L Typed[Fun[Type0, Type0]], n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th determinantDerivativeTraceThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], L ext.Typed[ext.Fun[Type0, Type0]], n ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, L, n, P)
 }
 
@@ -573,7 +618,7 @@ func (th determinantDerivativeTraceThm) Read[S interface {
 	return determinantDerivativeTraceReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th determinantDerivativeTraceReading[Car0]) At[Type0 TypePhantom](L Typed[Fun[Type0, Type0]], n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th determinantDerivativeTraceReading[Car0]) At[Type0 TypePhantom](L ext.Typed[ext.Fun[Type0, Type0]], n ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.fact.At(L, n, P)
 }
 
@@ -589,7 +634,7 @@ func (th determinantEqualColumnsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th determinantEqualColumnsThm) At[Type0 TypePhantom](c Typed[RingOps[Type0]], n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]], i, j Typed[Nat]) Fact {
+func (th determinantEqualColumnsThm) At[Type0 TypePhantom](c ext.Typed[RingOps[Type0]], n ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Type0]], i, j ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(c, n, P, i, j)
 }
 
@@ -604,7 +649,7 @@ func (th determinantEqualColumnsThm) Read[S interface {
 	return determinantEqualColumnsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th determinantEqualColumnsReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]], i, j Typed[Nat]) Fact {
+func (th determinantEqualColumnsReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Type0]], i, j ext.Typed[Nat]) Fact {
 	return th.fact.At(n, P, i, j)
 }
 
@@ -620,7 +665,7 @@ func (th determinantIdentityThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th determinantIdentityThm) At[Type0 TypePhantom](c Typed[RingOps[Type0]], n Typed[Nat]) Fact {
+func (th determinantIdentityThm) At[Type0 TypePhantom](c ext.Typed[RingOps[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(c, n)
 }
 
@@ -635,7 +680,7 @@ func (th determinantIdentityThm) Read[S interface {
 	return determinantIdentityReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th determinantIdentityReading[Car0]) At(n Typed[Nat]) Fact {
+func (th determinantIdentityReading[Car0]) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -651,7 +696,7 @@ func (th determinantInCarrierThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th determinantInCarrierThm) At[Type0 TypePhantom](c Typed[RingOps[Type0]], n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th determinantInCarrierThm) At[Type0 TypePhantom](c ext.Typed[RingOps[Type0]], n ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(c, n, P)
 }
 
@@ -666,7 +711,7 @@ func (th determinantInCarrierThm) Read[S interface {
 	return determinantInCarrierReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th determinantInCarrierReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th determinantInCarrierReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.fact.At(n, P)
 }
 
@@ -682,7 +727,7 @@ func (th determinantMultiplicativeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th determinantMultiplicativeThm) At[Type0 TypePhantom](c Typed[RingOps[Type0]], n Typed[Nat], P, Q Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th determinantMultiplicativeThm) At[Type0 TypePhantom](c ext.Typed[RingOps[Type0]], n ext.Typed[Nat], P, Q ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(c, n, P, Q)
 }
 
@@ -697,7 +742,7 @@ func (th determinantMultiplicativeThm) Read[S interface {
 	return determinantMultiplicativeReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th determinantMultiplicativeReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], P, Q Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th determinantMultiplicativeReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], P, Q ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.fact.At(n, P, Q)
 }
 
@@ -713,7 +758,7 @@ func (th determinantReplaceColumnExpansionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th determinantReplaceColumnExpansionThm) At[Type0 TypePhantom](c Typed[RingOps[Type0]], n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]], j Typed[Nat], v Typed[Fun[Nat, Type0]]) Fact {
+func (th determinantReplaceColumnExpansionThm) At[Type0 TypePhantom](c ext.Typed[RingOps[Type0]], n ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Type0]], j ext.Typed[Nat], v ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(c, n, P, j, v)
 }
 
@@ -728,8 +773,24 @@ func (th determinantReplaceColumnExpansionThm) Read[S interface {
 	return determinantReplaceColumnExpansionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th determinantReplaceColumnExpansionReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]], j Typed[Nat], v Typed[Fun[Nat, Type0]]) Fact {
+func (th determinantReplaceColumnExpansionReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Type0]], j ext.Typed[Nat], v ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(n, P, j, v)
+}
+
+type determinantRestrictRingThm struct{ entry *registry.ProofEntry }
+
+func (th determinantRestrictRingThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th determinantRestrictRingThm) DepName() string { return th.entry.Name }
+
+func (th determinantRestrictRingThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th determinantRestrictRingThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th determinantRestrictRingThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Set[Type0]], n ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(R, S, n, P)
 }
 
 type determinantRingMapThm struct{ entry *registry.ProofEntry }
@@ -744,7 +805,7 @@ func (th determinantRingMapThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th determinantRingMapThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], T Typed[RingOps[Type1]], f Typed[Fun[Type0, Type1]], n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th determinantRingMapThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], T ext.Typed[RingOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], n ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, T, f, n, P)
 }
 
@@ -759,8 +820,101 @@ func (th determinantRingMapThm) Read[S interface {
 	return determinantRingMapReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th determinantRingMapReading[Car0, Car1]) At[Type0 TypePhantom](n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th determinantRingMapReading[Car0, Car1]) At[Type0 TypePhantom](n ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.fact.At(n, P)
+}
+
+type determinantRowAdditionThm struct{ entry *registry.ProofEntry }
+
+func (th determinantRowAdditionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th determinantRowAdditionThm) DepName() string { return th.entry.Name }
+
+func (th determinantRowAdditionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th determinantRowAdditionThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th determinantRowAdditionThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], n, i, j ext.Typed[Nat], U, V ext.Typed[ext.Fun2[Nat, Nat, Type0]], t ext.Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(R, n, i, j, U, V, t)
+}
+
+type determinantRowAdditionReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th determinantRowAdditionReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th determinantRowAdditionThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) determinantRowAdditionReading[Car0] {
+	return determinantRowAdditionReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th determinantRowAdditionReading[Car0]) At[Type0 TypePhantom](n, i, j ext.Typed[Nat], U, V ext.Typed[ext.Fun2[Nat, Nat, Type0]], t *proof.Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(n, i, j, U, V, t), t)
+}
+
+type determinantRowPairThm struct{ entry *registry.ProofEntry }
+
+func (th determinantRowPairThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th determinantRowPairThm) DepName() string { return th.entry.Name }
+
+func (th determinantRowPairThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th determinantRowPairThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th determinantRowPairThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], n, r ext.Typed[Nat], P, Q ext.Typed[ext.Fun2[Nat, Nat, Type0]], s, t ext.Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(R, n, r, P, Q, s, t)
+}
+
+type determinantRowPairReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th determinantRowPairReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th determinantRowPairThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) determinantRowPairReading[Car0] {
+	return determinantRowPairReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th determinantRowPairReading[Car0]) At[Type0 TypePhantom](n, r ext.Typed[Nat], P, Q ext.Typed[ext.Fun2[Nat, Nat, Type0]], s, t *proof.Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(n, r, P, Q, s, t), s, t)
+}
+
+type determinantRowScaleThm struct{ entry *registry.ProofEntry }
+
+func (th determinantRowScaleThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th determinantRowScaleThm) DepName() string { return th.entry.Name }
+
+func (th determinantRowScaleThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th determinantRowScaleThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th determinantRowScaleThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], n, i ext.Typed[Nat], U, V ext.Typed[ext.Fun2[Nat, Nat, Type0]], t ext.Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(R, n, i, U, V, t)
+}
+
+type determinantRowScaleReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th determinantRowScaleReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th determinantRowScaleThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) determinantRowScaleReading[Car0] {
+	return determinantRowScaleReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th determinantRowScaleReading[Car0]) At[Type0 TypePhantom](n, i ext.Typed[Nat], U, V ext.Typed[ext.Fun2[Nat, Nat, Type0]], t *proof.Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(n, i, U, V, t), t)
 }
 
 type determinantScaleThm struct{ entry *registry.ProofEntry }
@@ -775,7 +929,7 @@ func (th determinantScaleThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th determinantScaleThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], d Typed[Nat], c Typed[Type0], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th determinantScaleThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], d ext.Typed[Nat], c ext.Typed[Type0], P ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, d, c, P)
 }
 
@@ -790,8 +944,24 @@ func (th determinantScaleThm) Read[S interface {
 	return determinantScaleReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th determinantScaleReading[Car0]) At[Type0 TypePhantom](d Typed[Nat], c *Member[Type0, Car0], P Typed[Fun2[Nat, Nat, Type0]]) proof.PremiseGroup {
+func (th determinantScaleReading[Car0]) At[Type0 TypePhantom](d ext.Typed[Nat], c *proof.Member[Type0, Car0], P ext.Typed[ext.Fun2[Nat, Nat, Type0]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(d, c, P), c)
+}
+
+type determinantSquareAgreeThm struct{ entry *registry.ProofEntry }
+
+func (th determinantSquareAgreeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th determinantSquareAgreeThm) DepName() string { return th.entry.Name }
+
+func (th determinantSquareAgreeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th determinantSquareAgreeThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th determinantSquareAgreeThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], n ext.Typed[Nat], P, Q ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(R, n, P, Q)
 }
 
 type determinantTransposeThm struct{ entry *registry.ProofEntry }
@@ -806,7 +976,7 @@ func (th determinantTransposeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th determinantTransposeThm) At[Type0 TypePhantom](c Typed[RingOps[Type0]], n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th determinantTransposeThm) At[Type0 TypePhantom](c ext.Typed[RingOps[Type0]], n ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(c, n, P)
 }
 
@@ -821,7 +991,7 @@ func (th determinantTransposeThm) Read[S interface {
 	return determinantTransposeReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th determinantTransposeReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th determinantTransposeReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.fact.At(n, P)
 }
 
@@ -837,7 +1007,7 @@ func (th determinantTriangularThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th determinantTriangularThm) At[Type0 TypePhantom](c Typed[RingOps[Type0]], n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th determinantTriangularThm) At[Type0 TypePhantom](c ext.Typed[RingOps[Type0]], n ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(c, n, P)
 }
 
@@ -852,7 +1022,7 @@ func (th determinantTriangularThm) Read[S interface {
 	return determinantTriangularReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th determinantTriangularReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th determinantTriangularReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.fact.At(n, P)
 }
 
@@ -868,7 +1038,7 @@ func (th determinantZeroIffDependentThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th determinantZeroIffDependentThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th determinantZeroIffDependentThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], n ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(L, n, P)
 }
 
@@ -883,8 +1053,75 @@ func (th determinantZeroIffDependentThm) Read[S interface {
 	return determinantZeroIffDependentReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th determinantZeroIffDependentReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th determinantZeroIffDependentReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.fact.At(n, P)
+}
+
+type diagonalDominanceNonsingularThm struct{ entry *registry.ProofEntry }
+
+func (th diagonalDominanceNonsingularThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th diagonalDominanceNonsingularThm) DepName() string { return th.entry.Name }
+
+func (th diagonalDominanceNonsingularThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th diagonalDominanceNonsingularThm) At(n ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Real]], c, R ext.Typed[Real]) Fact {
+	return At(th.entry, n, P, c, R)
+}
+
+type diagonalTraceDeterminantThm struct{ entry *registry.ProofEntry }
+
+func (th diagonalTraceDeterminantThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th diagonalTraceDeterminantThm) DepName() string { return th.entry.Name }
+
+func (th diagonalTraceDeterminantThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th diagonalTraceDeterminantThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th diagonalTraceDeterminantThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], n ext.Typed[Nat], v ext.Typed[ext.Fun[Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(R, n, v)
+}
+
+type diagonalTraceDeterminantReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th diagonalTraceDeterminantReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th diagonalTraceDeterminantThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) diagonalTraceDeterminantReading[Car0] {
+	return diagonalTraceDeterminantReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th diagonalTraceDeterminantReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], v ext.Typed[ext.Fun[Nat, Type0]]) Fact {
+	return th.fact.At(n, v)
+}
+
+type dualColumnsThm struct{ entry *registry.ProofEntry }
+
+func (th dualColumnsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th dualColumnsThm) DepName() string { return th.entry.Name }
+
+func (th dualColumnsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th dualColumnsThm) At(n ext.Typed[Nat], M, N ext.Typed[ext.Fun2[Nat, Nat, Real]], k, l ext.Typed[Nat]) Fact {
+	return At(th.entry, n, M, N, k, l)
+}
+
+type dualColumnsReading struct{ fact Fact }
+
+func (th dualColumnsReading) AsFact() Fact { return th.fact }
+
+func (th dualColumnsThm) Read(instance any) dualColumnsReading {
+	return dualColumnsReading{fact: Read(th.entry, instance)}
+}
+
+func (th dualColumnsReading) At(M, N ext.Typed[ext.Fun2[Nat, Nat, Real]], l ext.Typed[Nat]) Fact {
+	return th.fact.At(M, N, l)
 }
 
 type integerMatrixNonsingularLiftThm struct{ entry *registry.ProofEntry }
@@ -895,8 +1132,32 @@ func (th integerMatrixNonsingularLiftThm) DepName() string { return th.entry.Nam
 
 func (th integerMatrixNonsingularLiftThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th integerMatrixNonsingularLiftThm) At(n Typed[Nat], m Typed[Int], A Typed[Fun2[Nat, Nat, Int]]) Fact {
+func (th integerMatrixNonsingularLiftThm) At(n ext.Typed[Nat], m ext.Typed[Int], A ext.Typed[ext.Fun2[Nat, Nat, Int]]) Fact {
 	return At(th.entry, n, m, A)
+}
+
+type leftInverseRecoversVectorThm struct{ entry *registry.ProofEntry }
+
+func (th leftInverseRecoversVectorThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th leftInverseRecoversVectorThm) DepName() string { return th.entry.Name }
+
+func (th leftInverseRecoversVectorThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th leftInverseRecoversVectorThm) At(n ext.Typed[Nat], P, Q ext.Typed[ext.Fun2[Nat, Nat, Real]], v ext.Typed[ext.Fun[Nat, Real]], l ext.Typed[Nat]) Fact {
+	return At(th.entry, n, P, Q, v, l)
+}
+
+type leftInverseRecoversVectorReading struct{ fact Fact }
+
+func (th leftInverseRecoversVectorReading) AsFact() Fact { return th.fact }
+
+func (th leftInverseRecoversVectorThm) Read(instance any) leftInverseRecoversVectorReading {
+	return leftInverseRecoversVectorReading{fact: Read(th.entry, instance)}
+}
+
+func (th leftInverseRecoversVectorReading) At(P, Q ext.Typed[ext.Fun2[Nat, Nat, Real]], v ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return th.fact.At(P, Q, v)
 }
 
 type leibnizFactorsInThm struct{ entry *registry.ProofEntry }
@@ -911,7 +1172,7 @@ func (th leibnizFactorsInThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th leibnizFactorsInThm) At[Type0 TypePhantom](c Typed[RingOps[Type0]], n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]], q Typed[Permutation[Nat]]) Fact {
+func (th leibnizFactorsInThm) At[Type0 TypePhantom](c ext.Typed[RingOps[Type0]], n ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Type0]], q ext.Typed[Permutation[Nat]]) Fact {
 	return th.Inst[Type0]().At(c, n, P, q)
 }
 
@@ -926,7 +1187,7 @@ func (th leibnizFactorsInThm) Read[S interface {
 	return leibnizFactorsInReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th leibnizFactorsInReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]], q Typed[Permutation[Nat]]) Fact {
+func (th leibnizFactorsInReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Type0]], q ext.Typed[Permutation[Nat]]) Fact {
 	return th.fact.At(n, P, q)
 }
 
@@ -942,7 +1203,7 @@ func (th matrixColumnMapInjectiveThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th matrixColumnMapInjectiveThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th matrixColumnMapInjectiveThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], n ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, n, P)
 }
 
@@ -957,7 +1218,7 @@ func (th matrixColumnMapInjectiveThm) Read[S interface {
 	return matrixColumnMapInjectiveReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th matrixColumnMapInjectiveReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th matrixColumnMapInjectiveReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.fact.At(n, P)
 }
 
@@ -973,7 +1234,7 @@ func (th matrixInverseThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th matrixInverseThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th matrixInverseThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], n ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(L, n, P)
 }
 
@@ -988,7 +1249,7 @@ func (th matrixInverseThm) Read[S interface {
 	return matrixInverseReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th matrixInverseReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th matrixInverseReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.fact.At(n, P)
 }
 
@@ -1008,8 +1269,51 @@ func (th matrixInverseDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th matrixInverseDefThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]], i, j Typed[Nat]) Fact {
+func (th matrixInverseDefThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], n ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Type0]], i, j ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(L, n, P, i, j)
+}
+
+type matrixKernelDeterminantNonzeroThm struct{ entry *registry.ProofEntry }
+
+func (th matrixKernelDeterminantNonzeroThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th matrixKernelDeterminantNonzeroThm) DepName() string { return th.entry.Name }
+
+func (th matrixKernelDeterminantNonzeroThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th matrixKernelDeterminantNonzeroThm) At[DimN DimPhantom](P *proof.InhabitedMat[Real, DimN, DimN]) proof.PremiseGroup {
+	return GroupPremises(P, At(th.entry, proof.SameDimension(P.Rows(), P.Cols()), P))
+}
+
+type matrixOverTruncationThm struct{ entry *registry.ProofEntry }
+
+func (th matrixOverTruncationThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th matrixOverTruncationThm) DepName() string { return th.entry.Name }
+
+func (th matrixOverTruncationThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th matrixOverTruncationThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th matrixOverTruncationThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], n ext.Typed[Nat], F ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(R, n, F)
+}
+
+type matrixOverTruncationReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th matrixOverTruncationReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th matrixOverTruncationThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) matrixOverTruncationReading[Car0] {
+	return matrixOverTruncationReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th matrixOverTruncationReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], F ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
+	return th.fact.At(n, F)
 }
 
 type matrixRightInverseOntoThm struct{ entry *registry.ProofEntry }
@@ -1024,7 +1328,7 @@ func (th matrixRightInverseOntoThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th matrixRightInverseOntoThm) At[Type0 TypePhantom, DimM, DimN DimPhantom](L Typed[FieldOps[Type0]], P *Mat[Type0, DimM, DimN], Q *Mat[Type0, DimN, DimM], y *Vec[Type0, DimM]) Fact {
+func (th matrixRightInverseOntoThm) At[Type0 TypePhantom, DimM, DimN DimPhantom](L ext.Typed[FieldOps[Type0]], P *dimtypes.Mat[Type0, DimM, DimN], Q *dimtypes.Mat[Type0, DimN, DimM], y *dimtypes.Vec[Type0, DimM]) Fact {
 	return th.Inst[Type0]().At(L, proof.SameDimension(P.Cols(), Q.Rows()), proof.SameDimension(P.Rows(), Q.Cols(), y.Dim()), P, Q, y)
 }
 
@@ -1039,7 +1343,7 @@ func (th matrixRightInverseOntoThm) Read[S interface {
 	return matrixRightInverseOntoReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th matrixRightInverseOntoReading[Car0]) At[Type0 TypePhantom, DimM, DimN DimPhantom](P *InhabitedMat[Type0, DimM, DimN], Q *InhabitedMat[Type0, DimN, DimM], y *Inhabited[Type0, DimM]) proof.PremiseGroup {
+func (th matrixRightInverseOntoReading[Car0]) At[Type0 TypePhantom, DimM, DimN DimPhantom](P *proof.InhabitedMat[Type0, DimM, DimN], Q *proof.InhabitedMat[Type0, DimN, DimM], y *proof.Inhabited[Type0, DimM]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(proof.SameDimension(P.Cols(), Q.Rows()), proof.SameDimension(P.Rows(), Q.Cols(), y.Dim()), P, Q, y), P, Q, y)
 }
 
@@ -1055,7 +1359,7 @@ func (th multilinearColumnExpansionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th multilinearColumnExpansionThm) At[Type0 TypePhantom](c Typed[RingOps[Type0]], n Typed[Nat], F Typed[Fun[Fun2[Nat, Nat, Type0], Type0]], P Typed[Fun2[Nat, Nat, Type0]], j Typed[Nat]) Fact {
+func (th multilinearColumnExpansionThm) At[Type0 TypePhantom](c ext.Typed[RingOps[Type0]], n ext.Typed[Nat], F ext.Typed[ext.Fun[ext.Fun2[Nat, Nat, Type0], Type0]], P ext.Typed[ext.Fun2[Nat, Nat, Type0]], j ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(c, n, F, P, j)
 }
 
@@ -1070,7 +1374,7 @@ func (th multilinearColumnExpansionThm) Read[S interface {
 	return multilinearColumnExpansionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th multilinearColumnExpansionReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], F Typed[Fun[Fun2[Nat, Nat, Type0], Type0]], P Typed[Fun2[Nat, Nat, Type0]], j Typed[Nat]) Fact {
+func (th multilinearColumnExpansionReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], F ext.Typed[ext.Fun[ext.Fun2[Nat, Nat, Type0], Type0]], P ext.Typed[ext.Fun2[Nat, Nat, Type0]], j ext.Typed[Nat]) Fact {
 	return th.fact.At(n, F, P, j)
 }
 
@@ -1086,7 +1390,7 @@ func (th multilinearMapExpansionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th multilinearMapExpansionThm) At[Type0 TypePhantom](c Typed[RingOps[Type0]], n Typed[Nat], F Typed[Fun[Fun2[Nat, Nat, Type0], Type0]], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th multilinearMapExpansionThm) At[Type0 TypePhantom](c ext.Typed[RingOps[Type0]], n ext.Typed[Nat], F ext.Typed[ext.Fun[ext.Fun2[Nat, Nat, Type0], Type0]], P ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(c, n, F, P)
 }
 
@@ -1101,8 +1405,32 @@ func (th multilinearMapExpansionThm) Read[S interface {
 	return multilinearMapExpansionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th multilinearMapExpansionReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], F Typed[Fun[Fun2[Nat, Nat, Type0], Type0]], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th multilinearMapExpansionReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], F ext.Typed[ext.Fun[ext.Fun2[Nat, Nat, Type0], Type0]], P ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.fact.At(n, F, P)
+}
+
+type nonsingularTrivialKernelThm struct{ entry *registry.ProofEntry }
+
+func (th nonsingularTrivialKernelThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th nonsingularTrivialKernelThm) DepName() string { return th.entry.Name }
+
+func (th nonsingularTrivialKernelThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th nonsingularTrivialKernelThm) At(n ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Real]], v ext.Typed[ext.Fun[Nat, Real]], l ext.Typed[Nat]) Fact {
+	return At(th.entry, n, P, v, l)
+}
+
+type nonsingularTrivialKernelReading struct{ fact Fact }
+
+func (th nonsingularTrivialKernelReading) AsFact() Fact { return th.fact }
+
+func (th nonsingularTrivialKernelThm) Read(instance any) nonsingularTrivialKernelReading {
+	return nonsingularTrivialKernelReading{fact: Read(th.entry, instance)}
+}
+
+func (th nonsingularTrivialKernelReading) At(P ext.Typed[ext.Fun2[Nat, Nat, Real]], v ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return th.fact.At(P, v)
 }
 
 type permutationMatrixDefThm struct{ entry *registry.ProofEntry }
@@ -1121,7 +1449,7 @@ func (th permutationMatrixDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th permutationMatrixDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n Typed[Nat], p Typed[Permutation[Nat]], r, s Typed[Nat]) Fact {
+func (th permutationMatrixDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], n ext.Typed[Nat], p ext.Typed[Permutation[Nat]], r, s ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(R, n, p, r, s)
 }
 
@@ -1133,7 +1461,7 @@ func (th pinnedMapsExtensionThm) DepName() string { return th.entry.Name }
 
 func (th pinnedMapsExtensionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th pinnedMapsExtensionThm) At(n, k Typed[Nat]) Fact {
+func (th pinnedMapsExtensionThm) At(n, k ext.Typed[Nat]) Fact {
 	return At(th.entry, n, k)
 }
 
@@ -1145,8 +1473,32 @@ func (th pinnedMapsFiniteThm) DepName() string { return th.entry.Name }
 
 func (th pinnedMapsFiniteThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th pinnedMapsFiniteThm) At(n, k Typed[Nat]) Fact {
+func (th pinnedMapsFiniteThm) At(n, k ext.Typed[Nat]) Fact {
 	return At(th.entry, n, k)
+}
+
+type planeCramerThm struct{ entry *registry.ProofEntry }
+
+func (th planeCramerThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th planeCramerThm) DepName() string { return th.entry.Name }
+
+func (th planeCramerThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th planeCramerThm) At(a, b, x ext.Typed[ext.Fun[Nat, Real]], c, d ext.Typed[Real]) Fact {
+	return At(th.entry, a, b, x, c, d)
+}
+
+type realMatrixInverseThm struct{ entry *registry.ProofEntry }
+
+func (th realMatrixInverseThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th realMatrixInverseThm) DepName() string { return th.entry.Name }
+
+func (th realMatrixInverseThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th realMatrixInverseThm) At(n ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
+	return At(th.entry, n, P)
 }
 
 type rightInverseDeterminantNonzeroThm struct{ entry *registry.ProofEntry }
@@ -1161,7 +1513,7 @@ func (th rightInverseDeterminantNonzeroThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th rightInverseDeterminantNonzeroThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n Typed[Nat], P, Q Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th rightInverseDeterminantNonzeroThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], n ext.Typed[Nat], P, Q ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, n, P, Q)
 }
 
@@ -1176,7 +1528,7 @@ func (th rightInverseDeterminantNonzeroThm) Read[S interface {
 	return rightInverseDeterminantNonzeroReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th rightInverseDeterminantNonzeroReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], P, Q Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th rightInverseDeterminantNonzeroReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], P, Q ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.fact.At(n, P, Q)
 }
 
@@ -1192,7 +1544,7 @@ func (th signValueAfterTranspositionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th signValueAfterTranspositionThm) At[Type0 TypePhantom](c Typed[RingOps[Type0]], n, i, j Typed[Nat], q Typed[Permutation[Nat]]) Fact {
+func (th signValueAfterTranspositionThm) At[Type0 TypePhantom](c ext.Typed[RingOps[Type0]], n, i, j ext.Typed[Nat], q ext.Typed[Permutation[Nat]]) Fact {
 	return th.Inst[Type0]().At(c, n, i, j, q)
 }
 
@@ -1207,6 +1559,49 @@ func (th signValueAfterTranspositionThm) Read[S interface {
 	return signValueAfterTranspositionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th signValueAfterTranspositionReading[Car0]) At(n, i, j Typed[Nat], q Typed[Permutation[Nat]]) Fact {
+func (th signValueAfterTranspositionReading[Car0]) At(n, i, j ext.Typed[Nat], q ext.Typed[Permutation[Nat]]) Fact {
 	return th.fact.At(n, i, j, q)
+}
+
+type similarTraceDeterminantThm struct{ entry *registry.ProofEntry }
+
+func (th similarTraceDeterminantThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th similarTraceDeterminantThm) DepName() string { return th.entry.Name }
+
+func (th similarTraceDeterminantThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th similarTraceDeterminantThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th similarTraceDeterminantThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], n ext.Typed[Nat], P, V, D ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(F, n, P, V, D)
+}
+
+type similarTraceDeterminantReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th similarTraceDeterminantReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th similarTraceDeterminantThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) similarTraceDeterminantReading[Car0] {
+	return similarTraceDeterminantReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th similarTraceDeterminantReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], P, V, D ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
+	return th.fact.At(n, P, V, D)
+}
+
+type trivialKernelNonsingularThm struct{ entry *registry.ProofEntry }
+
+func (th trivialKernelNonsingularThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th trivialKernelNonsingularThm) DepName() string { return th.entry.Name }
+
+func (th trivialKernelNonsingularThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th trivialKernelNonsingularThm) At(n ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
+	return At(th.entry, n, P)
 }

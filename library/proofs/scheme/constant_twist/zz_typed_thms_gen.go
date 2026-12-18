@@ -8,6 +8,7 @@ package constant_twist
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -39,7 +40,7 @@ func (th closedConstantFrobeniusExistsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th closedConstantFrobeniusExistsThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, L Typed[Set[Type0]]) Fact {
+func (th closedConstantFrobeniusExistsThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k, L ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, k, L)
 }
 
@@ -54,7 +55,7 @@ func (th closedConstantFrobeniusExistsThm) Read[S interface {
 	return closedConstantFrobeniusExistsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th closedConstantFrobeniusExistsReading[Car0]) At[Type0 TypePhantom](k, L Typed[Set[Type0]]) Fact {
+func (th closedConstantFrobeniusExistsReading[Car0]) At[Type0 TypePhantom](k, L ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(k, L)
 }
 
@@ -70,7 +71,7 @@ func (th closedConstantFrobeniusFixedFieldThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th closedConstantFrobeniusFixedFieldThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], σ Typed[Permutation[Type0]], r Typed[Nat]) Fact {
+func (th closedConstantFrobeniusFixedFieldThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k, L ext.Typed[ext.Set[Type0]], σ ext.Typed[Permutation[Type0]], r ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, k, L, σ, r)
 }
 
@@ -85,7 +86,7 @@ func (th closedConstantFrobeniusFixedFieldThm) Read[S interface {
 	return closedConstantFrobeniusFixedFieldReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th closedConstantFrobeniusFixedFieldReading[Car0]) At[Type0 TypePhantom](k, L Typed[Set[Type0]], σ Typed[Permutation[Type0]], r Typed[Nat]) Fact {
+func (th closedConstantFrobeniusFixedFieldReading[Car0]) At[Type0 TypePhantom](k, L ext.Typed[ext.Set[Type0]], σ ext.Typed[Permutation[Type0]], r ext.Typed[Nat]) Fact {
 	return th.fact.At(k, L, σ, r)
 }
 
@@ -101,7 +102,7 @@ func (th closedConstantFrobeniusRestrictsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th closedConstantFrobeniusRestrictsThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], σ Typed[Permutation[Type0]]) Fact {
+func (th closedConstantFrobeniusRestrictsThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k, L ext.Typed[ext.Set[Type0]], σ ext.Typed[Permutation[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, k, L, σ)
 }
 
@@ -116,7 +117,7 @@ func (th closedConstantFrobeniusRestrictsThm) Read[S interface {
 	return closedConstantFrobeniusRestrictsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th closedConstantFrobeniusRestrictsReading[Car0]) At[Type0 TypePhantom](k, L Typed[Set[Type0]], σ Typed[Permutation[Type0]]) Fact {
+func (th closedConstantFrobeniusRestrictsReading[Car0]) At[Type0 TypePhantom](k, L ext.Typed[ext.Set[Type0]], σ ext.Typed[Permutation[Type0]]) Fact {
 	return th.fact.At(k, L, σ)
 }
 
@@ -132,7 +133,7 @@ func (th closedConstantFrobeniusUniqueThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th closedConstantFrobeniusUniqueThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], σ, τ Typed[Permutation[Type0]]) Fact {
+func (th closedConstantFrobeniusUniqueThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k, L ext.Typed[ext.Set[Type0]], σ, τ ext.Typed[Permutation[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, k, L, σ, τ)
 }
 
@@ -147,7 +148,7 @@ func (th closedConstantFrobeniusUniqueThm) Read[S interface {
 	return closedConstantFrobeniusUniqueReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th closedConstantFrobeniusUniqueReading[Car0]) At[Type0 TypePhantom](k, L Typed[Set[Type0]], σ, τ Typed[Permutation[Type0]]) Fact {
+func (th closedConstantFrobeniusUniqueReading[Car0]) At[Type0 TypePhantom](k, L ext.Typed[ext.Set[Type0]], σ, τ ext.Typed[Permutation[Type0]]) Fact {
 	return th.fact.At(k, L, σ, τ)
 }
 
@@ -163,7 +164,7 @@ func (th constantAutomorphismExtendsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th constantAutomorphismExtendsThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], e Typed[Nat], r Typed[Permutation[Type0]]) Fact {
+func (th constantAutomorphismExtendsThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k, L ext.Typed[ext.Set[Type0]], e ext.Typed[Nat], r ext.Typed[Permutation[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, k, L, e, r)
 }
 
@@ -178,7 +179,7 @@ func (th constantAutomorphismExtendsThm) Read[S interface {
 	return constantAutomorphismExtendsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th constantAutomorphismExtendsReading[Car0]) At[Type0 TypePhantom](k, L Typed[Set[Type0]], e Typed[Nat], r Typed[Permutation[Type0]]) Fact {
+func (th constantAutomorphismExtendsReading[Car0]) At[Type0 TypePhantom](k, L ext.Typed[ext.Set[Type0]], e ext.Typed[Nat], r ext.Typed[Permutation[Type0]]) Fact {
 	return th.fact.At(k, L, e, r)
 }
 
@@ -194,7 +195,7 @@ func (th constantAutomorphismLiftExistsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th constantAutomorphismLiftExistsThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], t Typed[Type0], e Typed[Nat], s Typed[Permutation[Type0]]) Fact {
+func (th constantAutomorphismLiftExistsThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k, L ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], e ext.Typed[Nat], s ext.Typed[Permutation[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, k, L, t, e, s)
 }
 
@@ -209,7 +210,7 @@ func (th constantAutomorphismLiftExistsThm) Read[S interface {
 	return constantAutomorphismLiftExistsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th constantAutomorphismLiftExistsReading[Car0]) At[Type0 TypePhantom](k, L Typed[Set[Type0]], t Typed[Type0], e Typed[Nat], s Typed[Permutation[Type0]]) Fact {
+func (th constantAutomorphismLiftExistsReading[Car0]) At[Type0 TypePhantom](k, L ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], e ext.Typed[Nat], s ext.Typed[Permutation[Type0]]) Fact {
 	return th.fact.At(k, L, t, e, s)
 }
 
@@ -225,7 +226,7 @@ func (th constantFrobeniusExistsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th constantFrobeniusExistsThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], e Typed[Nat]) Fact {
+func (th constantFrobeniusExistsThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k, L ext.Typed[ext.Set[Type0]], e ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, k, L, e)
 }
 
@@ -240,7 +241,7 @@ func (th constantFrobeniusExistsThm) Read[S interface {
 	return constantFrobeniusExistsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th constantFrobeniusExistsReading[Car0]) At[Type0 TypePhantom](k, L Typed[Set[Type0]], e Typed[Nat]) Fact {
+func (th constantFrobeniusExistsReading[Car0]) At[Type0 TypePhantom](k, L ext.Typed[ext.Set[Type0]], e ext.Typed[Nat]) Fact {
 	return th.fact.At(k, L, e)
 }
 
@@ -256,7 +257,7 @@ func (th constantFrobeniusFixedFieldThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th constantFrobeniusFixedFieldThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], e Typed[Nat], p Typed[Permutation[Type0]]) Fact {
+func (th constantFrobeniusFixedFieldThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k, L ext.Typed[ext.Set[Type0]], e ext.Typed[Nat], p ext.Typed[Permutation[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, k, L, e, p)
 }
 
@@ -271,7 +272,7 @@ func (th constantFrobeniusFixedFieldThm) Read[S interface {
 	return constantFrobeniusFixedFieldReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th constantFrobeniusFixedFieldReading[Car0]) At[Type0 TypePhantom](k, L Typed[Set[Type0]], e Typed[Nat], p Typed[Permutation[Type0]]) Fact {
+func (th constantFrobeniusFixedFieldReading[Car0]) At[Type0 TypePhantom](k, L ext.Typed[ext.Set[Type0]], e ext.Typed[Nat], p ext.Typed[Permutation[Type0]]) Fact {
 	return th.fact.At(k, L, e, p)
 }
 
@@ -287,7 +288,7 @@ func (th constantFrobeniusGeneratorThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th constantFrobeniusGeneratorThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], e Typed[Nat], p Typed[Permutation[Type0]]) Fact {
+func (th constantFrobeniusGeneratorThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k, L ext.Typed[ext.Set[Type0]], e ext.Typed[Nat], p ext.Typed[Permutation[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, k, L, e, p)
 }
 
@@ -302,7 +303,7 @@ func (th constantFrobeniusGeneratorThm) Read[S interface {
 	return constantFrobeniusGeneratorReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th constantFrobeniusGeneratorReading[Car0]) At[Type0 TypePhantom](k, L Typed[Set[Type0]], e Typed[Nat], p Typed[Permutation[Type0]]) Fact {
+func (th constantFrobeniusGeneratorReading[Car0]) At[Type0 TypePhantom](k, L ext.Typed[ext.Set[Type0]], e ext.Typed[Nat], p ext.Typed[Permutation[Type0]]) Fact {
 	return th.fact.At(k, L, e, p)
 }
 
@@ -318,7 +319,7 @@ func (th constantFrobeniusPowerFixedFieldThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th constantFrobeniusPowerFixedFieldThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], r, d Typed[Nat], p Typed[Permutation[Type0]]) Fact {
+func (th constantFrobeniusPowerFixedFieldThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k, L ext.Typed[ext.Set[Type0]], r, d ext.Typed[Nat], p ext.Typed[Permutation[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, k, L, r, d, p)
 }
 
@@ -333,7 +334,7 @@ func (th constantFrobeniusPowerFixedFieldThm) Read[S interface {
 	return constantFrobeniusPowerFixedFieldReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th constantFrobeniusPowerFixedFieldReading[Car0]) At[Type0 TypePhantom](k, L Typed[Set[Type0]], r, d Typed[Nat], p Typed[Permutation[Type0]]) Fact {
+func (th constantFrobeniusPowerFixedFieldReading[Car0]) At[Type0 TypePhantom](k, L ext.Typed[ext.Set[Type0]], r, d ext.Typed[Nat], p ext.Typed[Permutation[Type0]]) Fact {
 	return th.fact.At(k, L, r, d, p)
 }
 
@@ -349,7 +350,7 @@ func (th constantTwistActsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th constantTwistActsThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], t Typed[Type0], s Typed[Permutation[Type0]]) Fact {
+func (th constantTwistActsThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k, L ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], s ext.Typed[Permutation[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, k, L, t, s)
 }
 
@@ -364,7 +365,7 @@ func (th constantTwistActsThm) Read[S interface {
 	return constantTwistActsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th constantTwistActsReading[Car0]) At[Type0 TypePhantom](k, L Typed[Set[Type0]], t Typed[Type0], s Typed[Permutation[Type0]]) Fact {
+func (th constantTwistActsReading[Car0]) At[Type0 TypePhantom](k, L ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], s ext.Typed[Permutation[Type0]]) Fact {
 	return th.fact.At(k, L, t, s)
 }
 
@@ -384,7 +385,7 @@ func (th constantTwistAutomorphismDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th constantTwistAutomorphismDefThm) At[Type0 TypePhantom](R Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], s Typed[Permutation[Type0]]) Fact {
+func (th constantTwistAutomorphismDefThm) At[Type0 TypePhantom](R ext.Typed[FieldOps[Type0]], k, L ext.Typed[ext.Set[Type0]], s ext.Typed[Permutation[Type0]]) Fact {
 	return th.Inst[Type0]().At(R, k, L, s)
 }
 
@@ -400,7 +401,7 @@ func (th constantTwistFieldDataThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th constantTwistFieldDataThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], t Typed[Type0], s Typed[Permutation[Type0]]) Fact {
+func (th constantTwistFieldDataThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k, L ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], s ext.Typed[Permutation[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, k, L, t, s)
 }
 
@@ -415,7 +416,7 @@ func (th constantTwistFieldDataThm) Read[S interface {
 	return constantTwistFieldDataReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th constantTwistFieldDataReading[Car0]) At[Type0 TypePhantom](k, L Typed[Set[Type0]], t Typed[Type0], s Typed[Permutation[Type0]]) Fact {
+func (th constantTwistFieldDataReading[Car0]) At[Type0 TypePhantom](k, L ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], s ext.Typed[Permutation[Type0]]) Fact {
 	return th.fact.At(k, L, t, s)
 }
 
@@ -435,7 +436,7 @@ func (th constantTwistFieldDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th constantTwistFieldDefThm) At[Type0 TypePhantom](R Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], s Typed[Permutation[Type0]]) Fact {
+func (th constantTwistFieldDefThm) At[Type0 TypePhantom](R ext.Typed[FieldOps[Type0]], k, L ext.Typed[ext.Set[Type0]], s ext.Typed[Permutation[Type0]]) Fact {
 	return th.Inst[Type0]().At(R, k, L, s)
 }
 
@@ -451,7 +452,7 @@ func (th constantTwistOrderThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th constantTwistOrderThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], B, k, L Typed[Set[Type0]], e Typed[Nat], s, p Typed[Permutation[Type0]]) Fact {
+func (th constantTwistOrderThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], B, k, L ext.Typed[ext.Set[Type0]], e ext.Typed[Nat], s, p ext.Typed[Permutation[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, B, k, L, e, s, p)
 }
 
@@ -466,7 +467,7 @@ func (th constantTwistOrderThm) Read[S interface {
 	return constantTwistOrderReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th constantTwistOrderReading[Car0]) At[Type0 TypePhantom](B, k, L Typed[Set[Type0]], e Typed[Nat], s, p Typed[Permutation[Type0]]) Fact {
+func (th constantTwistOrderReading[Car0]) At[Type0 TypePhantom](B, k, L ext.Typed[ext.Set[Type0]], e ext.Typed[Nat], s, p ext.Typed[Permutation[Type0]]) Fact {
 	return th.fact.At(B, k, L, e, s, p)
 }
 
@@ -482,7 +483,7 @@ func (th cyclicConstantTwistDescentThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th cyclicConstantTwistDescentThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], t Typed[Type0], s Typed[Permutation[Type0]]) Fact {
+func (th cyclicConstantTwistDescentThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k, L ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], s ext.Typed[Permutation[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, k, L, t, s)
 }
 
@@ -497,7 +498,7 @@ func (th cyclicConstantTwistDescentThm) Read[S interface {
 	return cyclicConstantTwistDescentReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th cyclicConstantTwistDescentReading[Car0]) At[Type0 TypePhantom](k, L Typed[Set[Type0]], t Typed[Type0], s Typed[Permutation[Type0]]) Fact {
+func (th cyclicConstantTwistDescentReading[Car0]) At[Type0 TypePhantom](k, L ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], s ext.Typed[Permutation[Type0]]) Fact {
 	return th.fact.At(k, L, t, s)
 }
 
@@ -513,7 +514,7 @@ func (th twistedFieldConstantsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th twistedFieldConstantsThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], t Typed[Type0], s Typed[Permutation[Type0]], x Typed[Type0]) Fact {
+func (th twistedFieldConstantsThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k, L ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], s ext.Typed[Permutation[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, k, L, t, s, x)
 }
 
@@ -528,7 +529,7 @@ func (th twistedFieldConstantsThm) Read[S interface {
 	return twistedFieldConstantsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th twistedFieldConstantsReading[Car0]) At[Type0 TypePhantom](k, L Typed[Set[Type0]], t Typed[Type0], s Typed[Permutation[Type0]], x Typed[Type0]) Fact {
+func (th twistedFieldConstantsReading[Car0]) At[Type0 TypePhantom](k, L ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], s ext.Typed[Permutation[Type0]], x ext.Typed[Type0]) Fact {
 	return th.fact.At(k, L, t, s, x)
 }
 
@@ -548,7 +549,7 @@ func (th constantAutomorphismLiftDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th constantAutomorphismLiftDefThm) At[Type0 TypePhantom](R Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], s Typed[Permutation[Type0]]) Fact {
+func (th constantAutomorphismLiftDefThm) At[Type0 TypePhantom](R ext.Typed[FieldOps[Type0]], k, L ext.Typed[ext.Set[Type0]], s ext.Typed[Permutation[Type0]]) Fact {
 	return th.Inst[Type0]().At(R, k, L, s)
 }
 
@@ -568,6 +569,6 @@ func (th constantFrobeniusLiftDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th constantFrobeniusLiftDefThm) At[Type0 TypePhantom](R Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], s Typed[Permutation[Type0]]) Fact {
+func (th constantFrobeniusLiftDefThm) At[Type0 TypePhantom](R ext.Typed[FieldOps[Type0]], k, L ext.Typed[ext.Set[Type0]], s ext.Typed[Permutation[Type0]]) Fact {
 	return th.Inst[Type0]().At(R, k, L, s)
 }

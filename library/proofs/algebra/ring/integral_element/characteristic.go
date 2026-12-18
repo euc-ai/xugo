@@ -1034,7 +1034,7 @@ var FinitelySpannedIntegral = finitelySpannedIntegralThm{family.Add(registry.Pro
 		counted := a.Have(
 			"the numbers below card(E) are finite and as many as E",
 			"finite({i:num | i < card(E)}) ∧ card({i:num | i < card(E)}) = card(E)",
-			By(num_segment.HasSizeBelowStrict.At(size), cardinality.HasSizeDef.Inst[Nat]().At(indices, size)))
+			By(num_segment.FiniteBelowStrict.At(size), num_segment.CardBelowStrict.At(size)))
 		e, enumeration := a.ObtainAs[Fun[Nat, A]](
 			"enumerate E one to one by the numbers below card(E)",
 			"∃e:(num → A). "+

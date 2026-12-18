@@ -8,6 +8,7 @@ package path_connected
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/topology/continuous"
@@ -28,7 +29,7 @@ func (th arcCompactPathConnectedThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th arcCompactPathConnectedThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], j Typed[Set[Type0]]) Fact {
+func (th arcCompactPathConnectedThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], j ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, j)
 }
 
@@ -44,7 +45,7 @@ func (th connectedLocallyPathConnectedThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th connectedLocallyPathConnectedThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th connectedLocallyPathConnectedThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -71,7 +72,7 @@ func (th imagePathConnectedThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th imagePathConnectedThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], f Typed[Fun[Type0, Type1]], s Typed[Set[Type0]]) Fact {
+func (th imagePathConnectedThm) At[Type0, Type1 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], S ext.Typed[ext.Set[ext.Set[Type1]]], f ext.Typed[ext.Fun[Type0, Type1]], s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, S, f, s)
 }
 
@@ -86,7 +87,7 @@ func (th imagePathConnectedThm) Read[S interface {
 	return imagePathConnectedReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th imagePathConnectedReading[Car0, Car1]) At[Type0 TypePhantom](s Typed[Set[Type0]]) Fact {
+func (th imagePathConnectedReading[Car0, Car1]) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(s)
 }
 
@@ -98,7 +99,7 @@ func (th intervalPathConnectedThm) DepName() string { return th.entry.Name }
 
 func (th intervalPathConnectedThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th intervalPathConnectedThm) At(s Typed[Set[Real]]) Fact {
+func (th intervalPathConnectedThm) At(s ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, s)
 }
 
@@ -122,7 +123,7 @@ func (th locallyPathConnectedComponentOpenThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th locallyPathConnectedComponentOpenThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], x Typed[Type0]) Fact {
+func (th locallyPathConnectedComponentOpenThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(T, x)
 }
 
@@ -137,7 +138,7 @@ func (th locallyPathConnectedComponentOpenThm) Read[S interface {
 	return locallyPathConnectedComponentOpenReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th locallyPathConnectedComponentOpenReading[Car0]) At[Type0 TypePhantom](x Typed[Type0]) Fact {
+func (th locallyPathConnectedComponentOpenReading[Car0]) At[Type0 TypePhantom](x ext.Typed[Type0]) Fact {
 	return th.fact.At(x)
 }
 
@@ -153,7 +154,7 @@ func (th locallyPathConnectedComponentsAgreeThm) Inst[Type0 TypePhantom]() Fact 
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th locallyPathConnectedComponentsAgreeThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], x Typed[Type0]) Fact {
+func (th locallyPathConnectedComponentsAgreeThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(T, x)
 }
 
@@ -168,7 +169,7 @@ func (th locallyPathConnectedComponentsAgreeThm) Read[S interface {
 	return locallyPathConnectedComponentsAgreeReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th locallyPathConnectedComponentsAgreeReading[Car0]) At[Type0 TypePhantom](x Typed[Type0]) Fact {
+func (th locallyPathConnectedComponentsAgreeReading[Car0]) At[Type0 TypePhantom](x ext.Typed[Type0]) Fact {
 	return th.fact.At(x)
 }
 
@@ -184,7 +185,7 @@ func (th locallyPathConnectedImpLocallyConnectedThm) Inst[Type0 TypePhantom]() F
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th locallyPathConnectedImpLocallyConnectedThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th locallyPathConnectedImpLocallyConnectedThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -212,7 +213,7 @@ func (th locallyPathConnectedSpaceDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th locallyPathConnectedSpaceDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th locallyPathConnectedSpaceDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -228,7 +229,7 @@ func (th pathComponentClassThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pathComponentClassThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], x Typed[Type0]) Fact {
+func (th pathComponentClassThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(T, x)
 }
 
@@ -248,7 +249,7 @@ func (th pathComponentDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pathComponentDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], x Typed[Type0]) Fact {
+func (th pathComponentDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(T, x)
 }
 
@@ -264,7 +265,7 @@ func (th pathComponentDisjointThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pathComponentDisjointThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], x, y Typed[Type0]) Fact {
+func (th pathComponentDisjointThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], x, y ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(T, x, y)
 }
 
@@ -280,7 +281,7 @@ func (th pathComponentEqThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pathComponentEqThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], x, y Typed[Type0]) Fact {
+func (th pathComponentEqThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], x, y ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(T, x, y)
 }
 
@@ -300,7 +301,7 @@ func (th pathComponentEquivalenceThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pathComponentEquivalenceThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th pathComponentEquivalenceThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -316,7 +317,7 @@ func (th pathComponentMaximalThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pathComponentMaximalThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], s Typed[Set[Type0]], x Typed[Type0]) Fact {
+func (th pathComponentMaximalThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], s ext.Typed[ext.Set[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(T, s, x)
 }
 
@@ -328,7 +329,7 @@ func (th pathComponentMaximalThm) Read(instance any) pathComponentMaximalReading
 	return pathComponentMaximalReading{fact: Read(th.entry, instance)}
 }
 
-func (th pathComponentMaximalReading) At[Type0 TypePhantom](x *Member[Type0, on.Any]) proof.PremiseGroup {
+func (th pathComponentMaximalReading) At[Type0 TypePhantom](x *proof.Member[Type0, on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x), x)
 }
 
@@ -344,7 +345,7 @@ func (th pathComponentPathConnectedThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pathComponentPathConnectedThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], x Typed[Type0]) Fact {
+func (th pathComponentPathConnectedThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(T, x)
 }
 
@@ -360,7 +361,7 @@ func (th pathComponentSelfIffThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pathComponentSelfIffThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], x Typed[Type0]) Fact {
+func (th pathComponentSelfIffThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(T, x)
 }
 
@@ -376,7 +377,7 @@ func (th pathComponentSubsetComponentThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pathComponentSubsetComponentThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], x Typed[Type0]) Fact {
+func (th pathComponentSubsetComponentThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(T, x)
 }
 
@@ -392,7 +393,7 @@ func (th pathComponentSubsetSpaceThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pathComponentSubsetSpaceThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], x Typed[Type0]) Fact {
+func (th pathComponentSubsetSpaceThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(T, x)
 }
 
@@ -408,7 +409,7 @@ func (th pathComponentSymThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pathComponentSymThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], x, y Typed[Type0]) Fact {
+func (th pathComponentSymThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], x, y ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(T, x, y)
 }
 
@@ -424,7 +425,7 @@ func (th pathComponentTransThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pathComponentTransThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], x, y, z Typed[Type0]) Fact {
+func (th pathComponentTransThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], x, y, z ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(T, x, y, z)
 }
 
@@ -440,7 +441,7 @@ func (th pathComponentsCoverThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pathComponentsCoverThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th pathComponentsCoverThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -456,7 +457,7 @@ func (th pathComponentsQuotientThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pathComponentsQuotientThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th pathComponentsQuotientThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -472,7 +473,7 @@ func (th pathConnectedConnectedThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pathConnectedConnectedThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], s Typed[Set[Type0]]) Fact {
+func (th pathConnectedConnectedThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, s)
 }
 
@@ -496,7 +497,7 @@ func (th pathConnectedIffOneComponentThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pathConnectedIffOneComponentThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th pathConnectedIffOneComponentThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -516,7 +517,7 @@ func (th pathConnectedInDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pathConnectedInDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], s Typed[Set[Type0]]) Fact {
+func (th pathConnectedInDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, s)
 }
 
@@ -532,7 +533,7 @@ func (th pathConnectedInSubtopologyThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pathConnectedInSubtopologyThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], s, k Typed[Set[Type0]]) Fact {
+func (th pathConnectedInSubtopologyThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], s, k ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, s, k)
 }
 
@@ -544,7 +545,7 @@ func (th pathConnectedInSubtopologyThm) Read(instance any) pathConnectedInSubtop
 	return pathConnectedInSubtopologyReading{fact: Read(th.entry, instance)}
 }
 
-func (th pathConnectedInSubtopologyReading) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th pathConnectedInSubtopologyReading) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.fact.At(T)
 }
 
@@ -560,7 +561,7 @@ func (th pathConnectedProductThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th pathConnectedProductThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], k Typed[Set[Type0]], l Typed[Set[Type1]]) Fact {
+func (th pathConnectedProductThm) At[Type0, Type1 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], S ext.Typed[ext.Set[ext.Set[Type1]]], k ext.Typed[ext.Set[Type0]], l ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, S, k, l)
 }
 
@@ -572,7 +573,7 @@ func (th pathConnectedProductThm) Read(instance any) pathConnectedProductReading
 	return pathConnectedProductReading{fact: Read(th.entry, instance)}
 }
 
-func (th pathConnectedProductReading) At[Type1 TypePhantom](S Typed[Set[Set[Type1]]], l Typed[Set[Type1]]) Fact {
+func (th pathConnectedProductReading) At[Type1 TypePhantom](S ext.Typed[ext.Set[ext.Set[Type1]]], l ext.Typed[ext.Set[Type1]]) Fact {
 	return th.fact.At(S, l)
 }
 
@@ -588,7 +589,7 @@ func (th pathConnectedUnionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pathConnectedUnionThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], s, t Typed[Set[Type0]]) Fact {
+func (th pathConnectedUnionThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], s, t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, s, t)
 }
 
@@ -600,7 +601,7 @@ func (th pathConnectedUnionThm) Read(instance any) pathConnectedUnionReading {
 	return pathConnectedUnionReading{fact: Read(th.entry, instance)}
 }
 
-func (th pathConnectedUnionReading) At[Type0 TypePhantom](t Typed[Set[Type0]]) Fact {
+func (th pathConnectedUnionReading) At[Type0 TypePhantom](t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(t)
 }
 
@@ -616,7 +617,7 @@ func (th pathConstantThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pathConstantThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], x Typed[Type0]) Fact {
+func (th pathConstantThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(T, x)
 }
 
@@ -632,7 +633,7 @@ func (th pathFirstEntryThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pathFirstEntryThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], p Typed[Fun[Real, Type0]], c Typed[Set[Type0]], u Typed[Real]) Fact {
+func (th pathFirstEntryThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], p ext.Typed[ext.Fun[Real, Type0]], c ext.Typed[ext.Set[Type0]], u ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(T, p, c, u)
 }
 
@@ -644,7 +645,7 @@ func (th pathFirstEntryThm) Read(instance any) pathFirstEntryReading {
 	return pathFirstEntryReading{fact: Read(th.entry, instance)}
 }
 
-func (th pathFirstEntryReading) At[Type0 TypePhantom](c Typed[Set[Type0]], u Typed[Real]) Fact {
+func (th pathFirstEntryReading) At[Type0 TypePhantom](c ext.Typed[ext.Set[Type0]], u ext.Typed[Real]) Fact {
 	return th.fact.At(c, u)
 }
 
@@ -660,7 +661,7 @@ func (th pathImageConnectedThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pathImageConnectedThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], g Typed[Fun[Real, Type0]]) Fact {
+func (th pathImageConnectedThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], g ext.Typed[ext.Fun[Real, Type0]]) Fact {
 	return th.Inst[Type0]().At(T, g)
 }
 
@@ -684,7 +685,7 @@ func (th pathImageSubsetComponentThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pathImageSubsetComponentThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], g Typed[Fun[Real, Type0]]) Fact {
+func (th pathImageSubsetComponentThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], g ext.Typed[ext.Fun[Real, Type0]]) Fact {
 	return th.Inst[Type0]().At(T, g)
 }
 
@@ -712,7 +713,7 @@ func (th pathInDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pathInDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], g Typed[Fun[Real, Type0]]) Fact {
+func (th pathInDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], g ext.Typed[ext.Fun[Real, Type0]]) Fact {
 	return th.Inst[Type0]().At(T, g)
 }
 
@@ -728,7 +729,7 @@ func (th pathInSubtopologyThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pathInSubtopologyThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], W Typed[Set[Type0]], g Typed[Fun[Real, Type0]]) Fact {
+func (th pathInSubtopologyThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], W ext.Typed[ext.Set[Type0]], g ext.Typed[ext.Fun[Real, Type0]]) Fact {
 	return th.Inst[Type0]().At(T, W, g)
 }
 
@@ -744,7 +745,7 @@ func (th pathIntervalImageThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pathIntervalImageThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], p Typed[Fun[Real, Type0]], s Typed[Set[Real]]) Fact {
+func (th pathIntervalImageThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], p ext.Typed[ext.Fun[Real, Type0]], s ext.Typed[ext.Set[Real]]) Fact {
 	return th.Inst[Type0]().At(T, p, s)
 }
 
@@ -756,7 +757,7 @@ func (th pathIntervalImageThm) Read(instance any) pathIntervalImageReading {
 	return pathIntervalImageReading{fact: Read(th.entry, instance)}
 }
 
-func (th pathIntervalImageReading) At(s Typed[Set[Real]]) Fact {
+func (th pathIntervalImageReading) At(s ext.Typed[ext.Set[Real]]) Fact {
 	return th.fact.At(s)
 }
 
@@ -772,7 +773,7 @@ func (th pathJoinThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pathJoinThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], g, h Typed[Fun[Real, Type0]]) Fact {
+func (th pathJoinThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], g, h ext.Typed[ext.Fun[Real, Type0]]) Fact {
 	return th.Inst[Type0]().At(T, g, h)
 }
 
@@ -784,7 +785,7 @@ func (th pathJoinThm) Read(instance any) pathJoinReading {
 	return pathJoinReading{fact: Read(th.entry, instance)}
 }
 
-func (th pathJoinReading) At[Type0 TypePhantom](h Typed[Fun[Real, Type0]]) Fact {
+func (th pathJoinReading) At[Type0 TypePhantom](h ext.Typed[ext.Fun[Real, Type0]]) Fact {
 	return th.fact.At(h)
 }
 
@@ -804,7 +805,7 @@ func (th pathJoinDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pathJoinDefThm) At[Type0 TypePhantom](g, h Typed[Fun[Real, Type0]]) Fact {
+func (th pathJoinDefThm) At[Type0 TypePhantom](g, h ext.Typed[ext.Fun[Real, Type0]]) Fact {
 	return th.Inst[Type0]().At(g, h)
 }
 
@@ -820,7 +821,7 @@ func (th pathJoinEndsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pathJoinEndsThm) At[Type0 TypePhantom](g, h, j Typed[Fun[Real, Type0]]) Fact {
+func (th pathJoinEndsThm) At[Type0 TypePhantom](g, h, j ext.Typed[ext.Fun[Real, Type0]]) Fact {
 	return th.Inst[Type0]().At(g, h, j)
 }
 
@@ -836,7 +837,7 @@ func (th pathJoinImageThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pathJoinImageThm) At[Type0 TypePhantom](g, h Typed[Fun[Real, Type0]]) Fact {
+func (th pathJoinImageThm) At[Type0 TypePhantom](g, h ext.Typed[ext.Fun[Real, Type0]]) Fact {
 	return th.Inst[Type0]().At(g, h)
 }
 
@@ -852,7 +853,7 @@ func (th pathReparametriseThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pathReparametriseThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], g Typed[Fun[Real, Type0]], p Typed[Fun[Real, Real]], s Typed[Set[Real]]) Fact {
+func (th pathReparametriseThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], g ext.Typed[ext.Fun[Real, Type0]], p ext.Typed[ext.Fun[Real, Real]], s ext.Typed[ext.Set[Real]]) Fact {
 	return th.Inst[Type0]().At(T, g, p, s)
 }
 
@@ -864,7 +865,7 @@ func (th pathReparametriseThm) Read(instance any) pathReparametriseReading {
 	return pathReparametriseReading{fact: Read(th.entry, instance)}
 }
 
-func (th pathReparametriseReading) At(p Typed[Fun[Real, Real]], s Typed[Set[Real]]) Fact {
+func (th pathReparametriseReading) At(p ext.Typed[ext.Fun[Real, Real]], s ext.Typed[ext.Set[Real]]) Fact {
 	return th.fact.At(p, s)
 }
 
@@ -880,7 +881,7 @@ func (th pathReverseThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pathReverseThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], g Typed[Fun[Real, Type0]]) Fact {
+func (th pathReverseThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], g ext.Typed[ext.Fun[Real, Type0]]) Fact {
 	return th.Inst[Type0]().At(T, g)
 }
 
@@ -908,7 +909,7 @@ func (th pathReverseDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pathReverseDefThm) At[Type0 TypePhantom](g Typed[Fun[Real, Type0]]) Fact {
+func (th pathReverseDefThm) At[Type0 TypePhantom](g ext.Typed[ext.Fun[Real, Type0]]) Fact {
 	return th.Inst[Type0]().At(g)
 }
 
@@ -924,7 +925,7 @@ func (th pathTraceThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pathTraceThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], g Typed[Fun[Real, Type0]]) Fact {
+func (th pathTraceThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], g ext.Typed[ext.Fun[Real, Type0]]) Fact {
 	return th.Inst[Type0]().At(T, g)
 }
 
@@ -944,6 +945,6 @@ func (th unitIntervalPointsThm) DepName() string { return th.entry.Name }
 
 func (th unitIntervalPointsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th unitIntervalPointsThm) At(x Typed[Real]) Fact {
+func (th unitIntervalPointsThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }

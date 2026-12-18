@@ -139,10 +139,14 @@
      of the window, between a column a statement reads in and one too
      long to read, and always between the quarter and the two fifths of
      the window its divider may be dragged across (--side-width, set
-     where its reader dragged it). */
+     where its reader dragged it). It is a drawer: where a page shuts it
+     (.main.shut) it stands past the window's right edge and the drawing
+     has its room. Where no script runs it stays out, with what the page
+     is written with. */
+  .main { --side: var(--side-width, clamp(25vw, clamp(400px, 36vw, 680px), 40vw)); overflow: hidden; }
   .sidebar {
     flex: none;
-    width: var(--side-width, clamp(25vw, clamp(400px, 36vw, 680px), 40vw));
+    width: var(--side);
     display: flex;
     flex-direction: column;
     gap: 18px;
@@ -153,6 +157,12 @@
     line-height: 1.6;
     overflow-wrap: anywhere;
   }
+  .scripted .main.shut .sidebar { margin-right: calc(-1 * var(--side)); visibility: hidden; }
+  .scripted .main.shut .divider { display: none; }
+  /* The drawer slides once its page has opened (.main.eased): a page
+     does not open on a slide. */
+  .main.eased .sidebar { transition: margin-right 180ms ease, visibility 0s; }
+  .main.eased.shut .sidebar { transition: margin-right 180ms ease, visibility 0s linear 180ms; }
   .side-body { display: flex; flex-direction: column; gap: 18px; }
   .side-path { font-size: 13px; }
   .side-name { font-size: 19px; font-weight: 600; line-height: 1.3; }
@@ -178,7 +188,68 @@
     font-weight: 600;
   }
   .status-tag.on_cards, .status-tag.card { border-color: var(--warning); color: var(--warning); }
-  .side-name .status-tag { margin-left: 8px; vertical-align: 2px; }
+  .side-name .status-tag, .tip-name .status-tag { margin-left: 8px; vertical-align: 2px; }
+  /* A unit as a sidebar sets it out (xugoSite.say.unitSide), in a
+     sidebar that sets units out (.unit-side): what it states in a box,
+     its abbreviations, what it mints, its reading and a card's route. */
+  .unit-side .note a { color: inherit; text-decoration: none; border-bottom: 1px dotted var(--muted-foreground); }
+  .unit-side .note a:hover { color: var(--primary); text-decoration: underline; }
+  .unit-side .stated { display: flex; flex-direction: column; gap: 12px; }
+  .unit-side .stated-member { font-size: 14px; font-weight: 600; }
+  .unit-side .statement, .tip .statement {
+    padding: 10px 12px;
+    border: 1px solid var(--card-border);
+    border-radius: 4px;
+    background: var(--card);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 14px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    user-select: text;
+  }
+  /* A statement cut where its parts meet: the binders on the first
+     line, then a line a piece, indented under them, the conclusion a
+     little apart from the hypotheses. A piece too long for its line
+     wraps, its further lines indented again. */
+  .unit-side .statement.parts, .tip .statement.parts { display: flex; flex-direction: column; gap: 2px; }
+  .statement.parts > * { flex: none; }
+  .statement.parts .binders { padding-left: 1.5em; text-indent: -1.5em; }
+  .statement.parts .part { padding-left: 3em; text-indent: -1.5em; }
+  .statement.parts .then { margin-top: 5px; }
+  .statement.parts .joint { color: var(--muted-foreground); }
+  .unit-side .abbreviations { margin: 6px 0 0; padding: 0 0 0 12px; list-style: none; font-size: 13.5px; line-height: 1.6; color: var(--muted-foreground); }
+  .unit-side .minted { margin-top: 4px; font-size: 14px; }
+  .unit-side .minted code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .unit-side .reading, .unit-side .note { padding-left: 12px; border-left: 2px solid var(--card-border); }
+  .unit-side .note { border-left-color: color-mix(in srgb, var(--warning) 55%, var(--card-border)); }
+  /* The card of the node under the pointer: what the node is and what
+     it states, beside its block. It is never taller than the window: a
+     statement too long for the room it leaves is cut at the card's foot,
+     and the sidebar says it whole once the node is clicked. */
+  .tip {
+    position: fixed;
+    z-index: 15;
+    width: min(420px, calc(100vw - 16px));
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 10px 13px 11px;
+    border: 1px solid var(--card-border);
+    border-radius: 6px;
+    background: var(--bg);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
+    font-size: 13.5px;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+    pointer-events: none;
+    max-height: calc(100vh - 16px);
+    overflow: hidden;
+  }
+  .tip > * { flex: none; }
+  .tip[hidden] { display: none; }
+  .tip .side-path { font-size: 12px; }
+  .tip-name { font-size: 15px; font-weight: 600; line-height: 1.3; }
+  .tip .statement { flex: 0 1 auto; min-height: 3.2em; overflow: hidden; padding: 7px 9px; font-size: 12.5px; line-height: 1.55; }
   /* A page's legend, in its top bar after the controls and the readout:
      on their line where it fits, on a line of its own where it does
      not. */
@@ -202,6 +273,7 @@
   @media (max-width: 860px) {
     .main { flex-direction: column; }
     .sidebar { width: auto; max-height: 50%; padding: 12px 16px; border-left: 0; border-top: 1px solid var(--card-border); }
+    .scripted .main.shut .sidebar { display: none; margin-right: 0; }
     .divider { display: none; }
   }
 </style>
@@ -311,13 +383,8 @@ window.xugoSite = (function () {
         if (n.use === "more") {
           return { ...at, id: n.id, name: `${n.families} more families`, family: "", users: n.users, families: n.families, statements: [] };
         }
-        const unit = page.units[n.u], of = familyOf(unit), name = unit.slice(of.length + 1);
-        const facts = said.get(of).byName.get(name);
-        return {
-          ...at, id: unit, name, family: of, own: of === own, definition: !!facts.definition,
-          status: facts.status, theorems: facts.theorems, cards: facts.cards, statements: facts.members, gloss: facts.gloss,
-          uses: facts.uses || [], usedBy: facts.used_by || [], plan: facts.plan
-        };
+        const unit = page.units[n.u], of = familyOf(unit);
+        return { ...at, ...unitOf(unit, said.get(of).byName.get(unit.slice(of.length + 1))), own: of === own };
       });
       const edges = grain.edges.map(e => ({ s: nodes[e.s].id, t: nodes[e.t].id, via: !!e.via, y1: e.y1, y2: e.y2 }));
       return { ...grain, nodes, edges };
@@ -419,7 +486,327 @@ window.xugoSite = (function () {
     return asked && Number.isFinite(size) ? fontWithin(size) : null;
   }
 
-  return { families, family, proof, pageOf, familyPage, zoom, within };
+  // A unit's narrative (visualize.Narrative), and the path of a file
+  // beside it by its ending, that of its proof's data among them.
+  function narrativeAt(id, ending) {
+    const of = familyOf(id);
+    return `data/narrative/${segments(of)}/${encodeURIComponent(id.slice(of.length + 1))}${ending}`;
+  }
+  function narrative(id) {
+    return file(narrativeAt(id, ".json"));
+  }
+
+  // A unit as the pages read it of its family's file (visualize.SiteUnit):
+  // its id, its name and its family, whether it is a definition, its
+  // stratum and the results and cards under it, its members' statements,
+  // its gloss, a theorem's units it uses and those using it, and a card's
+  // plan. unit reads one by its id.
+  function unitOf(id, facts) {
+    const of = familyOf(id);
+    return {
+      id, name: id.slice(of.length + 1), family: of, definition: !!facts.definition,
+      status: facts.status, theorems: facts.theorems, cards: facts.cards, statements: facts.members, gloss: facts.gloss,
+      uses: facts.uses || [], usedBy: facts.used_by || [], plan: facts.plan
+    };
+  }
+  async function unit(id) {
+    const of = familyOf(id), facts = (await family(of)).byName.get(id.slice(of.length + 1));
+    if (!facts) throw new Error(`${of} has no unit ${id.slice(of.length + 1)}`);
+    return unitOf(id, facts);
+  }
+
+  // What the pages share of setting a unit out in words (say): a
+  // sidebar's account of it (unitSide), the card of its node under the
+  // pointer (unitCard), and what both are written with.
+  function plural(n, one, many) {
+    return `${n} ${n === 1 ? one : many}`;
+  }
+
+  function escHtml(s) {
+    return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  }
+
+  // A name with the places a line may break it at: after a "/", a "."
+  // or a "_", and before a capital that follows a small letter or a
+  // digit. A name too long for its line breaks there, and not inside a
+  // word.
+  function nameHtml(s) {
+    return String(s).split(/(?<=[\/._])|(?<=[a-z0-9])(?=[A-Z])/).map(escHtml).join("<wbr>");
+  }
+
+  // A chapter's words about a member: `code`, **strong** and *emphasis*
+  // marked up, and a link left as the words it is written on. A formula
+  // stands in them as MathML between two marks (visualize.typeset)
+  // and is set as it is. The formulas and the code are set aside first,
+  // so that a mark inside one is no mark and a mark around one still
+  // closes. A name among the words may break where nameHtml breaks one.
+  function inlineHtml(s) {
+    const formulas = [], codes = [];
+    const marked = escHtml(s
+      .replace(/\u0002([^\u0003]*)\u0003/g, (_, math) => `\u0001${formulas.push(math) - 1}\u0001`)
+      .replace(/`([^`]+)`/g, (_, code) => `\u0000${codes.push(code) - 1}\u0000`))
+      .replace(/\[([^\]]+)\]\([^)\s]+\)/g, "$1")
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+      .replace(/(^|[^*\w])\*([^*\s](?:[^*]*[^*\s])?)\*(?![*\w])/g, "$1<em>$2</em>")
+      .replace(/(?<=[a-z0-9])(?=[A-Z])|(?<=[a-z]{2}[._\/])(?=[A-Za-z])/g, "<wbr>");
+    return marked
+      .replace(/\u0000(\d+)\u0000/g, (_, k) => `<code>${nameHtml(codes[k])}</code>`)
+      .replace(/\u0001(\d+)\u0001/g, (_, k) => formulas[k]);
+  }
+
+  // What the registry says the node shown uses, or what uses it,
+  // whatever the page draws: its own family's units first, then the
+  // rest, each part in id order, each a link to its page. Past the first
+  // FOLD the list is folded under a line saying how many more there are.
+  const FOLD = 10;
+  function registryHtml(chip, head, ids, own) {
+    const familyOf = id => id.slice(0, id.lastIndexOf("."));
+    const ordered = [...ids.filter(id => familyOf(id) === own), ...ids.filter(id => familyOf(id) !== own)];
+    const items = ordered.map(id => {
+      const of = familyOf(id);
+      return `<li>${linked(id, `<span class="muted">${nameHtml(tail(of))}.</span><span class="whole">${nameHtml(id.slice(of.length + 1))}</span>`)}</li>`;
+    });
+    const list = slice => `<ul class="side-list mono">${slice.join("")}</ul>`;
+    const folded = items.length > FOLD
+      ? `<details class="side-more"><summary>${items.length - FOLD} more</summary>${list(items.slice(FOLD))}</details>`
+      : "";
+    return `<div><div class="side-head">${chip} ${head} <span class="muted plain">· ${items.length || "none"}</span></div>${items.length ? list(items.slice(0, FOLD)) : ""}${folded}</div>`;
+  }
+
+  // linked makes of a node's name a link to its page.
+  function linked(id, nameHtml) {
+    return `<a href="${escHtml(pageOf(id))}">${nameHtml}</a>`;
+  }
+
+  // familyLinked makes of a family's name a link to the family graph
+  // with that family locked.
+  function familyLinked(family) {
+    return `<a href="${escHtml(familyPage(family))}">${nameHtml(family)}</a>`;
+  }
+
+  // A statement as its box sets it: cut where its parts meet where it
+  // has them (visualize.ProofParts) — the binders on a line, then each
+  // hypothesis and each conjunct of the conclusion on its own, a line
+  // ending in the connective that joins it to the next, ∧ or the ⇒
+  // after the last hypothesis, as a chapter file writes a statement —
+  // or else as one text.
+  function statementHtml(st) {
+    const p = st.parts;
+    if (!p) return `<div class="statement">${escHtml(st.text)}</div>`;
+    const line = (cls, text, joint) =>
+      `<div class="${cls}">${escHtml(text)}${joint ? `<span class="joint"> ${joint}</span>` : ""}</div>`;
+    const hyps = p.hypotheses || [];
+    const rows = [
+      p.binders ? line("binders", p.binders, "") : "",
+      ...hyps.map((h, i) => line("part", h, i < hyps.length - 1 ? "∧" : "⇒")),
+      ...p.conclusion.map((c, i) => line(i === 0 && hyps.length ? "part then" : "part", c, i < p.conclusion.length - 1 ? "∧" : ""))
+    ];
+    return `<div class="statement parts">${rows.join("")}</div>`;
+  }
+
+  // A card's note, the route its proof is to take, as plain text: each
+  // member name it mentions that resolves (visualize.ProofStatement.
+  // NoteLinks) a link to that member's page, a longer name before a
+  // shorter one it holds.
+  function noteHtml(note, links) {
+    const names = Object.keys(links || {}).sort((a, b) => b.length - a.length);
+    if (!names.length) return escHtml(note);
+    const quoted = names.map(s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    const at = new RegExp(`(?<![\\w.])(${quoted.join("|")})(?![\\w])`, "g");
+    let out = "", from = 0;
+    for (const m of note.matchAll(at)) {
+      out += escHtml(note.slice(from, m.index)) + linked(links[m[1]], nameHtml(m[1]));
+      from = m.index + m[1].length;
+    }
+    return out + escHtml(note.slice(from));
+  }
+
+  // What a node states: its member's statement as the chapter states
+  // it, and under it the names the statement spells as «Name» with what
+  // each stands for; what a definition's statement mints — its
+  // constants, each with the spelling its chapter declared for it, the
+  // type, named once for a node, and the shape of the definition; the
+  // statement read in this encoding, where its author wrote that; and a
+  // card's route. A door call's members come one by one, each under its
+  // name.
+  function statedHtml(n) {
+    const typed = new Set();
+    const parts = n.statements.map(st => {
+      const where = (st.abbreviations || []).map(a =>
+        `<li>«${escHtml(a.name)}» = ${escHtml(a.text)}</li>`);
+      const mints = (st.defines || []).map(c =>
+        `<code>${nameHtml(c.name)}</code>${c.notation ? ` <span class="muted">written</span> <code>${escHtml(c.notation)}</code>` : ""}`);
+      if (st.type && !typed.has(st.type)) {
+        typed.add(st.type);
+        mints.push(`<span class="muted">the type</span> <code>${nameHtml(st.type)}</code>`);
+      }
+      const minted = mints.length
+        ? `<div class="minted"><span class="muted">Defines</span> ${mints.join(", ")}${st.shape ? ` <span class="muted">· ${escHtml(st.shape)}</span>` : ""}</div>`
+        : "";
+      const reading = st.reading
+        ? `<div class="reading"><div class="side-label">Reading</div>${inlineHtml(st.reading)}</div>`
+        : "";
+      const route = st.note
+        ? `<div class="note"><div class="side-label">Route</div>${noteHtml(st.note, st.note_links)}</div>`
+        : "";
+      return `<div class="stated">${n.statements.length > 1 ? `<div class="stated-member mono">${nameHtml(st.member)}</div>` : ""}<div>${statementHtml(st)}${where.length ? `<ul class="abbreviations mono">${where.join("")}</ul>` : ""}${minted}</div>${reading}${route}</div>`;
+    });
+    return `<div class="stated">${parts.join("")}</div>`;
+  }
+
+  // Where a node stands among the proved: proved outright, proved on
+  // cards, a card itself, or a postulate. The line counts the results —
+  // theorems, and cards among them — the node stands on in the whole
+  // corpus, directly and through others, a postulate counted no more
+  // than a definition is (visualize._Fold.result): a proved node says
+  // how many, every one proved, or that it stands on none and whether
+  // it cites anything, and one on cards how many of them are cards. A
+  // card has no proof: its plan is what its proof is to cite, and the
+  // line says what the plan cites, by kind, and whether anything under
+  // the card is a card too. A definition says so only where it stands on
+  // a card. The stratum's tag stands beside the node's name, and the
+  // line under what the node states.
+  function statusTag(n) {
+    switch (n.status) {
+      case "card": return `<span class="status-tag card">card</span>`;
+      case "postulate": return `<span class="status-tag">postulate</span>`;
+      case "on_cards": return `<span class="status-tag on_cards">on cards</span>`;
+    }
+    return n.definition ? "" : `<span class="status-tag">proved</span>`;
+  }
+  function statusLine(n) {
+    const results = plural(n.theorems, "result", "results");
+    const under = `${n.cards}/${n.theorems}`;
+    switch (n.status) {
+      case "card": {
+        const p = n.plan;
+        const cited = [
+          p.results && plural(p.results, "result", "results"),
+          p.definitions && plural(p.definitions, "definition", "definitions"),
+          p.postulates && plural(p.postulates, "postulate", "postulates"),
+        ].filter(Boolean);
+        if (cited.length && !p.results) cited.push("no result");
+        const cites = cited.length
+          ? `Its plan cites ${cited.length === 1 ? cited[0] : `${cited.slice(0, -1).join(", ")} and ${cited[cited.length - 1]}`}`
+          : "Its plan cites nothing";
+        const plan = n.cards === 0
+          ? `${cites}${cited.length ? "; nothing under it is a card" : ""}: it waits only for its own proof.`
+          : `${cites}; ${n.cards} of the ${results} under it ${n.cards === 1 ? "is a card" : "are cards"} (${under}).`;
+        return `<div>Stated, not yet proved. ${plan}</div>`;
+      }
+      case "postulate":
+        return `<div>Assumed, not proved.</div>`;
+      case "on_cards":
+        return `<div>Proved on cards, ${under}: ${n.cards} of the ${results} it stands on ${n.cards === 1 ? "is a card" : "are cards"}.</div>`;
+    }
+    if (n.definition) return "";
+    const stands = n.theorems
+      ? `Stands on ${results} in all, ${n.theorems === 1 ? "proved" : "every one proved"}.`
+      : (n.uses.length ? "Stands on no other result, only on definitions or postulates." : "Stands on nothing.");
+    return `<div>${stands}</div>`;
+  }
+
+  // unitSide is a unit as a sidebar sets it out: its family, a link to
+  // the family's page, and its name with its stratum, the name a link to
+  // the unit's page but on that page itself (own); then what its chapter
+  // says it is in words, what it states, where it stands, a line of the
+  // page's own (more), and around it what the registry says it uses and
+  // what uses it, or what the page says instead (around). A definition
+  // has no such lists: its own page draws both.
+  function unitSide(n, { own = false, more = "", around = null } = {}) {
+    if (around === null) {
+      around = n.definition ? "" : registryHtml(`<span class="line-chip"></span>`, "Uses", n.uses, n.family) +
+        registryHtml(`<span class="line-chip up"></span>`, "Used by", n.usedBy, n.family);
+    }
+    return `
+      <div>
+        <div class="side-path mono muted">${familyLinked(n.family)}</div>
+        <div class="side-name mono">${own ? nameHtml(n.name) : linked(n.id, nameHtml(n.name))}${statusTag(n)}</div>
+      </div>
+      ${n.gloss ? `<div class="side-gloss">${inlineHtml(n.gloss)}</div>` : ""}
+      ${statedHtml(n)}
+      ${statusLine(n)}
+      ${more}
+      ${around}`;
+  }
+
+  // unitCard is a unit as the card of its node under the pointer says it
+  // (tip): its family and its name with its stratum, what its chapter
+  // says it is, and what it states, the first of its statements as the
+  // sidebar sets it.
+  function unitCard(n) {
+    const more = n.statements.length - 1;
+    return `<div>
+        <div class="side-path mono muted">${nameHtml(n.family)}</div>
+        <div class="tip-name mono">${nameHtml(n.name)}${statusTag(n)}</div>
+      </div>
+      ${n.gloss ? `<div>${inlineHtml(n.gloss)}</div>` : ""}
+      ${n.statements.length ? statementHtml(n.statements[0]) : ""}
+      ${more > 0 ? `<div class="muted">and ${plural(more, "more statement", "more statements")}</div>` : ""}`;
+  }
+
+  // tip shows the card of the node under the pointer (.tip) by the
+  // node's block, and tip(null) takes it away. The card stands under the
+  // block, above it where there is no room under; or, where the page
+  // asks (beside), right of the block, left of it where there is no
+  // room on the right, and under it where there is none on either side.
+  // It keeps clear of the sidebar while that is out beside the drawing.
+  const card = document.createElement("div");
+  card.className = "tip";
+  card.hidden = true;
+  document.body.appendChild(card);
+  function tip(html, block, beside) {
+    if (html === null) {
+      card.hidden = true;
+      return;
+    }
+    card.innerHTML = html;
+    card.hidden = false;
+    const GAP = 8;
+    const box = block.getBoundingClientRect(), w = card.offsetWidth, h = card.offsetHeight;
+    const drawer = document.querySelector(".main:not(.shut) .sidebar");
+    const edge = drawer ? drawer.getBoundingClientRect().left : 0;
+    const right = (edge > box.left ? edge : innerWidth) - GAP;
+    let x = box.right + GAP, y = box.top, under = !beside;
+    if (beside) {
+      if (x + w > right) x = box.left - GAP - w;
+      under = x < GAP;
+    }
+    if (under) {
+      x = box.left;
+      y = box.bottom + GAP;
+      if (y + h > innerHeight - GAP) y = box.top - GAP - h;
+    }
+    card.style.left = `${Math.max(GAP, Math.min(x, right - w))}px`;
+    card.style.top = `${Math.max(GAP, Math.min(y, innerHeight - h - GAP))}px`;
+  }
+
+  // inView scrolls a drawing's pane as little as shows a block whole,
+  // VIEW_MARGIN from the pane's edges.
+  const VIEW_MARGIN = 24;
+  function inView(wrap, block) {
+    const b = block.getBoundingClientRect(), pane = wrap.getBoundingClientRect();
+    if (b.right > pane.right - VIEW_MARGIN) wrap.scrollLeft += b.right - (pane.right - VIEW_MARGIN);
+    else if (b.left < pane.left + VIEW_MARGIN) wrap.scrollLeft -= pane.left + VIEW_MARGIN - b.left;
+    if (b.bottom > pane.bottom - VIEW_MARGIN) wrap.scrollTop += b.bottom - (pane.bottom - VIEW_MARGIN);
+    else if (b.top < pane.top + VIEW_MARGIN) wrap.scrollTop -= pane.top + VIEW_MARGIN - b.top;
+  }
+
+  // The sidebar as a drawer (.main.shut): ease has it slide from the
+  // next frame on, which a page asks once it has opened, and moved calls
+  // then each time a slide ends, the drawing's pane at its new width.
+  function ease() {
+    requestAnimationFrame(() => document.querySelector(".main").classList.add("eased"));
+  }
+  function moved(then) {
+    const drawer = document.querySelector(".sidebar");
+    drawer.addEventListener("transitionend", e => {
+      if (e.target === drawer && e.propertyName === "margin-right") then();
+    });
+  }
+
+  const say = { plural, escHtml, nameHtml, inlineHtml, linked, familyLinked, unitSide, unitCard };
+  return { families, family, proof, unit, narrative, narrativeAt, pageOf, familyPage, zoom, within, say, tip, inView, ease, moved };
 })();
 </script>
 <script>

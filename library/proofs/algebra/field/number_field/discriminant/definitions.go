@@ -26,13 +26,12 @@ var DiscriminantDef = discriminantDefThm{family.Define(registry.DefEntry{
 })}
 
 var IntegerFieldDiscriminantDef = integerFieldDiscriminantDefThm{family.Define(registry.DefEntry{
-	Name: "IntegerFieldDiscriminantDef",
-	Key:  "prop_4f318da37589762",
-	Reading: "The choice is specified by the basis-independence " +
-		"theorem; no independence or existence is built into number-field data.",
-	Deps:  []registry.EntryLike{DiscriminantDef},
-	Const: "integer_field_discriminant",
-	Type:  "field_ops(A) → int",
+	Name:    "IntegerFieldDiscriminantDef",
+	Key:     "prop_4f318da37589762",
+	Reading: "An integer whose image in F is the discriminant of an integral basis of F.",
+	Deps:    []registry.EntryLike{DiscriminantDef},
+	Const:   "integer_field_discriminant",
+	Type:    "field_ops(A) → int",
 	Equations: []string{
 		"∀F:field_ops(A). " +
 			"    integer_field_discriminant(F) = " +

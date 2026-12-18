@@ -37,3 +37,6 @@ are the sibling chapter `real_sum`.
 | `ProductConst` | the product of one real c over a finite set is c to the set's size |
 | `SubsetProductsSum` | the sum over the subsets of a finite set of the products of b over them is the product of the 1 + b(u) |
 | `ProductOfBinomials` | a finite product of binomials a(v) + b(v) is the sum, over the subsets S that take b, of the product of a off S and of b on S — card |
+| `TwoFactors` | a product whose factors are 1 away from two distinct indices i, j is h(i) times h(j) |
+| `InterleavedProduct` | The same split for a product. |
+| `IndexedProductsSum` | Summing a product of coordinate weights over every assignment of values to a finite set of indices gives the product of the coordinate sums. |

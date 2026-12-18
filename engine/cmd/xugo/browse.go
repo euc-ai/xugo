@@ -27,7 +27,8 @@ const browsePort = 8717
 // one), the time with no request after which the command ends (0 for
 // never), the library/proofs directory, the directory to write the site
 // into in place of serving it, and the site directory whose landmarks
-// list names the members given a page of their own.
+// list names the members given a page of their own, empty for the
+// module's own (siteOf).
 type browseArgs struct {
 	port      int
 	timeout   time.Duration
@@ -71,6 +72,18 @@ func parseBrowseArgs(args []string) (browseArgs, error) {
 		}
 	}
 	return parsed, nil
+}
+
+// siteOf is the site's directory of the module a library/proofs
+// directory lies in, the one browse reads where --landmarks names none:
+// <module>/site, where it holds a landmarks list, and empty where it
+// holds none.
+func siteOf(root string) string {
+	dir := filepath.Join(root, "..", "..", "site")
+	if _, err := os.Stat(filepath.Join(dir, landmarks.ListFile)); os.IsNotExist(err) {
+		return ""
+	}
+	return dir
 }
 
 // landmarkTitles are the members a site's landmarks list names, each
@@ -126,8 +139,11 @@ type BrowseWritten struct {
 // published as the files they are. --root DIR names the library/proofs
 // directory when the working directory is not under the module.
 // --landmarks DIR names the site's directory, whose landmarks.json lists
-// the members a site written gives a page of their own, titled as their
-// rows say (visualize.Site.Own).
+// the members given a page of their own, titled as their rows say
+// (visualize.Site.Own), and whose narrative/ holds the narratives of the
+// members whose page shows one (visualize.Site.Narratives). Without it
+// the directory is the module's own site/, where there is one (siteOf).
+// A landmarks list or a narrative the corpus refuses ends the command.
 func cmdBrowse(args []string) {
 	parsed, err := parseBrowseArgs(args)
 	if err != nil {
@@ -145,16 +161,23 @@ func cmdBrowse(args []string) {
 	if err != nil {
 		fatal("browse: %v", err)
 	}
+	siteDir := parsed.landmarks
+	if siteDir == "" {
+		siteDir = siteOf(root)
+	}
 	own := func(site *visualize.Site) *visualize.Site {
-		if parsed.landmarks == "" {
+		if siteDir == "" {
 			return site
 		}
-		titles, err := landmarkTitles(parsed.landmarks)
+		titles, err := landmarkTitles(siteDir)
 		if err == nil {
 			err = site.Own(titles)
 		}
+		if err == nil {
+			err = site.Narratives(filepath.Join(siteDir, visualize.NarrativeDir))
+		}
 		if err != nil {
-			fatal("browse: --landmarks: %v", err)
+			fatal("browse: the site's directory %s (--landmarks): %v", siteDir, err)
 		}
 		return site
 	}

@@ -8,12 +8,14 @@ package complex_power_series
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_abs"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_derivative"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_exp"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_series"
+	"github.com/euc-ai/xugo/library/proofs/iterate/monoidal"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/real/real_exp_log"
 	"github.com/euc-ai/xugo/library/proofs/real/real_order_ring"
@@ -339,6 +341,37 @@ var ExpAdd = expAddThm{family.Add(registry.ProofEntry{
 				"so exp(z)·exp(w) = exp(0)·exp(z + w), and exp(0) = 1",
 				ByArith(constant, ends, complex_exp.ExpZero))
 		}),
+})}
+
+// ExpSum — exp turns a finite sum into the product of the exponentials:
+// exp keeps zero as one (ExpZero) and carries a sum of two to the product of
+// the images (ExpAdd), so it carries the fold (monoidal.Homomorphic).
+var ExpSum = expSumThm{family.Add(registry.ProofEntry{
+	Name: "ExpSum",
+	Key:  "prop_29c07d1ebe621c1d",
+	Build: family.Theorem(Statement{
+		Binders:    "∀s:set(A). ∀f:(A → complex).",
+		Hypotheses: []string{"finite(s)"},
+		Conclusion: "exp(Σ_{i∈s} f(i)) = Π_{i∈s} exp(f(i))",
+	}, func(a *Argument, s *Expr[Set[A]], f *Arrow[A, Complex], finite Fact) {
+		a.Show(
+			"exp takes 0 to 1 and sums of two to products, so it takes the sum to the product",
+			Unfold(complex_field.ComplexProductDef),
+			By(
+				finite,
+				monoidal.Homomorphic.At(
+					a.TermAs[Op[Complex]]("complex_add"),
+					a.TermAs[Op[Complex]]("complex_mul"),
+					a.TermAs[Fun[Complex, Complex]]("complex_exp"),
+					s,
+					f),
+				comm_ring.MonoidalAdd.Read(complex_field.CommRing),
+				comm_monoid.Monoidal.Read(complex_field.MulMonoid),
+				comm_ring.NeutralAdd.Read(complex_field.CommRing),
+				comm_monoid.Neutral.Read(complex_field.MulMonoid),
+				complex_exp.ExpZero,
+				ExpAdd))
+	}),
 })}
 
 // ExpNonzero — exp never vanishes: exp(z)·exp(−z) = exp(z + (−z)) = exp(0)

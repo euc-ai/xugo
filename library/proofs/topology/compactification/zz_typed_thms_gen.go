@@ -8,6 +8,7 @@ package compactification
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/datatypes/option"
@@ -38,7 +39,7 @@ func (th onePointCompactThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th onePointCompactThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th onePointCompactThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -69,7 +70,7 @@ func (th onePointCompactificationDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th onePointCompactificationDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th onePointCompactificationDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -85,7 +86,7 @@ func (th onePointComplementOpenThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th onePointComplementOpenThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], k Typed[Set[Type0]]) Fact {
+func (th onePointComplementOpenThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], k ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, k)
 }
 
@@ -109,7 +110,7 @@ func (th onePointDenseIffThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th onePointDenseIffThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th onePointDenseIffThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -136,7 +137,7 @@ func (th onePointHausdorffIffThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th onePointHausdorffIffThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th onePointHausdorffIffThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -163,7 +164,7 @@ func (th onePointImageOpenThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th onePointImageOpenThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], u Typed[Set[Type0]]) Fact {
+func (th onePointImageOpenThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], u ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, u)
 }
 
@@ -187,7 +188,7 @@ func (th onePointOpenEmbeddingThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th onePointOpenEmbeddingThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th onePointOpenEmbeddingThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -214,7 +215,7 @@ func (th onePointOpenIffThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th onePointOpenIffThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], v Typed[Set[Option[Type0]]]) Fact {
+func (th onePointOpenIffThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], v ext.Typed[ext.Set[Option[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T, v)
 }
 
@@ -230,7 +231,7 @@ func (th onePointPreimageOpenThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th onePointPreimageOpenThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], v Typed[Set[Option[Type0]]]) Fact {
+func (th onePointPreimageOpenThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], v ext.Typed[ext.Set[Option[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T, v)
 }
 
@@ -250,7 +251,7 @@ func (th onePointSomeContinuousThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th onePointSomeContinuousThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th onePointSomeContinuousThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -266,7 +267,7 @@ func (th onePointSpaceThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th onePointSpaceThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th onePointSpaceThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -293,7 +294,7 @@ func (th onePointTopologyThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th onePointTopologyThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th onePointTopologyThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 

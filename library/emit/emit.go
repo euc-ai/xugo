@@ -9254,9 +9254,8 @@ func sortedValues[K comparable](m map[K]string) []string {
 // override args: family.Theorem / family.Sections cannot take a
 // closure local. A theorem's statement is the standard form
 // (standardHeadline), which binds the telescope its lifted strips bind
-// (planSectionLifts); a section whose proof opens with a strip the lift
-// does not bind runs that strip against its statement as the session
-// states it, and keeps the session's text.
+// (planSectionLifts). A section whose proof opens with an unlifted
+// strip keeps the session's statement text.
 //
 // Must run after collectSymbols (so e.constMeta / e.varDecl /
 // e.varIdent are populated, allowing buildParseScope and
@@ -10059,12 +10058,24 @@ func (e *_Emitter) surfaceTextIn(role string, p core.Prop, scope *dsl.ParseScope
 		}
 		return "", false
 	}
-	if text, ok := trySpelling(plain); ok {
+	tryPrinted := func(text string) (string, bool) {
+		if spelling, ok := trySpelling(text); ok {
+			return spelling, true
+		}
+		// The raw printer spells real_of_num with &. A chapter with
+		// no numeric domain may need the explicit embedding to read it.
+		explicit, err := dsl.SpellPrintedRealCoercions(text)
+		if err != nil || explicit == text {
+			return "", false
+		}
+		return trySpelling(explicit)
+	}
+	if text, ok := tryPrinted(plain); ok {
 		return chosen(text)
 	}
 	unfolded := prop.FormatPropForParserNoDecls(p)
 	if unfolded != plain {
-		if text, ok := trySpelling(unfolded); ok {
+		if text, ok := tryPrinted(unfolded); ok {
 			return chosen(text)
 		}
 	}

@@ -138,7 +138,7 @@ var PowerOn = powerOnThm{family.Add(registry.ProofEntry{
 // T times it, two tensors on J, so nonzero at the pairing of y and z.
 var PowerNonzero = powerNonzeroThm{family.Add(registry.ProofEntry{
 	Name: "PowerNonzero",
-	Key:  "prop_489584e6d5094eb5",
+	Key:  "prop_be8f491210326336",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:integral_domain_on(A). " +
 			"∀J:set(B). " +
@@ -149,7 +149,7 @@ var PowerNonzero = powerNonzeroThm{family.Add(registry.ProofEntry{
 			"site_tensor_on(R, J, T)",
 			"T.coeff(y) ≠ R.zero",
 		},
-		Conclusion: "∃z:(B → num → num). monoid_pow(site_product(R), site_unit(R), T, n).coeff(z) ≠ R.zero",
+		Conclusion: "site_nonzero(R, monoid_pow(site_product(R), site_unit(R), T, n))",
 	}, func(
 		a *Argument,
 		R integral_domain.IntegralDomainFact[on.R],
@@ -163,6 +163,7 @@ var PowerNonzero = powerNonzeroThm{family.Add(registry.ProofEntry{
 		a.Base(
 			"the zeroth power is the unit, nonzero at the labels λs. λk. 0",
 			func(b *Argument) {
+				b.Do(Simp(Fwd(SiteNonzeroDef)))
 				b.Take(b.TermAs[Fun2[B, Nat, Nat]]("λs:B. λk:num. 0"))
 				b.Show(
 					"the unit's coefficient there is one, and one is not zero in a domain",
@@ -172,7 +173,8 @@ var PowerNonzero = powerNonzeroThm{family.Add(registry.ProofEntry{
 		a.Step(
 			"where the power before is nonzero at z, the next is nonzero at the pairing of y and z",
 			func(b *Argument, ih Fact) {
-				z, nonzeroPower := b.UnpackAs[Fun2[B, Nat, Nat]](ih, "z")
+				z, nonzeroPower := b.UnpackAs[Fun2[B, Nat, Nat]](b.Unfolded(ih, SiteNonzeroDef), "z")
+				b.Do(Simp(Fwd(SiteNonzeroDef)))
 				b.Take(b.TermAs[Fun2[B, Nat, Nat]]("λs:B. label_pair(y(s), z(s))"))
 				ring := b.TermAs[RingOps[A]]("R")
 				power := b.TermAs[SiteTensor[A, B]]("monoid_pow(site_product(R), site_unit(R), T, n)")

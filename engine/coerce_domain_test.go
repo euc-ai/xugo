@@ -6,6 +6,7 @@ import (
 
 	"github.com/euc-ai/xugo/core"
 	"github.com/euc-ai/xugo/ext/dsl"
+	"github.com/euc-ai/xugo/library/registry"
 	"github.com/stretchr/testify/require"
 )
 
@@ -103,8 +104,13 @@ func TestSession_ReadsTheFamilysCoercionDomain(t *testing.T) {
 	}
 }
 
-// A proof opened without a family may land in a real chapter. Its
-// intermediate claim is printed with the destination's real numerals.
+// The destination's numeric domain determines whether the emitted
+// claim can use short coercions or needs the explicit real embedding:
+// a chapter that declares ℝ is handed the claim as `&0 ≤ &2`, and a
+// family that declares no domain is handed the embedding spelled out.
+// The second destination is a scratch family: this process has not
+// registered it, so it declares no domain, which no chapter of the
+// corpus is held to; the member emitted there replays as emitted.
 func TestEmitSection_ReadsDestinationCoercionDomain(t *testing.T) {
 	e := byArithEngine(t)
 	info, err := e.CreateSession(context.Background())
@@ -121,10 +127,19 @@ func TestEmitSection_ReadsDestinationCoercionDomain(t *testing.T) {
 		require.NoError(t, err)
 		require.True(t, r.Success, "%+v", r.Diagnostics)
 	}
-	out, err := e.EmitSection(&EmitSectionRequest{SessionID: s.ID, Family: "iterate/real/real_sum"})
+	const realChapter = "iterate/real/real_sum"
+	dest, registered := registry.FamilyByName(realChapter)
+	require.True(t, registered, "%s is not registered", realChapter)
+	require.True(t, dsl.RealType.Equals(dest.CoerceDomain()), "%s declares ℝ as its numeric domain", realChapter)
+	out, err := e.EmitSection(&EmitSectionRequest{SessionID: s.ID, Family: realChapter})
 	require.NoError(t, err)
 	parsesAsGo(t, out.Go)
 	require.Contains(t, out.Go, "&0 ≤ &2")
+
+	const pkg, member = "zzcoercenodomain", "ZzCoerceNoDomain"
+	src := emitInto(t, e, s, pkg, member)
+	require.Contains(t, src, "real_of_num(0) ≤ real_of_num(2)", "--- source: ---\n%s", src)
+	replayEmitted(t, pkg, member, src)
 }
 
 // A claim that states a relation between `&` numerals alone is read at

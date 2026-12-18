@@ -26,6 +26,8 @@ package ext
 
 import (
 	"math/big"
+	"sync"
+	"sync/atomic"
 
 	"github.com/euc-ai/xugo/core"
 )
@@ -74,6 +76,76 @@ var (
 	bit0Term = Bit0Meta.Term()
 	bit1Term = Bit1Meta.Term()
 )
+
+// A numeral literal is a tower, or a tower under the embeddings a text's
+// `&n` writes: real_of_num and int_of_num into ℝ and ℤ, and a constant
+// declared the coercion into another type (complex_of_real into ℂ). It is
+// the most reduced spelling of a value, whatever its symbol count: the
+// equality rewriters read an equation between a literal and a term that
+// names a variable, and is not one, toward the literal (ext/prop
+// contextEq).
+//
+// The embeddings are declared by the packages that hold the constants:
+// ext/dsl for the two it defines, the registry for a constant a chapter
+// declares a coercion. An application of any other constant to a tower —
+// `suc(0)`, `exp(&0)` — is a term with a value, not a literal.
+
+var (
+	numeralEmbeddingsMu sync.Mutex
+	numeralEmbeddings   atomic.Pointer[map[core.TermName]bool]
+)
+
+// DeclareNumeralEmbedding declares the unary constant name an embedding
+// of the numerals: its application to a literal is a literal.
+func DeclareNumeralEmbedding(name core.TermName) {
+	numeralEmbeddingsMu.Lock()
+	defer numeralEmbeddingsMu.Unlock()
+	next := map[core.TermName]bool{name: true}
+	if prev := numeralEmbeddings.Load(); prev != nil {
+		for k := range *prev {
+			next[k] = true
+		}
+	}
+	numeralEmbeddings.Store(&next)
+}
+
+// IsLiteral reports whether t is a numeral literal: a tower, canonical or
+// not, under zero or more declared embeddings.
+func IsLiteral(t core.Term) bool {
+	embeddings := numeralEmbeddings.Load()
+	for {
+		if isTower(t) {
+			return true
+		}
+		a, ok := t.AsAppliedTerm()
+		if !ok || embeddings == nil {
+			return false
+		}
+		c, ok := a.Fun().AsConst()
+		if !ok || !(*embeddings)[c.Name()] {
+			return false
+		}
+		t = a.Arg()
+	}
+}
+
+// isTower reports whether t is a ground BIT tower.
+func isTower(t core.Term) bool {
+	for {
+		if c, isConst := t.AsConst(); isConst {
+			return c.Name() == ZeroMeta.Name()
+		}
+		a, ok := t.AsAppliedTerm()
+		if !ok {
+			return false
+		}
+		head, isConst := a.Fun().AsConst()
+		if !isConst || !(head.Name() == Bit0Meta.Name() || head.Name() == Bit1Meta.Name()) {
+			return false
+		}
+		t = a.Arg()
+	}
+}
 
 // NumeralValue reads a BIT-tower to its value. ok=false if t is not a
 // well-formed, fully-ground tower (e.g. it contains a variable, or its

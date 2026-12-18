@@ -8,6 +8,7 @@ package tate_module
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -40,7 +41,7 @@ func (th adicDeterminantResidueThm) DepName() string { return th.entry.Name }
 
 func (th adicDeterminantResidueThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th adicDeterminantResidueThm) At(l, k, n Typed[Nat], A Typed[Fun3[Nat, Nat, Nat, Int]], B Typed[Fun2[Nat, Nat, Int]]) Fact {
+func (th adicDeterminantResidueThm) At(l, k, n ext.Typed[Nat], A ext.Typed[ext.Fun3[Nat, Nat, Nat, Int]], B ext.Typed[ext.Fun2[Nat, Nat, Int]]) Fact {
 	return At(th.entry, l, k, n, A, B)
 }
 
@@ -52,7 +53,7 @@ func (th adicDeterminantResidueThm) Read(instance any) adicDeterminantResidueRea
 	return adicDeterminantResidueReading{fact: Read(th.entry, instance)}
 }
 
-func (th adicDeterminantResidueReading) At(k, n Typed[Nat], A Typed[Fun3[Nat, Nat, Nat, Int]], B Typed[Fun2[Nat, Nat, Int]]) Fact {
+func (th adicDeterminantResidueReading) At(k, n ext.Typed[Nat], A ext.Typed[ext.Fun3[Nat, Nat, Nat, Int]], B ext.Typed[ext.Fun2[Nat, Nat, Int]]) Fact {
 	return th.fact.At(k, n, A, B)
 }
 
@@ -68,7 +69,7 @@ func (th adicValuationFromTorsionOrderThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th adicValuationFromTorsionOrderThm) At[Type0 TypePhantom](C Typed[GroupOps[Type0]], l, k, N Typed[Nat], a Typed[Fun[Nat, Int]], z Typed[Int]) Fact {
+func (th adicValuationFromTorsionOrderThm) At[Type0 TypePhantom](C ext.Typed[GroupOps[Type0]], l, k, N ext.Typed[Nat], a ext.Typed[ext.Fun[Nat, Int]], z ext.Typed[Int]) Fact {
 	return th.Inst[Type0]().At(C, l, k, N, a, z)
 }
 
@@ -80,7 +81,7 @@ func (th adicValuationFromTorsionOrderThm) Read(instance any) adicValuationFromT
 	return adicValuationFromTorsionOrderReading{fact: Read(th.entry, instance)}
 }
 
-func (th adicValuationFromTorsionOrderReading) At[Type0 TypePhantom](C Typed[GroupOps[Type0]], k, N Typed[Nat], a Typed[Fun[Nat, Int]], z Typed[Int]) Fact {
+func (th adicValuationFromTorsionOrderReading) At[Type0 TypePhantom](C ext.Typed[GroupOps[Type0]], k, N ext.Typed[Nat], a ext.Typed[ext.Fun[Nat, Int]], z ext.Typed[Int]) Fact {
 	return th.fact.At(C, k, N, a, z)
 }
 
@@ -96,7 +97,7 @@ func (th cofiniteFibreDivisibleThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th cofiniteFibreDivisibleThm) At[Type0, Type1 TypePhantom](G Typed[GroupOps[Type0]], T Typed[Set[Type1]], b Typed[Type1], cl Typed[Fun[Fun[Type1, Int], Type0]], l Typed[Nat], x Typed[Type0]) Fact {
+func (th cofiniteFibreDivisibleThm) At[Type0, Type1 TypePhantom](G ext.Typed[GroupOps[Type0]], T ext.Typed[ext.Set[Type1]], b ext.Typed[Type1], cl ext.Typed[ext.Fun[ext.Fun[Type1, Int], Type0]], l ext.Typed[Nat], x ext.Typed[Type0]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(G, T, b, cl, l, x)
 }
 
@@ -108,7 +109,7 @@ func (th cofiniteFibreDivisibleThm) Read(instance any) cofiniteFibreDivisibleRea
 	return cofiniteFibreDivisibleReading{fact: Read(th.entry, instance)}
 }
 
-func (th cofiniteFibreDivisibleReading) At[Type0, Type1 TypePhantom](G Typed[GroupOps[Type0]], T Typed[Set[Type1]], b Typed[Type1], cl Typed[Fun[Fun[Type1, Int], Type0]], x Typed[Type0]) Fact {
+func (th cofiniteFibreDivisibleReading) At[Type0, Type1 TypePhantom](G ext.Typed[GroupOps[Type0]], T ext.Typed[ext.Set[Type1]], b ext.Typed[Type1], cl ext.Typed[ext.Fun[ext.Fun[Type1, Int], Type0]], x ext.Typed[Type0]) Fact {
 	return th.fact.At(G, T, b, cl, x)
 }
 
@@ -124,7 +125,7 @@ func (th divisibleTorsionLayersThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th divisibleTorsionLayersThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], l, d, r Typed[Nat]) Fact {
+func (th divisibleTorsionLayersThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], l, d, r ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(G, l, d, r)
 }
 
@@ -139,7 +140,7 @@ func (th divisibleTorsionLayersThm) Read[S interface {
 	return divisibleTorsionLayersReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th divisibleTorsionLayersReading[Car0]) At(l, d, r Typed[Nat]) Fact {
+func (th divisibleTorsionLayersReading[Car0]) At(l, d, r ext.Typed[Nat]) Fact {
 	return th.fact.At(l, d, r)
 }
 
@@ -155,7 +156,7 @@ func (th fieldAutomorphismUnitsIsomorphismThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldAutomorphismUnitsIsomorphismThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S Typed[Set[Type0]], q Typed[Permutation[Type0]], X, Y Typed[Set[Type0]]) Fact {
+func (th fieldAutomorphismUnitsIsomorphismThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S ext.Typed[ext.Set[Type0]], q ext.Typed[Permutation[Type0]], X, Y ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, S, q, X, Y)
 }
 
@@ -170,7 +171,7 @@ func (th fieldAutomorphismUnitsIsomorphismThm) Read[S interface {
 	return fieldAutomorphismUnitsIsomorphismReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldAutomorphismUnitsIsomorphismReading[Car0]) At[Type0 TypePhantom](S Typed[Set[Type0]], q Typed[Permutation[Type0]], X, Y Typed[Set[Type0]]) Fact {
+func (th fieldAutomorphismUnitsIsomorphismReading[Car0]) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], q ext.Typed[Permutation[Type0]], X, Y ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S, q, X, Y)
 }
 
@@ -186,7 +187,7 @@ func (th finiteLayerStructureThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th finiteLayerStructureThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], l Typed[Nat]) Fact {
+func (th finiteLayerStructureThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], l ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(G, l)
 }
 
@@ -198,7 +199,7 @@ func (th finiteLayerStructureThm) Read(instance any) finiteLayerStructureReading
 	return finiteLayerStructureReading{fact: Read(th.entry, instance)}
 }
 
-func (th finiteLayerStructureReading) At[Type0 TypePhantom](G Typed[GroupOps[Type0]]) Fact {
+func (th finiteLayerStructureReading) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]]) Fact {
 	return th.fact.At(G)
 }
 
@@ -214,7 +215,7 @@ func (th fixedPointDeterminantTateRankThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fixedPointDeterminantTateRankThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], φ Typed[Fun[Type0, Type0]], C Typed[Fun2[Nat, Nat, Int]], d, l Typed[Nat]) Fact {
+func (th fixedPointDeterminantTateRankThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], φ ext.Typed[ext.Fun[Type0, Type0]], C ext.Typed[ext.Fun2[Nat, Nat, Int]], d, l ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(G, φ, C, d, l)
 }
 
@@ -226,7 +227,7 @@ func (th fixedPointDeterminantTateRankThm) Read(instance any) fixedPointDetermin
 	return fixedPointDeterminantTateRankReading{fact: Read(th.entry, instance)}
 }
 
-func (th fixedPointDeterminantTateRankReading) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], φ Typed[Fun[Type0, Type0]], C Typed[Fun2[Nat, Nat, Int]], d Typed[Nat]) Fact {
+func (th fixedPointDeterminantTateRankReading) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], φ ext.Typed[ext.Fun[Type0, Type0]], C ext.Typed[ext.Fun2[Nat, Nat, Int]], d ext.Typed[Nat]) Fact {
 	return th.fact.At(G, φ, C, d)
 }
 
@@ -242,7 +243,7 @@ func (th groupIntegerModuleAdditiveGroupThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th groupIntegerModuleAdditiveGroupThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]]) Fact {
+func (th groupIntegerModuleAdditiveGroupThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(G)
 }
 
@@ -262,7 +263,7 @@ func (th groupIntegerModuleDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th groupIntegerModuleDefThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]]) Fact {
+func (th groupIntegerModuleDefThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(G)
 }
 
@@ -278,7 +279,7 @@ func (th groupIntegerModuleHomThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th groupIntegerModuleHomThm) At[Type0, Type1 TypePhantom](G Typed[GroupOps[Type0]], H Typed[GroupOps[Type1]], f Typed[Fun[Type0, Type1]]) Fact {
+func (th groupIntegerModuleHomThm) At[Type0, Type1 TypePhantom](G ext.Typed[GroupOps[Type0]], H ext.Typed[GroupOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(G, H, f)
 }
 
@@ -293,7 +294,7 @@ func (th groupIntegerModuleHomThm) Read[S interface {
 	return groupIntegerModuleHomReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th groupIntegerModuleHomReading[Car0]) At[Type0, Type1 TypePhantom](H Typed[GroupOps[Type1]], f Typed[Fun[Type0, Type1]]) Fact {
+func (th groupIntegerModuleHomReading[Car0]) At[Type0, Type1 TypePhantom](H ext.Typed[GroupOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.fact.At(H, f)
 }
 
@@ -309,7 +310,7 @@ func (th groupIntegerModuleNaturalPowerThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th groupIntegerModuleNaturalPowerThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], x Typed[Type0], n Typed[Nat]) Fact {
+func (th groupIntegerModuleNaturalPowerThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], x ext.Typed[Type0], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(G, x, n)
 }
 
@@ -325,7 +326,7 @@ func (th groupIntegerModuleOnThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th groupIntegerModuleOnThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]]) Fact {
+func (th groupIntegerModuleOnThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(G)
 }
 
@@ -356,7 +357,7 @@ func (th growthSlopeIsRankThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th growthSlopeIsRankThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], σ Typed[Fun[Type0, Type0]], l, c, r, k_0 Typed[Nat]) Fact {
+func (th growthSlopeIsRankThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], σ ext.Typed[ext.Fun[Type0, Type0]], l, c, r, k_0 ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(G, σ, l, c, r, k_0)
 }
 
@@ -368,7 +369,7 @@ func (th growthSlopeIsRankThm) Read(instance any) growthSlopeIsRankReading {
 	return growthSlopeIsRankReading{fact: Read(th.entry, instance)}
 }
 
-func (th growthSlopeIsRankReading) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], σ Typed[Fun[Type0, Type0]], c, r, k_0 Typed[Nat]) Fact {
+func (th growthSlopeIsRankReading) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], σ ext.Typed[ext.Fun[Type0, Type0]], c, r, k_0 ext.Typed[Nat]) Fact {
 	return th.fact.At(G, σ, c, r, k_0)
 }
 
@@ -384,7 +385,7 @@ func (th integerMatrixQuotientTorsionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integerMatrixQuotientTorsionThm) At[Type0 TypePhantom](n, m Typed[Nat], B Typed[Fun2[Nat, Nat, Int]], V Typed[ModuleOps[Int, Fun[Nat, Int]]], f Typed[Fun2[Fun[Nat, Int], Nat, Int]], H Typed[GroupOps[Type0]], π Typed[Fun[Fun[Nat, Int], Type0]], ψ Typed[Fun[Type0, Type0]]) Fact {
+func (th integerMatrixQuotientTorsionThm) At[Type0 TypePhantom](n, m ext.Typed[Nat], B ext.Typed[ext.Fun2[Nat, Nat, Int]], V ext.Typed[ModuleOps[Int, ext.Fun[Nat, Int]]], f ext.Typed[ext.Fun2[ext.Fun[Nat, Int], Nat, Int]], H ext.Typed[GroupOps[Type0]], π ext.Typed[ext.Fun[ext.Fun[Nat, Int], Type0]], ψ ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.Inst[Type0]().At(n, m, B, V, f, H, π, ψ)
 }
 
@@ -400,7 +401,7 @@ func (th integerModuleCokernelIsomorphismThm) Inst(bindB, bindE, bindC TypeBindi
 	return Inst(th.entry, bindB, bindE, bindC)
 }
 
-func (th integerModuleCokernelIsomorphismThm) At[Type0, Type1, Type2 TypePhantom](M Typed[ModuleOps[Int, Type0]], N Typed[ModuleOps[Int, Type1]], G Typed[GroupOps[Type2]], δ Typed[Fun[Type0, Type1]], Φ Typed[Fun[Type0, Type2]], n Typed[Nat]) Fact {
+func (th integerModuleCokernelIsomorphismThm) At[Type0, Type1, Type2 TypePhantom](M ext.Typed[ModuleOps[Int, Type0]], N ext.Typed[ModuleOps[Int, Type1]], G ext.Typed[GroupOps[Type2]], δ ext.Typed[ext.Fun[Type0, Type1]], Φ ext.Typed[ext.Fun[Type0, Type2]], n ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindE[Type1](), TypeBinder.BindC[Type2]()).At(M, N, G, δ, Φ, n)
 }
 
@@ -416,7 +417,7 @@ func (th integerModuleIsomorphismGroupsThm) Inst(bindA, bindB TypeBinding) Fact 
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th integerModuleIsomorphismGroupsThm) At[Type0, Type1 TypePhantom](M Typed[ModuleOps[Int, Type0]], G Typed[GroupOps[Type1]], f Typed[Fun[Type0, Type1]]) Fact {
+func (th integerModuleIsomorphismGroupsThm) At[Type0, Type1 TypePhantom](M ext.Typed[ModuleOps[Int, Type0]], G ext.Typed[GroupOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, G, f)
 }
 
@@ -432,7 +433,7 @@ func (th integerModuleTorsionIsomorphismThm) Inst(bindE, bindB, bindC TypeBindin
 	return Inst(th.entry, bindE, bindB, bindC)
 }
 
-func (th integerModuleTorsionIsomorphismThm) At[Type0, Type1, Type2 TypePhantom](M_ Typed[ModuleOps[Int, Type0]], M Typed[ModuleOps[Int, Type1]], G Typed[GroupOps[Type2]], ι Typed[Fun[Type0, Type1]], Φ Typed[Fun[Type1, Type2]], n Typed[Nat]) Fact {
+func (th integerModuleTorsionIsomorphismThm) At[Type0, Type1, Type2 TypePhantom](M_ ext.Typed[ModuleOps[Int, Type0]], M ext.Typed[ModuleOps[Int, Type1]], G ext.Typed[GroupOps[Type2]], ι ext.Typed[ext.Fun[Type0, Type1]], Φ ext.Typed[ext.Fun[Type1, Type2]], n ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindE[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(M_, M, G, ι, Φ, n)
 }
 
@@ -448,7 +449,7 @@ func (th kernelOrderDeterminantThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th kernelOrderDeterminantThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], l Typed[Nat], ψ Typed[Fun[Type0, Type0]], s Typed[Nat], e Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th kernelOrderDeterminantThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], l ext.Typed[Nat], ψ ext.Typed[ext.Fun[Type0, Type0]], s ext.Typed[Nat], e ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(G, l, ψ, s, e)
 }
 
@@ -460,7 +461,7 @@ func (th kernelOrderDeterminantThm) Read(instance any) kernelOrderDeterminantRea
 	return kernelOrderDeterminantReading{fact: Read(th.entry, instance)}
 }
 
-func (th kernelOrderDeterminantReading) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], ψ Typed[Fun[Type0, Type0]], s Typed[Nat], e Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th kernelOrderDeterminantReading) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], ψ ext.Typed[ext.Fun[Type0, Type0]], s ext.Typed[Nat], e ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.fact.At(G, ψ, s, e)
 }
 
@@ -476,7 +477,7 @@ func (th primaryGrowthSlopeIsRankThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th primaryGrowthSlopeIsRankThm) At[Type0 TypePhantom](P Typed[GroupOps[Type0]], φ Typed[Fun[Type0, Type0]], l, m, c, r Typed[Nat]) Fact {
+func (th primaryGrowthSlopeIsRankThm) At[Type0 TypePhantom](P ext.Typed[GroupOps[Type0]], φ ext.Typed[ext.Fun[Type0, Type0]], l, m, c, r ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(P, φ, l, m, c, r)
 }
 
@@ -488,7 +489,7 @@ func (th primaryGrowthSlopeIsRankThm) Read(instance any) primaryGrowthSlopeIsRan
 	return primaryGrowthSlopeIsRankReading{fact: Read(th.entry, instance)}
 }
 
-func (th primaryGrowthSlopeIsRankReading) At[Type0 TypePhantom](P Typed[GroupOps[Type0]], φ Typed[Fun[Type0, Type0]], m, c, r Typed[Nat]) Fact {
+func (th primaryGrowthSlopeIsRankReading) At[Type0 TypePhantom](P ext.Typed[GroupOps[Type0]], φ ext.Typed[ext.Fun[Type0, Type0]], m, c, r ext.Typed[Nat]) Fact {
 	return th.fact.At(P, φ, m, c, r)
 }
 
@@ -504,7 +505,7 @@ func (th primaryPartLayerStructureThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th primaryPartLayerStructureThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], l Typed[Nat]) Fact {
+func (th primaryPartLayerStructureThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], l ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(G, l)
 }
 
@@ -519,7 +520,7 @@ func (th primaryPartLayerStructureThm) Read[S interface {
 	return primaryPartLayerStructureReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th primaryPartLayerStructureReading[Car0]) At(l Typed[Nat]) Fact {
+func (th primaryPartLayerStructureReading[Car0]) At(l ext.Typed[Nat]) Fact {
 	return th.fact.At(l)
 }
 
@@ -535,7 +536,7 @@ func (th tateCoordinateImageThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th tateCoordinateImageThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], l, k Typed[Nat]) Fact {
+func (th tateCoordinateImageThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], l, k ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(G, l, k)
 }
 
@@ -550,7 +551,7 @@ func (th tateCoordinateImageThm) Read[S interface {
 	return tateCoordinateImageReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th tateCoordinateImageReading[Car0]) At(l, k Typed[Nat]) Fact {
+func (th tateCoordinateImageReading[Car0]) At(l, k ext.Typed[Nat]) Fact {
 	return th.fact.At(l, k)
 }
 
@@ -566,7 +567,7 @@ func (th tateCoordinateKernelThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th tateCoordinateKernelThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], l, k Typed[Nat], s Typed[Fun[Nat, Type0]]) Fact {
+func (th tateCoordinateKernelThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], l, k ext.Typed[Nat], s ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(G, l, k, s)
 }
 
@@ -581,7 +582,7 @@ func (th tateCoordinateKernelThm) Read[S interface {
 	return tateCoordinateKernelReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th tateCoordinateKernelReading[Car0]) At[Type0 TypePhantom](l, k Typed[Nat], s Typed[Fun[Nat, Type0]]) Fact {
+func (th tateCoordinateKernelReading[Car0]) At[Type0 TypePhantom](l, k ext.Typed[Nat], s ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(l, k, s)
 }
 
@@ -597,7 +598,7 @@ func (th tateModuleCoordinatesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th tateModuleCoordinatesThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], l, k Typed[Nat], u, v Typed[Fun[Nat, Type0]], a Typed[Fun[Nat, Int]]) Fact {
+func (th tateModuleCoordinatesThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], l, k ext.Typed[Nat], u, v ext.Typed[ext.Fun[Nat, Type0]], a ext.Typed[ext.Fun[Nat, Int]]) Fact {
 	return th.Inst[Type0]().At(G, l, k, u, v, a)
 }
 
@@ -617,7 +618,7 @@ func (th tateModuleDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th tateModuleDefThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], l Typed[Nat]) Fact {
+func (th tateModuleDefThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], l ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(G, l)
 }
 
@@ -633,7 +634,7 @@ func (th tateModuleFinitelyGeneratedThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th tateModuleFinitelyGeneratedThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], l Typed[Nat]) Fact {
+func (th tateModuleFinitelyGeneratedThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], l ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(G, l)
 }
 
@@ -648,7 +649,7 @@ func (th tateModuleFinitelyGeneratedThm) Read[S interface {
 	return tateModuleFinitelyGeneratedReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th tateModuleFinitelyGeneratedReading[Car0]) At(l Typed[Nat]) Fact {
+func (th tateModuleFinitelyGeneratedReading[Car0]) At(l ext.Typed[Nat]) Fact {
 	return th.fact.At(l)
 }
 
@@ -668,7 +669,7 @@ func (th tateModuleMapDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th tateModuleMapDefThm) At[Type0, Type1 TypePhantom](ψ Typed[Fun[Type0, Type1]], s Typed[Fun[Nat, Type0]], k Typed[Nat]) Fact {
+func (th tateModuleMapDefThm) At[Type0, Type1 TypePhantom](ψ ext.Typed[ext.Fun[Type0, Type1]], s ext.Typed[ext.Fun[Nat, Type0]], k ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(ψ, s, k)
 }
 
@@ -684,7 +685,7 @@ func (th tateModuleMembershipThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th tateModuleMembershipThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], l Typed[Nat], s Typed[Fun[Nat, Type0]]) Fact {
+func (th tateModuleMembershipThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], l ext.Typed[Nat], s ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(G, l, s)
 }
 
@@ -700,7 +701,7 @@ func (th tateModuleOnThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th tateModuleOnThm) At[Type0, Type1 TypePhantom](G Typed[GroupOps[Type0]], l Typed[Nat]) Fact {
+func (th tateModuleOnThm) At[Type0, Type1 TypePhantom](G ext.Typed[GroupOps[Type0]], l ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(G, l)
 }
 
@@ -715,7 +716,7 @@ func (th tateModuleOnThm) Read[S interface {
 	return tateModuleOnReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th tateModuleOnReading[Car0]) At(l Typed[Nat]) Fact {
+func (th tateModuleOnReading[Car0]) At(l ext.Typed[Nat]) Fact {
 	return th.fact.At(l)
 }
 
@@ -731,7 +732,7 @@ func (th tateModulePrimaryPartThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th tateModulePrimaryPartThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], l Typed[Nat]) Fact {
+func (th tateModulePrimaryPartThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], l ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(G, l)
 }
 
@@ -746,7 +747,7 @@ func (th tateModulePrimaryPartThm) Read[S interface {
 	return tateModulePrimaryPartReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th tateModulePrimaryPartReading[Car0]) At(l Typed[Nat]) Fact {
+func (th tateModulePrimaryPartReading[Car0]) At(l ext.Typed[Nat]) Fact {
 	return th.fact.At(l)
 }
 
@@ -762,7 +763,7 @@ func (th tateModuleTorsionFreeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th tateModuleTorsionFreeThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], l Typed[Nat]) Fact {
+func (th tateModuleTorsionFreeThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], l ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(G, l)
 }
 
@@ -777,7 +778,7 @@ func (th tateModuleTorsionFreeThm) Read[S interface {
 	return tateModuleTorsionFreeReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th tateModuleTorsionFreeReading[Car0]) At(l Typed[Nat]) Fact {
+func (th tateModuleTorsionFreeReading[Car0]) At(l ext.Typed[Nat]) Fact {
 	return th.fact.At(l)
 }
 
@@ -793,7 +794,7 @@ func (th divisibleCoordinatesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th divisibleCoordinatesThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], l Typed[Nat], s Typed[Fun[Nat, Type0]]) Fact {
+func (th divisibleCoordinatesThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], l ext.Typed[Nat], s ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(G, l, s)
 }
 
@@ -808,7 +809,7 @@ func (th divisibleCoordinatesThm) Read[S interface {
 	return divisibleCoordinatesReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th divisibleCoordinatesReading[Car0]) At[Type0 TypePhantom](l Typed[Nat], s Typed[Fun[Nat, Type0]]) Fact {
+func (th divisibleCoordinatesReading[Car0]) At[Type0 TypePhantom](l ext.Typed[Nat], s ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(l, s)
 }
 
@@ -824,7 +825,7 @@ func (th naturalScalarCoordinatesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th naturalScalarCoordinatesThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], l, m, j Typed[Nat], s Typed[Fun[Nat, Type0]]) Fact {
+func (th naturalScalarCoordinatesThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], l, m, j ext.Typed[Nat], s ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(G, l, m, j, s)
 }
 
@@ -839,6 +840,6 @@ func (th naturalScalarCoordinatesThm) Read[S interface {
 	return naturalScalarCoordinatesReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th naturalScalarCoordinatesReading[Car0]) At[Type0 TypePhantom](l, m, j Typed[Nat], s Typed[Fun[Nat, Type0]]) Fact {
+func (th naturalScalarCoordinatesReading[Car0]) At[Type0 TypePhantom](l, m, j ext.Typed[Nat], s ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(l, m, j, s)
 }

@@ -8,6 +8,7 @@ package mixed_graph
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -27,7 +28,7 @@ func (th admgOnThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th admgOnThm) At[Type0 TypePhantom](V Typed[Set[Type0]], D, B Typed[Fun2[Type0, Type0, Bool]]) Fact {
+func (th admgOnThm) At[Type0 TypePhantom](V ext.Typed[ext.Set[Type0]], D, B ext.Typed[ext.Fun2[Type0, Type0, Bool]]) Fact {
 	return th.Inst[Type0]().At(V, D, B)
 }
 
@@ -47,7 +48,7 @@ func (th augmentedDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th augmentedDefThm) At[Type0 TypePhantom](D, B Typed[Fun2[Type0, Type0, Bool]], U Typed[Set[Type0]], u, v Typed[Type0]) Fact {
+func (th augmentedDefThm) At[Type0 TypePhantom](D, B ext.Typed[ext.Fun2[Type0, Type0, Bool]], U ext.Typed[ext.Set[Type0]], u, v ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(D, B, U, u, v)
 }
 
@@ -67,7 +68,7 @@ func (th cForestDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th cForestDefThm) At[Type0 TypePhantom](D, B Typed[Fun2[Type0, Type0, Bool]], F, R Typed[Set[Type0]]) Fact {
+func (th cForestDefThm) At[Type0 TypePhantom](D, B ext.Typed[ext.Fun2[Type0, Type0, Bool]], F, R ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(D, B, F, R)
 }
 
@@ -87,7 +88,7 @@ func (th districtDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th districtDefThm) At[Type0 TypePhantom](B Typed[Fun2[Type0, Type0, Bool]], S Typed[Set[Type0]], v Typed[Type0]) Fact {
+func (th districtDefThm) At[Type0 TypePhantom](B ext.Typed[ext.Fun2[Type0, Type0, Bool]], S ext.Typed[ext.Set[Type0]], v ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(B, S, v)
 }
 
@@ -107,7 +108,7 @@ func (th districtsDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th districtsDefThm) At[Type0 TypePhantom](B Typed[Fun2[Type0, Type0, Bool]], S Typed[Set[Type0]]) Fact {
+func (th districtsDefThm) At[Type0 TypePhantom](B ext.Typed[ext.Fun2[Type0, Type0, Bool]], S ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(B, S)
 }
 
@@ -123,7 +124,7 @@ func (th districtsPartitionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th districtsPartitionThm) At[Type0 TypePhantom](B Typed[Fun2[Type0, Type0, Bool]], S Typed[Set[Type0]]) Fact {
+func (th districtsPartitionThm) At[Type0 TypePhantom](B ext.Typed[ext.Fun2[Type0, Type0, Bool]], S ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(B, S)
 }
 
@@ -141,7 +142,7 @@ func (th hedgeDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th hedgeDefThm) At[Type0 TypePhantom](D, B Typed[Fun2[Type0, Type0, Bool]], X, Y, F, F_ Typed[Set[Type0]]) Fact {
+func (th hedgeDefThm) At[Type0 TypePhantom](D, B ext.Typed[ext.Fun2[Type0, Type0, Bool]], X, Y, F, F_ ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(D, B, X, Y, F, F_)
 }
 
@@ -157,7 +158,7 @@ func (th hedgeRootsWholeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th hedgeRootsWholeThm) At[Type0 TypePhantom](D, B Typed[Fun2[Type0, Type0, Bool]], X, Y, F, F_ Typed[Set[Type0]]) Fact {
+func (th hedgeRootsWholeThm) At[Type0 TypePhantom](D, B ext.Typed[ext.Fun2[Type0, Type0, Bool]], X, Y, F, F_ ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(D, B, X, Y, F, F_)
 }
 
@@ -177,6 +178,6 @@ func (th mSeparatedDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th mSeparatedDefThm) At[Type0 TypePhantom](D, B Typed[Fun2[Type0, Type0, Bool]], X, Y, Z Typed[Set[Type0]]) Fact {
+func (th mSeparatedDefThm) At[Type0 TypePhantom](D, B ext.Typed[ext.Fun2[Type0, Type0, Bool]], X, Y, Z ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(D, B, X, Y, Z)
 }

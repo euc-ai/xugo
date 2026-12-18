@@ -65,7 +65,8 @@ var DeterminantEntryBound = determinantEntryBoundThm{family.Add(registry.ProofEn
 			"matrix_over(restrict_ring(field_ring(L), rational_image(L)), n, P)",
 			"∀i j:num. i < n ∧ j < n ⇒ |rational_value(L, P(i, j))| ≤ H",
 		},
-		Conclusion: "|rational_value(L, determinant(restrict_ring(field_ring(L), rational_image(L)), n, P))| ≤ " +
+		Conclusion: "|rational_value(L, " +
+			"        determinant(restrict_ring(field_ring(L), rational_image(L)), n, P))| ≤ " +
 			"real_of_num(factorial(n)) * H ^ n",
 	}, func(ctx *Script, headline string) *GoalStackNode {
 		productBound := ctx.Lemma(Statement{
@@ -196,7 +197,7 @@ var DeterminantEntryBound = determinantEntryBoundThm{family.Add(registry.ProofEn
 			indexCount := a.Have(
 				"the index set is finite with n members",
 				"finite({i:num | i < n}) ∧ card({i:num | i < n}) = n",
-				By(num_segment.HasSizeBelowStrict.At(n), cardinality.HasSizeDef.At(indices, n)))
+				By(num_segment.FiniteBelowStrict.At(n), num_segment.CardBelowStrict.At(n)))
 			permutationCount := a.Have(
 				"the finite permutation group has factorial cardinality",
 				"finite(symmetric_group({i:num | i < n})) ∧ card(symmetric_group({i:num | i < n})) = factorial(n)",

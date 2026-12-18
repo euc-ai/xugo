@@ -30,8 +30,8 @@ var familyCNF []byte
 // chapters are, so that its statements spell `vec⟨n⟩(u)` and the norm
 // with the ring left implicit; an unanchored numeral `&k` is a real one.
 // The chapter's table names «I», the unit interval ⟦0, 1⟧ read as a
-// subspace of the line; «plane», the vectors of ℝ²; «coordBox»(s, t), the
-// points of the plane with first coordinate in s and second in t, so that
+// subspace of the line; «coordBox»(s, t), the points of the plane
+// `vec_plane` with first coordinate in s and second in t, so that
 // the closed rectangle [l, r] × [b, t] is «coordBox»(⟦l, r⟧, ⟦b, t⟧); and
 // «xy»(a, b), the point with coordinates a and b.
 var family = registry.NewFamily("vector/jordan_curve", familyCNF).
@@ -39,7 +39,6 @@ var family = registry.NewFamily("vector/jordan_curve", familyCNF).
 	WithCoerceDomain(RealDomain).
 	WithAbbrev(Abbrev{
 		{Name: "I", Text: "subtopology(real_topology, ⟦&0, &1⟧)"},
-		{Name: "plane", Text: "{q:(num → real) | vec⟨2⟩(q)}"},
 		{Name: "coordBox", Text: "λs:set(real). λt:set(real). " +
 			"    {q:(num → real) | vec⟨2⟩(q) ∧ q(0) ∈ s ∧ q(1) ∈ t}"},
 		{Name: "xy", Text: "λa:real. λb:real. λi:num. COND(i = 0, a, COND(i = 1, b, &0))"},

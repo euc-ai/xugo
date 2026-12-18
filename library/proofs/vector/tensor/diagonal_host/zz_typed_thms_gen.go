@@ -3,15 +3,44 @@
 // Typed theorem wrappers. See engine/xugo-engine.md, "The generated wrappers".
 // Regenerate with go generate ./library/proofs.
 
-// Package diagonal_host — routing and distance estimates on the hypercube.
+// Package diagonal_host — cube cables and Batcher's bitonic sorting network.
 package diagonal_host
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
 )
+
+type bitonicDefThm struct{ entry *registry.ProofEntry }
+
+func (th bitonicDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th bitonicDefThm) DepName() string { return th.entry.Name }
+
+func (th bitonicDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th bitonicDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th bitonicDefThm) At(n ext.Typed[Nat], q ext.Typed[ext.Set[Nat]]) Fact {
+	return At(th.entry, n, q)
+}
+
+type bitonicMergeThm struct{ entry *registry.ProofEntry }
+
+func (th bitonicMergeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th bitonicMergeThm) DepName() string { return th.entry.Name }
+
+func (th bitonicMergeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th bitonicMergeThm) At(k ext.Typed[Nat], w ext.Typed[ext.Fun[Nat, Nat]], s, p ext.Typed[ext.Fun2[Nat, Nat, Bool]]) Fact {
+	return At(th.entry, k, w, s, p)
+}
 
 type bitonicNetworkThm struct{ entry *registry.ProofEntry }
 
@@ -21,8 +50,60 @@ func (th bitonicNetworkThm) DepName() string { return th.entry.Name }
 
 func (th bitonicNetworkThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th bitonicNetworkThm) At(b Typed[Nat]) Fact {
+func (th bitonicNetworkThm) At(b ext.Typed[Nat]) Fact {
 	return At(th.entry, b)
+}
+
+type bitonicOfCoIntervalThm struct{ entry *registry.ProofEntry }
+
+func (th bitonicOfCoIntervalThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th bitonicOfCoIntervalThm) DepName() string { return th.entry.Name }
+
+func (th bitonicOfCoIntervalThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th bitonicOfCoIntervalThm) At(n, a, e ext.Typed[Nat], q ext.Typed[ext.Set[Nat]]) Fact {
+	return At(th.entry, n, a, e, q)
+}
+
+type bitonicOfIntervalThm struct{ entry *registry.ProofEntry }
+
+func (th bitonicOfIntervalThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th bitonicOfIntervalThm) DepName() string { return th.entry.Name }
+
+func (th bitonicOfIntervalThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th bitonicOfIntervalThm) At(n, a, e ext.Typed[Nat], q ext.Typed[ext.Set[Nat]]) Fact {
+	return At(th.entry, n, a, e, q)
+}
+
+type bitonicSortSignalsThm struct{ entry *registry.ProofEntry }
+
+func (th bitonicSortSignalsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th bitonicSortSignalsThm) DepName() string { return th.entry.Name }
+
+func (th bitonicSortSignalsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th bitonicSortSignalsThm) At(k ext.Typed[Nat]) Fact {
+	return At(th.entry, k)
+}
+
+type cableAscendingDefThm struct{ entry *registry.ProofEntry }
+
+func (th cableAscendingDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cableAscendingDefThm) DepName() string { return th.entry.Name }
+
+func (th cableAscendingDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cableAscendingDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th cableAscendingDefThm) At(k, n ext.Typed[Nat], w ext.Typed[ext.Fun[Nat, Nat]], s ext.Typed[ext.Fun2[Nat, Nat, Bool]]) Fact {
+	return At(th.entry, k, n, w, s)
 }
 
 type cableFlipDefThm struct{ entry *registry.ProofEntry }
@@ -37,8 +118,60 @@ func (th cableFlipDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th cableFlipDefThm) At(b, i, x Typed[Nat]) Fact {
+func (th cableFlipDefThm) At(b, i, x ext.Typed[Nat]) Fact {
 	return At(th.entry, b, i, x)
+}
+
+type cableFlipHalvesThm struct{ entry *registry.ProofEntry }
+
+func (th cableFlipHalvesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cableFlipHalvesThm) DepName() string { return th.entry.Name }
+
+func (th cableFlipHalvesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cableFlipHalvesThm) At(k, j ext.Typed[Nat]) Fact {
+	return At(th.entry, k, j)
+}
+
+type cableFlipInvolutionThm struct{ entry *registry.ProofEntry }
+
+func (th cableFlipInvolutionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cableFlipInvolutionThm) DepName() string { return th.entry.Name }
+
+func (th cableFlipInvolutionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cableFlipInvolutionThm) At(b, d, j ext.Typed[Nat]) Fact {
+	return At(th.entry, b, d, j)
+}
+
+type cableFlipInvolutionReading struct{ fact Fact }
+
+func (th cableFlipInvolutionReading) AsFact() Fact { return th.fact }
+
+func (th cableFlipInvolutionThm) Read(instance any) cableFlipInvolutionReading {
+	return cableFlipInvolutionReading{fact: Read(th.entry, instance)}
+}
+
+func (th cableFlipInvolutionReading) At(j ext.Typed[Nat]) Fact {
+	return th.fact.At(j)
+}
+
+type cableSortedDefThm struct{ entry *registry.ProofEntry }
+
+func (th cableSortedDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cableSortedDefThm) DepName() string { return th.entry.Name }
+
+func (th cableSortedDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cableSortedDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th cableSortedDefThm) At(n ext.Typed[Nat], q ext.Typed[ext.Set[Nat]]) Fact {
+	return At(th.entry, n, q)
 }
 
 type cableStageDefThm struct{ entry *registry.ProofEntry }
@@ -53,8 +186,64 @@ func (th cableStageDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th cableStageDefThm) At(b, i Typed[Nat], s Typed[Set[Nat]], x Typed[Fun[Nat, Nat]], j Typed[Nat]) Fact {
+func (th cableStageDefThm) At(b, i ext.Typed[Nat], s ext.Typed[ext.Set[Nat]], x ext.Typed[ext.Fun[Nat, Nat]], j ext.Typed[Nat]) Fact {
 	return At(th.entry, b, i, s, x, j)
+}
+
+type cableVoteDefThm struct{ entry *registry.ProofEntry }
+
+func (th cableVoteDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cableVoteDefThm) DepName() string { return th.entry.Name }
+
+func (th cableVoteDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cableVoteDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th cableVoteDefThm) At(b, i ext.Typed[Nat], s, q ext.Typed[ext.Set[Nat]], j ext.Typed[Nat]) Fact {
+	return At(th.entry, b, i, s, q, j)
+}
+
+type cableVoteHalvesThm struct{ entry *registry.ProofEntry }
+
+func (th cableVoteHalvesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cableVoteHalvesThm) DepName() string { return th.entry.Name }
+
+func (th cableVoteHalvesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cableVoteHalvesThm) At(k, d ext.Typed[Nat], s, q ext.Typed[ext.Set[Nat]], j ext.Typed[Nat]) Fact {
+	return At(th.entry, k, d, s, q, j)
+}
+
+type cableVoteHalvesReading struct{ fact Fact }
+
+func (th cableVoteHalvesReading) AsFact() Fact { return th.fact }
+
+func (th cableVoteHalvesThm) Read(instance any) cableVoteHalvesReading {
+	return cableVoteHalvesReading{fact: Read(th.entry, instance)}
+}
+
+func (th cableVoteHalvesReading) At(s, q ext.Typed[ext.Set[Nat]], j ext.Typed[Nat]) Fact {
+	return th.fact.At(s, q, j)
+}
+
+type cableVoteRunDefThm struct{ entry *registry.ProofEntry }
+
+func (th cableVoteRunDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cableVoteRunDefThm) DepName() string { return th.entry.Name }
+
+func (th cableVoteRunDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cableVoteRunDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th cableVoteRunDefThm) At(k, n ext.Typed[Nat], w ext.Typed[ext.Fun[Nat, Nat]], s, p ext.Typed[ext.Fun2[Nat, Nat, Bool]]) Fact {
+	return At(th.entry, k, n, w, s, p)
 }
 
 type cargoBalanceThm struct{ entry *registry.ProofEntry }
@@ -65,8 +254,32 @@ func (th cargoBalanceThm) DepName() string { return th.entry.Name }
 
 func (th cargoBalanceThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cargoBalanceThm) At(n Typed[Nat], a Typed[Fun[Nat, Nat]], w Typed[Fun[Nat, Int]]) Fact {
+func (th cargoBalanceThm) At(n ext.Typed[Nat], a ext.Typed[ext.Fun[Nat, Nat]], w ext.Typed[ext.Fun[Nat, Int]]) Fact {
 	return At(th.entry, n, a, w)
+}
+
+type constantBlockPersistsThm struct{ entry *registry.ProofEntry }
+
+func (th constantBlockPersistsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th constantBlockPersistsThm) DepName() string { return th.entry.Name }
+
+func (th constantBlockPersistsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th constantBlockPersistsThm) At(k, n ext.Typed[Nat], w ext.Typed[ext.Fun[Nat, Nat]], s, p ext.Typed[ext.Fun2[Nat, Nat, Bool]], c ext.Typed[Bool], a ext.Typed[Nat]) Fact {
+	return At(th.entry, k, n, w, s, p, c, a)
+}
+
+type constantBlockPersistsReading struct{ fact Fact }
+
+func (th constantBlockPersistsReading) AsFact() Fact { return th.fact }
+
+func (th constantBlockPersistsThm) Read(instance any) constantBlockPersistsReading {
+	return constantBlockPersistsReading{fact: Read(th.entry, instance)}
+}
+
+func (th constantBlockPersistsReading) At(c ext.Typed[Bool], a ext.Typed[Nat]) Fact {
+	return th.fact.At(c, a)
 }
 
 type cubeCablesThm struct{ entry *registry.ProofEntry }
@@ -77,8 +290,8 @@ func (th cubeCablesThm) DepName() string { return th.entry.Name }
 
 func (th cubeCablesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cubeCablesThm) At(L, n, i, j Typed[Nat], X Typed[Set[Nat]]) Fact {
-	return At(th.entry, L, n, i, j, X)
+func (th cubeCablesThm) At(L, n, d, j, x ext.Typed[Nat]) Fact {
+	return At(th.entry, L, n, d, j, x)
 }
 
 type cubeCablesReading struct{ fact Fact }
@@ -89,8 +302,8 @@ func (th cubeCablesThm) Read(instance any) cubeCablesReading {
 	return cubeCablesReading{fact: Read(th.entry, instance)}
 }
 
-func (th cubeCablesReading) At(n, j Typed[Nat], X Typed[Set[Nat]]) Fact {
-	return th.fact.At(n, j, X)
+func (th cubeCablesReading) At(n, j, x ext.Typed[Nat]) Fact {
+	return th.fact.At(n, j, x)
 }
 
 type diagAlphabetDefThm struct{ entry *registry.ProofEntry }
@@ -105,7 +318,7 @@ func (th diagAlphabetDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th diagAlphabetDefThm) At(w, k Typed[Nat], X Typed[Set[Nat]]) Fact {
+func (th diagAlphabetDefThm) At(w, k ext.Typed[Nat], X ext.Typed[ext.Set[Nat]]) Fact {
 	return At(th.entry, w, k, X)
 }
 
@@ -121,7 +334,7 @@ func (th diagCablingDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th diagCablingDefThm) At(n, L, N Typed[Nat]) Fact {
+func (th diagCablingDefThm) At(n, L, N ext.Typed[Nat]) Fact {
 	return At(th.entry, n, L, N)
 }
 
@@ -137,7 +350,7 @@ func (th diagConfigDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th diagConfigDefThm) At(N Typed[Nat], R, C, l Typed[Set[Nat]], c, d Typed[Fun2[Nat, Nat, Int]], e, g Typed[Fun[Nat, Int]], a, x Typed[Nat], m Typed[Fun[Nat, Nat]]) Fact {
+func (th diagConfigDefThm) At(N ext.Typed[Nat], R, C, l ext.Typed[ext.Set[Nat]], c, d ext.Typed[ext.Fun2[Nat, Nat, Int]], e, g ext.Typed[ext.Fun[Nat, Int]], a, x ext.Typed[Nat], m ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return At(th.entry, N, R, C, l, c, d, e, g, a, x, m)
 }
 
@@ -153,7 +366,7 @@ func (th diagDigitsDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th diagDigitsDefThm) At(w, k Typed[Nat], X Typed[Set[Nat]], f Typed[Fun[Nat, Int]]) Fact {
+func (th diagDigitsDefThm) At(w, k ext.Typed[Nat], X ext.Typed[ext.Set[Nat]], f ext.Typed[ext.Fun[Nat, Int]]) Fact {
 	return At(th.entry, w, k, X, f)
 }
 
@@ -169,7 +382,7 @@ func (th diagEmitsDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th diagEmitsDefThm) At(w, k Typed[Nat], X, C Typed[Set[Nat]], c Typed[Fun2[Nat, Nat, Int]]) Fact {
+func (th diagEmitsDefThm) At(w, k ext.Typed[Nat], X, C ext.Typed[ext.Set[Nat]], c ext.Typed[ext.Fun2[Nat, Nat, Int]]) Fact {
 	return At(th.entry, w, k, X, C, c)
 }
 
@@ -185,7 +398,7 @@ func (th diagFirstDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th diagFirstDefThm) At(T, N Typed[Nat], f Typed[Fun[Nat, Real]]) Fact {
+func (th diagFirstDefThm) At(T, N ext.Typed[Nat], f ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, T, N, f)
 }
 
@@ -201,7 +414,7 @@ func (th diagHeaderDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th diagHeaderDefThm) At(L, p Typed[Nat], b Typed[Bool], i, c Typed[Nat]) Fact {
+func (th diagHeaderDefThm) At(L, p ext.Typed[Nat], b ext.Typed[Bool], i, c ext.Typed[Nat]) Fact {
 	return At(th.entry, L, p, b, i, c)
 }
 
@@ -217,7 +430,7 @@ func (th diagHostDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th diagHostDefThm) At(T, n, L, N Typed[Nat], f Typed[Fun[Nat, Real]]) Fact {
+func (th diagHostDefThm) At(T, n, L, N ext.Typed[Nat], f ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, T, n, L, N, f)
 }
 
@@ -233,7 +446,7 @@ func (th diagRowSpeedDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th diagRowSpeedDefThm) At(N, w, k Typed[Nat], R, C, l Typed[Set[Nat]], c, d Typed[Fun2[Nat, Nat, Int]], e, g Typed[Fun[Nat, Int]], p Typed[Fun[Nat, Nat]]) Fact {
+func (th diagRowSpeedDefThm) At(N, w, k ext.Typed[Nat], R, C, l ext.Typed[ext.Set[Nat]], c, d ext.Typed[ext.Fun2[Nat, Nat, Int]], e, g ext.Typed[ext.Fun[Nat, Int]], p ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return At(th.entry, N, w, k, R, C, l, c, d, e, g, p)
 }
 
@@ -249,7 +462,7 @@ func (th diagRowValueDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th diagRowValueDefThm) At(N Typed[Nat], R, C, l Typed[Set[Nat]], c, d Typed[Fun2[Nat, Nat, Int]], e, g Typed[Fun[Nat, Int]], a, x Typed[Nat]) Fact {
+func (th diagRowValueDefThm) At(N ext.Typed[Nat], R, C, l ext.Typed[ext.Set[Nat]], c, d ext.Typed[ext.Fun2[Nat, Nat, Int]], e, g ext.Typed[ext.Fun[Nat, Int]], a, x ext.Typed[Nat]) Fact {
 	return At(th.entry, N, R, C, l, c, d, e, g, a, x)
 }
 
@@ -265,7 +478,7 @@ func (th diagShortDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th diagShortDefThm) At(T, N Typed[Nat], f Typed[Fun[Nat, Real]]) Fact {
+func (th diagShortDefThm) At(T, N ext.Typed[Nat], f ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, T, N, f)
 }
 
@@ -281,7 +494,7 @@ func (th diagSignalDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th diagSignalDefThm) At(w, k Typed[Nat], X, f Typed[Set[Nat]]) Fact {
+func (th diagSignalDefThm) At(w, k ext.Typed[Nat], X, f ext.Typed[ext.Set[Nat]]) Fact {
 	return At(th.entry, w, k, X, f)
 }
 
@@ -297,8 +510,20 @@ func (th diagSparseRowsDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th diagSparseRowsDefThm) At(T, N Typed[Nat], R, C, l Typed[Set[Nat]], c, d Typed[Fun2[Nat, Nat, Int]], e, g Typed[Fun[Nat, Int]], a Typed[Nat], p Typed[Fun[Nat, Nat]]) Fact {
+func (th diagSparseRowsDefThm) At(T, N ext.Typed[Nat], R, C, l ext.Typed[ext.Set[Nat]], c, d ext.Typed[ext.Fun2[Nat, Nat, Int]], e, g ext.Typed[ext.Fun[Nat, Int]], a ext.Typed[Nat], p ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return At(th.entry, T, N, R, C, l, c, d, e, g, a, p)
+}
+
+type halfCleanerThm struct{ entry *registry.ProofEntry }
+
+func (th halfCleanerThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th halfCleanerThm) DepName() string { return th.entry.Name }
+
+func (th halfCleanerThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th halfCleanerThm) At(m ext.Typed[Nat], q, r ext.Typed[ext.Set[Nat]]) Fact {
+	return At(th.entry, m, q, r)
 }
 
 type hostDecodingDefThm struct{ entry *registry.ProofEntry }
@@ -313,7 +538,7 @@ func (th hostDecodingDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th hostDecodingDefThm) At(T, N Typed[Nat], Rd, Cd, Ld Typed[Fun2[Nat, Nat, Bool]], CdTable, Dd Typed[Fun3[Nat, Nat, Nat, Int]], Ed, Gd Typed[Fun2[Nat, Nat, Int]], Bd Typed[Fun[Nat, Nat]], Pd Typed[Op[Nat]]) Fact {
+func (th hostDecodingDefThm) At(T, N ext.Typed[Nat], Rd, Cd, Ld ext.Typed[ext.Fun2[Nat, Nat, Bool]], CdTable, Dd ext.Typed[ext.Fun3[Nat, Nat, Nat, Int]], Ed, Gd ext.Typed[ext.Fun2[Nat, Nat, Int]], Bd ext.Typed[ext.Fun[Nat, Nat]], Pd ext.Typed[ext.Op[Nat]]) Fact {
 	return At(th.entry, T, N, Rd, Cd, Ld, CdTable, Dd, Ed, Gd, Bd, Pd)
 }
 
@@ -329,7 +554,7 @@ func (th hostPassedDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th hostPassedDefThm) At(n, L, N Typed[Nat], B Typed[Set[Nat]], x, i Typed[Nat]) Fact {
+func (th hostPassedDefThm) At(n, L, N ext.Typed[Nat], B ext.Typed[ext.Set[Nat]], x, i ext.Typed[Nat]) Fact {
 	return At(th.entry, n, L, N, B, x, i)
 }
 
@@ -345,7 +570,7 @@ func (th hostSlotsDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th hostSlotsDefThm) At(N, h Typed[Nat], R Typed[Set[Nat]], m, z Typed[Fun[Nat, Nat]]) Fact {
+func (th hostSlotsDefThm) At(N, h ext.Typed[Nat], R ext.Typed[ext.Set[Nat]], m, z ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return At(th.entry, N, h, R, m, z)
 }
 
@@ -361,7 +586,7 @@ func (th hostTermDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th hostTermDefThm) At(L, N Typed[Nat], G Typed[Fun[Nat, Int]], x, i Typed[Nat], y Typed[Fun[Nat, Nat]]) Fact {
+func (th hostTermDefThm) At(L, N ext.Typed[Nat], G ext.Typed[ext.Fun[Nat, Int]], x, i ext.Typed[Nat], y ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return At(th.entry, L, N, G, x, i, y)
 }
 
@@ -373,7 +598,7 @@ func (th hostVerificationThm) DepName() string { return th.entry.Name }
 
 func (th hostVerificationThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th hostVerificationThm) At(a, T, n, L, N, D Typed[Nat]) Fact {
+func (th hostVerificationThm) At(a, T, n, L, N, D ext.Typed[Nat]) Fact {
 	return At(th.entry, a, T, n, L, N, D)
 }
 
@@ -393,7 +618,7 @@ func (th hypercubeTraceThm) DepName() string { return th.entry.Name }
 
 func (th hypercubeTraceThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th hypercubeTraceThm) At(b Typed[Nat]) Fact {
+func (th hypercubeTraceThm) At(b ext.Typed[Nat]) Fact {
 	return At(th.entry, b)
 }
 
@@ -405,7 +630,7 @@ func (th messageCodecThm) DepName() string { return th.entry.Name }
 
 func (th messageCodecThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th messageCodecThm) At(a, T, n, L, N, D Typed[Nat]) Fact {
+func (th messageCodecThm) At(a, T, n, L, N, D ext.Typed[Nat]) Fact {
 	return At(th.entry, a, T, n, L, N, D)
 }
 
@@ -417,6 +642,98 @@ func (th messageCodecThm) Read(instance any) messageCodecReading {
 	return messageCodecReading{fact: Read(th.entry, instance)}
 }
 
+type relabelingKeepsCountsThm struct{ entry *registry.ProofEntry }
+
+func (th relabelingKeepsCountsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th relabelingKeepsCountsThm) DepName() string { return th.entry.Name }
+
+func (th relabelingKeepsCountsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th relabelingKeepsCountsThm) At(n, a ext.Typed[Nat], π, y, z ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return At(th.entry, n, a, π, y, z)
+}
+
+type sortedStaysSortedThm struct{ entry *registry.ProofEntry }
+
+func (th sortedStaysSortedThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th sortedStaysSortedThm) DepName() string { return th.entry.Name }
+
+func (th sortedStaysSortedThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th sortedStaysSortedThm) At(k, n ext.Typed[Nat], w ext.Typed[ext.Fun[Nat, Nat]], s, p ext.Typed[ext.Fun2[Nat, Nat, Bool]]) Fact {
+	return At(th.entry, k, n, w, s, p)
+}
+
+type sortedStaysSortedReading struct{ fact Fact }
+
+func (th sortedStaysSortedReading) AsFact() Fact { return th.fact }
+
+func (th sortedStaysSortedThm) Read(instance any) sortedStaysSortedReading {
+	return sortedStaysSortedReading{fact: Read(th.entry, instance)}
+}
+
+func (th sortedStaysSortedReading) At(p ext.Typed[ext.Fun2[Nat, Nat, Bool]]) Fact {
+	return th.fact.At(p)
+}
+
+type sortedThresholdThm struct{ entry *registry.ProofEntry }
+
+func (th sortedThresholdThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th sortedThresholdThm) DepName() string { return th.entry.Name }
+
+func (th sortedThresholdThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th sortedThresholdThm) At(n ext.Typed[Nat], q ext.Typed[ext.Set[Nat]]) Fact {
+	return At(th.entry, n, q)
+}
+
+type sortedThresholdReading struct{ fact Fact }
+
+func (th sortedThresholdReading) AsFact() Fact { return th.fact }
+
+func (th sortedThresholdThm) Read(instance any) sortedThresholdReading {
+	return sortedThresholdReading{fact: Read(th.entry, instance)}
+}
+
+type stagePermutesThm struct{ entry *registry.ProofEntry }
+
+func (th stagePermutesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th stagePermutesThm) DepName() string { return th.entry.Name }
+
+func (th stagePermutesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th stagePermutesThm) At(b, d ext.Typed[Nat], s ext.Typed[ext.Set[Nat]], y ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return At(th.entry, b, d, s, y)
+}
+
+type stagePermutesReading struct{ fact Fact }
+
+func (th stagePermutesReading) AsFact() Fact { return th.fact }
+
+func (th stagePermutesThm) Read(instance any) stagePermutesReading {
+	return stagePermutesReading{fact: Read(th.entry, instance)}
+}
+
+func (th stagePermutesReading) At(s ext.Typed[ext.Set[Nat]], y ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return th.fact.At(s, y)
+}
+
+type thresholdVoteThm struct{ entry *registry.ProofEntry }
+
+func (th thresholdVoteThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th thresholdVoteThm) DepName() string { return th.entry.Name }
+
+func (th thresholdVoteThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th thresholdVoteThm) At(b, i, a ext.Typed[Nat], s ext.Typed[ext.Set[Nat]], x ext.Typed[ext.Fun[Nat, Nat]], j ext.Typed[Nat]) Fact {
+	return At(th.entry, b, i, a, s, x, j)
+}
+
 type universalHostThm struct{ entry *registry.ProofEntry }
 
 func (th universalHostThm) Entry() *registry.ProofEntry { return th.entry }
@@ -425,7 +742,7 @@ func (th universalHostThm) DepName() string { return th.entry.Name }
 
 func (th universalHostThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th universalHostThm) At(a, T, n, L, N, D Typed[Nat]) Fact {
+func (th universalHostThm) At(a, T, n, L, N, D ext.Typed[Nat]) Fact {
 	return At(th.entry, a, T, n, L, N, D)
 }
 

@@ -8,6 +8,7 @@ package event_integral
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/measure/measure_space"
@@ -38,7 +39,7 @@ func (th eventIntegralAEThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th eventIntegralAEThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], E Typed[Set[Type0]], f, g Typed[Fun[Type0, Real]]) Fact {
+func (th eventIntegralAEThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], E ext.Typed[ext.Set[Type0]], f, g ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, E, f, g)
 }
 
@@ -53,7 +54,7 @@ func (th eventIntegralAEThm) Read[S interface {
 	return eventIntegralAEReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th eventIntegralAEReading[Car0, Car1]) At[Type0 TypePhantom](E Typed[Set[Type0]], f, g Typed[Fun[Type0, Real]]) Fact {
+func (th eventIntegralAEReading[Car0, Car1]) At[Type0 TypePhantom](E ext.Typed[ext.Set[Type0]], f, g ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(E, f, g)
 }
 
@@ -69,7 +70,7 @@ func (th eventIntegralAddThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th eventIntegralAddThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], E Typed[Set[Type0]], f, g Typed[Fun[Type0, Real]]) Fact {
+func (th eventIntegralAddThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], E ext.Typed[ext.Set[Type0]], f, g ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, E, f, g)
 }
 
@@ -84,7 +85,7 @@ func (th eventIntegralAddThm) Read[S interface {
 	return eventIntegralAddReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th eventIntegralAddReading[Car0, Car1]) At[Type0 TypePhantom](E *Member[Set[Type0], Car1], f, g Typed[Fun[Type0, Real]]) proof.PremiseGroup {
+func (th eventIntegralAddReading[Car0, Car1]) At[Type0 TypePhantom](E *proof.Member[ext.Set[Type0], Car1], f, g ext.Typed[ext.Fun[Type0, Real]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(E, f, g), E)
 }
 
@@ -100,7 +101,7 @@ func (th eventIntegralCarrierThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th eventIntegralCarrierThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], f Typed[Fun[Type0, Real]]) Fact {
+func (th eventIntegralCarrierThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, f)
 }
 
@@ -116,7 +117,7 @@ func (th eventIntegralConstThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th eventIntegralConstThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], E Typed[Set[Type0]], c Typed[Real]) Fact {
+func (th eventIntegralConstThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], E ext.Typed[ext.Set[Type0]], c ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, E, c)
 }
 
@@ -131,7 +132,7 @@ func (th eventIntegralConstThm) Read[S interface {
 	return eventIntegralConstReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th eventIntegralConstReading[Car0, Car1]) At[Type0 TypePhantom](E *Member[Set[Type0], Car1], c Typed[Real]) proof.PremiseGroup {
+func (th eventIntegralConstReading[Car0, Car1]) At[Type0 TypePhantom](E *proof.Member[ext.Set[Type0], Car1], c ext.Typed[Real]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(E, c), E)
 }
 
@@ -151,7 +152,7 @@ func (th eventIntegralDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th eventIntegralDefThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], E Typed[Set[Type0]], f Typed[Fun[Type0, Real]]) Fact {
+func (th eventIntegralDefThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], E ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, E, f)
 }
 
@@ -167,7 +168,7 @@ func (th eventIntegralDominatedConvergenceThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th eventIntegralDominatedConvergenceThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], E Typed[Set[Type0]], f Typed[Fun2[Nat, Type0, Real]], g, h Typed[Fun[Type0, Real]]) Fact {
+func (th eventIntegralDominatedConvergenceThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], E ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun2[Nat, Type0, Real]], g, h ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, E, f, g, h)
 }
 
@@ -182,7 +183,7 @@ func (th eventIntegralDominatedConvergenceThm) Read[S interface {
 	return eventIntegralDominatedConvergenceReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th eventIntegralDominatedConvergenceReading[Car0, Car1]) At[Type0 TypePhantom](E *Member[Set[Type0], Car1], f Typed[Fun2[Nat, Type0, Real]], g, h Typed[Fun[Type0, Real]]) proof.PremiseGroup {
+func (th eventIntegralDominatedConvergenceReading[Car0, Car1]) At[Type0 TypePhantom](E *proof.Member[ext.Set[Type0], Car1], f ext.Typed[ext.Fun2[Nat, Type0, Real]], g, h ext.Typed[ext.Fun[Type0, Real]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(E, f, g, h), E)
 }
 
@@ -198,7 +199,7 @@ func (th eventIntegralEqOnThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th eventIntegralEqOnThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], E Typed[Set[Type0]], f, g Typed[Fun[Type0, Real]]) Fact {
+func (th eventIntegralEqOnThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], E ext.Typed[ext.Set[Type0]], f, g ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, E, f, g)
 }
 
@@ -214,7 +215,7 @@ func (th eventIntegralL1LimitThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th eventIntegralL1LimitThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], E Typed[Set[Type0]], f Typed[Fun2[Nat, Type0, Real]], g Typed[Fun[Type0, Real]]) Fact {
+func (th eventIntegralL1LimitThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], E ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun2[Nat, Type0, Real]], g ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, E, f, g)
 }
 
@@ -229,7 +230,7 @@ func (th eventIntegralL1LimitThm) Read[S interface {
 	return eventIntegralL1LimitReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th eventIntegralL1LimitReading[Car0, Car1]) At[Type0 TypePhantom](E *Member[Set[Type0], Car1], f Typed[Fun2[Nat, Type0, Real]], g Typed[Fun[Type0, Real]]) proof.PremiseGroup {
+func (th eventIntegralL1LimitReading[Car0, Car1]) At[Type0 TypePhantom](E *proof.Member[ext.Set[Type0], Car1], f ext.Typed[ext.Fun2[Nat, Type0, Real]], g ext.Typed[ext.Fun[Type0, Real]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(E, f, g), E)
 }
 
@@ -245,7 +246,7 @@ func (th eventIntegralMonoThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th eventIntegralMonoThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], E Typed[Set[Type0]], f, g Typed[Fun[Type0, Real]]) Fact {
+func (th eventIntegralMonoThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], E ext.Typed[ext.Set[Type0]], f, g ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, E, f, g)
 }
 
@@ -257,7 +258,7 @@ func (th eventIntegralMonoThm) Read(instance any) eventIntegralMonoReading {
 	return eventIntegralMonoReading{fact: Read(th.entry, instance)}
 }
 
-func (th eventIntegralMonoReading) At[Type0 TypePhantom](E Typed[Set[Type0]], g Typed[Fun[Type0, Real]]) Fact {
+func (th eventIntegralMonoReading) At[Type0 TypePhantom](E ext.Typed[ext.Set[Type0]], g ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(E, g)
 }
 
@@ -273,7 +274,7 @@ func (th eventIntegralMonoAEThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th eventIntegralMonoAEThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], E Typed[Set[Type0]], f, g Typed[Fun[Type0, Real]]) Fact {
+func (th eventIntegralMonoAEThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], E ext.Typed[ext.Set[Type0]], f, g ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, E, f, g)
 }
 
@@ -288,7 +289,7 @@ func (th eventIntegralMonoAEThm) Read[S interface {
 	return eventIntegralMonoAEReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th eventIntegralMonoAEReading[Car0, Car1]) At[Type0 TypePhantom](E Typed[Set[Type0]], f, g Typed[Fun[Type0, Real]]) Fact {
+func (th eventIntegralMonoAEReading[Car0, Car1]) At[Type0 TypePhantom](E ext.Typed[ext.Set[Type0]], f, g ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(E, f, g)
 }
 
@@ -304,7 +305,7 @@ func (th eventIntegralNegThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th eventIntegralNegThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], E Typed[Set[Type0]], f Typed[Fun[Type0, Real]]) Fact {
+func (th eventIntegralNegThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], E ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, E, f)
 }
 
@@ -320,7 +321,7 @@ func (th eventIntegralRestrictThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th eventIntegralRestrictThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], E, D Typed[Set[Type0]], f Typed[Fun[Type0, Real]]) Fact {
+func (th eventIntegralRestrictThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], E, D ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, E, D, f)
 }
 
@@ -336,7 +337,7 @@ func (th eventIntegralScaleThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th eventIntegralScaleThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], E Typed[Set[Type0]], f Typed[Fun[Type0, Real]], c Typed[Real]) Fact {
+func (th eventIntegralScaleThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], E ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Type0, Real]], c ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, E, f, c)
 }
 
@@ -351,7 +352,7 @@ func (th eventIntegralScaleThm) Read[S interface {
 	return eventIntegralScaleReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th eventIntegralScaleReading[Car0, Car1]) At[Type0 TypePhantom](E Typed[Set[Type0]], f Typed[Fun[Type0, Real]], c Typed[Real]) Fact {
+func (th eventIntegralScaleReading[Car0, Car1]) At[Type0 TypePhantom](E ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Type0, Real]], c ext.Typed[Real]) Fact {
 	return th.fact.At(E, f, c)
 }
 
@@ -367,7 +368,7 @@ func (th eventIntegralSubThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th eventIntegralSubThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], E Typed[Set[Type0]], f, g Typed[Fun[Type0, Real]]) Fact {
+func (th eventIntegralSubThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], E ext.Typed[ext.Set[Type0]], f, g ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, E, f, g)
 }
 
@@ -382,7 +383,7 @@ func (th eventIntegralSubThm) Read[S interface {
 	return eventIntegralSubReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th eventIntegralSubReading[Car0, Car1]) At[Type0 TypePhantom](E *Member[Set[Type0], Car1], f, g Typed[Fun[Type0, Real]]) proof.PremiseGroup {
+func (th eventIntegralSubReading[Car0, Car1]) At[Type0 TypePhantom](E *proof.Member[ext.Set[Type0], Car1], f, g ext.Typed[ext.Fun[Type0, Real]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(E, f, g), E)
 }
 
@@ -398,7 +399,7 @@ func (th eventIntegralTailLimitThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th eventIntegralTailLimitThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], f, g Typed[Fun[Type0, Real]], c Typed[Fun[Nat, Real]]) Fact {
+func (th eventIntegralTailLimitThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], f, g ext.Typed[ext.Fun[Type0, Real]], c ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, f, g, c)
 }
 
@@ -413,7 +414,7 @@ func (th eventIntegralTailLimitThm) Read[S interface {
 	return eventIntegralTailLimitReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th eventIntegralTailLimitReading[Car0, Car1]) At[Type0 TypePhantom](f, g Typed[Fun[Type0, Real]], c Typed[Fun[Nat, Real]]) Fact {
+func (th eventIntegralTailLimitReading[Car0, Car1]) At[Type0 TypePhantom](f, g ext.Typed[ext.Fun[Type0, Real]], c ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return th.fact.At(f, g, c)
 }
 
@@ -429,7 +430,7 @@ func (th eventIntegralUnionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th eventIntegralUnionThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], E, D Typed[Set[Type0]], f Typed[Fun[Type0, Real]]) Fact {
+func (th eventIntegralUnionThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], E, D ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, E, D, f)
 }
 
@@ -444,7 +445,7 @@ func (th eventIntegralUnionThm) Read[S interface {
 	return eventIntegralUnionReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th eventIntegralUnionReading[Car0, Car1]) At[Type0 TypePhantom](E, D *Member[Set[Type0], Car1], f Typed[Fun[Type0, Real]]) proof.PremiseGroup {
+func (th eventIntegralUnionReading[Car0, Car1]) At[Type0 TypePhantom](E, D *proof.Member[ext.Set[Type0], Car1], f ext.Typed[ext.Fun[Type0, Real]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(E, D, f), E, D)
 }
 
@@ -460,7 +461,7 @@ func (th integrableOnEventThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integrableOnEventThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], E Typed[Set[Type0]], f Typed[Fun[Type0, Real]]) Fact {
+func (th integrableOnEventThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], E ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, E, f)
 }
 
@@ -472,6 +473,6 @@ func (th integrableOnEventThm) Read(instance any) integrableOnEventReading {
 	return integrableOnEventReading{fact: Read(th.entry, instance)}
 }
 
-func (th integrableOnEventReading) At[Type0 TypePhantom](μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], E *Member[Set[Type0], on.Any], f Typed[Fun[Type0, Real]]) proof.PremiseGroup {
+func (th integrableOnEventReading) At[Type0 TypePhantom](μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], E *proof.Member[ext.Set[Type0], on.Any], f ext.Typed[ext.Fun[Type0, Real]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(μ, E, f), E)
 }

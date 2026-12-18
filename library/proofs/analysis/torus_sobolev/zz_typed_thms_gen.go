@@ -8,6 +8,8 @@ package torus_sobolev
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
+	"github.com/euc-ai/xugo/ext/dimtypes"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
@@ -33,7 +35,7 @@ func (th cutoffZeroExtensionThm) DepName() string { return th.entry.Name }
 
 func (th cutoffZeroExtensionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cutoffZeroExtensionThm) At(n Typed[Nat], s Typed[Int], U Typed[Set[Fun[Nat, Real]]], χ Typed[Fun[Fun[Nat, Real], Real]], u Typed[Fun[Fun[Nat, Int], Complex]]) Fact {
+func (th cutoffZeroExtensionThm) At(n ext.Typed[Nat], s ext.Typed[Int], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], χ ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]], u ext.Typed[ext.Fun[ext.Fun[Nat, Int], Complex]]) Fact {
 	return At(th.entry, n, s, U, χ, u)
 }
 
@@ -45,7 +47,7 @@ func (th derivativeOrderThm) DepName() string { return th.entry.Name }
 
 func (th derivativeOrderThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th derivativeOrderThm) At(n, j Typed[Nat], s Typed[Int]) Fact {
+func (th derivativeOrderThm) At(n, j ext.Typed[Nat], s ext.Typed[Int]) Fact {
 	return At(th.entry, n, j, s)
 }
 
@@ -57,7 +59,7 @@ func (th derivativeOrderThm) Read(instance any) derivativeOrderReading {
 	return derivativeOrderReading{fact: Read(th.entry, instance)}
 }
 
-func (th derivativeOrderReading) At(s Typed[Int]) Fact {
+func (th derivativeOrderReading) At(s ext.Typed[Int]) Fact {
 	return th.fact.At(s)
 }
 
@@ -69,7 +71,7 @@ func (th differentialOperatorOrderThm) DepName() string { return th.entry.Name }
 
 func (th differentialOperatorOrderThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th differentialOperatorOrderThm) At(n, N, m Typed[Nat], s Typed[Int], r Typed[Fun[Nat, Nat]], j Typed[Op[Nat]], a Typed[Fun2[Nat, Fun[Nat, Real], Complex]]) Fact {
+func (th differentialOperatorOrderThm) At(n, N, m ext.Typed[Nat], s ext.Typed[Int], r ext.Typed[ext.Fun[Nat, Nat]], j ext.Typed[ext.Op[Nat]], a ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Real], Complex]]) Fact {
 	return At(th.entry, n, N, m, s, r, j, a)
 }
 
@@ -81,7 +83,7 @@ func (th frequencyProjectionFiniteRankThm) DepName() string { return th.entry.Na
 
 func (th frequencyProjectionFiniteRankThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th frequencyProjectionFiniteRankThm) At(n Typed[Nat], s, t Typed[Int], R Typed[Real]) Fact {
+func (th frequencyProjectionFiniteRankThm) At(n ext.Typed[Nat], s, t ext.Typed[Int], R ext.Typed[Real]) Fact {
 	return At(th.entry, n, s, t, R)
 }
 
@@ -93,7 +95,7 @@ func (th localPullbackThm) DepName() string { return th.entry.Name }
 
 func (th localPullbackThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th localPullbackThm) At[DimN DimPhantom](s Typed[Int], U, V Typed[Set[Fun[Nat, Real]]], φ *VecFun[Real, DimN, DimN], χ Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+func (th localPullbackThm) At[DimN DimPhantom](s ext.Typed[Int], U, V ext.Typed[ext.Set[ext.Fun[Nat, Real]]], φ *dimtypes.VecFun[Real, DimN, DimN], χ ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
 	return At(th.entry, proof.SameDimension(φ.Source(), φ.Target()), s, U, V, φ, χ)
 }
 
@@ -105,7 +107,7 @@ func (th localPullbackThm) Read(instance any) localPullbackReading {
 	return localPullbackReading{fact: Read(th.entry, instance)}
 }
 
-func (th localPullbackReading) At(s Typed[Int], χ Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+func (th localPullbackReading) At(s ext.Typed[Int], χ ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
 	return th.fact.At(s, χ)
 }
 
@@ -117,7 +119,7 @@ func (th localPullbackOrderCompatibleThm) DepName() string { return th.entry.Nam
 
 func (th localPullbackOrderCompatibleThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th localPullbackOrderCompatibleThm) At[DimN DimPhantom](s Typed[Int], U, V Typed[Set[Fun[Nat, Real]]], φ *VecFun[Real, DimN, DimN], χ Typed[Fun[Fun[Nat, Real], Real]], t Typed[Int], u Typed[Fun[Fun[Nat, Int], Complex]]) Fact {
+func (th localPullbackOrderCompatibleThm) At[DimN DimPhantom](s ext.Typed[Int], U, V ext.Typed[ext.Set[ext.Fun[Nat, Real]]], φ *dimtypes.VecFun[Real, DimN, DimN], χ ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]], t ext.Typed[Int], u ext.Typed[ext.Fun[ext.Fun[Nat, Int], Complex]]) Fact {
 	return At(th.entry, proof.SameDimension(φ.Source(), φ.Target()), s, U, V, φ, χ, t, u)
 }
 
@@ -129,7 +131,7 @@ func (th localPullbackOrderCompatibleThm) Read(instance any) localPullbackOrderC
 	return localPullbackOrderCompatibleReading{fact: Read(th.entry, instance)}
 }
 
-func (th localPullbackOrderCompatibleReading) At(s Typed[Int], χ Typed[Fun[Fun[Nat, Real], Real]], t Typed[Int], u Typed[Fun[Fun[Nat, Int], Complex]]) Fact {
+func (th localPullbackOrderCompatibleReading) At(s ext.Typed[Int], χ ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]], t ext.Typed[Int], u ext.Typed[ext.Fun[ext.Fun[Nat, Int], Complex]]) Fact {
 	return th.fact.At(s, χ, t, u)
 }
 
@@ -145,7 +147,7 @@ func (th localPullbackSeedDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th localPullbackSeedDefThm) At(n Typed[Nat], U Typed[Set[Fun[Nat, Real]]], φ Typed[Fun2[Fun[Nat, Real], Nat, Real]], χ Typed[Fun[Fun[Nat, Real], Real]], f Typed[Fun[Fun[Nat, Real], Complex]]) Fact {
+func (th localPullbackSeedDefThm) At(n ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], φ ext.Typed[ext.Fun2[ext.Fun[Nat, Real], Nat, Real]], χ ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]], f ext.Typed[ext.Fun[ext.Fun[Nat, Real], Complex]]) Fact {
 	return At(th.entry, n, U, φ, χ, f)
 }
 
@@ -157,7 +159,7 @@ func (th multiplierRealizationThm) DepName() string { return th.entry.Name }
 
 func (th multiplierRealizationThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th multiplierRealizationThm) At(n Typed[Nat], a, f Typed[Fun[Fun[Nat, Real], Complex]]) Fact {
+func (th multiplierRealizationThm) At(n ext.Typed[Nat], a, f ext.Typed[ext.Fun[ext.Fun[Nat, Real], Complex]]) Fact {
 	return At(th.entry, n, a, f)
 }
 
@@ -169,7 +171,7 @@ func (th multiplierRealizationThm) Read(instance any) multiplierRealizationReadi
 	return multiplierRealizationReading{fact: Read(th.entry, instance)}
 }
 
-func (th multiplierRealizationReading) At(f Typed[Fun[Fun[Nat, Real], Complex]]) Fact {
+func (th multiplierRealizationReading) At(f ext.Typed[ext.Fun[ext.Fun[Nat, Real], Complex]]) Fact {
 	return th.fact.At(f)
 }
 
@@ -181,7 +183,7 @@ func (th peetreInequalityThm) DepName() string { return th.entry.Name }
 
 func (th peetreInequalityThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th peetreInequalityThm) At(n Typed[Nat], s Typed[Int], k, l Typed[Fun[Nat, Int]]) Fact {
+func (th peetreInequalityThm) At(n ext.Typed[Nat], s ext.Typed[Int], k, l ext.Typed[ext.Fun[Nat, Int]]) Fact {
 	return At(th.entry, n, s, k, l)
 }
 
@@ -197,7 +199,7 @@ func (th periodizeDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th periodizeDefThm) At[DimN DimPhantom](g Typed[Fun[Fun[Nat, Real], Complex]], x *Vec[Real, DimN]) Fact {
+func (th periodizeDefThm) At[DimN DimPhantom](g ext.Typed[ext.Fun[ext.Fun[Nat, Real], Complex]], x *dimtypes.Vec[Real, DimN]) Fact {
 	return At(th.entry, proof.SameDimension(x.Dim()), g, x)
 }
 
@@ -209,7 +211,7 @@ func (th periodizedZeroExtensionSmoothThm) DepName() string { return th.entry.Na
 
 func (th periodizedZeroExtensionSmoothThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th periodizedZeroExtensionSmoothThm) At(n Typed[Nat], U Typed[Set[Fun[Nat, Real]]], g Typed[Fun[Fun[Nat, Real], Complex]]) Fact {
+func (th periodizedZeroExtensionSmoothThm) At(n ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], g ext.Typed[ext.Fun[ext.Fun[Nat, Real], Complex]]) Fact {
 	return At(th.entry, n, U, g)
 }
 
@@ -221,7 +223,7 @@ func (th rapidIffAllSobolevThm) DepName() string { return th.entry.Name }
 
 func (th rapidIffAllSobolevThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rapidIffAllSobolevThm) At(n Typed[Nat], u Typed[Fun[Fun[Nat, Int], Complex]]) Fact {
+func (th rapidIffAllSobolevThm) At(n ext.Typed[Nat], u ext.Typed[ext.Fun[ext.Fun[Nat, Int], Complex]]) Fact {
 	return At(th.entry, n, u)
 }
 
@@ -233,7 +235,7 @@ func (th rellichThm) DepName() string { return th.entry.Name }
 
 func (th rellichThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rellichThm) At(n Typed[Nat], s, t Typed[Int]) Fact {
+func (th rellichThm) At(n ext.Typed[Nat], s, t ext.Typed[Int]) Fact {
 	return At(th.entry, n, s, t)
 }
 
@@ -245,7 +247,7 @@ func (th rellichThm) Read(instance any) rellichReading {
 	return rellichReading{fact: Read(th.entry, instance)}
 }
 
-func (th rellichReading) At(n Typed[Nat]) Fact {
+func (th rellichReading) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -257,7 +259,7 @@ func (th rellichTailEstimateThm) DepName() string { return th.entry.Name }
 
 func (th rellichTailEstimateThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rellichTailEstimateThm) At(n Typed[Nat], s, t Typed[Int], R Typed[Real], u Typed[Fun[Fun[Nat, Int], Complex]]) Fact {
+func (th rellichTailEstimateThm) At(n ext.Typed[Nat], s, t ext.Typed[Int], R ext.Typed[Real], u ext.Typed[ext.Fun[ext.Fun[Nat, Int], Complex]]) Fact {
 	return At(th.entry, n, s, t, R, u)
 }
 
@@ -269,7 +271,7 @@ func (th rellichTailEstimateThm) Read(instance any) rellichTailEstimateReading {
 	return rellichTailEstimateReading{fact: Read(th.entry, instance)}
 }
 
-func (th rellichTailEstimateReading) At(n Typed[Nat], R Typed[Real], u Typed[Fun[Fun[Nat, Int], Complex]]) Fact {
+func (th rellichTailEstimateReading) At(n ext.Typed[Nat], R ext.Typed[Real], u ext.Typed[ext.Fun[ext.Fun[Nat, Int], Complex]]) Fact {
 	return th.fact.At(n, R, u)
 }
 
@@ -285,7 +287,7 @@ func (th smallBoxDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th smallBoxDefThm) At(n Typed[Nat]) Fact {
+func (th smallBoxDefThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -297,7 +299,7 @@ func (th smoothDenseThm) DepName() string { return th.entry.Name }
 
 func (th smoothDenseThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th smoothDenseThm) At(n Typed[Nat], s Typed[Int], u Typed[Fun[Fun[Nat, Int], Complex]], ε Typed[Real]) Fact {
+func (th smoothDenseThm) At(n ext.Typed[Nat], s ext.Typed[Int], u ext.Typed[ext.Fun[ext.Fun[Nat, Int], Complex]], ε ext.Typed[Real]) Fact {
 	return At(th.entry, n, s, u, ε)
 }
 
@@ -309,7 +311,7 @@ func (th smoothIffAllOrdersThm) DepName() string { return th.entry.Name }
 
 func (th smoothIffAllOrdersThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th smoothIffAllOrdersThm) At(n Typed[Nat], u Typed[Fun[Fun[Nat, Int], Complex]]) Fact {
+func (th smoothIffAllOrdersThm) At(n ext.Typed[Nat], u ext.Typed[ext.Fun[ext.Fun[Nat, Int], Complex]]) Fact {
 	return At(th.entry, n, u)
 }
 
@@ -321,7 +323,7 @@ func (th smoothMultiplierThm) DepName() string { return th.entry.Name }
 
 func (th smoothMultiplierThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th smoothMultiplierThm) At(n Typed[Nat], s Typed[Int], a Typed[Fun[Fun[Nat, Real], Complex]]) Fact {
+func (th smoothMultiplierThm) At(n ext.Typed[Nat], s ext.Typed[Int], a ext.Typed[ext.Fun[ext.Fun[Nat, Real], Complex]]) Fact {
 	return At(th.entry, n, s, a)
 }
 
@@ -333,7 +335,7 @@ func (th smoothMultiplierThm) Read(instance any) smoothMultiplierReading {
 	return smoothMultiplierReading{fact: Read(th.entry, instance)}
 }
 
-func (th smoothMultiplierReading) At(s Typed[Int]) Fact {
+func (th smoothMultiplierReading) At(s ext.Typed[Int]) Fact {
 	return th.fact.At(s)
 }
 
@@ -345,7 +347,7 @@ func (th sobolevEmbeddingThm) DepName() string { return th.entry.Name }
 
 func (th sobolevEmbeddingThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sobolevEmbeddingThm) At(n, r Typed[Nat], s Typed[Int], u Typed[Fun[Fun[Nat, Int], Complex]]) Fact {
+func (th sobolevEmbeddingThm) At(n, r ext.Typed[Nat], s ext.Typed[Int], u ext.Typed[ext.Fun[ext.Fun[Nat, Int], Complex]]) Fact {
 	return At(th.entry, n, r, s, u)
 }
 
@@ -361,7 +363,7 @@ func (th sobolevHilbertThm) InstanceOf(proof.AnyStructure, on.Any) {}
 
 func (th sobolevHilbertThm) InstanceOf2(proof.AnyStructure, on.Any, on.Any) {}
 
-func (th sobolevHilbertThm) At(n Typed[Nat], s Typed[Int]) Fact {
+func (th sobolevHilbertThm) At(n ext.Typed[Nat], s ext.Typed[Int]) Fact {
 	return At(th.entry, n, s)
 }
 
@@ -373,7 +375,7 @@ func (th sobolevInclusionThm) DepName() string { return th.entry.Name }
 
 func (th sobolevInclusionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sobolevInclusionThm) At(n Typed[Nat], s, t Typed[Int]) Fact {
+func (th sobolevInclusionThm) At(n ext.Typed[Nat], s, t ext.Typed[Int]) Fact {
 	return At(th.entry, n, s, t)
 }
 
@@ -385,7 +387,7 @@ func (th sobolevInclusionThm) Read(instance any) sobolevInclusionReading {
 	return sobolevInclusionReading{fact: Read(th.entry, instance)}
 }
 
-func (th sobolevInclusionReading) At(n Typed[Nat]) Fact {
+func (th sobolevInclusionReading) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -401,7 +403,7 @@ func (th sobolevInnerDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th sobolevInnerDefThm) At(n Typed[Nat], s Typed[Int]) Fact {
+func (th sobolevInnerDefThm) At(n ext.Typed[Nat], s ext.Typed[Int]) Fact {
 	return At(th.entry, n, s)
 }
 
@@ -417,7 +419,7 @@ func (th sobolevModuleDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th sobolevModuleDefThm) At(n Typed[Nat], s Typed[Int]) Fact {
+func (th sobolevModuleDefThm) At(n ext.Typed[Nat], s ext.Typed[Int]) Fact {
 	return At(th.entry, n, s)
 }
 
@@ -433,7 +435,7 @@ func (th sobolevNormDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th sobolevNormDefThm) At(n Typed[Nat], s Typed[Int]) Fact {
+func (th sobolevNormDefThm) At(n ext.Typed[Nat], s ext.Typed[Int]) Fact {
 	return At(th.entry, n, s)
 }
 
@@ -449,7 +451,7 @@ func (th sobolevWeightDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th sobolevWeightDefThm) At(n Typed[Nat], s Typed[Int], k Typed[Fun[Nat, Int]]) Fact {
+func (th sobolevWeightDefThm) At(n ext.Typed[Nat], s ext.Typed[Int], k ext.Typed[ext.Fun[Nat, Int]]) Fact {
 	return At(th.entry, n, s, k)
 }
 
@@ -477,7 +479,7 @@ func (th differentialOperatorDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th differentialOperatorDefThm) At(n, N Typed[Nat], r Typed[Fun[Nat, Nat]], j Typed[Op[Nat]], a Typed[Fun2[Nat, Fun[Nat, Real], Complex]], u Typed[Fun[Fun[Nat, Int], Complex]], k Typed[Fun[Nat, Int]]) Fact {
+func (th differentialOperatorDefThm) At(n, N ext.Typed[Nat], r ext.Typed[ext.Fun[Nat, Nat]], j ext.Typed[ext.Op[Nat]], a ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Real], Complex]], u ext.Typed[ext.Fun[ext.Fun[Nat, Int], Complex]], k ext.Typed[ext.Fun[Nat, Int]]) Fact {
 	return At(th.entry, n, N, r, j, a, u, k)
 }
 
@@ -493,7 +495,7 @@ func (th frequencyDerivativeDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th frequencyDerivativeDefThm) At(n, j Typed[Nat], u Typed[Fun[Fun[Nat, Int], Complex]], k Typed[Fun[Nat, Int]]) Fact {
+func (th frequencyDerivativeDefThm) At(n, j ext.Typed[Nat], u ext.Typed[ext.Fun[ext.Fun[Nat, Int], Complex]], k ext.Typed[ext.Fun[Nat, Int]]) Fact {
 	return At(th.entry, n, j, u, k)
 }
 
@@ -509,7 +511,7 @@ func (th localPullbackDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th localPullbackDefThm) At(n Typed[Nat], s Typed[Int], U Typed[Set[Fun[Nat, Real]]], φ Typed[Fun2[Fun[Nat, Real], Nat, Real]], χ Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+func (th localPullbackDefThm) At(n ext.Typed[Nat], s ext.Typed[Int], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], φ ext.Typed[ext.Fun2[ext.Fun[Nat, Real], Nat, Real]], χ ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
 	return At(th.entry, n, s, U, φ, χ)
 }
 
@@ -525,7 +527,7 @@ func (th localSobolevCarrierDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th localSobolevCarrierDefThm) At(n Typed[Nat], s Typed[Int], U Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th localSobolevCarrierDefThm) At(n ext.Typed[Nat], s ext.Typed[Int], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, n, s, U)
 }
 
@@ -541,7 +543,7 @@ func (th multiplierBoundDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th multiplierBoundDefThm) At(n Typed[Nat], s Typed[Int], a Typed[Fun[Fun[Nat, Real], Complex]]) Fact {
+func (th multiplierBoundDefThm) At(n ext.Typed[Nat], s ext.Typed[Int], a ext.Typed[ext.Fun[ext.Fun[Nat, Real], Complex]]) Fact {
 	return At(th.entry, n, s, a)
 }
 
@@ -557,6 +559,6 @@ func (th sobolevMultiplyDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th sobolevMultiplyDefThm) At(n Typed[Nat], a Typed[Fun[Fun[Nat, Real], Complex]], u Typed[Fun[Fun[Nat, Int], Complex]], k Typed[Fun[Nat, Int]]) Fact {
+func (th sobolevMultiplyDefThm) At(n ext.Typed[Nat], a ext.Typed[ext.Fun[ext.Fun[Nat, Real], Complex]], u ext.Typed[ext.Fun[ext.Fun[Nat, Int], Complex]], k ext.Typed[ext.Fun[Nat, Int]]) Fact {
 	return At(th.entry, n, a, u, k)
 }

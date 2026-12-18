@@ -8,6 +8,7 @@ package curve_valuation
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -37,7 +38,7 @@ func (th originPoleDataThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th originPoleDataThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], x, y, a, b Typed[Type0]) Fact {
+func (th originPoleDataThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], x, y, a, b ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, k, x, y, a, b)
 }
 
@@ -52,7 +53,7 @@ func (th originPoleDataThm) Read[S interface {
 	return originPoleDataReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th originPoleDataReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], x, y, a, b Typed[Type0]) Fact {
+func (th originPoleDataReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], x, y, a, b ext.Typed[Type0]) Fact {
 	return th.fact.At(k, x, y, a, b)
 }
 
@@ -68,7 +69,7 @@ func (th poleOrderAdditiveThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th poleOrderAdditiveThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], x, y, a, b, g, h Typed[Type0]) Fact {
+func (th poleOrderAdditiveThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], x, y, a, b, g, h ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, k, x, y, a, b, g, h)
 }
 
@@ -83,7 +84,7 @@ func (th poleOrderAdditiveThm) Read[S interface {
 	return poleOrderAdditiveReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th poleOrderAdditiveReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], x, y, a, b, g, h Typed[Type0]) Fact {
+func (th poleOrderAdditiveReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], x, y, a, b, g, h ext.Typed[Type0]) Fact {
 	return th.fact.At(k, x, y, a, b, g, h)
 }
 
@@ -99,7 +100,7 @@ func (th poleOrderBasisExistsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th poleOrderBasisExistsThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], x, y, a, b Typed[Type0], n Typed[Nat]) Fact {
+func (th poleOrderBasisExistsThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], x, y, a, b ext.Typed[Type0], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(L, k, x, y, a, b, n)
 }
 
@@ -114,7 +115,7 @@ func (th poleOrderBasisExistsThm) Read[S interface {
 	return poleOrderBasisExistsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th poleOrderBasisExistsReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], x, y, a, b Typed[Type0], n Typed[Nat]) Fact {
+func (th poleOrderBasisExistsReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], x, y, a, b ext.Typed[Type0], n ext.Typed[Nat]) Fact {
 	return th.fact.At(k, x, y, a, b, n)
 }
 
@@ -130,7 +131,7 @@ func (th poleOrderFiltrationStepThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th poleOrderFiltrationStepThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], x, y, a, b Typed[Type0], n Typed[Nat]) Fact {
+func (th poleOrderFiltrationStepThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], x, y, a, b ext.Typed[Type0], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(L, k, x, y, a, b, n)
 }
 
@@ -145,7 +146,7 @@ func (th poleOrderFiltrationStepThm) Read[S interface {
 	return poleOrderFiltrationStepReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th poleOrderFiltrationStepReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], x, y, a, b Typed[Type0], n Typed[Nat]) Fact {
+func (th poleOrderFiltrationStepReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], x, y, a, b ext.Typed[Type0], n ext.Typed[Nat]) Fact {
 	return th.fact.At(k, x, y, a, b, n)
 }
 
@@ -161,7 +162,7 @@ func (th poleSpaceDimensionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th poleSpaceDimensionThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], x, y, a, b Typed[Type0], n Typed[Nat]) Fact {
+func (th poleSpaceDimensionThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], x, y, a, b ext.Typed[Type0], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(L, k, x, y, a, b, n)
 }
 
@@ -176,7 +177,7 @@ func (th poleSpaceDimensionThm) Read[S interface {
 	return poleSpaceDimensionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th poleSpaceDimensionReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], x, y, a, b Typed[Type0], n Typed[Nat]) Fact {
+func (th poleSpaceDimensionReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], x, y, a, b ext.Typed[Type0], n ext.Typed[Nat]) Fact {
 	return th.fact.At(k, x, y, a, b, n)
 }
 
@@ -192,7 +193,7 @@ func (th poleSpaceMembershipThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th poleSpaceMembershipThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], x, y, a, b, g Typed[Type0], n Typed[Nat]) Fact {
+func (th poleSpaceMembershipThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], x, y, a, b, g ext.Typed[Type0], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(L, k, x, y, a, b, g, n)
 }
 
@@ -207,7 +208,7 @@ func (th poleSpaceMembershipThm) Read[S interface {
 	return poleSpaceMembershipReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th poleSpaceMembershipReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], x, y, a, b, g Typed[Type0], n Typed[Nat]) Fact {
+func (th poleSpaceMembershipReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], x, y, a, b, g ext.Typed[Type0], n ext.Typed[Nat]) Fact {
 	return th.fact.At(k, x, y, a, b, g, n)
 }
 
@@ -223,7 +224,7 @@ func (th poleSpacePolynomialFormThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th poleSpacePolynomialFormThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], x, y, a, b Typed[Type0], n Typed[Nat], g Typed[Type0]) Fact {
+func (th poleSpacePolynomialFormThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], x, y, a, b ext.Typed[Type0], n ext.Typed[Nat], g ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, k, x, y, a, b, n, g)
 }
 
@@ -238,7 +239,7 @@ func (th poleSpacePolynomialFormThm) Read[S interface {
 	return poleSpacePolynomialFormReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th poleSpacePolynomialFormReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], x, y, a, b Typed[Type0], n Typed[Nat], g Typed[Type0]) Fact {
+func (th poleSpacePolynomialFormReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], x, y, a, b ext.Typed[Type0], n ext.Typed[Nat], g ext.Typed[Type0]) Fact {
 	return th.fact.At(k, x, y, a, b, n, g)
 }
 
@@ -254,7 +255,7 @@ func (th structureRingHasPoleAtOriginThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th structureRingHasPoleAtOriginThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], x, y, a, b, g Typed[Type0]) Fact {
+func (th structureRingHasPoleAtOriginThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], x, y, a, b, g ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, k, x, y, a, b, g)
 }
 
@@ -269,7 +270,7 @@ func (th structureRingHasPoleAtOriginThm) Read[S interface {
 	return structureRingHasPoleAtOriginReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th structureRingHasPoleAtOriginReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], x, y, a, b, g Typed[Type0]) Fact {
+func (th structureRingHasPoleAtOriginReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], x, y, a, b, g ext.Typed[Type0]) Fact {
 	return th.fact.At(k, x, y, a, b, g)
 }
 
@@ -289,7 +290,7 @@ func (th poleOrderBasisDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th poleOrderBasisDefThm) At[Type0 TypePhantom](R Typed[FieldOps[Type0]], k Typed[Set[Type0]], x, y Typed[Type0], n Typed[Nat], S Typed[Set[Type0]]) Fact {
+func (th poleOrderBasisDefThm) At[Type0 TypePhantom](R ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], x, y ext.Typed[Type0], n ext.Typed[Nat], S ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(R, k, x, y, n, S)
 }
 
@@ -309,7 +310,7 @@ func (th poleOrderDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th poleOrderDefThm) At[Type0 TypePhantom](R Typed[FieldOps[Type0]], k Typed[Set[Type0]], x, y, g Typed[Type0]) Fact {
+func (th poleOrderDefThm) At[Type0 TypePhantom](R ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], x, y, g ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, k, x, y, g)
 }
 
@@ -329,6 +330,6 @@ func (th poleSpaceDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th poleSpaceDefThm) At[Type0 TypePhantom](R Typed[FieldOps[Type0]], k Typed[Set[Type0]], x, y Typed[Type0], n Typed[Nat]) Fact {
+func (th poleSpaceDefThm) At[Type0 TypePhantom](R ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], x, y ext.Typed[Type0], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(R, k, x, y, n)
 }

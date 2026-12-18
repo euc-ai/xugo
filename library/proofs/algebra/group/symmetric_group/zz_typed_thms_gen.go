@@ -8,6 +8,7 @@ package symmetric_group
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
@@ -38,7 +39,7 @@ func (th cardSymmetricGroupThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th cardSymmetricGroupThm) At[Type0 TypePhantom](s Typed[Set[Type0]]) Fact {
+func (th cardSymmetricGroupThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s)
 }
 
@@ -62,7 +63,7 @@ func (th cyclicWeightsOnPowersThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th cyclicWeightsOnPowersThm) At[Type0, Type1 TypePhantom](p Typed[Permutation[Type0]], n Typed[Nat], f Typed[Fun[Type1, Type1]], y Typed[Type1]) Fact {
+func (th cyclicWeightsOnPowersThm) At[Type0, Type1 TypePhantom](p ext.Typed[Permutation[Type0]], n ext.Typed[Nat], f ext.Typed[ext.Fun[Type1, Type1]], y ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(p, n, f, y)
 }
 
@@ -78,7 +79,7 @@ func (th finiteInjectionPermutationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th finiteInjectionPermutationThm) At[Type0 TypePhantom](s Typed[Set[Type0]], f Typed[Fun[Type0, Type0]]) Fact {
+func (th finiteInjectionPermutationThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.Inst[Type0]().At(s, f)
 }
 
@@ -90,7 +91,7 @@ func (th finiteInjectionPermutationThm) Read(instance any) finiteInjectionPermut
 	return finiteInjectionPermutationReading{fact: Read(th.entry, instance)}
 }
 
-func (th finiteInjectionPermutationReading) At[Type0 TypePhantom](f Typed[Fun[Type0, Type0]]) Fact {
+func (th finiteInjectionPermutationReading) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.fact.At(f)
 }
 
@@ -106,7 +107,7 @@ func (th inSymmetricGroupThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th inSymmetricGroupThm) At[Type0 TypePhantom](s Typed[Set[Type0]], p Typed[Permutation[Type0]]) Fact {
+func (th inSymmetricGroupThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], p ext.Typed[Permutation[Type0]]) Fact {
 	return th.Inst[Type0]().At(s, p)
 }
 
@@ -118,7 +119,7 @@ func (th increasingPermutationIdentityThm) DepName() string { return th.entry.Na
 
 func (th increasingPermutationIdentityThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th increasingPermutationIdentityThm) At(n Typed[Nat], q Typed[Permutation[Nat]]) Fact {
+func (th increasingPermutationIdentityThm) At(n ext.Typed[Nat], q ext.Typed[Permutation[Nat]]) Fact {
 	return At(th.entry, n, q)
 }
 
@@ -134,7 +135,7 @@ func (th insertProductsDistinctThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th insertProductsDistinctThm) At[Type0 TypePhantom](a, b, c Typed[Type0], s Typed[Set[Type0]], p, q Typed[Permutation[Type0]]) Fact {
+func (th insertProductsDistinctThm) At[Type0 TypePhantom](a, b, c ext.Typed[Type0], s ext.Typed[ext.Set[Type0]], p, q ext.Typed[Permutation[Type0]]) Fact {
 	return th.Inst[Type0]().At(a, b, c, s, p, q)
 }
 
@@ -146,7 +147,7 @@ func (th inversionsAdjacentSwapThm) DepName() string { return th.entry.Name }
 
 func (th inversionsAdjacentSwapThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th inversionsAdjacentSwapThm) At(n, k Typed[Nat], p Typed[Permutation[Nat]]) Fact {
+func (th inversionsAdjacentSwapThm) At(n, k ext.Typed[Nat], p ext.Typed[Permutation[Nat]]) Fact {
 	return At(th.entry, n, k, p)
 }
 
@@ -162,7 +163,7 @@ func (th mapBijectiveThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th mapBijectiveThm) At[Type0 TypePhantom](p Typed[Permutation[Type0]]) Fact {
+func (th mapBijectiveThm) At[Type0 TypePhantom](p ext.Typed[Permutation[Type0]]) Fact {
 	return th.Inst[Type0]().At(p)
 }
 
@@ -178,7 +179,7 @@ func (th mapComposeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th mapComposeThm) At[Type0 TypePhantom](p, q Typed[Permutation[Type0]], x Typed[Type0]) Fact {
+func (th mapComposeThm) At[Type0 TypePhantom](p, q ext.Typed[Permutation[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(p, q, x)
 }
 
@@ -194,7 +195,7 @@ func (th mapIdentityThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th mapIdentityThm) At[Type0 TypePhantom](x Typed[Type0]) Fact {
+func (th mapIdentityThm) At[Type0 TypePhantom](x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(x)
 }
 
@@ -210,7 +211,7 @@ func (th mapInverseThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th mapInverseThm) At[Type0 TypePhantom](p Typed[Permutation[Type0]], x Typed[Type0]) Fact {
+func (th mapInverseThm) At[Type0 TypePhantom](p ext.Typed[Permutation[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(p, x)
 }
 
@@ -226,7 +227,7 @@ func (th mapInverseRightThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th mapInverseRightThm) At[Type0 TypePhantom](p Typed[Permutation[Type0]], x Typed[Type0]) Fact {
+func (th mapInverseRightThm) At[Type0 TypePhantom](p ext.Typed[Permutation[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(p, x)
 }
 
@@ -242,7 +243,7 @@ func (th mapOfBijectionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th mapOfBijectionThm) At[Type0 TypePhantom](f Typed[Fun[Type0, Type0]], x Typed[Type0]) Fact {
+func (th mapOfBijectionThm) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0, Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(f, x)
 }
 
@@ -258,7 +259,7 @@ func (th mapTranspositionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th mapTranspositionThm) At[Type0 TypePhantom](a, b, x Typed[Type0]) Fact {
+func (th mapTranspositionThm) At[Type0 TypePhantom](a, b, x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(a, b, x)
 }
 
@@ -274,7 +275,7 @@ func (th notAbelianThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th notAbelianThm) At[Type0 TypePhantom](a, b, c Typed[Type0]) Fact {
+func (th notAbelianThm) At[Type0 TypePhantom](a, b, c ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(a, b, c)
 }
 
@@ -286,7 +287,7 @@ func (th parityAfterTranspositionThm) DepName() string { return th.entry.Name }
 
 func (th parityAfterTranspositionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th parityAfterTranspositionThm) At(n, i, j Typed[Nat], q Typed[Permutation[Nat]]) Fact {
+func (th parityAfterTranspositionThm) At(n, i, j ext.Typed[Nat], q ext.Typed[Permutation[Nat]]) Fact {
 	return At(th.entry, n, i, j, q)
 }
 
@@ -298,7 +299,7 @@ func (th parityAfterTranspositionThm) Read(instance any) parityAfterTranspositio
 	return parityAfterTranspositionReading{fact: Read(th.entry, instance)}
 }
 
-func (th parityAfterTranspositionReading) At(j Typed[Nat], q Typed[Permutation[Nat]]) Fact {
+func (th parityAfterTranspositionReading) At(j ext.Typed[Nat], q ext.Typed[Permutation[Nat]]) Fact {
 	return th.fact.At(j, q)
 }
 
@@ -310,7 +311,7 @@ func (th permutationAdjacentDescentThm) DepName() string { return th.entry.Name 
 
 func (th permutationAdjacentDescentThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th permutationAdjacentDescentThm) At(n Typed[Nat], q Typed[Permutation[Nat]]) Fact {
+func (th permutationAdjacentDescentThm) At(n ext.Typed[Nat], q ext.Typed[Permutation[Nat]]) Fact {
 	return At(th.entry, n, q)
 }
 
@@ -330,7 +331,7 @@ func (th permutationComposeDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th permutationComposeDefThm) At[Type0 TypePhantom](p, q Typed[Permutation[Type0]]) Fact {
+func (th permutationComposeDefThm) At[Type0 TypePhantom](p, q ext.Typed[Permutation[Type0]]) Fact {
 	return th.Inst[Type0]().At(p, q)
 }
 
@@ -346,7 +347,7 @@ func (th permutationEqThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th permutationEqThm) At[Type0 TypePhantom](p, q Typed[Permutation[Type0]]) Fact {
+func (th permutationEqThm) At[Type0 TypePhantom](p, q ext.Typed[Permutation[Type0]]) Fact {
 	return th.Inst[Type0]().At(p, q)
 }
 
@@ -362,7 +363,7 @@ func (th permutationEvenDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th permutationEvenDefThm) At(n Typed[Nat], p Typed[Permutation[Nat]]) Fact {
+func (th permutationEvenDefThm) At(n ext.Typed[Nat], p ext.Typed[Permutation[Nat]]) Fact {
 	return At(th.entry, n, p)
 }
 
@@ -410,7 +411,7 @@ func (th permutationGroupPowerThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th permutationGroupPowerThm) At[Type0 TypePhantom](p Typed[Permutation[Type0]]) Fact {
+func (th permutationGroupPowerThm) At[Type0 TypePhantom](p ext.Typed[Permutation[Type0]]) Fact {
 	return th.Inst[Type0]().At(p)
 }
 
@@ -438,7 +439,7 @@ func (th permutationIdentityEvenThm) DepName() string { return th.entry.Name }
 
 func (th permutationIdentityEvenThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th permutationIdentityEvenThm) At(n Typed[Nat]) Fact {
+func (th permutationIdentityEvenThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -454,7 +455,7 @@ func (th permutationImageComposeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th permutationImageComposeThm) At[Type0 TypePhantom](p, q Typed[Permutation[Type0]], S Typed[Set[Type0]]) Fact {
+func (th permutationImageComposeThm) At[Type0 TypePhantom](p, q ext.Typed[Permutation[Type0]], S ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(p, q, S)
 }
 
@@ -470,7 +471,7 @@ func (th permutationImageEqThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th permutationImageEqThm) At[Type0 TypePhantom](p Typed[Permutation[Type0]], X, Y Typed[Set[Type0]]) Fact {
+func (th permutationImageEqThm) At[Type0 TypePhantom](p ext.Typed[Permutation[Type0]], X, Y ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(p, X, Y)
 }
 
@@ -486,7 +487,7 @@ func (th permutationImageInverseThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th permutationImageInverseThm) At[Type0 TypePhantom](p Typed[Permutation[Type0]], X Typed[Set[Type0]]) Fact {
+func (th permutationImageInverseThm) At[Type0 TypePhantom](p ext.Typed[Permutation[Type0]], X ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(p, X)
 }
 
@@ -502,7 +503,7 @@ func (th permutationImageMemberThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th permutationImageMemberThm) At[Type0 TypePhantom](p Typed[Permutation[Type0]], S Typed[Set[Type0]], y Typed[Type0]) Fact {
+func (th permutationImageMemberThm) At[Type0 TypePhantom](p ext.Typed[Permutation[Type0]], S ext.Typed[ext.Set[Type0]], y ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(p, S, y)
 }
 
@@ -534,7 +535,7 @@ func (th permutationInverseDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th permutationInverseDefThm) At[Type0 TypePhantom](p Typed[Permutation[Type0]]) Fact {
+func (th permutationInverseDefThm) At[Type0 TypePhantom](p ext.Typed[Permutation[Type0]]) Fact {
 	return th.Inst[Type0]().At(p)
 }
 
@@ -550,7 +551,7 @@ func (th permutationInverseInverseThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th permutationInverseInverseThm) At[Type0 TypePhantom](p Typed[Permutation[Type0]]) Fact {
+func (th permutationInverseInverseThm) At[Type0 TypePhantom](p ext.Typed[Permutation[Type0]]) Fact {
 	return th.Inst[Type0]().At(p)
 }
 
@@ -566,7 +567,7 @@ func (th permutationInversionsDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th permutationInversionsDefThm) At(n Typed[Nat], p Typed[Permutation[Nat]]) Fact {
+func (th permutationInversionsDefThm) At(n ext.Typed[Nat], p ext.Typed[Permutation[Nat]]) Fact {
 	return At(th.entry, n, p)
 }
 
@@ -582,7 +583,7 @@ func (th permutationMembershipThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th permutationMembershipThm) At[Type0 TypePhantom](r Typed[Fun[Type0, Type0]]) Fact {
+func (th permutationMembershipThm) At[Type0 TypePhantom](r ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.Inst[Type0]().At(r)
 }
 
@@ -594,7 +595,7 @@ func (th permutationMovesSomePointDownThm) DepName() string { return th.entry.Na
 
 func (th permutationMovesSomePointDownThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th permutationMovesSomePointDownThm) At(n Typed[Nat], p Typed[Permutation[Nat]]) Fact {
+func (th permutationMovesSomePointDownThm) At(n ext.Typed[Nat], p ext.Typed[Permutation[Nat]]) Fact {
 	return At(th.entry, n, p)
 }
 
@@ -614,7 +615,7 @@ func (th permutationOrderDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th permutationOrderDefThm) At[Type0 TypePhantom](s Typed[Permutation[Type0]]) Fact {
+func (th permutationOrderDefThm) At[Type0 TypePhantom](s ext.Typed[Permutation[Type0]]) Fact {
 	return th.Inst[Type0]().At(s)
 }
 
@@ -630,7 +631,7 @@ func (th permutationOrderUniqueThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th permutationOrderUniqueThm) At[Type0 TypePhantom](s Typed[Permutation[Type0]], e Typed[Nat]) Fact {
+func (th permutationOrderUniqueThm) At[Type0 TypePhantom](s ext.Typed[Permutation[Type0]], e ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(s, e)
 }
 
@@ -642,7 +643,7 @@ func (th permutationParityAdjacentSwapThm) DepName() string { return th.entry.Na
 
 func (th permutationParityAdjacentSwapThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th permutationParityAdjacentSwapThm) At(n, k Typed[Nat], p Typed[Permutation[Nat]]) Fact {
+func (th permutationParityAdjacentSwapThm) At(n, k ext.Typed[Nat], p ext.Typed[Permutation[Nat]]) Fact {
 	return At(th.entry, n, k, p)
 }
 
@@ -654,7 +655,7 @@ func (th permutationParityInverseThm) DepName() string { return th.entry.Name }
 
 func (th permutationParityInverseThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th permutationParityInverseThm) At(n Typed[Nat], p Typed[Permutation[Nat]]) Fact {
+func (th permutationParityInverseThm) At(n ext.Typed[Nat], p ext.Typed[Permutation[Nat]]) Fact {
 	return At(th.entry, n, p)
 }
 
@@ -666,7 +667,7 @@ func (th permutationParityProductThm) DepName() string { return th.entry.Name }
 
 func (th permutationParityProductThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th permutationParityProductThm) At(n Typed[Nat], p, q Typed[Permutation[Nat]]) Fact {
+func (th permutationParityProductThm) At(n ext.Typed[Nat], p, q ext.Typed[Permutation[Nat]]) Fact {
 	return At(th.entry, n, p, q)
 }
 
@@ -698,7 +699,7 @@ func (th permutationPowerAddThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th permutationPowerAddThm) At[Type0 TypePhantom](s Typed[Permutation[Type0]], i, j Typed[Nat]) Fact {
+func (th permutationPowerAddThm) At[Type0 TypePhantom](s ext.Typed[Permutation[Type0]], i, j ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(s, i, j)
 }
 
@@ -714,7 +715,7 @@ func (th permutationPowerAgreesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th permutationPowerAgreesThm) At[Type0 TypePhantom](p Typed[Permutation[Type0]], f Typed[Fun[Type0, Type0]], S Typed[Set[Type0]], n Typed[Nat], x Typed[Type0]) Fact {
+func (th permutationPowerAgreesThm) At[Type0 TypePhantom](p ext.Typed[Permutation[Type0]], f ext.Typed[ext.Fun[Type0, Type0]], S ext.Typed[ext.Set[Type0]], n ext.Typed[Nat], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(p, f, S, n, x)
 }
 
@@ -726,7 +727,7 @@ func (th permutationPowerAgreesThm) Read(instance any) permutationPowerAgreesRea
 	return permutationPowerAgreesReading{fact: Read(th.entry, instance)}
 }
 
-func (th permutationPowerAgreesReading) At[Type0 TypePhantom](p Typed[Permutation[Type0]], f Typed[Fun[Type0, Type0]], n Typed[Nat]) Fact {
+func (th permutationPowerAgreesReading) At[Type0 TypePhantom](p ext.Typed[Permutation[Type0]], f ext.Typed[ext.Fun[Type0, Type0]], n ext.Typed[Nat]) Fact {
 	return th.fact.At(p, f, n)
 }
 
@@ -742,7 +743,7 @@ func (th permutationPowerFixesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th permutationPowerFixesThm) At[Type0 TypePhantom](p Typed[Permutation[Type0]], n Typed[Nat], x Typed[Type0]) Fact {
+func (th permutationPowerFixesThm) At[Type0 TypePhantom](p ext.Typed[Permutation[Type0]], n ext.Typed[Nat], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(p, n, x)
 }
 
@@ -758,7 +759,7 @@ func (th permutationPowerInThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th permutationPowerInThm) At[Type0 TypePhantom](h Typed[Set[Permutation[Type0]]], s Typed[Permutation[Type0]], n Typed[Nat]) Fact {
+func (th permutationPowerInThm) At[Type0 TypePhantom](h ext.Typed[ext.Set[Permutation[Type0]]], s ext.Typed[Permutation[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(h, s, n)
 }
 
@@ -770,7 +771,7 @@ func (th permutationPowerInThm) Read(instance any) permutationPowerInReading {
 	return permutationPowerInReading{fact: Read(th.entry, instance)}
 }
 
-func (th permutationPowerInReading) At(n Typed[Nat]) Fact {
+func (th permutationPowerInReading) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -786,7 +787,7 @@ func (th permutationPowerMapThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th permutationPowerMapThm) At[Type0 TypePhantom](p Typed[Permutation[Type0]], n Typed[Nat], x Typed[Type0]) Fact {
+func (th permutationPowerMapThm) At[Type0 TypePhantom](p ext.Typed[Permutation[Type0]], n ext.Typed[Nat], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(p, n, x)
 }
 
@@ -802,7 +803,7 @@ func (th permutationPowerMapsIntoThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th permutationPowerMapsIntoThm) At[Type0 TypePhantom](p Typed[Permutation[Type0]], S Typed[Set[Type0]], n Typed[Nat]) Fact {
+func (th permutationPowerMapsIntoThm) At[Type0 TypePhantom](p ext.Typed[Permutation[Type0]], S ext.Typed[ext.Set[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(p, S, n)
 }
 
@@ -818,7 +819,7 @@ func (th permutationPowerMapsOntoThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th permutationPowerMapsOntoThm) At[Type0 TypePhantom](p Typed[Permutation[Type0]], S Typed[Set[Type0]], n Typed[Nat]) Fact {
+func (th permutationPowerMapsOntoThm) At[Type0 TypePhantom](p ext.Typed[Permutation[Type0]], S ext.Typed[ext.Set[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(p, S, n)
 }
 
@@ -834,7 +835,7 @@ func (th permutationPowerMulThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th permutationPowerMulThm) At[Type0 TypePhantom](p Typed[Permutation[Type0]], m, n Typed[Nat]) Fact {
+func (th permutationPowerMulThm) At[Type0 TypePhantom](p ext.Typed[Permutation[Type0]], m, n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(p, m, n)
 }
 
@@ -850,7 +851,7 @@ func (th permutationPowerOfIdentityThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th permutationPowerOfIdentityThm) At[Type0 TypePhantom](n Typed[Nat]) Fact {
+func (th permutationPowerOfIdentityThm) At[Type0 TypePhantom](n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(n)
 }
 
@@ -866,7 +867,7 @@ func (th permutationPowerOneThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th permutationPowerOneThm) At[Type0 TypePhantom](p Typed[Permutation[Type0]]) Fact {
+func (th permutationPowerOneThm) At[Type0 TypePhantom](p ext.Typed[Permutation[Type0]]) Fact {
 	return th.Inst[Type0]().At(p)
 }
 
@@ -882,7 +883,7 @@ func (th permutationPowerRepeatThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th permutationPowerRepeatThm) At[Type0 TypePhantom](s Typed[Permutation[Type0]], i, j Typed[Nat]) Fact {
+func (th permutationPowerRepeatThm) At[Type0 TypePhantom](s ext.Typed[Permutation[Type0]], i, j ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(s, i, j)
 }
 
@@ -894,7 +895,7 @@ func (th permutationPowerRepeatThm) Read(instance any) permutationPowerRepeatRea
 	return permutationPowerRepeatReading{fact: Read(th.entry, instance)}
 }
 
-func (th permutationPowerRepeatReading) At[Type0 TypePhantom](s Typed[Permutation[Type0]]) Fact {
+func (th permutationPowerRepeatReading) At[Type0 TypePhantom](s ext.Typed[Permutation[Type0]]) Fact {
 	return th.fact.At(s)
 }
 
@@ -910,7 +911,7 @@ func (th permutationPowersAgreeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th permutationPowersAgreeThm) At[Type0 TypePhantom](p, q Typed[Permutation[Type0]], S Typed[Set[Type0]], n Typed[Nat], x Typed[Type0]) Fact {
+func (th permutationPowersAgreeThm) At[Type0 TypePhantom](p, q ext.Typed[Permutation[Type0]], S ext.Typed[ext.Set[Type0]], n ext.Typed[Nat], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(p, q, S, n, x)
 }
 
@@ -922,7 +923,7 @@ func (th permutationPowersAgreeThm) Read(instance any) permutationPowersAgreeRea
 	return permutationPowersAgreeReading{fact: Read(th.entry, instance)}
 }
 
-func (th permutationPowersAgreeReading) At[Type0 TypePhantom](p, q Typed[Permutation[Type0]], n Typed[Nat]) Fact {
+func (th permutationPowersAgreeReading) At[Type0 TypePhantom](p, q ext.Typed[Permutation[Type0]], n ext.Typed[Nat]) Fact {
 	return th.fact.At(p, q, n)
 }
 
@@ -942,7 +943,7 @@ func (th permutationRestrictDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th permutationRestrictDefThm) At[Type0 TypePhantom](E Typed[Set[Type0]], p Typed[Permutation[Type0]]) Fact {
+func (th permutationRestrictDefThm) At[Type0 TypePhantom](E ext.Typed[ext.Set[Type0]], p ext.Typed[Permutation[Type0]]) Fact {
 	return th.Inst[Type0]().At(E, p)
 }
 
@@ -958,7 +959,7 @@ func (th permutationRestrictUniqueThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th permutationRestrictUniqueThm) At[Type0 TypePhantom](E Typed[Set[Type0]], p, q Typed[Permutation[Type0]]) Fact {
+func (th permutationRestrictUniqueThm) At[Type0 TypePhantom](E ext.Typed[ext.Set[Type0]], p, q ext.Typed[Permutation[Type0]]) Fact {
 	return th.Inst[Type0]().At(E, p, q)
 }
 
@@ -974,7 +975,7 @@ func (th permutationRetractionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th permutationRetractionThm) At[Type0 TypePhantom](a Typed[Permutation[Type0]]) Fact {
+func (th permutationRetractionThm) At[Type0 TypePhantom](a ext.Typed[Permutation[Type0]]) Fact {
 	return th.Inst[Type0]().At(a)
 }
 
@@ -990,7 +991,7 @@ func (th powersFillSubgroupThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th powersFillSubgroupThm) At[Type0 TypePhantom](h Typed[Set[Permutation[Type0]]], p Typed[Permutation[Type0]], e Typed[Nat]) Fact {
+func (th powersFillSubgroupThm) At[Type0 TypePhantom](h ext.Typed[ext.Set[Permutation[Type0]]], p ext.Typed[Permutation[Type0]], e ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(h, p, e)
 }
 
@@ -1002,7 +1003,7 @@ func (th powersFillSubgroupThm) Read(instance any) powersFillSubgroupReading {
 	return powersFillSubgroupReading{fact: Read(th.entry, instance)}
 }
 
-func (th powersFillSubgroupReading) At[Type0 TypePhantom](p *Member[Permutation[Type0], on.Any]) proof.PremiseGroup {
+func (th powersFillSubgroupReading) At[Type0 TypePhantom](p *proof.Member[Permutation[Type0], on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(p), p)
 }
 
@@ -1018,7 +1019,7 @@ func (th powersSubgroupThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th powersSubgroupThm) At[Type0 TypePhantom](s Typed[Permutation[Type0]], e Typed[Nat]) Fact {
+func (th powersSubgroupThm) At[Type0 TypePhantom](s ext.Typed[Permutation[Type0]], e ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(s, e)
 }
 
@@ -1046,7 +1047,7 @@ func (th subgroupOrderDividesFactorialThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th subgroupOrderDividesFactorialThm) At[Type0 TypePhantom](s Typed[Set[Type0]], h Typed[Set[Permutation[Type0]]]) Fact {
+func (th subgroupOrderDividesFactorialThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], h ext.Typed[ext.Set[Permutation[Type0]]]) Fact {
 	return th.Inst[Type0]().At(s, h)
 }
 
@@ -1058,7 +1059,7 @@ func (th subgroupOrderDividesFactorialThm) Read(instance any) subgroupOrderDivid
 	return subgroupOrderDividesFactorialReading{fact: Read(th.entry, instance)}
 }
 
-func (th subgroupOrderDividesFactorialReading) At[Type0 TypePhantom](h Typed[Set[Permutation[Type0]]]) Fact {
+func (th subgroupOrderDividesFactorialReading) At[Type0 TypePhantom](h ext.Typed[ext.Set[Permutation[Type0]]]) Fact {
 	return th.fact.At(h)
 }
 
@@ -1094,7 +1095,7 @@ func (th symmetricGroupDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th symmetricGroupDefThm) At[Type0 TypePhantom](s Typed[Set[Type0]]) Fact {
+func (th symmetricGroupDefThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s)
 }
 
@@ -1122,7 +1123,7 @@ func (th symmetricGroupFiniteThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th symmetricGroupFiniteThm) At[Type0 TypePhantom](s Typed[Set[Type0]]) Fact {
+func (th symmetricGroupFiniteThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s)
 }
 
@@ -1146,7 +1147,7 @@ func (th symmetricGroupInsertThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th symmetricGroupInsertThm) At[Type0 TypePhantom](a Typed[Type0], s Typed[Set[Type0]]) Fact {
+func (th symmetricGroupInsertThm) At[Type0 TypePhantom](a ext.Typed[Type0], s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(a, s)
 }
 
@@ -1162,7 +1163,7 @@ func (th symmetricGroupMapsIntoThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th symmetricGroupMapsIntoThm) At[Type0 TypePhantom](t Typed[Set[Type0]], q Typed[Permutation[Type0]], x Typed[Type0]) Fact {
+func (th symmetricGroupMapsIntoThm) At[Type0 TypePhantom](t ext.Typed[ext.Set[Type0]], q ext.Typed[Permutation[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(t, q, x)
 }
 
@@ -1174,7 +1175,7 @@ func (th symmetricGroupMapsIntoThm) Read(instance any) symmetricGroupMapsIntoRea
 	return symmetricGroupMapsIntoReading{fact: Read(th.entry, instance)}
 }
 
-func (th symmetricGroupMapsIntoReading) At[Type0 TypePhantom](q Typed[Permutation[Type0]]) Fact {
+func (th symmetricGroupMapsIntoReading) At[Type0 TypePhantom](q ext.Typed[Permutation[Type0]]) Fact {
 	return th.fact.At(q)
 }
 
@@ -1190,7 +1191,7 @@ func (th symmetricGroupMapsOntoThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th symmetricGroupMapsOntoThm) At[Type0 TypePhantom](t Typed[Set[Type0]], q Typed[Permutation[Type0]]) Fact {
+func (th symmetricGroupMapsOntoThm) At[Type0 TypePhantom](t ext.Typed[ext.Set[Type0]], q ext.Typed[Permutation[Type0]]) Fact {
 	return th.Inst[Type0]().At(t, q)
 }
 
@@ -1206,7 +1207,7 @@ func (th symmetricGroupMonoThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th symmetricGroupMonoThm) At[Type0 TypePhantom](s, t Typed[Set[Type0]]) Fact {
+func (th symmetricGroupMonoThm) At[Type0 TypePhantom](s, t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s, t)
 }
 
@@ -1230,7 +1231,7 @@ func (th symmetricGroupSubgroupThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th symmetricGroupSubgroupThm) At[Type0 TypePhantom](s Typed[Set[Type0]]) Fact {
+func (th symmetricGroupSubgroupThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s)
 }
 
@@ -1258,7 +1259,7 @@ func (th transpositionConjugateThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th transpositionConjugateThm) At[Type0 TypePhantom](a, b, c Typed[Type0]) Fact {
+func (th transpositionConjugateThm) At[Type0 TypePhantom](a, b, c ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(a, b, c)
 }
 
@@ -1278,7 +1279,7 @@ func (th transpositionDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th transpositionDefThm) At[Type0 TypePhantom](a, b Typed[Type0]) Fact {
+func (th transpositionDefThm) At[Type0 TypePhantom](a, b ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(a, b)
 }
 
@@ -1294,7 +1295,7 @@ func (th transpositionInSymmetricGroupThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th transpositionInSymmetricGroupThm) At[Type0 TypePhantom](s Typed[Set[Type0]], a, b Typed[Type0]) Fact {
+func (th transpositionInSymmetricGroupThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], a, b ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(s, a, b)
 }
 
@@ -1306,7 +1307,7 @@ func (th transpositionInSymmetricGroupThm) Read(instance any) transpositionInSym
 	return transpositionInSymmetricGroupReading{fact: Read(th.entry, instance)}
 }
 
-func (th transpositionInSymmetricGroupReading) At[Type0 TypePhantom](b *Member[Type0, on.Any]) proof.PremiseGroup {
+func (th transpositionInSymmetricGroupReading) At[Type0 TypePhantom](b *proof.Member[Type0, on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(b), b)
 }
 
@@ -1318,7 +1319,7 @@ func (th transpositionOddThm) DepName() string { return th.entry.Name }
 
 func (th transpositionOddThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th transpositionOddThm) At(n, i, j Typed[Nat]) Fact {
+func (th transpositionOddThm) At(n, i, j ext.Typed[Nat]) Fact {
 	return At(th.entry, n, i, j)
 }
 
@@ -1330,7 +1331,7 @@ func (th transpositionOddThm) Read(instance any) transpositionOddReading {
 	return transpositionOddReading{fact: Read(th.entry, instance)}
 }
 
-func (th transpositionOddReading) At(j Typed[Nat]) Fact {
+func (th transpositionOddReading) At(j ext.Typed[Nat]) Fact {
 	return th.fact.At(j)
 }
 
@@ -1346,7 +1347,7 @@ func (th transpositionSelfInverseThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th transpositionSelfInverseThm) At[Type0 TypePhantom](a, b Typed[Type0]) Fact {
+func (th transpositionSelfInverseThm) At[Type0 TypePhantom](a, b ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(a, b)
 }
 
@@ -1362,7 +1363,7 @@ func (th transpositionSymmetricThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th transpositionSymmetricThm) At[Type0 TypePhantom](a, b Typed[Type0]) Fact {
+func (th transpositionSymmetricThm) At[Type0 TypePhantom](a, b ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(a, b)
 }
 
@@ -1378,6 +1379,6 @@ func (th transpositionsDoNotCommuteThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th transpositionsDoNotCommuteThm) At[Type0 TypePhantom](a, b, c Typed[Type0]) Fact {
+func (th transpositionsDoNotCommuteThm) At[Type0 TypePhantom](a, b, c ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(a, b, c)
 }

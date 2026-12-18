@@ -8,6 +8,7 @@ package exterior_basis
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
@@ -40,7 +41,7 @@ func (th cliffordMatrixDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th cliffordMatrixDefThm) At(r Typed[Nat], v Typed[Fun[Nat, Complex]], a, b Typed[Nat]) Fact {
+func (th cliffordMatrixDefThm) At(r ext.Typed[Nat], v ext.Typed[ext.Fun[Nat, Complex]], a, b ext.Typed[Nat]) Fact {
 	return At(th.entry, r, v, a, b)
 }
 
@@ -60,7 +61,7 @@ func (th contractDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th contractDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], r, j, a, b Typed[Nat]) Fact {
+func (th contractDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], r, j, a, b ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(R, r, j, a, b)
 }
 
@@ -76,7 +77,7 @@ func (th createContractInThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th createContractInThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], r, i, a, b Typed[Nat]) Fact {
+func (th createContractInThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], r, i, a, b ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(R, r, i, a, b)
 }
 
@@ -91,7 +92,7 @@ func (th createContractInThm) Read[S interface {
 	return createContractInReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th createContractInReading[Car0]) At(r, i, a, b Typed[Nat]) Fact {
+func (th createContractInReading[Car0]) At(r, i, a, b ext.Typed[Nat]) Fact {
 	return th.fact.At(r, i, a, b)
 }
 
@@ -111,7 +112,7 @@ func (th createDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th createDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], r, i, a, b Typed[Nat]) Fact {
+func (th createDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], r, i, a, b ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(R, r, i, a, b)
 }
 
@@ -127,7 +128,7 @@ func (th createRaisesDegreeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th createRaisesDegreeThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], r, i, a, b Typed[Nat]) Fact {
+func (th createRaisesDegreeThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], r, i, a, b ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(R, r, i, a, b)
 }
 
@@ -143,7 +144,7 @@ func (th exteriorAnticommutatorThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th exteriorAnticommutatorThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], r, i, j, a, b Typed[Nat]) Fact {
+func (th exteriorAnticommutatorThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], r, i, j, a, b ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(R, r, i, j, a, b)
 }
 
@@ -158,7 +159,7 @@ func (th exteriorAnticommutatorThm) Read[S interface {
 	return exteriorAnticommutatorReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th exteriorAnticommutatorReading[Car0]) At(r, i, j, a, b Typed[Nat]) Fact {
+func (th exteriorAnticommutatorReading[Car0]) At(r, i, j, a, b ext.Typed[Nat]) Fact {
 	return th.fact.At(r, i, j, a, b)
 }
 
@@ -174,7 +175,7 @@ func (th exteriorBelowDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th exteriorBelowDefThm) At(r, a, i Typed[Nat]) Fact {
+func (th exteriorBelowDefThm) At(r, a, i ext.Typed[Nat]) Fact {
 	return At(th.entry, r, a, i)
 }
 
@@ -190,7 +191,7 @@ func (th exteriorOrthogonalThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th exteriorOrthogonalThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n Typed[Nat], O Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th exteriorOrthogonalThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], n ext.Typed[Nat], O ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, n, O)
 }
 
@@ -205,7 +206,7 @@ func (th exteriorOrthogonalThm) Read[S interface {
 	return exteriorOrthogonalReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th exteriorOrthogonalReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], O Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th exteriorOrthogonalReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], O ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.fact.At(n, O)
 }
 
@@ -221,7 +222,7 @@ func (th exteriorPowerIdentityThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th exteriorPowerIdentityThm) At[Type0 TypePhantom](c Typed[RingOps[Type0]], r Typed[Nat]) Fact {
+func (th exteriorPowerIdentityThm) At[Type0 TypePhantom](c ext.Typed[RingOps[Type0]], r ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(c, r)
 }
 
@@ -236,7 +237,7 @@ func (th exteriorPowerIdentityThm) Read[S interface {
 	return exteriorPowerIdentityReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th exteriorPowerIdentityReading[Car0]) At(r Typed[Nat]) Fact {
+func (th exteriorPowerIdentityReading[Car0]) At(r ext.Typed[Nat]) Fact {
 	return th.fact.At(r)
 }
 
@@ -252,7 +253,7 @@ func (th exteriorPowerProductThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th exteriorPowerProductThm) At[Type0 TypePhantom](c Typed[RingOps[Type0]], r Typed[Nat], P, Q Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th exteriorPowerProductThm) At[Type0 TypePhantom](c ext.Typed[RingOps[Type0]], r ext.Typed[Nat], P, Q ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(c, r, P, Q)
 }
 
@@ -267,7 +268,7 @@ func (th exteriorPowerProductThm) Read[S interface {
 	return exteriorPowerProductReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th exteriorPowerProductReading[Car0]) At[Type0 TypePhantom](r Typed[Nat], P, Q Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th exteriorPowerProductReading[Car0]) At[Type0 TypePhantom](r ext.Typed[Nat], P, Q ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.fact.At(r, P, Q)
 }
 
@@ -283,7 +284,7 @@ func (th exteriorPowerTransposeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th exteriorPowerTransposeThm) At[Type0 TypePhantom](c Typed[RingOps[Type0]], r Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th exteriorPowerTransposeThm) At[Type0 TypePhantom](c ext.Typed[RingOps[Type0]], r ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(c, r, P)
 }
 
@@ -298,7 +299,7 @@ func (th exteriorPowerTransposeThm) Read[S interface {
 	return exteriorPowerTransposeReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th exteriorPowerTransposeReading[Car0]) At[Type0 TypePhantom](r Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th exteriorPowerTransposeReading[Car0]) At[Type0 TypePhantom](r ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.fact.At(r, P)
 }
 
@@ -312,7 +313,7 @@ func (th maskDefThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th maskDefThm) DefinedConstant() core.ConstTermMeta { return registry.DefinedConstant(th.entry) }
 
-func (th maskDefThm) At(r, a Typed[Nat]) Fact {
+func (th maskDefThm) At(r, a ext.Typed[Nat]) Fact {
 	return At(th.entry, r, a)
 }
 
@@ -324,7 +325,7 @@ func (th maskDeleteThm) DepName() string { return th.entry.Name }
 
 func (th maskDeleteThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th maskDeleteThm) At(r, a, i Typed[Nat]) Fact {
+func (th maskDeleteThm) At(r, a, i ext.Typed[Nat]) Fact {
 	return At(th.entry, r, a, i)
 }
 
@@ -336,7 +337,7 @@ func (th maskEmptyThm) DepName() string { return th.entry.Name }
 
 func (th maskEmptyThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th maskEmptyThm) At(r, a Typed[Nat]) Fact {
+func (th maskEmptyThm) At(r, a ext.Typed[Nat]) Fact {
 	return At(th.entry, r, a)
 }
 
@@ -348,7 +349,7 @@ func (th maskFiniteThm) DepName() string { return th.entry.Name }
 
 func (th maskFiniteThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th maskFiniteThm) At(r, a Typed[Nat]) Fact {
+func (th maskFiniteThm) At(r, a ext.Typed[Nat]) Fact {
 	return At(th.entry, r, a)
 }
 
@@ -360,7 +361,7 @@ func (th maskInjectiveThm) DepName() string { return th.entry.Name }
 
 func (th maskInjectiveThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th maskInjectiveThm) At(r, a, b Typed[Nat]) Fact {
+func (th maskInjectiveThm) At(r, a, b ext.Typed[Nat]) Fact {
 	return At(th.entry, r, a, b)
 }
 
@@ -372,7 +373,7 @@ func (th maskInsertThm) DepName() string { return th.entry.Name }
 
 func (th maskInsertThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th maskInsertThm) At(r, a, i Typed[Nat]) Fact {
+func (th maskInsertThm) At(r, a, i ext.Typed[Nat]) Fact {
 	return At(th.entry, r, a, i)
 }
 
@@ -384,7 +385,7 @@ func (th maskInsertThm) Read(instance any) maskInsertReading {
 	return maskInsertReading{fact: Read(th.entry, instance)}
 }
 
-func (th maskInsertReading) At(a Typed[Nat]) Fact {
+func (th maskInsertReading) At(a ext.Typed[Nat]) Fact {
 	return th.fact.At(a)
 }
 
@@ -396,7 +397,7 @@ func (th maskLevelCardThm) DepName() string { return th.entry.Name }
 
 func (th maskLevelCardThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th maskLevelCardThm) At(r, l Typed[Nat]) Fact {
+func (th maskLevelCardThm) At(r, l ext.Typed[Nat]) Fact {
 	return At(th.entry, r, l)
 }
 
@@ -408,7 +409,7 @@ func (th maskSurjectiveThm) DepName() string { return th.entry.Name }
 
 func (th maskSurjectiveThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th maskSurjectiveThm) At(r Typed[Nat], s Typed[Set[Nat]]) Fact {
+func (th maskSurjectiveThm) At(r ext.Typed[Nat], s ext.Typed[ext.Set[Nat]]) Fact {
 	return At(th.entry, r, s)
 }
 
@@ -420,7 +421,7 @@ func (th maskWordBitsThm) DepName() string { return th.entry.Name }
 
 func (th maskWordBitsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th maskWordBitsThm) At(r, a Typed[Nat]) Fact {
+func (th maskWordBitsThm) At(r, a ext.Typed[Nat]) Fact {
 	return At(th.entry, r, a)
 }
 
@@ -438,7 +439,7 @@ func (th powerDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th powerDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], r Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]], a, b Typed[Nat]) Fact {
+func (th powerDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], r ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, Nat, Type0]], a, b ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(R, r, P, a, b)
 }
 
@@ -450,7 +451,7 @@ func (th signToggleThm) DepName() string { return th.entry.Name }
 
 func (th signToggleThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th signToggleThm) At(r, a, i, j Typed[Nat]) Fact {
+func (th signToggleThm) At(r, a, i, j ext.Typed[Nat]) Fact {
 	return At(th.entry, r, a, i, j)
 }
 
@@ -462,7 +463,7 @@ func (th signToggleThm) Read(instance any) signToggleReading {
 	return signToggleReading{fact: Read(th.entry, instance)}
 }
 
-func (th signToggleReading) At(a, j Typed[Nat]) Fact {
+func (th signToggleReading) At(a, j ext.Typed[Nat]) Fact {
 	return th.fact.At(a, j)
 }
 
@@ -476,7 +477,7 @@ func (th slotDefThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th slotDefThm) DefinedConstant() core.ConstTermMeta { return registry.DefinedConstant(th.entry) }
 
-func (th slotDefThm) At(r, a, k Typed[Nat]) Fact {
+func (th slotDefThm) At(r, a, k ext.Typed[Nat]) Fact {
 	return At(th.entry, r, a, k)
 }
 
@@ -488,7 +489,7 @@ func (th slotSpecThm) DepName() string { return th.entry.Name }
 
 func (th slotSpecThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th slotSpecThm) At(r, a, k Typed[Nat]) Fact {
+func (th slotSpecThm) At(r, a, k ext.Typed[Nat]) Fact {
 	return At(th.entry, r, a, k)
 }
 
@@ -504,7 +505,7 @@ func (th contractColumnThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th contractColumnThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], r, j, b Typed[Nat], F Typed[Fun[Nat, Type0]]) Fact {
+func (th contractColumnThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], r, j, b ext.Typed[Nat], F ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, r, j, b, F)
 }
 
@@ -519,7 +520,7 @@ func (th contractColumnThm) Read[S interface {
 	return contractColumnReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th contractColumnReading[Car0]) At[Type0 TypePhantom](r, j, b Typed[Nat], F Typed[Fun[Nat, Type0]]) Fact {
+func (th contractColumnReading[Car0]) At[Type0 TypePhantom](r, j, b ext.Typed[Nat], F ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(r, j, b, F)
 }
 
@@ -535,7 +536,7 @@ func (th createColumnThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th createColumnThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], r, i, b Typed[Nat], F Typed[Fun[Nat, Type0]]) Fact {
+func (th createColumnThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], r, i, b ext.Typed[Nat], F ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, r, i, b, F)
 }
 
@@ -550,6 +551,6 @@ func (th createColumnThm) Read[S interface {
 	return createColumnReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th createColumnReading[Car0]) At[Type0 TypePhantom](r, i, b Typed[Nat], F Typed[Fun[Nat, Type0]]) Fact {
+func (th createColumnReading[Car0]) At[Type0 TypePhantom](r, i, b ext.Typed[Nat], F ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(r, i, b, F)
 }

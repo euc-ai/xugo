@@ -6,6 +6,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/symmetric_group"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
@@ -133,6 +134,24 @@ var DeterminantRingMap = determinantRingMapThm{family.Add(registry.ProofEntry{
 				"the two Leibniz sums agree",
 				Simp(Fwd(DeterminantDef)),
 				By(mapSum, sameSum))
+		}),
+})}
+
+// DeterminantRestrictRing — the determinant does not see the carrier of its
+// ring: restricting the ring to any set leaves every determinant as it was.
+// The Leibniz sum is built from the sum, zero, product, one and negation of
+// the ring, and the restriction keeps all five.
+var DeterminantRestrictRing = determinantRestrictRingThm{family.Add(registry.ProofEntry{
+	Name: "DeterminantRestrictRing",
+	Key:  "prop_e712c1c7ae815076",
+	Build: family.Theorem(
+		"∀R:ring_ops(A). ∀S:set(A). ∀n:num. ∀P:(num → num → A). "+
+			"    determinant(restrict_ring(R, S), n, P) = determinant(R, n, P)",
+		func(a *Argument, R *Expr[RingOps[A]], S *Expr[Set[A]], n *Expr[Nat], P *Arrow2[Nat, Nat, A]) {
+			a.Show(
+				"both Leibniz sums are built from the same operations",
+				Simp(Fwd(DeterminantDef), Fwd(module_record.RestrictRingDef)),
+				Refl())
 		}),
 })}
 

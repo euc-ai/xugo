@@ -107,6 +107,7 @@ Public member map:
 | `PowMonoBase` | &0 ≤ x ∧ x ≤ y ⇒ xⁿ ≤ yⁿ |
 | `PowMonoBaseStrict` | n ≠ 0 ∧ &0 ≤ x ∧ x < y ⇒ xⁿ < yⁿ |
 | `Bernoulli` | −&1 ≤ x ⇒ &1 + &n·x ≤ (&1 + x)ⁿ |
+| `ShiftedPowersOvertake` | `&0 < d ∧ &0 < b ⇒ ∃n. 0 < n ∧ ∀x y. &0 < x ∧ x ≤ b ∧ x + d ≤ y ⇒ xⁿ⁺¹ < yⁿ` |
 | `PowAboveTangentLine` | &0 ≤ u ∧ &0 ≤ v ⇒ uⁿ⁺¹ + &(n + 1)·uⁿ·(v − u) ≤ vⁿ⁺¹ |
 | `OneLessEqPow` | &1 ≤ x ⇒ &1 ≤ xⁿ |
 | `PowMonoExp` | &1 ≤ x ∧ m ≤ n ⇒ xᵐ ≤ xⁿ |
@@ -118,6 +119,7 @@ Public member map:
 | `AbsLessEqIffPowTwoLessEq` | \|x\| ≤ \|y\| ⇔ x² ≤ y² — the chapter spells the square PowTwo and a ⇔ takes the corpus's Iff form |
 | `DifferenceOfPowers` | $x^n - y^n = (x-y) \cdot \sum_{i<n} x^i \cdot y^{n-1-i}$ |
 | `BinomialExpansion` | (x + y)ⁿ = Σ_{k∈0..n} &binomial(n, k)·xᵏ·yⁿ⁻ᵏ |
+| `BinomialOverFactorial` | The binomial theorem divided by n!: (x + y)ⁿ/n! is the sum over k ≤ n of xᵏ/k! times yⁿ⁻ᵏ/(n − k)! |
 
 Every algebra member is stated compound-power-first, like the
 evaluations above them: the subject is the power of the compound thing,

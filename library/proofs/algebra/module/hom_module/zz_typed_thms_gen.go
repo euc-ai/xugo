@@ -8,6 +8,7 @@ package hom_module
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
@@ -41,7 +42,7 @@ func (th coextendScalarsAdjunctionThm) Inst(bindA, bindC, bindB, bindD TypeBindi
 	return Inst(th.entry, bindA, bindC, bindB, bindD)
 }
 
-func (th coextendScalarsAdjunctionThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], T Typed[RingOps[Type1]], f Typed[Fun[Type0, Type1]], M Typed[ModuleOps[Type0, Type2]], N Typed[ModuleOps[Type1, Type3]]) Fact {
+func (th coextendScalarsAdjunctionThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], T ext.Typed[RingOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], M ext.Typed[ModuleOps[Type0, Type2]], N ext.Typed[ModuleOps[Type1, Type3]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindB[Type2](), TypeBinder.BindD[Type3]()).At(R, T, f, M, N)
 }
 
@@ -56,7 +57,7 @@ func (th coextendScalarsAdjunctionThm) Read[S interface {
 	return coextendScalarsAdjunctionReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th coextendScalarsAdjunctionReading[Car0, Car1]) At[Type0, Type1, Type2, Type3 TypePhantom](M Typed[ModuleOps[Type0, Type2]], N Typed[ModuleOps[Type1, Type3]]) Fact {
+func (th coextendScalarsAdjunctionReading[Car0, Car1]) At[Type0, Type1, Type2, Type3 TypePhantom](M ext.Typed[ModuleOps[Type0, Type2]], N ext.Typed[ModuleOps[Type1, Type3]]) Fact {
 	return th.fact.At(M, N)
 }
 
@@ -76,7 +77,7 @@ func (th coextendScalarsDefThm) Inst(bindA, bindC, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindC, bindB)
 }
 
-func (th coextendScalarsDefThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], T Typed[RingOps[Type1]], f Typed[Fun[Type0, Type1]], M Typed[ModuleOps[Type0, Type2]]) Fact {
+func (th coextendScalarsDefThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], T ext.Typed[RingOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], M ext.Typed[ModuleOps[Type0, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindB[Type2]()).At(R, T, f, M)
 }
 
@@ -92,7 +93,7 @@ func (th coextendScalarsModuleOnThm) Inst(bindA, bindC, bindB TypeBinding) Fact 
 	return Inst(th.entry, bindA, bindC, bindB)
 }
 
-func (th coextendScalarsModuleOnThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], T Typed[RingOps[Type1]], f Typed[Fun[Type0, Type1]], M Typed[ModuleOps[Type0, Type2]]) Fact {
+func (th coextendScalarsModuleOnThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], T ext.Typed[RingOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], M ext.Typed[ModuleOps[Type0, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindB[Type2]()).At(R, T, f, M)
 }
 
@@ -107,7 +108,7 @@ func (th coextendScalarsModuleOnThm) Read[S interface {
 	return coextendScalarsModuleOnReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th coextendScalarsModuleOnReading[Car0, Car1]) At[Type0, Type2 TypePhantom](M Typed[ModuleOps[Type0, Type2]]) Fact {
+func (th coextendScalarsModuleOnReading[Car0, Car1]) At[Type0, Type2 TypePhantom](M ext.Typed[ModuleOps[Type0, Type2]]) Fact {
 	return th.fact.At(M)
 }
 
@@ -123,7 +124,7 @@ func (th homLeftExactThm) Inst(bindA, bindB, bindC, bindD, bindE TypeBinding) Fa
 	return Inst(th.entry, bindA, bindB, bindC, bindD, bindE)
 }
 
-func (th homLeftExactThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], N Typed[ModuleOps[Type0, Type2]], L Typed[ModuleOps[Type0, Type3]], K Typed[ModuleOps[Type0, Type4]], i Typed[Fun[Type2, Type3]], p Typed[Fun[Type3, Type4]]) Fact {
+func (th homLeftExactThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ModuleOps[Type0, Type1]], N ext.Typed[ModuleOps[Type0, Type2]], L ext.Typed[ModuleOps[Type0, Type3]], K ext.Typed[ModuleOps[Type0, Type4]], i ext.Typed[ext.Fun[Type2, Type3]], p ext.Typed[ext.Fun[Type3, Type4]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2](), TypeBinder.BindD[Type3](), TypeBinder.BindE[Type4]()).At(R, M, N, L, K, i, p)
 }
 
@@ -138,7 +139,7 @@ func (th homLeftExactThm) Read[S interface {
 	return homLeftExactReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th homLeftExactReading[Car0, Car1]) At[Type0, Type2, Type3, Type4 TypePhantom](N Typed[ModuleOps[Type0, Type2]], L Typed[ModuleOps[Type0, Type3]], K Typed[ModuleOps[Type0, Type4]], i Typed[Fun[Type2, Type3]], p Typed[Fun[Type3, Type4]]) Fact {
+func (th homLeftExactReading[Car0, Car1]) At[Type0, Type2, Type3, Type4 TypePhantom](N ext.Typed[ModuleOps[Type0, Type2]], L ext.Typed[ModuleOps[Type0, Type3]], K ext.Typed[ModuleOps[Type0, Type4]], i ext.Typed[ext.Fun[Type2, Type3]], p ext.Typed[ext.Fun[Type3, Type4]]) Fact {
 	return th.fact.At(N, L, K, i, p)
 }
 
@@ -158,7 +159,7 @@ func (th homModuleDefThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindC)
 }
 
-func (th homModuleDefThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], N Typed[ModuleOps[Type0, Type2]]) Fact {
+func (th homModuleDefThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ModuleOps[Type0, Type1]], N ext.Typed[ModuleOps[Type0, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(R, M, N)
 }
 
@@ -178,7 +179,7 @@ func (th homSetDefThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindC)
 }
 
-func (th homSetDefThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], N Typed[ModuleOps[Type0, Type2]]) Fact {
+func (th homSetDefThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ModuleOps[Type0, Type1]], N ext.Typed[ModuleOps[Type0, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(R, M, N)
 }
 
@@ -194,7 +195,7 @@ func (th homSetModuleOnThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindC)
 }
 
-func (th homSetModuleOnThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], N Typed[ModuleOps[Type0, Type2]]) Fact {
+func (th homSetModuleOnThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ModuleOps[Type0, Type1]], N ext.Typed[ModuleOps[Type0, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(R, M, N)
 }
 
@@ -209,7 +210,7 @@ func (th homSetModuleOnThm) Read[S interface {
 	return homSetModuleOnReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th homSetModuleOnReading[Car0, Car1]) At[Type0, Type2 TypePhantom](N Typed[ModuleOps[Type0, Type2]]) Fact {
+func (th homSetModuleOnReading[Car0, Car1]) At[Type0, Type2 TypePhantom](N ext.Typed[ModuleOps[Type0, Type2]]) Fact {
 	return th.fact.At(N)
 }
 
@@ -225,7 +226,7 @@ func (th inHomSetThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindC)
 }
 
-func (th inHomSetThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], N Typed[ModuleOps[Type0, Type2]], g Typed[Fun[Type1, Type2]]) Fact {
+func (th inHomSetThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ModuleOps[Type0, Type1]], N ext.Typed[ModuleOps[Type0, Type2]], g ext.Typed[ext.Fun[Type1, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(R, M, N, g)
 }
 
@@ -241,7 +242,7 @@ func (th postComposeHomThm) Inst(bindA, bindB, bindC, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindC, bindD)
 }
 
-func (th postComposeHomThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], N Typed[ModuleOps[Type0, Type2]], L Typed[ModuleOps[Type0, Type3]], g Typed[Fun[Type2, Type3]]) Fact {
+func (th postComposeHomThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ModuleOps[Type0, Type1]], N ext.Typed[ModuleOps[Type0, Type2]], L ext.Typed[ModuleOps[Type0, Type3]], g ext.Typed[ext.Fun[Type2, Type3]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2](), TypeBinder.BindD[Type3]()).At(R, M, N, L, g)
 }
 
@@ -256,7 +257,7 @@ func (th postComposeHomThm) Read[S interface {
 	return postComposeHomReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th postComposeHomReading[Car0, Car1]) At[Type0, Type2, Type3 TypePhantom](N Typed[ModuleOps[Type0, Type2]], L Typed[ModuleOps[Type0, Type3]], g Typed[Fun[Type2, Type3]]) Fact {
+func (th postComposeHomReading[Car0, Car1]) At[Type0, Type2, Type3 TypePhantom](N ext.Typed[ModuleOps[Type0, Type2]], L ext.Typed[ModuleOps[Type0, Type3]], g ext.Typed[ext.Fun[Type2, Type3]]) Fact {
 	return th.fact.At(N, L, g)
 }
 
@@ -272,7 +273,7 @@ func (th postComposeInjectiveThm) Inst(bindA, bindB, bindC, bindD TypeBinding) F
 	return Inst(th.entry, bindA, bindB, bindC, bindD)
 }
 
-func (th postComposeInjectiveThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], N Typed[ModuleOps[Type0, Type2]], g Typed[Fun[Type2, Type3]], f, h Typed[Fun[Type1, Type2]]) Fact {
+func (th postComposeInjectiveThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ModuleOps[Type0, Type1]], N ext.Typed[ModuleOps[Type0, Type2]], g ext.Typed[ext.Fun[Type2, Type3]], f, h ext.Typed[ext.Fun[Type1, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2](), TypeBinder.BindD[Type3]()).At(R, M, N, g, f, h)
 }
 
@@ -288,7 +289,7 @@ func (th regularHomIsScalarMapThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th regularHomIsScalarMapThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], W Typed[ModuleOps[Type0, Type1]], ψ Typed[Fun[Type0, Type1]], x Typed[Type0]) Fact {
+func (th regularHomIsScalarMapThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], W ext.Typed[ModuleOps[Type0, Type1]], ψ ext.Typed[ext.Fun[Type0, Type1]], x ext.Typed[Type0]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, W, ψ, x)
 }
 
@@ -303,7 +304,7 @@ func (th regularHomIsScalarMapThm) Read[S interface {
 	return regularHomIsScalarMapReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th regularHomIsScalarMapReading[Car0]) At[Type0, Type1 TypePhantom](W Typed[ModuleOps[Type0, Type1]], ψ Typed[Fun[Type0, Type1]], x Typed[Type0]) Fact {
+func (th regularHomIsScalarMapReading[Car0]) At[Type0, Type1 TypePhantom](W ext.Typed[ModuleOps[Type0, Type1]], ψ ext.Typed[ext.Fun[Type0, Type1]], x ext.Typed[Type0]) Fact {
 	return th.fact.At(W, ψ, x)
 }
 
@@ -319,7 +320,7 @@ func (th restrictLinearMapThm) Inst(bindA, bindB, bindC, bindD TypeBinding) Fact
 	return Inst(th.entry, bindA, bindB, bindC, bindD)
 }
 
-func (th restrictLinearMapThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], S Typed[RingOps[Type1]], i Typed[Fun[Type0, Type1]], M Typed[ModuleOps[Type1, Type2]], N Typed[ModuleOps[Type1, Type3]], h Typed[Fun[Type2, Type3]]) Fact {
+func (th restrictLinearMapThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[RingOps[Type1]], i ext.Typed[ext.Fun[Type0, Type1]], M ext.Typed[ModuleOps[Type1, Type2]], N ext.Typed[ModuleOps[Type1, Type3]], h ext.Typed[ext.Fun[Type2, Type3]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2](), TypeBinder.BindD[Type3]()).At(R, S, i, M, N, h)
 }
 
@@ -334,7 +335,7 @@ func (th restrictLinearMapThm) Read[S interface {
 	return restrictLinearMapReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th restrictLinearMapReading[Car0, Car1]) At[Type1, Type2, Type3 TypePhantom](M Typed[ModuleOps[Type1, Type2]], N Typed[ModuleOps[Type1, Type3]], h Typed[Fun[Type2, Type3]]) Fact {
+func (th restrictLinearMapReading[Car0, Car1]) At[Type1, Type2, Type3 TypePhantom](M ext.Typed[ModuleOps[Type1, Type2]], N ext.Typed[ModuleOps[Type1, Type3]], h ext.Typed[ext.Fun[Type2, Type3]]) Fact {
 	return th.fact.At(M, N, h)
 }
 
@@ -350,7 +351,7 @@ func (th restrictScalarsModuleOnThm) Inst(bindA, bindC, bindD TypeBinding) Fact 
 	return Inst(th.entry, bindA, bindC, bindD)
 }
 
-func (th restrictScalarsModuleOnThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], T Typed[RingOps[Type1]], f Typed[Fun[Type0, Type1]], N Typed[ModuleOps[Type1, Type2]]) Fact {
+func (th restrictScalarsModuleOnThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], T ext.Typed[RingOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], N ext.Typed[ModuleOps[Type1, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindD[Type2]()).At(R, T, f, N)
 }
 
@@ -365,7 +366,7 @@ func (th restrictScalarsModuleOnThm) Read[S interface {
 	return restrictScalarsModuleOnReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th restrictScalarsModuleOnReading[Car0, Car1]) At[Type1, Type2 TypePhantom](N Typed[ModuleOps[Type1, Type2]]) Fact {
+func (th restrictScalarsModuleOnReading[Car0, Car1]) At[Type1, Type2 TypePhantom](N ext.Typed[ModuleOps[Type1, Type2]]) Fact {
 	return th.fact.At(N)
 }
 
@@ -381,7 +382,7 @@ func (th ringMapOverScalarsThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindC)
 }
 
-func (th ringMapOverScalarsThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], S Typed[RingOps[Type1]], T Typed[RingOps[Type2]], i Typed[Fun[Type0, Type1]], j Typed[Fun[Type0, Type2]], h Typed[Fun[Type1, Type2]]) Fact {
+func (th ringMapOverScalarsThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[RingOps[Type1]], T ext.Typed[RingOps[Type2]], i ext.Typed[ext.Fun[Type0, Type1]], j ext.Typed[ext.Fun[Type0, Type2]], h ext.Typed[ext.Fun[Type1, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(R, S, T, i, j, h)
 }
 
@@ -396,7 +397,7 @@ func (th ringMapOverScalarsThm) Read[S interface {
 	return ringMapOverScalarsReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th ringMapOverScalarsReading[Car0, Car1]) At[Type0, Type1, Type2 TypePhantom](T Typed[RingOps[Type2]], j Typed[Fun[Type0, Type2]], h Typed[Fun[Type1, Type2]]) Fact {
+func (th ringMapOverScalarsReading[Car0, Car1]) At[Type0, Type1, Type2 TypePhantom](T ext.Typed[RingOps[Type2]], j ext.Typed[ext.Fun[Type0, Type2]], h ext.Typed[ext.Fun[Type1, Type2]]) Fact {
 	return th.fact.At(T, j, h)
 }
 
@@ -412,7 +413,7 @@ func (th scalarMapIsRegularHomThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th scalarMapIsRegularHomThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], W Typed[ModuleOps[Type0, Type1]], v Typed[Type1]) Fact {
+func (th scalarMapIsRegularHomThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], W ext.Typed[ModuleOps[Type0, Type1]], v ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, W, v)
 }
 
@@ -427,7 +428,7 @@ func (th scalarMapIsRegularHomThm) Read[S interface {
 	return scalarMapIsRegularHomReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th scalarMapIsRegularHomReading[Car0]) At[Type0, Type1 TypePhantom](W Typed[ModuleOps[Type0, Type1]], v Typed[Type1]) Fact {
+func (th scalarMapIsRegularHomReading[Car0]) At[Type0, Type1 TypePhantom](W ext.Typed[ModuleOps[Type0, Type1]], v ext.Typed[Type1]) Fact {
 	return th.fact.At(W, v)
 }
 
@@ -443,7 +444,7 @@ func (th scalarRestrictedProductLinearThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th scalarRestrictedProductLinearThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], S Typed[RingOps[Type1]], i Typed[Fun[Type0, Type1]], a Typed[Type1]) Fact {
+func (th scalarRestrictedProductLinearThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[RingOps[Type1]], i ext.Typed[ext.Fun[Type0, Type1]], a ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, S, i, a)
 }
 
@@ -458,7 +459,7 @@ func (th scalarRestrictedProductLinearThm) Read[S interface {
 	return scalarRestrictedProductLinearReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th scalarRestrictedProductLinearReading[Car0, Car1]) At[Type1 TypePhantom](a *Member[Type1, Car1]) proof.PremiseGroup {
+func (th scalarRestrictedProductLinearReading[Car0, Car1]) At[Type1 TypePhantom](a *proof.Member[Type1, Car1]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(a), a)
 }
 
@@ -474,7 +475,7 @@ func (th scalarRestrictionIndependentThm) Inst(bindA, bindC, bindD TypeBinding) 
 	return Inst(th.entry, bindA, bindC, bindD)
 }
 
-func (th scalarRestrictionIndependentThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], T Typed[RingOps[Type1]], f Typed[Fun[Type0, Type1]], N Typed[ModuleOps[Type1, Type2]], S Typed[Set[Type2]]) Fact {
+func (th scalarRestrictionIndependentThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], T ext.Typed[RingOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], N ext.Typed[ModuleOps[Type1, Type2]], S ext.Typed[ext.Set[Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindD[Type2]()).At(R, T, f, N, S)
 }
 
@@ -489,6 +490,6 @@ func (th scalarRestrictionIndependentThm) Read[S interface {
 	return scalarRestrictionIndependentReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th scalarRestrictionIndependentReading[Car0, Car1]) At[Type1, Type2 TypePhantom](N Typed[ModuleOps[Type1, Type2]], S Typed[Set[Type2]]) Fact {
+func (th scalarRestrictionIndependentReading[Car0, Car1]) At[Type1, Type2 TypePhantom](N ext.Typed[ModuleOps[Type1, Type2]], S ext.Typed[ext.Set[Type2]]) Fact {
 	return th.fact.At(N, S)
 }

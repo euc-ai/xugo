@@ -8,6 +8,8 @@ package lattice
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
+	"github.com/euc-ai/xugo/ext/dimtypes"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -21,7 +23,7 @@ func (th dotBridgeThm) DepName() string { return th.entry.Name }
 
 func (th dotBridgeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th dotBridgeThm) At[DimN DimPhantom](u, v *Vec[Int, DimN]) Fact {
+func (th dotBridgeThm) At[DimN DimPhantom](u, v *dimtypes.Vec[Int, DimN]) Fact {
 	return At(th.entry, proof.SameDimension(u.Dim(), v.Dim()), u, v)
 }
 
@@ -33,7 +35,7 @@ func (th dotEqZeroThm) DepName() string { return th.entry.Name }
 
 func (th dotEqZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th dotEqZeroThm) At[DimN DimPhantom](u *Inhabited[Int, DimN]) proof.PremiseGroup {
+func (th dotEqZeroThm) At[DimN DimPhantom](u *proof.Inhabited[Int, DimN]) proof.PremiseGroup {
 	return GroupPremises(u, At(th.entry, proof.SameDimension(u.Dim()), u))
 }
 
@@ -45,7 +47,7 @@ func (th dotIsSumThm) DepName() string { return th.entry.Name }
 
 func (th dotIsSumThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th dotIsSumThm) At[DimN DimPhantom](u, v *Vec[Int, DimN]) Fact {
+func (th dotIsSumThm) At[DimN DimPhantom](u, v *dimtypes.Vec[Int, DimN]) Fact {
 	return At(th.entry, proof.SameDimension(u.Dim(), v.Dim()), u, v)
 }
 
@@ -57,7 +59,7 @@ func (th dotPosLeThm) DepName() string { return th.entry.Name }
 
 func (th dotPosLeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th dotPosLeThm) At[DimN DimPhantom](u *Vec[Int, DimN]) Fact {
+func (th dotPosLeThm) At[DimN DimPhantom](u *dimtypes.Vec[Int, DimN]) Fact {
 	return At(th.entry, proof.SameDimension(u.Dim()), u)
 }
 
@@ -69,7 +71,7 @@ func (th nullVectorOrthogonalThm) DepName() string { return th.entry.Name }
 
 func (th nullVectorOrthogonalThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th nullVectorOrthogonalThm) At[DimN DimPhantom](u, v *Vec[Int, DimN]) Fact {
+func (th nullVectorOrthogonalThm) At[DimN DimPhantom](u, v *dimtypes.Vec[Int, DimN]) Fact {
 	return At(th.entry, proof.SameDimension(u.Dim(), v.Dim()), u, v)
 }
 
@@ -85,6 +87,6 @@ func (th vecOfIntDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th vecOfIntDefThm) At(u Typed[Fun[Nat, Int]], i Typed[Nat]) Fact {
+func (th vecOfIntDefThm) At(u ext.Typed[ext.Fun[Nat, Int]], i ext.Typed[Nat]) Fact {
 	return At(th.entry, u, i)
 }

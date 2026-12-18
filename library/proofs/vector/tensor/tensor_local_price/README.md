@@ -1,14 +1,13 @@
 # tensor_local_price — local tensor prices and changes of labels
 
-Use convexity from A02 and take the right limit of Pₐ/a at P₀ = 0. A nonzero difference of lifts has strictly negative origin price, giving folding error o(a). Width scales with a, so two copies of the unit give W(S) log 2. Check products, scaling and restrictions.
-
-Follow the [proof route for A14](../../../../erh_card_graph.md#a14) for prerequisites and sources.
+Use convexity from `LocalJointMotion` and take the right limit of Pₐ/a at P₀ = 0. A nonzero difference of lifts has strictly negative origin price, giving folding error o(a). Width scales with a, so two copies of the unit give W(S) log 2. Check products, scaling and restrictions.
 
 ## Definitions
 
 | Member | Statement |
 |---|---|
 | `ModularIndicesDef` | `modular_indices`: set(B) → site_tensor(complex, B) → set(B → num → num) |
+| `ModularIndexMembership` | A word on the sites is an index of a site tensor X on S exactly when it takes a label of X at every site. |
 | `ModularScaleDef` | `modular_scale`: complex → site_tensor(complex, B) → site_tensor(complex, B) |
 | `TensorPlaceNormDef` | `tensor_place_norm`: field_ops(complex) → set(complex) → set(num → real) → site_tensor(complex, num → real) → real |
 | `TensorValuationRingDef` | `tensor_valuation_ring`: field_ops(complex) → set(complex) → ring_ops(complex) |
@@ -33,6 +32,6 @@ Follow the [proof route for A14](../../../../erh_card_graph.md#a14) for prerequi
 
 | Member | Statement |
 |---|---|
-| `IntegralRestriction` | [A01](../../../../erh_card_graph.md#a01) Restrictions by matrices integral at a finite place are closed under composition, products and grouping. — card |
-| `LocalJointMotion` | [A02](../../../../erh_card_graph.md#a02) A finite-place functional satisfying the local scalar, product, direct-sum and integral monotonicity laws is jointly convex under motion. — card |
-| `ResidueSlope` | [A14](../../../../erh_card_graph.md#a14) A local price with the integral, scalar, product, origin, folding, motion and exact width-dependent direct-sum laws induces a residue-field price Jᵥ with Jᵥ(T̄) ≤ Pᵥ(T) for every integral lift of a nonzero reduction. — card |
+| `IntegralRestriction` | Restrictions by matrices integral at a finite place are closed under composition, products and grouping. — card |
+| `LocalJointMotion` | A finite-place functional satisfying the local scalar, product, direct-sum and integral monotonicity laws is jointly convex under motion. — card |
+| `ResidueSlope` | A local price with the integral, scalar, product, origin, folding, motion and exact width-dependent direct-sum laws induces a residue-field price Jᵥ with Jᵥ(T̄) ≤ Pᵥ(T) for every integral lift of a nonzero reduction. — card |

@@ -240,7 +240,7 @@ var GroupCoeffPacking = groupCoeffPackingThm{family.Add(registry.ProofEntry{
 // which is y.
 var GroupNonzero = groupNonzeroThm{family.Add(registry.ProofEntry{
 	Name: "GroupNonzero",
-	Key:  "prop_2b86515aaa46097c",
+	Key:  "prop_3c1aadecf95e984",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:ring_ops(A). " +
 			"∀I:set(num). " +
@@ -252,7 +252,7 @@ var GroupNonzero = groupNonzeroThm{family.Add(registry.ProofEntry{
 			"∀t:(num → num → num). t ∉ indexed_functions(I, λi:num. λk:num. 0, T.labels) ⇒ T.coeff(t) = R.zero",
 			"T.coeff(y) ≠ R.zero",
 		},
-		Conclusion: "∃z:(B → num → num). site_group(R, T, x).coeff(z) ≠ R.zero",
+		Conclusion: "site_nonzero(R, site_group(R, T, x))",
 	}, func(
 		a *Argument,
 		R *Expr[RingOps[A]],
@@ -281,6 +281,7 @@ var GroupNonzero = groupNonzeroThm{family.Add(registry.ProofEntry{
 				"    indexed_functions({i:num | x(i) = b}, λi:num. λk:num. 0, T.labels)",
 			Simp(Fwd(indexed_functions.IndexedFunctionsDef)),
 			BySets(labelled))
+		a.Do(Simp(Fwd(site_tensor.SiteNonzeroDef)))
 		a.Take(a.TermAs[Fun2[B, Nat, Nat]]("λb:B. label_pack(λi:num. COND(x(i) = b, y(i), λk:num. 0))"))
 		a.Show(
 			"at the packs of these choices the grouped coefficient "+
@@ -319,6 +320,65 @@ var GroupNonzeroConverse = groupNonzeroConverseThm{family.Add(registry.ProofEntr
 		a.Show(
 			"the grouped coefficient at z is T's at the choice z unpacks to, or zero",
 			By(nonzero, SiteGroupDef.At(R, T, x)))
+	}),
+})}
+
+// GroupSiteNonzero — placing the indices of a nonzero tensor on I at sites
+// gives a nonzero tensor: a tensor on I carries the one label λk. 0 off I and
+// vanishes off its choices, so a coefficient where it is not zero is one
+// GroupNonzero places.
+var GroupSiteNonzero = groupSiteNonzeroThm{family.Add(registry.ProofEntry{
+	Name: "GroupSiteNonzero",
+	Key:  "prop_e0149033f1a5af3",
+	Build: family.Theorem(Statement{
+		Binders:    "∀R:ring_ops(A). ∀I:set(num). ∀T:site_tensor(A, num). ∀x:(num → B).",
+		Hypotheses: []string{"site_tensor_on(R, I, T)", "site_nonzero(R, T)"},
+		Conclusion: "site_nonzero(R, site_group(R, T, x))",
+	}, func(
+		a *Argument,
+		R *Expr[RingOps[A]],
+		I *Expr[Set[Nat]],
+		T *Expr[SiteTensor[A, Nat]],
+		x *Arrow[Nat, B],
+		onI, nonzero Fact,
+	) {
+		y, coefficient := a.UnpackAs[Fun2[Nat, Nat, Nat]](
+			a.Unfolded(nonzero, site_tensor.SiteNonzeroDef), "y")
+		a.Show(
+			"placing the indices keeps the nonzero coefficient at y",
+			By(
+				onI,
+				coefficient,
+				GroupNonzero.At(R, I, T, x, y),
+				At(site_tensor.OnOutside, R, I, T),
+				At(site_tensor.OnOffChoiceZero, R, I, T)))
+	}),
+})}
+
+// GroupSiteNonzeroConverse — a tensor whose indices placed at sites give a
+// nonzero tensor is nonzero: at a nonzero grouped coefficient z, T's
+// coefficient at the choice z unpacks to is not zero (GroupNonzeroConverse).
+var GroupSiteNonzeroConverse = groupSiteNonzeroConverseThm{family.Add(registry.ProofEntry{
+	Name: "GroupSiteNonzeroConverse",
+	Key:  "prop_9b5ab138dcafebd7",
+	Build: family.Theorem(Statement{
+		Binders:    "∀R:ring_ops(A). ∀T:site_tensor(A, num). ∀x:(num → B).",
+		Hypotheses: []string{"site_nonzero(R, site_group(R, T, x))"},
+		Conclusion: "site_nonzero(R, T)",
+	}, func(
+		a *Argument,
+		R *Expr[RingOps[A]],
+		T *Expr[SiteTensor[A, Nat]],
+		x *Arrow[Nat, B],
+		nonzero Fact,
+	) {
+		z, coefficient := a.UnpackAs[Fun2[B, Nat, Nat]](
+			a.Unfolded(nonzero, site_tensor.SiteNonzeroDef), "z")
+		a.Do(Unfold(site_tensor.SiteNonzeroDef))
+		a.Take(a.TermAs[Fun2[Nat, Nat, Nat]]("λi j:num. z(x(i), num_pair(i, j))"))
+		a.Show(
+			"T's coefficient at the choice z unpacks to is not zero",
+			By(coefficient, GroupNonzeroConverse.At(R, T, x, z)))
 	}),
 })}
 

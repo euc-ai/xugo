@@ -7,6 +7,7 @@
 package tauberian
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	"github.com/euc-ai/xugo/library/registry"
@@ -31,7 +32,7 @@ func (th circleFormulaThm) DepName() string { return th.entry.Name }
 
 func (th circleFormulaThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th circleFormulaThm) At(H Typed[Fun[Complex, Complex]], R, ρ Typed[Real]) Fact {
+func (th circleFormulaThm) At(H ext.Typed[ext.Fun[Complex, Complex]], R, ρ ext.Typed[Real]) Fact {
 	return At(th.entry, H, R, ρ)
 }
 
@@ -43,7 +44,7 @@ func (th circleFormulaThm) Read(instance any) circleFormulaReading {
 	return circleFormulaReading{fact: Read(th.entry, instance)}
 }
 
-func (th circleFormulaReading) At(H Typed[Fun[Complex, Complex]]) Fact {
+func (th circleFormulaReading) At(H ext.Typed[ext.Fun[Complex, Complex]]) Fact {
 	return th.fact.At(H)
 }
 
@@ -55,7 +56,7 @@ func (th contourFormulaThm) DepName() string { return th.entry.Name }
 
 func (th contourFormulaThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th contourFormulaThm) At(H Typed[Fun[Complex, Complex]], V Typed[Set[Complex]], R, δ Typed[Real]) Fact {
+func (th contourFormulaThm) At(H ext.Typed[ext.Fun[Complex, Complex]], V ext.Typed[ext.Set[Complex]], R, δ ext.Typed[Real]) Fact {
 	return At(th.entry, H, V, R, δ)
 }
 
@@ -67,7 +68,7 @@ func (th contourFormulaThm) Read(instance any) contourFormulaReading {
 	return contourFormulaReading{fact: Read(th.entry, instance)}
 }
 
-func (th contourFormulaReading) At(R, δ Typed[Real]) Fact {
+func (th contourFormulaReading) At(R, δ ext.Typed[Real]) Fact {
 	return th.fact.At(R, δ)
 }
 
@@ -79,7 +80,7 @@ func (th contourInverseIntegralThm) DepName() string { return th.entry.Name }
 
 func (th contourInverseIntegralThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th contourInverseIntegralThm) At(R, δ Typed[Real]) Fact {
+func (th contourInverseIntegralThm) At(R, δ ext.Typed[Real]) Fact {
 	return At(th.entry, R, δ)
 }
 
@@ -91,7 +92,7 @@ func (th headBoundLeftThm) DepName() string { return th.entry.Name }
 
 func (th headBoundLeftThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th headBoundLeftThm) At(a Typed[Fun[Nat, Complex]], B Typed[Real], z, w Typed[Complex], N Typed[Nat]) Fact {
+func (th headBoundLeftThm) At(a ext.Typed[ext.Fun[Nat, Complex]], B ext.Typed[Real], z, w ext.Typed[Complex], N ext.Typed[Nat]) Fact {
 	return At(th.entry, a, B, z, w, N)
 }
 
@@ -103,7 +104,7 @@ func (th kernelContinuousAtThm) DepName() string { return th.entry.Name }
 
 func (th kernelContinuousAtThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th kernelContinuousAtThm) At(R Typed[Real], z Typed[Complex]) Fact {
+func (th kernelContinuousAtThm) At(R ext.Typed[Real], z ext.Typed[Complex]) Fact {
 	return At(th.entry, R, z)
 }
 
@@ -115,7 +116,7 @@ func (th kernelOnCircleThm) DepName() string { return th.entry.Name }
 
 func (th kernelOnCircleThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th kernelOnCircleThm) At(R Typed[Real], z Typed[Complex]) Fact {
+func (th kernelOnCircleThm) At(R ext.Typed[Real], z ext.Typed[Complex]) Fact {
 	return At(th.entry, R, z)
 }
 
@@ -127,7 +128,7 @@ func (th leftArcBoundThm) DepName() string { return th.entry.Name }
 
 func (th leftArcBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th leftArcBoundThm) At(a Typed[Fun[Nat, Complex]], B, R Typed[Real], w Typed[Complex], N Typed[Nat]) Fact {
+func (th leftArcBoundThm) At(a ext.Typed[ext.Fun[Nat, Complex]], B, R ext.Typed[Real], w ext.Typed[Complex], N ext.Typed[Nat]) Fact {
 	return At(th.entry, a, B, R, w, N)
 }
 
@@ -139,7 +140,7 @@ func (th leftSidesBoundThm) DepName() string { return th.entry.Name }
 
 func (th leftSidesBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th leftSidesBoundThm) At(G Typed[Fun[Complex, Complex]], M, R, δ Typed[Real], N Typed[Nat]) Fact {
+func (th leftSidesBoundThm) At(G ext.Typed[ext.Fun[Complex, Complex]], M, R, δ ext.Typed[Real], N ext.Typed[Nat]) Fact {
 	return At(th.entry, G, M, R, δ, N)
 }
 
@@ -151,7 +152,7 @@ func (th leftSidesInBoxThm) DepName() string { return th.entry.Name }
 
 func (th leftSidesInBoxThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th leftSidesInBoxThm) At(R, δ, t Typed[Real]) Fact {
+func (th leftSidesInBoxThm) At(R, δ, t ext.Typed[Real]) Fact {
 	return At(th.entry, R, δ, t)
 }
 
@@ -163,7 +164,7 @@ func (th newmanApproximationThm) DepName() string { return th.entry.Name }
 
 func (th newmanApproximationThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th newmanApproximationThm) At(a Typed[Fun[Nat, Complex]], B, R Typed[Real], U Typed[Set[Complex]], F Typed[Fun[Complex, Complex]], w Typed[Complex]) Fact {
+func (th newmanApproximationThm) At(a ext.Typed[ext.Fun[Nat, Complex]], B, R ext.Typed[Real], U ext.Typed[ext.Set[Complex]], F ext.Typed[ext.Fun[Complex, Complex]], w ext.Typed[Complex]) Fact {
 	return At(th.entry, a, B, R, U, F, w)
 }
 
@@ -175,7 +176,7 @@ func (th newmanApproximationThm) Read(instance any) newmanApproximationReading {
 	return newmanApproximationReading{fact: Read(th.entry, instance)}
 }
 
-func (th newmanApproximationReading) At(a Typed[Fun[Nat, Complex]], B, R Typed[Real], w Typed[Complex]) Fact {
+func (th newmanApproximationReading) At(a ext.Typed[ext.Fun[Nat, Complex]], B, R ext.Typed[Real], w ext.Typed[Complex]) Fact {
 	return th.fact.At(a, B, R, w)
 }
 
@@ -187,7 +188,7 @@ func (th newmanEventualErrorThm) DepName() string { return th.entry.Name }
 
 func (th newmanEventualErrorThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th newmanEventualErrorThm) At(B, M, R, δ Typed[Real]) Fact {
+func (th newmanEventualErrorThm) At(B, M, R, δ ext.Typed[Real]) Fact {
 	return At(th.entry, B, M, R, δ)
 }
 
@@ -199,7 +200,7 @@ func (th newmanPathWeightThm) DepName() string { return th.entry.Name }
 
 func (th newmanPathWeightThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th newmanPathWeightThm) At(G Typed[Fun[Complex, Complex]], R Typed[Real], N Typed[Nat], γ, v Typed[Fun[Real, Complex]], l, u Typed[Real]) Fact {
+func (th newmanPathWeightThm) At(G ext.Typed[ext.Fun[Complex, Complex]], R ext.Typed[Real], N ext.Typed[Nat], γ, v ext.Typed[ext.Fun[Real, Complex]], l, u ext.Typed[Real]) Fact {
 	return At(th.entry, G, R, N, γ, v, l, u)
 }
 
@@ -211,7 +212,7 @@ func (th newmanPathWeightThm) Read(instance any) newmanPathWeightReading {
 	return newmanPathWeightReading{fact: Read(th.entry, instance)}
 }
 
-func (th newmanPathWeightReading) At(G Typed[Fun[Complex, Complex]], R Typed[Real], N Typed[Nat], γ, v Typed[Fun[Real, Complex]]) Fact {
+func (th newmanPathWeightReading) At(G ext.Typed[ext.Fun[Complex, Complex]], R ext.Typed[Real], N ext.Typed[Nat], γ, v ext.Typed[ext.Fun[Real, Complex]]) Fact {
 	return th.fact.At(G, R, N, γ, v)
 }
 
@@ -223,7 +224,7 @@ func (th newmanSidesBoundedThm) DepName() string { return th.entry.Name }
 
 func (th newmanSidesBoundedThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th newmanSidesBoundedThm) At(G Typed[Fun[Complex, Complex]], R, δ Typed[Real]) Fact {
+func (th newmanSidesBoundedThm) At(G ext.Typed[ext.Fun[Complex, Complex]], R, δ ext.Typed[Real]) Fact {
 	return At(th.entry, G, R, δ)
 }
 
@@ -235,7 +236,7 @@ func (th newmanTauberianThm) DepName() string { return th.entry.Name }
 
 func (th newmanTauberianThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th newmanTauberianThm) At(a Typed[Fun[Nat, Complex]], B Typed[Real], U Typed[Set[Complex]], F Typed[Fun[Complex, Complex]], w Typed[Complex]) Fact {
+func (th newmanTauberianThm) At(a ext.Typed[ext.Fun[Nat, Complex]], B ext.Typed[Real], U ext.Typed[ext.Set[Complex]], F ext.Typed[ext.Fun[Complex, Complex]], w ext.Typed[Complex]) Fact {
 	return At(th.entry, a, B, U, F, w)
 }
 
@@ -247,7 +248,7 @@ func (th newmanTauberianThm) Read(instance any) newmanTauberianReading {
 	return newmanTauberianReading{fact: Read(th.entry, instance)}
 }
 
-func (th newmanTauberianReading) At(a Typed[Fun[Nat, Complex]], B Typed[Real], w Typed[Complex]) Fact {
+func (th newmanTauberianReading) At(a ext.Typed[ext.Fun[Nat, Complex]], B ext.Typed[Real], w ext.Typed[Complex]) Fact {
 	return th.fact.At(a, B, w)
 }
 
@@ -259,7 +260,7 @@ func (th newmanWeightedNumeratorThm) DepName() string { return th.entry.Name }
 
 func (th newmanWeightedNumeratorThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th newmanWeightedNumeratorThm) At(G Typed[Fun[Complex, Complex]], V Typed[Set[Complex]], R Typed[Real], N Typed[Nat]) Fact {
+func (th newmanWeightedNumeratorThm) At(G ext.Typed[ext.Fun[Complex, Complex]], V ext.Typed[ext.Set[Complex]], R ext.Typed[Real], N ext.Typed[Nat]) Fact {
 	return At(th.entry, G, V, R, N)
 }
 
@@ -271,7 +272,7 @@ func (th newmanWeightedNumeratorThm) Read(instance any) newmanWeightedNumeratorR
 	return newmanWeightedNumeratorReading{fact: Read(th.entry, instance)}
 }
 
-func (th newmanWeightedNumeratorReading) At(R Typed[Real], N Typed[Nat]) Fact {
+func (th newmanWeightedNumeratorReading) At(R ext.Typed[Real], N ext.Typed[Nat]) Fact {
 	return th.fact.At(R, N)
 }
 
@@ -283,7 +284,7 @@ func (th rightArcBoundThm) DepName() string { return th.entry.Name }
 
 func (th rightArcBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rightArcBoundThm) At(a Typed[Fun[Nat, Complex]], B, R Typed[Real], F Typed[Fun[Complex, Complex]], w Typed[Complex], N Typed[Nat]) Fact {
+func (th rightArcBoundThm) At(a ext.Typed[ext.Fun[Nat, Complex]], B, R ext.Typed[Real], F ext.Typed[ext.Fun[Complex, Complex]], w ext.Typed[Complex], N ext.Typed[Nat]) Fact {
 	return At(th.entry, a, B, R, F, w, N)
 }
 
@@ -295,7 +296,7 @@ func (th rightArcInBoxThm) DepName() string { return th.entry.Name }
 
 func (th rightArcInBoxThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rightArcInBoxThm) At(R, t Typed[Real]) Fact {
+func (th rightArcInBoxThm) At(R, t ext.Typed[Real]) Fact {
 	return At(th.entry, R, t)
 }
 
@@ -307,7 +308,7 @@ func (th shiftedTermBoundThm) DepName() string { return th.entry.Name }
 
 func (th shiftedTermBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th shiftedTermBoundThm) At(a Typed[Fun[Nat, Complex]], B Typed[Real], z, w Typed[Complex], n Typed[Nat]) Fact {
+func (th shiftedTermBoundThm) At(a ext.Typed[ext.Fun[Nat, Complex]], B ext.Typed[Real], z, w ext.Typed[Complex], n ext.Typed[Nat]) Fact {
 	return At(th.entry, a, B, z, w, n)
 }
 
@@ -319,7 +320,7 @@ func (th tailBoundRightThm) DepName() string { return th.entry.Name }
 
 func (th tailBoundRightThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th tailBoundRightThm) At(a Typed[Fun[Nat, Complex]], B Typed[Real], z, w, v Typed[Complex], N Typed[Nat]) Fact {
+func (th tailBoundRightThm) At(a ext.Typed[ext.Fun[Nat, Complex]], B ext.Typed[Real], z, w, v ext.Typed[Complex], N ext.Typed[Nat]) Fact {
 	return At(th.entry, a, B, z, w, v, N)
 }
 
@@ -331,7 +332,7 @@ func (th weightedKernelArcBoundThm) DepName() string { return th.entry.Name }
 
 func (th weightedKernelArcBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th weightedKernelArcBoundThm) At(G Typed[Fun[Complex, Complex]], R, K, α, β Typed[Real], N Typed[Nat]) Fact {
+func (th weightedKernelArcBoundThm) At(G ext.Typed[ext.Fun[Complex, Complex]], R, K, α, β ext.Typed[Real], N ext.Typed[Nat]) Fact {
 	return At(th.entry, G, R, K, α, β, N)
 }
 
@@ -343,6 +344,6 @@ func (th weightedKernelArcBoundThm) Read(instance any) weightedKernelArcBoundRea
 	return weightedKernelArcBoundReading{fact: Read(th.entry, instance)}
 }
 
-func (th weightedKernelArcBoundReading) At(G Typed[Fun[Complex, Complex]], R, K Typed[Real], N Typed[Nat]) Fact {
+func (th weightedKernelArcBoundReading) At(G ext.Typed[ext.Fun[Complex, Complex]], R, K ext.Typed[Real], N ext.Typed[Nat]) Fact {
 	return th.fact.At(G, R, K, N)
 }

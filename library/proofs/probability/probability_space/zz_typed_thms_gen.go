@@ -8,6 +8,7 @@ package probability_space
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/real/extended_nonneg_real"
@@ -37,7 +38,7 @@ func (th boundedIntegrableThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th boundedIntegrableThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], f Typed[Fun[Type0, Real]], B Typed[Real]) Fact {
+func (th boundedIntegrableThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], f ext.Typed[ext.Fun[Type0, Real]], B ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, f, B)
 }
 
@@ -49,7 +50,7 @@ func (th boundedIntegrableThm) Read(instance any) boundedIntegrableReading {
 	return boundedIntegrableReading{fact: Read(th.entry, instance)}
 }
 
-func (th boundedIntegrableReading) At[Type0 TypePhantom](f Typed[Fun[Type0, Real]], B Typed[Real]) Fact {
+func (th boundedIntegrableReading) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0, Real]], B ext.Typed[Real]) Fact {
 	return th.fact.At(f, B)
 }
 
@@ -69,7 +70,7 @@ func (th condProbDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th condProbDefThm) At[Type0 TypePhantom](μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], E, D Typed[Set[Type0]]) Fact {
+func (th condProbDefThm) At[Type0 TypePhantom](μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], E, D ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(μ, E, D)
 }
 
@@ -85,7 +86,7 @@ func (th expectationConstantThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th expectationConstantThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], c Typed[Real]) Fact {
+func (th expectationConstantThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], c ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, c)
 }
 
@@ -97,7 +98,7 @@ func (th expectationConstantThm) Read(instance any) expectationConstantReading {
 	return expectationConstantReading{fact: Read(th.entry, instance)}
 }
 
-func (th expectationConstantReading) At(c Typed[Real]) Fact {
+func (th expectationConstantReading) At(c ext.Typed[Real]) Fact {
 	return th.fact.At(c)
 }
 
@@ -117,7 +118,7 @@ func (th expectationDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th expectationDefThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], X Typed[Fun[Type0, Real]]) Fact {
+func (th expectationDefThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], X ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, X)
 }
 
@@ -133,7 +134,7 @@ func (th expectationDifferenceOnEventThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th expectationDifferenceOnEventThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], E Typed[Set[Type0]], f, g Typed[Fun[Type0, Real]], B, C Typed[Real]) Fact {
+func (th expectationDifferenceOnEventThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], E ext.Typed[ext.Set[Type0]], f, g ext.Typed[ext.Fun[Type0, Real]], B, C ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, E, f, g, B, C)
 }
 
@@ -145,7 +146,7 @@ func (th expectationDifferenceOnEventThm) Read(instance any) expectationDifferen
 	return expectationDifferenceOnEventReading{fact: Read(th.entry, instance)}
 }
 
-func (th expectationDifferenceOnEventReading) At[Type0 TypePhantom](E *Member[Set[Type0], on.Any], f, g Typed[Fun[Type0, Real]], B, C Typed[Real]) proof.PremiseGroup {
+func (th expectationDifferenceOnEventReading) At[Type0 TypePhantom](E *proof.Member[ext.Set[Type0], on.Any], f, g ext.Typed[ext.Fun[Type0, Real]], B, C ext.Typed[Real]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(E, f, g, B, C), E)
 }
 
@@ -161,7 +162,7 @@ func (th expectationIndicatorThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th expectationIndicatorThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], E Typed[Set[Type0]], c Typed[Real]) Fact {
+func (th expectationIndicatorThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], E ext.Typed[ext.Set[Type0]], c ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, E, c)
 }
 
@@ -173,7 +174,7 @@ func (th expectationIndicatorThm) Read(instance any) expectationIndicatorReading
 	return expectationIndicatorReading{fact: Read(th.entry, instance)}
 }
 
-func (th expectationIndicatorReading) At[Type0 TypePhantom](E *Member[Set[Type0], on.Any], c Typed[Real]) proof.PremiseGroup {
+func (th expectationIndicatorReading) At[Type0 TypePhantom](E *proof.Member[ext.Set[Type0], on.Any], c ext.Typed[Real]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(E, c), E)
 }
 
@@ -189,7 +190,7 @@ func (th finiteWeightedProbabilityThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th finiteWeightedProbabilityThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], w Typed[Fun[Type0, Real]]) Fact {
+func (th finiteWeightedProbabilityThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], w ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, w)
 }
 
@@ -201,7 +202,7 @@ func (th finiteWeightedProbabilityThm) Read(instance any) finiteWeightedProbabil
 	return finiteWeightedProbabilityReading{fact: Read(th.entry, instance)}
 }
 
-func (th finiteWeightedProbabilityReading) At[Type0 TypePhantom](w Typed[Fun[Type0, Real]]) Fact {
+func (th finiteWeightedProbabilityReading) At[Type0 TypePhantom](w ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(w)
 }
 
@@ -217,7 +218,7 @@ func (th probabilityBoundsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th probabilityBoundsThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], E Typed[Set[Type0]]) Fact {
+func (th probabilityBoundsThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], E ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, E)
 }
 
@@ -229,7 +230,7 @@ func (th probabilityBoundsThm) Read(instance any) probabilityBoundsReading {
 	return probabilityBoundsReading{fact: Read(th.entry, instance)}
 }
 
-func (th probabilityBoundsReading) At[Type0 TypePhantom](E *Member[Set[Type0], on.Any]) proof.PremiseGroup {
+func (th probabilityBoundsReading) At[Type0 TypePhantom](E *proof.Member[ext.Set[Type0], on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(E), E)
 }
 
@@ -245,7 +246,7 @@ func (th probabilityContinuousFromBelowThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th probabilityContinuousFromBelowThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], a Typed[Fun2[Nat, Type0, Bool]]) Fact {
+func (th probabilityContinuousFromBelowThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], a ext.Typed[ext.Fun2[Nat, Type0, Bool]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, a)
 }
 
@@ -257,7 +258,7 @@ func (th probabilityContinuousFromBelowThm) Read(instance any) probabilityContin
 	return probabilityContinuousFromBelowReading{fact: Read(th.entry, instance)}
 }
 
-func (th probabilityContinuousFromBelowReading) At[Type0 TypePhantom](a Typed[Fun2[Nat, Type0, Bool]]) Fact {
+func (th probabilityContinuousFromBelowReading) At[Type0 TypePhantom](a ext.Typed[ext.Fun2[Nat, Type0, Bool]]) Fact {
 	return th.fact.At(a)
 }
 
@@ -273,7 +274,7 @@ func (th probabilityEventFiniteThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th probabilityEventFiniteThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], E Typed[Set[Type0]]) Fact {
+func (th probabilityEventFiniteThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], E ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, E)
 }
 
@@ -285,7 +286,7 @@ func (th probabilityEventFiniteThm) Read(instance any) probabilityEventFiniteRea
 	return probabilityEventFiniteReading{fact: Read(th.entry, instance)}
 }
 
-func (th probabilityEventFiniteReading) At[Type0 TypePhantom](E *Member[Set[Type0], on.Any]) proof.PremiseGroup {
+func (th probabilityEventFiniteReading) At[Type0 TypePhantom](E *proof.Member[ext.Set[Type0], on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(E), E)
 }
 
@@ -301,7 +302,7 @@ func (th probabilityIntegralSqrtUpperBoundThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th probabilityIntegralSqrtUpperBoundThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], q Typed[Fun[Type0, Real]]) Fact {
+func (th probabilityIntegralSqrtUpperBoundThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], q ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, q)
 }
 
@@ -313,7 +314,7 @@ func (th probabilityIntegralSqrtUpperBoundThm) Read(instance any) probabilityInt
 	return probabilityIntegralSqrtUpperBoundReading{fact: Read(th.entry, instance)}
 }
 
-func (th probabilityIntegralSqrtUpperBoundReading) At[Type0 TypePhantom](q Typed[Fun[Type0, Real]]) Fact {
+func (th probabilityIntegralSqrtUpperBoundReading) At[Type0 TypePhantom](q ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(q)
 }
 
@@ -333,7 +334,7 @@ func (th probabilityOnDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th probabilityOnDefThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]]) Fact {
+func (th probabilityOnDefThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ)
 }
 
@@ -349,7 +350,7 @@ func (th probabilitySigmaFiniteThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th probabilitySigmaFiniteThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]]) Fact {
+func (th probabilitySigmaFiniteThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ)
 }
 
@@ -373,7 +374,7 @@ func (th squareIntegrableIntegrableThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th squareIntegrableIntegrableThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], Y Typed[Fun[Type0, Real]]) Fact {
+func (th squareIntegrableIntegrableThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], Y ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, Y)
 }
 
@@ -385,7 +386,7 @@ func (th squareIntegrableIntegrableThm) Read(instance any) squareIntegrableInteg
 	return squareIntegrableIntegrableReading{fact: Read(th.entry, instance)}
 }
 
-func (th squareIntegrableIntegrableReading) At[Type0 TypePhantom](Y Typed[Fun[Type0, Real]]) Fact {
+func (th squareIntegrableIntegrableReading) At[Type0 TypePhantom](Y ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(Y)
 }
 
@@ -405,7 +406,7 @@ func (th uniformMeasureDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th uniformMeasureDefThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]]) Fact {
+func (th uniformMeasureDefThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(Ω)
 }
 
@@ -421,7 +422,7 @@ func (th uniformProbabilityThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th uniformProbabilityThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]]) Fact {
+func (th uniformProbabilityThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(Ω)
 }
 
@@ -445,7 +446,7 @@ func (th varianceAffineThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th varianceAffineThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], Y Typed[Fun[Type0, Real]], a, b Typed[Real]) Fact {
+func (th varianceAffineThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], Y ext.Typed[ext.Fun[Type0, Real]], a, b ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, Y, a, b)
 }
 
@@ -457,7 +458,7 @@ func (th varianceAffineThm) Read(instance any) varianceAffineReading {
 	return varianceAffineReading{fact: Read(th.entry, instance)}
 }
 
-func (th varianceAffineReading) At[Type0 TypePhantom](Y Typed[Fun[Type0, Real]], a, b Typed[Real]) Fact {
+func (th varianceAffineReading) At[Type0 TypePhantom](Y ext.Typed[ext.Fun[Type0, Real]], a, b ext.Typed[Real]) Fact {
 	return th.fact.At(Y, a, b)
 }
 
@@ -477,6 +478,6 @@ func (th varianceDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th varianceDefThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], X Typed[Fun[Type0, Real]]) Fact {
+func (th varianceDefThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], X ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, X)
 }

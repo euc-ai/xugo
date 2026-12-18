@@ -8,6 +8,7 @@ package herbrand_quotient
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/registry"
@@ -40,7 +41,7 @@ func (th herbrandActionDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th herbrandActionDefThm) At[Type0, Type1 TypePhantom](G Typed[GroupOps[Type0]], s Typed[Type0], M Typed[GroupOps[Type1]], a Typed[Fun2[Type0, Type1, Type1]]) Fact {
+func (th herbrandActionDefThm) At[Type0, Type1 TypePhantom](G ext.Typed[GroupOps[Type0]], s ext.Typed[Type0], M ext.Typed[GroupOps[Type1]], a ext.Typed[ext.Fun2[Type0, Type1, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(G, s, M, a)
 }
 
@@ -56,7 +57,7 @@ func (th herbrandQuotientThm) Inst(bindA, bindB, bindC, bindD TypeBinding) Fact 
 	return Inst(th.entry, bindA, bindB, bindC, bindD)
 }
 
-func (th herbrandQuotientThm) At[Type0, Type1, Type2, Type3 TypePhantom](G Typed[GroupOps[Type0]], s Typed[Type0], M Typed[GroupOps[Type1]], a Typed[Fun2[Type0, Type1, Type1]]) Fact {
+func (th herbrandQuotientThm) At[Type0, Type1, Type2, Type3 TypePhantom](G ext.Typed[GroupOps[Type0]], s ext.Typed[Type0], M ext.Typed[GroupOps[Type1]], a ext.Typed[ext.Fun2[Type0, Type1, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2](), TypeBinder.BindD[Type3]()).At(G, s, M, a)
 }
 
@@ -84,6 +85,6 @@ func (th herbrandQuotientDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th herbrandQuotientDefThm) At[Type0, Type1 TypePhantom](G Typed[GroupOps[Type0]], s Typed[Type0], M Typed[GroupOps[Type1]], a Typed[Fun2[Type0, Type1, Type1]], q Typed[Real]) Fact {
+func (th herbrandQuotientDefThm) At[Type0, Type1 TypePhantom](G ext.Typed[GroupOps[Type0]], s ext.Typed[Type0], M ext.Typed[GroupOps[Type1]], a ext.Typed[ext.Fun2[Type0, Type1, Type1]], q ext.Typed[Real]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(G, s, M, a, q)
 }

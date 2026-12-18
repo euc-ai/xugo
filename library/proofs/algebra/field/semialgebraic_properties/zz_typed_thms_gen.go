@@ -8,6 +8,7 @@ package semialgebraic_properties
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/registry"
@@ -40,7 +41,7 @@ func (th boundedSetDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th boundedSetDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], n Typed[Nat], S Typed[Set[Fun[Nat, Type0]]], M Typed[Type0]) Fact {
+func (th boundedSetDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], n ext.Typed[Nat], S ext.Typed[ext.Set[ext.Fun[Nat, Type0]]], M ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(F, lt, n, S, M)
 }
 
@@ -60,7 +61,7 @@ func (th brouwerPropertyDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th brouwerPropertyDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], n, d Typed[Nat]) Fact {
+func (th brouwerPropertyDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], n, d ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(F, lt, n, d)
 }
 
@@ -80,7 +81,7 @@ func (th carrierCubeDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th carrierCubeDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], n Typed[Nat]) Fact {
+func (th carrierCubeDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(F, lt, n)
 }
 
@@ -100,7 +101,7 @@ func (th constraintSetDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th constraintSetDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], n, s, t Typed[Nat], g, h Typed[Fun2[Nat, Fun[Nat, Nat], Type0]]) Fact {
+func (th constraintSetDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], n, s, t ext.Typed[Nat], g, h ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.Inst[Type0]().At(F, lt, n, s, t, g, h)
 }
 
@@ -120,7 +121,7 @@ func (th cubePositiveBoundPropertyDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th cubePositiveBoundPropertyDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], n, d Typed[Nat]) Fact {
+func (th cubePositiveBoundPropertyDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], n, d ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(F, lt, n, d)
 }
 
@@ -140,7 +141,7 @@ func (th intervalMinimumPropertyDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th intervalMinimumPropertyDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], n Typed[Nat]) Fact {
+func (th intervalMinimumPropertyDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(F, lt, n)
 }
 
@@ -160,7 +161,7 @@ func (th lexMinimizerDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th lexMinimizerDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], S Typed[Set[Fun[Nat, Type0]]], f, q Typed[Fun[Fun[Nat, Nat], Type0]], x Typed[Fun[Nat, Type0]]) Fact {
+func (th lexMinimizerDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], S ext.Typed[ext.Set[ext.Fun[Nat, Type0]]], f, q ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]], x ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(F, lt, S, f, q, x)
 }
 
@@ -180,6 +181,6 @@ func (th lexPropertyDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th lexPropertyDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], n, s, t, d Typed[Nat]) Fact {
+func (th lexPropertyDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], n, s, t, d ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(F, lt, n, s, t, d)
 }

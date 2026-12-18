@@ -361,6 +361,38 @@ var BelowClauses = belowClausesThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// SumBelowPeelFirst — a sum over the numbers below k + 1 is its first term plus the
+// sum of the others, counted from 0 again: by induction on k, the last term peeled off
+// both sides.
+var SumBelowPeelFirst = sumBelowPeelFirstThm{family.Add(registry.ProofEntry{
+	Name: "SumBelowPeelFirst",
+	Key:  "prop_e1bc639eefc873d0",
+	Build: family.Theorem("∀k:num. ∀f:(num → num). Σ_{i<k + 1} f(i) = f(0) + Σ_{i<k} f(i + 1)",
+		func(a *Argument, k *Expr[Nat]) {
+			a.Induct(k)
+			a.Base(
+				"below 1 the sum is the one term f(0)",
+				func(b *Argument) {
+					f := b.FixAs[Fun[Nat, Nat]]("f")
+					b.Show(
+						"no term lies below 0",
+						ByArith(At(BelowClauses, f), At(BelowClauses, b.TermAs[Fun[Nat, Nat]]("λi:num. f(i + 1)"))))
+				})
+			a.Step(
+				"the last term peeled off both sides of the hypothesis at k",
+				func(b *Argument, ih Fact) {
+					f := b.FixAs[Fun[Nat, Nat]]("f")
+					b.Show(
+						"the sums below k + 2 and k + 1 differ by their last terms",
+						ByArith(
+							ih.At(f),
+							At(BelowClauses, f),
+							At(BelowClauses, b.TermAs[Fun[Nat, Nat]]("λi:num. f(i + 1)")),
+							nat_arith.Add1))
+				})
+		}),
+})}
+
 // DigitSumSplit — a digit sum Σ_{i∈s} B^i·b(i) over a finite set of
 // places splits at any place n: the places from n on contribute a
 // multiple of B^n — their digits weighted by B^(i-n) — and the places

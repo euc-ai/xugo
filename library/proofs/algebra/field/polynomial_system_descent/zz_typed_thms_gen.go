@@ -8,6 +8,7 @@ package polynomial_system_descent
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/algebraic_closure"
@@ -40,7 +41,7 @@ func (th formIdealPrimeDescentThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th formIdealPrimeDescentThm) At[Type0, Type1 TypePhantom](M Typed[FieldOps[Type0]], N Typed[FieldOps[Type1]], ι Typed[Fun[Type0, Type1]], n, r Typed[Nat], P Typed[Fun2[Nat, Fun[Nat, Nat], Type0]]) Fact {
+func (th formIdealPrimeDescentThm) At[Type0, Type1 TypePhantom](M ext.Typed[FieldOps[Type0]], N ext.Typed[FieldOps[Type1]], ι ext.Typed[ext.Fun[Type0, Type1]], n, r ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, N, ι, n, r, P)
 }
 
@@ -55,8 +56,39 @@ func (th formIdealPrimeDescentThm) Read[S interface {
 	return formIdealPrimeDescentReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th formIdealPrimeDescentReading[Car0]) At[Type0, Type1 TypePhantom](N Typed[FieldOps[Type1]], ι Typed[Fun[Type0, Type1]], n, r Typed[Nat], P Typed[Fun2[Nat, Fun[Nat, Nat], Type0]]) Fact {
+func (th formIdealPrimeDescentReading[Car0]) At[Type0, Type1 TypePhantom](N ext.Typed[FieldOps[Type1]], ι ext.Typed[ext.Fun[Type0, Type1]], n, r ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.fact.At(N, ι, n, r, P)
+}
+
+type matrixEquationsDescendThm struct{ entry *registry.ProofEntry }
+
+func (th matrixEquationsDescendThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th matrixEquationsDescendThm) DepName() string { return th.entry.Name }
+
+func (th matrixEquationsDescendThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th matrixEquationsDescendThm) Inst(bindA, bindC, bindB, bindE, bindD TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindC, bindB, bindE, bindD)
+}
+
+func (th matrixEquationsDescendThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](F ext.Typed[FieldOps[Type0]], G ext.Typed[FieldOps[Type1]], i ext.Typed[ext.Fun[Type0, Type1]], n ext.Typed[Nat], J ext.Typed[ext.Set[Type2]], Y ext.Typed[ext.Set[Type3]], Z ext.Typed[ext.Set[Type4]], c ext.Typed[ext.Fun[Type3, Type0]], q ext.Typed[ext.Fun[Type4, Type0]], v ext.Typed[ext.Fun3[Type2, Type3, Type4, Nat]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindB[Type2](), TypeBinder.BindE[Type3](), TypeBinder.BindD[Type4]()).At(F, G, i, n, J, Y, Z, c, q, v)
+}
+
+type matrixEquationsDescendReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th matrixEquationsDescendReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th matrixEquationsDescendThm) Read[S interface {
+	proof.StructurePhantom
+	algebraic_closure.AlgebraicallyClosedFieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) matrixEquationsDescendReading[Car0] {
+	return matrixEquationsDescendReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th matrixEquationsDescendReading[Car0]) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](G ext.Typed[FieldOps[Type1]], i ext.Typed[ext.Fun[Type0, Type1]], n ext.Typed[Nat], J ext.Typed[ext.Set[Type2]], Y ext.Typed[ext.Set[Type3]], Z ext.Typed[ext.Set[Type4]], c ext.Typed[ext.Fun[Type3, Type0]], q ext.Typed[ext.Fun[Type4, Type0]], v ext.Typed[ext.Fun3[Type2, Type3, Type4, Nat]]) Fact {
+	return th.fact.At(G, i, n, J, Y, Z, c, q, v)
 }
 
 type nonzeroSolutionDescentThm struct{ entry *registry.ProofEntry }
@@ -71,7 +103,7 @@ func (th nonzeroSolutionDescentThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th nonzeroSolutionDescentThm) At[Type0, Type1 TypePhantom](M Typed[FieldOps[Type0]], K Typed[FieldOps[Type1]], σ Typed[Fun[Type0, Type1]], n, r, i Typed[Nat], P Typed[Fun2[Nat, Fun[Nat, Nat], Type0]], y Typed[Fun[Nat, Type1]]) Fact {
+func (th nonzeroSolutionDescentThm) At[Type0, Type1 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[FieldOps[Type1]], σ ext.Typed[ext.Fun[Type0, Type1]], n, r, i ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Type0]], y ext.Typed[ext.Fun[Nat, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, K, σ, n, r, i, P, y)
 }
 
@@ -86,7 +118,7 @@ func (th nonzeroSolutionDescentThm) Read[S interface {
 	return nonzeroSolutionDescentReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th nonzeroSolutionDescentReading[Car0]) At[Type0, Type1 TypePhantom](K Typed[FieldOps[Type1]], σ Typed[Fun[Type0, Type1]], n, r, i Typed[Nat], P Typed[Fun2[Nat, Fun[Nat, Nat], Type0]], y Typed[Fun[Nat, Type1]]) Fact {
+func (th nonzeroSolutionDescentReading[Car0]) At[Type0, Type1 TypePhantom](K ext.Typed[FieldOps[Type1]], σ ext.Typed[ext.Fun[Type0, Type1]], n, r, i ext.Typed[Nat], P ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Type0]], y ext.Typed[ext.Fun[Nat, Type1]]) Fact {
 	return th.fact.At(K, σ, n, r, i, P, y)
 }
 
@@ -106,7 +138,7 @@ func (th polynomialSystemDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th polynomialSystemDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n, r, s Typed[Nat], P, Q Typed[Fun2[Nat, Fun[Nat, Nat], Type0]], x Typed[Fun[Nat, Type0]]) Fact {
+func (th polynomialSystemDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], n, r, s ext.Typed[Nat], P, Q ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Type0]], x ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, n, r, s, P, Q, x)
 }
 
@@ -122,7 +154,7 @@ func (th solutionDescentThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th solutionDescentThm) At[Type0, Type1 TypePhantom](F Typed[FieldOps[Type0]], G Typed[FieldOps[Type1]], i Typed[Fun[Type0, Type1]], n, r, s Typed[Nat], P, Q Typed[Fun2[Nat, Fun[Nat, Nat], Type0]]) Fact {
+func (th solutionDescentThm) At[Type0, Type1 TypePhantom](F ext.Typed[FieldOps[Type0]], G ext.Typed[FieldOps[Type1]], i ext.Typed[ext.Fun[Type0, Type1]], n, r, s ext.Typed[Nat], P, Q ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(F, G, i, n, r, s, P, Q)
 }
 
@@ -137,6 +169,6 @@ func (th solutionDescentThm) Read[S interface {
 	return solutionDescentReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th solutionDescentReading[Car0]) At[Type0, Type1 TypePhantom](G Typed[FieldOps[Type1]], i Typed[Fun[Type0, Type1]], n, r, s Typed[Nat], P, Q Typed[Fun2[Nat, Fun[Nat, Nat], Type0]]) Fact {
+func (th solutionDescentReading[Car0]) At[Type0, Type1 TypePhantom](G ext.Typed[FieldOps[Type1]], i ext.Typed[ext.Fun[Type0, Type1]], n, r, s ext.Typed[Nat], P, Q ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.fact.At(G, i, n, r, s, P, Q)
 }

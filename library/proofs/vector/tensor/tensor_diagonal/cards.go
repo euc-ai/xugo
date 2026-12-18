@@ -19,7 +19,7 @@ var CableAssembly = cableAssemblyThm{family.Add(registry.ProofEntry{
 		disk_compression.CircuitCompression,
 		diagonal_host.CubeCables,
 		port_map.DiskSparse,
-		port_map.PortFlow,
+		port_map.PortAreaSplit,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀V:(num → bool). " +
@@ -33,9 +33,9 @@ var CableAssembly = cableAssemblyThm{family.Add(registry.ProofEntry{
 		},
 		Conclusion: "port_limited(V, σ, 2 ^ L * L) ∧ port_sparse(V, σ, 2 ^ L * L)",
 	},
-		"A65 · §4 · Tensor/Diagonal/PhaseABus. Use one wiring for every input and count actual "+
-			"ports at cuts. Reversed slots cancel internal area contributions. Test the "+
-			"first-coordinate sum on each directed cable end to obtain Limited(NL), then apply A55."),
+		"Use one wiring for every input and count actual ports at cuts. Reversed "+
+			"slots cancel internal area contributions. Test the first-coordinate sum "+
+			"on each directed cable end to obtain Limited(NL), then apply DiskSparse."),
 })}
 
 var SlabEncoding = slabEncodingThm{family.Add(registry.ProofEntry{
@@ -98,13 +98,13 @@ var SlabEncoding = slabEncodingThm{family.Add(registry.ProofEntry{
 			"                nat_sum(G, λj:num. (2 + 2 * H(j)) * w) * diag_budget(T, 1) ≤ " +
 			"                N * diag_budget(T, 10 ^ 1000 - 10 ^ 899))",
 	},
-		"A66 · §4 · Tensor/Diagonal/PhaseBSlabs. Fix the key and list length before the input. Use "+
-			"padded sorted row names, check the key, expand each emitted charge and sort by "+
-			"coordinate. Suppress zero totals and compare the remaining signed totals in coordinate "+
-			"order, so both ends of an exterior message use the same index. Use bounded local truth "+
-			"tables at the vertices of a disk, with a deterministic swap at each wire crossing. The "+
-			"unique trace retains the signed count. Sum one header and one pair of fields per "+
-			"surviving coordinate. Apply group sparsity before multiplying by the compression overhead."),
+		"Fix the key and list length before the input. Use padded sorted row names, check "+
+			"the key, expand each emitted charge and sort by coordinate. Suppress zero totals "+
+			"and compare the remaining signed totals in coordinate order, so both ends of an "+
+			"exterior message use the same index. Use bounded local truth tables at the vertices "+
+			"of a disk, with a deterministic swap at each wire crossing. The unique trace "+
+			"retains the signed count. Sum one header and one pair of fields per surviving "+
+			"coordinate. Apply group sparsity before multiplying by the compression overhead."),
 })}
 
 var PhaseACompression = phaseACompressionThm{family.Add(registry.ProofEntry{
@@ -130,9 +130,9 @@ var PhaseACompression = phaseACompressionThm{family.Add(registry.ProofEntry{
 			"            diag_first(T, N, g) ∧ " +
 			"            (∀x:num. x < 2 ^ N ⇒ disk_near(1, real_of_num(1) / &4, f(x), g(x)))",
 	},
-		"A33 · §4 · Tensor/Diagonal/PhaseA. Compress local tables and attach the buses by "+
-			"A65. Sum the size, bit and two error budgets, retaining the defect for the second "+
-			"stage. Use the common A59 scale and choose one threshold T₃₃ for all inputs."),
+		"Compress local tables and attach the buses by CableAssembly. Sum the size, "+
+			"bit and two error budgets, retaining the defect for the second stage. Use "+
+			"the common DiagonalScale scale and choose one threshold T₃₃ for all inputs."),
 })}
 
 var PhaseBCompression = phaseBCompressionThm{family.Add(registry.ProofEntry{
@@ -158,9 +158,9 @@ var PhaseBCompression = phaseBCompressionThm{family.Add(registry.ProofEntry{
 			"            diag_short(T, N, g) ∧ " +
 			"            (∀x:num. x < 2 ^ N ⇒ disk_near(1, real_of_num(1) / &4, f(x), g(x)))",
 	},
-		"A34 · §4 · Tensor/Diagonal/PhaseBOutput. Reorganize the A66 slabs into a row system. Verify "+
-			"the second size and speed bounds and the second approximation after exterior scaling. Choose "+
-			"one threshold T₃₄ on the A59 scale so the two approximations exclude a difference of one."),
+		"Reorganize the SlabEncoding slabs into a row system. Verify the second size and speed "+
+			"bounds and the second approximation after exterior scaling. Choose one threshold T₃₄ "+
+			"on the DiagonalScale scale so the two approximations exclude a difference of one."),
 })}
 
 var NoCrossing = noCrossingThm{family.Add(registry.ProofEntry{
@@ -174,8 +174,8 @@ var NoCrossing = noCrossingThm{family.Add(registry.ProofEntry{
 		diagonal_scale.DiagonalScale,
 	},
 	Build: family.Card("¬disk_crossing_rule",
-		"A15 · §4 · Tensor/Diagonal/Final. Fix far and choose one T above all three "+
-			"thresholds satisfying the growth conditions of A59. Apply A33 and A34 to the host "+
-			"of A32 to obtain one short description valid on all inputs. At the input supplied "+
-			"by A32 the difference is one, contradicting the combined half-unit bound modulo two."),
+		"Fix far and choose one T above all three thresholds satisfying the growth conditions of "+
+			"DiagonalScale. Apply PhaseACompression and PhaseBCompression to the host of UniversalHost "+
+			"to obtain one short description valid on all inputs. At the input supplied by "+
+			"UniversalHost the difference is one, contradicting the combined half-unit bound modulo two."),
 })}

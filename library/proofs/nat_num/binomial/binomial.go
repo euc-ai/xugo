@@ -453,6 +453,65 @@ var BinomialNextRatio = binomialNextRatioThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// TrinomialRevision — choosing j things beside r and then k of the r is
+// choosing the j + k first and then j of them: both products count the ways
+// to split r + j things into parts of sizes j, k and r − k. Where k ≤ r, both
+// sides times j!·k!·(r − k)! are (r + j)!, by the factorial formula read once
+// for each factor, and the nonzero factorials cancel; where r < k, the second
+// factor on each side vanishes.
+var TrinomialRevision = trinomialRevisionThm{family.Add(registry.ProofEntry{
+	Name: "TrinomialRevision",
+	Key:  "prop_1725c553852072ea",
+	Build: family.Theorem(
+		"∀r j k:num. binomial(r + j, j) * binomial(r, k) = binomial(j + k, j) * binomial(r + j, j + k)",
+		func(a *Argument, r, j, k *Expr[Nat]) {
+			rj := a.TermAs[Nat]("r + j")
+			jk := a.TermAs[Nat]("j + k")
+			rest := a.TermAs[Nat]("r - k")
+			fits := a.Assuming(
+				a.Term("k ≤ r"),
+				"r < k: column k lies past row r, and column j + k past row r + j",
+				Given(func(b *Argument, beyond Fact) {
+					b.Show(
+						"both sides vanish",
+						ByArith(beyond, EqZero.At(r, k), EqZero.At(rj, jk)))
+				}))
+			rowR := a.Have(
+				"k!·(r − k)!·C(r, k) = r!",
+				"factorial(k) * factorial(r - k) * binomial(r, k) = factorial(r)",
+				By(fits, FactorialFormula.At(r, k)))
+			rowJK := a.Have(
+				"j!·k!·C(j + k, j) = (j + k)!",
+				"factorial(j) * factorial(k) * binomial(j + k, j) = factorial(j + k)",
+				ByArith(FactorialFormula.At(jk, j)))
+			left := a.Have(
+				"times j!·k!·(r − k)!, the left side is j!·r!·C(r + j, j), which is (r + j)!",
+				"factorial(j) * factorial(k) * factorial(r - k) * (binomial(r + j, j) * binomial(r, k)) = "+
+					"factorial(r + j)",
+				ByArith(
+					FactorialFormula.At(rj, j),
+					Scaled(a.TermAs[Nat]("factorial(j) * binomial(r + j, j)"), rowR)))
+			right := a.Have(
+				"and the right side is (j + k)!·(r − k)!·C(r + j, j + k), which is (r + j)! too",
+				"factorial(j) * "+
+					"factorial(k) * "+
+					"factorial(r - k) * "+
+					"(binomial(j + k, j) * binomial(r + j, j + k)) = "+
+					"factorial(r + j)",
+				ByArith(
+					GroupPremises(fits, FactorialFormula.At(rj, jk)),
+					Scaled(a.TermAs[Nat]("factorial(r - k) * binomial(r + j, j + k)"), rowJK)))
+			a.Show(
+				"the factorials are not 0 and cancel",
+				ByArith(
+					left,
+					right,
+					nat_arith.FactorialNonzero.At(j),
+					nat_arith.FactorialNonzero.At(k),
+					nat_arith.FactorialNonzero.At(rest)))
+		}),
+})}
+
 // ---------------------------------------------------------------------------
 // The binomial theorem
 // ---------------------------------------------------------------------------
@@ -1224,4 +1283,156 @@ var MiddleBinomialOddBound = middleBinomialOddBoundThm{family.Add(registry.Proof
 					nat_arith.PowAdd.At(a.TermAs[Nat]("2"), a.TermAs[Nat]("2 * m"), a.TermAs[Nat]("1")),
 					nat_arith.PowPow.At(a.TermAs[Nat]("2"), a.TermAs[Nat]("2"), m)))
 		}),
+})}
+
+// Vandermonde — Vandermonde's identity, one factor read through its symmetry: the
+// binomial coefficient C(i + k, i) is the sum over m of C(i, m) C(k, m), the sum running
+// over any range m < n past i. With the second index shifted by d, the sum over m ≤ i of
+// C(i, m) C(k, m + d) is C(i + k, i + d), by induction on i: Pascal's rule splits
+// C(i + 1, m + 1) into C(i, m) + C(i, m + 1), the first part the shift d + 1 and the
+// second the shift d with its first term taken off. Past i the terms vanish.
+var Vandermonde = vandermondeThm{family.Add(registry.ProofEntry{
+	Name: "Vandermonde",
+	Key:  "prop_aa34fe3a91799348",
+	Build: family.Sections(Statement{
+		Binders:    "∀n i k:num.",
+		Hypotheses: []string{"i < n"},
+		Conclusion: "binomial(i + k, i) = Σ_{m<n} binomial(i, m) * binomial(k, m)",
+	}, func(ctx *Script, headline string) *GoalStackNode {
+		shifted := ctx.Lemma(
+			"∀i k d:num. Σ_{m<i + 1} binomial(i, m) * binomial(k, m + d) = binomial(i + k, i + d)",
+			func(arg *Argument) {
+				arg.Induct("i")
+				arg.Base(
+					"with i = 0 the one term is C(k, d)",
+					func(e *Argument) {
+						e.FixAs[Nat]("k")
+						e.FixAs[Nat]("d")
+						e.Show(
+							"C(0, 0) = 1",
+							ByArith(
+								At(
+									nat_sum.BelowClauses,
+									e.TermAs[Fun[Nat, Nat]]("λm:num. binomial(0, m) * binomial(k, m + d)")),
+								nat_arith.Add1,
+								Clauses))
+					})
+				arg.Step(
+					"split each term of the row i + 1 by Pascal's rule",
+					func(e *Argument, ih Fact) {
+						k := e.FixAs[Nat]("k")
+						d := e.FixAs[Nat]("d")
+						i := e.TermAs[Nat]("i")
+						edge := e.Have(
+							"Pascal's rule at the corner, and the edges of the triangle",
+							"binomial(suc(i) + k, suc(i) + d) = binomial(i + k, i + d) + binomial(i + k, i + (d + 1)) ∧ "+
+								"binomial(i, i + 1) = 0 ∧ "+
+								"binomial(suc(i), 0) = 1 ∧ "+
+								"binomial(i, 0) = 1",
+							ByArith(
+								e.Have(
+									"Pascal's rule at the row i + k + 1",
+									"binomial(suc(i + k), suc(i + d)) = binomial(i + k, i + d) + binomial(i + k, suc(i + d))",
+									By(Clauses)),
+								Clauses,
+								At(EqZero, i, e.TermAs[Nat]("i + 1"))))
+						split := e.Have(
+							"each term of the row i + 1 past the first splits by Pascal's rule",
+							"∀m:num. "+
+								"    binomial(suc(i), m + 1) * binomial(k, m + 1 + d) = "+
+								"    binomial(i, m) * binomial(k, m + (d + 1)) + binomial(i, m + 1) * binomial(k, m + 1 + d)",
+							Derive(func(f *Argument) {
+								f.FixAs[Nat]("m")
+								row := f.Have(
+									"C(i + 1, m + 1) = C(i, m) + C(i, m + 1)",
+									"binomial(suc(i), m + 1) = binomial(i, m) + binomial(i, m + 1)",
+									ByArith(f.Have(
+										"Pascal's rule at the row i + 1",
+										"binomial(suc(i), suc(m)) = binomial(i, m) + binomial(i, suc(m))",
+										By(Clauses))))
+								index := f.Have(
+									"m + 1 + d is m + (d + 1)",
+									"binomial(k, m + 1 + d) = binomial(k, m + (d + 1))",
+									ByArith())
+								f.Show(
+									"multiply out",
+									ByArith(
+										Scaled(f.TermAs[Nat]("binomial(k, m + 1 + d)"), row),
+										Scaled(f.TermAs[Nat]("binomial(i, m)"), index)))
+							}))
+						rest := e.Have(
+							"the second part is the shift d with its first term taken off",
+							"Σ_{m<i + 1} binomial(i, m + 1) * binomial(k, m + 1 + d) + binomial(k, d) = binomial(i + k, i + d)",
+							ByArith(
+								edge,
+								ih.At(k, d),
+								At(
+									nat_sum.SumBelowPeelFirst,
+									e.TermAs[Nat]("i + 1"),
+									e.TermAs[Fun[Nat, Nat]]("λm:num. binomial(i, m) * binomial(k, m + d)")),
+								At(
+									nat_sum.BelowClauses,
+									e.TermAs[Fun[Nat, Nat]]("λm:num. binomial(i, m) * binomial(k, m + d)")),
+								nat_arith.Add1))
+						parts := e.Have(
+							"the row i + 1 is its first term, C(k, d), and the two parts Pascal's rule splits the rest into",
+							"Σ_{m<suc(i) + 1} binomial(suc(i), m) * binomial(k, m + d) = "+
+								"binomial(k, d) + "+
+								"Σ_{m<suc(i)} binomial(i, m) * binomial(k, m + (d + 1)) + "+
+								"Σ_{m<suc(i)} binomial(i, m + 1) * binomial(k, m + 1 + d)",
+							ByArith(
+								edge,
+								split,
+								At(
+									nat_sum.SumBelowPeelFirst,
+									e.TermAs[Nat]("suc(i)"),
+									e.TermAs[Fun[Nat, Nat]]("λm:num. binomial(suc(i), m) * binomial(k, m + d)")),
+								At(num_segment.FiniteBelowStrict, e.TermAs[Nat]("suc(i)")),
+								At(
+									nat_sum.Congruence,
+									e.TermAs[Set[Nat]]("{m:num | m < suc(i)}"),
+									e.TermAs[Fun[Nat, Nat]]("λm:num. binomial(suc(i), m + 1) * binomial(k, m + 1 + d)"),
+									e.TermAs[Fun[Nat, Nat]](
+										"λm:num. binomial(i, m) * binomial(k, m + (d + 1)) + binomial(i, m + 1) * binomial(k, m + 1 + d)")),
+								At(
+									nat_sum.Add,
+									e.TermAs[Fun[Nat, Nat]]("λm:num. binomial(i, m) * binomial(k, m + (d + 1))"),
+									e.TermAs[Fun[Nat, Nat]]("λm:num. binomial(i, m + 1) * binomial(k, m + 1 + d)"),
+									e.TermAs[Set[Nat]]("{m:num | m < suc(i)}"))))
+						e.Show(
+							"the shift d + 1 and the shift d without its first term add up to the corner",
+							ByArith(parts, rest, edge, ih.At(k, e.TermAs[Nat]("d + 1")), nat_arith.Add1))
+					})
+			})
+		return ctx.Theorem(headline, func(arg *Argument, n, i, k *Expr[Nat], below Fact) {
+			vanish := arg.Have(
+				"past i the terms vanish",
+				"∀m:num. m < n ∧ ¬(m < i + 1) ⇒ binomial(i, m) * binomial(k, m) = 0",
+				Derive(func(d *Argument) {
+					m := d.FixAs[Nat]("m")
+					above := d.Assume()
+					d.Show(
+						"C(i, m) = 0 for m > i",
+						ByArith(above, At(EqZero, i, m)))
+				}))
+			inside := arg.Have(
+				"the numbers up to i lie below n",
+				"{m:num | m < i + 1} ⊆ {m:num | m < n}",
+				BySets(arg.Have(
+					"each number up to i lies below n",
+					"∀m:num. m < i + 1 ⇒ m < n",
+					ByArith(below))))
+			arg.Show(
+				"so the sum below n is the sum over m ≤ i, the shift 0",
+				By(
+					arg.Simplified(At(shifted, i, k, arg.TermAs[Nat]("0")), Fwd(nat_arith.AddZero)),
+					inside,
+					vanish,
+					At(
+						nat_sum.Superset,
+						arg.TermAs[Set[Nat]]("{m:num | m < i + 1}"),
+						arg.TermAs[Set[Nat]]("{m:num | m < n}"),
+						arg.TermAs[Fun[Nat, Nat]]("λm:num. binomial(i, m) * binomial(k, m)"))))
+		})
+	}),
 })}

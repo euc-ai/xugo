@@ -8,6 +8,7 @@ package identifiability
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/causal/structural_model"
 	"github.com/euc-ai/xugo/library/registry"
@@ -47,7 +48,7 @@ func (th backdoorIdentifiableThm) Inst(bindI, bindB, bindA TypeBinding) Fact {
 	return Inst(th.entry, bindI, bindB, bindA)
 }
 
-func (th backdoorIdentifiableThm) At[Type0, Type1, Type2 TypePhantom](V Typed[Set[Type0]], E Typed[Fun2[Type0, Type0, Bool]], O Typed[Set[Type0]], D Typed[Fun2[Type0, Type1, Bool]], X, Y, Z Typed[Set[Type0]], v Typed[Fun[Type0, Type1]]) Fact {
+func (th backdoorIdentifiableThm) At[Type0, Type1, Type2 TypePhantom](V ext.Typed[ext.Set[Type0]], E ext.Typed[ext.Fun2[Type0, Type0, Bool]], O ext.Typed[ext.Set[Type0]], D ext.Typed[ext.Fun2[Type0, Type1, Bool]], X, Y, Z ext.Typed[ext.Set[Type0]], v ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindI[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindA[Type2]()).At(V, E, O, D, X, Y, Z, v)
 }
 
@@ -59,7 +60,7 @@ func (th backdoorIdentifiableThm) Read(instance any) backdoorIdentifiableReading
 	return backdoorIdentifiableReading{fact: Read(th.entry, instance)}
 }
 
-func (th backdoorIdentifiableReading) At[Type0, Type1 TypePhantom](V, O Typed[Set[Type0]], D Typed[Fun2[Type0, Type1, Bool]], v Typed[Fun[Type0, Type1]]) Fact {
+func (th backdoorIdentifiableReading) At[Type0, Type1 TypePhantom](V, O ext.Typed[ext.Set[Type0]], D ext.Typed[ext.Fun2[Type0, Type1, Bool]], v ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.fact.At(V, O, D, v)
 }
 
@@ -75,7 +76,7 @@ func (th bowModelDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th bowModelDefThm) At(c Typed[Bool]) Fact {
+func (th bowModelDefThm) At(c ext.Typed[Bool]) Fact {
 	return At(th.entry, c)
 }
 
@@ -95,7 +96,7 @@ func (th bowNodeInductionThm) DepName() string { return th.entry.Name }
 
 func (th bowNodeInductionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th bowNodeInductionThm) At(P Typed[Set[BowNode]], x Typed[BowNode]) Fact {
+func (th bowNodeInductionThm) At(P ext.Typed[ext.Set[BowNode]], x ext.Typed[BowNode]) Fact {
 	return At(th.entry, P, x)
 }
 
@@ -111,7 +112,7 @@ func (th bowNodeRecursionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th bowNodeRecursionThm) At[Type0 TypePhantom](bow_u_, bow_x_, bow_y_ Typed[Type0]) Fact {
+func (th bowNodeRecursionThm) At[Type0 TypePhantom](bow_u_, bow_x_, bow_y_ ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(bow_u_, bow_x_, bow_y_)
 }
 
@@ -139,7 +140,7 @@ func (th fdNodeInductionThm) DepName() string { return th.entry.Name }
 
 func (th fdNodeInductionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th fdNodeInductionThm) At(P Typed[Set[FdNode]], x Typed[FdNode]) Fact {
+func (th fdNodeInductionThm) At(P ext.Typed[ext.Set[FdNode]], x ext.Typed[FdNode]) Fact {
 	return At(th.entry, P, x)
 }
 
@@ -155,7 +156,7 @@ func (th fdNodeRecursionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fdNodeRecursionThm) At[Type0 TypePhantom](fd_u_, fd_x_, fd_z_, fd_y_ Typed[Type0]) Fact {
+func (th fdNodeRecursionThm) At[Type0 TypePhantom](fd_u_, fd_x_, fd_z_, fd_y_ ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(fd_u_, fd_x_, fd_z_, fd_y_)
 }
 
@@ -179,7 +180,7 @@ func (th frontdoorExampleIdentifiableThm) Inst(bindB, bindA TypeBinding) Fact {
 	return Inst(th.entry, bindB, bindA)
 }
 
-func (th frontdoorExampleIdentifiableThm) At[Type0, Type1 TypePhantom](D Typed[Fun2[FdNode, Type0, Bool]], v Typed[Fun[FdNode, Type0]]) Fact {
+func (th frontdoorExampleIdentifiableThm) At[Type0, Type1 TypePhantom](D ext.Typed[ext.Fun2[FdNode, Type0, Bool]], v ext.Typed[ext.Fun[FdNode, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1]()).At(D, v)
 }
 
@@ -195,7 +196,7 @@ func (th frontdoorIdentifiableThm) Inst(bindI, bindB, bindA TypeBinding) Fact {
 	return Inst(th.entry, bindI, bindB, bindA)
 }
 
-func (th frontdoorIdentifiableThm) At[Type0, Type1, Type2 TypePhantom](V Typed[Set[Type0]], E Typed[Fun2[Type0, Type0, Bool]], O Typed[Set[Type0]], D Typed[Fun2[Type0, Type1, Bool]], X, Y, Z Typed[Set[Type0]], v Typed[Fun[Type0, Type1]]) Fact {
+func (th frontdoorIdentifiableThm) At[Type0, Type1, Type2 TypePhantom](V ext.Typed[ext.Set[Type0]], E ext.Typed[ext.Fun2[Type0, Type0, Bool]], O ext.Typed[ext.Set[Type0]], D ext.Typed[ext.Fun2[Type0, Type1, Bool]], X, Y, Z ext.Typed[ext.Set[Type0]], v ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindI[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindA[Type2]()).At(V, E, O, D, X, Y, Z, v)
 }
 
@@ -207,7 +208,7 @@ func (th frontdoorIdentifiableThm) Read(instance any) frontdoorIdentifiableReadi
 	return frontdoorIdentifiableReading{fact: Read(th.entry, instance)}
 }
 
-func (th frontdoorIdentifiableReading) At[Type0, Type1 TypePhantom](V, O Typed[Set[Type0]], D Typed[Fun2[Type0, Type1, Bool]], v Typed[Fun[Type0, Type1]]) Fact {
+func (th frontdoorIdentifiableReading) At[Type0, Type1 TypePhantom](V, O ext.Typed[ext.Set[Type0]], D ext.Typed[ext.Fun2[Type0, Type1, Bool]], v ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.fact.At(V, O, D, v)
 }
 
@@ -227,7 +228,7 @@ func (th identifiableDefThm) Inst(bindA, bindB, bindI TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindI)
 }
 
-func (th identifiableDefThm) At[Type0, Type1, Type2 TypePhantom](C Typed[Set[ScmModel[Type0, Type1, Type2]]], O Typed[Set[Type2]], Q Typed[Fun[ScmModel[Type0, Type1, Type2], Real]]) Fact {
+func (th identifiableDefThm) At[Type0, Type1, Type2 TypePhantom](C ext.Typed[ext.Set[ScmModel[Type0, Type1, Type2]]], O ext.Typed[ext.Set[Type2]], Q ext.Typed[ext.Fun[ScmModel[Type0, Type1, Type2], Real]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindI[Type2]()).At(C, O, Q)
 }
 
@@ -243,7 +244,7 @@ func (th identifiedByFunctionalThm) Inst(bindA, bindB, bindI TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindI)
 }
 
-func (th identifiedByFunctionalThm) At[Type0, Type1, Type2 TypePhantom](C Typed[Set[ScmModel[Type0, Type1, Type2]]], O Typed[Set[Type2]], Q Typed[Fun[ScmModel[Type0, Type1, Type2], Real]]) Fact {
+func (th identifiedByFunctionalThm) At[Type0, Type1, Type2 TypePhantom](C ext.Typed[ext.Set[ScmModel[Type0, Type1, Type2]]], O ext.Typed[ext.Set[Type2]], Q ext.Typed[ext.Fun[ScmModel[Type0, Type1, Type2], Real]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindI[Type2]()).At(C, O, Q)
 }
 
@@ -259,7 +260,7 @@ func (th observedMarginalThm) Inst(bindI, bindB, bindA TypeBinding) Fact {
 	return Inst(th.entry, bindI, bindB, bindA)
 }
 
-func (th observedMarginalThm) At[Type0, Type1, Type2 TypePhantom](V Typed[Set[Type0]], E Typed[Fun2[Type0, Type0, Bool]], O Typed[Set[Type0]], D Typed[Fun2[Type0, Type1, Bool]], M Typed[ScmModel[Type2, Type1, Type0]], K Typed[Set[Type0]], v Typed[Fun[Type0, Type1]]) Fact {
+func (th observedMarginalThm) At[Type0, Type1, Type2 TypePhantom](V ext.Typed[ext.Set[Type0]], E ext.Typed[ext.Fun2[Type0, Type0, Bool]], O ext.Typed[ext.Set[Type0]], D ext.Typed[ext.Fun2[Type0, Type1, Bool]], M ext.Typed[ScmModel[Type2, Type1, Type0]], K ext.Typed[ext.Set[Type0]], v ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindI[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindA[Type2]()).At(V, E, O, D, M, K, v)
 }
 
@@ -271,7 +272,7 @@ func (th observedMarginalThm) Read(instance any) observedMarginalReading {
 	return observedMarginalReading{fact: Read(th.entry, instance)}
 }
 
-func (th observedMarginalReading) At[Type0, Type1 TypePhantom](K Typed[Set[Type0]], v Typed[Fun[Type0, Type1]]) Fact {
+func (th observedMarginalReading) At[Type0, Type1 TypePhantom](K ext.Typed[ext.Set[Type0]], v ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.fact.At(K, v)
 }
 
@@ -287,7 +288,7 @@ func (th positiveInterventionalThm) Inst(bindI, bindB, bindA TypeBinding) Fact {
 	return Inst(th.entry, bindI, bindB, bindA)
 }
 
-func (th positiveInterventionalThm) At[Type0, Type1, Type2 TypePhantom](V Typed[Set[Type0]], E Typed[Fun2[Type0, Type0, Bool]], O Typed[Set[Type0]], D Typed[Fun2[Type0, Type1, Bool]], M Typed[ScmModel[Type2, Type1, Type0]], X, K Typed[Set[Type0]], v Typed[Fun[Type0, Type1]]) Fact {
+func (th positiveInterventionalThm) At[Type0, Type1, Type2 TypePhantom](V ext.Typed[ext.Set[Type0]], E ext.Typed[ext.Fun2[Type0, Type0, Bool]], O ext.Typed[ext.Set[Type0]], D ext.Typed[ext.Fun2[Type0, Type1, Bool]], M ext.Typed[ScmModel[Type2, Type1, Type0]], X, K ext.Typed[ext.Set[Type0]], v ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindI[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindA[Type2]()).At(V, E, O, D, M, X, K, v)
 }
 
@@ -299,7 +300,7 @@ func (th positiveInterventionalThm) Read(instance any) positiveInterventionalRea
 	return positiveInterventionalReading{fact: Read(th.entry, instance)}
 }
 
-func (th positiveInterventionalReading) At[Type0, Type1 TypePhantom](X, K Typed[Set[Type0]], v Typed[Fun[Type0, Type1]]) Fact {
+func (th positiveInterventionalReading) At[Type0, Type1 TypePhantom](X, K ext.Typed[ext.Set[Type0]], v ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.fact.At(X, K, v)
 }
 
@@ -319,6 +320,6 @@ func (th positiveScmDefThm) Inst(bindI, bindB, bindA TypeBinding) Fact {
 	return Inst(th.entry, bindI, bindB, bindA)
 }
 
-func (th positiveScmDefThm) At[Type0, Type1, Type2 TypePhantom](V Typed[Set[Type0]], E Typed[Fun2[Type0, Type0, Bool]], O Typed[Set[Type0]], D Typed[Fun2[Type0, Type1, Bool]], M Typed[ScmModel[Type2, Type1, Type0]]) Fact {
+func (th positiveScmDefThm) At[Type0, Type1, Type2 TypePhantom](V ext.Typed[ext.Set[Type0]], E ext.Typed[ext.Fun2[Type0, Type0, Bool]], O ext.Typed[ext.Set[Type0]], D ext.Typed[ext.Fun2[Type0, Type1, Bool]], M ext.Typed[ScmModel[Type2, Type1, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindI[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindA[Type2]()).At(V, E, O, D, M)
 }

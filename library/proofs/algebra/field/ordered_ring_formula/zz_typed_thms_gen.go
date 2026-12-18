@@ -8,6 +8,7 @@ package ordered_ring_formula
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -41,7 +42,7 @@ func (th closedEnvironmentThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th closedEnvironmentThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], ρ Typed[Fun[Nat, Type0]], φ Typed[Formula[IntegerPolynomial]]) Fact {
+func (th closedEnvironmentThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], ρ ext.Typed[ext.Fun[Nat, Type0]], φ ext.Typed[Formula[IntegerPolynomial]]) Fact {
 	return th.Inst[Type0]().At(F, lt, ρ, φ)
 }
 
@@ -53,7 +54,7 @@ func (th closedEnvironmentThm) Read(instance any) closedEnvironmentReading {
 	return closedEnvironmentReading{fact: Read(th.entry, instance)}
 }
 
-func (th closedEnvironmentReading) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], ρ Typed[Fun[Nat, Type0]]) Fact {
+func (th closedEnvironmentReading) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], ρ ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(F, lt, ρ)
 }
 
@@ -69,7 +70,7 @@ func (th eliminationAlongInjectionThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th eliminationAlongInjectionThm) At[Type0, Type1 TypePhantom](φ, ψ Typed[Formula[IntegerPolynomial]], i Typed[Fun[Type0, Type1]]) Fact {
+func (th eliminationAlongInjectionThm) At[Type0, Type1 TypePhantom](φ, ψ ext.Typed[Formula[IntegerPolynomial]], i ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(φ, ψ, i)
 }
 
@@ -81,7 +82,7 @@ func (th eliminationAlongInjectionThm) Read(instance any) eliminationAlongInject
 	return eliminationAlongInjectionReading{fact: Read(th.entry, instance)}
 }
 
-func (th eliminationAlongInjectionReading) At[Type0, Type1 TypePhantom](ψ Typed[Formula[IntegerPolynomial]], i Typed[Fun[Type0, Type1]]) Fact {
+func (th eliminationAlongInjectionReading) At[Type0, Type1 TypePhantom](ψ ext.Typed[Formula[IntegerPolynomial]], i ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.fact.At(ψ, i)
 }
 
@@ -97,7 +98,7 @@ func (th environmentCongruenceThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th environmentCongruenceThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], ρ, σ Typed[Fun[Nat, Type0]], φ Typed[Formula[IntegerPolynomial]]) Fact {
+func (th environmentCongruenceThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], ρ, σ ext.Typed[ext.Fun[Nat, Type0]], φ ext.Typed[Formula[IntegerPolynomial]]) Fact {
 	return th.Inst[Type0]().At(F, lt, ρ, σ, φ)
 }
 
@@ -109,7 +110,7 @@ func (th environmentCongruenceThm) Read(instance any) environmentCongruenceReadi
 	return environmentCongruenceReading{fact: Read(th.entry, instance)}
 }
 
-func (th environmentCongruenceReading) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], ρ, σ Typed[Fun[Nat, Type0]]) Fact {
+func (th environmentCongruenceReading) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], ρ, σ ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(F, lt, ρ, σ)
 }
 
@@ -125,7 +126,7 @@ func (th ontoInvariantThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th ontoInvariantThm) At[Type0, Type1 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], G Typed[FieldOps[Type1]], ls Typed[Fun2[Type1, Type1, Bool]], i Typed[Fun[Type0, Type1]], ρ Typed[Fun[Nat, Type0]], φ Typed[Formula[IntegerPolynomial]]) Fact {
+func (th ontoInvariantThm) At[Type0, Type1 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], G ext.Typed[FieldOps[Type1]], ls ext.Typed[ext.Fun2[Type1, Type1, Bool]], i ext.Typed[ext.Fun[Type0, Type1]], ρ ext.Typed[ext.Fun[Nat, Type0]], φ ext.Typed[Formula[IntegerPolynomial]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(F, lt, G, ls, i, ρ, φ)
 }
 
@@ -137,7 +138,7 @@ func (th ontoInvariantThm) Read(instance any) ontoInvariantReading {
 	return ontoInvariantReading{fact: Read(th.entry, instance)}
 }
 
-func (th ontoInvariantReading) At[Type0, Type1 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], G Typed[FieldOps[Type1]], ls Typed[Fun2[Type1, Type1, Bool]], i Typed[Fun[Type0, Type1]], ρ Typed[Fun[Nat, Type0]]) Fact {
+func (th ontoInvariantReading) At[Type0, Type1 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], G ext.Typed[FieldOps[Type1]], ls ext.Typed[ext.Fun2[Type1, Type1, Bool]], i ext.Typed[ext.Fun[Type0, Type1]], ρ ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(F, lt, G, ls, i, ρ)
 }
 
@@ -153,7 +154,7 @@ func (th orderedAtomEmbeddingThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th orderedAtomEmbeddingThm) At[Type0, Type1 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], G Typed[FieldOps[Type1]], ls Typed[Fun2[Type1, Type1, Bool]], i Typed[Fun[Type0, Type1]]) Fact {
+func (th orderedAtomEmbeddingThm) At[Type0, Type1 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], G ext.Typed[FieldOps[Type1]], ls ext.Typed[ext.Fun2[Type1, Type1, Bool]], i ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(F, lt, G, ls, i)
 }
 
@@ -173,7 +174,7 @@ func (th orderedRingFormulaAtomDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th orderedRingFormulaAtomDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], p Typed[IntegerPolynomial], ρ Typed[Fun[Nat, Type0]]) Fact {
+func (th orderedRingFormulaAtomDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], p ext.Typed[IntegerPolynomial], ρ ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(F, lt, p, ρ)
 }
 
@@ -193,7 +194,7 @@ func (th orderedRingFormulaEvalDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th orderedRingFormulaEvalDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], ρ Typed[Fun[Nat, Type0]], φ Typed[Formula[IntegerPolynomial]]) Fact {
+func (th orderedRingFormulaEvalDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], ρ ext.Typed[ext.Fun[Nat, Type0]], φ ext.Typed[Formula[IntegerPolynomial]]) Fact {
 	return th.Inst[Type0]().At(F, lt, ρ, φ)
 }
 
@@ -213,7 +214,7 @@ func (th orderedRingFormulaTruthDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th orderedRingFormulaTruthDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], φ Typed[Formula[IntegerPolynomial]]) Fact {
+func (th orderedRingFormulaTruthDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], φ ext.Typed[Formula[IntegerPolynomial]]) Fact {
 	return th.Inst[Type0]().At(F, lt, φ)
 }
 
@@ -229,7 +230,7 @@ func (th quantifierFreeEmbeddingThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th quantifierFreeEmbeddingThm) At[Type0, Type1 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], G Typed[FieldOps[Type1]], ls Typed[Fun2[Type1, Type1, Bool]], i Typed[Fun[Type0, Type1]], ρ Typed[Fun[Nat, Type0]], φ Typed[Formula[IntegerPolynomial]]) Fact {
+func (th quantifierFreeEmbeddingThm) At[Type0, Type1 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], G ext.Typed[FieldOps[Type1]], ls ext.Typed[ext.Fun2[Type1, Type1, Bool]], i ext.Typed[ext.Fun[Type0, Type1]], ρ ext.Typed[ext.Fun[Nat, Type0]], φ ext.Typed[Formula[IntegerPolynomial]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(F, lt, G, ls, i, ρ, φ)
 }
 
@@ -241,7 +242,7 @@ func (th quantifierFreeEmbeddingThm) Read(instance any) quantifierFreeEmbeddingR
 	return quantifierFreeEmbeddingReading{fact: Read(th.entry, instance)}
 }
 
-func (th quantifierFreeEmbeddingReading) At[Type0, Type1 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], G Typed[FieldOps[Type1]], ls Typed[Fun2[Type1, Type1, Bool]], i Typed[Fun[Type0, Type1]], ρ Typed[Fun[Nat, Type0]]) Fact {
+func (th quantifierFreeEmbeddingReading) At[Type0, Type1 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], G ext.Typed[FieldOps[Type1]], ls ext.Typed[ext.Fun2[Type1, Type1, Bool]], i ext.Typed[ext.Fun[Type0, Type1]], ρ ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(F, lt, G, ls, i, ρ)
 }
 
@@ -257,7 +258,7 @@ func (th quantifierFreeSentenceTransferThm) Inst(bindA, bindB TypeBinding) Fact 
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th quantifierFreeSentenceTransferThm) At[Type0, Type1 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], G Typed[FieldOps[Type1]], ls Typed[Fun2[Type1, Type1, Bool]], φ Typed[Formula[IntegerPolynomial]]) Fact {
+func (th quantifierFreeSentenceTransferThm) At[Type0, Type1 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], G ext.Typed[FieldOps[Type1]], ls ext.Typed[ext.Fun2[Type1, Type1, Bool]], φ ext.Typed[Formula[IntegerPolynomial]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(F, lt, G, ls, φ)
 }
 
@@ -272,7 +273,7 @@ func (th quantifierFreeSentenceTransferThm) Read[S interface {
 	return quantifierFreeSentenceTransferReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th quantifierFreeSentenceTransferReading[Car0]) At[Type1 TypePhantom](G Typed[FieldOps[Type1]], ls Typed[Fun2[Type1, Type1, Bool]], φ Typed[Formula[IntegerPolynomial]]) Fact {
+func (th quantifierFreeSentenceTransferReading[Car0]) At[Type1 TypePhantom](G ext.Typed[FieldOps[Type1]], ls ext.Typed[ext.Fun2[Type1, Type1, Bool]], φ ext.Typed[Formula[IntegerPolynomial]]) Fact {
 	return th.fact.At(G, ls, φ)
 }
 
@@ -288,7 +289,7 @@ func (th transportOrderedFieldInvariantThm) Inst(bindA, bindB TypeBinding) Fact 
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th transportOrderedFieldInvariantThm) At[Type0, Type1 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], i Typed[Fun[Type0, Type1]], ρ Typed[Fun[Nat, Type0]], φ Typed[Formula[IntegerPolynomial]]) Fact {
+func (th transportOrderedFieldInvariantThm) At[Type0, Type1 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], i ext.Typed[ext.Fun[Type0, Type1]], ρ ext.Typed[ext.Fun[Nat, Type0]], φ ext.Typed[Formula[IntegerPolynomial]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(F, lt, i, ρ, φ)
 }
 
@@ -303,7 +304,7 @@ func (th transportOrderedFieldInvariantThm) Read[S interface {
 	return transportOrderedFieldInvariantReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th transportOrderedFieldInvariantReading[Car0]) At[Type0, Type1 TypePhantom](i Typed[Fun[Type0, Type1]], ρ Typed[Fun[Nat, Type0]], φ Typed[Formula[IntegerPolynomial]]) Fact {
+func (th transportOrderedFieldInvariantReading[Car0]) At[Type0, Type1 TypePhantom](i ext.Typed[ext.Fun[Type0, Type1]], ρ ext.Typed[ext.Fun[Nat, Type0]], φ ext.Typed[Formula[IntegerPolynomial]]) Fact {
 	return th.fact.At(i, ρ, φ)
 }
 
@@ -319,7 +320,7 @@ func (th transportRealClosedFieldThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th transportRealClosedFieldThm) At[Type0, Type1 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], i Typed[Fun[Type0, Type1]]) Fact {
+func (th transportRealClosedFieldThm) At[Type0, Type1 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], i ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(F, lt, i)
 }
 
@@ -334,6 +335,6 @@ func (th transportRealClosedFieldThm) Read[S interface {
 	return transportRealClosedFieldReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th transportRealClosedFieldReading[Car0]) At[Type0, Type1 TypePhantom](i Typed[Fun[Type0, Type1]]) Fact {
+func (th transportRealClosedFieldReading[Car0]) At[Type0, Type1 TypePhantom](i ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.fact.At(i)
 }

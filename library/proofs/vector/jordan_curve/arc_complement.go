@@ -30,16 +30,16 @@ import (
 // meets the path-connected exterior of a square enclosing the arc.
 var ArcComplementPathConnected = arcComplementPathConnectedThm{family.Add(registry.ProofEntry{
 	Name: "ArcComplementPathConnected",
-	Key:  "prop_4e612da14892e23c",
+	Key:  "prop_e8dd8509095a608a",
 	Reading: "The homeomorphism with ⟦0, 1⟧ is load-bearing: a circle " +
 		"separates the plane (JordanCurve). s ⊆ ℝ² makes the subspace's points s.",
 	Build: family.Sections(Statement{
 		Binders: "∀s:set(num → real).",
 		Hypotheses: []string{
-			"s ⊆ «plane»",
+			"s ⊆ vec_plane",
 			"homeomorphic(«I», subtopology(euclidean_topology(2), s))",
 		},
-		Conclusion: "path_connected_in(euclidean_topology(2), «plane» ∖ s)",
+		Conclusion: "path_connected_in(euclidean_topology(2), vec_plane ∖ s)",
 		Abbrev: Abbrev{
 			{Name: "clip", Text: "λt:real. max(&0, min(&1, t))"},
 			{Name: "arcComplement", Text: "⋃euclidean_topology(2) ∖ s"},
@@ -663,8 +663,8 @@ var ArcComplementPathConnected = arcComplementPathConnectedThm{family.Add(regist
 					BySets(enclosed))
 				exteriorAsCut := a.Have(
 					"the exterior of the square is the plane less the closed square",
-					"«exterior» = «plane» ∖ «coordBox»(⟦-R, R⟧, ⟦-R, R⟧)",
-					Simp(Fwd(euclidean_topology.EuclideanSpace)),
+					"«exterior» = vec_plane ∖ «coordBox»(⟦-R, R⟧, ⟦-R, R⟧)",
+					Simp(Fwd(euclidean_topology.EuclideanSpace), Fwd(euclidean.VecPlaneDef)),
 					BySets())
 				exteriorPathConnected := a.Have(
 					"so it is path connected in the plane",
@@ -840,8 +840,9 @@ var ArcComplementPathConnected = arcComplementPathConnectedThm{family.Add(regist
 					"the arc subspace has exactly the points of the arc",
 					"⋃subtopology(euclidean_topology(2), s) = s",
 					By(
+						Normalized,
 						inPlane,
-						euclidean_topology.EuclideanSpace.At(two),
+						EuclideanPlanePoints,
 						topological_space.SubtopologySpaceOfSubset.At(plane, s)))
 				intervalPoints := a.Have(
 					"the interval subspace has exactly the points of the interval",
@@ -996,7 +997,7 @@ var ArcComplementPathConnected = arcComplementPathConnectedThm{family.Add(regist
 					}))
 				a.Show(
 					"the complement of a closed retract lying in a square is path connected",
-					Simp(Rev(euclidean_topology.EuclideanSpace)),
+					Simp(Rev(EuclideanPlanePoints)),
 					By(
 						closed,
 						positive,

@@ -8,6 +8,7 @@ package algebraic_closure
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -53,7 +54,7 @@ func (th adjoinEmbeddingClosedThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th adjoinEmbeddingClosedThm) At[Type0, Type1 TypePhantom](L Typed[FieldOps[Type0]], T Typed[FieldOps[Type1]], K Typed[Set[Type0]], z Typed[Type0], f Typed[Fun[Type0, Type1]]) Fact {
+func (th adjoinEmbeddingClosedThm) At[Type0, Type1 TypePhantom](L ext.Typed[FieldOps[Type0]], T ext.Typed[FieldOps[Type1]], K ext.Typed[ext.Set[Type0]], z ext.Typed[Type0], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(L, T, K, z, f)
 }
 
@@ -68,7 +69,7 @@ func (th adjoinEmbeddingClosedThm) Read[S interface {
 	return adjoinEmbeddingClosedReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th adjoinEmbeddingClosedReading[Car0]) At[Type0, Type1 TypePhantom](T Typed[FieldOps[Type1]], K Typed[Set[Type0]], z *Member[Type0, Car0], f Typed[Fun[Type0, Type1]]) proof.PremiseGroup {
+func (th adjoinEmbeddingClosedReading[Car0]) At[Type0, Type1 TypePhantom](T ext.Typed[FieldOps[Type1]], K ext.Typed[ext.Set[Type0]], z *proof.Member[Type0, Car0], f ext.Typed[ext.Fun[Type0, Type1]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(T, K, z, f), z)
 }
 
@@ -84,7 +85,7 @@ func (th algebraicClosureFieldOnThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th algebraicClosureFieldOnThm) At[Type0 TypePhantom](K Typed[FieldOps[Type0]]) Fact {
+func (th algebraicClosureFieldOnThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(K)
 }
 
@@ -111,7 +112,7 @@ func (th algebraicClosureInHostThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th algebraicClosureInHostThm) At[Type0 TypePhantom](K Typed[FieldOps[Type0]]) Fact {
+func (th algebraicClosureInHostThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(K)
 }
 
@@ -138,7 +139,7 @@ func (th algebraicElementsAlgebraicallyClosedThm) Inst[Type0 TypePhantom]() Fact
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th algebraicElementsAlgebraicallyClosedThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k Typed[Set[Type0]]) Fact {
+func (th algebraicElementsAlgebraicallyClosedThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, k)
 }
 
@@ -153,7 +154,7 @@ func (th algebraicElementsAlgebraicallyClosedThm) Read[S interface {
 	return algebraicElementsAlgebraicallyClosedReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th algebraicElementsAlgebraicallyClosedReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]]) Fact {
+func (th algebraicElementsAlgebraicallyClosedReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(k)
 }
 
@@ -169,7 +170,7 @@ func (th algebraicElementsClosedThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th algebraicElementsClosedThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k Typed[Set[Type0]], p Typed[Fun[Nat, Type0]]) Fact {
+func (th algebraicElementsClosedThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(M, k, p)
 }
 
@@ -184,7 +185,7 @@ func (th algebraicElementsClosedThm) Read[S interface {
 	return algebraicElementsClosedReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th algebraicElementsClosedReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], p Typed[Fun[Nat, Type0]]) Fact {
+func (th algebraicElementsClosedReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(k, p)
 }
 
@@ -200,7 +201,7 @@ func (th algebraicExtensionBoundThm) Inst(bindB, bindA TypeBinding) Fact {
 	return Inst(th.entry, bindB, bindA)
 }
 
-func (th algebraicExtensionBoundThm) At[Type0, Type1 TypePhantom](L Typed[FieldOps[Type0]], ι Typed[Fun[Type1, Type0]], k Typed[Set[Type1]]) Fact {
+func (th algebraicExtensionBoundThm) At[Type0, Type1 TypePhantom](L ext.Typed[FieldOps[Type0]], ι ext.Typed[ext.Fun[Type1, Type0]], k ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1]()).At(L, ι, k)
 }
 
@@ -215,7 +216,7 @@ func (th algebraicExtensionBoundThm) Read[S interface {
 	return algebraicExtensionBoundReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th algebraicExtensionBoundReading[Car0]) At[Type0, Type1 TypePhantom](ι Typed[Fun[Type1, Type0]], k Typed[Set[Type1]]) Fact {
+func (th algebraicExtensionBoundReading[Car0]) At[Type0, Type1 TypePhantom](ι ext.Typed[ext.Fun[Type1, Type0]], k ext.Typed[ext.Set[Type1]]) Fact {
 	return th.fact.At(ι, k)
 }
 
@@ -231,7 +232,7 @@ func (th algebraicExtensionEmbeddingThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th algebraicExtensionEmbeddingThm) At[Type0, Type1 TypePhantom](L Typed[FieldOps[Type0]], T Typed[FieldOps[Type1]], D, E Typed[Set[Type0]], f Typed[Fun[Type0, Type1]]) Fact {
+func (th algebraicExtensionEmbeddingThm) At[Type0, Type1 TypePhantom](L ext.Typed[FieldOps[Type0]], T ext.Typed[FieldOps[Type1]], D, E ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(L, T, D, E, f)
 }
 
@@ -246,7 +247,7 @@ func (th algebraicExtensionEmbeddingThm) Read[S interface {
 	return algebraicExtensionEmbeddingReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th algebraicExtensionEmbeddingReading[Car0]) At[Type0, Type1 TypePhantom](T Typed[FieldOps[Type1]], D, E Typed[Set[Type0]], f Typed[Fun[Type0, Type1]]) Fact {
+func (th algebraicExtensionEmbeddingReading[Car0]) At[Type0, Type1 TypePhantom](T ext.Typed[FieldOps[Type1]], D, E ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.fact.At(T, D, E, f)
 }
 
@@ -262,7 +263,7 @@ func (th algebraicExtensionRoomThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th algebraicExtensionRoomThm) At[Type0 TypePhantom](L Typed[FieldOps[Set[Prod[Nat, Fun[Nat, Type0]]]]], ι Typed[Fun2[Type0, Prod[Nat, Fun[Nat, Type0]], Bool]], k Typed[Set[Type0]]) Fact {
+func (th algebraicExtensionRoomThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[ext.Set[ext.Prod[Nat, ext.Fun[Nat, Type0]]]]], ι ext.Typed[ext.Fun2[Type0, ext.Prod[Nat, ext.Fun[Nat, Type0]], Bool]], k ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, ι, k)
 }
 
@@ -277,7 +278,7 @@ func (th algebraicExtensionRoomThm) Read[S interface {
 	return algebraicExtensionRoomReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th algebraicExtensionRoomReading[Car0]) At[Type0 TypePhantom](ι Typed[Fun2[Type0, Prod[Nat, Fun[Nat, Type0]], Bool]], k Typed[Set[Type0]]) Fact {
+func (th algebraicExtensionRoomReading[Car0]) At[Type0 TypePhantom](ι ext.Typed[ext.Fun2[Type0, ext.Prod[Nat, ext.Fun[Nat, Type0]], Bool]], k ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(ι, k)
 }
 
@@ -293,7 +294,7 @@ func (th algebraicOverTransportThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th algebraicOverTransportThm) At[Type0, Type1 TypePhantom](ι Typed[Fun[Type0, Type1]], F Typed[FieldOps[Type0]], K Typed[Set[Type0]], x Typed[Type0]) Fact {
+func (th algebraicOverTransportThm) At[Type0, Type1 TypePhantom](ι ext.Typed[ext.Fun[Type0, Type1]], F ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(ι, F, K, x)
 }
 
@@ -308,7 +309,7 @@ func (th algebraicOverTransportThm) Read[S interface {
 	return algebraicOverTransportReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th algebraicOverTransportReading[Car0]) At[Type0, Type1 TypePhantom](ι Typed[Fun[Type0, Type1]], K Typed[Set[Type0]], x *Member[Type0, Car0]) proof.PremiseGroup {
+func (th algebraicOverTransportReading[Car0]) At[Type0, Type1 TypePhantom](ι ext.Typed[ext.Fun[Type0, Type1]], K ext.Typed[ext.Set[Type0]], x *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(ι, K, x), x)
 }
 
@@ -328,7 +329,7 @@ func (th algebraicallyClosedDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th algebraicallyClosedDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]]) Fact {
+func (th algebraicallyClosedDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(F)
 }
 
@@ -344,7 +345,7 @@ func (th algebraicallyClosedFieldOnThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.ProofEntry)
 }
 
-func (th algebraicallyClosedFieldOnThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]]) Fact {
+func (th algebraicallyClosedFieldOnThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(F)
 }
 
@@ -360,7 +361,7 @@ func (th algebraicallyClosedFieldOnIffThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th algebraicallyClosedFieldOnIffThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]]) Fact {
+func (th algebraicallyClosedFieldOnIffThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(F)
 }
 
@@ -376,7 +377,7 @@ func (th chainUnionExtendsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chainUnionExtendsThm) At[Type0 TypePhantom](c Typed[Set[FieldOps[Type0]]], F Typed[FieldOps[Type0]]) Fact {
+func (th chainUnionExtendsThm) At[Type0 TypePhantom](c ext.Typed[ext.Set[FieldOps[Type0]]], F ext.Typed[FieldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(c, F)
 }
 
@@ -400,7 +401,7 @@ func (th chainUnionFieldOnThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chainUnionFieldOnThm) At[Type0 TypePhantom](c Typed[Set[FieldOps[Type0]]], K Typed[Set[Type0]]) Fact {
+func (th chainUnionFieldOnThm) At[Type0 TypePhantom](c ext.Typed[ext.Set[FieldOps[Type0]]], K ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(c, K)
 }
 
@@ -416,7 +417,7 @@ func (th closedFieldEmbeddingThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th closedFieldEmbeddingThm) At[Type0 TypePhantom](K Typed[FieldOps[Type0]]) Fact {
+func (th closedFieldEmbeddingThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(K)
 }
 
@@ -443,7 +444,7 @@ func (th closedFieldImageContainsAlgebraicThm) Inst(bindA, bindB TypeBinding) Fa
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th closedFieldImageContainsAlgebraicThm) At[Type0, Type1 TypePhantom](F Typed[FieldOps[Type0]], L Typed[FieldOps[Type1]], f Typed[Fun[Type0, Type1]], z Typed[Type1]) Fact {
+func (th closedFieldImageContainsAlgebraicThm) At[Type0, Type1 TypePhantom](F ext.Typed[FieldOps[Type0]], L ext.Typed[FieldOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], z ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(F, L, f, z)
 }
 
@@ -458,7 +459,7 @@ func (th closedFieldImageContainsAlgebraicThm) Read[S interface {
 	return closedFieldImageContainsAlgebraicReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th closedFieldImageContainsAlgebraicReading[Car0]) At[Type0, Type1 TypePhantom](L Typed[FieldOps[Type1]], f Typed[Fun[Type0, Type1]], z Typed[Type1]) Fact {
+func (th closedFieldImageContainsAlgebraicReading[Car0]) At[Type0, Type1 TypePhantom](L ext.Typed[FieldOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], z ext.Typed[Type1]) Fact {
 	return th.fact.At(L, f, z)
 }
 
@@ -474,7 +475,7 @@ func (th closedFieldSplitsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th closedFieldSplitsThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], p Typed[Fun[Nat, Type0]]) Fact {
+func (th closedFieldSplitsThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(M, p)
 }
 
@@ -489,7 +490,7 @@ func (th closedFieldSplitsThm) Read[S interface {
 	return closedFieldSplitsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th closedFieldSplitsReading[Car0]) At[Type0 TypePhantom](p Typed[Fun[Nat, Type0]]) Fact {
+func (th closedFieldSplitsReading[Car0]) At[Type0 TypePhantom](p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(p)
 }
 
@@ -505,7 +506,7 @@ func (th closureEmbeddingInjectiveThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th closureEmbeddingInjectiveThm) At[Type0 TypePhantom](s Typed[Set[Type0]]) Fact {
+func (th closureEmbeddingInjectiveThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s)
 }
 
@@ -521,7 +522,7 @@ func (th fieldEmbeddingIntegralThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th fieldEmbeddingIntegralThm) At[Type0, Type1 TypePhantom](F Typed[FieldOps[Type0]], G Typed[FieldOps[Type1]], ι Typed[Fun[Type0, Type1]], S Typed[Set[Type0]], x Typed[Type0]) Fact {
+func (th fieldEmbeddingIntegralThm) At[Type0, Type1 TypePhantom](F ext.Typed[FieldOps[Type0]], G ext.Typed[FieldOps[Type1]], ι ext.Typed[ext.Fun[Type0, Type1]], S ext.Typed[ext.Set[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(F, G, ι, S, x)
 }
 
@@ -536,7 +537,7 @@ func (th fieldEmbeddingIntegralThm) Read[S interface {
 	return fieldEmbeddingIntegralReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEmbeddingIntegralReading[Car0]) At[Type0, Type1 TypePhantom](G Typed[FieldOps[Type1]], ι Typed[Fun[Type0, Type1]], S Typed[Set[Type0]], x *Member[Type0, Car0]) proof.PremiseGroup {
+func (th fieldEmbeddingIntegralReading[Car0]) At[Type0, Type1 TypePhantom](G ext.Typed[FieldOps[Type1]], ι ext.Typed[ext.Fun[Type0, Type1]], S ext.Typed[ext.Set[Type0]], x *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(G, ι, S, x), x)
 }
 
@@ -552,7 +553,7 @@ func (th fieldEmbeddingReflectsIntegralThm) Inst(bindA, bindB TypeBinding) Fact 
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th fieldEmbeddingReflectsIntegralThm) At[Type0, Type1 TypePhantom](F Typed[FieldOps[Type0]], G Typed[FieldOps[Type1]], ι Typed[Fun[Type0, Type1]], S Typed[Set[Type0]], x Typed[Type0]) Fact {
+func (th fieldEmbeddingReflectsIntegralThm) At[Type0, Type1 TypePhantom](F ext.Typed[FieldOps[Type0]], G ext.Typed[FieldOps[Type1]], ι ext.Typed[ext.Fun[Type0, Type1]], S ext.Typed[ext.Set[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(F, G, ι, S, x)
 }
 
@@ -567,7 +568,7 @@ func (th fieldEmbeddingReflectsIntegralThm) Read[S interface {
 	return fieldEmbeddingReflectsIntegralReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEmbeddingReflectsIntegralReading[Car0]) At[Type0, Type1 TypePhantom](G Typed[FieldOps[Type1]], ι Typed[Fun[Type0, Type1]], S Typed[Set[Type0]], x *Member[Type0, Car0]) proof.PremiseGroup {
+func (th fieldEmbeddingReflectsIntegralReading[Car0]) At[Type0, Type1 TypePhantom](G ext.Typed[FieldOps[Type1]], ι ext.Typed[ext.Fun[Type0, Type1]], S ext.Typed[ext.Set[Type0]], x *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(G, ι, S, x), x)
 }
 
@@ -583,7 +584,7 @@ func (th fieldEmbeddingReflectsSeparableThm) Inst(bindA, bindB TypeBinding) Fact
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th fieldEmbeddingReflectsSeparableThm) At[Type0, Type1 TypePhantom](F Typed[FieldOps[Type0]], G Typed[FieldOps[Type1]], ι Typed[Fun[Type0, Type1]], k Typed[Set[Type0]], x Typed[Type0]) Fact {
+func (th fieldEmbeddingReflectsSeparableThm) At[Type0, Type1 TypePhantom](F ext.Typed[FieldOps[Type0]], G ext.Typed[FieldOps[Type1]], ι ext.Typed[ext.Fun[Type0, Type1]], k ext.Typed[ext.Set[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(F, G, ι, k, x)
 }
 
@@ -598,7 +599,7 @@ func (th fieldEmbeddingReflectsSeparableThm) Read[S interface {
 	return fieldEmbeddingReflectsSeparableReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldEmbeddingReflectsSeparableReading[Car0]) At[Type0, Type1 TypePhantom](G Typed[FieldOps[Type1]], ι Typed[Fun[Type0, Type1]], k Typed[Set[Type0]], x *Member[Type0, Car0]) proof.PremiseGroup {
+func (th fieldEmbeddingReflectsSeparableReading[Car0]) At[Type0, Type1 TypePhantom](G ext.Typed[FieldOps[Type1]], ι ext.Typed[ext.Fun[Type0, Type1]], k ext.Typed[ext.Set[Type0]], x *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(G, ι, k, x), x)
 }
 
@@ -614,7 +615,7 @@ func (th fieldExtendsEvalThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldExtendsEvalThm) At[Type0 TypePhantom](F, G Typed[FieldOps[Type0]], K Typed[Set[Type0]], x Typed[Type0]) Fact {
+func (th fieldExtendsEvalThm) At[Type0 TypePhantom](F, G ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(F, G, K, x)
 }
 
@@ -629,7 +630,7 @@ func (th fieldExtendsEvalThm) Read[S interface {
 	return fieldExtendsEvalReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldExtendsEvalReading[Car0]) At[Type0 TypePhantom](G Typed[FieldOps[Type0]], K Typed[Set[Type0]], x *Member[Type0, Car0]) proof.PremiseGroup {
+func (th fieldExtendsEvalReading[Car0]) At[Type0 TypePhantom](G ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], x *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(G, K, x), x)
 }
 
@@ -645,7 +646,7 @@ func (th fieldExtendsHomomorphismThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldExtendsHomomorphismThm) At[Type0 TypePhantom](F, G Typed[FieldOps[Type0]]) Fact {
+func (th fieldExtendsHomomorphismThm) At[Type0 TypePhantom](F, G ext.Typed[FieldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(F, G)
 }
 
@@ -660,7 +661,7 @@ func (th fieldExtendsHomomorphismThm) Read[S interface {
 	return fieldExtendsHomomorphismReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldExtendsHomomorphismReading[Car0]) At[Type0 TypePhantom](G Typed[FieldOps[Type0]]) Fact {
+func (th fieldExtendsHomomorphismReading[Car0]) At[Type0 TypePhantom](G ext.Typed[FieldOps[Type0]]) Fact {
 	return th.fact.At(G)
 }
 
@@ -692,7 +693,7 @@ func (th fieldExtendsSubfieldThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldExtendsSubfieldThm) At[Type0 TypePhantom](F, G Typed[FieldOps[Type0]]) Fact {
+func (th fieldExtendsSubfieldThm) At[Type0 TypePhantom](F, G ext.Typed[FieldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(F, G)
 }
 
@@ -707,7 +708,7 @@ func (th fieldExtendsSubfieldThm) Read[S interface {
 	return fieldExtendsSubfieldReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldExtendsSubfieldReading[Car0]) At[Type0 TypePhantom](G Typed[FieldOps[Type0]]) Fact {
+func (th fieldExtendsSubfieldReading[Car0]) At[Type0 TypePhantom](G ext.Typed[FieldOps[Type0]]) Fact {
 	return th.fact.At(G)
 }
 
@@ -723,7 +724,7 @@ func (th fieldOnThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldOnThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]]) Fact {
+func (th fieldOnThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(F)
 }
 
@@ -746,7 +747,7 @@ func (th finiteAdjoinEmbeddingThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th finiteAdjoinEmbeddingThm) At[Type0, Type1 TypePhantom](L Typed[FieldOps[Type0]], T Typed[FieldOps[Type1]], K, S Typed[Set[Type0]], f Typed[Fun[Type0, Type1]]) Fact {
+func (th finiteAdjoinEmbeddingThm) At[Type0, Type1 TypePhantom](L ext.Typed[FieldOps[Type0]], T ext.Typed[FieldOps[Type1]], K, S ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(L, T, K, S, f)
 }
 
@@ -761,7 +762,7 @@ func (th finiteAdjoinEmbeddingThm) Read[S interface {
 	return finiteAdjoinEmbeddingReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th finiteAdjoinEmbeddingReading[Car0]) At[Type0, Type1 TypePhantom](T Typed[FieldOps[Type1]], K, S Typed[Set[Type0]], f Typed[Fun[Type0, Type1]]) Fact {
+func (th finiteAdjoinEmbeddingReading[Car0]) At[Type0, Type1 TypePhantom](T ext.Typed[FieldOps[Type1]], K, S ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.fact.At(T, K, S, f)
 }
 
@@ -777,7 +778,7 @@ func (th finiteExtensionEmbeddingThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th finiteExtensionEmbeddingThm) At[Type0, Type1 TypePhantom](L Typed[FieldOps[Type0]], T Typed[FieldOps[Type1]], D, E Typed[Set[Type0]], f Typed[Fun[Type0, Type1]]) Fact {
+func (th finiteExtensionEmbeddingThm) At[Type0, Type1 TypePhantom](L ext.Typed[FieldOps[Type0]], T ext.Typed[FieldOps[Type1]], D, E ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(L, T, D, E, f)
 }
 
@@ -792,7 +793,7 @@ func (th finiteExtensionEmbeddingThm) Read[S interface {
 	return finiteExtensionEmbeddingReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th finiteExtensionEmbeddingReading[Car0]) At[Type0, Type1 TypePhantom](T Typed[FieldOps[Type1]], D, E Typed[Set[Type0]], f Typed[Fun[Type0, Type1]]) Fact {
+func (th finiteExtensionEmbeddingReading[Car0]) At[Type0, Type1 TypePhantom](T ext.Typed[FieldOps[Type1]], D, E ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.fact.At(T, D, E, f)
 }
 
@@ -808,7 +809,7 @@ func (th fixedFieldEmbeddingExtendsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fixedFieldEmbeddingExtendsThm) At[Type0 TypePhantom](F, G Typed[FieldOps[Type0]], ι Typed[Fun[Type0, Type0]]) Fact {
+func (th fixedFieldEmbeddingExtendsThm) At[Type0 TypePhantom](F, G ext.Typed[FieldOps[Type0]], ι ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.Inst[Type0]().At(F, G, ι)
 }
 
@@ -823,7 +824,7 @@ func (th fixedFieldEmbeddingExtendsThm) Read[S interface {
 	return fixedFieldEmbeddingExtendsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fixedFieldEmbeddingExtendsReading[Car0]) At[Type0 TypePhantom](G Typed[FieldOps[Type0]], ι Typed[Fun[Type0, Type0]]) Fact {
+func (th fixedFieldEmbeddingExtendsReading[Car0]) At[Type0 TypePhantom](G ext.Typed[FieldOps[Type0]], ι ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.fact.At(G, ι)
 }
 
@@ -839,7 +840,7 @@ func (th integrallyClosedLyingOverThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integrallyClosedLyingOverThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S Typed[Set[Type0]], x Typed[Type0], m Typed[Set[Type0]]) Fact {
+func (th integrallyClosedLyingOverThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S ext.Typed[ext.Set[Type0]], x ext.Typed[Type0], m ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, S, x, m)
 }
 
@@ -854,7 +855,7 @@ func (th integrallyClosedLyingOverThm) Read[S interface {
 	return integrallyClosedLyingOverReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th integrallyClosedLyingOverReading[Car0]) At[Type0 TypePhantom](S Typed[Set[Type0]], x *Member[Type0, Car0], m Typed[Set[Type0]]) proof.PremiseGroup {
+func (th integrallyClosedLyingOverReading[Car0]) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], x *proof.Member[Type0, Car0], m ext.Typed[ext.Set[Type0]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(S, x, m), x)
 }
 
@@ -870,7 +871,7 @@ func (th maximalAlgebraicExtensionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th maximalAlgebraicExtensionThm) At[Type0 TypePhantom](K Typed[FieldOps[Type0]]) Fact {
+func (th maximalAlgebraicExtensionThm) At[Type0 TypePhantom](K ext.Typed[FieldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(K)
 }
 
@@ -897,7 +898,7 @@ func (th minimalPolynomialOverClosedThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th minimalPolynomialOverClosedThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], R, F Typed[Set[Type0]], x Typed[Type0]) Fact {
+func (th minimalPolynomialOverClosedThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], R, F ext.Typed[ext.Set[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, R, F, x)
 }
 
@@ -912,7 +913,7 @@ func (th minimalPolynomialOverClosedThm) Read[S interface {
 	return minimalPolynomialOverClosedReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th minimalPolynomialOverClosedReading[Car0]) At[Type0 TypePhantom](R, F Typed[Set[Type0]], x *Member[Type0, Car0]) proof.PremiseGroup {
+func (th minimalPolynomialOverClosedReading[Car0]) At[Type0 TypePhantom](R, F ext.Typed[ext.Set[Type0]], x *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(R, F, x), x)
 }
 
@@ -928,7 +929,7 @@ func (th monicCoefficientsFromRootsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th monicCoefficientsFromRootsThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], Ω Typed[Set[Type0]], h Typed[Fun[Nat, Type0]]) Fact {
+func (th monicCoefficientsFromRootsThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], Ω ext.Typed[ext.Set[Type0]], h ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(M, Ω, h)
 }
 
@@ -943,7 +944,7 @@ func (th monicCoefficientsFromRootsThm) Read[S interface {
 	return monicCoefficientsFromRootsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th monicCoefficientsFromRootsReading[Car0]) At[Type0 TypePhantom](Ω Typed[Set[Type0]], h Typed[Fun[Nat, Type0]]) Fact {
+func (th monicCoefficientsFromRootsReading[Car0]) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], h ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(Ω, h)
 }
 
@@ -959,7 +960,7 @@ func (th monicFactorCoefficientsAlgebraicThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th monicFactorCoefficientsAlgebraicThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k Typed[Set[Type0]], g, h Typed[Fun[Nat, Type0]], i Typed[Nat]) Fact {
+func (th monicFactorCoefficientsAlgebraicThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], g, h ext.Typed[ext.Fun[Nat, Type0]], i ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, k, g, h, i)
 }
 
@@ -974,7 +975,7 @@ func (th monicFactorCoefficientsAlgebraicThm) Read[S interface {
 	return monicFactorCoefficientsAlgebraicReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th monicFactorCoefficientsAlgebraicReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], g, h Typed[Fun[Nat, Type0]], i Typed[Nat]) Fact {
+func (th monicFactorCoefficientsAlgebraicReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], g, h ext.Typed[ext.Fun[Nat, Type0]], i ext.Typed[Nat]) Fact {
 	return th.fact.At(k, g, h, i)
 }
 
@@ -990,7 +991,7 @@ func (th monicFactorCoefficientsInClosedThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th monicFactorCoefficientsInClosedThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k Typed[Set[Type0]], g, h Typed[Fun[Nat, Type0]], i Typed[Nat]) Fact {
+func (th monicFactorCoefficientsInClosedThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], g, h ext.Typed[ext.Fun[Nat, Type0]], i ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, k, g, h, i)
 }
 
@@ -1005,7 +1006,7 @@ func (th monicFactorCoefficientsInClosedThm) Read[S interface {
 	return monicFactorCoefficientsInClosedReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th monicFactorCoefficientsInClosedReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], g, h Typed[Fun[Nat, Type0]], i Typed[Nat]) Fact {
+func (th monicFactorCoefficientsInClosedReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], g, h ext.Typed[ext.Fun[Nat, Type0]], i ext.Typed[Nat]) Fact {
 	return th.fact.At(k, g, h, i)
 }
 
@@ -1021,7 +1022,7 @@ func (th monicFactorCoefficientsIntegralThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th monicFactorCoefficientsIntegralThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], S Typed[Set[Type0]], g, h Typed[Fun[Nat, Type0]], i Typed[Nat]) Fact {
+func (th monicFactorCoefficientsIntegralThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], S ext.Typed[ext.Set[Type0]], g, h ext.Typed[ext.Fun[Nat, Type0]], i ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, S, g, h, i)
 }
 
@@ -1036,7 +1037,7 @@ func (th monicFactorCoefficientsIntegralThm) Read[S interface {
 	return monicFactorCoefficientsIntegralReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th monicFactorCoefficientsIntegralReading[Car0]) At[Type0 TypePhantom](S Typed[Set[Type0]], g, h Typed[Fun[Nat, Type0]], i Typed[Nat]) Fact {
+func (th monicFactorCoefficientsIntegralReading[Car0]) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], g, h ext.Typed[ext.Fun[Nat, Type0]], i ext.Typed[Nat]) Fact {
 	return th.fact.At(S, g, h, i)
 }
 
@@ -1052,7 +1053,7 @@ func (th monicFactorCoefficientsIntegralInClosedThm) Inst[Type0 TypePhantom]() F
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th monicFactorCoefficientsIntegralInClosedThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], S Typed[Set[Type0]], g, h Typed[Fun[Nat, Type0]], i Typed[Nat]) Fact {
+func (th monicFactorCoefficientsIntegralInClosedThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], S ext.Typed[ext.Set[Type0]], g, h ext.Typed[ext.Fun[Nat, Type0]], i ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, S, g, h, i)
 }
 
@@ -1067,7 +1068,7 @@ func (th monicFactorCoefficientsIntegralInClosedThm) Read[S interface {
 	return monicFactorCoefficientsIntegralInClosedReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th monicFactorCoefficientsIntegralInClosedReading[Car0]) At[Type0 TypePhantom](S Typed[Set[Type0]], g, h Typed[Fun[Nat, Type0]], i Typed[Nat]) Fact {
+func (th monicFactorCoefficientsIntegralInClosedReading[Car0]) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], g, h ext.Typed[ext.Fun[Nat, Type0]], i ext.Typed[Nat]) Fact {
 	return th.fact.At(S, g, h, i)
 }
 
@@ -1083,7 +1084,7 @@ func (th nonzeroValueThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th nonzeroValueThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], p Typed[Fun[Nat, Type0]]) Fact {
+func (th nonzeroValueThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(F, p)
 }
 
@@ -1098,7 +1099,7 @@ func (th nonzeroValueThm) Read[S interface {
 	return nonzeroValueReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th nonzeroValueReading[Car0]) At[Type0 TypePhantom](p Typed[Fun[Nat, Type0]]) Fact {
+func (th nonzeroValueReading[Car0]) At[Type0 TypePhantom](p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(p)
 }
 
@@ -1114,7 +1115,7 @@ func (th nthRootInClosedFieldThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th nthRootInClosedFieldThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], u Typed[Type0], n Typed[Nat]) Fact {
+func (th nthRootInClosedFieldThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], u ext.Typed[Type0], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(F, u, n)
 }
 
@@ -1129,7 +1130,7 @@ func (th nthRootInClosedFieldThm) Read[S interface {
 	return nthRootInClosedFieldReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th nthRootInClosedFieldReading[Car0]) At[Type0 TypePhantom](u *Member[Type0, Car0], n Typed[Nat]) proof.PremiseGroup {
+func (th nthRootInClosedFieldReading[Car0]) At[Type0 TypePhantom](u *proof.Member[Type0, Car0], n ext.Typed[Nat]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(u, n), u)
 }
 
@@ -1145,7 +1146,7 @@ func (th positiveDegreeRootThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th positiveDegreeRootThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], p Typed[Fun[Nat, Type0]]) Fact {
+func (th positiveDegreeRootThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(F, p)
 }
 
@@ -1160,7 +1161,7 @@ func (th positiveDegreeRootThm) Read[S interface {
 	return positiveDegreeRootReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th positiveDegreeRootReading[Car0]) At[Type0 TypePhantom](p Typed[Fun[Nat, Type0]]) Fact {
+func (th positiveDegreeRootReading[Car0]) At[Type0 TypePhantom](p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(p)
 }
 
@@ -1176,7 +1177,7 @@ func (th primeHoldsLinearFactorThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th primeHoldsLinearFactorThm) At[Type0, Type1 TypePhantom](M Typed[FieldOps[Type0]], R Typed[RingOps[Type1]], ι Typed[Fun[Type0, Type1]], P Typed[Set[Type1]], f Typed[Fun[Nat, Type0]], a, b Typed[Type1]) Fact {
+func (th primeHoldsLinearFactorThm) At[Type0, Type1 TypePhantom](M ext.Typed[FieldOps[Type0]], R ext.Typed[RingOps[Type1]], ι ext.Typed[ext.Fun[Type0, Type1]], P ext.Typed[ext.Set[Type1]], f ext.Typed[ext.Fun[Nat, Type0]], a, b ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, R, ι, P, f, a, b)
 }
 
@@ -1191,7 +1192,7 @@ func (th primeHoldsLinearFactorThm) Read[S interface {
 	return primeHoldsLinearFactorReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th primeHoldsLinearFactorReading[Car0]) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type1]], ι Typed[Fun[Type0, Type1]], P Typed[Set[Type1]], f Typed[Fun[Nat, Type0]], a, b Typed[Type1]) Fact {
+func (th primeHoldsLinearFactorReading[Car0]) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type1]], ι ext.Typed[ext.Fun[Type0, Type1]], P ext.Typed[ext.Set[Type1]], f ext.Typed[ext.Fun[Nat, Type0]], a, b ext.Typed[Type1]) Fact {
 	return th.fact.At(R, ι, P, f, a, b)
 }
 
@@ -1207,7 +1208,7 @@ func (th primitiveElementThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th primitiveElementThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], B, K Typed[Set[Type0]]) Fact {
+func (th primitiveElementThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], B, K ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, B, K)
 }
 
@@ -1222,7 +1223,7 @@ func (th primitiveElementThm) Read[S interface {
 	return primitiveElementReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th primitiveElementReading[Car0]) At[Type0 TypePhantom](B, K Typed[Set[Type0]]) Fact {
+func (th primitiveElementReading[Car0]) At[Type0 TypePhantom](B, K ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(B, K)
 }
 
@@ -1238,7 +1239,7 @@ func (th pseudoRemainderDecisionThm) Inst(bindB, bindA TypeBinding) Fact {
 	return Inst(th.entry, bindB, bindA)
 }
 
-func (th pseudoRemainderDecisionThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], g, h Typed[Fun[Nat, Type0]]) Fact {
+func (th pseudoRemainderDecisionThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], g, h ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1]()).At(R, g, h)
 }
 
@@ -1253,7 +1254,7 @@ func (th pseudoRemainderDecisionThm) Read[S interface {
 	return pseudoRemainderDecisionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th pseudoRemainderDecisionReading[Car0]) At[Type0 TypePhantom](g, h Typed[Fun[Nat, Type0]]) Fact {
+func (th pseudoRemainderDecisionReading[Car0]) At[Type0 TypePhantom](g, h ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(g, h)
 }
 
@@ -1269,7 +1270,7 @@ func (th rootAdjunctionInHostThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th rootAdjunctionInHostThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], p Typed[Fun[Nat, Type0]]) Fact {
+func (th rootAdjunctionInHostThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(F, p)
 }
 
@@ -1284,7 +1285,7 @@ func (th rootAdjunctionInHostThm) Read[S interface {
 	return rootAdjunctionInHostReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th rootAdjunctionInHostReading[Car0]) At[Type0 TypePhantom](p Typed[Fun[Nat, Type0]]) Fact {
+func (th rootAdjunctionInHostReading[Car0]) At[Type0 TypePhantom](p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(p)
 }
 
@@ -1300,7 +1301,7 @@ func (th rootAvoidanceThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th rootAvoidanceThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], p, q Typed[Fun[Nat, Type0]]) Fact {
+func (th rootAvoidanceThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], p, q ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(F, p, q)
 }
 
@@ -1315,7 +1316,7 @@ func (th rootAvoidanceThm) Read[S interface {
 	return rootAvoidanceReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th rootAvoidanceReading[Car0]) At[Type0 TypePhantom](p, q Typed[Fun[Nat, Type0]]) Fact {
+func (th rootAvoidanceReading[Car0]) At[Type0 TypePhantom](p, q ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(p, q)
 }
 
@@ -1331,7 +1332,7 @@ func (th rootsDivideDegreePowerThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th rootsDivideDegreePowerThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], p, q Typed[Fun[Nat, Type0]]) Fact {
+func (th rootsDivideDegreePowerThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], p, q ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(F, p, q)
 }
 
@@ -1346,7 +1347,7 @@ func (th rootsDivideDegreePowerThm) Read[S interface {
 	return rootsDivideDegreePowerReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th rootsDivideDegreePowerReading[Car0]) At[Type0 TypePhantom](p, q Typed[Fun[Nat, Type0]]) Fact {
+func (th rootsDivideDegreePowerReading[Car0]) At[Type0 TypePhantom](p, q ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(p, q)
 }
 
@@ -1362,7 +1363,7 @@ func (th separableAdjoinSeparableThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th separableAdjoinSeparableThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], F Typed[Set[Type0]], z, x Typed[Type0]) Fact {
+func (th separableAdjoinSeparableThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], F ext.Typed[ext.Set[Type0]], z, x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, F, z, x)
 }
 
@@ -1377,7 +1378,7 @@ func (th separableAdjoinSeparableThm) Read[S interface {
 	return separableAdjoinSeparableReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th separableAdjoinSeparableReading[Car0]) At[Type0 TypePhantom](F Typed[Set[Type0]], z *Member[Type0, Car0], x Typed[Type0]) proof.PremiseGroup {
+func (th separableAdjoinSeparableReading[Car0]) At[Type0 TypePhantom](F ext.Typed[ext.Set[Type0]], z *proof.Member[Type0, Car0], x ext.Typed[Type0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(F, z, x), z)
 }
 
@@ -1393,7 +1394,7 @@ func (th splittingFieldInClosedThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th splittingFieldInClosedThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]], p Typed[Fun[Nat, Type0]]) Fact {
+func (th splittingFieldInClosedThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(M, K, p)
 }
 
@@ -1408,7 +1409,7 @@ func (th splittingFieldInClosedThm) Read[S interface {
 	return splittingFieldInClosedReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th splittingFieldInClosedReading[Car0]) At[Type0 TypePhantom](K Typed[Set[Type0]], p Typed[Fun[Nat, Type0]]) Fact {
+func (th splittingFieldInClosedReading[Car0]) At[Type0 TypePhantom](K ext.Typed[ext.Set[Type0]], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(K, p)
 }
 
@@ -1428,7 +1429,7 @@ func (th chainUnionFieldDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chainUnionFieldDefThm) At[Type0 TypePhantom](c Typed[Set[FieldOps[Type0]]]) Fact {
+func (th chainUnionFieldDefThm) At[Type0 TypePhantom](c ext.Typed[ext.Set[FieldOps[Type0]]]) Fact {
 	return th.Inst[Type0]().At(c)
 }
 
@@ -1448,6 +1449,6 @@ func (th fieldExtendsDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldExtendsDefThm) At[Type0 TypePhantom](F, G Typed[FieldOps[Type0]]) Fact {
+func (th fieldExtendsDefThm) At[Type0 TypePhantom](F, G ext.Typed[FieldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(F, G)
 }

@@ -32,10 +32,9 @@ var ThresholdBasis = thresholdBasisThm{family.Add(registry.ProofEntry{
 			"        module_span(field_ring(F), M, image(x, {i:I | i ∈ J ∧ t ≤ w(i)})) = " +
 			"        module_span(field_ring(F), M, image(x, {i:I | i ∈ I ∧ t ≤ w(i)})))",
 	},
-		"R30 · §7 · Pressure/Mask/ProofPath. Scan by nonincreasing weight and retain a "+
-			"vector exactly when it adds a dimension. Induct on prefixes, allowing ties, "+
-			"repetitions and zero vectors. Write total weight using differences of successive "+
-			"distinct weights to obtain an optimal basis even for negative weights."),
+		"Scan by nonincreasing weight and retain a vector exactly when it adds a dimension. Induct on "+
+			"prefixes, allowing ties, repetitions and zero vectors. Write total weight using differences "+
+			"of successive distinct weights to obtain an optimal basis even for negative weights."),
 })}
 
 var PotentialTreeBasis = potentialTreeBasisThm{family.Add(registry.ProofEntry{
@@ -78,10 +77,9 @@ var PotentialTreeBasis = potentialTreeBasisThm{family.Add(registry.ProofEntry{
 			"            (∀e:set(B). e ∈ graph_edges(V, T) ⇒ F.sub(g(u(e)), g(v(e))) = w(e)) ⇒ " +
 			"            ∀a:B. a ∈ V ⇒ g(a) = h(a))",
 	},
-		"R31 · §7 · Pressure/Mask/ProofPath. Integrate along tree paths with coefficients "+
-			"0 and ±1. Cutting one edge and using the indicator potential of a component "+
-			"isolates its coefficient. Conversely, disconnected components violate uniqueness "+
-			"and a redundant edge imposes a path relation that prevents arbitrary assignments."),
+		"Integrate along tree paths with coefficients 0 and ±1. Cutting one edge and using the indicator "+
+			"potential of a component isolates its coefficient. Conversely, disconnected components violate "+
+			"uniqueness and a redundant edge imposes a path relation that prevents arbitrary assignments."),
 })}
 
 var TreeThresholdSpan = treeThresholdSpanThm{family.Add(registry.ProofEntry{
@@ -113,8 +111,8 @@ var TreeThresholdSpan = treeThresholdSpanThm{family.Add(registry.ProofEntry{
 		Conclusion: "graph_components(V, λx:B. λy:B. T(x, y) ∧ t ≤ w({x, y})) = " +
 			"graph_components(V, λx:B. λy:B. R(x, y) ∧ t ≤ w({x, y}))",
 	},
-		"R28 · §7 · Pressure/Mask/ProofPath. Translate equality of threshold spans "+
-			"into equality of components by R30 and R31. If the tree disconnected a "+
+		"Translate equality of threshold spans into equality of components by "+
+			"ThresholdBasis and PotentialTreeBasis. If the tree disconnected a "+
 			"threshold component, insert a high-weight edge across the split and remove "+
 			"a lower-weight edge on the tree path. This strictly improves the tree."),
 })}

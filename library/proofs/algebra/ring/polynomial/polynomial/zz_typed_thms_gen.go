@@ -8,6 +8,8 @@ package polynomial
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
+	"github.com/euc-ai/xugo/ext/dimtypes"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -41,7 +43,7 @@ func (th basisVectorMulThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th basisVectorMulThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], j, k Typed[Nat]) Fact {
+func (th basisVectorMulThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], j, k ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(R, j, k)
 }
 
@@ -56,7 +58,7 @@ func (th basisVectorMulThm) Read[S interface {
 	return basisVectorMulReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th basisVectorMulReading[Car0]) At(j, k Typed[Nat]) Fact {
+func (th basisVectorMulReading[Car0]) At(j, k ext.Typed[Nat]) Fact {
 	return th.fact.At(j, k)
 }
 
@@ -72,7 +74,7 @@ func (th basisVectorOverThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th basisVectorOverThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], k Typed[Nat]) Fact {
+func (th basisVectorOverThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], k ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(R, k)
 }
 
@@ -87,7 +89,7 @@ func (th basisVectorOverThm) Read[S interface {
 	return basisVectorOverReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th basisVectorOverReading[Car0]) At(k Typed[Nat]) Fact {
+func (th basisVectorOverReading[Car0]) At(k ext.Typed[Nat]) Fact {
 	return th.fact.At(k)
 }
 
@@ -103,7 +105,7 @@ func (th binomialConvolutionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th binomialConvolutionThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], c Typed[Type0], d, n Typed[Nat], f Typed[Fun[Nat, Type0]]) Fact {
+func (th binomialConvolutionThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], c ext.Typed[Type0], d, n ext.Typed[Nat], f ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, c, d, n, f)
 }
 
@@ -118,7 +120,7 @@ func (th binomialConvolutionThm) Read[S interface {
 	return binomialConvolutionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th binomialConvolutionReading[Car0]) At[Type0 TypePhantom](c *Member[Type0, Car0], d, n Typed[Nat], f Typed[Fun[Nat, Type0]]) proof.PremiseGroup {
+func (th binomialConvolutionReading[Car0]) At[Type0 TypePhantom](c *proof.Member[Type0, Car0], d, n ext.Typed[Nat], f ext.Typed[ext.Fun[Nat, Type0]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(c, d, n, f), c)
 }
 
@@ -134,7 +136,7 @@ func (th binomialOverThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th binomialOverThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], c Typed[Type0], d Typed[Nat]) Fact {
+func (th binomialOverThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], c ext.Typed[Type0], d ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(R, c, d)
 }
 
@@ -149,7 +151,7 @@ func (th binomialOverThm) Read[S interface {
 	return binomialOverReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th binomialOverReading[Car0]) At[Type0 TypePhantom](c *Member[Type0, Car0], d Typed[Nat]) proof.PremiseGroup {
+func (th binomialOverReading[Car0]) At[Type0 TypePhantom](c *proof.Member[Type0, Car0], d ext.Typed[Nat]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(c, d), c)
 }
 
@@ -165,7 +167,7 @@ func (th coefficientInThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th coefficientInThm) At[Type0 TypePhantom](zero Typed[Type0], c Typed[Set[Type0]], p Typed[Fun[Nat, Type0]], i Typed[Nat]) Fact {
+func (th coefficientInThm) At[Type0 TypePhantom](zero ext.Typed[Type0], c ext.Typed[ext.Set[Type0]], p ext.Typed[ext.Fun[Nat, Type0]], i ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(zero, c, p, i)
 }
 
@@ -177,7 +179,7 @@ func (th coefficientInThm) Read(instance any) coefficientInReading {
 	return coefficientInReading{fact: Read(th.entry, instance)}
 }
 
-func (th coefficientInReading) At(i Typed[Nat]) Fact {
+func (th coefficientInReading) At(i ext.Typed[Nat]) Fact {
 	return th.fact.At(i)
 }
 
@@ -193,7 +195,7 @@ func (th constantPolynomialHomomorphismThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th constantPolynomialHomomorphismThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]]) Fact {
+func (th constantPolynomialHomomorphismThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(R)
 }
 
@@ -213,6 +215,68 @@ func (th constantPolynomialHomomorphismThm) Read[S interface {
 	return constantPolynomialHomomorphismReading[Car0]{fact: Read(th.entry, instance)}
 }
 
+type convolutionPowerRingMapThm struct{ entry *registry.ProofEntry }
+
+func (th convolutionPowerRingMapThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th convolutionPowerRingMapThm) DepName() string { return th.entry.Name }
+
+func (th convolutionPowerRingMapThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th convolutionPowerRingMapThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th convolutionPowerRingMapThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[RingOps[Type1]], ι ext.Typed[ext.Fun[Type0, Type1]], p ext.Typed[ext.Fun[Nat, Type0]], k ext.Typed[Nat]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, S, ι, p, k)
+}
+
+type convolutionPowerRingMapReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th convolutionPowerRingMapReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th convolutionPowerRingMapThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) convolutionPowerRingMapReading[Car0] {
+	return convolutionPowerRingMapReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th convolutionPowerRingMapReading[Car0]) At[Type0, Type1 TypePhantom](S ext.Typed[RingOps[Type1]], ι ext.Typed[ext.Fun[Type0, Type1]], p ext.Typed[ext.Fun[Nat, Type0]], k ext.Typed[Nat]) Fact {
+	return th.fact.At(S, ι, p, k)
+}
+
+type convolutionPowerTwistThm struct{ entry *registry.ProofEntry }
+
+func (th convolutionPowerTwistThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th convolutionPowerTwistThm) DepName() string { return th.entry.Name }
+
+func (th convolutionPowerTwistThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th convolutionPowerTwistThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th convolutionPowerTwistThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], p ext.Typed[ext.Fun[Nat, Type0]], x ext.Typed[Type0], k, m ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(R, p, x, k, m)
+}
+
+type convolutionPowerTwistReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th convolutionPowerTwistReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th convolutionPowerTwistThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) convolutionPowerTwistReading[Car0] {
+	return convolutionPowerTwistReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th convolutionPowerTwistReading[Car0]) At[Type0 TypePhantom](p ext.Typed[ext.Fun[Nat, Type0]], x *proof.Member[Type0, Car0], k, m ext.Typed[Nat]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(p, x, k, m), x)
+}
+
 type convolutionRingMapThm struct{ entry *registry.ProofEntry }
 
 func (th convolutionRingMapThm) Entry() *registry.ProofEntry { return th.entry }
@@ -225,7 +289,7 @@ func (th convolutionRingMapThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th convolutionRingMapThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], S Typed[RingOps[Type1]], ι Typed[Fun[Type0, Type1]], p, q Typed[Fun[Nat, Type0]]) Fact {
+func (th convolutionRingMapThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[RingOps[Type1]], ι ext.Typed[ext.Fun[Type0, Type1]], p, q ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, S, ι, p, q)
 }
 
@@ -240,8 +304,39 @@ func (th convolutionRingMapThm) Read[S interface {
 	return convolutionRingMapReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th convolutionRingMapReading[Car0]) At[Type0, Type1 TypePhantom](S Typed[RingOps[Type1]], ι Typed[Fun[Type0, Type1]], p, q Typed[Fun[Nat, Type0]]) Fact {
+func (th convolutionRingMapReading[Car0]) At[Type0, Type1 TypePhantom](S ext.Typed[RingOps[Type1]], ι ext.Typed[ext.Fun[Type0, Type1]], p, q ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(S, ι, p, q)
+}
+
+type convolutionTwistThm struct{ entry *registry.ProofEntry }
+
+func (th convolutionTwistThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th convolutionTwistThm) DepName() string { return th.entry.Name }
+
+func (th convolutionTwistThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th convolutionTwistThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th convolutionTwistThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], p, q ext.Typed[ext.Fun[Nat, Type0]], x ext.Typed[Type0], m ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(R, p, q, x, m)
+}
+
+type convolutionTwistReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th convolutionTwistReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th convolutionTwistThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) convolutionTwistReading[Car0] {
+	return convolutionTwistReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th convolutionTwistReading[Car0]) At[Type0 TypePhantom](p, q ext.Typed[ext.Fun[Nat, Type0]], x *proof.Member[Type0, Car0], m ext.Typed[Nat]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(p, q, x, m), x)
 }
 
 type degreeBasisVectorThm struct{ entry *registry.ProofEntry }
@@ -256,7 +351,7 @@ func (th degreeBasisVectorThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th degreeBasisVectorThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], k Typed[Nat]) Fact {
+func (th degreeBasisVectorThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], k ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(R, k)
 }
 
@@ -271,7 +366,7 @@ func (th degreeBasisVectorThm) Read[S interface {
 	return degreeBasisVectorReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th degreeBasisVectorReading[Car0]) At(k Typed[Nat]) Fact {
+func (th degreeBasisVectorReading[Car0]) At(k ext.Typed[Nat]) Fact {
 	return th.fact.At(k)
 }
 
@@ -287,7 +382,7 @@ func (th degreeBelowThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th degreeBelowThm) At[Type0 TypePhantom, DimN DimPhantom](zero Typed[Type0], p *Inhabited[Type0, DimN]) proof.PremiseGroup {
+func (th degreeBelowThm) At[Type0 TypePhantom, DimN DimPhantom](zero ext.Typed[Type0], p *proof.Inhabited[Type0, DimN]) proof.PremiseGroup {
 	return GroupPremises(p, th.Inst[Type0]().At(zero, p, proof.SameDimension(p.Dim())))
 }
 
@@ -303,7 +398,7 @@ func (th degreeExactThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th degreeExactThm) At[Type0 TypePhantom](zero Typed[Type0], c Typed[Set[Type0]], p Typed[Fun[Nat, Type0]], n Typed[Nat]) Fact {
+func (th degreeExactThm) At[Type0 TypePhantom](zero ext.Typed[Type0], c ext.Typed[ext.Set[Type0]], p ext.Typed[ext.Fun[Nat, Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(zero, c, p, n)
 }
 
@@ -315,7 +410,7 @@ func (th degreeExactThm) Read(instance any) degreeExactReading {
 	return degreeExactReading{fact: Read(th.entry, instance)}
 }
 
-func (th degreeExactReading) At(n Typed[Nat]) Fact {
+func (th degreeExactReading) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -331,7 +426,7 @@ func (th degreeLeadingThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th degreeLeadingThm) At[Type0 TypePhantom](zero Typed[Type0], c Typed[Set[Type0]], p Typed[Fun[Nat, Type0]]) Fact {
+func (th degreeLeadingThm) At[Type0 TypePhantom](zero ext.Typed[Type0], c ext.Typed[ext.Set[Type0]], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(zero, c, p)
 }
 
@@ -355,7 +450,7 @@ func (th degreeLeastThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th degreeLeastThm) At[Type0 TypePhantom](zero Typed[Type0], p Typed[Fun[Nat, Type0]], m Typed[Nat]) Fact {
+func (th degreeLeastThm) At[Type0 TypePhantom](zero ext.Typed[Type0], p ext.Typed[ext.Fun[Nat, Type0]], m ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(zero, p, m)
 }
 
@@ -371,7 +466,7 @@ func (th degreeMulThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th degreeMulThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], p, q Typed[Fun[Nat, Type0]]) Fact {
+func (th degreeMulThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], p, q ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, p, q)
 }
 
@@ -386,7 +481,7 @@ func (th degreeMulThm) Read[S interface {
 	return degreeMulReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th degreeMulReading[Car0]) At[Type0 TypePhantom](p, q Typed[Fun[Nat, Type0]]) Fact {
+func (th degreeMulReading[Car0]) At[Type0 TypePhantom](p, q ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(p, q)
 }
 
@@ -402,7 +497,7 @@ func (th degreeMulLeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th degreeMulLeThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], p, q Typed[Fun[Nat, Type0]]) Fact {
+func (th degreeMulLeThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], p, q ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, p, q)
 }
 
@@ -417,7 +512,7 @@ func (th degreeMulLeThm) Read[S interface {
 	return degreeMulLeReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th degreeMulLeReading[Car0]) At[Type0 TypePhantom](p, q Typed[Fun[Nat, Type0]]) Fact {
+func (th degreeMulLeReading[Car0]) At[Type0 TypePhantom](p, q ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(p, q)
 }
 
@@ -433,7 +528,7 @@ func (th degreePowThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th degreePowThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n Typed[Nat], p Typed[Fun[Nat, Type0]]) Fact {
+func (th degreePowThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], n ext.Typed[Nat], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, n, p)
 }
 
@@ -448,7 +543,7 @@ func (th degreePowThm) Read[S interface {
 	return degreePowReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th degreePowReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], p Typed[Fun[Nat, Type0]]) Fact {
+func (th degreePowReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(n, p)
 }
 
@@ -464,7 +559,7 @@ func (th degreePowLeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th degreePowLeThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n Typed[Nat], p Typed[Fun[Nat, Type0]]) Fact {
+func (th degreePowLeThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], n ext.Typed[Nat], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, n, p)
 }
 
@@ -479,7 +574,7 @@ func (th degreePowLeThm) Read[S interface {
 	return degreePowLeReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th degreePowLeReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], p Typed[Fun[Nat, Type0]]) Fact {
+func (th degreePowLeReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(n, p)
 }
 
@@ -495,7 +590,7 @@ func (th degreeProductLeThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th degreeProductLeThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], E Typed[Set[Type1]], F Typed[Fun2[Type1, Nat, Type0]], w Typed[Fun[Type1, Nat]]) Fact {
+func (th degreeProductLeThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], E ext.Typed[ext.Set[Type1]], F ext.Typed[ext.Fun2[Type1, Nat, Type0]], w ext.Typed[ext.Fun[Type1, Nat]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, E, F, w)
 }
 
@@ -510,7 +605,7 @@ func (th degreeProductLeThm) Read[S interface {
 	return degreeProductLeReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th degreeProductLeReading[Car0]) At[Type0, Type1 TypePhantom](E Typed[Set[Type1]], F Typed[Fun2[Type1, Nat, Type0]], w Typed[Fun[Type1, Nat]]) Fact {
+func (th degreeProductLeReading[Car0]) At[Type0, Type1 TypePhantom](E ext.Typed[ext.Set[Type1]], F ext.Typed[ext.Fun2[Type1, Nat, Type0]], w ext.Typed[ext.Fun[Type1, Nat]]) Fact {
 	return th.fact.At(E, F, w)
 }
 
@@ -526,7 +621,7 @@ func (th degreeScalarThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th degreeScalarThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], a Typed[Type0], p Typed[Fun[Nat, Type0]]) Fact {
+func (th degreeScalarThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], a ext.Typed[Type0], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, a, p)
 }
 
@@ -541,7 +636,7 @@ func (th degreeScalarThm) Read[S interface {
 	return degreeScalarReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th degreeScalarReading[Car0]) At[Type0 TypePhantom](a *Member[Type0, Car0], p Typed[Fun[Nat, Type0]]) proof.PremiseGroup {
+func (th degreeScalarReading[Car0]) At[Type0 TypePhantom](a *proof.Member[Type0, Car0], p ext.Typed[ext.Fun[Nat, Type0]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(a, p), a)
 }
 
@@ -557,7 +652,7 @@ func (th degreeVecThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th degreeVecThm) At[Type0 TypePhantom](zero Typed[Type0], c Typed[Set[Type0]], p Typed[Fun[Nat, Type0]]) Fact {
+func (th degreeVecThm) At[Type0 TypePhantom](zero ext.Typed[Type0], c ext.Typed[ext.Set[Type0]], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(zero, c, p)
 }
 
@@ -581,7 +676,7 @@ func (th degreeVecZeroThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th degreeVecZeroThm) At[Type0 TypePhantom](zero Typed[Type0]) Fact {
+func (th degreeVecZeroThm) At[Type0 TypePhantom](zero ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(zero)
 }
 
@@ -597,7 +692,7 @@ func (th degreeZeroConstantThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th degreeZeroConstantThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], p Typed[Fun[Nat, Type0]]) Fact {
+func (th degreeZeroConstantThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, p)
 }
 
@@ -612,7 +707,7 @@ func (th degreeZeroConstantThm) Read[S interface {
 	return degreeZeroConstantReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th degreeZeroConstantReading[Car0]) At[Type0 TypePhantom](p Typed[Fun[Nat, Type0]]) Fact {
+func (th degreeZeroConstantReading[Car0]) At[Type0 TypePhantom](p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(p)
 }
 
@@ -628,7 +723,7 @@ func (th degreeZeroIffThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th degreeZeroIffThm) At[Type0 TypePhantom](zero Typed[Type0], c Typed[Set[Type0]], p Typed[Fun[Nat, Type0]]) Fact {
+func (th degreeZeroIffThm) At[Type0 TypePhantom](zero ext.Typed[Type0], c ext.Typed[ext.Set[Type0]], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(zero, c, p)
 }
 
@@ -652,7 +747,7 @@ func (th derivativeAddThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th derivativeAddThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], p, q Typed[Fun[Nat, Type0]]) Fact {
+func (th derivativeAddThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], p, q ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, p, q)
 }
 
@@ -667,7 +762,7 @@ func (th derivativeAddThm) Read[S interface {
 	return derivativeAddReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th derivativeAddReading[Car0]) At[Type0 TypePhantom](p, q Typed[Fun[Nat, Type0]]) Fact {
+func (th derivativeAddReading[Car0]) At[Type0 TypePhantom](p, q ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(p, q)
 }
 
@@ -683,7 +778,7 @@ func (th derivativeBasisVectorThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th derivativeBasisVectorThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n Typed[Nat]) Fact {
+func (th derivativeBasisVectorThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(R, n)
 }
 
@@ -698,7 +793,7 @@ func (th derivativeBasisVectorThm) Read[S interface {
 	return derivativeBasisVectorReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th derivativeBasisVectorReading[Car0]) At(n Typed[Nat]) Fact {
+func (th derivativeBasisVectorReading[Car0]) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -714,7 +809,7 @@ func (th derivativeConstantThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th derivativeConstantThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], a Typed[Type0]) Fact {
+func (th derivativeConstantThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], a ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, a)
 }
 
@@ -729,7 +824,7 @@ func (th derivativeConstantThm) Read[S interface {
 	return derivativeConstantReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th derivativeConstantReading[Car0]) At[Type0 TypePhantom](a *Member[Type0, Car0]) proof.PremiseGroup {
+func (th derivativeConstantReading[Car0]) At[Type0 TypePhantom](a *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(a), a)
 }
 
@@ -745,7 +840,7 @@ func (th derivativeMulThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th derivativeMulThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], p, q Typed[Fun[Nat, Type0]]) Fact {
+func (th derivativeMulThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], p, q ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, p, q)
 }
 
@@ -760,7 +855,7 @@ func (th derivativeMulThm) Read[S interface {
 	return derivativeMulReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th derivativeMulReading[Car0]) At[Type0 TypePhantom](p, q Typed[Fun[Nat, Type0]]) Fact {
+func (th derivativeMulReading[Car0]) At[Type0 TypePhantom](p, q ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(p, q)
 }
 
@@ -776,7 +871,7 @@ func (th derivativeOverThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th derivativeOverThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], K Typed[Set[Type0]], p Typed[Fun[Nat, Type0]]) Fact {
+func (th derivativeOverThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], K ext.Typed[ext.Set[Type0]], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, K, p)
 }
 
@@ -791,7 +886,7 @@ func (th derivativeOverThm) Read[S interface {
 	return derivativeOverReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th derivativeOverReading[Car0]) At[Type0 TypePhantom](K Typed[Set[Type0]], p Typed[Fun[Nat, Type0]]) Fact {
+func (th derivativeOverReading[Car0]) At[Type0 TypePhantom](K ext.Typed[ext.Set[Type0]], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(K, p)
 }
 
@@ -807,7 +902,7 @@ func (th derivativeOverCarrierThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th derivativeOverCarrierThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], p Typed[Fun[Nat, Type0]]) Fact {
+func (th derivativeOverCarrierThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, p)
 }
 
@@ -822,7 +917,7 @@ func (th derivativeOverCarrierThm) Read[S interface {
 	return derivativeOverCarrierReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th derivativeOverCarrierReading[Car0]) At[Type0 TypePhantom](p Typed[Fun[Nat, Type0]]) Fact {
+func (th derivativeOverCarrierReading[Car0]) At[Type0 TypePhantom](p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(p)
 }
 
@@ -838,7 +933,7 @@ func (th derivativePowThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th derivativePowThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n Typed[Nat], p Typed[Fun[Nat, Type0]]) Fact {
+func (th derivativePowThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], n ext.Typed[Nat], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, n, p)
 }
 
@@ -853,7 +948,7 @@ func (th derivativePowThm) Read[S interface {
 	return derivativePowReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th derivativePowReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], p Typed[Fun[Nat, Type0]]) Fact {
+func (th derivativePowReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(n, p)
 }
 
@@ -869,7 +964,7 @@ func (th derivativeScalarThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th derivativeScalarThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], a Typed[Type0], p Typed[Fun[Nat, Type0]]) Fact {
+func (th derivativeScalarThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], a ext.Typed[Type0], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, a, p)
 }
 
@@ -884,7 +979,7 @@ func (th derivativeScalarThm) Read[S interface {
 	return derivativeScalarReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th derivativeScalarReading[Car0]) At[Type0 TypePhantom](a *Member[Type0, Car0], p Typed[Fun[Nat, Type0]]) proof.PremiseGroup {
+func (th derivativeScalarReading[Car0]) At[Type0 TypePhantom](a *proof.Member[Type0, Car0], p ext.Typed[ext.Fun[Nat, Type0]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(a, p), a)
 }
 
@@ -900,7 +995,7 @@ func (th derivativeSubThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th derivativeSubThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], p, q Typed[Fun[Nat, Type0]]) Fact {
+func (th derivativeSubThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], p, q ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, p, q)
 }
 
@@ -915,7 +1010,7 @@ func (th derivativeSubThm) Read[S interface {
 	return derivativeSubReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th derivativeSubReading[Car0]) At[Type0 TypePhantom](p, q Typed[Fun[Nat, Type0]]) Fact {
+func (th derivativeSubReading[Car0]) At[Type0 TypePhantom](p, q ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(p, q)
 }
 
@@ -931,7 +1026,7 @@ func (th derivativeVecThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th derivativeVecThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], p Typed[Fun[Nat, Type0]]) Fact {
+func (th derivativeVecThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, p)
 }
 
@@ -946,7 +1041,7 @@ func (th derivativeVecThm) Read[S interface {
 	return derivativeVecReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th derivativeVecReading[Car0]) At[Type0 TypePhantom](p Typed[Fun[Nat, Type0]]) Fact {
+func (th derivativeVecReading[Car0]) At[Type0 TypePhantom](p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(p)
 }
 
@@ -962,7 +1057,7 @@ func (th derivativeVecZeroThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th derivativeVecZeroThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]]) Fact {
+func (th derivativeVecZeroThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(R)
 }
 
@@ -989,7 +1084,7 @@ func (th firstNonconstantTermThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th firstNonconstantTermThm) At[Type0 TypePhantom](zero Typed[Type0], c Typed[Set[Type0]], p Typed[Fun[Nat, Type0]]) Fact {
+func (th firstNonconstantTermThm) At[Type0 TypePhantom](zero ext.Typed[Type0], c ext.Typed[ext.Set[Type0]], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(zero, c, p)
 }
 
@@ -1013,7 +1108,7 @@ func (th leadingCoefficientMulThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th leadingCoefficientMulThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], p, q Typed[Fun[Nat, Type0]]) Fact {
+func (th leadingCoefficientMulThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], p, q ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, p, q)
 }
 
@@ -1028,7 +1123,7 @@ func (th leadingCoefficientMulThm) Read[S interface {
 	return leadingCoefficientMulReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th leadingCoefficientMulReading[Car0]) At[Type0 TypePhantom](p, q Typed[Fun[Nat, Type0]]) Fact {
+func (th leadingCoefficientMulReading[Car0]) At[Type0 TypePhantom](p, q ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(p, q)
 }
 
@@ -1044,7 +1139,7 @@ func (th leadingCoefficientMulNonzeroThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th leadingCoefficientMulNonzeroThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], p, q Typed[Fun[Nat, Type0]]) Fact {
+func (th leadingCoefficientMulNonzeroThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], p, q ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, p, q)
 }
 
@@ -1059,7 +1154,7 @@ func (th leadingCoefficientMulNonzeroThm) Read[S interface {
 	return leadingCoefficientMulNonzeroReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th leadingCoefficientMulNonzeroReading[Car0]) At[Type0 TypePhantom](p, q Typed[Fun[Nat, Type0]]) Fact {
+func (th leadingCoefficientMulNonzeroReading[Car0]) At[Type0 TypePhantom](p, q ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(p, q)
 }
 
@@ -1075,7 +1170,7 @@ func (th leadingCoefficientNonzeroThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th leadingCoefficientNonzeroThm) At[Type0 TypePhantom](zero Typed[Type0], c Typed[Set[Type0]], p Typed[Fun[Nat, Type0]]) Fact {
+func (th leadingCoefficientNonzeroThm) At[Type0 TypePhantom](zero ext.Typed[Type0], c ext.Typed[ext.Set[Type0]], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(zero, c, p)
 }
 
@@ -1099,7 +1194,7 @@ func (th monicDegreeZeroThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th monicDegreeZeroThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], p Typed[Fun[Nat, Type0]]) Fact {
+func (th monicDegreeZeroThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, p)
 }
 
@@ -1114,7 +1209,7 @@ func (th monicDegreeZeroThm) Read[S interface {
 	return monicDegreeZeroReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th monicDegreeZeroReading[Car0]) At[Type0 TypePhantom](p Typed[Fun[Nat, Type0]]) Fact {
+func (th monicDegreeZeroReading[Car0]) At[Type0 TypePhantom](p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(p)
 }
 
@@ -1130,7 +1225,7 @@ func (th monicMulThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th monicMulThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], f, g Typed[Fun[Nat, Type0]]) Fact {
+func (th monicMulThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], f, g ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, f, g)
 }
 
@@ -1145,7 +1240,7 @@ func (th monicMulThm) Read[S interface {
 	return monicMulReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th monicMulReading[Car0]) At[Type0 TypePhantom](f, g Typed[Fun[Nat, Type0]]) Fact {
+func (th monicMulReading[Car0]) At[Type0 TypePhantom](f, g ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(f, g)
 }
 
@@ -1161,7 +1256,7 @@ func (th monicMultipleThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th monicMultipleThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], p Typed[Fun[Nat, Type0]]) Fact {
+func (th monicMultipleThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(F, p)
 }
 
@@ -1176,7 +1271,7 @@ func (th monicMultipleThm) Read[S interface {
 	return monicMultipleReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th monicMultipleReading[Car0]) At[Type0 TypePhantom](p Typed[Fun[Nat, Type0]]) Fact {
+func (th monicMultipleReading[Car0]) At[Type0 TypePhantom](p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(p)
 }
 
@@ -1192,7 +1287,7 @@ func (th monicNonzeroThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th monicNonzeroThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], p Typed[Fun[Nat, Type0]]) Fact {
+func (th monicNonzeroThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, p)
 }
 
@@ -1207,7 +1302,7 @@ func (th monicNonzeroThm) Read[S interface {
 	return monicNonzeroReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th monicNonzeroReading[Car0]) At[Type0 TypePhantom](p Typed[Fun[Nat, Type0]]) Fact {
+func (th monicNonzeroReading[Car0]) At[Type0 TypePhantom](p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(p)
 }
 
@@ -1219,7 +1314,7 @@ func (th natPolynomialMulLeftCommThm) DepName() string { return th.entry.Name }
 
 func (th natPolynomialMulLeftCommThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th natPolynomialMulLeftCommThm) At(p, q, r Typed[Fun[Nat, Nat]]) Fact {
+func (th natPolynomialMulLeftCommThm) At(p, q, r ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return At(th.entry, p, q, r)
 }
 
@@ -1231,7 +1326,7 @@ func (th natPolynomialMulSumThm) DepName() string { return th.entry.Name }
 
 func (th natPolynomialMulSumThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th natPolynomialMulSumThm) At(p, q Typed[Fun[Nat, Nat]], n Typed[Nat]) Fact {
+func (th natPolynomialMulSumThm) At(p, q ext.Typed[ext.Fun[Nat, Nat]], n ext.Typed[Nat]) Fact {
 	return At(th.entry, p, q, n)
 }
 
@@ -1251,7 +1346,7 @@ func (th polynomialDegreeDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th polynomialDegreeDefThm) At[Type0 TypePhantom](zero Typed[Type0], p Typed[Fun[Nat, Type0]]) Fact {
+func (th polynomialDegreeDefThm) At[Type0 TypePhantom](zero ext.Typed[Type0], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(zero, p)
 }
 
@@ -1271,7 +1366,7 @@ func (th polynomialDerivativeDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th polynomialDerivativeDefThm) At[Type0 TypePhantom](add Typed[Op[Type0]], zero Typed[Type0], mul Typed[Op[Type0]], one Typed[Type0], p Typed[Fun[Nat, Type0]], n Typed[Nat]) Fact {
+func (th polynomialDerivativeDefThm) At[Type0 TypePhantom](add ext.Typed[ext.Op[Type0]], zero ext.Typed[Type0], mul ext.Typed[ext.Op[Type0]], one ext.Typed[Type0], p ext.Typed[ext.Fun[Nat, Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(add, zero, mul, one, p, n)
 }
 
@@ -1287,7 +1382,7 @@ func (th polynomialDomainThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th polynomialDomainThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]]) Fact {
+func (th polynomialDomainThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(R)
 }
 
@@ -1318,7 +1413,7 @@ func (th polynomialExpansionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th polynomialExpansionThm) At[Type0 TypePhantom, DimN DimPhantom](R Typed[RingOps[Type0]], p *Vec[Type0, DimN]) Fact {
+func (th polynomialExpansionThm) At[Type0 TypePhantom, DimN DimPhantom](R ext.Typed[RingOps[Type0]], p *dimtypes.Vec[Type0, DimN]) Fact {
 	return th.Inst[Type0]().At(R, proof.SameDimension(p.Dim()), p)
 }
 
@@ -1333,7 +1428,7 @@ func (th polynomialExpansionThm) Read[S interface {
 	return polynomialExpansionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th polynomialExpansionReading[Car0]) At[Type0 TypePhantom, DimN DimPhantom](p *Inhabited[Type0, DimN]) proof.PremiseGroup {
+func (th polynomialExpansionReading[Car0]) At[Type0 TypePhantom, DimN DimPhantom](p *proof.Inhabited[Type0, DimN]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(proof.SameDimension(p.Dim()), p), p)
 }
 
@@ -1349,7 +1444,7 @@ func (th polynomialFiniteSupportThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th polynomialFiniteSupportThm) At[Type0 TypePhantom](zero Typed[Type0], k Typed[Set[Type0]], p Typed[Fun[Nat, Type0]]) Fact {
+func (th polynomialFiniteSupportThm) At[Type0 TypePhantom](zero ext.Typed[Type0], k ext.Typed[ext.Set[Type0]], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(zero, k, p)
 }
 
@@ -1365,7 +1460,7 @@ func (th polynomialMapDegreeThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th polynomialMapDegreeThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], z Typed[Type0], w Typed[Type1], c Typed[Set[Type0]], p Typed[Fun[Nat, Type0]]) Fact {
+func (th polynomialMapDegreeThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], z ext.Typed[Type0], w ext.Typed[Type1], c ext.Typed[ext.Set[Type0]], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, z, w, c, p)
 }
 
@@ -1377,7 +1472,7 @@ func (th polynomialMapDegreeThm) Read(instance any) polynomialMapDegreeReading {
 	return polynomialMapDegreeReading{fact: Read(th.entry, instance)}
 }
 
-func (th polynomialMapDegreeReading) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], w Typed[Type1]) Fact {
+func (th polynomialMapDegreeReading) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], w ext.Typed[Type1]) Fact {
 	return th.fact.At(f, w)
 }
 
@@ -1393,7 +1488,7 @@ func (th polynomialMapNonzeroThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th polynomialMapNonzeroThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], z Typed[Type0], w Typed[Type1], c Typed[Set[Type0]], p Typed[Fun[Nat, Type0]]) Fact {
+func (th polynomialMapNonzeroThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], z ext.Typed[Type0], w ext.Typed[Type1], c ext.Typed[ext.Set[Type0]], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, z, w, c, p)
 }
 
@@ -1405,7 +1500,7 @@ func (th polynomialMapNonzeroThm) Read(instance any) polynomialMapNonzeroReading
 	return polynomialMapNonzeroReading{fact: Read(th.entry, instance)}
 }
 
-func (th polynomialMapNonzeroReading) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], w Typed[Type1]) Fact {
+func (th polynomialMapNonzeroReading) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], w ext.Typed[Type1]) Fact {
 	return th.fact.At(f, w)
 }
 
@@ -1421,7 +1516,7 @@ func (th polynomialModuleOnThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th polynomialModuleOnThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]]) Fact {
+func (th polynomialModuleOnThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(R)
 }
 
@@ -1456,7 +1551,7 @@ func (th polynomialMonicDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th polynomialMonicDefThm) At[Type0 TypePhantom](zero, one Typed[Type0], p Typed[Fun[Nat, Type0]]) Fact {
+func (th polynomialMonicDefThm) At[Type0 TypePhantom](zero, one ext.Typed[Type0], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(zero, one, p)
 }
 
@@ -1472,7 +1567,7 @@ func (th polynomialMulAssocThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th polynomialMulAssocThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], p, q, r Typed[Fun[Nat, Type0]]) Fact {
+func (th polynomialMulAssocThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], p, q, r ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, p, q, r)
 }
 
@@ -1487,7 +1582,7 @@ func (th polynomialMulAssocThm) Read[S interface {
 	return polynomialMulAssocReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th polynomialMulAssocReading[Car0]) At[Type0 TypePhantom](p, q, r Typed[Fun[Nat, Type0]]) Fact {
+func (th polynomialMulAssocReading[Car0]) At[Type0 TypePhantom](p, q, r ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(p, q, r)
 }
 
@@ -1503,7 +1598,7 @@ func (th polynomialMulAtZeroThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th polynomialMulAtZeroThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], p, q Typed[Fun[Nat, Type0]]) Fact {
+func (th polynomialMulAtZeroThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], p, q ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, p, q)
 }
 
@@ -1518,7 +1613,7 @@ func (th polynomialMulAtZeroThm) Read[S interface {
 	return polynomialMulAtZeroReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th polynomialMulAtZeroReading[Car0]) At[Type0 TypePhantom](p, q Typed[Fun[Nat, Type0]]) Fact {
+func (th polynomialMulAtZeroReading[Car0]) At[Type0 TypePhantom](p, q ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(p, q)
 }
 
@@ -1534,7 +1629,7 @@ func (th polynomialMulBasisVectorThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th polynomialMulBasisVectorThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], p Typed[Fun[Nat, Type0]], s, j Typed[Nat]) Fact {
+func (th polynomialMulBasisVectorThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], p ext.Typed[ext.Fun[Nat, Type0]], s, j ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(R, p, s, j)
 }
 
@@ -1549,7 +1644,7 @@ func (th polynomialMulBasisVectorThm) Read[S interface {
 	return polynomialMulBasisVectorReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th polynomialMulBasisVectorReading[Car0]) At[Type0 TypePhantom](p Typed[Fun[Nat, Type0]], s, j Typed[Nat]) Fact {
+func (th polynomialMulBasisVectorReading[Car0]) At[Type0 TypePhantom](p ext.Typed[ext.Fun[Nat, Type0]], s, j ext.Typed[Nat]) Fact {
 	return th.fact.At(p, s, j)
 }
 
@@ -1565,7 +1660,7 @@ func (th polynomialMulCommThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th polynomialMulCommThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], p, q Typed[Fun[Nat, Type0]]) Fact {
+func (th polynomialMulCommThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], p, q ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, p, q)
 }
 
@@ -1580,7 +1675,7 @@ func (th polynomialMulCommThm) Read[S interface {
 	return polynomialMulCommReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th polynomialMulCommReading[Car0]) At[Type0 TypePhantom](p, q Typed[Fun[Nat, Type0]]) Fact {
+func (th polynomialMulCommReading[Car0]) At[Type0 TypePhantom](p, q ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(p, q)
 }
 
@@ -1596,7 +1691,7 @@ func (th polynomialMulConstantThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th polynomialMulConstantThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], a Typed[Type0], p Typed[Fun[Nat, Type0]]) Fact {
+func (th polynomialMulConstantThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], a ext.Typed[Type0], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, a, p)
 }
 
@@ -1611,7 +1706,7 @@ func (th polynomialMulConstantThm) Read[S interface {
 	return polynomialMulConstantReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th polynomialMulConstantReading[Car0]) At[Type0 TypePhantom](a *Member[Type0, Car0], p Typed[Fun[Nat, Type0]]) proof.PremiseGroup {
+func (th polynomialMulConstantReading[Car0]) At[Type0 TypePhantom](a *proof.Member[Type0, Car0], p ext.Typed[ext.Fun[Nat, Type0]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(a, p), a)
 }
 
@@ -1631,7 +1726,7 @@ func (th polynomialMulDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th polynomialMulDefThm) At[Type0 TypePhantom](add Typed[Op[Type0]], zero Typed[Type0], mul Typed[Op[Type0]], p, q Typed[Fun[Nat, Type0]], n Typed[Nat]) Fact {
+func (th polynomialMulDefThm) At[Type0 TypePhantom](add ext.Typed[ext.Op[Type0]], zero ext.Typed[Type0], mul ext.Typed[ext.Op[Type0]], p, q ext.Typed[ext.Fun[Nat, Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(add, zero, mul, p, q, n)
 }
 
@@ -1647,7 +1742,7 @@ func (th polynomialMulDistribThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th polynomialMulDistribThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], p, q, r Typed[Fun[Nat, Type0]]) Fact {
+func (th polynomialMulDistribThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], p, q, r ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, p, q, r)
 }
 
@@ -1662,7 +1757,7 @@ func (th polynomialMulDistribThm) Read[S interface {
 	return polynomialMulDistribReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th polynomialMulDistribReading[Car0]) At[Type0 TypePhantom](p, q, r Typed[Fun[Nat, Type0]]) Fact {
+func (th polynomialMulDistribReading[Car0]) At[Type0 TypePhantom](p, q, r ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(p, q, r)
 }
 
@@ -1678,7 +1773,7 @@ func (th polynomialMulDistribLeftThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th polynomialMulDistribLeftThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], p, q, r Typed[Fun[Nat, Type0]]) Fact {
+func (th polynomialMulDistribLeftThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], p, q, r ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, p, q, r)
 }
 
@@ -1693,7 +1788,7 @@ func (th polynomialMulDistribLeftThm) Read[S interface {
 	return polynomialMulDistribLeftReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th polynomialMulDistribLeftReading[Car0]) At[Type0 TypePhantom](p, q, r Typed[Fun[Nat, Type0]]) Fact {
+func (th polynomialMulDistribLeftReading[Car0]) At[Type0 TypePhantom](p, q, r ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(p, q, r)
 }
 
@@ -1709,7 +1804,7 @@ func (th polynomialMulLeftCommThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th polynomialMulLeftCommThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], p, q, r Typed[Fun[Nat, Type0]]) Fact {
+func (th polynomialMulLeftCommThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], p, q, r ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, p, q, r)
 }
 
@@ -1724,7 +1819,7 @@ func (th polynomialMulLeftCommThm) Read[S interface {
 	return polynomialMulLeftCommReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th polynomialMulLeftCommReading[Car0]) At[Type0 TypePhantom](p, q, r Typed[Fun[Nat, Type0]]) Fact {
+func (th polynomialMulLeftCommReading[Car0]) At[Type0 TypePhantom](p, q, r ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(p, q, r)
 }
 
@@ -1740,7 +1835,7 @@ func (th polynomialMulOverThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th polynomialMulOverThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], p, q Typed[Fun[Nat, Type0]]) Fact {
+func (th polynomialMulOverThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], p, q ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, p, q)
 }
 
@@ -1755,7 +1850,7 @@ func (th polynomialMulOverThm) Read[S interface {
 	return polynomialMulOverReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th polynomialMulOverReading[Car0]) At[Type0 TypePhantom](p, q Typed[Fun[Nat, Type0]]) Fact {
+func (th polynomialMulOverReading[Car0]) At[Type0 TypePhantom](p, q ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(p, q)
 }
 
@@ -1771,7 +1866,7 @@ func (th polynomialMulScalarThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th polynomialMulScalarThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], a Typed[Type0], p, q Typed[Fun[Nat, Type0]]) Fact {
+func (th polynomialMulScalarThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], a ext.Typed[Type0], p, q ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, a, p, q)
 }
 
@@ -1786,7 +1881,7 @@ func (th polynomialMulScalarThm) Read[S interface {
 	return polynomialMulScalarReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th polynomialMulScalarReading[Car0]) At[Type0 TypePhantom](a *Member[Type0, Car0], p, q Typed[Fun[Nat, Type0]]) proof.PremiseGroup {
+func (th polynomialMulScalarReading[Car0]) At[Type0 TypePhantom](a *proof.Member[Type0, Car0], p, q ext.Typed[ext.Fun[Nat, Type0]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(a, p, q), a)
 }
 
@@ -1802,7 +1897,7 @@ func (th polynomialMulSubThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th polynomialMulSubThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], p, q, r Typed[Fun[Nat, Type0]]) Fact {
+func (th polynomialMulSubThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], p, q, r ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, p, q, r)
 }
 
@@ -1817,7 +1912,7 @@ func (th polynomialMulSubThm) Read[S interface {
 	return polynomialMulSubReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th polynomialMulSubReading[Car0]) At[Type0 TypePhantom](p, q, r Typed[Fun[Nat, Type0]]) Fact {
+func (th polynomialMulSubReading[Car0]) At[Type0 TypePhantom](p, q, r ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(p, q, r)
 }
 
@@ -1833,7 +1928,7 @@ func (th polynomialMulSubLeftThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th polynomialMulSubLeftThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], p, q, r Typed[Fun[Nat, Type0]]) Fact {
+func (th polynomialMulSubLeftThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], p, q, r ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, p, q, r)
 }
 
@@ -1848,7 +1943,7 @@ func (th polynomialMulSubLeftThm) Read[S interface {
 	return polynomialMulSubLeftReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th polynomialMulSubLeftReading[Car0]) At[Type0 TypePhantom](p, q, r Typed[Fun[Nat, Type0]]) Fact {
+func (th polynomialMulSubLeftReading[Car0]) At[Type0 TypePhantom](p, q, r ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(p, q, r)
 }
 
@@ -1864,7 +1959,7 @@ func (th polynomialMulVecThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th polynomialMulVecThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], m, n Typed[Nat], p, q Typed[Fun[Nat, Type0]]) Fact {
+func (th polynomialMulVecThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], m, n ext.Typed[Nat], p, q ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, m, n, p, q)
 }
 
@@ -1879,7 +1974,7 @@ func (th polynomialMulVecThm) Read[S interface {
 	return polynomialMulVecReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th polynomialMulVecReading[Car0]) At[Type0 TypePhantom](m, n Typed[Nat], p, q Typed[Fun[Nat, Type0]]) Fact {
+func (th polynomialMulVecReading[Car0]) At[Type0 TypePhantom](m, n ext.Typed[Nat], p, q ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(m, n, p, q)
 }
 
@@ -1895,7 +1990,7 @@ func (th polynomialOneMulThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th polynomialOneMulThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], p Typed[Fun[Nat, Type0]]) Fact {
+func (th polynomialOneMulThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, p)
 }
 
@@ -1910,7 +2005,7 @@ func (th polynomialOneMulThm) Read[S interface {
 	return polynomialOneMulReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th polynomialOneMulReading[Car0]) At[Type0 TypePhantom](p Typed[Fun[Nat, Type0]]) Fact {
+func (th polynomialOneMulReading[Car0]) At[Type0 TypePhantom](p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(p)
 }
 
@@ -1930,7 +2025,7 @@ func (th polynomialOverDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th polynomialOverDefThm) At[Type0 TypePhantom](zero Typed[Type0], c Typed[Set[Type0]], p Typed[Fun[Nat, Type0]]) Fact {
+func (th polynomialOverDefThm) At[Type0 TypePhantom](zero ext.Typed[Type0], c ext.Typed[ext.Set[Type0]], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(zero, c, p)
 }
 
@@ -1946,7 +2041,7 @@ func (th polynomialOverMapThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th polynomialOverMapThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], z Typed[Type0], w Typed[Type1], c Typed[Set[Type0]], d Typed[Set[Type1]], p Typed[Fun[Nat, Type0]]) Fact {
+func (th polynomialOverMapThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], z ext.Typed[Type0], w ext.Typed[Type1], c ext.Typed[ext.Set[Type0]], d ext.Typed[ext.Set[Type1]], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, z, w, c, d, p)
 }
 
@@ -1958,7 +2053,7 @@ func (th polynomialOverMapThm) Read(instance any) polynomialOverMapReading {
 	return polynomialOverMapReading{fact: Read(th.entry, instance)}
 }
 
-func (th polynomialOverMapReading) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], w Typed[Type1], d Typed[Set[Type1]]) Fact {
+func (th polynomialOverMapReading) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], w ext.Typed[Type1], d ext.Typed[ext.Set[Type1]]) Fact {
 	return th.fact.At(f, w, d)
 }
 
@@ -1974,7 +2069,7 @@ func (th polynomialOverMonoThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th polynomialOverMonoThm) At[Type0 TypePhantom](zero Typed[Type0], K, c Typed[Set[Type0]], p Typed[Fun[Nat, Type0]]) Fact {
+func (th polynomialOverMonoThm) At[Type0 TypePhantom](zero ext.Typed[Type0], K, c ext.Typed[ext.Set[Type0]], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(zero, K, c, p)
 }
 
@@ -1986,7 +2081,7 @@ func (th polynomialOverMonoThm) Read(instance any) polynomialOverMonoReading {
 	return polynomialOverMonoReading{fact: Read(th.entry, instance)}
 }
 
-func (th polynomialOverMonoReading) At[Type0 TypePhantom](zero Typed[Type0], p Typed[Fun[Nat, Type0]]) Fact {
+func (th polynomialOverMonoReading) At[Type0 TypePhantom](zero ext.Typed[Type0], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(zero, p)
 }
 
@@ -2006,7 +2101,7 @@ func (th polynomialPowDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th polynomialPowDefThm) At[Type0 TypePhantom](add Typed[Op[Type0]], zero Typed[Type0], mul Typed[Op[Type0]], one Typed[Type0], p Typed[Fun[Nat, Type0]], n Typed[Nat]) Fact {
+func (th polynomialPowDefThm) At[Type0 TypePhantom](add ext.Typed[ext.Op[Type0]], zero ext.Typed[Type0], mul ext.Typed[ext.Op[Type0]], one ext.Typed[Type0], p ext.Typed[ext.Fun[Nat, Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(add, zero, mul, one, p, n)
 }
 
@@ -2022,7 +2117,7 @@ func (th polynomialPowOverThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th polynomialPowOverThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n Typed[Nat], p Typed[Fun[Nat, Type0]]) Fact {
+func (th polynomialPowOverThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], n ext.Typed[Nat], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, n, p)
 }
 
@@ -2037,7 +2132,7 @@ func (th polynomialPowOverThm) Read[S interface {
 	return polynomialPowOverReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th polynomialPowOverReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], p Typed[Fun[Nat, Type0]]) Fact {
+func (th polynomialPowOverReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(n, p)
 }
 
@@ -2053,7 +2148,7 @@ func (th polynomialPowSucThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th polynomialPowSucThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n Typed[Nat], p Typed[Fun[Nat, Type0]]) Fact {
+func (th polynomialPowSucThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], n ext.Typed[Nat], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, n, p)
 }
 
@@ -2068,7 +2163,7 @@ func (th polynomialPowSucThm) Read[S interface {
 	return polynomialPowSucReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th polynomialPowSucReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], p Typed[Fun[Nat, Type0]]) Fact {
+func (th polynomialPowSucReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(n, p)
 }
 
@@ -2084,7 +2179,7 @@ func (th polynomialPowZeroThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th polynomialPowZeroThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], p Typed[Fun[Nat, Type0]]) Fact {
+func (th polynomialPowZeroThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, p)
 }
 
@@ -2099,7 +2194,7 @@ func (th polynomialPowZeroThm) Read[S interface {
 	return polynomialPowZeroReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th polynomialPowZeroReading[Car0]) At[Type0 TypePhantom](p Typed[Fun[Nat, Type0]]) Fact {
+func (th polynomialPowZeroReading[Car0]) At[Type0 TypePhantom](p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(p)
 }
 
@@ -2115,7 +2210,7 @@ func (th polynomialPullBackThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th polynomialPullBackThm) At[Type0, Type1 TypePhantom](ι Typed[Fun[Type0, Type1]], c Typed[Set[Type0]], z Typed[Type0], q Typed[Fun[Nat, Type1]]) Fact {
+func (th polynomialPullBackThm) At[Type0, Type1 TypePhantom](ι ext.Typed[ext.Fun[Type0, Type1]], c ext.Typed[ext.Set[Type0]], z ext.Typed[Type0], q ext.Typed[ext.Fun[Nat, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(ι, c, z, q)
 }
 
@@ -2127,7 +2222,7 @@ func (th polynomialPullBackThm) Read(instance any) polynomialPullBackReading {
 	return polynomialPullBackReading{fact: Read(th.entry, instance)}
 }
 
-func (th polynomialPullBackReading) At[Type0, Type1 TypePhantom](z *Member[Type0, on.Any], q Typed[Fun[Nat, Type1]]) proof.PremiseGroup {
+func (th polynomialPullBackReading) At[Type0, Type1 TypePhantom](z *proof.Member[Type0, on.Any], q ext.Typed[ext.Fun[Nat, Type1]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(z, q), z)
 }
 
@@ -2143,7 +2238,7 @@ func (th polynomialRingCarrierThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th polynomialRingCarrierThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], p Typed[Fun[Nat, Type0]]) Fact {
+func (th polynomialRingCarrierThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, p)
 }
 
@@ -2163,7 +2258,7 @@ func (th polynomialRingDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th polynomialRingDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]]) Fact {
+func (th polynomialRingDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(R)
 }
 
@@ -2179,7 +2274,7 @@ func (th polynomialRingOnThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th polynomialRingOnThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]]) Fact {
+func (th polynomialRingOnThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(R)
 }
 
@@ -2210,7 +2305,7 @@ func (th polynomialSumCoefficientThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th polynomialSumCoefficientThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], s Typed[Set[Type1]], F Typed[Fun2[Type1, Nat, Type0]], k Typed[Nat]) Fact {
+func (th polynomialSumCoefficientThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], s ext.Typed[ext.Set[Type1]], F ext.Typed[ext.Fun2[Type1, Nat, Type0]], k ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, s, F, k)
 }
 
@@ -2225,7 +2320,7 @@ func (th polynomialSumCoefficientThm) Read[S interface {
 	return polynomialSumCoefficientReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th polynomialSumCoefficientReading[Car0]) At[Type0, Type1 TypePhantom](s Typed[Set[Type1]], F Typed[Fun2[Type1, Nat, Type0]], k Typed[Nat]) Fact {
+func (th polynomialSumCoefficientReading[Car0]) At[Type0, Type1 TypePhantom](s ext.Typed[ext.Set[Type1]], F ext.Typed[ext.Fun2[Type1, Nat, Type0]], k ext.Typed[Nat]) Fact {
 	return th.fact.At(s, F, k)
 }
 
@@ -2241,7 +2336,7 @@ func (th polynomialsBelowDimThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th polynomialsBelowDimThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], n Typed[Nat]) Fact {
+func (th polynomialsBelowDimThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(F, n)
 }
 
@@ -2256,7 +2351,7 @@ func (th polynomialsBelowDimThm) Read[S interface {
 	return polynomialsBelowDimReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th polynomialsBelowDimReading[Car0]) At(n Typed[Nat]) Fact {
+func (th polynomialsBelowDimReading[Car0]) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -2272,7 +2367,7 @@ func (th powDerivativeZeroThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th powDerivativeZeroThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n Typed[Nat], p Typed[Fun[Nat, Type0]]) Fact {
+func (th powDerivativeZeroThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], n ext.Typed[Nat], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, n, p)
 }
 
@@ -2287,7 +2382,7 @@ func (th powDerivativeZeroThm) Read[S interface {
 	return powDerivativeZeroReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th powDerivativeZeroReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], p Typed[Fun[Nat, Type0]]) Fact {
+func (th powDerivativeZeroReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(n, p)
 }
 
@@ -2303,7 +2398,7 @@ func (th seriesMulInThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th seriesMulInThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], p, q Typed[Fun[Nat, Type0]], n Typed[Nat]) Fact {
+func (th seriesMulInThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], p, q ext.Typed[ext.Fun[Nat, Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(R, p, q, n)
 }
 
@@ -2318,7 +2413,7 @@ func (th seriesMulInThm) Read[S interface {
 	return seriesMulInReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th seriesMulInReading[Car0]) At[Type0 TypePhantom](p, q Typed[Fun[Nat, Type0]], n Typed[Nat]) Fact {
+func (th seriesMulInReading[Car0]) At[Type0 TypePhantom](p, q ext.Typed[ext.Fun[Nat, Type0]], n ext.Typed[Nat]) Fact {
 	return th.fact.At(p, q, n)
 }
 
@@ -2334,7 +2429,7 @@ func (th seriesMulMonoidOnThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th seriesMulMonoidOnThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]]) Fact {
+func (th seriesMulMonoidOnThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(R)
 }
 
@@ -2353,6 +2448,37 @@ func (th seriesMulMonoidOnThm) Read[S interface {
 	return seriesMulMonoidOnReading[Car0]{fact: Read(th.entry, instance)}
 }
 
+type seriesPowInThm struct{ entry *registry.ProofEntry }
+
+func (th seriesPowInThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th seriesPowInThm) DepName() string { return th.entry.Name }
+
+func (th seriesPowInThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th seriesPowInThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th seriesPowInThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], p ext.Typed[ext.Fun[Nat, Type0]], k, n ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(R, p, k, n)
+}
+
+type seriesPowInReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th seriesPowInReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th seriesPowInThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) seriesPowInReading[Car0] {
+	return seriesPowInReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th seriesPowInReading[Car0]) At[Type0 TypePhantom](p ext.Typed[ext.Fun[Nat, Type0]], k, n ext.Typed[Nat]) Fact {
+	return th.fact.At(p, k, n)
+}
+
 type truncateBelowThm struct{ entry *registry.ProofEntry }
 
 func (th truncateBelowThm) Entry() *registry.ProofEntry { return th.entry }
@@ -2365,7 +2491,7 @@ func (th truncateBelowThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th truncateBelowThm) At[Type0 TypePhantom](zero Typed[Type0], c Typed[Set[Type0]], p Typed[Fun[Nat, Type0]], n Typed[Nat]) Fact {
+func (th truncateBelowThm) At[Type0 TypePhantom](zero ext.Typed[Type0], c ext.Typed[ext.Set[Type0]], p ext.Typed[ext.Fun[Nat, Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(zero, c, p, n)
 }
 
@@ -2377,7 +2503,7 @@ func (th truncateBelowThm) Read(instance any) truncateBelowReading {
 	return truncateBelowReading{fact: Read(th.entry, instance)}
 }
 
-func (th truncateBelowReading) At[Type0 TypePhantom](p Typed[Fun[Nat, Type0]], n Typed[Nat]) Fact {
+func (th truncateBelowReading) At[Type0 TypePhantom](p ext.Typed[ext.Fun[Nat, Type0]], n ext.Typed[Nat]) Fact {
 	return th.fact.At(p, n)
 }
 
@@ -2393,7 +2519,7 @@ func (th truncationImageThm) Inst(bindB, bindA TypeBinding) Fact {
 	return Inst(th.entry, bindB, bindA)
 }
 
-func (th truncationImageThm) At[Type0, Type1 TypePhantom](zero Typed[Type0], c Typed[Set[Type0]], z Typed[Type1], σ Typed[Fun[Type0, Type1]], q Typed[Fun[Nat, Type0]]) Fact {
+func (th truncationImageThm) At[Type0, Type1 TypePhantom](zero ext.Typed[Type0], c ext.Typed[ext.Set[Type0]], z ext.Typed[Type1], σ ext.Typed[ext.Fun[Type0, Type1]], q ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1]()).At(zero, c, z, σ, q)
 }
 
@@ -2405,7 +2531,7 @@ func (th truncationImageThm) Read(instance any) truncationImageReading {
 	return truncationImageReading{fact: Read(th.entry, instance)}
 }
 
-func (th truncationImageReading) At[Type0, Type1 TypePhantom](z Typed[Type1], σ Typed[Fun[Type0, Type1]]) Fact {
+func (th truncationImageReading) At[Type0, Type1 TypePhantom](z ext.Typed[Type1], σ ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.fact.At(z, σ)
 }
 
@@ -2421,7 +2547,7 @@ func (th varPowThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th varPowThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n Typed[Nat]) Fact {
+func (th varPowThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(R, n)
 }
 
@@ -2436,7 +2562,7 @@ func (th varPowThm) Read[S interface {
 	return varPowReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th varPowReading[Car0]) At(n Typed[Nat]) Fact {
+func (th varPowReading[Car0]) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -2452,7 +2578,7 @@ func (th vecMapThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th vecMapThm) At[Type0, Type1 TypePhantom, DimN DimPhantom](f Typed[Fun[Type0, Type1]], z Typed[Type0], w Typed[Type1], p *Inhabited[Type0, DimN]) proof.PremiseGroup {
+func (th vecMapThm) At[Type0, Type1 TypePhantom, DimN DimPhantom](f ext.Typed[ext.Fun[Type0, Type1]], z ext.Typed[Type0], w ext.Typed[Type1], p *proof.Inhabited[Type0, DimN]) proof.PremiseGroup {
 	return GroupPremises(p, th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, z, w, proof.SameDimension(p.Dim()), p))
 }
 
@@ -2468,7 +2594,7 @@ func (th vecOfDegreeBelowThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th vecOfDegreeBelowThm) At[Type0 TypePhantom, DimN DimPhantom](zero Typed[Type0], c Typed[Set[Type0]], p *Vec[Type0, DimN]) Fact {
+func (th vecOfDegreeBelowThm) At[Type0 TypePhantom, DimN DimPhantom](zero ext.Typed[Type0], c ext.Typed[ext.Set[Type0]], p *dimtypes.Vec[Type0, DimN]) Fact {
 	return th.Inst[Type0]().At(zero, c, p, proof.SameDimension(p.Dim()))
 }
 
@@ -2480,7 +2606,7 @@ func (th vecOfDegreeBelowThm) Read(instance any) vecOfDegreeBelowReading {
 	return vecOfDegreeBelowReading{fact: Read(th.entry, instance)}
 }
 
-func (th vecOfDegreeBelowReading) At(n Typed[Nat]) Fact {
+func (th vecOfDegreeBelowReading) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -2496,7 +2622,7 @@ func (th vecZeroOverThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th vecZeroOverThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]]) Fact {
+func (th vecZeroOverThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(R)
 }
 

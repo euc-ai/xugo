@@ -8,6 +8,7 @@ package singular_set
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/simplicial/simplicial_set"
@@ -38,7 +39,7 @@ func (th fundamentalGroupSingularThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fundamentalGroupSingularThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], x Typed[Type0]) Fact {
+func (th fundamentalGroupSingularThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(T, x)
 }
 
@@ -54,7 +55,7 @@ func (th innerNormalizationUnseenThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th innerNormalizationUnseenThm) At[Type0 TypePhantom](m, p Typed[Nat], f, g Typed[Fun2[Fun[Nat, Real], Nat, Real]], σ Typed[Fun[Fun[Nat, Real], Type0]]) Fact {
+func (th innerNormalizationUnseenThm) At[Type0 TypePhantom](m, p ext.Typed[Nat], f, g ext.Typed[ext.Fun2[ext.Fun[Nat, Real], Nat, Real]], σ ext.Typed[ext.Fun[ext.Fun[Nat, Real], Type0]]) Fact {
 	return th.Inst[Type0]().At(m, p, f, g, σ)
 }
 
@@ -74,7 +75,7 @@ func (th restrictedSetDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th restrictedSetDefThm) At[Type0 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], U Typed[Set[Type0]]) Fact {
+func (th restrictedSetDefThm) At[Type0 TypePhantom](K ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]], U ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(K, U)
 }
 
@@ -90,7 +91,7 @@ func (th singularFaceThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th singularFaceThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], n, i Typed[Nat], σ Typed[Fun[Fun[Nat, Real], Type0]]) Fact {
+func (th singularFaceThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], n, i ext.Typed[Nat], σ ext.Typed[ext.Fun[ext.Fun[Nat, Real], Type0]]) Fact {
 	return th.Inst[Type0]().At(T, n, i, σ)
 }
 
@@ -106,7 +107,7 @@ func (th singularFacePlusTwoThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th singularFacePlusTwoThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], n, i Typed[Nat], σ Typed[Fun[Fun[Nat, Real], Type0]]) Fact {
+func (th singularFacePlusTwoThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], n, i ext.Typed[Nat], σ ext.Typed[ext.Fun[ext.Fun[Nat, Real], Type0]]) Fact {
 	return th.Inst[Type0]().At(T, n, i, σ)
 }
 
@@ -126,7 +127,7 @@ func (th singularKanThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th singularKanThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th singularKanThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -142,7 +143,7 @@ func (th singularMapComposeThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindC)
 }
 
-func (th singularMapComposeThm) At[Type0, Type1, Type2 TypePhantom](f Typed[Fun[Type0, Type1]], g Typed[Fun[Type1, Type2]], n Typed[Nat], σ Typed[Fun[Fun[Nat, Real], Type0]]) Fact {
+func (th singularMapComposeThm) At[Type0, Type1, Type2 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], g ext.Typed[ext.Fun[Type1, Type2]], n ext.Typed[Nat], σ ext.Typed[ext.Fun[ext.Fun[Nat, Real], Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(f, g, n, σ)
 }
 
@@ -162,7 +163,7 @@ func (th singularMapDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th singularMapDefThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]]) Fact {
+func (th singularMapDefThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f)
 }
 
@@ -178,7 +179,7 @@ func (th singularMapDegeneracyThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th singularMapDegeneracyThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], f Typed[Fun[Type0, Type1]], k, i Typed[Nat], σ Typed[Fun[Fun[Nat, Real], Type0]]) Fact {
+func (th singularMapDegeneracyThm) At[Type0, Type1 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], S ext.Typed[ext.Set[ext.Set[Type1]]], f ext.Typed[ext.Fun[Type0, Type1]], k, i ext.Typed[Nat], σ ext.Typed[ext.Fun[ext.Fun[Nat, Real], Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, S, f, k, i, σ)
 }
 
@@ -190,7 +191,7 @@ func (th singularMapDegeneracyThm) Read(instance any) singularMapDegeneracyReadi
 	return singularMapDegeneracyReading{fact: Read(th.entry, instance)}
 }
 
-func (th singularMapDegeneracyReading) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], f Typed[Fun[Type0, Type1]], σ Typed[Fun[Fun[Nat, Real], Type0]]) Fact {
+func (th singularMapDegeneracyReading) At[Type0, Type1 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], S ext.Typed[ext.Set[ext.Set[Type1]]], f ext.Typed[ext.Fun[Type0, Type1]], σ ext.Typed[ext.Fun[ext.Fun[Nat, Real], Type0]]) Fact {
 	return th.fact.At(T, S, f, σ)
 }
 
@@ -206,7 +207,7 @@ func (th singularMapFaceThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th singularMapFaceThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], f Typed[Fun[Type0, Type1]], k, i Typed[Nat], σ Typed[Fun[Fun[Nat, Real], Type0]]) Fact {
+func (th singularMapFaceThm) At[Type0, Type1 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], S ext.Typed[ext.Set[ext.Set[Type1]]], f ext.Typed[ext.Fun[Type0, Type1]], k, i ext.Typed[Nat], σ ext.Typed[ext.Fun[ext.Fun[Nat, Real], Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, S, f, k, i, σ)
 }
 
@@ -222,7 +223,7 @@ func (th singularMapIdentityThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th singularMapIdentityThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], n Typed[Nat], σ Typed[Fun[Fun[Nat, Real], Type0]]) Fact {
+func (th singularMapIdentityThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], n ext.Typed[Nat], σ ext.Typed[ext.Fun[ext.Fun[Nat, Real], Type0]]) Fact {
 	return th.Inst[Type0]().At(T, n, σ)
 }
 
@@ -238,7 +239,7 @@ func (th singularMapSimplicialThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th singularMapSimplicialThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], f Typed[Fun[Type0, Type1]]) Fact {
+func (th singularMapSimplicialThm) At[Type0, Type1 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], S ext.Typed[ext.Set[ext.Set[Type1]]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, S, f)
 }
 
@@ -269,7 +270,7 @@ func (th singularPrecomposeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th singularPrecomposeThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], m, p Typed[Nat], g Typed[Fun2[Fun[Nat, Real], Nat, Real]], σ Typed[Fun[Fun[Nat, Real], Type0]]) Fact {
+func (th singularPrecomposeThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], m, p ext.Typed[Nat], g ext.Typed[ext.Fun2[ext.Fun[Nat, Real], Nat, Real]], σ ext.Typed[ext.Fun[ext.Fun[Nat, Real], Type0]]) Fact {
 	return th.Inst[Type0]().At(T, m, p, g, σ)
 }
 
@@ -289,7 +290,7 @@ func (th singularSetDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th singularSetDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th singularSetDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -309,7 +310,7 @@ func (th singularSetSubSimplicialThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th singularSetSubSimplicialThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th singularSetSubSimplicialThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -329,7 +330,7 @@ func (th singularSimplicesDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th singularSimplicesDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], n Typed[Nat]) Fact {
+func (th singularSimplicesDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(T, n)
 }
 
@@ -345,7 +346,7 @@ func (th singularSimplicesMemberThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th singularSimplicesMemberThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], n Typed[Nat], σ Typed[Fun[Fun[Nat, Real], Type0]]) Fact {
+func (th singularSimplicesMemberThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], n ext.Typed[Nat], σ ext.Typed[ext.Fun[ext.Fun[Nat, Real], Type0]]) Fact {
 	return th.Inst[Type0]().At(T, n, σ)
 }
 
@@ -365,7 +366,7 @@ func (th singularSimplicialSetThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th singularSimplicialSetThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th singularSimplicialSetThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -381,7 +382,7 @@ func (th singularSubsetSimplicialThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th singularSubsetSimplicialThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]]) Fact {
+func (th singularSubsetSimplicialThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]]) Fact {
 	return th.Inst[Type0]().At(T, K)
 }
 
@@ -397,7 +398,7 @@ func (th singularVertexThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th singularVertexThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], σ Typed[Fun[Fun[Nat, Real], Type0]]) Fact {
+func (th singularVertexThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], σ ext.Typed[ext.Fun[ext.Fun[Nat, Real], Type0]]) Fact {
 	return th.Inst[Type0]().At(T, σ)
 }
 
@@ -417,7 +418,7 @@ func (th smallSetDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th smallSetDefThm) At[Type0 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], 𝒰 Typed[Set[Set[Type0]]]) Fact {
+func (th smallSetDefThm) At[Type0 TypePhantom](K ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]], 𝒰 ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(K, 𝒰)
 }
 
@@ -437,7 +438,7 @@ func (th smallSetSimplicialThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th smallSetSimplicialThm) At[Type0 TypePhantom](T, 𝒰 Typed[Set[Set[Type0]]]) Fact {
+func (th smallSetSimplicialThm) At[Type0 TypePhantom](T, 𝒰 ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T, 𝒰)
 }
 
@@ -453,7 +454,7 @@ func (th subspaceSingularSetThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th subspaceSingularSetThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], U Typed[Set[Type0]]) Fact {
+func (th subspaceSingularSetThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], U ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, U)
 }
 
@@ -469,7 +470,7 @@ func (th subspaceSingularSimplicesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th subspaceSingularSimplicesThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], u Typed[Set[Type0]], n Typed[Nat]) Fact {
+func (th subspaceSingularSimplicesThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], u ext.Typed[ext.Set[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(T, u, n)
 }
 
@@ -485,7 +486,7 @@ func (th equalCompositesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th equalCompositesThm) At[Type0 TypePhantom](m, p, q Typed[Nat], f_1, g_1, f_2, g_2 Typed[Fun2[Fun[Nat, Real], Nat, Real]], σ Typed[Fun[Fun[Nat, Real], Type0]]) Fact {
+func (th equalCompositesThm) At[Type0 TypePhantom](m, p, q ext.Typed[Nat], f_1, g_1, f_2, g_2 ext.Typed[ext.Fun2[ext.Fun[Nat, Real], Nat, Real]], σ ext.Typed[ext.Fun[ext.Fun[Nat, Real], Type0]]) Fact {
 	return th.Inst[Type0]().At(m, p, q, f_1, g_1, f_2, g_2, σ)
 }
 
@@ -501,6 +502,6 @@ func (th identityCompositeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th identityCompositeThm) At[Type0 TypePhantom](n, p Typed[Nat], f, g Typed[Fun2[Fun[Nat, Real], Nat, Real]], σ Typed[Fun[Fun[Nat, Real], Type0]]) Fact {
+func (th identityCompositeThm) At[Type0 TypePhantom](n, p ext.Typed[Nat], f, g ext.Typed[ext.Fun2[ext.Fun[Nat, Real], Nat, Real]], σ ext.Typed[ext.Fun[ext.Fun[Nat, Real], Type0]]) Fact {
 	return th.Inst[Type0]().At(n, p, f, g, σ)
 }

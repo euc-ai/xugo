@@ -37,6 +37,48 @@ var LabelPairEval = labelPairEvalThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// PairLabelProjections — a pair of a label in L and a label in K splits into its even coordinates, a label in
+// L, and its odd coordinates, a label in K, which pair back to it.
+var PairLabelProjections = pairLabelProjectionsThm{family.Add(registry.ProofEntry{
+	Name: "PairLabelProjections",
+	Key:  "prop_b8ed19edbd7f5671",
+	Build: family.Theorem(Statement{
+		Binders: "∀L K:set(num → num). ∀x:(num → num).",
+		Hypotheses: []string{
+			"x ∈ {label_pair(u, v):num → num | u:num → num, v:num → num | u ∈ L ∧ v ∈ K}",
+		},
+		Conclusion: "(λk:num. x(2 * k)) ∈ L ∧ " +
+			"(λk:num. x(2 * k + 1)) ∈ K ∧ " +
+			"x = label_pair(λk:num. x(2 * k), λk:num. x(2 * k + 1))",
+	},
+		func(a *Argument, L, K *Expr[Set[Fun[Nat, Nat]]], x *Arrow[Nat, Nat], pairLabel Fact) {
+			u, v, paired := a.Obtain2As[Fun[Nat, Nat], Fun[Nat, Nat]](
+				"x pairs a label u of L with a label v of K",
+				"∃u v:(num → num). u ∈ L ∧ v ∈ K ∧ x = label_pair(u, v)",
+				BySets(pairLabel),
+			)
+			pairedParts := a.Conjuncts(
+				paired,
+				"u is a label of L",
+				"v is a label of K",
+				"x is their pair")
+			evens := a.Have(
+				"the even coordinates of x are u",
+				"∀k:num. x(2 * k) = u(k)",
+				By(Normalized, pairedParts[2], At(LabelPairEval, u, v)),
+			)
+			odds := a.Have(
+				"the odd coordinates of x are v",
+				"∀k:num. x(2 * k + 1) = v(k)",
+				By(Normalized, pairedParts[2], At(LabelPairEval, u, v)),
+			)
+			a.Show(
+				"so the even and odd coordinates of x are u and v",
+				By(Normalized, pairedParts[0], pairedParts[1], pairedParts[2], evens, odds),
+			)
+		}),
+})}
+
 // LabelPairInjective — a pair of labels determines both labels: two equal
 // pairs agree at every even place, where they hold their first labels, and
 // at every odd place, where they hold their second; the converse is

@@ -68,6 +68,7 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/milnor_sequence"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/polish_cohomology"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/principal_ideal_domain"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/real_discrete_subgroup"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/scalar_extension"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/tate_module"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/ring"

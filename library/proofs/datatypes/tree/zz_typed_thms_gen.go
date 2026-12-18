@@ -8,6 +8,7 @@ package tree
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -80,7 +81,7 @@ func (th flattenMirrorThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th flattenMirrorThm) At[Type0 TypePhantom](t Typed[Btree[Type0]]) Fact {
+func (th flattenMirrorThm) At[Type0 TypePhantom](t ext.Typed[Btree[Type0]]) Fact {
 	return th.Inst[Type0]().At(t)
 }
 
@@ -96,7 +97,7 @@ func (th inductionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th inductionThm) At[Type0 TypePhantom](P Typed[Set[Btree[Type0]]], x Typed[Btree[Type0]]) Fact {
+func (th inductionThm) At[Type0 TypePhantom](P ext.Typed[ext.Set[Btree[Type0]]], x ext.Typed[Btree[Type0]]) Fact {
 	return th.Inst[Type0]().At(P, x)
 }
 
@@ -112,7 +113,7 @@ func (th leafNotNodeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th leafNotNodeThm) At[Type0 TypePhantom](a0_ Typed[Btree[Type0]], a1_ Typed[Type0], a2_ Typed[Btree[Type0]]) Fact {
+func (th leafNotNodeThm) At[Type0 TypePhantom](a0_ ext.Typed[Btree[Type0]], a1_ ext.Typed[Type0], a2_ ext.Typed[Btree[Type0]]) Fact {
 	return th.Inst[Type0]().At(a0_, a1_, a2_)
 }
 
@@ -128,7 +129,7 @@ func (th lengthFlattenThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th lengthFlattenThm) At[Type0 TypePhantom](t Typed[Btree[Type0]]) Fact {
+func (th lengthFlattenThm) At[Type0 TypePhantom](t ext.Typed[Btree[Type0]]) Fact {
 	return th.Inst[Type0]().At(t)
 }
 
@@ -144,7 +145,7 @@ func (th mirrorMirrorThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th mirrorMirrorThm) At[Type0 TypePhantom](t Typed[Btree[Type0]]) Fact {
+func (th mirrorMirrorThm) At[Type0 TypePhantom](t ext.Typed[Btree[Type0]]) Fact {
 	return th.Inst[Type0]().At(t)
 }
 
@@ -160,7 +161,7 @@ func (th nodeInjectiveThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th nodeInjectiveThm) At[Type0 TypePhantom](a0 Typed[Btree[Type0]], a1 Typed[Type0], a2, a0_ Typed[Btree[Type0]], a1_ Typed[Type0], a2_ Typed[Btree[Type0]]) Fact {
+func (th nodeInjectiveThm) At[Type0 TypePhantom](a0 ext.Typed[Btree[Type0]], a1 ext.Typed[Type0], a2, a0_ ext.Typed[Btree[Type0]], a1_ ext.Typed[Type0], a2_ ext.Typed[Btree[Type0]]) Fact {
 	return th.Inst[Type0]().At(a0, a1, a2, a0_, a1_, a2_)
 }
 
@@ -176,7 +177,7 @@ func (th recursionThm) Inst(bindZ, bindA TypeBinding) Fact {
 	return Inst(th.entry, bindZ, bindA)
 }
 
-func (th recursionThm) At[Type0, Type1 TypePhantom](btree_leaf_ Typed[Type0], btree_node_ Typed[Fun[Btree[Type1], Fun[Type1, Fun3[Btree[Type1], Type0, Type0, Type0]]]]) Fact {
+func (th recursionThm) At[Type0, Type1 TypePhantom](btree_leaf_ ext.Typed[Type0], btree_node_ ext.Typed[ext.Fun[Btree[Type1], ext.Fun[Type1, ext.Fun3[Btree[Type1], Type0, Type0, Type0]]]]) Fact {
 	return th.Inst(TypeBinder.BindZ[Type0](), TypeBinder.BindA[Type1]()).At(btree_leaf_, btree_node_)
 }
 
@@ -192,6 +193,6 @@ func (th sizeMirrorThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th sizeMirrorThm) At[Type0 TypePhantom](t Typed[Btree[Type0]]) Fact {
+func (th sizeMirrorThm) At[Type0 TypePhantom](t ext.Typed[Btree[Type0]]) Fact {
 	return th.Inst[Type0]().At(t)
 }

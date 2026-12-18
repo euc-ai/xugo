@@ -7,6 +7,7 @@
 package normal_moments
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -20,7 +21,7 @@ func (th normalDistributionMomentsThm) DepName() string { return th.entry.Name }
 
 func (th normalDistributionMomentsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th normalDistributionMomentsThm) At(m, v Typed[Real]) Fact {
+func (th normalDistributionMomentsThm) At(m, v ext.Typed[Real]) Fact {
 	return At(th.entry, m, v)
 }
 
@@ -32,7 +33,7 @@ func (th normalQuadraticGrowthIntegrableThm) DepName() string { return th.entry.
 
 func (th normalQuadraticGrowthIntegrableThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th normalQuadraticGrowthIntegrableThm) At(m, v, K Typed[Real], h Typed[Fun[Real, Real]]) Fact {
+func (th normalQuadraticGrowthIntegrableThm) At(m, v, K ext.Typed[Real], h ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return At(th.entry, m, v, K, h)
 }
 

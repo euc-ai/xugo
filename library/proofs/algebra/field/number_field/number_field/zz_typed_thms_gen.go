@@ -8,6 +8,7 @@ package number_field
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -41,7 +42,7 @@ func (th numberFieldDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th numberFieldDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]]) Fact {
+func (th numberFieldDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(F)
 }
 
@@ -57,7 +58,7 @@ func (th numberFieldScalarsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th numberFieldScalarsThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]]) Fact {
+func (th numberFieldScalarsThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(L)
 }
 

@@ -19,7 +19,9 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_monus"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/peano"
+	"github.com/euc-ai/xugo/library/proofs/real/real_archimedean"
 	"github.com/euc-ai/xugo/library/proofs/real/real_field"
+	"github.com/euc-ai/xugo/library/proofs/real/real_order_field"
 	"github.com/euc-ai/xugo/library/proofs/real/real_order_ring"
 	"github.com/euc-ai/xugo/library/proofs/real/real_ring"
 	"github.com/euc-ai/xugo/library/proofs/real/real_sgn_abs"
@@ -1597,6 +1599,93 @@ var Bernoulli = bernoulliThm{family.Add(registry.ProofEntry{
 								Cite(PowExpSucClause))))
 				})
 		}),
+})}
+
+// ShiftedPowersOvertake — for a gap d > 0 and a bound b > 0 one exponent n > 0 serves every pair:
+// whenever 0 < x ≤ b and y ≥ x + d, the n-th power of y exceeds the (n + 1)-th power of x. The
+// shift is at least the relative gap d/b times x, so y ≥ (1 + d/b)·x, and Bernoulli's inequality
+// makes (1 + d/b)ⁿ larger than b once n relative gaps exceed the bound.
+var ShiftedPowersOvertake = shiftedPowersOvertakeThm{family.Add(registry.ProofEntry{
+	Name: "ShiftedPowersOvertake",
+	Key:  "prop_b61fe0206e063df9",
+	Build: family.Theorem(Statement{
+		Binders:    "∀d b:real.",
+		Hypotheses: []string{"&0 < d", "&0 < b"},
+		Conclusion: "∃n:num. 0 < n ∧ (∀x y:real. &0 < x ∧ x ≤ b ∧ x + d ≤ y ⇒ x ^ (n + 1) < y ^ n)",
+	}, func(a *Argument, d, b *Expr[Real], positiveGap, positiveBound Fact) {
+		relative := a.TermAs[Real]("d / b")
+		ratio := a.Have(
+			"the relative gap is positive",
+			"&0 < d / b",
+			By(positiveBound, positiveGap, At(real_order_field.DivPos, d, b)))
+		scalesBack := a.Have(
+			"the relative gap times the bound is the gap",
+			"d / b * b = d",
+			By(positiveBound, At(real_order_field.EqDivMulLeft, relative, d, b)))
+		n, large := a.ObtainAs[Nat](
+			"by the Archimedean property, some number of relative gaps exceeds the bound",
+			"∃n:num. b < &n * (d / b)",
+			By(ratio, At(real_archimedean.Archimedean, relative, b)))
+		a.Take(n)
+		a.Show(
+			"that number of relative gaps is the exponent",
+			SplitConj(
+				Case(
+					"the exponent is positive",
+					ByArith(Normalized, positiveBound, large)),
+				Case(
+					"every shifted pair is separated at that exponent",
+					Derive(func(c *Argument) {
+						x := c.FixAs[Real]("x")
+						y := c.FixAs[Real]("y")
+						pair := c.Assume()
+						grown := c.TermAs[Real]("(&1 + d / b) * x")
+						gapAtX := c.Have(
+							"the relative gap times x is at most the gap",
+							"d / b * x ≤ d",
+							ByArith(Normalized, ratio, pair, scalesBack, At(real_order_ring.LessEqMulLeft, relative, x, b)))
+						factorPositive := c.Have(
+							"one plus the relative gap is positive",
+							"&0 < &1 + d / b",
+							ByArith(Normalized, ratio))
+						expanded := c.Have(
+							"x grown by the relative gap is x plus the relative gap times x",
+							"(&1 + d / b) * x = x + d / b * x",
+							ByArith(Normalized))
+						grownBelow := c.Have(
+							"so x grown by the relative gap is nonnegative and at most y",
+							"&0 ≤ (&1 + d / b) * x ∧ (&1 + d / b) * x ≤ y",
+							SplitConj(
+								Case(
+									"a product of positive factors is positive",
+									ByArith(
+										Normalized,
+										pair,
+										factorPositive,
+										At(real_order_ring.MulPos, c.TermAs[Real]("&1 + d / b"), x))),
+								Case(
+									"the growth is at most the gap",
+									ByArith(Normalized, pair, gapAtX, expanded))))
+						powersBelow := c.Have(
+							"raising to the n-th power keeps the comparison",
+							"(&1 + d / b) ^ n * x ^ n ≤ y ^ n",
+							By(grownBelow, At(PowMonoBase, grown, y, n), At(MulPowDistrib, c.TermAs[Real]("&1 + d / b"), x, n)))
+						bernoulli := c.Have(
+							"by Bernoulli's inequality the growth factor's n-th power exceeds x",
+							"x < (&1 + d / b) ^ n ∧ &0 < x ^ n",
+							ByArith(Normalized, large, pair, ratio, At(Bernoulli, relative, n), At(PowPos, x, n)))
+						oneMorePower := c.Have(
+							"so one more factor x stays below the growth factor's power",
+							"x * x ^ n < (&1 + d / b) ^ n * x ^ n",
+							By(
+								bernoulli,
+								At(
+									real_order_ring.LessThanMulRight, x, c.TermAs[Real]("(&1 + d / b) ^ n"), c.TermAs[Real]("x ^ n"))))
+						c.Show(
+							"chain the two comparisons",
+							ByArith(Normalized, oneMorePower, powersBelow, At(PowAddOne, x, n)))
+					}))))
+	}),
 })}
 
 // ---------------------------------------------------------------------------

@@ -54,6 +54,7 @@ way (`ModuleSumIteratedOp`).
 | `ModuleSumConstant` | `finite(s)`, `a ∈ c` ⇒ `module_sum(op, e, s, λx. a) = a ^ card(s)`: a fold of one constant is its power by the size of the index set |
 | `ModuleSumIdentity` | `finite(s)`, `F = e` on `s` ⇒ `module_sum(op, e, s, F) = e`: a fold of the identity is the identity |
 | `ModuleSumAdd` | `finite(s)`, `F` and `G` in `c` on `s` ⇒ `module_sum(op, e, s, λx. op(F(x), G(x))) = op(module_sum(op, e, s, F), module_sum(op, e, s, G))`: the fold of a termwise combination combines the folds |
+| `ModuleSumCompare` | In a commutative monoid whose relation holds at zero and is kept by the operation, finite sums compare term by term. |
 | `ModuleSumIteratedOp` | `comm_monoid(op, e)`, `finite(s)` ⇒ `module_sum(op, e, s, F) = iterated_op(op, s, F)`: by induction on the index set, both empty folds are the identity, the operation's neutral element (`comm_monoid.Neutral`), and a new index combines its term with the fold before it on both sides (`ModuleSumInsert`, `monoidal.OneTurn`) |
 | `ModuleSumDisjointUnion` | `finite(s)`, `finite(t)`, `disjoint(s, t)`, `F` in `c` on `s ∪ t` ⇒ the fold over `s ∪ t` combines the folds over `s` and over `t` |
 | `ModuleSumCross` | a double fold of members of `c` over finite `s` and `t` is the fold over `set_cross(s, t)` |
@@ -72,6 +73,7 @@ time, which the fold adds beside the rest.
 | member | statement |
 |---|---|
 | `ModuleSumBelowClauses` | the sum below 0 is `e`, and with the terms below suc(k) in `c`, the sum below suc(k) is `op` of the sum below k and F(k) |
+| `ModuleSumInterleaved` | under a commutative monoid, the sum below s + 2t is `op` of the sum below s and the sum over l below t of the pairs `op(F(s + 2l), F(s + 2l + 1))` |
 | `ModuleSumCyclicPrimitive` | the terms below `d` in `c` summing to `e` ⇒ the prefix sums are a primitive around the cycle 0 → 1 → … → d − 1 → 0: `p(next(i)) = op(p(i), F(i))` for `i < d` |
 | `ModuleSumSegmentClauses` | the sum over the segment `0 .. 0` is its one term `F(0)`, and with the terms up to `n + 1` in `c`, the sum over `0 .. n + 1` is `op` of the sum over `0 .. n` and `F(n + 1)` (`num_segment.Rec`, `ModuleSumInsert`) |
 | `ModuleSumSegmentFirst` | with the terms up to `n + 1` in `c`, the sum over `0 .. n + 1` is `op` of `F(0)` and the sum of `F(i + 1)` over `0 .. n`: the segment is 0 laid into `1 .. n + 1`, which is `0 .. n` shifted by one (`num_segment.RecLeft`, `num_segment.OffsetImage`) |

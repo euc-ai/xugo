@@ -310,7 +310,7 @@ var halvedWidth = halvedWidthThm{family.Add(registry.ProofEntry{
 // total width (NearAdditiveMean).
 var tableMeanBound = tableMeanBoundThm{family.Add(registry.ProofEntry{
 	Name: "tableMeanBound",
-	Key:  "prop_9a71d28ac529bba0",
+	Key:  "prop_12bc0f66ea3ba53",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:integral_domain_on(A). " +
 			"∀M:set(B). " +
@@ -326,7 +326,7 @@ var tableMeanBound = tableMeanBoundThm{family.Add(registry.ProofEntry{
 		Hypotheses: []string{
 			"spectral_prices(R, M, H)",
 			"site_tensor_on(R, I, W)",
-			"∃y:(num → num → num). W.coeff(y) ≠ R.zero",
+			"site_nonzero(R, W)",
 			"K ⊆ I",
 			"∀i:num. i ∈ I ∧ i ∉ K ⇒ x(i) ∈ M",
 			"∀i:num. i ∈ K ⇒ metric_between(M, price_distance(R, H), a(i), b(i), t(i), z(i))",
@@ -472,7 +472,7 @@ var tableMeanBound = tableMeanBoundThm{family.Add(registry.ProofEntry{
 // wire of degree l − 1, priced by the ratio bound at η − c.
 var childTables = childTablesThm{family.Add(registry.ProofEntry{
 	Name: "childTables",
-	Key:  "prop_f3666d8e8f8f6fe5",
+	Key:  "prop_a9a110f10a41d3f4",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:integral_domain_on(A). " +
 			"∀M:set(B). " +
@@ -508,11 +508,11 @@ var childTables = childTablesThm{family.Add(registry.ProofEntry{
 			"∀X:set(num). X ⊆ K ⇒ H(site_group(R, W, «place»(X))) ≤ &n * N(X) + w",
 		},
 		Conclusion: "(∀X:set(num). " +
-			"    X ⊆ K ∧ (∃y:(num → num → num). «first»(W, i, α, β, Q, l).coeff(y) ≠ R.zero) ⇒ " +
+			"    X ⊆ K ∧ site_nonzero(R, «first»(W, i, α, β, Q, l)) ⇒ " +
 			"    H(site_group(R, «first»(W, i, α, β, Q, l), «place»(X))) ≤ " +
 			"    &n * «capped»(N, c + η, X) + w + «wire») ∧ " +
 			"(∀X:set(num). " +
-			"    X ⊆ K ∧ (∃y:(num → num → num). «second»(W, i, α, β, Q, l).coeff(y) ≠ R.zero) ⇒ " +
+			"    X ⊆ K ∧ site_nonzero(R, «second»(W, i, α, β, Q, l)) ⇒ " +
 			"    H(site_group(R, «second»(W, i, α, β, Q, l), «place»(X))) ≤ " +
 			"    &n * «floored»(N, c - η, X) + w + «wire»)",
 		Abbrev: Abbrev{
@@ -786,7 +786,7 @@ var childTables = childTablesThm{family.Add(registry.ProofEntry{
 // the same read from either end.
 var markMove = markMoveThm{family.Add(registry.ProofEntry{
 	Name: "markMove",
-	Key:  "prop_6630cb569567aa8f",
+	Key:  "prop_5446a25ba75e16fb",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:integral_domain_on(A). " +
 			"∀M:set(B). " +
@@ -799,7 +799,7 @@ var markMove = markMoveThm{family.Add(registry.ProofEntry{
 		Hypotheses: []string{
 			"spectral_prices(R, M, H)",
 			"site_tensor_on(R, I, W)",
-			"∃y:(num → num → num). W.coeff(y) ≠ R.zero",
+			"site_nonzero(R, W)",
 			"K ⊆ I",
 			"∀j:num. j ∈ I ∧ j ∉ K ⇒ x(j) ∈ M",
 			"∀j:num. j ∈ K ⇒ a(j) ∈ M ∧ b(j) ∈ M",
@@ -894,7 +894,7 @@ var markMove = markMoveThm{family.Add(registry.ProofEntry{
 // and the wire, and ExteriorSplitBound prices W with the wire at most a bit more.
 var splitStep = splitStepThm{family.Add(registry.ProofEntry{
 	Name: "splitStep",
-	Key:  "prop_88b2607cd8ecd30a",
+	Key:  "prop_321a6844e4bcd4c1",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:integral_domain_on(A). " +
 			"∀M:set(B). " +
@@ -919,7 +919,7 @@ var splitStep = splitStepThm{family.Add(registry.ProofEntry{
 			"1 ≤ n",
 			"K ⊆ I",
 			"site_tensor_on(R, I, W)",
-			"∃y:(num → num → num). W.coeff(y) ≠ R.zero",
+			"site_nonzero(R, W)",
 			"∀j:num. j ∈ I ∧ j ∉ K ⇒ x(j) ∈ S",
 			"∀j:num. j ∈ K ⇒ a(j) ∈ S ∧ b(j) ∈ S ∧ z(j) ∈ S ∧ W.labels(j) = number_labels(nat_pow(q(j), n))",
 			"i ∈ K",
@@ -934,7 +934,7 @@ var splitStep = splitStepThm{family.Add(registry.ProofEntry{
 			"∀J:set(num). ∀V:site_tensor(A, num). ∀p:(num → B). ∀F:(set(num) → real). ∀s u:real. " +
 				"    K ⊆ J ∧ " +
 				"    site_tensor_on(R, J, V) ∧ " +
-				"    (∃y:(num → num → num). V.coeff(y) ≠ R.zero) ∧ " +
+				"    site_nonzero(R, V) ∧ " +
 				"    (∀j:num. j ∈ J ∧ j ∉ K ⇒ p(j) ∈ S) ∧ " +
 				"    (∀j:num. j ∈ K ⇒ V.labels(j) = number_labels(nat_pow(q(j), n))) ∧ " +
 				"    (∀X:set(num). X ⊆ K ⇒ F(X) ≤ N(X)) ∧ " +
@@ -1283,7 +1283,7 @@ var splitStep = splitStepThm{family.Add(registry.ProofEntry{
 			"where the first term is not zero it costs at z at most C plus w and the wire",
 			Statement{
 				Hypotheses: []string{
-					"∃y:(num → num → num). «first»(W, i, α, β, nat_pow(q(i), n), l).coeff(y) ≠ R.zero",
+					"site_nonzero(R, «first»(W, i, α, β, nat_pow(q(i), n), l))",
 				},
 				Conclusion: "H(site_group(R, " +
 					"        «first»(W, i, α, β, nat_pow(q(i), n), l), " +
@@ -1331,7 +1331,7 @@ var splitStep = splitStepThm{family.Add(registry.ProofEntry{
 			"where the second term is not zero it costs at z at most C plus w and the wire",
 			Statement{
 				Hypotheses: []string{
-					"∃y:(num → num → num). «second»(W, i, α, β, nat_pow(q(i), n), l).coeff(y) ≠ R.zero",
+					"site_nonzero(R, «second»(W, i, α, β, nat_pow(q(i), n), l))",
 				},
 				Conclusion: "H(site_group(R, " +
 					"        «second»(W, i, α, β, nat_pow(q(i), n), l), " +
@@ -1435,7 +1435,7 @@ var splitStep = splitStepThm{family.Add(registry.ProofEntry{
 // no cost.
 var splitTree = splitTreeThm{family.Add(registry.ProofEntry{
 	Name: "splitTree",
-	Key:  "prop_3cda1854ff807296",
+	Key:  "prop_e51a44852d3e0833",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:integral_domain_on(A). " +
 			"∀M:set(B). " +
@@ -1462,7 +1462,7 @@ var splitTree = splitTreeThm{family.Add(registry.ProofEntry{
 			"1 ≤ n",
 			"K ⊆ I",
 			"site_tensor_on(R, I, W)",
-			"∃y:(num → num → num). W.coeff(y) ≠ R.zero",
+			"site_nonzero(R, W)",
 			"∀i:num. i ∈ I ∧ i ∉ K ⇒ x(i) ∈ S",
 			"∀i:num. " +
 				"    i ∈ K ⇒ " +
@@ -1544,7 +1544,7 @@ var splitTree = splitTreeThm{family.Add(registry.ProofEntry{
 					"Σ_{i∈K} real_of_num(k(i)) = real_of_num(r)",
 					"K ⊆ I",
 					"site_tensor_on(R, I, W)",
-					"∃y:(num → num → num). W.coeff(y) ≠ R.zero",
+					"site_nonzero(R, W)",
 					"∀i:num. i ∈ I ∧ i ∉ K ⇒ x(i) ∈ S",
 					"∀i:num. " +
 						"    i ∈ K ⇒ " +
@@ -1876,7 +1876,7 @@ var splitTree = splitTreeThm{family.Add(registry.ProofEntry{
 								Hypotheses: []string{
 									"K ⊆ J",
 									"site_tensor_on(R, J, V)",
-									"∃y:(num → num → num). V.coeff(y) ≠ R.zero",
+									"site_nonzero(R, V)",
 									"∀j:num. j ∈ J ∧ j ∉ K ⇒ p(j) ∈ S",
 									"∀j:num. j ∈ K ⇒ V.labels(j) = number_labels(nat_pow(q(j), n))",
 									"∀X:set(num). X ⊆ K ⇒ F(X) ≤ N(X)",

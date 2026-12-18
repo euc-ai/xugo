@@ -39,5 +39,7 @@ Statements and their proofs follow the constitution
 |---|---|
 | `SpectralOneNotZero` | a spectral point on a finite set of sites leaves the unit a nonzero coefficient, so it lives over a nonzero ring: one is not zero |
 | `SpectralSum` | a spectral point is subadditive on sums of tensors on J with the same labels: `φ(site_sum(R, T, U)) ≤ φ(T) + φ(U)` |
+| `SpectralFiniteSumBound` | on a nonempty J, a spectral point at the coefficientwise sum of finitely many tensors on J with the labels of T, each of value at most a, is at most card(S) · a |
 | `SpectralDiagonalPower` | a spectral point takes the diagonal on the sites S with k labels to k^c, c the binary logarithm of its value at the diagonal on S with two labels; the power law is `real/real_rpow`'s `MonotoneMultiplicativePower` |
 | `SpectralDiagonal` | a spectral point on a nonempty finite set of sites J takes the diagonal on all of J with k labels, Strassen's ⟨k⟩, to k |
+| `SpectralPriceBounds` | a spectral point on a nonempty J prices a tensor on J between 0 and the number of its words |

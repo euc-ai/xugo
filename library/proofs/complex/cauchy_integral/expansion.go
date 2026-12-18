@@ -586,7 +586,7 @@ var PowerSeriesExpansionCircle = powerSeriesExpansionCircleThm{family.Add(regist
 						"∃N:num. ∀n:num. "+
 							"    N ≤ n ⇒ "+
 							"    |&2 * pi * r * M / (r - |z - c|) * real_pow(|z - c| / r, n + 1) - "+
-							"    &2 * pi * r * M / (r - |z - c|) * &0| < "+
+							"        &2 * pi * r * M / (r - |z - c|) * &0| < "+
 							"    &2 * pi * ε",
 						By(near.At(tolerance), scaled))
 					d.Take(N)

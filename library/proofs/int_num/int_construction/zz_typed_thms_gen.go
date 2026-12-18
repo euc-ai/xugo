@@ -8,6 +8,7 @@ package int_construction
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
@@ -22,7 +23,7 @@ func (th imageThm) DepName() string { return th.entry.Name }
 
 func (th imageThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th imageThm) At(x Typed[Int]) Fact {
+func (th imageThm) At(x ext.Typed[Int]) Fact {
 	return At(th.entry, x)
 }
 
@@ -38,7 +39,7 @@ func (th intAbsDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th intAbsDefThm) At(x Typed[Int]) Fact {
+func (th intAbsDefThm) At(x ext.Typed[Int]) Fact {
 	return At(th.entry, x)
 }
 
@@ -54,7 +55,7 @@ func (th intAddDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th intAddDefThm) At(p, q Typed[Prod[Nat, Nat]]) Fact {
+func (th intAddDefThm) At(p, q ext.Typed[ext.Prod[Nat, Nat]]) Fact {
 	return At(th.entry, p, q)
 }
 
@@ -66,7 +67,7 @@ func (th intEqThm) DepName() string { return th.entry.Name }
 
 func (th intEqThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th intEqThm) At(x, y Typed[Prod[Nat, Nat]]) Fact {
+func (th intEqThm) At(x, y ext.Typed[ext.Prod[Nat, Nat]]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -78,7 +79,7 @@ func (th intExactThm) DepName() string { return th.entry.Name }
 
 func (th intExactThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th intExactThm) At(x, y Typed[Prod[Nat, Nat]]) Fact {
+func (th intExactThm) At(x, y ext.Typed[ext.Prod[Nat, Nat]]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -90,7 +91,7 @@ func (th intExistsOnImageThm) DepName() string { return th.entry.Name }
 
 func (th intExistsOnImageThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th intExistsOnImageThm) At(P Typed[Set[Int]]) Fact {
+func (th intExistsOnImageThm) At(P ext.Typed[ext.Set[Int]]) Fact {
 	return At(th.entry, P)
 }
 
@@ -102,7 +103,7 @@ func (th intForallOnImageThm) DepName() string { return th.entry.Name }
 
 func (th intForallOnImageThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th intForallOnImageThm) At(P Typed[Set[Int]]) Fact {
+func (th intForallOnImageThm) At(P ext.Typed[ext.Set[Int]]) Fact {
 	return At(th.entry, P)
 }
 
@@ -116,7 +117,7 @@ func (th intGeDefThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th intGeDefThm) DefinedConstant() core.ConstTermMeta { return registry.DefinedConstant(th.entry) }
 
-func (th intGeDefThm) At(x, y Typed[Int]) Fact {
+func (th intGeDefThm) At(x, y ext.Typed[Int]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -130,7 +131,7 @@ func (th intGtDefThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th intGtDefThm) DefinedConstant() core.ConstTermMeta { return registry.DefinedConstant(th.entry) }
 
-func (th intGtDefThm) At(x, y Typed[Int]) Fact {
+func (th intGtDefThm) At(x, y ext.Typed[Int]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -142,7 +143,7 @@ func (th intInductThm) DepName() string { return th.entry.Name }
 
 func (th intInductThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th intInductThm) At(P Typed[Set[Int]], q Typed[Int]) Fact {
+func (th intInductThm) At(P ext.Typed[ext.Set[Int]], q ext.Typed[Int]) Fact {
 	return At(th.entry, P, q)
 }
 
@@ -156,7 +157,7 @@ func (th intLeDefThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th intLeDefThm) DefinedConstant() core.ConstTermMeta { return registry.DefinedConstant(th.entry) }
 
-func (th intLeDefThm) At(p, q Typed[Prod[Nat, Nat]]) Fact {
+func (th intLeDefThm) At(p, q ext.Typed[ext.Prod[Nat, Nat]]) Fact {
 	return At(th.entry, p, q)
 }
 
@@ -170,7 +171,7 @@ func (th intLtDefThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th intLtDefThm) DefinedConstant() core.ConstTermMeta { return registry.DefinedConstant(th.entry) }
 
-func (th intLtDefThm) At(p, q Typed[Prod[Nat, Nat]]) Fact {
+func (th intLtDefThm) At(p, q ext.Typed[ext.Prod[Nat, Nat]]) Fact {
 	return At(th.entry, p, q)
 }
 
@@ -186,7 +187,7 @@ func (th intMaxDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th intMaxDefThm) At(x, y Typed[Int]) Fact {
+func (th intMaxDefThm) At(x, y ext.Typed[Int]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -202,7 +203,7 @@ func (th intMinDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th intMinDefThm) At(x, y Typed[Int]) Fact {
+func (th intMinDefThm) At(x, y ext.Typed[Int]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -218,7 +219,7 @@ func (th intMulDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th intMulDefThm) At(p, q Typed[Prod[Nat, Nat]]) Fact {
+func (th intMulDefThm) At(p, q ext.Typed[ext.Prod[Nat, Nat]]) Fact {
 	return At(th.entry, p, q)
 }
 
@@ -234,7 +235,7 @@ func (th intNegDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th intNegDefThm) At(p Typed[Prod[Nat, Nat]]) Fact {
+func (th intNegDefThm) At(p ext.Typed[ext.Prod[Nat, Nat]]) Fact {
 	return At(th.entry, p)
 }
 
@@ -250,7 +251,7 @@ func (th intOfNumDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th intOfNumDefThm) At(n Typed[Nat]) Fact {
+func (th intOfNumDefThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -266,7 +267,7 @@ func (th intSgnDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th intSgnDefThm) At(x Typed[Int]) Fact {
+func (th intSgnDefThm) At(x ext.Typed[Int]) Fact {
 	return At(th.entry, x)
 }
 
@@ -278,7 +279,7 @@ func (th intSoundThm) DepName() string { return th.entry.Name }
 
 func (th intSoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th intSoundThm) At(x, y Typed[Prod[Nat, Nat]]) Fact {
+func (th intSoundThm) At(x, y ext.Typed[ext.Prod[Nat, Nat]]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -302,7 +303,7 @@ func (th intSubDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th intSubDefThm) At(p, q Typed[Prod[Nat, Nat]]) Fact {
+func (th intSubDefThm) At(p, q ext.Typed[ext.Prod[Nat, Nat]]) Fact {
 	return At(th.entry, p, q)
 }
 
@@ -314,7 +315,7 @@ func (th intSurjectivityThm) DepName() string { return th.entry.Name }
 
 func (th intSurjectivityThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th intSurjectivityThm) At(q Typed[Int]) Fact {
+func (th intSurjectivityThm) At(q ext.Typed[Int]) Fact {
 	return At(th.entry, q)
 }
 
@@ -326,7 +327,7 @@ func (th mulWellDefThm) DepName() string { return th.entry.Name }
 
 func (th mulWellDefThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th mulWellDefThm) At(p_1, p_2, q_1, q_2 Typed[Prod[Nat, Nat]]) Fact {
+func (th mulWellDefThm) At(p_1, p_2, q_1, q_2 ext.Typed[ext.Prod[Nat, Nat]]) Fact {
 	return At(th.entry, p_1, p_2, q_1, q_2)
 }
 
@@ -338,7 +339,7 @@ func (th mulWellDefThm) Read(instance any) mulWellDefReading {
 	return mulWellDefReading{fact: Read(th.entry, instance)}
 }
 
-func (th mulWellDefReading) At(q_1, q_2 Typed[Prod[Nat, Nat]]) Fact {
+func (th mulWellDefReading) At(q_1, q_2 ext.Typed[ext.Prod[Nat, Nat]]) Fact {
 	return th.fact.At(q_1, q_2)
 }
 
@@ -354,7 +355,7 @@ func (th natDiffEqDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th natDiffEqDefThm) At(p, q Typed[Prod[Nat, Nat]]) Fact {
+func (th natDiffEqDefThm) At(p, q ext.Typed[ext.Prod[Nat, Nat]]) Fact {
 	return At(th.entry, p, q)
 }
 
@@ -382,6 +383,6 @@ func (th numOfIntDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th numOfIntDefThm) At(x Typed[Int]) Fact {
+func (th numOfIntDefThm) At(x ext.Typed[Int]) Fact {
 	return At(th.entry, x)
 }

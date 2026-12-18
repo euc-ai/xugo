@@ -26,7 +26,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_monus"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_prime"
-	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
 	"github.com/euc-ai/xugo/library/proofs/vector/vec_space"
 	"github.com/euc-ai/xugo/library/registry"
@@ -186,8 +185,7 @@ var RootOfUnityPowerSum = rootOfUnityPowerSumThm{family.Add(registry.ProofEntry{
 							b.TermAs[Set[Nat]]("{a:num | a < p}"),
 							oneM),
 						num_segment.FiniteBelowStrict.At(p),
-						num_segment.HasSizeBelowStrict.At(p),
-						cardinality.HasSizeDef))
+						num_segment.CardBelowStrict.At(p)))
 			})
 		arg.Otherwise(
 			"p does not divide k: w is not one, and w − 1 cancels from (w − 1)·Σ wᵃ = 0",

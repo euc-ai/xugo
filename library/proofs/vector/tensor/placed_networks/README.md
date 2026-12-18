@@ -41,6 +41,7 @@ Statements and their proofs follow the constitution
 
 | Member | Statement |
 |---|---|
+| `MoveAlongWire` | moving an index to the site of a fresh wire end is a restriction of the original tensor with the wire adjoined, when the other end sits with the index and carries its labels |
 | `PlacedIndexMove` | moving the index m of a placed tensor from b to a raises its price by at most the distance from a to b times log₂ of the dimension of m |
 
 ## The degree of the exterior algebra (levels.go)

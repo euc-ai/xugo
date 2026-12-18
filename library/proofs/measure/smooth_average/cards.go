@@ -57,7 +57,7 @@ var SmoothAverage = smoothAverageThm{family.Add(registry.ProofEntry{
 			"                product_lebesgue(n), " +
 			"                λx:(num → real). g(x) * f(vec_add(real_add, x, a))))",
 	},
-		"P10 · §11 · Activation/Gain/Variation. Normalize a nonnegative kernel supported in an inner box "+
-			"using product measure. Apply P19 to transfer the difference quotient to the kernel. Bound the "+
-			"function and the kernel derivatives on a common compact set and apply dominated convergence."),
+		"Normalize a nonnegative kernel supported in an inner box using product measure. Apply "+
+			"LinearChange to transfer the difference quotient to the kernel. Bound the function "+
+			"and the kernel derivatives on a common compact set and apply dominated convergence."),
 })}

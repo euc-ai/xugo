@@ -30,6 +30,87 @@ var CableStageDef = cableStageDefThm{family.Define(registry.DefEntry{
 	},
 })}
 
+// CableVoteDef — the vote of a comparator stage on a 0–1 signal q: the address j keeps
+// the conjunction of its value and its partner's when s(j) assigns it the minimum, and the
+// disjunction otherwise. It is the shadow of cable_stage on every threshold set.
+var CableVoteDef = cableVoteDefThm{family.Define(registry.DefEntry{
+	Name: "CableVoteDef",
+	Key:  "prop_301703e3039343f6",
+	Deps: []registry.EntryLike{
+		CableFlipDef,
+	},
+	Const: "cable_vote",
+	Type:  "num → num → (num → bool) → (num → bool) → num → bool",
+	Equations: []string{
+		"∀b i:num. ∀s q:(num → bool). ∀j:num. " +
+			"    cable_vote(b, i, s, q, j) ⇔ " +
+			"    COND(s(j), q(j) ∧ q(cable_flip(b, i, j)), q(j) ∨ q(cable_flip(b, i, j)))",
+	},
+})}
+
+// BitonicDef — a 0–1 signal q is bitonic below n when its set of ones, or its set of
+// zeros, is an interval [a, e) of the addresses below n.
+var BitonicDef = bitonicDefThm{family.Define(registry.DefEntry{
+	Name:  "BitonicDef",
+	Key:   "prop_455a9225f428d698",
+	Const: "bitonic",
+	Type:  "num → (num → bool) → bool",
+	Equations: []string{
+		"∀n:num. ∀q:(num → bool). " +
+			"    bitonic(n, q) ⇔ " +
+			"    (∃a e:num. ∀i:num. i < n ⇒ (q(i) ⇔ a ≤ i ∧ i < e)) ∨ " +
+			"    (∃a e:num. ∀i:num. i < n ⇒ (q(i) ⇔ ¬(a ≤ i ∧ i < e)))",
+	},
+})}
+
+// CableSortedDef — a 0–1 signal q is sorted below n when its ones below n are upward
+// closed: a one at i is a one at every later address below n.
+var CableSortedDef = cableSortedDefThm{family.Define(registry.DefEntry{
+	Name:  "CableSortedDef",
+	Key:   "prop_4bb294515f07a577",
+	Const: "cable_sorted",
+	Type:  "num → (num → bool) → bool",
+	Equations: []string{
+		"∀n:num. ∀q:(num → bool). cable_sorted(n, q) ⇔ ∀i j:num. i ≤ j ∧ j < n ∧ q(i) ⇒ q(j)",
+	},
+})}
+
+// CableAscendingDef — the first n comparator stages on k-bit addresses, stage t along
+// the cable w(t) with directions s(t), are ascending: each address takes the minimum of
+// its pair exactly when it is the lower address of the pair.
+var CableAscendingDef = cableAscendingDefThm{family.Define(registry.DefEntry{
+	Name: "CableAscendingDef",
+	Key:  "prop_d4ffd298f56bd7c3",
+	Deps: []registry.EntryLike{
+		CableFlipDef,
+	},
+	Const: "cable_ascending",
+	Type:  "num → num → (num → num) → (num → num → bool) → bool",
+	Equations: []string{
+		"∀k n:num. ∀w:(num → num). ∀s:(num → num → bool). " +
+			"    cable_ascending(k, n, w, s) ⇔ " +
+			"    ∀t j:num. t < n ∧ j < 2 ^ k ⇒ (s(t, j) ⇔ j < cable_flip(k, w(t), j))",
+	},
+})}
+
+// CableVoteRunDef — the 0–1 signals p(0), p(1), … run the first n comparator stages on
+// k-bit addresses: p(t + 1) is the vote of stage t, along the cable w(t) with directions
+// s(t), on p(t).
+var CableVoteRunDef = cableVoteRunDefThm{family.Define(registry.DefEntry{
+	Name: "CableVoteRunDef",
+	Key:  "prop_255cc527fe091b5d",
+	Deps: []registry.EntryLike{
+		CableVoteDef,
+	},
+	Const: "cable_vote_run",
+	Type:  "num → num → (num → num) → (num → num → bool) → (num → num → bool) → bool",
+	Equations: []string{
+		"∀k n:num. ∀w:(num → num). ∀s p:(num → num → bool). " +
+			"    cable_vote_run(k, n, w, s, p) ⇔ " +
+			"    ∀t j:num. t < n ∧ j < 2 ^ k ⇒ (p(t + 1, j) ⇔ cable_vote(k, w(t), s(t), p(t), j))",
+	},
+})}
+
 var DiagSignalDef = diagSignalDefThm{family.Define(registry.DefEntry{
 	Name:  "DiagSignalDef",
 	Key:   "prop_ff24481bee6ba9cd",

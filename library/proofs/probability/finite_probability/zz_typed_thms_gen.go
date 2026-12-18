@@ -7,6 +7,7 @@
 package finite_probability
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	"github.com/euc-ai/xugo/library/registry"
@@ -42,7 +43,7 @@ func (th finiteHoeffdingThm) Inst(bindI, bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindI, bindA, bindB)
 }
 
-func (th finiteHoeffdingThm) At[Type0, Type1, Type2 TypePhantom](I Typed[Set[Type0]], X Typed[Fun2[Type0, Type1, Bool]], p Typed[Fun2[Type0, Type1, Real]], T Typed[Set[Type2]], M Typed[Fun[Type0, Real]], L Typed[Fun3[Type2, Type0, Type1, Real]], r Typed[Real]) Fact {
+func (th finiteHoeffdingThm) At[Type0, Type1, Type2 TypePhantom](I ext.Typed[ext.Set[Type0]], X ext.Typed[ext.Fun2[Type0, Type1, Bool]], p ext.Typed[ext.Fun2[Type0, Type1, Real]], T ext.Typed[ext.Set[Type2]], M ext.Typed[ext.Fun[Type0, Real]], L ext.Typed[ext.Fun3[Type2, Type0, Type1, Real]], r ext.Typed[Real]) Fact {
 	return th.Inst(TypeBinder.BindI[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindB[Type2]()).At(I, X, p, T, M, L, r)
 }
 
@@ -54,7 +55,7 @@ func (th finiteHoeffdingThm) Read(instance any) finiteHoeffdingReading {
 	return finiteHoeffdingReading{fact: Read(th.entry, instance)}
 }
 
-func (th finiteHoeffdingReading) At[Type0, Type1, Type2 TypePhantom](X Typed[Fun2[Type0, Type1, Bool]], p Typed[Fun2[Type0, Type1, Real]], T Typed[Set[Type2]], M Typed[Fun[Type0, Real]], L Typed[Fun3[Type2, Type0, Type1, Real]], r Typed[Real]) Fact {
+func (th finiteHoeffdingReading) At[Type0, Type1, Type2 TypePhantom](X ext.Typed[ext.Fun2[Type0, Type1, Bool]], p ext.Typed[ext.Fun2[Type0, Type1, Real]], T ext.Typed[ext.Set[Type2]], M ext.Typed[ext.Fun[Type0, Real]], L ext.Typed[ext.Fun3[Type2, Type0, Type1, Real]], r ext.Typed[Real]) Fact {
 	return th.fact.At(X, p, T, M, L, r)
 }
 
@@ -70,8 +71,8 @@ func (th finiteProductL2Thm) Inst(bindI, bindA TypeBinding) Fact {
 	return Inst(th.entry, bindI, bindA)
 }
 
-func (th finiteProductL2Thm) At[Type0, Type1 TypePhantom](I Typed[Set[Type0]], X Typed[Fun2[Type0, Type1, Bool]], p Typed[Fun2[Type0, Type1, Real]], a Typed[Fun[Type0, Type1]], Y Typed[Set[Fun[Type0, Type1]]], w Typed[Fun[Fun[Type0, Type1], Real]], f, g Typed[Fun[Fun[Type0, Type1], Complex]], r Typed[Real]) Fact {
-	return th.Inst(TypeBinder.BindI[Type0](), TypeBinder.BindA[Type1]()).At(I, X, p, a, Y, w, f, g, r)
+func (th finiteProductL2Thm) At[Type0, Type1 TypePhantom](K ext.Typed[ext.Set[Type0]], X ext.Typed[ext.Fun2[Type0, Type1, Bool]], p ext.Typed[ext.Fun2[Type0, Type1, Real]], a ext.Typed[ext.Fun[Type0, Type1]], Y ext.Typed[ext.Set[ext.Fun[Type0, Type1]]], w ext.Typed[ext.Fun[ext.Fun[Type0, Type1], Real]], f, g ext.Typed[ext.Fun[ext.Fun[Type0, Type1], Complex]], r ext.Typed[Real]) Fact {
+	return th.Inst(TypeBinder.BindI[Type0](), TypeBinder.BindA[Type1]()).At(K, X, p, a, Y, w, f, g, r)
 }
 
 type finiteProductL2Reading struct{ fact Fact }
@@ -82,6 +83,6 @@ func (th finiteProductL2Thm) Read(instance any) finiteProductL2Reading {
 	return finiteProductL2Reading{fact: Read(th.entry, instance)}
 }
 
-func (th finiteProductL2Reading) At[Type0, Type1 TypePhantom](X Typed[Fun2[Type0, Type1, Bool]], p Typed[Fun2[Type0, Type1, Real]], a Typed[Fun[Type0, Type1]], Y Typed[Set[Fun[Type0, Type1]]], w Typed[Fun[Fun[Type0, Type1], Real]], f, g Typed[Fun[Fun[Type0, Type1], Complex]], r Typed[Real]) Fact {
+func (th finiteProductL2Reading) At[Type0, Type1 TypePhantom](X ext.Typed[ext.Fun2[Type0, Type1, Bool]], p ext.Typed[ext.Fun2[Type0, Type1, Real]], a ext.Typed[ext.Fun[Type0, Type1]], Y ext.Typed[ext.Set[ext.Fun[Type0, Type1]]], w ext.Typed[ext.Fun[ext.Fun[Type0, Type1], Real]], f, g ext.Typed[ext.Fun[ext.Fun[Type0, Type1], Complex]], r ext.Typed[Real]) Fact {
 	return th.fact.At(X, p, a, Y, w, f, g, r)
 }

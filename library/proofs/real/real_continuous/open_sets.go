@@ -53,8 +53,7 @@ var ContinuousOnIffMap = continuousOnIffMapThm{family.Add(registry.ProofEntry{
 		Abbrev: Abbrev{
 			{Name: "balls", Text: "{b:set(real) | ∃c r:real. P(c, r) ∧ b = {y:real | |y - c| < r}}"},
 			{Name: "unionOfBalls", Text: "{y:real | " +
-				"    ∃c r:real. c ∈ s ∧ &0 < r ∧ (∀z:real. z ∈ s ∧ |z - c| < r ⇒ f(z) ∈ v) ∧ |y - c| " +
-				"    < r}"},
+				"    ∃c r:real. c ∈ s ∧ &0 < r ∧ (∀z:real. z ∈ s ∧ |z - c| < r ⇒ f(z) ∈ v) ∧ |y - c| < r}"},
 			{Name: "preimage", Text: "preimage_on(⋃subtopology(s), f, {y:real | |y - f(c)| < ε})"},
 		},
 	},

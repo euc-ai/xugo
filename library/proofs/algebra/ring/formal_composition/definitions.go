@@ -46,8 +46,10 @@ var SeriesLogTailDef = seriesLogTailDefThm{family.Define(registry.DefEntry{
 })}
 
 var RationalSeriesLiftDef = rationalSeriesLiftDefThm{family.Define(registry.DefEntry{
-	Name:  "RationalSeriesLiftDef",
-	Key:   "prop_92155b2ca7a6f3cf",
+	Name: "RationalSeriesLiftDef",
+	Key:  "prop_92155b2ca7a6f3cf",
+	Reading: "Lifts any real sequence a, rational or not, to a series in the one variable 0: its " +
+		"coefficient at the monomial m is a(m(0)) when m is a monomial in the variable 0, and 0 otherwise.",
 	Deps:  []registry.EntryLike{},
 	Const: "rational_series_lift",
 	Type:  "(num → real) → (num → num) → real",

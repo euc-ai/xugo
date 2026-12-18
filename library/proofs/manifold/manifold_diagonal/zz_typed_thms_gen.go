@@ -8,6 +8,7 @@ package manifold_diagonal
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/manifold/smooth_manifold"
 	"github.com/euc-ai/xugo/library/registry"
@@ -36,7 +37,7 @@ func (th compactEmbeddedTangentDiskThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th compactEmbeddedTangentDiskThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], i Typed[Fun2[Type0, Nat, Real]], δ Typed[Real]) Fact {
+func (th compactEmbeddedTangentDiskThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[Nat], i ext.Typed[ext.Fun2[Type0, Nat, Real]], δ ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(M, N, i, δ)
 }
 
@@ -52,7 +53,7 @@ func (th compactZeroSectionDiskThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th compactZeroSectionDiskThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], i Typed[Fun2[Type0, Nat, Real]], O Typed[Set[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]]]]) Fact {
+func (th compactZeroSectionDiskThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[Nat], i ext.Typed[ext.Fun2[Type0, Nat, Real]], O ext.Typed[ext.Set[ext.Prod[Type0, ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]]]]) Fact {
 	return th.Inst[Type0]().At(M, N, i, O)
 }
 
@@ -68,7 +69,7 @@ func (th diagonalFiberDiffeomorphismThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th diagonalFiberDiffeomorphismThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], i Typed[Fun2[Type0, Nat, Real]], U Typed[Set[Fun[Nat, Real]]], r Typed[Fun[Fun[Nat, Real], Type0]], δ Typed[Real], W Typed[Set[Prod[Type0, Type0]]], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], x Typed[Type0]) Fact {
+func (th diagonalFiberDiffeomorphismThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[Nat], i ext.Typed[ext.Fun2[Type0, Nat, Real]], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], r ext.Typed[ext.Fun[ext.Fun[Nat, Real], Type0]], δ ext.Typed[Real], W ext.Typed[ext.Set[ext.Prod[Type0, Type0]]], c ext.Typed[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, N, i, U, r, δ, W, c, x)
 }
 
@@ -80,7 +81,7 @@ func (th diagonalFiberDiffeomorphismThm) Read(instance any) diagonalFiberDiffeom
 	return diagonalFiberDiffeomorphismReading{fact: Read(th.entry, instance)}
 }
 
-func (th diagonalFiberDiffeomorphismReading) At[Type0 TypePhantom](N Typed[Nat], i Typed[Fun2[Type0, Nat, Real]], U Typed[Set[Fun[Nat, Real]]], r Typed[Fun[Fun[Nat, Real], Type0]], δ Typed[Real], W Typed[Set[Prod[Type0, Type0]]], x Typed[Type0]) Fact {
+func (th diagonalFiberDiffeomorphismReading) At[Type0 TypePhantom](N ext.Typed[Nat], i ext.Typed[ext.Fun2[Type0, Nat, Real]], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], r ext.Typed[ext.Fun[ext.Fun[Nat, Real], Type0]], δ ext.Typed[Real], W ext.Typed[ext.Set[ext.Prod[Type0, Type0]]], x ext.Typed[Type0]) Fact {
 	return th.fact.At(N, i, U, r, δ, W, x)
 }
 
@@ -96,7 +97,7 @@ func (th diagonalFiberIntegralThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th diagonalFiberIntegralThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], i Typed[Fun2[Type0, Nat, Real]], U Typed[Set[Fun[Nat, Real]]], r Typed[Fun[Fun[Nat, Real], Type0]], δ Typed[Real], W Typed[Set[Prod[Type0, Type0]]], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], x Typed[Type0], ω Typed[Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) Fact {
+func (th diagonalFiberIntegralThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[Nat], i ext.Typed[ext.Fun2[Type0, Nat, Real]], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], r ext.Typed[ext.Fun[ext.Fun[Nat, Real], Type0]], δ ext.Typed[Real], W ext.Typed[ext.Set[ext.Prod[Type0, Type0]]], c ext.Typed[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]], x ext.Typed[Type0], ω ext.Typed[ext.Fun3[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]) Fact {
 	return th.Inst[Type0]().At(M, N, i, U, r, δ, W, c, x, ω)
 }
 
@@ -108,7 +109,7 @@ func (th diagonalFiberIntegralThm) Read(instance any) diagonalFiberIntegralReadi
 	return diagonalFiberIntegralReading{fact: Read(th.entry, instance)}
 }
 
-func (th diagonalFiberIntegralReading) At[Type0 TypePhantom](N Typed[Nat], i Typed[Fun2[Type0, Nat, Real]], U Typed[Set[Fun[Nat, Real]]], r Typed[Fun[Fun[Nat, Real], Type0]], δ Typed[Real], W Typed[Set[Prod[Type0, Type0]]], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], x Typed[Type0], ω Typed[Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) Fact {
+func (th diagonalFiberIntegralReading) At[Type0 TypePhantom](N ext.Typed[Nat], i ext.Typed[ext.Fun2[Type0, Nat, Real]], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], r ext.Typed[ext.Fun[ext.Fun[Nat, Real], Type0]], δ ext.Typed[Real], W ext.Typed[ext.Set[ext.Prod[Type0, Type0]]], c ext.Typed[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]], x ext.Typed[Type0], ω ext.Typed[ext.Fun3[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]) Fact {
 	return th.fact.At(N, i, U, r, δ, W, c, x, ω)
 }
 
@@ -124,7 +125,7 @@ func (th diagonalFiberMapZeroThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th diagonalFiberMapZeroThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], i Typed[Fun2[Type0, Nat, Real]], r Typed[Fun[Fun[Nat, Real], Type0]], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], x Typed[Type0]) Fact {
+func (th diagonalFiberMapZeroThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[Nat], i ext.Typed[ext.Fun2[Type0, Nat, Real]], r ext.Typed[ext.Fun[ext.Fun[Nat, Real], Type0]], c ext.Typed[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, N, i, r, c, x)
 }
 
@@ -140,7 +141,7 @@ func (th diagonalFiberMapZeroJacobianThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th diagonalFiberMapZeroJacobianThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], i Typed[Fun2[Type0, Nat, Real]], U Typed[Set[Fun[Nat, Real]]], r Typed[Fun[Fun[Nat, Real], Type0]], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], x Typed[Type0]) Fact {
+func (th diagonalFiberMapZeroJacobianThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[Nat], i ext.Typed[ext.Fun2[Type0, Nat, Real]], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], r ext.Typed[ext.Fun[ext.Fun[Nat, Real], Type0]], c ext.Typed[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, N, i, U, r, c, x)
 }
 
@@ -152,7 +153,7 @@ func (th diagonalFiberMapZeroJacobianThm) Read(instance any) diagonalFiberMapZer
 	return diagonalFiberMapZeroJacobianReading{fact: Read(th.entry, instance)}
 }
 
-func (th diagonalFiberMapZeroJacobianReading) At[Type0 TypePhantom](N Typed[Nat], i Typed[Fun2[Type0, Nat, Real]], U Typed[Set[Fun[Nat, Real]]], r Typed[Fun[Fun[Nat, Real], Type0]], x Typed[Type0]) Fact {
+func (th diagonalFiberMapZeroJacobianReading) At[Type0 TypePhantom](N ext.Typed[Nat], i ext.Typed[ext.Fun2[Type0, Nat, Real]], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], r ext.Typed[ext.Fun[ext.Fun[Nat, Real], Type0]], x ext.Typed[Type0]) Fact {
 	return th.fact.At(N, i, U, r, x)
 }
 
@@ -168,7 +169,7 @@ func (th diagonalFiberOrientedDiffeomorphismThm) Inst[Type0 TypePhantom]() Fact 
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th diagonalFiberOrientedDiffeomorphismThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], i Typed[Fun2[Type0, Nat, Real]], U Typed[Set[Fun[Nat, Real]]], r Typed[Fun[Fun[Nat, Real], Type0]], δ Typed[Real], W Typed[Set[Prod[Type0, Type0]]], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], x Typed[Type0]) Fact {
+func (th diagonalFiberOrientedDiffeomorphismThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[Nat], i ext.Typed[ext.Fun2[Type0, Nat, Real]], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], r ext.Typed[ext.Fun[ext.Fun[Nat, Real], Type0]], δ ext.Typed[Real], W ext.Typed[ext.Set[ext.Prod[Type0, Type0]]], c ext.Typed[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, N, i, U, r, δ, W, c, x)
 }
 
@@ -180,7 +181,7 @@ func (th diagonalFiberOrientedDiffeomorphismThm) Read(instance any) diagonalFibe
 	return diagonalFiberOrientedDiffeomorphismReading{fact: Read(th.entry, instance)}
 }
 
-func (th diagonalFiberOrientedDiffeomorphismReading) At[Type0 TypePhantom](N Typed[Nat], i Typed[Fun2[Type0, Nat, Real]], U Typed[Set[Fun[Nat, Real]]], r Typed[Fun[Fun[Nat, Real], Type0]], δ Typed[Real], W Typed[Set[Prod[Type0, Type0]]], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], x Typed[Type0]) Fact {
+func (th diagonalFiberOrientedDiffeomorphismReading) At[Type0 TypePhantom](N ext.Typed[Nat], i ext.Typed[ext.Fun2[Type0, Nat, Real]], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], r ext.Typed[ext.Fun[ext.Fun[Nat, Real], Type0]], δ ext.Typed[Real], W ext.Typed[ext.Set[ext.Prod[Type0, Type0]]], c ext.Typed[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]], x ext.Typed[Type0]) Fact {
 	return th.fact.At(N, i, U, r, δ, W, c, x)
 }
 
@@ -196,7 +197,7 @@ func (th diagonalHomotopyThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th diagonalHomotopyThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], i Typed[Fun2[Type0, Nat, Real]], δ Typed[Real]) Fact {
+func (th diagonalHomotopyThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[Nat], i ext.Typed[ext.Fun2[Type0, Nat, Real]], δ ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(M, N, i, δ)
 }
 
@@ -212,7 +213,7 @@ func (th diagonalMapLocalDiffeomorphismThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th diagonalMapLocalDiffeomorphismThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], i Typed[Fun2[Type0, Nat, Real]], U Typed[Set[Fun[Nat, Real]]], r Typed[Fun[Fun[Nat, Real], Type0]], x Typed[Type0]) Fact {
+func (th diagonalMapLocalDiffeomorphismThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[Nat], i ext.Typed[ext.Fun2[Type0, Nat, Real]], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], r ext.Typed[ext.Fun[ext.Fun[Nat, Real], Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, N, i, U, r, x)
 }
 
@@ -228,7 +229,7 @@ func (th diagonalMapZeroSectionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th diagonalMapZeroSectionThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], i Typed[Fun2[Type0, Nat, Real]], r Typed[Fun[Fun[Nat, Real], Type0]], x Typed[Type0]) Fact {
+func (th diagonalMapZeroSectionThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[Nat], i ext.Typed[ext.Fun2[Type0, Nat, Real]], r ext.Typed[ext.Fun[ext.Fun[Nat, Real], Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, N, i, r, x)
 }
 
@@ -244,7 +245,7 @@ func (th diagonalNeighbourhoodThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th diagonalNeighbourhoodThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], i Typed[Fun2[Type0, Nat, Real]], U Typed[Set[Fun[Nat, Real]]], r Typed[Fun[Fun[Nat, Real], Type0]]) Fact {
+func (th diagonalNeighbourhoodThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[Nat], i ext.Typed[ext.Fun2[Type0, Nat, Real]], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], r ext.Typed[ext.Fun[ext.Fun[Nat, Real], Type0]]) Fact {
 	return th.Inst[Type0]().At(M, N, i, U, r)
 }
 
@@ -260,7 +261,7 @@ func (th diagonalNeighbourhoodCohomologyThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th diagonalNeighbourhoodCohomologyThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], i Typed[Fun2[Type0, Nat, Real]], U Typed[Set[Fun[Nat, Real]]], r Typed[Fun[Fun[Nat, Real], Type0]], δ Typed[Real], W Typed[Set[Prod[Type0, Type0]]], k Typed[Nat], s Typed[Set[Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+func (th diagonalNeighbourhoodCohomologyThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[Nat], i ext.Typed[ext.Fun2[Type0, Nat, Real]], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], r ext.Typed[ext.Fun[ext.Fun[Nat, Real], Type0]], δ ext.Typed[Real], W ext.Typed[ext.Set[ext.Prod[Type0, Type0]]], k ext.Typed[Nat], s ext.Typed[ext.Set[ext.Fun3[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Real]]]) Fact {
 	return th.Inst[Type0]().At(M, N, i, U, r, δ, W, k, s)
 }
 
@@ -280,7 +281,7 @@ func (th embeddedTangentDiskDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th embeddedTangentDiskDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], i Typed[Fun2[Type0, Nat, Real]], δ Typed[Real]) Fact {
+func (th embeddedTangentDiskDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[Nat], i ext.Typed[ext.Fun2[Type0, Nat, Real]], δ ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(M, N, i, δ)
 }
 
@@ -296,7 +297,7 @@ func (th embeddedTangentDiskOpenThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th embeddedTangentDiskOpenThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], i Typed[Fun2[Type0, Nat, Real]], δ Typed[Real]) Fact {
+func (th embeddedTangentDiskOpenThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[Nat], i ext.Typed[ext.Fun2[Type0, Nat, Real]], δ ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(M, N, i, δ)
 }
 
@@ -312,7 +313,7 @@ func (th embeddedTangentDiskZeroSectionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th embeddedTangentDiskZeroSectionThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], i Typed[Fun2[Type0, Nat, Real]], δ Typed[Real]) Fact {
+func (th embeddedTangentDiskZeroSectionThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[Nat], i ext.Typed[ext.Fun2[Type0, Nat, Real]], δ ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(M, N, i, δ)
 }
 
@@ -328,7 +329,7 @@ func (th embeddedTangentFiberDiskCoordinateThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th embeddedTangentFiberDiskCoordinateThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], i Typed[Fun2[Type0, Nat, Real]], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], x Typed[Type0], δ Typed[Real]) Fact {
+func (th embeddedTangentFiberDiskCoordinateThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[Nat], i ext.Typed[ext.Fun2[Type0, Nat, Real]], c ext.Typed[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]], x ext.Typed[Type0], δ ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(M, N, i, c, x, δ)
 }
 
@@ -340,7 +341,7 @@ func (th embeddedTangentFiberDiskCoordinateThm) Read(instance any) embeddedTange
 	return embeddedTangentFiberDiskCoordinateReading{fact: Read(th.entry, instance)}
 }
 
-func (th embeddedTangentFiberDiskCoordinateReading) At[Type0 TypePhantom](N Typed[Nat], i Typed[Fun2[Type0, Nat, Real]], x Typed[Type0], δ Typed[Real]) Fact {
+func (th embeddedTangentFiberDiskCoordinateReading) At[Type0 TypePhantom](N ext.Typed[Nat], i ext.Typed[ext.Fun2[Type0, Nat, Real]], x ext.Typed[Type0], δ ext.Typed[Real]) Fact {
 	return th.fact.At(N, i, x, δ)
 }
 
@@ -356,7 +357,7 @@ func (th embeddedTangentFiberDiskGeometryThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th embeddedTangentFiberDiskGeometryThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], i Typed[Fun2[Type0, Nat, Real]], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], x Typed[Type0], δ Typed[Real]) Fact {
+func (th embeddedTangentFiberDiskGeometryThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[Nat], i ext.Typed[ext.Fun2[Type0, Nat, Real]], c ext.Typed[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]], x ext.Typed[Type0], δ ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(M, N, i, c, x, δ)
 }
 
@@ -368,7 +369,7 @@ func (th embeddedTangentFiberDiskGeometryThm) Read(instance any) embeddedTangent
 	return embeddedTangentFiberDiskGeometryReading{fact: Read(th.entry, instance)}
 }
 
-func (th embeddedTangentFiberDiskGeometryReading) At[Type0 TypePhantom](N Typed[Nat], i Typed[Fun2[Type0, Nat, Real]], x Typed[Type0], δ Typed[Real]) Fact {
+func (th embeddedTangentFiberDiskGeometryReading) At[Type0 TypePhantom](N ext.Typed[Nat], i ext.Typed[ext.Fun2[Type0, Nat, Real]], x ext.Typed[Type0], δ ext.Typed[Real]) Fact {
 	return th.fact.At(N, i, x, δ)
 }
 
@@ -384,7 +385,7 @@ func (th tangentFiberInclusionSmoothThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th tangentFiberInclusionSmoothThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], x Typed[Type0]) Fact {
+func (th tangentFiberInclusionSmoothThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], c ext.Typed[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, c, x)
 }
 
@@ -396,7 +397,7 @@ func (th tangentFiberInclusionSmoothThm) Read(instance any) tangentFiberInclusio
 	return tangentFiberInclusionSmoothReading{fact: Read(th.entry, instance)}
 }
 
-func (th tangentFiberInclusionSmoothReading) At[Type0 TypePhantom](c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], x Typed[Type0]) Fact {
+func (th tangentFiberInclusionSmoothReading) At[Type0 TypePhantom](c ext.Typed[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]], x ext.Typed[Type0]) Fact {
 	return th.fact.At(c, x)
 }
 
@@ -416,7 +417,7 @@ func (th diagonalFiberMapDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th diagonalFiberMapDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], i Typed[Fun2[Type0, Nat, Real]], r Typed[Fun[Fun[Nat, Real], Type0]], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], x Typed[Type0], u Typed[Fun[Nat, Real]]) Fact {
+func (th diagonalFiberMapDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[Nat], i ext.Typed[ext.Fun2[Type0, Nat, Real]], r ext.Typed[ext.Fun[ext.Fun[Nat, Real], Type0]], c ext.Typed[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]], x ext.Typed[Type0], u ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return th.Inst[Type0]().At(M, N, i, r, c, x, u)
 }
 
@@ -436,7 +437,7 @@ func (th diagonalHomotopyDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th diagonalHomotopyDefThm) At[Type0 TypePhantom](θ Typed[Fun[Real, Real]], z Typed[Prod[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], Fun[Nat, Real]]]) Fact {
+func (th diagonalHomotopyDefThm) At[Type0 TypePhantom](θ ext.Typed[ext.Fun[Real, Real]], z ext.Typed[ext.Prod[ext.Prod[Type0, ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]], ext.Fun[Nat, Real]]]) Fact {
 	return th.Inst[Type0]().At(θ, z)
 }
 
@@ -456,7 +457,7 @@ func (th diagonalMapDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th diagonalMapDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], i Typed[Fun2[Type0, Nat, Real]], r Typed[Fun[Fun[Nat, Real], Type0]], p Typed[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]]]) Fact {
+func (th diagonalMapDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[Nat], i ext.Typed[ext.Fun2[Type0, Nat, Real]], r ext.Typed[ext.Fun[ext.Fun[Nat, Real], Type0]], p ext.Typed[ext.Prod[Type0, ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]]]) Fact {
 	return th.Inst[Type0]().At(M, N, i, r, p)
 }
 
@@ -476,6 +477,6 @@ func (th embeddedTangentFiberDiskDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th embeddedTangentFiberDiskDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], i Typed[Fun2[Type0, Nat, Real]], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], x Typed[Type0], δ Typed[Real]) Fact {
+func (th embeddedTangentFiberDiskDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[Nat], i ext.Typed[ext.Fun2[Type0, Nat, Real]], c ext.Typed[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]], x ext.Typed[Type0], δ ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(M, N, i, c, x, δ)
 }

@@ -8,6 +8,7 @@ package int_product
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -25,7 +26,7 @@ func (th intOfNatProductThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th intOfNatProductThm) At[Type0 TypePhantom](s Typed[Set[Type0]], f Typed[Fun[Type0, Nat]]) Fact {
+func (th intOfNatProductThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Type0, Nat]]) Fact {
 	return th.Inst[Type0]().At(s, f)
 }
 
@@ -37,7 +38,7 @@ func (th intOfNatProductThm) Read(instance any) intOfNatProductReading {
 	return intOfNatProductReading{fact: Read(th.entry, instance)}
 }
 
-func (th intOfNatProductReading) At[Type0 TypePhantom](f Typed[Fun[Type0, Nat]]) Fact {
+func (th intOfNatProductReading) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0, Nat]]) Fact {
 	return th.fact.At(f)
 }
 
@@ -65,7 +66,7 @@ func (th intProductConstThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th intProductConstThm) At[Type0 TypePhantom](c Typed[Int], s Typed[Set[Type0]]) Fact {
+func (th intProductConstThm) At[Type0 TypePhantom](c ext.Typed[Int], s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(c, s)
 }
 
@@ -77,7 +78,7 @@ func (th intProductConstThm) Read(instance any) intProductConstReading {
 	return intProductConstReading{fact: Read(th.entry, instance)}
 }
 
-func (th intProductConstReading) At(c Typed[Int]) Fact {
+func (th intProductConstReading) At(c ext.Typed[Int]) Fact {
 	return th.fact.At(c)
 }
 
@@ -109,7 +110,7 @@ func (th intProductSignsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th intProductSignsThm) At[Type0 TypePhantom](P, s Typed[Set[Type0]]) Fact {
+func (th intProductSignsThm) At[Type0 TypePhantom](P, s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(P, s)
 }
 
@@ -121,7 +122,7 @@ func (th intProductSignsThm) Read(instance any) intProductSignsReading {
 	return intProductSignsReading{fact: Read(th.entry, instance)}
 }
 
-func (th intProductSignsReading) At[Type0 TypePhantom](P Typed[Set[Type0]]) Fact {
+func (th intProductSignsReading) At[Type0 TypePhantom](P ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(P)
 }
 
@@ -137,7 +138,7 @@ func (th intProductSupersetThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th intProductSupersetThm) At[Type0 TypePhantom](u, v Typed[Set[Type0]], f Typed[Fun[Type0, Int]]) Fact {
+func (th intProductSupersetThm) At[Type0 TypePhantom](u, v ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Type0, Int]]) Fact {
 	return th.Inst[Type0]().At(u, v, f)
 }
 
@@ -149,6 +150,6 @@ func (th intProductSupersetThm) Read(instance any) intProductSupersetReading {
 	return intProductSupersetReading{fact: Read(th.entry, instance)}
 }
 
-func (th intProductSupersetReading) At[Type0 TypePhantom](f Typed[Fun[Type0, Int]]) Fact {
+func (th intProductSupersetReading) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0, Int]]) Fact {
 	return th.fact.At(f)
 }

@@ -7,6 +7,7 @@
 package real_archimedean
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -20,7 +21,7 @@ func (th archimedeanThm) DepName() string { return th.entry.Name }
 
 func (th archimedeanThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th archimedeanThm) At(x, y Typed[Real]) Fact {
+func (th archimedeanThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -32,7 +33,7 @@ func (th existsNumAboveThm) DepName() string { return th.entry.Name }
 
 func (th existsNumAboveThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th existsNumAboveThm) At(x Typed[Real]) Fact {
+func (th existsNumAboveThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -44,7 +45,7 @@ func (th existsNumBoundsThm) DepName() string { return th.entry.Name }
 
 func (th existsNumBoundsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th existsNumBoundsThm) At(x Typed[Real]) Fact {
+func (th existsNumBoundsThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -56,7 +57,7 @@ func (th existsNumStrictlyAboveThm) DepName() string { return th.entry.Name }
 
 func (th existsNumStrictlyAboveThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th existsNumStrictlyAboveThm) At(x Typed[Real]) Fact {
+func (th existsNumStrictlyAboveThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -68,7 +69,7 @@ func (th existsReciprocalBelowThm) DepName() string { return th.entry.Name }
 
 func (th existsReciprocalBelowThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th existsReciprocalBelowThm) At(e Typed[Real]) Fact {
+func (th existsReciprocalBelowThm) At(e ext.Typed[Real]) Fact {
 	return At(th.entry, e)
 }
 
@@ -80,6 +81,18 @@ func (th infiniteThm) DepName() string { return th.entry.Name }
 
 func (th infiniteThm) AsFact() Fact { return proof.NamedFact(th) }
 
+type naturalFloorThm struct{ entry *registry.ProofEntry }
+
+func (th naturalFloorThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th naturalFloorThm) DepName() string { return th.entry.Name }
+
+func (th naturalFloorThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th naturalFloorThm) At(m ext.Typed[Nat], y ext.Typed[Real]) Fact {
+	return At(th.entry, m, y)
+}
+
 type nonposOfBoundedMultiplesThm struct{ entry *registry.ProofEntry }
 
 func (th nonposOfBoundedMultiplesThm) Entry() *registry.ProofEntry { return th.entry }
@@ -88,7 +101,7 @@ func (th nonposOfBoundedMultiplesThm) DepName() string { return th.entry.Name }
 
 func (th nonposOfBoundedMultiplesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th nonposOfBoundedMultiplesThm) At(x, C Typed[Real]) Fact {
+func (th nonposOfBoundedMultiplesThm) At(x, C ext.Typed[Real]) Fact {
 	return At(th.entry, x, C)
 }
 
@@ -100,6 +113,6 @@ func (th posIffExistsSmallInvThm) DepName() string { return th.entry.Name }
 
 func (th posIffExistsSmallInvThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th posIffExistsSmallInvThm) At(e Typed[Real]) Fact {
+func (th posIffExistsSmallInvThm) At(e ext.Typed[Real]) Fact {
 	return At(th.entry, e)
 }

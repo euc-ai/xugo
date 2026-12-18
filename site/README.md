@@ -50,6 +50,23 @@ any member has it, with the row's words for its title and the sidebar
 written into it, so that a search engine that runs no script reads the
 theorem there.
 
+`narrative/` holds the narratives: a theorem's proof told to a reader,
+as a watershed of the proof's outline and questions with their answers.
+The narrative of `<family>.<Name>` is `narrative/<family>/<Name>.json`,
+in English, and a landmark that has one shows it on its page of its own,
+where the other members' pages draw their proof graph; the directory is
+the list of the landmarks moved to the new page. A narrative may give
+its questions and answers again in Chinese, each beside the English one;
+`corpus/zh/member/<family>/<Name>` then shows it with those, and the two
+pages link each other. `xugo browse` reads the directory, this one
+unless `--landmarks` names another, and refuses a narrative that names a
+member the corpus does not have, or draws an edge the corpus no longer
+holds. The directory is not published: the corpus browser holds each
+narrative at `corpus/data/narrative/<family>/<Name>.json`, and beside it
+`<Name>.proof_data.json`, the proof's data, which it computes from the
+corpus as it is written: the file the page sends a reader's own tools
+to. A narrative is written with the `/narrate` skill.
+
 Every family has a page of its own in the corpus browser,
 `corpus/family/<family>`, and every link to a family leads there, from
 a block of the front page's building, a hand-written page, or the
@@ -134,7 +151,7 @@ and the page is corrected here.
 ```sh
 go build -o xugo ./engine/cmd/xugo/
 ./xugo browse --write /tmp/xugo-site/corpus --landmarks site
-cp -R site/. /tmp/xugo-site/ && rm /tmp/xugo-site/README.md /tmp/xugo-site/landmarks.json
+cp -R site/. /tmp/xugo-site/ && rm -r /tmp/xugo-site/README.md /tmp/xugo-site/landmarks.json /tmp/xugo-site/narrative
 ```
 
 Then serve `/tmp/xugo-site` with a static file server that answers `x`

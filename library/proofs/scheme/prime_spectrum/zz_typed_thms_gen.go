@@ -8,6 +8,7 @@ package prime_spectrum
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
@@ -38,7 +39,7 @@ func (th openOfBasicNeighbourhoodsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th openOfBasicNeighbourhoodsThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], W Typed[Set[Set[Type0]]]) Fact {
+func (th openOfBasicNeighbourhoodsThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], W ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(R, W)
 }
 
@@ -53,7 +54,7 @@ func (th openOfBasicNeighbourhoodsThm) Read[S interface {
 	return openOfBasicNeighbourhoodsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th openOfBasicNeighbourhoodsReading[Car0]) At[Type0 TypePhantom](W Typed[Set[Set[Type0]]]) Fact {
+func (th openOfBasicNeighbourhoodsReading[Car0]) At[Type0 TypePhantom](W ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.fact.At(W)
 }
 
@@ -73,7 +74,7 @@ func (th primeSpectrumDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th primeSpectrumDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]]) Fact {
+func (th primeSpectrumDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(R)
 }
 
@@ -89,7 +90,7 @@ func (th zariskiBaseThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th zariskiBaseThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]]) Fact {
+func (th zariskiBaseThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(R)
 }
 
@@ -120,7 +121,7 @@ func (th zariskiClosedDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th zariskiClosedDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], I Typed[Set[Type0]]) Fact {
+func (th zariskiClosedDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], I ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(R, I)
 }
 
@@ -136,7 +137,7 @@ func (th zariskiIsTopologyThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th zariskiIsTopologyThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]]) Fact {
+func (th zariskiIsTopologyThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(R)
 }
 
@@ -167,7 +168,7 @@ func (th zariskiOpenBaseThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th zariskiOpenBaseThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], U Typed[Set[Set[Type0]]], p Typed[Set[Type0]]) Fact {
+func (th zariskiOpenBaseThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], U ext.Typed[ext.Set[ext.Set[Type0]]], p ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(R, U, p)
 }
 
@@ -182,7 +183,7 @@ func (th zariskiOpenBaseThm) Read[S interface {
 	return zariskiOpenBaseReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th zariskiOpenBaseReading[Car0]) At[Type0 TypePhantom](U Typed[Set[Set[Type0]]], p Typed[Set[Type0]]) Fact {
+func (th zariskiOpenBaseReading[Car0]) At[Type0 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type0]]], p ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(U, p)
 }
 
@@ -198,7 +199,7 @@ func (th zariskiOpenCompactThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th zariskiOpenCompactThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], f Typed[Type0]) Fact {
+func (th zariskiOpenCompactThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], f ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, f)
 }
 
@@ -213,7 +214,7 @@ func (th zariskiOpenCompactThm) Read[S interface {
 	return zariskiOpenCompactReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th zariskiOpenCompactReading[Car0]) At[Type0 TypePhantom](f *Member[Type0, Car0]) proof.PremiseGroup {
+func (th zariskiOpenCompactReading[Car0]) At[Type0 TypePhantom](f *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(f), f)
 }
 
@@ -229,7 +230,7 @@ func (th zariskiOpenCoverThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th zariskiOpenCoverThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], f Typed[Type0], H Typed[Set[Type0]]) Fact {
+func (th zariskiOpenCoverThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], f ext.Typed[Type0], H ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(R, f, H)
 }
 
@@ -244,7 +245,7 @@ func (th zariskiOpenCoverThm) Read[S interface {
 	return zariskiOpenCoverReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th zariskiOpenCoverReading[Car0]) At[Type0 TypePhantom](f *Member[Type0, Car0], H Typed[Set[Type0]]) proof.PremiseGroup {
+func (th zariskiOpenCoverReading[Car0]) At[Type0 TypePhantom](f *proof.Member[Type0, Car0], H ext.Typed[ext.Set[Type0]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(f, H), f)
 }
 
@@ -264,7 +265,7 @@ func (th zariskiOpenDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th zariskiOpenDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], f Typed[Type0]) Fact {
+func (th zariskiOpenDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], f ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, f)
 }
 
@@ -280,7 +281,7 @@ func (th zariskiOpenMemberThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th zariskiOpenMemberThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], f Typed[Type0], p Typed[Set[Type0]]) Fact {
+func (th zariskiOpenMemberThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], f ext.Typed[Type0], p ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(R, f, p)
 }
 
@@ -295,7 +296,7 @@ func (th zariskiOpenMemberThm) Read[S interface {
 	return zariskiOpenMemberReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th zariskiOpenMemberReading[Car0]) At[Type0 TypePhantom](f Typed[Type0], p Typed[Set[Type0]]) Fact {
+func (th zariskiOpenMemberReading[Car0]) At[Type0 TypePhantom](f ext.Typed[Type0], p ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(f, p)
 }
 
@@ -311,7 +312,7 @@ func (th zariskiOpenMulThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th zariskiOpenMulThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], f, g Typed[Type0]) Fact {
+func (th zariskiOpenMulThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], f, g ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, f, g)
 }
 
@@ -326,7 +327,7 @@ func (th zariskiOpenMulThm) Read[S interface {
 	return zariskiOpenMulReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th zariskiOpenMulReading[Car0]) At[Type0 TypePhantom](f, g *Member[Type0, Car0]) proof.PremiseGroup {
+func (th zariskiOpenMulReading[Car0]) At[Type0 TypePhantom](f, g *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(f, g), f, g)
 }
 
@@ -342,7 +343,7 @@ func (th zariskiOpenOpenThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th zariskiOpenOpenThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], f Typed[Type0]) Fact {
+func (th zariskiOpenOpenThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], f ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, f)
 }
 
@@ -357,7 +358,7 @@ func (th zariskiOpenOpenThm) Read[S interface {
 	return zariskiOpenOpenReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th zariskiOpenOpenReading[Car0]) At[Type0 TypePhantom](f *Member[Type0, Car0]) proof.PremiseGroup {
+func (th zariskiOpenOpenReading[Car0]) At[Type0 TypePhantom](f *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(f), f)
 }
 
@@ -373,7 +374,7 @@ func (th zariskiSpaceThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th zariskiSpaceThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]]) Fact {
+func (th zariskiSpaceThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(R)
 }
 
@@ -404,6 +405,6 @@ func (th zariskiTopologyDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th zariskiTopologyDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]]) Fact {
+func (th zariskiTopologyDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(R)
 }

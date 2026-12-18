@@ -2,7 +2,8 @@
 // spaces stand at sites, the one-site linear maps between them, the
 // restriction order those maps generate, and the three operations a
 // spectral point is asked to respect: the unit tensor, the tensor product
-// and the direct sum; and the sum of two tensors.
+// and the direct sum; the sum of two tensors; and the factorizations of a
+// tensor across a cut of its sites.
 
 package site_tensor
 
@@ -18,6 +19,7 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/nat_num/nat_parity"
 	_ "github.com/euc-ai/xugo/library/proofs/relations/closure"
 	_ "github.com/euc-ai/xugo/library/proofs/sets/finite_set"
+	_ "github.com/euc-ai/xugo/library/proofs/sets/functions"
 	_ "github.com/euc-ai/xugo/library/proofs/sets/indexed_functions"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -287,4 +289,52 @@ var SiteSumDef = siteSumDefThm{family.Define(registry.DefEntry{
 			"    site_sum(R, T, U) = site_tensor_of(T.labels, fun_add(R.add, T.coeff, U.coeff))",
 	},
 	Deps: []registry.EntryLike{SiteLabelsDef, SiteCoeffDef},
+})}
+
+// SiteCutFactorizationDef — T factors across the cut S of its sites J
+// through the index set K: there are functions p(i, ·) and q(i, ·) of a
+// choice of labels, one pair for each index i of K, with values in R,
+// such that at each choice x of T's labels on J the coefficient is the sum
+// over K of p(i, x read on S) · q(i, x read on J ∖ S), a choice read on a
+// side of the cut taking the label λk. 0 off that side. Through a single
+// index it says that T is rank one across the cut.
+var SiteCutFactorizationDef = siteCutFactorizationDefThm{family.Define(registry.DefEntry{
+	Name:  "SiteCutFactorizationDef",
+	Key:   "prop_f540cd7033d597ed",
+	Const: "site_cut_factorization",
+	Type:  "ring_ops(A) → set(B) → set(B) → set(C) → site_tensor(A, B) → bool",
+	Equations: []string{
+		"∀R:ring_ops(A). ∀J S:set(B). ∀K:set(C). ∀T:site_tensor(A, B). " +
+			"    site_cut_factorization(R, J, S, K, T) ⇔ " +
+			"    ∃p q:(C → (B → num → num) → A). " +
+			"        (∀i:C. ∀x:(B → num → num). p(i, x) ∈ R.carrier ∧ q(i, x) ∈ R.carrier) ∧ " +
+			"        (∀x:(B → num → num). " +
+			"            x ∈ indexed_functions(J, λs:B. λk:num. 0, T.labels) ⇒ " +
+			"            T.coeff(x) = " +
+			"            module_sum(R.add, " +
+			"                R.zero, " +
+			"                K, " +
+			"                λi:C. " +
+			"                    p(i, normalize_on(S, λk:num. 0, x)) * " +
+			"                    q(i, normalize_on(J ∖ S, λk:num. 0, x))))",
+	},
+	Deps: []registry.EntryLike{SiteLabelsDef, SiteCoeffDef},
+	Reading: "Only the choices of T's labels on J, with λk. 0 off J, are " +
+		"constrained, and the factors are read on each side of the cut alone, so p(i, ·) " +
+		"sees the labels on S and q(i, ·) those on J ∖ S. K is not asked to be finite. A " +
+		"cut S reaching outside J reads as S ∩ J, since a choice takes λk. 0 off J.",
+})}
+
+// SiteNonzeroDef — T is nonzero over R: some choice of labels has a
+// coefficient other than R's zero.
+var SiteNonzeroDef = siteNonzeroDefThm{family.Define(registry.DefEntry{
+	Name:  "SiteNonzeroDef",
+	Key:   "prop_54c0334de4abe221",
+	Const: "site_nonzero",
+	Type:  "ring_ops(A) → site_tensor(A, B) → bool",
+	Equations: []string{
+		"∀R:ring_ops(A). ∀T:site_tensor(A, B). " +
+			"    site_nonzero(R, T) ⇔ ∃x:(B → num → num). T.coeff(x) ≠ R.zero",
+	},
+	Deps: []registry.EntryLike{SiteCoeffDef},
 })}

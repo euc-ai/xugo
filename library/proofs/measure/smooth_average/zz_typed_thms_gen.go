@@ -7,6 +7,7 @@
 package smooth_average
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -20,6 +21,6 @@ func (th smoothAverageThm) DepName() string { return th.entry.Name }
 
 func (th smoothAverageThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th smoothAverageThm) At(n Typed[Nat], U Typed[Set[Fun[Nat, Real]]], f Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+func (th smoothAverageThm) At(n ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], f ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
 	return At(th.entry, n, U, f)
 }

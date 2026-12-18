@@ -90,9 +90,9 @@
     overflow-wrap: normal;
   }
   /* The overview, no family locked, is the drawing alone: the sidebar
-     opens on a family clicked. Where no script runs, the sidebar shows
-     what it is written with: a family's own page's, and nothing here. */
-  .scripted .main.overview .sidebar, .scripted .main.overview .divider { display: none; }
+     is shut (.main.shut) and comes out on a family clicked. Where no
+     script runs, the sidebar shows what it is written with: a family's
+     own page's, and nothing here. */
   /* A family's own page holds its sidebar as written (visualize.familySide)
      for a reader that runs no script, each unit with its gloss and its
      statement; a page whose script runs writes the sidebar itself, as
@@ -132,7 +132,7 @@
   <div id="readout" class="readout"></div>
 </div>
 
-<div id="main" class="main overview">
+<div id="main" class="main shut">
   <div class="canvas-pane">
     <div id="wrap" class="canvas-wrap">
       <svg id="svg-head" role="img" aria-label="Every family of the corpus by height, the foundations at the foot"></svg>
@@ -159,6 +159,7 @@
   // family is first shown. A family's own page (visualize.FamilyPage)
   // opens on that family, locked: its sidebar as written names it.
   const SITE = window.xugoSite;
+  const { plural, escHtml, nameHtml, inlineHtml } = SITE.say;
   const WRITTEN = document.querySelector("#side .prerendered");
   // The page's address names the family locked by the family's own page
   // (nameInAddress), a directory or more below the site's: the page's
@@ -224,22 +225,6 @@
   let sideKey = null;
 
   svg.setAttribute("viewBox", `0 0 ${DATA.width} ${DATA.height}`);
-
-  function plural(n, one, many) {
-    return `${n} ${n === 1 ? one : many}`;
-  }
-
-  function escHtml(s) {
-    return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  }
-
-  // A name with the places a line may break it at: after a "/", a "."
-  // or a "_", and before a capital that follows a small letter or a
-  // digit. A name too long for its line breaks there, and not inside a
-  // word.
-  function nameHtml(s) {
-    return String(s).split(/(?<=[\/._])|(?<=[a-z0-9])(?=[A-Z])/).map(escHtml).join("<wbr>");
-  }
 
   function isLightTheme() {
     const root = document.documentElement;
@@ -381,26 +366,6 @@
     return `<div><div class="side-head">Theorems <span class="muted plain">· ${theorems.length}${strata ? `: ${strata}` : ""}</span></div><ul class="side-list mono">${items.join("")}</ul></div>`;
   }
 
-  // A line of a README: its markdown's `code`, **strong** and *emphasis*
-  // marked up, and a link left as the words it is written on. A formula
-  // stands in the line as MathML between two marks (visualize.typeset)
-  // and is set as it is. The formulas and the code are set aside first,
-  // so that a mark inside one is no mark and a mark around one still
-  // closes. A name among the words may break where nameHtml breaks one.
-  function inlineHtml(s) {
-    const formulas = [], codes = [];
-    const marked = escHtml(s
-      .replace(/\u0002([^\u0003]*)\u0003/g, (_, math) => `\u0001${formulas.push(math) - 1}\u0001`)
-      .replace(/`([^`]+)`/g, (_, code) => `\u0000${codes.push(code) - 1}\u0000`))
-      .replace(/\[([^\]]+)\]\([^)\s]+\)/g, "$1")
-      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
-      .replace(/(^|[^*\w])\*([^*\s](?:[^*]*[^*\s])?)\*(?![*\w])/g, "$1<em>$2</em>")
-      .replace(/(?<=[a-z0-9])(?=[A-Z])|(?<=[a-z]{2}[._\/])(?=[A-Za-z])/g, "<wbr>");
-    return marked
-      .replace(/\u0000(\d+)\u0000/g, (_, k) => `<code>${nameHtml(codes[k])}</code>`)
-      .replace(/\u0001(\d+)\u0001/g, (_, k) => formulas[k]);
-  }
-
   // A README's introduction as visualize.readmeIntro reads it, block by block.
   function readmeHtml(blocks) {
     return blocks.map(b => {
@@ -414,19 +379,22 @@
     }).join("");
   }
 
-  // The sidebar is open while a family is locked, and holds the hovered
-  // family, else the locked one. The overview has none, and a family
-  // hovered there opens none: the sidebar would open under the pointer
-  // of a family at the right of the window, the pointer would leave the
-  // family and the sidebar close again.
+  // A family's counts, as its block has them.
+  function countsLine(n) {
+    return `${plural(n.definitions, "definition", "definitions")}${n.postulates ? `, ${plural(n.postulates, "postulate", "postulates")}` : ""}, ${plural(n.proved_theorems, "proved result", "proved results")}, ${n.theorems_on_cards} on cards; height ${n.height}.`;
+  }
+
+  // The sidebar is out while a family is locked, and holds that family.
+  // The overview has none. A family under the pointer says what it is on
+  // its card (tell) and leaves the sidebar as it is.
   function showSide() {
     const open = clickedIdx !== null;
-    main.classList.toggle("overview", !open);
+    main.classList.toggle("shut", !open);
     if (!open) {
       sideKey = null;
       return;
     }
-    const idx = hoveredIdx !== null ? hoveredIdx : clickedIdx;
+    const idx = clickedIdx;
     const key = `${idx}`;
     if (key === sideKey) return;
     sideKey = key;
@@ -451,7 +419,7 @@
         </div>
         ${said && said.gloss ? `<div class="side-gloss">${inlineHtml(said.gloss)}</div>` : ""}
         ${said && said.intro.length ? `<div class="readme">${readmeHtml(said.intro)}</div>` : ""}
-        <div>${plural(n.definitions, "definition", "definitions")}${n.postulates ? `, ${plural(n.postulates, "postulate", "postulates")}` : ""}, ${plural(n.proved_theorems, "proved result", "proved results")}, ${n.theorems_on_cards} on cards; height ${n.height}.</div>
+        <div>${countsLine(n)}</div>
         ${sideSection(`<span class="line-chip"></span> Imports`, imports)}
         ${sideSection(`<span class="line-chip up"></span> Imported by`, importers)}
         ${said ? definitionsHtml(said) + theoremsHtml(said) : ""}`;
@@ -465,6 +433,40 @@
     }
   }
 
+  // tell shows the card of the family under the pointer, or of none: its
+  // name, its chapter's line, and its counts. The chapter's line is in
+  // the family's file, asked for once the pointer has rested on the
+  // family for DWELL, so that a pointer crossing the drawing asks for
+  // nothing. The locked family has no card: the sidebar says more.
+  const DWELL = 160;
+  let dwelling = null;
+  function tell(idx) {
+    clearTimeout(dwelling);
+    if (idx === null || idx === clickedIdx) {
+      SITE.tip(null);
+      return;
+    }
+    const n = NODES[idx];
+    const write = () => {
+      const said = SAID.get(n.family);
+      const [under, own] = nameParts(n.family);
+      SITE.tip(`
+        <div>
+          <div class="side-path mono muted">${nameHtml(under)}</div>
+          <div class="tip-name mono">${nameHtml(own)}${FULL[idx] ? `<span class="status-tag">fully proved</span>` : ""}</div>
+        </div>
+        ${said && said.gloss ? `<div>${inlineHtml(said.gloss)}</div>` : ""}
+        <div class="muted">${countsLine(n)}</div>`, blkNodes[idx], true);
+    };
+    write();
+    if (!SAID.has(n.family)) {
+      dwelling = setTimeout(() => SITE.family(n.family).then(said => {
+        SAID.set(n.family, said);
+        if (hoveredIdx === idx) write();
+      }), DWELL);
+    }
+  }
+
   // The page's address names the locked family, by the family's own
   // page, or the family graph where none is locked, and the font size;
   // and names them again whenever its reader changes either.
@@ -474,26 +476,19 @@
     history.replaceState(null, "", here);
   }
 
-  // lock locks a family, or none, and keeps a family locked in view: the
-  // sidebar it opens narrows the pane, and a family named in the
-  // sidebar may lie anywhere in the drawing.
+  // lock locks a family, or none, and keeps a family locked in view, now
+  // and once the sidebar has come out: the sidebar narrows the pane, and
+  // a family named in the sidebar may lie anywhere in the drawing.
   function lock(idx) {
     clickedIdx = idx;
+    tell(null);
     nameInAddress();
     applyHighlight();
-    if (idx !== null) keepInView(idx);
+    if (idx !== null) SITE.inView(wrap, blkNodes[idx]);
   }
-
-  // keepInView scrolls the pane as little as shows a family's block
-  // whole, VIEW_MARGIN from the pane's edges.
-  const VIEW_MARGIN = 24;
-  function keepInView(idx) {
-    const b = blkNodes[idx].getBoundingClientRect(), pane = wrap.getBoundingClientRect();
-    if (b.right > pane.right - VIEW_MARGIN) wrap.scrollLeft += b.right - (pane.right - VIEW_MARGIN);
-    else if (b.left < pane.left + VIEW_MARGIN) wrap.scrollLeft -= pane.left + VIEW_MARGIN - b.left;
-    if (b.bottom > pane.bottom - VIEW_MARGIN) wrap.scrollTop += b.bottom - (pane.bottom - VIEW_MARGIN);
-    else if (b.top < pane.top + VIEW_MARGIN) wrap.scrollTop -= pane.top + VIEW_MARGIN - b.top;
-  }
+  SITE.moved(() => {
+    if (clickedIdx !== null) SITE.inView(wrap, blkNodes[clickedIdx]);
+  });
 
   function applyHighlight() {
     const P = palette();
@@ -630,6 +625,7 @@
 
   wrap.addEventListener("mousedown", e => {
     didDrag = false;
+    tell(null);
     if (e.button !== 0 || !wrap.classList.contains("pannable")) return;
     dragActive = true;
     dragStartX = e.clientX;
@@ -651,8 +647,10 @@
     dragActive = false;
     wrap.classList.remove("panning");
   });
-  // The pane is resized with the window and with the sidebar's divider.
+  // The pane is resized with the window, with the sidebar's divider and
+  // as the sidebar slides. A drawing scrolled moves from under a card.
   new ResizeObserver(updatePannable).observe(wrap);
+  wrap.addEventListener("scroll", () => tell(null), { passive: true });
 
   function render() {
     const P = palette();
@@ -721,11 +719,13 @@
         if (dragActive) return;
         hoveredIdx = idx;
         applyHighlight();
+        tell(idx);
       });
       g.addEventListener("mouseleave", () => {
         if (hoveredIdx === null) return;
         hoveredIdx = null;
         applyHighlight();
+        tell(null);
       });
       g.addEventListener("click", () => {
         if (didDrag) return;
@@ -769,8 +769,9 @@
   }
 
   // Clearing the focus unlocks the family locked and empties the
-  // search: the button does, and a click on the drawing's blank, a
-  // drag aside.
+  // search, and the sidebar goes in: the button does, and a click on the
+  // drawing's blank, a drag aside. Escape unlocks the family and leaves
+  // the search.
   function clearFocus() {
     query = "";
     searchEl.value = "";
@@ -779,6 +780,9 @@
   btnClear.addEventListener("click", clearFocus);
   wrap.addEventListener("click", e => {
     if (!didDrag && !e.target.closest(".blk")) clearFocus();
+  });
+  window.addEventListener("keydown", e => {
+    if (e.key === "Escape" && e.target !== searchEl && clickedIdx !== null) lock(null);
   });
   // A family named in the sidebar locks it; a click that asks for
   // another tab or window opens the family's page there.
@@ -811,6 +815,7 @@
   render();
   if (clickedIdx !== null) bring(anchor());
   else wrap.scrollLeft = wrap.scrollTop = 0;
+  SITE.ease();
 })();
 </script>
 </body>

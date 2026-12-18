@@ -191,6 +191,19 @@ Inside a field supplied beforehand, a subset S presents the carrier as its fract
 |---|---|
 | `FractionFieldCarrierDef` | `fraction_field_carrier(R, S)`: S lies in R's carrier, and each member of the carrier times some nonzero member of S lies in S |
 | `FractionFieldCarrierMono` | a carrier made of the fractions of `X` is made of the fractions of every `Y` with `X ⊆ Y ⊆` the carrier |
+| `FieldCosetMember` | In a field, y lies in the coset x + h exactly when y − x lies in h. |
+
+## Partial sums
+
+The k-th partial sum `field_partial_sum(L, t, k)` of a sequence t in a field L is the sum of t(i) over i ≤ k.
+
+| Member | Statement |
+|---|---|
+| `FieldPartialSumDef` | `field_partial_sum(L, t, k) = module_sum(L.add, L.zero, {i:num \| i ≤ k}, t)` |
+| `PartialSumFirst` | The partial sum of a sequence in a field up to 0 is its first term. |
+| `PartialSumStep` | The partial sum of a sequence in a field up to k + 1 is the term t(k + 1) plus the sum up to k. |
+| `PartialSumIn` | Every partial sum of a sequence in a field lies in the field. |
+| `CauchyProductPartialSums` | The product of the n-th partial sums of a and b is the n-th partial sum of their Cauchy product plus the sum over i ≤ n of a(i) times the tail of the sum of b from n − i to n. |
 
 ## Maps
 
@@ -200,3 +213,9 @@ the target carrier. For a nonzero source member its image and the image
 of its inverse multiply to one, so inverse uniqueness applies in the
 target; at zero both sides are zero. This applies to multiplicative
 maps such as the complex modulus as well as field homomorphisms.
+
+## 2 × 2 minors
+
+| Member | Statement |
+|---|---|
+| `SingularSumRowMinor` | [Proof](minors.go) Of two singular 2 × 2 matrices with a singular sum, the first row of the first is independent of the first row of the second once it is independent of the second row of the second. |

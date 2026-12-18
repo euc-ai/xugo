@@ -7,11 +7,36 @@
 package real_ordered_instance
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
 )
+
+type finiteIncreasingListingThm struct{ entry *registry.ProofEntry }
+
+func (th finiteIncreasingListingThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th finiteIncreasingListingThm) DepName() string { return th.entry.Name }
+
+func (th finiteIncreasingListingThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th finiteIncreasingListingThm) At(C ext.Typed[ext.Set[Real]], l, h ext.Typed[Real]) Fact {
+	return At(th.entry, C, l, h)
+}
+
+type finiteIncreasingListingReading struct{ fact Fact }
+
+func (th finiteIncreasingListingReading) AsFact() Fact { return th.fact }
+
+func (th finiteIncreasingListingThm) Read(instance any) finiteIncreasingListingReading {
+	return finiteIncreasingListingReading{fact: Read(th.entry, instance)}
+}
+
+func (th finiteIncreasingListingReading) At(l, h *proof.Member[Real, on.Any]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(l, h), l, h)
+}
 
 type realOrderedFieldThm struct{ entry *registry.ProofEntry }
 
@@ -33,6 +58,6 @@ func (th realOrderedLeThm) DepName() string { return th.entry.Name }
 
 func (th realOrderedLeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th realOrderedLeThm) At(a, b Typed[Real]) Fact {
+func (th realOrderedLeThm) At(a, b ext.Typed[Real]) Fact {
 	return At(th.entry, a, b)
 }

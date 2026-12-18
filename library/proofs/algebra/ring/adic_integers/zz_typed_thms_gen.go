@@ -8,6 +8,7 @@ package adic_integers
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/registry"
@@ -32,7 +33,7 @@ func (th adicDiagonalLimitThm) DepName() string { return th.entry.Name }
 
 func (th adicDiagonalLimitThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th adicDiagonalLimitThm) At(l Typed[Nat], a Typed[Fun2[Nat, Nat, Int]]) Fact {
+func (th adicDiagonalLimitThm) At(l ext.Typed[Nat], a ext.Typed[ext.Fun2[Nat, Nat, Int]]) Fact {
 	return At(th.entry, l, a)
 }
 
@@ -44,7 +45,7 @@ func (th adicDigitShiftThm) DepName() string { return th.entry.Name }
 
 func (th adicDigitShiftThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th adicDigitShiftThm) At(l, v Typed[Nat], a Typed[Fun[Nat, Int]]) Fact {
+func (th adicDigitShiftThm) At(l, v ext.Typed[Nat], a ext.Typed[ext.Fun[Nat, Int]]) Fact {
 	return At(th.entry, l, v, a)
 }
 
@@ -56,7 +57,7 @@ func (th adicIntegerCharacteristicZeroThm) DepName() string { return th.entry.Na
 
 func (th adicIntegerCharacteristicZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th adicIntegerCharacteristicZeroThm) At(l Typed[Nat]) Fact {
+func (th adicIntegerCharacteristicZeroThm) At(l ext.Typed[Nat]) Fact {
 	return At(th.entry, l)
 }
 
@@ -68,7 +69,7 @@ func (th adicIntegerCommRingThm) DepName() string { return th.entry.Name }
 
 func (th adicIntegerCommRingThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th adicIntegerCommRingThm) At(l Typed[Nat]) Fact {
+func (th adicIntegerCommRingThm) At(l ext.Typed[Nat]) Fact {
 	return At(th.entry, l)
 }
 
@@ -80,7 +81,7 @@ func (th adicIntegerCompatibilityThm) DepName() string { return th.entry.Name }
 
 func (th adicIntegerCompatibilityThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th adicIntegerCompatibilityThm) At(l, r, s Typed[Nat], a Typed[Fun[Nat, Int]]) Fact {
+func (th adicIntegerCompatibilityThm) At(l, r, s ext.Typed[Nat], a ext.Typed[ext.Fun[Nat, Int]]) Fact {
 	return At(th.entry, l, r, s, a)
 }
 
@@ -92,7 +93,7 @@ func (th adicIntegerCoordinatesThm) DepName() string { return th.entry.Name }
 
 func (th adicIntegerCoordinatesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th adicIntegerCoordinatesThm) At(l, k Typed[Nat], a, b Typed[Fun[Nat, Int]]) Fact {
+func (th adicIntegerCoordinatesThm) At(l, k ext.Typed[Nat], a, b ext.Typed[ext.Fun[Nat, Int]]) Fact {
 	return At(th.entry, l, k, a, b)
 }
 
@@ -104,7 +105,7 @@ func (th adicIntegerIdealsThm) DepName() string { return th.entry.Name }
 
 func (th adicIntegerIdealsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th adicIntegerIdealsThm) At(l Typed[Nat]) Fact {
+func (th adicIntegerIdealsThm) At(l ext.Typed[Nat]) Fact {
 	return At(th.entry, l)
 }
 
@@ -128,7 +129,7 @@ func (th adicIntegerLimitThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th adicIntegerLimitThm) At[Type0 TypePhantom](l Typed[Nat], M Typed[Fun[Nat, ModuleOps[Int, Type0]]], f Typed[Fun2[Nat, Type0, Type0]]) Fact {
+func (th adicIntegerLimitThm) At[Type0 TypePhantom](l ext.Typed[Nat], M ext.Typed[ext.Fun[Nat, ModuleOps[Int, Type0]]], f ext.Typed[ext.Fun2[Nat, Type0, Type0]]) Fact {
 	return th.Inst[Type0]().At(l, M, f)
 }
 
@@ -140,7 +141,7 @@ func (th adicIntegerMapResiduesThm) DepName() string { return th.entry.Name }
 
 func (th adicIntegerMapResiduesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th adicIntegerMapResiduesThm) At(l Typed[Nat]) Fact {
+func (th adicIntegerMapResiduesThm) At(l ext.Typed[Nat]) Fact {
 	return At(th.entry, l)
 }
 
@@ -152,7 +153,7 @@ func (th adicIntegerMembershipThm) DepName() string { return th.entry.Name }
 
 func (th adicIntegerMembershipThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th adicIntegerMembershipThm) At(l Typed[Nat], a Typed[Fun[Nat, Int]]) Fact {
+func (th adicIntegerMembershipThm) At(l ext.Typed[Nat], a ext.Typed[ext.Fun[Nat, Int]]) Fact {
 	return At(th.entry, l, a)
 }
 
@@ -164,7 +165,7 @@ func (th adicIntegerResiduesInCarrierThm) DepName() string { return th.entry.Nam
 
 func (th adicIntegerResiduesInCarrierThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th adicIntegerResiduesInCarrierThm) At(l Typed[Nat], z Typed[Int]) Fact {
+func (th adicIntegerResiduesInCarrierThm) At(l ext.Typed[Nat], z ext.Typed[Int]) Fact {
 	return At(th.entry, l, z)
 }
 
@@ -176,7 +177,7 @@ func (th adicIntegerRingThm) DepName() string { return th.entry.Name }
 
 func (th adicIntegerRingThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th adicIntegerRingThm) At(l Typed[Nat]) Fact {
+func (th adicIntegerRingThm) At(l ext.Typed[Nat]) Fact {
 	return At(th.entry, l)
 }
 
@@ -200,7 +201,7 @@ func (th adicIntegerRingDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th adicIntegerRingDefThm) At(l Typed[Nat]) Fact {
+func (th adicIntegerRingDefThm) At(l ext.Typed[Nat]) Fact {
 	return At(th.entry, l)
 }
 
@@ -212,7 +213,7 @@ func (th adicIntegerUnitThm) DepName() string { return th.entry.Name }
 
 func (th adicIntegerUnitThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th adicIntegerUnitThm) At(l Typed[Nat], a Typed[Fun[Nat, Int]]) Fact {
+func (th adicIntegerUnitThm) At(l ext.Typed[Nat], a ext.Typed[ext.Fun[Nat, Int]]) Fact {
 	return At(th.entry, l, a)
 }
 
@@ -224,7 +225,7 @@ func (th adicIntegerUnitThm) Read(instance any) adicIntegerUnitReading {
 	return adicIntegerUnitReading{fact: Read(th.entry, instance)}
 }
 
-func (th adicIntegerUnitReading) At(a Typed[Fun[Nat, Int]]) Fact {
+func (th adicIntegerUnitReading) At(a ext.Typed[ext.Fun[Nat, Int]]) Fact {
 	return th.fact.At(a)
 }
 
@@ -240,7 +241,7 @@ func (th adicLimitLevelwiseIsomorphismThm) Inst(bindB, bindC TypeBinding) Fact {
 	return Inst(th.entry, bindB, bindC)
 }
 
-func (th adicLimitLevelwiseIsomorphismThm) At[Type0, Type1 TypePhantom](X Typed[Fun[Nat, ModuleOps[Int, Type0]]], Y Typed[Fun[Nat, ModuleOps[Int, Type1]]], f Typed[Fun2[Nat, Type0, Type0]], g Typed[Fun2[Nat, Type1, Type1]], ν Typed[Fun2[Nat, Type0, Type1]], l Typed[Nat]) Fact {
+func (th adicLimitLevelwiseIsomorphismThm) At[Type0, Type1 TypePhantom](X ext.Typed[ext.Fun[Nat, ModuleOps[Int, Type0]]], Y ext.Typed[ext.Fun[Nat, ModuleOps[Int, Type1]]], f ext.Typed[ext.Fun2[Nat, Type0, Type0]], g ext.Typed[ext.Fun2[Nat, Type1, Type1]], ν ext.Typed[ext.Fun2[Nat, Type0, Type1]], l ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindC[Type1]()).At(X, Y, f, g, ν, l)
 }
 
@@ -260,7 +261,7 @@ func (th adicLimitModuleDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th adicLimitModuleDefThm) At[Type0 TypePhantom](M Typed[Fun[Nat, ModuleOps[Int, Type0]]], f Typed[Fun2[Nat, Type0, Type0]]) Fact {
+func (th adicLimitModuleDefThm) At[Type0 TypePhantom](M ext.Typed[ext.Fun[Nat, ModuleOps[Int, Type0]]], f ext.Typed[ext.Fun2[Nat, Type0, Type0]]) Fact {
 	return th.Inst[Type0]().At(M, f)
 }
 
@@ -272,7 +273,7 @@ func (th adicNaturalResidueThm) DepName() string { return th.entry.Name }
 
 func (th adicNaturalResidueThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th adicNaturalResidueThm) At(l, k Typed[Nat], a Typed[Fun[Nat, Int]]) Fact {
+func (th adicNaturalResidueThm) At(l, k ext.Typed[Nat], a ext.Typed[ext.Fun[Nat, Int]]) Fact {
 	return At(th.entry, l, k, a)
 }
 
@@ -284,7 +285,7 @@ func (th adicNaturalResidueAddThm) DepName() string { return th.entry.Name }
 
 func (th adicNaturalResidueAddThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th adicNaturalResidueAddThm) At(l, k Typed[Nat], a, b Typed[Fun[Nat, Int]]) Fact {
+func (th adicNaturalResidueAddThm) At(l, k ext.Typed[Nat], a, b ext.Typed[ext.Fun[Nat, Int]]) Fact {
 	return At(th.entry, l, k, a, b)
 }
 
@@ -296,7 +297,7 @@ func (th adicNaturalResidueLiftThm) DepName() string { return th.entry.Name }
 
 func (th adicNaturalResidueLiftThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th adicNaturalResidueLiftThm) At(l, k, t Typed[Nat]) Fact {
+func (th adicNaturalResidueLiftThm) At(l, k, t ext.Typed[Nat]) Fact {
 	return At(th.entry, l, k, t)
 }
 
@@ -308,7 +309,7 @@ func (th adicNonzeroIdealThm) DepName() string { return th.entry.Name }
 
 func (th adicNonzeroIdealThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th adicNonzeroIdealThm) At(l Typed[Nat], I Typed[Set[Fun[Nat, Int]]]) Fact {
+func (th adicNonzeroIdealThm) At(l ext.Typed[Nat], I ext.Typed[ext.Set[ext.Fun[Nat, Int]]]) Fact {
 	return At(th.entry, l, I)
 }
 
@@ -320,7 +321,7 @@ func (th adicNonzeroIdealThm) Read(instance any) adicNonzeroIdealReading {
 	return adicNonzeroIdealReading{fact: Read(th.entry, instance)}
 }
 
-func (th adicNonzeroIdealReading) At(I Typed[Set[Fun[Nat, Int]]]) Fact {
+func (th adicNonzeroIdealReading) At(I ext.Typed[ext.Set[ext.Fun[Nat, Int]]]) Fact {
 	return th.fact.At(I)
 }
 
@@ -332,7 +333,7 @@ func (th adicPowerFactorizationThm) DepName() string { return th.entry.Name }
 
 func (th adicPowerFactorizationThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th adicPowerFactorizationThm) At(l, v Typed[Nat], a Typed[Fun[Nat, Int]]) Fact {
+func (th adicPowerFactorizationThm) At(l, v ext.Typed[Nat], a ext.Typed[ext.Fun[Nat, Int]]) Fact {
 	return At(th.entry, l, v, a)
 }
 
@@ -344,7 +345,7 @@ func (th adicPrimePowersThm) DepName() string { return th.entry.Name }
 
 func (th adicPrimePowersThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th adicPrimePowersThm) At(l, n Typed[Nat]) Fact {
+func (th adicPrimePowersThm) At(l, n ext.Typed[Nat]) Fact {
 	return At(th.entry, l, n)
 }
 
@@ -356,7 +357,7 @@ func (th adicResidueCongruenceThm) DepName() string { return th.entry.Name }
 
 func (th adicResidueCongruenceThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th adicResidueCongruenceThm) At(l, k Typed[Nat], a, b Typed[Fun[Nat, Int]]) Fact {
+func (th adicResidueCongruenceThm) At(l, k ext.Typed[Nat], a, b ext.Typed[ext.Fun[Nat, Int]]) Fact {
 	return At(th.entry, l, k, a, b)
 }
 
@@ -372,7 +373,7 @@ func (th adicSuccessiveApproximationThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th adicSuccessiveApproximationThm) At[Type0, Type1 TypePhantom](l Typed[Nat], E Typed[Set[Type0]], M Typed[ModuleOps[Fun[Nat, Int], Type1]], h Typed[Fun[Fun2[Type0, Nat, Int], Type1]], u Typed[Type1]) Fact {
+func (th adicSuccessiveApproximationThm) At[Type0, Type1 TypePhantom](l ext.Typed[Nat], E ext.Typed[ext.Set[Type0]], M ext.Typed[ModuleOps[ext.Fun[Nat, Int], Type1]], h ext.Typed[ext.Fun[ext.Fun2[Type0, Nat, Int], Type1]], u ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(l, E, M, h, u)
 }
 
@@ -384,7 +385,7 @@ func (th adicSuccessiveApproximationThm) Read(instance any) adicSuccessiveApprox
 	return adicSuccessiveApproximationReading{fact: Read(th.entry, instance)}
 }
 
-func (th adicSuccessiveApproximationReading) At[Type0, Type1 TypePhantom](l Typed[Nat], M Typed[ModuleOps[Fun[Nat, Int], Type1]], h Typed[Fun[Fun2[Type0, Nat, Int], Type1]], u Typed[Type1]) Fact {
+func (th adicSuccessiveApproximationReading) At[Type0, Type1 TypePhantom](l ext.Typed[Nat], M ext.Typed[ModuleOps[ext.Fun[Nat, Int], Type1]], h ext.Typed[ext.Fun[ext.Fun2[Type0, Nat, Int], Type1]], u ext.Typed[Type1]) Fact {
 	return th.fact.At(l, M, h, u)
 }
 
@@ -396,7 +397,7 @@ func (th adicValuationDecompositionThm) DepName() string { return th.entry.Name 
 
 func (th adicValuationDecompositionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th adicValuationDecompositionThm) At(l, v Typed[Nat], a Typed[Fun[Nat, Int]]) Fact {
+func (th adicValuationDecompositionThm) At(l, v ext.Typed[Nat], a ext.Typed[ext.Fun[Nat, Int]]) Fact {
 	return At(th.entry, l, v, a)
 }
 
@@ -408,7 +409,7 @@ func (th adicValuationDecompositionThm) Read(instance any) adicValuationDecompos
 	return adicValuationDecompositionReading{fact: Read(th.entry, instance)}
 }
 
-func (th adicValuationDecompositionReading) At(v Typed[Nat], a Typed[Fun[Nat, Int]]) Fact {
+func (th adicValuationDecompositionReading) At(v ext.Typed[Nat], a ext.Typed[ext.Fun[Nat, Int]]) Fact {
 	return th.fact.At(v, a)
 }
 
@@ -424,7 +425,7 @@ func (th compatibleGeneratorsBasisThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th compatibleGeneratorsBasisThm) At[Type0 TypePhantom](l Typed[Nat], M Typed[Fun[Nat, ModuleOps[Int, Type0]]], f Typed[Fun2[Nat, Type0, Type0]], e Typed[Fun[Nat, Type0]]) Fact {
+func (th compatibleGeneratorsBasisThm) At[Type0 TypePhantom](l ext.Typed[Nat], M ext.Typed[ext.Fun[Nat, ModuleOps[Int, Type0]]], f ext.Typed[ext.Fun2[Nat, Type0, Type0]], e ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(l, M, f, e)
 }
 
@@ -440,7 +441,7 @@ func (th cyclicTowerLimitThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th cyclicTowerLimitThm) At[Type0 TypePhantom](l Typed[Nat], M Typed[Fun[Nat, ModuleOps[Int, Type0]]], f Typed[Fun2[Nat, Type0, Type0]]) Fact {
+func (th cyclicTowerLimitThm) At[Type0 TypePhantom](l ext.Typed[Nat], M ext.Typed[ext.Fun[Nat, ModuleOps[Int, Type0]]], f ext.Typed[ext.Fun2[Nat, Type0, Type0]]) Fact {
 	return th.Inst[Type0]().At(l, M, f)
 }
 
@@ -452,7 +453,7 @@ func (th cyclicTowerLimitThm) Read(instance any) cyclicTowerLimitReading {
 	return cyclicTowerLimitReading{fact: Read(th.entry, instance)}
 }
 
-func (th cyclicTowerLimitReading) At(l Typed[Nat]) Fact {
+func (th cyclicTowerLimitReading) At(l ext.Typed[Nat]) Fact {
 	return th.fact.At(l)
 }
 
@@ -468,7 +469,7 @@ func (th freeAdicDiagonalLimitThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th freeAdicDiagonalLimitThm) At[Type0 TypePhantom](l Typed[Nat], E Typed[Set[Type0]], a Typed[Fun3[Nat, Type0, Nat, Int]]) Fact {
+func (th freeAdicDiagonalLimitThm) At[Type0 TypePhantom](l ext.Typed[Nat], E ext.Typed[ext.Set[Type0]], a ext.Typed[ext.Fun3[Nat, Type0, Nat, Int]]) Fact {
 	return th.Inst[Type0]().At(l, E, a)
 }
 
@@ -480,7 +481,7 @@ func (th freeAdicDiagonalLimitThm) Read(instance any) freeAdicDiagonalLimitReadi
 	return freeAdicDiagonalLimitReading{fact: Read(th.entry, instance)}
 }
 
-func (th freeAdicDiagonalLimitReading) At[Type0 TypePhantom](l Typed[Nat], a Typed[Fun3[Nat, Type0, Nat, Int]]) Fact {
+func (th freeAdicDiagonalLimitReading) At[Type0 TypePhantom](l ext.Typed[Nat], a ext.Typed[ext.Fun3[Nat, Type0, Nat, Int]]) Fact {
 	return th.fact.At(l, a)
 }
 
@@ -496,7 +497,7 @@ func (th freeAdicPowerDivisibilityThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th freeAdicPowerDivisibilityThm) At[Type0 TypePhantom](l, k Typed[Nat], E Typed[Set[Type0]], a Typed[Fun2[Type0, Nat, Int]]) Fact {
+func (th freeAdicPowerDivisibilityThm) At[Type0 TypePhantom](l, k ext.Typed[Nat], E ext.Typed[ext.Set[Type0]], a ext.Typed[ext.Fun2[Type0, Nat, Int]]) Fact {
 	return th.Inst[Type0]().At(l, k, E, a)
 }
 
@@ -508,7 +509,7 @@ func (th freeAdicPowerDivisibilityThm) Read(instance any) freeAdicPowerDivisibil
 	return freeAdicPowerDivisibilityReading{fact: Read(th.entry, instance)}
 }
 
-func (th freeAdicPowerDivisibilityReading) At[Type0 TypePhantom](l, k Typed[Nat], a Typed[Fun2[Type0, Nat, Int]]) Fact {
+func (th freeAdicPowerDivisibilityReading) At[Type0 TypePhantom](l, k ext.Typed[Nat], a ext.Typed[ext.Fun2[Type0, Nat, Int]]) Fact {
 	return th.fact.At(l, k, a)
 }
 
@@ -524,7 +525,7 @@ func (th integerModuleRemainderActionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integerModuleRemainderActionThm) At[Type0 TypePhantom](M Typed[ModuleOps[Int, Type0]], z, n Typed[Int], x Typed[Type0]) Fact {
+func (th integerModuleRemainderActionThm) At[Type0 TypePhantom](M ext.Typed[ModuleOps[Int, Type0]], z, n ext.Typed[Int], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, z, n, x)
 }
 
@@ -536,7 +537,7 @@ func (th adicBinaryResiduesThm) DepName() string { return th.entry.Name }
 
 func (th adicBinaryResiduesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th adicBinaryResiduesThm) At(l Typed[Nat], F Typed[Op[Int]], a, b Typed[Fun[Nat, Int]]) Fact {
+func (th adicBinaryResiduesThm) At(l ext.Typed[Nat], F ext.Typed[ext.Op[Int]], a, b ext.Typed[ext.Fun[Nat, Int]]) Fact {
 	return At(th.entry, l, F, a, b)
 }
 
@@ -548,7 +549,7 @@ func (th adicCoordinateInverseThm) DepName() string { return th.entry.Name }
 
 func (th adicCoordinateInverseThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th adicCoordinateInverseThm) At(l, k Typed[Nat], a Typed[Fun[Nat, Int]]) Fact {
+func (th adicCoordinateInverseThm) At(l, k ext.Typed[Nat], a ext.Typed[ext.Fun[Nat, Int]]) Fact {
 	return At(th.entry, l, k, a)
 }
 
@@ -560,7 +561,7 @@ func (th adicCoordinateInverseThm) Read(instance any) adicCoordinateInverseReadi
 	return adicCoordinateInverseReading{fact: Read(th.entry, instance)}
 }
 
-func (th adicCoordinateInverseReading) At(k Typed[Nat], a Typed[Fun[Nat, Int]]) Fact {
+func (th adicCoordinateInverseReading) At(k ext.Typed[Nat], a ext.Typed[ext.Fun[Nat, Int]]) Fact {
 	return th.fact.At(k, a)
 }
 
@@ -572,7 +573,7 @@ func (th adicLevelZeroVanishesThm) DepName() string { return th.entry.Name }
 
 func (th adicLevelZeroVanishesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th adicLevelZeroVanishesThm) At(l Typed[Nat], a Typed[Fun[Nat, Int]]) Fact {
+func (th adicLevelZeroVanishesThm) At(l ext.Typed[Nat], a ext.Typed[ext.Fun[Nat, Int]]) Fact {
 	return At(th.entry, l, a)
 }
 
@@ -588,7 +589,7 @@ func (th adicLimitScalarClosureThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th adicLimitScalarClosureThm) At[Type0 TypePhantom](l Typed[Nat], M Typed[Fun[Nat, ModuleOps[Int, Type0]]], f Typed[Fun2[Nat, Type0, Type0]], a Typed[Fun[Nat, Int]], s Typed[Fun[Nat, Type0]]) Fact {
+func (th adicLimitScalarClosureThm) At[Type0 TypePhantom](l ext.Typed[Nat], M ext.Typed[ext.Fun[Nat, ModuleOps[Int, Type0]]], f ext.Typed[ext.Fun2[Nat, Type0, Type0]], a ext.Typed[ext.Fun[Nat, Int]], s ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(l, M, f, a, s)
 }
 
@@ -604,7 +605,7 @@ func (th adicLimitScalarLawsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th adicLimitScalarLawsThm) At[Type0 TypePhantom](l Typed[Nat], M Typed[Fun[Nat, ModuleOps[Int, Type0]]], f Typed[Fun2[Nat, Type0, Type0]]) Fact {
+func (th adicLimitScalarLawsThm) At[Type0 TypePhantom](l ext.Typed[Nat], M ext.Typed[ext.Fun[Nat, ModuleOps[Int, Type0]]], f ext.Typed[ext.Fun2[Nat, Type0, Type0]]) Fact {
 	return th.Inst[Type0]().At(l, M, f)
 }
 
@@ -616,7 +617,7 @@ func (th adicProductNonzeroThm) DepName() string { return th.entry.Name }
 
 func (th adicProductNonzeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th adicProductNonzeroThm) At(l, r, s Typed[Nat], a, b Typed[Fun[Nat, Int]]) Fact {
+func (th adicProductNonzeroThm) At(l, r, s ext.Typed[Nat], a, b ext.Typed[ext.Fun[Nat, Int]]) Fact {
 	return At(th.entry, l, r, s, a, b)
 }
 
@@ -628,7 +629,7 @@ func (th adicProductNonzeroThm) Read(instance any) adicProductNonzeroReading {
 	return adicProductNonzeroReading{fact: Read(th.entry, instance)}
 }
 
-func (th adicProductNonzeroReading) At(r, s Typed[Nat], a, b Typed[Fun[Nat, Int]]) Fact {
+func (th adicProductNonzeroReading) At(r, s ext.Typed[Nat], a, b ext.Typed[ext.Fun[Nat, Int]]) Fact {
 	return th.fact.At(r, s, a, b)
 }
 
@@ -640,7 +641,7 @@ func (th adicResidueBoundsThm) DepName() string { return th.entry.Name }
 
 func (th adicResidueBoundsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th adicResidueBoundsThm) At(l, k Typed[Nat], z Typed[Int]) Fact {
+func (th adicResidueBoundsThm) At(l, k ext.Typed[Nat], z ext.Typed[Int]) Fact {
 	return At(th.entry, l, k, z)
 }
 
@@ -656,7 +657,7 @@ func (th generatorLiftThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th generatorLiftThm) At[Type0 TypePhantom](X, Y Typed[ModuleOps[Int, Type0]], φ Typed[Fun[Type0, Type0]], n, m Typed[Int], y, t Typed[Type0]) Fact {
+func (th generatorLiftThm) At[Type0 TypePhantom](X, Y ext.Typed[ModuleOps[Int, Type0]], φ ext.Typed[ext.Fun[Type0, Type0]], n, m ext.Typed[Int], y, t ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(X, Y, φ, n, m, y, t)
 }
 
@@ -668,7 +669,7 @@ func (th henselStepThm) DepName() string { return th.entry.Name }
 
 func (th henselStepThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th henselStepThm) At(n, m, d, c Typed[Int]) Fact {
+func (th henselStepThm) At(n, m, d, c ext.Typed[Int]) Fact {
 	return At(th.entry, n, m, d, c)
 }
 
@@ -680,7 +681,7 @@ func (th idealLastVanishingLevelThm) DepName() string { return th.entry.Name }
 
 func (th idealLastVanishingLevelThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th idealLastVanishingLevelThm) At(l Typed[Nat], I Typed[Set[Fun[Nat, Int]]]) Fact {
+func (th idealLastVanishingLevelThm) At(l ext.Typed[Nat], I ext.Typed[ext.Set[ext.Fun[Nat, Int]]]) Fact {
 	return At(th.entry, l, I)
 }
 
@@ -696,7 +697,7 @@ func (th levelGeneratorThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th levelGeneratorThm) At[Type0 TypePhantom](X Typed[ModuleOps[Int, Type0]], N Typed[Nat]) Fact {
+func (th levelGeneratorThm) At[Type0 TypePhantom](X ext.Typed[ModuleOps[Int, Type0]], N ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(X, N)
 }
 
@@ -708,7 +709,7 @@ func (th nondivisibleRepresentativeThm) DepName() string { return th.entry.Name 
 
 func (th nondivisibleRepresentativeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th nondivisibleRepresentativeThm) At(l, r, s Typed[Nat], a Typed[Fun[Nat, Int]]) Fact {
+func (th nondivisibleRepresentativeThm) At(l, r, s ext.Typed[Nat], a ext.Typed[ext.Fun[Nat, Int]]) Fact {
 	return At(th.entry, l, r, s, a)
 }
 
@@ -720,6 +721,6 @@ func (th nonzeroAtSomeCoordinateThm) DepName() string { return th.entry.Name }
 
 func (th nonzeroAtSomeCoordinateThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th nonzeroAtSomeCoordinateThm) At(l Typed[Nat], a Typed[Fun[Nat, Int]]) Fact {
+func (th nonzeroAtSomeCoordinateThm) At(l ext.Typed[Nat], a ext.Typed[ext.Fun[Nat, Int]]) Fact {
 	return At(th.entry, l, a)
 }

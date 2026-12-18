@@ -310,7 +310,7 @@ func TestProveDivModSplitOnZero_NEq0InHyps(t *testing.T) {
 func TestProveDivModSplitOnZero_BareSymbolicDeclines(t *testing.T) {
 	defer installDivModTestBundle(t)()
 	m, n := numVar("m"), numVar("n")
-	if _, ok := proveDivModSplitOnZero(nil, lt(modT(m, n), n), nil); ok {
+	if _, ok := proveDivModSplitOnZero(t.Context(), nil, lt(modT(m, n), n), nil); ok {
 		t.Error("split unexpectedly succeeded on a goal false at n=0")
 	}
 }

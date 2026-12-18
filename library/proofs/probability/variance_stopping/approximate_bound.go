@@ -496,7 +496,7 @@ func independentNoiseComparison(ctx *Script) *GoalStackNode {
 			"∀x:A. x ∈ Ω ∧ x ∉ E ⇒ |t(x)| ≤ a",
 		},
 		Conclusion: "|expectation(Ω, S, μ, λx:A. expectation(V, T, ν, λy:B. f(s(x) + t(x) * Y(y)))) - " +
-			"expectation(Ω, S, μ, λx:A. f(s(x)))| ≤ " +
+			"    expectation(Ω, S, μ, λx:A. f(s(x)))| ≤ " +
 			"B * a * expectation(V, T, ν, λy:B. |Y(y)|) + &2 * B * extended_to_real(μ(E))",
 		Abbrev: Abbrev{
 			{Name: "lawProduct", Text: "product_measure(Ω, S, μ, ν)"},
@@ -1484,7 +1484,7 @@ var stoppedRowAnalytics = stoppedRowAnalyticsThm{family.Add(registry.ProofEntry{
 				"∀x:A. x ∈ Ω ∧ x ∉ E ⇒ |t(x)| ≤ a",
 			},
 			Conclusion: "|expectation(Ω, S, μ, λx:A. «normalMean»(λy:real. f(s(x) + t(x) * y))) - " +
-				"expectation(Ω, S, μ, λx:A. f(s(x)))| ≤ " +
+				"    expectation(Ω, S, μ, λx:A. f(s(x)))| ≤ " +
 				"B * a * «normalAbsMoment» + &2 * B * extended_to_real(μ(E))",
 		}, func(
 			arg *Argument,

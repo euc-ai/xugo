@@ -41,7 +41,7 @@ import (
 // (WiredPrice).
 var oneWirePrice = oneWirePriceThm{family.Add(registry.ProofEntry{
 	Name: "oneWirePrice",
-	Key:  "prop_f30eda69140fd3a7",
+	Key:  "prop_2fa215caff85e371",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:integral_domain_on(A). " +
 			"∀M:set(B). " +
@@ -69,7 +69,7 @@ var oneWirePrice = oneWirePriceThm{family.Add(registry.ProofEntry{
 			"p(β) = b",
 			"a ∈ M",
 			"b ∈ M",
-			"∃y:(num → num → num). («term»(V, m, α, β, Q, L, E)).coeff(y) ≠ R.zero",
+			"site_nonzero(R, «term»(V, m, α, β, Q, L, E))",
 		},
 		Conclusion: "H(site_group(R, «term»(V, m, α, β, Q, L, E), λi:num. COND(i = m, a, p(i)))) ≤ " +
 			"H(site_group(R, V, λi:num. COND(i = m, a, p(i)))) + " +
@@ -146,10 +146,10 @@ var oneWirePrice = oneWirePriceThm{family.Add(registry.ProofEntry{
 				finiteL,
 				entries,
 				Read(placed_networks.ExteriorTermOn, ring).At(I, V, m, α, β, Q, L, E)))
-		y, atY := arg.UnpackAs[Op[Nat]](nonzero, "y")
+		y, atY := arg.UnpackAs[Op[Nat]](arg.Unfolded(nonzero, site_tensor.SiteNonzeroDef), "y")
 		placedNonzero := arg.Have(
 			"nonzero at y, the term is nonzero placed by q",
-			"∃z:(B → num → num). site_group(R, «term»(V, m, α, β, Q, L, E), q).coeff(z) ≠ R.zero",
+			"site_nonzero(R, site_group(R, «term»(V, m, α, β, Q, L, E), q))",
 			By(
 				site_tensor.OnOutside.Read(termOn),
 				site_tensor.OnOffChoiceZero.Read(termOn),
@@ -214,7 +214,7 @@ var oneWirePrice = oneWirePriceThm{family.Add(registry.ProofEntry{
 // putting a label of the middle wire at δ.
 var twoWirePrice = twoWirePriceThm{family.Add(registry.ProofEntry{
 	Name: "twoWirePrice",
-	Key:  "prop_f93e325c79651d73",
+	Key:  "prop_f9c98b3c160c588b",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:integral_domain_on(A). " +
 			"∀M:set(B). " +
@@ -249,7 +249,7 @@ var twoWirePrice = twoWirePriceThm{family.Add(registry.ProofEntry{
 			"∀x y z:num. P(x, y, z) ∈ R.carrier ∧ C(x, y, z) ∈ R.carrier",
 			"∀i r s j:num. E(i, r, s, j) = module_sum(R.add, R.zero, G, λg:num. P(j, r, g) * C(i, g, s))",
 			"∀i g:num. ∀x:(num → num). x ∈ L ∧ g ∈ G ∧ g ∉ D ⇒ C(i, g, x(0)) = R.zero",
-			"∃y:(num → num → num). («term»(V, m, α, β, Q, L, E)).coeff(y) ≠ R.zero",
+			"site_nonzero(R, «term»(V, m, α, β, Q, L, E))",
 		},
 		Conclusion: "H(site_group(R, «term»(V, m, α, β, Q, L, E), λi:num. COND(i = m, c, p(i)))) ≤ " +
 			"H(site_group(R, V, λi:num. COND(i = m, b, p(i)))) + " +
@@ -377,7 +377,7 @@ var twoWirePrice = twoWirePriceThm{family.Add(registry.ProofEntry{
 				cardinality.CardImageInj.At(label, D)))
 
 		// The term is nonzero at y, and its guard there puts a label of L at α.
-		y, atY := arg.UnpackAs[Op[Nat]](nonzero, "y")
+		y, atY := arg.UnpackAs[Op[Nat]](arg.Unfolded(nonzero, site_tensor.SiteNonzeroDef), "y")
 		nonemptyL := arg.Have(
 			"at y the term's guard puts a label of L at α, so L has a label",
 			"L ≠ ∅",
@@ -440,7 +440,7 @@ var twoWirePrice = twoWirePriceThm{family.Add(registry.ProofEntry{
 				Read(placed_networks.ExteriorTermOn, ring).At(I, V, m, α, β, Q, L, E)))
 		movedNonzero := arg.Have(
 			"nonzero at y, the term is nonzero placed with m at c",
-			"∃z:(B → num → num). «placedTerm».coeff(z) ≠ R.zero",
+			"site_nonzero(R, «placedTerm»)",
 			By(
 				site_tensor.OnOutside.Read(termOn),
 				site_tensor.OnOffChoiceZero.Read(termOn),
@@ -469,6 +469,7 @@ var twoWirePrice = twoWirePriceThm{family.Add(registry.ProofEntry{
 			By(
 				restricted,
 				movedNonzero,
+				site_tensor.SiteNonzeroDef,
 				Read(site_tensor.RestrictionNonzero, ring).At(
 					arg.TermAs[Set[B]]("image(«placing», I ∪ {α, β, γ, δ})"),
 					arg.TermAs[site_tensor.SiteTensor[A, B]]("«placedTerm»"),
@@ -490,7 +491,7 @@ var twoWirePrice = twoWirePriceThm{family.Add(registry.ProofEntry{
 
 		vNonzero := arg.Have(
 			"the term is nonzero at y, so V is not zero",
-			"∃z:(num → num → num). V.coeff(z) ≠ R.zero",
+			"site_nonzero(R, V)",
 			By(entriesIn, atY, Read(placed_networks.ExteriorTermNonzero, ring).At(V, m, α, β, Q, L, E, y)))
 		innerOn := arg.Have(
 			"V with the wire α–γ adjoined is a tensor on I and the wire's ends",
@@ -498,7 +499,7 @@ var twoWirePrice = twoWirePriceThm{family.Add(registry.ProofEntry{
 			By(onI, αOut, apart, finiteL, Read(placed_networks.WiredOn, ring).At(I, V, α, γ, L)))
 		innerNonzero := arg.Have(
 			"V is nonzero and the wire has labels, so V with the wire adjoined is nonzero",
-			"∃z:(num → num → num). «inner».coeff(z) ≠ R.zero",
+			"site_nonzero(R, «inner»)",
 			By(onI, αOut, apart, nonemptyL, vNonzero, At(placed_networks.WiredNonzero, ringOps, I, V, α, γ, L)))
 		innerPrice := arg.Have(
 			"the wire α–γ adds the distance between the sites of its ends times log₂ of its number of labels",
@@ -571,7 +572,7 @@ var twoWirePrice = twoWirePriceThm{family.Add(registry.ProofEntry{
 // masks (twoWirePrice).
 var ExteriorFirstPrice = exteriorFirstPriceThm{family.Add(registry.ProofEntry{
 	Name: "ExteriorFirstPrice",
-	Key:  "prop_acf7d6573e03cb83",
+	Key:  "prop_71b6c54b83f12b6c",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:integral_domain_on(A). " +
 			"∀M:set(B). " +
@@ -596,7 +597,7 @@ var ExteriorFirstPrice = exteriorFirstPriceThm{family.Add(registry.ProofEntry{
 			"a ∈ M",
 			"b ∈ M",
 			"c ∈ M",
-			"∃y:(num → num → num). («first»(V, m, α, β, Q, l)).coeff(y) ≠ R.zero",
+			"site_nonzero(R, «first»(V, m, α, β, Q, l))",
 		},
 		Conclusion: "H(site_group(R, «first»(V, m, α, β, Q, l), λi:num. COND(i = m, c, p(i)))) ≤ " +
 			"H(site_group(R, V, λi:num. COND(i = m, b, p(i)))) + " +
@@ -758,7 +759,7 @@ var secondFromEnd = secondFromEndThm{family.Add(registry.ProofEntry{
 // V's index m at the site a of α, and the wire prices are symmetric.
 var ExteriorSecondPrice = exteriorSecondPriceThm{family.Add(registry.ProofEntry{
 	Name: "ExteriorSecondPrice",
-	Key:  "prop_182cfcc6bfd7c0ae",
+	Key:  "prop_99622865548bbe3d",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:integral_domain_on(A). " +
 			"∀M:set(B). " +
@@ -783,7 +784,7 @@ var ExteriorSecondPrice = exteriorSecondPriceThm{family.Add(registry.ProofEntry{
 			"a ∈ M",
 			"b ∈ M",
 			"c ∈ M",
-			"∃y:(num → num → num). («second»(V, m, α, β, Q, l)).coeff(y) ≠ R.zero",
+			"site_nonzero(R, «second»(V, m, α, β, Q, l))",
 		},
 		Conclusion: "H(site_group(R, «second»(V, m, α, β, Q, l), λi:num. COND(i = m, c, p(i)))) ≤ " +
 			"H(site_group(R, V, λi:num. COND(i = m, a, p(i)))) + " +
@@ -890,8 +891,7 @@ var ExteriorSecondPrice = exteriorSecondPriceThm{family.Add(registry.ProofEntry{
 		readBackwards := arg.Have(
 			"read between β and α, the wire's ends are distinct "+
 				"and the term is nonzero where the second term is",
-			"β ≠ α ∧ "+
-				"(∃y:(num → num → num). «term»(V, m, β, α, Q, «level»(Q, l), «transposed»).coeff(y) ≠ R.zero)",
+			"β ≠ α ∧ site_nonzero(R, «term»(V, m, β, α, Q, «level»(Q, l), «transposed»))",
 			Simp(Rev(secondFromEnd)),
 			By(αβ, nonzero))
 		backwardsPrice := arg.Have(
@@ -964,7 +964,7 @@ var ExteriorSecondPrice = exteriorSecondPriceThm{family.Add(registry.ProofEntry{
 // α it costs at most V plus the wire (oneWirePrice).
 var ExteriorFirstPriceAtStart = exteriorFirstPriceAtStartThm{family.Add(registry.ProofEntry{
 	Name: "ExteriorFirstPriceAtStart",
-	Key:  "prop_da197c99b57ca687",
+	Key:  "prop_84c16f26ae4edd30",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:integral_domain_on(A). " +
 			"∀M:set(B). " +
@@ -988,7 +988,7 @@ var ExteriorFirstPriceAtStart = exteriorFirstPriceAtStartThm{family.Add(registry
 			"p(β) = b",
 			"a ∈ M",
 			"b ∈ M",
-			"∃y:(num → num → num). («first»(V, m, α, β, Q, l)).coeff(y) ≠ R.zero",
+			"site_nonzero(R, «first»(V, m, α, β, Q, l))",
 		},
 		Conclusion: "H(site_group(R, «first»(V, m, α, β, Q, l), λi:num. COND(i = m, a, p(i)))) ≤ " +
 			"H(site_group(R, V, λi:num. COND(i = m, a, p(i)))) + " +
@@ -1060,7 +1060,7 @@ var ExteriorFirstPriceAtStart = exteriorFirstPriceAtStartThm{family.Add(registry
 // b to a (oneWirePrice), whose length is the distance from a to b.
 var ExteriorSecondPriceAtEnd = exteriorSecondPriceAtEndThm{family.Add(registry.ProofEntry{
 	Name: "ExteriorSecondPriceAtEnd",
-	Key:  "prop_9a95af44fd3c5d76",
+	Key:  "prop_e77bb68c8d519201",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:integral_domain_on(A). " +
 			"∀M:set(B). " +
@@ -1084,7 +1084,7 @@ var ExteriorSecondPriceAtEnd = exteriorSecondPriceAtEndThm{family.Add(registry.P
 			"p(β) = b",
 			"a ∈ M",
 			"b ∈ M",
-			"∃y:(num → num → num). («second»(V, m, α, β, Q, l)).coeff(y) ≠ R.zero",
+			"site_nonzero(R, «second»(V, m, α, β, Q, l))",
 		},
 		Conclusion: "H(site_group(R, «second»(V, m, α, β, Q, l), λi:num. COND(i = m, b, p(i)))) ≤ " +
 			"H(site_group(R, V, λi:num. COND(i = m, b, p(i)))) + " +
@@ -1106,7 +1106,7 @@ var ExteriorSecondPriceAtEnd = exteriorSecondPriceAtEndThm{family.Add(registry.P
 		transposed := arg.TermAs[Fun[Nat, Fun3[Nat, Nat, Nat, A]]]("«transposed»")
 		nonzeroSwapped := arg.Have(
 			"read from β the second term is the term at the transposed entries, so that term is nonzero",
-			"∃y:(num → num → num). («term»(V, m, β, α, Q, «level»(Q, l), «transposed»)).coeff(y) ≠ R.zero",
+			"site_nonzero(R, «term»(V, m, β, α, Q, «level»(Q, l), «transposed»))",
 			Simp(Rev(secondFromEnd)),
 			By(nonzero))
 		counts := arg.Conjuncts(
@@ -1164,7 +1164,7 @@ var ExteriorSecondPriceAtEnd = exteriorSecondPriceAtEndThm{family.Add(registry.P
 // nonzero tensor on I ∪ {α, β} (WiredNonzero, WiredProduct, GroupNonzero).
 var ExteriorSplitBound = exteriorSplitBoundThm{family.Add(registry.ProofEntry{
 	Name: "ExteriorSplitBound",
-	Key:  "prop_b606e4a23cfa17ea",
+	Key:  "prop_948c2afda1029856",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:integral_domain_on(A). " +
 			"∀M:set(B). " +
@@ -1181,17 +1181,15 @@ var ExteriorSplitBound = exteriorSplitBoundThm{family.Add(registry.ProofEntry{
 			"S ⊆ M",
 			"∃e f:B. e ∈ S ∧ f ∈ S ∧ e ≠ f",
 			"site_tensor_on(R, I, V)",
-			"∃y:(num → num → num). V.coeff(y) ≠ R.zero",
+			"site_nonzero(R, V)",
 			"m ∈ I",
 			"α ∉ I",
 			"β ∉ I",
 			"V.labels(m) = number_labels(Q)",
 			"l ≤ Q",
 			"image(p, I ∪ {α, β}) ⊆ S",
-			"(∃y:(num → num → num). «first»(V, m, α, β, Q, l).coeff(y) ≠ R.zero) ⇒ " +
-				"H(site_group(R, «first»(V, m, α, β, Q, l), p)) ≤ c",
-			"(∃y:(num → num → num). «second»(V, m, α, β, Q, l).coeff(y) ≠ R.zero) ⇒ " +
-				"H(site_group(R, «second»(V, m, α, β, Q, l), p)) ≤ c",
+			"site_nonzero(R, «first»(V, m, α, β, Q, l)) ⇒ H(site_group(R, «first»(V, m, α, β, Q, l), p)) ≤ c",
+			"site_nonzero(R, «second»(V, m, α, β, Q, l)) ⇒ H(site_group(R, «second»(V, m, α, β, Q, l), p)) ≤ c",
 		},
 		Conclusion: "H(site_group(R, V, p)) + " +
 			"price_distance(R, H, p(α), p(β)) * log(&(binomial(Q, l))) / log(&2) ≤ " +
@@ -1305,8 +1303,10 @@ var ExteriorSplitBound = exteriorSplitBoundThm{family.Add(registry.ProofEntry{
 				"site_tensor_on(R, I ∪ {α, β}, «wired»(V, α, β, «level»(Q, l)))",
 				By(onI, αOut, βOut, levelCard[0], Read(placed_networks.WiredOn, ring).At(I, V, α, β, level)))
 			y, atY := a.UnpackAs[Fun2[Nat, Nat, Nat]](
-				GroupPremises(
-					onI, αOut, βOut, nonempty, nonzero, At(placed_networks.WiredNonzero, ringOps, I, V, α, β, level)),
+				a.Unfolded(
+					GroupPremises(
+						onI, αOut, βOut, nonempty, nonzero, At(placed_networks.WiredNonzero, ringOps, I, V, α, β, level)),
+					site_tensor.SiteNonzeroDef),
 				"y")
 			placedNonzero := a.Have(
 				"the wired tensor is a nonzero tensor on I and the ends, so placed it has a nonzero coefficient",
@@ -1315,6 +1315,7 @@ var ExteriorSplitBound = exteriorSplitBoundThm{family.Add(registry.ProofEntry{
 					site_tensor.OnOutside.Read(wiredOn),
 					site_tensor.OnOffChoiceZero.Read(wiredOn),
 					atY,
+					site_tensor.SiteNonzeroDef,
 					At(index_placement.GroupNonzero, ringOps, indices, wired, p, y)))
 			u, atU := a.UnpackAs[Fun2[B, Nat, Nat]](placedNonzero, "u")
 			sumAtU := a.Simplified(
@@ -1355,8 +1356,9 @@ var ExteriorSplitBound = exteriorSplitBoundThm{family.Add(registry.ProofEntry{
 								"v")
 							nonzeroFirst := d.Have(
 								"a placed coefficient that is not zero is the first term's at the choice v unpacks to",
-								"∃y:(num → num → num). «first»(V, m, α, β, Q, l).coeff(y) ≠ R.zero",
+								"site_nonzero(R, «first»(V, m, α, β, Q, l))",
 								Derive(func(e *Argument) {
+									e.Do(Simp(Fwd(site_tensor.SiteNonzeroDef)))
 									e.Take(e.TermAs[Fun2[Nat, Nat, Nat]]("λi:num. λj:num. v(p(i), num_pair(i, j))"))
 									e.Show(
 										"where the placed first term is nonzero, so is the first term at the choice v unpacks to",
@@ -1390,8 +1392,9 @@ var ExteriorSplitBound = exteriorSplitBoundThm{family.Add(registry.ProofEntry{
 								"v")
 							nonzeroSecond := d.Have(
 								"a placed coefficient that is not zero is the second term's at the choice v unpacks to",
-								"∃y:(num → num → num). «second»(V, m, α, β, Q, l).coeff(y) ≠ R.zero",
+								"site_nonzero(R, «second»(V, m, α, β, Q, l))",
 								Derive(func(e *Argument) {
+									e.Do(Simp(Fwd(site_tensor.SiteNonzeroDef)))
 									e.Take(e.TermAs[Fun2[Nat, Nat, Nat]]("λi:num. λj:num. v(p(i), num_pair(i, j))"))
 									e.Show(
 										"where the placed second term is nonzero, so is the second term at the choice v unpacks to",
@@ -1432,7 +1435,7 @@ var ExteriorSplitBound = exteriorSplitBoundThm{family.Add(registry.ProofEntry{
 // for both terms (ExteriorSplitBound) is the claim.
 var splitPrice = splitPriceThm{family.Add(registry.ProofEntry{
 	Name: "splitPrice",
-	Key:  "prop_49c9128e08589304",
+	Key:  "prop_62bcff6b4f0eaade",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:integral_domain_on(A). " +
 			"∀M:set(B). " +
@@ -1449,7 +1452,7 @@ var splitPrice = splitPriceThm{family.Add(registry.ProofEntry{
 			"S ⊆ M",
 			"∃e f:B. e ∈ S ∧ f ∈ S ∧ e ≠ f",
 			"site_tensor_on(R, I, V)",
-			"∃y:(num → num → num). V.coeff(y) ≠ R.zero",
+			"site_nonzero(R, V)",
 			"m ∈ I",
 			"α ∉ I",
 			"β ∉ I",
@@ -1511,7 +1514,7 @@ var splitPrice = splitPriceThm{family.Add(registry.ProofEntry{
 			firstBound := arg.Have(
 				"where the first term is nonzero, placed with m at c it costs at most the larger bound",
 				Statement{
-					Hypotheses: []string{"∃y:(num → num → num). «first»(V, m, α, β, Q, l).coeff(y) ≠ R.zero"},
+					Hypotheses: []string{"site_nonzero(R, «first»(V, m, α, β, Q, l))"},
 					Conclusion: "H(site_group(R, «first»(V, m, α, β, Q, l), λi:num. COND(i = m, c, p(i)))) ≤ bound",
 				},
 				Derive(func(d *Argument) {
@@ -1537,7 +1540,7 @@ var splitPrice = splitPriceThm{family.Add(registry.ProofEntry{
 			secondBound := arg.Have(
 				"where the second term is nonzero, placed with m at c it costs at most the larger bound",
 				Statement{
-					Hypotheses: []string{"∃y:(num → num → num). «second»(V, m, α, β, Q, l).coeff(y) ≠ R.zero"},
+					Hypotheses: []string{"site_nonzero(R, «second»(V, m, α, β, Q, l))"},
 					Conclusion: "H(site_group(R, «second»(V, m, α, β, Q, l), λi:num. COND(i = m, c, p(i)))) ≤ bound",
 				},
 				Derive(func(d *Argument) {

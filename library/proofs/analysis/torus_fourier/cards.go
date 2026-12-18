@@ -317,7 +317,7 @@ var UniformFourierConvergence = uniformFourierConvergenceThm{family.Add(registry
 				"        ∀x:(num → real). " +
 				"            vec⟨n⟩(&0, x) ⇒ " +
 				"            |torus_synthesis(n, sequence_truncate(fourier_block(n, S), u), x) - " +
-				"            torus_synthesis(n, u, x)| < " +
+				"                torus_synthesis(n, u, x)| < " +
 				"            ε",
 		},
 		"Rapid decay bounds the absolute tail uniformly in the base point."),

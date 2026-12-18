@@ -69,11 +69,14 @@ cases law that peels off the end it does not travel.
 
 `reflexive_transitive_closure(R, x, y)` adds equality to the transitive
 closure: x reaches y in zero or more steps of `R`
-(`ReflexiveTransitiveClosureDef`). It is transitive
+(`ReflexiveTransitiveClosureDef`), one step among them
+(`ReflexiveTransitiveClosureStep`). It is transitive
 (`ReflexiveTransitiveClosureTransitive`) and grows with the relation
 (`ReflexiveTransitiveClosureMonotone`), and a property that every step
 of `R` carries forward holds at the end of a walk when it holds at the
-start (`ReflexiveTransitiveClosurePreserves`).
+start (`ReflexiveTransitiveClosurePreserves`); so a map that no step out
+of a set changes, when those steps stay in the set, takes one value along
+a walk that starts there (`ReflexiveTransitiveClosureInvariant`).
 
 Restrict a relation symmetric on a carrier (`symmetric_on`) to that
 carrier and take its reflexive–transitive closure: the result is an

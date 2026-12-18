@@ -91,3 +91,4 @@ replay) are the standard ones — see
 | `EvenOddSubsetCounts` | A nonempty finite set has equally many even and odd subsets |
 | `InclusionExclusion` | Over a finite universe, the even intersection counts sum to the number of uncovered points plus the odd intersection counts |
 | `DoorsAndRoomsParity` | Faces and simplices under an incidence, one simplex per boundary face and two per other face, one door in a full simplex and none or two in any other: an odd number of boundary doors ⇒ an odd number of full simplices |
+| `SumBelowPeelFirst` | A sum below k + 1 is its first term plus the rest counted from 0 again |

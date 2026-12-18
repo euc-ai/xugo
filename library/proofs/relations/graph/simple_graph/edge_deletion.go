@@ -97,42 +97,13 @@ var DeleteEdgeConnectedIff = deleteEdgeConnectedIffThm{family.Add(registry.Proof
 				x := b.FixAs[A]("x")
 				y := b.FixAs[A]("y")
 				vertices := b.Assume()
-				reachFromX := b.TermAs[Set[A]]("λz:A. graph_reachable(V, «remaining», x, z)")
-				extends := b.Have(
-					"after deletion a walk can be extended across any original adjacency",
-					Statement{
-						Binders: "∀i j:A.",
-						Hypotheses: []string{
-							"i ∈ V",
-							"j ∈ V",
-							"R(i, j)",
-							"graph_reachable(V, «remaining», x, i)",
-						},
-						Conclusion: "graph_reachable(V, «remaining», x, j)",
-					},
-					Derive(func(c *Argument) {
-						i := c.FixAs[A]()
-						j := c.FixAs[A]()
-						extension := c.Assume()
-						c.Show(
-							"append the replacement for the original adjacency",
-							By(
-								vertices,
-								extension,
-								replaceStep.At(i, j),
-								At(equivalence.TransitiveOn.Read(equivalent), x, i, j)))
-					}))
 				walk := b.Have(
 					"connectivity supplies an original walk",
 					"graph_reachable(V, R, x, y)",
 					By(connected, vertices, ConnectedDef.At(V, R)))
 				b.Show(
-					"the walk stays replaceable at every step, from the empty walk at x on",
-					By(
-						extends,
-						walk,
-						ReachableReflexive.At(V, deleted, x),
-						ReachablePreserves.At(V, R, reachFromX, x, y)))
+					"replacing each of its adjacencies by a walk after deletion carries it across",
+					By(replaceStep, walk, ReachableLift.At(V, R, deleted, x, y)))
 			})
 	}),
 })}

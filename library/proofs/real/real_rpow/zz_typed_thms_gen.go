@@ -8,6 +8,7 @@ package real_rpow
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -21,9 +22,17 @@ func (th logLessEqRpowThm) DepName() string { return th.entry.Name }
 
 func (th logLessEqRpowThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th logLessEqRpowThm) At(ε, x Typed[Real]) Fact {
+func (th logLessEqRpowThm) At(ε, x ext.Typed[Real]) Fact {
 	return At(th.entry, ε, x)
 }
+
+type logOverIndexTendsToZeroThm struct{ entry *registry.ProofEntry }
+
+func (th logOverIndexTendsToZeroThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th logOverIndexTendsToZeroThm) DepName() string { return th.entry.Name }
+
+func (th logOverIndexTendsToZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
 type logOverRpowTendsToZeroThm struct{ entry *registry.ProofEntry }
 
@@ -33,7 +42,7 @@ func (th logOverRpowTendsToZeroThm) DepName() string { return th.entry.Name }
 
 func (th logOverRpowTendsToZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th logOverRpowTendsToZeroThm) At(ε Typed[Real]) Fact {
+func (th logOverRpowTendsToZeroThm) At(ε ext.Typed[Real]) Fact {
 	return At(th.entry, ε)
 }
 
@@ -45,7 +54,7 @@ func (th logRpowThm) DepName() string { return th.entry.Name }
 
 func (th logRpowThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th logRpowThm) At(x, a Typed[Real]) Fact {
+func (th logRpowThm) At(x, a ext.Typed[Real]) Fact {
 	return At(th.entry, x, a)
 }
 
@@ -57,8 +66,20 @@ func (th logRpowSeriesConvergesThm) DepName() string { return th.entry.Name }
 
 func (th logRpowSeriesConvergesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th logRpowSeriesConvergesThm) At(σ Typed[Real]) Fact {
+func (th logRpowSeriesConvergesThm) At(σ ext.Typed[Real]) Fact {
 	return At(th.entry, σ)
+}
+
+type logSuccEventuallyBelowThm struct{ entry *registry.ProofEntry }
+
+func (th logSuccEventuallyBelowThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th logSuccEventuallyBelowThm) DepName() string { return th.entry.Name }
+
+func (th logSuccEventuallyBelowThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th logSuccEventuallyBelowThm) At(e ext.Typed[Real]) Fact {
+	return At(th.entry, e)
 }
 
 type monotoneMultiplicativePowerThm struct{ entry *registry.ProofEntry }
@@ -69,8 +90,32 @@ func (th monotoneMultiplicativePowerThm) DepName() string { return th.entry.Name
 
 func (th monotoneMultiplicativePowerThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th monotoneMultiplicativePowerThm) At(f Typed[Fun[Nat, Real]], n Typed[Nat]) Fact {
+func (th monotoneMultiplicativePowerThm) At(f ext.Typed[ext.Fun[Nat, Real]], n ext.Typed[Nat]) Fact {
 	return At(th.entry, f, n)
+}
+
+type nonposFromPowerBoundThm struct{ entry *registry.ProofEntry }
+
+func (th nonposFromPowerBoundThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th nonposFromPowerBoundThm) DepName() string { return th.entry.Name }
+
+func (th nonposFromPowerBoundThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th nonposFromPowerBoundThm) At(x, B, σ, c ext.Typed[Real]) Fact {
+	return At(th.entry, x, B, σ, c)
+}
+
+type powerRateTendsToZeroThm struct{ entry *registry.ProofEntry }
+
+func (th powerRateTendsToZeroThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th powerRateTendsToZeroThm) DepName() string { return th.entry.Name }
+
+func (th powerRateTendsToZeroThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th powerRateTendsToZeroThm) At(σ, C ext.Typed[Real]) Fact {
+	return At(th.entry, σ, C)
 }
 
 type realRpowDefThm struct{ entry *registry.ProofEntry }
@@ -85,7 +130,7 @@ func (th realRpowDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th realRpowDefThm) At(x, a Typed[Real]) Fact {
+func (th realRpowDefThm) At(x, a ext.Typed[Real]) Fact {
 	return At(th.entry, x, a)
 }
 
@@ -97,7 +142,7 @@ func (th rpowAddThm) DepName() string { return th.entry.Name }
 
 func (th rpowAddThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rpowAddThm) At(x, a, b Typed[Real]) Fact {
+func (th rpowAddThm) At(x, a, b ext.Typed[Real]) Fact {
 	return At(th.entry, x, a, b)
 }
 
@@ -109,7 +154,7 @@ func (th rpowAddOneThm) DepName() string { return th.entry.Name }
 
 func (th rpowAddOneThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rpowAddOneThm) At(x, a Typed[Real]) Fact {
+func (th rpowAddOneThm) At(x, a ext.Typed[Real]) Fact {
 	return At(th.entry, x, a)
 }
 
@@ -121,7 +166,7 @@ func (th rpowBaseInjectiveThm) DepName() string { return th.entry.Name }
 
 func (th rpowBaseInjectiveThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rpowBaseInjectiveThm) At(x, y, a Typed[Real]) Fact {
+func (th rpowBaseInjectiveThm) At(x, y, a ext.Typed[Real]) Fact {
 	return At(th.entry, x, y, a)
 }
 
@@ -133,7 +178,7 @@ func (th rpowDerivativeBaseThm) DepName() string { return th.entry.Name }
 
 func (th rpowDerivativeBaseThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rpowDerivativeBaseThm) At(x, a Typed[Real]) Fact {
+func (th rpowDerivativeBaseThm) At(x, a ext.Typed[Real]) Fact {
 	return At(th.entry, x, a)
 }
 
@@ -145,7 +190,7 @@ func (th rpowDerivativeExponentThm) DepName() string { return th.entry.Name }
 
 func (th rpowDerivativeExponentThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rpowDerivativeExponentThm) At(x, a Typed[Real]) Fact {
+func (th rpowDerivativeExponentThm) At(x, a ext.Typed[Real]) Fact {
 	return At(th.entry, x, a)
 }
 
@@ -157,7 +202,7 @@ func (th rpowEqZeroThm) DepName() string { return th.entry.Name }
 
 func (th rpowEqZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rpowEqZeroThm) At(x, a Typed[Real]) Fact {
+func (th rpowEqZeroThm) At(x, a ext.Typed[Real]) Fact {
 	return At(th.entry, x, a)
 }
 
@@ -169,8 +214,20 @@ func (th rpowExpThm) DepName() string { return th.entry.Name }
 
 func (th rpowExpThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rpowExpThm) At(x, a Typed[Real]) Fact {
+func (th rpowExpThm) At(x, a ext.Typed[Real]) Fact {
 	return At(th.entry, x, a)
+}
+
+type rpowExpDominationThm struct{ entry *registry.ProofEntry }
+
+func (th rpowExpDominationThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rpowExpDominationThm) DepName() string { return th.entry.Name }
+
+func (th rpowExpDominationThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rpowExpDominationThm) At(a, t ext.Typed[Real]) Fact {
+	return At(th.entry, a, t)
 }
 
 type rpowExponentIntegralThm struct{ entry *registry.ProofEntry }
@@ -181,7 +238,7 @@ func (th rpowExponentIntegralThm) DepName() string { return th.entry.Name }
 
 func (th rpowExponentIntegralThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rpowExponentIntegralThm) At(x, δ, M Typed[Real]) Fact {
+func (th rpowExponentIntegralThm) At(x, δ, M ext.Typed[Real]) Fact {
 	return At(th.entry, x, δ, M)
 }
 
@@ -193,7 +250,7 @@ func (th rpowHeadSumBoundThm) DepName() string { return th.entry.Name }
 
 func (th rpowHeadSumBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rpowHeadSumBoundThm) At(x Typed[Real], N Typed[Nat]) Fact {
+func (th rpowHeadSumBoundThm) At(x ext.Typed[Real], N ext.Typed[Nat]) Fact {
 	return At(th.entry, x, N)
 }
 
@@ -205,7 +262,7 @@ func (th rpowInvBaseThm) DepName() string { return th.entry.Name }
 
 func (th rpowInvBaseThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rpowInvBaseThm) At(x, a Typed[Real]) Fact {
+func (th rpowInvBaseThm) At(x, a ext.Typed[Real]) Fact {
 	return At(th.entry, x, a)
 }
 
@@ -217,7 +274,7 @@ func (th rpowLessBaseThm) DepName() string { return th.entry.Name }
 
 func (th rpowLessBaseThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rpowLessBaseThm) At(x, y, a Typed[Real]) Fact {
+func (th rpowLessBaseThm) At(x, y, a ext.Typed[Real]) Fact {
 	return At(th.entry, x, y, a)
 }
 
@@ -229,7 +286,7 @@ func (th rpowLessBaseThm) Read(instance any) rpowLessBaseReading {
 	return rpowLessBaseReading{fact: Read(th.entry, instance)}
 }
 
-func (th rpowLessBaseReading) At(a Typed[Real]) Fact {
+func (th rpowLessBaseReading) At(a ext.Typed[Real]) Fact {
 	return th.fact.At(a)
 }
 
@@ -241,7 +298,7 @@ func (th rpowLessBaseNegativeThm) DepName() string { return th.entry.Name }
 
 func (th rpowLessBaseNegativeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rpowLessBaseNegativeThm) At(x, y, a Typed[Real]) Fact {
+func (th rpowLessBaseNegativeThm) At(x, y, a ext.Typed[Real]) Fact {
 	return At(th.entry, x, y, a)
 }
 
@@ -253,7 +310,7 @@ func (th rpowLessBaseNegativeThm) Read(instance any) rpowLessBaseNegativeReading
 	return rpowLessBaseNegativeReading{fact: Read(th.entry, instance)}
 }
 
-func (th rpowLessBaseNegativeReading) At(a Typed[Real]) Fact {
+func (th rpowLessBaseNegativeReading) At(a ext.Typed[Real]) Fact {
 	return th.fact.At(a)
 }
 
@@ -265,7 +322,7 @@ func (th rpowLessEqBaseThm) DepName() string { return th.entry.Name }
 
 func (th rpowLessEqBaseThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rpowLessEqBaseThm) At(x, y, a Typed[Real]) Fact {
+func (th rpowLessEqBaseThm) At(x, y, a ext.Typed[Real]) Fact {
 	return At(th.entry, x, y, a)
 }
 
@@ -277,7 +334,7 @@ func (th rpowLessEqBaseThm) Read(instance any) rpowLessEqBaseReading {
 	return rpowLessEqBaseReading{fact: Read(th.entry, instance)}
 }
 
-func (th rpowLessEqBaseReading) At(a Typed[Real]) Fact {
+func (th rpowLessEqBaseReading) At(a ext.Typed[Real]) Fact {
 	return th.fact.At(a)
 }
 
@@ -289,7 +346,7 @@ func (th rpowLessEqBaseNonposThm) DepName() string { return th.entry.Name }
 
 func (th rpowLessEqBaseNonposThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rpowLessEqBaseNonposThm) At(x, y, a Typed[Real]) Fact {
+func (th rpowLessEqBaseNonposThm) At(x, y, a ext.Typed[Real]) Fact {
 	return At(th.entry, x, y, a)
 }
 
@@ -301,7 +358,7 @@ func (th rpowLessEqBaseNonposThm) Read(instance any) rpowLessEqBaseNonposReading
 	return rpowLessEqBaseNonposReading{fact: Read(th.entry, instance)}
 }
 
-func (th rpowLessEqBaseNonposReading) At(a Typed[Real]) Fact {
+func (th rpowLessEqBaseNonposReading) At(a ext.Typed[Real]) Fact {
 	return th.fact.At(a)
 }
 
@@ -313,7 +370,7 @@ func (th rpowLessEqExponentThm) DepName() string { return th.entry.Name }
 
 func (th rpowLessEqExponentThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rpowLessEqExponentThm) At(x, a, b Typed[Real]) Fact {
+func (th rpowLessEqExponentThm) At(x, a, b ext.Typed[Real]) Fact {
 	return At(th.entry, x, a, b)
 }
 
@@ -325,7 +382,7 @@ func (th rpowLessEqExponentThm) Read(instance any) rpowLessEqExponentReading {
 	return rpowLessEqExponentReading{fact: Read(th.entry, instance)}
 }
 
-func (th rpowLessEqExponentReading) At(x Typed[Real]) Fact {
+func (th rpowLessEqExponentReading) At(x ext.Typed[Real]) Fact {
 	return th.fact.At(x)
 }
 
@@ -337,7 +394,7 @@ func (th rpowLessExponentThm) DepName() string { return th.entry.Name }
 
 func (th rpowLessExponentThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rpowLessExponentThm) At(x, a, b Typed[Real]) Fact {
+func (th rpowLessExponentThm) At(x, a, b ext.Typed[Real]) Fact {
 	return At(th.entry, x, a, b)
 }
 
@@ -349,7 +406,7 @@ func (th rpowLessExponentThm) Read(instance any) rpowLessExponentReading {
 	return rpowLessExponentReading{fact: Read(th.entry, instance)}
 }
 
-func (th rpowLessExponentReading) At(x Typed[Real]) Fact {
+func (th rpowLessExponentReading) At(x ext.Typed[Real]) Fact {
 	return th.fact.At(x)
 }
 
@@ -361,7 +418,7 @@ func (th rpowMulBaseThm) DepName() string { return th.entry.Name }
 
 func (th rpowMulBaseThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rpowMulBaseThm) At(x, y, a Typed[Real]) Fact {
+func (th rpowMulBaseThm) At(x, y, a ext.Typed[Real]) Fact {
 	return At(th.entry, x, y, a)
 }
 
@@ -373,7 +430,7 @@ func (th rpowNatThm) DepName() string { return th.entry.Name }
 
 func (th rpowNatThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rpowNatThm) At(x Typed[Real], n Typed[Nat]) Fact {
+func (th rpowNatThm) At(x ext.Typed[Real], n ext.Typed[Nat]) Fact {
 	return At(th.entry, x, n)
 }
 
@@ -385,7 +442,7 @@ func (th rpowNegThm) DepName() string { return th.entry.Name }
 
 func (th rpowNegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rpowNegThm) At(x, a Typed[Real]) Fact {
+func (th rpowNegThm) At(x, a ext.Typed[Real]) Fact {
 	return At(th.entry, x, a)
 }
 
@@ -397,7 +454,7 @@ func (th rpowNegTendsToZeroThm) DepName() string { return th.entry.Name }
 
 func (th rpowNegTendsToZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rpowNegTendsToZeroThm) At(δ Typed[Real]) Fact {
+func (th rpowNegTendsToZeroThm) At(δ ext.Typed[Real]) Fact {
 	return At(th.entry, δ)
 }
 
@@ -409,7 +466,7 @@ func (th rpowNonnegThm) DepName() string { return th.entry.Name }
 
 func (th rpowNonnegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rpowNonnegThm) At(x, a Typed[Real]) Fact {
+func (th rpowNonnegThm) At(x, a ext.Typed[Real]) Fact {
 	return At(th.entry, x, a)
 }
 
@@ -421,7 +478,7 @@ func (th rpowOneBaseThm) DepName() string { return th.entry.Name }
 
 func (th rpowOneBaseThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rpowOneBaseThm) At(a Typed[Real]) Fact {
+func (th rpowOneBaseThm) At(a ext.Typed[Real]) Fact {
 	return At(th.entry, a)
 }
 
@@ -433,7 +490,7 @@ func (th rpowOneExponentThm) DepName() string { return th.entry.Name }
 
 func (th rpowOneExponentThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rpowOneExponentThm) At(x Typed[Real]) Fact {
+func (th rpowOneExponentThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -445,7 +502,7 @@ func (th rpowPositiveThm) DepName() string { return th.entry.Name }
 
 func (th rpowPositiveThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rpowPositiveThm) At(x, a Typed[Real]) Fact {
+func (th rpowPositiveThm) At(x, a ext.Typed[Real]) Fact {
 	return At(th.entry, x, a)
 }
 
@@ -457,7 +514,7 @@ func (th rpowRpowThm) DepName() string { return th.entry.Name }
 
 func (th rpowRpowThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rpowRpowThm) At(x, a, b Typed[Real]) Fact {
+func (th rpowRpowThm) At(x, a, b ext.Typed[Real]) Fact {
 	return At(th.entry, x, a, b)
 }
 
@@ -469,7 +526,7 @@ func (th rpowSeriesConvergesThm) DepName() string { return th.entry.Name }
 
 func (th rpowSeriesConvergesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rpowSeriesConvergesThm) At(σ Typed[Real]) Fact {
+func (th rpowSeriesConvergesThm) At(σ ext.Typed[Real]) Fact {
 	return At(th.entry, σ)
 }
 
@@ -481,7 +538,7 @@ func (th rpowSqrtThm) DepName() string { return th.entry.Name }
 
 func (th rpowSqrtThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rpowSqrtThm) At(x Typed[Real]) Fact {
+func (th rpowSqrtThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -493,7 +550,7 @@ func (th rpowStepBoundsThm) DepName() string { return th.entry.Name }
 
 func (th rpowStepBoundsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rpowStepBoundsThm) At(x Typed[Real], n Typed[Nat]) Fact {
+func (th rpowStepBoundsThm) At(x ext.Typed[Real], n ext.Typed[Nat]) Fact {
 	return At(th.entry, x, n)
 }
 
@@ -505,7 +562,7 @@ func (th rpowTailSumBoundThm) DepName() string { return th.entry.Name }
 
 func (th rpowTailSumBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rpowTailSumBoundThm) At(x Typed[Real], N, M Typed[Nat]) Fact {
+func (th rpowTailSumBoundThm) At(x ext.Typed[Real], N, M ext.Typed[Nat]) Fact {
 	return At(th.entry, x, N, M)
 }
 
@@ -517,7 +574,7 @@ func (th rpowTendsToZeroThm) DepName() string { return th.entry.Name }
 
 func (th rpowTendsToZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rpowTendsToZeroThm) At(u Typed[Fun[Nat, Real]], a Typed[Real]) Fact {
+func (th rpowTendsToZeroThm) At(u ext.Typed[ext.Fun[Nat, Real]], a ext.Typed[Real]) Fact {
 	return At(th.entry, u, a)
 }
 
@@ -529,7 +586,7 @@ func (th rpowZeroBaseThm) DepName() string { return th.entry.Name }
 
 func (th rpowZeroBaseThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rpowZeroBaseThm) At(a Typed[Real]) Fact {
+func (th rpowZeroBaseThm) At(a ext.Typed[Real]) Fact {
 	return At(th.entry, a)
 }
 
@@ -541,7 +598,7 @@ func (th rpowZeroExponentThm) DepName() string { return th.entry.Name }
 
 func (th rpowZeroExponentThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rpowZeroExponentThm) At(x Typed[Real]) Fact {
+func (th rpowZeroExponentThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -553,6 +610,6 @@ func (th sqrtDerivativeThm) DepName() string { return th.entry.Name }
 
 func (th sqrtDerivativeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sqrtDerivativeThm) At(x Typed[Real]) Fact {
+func (th sqrtDerivativeThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }

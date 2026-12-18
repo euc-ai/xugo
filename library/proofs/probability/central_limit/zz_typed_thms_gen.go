@@ -7,6 +7,7 @@
 package central_limit
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/real/extended_nonneg_real"
 	"github.com/euc-ai/xugo/library/registry"
@@ -35,7 +36,7 @@ func (th centralLimitThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th centralLimitThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], X Typed[Fun2[Nat, Type0, Real]], m, σ Typed[Real]) Fact {
+func (th centralLimitThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], X ext.Typed[ext.Fun2[Nat, Type0, Real]], m, σ ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, X, m, σ)
 }
 
@@ -51,7 +52,7 @@ func (th centralLimitDistributionFunctionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th centralLimitDistributionFunctionThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], X Typed[Fun2[Nat, Type0, Real]], m, σ, t Typed[Real]) Fact {
+func (th centralLimitDistributionFunctionThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], X ext.Typed[ext.Fun2[Nat, Type0, Real]], m, σ, t ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, X, m, σ, t)
 }
 
@@ -67,7 +68,7 @@ func (th lindebergFellerThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th lindebergFellerThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], K Typed[Fun[Nat, Nat]], ξ Typed[Fun3[Nat, Nat, Type0, Real]]) Fact {
+func (th lindebergFellerThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], K ext.Typed[ext.Fun[Nat, Nat]], ξ ext.Typed[ext.Fun3[Nat, Nat, Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, K, ξ)
 }
 
@@ -83,7 +84,7 @@ func (th lyapunovThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th lyapunovThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], K Typed[Fun[Nat, Nat]], ξ Typed[Fun3[Nat, Nat, Type0, Real]], δ Typed[Real]) Fact {
+func (th lyapunovThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], K ext.Typed[ext.Fun[Nat, Nat]], ξ ext.Typed[ext.Fun3[Nat, Nat, Type0, Real]], δ ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, K, ξ, δ)
 }
 
@@ -99,7 +100,7 @@ func (th martingaleCentralLimitThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th martingaleCentralLimitThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], F Typed[Fun3[Nat, Nat, Set[Type0], Bool]], K Typed[Fun[Nat, Nat]], ξ, v Typed[Fun3[Nat, Nat, Type0, Real]]) Fact {
+func (th martingaleCentralLimitThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], F ext.Typed[ext.Fun3[Nat, Nat, ext.Set[Type0], Bool]], K ext.Typed[ext.Fun[Nat, Nat]], ξ, v ext.Typed[ext.Fun3[Nat, Nat, Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, F, K, ξ, v)
 }
 
@@ -111,7 +112,7 @@ func (th martingaleCentralLimitThm) Read(instance any) martingaleCentralLimitRea
 	return martingaleCentralLimitReading{fact: Read(th.entry, instance)}
 }
 
-func (th martingaleCentralLimitReading) At[Type0 TypePhantom](F Typed[Fun3[Nat, Nat, Set[Type0], Bool]], K Typed[Fun[Nat, Nat]], ξ, v Typed[Fun3[Nat, Nat, Type0, Real]]) Fact {
+func (th martingaleCentralLimitReading) At[Type0 TypePhantom](F ext.Typed[ext.Fun3[Nat, Nat, ext.Set[Type0], Bool]], K ext.Typed[ext.Fun[Nat, Nat]], ξ, v ext.Typed[ext.Fun3[Nat, Nat, Type0, Real]]) Fact {
 	return th.fact.At(F, K, ξ, v)
 }
 
@@ -127,7 +128,7 @@ func (th martingaleCentralLimitConditionalThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th martingaleCentralLimitConditionalThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], F Typed[Fun3[Nat, Nat, Set[Type0], Bool]], K Typed[Fun[Nat, Nat]], ξ, v Typed[Fun3[Nat, Nat, Type0, Real]], w Typed[Fun[Real, Fun3[Nat, Nat, Type0, Real]]]) Fact {
+func (th martingaleCentralLimitConditionalThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], F ext.Typed[ext.Fun3[Nat, Nat, ext.Set[Type0], Bool]], K ext.Typed[ext.Fun[Nat, Nat]], ξ, v ext.Typed[ext.Fun3[Nat, Nat, Type0, Real]], w ext.Typed[ext.Fun[Real, ext.Fun3[Nat, Nat, Type0, Real]]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, F, K, ξ, v, w)
 }
 
@@ -139,6 +140,6 @@ func (th martingaleCentralLimitConditionalThm) Read(instance any) martingaleCent
 	return martingaleCentralLimitConditionalReading{fact: Read(th.entry, instance)}
 }
 
-func (th martingaleCentralLimitConditionalReading) At[Type0 TypePhantom](F Typed[Fun3[Nat, Nat, Set[Type0], Bool]], K Typed[Fun[Nat, Nat]], ξ, v Typed[Fun3[Nat, Nat, Type0, Real]], w Typed[Fun[Real, Fun3[Nat, Nat, Type0, Real]]]) Fact {
+func (th martingaleCentralLimitConditionalReading) At[Type0 TypePhantom](F ext.Typed[ext.Fun3[Nat, Nat, ext.Set[Type0], Bool]], K ext.Typed[ext.Fun[Nat, Nat]], ξ, v ext.Typed[ext.Fun3[Nat, Nat, Type0, Real]], w ext.Typed[ext.Fun[Real, ext.Fun3[Nat, Nat, Type0, Real]]]) Fact {
 	return th.fact.At(F, K, ξ, v, w)
 }

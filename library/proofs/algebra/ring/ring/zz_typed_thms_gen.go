@@ -8,6 +8,7 @@ package ring
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/abelian_group"
@@ -53,7 +54,7 @@ func (th addGroupThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th addGroupThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]]) Fact {
+func (th addGroupThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(R)
 }
 
@@ -81,7 +82,7 @@ func (th addGroupOnThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th addGroupOnThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]]) Fact {
+func (th addGroupOnThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(R)
 }
 
@@ -104,7 +105,7 @@ func (th binomialTheoremCommutingThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th binomialTheoremCommutingThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], c, d Typed[Type0], n Typed[Nat]) Fact {
+func (th binomialTheoremCommutingThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], c, d ext.Typed[Type0], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(R, c, d, n)
 }
 
@@ -119,7 +120,7 @@ func (th binomialTheoremCommutingThm) Read[S interface {
 	return binomialTheoremCommutingReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th binomialTheoremCommutingReading[Car0]) At[Type0 TypePhantom](c, d *Member[Type0, Car0], n Typed[Nat]) proof.PremiseGroup {
+func (th binomialTheoremCommutingReading[Car0]) At[Type0 TypePhantom](c, d *proof.Member[Type0, Car0], n ext.Typed[Nat]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(c, d, n), c, d)
 }
 
@@ -139,7 +140,7 @@ func (th characteristicZeroDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th characteristicZeroDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]]) Fact {
+func (th characteristicZeroDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(R)
 }
 
@@ -155,7 +156,7 @@ func (th characteristicZeroMultipleOfOneInjectiveThm) Inst[Type0 TypePhantom]() 
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th characteristicZeroMultipleOfOneInjectiveThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n, d Typed[Nat]) Fact {
+func (th characteristicZeroMultipleOfOneInjectiveThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], n, d ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(R, n, d)
 }
 
@@ -170,7 +171,7 @@ func (th characteristicZeroMultipleOfOneInjectiveThm) Read[S interface {
 	return characteristicZeroMultipleOfOneInjectiveReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th characteristicZeroMultipleOfOneInjectiveReading[Car0]) At(n, d Typed[Nat]) Fact {
+func (th characteristicZeroMultipleOfOneInjectiveReading[Car0]) At(n, d ext.Typed[Nat]) Fact {
 	return th.fact.At(n, d)
 }
 
@@ -186,7 +187,7 @@ func (th endomorphismPowIterateThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th endomorphismPowIterateThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], f Typed[Fun[Type0, Type0]], n Typed[Nat], x Typed[Type0]) Fact {
+func (th endomorphismPowIterateThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], f ext.Typed[ext.Fun[Type0, Type0]], n ext.Typed[Nat], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(G, f, n, x)
 }
 
@@ -206,7 +207,7 @@ func (th endomorphismRingDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th endomorphismRingDefThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]]) Fact {
+func (th endomorphismRingDefThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(G)
 }
 
@@ -222,7 +223,7 @@ func (th endomorphismRingOnThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th endomorphismRingOnThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]]) Fact {
+func (th endomorphismRingOnThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(G)
 }
 
@@ -253,7 +254,7 @@ func (th frobeniusCommutingThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th frobeniusCommutingThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], p Typed[Nat], c, d Typed[Type0]) Fact {
+func (th frobeniusCommutingThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], p ext.Typed[Nat], c, d ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, p, c, d)
 }
 
@@ -268,7 +269,7 @@ func (th frobeniusCommutingThm) Read[S interface {
 	return frobeniusCommutingReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th frobeniusCommutingReading[Car0]) At[Type0 TypePhantom](p Typed[Nat], c, d *Member[Type0, Car0]) proof.PremiseGroup {
+func (th frobeniusCommutingReading[Car0]) At[Type0 TypePhantom](p ext.Typed[Nat], c, d *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(p, c, d), c, d)
 }
 
@@ -284,7 +285,7 @@ func (th leftDistribOnThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th leftDistribOnThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], x, y, z Typed[Type0]) Fact {
+func (th leftDistribOnThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], x, y, z ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, x, y, z)
 }
 
@@ -299,7 +300,7 @@ func (th leftDistribOnThm) Read[S interface {
 	return leftDistribOnReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th leftDistribOnReading[Car0]) At[Type0 TypePhantom](x, y, z *Member[Type0, Car0]) proof.PremiseGroup {
+func (th leftDistribOnReading[Car0]) At[Type0 TypePhantom](x, y, z *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x, y, z), x, y, z)
 }
 
@@ -315,7 +316,7 @@ func (th leftDistribSumOnThm) Inst(bindA, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindD)
 }
 
-func (th leftDistribSumOnThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], s Typed[Set[Type1]], c Typed[Type0], F Typed[Fun[Type1, Type0]]) Fact {
+func (th leftDistribSumOnThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], s ext.Typed[ext.Set[Type1]], c ext.Typed[Type0], F ext.Typed[ext.Fun[Type1, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindD[Type1]()).At(R, s, c, F)
 }
 
@@ -330,7 +331,7 @@ func (th leftDistribSumOnThm) Read[S interface {
 	return leftDistribSumOnReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th leftDistribSumOnReading[Car0]) At[Type0, Type1 TypePhantom](s Typed[Set[Type1]], c *Member[Type0, Car0], F Typed[Fun[Type1, Type0]]) proof.PremiseGroup {
+func (th leftDistribSumOnReading[Car0]) At[Type0, Type1 TypePhantom](s ext.Typed[ext.Set[Type1]], c *proof.Member[Type0, Car0], F ext.Typed[ext.Fun[Type1, Type0]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(s, c, F), c)
 }
 
@@ -346,7 +347,7 @@ func (th mulAssocThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th mulAssocThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], x, y, z Typed[Type0]) Fact {
+func (th mulAssocThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], x, y, z ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, x, y, z)
 }
 
@@ -358,7 +359,7 @@ func (th mulAssocThm) Read(instance any) mulAssocReading {
 	return mulAssocReading{fact: Read(th.entry, instance)}
 }
 
-func (th mulAssocReading) At[Type0 TypePhantom](x, y, z Typed[Type0]) Fact {
+func (th mulAssocReading) At[Type0 TypePhantom](x, y, z ext.Typed[Type0]) Fact {
 	return th.fact.At(x, y, z)
 }
 
@@ -374,7 +375,7 @@ func (th mulAssocOnThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th mulAssocOnThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], x, y, z Typed[Type0]) Fact {
+func (th mulAssocOnThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], x, y, z ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, x, y, z)
 }
 
@@ -389,7 +390,7 @@ func (th mulAssocOnThm) Read[S interface {
 	return mulAssocOnReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th mulAssocOnReading[Car0]) At[Type0 TypePhantom](x, y, z *Member[Type0, Car0]) proof.PremiseGroup {
+func (th mulAssocOnReading[Car0]) At[Type0 TypePhantom](x, y, z *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x, y, z), x, y, z)
 }
 
@@ -405,7 +406,7 @@ func (th mulInThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th mulInThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], x, y Typed[Type0]) Fact {
+func (th mulInThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], x, y ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, x, y)
 }
 
@@ -424,7 +425,7 @@ func (th mulInThm) Read[S interface {
 	return mulInReading[Car0]{fact: Read(th.entry, instance), entry: th.entry, instance: instance}
 }
 
-func (th mulInReading[Car0]) At[Type0 TypePhantom](x, y *Member[Type0, Car0]) *Member[Type0, Car0] {
+func (th mulInReading[Car0]) At[Type0 TypePhantom](x, y *proof.Member[Type0, Car0]) *proof.Member[Type0, Car0] {
 	return proof.ReadMember[Type0, Car0](th.entry.Statement().Prop, th.fact, th.instance, x, y)
 }
 
@@ -440,7 +441,7 @@ func (th mulLeftCommuteOnThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th mulLeftCommuteOnThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], x, y, z Typed[Type0]) Fact {
+func (th mulLeftCommuteOnThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], x, y, z ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, x, y, z)
 }
 
@@ -455,7 +456,7 @@ func (th mulLeftCommuteOnThm) Read[S interface {
 	return mulLeftCommuteOnReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th mulLeftCommuteOnReading[Car0]) At[Type0 TypePhantom](x, y, z *Member[Type0, Car0]) proof.PremiseGroup {
+func (th mulLeftCommuteOnReading[Car0]) At[Type0 TypePhantom](x, y, z *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x, y, z), x, y, z)
 }
 
@@ -471,7 +472,7 @@ func (th mulLeftZeroOnThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th mulLeftZeroOnThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], x Typed[Type0]) Fact {
+func (th mulLeftZeroOnThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, x)
 }
 
@@ -486,7 +487,7 @@ func (th mulLeftZeroOnThm) Read[S interface {
 	return mulLeftZeroOnReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th mulLeftZeroOnReading[Car0]) At[Type0 TypePhantom](x *Member[Type0, Car0]) proof.PremiseGroup {
+func (th mulLeftZeroOnReading[Car0]) At[Type0 TypePhantom](x *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x), x)
 }
 
@@ -502,7 +503,7 @@ func (th mulOneOnThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th mulOneOnThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], x Typed[Type0]) Fact {
+func (th mulOneOnThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, x)
 }
 
@@ -517,7 +518,7 @@ func (th mulOneOnThm) Read[S interface {
 	return mulOneOnReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th mulOneOnReading[Car0]) At[Type0 TypePhantom](x *Member[Type0, Car0]) proof.PremiseGroup {
+func (th mulOneOnReading[Car0]) At[Type0 TypePhantom](x *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x), x)
 }
 
@@ -533,7 +534,7 @@ func (th mulRightZeroOnThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th mulRightZeroOnThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], x Typed[Type0]) Fact {
+func (th mulRightZeroOnThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, x)
 }
 
@@ -548,7 +549,7 @@ func (th mulRightZeroOnThm) Read[S interface {
 	return mulRightZeroOnReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th mulRightZeroOnReading[Car0]) At[Type0 TypePhantom](x *Member[Type0, Car0]) proof.PremiseGroup {
+func (th mulRightZeroOnReading[Car0]) At[Type0 TypePhantom](x *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x), x)
 }
 
@@ -564,7 +565,7 @@ func (th numeralCommuteOnThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th numeralCommuteOnThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], x Typed[Type0], n Typed[Nat]) Fact {
+func (th numeralCommuteOnThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], x ext.Typed[Type0], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(R, x, n)
 }
 
@@ -579,7 +580,7 @@ func (th numeralCommuteOnThm) Read[S interface {
 	return numeralCommuteOnReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th numeralCommuteOnReading[Car0]) At[Type0 TypePhantom](x *Member[Type0, Car0], n Typed[Nat]) proof.PremiseGroup {
+func (th numeralCommuteOnReading[Car0]) At[Type0 TypePhantom](x *proof.Member[Type0, Car0], n ext.Typed[Nat]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x, n), x)
 }
 
@@ -595,7 +596,7 @@ func (th oneInThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th oneInThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]]) Fact {
+func (th oneInThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(R)
 }
 
@@ -622,7 +623,7 @@ func (th oneMulThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th oneMulThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], x Typed[Type0]) Fact {
+func (th oneMulThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, x)
 }
 
@@ -634,7 +635,7 @@ func (th oneMulThm) Read(instance any) oneMulReading {
 	return oneMulReading{fact: Read(th.entry, instance)}
 }
 
-func (th oneMulReading) At[Type0 TypePhantom](x Typed[Type0]) Fact {
+func (th oneMulReading) At[Type0 TypePhantom](x ext.Typed[Type0]) Fact {
 	return th.fact.At(x)
 }
 
@@ -650,7 +651,7 @@ func (th oneMulOnThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th oneMulOnThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], x Typed[Type0]) Fact {
+func (th oneMulOnThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, x)
 }
 
@@ -665,7 +666,7 @@ func (th oneMulOnThm) Read[S interface {
 	return oneMulOnReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th oneMulOnReading[Car0]) At[Type0 TypePhantom](x *Member[Type0, Car0]) proof.PremiseGroup {
+func (th oneMulOnReading[Car0]) At[Type0 TypePhantom](x *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x), x)
 }
 
@@ -681,7 +682,7 @@ func (th onePowOnThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th onePowOnThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n Typed[Nat]) Fact {
+func (th onePowOnThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(R, n)
 }
 
@@ -696,7 +697,7 @@ func (th onePowOnThm) Read[S interface {
 	return onePowOnReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th onePowOnReading[Car0]) At(n Typed[Nat]) Fact {
+func (th onePowOnReading[Car0]) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -712,7 +713,7 @@ func (th powCommuteOnThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th powCommuteOnThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], c, d Typed[Type0], n Typed[Nat]) Fact {
+func (th powCommuteOnThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], c, d ext.Typed[Type0], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(R, c, d, n)
 }
 
@@ -727,7 +728,7 @@ func (th powCommuteOnThm) Read[S interface {
 	return powCommuteOnReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th powCommuteOnReading[Car0]) At[Type0 TypePhantom](c, d *Member[Type0, Car0], n Typed[Nat]) proof.PremiseGroup {
+func (th powCommuteOnReading[Car0]) At[Type0 TypePhantom](c, d *proof.Member[Type0, Car0], n ext.Typed[Nat]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(c, d, n), c, d)
 }
 
@@ -743,7 +744,7 @@ func (th powInThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th powInThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], x Typed[Type0], n Typed[Nat]) Fact {
+func (th powInThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], x ext.Typed[Type0], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(R, x, n)
 }
 
@@ -762,7 +763,7 @@ func (th powInThm) Read[S interface {
 	return powInReading[Car0]{fact: Read(th.entry, instance), entry: th.entry, instance: instance}
 }
 
-func (th powInReading[Car0]) At[Type0 TypePhantom](x *Member[Type0, Car0], n Typed[Nat]) *Member[Type0, Car0] {
+func (th powInReading[Car0]) At[Type0 TypePhantom](x *proof.Member[Type0, Car0], n ext.Typed[Nat]) *proof.Member[Type0, Car0] {
 	return proof.ReadMember[Type0, Car0](th.entry.Statement().Prop, th.fact, th.instance, x, n)
 }
 
@@ -782,7 +783,7 @@ func (th primeCharacteristicDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th primeCharacteristicDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], p Typed[Nat]) Fact {
+func (th primeCharacteristicDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], p ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(R, p)
 }
 
@@ -798,7 +799,7 @@ func (th rightDistribOnThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th rightDistribOnThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], x, y, z Typed[Type0]) Fact {
+func (th rightDistribOnThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], x, y, z ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, x, y, z)
 }
 
@@ -813,7 +814,7 @@ func (th rightDistribOnThm) Read[S interface {
 	return rightDistribOnReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th rightDistribOnReading[Car0]) At[Type0 TypePhantom](x, y, z *Member[Type0, Car0]) proof.PremiseGroup {
+func (th rightDistribOnReading[Car0]) At[Type0 TypePhantom](x, y, z *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x, y, z), x, y, z)
 }
 
@@ -829,7 +830,7 @@ func (th rightDistribSumOnThm) Inst(bindA, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindD)
 }
 
-func (th rightDistribSumOnThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], s Typed[Set[Type1]], c Typed[Type0], F Typed[Fun[Type1, Type0]]) Fact {
+func (th rightDistribSumOnThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], s ext.Typed[ext.Set[Type1]], c ext.Typed[Type0], F ext.Typed[ext.Fun[Type1, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindD[Type1]()).At(R, s, c, F)
 }
 
@@ -844,7 +845,7 @@ func (th rightDistribSumOnThm) Read[S interface {
 	return rightDistribSumOnReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th rightDistribSumOnReading[Car0]) At[Type0, Type1 TypePhantom](s Typed[Set[Type1]], c *Member[Type0, Car0], F Typed[Fun[Type1, Type0]]) proof.PremiseGroup {
+func (th rightDistribSumOnReading[Car0]) At[Type0, Type1 TypePhantom](s ext.Typed[ext.Set[Type1]], c *proof.Member[Type0, Car0], F ext.Typed[ext.Fun[Type1, Type0]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(s, c, F), c)
 }
 
@@ -860,7 +861,7 @@ func (th ringThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.ProofEntry)
 }
 
-func (th ringThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]]) Fact {
+func (th ringThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(R)
 }
 
@@ -876,7 +877,7 @@ func (th ringOnThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.ProofEntry)
 }
 
-func (th ringOnThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]]) Fact {
+func (th ringOnThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(R)
 }
 
@@ -892,7 +893,7 @@ func (th ringOnUniverseThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th ringOnUniverseThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]]) Fact {
+func (th ringOnUniverseThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(R)
 }
 
@@ -908,7 +909,7 @@ func (th subAddNegOnThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th subAddNegOnThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], x, y Typed[Type0]) Fact {
+func (th subAddNegOnThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], x, y ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, x, y)
 }
 
@@ -923,6 +924,6 @@ func (th subAddNegOnThm) Read[S interface {
 	return subAddNegOnReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th subAddNegOnReading[Car0]) At[Type0 TypePhantom](x, y *Member[Type0, Car0]) proof.PremiseGroup {
+func (th subAddNegOnReading[Car0]) At[Type0 TypePhantom](x, y *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x, y), x, y)
 }

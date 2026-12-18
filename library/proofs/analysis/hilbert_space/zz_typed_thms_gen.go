@@ -8,6 +8,7 @@ package hilbert_space
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
@@ -118,7 +119,7 @@ func (th banachSpaceThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.ProofEntry)
 }
 
-func (th banachSpaceThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], v Typed[Fun[Type0, Real]]) Fact {
+func (th banachSpaceThm) At[Type0 TypePhantom](M ext.Typed[ModuleOps[Complex, Type0]], v ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(M, v)
 }
 
@@ -134,7 +135,7 @@ func (th cauchySchwarzThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th cauchySchwarzThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]], x, y Typed[Type0]) Fact {
+func (th cauchySchwarzThm) At[Type0 TypePhantom](M ext.Typed[ModuleOps[Complex, Type0]], p ext.Typed[ext.Fun2[Type0, Type0, Complex]], x, y ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, p, x, y)
 }
 
@@ -149,7 +150,7 @@ func (th cauchySchwarzThm) Read[S interface {
 	return cauchySchwarzReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th cauchySchwarzReading[Car0]) At[Type0 TypePhantom](x, y *Member[Type0, Car0]) proof.PremiseGroup {
+func (th cauchySchwarzReading[Car0]) At[Type0 TypePhantom](x, y *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x, y), x, y)
 }
 
@@ -165,7 +166,7 @@ func (th closedSubspaceThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th closedSubspaceThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]], S Typed[Set[Type0]]) Fact {
+func (th closedSubspaceThm) At[Type0 TypePhantom](M ext.Typed[ModuleOps[Complex, Type0]], p ext.Typed[ext.Fun2[Type0, Type0, Complex]], S ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, p, S)
 }
 
@@ -180,7 +181,7 @@ func (th closedSubspaceThm) Read[S interface {
 	return closedSubspaceReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th closedSubspaceReading[Car0]) At[Type0 TypePhantom](S Typed[Set[Type0]]) Fact {
+func (th closedSubspaceReading[Car0]) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S)
 }
 
@@ -196,7 +197,7 @@ func (th closedSubspaceNearestPointThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th closedSubspaceNearestPointThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]], S Typed[Set[Type0]], x Typed[Type0]) Fact {
+func (th closedSubspaceNearestPointThm) At[Type0 TypePhantom](M ext.Typed[ModuleOps[Complex, Type0]], p ext.Typed[ext.Fun2[Type0, Type0, Complex]], S ext.Typed[ext.Set[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, p, S, x)
 }
 
@@ -211,7 +212,7 @@ func (th closedSubspaceNearestPointThm) Read[S interface {
 	return closedSubspaceNearestPointReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th closedSubspaceNearestPointReading[Car0]) At[Type0 TypePhantom](S Typed[Set[Type0]], x *Member[Type0, Car0]) proof.PremiseGroup {
+func (th closedSubspaceNearestPointReading[Car0]) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], x *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(S, x), x)
 }
 
@@ -227,7 +228,7 @@ func (th finiteDimensionalClosedThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th finiteDimensionalClosedThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], v Typed[Fun[Type0, Real]], S Typed[Set[Type0]]) Fact {
+func (th finiteDimensionalClosedThm) At[Type0 TypePhantom](M ext.Typed[ModuleOps[Complex, Type0]], v ext.Typed[ext.Fun[Type0, Real]], S ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, v, S)
 }
 
@@ -242,7 +243,7 @@ func (th finiteDimensionalClosedThm) Read[S interface {
 	return finiteDimensionalClosedReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th finiteDimensionalClosedReading[Car0]) At[Type0 TypePhantom](S Typed[Set[Type0]]) Fact {
+func (th finiteDimensionalClosedReading[Car0]) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S)
 }
 
@@ -258,7 +259,7 @@ func (th finiteDimensionalCompleteThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th finiteDimensionalCompleteThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], v Typed[Fun[Type0, Real]]) Fact {
+func (th finiteDimensionalCompleteThm) At[Type0 TypePhantom](M ext.Typed[ModuleOps[Complex, Type0]], v ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(M, v)
 }
 
@@ -285,7 +286,7 @@ func (th finiteDimensionalHeineBorelThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th finiteDimensionalHeineBorelThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], v Typed[Fun[Type0, Real]], E, S Typed[Set[Type0]], B Typed[Real]) Fact {
+func (th finiteDimensionalHeineBorelThm) At[Type0 TypePhantom](M ext.Typed[ModuleOps[Complex, Type0]], v ext.Typed[ext.Fun[Type0, Real]], E, S ext.Typed[ext.Set[Type0]], B ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(M, v, E, S, B)
 }
 
@@ -300,7 +301,7 @@ func (th finiteDimensionalHeineBorelThm) Read[S interface {
 	return finiteDimensionalHeineBorelReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th finiteDimensionalHeineBorelReading[Car0]) At[Type0 TypePhantom](E, S Typed[Set[Type0]], B Typed[Real]) Fact {
+func (th finiteDimensionalHeineBorelReading[Car0]) At[Type0 TypePhantom](E, S ext.Typed[ext.Set[Type0]], B ext.Typed[Real]) Fact {
 	return th.fact.At(E, S, B)
 }
 
@@ -320,7 +321,7 @@ func (th hilbertNormDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th hilbertNormDefThm) At[Type0 TypePhantom](p Typed[Fun2[Type0, Type0, Complex]], x Typed[Type0]) Fact {
+func (th hilbertNormDefThm) At[Type0 TypePhantom](p ext.Typed[ext.Fun2[Type0, Type0, Complex]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(p, x)
 }
 
@@ -336,7 +337,7 @@ func (th hilbertSpaceThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.ProofEntry)
 }
 
-func (th hilbertSpaceThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]]) Fact {
+func (th hilbertSpaceThm) At[Type0 TypePhantom](M ext.Typed[ModuleOps[Complex, Type0]], p ext.Typed[ext.Fun2[Type0, Type0, Complex]]) Fact {
 	return th.Inst[Type0]().At(M, p)
 }
 
@@ -352,7 +353,7 @@ func (th innerProductNormThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th innerProductNormThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]]) Fact {
+func (th innerProductNormThm) At[Type0 TypePhantom](M ext.Typed[ModuleOps[Complex, Type0]], p ext.Typed[ext.Fun2[Type0, Type0, Complex]]) Fact {
 	return th.Inst[Type0]().At(M, p)
 }
 
@@ -375,7 +376,7 @@ func (th innerProductSpaceThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.ProofEntry)
 }
 
-func (th innerProductSpaceThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]]) Fact {
+func (th innerProductSpaceThm) At[Type0 TypePhantom](M ext.Typed[ModuleOps[Complex, Type0]], p ext.Typed[ext.Fun2[Type0, Type0, Complex]]) Fact {
 	return th.Inst[Type0]().At(M, p)
 }
 
@@ -391,7 +392,7 @@ func (th innerSpaceSemiInnerThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th innerSpaceSemiInnerThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]]) Fact {
+func (th innerSpaceSemiInnerThm) At[Type0 TypePhantom](M ext.Typed[ModuleOps[Complex, Type0]], p ext.Typed[ext.Fun2[Type0, Type0, Complex]]) Fact {
 	return th.Inst[Type0]().At(M, p)
 }
 
@@ -418,7 +419,7 @@ func (th normDistanceDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th normDistanceDefThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], v Typed[Fun[Type0, Real]], x, y Typed[Type0]) Fact {
+func (th normDistanceDefThm) At[Type0 TypePhantom](M ext.Typed[ModuleOps[Complex, Type0]], v ext.Typed[ext.Fun[Type0, Real]], x, y ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, v, x, y)
 }
 
@@ -434,7 +435,7 @@ func (th normDistanceRestrictThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th normDistanceRestrictThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], v Typed[Fun[Type0, Real]], S Typed[Set[Type0]]) Fact {
+func (th normDistanceRestrictThm) At[Type0 TypePhantom](M ext.Typed[ModuleOps[Complex, Type0]], v ext.Typed[ext.Fun[Type0, Real]], S ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, v, S)
 }
 
@@ -450,7 +451,7 @@ func (th normDistanceZeroThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th normDistanceZeroThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], v Typed[Fun[Type0, Real]], x Typed[Type0]) Fact {
+func (th normDistanceZeroThm) At[Type0 TypePhantom](M ext.Typed[ModuleOps[Complex, Type0]], v ext.Typed[ext.Fun[Type0, Real]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, v, x)
 }
 
@@ -466,7 +467,7 @@ func (th normMetricThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th normMetricThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], v Typed[Fun[Type0, Real]]) Fact {
+func (th normMetricThm) At[Type0 TypePhantom](M ext.Typed[ModuleOps[Complex, Type0]], v ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(M, v)
 }
 
@@ -493,7 +494,7 @@ func (th normTopologyDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th normTopologyDefThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], v Typed[Fun[Type0, Real]]) Fact {
+func (th normTopologyDefThm) At[Type0 TypePhantom](M ext.Typed[ModuleOps[Complex, Type0]], v ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(M, v)
 }
 
@@ -509,7 +510,7 @@ func (th normedSpaceThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.ProofEntry)
 }
 
-func (th normedSpaceThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], v Typed[Fun[Type0, Real]]) Fact {
+func (th normedSpaceThm) At[Type0 TypePhantom](M ext.Typed[ModuleOps[Complex, Type0]], v ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(M, v)
 }
 
@@ -525,7 +526,7 @@ func (th orthogonalComplementClosedThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th orthogonalComplementClosedThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]], S Typed[Set[Type0]]) Fact {
+func (th orthogonalComplementClosedThm) At[Type0 TypePhantom](M ext.Typed[ModuleOps[Complex, Type0]], p ext.Typed[ext.Fun2[Type0, Type0, Complex]], S ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, p, S)
 }
 
@@ -540,7 +541,7 @@ func (th orthogonalComplementClosedThm) Read[S interface {
 	return orthogonalComplementClosedReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th orthogonalComplementClosedReading[Car0]) At[Type0 TypePhantom](S Typed[Set[Type0]]) Fact {
+func (th orthogonalComplementClosedReading[Car0]) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S)
 }
 
@@ -560,7 +561,7 @@ func (th orthogonalComplementDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th orthogonalComplementDefThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]], S Typed[Set[Type0]]) Fact {
+func (th orthogonalComplementDefThm) At[Type0 TypePhantom](M ext.Typed[ModuleOps[Complex, Type0]], p ext.Typed[ext.Fun2[Type0, Type0, Complex]], S ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, p, S)
 }
 
@@ -576,7 +577,7 @@ func (th orthogonalComplementSubmoduleThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th orthogonalComplementSubmoduleThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]], S Typed[Set[Type0]]) Fact {
+func (th orthogonalComplementSubmoduleThm) At[Type0 TypePhantom](M ext.Typed[ModuleOps[Complex, Type0]], p ext.Typed[ext.Fun2[Type0, Type0, Complex]], S ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, p, S)
 }
 
@@ -591,7 +592,7 @@ func (th orthogonalComplementSubmoduleThm) Read[S interface {
 	return orthogonalComplementSubmoduleReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th orthogonalComplementSubmoduleReading[Car0]) At[Type0 TypePhantom](S Typed[Set[Type0]]) Fact {
+func (th orthogonalComplementSubmoduleReading[Car0]) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S)
 }
 
@@ -607,7 +608,7 @@ func (th orthogonalDecompositionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th orthogonalDecompositionThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]], S Typed[Set[Type0]], x Typed[Type0]) Fact {
+func (th orthogonalDecompositionThm) At[Type0 TypePhantom](M ext.Typed[ModuleOps[Complex, Type0]], p ext.Typed[ext.Fun2[Type0, Type0, Complex]], S ext.Typed[ext.Set[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, p, S, x)
 }
 
@@ -622,7 +623,7 @@ func (th orthogonalDecompositionThm) Read[S interface {
 	return orthogonalDecompositionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th orthogonalDecompositionReading[Car0]) At[Type0 TypePhantom](S Typed[Set[Type0]], x *Member[Type0, Car0]) proof.PremiseGroup {
+func (th orthogonalDecompositionReading[Car0]) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], x *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(S, x), x)
 }
 
@@ -638,7 +639,7 @@ func (th orthogonalDecompositionUniqueThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th orthogonalDecompositionUniqueThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]], S Typed[Set[Type0]], x, y, z Typed[Type0]) Fact {
+func (th orthogonalDecompositionUniqueThm) At[Type0 TypePhantom](M ext.Typed[ModuleOps[Complex, Type0]], p ext.Typed[ext.Fun2[Type0, Type0, Complex]], S ext.Typed[ext.Set[Type0]], x, y, z ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, p, S, x, y, z)
 }
 
@@ -653,7 +654,7 @@ func (th orthogonalDecompositionUniqueThm) Read[S interface {
 	return orthogonalDecompositionUniqueReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th orthogonalDecompositionUniqueReading[Car0]) At[Type0 TypePhantom](S Typed[Set[Type0]], x *Member[Type0, Car0], y, z Typed[Type0]) proof.PremiseGroup {
+func (th orthogonalDecompositionUniqueReading[Car0]) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], x *proof.Member[Type0, Car0], y, z ext.Typed[Type0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(S, x, y, z), x)
 }
 
@@ -673,7 +674,7 @@ func (th orthogonalProjectionDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th orthogonalProjectionDefThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]], S Typed[Set[Type0]], x Typed[Type0]) Fact {
+func (th orthogonalProjectionDefThm) At[Type0 TypePhantom](M ext.Typed[ModuleOps[Complex, Type0]], p ext.Typed[ext.Fun2[Type0, Type0, Complex]], S ext.Typed[ext.Set[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, p, S, x)
 }
 
@@ -689,7 +690,7 @@ func (th productHilbertThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th productHilbertThm) At[Type0, Type1 TypePhantom](M Typed[ModuleOps[Complex, Type0]], N Typed[ModuleOps[Complex, Type1]], p Typed[Fun2[Type0, Type0, Complex]], q Typed[Fun2[Type1, Type1, Complex]]) Fact {
+func (th productHilbertThm) At[Type0, Type1 TypePhantom](M ext.Typed[ModuleOps[Complex, Type0]], N ext.Typed[ModuleOps[Complex, Type1]], p ext.Typed[ext.Fun2[Type0, Type0, Complex]], q ext.Typed[ext.Fun2[Type1, Type1, Complex]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, N, p, q)
 }
 
@@ -704,7 +705,7 @@ func (th productHilbertThm) Read[S interface {
 	return productHilbertReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th productHilbertReading[Car0]) At[Type1 TypePhantom](N Typed[ModuleOps[Complex, Type1]], q Typed[Fun2[Type1, Type1, Complex]]) Fact {
+func (th productHilbertReading[Car0]) At[Type1 TypePhantom](N ext.Typed[ModuleOps[Complex, Type1]], q ext.Typed[ext.Fun2[Type1, Type1, Complex]]) Fact {
 	return th.fact.At(N, q)
 }
 
@@ -724,7 +725,7 @@ func (th productInnerDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th productInnerDefThm) At[Type0, Type1 TypePhantom](p Typed[Fun2[Type0, Type0, Complex]], q Typed[Fun2[Type1, Type1, Complex]], x, y Typed[Prod[Type0, Type1]]) Fact {
+func (th productInnerDefThm) At[Type0, Type1 TypePhantom](p ext.Typed[ext.Fun2[Type0, Type0, Complex]], q ext.Typed[ext.Fun2[Type1, Type1, Complex]], x, y ext.Typed[ext.Prod[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(p, q, x, y)
 }
 
@@ -740,7 +741,7 @@ func (th projectionCharacterizationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th projectionCharacterizationThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]], S Typed[Set[Type0]], x, y Typed[Type0]) Fact {
+func (th projectionCharacterizationThm) At[Type0 TypePhantom](M ext.Typed[ModuleOps[Complex, Type0]], p ext.Typed[ext.Fun2[Type0, Type0, Complex]], S ext.Typed[ext.Set[Type0]], x, y ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, p, S, x, y)
 }
 
@@ -755,7 +756,7 @@ func (th projectionCharacterizationThm) Read[S interface {
 	return projectionCharacterizationReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th projectionCharacterizationReading[Car0]) At[Type0 TypePhantom](S Typed[Set[Type0]], x *Member[Type0, Car0], y Typed[Type0]) proof.PremiseGroup {
+func (th projectionCharacterizationReading[Car0]) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], x *proof.Member[Type0, Car0], y ext.Typed[Type0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(S, x, y), x)
 }
 
@@ -771,7 +772,7 @@ func (th projectionLinearContractionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th projectionLinearContractionThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]], S Typed[Set[Type0]]) Fact {
+func (th projectionLinearContractionThm) At[Type0 TypePhantom](M ext.Typed[ModuleOps[Complex, Type0]], p ext.Typed[ext.Fun2[Type0, Type0, Complex]], S ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, p, S)
 }
 
@@ -786,7 +787,7 @@ func (th projectionLinearContractionThm) Read[S interface {
 	return projectionLinearContractionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th projectionLinearContractionReading[Car0]) At[Type0 TypePhantom](S Typed[Set[Type0]]) Fact {
+func (th projectionLinearContractionReading[Car0]) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S)
 }
 
@@ -806,7 +807,7 @@ func (th quotientInnerDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th quotientInnerDefThm) At[Type0 TypePhantom](p Typed[Fun2[Type0, Type0, Complex]], Q, R Typed[Set[Type0]]) Fact {
+func (th quotientInnerDefThm) At[Type0 TypePhantom](p ext.Typed[ext.Fun2[Type0, Type0, Complex]], Q, R ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(p, Q, R)
 }
 
@@ -826,7 +827,7 @@ func (th quotientNormDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th quotientNormDefThm) At[Type0 TypePhantom](v Typed[Fun[Type0, Real]], Q Typed[Set[Type0]]) Fact {
+func (th quotientNormDefThm) At[Type0 TypePhantom](v ext.Typed[ext.Fun[Type0, Real]], Q ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(v, Q)
 }
 
@@ -842,7 +843,7 @@ func (th semiInnerAddRightThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th semiInnerAddRightThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]], x, y, z Typed[Type0]) Fact {
+func (th semiInnerAddRightThm) At[Type0 TypePhantom](M ext.Typed[ModuleOps[Complex, Type0]], p ext.Typed[ext.Fun2[Type0, Type0, Complex]], x, y, z ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, p, x, y, z)
 }
 
@@ -857,7 +858,7 @@ func (th semiInnerAddRightThm) Read[S interface {
 	return semiInnerAddRightReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th semiInnerAddRightReading[Car0]) At[Type0 TypePhantom](x, y, z *Member[Type0, Car0]) proof.PremiseGroup {
+func (th semiInnerAddRightReading[Car0]) At[Type0 TypePhantom](x, y, z *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x, y, z), x, y, z)
 }
 
@@ -873,7 +874,7 @@ func (th semiInnerDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.ProofEntry)
 }
 
-func (th semiInnerDefThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]]) Fact {
+func (th semiInnerDefThm) At[Type0 TypePhantom](M ext.Typed[ModuleOps[Complex, Type0]], p ext.Typed[ext.Fun2[Type0, Type0, Complex]]) Fact {
 	return th.Inst[Type0]().At(M, p)
 }
 
@@ -889,7 +890,7 @@ func (th semiInnerDiagonalThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th semiInnerDiagonalThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]], x Typed[Type0]) Fact {
+func (th semiInnerDiagonalThm) At[Type0 TypePhantom](M ext.Typed[ModuleOps[Complex, Type0]], p ext.Typed[ext.Fun2[Type0, Type0, Complex]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, p, x)
 }
 
@@ -904,7 +905,7 @@ func (th semiInnerDiagonalThm) Read[S interface {
 	return semiInnerDiagonalReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th semiInnerDiagonalReading[Car0]) At[Type0 TypePhantom](x *Member[Type0, Car0]) proof.PremiseGroup {
+func (th semiInnerDiagonalReading[Car0]) At[Type0 TypePhantom](x *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x), x)
 }
 
@@ -920,7 +921,7 @@ func (th semiInnerDiagonalAddThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th semiInnerDiagonalAddThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]], x, y Typed[Type0]) Fact {
+func (th semiInnerDiagonalAddThm) At[Type0 TypePhantom](M ext.Typed[ModuleOps[Complex, Type0]], p ext.Typed[ext.Fun2[Type0, Type0, Complex]], x, y ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, p, x, y)
 }
 
@@ -935,7 +936,7 @@ func (th semiInnerDiagonalAddThm) Read[S interface {
 	return semiInnerDiagonalAddReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th semiInnerDiagonalAddReading[Car0]) At[Type0 TypePhantom](x, y *Member[Type0, Car0]) proof.PremiseGroup {
+func (th semiInnerDiagonalAddReading[Car0]) At[Type0 TypePhantom](x, y *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x, y), x, y)
 }
 
@@ -951,7 +952,7 @@ func (th semiInnerDiagonalAddSmulThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th semiInnerDiagonalAddSmulThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]], x, y Typed[Type0], c Typed[Complex]) Fact {
+func (th semiInnerDiagonalAddSmulThm) At[Type0 TypePhantom](M ext.Typed[ModuleOps[Complex, Type0]], p ext.Typed[ext.Fun2[Type0, Type0, Complex]], x, y ext.Typed[Type0], c ext.Typed[Complex]) Fact {
 	return th.Inst[Type0]().At(M, p, x, y, c)
 }
 
@@ -966,7 +967,7 @@ func (th semiInnerDiagonalAddSmulThm) Read[S interface {
 	return semiInnerDiagonalAddSmulReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th semiInnerDiagonalAddSmulReading[Car0]) At[Type0 TypePhantom](x, y *Member[Type0, Car0], c Typed[Complex]) proof.PremiseGroup {
+func (th semiInnerDiagonalAddSmulReading[Car0]) At[Type0 TypePhantom](x, y *proof.Member[Type0, Car0], c ext.Typed[Complex]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x, y, c), x, y)
 }
 
@@ -982,7 +983,7 @@ func (th semiInnerDiagonalQuadraticThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th semiInnerDiagonalQuadraticThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]], x, y Typed[Type0], s Typed[Real]) Fact {
+func (th semiInnerDiagonalQuadraticThm) At[Type0 TypePhantom](M ext.Typed[ModuleOps[Complex, Type0]], p ext.Typed[ext.Fun2[Type0, Type0, Complex]], x, y ext.Typed[Type0], s ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(M, p, x, y, s)
 }
 
@@ -997,7 +998,7 @@ func (th semiInnerDiagonalQuadraticThm) Read[S interface {
 	return semiInnerDiagonalQuadraticReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th semiInnerDiagonalQuadraticReading[Car0]) At[Type0 TypePhantom](x, y *Member[Type0, Car0], s Typed[Real]) proof.PremiseGroup {
+func (th semiInnerDiagonalQuadraticReading[Car0]) At[Type0 TypePhantom](x, y *proof.Member[Type0, Car0], s ext.Typed[Real]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x, y, s), x, y)
 }
 
@@ -1013,7 +1014,7 @@ func (th semiInnerDiagonalSmulThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th semiInnerDiagonalSmulThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]], c Typed[Complex], x Typed[Type0]) Fact {
+func (th semiInnerDiagonalSmulThm) At[Type0 TypePhantom](M ext.Typed[ModuleOps[Complex, Type0]], p ext.Typed[ext.Fun2[Type0, Type0, Complex]], c ext.Typed[Complex], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, p, c, x)
 }
 
@@ -1028,7 +1029,7 @@ func (th semiInnerDiagonalSmulThm) Read[S interface {
 	return semiInnerDiagonalSmulReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th semiInnerDiagonalSmulReading[Car0]) At[Type0 TypePhantom](c Typed[Complex], x *Member[Type0, Car0]) proof.PremiseGroup {
+func (th semiInnerDiagonalSmulReading[Car0]) At[Type0 TypePhantom](c ext.Typed[Complex], x *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(c, x), x)
 }
 
@@ -1044,7 +1045,7 @@ func (th semiInnerNormNonnegThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th semiInnerNormNonnegThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]], x Typed[Type0]) Fact {
+func (th semiInnerNormNonnegThm) At[Type0 TypePhantom](M ext.Typed[ModuleOps[Complex, Type0]], p ext.Typed[ext.Fun2[Type0, Type0, Complex]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, p, x)
 }
 
@@ -1059,7 +1060,7 @@ func (th semiInnerNormNonnegThm) Read[S interface {
 	return semiInnerNormNonnegReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th semiInnerNormNonnegReading[Car0]) At[Type0 TypePhantom](x *Member[Type0, Car0]) proof.PremiseGroup {
+func (th semiInnerNormNonnegReading[Car0]) At[Type0 TypePhantom](x *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x), x)
 }
 
@@ -1075,7 +1076,7 @@ func (th semiInnerNormSquareThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th semiInnerNormSquareThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]], x Typed[Type0]) Fact {
+func (th semiInnerNormSquareThm) At[Type0 TypePhantom](M ext.Typed[ModuleOps[Complex, Type0]], p ext.Typed[ext.Fun2[Type0, Type0, Complex]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, p, x)
 }
 
@@ -1090,7 +1091,7 @@ func (th semiInnerNormSquareThm) Read[S interface {
 	return semiInnerNormSquareReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th semiInnerNormSquareReading[Car0]) At[Type0 TypePhantom](x *Member[Type0, Car0]) proof.PremiseGroup {
+func (th semiInnerNormSquareReading[Car0]) At[Type0 TypePhantom](x *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x), x)
 }
 
@@ -1106,7 +1107,7 @@ func (th semiInnerOrthogonalLimitThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th semiInnerOrthogonalLimitThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]], f Typed[Fun[Nat, Type0]], l, y Typed[Type0]) Fact {
+func (th semiInnerOrthogonalLimitThm) At[Type0 TypePhantom](M ext.Typed[ModuleOps[Complex, Type0]], p ext.Typed[ext.Fun2[Type0, Type0, Complex]], f ext.Typed[ext.Fun[Nat, Type0]], l, y ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, p, f, l, y)
 }
 
@@ -1121,7 +1122,7 @@ func (th semiInnerOrthogonalLimitThm) Read[S interface {
 	return semiInnerOrthogonalLimitReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th semiInnerOrthogonalLimitReading[Car0]) At[Type0 TypePhantom](f Typed[Fun[Nat, Type0]], l Typed[Type0], y *Member[Type0, Car0]) proof.PremiseGroup {
+func (th semiInnerOrthogonalLimitReading[Car0]) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Nat, Type0]], l ext.Typed[Type0], y *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(f, l, y), y)
 }
 
@@ -1137,7 +1138,7 @@ func (th semiInnerParallelogramThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th semiInnerParallelogramThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]], u, v Typed[Type0]) Fact {
+func (th semiInnerParallelogramThm) At[Type0 TypePhantom](M ext.Typed[ModuleOps[Complex, Type0]], p ext.Typed[ext.Fun2[Type0, Type0, Complex]], u, v ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, p, u, v)
 }
 
@@ -1152,7 +1153,7 @@ func (th semiInnerParallelogramThm) Read[S interface {
 	return semiInnerParallelogramReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th semiInnerParallelogramReading[Car0]) At[Type0 TypePhantom](u, v *Member[Type0, Car0]) proof.PremiseGroup {
+func (th semiInnerParallelogramReading[Car0]) At[Type0 TypePhantom](u, v *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(u, v), u, v)
 }
 
@@ -1168,7 +1169,7 @@ func (th semiInnerQuotientThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th semiInnerQuotientThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]]) Fact {
+func (th semiInnerQuotientThm) At[Type0 TypePhantom](M ext.Typed[ModuleOps[Complex, Type0]], p ext.Typed[ext.Fun2[Type0, Type0, Complex]]) Fact {
 	return th.Inst[Type0]().At(M, p)
 }
 
@@ -1195,7 +1196,7 @@ func (th semiInnerSeminormThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th semiInnerSeminormThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]]) Fact {
+func (th semiInnerSeminormThm) At[Type0 TypePhantom](M ext.Typed[ModuleOps[Complex, Type0]], p ext.Typed[ext.Fun2[Type0, Type0, Complex]]) Fact {
 	return th.Inst[Type0]().At(M, p)
 }
 
@@ -1218,7 +1219,7 @@ func (th semiInnerSmulRightThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th semiInnerSmulRightThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]], c Typed[Complex], x, y Typed[Type0]) Fact {
+func (th semiInnerSmulRightThm) At[Type0 TypePhantom](M ext.Typed[ModuleOps[Complex, Type0]], p ext.Typed[ext.Fun2[Type0, Type0, Complex]], c ext.Typed[Complex], x, y ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, p, c, x, y)
 }
 
@@ -1233,7 +1234,7 @@ func (th semiInnerSmulRightThm) Read[S interface {
 	return semiInnerSmulRightReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th semiInnerSmulRightReading[Car0]) At[Type0 TypePhantom](c Typed[Complex], x, y *Member[Type0, Car0]) proof.PremiseGroup {
+func (th semiInnerSmulRightReading[Car0]) At[Type0 TypePhantom](c ext.Typed[Complex], x, y *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(c, x, y), x, y)
 }
 
@@ -1249,7 +1250,7 @@ func (th seminormDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.ProofEntry)
 }
 
-func (th seminormDefThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], v Typed[Fun[Type0, Real]]) Fact {
+func (th seminormDefThm) At[Type0 TypePhantom](M ext.Typed[ModuleOps[Complex, Type0]], v ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(M, v)
 }
 
@@ -1269,7 +1270,7 @@ func (th seminormKernelDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th seminormKernelDefThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], v Typed[Fun[Type0, Real]]) Fact {
+func (th seminormKernelDefThm) At[Type0 TypePhantom](M ext.Typed[ModuleOps[Complex, Type0]], v ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(M, v)
 }
 
@@ -1285,7 +1286,7 @@ func (th seminormQuotientCompleteThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th seminormQuotientCompleteThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], v Typed[Fun[Type0, Real]]) Fact {
+func (th seminormQuotientCompleteThm) At[Type0 TypePhantom](M ext.Typed[ModuleOps[Complex, Type0]], v ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(M, v)
 }
 
@@ -1312,7 +1313,7 @@ func (th seminormQuotientNormedThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th seminormQuotientNormedThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], v Typed[Fun[Type0, Real]]) Fact {
+func (th seminormQuotientNormedThm) At[Type0 TypePhantom](M ext.Typed[ModuleOps[Complex, Type0]], v ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(M, v)
 }
 

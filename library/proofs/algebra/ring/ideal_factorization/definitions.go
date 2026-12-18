@@ -68,8 +68,8 @@ var IdealExponentProductDef = idealExponentProductDefThm{family.Define(registry.
 	},
 })}
 
-var fractionalExponentProductDef = fractionalExponentProductDefThm{family.Define(registry.DefEntry{
-	Name:  "fractionalExponentProductDef",
+var FractionalExponentProductDef = fractionalExponentProductDefThm{family.Define(registry.DefEntry{
+	Name:  "FractionalExponentProductDef",
 	Key:   "prop_1e6cbd82b4fe833c",
 	Deps:  []registry.EntryLike{},
 	Const: "fractional_exponent_product",
@@ -90,8 +90,8 @@ var fractionalExponentProductDef = fractionalExponentProductDefThm{family.Define
 	},
 })}
 
-var maximalExponentVectorsDef = maximalExponentVectorsDefThm{family.Define(registry.DefEntry{
-	Name:  "maximalExponentVectorsDef",
+var MaximalExponentVectorsDef = maximalExponentVectorsDefThm{family.Define(registry.DefEntry{
+	Name:  "MaximalExponentVectorsDef",
 	Key:   "prop_1d4e22218b197fd4",
 	Deps:  []registry.EntryLike{},
 	Const: "maximal_exponent_vectors",
@@ -105,10 +105,10 @@ var maximalExponentVectorsDef = maximalExponentVectorsDefThm{family.Define(regis
 	},
 })}
 
-var fractionalExponentsDef = fractionalExponentsDefThm{family.Define(registry.DefEntry{
-	Name:  "fractionalExponentsDef",
+var FractionalExponentsDef = fractionalExponentsDefThm{family.Define(registry.DefEntry{
+	Name:  "FractionalExponentsDef",
 	Key:   "prop_2673a52760c11860",
-	Deps:  []registry.EntryLike{maximalExponentVectorsDef, fractionalExponentProductDef},
+	Deps:  []registry.EntryLike{MaximalExponentVectorsDef, FractionalExponentProductDef},
 	Const: "fractional_exponents",
 	Type:  "ring_ops(A) → set(A) → set(A) → (set(A) → int)",
 	Equations: []string{
@@ -117,5 +117,28 @@ var fractionalExponentsDef = fractionalExponentsDefThm{family.Define(registry.De
 			"    εv:(set(A) → int). " +
 			"        v ∈ maximal_exponent_vectors(restrict_ring(R, S)) ∧ " +
 			"        fractional_exponent_product(R, S, v) = I",
+	},
+})}
+
+// DedekindSubringDef — S is a Dedekind subring of the field L: a subring
+// whose field of fractions is L, whose nonzero ideals have finite height and
+// whose nonzero maximal ideals are invertible.
+var DedekindSubringDef = dedekindSubringDefThm{family.Define(registry.DefEntry{
+	Name:  "DedekindSubringDef",
+	Key:   "prop_1f454dbfd331a880",
+	Deps:  []registry.EntryLike{FiniteIdealHeightDef},
+	Const: "dedekind_subring",
+	Type:  "field_ops(A) → set(A) → bool",
+	Equations: []string{
+		"∀L:field_ops(A). ∀S:set(A). " +
+			"    dedekind_subring(L, S) ⇔ " +
+			"    subring(field_ring(L), S) ∧ " +
+			"    fraction_field_carrier(field_ring(L), S) ∧ " +
+			"    (∀H:set(A). " +
+			"        ring_ideal(restrict_ring(field_ring(L), S), H) ∧ H ≠ {L.zero} ⇒ " +
+			"        finite_ideal_height(restrict_ring(field_ring(L), S), H)) ∧ " +
+			"    (∀m:set(A). " +
+			"        maximal_ideal(restrict_ring(field_ring(L), S), m) ∧ m ≠ {L.zero} ⇒ " +
+			"        invertible_fractional(field_ring(L), S, m))",
 	},
 })}

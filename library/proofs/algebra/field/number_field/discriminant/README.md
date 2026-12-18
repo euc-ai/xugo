@@ -1,16 +1,20 @@
 # discriminant — trace Gram determinants and integer-lattice indices
 
-The discriminant is a signed integer determinant. Change of integral basis multiplies it by the square of the change-of-basis determinant; absolute values enter the lattice-index and different-norm formulas, not the definition itself.
+The number-field discriminant is the signed integer obtained from the trace Gram determinant of an integral basis. An integral basis change has determinant ±1, so its square leaves the discriminant unchanged. The lattice-index and different-norm formulas use its absolute value.
+
+For a tuple obtained by rational linear combinations, bilinearity transforms the original trace Gram matrix `G` to `Uᵀ G U`. Multiplicativity of the determinant and invariance under transposition give the discriminant identity for all such tuples. [Basis change](basis.go)
+
+For a rational basis the trace-dual basis provides coefficients for a right inverse to the Gram matrix. This gives a nonzero discriminant.
 
 ## Members
 
 | Member | Statement |
 |---|---|
 | `DiscriminantDef` | `basis_discriminant`: field_ops(A) → num → (num → A) → A |
-| `IntegerFieldDiscriminantDef` | The choice is specified by the basis-independence theorem; no independence or existence is built into number-field data |
-| `DiscriminantBasisChange` | Bilinearity gives Gram(f)=Uᵀ Gram(e) U — card |
-| `DiscriminantNonzero` | A vector annihilated by the Gram matrix pairs to zero with a rational basis and hence with the entire field — card |
-| `IntegralBasisDiscriminantIndependent` | Traces of products of integers give integral Gram entries — card |
+| `IntegerFieldDiscriminantDef` | `integer_field_discriminant`: field_ops(A) → int, an integer whose image in F is the discriminant of an integral basis of F |
+| `DiscriminantBasisChange` | A rational matrix of linear combinations multiplies the original tuple’s discriminant by the square of its determinant. |
+| `DiscriminantNonzero` | The trace-dual basis gives the Gram matrix of a rational basis a right inverse, so its discriminant is nonzero. |
+| `IntegralBasisDiscriminantIndependent` | Every integral basis has the same nonzero integer discriminant. Its trace Gram determinant is integral and is preserved by a unimodular basis change. |
 | `DiscriminantIndexSquare` | Compare the sublattice basis with an integral basis of the integer ring — card |
 | `GaussMonicFactor` | Clear integer denominators and separate contents of the two factors — card |
 | `IntegralMinimalPolynomialCoefficients` | An integral monic relation is divisible by the rational minimal polynomial with a monic rational quotient; apply GaussMonicFactor — card |

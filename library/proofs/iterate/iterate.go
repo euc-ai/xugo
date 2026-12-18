@@ -34,6 +34,7 @@
 package iterate
 
 import (
+	_ "github.com/euc-ai/xugo/library/proofs/iterate/int/binomial_convolution"
 	_ "github.com/euc-ai/xugo/library/proofs/iterate/int/int_product"
 	_ "github.com/euc-ai/xugo/library/proofs/iterate/int/int_sum"
 	_ "github.com/euc-ai/xugo/library/proofs/iterate/monoidal"

@@ -16,6 +16,7 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	_ "github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/euclidean"
+	_ "github.com/euc-ai/xugo/library/proofs/vector/fock_space"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/site_tensor"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/spectral_prices"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/vec_space"

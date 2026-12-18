@@ -1,13 +1,15 @@
 // isomorphism_transport.go — what a ring homomorphism carries along: a subring
 // to a subring of the target; a ring isomorphism, restricted to a subring, to
 // an isomorphism of the subring onto its image, the units of its source onto
-// the units of its target, an ideal to an ideal and a maximal ideal to a
-// maximal ideal; and a homomorphism between the sources of an isomorphism and
-// a homomorphism to its conjugate between their targets.
+// the units of its target, an ideal to an ideal, a maximal ideal to a maximal
+// ideal, and the product and the powers of ideals to those of the images; and
+// a homomorphism between the sources of an isomorphism and a homomorphism to
+// its conjugate between their targets.
 
 package ring_homomorphism
 
 import (
+	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_ideal"
@@ -303,6 +305,173 @@ var MaximalIdealImage = maximalIdealImageThm{family.Add(registry.ProofEntry{
 					imageAbove,
 					ring_ideal.MaximalIdealDef.At(T, a.TermAs[Set[B]]("image(f, m)"))))
 		}),
+})}
+
+// IdealProductImage — a ring isomorphism carries the product of two sets of
+// R to the product of their images. The isomorphism maps the products xy to
+// the products of the images, being multiplicative and onto, and it carries
+// the ideal a set spans to the ideal its image spans.
+var IdealProductImage = idealProductImageThm{family.Add(registry.ProofEntry{
+	Name: "IdealProductImage",
+	Key:  "prop_bb6f6737bb1d31dc",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:comm_ring_on(A). ∀T:ring_ops(B). ∀f:(A → B). ∀I J:set(A).",
+		Hypotheses: []string{
+			"ring_isomorphism(R, T, f)",
+			"I ⊆ R.carrier",
+			"J ⊆ R.carrier",
+		},
+		Conclusion: "image(f, ideal_mul(R, I, J)) = ideal_mul(T, image(f, I), image(f, J))",
+	}, func(
+		a *Argument,
+		R comm_ring.CommRingFact[on.R],
+		T *Expr[RingOps[B]],
+		f *Arrow[A, B],
+		I, J *Expr[Set[A]],
+		iso, inI, inJ Fact,
+	) {
+		r := a.TermAs[RingOps[A]]("R")
+		hom := a.Conjuncts(
+			a.Unfolded(iso, RingIsomorphismDef),
+			"f is a ring homomorphism",
+			"f is one to one on R",
+			"f maps R onto T")[0]
+		products := a.TermAs[Set[A]]("{R.mul(x, y):A | x:A, y:A | x ∈ I ∧ y ∈ J}")
+		inR := a.Have(
+			"the products xy lie in R",
+			"{R.mul(x, y):A | x:A, y:A | x ∈ I ∧ y ∈ J} ⊆ R.carrier",
+			BySets(inI, inJ, comm_ring.MulIn.Read(R).AsFact()))
+		multiplicative := a.Have(
+			"f maps each product xy to f(x)·f(y)",
+			"∀x y:A. x ∈ I ∧ y ∈ J ⇒ f(R.mul(x, y)) = T.mul(f(x), f(y))",
+			Derive(func(b *Argument) {
+				x, y := b.FixAs[A]("x"), b.FixAs[A]("y")
+				factors := b.Assume()
+				inRing := b.Have(
+					"x and y lie in R",
+					"x ∈ R.carrier ∧ y ∈ R.carrier",
+					BySets(factors, inI, inJ))
+				b.Show(
+					"f is multiplicative",
+					By(inRing, MapMul.Read(hom).AsFact().At(x, y)))
+			}))
+		imageProducts := a.Have(
+			"the image of the products is the set of products of the images",
+			"image(f, {R.mul(x, y):A | x:A, y:A | x ∈ I ∧ y ∈ J}) = "+
+				"{T.mul(x, y):B | x:B, y:B | x ∈ image(f, I) ∧ y ∈ image(f, J)}",
+			Derive(func(b *Argument) {
+				forward := b.Have(
+					"the image of a product xy is f(x)·f(y)",
+					Statement{
+						Binders:    "∀z:B.",
+						Hypotheses: []string{"z ∈ image(f, {R.mul(x, y):A | x:A, y:A | x ∈ I ∧ y ∈ J})"},
+						Conclusion: "z ∈ {T.mul(x, y):B | x:B, y:B | x ∈ image(f, I) ∧ y ∈ image(f, J)}",
+					},
+					Derive(func(c *Argument) {
+						c.FixAs[B]("z")
+						x, y, factors := c.Obtain2As[A, A](
+							"z is the image of a product xy",
+							"∃x y:A. x ∈ I ∧ y ∈ J ∧ z = f(R.mul(x, y))",
+							BySets(c.Assume()),
+							Named("x", "y"))
+						c.Show(
+							"so z is f(x)·f(y)",
+							BySets(multiplicative.At(x, y), factors))
+					}))
+				backward := b.Have(
+					"a product of images f(x)·f(y) is the image of xy",
+					Statement{
+						Binders:    "∀z:B.",
+						Hypotheses: []string{"z ∈ {T.mul(x, y):B | x:B, y:B | x ∈ image(f, I) ∧ y ∈ image(f, J)}"},
+						Conclusion: "z ∈ image(f, {R.mul(x, y):A | x:A, y:A | x ∈ I ∧ y ∈ J})",
+					},
+					Derive(func(c *Argument) {
+						c.FixAs[B]("z")
+						x, y, factors := c.Obtain2As[A, A](
+							"z is f(x)·f(y) for some x in I and y in J",
+							"∃x y:A. x ∈ I ∧ y ∈ J ∧ z = T.mul(f(x), f(y))",
+							BySets(c.Assume()),
+							Named("x", "y"))
+						c.Show(
+							"so z is the image of xy",
+							BySets(multiplicative.At(x, y), factors))
+					}))
+				b.Show(
+					"the two sets have the same members",
+					By(
+						forward,
+						backward,
+						set_basic.Extension.At(
+							b.TermAs[Set[B]]("image(f, {R.mul(x, y):A | x:A, y:A | x ∈ I ∧ y ∈ J})"),
+							b.TermAs[Set[B]]("{T.mul(x, y):B | x:B, y:B | x ∈ image(f, I) ∧ y ∈ image(f, J)}"))))
+			}))
+		a.Show(
+			"f carries the ideal the products span to the ideal their images span",
+			By(
+				iso,
+				inR,
+				imageProducts,
+				IdealSpanImage.At(r, T, f, products),
+				ring_ideal.IdealMulDef.At(r, I, J),
+				ring_ideal.IdealMulDef.At(T, a.TermAs[Set[B]]("image(f, I)"), a.TermAs[Set[B]]("image(f, J)"))))
+	}),
+})}
+
+// IdealPowerImage — a ring isomorphism carries each power of an ideal of R to
+// the same power of its image. By induction on the exponent: the zeroth
+// powers are the two carriers, which f maps onto each other, and the next
+// power is a product of the ideal with the power before, which f carries to
+// the product of the images.
+var IdealPowerImage = idealPowerImageThm{family.Add(registry.ProofEntry{
+	Name: "IdealPowerImage",
+	Key:  "prop_f2e2654756450413",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:comm_ring_on(A). ∀T:ring_ops(B). ∀f:(A → B). ∀I:set(A). ∀n:num.",
+		Hypotheses: []string{
+			"ring_isomorphism(R, T, f)",
+			"ring_ideal(R, I)",
+		},
+		Conclusion: "image(f, ideal_pow(R, I, n)) = ideal_pow(T, image(f, I), n)",
+	}, func(
+		a *Argument,
+		R comm_ring.CommRingFact[on.R],
+		T *Expr[RingOps[B]],
+		f *Arrow[A, B],
+		I *Expr[Set[A]],
+		n *Expr[Nat],
+		iso, ideal Fact,
+	) {
+		r := a.TermAs[RingOps[A]]("R")
+		image := a.TermAs[Set[B]]("image(f, I)")
+		onto := a.Conjuncts(
+			a.Unfolded(iso, RingIsomorphismDef),
+			"f is a ring homomorphism",
+			"f is one to one on R",
+			"f maps R onto T")[2]
+		a.Induct(n)
+		a.Base(
+			"the zeroth powers are the carriers, and f maps R onto T",
+			By(Normalized, onto, ring_ideal.IdealPowZero.At(r, I), ring_ideal.IdealPowZero.At(T, image)))
+		a.Step(
+			"the next power is I times the power before, whose image is the product of the images",
+			func(b *Argument, ih Fact) {
+				power := b.TermAs[Set[A]]("ideal_pow(R, I, n)")
+				powerIdeal := ring_ideal.IdealPowIdeal.Read(R).At(I, n)
+				inside := b.Have(
+					"I and its n-th power lie in R",
+					"I ⊆ R.carrier ∧ ideal_pow(R, I, n) ⊆ R.carrier",
+					By(ideal, powerIdeal, ring_ideal.IdealSubset.At(r, I), ring_ideal.IdealSubset.At(r, power)))
+				b.Show(
+					"f carries I times the n-th power to the image of I times the image of the n-th power",
+					By(
+						ih,
+						iso,
+						inside,
+						IdealProductImage.Read(R).At(T, f, I, power),
+						ring_ideal.IdealPowSuc.At(r, I, n),
+						ring_ideal.IdealPowSuc.At(T, image, n)))
+			})
+	}),
 })}
 
 // ConjugateHomomorphism — a ring homomorphism φ from R to S, conjugated by a

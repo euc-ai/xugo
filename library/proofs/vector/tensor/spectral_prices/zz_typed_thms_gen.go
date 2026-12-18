@@ -8,6 +8,7 @@ package spectral_prices
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
@@ -41,7 +42,7 @@ func (th priceDiagonalThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th priceDiagonalThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[Set[Type1]], H Typed[Fun[SiteTensor[Type0, Type1], Real]], S Typed[Set[Type1]], L Typed[Set[Fun[Nat, Nat]]]) Fact {
+func (th priceDiagonalThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ext.Set[Type1]], H ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]], S ext.Typed[ext.Set[Type1]], L ext.Typed[ext.Set[ext.Fun[Nat, Nat]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, H, S, L)
 }
 
@@ -56,7 +57,7 @@ func (th priceDiagonalThm) Read[S interface {
 	return priceDiagonalReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th priceDiagonalReading[Car0]) At[Type0, Type1 TypePhantom](M Typed[Set[Type1]], H Typed[Fun[SiteTensor[Type0, Type1], Real]], S Typed[Set[Type1]], L Typed[Set[Fun[Nat, Nat]]]) Fact {
+func (th priceDiagonalReading[Car0]) At[Type0, Type1 TypePhantom](M ext.Typed[ext.Set[Type1]], H ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]], S ext.Typed[ext.Set[Type1]], L ext.Typed[ext.Set[ext.Fun[Nat, Nat]]]) Fact {
 	return th.fact.At(M, H, S, L)
 }
 
@@ -76,7 +77,7 @@ func (th priceDistanceDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th priceDistanceDefThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], H Typed[Fun[SiteTensor[Type0, Type1], Real]], a, b Typed[Type1]) Fact {
+func (th priceDistanceDefThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], H ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]], a, b ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, H, a, b)
 }
 
@@ -92,7 +93,7 @@ func (th priceDistanceSymThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th priceDistanceSymThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], H Typed[Fun[SiteTensor[Type0, Type1], Real]], a, b Typed[Type1]) Fact {
+func (th priceDistanceSymThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], H ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]], a, b ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, H, a, b)
 }
 
@@ -112,7 +113,7 @@ func (th priceDiversityDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th priceDiversityDefThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], H Typed[Fun[SiteTensor[Type0, Type1], Real]], S Typed[Set[Type1]]) Fact {
+func (th priceDiversityDefThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], H ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]], S ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, H, S)
 }
 
@@ -128,7 +129,7 @@ func (th priceDiversityPositiveThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th priceDiversityPositiveThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[Set[Type1]], H Typed[Fun[SiteTensor[Type0, Type1], Real]], S Typed[Set[Type1]]) Fact {
+func (th priceDiversityPositiveThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ext.Set[Type1]], H ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]], S ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, H, S)
 }
 
@@ -143,7 +144,7 @@ func (th priceDiversityPositiveThm) Read[S interface {
 	return priceDiversityPositiveReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th priceDiversityPositiveReading[Car0]) At[Type0, Type1 TypePhantom](M Typed[Set[Type1]], H Typed[Fun[SiteTensor[Type0, Type1], Real]], S Typed[Set[Type1]]) Fact {
+func (th priceDiversityPositiveReading[Car0]) At[Type0, Type1 TypePhantom](M ext.Typed[ext.Set[Type1]], H ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]], S ext.Typed[ext.Set[Type1]]) Fact {
 	return th.fact.At(M, H, S)
 }
 
@@ -159,7 +160,7 @@ func (th priceMetricThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th priceMetricThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[Set[Type1]], H Typed[Fun[SiteTensor[Type0, Type1], Real]]) Fact {
+func (th priceMetricThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ext.Set[Type1]], H ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, H)
 }
 
@@ -187,7 +188,7 @@ func (th priceMutualRestrictionThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th priceMutualRestrictionThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[Set[Type1]], H Typed[Fun[SiteTensor[Type0, Type1], Real]], S Typed[Set[Type1]], T, U Typed[SiteTensor[Type0, Type1]]) Fact {
+func (th priceMutualRestrictionThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ext.Set[Type1]], H ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]], S ext.Typed[ext.Set[Type1]], T, U ext.Typed[SiteTensor[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, H, S, T, U)
 }
 
@@ -202,7 +203,7 @@ func (th priceMutualRestrictionThm) Read[S interface {
 	return priceMutualRestrictionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th priceMutualRestrictionReading[Car0]) At[Type0, Type1 TypePhantom](M Typed[Set[Type1]], H Typed[Fun[SiteTensor[Type0, Type1], Real]], S Typed[Set[Type1]], T, U Typed[SiteTensor[Type0, Type1]]) Fact {
+func (th priceMutualRestrictionReading[Car0]) At[Type0, Type1 TypePhantom](M ext.Typed[ext.Set[Type1]], H ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]], S ext.Typed[ext.Set[Type1]], T, U ext.Typed[SiteTensor[Type0, Type1]]) Fact {
 	return th.fact.At(M, H, S, T, U)
 }
 
@@ -218,7 +219,7 @@ func (th priceProductThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th priceProductThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[Set[Type1]], H Typed[Fun[SiteTensor[Type0, Type1], Real]], S Typed[Set[Type1]], T, U Typed[SiteTensor[Type0, Type1]]) Fact {
+func (th priceProductThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ext.Set[Type1]], H ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]], S ext.Typed[ext.Set[Type1]], T, U ext.Typed[SiteTensor[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, H, S, T, U)
 }
 
@@ -233,7 +234,7 @@ func (th priceProductThm) Read[S interface {
 	return priceProductReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th priceProductReading[Car0]) At[Type0, Type1 TypePhantom](M Typed[Set[Type1]], H Typed[Fun[SiteTensor[Type0, Type1], Real]], S Typed[Set[Type1]], T, U Typed[SiteTensor[Type0, Type1]]) Fact {
+func (th priceProductReading[Car0]) At[Type0, Type1 TypePhantom](M ext.Typed[ext.Set[Type1]], H ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]], S ext.Typed[ext.Set[Type1]], T, U ext.Typed[SiteTensor[Type0, Type1]]) Fact {
 	return th.fact.At(M, H, S, T, U)
 }
 
@@ -249,7 +250,7 @@ func (th priceRestrictionThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th priceRestrictionThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[Set[Type1]], H Typed[Fun[SiteTensor[Type0, Type1], Real]], S Typed[Set[Type1]], T, U Typed[SiteTensor[Type0, Type1]]) Fact {
+func (th priceRestrictionThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ext.Set[Type1]], H ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]], S ext.Typed[ext.Set[Type1]], T, U ext.Typed[SiteTensor[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, H, S, T, U)
 }
 
@@ -264,7 +265,7 @@ func (th priceRestrictionThm) Read[S interface {
 	return priceRestrictionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th priceRestrictionReading[Car0]) At[Type0, Type1 TypePhantom](M Typed[Set[Type1]], H Typed[Fun[SiteTensor[Type0, Type1], Real]], S Typed[Set[Type1]], T, U Typed[SiteTensor[Type0, Type1]]) Fact {
+func (th priceRestrictionReading[Car0]) At[Type0, Type1 TypePhantom](M ext.Typed[ext.Set[Type1]], H ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]], S ext.Typed[ext.Set[Type1]], T, U ext.Typed[SiteTensor[Type0, Type1]]) Fact {
 	return th.fact.At(M, H, S, T, U)
 }
 
@@ -280,7 +281,7 @@ func (th priceRingNonzeroThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th priceRingNonzeroThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[Set[Type1]], H Typed[Fun[SiteTensor[Type0, Type1], Real]]) Fact {
+func (th priceRingNonzeroThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ext.Set[Type1]], H ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, H)
 }
 
@@ -295,7 +296,7 @@ func (th priceRingNonzeroThm) Read[S interface {
 	return priceRingNonzeroReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th priceRingNonzeroReading[Car0]) At[Type0, Type1 TypePhantom](M Typed[Set[Type1]], H Typed[Fun[SiteTensor[Type0, Type1], Real]]) Fact {
+func (th priceRingNonzeroReading[Car0]) At[Type0, Type1 TypePhantom](M ext.Typed[ext.Set[Type1]], H ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]]) Fact {
 	return th.fact.At(M, H)
 }
 
@@ -311,7 +312,7 @@ func (th priceSumThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th priceSumThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[Set[Type1]], H Typed[Fun[SiteTensor[Type0, Type1], Real]], S Typed[Set[Type1]], T, U Typed[SiteTensor[Type0, Type1]], c Typed[Real]) Fact {
+func (th priceSumThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ext.Set[Type1]], H ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]], S ext.Typed[ext.Set[Type1]], T, U ext.Typed[SiteTensor[Type0, Type1]], c ext.Typed[Real]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, H, S, T, U, c)
 }
 
@@ -326,7 +327,7 @@ func (th priceSumThm) Read[S interface {
 	return priceSumReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th priceSumReading[Car0]) At[Type0, Type1 TypePhantom](M Typed[Set[Type1]], H Typed[Fun[SiteTensor[Type0, Type1], Real]], S Typed[Set[Type1]], T, U Typed[SiteTensor[Type0, Type1]], c Typed[Real]) Fact {
+func (th priceSumReading[Car0]) At[Type0, Type1 TypePhantom](M ext.Typed[ext.Set[Type1]], H ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]], S ext.Typed[ext.Set[Type1]], T, U ext.Typed[SiteTensor[Type0, Type1]], c ext.Typed[Real]) Fact {
 	return th.fact.At(M, H, S, T, U, c)
 }
 
@@ -342,7 +343,7 @@ func (th priceUnitThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th priceUnitThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[Set[Type1]], H Typed[Fun[SiteTensor[Type0, Type1], Real]]) Fact {
+func (th priceUnitThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ext.Set[Type1]], H ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, H)
 }
 
@@ -357,7 +358,7 @@ func (th priceUnitThm) Read[S interface {
 	return priceUnitReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th priceUnitReading[Car0]) At[Type0, Type1 TypePhantom](M Typed[Set[Type1]], H Typed[Fun[SiteTensor[Type0, Type1], Real]]) Fact {
+func (th priceUnitReading[Car0]) At[Type0, Type1 TypePhantom](M ext.Typed[ext.Set[Type1]], H ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]]) Fact {
 	return th.fact.At(M, H)
 }
 
@@ -377,7 +378,7 @@ func (th spectralPricesDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th spectralPricesDefThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[Set[Type1]], H Typed[Fun[SiteTensor[Type0, Type1], Real]]) Fact {
+func (th spectralPricesDefThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ext.Set[Type1]], H ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, H)
 }
 
@@ -393,7 +394,7 @@ func (th priceReadingThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th priceReadingThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[Set[Type1]], H Typed[Fun[SiteTensor[Type0, Type1], Real]], S Typed[Set[Type1]]) Fact {
+func (th priceReadingThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ext.Set[Type1]], H ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]], S ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, H, S)
 }
 
@@ -408,6 +409,6 @@ func (th priceReadingThm) Read[S interface {
 	return priceReadingReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th priceReadingReading[Car0]) At[Type0, Type1 TypePhantom](M Typed[Set[Type1]], H Typed[Fun[SiteTensor[Type0, Type1], Real]], S Typed[Set[Type1]]) Fact {
+func (th priceReadingReading[Car0]) At[Type0, Type1 TypePhantom](M ext.Typed[ext.Set[Type1]], H ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]], S ext.Typed[ext.Set[Type1]]) Fact {
 	return th.fact.At(M, H, S)
 }

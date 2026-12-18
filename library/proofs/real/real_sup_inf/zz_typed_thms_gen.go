@@ -8,6 +8,7 @@ package real_sup_inf
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
@@ -22,7 +23,7 @@ func (th boundLessEqInfThm) DepName() string { return th.entry.Name }
 
 func (th boundLessEqInfThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th boundLessEqInfThm) At(s Typed[Set[Real]], b Typed[Real]) Fact {
+func (th boundLessEqInfThm) At(s ext.Typed[ext.Set[Real]], b ext.Typed[Real]) Fact {
 	return At(th.entry, s, b)
 }
 
@@ -34,7 +35,7 @@ func (th clampEndsThm) DepName() string { return th.entry.Name }
 
 func (th clampEndsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th clampEndsThm) At(a, b, x Typed[Real]) Fact {
+func (th clampEndsThm) At(a, b, x ext.Typed[Real]) Fact {
 	return At(th.entry, a, b, x)
 }
 
@@ -46,7 +47,7 @@ func (th clampEndsThm) Read(instance any) clampEndsReading {
 	return clampEndsReading{fact: Read(th.entry, instance)}
 }
 
-func (th clampEndsReading) At(x Typed[Real]) Fact {
+func (th clampEndsReading) At(x ext.Typed[Real]) Fact {
 	return th.fact.At(x)
 }
 
@@ -58,7 +59,7 @@ func (th clampNonexpansiveThm) DepName() string { return th.entry.Name }
 
 func (th clampNonexpansiveThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th clampNonexpansiveThm) At(a, b, x, y Typed[Real]) Fact {
+func (th clampNonexpansiveThm) At(a, b, x, y ext.Typed[Real]) Fact {
 	return At(th.entry, a, b, x, y)
 }
 
@@ -70,7 +71,7 @@ func (th clampRangeThm) DepName() string { return th.entry.Name }
 
 func (th clampRangeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th clampRangeThm) At(a, b, x Typed[Real]) Fact {
+func (th clampRangeThm) At(a, b, x ext.Typed[Real]) Fact {
 	return At(th.entry, a, b, x)
 }
 
@@ -82,8 +83,92 @@ func (th clampRangeThm) Read(instance any) clampRangeReading {
 	return clampRangeReading{fact: Read(th.entry, instance)}
 }
 
-func (th clampRangeReading) At(x Typed[Real]) Fact {
+func (th clampRangeReading) At(x ext.Typed[Real]) Fact {
 	return th.fact.At(x)
+}
+
+type finiteImageExtremaThm struct{ entry *registry.ProofEntry }
+
+func (th finiteImageExtremaThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th finiteImageExtremaThm) DepName() string { return th.entry.Name }
+
+func (th finiteImageExtremaThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th finiteImageExtremaThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th finiteImageExtremaThm) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], F ext.Typed[ext.Fun[Type0, Real]]) Fact {
+	return th.Inst[Type0]().At(S, F)
+}
+
+type finiteImageExtremaReading struct{ fact Fact }
+
+func (th finiteImageExtremaReading) AsFact() Fact { return th.fact }
+
+func (th finiteImageExtremaThm) Read(instance any) finiteImageExtremaReading {
+	return finiteImageExtremaReading{fact: Read(th.entry, instance)}
+}
+
+func (th finiteImageExtremaReading) At[Type0 TypePhantom](F ext.Typed[ext.Fun[Type0, Real]]) Fact {
+	return th.fact.At(F)
+}
+
+type finiteImageExtremaBoundThm struct{ entry *registry.ProofEntry }
+
+func (th finiteImageExtremaBoundThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th finiteImageExtremaBoundThm) DepName() string { return th.entry.Name }
+
+func (th finiteImageExtremaBoundThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th finiteImageExtremaBoundThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th finiteImageExtremaBoundThm) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], F, G ext.Typed[ext.Fun[Type0, Real]], d ext.Typed[Real]) Fact {
+	return th.Inst[Type0]().At(S, F, G, d)
+}
+
+type finiteImageExtremaBoundReading struct{ fact Fact }
+
+func (th finiteImageExtremaBoundReading) AsFact() Fact { return th.fact }
+
+func (th finiteImageExtremaBoundThm) Read(instance any) finiteImageExtremaBoundReading {
+	return finiteImageExtremaBoundReading{fact: Read(th.entry, instance)}
+}
+
+func (th finiteImageExtremaBoundReading) At[Type0 TypePhantom](F, G ext.Typed[ext.Fun[Type0, Real]], d ext.Typed[Real]) Fact {
+	return th.fact.At(F, G, d)
+}
+
+type finitePairImageExtremaThm struct{ entry *registry.ProofEntry }
+
+func (th finitePairImageExtremaThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th finitePairImageExtremaThm) DepName() string { return th.entry.Name }
+
+func (th finitePairImageExtremaThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th finitePairImageExtremaThm) Inst(bindA, bindB, bindD TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindD)
+}
+
+func (th finitePairImageExtremaThm) At[Type0, Type1, Type2 TypePhantom](P ext.Typed[ext.Set[Type0]], Q ext.Typed[ext.Set[Type1]], R ext.Typed[ext.Set[Type2]], K ext.Typed[ext.Fun2[Type0, Type1, Type2]], F ext.Typed[ext.Fun[Type0, Real]], G ext.Typed[ext.Fun[Type1, Real]], H ext.Typed[ext.Fun[Type2, Real]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(P, Q, R, K, F, G, H)
+}
+
+type finitePairImageExtremaReading struct{ fact Fact }
+
+func (th finitePairImageExtremaReading) AsFact() Fact { return th.fact }
+
+func (th finitePairImageExtremaThm) Read(instance any) finitePairImageExtremaReading {
+	return finitePairImageExtremaReading{fact: Read(th.entry, instance)}
+}
+
+func (th finitePairImageExtremaReading) At[Type0, Type1, Type2 TypePhantom](Q ext.Typed[ext.Set[Type1]], R ext.Typed[ext.Set[Type2]], K ext.Typed[ext.Fun2[Type0, Type1, Type2]], F ext.Typed[ext.Fun[Type0, Real]], G ext.Typed[ext.Fun[Type1, Real]], H ext.Typed[ext.Fun[Type2, Real]]) Fact {
+	return th.fact.At(Q, R, K, F, G, H)
 }
 
 type hasInfApproachThm struct{ entry *registry.ProofEntry }
@@ -94,7 +179,7 @@ func (th hasInfApproachThm) DepName() string { return th.entry.Name }
 
 func (th hasInfApproachThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th hasInfApproachThm) At(s Typed[Set[Real]], l, c Typed[Real]) Fact {
+func (th hasInfApproachThm) At(s ext.Typed[ext.Set[Real]], l, c ext.Typed[Real]) Fact {
 	return At(th.entry, s, l, c)
 }
 
@@ -106,7 +191,7 @@ func (th hasInfApproachThm) Read(instance any) hasInfApproachReading {
 	return hasInfApproachReading{fact: Read(th.entry, instance)}
 }
 
-func (th hasInfApproachReading) At(c Typed[Real]) Fact {
+func (th hasInfApproachReading) At(c ext.Typed[Real]) Fact {
 	return th.fact.At(c)
 }
 
@@ -118,7 +203,7 @@ func (th hasInfCharacterizationThm) DepName() string { return th.entry.Name }
 
 func (th hasInfCharacterizationThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th hasInfCharacterizationThm) At(s Typed[Set[Real]], l Typed[Real]) Fact {
+func (th hasInfCharacterizationThm) At(s ext.Typed[ext.Set[Real]], l ext.Typed[Real]) Fact {
 	return At(th.entry, s, l)
 }
 
@@ -130,7 +215,7 @@ func (th hasInfDominatedThm) DepName() string { return th.entry.Name }
 
 func (th hasInfDominatedThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th hasInfDominatedThm) At(s, t Typed[Set[Real]], l, m Typed[Real]) Fact {
+func (th hasInfDominatedThm) At(s, t ext.Typed[ext.Set[Real]], l, m ext.Typed[Real]) Fact {
 	return At(th.entry, s, t, l, m)
 }
 
@@ -142,7 +227,7 @@ func (th hasInfDominatedThm) Read(instance any) hasInfDominatedReading {
 	return hasInfDominatedReading{fact: Read(th.entry, instance)}
 }
 
-func (th hasInfDominatedReading) At(t Typed[Set[Real]], m Typed[Real]) Fact {
+func (th hasInfDominatedReading) At(t ext.Typed[ext.Set[Real]], m ext.Typed[Real]) Fact {
 	return th.fact.At(t, m)
 }
 
@@ -154,7 +239,7 @@ func (th hasInfExistsThm) DepName() string { return th.entry.Name }
 
 func (th hasInfExistsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th hasInfExistsThm) At(s Typed[Set[Real]]) Fact {
+func (th hasInfExistsThm) At(s ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, s)
 }
 
@@ -166,7 +251,7 @@ func (th hasInfIsInfThm) DepName() string { return th.entry.Name }
 
 func (th hasInfIsInfThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th hasInfIsInfThm) At(s Typed[Set[Real]], l Typed[Real]) Fact {
+func (th hasInfIsInfThm) At(s ext.Typed[ext.Set[Real]], l ext.Typed[Real]) Fact {
 	return At(th.entry, s, l)
 }
 
@@ -178,7 +263,7 @@ func (th hasInfLowerBoundThm) DepName() string { return th.entry.Name }
 
 func (th hasInfLowerBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th hasInfLowerBoundThm) At(s Typed[Set[Real]], b, x Typed[Real]) Fact {
+func (th hasInfLowerBoundThm) At(s ext.Typed[ext.Set[Real]], b, x ext.Typed[Real]) Fact {
 	return At(th.entry, s, b, x)
 }
 
@@ -190,7 +275,7 @@ func (th hasInfLowerBoundThm) Read(instance any) hasInfLowerBoundReading {
 	return hasInfLowerBoundReading{fact: Read(th.entry, instance)}
 }
 
-func (th hasInfLowerBoundReading) At(x *Member[Real, on.Any]) proof.PremiseGroup {
+func (th hasInfLowerBoundReading) At(x *proof.Member[Real, on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x), x)
 }
 
@@ -202,7 +287,7 @@ func (th hasInfNonemptyThm) DepName() string { return th.entry.Name }
 
 func (th hasInfNonemptyThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th hasInfNonemptyThm) At(s Typed[Set[Real]], l Typed[Real]) Fact {
+func (th hasInfNonemptyThm) At(s ext.Typed[ext.Set[Real]], l ext.Typed[Real]) Fact {
 	return At(th.entry, s, l)
 }
 
@@ -222,7 +307,7 @@ func (th hasSupApproachThm) DepName() string { return th.entry.Name }
 
 func (th hasSupApproachThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th hasSupApproachThm) At(s Typed[Set[Real]], l, c Typed[Real]) Fact {
+func (th hasSupApproachThm) At(s ext.Typed[ext.Set[Real]], l, c ext.Typed[Real]) Fact {
 	return At(th.entry, s, l, c)
 }
 
@@ -234,7 +319,7 @@ func (th hasSupApproachThm) Read(instance any) hasSupApproachReading {
 	return hasSupApproachReading{fact: Read(th.entry, instance)}
 }
 
-func (th hasSupApproachReading) At(c Typed[Real]) Fact {
+func (th hasSupApproachReading) At(c ext.Typed[Real]) Fact {
 	return th.fact.At(c)
 }
 
@@ -246,7 +331,7 @@ func (th hasSupCharacterizationThm) DepName() string { return th.entry.Name }
 
 func (th hasSupCharacterizationThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th hasSupCharacterizationThm) At(s Typed[Set[Real]], l Typed[Real]) Fact {
+func (th hasSupCharacterizationThm) At(s ext.Typed[ext.Set[Real]], l ext.Typed[Real]) Fact {
 	return At(th.entry, s, l)
 }
 
@@ -258,7 +343,7 @@ func (th hasSupDominatedThm) DepName() string { return th.entry.Name }
 
 func (th hasSupDominatedThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th hasSupDominatedThm) At(s, t Typed[Set[Real]], l, m Typed[Real]) Fact {
+func (th hasSupDominatedThm) At(s, t ext.Typed[ext.Set[Real]], l, m ext.Typed[Real]) Fact {
 	return At(th.entry, s, t, l, m)
 }
 
@@ -270,7 +355,7 @@ func (th hasSupDominatedThm) Read(instance any) hasSupDominatedReading {
 	return hasSupDominatedReading{fact: Read(th.entry, instance)}
 }
 
-func (th hasSupDominatedReading) At(t Typed[Set[Real]], m Typed[Real]) Fact {
+func (th hasSupDominatedReading) At(t ext.Typed[ext.Set[Real]], m ext.Typed[Real]) Fact {
 	return th.fact.At(t, m)
 }
 
@@ -282,7 +367,7 @@ func (th hasSupExistsThm) DepName() string { return th.entry.Name }
 
 func (th hasSupExistsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th hasSupExistsThm) At(s Typed[Set[Real]]) Fact {
+func (th hasSupExistsThm) At(s ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, s)
 }
 
@@ -294,7 +379,7 @@ func (th hasSupIsSupThm) DepName() string { return th.entry.Name }
 
 func (th hasSupIsSupThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th hasSupIsSupThm) At(s Typed[Set[Real]], l Typed[Real]) Fact {
+func (th hasSupIsSupThm) At(s ext.Typed[ext.Set[Real]], l ext.Typed[Real]) Fact {
 	return At(th.entry, s, l)
 }
 
@@ -306,7 +391,7 @@ func (th hasSupNonemptyThm) DepName() string { return th.entry.Name }
 
 func (th hasSupNonemptyThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th hasSupNonemptyThm) At(s Typed[Set[Real]], l Typed[Real]) Fact {
+func (th hasSupNonemptyThm) At(s ext.Typed[ext.Set[Real]], l ext.Typed[Real]) Fact {
 	return At(th.entry, s, l)
 }
 
@@ -326,7 +411,7 @@ func (th hasSupUpperBoundThm) DepName() string { return th.entry.Name }
 
 func (th hasSupUpperBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th hasSupUpperBoundThm) At(s Typed[Set[Real]], b, x Typed[Real]) Fact {
+func (th hasSupUpperBoundThm) At(s ext.Typed[ext.Set[Real]], b, x ext.Typed[Real]) Fact {
 	return At(th.entry, s, b, x)
 }
 
@@ -338,7 +423,7 @@ func (th hasSupUpperBoundThm) Read(instance any) hasSupUpperBoundReading {
 	return hasSupUpperBoundReading{fact: Read(th.entry, instance)}
 }
 
-func (th hasSupUpperBoundReading) At(x *Member[Real, on.Any]) proof.PremiseGroup {
+func (th hasSupUpperBoundReading) At(x *proof.Member[Real, on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x), x)
 }
 
@@ -350,7 +435,7 @@ func (th infAntitoneSubsetThm) DepName() string { return th.entry.Name }
 
 func (th infAntitoneSubsetThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th infAntitoneSubsetThm) At(s, t Typed[Set[Real]], b Typed[Real]) Fact {
+func (th infAntitoneSubsetThm) At(s, t ext.Typed[ext.Set[Real]], b ext.Typed[Real]) Fact {
 	return At(th.entry, s, t, b)
 }
 
@@ -362,7 +447,7 @@ func (th infAntitoneSubsetThm) Read(instance any) infAntitoneSubsetReading {
 	return infAntitoneSubsetReading{fact: Read(th.entry, instance)}
 }
 
-func (th infAntitoneSubsetReading) At(b Typed[Real]) Fact {
+func (th infAntitoneSubsetReading) At(b ext.Typed[Real]) Fact {
 	return th.fact.At(b)
 }
 
@@ -374,7 +459,7 @@ func (th infApproachThm) DepName() string { return th.entry.Name }
 
 func (th infApproachThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th infApproachThm) At(s Typed[Set[Real]], c Typed[Real]) Fact {
+func (th infApproachThm) At(s ext.Typed[ext.Set[Real]], c ext.Typed[Real]) Fact {
 	return At(th.entry, s, c)
 }
 
@@ -386,7 +471,7 @@ func (th infApproachWithinThm) DepName() string { return th.entry.Name }
 
 func (th infApproachWithinThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th infApproachWithinThm) At(s Typed[Set[Real]], δ Typed[Real]) Fact {
+func (th infApproachWithinThm) At(s ext.Typed[ext.Set[Real]], δ ext.Typed[Real]) Fact {
 	return At(th.entry, s, δ)
 }
 
@@ -398,7 +483,7 @@ func (th infBetweenBoundsThm) DepName() string { return th.entry.Name }
 
 func (th infBetweenBoundsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th infBetweenBoundsThm) At(s Typed[Set[Real]], a, b Typed[Real]) Fact {
+func (th infBetweenBoundsThm) At(s ext.Typed[ext.Set[Real]], a, b ext.Typed[Real]) Fact {
 	return At(th.entry, s, a, b)
 }
 
@@ -410,7 +495,7 @@ func (th infFiniteAttainedThm) DepName() string { return th.entry.Name }
 
 func (th infFiniteAttainedThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th infFiniteAttainedThm) At(s Typed[Set[Real]]) Fact {
+func (th infFiniteAttainedThm) At(s ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, s)
 }
 
@@ -430,7 +515,7 @@ func (th infFiniteIffLeastThm) DepName() string { return th.entry.Name }
 
 func (th infFiniteIffLeastThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th infFiniteIffLeastThm) At(s Typed[Set[Real]], a Typed[Real]) Fact {
+func (th infFiniteIffLeastThm) At(s ext.Typed[ext.Set[Real]], a ext.Typed[Real]) Fact {
 	return At(th.entry, s, a)
 }
 
@@ -442,7 +527,7 @@ func (th infFiniteIffLeastThm) Read(instance any) infFiniteIffLeastReading {
 	return infFiniteIffLeastReading{fact: Read(th.entry, instance)}
 }
 
-func (th infFiniteIffLeastReading) At(a Typed[Real]) Fact {
+func (th infFiniteIffLeastReading) At(a ext.Typed[Real]) Fact {
 	return th.fact.At(a)
 }
 
@@ -454,8 +539,24 @@ func (th infGreatestLowerBoundThm) DepName() string { return th.entry.Name }
 
 func (th infGreatestLowerBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th infGreatestLowerBoundThm) At(s Typed[Set[Real]]) Fact {
+func (th infGreatestLowerBoundThm) At(s ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, s)
+}
+
+type infImageAttainedThm struct{ entry *registry.ProofEntry }
+
+func (th infImageAttainedThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th infImageAttainedThm) DepName() string { return th.entry.Name }
+
+func (th infImageAttainedThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th infImageAttainedThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th infImageAttainedThm) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], F ext.Typed[ext.Fun[Type0, Real]], b ext.Typed[Real]) Fact {
+	return th.Inst[Type0]().At(S, F, b)
 }
 
 type infInsertFiniteThm struct{ entry *registry.ProofEntry }
@@ -466,7 +567,7 @@ func (th infInsertFiniteThm) DepName() string { return th.entry.Name }
 
 func (th infInsertFiniteThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th infInsertFiniteThm) At(x Typed[Real], s Typed[Set[Real]]) Fact {
+func (th infInsertFiniteThm) At(x ext.Typed[Real], s ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, x, s)
 }
 
@@ -478,7 +579,7 @@ func (th infInsertFiniteThm) Read(instance any) infInsertFiniteReading {
 	return infInsertFiniteReading{fact: Read(th.entry, instance)}
 }
 
-func (th infInsertFiniteReading) At(x Typed[Real]) Fact {
+func (th infInsertFiniteReading) At(x ext.Typed[Real]) Fact {
 	return th.fact.At(x)
 }
 
@@ -490,7 +591,7 @@ func (th infInsertMinThm) DepName() string { return th.entry.Name }
 
 func (th infInsertMinThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th infInsertMinThm) At(a, b Typed[Real], s Typed[Set[Real]]) Fact {
+func (th infInsertMinThm) At(a, b ext.Typed[Real], s ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, a, b, s)
 }
 
@@ -502,7 +603,7 @@ func (th infLessEqFiniteThm) DepName() string { return th.entry.Name }
 
 func (th infLessEqFiniteThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th infLessEqFiniteThm) At(s Typed[Set[Real]], a Typed[Real]) Fact {
+func (th infLessEqFiniteThm) At(s ext.Typed[ext.Set[Real]], a ext.Typed[Real]) Fact {
 	return At(th.entry, s, a)
 }
 
@@ -514,7 +615,7 @@ func (th infLessEqFiniteThm) Read(instance any) infLessEqFiniteReading {
 	return infLessEqFiniteReading{fact: Read(th.entry, instance)}
 }
 
-func (th infLessEqFiniteReading) At(a Typed[Real]) Fact {
+func (th infLessEqFiniteReading) At(a ext.Typed[Real]) Fact {
 	return th.fact.At(a)
 }
 
@@ -526,7 +627,7 @@ func (th infLessEqMemberThm) DepName() string { return th.entry.Name }
 
 func (th infLessEqMemberThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th infLessEqMemberThm) At(s Typed[Set[Real]], a Typed[Real]) Fact {
+func (th infLessEqMemberThm) At(s ext.Typed[ext.Set[Real]], a ext.Typed[Real]) Fact {
 	return At(th.entry, s, a)
 }
 
@@ -546,7 +647,7 @@ func (th infLessEqThroughMemberThm) DepName() string { return th.entry.Name }
 
 func (th infLessEqThroughMemberThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th infLessEqThroughMemberThm) At(s Typed[Set[Real]], a, b, y Typed[Real]) Fact {
+func (th infLessEqThroughMemberThm) At(s ext.Typed[ext.Set[Real]], a, b, y ext.Typed[Real]) Fact {
 	return At(th.entry, s, a, b, y)
 }
 
@@ -558,7 +659,7 @@ func (th infLessEqThroughMemberThm) Read(instance any) infLessEqThroughMemberRea
 	return infLessEqThroughMemberReading{fact: Read(th.entry, instance)}
 }
 
-func (th infLessEqThroughMemberReading) At(a, b Typed[Real]) Fact {
+func (th infLessEqThroughMemberReading) At(a, b ext.Typed[Real]) Fact {
 	return th.fact.At(a, b)
 }
 
@@ -570,7 +671,7 @@ func (th infLessThanFiniteThm) DepName() string { return th.entry.Name }
 
 func (th infLessThanFiniteThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th infLessThanFiniteThm) At(s Typed[Set[Real]], a Typed[Real]) Fact {
+func (th infLessThanFiniteThm) At(s ext.Typed[ext.Set[Real]], a ext.Typed[Real]) Fact {
 	return At(th.entry, s, a)
 }
 
@@ -582,7 +683,7 @@ func (th infLessThanFiniteThm) Read(instance any) infLessThanFiniteReading {
 	return infLessThanFiniteReading{fact: Read(th.entry, instance)}
 }
 
-func (th infLessThanFiniteReading) At(a Typed[Real]) Fact {
+func (th infLessThanFiniteReading) At(a ext.Typed[Real]) Fact {
 	return th.fact.At(a)
 }
 
@@ -594,7 +695,7 @@ func (th infPairIsMinThm) DepName() string { return th.entry.Name }
 
 func (th infPairIsMinThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th infPairIsMinThm) At(x, y Typed[Real]) Fact {
+func (th infPairIsMinThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -606,7 +707,7 @@ func (th infSameLowerBoundsThm) DepName() string { return th.entry.Name }
 
 func (th infSameLowerBoundsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th infSameLowerBoundsThm) At(s, t Typed[Set[Real]]) Fact {
+func (th infSameLowerBoundsThm) At(s, t ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, s, t)
 }
 
@@ -618,7 +719,7 @@ func (th infSingletonThm) DepName() string { return th.entry.Name }
 
 func (th infSingletonThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th infSingletonThm) At(a Typed[Real]) Fact {
+func (th infSingletonThm) At(a ext.Typed[Real]) Fact {
 	return At(th.entry, a)
 }
 
@@ -630,7 +731,7 @@ func (th infUnionThm) DepName() string { return th.entry.Name }
 
 func (th infUnionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th infUnionThm) At(s, t Typed[Set[Real]]) Fact {
+func (th infUnionThm) At(s, t ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, s, t)
 }
 
@@ -642,7 +743,7 @@ func (th infUniqueApproachThm) DepName() string { return th.entry.Name }
 
 func (th infUniqueApproachThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th infUniqueApproachThm) At(s Typed[Set[Real]], b Typed[Real]) Fact {
+func (th infUniqueApproachThm) At(s ext.Typed[ext.Set[Real]], b ext.Typed[Real]) Fact {
 	return At(th.entry, s, b)
 }
 
@@ -654,7 +755,7 @@ func (th infUniqueAttainedThm) DepName() string { return th.entry.Name }
 
 func (th infUniqueAttainedThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th infUniqueAttainedThm) At(s Typed[Set[Real]], b Typed[Real]) Fact {
+func (th infUniqueAttainedThm) At(s ext.Typed[ext.Set[Real]], b ext.Typed[Real]) Fact {
 	return At(th.entry, s, b)
 }
 
@@ -674,7 +775,7 @@ func (th infUniqueGreatestBoundThm) DepName() string { return th.entry.Name }
 
 func (th infUniqueGreatestBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th infUniqueGreatestBoundThm) At(s Typed[Set[Real]], b Typed[Real]) Fact {
+func (th infUniqueGreatestBoundThm) At(s ext.Typed[ext.Set[Real]], b ext.Typed[Real]) Fact {
 	return At(th.entry, s, b)
 }
 
@@ -686,7 +787,7 @@ func (th lessEqInfFiniteThm) DepName() string { return th.entry.Name }
 
 func (th lessEqInfFiniteThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessEqInfFiniteThm) At(s Typed[Set[Real]], a Typed[Real]) Fact {
+func (th lessEqInfFiniteThm) At(s ext.Typed[ext.Set[Real]], a ext.Typed[Real]) Fact {
 	return At(th.entry, s, a)
 }
 
@@ -698,7 +799,7 @@ func (th lessEqInfFiniteThm) Read(instance any) lessEqInfFiniteReading {
 	return lessEqInfFiniteReading{fact: Read(th.entry, instance)}
 }
 
-func (th lessEqInfFiniteReading) At(a Typed[Real]) Fact {
+func (th lessEqInfFiniteReading) At(a ext.Typed[Real]) Fact {
 	return th.fact.At(a)
 }
 
@@ -710,7 +811,7 @@ func (th lessEqInfIffThm) DepName() string { return th.entry.Name }
 
 func (th lessEqInfIffThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessEqInfIffThm) At(s Typed[Set[Real]], y Typed[Real]) Fact {
+func (th lessEqInfIffThm) At(s ext.Typed[ext.Set[Real]], y ext.Typed[Real]) Fact {
 	return At(th.entry, s, y)
 }
 
@@ -722,7 +823,7 @@ func (th lessEqMaxThm) DepName() string { return th.entry.Name }
 
 func (th lessEqMaxThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessEqMaxThm) At(x, y, z Typed[Real]) Fact {
+func (th lessEqMaxThm) At(x, y, z ext.Typed[Real]) Fact {
 	return At(th.entry, x, y, z)
 }
 
@@ -734,7 +835,7 @@ func (th lessEqMinThm) DepName() string { return th.entry.Name }
 
 func (th lessEqMinThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessEqMinThm) At(x, y, z Typed[Real]) Fact {
+func (th lessEqMinThm) At(x, y, z ext.Typed[Real]) Fact {
 	return At(th.entry, x, y, z)
 }
 
@@ -746,7 +847,7 @@ func (th lessEqSupFiniteThm) DepName() string { return th.entry.Name }
 
 func (th lessEqSupFiniteThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessEqSupFiniteThm) At(s Typed[Set[Real]], a Typed[Real]) Fact {
+func (th lessEqSupFiniteThm) At(s ext.Typed[ext.Set[Real]], a ext.Typed[Real]) Fact {
 	return At(th.entry, s, a)
 }
 
@@ -758,7 +859,7 @@ func (th lessEqSupFiniteThm) Read(instance any) lessEqSupFiniteReading {
 	return lessEqSupFiniteReading{fact: Read(th.entry, instance)}
 }
 
-func (th lessEqSupFiniteReading) At(a Typed[Real]) Fact {
+func (th lessEqSupFiniteReading) At(a ext.Typed[Real]) Fact {
 	return th.fact.At(a)
 }
 
@@ -770,7 +871,7 @@ func (th lessEqSupThroughMemberThm) DepName() string { return th.entry.Name }
 
 func (th lessEqSupThroughMemberThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessEqSupThroughMemberThm) At(s Typed[Set[Real]], a, b, y Typed[Real]) Fact {
+func (th lessEqSupThroughMemberThm) At(s ext.Typed[ext.Set[Real]], a, b, y ext.Typed[Real]) Fact {
 	return At(th.entry, s, a, b, y)
 }
 
@@ -782,7 +883,7 @@ func (th lessEqSupThroughMemberThm) Read(instance any) lessEqSupThroughMemberRea
 	return lessEqSupThroughMemberReading{fact: Read(th.entry, instance)}
 }
 
-func (th lessEqSupThroughMemberReading) At(a, b Typed[Real]) Fact {
+func (th lessEqSupThroughMemberReading) At(a, b ext.Typed[Real]) Fact {
 	return th.fact.At(a, b)
 }
 
@@ -794,7 +895,7 @@ func (th lessThanInfFiniteThm) DepName() string { return th.entry.Name }
 
 func (th lessThanInfFiniteThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessThanInfFiniteThm) At(s Typed[Set[Real]], a Typed[Real]) Fact {
+func (th lessThanInfFiniteThm) At(s ext.Typed[ext.Set[Real]], a ext.Typed[Real]) Fact {
 	return At(th.entry, s, a)
 }
 
@@ -806,7 +907,7 @@ func (th lessThanInfFiniteThm) Read(instance any) lessThanInfFiniteReading {
 	return lessThanInfFiniteReading{fact: Read(th.entry, instance)}
 }
 
-func (th lessThanInfFiniteReading) At(a Typed[Real]) Fact {
+func (th lessThanInfFiniteReading) At(a ext.Typed[Real]) Fact {
 	return th.fact.At(a)
 }
 
@@ -818,7 +919,7 @@ func (th lessThanMinThm) DepName() string { return th.entry.Name }
 
 func (th lessThanMinThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessThanMinThm) At(x, y, z Typed[Real]) Fact {
+func (th lessThanMinThm) At(x, y, z ext.Typed[Real]) Fact {
 	return At(th.entry, x, y, z)
 }
 
@@ -830,7 +931,7 @@ func (th lessThanSupFiniteThm) DepName() string { return th.entry.Name }
 
 func (th lessThanSupFiniteThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessThanSupFiniteThm) At(s Typed[Set[Real]], a Typed[Real]) Fact {
+func (th lessThanSupFiniteThm) At(s ext.Typed[ext.Set[Real]], a ext.Typed[Real]) Fact {
 	return At(th.entry, s, a)
 }
 
@@ -842,7 +943,7 @@ func (th lessThanSupFiniteThm) Read(instance any) lessThanSupFiniteReading {
 	return lessThanSupFiniteReading{fact: Read(th.entry, instance)}
 }
 
-func (th lessThanSupFiniteReading) At(a Typed[Real]) Fact {
+func (th lessThanSupFiniteReading) At(a ext.Typed[Real]) Fact {
 	return th.fact.At(a)
 }
 
@@ -854,7 +955,7 @@ func (th maxIsArgumentThm) DepName() string { return th.entry.Name }
 
 func (th maxIsArgumentThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th maxIsArgumentThm) At(x, y Typed[Real]) Fact {
+func (th maxIsArgumentThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -866,7 +967,7 @@ func (th maxLessEqThm) DepName() string { return th.entry.Name }
 
 func (th maxLessEqThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th maxLessEqThm) At(x, y, z Typed[Real]) Fact {
+func (th maxLessEqThm) At(x, y, z ext.Typed[Real]) Fact {
 	return At(th.entry, x, y, z)
 }
 
@@ -878,7 +979,7 @@ func (th maxLessThanThm) DepName() string { return th.entry.Name }
 
 func (th maxLessThanThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th maxLessThanThm) At(x, y, z Typed[Real]) Fact {
+func (th maxLessThanThm) At(x, y, z ext.Typed[Real]) Fact {
 	return At(th.entry, x, y, z)
 }
 
@@ -890,7 +991,7 @@ func (th maxUpperBoundThm) DepName() string { return th.entry.Name }
 
 func (th maxUpperBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th maxUpperBoundThm) At(x, y Typed[Real]) Fact {
+func (th maxUpperBoundThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -902,7 +1003,7 @@ func (th memberLessEqSupThm) DepName() string { return th.entry.Name }
 
 func (th memberLessEqSupThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th memberLessEqSupThm) At(s Typed[Set[Real]], a Typed[Real]) Fact {
+func (th memberLessEqSupThm) At(s ext.Typed[ext.Set[Real]], a ext.Typed[Real]) Fact {
 	return At(th.entry, s, a)
 }
 
@@ -922,7 +1023,7 @@ func (th minIsArgumentThm) DepName() string { return th.entry.Name }
 
 func (th minIsArgumentThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th minIsArgumentThm) At(x, y Typed[Real]) Fact {
+func (th minIsArgumentThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -934,7 +1035,7 @@ func (th minLessEqThm) DepName() string { return th.entry.Name }
 
 func (th minLessEqThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th minLessEqThm) At(x, y, z Typed[Real]) Fact {
+func (th minLessEqThm) At(x, y, z ext.Typed[Real]) Fact {
 	return At(th.entry, x, y, z)
 }
 
@@ -946,7 +1047,7 @@ func (th minLessThanThm) DepName() string { return th.entry.Name }
 
 func (th minLessThanThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th minLessThanThm) At(x, y, z Typed[Real]) Fact {
+func (th minLessThanThm) At(x, y, z ext.Typed[Real]) Fact {
 	return At(th.entry, x, y, z)
 }
 
@@ -958,7 +1059,7 @@ func (th minLowerBoundThm) DepName() string { return th.entry.Name }
 
 func (th minLowerBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th minLowerBoundThm) At(x, y Typed[Real]) Fact {
+func (th minLowerBoundThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -970,7 +1071,7 @@ func (th ofNumMaxThm) DepName() string { return th.entry.Name }
 
 func (th ofNumMaxThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th ofNumMaxThm) At(m, n Typed[Nat]) Fact {
+func (th ofNumMaxThm) At(m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -982,7 +1083,7 @@ func (th ofNumMinThm) DepName() string { return th.entry.Name }
 
 func (th ofNumMinThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th ofNumMinThm) At(m, n Typed[Nat]) Fact {
+func (th ofNumMinThm) At(m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -998,7 +1099,7 @@ func (th realHasInfDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th realHasInfDefThm) At(s Typed[Set[Real]], b Typed[Real]) Fact {
+func (th realHasInfDefThm) At(s ext.Typed[ext.Set[Real]], b ext.Typed[Real]) Fact {
 	return At(th.entry, s, b)
 }
 
@@ -1014,7 +1115,7 @@ func (th realHasSupDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th realHasSupDefThm) At(s Typed[Set[Real]], b Typed[Real]) Fact {
+func (th realHasSupDefThm) At(s ext.Typed[ext.Set[Real]], b ext.Typed[Real]) Fact {
 	return At(th.entry, s, b)
 }
 
@@ -1030,7 +1131,7 @@ func (th realInfDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th realInfDefThm) At(s Typed[Set[Real]]) Fact {
+func (th realInfDefThm) At(s ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, s)
 }
 
@@ -1046,7 +1147,7 @@ func (th realMaxDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th realMaxDefThm) At(x, y Typed[Real]) Fact {
+func (th realMaxDefThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -1062,7 +1163,7 @@ func (th realMinDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th realMinDefThm) At(x, y Typed[Real]) Fact {
+func (th realMinDefThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -1078,7 +1179,7 @@ func (th realSupDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th realSupDefThm) At(s Typed[Set[Real]]) Fact {
+func (th realSupDefThm) At(s ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, s)
 }
 
@@ -1090,7 +1191,7 @@ func (th sequenceSupLessEqBoundThm) DepName() string { return th.entry.Name }
 
 func (th sequenceSupLessEqBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sequenceSupLessEqBoundThm) At(a Typed[Fun[Nat, Real]], b Typed[Real]) Fact {
+func (th sequenceSupLessEqBoundThm) At(a ext.Typed[ext.Fun[Nat, Real]], b ext.Typed[Real]) Fact {
 	return At(th.entry, a, b)
 }
 
@@ -1102,7 +1203,7 @@ func (th supApproachThm) DepName() string { return th.entry.Name }
 
 func (th supApproachThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th supApproachThm) At(s Typed[Set[Real]], c Typed[Real]) Fact {
+func (th supApproachThm) At(s ext.Typed[ext.Set[Real]], c ext.Typed[Real]) Fact {
 	return At(th.entry, s, c)
 }
 
@@ -1114,7 +1215,7 @@ func (th supApproachWithinThm) DepName() string { return th.entry.Name }
 
 func (th supApproachWithinThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th supApproachWithinThm) At(s Typed[Set[Real]], δ Typed[Real]) Fact {
+func (th supApproachWithinThm) At(s ext.Typed[ext.Set[Real]], δ ext.Typed[Real]) Fact {
 	return At(th.entry, s, δ)
 }
 
@@ -1126,7 +1227,7 @@ func (th supBetweenBoundsThm) DepName() string { return th.entry.Name }
 
 func (th supBetweenBoundsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th supBetweenBoundsThm) At(s Typed[Set[Real]], a, b Typed[Real]) Fact {
+func (th supBetweenBoundsThm) At(s ext.Typed[ext.Set[Real]], a, b ext.Typed[Real]) Fact {
 	return At(th.entry, s, a, b)
 }
 
@@ -1138,7 +1239,7 @@ func (th supEqInfIffSingletonThm) DepName() string { return th.entry.Name }
 
 func (th supEqInfIffSingletonThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th supEqInfIffSingletonThm) At(s Typed[Set[Real]]) Fact {
+func (th supEqInfIffSingletonThm) At(s ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, s)
 }
 
@@ -1150,7 +1251,7 @@ func (th supFiniteAttainedThm) DepName() string { return th.entry.Name }
 
 func (th supFiniteAttainedThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th supFiniteAttainedThm) At(s Typed[Set[Real]]) Fact {
+func (th supFiniteAttainedThm) At(s ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, s)
 }
 
@@ -1170,7 +1271,7 @@ func (th supFiniteIffGreatestThm) DepName() string { return th.entry.Name }
 
 func (th supFiniteIffGreatestThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th supFiniteIffGreatestThm) At(s Typed[Set[Real]], a Typed[Real]) Fact {
+func (th supFiniteIffGreatestThm) At(s ext.Typed[ext.Set[Real]], a ext.Typed[Real]) Fact {
 	return At(th.entry, s, a)
 }
 
@@ -1182,8 +1283,24 @@ func (th supFiniteIffGreatestThm) Read(instance any) supFiniteIffGreatestReading
 	return supFiniteIffGreatestReading{fact: Read(th.entry, instance)}
 }
 
-func (th supFiniteIffGreatestReading) At(a Typed[Real]) Fact {
+func (th supFiniteIffGreatestReading) At(a ext.Typed[Real]) Fact {
 	return th.fact.At(a)
+}
+
+type supImageAttainedThm struct{ entry *registry.ProofEntry }
+
+func (th supImageAttainedThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th supImageAttainedThm) DepName() string { return th.entry.Name }
+
+func (th supImageAttainedThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th supImageAttainedThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th supImageAttainedThm) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], F ext.Typed[ext.Fun[Type0, Real]], b ext.Typed[Real]) Fact {
+	return th.Inst[Type0]().At(S, F, b)
 }
 
 type supInsertFiniteThm struct{ entry *registry.ProofEntry }
@@ -1194,7 +1311,7 @@ func (th supInsertFiniteThm) DepName() string { return th.entry.Name }
 
 func (th supInsertFiniteThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th supInsertFiniteThm) At(x Typed[Real], s Typed[Set[Real]]) Fact {
+func (th supInsertFiniteThm) At(x ext.Typed[Real], s ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, x, s)
 }
 
@@ -1206,7 +1323,7 @@ func (th supInsertFiniteThm) Read(instance any) supInsertFiniteReading {
 	return supInsertFiniteReading{fact: Read(th.entry, instance)}
 }
 
-func (th supInsertFiniteReading) At(x Typed[Real]) Fact {
+func (th supInsertFiniteReading) At(x ext.Typed[Real]) Fact {
 	return th.fact.At(x)
 }
 
@@ -1218,7 +1335,7 @@ func (th supInsertMaxThm) DepName() string { return th.entry.Name }
 
 func (th supInsertMaxThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th supInsertMaxThm) At(a, b Typed[Real], s Typed[Set[Real]]) Fact {
+func (th supInsertMaxThm) At(a, b ext.Typed[Real], s ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, a, b, s)
 }
 
@@ -1230,7 +1347,7 @@ func (th supLeastUpperBoundThm) DepName() string { return th.entry.Name }
 
 func (th supLeastUpperBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th supLeastUpperBoundThm) At(s Typed[Set[Real]]) Fact {
+func (th supLeastUpperBoundThm) At(s ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, s)
 }
 
@@ -1242,7 +1359,7 @@ func (th supLessEqBoundThm) DepName() string { return th.entry.Name }
 
 func (th supLessEqBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th supLessEqBoundThm) At(s Typed[Set[Real]], b Typed[Real]) Fact {
+func (th supLessEqBoundThm) At(s ext.Typed[ext.Set[Real]], b ext.Typed[Real]) Fact {
 	return At(th.entry, s, b)
 }
 
@@ -1254,7 +1371,7 @@ func (th supLessEqFiniteThm) DepName() string { return th.entry.Name }
 
 func (th supLessEqFiniteThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th supLessEqFiniteThm) At(s Typed[Set[Real]], a Typed[Real]) Fact {
+func (th supLessEqFiniteThm) At(s ext.Typed[ext.Set[Real]], a ext.Typed[Real]) Fact {
 	return At(th.entry, s, a)
 }
 
@@ -1266,7 +1383,7 @@ func (th supLessEqFiniteThm) Read(instance any) supLessEqFiniteReading {
 	return supLessEqFiniteReading{fact: Read(th.entry, instance)}
 }
 
-func (th supLessEqFiniteReading) At(a Typed[Real]) Fact {
+func (th supLessEqFiniteReading) At(a ext.Typed[Real]) Fact {
 	return th.fact.At(a)
 }
 
@@ -1278,7 +1395,7 @@ func (th supLessEqIffThm) DepName() string { return th.entry.Name }
 
 func (th supLessEqIffThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th supLessEqIffThm) At(s Typed[Set[Real]], y Typed[Real]) Fact {
+func (th supLessEqIffThm) At(s ext.Typed[ext.Set[Real]], y ext.Typed[Real]) Fact {
 	return At(th.entry, s, y)
 }
 
@@ -1290,7 +1407,7 @@ func (th supLessThanFiniteThm) DepName() string { return th.entry.Name }
 
 func (th supLessThanFiniteThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th supLessThanFiniteThm) At(s Typed[Set[Real]], a Typed[Real]) Fact {
+func (th supLessThanFiniteThm) At(s ext.Typed[ext.Set[Real]], a ext.Typed[Real]) Fact {
 	return At(th.entry, s, a)
 }
 
@@ -1302,7 +1419,7 @@ func (th supLessThanFiniteThm) Read(instance any) supLessThanFiniteReading {
 	return supLessThanFiniteReading{fact: Read(th.entry, instance)}
 }
 
-func (th supLessThanFiniteReading) At(a Typed[Real]) Fact {
+func (th supLessThanFiniteReading) At(a ext.Typed[Real]) Fact {
 	return th.fact.At(a)
 }
 
@@ -1314,7 +1431,7 @@ func (th supMonoSubsetThm) DepName() string { return th.entry.Name }
 
 func (th supMonoSubsetThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th supMonoSubsetThm) At(s, t Typed[Set[Real]], b Typed[Real]) Fact {
+func (th supMonoSubsetThm) At(s, t ext.Typed[ext.Set[Real]], b ext.Typed[Real]) Fact {
 	return At(th.entry, s, t, b)
 }
 
@@ -1326,7 +1443,7 @@ func (th supMonoSubsetThm) Read(instance any) supMonoSubsetReading {
 	return supMonoSubsetReading{fact: Read(th.entry, instance)}
 }
 
-func (th supMonoSubsetReading) At(b Typed[Real]) Fact {
+func (th supMonoSubsetReading) At(b ext.Typed[Real]) Fact {
 	return th.fact.At(b)
 }
 
@@ -1338,7 +1455,7 @@ func (th supPairIsMaxThm) DepName() string { return th.entry.Name }
 
 func (th supPairIsMaxThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th supPairIsMaxThm) At(x, y Typed[Real]) Fact {
+func (th supPairIsMaxThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -1350,7 +1467,7 @@ func (th supSameUpperBoundsThm) DepName() string { return th.entry.Name }
 
 func (th supSameUpperBoundsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th supSameUpperBoundsThm) At(s, t Typed[Set[Real]]) Fact {
+func (th supSameUpperBoundsThm) At(s, t ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, s, t)
 }
 
@@ -1362,7 +1479,7 @@ func (th supSingletonThm) DepName() string { return th.entry.Name }
 
 func (th supSingletonThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th supSingletonThm) At(a Typed[Real]) Fact {
+func (th supSingletonThm) At(a ext.Typed[Real]) Fact {
 	return At(th.entry, a)
 }
 
@@ -1374,7 +1491,7 @@ func (th supUnionThm) DepName() string { return th.entry.Name }
 
 func (th supUnionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th supUnionThm) At(s, t Typed[Set[Real]]) Fact {
+func (th supUnionThm) At(s, t ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, s, t)
 }
 
@@ -1386,7 +1503,7 @@ func (th supUniqueApproachThm) DepName() string { return th.entry.Name }
 
 func (th supUniqueApproachThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th supUniqueApproachThm) At(s Typed[Set[Real]], b Typed[Real]) Fact {
+func (th supUniqueApproachThm) At(s ext.Typed[ext.Set[Real]], b ext.Typed[Real]) Fact {
 	return At(th.entry, s, b)
 }
 
@@ -1398,7 +1515,7 @@ func (th supUniqueAttainedThm) DepName() string { return th.entry.Name }
 
 func (th supUniqueAttainedThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th supUniqueAttainedThm) At(s Typed[Set[Real]], b Typed[Real]) Fact {
+func (th supUniqueAttainedThm) At(s ext.Typed[ext.Set[Real]], b ext.Typed[Real]) Fact {
 	return At(th.entry, s, b)
 }
 
@@ -1418,7 +1535,7 @@ func (th supUniqueLeastBoundThm) DepName() string { return th.entry.Name }
 
 func (th supUniqueLeastBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th supUniqueLeastBoundThm) At(s Typed[Set[Real]], b Typed[Real]) Fact {
+func (th supUniqueLeastBoundThm) At(s ext.Typed[ext.Set[Real]], b ext.Typed[Real]) Fact {
 	return At(th.entry, s, b)
 }
 
@@ -1430,6 +1547,6 @@ func (th termLessEqSequenceSupThm) DepName() string { return th.entry.Name }
 
 func (th termLessEqSequenceSupThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th termLessEqSequenceSupThm) At(a Typed[Fun[Nat, Real]], b Typed[Real], n Typed[Nat]) Fact {
+func (th termLessEqSequenceSupThm) At(a ext.Typed[ext.Fun[Nat, Real]], b ext.Typed[Real], n ext.Typed[Nat]) Fact {
 	return At(th.entry, a, b, n)
 }

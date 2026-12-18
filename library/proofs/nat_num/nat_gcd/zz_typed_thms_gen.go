@@ -8,6 +8,7 @@ package nat_gcd
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -21,7 +22,7 @@ func (th coprimeThm) DepName() string { return th.entry.Name }
 
 func (th coprimeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th coprimeThm) At(a, b Typed[Nat]) Fact {
+func (th coprimeThm) At(a, b ext.Typed[Nat]) Fact {
 	return At(th.entry, a, b)
 }
 
@@ -33,7 +34,7 @@ func (th coprimeCancelThm) DepName() string { return th.entry.Name }
 
 func (th coprimeCancelThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th coprimeCancelThm) At(p, a, b Typed[Nat]) Fact {
+func (th coprimeCancelThm) At(p, a, b ext.Typed[Nat]) Fact {
 	return At(th.entry, p, a, b)
 }
 
@@ -45,7 +46,7 @@ func (th coprimeCancelThm) Read(instance any) coprimeCancelReading {
 	return coprimeCancelReading{fact: Read(th.entry, instance)}
 }
 
-func (th coprimeCancelReading) At(a Typed[Nat]) Fact {
+func (th coprimeCancelReading) At(a ext.Typed[Nat]) Fact {
 	return th.fact.At(a)
 }
 
@@ -61,7 +62,7 @@ func (th coprimeDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th coprimeDefThm) At(a, b Typed[Nat]) Fact {
+func (th coprimeDefThm) At(a, b ext.Typed[Nat]) Fact {
 	return At(th.entry, a, b)
 }
 
@@ -73,7 +74,7 @@ func (th coprimeLModThm) DepName() string { return th.entry.Name }
 
 func (th coprimeLModThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th coprimeLModThm) At(a, n Typed[Nat]) Fact {
+func (th coprimeLModThm) At(a, n ext.Typed[Nat]) Fact {
 	return At(th.entry, a, n)
 }
 
@@ -85,7 +86,7 @@ func (th coprimeMulThm) DepName() string { return th.entry.Name }
 
 func (th coprimeMulThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th coprimeMulThm) At(a, b, n Typed[Nat]) Fact {
+func (th coprimeMulThm) At(a, b, n ext.Typed[Nat]) Fact {
 	return At(th.entry, a, b, n)
 }
 
@@ -97,7 +98,7 @@ func (th coprimePowRightThm) DepName() string { return th.entry.Name }
 
 func (th coprimePowRightThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th coprimePowRightThm) At(a, b, k Typed[Nat]) Fact {
+func (th coprimePowRightThm) At(a, b, k ext.Typed[Nat]) Fact {
 	return At(th.entry, a, b, k)
 }
 
@@ -109,7 +110,7 @@ func (th coprimePowRightThm) Read(instance any) coprimePowRightReading {
 	return coprimePowRightReading{fact: Read(th.entry, instance)}
 }
 
-func (th coprimePowRightReading) At(k Typed[Nat]) Fact {
+func (th coprimePowRightReading) At(k ext.Typed[Nat]) Fact {
 	return th.fact.At(k)
 }
 
@@ -121,7 +122,7 @@ func (th coprimeProductDividesThm) DepName() string { return th.entry.Name }
 
 func (th coprimeProductDividesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th coprimeProductDividesThm) At(a, b, n Typed[Nat]) Fact {
+func (th coprimeProductDividesThm) At(a, b, n ext.Typed[Nat]) Fact {
 	return At(th.entry, a, b, n)
 }
 
@@ -133,7 +134,7 @@ func (th coprimeProductDividesThm) Read(instance any) coprimeProductDividesReadi
 	return coprimeProductDividesReading{fact: Read(th.entry, instance)}
 }
 
-func (th coprimeProductDividesReading) At(n Typed[Nat]) Fact {
+func (th coprimeProductDividesReading) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -145,7 +146,7 @@ func (th coprimeRModThm) DepName() string { return th.entry.Name }
 
 func (th coprimeRModThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th coprimeRModThm) At(a, n Typed[Nat]) Fact {
+func (th coprimeRModThm) At(a, n ext.Typed[Nat]) Fact {
 	return At(th.entry, a, n)
 }
 
@@ -157,7 +158,7 @@ func (th coprimeSymThm) DepName() string { return th.entry.Name }
 
 func (th coprimeSymThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th coprimeSymThm) At(a, b Typed[Nat]) Fact {
+func (th coprimeSymThm) At(a, b ext.Typed[Nat]) Fact {
 	return At(th.entry, a, b)
 }
 
@@ -169,7 +170,7 @@ func (th divisorProductFactorsThm) DepName() string { return th.entry.Name }
 
 func (th divisorProductFactorsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th divisorProductFactorsThm) At(d, m, n Typed[Nat]) Fact {
+func (th divisorProductFactorsThm) At(d, m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, d, m, n)
 }
 
@@ -181,7 +182,7 @@ func (th gcdThm) DepName() string { return th.entry.Name }
 
 func (th gcdThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th gcdThm) At(a, b Typed[Nat]) Fact {
+func (th gcdThm) At(a, b ext.Typed[Nat]) Fact {
 	return At(th.entry, a, b)
 }
 
@@ -195,7 +196,7 @@ func (th gcdDefThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th gcdDefThm) DefinedConstant() core.ConstTermMeta { return registry.DefinedConstant(th.entry) }
 
-func (th gcdDefThm) At(a, b Typed[Nat]) Fact {
+func (th gcdDefThm) At(a, b ext.Typed[Nat]) Fact {
 	return At(th.entry, a, b)
 }
 
@@ -207,7 +208,7 @@ func (th gcdFromCommonMultiplesThm) DepName() string { return th.entry.Name }
 
 func (th gcdFromCommonMultiplesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th gcdFromCommonMultiplesThm) At(d, r, e Typed[Nat]) Fact {
+func (th gcdFromCommonMultiplesThm) At(d, r, e ext.Typed[Nat]) Fact {
 	return At(th.entry, d, r, e)
 }
 
@@ -219,7 +220,7 @@ func (th gcdMulLeftThm) DepName() string { return th.entry.Name }
 
 func (th gcdMulLeftThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th gcdMulLeftThm) At(c, a, b Typed[Nat]) Fact {
+func (th gcdMulLeftThm) At(c, a, b ext.Typed[Nat]) Fact {
 	return At(th.entry, c, a, b)
 }
 
@@ -231,7 +232,7 @@ func (th oneCoprimeThm) DepName() string { return th.entry.Name }
 
 func (th oneCoprimeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th oneCoprimeThm) At(n Typed[Nat]) Fact {
+func (th oneCoprimeThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -243,7 +244,7 @@ func (th dividesResidueThm) DepName() string { return th.entry.Name }
 
 func (th dividesResidueThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th dividesResidueThm) At(d, n, a Typed[Nat]) Fact {
+func (th dividesResidueThm) At(d, n, a ext.Typed[Nat]) Fact {
 	return At(th.entry, d, n, a)
 }
 
@@ -255,7 +256,7 @@ func (th dividesResidueThm) Read(instance any) dividesResidueReading {
 	return dividesResidueReading{fact: Read(th.entry, instance)}
 }
 
-func (th dividesResidueReading) At(a Typed[Nat]) Fact {
+func (th dividesResidueReading) At(a ext.Typed[Nat]) Fact {
 	return th.fact.At(a)
 }
 
@@ -267,6 +268,6 @@ func (th gcdExistsThm) DepName() string { return th.entry.Name }
 
 func (th gcdExistsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th gcdExistsThm) At(a, b Typed[Nat]) Fact {
+func (th gcdExistsThm) At(a, b ext.Typed[Nat]) Fact {
 	return At(th.entry, a, b)
 }

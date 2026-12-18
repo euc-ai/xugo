@@ -33,7 +33,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_monus"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/peano"
-	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
@@ -3354,8 +3353,7 @@ var GeometricFactorization = geometricFactorizationThm{family.Add(registry.Proof
 					FinalLeg(
 						"and d ones sum to the numeral d, the indices below d being d in number",
 						By(
-							num_segment.HasSizeBelowStrict.At(d),
-							cardinality.CardOfSized.At(below, d),
+							num_segment.CardBelowStrict.At(d),
 							finite_sum.ModuleSumConstant.Read(comm_ring.AddMonoidOn.Read(ring)).At(below, one),
 							num_segment.FiniteBelowStrict.At(d))),
 				))

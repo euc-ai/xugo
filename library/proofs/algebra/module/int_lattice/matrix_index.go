@@ -173,7 +173,9 @@ func integerMatrixImageIndex(ctx *Script, headline string) *GoalStackNode {
 		equalDet := a.Have(
 			"the columns and the triangular basis give determinants of one absolute value",
 			"|determinant(int_ring, n, B)| = "+
-				"|determinant(int_ring, n, basis_change_matrix(int_ring, «ℤⁿ», n, delta_at(int_ring.zero, int_ring.one), b))|",
+				"|determinant(int_ring, "+
+				"        n, "+
+				"        basis_change_matrix(int_ring, «ℤⁿ», n, delta_at(int_ring.zero, int_ring.one), b))|",
 			By(given, originalMatrix, sub, tDef, columns, triangularBasis, At(sameDeterminant, n, K, y, b)))
 		a.Show(
 			"the triangular determinant counts the cosets, so "+
@@ -256,8 +258,12 @@ func basisDeterminantsAgree(
 				"    basis_change_matrix(int_ring, «ℤⁿ», n, delta_at(int_ring.zero, int_ring.one), y)) ≠ " +
 				"0",
 		},
-		Conclusion: "|determinant(int_ring, n, basis_change_matrix(int_ring, «ℤⁿ», n, delta_at(int_ring.zero, int_ring.one), y))| = " +
-			"|determinant(int_ring, n, basis_change_matrix(int_ring, «ℤⁿ», n, delta_at(int_ring.zero, int_ring.one), b))|",
+		Conclusion: "|determinant(int_ring, " +
+			"        n, " +
+			"        basis_change_matrix(int_ring, «ℤⁿ», n, delta_at(int_ring.zero, int_ring.one), y))| = " +
+			"|determinant(int_ring, " +
+			"        n, " +
+			"        basis_change_matrix(int_ring, «ℤⁿ», n, delta_at(int_ring.zero, int_ring.one), b))|",
 	}, func(
 		a *Argument,
 		n *Expr[Nat],

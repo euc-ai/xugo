@@ -1,11 +1,13 @@
 package omega
 
 import (
+	"context"
 	"iter"
 	"slices"
 
 	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/prop"
+	"github.com/euc-ai/xugo/utils"
 )
 
 // Integer case-split engine — the `int`-type twin of the num case split
@@ -29,8 +31,8 @@ import (
 // intProveSplit is the int case split (intFirstSplittable) with the given
 // provers — caseSplit (engine.go) holds the recursion: prove at every branch,
 // a further split, and leaf where nothing is left to split.
-func intProveSplit(prove, leaf proveFn, hyps []Term, goal Term, done []Term) (*prop.PropWrapper, bool) {
-	return caseSplit{domain: intDomain, first: intFirstSplittable, prove: prove, leaf: leaf}.split(hyps, goal, done)
+func intProveSplit(ctx context.Context, prove, leaf proveFn, hyps []Term, goal Term, done []Term) (*prop.PropWrapper, bool) {
+	return caseSplit{domain: intDomain, first: intFirstSplittable, prove: prove, leaf: leaf, stop: utils.Stopper(ctx)}.split(hyps, goal, done)
 }
 
 // intProveLeaf is the int split's leaf prover: the handlers of the decide
@@ -390,6 +392,10 @@ func intCondPin(def *prop.PropWrapper, guardHyp Term) *prop.PropWrapper {
 // threaded through here instead of nil — a nil-reset on that path does
 // not terminate.
 func intArithBoolLeaf(hyps []Term) prop.Rewrite {
+	return intArithBoolLeafWithin(context.Background(), hyps)
+}
+
+func intArithBoolLeafWithin(ctx context.Context, hyps []Term) prop.Rewrite {
 	return func(t Term) *prop.PropWrapper {
 		if !isIntBooleanOverComparisons(t) {
 			return nil
@@ -404,7 +410,7 @@ func intArithBoolLeaf(hyps []Term) prop.Rewrite {
 		// Re-add only together with a corpus re-record wave.
 		// splitByCases' proof-core pruning already bounds irrelevant-hyp cost
 		// to a per-leaf linear pass, which is what kills the exponential.
-		if w, ok := intProveBoolGoal(hyps, t, nil); ok {
+		if w, ok := intProveBoolGoal(ctx, hyps, t, nil); ok {
 			return eqtIntro(w) // ⊢ (G) ⇔ ⊤
 		}
 		return nil
@@ -431,14 +437,14 @@ func isIntBooleanOverComparisons(t Term) bool {
 // intProveBoolGoal closes `{hyps} ⊢ goal` by case-splitting on one int comparison
 // atom and recombining via ByCases with proof-core pruning (mirror of
 // proveBoolGoal; see splitByCases).
-func intProveBoolGoal(hyps []Term, goal Term, done []Term) (*prop.PropWrapper, bool) {
+func intProveBoolGoal(ctx context.Context, hyps []Term, goal Term, done []Term) (*prop.PropWrapper, bool) {
 	sa, ok := firstIntComparisonAtomSplit(goal, done)
 	if !ok {
 		return nil, false
 	}
 	done = append(slices.Clone(done), sa.atom)
 	return splitByCases(sa, hyps, goal,
-		func(h []Term) (*prop.PropWrapper, bool) { return intProveBoolBranch(h, goal, done) })
+		func(h []Term) (*prop.PropWrapper, bool) { return intProveBoolBranch(ctx, h, goal, done) })
 }
 
 // intProveBoolBranch closes one split branch (mirror of proveBoolBranch):
@@ -446,7 +452,10 @@ func intProveBoolGoal(hyps []Term, goal Term, done []Term) (*prop.PropWrapper, b
 // bool leaf excluded), so it shrinks before any further split; ⊤ closes, ⊥ aborts
 // (goal not valid in a feasible branch), a residual recurses, else the linear
 // core decides directly or a further atom splits.
-func intProveBoolBranch(hyps []Term, goal Term, done []Term) (*prop.PropWrapper, bool) {
+func intProveBoolBranch(ctx context.Context, hyps []Term, goal Term, done []Term) (*prop.PropWrapper, bool) {
+	if stop := utils.Stopper(ctx); stop != nil {
+		stop("before an integer Boolean branch")
+	}
 	// A bool-split branch is INSIDE a case-split handler, so it takes the
 	// branch discipline intProveDecAtomBranch documents — linear core, ring,
 	// enrichments, structural splits, never a case-split handler. Concretely
@@ -461,7 +470,7 @@ func intProveBoolBranch(hyps []Term, goal Term, done []Term) (*prop.PropWrapper,
 	// `&0 < p ∧ p·a ≤ p·b` under {} costs about six times as much, under the
 	// placeholder bundle and under the production bundles alike; the ℝ twin
 	// pays under three times because ℝ has no sign split to enter.
-	if w := intArithCollapseRewriteNoSignSplit(hyps)(goal); w != nil {
+	if w := intArithCollapseRewriteNoSignSplit(ctx, hyps)(goal); w != nil {
 		v := prop.Rhs(w)
 		switch {
 		case v.AlphaEquals(prop.T):
@@ -469,7 +478,7 @@ func intProveBoolBranch(hyps []Term, goal Term, done []Term) (*prop.PropWrapper,
 		case v.AlphaEquals(prop.F):
 			return nil, false // goal false under a feasible branch → not valid
 		default:
-			pf, ok := intProveBoolBranch(hyps, v, done)
+			pf, ok := intProveBoolBranch(ctx, hyps, v, done)
 			if !ok {
 				return nil, false
 			}
@@ -478,10 +487,10 @@ func intProveBoolBranch(hyps []Term, goal Term, done []Term) (*prop.PropWrapper,
 	}
 	// No further collapse. The residual may be a bare int comparison the linear
 	// core decides (after the splits pinned enough atoms), else split another atom.
-	if pf, ok := intProveDecAtomNoSignSplit(slices.Values(hyps), goal); ok {
+	if pf, ok := intProverNoSignSplit(ctx)(slices.Values(hyps), goal); ok {
 		return pf, true
 	}
-	return intProveBoolGoal(hyps, goal, done)
+	return intProveBoolGoal(ctx, hyps, goal, done)
 }
 
 // firstIntComparisonAtomSplit returns the ExcludedMiddle split for the first

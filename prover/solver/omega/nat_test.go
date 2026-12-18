@@ -245,7 +245,7 @@ func TestArithDecideHypUnderBinder(t *testing.T) {
 func TestArithIffLeafGating(t *testing.T) {
 	SetNatLemmaBundle(nil)
 	t.Cleanup(func() { SetNatLemmaBundle(nil) })
-	leaf := arithIffLeaf(nil)
+	leaf := arithIffLeaf(nil, proveDecAtom)
 	a, b := numVar("a"), numVar("b")
 
 	// num equality `a = b` — not a comparison-iff (operands aren't comparisons).

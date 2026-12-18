@@ -19,6 +19,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/topology/topological_space"
 	"github.com/euc-ai/xugo/library/proofs/vector/convex"
 	"github.com/euc-ai/xugo/library/proofs/vector/convex_topology"
+	"github.com/euc-ai/xugo/library/proofs/vector/euclidean"
 	"github.com/euc-ai/xugo/library/proofs/vector/euclidean_topology"
 	"github.com/euc-ai/xugo/library/proofs/vector/vec_space"
 	"github.com/euc-ai/xugo/library/registry"
@@ -37,7 +38,7 @@ import (
 // barrier.
 var OrientedCurveBarrier = orientedCurveBarrierThm{family.Add(registry.ProofEntry{
 	Name: "OrientedCurveBarrier",
-	Key:  "prop_b643753c1dd0240f",
+	Key:  "prop_396a0efa5f7990f1",
 	Build: family.Sections(Statement{
 		Binders: "∀l r b t h:real. ∀C A B:set(num → real). ∀a e:(num → real).",
 		Hypotheses: []string{
@@ -89,10 +90,10 @@ var OrientedCurveBarrier = orientedCurveBarrierThm{family.Add(registry.ProofEntr
 			{Name: "outerNorth", Text: "«xy»(d, t + &1)"},
 			{Name: "outerSouth", Text: "«xy»(d, b - &1)"},
 			{Name: "insideB", Text: "B ∖ «arcEnds»"},
-			{Name: "arcComplement", Text: "«plane» ∖ «curveArcs»"},
+			{Name: "arcComplement", Text: "vec_plane ∖ «curveArcs»"},
 			{Name: "arcComplementTopology", Text: "subtopology(euclidean_topology(2), «arcComplement»)"},
-			{Name: "rectExterior", Text: "«plane» ∖ «coordBox»(⟦l, r⟧, ⟦b, t⟧)"},
-			{Name: "curveComplement", Text: "«plane» ∖ C"},
+			{Name: "rectExterior", Text: "vec_plane ∖ «coordBox»(⟦l, r⟧, ⟦b, t⟧)"},
+			{Name: "curveComplement", Text: "vec_plane ∖ C"},
 			{Name: "complementTopology", Text: "subtopology(euclidean_topology(2), «curveComplement»)"},
 		},
 	},
@@ -916,7 +917,7 @@ var OrientedCurveBarrier = orientedCurveBarrierThm{family.Add(registry.ProofEntr
 					)
 					planar := a.Have(
 						"The box lies in the plane",
-						"«coordBox»(s, t) ⊆ «plane»",
+						"«coordBox»(s, t) ⊆ vec_plane",
 						BySets(),
 					)
 					a.Show(
@@ -924,6 +925,7 @@ var OrientedCurveBarrier = orientedCurveBarrierThm{family.Add(registry.ProofEntr
 						By(
 							convexBox,
 							planar,
+							euclidean.VecPlaneDef,
 							convex_topology.ConvexPathConnected.At(
 								a.TermAs[Nat]("2"), a.TermAs[Set[Fun[Nat, Real]]]("«coordBox»(s, t)"))),
 					)
@@ -2828,8 +2830,8 @@ var OrientedCurveBarrier = orientedCurveBarrierThm{family.Add(registry.ProofEntr
 				},
 				Conclusion: "path_connected_in(euclidean_topology(2), «upperTail») ∧ " +
 					"path_connected_in(euclidean_topology(2), «lowerTail») ∧ " +
-					"«upperTail» ⊆ «plane» ∖ c ∧ " +
-					"«lowerTail» ⊆ «plane» ∖ c ∧ " +
+					"«upperTail» ⊆ vec_plane ∖ c ∧ " +
+					"«lowerTail» ⊆ vec_plane ∖ c ∧ " +
 					"«outerNorth» ∈ «upperTail» ∧ " +
 					"«outerNorth» ∈ «rectExterior» ∧ " +
 					"«outerSouth» ∈ «lowerTail» ∧ " +
@@ -2944,12 +2946,12 @@ var OrientedCurveBarrier = orientedCurveBarrierThm{family.Add(registry.ProofEntr
 					)
 					upperTailOff := a.Have(
 						"so the upper tail lies off c",
-						"«upperTail» ⊆ «plane» ∖ c",
+						"«upperTail» ⊆ vec_plane ∖ c",
 						BySets(cMissesUpperTail),
 					)
 					lowerTailOff := a.Have(
 						"so the lower tail lies off c",
-						"«lowerTail» ⊆ «plane» ∖ c",
+						"«lowerTail» ⊆ vec_plane ∖ c",
 						BySets(cMissesLowerTail),
 					)
 					a.Show(
@@ -4356,10 +4358,7 @@ var OrientedCurveBarrier = orientedCurveBarrierThm{family.Add(registry.ProofEntr
 					complementOpen := arg.Have(
 						"and the plane less the curve is open",
 						"«curveComplement» ∈ euclidean_topology(2)",
-						By(
-							curveClosed,
-							topological_space.ClosedInDef.At(plane, C),
-							euclidean_topology.EuclideanSpace.At(two)))
+						By(curveClosed, topological_space.ClosedInDef.At(plane, C), EuclideanPlanePoints))
 					aOnCurve := arg.Have(
 						"A lies on the curve",
 						"A ⊆ C",

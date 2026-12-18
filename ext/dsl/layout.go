@@ -30,9 +30,11 @@ const (
 	// LayoutAtom is a name, a numeral, an abbreviation, a constant
 	// symbol, or any token the other kinds do not name.
 	LayoutAtom LayoutKind = iota
-	// LayoutOpen opens a group: ( { ⟨ ⟪ ⁅ ⟦ ⟬.
+	// LayoutOpen opens a group: ( { ⟨ ⟪ ⁅ ⟦ ⟬, and the `|` that opens
+	// an absolute value.
 	LayoutOpen
-	// LayoutClose closes one: ) } ⟩ ⟫ ⁆ ⟧ ⟭.
+	// LayoutClose closes one: ) } ⟩ ⟫ ⁆ ⟧ ⟭, and the `|` that closes an
+	// absolute value.
 	LayoutClose
 	// LayoutBinder is ∀, ∃, ∃!, λ or ε, which binds the names up to the
 	// dot that ends its binders and reaches to the end of its scope.
@@ -41,7 +43,9 @@ const (
 	LayoutDot
 	// LayoutComma separates the members of a group.
 	LayoutComma
-	// LayoutPipe is a bar, a set-builder's separator inside braces.
+	// LayoutPipe is the `|` that separates the parts of a set-builder,
+	// `{x:T | φ}` and `{t | x | φ}`. It stands directly inside the
+	// builder's braces, in no group they hold.
 	LayoutPipe
 	// LayoutPrefix is a prefix operator: ¬, &, a prefix -.
 	LayoutPrefix
@@ -50,10 +54,12 @@ const (
 )
 
 // LayoutTokens are the tokens of text in order, read as the lexer reads
-// it. The error is the lexer's, or the text's normal form not lining up
-// with the text word for word, which a normalization that adds or drops
-// a blank would cause; the text is then not one a formatter may lay
-// out.
+// it, each with the part it plays where it stands: a `-` is the prefix
+// one or the binary one, and a `|` opens an absolute value, closes one
+// or separates the parts of a set-builder (layoutReader). The error is
+// the lexer's, or the text's normal form not lining up with the text
+// word for word, which a normalization that adds or drops a blank would
+// cause; the text is then not one a formatter may lay out.
 func LayoutTokens(text string) ([]LayoutToken, error) {
 	norm, _ := NormalizeTextSymbols(text)
 	toks, diag := lex(norm)
@@ -72,7 +78,8 @@ func LayoutTokens(text string) ([]LayoutToken, error) {
 		return nil, err
 	}
 	out := make([]LayoutToken, len(toks))
-	for i, t := range toks {
+	var reader layoutReader
+	for i := range toks {
 		end := len(text)
 		if i+1 < len(toks) {
 			end = starts[i+1]
@@ -81,7 +88,7 @@ func LayoutTokens(text string) ([]LayoutToken, error) {
 			end--
 		}
 		out[i] = LayoutToken{Start: starts[i], End: end}
-		out[i].Kind, out[i].Level = layoutRole(t.kind, i > 0 && operandEnds(out[i-1].Kind))
+		out[i].Kind, out[i].Level = reader.read(toks, i)
 	}
 	return out, nil
 }
@@ -105,14 +112,92 @@ func OneLine(text string) string {
 	return b.String()
 }
 
-// operandEnds reports whether a token of kind k can end an operand, so
-// that a `-` after it is the binary minus and not the prefix one.
-func operandEnds(k LayoutKind) bool {
-	return k == LayoutAtom || k == LayoutClose
+// layoutReader reads the tokens of a text in their order and holds what
+// the part of the next one turns on: the groups open where it stands,
+// and whether an operand has just ended there or an expression begins.
+//
+// A `|` and a `‖` each close the notation they open, `|x|` and `‖u‖`,
+// and a `|` also separates the parts of a set-builder, so the character
+// does not say which of them it is. Where it stands does, as the parser
+// reads it (parseAtom, parseOutfix, parseBrace): where an expression
+// begins the delimiter opens a notation; after an operand it closes the
+// notation that is the innermost group open there, and a `|` whose
+// innermost group is a pair of braces separates the builder's parts.
+// After an operand anywhere else neither a closer nor a separator can
+// stand, and the delimiter opens a notation: the operand was the word
+// of a clause, as in `(mod |m|)`.
+type layoutReader struct {
+	open    []openGroup // the groups open at the next token, the innermost last
+	operand bool        // the token before the next one ends an operand
 }
 
-// layoutRole is the kind and layer of a token of kind k; afterOperand
-// says the token before it ends an operand.
+// openGroup is a group a token stands in: the token that opened it, and
+// whether it is the index of a big operator, `Σ_{i<n}`, whose closer is
+// followed by the operator's body and so ends no operand.
+type openGroup struct {
+	opener tokenKind
+	index  bool
+}
+
+// read is the kind and layer of the token at i, which it reads after
+// the tokens before it.
+func (r *layoutReader) read(toks []token, i int) (LayoutKind, int) {
+	k := toks[i].kind
+	kind, level := LayoutAtom, 0
+	if k == tokPipe || k == tokNormBar {
+		kind = r.delimiter(k)
+	} else {
+		kind, level = layoutRole(k, r.operand)
+	}
+	closedIndex := false
+	switch kind {
+	case LayoutOpen:
+		r.open = append(r.open, openGroup{opener: k, index: k == tokLBrace && bigOperatorIndex(toks, i)})
+	case LayoutClose:
+		if n := len(r.open); n > 0 {
+			closedIndex = r.open[n-1].index
+			r.open = r.open[:n-1]
+		}
+	}
+	r.operand = (kind == LayoutAtom || kind == LayoutClose) && !closedIndex
+	if k == tokNormBar {
+		// A norm's bars are read as the delimiters they are, for the
+		// tokens after them, and are atoms to a formatter, which lays a
+		// norm out as it does the tokens around it.
+		kind = LayoutAtom
+	}
+	return kind, level
+}
+
+// delimiter is the part a `|` or a `‖` plays at the next token: it
+// opens a notation, closes the one it stands in, or, a `|` directly
+// inside braces, separates a set-builder's parts.
+func (r *layoutReader) delimiter(k tokenKind) LayoutKind {
+	if !r.operand || len(r.open) == 0 {
+		return LayoutOpen
+	}
+	switch r.open[len(r.open)-1].opener {
+	case k:
+		return LayoutClose
+	case tokLBrace:
+		if k == tokPipe {
+			return LayoutPipe
+		}
+	}
+	return LayoutOpen
+}
+
+// bigOperatorIndex reports whether the brace at i opens the index of a
+// big operator: it follows `Σ_` or `Π_` (parseBigOp).
+func bigOperatorIndex(toks []token, i int) bool {
+	return i >= 2 && toks[i-1].kind == tokIdent && toks[i-1].text == "_" &&
+		(toks[i-2].kind == tokBigSum || toks[i-2].kind == tokBigProd)
+}
+
+// layoutRole is the kind and layer of a token of kind k that no group
+// it stands in bears on: every token but a `|` and a `‖` (layoutReader).
+// afterOperand says the token before it ends an operand, so that a `-`
+// is the binary minus and not the prefix one.
 func layoutRole(k tokenKind, afterOperand bool) (LayoutKind, int) {
 	switch k {
 	case tokLParen, tokLBrace, tokLangle, tokLDAngle, tokLQuill, tokLDBracket, tokLShell:
@@ -125,8 +210,6 @@ func layoutRole(k tokenKind, afterOperand bool) (LayoutKind, int) {
 		return LayoutDot, 0
 	case tokComma:
 		return LayoutComma, 0
-	case tokPipe:
-		return LayoutPipe, 0
 	case tokNot, tokAmp:
 		return LayoutPrefix, 0
 	case tokMinus:

@@ -7,6 +7,7 @@
 package matching
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -24,7 +25,7 @@ func (th hallThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th hallThm) At[Type0, Type1 TypePhantom](s Typed[Set[Type0]], N Typed[Fun2[Type0, Type1, Bool]]) Fact {
+func (th hallThm) At[Type0, Type1 TypePhantom](s ext.Typed[ext.Set[Type0]], N ext.Typed[ext.Fun2[Type0, Type1, Bool]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(s, N)
 }
 
@@ -36,6 +37,6 @@ func (th hallThm) Read(instance any) hallReading {
 	return hallReading{fact: Read(th.entry, instance)}
 }
 
-func (th hallReading) At[Type0, Type1 TypePhantom](N Typed[Fun2[Type0, Type1, Bool]]) Fact {
+func (th hallReading) At[Type0, Type1 TypePhantom](N ext.Typed[ext.Fun2[Type0, Type1, Bool]]) Fact {
 	return th.fact.At(N)
 }

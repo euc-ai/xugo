@@ -74,8 +74,23 @@ makes $\frac{\log n}{n^\varepsilon}$ tend to 0 and $\sum \log n \cdot n^{-\sigma
 | `RpowSeriesConverges` | `∀σ:real. &1 < σ ⇒ ∃t:real. real_sums(λn:num. real_rpow(&(n + 1), -σ), t) ∧ t ≤ &1 + &1 / (σ - &1)` |
 | `LogLessEqRpow` | `∀ε x:real. &0 < ε ∧ &1 ≤ x ⇒ log(x) ≤ real_rpow(x, ε) / ε` |
 | `LogOverRpowTendsToZero` | `∀ε:real. &0 < ε ⇒ (λn:num. log(&(n + 1)) / real_rpow(&(n + 1), ε)) ⟶ &0` |
+| `LogOverIndexTendsToZero` | `(λn:num. log(&n) / &n) ⟶ &0` |
+| `LogSuccEventuallyBelow` | log(n + 1) is eventually below any positive multiple of n. |
 | `RpowNegTendsToZero` | `∀δ:real. &0 < δ ⇒ (λn:num. real_rpow(&(n + 1), -δ)) ⟶ &0` |
 | `LogRpowSeriesConverges` | `∀σ:real. &1 < σ ⇒ ∃t:real. real_sums(λn:num. log(&(n + 1)) * real_rpow(&(n + 1), -σ), t)` |
+
+## Bounds (bounds.go)
+
+The tangent bound for exp at t/(2a), raised to the power a, dominates a
+power by an exponential; negative powers of n + 1 tend to 0, and so does
+a combination of two of them; and a number below B·u^σ for every small
+u > 0 is at most 0, u being taken below (x/(|B| + 1))^(1/σ).
+
+| member | statement |
+|---|---|
+| `RpowExpDomination` | t^a ≤ (2a)^a·e^(t/2) for a > 0, t ≥ 0. |
+| `PowerRateTendsToZero` | (n+1)^(−σ)/σ + C/(n+1) → 0 for σ > 0. |
+| `NonposFromPowerBound` | A number bounded by B·u^σ for every small u > 0 is at most 0. |
 
 Framework mechanics (family manifest, shared CNF cache, replay) are
 family.go's header and the constitution's.

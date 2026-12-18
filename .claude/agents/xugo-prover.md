@@ -679,7 +679,10 @@ taken before you leave it: `dump-section` of the part, kept among your
 scratch files, is where its labels will come from (Phase 2, step 3).
 And until the curation the lint battery names the part, whose labels
 and layout are the emitter's and whose premises are named by restated
-text (`TestLintNoRawTranscription`); a line it prints about a file that
+text (`TestLintNoRawTranscription`), and whose Go names are the
+emitter's: handles named by a role and a counter, a numbered receiver,
+a section's hypotheses taken as one Fact and unpacked by restating them
+(`TestLintNoTranscriptionMarks`); a line either prints about a file that
 is not yours is a sibling's part in progress, as a failed build there
 is a sibling's save.
 
@@ -742,9 +745,12 @@ comparison is scaled by the cofactor the goal spells beside it (`B ≤ S
 variable on one side defines it, and a goal the premises do not decide
 as written is decided with goal and premises read at the definition
 together — `t = &0` reaches `t * A`, `a = b + c` makes
-`a * x = b * x + c * x` an identity, on ℕ, ℤ, ℝ and a ring alike — so a
-definition under a product takes no `Scaled`; the coefficient is for an
-equation that defines no variable (`a + b = c·d`). A zero test is the
+`a * x = b * x + c * x` an identity, on ℕ, ℤ, ℝ and a ring alike — and
+so does one that gives an application no ring reads as a term of the
+ring, a map's law at a point: `h(x + y) = h(x) + h(y)` makes
+`h(x) * u + h(y) * u = h(x + y) * u` an identity, with no `Rw` before
+the close. So a definition under a product takes no `Scaled`; the
+coefficient is for an equation that defines neither (`a + b = c·d`). A zero test is the
 closer's on both sides of the turnstile and with the zero on either
 side of its equation: a goal `v ≠ e`, on ℕ `0 < v`, is decided by the
 value read into the premises (`0 < g * u ⊢ 0 < u`, `g * u = &1 ⊢ u ≠

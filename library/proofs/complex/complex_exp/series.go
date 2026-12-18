@@ -170,8 +170,8 @@ var SinSums = sinSumsThm{family.Add(registry.ProofEntry{
 					"the pair's second term, the first being nonnegative",
 				"∀n:num. "+
 					"    |complex_of_real(real_pow(-&1, n)) * "+
-					"    z ^ (2 * n + 1) / "+
-					"    complex_of_real(&factorial(2 * n + 1))| ≤ "+
+					"        z ^ (2 * n + 1) / "+
+					"        complex_of_real(&factorial(2 * n + 1))| ≤ "+
 					"    real_pow(|z|, 2 * n) / &factorial(2 * n) + real_pow(|z|, 2 * n + 1) / &factorial(2 * n + 1)",
 				Derive(func(d *Argument) {
 					d.FixAs[Nat]()

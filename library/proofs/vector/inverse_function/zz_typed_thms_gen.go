@@ -7,6 +7,8 @@
 package inverse_function
 
 import (
+	"github.com/euc-ai/xugo/ext"
+	"github.com/euc-ai/xugo/ext/dimtypes"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -20,7 +22,7 @@ func (th graphDerivativeAlongLineThm) DepName() string { return th.entry.Name }
 
 func (th graphDerivativeAlongLineThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th graphDerivativeAlongLineThm) At[DimN, DimM DimPhantom](f Typed[Fun2[Fun[Nat, Real], Fun[Nat, Real], Real]], g, L *VecFun[Real, DimN, DimM], p *Vec[Real, DimN], q *Vec[Real, DimM], a *Vec[Real, DimN], b Typed[Fun[Nat, Real]], u *Inhabited[Real, DimN], ρ Typed[Real]) proof.PremiseGroup {
+func (th graphDerivativeAlongLineThm) At[DimN, DimM DimPhantom](f ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun[Nat, Real], Real]], g, L *dimtypes.VecFun[Real, DimN, DimM], p *dimtypes.Vec[Real, DimN], q *dimtypes.Vec[Real, DimM], a *dimtypes.Vec[Real, DimN], b ext.Typed[ext.Fun[Nat, Real]], u *proof.Inhabited[Real, DimN], ρ ext.Typed[Real]) proof.PremiseGroup {
 	return GroupPremises(u, At(th.entry, proof.SameDimension(g.Source(), L.Source(), p.Dim(), a.Dim(), u.Dim()), proof.SameDimension(g.Target(), L.Target(), q.Dim()), f, g, L, p, q, a, b, u, ρ))
 }
 
@@ -32,7 +34,7 @@ func (th implicitFunctionThm) DepName() string { return th.entry.Name }
 
 func (th implicitFunctionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th implicitFunctionThm) At[DimN, DimM DimPhantom](F Typed[Fun3[Fun[Nat, Real], Fun[Nat, Real], Nat, Real]], Dy Typed[Fun[Fun[Nat, Real], Fun3[Fun[Nat, Real], Fun[Nat, Real], Nat, Real]]], Lx *VecFun[Real, DimN, DimM], K *VecFun[Real, DimM, DimM], a *Inhabited[Real, DimN], b *Inhabited[Real, DimM], r Typed[Real]) proof.PremiseGroup {
+func (th implicitFunctionThm) At[DimN, DimM DimPhantom](F ext.Typed[ext.Fun3[ext.Fun[Nat, Real], ext.Fun[Nat, Real], Nat, Real]], Dy ext.Typed[ext.Fun[ext.Fun[Nat, Real], ext.Fun3[ext.Fun[Nat, Real], ext.Fun[Nat, Real], Nat, Real]]], Lx *dimtypes.VecFun[Real, DimN, DimM], K *dimtypes.VecFun[Real, DimM, DimM], a *proof.Inhabited[Real, DimN], b *proof.Inhabited[Real, DimM], r ext.Typed[Real]) proof.PremiseGroup {
 	return GroupPremises(a, b, At(th.entry, proof.SameDimension(Lx.Source(), a.Dim()), proof.SameDimension(Lx.Target(), K.Source(), K.Target(), b.Dim()), F, Dy, Lx, K, a, b, r))
 }
 
@@ -44,7 +46,7 @@ func (th implicitLipschitzThm) DepName() string { return th.entry.Name }
 
 func (th implicitLipschitzThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th implicitLipschitzThm) At[DimM, DimN DimPhantom](F Typed[Fun3[Fun[Nat, Real], Fun[Nat, Real], Nat, Real]], Dy Typed[Fun[Fun[Nat, Real], Fun3[Fun[Nat, Real], Fun[Nat, Real], Nat, Real]]], K *VecFun[Real, DimM, DimM], a *Inhabited[Real, DimN], b *Inhabited[Real, DimM], r, κ Typed[Real]) proof.PremiseGroup {
+func (th implicitLipschitzThm) At[DimM, DimN DimPhantom](F ext.Typed[ext.Fun3[ext.Fun[Nat, Real], ext.Fun[Nat, Real], Nat, Real]], Dy ext.Typed[ext.Fun[ext.Fun[Nat, Real], ext.Fun3[ext.Fun[Nat, Real], ext.Fun[Nat, Real], Nat, Real]]], K *dimtypes.VecFun[Real, DimM, DimM], a *proof.Inhabited[Real, DimN], b *proof.Inhabited[Real, DimM], r, κ ext.Typed[Real]) proof.PremiseGroup {
 	return GroupPremises(a, b, At(th.entry, proof.SameDimension(a.Dim()), proof.SameDimension(K.Source(), K.Target(), b.Dim()), F, Dy, K, a, b, r, κ))
 }
 
@@ -56,7 +58,7 @@ func (th implicitSolutionThm) DepName() string { return th.entry.Name }
 
 func (th implicitSolutionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th implicitSolutionThm) At[DimM, DimN DimPhantom](F Typed[Fun3[Fun[Nat, Real], Fun[Nat, Real], Nat, Real]], Dy Typed[Fun[Fun[Nat, Real], Fun3[Fun[Nat, Real], Fun[Nat, Real], Nat, Real]]], K *VecFun[Real, DimM, DimM], a *Inhabited[Real, DimN], b *Inhabited[Real, DimM], r Typed[Real]) proof.PremiseGroup {
+func (th implicitSolutionThm) At[DimM, DimN DimPhantom](F ext.Typed[ext.Fun3[ext.Fun[Nat, Real], ext.Fun[Nat, Real], Nat, Real]], Dy ext.Typed[ext.Fun[ext.Fun[Nat, Real], ext.Fun3[ext.Fun[Nat, Real], ext.Fun[Nat, Real], Nat, Real]]], K *dimtypes.VecFun[Real, DimM, DimM], a *proof.Inhabited[Real, DimN], b *proof.Inhabited[Real, DimM], r ext.Typed[Real]) proof.PremiseGroup {
 	return GroupPremises(a, b, At(th.entry, proof.SameDimension(a.Dim()), proof.SameDimension(K.Source(), K.Target(), b.Dim()), F, Dy, K, a, b, r))
 }
 
@@ -68,7 +70,7 @@ func (th inverseFunctionThm) DepName() string { return th.entry.Name }
 
 func (th inverseFunctionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th inverseFunctionThm) At[DimN DimPhantom](f, K *VecFun[Real, DimN, DimN], D Typed[Fun3[Fun[Nat, Real], Fun[Nat, Real], Nat, Real]], a *Inhabited[Real, DimN], r Typed[Real]) proof.PremiseGroup {
+func (th inverseFunctionThm) At[DimN DimPhantom](f, K *dimtypes.VecFun[Real, DimN, DimN], D ext.Typed[ext.Fun3[ext.Fun[Nat, Real], ext.Fun[Nat, Real], Nat, Real]], a *proof.Inhabited[Real, DimN], r ext.Typed[Real]) proof.PremiseGroup {
 	return GroupPremises(a, At(th.entry, proof.SameDimension(f.Source(), f.Target(), K.Source(), K.Target(), a.Dim()), f, K, D, a, r))
 }
 
@@ -80,7 +82,7 @@ func (th lagrangeMultiplierThm) DepName() string { return th.entry.Name }
 
 func (th lagrangeMultiplierThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lagrangeMultiplierThm) At[DimN, DimM DimPhantom](f Typed[Fun2[Fun[Nat, Real], Fun[Nat, Real], Real]], G Typed[Fun3[Fun[Nat, Real], Fun[Nat, Real], Nat, Real]], Dy Typed[Fun[Fun[Nat, Real], Fun3[Fun[Nat, Real], Fun[Nat, Real], Nat, Real]]], Lx *VecFun[Real, DimN, DimM], K *VecFun[Real, DimM, DimM], p *Vec[Real, DimN], q *Vec[Real, DimM], a *Inhabited[Real, DimN], b *Inhabited[Real, DimM], r Typed[Real]) proof.PremiseGroup {
+func (th lagrangeMultiplierThm) At[DimN, DimM DimPhantom](f ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun[Nat, Real], Real]], G ext.Typed[ext.Fun3[ext.Fun[Nat, Real], ext.Fun[Nat, Real], Nat, Real]], Dy ext.Typed[ext.Fun[ext.Fun[Nat, Real], ext.Fun3[ext.Fun[Nat, Real], ext.Fun[Nat, Real], Nat, Real]]], Lx *dimtypes.VecFun[Real, DimN, DimM], K *dimtypes.VecFun[Real, DimM, DimM], p *dimtypes.Vec[Real, DimN], q *dimtypes.Vec[Real, DimM], a *proof.Inhabited[Real, DimN], b *proof.Inhabited[Real, DimM], r ext.Typed[Real]) proof.PremiseGroup {
 	return GroupPremises(a, b, At(th.entry, proof.SameDimension(Lx.Source(), p.Dim(), a.Dim()), proof.SameDimension(Lx.Target(), K.Source(), K.Target(), q.Dim(), b.Dim()), f, G, Dy, Lx, K, p, q, a, b, r))
 }
 
@@ -92,6 +94,6 @@ func (th zeroIsFixedPointThm) DepName() string { return th.entry.Name }
 
 func (th zeroIsFixedPointThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th zeroIsFixedPointThm) At(F Typed[Fun3[Fun[Nat, Real], Fun[Nat, Real], Nat, Real]], K Typed[Fun2[Fun[Nat, Real], Nat, Real]], x, y Typed[Fun[Nat, Real]]) Fact {
+func (th zeroIsFixedPointThm) At(F ext.Typed[ext.Fun3[ext.Fun[Nat, Real], ext.Fun[Nat, Real], Nat, Real]], K ext.Typed[ext.Fun2[ext.Fun[Nat, Real], Nat, Real]], x, y ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, F, K, x, y)
 }

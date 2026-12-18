@@ -7,6 +7,7 @@
 package artin
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -37,7 +38,7 @@ func (th artinThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th artinThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], n Typed[Nat], p Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
+func (th artinThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], n ext.Typed[Nat], p ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.Inst[Type0]().At(F, lt, n, p)
 }
 
@@ -52,7 +53,7 @@ func (th artinThm) Read[S interface {
 	return artinReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th artinReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], p Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
+func (th artinReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], p ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.fact.At(n, p)
 }
 
@@ -68,7 +69,7 @@ func (th negativeValueDescentThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th negativeValueDescentThm) At[Type0, Type1 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], G Typed[FieldOps[Type1]], ls Typed[Fun2[Type1, Type1, Bool]], i Typed[Fun[Type0, Type1]], n Typed[Nat], p Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
+func (th negativeValueDescentThm) At[Type0, Type1 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], G ext.Typed[FieldOps[Type1]], ls ext.Typed[ext.Fun2[Type1, Type1, Bool]], i ext.Typed[ext.Fun[Type0, Type1]], n ext.Typed[Nat], p ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(F, lt, G, ls, i, n, p)
 }
 
@@ -83,6 +84,6 @@ func (th negativeValueDescentThm) Read[S interface {
 	return negativeValueDescentReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th negativeValueDescentReading[Car0]) At[Type0, Type1 TypePhantom](G Typed[FieldOps[Type1]], ls Typed[Fun2[Type1, Type1, Bool]], i Typed[Fun[Type0, Type1]], n Typed[Nat], p Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
+func (th negativeValueDescentReading[Car0]) At[Type0, Type1 TypePhantom](G ext.Typed[FieldOps[Type1]], ls ext.Typed[ext.Fun2[Type1, Type1, Bool]], i ext.Typed[ext.Fun[Type0, Type1]], n ext.Typed[Nat], p ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.fact.At(G, ls, i, n, p)
 }

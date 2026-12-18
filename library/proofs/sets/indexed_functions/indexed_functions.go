@@ -2,6 +2,7 @@ package indexed_functions
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
@@ -377,4 +378,61 @@ var IndexedFunctionsFinite = indexedFunctionsFiniteThm{family.Add(registry.Proof
 									b.TermAs[Fun2[A, Fun[I, A], Bool]]("λv:A. indexed_functions(t, z, X)"))))
 					}))))
 	}),
+})}
+
+// SplicedWord — splicing two words of the same labels along a set S, reading the first word on S and
+// the second off it, gives a word of those labels.
+var SplicedWord = splicedWordThm{family.Add(registry.ProofEntry{
+	Name: "SplicedWord",
+	Key:  "prop_629597f55b60ded",
+	Build: family.Theorem(Statement{
+		Binders: "∀J S:set(B). ∀L:(B → set(num → num)). ∀x y:(B → num → num).",
+		Hypotheses: []string{
+			"x ∈ «words»(J, L)",
+			"y ∈ «words»(J, L)",
+		},
+		Conclusion: "«splice»(S, x, y) ∈ «words»(J, L)",
+		Abbrev: Abbrev{
+			{Name: "words", Text: "λJ:set(B). λL:(B → set(num → num)). " +
+				"    indexed_functions(J, λt:B. λk:num. 0, L)"},
+			{Name: "splice", Text: "λS:set(B). λx y:(B → num → num). λt:B. COND(t ∈ S, x(t), y(t))"},
+		},
+	}, func(
+		a *Argument,
+		J, S *Expr[Set[B]],
+		L *Arrow2[B, Fun[Nat, Nat], Bool],
+		x, y *Arrow2[B, Nat, Nat],
+		first, second Fact,
+	) {
+		a.Show(
+			"at each site the splice takes the label of x or the label of y",
+			first.Simp(Fwd(IndexedFunctionsDef)),
+			second.Simp(Fwd(IndexedFunctionsDef)),
+			Simp(Fwd(IndexedFunctionsDef)),
+			BySets(first, second))
+	}),
+})}
+
+// WordCount counts the words of length card(S) over a finite alphabet L, the functions from S into L held
+// at one letter off S: there are card(L)^card(S) of them, the function space from S into L read through the
+// definition of the indexed functions.
+var WordCount = wordCountThm{family.Add(registry.ProofEntry{
+	Name: "WordCount",
+	Key:  "prop_61641d0eac86acd4",
+	Build: family.Theorem(Statement{
+		Binders: "∀S:set(A). ∀L:set(B). ∀d:B.",
+		Hypotheses: []string{
+			"finite(S)",
+			"finite(L)",
+		},
+		Conclusion: "finite(indexed_functions(S, λi:A. d, λi:A. L)) ∧ " +
+			"card(indexed_functions(S, λi:A. d, λi:A. L)) = card(L) ^ card(S)",
+	},
+		func(a *Argument, S *Expr[Set[A]], L *Expr[Set[B]], d *Expr[B], finiteS, finiteL Fact) {
+			a.Show(
+				"the words are the functions from S into L that take the letter d off S",
+				Simp(Fwd(IndexedFunctionsDef)),
+				By(finiteS, finiteL, cardinality.FiniteFunspace.At(S, L, d), cardinality.CardFunspace.At(S, L, d)),
+			)
+		}),
 })}

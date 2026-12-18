@@ -8,6 +8,7 @@ package totient
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -21,7 +22,7 @@ func (th divisorSumThm) DepName() string { return th.entry.Name }
 
 func (th divisorSumThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th divisorSumThm) At(n Typed[Nat]) Fact {
+func (th divisorSumThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -33,7 +34,7 @@ func (th divisorsOfCoprimeProductThm) DepName() string { return th.entry.Name }
 
 func (th divisorsOfCoprimeProductThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th divisorsOfCoprimeProductThm) At(m, n Typed[Nat]) Fact {
+func (th divisorsOfCoprimeProductThm) At(m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -53,7 +54,7 @@ func (th gcdClassCountThm) DepName() string { return th.entry.Name }
 
 func (th gcdClassCountThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th gcdClassCountThm) At(n, d Typed[Nat]) Fact {
+func (th gcdClassCountThm) At(n, d ext.Typed[Nat]) Fact {
 	return At(th.entry, n, d)
 }
 
@@ -77,7 +78,7 @@ func (th totientDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th totientDefThm) At(n Typed[Nat]) Fact {
+func (th totientDefThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -89,7 +90,7 @@ func (th totientHasSizeThm) DepName() string { return th.entry.Name }
 
 func (th totientHasSizeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th totientHasSizeThm) At(n Typed[Nat]) Fact {
+func (th totientHasSizeThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -101,7 +102,7 @@ func (th totientPositiveThm) DepName() string { return th.entry.Name }
 
 func (th totientPositiveThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th totientPositiveThm) At(n Typed[Nat]) Fact {
+func (th totientPositiveThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -113,7 +114,7 @@ func (th totientPrimeThm) DepName() string { return th.entry.Name }
 
 func (th totientPrimeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th totientPrimeThm) At(p Typed[Nat]) Fact {
+func (th totientPrimeThm) At(p ext.Typed[Nat]) Fact {
 	return At(th.entry, p)
 }
 
@@ -133,7 +134,7 @@ func (th totientPrimePowerThm) DepName() string { return th.entry.Name }
 
 func (th totientPrimePowerThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th totientPrimePowerThm) At(p, k Typed[Nat]) Fact {
+func (th totientPrimePowerThm) At(p, k ext.Typed[Nat]) Fact {
 	return At(th.entry, p, k)
 }
 
@@ -145,6 +146,6 @@ func (th totientPrimePowerThm) Read(instance any) totientPrimePowerReading {
 	return totientPrimePowerReading{fact: Read(th.entry, instance)}
 }
 
-func (th totientPrimePowerReading) At(k Typed[Nat]) Fact {
+func (th totientPrimePowerReading) At(k ext.Typed[Nat]) Fact {
 	return th.fact.At(k)
 }

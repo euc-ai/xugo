@@ -8,6 +8,7 @@ package k_pushforward
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
@@ -46,7 +47,7 @@ func (th pushforwardDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th pushforwardDefThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], P Typed[ProjectionBundleOps[Type0]], h Typed[Fun[Prod[Type0, Fun[Nat, Complex]], Type1]], a Typed[Set[RelativeTriple[Type0]]]) Fact {
+func (th pushforwardDefThm) At[Type0, Type1 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], S ext.Typed[ext.Set[ext.Set[Type1]]], P ext.Typed[ProjectionBundleOps[Type0]], h ext.Typed[ext.Fun[ext.Prod[Type0, ext.Fun[Nat, Complex]], Type1]], a ext.Typed[ext.Set[RelativeTriple[Type0]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, S, P, h, a)
 }
 
@@ -62,7 +63,7 @@ func (th pushforwardHomomorphismThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th pushforwardHomomorphismThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], P Typed[ProjectionBundleOps[Type0]], j Typed[Fun[Type0, Type1]], h Typed[Fun[Prod[Type0, Fun[Nat, Complex]], Type1]]) Fact {
+func (th pushforwardHomomorphismThm) At[Type0, Type1 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], S ext.Typed[ext.Set[ext.Set[Type1]]], P ext.Typed[ProjectionBundleOps[Type0]], j ext.Typed[ext.Fun[Type0, Type1]], h ext.Typed[ext.Fun[ext.Prod[Type0, ext.Fun[Nat, Complex]], Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, S, P, j, h)
 }
 
@@ -77,7 +78,7 @@ func (th pushforwardHomomorphismThm) Read[S interface {
 	return pushforwardHomomorphismReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th pushforwardHomomorphismReading[Car0]) At[Type0, Type1 TypePhantom](S Typed[Set[Set[Type1]]], P Typed[ProjectionBundleOps[Type0]], j Typed[Fun[Type0, Type1]], h Typed[Fun[Prod[Type0, Fun[Nat, Complex]], Type1]]) Fact {
+func (th pushforwardHomomorphismReading[Car0]) At[Type0, Type1 TypePhantom](S ext.Typed[ext.Set[ext.Set[Type1]]], P ext.Typed[ProjectionBundleOps[Type0]], j ext.Typed[ext.Fun[Type0, Type1]], h ext.Typed[ext.Fun[ext.Prod[Type0, ext.Fun[Nat, Complex]], Type1]]) Fact {
 	return th.fact.At(S, P, j, h)
 }
 
@@ -93,7 +94,7 @@ func (th tubeRestrictionIndependentThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th tubeRestrictionIndependentThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], P Typed[ProjectionBundleOps[Type0]], j Typed[Fun[Type0, Type1]], h, k Typed[Fun[Prod[Type0, Fun[Nat, Complex]], Type1]], a Typed[Set[RelativeTriple[Type0]]]) Fact {
+func (th tubeRestrictionIndependentThm) At[Type0, Type1 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], S ext.Typed[ext.Set[ext.Set[Type1]]], P ext.Typed[ProjectionBundleOps[Type0]], j ext.Typed[ext.Fun[Type0, Type1]], h, k ext.Typed[ext.Fun[ext.Prod[Type0, ext.Fun[Nat, Complex]], Type1]], a ext.Typed[ext.Set[RelativeTriple[Type0]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, S, P, j, h, k, a)
 }
 
@@ -108,7 +109,7 @@ func (th tubeRestrictionIndependentThm) Read[S interface {
 	return tubeRestrictionIndependentReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th tubeRestrictionIndependentReading[Car0]) At[Type0, Type1 TypePhantom](S Typed[Set[Set[Type1]]], P Typed[ProjectionBundleOps[Type0]], j Typed[Fun[Type0, Type1]], h, k Typed[Fun[Prod[Type0, Fun[Nat, Complex]], Type1]], a Typed[Set[RelativeTriple[Type0]]]) Fact {
+func (th tubeRestrictionIndependentReading[Car0]) At[Type0, Type1 TypePhantom](S ext.Typed[ext.Set[ext.Set[Type1]]], P ext.Typed[ProjectionBundleOps[Type0]], j ext.Typed[ext.Fun[Type0, Type1]], h, k ext.Typed[ext.Fun[ext.Prod[Type0, ext.Fun[Nat, Complex]], Type1]], a ext.Typed[ext.Set[RelativeTriple[Type0]]]) Fact {
 	return th.fact.At(S, P, j, h, k, a)
 }
 
@@ -128,6 +129,6 @@ func (th tubularDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th tubularDefThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], P Typed[ProjectionBundleOps[Type0]], j Typed[Fun[Type0, Type1]], h Typed[Fun[Prod[Type0, Fun[Nat, Complex]], Type1]]) Fact {
+func (th tubularDefThm) At[Type0, Type1 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], S ext.Typed[ext.Set[ext.Set[Type1]]], P ext.Typed[ProjectionBundleOps[Type0]], j ext.Typed[ext.Fun[Type0, Type1]], h ext.Typed[ext.Fun[ext.Prod[Type0, ext.Fun[Nat, Complex]], Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, S, P, j, h)
 }

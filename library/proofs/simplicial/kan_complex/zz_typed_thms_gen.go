@@ -8,6 +8,7 @@ package kan_complex
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/simplicial/simplicial_set"
@@ -37,7 +38,7 @@ func (th commonSourceTriangleThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th commonSourceTriangleThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], g, h Typed[Type0]) Fact {
+func (th commonSourceTriangleThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], g, h ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(X, g, h)
 }
 
@@ -49,7 +50,7 @@ func (th commonSourceTriangleThm) Read(instance any) commonSourceTriangleReading
 	return commonSourceTriangleReading{fact: Read(th.entry, instance)}
 }
 
-func (th commonSourceTriangleReading) At[Type0 TypePhantom](g, h Typed[Type0]) Fact {
+func (th commonSourceTriangleReading) At[Type0 TypePhantom](g, h ext.Typed[Type0]) Fact {
 	return th.fact.At(g, h)
 }
 
@@ -65,7 +66,7 @@ func (th commonTargetTriangleThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th commonTargetTriangleThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], f, g Typed[Type0]) Fact {
+func (th commonTargetTriangleThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], f, g ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(X, f, g)
 }
 
@@ -77,7 +78,7 @@ func (th commonTargetTriangleThm) Read(instance any) commonTargetTriangleReading
 	return commonTargetTriangleReading{fact: Read(th.entry, instance)}
 }
 
-func (th commonTargetTriangleReading) At[Type0 TypePhantom](f, g Typed[Type0]) Fact {
+func (th commonTargetTriangleReading) At[Type0 TypePhantom](f, g ext.Typed[Type0]) Fact {
 	return th.fact.At(f, g)
 }
 
@@ -93,7 +94,7 @@ func (th facesCompatibleThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th facesCompatibleThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], n, k Typed[Nat], x Typed[Type0]) Fact {
+func (th facesCompatibleThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], n, k ext.Typed[Nat], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(X, n, k, x)
 }
 
@@ -105,7 +106,7 @@ func (th facesCompatibleThm) Read(instance any) facesCompatibleReading {
 	return facesCompatibleReading{fact: Read(th.entry, instance)}
 }
 
-func (th facesCompatibleReading) At[Type0 TypePhantom](n, k Typed[Nat], x Typed[Type0]) Fact {
+func (th facesCompatibleReading) At[Type0 TypePhantom](n, k ext.Typed[Nat], x ext.Typed[Type0]) Fact {
 	return th.fact.At(n, k, x)
 }
 
@@ -121,7 +122,7 @@ func (th hornFacesDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th hornFacesDefThm) At(n, k Typed[Nat]) Fact {
+func (th hornFacesDefThm) At(n, k ext.Typed[Nat]) Fact {
 	return At(th.entry, n, k)
 }
 
@@ -133,7 +134,7 @@ func (th hornFacesMemberThm) DepName() string { return th.entry.Name }
 
 func (th hornFacesMemberThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th hornFacesMemberThm) At(n, k, i Typed[Nat]) Fact {
+func (th hornFacesMemberThm) At(n, k, i ext.Typed[Nat]) Fact {
 	return At(th.entry, n, k, i)
 }
 
@@ -149,7 +150,7 @@ func (th hornFamilyOppositeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th hornFamilyOppositeThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], n, k Typed[Nat], y Typed[Fun[Nat, Type0]]) Fact {
+func (th hornFamilyOppositeThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], n, k ext.Typed[Nat], y ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(X, n, k, y)
 }
 
@@ -165,7 +166,7 @@ func (th hornFamilyReversedThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th hornFamilyReversedThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], n, k Typed[Nat], y Typed[Fun[Nat, Type0]]) Fact {
+func (th hornFamilyReversedThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], n, k ext.Typed[Nat], y ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(X, n, k, y)
 }
 
@@ -181,7 +182,7 @@ func (th hornFillerOppositeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th hornFillerOppositeThm) At[Type0 TypePhantom](d Typed[Fun3[Nat, Nat, Type0, Type0]], n, k Typed[Nat], y Typed[Fun[Nat, Type0]], x Typed[Type0]) Fact {
+func (th hornFillerOppositeThm) At[Type0 TypePhantom](d ext.Typed[ext.Fun3[Nat, Nat, Type0, Type0]], n, k ext.Typed[Nat], y ext.Typed[ext.Fun[Nat, Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(d, n, k, y, x)
 }
 
@@ -197,7 +198,7 @@ func (th hornFillerReversedThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th hornFillerReversedThm) At[Type0 TypePhantom](d Typed[Fun3[Nat, Nat, Type0, Type0]], n, k Typed[Nat], y Typed[Fun[Nat, Type0]], x Typed[Type0]) Fact {
+func (th hornFillerReversedThm) At[Type0 TypePhantom](d ext.Typed[ext.Fun3[Nat, Nat, Type0, Type0]], n, k ext.Typed[Nat], y ext.Typed[ext.Fun[Nat, Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(d, n, k, y, x)
 }
 
@@ -213,7 +214,7 @@ func (th kanComplexThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.ProofEntry)
 }
 
-func (th kanComplexThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]]) Fact {
+func (th kanComplexThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(X)
 }
 
@@ -229,7 +230,7 @@ func (th kanFillThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th kanFillThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], n, k Typed[Nat], y Typed[Fun[Nat, Type0]]) Fact {
+func (th kanFillThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], n, k ext.Typed[Nat], y ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(X, n, k, y)
 }
 
@@ -241,7 +242,7 @@ func (th kanFillThm) Read(instance any) kanFillReading {
 	return kanFillReading{fact: Read(th.entry, instance)}
 }
 
-func (th kanFillReading) At[Type0 TypePhantom](n, k Typed[Nat], y Typed[Fun[Nat, Type0]]) Fact {
+func (th kanFillReading) At[Type0 TypePhantom](n, k ext.Typed[Nat], y ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(n, k, y)
 }
 
@@ -261,7 +262,7 @@ func (th kanPointThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th kanPointThm) At[Type0 TypePhantom](a Typed[Type0]) Fact {
+func (th kanPointThm) At[Type0 TypePhantom](a ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(a)
 }
 
@@ -277,7 +278,7 @@ func (th kanSimplicialSetThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th kanSimplicialSetThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]]) Fact {
+func (th kanSimplicialSetThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(X)
 }
 
@@ -305,7 +306,7 @@ func (th mapHornThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th mapHornThm) At[Type0, Type1 TypePhantom](X Typed[SimplicialOps[Type0]], Y Typed[SimplicialOps[Type1]], F Typed[Fun2[Nat, Type0, Type1]], n, k Typed[Nat], y Typed[Fun[Nat, Type0]]) Fact {
+func (th mapHornThm) At[Type0, Type1 TypePhantom](X ext.Typed[SimplicialOps[Type0]], Y ext.Typed[SimplicialOps[Type1]], F ext.Typed[ext.Fun2[Nat, Type0, Type1]], n, k ext.Typed[Nat], y ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(X, Y, F, n, k, y)
 }
 
@@ -317,7 +318,7 @@ func (th mapHornThm) Read(instance any) mapHornReading {
 	return mapHornReading{fact: Read(th.entry, instance)}
 }
 
-func (th mapHornReading) At[Type0 TypePhantom](n, k Typed[Nat], y Typed[Fun[Nat, Type0]]) Fact {
+func (th mapHornReading) At[Type0 TypePhantom](n, k ext.Typed[Nat], y ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(n, k, y)
 }
 
@@ -333,7 +334,7 @@ func (th oneDimensionalHornFillThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th oneDimensionalHornFillThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], k Typed[Nat], y Typed[Fun[Nat, Type0]]) Fact {
+func (th oneDimensionalHornFillThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], k ext.Typed[Nat], y ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(X, k, y)
 }
 
@@ -345,7 +346,7 @@ func (th oneDimensionalHornFillThm) Read(instance any) oneDimensionalHornFillRea
 	return oneDimensionalHornFillReading{fact: Read(th.entry, instance)}
 }
 
-func (th oneDimensionalHornFillReading) At[Type0 TypePhantom](k Typed[Nat], y Typed[Fun[Nat, Type0]]) Fact {
+func (th oneDimensionalHornFillReading) At[Type0 TypePhantom](k ext.Typed[Nat], y ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(k, y)
 }
 
@@ -361,7 +362,7 @@ func (th oppositeKanThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th oppositeKanThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]]) Fact {
+func (th oppositeKanThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(X)
 }
 
@@ -389,7 +390,7 @@ func (th simplexFillsOwnHornThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th simplexFillsOwnHornThm) At[Type0 TypePhantom](d Typed[Fun3[Nat, Nat, Type0, Type0]], n, k Typed[Nat], x Typed[Type0]) Fact {
+func (th simplexFillsOwnHornThm) At[Type0 TypePhantom](d ext.Typed[ext.Fun3[Nat, Nat, Type0, Type0]], n, k ext.Typed[Nat], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(d, n, k, x)
 }
 
@@ -401,6 +402,6 @@ func (th standardSimplexNotKanThm) DepName() string { return th.entry.Name }
 
 func (th standardSimplexNotKanThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th standardSimplexNotKanThm) At(n Typed[Nat]) Fact {
+func (th standardSimplexNotKanThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }

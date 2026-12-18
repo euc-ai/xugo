@@ -7,6 +7,7 @@
 package linfinity_space
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
@@ -39,7 +40,7 @@ func (th lInfinityBanachThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th lInfinityBanachThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]]) Fact {
+func (th lInfinityBanachThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ)
 }
 
@@ -66,7 +67,7 @@ func (th lInfinityCauchyLimitThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th lInfinityCauchyLimitThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], f Typed[Fun2[Nat, Type0, Complex]]) Fact {
+func (th lInfinityCauchyLimitThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], f ext.Typed[ext.Fun2[Nat, Type0, Complex]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, f)
 }
 
@@ -81,7 +82,7 @@ func (th lInfinityCauchyLimitThm) Read[S interface {
 	return lInfinityCauchyLimitReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th lInfinityCauchyLimitReading[Car0, Car1]) At[Type0 TypePhantom](f Typed[Fun2[Nat, Type0, Complex]]) Fact {
+func (th lInfinityCauchyLimitReading[Car0, Car1]) At[Type0 TypePhantom](f ext.Typed[ext.Fun2[Nat, Type0, Complex]]) Fact {
 	return th.fact.At(f)
 }
 
@@ -97,7 +98,7 @@ func (th lInfinityClassRepresentativeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th lInfinityClassRepresentativeThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], Q Typed[Set[Fun[Type0, Complex]]]) Fact {
+func (th lInfinityClassRepresentativeThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], Q ext.Typed[ext.Set[ext.Fun[Type0, Complex]]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, Q)
 }
 
@@ -112,7 +113,7 @@ func (th lInfinityClassRepresentativeThm) Read[S interface {
 	return lInfinityClassRepresentativeReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th lInfinityClassRepresentativeReading[Car0, Car1]) At[Type0 TypePhantom](Q Typed[Set[Fun[Type0, Complex]]]) Fact {
+func (th lInfinityClassRepresentativeReading[Car0, Car1]) At[Type0 TypePhantom](Q ext.Typed[ext.Set[ext.Fun[Type0, Complex]]]) Fact {
 	return th.fact.At(Q)
 }
 
@@ -128,7 +129,7 @@ func (th lInfinityNormClassThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th lInfinityNormClassThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], f Typed[Fun[Type0, Complex]]) Fact {
+func (th lInfinityNormClassThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], f ext.Typed[ext.Fun[Type0, Complex]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, f)
 }
 
@@ -143,7 +144,7 @@ func (th lInfinityNormClassThm) Read[S interface {
 	return lInfinityNormClassReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th lInfinityNormClassReading[Car0, Car1]) At[Type0 TypePhantom](f Typed[Fun[Type0, Complex]]) Fact {
+func (th lInfinityNormClassReading[Car0, Car1]) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0, Complex]]) Fact {
 	return th.fact.At(f)
 }
 
@@ -159,7 +160,7 @@ func (th lInfinitySeminormThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th lInfinitySeminormThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]]) Fact {
+func (th lInfinitySeminormThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ)
 }
 
@@ -186,7 +187,7 @@ func (th lInfinityToLpThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th lInfinityToLpThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], p Typed[Real]) Fact {
+func (th lInfinityToLpThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], p ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, p)
 }
 
@@ -198,6 +199,6 @@ func (th lInfinityToLpThm) Read(instance any) lInfinityToLpReading {
 	return lInfinityToLpReading{fact: Read(th.entry, instance)}
 }
 
-func (th lInfinityToLpReading) At(p Typed[Real]) Fact {
+func (th lInfinityToLpReading) At(p ext.Typed[Real]) Fact {
 	return th.fact.At(p)
 }

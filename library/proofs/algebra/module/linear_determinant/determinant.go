@@ -14,7 +14,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/submodule"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
-	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
@@ -56,16 +55,8 @@ var BasisChangeCompose = basisChangeComposeThm{family.Add(registry.ProofEntry{
 		S *Expr[Set[B]],
 		n *Expr[Nat],
 		e, g, f *Arrow[Nat, B],
-		given Fact,
+		onM, sub, eIndexed, gIndexed, fIn Fact,
 	) {
-		parts := a.Conjuncts(
-			given,
-			"module_on(R, M)",
-			"submodule(R, M, S)",
-			"indexed_module_basis(R, M, n, e)",
-			"indexed_module_basis(R, restrict_module(M, S), n, g)",
-			"∀j:num. j < n ⇒ f(j) ∈ S")
-		onM, sub, eIndexed, gIndexed, fIn := parts[0], parts[1], parts[2], parts[3], parts[4]
 		W, wDef := a.LetAs[ModuleOps[A, B]]("W", "restrict_module(M, S)")
 		I, iDef := a.LetAs[Set[Nat]]("I", "{i:num | i < n}")
 		E, eDef := a.LetAs[Set[B]]("E", "{e(i):B | i:num | i < n}")
@@ -174,7 +165,6 @@ var BasisChangeCompose = basisChangeComposeThm{family.Add(registry.ProofEntry{
 				b.Show(
 					"basis coordinate coefficients are scalars",
 					By(
-						Normalized,
 						inside,
 						onM,
 						structure,
@@ -189,7 +179,7 @@ var BasisChangeCompose = basisChangeComposeThm{family.Add(registry.ProofEntry{
 		padding := a.Have(
 			"all three matrices vanish outside the finite square",
 			"∀i j:num. ¬(i < n ∧ j < n) ⇒ P(i, j) = R.zero ∧ Q(i, j) = R.zero ∧ Bmat(i, j) = R.zero",
-			By(Normalized, entries))
+			By(entries))
 		pointwise := a.Have(
 			"matrix multiplication composes the coordinate changes",
 			"∀i j:num. matrix_product(R, n, P, Q, i, j) = Bmat(i, j)",
@@ -312,7 +302,7 @@ var BasisChangeCompose = basisChangeComposeThm{family.Add(registry.ProofEntry{
 			}))
 		a.Show(
 			"the matrices agree at every pair of indices",
-			By(Normalized, pointwise))
+			By(pointwise))
 	}),
 })}
 
@@ -547,16 +537,16 @@ var ModuleBasisMatrixAsChange = moduleBasisMatrixAsChangeThm{family.Add(registry
 		}),
 })}
 
-// moduleBasisMatrixOver — the matrix of an endomorphism f of M in an
+// ModuleBasisMatrixOver — the matrix of an endomorphism f of M in an
 // indexed basis e is a matrix over R: it is the coordinate-change matrix
-// from e to the images f(e(j)), and f keeps the basis vectors in M.
-var moduleBasisMatrixOver = moduleBasisMatrixOverThm{family.Add(registry.ProofEntry{
-	Name: "moduleBasisMatrixOver",
-	Key:  "prop_8bd65490c95d4bfa",
+// from e to the images f(e(j)), and f keeps the basis vectors in M, its
+// source module.
+var ModuleBasisMatrixOver = moduleBasisMatrixOverThm{family.Add(registry.ProofEntry{
+	Name: "ModuleBasisMatrixOver",
+	Key:  "prop_2618daa15520f701",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:ring_ops(A). ∀M:module_ops(A, B). ∀n:num. ∀e:(num → B). ∀f:(B → B).",
 		Hypotheses: []string{
-			"module_on(R, M)",
 			"indexed_module_basis(R, M, n, e)",
 			"module_homomorphism(R, M, M, f)",
 		},
@@ -568,20 +558,23 @@ var moduleBasisMatrixOver = moduleBasisMatrixOverThm{family.Add(registry.ProofEn
 		n *Expr[Nat],
 		e *Vec[B, DimN],
 		f *Arrow[B, B],
-		given Fact,
+		basis, linear Fact,
 	) {
 		images := a.Have(
 			"f carries the basis vectors into M",
 			"∀j:num. j < n ⇒ f(e(j)) ∈ M.carrier",
 			By(
-				given,
+				basis,
+				linear,
 				At(linear_independence.IndexedBasisInCarrier, R, M, n, e),
 				module_homomorphism.ModuleHomomorphismDef.At(R, M, M, f)))
 		a.Show(
 			"the matrix of f is the coordinate change to the images of the basis",
 			By(
-				given,
+				basis,
+				linear,
 				images,
+				module_homomorphism.HomSource.At(R, M, M, f),
 				ModuleBasisMatrixAsChange.At(R, M, n, e, f),
 				BasisChangeMatrixOver.At(R, M, n, e, a.VecAs[B, DimN]("λj:num. f(e(j))"))))
 	}),
@@ -811,7 +804,7 @@ var LinearDeterminantFromBasis = linearDeterminantFromBasisThm{family.Add(regist
 						By(
 							K,
 							given,
-							moduleBasisMatrixOver.At(R, M, n, e, f),
+							ModuleBasisMatrixOver.At(R, M, n, e, f),
 							field.RingOn.Read(K),
 							determinant.DeterminantInCarrier.At(R, n, P)))
 					carrier := a.Have(
@@ -920,7 +913,7 @@ func basisDeterminantIndependent(ctx *Script, conjugacy *GoalStackNode) *GoalSta
 					given,
 					BasisChangeInverse.At(R, M, n, h, e),
 					At(conjugacy, R, M, n, e, h, f),
-					moduleBasisMatrixOver.At(R, M, n, e, f),
+					ModuleBasisMatrixOver.At(R, M, n, e, f),
 					module.RingOn.At(R, M),
 					determinant.DeterminantChangeBasis.At(R, n, P, Q, U)))
 		})
@@ -1049,7 +1042,7 @@ var LinearDeterminantCompose = linearDeterminantComposeThm{family.Add(registry.P
 			"both coordinate matrices have entries in the field",
 			"matrix_over(field_ring(K), n, module_basis_matrix(field_ring(K), M, n, e, f)) ∧ "+
 				"matrix_over(field_ring(K), n, module_basis_matrix(field_ring(K), M, n, e, g))",
-			By(given, basis, moduleBasisMatrixOver.At(R, M, n, e, f), moduleBasisMatrixOver.At(R, M, n, e, g)))
+			By(given, basis, ModuleBasisMatrixOver.At(R, M, n, e, f), ModuleBasisMatrixOver.At(R, M, n, e, g)))
 		product := a.Have(
 			"applying f to the columns for g gives the columns of the composite",
 			"matrix_product(field_ring(K), "+
@@ -1187,7 +1180,7 @@ var LinearDeterminantScalar = linearDeterminantScalarThm{family.Add(registry.Pro
 		over := arg.Have(
 			"the matrix of the scaling is a matrix over the field",
 			"matrix_over(field_ring(K), n, P)",
-			By(Normalized, pDef, given, basis, linear, moduleBasisMatrixOver.At(R, M, n, e, scale)))
+			By(Normalized, pDef, given, basis, linear, ModuleBasisMatrixOver.At(R, M, n, e, scale)))
 		entries := arg.Have(
 			"the matrix has a on the diagonal and zero elsewhere in the square",
 			"∀i j:num. i < n ∧ j < n ⇒ P(i, j) = COND(i = j, a, field_ring(K).zero)",
@@ -1241,7 +1234,7 @@ var LinearDeterminantScalar = linearDeterminantScalarThm{family.Add(registry.Pro
 		size := arg.Have(
 			"the diagonal has n entries",
 			"finite(I) ∧ card(I) = n",
-			By(iDef, num_segment.HasSizeBelowStrict.At(n), cardinality.HasSizeDef.At(I, n)))
+			By(iDef, num_segment.FiniteBelowStrict.At(n), num_segment.CardBelowStrict.At(n)))
 		product := arg.Have(
 			"the triangular determinant formula multiplies the diagonal entries",
 			"determinant(field_ring(K), n, P) = module_sum(field_ring(K).mul, field_ring(K).one, I, λi:num. a)",

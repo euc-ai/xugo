@@ -74,7 +74,6 @@ has derivative `exp(log y) = y ≠ 0` at `log y`, log is continuous at
 | `RealLogDef` | `real_log(y) = εx. real_exp(x) = y` |
 | `ExpSums` | `real_sums(λn. real_pow(x, n) / &factorial(n), real_exp(x))` |
 | `ExpZero` | `real_exp(&0) = &1` |
-| `ExpProductTerm` | `Σ_{k∈0 .. n} real_pow(x, k) / &factorial(k) · (real_pow(y, n − k) / &factorial(n − k)) = real_pow(x + y, n) / &factorial(n)` |
 | `ExpAdd` | `real_exp(x + y) = real_exp(x) · real_exp(y)` |
 | `ExpNeg` | `real_exp(−x) = real_inv(real_exp(x))` |
 | `ExpNatMul` | `real_exp(&n · x) = real_pow(real_exp(x), n)` |
@@ -93,6 +92,11 @@ has derivative `exp(log y) = y ≠ 0` at `log y`, log is continuous at
 | `ExpLog` | `&0 < y ⇒ real_exp(real_log(y)) = y` |
 | `LogOne` | `real_log(&1) = &0` |
 | `LogMul` | `&0 < x ∧ &0 < y ⇒ real_log(x · y) = real_log(x) + real_log(y)` |
+| `LogOfNatMul` | The logarithm of a product of positive naturals is the sum of their logarithms. |
+| `LogOfNatPowMul` | The logarithm of k^q·B, for positive naturals k and B, is q·log k + log B. |
+| `LogBlockPowerEventuallyBounded` | When log k ≤ (e/2)·p, the logarithm of k^div(n, p)·B is eventually at most e·n. |
+| `SubexponentialFactorsKeepOrder` | If t ≥ 0 and, for every rate e > 0, sⁿ ≤ k·tⁿ for all large n with a positive count k whose logarithm is at most e·n, then s ≤ t. |
+| `PolynomialFactorsKeepOrder` | If t ≥ 0 and sⁿ ≤ k·tⁿ for every n > 0 with a positive count k at most (n + 1)ᵈ, then s ≤ t. |
 | `LogInv` | `&0 < x ⇒ real_log(real_inv(x)) = −real_log(x)` |
 | `LogDiv` | `&0 < x ∧ &0 < y ⇒ real_log(x / y) = real_log(x) − real_log(y)` |
 | `LogPow` | `&0 < x ⇒ real_log(real_pow(x, n)) = &n · real_log(x)` |
@@ -101,9 +105,24 @@ has derivative `exp(log y) = y ≠ 0` at `log y`, log is continuous at
 | `LogNonneg` | `&1 ≤ x ⇒ &0 ≤ real_log(x)` |
 | `LogPos` | `&1 < x ⇒ &0 < real_log(x)` |
 | `LogPowerLessEq` | for naturals a, b ≥ 1, `a ^ k ≤ b ^ l ⇒ &k * log(&a) ≤ &l * log(&b)` |
+| `PowersOutgrowConstant` | If 0 < b < a, then for every positive constant c some power aⁿ exceeds c·bⁿ. |
 | `LogContinuous` | `&0 < y ⇒ real_continuous_at(real_log, y)` |
 | `LogDerivative` | `&0 < y ⇒ real_derivative_at(real_log, y, real_inv(y))` |
 | `ReciprocalLogTendsToZero` | `(λn. &1 / real_log(&(n + 1))) ⟶ &0` |
+| `ProductExp` | `finite(s) ⇒ Π_{i∈s} exp(g(i)) = exp(Σ_{i∈s} g(i))` |
+
+## Bounds from the derivative (exp_bounds.go)
+
+The tangent bound holds at every x: for x ≥ 0 it is the series bound, and
+for x < 0 the mean value theorem on ⟦x, 0⟧ writes 1 − eˣ as e^z·(−x) with
+z < 0. Raised to the n-th power at ∓t/n, and with Bernoulli's inequality,
+it puts (1 − t/n)ⁿ within t²e^(−t)/n below e^(−t).
+
+| member | statement |
+|---|---|
+| `ExpTangent` | The exponential lies above its tangent at 0: 1 + x ≤ eˣ. |
+| `ExpNegDerivative` | e^(−t) has derivative −e^(−t). |
+| `ExpPowerApproximation` | For 0 ≤ t ≤ n, 0 ≤ e^(−t) − (1 − t/n)^n ≤ t²e^(−t)/n. |
 
 Framework mechanics (family manifest, shared CNF cache, replay) are
 family.go's header and the constitution's.

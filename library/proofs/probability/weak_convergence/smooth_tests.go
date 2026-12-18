@@ -1480,7 +1480,7 @@ var WeakConvergenceSmoothTests = weakConvergenceSmoothTestsThm{family.Add(regist
 								"∃p:num. ∀n:num. "+
 									"    p ≤ n ⇒ "+
 									"    |«lineIntegral»(ν₀(n), λx:real. «cutoff»(K₀, x)) - "+
-									"    «lineIntegral»(ρ₀, λx:real. «cutoff»(K₀, x))| < "+
+									"        «lineIntegral»(ρ₀, λx:real. «cutoff»(K₀, x))| < "+
 									"    min(&1 / &2, ε₀ / (&16 * (B₀ + &1)))",
 								By(
 									cutoffConverges,
@@ -1500,7 +1500,7 @@ var WeakConvergenceSmoothTests = weakConvergenceSmoothTestsThm{family.Add(regist
 								"∃q:num. ∀n:num. "+
 									"    q ≤ n ⇒ "+
 									"    |«lineIntegral»(ν₀(n), λx:real. «clippedTest»(f₀, K₀, x)) - "+
-									"    «lineIntegral»(ρ₀, λx:real. «clippedTest»(f₀, K₀, x))| < "+
+									"        «lineIntegral»(ρ₀, λx:real. «clippedTest»(f₀, K₀, x))| < "+
 									"    ε₀ / &2",
 								By(
 									clippedConverges,
@@ -1525,14 +1525,14 @@ var WeakConvergenceSmoothTests = weakConvergenceSmoothTestsThm{family.Add(regist
 									cutoffGap := c.Have(
 										"the cutoff's integrals under ν(n) and ρ are within δ",
 										"|«lineIntegral»(ν₀(n₀), λx:real. «cutoff»(K₀, x)) - "+
-											"«lineIntegral»(ρ₀, λx:real. «cutoff»(K₀, x))| < "+
+											"    «lineIntegral»(ρ₀, λx:real. «cutoff»(K₀, x))| < "+
 											"min(&1 / &2, ε₀ / (&16 * (B₀ + &1)))",
 										By(pastBoth, cutoffTail),
 									)
 									clippedGap := c.Have(
 										"the clipped test's within ε/2",
 										"|«lineIntegral»(ν₀(n₀), λx:real. «clippedTest»(f₀, K₀, x)) - "+
-											"«lineIntegral»(ρ₀, λx:real. «clippedTest»(f₀, K₀, x))| < "+
+											"    «lineIntegral»(ρ₀, λx:real. «clippedTest»(f₀, K₀, x))| < "+
 											"ε₀ / &2",
 										By(pastBoth, clippedTail),
 									)

@@ -538,6 +538,13 @@ var (
 	IntOfNumMeta = core.MakeConstMeta("int_of_num", core.MakeFun(NumType, IntType))
 )
 
+// The two embeddings `&` writes a numeral through are embeddings of the
+// numerals (ext.IsLiteral): `&n` at ℝ and at ℤ is a literal.
+func init() {
+	ext.DeclareNumeralEmbedding(RealOfNumMeta.Name())
+	ext.DeclareNumeralEmbedding(IntOfNumMeta.Name())
+}
+
 // The integer-domain operator-table dispatch (intOperator above) and the
 // type-directed `&` coercion (build.go astCoerce) are now wired into
 // arithOperator/buildBinOp — the agent surface dispatches `+ - * < ≤ > ≥` to

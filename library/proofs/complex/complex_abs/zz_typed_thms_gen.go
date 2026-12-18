@@ -8,6 +8,7 @@ package complex_abs
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	"github.com/euc-ai/xugo/library/registry"
@@ -32,7 +33,7 @@ func (th absConjThm) DepName() string { return th.entry.Name }
 
 func (th absConjThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th absConjThm) At(z Typed[Complex]) Fact {
+func (th absConjThm) At(z ext.Typed[Complex]) Fact {
 	return At(th.entry, z)
 }
 
@@ -44,7 +45,7 @@ func (th absDivThm) DepName() string { return th.entry.Name }
 
 func (th absDivThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th absDivThm) At(w, v Typed[Complex]) Fact {
+func (th absDivThm) At(w, v ext.Typed[Complex]) Fact {
 	return At(th.entry, w, v)
 }
 
@@ -56,7 +57,7 @@ func (th absEqZeroThm) DepName() string { return th.entry.Name }
 
 func (th absEqZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th absEqZeroThm) At(z Typed[Complex]) Fact {
+func (th absEqZeroThm) At(z ext.Typed[Complex]) Fact {
 	return At(th.entry, z)
 }
 
@@ -76,7 +77,7 @@ func (th absInvThm) DepName() string { return th.entry.Name }
 
 func (th absInvThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th absInvThm) At(z Typed[Complex]) Fact {
+func (th absInvThm) At(z ext.Typed[Complex]) Fact {
 	return At(th.entry, z)
 }
 
@@ -88,7 +89,7 @@ func (th absLePartsThm) DepName() string { return th.entry.Name }
 
 func (th absLePartsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th absLePartsThm) At(z Typed[Complex]) Fact {
+func (th absLePartsThm) At(z ext.Typed[Complex]) Fact {
 	return At(th.entry, z)
 }
 
@@ -100,7 +101,7 @@ func (th absMulThm) DepName() string { return th.entry.Name }
 
 func (th absMulThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th absMulThm) At(z, w Typed[Complex]) Fact {
+func (th absMulThm) At(z, w ext.Typed[Complex]) Fact {
 	return At(th.entry, z, w)
 }
 
@@ -112,7 +113,7 @@ func (th absNegThm) DepName() string { return th.entry.Name }
 
 func (th absNegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th absNegThm) At(z Typed[Complex]) Fact {
+func (th absNegThm) At(z ext.Typed[Complex]) Fact {
 	return At(th.entry, z)
 }
 
@@ -124,7 +125,7 @@ func (th absNonnegThm) DepName() string { return th.entry.Name }
 
 func (th absNonnegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th absNonnegThm) At(z Typed[Complex]) Fact {
+func (th absNonnegThm) At(z ext.Typed[Complex]) Fact {
 	return At(th.entry, z)
 }
 
@@ -136,7 +137,7 @@ func (th absOfNonnegRealThm) DepName() string { return th.entry.Name }
 
 func (th absOfNonnegRealThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th absOfNonnegRealThm) At(x Typed[Real]) Fact {
+func (th absOfNonnegRealThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -148,7 +149,7 @@ func (th absOfRealThm) DepName() string { return th.entry.Name }
 
 func (th absOfRealThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th absOfRealThm) At(x Typed[Real]) Fact {
+func (th absOfRealThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -160,7 +161,7 @@ func (th absOfRealSubThm) DepName() string { return th.entry.Name }
 
 func (th absOfRealSubThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th absOfRealSubThm) At(x, y Typed[Real]) Fact {
+func (th absOfRealSubThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -172,7 +173,7 @@ func (th absPosIffNonzeroThm) DepName() string { return th.entry.Name }
 
 func (th absPosIffNonzeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th absPosIffNonzeroThm) At(z Typed[Complex]) Fact {
+func (th absPosIffNonzeroThm) At(z ext.Typed[Complex]) Fact {
 	return At(th.entry, z)
 }
 
@@ -184,7 +185,7 @@ func (th absPowThm) DepName() string { return th.entry.Name }
 
 func (th absPowThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th absPowThm) At(z Typed[Complex], n Typed[Nat]) Fact {
+func (th absPowThm) At(z ext.Typed[Complex], n ext.Typed[Nat]) Fact {
 	return At(th.entry, z, n)
 }
 
@@ -196,7 +197,7 @@ func (th absRootOfUnityThm) DepName() string { return th.entry.Name }
 
 func (th absRootOfUnityThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th absRootOfUnityThm) At(z Typed[Complex], n Typed[Nat]) Fact {
+func (th absRootOfUnityThm) At(z ext.Typed[Complex], n ext.Typed[Nat]) Fact {
 	return At(th.entry, z, n)
 }
 
@@ -208,7 +209,7 @@ func (th absSquareThm) DepName() string { return th.entry.Name }
 
 func (th absSquareThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th absSquareThm) At(z Typed[Complex]) Fact {
+func (th absSquareThm) At(z ext.Typed[Complex]) Fact {
 	return At(th.entry, z)
 }
 
@@ -220,7 +221,7 @@ func (th absSubCommThm) DepName() string { return th.entry.Name }
 
 func (th absSubCommThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th absSubCommThm) At(z, w Typed[Complex]) Fact {
+func (th absSubCommThm) At(z, w ext.Typed[Complex]) Fact {
 	return At(th.entry, z, w)
 }
 
@@ -232,7 +233,7 @@ func (th absSubTriangleThm) DepName() string { return th.entry.Name }
 
 func (th absSubTriangleThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th absSubTriangleThm) At(x, y, u Typed[Complex]) Fact {
+func (th absSubTriangleThm) At(x, y, u ext.Typed[Complex]) Fact {
 	return At(th.entry, x, y, u)
 }
 
@@ -248,7 +249,7 @@ func (th absSumDominatedThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th absSumDominatedThm) At[Type0 TypePhantom](s Typed[Set[Type0]], F Typed[Fun[Type0, Complex]], g Typed[Fun[Type0, Real]]) Fact {
+func (th absSumDominatedThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], F ext.Typed[ext.Fun[Type0, Complex]], g ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(s, F, g)
 }
 
@@ -260,7 +261,7 @@ func (th absSumDominatedThm) Read(instance any) absSumDominatedReading {
 	return absSumDominatedReading{fact: Read(th.entry, instance)}
 }
 
-func (th absSumDominatedReading) At[Type0 TypePhantom](F Typed[Fun[Type0, Complex]], g Typed[Fun[Type0, Real]]) Fact {
+func (th absSumDominatedReading) At[Type0 TypePhantom](F ext.Typed[ext.Fun[Type0, Complex]], g ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(F, g)
 }
 
@@ -276,7 +277,7 @@ func (th absSumTriangleThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th absSumTriangleThm) At[Type0 TypePhantom](s Typed[Set[Type0]], F Typed[Fun[Type0, Complex]]) Fact {
+func (th absSumTriangleThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], F ext.Typed[ext.Fun[Type0, Complex]]) Fact {
 	return th.Inst[Type0]().At(s, F)
 }
 
@@ -288,7 +289,7 @@ func (th absSumTriangleThm) Read(instance any) absSumTriangleReading {
 	return absSumTriangleReading{fact: Read(th.entry, instance)}
 }
 
-func (th absSumTriangleReading) At[Type0 TypePhantom](F Typed[Fun[Type0, Complex]]) Fact {
+func (th absSumTriangleReading) At[Type0 TypePhantom](F ext.Typed[ext.Fun[Type0, Complex]]) Fact {
 	return th.fact.At(F)
 }
 
@@ -300,7 +301,7 @@ func (th absTriangleThm) DepName() string { return th.entry.Name }
 
 func (th absTriangleThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th absTriangleThm) At(z, w Typed[Complex]) Fact {
+func (th absTriangleThm) At(z, w ext.Typed[Complex]) Fact {
 	return At(th.entry, z, w)
 }
 
@@ -312,7 +313,7 @@ func (th absTriangleReverseThm) DepName() string { return th.entry.Name }
 
 func (th absTriangleReverseThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th absTriangleReverseThm) At(z, w Typed[Complex]) Fact {
+func (th absTriangleReverseThm) At(z, w ext.Typed[Complex]) Fact {
 	return At(th.entry, z, w)
 }
 
@@ -328,7 +329,7 @@ func (th complexAbsDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th complexAbsDefThm) At(z Typed[Complex]) Fact {
+func (th complexAbsDefThm) At(z ext.Typed[Complex]) Fact {
 	return At(th.entry, z)
 }
 
@@ -340,7 +341,7 @@ func (th imLessEqAbsThm) DepName() string { return th.entry.Name }
 
 func (th imLessEqAbsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th imLessEqAbsThm) At(z Typed[Complex]) Fact {
+func (th imLessEqAbsThm) At(z ext.Typed[Complex]) Fact {
 	return At(th.entry, z)
 }
 
@@ -352,7 +353,7 @@ func (th mulConjAbsThm) DepName() string { return th.entry.Name }
 
 func (th mulConjAbsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th mulConjAbsThm) At(z Typed[Complex]) Fact {
+func (th mulConjAbsThm) At(z ext.Typed[Complex]) Fact {
 	return At(th.entry, z)
 }
 
@@ -364,7 +365,7 @@ func (th partsNonexpandingThm) DepName() string { return th.entry.Name }
 
 func (th partsNonexpandingThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th partsNonexpandingThm) At(z, w Typed[Complex]) Fact {
+func (th partsNonexpandingThm) At(z, w ext.Typed[Complex]) Fact {
 	return At(th.entry, z, w)
 }
 
@@ -376,7 +377,7 @@ func (th reLessEqAbsThm) DepName() string { return th.entry.Name }
 
 func (th reLessEqAbsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th reLessEqAbsThm) At(z Typed[Complex]) Fact {
+func (th reLessEqAbsThm) At(z ext.Typed[Complex]) Fact {
 	return At(th.entry, z)
 }
 
@@ -388,6 +389,6 @@ func (th sumSquaresNonnegThm) DepName() string { return th.entry.Name }
 
 func (th sumSquaresNonnegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sumSquaresNonnegThm) At(z Typed[Complex]) Fact {
+func (th sumSquaresNonnegThm) At(z ext.Typed[Complex]) Fact {
 	return At(th.entry, z)
 }

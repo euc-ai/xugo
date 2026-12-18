@@ -8,6 +8,7 @@ package multilinear_polynomial
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
@@ -42,7 +43,7 @@ func (th multilinearCoeffDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th multilinearCoeffDefThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], f Typed[Fun[Set[Type1], Type0]], S Typed[Set[Type1]]) Fact {
+func (th multilinearCoeffDefThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], f ext.Typed[ext.Fun[ext.Set[Type1], Type0]], S ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, f, S)
 }
 
@@ -58,7 +59,7 @@ func (th multilinearCoeffEmptyThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th multilinearCoeffEmptyThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], f Typed[Fun[Set[Type1], Type0]]) Fact {
+func (th multilinearCoeffEmptyThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], f ext.Typed[ext.Fun[ext.Set[Type1], Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, f)
 }
 
@@ -73,7 +74,7 @@ func (th multilinearCoeffEmptyThm) Read[S interface {
 	return multilinearCoeffEmptyReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th multilinearCoeffEmptyReading[Car0]) At[Type0, Type1 TypePhantom](f Typed[Fun[Set[Type1], Type0]]) Fact {
+func (th multilinearCoeffEmptyReading[Car0]) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[ext.Set[Type1], Type0]]) Fact {
 	return th.fact.At(f)
 }
 
@@ -89,7 +90,7 @@ func (th multilinearCoeffInThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th multilinearCoeffInThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], f Typed[Fun[Set[Type1], Type0]], S Typed[Set[Type1]]) Fact {
+func (th multilinearCoeffInThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], f ext.Typed[ext.Fun[ext.Set[Type1], Type0]], S ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, f, S)
 }
 
@@ -104,7 +105,7 @@ func (th multilinearCoeffInThm) Read[S interface {
 	return multilinearCoeffInReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th multilinearCoeffInReading[Car0]) At[Type0, Type1 TypePhantom](f Typed[Fun[Set[Type1], Type0]], S Typed[Set[Type1]]) Fact {
+func (th multilinearCoeffInReading[Car0]) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[ext.Set[Type1], Type0]], S ext.Typed[ext.Set[Type1]]) Fact {
 	return th.fact.At(f, S)
 }
 
@@ -120,7 +121,7 @@ func (th multilinearCoeffInsertThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th multilinearCoeffInsertThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], f Typed[Fun[Set[Type1], Type0]], S Typed[Set[Type1]], x Typed[Type1]) Fact {
+func (th multilinearCoeffInsertThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], f ext.Typed[ext.Fun[ext.Set[Type1], Type0]], S ext.Typed[ext.Set[Type1]], x ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, f, S, x)
 }
 
@@ -135,7 +136,7 @@ func (th multilinearCoeffInsertThm) Read[S interface {
 	return multilinearCoeffInsertReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th multilinearCoeffInsertReading[Car0]) At[Type0, Type1 TypePhantom](f Typed[Fun[Set[Type1], Type0]], S Typed[Set[Type1]], x Typed[Type1]) Fact {
+func (th multilinearCoeffInsertReading[Car0]) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[ext.Set[Type1], Type0]], S ext.Typed[ext.Set[Type1]], x ext.Typed[Type1]) Fact {
 	return th.fact.At(f, S, x)
 }
 
@@ -155,7 +156,7 @@ func (th multilinearEvalDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th multilinearEvalDefThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], c Typed[Fun[Set[Type1], Type0]], X Typed[Set[Type1]]) Fact {
+func (th multilinearEvalDefThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], c ext.Typed[ext.Fun[ext.Set[Type1], Type0]], X ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, c, X)
 }
 
@@ -171,7 +172,7 @@ func (th multilinearEvalEmptyThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th multilinearEvalEmptyThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], c Typed[Fun[Set[Type1], Type0]]) Fact {
+func (th multilinearEvalEmptyThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], c ext.Typed[ext.Fun[ext.Set[Type1], Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, c)
 }
 
@@ -186,7 +187,7 @@ func (th multilinearEvalEmptyThm) Read[S interface {
 	return multilinearEvalEmptyReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th multilinearEvalEmptyReading[Car0]) At[Type0, Type1 TypePhantom](c Typed[Fun[Set[Type1], Type0]]) Fact {
+func (th multilinearEvalEmptyReading[Car0]) At[Type0, Type1 TypePhantom](c ext.Typed[ext.Fun[ext.Set[Type1], Type0]]) Fact {
 	return th.fact.At(c)
 }
 
@@ -202,7 +203,7 @@ func (th multilinearEvalInjectiveThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th multilinearEvalInjectiveThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], c, d Typed[Fun[Set[Type1], Type0]], U, S Typed[Set[Type1]]) Fact {
+func (th multilinearEvalInjectiveThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], c, d ext.Typed[ext.Fun[ext.Set[Type1], Type0]], U, S ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, c, d, U, S)
 }
 
@@ -217,7 +218,7 @@ func (th multilinearEvalInjectiveThm) Read[S interface {
 	return multilinearEvalInjectiveReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th multilinearEvalInjectiveReading[Car0]) At[Type0, Type1 TypePhantom](c, d Typed[Fun[Set[Type1], Type0]], U, S Typed[Set[Type1]]) Fact {
+func (th multilinearEvalInjectiveReading[Car0]) At[Type0, Type1 TypePhantom](c, d ext.Typed[ext.Fun[ext.Set[Type1], Type0]], U, S ext.Typed[ext.Set[Type1]]) Fact {
 	return th.fact.At(c, d, U, S)
 }
 
@@ -233,7 +234,7 @@ func (th multilinearEvalInsertThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th multilinearEvalInsertThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], c Typed[Fun[Set[Type1], Type0]], S Typed[Set[Type1]], x Typed[Type1]) Fact {
+func (th multilinearEvalInsertThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], c ext.Typed[ext.Fun[ext.Set[Type1], Type0]], S ext.Typed[ext.Set[Type1]], x ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, c, S, x)
 }
 
@@ -248,7 +249,7 @@ func (th multilinearEvalInsertThm) Read[S interface {
 	return multilinearEvalInsertReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th multilinearEvalInsertReading[Car0]) At[Type0, Type1 TypePhantom](c Typed[Fun[Set[Type1], Type0]], S Typed[Set[Type1]], x Typed[Type1]) Fact {
+func (th multilinearEvalInsertReading[Car0]) At[Type0, Type1 TypePhantom](c ext.Typed[ext.Fun[ext.Set[Type1], Type0]], S ext.Typed[ext.Set[Type1]], x ext.Typed[Type1]) Fact {
 	return th.fact.At(c, S, x)
 }
 
@@ -264,7 +265,7 @@ func (th multilinearReconstructionThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th multilinearReconstructionThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], U Typed[Set[Type1]], f Typed[Fun[Set[Type1], Type0]]) Fact {
+func (th multilinearReconstructionThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], U ext.Typed[ext.Set[Type1]], f ext.Typed[ext.Fun[ext.Set[Type1], Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, U, f)
 }
 
@@ -279,7 +280,7 @@ func (th multilinearReconstructionThm) Read[S interface {
 	return multilinearReconstructionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th multilinearReconstructionReading[Car0]) At[Type0, Type1 TypePhantom](U Typed[Set[Type1]], f Typed[Fun[Set[Type1], Type0]]) Fact {
+func (th multilinearReconstructionReading[Car0]) At[Type0, Type1 TypePhantom](U ext.Typed[ext.Set[Type1]], f ext.Typed[ext.Fun[ext.Set[Type1], Type0]]) Fact {
 	return th.fact.At(U, f)
 }
 
@@ -295,7 +296,7 @@ func (th multilinearRepresentationThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th multilinearRepresentationThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], U Typed[Set[Type1]], f, c Typed[Fun[Set[Type1], Type0]]) Fact {
+func (th multilinearRepresentationThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], U ext.Typed[ext.Set[Type1]], f, c ext.Typed[ext.Fun[ext.Set[Type1], Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, U, f, c)
 }
 
@@ -310,7 +311,7 @@ func (th multilinearRepresentationThm) Read[S interface {
 	return multilinearRepresentationReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th multilinearRepresentationReading[Car0]) At[Type0, Type1 TypePhantom](U Typed[Set[Type1]], f, c Typed[Fun[Set[Type1], Type0]]) Fact {
+func (th multilinearRepresentationReading[Car0]) At[Type0, Type1 TypePhantom](U ext.Typed[ext.Set[Type1]], f, c ext.Typed[ext.Fun[ext.Set[Type1], Type0]]) Fact {
 	return th.fact.At(U, f, c)
 }
 
@@ -326,7 +327,7 @@ func (th squarefreeExponentSupportThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th squarefreeExponentSupportThm) At[Type0 TypePhantom](T Typed[Set[Type0]]) Fact {
+func (th squarefreeExponentSupportThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -342,7 +343,7 @@ func (th squarefreeMonomialEvalThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th squarefreeMonomialEvalThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], T, X Typed[Set[Type1]]) Fact {
+func (th squarefreeMonomialEvalThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], T, X ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, T, X)
 }
 
@@ -357,7 +358,7 @@ func (th squarefreeMonomialEvalThm) Read[S interface {
 	return squarefreeMonomialEvalReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th squarefreeMonomialEvalReading[Car0]) At[Type1 TypePhantom](T, X Typed[Set[Type1]]) Fact {
+func (th squarefreeMonomialEvalReading[Car0]) At[Type1 TypePhantom](T, X ext.Typed[ext.Set[Type1]]) Fact {
 	return th.fact.At(T, X)
 }
 
@@ -373,7 +374,7 @@ func (th squarefreeMonomialsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th squarefreeMonomialsThm) At[Type0 TypePhantom](U Typed[Set[Type0]]) Fact {
+func (th squarefreeMonomialsThm) At[Type0 TypePhantom](U ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(U)
 }
 
@@ -397,7 +398,7 @@ func (th squarefreePolynomialCoefficientThm) Inst(bindA, bindB TypeBinding) Fact
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th squarefreePolynomialCoefficientThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], U, T Typed[Set[Type1]], c Typed[Fun[Set[Type1], Type0]]) Fact {
+func (th squarefreePolynomialCoefficientThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], U, T ext.Typed[ext.Set[Type1]], c ext.Typed[ext.Fun[ext.Set[Type1], Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, U, T, c)
 }
 
@@ -409,7 +410,7 @@ func (th squarefreePolynomialCoefficientThm) Read(instance any) squarefreePolyno
 	return squarefreePolynomialCoefficientReading{fact: Read(th.entry, instance)}
 }
 
-func (th squarefreePolynomialCoefficientReading) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], c Typed[Fun[Set[Type1], Type0]]) Fact {
+func (th squarefreePolynomialCoefficientReading) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], c ext.Typed[ext.Fun[ext.Set[Type1], Type0]]) Fact {
 	return th.fact.At(R, c)
 }
 
@@ -429,7 +430,7 @@ func (th squarefreePolynomialDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th squarefreePolynomialDefThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], U Typed[Set[Type1]], c Typed[Fun[Set[Type1], Type0]], m Typed[Fun[Type1, Nat]]) Fact {
+func (th squarefreePolynomialDefThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], U ext.Typed[ext.Set[Type1]], c ext.Typed[ext.Fun[ext.Set[Type1], Type0]], m ext.Typed[ext.Fun[Type1, Nat]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, U, c, m)
 }
 
@@ -445,7 +446,7 @@ func (th squarefreePolynomialEvalThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th squarefreePolynomialEvalThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], U, X Typed[Set[Type1]], c Typed[Fun[Set[Type1], Type0]]) Fact {
+func (th squarefreePolynomialEvalThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], U, X ext.Typed[ext.Set[Type1]], c ext.Typed[ext.Fun[ext.Set[Type1], Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, U, X, c)
 }
 
@@ -460,7 +461,7 @@ func (th squarefreePolynomialEvalThm) Read[S interface {
 	return squarefreePolynomialEvalReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th squarefreePolynomialEvalReading[Car0]) At[Type0, Type1 TypePhantom](U, X Typed[Set[Type1]], c Typed[Fun[Set[Type1], Type0]]) Fact {
+func (th squarefreePolynomialEvalReading[Car0]) At[Type0, Type1 TypePhantom](U, X ext.Typed[ext.Set[Type1]], c ext.Typed[ext.Fun[ext.Set[Type1], Type0]]) Fact {
 	return th.fact.At(U, X, c)
 }
 
@@ -476,7 +477,7 @@ func (th squarefreePolynomialInThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th squarefreePolynomialInThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], U Typed[Set[Type1]], c Typed[Fun[Set[Type1], Type0]]) Fact {
+func (th squarefreePolynomialInThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], U ext.Typed[ext.Set[Type1]], c ext.Typed[ext.Fun[ext.Set[Type1], Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, U, c)
 }
 
@@ -491,7 +492,7 @@ func (th squarefreePolynomialInThm) Read[S interface {
 	return squarefreePolynomialInReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th squarefreePolynomialInReading[Car0]) At[Type0, Type1 TypePhantom](U Typed[Set[Type1]], c Typed[Fun[Set[Type1], Type0]]) Fact {
+func (th squarefreePolynomialInReading[Car0]) At[Type0, Type1 TypePhantom](U ext.Typed[ext.Set[Type1]], c ext.Typed[ext.Fun[ext.Set[Type1], Type0]]) Fact {
 	return th.fact.At(U, c)
 }
 
@@ -507,7 +508,7 @@ func (th squarefreePolynomialSupportThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th squarefreePolynomialSupportThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], U Typed[Set[Type1]], c Typed[Fun[Set[Type1], Type0]]) Fact {
+func (th squarefreePolynomialSupportThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], U ext.Typed[ext.Set[Type1]], c ext.Typed[ext.Fun[ext.Set[Type1], Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, U, c)
 }
 
@@ -527,7 +528,7 @@ func (th cubeRingPointDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th cubeRingPointDefThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type1]], x Typed[Type1]) Fact {
+func (th cubeRingPointDefThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], X ext.Typed[ext.Set[Type1]], x ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, X, x)
 }
 
@@ -547,6 +548,6 @@ func (th squarefreeExponentDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th squarefreeExponentDefThm) At[Type0 TypePhantom](T Typed[Set[Type0]], x Typed[Type0]) Fact {
+func (th squarefreeExponentDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(T, x)
 }

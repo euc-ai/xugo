@@ -8,6 +8,7 @@ package prime_distribution
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -21,7 +22,7 @@ func (th bertrandThm) DepName() string { return th.entry.Name }
 
 func (th bertrandThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th bertrandThm) At(n Typed[Nat]) Fact {
+func (th bertrandThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -41,7 +42,7 @@ func (th bertrandLargeThm) DepName() string { return th.entry.Name }
 
 func (th bertrandLargeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th bertrandLargeThm) At(n Typed[Nat]) Fact {
+func (th bertrandLargeThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -53,7 +54,7 @@ func (th bertrandSmallThm) DepName() string { return th.entry.Name }
 
 func (th bertrandSmallThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th bertrandSmallThm) At(n Typed[Nat]) Fact {
+func (th bertrandSmallThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -65,7 +66,7 @@ func (th centralBinomialFactorizationThm) DepName() string { return th.entry.Nam
 
 func (th centralBinomialFactorizationThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th centralBinomialFactorizationThm) At(n Typed[Nat]) Fact {
+func (th centralBinomialFactorizationThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -77,7 +78,7 @@ func (th centralBinomialMultiplicityThm) DepName() string { return th.entry.Name
 
 func (th centralBinomialMultiplicityThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th centralBinomialMultiplicityThm) At(p, n Typed[Nat]) Fact {
+func (th centralBinomialMultiplicityThm) At(p, n ext.Typed[Nat]) Fact {
 	return At(th.entry, p, n)
 }
 
@@ -89,7 +90,7 @@ func (th centralBinomialMultiplicityThm) Read(instance any) centralBinomialMulti
 	return centralBinomialMultiplicityReading{fact: Read(th.entry, instance)}
 }
 
-func (th centralBinomialMultiplicityReading) At(n Typed[Nat]) Fact {
+func (th centralBinomialMultiplicityReading) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -101,7 +102,7 @@ func (th centralBinomialPrimePowerThm) DepName() string { return th.entry.Name }
 
 func (th centralBinomialPrimePowerThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th centralBinomialPrimePowerThm) At(p, n Typed[Nat]) Fact {
+func (th centralBinomialPrimePowerThm) At(p, n ext.Typed[Nat]) Fact {
 	return At(th.entry, p, n)
 }
 
@@ -113,7 +114,7 @@ func (th centralBinomialPrimePowerThm) Read(instance any) centralBinomialPrimePo
 	return centralBinomialPrimePowerReading{fact: Read(th.entry, instance)}
 }
 
-func (th centralBinomialPrimePowerReading) At(n Typed[Nat]) Fact {
+func (th centralBinomialPrimePowerReading) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -125,7 +126,7 @@ func (th centralBinomialUpperBoundThm) DepName() string { return th.entry.Name }
 
 func (th centralBinomialUpperBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th centralBinomialUpperBoundThm) At(m Typed[Nat]) Fact {
+func (th centralBinomialUpperBoundThm) At(m ext.Typed[Nat]) Fact {
 	return At(th.entry, m)
 }
 
@@ -137,7 +138,7 @@ func (th chebyshevBoundsThm) DepName() string { return th.entry.Name }
 
 func (th chebyshevBoundsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th chebyshevBoundsThm) At(n Typed[Nat]) Fact {
+func (th chebyshevBoundsThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -149,7 +150,7 @@ func (th chebyshevLowerPowerThm) DepName() string { return th.entry.Name }
 
 func (th chebyshevLowerPowerThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th chebyshevLowerPowerThm) At(n Typed[Nat]) Fact {
+func (th chebyshevLowerPowerThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -165,7 +166,7 @@ func (th chebyshevPsiDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th chebyshevPsiDefThm) At(n Typed[Nat]) Fact {
+func (th chebyshevPsiDefThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -177,7 +178,7 @@ func (th chebyshevUpperBoundThm) DepName() string { return th.entry.Name }
 
 func (th chebyshevUpperBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th chebyshevUpperBoundThm) At(n Typed[Nat]) Fact {
+func (th chebyshevUpperBoundThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -189,7 +190,7 @@ func (th chebyshevUpperPowerThm) DepName() string { return th.entry.Name }
 
 func (th chebyshevUpperPowerThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th chebyshevUpperPowerThm) At(n Typed[Nat]) Fact {
+func (th chebyshevUpperPowerThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -201,7 +202,7 @@ func (th largePrimeMultiplicityAtMostOneThm) DepName() string { return th.entry.
 
 func (th largePrimeMultiplicityAtMostOneThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th largePrimeMultiplicityAtMostOneThm) At(p, n Typed[Nat]) Fact {
+func (th largePrimeMultiplicityAtMostOneThm) At(p, n ext.Typed[Nat]) Fact {
 	return At(th.entry, p, n)
 }
 
@@ -213,7 +214,7 @@ func (th largePrimeMultiplicityAtMostOneThm) Read(instance any) largePrimeMultip
 	return largePrimeMultiplicityAtMostOneReading{fact: Read(th.entry, instance)}
 }
 
-func (th largePrimeMultiplicityAtMostOneReading) At(n Typed[Nat]) Fact {
+func (th largePrimeMultiplicityAtMostOneReading) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -225,7 +226,7 @@ func (th logPrimeFactorizationThm) DepName() string { return th.entry.Name }
 
 func (th logPrimeFactorizationThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th logPrimeFactorizationThm) At(n Typed[Nat]) Fact {
+func (th logPrimeFactorizationThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -237,7 +238,7 @@ func (th mangoldtDivisorSumThm) DepName() string { return th.entry.Name }
 
 func (th mangoldtDivisorSumThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th mangoldtDivisorSumThm) At(n Typed[Nat]) Fact {
+func (th mangoldtDivisorSumThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -249,7 +250,7 @@ func (th mangoldtLessEqLogThm) DepName() string { return th.entry.Name }
 
 func (th mangoldtLessEqLogThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th mangoldtLessEqLogThm) At(n Typed[Nat]) Fact {
+func (th mangoldtLessEqLogThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -261,7 +262,7 @@ func (th mangoldtNonnegThm) DepName() string { return th.entry.Name }
 
 func (th mangoldtNonnegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th mangoldtNonnegThm) At(n Typed[Nat]) Fact {
+func (th mangoldtNonnegThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -273,7 +274,7 @@ func (th mangoldtPrimePowerThm) DepName() string { return th.entry.Name }
 
 func (th mangoldtPrimePowerThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th mangoldtPrimePowerThm) At(p, k Typed[Nat]) Fact {
+func (th mangoldtPrimePowerThm) At(p, k ext.Typed[Nat]) Fact {
 	return At(th.entry, p, k)
 }
 
@@ -285,7 +286,7 @@ func (th mangoldtPrimePowerThm) Read(instance any) mangoldtPrimePowerReading {
 	return mangoldtPrimePowerReading{fact: Read(th.entry, instance)}
 }
 
-func (th mangoldtPrimePowerReading) At(k Typed[Nat]) Fact {
+func (th mangoldtPrimePowerReading) At(k ext.Typed[Nat]) Fact {
 	return th.fact.At(k)
 }
 
@@ -305,7 +306,7 @@ func (th mangoldtSumByPrimesThm) DepName() string { return th.entry.Name }
 
 func (th mangoldtSumByPrimesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th mangoldtSumByPrimesThm) At(n Typed[Nat], s Typed[Set[Nat]]) Fact {
+func (th mangoldtSumByPrimesThm) At(n ext.Typed[Nat], s ext.Typed[ext.Set[Nat]]) Fact {
 	return At(th.entry, n, s)
 }
 
@@ -317,7 +318,7 @@ func (th middlePrimesDoNotDivideThm) DepName() string { return th.entry.Name }
 
 func (th middlePrimesDoNotDivideThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th middlePrimesDoNotDivideThm) At(n, p Typed[Nat]) Fact {
+func (th middlePrimesDoNotDivideThm) At(n, p ext.Typed[Nat]) Fact {
 	return At(th.entry, n, p)
 }
 
@@ -329,7 +330,7 @@ func (th middlePrimesDoNotDivideThm) Read(instance any) middlePrimesDoNotDivideR
 	return middlePrimesDoNotDivideReading{fact: Read(th.entry, instance)}
 }
 
-func (th middlePrimesDoNotDivideReading) At(n Typed[Nat]) Fact {
+func (th middlePrimesDoNotDivideReading) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -341,7 +342,7 @@ func (th noPrimeBinomialBoundThm) DepName() string { return th.entry.Name }
 
 func (th noPrimeBinomialBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th noPrimeBinomialBoundThm) At(n Typed[Nat]) Fact {
+func (th noPrimeBinomialBoundThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -357,7 +358,7 @@ func (th primeCountingDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th primeCountingDefThm) At(n Typed[Nat]) Fact {
+func (th primeCountingDefThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -369,7 +370,7 @@ func (th primeCountingDoubleBoundThm) DepName() string { return th.entry.Name }
 
 func (th primeCountingDoubleBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th primeCountingDoubleBoundThm) At(m Typed[Nat]) Fact {
+func (th primeCountingDoubleBoundThm) At(m ext.Typed[Nat]) Fact {
 	return At(th.entry, m)
 }
 
@@ -381,7 +382,7 @@ func (th primeCountingLessEqSelfThm) DepName() string { return th.entry.Name }
 
 func (th primeCountingLessEqSelfThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th primeCountingLessEqSelfThm) At(n Typed[Nat]) Fact {
+func (th primeCountingLessEqSelfThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -393,7 +394,7 @@ func (th primeCountingMonotoneThm) DepName() string { return th.entry.Name }
 
 func (th primeCountingMonotoneThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th primeCountingMonotoneThm) At(m, n Typed[Nat]) Fact {
+func (th primeCountingMonotoneThm) At(m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -413,7 +414,7 @@ func (th primeCountingSplitThm) DepName() string { return th.entry.Name }
 
 func (th primeCountingSplitThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th primeCountingSplitThm) At(m, n Typed[Nat]) Fact {
+func (th primeCountingSplitThm) At(m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -433,7 +434,7 @@ func (th primeCountingThroughPsiThm) DepName() string { return th.entry.Name }
 
 func (th primeCountingThroughPsiThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th primeCountingThroughPsiThm) At(m, n Typed[Nat]) Fact {
+func (th primeCountingThroughPsiThm) At(m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -453,7 +454,7 @@ func (th primePowerChosenBaseThm) DepName() string { return th.entry.Name }
 
 func (th primePowerChosenBaseThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th primePowerChosenBaseThm) At(p, k Typed[Nat]) Fact {
+func (th primePowerChosenBaseThm) At(p, k ext.Typed[Nat]) Fact {
 	return At(th.entry, p, k)
 }
 
@@ -465,7 +466,7 @@ func (th primePowerChosenBaseThm) Read(instance any) primePowerChosenBaseReading
 	return primePowerChosenBaseReading{fact: Read(th.entry, instance)}
 }
 
-func (th primePowerChosenBaseReading) At(k Typed[Nat]) Fact {
+func (th primePowerChosenBaseReading) At(k ext.Typed[Nat]) Fact {
 	return th.fact.At(k)
 }
 
@@ -477,7 +478,7 @@ func (th primePowerCountLogBoundThm) DepName() string { return th.entry.Name }
 
 func (th primePowerCountLogBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th primePowerCountLogBoundThm) At(p, n Typed[Nat], s Typed[Set[Nat]]) Fact {
+func (th primePowerCountLogBoundThm) At(p, n ext.Typed[Nat], s ext.Typed[ext.Set[Nat]]) Fact {
 	return At(th.entry, p, n, s)
 }
 
@@ -489,7 +490,7 @@ func (th primePowerCountLogBoundThm) Read(instance any) primePowerCountLogBoundR
 	return primePowerCountLogBoundReading{fact: Read(th.entry, instance)}
 }
 
-func (th primePowerCountLogBoundReading) At(s Typed[Set[Nat]]) Fact {
+func (th primePowerCountLogBoundReading) At(s ext.Typed[ext.Set[Nat]]) Fact {
 	return th.fact.At(s)
 }
 
@@ -501,7 +502,7 @@ func (th primesFiniteThm) DepName() string { return th.entry.Name }
 
 func (th primesFiniteThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th primesFiniteThm) At(n Typed[Nat]) Fact {
+func (th primesFiniteThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -513,7 +514,7 @@ func (th primesSplitThm) DepName() string { return th.entry.Name }
 
 func (th primesSplitThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th primesSplitThm) At(m, n Typed[Nat]) Fact {
+func (th primesSplitThm) At(m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -533,7 +534,7 @@ func (th primorialBoundThm) DepName() string { return th.entry.Name }
 
 func (th primorialBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th primorialBoundThm) At(n Typed[Nat]) Fact {
+func (th primorialBoundThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -557,7 +558,7 @@ func (th primorialDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th primorialDefThm) At(n Typed[Nat]) Fact {
+func (th primorialDefThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -569,7 +570,7 @@ func (th primorialPositiveThm) DepName() string { return th.entry.Name }
 
 func (th primorialPositiveThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th primorialPositiveThm) At(n Typed[Nat]) Fact {
+func (th primorialPositiveThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -581,7 +582,7 @@ func (th primorialSplitThm) DepName() string { return th.entry.Name }
 
 func (th primorialSplitThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th primorialSplitThm) At(m, n Typed[Nat]) Fact {
+func (th primorialSplitThm) At(m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -601,7 +602,7 @@ func (th psiLessEqPiLogThm) DepName() string { return th.entry.Name }
 
 func (th psiLessEqPiLogThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th psiLessEqPiLogThm) At(n Typed[Nat]) Fact {
+func (th psiLessEqPiLogThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -613,7 +614,7 @@ func (th psiLinearBoundThm) DepName() string { return th.entry.Name }
 
 func (th psiLinearBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th psiLinearBoundThm) At(n Typed[Nat]) Fact {
+func (th psiLinearBoundThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -625,7 +626,7 @@ func (th psiMonotoneThm) DepName() string { return th.entry.Name }
 
 func (th psiMonotoneThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th psiMonotoneThm) At(m, n Typed[Nat]) Fact {
+func (th psiMonotoneThm) At(m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -645,7 +646,7 @@ func (th psiNonnegThm) DepName() string { return th.entry.Name }
 
 func (th psiNonnegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th psiNonnegThm) At(n Typed[Nat]) Fact {
+func (th psiNonnegThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -657,7 +658,7 @@ func (th psiRatioBoundThm) DepName() string { return th.entry.Name }
 
 func (th psiRatioBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th psiRatioBoundThm) At(n Typed[Nat]) Fact {
+func (th psiRatioBoundThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -673,6 +674,6 @@ func (th vonMangoldtDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th vonMangoldtDefThm) At(n Typed[Nat]) Fact {
+func (th vonMangoldtDefThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }

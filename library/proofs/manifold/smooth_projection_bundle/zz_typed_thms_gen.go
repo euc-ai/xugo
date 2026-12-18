@@ -8,6 +8,7 @@ package smooth_projection_bundle
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	"github.com/euc-ai/xugo/library/proofs/manifold/smooth_manifold"
@@ -40,7 +41,7 @@ func (th smoothBundleContinuousThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th smoothBundleContinuousThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E Typed[ProjectionBundleOps[Type0]]) Fact {
+func (th smoothBundleContinuousThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], E ext.Typed[ProjectionBundleOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, E)
 }
 
@@ -68,7 +69,7 @@ func (th smoothBundleMapDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th smoothBundleMapDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E, F Typed[ProjectionBundleOps[Type0]], B Typed[Fun3[Type0, Nat, Nat, Complex]]) Fact {
+func (th smoothBundleMapDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], E, F ext.Typed[ProjectionBundleOps[Type0]], B ext.Typed[ext.Fun3[Type0, Nat, Nat, Complex]]) Fact {
 	return th.Inst[Type0]().At(M, E, F, B)
 }
 
@@ -80,7 +81,7 @@ func (th smoothNormalizedInverseThm) DepName() string { return th.entry.Name }
 
 func (th smoothNormalizedInverseThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th smoothNormalizedInverseThm) At(d Typed[Nat], U Typed[Set[Fun[Nat, Real]]], E, F Typed[ProjectionBundleOps[Fun[Nat, Real]]], M, V Typed[Fun3[Fun[Nat, Real], Nat, Nat, Complex]], k, l Typed[Nat]) Fact {
+func (th smoothNormalizedInverseThm) At(d ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], E, F ext.Typed[ProjectionBundleOps[ext.Fun[Nat, Real]]], M, V ext.Typed[ext.Fun3[ext.Fun[Nat, Real], Nat, Nat, Complex]], k, l ext.Typed[Nat]) Fact {
 	return At(th.entry, d, U, E, F, M, V, k, l)
 }
 
@@ -92,7 +93,7 @@ func (th smoothNormalizedInverseThm) Read(instance any) smoothNormalizedInverseR
 	return smoothNormalizedInverseReading{fact: Read(th.entry, instance)}
 }
 
-func (th smoothNormalizedInverseReading) At(d, k, l Typed[Nat]) Fact {
+func (th smoothNormalizedInverseReading) At(d, k, l ext.Typed[Nat]) Fact {
 	return th.fact.At(d, k, l)
 }
 
@@ -112,6 +113,6 @@ func (th smoothProjectionDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th smoothProjectionDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E Typed[ProjectionBundleOps[Type0]]) Fact {
+func (th smoothProjectionDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], E ext.Typed[ProjectionBundleOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, E)
 }

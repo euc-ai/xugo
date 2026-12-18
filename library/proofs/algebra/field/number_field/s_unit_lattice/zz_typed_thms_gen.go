@@ -8,6 +8,7 @@ package s_unit_lattice
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/symmetric_group"
@@ -36,7 +37,7 @@ func (th equivariantSUnitsThm) DepName() string { return th.entry.Name }
 
 func (th equivariantSUnitsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th equivariantSUnitsThm) At(F, E Typed[FieldOps[Complex]], S Typed[Set[Set[Complex]]]) Fact {
+func (th equivariantSUnitsThm) At(F, E ext.Typed[FieldOps[Complex]], S ext.Typed[ext.Set[ext.Set[Complex]]]) Fact {
 	return At(th.entry, F, E, S)
 }
 
@@ -48,7 +49,7 @@ func (th equivariantSUnitsThm) Read(instance any) equivariantSUnitsReading {
 	return equivariantSUnitsReading{fact: Read(th.entry, instance)}
 }
 
-func (th equivariantSUnitsReading) At(S Typed[Set[Set[Complex]]]) Fact {
+func (th equivariantSUnitsReading) At(S ext.Typed[ext.Set[ext.Set[Complex]]]) Fact {
 	return th.fact.At(S)
 }
 
@@ -60,7 +61,7 @@ func (th herbrandSUnitsThm) DepName() string { return th.entry.Name }
 
 func (th herbrandSUnitsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th herbrandSUnitsThm) At(F, E Typed[FieldOps[Complex]], S Typed[Set[Set[Complex]]], s Typed[Permutation[Complex]]) Fact {
+func (th herbrandSUnitsThm) At(F, E ext.Typed[FieldOps[Complex]], S ext.Typed[ext.Set[ext.Set[Complex]]], s ext.Typed[Permutation[Complex]]) Fact {
 	return At(th.entry, F, E, S, s)
 }
 
@@ -72,7 +73,7 @@ func (th herbrandSUnitsThm) Read(instance any) herbrandSUnitsReading {
 	return herbrandSUnitsReading{fact: Read(th.entry, instance)}
 }
 
-func (th herbrandSUnitsReading) At(S Typed[Set[Set[Complex]]], s Typed[Permutation[Complex]]) Fact {
+func (th herbrandSUnitsReading) At(S ext.Typed[ext.Set[ext.Set[Complex]]], s ext.Typed[Permutation[Complex]]) Fact {
 	return th.fact.At(S, s)
 }
 
@@ -88,7 +89,7 @@ func (th sActionDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th sActionDefThm) At(K Typed[FieldOps[Complex]], g Typed[Permutation[Complex]], z Typed[Prod[Set[Complex], Set[Fun[Complex, Complex]]]]) Fact {
+func (th sActionDefThm) At(K ext.Typed[FieldOps[Complex]], g ext.Typed[Permutation[Complex]], z ext.Typed[ext.Prod[ext.Set[Complex], ext.Set[ext.Fun[Complex, Complex]]]]) Fact {
 	return At(th.entry, K, g, z)
 }
 
@@ -104,7 +105,7 @@ func (th sGeneratorsDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th sGeneratorsDefThm) At(F, E Typed[FieldOps[Complex]], S Typed[Set[Set[Complex]]], u Typed[Fun[Prod[Set[Complex], Set[Fun[Complex, Complex]]], Complex]]) Fact {
+func (th sGeneratorsDefThm) At(F, E ext.Typed[FieldOps[Complex]], S ext.Typed[ext.Set[ext.Set[Complex]]], u ext.Typed[ext.Fun[ext.Prod[ext.Set[Complex], ext.Set[ext.Fun[Complex, Complex]]], Complex]]) Fact {
 	return At(th.entry, F, E, S, u)
 }
 
@@ -118,7 +119,7 @@ func (th sLogDefThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th sLogDefThm) DefinedConstant() core.ConstTermMeta { return registry.DefinedConstant(th.entry) }
 
-func (th sLogDefThm) At(K Typed[FieldOps[Complex]], z Typed[Prod[Set[Complex], Set[Fun[Complex, Complex]]]], x Typed[Complex]) Fact {
+func (th sLogDefThm) At(K ext.Typed[FieldOps[Complex]], z ext.Typed[ext.Prod[ext.Set[Complex], ext.Set[ext.Fun[Complex, Complex]]]], x ext.Typed[Complex]) Fact {
 	return At(th.entry, K, z, x)
 }
 
@@ -134,7 +135,7 @@ func (th sOrbitsDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th sOrbitsDefThm) At(F, E Typed[FieldOps[Complex]], S Typed[Set[Set[Complex]]]) Fact {
+func (th sOrbitsDefThm) At(F, E ext.Typed[FieldOps[Complex]], S ext.Typed[ext.Set[ext.Set[Complex]]]) Fact {
 	return At(th.entry, F, E, S)
 }
 
@@ -150,7 +151,7 @@ func (th sPlacesDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th sPlacesDefThm) At(K Typed[FieldOps[Complex]], S Typed[Set[Set[Complex]]]) Fact {
+func (th sPlacesDefThm) At(K ext.Typed[FieldOps[Complex]], S ext.Typed[ext.Set[ext.Set[Complex]]]) Fact {
 	return At(th.entry, K, S)
 }
 
@@ -162,7 +163,7 @@ func (th sUnitLatticeThm) DepName() string { return th.entry.Name }
 
 func (th sUnitLatticeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sUnitLatticeThm) At(K Typed[FieldOps[Complex]], S Typed[Set[Set[Complex]]]) Fact {
+func (th sUnitLatticeThm) At(K ext.Typed[FieldOps[Complex]], S ext.Typed[ext.Set[ext.Set[Complex]]]) Fact {
 	return At(th.entry, K, S)
 }
 
@@ -174,7 +175,7 @@ func (th sUnitLatticeThm) Read(instance any) sUnitLatticeReading {
 	return sUnitLatticeReading{fact: Read(th.entry, instance)}
 }
 
-func (th sUnitLatticeReading) At(S Typed[Set[Set[Complex]]]) Fact {
+func (th sUnitLatticeReading) At(S ext.Typed[ext.Set[ext.Set[Complex]]]) Fact {
 	return th.fact.At(S)
 }
 
@@ -186,7 +187,7 @@ func (th sUnitPermutationIndexThm) DepName() string { return th.entry.Name }
 
 func (th sUnitPermutationIndexThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sUnitPermutationIndexThm) At(F, E Typed[FieldOps[Complex]], S Typed[Set[Set[Complex]]], u Typed[Fun[Prod[Set[Complex], Set[Fun[Complex, Complex]]], Complex]]) Fact {
+func (th sUnitPermutationIndexThm) At(F, E ext.Typed[FieldOps[Complex]], S ext.Typed[ext.Set[ext.Set[Complex]]], u ext.Typed[ext.Fun[ext.Prod[ext.Set[Complex], ext.Set[ext.Fun[Complex, Complex]]], Complex]]) Fact {
 	return At(th.entry, F, E, S, u)
 }
 
@@ -198,7 +199,7 @@ func (th sUnitPermutationIndexThm) Read(instance any) sUnitPermutationIndexReadi
 	return sUnitPermutationIndexReading{fact: Read(th.entry, instance)}
 }
 
-func (th sUnitPermutationIndexReading) At(S Typed[Set[Set[Complex]]], u Typed[Fun[Prod[Set[Complex], Set[Fun[Complex, Complex]]], Complex]]) Fact {
+func (th sUnitPermutationIndexReading) At(S ext.Typed[ext.Set[ext.Set[Complex]]], u ext.Typed[ext.Fun[ext.Prod[ext.Set[Complex], ext.Set[ext.Fun[Complex, Complex]]], Complex]]) Fact {
 	return th.fact.At(S, u)
 }
 
@@ -214,7 +215,7 @@ func (th sUnitsDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th sUnitsDefThm) At(K Typed[FieldOps[Complex]], S Typed[Set[Set[Complex]]]) Fact {
+func (th sUnitsDefThm) At(K ext.Typed[FieldOps[Complex]], S ext.Typed[ext.Set[ext.Set[Complex]]]) Fact {
 	return At(th.entry, K, S)
 }
 
@@ -228,6 +229,6 @@ func (th sWordDefThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th sWordDefThm) DefinedConstant() core.ConstTermMeta { return registry.DefinedConstant(th.entry) }
 
-func (th sWordDefThm) At(E Typed[FieldOps[Complex]], S Typed[Set[Set[Complex]]], u Typed[Fun[Prod[Set[Complex], Set[Fun[Complex, Complex]]], Complex]], a Typed[Fun[Prod[Set[Complex], Set[Fun[Complex, Complex]]], Int]]) Fact {
+func (th sWordDefThm) At(E ext.Typed[FieldOps[Complex]], S ext.Typed[ext.Set[ext.Set[Complex]]], u ext.Typed[ext.Fun[ext.Prod[ext.Set[Complex], ext.Set[ext.Fun[Complex, Complex]]], Complex]], a ext.Typed[ext.Fun[ext.Prod[ext.Set[Complex], ext.Set[ext.Fun[Complex, Complex]]], Int]]) Fact {
 	return At(th.entry, E, S, u, a)
 }

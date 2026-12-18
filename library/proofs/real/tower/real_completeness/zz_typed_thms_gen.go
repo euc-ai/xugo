@@ -7,6 +7,7 @@
 package real_completeness
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/real/tower/internal/eudoxus_slope"
 	"github.com/euc-ai/xugo/library/proofs/real/tower/internal/nonneg_real"
@@ -33,7 +34,7 @@ func (th archThm) DepName() string { return th.entry.Name }
 
 func (th archThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th archThm) At(x Typed[Nadd]) Fact {
+func (th archThm) At(x ext.Typed[Nadd]) Fact {
 	return At(th.entry, x)
 }
 
@@ -45,7 +46,7 @@ func (th archLemmaThm) DepName() string { return th.entry.Name }
 
 func (th archLemmaThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th archLemmaThm) At(x, y, z Typed[Nadd]) Fact {
+func (th archLemmaThm) At(x, y, z ext.Typed[Nadd]) Fact {
 	return At(th.entry, x, y, z)
 }
 
@@ -65,7 +66,7 @@ func (th hrealCompleteThm) DepName() string { return th.entry.Name }
 
 func (th hrealCompleteThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th hrealCompleteThm) At(Q Typed[Set[Hreal]]) Fact {
+func (th hrealCompleteThm) At(Q ext.Typed[ext.Set[Hreal]]) Fact {
 	return At(th.entry, Q)
 }
 
@@ -77,7 +78,7 @@ func (th naddCompleteThm) DepName() string { return th.entry.Name }
 
 func (th naddCompleteThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th naddCompleteThm) At(P Typed[Set[Nadd]]) Fact {
+func (th naddCompleteThm) At(P ext.Typed[ext.Set[Nadd]]) Fact {
 	return At(th.entry, P)
 }
 
@@ -89,7 +90,7 @@ func (th realCompleteThm) DepName() string { return th.entry.Name }
 
 func (th realCompleteThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th realCompleteThm) At(P Typed[Set[Real]]) Fact {
+func (th realCompleteThm) At(P ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, P)
 }
 
@@ -101,7 +102,7 @@ func (th realCompleteSomePosThm) DepName() string { return th.entry.Name }
 
 func (th realCompleteSomePosThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th realCompleteSomePosThm) At(P Typed[Set[Real]]) Fact {
+func (th realCompleteSomePosThm) At(P ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, P)
 }
 

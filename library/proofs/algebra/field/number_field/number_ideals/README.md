@@ -8,3 +8,4 @@ In the ring of integers every nonzero ideal has a finite quotient and the ring i
 |---|---|
 | `NumberRingFactorization` | Every nonzero ideal in a ring of integers is invertible and has a unique finite prime ideal exponent factorization |
 | `NumberFractionalIdeals` | Fractional ideals of a number ring are invertible exactly when they are bounded |
+| `UnitIdealExponents` | The ring of integers, as a fractional ideal of itself, has exponent 0 at every maximal ideal. |

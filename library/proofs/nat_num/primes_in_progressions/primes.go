@@ -48,12 +48,12 @@ var ProgressionPrimeDensity = progressionPrimeDensityThm{family.Add(registry.Pro
 			"    ∀σ:real. " +
 			"        &1 < σ ∧ σ < &1 + δ ⇒ " +
 			"        |complex_of_real(σ - &1) * " +
-			"        dirichlet_series(λn:num. " +
-			"                COND(nat_prime(n) ∧ n ≡ a (mod q), " +
-			"                    complex_of_real(log(&n)), " +
-			"                    complex_of_real(&0)), " +
-			"            complex_of_real(σ)) - " +
-			"        complex_of_real(&1 / &(totient(q)))| < " +
+			"            dirichlet_series(λn:num. " +
+			"                    COND(nat_prime(n) ∧ n ≡ a (mod q), " +
+			"                        complex_of_real(log(&n)), " +
+			"                        complex_of_real(&0)), " +
+			"                complex_of_real(σ)) - " +
+			"            complex_of_real(&1 / &(totient(q)))| < " +
 			"        ε",
 	}, func(
 		arg *Argument,
@@ -71,7 +71,7 @@ var ProgressionPrimeDensity = progressionPrimeDensityThm{family.Add(registry.Pro
 				Binders:    "∀σ:real.",
 				Hypotheses: []string{"&1 < σ"},
 				Conclusion: "|dirichlet_series(λn:num. complex_of_real(F(n)), complex_of_real(σ)) - " +
-					"dirichlet_series(λn:num. complex_of_real(G(n)), complex_of_real(σ))| ≤ " +
+					"    dirichlet_series(λn:num. complex_of_real(G(n)), complex_of_real(σ))| ≤ " +
 					"M",
 			},
 			Derive(func(b *Argument) {
@@ -403,7 +403,7 @@ var PrimesInProgression = primesInProgressionThm{family.Add(registry.ProofEntry{
 						"    (∀s:real. "+
 						"        &1 < s ∧ s < &1 + δ ⇒ "+
 						"        |complex_of_real(s - &1) * dirichlet_series(f, complex_of_real(s)) - "+
-						"        complex_of_real(r)| < "+
+						"            complex_of_real(r)| < "+
 						"        r / &2)",
 					ByArith(
 						qPositive,

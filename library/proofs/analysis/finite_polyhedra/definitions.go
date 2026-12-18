@@ -34,18 +34,32 @@ var PlaneHullDef = planeHullDefThm{family.Define(registry.DefEntry{
 	},
 })}
 
+// PlaneTapDef — a tap is an affine function on the plane stored as a
+// vector: its first two coordinates are the slope and its third the
+// intercept, and its value at x is the slope's dot product with x plus
+// the intercept.
+var PlaneTapDef = planeTapDefThm{family.Define(registry.DefEntry{
+	Name:  "PlaneTapDef",
+	Key:   "prop_55a946a744967d81",
+	Const: "plane_tap",
+	Type:  "(num → real) → (num → real) → real",
+	Equations: []string{
+		"∀u x:(num → real). plane_tap(u, x) = dot⟨2⟩(real_add, real_mul, u, x) + u(2)",
+	},
+})}
+
 var PlaneCutsDef = planeCutsDefThm{family.Define(registry.DefEntry{
-	Name:  "PlaneCutsDef",
-	Key:   "prop_81bd1655bcf2d596",
-	Deps:  []registry.EntryLike{},
+	Name: "PlaneCutsDef",
+	Key:  "prop_4743062f98a115be",
+	Deps: []registry.EntryLike{
+		PlaneTapDef,
+	},
 	Const: "plane_cuts",
 	Type:  "set(num → real) → set(num → real)",
 	Equations: []string{
 		"∀S:set(num → real). " +
 			"    plane_cuts(S) = " +
-			"    {x:num → real | " +
-			"        vec⟨2⟩(real_of_num(0), x) ∧ " +
-			"        (∀u:(num → real). u ∈ S ⇒ dot⟨2⟩(real_add, real_mul, u, x) ≤ u(2))}",
+			"    {x:num → real | vec⟨2⟩(real_of_num(0), x) ∧ (∀u:(num → real). u ∈ S ⇒ plane_tap(u, x) ≤ &0)}",
 	},
 })}
 

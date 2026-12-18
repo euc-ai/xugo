@@ -8,6 +8,7 @@ package martingale
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/datatypes/option"
 	"github.com/euc-ai/xugo/library/proofs/real/extended_nonneg_real"
@@ -38,7 +39,7 @@ func (th martingaleAdaptedIntegrableThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th martingaleAdaptedIntegrableThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], F Typed[Fun2[Nat, Set[Type0], Bool]], M Typed[Fun2[Nat, Type0, Real]]) Fact {
+func (th martingaleAdaptedIntegrableThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], F ext.Typed[ext.Fun2[Nat, ext.Set[Type0], Bool]], M ext.Typed[ext.Fun2[Nat, Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, F, M)
 }
 
@@ -62,7 +63,7 @@ func (th martingaleConditionalThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th martingaleConditionalThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], F Typed[Fun2[Nat, Set[Type0], Bool]], M Typed[Fun2[Nat, Type0, Real]], m, n Typed[Nat]) Fact {
+func (th martingaleConditionalThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], F ext.Typed[ext.Fun2[Nat, ext.Set[Type0], Bool]], M ext.Typed[ext.Fun2[Nat, Type0, Real]], m, n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, F, M, m, n)
 }
 
@@ -74,7 +75,7 @@ func (th martingaleConditionalThm) Read(instance any) martingaleConditionalReadi
 	return martingaleConditionalReading{fact: Read(th.entry, instance)}
 }
 
-func (th martingaleConditionalReading) At(m, n Typed[Nat]) Fact {
+func (th martingaleConditionalReading) At(m, n ext.Typed[Nat]) Fact {
 	return th.fact.At(m, n)
 }
 
@@ -94,7 +95,7 @@ func (th martingaleDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th martingaleDefThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], F Typed[Fun2[Nat, Set[Type0], Bool]], M Typed[Fun2[Nat, Type0, Real]]) Fact {
+func (th martingaleDefThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], F ext.Typed[ext.Fun2[Nat, ext.Set[Type0], Bool]], M ext.Typed[ext.Fun2[Nat, Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, F, M)
 }
 
@@ -114,7 +115,7 @@ func (th martingaleDifferenceRowDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th martingaleDifferenceRowDefThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], F Typed[Fun2[Nat, Set[Type0], Bool]], n Typed[Nat], ξ, v Typed[Fun2[Nat, Type0, Real]]) Fact {
+func (th martingaleDifferenceRowDefThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], F ext.Typed[ext.Fun2[Nat, ext.Set[Type0], Bool]], n ext.Typed[Nat], ξ, v ext.Typed[ext.Fun2[Nat, Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, F, n, ξ, v)
 }
 
@@ -130,7 +131,7 @@ func (th martingaleTransformThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th martingaleTransformThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], F Typed[Fun2[Nat, Set[Type0], Bool]], M, H Typed[Fun2[Nat, Type0, Real]]) Fact {
+func (th martingaleTransformThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], F ext.Typed[ext.Fun2[Nat, ext.Set[Type0], Bool]], M, H ext.Typed[ext.Fun2[Nat, Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, F, M, H)
 }
 
@@ -142,7 +143,7 @@ func (th martingaleTransformThm) Read(instance any) martingaleTransformReading {
 	return martingaleTransformReading{fact: Read(th.entry, instance)}
 }
 
-func (th martingaleTransformReading) At[Type0 TypePhantom](H Typed[Fun2[Nat, Type0, Real]]) Fact {
+func (th martingaleTransformReading) At[Type0 TypePhantom](H ext.Typed[ext.Fun2[Nat, Type0, Real]]) Fact {
 	return th.fact.At(H)
 }
 
@@ -162,7 +163,7 @@ func (th martingaleTransformDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th martingaleTransformDefThm) At[Type0 TypePhantom](M, H Typed[Fun2[Nat, Type0, Real]], n Typed[Nat], x Typed[Type0]) Fact {
+func (th martingaleTransformDefThm) At[Type0 TypePhantom](M, H ext.Typed[ext.Fun2[Nat, Type0, Real]], n ext.Typed[Nat], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, H, n, x)
 }
 
@@ -178,7 +179,7 @@ func (th stoppedMartingaleThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th stoppedMartingaleThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], F Typed[Fun2[Nat, Set[Type0], Bool]], M Typed[Fun2[Nat, Type0, Real]], T Typed[Fun[Type0, Option[Nat]]]) Fact {
+func (th stoppedMartingaleThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], F ext.Typed[ext.Fun2[Nat, ext.Set[Type0], Bool]], M ext.Typed[ext.Fun2[Nat, Type0, Real]], T ext.Typed[ext.Fun[Type0, Option[Nat]]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, F, M, T)
 }
 
@@ -190,7 +191,7 @@ func (th stoppedMartingaleThm) Read(instance any) stoppedMartingaleReading {
 	return stoppedMartingaleReading{fact: Read(th.entry, instance)}
 }
 
-func (th stoppedMartingaleReading) At[Type0 TypePhantom](T Typed[Fun[Type0, Option[Nat]]]) Fact {
+func (th stoppedMartingaleReading) At[Type0 TypePhantom](T ext.Typed[ext.Fun[Type0, Option[Nat]]]) Fact {
 	return th.fact.At(T)
 }
 
@@ -206,7 +207,7 @@ func (th stoppedMartingaleDifferencesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th stoppedMartingaleDifferencesThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], F Typed[Fun2[Nat, Set[Type0], Bool]], n Typed[Nat], ξ, v Typed[Fun2[Nat, Type0, Real]], c Typed[Real]) Fact {
+func (th stoppedMartingaleDifferencesThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], F ext.Typed[ext.Fun2[Nat, ext.Set[Type0], Bool]], n ext.Typed[Nat], ξ, v ext.Typed[ext.Fun2[Nat, Type0, Real]], c ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, F, n, ξ, v, c)
 }
 
@@ -218,7 +219,7 @@ func (th stoppedMartingaleDifferencesThm) Read(instance any) stoppedMartingaleDi
 	return stoppedMartingaleDifferencesReading{fact: Read(th.entry, instance)}
 }
 
-func (th stoppedMartingaleDifferencesReading) At(c Typed[Real]) Fact {
+func (th stoppedMartingaleDifferencesReading) At(c ext.Typed[Real]) Fact {
 	return th.fact.At(c)
 }
 
@@ -234,7 +235,7 @@ func (th stoppedSupermartingaleThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th stoppedSupermartingaleThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], F Typed[Fun2[Nat, Set[Type0], Bool]], M Typed[Fun2[Nat, Type0, Real]], T Typed[Fun[Type0, Option[Nat]]]) Fact {
+func (th stoppedSupermartingaleThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], F ext.Typed[ext.Fun2[Nat, ext.Set[Type0], Bool]], M ext.Typed[ext.Fun2[Nat, Type0, Real]], T ext.Typed[ext.Fun[Type0, Option[Nat]]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, F, M, T)
 }
 
@@ -246,7 +247,7 @@ func (th stoppedSupermartingaleThm) Read(instance any) stoppedSupermartingaleRea
 	return stoppedSupermartingaleReading{fact: Read(th.entry, instance)}
 }
 
-func (th stoppedSupermartingaleReading) At[Type0 TypePhantom](T Typed[Fun[Type0, Option[Nat]]]) Fact {
+func (th stoppedSupermartingaleReading) At[Type0 TypePhantom](T ext.Typed[ext.Fun[Type0, Option[Nat]]]) Fact {
 	return th.fact.At(T)
 }
 
@@ -266,6 +267,6 @@ func (th supermartingaleDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th supermartingaleDefThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], F Typed[Fun2[Nat, Set[Type0], Bool]], M Typed[Fun2[Nat, Type0, Real]]) Fact {
+func (th supermartingaleDefThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], F ext.Typed[ext.Fun2[Nat, ext.Set[Type0], Bool]], M ext.Typed[ext.Fun2[Nat, Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, F, M)
 }

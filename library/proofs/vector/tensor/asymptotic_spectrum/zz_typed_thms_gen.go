@@ -8,6 +8,7 @@ package asymptotic_spectrum
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
@@ -44,7 +45,7 @@ func (th asymptoticSpectrumDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th asymptoticSpectrumDefThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], J Typed[Set[Type1]], φ Typed[Fun[SiteTensor[Type0, Type1], Real]]) Fact {
+func (th asymptoticSpectrumDefThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]], φ ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, φ)
 }
 
@@ -60,7 +61,7 @@ func (th spectralDiagonalThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th spectralDiagonalThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], J Typed[Set[Type1]], φ Typed[Fun[SiteTensor[Type0, Type1], Real]], L Typed[Set[Fun[Nat, Nat]]]) Fact {
+func (th spectralDiagonalThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]], φ ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]], L ext.Typed[ext.Set[ext.Fun[Nat, Nat]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, φ, L)
 }
 
@@ -75,7 +76,7 @@ func (th spectralDiagonalThm) Read[S interface {
 	return spectralDiagonalReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th spectralDiagonalReading[Car0]) At[Type0, Type1 TypePhantom](J Typed[Set[Type1]], φ Typed[Fun[SiteTensor[Type0, Type1], Real]], L Typed[Set[Fun[Nat, Nat]]]) Fact {
+func (th spectralDiagonalReading[Car0]) At[Type0, Type1 TypePhantom](J ext.Typed[ext.Set[Type1]], φ ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]], L ext.Typed[ext.Set[ext.Fun[Nat, Nat]]]) Fact {
 	return th.fact.At(J, φ, L)
 }
 
@@ -91,7 +92,7 @@ func (th spectralDiagonalPowerThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th spectralDiagonalPowerThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], J, S Typed[Set[Type1]], φ Typed[Fun[SiteTensor[Type0, Type1], Real]], L Typed[Set[Fun[Nat, Nat]]]) Fact {
+func (th spectralDiagonalPowerThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J, S ext.Typed[ext.Set[Type1]], φ ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]], L ext.Typed[ext.Set[ext.Fun[Nat, Nat]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, S, φ, L)
 }
 
@@ -106,7 +107,7 @@ func (th spectralDiagonalPowerThm) Read[S interface {
 	return spectralDiagonalPowerReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th spectralDiagonalPowerReading[Car0]) At[Type0, Type1 TypePhantom](J, S Typed[Set[Type1]], φ Typed[Fun[SiteTensor[Type0, Type1], Real]], L Typed[Set[Fun[Nat, Nat]]]) Fact {
+func (th spectralDiagonalPowerReading[Car0]) At[Type0, Type1 TypePhantom](J, S ext.Typed[ext.Set[Type1]], φ ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]], L ext.Typed[ext.Set[ext.Fun[Nat, Nat]]]) Fact {
 	return th.fact.At(J, S, φ, L)
 }
 
@@ -122,7 +123,7 @@ func (th spectralDirectSumThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th spectralDirectSumThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], J Typed[Set[Type1]], φ Typed[Fun[SiteTensor[Type0, Type1], Real]], T, U Typed[SiteTensor[Type0, Type1]]) Fact {
+func (th spectralDirectSumThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]], φ ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]], T, U ext.Typed[SiteTensor[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, φ, T, U)
 }
 
@@ -134,8 +135,39 @@ func (th spectralDirectSumThm) Read(instance any) spectralDirectSumReading {
 	return spectralDirectSumReading{fact: Read(th.entry, instance)}
 }
 
-func (th spectralDirectSumReading) At[Type0, Type1 TypePhantom](T, U Typed[SiteTensor[Type0, Type1]]) Fact {
+func (th spectralDirectSumReading) At[Type0, Type1 TypePhantom](T, U ext.Typed[SiteTensor[Type0, Type1]]) Fact {
 	return th.fact.At(T, U)
+}
+
+type spectralFiniteSumBoundThm struct{ entry *registry.ProofEntry }
+
+func (th spectralFiniteSumBoundThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th spectralFiniteSumBoundThm) DepName() string { return th.entry.Name }
+
+func (th spectralFiniteSumBoundThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th spectralFiniteSumBoundThm) Inst(bindA, bindB, bindD TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindD)
+}
+
+func (th spectralFiniteSumBoundThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]], T ext.Typed[SiteTensor[Type0, Type1]], f ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]], a ext.Typed[Real], S ext.Typed[ext.Set[Type2]], G ext.Typed[ext.Fun[Type2, SiteTensor[Type0, Type1]]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(R, J, T, f, a, S, G)
+}
+
+type spectralFiniteSumBoundReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th spectralFiniteSumBoundReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th spectralFiniteSumBoundThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) spectralFiniteSumBoundReading[Car0] {
+	return spectralFiniteSumBoundReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th spectralFiniteSumBoundReading[Car0]) At[Type0, Type1, Type2 TypePhantom](J ext.Typed[ext.Set[Type1]], T ext.Typed[SiteTensor[Type0, Type1]], f ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]], a ext.Typed[Real], S ext.Typed[ext.Set[Type2]], G ext.Typed[ext.Fun[Type2, SiteTensor[Type0, Type1]]]) Fact {
+	return th.fact.At(J, T, f, a, S, G)
 }
 
 type spectralMonotoneThm struct{ entry *registry.ProofEntry }
@@ -150,7 +182,7 @@ func (th spectralMonotoneThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th spectralMonotoneThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], J Typed[Set[Type1]], φ Typed[Fun[SiteTensor[Type0, Type1], Real]], T, U Typed[SiteTensor[Type0, Type1]]) Fact {
+func (th spectralMonotoneThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]], φ ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]], T, U ext.Typed[SiteTensor[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, φ, T, U)
 }
 
@@ -162,7 +194,7 @@ func (th spectralMonotoneThm) Read(instance any) spectralMonotoneReading {
 	return spectralMonotoneReading{fact: Read(th.entry, instance)}
 }
 
-func (th spectralMonotoneReading) At[Type0, Type1 TypePhantom](T, U Typed[SiteTensor[Type0, Type1]]) Fact {
+func (th spectralMonotoneReading) At[Type0, Type1 TypePhantom](T, U ext.Typed[SiteTensor[Type0, Type1]]) Fact {
 	return th.fact.At(T, U)
 }
 
@@ -178,7 +210,7 @@ func (th spectralNonnegThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th spectralNonnegThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], J Typed[Set[Type1]], φ Typed[Fun[SiteTensor[Type0, Type1], Real]], T Typed[SiteTensor[Type0, Type1]]) Fact {
+func (th spectralNonnegThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]], φ ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]], T ext.Typed[SiteTensor[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, φ, T)
 }
 
@@ -190,7 +222,7 @@ func (th spectralNonnegThm) Read(instance any) spectralNonnegReading {
 	return spectralNonnegReading{fact: Read(th.entry, instance)}
 }
 
-func (th spectralNonnegReading) At[Type0, Type1 TypePhantom](T Typed[SiteTensor[Type0, Type1]]) Fact {
+func (th spectralNonnegReading) At[Type0, Type1 TypePhantom](T ext.Typed[SiteTensor[Type0, Type1]]) Fact {
 	return th.fact.At(T)
 }
 
@@ -206,7 +238,7 @@ func (th spectralOneNotZeroThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th spectralOneNotZeroThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], J Typed[Set[Type1]], φ Typed[Fun[SiteTensor[Type0, Type1], Real]]) Fact {
+func (th spectralOneNotZeroThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]], φ ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, φ)
 }
 
@@ -221,8 +253,39 @@ func (th spectralOneNotZeroThm) Read[S interface {
 	return spectralOneNotZeroReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th spectralOneNotZeroReading[Car0]) At[Type0, Type1 TypePhantom](J Typed[Set[Type1]], φ Typed[Fun[SiteTensor[Type0, Type1], Real]]) Fact {
+func (th spectralOneNotZeroReading[Car0]) At[Type0, Type1 TypePhantom](J ext.Typed[ext.Set[Type1]], φ ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]]) Fact {
 	return th.fact.At(J, φ)
+}
+
+type spectralPriceBoundsThm struct{ entry *registry.ProofEntry }
+
+func (th spectralPriceBoundsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th spectralPriceBoundsThm) DepName() string { return th.entry.Name }
+
+func (th spectralPriceBoundsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th spectralPriceBoundsThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th spectralPriceBoundsThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]], φ ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]], T ext.Typed[SiteTensor[Type0, Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, φ, T)
+}
+
+type spectralPriceBoundsReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th spectralPriceBoundsReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th spectralPriceBoundsThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) spectralPriceBoundsReading[Car0] {
+	return spectralPriceBoundsReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th spectralPriceBoundsReading[Car0]) At[Type0, Type1 TypePhantom](J ext.Typed[ext.Set[Type1]], φ ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]], T ext.Typed[SiteTensor[Type0, Type1]]) Fact {
+	return th.fact.At(J, φ, T)
 }
 
 type spectralProductThm struct{ entry *registry.ProofEntry }
@@ -237,7 +300,7 @@ func (th spectralProductThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th spectralProductThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], J Typed[Set[Type1]], φ Typed[Fun[SiteTensor[Type0, Type1], Real]], T, U Typed[SiteTensor[Type0, Type1]]) Fact {
+func (th spectralProductThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]], φ ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]], T, U ext.Typed[SiteTensor[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, φ, T, U)
 }
 
@@ -249,7 +312,7 @@ func (th spectralProductThm) Read(instance any) spectralProductReading {
 	return spectralProductReading{fact: Read(th.entry, instance)}
 }
 
-func (th spectralProductReading) At[Type0, Type1 TypePhantom](T, U Typed[SiteTensor[Type0, Type1]]) Fact {
+func (th spectralProductReading) At[Type0, Type1 TypePhantom](T, U ext.Typed[SiteTensor[Type0, Type1]]) Fact {
 	return th.fact.At(T, U)
 }
 
@@ -265,7 +328,7 @@ func (th spectralSumThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th spectralSumThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], J Typed[Set[Type1]], φ Typed[Fun[SiteTensor[Type0, Type1], Real]], T, U Typed[SiteTensor[Type0, Type1]]) Fact {
+func (th spectralSumThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]], φ ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]], T, U ext.Typed[SiteTensor[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, φ, T, U)
 }
 
@@ -280,7 +343,7 @@ func (th spectralSumThm) Read[S interface {
 	return spectralSumReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th spectralSumReading[Car0]) At[Type0, Type1 TypePhantom](J Typed[Set[Type1]], φ Typed[Fun[SiteTensor[Type0, Type1], Real]], T, U Typed[SiteTensor[Type0, Type1]]) Fact {
+func (th spectralSumReading[Car0]) At[Type0, Type1 TypePhantom](J ext.Typed[ext.Set[Type1]], φ ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]], T, U ext.Typed[SiteTensor[Type0, Type1]]) Fact {
 	return th.fact.At(J, φ, T, U)
 }
 
@@ -296,7 +359,7 @@ func (th spectralUnitThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th spectralUnitThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], J Typed[Set[Type1]], φ Typed[Fun[SiteTensor[Type0, Type1], Real]]) Fact {
+func (th spectralUnitThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]], φ ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, φ)
 }
 
@@ -320,7 +383,7 @@ func (th spectralZeroThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th spectralZeroThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], J Typed[Set[Type1]], φ Typed[Fun[SiteTensor[Type0, Type1], Real]], T Typed[SiteTensor[Type0, Type1]]) Fact {
+func (th spectralZeroThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Set[Type1]], φ ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]], T ext.Typed[SiteTensor[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, J, φ, T)
 }
 
@@ -335,6 +398,6 @@ func (th spectralZeroThm) Read[S interface {
 	return spectralZeroReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th spectralZeroReading[Car0]) At[Type0, Type1 TypePhantom](J Typed[Set[Type1]], φ Typed[Fun[SiteTensor[Type0, Type1], Real]], T Typed[SiteTensor[Type0, Type1]]) Fact {
+func (th spectralZeroReading[Car0]) At[Type0, Type1 TypePhantom](J ext.Typed[ext.Set[Type1]], φ ext.Typed[ext.Fun[SiteTensor[Type0, Type1], Real]], T ext.Typed[SiteTensor[Type0, Type1]]) Fact {
 	return th.fact.At(J, φ, T)
 }

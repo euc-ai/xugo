@@ -136,7 +136,7 @@ func Render(list List, corpus string) (subjects, topics string) {
 
 // MemberPage is the path, in the corpus browser, of the page of its own
 // a landmark's member has: its family's path and its name under member/,
-// where `xugo browse --write --landmarks` writes it
+// where `xugo browse --write` writes it
 // (visualize.MemberPage). Load holds every row's id to `family.Name`.
 func MemberPage(id string) string {
 	dot := strings.LastIndex(id, ".")

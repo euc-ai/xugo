@@ -694,7 +694,7 @@ var ContinuouslyDifferentiableDerivative = continuouslyDifferentiableDerivativeT
 						"        ∀y:(num → real). " +
 						"            vec⟨n⟩(y) ∧ ‖y - x‖_n < δ ⇒ " +
 						"            |partial_derivative(λz:(num → real). f(z)(i), j, y) - " +
-						"            partial_derivative(λz:(num → real). f(z)(i), j, x)| < " +
+						"                partial_derivative(λz:(num → real). f(z)(i), j, x)| < " +
 						"            ε",
 				},
 				Derive(func(b *Argument) {
@@ -1110,10 +1110,10 @@ var PartialDerivativeSymmetric = partialDerivativeSymmetricThm{family.Add(regist
 						"    ∀s t:real. " +
 						"        |s| < δ ∧ |t| < δ ⇒ " +
 						"        |partial_derivative(partial_derivative(g, i), j, «p»(s, t)) - " +
-						"        partial_derivative(partial_derivative(g, i), j, x)| < " +
+						"            partial_derivative(partial_derivative(g, i), j, x)| < " +
 						"        ε ∧ " +
 						"        |partial_derivative(partial_derivative(g, j), i, «p»(s, t)) - " +
-						"        partial_derivative(partial_derivative(g, j), i, x)| < " +
+						"            partial_derivative(partial_derivative(g, j), i, x)| < " +
 						"        ε",
 				},
 				Derive(func(b *Argument) {
@@ -1126,7 +1126,7 @@ var PartialDerivativeSymmetric = partialDerivativeSymmetricThm{family.Add(regist
 							"    ∀y:(num → real). "+
 							"        vec⟨n⟩(y) ∧ ‖y - x‖_n < δ ⇒ "+
 							"        |partial_derivative(partial_derivative(g, i), j, y) - "+
-							"        partial_derivative(partial_derivative(g, i), j, x)| < "+
+							"            partial_derivative(partial_derivative(g, i), j, x)| < "+
 							"        ε",
 						By(mixedIJ[0].At(x), inU, positive, euclidean_topology.ContinuousAtEpsilonDelta.At(gij, xM)),
 						Named("δ₁"))
@@ -1137,7 +1137,7 @@ var PartialDerivativeSymmetric = partialDerivativeSymmetricThm{family.Add(regist
 							"    ∀y:(num → real). "+
 							"        vec⟨n⟩(y) ∧ ‖y - x‖_n < δ ⇒ "+
 							"        |partial_derivative(partial_derivative(g, j), i, y) - "+
-							"        partial_derivative(partial_derivative(g, j), i, x)| < "+
+							"            partial_derivative(partial_derivative(g, j), i, x)| < "+
 							"        ε",
 						By(mixedJI[0].At(x), inU, positive, euclidean_topology.ContinuousAtEpsilonDelta.At(gji, xM)),
 						Named("δ₂"))

@@ -34,7 +34,7 @@ the series has as its n-th term a sum Σ_{k∈0 .. n} of products of their
 terms. The binomial theorem divided by N! writes $\frac{(x+y)^N}{N!}$ as the sum
 of the terms $\frac{x^j}{j!} \cdot \frac{y^{N-j}}{(N-j)!}$, and split by the parity of j
 (`iterate/real/real_sum`'s `IntervalEvenOdd`; the binomial theorem divided by
-N! is `real_exp_log`'s `ExpProductTerm`) that sum is two such Cauchy
+N! is `real_pow`'s `BinomialOverFactorial`) that sum is two such Cauchy
 terms, up to signs: at N = 2n + 1 the even j give the product of the
 cosine series at x with the sine series at y and the odd j the product
 of the sine series at x with the cosine series at y, each carrying the
@@ -159,6 +159,9 @@ t ≠ 0 and 2π − t has the cosine of t and the opposite sine.
 | `SinContinuousOn` | `real_continuous_on(s, sin)` |
 | `CosContinuousOn` | `real_continuous_on(s, cos)` |
 | `SinPositivePi` | `&0 < x ∧ x < π ⇒ &0 < sin(x)` |
+| `SinNonnegHalfTurn` | `&0 ≤ x ∧ x ≤ π ⇒ &0 ≤ sin(x)` |
+| `SinNonposNegativeHalfTurn` | `−π ≤ x ∧ x ≤ &0 ⇒ sin(x) ≤ &0` |
+| `SinNonposSecondHalfTurn` | `π ≤ x ∧ x ≤ &2 · π ⇒ sin(x) ≤ &0` |
 | `CosPeriodicInteger` | `integer(k) ⇒ cos(x + &2 · π · k) = cos(x)` |
 | `SinPeriodicInteger` | `integer(k) ⇒ sin(x + &2 · π · k) = sin(x)` |
 | `CosOneSinZeroIff` | `cos(x) = &1 ∧ sin(x) = &0 ⇔ integer(x / (&2 · π))` |
@@ -166,7 +169,11 @@ t ≠ 0 and 2π − t has the cosine of t and the opposite sine.
 | `SinSub` | `sin(x − y) = sin(x) · cos(y) − cos(x) · sin(y)` |
 | `CosSinEqIff` | `cos(s) = cos(t) ∧ sin(s) = sin(t) ⇔ integer((s − t) / (&2 · π))` |
 | `CosSinInjective` | `−π < s ∧ s ≤ π ∧ −π < t ∧ t ≤ π ∧ cos(s) = cos(t) ∧ sin(s) = sin(t) ⇒ s = t` |
+| `TurnAngleUnique` | `&0 ≤ s ∧ s < &2 · π ∧ &0 ≤ t ∧ t < &2 · π ∧ cos(s) = cos(t) ∧ sin(s) = sin(t) ⇒ s = t` |
 | `CircleParametrization` | `a · a + b · b = &1 ⇒ ∃t. &0 ≤ t ∧ t < &2 · π ∧ cos(t) = a ∧ sin(t) = b` |
+| `PlanePolarCoordinates` | `p ≠ &0 ∨ q ≠ &0 ⇒ ∃r t. &0 < r ∧ &0 ≤ t ∧ t < &2 · π ∧ p = r · cos(t) ∧ q = r · sin(t)` |
+| `SignedPolarCoordinates` | `∃r t. &0 ≤ t ∧ t < π ∧ p = r · cos(t) ∧ q = r · sin(t)` |
+| `TrigFormZerosFinite` | `p ≠ &0 ∨ q ≠ &0 ⇒ finite({t \| &0 < t ∧ t < &2 · π ∧ p · cos(t) + q · sin(t) = &0})` |
 
 ## The quarter turn (quarter.go)
 

@@ -482,3 +482,27 @@ var PortInternalDef = portInternalDefThm{family.Define(registry.DefEntry{
 			"    port_internal(U, σ, d) = COND(d ∈ port_darts(U) ∧ σ(d) ∈ port_darts(U), σ(d), d)",
 	},
 })}
+
+// PortPatchDef — a patch: a connected four-port map with n > 0 terminals, b
+// marking n distinct open darts in order.
+var PortPatchDef = portPatchDefThm{family.Define(registry.DefEntry{
+	Name: "PortPatchDef",
+	Key:  "prop_f5ea6b7dd44f3e59",
+	Deps: []registry.EntryLike{
+		PortMapOnDef,
+		PortSimpleDef,
+		PortBoundaryDef,
+		PortOpenDef,
+	},
+	Const: "port_patch",
+	Type:  "(num → bool) → (prod(num, num) → prod(num, num)) → num → (num → prod(num, num)) → bool",
+	Equations: []string{
+		"∀V:(num → bool). ∀σ:(prod(num, num) → prod(num, num)). ∀n:num. ∀b:(num → prod(num, num)). " +
+			"    port_patch(V, σ, n, b) ⇔ " +
+			"    port_map_on(V, σ) ∧ " +
+			"    graph_connected(V, port_simple(σ)) ∧ " +
+			"    0 < n ∧ " +
+			"    injective_on({i:num | i < n}, b) ∧ " +
+			"    port_boundary(n, b) ⊆ port_open(V, σ)",
+	},
+})}

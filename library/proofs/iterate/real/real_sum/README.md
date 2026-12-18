@@ -96,6 +96,7 @@ m, and the sums over those holding m, or holding a point of J, fold onto the sub
 | `SubsetsSumHoldingNew` | a sum over the subsets of insert(m, J) holding m, m new, is the sum of f(insert(m, X)) over the subsets X of J |
 | `SubsetsSumHoldingOld` | a sum over the subsets of insert(m, J) holding a point i of J folds onto the subsets of J holding i |
 | `SubsetsSumPair` | a sum over the subsets of a pair {i, j} of distinct points is its four terms f(∅) + f({i}) + f({j}) + f({i, j}) |
+| `InterleavedSum` | A sum over s + 2t indices split into the first s and the t pairs. |
 
 ## A bound on naturals
 
@@ -115,3 +116,17 @@ constant sum. `interval.go` is the interval calculus and, under a
 second banner, the series tools. `order.go` is order and estimates.
 `nat_bound.go` holds the bound on naturals. `subsets.go` holds the
 sums over the subsets of a set.
+
+## Weighted sums
+
+`ScaledWeights`: weights that are d times others give d times the weighted
+sum. `RealOfNatWeightedDifference`: a sum weighted by naturals of a
+difference of naturals is the difference of the natural sums, read in ℝ.
+`WeightedDifferenceBound`: a bound on Σ (L(j) − R(j))·y(j) rearranges to a
+comparison of the two weighted sums. `RealOfNatDelta`: a sum whose only
+nonzero weight is k, at a point x of the set, is k·f(x).
+`RealOfNatWeightsAdd`: over a finite set, the sum weighted by F + G is the
+sum of the sums weighted by F and by G.
+`WeightedDeviationBound`: deviations at most c ≥ 0 over a finite set, with
+weights at least 1 and weighted sum 0, are at least −(Σ m)·c, so each is at
+most (Σ m)·c in absolute value.

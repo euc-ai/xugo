@@ -28,12 +28,15 @@ import (
 // and its scope stands under them four spaces in; an operator chain
 // breaks at its loosest operator, one operand to a line with the
 // operator ending it; a group breaks inside its brackets, at its commas
-// where it has them, its later lines four spaces in. Each line but the
-// last ends in a blank inside its literal, and a later line's spaces
-// before its first token are its indentation inside the text, gofmt's
-// tabs coming before the literal. The layout is computed from the text
-// alone, so a chain that would fit is joined back into one literal and
-// the blanks of a text that fits are single.
+// where it has them, its later lines four spaces in. The bars of an
+// absolute value are a group's brackets, and a set-builder's braces
+// break at the bars that separate its parts as at commas: which a bar
+// is, the DSL says by where it stands (dsl.LayoutTokens). Each line
+// but the last ends in a blank inside its literal, and a later line's
+// spaces before its first token are its indentation inside the text,
+// gofmt's tabs coming before the literal. The layout is computed from
+// the text alone, so a chain that would fit is joined back into one
+// literal and the blanks of a text that fits are single.
 
 // mathParameters are the names a parameter of the proof language takes
 // when it reads a DSL text. TestMathArgumentsAreTheTextReaders derives
@@ -451,7 +454,7 @@ func foldText(text string, first, rest, tail int) ([]string, bool) {
 			}
 		}
 	}
-	lines := f.lay(0, len(toks), 0, 0, tail, true, false)
+	lines := f.lay(0, len(toks), 0, 0, tail, true)
 	pieces := make([]string, len(lines))
 	for i, line := range lines {
 		if i > 0 {
@@ -499,19 +502,18 @@ func (f *folder) flat(lo, hi int) string {
 
 // lay lays out tokens lo..hi, starting col columns into a line and ended
 // by tail more columns on their last line. A later line takes indent
-// spaces; onFirst says the line is the text's first, inBraces that the
-// tokens are a brace group's, whose bars separate.
-func (f *folder) lay(lo, hi, col, indent, tail int, onFirst, inBraces bool) []foldLine {
+// spaces; onFirst says the line is the text's first.
+func (f *folder) lay(lo, hi, col, indent, tail int, onFirst bool) []foldLine {
 	whole := []foldLine{{text: f.flat(lo, hi)}}
 	if col+Width(whole[0].text)+tail <= f.width(onFirst) {
 		return whole
 	}
-	if len(f.separators(lo, hi, inBraces)) == 0 {
+	if len(f.separators(lo, hi)) == 0 {
 		if lines, laid := f.layBinder(lo, hi, col, indent, tail, onFirst); laid {
 			return lines
 		}
 	}
-	if lines, laid := f.layChain(lo, hi, col, indent, tail, onFirst, inBraces); laid {
+	if lines, laid := f.layChain(lo, hi, col, indent, tail, onFirst); laid {
 		return lines
 	}
 	if lines, laid := f.layGroup(lo, hi, col, indent, tail, onFirst); laid {
@@ -606,7 +608,7 @@ func (f *folder) layBinder(lo, hi, col, indent, tail int, onFirst bool) ([]foldL
 			part := []foldLine{{text: f.flat(at, end)}}
 			if colon := f.binderColon(at, end); c+Width(part[0].text)+after > f.width(first) && colon > 0 {
 				names := f.flat(at, colon+1)
-				part = f.lay(colon+1, end-1, c+Width(names), indent+4, Width(f.spell[end-1])+after, first, false)
+				part = f.lay(colon+1, end-1, c+Width(names), indent+4, Width(f.spell[end-1])+after, first)
 				part[0].text = names + part[0].text
 				part[len(part)-1].text += f.spell[end-1]
 			}
@@ -618,7 +620,7 @@ func (f *folder) layBinder(lo, hi, col, indent, tail int, onFirst bool) ([]foldL
 	if scope == hi {
 		return lines, true
 	}
-	body := f.lay(scope, hi, indent+4, indent+4, tail, false, false)
+	body := f.lay(scope, hi, indent+4, indent+4, tail, false)
 	body[0].indent = indent + 4
 	return append(lines, body...), true
 }
@@ -630,16 +632,17 @@ func (f *folder) endsInBinder(lo, hi int) bool {
 }
 
 // separators are the commas of tokens lo..hi outside any group, and
-// their bars where the tokens are a brace group's: the members of a
-// group, each of which a binder inside it reaches to the end of and no
-// further.
-func (f *folder) separators(lo, hi int, inBraces bool) []int {
+// the bars there that separate a set-builder's parts: they part the
+// members of the group the tokens are the content of, each of which a
+// binder inside it reaches to the end of and no further. The bars of an
+// absolute value are a group's opener and closer, and none of these.
+func (f *folder) separators(lo, hi int) []int {
 	var seps []int
 	for i := lo; i+1 < hi; i++ {
 		switch {
 		case f.kind[i] == dsl.LayoutOpen && f.match[i] > i:
 			i = f.match[i]
-		case f.kind[i] == dsl.LayoutComma, f.kind[i] == dsl.LayoutPipe && inBraces:
+		case f.kind[i] == dsl.LayoutComma, f.kind[i] == dsl.LayoutPipe:
 			seps = append(seps, i)
 		}
 	}
@@ -652,21 +655,17 @@ func (f *folder) separators(lo, hi int, inBraces bool) []int {
 // operator after it. A group's members, its separators apart, are
 // looser than any operator. It declines a chain whose loosest operators
 // all lack the blank after them a line break takes.
-func (f *folder) layChain(lo, hi, col, indent, tail int, onFirst, inBraces bool) ([]foldLine, bool) {
+func (f *folder) layChain(lo, hi, col, indent, tail int, onFirst bool) ([]foldLine, bool) {
 	layer := func(i int) int {
 		switch f.kind[i] {
-		case dsl.LayoutComma:
+		case dsl.LayoutComma, dsl.LayoutPipe:
 			return 0
-		case dsl.LayoutPipe:
-			if inBraces {
-				return 0
-			}
 		case dsl.LayoutInfix:
 			return f.level[i]
 		}
 		return -1
 	}
-	ops, loosest := f.separators(lo, hi, inBraces), 0
+	ops, loosest := f.separators(lo, hi), 0
 	if len(ops) == 0 {
 		loosest = -1
 		for i := lo; i < hi; i++ {
@@ -708,9 +707,9 @@ func (f *folder) layChain(lo, hi, col, indent, tail int, onFirst, inBraces bool)
 		}
 		var part []foldLine
 		if k == 0 {
-			part = f.lay(at, end, col, indent, after, onFirst, inBraces)
+			part = f.lay(at, end, col, indent, after, onFirst)
 		} else {
-			part = f.lay(at, end, indent, indent, after, false, inBraces)
+			part = f.lay(at, end, indent, indent, after, false)
 			part[0].indent = indent
 		}
 		part[len(part)-1].text += opText
@@ -721,9 +720,10 @@ func (f *folder) layChain(lo, hi, col, indent, tail int, onFirst, inBraces bool)
 }
 
 // layGroup lays out tokens that end in a group, or in a group and its
-// fields `(…).carrier`, a head before the opener with no blank outside
-// its own groups: an application `f(…)`, a field's `x(…).f(…)`, a
-// parenthesized term. The head is laid out
+// fields `(…).carrier` or its subscript `|…|_p`, a head before the
+// opener with no blank outside its own groups: an application `f(…)`, a
+// field's `x(…).f(…)`, a parenthesized term, an absolute value. The
+// head is laid out
 // where it does not fit, and the opener ends its last line. The group's
 // content follows the opener where the lead of its first member fits
 // there, or fits on no line and the content's first line does; it
@@ -740,6 +740,9 @@ func (f *folder) layGroup(lo, hi, col, indent, tail int, onFirst bool) ([]foldLi
 	end := hi
 	for end-3 >= lo && f.kind[end-1] == dsl.LayoutAtom && f.kind[end-2] == dsl.LayoutDot && !f.blank[end-2] && !f.blank[end-3] {
 		end -= 2
+	}
+	if end == hi && f.subscript(lo, hi-1) {
+		end--
 	}
 	fields := f.flat(end, hi)
 	tail += Width(fields)
@@ -764,7 +767,7 @@ func (f *folder) layGroup(lo, hi, col, indent, tail int, onFirst bool) ([]foldLi
 	if head := f.flat(lo, opener+1); opener == lo || col+Width(head) <= f.width(onFirst) {
 		lines = []foldLine{{text: head}}
 	} else {
-		lines = f.lay(lo, opener, col, indent, Width(open), onFirst, false)
+		lines = f.lay(lo, opener, col, indent, Width(open), onFirst)
 		lines[len(lines)-1].text += open
 	}
 	last := len(lines) - 1
@@ -777,10 +780,9 @@ func (f *folder) layGroup(lo, hi, col, indent, tail int, onFirst bool) ([]foldLi
 	if opener == lo && f.binderEnd(opener+1, closer) >= 0 {
 		inner = indent
 	}
-	inBraces := open == "{"
-	content := f.lay(opener+1, closer, at, inner, tail+Width(shut), lastOnFirst, inBraces)
-	if opener > lo && (at+Width(content[0].text) > f.width(lastOnFirst) || f.firstMemberWaits(opener, closer, at, indent+4, tail+Width(shut), lastOnFirst, inBraces)) {
-		content = f.lay(opener+1, closer, indent+4, indent+4, tail+Width(shut), false, inBraces)
+	content := f.lay(opener+1, closer, at, inner, tail+Width(shut), lastOnFirst)
+	if opener > lo && (at+Width(content[0].text) > f.width(lastOnFirst) || f.firstMemberWaits(opener, closer, at, indent+4, tail+Width(shut), lastOnFirst)) {
+		content = f.lay(opener+1, closer, indent+4, indent+4, tail+Width(shut), false)
 		content[0].indent = indent + 4
 		lines = append(lines, content...)
 	} else {
@@ -789,6 +791,14 @@ func (f *folder) layGroup(lo, hi, col, indent, tail int, onFirst bool) ([]foldLi
 	}
 	lines[len(lines)-1].text += shut + fields
 	return lines, true
+}
+
+// subscript reports whether the token at i, after lo, is the subscript
+// of the notation that closes before it: a name that opens with `_` and
+// follows the closer with no blank, `|x|_p`.
+func (f *folder) subscript(lo, i int) bool {
+	return i > lo && f.kind[i] == dsl.LayoutAtom && strings.HasPrefix(f.spell[i], "_") &&
+		f.kind[i-1] == dsl.LayoutClose && !f.blank[i-1]
 }
 
 // firstMemberWaits reports whether the lead of the first member of the
@@ -803,14 +813,14 @@ func (f *folder) layGroup(lo, hi, col, indent, tail int, onFirst bool) ([]foldLi
 // opener, the binders the member opens with, or a chain's first
 // operand and its operator. tail is what follows the content on its
 // last line.
-func (f *folder) firstMemberWaits(opener, closer, at, indent, tail int, onFirst, inBraces bool) bool {
+func (f *folder) firstMemberWaits(opener, closer, at, indent, tail int, onFirst bool) bool {
 	end, after := closer, tail
-	if seps := f.separators(opener+1, closer, inBraces); len(seps) > 0 {
+	if seps := f.separators(opener+1, closer); len(seps) > 0 {
 		end, after = seps[0], Width(f.spell[seps[0]])
 	}
 	lead := Width(f.flat(opener+1, end)) + after
 	if indent+lead > f.rest {
-		if member := f.lay(opener+1, end, indent, indent, after, false, inBraces); len(member) > 1 {
+		if member := f.lay(opener+1, end, indent, indent, after, false); len(member) > 1 {
 			lead = f.unbroken(opener+1, member[0].text)
 		}
 	}

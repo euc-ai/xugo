@@ -8,6 +8,7 @@ package simplicial_operator
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/category/category"
 	"github.com/euc-ai/xugo/library/proofs/simplicial/simplicial_set"
@@ -38,7 +39,7 @@ func (th hornExtensionIffFillerThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th hornExtensionIffFillerThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], n, k Typed[Nat], y Typed[Fun[Nat, Type0]]) Fact {
+func (th hornExtensionIffFillerThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], n, k ext.Typed[Nat], y ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(X, n, k, y)
 }
 
@@ -50,7 +51,7 @@ func (th hornExtensionIffFillerThm) Read(instance any) hornExtensionIffFillerRea
 	return hornExtensionIffFillerReading{fact: Read(th.entry, instance)}
 }
 
-func (th hornExtensionIffFillerReading) At[Type0 TypePhantom](n, k Typed[Nat], y Typed[Fun[Nat, Type0]]) Fact {
+func (th hornExtensionIffFillerReading) At[Type0 TypePhantom](n, k ext.Typed[Nat], y ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(n, k, y)
 }
 
@@ -66,7 +67,7 @@ func (th hornMapIffCompatibleFacesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th hornMapIffCompatibleFacesThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], n, k Typed[Nat]) Fact {
+func (th hornMapIffCompatibleFacesThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], n, k ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(X, n, k)
 }
 
@@ -78,7 +79,7 @@ func (th hornMapIffCompatibleFacesThm) Read(instance any) hornMapIffCompatibleFa
 	return hornMapIffCompatibleFacesReading{fact: Read(th.entry, instance)}
 }
 
-func (th hornMapIffCompatibleFacesReading) At(n, k Typed[Nat]) Fact {
+func (th hornMapIffCompatibleFacesReading) At(n, k ext.Typed[Nat]) Fact {
 	return th.fact.At(n, k)
 }
 
@@ -94,7 +95,7 @@ func (th innerHornUniqueIffUniqueExtensionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th innerHornUniqueIffUniqueExtensionThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]]) Fact {
+func (th innerHornUniqueIffUniqueExtensionThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(X)
 }
 
@@ -110,7 +111,7 @@ func (th kanIffHornExtensionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th kanIffHornExtensionThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]]) Fact {
+func (th kanIffHornExtensionThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(X)
 }
 
@@ -126,7 +127,7 @@ func (th operatorRightCodegeneracyThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th operatorRightCodegeneracyThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], m, j Typed[Nat], t Typed[MorphismTriple[Nat, Fun[Nat, Nat]]], x Typed[Type0]) Fact {
+func (th operatorRightCodegeneracyThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], m, j ext.Typed[Nat], t ext.Typed[MorphismTriple[Nat, ext.Fun[Nat, Nat]]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(X, m, j, t, x)
 }
 
@@ -138,7 +139,7 @@ func (th operatorRightCodegeneracyThm) Read(instance any) operatorRightCodegener
 	return operatorRightCodegeneracyReading{fact: Read(th.entry, instance)}
 }
 
-func (th operatorRightCodegeneracyReading) At[Type0 TypePhantom](m, j Typed[Nat], t Typed[MorphismTriple[Nat, Fun[Nat, Nat]]], x Typed[Type0]) Fact {
+func (th operatorRightCodegeneracyReading) At[Type0 TypePhantom](m, j ext.Typed[Nat], t ext.Typed[MorphismTriple[Nat, ext.Fun[Nat, Nat]]], x ext.Typed[Type0]) Fact {
 	return th.fact.At(m, j, t, x)
 }
 
@@ -154,7 +155,7 @@ func (th operatorRightCofaceThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th operatorRightCofaceThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], m, i Typed[Nat], t Typed[MorphismTriple[Nat, Fun[Nat, Nat]]], x Typed[Type0]) Fact {
+func (th operatorRightCofaceThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], m, i ext.Typed[Nat], t ext.Typed[MorphismTriple[Nat, ext.Fun[Nat, Nat]]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(X, m, i, t, x)
 }
 
@@ -166,7 +167,7 @@ func (th operatorRightCofaceThm) Read(instance any) operatorRightCofaceReading {
 	return operatorRightCofaceReading{fact: Read(th.entry, instance)}
 }
 
-func (th operatorRightCofaceReading) At[Type0 TypePhantom](m, i Typed[Nat], t Typed[MorphismTriple[Nat, Fun[Nat, Nat]]], x Typed[Type0]) Fact {
+func (th operatorRightCofaceReading) At[Type0 TypePhantom](m, i ext.Typed[Nat], t ext.Typed[MorphismTriple[Nat, ext.Fun[Nat, Nat]]], x ext.Typed[Type0]) Fact {
 	return th.fact.At(m, i, t, x)
 }
 
@@ -182,7 +183,7 @@ func (th quasiIffInnerHornExtensionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th quasiIffInnerHornExtensionThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]]) Fact {
+func (th quasiIffInnerHornExtensionThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(X)
 }
 
@@ -198,7 +199,7 @@ func (th simplexYonedaThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th simplexYonedaThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], n Typed[Nat]) Fact {
+func (th simplexYonedaThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(X, n)
 }
 
@@ -210,7 +211,7 @@ func (th simplexYonedaThm) Read(instance any) simplexYonedaReading {
 	return simplexYonedaReading{fact: Read(th.entry, instance)}
 }
 
-func (th simplexYonedaReading) At(n Typed[Nat]) Fact {
+func (th simplexYonedaReading) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -226,7 +227,7 @@ func (th simplicialMapIffOperatorNaturalThm) Inst(bindA, bindB TypeBinding) Fact
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th simplicialMapIffOperatorNaturalThm) At[Type0, Type1 TypePhantom](X Typed[SimplicialOps[Type0]], Y Typed[SimplicialOps[Type1]], F Typed[Fun2[Nat, Type0, Type1]]) Fact {
+func (th simplicialMapIffOperatorNaturalThm) At[Type0, Type1 TypePhantom](X ext.Typed[SimplicialOps[Type0]], Y ext.Typed[SimplicialOps[Type1]], F ext.Typed[ext.Fun2[Nat, Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(X, Y, F)
 }
 
@@ -238,7 +239,7 @@ func (th simplicialMapIffOperatorNaturalThm) Read(instance any) simplicialMapIff
 	return simplicialMapIffOperatorNaturalReading{fact: Read(th.entry, instance)}
 }
 
-func (th simplicialMapIffOperatorNaturalReading) At[Type0, Type1 TypePhantom](Y Typed[SimplicialOps[Type1]], F Typed[Fun2[Nat, Type0, Type1]]) Fact {
+func (th simplicialMapIffOperatorNaturalReading) At[Type0, Type1 TypePhantom](Y ext.Typed[SimplicialOps[Type1]], F ext.Typed[ext.Fun2[Nat, Type0, Type1]]) Fact {
 	return th.fact.At(Y, F)
 }
 
@@ -254,7 +255,7 @@ func (th simplicialOperatorCodegeneracyThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th simplicialOperatorCodegeneracyThm) At[Type0 TypePhantom](d, s Typed[Fun3[Nat, Nat, Type0, Type0]], n, j Typed[Nat], x Typed[Type0]) Fact {
+func (th simplicialOperatorCodegeneracyThm) At[Type0 TypePhantom](d, s ext.Typed[ext.Fun3[Nat, Nat, Type0, Type0]], n, j ext.Typed[Nat], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(d, s, n, j, x)
 }
 
@@ -266,7 +267,7 @@ func (th simplicialOperatorCodegeneracyThm) Read(instance any) simplicialOperato
 	return simplicialOperatorCodegeneracyReading{fact: Read(th.entry, instance)}
 }
 
-func (th simplicialOperatorCodegeneracyReading) At[Type0 TypePhantom](d, s Typed[Fun3[Nat, Nat, Type0, Type0]], x Typed[Type0]) Fact {
+func (th simplicialOperatorCodegeneracyReading) At[Type0 TypePhantom](d, s ext.Typed[ext.Fun3[Nat, Nat, Type0, Type0]], x ext.Typed[Type0]) Fact {
 	return th.fact.At(d, s, x)
 }
 
@@ -282,7 +283,7 @@ func (th simplicialOperatorCofaceThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th simplicialOperatorCofaceThm) At[Type0 TypePhantom](d, s Typed[Fun3[Nat, Nat, Type0, Type0]], n, i Typed[Nat], x Typed[Type0]) Fact {
+func (th simplicialOperatorCofaceThm) At[Type0 TypePhantom](d, s ext.Typed[ext.Fun3[Nat, Nat, Type0, Type0]], n, i ext.Typed[Nat], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(d, s, n, i, x)
 }
 
@@ -298,7 +299,7 @@ func (th simplicialOperatorComposeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th simplicialOperatorComposeThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], t, u Typed[MorphismTriple[Nat, Fun[Nat, Nat]]], x Typed[Type0]) Fact {
+func (th simplicialOperatorComposeThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], t, u ext.Typed[MorphismTriple[Nat, ext.Fun[Nat, Nat]]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(X, t, u, x)
 }
 
@@ -310,7 +311,7 @@ func (th simplicialOperatorComposeThm) Read(instance any) simplicialOperatorComp
 	return simplicialOperatorComposeReading{fact: Read(th.entry, instance)}
 }
 
-func (th simplicialOperatorComposeReading) At[Type0 TypePhantom](t, u Typed[MorphismTriple[Nat, Fun[Nat, Nat]]], x Typed[Type0]) Fact {
+func (th simplicialOperatorComposeReading) At[Type0 TypePhantom](t, u ext.Typed[MorphismTriple[Nat, ext.Fun[Nat, Nat]]], x ext.Typed[Type0]) Fact {
 	return th.fact.At(t, u, x)
 }
 
@@ -330,7 +331,7 @@ func (th simplicialOperatorDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th simplicialOperatorDefThm) At[Type0 TypePhantom](d, s Typed[Fun3[Nat, Nat, Type0, Type0]], t Typed[MorphismTriple[Nat, Fun[Nat, Nat]]], x Typed[Type0]) Fact {
+func (th simplicialOperatorDefThm) At[Type0 TypePhantom](d, s ext.Typed[ext.Fun3[Nat, Nat, Type0, Type0]], t ext.Typed[MorphismTriple[Nat, ext.Fun[Nat, Nat]]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(d, s, t, x)
 }
 
@@ -346,7 +347,7 @@ func (th simplicialOperatorIdentityThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th simplicialOperatorIdentityThm) At[Type0 TypePhantom](d, s Typed[Fun3[Nat, Nat, Type0, Type0]], n Typed[Nat], x Typed[Type0]) Fact {
+func (th simplicialOperatorIdentityThm) At[Type0 TypePhantom](d, s ext.Typed[ext.Fun3[Nat, Nat, Type0, Type0]], n ext.Typed[Nat], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(d, s, n, x)
 }
 
@@ -362,7 +363,7 @@ func (th simplicialOperatorInThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th simplicialOperatorInThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], t Typed[MorphismTriple[Nat, Fun[Nat, Nat]]], x Typed[Type0]) Fact {
+func (th simplicialOperatorInThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], t ext.Typed[MorphismTriple[Nat, ext.Fun[Nat, Nat]]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(X, t, x)
 }
 
@@ -374,7 +375,7 @@ func (th simplicialOperatorInThm) Read(instance any) simplicialOperatorInReading
 	return simplicialOperatorInReading{fact: Read(th.entry, instance)}
 }
 
-func (th simplicialOperatorInReading) At[Type0 TypePhantom](t Typed[MorphismTriple[Nat, Fun[Nat, Nat]]], x Typed[Type0]) Fact {
+func (th simplicialOperatorInReading) At[Type0 TypePhantom](t ext.Typed[MorphismTriple[Nat, ext.Fun[Nat, Nat]]], x ext.Typed[Type0]) Fact {
 	return th.fact.At(t, x)
 }
 
@@ -386,7 +387,7 @@ func (th standardSimplexOperatorThm) DepName() string { return th.entry.Name }
 
 func (th standardSimplexOperatorThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th standardSimplexOperatorThm) At(n Typed[Nat], t Typed[MorphismTriple[Nat, Fun[Nat, Nat]]], f Typed[Fun[Nat, Nat]]) Fact {
+func (th standardSimplexOperatorThm) At(n ext.Typed[Nat], t ext.Typed[MorphismTriple[Nat, ext.Fun[Nat, Nat]]], f ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return At(th.entry, n, t, f)
 }
 
@@ -406,7 +407,7 @@ func (th hornFamilyMapDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th hornFamilyMapDefThm) At[Type0 TypePhantom](d, s Typed[Fun3[Nat, Nat, Type0, Type0]], n, k Typed[Nat], y Typed[Fun[Nat, Type0]]) Fact {
+func (th hornFamilyMapDefThm) At[Type0 TypePhantom](d, s ext.Typed[ext.Fun3[Nat, Nat, Type0, Type0]], n, k ext.Typed[Nat], y ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(d, s, n, k, y)
 }
 
@@ -426,6 +427,6 @@ func (th simplexYonedaMapDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th simplexYonedaMapDefThm) At[Type0 TypePhantom](d, s Typed[Fun3[Nat, Nat, Type0, Type0]], n Typed[Nat], x Typed[Type0]) Fact {
+func (th simplexYonedaMapDefThm) At[Type0 TypePhantom](d, s ext.Typed[ext.Fun3[Nat, Nat, Type0, Type0]], n ext.Typed[Nat], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(d, s, n, x)
 }

@@ -8,6 +8,7 @@ package segal
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/simplicial/simplicial_set"
@@ -37,7 +38,7 @@ func (th faceSpineCompositeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th faceSpineCompositeThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], n, j Typed[Nat], x Typed[Type0]) Fact {
+func (th faceSpineCompositeThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], n, j ext.Typed[Nat], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(X, n, j, x)
 }
 
@@ -49,7 +50,7 @@ func (th faceSpineCompositeThm) Read(instance any) faceSpineCompositeReading {
 	return faceSpineCompositeReading{fact: Read(th.entry, instance)}
 }
 
-func (th faceSpineCompositeReading) At[Type0 TypePhantom](n, j Typed[Nat], x Typed[Type0]) Fact {
+func (th faceSpineCompositeReading) At[Type0 TypePhantom](n, j ext.Typed[Nat], x ext.Typed[Type0]) Fact {
 	return th.fact.At(n, j, x)
 }
 
@@ -65,7 +66,7 @@ func (th segalCategoryThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th segalCategoryThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]]) Fact {
+func (th segalCategoryThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(X)
 }
 
@@ -97,7 +98,7 @@ func (th segalCategoryDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th segalCategoryDefThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]]) Fact {
+func (th segalCategoryDefThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(X)
 }
 
@@ -113,7 +114,7 @@ func (th segalCharacterizationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th segalCharacterizationThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]]) Fact {
+func (th segalCharacterizationThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(X)
 }
 
@@ -137,7 +138,7 @@ func (th segalCompositeMiddleFaceThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th segalCompositeMiddleFaceThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], w Typed[Type0]) Fact {
+func (th segalCompositeMiddleFaceThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], w ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(X, w)
 }
 
@@ -149,7 +150,7 @@ func (th segalCompositeMiddleFaceThm) Read(instance any) segalCompositeMiddleFac
 	return segalCompositeMiddleFaceReading{fact: Read(th.entry, instance)}
 }
 
-func (th segalCompositeMiddleFaceReading) At[Type0 TypePhantom](w Typed[Type0]) Fact {
+func (th segalCompositeMiddleFaceReading) At[Type0 TypePhantom](w ext.Typed[Type0]) Fact {
 	return th.fact.At(w)
 }
 
@@ -165,7 +166,7 @@ func (th segalIsomorphismThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th segalIsomorphismThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]]) Fact {
+func (th segalIsomorphismThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(X)
 }
 
@@ -189,7 +190,7 @@ func (th spineMapDegeneracyThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th spineMapDegeneracyThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], n, i Typed[Nat], x Typed[Type0]) Fact {
+func (th spineMapDegeneracyThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], n, i ext.Typed[Nat], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(X, n, i, x)
 }
 
@@ -201,7 +202,7 @@ func (th spineMapDegeneracyThm) Read(instance any) spineMapDegeneracyReading {
 	return spineMapDegeneracyReading{fact: Read(th.entry, instance)}
 }
 
-func (th spineMapDegeneracyReading) At[Type0 TypePhantom](n, i Typed[Nat], x Typed[Type0]) Fact {
+func (th spineMapDegeneracyReading) At[Type0 TypePhantom](n, i ext.Typed[Nat], x ext.Typed[Type0]) Fact {
 	return th.fact.At(n, i, x)
 }
 
@@ -217,7 +218,7 @@ func (th spineMapFaceThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th spineMapFaceThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], n, i Typed[Nat], x Typed[Type0]) Fact {
+func (th spineMapFaceThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], n, i ext.Typed[Nat], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(X, n, i, x)
 }
 
@@ -229,7 +230,7 @@ func (th spineMapFaceThm) Read(instance any) spineMapFaceReading {
 	return spineMapFaceReading{fact: Read(th.entry, instance)}
 }
 
-func (th spineMapFaceReading) At[Type0 TypePhantom](n, i Typed[Nat], x Typed[Type0]) Fact {
+func (th spineMapFaceReading) At[Type0 TypePhantom](n, i ext.Typed[Nat], x ext.Typed[Type0]) Fact {
 	return th.fact.At(n, i, x)
 }
 
@@ -245,7 +246,7 @@ func (th spineMapInThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th spineMapInThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], n Typed[Nat], x Typed[Type0]) Fact {
+func (th spineMapInThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], n ext.Typed[Nat], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(X, n, x)
 }
 
@@ -257,7 +258,7 @@ func (th spineMapInThm) Read(instance any) spineMapInReading {
 	return spineMapInReading{fact: Read(th.entry, instance)}
 }
 
-func (th spineMapInReading) At[Type0 TypePhantom](n Typed[Nat], x Typed[Type0]) Fact {
+func (th spineMapInReading) At[Type0 TypePhantom](n ext.Typed[Nat], x ext.Typed[Type0]) Fact {
 	return th.fact.At(n, x)
 }
 
@@ -273,7 +274,7 @@ func (th spineMapInjectiveThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th spineMapInjectiveThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], n Typed[Nat]) Fact {
+func (th spineMapInjectiveThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(X, n)
 }
 
@@ -285,7 +286,7 @@ func (th spineMapInjectiveThm) Read(instance any) spineMapInjectiveReading {
 	return spineMapInjectiveReading{fact: Read(th.entry, instance)}
 }
 
-func (th spineMapInjectiveReading) At(n Typed[Nat]) Fact {
+func (th spineMapInjectiveReading) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -301,7 +302,7 @@ func (th spineMapOntoThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th spineMapOntoThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], n Typed[Nat], f Typed[Fun[Nat, Type0]]) Fact {
+func (th spineMapOntoThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], n ext.Typed[Nat], f ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(X, n, f)
 }
 
@@ -313,6 +314,6 @@ func (th spineMapOntoThm) Read(instance any) spineMapOntoReading {
 	return spineMapOntoReading{fact: Read(th.entry, instance)}
 }
 
-func (th spineMapOntoReading) At[Type0 TypePhantom](n Typed[Nat], f Typed[Fun[Nat, Type0]]) Fact {
+func (th spineMapOntoReading) At[Type0 TypePhantom](n ext.Typed[Nat], f ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(n, f)
 }

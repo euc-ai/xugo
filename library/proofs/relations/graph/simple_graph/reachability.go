@@ -63,10 +63,9 @@ var AdjacentReachable = adjacentReachableThm{family.Add(registry.ProofEntry{
 			"relation_on(V, R, u, v)",
 			By(inU, inV, adjacent, equivalence.RelationOnDef.At(V, R, u, v)))
 		a.Show(
-			"one adjacency belongs to the transitive closure",
+			"one adjacency is one step of the closure",
 			Unfold(ReachableDef),
-			Unfold(closure.ReflexiveTransitiveClosureDef),
-			By(step, closure.TransitiveClosureRules.At(restricted)))
+			By(step, closure.ReflexiveTransitiveClosureStep.At(restricted, u, v)))
 	}),
 })}
 
@@ -137,6 +136,81 @@ var ReachablePreserves = reachablePreservesThm{family.Add(registry.ProofEntry{
 				ReachableDef,
 				equivalence.RelationOnDef,
 				closure.ReflexiveTransitiveClosurePreserves.At(adjacency, P, u, v)))
+	}),
+})}
+
+// ReachableLift — a walk lifts to any relation that joins the two ends of
+// each of its steps by a walk: replace every step by its walk and
+// concatenate. Walk induction from u carries reachability in S along the
+// walk in R.
+var ReachableLift = reachableLiftThm{family.Add(registry.ProofEntry{
+	Name: "ReachableLift",
+	Key:  "prop_dd0606a2e507f766",
+	Build: family.Theorem(Statement{
+		Binders: "∀V:set(A). ∀R S:(A → A → bool). ∀u v:A.",
+		Hypotheses: []string{
+			"∀x y:A. x ∈ V ∧ y ∈ V ∧ R(x, y) ⇒ graph_reachable(V, S, x, y)",
+			"graph_reachable(V, R, u, v)",
+		},
+		Conclusion: "graph_reachable(V, S, u, v)",
+	}, func(a *Argument, V *Expr[Set[A]], R, S *Arrow2[A, A, Bool], u, v *Expr[A], step, walk Fact) {
+		extends := a.Have(
+			"append a replacement walk across each step",
+			"∀x y:A. x ∈ V ∧ y ∈ V ∧ R(x, y) ∧ graph_reachable(V, S, u, x) ⇒ graph_reachable(V, S, u, y)",
+			Derive(func(b *Argument) {
+				x, y := b.FixAs[A](), b.FixAs[A]()
+				prefix := b.Assume()
+				b.Show(
+					"the two walks concatenate",
+					By(prefix, step.At(x, y), ReachableTransitive.At(V, S, u, x, y)))
+			}))
+		fromU := a.TermAs[Set[A]]("λz:A. graph_reachable(V, S, u, z)")
+		a.Show(
+			"start with the empty walk and extend it across each step",
+			By(walk, extends, ReachableReflexive.At(V, S, u), ReachablePreserves.At(V, R, fromU, u, v)))
+	}),
+})}
+
+// ConnectedSupergraph — adding adjacencies keeps a graph connected: if every
+// adjacency of T between vertices is one of R and T is connected, so is R.
+var ConnectedSupergraph = connectedSupergraphThm{family.Add(registry.ProofEntry{
+	Name: "ConnectedSupergraph",
+	Key:  "prop_aef05f5012a633db",
+	Build: family.Theorem(Statement{
+		Binders: "∀V:set(A). ∀T R:(A → A → bool).",
+		Hypotheses: []string{
+			"graph_connected(V, T)",
+			"∀u v:A. u ∈ V ∧ v ∈ V ∧ T(u, v) ⇒ R(u, v)",
+		},
+		Conclusion: "graph_connected(V, R)",
+	}, func(
+		a *Argument,
+		V *Expr[Set[A]],
+		T, R *Arrow2[A, A, Bool],
+		connected, contained Fact,
+	) {
+		steps := a.Have(
+			"each adjacency of T is a one-step walk in R",
+			"∀x y:A. x ∈ V ∧ y ∈ V ∧ T(x, y) ⇒ graph_reachable(V, R, x, y)",
+			Derive(func(b *Argument) {
+				x := b.FixAs[A]("x")
+				y := b.FixAs[A]("y")
+				edge := b.Assume()
+				b.Show(
+					"an adjacency of R between vertices is a walk",
+					By(edge, contained.At(x, y), AdjacentReachable.At(V, R, x, y)))
+			}))
+		a.Show(
+			"a walk of T from u to v is a walk of R",
+			Simp(Fwd(ConnectedDef)),
+			Derive(func(b *Argument) {
+				u := b.FixAs[A]("u")
+				v := b.FixAs[A]("v")
+				ends := b.Assume()
+				b.Show(
+					"lift the walk of T joining u and v",
+					By(ends, connected, steps, ConnectedDef.At(V, T), ReachableLift.At(V, T, R, u, v)))
+			}))
 	}),
 })}
 

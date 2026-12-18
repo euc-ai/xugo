@@ -307,6 +307,42 @@ var AEOffNullSet = aEOffNullSetThm{family.Add(registry.ProofEntry{
 	}),
 })}
 
+// AEOffNull — a property that holds at every point of Ω outside a null set
+// N holds almost everywhere: the points outside N have full measure, and the
+// property holds wherever they lie.
+var AEOffNull = aEOffNullThm{family.Add(registry.ProofEntry{
+	Name: "AEOffNull",
+	Key:  "prop_df79fe1dd27fa30",
+	Build: family.Theorem(Statement{
+		Binders: "∀Ω:set(A). " +
+			"∀S:set(set(A)). " +
+			"∀μ:(set(A) → extended_nonneg_real). " +
+			"∀N:set(A). " +
+			"∀P:(A → bool).",
+		Hypotheses: []string{
+			"N ∈ S",
+			"μ(N) = &0",
+			"∀x:A. x ∈ Ω ∧ x ∉ N ⇒ P(x)",
+		},
+		Conclusion: "measure_ae(Ω, S, μ, P)",
+	}, func(
+		a *Argument,
+		Ω *Expr[Set[A]],
+		S *Expr[Set[Set[A]]],
+		μ *Arrow[Set[A], ExtendedNonnegReal],
+		N *Expr[Set[A]],
+		P *Arrow[A, Bool],
+		measurable, null, holds Fact,
+	) {
+		a.Show(
+			"the points outside N have full measure, and P holds at each of them in Ω",
+			By(
+				holds,
+				GroupPremises(measurable, null, AEOffNullSet.At(Ω, S, μ, N)),
+				AEMono.At(Ω, S, μ, a.TermAs[Set[A]]("λx:A. x ∉ N"), P)))
+	}),
+})}
+
 // AEOperation — an operation applied to functions equal almost everywhere
 // gives functions equal almost everywhere. The two equations f(x) = g(x) and
 // h(x) = k(x) hold together almost everywhere, and wherever both hold, the

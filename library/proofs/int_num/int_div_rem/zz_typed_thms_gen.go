@@ -8,6 +8,7 @@ package int_div_rem
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -21,7 +22,7 @@ func (th divBothNegThm) DepName() string { return th.entry.Name }
 
 func (th divBothNegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th divBothNegThm) At(m, n Typed[Int]) Fact {
+func (th divBothNegThm) At(m, n ext.Typed[Int]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -33,7 +34,7 @@ func (th divByOneThm) DepName() string { return th.entry.Name }
 
 func (th divByOneThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th divByOneThm) At(n Typed[Int]) Fact {
+func (th divByOneThm) At(n ext.Typed[Int]) Fact {
 	return At(th.entry, n)
 }
 
@@ -45,7 +46,7 @@ func (th divByProductThm) DepName() string { return th.entry.Name }
 
 func (th divByProductThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th divByProductThm) At(m, n, p Typed[Int]) Fact {
+func (th divByProductThm) At(m, n, p ext.Typed[Int]) Fact {
 	return At(th.entry, m, n, p)
 }
 
@@ -57,7 +58,7 @@ func (th divByZeroThm) DepName() string { return th.entry.Name }
 
 func (th divByZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th divByZeroThm) At(m Typed[Int]) Fact {
+func (th divByZeroThm) At(m ext.Typed[Int]) Fact {
 	return At(th.entry, m)
 }
 
@@ -69,7 +70,7 @@ func (th divEqZeroThm) DepName() string { return th.entry.Name }
 
 func (th divEqZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th divEqZeroThm) At(m, n Typed[Int]) Fact {
+func (th divEqZeroThm) At(m, n ext.Typed[Int]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -81,7 +82,7 @@ func (th divLeftNegThm) DepName() string { return th.entry.Name }
 
 func (th divLeftNegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th divLeftNegThm) At(m, n Typed[Int]) Fact {
+func (th divLeftNegThm) At(m, n ext.Typed[Int]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -93,7 +94,7 @@ func (th divLessEqIffThm) DepName() string { return th.entry.Name }
 
 func (th divLessEqIffThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th divLessEqIffThm) At(a, b, c Typed[Int]) Fact {
+func (th divLessEqIffThm) At(a, b, c ext.Typed[Int]) Fact {
 	return At(th.entry, a, b, c)
 }
 
@@ -105,7 +106,7 @@ func (th divLessIffThm) DepName() string { return th.entry.Name }
 
 func (th divLessIffThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th divLessIffThm) At(a, b, c Typed[Int]) Fact {
+func (th divLessIffThm) At(a, b, c ext.Typed[Int]) Fact {
 	return At(th.entry, a, b, c)
 }
 
@@ -117,7 +118,7 @@ func (th divModUniqueThm) DepName() string { return th.entry.Name }
 
 func (th divModUniqueThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th divModUniqueThm) At(m, n, q, r Typed[Int]) Fact {
+func (th divModUniqueThm) At(m, n, q, r ext.Typed[Int]) Fact {
 	return At(th.entry, m, n, q, r)
 }
 
@@ -137,7 +138,7 @@ func (th divMulAddThm) DepName() string { return th.entry.Name }
 
 func (th divMulAddThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th divMulAddThm) At(m, n, p Typed[Int]) Fact {
+func (th divMulAddThm) At(m, n, p ext.Typed[Int]) Fact {
 	return At(th.entry, m, n, p)
 }
 
@@ -157,7 +158,7 @@ func (th divNoLargerThm) DepName() string { return th.entry.Name }
 
 func (th divNoLargerThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th divNoLargerThm) At(m, n Typed[Int]) Fact {
+func (th divNoLargerThm) At(m, n ext.Typed[Int]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -169,7 +170,7 @@ func (th divNonnegThm) DepName() string { return th.entry.Name }
 
 func (th divNonnegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th divNonnegThm) At(m, n Typed[Int]) Fact {
+func (th divNonnegThm) At(m, n ext.Typed[Int]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -181,7 +182,7 @@ func (th divOfSmallThm) DepName() string { return th.entry.Name }
 
 func (th divOfSmallThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th divOfSmallThm) At(m, n Typed[Int]) Fact {
+func (th divOfSmallThm) At(m, n ext.Typed[Int]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -201,7 +202,7 @@ func (th divRightNegThm) DepName() string { return th.entry.Name }
 
 func (th divRightNegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th divRightNegThm) At(m, n Typed[Int]) Fact {
+func (th divRightNegThm) At(m, n ext.Typed[Int]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -213,7 +214,7 @@ func (th divSelfThm) DepName() string { return th.entry.Name }
 
 func (th divSelfThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th divSelfThm) At(n Typed[Int]) Fact {
+func (th divSelfThm) At(n ext.Typed[Int]) Fact {
 	return At(th.entry, n)
 }
 
@@ -225,7 +226,7 @@ func (th divUniqueThm) DepName() string { return th.entry.Name }
 
 func (th divUniqueThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th divUniqueThm) At(m, n, q, r Typed[Int]) Fact {
+func (th divUniqueThm) At(m, n, q, r ext.Typed[Int]) Fact {
 	return At(th.entry, m, n, q, r)
 }
 
@@ -237,7 +238,7 @@ func (th dividesIffQuotientExactThm) DepName() string { return th.entry.Name }
 
 func (th dividesIffQuotientExactThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th dividesIffQuotientExactThm) At(m, n Typed[Int]) Fact {
+func (th dividesIffQuotientExactThm) At(m, n ext.Typed[Int]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -249,7 +250,7 @@ func (th dividesIffRemZeroThm) DepName() string { return th.entry.Name }
 
 func (th dividesIffRemZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th dividesIffRemZeroThm) At(m, n Typed[Int]) Fact {
+func (th dividesIffRemZeroThm) At(m, n ext.Typed[Int]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -261,7 +262,7 @@ func (th dividesLcmIffThm) DepName() string { return th.entry.Name }
 
 func (th dividesLcmIffThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th dividesLcmIffThm) At(d, m, n Typed[Int]) Fact {
+func (th dividesLcmIffThm) At(d, m, n ext.Typed[Int]) Fact {
 	return At(th.entry, d, m, n)
 }
 
@@ -273,7 +274,7 @@ func (th dividesQuotientThm) DepName() string { return th.entry.Name }
 
 func (th dividesQuotientThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th dividesQuotientThm) At(d, n, e Typed[Int]) Fact {
+func (th dividesQuotientThm) At(d, n, e ext.Typed[Int]) Fact {
 	return At(th.entry, d, n, e)
 }
 
@@ -285,7 +286,7 @@ func (th dividesQuotientThm) Read(instance any) dividesQuotientReading {
 	return dividesQuotientReading{fact: Read(th.entry, instance)}
 }
 
-func (th dividesQuotientReading) At(e Typed[Int]) Fact {
+func (th dividesQuotientReading) At(e ext.Typed[Int]) Fact {
 	return th.fact.At(e)
 }
 
@@ -297,7 +298,7 @@ func (th divisionAlgorithmThm) DepName() string { return th.entry.Name }
 
 func (th divisionAlgorithmThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th divisionAlgorithmThm) At(m, n Typed[Int]) Fact {
+func (th divisionAlgorithmThm) At(m, n ext.Typed[Int]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -309,7 +310,7 @@ func (th divisionIdentityThm) DepName() string { return th.entry.Name }
 
 func (th divisionIdentityThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th divisionIdentityThm) At(m, n Typed[Int]) Fact {
+func (th divisionIdentityThm) At(m, n ext.Typed[Int]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -321,7 +322,7 @@ func (th gcdTimesLcmThm) DepName() string { return th.entry.Name }
 
 func (th gcdTimesLcmThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th gcdTimesLcmThm) At(m, n Typed[Int]) Fact {
+func (th gcdTimesLcmThm) At(m, n ext.Typed[Int]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -337,7 +338,7 @@ func (th intLcmDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th intLcmDefThm) At(p Typed[Prod[Int, Int]]) Fact {
+func (th intLcmDefThm) At(p ext.Typed[ext.Prod[Int, Int]]) Fact {
 	return At(th.entry, p)
 }
 
@@ -349,7 +350,7 @@ func (th integerSubgroupPrincipalThm) DepName() string { return th.entry.Name }
 
 func (th integerSubgroupPrincipalThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th integerSubgroupPrincipalThm) At(H Typed[Set[Int]]) Fact {
+func (th integerSubgroupPrincipalThm) At(H ext.Typed[ext.Set[Int]]) Fact {
 	return At(th.entry, H)
 }
 
@@ -361,7 +362,7 @@ func (th lcmDividesIffBothThm) DepName() string { return th.entry.Name }
 
 func (th lcmDividesIffBothThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lcmDividesIffBothThm) At(m, n, d Typed[Int]) Fact {
+func (th lcmDividesIffBothThm) At(m, n, d ext.Typed[Int]) Fact {
 	return At(th.entry, m, n, d)
 }
 
@@ -373,7 +374,7 @@ func (th lcmIsLeastCommonMultipleThm) DepName() string { return th.entry.Name }
 
 func (th lcmIsLeastCommonMultipleThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lcmIsLeastCommonMultipleThm) At(m, n Typed[Int]) Fact {
+func (th lcmIsLeastCommonMultipleThm) At(m, n ext.Typed[Int]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -385,7 +386,7 @@ func (th lcmNonnegThm) DepName() string { return th.entry.Name }
 
 func (th lcmNonnegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lcmNonnegThm) At(m, n Typed[Int]) Fact {
+func (th lcmNonnegThm) At(m, n ext.Typed[Int]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -397,7 +398,7 @@ func (th lessDivIffThm) DepName() string { return th.entry.Name }
 
 func (th lessDivIffThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessDivIffThm) At(a, b, c Typed[Int]) Fact {
+func (th lessDivIffThm) At(a, b, c ext.Typed[Int]) Fact {
 	return At(th.entry, a, b, c)
 }
 
@@ -409,7 +410,7 @@ func (th lessEqDivIffThm) DepName() string { return th.entry.Name }
 
 func (th lessEqDivIffThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessEqDivIffThm) At(a, b, c Typed[Int]) Fact {
+func (th lessEqDivIffThm) At(a, b, c ext.Typed[Int]) Fact {
 	return At(th.entry, a, b, c)
 }
 
@@ -421,7 +422,7 @@ func (th ofNumDivThm) DepName() string { return th.entry.Name }
 
 func (th ofNumDivThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th ofNumDivThm) At(m, n Typed[Nat]) Fact {
+func (th ofNumDivThm) At(m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -433,7 +434,7 @@ func (th ofNumDividesIffRemZeroThm) DepName() string { return th.entry.Name }
 
 func (th ofNumDividesIffRemZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th ofNumDividesIffRemZeroThm) At(m, n Typed[Nat]) Fact {
+func (th ofNumDividesIffRemZeroThm) At(m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -445,7 +446,7 @@ func (th ofNumRemThm) DepName() string { return th.entry.Name }
 
 func (th ofNumRemThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th ofNumRemThm) At(m, n Typed[Nat]) Fact {
+func (th ofNumRemThm) At(m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -457,7 +458,7 @@ func (th quotientDividesThm) DepName() string { return th.entry.Name }
 
 func (th quotientDividesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th quotientDividesThm) At(d, n, e Typed[Int]) Fact {
+func (th quotientDividesThm) At(d, n, e ext.Typed[Int]) Fact {
 	return At(th.entry, d, n, e)
 }
 
@@ -469,7 +470,7 @@ func (th quotientDividesThm) Read(instance any) quotientDividesReading {
 	return quotientDividesReading{fact: Read(th.entry, instance)}
 }
 
-func (th quotientDividesReading) At(e Typed[Int]) Fact {
+func (th quotientDividesReading) At(e ext.Typed[Int]) Fact {
 	return th.fact.At(e)
 }
 
@@ -481,7 +482,7 @@ func (th remBelowDivisorThm) DepName() string { return th.entry.Name }
 
 func (th remBelowDivisorThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th remBelowDivisorThm) At(m, n Typed[Int]) Fact {
+func (th remBelowDivisorThm) At(m, n ext.Typed[Int]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -493,7 +494,7 @@ func (th remBelowDivisorIffThm) DepName() string { return th.entry.Name }
 
 func (th remBelowDivisorIffThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th remBelowDivisorIffThm) At(m, n Typed[Int]) Fact {
+func (th remBelowDivisorIffThm) At(m, n ext.Typed[Int]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -505,7 +506,7 @@ func (th remBothNegThm) DepName() string { return th.entry.Name }
 
 func (th remBothNegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th remBothNegThm) At(m, n Typed[Int]) Fact {
+func (th remBothNegThm) At(m, n ext.Typed[Int]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -517,7 +518,7 @@ func (th remByOneThm) DepName() string { return th.entry.Name }
 
 func (th remByOneThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th remByOneThm) At(n Typed[Int]) Fact {
+func (th remByOneThm) At(n ext.Typed[Int]) Fact {
 	return At(th.entry, n)
 }
 
@@ -529,7 +530,7 @@ func (th remByProductThm) DepName() string { return th.entry.Name }
 
 func (th remByProductThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th remByProductThm) At(m, n, p Typed[Int]) Fact {
+func (th remByProductThm) At(m, n, p ext.Typed[Int]) Fact {
 	return At(th.entry, m, n, p)
 }
 
@@ -541,7 +542,7 @@ func (th remByZeroThm) DepName() string { return th.entry.Name }
 
 func (th remByZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th remByZeroThm) At(m Typed[Int]) Fact {
+func (th remByZeroThm) At(m ext.Typed[Int]) Fact {
 	return At(th.entry, m)
 }
 
@@ -553,7 +554,7 @@ func (th remDivExchangeThm) DepName() string { return th.entry.Name }
 
 func (th remDivExchangeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th remDivExchangeThm) At(m, n, p Typed[Int]) Fact {
+func (th remDivExchangeThm) At(m, n, p ext.Typed[Int]) Fact {
 	return At(th.entry, m, n, p)
 }
 
@@ -565,7 +566,7 @@ func (th remEqSelfThm) DepName() string { return th.entry.Name }
 
 func (th remEqSelfThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th remEqSelfThm) At(m, n Typed[Int]) Fact {
+func (th remEqSelfThm) At(m, n ext.Typed[Int]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -577,7 +578,7 @@ func (th remLeftNegThm) DepName() string { return th.entry.Name }
 
 func (th remLeftNegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th remLeftNegThm) At(m, n Typed[Int]) Fact {
+func (th remLeftNegThm) At(m, n ext.Typed[Int]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -597,7 +598,7 @@ func (th remMulAddThm) DepName() string { return th.entry.Name }
 
 func (th remMulAddThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th remMulAddThm) At(m, n, p Typed[Int]) Fact {
+func (th remMulAddThm) At(m, n, p ext.Typed[Int]) Fact {
 	return At(th.entry, m, n, p)
 }
 
@@ -617,7 +618,7 @@ func (th remNonnegThm) DepName() string { return th.entry.Name }
 
 func (th remNonnegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th remNonnegThm) At(m, n Typed[Int]) Fact {
+func (th remNonnegThm) At(m, n ext.Typed[Int]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -629,7 +630,7 @@ func (th remNonnegIffThm) DepName() string { return th.entry.Name }
 
 func (th remNonnegIffThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th remNonnegIffThm) At(m, n Typed[Int]) Fact {
+func (th remNonnegIffThm) At(m, n ext.Typed[Int]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -641,7 +642,7 @@ func (th remOfSmallThm) DepName() string { return th.entry.Name }
 
 func (th remOfSmallThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th remOfSmallThm) At(m, n Typed[Int]) Fact {
+func (th remOfSmallThm) At(m, n ext.Typed[Int]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -661,7 +662,7 @@ func (th remRemThm) DepName() string { return th.entry.Name }
 
 func (th remRemThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th remRemThm) At(m, n Typed[Int]) Fact {
+func (th remRemThm) At(m, n ext.Typed[Int]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -673,7 +674,7 @@ func (th remRemByMultipleThm) DepName() string { return th.entry.Name }
 
 func (th remRemByMultipleThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th remRemByMultipleThm) At(m, n, p Typed[Int]) Fact {
+func (th remRemByMultipleThm) At(m, n, p ext.Typed[Int]) Fact {
 	return At(th.entry, m, n, p)
 }
 
@@ -685,7 +686,7 @@ func (th remRightNegThm) DepName() string { return th.entry.Name }
 
 func (th remRightNegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th remRightNegThm) At(m, n Typed[Int]) Fact {
+func (th remRightNegThm) At(m, n ext.Typed[Int]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -697,7 +698,7 @@ func (th remTwoCasesThm) DepName() string { return th.entry.Name }
 
 func (th remTwoCasesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th remTwoCasesThm) At(n Typed[Int]) Fact {
+func (th remTwoCasesThm) At(n ext.Typed[Int]) Fact {
 	return At(th.entry, n)
 }
 
@@ -709,7 +710,7 @@ func (th remTwoIffThm) DepName() string { return th.entry.Name }
 
 func (th remTwoIffThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th remTwoIffThm) At(n Typed[Int]) Fact {
+func (th remTwoIffThm) At(n ext.Typed[Int]) Fact {
 	return At(th.entry, n)
 }
 
@@ -721,7 +722,7 @@ func (th remUniqueThm) DepName() string { return th.entry.Name }
 
 func (th remUniqueThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th remUniqueThm) At(m, n, q, r Typed[Int]) Fact {
+func (th remUniqueThm) At(m, n, q, r ext.Typed[Int]) Fact {
 	return At(th.entry, m, n, q, r)
 }
 
@@ -733,7 +734,7 @@ func (th twoDividesDifferenceThm) DepName() string { return th.entry.Name }
 
 func (th twoDividesDifferenceThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th twoDividesDifferenceThm) At(m, n Typed[Int]) Fact {
+func (th twoDividesDifferenceThm) At(m, n ext.Typed[Int]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -745,7 +746,7 @@ func (th twoDividesIffRemZeroThm) DepName() string { return th.entry.Name }
 
 func (th twoDividesIffRemZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th twoDividesIffRemZeroThm) At(n Typed[Int]) Fact {
+func (th twoDividesIffRemZeroThm) At(n ext.Typed[Int]) Fact {
 	return At(th.entry, n)
 }
 
@@ -757,7 +758,7 @@ func (th twoDividesPowerThm) DepName() string { return th.entry.Name }
 
 func (th twoDividesPowerThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th twoDividesPowerThm) At(n Typed[Int], k Typed[Nat]) Fact {
+func (th twoDividesPowerThm) At(n ext.Typed[Int], k ext.Typed[Nat]) Fact {
 	return At(th.entry, n, k)
 }
 
@@ -769,7 +770,7 @@ func (th twoDividesProductThm) DepName() string { return th.entry.Name }
 
 func (th twoDividesProductThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th twoDividesProductThm) At(m, n Typed[Int]) Fact {
+func (th twoDividesProductThm) At(m, n ext.Typed[Int]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -781,7 +782,7 @@ func (th zeroDivThm) DepName() string { return th.entry.Name }
 
 func (th zeroDivThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th zeroDivThm) At(n Typed[Int]) Fact {
+func (th zeroDivThm) At(n ext.Typed[Int]) Fact {
 	return At(th.entry, n)
 }
 
@@ -793,7 +794,7 @@ func (th zeroRemThm) DepName() string { return th.entry.Name }
 
 func (th zeroRemThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th zeroRemThm) At(n Typed[Int]) Fact {
+func (th zeroRemThm) At(n ext.Typed[Int]) Fact {
 	return At(th.entry, n)
 }
 
@@ -805,7 +806,7 @@ func (th divExactThm) DepName() string { return th.entry.Name }
 
 func (th divExactThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th divExactThm) At(m, n, q Typed[Int]) Fact {
+func (th divExactThm) At(m, n, q ext.Typed[Int]) Fact {
 	return At(th.entry, m, n, q)
 }
 
@@ -817,7 +818,7 @@ func (th divModExistsThm) DepName() string { return th.entry.Name }
 
 func (th divModExistsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th divModExistsThm) At(n, m Typed[Int]) Fact {
+func (th divModExistsThm) At(n, m ext.Typed[Int]) Fact {
 	return At(th.entry, n, m)
 }
 
@@ -829,7 +830,7 @@ func (th divRemByProductPairThm) DepName() string { return th.entry.Name }
 
 func (th divRemByProductPairThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th divRemByProductPairThm) At(m, n, p Typed[Int]) Fact {
+func (th divRemByProductPairThm) At(m, n, p ext.Typed[Int]) Fact {
 	return At(th.entry, m, n, p)
 }
 
@@ -841,7 +842,7 @@ func (th divRemPairThm) DepName() string { return th.entry.Name }
 
 func (th divRemPairThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th divRemPairThm) At(m, n Typed[Nat]) Fact {
+func (th divRemPairThm) At(m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -853,7 +854,7 @@ func (th divRemSpecThm) DepName() string { return th.entry.Name }
 
 func (th divRemSpecThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th divRemSpecThm) At(n, m Typed[Int]) Fact {
+func (th divRemSpecThm) At(n, m ext.Typed[Int]) Fact {
 	return At(th.entry, n, m)
 }
 
@@ -865,7 +866,7 @@ func (th gcdDividesSizeThm) DepName() string { return th.entry.Name }
 
 func (th gcdDividesSizeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th gcdDividesSizeThm) At(m, n Typed[Int]) Fact {
+func (th gcdDividesSizeThm) At(m, n ext.Typed[Int]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -877,7 +878,7 @@ func (th lcmAsQuotientThm) DepName() string { return th.entry.Name }
 
 func (th lcmAsQuotientThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lcmAsQuotientThm) At(m, n Typed[Int]) Fact {
+func (th lcmAsQuotientThm) At(m, n ext.Typed[Int]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -889,7 +890,7 @@ func (th oddDecompositionThm) DepName() string { return th.entry.Name }
 
 func (th oddDecompositionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th oddDecompositionThm) At(m Typed[Int]) Fact {
+func (th oddDecompositionThm) At(m ext.Typed[Int]) Fact {
 	return At(th.entry, m)
 }
 
@@ -901,7 +902,7 @@ func (th remDivThm) DepName() string { return th.entry.Name }
 
 func (th remDivThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th remDivThm) At(m, n Typed[Int]) Fact {
+func (th remDivThm) At(m, n ext.Typed[Int]) Fact {
 	return At(th.entry, m, n)
 }
 

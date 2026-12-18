@@ -38,7 +38,7 @@ var RectangleIndex = rectangleIndexThm{family.Add(registry.ProofEntry{
 			"winding_index(segment_path(d, a), λt:real. a - d, &0, &1, z) = " +
 			"complex_of_real(&1)",
 	},
-		"P31 · §3.2 · Primes/Gaussian/Contour. Split radially at the interior point and apply "+
-			"CauchyConvex in an open half-plane along each edge. Check reversal and concatenation. "+
-			"The short arcs cover the circle once and the radial segments cancel in pairs."),
+		"Split radially at the interior point and apply CauchyConvex in an open "+
+			"half-plane along each edge. Check reversal and concatenation. The short "+
+			"arcs cover the circle once and the radial segments cancel in pairs."),
 })}

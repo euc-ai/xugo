@@ -909,8 +909,7 @@ var IdentityTheorem = identityTheoremThm{family.Add(registry.ProofEntry{
 		Abbrev: Abbrev{
 			{Name: "ρ", Text: "R - |q - c|"},
 			{Name: "S", Text: "{τ:real | " +
-				"    &0 ≤ τ ∧ τ ≤ &1 ∧ ∀z:complex. |z - (c + &τ * (q - c))| " +
-				"    < «ρ» ⇒ f(z) = &0}"},
+				"    &0 ≤ τ ∧ τ ≤ &1 ∧ ∀z:complex. |z - (c + &τ * (q - c))| < «ρ» ⇒ f(z) = &0}"},
 		},
 	},
 		func(

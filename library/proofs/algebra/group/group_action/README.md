@@ -34,6 +34,8 @@ finds a constant one other than the tuple of ones.
 | `ActMul` | Acting by a product is acting by its factors in turn |
 | `RestrictAction` | An action restricts to every subgroup of the acting group |
 | `SubsetAction` | An action restricts to every subset of X the group keeps in itself |
+| `PermutationGroupAction` | [Proof](permutation.go) A group of permutations, composed as maps with the identity as its unit, acts by evaluation on every set its elements keep |
+| `PermutationActionOnSets` | A group of permutations, composed as maps with the identity as its unit, acts by images on every family of sets its elements keep |
 
 ## Orbits and stabilizers
 
@@ -53,8 +55,10 @@ is the point alone.
 | `StabilizerSubgroup` | The stabilizer of a point is a subgroup |
 | `ActEqIffStabilizer` | g and h move x to one place exactly when g⁻¹h fixes x |
 | `OrbitStabilizer` | For a finite group, the group's size is the orbit's size times the stabilizer's |
+| `TransitiveStabilizerOrder` | When a finite group acts transitively on X and its order is m times the size of X, every stabilizer has order m |
 | `InOwnOrbit` | A point lies in its own orbit |
 | `OrbitSubset` | An orbit lies in X |
+| `OrbitAction` | An action restricts to each of its orbits |
 | `OrbitOfAct` | A point and its image under the group have one orbit |
 | `OrbitOfMember` | A point of an orbit has that orbit |
 | `OrbitFibre` | The points of X with the orbit of x are that orbit |
@@ -106,6 +110,7 @@ action, is a subgroup in which H is normal.
 | Member | Statement |
 |---|---|
 | `ConjugationAction` | A group acts on the subsets of its carrier by conjugation |
+| `ElementConjugationAction` | A group acts on its own elements by conjugation |
 | `ConjugateSubgroup` | A conjugate of a subgroup is a subgroup |
 | `ConjugateCard` | Conjugation keeps the size of a finite subset of the carrier |
 | `ConjugateFinite` | A conjugate of a finite set is finite |

@@ -8,6 +8,7 @@ package nat_prime
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/datatypes/list"
 	"github.com/euc-ai/xugo/library/registry"
@@ -32,7 +33,7 @@ func (th coprimePrimePowerIffThm) DepName() string { return th.entry.Name }
 
 func (th coprimePrimePowerIffThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th coprimePrimePowerIffThm) At(p, k, a Typed[Nat]) Fact {
+func (th coprimePrimePowerIffThm) At(p, k, a ext.Typed[Nat]) Fact {
 	return At(th.entry, p, k, a)
 }
 
@@ -44,7 +45,7 @@ func (th coprimePrimePowerIffThm) Read(instance any) coprimePrimePowerIffReading
 	return coprimePrimePowerIffReading{fact: Read(th.entry, instance)}
 }
 
-func (th coprimePrimePowerIffReading) At(k, a Typed[Nat]) Fact {
+func (th coprimePrimePowerIffReading) At(k, a ext.Typed[Nat]) Fact {
 	return th.fact.At(k, a)
 }
 
@@ -56,7 +57,7 @@ func (th coprimeToFactorialPrimeThm) DepName() string { return th.entry.Name }
 
 func (th coprimeToFactorialPrimeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th coprimeToFactorialPrimeThm) At(p, m, x, y Typed[Nat]) Fact {
+func (th coprimeToFactorialPrimeThm) At(p, m, x, y ext.Typed[Nat]) Fact {
 	return At(th.entry, p, m, x, y)
 }
 
@@ -68,7 +69,7 @@ func (th euclidBoundThm) DepName() string { return th.entry.Name }
 
 func (th euclidBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th euclidBoundThm) At(n Typed[Nat]) Fact {
+func (th euclidBoundThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -80,7 +81,7 @@ func (th euclidLemmaThm) DepName() string { return th.entry.Name }
 
 func (th euclidLemmaThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th euclidLemmaThm) At(p, a, b Typed[Nat]) Fact {
+func (th euclidLemmaThm) At(p, a, b ext.Typed[Nat]) Fact {
 	return At(th.entry, p, a, b)
 }
 
@@ -92,7 +93,7 @@ func (th factorOfPrimeSquareThm) DepName() string { return th.entry.Name }
 
 func (th factorOfPrimeSquareThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th factorOfPrimeSquareThm) At(p, d, e Typed[Nat]) Fact {
+func (th factorOfPrimeSquareThm) At(p, d, e ext.Typed[Nat]) Fact {
 	return At(th.entry, p, d, e)
 }
 
@@ -104,7 +105,7 @@ func (th factorOfPrimeSquareThm) Read(instance any) factorOfPrimeSquareReading {
 	return factorOfPrimeSquareReading{fact: Read(th.entry, instance)}
 }
 
-func (th factorOfPrimeSquareReading) At(d, e Typed[Nat]) Fact {
+func (th factorOfPrimeSquareReading) At(d, e ext.Typed[Nat]) Fact {
 	return th.fact.At(d, e)
 }
 
@@ -116,7 +117,7 @@ func (th factorizationExistsThm) DepName() string { return th.entry.Name }
 
 func (th factorizationExistsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th factorizationExistsThm) At(n Typed[Nat]) Fact {
+func (th factorizationExistsThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -128,7 +129,7 @@ func (th factorizationUniqueThm) DepName() string { return th.entry.Name }
 
 func (th factorizationUniqueThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th factorizationUniqueThm) At(l, m Typed[List[Nat]]) Fact {
+func (th factorizationUniqueThm) At(l, m ext.Typed[List[Nat]]) Fact {
 	return At(th.entry, l, m)
 }
 
@@ -140,7 +141,7 @@ func (th fermatLittleThm) DepName() string { return th.entry.Name }
 
 func (th fermatLittleThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th fermatLittleThm) At(p, a Typed[Nat]) Fact {
+func (th fermatLittleThm) At(p, a ext.Typed[Nat]) Fact {
 	return At(th.entry, p, a)
 }
 
@@ -152,7 +153,7 @@ func (th fermatLittleThm) Read(instance any) fermatLittleReading {
 	return fermatLittleReading{fact: Read(th.entry, instance)}
 }
 
-func (th fermatLittleReading) At(a Typed[Nat]) Fact {
+func (th fermatLittleReading) At(a ext.Typed[Nat]) Fact {
 	return th.fact.At(a)
 }
 
@@ -164,7 +165,7 @@ func (th fermatLittleCoprimeThm) DepName() string { return th.entry.Name }
 
 func (th fermatLittleCoprimeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th fermatLittleCoprimeThm) At(p, a Typed[Nat]) Fact {
+func (th fermatLittleCoprimeThm) At(p, a ext.Typed[Nat]) Fact {
 	return At(th.entry, p, a)
 }
 
@@ -176,7 +177,7 @@ func (th fermatLittleCoprimeThm) Read(instance any) fermatLittleCoprimeReading {
 	return fermatLittleCoprimeReading{fact: Read(th.entry, instance)}
 }
 
-func (th fermatLittleCoprimeReading) At(a Typed[Nat]) Fact {
+func (th fermatLittleCoprimeReading) At(a ext.Typed[Nat]) Fact {
 	return th.fact.At(a)
 }
 
@@ -188,7 +189,7 @@ func (th listProductCancelPrimeThm) DepName() string { return th.entry.Name }
 
 func (th listProductCancelPrimeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th listProductCancelPrimeThm) At(p, k Typed[Nat], m Typed[List[Nat]]) Fact {
+func (th listProductCancelPrimeThm) At(p, k ext.Typed[Nat], m ext.Typed[List[Nat]]) Fact {
 	return At(th.entry, p, k, m)
 }
 
@@ -200,7 +201,7 @@ func (th listProductCancelPrimeThm) Read(instance any) listProductCancelPrimeRea
 	return listProductCancelPrimeReading{fact: Read(th.entry, instance)}
 }
 
-func (th listProductCancelPrimeReading) At(k Typed[Nat], m Typed[List[Nat]]) Fact {
+func (th listProductCancelPrimeReading) At(k ext.Typed[Nat], m ext.Typed[List[Nat]]) Fact {
 	return th.fact.At(k, m)
 }
 
@@ -212,7 +213,7 @@ func (th oddPrimeHalfThm) DepName() string { return th.entry.Name }
 
 func (th oddPrimeHalfThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th oddPrimeHalfThm) At(p Typed[Nat]) Fact {
+func (th oddPrimeHalfThm) At(p ext.Typed[Nat]) Fact {
 	return At(th.entry, p)
 }
 
@@ -232,7 +233,7 @@ func (th oddPrimeSplitThm) DepName() string { return th.entry.Name }
 
 func (th oddPrimeSplitThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th oddPrimeSplitThm) At(n Typed[Nat]) Fact {
+func (th oddPrimeSplitThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -252,7 +253,7 @@ func (th oneOrPrimeThm) DepName() string { return th.entry.Name }
 
 func (th oneOrPrimeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th oneOrPrimeThm) At(p Typed[Nat]) Fact {
+func (th oneOrPrimeThm) At(p ext.Typed[Nat]) Fact {
 	return At(th.entry, p)
 }
 
@@ -264,7 +265,7 @@ func (th powPrimeAdditiveThm) DepName() string { return th.entry.Name }
 
 func (th powPrimeAdditiveThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th powPrimeAdditiveThm) At(p, a, b Typed[Nat]) Fact {
+func (th powPrimeAdditiveThm) At(p, a, b ext.Typed[Nat]) Fact {
 	return At(th.entry, p, a, b)
 }
 
@@ -276,7 +277,7 @@ func (th powPrimeAdditiveThm) Read(instance any) powPrimeAdditiveReading {
 	return powPrimeAdditiveReading{fact: Read(th.entry, instance)}
 }
 
-func (th powPrimeAdditiveReading) At(a, b Typed[Nat]) Fact {
+func (th powPrimeAdditiveReading) At(a, b ext.Typed[Nat]) Fact {
 	return th.fact.At(a, b)
 }
 
@@ -288,7 +289,7 @@ func (th primeAtLeastTwoThm) DepName() string { return th.entry.Name }
 
 func (th primeAtLeastTwoThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th primeAtLeastTwoThm) At(p Typed[Nat]) Fact {
+func (th primeAtLeastTwoThm) At(p ext.Typed[Nat]) Fact {
 	return At(th.entry, p)
 }
 
@@ -308,7 +309,7 @@ func (th primeByTrialDivisionThm) DepName() string { return th.entry.Name }
 
 func (th primeByTrialDivisionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th primeByTrialDivisionThm) At(n Typed[Nat]) Fact {
+func (th primeByTrialDivisionThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -320,7 +321,7 @@ func (th primeCoprimeIffNotDividesThm) DepName() string { return th.entry.Name }
 
 func (th primeCoprimeIffNotDividesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th primeCoprimeIffNotDividesThm) At(p Typed[Nat]) Fact {
+func (th primeCoprimeIffNotDividesThm) At(p ext.Typed[Nat]) Fact {
 	return At(th.entry, p)
 }
 
@@ -334,7 +335,7 @@ func (th primeDefThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th primeDefThm) DefinedConstant() core.ConstTermMeta { return registry.DefinedConstant(th.entry) }
 
-func (th primeDefThm) At(p Typed[Nat]) Fact {
+func (th primeDefThm) At(p ext.Typed[Nat]) Fact {
 	return At(th.entry, p)
 }
 
@@ -346,7 +347,7 @@ func (th primeDividesBinomialThm) DepName() string { return th.entry.Name }
 
 func (th primeDividesBinomialThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th primeDividesBinomialThm) At(p, k Typed[Nat]) Fact {
+func (th primeDividesBinomialThm) At(p, k ext.Typed[Nat]) Fact {
 	return At(th.entry, p, k)
 }
 
@@ -358,7 +359,7 @@ func (th primeDividesBinomialThm) Read(instance any) primeDividesBinomialReading
 	return primeDividesBinomialReading{fact: Read(th.entry, instance)}
 }
 
-func (th primeDividesBinomialReading) At(k Typed[Nat]) Fact {
+func (th primeDividesBinomialReading) At(k ext.Typed[Nat]) Fact {
 	return th.fact.At(k)
 }
 
@@ -370,7 +371,7 @@ func (th primeDividesFactorialThm) DepName() string { return th.entry.Name }
 
 func (th primeDividesFactorialThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th primeDividesFactorialThm) At(p, n Typed[Nat]) Fact {
+func (th primeDividesFactorialThm) At(p, n ext.Typed[Nat]) Fact {
 	return At(th.entry, p, n)
 }
 
@@ -382,7 +383,7 @@ func (th primeDividesFactorialThm) Read(instance any) primeDividesFactorialReadi
 	return primeDividesFactorialReading{fact: Read(th.entry, instance)}
 }
 
-func (th primeDividesFactorialReading) At(n Typed[Nat]) Fact {
+func (th primeDividesFactorialReading) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -394,7 +395,7 @@ func (th primeDividesListProductThm) DepName() string { return th.entry.Name }
 
 func (th primeDividesListProductThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th primeDividesListProductThm) At(p Typed[Nat], l Typed[List[Nat]]) Fact {
+func (th primeDividesListProductThm) At(p ext.Typed[Nat], l ext.Typed[List[Nat]]) Fact {
 	return At(th.entry, p, l)
 }
 
@@ -406,7 +407,7 @@ func (th primeDividesListProductThm) Read(instance any) primeDividesListProductR
 	return primeDividesListProductReading{fact: Read(th.entry, instance)}
 }
 
-func (th primeDividesListProductReading) At(l Typed[List[Nat]]) Fact {
+func (th primeDividesListProductReading) At(l ext.Typed[List[Nat]]) Fact {
 	return th.fact.At(l)
 }
 
@@ -418,7 +419,7 @@ func (th primeDividesOrCoprimeThm) DepName() string { return th.entry.Name }
 
 func (th primeDividesOrCoprimeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th primeDividesOrCoprimeThm) At(p Typed[Nat]) Fact {
+func (th primeDividesOrCoprimeThm) At(p ext.Typed[Nat]) Fact {
 	return At(th.entry, p)
 }
 
@@ -430,7 +431,7 @@ func (th primeDividesPowerThm) DepName() string { return th.entry.Name }
 
 func (th primeDividesPowerThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th primeDividesPowerThm) At(p, m, e Typed[Nat]) Fact {
+func (th primeDividesPowerThm) At(p, m, e ext.Typed[Nat]) Fact {
 	return At(th.entry, p, m, e)
 }
 
@@ -442,7 +443,7 @@ func (th primeDividesPowerThm) Read(instance any) primeDividesPowerReading {
 	return primeDividesPowerReading{fact: Read(th.entry, instance)}
 }
 
-func (th primeDividesPowerReading) At(m, e Typed[Nat]) Fact {
+func (th primeDividesPowerReading) At(m, e ext.Typed[Nat]) Fact {
 	return th.fact.At(m, e)
 }
 
@@ -454,7 +455,7 @@ func (th primeDividesPrimeThm) DepName() string { return th.entry.Name }
 
 func (th primeDividesPrimeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th primeDividesPrimeThm) At(p, q Typed[Nat]) Fact {
+func (th primeDividesPrimeThm) At(p, q ext.Typed[Nat]) Fact {
 	return At(th.entry, p, q)
 }
 
@@ -466,7 +467,7 @@ func (th primeDividesPrimeThm) Read(instance any) primeDividesPrimeReading {
 	return primeDividesPrimeReading{fact: Read(th.entry, instance)}
 }
 
-func (th primeDividesPrimeReading) At(q Typed[Nat]) Fact {
+func (th primeDividesPrimeReading) At(q ext.Typed[Nat]) Fact {
 	return th.fact.At(q)
 }
 
@@ -478,7 +479,7 @@ func (th primeDivisorsFiniteThm) DepName() string { return th.entry.Name }
 
 func (th primeDivisorsFiniteThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th primeDivisorsFiniteThm) At(n Typed[Nat]) Fact {
+func (th primeDivisorsFiniteThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -490,7 +491,7 @@ func (th primeFactorThm) DepName() string { return th.entry.Name }
 
 func (th primeFactorThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th primeFactorThm) At(n Typed[Nat]) Fact {
+func (th primeFactorThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -502,7 +503,7 @@ func (th primeOddUnlessTwoThm) DepName() string { return th.entry.Name }
 
 func (th primeOddUnlessTwoThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th primeOddUnlessTwoThm) At(p Typed[Nat]) Fact {
+func (th primeOddUnlessTwoThm) At(p ext.Typed[Nat]) Fact {
 	return At(th.entry, p)
 }
 
@@ -522,7 +523,7 @@ func (th primePowerDivisorThm) DepName() string { return th.entry.Name }
 
 func (th primePowerDivisorThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th primePowerDivisorThm) At(p, n, d Typed[Nat]) Fact {
+func (th primePowerDivisorThm) At(p, n, d ext.Typed[Nat]) Fact {
 	return At(th.entry, p, n, d)
 }
 
@@ -534,7 +535,7 @@ func (th primePowerDivisorThm) Read(instance any) primePowerDivisorReading {
 	return primePowerDivisorReading{fact: Read(th.entry, instance)}
 }
 
-func (th primePowerDivisorReading) At(n, d Typed[Nat]) Fact {
+func (th primePowerDivisorReading) At(n, d ext.Typed[Nat]) Fact {
 	return th.fact.At(n, d)
 }
 
@@ -546,7 +547,7 @@ func (th primePowerSquareRootThm) DepName() string { return th.entry.Name }
 
 func (th primePowerSquareRootThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th primePowerSquareRootThm) At(p, e, s Typed[Nat]) Fact {
+func (th primePowerSquareRootThm) At(p, e, s ext.Typed[Nat]) Fact {
 	return At(th.entry, p, e, s)
 }
 
@@ -558,7 +559,7 @@ func (th primePowerSquareRootThm) Read(instance any) primePowerSquareRootReading
 	return primePowerSquareRootReading{fact: Read(th.entry, instance)}
 }
 
-func (th primePowerSquareRootReading) At(e, s Typed[Nat]) Fact {
+func (th primePowerSquareRootReading) At(e, s ext.Typed[Nat]) Fact {
 	return th.fact.At(e, s)
 }
 
@@ -578,7 +579,7 @@ func (th primesBetweenDivideBinomialThm) DepName() string { return th.entry.Name
 
 func (th primesBetweenDivideBinomialThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th primesBetweenDivideBinomialThm) At(m, p Typed[Nat]) Fact {
+func (th primesBetweenDivideBinomialThm) At(m, p ext.Typed[Nat]) Fact {
 	return At(th.entry, m, p)
 }
 
@@ -590,7 +591,7 @@ func (th primesBetweenDivideBinomialThm) Read(instance any) primesBetweenDivideB
 	return primesBetweenDivideBinomialReading{fact: Read(th.entry, instance)}
 }
 
-func (th primesBetweenDivideBinomialReading) At(m Typed[Nat]) Fact {
+func (th primesBetweenDivideBinomialReading) At(m ext.Typed[Nat]) Fact {
 	return th.fact.At(m)
 }
 
@@ -610,7 +611,7 @@ func (th selfInverseThm) DepName() string { return th.entry.Name }
 
 func (th selfInverseThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th selfInverseThm) At(p, a Typed[Nat]) Fact {
+func (th selfInverseThm) At(p, a ext.Typed[Nat]) Fact {
 	return At(th.entry, p, a)
 }
 
@@ -622,7 +623,7 @@ func (th selfInverseThm) Read(instance any) selfInverseReading {
 	return selfInverseReading{fact: Read(th.entry, instance)}
 }
 
-func (th selfInverseReading) At(a Typed[Nat]) Fact {
+func (th selfInverseReading) At(a ext.Typed[Nat]) Fact {
 	return th.fact.At(a)
 }
 
@@ -634,7 +635,7 @@ func (th squareEqPrimeTimesSquareThm) DepName() string { return th.entry.Name }
 
 func (th squareEqPrimeTimesSquareThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th squareEqPrimeTimesSquareThm) At(p, a, b Typed[Nat]) Fact {
+func (th squareEqPrimeTimesSquareThm) At(p, a, b ext.Typed[Nat]) Fact {
 	return At(th.entry, p, a, b)
 }
 
@@ -646,7 +647,7 @@ func (th squareEqPrimeTimesSquareThm) Read(instance any) squareEqPrimeTimesSquar
 	return squareEqPrimeTimesSquareReading{fact: Read(th.entry, instance)}
 }
 
-func (th squareEqPrimeTimesSquareReading) At(a, b Typed[Nat]) Fact {
+func (th squareEqPrimeTimesSquareReading) At(a, b ext.Typed[Nat]) Fact {
 	return th.fact.At(a, b)
 }
 
@@ -658,7 +659,7 @@ func (th squaresDistinctModPrimeThm) DepName() string { return th.entry.Name }
 
 func (th squaresDistinctModPrimeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th squaresDistinctModPrimeThm) At(p, x, y Typed[Nat]) Fact {
+func (th squaresDistinctModPrimeThm) At(p, x, y ext.Typed[Nat]) Fact {
 	return At(th.entry, p, x, y)
 }
 
@@ -670,7 +671,7 @@ func (th squaresDistinctModPrimeThm) Read(instance any) squaresDistinctModPrimeR
 	return squaresDistinctModPrimeReading{fact: Read(th.entry, instance)}
 }
 
-func (th squaresDistinctModPrimeReading) At(x, y Typed[Nat]) Fact {
+func (th squaresDistinctModPrimeReading) At(x, y ext.Typed[Nat]) Fact {
 	return th.fact.At(x, y)
 }
 
@@ -682,6 +683,6 @@ func (th zeroOneOrPrimeThm) DepName() string { return th.entry.Name }
 
 func (th zeroOneOrPrimeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th zeroOneOrPrimeThm) At(p Typed[Nat]) Fact {
+func (th zeroOneOrPrimeThm) At(p ext.Typed[Nat]) Fact {
 	return At(th.entry, p)
 }

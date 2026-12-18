@@ -9,6 +9,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_envelope"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_height"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_local_price"
+	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum_geometry"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -29,15 +30,14 @@ var Descent = descentThm{family.Add(registry.ProofEntry{
 		Conclusion: "tensor_comparison_at(K, H) ∧ " +
 			"(∀P:set(complex). nf_prime(K, P) ⇒ real_sum(nf_fibre(K, L, P), nf_weight(L)) = nf_weight(K, P))",
 	},
-		"A05 · §4.3 · Price/Descent. Include every place above the chosen finite "+
-			"set. In each fibre choose a sample scoring at least the weighted average "+
-			"for the current test. Integral matrices remain integral after extension, "+
-			"weights add in towers and complexifying a real embedding preserves norms."),
+		"Include every place above the chosen finite set. In each fibre choose a sample scoring at "+
+			"least the weighted average for the current test. Integral matrices remain integral after "+
+			"extension, weights add in towers and complexifying a real embedding preserves norms."),
 })}
 
 var CompactTestProjection = compactTestProjectionThm{family.Add(registry.ProofEntry{
 	Name: "CompactTestProjection",
-	Key:  "prop_c3080ccfbf6aca6d",
+	Key:  "prop_4de95906396eac62",
 	Reading: "For a fixed test (K,T,S,λ), projecting the closed relation " +
 		"of local witnesses onto the common price space gives a closed subset.",
 	Deps: []registry.EntryLike{
@@ -56,7 +56,7 @@ var CompactTestProjection = compactTestProjectionThm{family.Add(registry.ProofEn
 			"∀t:real.",
 		Hypotheses: []string{
 			"nf_host(K)",
-			"S ⊆ {x:num → real | vec⟨2⟩(real_of_num(0), x)}",
+			"S ⊆ vec_plane",
 			"S ≠ ∅",
 			"site_tensor_on(field_ring(K), S, T)",
 			"site_nonzero(field_ring(K), T)",
@@ -71,10 +71,10 @@ var CompactTestProjection = compactTestProjectionThm{family.Add(registry.ProofEn
 			"        (∃p:(set(complex) → site_tensor(complex, num → real) → real). " +
 			"            tensor_sample(K, S, T, H, V, t, p))})",
 	},
-		"A79 · §4 · Price/ProductFormula. Bound each nonzero coordinate in a compact interval by "+
-			"extracting a maximum coefficient and decomposing by diagonal rank. Impose the guarded "+
-			"equalities and weak inequalities coordinatewise. The product of local samples is compact, so "+
-			"projection onto the first factor is closed. Fix all inactive coordinates in both products."),
+		"Bound each nonzero coordinate in a compact interval by extracting a maximum "+
+			"coefficient and decomposing by diagonal rank. Impose the guarded equalities and weak "+
+			"inequalities coordinatewise. The product of local samples is compact, so projection "+
+			"onto the first factor is closed. Fix all inactive coordinates in both products."),
 })}
 
 var AdelicComparison = adelicComparisonThm{family.Add(registry.ProofEntry{
@@ -94,19 +94,19 @@ var AdelicComparison = adelicComparisonThm{family.Add(registry.ProofEntry{
 		product_topology.Tychonoff,
 	},
 	Build: family.Card("∃H:(site_tensor(complex, num → real) → real). adelic_comparison(H)",
-		"A06 · Theorem 4.2 · Price/ProductFormula. Project each fixed test by A79. For a "+
-			"finite collection place the fields and algebraic matrices in one compositum "+
-			"containing i. Choose one price there by A03 and use A04 for each test with that "+
-			"same price. Descend by A05, keeping all places above each base place. Intersect "+
-			"the closed projections with the geometric price conditions by compactness. Select "+
+		"Project each fixed test by CompactTestProjection. For a finite collection place "+
+			"the fields and algebraic matrices in one compositum containing i. Choose one price "+
+			"there by HeightComparison and use LocalSelection for each test with that same "+
+			"price. Descend by Descent, keeping all places above each base place. Intersect the "+
+			"closed projections with the geometric price conditions by compactness. Select "+
 			"witnesses separately for each test and fix values outside the active domains."),
 })}
 
 var ResiduePrice = residuePriceThm{family.Add(registry.ProofEntry{
 	Name: "ResiduePrice",
-	Key:  "prop_c7207b1eb53c357e",
-	Reading: "For the price and local samples of A06 a nonzero locally integral tensor " +
-		"T satisfies Pᵥ(T) ≤ H★(T). A nonzero reduction also satisfies Jᵥ(T̄) ≤ Pᵥ(T).",
+	Key:  "prop_1930a9f971f02204",
+	Reading: "For the price and local samples of AdelicComparison a nonzero locally integral " +
+		"tensor T satisfies Pᵥ(T) ≤ H★(T). A nonzero reduction also satisfies Jᵥ(T̄) ≤ Pᵥ(T).",
 	Deps: []registry.EntryLike{
 		tensor_local_price.ResidueSlope,
 		AdelicComparison,
@@ -122,7 +122,7 @@ var ResiduePrice = residuePriceThm{family.Add(registry.ProofEntry{
 			"∀P:set(complex).",
 		Hypotheses: []string{
 			"nf_host(K)",
-			"S ⊆ {x:num → real | vec⟨2⟩(real_of_num(0), x)}",
+			"S ⊆ vec_plane",
 			"S ≠ ∅",
 			"site_tensor_on(field_ring(K), S, T)",
 			"site_nonzero(field_ring(K), T)",
@@ -136,13 +136,38 @@ var ResiduePrice = residuePriceThm{family.Add(registry.ProofEntry{
 		Conclusion: "∃J:(site_tensor(set(complex), num → real) → real). " +
 			"    local_slope(K, P, p(P), J) ∧ " +
 			"    (∀I:set(num → real). ∀X:site_tensor(complex, num → real). " +
-			"        I ⊆ {x:num → real | vec⟨2⟩(real_of_num(0), x)} ∧ " +
+			"        I ⊆ vec_plane ∧ " +
 			"        I ≠ ∅ ∧ " +
 			"        site_tensor_on(tensor_valuation_ring(K, P), I, X) ∧ " +
 			"        site_nonzero(complex_ring, X) ⇒ " +
 			"        p(P, X) ≤ H(X))",
 	},
-		"A07 · Lemma 4.3 · Price/Residue. Construct Jᵥ by A14. The upper estimate "+
-			"follows from Fᵥ(T) ≤ 1. To fix a single residue price, choose the sample using "+
-			"the integral unit tensor and transport it along the residue-field isomorphism."),
+		"Construct Jᵥ by ResidueSlope. The upper estimate follows from Fᵥ(T) ≤ "+
+			"1. To fix a single residue price, choose the sample using the integral "+
+			"unit tensor and transport it along the residue-field isomorphism."),
+})}
+
+var HomogeneousAdelicComparison = homogeneousAdelicComparisonThm{family.Add(registry.ProofEntry{
+	Name: "HomogeneousAdelicComparison",
+	Key:  "prop_3f1009aefd904bf5",
+	Reading: "The adelic comparison holds for a geometric price that is homogeneous of degree " +
+		"one: dilating every site of a tensor by r > 0 multiplies its price by r. The price satisfies " +
+		"the comparison of AdelicComparison as stated there, so it can stand wherever that price does.",
+	Deps: []registry.EntryLike{
+		AdelicComparison,
+		CompactTestProjection,
+		tensor_local_price.LocalJointMotion,
+		number_field_places.ProductFormula,
+		tensor_spectrum_geometry.NormalizedSpectrumCompact,
+	},
+	Build: family.Card(
+		"∃H:(site_tensor(complex, num → real) → real). adelic_comparison(H) ∧ tensor_price_homogeneous(H)",
+		"Take a price H of AdelicComparison and let f(r) be its value at a nonzero tensor with "+
+			"every site dilated by r. H is a tensor functional of the trivial valuation, so its "+
+			"motion along x ↦ r·x makes f convex with f(0) = 0, so f(r)/r increases to a finite "+
+			"limit, which is homogeneous. The normalized spectra of H pulled back along the dilations "+
+			"have a cluster point by NormalizedSpectrumCompact whose coordinates are those limits, so "+
+			"the limit is a geometric price. A sample of H at the slope r·t at the dilated test, "+
+			"dilated back and divided by r, is a sample at the slope t of H dilated by r and divided "+
+			"by r, at the test itself, and CompactTestProjection carries the comparison to the limit."),
 })}

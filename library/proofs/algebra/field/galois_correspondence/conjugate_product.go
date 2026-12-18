@@ -23,14 +23,12 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
-	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
 	"github.com/euc-ai/xugo/library/proofs/vector/determinant"
 	"github.com/euc-ai/xugo/library/proofs/vector/matrix"
 	"github.com/euc-ai/xugo/library/proofs/vector/vec_space"
@@ -41,7 +39,8 @@ import (
 // distinct automorphisms σ(0), …, σ(n − 1) of L fixing K, the matrix
 // (σ(j)(e(i))) is nonsingular: a vector its column map kills weights a
 // combination of the σ(j) vanishing on the basis, which Dedekind's lemma on
-// a basis clears.
+// a basis clears, and a matrix whose column map has trivial kernel is
+// nonsingular.
 var basisEvaluationNonsingular = basisEvaluationNonsingularThm{family.Add(registry.ProofEntry{
 	Name: "basisEvaluationNonsingular",
 	Key:  "prop_f70490434ea28cdf",
@@ -77,10 +76,8 @@ var basisEvaluationNonsingular = basisEvaluationNonsingularThm{family.Add(regist
 		R := a.TermAs[module_record.RingOps[A]]("field_ring(L)")
 		scalars := a.TermAs[module_record.RingOps[A]]("«scalars»")
 		space := a.TermAs[module_record.ModuleOps[A, A]]("«space»")
-		free := a.TermAs[module_record.ModuleOps[A, Fun[Nat, A]]]("«free»")
 		idx := a.TermAs[Set[Nat]]("«indices»")
 		P := a.TermAs[Fun2[Nat, Nat, A]]("«evaluation»")
-		f := a.TermAs[Fun[Fun[Nat, A], Fun[Nat, A]]]("«columnMap»")
 		ring := field.RingOn.Read(L)
 		finite := a.Have(
 			"the index set and the enumerated automorphism group are finite",
@@ -129,10 +126,6 @@ var basisEvaluationNonsingular = basisEvaluationNonsingularThm{family.Add(regist
 				Fwd(vec_space.VecZeroDef),
 				Rev(nat_order.NotLessThan)),
 			By(values))
-		linear := a.Have(
-			"the column map is linear on the finite free module",
-			"module_homomorphism(field_ring(L), «free», «free», «columnMap»)",
-			By(over, matrix.MatrixColumnMapLinear.Read(ring).At(n, P)))
 		onlyZero := a.Have(
 			"only the zero coordinate vector lies in the kernel",
 			"∀u:(num → A). u ∈ «free».carrier ∧ «columnMap»(u) = «free».zero ⇒ u = «free».zero",
@@ -252,100 +245,13 @@ var basisEvaluationNonsingular = basisEvaluationNonsingularThm{family.Add(regist
 						coordinates.At(j),
 						nat_order.NotLessThan))
 			}))
-		injective := a.Have(
-			"the linear map sends only the zero vector to zero, so it is injective",
-			"injective_on(«free».carrier, «columnMap»)",
-			By(module_homomorphism.ZeroKernelInjective.Read(linear), onlyZero))
-		delta := a.TermAs[Fun2[Nat, Nat, A]]("delta_at")
-		generators := a.TermAs[Set[Fun[Nat, A]]]("image(delta_at, «indices»)")
-		columns := a.TermAs[Set[Fun[Nat, A]]]("{transpose(«evaluation», j) | j:num | j < n}")
-		standard := a.Have(
-			"the standard vectors are a basis of the free module",
-			"module_basis(field_ring(L), «free», image(delta_at, «indices»))",
-			By(free_module.DeltaAtBasis.Read(ring).At(idx)))
-		image := a.Have(
-			"the column map sends the standard basis to the columns",
-			"image(«columnMap», image(delta_at, «indices»)) = {transpose(«evaluation», j) | j:num | j < n}",
-			Derive(func(b *Argument) {
-				pointwise := b.Have(
-					"the image of the j-th standard vector is column j",
-					"∀j:num. j ∈ «indices» ⇒ «columnMap»(delta_at(j)) = transpose(«evaluation», j)",
-					Derive(func(c *Argument) {
-						j := c.FixAs[Nat]("j")
-						below := c.Assume()
-						c.Show(
-							"read the column map on the indicator vector",
-							BySets(below, over, matrix.MatrixColumnMapOnDelta.Read(ring).At(n, P, j)))
-					}))
-				b.Show(
-					"take the image of the agreeing index maps",
-					CalcEq(
-						Leg(
-							b.TermAs[Set[Fun[Nat, A]]]("image(transpose(«evaluation»), «indices»)"),
-							"the standard vector at j goes to column j",
-							Simp(Rev(set_image.ImageCompose), Fwd(functions.ComposeApply)),
-							By(
-								pointwise,
-								set_image.ImageCongruence.At(
-									b.TermAs[Fun[Nat, Fun[Nat, A]]]("λj:num. «columnMap»(delta_at(j))"),
-									b.TermAs[Fun[Nat, Fun[Nat, A]]]("transpose(«evaluation»)"), idx))),
-						FinalLeg(
-							"the column index map has the columns as its image",
-							BySets())))
-			}))
-		independent := a.Have(
-			"the columns given by the injective map are independent",
-			"module_independent(field_ring(L), «free», {transpose(«evaluation», j) | j:num | j < n})",
-			By(
-				standard,
-				linear,
-				injective,
-				image,
-				linear_independence.ModuleBasisDef.At(R, free, generators),
-				linear_independence.IndependentImage.At(R, free, free, f, generators)))
-		indexSize := num_segment.HasSizeBelowStrict.At(n)
-		standardSize := a.Have(
-			"the standard basis has n elements",
-			"has_size(image(delta_at, «indices»), n)",
-			By(
-				indexSize,
-				field.OneNotZeroOn.Read(L),
-				free_module.DeltaAtInjective.At(R, idx),
-				cardinality.HasSizeImageInj.At(delta, idx, n)))
-		count := a.Have(
-			"the columns have as many vectors as the standard basis",
-			"has_size({transpose(«evaluation», j) | j:num | j < n}, n)",
-			By(
-				image,
-				linear,
-				standard,
-				injective,
-				standardSize,
-				cardinality.HasSizeDef.At(generators, n),
-				cardinality.HasSizeDef.At(columns, n),
-				linear_independence.InjectiveImageBasis.At(R, free, free, f, generators)))
-		inv := a.TermAs[Fun[A, A]]("L.inv")
-		dimension := a.Have(
-			"the coordinate module is n-dimensional",
-			"finite_dimensional(field_ring(L), «free») ∧ module_dim(field_ring(L), «free») = n",
-			By(
-				indexSize,
-				field.FieldRingSubfield.Read(L),
-				cardinality.HasSizeDef.At(idx, n),
-				module_dimension.FreeModuleFiniteDim.At(R, inv, idx)))
-		full := a.Have(
-			"the independent columns fill the dimension of the free module, so they form a basis",
-			"module_basis(field_ring(L), «free», {transpose(«evaluation», j) | j:num | j < n})",
-			By(
-				dimension,
-				independent,
-				count,
-				field.FieldRingSubfield.Read(L),
-				module_dimension.IndependentFullBasis.Read(module_homomorphism.HomSource.Read(linear)).At(
-					inv, columns)))
 		a.Show(
-			"a matrix whose columns are a basis has nonzero determinant",
-			By(over, full, determinant.DeterminantZeroIffDependent.Read(L).At(n, P)))
+			"a matrix whose column map has trivial kernel is nonsingular",
+			By(
+				over,
+				onlyZero,
+				field.FieldRingDef.At(ambient),
+				determinant.ColumnMapKernelNonsingular.Read(L).At(n, P)))
 	}),
 })}
 
@@ -769,11 +675,8 @@ var normFromIndexedConjugates = normFromIndexedConjugatesThm{family.Add(registry
 			Tt := a.TermAs[Fun2[Nat, Nat, A]]("transpose(«matrixOfMul»)")
 			D := a.TermAs[Fun2[Nat, Nat, A]]("«conjugates»")
 			ring := field.RingOn.Read(L)
-			domain := field.FieldIntegralDomain.Read(L)
 			finite := num_segment.FiniteBelowStrict.At(n)
-			mul := a.TermAs[Op[A]]("L.mul")
 			zero := a.TermAs[A]("L.zero")
-			one := a.TermAs[A]("L.one")
 			fields := a.Have(
 				"both K and L are subfields of L",
 				"subfield(L, L.carrier) ∧ K ⊆ L.carrier",
@@ -888,68 +791,40 @@ var normFromIndexedConjugates = normFromIndexedConjugatesThm{family.Add(registry
 				"determinant(field_ring(L), n, «conjugates») = "+
 					"module_sum(L.mul, L.one, H, λp:permutation(A). permutation_map(p,x))",
 				Derive(func(b *Argument) {
-					below := b.Have(
-						"the conjugates matrix vanishes below the diagonal",
-						"∀i j:num. j < i ∧ i < n ⇒ «conjugates»(i,j) = L.zero",
-						ByArith())
-					det := b.Have(
-						"its determinant is the product of the diagonal entries",
+					indexed := b.Have(
+						"a diagonal matrix has the product of its diagonal as determinant",
 						"determinant(field_ring(L), n, «conjugates») = "+
-							"module_sum(L.mul, L.one, «indices», λi:num. «conjugates»(i,i))",
-						By(diagOver, below, determinant.DeterminantTriangular.Read(ring).At(n, D)))
-					same := b.Have(
-						"the diagonal entries give the conjugates in indexed order",
-						"∀i:num. i ∈ «indices» ⇒ «conjugates»(i,i) = permutation_map(σ(i), x)",
-						BySets())
+							"module_sum(L.mul, L.one, «indices», λi:num. permutation_map(σ(i), x))",
+						By(
+							conjugatesIn,
+							field.FieldRingDef.At(ambient),
+							determinant.DiagonalTraceDeterminant.Read(ring).At(
+								n,
+								b.TermAs[Fun[Nat, A]]("λi:num. permutation_map(σ(i), x)"))))
 					b.Show(
 						"reindex the product by the enumerated automorphisms",
 						By(
 							given,
 							finite,
-							det,
-							same,
+							indexed,
 							conjugatesIn,
-							finite_sum.ModuleSumCongruence.At(mul, one, idx,
-								b.TermAs[Fun[Nat, A]]("λi:num. «conjugates»(i,i)"),
-								b.TermAs[Fun[Nat, A]]("λi:num. permutation_map(σ(i),x)")),
 							finite_sum.ModuleSumImage.Read(comm_ring.MulMonoidOn.Read(ring)).At(
 								idx, σ, b.TermAs[Fun[Permutation[A], A]]("λp:permutation(A). permutation_map(p,x)"))))
 				}))
-			factor := a.Have(
-				"the determinants of the two products are equal",
-				"determinant(field_ring(L), n, «evaluation») * "+
-					"determinant(field_ring(L), n, transpose(«matrixOfMul»)) = "+
-					"determinant(field_ring(L), n, «evaluation») * determinant(field_ring(L), n, «conjugates»)",
+			a.Show(
+				"P intertwines Tᵀ with the diagonal D and is nonsingular, "+
+					"so det Tᵀ = det D: the norm is the product of the conjugates",
 				By(
 					square,
 					diagOver,
 					transposeOver,
+					detNorm,
+					diag,
 					L,
 					given,
 					automorphisms,
 					At(intertwines, ambient, K, x, n, e, σ),
-					determinant.DeterminantMultiplicative.Read(ring).At(n, Tt, P),
-					determinant.DeterminantMultiplicative.Read(ring).At(n, P, D),
-					determinant.DeterminantInCarrier.Read(ring).At(n, P),
-					determinant.DeterminantInCarrier.Read(ring).At(n, Tt),
-					comm_monoid.CommOn.Read(comm_ring.MulMonoidOn.Read(ring))))
-			a.Show(
-				"cancelling the nonzero determinant of P leaves det "+
-					"Tᵀ = det D: the norm is the product of the conjugates",
-				By(
-					square,
-					diagOver,
-					transposeOver,
-					factor,
-					detNorm,
-					diag,
-					determinant.DeterminantInCarrier.Read(ring).At(n, P),
-					determinant.DeterminantInCarrier.Read(ring).At(n, D),
-					determinant.DeterminantInCarrier.Read(ring).At(n, Tt),
-					integral_domain.MulCancelLeft.Read(domain).AsFact().At(
-						a.TermAs[A]("determinant(field_ring(L), n, «evaluation»)"),
-						a.TermAs[A]("determinant(field_ring(L), n, transpose(«matrixOfMul»))"),
-						a.TermAs[A]("determinant(field_ring(L), n, «conjugates»)"))))
+					determinant.SimilarTraceDeterminant.Read(L).At(n, Tt, P, D)))
 		})
 	}),
 })}
@@ -1034,8 +909,8 @@ var GaloisNormProduct = galoisNormProductThm{family.Add(registry.ProofEntry{
 				"    injective_on(«indices», σ)",
 			By(
 				autSize,
-				num_segment.HasSizeBelowStrict.At(deg),
-				cardinality.HasSizeDef.At(idx, deg),
+				num_segment.FiniteBelowStrict.At(deg),
+				num_segment.CardBelowStrict.At(deg),
 				cardinality.CardEqBijection.At(idx, H)),
 			Named("σ"))
 		image := a.Have(

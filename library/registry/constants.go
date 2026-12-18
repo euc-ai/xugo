@@ -215,6 +215,8 @@ func (m *ConstMetaManager) RegisterConstSyntax(name core.TermName, s *dsl.ConstS
 		if prev, loaded := m.coercion.LoadOrStore(string(s.Coercion.Into.Key()), name); loaded {
 			panic(fmt.Sprintf("constant %q: the coercion into %s is already %s's", name, ext.FormatType(s.Coercion.Into), prev))
 		}
+		// `&n` through the coercion is a numeral literal of its codomain.
+		ext.DeclareNumeralEmbedding(name)
 	}
 }
 

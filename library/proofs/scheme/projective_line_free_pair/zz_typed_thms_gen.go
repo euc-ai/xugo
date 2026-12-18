@@ -8,6 +8,7 @@ package projective_line_free_pair
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -37,7 +38,7 @@ func (th freeLinePairH0DimThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th freeLinePairH0DimThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0], E Typed[Set[Type0]], N Typed[Fun[Type0, Int]]) Fact {
+func (th freeLinePairH0DimThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], E ext.Typed[ext.Set[Type0]], N ext.Typed[ext.Fun[Type0, Int]]) Fact {
 	return th.Inst[Type0]().At(L, k, t, E, N)
 }
 
@@ -52,7 +53,7 @@ func (th freeLinePairH0DimThm) Read[S interface {
 	return freeLinePairH0DimReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th freeLinePairH0DimReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], t *Member[Type0, Car0], E Typed[Set[Type0]], N Typed[Fun[Type0, Int]]) proof.PremiseGroup {
+func (th freeLinePairH0DimReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], t *proof.Member[Type0, Car0], E ext.Typed[ext.Set[Type0]], N ext.Typed[ext.Fun[Type0, Int]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, t, E, N), t)
 }
 
@@ -68,7 +69,7 @@ func (th freeLinePairH1DimThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th freeLinePairH1DimThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0], E Typed[Set[Type0]], N Typed[Fun[Type0, Int]]) Fact {
+func (th freeLinePairH1DimThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], E ext.Typed[ext.Set[Type0]], N ext.Typed[ext.Fun[Type0, Int]]) Fact {
 	return th.Inst[Type0]().At(L, k, t, E, N)
 }
 
@@ -83,7 +84,7 @@ func (th freeLinePairH1DimThm) Read[S interface {
 	return freeLinePairH1DimReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th freeLinePairH1DimReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], t *Member[Type0, Car0], E Typed[Set[Type0]], N Typed[Fun[Type0, Int]]) proof.PremiseGroup {
+func (th freeLinePairH1DimReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], t *proof.Member[Type0, Car0], E ext.Typed[ext.Set[Type0]], N ext.Typed[ext.Fun[Type0, Int]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, t, E, N), t)
 }
 
@@ -99,7 +100,7 @@ func (th freeLinePairIsLatticeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th freeLinePairIsLatticeThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0], E Typed[Set[Type0]], N Typed[Fun[Type0, Int]]) Fact {
+func (th freeLinePairIsLatticeThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], E ext.Typed[ext.Set[Type0]], N ext.Typed[ext.Fun[Type0, Int]]) Fact {
 	return th.Inst[Type0]().At(L, k, t, E, N)
 }
 
@@ -114,7 +115,7 @@ func (th freeLinePairIsLatticeThm) Read[S interface {
 	return freeLinePairIsLatticeReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th freeLinePairIsLatticeReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], t *Member[Type0, Car0], E Typed[Set[Type0]], N Typed[Fun[Type0, Int]]) proof.PremiseGroup {
+func (th freeLinePairIsLatticeReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], t *proof.Member[Type0, Car0], E ext.Typed[ext.Set[Type0]], N ext.Typed[ext.Fun[Type0, Int]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, t, E, N), t)
 }
 
@@ -130,7 +131,7 @@ func (th freeLinePairSplitThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th freeLinePairSplitThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], t, e Typed[Type0], E Typed[Set[Type0]], N Typed[Fun[Type0, Int]]) Fact {
+func (th freeLinePairSplitThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t, e ext.Typed[Type0], E ext.Typed[ext.Set[Type0]], N ext.Typed[ext.Fun[Type0, Int]]) Fact {
 	return th.Inst[Type0]().At(L, k, t, e, E, N)
 }
 
@@ -145,7 +146,7 @@ func (th freeLinePairSplitThm) Read[S interface {
 	return freeLinePairSplitReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th freeLinePairSplitReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], t *Member[Type0, Car0], e Typed[Type0], E Typed[Set[Type0]], N Typed[Fun[Type0, Int]]) proof.PremiseGroup {
+func (th freeLinePairSplitReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], t *proof.Member[Type0, Car0], e ext.Typed[Type0], E ext.Typed[ext.Set[Type0]], N ext.Typed[ext.Fun[Type0, Int]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, t, e, E, N), t)
 }
 
@@ -165,7 +166,7 @@ func (th projectiveLineFreePairDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th projectiveLineFreePairDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0], E Typed[Set[Type0]], N Typed[Fun[Type0, Int]]) Fact {
+func (th projectiveLineFreePairDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], E ext.Typed[ext.Set[Type0]], N ext.Typed[ext.Fun[Type0, Int]]) Fact {
 	return th.Inst[Type0]().At(F, k, t, E, N)
 }
 
@@ -181,7 +182,7 @@ func (th scaledLineH0DimThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th scaledLineH0DimThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], t, e Typed[Type0], n Typed[Int]) Fact {
+func (th scaledLineH0DimThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t, e ext.Typed[Type0], n ext.Typed[Int]) Fact {
 	return th.Inst[Type0]().At(L, k, t, e, n)
 }
 
@@ -196,7 +197,7 @@ func (th scaledLineH0DimThm) Read[S interface {
 	return scaledLineH0DimReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th scaledLineH0DimReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], t, e *Member[Type0, Car0], n Typed[Int]) proof.PremiseGroup {
+func (th scaledLineH0DimReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], t, e *proof.Member[Type0, Car0], n ext.Typed[Int]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, t, e, n), t, e)
 }
 
@@ -212,7 +213,7 @@ func (th scaledLinePairH1DimThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th scaledLinePairH1DimThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], t, e Typed[Type0], n Typed[Int]) Fact {
+func (th scaledLinePairH1DimThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t, e ext.Typed[Type0], n ext.Typed[Int]) Fact {
 	return th.Inst[Type0]().At(L, k, t, e, n)
 }
 
@@ -227,6 +228,6 @@ func (th scaledLinePairH1DimThm) Read[S interface {
 	return scaledLinePairH1DimReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th scaledLinePairH1DimReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], t, e *Member[Type0, Car0], n Typed[Int]) proof.PremiseGroup {
+func (th scaledLinePairH1DimReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], t, e *proof.Member[Type0, Car0], n ext.Typed[Int]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, t, e, n), t, e)
 }

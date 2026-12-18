@@ -949,7 +949,11 @@ var ArcIntegralBound = arcIntegralBoundThm{family.Add(registry.ProofEntry{
 				"    α ≤ t ∧ t ≤ β ⇒ " +
 				"    complex_continuous_at(f, circle_path(&0, R, t)) ∧ |f(circle_path(&0, R, t))| ≤ M",
 		},
-		Conclusion: "|path_integral(f, circle_path(&0, R), λt:real. complex_i * &R * exp(complex_i * &t), α, β)| ≤ " +
+		Conclusion: "|path_integral(f, " +
+			"        circle_path(&0, R), " +
+			"        λt:real. complex_i * &R * exp(complex_i * &t), " +
+			"        α, " +
+			"        β)| ≤ " +
 			"M * (R * (β - α))",
 	}, func(a *Argument, f *Arrow[Complex, Complex], R, α, β, M *Expr[Real], given Fact) {
 		center := a.TermAs[Complex]("&0")

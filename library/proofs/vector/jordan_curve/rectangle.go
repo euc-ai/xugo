@@ -13,19 +13,34 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/topology/continuous"
 	"github.com/euc-ai/xugo/library/proofs/topology/path_connected"
 	"github.com/euc-ai/xugo/library/proofs/topology/topological_space"
+	"github.com/euc-ai/xugo/library/proofs/vector/euclidean"
 	"github.com/euc-ai/xugo/library/proofs/vector/euclidean_topology"
 	"github.com/euc-ai/xugo/library/proofs/vector/vec_space"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
+// EuclideanPlanePoints — the points of the Euclidean topology on ℝ² are the
+// plane: the points of ℝⁿ are the n-vectors (euclidean_topology.EuclideanSpace),
+// read at n = 2.
+var EuclideanPlanePoints = euclideanPlanePointsThm{family.Add(registry.ProofEntry{
+	Name: "EuclideanPlanePoints",
+	Key:  "prop_bc655acf5f01648e",
+	Build: family.Theorem("⋃euclidean_topology(2) = vec_plane", func(a *Argument) {
+		a.Show(
+			"the points of ℝ² are the 2-vectors",
+			Simp(Fwd(euclidean.VecPlaneDef)),
+			By(euclidean_topology.EuclideanSpace))
+	}),
+})}
+
 // RectangleExteriorPathConnected — the exterior of a closed rectangle in
 // the plane is path connected.
 var RectangleExteriorPathConnected = rectangleExteriorPathConnectedThm{family.Add(registry.ProofEntry{
 	Name: "RectangleExteriorPathConnected",
-	Key:  "prop_4551e98d88195eca",
+	Key:  "prop_7034f3da0939fc27",
 	Build: family.Sections(Statement{
 		Binders:    "∀l r b t:real.",
-		Conclusion: "path_connected_in(euclidean_topology(2), «plane» ∖ «coordBox»(⟦l, r⟧, ⟦b, t⟧))",
+		Conclusion: "path_connected_in(euclidean_topology(2), vec_plane ∖ «coordBox»(⟦l, r⟧, ⟦b, t⟧))",
 		Abbrev: Abbrev{
 			{Name: "halfplane", Text: "{x:(num → real) | vec⟨2⟩(x) ∧ c * x(i) < d}"},
 			{Name: "rleft", Text: "{x:(num → real) | vec⟨2⟩(x) ∧ &1 * x(0) < l}"},
@@ -48,19 +63,19 @@ var RectangleExteriorPathConnected = rectangleExteriorPathConnectedThm{family.Ad
 								Derive(func(e *Argument) {
 									e.Fix("i")
 									tail := e.Assume()
-									fact1 := e.Have(
+									iNotZero := e.Have(
 										"The tail index differs from zero",
 										"i ≠ 0",
 										ByArith(tail),
 									)
-									fact2 := e.Have(
+									iNotOne := e.Have(
 										"The tail index differs from one",
 										"i ≠ 1",
 										ByArith(tail),
 									)
 									e.Show(
 										"The coordinate is zero",
-										By(fact1, fact2),
+										By(iNotZero, iNotOne),
 									)
 								}),
 							),
@@ -96,20 +111,14 @@ var RectangleExteriorPathConnected = rectangleExteriorPathConnectedThm{family.Ad
 				},
 				Conclusion: "c * (a + t * (b - a)) < d",
 			},
-				func(arg *Argument, a, b, c, d, t *Expr[Real], h Fact) {
-					parts7 := arg.Conjuncts(
-						h,
-						"&0 ≤ t",
-						"t ≤ &1",
-						"c * a < d",
-						"c * b < d")
+				func(arg *Argument, a, b, c, d, t *Expr[Real], tNonneg, tAtMostOne, aBelow, bBelow Fact) {
 					notZero := arg.Unless(
 						arg.TermAs[Bool]("t = &0"),
 						"The parameter is zero",
 						Given(func(z *Argument, zero Fact) {
 							z.Show(
 								"At zero the interpolated coordinate is the first endpoint's",
-								ByArith(zero, parts7[2]),
+								ByArith(zero, aBelow),
 							)
 						}))
 					notOne := arg.Unless(
@@ -118,53 +127,53 @@ var RectangleExteriorPathConnected = rectangleExteriorPathConnectedThm{family.Ad
 						Given(func(o *Argument, one Fact) {
 							o.Show(
 								"At one the interpolated coordinate is the second endpoint's",
-								ByArith(one, parts7[3]),
+								ByArith(one, bBelow),
 							)
 						}))
-					fact8 := arg.Have(
+					tPositive := arg.Have(
 						"The second weight is positive",
 						"&0 < t",
-						ByArith(parts7[0], notZero),
+						ByArith(tNonneg, notZero),
 					)
-					fact9 := arg.Have(
+					complementPositive := arg.Have(
 						"The first weight is positive",
 						"&0 < &1 - t",
-						ByArith(parts7[1], notOne),
+						ByArith(tAtMostOne, notOne),
 					)
-					fact10 := arg.Have(
+					aSlack := arg.Have(
 						"The first endpoint has positive slack",
 						"&0 < d - c * a",
-						ByArith(parts7[2]),
+						ByArith(aBelow),
 					)
-					fact11 := arg.Have(
+					bSlack := arg.Have(
 						"The second endpoint has positive slack",
 						"&0 < d - c * b",
-						ByArith(parts7[3]),
+						ByArith(bBelow),
 					)
-					fact12 := arg.Have(
+					weightedBSlack := arg.Have(
 						"The weighted second slack is positive",
 						"&0 < t * (d - c * b)",
-						By(fact8, fact11, real_order_ring.MulPos),
+						By(tPositive, bSlack, real_order_ring.MulPos),
 					)
-					fact13 := arg.Have(
+					weightedASlack := arg.Have(
 						"The weighted first slack is positive",
 						"&0 < (&1 - t) * (d - c * a)",
-						By(fact9, fact10, real_order_ring.MulPos),
+						By(complementPositive, aSlack, real_order_ring.MulPos),
 					)
 					arg.Show(
 						"Strictly between zero and one the interpolated coordinate has positive slack",
-						ByArith(fact12, fact13),
+						ByArith(weightedBSlack, weightedASlack),
 					)
 				})
 			halfPlaneConnected := ctx.Lemma("∀i:num. ∀c d:real. "+
 				"    path_connected_in(euclidean_topology(2), «halfplane»)",
 				func(a *Argument, i *Expr[Nat], c, d *Expr[Real]) {
-					fact14 := a.Have(
+					halfplaneInPlane := a.Have(
 						"The half-plane is part of the plane",
 						"«halfplane» ⊆ ⋃euclidean_topology(2)",
 						BySets(euclidean_topology.EuclideanSpace),
 					)
-					fact15 := a.Have(
+					joinable := a.Have(
 						"Any two points can be joined by a path in the half-plane",
 						Statement{
 							Binders: "∀x y:(num → real).",
@@ -178,89 +187,89 @@ var RectangleExteriorPathConnected = rectangleExteriorPathConnectedThm{family.Ad
 						Derive(func(e *Argument) {
 							x := e.FixAs[Fun[Nat, Real]]("x")
 							y := e.FixAs[Fun[Nat, Real]]("y")
-							parts25 := e.Conjuncts(
+							endpoints := e.Conjuncts(
 								e.Assume(),
-								"x ∈ «halfplane»",
-								"y ∈ «halfplane»")
-							fact18 := e.Have(
+								"x lies in the half-plane",
+								"y lies in the half-plane")
+							xPlane := e.Have(
 								"The first endpoint is a plane vector",
 								"vec⟨2⟩(x)",
-								By(parts25[0]),
+								By(endpoints[0]),
 							)
-							fact19 := e.Have(
+							xInequality := e.Have(
 								"The first endpoint satisfies the half-plane inequality",
 								"c * x(i) < d",
-								By(parts25[0]),
+								By(endpoints[0]),
 							)
-							fact20 := e.Have(
+							yPlane := e.Have(
 								"The second endpoint is a plane vector",
 								"vec⟨2⟩(y)",
-								By(parts25[1]),
+								By(endpoints[1]),
 							)
-							fact21 := e.Have(
+							yInequality := e.Have(
 								"The second endpoint satisfies the half-plane inequality",
 								"c * y(i) < d",
-								By(parts25[1]),
+								By(endpoints[1]),
 							)
-							fact22 := e.Have(
+							segmentPath := e.Have(
 								"The straight segment is a path with the given endpoints",
 								"path_in(euclidean_topology(2), λq:real. x + q • (y - x)) ∧ "+
 									"x + &0 • (y - x) = x ∧ "+
 									"x + &1 • (y - x) = y",
-								By(fact18, fact20, At(euclidean_topology.SegmentPath, e.TermAs[Nat]("2"), x, y)),
+								By(xPlane, yPlane, At(euclidean_topology.SegmentPath, e.TermAs[Nat]("2"), x, y)),
 							)
-							fact23 := e.Have(
+							segmentInHalfplane := e.Have(
 								"The segment stays in the half-plane at every parameter",
 								"∀q:real. q ∈ ⟦&0, &1⟧ ⇒ x + q • (y - x) ∈ «halfplane»",
 								Derive(func(f *Argument) {
 									q := f.FixAs[Real]("q")
 									inUnit := f.Assume()
-									fact26 := f.Have(
+									displacementPlane := f.Have(
 										"The displacement is a plane vector",
 										"vec⟨2⟩(y - x)",
-										By(fact18, fact20, vec_space.VecSub, real_ring.CommRing),
+										By(xPlane, yPlane, vec_space.VecSub, real_ring.CommRing),
 									)
-									fact27 := f.Have(
+									scaledPlane := f.Have(
 										"The scaled displacement is a plane vector",
 										"vec⟨2⟩(q • (y - x))",
-										By(fact26, vec_space.VecSmul, real_ring.CommRing),
+										By(displacementPlane, vec_space.VecSmul, real_ring.CommRing),
 									)
-									fact28 := f.Have(
+									pointPlane := f.Have(
 										"The segment value is a plane vector",
 										"vec⟨2⟩(x + q • (y - x))",
-										By(fact18, fact27, vec_space.VecAdd, real_ring.CommRing),
+										By(xPlane, scaledPlane, vec_space.VecAdd, real_ring.CommRing),
 									)
-									fact29 := f.Have(
+									coordinate := f.Have(
 										"Read the chosen coordinate of the segment",
 										"(x + q • (y - x))(i) = x(i) + q * (y(i) - x(i))",
 										Simp(Fwd(vec_space.VecAddDef), Fwd(vec_space.VecScalarMulDef), Fwd(vec_space.VecSubDef)),
 										Refl(),
 									)
-									fact30 := f.Have(
+									qBounds := f.Have(
 										"Read the parameter bounds",
 										"&0 ≤ q ∧ q ≤ &1",
 										By(inUnit),
 									)
-									fact31 := f.Have(
+									pointInequality := f.Have(
 										"The segment value satisfies the half-plane inequality",
 										"c * (x(i) + q * (y(i) - x(i))) < d",
 										By(
-											fact30,
-											fact19,
-											fact21,
+											qBounds,
+											xInequality,
+											yInequality,
 											At(strictInterpolation, f.TermAs[Real]("x(i)"), f.TermAs[Real]("y(i)"), c, d, q)),
 									)
 									f.Show(
 										"The segment value belongs to the half-plane",
-										By(fact29, fact31, fact28),
+										By(coordinate, pointInequality, pointPlane),
 									)
 								}),
 							)
-							fact24 := e.Have(
+							imageInHalfplane := e.Have(
 								"The segment image stays in the half-plane",
 								"image(λq:real. x + q • (y - x), ⟦&0, &1⟧) ⊆ «halfplane»",
 								By(
-									fact23,
+									segmentInHalfplane,
 									At(
 										set_image.ImageSubsetIff.Inst(TypeBinder.BindA[Real](), TypeBinder.BindB[Fun[Nat, Real]]()),
 										e.TermAs[Fun2[Real, Nat, Real]]("λq:real. x + q • (y - x)"),
@@ -270,15 +279,15 @@ var RectangleExteriorPathConnected = rectangleExteriorPathConnectedThm{family.Ad
 							e.Show(
 								"Take the straight segment as the joining path",
 								Witness(e.TermAs[Fun2[Real, Nat, Real]]("λq:real. x + q • (y - x)")),
-								By(fact22, fact24),
+								By(segmentPath, imageInHalfplane),
 							)
 						}),
 					)
 					a.Show(
 						"The half-plane is path connected",
 						By(
-							fact14,
-							fact15,
+							halfplaneInPlane,
+							joinable,
 							At(
 								path_connected.PathConnectedInDef.Inst[Fun[Nat, Real]](),
 								a.TermAs[Set[Set[Fun[Nat, Real]]]]("euclidean_topology(2)"),
@@ -287,141 +296,141 @@ var RectangleExteriorPathConnected = rectangleExteriorPathConnectedThm{family.Ad
 				})
 			return ctx.Theorem(headline,
 				func(a *Argument, l, r, b, t *Expr[Real]) {
-					fact32 := a.Have(
+					leftConnected := a.Have(
 						"The left half-plane is path connected",
 						"path_connected_in(euclidean_topology(2), «rleft»)",
 						By(At(halfPlaneConnected, a.TermAs[Nat]("0"), a.TermAs[Real]("&1"), l)),
 					)
-					fact33 := a.Have(
+					rightConnected := a.Have(
 						"The right half-plane is path connected",
 						"path_connected_in(euclidean_topology(2), «rright»)",
 						By(At(halfPlaneConnected, a.TermAs[Nat]("0"), a.TermAs[Real]("-&1"), a.TermAs[Real]("-r"))),
 					)
-					fact34 := a.Have(
+					belowConnected := a.Have(
 						"The lower half-plane is path connected",
 						"path_connected_in(euclidean_topology(2), «rbelow»)",
 						By(At(halfPlaneConnected, a.TermAs[Nat]("1"), a.TermAs[Real]("&1"), b)),
 					)
-					fact35 := a.Have(
+					aboveConnected := a.Have(
 						"The upper half-plane is path connected",
 						"path_connected_in(euclidean_topology(2), «rabove»)",
 						By(At(halfPlaneConnected, a.TermAs[Nat]("1"), a.TermAs[Real]("-&1"), a.TermAs[Real]("-t"))),
 					)
-					fact36 := a.Have(
+					leftMeetsBelow := a.Have(
 						"The left and lower half-planes meet",
 						"«rleft» ∩ «rbelow» ≠ ∅",
 						Derive(func(e *Argument) {
 							point := e.Let("p", e.TermAs[Fun[Nat, Real]]("«xy»(l - &1, b - &1)"))
-							fact43 := e.Have(
+							coordinates := e.Have(
 								"Coordinates of a lower-left point",
 								"vec⟨2⟩(p) ∧ p(0) = l - &1 ∧ p(1) = b - &1",
 								By(point, At(planeCoordinates, e.TermAs[Real]("l - &1"), e.TermAs[Real]("b - &1"))),
 							)
-							fact44 := e.Have(
+							pLeft := e.Have(
 								"The point lies to the left",
 								"p ∈ «rleft»",
-								ByArith(fact43),
+								ByArith(coordinates),
 							)
-							fact45 := e.Have(
+							pBelow := e.Have(
 								"The point lies below",
 								"p ∈ «rbelow»",
-								ByArith(fact43),
+								ByArith(coordinates),
 							)
 							e.Show(
 								"The lower-left point belongs to both half-planes",
-								BySets(fact44, fact45),
+								BySets(pLeft, pBelow),
 							)
 						}),
 					)
-					fact37 := a.Have(
+					rightMeetsAbove := a.Have(
 						"The right and upper half-planes meet",
 						"«rright» ∩ «rabove» ≠ ∅",
 						Derive(func(e *Argument) {
 							point := e.Let("p", e.TermAs[Fun[Nat, Real]]("«xy»(r + &1, t + &1)"))
-							fact46 := e.Have(
+							coordinates := e.Have(
 								"Coordinates of an upper-right point",
 								"vec⟨2⟩(p) ∧ p(0) = r + &1 ∧ p(1) = t + &1",
 								By(point, At(planeCoordinates, e.TermAs[Real]("r + &1"), e.TermAs[Real]("t + &1"))),
 							)
-							fact47 := e.Have(
+							pRight := e.Have(
 								"The point lies to the right",
 								"p ∈ «rright»",
-								ByArith(fact46),
+								ByArith(coordinates),
 							)
-							fact48 := e.Have(
+							pAbove := e.Have(
 								"The point lies above",
 								"p ∈ «rabove»",
-								ByArith(fact46),
+								ByArith(coordinates),
 							)
 							e.Show(
 								"The upper-right point belongs to both half-planes",
-								BySets(fact47, fact48),
+								BySets(pRight, pAbove),
 							)
 						}),
 					)
-					fact38 := a.Have(
+					unionsMeet := a.Have(
 						"The two unions meet",
 						"(«rleft» ∪ «rbelow») ∩ («rright» ∪ «rabove») ≠ ∅",
 						Derive(func(e *Argument) {
 							point := e.Let("p", e.TermAs[Fun[Nat, Real]]("«xy»(l - &1, t + &1)"))
-							fact49 := e.Have(
+							coordinates := e.Have(
 								"Coordinates of an upper-left point",
 								"vec⟨2⟩(p) ∧ p(0) = l - &1 ∧ p(1) = t + &1",
 								By(point, At(planeCoordinates, e.TermAs[Real]("l - &1"), e.TermAs[Real]("t + &1"))),
 							)
-							fact50 := e.Have(
+							pLeft := e.Have(
 								"The point lies to the left",
 								"p ∈ «rleft»",
-								ByArith(fact49),
+								ByArith(coordinates),
 							)
-							fact51 := e.Have(
+							pAbove := e.Have(
 								"The point lies above",
 								"p ∈ «rabove»",
-								ByArith(fact49),
+								ByArith(coordinates),
 							)
 							e.Show(
 								"The upper-left point belongs to both unions",
-								BySets(fact50, fact51),
+								BySets(pLeft, pAbove),
 							)
 						}),
 					)
-					fact39 := a.Have(
+					lowerLeftConnected := a.Have(
 						"Join the left and lower half-planes",
 						"path_connected_in(euclidean_topology(2), «rleft» ∪ «rbelow»)",
-						By(fact32, fact34, fact36, path_connected.PathConnectedUnion),
+						By(leftConnected, belowConnected, leftMeetsBelow, path_connected.PathConnectedUnion),
 					)
-					fact40 := a.Have(
+					upperRightConnected := a.Have(
 						"Join the right and upper half-planes",
 						"path_connected_in(euclidean_topology(2), «rright» ∪ «rabove»)",
-						By(fact33, fact35, fact37, path_connected.PathConnectedUnion),
+						By(rightConnected, aboveConnected, rightMeetsAbove, path_connected.PathConnectedUnion),
 					)
-					fact41 := a.Have(
+					unionConnected := a.Have(
 						"Join all four half-planes",
 						"path_connected_in(euclidean_topology(2), «rleft» ∪ «rbelow» ∪ («rright» ∪ «rabove»))",
-						By(fact39, fact40, fact38, path_connected.PathConnectedUnion),
+						By(lowerLeftConnected, upperRightConnected, unionsMeet, path_connected.PathConnectedUnion),
 					)
-					fact42 := a.Have(
+					exteriorAsUnion := a.Have(
 						"The four half-planes make up the exterior",
-						"«plane» ∖ «coordBox»(⟦l, r⟧, ⟦b, t⟧) = «rleft» ∪ «rbelow» ∪ («rright» ∪ «rabove»)",
+						"vec_plane ∖ «coordBox»(⟦l, r⟧, ⟦b, t⟧) = «rleft» ∪ «rbelow» ∪ («rright» ∪ «rabove»)",
 						Simp(Fwd(set_basic.Extension)),
 						Derive(func(e *Argument) {
 							e.Fix("x")
-							fact52 := e.Have(
+							leftFails := e.Have(
 								"Failure of the left bound",
 								"&1 * x(0) < l ⇔ ¬(l ≤ x(0))",
 								ByArith(),
 							)
-							fact53 := e.Have(
+							belowFails := e.Have(
 								"Failure of the lower bound",
 								"&1 * x(1) < b ⇔ ¬(b ≤ x(1))",
 								ByArith(),
 							)
-							fact54 := e.Have(
+							rightFails := e.Have(
 								"Failure of the right bound",
 								"-&1 * x(0) < -r ⇔ ¬(x(0) ≤ r)",
 								ByArith(),
 							)
-							fact55 := e.Have(
+							aboveFails := e.Have(
 								"Failure of the upper bound",
 								"-&1 * x(1) < -t ⇔ ¬(x(1) ≤ t)",
 								ByArith(),
@@ -429,13 +438,13 @@ var RectangleExteriorPathConnected = rectangleExteriorPathConnectedThm{family.Ad
 							e.Show(
 								"An exterior point fails at least one bound",
 								Simp(Fwd(set_basic.InUnion.Inst[Fun[Nat, Real]]()), Fwd(set_basic.InDiff)),
-								By(fact54, fact55, fact52, fact53),
+								By(rightFails, aboveFails, leftFails, belowFails),
 							)
 						}),
 					)
 					a.Show(
 						"The rectangle exterior is path connected",
-						By(fact42, fact41),
+						By(exteriorAsUnion, unionConnected),
 					)
 				})
 		}),
@@ -458,11 +467,6 @@ var CoordBoxOpenClosed = coordBoxOpenClosedThm{family.Add(registry.ProofEntry{
 				"is_topology(euclidean_topology(2))",
 				By(euclidean_topology.EuclideanTopology),
 			)
-			planeSpace := a.Have(
-				"Its underlying set is the plane",
-				"⋃euclidean_topology(2) = «plane»",
-				By(euclidean_topology.EuclideanSpace),
-			)
 			firstContinuous := a.Have(
 				"The first coordinate is continuous",
 				"continuous_map(euclidean_topology(2), real_topology, λx:(num → real). x(0))",
@@ -472,7 +476,7 @@ var CoordBoxOpenClosed = coordBoxOpenClosedThm{family.Add(registry.ProofEntry{
 				"The preimage of s under the first coordinate",
 				"preimage_on(⋃euclidean_topology(2), λx:(num → real). x(0), s) = "+
 					"{x:num → real | vec⟨2⟩(x) ∧ x(0) ∈ s}",
-				BySets(planeSpace),
+				BySets(EuclideanPlanePoints),
 			)
 			secondContinuous := a.Have(
 				"The second coordinate is continuous",
@@ -483,7 +487,7 @@ var CoordBoxOpenClosed = coordBoxOpenClosedThm{family.Add(registry.ProofEntry{
 				"The preimage of t under the second coordinate",
 				"preimage_on(⋃euclidean_topology(2), λx:(num → real). x(1), t) = "+
 					"{x:num → real | vec⟨2⟩(x) ∧ x(1) ∈ t}",
-				BySets(planeSpace),
+				BySets(EuclideanPlanePoints),
 			)
 			boxAsPreimages := a.Have(
 				"The box is the intersection of the two preimages",

@@ -13,6 +13,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/real/real_order_ring"
 	"github.com/euc-ai/xugo/library/proofs/real/real_ring"
 	"github.com/euc-ai/xugo/library/proofs/real/real_sup_inf"
+	"github.com/euc-ai/xugo/library/proofs/real/tower/real_construction"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -1060,4 +1061,45 @@ var CauchyRiemannConverse = cauchyRiemannConverseThm{family.Add(registry.ProofEn
 						By(increment, DerivativeIncrement.At(f, c, a.TermAs[Complex]("«l»"))))
 				})
 		}),
+})}
+
+// PathDerivativeTimesReal — the product rule for a path times a real
+// function: where γ has derivative d and g has derivative e at t, the path
+// u ↦ γ(u)·g(u) has derivative d·g(t) + γ(t)·e. Its real and imaginary
+// parts are re γ·g and im γ·g, each differentiated by the real product rule.
+var PathDerivativeTimesReal = pathDerivativeTimesRealThm{family.Add(registry.ProofEntry{
+	Name: "PathDerivativeTimesReal",
+	Key:  "prop_47d1ef61ac9fb35f",
+	Build: family.Theorem(Statement{
+		Binders:    "∀γ:(real → complex). ∀g:(real → real). ∀t:real. ∀d:complex. ∀e:real.",
+		Hypotheses: []string{"path_derivative_at(γ, t, d)", "real_derivative_at(g, t, e)"},
+		Conclusion: "path_derivative_at(λu:real. γ(u) * &g(u), t, d * &g(t) + γ(t) * &e)",
+	}, func(
+		a *Argument,
+		γ *Arrow[Real, Complex],
+		g *Arrow[Real, Real],
+		t *Expr[Real],
+		d *Expr[Complex],
+		e *Expr[Real],
+		pathRate, realRate Fact,
+	) {
+		a.Do(Simp(
+			Fwd(PathDerivativeAtDef),
+			Fwd(complex_field.PartsMul),
+			Fwd(complex_field.PartsAdd),
+			Fwd(complex_field.PartsOfReal),
+			Fwd(real_ring.MulRightZero),
+			Fwd(real_ring.SubRightZero),
+			Fwd(real_construction.AddLeftId)))
+		a.Show(
+			"the real product rule on re γ·g and on im γ·g",
+			By(
+				pathRate,
+				realRate,
+				PathDerivativeAtDef.At(γ, t, d),
+				real_derivative.DerivativeMul.At(
+					a.TermAs[Fun[Real, Real]]("λu:real. re(γ(u))"), g, t, a.TermAs[Real]("re(d)"), e),
+				real_derivative.DerivativeMul.At(
+					a.TermAs[Fun[Real, Real]]("λu:real. im(γ(u))"), g, t, a.TermAs[Real]("im(d)"), e)))
+	}),
 })}

@@ -9,7 +9,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/measure/measurable_function"
 	"github.com/euc-ai/xugo/library/proofs/measure/measure_integral"
 	"github.com/euc-ai/xugo/library/proofs/measure/measure_space"
-	"github.com/euc-ai/xugo/library/proofs/measure/nonneg_integral"
 	"github.com/euc-ai/xugo/library/proofs/probability/probability_space"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/measurable_space"
@@ -70,14 +69,16 @@ var DistributionProbability = distributionProbabilityThm{family.Add(registry.Pro
 })}
 
 // ExpectationPushforward — pulling back an observable preserves its
-// integrability and its expectation: the change of variables for the
-// nonnegative integral applies to its absolute, positive and negative parts.
+// integrability and its expectation: the distribution of X gives each set of
+// T the μ-measure of its preimage, so the change of variables for the real
+// integral (RealIntegralPushforward) carries h to h ∘ X, and an expectation
+// is an integral.
 var ExpectationPushforward = expectationPushforwardThm{family.Add(registry.ProofEntry{
 	Name: "ExpectationPushforward",
 	Key:  "prop_8d83927e161e4479",
 	Reading: "The equality of expectations holds even when h is not integrable: an infinite " +
 		"positive or negative part reads as 0 through extended_to_real, on both sides alike.",
-	Build: family.Sections(Statement{
+	Build: family.Theorem(Statement{
 		Binders: "∀Ω:set(A). " +
 			"∀S:set(set(A)). " +
 			"∀μ:(set(A) → extended_nonneg_real). " +
@@ -94,94 +95,40 @@ var ExpectationPushforward = expectationPushforwardThm{family.Add(registry.Proof
 		Conclusion: "(real_integrable(V, T, pushforward_measure(Ω, μ, X), h) ⇔ " +
 			"    real_integrable(Ω, S, μ, h ∘ X)) ∧ " +
 			"expectation(V, T, pushforward_measure(Ω, μ, X), h) = expectation(Ω, S, μ, h ∘ X)",
-	}, func(ctx *Script, headline string) *GoalStackNode {
-		return ctx.Theorem(headline, func(
-			a *Argument,
-			Ω *Expr[Set[A]],
-			S *Expr[Set[Set[A]]],
-			μ *Arrow[Set[A], ExtendedNonnegReal],
-			V *Expr[Set[B]],
-			T *Expr[Set[Set[B]]],
-			X *Arrow[A, B],
-			h *Arrow[B, Real],
-			measure, targetSigma, xMeasurable, hMeasurable Fact,
-		) {
-			target := a.TermAs[Fun[Set[B], ExtendedNonnegReal]]("pushforward_measure(Ω, μ, X)")
-			observable := a.TermAs[Fun[A, Real]]("λx:A. h(X(x))")
-			pushed := a.Have(
-				"the pushforward is a measure on V giving each set the mass of its inverse image",
-				"measure_on(V, T, pushforward_measure(Ω, μ, X)) ∧ "+
-					"(∀E:set(B). E ∈ T ⇒ pushforward_measure(Ω, μ, X, E) = μ(preimage_on(Ω, X, E)))",
-				By(
-					measure,
-					targetSigma,
-					xMeasurable,
-					measure_space.PushforwardMeasure.At(Ω, S, μ, V, T, X),
-					measure_space.PushforwardMeasureDef))
-			positive := a.Have(
-				"the positive integrals agree",
-				"nonneg_integral(V, T, pushforward_measure(Ω, μ, X), λy:B. extended_of_real(h(y))) = "+
-					"nonneg_integral(Ω, S, μ, λx:A. extended_of_real(h(X(x))))",
-				By(
-					measure,
-					targetSigma,
-					xMeasurable,
-					hMeasurable,
-					measurable_function.ExtendedMeasurableOfReal,
-					pushed,
-					nonneg_integral.NonnegIntegralPushforward.At(
-						Ω, S, μ, V, T, target, X, a.TermAs[Fun[B, ExtendedNonnegReal]]("λy:B. extended_of_real(h(y))"))))
-			negative := a.Have(
-				"the negative integrals agree",
-				"nonneg_integral(V, T, pushforward_measure(Ω, μ, X), λy:B. extended_of_real(-h(y))) = "+
-					"nonneg_integral(Ω, S, μ, λx:A. extended_of_real(-h(X(x))))",
-				By(
-					measure,
-					targetSigma,
-					xMeasurable,
-					hMeasurable,
-					measurable_function.RealMeasurableNeg,
-					measurable_function.ExtendedMeasurableOfReal,
-					pushed,
-					nonneg_integral.NonnegIntegralPushforward.At(
-						Ω, S, μ, V, T, target, X, a.TermAs[Fun[B, ExtendedNonnegReal]]("λy:B. extended_of_real(-h(y))"))))
-			absolute := a.Have(
-				"the absolute integrals agree",
-				"nonneg_integral(V, T, pushforward_measure(Ω, μ, X), λy:B. extended_of_real(|h(y)|)) = "+
-					"nonneg_integral(Ω, S, μ, λx:A. extended_of_real(|h(X(x))|))",
-				By(
-					measure,
-					targetSigma,
-					xMeasurable,
-					hMeasurable,
-					measurable_function.RealMeasurableAbs,
-					measurable_function.ExtendedMeasurableOfReal,
-					pushed,
-					nonneg_integral.NonnegIntegralPushforward.At(
-						Ω, S, μ, V, T, target, X, a.TermAs[Fun[B, ExtendedNonnegReal]]("λy:B. extended_of_real(|h(y)|)"))))
-			a.Show(
-				"the pullback has the same integrability and the same expectation",
-				Simp(Fwd(functions.ComposeApply)),
-				SplitConj(
-					Case(
-						"the absolute integral decides integrability",
-						By(
-							xMeasurable,
-							hMeasurable,
-							absolute,
-							measurable_function.RealMeasurableAfterMap.At(Ω, S, V, T, X, h),
-							measure_integral.RealIntegrableDef.At(V, T, target, h),
-							measure_integral.RealIntegrableDef.At(Ω, S, μ, observable))),
-					Case(
-						"the positive and negative parts decide the expectation",
-						By(
-							positive,
-							negative,
-							measure_integral.RealIntegralDef.At(V, T, target, h),
-							measure_integral.RealIntegralDef.At(Ω, S, μ, observable),
-							probability_space.ExpectationDef.At(V, T, target, h),
-							probability_space.ExpectationDef.At(Ω, S, μ, observable)))))
-		})
+	}, func(
+		a *Argument,
+		Ω *Expr[Set[A]],
+		S *Expr[Set[Set[A]]],
+		μ *Arrow[Set[A], ExtendedNonnegReal],
+		V *Expr[Set[B]],
+		T *Expr[Set[Set[B]]],
+		X *Arrow[A, B],
+		h *Arrow[B, Real],
+		measure, targetSigma, xMeasurable, hMeasurable Fact,
+	) {
+		target := a.TermAs[Fun[Set[B], ExtendedNonnegReal]]("pushforward_measure(Ω, μ, X)")
+		observable := a.TermAs[Fun[A, Real]]("λx:A. h(X(x))")
+		pushed := a.Have(
+			"the pushforward is a measure on V, and X carries μ to it",
+			"measure_on(V, T, pushforward_measure(Ω, μ, X)) ∧ "+
+				"measure_preserving(Ω, S, μ, V, T, pushforward_measure(Ω, μ, X), X)",
+			By(
+				measure,
+				targetSigma,
+				xMeasurable,
+				measure_space.PushforwardMeasure.At(Ω, S, μ, V, T, X),
+				measure_space.PushforwardMeasureDef,
+				measure_space.MeasurePreservingDef.At(Ω, S, μ, V, T, target, X)))
+		a.Show(
+			"the change of variables carries integrability and the integral, and an expectation is an integral",
+			Simp(Fwd(functions.ComposeApply)),
+			By(
+				measure,
+				hMeasurable,
+				pushed,
+				measure_integral.RealIntegralPushforward.At(Ω, S, μ, V, T, target, X, h),
+				probability_space.ExpectationDef.At(V, T, target, h),
+				probability_space.ExpectationDef.At(Ω, S, μ, observable)))
 	}),
 })}
 

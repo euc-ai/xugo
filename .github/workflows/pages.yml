@@ -56,7 +56,7 @@ jobs:
           site="$RUNNER_TEMP/site"
           "$RUNNER_TEMP/xugo" browse --write "$site/corpus" --landmarks site
           cp -R site/. "$site/"
-          rm "$site/README.md" "$site/landmarks.json"
+          rm -r "$site/README.md" "$site/landmarks.json" "$site/narrative"
 
       # Every link of a hand-written page that stays on the site names a
       # file the site holds, at the address the site serves it at, x for

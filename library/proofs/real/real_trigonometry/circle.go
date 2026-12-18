@@ -1,10 +1,14 @@
 // circle.go — t ↦ (cos t, sin t) as a map of the line onto the unit
 // circle: both are continuous, as maps of the line and so on every set,
-// the sine is positive on ⟬0, π⟭, every integer multiple of 2π is a
-// period, the subtraction formulas, the two take the same values at s
-// and t exactly when s − t is an integer multiple of 2π, so at no two
-// angles of ⟬−π, π⟧, and every point of the circle is reached from
-// ⟦0, 2π⟭.
+// the sine is positive on ⟬0, π⟭, so nonnegative on ⟦0, π⟧ and
+// nonpositive on ⟦−π, 0⟧ and on ⟦π, 2π⟧, every integer multiple of 2π
+// is a period, the subtraction formulas, the two take the same values at
+// s and t exactly when s − t is an integer multiple of 2π, so at no two
+// angles of ⟬−π, π⟧ or of ⟦0, 2π⟭, and every point of the circle is
+// reached from ⟦0, 2π⟭. Read in the plane: a nonzero vector has polar
+// coordinates, every vector is a signed multiple of the unit vector at an
+// angle of ⟦0, π⟭, and p·cos t + q·sin t, with p or q nonzero, vanishes
+// at finitely many angles of ⟬0, 2π⟭.
 
 package real_trigonometry
 
@@ -15,6 +19,8 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/real/real_derivative"
 	"github.com/euc-ai/xugo/library/proofs/real/real_int"
 	"github.com/euc-ai/xugo/library/proofs/real/real_ring"
+	"github.com/euc-ai/xugo/library/proofs/real/real_sqrt"
+	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -128,6 +134,95 @@ var SinPositivePi = sinPositivePiThm{family.Add(registry.ProofEntry{
 				"π − x lies in ⟬0, π − 2⟧, inside ⟬0, 2⟭ as π < 4, where the sine is positive",
 				ByArith(fromTwo, within, mirror, PiBounds, SinPositive.At(arg.TermAs[Real]("pi - x"))))
 		}),
+})}
+
+// SinNonnegHalfTurn — the sine is nonnegative on the first half-turn: it vanishes at both ends
+// and is positive in between.
+var SinNonnegHalfTurn = sinNonnegHalfTurnThm{family.Add(registry.ProofEntry{
+	Name: "SinNonnegHalfTurn",
+	Key:  "prop_9230b2cd5cd7d25c",
+	Build: family.Theorem(Statement{
+		Binders:    "∀x:real.",
+		Hypotheses: []string{"&0 ≤ x", "x ≤ π"},
+		Conclusion: "&0 ≤ sin(x)",
+	}, func(a *Argument, x *Expr[Real], fromZero, toHalfTurn Fact) {
+		a.Cases(a.TermAs[Bool]("x = &0"))
+		a.When(
+			"at zero the sine vanishes",
+			func(b *Argument, zero Fact) {
+				b.Show(
+					"read the sine at zero",
+					ByArith(zero, SinZero))
+			})
+		a.Otherwise(
+			"away from zero the sine vanishes at the half-turn and is positive before it",
+			func(b *Argument, nonzero Fact) {
+				b.Cases(b.TermAs[Bool]("x = π"))
+				b.When(
+					"at the half-turn the sine vanishes",
+					func(c *Argument, halfTurn Fact) {
+						c.Show(
+							"read the sine at the half-turn",
+							ByArith(halfTurn, SinPi))
+					})
+				b.Otherwise(
+					"strictly inside the half-turn the sine is positive",
+					func(c *Argument, inside Fact) {
+						c.Show(
+							"the sine is positive between zero and π",
+							ByArith(fromZero, toHalfTurn, nonzero, inside, SinPositivePi.At(x)))
+					})
+			})
+	}),
+})}
+
+// SinNonposNegativeHalfTurn — the sine is nonpositive on the half-turn before zero: the sine is
+// odd, and nonnegative on the half-turn after zero.
+var SinNonposNegativeHalfTurn = sinNonposNegativeHalfTurnThm{family.Add(registry.ProofEntry{
+	Name: "SinNonposNegativeHalfTurn",
+	Key:  "prop_e5dd5e4d6f503dda",
+	Build: family.Theorem(Statement{
+		Binders:    "∀x:real.",
+		Hypotheses: []string{"-π ≤ x", "x ≤ &0"},
+		Conclusion: "sin(x) ≤ &0",
+	}, func(a *Argument, x *Expr[Real], fromHalfTurn, toZero Fact) {
+		reflected := a.Have(
+			"reflected into the first half-turn the sine is nonnegative",
+			"&0 ≤ sin(-x)",
+			ByArith(fromHalfTurn, toZero, SinNonnegHalfTurn.At(a.TermAs[Real]("-x"))))
+		a.Show(
+			"the sine is odd",
+			ByArith(reflected, SinNeg.At(x)))
+	}),
+})}
+
+// SinNonposSecondHalfTurn — the sine is nonpositive on the second half-turn: a half-turn
+// reverses its sign, and it is nonnegative on the first.
+var SinNonposSecondHalfTurn = sinNonposSecondHalfTurnThm{family.Add(registry.ProofEntry{
+	Name: "SinNonposSecondHalfTurn",
+	Key:  "prop_96b25d59293b94",
+	Build: family.Theorem(Statement{
+		Binders:    "∀x:real.",
+		Hypotheses: []string{"π ≤ x", "x ≤ &2 * π"},
+		Conclusion: "sin(x) ≤ &0",
+	}, func(a *Argument, x *Expr[Real], fromHalfTurn, toTurn Fact) {
+		back := a.TermAs[Real]("x - π")
+		firstHalf := a.Have(
+			"turned back by a half-turn the angle lies in the first half-turn",
+			"&0 ≤ sin(x - π)",
+			ByArith(fromHalfTurn, toTurn, SinNonnegHalfTurn.At(back)))
+		restored := a.Have(
+			"adding the half-turn back restores the angle",
+			"x - π + π = x",
+			ByArith())
+		reversed := a.Have(
+			"a half-turn reverses the sign of the sine",
+			"sin(x) = -sin(x - π)",
+			By(Normalized, restored, SinAddPi.At(back)))
+		a.Show(
+			"so the sine is nonpositive",
+			ByArith(firstHalf, reversed))
+	}),
 })}
 
 // CosPeriodicInteger — every integer multiple of 2π is a period of the cosine.
@@ -455,6 +550,41 @@ var CosSinInjective = cosSinInjectiveThm{family.Add(registry.ProofEntry{
 	}),
 })}
 
+// TurnAngleUnique — two angles of one turn with the same cosine and the same sine are equal:
+// their difference is a whole number of turns, and less than one.
+var TurnAngleUnique = turnAngleUniqueThm{family.Add(registry.ProofEntry{
+	Name: "TurnAngleUnique",
+	Key:  "prop_139cd45ff4ccc407",
+	Build: family.Theorem(Statement{
+		Binders: "∀s t:real.",
+		Hypotheses: []string{
+			"&0 ≤ s",
+			"s < &2 * π",
+			"&0 ≤ t",
+			"t < &2 * π",
+			"cos(s) = cos(t)",
+			"sin(s) = sin(t)",
+		},
+		Conclusion: "s = t",
+	}, func(a *Argument, s, t *Expr[Real], sLow, sHigh, tLow, tHigh, sameCos, sameSin Fact) {
+		wholeTurns := a.Have(
+			"equal cosines and sines make the difference a whole number of turns",
+			"integer((s - t) / (&2 * π))",
+			By(sameCos, sameSin, CosSinEqIff.At(s, t)))
+		belowOneTurn := a.Have(
+			"two angles of one turn differ by less than a turn",
+			"|(s - t) / (&2 * π)| < &1",
+			ByArith(sLow, sHigh, tLow, tHigh, PiBounds))
+		noTurn := a.Have(
+			"the only integer below one in absolute value is zero",
+			"(s - t) / (&2 * π) = &0",
+			By(wholeTurns, belowOneTurn, real_int.IntegerAbsLessOne.At(a.TermAs[Real]("(s - t) / (&2 * π)"))))
+		a.Show(
+			"a zero number of turns is a zero difference",
+			ByArith(noTurn, PiBounds))
+	}),
+})}
+
 // CircleParametrization — every point (a, b) of the unit circle is
 // (cos t, sin t) for some t in ⟦0, 2π⟭. The cosine falls from 1 to −1 on
 // ⟦0, π⟧ and a lies between, so it takes the value a at some t there;
@@ -560,4 +690,221 @@ var CircleParametrization = circleParametrizationThm{family.Add(registry.ProofEn
 							SinNeg.At(t)))
 				})
 		}),
+})}
+
+// PlanePolarCoordinates — a nonzero vector of the plane has polar coordinates, a positive
+// radius and an angle in one turn: the radius is the length, and the unit vector it leaves
+// lies on the circle.
+var PlanePolarCoordinates = planePolarCoordinatesThm{family.Add(registry.ProofEntry{
+	Name: "PlanePolarCoordinates",
+	Key:  "prop_1e89e0f1a7adbba",
+	Build: family.Theorem(Statement{
+		Binders:    "∀p q:real.",
+		Hypotheses: []string{"p ≠ &0 ∨ q ≠ &0"},
+		Conclusion: "∃r t:real. &0 < r ∧ &0 ≤ t ∧ t < &2 * π ∧ p = r * cos(t) ∧ q = r * sin(t)",
+	}, func(a *Argument, p, q *Expr[Real], nonzero Fact) {
+		s, sDef := a.LetAs[Real]("s", "p * p + q * q")
+		positiveSquare := a.Have(
+			"the squared length of a nonzero vector is positive",
+			"&0 < s",
+			ByArith(sDef, nonzero))
+		r, rDef := a.LetAs[Real]("r", "real_sqrt(s)")
+		positiveRadius := a.Have(
+			"its square root is a positive radius",
+			"&0 < r",
+			ByArith(rDef, positiveSquare, real_sqrt.SqrtPos.At(s)))
+		radiusSquared := a.Have(
+			"the radius squares to the squared length",
+			"r * r = s",
+			ByArith(rDef, positiveSquare, real_sqrt.SqrtPowTwo.At(s)))
+		unitVector := a.Have(
+			"dividing by the radius gives a unit vector",
+			"p / r * (p / r) + q / r * (q / r) = &1",
+			ByArith(sDef, positiveRadius, radiusSquared))
+		t, unitAngle := a.ObtainAs[Real](
+			"the unit vector lies on the circle at some angle of one turn",
+			"∃t:real. &0 ≤ t ∧ t < &2 * π ∧ cos(t) = p / r ∧ sin(t) = q / r",
+			By(unitVector, CircleParametrization.At(a.TermAs[Real]("p / r"), a.TermAs[Real]("q / r"))))
+		a.Take(r)
+		a.Take(t)
+		a.Show(
+			"scaling the unit vector back by the radius restores both coordinates",
+			ByArith(positiveRadius, unitAngle))
+	}),
+})}
+
+// SignedPolarCoordinates — every vector of the plane is a signed multiple of the unit vector
+// at an angle of the first half-turn: a nonzero vector whose polar angle lies in the second
+// half-turn turns back by π with its radius negated.
+var SignedPolarCoordinates = signedPolarCoordinatesThm{family.Add(registry.ProofEntry{
+	Name: "SignedPolarCoordinates",
+	Key:  "prop_f2f538ace24cca59",
+	Build: family.Theorem(
+		"∀p q:real. ∃r t:real. &0 ≤ t ∧ t < π ∧ p = r * cos(t) ∧ q = r * sin(t)",
+		func(a *Argument, p, q *Expr[Real]) {
+			a.Cases(a.TermAs[Bool]("p = &0 ∧ q = &0"))
+			a.When(
+				"the zero vector has radius zero at angle zero",
+				func(b *Argument, zero Fact) {
+					origin := b.TermAs[Real]("&0")
+					b.Take(origin)
+					b.Take(origin)
+					b.Show(
+						"zero times the unit vector is the zero vector",
+						ByArith(zero, PiBounds))
+				})
+			a.Otherwise(
+				"a nonzero vector has polar coordinates, folded into the first half-turn",
+				func(b *Argument, nonzero Fact) {
+					r, t, polar := b.Obtain2As[Real, Real](
+						"give the vector its polar coordinates",
+						"∃r t:real. &0 < r ∧ &0 ≤ t ∧ t < &2 * π ∧ p = r * cos(t) ∧ q = r * sin(t)",
+						By(nonzero, PlanePolarCoordinates.At(p, q)))
+					b.Cases(b.TermAs[Bool]("t < π"))
+					b.When(
+						"an angle of the first half-turn keeps the positive radius",
+						func(c *Argument, firstHalf Fact) {
+							c.Take(r)
+							c.Take(t)
+							c.Show(
+								"the polar coordinates already qualify",
+								By(firstHalf, polar))
+						})
+					b.Otherwise(
+						"an angle of the second half-turn turns back by π and negates the radius",
+						func(c *Argument, secondHalf Fact) {
+							back := c.TermAs[Real]("t - π")
+							c.Take(c.TermAs[Real]("-r"))
+							c.Take(back)
+							halfTurn := c.Have(
+								"a half-turn added to the turned-back angle restores it",
+								"t - π + π = t",
+								ByArith())
+							cosine := c.Have(
+								"the cosine changes sign across a half-turn",
+								"cos(t) = -cos(t - π)",
+								By(Normalized, halfTurn, CosAddPi.At(back)))
+							sine := c.Have(
+								"so does the sine",
+								"sin(t) = -sin(t - π)",
+								By(Normalized, halfTurn, SinAddPi.At(back)))
+							c.Show(
+								"negating the radius preserves both coordinates",
+								ByArith(polar, secondHalf, cosine, sine))
+						})
+				})
+		}),
+})}
+
+// TrigFormZerosFinite — a trigonometric form p·cos t + q·sin t with a nonzero coefficient
+// vanishes at finitely many angles of a turn: written in polar form it is a multiple of
+// cos(t − θ), whose zeros in a turn are the two perpendiculars to the coefficient vector.
+var TrigFormZerosFinite = trigFormZerosFiniteThm{family.Add(registry.ProofEntry{
+	Name: "TrigFormZerosFinite",
+	Key:  "prop_3e43045be86541ef",
+	Build: family.Theorem(Statement{
+		Binders:    "∀p q:real.",
+		Hypotheses: []string{"p ≠ &0 ∨ q ≠ &0"},
+		Conclusion: "finite({t:real | &0 < t ∧ t < &2 * π ∧ p * cos(t) + q * sin(t) = &0})",
+	}, func(a *Argument, p, q *Expr[Real], nonzero Fact) {
+		_, θ, polar := a.Obtain2As[Real, Real](
+			"give the coefficient vector its polar coordinates",
+			"∃r θ:real. &0 < r ∧ &0 ≤ θ ∧ θ < &2 * π ∧ p = r * cos(θ) ∧ q = r * sin(θ)",
+			By(nonzero, PlanePolarCoordinates.At(p, q)))
+		forwardUnit := a.Have(
+			"the forward perpendicular has unit length",
+			"-sin(θ) * -sin(θ) + cos(θ) * cos(θ) = &1",
+			ByArith(SinSquareAddCosSquare.At(θ)))
+		backwardUnit := a.Have(
+			"the backward perpendicular has unit length",
+			"sin(θ) * sin(θ) + -cos(θ) * -cos(θ) = &1",
+			ByArith(SinSquareAddCosSquare.At(θ)))
+		b, forward := a.ObtainAs[Real](
+			"take the angle of the forward perpendicular",
+			"∃b:real. &0 ≤ b ∧ b < &2 * π ∧ cos(b) = -sin(θ) ∧ sin(b) = cos(θ)",
+			By(forwardUnit, CircleParametrization.At(a.TermAs[Real]("-sin(θ)"), a.TermAs[Real]("cos(θ)"))))
+		c, backward := a.ObtainAs[Real](
+			"take the angle of the backward perpendicular",
+			"∃c:real. &0 ≤ c ∧ c < &2 * π ∧ cos(c) = sin(θ) ∧ sin(c) = -cos(θ)",
+			By(backwardUnit, CircleParametrization.At(a.TermAs[Real]("sin(θ)"), a.TermAs[Real]("-cos(θ)"))))
+		ties, tiesDef := a.LetAs[Set[Real]](
+			"T", "{t:real | &0 < t ∧ t < &2 * π ∧ p * cos(t) + q * sin(t) = &0}")
+		identified := a.Have(
+			"each zero is one of the two perpendicular angles",
+			"∀t:real. t ∈ T ⇒ t = b ∨ t = c",
+			Derive(func(d *Argument) {
+				t := d.FixAs[Real]("t")
+				isZero := d.Assume()
+				zero := d.Have(
+					"a zero lies inside the turn and annuls the form",
+					"&0 < t ∧ t < &2 * π ∧ p * cos(t) + q * sin(t) = &0",
+					BySets(tiesDef, isZero))
+				relative := d.TermAs[Real]("t - θ")
+				zeroCosine := d.Have(
+					"measured from the coefficient angle a zero has zero cosine",
+					"cos(t - θ) = &0",
+					ByArith(zero, polar, CosSub.At(t, θ)))
+				sineFactors := d.Have(
+					"the circle identity factors the square of the relative sine",
+					"(sin(t - θ) - &1) * (sin(t - θ) + &1) = &0",
+					ByArith(zeroCosine, SinSquareAddCosSquare.At(relative)))
+				sineAlternatives := d.Have(
+					"so the relative sine is one or minus one",
+					"sin(t - θ) = &1 ∨ sin(t - θ) = -&1",
+					ByArith(
+						sineFactors,
+						real_ring.MulEqZero.At(d.TermAs[Real]("sin(t - θ) - &1"), d.TermAs[Real]("sin(t - θ) + &1"))))
+				restoredAngle := d.Have(
+					"the coefficient angle and the relative angle add up to the zero",
+					"θ + (t - θ) = t",
+					ByArith())
+				restoredCosine := d.Have(
+					"rotate the relative cosine back by the coefficient angle",
+					"cos(t) = cos(θ) * cos(t - θ) - sin(θ) * sin(t - θ)",
+					By(restoredAngle, CosAdd.At(θ, relative)))
+				restoredSine := d.Have(
+					"rotate the relative sine back by the coefficient angle",
+					"sin(t) = sin(θ) * cos(t - θ) + cos(θ) * sin(t - θ)",
+					By(restoredAngle, SinAdd.At(θ, relative)))
+				d.Show(
+					"the zero points along the forward or the backward perpendicular",
+					sineAlternatives.SplitDisj(
+						LeftHolds(
+							"a relative sine of one is the forward perpendicular",
+							Given(func(e *Argument, up Fact) {
+								same := e.Have(
+									"the zero and the forward perpendicular have the same cosine and sine",
+									"cos(t) = cos(b) ∧ sin(t) = sin(b)",
+									ByArith(restoredCosine, restoredSine, zeroCosine, up, forward))
+								e.Show(
+									"two angles of one turn with the same cosine and sine coincide",
+									ByArith(same, forward, zero, TurnAngleUnique.At(t, b)))
+							})),
+						RightHolds(
+							"a relative sine of minus one is the backward perpendicular",
+							Given(func(e *Argument, down Fact) {
+								same := e.Have(
+									"the zero and the backward perpendicular have the same cosine and sine",
+									"cos(t) = cos(c) ∧ sin(t) = sin(c)",
+									ByArith(restoredCosine, restoredSine, zeroCosine, down, backward))
+								e.Show(
+									"two angles of one turn with the same cosine and sine coincide",
+									ByArith(same, backward, zero, TurnAngleUnique.At(t, c)))
+							}))))
+			}))
+		within := a.Have(
+			"so the zeros lie in the two-point set of the perpendiculars",
+			"T ⊆ {b, c}",
+			BySets(identified))
+		pair := a.Have(
+			"a two-point set is finite",
+			"finite({b, c})",
+			By(
+				finite_set.FiniteRules.Inst[Real](),
+				finite_set.FiniteInsert.At(b, a.TermAs[Set[Real]]("{c}")),
+				finite_set.FiniteInsert.At(c, a.TermAs[Set[Real]]("∅"))))
+		a.Show(
+			"a subset of a finite set is finite",
+			By(within, pair, finite_set.FiniteSubset.At(ties, a.TermAs[Set[Real]]("{b, c}"))))
+	}),
 })}

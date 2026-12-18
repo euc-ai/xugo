@@ -7,6 +7,7 @@
 package abelian_group
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
@@ -50,7 +51,7 @@ func (th abelianGroupThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.ProofEntry)
 }
 
-func (th abelianGroupThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]]) Fact {
+func (th abelianGroupThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(G)
 }
 
@@ -66,7 +67,7 @@ func (th abelianGroupOnThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.ProofEntry)
 }
 
-func (th abelianGroupOnThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]]) Fact {
+func (th abelianGroupOnThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(G)
 }
 
@@ -82,7 +83,7 @@ func (th abelianGroupOnUniverseThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th abelianGroupOnUniverseThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]]) Fact {
+func (th abelianGroupOnUniverseThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(G)
 }
 
@@ -98,7 +99,7 @@ func (th clearDenominatorsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th clearDenominatorsThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], p, q, d, e, w, a, b, c Typed[Type0], n Typed[Nat]) Fact {
+func (th clearDenominatorsThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], p, q, d, e, w, a, b, c ext.Typed[Type0], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(G, p, q, d, e, w, a, b, c, n)
 }
 
@@ -113,7 +114,7 @@ func (th clearDenominatorsThm) Read[S interface {
 	return clearDenominatorsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th clearDenominatorsReading[Car0]) At[Type0 TypePhantom](p, q, d, e, w, a, b, c *Member[Type0, Car0], n Typed[Nat]) proof.PremiseGroup {
+func (th clearDenominatorsReading[Car0]) At[Type0 TypePhantom](p, q, d, e, w, a, b, c *proof.Member[Type0, Car0], n ext.Typed[Nat]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(p, q, d, e, w, a, b, c, n), p, q, d, e, w, a, b, c)
 }
 
@@ -129,7 +130,7 @@ func (th commThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th commThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], x, y Typed[Type0]) Fact {
+func (th commThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], x, y ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(G, x, y)
 }
 
@@ -141,7 +142,7 @@ func (th commThm) Read(instance any) commReading {
 	return commReading{fact: Read(th.entry, instance)}
 }
 
-func (th commReading) At[Type0 TypePhantom](x, y Typed[Type0]) Fact {
+func (th commReading) At[Type0 TypePhantom](x, y ext.Typed[Type0]) Fact {
 	return th.fact.At(x, y)
 }
 
@@ -157,7 +158,7 @@ func (th commOnThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th commOnThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], x, y Typed[Type0]) Fact {
+func (th commOnThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], x, y ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(G, x, y)
 }
 
@@ -172,7 +173,7 @@ func (th commOnThm) Read[S interface {
 	return commOnReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th commOnReading[Car0]) At[Type0 TypePhantom](x, y *Member[Type0, Car0]) proof.PremiseGroup {
+func (th commOnReading[Car0]) At[Type0 TypePhantom](x, y *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x, y), x, y)
 }
 
@@ -188,7 +189,7 @@ func (th groupThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th groupThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]]) Fact {
+func (th groupThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(G)
 }
 
@@ -216,7 +217,7 @@ func (th groupOnThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th groupOnThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]]) Fact {
+func (th groupOnThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(G)
 }
 
@@ -239,7 +240,7 @@ func (th monoidThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th monoidThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]]) Fact {
+func (th monoidThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(G)
 }
 
@@ -267,7 +268,7 @@ func (th monoidOnThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th monoidOnThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]]) Fact {
+func (th monoidOnThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(G)
 }
 
@@ -290,7 +291,7 @@ func (th negAddThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th negAddThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], x, y Typed[Type0]) Fact {
+func (th negAddThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], x, y ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(G, x, y)
 }
 
@@ -302,7 +303,7 @@ func (th negAddThm) Read(instance any) negAddReading {
 	return negAddReading{fact: Read(th.entry, instance)}
 }
 
-func (th negAddReading) At[Type0 TypePhantom](x, y Typed[Type0]) Fact {
+func (th negAddReading) At[Type0 TypePhantom](x, y ext.Typed[Type0]) Fact {
 	return th.fact.At(x, y)
 }
 
@@ -318,7 +319,7 @@ func (th negAddOnThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th negAddOnThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], x, y Typed[Type0]) Fact {
+func (th negAddOnThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], x, y ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(G, x, y)
 }
 
@@ -333,7 +334,7 @@ func (th negAddOnThm) Read[S interface {
 	return negAddOnReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th negAddOnReading[Car0]) At[Type0 TypePhantom](x, y *Member[Type0, Car0]) proof.PremiseGroup {
+func (th negAddOnReading[Car0]) At[Type0 TypePhantom](x, y *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x, y), x, y)
 }
 
@@ -349,7 +350,7 @@ func (th subgroupAbelianThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th subgroupAbelianThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], h Typed[Set[Type0]]) Fact {
+func (th subgroupAbelianThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], h ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(G, h)
 }
 
@@ -364,7 +365,7 @@ func (th subgroupAbelianThm) Read[S interface {
 	return subgroupAbelianReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th subgroupAbelianReading[Car0]) At[Type0 TypePhantom](h Typed[Set[Type0]]) Fact {
+func (th subgroupAbelianReading[Car0]) At[Type0 TypePhantom](h ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(h)
 }
 
@@ -380,7 +381,7 @@ func (th subgroupNormalThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th subgroupNormalThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], N Typed[Set[Type0]]) Fact {
+func (th subgroupNormalThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], N ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(G, N)
 }
 
@@ -395,6 +396,6 @@ func (th subgroupNormalThm) Read[S interface {
 	return subgroupNormalReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th subgroupNormalReading[Car0]) At[Type0 TypePhantom](N Typed[Set[Type0]]) Fact {
+func (th subgroupNormalReading[Car0]) At[Type0 TypePhantom](N ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(N)
 }

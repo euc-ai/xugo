@@ -581,3 +581,133 @@ var MatrixProductRightIdentity = matrixProductRightIdentityThm{family.Add(regist
 			})
 	}),
 })}
+
+// MatrixTraceProductCommute — the trace of a product of two square matrices
+// over a commutative ring does not depend on the order of the factors: both
+// traces are the double sum of the products P(i, j)·Q(j, i), summed in the
+// two orders, and the ring commutes each product.
+var MatrixTraceProductCommute = matrixTraceProductCommuteThm{family.Add(registry.ProofEntry{
+	Name: "MatrixTraceProductCommute",
+	Key:  "prop_633e97d4311416a8",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:comm_ring_on(A). ∀n:num. ∀P Q:(num → num → A).",
+		Hypotheses: []string{
+			"matrix_over(R, n, P)",
+			"matrix_over(R, n, Q)",
+		},
+		Conclusion: "matrix_trace(R, n, matrix_product(R, n, P, Q)) = " +
+			"matrix_trace(R, n, matrix_product(R, n, Q, P))",
+	},
+		func(a *Argument, R comm_ring.CommRingFact[on.R], n *Expr[Nat], P, Q *Arrow2[Nat, Nat, A], h Fact) {
+			ring := a.TermAs[RingOps[A]]("R")
+			indices := a.TermAs[Set[Nat]]("{i:num | i < n}")
+			add := a.TermAs[Op[A]]("R.add")
+			zero := a.TermAs[A]("R.zero")
+			entries := a.Have(
+				"the entries of both matrices lie in the ring",
+				"∀i j:num. P(i, j) ∈ R.carrier ∧ Q(i, j) ∈ R.carrier",
+				By(R, h, MatrixOverEntries.At(ring, n, P), MatrixOverEntries.At(ring, n, Q)),
+			)
+			addition := a.Have(
+				"addition is a commutative monoid",
+				"comm_monoid_on(R.carrier, R.add, R.zero)",
+				By(comm_ring.AddMonoidOn.Read(R)),
+			)
+			productsIn := a.Have(
+				"every product in the double sum lies in the ring",
+				"∀i j:num. i ∈ {i:num | i < n} ∧ j ∈ {i:num | i < n} ⇒ P(i, j) * Q(j, i) ∈ R.carrier",
+				Derive(func(b *Argument) {
+					i := b.FixAs[Nat]("i")
+					j := b.FixAs[Nat]("j")
+					b.Assume()
+					b.Show(
+						"a product of entries",
+						By(
+							At(entries, i, j),
+							At(entries, j, i),
+							At(comm_ring.MulIn.Read(R), b.TermAs[A]("P(i, j)"), b.TermAs[A]("Q(j, i)"))))
+				}),
+			)
+			exchanged := a.Have(
+				"interchange the two finite sums",
+				"module_sum(R.add, "+
+					"    R.zero, "+
+					"    {i:num | i < n}, "+
+					"    λi:num. module_sum(R.add, R.zero, {i:num | i < n}, λj:num. P(i, j) * Q(j, i))) = "+
+					"module_sum(R.add, "+
+					"    R.zero, "+
+					"    {i:num | i < n}, "+
+					"    λj:num. module_sum(R.add, R.zero, {i:num | i < n}, λi:num. P(i, j) * Q(j, i)))",
+				By(
+					num_segment.FiniteBelowStrict.At(n),
+					productsIn,
+					At(
+						finite_sum.ModuleSumSwap.Read(addition),
+						indices,
+						indices,
+						a.TermAs[Fun2[Nat, Nat, A]]("λi:num. λj:num. R.mul(P(i, j), Q(j, i))"))),
+			)
+			innerReversed := a.Have(
+				"reverse the order of multiplication in each inner sum",
+				Statement{
+					Binders:    "∀j:num.",
+					Hypotheses: []string{"j ∈ {i:num | i < n}"},
+					Conclusion: "module_sum(R.add, R.zero, {i:num | i < n}, λi:num. P(i, j) * Q(j, i)) = " +
+						"module_sum(R.add, R.zero, {i:num | i < n}, λi:num. Q(j, i) * P(i, j))",
+				},
+				Derive(func(b *Argument) {
+					j := b.FixAs[Nat]("j")
+					b.Assume()
+					commuted := b.Have(
+						"the two factors of each term commute",
+						"∀k:num. k ∈ {i:num | i < n} ⇒ R.mul(P(k, j), Q(j, k)) = R.mul(Q(j, k), P(k, j))",
+						Derive(func(c *Argument) {
+							k := c.FixAs[Nat]("k")
+							c.Assume()
+							c.Show(
+								"the ring is commutative",
+								By(
+									At(entries, k, j),
+									At(entries, j, k),
+									At(comm_ring.MulCommOn.Read(R), c.TermAs[A]("P(k, j)"), c.TermAs[A]("Q(j, k)"))))
+						}))
+					b.Show(
+						"sum the commuted terms",
+						By(
+							commuted,
+							finite_sum.ModuleSumCongruence.At(
+								add,
+								zero,
+								indices,
+								b.TermAs[Fun[Nat, A]]("λi:num. R.mul(P(i, j), Q(j, i))"),
+								b.TermAs[Fun[Nat, A]]("λi:num. R.mul(Q(j, i), P(i, j))"))))
+				}),
+			)
+			reversed := a.Have(
+				"sum the equal inner sums",
+				"module_sum(R.add, "+
+					"    R.zero, "+
+					"    {i:num | i < n}, "+
+					"    λj:num. module_sum(R.add, R.zero, {i:num | i < n}, λi:num. P(i, j) * Q(j, i))) = "+
+					"module_sum(R.add, "+
+					"    R.zero, "+
+					"    {i:num | i < n}, "+
+					"    λi:num. module_sum(R.add, R.zero, {i:num | i < n}, λj:num. Q(i, j) * P(j, i)))",
+				By(
+					innerReversed,
+					finite_sum.ModuleSumCongruence.At(
+						add,
+						zero,
+						indices,
+						a.TermAs[Fun[Nat, A]](
+							"λj:num. module_sum(R.add, R.zero, {i:num | i < n}, λi:num. R.mul(P(i, j), Q(j, i)))"),
+						a.TermAs[Fun[Nat, A]](
+							"λj:num. module_sum(R.add, R.zero, {i:num | i < n}, λi:num. R.mul(Q(j, i), P(i, j)))"))),
+			)
+			a.Show(
+				"expand the trace of each product and use the two sum identities",
+				Simp(Fwd(MatrixTraceDef), Fwd(MatrixProductDef)),
+				By(exchanged, reversed),
+			)
+		}),
+})}

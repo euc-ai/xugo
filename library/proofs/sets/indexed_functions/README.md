@@ -19,5 +19,8 @@ Laws read the definition back: an active coordinate lies in its factor, and an i
 | `IndexedFunctionsSingletonFactors` | theorem | `J ⊆ K ∧ (∀i. i ∈ K ∧ i ∉ J ⇒ X(i) = {z(i)}) ⇒ indexed_functions(J, z, X) = indexed_functions(K, z, X)`: indices whose factor holds the prescribed value alone may join the active ones |
 | `IndexedFunctionsChangedCoordinates` | theorem | `(∀i. i ∈ J ⇒ z(i) ∈ X(i)) ⇒ (f ∈ indexed_functions(J, z, X) ⇔ ∀i. f(i) ≠ z(i) ⇒ i ∈ J ∧ f(i) ∈ X(i))` |
 | `OverrideIndexedFunctions` | theorem | `(∀i. i ∈ J ⇒ v(i) ∈ X(i)) ⇒ override_on(J, v, z) ∈ indexed_functions(J, z, X)`: a restriction is an indexed function |
+| `IndexedChoice` | A value of X(i) with property P at every index of J gives a point of the indexed product with P at every index. |
 | `IndexedFunctionsInsert` | theorem | `indexed_functions(insert(a, K), z, X) = {λi. COND(i = a, v, g(i)) \| v, g \| v ∈ X(a) ∧ g ∈ indexed_functions(K, z, X)}`: the functions over one more index are a value of its factor laid there over a function over the rest |
 | `IndexedFunctionsFinite` | theorem | `finite(J) ∧ (∀i. i ∈ J ⇒ finite(X(i))) ⇒ finite(indexed_functions(J, z, X))`: a finite product of finite sets is finite |
+| `SplicedWord` | theorem | `x, y ∈ indexed_functions(J, λt. λk. 0, L) ⇒ (λt. COND(t ∈ S, x(t), y(t))) ∈ indexed_functions(J, λt. λk. 0, L)`: splicing two words of the same labels along S, the first on S and the second off it, gives a word of those labels |
+| `WordCount` | theorem | `finite(S) ∧ finite(L) ⇒ finite(indexed_functions(S, λi. d, λi. L)) ∧ card(indexed_functions(S, λi. d, λi. L)) = card(L) ^ card(S)`: there are card(L)^card(S) words on S over a finite alphabet L |

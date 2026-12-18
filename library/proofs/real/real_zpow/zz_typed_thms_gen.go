@@ -8,6 +8,7 @@ package real_zpow
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -21,7 +22,7 @@ func (th divZpowThm) DepName() string { return th.entry.Name }
 
 func (th divZpowThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th divZpowThm) At(x, y Typed[Real], n Typed[Int]) Fact {
+func (th divZpowThm) At(x, y ext.Typed[Real], n ext.Typed[Int]) Fact {
 	return At(th.entry, x, y, n)
 }
 
@@ -33,7 +34,7 @@ func (th invZpowThm) DepName() string { return th.entry.Name }
 
 func (th invZpowThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th invZpowThm) At(x Typed[Real], n Typed[Int]) Fact {
+func (th invZpowThm) At(x ext.Typed[Real], n ext.Typed[Int]) Fact {
 	return At(th.entry, x, n)
 }
 
@@ -45,7 +46,7 @@ func (th mulZpowDistribThm) DepName() string { return th.entry.Name }
 
 func (th mulZpowDistribThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th mulZpowDistribThm) At(x, y Typed[Real], n Typed[Int]) Fact {
+func (th mulZpowDistribThm) At(x, y ext.Typed[Real], n ext.Typed[Int]) Fact {
 	return At(th.entry, x, y, n)
 }
 
@@ -57,7 +58,7 @@ func (th oneZpowThm) DepName() string { return th.entry.Name }
 
 func (th oneZpowThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th oneZpowThm) At(n Typed[Int]) Fact {
+func (th oneZpowThm) At(n ext.Typed[Int]) Fact {
 	return At(th.entry, n)
 }
 
@@ -73,7 +74,7 @@ func (th realZpowDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th realZpowDefThm) At(x Typed[Real], n Typed[Int]) Fact {
+func (th realZpowDefThm) At(x ext.Typed[Real], n ext.Typed[Int]) Fact {
 	return At(th.entry, x, n)
 }
 
@@ -85,7 +86,7 @@ func (th zeroZpowThm) DepName() string { return th.entry.Name }
 
 func (th zeroZpowThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th zeroZpowThm) At(n Typed[Int]) Fact {
+func (th zeroZpowThm) At(n ext.Typed[Int]) Fact {
 	return At(th.entry, n)
 }
 
@@ -97,7 +98,7 @@ func (th zpowAddThm) DepName() string { return th.entry.Name }
 
 func (th zpowAddThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th zpowAddThm) At(x Typed[Real], m, n Typed[Int]) Fact {
+func (th zpowAddThm) At(x ext.Typed[Real], m, n ext.Typed[Int]) Fact {
 	return At(th.entry, x, m, n)
 }
 
@@ -117,7 +118,7 @@ func (th zpowNegThm) DepName() string { return th.entry.Name }
 
 func (th zpowNegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th zpowNegThm) At(x Typed[Real], n Typed[Int]) Fact {
+func (th zpowNegThm) At(x ext.Typed[Real], n ext.Typed[Int]) Fact {
 	return At(th.entry, x, n)
 }
 
@@ -129,7 +130,7 @@ func (th zpowOfNumThm) DepName() string { return th.entry.Name }
 
 func (th zpowOfNumThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th zpowOfNumThm) At(x Typed[Real], n Typed[Nat]) Fact {
+func (th zpowOfNumThm) At(x ext.Typed[Real], n ext.Typed[Nat]) Fact {
 	return At(th.entry, x, n)
 }
 
@@ -141,7 +142,7 @@ func (th zpowOneThm) DepName() string { return th.entry.Name }
 
 func (th zpowOneThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th zpowOneThm) At(x Typed[Real]) Fact {
+func (th zpowOneThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -153,7 +154,7 @@ func (th zpowSubThm) DepName() string { return th.entry.Name }
 
 func (th zpowSubThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th zpowSubThm) At(x Typed[Real], m, n Typed[Int]) Fact {
+func (th zpowSubThm) At(x ext.Typed[Real], m, n ext.Typed[Int]) Fact {
 	return At(th.entry, x, m, n)
 }
 
@@ -165,7 +166,7 @@ func (th zpowTwoThm) DepName() string { return th.entry.Name }
 
 func (th zpowTwoThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th zpowTwoThm) At(x Typed[Real]) Fact {
+func (th zpowTwoThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -177,6 +178,6 @@ func (th zpowZeroThm) DepName() string { return th.entry.Name }
 
 func (th zpowZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th zpowZeroThm) At(x Typed[Real]) Fact {
+func (th zpowZeroThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }

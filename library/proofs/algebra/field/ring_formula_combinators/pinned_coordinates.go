@@ -44,15 +44,15 @@ var pinnedCoordinateFormula = pinnedCoordinateFormulaThm{family.Add(registry.Pro
 		X := a.TermAs[Set[A]]("F.carrier")
 		N := a.TermAs[Nat]("card(E)")
 		seg := a.TermAs[Set[Nat]]("«seg»")
-		size := a.Have(
-			"the index set and its initial segment have the same size",
-			"finite(«seg») ∧ card(«seg»)=card(E)",
-			By(ns.HasSizeBelowStrict.At(N), card.HasSizeDef.At(seg, N)))
 		_, _, index := a.Obtain2As[Fun[B, Nat], Fun[Nat, B]](
 			"enumerate the equality conditions",
 			"∃h:(B→num). ∃g:(num→B). "+
 				"    (∀e:B. e∈E ⇒ h(e)∈«seg» ∧ g(h(e))=e) ∧ (∀j:num. j∈«seg» ⇒ g(j)∈E ∧ h(g(j))=j)",
-			By(finite, size, card.CardEqMutualInverses.At(E, seg)),
+			By(
+				finite,
+				ns.FiniteBelowStrict.At(N),
+				ns.CardBelowStrict.At(N),
+				card.CardEqMutualInverses.At(E, seg)),
 			Named("h", "g"))
 		rows := a.TermAs[Fun[Nat, form]]("λj:num. «eqCode»(g(j))")
 		seed := a.TermAs[form]("ring_true_formula")

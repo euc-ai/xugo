@@ -857,3 +857,105 @@ func matrixProductScaling(ctx *Script) *GoalStackNode {
 						pull.At(rows, xIn, a.TermAs[Fun[Nat, A]]("λk:num. Q(i, k) * P(k, j)"))))))
 	})
 }
+
+// SimilarTraceDeterminant — over a field, square matrices P and D intertwined
+// by a nonsingular V, P·V = V·D, have one trace and one determinant: D is
+// V⁻¹·(P·V), the trace does not see the order of the two factors V⁻¹ and
+// P·V, and a change of basis keeps the determinant.
+var SimilarTraceDeterminant = similarTraceDeterminantThm{family.Add(registry.ProofEntry{
+	Name: "SimilarTraceDeterminant",
+	Key:  "prop_eefe770e7006829",
+	Build: family.Theorem(Statement{
+		Binders: "∀F:field_on(A). ∀n:num. ∀P V D:(num → num → A).",
+		Hypotheses: []string{
+			"matrix_over(field_ring(F), n, P)",
+			"matrix_over(field_ring(F), n, V)",
+			"matrix_over(field_ring(F), n, D)",
+			"determinant(field_ring(F), n, V) ≠ F.zero",
+			"matrix_product(field_ring(F), n, P, V) = matrix_product(field_ring(F), n, V, D)",
+		},
+		Conclusion: "matrix_trace(field_ring(F), n, P) = matrix_trace(field_ring(F), n, D) ∧ " +
+			"determinant(field_ring(F), n, P) = determinant(field_ring(F), n, D)",
+	},
+		func(a *Argument, F field.FieldFact[on.F], n *Expr[Nat], P, V, D *Arrow2[Nat, Nat, A], h Fact) {
+			ring := a.TermAs[RingOps[A]]("field_ring(F)")
+			inverseOfV := a.TermAs[Fun2[Nat, Nat, A]]("matrix_inverse(F, n, V)")
+			productPV := a.TermAs[Fun2[Nat, Nat, A]]("matrix_product(field_ring(F), n, P, V)")
+			fieldRing := field.RingOn.Read(F)
+			inverse := a.Have(
+				"V has a two-sided inverse",
+				"matrix_over(field_ring(F), n, matrix_inverse(F, n, V)) ∧ "+
+					"matrix_product(field_ring(F), n, V, matrix_inverse(F, n, V)) = "+
+					"matrix_identity(field_ring(F), n) ∧ "+
+					"matrix_product(field_ring(F), n, matrix_inverse(F, n, V), V) = matrix_identity(field_ring(F), n)",
+				By(h, MatrixInverse.Read(F).At(n, V)),
+			)
+			conjugated := a.Have(
+				"conjugating P by V gives D",
+				"matrix_product(field_ring(F), "+
+					"    n, "+
+					"    matrix_inverse(F, n, V), "+
+					"    matrix_product(field_ring(F), n, P, V)) = "+
+					"D",
+				By(
+					h,
+					inverse,
+					fieldRing,
+					matrix.MatrixProductAssociative.At(ring, n, inverseOfV, V, D),
+					matrix.MatrixProductLeftIdentity.At(ring, n, D)),
+			)
+			restored := a.Have(
+				"multiplying P V by the inverse on the right gives back P",
+				"matrix_product(field_ring(F), "+
+					"    n, "+
+					"    matrix_product(field_ring(F), n, P, V), "+
+					"    matrix_inverse(F, n, V)) = "+
+					"P",
+				By(
+					h,
+					inverse,
+					fieldRing,
+					matrix.MatrixProductAssociative.At(ring, n, P, V, inverseOfV),
+					matrix.MatrixProductRightIdentity.At(ring, n, P)),
+			)
+			cyclic := a.Have(
+				"the trace does not see the order of the two factors",
+				"matrix_trace(field_ring(F), "+
+					"    n, "+
+					"    matrix_product(field_ring(F), "+
+					"        n, "+
+					"        matrix_inverse(F, n, V), "+
+					"        matrix_product(field_ring(F), n, P, V))) = "+
+					"matrix_trace(field_ring(F), "+
+					"    n, "+
+					"    matrix_product(field_ring(F), "+
+					"        n, "+
+					"        matrix_product(field_ring(F), n, P, V), "+
+					"        matrix_inverse(F, n, V)))",
+				By(
+					fieldRing,
+					h,
+					inverse,
+					matrix.MatrixProductOver.At(ring, n, P, V),
+					matrix.MatrixTraceProductCommute.At(ring, n, inverseOfV, productPV)),
+			)
+			trace := a.Have(
+				"P and D have one trace",
+				"matrix_trace(field_ring(F), n, P) = matrix_trace(field_ring(F), n, D)",
+				conjugated.RwRev(),
+				cyclic.Rw(),
+				By(Normalized, restored),
+			)
+			a.Show(
+				"a change of basis keeps the determinant",
+				By(
+					Normalized,
+					trace,
+					conjugated,
+					fieldRing,
+					h,
+					inverse,
+					DeterminantChangeBasis.At(ring, n, P, inverseOfV, V)),
+			)
+		}),
+})}

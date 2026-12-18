@@ -1,20 +1,147 @@
 # product_coordinates — product integration, linear changes of variables and polar coordinates
 
-Partition bounded annuli into sectors. Rotation invariance gives their angular proportions and disk areas give radial increments. Remove the null origin and cut ray, then pass to the limit in the truncations.
+Product Lebesgue measure on ℝⁿ, `product_lebesgue(n)`, is chosen as a
+measure on the Borel sets that gives every half-open box the product of its
+sides. The chapter shows that the half-open boxes generate the Borel sets,
+that the measure is σ-finite and is the only one with that rectangle
+formula, and that on ℝ¹ it is Lebesgue measure. Integrals transfer along a
+map that carries one measure to another, and Fubini's theorem splits ℝⁿ⁺ᵏ
+into ℝⁿ and ℝᵏ. From these it measures bodies: boxes, products of Borel
+sets, the interval [−a, a], the disc of radius b, and the convex body built
+from intervals and discs. It changes variables in real and complex
+integrals along an invertible affine map, translation among them,
+integrates over the plane in polar coordinates, and tiles ℝⁿ by the
+integer translates of the unit cube for integrals.
 
-Follow the [proof route for P25](../../../erh_card_graph.md#p25) for prerequisites and sources.
+Such a measure exists in every dimension (`ProductLebesgueBoxVolume`). On ℝ⁰ it is the unit point mass at the origin, which lies in every box of ℝ⁰;
+from ℝⁿ to ℝⁿ⁺¹ it is the product with Lebesgue measure on the line,
+carried forward by appending a last coordinate (`AppendPushforward`),
+under which a box of ℝⁿ⁺¹ pulls back to the rectangle of its first n sides
+and its last side. Fubini's theorem on ℝⁿ⁺ᵏ (`FiniteProductLebesgue`) is the binary one on
+ℝⁿ × ℝᵏ: the map joining two coordinate blocks carries the product measure
+to a measure with the same box volumes, which is product Lebesgue measure
+(`BoxMeasureUnique`), and integrals transfer along it
+(`measure_integral.RealIntegralPushforward`).
+
+An invertible affine map x ↦ Mx + a of ℝⁿ is Borel measurable and carries
+∣det M∣ times product Lebesgue measure to product Lebesgue measure
+(`AffinePreimageMeasure`). The proof is an induction on the dimension: a
+column swap brings a nonzero entry to the last pivot, and a Schur
+factorization splits the matrix into a block on ℝⁿ and a last row. Their
+fibre weights, ∣det∣ of the block on the sections in ℝⁿ and the pivot's
+absolute value on the line (`LebesgueAffinePreimage`), multiply through the
+product measure (`ProductFibreWeight`, `ReverseFibreWeight`); on boxes this
+gives the weighted volume, uniqueness of a measure with given box volumes
+extends it to the Borel sets, and translation keeps the weight. Integrals
+transfer along such a map, the constant weight passing out of the
+integral: this is the linear change of variables for real integrands
+(`LinearChange`), and through the real and imaginary parts for complex
+ones (`ComplexLinearChange`).
+
+The polar-coordinate formula (`PlanePolar`) reads the plane as pairs of
+reals, the product of two copies of Lebesgue measure on the Borel line
+being planar Lebesgue measure (`PlanarLineProduct`). The shear y = xu
+carries weight ∣x∣, and the slope u = tan a has density $\frac{1}{1 + u^2}$,
+so on the open half-circle chart −π/2 < a < π/2 the signed radius
+$r = \frac{x}{\cos a}$ carries weight ∣r∣, the square of the cosine from the
+shear and the slope density cancelling. Negative radii fold onto positive
+ones by a half turn, and the two half-circles join into one turn by the
+2π-periodicity of cos and sin. The area of a disc is read off in polar
+coordinates (`DiscMeasure`).
 
 ## Definitions
 
 | Member | Statement |
 |---|---|
+| `BoxVolumeMeasureDef` | `box_volume_measure`: num → (set(num → real) → extended_nonneg_real) → bool |
 | `ProductLebesgueDef` | `product_lebesgue`: num → (set(num → real) → extended_nonneg_real) |
 | `PolarDirectionDef` | `polar_direction`: real → (num → real) |
 
-## Members
+## Boxes, uniqueness and the Fubini split
 
 | Member | Statement |
 |---|---|
-| `FiniteProductLebesgue` | [P24](../../../erh_card_graph.md#p24) Finite coordinate Lebesgue products satisfy the rectangle formula, coordinate regrouping and Fubini’s theorem, including in dimension zero. — card |
-| `LinearChange` | [P19](../../../erh_card_graph.md#p19) Translations preserve finite-dimensional Lebesgue measure. An invertible linear transformation multiplies volume by the absolute determinant and gives the corresponding change of variables for integrals. — card |
-| `PlanePolar` | [P25](../../../erh_card_graph.md#p25) The planar polar-coordinate formula for radial kernels and angular weights has area factor r. — card |
+| `ProductLebesgueBoxVolume` | [Proof](finite_product_lebesgue.go) Product Lebesgue measure is a box-volume measure on ℝⁿ: a measure on the Borel sets giving each half-open box the product of its sides. |
+| `FiniteProductLebesgue` | Fubini's theorem for a split of the coordinates: the integral of an integrable f on ℝⁿ⁺ᵏ is its iterated integral over ℝⁿ and ℝᵏ. |
+| `ProductLebesgueMeasureOn` | [Proof](lebesgue_measure.go) Product Lebesgue measure is a measure on the Borel sets of ℝⁿ. |
+| `BorelBoxes` | [Proof](coordinate_integrals.go) The Borel sets of ℝⁿ are the σ-algebra generated by the half-open boxes. |
+| `CubesExhaust` | The cubes [−k, k)ⁿ increase with k and exhaust ℝⁿ. |
+| `ProductLebesgueSigmaFinite` | Product Lebesgue measure on ℝⁿ is σ-finite. |
+| `ProductLebesgueUnique` | A box-volume measure on ℝⁿ is product Lebesgue measure on the Borel sets. |
+| `ProductLebesgueLine` | On ℝ¹ product Lebesgue measure is Lebesgue measure: an integrable Borel f, read on the first coordinate, keeps its integral. |
+| `ProductLebesgueSplit` | Product Lebesgue measure on ℝⁿ⁺ᵏ is the product of those on ℝⁿ and ℝᵏ: g of the first n coordinates times h of the last k integrates to ∫g·∫h. |
+| `CoordinateMeasurable` | Each coordinate of ℝⁿ is Borel measurable. |
+| `PointConstantIntegral` | On ℝ⁰, a point of measure 1, a constant c integrates to c. |
+| `CoordinateProductIntegral` | A product of integrable, Borel measurable functions of one coordinate each is integrable on ℝⁿ, with the product of their integrals as its integral. |
+| `BoxMeasureUnique` | [Proof](coordinate_boxes.go) Two box-volume measures on ℝⁿ agree on the Borel sets. |
+| `JoinedBox` | Joining two coordinate blocks pulls a half-open box back to the rectangle of its two block boxes. |
+| `BoxBorel` | [Proof](affine_volume.go) Half-open boxes of ℝⁿ are Borel sets. |
+| `CubeTruncation` | A lower bound for the measure of a Borel set is already exceeded by its part in some cube [−N, N)ⁿ. |
+
+## Lebesgue measure on the line and appended coordinates
+
+| Member | Statement |
+|---|---|
+| `HalfOpenIntervalBorel` | [Proof](line_intervals.go) A half-open interval [a, b) is a Borel set of the line. |
+| `HalfOpenIntervalLength` | A half-open interval [c, d) with c ≤ d has Lebesgue measure d − c. |
+| `HalfOpenIntervalMeasurable` | A half-open interval [c, d) is Lebesgue measurable. |
+| `BorelLebesgueMeasure` | Lebesgue measure restricted to the Borel sets of the line is a measure. |
+| `BorelLebesgueSigmaFinite` | Lebesgue measure on the Borel sets of the line is σ-finite. |
+| `BorelSetsSigmaAlgebra` | [Proof](append_coordinates.go) The Borel sets of ℝⁿ form a σ-algebra on ℝⁿ. |
+| `BoxMeasurableMap` | A map into ℝⁿ under which every half-open box pulls back to a measurable set is Borel measurable. |
+| `BoxVolumeNonneg` | A box with ordered sides has nonnegative volume. |
+| `ProductBelowSplit` | A product over the indices below n + k is the product below n times the product of the next k factors. |
+| `BoxVolumeSigmaFinite` | A box-volume measure on ℝⁿ is σ-finite. |
+| `AppendVector` | Appending a coordinate at index n to a vector of ℝⁿ gives a vector of ℝⁿ⁺¹. |
+| `AppendBoxPreimage` | Appending a last coordinate pulls a half-open box of ℝⁿ⁺¹ back to the rectangle of its first n sides and its last side. |
+| `AppendMeasurable` | Appending a last coordinate is a measurable map from ℝⁿ × ℝ, with the product of the Borel and the Lebesgue σ-algebras, to the Borel sets of ℝⁿ⁺¹. |
+| `AppendPushforward` | Appending a Lebesgue coordinate to a box-volume measure on ℝⁿ yields a box-volume measure on ℝⁿ⁺¹. |
+
+## Volumes of bodies
+
+| Member | Statement |
+|---|---|
+| `ProductSetMeasure` | [Proof](body_volumes.go) A product of finite-measure Borel sets in ℝⁿ × ℝᵏ has measure λ(A)λ(C). |
+| `BoxMeasure` | A half-open box is Borel, with measure the product of its sides. |
+| `IntervalMeasure` | [−a, a] ⊂ ℝ¹ has measure 2a. |
+| `DiscMeasure` | The closed disc of radius b in ℝ² has area πb². |
+| `IntervalDiscBody` | The product of the intervals [−α(i), α(i)], i < s, and the discs of radius β(l), l < t, in ℝ^{s+2t} is a convex Borel set, symmetric about 0, of volume Π 2α(i) · Π πβ(l)². |
+
+## The linear change of variables
+
+| Member | Statement |
+|---|---|
+| `LinearChange` | [Proof](linear_change.go) Pulling an integrable function back along an invertible affine map preserves integrability. Multiplying the pullback integral by the absolute determinant recovers the original integral. |
+| `AffinePreimageMeasure` | An invertible affine map x ↦ Mx + a of ℝⁿ is Borel measurable, and ∣det M∣ times the measure of the preimage of a Borel set is the measure of the set. |
+| `LebesgueAffinePreimage` | [Proof](scalar_affine.go) An affine map x ↦ qx + p of the line with q ≠ 0 scales Lebesgue outer measure by ∣q∣: ∣q∣ times the outer measure of the preimage of a set is the outer measure of the set. |
+| `ProductFibreWeight` | [Proof](product_fibres.go) When c ≥ 0 times the ν-measure of every x-section of E is the ν-measure of the x-section of F, c times the product measure of E is the product measure of F. |
+| `ProductMeasureSwap` | Exchanging the factors does not change the product measure of a product event of two σ-finite measures. |
+| `SwappedSection` | The y-section of a product event carried back along the swap is the set of x with (x, y) in the event. |
+| `ReverseSectionMeasurable` | A product event has measurable sections in the first factor as well. |
+| `ReverseFibreWeight` | For two σ-finite measures, when c ≥ 0 times the μ-measure of every y-section of E is the μ-measure of the y-section of F, c times the product measure of E is the product measure of F. |
+| `TranslateVolume` | [Proof](affine_volume.go) Translates of a Borel set are Borel sets of the same measure. |
+| `AffinePreimageVolume` | An invertible affine map pulls a Borel set back to a Borel set, and ∣det M∣ times its measure is the measure of the set. |
+| `ComplexLinearChange` | [Proof](complex_change.go) The linear change of variables for complex integrands: ∣det M∣·∫ f(Mx + a) = ∫ f. |
+| `ComplexTranslate` | Translation preserves integrability and integrals of complex functions on ℝⁿ. |
+
+## Polar coordinates
+
+| Member | Statement |
+|---|---|
+| `PlanePolar` | [Proof](plane_polar.go) The integral of a planar integrable function is the integral over the positive radius r of r times its integral over a full turn. |
+| `PlanarLineProduct` | [Proof](plane_line_product.go) The coordinate pairing map from two real lines is measurable, and the pushforward of their Borel Lebesgue product measure is planar coordinate Lebesgue measure. |
+
+## Cube tiling
+
+| Member | Statement |
+|---|---|
+| `LatticePointVector` | [Proof](cube_tiling.go) An integer vector of dimension n, read as a real sequence, is a vector of ℝⁿ. |
+| `LatticeCountable` | The integer vectors of dimension n form a countable set. |
+| `LatticeFloor` | Every point of ℝⁿ lies in the unit cell of an integer vector. |
+| `LatticeCellsDisjoint` | The unit cells of two distinct integer vectors are disjoint. |
+| `ClosedCubeBorel` | The closed unit cube [0, 1]ⁿ is a Borel set. |
+| `CubeFaceNull` | The face of [0, 1]ⁿ where a coordinate j < n reaches 1 is a Borel null set. |
+| `CubeBoundaryNegligible` | An integrable function has the same integral over [0, 1]ⁿ and over [0, 1)ⁿ. |
+| `HalfOpenCubeTranslatesTile` | The integer translates of [0, 1)ⁿ tile ℝⁿ for integrals: the integrals of h(· + k) over [0, 1)ⁿ sum over the integer vectors k of dimension n to the integral of h. |
+| `CubeTranslatesTile` | The same for the closed unit cube [0, 1]ⁿ. |
+| `ClosedUnitCubeMeasure` | [Proof](lebesgue_measure.go) The closed unit cube [0, 1]ⁿ has measure 1. |

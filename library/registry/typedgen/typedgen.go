@@ -22,8 +22,9 @@
 // and the title is reworded.
 //
 // The file reads framework names through library/authoring's existing
-// aliases (Fact, Typed[Nat]), importing that surface only when used.
-// Names outside that surface retain their qualifiers. Another chapter's
+// aliases (Fact, Nat), importing that surface only when used. Names
+// outside that surface retain their qualifiers, and so does a generic
+// type the surface aliases (ext.Typed[Nat], ext.Fun[Nat, Bool]). Another chapter's
 // phantom is aliased here for the family's proof files — each one a
 // statement of the family names, and each one a proof file of it does
 // (typedefsNamedIn) — and the phantom of each statement letter the

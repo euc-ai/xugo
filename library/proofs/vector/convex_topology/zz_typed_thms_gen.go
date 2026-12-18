@@ -7,6 +7,8 @@
 package convex_topology
 
 import (
+	"github.com/euc-ai/xugo/ext"
+	"github.com/euc-ai/xugo/ext/dimtypes"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -20,7 +22,7 @@ func (th ballConvexThm) DepName() string { return th.entry.Name }
 
 func (th ballConvexThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th ballConvexThm) At(n Typed[Nat]) Fact {
+func (th ballConvexThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -32,7 +34,7 @@ func (th ballFixedPointThm) DepName() string { return th.entry.Name }
 
 func (th ballFixedPointThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th ballFixedPointThm) At(n Typed[Nat]) Fact {
+func (th ballFixedPointThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -44,7 +46,7 @@ func (th closedBallConvexThm) DepName() string { return th.entry.Name }
 
 func (th closedBallConvexThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th closedBallConvexThm) At(n Typed[Nat], c Typed[Fun[Nat, Real]], r Typed[Real]) Fact {
+func (th closedBallConvexThm) At(n ext.Typed[Nat], c ext.Typed[ext.Fun[Nat, Real]], r ext.Typed[Real]) Fact {
 	return At(th.entry, n, c, r)
 }
 
@@ -56,7 +58,7 @@ func (th closedConvexRetractThm) DepName() string { return th.entry.Name }
 
 func (th closedConvexRetractThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th closedConvexRetractThm) At(n Typed[Nat], k Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th closedConvexRetractThm) At(n ext.Typed[Nat], k ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, n, k)
 }
 
@@ -68,7 +70,7 @@ func (th closedConvexRetractThm) Read(instance any) closedConvexRetractReading {
 	return closedConvexRetractReading{fact: Read(th.entry, instance)}
 }
 
-func (th closedConvexRetractReading) At(n Typed[Nat]) Fact {
+func (th closedConvexRetractReading) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -80,7 +82,7 @@ func (th compactConvexFixedPointThm) DepName() string { return th.entry.Name }
 
 func (th compactConvexFixedPointThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th compactConvexFixedPointThm) At(n Typed[Nat], k Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th compactConvexFixedPointThm) At(n ext.Typed[Nat], k ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, n, k)
 }
 
@@ -92,7 +94,7 @@ func (th compactConvexFixedPointThm) Read(instance any) compactConvexFixedPointR
 	return compactConvexFixedPointReading{fact: Read(th.entry, instance)}
 }
 
-func (th compactConvexFixedPointReading) At(n Typed[Nat]) Fact {
+func (th compactConvexFixedPointReading) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -104,7 +106,7 @@ func (th convexContractibleThm) DepName() string { return th.entry.Name }
 
 func (th convexContractibleThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th convexContractibleThm) At(n Typed[Nat], k Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th convexContractibleThm) At(n ext.Typed[Nat], k ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, n, k)
 }
 
@@ -116,7 +118,7 @@ func (th convexContractibleThm) Read(instance any) convexContractibleReading {
 	return convexContractibleReading{fact: Read(th.entry, instance)}
 }
 
-func (th convexContractibleReading) At(n Typed[Nat]) Fact {
+func (th convexContractibleReading) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -128,7 +130,7 @@ func (th convexPathConnectedThm) DepName() string { return th.entry.Name }
 
 func (th convexPathConnectedThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th convexPathConnectedThm) At(n Typed[Nat], k Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th convexPathConnectedThm) At(n ext.Typed[Nat], k ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, n, k)
 }
 
@@ -140,7 +142,7 @@ func (th convexPathConnectedThm) Read(instance any) convexPathConnectedReading {
 	return convexPathConnectedReading{fact: Read(th.entry, instance)}
 }
 
-func (th convexPathConnectedReading) At(n Typed[Nat]) Fact {
+func (th convexPathConnectedReading) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -152,7 +154,7 @@ func (th nearestPointExistsThm) DepName() string { return th.entry.Name }
 
 func (th nearestPointExistsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th nearestPointExistsThm) At[DimN DimPhantom](k Typed[Set[Fun[Nat, Real]]], x *Inhabited[Real, DimN]) proof.PremiseGroup {
+func (th nearestPointExistsThm) At[DimN DimPhantom](k ext.Typed[ext.Set[ext.Fun[Nat, Real]]], x *proof.Inhabited[Real, DimN]) proof.PremiseGroup {
 	return GroupPremises(x, At(th.entry, proof.SameDimension(x.Dim()), k, x))
 }
 
@@ -164,7 +166,7 @@ func (th nearestPointNonexpansiveThm) DepName() string { return th.entry.Name }
 
 func (th nearestPointNonexpansiveThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th nearestPointNonexpansiveThm) At[DimN DimPhantom](k Typed[Set[Fun[Nat, Real]]], x, x_, y, y_ *Vec[Real, DimN]) Fact {
+func (th nearestPointNonexpansiveThm) At[DimN DimPhantom](k ext.Typed[ext.Set[ext.Fun[Nat, Real]]], x, x_, y, y_ *dimtypes.Vec[Real, DimN]) Fact {
 	return At(th.entry, proof.SameDimension(x.Dim(), x_.Dim(), y.Dim(), y_.Dim()), k, x, x_, y, y_)
 }
 
@@ -176,7 +178,7 @@ func (th nearestPointNonexpansiveThm) Read(instance any) nearestPointNonexpansiv
 	return nearestPointNonexpansiveReading{fact: Read(th.entry, instance)}
 }
 
-func (th nearestPointNonexpansiveReading) At[DimN DimPhantom](x, x_, y, y_ *Vec[Real, DimN]) Fact {
+func (th nearestPointNonexpansiveReading) At[DimN DimPhantom](x, x_, y, y_ *dimtypes.Vec[Real, DimN]) Fact {
 	return th.fact.At(proof.SameDimension(x.Dim(), x_.Dim(), y.Dim(), y_.Dim()), x, x_, y, y_)
 }
 
@@ -188,7 +190,7 @@ func (th nearestPointVariationalThm) DepName() string { return th.entry.Name }
 
 func (th nearestPointVariationalThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th nearestPointVariationalThm) At[DimN DimPhantom](k Typed[Set[Fun[Nat, Real]]], x, y *Vec[Real, DimN]) Fact {
+func (th nearestPointVariationalThm) At[DimN DimPhantom](k ext.Typed[ext.Set[ext.Fun[Nat, Real]]], x, y *dimtypes.Vec[Real, DimN]) Fact {
 	return At(th.entry, proof.SameDimension(x.Dim(), y.Dim()), k, x, y)
 }
 
@@ -200,6 +202,6 @@ func (th nearestPointVariationalThm) Read(instance any) nearestPointVariationalR
 	return nearestPointVariationalReading{fact: Read(th.entry, instance)}
 }
 
-func (th nearestPointVariationalReading) At[DimN DimPhantom](x, y *Vec[Real, DimN]) Fact {
+func (th nearestPointVariationalReading) At[DimN DimPhantom](x, y *dimtypes.Vec[Real, DimN]) Fact {
 	return th.fact.At(proof.SameDimension(x.Dim(), y.Dim()), x, y)
 }

@@ -8,6 +8,7 @@ package algebra_points
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
@@ -39,7 +40,7 @@ func (th algebraPointsChangeTargetThm) Inst(bindB, bindA TypeBinding) Fact {
 	return Inst(th.entry, bindB, bindA)
 }
 
-func (th algebraPointsChangeTargetThm) At[Type0, Type1 TypePhantom](S Typed[RingOps[Type0]], R Typed[RingOps[Type1]], c Typed[Set[Type1]], i, f Typed[Fun[Type1, Type0]], U, V Typed[Set[Type0]]) Fact {
+func (th algebraPointsChangeTargetThm) At[Type0, Type1 TypePhantom](S ext.Typed[RingOps[Type0]], R ext.Typed[RingOps[Type1]], c ext.Typed[ext.Set[Type1]], i, f ext.Typed[ext.Fun[Type1, Type0]], U, V ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1]()).At(S, R, c, i, f, U, V)
 }
 
@@ -54,7 +55,7 @@ func (th algebraPointsChangeTargetThm) Read[S interface {
 	return algebraPointsChangeTargetReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th algebraPointsChangeTargetReading[Car0]) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type1]], c Typed[Set[Type1]], i, f Typed[Fun[Type1, Type0]], U, V Typed[Set[Type0]]) Fact {
+func (th algebraPointsChangeTargetReading[Car0]) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type1]], c ext.Typed[ext.Set[Type1]], i, f ext.Typed[ext.Fun[Type1, Type0]], U, V ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(R, c, i, f, U, V)
 }
 
@@ -74,7 +75,7 @@ func (th algebraPointsDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th algebraPointsDefThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], T Typed[RingOps[Type1]], S Typed[Set[Type0]], i Typed[Fun[Type0, Type1]]) Fact {
+func (th algebraPointsDefThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], T ext.Typed[RingOps[Type1]], S ext.Typed[ext.Set[Type0]], i ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, T, S, i)
 }
 
@@ -90,7 +91,7 @@ func (th algebraPointsInSubringThm) Inst(bindB, bindA TypeBinding) Fact {
 	return Inst(th.entry, bindB, bindA)
 }
 
-func (th algebraPointsInSubringThm) At[Type0, Type1 TypePhantom](S Typed[RingOps[Type0]], R Typed[RingOps[Type1]], c Typed[Set[Type1]], i, f Typed[Fun[Type1, Type0]], V Typed[Set[Type0]]) Fact {
+func (th algebraPointsInSubringThm) At[Type0, Type1 TypePhantom](S ext.Typed[RingOps[Type0]], R ext.Typed[RingOps[Type1]], c ext.Typed[ext.Set[Type1]], i, f ext.Typed[ext.Fun[Type1, Type0]], V ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1]()).At(S, R, c, i, f, V)
 }
 
@@ -105,7 +106,7 @@ func (th algebraPointsInSubringThm) Read[S interface {
 	return algebraPointsInSubringReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th algebraPointsInSubringReading[Car0]) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type1]], c Typed[Set[Type1]], i, f Typed[Fun[Type1, Type0]], V Typed[Set[Type0]]) Fact {
+func (th algebraPointsInSubringReading[Car0]) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type1]], c ext.Typed[ext.Set[Type1]], i, f ext.Typed[ext.Fun[Type1, Type0]], V ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(R, c, i, f, V)
 }
 
@@ -121,7 +122,7 @@ func (th algebraPointsMemberThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th algebraPointsMemberThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], T Typed[RingOps[Type1]], c Typed[Set[Type0]], i, f Typed[Fun[Type0, Type1]]) Fact {
+func (th algebraPointsMemberThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], T ext.Typed[RingOps[Type1]], c ext.Typed[ext.Set[Type0]], i, f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, T, c, i, f)
 }
 
@@ -137,7 +138,7 @@ func (th algebraPointsOfRingMapThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th algebraPointsOfRingMapThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], T Typed[RingOps[Type1]], c Typed[Set[Type0]], i, ψ Typed[Fun[Type0, Type1]]) Fact {
+func (th algebraPointsOfRingMapThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], T ext.Typed[RingOps[Type1]], c ext.Typed[ext.Set[Type0]], i, ψ ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, T, c, i, ψ)
 }
 
@@ -152,7 +153,7 @@ func (th algebraPointsOfRingMapThm) Read[S interface {
 	return algebraPointsOfRingMapReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th algebraPointsOfRingMapReading[Car0, Car1]) At[Type0, Type1 TypePhantom](c Typed[Set[Type0]], i Typed[Fun[Type0, Type1]]) Fact {
+func (th algebraPointsOfRingMapReading[Car0, Car1]) At[Type0, Type1 TypePhantom](c ext.Typed[ext.Set[Type0]], i ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.fact.At(c, i)
 }
 
@@ -168,7 +169,7 @@ func (th pointDeterminedByKernelThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pointDeterminedByKernelThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], S, l Typed[Set[Type0]], φ, ψ Typed[Fun[Type0, Type0]]) Fact {
+func (th pointDeterminedByKernelThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], S, l ext.Typed[ext.Set[Type0]], φ, ψ ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, S, l, φ, ψ)
 }
 
@@ -180,6 +181,6 @@ func (th pointDeterminedByKernelThm) Read(instance any) pointDeterminedByKernelR
 	return pointDeterminedByKernelReading{fact: Read(th.entry, instance)}
 }
 
-func (th pointDeterminedByKernelReading) At[Type0 TypePhantom](R Typed[RingOps[Type0]], φ, ψ Typed[Fun[Type0, Type0]]) Fact {
+func (th pointDeterminedByKernelReading) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], φ, ψ ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.fact.At(R, φ, ψ)
 }

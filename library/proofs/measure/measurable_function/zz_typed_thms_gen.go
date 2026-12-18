@@ -8,6 +8,7 @@ package measurable_function
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/real/extended_nonneg_real"
@@ -49,7 +50,7 @@ func (th extendedMeasurableAtLeastThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th extendedMeasurableAtLeastThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], f Typed[Fun[Type0, ExtendedNonnegReal]], r Typed[Real]) Fact {
+func (th extendedMeasurableAtLeastThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], f ext.Typed[ext.Fun[Type0, ExtendedNonnegReal]], r ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(Ω, S, f, r)
 }
 
@@ -61,7 +62,7 @@ func (th extendedMeasurableAtLeastThm) Read(instance any) extendedMeasurableAtLe
 	return extendedMeasurableAtLeastReading{fact: Read(th.entry, instance)}
 }
 
-func (th extendedMeasurableAtLeastReading) At[Type0 TypePhantom](f Typed[Fun[Type0, ExtendedNonnegReal]], r Typed[Real]) Fact {
+func (th extendedMeasurableAtLeastReading) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0, ExtendedNonnegReal]], r ext.Typed[Real]) Fact {
 	return th.fact.At(f, r)
 }
 
@@ -81,7 +82,7 @@ func (th extendedMeasurableDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th extendedMeasurableDefThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], f Typed[Fun[Type0, ExtendedNonnegReal]]) Fact {
+func (th extendedMeasurableDefThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], f ext.Typed[ext.Fun[Type0, ExtendedNonnegReal]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, f)
 }
 
@@ -97,7 +98,7 @@ func (th extendedMeasurableIffRayThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th extendedMeasurableIffRayThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], f Typed[Fun[Type0, ExtendedNonnegReal]]) Fact {
+func (th extendedMeasurableIffRayThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], f ext.Typed[ext.Fun[Type0, ExtendedNonnegReal]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, f)
 }
 
@@ -109,7 +110,7 @@ func (th extendedMeasurableIffRayThm) Read(instance any) extendedMeasurableIffRa
 	return extendedMeasurableIffRayReading{fact: Read(th.entry, instance)}
 }
 
-func (th extendedMeasurableIffRayReading) At[Type0 TypePhantom](f Typed[Fun[Type0, ExtendedNonnegReal]]) Fact {
+func (th extendedMeasurableIffRayReading) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0, ExtendedNonnegReal]]) Fact {
 	return th.fact.At(f)
 }
 
@@ -125,7 +126,7 @@ func (th extendedMeasurableInfThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th extendedMeasurableInfThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], f Typed[Fun2[Nat, Type0, ExtendedNonnegReal]]) Fact {
+func (th extendedMeasurableInfThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], f ext.Typed[ext.Fun2[Nat, Type0, ExtendedNonnegReal]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, f)
 }
 
@@ -137,7 +138,7 @@ func (th extendedMeasurableInfThm) Read(instance any) extendedMeasurableInfReadi
 	return extendedMeasurableInfReading{fact: Read(th.entry, instance)}
 }
 
-func (th extendedMeasurableInfReading) At[Type0 TypePhantom](f Typed[Fun2[Nat, Type0, ExtendedNonnegReal]]) Fact {
+func (th extendedMeasurableInfReading) At[Type0 TypePhantom](f ext.Typed[ext.Fun2[Nat, Type0, ExtendedNonnegReal]]) Fact {
 	return th.fact.At(f)
 }
 
@@ -153,7 +154,7 @@ func (th extendedMeasurableInfinitySetThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th extendedMeasurableInfinitySetThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], g Typed[Fun[Type0, ExtendedNonnegReal]]) Fact {
+func (th extendedMeasurableInfinitySetThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], g ext.Typed[ext.Fun[Type0, ExtendedNonnegReal]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, g)
 }
 
@@ -165,7 +166,7 @@ func (th extendedMeasurableInfinitySetThm) Read(instance any) extendedMeasurable
 	return extendedMeasurableInfinitySetReading{fact: Read(th.entry, instance)}
 }
 
-func (th extendedMeasurableInfinitySetReading) At[Type0 TypePhantom](g Typed[Fun[Type0, ExtendedNonnegReal]]) Fact {
+func (th extendedMeasurableInfinitySetReading) At[Type0 TypePhantom](g ext.Typed[ext.Fun[Type0, ExtendedNonnegReal]]) Fact {
 	return th.fact.At(g)
 }
 
@@ -181,7 +182,7 @@ func (th extendedMeasurableOfRealThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th extendedMeasurableOfRealThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], f Typed[Fun[Type0, Real]]) Fact {
+func (th extendedMeasurableOfRealThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, f)
 }
 
@@ -193,7 +194,7 @@ func (th extendedMeasurableOfRealThm) Read(instance any) extendedMeasurableOfRea
 	return extendedMeasurableOfRealReading{fact: Read(th.entry, instance)}
 }
 
-func (th extendedMeasurableOfRealReading) At[Type0 TypePhantom](f Typed[Fun[Type0, Real]]) Fact {
+func (th extendedMeasurableOfRealReading) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(f)
 }
 
@@ -209,7 +210,7 @@ func (th extendedMeasurableOnEventThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th extendedMeasurableOnEventThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], E Typed[Set[Type0]], f Typed[Fun[Type0, ExtendedNonnegReal]]) Fact {
+func (th extendedMeasurableOnEventThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], E ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Type0, ExtendedNonnegReal]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, E, f)
 }
 
@@ -221,7 +222,7 @@ func (th extendedMeasurableOnEventThm) Read(instance any) extendedMeasurableOnEv
 	return extendedMeasurableOnEventReading{fact: Read(th.entry, instance)}
 }
 
-func (th extendedMeasurableOnEventReading) At[Type0 TypePhantom](E *Member[Set[Type0], on.Any], f Typed[Fun[Type0, ExtendedNonnegReal]]) proof.PremiseGroup {
+func (th extendedMeasurableOnEventReading) At[Type0 TypePhantom](E *proof.Member[ext.Set[Type0], on.Any], f ext.Typed[ext.Fun[Type0, ExtendedNonnegReal]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(E, f), E)
 }
 
@@ -237,7 +238,7 @@ func (th extendedMeasurableSupThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th extendedMeasurableSupThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], f Typed[Fun2[Nat, Type0, ExtendedNonnegReal]]) Fact {
+func (th extendedMeasurableSupThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], f ext.Typed[ext.Fun2[Nat, Type0, ExtendedNonnegReal]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, f)
 }
 
@@ -249,7 +250,7 @@ func (th extendedMeasurableSupThm) Read(instance any) extendedMeasurableSupReadi
 	return extendedMeasurableSupReading{fact: Read(th.entry, instance)}
 }
 
-func (th extendedMeasurableSupReading) At[Type0 TypePhantom](f Typed[Fun2[Nat, Type0, ExtendedNonnegReal]]) Fact {
+func (th extendedMeasurableSupReading) At[Type0 TypePhantom](f ext.Typed[ext.Fun2[Nat, Type0, ExtendedNonnegReal]]) Fact {
 	return th.fact.At(f)
 }
 
@@ -265,7 +266,7 @@ func (th extendedMeasurableToRealThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th extendedMeasurableToRealThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], g Typed[Fun[Type0, ExtendedNonnegReal]]) Fact {
+func (th extendedMeasurableToRealThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], g ext.Typed[ext.Fun[Type0, ExtendedNonnegReal]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, g)
 }
 
@@ -277,7 +278,7 @@ func (th extendedMeasurableToRealThm) Read(instance any) extendedMeasurableToRea
 	return extendedMeasurableToRealReading{fact: Read(th.entry, instance)}
 }
 
-func (th extendedMeasurableToRealReading) At[Type0 TypePhantom](g Typed[Fun[Type0, ExtendedNonnegReal]]) Fact {
+func (th extendedMeasurableToRealReading) At[Type0 TypePhantom](g ext.Typed[ext.Fun[Type0, ExtendedNonnegReal]]) Fact {
 	return th.fact.At(g)
 }
 
@@ -293,7 +294,7 @@ func (th realMeasurableAbsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th realMeasurableAbsThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], f Typed[Fun[Type0, Real]]) Fact {
+func (th realMeasurableAbsThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, f)
 }
 
@@ -305,7 +306,7 @@ func (th realMeasurableAbsThm) Read(instance any) realMeasurableAbsReading {
 	return realMeasurableAbsReading{fact: Read(th.entry, instance)}
 }
 
-func (th realMeasurableAbsReading) At[Type0 TypePhantom](f Typed[Fun[Type0, Real]]) Fact {
+func (th realMeasurableAbsReading) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(f)
 }
 
@@ -321,7 +322,7 @@ func (th realMeasurableAddThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th realMeasurableAddThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], f, g Typed[Fun[Type0, Real]]) Fact {
+func (th realMeasurableAddThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], f, g ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, f, g)
 }
 
@@ -333,7 +334,7 @@ func (th realMeasurableAddThm) Read(instance any) realMeasurableAddReading {
 	return realMeasurableAddReading{fact: Read(th.entry, instance)}
 }
 
-func (th realMeasurableAddReading) At[Type0 TypePhantom](f, g Typed[Fun[Type0, Real]]) Fact {
+func (th realMeasurableAddReading) At[Type0 TypePhantom](f, g ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(f, g)
 }
 
@@ -349,7 +350,7 @@ func (th realMeasurableAfterMapThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th realMeasurableAfterMapThm) At[Type0, Type1 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], V Typed[Set[Type1]], T Typed[Set[Set[Type1]]], φ Typed[Fun[Type0, Type1]], h Typed[Fun[Type1, Real]]) Fact {
+func (th realMeasurableAfterMapThm) At[Type0, Type1 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], V ext.Typed[ext.Set[Type1]], T ext.Typed[ext.Set[ext.Set[Type1]]], φ ext.Typed[ext.Fun[Type0, Type1]], h ext.Typed[ext.Fun[Type1, Real]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(Ω, S, V, T, φ, h)
 }
 
@@ -361,7 +362,7 @@ func (th realMeasurableAfterMapThm) Read(instance any) realMeasurableAfterMapRea
 	return realMeasurableAfterMapReading{fact: Read(th.entry, instance)}
 }
 
-func (th realMeasurableAfterMapReading) At[Type1 TypePhantom](h Typed[Fun[Type1, Real]]) Fact {
+func (th realMeasurableAfterMapReading) At[Type1 TypePhantom](h ext.Typed[ext.Fun[Type1, Real]]) Fact {
 	return th.fact.At(h)
 }
 
@@ -377,7 +378,7 @@ func (th realMeasurableAtLeastThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th realMeasurableAtLeastThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], f Typed[Fun[Type0, Real]], c Typed[Real]) Fact {
+func (th realMeasurableAtLeastThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], f ext.Typed[ext.Fun[Type0, Real]], c ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(Ω, S, f, c)
 }
 
@@ -389,7 +390,7 @@ func (th realMeasurableAtLeastThm) Read(instance any) realMeasurableAtLeastReadi
 	return realMeasurableAtLeastReading{fact: Read(th.entry, instance)}
 }
 
-func (th realMeasurableAtLeastReading) At[Type0 TypePhantom](f Typed[Fun[Type0, Real]], c Typed[Real]) Fact {
+func (th realMeasurableAtLeastReading) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0, Real]], c ext.Typed[Real]) Fact {
 	return th.fact.At(f, c)
 }
 
@@ -405,7 +406,7 @@ func (th realMeasurableAtMostThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th realMeasurableAtMostThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], f Typed[Fun[Type0, Real]], c Typed[Real]) Fact {
+func (th realMeasurableAtMostThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], f ext.Typed[ext.Fun[Type0, Real]], c ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(Ω, S, f, c)
 }
 
@@ -417,7 +418,7 @@ func (th realMeasurableAtMostThm) Read(instance any) realMeasurableAtMostReading
 	return realMeasurableAtMostReading{fact: Read(th.entry, instance)}
 }
 
-func (th realMeasurableAtMostReading) At[Type0 TypePhantom](f Typed[Fun[Type0, Real]], c Typed[Real]) Fact {
+func (th realMeasurableAtMostReading) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0, Real]], c ext.Typed[Real]) Fact {
 	return th.fact.At(f, c)
 }
 
@@ -433,7 +434,7 @@ func (th realMeasurableBelowThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th realMeasurableBelowThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], f Typed[Fun[Type0, Real]], c Typed[Real]) Fact {
+func (th realMeasurableBelowThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], f ext.Typed[ext.Fun[Type0, Real]], c ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(Ω, S, f, c)
 }
 
@@ -445,7 +446,7 @@ func (th realMeasurableBelowThm) Read(instance any) realMeasurableBelowReading {
 	return realMeasurableBelowReading{fact: Read(th.entry, instance)}
 }
 
-func (th realMeasurableBelowReading) At[Type0 TypePhantom](f Typed[Fun[Type0, Real]], c Typed[Real]) Fact {
+func (th realMeasurableBelowReading) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0, Real]], c ext.Typed[Real]) Fact {
 	return th.fact.At(f, c)
 }
 
@@ -461,7 +462,7 @@ func (th realMeasurableConstThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th realMeasurableConstThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], k Typed[Real]) Fact {
+func (th realMeasurableConstThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], k ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(Ω, S, k)
 }
 
@@ -473,7 +474,7 @@ func (th realMeasurableConstThm) Read(instance any) realMeasurableConstReading {
 	return realMeasurableConstReading{fact: Read(th.entry, instance)}
 }
 
-func (th realMeasurableConstReading) At(k Typed[Real]) Fact {
+func (th realMeasurableConstReading) At(k ext.Typed[Real]) Fact {
 	return th.fact.At(k)
 }
 
@@ -489,7 +490,7 @@ func (th realMeasurableCutThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th realMeasurableCutThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], N Typed[Set[Type0]], f Typed[Fun[Type0, Real]]) Fact {
+func (th realMeasurableCutThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], N ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, N, f)
 }
 
@@ -501,7 +502,7 @@ func (th realMeasurableCutThm) Read(instance any) realMeasurableCutReading {
 	return realMeasurableCutReading{fact: Read(th.entry, instance)}
 }
 
-func (th realMeasurableCutReading) At[Type0 TypePhantom](N *Member[Set[Type0], on.Any], f Typed[Fun[Type0, Real]]) proof.PremiseGroup {
+func (th realMeasurableCutReading) At[Type0 TypePhantom](N *proof.Member[ext.Set[Type0], on.Any], f ext.Typed[ext.Fun[Type0, Real]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(N, f), N)
 }
 
@@ -521,7 +522,7 @@ func (th realMeasurableDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th realMeasurableDefThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], f Typed[Fun[Type0, Real]]) Fact {
+func (th realMeasurableDefThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, f)
 }
 
@@ -537,7 +538,7 @@ func (th realMeasurableIffNonnegRayThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th realMeasurableIffNonnegRayThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], f Typed[Fun[Type0, Real]]) Fact {
+func (th realMeasurableIffNonnegRayThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, f)
 }
 
@@ -549,7 +550,7 @@ func (th realMeasurableIffNonnegRayThm) Read(instance any) realMeasurableIffNonn
 	return realMeasurableIffNonnegRayReading{fact: Read(th.entry, instance)}
 }
 
-func (th realMeasurableIffNonnegRayReading) At[Type0 TypePhantom](f Typed[Fun[Type0, Real]]) Fact {
+func (th realMeasurableIffNonnegRayReading) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(f)
 }
 
@@ -565,7 +566,7 @@ func (th realMeasurableIffRayThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th realMeasurableIffRayThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], f Typed[Fun[Type0, Real]]) Fact {
+func (th realMeasurableIffRayThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, f)
 }
 
@@ -577,7 +578,7 @@ func (th realMeasurableIffRayThm) Read(instance any) realMeasurableIffRayReading
 	return realMeasurableIffRayReading{fact: Read(th.entry, instance)}
 }
 
-func (th realMeasurableIffRayReading) At[Type0 TypePhantom](f Typed[Fun[Type0, Real]]) Fact {
+func (th realMeasurableIffRayReading) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(f)
 }
 
@@ -593,7 +594,7 @@ func (th realMeasurableIndicatorThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th realMeasurableIndicatorThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], E Typed[Set[Type0]], c Typed[Real]) Fact {
+func (th realMeasurableIndicatorThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], E ext.Typed[ext.Set[Type0]], c ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(Ω, S, E, c)
 }
 
@@ -605,7 +606,7 @@ func (th realMeasurableIndicatorThm) Read(instance any) realMeasurableIndicatorR
 	return realMeasurableIndicatorReading{fact: Read(th.entry, instance)}
 }
 
-func (th realMeasurableIndicatorReading) At[Type0 TypePhantom](E *Member[Set[Type0], on.Any], c Typed[Real]) proof.PremiseGroup {
+func (th realMeasurableIndicatorReading) At[Type0 TypePhantom](E *proof.Member[ext.Set[Type0], on.Any], c ext.Typed[Real]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(E, c), E)
 }
 
@@ -621,7 +622,7 @@ func (th realMeasurableInfThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th realMeasurableInfThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], f Typed[Fun2[Nat, Type0, Real]], g Typed[Fun[Type0, Real]]) Fact {
+func (th realMeasurableInfThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], f ext.Typed[ext.Fun2[Nat, Type0, Real]], g ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, f, g)
 }
 
@@ -633,7 +634,7 @@ func (th realMeasurableInfThm) Read(instance any) realMeasurableInfReading {
 	return realMeasurableInfReading{fact: Read(th.entry, instance)}
 }
 
-func (th realMeasurableInfReading) At[Type0 TypePhantom](f Typed[Fun2[Nat, Type0, Real]], g Typed[Fun[Type0, Real]]) Fact {
+func (th realMeasurableInfReading) At[Type0 TypePhantom](f ext.Typed[ext.Fun2[Nat, Type0, Real]], g ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(f, g)
 }
 
@@ -649,7 +650,7 @@ func (th realMeasurableIntegerPartThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th realMeasurableIntegerPartThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], h Typed[Fun[Type0, Real]], k Typed[Fun[Type0, Nat]]) Fact {
+func (th realMeasurableIntegerPartThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], h ext.Typed[ext.Fun[Type0, Real]], k ext.Typed[ext.Fun[Type0, Nat]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, h, k)
 }
 
@@ -661,7 +662,7 @@ func (th realMeasurableIntegerPartThm) Read(instance any) realMeasurableIntegerP
 	return realMeasurableIntegerPartReading{fact: Read(th.entry, instance)}
 }
 
-func (th realMeasurableIntegerPartReading) At[Type0 TypePhantom](h Typed[Fun[Type0, Real]], k Typed[Fun[Type0, Nat]]) Fact {
+func (th realMeasurableIntegerPartReading) At[Type0 TypePhantom](h ext.Typed[ext.Fun[Type0, Real]], k ext.Typed[ext.Fun[Type0, Nat]]) Fact {
 	return th.fact.At(h, k)
 }
 
@@ -677,7 +678,7 @@ func (th realMeasurableLimitThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th realMeasurableLimitThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], f Typed[Fun2[Nat, Type0, Real]], g Typed[Fun[Type0, Real]]) Fact {
+func (th realMeasurableLimitThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], f ext.Typed[ext.Fun2[Nat, Type0, Real]], g ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, f, g)
 }
 
@@ -689,7 +690,7 @@ func (th realMeasurableLimitThm) Read(instance any) realMeasurableLimitReading {
 	return realMeasurableLimitReading{fact: Read(th.entry, instance)}
 }
 
-func (th realMeasurableLimitReading) At[Type0 TypePhantom](f Typed[Fun2[Nat, Type0, Real]], g Typed[Fun[Type0, Real]]) Fact {
+func (th realMeasurableLimitReading) At[Type0 TypePhantom](f ext.Typed[ext.Fun2[Nat, Type0, Real]], g ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(f, g)
 }
 
@@ -705,7 +706,7 @@ func (th realMeasurableLimitOffNullThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th realMeasurableLimitOffNullThm) At[Type0 TypePhantom](Ω, N Typed[Set[Type0]], G Typed[Set[Set[Type0]]], f Typed[Fun2[Nat, Type0, Real]], l Typed[Fun[Type0, Real]]) Fact {
+func (th realMeasurableLimitOffNullThm) At[Type0 TypePhantom](Ω, N ext.Typed[ext.Set[Type0]], G ext.Typed[ext.Set[ext.Set[Type0]]], f ext.Typed[ext.Fun2[Nat, Type0, Real]], l ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, N, G, f, l)
 }
 
@@ -717,7 +718,7 @@ func (th realMeasurableLimitOffNullThm) Read(instance any) realMeasurableLimitOf
 	return realMeasurableLimitOffNullReading{fact: Read(th.entry, instance)}
 }
 
-func (th realMeasurableLimitOffNullReading) At[Type0 TypePhantom](N *Member[Set[Type0], on.Any], f Typed[Fun2[Nat, Type0, Real]], l Typed[Fun[Type0, Real]]) proof.PremiseGroup {
+func (th realMeasurableLimitOffNullReading) At[Type0 TypePhantom](N *proof.Member[ext.Set[Type0], on.Any], f ext.Typed[ext.Fun2[Nat, Type0, Real]], l ext.Typed[ext.Fun[Type0, Real]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(N, f, l), N)
 }
 
@@ -733,7 +734,7 @@ func (th realMeasurableMaxThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th realMeasurableMaxThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], f, g Typed[Fun[Type0, Real]]) Fact {
+func (th realMeasurableMaxThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], f, g ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, f, g)
 }
 
@@ -745,7 +746,7 @@ func (th realMeasurableMaxThm) Read(instance any) realMeasurableMaxReading {
 	return realMeasurableMaxReading{fact: Read(th.entry, instance)}
 }
 
-func (th realMeasurableMaxReading) At[Type0 TypePhantom](f, g Typed[Fun[Type0, Real]]) Fact {
+func (th realMeasurableMaxReading) At[Type0 TypePhantom](f, g ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(f, g)
 }
 
@@ -761,7 +762,7 @@ func (th realMeasurableMinThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th realMeasurableMinThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], f, g Typed[Fun[Type0, Real]]) Fact {
+func (th realMeasurableMinThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], f, g ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, f, g)
 }
 
@@ -773,7 +774,7 @@ func (th realMeasurableMinThm) Read(instance any) realMeasurableMinReading {
 	return realMeasurableMinReading{fact: Read(th.entry, instance)}
 }
 
-func (th realMeasurableMinReading) At[Type0 TypePhantom](f, g Typed[Fun[Type0, Real]]) Fact {
+func (th realMeasurableMinReading) At[Type0 TypePhantom](f, g ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(f, g)
 }
 
@@ -789,7 +790,7 @@ func (th realMeasurableMulThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th realMeasurableMulThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], f, g Typed[Fun[Type0, Real]]) Fact {
+func (th realMeasurableMulThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], f, g ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, f, g)
 }
 
@@ -801,7 +802,7 @@ func (th realMeasurableMulThm) Read(instance any) realMeasurableMulReading {
 	return realMeasurableMulReading{fact: Read(th.entry, instance)}
 }
 
-func (th realMeasurableMulReading) At[Type0 TypePhantom](f, g Typed[Fun[Type0, Real]]) Fact {
+func (th realMeasurableMulReading) At[Type0 TypePhantom](f, g ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(f, g)
 }
 
@@ -817,7 +818,7 @@ func (th realMeasurableNegThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th realMeasurableNegThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], f Typed[Fun[Type0, Real]]) Fact {
+func (th realMeasurableNegThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, f)
 }
 
@@ -829,7 +830,7 @@ func (th realMeasurableNegThm) Read(instance any) realMeasurableNegReading {
 	return realMeasurableNegReading{fact: Read(th.entry, instance)}
 }
 
-func (th realMeasurableNegReading) At[Type0 TypePhantom](f Typed[Fun[Type0, Real]]) Fact {
+func (th realMeasurableNegReading) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(f)
 }
 
@@ -845,7 +846,7 @@ func (th realMeasurableOnEventThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th realMeasurableOnEventThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], E Typed[Set[Type0]], f Typed[Fun[Type0, Real]]) Fact {
+func (th realMeasurableOnEventThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], E ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, E, f)
 }
 
@@ -857,7 +858,7 @@ func (th realMeasurableOnEventThm) Read(instance any) realMeasurableOnEventReadi
 	return realMeasurableOnEventReading{fact: Read(th.entry, instance)}
 }
 
-func (th realMeasurableOnEventReading) At[Type0 TypePhantom](E *Member[Set[Type0], on.Any], f Typed[Fun[Type0, Real]]) proof.PremiseGroup {
+func (th realMeasurableOnEventReading) At[Type0 TypePhantom](E *proof.Member[ext.Set[Type0], on.Any], f ext.Typed[ext.Fun[Type0, Real]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(E, f), E)
 }
 
@@ -873,7 +874,7 @@ func (th realMeasurablePartsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th realMeasurablePartsThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], f Typed[Fun[Type0, Real]]) Fact {
+func (th realMeasurablePartsThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, f)
 }
 
@@ -885,7 +886,7 @@ func (th realMeasurablePartsThm) Read(instance any) realMeasurablePartsReading {
 	return realMeasurablePartsReading{fact: Read(th.entry, instance)}
 }
 
-func (th realMeasurablePartsReading) At[Type0 TypePhantom](f Typed[Fun[Type0, Real]]) Fact {
+func (th realMeasurablePartsReading) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(f)
 }
 
@@ -901,7 +902,7 @@ func (th realMeasurableScaleThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th realMeasurableScaleThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], f Typed[Fun[Type0, Real]], k Typed[Real]) Fact {
+func (th realMeasurableScaleThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], f ext.Typed[ext.Fun[Type0, Real]], k ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(Ω, S, f, k)
 }
 
@@ -913,7 +914,7 @@ func (th realMeasurableScaleThm) Read(instance any) realMeasurableScaleReading {
 	return realMeasurableScaleReading{fact: Read(th.entry, instance)}
 }
 
-func (th realMeasurableScaleReading) At[Type0 TypePhantom](f Typed[Fun[Type0, Real]], k Typed[Real]) Fact {
+func (th realMeasurableScaleReading) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0, Real]], k ext.Typed[Real]) Fact {
 	return th.fact.At(f, k)
 }
 
@@ -929,7 +930,7 @@ func (th realMeasurableSourceMonoThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th realMeasurableSourceMonoThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S, T Typed[Set[Set[Type0]]], f Typed[Fun[Type0, Real]]) Fact {
+func (th realMeasurableSourceMonoThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S, T ext.Typed[ext.Set[ext.Set[Type0]]], f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, T, f)
 }
 
@@ -941,7 +942,7 @@ func (th realMeasurableSourceMonoThm) Read(instance any) realMeasurableSourceMon
 	return realMeasurableSourceMonoReading{fact: Read(th.entry, instance)}
 }
 
-func (th realMeasurableSourceMonoReading) At[Type0 TypePhantom](Ω Typed[Set[Type0]], f Typed[Fun[Type0, Real]]) Fact {
+func (th realMeasurableSourceMonoReading) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(Ω, f)
 }
 
@@ -957,7 +958,7 @@ func (th realMeasurableSquareThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th realMeasurableSquareThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], f Typed[Fun[Type0, Real]]) Fact {
+func (th realMeasurableSquareThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, f)
 }
 
@@ -969,7 +970,7 @@ func (th realMeasurableSquareThm) Read(instance any) realMeasurableSquareReading
 	return realMeasurableSquareReading{fact: Read(th.entry, instance)}
 }
 
-func (th realMeasurableSquareReading) At[Type0 TypePhantom](f Typed[Fun[Type0, Real]]) Fact {
+func (th realMeasurableSquareReading) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(f)
 }
 
@@ -985,7 +986,7 @@ func (th realMeasurableSumThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th realMeasurableSumThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], f Typed[Fun2[Nat, Type0, Real]], n Typed[Nat]) Fact {
+func (th realMeasurableSumThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], f ext.Typed[ext.Fun2[Nat, Type0, Real]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(Ω, S, f, n)
 }
 
@@ -997,7 +998,7 @@ func (th realMeasurableSumThm) Read(instance any) realMeasurableSumReading {
 	return realMeasurableSumReading{fact: Read(th.entry, instance)}
 }
 
-func (th realMeasurableSumReading) At[Type0 TypePhantom](f Typed[Fun2[Nat, Type0, Real]], n Typed[Nat]) Fact {
+func (th realMeasurableSumReading) At[Type0 TypePhantom](f ext.Typed[ext.Fun2[Nat, Type0, Real]], n ext.Typed[Nat]) Fact {
 	return th.fact.At(f, n)
 }
 
@@ -1013,7 +1014,7 @@ func (th realMeasurableSupThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th realMeasurableSupThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], f Typed[Fun2[Nat, Type0, Real]], g Typed[Fun[Type0, Real]]) Fact {
+func (th realMeasurableSupThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], f ext.Typed[ext.Fun2[Nat, Type0, Real]], g ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, f, g)
 }
 
@@ -1025,6 +1026,6 @@ func (th realMeasurableSupThm) Read(instance any) realMeasurableSupReading {
 	return realMeasurableSupReading{fact: Read(th.entry, instance)}
 }
 
-func (th realMeasurableSupReading) At[Type0 TypePhantom](f Typed[Fun2[Nat, Type0, Real]], g Typed[Fun[Type0, Real]]) Fact {
+func (th realMeasurableSupReading) At[Type0 TypePhantom](f ext.Typed[ext.Fun2[Nat, Type0, Real]], g ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(f, g)
 }

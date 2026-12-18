@@ -148,7 +148,6 @@ var SquareProductIntegrable = squareProductIntegrableThm{family.Add(registry.Pro
 			{Name: "sumSquares", Text: "λx:A. «squareF»(x) + «squareG»(x)"},
 			{Name: "majorant", Text: "λx:A. (&1 / &2) * «sumSquares»(x)"},
 			{Name: "product", Text: "λx:A. f(x) * conj(g(x))"},
-			{Name: "modulus", Text: "λx:A. |«product»(x)|"},
 		},
 	}, func(
 		a *Argument,
@@ -160,7 +159,6 @@ var SquareProductIntegrable = squareProductIntegrableThm{family.Add(registry.Pro
 	) {
 		conjugateG := a.TermAs[Fun[A, Complex]]("λx:A. conj(g(x))")
 		product := a.TermAs[Fun[A, Complex]]("«product»")
-		modulus := a.TermAs[Fun[A, Real]]("«modulus»")
 		majorant := a.TermAs[Fun[A, Real]]("«majorant»")
 		sigma := measure_space.MeasureSigmaAlgebra.Read(measure)
 		measurableProduct := a.Have(
@@ -185,7 +183,7 @@ var SquareProductIntegrable = squareProductIntegrableThm{family.Add(registry.Pro
 					Ω, S, μ, a.TermAs[Fun[A, Real]]("«sumSquares»"), a.TermAs[Real]("&1 / &2"))))
 		bound := a.Have(
 			"the mean of the squared moduli bounds the product modulus",
-			"∀x:A. x ∈ Ω ⇒ |«modulus»(x)| ≤ «majorant»(x)",
+			"∀x:A. x ∈ Ω ⇒ |«product»(x)| ≤ «majorant»(x)",
 			Derive(func(b *Argument) {
 				b.FixAs[A]("x")
 				b.Assume()
@@ -197,18 +195,14 @@ var SquareProductIntegrable = squareProductIntegrableThm{family.Add(registry.Pro
 					"expand the squared difference and use the modulus of the product",
 					ByArith(square))
 			}))
-		integrableModulus := a.Have(
-			"the measurable modulus is integrable by domination",
-			"real_integrable(Ω, S, μ, «modulus»)",
+		a.Show(
+			"the mean of the squared moduli dominates the measurable product, so it is integrable",
 			By(
-				bound,
-				sigma,
+				measure,
 				measurableProduct,
 				integrableMajorant,
-				ComplexMeasurableAbs.At(Ω, S, product),
-				measure_integral.IntegrableDominated.At(Ω, S, μ, modulus, majorant)))
-		a.Show(
-			"the measurable product has integrable modulus",
-			By(measurableProduct, integrableModulus, ComplexIntegrableDef.At(Ω, S, μ, product)))
+				bound,
+				measure_space.AEOfEverywhere.At(Ω, S, μ, a.TermAs[Set[A]]("λx:A. |«product»(x)| ≤ «majorant»(x)")),
+				ComplexIntegrableDominated.At(Ω, S, μ, product, majorant)))
 	}),
 })}

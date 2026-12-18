@@ -89,6 +89,7 @@ The first isomorphism theorem names its map: a ring map onto E induces `induced_
 | `QuotientInvCoset` | `maximal_ideal(R, m) ∧ x ∈ R.carrier ∧ x ∉ m ⇒ quotient_inv(R.carrier, m, left_coset(R.add, x, m)) ∈ left_cosets(R.add, R.carrier, m) ∧ quotient_mul(m, quotient_inv(R.carrier, m, left_coset(R.add, x, m)), left_coset(R.add, x, m)) = left_coset(R.add, R.one, m)` |
 | `IdealQuotientFieldRing` | `field_ring(ideal_quotient_field(R, I)) = ideal_quotient_ring(R, I)`: the ring of the quotient field is the quotient ring |
 | `QuotientFieldOn` | `maximal_ideal(R, m) ⇒ field_on(ideal_quotient_field(R, m))` |
+| `IsolatedResidueLift` | [Proof](residues.go) a residue modulo one of finitely many maximal ideals lifts to an element lying in all the others |
 
 A coset `x + m` with `x ∉ m` has an inverse because `x` is a unit modulo
 the maximal ideal (`ring_ideal.MaximalUnitModulo`). The local ring chapter
@@ -127,3 +128,5 @@ field (`integral_domain.FiniteDomainIsField`).
 | `FiniteIndexChainStabilizes` | `ring_ideal(R, I) ∧ finite(left_cosets(R.add, R.carrier, I)) ∧ I ⊆ C(0) ∧ (∀n. ring_ideal(R, C(n)) ∧ C(n) ⊆ C(n + 1)) ⇒ ∃N. ∀n. N ≤ n ⇒ C(n) = C(N)` |
 | `FiniteQuotientHasSimpleLayer` | `ring_ideal(R, I) ∧ ring_ideal(R, J) ∧ J ⊆ I ∧ J ≠ I ∧ finite(left_cosets(R.add, I, J)) ⇒ ∃H. ideal_cover(R, J, H) ∧ H ⊆ I` |
 | `IdealsAboveFiniteIndex` | Finitely many ideals lie above an ideal of finite index |
+| `IdealCosetsPartition` | The cosets of an ideal partition the ring: each is nonempty, and two that meet are equal. |
+| `ImageCountByKernel` | A ring homomorphism whose zeros are exactly m has as many values as there are classes modulo m. |

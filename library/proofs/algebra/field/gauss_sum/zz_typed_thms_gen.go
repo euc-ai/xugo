@@ -8,6 +8,7 @@ package gauss_sum
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -41,7 +42,7 @@ func (th gaussSumDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th gaussSumDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], ζ Typed[Type0], p Typed[Nat]) Fact {
+func (th gaussSumDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], ζ ext.Typed[Type0], p ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(F, ζ, p)
 }
 
@@ -57,7 +58,7 @@ func (th gaussSumFrobeniusThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th gaussSumFrobeniusThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], ζ Typed[Type0], p, q Typed[Nat]) Fact {
+func (th gaussSumFrobeniusThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], ζ ext.Typed[Type0], p, q ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(F, ζ, p, q)
 }
 
@@ -72,7 +73,7 @@ func (th gaussSumFrobeniusThm) Read[S interface {
 	return gaussSumFrobeniusReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th gaussSumFrobeniusReading[Car0]) At[Type0 TypePhantom](ζ *Member[Type0, Car0], p, q Typed[Nat]) proof.PremiseGroup {
+func (th gaussSumFrobeniusReading[Car0]) At[Type0 TypePhantom](ζ *proof.Member[Type0, Car0], p, q ext.Typed[Nat]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(ζ, p, q), ζ)
 }
 
@@ -88,7 +89,7 @@ func (th gaussSumSquareThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th gaussSumSquareThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], ζ Typed[Type0], p Typed[Nat]) Fact {
+func (th gaussSumSquareThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], ζ ext.Typed[Type0], p ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(F, ζ, p)
 }
 
@@ -103,7 +104,7 @@ func (th gaussSumSquareThm) Read[S interface {
 	return gaussSumSquareReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th gaussSumSquareReading[Car0]) At[Type0 TypePhantom](ζ *Member[Type0, Car0], p Typed[Nat]) proof.PremiseGroup {
+func (th gaussSumSquareReading[Car0]) At[Type0 TypePhantom](ζ *proof.Member[Type0, Car0], p ext.Typed[Nat]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(ζ, p), ζ)
 }
 
@@ -119,7 +120,7 @@ func (th gaussSumSquareDoubleSumThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th gaussSumSquareDoubleSumThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], ζ Typed[Type0], p Typed[Nat]) Fact {
+func (th gaussSumSquareDoubleSumThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], ζ ext.Typed[Type0], p ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(F, ζ, p)
 }
 
@@ -134,7 +135,7 @@ func (th gaussSumSquareDoubleSumThm) Read[S interface {
 	return gaussSumSquareDoubleSumReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th gaussSumSquareDoubleSumReading[Car0]) At[Type0 TypePhantom](ζ *Member[Type0, Car0], p Typed[Nat]) proof.PremiseGroup {
+func (th gaussSumSquareDoubleSumReading[Car0]) At[Type0 TypePhantom](ζ *proof.Member[Type0, Car0], p ext.Typed[Nat]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(ζ, p), ζ)
 }
 
@@ -150,7 +151,7 @@ func (th twistedGaussSumThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th twistedGaussSumThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], ζ Typed[Type0], p, k Typed[Nat]) Fact {
+func (th twistedGaussSumThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], ζ ext.Typed[Type0], p, k ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(F, ζ, p, k)
 }
 
@@ -165,6 +166,6 @@ func (th twistedGaussSumThm) Read[S interface {
 	return twistedGaussSumReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th twistedGaussSumReading[Car0]) At[Type0 TypePhantom](ζ *Member[Type0, Car0], p, k Typed[Nat]) proof.PremiseGroup {
+func (th twistedGaussSumReading[Car0]) At[Type0 TypePhantom](ζ *proof.Member[Type0, Car0], p, k ext.Typed[Nat]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(ζ, p, k), ζ)
 }

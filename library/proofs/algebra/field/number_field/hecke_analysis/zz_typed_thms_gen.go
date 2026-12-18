@@ -8,6 +8,7 @@ package hecke_analysis
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
@@ -34,7 +35,7 @@ func (th boundaryNonzeroThm) DepName() string { return th.entry.Name }
 
 func (th boundaryNonzeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th boundaryNonzeroThm) At(K Typed[FieldOps[Complex]], χ Typed[Fun[Prod[Fun[Set[Complex], Complex], Fun[Fun[Complex, Complex], Complex]], Complex]], s Typed[Complex]) Fact {
+func (th boundaryNonzeroThm) At(K ext.Typed[FieldOps[Complex]], χ ext.Typed[ext.Fun[ext.Prod[ext.Fun[ext.Set[Complex], Complex], ext.Fun[ext.Fun[Complex, Complex], Complex]], Complex]], s ext.Typed[Complex]) Fact {
 	return At(th.entry, K, χ, s)
 }
 
@@ -46,7 +47,7 @@ func (th boundaryNonzeroThm) Read(instance any) boundaryNonzeroReading {
 	return boundaryNonzeroReading{fact: Read(th.entry, instance)}
 }
 
-func (th boundaryNonzeroReading) At(χ Typed[Fun[Prod[Fun[Set[Complex], Complex], Fun[Fun[Complex, Complex], Complex]], Complex]], s Typed[Complex]) Fact {
+func (th boundaryNonzeroReading) At(χ ext.Typed[ext.Fun[ext.Prod[ext.Fun[ext.Set[Complex], Complex], ext.Fun[ext.Fun[Complex, Complex], Complex]], Complex]], s ext.Typed[Complex]) Fact {
 	return th.fact.At(χ, s)
 }
 
@@ -62,7 +63,7 @@ func (th finiteEulerCorrectionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th finiteEulerCorrectionThm) At[Type0 TypePhantom](S Typed[Set[Type0]], a Typed[Fun[Type0, Complex]], N Typed[Fun[Type0, Nat]], k Typed[Fun[Type0, Int]]) Fact {
+func (th finiteEulerCorrectionThm) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], a ext.Typed[ext.Fun[Type0, Complex]], N ext.Typed[ext.Fun[Type0, Nat]], k ext.Typed[ext.Fun[Type0, Int]]) Fact {
 	return th.Inst[Type0]().At(S, a, N, k)
 }
 
@@ -74,7 +75,7 @@ func (th finiteEulerCorrectionThm) Read(instance any) finiteEulerCorrectionReadi
 	return finiteEulerCorrectionReading{fact: Read(th.entry, instance)}
 }
 
-func (th finiteEulerCorrectionReading) At[Type0 TypePhantom](a Typed[Fun[Type0, Complex]], N Typed[Fun[Type0, Nat]], k Typed[Fun[Type0, Int]]) Fact {
+func (th finiteEulerCorrectionReading) At[Type0 TypePhantom](a ext.Typed[ext.Fun[Type0, Complex]], N ext.Typed[ext.Fun[Type0, Nat]], k ext.Typed[ext.Fun[Type0, Int]]) Fact {
 	return th.fact.At(a, N, k)
 }
 
@@ -90,7 +91,7 @@ func (th heckeCoeffDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th heckeCoeffDefThm) At(K Typed[FieldOps[Complex]], χ Typed[Fun[Prod[Fun[Set[Complex], Complex], Fun[Fun[Complex, Complex], Complex]], Complex]], n Typed[Nat]) Fact {
+func (th heckeCoeffDefThm) At(K ext.Typed[FieldOps[Complex]], χ ext.Typed[ext.Fun[ext.Prod[ext.Fun[ext.Set[Complex], Complex], ext.Fun[ext.Fun[Complex, Complex], Complex]], Complex]], n ext.Typed[Nat]) Fact {
 	return At(th.entry, K, χ, n)
 }
 
@@ -102,7 +103,7 @@ func (th heckeContinueThm) DepName() string { return th.entry.Name }
 
 func (th heckeContinueThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th heckeContinueThm) At(K Typed[FieldOps[Complex]], χ Typed[Fun[Prod[Fun[Set[Complex], Complex], Fun[Fun[Complex, Complex], Complex]], Complex]]) Fact {
+func (th heckeContinueThm) At(K ext.Typed[FieldOps[Complex]], χ ext.Typed[ext.Fun[ext.Prod[ext.Fun[ext.Set[Complex], Complex], ext.Fun[ext.Fun[Complex, Complex], Complex]], Complex]]) Fact {
 	return At(th.entry, K, χ)
 }
 
@@ -114,7 +115,7 @@ func (th heckeContinueThm) Read(instance any) heckeContinueReading {
 	return heckeContinueReading{fact: Read(th.entry, instance)}
 }
 
-func (th heckeContinueReading) At(χ Typed[Fun[Prod[Fun[Set[Complex], Complex], Fun[Fun[Complex, Complex], Complex]], Complex]]) Fact {
+func (th heckeContinueReading) At(χ ext.Typed[ext.Fun[ext.Prod[ext.Fun[ext.Set[Complex], Complex], ext.Fun[ext.Fun[Complex, Complex], Complex]], Complex]]) Fact {
 	return th.fact.At(χ)
 }
 
@@ -126,7 +127,7 @@ func (th heckeEulerThm) DepName() string { return th.entry.Name }
 
 func (th heckeEulerThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th heckeEulerThm) At(K Typed[FieldOps[Complex]], χ Typed[Fun[Prod[Fun[Set[Complex], Complex], Fun[Fun[Complex, Complex], Complex]], Complex]], s Typed[Complex]) Fact {
+func (th heckeEulerThm) At(K ext.Typed[FieldOps[Complex]], χ ext.Typed[ext.Fun[ext.Prod[ext.Fun[ext.Set[Complex], Complex], ext.Fun[ext.Fun[Complex, Complex], Complex]], Complex]], s ext.Typed[Complex]) Fact {
 	return At(th.entry, K, χ, s)
 }
 
@@ -138,7 +139,7 @@ func (th heckeEulerThm) Read(instance any) heckeEulerReading {
 	return heckeEulerReading{fact: Read(th.entry, instance)}
 }
 
-func (th heckeEulerReading) At(χ Typed[Fun[Prod[Fun[Set[Complex], Complex], Fun[Fun[Complex, Complex], Complex]], Complex]], s Typed[Complex]) Fact {
+func (th heckeEulerReading) At(χ ext.Typed[ext.Fun[ext.Prod[ext.Fun[ext.Set[Complex], Complex], ext.Fun[ext.Fun[Complex, Complex], Complex]], Complex]], s ext.Typed[Complex]) Fact {
 	return th.fact.At(χ, s)
 }
 
@@ -154,7 +155,7 @@ func (th heckeLDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th heckeLDefThm) At(K Typed[FieldOps[Complex]], χ Typed[Fun[Prod[Fun[Set[Complex], Complex], Fun[Fun[Complex, Complex], Complex]], Complex]]) Fact {
+func (th heckeLDefThm) At(K ext.Typed[FieldOps[Complex]], χ ext.Typed[ext.Fun[ext.Prod[ext.Fun[ext.Set[Complex], Complex], ext.Fun[ext.Fun[Complex, Complex], Complex]], Complex]]) Fact {
 	return At(th.entry, K, χ)
 }
 
@@ -170,7 +171,7 @@ func (th heckeLogDerivativeDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th heckeLogDerivativeDefThm) At(f Typed[Fun[Complex, Complex]], z Typed[Complex]) Fact {
+func (th heckeLogDerivativeDefThm) At(f ext.Typed[ext.Fun[Complex, Complex]], z ext.Typed[Complex]) Fact {
 	return At(th.entry, f, z)
 }
 
@@ -186,7 +187,7 @@ func (th heckeTermDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th heckeTermDefThm) At(K Typed[FieldOps[Complex]], χ Typed[Fun[Prod[Fun[Set[Complex], Complex], Fun[Fun[Complex, Complex], Complex]], Complex]], I Typed[Set[Complex]]) Fact {
+func (th heckeTermDefThm) At(K ext.Typed[FieldOps[Complex]], χ ext.Typed[ext.Fun[ext.Prod[ext.Fun[ext.Set[Complex], Complex], ext.Fun[ext.Fun[Complex, Complex], Complex]], Complex]], I ext.Typed[ext.Set[Complex]]) Fact {
 	return At(th.entry, K, χ, I)
 }
 
@@ -198,7 +199,7 @@ func (th primeSeriesThm) DepName() string { return th.entry.Name }
 
 func (th primeSeriesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th primeSeriesThm) At(K Typed[FieldOps[Complex]], χ Typed[Fun[Prod[Fun[Set[Complex], Complex], Fun[Fun[Complex, Complex], Complex]], Complex]]) Fact {
+func (th primeSeriesThm) At(K ext.Typed[FieldOps[Complex]], χ ext.Typed[ext.Fun[ext.Prod[ext.Fun[ext.Set[Complex], Complex], ext.Fun[ext.Fun[Complex, Complex], Complex]], Complex]]) Fact {
 	return At(th.entry, K, χ)
 }
 
@@ -210,7 +211,7 @@ func (th primeSeriesThm) Read(instance any) primeSeriesReading {
 	return primeSeriesReading{fact: Read(th.entry, instance)}
 }
 
-func (th primeSeriesReading) At(χ Typed[Fun[Prod[Fun[Set[Complex], Complex], Fun[Fun[Complex, Complex], Complex]], Complex]]) Fact {
+func (th primeSeriesReading) At(χ ext.Typed[ext.Fun[ext.Prod[ext.Fun[ext.Set[Complex], Complex], ext.Fun[ext.Fun[Complex, Complex], Complex]], Complex]]) Fact {
 	return th.fact.At(χ)
 }
 
@@ -222,7 +223,7 @@ func (th rayCosetSumThm) DepName() string { return th.entry.Name }
 
 func (th rayCosetSumThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rayCosetSumThm) At(K Typed[FieldOps[Complex]], I, J Typed[Set[Complex]]) Fact {
+func (th rayCosetSumThm) At(K ext.Typed[FieldOps[Complex]], I, J ext.Typed[ext.Set[Complex]]) Fact {
 	return At(th.entry, K, I, J)
 }
 
@@ -234,7 +235,7 @@ func (th rayCosetSumThm) Read(instance any) rayCosetSumReading {
 	return rayCosetSumReading{fact: Read(th.entry, instance)}
 }
 
-func (th rayCosetSumReading) At(I, J Typed[Set[Complex]]) Fact {
+func (th rayCosetSumReading) At(I, J ext.Typed[ext.Set[Complex]]) Fact {
 	return th.fact.At(I, J)
 }
 
@@ -250,7 +251,7 @@ func (th raySliceDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th raySliceDefThm) At(K Typed[FieldOps[Complex]], I, J Typed[Set[Complex]]) Fact {
+func (th raySliceDefThm) At(K ext.Typed[FieldOps[Complex]], I, J ext.Typed[ext.Set[Complex]]) Fact {
 	return At(th.entry, K, I, J)
 }
 
@@ -262,7 +263,7 @@ func (th rayThetaPoissonThm) DepName() string { return th.entry.Name }
 
 func (th rayThetaPoissonThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rayThetaPoissonThm) At(n Typed[Nat], M, N Typed[Fun2[Nat, Nat, Real]], t, b Typed[Fun[Nat, Real]], J Typed[Set[Nat]], x Typed[Fun[Nat, Real]]) Fact {
+func (th rayThetaPoissonThm) At(n ext.Typed[Nat], M, N ext.Typed[ext.Fun2[Nat, Nat, Real]], t, b ext.Typed[ext.Fun[Nat, Real]], J ext.Typed[ext.Set[Nat]], x ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, n, M, N, t, b, J, x)
 }
 
@@ -274,7 +275,7 @@ func (th rayUnitDomainThm) DepName() string { return th.entry.Name }
 
 func (th rayUnitDomainThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rayUnitDomainThm) At(K Typed[FieldOps[Complex]], I Typed[Set[Complex]]) Fact {
+func (th rayUnitDomainThm) At(K ext.Typed[FieldOps[Complex]], I ext.Typed[ext.Set[Complex]]) Fact {
 	return At(th.entry, K, I)
 }
 
@@ -286,7 +287,7 @@ func (th rayUnitDomainThm) Read(instance any) rayUnitDomainReading {
 	return rayUnitDomainReading{fact: Read(th.entry, instance)}
 }
 
-func (th rayUnitDomainReading) At(I Typed[Set[Complex]]) Fact {
+func (th rayUnitDomainReading) At(I ext.Typed[ext.Set[Complex]]) Fact {
 	return th.fact.At(I)
 }
 
@@ -302,7 +303,7 @@ func (th rayUnitsDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th rayUnitsDefThm) At(K Typed[FieldOps[Complex]], I Typed[Set[Complex]]) Fact {
+func (th rayUnitsDefThm) At(K ext.Typed[FieldOps[Complex]], I ext.Typed[ext.Set[Complex]]) Fact {
 	return At(th.entry, K, I)
 }
 
@@ -314,7 +315,7 @@ func (th realAtOneThm) DepName() string { return th.entry.Name }
 
 func (th realAtOneThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th realAtOneThm) At(K Typed[FieldOps[Complex]], χ Typed[Fun[Prod[Fun[Set[Complex], Complex], Fun[Fun[Complex, Complex], Complex]], Complex]]) Fact {
+func (th realAtOneThm) At(K ext.Typed[FieldOps[Complex]], χ ext.Typed[ext.Fun[ext.Prod[ext.Fun[ext.Set[Complex], Complex], ext.Fun[ext.Fun[Complex, Complex], Complex]], Complex]]) Fact {
 	return At(th.entry, K, χ)
 }
 
@@ -326,7 +327,7 @@ func (th realAtOneThm) Read(instance any) realAtOneReading {
 	return realAtOneReading{fact: Read(th.entry, instance)}
 }
 
-func (th realAtOneReading) At(χ Typed[Fun[Prod[Fun[Set[Complex], Complex], Fun[Fun[Complex, Complex], Complex]], Complex]]) Fact {
+func (th realAtOneReading) At(χ ext.Typed[ext.Fun[ext.Prod[ext.Fun[ext.Set[Complex], Complex], ext.Fun[ext.Fun[Complex, Complex], Complex]], Complex]]) Fact {
 	return th.fact.At(χ)
 }
 
@@ -342,6 +343,6 @@ func (th simpleResiduesDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th simpleResiduesDefThm) At(f, r Typed[Fun[Complex, Complex]]) Fact {
+func (th simpleResiduesDefThm) At(f, r ext.Typed[ext.Fun[Complex, Complex]]) Fact {
 	return At(th.entry, f, r)
 }

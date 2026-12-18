@@ -22,16 +22,16 @@ import (
 // the frontier, which lies in the arc.
 var CurveComplementComponentFrontier = curveComplementComponentFrontierThm{family.Add(registry.ProofEntry{
 	Name: "CurveComplementComponentFrontier",
-	Key:  "prop_de13c8c921cac13c",
+	Key:  "prop_353dabf9f1682c8b",
 	Build: family.Theorem(Statement{
 		Binders: "∀c u:set(num → real). ∀x y:(num → real).",
 		Hypotheses: []string{
-			"c ⊆ «plane»",
+			"c ⊆ vec_plane",
 			"homeomorphic(euclidean_sphere_topology(1), subtopology(euclidean_topology(2), c))",
 			"u ∈ euclidean_topology(2)",
-			"closed_in(subtopology(euclidean_topology(2), «plane» ∖ c), u)",
+			"closed_in(subtopology(euclidean_topology(2), vec_plane ∖ c), u)",
 			"x ∈ u",
-			"y ∈ «plane» ∖ (c ∪ u)",
+			"y ∈ vec_plane ∖ (c ∪ u)",
 		},
 		Conclusion: "frontier(euclidean_topology(2), u) = c",
 	},
@@ -47,24 +47,29 @@ var CurveComplementComponentFrontier = curveComplementComponentFrontierThm{famil
 			curveInPlane, jordan, open, closedOffCurve, xInU, yOff :=
 				parts[0], parts[1], parts[2], parts[3], parts[4], parts[5]
 			euclidean := a.TermAs[Set[Set[Fun[Nat, Real]]]]("euclidean_topology(2)")
-			carrier := a.Have(
-				"the points of the Euclidean plane are the 2-vectors",
-				"⋃euclidean_topology(2) = «plane»",
-				By(euclidean_topology.EuclideanSpace))
 			frontierInCurve := a.Have(
 				"u, open and closed in the plane less the curve, has its frontier on the curve",
 				"frontier(euclidean_topology(2), u) ⊆ c",
-				By(open, closedOffCurve, carrier, topological_space.FrontierSubsetRemoved.At(euclidean, u, c)))
+				By(
+					open,
+					closedOffCurve,
+					EuclideanPlanePoints,
+					topological_space.FrontierSubsetRemoved.At(euclidean, u, c)))
 			uOffCurve := a.Have(
 				"u, closed in the plane less the curve, lies there",
-				"u ⊆ «plane» ∖ c",
+				"u ⊆ vec_plane ∖ c",
 				BySets(
 					a.Unfolded(closedOffCurve, topological_space.ClosedInDef),
-					topological_space.SubtopologySpace.At(euclidean, a.TermAs[Set[Fun[Nat, Real]]]("«plane» ∖ c"))))
+					topological_space.SubtopologySpace.At(euclidean, a.TermAs[Set[Fun[Nat, Real]]]("vec_plane ∖ c"))))
 			yOutsideClosure := a.Have(
 				"y, off the curve and off u, is off the closure of u: the rest of the closure is frontier",
 				"y ∈ ⋃euclidean_topology(2) ∖ closure(euclidean_topology(2), u)",
-				BySets(yOff, topological_space.FrontierOfOpen.At(euclidean, u), open, frontierInCurve, carrier))
+				BySets(
+					yOff,
+					topological_space.FrontierOfOpen.At(euclidean, u),
+					open,
+					frontierInCurve,
+					EuclideanPlanePoints))
 			topology := a.Have(
 				"the Euclidean plane is a topological space",
 				"is_topology(euclidean_topology(2))",
@@ -109,26 +114,26 @@ var CurveComplementComponentFrontier = curveComplementComponentFrontierThm{famil
 						"and lies on the curve",
 						"and is an arc")
 					frontierInArc, arcInCurve, isArc := arcParts[0], arcParts[1], arcParts[2]
-					complement := b.TermAs[Set[Fun[Nat, Real]]]("«plane» ∖ j")
+					complement := b.TermAs[Set[Fun[Nat, Real]]]("vec_plane ∖ j")
 					arcInPlane := b.Have(
 						"the arc lies in the plane",
-						"j ⊆ «plane»",
+						"j ⊆ vec_plane",
 						BySets(arcInCurve, curveInPlane))
 					pathConnected := b.Have(
 						"the plane less the arc is path connected",
-						"path_connected_in(euclidean_topology(2), «plane» ∖ j)",
+						"path_connected_in(euclidean_topology(2), vec_plane ∖ j)",
 						By(arcInPlane, isArc, ArcComplementPathConnected))
 					xOffArc := b.Have(
 						"x, in u and so off the curve, is off the arc",
-						"x ∈ «plane» ∖ j",
+						"x ∈ vec_plane ∖ j",
 						BySets(xInU, uOffCurve, arcInCurve))
 					yOffArc := b.Have(
 						"y, off the curve, is off the arc",
-						"y ∈ «plane» ∖ j",
+						"y ∈ vec_plane ∖ j",
 						BySets(yOff, arcInCurve))
 					crosses := b.Have(
 						"the plane less the arc, joining x in u to y off its closure, meets the frontier",
-						"(«plane» ∖ j) ∩ frontier(euclidean_topology(2), u) ≠ ∅",
+						"(vec_plane ∖ j) ∩ frontier(euclidean_topology(2), u) ≠ ∅",
 						By(
 							topology,
 							open,

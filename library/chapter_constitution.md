@@ -1549,7 +1549,12 @@ restated as text (`ResidentHyp(ctx.MakePropText(…))`), an asserted
 branch (`AssertStep`), a hypothesis cleared or grounded in place
 (`Clear`, `GroundHyp`, `SpecializeResident`). No landed proof file calls
 these (`TestLintNoRawTranscription`): each claim is the text of a Have,
-and each premise is a handle.
+and each premise is a handle. Nor does it keep the emitter's names: a
+handle named by its role and a counter (`claim3`, `fact7`), a receiver
+numbered the same way, a section's hypotheses taken as one Fact and
+unpacked by Conjuncts labelled with their own texts, or the emitter's
+type tags (`TestLintNoTranscriptionMarks`). A name says what its value
+states.
 
 ### Cards: a member stated without a proof
 

@@ -11,8 +11,10 @@
 // has characteristic p and each of its elements is the image of an integer,
 // a nonzero element raised to one less than
 // the size is one, every element is fixed by raising it to the size, a finite
-// subfield has a power of the characteristic of elements, and a finite
-// subfield of q elements is the set of points the q-th power fixes.
+// subfield has a power of the characteristic of elements, a finite
+// subfield of q elements is the set of points the q-th power fixes, and a
+// finite field is Galois over each subfield, with as many automorphisms as
+// the degree, arithmetic Frobenius among them.
 
 package finite_field
 
@@ -21,6 +23,7 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field_automorphism"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/galois_correspondence"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group_homomorphism"
@@ -1445,4 +1448,112 @@ var FrobeniusConstantAutomorphism = frobeniusConstantAutomorphismThm{family.Add(
 				"which is the q-power on l",
 				By(automorphism, spelled))
 		}),
+})}
+
+// FiniteFieldGalois — a finite field L is Galois over each subfield k: its
+// automorphisms over k are finite in number, as many as the degree [L : k],
+// and arithmetic Frobenius x ↦ x^|k| is one of them. Frobenius fixes exactly
+// k, so the fixed field of the automorphisms is k, which is the fixed-field
+// criterion for a Galois extension.
+var FiniteFieldGalois = finiteFieldGaloisThm{family.Add(registry.ProofEntry{
+	Name: "FiniteFieldGalois",
+	Key:  "prop_90d2f10deae28106",
+	Build: family.Theorem(Statement{
+		Binders: "∀L:field_on(A). ∀k:set(A).",
+		Hypotheses: []string{
+			"subfield(L, k)",
+			"finite(L.carrier)",
+		},
+		Conclusion: "finite(field_automorphisms(L, k, L.carrier)) ∧ " +
+			"card(field_automorphisms(L, k, L.carrier)) = extension_degree(L, k, L.carrier) ∧ " +
+			"(∃p:permutation(A). " +
+			"    p ∈ field_automorphisms(L, k, L.carrier) ∧ " +
+			"    (∀z:A. z ∈ L.carrier ⇒ permutation_map(p, z) = monoid_pow(L.mul, L.one, z, card(k))))",
+	}, func(a *Argument, L field.FieldFact[on.L], k *Expr[Set[A]], sub, finite Fact) {
+		f := a.TermAs[FieldOps[A]]("L")
+		carrier := a.TermAs[Set[A]]("L.carrier")
+		automorphisms := a.TermAs[Set[Permutation[A]]]("field_automorphisms(L, k, L.carrier)")
+		inside := a.Have(
+			"k lies in L",
+			"k ⊆ L.carrier",
+			By(sub, field.SubfieldSubset.At(f, k)))
+		whole := field.CarrierSubfield.Read(L)
+		finiteK := a.Have(
+			"k is finite",
+			"finite(k)",
+			By(inside, finite, finite_set.FiniteSubset.At(k, carrier)))
+		finiteDegree := a.Have(
+			"L is a finite extension of k",
+			"finite_extension(L, k, L.carrier)",
+			By(sub, whole, inside, finite, FiniteSubfieldSize.Read(L).At(k, carrier)))
+		_, frobenius := a.ObtainAs[Permutation[A]](
+			"arithmetic Frobenius x ↦ x^|k| is an automorphism of L over k",
+			"∃p:permutation(A). "+
+				"    p ∈ field_automorphisms(L, k, L.carrier) ∧ "+
+				"    (∀z:A. z ∈ L.carrier ⇒ permutation_map(p, z) = monoid_pow(L.mul, L.one, z, card(k)))",
+			By(sub, whole, inside, finiteK, finiteDegree, FrobeniusConstantAutomorphism.Read(L).At(k, carrier)),
+			Named("φ"))
+		frobeniusParts := a.Conjuncts(
+			frobenius,
+			"φ is an automorphism of L over k",
+			"φ raises each element to the power |k|")
+		frobeniusFixes := a.Have(
+			"the points of L fixed by the |k|-th power are k",
+			"{z:A | z ∈ L.carrier ∧ monoid_pow(L.mul, L.one, z, card(k)) = z} = k",
+			By(sub, finiteK, FrobeniusFixedField.Read(L).At(k)))
+		baseFixed := a.Have(
+			"every automorphism over k fixes k",
+			"k ⊆ fixed_field(L.carrier, field_automorphisms(L, k, L.carrier))",
+			By(inside, field_automorphism.SubfieldFixed.Read(L).At(k, carrier)))
+		onlyBaseFixed := a.Have(
+			"a point fixed by all the automorphisms is fixed by φ, so lies in k",
+			"fixed_field(L.carrier, field_automorphisms(L, k, L.carrier)) ⊆ k",
+			Simp(Fwd(set_basic.SubsetDef)),
+			Derive(func(b *Argument) {
+				x := b.FixAs[A]("x")
+				fixed := b.Assume()
+				byFrobenius := b.Have(
+					"x lies in L and φ fixes it",
+					"x ∈ L.carrier ∧ permutation_map(φ, x) = x",
+					BySets(fixed, frobeniusParts[0], field_automorphism.FixedFieldDef.At(carrier, automorphisms)))
+				power := b.Have(
+					"so x^|k| = x",
+					"monoid_pow(L.mul, L.one, x, card(k)) = x",
+					By(byFrobenius, frobeniusParts[1].At(x)))
+				b.Show(
+					"so x lies in k",
+					BySets(byFrobenius, power, frobeniusFixes))
+			}))
+		fixedField := a.Have(
+			"the fixed field of the automorphisms is k",
+			"fixed_field(L.carrier, field_automorphisms(L, k, L.carrier)) = k",
+			BySets(baseFixed, onlyBaseFixed))
+		galois := a.Have(
+			"so L is Galois over k",
+			"galois_over(L, k, L.carrier)",
+			By(
+				sub,
+				whole,
+				inside,
+				finiteDegree,
+				fixedField,
+				galois_correspondence.GaloisIffFixed.Read(L).At(k, carrier)))
+		order := a.Have(
+			"the automorphism group of a Galois extension has the degree as its order",
+			"card(field_automorphisms(L, k, L.carrier)) = extension_degree(L, k, L.carrier)",
+			By(
+				sub,
+				whole,
+				inside,
+				finiteDegree,
+				galois,
+				galois_correspondence.GaloisIffCard.Read(L).At(k, carrier)))
+		finiteGroup := a.Have(
+			"a finite extension has finitely many automorphisms",
+			"finite(field_automorphisms(L, k, L.carrier))",
+			By(sub, whole, inside, finiteDegree, field_automorphism.AutomorphismsBound.Read(L).At(k, carrier)))
+		a.Show(
+			"the automorphisms are finite, as many as the degree, and include φ",
+			By(finiteGroup, order, frobenius))
+	}),
 })}

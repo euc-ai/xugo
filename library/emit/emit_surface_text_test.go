@@ -13,6 +13,7 @@ import (
 
 	"github.com/euc-ai/xugo/core"
 	"github.com/euc-ai/xugo/ext"
+	"github.com/euc-ai/xugo/ext/dsl"
 	"github.com/euc-ai/xugo/ext/prop"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -96,5 +97,45 @@ func TestEmit_ClaimThatDoesNotReadBackFailsTheEmit(t *testing.T) {
 	assertNamesTheText(t, err, "goal", "claim", "H(zz_clash, zz_clash)", claim)
 	if res.Source != "" {
 		t.Errorf("a failed emit returned source:\n%s", res.Source)
+	}
+}
+
+func TestEmit_ExplicitRealCoercionsReadBackWithoutChapterDomain(t *testing.T) {
+	defer goleak.VerifyNone(t)
+	env := makeTestEnv(t)
+	input := dsl.ParsePropTextAtDoor(
+		"∀k q B:num. real_of_num(k ^ q * B) = real_of_num(k ^ q) * real_of_num(B)",
+		&dsl.ParseScope{StrictCoercion: true},
+	)
+	if len(input.Errors) > 0 {
+		t.Fatalf("the input with explicit real coercions does not parse: %v", input.Errors)
+	}
+
+	for term := range ext.SubTerms(input.Prop.Conclusion()) {
+		if constant, ok := term.AsConst(); ok {
+			env.ProofService.LoadOrStoreConstMeta(constant.Meta())
+		}
+	}
+
+	pb := ext.NewPoolBuilder()
+	steps := []*proof.StepProto{{Goal: pb.PropRef(input.Prop), Step: &proof.StepProto_CnfRefute{}}}
+	for _, tc := range []struct {
+		name   string
+		domain core.HolType
+		want   string
+	}{
+		{"without a chapter domain", nil, "real_of_num("},
+		{"with a real chapter domain", dsl.RealType, "&("},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			res, err := EmitMember([]*proof.DetailedProofProto{detailed(pb, steps...)}, env.ProofService.LoadConstMeta,
+				EmitOptions{Family: emitTestFamily, FuncName: "Build_RealCoercions", CoerceDomain: tc.domain})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !strings.Contains(res.Source, tc.want) {
+				t.Fatalf("the emitted statement does not use %q:\n%s", tc.want, res.Source)
+			}
+		})
 	}
 }

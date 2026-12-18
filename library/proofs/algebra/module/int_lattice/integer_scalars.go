@@ -453,7 +453,7 @@ var IntegerRationalImagesStructure = integerRationalImagesStructureThm{family.Ad
 							m, d, fraction := b.Obtain2As[Int, Nat](
 								"write the representative as an integer fraction",
 								"∃m:int. ∃d:num. 0 < d ∧ u = real_of_int(m) / real_of_num(d)",
-								By(represented, rational_image.RationalIntegerFraction.At(u)))
+								By(represented, rational.RationalIntegerFraction.At(u)))
 							numerator := b.TermAs[A]("integer_map(field_ring(L), m)")
 							denominator := b.TermAs[A]("integer_map(field_ring(L), d)")
 							value := b.Have(

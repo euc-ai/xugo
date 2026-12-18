@@ -559,12 +559,6 @@ var MulLeftInverse = mulLeftInverseThm{family.Add(registry.ProofEntry{
 			// ε = 0 (nn.MulLeftInverse) — but ε = 0 would force y = x + 0 = x
 			// (AddSym + AddLeftId at x) against x ≠ y — and AddSym at
 			// (inv(ε)·x, 1) reorients the sum to the goal's 1 + inv(ε)·x.
-			//
-			// The closure binds nothing: its x/y live at hreal while the main
-			// theorem's x₀ lives at the pair type, and a free name carries one
-			// parse-scope type — so this section's binders stay unchartered.
-			x := Var("x_0", hreal)
-			y := Var("y_0", hreal)
 			gapUnit := ctx.Lemma(
 				Statement{
 					Binders: "∀x y:hreal.",
@@ -575,21 +569,15 @@ var MulLeftInverse = mulLeftInverseThm{family.Add(registry.ProofEntry{
 					Conclusion: "hreal_of_num(1) + hreal_inv(εd:hreal. y = x + d) * x = " +
 						"hreal_inv(εd:hreal. y = x + d) * y",
 				},
-				func(a *Argument) {
-					a.Do(StripQuant())
-					// The premise lands as the two hypotheses x ≤ y and x ≠ y, and
-					// the goal is the gap identity 1 + inv(ε)·x = inv(ε)·y.
-					a.Do(TrivialSimplify())
-					le := a.Hyp(MakeProp(v.HrealLe.Apply(x, y)))
+				func(a *Argument, x Term, y *TermWrapper, le, strict Fact) {
 					eps, gapEq := a.ObtainChosen(
 						"x ≤ y inhabits the gap's choice set — LessEqExists feeds the ε-axiom",
 						MakeProp(Exists(d)(y.Eq(v.HrealAdd.Apply(x, d)))),
 						le,
 						nn.LessEqExists)
-					// x ≠ y is what rules out ε = 0, the one escape nn.MulLeftInverse
-					// leaves open: with y = x + ε and 0 + x = x, a zero gap would
-					// collapse y onto x.
-					strict := a.Hyp(MakeProp(x.Neq(y)))
+					// x ≠ y (strict) is what rules out ε = 0, the one escape
+					// nn.MulLeftInverse leaves open: with y = x + ε and 0 + x = x,
+					// a zero gap would collapse y onto x.
 					a.Show(
 						"the four ground facts (doc above) chain down to 1 + inv(ε)·x = inv(ε)·y",
 						By(
@@ -1232,15 +1220,10 @@ var MulAssoc = mulAssocThm{family.Add(registry.ProofEntry{
 			// Route: MulSym flips both sides' outer factor, LDistrib fires on the
 			// resulting `z·(x+y)`, and one last MulSym flip on each summand aligns
 			// with the target orientation.
-			//
-			// The closure binds nothing: its x/y/z live at hreal, and the treal
-			// sections below mint x₀/y₀/z₀ at the pair type — one type per free
-			// name, so this tier leaves the names alone.
 			rDistrib := ctx.Lemma(
 				"∀x y z:hreal. (x + y) * z = x * z + y * z",
-				func(a *Argument) {
+				func(a *Argument, x, y, z Term) {
 					a.Do(
-						StripQuant(),
 						// Rules: MulSym + LDistrib (flipped so `x·(y+z) → x·y + x·z`).
 						// MulSym is unoriented — the whistle keeps it Compare-decreasing
 						// on each fire, so it settles the outer-factor position without

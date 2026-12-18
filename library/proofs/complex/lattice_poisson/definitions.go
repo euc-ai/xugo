@@ -1,18 +1,20 @@
 package lattice_poisson
 
 import (
+	_ "github.com/euc-ai/xugo/library/proofs/sets/indexed_functions"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
 var PoissonIndicesDef = poissonIndicesDefThm{family.Define(registry.DefEntry{
 	Name:  "PoissonIndicesDef",
-	Key:   "prop_8c0be260aa23391d",
+	Key:   "prop_2e0e209c5a1d2e57",
 	Deps:  []registry.EntryLike{},
 	Const: "poisson_indices",
 	Type:  "num → set(num → int)",
 	Equations: []string{
-		"∀n:num. poisson_indices(n) = {k:num → int | ∀j:num. n ≤ j ⇒ k(j) = int_of_num(0)}",
+		"∀n:num. poisson_indices(n) = indexed_functions({j:num | j < n}, λj:num. int_of_num(0), λj:num. 𝕌)",
 	},
+	Reading: "The integer vectors of dimension n: the integer sequences that vanish from n on.",
 })}
 
 var PoissonDotDef = poissonDotDefThm{family.Define(registry.DefEntry{
@@ -147,5 +149,21 @@ var PoissonCoefDef = poissonCoefDefThm{family.Define(registry.DefEntry{
 			"                exp(-complex_i * " +
 			"                    complex_of_real(&2 * π * poisson_dot(n, x, λj:num. real_of_int(k(j))))), " +
 			"                &0))",
+	},
+})}
+
+var LatticeThetaDef = latticeThetaDefThm{family.Define(registry.DefEntry{
+	Name: "LatticeThetaDef",
+	Key:  "prop_422dfc0bf3e83503",
+	Deps: []registry.EntryLike{
+		PoissonLatticeDef,
+	},
+	Const: "lattice_theta",
+	Type:  "num → (num → num → real) → (num → real) → complex",
+	Equations: []string{
+		"∀n:num. ∀M:(num → num → real). ∀t:(num → real). " +
+			"    lattice_theta(n, M, t) = " +
+			"    unordered_complex_sum(poisson_lattice(n, M), " +
+			"        λy:(num → real). complex_of_real(exp(-π * Σ_{j<n} (t(j) * y(j)) ^ 2)))",
 	},
 })}

@@ -41,14 +41,14 @@ var CapZeroSumMask = capZeroSumMaskThm{family.Add(registry.ProofEntry{
 		},
 		Conclusion: "cap_zero_mask(k, m, h, u, v, g) ⇔ g = h ∧ u = v",
 	},
-		"A92 · §4 · Flat/Mask. Rule out wraparound first in the vector coordinates "+
-			"and then in the squared-norm coordinate by its range. Expand by finite-group "+
-			"character orthogonality. Choose k and then n to reduce the price per copy."),
+		"Rule out wraparound first in the vector coordinates and then in the "+
+			"squared-norm coordinate by its range. Expand by finite-group character "+
+			"orthogonality. Choose k and then n to reduce the price per copy."),
 })}
 
 var IntegralCapRelay = integralCapRelayThm{family.Add(registry.ProofEntry{
 	Name: "IntegralCapRelay",
-	Key:  "prop_32f10917cac3bf7f",
+	Key:  "prop_1df7f5e3f14d37f3",
 	Reading: "One cap relay has an integral kernel and restriction with " +
 		"a controlled algebraic price and arbitrarily small loss per copy.",
 	Deps: []registry.EntryLike{
@@ -74,7 +74,7 @@ var IntegralCapRelay = integralCapRelayThm{family.Add(registry.ProofEntry{
 			"blocked_minimal(K, H)",
 			"tensor_minorant(K, P, t, H, p)",
 			"finite(S)",
-			"S ⊆ {x:num → real | vec⟨2⟩(real_of_num(0), x)}",
+			"S ⊆ vec_plane",
 			"a ∈ S",
 			"b ∈ S",
 			"a ≠ b",
@@ -89,15 +89,15 @@ var IntegralCapRelay = integralCapRelayThm{family.Add(registry.ProofEntry{
 			"p(site_diagonal(complex_ring, {a, b}, number_labels(n))) ≤ " +
 			"p(site_diagonal(complex_ring, S, number_labels(n))) + plane_width({a, b, c}) * log(&n)",
 	},
-		"A50 · §4 · Tensor/Flat/Upgrade. Connect the explicit kernel Kₙ to the mask in "+
-			"A92. Contract along the old labels and discard redundant sites while retaining "+
-			"the ab wire. Use zero-one matrices locally. Apply A51 to the algebraic "+
+		"Connect the explicit kernel Kₙ to the mask in CapZeroSumMask. Contract along "+
+			"the old labels and discard redundant sites while retaining the ab wire. Use "+
+			"zero-one matrices locally. Apply AlgebraicTPUpper to the algebraic "+
 			"certificate, convert to natural units and amortize the error over powers."),
 })}
 
 var SubadditiveHull = subadditiveHullThm{family.Add(registry.ProofEntry{
 	Name: "SubadditiveHull",
-	Key:  "prop_178a3d0236148fc3",
+	Key:  "prop_5a042502117a30a7",
 	Reading: "A local candidate p₀ and positive width w define a subadditive " +
 		"envelope u of exponential costs over ordinary sums and a normalized orbit cone.",
 	Deps: []registry.EntryLike{
@@ -118,7 +118,7 @@ var SubadditiveHull = subadditiveHullThm{family.Add(registry.ProofEntry{
 			"nf_prime(K, P)",
 			"&0 < t",
 			"geom_price(field_ring(K), H)",
-			"S ⊆ {x:num → real | vec⟨2⟩(real_of_num(0), x)}",
+			"S ⊆ vec_plane",
 			"S ≠ ∅",
 			"site_tensor_on(field_ring(K), S, T)",
 			"site_nonzero(field_ring(K), T)",
@@ -134,15 +134,15 @@ var SubadditiveHull = subadditiveHullThm{family.Add(registry.ProofEntry{
 			"    tensor_hull(K, P, t, H, S, w, site_sum(complex_ring, T, U)) ≤ " +
 			"    tensor_hull(K, P, t, H, S, w, T) + tensor_hull(K, P, t, H, S, w, U))",
 	},
-		"A18 · §4 · Price/Envelope/Hull. Take the infimum over decompositions in the same "+
-			"format. Concatenation gives subadditivity and the ultrametric bound controls the unit. "+
-			"Use u(Xt) ≤ r(X)u(t) to bound the normalized slice. Impose finite homogeneous linear "+
-			"inequalities on the cone and retain actual decompositions within any strict budget."),
+		"Take the infimum over decompositions in the same format. Concatenation gives "+
+			"subadditivity and the ultrametric bound controls the unit. Use u(Xt) ≤ r(X)u(t) "+
+			"to bound the normalized slice. Impose finite homogeneous linear inequalities on "+
+			"the cone and retain actual decompositions within any strict budget."),
 })}
 
 var OrbitExtraction = orbitExtractionThm{family.Add(registry.ProofEntry{
 	Name: "OrbitExtraction",
-	Key:  "prop_abfe59f6d13390db",
+	Key:  "prop_695b4a5dfa6e6167",
 	Reading: "For a target X the normalized orbit cone contains a " +
 		"multiplicative q such that q(X) < b implies u(Xⁿ) < bⁿ eventually.",
 	Deps: []registry.EntryLike{
@@ -164,7 +164,7 @@ var OrbitExtraction = orbitExtractionThm{family.Add(registry.ProofEntry{
 			"nf_prime(K, P)",
 			"&0 < t",
 			"geom_price(field_ring(K), H)",
-			"S ⊆ {x:num → real | vec⟨2⟩(real_of_num(0), x)}",
+			"S ⊆ vec_plane",
 			"S ≠ ∅",
 			"site_tensor_on(field_ring(K), S, T)",
 			"site_nonzero(field_ring(K), T)",
@@ -181,14 +181,14 @@ var OrbitExtraction = orbitExtractionThm{family.Add(registry.ProofEntry{
 			"        q(T) < b ⇒ " +
 			"        ∃N:num. ∀n:num. N ≤ n ⇒ tensor_hull(K, P, t, H, S, w, modular_power(T, n)) < b ^ n)",
 	},
-		"A19 · §4 · Price/Envelope/Extract. Check compactness of the normalized slice, "+
-			"commutation of translations and the target power condition of P18. Read each "+
-			"eigenvalue at the unit. Project onto a nonzero entry to obtain strict positivity."),
+		"Check compactness of the normalized slice, commutation of translations and "+
+			"the target power condition of CommutingConeEigenvector. Read each eigenvalue "+
+			"at the unit. Project onto a nonzero entry to obtain strict positivity."),
 })}
 
 var EnvelopeMinorant = envelopeMinorantThm{family.Add(registry.ProofEntry{
 	Name: "EnvelopeMinorant",
-	Key:  "prop_e9d576bbd1f2c66e",
+	Key:  "prop_9b05e4cae8c64420",
 	Reading: "For each nonzero X there is a minorant m = w log q ≤ p₀ additive on " +
 		"products, monotone under integral restrictions and satisfying a soft upper bound on " +
 		"ordinary sums. Every B > m(X) is eventually attainable by finite decompositions of Xⁿ.",
@@ -214,7 +214,7 @@ var EnvelopeMinorant = envelopeMinorantThm{family.Add(registry.ProofEntry{
 			"nf_prime(K, P)",
 			"&0 < t",
 			"geom_price(field_ring(K), H)",
-			"S ⊆ {x:num → real | vec⟨2⟩(real_of_num(0), x)}",
+			"S ⊆ vec_plane",
 			"S ≠ ∅",
 			"site_tensor_on(field_ring(K), S, T)",
 			"site_nonzero(field_ring(K), T)",
@@ -230,20 +230,20 @@ var EnvelopeMinorant = envelopeMinorantThm{family.Add(registry.ProofEntry{
 			"                r ∈ tensor_hull_costs(K, P, t, H, S, w, modular_power(T, n)) ∧ " +
 			"                r < exp(&n * b / w))",
 	},
-		"A12 · §4 · Price/Envelope/Minorant. Fix w above the width of the target. Carry out the "+
-			"hull and orbit constructions of A18 and A19 on all finite plane supports together at "+
-			"this same positive w. Identify extensions by unit legs and retain the translated sum "+
-			"and integral restriction inequalities in the cone. Use P18 with the growth constraint "+
-			"on the target. For a sum on any support S, group its nth power by multiplicity. Bound "+
-			"each binomial multiplicity by a shared diagonal of price W(S) times its log using G12. "+
-			"The remaining w log(n+1) vanishes after division by n, yielding the soft bound at width "+
-			"W(S), including the maximum at zero. For b above the target price, apply the growth "+
-			"constraint with exp(b/w) and take an actual decomposition from the strict hull bound."),
+		"Fix w above the width of the target. Carry out the hull and orbit constructions of "+
+			"SubadditiveHull and OrbitExtraction on all finite plane supports together at this same "+
+			"positive w. Identify extensions by unit legs and retain the translated sum and integral "+
+			"restriction inequalities in the cone. Use CommutingConeEigenvector with the growth "+
+			"constraint on the target. For a sum on any support S, group its nth power by multiplicity. "+
+			"Bound each binomial multiplicity by a shared diagonal of price W(S) times its log using "+
+			"SoftDirectSum. The remaining w log(n+1) vanishes after division by n, yielding the soft "+
+			"bound at width W(S), including the maximum at zero. For b above the target price, apply the "+
+			"growth constraint with exp(b/w) and take an actual decomposition from the strict hull bound."),
 })}
 
 var LocalAffordableSplit = localAffordableSplitThm{family.Add(registry.ProofEntry{
 	Name: "LocalAffordableSplit",
-	Key:  "prop_99d52527bd85d917",
+	Key:  "prop_69e08a516edb02d8",
 	Reading: "For a nonzero integral test, a finite set of finite places " +
 		"and λ > 0 there are local samples bounded by the original costs " +
 		"with an ordinary-sum bound and nonnegative product score on the test.",
@@ -262,7 +262,7 @@ var LocalAffordableSplit = localAffordableSplitThm{family.Add(registry.ProofEntr
 			"∀t:real.",
 		Hypotheses: []string{
 			"nf_host(K)",
-			"S ⊆ {x:num → real | vec⟨2⟩(real_of_num(0), x)}",
+			"S ⊆ vec_plane",
 			"S ≠ ∅",
 			"site_tensor_on(field_ring(K), S, T)",
 			"site_nonzero(field_ring(K), T)",
@@ -277,16 +277,15 @@ var LocalAffordableSplit = localAffordableSplitThm{family.Add(registry.ProofEntr
 			"    tensor_sample_score(K, S, T, H, V, t, p) ∧ " +
 			"    (∀P:set(complex). P ∈ V ⇒ tensor_minorant(K, P, t, H, p(P)))",
 	},
-		"A93 · §4 · Envelope/Admissible. Start A12 from the original cost for the "+
-			"supplied price. Separate large-norm summands at the threshold. Use the sum bound "+
-			"for H on these and the ultrametric inequality on the rest. Choose a common power "+
-			"threshold across places, apply the assumed height comparison to the resulting "+
-			"affordable splits and let δ tend to zero. Wire equality is imposed later."),
+		"Start EnvelopeMinorant from the original cost for the supplied price. Separate large-norm "+
+			"summands at the threshold. Use the sum bound for H on these and the ultrametric inequality on "+
+			"the rest. Choose a common power threshold across places, apply the assumed height comparison "+
+			"to the resulting affordable splits and let δ tend to zero. Wire equality is imposed later."),
 })}
 
 var WireConcatenationTight = wireConcatenationTightThm{family.Add(registry.ProofEntry{
 	Name: "WireConcatenationTight",
-	Key:  "prop_36d9dc71ed6abbe9",
+	Key:  "prop_4e14552237a56f0b",
 	Reading: "For any fixed nonzero integral test all wires can attain their H prices " +
 		"simultaneously while the score including its archimedean term remains nonnegative.",
 	Deps: []registry.EntryLike{
@@ -305,7 +304,7 @@ var WireConcatenationTight = wireConcatenationTightThm{family.Add(registry.Proof
 			"∀t:real.",
 		Hypotheses: []string{
 			"nf_host(K)",
-			"S ⊆ {x:num → real | vec⟨2⟩(real_of_num(0), x)}",
+			"S ⊆ vec_plane",
 			"S ≠ ∅",
 			"site_tensor_on(field_ring(K), S, T)",
 			"site_nonzero(field_ring(K), T)",
@@ -321,8 +320,8 @@ var WireConcatenationTight = wireConcatenationTightThm{family.Add(registry.Proof
 			"    (∀P:set(complex). P ∈ V ⇒ tensor_minorant(K, P, t, H, p(P))) ∧ " +
 			"    (∀P:set(complex). P ∈ V ⇒ tensor_tight(H, p(P), 2))",
 	},
-		"A48 · §4 · Price/Envelope/Wire. Begin with A93. Concatenate n collinear, equally directed "+
-			"wires by integral contraction so lengths add. Penalize each nonpositive wire deficit by "+
+		"Begin with LocalAffordableSplit. Concatenate n collinear, equally directed wires by "+
+			"integral contraction so lengths add. Penalize each nonpositive wire deficit by "+
 			"translation. Long chains make the average loss vanish. Saturate finite sets of constraints "+
 			"and intersect by compactness. Positive place weights force equality at each place."),
 })}
@@ -353,9 +352,9 @@ var CapRelaySharedTight = capRelaySharedTightThm{family.Add(registry.ProofEntry{
 		},
 		Conclusion: "tensor_tight(H, p, 0)",
 	},
-		"A49 · §4 · Price/Envelope/Relay. Pass any deficit to a larger configuration by integral cap "+
-			"relays. Add the distant points z and −z successively and discard the original sites to obtain a "+
-			"wire lower bound. The new width minus 2‖z‖ tends to zero, forcing the initial deficit to vanish."),
+		"Pass any deficit to a larger configuration by integral cap relays. Add the distant "+
+			"points z and −z successively and discard the original sites to obtain a wire lower "+
+			"bound. The new width minus 2‖z‖ tends to zero, forcing the initial deficit to vanish."),
 })}
 
 var UpgradeLocalPrice = upgradeLocalPriceThm{family.Add(registry.ProofEntry{
@@ -384,14 +383,14 @@ var UpgradeLocalPrice = upgradeLocalPriceThm{family.Add(registry.ProofEntry{
 		},
 		Conclusion: "local_price(K, P, t, p)",
 	},
-		"A13 · §4 · Price/Envelope/Relay. Group by shared labels. Classify powers by type and "+
-			"take logarithmic rates to sharpen the relaxed direct-sum bound to the exact width. Use "+
-			"identities and integral contractions to check the original tensor and repeated legs."),
+		"Group by shared labels. Classify powers by type and take logarithmic rates "+
+			"to sharpen the relaxed direct-sum bound to the exact width. Use identities "+
+			"and integral contractions to check the original tensor and repeated legs."),
 })}
 
 var LocalSelection = localSelectionThm{family.Add(registry.ProofEntry{
 	Name: "LocalSelection",
-	Key:  "prop_a49807a1e6a19d31",
+	Key:  "prop_7afdc12b5aee12a4",
 	Reading: "Given H over a field containing i, a positive λ, finitely many finite places and a " +
 		"nonzero integral test, one family of local samples satisfies the finite product inequality.",
 	Deps: []registry.EntryLike{
@@ -407,7 +406,7 @@ var LocalSelection = localSelectionThm{family.Add(registry.ProofEntry{
 			"∀t:real.",
 		Hypotheses: []string{
 			"nf_host(K)",
-			"S ⊆ {x:num → real | vec⟨2⟩(real_of_num(0), x)}",
+			"S ⊆ vec_plane",
 			"S ≠ ∅",
 			"site_tensor_on(field_ring(K), S, T)",
 			"site_nonzero(field_ring(K), T)",
@@ -421,7 +420,6 @@ var LocalSelection = localSelectionThm{family.Add(registry.ProofEntry{
 		Conclusion: "∃p:(set(complex) → site_tensor(complex, num → real) → real). " +
 			"    tensor_sample(K, S, T, H, V, t, p)",
 	},
-		"A04 · §4.3 · Price/Envelope/Close. Use A13 to obtain the price laws "+
-			"with the original cost bound at every place. Choose the samples "+
-			"after fixing the test, so different tests may use different families."),
+		"Use UpgradeLocalPrice to obtain the price laws with the original cost bound at every place. "+
+			"Choose the samples after fixing the test, so different tests may use different families."),
 })}

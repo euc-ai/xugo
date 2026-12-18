@@ -8,6 +8,7 @@ package complex_matrix
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	"github.com/euc-ai/xugo/library/registry"
@@ -36,7 +37,7 @@ func (th complexMatrixAdjointDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th complexMatrixAdjointDefThm) At(M Typed[Fun2[Nat, Nat, Complex]], i, j Typed[Nat]) Fact {
+func (th complexMatrixAdjointDefThm) At(M ext.Typed[ext.Fun2[Nat, Nat, Complex]], i, j ext.Typed[Nat]) Fact {
 	return At(th.entry, M, i, j)
 }
 
@@ -48,7 +49,7 @@ func (th hermitianPositiveInverseThm) DepName() string { return th.entry.Name }
 
 func (th hermitianPositiveInverseThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th hermitianPositiveInverseThm) At(r Typed[Nat], H Typed[Fun2[Nat, Nat, Complex]]) Fact {
+func (th hermitianPositiveInverseThm) At(r ext.Typed[Nat], H ext.Typed[ext.Fun2[Nat, Nat, Complex]]) Fact {
 	return At(th.entry, r, H)
 }
 
@@ -60,6 +61,6 @@ func (th realifiedDeterminantThm) DepName() string { return th.entry.Name }
 
 func (th realifiedDeterminantThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th realifiedDeterminantThm) At(k Typed[Nat], M Typed[Fun2[Nat, Nat, Complex]]) Fact {
+func (th realifiedDeterminantThm) At(k ext.Typed[Nat], M ext.Typed[ext.Fun2[Nat, Nat, Complex]]) Fact {
 	return At(th.entry, k, M)
 }

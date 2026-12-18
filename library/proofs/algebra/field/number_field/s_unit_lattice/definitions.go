@@ -25,16 +25,13 @@ var SPlacesDef = sPlacesDefThm{family.Define(registry.DefEntry{
 
 var SUnitsDef = sUnitsDefThm{family.Define(registry.DefEntry{
 	Name:  "SUnitsDef",
-	Key:   "prop_aab8b9f3860ecd2c",
+	Key:   "prop_72db37a43a1796cb",
 	Deps:  []registry.EntryLike{},
 	Const: "s_units",
 	Type:  "field_ops(complex) → set(set(complex)) → set(complex)",
 	Equations: []string{
 		"∀K:field_ops(complex). ∀S:set(set(complex)). " +
-			"    s_units(K, S) = " +
-			"    {x:complex | " +
-			"        x ∈ field_units(K).carrier ∧ " +
-			"        (∀P:set(complex). nf_prime(K, P) ∧ P ∉ S ⇒ nf_order(K, P, x) = int_of_num(0))}",
+			"    s_units(K, S) = {x:complex | x ∈ field_units(K).carrier ∧ nf_support(K, x) ⊆ S}",
 	},
 })}
 

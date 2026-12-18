@@ -8,6 +8,7 @@ package complex_derivative
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
@@ -33,7 +34,7 @@ func (th cauchyRiemannThm) DepName() string { return th.entry.Name }
 
 func (th cauchyRiemannThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cauchyRiemannThm) At(f Typed[Fun[Complex, Complex]], c, l Typed[Complex]) Fact {
+func (th cauchyRiemannThm) At(f ext.Typed[ext.Fun[Complex, Complex]], c, l ext.Typed[Complex]) Fact {
 	return At(th.entry, f, c, l)
 }
 
@@ -53,7 +54,7 @@ func (th cauchyRiemannConverseThm) DepName() string { return th.entry.Name }
 
 func (th cauchyRiemannConverseThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cauchyRiemannConverseThm) At(f Typed[Fun[Complex, Complex]], ux, uy, vx, vy Typed[Fun[Complex, Real]], c Typed[Complex], r Typed[Real]) Fact {
+func (th cauchyRiemannConverseThm) At(f ext.Typed[ext.Fun[Complex, Complex]], ux, uy, vx, vy ext.Typed[ext.Fun[Complex, Real]], c ext.Typed[Complex], r ext.Typed[Real]) Fact {
 	return At(th.entry, f, ux, uy, vx, vy, c, r)
 }
 
@@ -69,7 +70,7 @@ func (th complexDerivativeAtDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th complexDerivativeAtDefThm) At(f Typed[Fun[Complex, Complex]], c, l Typed[Complex]) Fact {
+func (th complexDerivativeAtDefThm) At(f ext.Typed[ext.Fun[Complex, Complex]], c, l ext.Typed[Complex]) Fact {
 	return At(th.entry, f, c, l)
 }
 
@@ -81,7 +82,7 @@ func (th continuousAlongLineThm) DepName() string { return th.entry.Name }
 
 func (th continuousAlongLineThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th continuousAlongLineThm) At(g Typed[Fun[Complex, Complex]], z, w Typed[Complex], t_0 Typed[Real]) Fact {
+func (th continuousAlongLineThm) At(g ext.Typed[ext.Fun[Complex, Complex]], z, w ext.Typed[Complex], t_0 ext.Typed[Real]) Fact {
 	return At(th.entry, g, z, w, t_0)
 }
 
@@ -93,7 +94,7 @@ func (th derivativeAddThm) DepName() string { return th.entry.Name }
 
 func (th derivativeAddThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th derivativeAddThm) At(f, g Typed[Fun[Complex, Complex]], c, l, m Typed[Complex]) Fact {
+func (th derivativeAddThm) At(f, g ext.Typed[ext.Fun[Complex, Complex]], c, l, m ext.Typed[Complex]) Fact {
 	return At(th.entry, f, g, c, l, m)
 }
 
@@ -105,7 +106,7 @@ func (th derivativeAddThm) Read(instance any) derivativeAddReading {
 	return derivativeAddReading{fact: Read(th.entry, instance)}
 }
 
-func (th derivativeAddReading) At(g Typed[Fun[Complex, Complex]], m Typed[Complex]) Fact {
+func (th derivativeAddReading) At(g ext.Typed[ext.Fun[Complex, Complex]], m ext.Typed[Complex]) Fact {
 	return th.fact.At(g, m)
 }
 
@@ -117,7 +118,7 @@ func (th derivativeAlongLineThm) DepName() string { return th.entry.Name }
 
 func (th derivativeAlongLineThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th derivativeAlongLineThm) At(f Typed[Fun[Complex, Complex]], z, w, l Typed[Complex], t_0 Typed[Real]) Fact {
+func (th derivativeAlongLineThm) At(f ext.Typed[ext.Fun[Complex, Complex]], z, w, l ext.Typed[Complex], t_0 ext.Typed[Real]) Fact {
 	return At(th.entry, f, z, w, l, t_0)
 }
 
@@ -129,7 +130,7 @@ func (th derivativeCaratheodoryThm) DepName() string { return th.entry.Name }
 
 func (th derivativeCaratheodoryThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th derivativeCaratheodoryThm) At(f Typed[Fun[Complex, Complex]], c, l Typed[Complex]) Fact {
+func (th derivativeCaratheodoryThm) At(f ext.Typed[ext.Fun[Complex, Complex]], c, l ext.Typed[Complex]) Fact {
 	return At(th.entry, f, c, l)
 }
 
@@ -141,7 +142,7 @@ func (th derivativeChainThm) DepName() string { return th.entry.Name }
 
 func (th derivativeChainThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th derivativeChainThm) At(f, g Typed[Fun[Complex, Complex]], c, l, m Typed[Complex]) Fact {
+func (th derivativeChainThm) At(f, g ext.Typed[ext.Fun[Complex, Complex]], c, l, m ext.Typed[Complex]) Fact {
 	return At(th.entry, f, g, c, l, m)
 }
 
@@ -153,7 +154,7 @@ func (th derivativeChainThm) Read(instance any) derivativeChainReading {
 	return derivativeChainReading{fact: Read(th.entry, instance)}
 }
 
-func (th derivativeChainReading) At(f Typed[Fun[Complex, Complex]], l Typed[Complex]) Fact {
+func (th derivativeChainReading) At(f ext.Typed[ext.Fun[Complex, Complex]], l ext.Typed[Complex]) Fact {
 	return th.fact.At(f, l)
 }
 
@@ -165,7 +166,7 @@ func (th derivativeConstThm) DepName() string { return th.entry.Name }
 
 func (th derivativeConstThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th derivativeConstThm) At(c, k Typed[Complex]) Fact {
+func (th derivativeConstThm) At(c, k ext.Typed[Complex]) Fact {
 	return At(th.entry, c, k)
 }
 
@@ -177,7 +178,7 @@ func (th derivativeContinuousThm) DepName() string { return th.entry.Name }
 
 func (th derivativeContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th derivativeContinuousThm) At(f Typed[Fun[Complex, Complex]], c, l Typed[Complex]) Fact {
+func (th derivativeContinuousThm) At(f ext.Typed[ext.Fun[Complex, Complex]], c, l ext.Typed[Complex]) Fact {
 	return At(th.entry, f, c, l)
 }
 
@@ -197,7 +198,7 @@ func (th derivativeDivThm) DepName() string { return th.entry.Name }
 
 func (th derivativeDivThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th derivativeDivThm) At(f, g Typed[Fun[Complex, Complex]], c, l, m Typed[Complex]) Fact {
+func (th derivativeDivThm) At(f, g ext.Typed[ext.Fun[Complex, Complex]], c, l, m ext.Typed[Complex]) Fact {
 	return At(th.entry, f, g, c, l, m)
 }
 
@@ -209,7 +210,7 @@ func (th derivativeDivThm) Read(instance any) derivativeDivReading {
 	return derivativeDivReading{fact: Read(th.entry, instance)}
 }
 
-func (th derivativeDivReading) At(g Typed[Fun[Complex, Complex]], m Typed[Complex]) Fact {
+func (th derivativeDivReading) At(g ext.Typed[ext.Fun[Complex, Complex]], m ext.Typed[Complex]) Fact {
 	return th.fact.At(g, m)
 }
 
@@ -221,7 +222,7 @@ func (th derivativeFromQuadraticRemainderThm) DepName() string { return th.entry
 
 func (th derivativeFromQuadraticRemainderThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th derivativeFromQuadraticRemainderThm) At(f Typed[Fun[Complex, Complex]], c, L Typed[Complex], K, d Typed[Real]) Fact {
+func (th derivativeFromQuadraticRemainderThm) At(f ext.Typed[ext.Fun[Complex, Complex]], c, L ext.Typed[Complex], K, d ext.Typed[Real]) Fact {
 	return At(th.entry, f, c, L, K, d)
 }
 
@@ -233,7 +234,7 @@ func (th derivativeIdThm) DepName() string { return th.entry.Name }
 
 func (th derivativeIdThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th derivativeIdThm) At(c Typed[Complex]) Fact {
+func (th derivativeIdThm) At(c ext.Typed[Complex]) Fact {
 	return At(th.entry, c)
 }
 
@@ -245,7 +246,7 @@ func (th derivativeIncrementThm) DepName() string { return th.entry.Name }
 
 func (th derivativeIncrementThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th derivativeIncrementThm) At(f Typed[Fun[Complex, Complex]], c, l Typed[Complex]) Fact {
+func (th derivativeIncrementThm) At(f ext.Typed[ext.Fun[Complex, Complex]], c, l ext.Typed[Complex]) Fact {
 	return At(th.entry, f, c, l)
 }
 
@@ -257,7 +258,7 @@ func (th derivativeInvThm) DepName() string { return th.entry.Name }
 
 func (th derivativeInvThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th derivativeInvThm) At(g Typed[Fun[Complex, Complex]], c, m Typed[Complex]) Fact {
+func (th derivativeInvThm) At(g ext.Typed[ext.Fun[Complex, Complex]], c, m ext.Typed[Complex]) Fact {
 	return At(th.entry, g, c, m)
 }
 
@@ -277,7 +278,7 @@ func (th derivativeInverseThm) DepName() string { return th.entry.Name }
 
 func (th derivativeInverseThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th derivativeInverseThm) At(f, g Typed[Fun[Complex, Complex]], c, l Typed[Complex], d Typed[Real]) Fact {
+func (th derivativeInverseThm) At(f, g ext.Typed[ext.Fun[Complex, Complex]], c, l ext.Typed[Complex], d ext.Typed[Real]) Fact {
 	return At(th.entry, f, g, c, l, d)
 }
 
@@ -289,7 +290,7 @@ func (th derivativeInverseThm) Read(instance any) derivativeInverseReading {
 	return derivativeInverseReading{fact: Read(th.entry, instance)}
 }
 
-func (th derivativeInverseReading) At(f Typed[Fun[Complex, Complex]], l Typed[Complex], d Typed[Real]) Fact {
+func (th derivativeInverseReading) At(f ext.Typed[ext.Fun[Complex, Complex]], l ext.Typed[Complex], d ext.Typed[Real]) Fact {
 	return th.fact.At(f, l, d)
 }
 
@@ -301,7 +302,7 @@ func (th derivativeLocalThm) DepName() string { return th.entry.Name }
 
 func (th derivativeLocalThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th derivativeLocalThm) At(f, g Typed[Fun[Complex, Complex]], c, l Typed[Complex], d Typed[Real]) Fact {
+func (th derivativeLocalThm) At(f, g ext.Typed[ext.Fun[Complex, Complex]], c, l ext.Typed[Complex], d ext.Typed[Real]) Fact {
 	return At(th.entry, f, g, c, l, d)
 }
 
@@ -313,7 +314,7 @@ func (th derivativeLocalThm) Read(instance any) derivativeLocalReading {
 	return derivativeLocalReading{fact: Read(th.entry, instance)}
 }
 
-func (th derivativeLocalReading) At(f Typed[Fun[Complex, Complex]], d Typed[Real]) Fact {
+func (th derivativeLocalReading) At(f ext.Typed[ext.Fun[Complex, Complex]], d ext.Typed[Real]) Fact {
 	return th.fact.At(f, d)
 }
 
@@ -325,7 +326,7 @@ func (th derivativeMulThm) DepName() string { return th.entry.Name }
 
 func (th derivativeMulThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th derivativeMulThm) At(f, g Typed[Fun[Complex, Complex]], c, l, m Typed[Complex]) Fact {
+func (th derivativeMulThm) At(f, g ext.Typed[ext.Fun[Complex, Complex]], c, l, m ext.Typed[Complex]) Fact {
 	return At(th.entry, f, g, c, l, m)
 }
 
@@ -337,7 +338,7 @@ func (th derivativeMulThm) Read(instance any) derivativeMulReading {
 	return derivativeMulReading{fact: Read(th.entry, instance)}
 }
 
-func (th derivativeMulReading) At(g Typed[Fun[Complex, Complex]], m Typed[Complex]) Fact {
+func (th derivativeMulReading) At(g ext.Typed[ext.Fun[Complex, Complex]], m ext.Typed[Complex]) Fact {
 	return th.fact.At(g, m)
 }
 
@@ -349,7 +350,7 @@ func (th derivativeNegThm) DepName() string { return th.entry.Name }
 
 func (th derivativeNegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th derivativeNegThm) At(f Typed[Fun[Complex, Complex]], c, l Typed[Complex]) Fact {
+func (th derivativeNegThm) At(f ext.Typed[ext.Fun[Complex, Complex]], c, l ext.Typed[Complex]) Fact {
 	return At(th.entry, f, c, l)
 }
 
@@ -369,7 +370,7 @@ func (th derivativePowThm) DepName() string { return th.entry.Name }
 
 func (th derivativePowThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th derivativePowThm) At(n Typed[Nat], c Typed[Complex]) Fact {
+func (th derivativePowThm) At(n ext.Typed[Nat], c ext.Typed[Complex]) Fact {
 	return At(th.entry, n, c)
 }
 
@@ -381,7 +382,7 @@ func (th derivativeScaleThm) DepName() string { return th.entry.Name }
 
 func (th derivativeScaleThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th derivativeScaleThm) At(f Typed[Fun[Complex, Complex]], c, l, k Typed[Complex]) Fact {
+func (th derivativeScaleThm) At(f ext.Typed[ext.Fun[Complex, Complex]], c, l, k ext.Typed[Complex]) Fact {
 	return At(th.entry, f, c, l, k)
 }
 
@@ -393,7 +394,7 @@ func (th derivativeScaleThm) Read(instance any) derivativeScaleReading {
 	return derivativeScaleReading{fact: Read(th.entry, instance)}
 }
 
-func (th derivativeScaleReading) At(k Typed[Complex]) Fact {
+func (th derivativeScaleReading) At(k ext.Typed[Complex]) Fact {
 	return th.fact.At(k)
 }
 
@@ -405,7 +406,7 @@ func (th derivativeSubThm) DepName() string { return th.entry.Name }
 
 func (th derivativeSubThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th derivativeSubThm) At(f, g Typed[Fun[Complex, Complex]], c, l, m Typed[Complex]) Fact {
+func (th derivativeSubThm) At(f, g ext.Typed[ext.Fun[Complex, Complex]], c, l, m ext.Typed[Complex]) Fact {
 	return At(th.entry, f, g, c, l, m)
 }
 
@@ -417,7 +418,7 @@ func (th derivativeSubThm) Read(instance any) derivativeSubReading {
 	return derivativeSubReading{fact: Read(th.entry, instance)}
 }
 
-func (th derivativeSubReading) At(g Typed[Fun[Complex, Complex]], m Typed[Complex]) Fact {
+func (th derivativeSubReading) At(g ext.Typed[ext.Fun[Complex, Complex]], m ext.Typed[Complex]) Fact {
 	return th.fact.At(g, m)
 }
 
@@ -429,7 +430,7 @@ func (th derivativeUniqueThm) DepName() string { return th.entry.Name }
 
 func (th derivativeUniqueThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th derivativeUniqueThm) At(f Typed[Fun[Complex, Complex]], c, l, m Typed[Complex]) Fact {
+func (th derivativeUniqueThm) At(f ext.Typed[ext.Fun[Complex, Complex]], c, l, m ext.Typed[Complex]) Fact {
 	return At(th.entry, f, c, l, m)
 }
 
@@ -441,7 +442,7 @@ func (th derivativeUniqueThm) Read(instance any) derivativeUniqueReading {
 	return derivativeUniqueReading{fact: Read(th.entry, instance)}
 }
 
-func (th derivativeUniqueReading) At(m Typed[Complex]) Fact {
+func (th derivativeUniqueReading) At(m ext.Typed[Complex]) Fact {
 	return th.fact.At(m)
 }
 
@@ -453,7 +454,7 @@ func (th derivativeZeroConstantThm) DepName() string { return th.entry.Name }
 
 func (th derivativeZeroConstantThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th derivativeZeroConstantThm) At(f Typed[Fun[Complex, Complex]], c Typed[Complex], r Typed[Real], z Typed[Complex]) Fact {
+func (th derivativeZeroConstantThm) At(f ext.Typed[ext.Fun[Complex, Complex]], c ext.Typed[Complex], r ext.Typed[Real], z ext.Typed[Complex]) Fact {
 	return At(th.entry, f, c, r, z)
 }
 
@@ -465,7 +466,7 @@ func (th derivativeZeroConstantOnConvexThm) DepName() string { return th.entry.N
 
 func (th derivativeZeroConstantOnConvexThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th derivativeZeroConstantOnConvexThm) At(f Typed[Fun[Complex, Complex]], U Typed[Set[Complex]], z, w Typed[Complex]) Fact {
+func (th derivativeZeroConstantOnConvexThm) At(f ext.Typed[ext.Fun[Complex, Complex]], U ext.Typed[ext.Set[Complex]], z, w ext.Typed[Complex]) Fact {
 	return At(th.entry, f, U, z, w)
 }
 
@@ -477,7 +478,7 @@ func (th derivativeZeroConstantOnConvexThm) Read(instance any) derivativeZeroCon
 	return derivativeZeroConstantOnConvexReading{fact: Read(th.entry, instance)}
 }
 
-func (th derivativeZeroConstantOnConvexReading) At(f Typed[Fun[Complex, Complex]], w *Member[Complex, on.Any]) proof.PremiseGroup {
+func (th derivativeZeroConstantOnConvexReading) At(f ext.Typed[ext.Fun[Complex, Complex]], w *proof.Member[Complex, on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(f, w), w)
 }
 
@@ -489,7 +490,7 @@ func (th holomorphicOnAddThm) DepName() string { return th.entry.Name }
 
 func (th holomorphicOnAddThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th holomorphicOnAddThm) At(s Typed[Set[Complex]], f, g Typed[Fun[Complex, Complex]]) Fact {
+func (th holomorphicOnAddThm) At(s ext.Typed[ext.Set[Complex]], f, g ext.Typed[ext.Fun[Complex, Complex]]) Fact {
 	return At(th.entry, s, f, g)
 }
 
@@ -501,7 +502,7 @@ func (th holomorphicOnAddThm) Read(instance any) holomorphicOnAddReading {
 	return holomorphicOnAddReading{fact: Read(th.entry, instance)}
 }
 
-func (th holomorphicOnAddReading) At(g Typed[Fun[Complex, Complex]]) Fact {
+func (th holomorphicOnAddReading) At(g ext.Typed[ext.Fun[Complex, Complex]]) Fact {
 	return th.fact.At(g)
 }
 
@@ -513,7 +514,7 @@ func (th holomorphicOnAgreeThm) DepName() string { return th.entry.Name }
 
 func (th holomorphicOnAgreeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th holomorphicOnAgreeThm) At(s Typed[Set[Complex]], f, h Typed[Fun[Complex, Complex]]) Fact {
+func (th holomorphicOnAgreeThm) At(s ext.Typed[ext.Set[Complex]], f, h ext.Typed[ext.Fun[Complex, Complex]]) Fact {
 	return At(th.entry, s, f, h)
 }
 
@@ -525,7 +526,7 @@ func (th holomorphicOnAgreeThm) Read(instance any) holomorphicOnAgreeReading {
 	return holomorphicOnAgreeReading{fact: Read(th.entry, instance)}
 }
 
-func (th holomorphicOnAgreeReading) At(f Typed[Fun[Complex, Complex]]) Fact {
+func (th holomorphicOnAgreeReading) At(f ext.Typed[ext.Fun[Complex, Complex]]) Fact {
 	return th.fact.At(f)
 }
 
@@ -537,7 +538,7 @@ func (th holomorphicOnComposeThm) DepName() string { return th.entry.Name }
 
 func (th holomorphicOnComposeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th holomorphicOnComposeThm) At(s, t Typed[Set[Complex]], f, g Typed[Fun[Complex, Complex]]) Fact {
+func (th holomorphicOnComposeThm) At(s, t ext.Typed[ext.Set[Complex]], f, g ext.Typed[ext.Fun[Complex, Complex]]) Fact {
 	return At(th.entry, s, t, f, g)
 }
 
@@ -549,7 +550,7 @@ func (th holomorphicOnComposeThm) Read(instance any) holomorphicOnComposeReading
 	return holomorphicOnComposeReading{fact: Read(th.entry, instance)}
 }
 
-func (th holomorphicOnComposeReading) At(t Typed[Set[Complex]], f Typed[Fun[Complex, Complex]]) Fact {
+func (th holomorphicOnComposeReading) At(t ext.Typed[ext.Set[Complex]], f ext.Typed[ext.Fun[Complex, Complex]]) Fact {
 	return th.fact.At(t, f)
 }
 
@@ -561,7 +562,7 @@ func (th holomorphicOnConstThm) DepName() string { return th.entry.Name }
 
 func (th holomorphicOnConstThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th holomorphicOnConstThm) At(s Typed[Set[Complex]], k Typed[Complex]) Fact {
+func (th holomorphicOnConstThm) At(s ext.Typed[ext.Set[Complex]], k ext.Typed[Complex]) Fact {
 	return At(th.entry, s, k)
 }
 
@@ -573,7 +574,7 @@ func (th holomorphicOnContinuousThm) DepName() string { return th.entry.Name }
 
 func (th holomorphicOnContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th holomorphicOnContinuousThm) At(s Typed[Set[Complex]], f Typed[Fun[Complex, Complex]]) Fact {
+func (th holomorphicOnContinuousThm) At(s ext.Typed[ext.Set[Complex]], f ext.Typed[ext.Fun[Complex, Complex]]) Fact {
 	return At(th.entry, s, f)
 }
 
@@ -593,7 +594,7 @@ func (th holomorphicOnContinuousAtThm) DepName() string { return th.entry.Name }
 
 func (th holomorphicOnContinuousAtThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th holomorphicOnContinuousAtThm) At(s Typed[Set[Complex]], f Typed[Fun[Complex, Complex]], z Typed[Complex]) Fact {
+func (th holomorphicOnContinuousAtThm) At(s ext.Typed[ext.Set[Complex]], f ext.Typed[ext.Fun[Complex, Complex]], z ext.Typed[Complex]) Fact {
 	return At(th.entry, s, f, z)
 }
 
@@ -605,7 +606,7 @@ func (th holomorphicOnContinuousAtThm) Read(instance any) holomorphicOnContinuou
 	return holomorphicOnContinuousAtReading{fact: Read(th.entry, instance)}
 }
 
-func (th holomorphicOnContinuousAtReading) At(z *Member[Complex, on.Any]) proof.PremiseGroup {
+func (th holomorphicOnContinuousAtReading) At(z *proof.Member[Complex, on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(z), z)
 }
 
@@ -621,7 +622,7 @@ func (th holomorphicOnDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th holomorphicOnDefThm) At(s Typed[Set[Complex]], f Typed[Fun[Complex, Complex]]) Fact {
+func (th holomorphicOnDefThm) At(s ext.Typed[ext.Set[Complex]], f ext.Typed[ext.Fun[Complex, Complex]]) Fact {
 	return At(th.entry, s, f)
 }
 
@@ -633,7 +634,7 @@ func (th holomorphicOnDivThm) DepName() string { return th.entry.Name }
 
 func (th holomorphicOnDivThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th holomorphicOnDivThm) At(s Typed[Set[Complex]], f, g Typed[Fun[Complex, Complex]]) Fact {
+func (th holomorphicOnDivThm) At(s ext.Typed[ext.Set[Complex]], f, g ext.Typed[ext.Fun[Complex, Complex]]) Fact {
 	return At(th.entry, s, f, g)
 }
 
@@ -645,7 +646,7 @@ func (th holomorphicOnDivThm) Read(instance any) holomorphicOnDivReading {
 	return holomorphicOnDivReading{fact: Read(th.entry, instance)}
 }
 
-func (th holomorphicOnDivReading) At(g Typed[Fun[Complex, Complex]]) Fact {
+func (th holomorphicOnDivReading) At(g ext.Typed[ext.Fun[Complex, Complex]]) Fact {
 	return th.fact.At(g)
 }
 
@@ -657,7 +658,7 @@ func (th holomorphicOnIdThm) DepName() string { return th.entry.Name }
 
 func (th holomorphicOnIdThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th holomorphicOnIdThm) At(s Typed[Set[Complex]]) Fact {
+func (th holomorphicOnIdThm) At(s ext.Typed[ext.Set[Complex]]) Fact {
 	return At(th.entry, s)
 }
 
@@ -669,7 +670,7 @@ func (th holomorphicOnInvThm) DepName() string { return th.entry.Name }
 
 func (th holomorphicOnInvThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th holomorphicOnInvThm) At(s Typed[Set[Complex]], f Typed[Fun[Complex, Complex]]) Fact {
+func (th holomorphicOnInvThm) At(s ext.Typed[ext.Set[Complex]], f ext.Typed[ext.Fun[Complex, Complex]]) Fact {
 	return At(th.entry, s, f)
 }
 
@@ -689,7 +690,7 @@ func (th holomorphicOnMulThm) DepName() string { return th.entry.Name }
 
 func (th holomorphicOnMulThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th holomorphicOnMulThm) At(s Typed[Set[Complex]], f, g Typed[Fun[Complex, Complex]]) Fact {
+func (th holomorphicOnMulThm) At(s ext.Typed[ext.Set[Complex]], f, g ext.Typed[ext.Fun[Complex, Complex]]) Fact {
 	return At(th.entry, s, f, g)
 }
 
@@ -701,7 +702,7 @@ func (th holomorphicOnMulThm) Read(instance any) holomorphicOnMulReading {
 	return holomorphicOnMulReading{fact: Read(th.entry, instance)}
 }
 
-func (th holomorphicOnMulReading) At(g Typed[Fun[Complex, Complex]]) Fact {
+func (th holomorphicOnMulReading) At(g ext.Typed[ext.Fun[Complex, Complex]]) Fact {
 	return th.fact.At(g)
 }
 
@@ -713,7 +714,7 @@ func (th holomorphicOnNegThm) DepName() string { return th.entry.Name }
 
 func (th holomorphicOnNegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th holomorphicOnNegThm) At(s Typed[Set[Complex]], f Typed[Fun[Complex, Complex]]) Fact {
+func (th holomorphicOnNegThm) At(s ext.Typed[ext.Set[Complex]], f ext.Typed[ext.Fun[Complex, Complex]]) Fact {
 	return At(th.entry, s, f)
 }
 
@@ -733,7 +734,7 @@ func (th holomorphicOnPowThm) DepName() string { return th.entry.Name }
 
 func (th holomorphicOnPowThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th holomorphicOnPowThm) At(s Typed[Set[Complex]], f Typed[Fun[Complex, Complex]], n Typed[Nat]) Fact {
+func (th holomorphicOnPowThm) At(s ext.Typed[ext.Set[Complex]], f ext.Typed[ext.Fun[Complex, Complex]], n ext.Typed[Nat]) Fact {
 	return At(th.entry, s, f, n)
 }
 
@@ -745,7 +746,7 @@ func (th holomorphicOnPowThm) Read(instance any) holomorphicOnPowReading {
 	return holomorphicOnPowReading{fact: Read(th.entry, instance)}
 }
 
-func (th holomorphicOnPowReading) At(n Typed[Nat]) Fact {
+func (th holomorphicOnPowReading) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -757,7 +758,7 @@ func (th holomorphicOnSubThm) DepName() string { return th.entry.Name }
 
 func (th holomorphicOnSubThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th holomorphicOnSubThm) At(s Typed[Set[Complex]], f, g Typed[Fun[Complex, Complex]]) Fact {
+func (th holomorphicOnSubThm) At(s ext.Typed[ext.Set[Complex]], f, g ext.Typed[ext.Fun[Complex, Complex]]) Fact {
 	return At(th.entry, s, f, g)
 }
 
@@ -769,7 +770,7 @@ func (th holomorphicOnSubThm) Read(instance any) holomorphicOnSubReading {
 	return holomorphicOnSubReading{fact: Read(th.entry, instance)}
 }
 
-func (th holomorphicOnSubReading) At(g Typed[Fun[Complex, Complex]]) Fact {
+func (th holomorphicOnSubReading) At(g ext.Typed[ext.Fun[Complex, Complex]]) Fact {
 	return th.fact.At(g)
 }
 
@@ -781,7 +782,7 @@ func (th holomorphicOnSubsetThm) DepName() string { return th.entry.Name }
 
 func (th holomorphicOnSubsetThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th holomorphicOnSubsetThm) At(s, t Typed[Set[Complex]], f Typed[Fun[Complex, Complex]]) Fact {
+func (th holomorphicOnSubsetThm) At(s, t ext.Typed[ext.Set[Complex]], f ext.Typed[ext.Fun[Complex, Complex]]) Fact {
 	return At(th.entry, s, t, f)
 }
 
@@ -793,7 +794,7 @@ func (th holomorphicOnSubsetThm) Read(instance any) holomorphicOnSubsetReading {
 	return holomorphicOnSubsetReading{fact: Read(th.entry, instance)}
 }
 
-func (th holomorphicOnSubsetReading) At(t Typed[Set[Complex]]) Fact {
+func (th holomorphicOnSubsetReading) At(t ext.Typed[ext.Set[Complex]]) Fact {
 	return th.fact.At(t)
 }
 
@@ -809,7 +810,7 @@ func (th holomorphicOnSumThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th holomorphicOnSumThm) At[Type0 TypePhantom](s Typed[Set[Complex]], I Typed[Set[Type0]], F Typed[Fun2[Type0, Complex, Complex]]) Fact {
+func (th holomorphicOnSumThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Complex]], I ext.Typed[ext.Set[Type0]], F ext.Typed[ext.Fun2[Type0, Complex, Complex]]) Fact {
 	return th.Inst[Type0]().At(s, I, F)
 }
 
@@ -821,7 +822,7 @@ func (th holomorphicOnSumThm) Read(instance any) holomorphicOnSumReading {
 	return holomorphicOnSumReading{fact: Read(th.entry, instance)}
 }
 
-func (th holomorphicOnSumReading) At[Type0 TypePhantom](s Typed[Set[Complex]], F Typed[Fun2[Type0, Complex, Complex]]) Fact {
+func (th holomorphicOnSumReading) At[Type0 TypePhantom](s ext.Typed[ext.Set[Complex]], F ext.Typed[ext.Fun2[Type0, Complex, Complex]]) Fact {
 	return th.fact.At(s, F)
 }
 
@@ -837,6 +838,30 @@ func (th pathDerivativeAtDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th pathDerivativeAtDefThm) At(γ Typed[Fun[Real, Complex]], t Typed[Real], d Typed[Complex]) Fact {
+func (th pathDerivativeAtDefThm) At(γ ext.Typed[ext.Fun[Real, Complex]], t ext.Typed[Real], d ext.Typed[Complex]) Fact {
 	return At(th.entry, γ, t, d)
+}
+
+type pathDerivativeTimesRealThm struct{ entry *registry.ProofEntry }
+
+func (th pathDerivativeTimesRealThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th pathDerivativeTimesRealThm) DepName() string { return th.entry.Name }
+
+func (th pathDerivativeTimesRealThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th pathDerivativeTimesRealThm) At(γ ext.Typed[ext.Fun[Real, Complex]], g ext.Typed[ext.Fun[Real, Real]], t ext.Typed[Real], d ext.Typed[Complex], e ext.Typed[Real]) Fact {
+	return At(th.entry, γ, g, t, d, e)
+}
+
+type pathDerivativeTimesRealReading struct{ fact Fact }
+
+func (th pathDerivativeTimesRealReading) AsFact() Fact { return th.fact }
+
+func (th pathDerivativeTimesRealThm) Read(instance any) pathDerivativeTimesRealReading {
+	return pathDerivativeTimesRealReading{fact: Read(th.entry, instance)}
+}
+
+func (th pathDerivativeTimesRealReading) At(g ext.Typed[ext.Fun[Real, Real]], e ext.Typed[Real]) Fact {
+	return th.fact.At(g, e)
 }

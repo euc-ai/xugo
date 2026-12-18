@@ -31,9 +31,9 @@ var WeightedSeries = weightedSeriesThm{family.Add(registry.ProofEntry{
 		Conclusion: "(∀n:num. tauberian_sum(a, &n) ≤ &5 * B * &n) ∧ " +
 			"tauberian_extension(tauberian_center(a, r), &0)",
 	},
-		"H30 · §12 · Arith/Prime/Tauberian. Exchange the sums and isolate the prime series divided by "+
-			"s. The discrepancy between each tail sum and its integral converges locally uniformly on Re "+
-			"s > 0. Subtract rζ(s) to cancel the pole and use the Chebyshev bound for the coefficients."),
+		"Exchange the sums and isolate the prime series divided by s. The discrepancy "+
+			"between each tail sum and its integral converges locally uniformly on Re s > 0. "+
+			"Subtract rζ(s) to cancel the pole and use the Chebyshev bound for the coefficients."),
 })}
 
 var CenteredBlocks = centeredBlocksThm{family.Add(registry.ProofEntry{
@@ -55,9 +55,9 @@ var CenteredBlocks = centeredBlocksThm{family.Add(registry.ProofEntry{
 		Conclusion: "(∃l:real. real_sums(λn:num. tauberian_center(a, r, suc(n)) / &suc(n), l)) ∧ " +
 			"(λn:num. tauberian_sum(a, &n) / &n) ⟶ r",
 	},
-		"H31 · §12 · Arith/Prime/Tauberian. Apply Newman’s theorem to the bounded centered "+
-			"coefficients. Monotonicity bounds the centered sums on [n,λn] and [n/λ,n]. Let n grow "+
-			"before letting λ decrease to one. For r = 0 the first block and nonnegativity suffice."),
+		"Apply Newman’s theorem to the bounded centered coefficients. Monotonicity "+
+			"bounds the centered sums on [n,λn] and [n/λ,n]. Let n grow before letting "+
+			"λ decrease to one. For r = 0 the first block and nonnegativity suffice."),
 })}
 
 var PrimeTauberian = primeTauberianThm{family.Add(registry.ProofEntry{
@@ -81,7 +81,6 @@ var PrimeTauberian = primeTauberianThm{family.Add(registry.ProofEntry{
 		},
 		Conclusion: "∃M:real. ∀x:real. M < x ⇒ |tauberian_sum(a, x) - r * x| < ε * x",
 	},
-		"H19 · §12 · Arith/Prime/Tauberian. Check the p^(1−s) normalization of the "+
-			"Frobenius series. Apply the centered series argument and the two monotone "+
-			"block estimates at integer cutoffs, then replace x by its integer part."),
+		"Check the p^(1−s) normalization of the Frobenius series. Apply the centered series argument "+
+			"and the two monotone block estimates at integer cutoffs, then replace x by its integer part."),
 })}

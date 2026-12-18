@@ -1,8 +1,9 @@
 // coordinates.go — a map into ℝⁿ read by its coordinates: each
-// coordinate is a continuous real function on ℝⁿ, a map from a space into
-// ℝⁿ is continuous exactly when its n coordinates are, and continuous at a
-// point where they are, its values near the point being n-vectors; so a
-// linear map carrying ℝᵐ into ℝⁿ is continuous, each of its coordinates
+// coordinate is a continuous real function on ℝⁿ, and so is a linear
+// functional on the plane; a map from a space into ℝⁿ is continuous
+// exactly when its n coordinates are, and continuous at a point where
+// they are, its values near the point being n-vectors; so a linear map
+// carrying ℝᵐ into ℝⁿ is continuous, each of its coordinates
 // a sum of constant multiples of coordinates, and appending a coordinate is
 // continuous from ℝⁿ × ℝ to ℝⁿ⁺¹, so a function continuous at the points
 // of a set W of ℝⁿ⁺¹ is continuous along each slice t ↦ «append»(y, t)
@@ -126,6 +127,52 @@ var CoordinateContinuous = coordinateContinuousThm{family.Add(registry.ProofEntr
 						"so the coordinate, agreeing with the constant 0 on ℝⁿ, is continuous",
 						By(agree, continuous.Eq.Read(constant)))
 				})
+		}),
+})}
+
+// LinearFunctionalContinuous — a linear functional on the plane is
+// continuous: it is the sum of the two coordinates, each scaled by a
+// constant, and sums and products of continuous real functions are
+// continuous.
+var LinearFunctionalContinuous = linearFunctionalContinuousThm{family.Add(registry.ProofEntry{
+	Name: "LinearFunctionalContinuous",
+	Key:  "prop_bf1d526e531eca33",
+	Build: family.Theorem(
+		"∀a:(num → real). "+
+			"    continuous_map(euclidean_topology(2), "+
+			"        real_topology, "+
+			"        λx:(num → real). a(0) * x(0) + a(1) * x(1))",
+		func(arg *Argument, a *Arrow[Nat, Real]) {
+			two := arg.TermAs[Nat]("2")
+			plane := arg.TermAs[Set[Set[Fun[Nat, Real]]]]("euclidean_topology(2)")
+			topology := EuclideanTopology.At(two)
+			scaled := arg.Have(
+				"each coordinate scaled by its constant is continuous",
+				"continuous_map(euclidean_topology(2), real_topology, λx:(num → real). a(0) * x(0)) ∧ "+
+					"continuous_map(euclidean_topology(2), real_topology, λx:(num → real). a(1) * x(1))",
+				By(
+					topology,
+					CoordinateContinuous.At(two, arg.TermAs[Nat]("0")),
+					CoordinateContinuous.At(two, arg.TermAs[Nat]("1")),
+					ConstantContinuous.At(two, arg.TermAs[Real]("a(0)")),
+					ConstantContinuous.At(two, arg.TermAs[Real]("a(1)")),
+					real_valued.ContinuousRealMul.At(
+						plane,
+						arg.TermAs[Fun[Fun[Nat, Real], Real]]("λx:(num → real). a(0)"),
+						arg.TermAs[Fun[Fun[Nat, Real], Real]]("λx:(num → real). x(0)")),
+					real_valued.ContinuousRealMul.At(
+						plane,
+						arg.TermAs[Fun[Fun[Nat, Real], Real]]("λx:(num → real). a(1)"),
+						arg.TermAs[Fun[Fun[Nat, Real], Real]]("λx:(num → real). x(1)"))))
+			arg.Show(
+				"and so is their sum",
+				By(
+					scaled,
+					topology,
+					real_valued.ContinuousRealAdd.At(
+						plane,
+						arg.TermAs[Fun[Fun[Nat, Real], Real]]("λx:(num → real). a(0) * x(0)"),
+						arg.TermAs[Fun[Fun[Nat, Real], Real]]("λx:(num → real). a(1) * x(1)"))))
 		}),
 })}
 

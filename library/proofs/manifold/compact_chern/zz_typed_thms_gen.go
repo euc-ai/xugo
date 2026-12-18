@@ -8,6 +8,7 @@ package compact_chern
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	"github.com/euc-ai/xugo/library/proofs/manifold/smooth_manifold"
@@ -40,7 +41,7 @@ func (th adaptedConnectionsExistThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th adaptedConnectionsExistThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], t Typed[RelativeTriple[Type0]]) Fact {
+func (th adaptedConnectionsExistThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], t ext.Typed[RelativeTriple[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, t)
 }
 
@@ -64,7 +65,7 @@ func (th characterAdditiveThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th characterAdditiveThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], a, b Typed[Set[RelativeTriple[Type0]]], k Typed[Nat]) Fact {
+func (th characterAdditiveThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], a, b ext.Typed[ext.Set[RelativeTriple[Type0]]], k ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, a, b, k)
 }
 
@@ -76,7 +77,7 @@ func (th characterAdditiveThm) Read(instance any) characterAdditiveReading {
 	return characterAdditiveReading{fact: Read(th.entry, instance)}
 }
 
-func (th characterAdditiveReading) At[Type0 TypePhantom](a, b Typed[Set[RelativeTriple[Type0]]], k Typed[Nat]) Fact {
+func (th characterAdditiveReading) At[Type0 TypePhantom](a, b ext.Typed[ext.Set[RelativeTriple[Type0]]], k ext.Typed[Nat]) Fact {
 	return th.fact.At(a, b, k)
 }
 
@@ -92,7 +93,7 @@ func (th characterCarrierThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th characterCarrierThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], a Typed[Set[RelativeTriple[Type0]]], k Typed[Nat]) Fact {
+func (th characterCarrierThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], a ext.Typed[ext.Set[RelativeTriple[Type0]]], k ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, a, k)
 }
 
@@ -104,7 +105,7 @@ func (th characterCarrierThm) Read(instance any) characterCarrierReading {
 	return characterCarrierReading{fact: Read(th.entry, instance)}
 }
 
-func (th characterCarrierReading) At[Type0 TypePhantom](a Typed[Set[RelativeTriple[Type0]]], k Typed[Nat]) Fact {
+func (th characterCarrierReading) At[Type0 TypePhantom](a ext.Typed[ext.Set[RelativeTriple[Type0]]], k ext.Typed[Nat]) Fact {
 	return th.fact.At(a, k)
 }
 
@@ -124,7 +125,7 @@ func (th characterDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th characterDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], a Typed[Set[RelativeTriple[Type0]]], k Typed[Nat]) Fact {
+func (th characterDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], a ext.Typed[ext.Set[RelativeTriple[Type0]]], k ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, a, k)
 }
 
@@ -140,7 +141,7 @@ func (th characterOnTripleThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th characterOnTripleThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], t Typed[RelativeTriple[Type0]], K Typed[Set[Type0]], Γ, Δ Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]], k Typed[Nat]) Fact {
+func (th characterOnTripleThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], t ext.Typed[RelativeTriple[Type0]], K ext.Typed[ext.Set[Type0]], Γ, Δ ext.Typed[ext.Fun[Nat, ext.Fun[Nat, ext.Fun3[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Complex]]]], k ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, t, K, Γ, Δ, k)
 }
 
@@ -152,7 +153,7 @@ func (th characterOnTripleThm) Read(instance any) characterOnTripleReading {
 	return characterOnTripleReading{fact: Read(th.entry, instance)}
 }
 
-func (th characterOnTripleReading) At(k Typed[Nat]) Fact {
+func (th characterOnTripleReading) At(k ext.Typed[Nat]) Fact {
 	return th.fact.At(k)
 }
 
@@ -168,7 +169,7 @@ func (th compactCharacterFormThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th compactCharacterFormThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], t Typed[RelativeTriple[Type0]], K Typed[Set[Type0]], Γ, Δ Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]], k Typed[Nat]) Fact {
+func (th compactCharacterFormThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], t ext.Typed[RelativeTriple[Type0]], K ext.Typed[ext.Set[Type0]], Γ, Δ ext.Typed[ext.Fun[Nat, ext.Fun[Nat, ext.Fun3[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Complex]]]], k ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, t, K, Γ, Δ, k)
 }
 
@@ -180,7 +181,7 @@ func (th compactCharacterFormThm) Read(instance any) compactCharacterFormReading
 	return compactCharacterFormReading{fact: Read(th.entry, instance)}
 }
 
-func (th compactCharacterFormReading) At(k Typed[Nat]) Fact {
+func (th compactCharacterFormReading) At(k ext.Typed[Nat]) Fact {
 	return th.fact.At(k)
 }
 
@@ -196,7 +197,7 @@ func (th connectionsIndependentThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th connectionsIndependentThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], t Typed[RelativeTriple[Type0]], K, L Typed[Set[Type0]], Γ, Δ, Γ_1, Δ_1 Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]], k Typed[Nat]) Fact {
+func (th connectionsIndependentThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], t ext.Typed[RelativeTriple[Type0]], K, L ext.Typed[ext.Set[Type0]], Γ, Δ, Γ_1, Δ_1 ext.Typed[ext.Fun[Nat, ext.Fun[Nat, ext.Fun3[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Complex]]]], k ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, t, K, L, Γ, Δ, Γ_1, Δ_1, k)
 }
 
@@ -208,7 +209,7 @@ func (th connectionsIndependentThm) Read(instance any) connectionsIndependentRea
 	return connectionsIndependentReading{fact: Read(th.entry, instance)}
 }
 
-func (th connectionsIndependentReading) At[Type0 TypePhantom](L Typed[Set[Type0]], Γ_1, Δ_1 Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]], k Typed[Nat]) Fact {
+func (th connectionsIndependentReading) At[Type0 TypePhantom](L ext.Typed[ext.Set[Type0]], Γ_1, Δ_1 ext.Typed[ext.Fun[Nat, ext.Fun[Nat, ext.Fun3[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Complex]]]], k ext.Typed[Nat]) Fact {
 	return th.fact.At(L, Γ_1, Δ_1, k)
 }
 
@@ -224,7 +225,7 @@ func (th relativeRelationsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th relativeRelationsThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], t, u Typed[RelativeTriple[Type0]], K, L Typed[Set[Type0]], Γ, Δ, Γ_1, Δ_1 Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]], k Typed[Nat]) Fact {
+func (th relativeRelationsThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], t, u ext.Typed[RelativeTriple[Type0]], K, L ext.Typed[ext.Set[Type0]], Γ, Δ, Γ_1, Δ_1 ext.Typed[ext.Fun[Nat, ext.Fun[Nat, ext.Fun3[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Complex]]]], k ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, t, u, K, L, Γ, Δ, Γ_1, Δ_1, k)
 }
 
@@ -236,7 +237,7 @@ func (th relativeRelationsThm) Read(instance any) relativeRelationsReading {
 	return relativeRelationsReading{fact: Read(th.entry, instance)}
 }
 
-func (th relativeRelationsReading) At[Type0 TypePhantom](u Typed[RelativeTriple[Type0]], L Typed[Set[Type0]], Γ_1, Δ_1 Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]], k Typed[Nat]) Fact {
+func (th relativeRelationsReading) At[Type0 TypePhantom](u ext.Typed[RelativeTriple[Type0]], L ext.Typed[ext.Set[Type0]], Γ_1, Δ_1 ext.Typed[ext.Fun[Nat, ext.Fun[Nat, ext.Fun3[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Complex]]]], k ext.Typed[Nat]) Fact {
 	return th.fact.At(u, L, Γ_1, Δ_1, k)
 }
 
@@ -252,7 +253,7 @@ func (th smoothRepresentativeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th smoothRepresentativeThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], a Typed[Set[RelativeTriple[Type0]]]) Fact {
+func (th smoothRepresentativeThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], a ext.Typed[ext.Set[RelativeTriple[Type0]]]) Fact {
 	return th.Inst[Type0]().At(M, a)
 }
 
@@ -264,7 +265,7 @@ func (th smoothRepresentativeThm) Read(instance any) smoothRepresentativeReading
 	return smoothRepresentativeReading{fact: Read(th.entry, instance)}
 }
 
-func (th smoothRepresentativeReading) At[Type0 TypePhantom](a Typed[Set[RelativeTriple[Type0]]]) Fact {
+func (th smoothRepresentativeReading) At[Type0 TypePhantom](a ext.Typed[ext.Set[RelativeTriple[Type0]]]) Fact {
 	return th.fact.At(a)
 }
 
@@ -284,7 +285,7 @@ func (th adaptedConnectionsDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th adaptedConnectionsDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], t Typed[RelativeTriple[Type0]], K Typed[Set[Type0]], Γ, Δ Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]]) Fact {
+func (th adaptedConnectionsDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], t ext.Typed[RelativeTriple[Type0]], K ext.Typed[ext.Set[Type0]], Γ, Δ ext.Typed[ext.Fun[Nat, ext.Fun[Nat, ext.Fun3[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Complex]]]]) Fact {
 	return th.Inst[Type0]().At(M, t, K, Γ, Δ)
 }
 
@@ -304,7 +305,7 @@ func (th covariantMapDerivativeDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th covariantMapDerivativeDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], t Typed[RelativeTriple[Type0]], Γ, Δ Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]], i, j Typed[Nat], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], y Typed[Fun[Nat, Real]], V Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th covariantMapDerivativeDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], t ext.Typed[RelativeTriple[Type0]], Γ, Δ ext.Typed[ext.Fun[Nat, ext.Fun[Nat, ext.Fun3[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Complex]]]], i, j ext.Typed[Nat], c ext.Typed[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]], y ext.Typed[ext.Fun[Nat, Real]], V ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return th.Inst[Type0]().At(M, t, Γ, Δ, i, j, c, y, V)
 }
 
@@ -324,6 +325,6 @@ func (th smoothTripleDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th smoothTripleDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], t Typed[RelativeTriple[Type0]]) Fact {
+func (th smoothTripleDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], t ext.Typed[RelativeTriple[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, t)
 }

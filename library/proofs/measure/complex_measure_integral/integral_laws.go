@@ -1,7 +1,8 @@
 // integral_laws.go — the laws of the complex integral: its parts are the
 // real integrals of the parts, it is linear on integrable functions, it
 // carries the integral of a real function to its embedding, it commutes with
-// conjugation, and it does not see a change on a null set.
+// conjugation, it does not see a change on a null set or off Ω, and it keeps
+// integrable a function cut down to a measurable set.
 
 package complex_measure_integral
 
@@ -15,7 +16,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/measure/measure_integral"
 	"github.com/euc-ai/xugo/library/proofs/measure/measure_space"
 	"github.com/euc-ai/xugo/library/proofs/real/real_ring"
-	"github.com/euc-ai/xugo/library/proofs/real/real_sgn_abs"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -200,7 +200,6 @@ var ComplexIntegralLinear = complexIntegralLinearThm{family.Add(registry.ProofEn
 							Derive(func(d *Argument) {
 								scaled := d.TermAs[Fun[A, Complex]]("λx:A. c * f(x)")
 								affine := d.TermAs[Fun[A, Complex]]("λx:A. c * f(x) + g(x)")
-								modulus := d.TermAs[Fun[A, Real]]("λx:A. |c * f(x) + g(x)|")
 								fModulus := d.TermAs[Fun[A, Real]]("λx:A. |f(x)|")
 								gModulus := d.TermAs[Fun[A, Real]]("λx:A. |g(x)|")
 								scaledModulus := d.TermAs[Fun[A, Real]]("λx:A. |c| * |f(x)|")
@@ -222,10 +221,6 @@ var ComplexIntegralLinear = complexIntegralLinearThm{family.Add(registry.ProofEn
 									"c · f + g is measurable",
 									"complex_measurable(Ω, S, λx:A. c * f(x) + g(x))",
 									By(sigma, measurableScaled, gData[0], ComplexMeasurableAdd.At(Ω, S, scaled, g)))
-								measurableModulus := d.Have(
-									"its modulus is measurable",
-									"real_measurable(Ω, S, λx:A. |c * f(x) + g(x)|)",
-									By(sigma, measurableAffine, ComplexMeasurableAbs.At(Ω, S, affine)))
 								intScaledModulus := d.Have(
 									"|c| · |f| is integrable",
 									"real_integrable(Ω, S, μ, λx:A. |c| * |f(x)|)",
@@ -242,25 +237,22 @@ var ComplexIntegralLinear = complexIntegralLinearThm{family.Add(registry.ProofEn
 										gData[1],
 										measure_integral.IntegrableAdd.At(Ω, S, μ, scaledModulus, gModulus)))
 								bound := d.Have(
-									"the triangle inequality bounds the modulus; the outer bars are the "+
-										"real absolute value, which a modulus, being nonnegative, does not change",
-									"∀x:A. x ∈ Ω ⇒ ||c * f(x) + g(x)|| ≤ |c| * |f(x)| + |g(x)|",
-									By(
-										complex_abs.AbsTriangle,
-										complex_abs.AbsMul,
-										complex_abs.AbsNonneg,
-										real_sgn_abs.AbsFixedIffNonneg))
-								intModulus := d.Have(
-									"the measurable modulus is integrable by domination",
-									"real_integrable(Ω, S, μ, λx:A. |c * f(x) + g(x)|)",
-									By(
-										measurableModulus,
-										bound,
-										intMajorant,
-										measure_integral.IntegrableDominated.At(Ω, S, μ, modulus, majorant)))
+									"the triangle inequality bounds the modulus",
+									"∀x:A. x ∈ Ω ⇒ |c * f(x) + g(x)| ≤ |c| * |f(x)| + |g(x)|",
+									By(complex_abs.AbsTriangle, complex_abs.AbsMul))
 								d.Show(
-									"a measurable function with integrable modulus is complex integrable",
-									By(measurableAffine, intModulus, ComplexIntegrableDef.At(Ω, S, μ, affine)))
+									"a measurable function dominated by an integrable one is integrable",
+									By(
+										measure,
+										measurableAffine,
+										intMajorant,
+										bound,
+										measure_space.AEOfEverywhere.At(
+											Ω,
+											S,
+											μ,
+											d.TermAs[Set[A]]("λx:A. |c * f(x) + g(x)| ≤ |c| * |f(x)| + |g(x)|")),
+										ComplexIntegrableDominated.At(Ω, S, μ, affine, majorant)))
 							}),
 						),
 						Case(
@@ -577,5 +569,201 @@ var ComplexIntegralAE = complexIntegralAEThm{family.Add(registry.ProofEntry{
 							a.TermAs[Fun[A, Real]]("λx:A. im(g(x))")))),
 			),
 		)
+	}),
+})}
+
+// ComplexIntegrableEqOn — a function that agrees on Ω with an integrable
+// complex function is integrable with the same integral: its real part, its
+// imaginary part and its modulus agree on Ω with those of the integrable one,
+// so they are integrable, and the two parts have the integrals of the
+// integrable one's, the integral reading only the values on Ω. It is not
+// ComplexIntegralAE read at "equal on Ω": that law takes both functions
+// measurable, and g is not assumed measurable here.
+var ComplexIntegrableEqOn = complexIntegrableEqOnThm{family.Add(registry.ProofEntry{
+	Name: "ComplexIntegrableEqOn",
+	Key:  "prop_e17bca60d23a1542",
+	Build: family.Theorem(Statement{
+		Binders: "∀Ω:set(A). ∀S:set(set(A)). ∀μ:(set(A) → extended_nonneg_real). ∀f g:(A → complex).",
+		Hypotheses: []string{
+			"measure_on(Ω, S, μ)",
+			"complex_integrable(Ω, S, μ, f)",
+			"∀x:A. x ∈ Ω ⇒ f(x) = g(x)",
+		},
+		Conclusion: "complex_integrable(Ω, S, μ, g) ∧ " +
+			"complex_measure_integral(Ω, S, μ, g) = complex_measure_integral(Ω, S, μ, f)",
+	}, func(
+		a *Argument,
+		Ω *Expr[Set[A]],
+		S *Expr[Set[Set[A]]],
+		μ *Arrow[Set[A], ExtendedNonnegReal],
+		f, g *Arrow[A, Complex],
+		measure, integrable, agree Fact,
+	) {
+		part := func(text string) *Expr[Fun[A, Real]] { return a.TermAs[Fun[A, Real]](text) }
+		parts := a.Conjuncts(
+			a.Have(
+				"the real part, the imaginary part and the modulus of "+
+					"g agree on Ω with those of f, so they are integrable",
+				"real_integrable(Ω, S, μ, λx:A. re(g(x))) ∧ "+
+					"real_integrable(Ω, S, μ, λx:A. im(g(x))) ∧ "+
+					"real_integrable(Ω, S, μ, λx:A. |g(x)|)",
+				By(
+					agree,
+					integrable,
+					ComplexIntegrableParts.At(Ω, S, μ, f),
+					ComplexIntegrableDef.At(Ω, S, μ, f),
+					measure_integral.RealIntegrableEqOn.At(Ω, S, μ, part("λx:A. re(f(x))"), part("λx:A. re(g(x))")),
+					measure_integral.RealIntegrableEqOn.At(Ω, S, μ, part("λx:A. im(f(x))"), part("λx:A. im(g(x))")),
+					measure_integral.RealIntegrableEqOn.At(Ω, S, μ, part("λx:A. |f(x)|"), part("λx:A. |g(x)|")))),
+			"the real part of g is integrable",
+			"so is its imaginary part",
+			"and its modulus")
+		sameReal := a.Have(
+			"the real parts have one integral",
+			"measure_integral(Ω, S, μ, λx:A. re(g(x))) = measure_integral(Ω, S, μ, λx:A. re(f(x)))",
+			By(
+				agree,
+				measure,
+				measure_integral.IntegralAE.At(Ω, S, μ, part("λx:A. re(g(x))"), part("λx:A. re(f(x))")),
+				measure_space.AEEqualDef.At(Ω, S, μ, part("λx:A. re(g(x))"), part("λx:A. re(f(x))")),
+				measure_space.AEOfEverywhere.At(Ω, S, μ, a.TermAs[Set[A]]("λx:A. re(g(x)) = re(f(x))"))))
+		sameImaginary := a.Have(
+			"and so do the imaginary parts",
+			"measure_integral(Ω, S, μ, λx:A. im(g(x))) = measure_integral(Ω, S, μ, λx:A. im(f(x)))",
+			By(
+				agree,
+				measure,
+				measure_integral.IntegralAE.At(Ω, S, μ, part("λx:A. im(g(x))"), part("λx:A. im(f(x))")),
+				measure_space.AEEqualDef.At(Ω, S, μ, part("λx:A. im(g(x))"), part("λx:A. im(f(x))")),
+				measure_space.AEOfEverywhere.At(Ω, S, μ, a.TermAs[Set[A]]("λx:A. im(g(x)) = im(f(x))"))))
+		a.Show(
+			"g is integrable part by part, and its integral is assembled from the same two parts as f's",
+			SplitConj(
+				Case(
+					"g is measurable with integrable modulus",
+					By(
+						parts[0],
+						parts[1],
+						parts[2],
+						ComplexIntegrableDef.At(Ω, S, μ, g),
+						ComplexMeasurableDef.At(Ω, S, g),
+						measure_integral.RealIntegrableDef.At(Ω, S, μ, part("λx:A. re(g(x))")),
+						measure_integral.RealIntegrableDef.At(Ω, S, μ, part("λx:A. im(g(x))")))),
+				Case(
+					"the two integrals have the same parts",
+					By(sameReal, sameImaginary, ComplexIntegralDef.At(Ω, S, μ, g), ComplexIntegralDef.At(Ω, S, μ, f)))))
+	}),
+})}
+
+// ComplexIntegrableOnEvent — an integrable complex function cut down to a
+// measurable set E, zero off E, is integrable: its real and imaginary parts
+// are those of the function cut down to E, which are measurable, and its
+// modulus is measurable and at most the modulus of the function.
+var ComplexIntegrableOnEvent = complexIntegrableOnEventThm{family.Add(registry.ProofEntry{
+	Name: "ComplexIntegrableOnEvent",
+	Key:  "prop_da30f2f575e4f1d1",
+	Build: family.Theorem(Statement{
+		Binders: "∀Ω:set(A). " +
+			"∀S:set(set(A)). " +
+			"∀μ:(set(A) → extended_nonneg_real). " +
+			"∀E:set(A). " +
+			"∀f:(A → complex).",
+		Hypotheses: []string{
+			"sigma_algebra_on(Ω, S)",
+			"E ∈ S",
+			"complex_integrable(Ω, S, μ, f)",
+		},
+		Conclusion: "complex_integrable(Ω, S, μ, «cut»)",
+		Abbrev: Abbrev{
+			{Name: "cut", Text: "λx:A. COND(x ∈ E, f(x), complex_of_real(&0))"},
+		},
+	}, func(
+		a *Argument,
+		Ω *Expr[Set[A]],
+		S *Expr[Set[Set[A]]],
+		μ *Arrow[Set[A], ExtendedNonnegReal],
+		E *Expr[Set[A]],
+		f *Arrow[A, Complex],
+		sigma, event, integrable Fact,
+	) {
+		cut := a.TermAs[Fun[A, Complex]]("«cut»")
+		parts := a.Conjuncts(
+			a.Have(
+				"the parts of f are measurable and its modulus is integrable",
+				"real_measurable(Ω, S, λx:A. re(f(x))) ∧ "+
+					"real_measurable(Ω, S, λx:A. im(f(x))) ∧ "+
+					"real_integrable(Ω, S, μ, λx:A. |f(x)|)",
+				By(integrable, ComplexIntegrableDef.At(Ω, S, μ, f), ComplexMeasurableDef.At(Ω, S, f))),
+			"the real part of f is measurable",
+			"so is its imaginary part",
+			"and the modulus of f is integrable")
+		measurable := a.Have(
+			"the cut function is measurable: its parts are the parts of f cut down to E",
+			"complex_measurable(Ω, S, «cut»)",
+			By(
+				ComplexMeasurableDef.At(Ω, S, cut),
+				a.Have(
+					"cutting down to E commutes with taking the real and the imaginary part",
+					"real_measurable(Ω, S, λx:A. re(«cut»(x))) ∧ real_measurable(Ω, S, λx:A. im(«cut»(x)))",
+					By(
+						a.Have(
+							"off E both parts of the cut function are 0",
+							"∀x:A. re(«cut»(x)) = COND(x ∈ E, re(f(x)), &0) ∧ im(«cut»(x)) = COND(x ∈ E, im(f(x)), &0)",
+							By(complex_field.PartsOfReal)),
+						event,
+						sigma,
+						parts[0],
+						parts[1],
+						measurable_function.RealMeasurableOnEvent.At(
+							Ω, S, E, a.TermAs[Fun[A, Real]]("λx:A. re(f(x))")),
+						measurable_function.RealMeasurableOnEvent.At(
+							Ω, S, E, a.TermAs[Fun[A, Real]]("λx:A. im(f(x))"))))))
+		dominated := a.Have(
+			"on Ω the modulus of the cut function is at most that of f",
+			"∀x:A. x ∈ Ω ⇒ |complex_abs(«cut»(x))| ≤ |f(x)|",
+			Derive(func(b *Argument) {
+				x := b.FixAs[A]("x")
+				b.Assume()
+				value := b.TermAs[Complex]("«cut»(x)")
+				b.Cases(b.Term("x ∈ E"))
+				b.When(
+					"on E it is the modulus of f",
+					func(c *Argument, in Fact) {
+						c.Show(
+							"a modulus is nonnegative, so its absolute value is itself",
+							ByArith(in, complex_abs.AbsNonneg.At(value)))
+					})
+				b.Otherwise(
+					"off E it is 0",
+					func(c *Argument, out Fact) {
+						c.Show(
+							"the modulus of 0 is 0, below every modulus",
+							ByArith(
+								out,
+								complex_abs.AbsNonneg.At(value),
+								complex_abs.AbsNonneg.At(f.Apply(x)),
+								complex_abs.AbsOfReal.At(c.TermAs[Real]("&0"))))
+					})
+			}))
+		a.Show(
+			"the cut function is measurable with modulus dominated by the integrable modulus of f",
+			By(
+				measurable,
+				ComplexIntegrableDef.At(Ω, S, μ, cut),
+				a.Have(
+					"its modulus is integrable",
+					"real_integrable(Ω, S, μ, λx:A. |«cut»(x)|)",
+					By(
+						dominated,
+						sigma,
+						measurable,
+						parts[2],
+						ComplexMeasurableAbs.At(Ω, S, cut),
+						measure_integral.IntegrableDominated.At(
+							Ω,
+							S,
+							μ,
+							a.TermAs[Fun[A, Real]]("λx:A. |«cut»(x)|"),
+							a.TermAs[Fun[A, Real]]("λx:A. |f(x)|"))))))
 	}),
 })}

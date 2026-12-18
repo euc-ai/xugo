@@ -708,9 +708,8 @@ var PrismSimplicialHomotopy = prismSimplicialHomotopyThm{family.Add(registry.Pro
 // prism simplices are a simplicial homotopy of the smooth singular sets from
 // F = singular_map(f) to G = singular_map(g) (PrismSimplicialHomotopy), and a
 // simplicial homotopy gives the chain homotopy that sends a chain to the
-// alternating sum of its prisms. That last step is the card
-// simplicial_module.SimplicialHomotopyChainHomotopy, which this member
-// stands on.
+// alternating sum of its prisms. That last step is
+// simplicial_module.SimplicialHomotopyChainHomotopy.
 var HomotopyChainHomotopy = homotopyChainHomotopyThm{family.Add(registry.ProofEntry{
 	Name: "HomotopyChainHomotopy",
 	Key:  "prop_6d463c1885a95637",

@@ -10,7 +10,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/real/real_order_ring"
 	"github.com/euc-ai/xugo/library/proofs/real/real_ring"
 	"github.com/euc-ai/xugo/library/proofs/real/real_sgn_abs"
-	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/proofs/topology/continuous"
@@ -138,8 +137,7 @@ var SmoothInverseFunction = smoothInverseFunctionThm{family.Add(registry.ProofEn
 				By(
 					termBound,
 					num_segment.FiniteBelowStrict.At(n),
-					num_segment.HasSizeBelowStrict.At(n),
-					cardinality.HasSizeDef.At(below, n),
+					num_segment.CardBelowStrict.At(n),
 					real_sum.Bound.At(
 						below, a.TermAs[Fun[Nat, Real]]("λj:num. ‖L(basis_vector(j))‖_n"), a.TermAs[Real]("&n * b"))))
 			a.Show(

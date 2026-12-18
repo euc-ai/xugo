@@ -8,6 +8,7 @@ package real_function_limits
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -21,7 +22,7 @@ func (th limitAtAddThm) DepName() string { return th.entry.Name }
 
 func (th limitAtAddThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th limitAtAddThm) At(f, g Typed[Fun[Real, Real]], c, l, m Typed[Real]) Fact {
+func (th limitAtAddThm) At(f, g ext.Typed[ext.Fun[Real, Real]], c, l, m ext.Typed[Real]) Fact {
 	return At(th.entry, f, g, c, l, m)
 }
 
@@ -33,7 +34,7 @@ func (th limitAtAddThm) Read(instance any) limitAtAddReading {
 	return limitAtAddReading{fact: Read(th.entry, instance)}
 }
 
-func (th limitAtAddReading) At(g Typed[Fun[Real, Real]], m Typed[Real]) Fact {
+func (th limitAtAddReading) At(g ext.Typed[ext.Fun[Real, Real]], m ext.Typed[Real]) Fact {
 	return th.fact.At(g, m)
 }
 
@@ -45,7 +46,7 @@ func (th limitAtCommonRadiusThm) DepName() string { return th.entry.Name }
 
 func (th limitAtCommonRadiusThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th limitAtCommonRadiusThm) At(f, g Typed[Fun[Real, Real]], c, l, m, ε Typed[Real]) Fact {
+func (th limitAtCommonRadiusThm) At(f, g ext.Typed[ext.Fun[Real, Real]], c, l, m, ε ext.Typed[Real]) Fact {
 	return At(th.entry, f, g, c, l, m, ε)
 }
 
@@ -57,7 +58,7 @@ func (th limitAtCommonRadiusThm) Read(instance any) limitAtCommonRadiusReading {
 	return limitAtCommonRadiusReading{fact: Read(th.entry, instance)}
 }
 
-func (th limitAtCommonRadiusReading) At(g Typed[Fun[Real, Real]], m, ε Typed[Real]) Fact {
+func (th limitAtCommonRadiusReading) At(g ext.Typed[ext.Fun[Real, Real]], m, ε ext.Typed[Real]) Fact {
 	return th.fact.At(g, m, ε)
 }
 
@@ -69,7 +70,7 @@ func (th limitAtConstThm) DepName() string { return th.entry.Name }
 
 func (th limitAtConstThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th limitAtConstThm) At(k, c Typed[Real]) Fact {
+func (th limitAtConstThm) At(k, c ext.Typed[Real]) Fact {
 	return At(th.entry, k, c)
 }
 
@@ -81,7 +82,7 @@ func (th limitAtIdThm) DepName() string { return th.entry.Name }
 
 func (th limitAtIdThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th limitAtIdThm) At(c Typed[Real]) Fact {
+func (th limitAtIdThm) At(c ext.Typed[Real]) Fact {
 	return At(th.entry, c)
 }
 
@@ -93,7 +94,7 @@ func (th limitAtImpSequentialThm) DepName() string { return th.entry.Name }
 
 func (th limitAtImpSequentialThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th limitAtImpSequentialThm) At(f Typed[Fun[Real, Real]], c, l Typed[Real], a Typed[Fun[Nat, Real]]) Fact {
+func (th limitAtImpSequentialThm) At(f ext.Typed[ext.Fun[Real, Real]], c, l ext.Typed[Real], a ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, f, c, l, a)
 }
 
@@ -105,7 +106,7 @@ func (th limitAtImpSequentialThm) Read(instance any) limitAtImpSequentialReading
 	return limitAtImpSequentialReading{fact: Read(th.entry, instance)}
 }
 
-func (th limitAtImpSequentialReading) At(a Typed[Fun[Nat, Real]]) Fact {
+func (th limitAtImpSequentialReading) At(a ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return th.fact.At(a)
 }
 
@@ -117,7 +118,7 @@ func (th limitAtInvThm) DepName() string { return th.entry.Name }
 
 func (th limitAtInvThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th limitAtInvThm) At(f Typed[Fun[Real, Real]], c, l Typed[Real]) Fact {
+func (th limitAtInvThm) At(f ext.Typed[ext.Fun[Real, Real]], c, l ext.Typed[Real]) Fact {
 	return At(th.entry, f, c, l)
 }
 
@@ -137,7 +138,7 @@ func (th limitAtLessEqThm) DepName() string { return th.entry.Name }
 
 func (th limitAtLessEqThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th limitAtLessEqThm) At(f, g Typed[Fun[Real, Real]], c, l, m, d Typed[Real]) Fact {
+func (th limitAtLessEqThm) At(f, g ext.Typed[ext.Fun[Real, Real]], c, l, m, d ext.Typed[Real]) Fact {
 	return At(th.entry, f, g, c, l, m, d)
 }
 
@@ -149,7 +150,7 @@ func (th limitAtLessEqThm) Read(instance any) limitAtLessEqReading {
 	return limitAtLessEqReading{fact: Read(th.entry, instance)}
 }
 
-func (th limitAtLessEqReading) At(g Typed[Fun[Real, Real]], m, d Typed[Real]) Fact {
+func (th limitAtLessEqReading) At(g ext.Typed[ext.Fun[Real, Real]], m, d ext.Typed[Real]) Fact {
 	return th.fact.At(g, m, d)
 }
 
@@ -161,7 +162,7 @@ func (th limitAtLocalThm) DepName() string { return th.entry.Name }
 
 func (th limitAtLocalThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th limitAtLocalThm) At(f, g Typed[Fun[Real, Real]], c, d Typed[Real]) Fact {
+func (th limitAtLocalThm) At(f, g ext.Typed[ext.Fun[Real, Real]], c, d ext.Typed[Real]) Fact {
 	return At(th.entry, f, g, c, d)
 }
 
@@ -173,7 +174,7 @@ func (th limitAtMulThm) DepName() string { return th.entry.Name }
 
 func (th limitAtMulThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th limitAtMulThm) At(f, g Typed[Fun[Real, Real]], c, l, m Typed[Real]) Fact {
+func (th limitAtMulThm) At(f, g ext.Typed[ext.Fun[Real, Real]], c, l, m ext.Typed[Real]) Fact {
 	return At(th.entry, f, g, c, l, m)
 }
 
@@ -185,7 +186,7 @@ func (th limitAtMulThm) Read(instance any) limitAtMulReading {
 	return limitAtMulReading{fact: Read(th.entry, instance)}
 }
 
-func (th limitAtMulReading) At(g Typed[Fun[Real, Real]], m Typed[Real]) Fact {
+func (th limitAtMulReading) At(g ext.Typed[ext.Fun[Real, Real]], m ext.Typed[Real]) Fact {
 	return th.fact.At(g, m)
 }
 
@@ -197,7 +198,7 @@ func (th limitAtNegThm) DepName() string { return th.entry.Name }
 
 func (th limitAtNegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th limitAtNegThm) At(f Typed[Fun[Real, Real]], c, l Typed[Real]) Fact {
+func (th limitAtNegThm) At(f ext.Typed[ext.Fun[Real, Real]], c, l ext.Typed[Real]) Fact {
 	return At(th.entry, f, c, l)
 }
 
@@ -217,7 +218,7 @@ func (th limitAtNegInfinityImpSequentialThm) DepName() string { return th.entry.
 
 func (th limitAtNegInfinityImpSequentialThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th limitAtNegInfinityImpSequentialThm) At(f Typed[Fun[Real, Real]], l Typed[Real], a Typed[Fun[Nat, Real]]) Fact {
+func (th limitAtNegInfinityImpSequentialThm) At(f ext.Typed[ext.Fun[Real, Real]], l ext.Typed[Real], a ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, f, l, a)
 }
 
@@ -229,7 +230,7 @@ func (th limitAtNegInfinityImpSequentialThm) Read(instance any) limitAtNegInfini
 	return limitAtNegInfinityImpSequentialReading{fact: Read(th.entry, instance)}
 }
 
-func (th limitAtNegInfinityImpSequentialReading) At(a Typed[Fun[Nat, Real]]) Fact {
+func (th limitAtNegInfinityImpSequentialReading) At(a ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return th.fact.At(a)
 }
 
@@ -241,7 +242,7 @@ func (th limitAtPosInfinityImpSequentialThm) DepName() string { return th.entry.
 
 func (th limitAtPosInfinityImpSequentialThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th limitAtPosInfinityImpSequentialThm) At(f Typed[Fun[Real, Real]], l Typed[Real], a Typed[Fun[Nat, Real]]) Fact {
+func (th limitAtPosInfinityImpSequentialThm) At(f ext.Typed[ext.Fun[Real, Real]], l ext.Typed[Real], a ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, f, l, a)
 }
 
@@ -253,7 +254,7 @@ func (th limitAtPosInfinityImpSequentialThm) Read(instance any) limitAtPosInfini
 	return limitAtPosInfinityImpSequentialReading{fact: Read(th.entry, instance)}
 }
 
-func (th limitAtPosInfinityImpSequentialReading) At(a Typed[Fun[Nat, Real]]) Fact {
+func (th limitAtPosInfinityImpSequentialReading) At(a ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return th.fact.At(a)
 }
 
@@ -265,7 +266,7 @@ func (th limitAtPositiveThm) DepName() string { return th.entry.Name }
 
 func (th limitAtPositiveThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th limitAtPositiveThm) At(f Typed[Fun[Real, Real]], c, l Typed[Real]) Fact {
+func (th limitAtPositiveThm) At(f ext.Typed[ext.Fun[Real, Real]], c, l ext.Typed[Real]) Fact {
 	return At(th.entry, f, c, l)
 }
 
@@ -285,7 +286,7 @@ func (th limitAtScaleThm) DepName() string { return th.entry.Name }
 
 func (th limitAtScaleThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th limitAtScaleThm) At(f Typed[Fun[Real, Real]], c, l, k Typed[Real]) Fact {
+func (th limitAtScaleThm) At(f ext.Typed[ext.Fun[Real, Real]], c, l, k ext.Typed[Real]) Fact {
 	return At(th.entry, f, c, l, k)
 }
 
@@ -297,7 +298,7 @@ func (th limitAtScaleThm) Read(instance any) limitAtScaleReading {
 	return limitAtScaleReading{fact: Read(th.entry, instance)}
 }
 
-func (th limitAtScaleReading) At(k Typed[Real]) Fact {
+func (th limitAtScaleReading) At(k ext.Typed[Real]) Fact {
 	return th.fact.At(k)
 }
 
@@ -309,7 +310,7 @@ func (th limitAtSqueezeThm) DepName() string { return th.entry.Name }
 
 func (th limitAtSqueezeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th limitAtSqueezeThm) At(f, g, h Typed[Fun[Real, Real]], c, l, d Typed[Real]) Fact {
+func (th limitAtSqueezeThm) At(f, g, h ext.Typed[ext.Fun[Real, Real]], c, l, d ext.Typed[Real]) Fact {
 	return At(th.entry, f, g, h, c, l, d)
 }
 
@@ -321,7 +322,7 @@ func (th limitAtSqueezeThm) Read(instance any) limitAtSqueezeReading {
 	return limitAtSqueezeReading{fact: Read(th.entry, instance)}
 }
 
-func (th limitAtSqueezeReading) At(g, h Typed[Fun[Real, Real]], d Typed[Real]) Fact {
+func (th limitAtSqueezeReading) At(g, h ext.Typed[ext.Fun[Real, Real]], d ext.Typed[Real]) Fact {
 	return th.fact.At(g, h, d)
 }
 
@@ -333,7 +334,7 @@ func (th limitAtSubThm) DepName() string { return th.entry.Name }
 
 func (th limitAtSubThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th limitAtSubThm) At(f, g Typed[Fun[Real, Real]], c, l, m Typed[Real]) Fact {
+func (th limitAtSubThm) At(f, g ext.Typed[ext.Fun[Real, Real]], c, l, m ext.Typed[Real]) Fact {
 	return At(th.entry, f, g, c, l, m)
 }
 
@@ -345,7 +346,7 @@ func (th limitAtSubThm) Read(instance any) limitAtSubReading {
 	return limitAtSubReading{fact: Read(th.entry, instance)}
 }
 
-func (th limitAtSubReading) At(g Typed[Fun[Real, Real]], m Typed[Real]) Fact {
+func (th limitAtSubReading) At(g ext.Typed[ext.Fun[Real, Real]], m ext.Typed[Real]) Fact {
 	return th.fact.At(g, m)
 }
 
@@ -357,7 +358,7 @@ func (th limitAtUniqueThm) DepName() string { return th.entry.Name }
 
 func (th limitAtUniqueThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th limitAtUniqueThm) At(f Typed[Fun[Real, Real]], c, l, m Typed[Real]) Fact {
+func (th limitAtUniqueThm) At(f ext.Typed[ext.Fun[Real, Real]], c, l, m ext.Typed[Real]) Fact {
 	return At(th.entry, f, c, l, m)
 }
 
@@ -369,7 +370,7 @@ func (th limitAtUniqueThm) Read(instance any) limitAtUniqueReading {
 	return limitAtUniqueReading{fact: Read(th.entry, instance)}
 }
 
-func (th limitAtUniqueReading) At(m Typed[Real]) Fact {
+func (th limitAtUniqueReading) At(m ext.Typed[Real]) Fact {
 	return th.fact.At(m)
 }
 
@@ -381,7 +382,7 @@ func (th limitWithinImpSequentialThm) DepName() string { return th.entry.Name }
 
 func (th limitWithinImpSequentialThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th limitWithinImpSequentialThm) At(f Typed[Fun[Real, Real]], c, l Typed[Real], s Typed[Set[Real]], a Typed[Fun[Nat, Real]]) Fact {
+func (th limitWithinImpSequentialThm) At(f ext.Typed[ext.Fun[Real, Real]], c, l ext.Typed[Real], s ext.Typed[ext.Set[Real]], a ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, f, c, l, s, a)
 }
 
@@ -393,7 +394,7 @@ func (th limitWithinImpSequentialThm) Read(instance any) limitWithinImpSequentia
 	return limitWithinImpSequentialReading{fact: Read(th.entry, instance)}
 }
 
-func (th limitWithinImpSequentialReading) At(a Typed[Fun[Nat, Real]]) Fact {
+func (th limitWithinImpSequentialReading) At(a ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return th.fact.At(a)
 }
 
@@ -405,7 +406,7 @@ func (th puncturedBallPointThm) DepName() string { return th.entry.Name }
 
 func (th puncturedBallPointThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th puncturedBallPointThm) At(c, d Typed[Real]) Fact {
+func (th puncturedBallPointThm) At(c, d ext.Typed[Real]) Fact {
 	return At(th.entry, c, d)
 }
 
@@ -421,7 +422,7 @@ func (th realLimitAtDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th realLimitAtDefThm) At(f Typed[Fun[Real, Real]], c, l Typed[Real]) Fact {
+func (th realLimitAtDefThm) At(f ext.Typed[ext.Fun[Real, Real]], c, l ext.Typed[Real]) Fact {
 	return At(th.entry, f, c, l)
 }
 
@@ -437,7 +438,7 @@ func (th realLimitAtNegInfinityDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th realLimitAtNegInfinityDefThm) At(f Typed[Fun[Real, Real]], l Typed[Real]) Fact {
+func (th realLimitAtNegInfinityDefThm) At(f ext.Typed[ext.Fun[Real, Real]], l ext.Typed[Real]) Fact {
 	return At(th.entry, f, l)
 }
 
@@ -453,7 +454,7 @@ func (th realLimitAtPosInfinityDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th realLimitAtPosInfinityDefThm) At(f Typed[Fun[Real, Real]], l Typed[Real]) Fact {
+func (th realLimitAtPosInfinityDefThm) At(f ext.Typed[ext.Fun[Real, Real]], l ext.Typed[Real]) Fact {
 	return At(th.entry, f, l)
 }
 
@@ -469,7 +470,7 @@ func (th realLimitWithinDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th realLimitWithinDefThm) At(f Typed[Fun[Real, Real]], c Typed[Real], s Typed[Set[Real]], l Typed[Real]) Fact {
+func (th realLimitWithinDefThm) At(f ext.Typed[ext.Fun[Real, Real]], c ext.Typed[Real], s ext.Typed[ext.Set[Real]], l ext.Typed[Real]) Fact {
 	return At(th.entry, f, c, s, l)
 }
 
@@ -481,7 +482,7 @@ func (th sequentialImpLimitAtThm) DepName() string { return th.entry.Name }
 
 func (th sequentialImpLimitAtThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sequentialImpLimitAtThm) At(f Typed[Fun[Real, Real]], c, l Typed[Real]) Fact {
+func (th sequentialImpLimitAtThm) At(f ext.Typed[ext.Fun[Real, Real]], c, l ext.Typed[Real]) Fact {
 	return At(th.entry, f, c, l)
 }
 
@@ -493,7 +494,7 @@ func (th sequentialImpLimitAtNegInfinityThm) DepName() string { return th.entry.
 
 func (th sequentialImpLimitAtNegInfinityThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sequentialImpLimitAtNegInfinityThm) At(f Typed[Fun[Real, Real]], l Typed[Real]) Fact {
+func (th sequentialImpLimitAtNegInfinityThm) At(f ext.Typed[ext.Fun[Real, Real]], l ext.Typed[Real]) Fact {
 	return At(th.entry, f, l)
 }
 
@@ -505,7 +506,7 @@ func (th sequentialImpLimitAtPosInfinityThm) DepName() string { return th.entry.
 
 func (th sequentialImpLimitAtPosInfinityThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sequentialImpLimitAtPosInfinityThm) At(f Typed[Fun[Real, Real]], l Typed[Real]) Fact {
+func (th sequentialImpLimitAtPosInfinityThm) At(f ext.Typed[ext.Fun[Real, Real]], l ext.Typed[Real]) Fact {
 	return At(th.entry, f, l)
 }
 
@@ -517,6 +518,6 @@ func (th sequentialImpLimitWithinThm) DepName() string { return th.entry.Name }
 
 func (th sequentialImpLimitWithinThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sequentialImpLimitWithinThm) At(f Typed[Fun[Real, Real]], c, l Typed[Real], s Typed[Set[Real]]) Fact {
+func (th sequentialImpLimitWithinThm) At(f ext.Typed[ext.Fun[Real, Real]], c, l ext.Typed[Real], s ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, f, c, l, s)
 }

@@ -8,6 +8,7 @@ package ring_of_integers
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -39,7 +40,7 @@ func (th fieldNormFromIntegralBasisThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldNormFromIntegralBasisThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], n Typed[Nat], e Typed[Fun[Nat, Type0]], a Typed[Type0]) Fact {
+func (th fieldNormFromIntegralBasisThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], n ext.Typed[Nat], e ext.Typed[ext.Fun[Nat, Type0]], a ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, n, e, a)
 }
 
@@ -54,7 +55,7 @@ func (th fieldNormFromIntegralBasisThm) Read[S interface {
 	return fieldNormFromIntegralBasisReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldNormFromIntegralBasisReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], e Typed[Fun[Nat, Type0]], a Typed[Type0]) Fact {
+func (th fieldNormFromIntegralBasisReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], e ext.Typed[ext.Fun[Nat, Type0]], a ext.Typed[Type0]) Fact {
 	return th.fact.At(n, e, a)
 }
 
@@ -70,7 +71,7 @@ func (th finitelyGeneratedFieldSubmoduleFreeThm) Inst[Type0 TypePhantom]() Fact 
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th finitelyGeneratedFieldSubmoduleFreeThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], M Typed[Set[Type0]]) Fact {
+func (th finitelyGeneratedFieldSubmoduleFreeThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], M ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, M)
 }
 
@@ -85,7 +86,7 @@ func (th finitelyGeneratedFieldSubmoduleFreeThm) Read[S interface {
 	return finitelyGeneratedFieldSubmoduleFreeReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th finitelyGeneratedFieldSubmoduleFreeReading[Car0]) At[Type0 TypePhantom](M Typed[Set[Type0]]) Fact {
+func (th finitelyGeneratedFieldSubmoduleFreeReading[Car0]) At[Type0 TypePhantom](M ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(M)
 }
 
@@ -105,7 +106,7 @@ func (th integralBasisDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integralBasisDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n Typed[Nat], e Typed[Fun[Nat, Type0]]) Fact {
+func (th integralBasisDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], n ext.Typed[Nat], e ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, n, e)
 }
 
@@ -121,7 +122,7 @@ func (th integralBasisExistsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integralBasisExistsThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]]) Fact {
+func (th integralBasisExistsThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(L)
 }
 
@@ -148,7 +149,7 @@ func (th integralNormInIntThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integralNormInIntThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], a Typed[Type0]) Fact {
+func (th integralNormInIntThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], a ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, a)
 }
 
@@ -163,7 +164,7 @@ func (th integralNormInIntThm) Read[S interface {
 	return integralNormInIntReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th integralNormInIntReading[Car0]) At[Type0 TypePhantom](a Typed[Type0]) Fact {
+func (th integralNormInIntReading[Car0]) At[Type0 TypePhantom](a ext.Typed[Type0]) Fact {
 	return th.fact.At(a)
 }
 
@@ -179,7 +180,7 @@ func (th integralRationalBasisExistsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integralRationalBasisExistsThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]]) Fact {
+func (th integralRationalBasisExistsThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(L)
 }
 
@@ -206,7 +207,7 @@ func (th integralTraceInIntThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integralTraceInIntThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], x Typed[Type0]) Fact {
+func (th integralTraceInIntThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, x)
 }
 
@@ -221,7 +222,7 @@ func (th integralTraceInIntThm) Read[S interface {
 	return integralTraceInIntReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th integralTraceInIntReading[Car0]) At[Type0 TypePhantom](x Typed[Type0]) Fact {
+func (th integralTraceInIntReading[Car0]) At[Type0 TypePhantom](x ext.Typed[Type0]) Fact {
 	return th.fact.At(x)
 }
 
@@ -237,7 +238,7 @@ func (th nonzeroIdealFiniteIndexThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th nonzeroIdealFiniteIndexThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], I Typed[Set[Type0]]) Fact {
+func (th nonzeroIdealFiniteIndexThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], I ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, I)
 }
 
@@ -252,7 +253,7 @@ func (th nonzeroIdealFiniteIndexThm) Read[S interface {
 	return nonzeroIdealFiniteIndexReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th nonzeroIdealFiniteIndexReading[Car0]) At[Type0 TypePhantom](I Typed[Set[Type0]]) Fact {
+func (th nonzeroIdealFiniteIndexReading[Car0]) At[Type0 TypePhantom](I ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(I)
 }
 
@@ -268,7 +269,7 @@ func (th ringOfIntegersFractionFieldThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th ringOfIntegersFractionFieldThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]]) Fact {
+func (th ringOfIntegersFractionFieldThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(L)
 }
 
@@ -295,7 +296,7 @@ func (th ringOfIntegersFreeRankNThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th ringOfIntegersFreeRankNThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]]) Fact {
+func (th ringOfIntegersFreeRankNThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(L)
 }
 
@@ -322,7 +323,7 @@ func (th ringOfIntegersInTraceDualThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th ringOfIntegersInTraceDualThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], E Typed[Set[Type0]]) Fact {
+func (th ringOfIntegersInTraceDualThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], E ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, E)
 }
 
@@ -337,7 +338,7 @@ func (th ringOfIntegersInTraceDualThm) Read[S interface {
 	return ringOfIntegersInTraceDualReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th ringOfIntegersInTraceDualReading[Car0]) At[Type0 TypePhantom](E Typed[Set[Type0]]) Fact {
+func (th ringOfIntegersInTraceDualReading[Car0]) At[Type0 TypePhantom](E ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(E)
 }
 
@@ -353,7 +354,7 @@ func (th ringOfIntegersIntegerModuleThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th ringOfIntegersIntegerModuleThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]]) Fact {
+func (th ringOfIntegersIntegerModuleThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(L)
 }
 
@@ -380,7 +381,7 @@ func (th stableFullIntegerLatticeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th stableFullIntegerLatticeThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], x Typed[Type0], E Typed[Set[Type0]]) Fact {
+func (th stableFullIntegerLatticeThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], x ext.Typed[Type0], E ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, x, E)
 }
 
@@ -395,7 +396,7 @@ func (th stableFullIntegerLatticeThm) Read[S interface {
 	return stableFullIntegerLatticeReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th stableFullIntegerLatticeReading[Car0]) At[Type0 TypePhantom](x Typed[Type0], E Typed[Set[Type0]]) Fact {
+func (th stableFullIntegerLatticeReading[Car0]) At[Type0 TypePhantom](x ext.Typed[Type0], E ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(x, E)
 }
 
@@ -411,7 +412,7 @@ func (th traceDualFullThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th traceDualFullThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], M Typed[Set[Type0]]) Fact {
+func (th traceDualFullThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], M ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, M)
 }
 
@@ -426,6 +427,6 @@ func (th traceDualFullThm) Read[S interface {
 	return traceDualFullReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th traceDualFullReading[Car0]) At[Type0 TypePhantom](M Typed[Set[Type0]]) Fact {
+func (th traceDualFullReading[Car0]) At[Type0 TypePhantom](M ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(M)
 }

@@ -58,5 +58,16 @@ extends to a function continuous at 1 (`NonprincipalMangoldtContinuous`).
 | `MonskyBound` | `∀q:num. ∀χ:(num → complex). ∀t S:real. dirichlet_character(q, χ) ∧ 0 < q ∧ (∃n:num. nat_coprime(n, q) ∧ χ(n) ≠ &1) ∧ dirichlet_series(χ, &1) = &0 ∧ &0 ≤ t ∧ t < &1 ∧ real_sums(λn:num. «divisorSum»(χ, n + 1) * t ^ (n + 1), S) ⇒ \|S\| ≤ &totient(q)` |
 | `LSeriesNonzeroAtOneReal` | `∀q:num. ∀χ:(num → complex). dirichlet_character(q, χ) ∧ 0 < q ∧ (∀n:num. im(χ(n)) = &0) ∧ (∃n:num. nat_coprime(n, q) ∧ χ(n) ≠ &1) ⇒ dirichlet_series(χ, &1) ≠ &0` |
 
+## The line Re s = 1 (cards.go)
+
+The L-series of a non-principal character has no zero anywhere on the
+line Re s = 1: at 1 by the theorem above, and at 1 + it with t ≠ 0 by
+`riemann_zeta.MertensInequality` at f(n) = χ(n)·n^(−it), where
+L(·, χ²) stays bounded near 1 + 2it whether or not χ² is principal.
+
+| member | statement |
+|---|---|
+| `LSeriesNonzeroOnLine` | The L-series of a non-principal Dirichlet character has no zero on the line Re s = 1, the point 1 included. — card |
+
 Framework mechanics (family manifest, shared CNF cache, replay) are
 family.go's header and the constitution's.

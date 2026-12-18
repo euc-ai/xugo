@@ -774,3 +774,163 @@ var BolzanoWeierstrass = bolzanoWeierstrassThm{family.Add(registry.ProofEntry{
 			By(composite, reAlong, imAlong))
 	}),
 })}
+
+// ConvergentByTailBound — a complex sequence converges when every later term
+// stays within ρ(n) of a(n) and ρ tends to 0: past an index where ρ is below
+// ε/2, any two terms are within ε of each other through a(N), so the sequence
+// is Cauchy.
+var ConvergentByTailBound = convergentByTailBoundThm{family.Add(registry.ProofEntry{
+	Name: "ConvergentByTailBound",
+	Key:  "prop_3cf77cc4a1846d85",
+	Build: family.Theorem(Statement{
+		Binders: "∀a:(num → complex). ∀ρ:(num → real).",
+		Hypotheses: []string{
+			"∀m n:num. n ≤ m ⇒ |a(m) - a(n)| ≤ ρ(n)",
+			"ρ ⟶ &0",
+		},
+		Conclusion: "∃l:complex. a ⟶ l",
+	}, func(arg *Argument, a *Arrow[Nat, Complex], ρ *Arrow[Nat, Real], tail, small Fact) {
+		nearZero := arg.Unfolded(small, real_sequences.RealConvergesToDef)
+		cauchy := arg.Have(
+			"the sequence is Cauchy",
+			"∀ε:real. &0 < ε ⇒ ∃N:num. ∀m n:num. N ≤ m ∧ N ≤ n ⇒ |a(m) - a(n)| < ε",
+			Derive(func(b *Argument) {
+				b.FixAs[Real]("ε")
+				positive := b.Assume()
+				halfPositive := b.Have(
+					"ε/2 is positive",
+					"&0 < ε / &2",
+					ByArith(positive))
+				N, below := b.ObtainAs[Nat](
+					"ρ is below ε/2 from some N on",
+					"∃N:num. ∀n:num. N ≤ n ⇒ |ρ(n) - &0| < ε / &2",
+					By(nearZero.At(b.TermAs[Real]("ε / &2")), halfPositive),
+					Named("N"))
+				b.Take(N)
+				b.Show(
+					"|a(m) − a(n)| ≤ |a(m) − a(N)| + |a(N) − a(n)| ≤ 2ρ(N) < ε",
+					Derive(func(c *Argument) {
+						m := c.FixAs[Nat]()
+						n := c.FixAs[Nat]()
+						past := c.Assume()
+						atN := c.TermAs[Complex]("a(N)")
+						c.Show(
+							"both tails start at N",
+							ByArith(
+								tail.At(m, N),
+								tail.At(n, N),
+								below.At(N),
+								past,
+								complex_abs.AbsSubTriangle.At(c.TermAs[Complex]("a(m)"), atN, c.TermAs[Complex]("a(n)")),
+								complex_abs.AbsSubComm.At(atN, c.TermAs[Complex]("a(n)")),
+								nat_order.LessEqRefl))
+					}))
+			}))
+		arg.Show(
+			"a Cauchy sequence converges",
+			By(cauchy, CauchyIffConvergent.At(a)))
+	}),
+})}
+
+// LimitEventualSqueeze — a complex sequence a tends to l when from some N on
+// it stays within g(n) of a sequence b tending to l, with g tending to 0: past
+// N and the indices where g and |b − l| are below ε/2, the triangle inequality
+// through b(n) puts a(n) within ε of l.
+var LimitEventualSqueeze = limitEventualSqueezeThm{family.Add(registry.ProofEntry{
+	Name: "LimitEventualSqueeze",
+	Key:  "prop_17f6cd33ceb4d1b1",
+	Build: family.Theorem(Statement{
+		Binders: "∀a b:(num → complex). ∀g:(num → real). ∀l:complex. ∀N:num.",
+		Hypotheses: []string{
+			"∀n:num. N ≤ n ⇒ |a(n) - b(n)| ≤ g(n)",
+			"g ⟶ &0",
+			"b ⟶ l",
+		},
+		Conclusion: "a ⟶ l",
+	}, func(
+		arg *Argument,
+		a, b *Arrow[Nat, Complex],
+		g *Arrow[Nat, Real],
+		l *Expr[Complex],
+		N *Expr[Nat],
+		eventually, small, converges Fact,
+	) {
+		nearL := arg.Unfolded(converges, ComplexConvergesToDef)
+		nearZero := arg.Unfolded(small, real_sequences.RealConvergesToDef)
+		arg.Do(Unfold(ComplexConvergesToDef))
+		arg.Show(
+			"take an index past N and past both tails at ε/2",
+			Derive(func(c *Argument) {
+				c.FixAs[Real]("ε")
+				positive := c.Assume()
+				half := c.TermAs[Real]("ε / &2")
+				halfPositive := c.Have(
+					"ε/2 is positive",
+					"&0 < ε / &2",
+					ByArith(positive))
+				_, bTail := c.ObtainAs[Nat](
+					"b is within ε/2 of l from some N₁ on",
+					"∃M:num. ∀n:num. M ≤ n ⇒ |b(n) - l| < ε / &2",
+					By(nearL.At(half), halfPositive),
+					Named("N₁"))
+				_, gTail := c.ObtainAs[Nat](
+					"g is below ε/2 from some N₂ on",
+					"∃M:num. ∀n:num. M ≤ n ⇒ |g(n) - &0| < ε / &2",
+					By(nearZero.At(half), halfPositive),
+					Named("N₂"))
+				c.Take(c.TermAs[Nat]("N + N₁ + N₂"))
+				c.Show(
+					"for n past N + N₁ + N₂, the triangle inequality through b(n)",
+					Derive(func(d *Argument) {
+						n := d.FixAs[Nat]()
+						past := d.Assume()
+						d.Show(
+							"|a(n) − l| ≤ |a(n) − b(n)| + |b(n) − l| < ε/2 + ε/2",
+							ByArith(
+								eventually.At(n),
+								bTail.At(n),
+								gTail.At(n),
+								past,
+								complex_abs.AbsSubTriangle.At(d.TermAs[Complex]("a(n)"), d.TermAs[Complex]("b(n)"), l)))
+					}))
+			}))
+	}),
+})}
+
+// LimitShiftedSqueeze — a complex sequence a tends to l when its shift
+// a(n + 1) stays within g(n) of a sequence b tending to l, with g tending to
+// 0: the shift tends to l by LimitEventualSqueeze, and a sequence tends to l
+// with its shift, both being |a(n) − l| ⟶ 0 read one index apart.
+var LimitShiftedSqueeze = limitShiftedSqueezeThm{family.Add(registry.ProofEntry{
+	Name: "LimitShiftedSqueeze",
+	Key:  "prop_54f4115b2d94f1cd",
+	Build: family.Theorem(Statement{
+		Binders: "∀a b:(num → complex). ∀g:(num → real). ∀l:complex.",
+		Hypotheses: []string{
+			"∀n:num. |a(n + 1) - b(n)| ≤ g(n)",
+			"g ⟶ &0",
+			"b ⟶ l",
+		},
+		Conclusion: "a ⟶ l",
+	}, func(
+		arg *Argument,
+		a, b *Arrow[Nat, Complex],
+		g *Arrow[Nat, Real],
+		l *Expr[Complex],
+		shifted, small, converges Fact,
+	) {
+		next := arg.TermAs[Fun[Nat, Complex]]("λn:num. a(n + 1)")
+		follows := arg.Have(
+			"the shift a(n + 1) tends to l, within g(n) of b from 0 on",
+			"(λn:num. a(n + 1)) ⟶ l",
+			By(shifted, small, converges, LimitEventualSqueeze.At(next, b, g, l, arg.TermAs[Nat]("0"))))
+		arg.Show(
+			"a tends to l with its shift: |a(n + 1) − l| ⟶ 0 is |a(n) − l| ⟶ 0 shifted",
+			By(
+				follows,
+				LimitIffDistanceToZero.At(next, l),
+				LimitIffDistanceToZero.At(a, l),
+				real_sequences.LimitShift.At(
+					arg.TermAs[Fun[Nat, Real]]("λn:num. |a(n) - l|"), arg.TermAs[Real]("&0"))))
+	}),
+})}

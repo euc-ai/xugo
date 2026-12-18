@@ -142,6 +142,7 @@ between g(c) − r and g(c) + r.
 | `ValuesInterval` | `a ≤ b ∧ real_continuous_on(⟦a, b⟧, f) ⇒ real_interval(image(f, ⟦a, b⟧)) ∧ f(a) ∈ … ∧ f(b) ∈ …` |
 | `IntermediateValue` | `a ≤ b ∧ real_continuous_on(⟦a, b⟧, f) ∧ f(a) ≤ y ∧ y ≤ f(b) ⇒ ∃x. a ≤ x ∧ x ≤ b ∧ f(x) = y` |
 | `IntermediateValueDecreasing` | `a ≤ b ∧ real_continuous_on(⟦a, b⟧, f) ∧ f(b) ≤ y ∧ y ≤ f(a) ⇒ ∃x. a ≤ x ∧ x ≤ b ∧ f(x) = y` |
+| `ContinuousSignPersists` | A function continuous on a closed interval, positive at an interior point and without zeros inside the interval, is nonnegative on the whole closed interval. |
 | `ContinuousInjectiveMonotone` | `real_interval(s) ∧ real_continuous_on(s, f) ∧ injective_on(s, f) ⇒ real_strictly_increasing_on(s, f) ∨ real_strictly_decreasing_on(s, f)` |
 | `ValuesCompact` | `a ≤ b ∧ real_continuous_on(⟦a, b⟧, f) ⇒ compact_in(image(f, ⟦a, b⟧)) ∧ image(f, ⟦a, b⟧) ≠ ∅` |
 | `ExtremeValueMax` | `a ≤ b ∧ real_continuous_on(⟦a, b⟧, f) ⇒ ∃x. a ≤ x ∧ x ≤ b ∧ ∀y. a ≤ y ∧ y ≤ b ⇒ f(y) ≤ f(x)` |

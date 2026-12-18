@@ -269,6 +269,13 @@ relative to it.
 | `FunSupportDef` | `fun_support(zero, f) = {x \| f(x) ≠ zero}` |
 | `InFunSupport` | `x ∈ fun_support(zero, f) ⇔ f(x) ≠ zero` |
 
+## An involution and the pairs it selects
+
+| Member | Statement |
+|---|---|
+| `SelectedPairsMember` | For an involution σ of I and a subset K, an element of I lies in K ∪ σ(K) exactly when it or its image lies in K. |
+| `SelectedPairsInvolution` | For an involution σ of I and a subset K, the union K ∪ σ(K) lies in I and σ maps it into itself. |
+
 ## Normalizing a map off a set
 
 A map on a type carries values outside the set it is meant on, and two

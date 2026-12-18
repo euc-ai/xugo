@@ -8,6 +8,7 @@ package polynomial_sign_table
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -41,7 +42,7 @@ func (th cutCellMemberThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th cutCellMemberThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], k Typed[Nat], r Typed[Fun[Nat, Type0]], i Typed[Nat], x Typed[Type0]) Fact {
+func (th cutCellMemberThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], k ext.Typed[Nat], r ext.Typed[ext.Fun[Nat, Type0]], i ext.Typed[Nat], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(F, lt, k, r, i, x)
 }
 
@@ -53,7 +54,7 @@ func (th cutCellMemberThm) Read(instance any) cutCellMemberReading {
 	return cutCellMemberReading{fact: Read(th.entry, instance)}
 }
 
-func (th cutCellMemberReading) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], r Typed[Fun[Nat, Type0]], x Typed[Type0]) Fact {
+func (th cutCellMemberReading) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], r ext.Typed[ext.Fun[Nat, Type0]], x ext.Typed[Type0]) Fact {
 	return th.fact.At(F, lt, r, x)
 }
 
@@ -69,7 +70,7 @@ func (th openCellConvexThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th openCellConvexThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], k Typed[Nat], r Typed[Fun[Nat, Type0]], i Typed[Nat], x, y, z Typed[Type0]) Fact {
+func (th openCellConvexThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], k ext.Typed[Nat], r ext.Typed[ext.Fun[Nat, Type0]], i ext.Typed[Nat], x, y, z ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(F, lt, k, r, i, x, y, z)
 }
 
@@ -84,7 +85,7 @@ func (th openCellConvexThm) Read[S interface {
 	return openCellConvexReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th openCellConvexReading[Car0]) At[Type0 TypePhantom](k Typed[Nat], r Typed[Fun[Nat, Type0]], i Typed[Nat], x, y Typed[Type0], z *Member[Type0, Car0]) proof.PremiseGroup {
+func (th openCellConvexReading[Car0]) At[Type0 TypePhantom](k ext.Typed[Nat], r ext.Typed[ext.Fun[Nat, Type0]], i ext.Typed[Nat], x, y ext.Typed[Type0], z *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, r, i, x, y, z), z)
 }
 
@@ -100,7 +101,7 @@ func (th openCellInfiniteThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th openCellInfiniteThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], k Typed[Nat], r Typed[Fun[Nat, Type0]], i Typed[Nat]) Fact {
+func (th openCellInfiniteThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], k ext.Typed[Nat], r ext.Typed[ext.Fun[Nat, Type0]], i ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(F, lt, k, r, i)
 }
 
@@ -115,7 +116,7 @@ func (th openCellInfiniteThm) Read[S interface {
 	return openCellInfiniteReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th openCellInfiniteReading[Car0]) At[Type0 TypePhantom](k Typed[Nat], r Typed[Fun[Nat, Type0]], i Typed[Nat]) Fact {
+func (th openCellInfiniteReading[Car0]) At[Type0 TypePhantom](k ext.Typed[Nat], r ext.Typed[ext.Fun[Nat, Type0]], i ext.Typed[Nat]) Fact {
 	return th.fact.At(k, r, i)
 }
 
@@ -131,7 +132,7 @@ func (th openCellMemberThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th openCellMemberThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], k Typed[Nat], r Typed[Fun[Nat, Type0]], i Typed[Nat], x Typed[Type0]) Fact {
+func (th openCellMemberThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], k ext.Typed[Nat], r ext.Typed[ext.Fun[Nat, Type0]], i ext.Typed[Nat], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(F, lt, k, r, i, x)
 }
 
@@ -143,7 +144,7 @@ func (th openCellMemberThm) Read(instance any) openCellMemberReading {
 	return openCellMemberReading{fact: Read(th.entry, instance)}
 }
 
-func (th openCellMemberReading) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], r Typed[Fun[Nat, Type0]], x Typed[Type0]) Fact {
+func (th openCellMemberReading) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], r ext.Typed[ext.Fun[Nat, Type0]], x ext.Typed[Type0]) Fact {
 	return th.fact.At(F, lt, r, x)
 }
 
@@ -163,7 +164,7 @@ func (th polynomialFamilySignTableDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th polynomialFamilySignTableDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], m Typed[Nat], f Typed[Fun2[Nat, Nat, Type0]], k Typed[Nat], r Typed[Fun[Nat, Type0]], t Typed[Fun2[Nat, Nat, Int]]) Fact {
+func (th polynomialFamilySignTableDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], m ext.Typed[Nat], f ext.Typed[ext.Fun2[Nat, Nat, Type0]], k ext.Typed[Nat], r ext.Typed[ext.Fun[Nat, Type0]], t ext.Typed[ext.Fun2[Nat, Nat, Int]]) Fact {
 	return th.Inst[Type0]().At(F, lt, m, f, k, r, t)
 }
 
@@ -183,7 +184,7 @@ func (th realizableSignsDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th realizableSignsDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], ρ Typed[Fun[Nat, Type0]], v Typed[Nat], P Typed[List[IntegerPolynomial]]) Fact {
+func (th realizableSignsDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], ρ ext.Typed[ext.Fun[Nat, Type0]], v ext.Typed[Nat], P ext.Typed[List[IntegerPolynomial]]) Fact {
 	return th.Inst[Type0]().At(F, lt, ρ, v, P)
 }
 
@@ -199,7 +200,7 @@ func (th rootFreeCellSignThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th rootFreeCellSignThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], k Typed[Nat], r Typed[Fun[Nat, Type0]], i Typed[Nat], p Typed[Fun[Nat, Type0]], x, y Typed[Type0]) Fact {
+func (th rootFreeCellSignThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], k ext.Typed[Nat], r ext.Typed[ext.Fun[Nat, Type0]], i ext.Typed[Nat], p ext.Typed[ext.Fun[Nat, Type0]], x, y ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(F, lt, k, r, i, p, x, y)
 }
 
@@ -214,7 +215,7 @@ func (th rootFreeCellSignThm) Read[S interface {
 	return rootFreeCellSignReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th rootFreeCellSignReading[Car0]) At[Type0 TypePhantom](k Typed[Nat], r Typed[Fun[Nat, Type0]], i Typed[Nat], p Typed[Fun[Nat, Type0]], x, y Typed[Type0]) Fact {
+func (th rootFreeCellSignReading[Car0]) At[Type0 TypePhantom](k ext.Typed[Nat], r ext.Typed[ext.Fun[Nat, Type0]], i ext.Typed[Nat], p ext.Typed[ext.Fun[Nat, Type0]], x, y ext.Typed[Type0]) Fact {
 	return th.fact.At(k, r, i, p, x, y)
 }
 
@@ -234,7 +235,7 @@ func (th signCellDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th signCellDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], k Typed[Nat], r Typed[Fun[Nat, Type0]], j Typed[Nat]) Fact {
+func (th signCellDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], k ext.Typed[Nat], r ext.Typed[ext.Fun[Nat, Type0]], j ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(F, lt, k, r, j)
 }
 
@@ -250,7 +251,7 @@ func (th signCellInCarrierThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th signCellInCarrierThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], k Typed[Nat], r Typed[Fun[Nat, Type0]], j Typed[Nat], x Typed[Type0]) Fact {
+func (th signCellInCarrierThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], k ext.Typed[Nat], r ext.Typed[ext.Fun[Nat, Type0]], j ext.Typed[Nat], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(F, lt, k, r, j, x)
 }
 
@@ -266,7 +267,7 @@ func (th signCellsCoverThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th signCellsCoverThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], k Typed[Nat], r Typed[Fun[Nat, Type0]], x Typed[Type0]) Fact {
+func (th signCellsCoverThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], k ext.Typed[Nat], r ext.Typed[ext.Fun[Nat, Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(F, lt, k, r, x)
 }
 
@@ -281,7 +282,7 @@ func (th signCellsCoverThm) Read[S interface {
 	return signCellsCoverReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th signCellsCoverReading[Car0]) At[Type0 TypePhantom](k Typed[Nat], r Typed[Fun[Nat, Type0]], x *Member[Type0, Car0]) proof.PremiseGroup {
+func (th signCellsCoverReading[Car0]) At[Type0 TypePhantom](k ext.Typed[Nat], r ext.Typed[ext.Fun[Nat, Type0]], x *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, r, x), x)
 }
 
@@ -297,7 +298,7 @@ func (th signCellsNonemptyThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th signCellsNonemptyThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], k Typed[Nat], r Typed[Fun[Nat, Type0]], l Typed[Nat]) Fact {
+func (th signCellsNonemptyThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], k ext.Typed[Nat], r ext.Typed[ext.Fun[Nat, Type0]], l ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(F, lt, k, r, l)
 }
 
@@ -312,7 +313,7 @@ func (th signCellsNonemptyThm) Read[S interface {
 	return signCellsNonemptyReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th signCellsNonemptyReading[Car0]) At[Type0 TypePhantom](k Typed[Nat], r Typed[Fun[Nat, Type0]], l Typed[Nat]) Fact {
+func (th signCellsNonemptyReading[Car0]) At[Type0 TypePhantom](k ext.Typed[Nat], r ext.Typed[ext.Fun[Nat, Type0]], l ext.Typed[Nat]) Fact {
 	return th.fact.At(k, r, l)
 }
 
@@ -332,7 +333,7 @@ func (th signTableDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th signTableDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], ρ Typed[Fun[Nat, Type0]], v Typed[Nat], P Typed[List[IntegerPolynomial]], k Typed[Nat], r Typed[Fun[Nat, Type0]]) Fact {
+func (th signTableDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], ρ ext.Typed[ext.Fun[Nat, Type0]], v ext.Typed[Nat], P ext.Typed[List[IntegerPolynomial]], k ext.Typed[Nat], r ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(F, lt, ρ, v, P, k, r)
 }
 
@@ -348,7 +349,7 @@ func (th signTableExistsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th signTableExistsThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], U Typed[Set[Nat]], ρ Typed[Fun[Nat, Type0]], v Typed[Nat], P Typed[List[IntegerPolynomial]]) Fact {
+func (th signTableExistsThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], U ext.Typed[ext.Set[Nat]], ρ ext.Typed[ext.Fun[Nat, Type0]], v ext.Typed[Nat], P ext.Typed[List[IntegerPolynomial]]) Fact {
 	return th.Inst[Type0]().At(F, lt, U, ρ, v, P)
 }
 
@@ -363,7 +364,7 @@ func (th signTableExistsThm) Read[S interface {
 	return signTableExistsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th signTableExistsReading[Car0]) At[Type0 TypePhantom](U Typed[Set[Nat]], ρ Typed[Fun[Nat, Type0]], v Typed[Nat], P Typed[List[IntegerPolynomial]]) Fact {
+func (th signTableExistsReading[Car0]) At[Type0 TypePhantom](U ext.Typed[ext.Set[Nat]], ρ ext.Typed[ext.Fun[Nat, Type0]], v ext.Typed[Nat], P ext.Typed[List[IntegerPolynomial]]) Fact {
 	return th.fact.At(U, ρ, v, P)
 }
 
@@ -381,7 +382,7 @@ func (th signsDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th signsDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], ρ Typed[Fun[Nat, Type0]], P Typed[List[IntegerPolynomial]]) Fact {
+func (th signsDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], ρ ext.Typed[ext.Fun[Nat, Type0]], P ext.Typed[List[IntegerPolynomial]]) Fact {
 	return th.Inst[Type0]().At(F, lt, ρ, P)
 }
 
@@ -397,7 +398,7 @@ func (th vanishingOnOpenCellThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th vanishingOnOpenCellThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], m Typed[Nat], f Typed[Fun2[Nat, Nat, Type0]], k Typed[Nat], r Typed[Fun[Nat, Type0]], t Typed[Fun2[Nat, Nat, Int]], i, l Typed[Nat]) Fact {
+func (th vanishingOnOpenCellThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], m ext.Typed[Nat], f ext.Typed[ext.Fun2[Nat, Nat, Type0]], k ext.Typed[Nat], r ext.Typed[ext.Fun[Nat, Type0]], t ext.Typed[ext.Fun2[Nat, Nat, Int]], i, l ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(F, lt, m, f, k, r, t, i, l)
 }
 
@@ -412,6 +413,6 @@ func (th vanishingOnOpenCellThm) Read[S interface {
 	return vanishingOnOpenCellReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th vanishingOnOpenCellReading[Car0]) At[Type0 TypePhantom](m Typed[Nat], f Typed[Fun2[Nat, Nat, Type0]], k Typed[Nat], r Typed[Fun[Nat, Type0]], t Typed[Fun2[Nat, Nat, Int]], i, l Typed[Nat]) Fact {
+func (th vanishingOnOpenCellReading[Car0]) At[Type0 TypePhantom](m ext.Typed[Nat], f ext.Typed[ext.Fun2[Nat, Nat, Type0]], k ext.Typed[Nat], r ext.Typed[ext.Fun[Nat, Type0]], t ext.Typed[ext.Fun2[Nat, Nat, Int]], i, l ext.Typed[Nat]) Fact {
 	return th.fact.At(m, f, k, r, t, i, l)
 }

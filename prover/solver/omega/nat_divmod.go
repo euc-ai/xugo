@@ -1,10 +1,12 @@
 package omega
 
 import (
+	"context"
 	"slices"
 
 	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/prop"
+	"github.com/euc-ai/xugo/utils"
 )
 
 // nat_div/nat_mod bounded-atom enrichment — turns opaque nat_div/nat_mod atoms
@@ -340,7 +342,10 @@ func collectDivModAtoms(terms []Term) []Term {
 // symbolic divisor n not yet split on (per `doneN`). Returns nil when no such
 // divisor exists, when PosIffNonzero / ModZero / DivZero is unbundled, or when either
 // branch fails to close.
-func proveDivModSplitOnZero(hyps []Term, goal Term, doneN []Term) (*prop.PropWrapper, bool) {
+func proveDivModSplitOnZero(ctx context.Context, hyps []Term, goal Term, doneN []Term) (*prop.PropWrapper, bool) {
+	if stop := utils.Stopper(ctx); stop != nil {
+		stop("before splitting a natural-number divisor on zero")
+	}
 	if posIffNonzeroThm() == nil || modZeroThm() == nil || divZeroThm() == nil {
 		return nil, false
 	}
@@ -368,7 +373,7 @@ func proveDivModSplitOnZero(hyps []Term, goal Term, doneN []Term) (*prop.PropWra
 	// with divisor n.
 	facts := nZeroFactsForDivisor(n, hyps, goal)
 	g1, ok1 := enrichAndCut(
-		func(h []Term) (*prop.PropWrapper, bool) { return proveBranchDecAtom(h, goal, doneN) },
+		func(h []Term) (*prop.PropWrapper, bool) { return proveBranchDecAtom(ctx, h, goal, doneN) },
 		append(slices.Clone(hyps), nEq0), facts)
 	if !ok1 {
 		return nil, false
@@ -377,7 +382,7 @@ func proveDivModSplitOnZero(hyps []Term, goal Term, doneN []Term) (*prop.PropWra
 
 	// Branch 2: assume 0<n. Existing enricher fires.
 	hyps2 := append(slices.Clone(hyps), zeroLtN)
-	g2, ok2 := proveBranchDecAtom(hyps2, goal, doneN)
+	g2, ok2 := proveBranchDecAtom(ctx, hyps2, goal, doneN)
 	if !ok2 {
 		return nil, false
 	}
@@ -392,7 +397,10 @@ func proveDivModSplitOnZero(hyps []Term, goal Term, doneN []Term) (*prop.PropWra
 // proveBranchDecAtom is `proveDecAtom` minus the monus split (avoids cross-
 // mechanism deep recursion), plus a back-edge into `proveDivModSplitOnZero` to
 // handle goals with multiple distinct symbolic divisors.
-func proveBranchDecAtom(hyps []Term, goal Term, doneN []Term) (*prop.PropWrapper, bool) {
+func proveBranchDecAtom(ctx context.Context, hyps []Term, goal Term, doneN []Term) (*prop.PropWrapper, bool) {
+	if stop := utils.Stopper(ctx); stop != nil {
+		stop("before a natural-number division case")
+	}
 	if l, r, ok := ext.MatchesEQ(goal); ok && isNat(l) {
 		if w, ok := RingProveFull(l, r); ok {
 			return w, true
@@ -404,7 +412,7 @@ func proveBranchDecAtom(hyps []Term, goal Term, doneN []Term) (*prop.PropWrapper
 	if w, ok := proveLinDivMod(hyps, goal); ok {
 		return w, true
 	}
-	return proveDivModSplitOnZero(hyps, goal, doneN)
+	return proveDivModSplitOnZero(ctx, hyps, goal, doneN)
 }
 
 // firstUnsplitDivisor returns the first divisor of a nat_div/nat_mod atom in `hyps∪
@@ -660,7 +668,7 @@ func intDecideTrueProof(goal Term) (*prop.PropWrapper, bool) {
 // back via enrichAndCut so the returned wrapper carries only the original `hyps`
 // (the IsStronger contract). The inner prover is IntLinProve — pure linarith, so
 // no re-entry into this handler.
-func intProveDivRem(hyps []Term, goal Term) (*prop.PropWrapper, bool) {
+func intProveDivRem(ctx context.Context, hyps []Term, goal Term) (*prop.PropWrapper, bool) {
 	facts := intDivModFacts(collectIntDivRemPairs(append(slices.Clone(hyps), goal)), hyps)
 	if len(facts) == 0 {
 		return nil, false
@@ -674,7 +682,7 @@ func intProveDivRem(hyps []Term, goal Term) (*prop.PropWrapper, bool) {
 			if w, ok := IntLinProve(slices.Values(h), goal); ok {
 				return w, true
 			}
-			return intProveSplit(IntLinProve, nil, h, goal, nil)
+			return intProveSplit(ctx, IntLinProve, nil, h, goal, nil)
 		},
 		hyps, facts)
 }

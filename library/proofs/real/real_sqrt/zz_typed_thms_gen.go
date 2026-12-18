@@ -8,6 +8,7 @@ package real_sqrt
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -21,7 +22,7 @@ func (th approachFromAboveThm) DepName() string { return th.entry.Name }
 
 func (th approachFromAboveThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th approachFromAboveThm) At(x, y Typed[Real]) Fact {
+func (th approachFromAboveThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -33,7 +34,7 @@ func (th approachFromBelowThm) DepName() string { return th.entry.Name }
 
 func (th approachFromBelowThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th approachFromBelowThm) At(x, y Typed[Real]) Fact {
+func (th approachFromBelowThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -49,7 +50,7 @@ func (th realSqrtDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th realSqrtDefThm) At(x Typed[Real]) Fact {
+func (th realSqrtDefThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -61,7 +62,7 @@ func (th sqrtLowerBoundThm) DepName() string { return th.entry.Name }
 
 func (th sqrtLowerBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sqrtLowerBoundThm) At(x, y Typed[Real]) Fact {
+func (th sqrtLowerBoundThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -73,7 +74,7 @@ func (th sqrtMulThm) DepName() string { return th.entry.Name }
 
 func (th sqrtMulThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sqrtMulThm) At(x, y Typed[Real]) Fact {
+func (th sqrtMulThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -85,7 +86,7 @@ func (th sqrtNonnegThm) DepName() string { return th.entry.Name }
 
 func (th sqrtNonnegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sqrtNonnegThm) At(x Typed[Real]) Fact {
+func (th sqrtNonnegThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -97,7 +98,7 @@ func (th sqrtOfPowThm) DepName() string { return th.entry.Name }
 
 func (th sqrtOfPowThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sqrtOfPowThm) At(x Typed[Real], m Typed[Nat]) Fact {
+func (th sqrtOfPowThm) At(x ext.Typed[Real], m ext.Typed[Nat]) Fact {
 	return At(th.entry, x, m)
 }
 
@@ -109,7 +110,7 @@ func (th sqrtPosThm) DepName() string { return th.entry.Name }
 
 func (th sqrtPosThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sqrtPosThm) At(x Typed[Real]) Fact {
+func (th sqrtPosThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -121,7 +122,7 @@ func (th sqrtPowTwoThm) DepName() string { return th.entry.Name }
 
 func (th sqrtPowTwoThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sqrtPowTwoThm) At(x Typed[Real]) Fact {
+func (th sqrtPowTwoThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -133,7 +134,7 @@ func (th sqrtUniqueThm) DepName() string { return th.entry.Name }
 
 func (th sqrtUniqueThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sqrtUniqueThm) At(x, y Typed[Real]) Fact {
+func (th sqrtUniqueThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -153,7 +154,7 @@ func (th squareRootExistsThm) DepName() string { return th.entry.Name }
 
 func (th squareRootExistsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th squareRootExistsThm) At(y Typed[Real]) Fact {
+func (th squareRootExistsThm) At(y ext.Typed[Real]) Fact {
 	return At(th.entry, y)
 }
 
@@ -165,6 +166,6 @@ func (th worksThm) DepName() string { return th.entry.Name }
 
 func (th worksThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th worksThm) At(x Typed[Real]) Fact {
+func (th worksThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }

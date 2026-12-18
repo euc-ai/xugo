@@ -4,18 +4,6 @@ import (
 	"github.com/euc-ai/xugo/library/registry"
 )
 
-var NfDualDef = nfDualDefThm{family.Define(registry.DefEntry{
-	Name:  "NfDualDef",
-	Key:   "prop_744f2ac1c4c63dc5",
-	Deps:  []registry.EntryLike{},
-	Const: "nf_dual",
-	Type:  "field_ops(complex) → set(complex) → set(complex)",
-	Equations: []string{
-		"∀K:field_ops(complex). ∀I:set(complex). " +
-			"    nf_dual(K, I) = trace_dual(K, rational_image(K), I, integer_image(field_ring(K)))",
-	},
-})}
-
 var NfDiscriminantDef = nfDiscriminantDefThm{family.Define(registry.DefEntry{
 	Name:  "NfDiscriminantDef",
 	Key:   "prop_e266665ea7ea362c",
@@ -83,4 +71,21 @@ var NfVolumeDef = nfVolumeDefThm{family.Define(registry.DefEntry{
 		"∀K:field_ops(complex). ∀I:set(complex). " +
 			"    nf_volume(K, I) = real_sqrt(nf_discriminant(K)) * fractional_ideal_norm(K, I)",
 	},
+})}
+
+var NfElementDiscriminantDef = nfElementDiscriminantDefThm{family.Define(registry.DefEntry{
+	Name:  "NfElementDiscriminantDef",
+	Key:   "prop_502ff19aebe23636",
+	Deps:  []registry.EntryLike{},
+	Const: "nf_element_discriminant",
+	Type:  "field_ops(complex) → complex → real",
+	Equations: []string{
+		"∀K:field_ops(complex). ∀a:complex. " +
+			"    nf_element_discriminant(K, a) = " +
+			"    |Π_{u∈nf_embeddings(K)} Π_{v∈nf_embeddings(K) ∖ {u}} (u(a) - v(a))|",
+	},
+	Reading: "The absolute value of the discriminant of an element a of the number field K: the " +
+		"product, over the ordered pairs of distinct embeddings of K, of the differences of the " +
+		"conjugates of a. For a in K it is positive exactly when the conjugates are pairwise distinct, " +
+		"that is, when a generates K over the rationals, and it is a natural number when a is integral.",
 })}

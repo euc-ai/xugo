@@ -1,9 +1,10 @@
 // integers.go — the integer map into a commutative ring: its values at signed naturals, its values
-// in the carrier and the ring operations it keeps, the integer image as a subring the map is a
-// ring homomorphism into, the integer sums and powers it carries to sums and powers, and
-// integer_value inverting the map on that image; in characteristic zero the map is injective,
-// integer_value undoes it, and the integers of the ring map homomorphically into any commutative
-// ring through ℤ; and the integer ring itself, of characteristic zero and a module over itself.
+// in the carrier and the ring operations it keeps, its values and its image unchanged when the ring
+// is restricted to a subset, the integer image as a subring the map is a ring homomorphism into,
+// the integer sums and powers it carries to sums and powers, and integer_value inverting the map on
+// that image; in characteristic zero the map is injective, integer_value undoes it, and the
+// integers of the ring map homomorphically into any commutative ring through ℤ; and the integer
+// ring itself, of characteristic zero and a module over itself.
 
 package characteristic_zero
 
@@ -574,6 +575,83 @@ var IntegerMapHomomorphism = integerMapHomomorphismThm{family.Add(registry.Proof
 						a.TermAs[Set[A]]("integer_image(R)")),
 					IntegerMapHom.At(R),
 					IntegerImageDef))
+		}),
+})}
+
+// IntegerMapNatural — a ring homomorphism carries the integer map of its
+// source to that of its target: after the source's integer map it lands in
+// the target, keeps sums and one, and the target's integer map is the only
+// such map.
+var IntegerMapNatural = integerMapNaturalThm{family.Add(registry.ProofEntry{
+	Name: "IntegerMapNatural",
+	Key:  "prop_4b4b2ec7a627dacf",
+	Build: family.Theorem("∀φ:ring_homomorphism(A, B). ∀z:int. "+
+		"    φ(integer_map(R, z)) = integer_map(S, z)",
+		func(a *Argument, φ ring_homomorphism.RingHomomorphismFact[on.R, on.S], z *Expr[Int]) {
+			source := ring_homomorphism.Source.Read(φ)
+			target := ring_homomorphism.Target.Read(φ)
+			lands := a.Have(
+				"φ after the integer map of R lands in S",
+				"image(λk:int. φ(integer_map(R, k)), 𝕌) ⊆ S.carrier",
+				BySets(ring_homomorphism.MapIn.Read(φ), IntegerMapInCarrier.Read(source)))
+			additive := a.Have(
+				"and is additive, as both maps are",
+				"∀k l:int. φ(integer_map(R, k + l)) = S.add(φ(integer_map(R, k)), φ(integer_map(R, l)))",
+				By(IntegerMapHom.Read(source), ring_homomorphism.MapAdd.Read(φ), IntegerMapInCarrier.Read(source)))
+			a.Show(
+				"keeping the one as well, it is the integer map of S, the only such map",
+				By(
+					IntegerMapHom.Read(target),
+					lands,
+					additive,
+					IntegerMapHom.Read(source),
+					ring_homomorphism.MapOne.Read(φ)))
+		}),
+})}
+
+// IntegerMapRestriction — restricting a ring to a subset keeps the image of each
+// integer.
+var IntegerMapRestriction = integerMapRestrictionThm{family.Add(registry.ProofEntry{
+	Name: "IntegerMapRestriction",
+	Key:  "prop_3d923a639af88b4e",
+	Build: family.Theorem(
+		"∀R:ring_ops(A). ∀S:set(A). ∀z:int. integer_map(restrict_ring(R, S), z) = integer_map(R, z)",
+		func(a *Argument, R *Expr[module_record.RingOps[A]], S *Expr[Set[A]], z *Expr[Int]) {
+			a.Show(
+				"the restriction has the same addition, zero, one and negation",
+				Simp(
+					Fwd(IntegerMapDef),
+					Fwd(module_record.RestrictRingDef),
+					Fwd(module_record.RingAddDef),
+					Fwd(module_record.RingZeroDef),
+					Fwd(module_record.RingOneDef),
+					Fwd(module_record.RingNegDef)),
+				Arith(),
+				TrivialNormalized())
+		}),
+})}
+
+// IntegerImageRestriction — restricting a ring to a subset keeps its integers:
+// the integers of a ring are its sums of ones and their negatives, which the
+// restriction does not change.
+var IntegerImageRestriction = integerImageRestrictionThm{family.Add(registry.ProofEntry{
+	Name: "IntegerImageRestriction",
+	Key:  "prop_c70ec9db5a427767",
+	Build: family.Theorem(
+		"∀R:ring_ops(A). ∀S:set(A). integer_image(restrict_ring(R, S)) = integer_image(R)",
+		func(a *Argument, R *Expr[module_record.RingOps[A]], S *Expr[Set[A]]) {
+			a.Show(
+				"the restriction has the same addition, zero, one and negation",
+				Simp(
+					Fwd(IntegerImageDef),
+					Fwd(module_record.RestrictRingDef),
+					Fwd(IntegerMapDef),
+					Fwd(module_record.RingAddDef),
+					Fwd(module_record.RingZeroDef),
+					Fwd(module_record.RingOneDef),
+					Fwd(module_record.RingNegDef)),
+				CondRewrite(),
+				Basic())
 		}),
 })}
 

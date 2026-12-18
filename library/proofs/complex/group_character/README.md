@@ -84,6 +84,7 @@ algebraic over ℚ (`CharacterValueAlgebraic`).
 | `CharacterSumOverCharacters` | `∀G:group_ops(A). ∀x:A. abelian_group_on(G) ∧ finite(G.carrier) ∧ x ∈ G.carrier ⇒ Σ_{χ∈{χ:A → complex \| group_character(G, χ)}} χ(x) = COND(x = G.one, complex_of_real(&card({χ:A → complex \| group_character(G, χ)})), &0)` |
 | `CharacterCount` | `∀G:group_ops(A). abelian_group_on(G) ∧ finite(G.carrier) ⇒ card({χ:A → complex \| group_character(G, χ)}) = card(G.carrier)` |
 | `CharacterSecondOrthogonality` | `∀G:group_ops(A). ∀s t:A. abelian_group_on(G) ∧ finite(G.carrier) ∧ s ∈ G.carrier ∧ t ∈ G.carrier ⇒ Σ_{χ∈{χ:A → complex \| group_character(G, χ)}} χ(s) * conj(χ(t)) = COND(s = t, complex_of_real(&card(G.carrier)), &0)` |
+| `CharacterDescends` | A character trivial on the kernel of a surjective homomorphism factors through it as a character of the target. |
 
 Framework mechanics (family manifest, shared CNF cache, replay) are
 family.go's header and the constitution's.

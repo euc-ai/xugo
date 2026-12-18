@@ -20,7 +20,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/iterate/nat/nat_sum"
 	"github.com/euc-ai/xugo/library/proofs/real/real_ring"
 	"github.com/euc-ai/xugo/library/proofs/real/tower/real_construction"
-	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
@@ -464,7 +463,7 @@ var ConstBelow = constBelowThm{family.Add(registry.ProofEntry{
 			below := a.TermAs[Set[Nat]]("{k:num | k < n}")
 			a.Show(
 				"{k | k < n} is a finite set of n elements",
-				By(num_segment.HasSizeBelowStrict.At(n), cardinality.HasSizeDef.At(below, n), Const.At(below, c)))
+				By(num_segment.FiniteBelowStrict.At(n), num_segment.CardBelowStrict.At(n), Const.At(below, c)))
 		}),
 })}
 

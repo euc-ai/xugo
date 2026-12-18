@@ -7,6 +7,7 @@
 package standard_quotient_spaces
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
@@ -21,7 +22,7 @@ func (th circleIntervalArcThm) DepName() string { return th.entry.Name }
 
 func (th circleIntervalArcThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th circleIntervalArcThm) At(s, t Typed[Real]) Fact {
+func (th circleIntervalArcThm) At(s, t ext.Typed[Real]) Fact {
 	return At(th.entry, s, t)
 }
 
@@ -65,7 +66,7 @@ func (th circleMapFibresThm) DepName() string { return th.entry.Name }
 
 func (th circleMapFibresThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th circleMapFibresThm) At(s, t Typed[Real]) Fact {
+func (th circleMapFibresThm) At(s, t ext.Typed[Real]) Fact {
 	return At(th.entry, s, t)
 }
 
@@ -77,7 +78,7 @@ func (th circleMapInjectiveShortThm) DepName() string { return th.entry.Name }
 
 func (th circleMapInjectiveShortThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th circleMapInjectiveShortThm) At(s, t Typed[Real]) Fact {
+func (th circleMapInjectiveShortThm) At(s, t ext.Typed[Real]) Fact {
 	return At(th.entry, s, t)
 }
 
@@ -89,7 +90,7 @@ func (th circleMapOnCircleThm) DepName() string { return th.entry.Name }
 
 func (th circleMapOnCircleThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th circleMapOnCircleThm) At(t Typed[Real]) Fact {
+func (th circleMapOnCircleThm) At(t ext.Typed[Real]) Fact {
 	return At(th.entry, t)
 }
 
@@ -109,7 +110,7 @@ func (th circleMapPeriodicThm) DepName() string { return th.entry.Name }
 
 func (th circleMapPeriodicThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th circleMapPeriodicThm) At(r Typed[Real]) Fact {
+func (th circleMapPeriodicThm) At(r ext.Typed[Real]) Fact {
 	return At(th.entry, r)
 }
 
@@ -121,7 +122,7 @@ func (th circleMapTurnOntoThm) DepName() string { return th.entry.Name }
 
 func (th circleMapTurnOntoThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th circleMapTurnOntoThm) At(s Typed[Real]) Fact {
+func (th circleMapTurnOntoThm) At(s ext.Typed[Real]) Fact {
 	return At(th.entry, s)
 }
 
@@ -133,7 +134,7 @@ func (th circleProperClosedSubsetArcThm) DepName() string { return th.entry.Name
 
 func (th circleProperClosedSubsetArcThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th circleProperClosedSubsetArcThm) At(S Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th circleProperClosedSubsetArcThm) At(S ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, S)
 }
 
@@ -153,7 +154,7 @@ func (th circleTwoArcsThm) DepName() string { return th.entry.Name }
 
 func (th circleTwoArcsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th circleTwoArcsThm) At(a, b Typed[Fun[Nat, Real]]) Fact {
+func (th circleTwoArcsThm) At(a, b ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, a, b)
 }
 
@@ -169,7 +170,7 @@ func (th collapseContinuousThm) InstanceOf(proof.AnyStructure, on.Any) {}
 
 func (th collapseContinuousThm) InstanceOf2(proof.AnyStructure, on.Any, on.Any) {}
 
-func (th collapseContinuousThm) At(n Typed[Nat]) Fact {
+func (th collapseContinuousThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -181,7 +182,7 @@ func (th collapseFibresThm) DepName() string { return th.entry.Name }
 
 func (th collapseFibresThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th collapseFibresThm) At(n Typed[Nat], x, y Typed[Fun[Nat, Real]]) Fact {
+func (th collapseFibresThm) At(n ext.Typed[Nat], x, y ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, n, x, y)
 }
 
@@ -193,7 +194,7 @@ func (th collapseOnSphereThm) DepName() string { return th.entry.Name }
 
 func (th collapseOnSphereThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th collapseOnSphereThm) At(n Typed[Nat], x Typed[Fun[Nat, Real]]) Fact {
+func (th collapseOnSphereThm) At(n ext.Typed[Nat], x ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, n, x)
 }
 
@@ -205,7 +206,7 @@ func (th collapseOntoThm) DepName() string { return th.entry.Name }
 
 func (th collapseOntoThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th collapseOntoThm) At(n Typed[Nat]) Fact {
+func (th collapseOntoThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -221,7 +222,7 @@ func (th quotientTopologyCongruenceThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th quotientTopologyCongruenceThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], f, g Typed[Fun[Type0, Type1]]) Fact {
+func (th quotientTopologyCongruenceThm) At[Type0, Type1 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], f, g ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, f, g)
 }
 
@@ -233,7 +234,7 @@ func (th sphereQuotientThm) DepName() string { return th.entry.Name }
 
 func (th sphereQuotientThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sphereQuotientThm) At(n Typed[Nat]) Fact {
+func (th sphereQuotientThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -253,6 +254,6 @@ func (th unitCircleEquationThm) DepName() string { return th.entry.Name }
 
 func (th unitCircleEquationThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th unitCircleEquationThm) At(u Typed[Fun[Nat, Real]]) Fact {
+func (th unitCircleEquationThm) At(u ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, u)
 }

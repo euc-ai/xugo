@@ -997,7 +997,7 @@ func (t *TypedThm) Reference() Thm { return t.ref }
 // to the row's own var is a no-op substitution and is fine (the
 // canonical form itself is returned).
 func (s *Script) AtTypes(target any, at ...core.HolType) *TypedThm {
-	t := typeInstanceSource(target)
+	t := s.typeInstanceSource(target)
 	norm := InstallForm(t)
 	vars := orderedPropTypeVars(norm)
 	if len(vars) == 0 {
@@ -1029,7 +1029,7 @@ func (s *Script) AtTypes(target any, at ...core.HolType) *TypedThm {
 // survives only in there, derived from the normalized statement itself
 // rather than authored at any call site.
 func (s *Script) AtTypeVars(target any, bind ...TypeBinding) *TypedThm {
-	t := typeInstanceSource(target)
+	t := s.typeInstanceSource(target)
 	norm := InstallForm(t)
 	vars := orderedPropTypeVars(norm)
 	if len(vars) == 0 {
@@ -1084,7 +1084,7 @@ func (s *Script) AtTypeVars(target any, bind ...TypeBinding) *TypedThm {
 // the variables it actually has — the loud exit for a restatement
 // that grows a second letter under an existing sole cite.
 func (s *Script) AtSoleType(target any, to core.HolType) *TypedThm {
-	t := typeInstanceSource(target)
+	t := s.typeInstanceSource(target)
 	norm := InstallForm(t)
 	vars := orderedPropTypeVars(norm)
 	if len(vars) != 1 {
@@ -1100,15 +1100,19 @@ func (s *Script) AtSoleType(target any, to core.HolType) *TypedThm {
 }
 
 // typeInstanceSource preserves a local section's declaration at the typed
-// citation boundary. An explicit certificate keeps its own statement.
-func typeInstanceSource(target any) Thm {
+// citation boundary. An explicit certificate keeps its own statement, and
+// a registered entry — a bare `family.Add` var or its typed wrapper — is
+// read through Dep, as every other cite of an entry is.
+func (s *Script) typeInstanceSource(target any) Thm {
 	switch t := target.(type) {
 	case *GoalStackNode:
 		return core.AsThm(sectionReferenceForm(t))
 	case Thm:
 		return t
+	case NamedDep:
+		return s.Dep(t)
 	default:
-		panic(fmt.Sprintf("typed instance: expected a theorem or proved section, got %T", target))
+		panic(fmt.Sprintf("typed instance: expected a theorem, a proved section or a registered entry, got %T", target))
 	}
 }
 

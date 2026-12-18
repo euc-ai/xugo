@@ -8,6 +8,7 @@ package signed_word
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -21,7 +22,7 @@ func (th congAddThm) DepName() string { return th.entry.Name }
 
 func (th congAddThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th congAddThm) At(n, x, y Typed[Nat]) Fact {
+func (th congAddThm) At(n, x, y ext.Typed[Nat]) Fact {
 	return At(th.entry, n, x, y)
 }
 
@@ -33,7 +34,7 @@ func (th congMulThm) DepName() string { return th.entry.Name }
 
 func (th congMulThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th congMulThm) At(n, x, y Typed[Nat]) Fact {
+func (th congMulThm) At(n, x, y ext.Typed[Nat]) Fact {
 	return At(th.entry, n, x, y)
 }
 
@@ -45,7 +46,7 @@ func (th congNegThm) DepName() string { return th.entry.Name }
 
 func (th congNegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th congNegThm) At(n, x Typed[Nat]) Fact {
+func (th congNegThm) At(n, x ext.Typed[Nat]) Fact {
 	return At(th.entry, n, x)
 }
 
@@ -57,7 +58,7 @@ func (th congSubThm) DepName() string { return th.entry.Name }
 
 func (th congSubThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th congSubThm) At(n, x, y Typed[Nat]) Fact {
+func (th congSubThm) At(n, x, y ext.Typed[Nat]) Fact {
 	return At(th.entry, n, x, y)
 }
 
@@ -69,7 +70,7 @@ func (th eqByIntOfWordThm) DepName() string { return th.entry.Name }
 
 func (th eqByIntOfWordThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th eqByIntOfWordThm) At(n, v, w Typed[Nat]) Fact {
+func (th eqByIntOfWordThm) At(n, v, w ext.Typed[Nat]) Fact {
 	return At(th.entry, n, v, w)
 }
 
@@ -81,7 +82,7 @@ func (th eqByIntOfWordCongThm) DepName() string { return th.entry.Name }
 
 func (th eqByIntOfWordCongThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th eqByIntOfWordCongThm) At(n, v, w Typed[Nat]) Fact {
+func (th eqByIntOfWordCongThm) At(n, v, w ext.Typed[Nat]) Fact {
 	return At(th.entry, n, v, w)
 }
 
@@ -93,7 +94,7 @@ func (th intMaxAsWordThm) DepName() string { return th.entry.Name }
 
 func (th intMaxAsWordThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th intMaxAsWordThm) At(n Typed[Nat]) Fact {
+func (th intMaxAsWordThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -105,7 +106,7 @@ func (th intMinAsWordThm) DepName() string { return th.entry.Name }
 
 func (th intMinAsWordThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th intMinAsWordThm) At(n Typed[Nat]) Fact {
+func (th intMinAsWordThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -117,7 +118,7 @@ func (th intMinBitsThm) DepName() string { return th.entry.Name }
 
 func (th intMinBitsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th intMinBitsThm) At(n, i Typed[Nat]) Fact {
+func (th intMinBitsThm) At(n, i ext.Typed[Nat]) Fact {
 	return At(th.entry, n, i)
 }
 
@@ -129,7 +130,7 @@ func (th intMinValueThm) DepName() string { return th.entry.Name }
 
 func (th intMinValueThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th intMinValueThm) At(n Typed[Nat]) Fact {
+func (th intMinValueThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -141,7 +142,7 @@ func (th intOfWordBetweenLimitsThm) DepName() string { return th.entry.Name }
 
 func (th intOfWordBetweenLimitsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th intOfWordBetweenLimitsThm) At(n, w Typed[Nat]) Fact {
+func (th intOfWordBetweenLimitsThm) At(n, w ext.Typed[Nat]) Fact {
 	return At(th.entry, n, w)
 }
 
@@ -153,7 +154,7 @@ func (th intOfWordBoundThm) DepName() string { return th.entry.Name }
 
 func (th intOfWordBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th intOfWordBoundThm) At(n, w Typed[Nat]) Fact {
+func (th intOfWordBoundThm) At(n, w ext.Typed[Nat]) Fact {
 	return At(th.entry, n, w)
 }
 
@@ -165,7 +166,7 @@ func (th intOfWordByCasesThm) DepName() string { return th.entry.Name }
 
 func (th intOfWordByCasesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th intOfWordByCasesThm) At(n, w Typed[Nat]) Fact {
+func (th intOfWordByCasesThm) At(n, w ext.Typed[Nat]) Fact {
 	return At(th.entry, n, w)
 }
 
@@ -177,7 +178,7 @@ func (th intOfWordByTopBitThm) DepName() string { return th.entry.Name }
 
 func (th intOfWordByTopBitThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th intOfWordByTopBitThm) At(n, w Typed[Nat]) Fact {
+func (th intOfWordByTopBitThm) At(n, w ext.Typed[Nat]) Fact {
 	return At(th.entry, n, w)
 }
 
@@ -193,7 +194,7 @@ func (th intOfWordDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th intOfWordDefThm) At(n, x Typed[Nat]) Fact {
+func (th intOfWordDefThm) At(n, x ext.Typed[Nat]) Fact {
 	return At(th.entry, n, x)
 }
 
@@ -205,7 +206,7 @@ func (th intOfWordEqByWordOfIntInRangeThm) DepName() string { return th.entry.Na
 
 func (th intOfWordEqByWordOfIntInRangeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th intOfWordEqByWordOfIntInRangeThm) At(n, w Typed[Nat], m Typed[Int]) Fact {
+func (th intOfWordEqByWordOfIntInRangeThm) At(n, w ext.Typed[Nat], m ext.Typed[Int]) Fact {
 	return At(th.entry, n, w, m)
 }
 
@@ -217,7 +218,7 @@ func (th intOfWordEqMinusOneThm) DepName() string { return th.entry.Name }
 
 func (th intOfWordEqMinusOneThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th intOfWordEqMinusOneThm) At(n, w Typed[Nat]) Fact {
+func (th intOfWordEqMinusOneThm) At(n, w ext.Typed[Nat]) Fact {
 	return At(th.entry, n, w)
 }
 
@@ -229,7 +230,7 @@ func (th intOfWordEqZeroThm) DepName() string { return th.entry.Name }
 
 func (th intOfWordEqZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th intOfWordEqZeroThm) At(n, w Typed[Nat]) Fact {
+func (th intOfWordEqZeroThm) At(n, w ext.Typed[Nat]) Fact {
 	return At(th.entry, n, w)
 }
 
@@ -241,7 +242,7 @@ func (th intOfWordIntMaxThm) DepName() string { return th.entry.Name }
 
 func (th intOfWordIntMaxThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th intOfWordIntMaxThm) At(n Typed[Nat]) Fact {
+func (th intOfWordIntMaxThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -253,7 +254,7 @@ func (th intOfWordIntMinThm) DepName() string { return th.entry.Name }
 
 func (th intOfWordIntMinThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th intOfWordIntMinThm) At(n Typed[Nat]) Fact {
+func (th intOfWordIntMinThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -265,7 +266,7 @@ func (th intOfWordNotThm) DepName() string { return th.entry.Name }
 
 func (th intOfWordNotThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th intOfWordNotThm) At(n, x Typed[Nat]) Fact {
+func (th intOfWordNotThm) At(n, x ext.Typed[Nat]) Fact {
 	return At(th.entry, n, x)
 }
 
@@ -277,7 +278,7 @@ func (th intOfWordOneThm) DepName() string { return th.entry.Name }
 
 func (th intOfWordOneThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th intOfWordOneThm) At(n Typed[Nat]) Fact {
+func (th intOfWordOneThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -289,7 +290,7 @@ func (th intOfWordValCongThm) DepName() string { return th.entry.Name }
 
 func (th intOfWordValCongThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th intOfWordValCongThm) At(n, w Typed[Nat]) Fact {
+func (th intOfWordValCongThm) At(n, w ext.Typed[Nat]) Fact {
 	return At(th.entry, n, w)
 }
 
@@ -301,7 +302,7 @@ func (th intOfWordZeroThm) DepName() string { return th.entry.Name }
 
 func (th intOfWordZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th intOfWordZeroThm) At(n Typed[Nat]) Fact {
+func (th intOfWordZeroThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -313,7 +314,7 @@ func (th intRoundTripCongThm) DepName() string { return th.entry.Name }
 
 func (th intRoundTripCongThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th intRoundTripCongThm) At(n Typed[Nat], x Typed[Int]) Fact {
+func (th intRoundTripCongThm) At(n ext.Typed[Nat], x ext.Typed[Int]) Fact {
 	return At(th.entry, n, x)
 }
 
@@ -325,7 +326,7 @@ func (th intRoundTripInRangeThm) DepName() string { return th.entry.Name }
 
 func (th intRoundTripInRangeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th intRoundTripInRangeThm) At(n Typed[Nat], m Typed[Int]) Fact {
+func (th intRoundTripInRangeThm) At(n ext.Typed[Nat], m ext.Typed[Int]) Fact {
 	return At(th.entry, n, m)
 }
 
@@ -337,7 +338,7 @@ func (th topBitByIntValueThm) DepName() string { return th.entry.Name }
 
 func (th topBitByIntValueThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th topBitByIntValueThm) At(n, w Typed[Nat]) Fact {
+func (th topBitByIntValueThm) At(n, w ext.Typed[Nat]) Fact {
 	return At(th.entry, n, w)
 }
 
@@ -349,7 +350,7 @@ func (th topBitIsNegativeThm) DepName() string { return th.entry.Name }
 
 func (th topBitIsNegativeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th topBitIsNegativeThm) At(n, w Typed[Nat]) Fact {
+func (th topBitIsNegativeThm) At(n, w ext.Typed[Nat]) Fact {
 	return At(th.entry, n, w)
 }
 
@@ -361,7 +362,7 @@ func (th uintMaxValueThm) DepName() string { return th.entry.Name }
 
 func (th uintMaxValueThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th uintMaxValueThm) At(n Typed[Nat]) Fact {
+func (th uintMaxValueThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -373,7 +374,7 @@ func (th valByTopBitThm) DepName() string { return th.entry.Name }
 
 func (th valByTopBitThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th valByTopBitThm) At(n, w Typed[Nat]) Fact {
+func (th valByTopBitThm) At(n, w ext.Typed[Nat]) Fact {
 	return At(th.entry, n, w)
 }
 
@@ -385,7 +386,7 @@ func (th valLessEqUintMaxThm) DepName() string { return th.entry.Name }
 
 func (th valLessEqUintMaxThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th valLessEqUintMaxThm) At(n, w Typed[Nat]) Fact {
+func (th valLessEqUintMaxThm) At(n, w ext.Typed[Nat]) Fact {
 	return At(th.entry, n, w)
 }
 
@@ -401,7 +402,7 @@ func (th wordOfIntDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th wordOfIntDefThm) At(n Typed[Nat], x Typed[Int]) Fact {
+func (th wordOfIntDefThm) At(n ext.Typed[Nat], x ext.Typed[Int]) Fact {
 	return At(th.entry, n, x)
 }
 
@@ -413,7 +414,7 @@ func (th wordOfIntDiffThm) DepName() string { return th.entry.Name }
 
 func (th wordOfIntDiffThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th wordOfIntDiffThm) At(n Typed[Nat], x, y Typed[Int]) Fact {
+func (th wordOfIntDiffThm) At(n ext.Typed[Nat], x, y ext.Typed[Int]) Fact {
 	return At(th.entry, n, x, y)
 }
 
@@ -425,7 +426,7 @@ func (th wordOfIntEqThm) DepName() string { return th.entry.Name }
 
 func (th wordOfIntEqThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th wordOfIntEqThm) At(n Typed[Nat], x, y Typed[Int]) Fact {
+func (th wordOfIntEqThm) At(n ext.Typed[Nat], x, y ext.Typed[Int]) Fact {
 	return At(th.entry, n, x, y)
 }
 
@@ -437,7 +438,7 @@ func (th wordOfIntImageThm) DepName() string { return th.entry.Name }
 
 func (th wordOfIntImageThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th wordOfIntImageThm) At(n Typed[Nat], x Typed[Int]) Fact {
+func (th wordOfIntImageThm) At(n ext.Typed[Nat], x ext.Typed[Int]) Fact {
 	return At(th.entry, n, x)
 }
 
@@ -449,7 +450,7 @@ func (th wordOfIntNegThm) DepName() string { return th.entry.Name }
 
 func (th wordOfIntNegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th wordOfIntNegThm) At(n Typed[Nat], x Typed[Int]) Fact {
+func (th wordOfIntNegThm) At(n ext.Typed[Nat], x ext.Typed[Int]) Fact {
 	return At(th.entry, n, x)
 }
 
@@ -461,7 +462,7 @@ func (th wordOfIntOfNumThm) DepName() string { return th.entry.Name }
 
 func (th wordOfIntOfNumThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th wordOfIntOfNumThm) At(n, m Typed[Nat]) Fact {
+func (th wordOfIntOfNumThm) At(n, m ext.Typed[Nat]) Fact {
 	return At(th.entry, n, m)
 }
 
@@ -473,7 +474,7 @@ func (th wordOfIntProductThm) DepName() string { return th.entry.Name }
 
 func (th wordOfIntProductThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th wordOfIntProductThm) At(n Typed[Nat], x, y Typed[Int]) Fact {
+func (th wordOfIntProductThm) At(n ext.Typed[Nat], x, y ext.Typed[Int]) Fact {
 	return At(th.entry, n, x, y)
 }
 
@@ -485,7 +486,7 @@ func (th wordOfIntRemThm) DepName() string { return th.entry.Name }
 
 func (th wordOfIntRemThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th wordOfIntRemThm) At(n Typed[Nat], m Typed[Int]) Fact {
+func (th wordOfIntRemThm) At(n ext.Typed[Nat], m ext.Typed[Int]) Fact {
 	return At(th.entry, n, m)
 }
 
@@ -497,7 +498,7 @@ func (th wordOfIntSumThm) DepName() string { return th.entry.Name }
 
 func (th wordOfIntSumThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th wordOfIntSumThm) At(n Typed[Nat], x, y Typed[Int]) Fact {
+func (th wordOfIntSumThm) At(n ext.Typed[Nat], x, y ext.Typed[Int]) Fact {
 	return At(th.entry, n, x, y)
 }
 
@@ -509,6 +510,6 @@ func (th wordRoundTripThm) DepName() string { return th.entry.Name }
 
 func (th wordRoundTripThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th wordRoundTripThm) At(n, w Typed[Nat]) Fact {
+func (th wordRoundTripThm) At(n, w ext.Typed[Nat]) Fact {
 	return At(th.entry, n, w)
 }

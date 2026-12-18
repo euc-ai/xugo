@@ -7,6 +7,7 @@
 package curve_etale_first_cohomology
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/symmetric_group"
@@ -44,7 +45,7 @@ func (th chartAutomorphismDivisorConnectingThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chartAutomorphismDivisorConnectingThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], p Typed[Permutation[Type0]], D Typed[Fun[Prod[Set[Type0], Set[Type0]], Int]]) Fact {
+func (th chartAutomorphismDivisorConnectingThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]], p ext.Typed[Permutation[Type0]], D ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Set[Type0]], Int]]) Fact {
 	return th.Inst[Type0]().At(X, p, D)
 }
 
@@ -56,7 +57,7 @@ func (th chartAutomorphismDivisorConnectingThm) Read(instance any) chartAutomorp
 	return chartAutomorphismDivisorConnectingReading{fact: Read(th.entry, instance)}
 }
 
-func (th chartAutomorphismDivisorConnectingReading) At[Type0 TypePhantom](p Typed[Permutation[Type0]], D Typed[Fun[Prod[Set[Type0], Set[Type0]], Int]]) Fact {
+func (th chartAutomorphismDivisorConnectingReading) At[Type0 TypePhantom](p ext.Typed[Permutation[Type0]], D ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Set[Type0]], Int]]) Fact {
 	return th.fact.At(p, D)
 }
 
@@ -72,7 +73,7 @@ func (th divisorConnectingOntoThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th divisorConnectingOntoThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]]) Fact {
+func (th divisorConnectingOntoThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]]) Fact {
 	return th.Inst[Type0]().At(X)
 }
 
@@ -96,7 +97,7 @@ func (th divisorPairClassMapThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th divisorPairClassMapThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]]) Fact {
+func (th divisorPairClassMapThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]]) Fact {
 	return th.Inst[Type0]().At(X)
 }
 
@@ -120,7 +121,7 @@ func (th firstCohomologyOfUnitsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th firstCohomologyOfUnitsThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]]) Fact {
+func (th firstCohomologyOfUnitsThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]]) Fact {
 	return th.Inst[Type0]().At(X)
 }
 
@@ -144,7 +145,7 @@ func (th frobeniusDivisorPairThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th frobeniusDivisorPairThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], p Typed[Permutation[Type0]], D Typed[Fun[Prod[Set[Type0], Set[Type0]], Int]]) Fact {
+func (th frobeniusDivisorPairThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]], p ext.Typed[Permutation[Type0]], D ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Set[Type0]], Int]]) Fact {
 	return th.Inst[Type0]().At(X, p, D)
 }
 
@@ -156,7 +157,7 @@ func (th frobeniusDivisorPairThm) Read(instance any) frobeniusDivisorPairReading
 	return frobeniusDivisorPairReading{fact: Read(th.entry, instance)}
 }
 
-func (th frobeniusDivisorPairReading) At[Type0 TypePhantom](p Typed[Permutation[Type0]], D Typed[Fun[Prod[Set[Type0], Set[Type0]], Int]]) Fact {
+func (th frobeniusDivisorPairReading) At[Type0 TypePhantom](p ext.Typed[Permutation[Type0]], D ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Set[Type0]], Int]]) Fact {
 	return th.fact.At(p, D)
 }
 
@@ -172,7 +173,7 @@ func (th geometricBaseUnitRootsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th geometricBaseUnitRootsThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], n Typed[Nat], u Typed[Type0]) Fact {
+func (th geometricBaseUnitRootsThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]], n ext.Typed[Nat], u ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(X, n, u)
 }
 
@@ -184,7 +185,7 @@ func (th geometricBaseUnitRootsThm) Read(instance any) geometricBaseUnitRootsRea
 	return geometricBaseUnitRootsReading{fact: Read(th.entry, instance)}
 }
 
-func (th geometricBaseUnitRootsReading) At[Type0 TypePhantom](n Typed[Nat], u Typed[Type0]) Fact {
+func (th geometricBaseUnitRootsReading) At[Type0 TypePhantom](n ext.Typed[Nat], u ext.Typed[Type0]) Fact {
 	return th.fact.At(n, u)
 }
 
@@ -200,7 +201,7 @@ func (th primePowerPrimeToCharacteristicThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th primePowerPrimeToCharacteristicThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], l, j Typed[Nat]) Fact {
+func (th primePowerPrimeToCharacteristicThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]], l, j ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(X, l, j)
 }
 
@@ -212,7 +213,7 @@ func (th primePowerPrimeToCharacteristicThm) Read(instance any) primePowerPrimeT
 	return primePowerPrimeToCharacteristicReading{fact: Read(th.entry, instance)}
 }
 
-func (th primePowerPrimeToCharacteristicReading) At(l, j Typed[Nat]) Fact {
+func (th primePowerPrimeToCharacteristicReading) At(l, j ext.Typed[Nat]) Fact {
 	return th.fact.At(l, j)
 }
 
@@ -228,7 +229,7 @@ func (th rationalUnitsCechExactThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th rationalUnitsCechExactThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], n Typed[Nat], U Typed[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]]], S Typed[Set[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]]]) Fact {
+func (th rationalUnitsCechExactThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]], n ext.Typed[Nat], U ext.Typed[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]]], S ext.Typed[ext.Set[MorphismTriple[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]], ext.Fun[Type0, Type0]]]]) Fact {
 	return th.Inst[Type0]().At(X, n, U, S)
 }
 
@@ -240,7 +241,7 @@ func (th rationalUnitsCechExactThm) Read(instance any) rationalUnitsCechExactRea
 	return rationalUnitsCechExactReading{fact: Read(th.entry, instance)}
 }
 
-func (th rationalUnitsCechExactReading) At[Type0 TypePhantom](n Typed[Nat], U Typed[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]]], S Typed[Set[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]]]) Fact {
+func (th rationalUnitsCechExactReading) At[Type0 TypePhantom](n ext.Typed[Nat], U ext.Typed[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]]], S ext.Typed[ext.Set[MorphismTriple[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]], ext.Fun[Type0, Type0]]]]) Fact {
 	return th.fact.At(n, U, S)
 }
 
@@ -256,7 +257,7 @@ func (th rationalUnitsFirstVanishingThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th rationalUnitsFirstVanishingThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], U Typed[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]]]) Fact {
+func (th rationalUnitsFirstVanishingThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]], U ext.Typed[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]]]) Fact {
 	return th.Inst[Type0]().At(X, U)
 }
 
@@ -268,7 +269,7 @@ func (th rationalUnitsFirstVanishingThm) Read(instance any) rationalUnitsFirstVa
 	return rationalUnitsFirstVanishingReading{fact: Read(th.entry, instance)}
 }
 
-func (th rationalUnitsFirstVanishingReading) At[Type0 TypePhantom](U Typed[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]]]) Fact {
+func (th rationalUnitsFirstVanishingReading) At[Type0 TypePhantom](U ext.Typed[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]]]) Fact {
 	return th.fact.At(U)
 }
 
@@ -284,6 +285,6 @@ func (th rootsOfUnityPowerInThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th rootsOfUnityPowerInThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], U Typed[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]]], n, l Typed[Nat], u Typed[Type0]) Fact {
+func (th rootsOfUnityPowerInThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], U ext.Typed[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]]], n, l ext.Typed[Nat], u ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(F, U, n, l, u)
 }

@@ -108,6 +108,46 @@ var MetricBetweenDef = metricBetweenDefThm{family.Define(registry.DefEntry{
 	},
 })}
 
+// PseudometricDef — `pseudometric(M, d)`: on M the distance vanishes
+// between a point and itself, reads the same both ways, and never exceeds
+// a detour through a third point. These are the axioms of a metric space
+// but the one that two points at distance zero are one point. That the
+// distance is never negative is a theorem, not a clause.
+var PseudometricDef = pseudometricDefThm{family.Define(registry.DefEntry{
+	Name:  "PseudometricDef",
+	Key:   "prop_34701be841fac08c",
+	Const: "pseudometric",
+	Type:  "set(A) → (A → A → real) → bool",
+	Equations: []string{
+		"∀M:set(A). ∀d:(A → A → real). " +
+			"    pseudometric(M, d) ⇔ " +
+			"    (∀x:A. x ∈ M ⇒ d(x, x) = &0) ∧ " +
+			"    (∀x y:A. x ∈ M ∧ y ∈ M ⇒ d(x, y) = d(y, x)) ∧ " +
+			"    (∀x y z:A. x ∈ M ∧ y ∈ M ∧ z ∈ M ⇒ d(x, z) ≤ d(x, y) + d(y, z))",
+	},
+})}
+
+// BusemannConvexDef — `busemann_convex(M, d)`: the distance is convex in
+// Busemann's sense on M. Two points at one fraction t of the way along two
+// segments are no farther apart than the mean of the distance between the
+// segments' starts and the distance between their ends, weighted 1 − t and
+// t.
+var BusemannConvexDef = busemannConvexDefThm{family.Define(registry.DefEntry{
+	Name:  "BusemannConvexDef",
+	Key:   "prop_6fac2c21ae800e9b",
+	Const: "busemann_convex",
+	Type:  "set(A) → (A → A → real) → bool",
+	Equations: []string{
+		"∀M:set(A). ∀d:(A → A → real). " +
+			"    busemann_convex(M, d) ⇔ " +
+			"    (∀x y z u v w:A. ∀t:real. " +
+			"        metric_between(M, d, x, y, t, z) ∧ metric_between(M, d, u, v, t, w) ⇒ " +
+			"        d(z, w) ≤ (&1 - t) * d(x, u) + t * d(y, v))",
+	},
+	// The mint of the point between two others.
+	Deps: []registry.EntryLike{MetricBetweenDef},
+})}
+
 // MetrizableSpaceDef — `metrizable_space(T)`: the topology is the topology
 // of some distance on some set.
 var MetrizableSpaceDef = metrizableSpaceDefThm{family.Define(registry.DefEntry{

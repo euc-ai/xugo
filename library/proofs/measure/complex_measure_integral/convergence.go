@@ -210,7 +210,7 @@ var ComplexDominatedConvergenceAE = complexDominatedConvergenceAEThm{family.Add(
 			)
 			modulusBounds := a.Have(
 				"the modulus is a contraction and preserves magnitude",
-				"(∀z:complex. ||z|| ≤ |z|) ∧ (∀z w:complex. ||z| - |w|| ≤ |z - w|)",
+				"(∀z:complex. |complex_abs(z)| ≤ |z|) ∧ (∀z w:complex. ||z| - |w|| ≤ |z - w|)",
 				ByArith(Normalized, real_sgn_abs.AbsIdempotent, complex_abs.AbsTriangleReverse),
 			)
 			modulusIntegrable := a.Have(

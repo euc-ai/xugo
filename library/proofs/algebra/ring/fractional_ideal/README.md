@@ -97,6 +97,7 @@ subring of L, `subring(field_ring(L), S)`.
 | `InvertibleProduct` | M · N is invertible, with inverse (S : M) · (S : N) |
 | `InvertibleInverse` | (S : M) is invertible, its inverse M |
 | `InvertibleFractionalNonzero` | an invertible fractional ideal is not inside {zero} |
+| `InvertibleFractionalInField` | an invertible fractional ideal lies in the field |
 | `InvertibleIdealPowers` | the natural powers Nⁿ of an invertible ideal N inside S are invertible and lie inside S |
 
 ### Multiples

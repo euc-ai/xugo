@@ -8,6 +8,7 @@ package peano
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -21,7 +22,7 @@ func (th casesThm) DepName() string { return th.entry.Name }
 
 func (th casesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th casesThm) At(m Typed[Nat]) Fact {
+func (th casesThm) At(m ext.Typed[Nat]) Fact {
 	return At(th.entry, m)
 }
 
@@ -33,7 +34,7 @@ func (th inductionThm) DepName() string { return th.entry.Name }
 
 func (th inductionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th inductionThm) At(P Typed[Set[Nat]], n Typed[Nat]) Fact {
+func (th inductionThm) At(P ext.Typed[ext.Set[Nat]], n ext.Typed[Nat]) Fact {
 	return At(th.entry, P, n)
 }
 
@@ -53,7 +54,7 @@ func (th numMembershipThm) DepName() string { return th.entry.Name }
 
 func (th numMembershipThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th numMembershipThm) At(r Typed[Ind]) Fact {
+func (th numMembershipThm) At(r ext.Typed[Ind]) Fact {
 	return At(th.entry, r)
 }
 
@@ -65,7 +66,7 @@ func (th numRetractionThm) DepName() string { return th.entry.Name }
 
 func (th numRetractionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th numRetractionThm) At(a Typed[Nat]) Fact {
+func (th numRetractionThm) At(a ext.Typed[Nat]) Fact {
 	return At(th.entry, a)
 }
 
@@ -81,7 +82,7 @@ func (th recursionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th recursionThm) At[Type0 TypePhantom](f Typed[Fun2[Type0, Nat, Type0]], e Typed[Type0]) Fact {
+func (th recursionThm) At[Type0 TypePhantom](f ext.Typed[ext.Fun2[Type0, Nat, Type0]], e ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(f, e)
 }
 
@@ -95,7 +96,7 @@ func (th sucDefThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th sucDefThm) DefinedConstant() core.ConstTermMeta { return registry.DefinedConstant(th.entry) }
 
-func (th sucDefThm) At(n Typed[Nat]) Fact {
+func (th sucDefThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -107,7 +108,7 @@ func (th sucInjectiveThm) DepName() string { return th.entry.Name }
 
 func (th sucInjectiveThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sucInjectiveThm) At(m, n Typed[Nat]) Fact {
+func (th sucInjectiveThm) At(m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -119,7 +120,7 @@ func (th sucNotZeroThm) DepName() string { return th.entry.Name }
 
 func (th sucNotZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sucNotZeroThm) At(n Typed[Nat]) Fact {
+func (th sucNotZeroThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -141,7 +142,7 @@ func (th destSucThm) DepName() string { return th.entry.Name }
 
 func (th destSucThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th destSucThm) At(n Typed[Nat]) Fact {
+func (th destSucThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -165,7 +166,7 @@ func (th indSucInjectiveThm) DepName() string { return th.entry.Name }
 
 func (th indSucInjectiveThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th indSucInjectiveThm) At(x_1, x_2 Typed[Ind]) Fact {
+func (th indSucInjectiveThm) At(x_1, x_2 ext.Typed[Ind]) Fact {
 	return At(th.entry, x_1, x_2)
 }
 
@@ -177,7 +178,7 @@ func (th indSucNotZeroThm) DepName() string { return th.entry.Name }
 
 func (th indSucNotZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th indSucNotZeroThm) At(x Typed[Ind]) Fact {
+func (th indSucNotZeroThm) At(x ext.Typed[Ind]) Fact {
 	return At(th.entry, x)
 }
 
@@ -209,7 +210,7 @@ func (th isNumCasesThm) DepName() string { return th.entry.Name }
 
 func (th isNumCasesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th isNumCasesThm) At(a0 Typed[Ind]) Fact {
+func (th isNumCasesThm) At(a0 ext.Typed[Ind]) Fact {
 	return At(th.entry, a0)
 }
 
@@ -221,7 +222,7 @@ func (th isNumDestThm) DepName() string { return th.entry.Name }
 
 func (th isNumDestThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th isNumDestThm) At(n Typed[Nat]) Fact {
+func (th isNumDestThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -233,7 +234,7 @@ func (th isNumInductThm) DepName() string { return th.entry.Name }
 
 func (th isNumInductThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th isNumInductThm) At(P Typed[Set[Ind]], x0 Typed[Ind]) Fact {
+func (th isNumInductThm) At(P ext.Typed[ext.Set[Ind]], x0 ext.Typed[Ind]) Fact {
 	return At(th.entry, P, x0)
 }
 
@@ -245,7 +246,7 @@ func (th isNumInductThm) Read(instance any) isNumInductReading {
 	return isNumInductReading{fact: Read(th.entry, instance)}
 }
 
-func (th isNumInductReading) At(P Typed[Set[Ind]]) Fact {
+func (th isNumInductReading) At(P ext.Typed[ext.Set[Ind]]) Fact {
 	return th.fact.At(P)
 }
 
@@ -257,7 +258,7 @@ func (th isNumInductStrongThm) DepName() string { return th.entry.Name }
 
 func (th isNumInductStrongThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th isNumInductStrongThm) At(P Typed[Set[Ind]], x0 Typed[Ind]) Fact {
+func (th isNumInductStrongThm) At(P ext.Typed[ext.Set[Ind]], x0 ext.Typed[Ind]) Fact {
 	return At(th.entry, P, x0)
 }
 
@@ -269,7 +270,7 @@ func (th isNumInductStrongThm) Read(instance any) isNumInductStrongReading {
 	return isNumInductStrongReading{fact: Read(th.entry, instance)}
 }
 
-func (th isNumInductStrongReading) At(P Typed[Set[Ind]]) Fact {
+func (th isNumInductStrongReading) At(P ext.Typed[ext.Set[Ind]]) Fact {
 	return th.fact.At(P)
 }
 

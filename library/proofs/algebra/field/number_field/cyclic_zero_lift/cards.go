@@ -36,9 +36,9 @@ var CyclicMarks = cyclicMarksThm{family.Add(registry.ProofEntry{
 			"        nat_sum(nf_group(K).carrier, " +
 			"            λh:permutation(complex). a(h) * nf_marks(K, cyclic_subgroup(nf_group(K), h), g)))",
 	},
-		"N18 · Proposition 3.4 · Primes/FrobRestrict. Fixed-point counts depend only on the generated "+
-			"cyclic subgroup. Order conjugacy classes by containment to obtain a triangular mark matrix with "+
-			"positive diagonal. Solve over the rationals, clear denominators and move negative terms across."),
+		"Fixed-point counts depend only on the generated cyclic subgroup. Order conjugacy "+
+			"classes by containment to obtain a triangular mark matrix with positive diagonal. "+
+			"Solve over the rationals, clear denominators and move negative terms across."),
 })}
 
 var CyclicZeroLift = cyclicZeroLiftThm{family.Add(registry.ProofEntry{
@@ -64,8 +64,8 @@ var CyclicZeroLift = cyclicZeroLiftThm{family.Add(registry.ProofEntry{
 		},
 		Conclusion: "dedekind_zeta(K, z) = &0",
 	},
-		"N19 · Proposition 3.4 · LFunction/EulerFactors. Compare traces of all unramified Frobenius "+
-			"powers using cyclic marks. Newton identities recover the local polynomials. In the "+
-			"resulting zeta product identity the finite corrections never vanish. A cyclic fixed-field "+
-			"factor therefore vanishes, and cyclic character factorization transfers the zero upstairs."),
+		"Compare traces of all unramified Frobenius powers using cyclic marks. Newton "+
+			"identities recover the local polynomials. In the resulting zeta product identity "+
+			"the finite corrections never vanish. A cyclic fixed-field factor therefore "+
+			"vanishes, and cyclic character factorization transfers the zero upstairs."),
 })}

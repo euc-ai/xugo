@@ -8,6 +8,7 @@ package field_norm
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -43,7 +44,7 @@ func (th fieldNormDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldNormDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], K Typed[Set[Type0]], a Typed[Type0]) Fact {
+func (th fieldNormDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], K ext.Typed[ext.Set[Type0]], a ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, K, a)
 }
 
@@ -59,7 +60,7 @@ func (th fieldNormFromBasisThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldNormFromBasisThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], K Typed[Set[Type0]], a Typed[Type0], n Typed[Nat], e Typed[Fun[Nat, Type0]]) Fact {
+func (th fieldNormFromBasisThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], a ext.Typed[Type0], n ext.Typed[Nat], e ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(L, K, a, n, e)
 }
 
@@ -74,7 +75,7 @@ func (th fieldNormFromBasisThm) Read[S interface {
 	return fieldNormFromBasisReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldNormFromBasisReading[Car0]) At[Type0 TypePhantom](K Typed[Set[Type0]], a *Member[Type0, Car0], n Typed[Nat], e Typed[Fun[Nat, Type0]]) proof.PremiseGroup {
+func (th fieldNormFromBasisReading[Car0]) At[Type0 TypePhantom](K ext.Typed[ext.Set[Type0]], a *proof.Member[Type0, Car0], n ext.Typed[Nat], e ext.Typed[ext.Fun[Nat, Type0]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(K, a, n, e), a)
 }
 
@@ -90,7 +91,7 @@ func (th fieldNormMultiplicativeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldNormMultiplicativeThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], K Typed[Set[Type0]], a, b Typed[Type0]) Fact {
+func (th fieldNormMultiplicativeThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], a, b ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, K, a, b)
 }
 
@@ -105,7 +106,7 @@ func (th fieldNormMultiplicativeThm) Read[S interface {
 	return fieldNormMultiplicativeReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldNormMultiplicativeReading[Car0]) At[Type0 TypePhantom](K Typed[Set[Type0]], a, b *Member[Type0, Car0]) proof.PremiseGroup {
+func (th fieldNormMultiplicativeReading[Car0]) At[Type0 TypePhantom](K ext.Typed[ext.Set[Type0]], a, b *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(K, a, b), a, b)
 }
 
@@ -121,7 +122,7 @@ func (th fieldNormScalarThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldNormScalarThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], K Typed[Set[Type0]], a Typed[Type0]) Fact {
+func (th fieldNormScalarThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], a ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, K, a)
 }
 
@@ -136,7 +137,7 @@ func (th fieldNormScalarThm) Read[S interface {
 	return fieldNormScalarReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldNormScalarReading[Car0]) At[Type0 TypePhantom](K Typed[Set[Type0]], a Typed[Type0]) Fact {
+func (th fieldNormScalarReading[Car0]) At[Type0 TypePhantom](K ext.Typed[ext.Set[Type0]], a ext.Typed[Type0]) Fact {
 	return th.fact.At(K, a)
 }
 
@@ -152,7 +153,7 @@ func (th fieldNormZeroIffZeroThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fieldNormZeroIffZeroThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], K Typed[Set[Type0]], a Typed[Type0]) Fact {
+func (th fieldNormZeroIffZeroThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], a ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, K, a)
 }
 
@@ -167,7 +168,7 @@ func (th fieldNormZeroIffZeroThm) Read[S interface {
 	return fieldNormZeroIffZeroReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fieldNormZeroIffZeroReading[Car0]) At[Type0 TypePhantom](K Typed[Set[Type0]], a *Member[Type0, Car0]) proof.PremiseGroup {
+func (th fieldNormZeroIffZeroReading[Car0]) At[Type0 TypePhantom](K ext.Typed[ext.Set[Type0]], a *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(K, a), a)
 }
 
@@ -183,6 +184,6 @@ func (th regularModuleRecordsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th regularModuleRecordsThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], K Typed[Set[Type0]]) Fact {
+func (th regularModuleRecordsThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, K)
 }

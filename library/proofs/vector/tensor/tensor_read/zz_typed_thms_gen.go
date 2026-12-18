@@ -3,17 +3,16 @@
 // Typed theorem wrappers. See engine/xugo-engine.md, "The generated wrappers".
 // Regenerate with go generate ./library/proofs.
 
-// Package tensor_read — the incremental price of reading a signal.
+// Package tensor_read — formal depth, the plane profiles a derivation certifies for the elements of a ring.
 package tensor_read
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/site_tensor"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
 )
@@ -25,9 +24,7 @@ import (
 // family reads it from there, so the Go type is ONE type wherever a
 // signature spells it. A proof file of this family names them bare.
 type (
-	GroupOps[X TypePhantom]      = group.GroupOps[X]
-	RingOps[X TypePhantom]       = module_record.RingOps[X]
-	SiteTensor[X, Y TypePhantom] = site_tensor.SiteTensor[X, Y]
+	RingOps[X TypePhantom] = module_record.RingOps[X]
 )
 
 type depthRulesDefThm struct{ entry *registry.ProofEntry }
@@ -46,36 +43,8 @@ func (th depthRulesDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th depthRulesDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], q Typed[Nat], D Typed[Fun2[Type0, Fun[Fun[Nat, Real], Real], Bool]]) Fact {
+func (th depthRulesDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], q ext.Typed[Nat], D ext.Typed[ext.Fun2[Type0, ext.Fun[ext.Fun[Nat, Real], Real], Bool]]) Fact {
 	return th.Inst[Type0]().At(R, q, D)
-}
-
-type finiteReadThm struct{ entry *registry.ProofEntry }
-
-func (th finiteReadThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th finiteReadThm) DepName() string { return th.entry.Name }
-
-func (th finiteReadThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th finiteReadThm) Inst(bindA, bindB TypeBinding) Fact {
-	return Inst(th.entry, bindA, bindB)
-}
-
-func (th finiteReadThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], H Typed[Fun[SiteTensor[Type0, Fun[Nat, Real]], Real]], G Typed[GroupOps[Type1]], E Typed[Set[Nat]], V Typed[Fun3[Fun[Nat, Real], Nat, Nat, Nat]], z Typed[Fun[Nat, Type1]], f Typed[Fun[Fun[Nat, Real], Real]], n Typed[Nat], U Typed[Fun2[Nat, Fun[Nat, Real], Bool]], I Typed[Set[Nat]], W Typed[Fun3[Fun[Nat, Real], Nat, Nat, Nat]]) Fact {
-	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, H, G, E, V, z, f, n, U, I, W)
-}
-
-type finiteReadReading struct{ fact Fact }
-
-func (th finiteReadReading) AsFact() Fact { return th.fact }
-
-func (th finiteReadThm) Read(instance any) finiteReadReading {
-	return finiteReadReading{fact: Read(th.entry, instance)}
-}
-
-func (th finiteReadReading) At[Type1 TypePhantom](G Typed[GroupOps[Type1]], E Typed[Set[Nat]], V Typed[Fun3[Fun[Nat, Real], Nat, Nat, Nat]], z Typed[Fun[Nat, Type1]], f Typed[Fun[Fun[Nat, Real], Real]], n Typed[Nat], U Typed[Fun2[Nat, Fun[Nat, Real], Bool]], I Typed[Set[Nat]], W Typed[Fun3[Fun[Nat, Real], Nat, Nat, Nat]]) Fact {
-	return th.fact.At(G, E, V, z, f, n, U, I, W)
 }
 
 type formalDepthThm struct{ entry *registry.ProofEntry }
@@ -90,7 +59,7 @@ func (th formalDepthThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th formalDepthThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], S Typed[RingOps[Type1]], q Typed[Nat], P Typed[Fun2[Type0, Fun[Fun[Nat, Real], Real], Bool]], Q Typed[Fun2[Type1, Fun[Fun[Nat, Real], Real], Bool]], i Typed[Fun[Type0, Type1]]) Fact {
+func (th formalDepthThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[RingOps[Type1]], q ext.Typed[Nat], P ext.Typed[ext.Fun2[Type0, ext.Fun[ext.Fun[Nat, Real], Real], Bool]], Q ext.Typed[ext.Fun2[Type1, ext.Fun[ext.Fun[Nat, Real], Real], Bool]], i ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, S, q, P, Q, i)
 }
 
@@ -105,7 +74,7 @@ func (th formalDepthThm) Read[S interface {
 	return formalDepthReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th formalDepthReading[Car0, Car1]) At[Type0, Type1 TypePhantom](q Typed[Nat], P Typed[Fun2[Type0, Fun[Fun[Nat, Real], Real], Bool]], Q Typed[Fun2[Type1, Fun[Fun[Nat, Real], Real], Bool]]) Fact {
+func (th formalDepthReading[Car0, Car1]) At[Type0, Type1 TypePhantom](q ext.Typed[Nat], P ext.Typed[ext.Fun2[Type0, ext.Fun[ext.Fun[Nat, Real], Real], Bool]], Q ext.Typed[ext.Fun2[Type1, ext.Fun[ext.Fun[Nat, Real], Real], Bool]]) Fact {
 	return th.fact.At(q, P, Q)
 }
 
@@ -125,362 +94,6 @@ func (th formalDepthDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th formalDepthDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], q Typed[Nat], P Typed[Fun2[Type0, Fun[Fun[Nat, Real], Real], Bool]], x Typed[Type0], f Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+func (th formalDepthDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], q ext.Typed[Nat], P ext.Typed[ext.Fun2[Type0, ext.Fun[ext.Fun[Nat, Real], Real], Bool]], x ext.Typed[Type0], f ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
 	return th.Inst[Type0]().At(R, q, P, x, f)
-}
-
-type freshReadThm struct{ entry *registry.ProofEntry }
-
-func (th freshReadThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th freshReadThm) DepName() string { return th.entry.Name }
-
-func (th freshReadThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th freshReadThm) Inst(bindA, bindB TypeBinding) Fact {
-	return Inst(th.entry, bindA, bindB)
-}
-
-func (th freshReadThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], H Typed[Fun[SiteTensor[Type0, Fun[Nat, Real]], Real]], G Typed[GroupOps[Type1]], E Typed[Set[Nat]], V Typed[Fun3[Fun[Nat, Real], Nat, Nat, Nat]], z Typed[Fun[Nat, Type1]], f Typed[Fun[Fun[Nat, Real], Real]], S Typed[Set[Fun[Nat, Real]]]) Fact {
-	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, H, G, E, V, z, f, S)
-}
-
-type freshReadReading struct{ fact Fact }
-
-func (th freshReadReading) AsFact() Fact { return th.fact }
-
-func (th freshReadThm) Read(instance any) freshReadReading {
-	return freshReadReading{fact: Read(th.entry, instance)}
-}
-
-func (th freshReadReading) At[Type1 TypePhantom](G Typed[GroupOps[Type1]], E Typed[Set[Nat]], V Typed[Fun3[Fun[Nat, Real], Nat, Nat, Nat]], z Typed[Fun[Nat, Type1]], f Typed[Fun[Fun[Nat, Real], Real]], S Typed[Set[Fun[Nat, Real]]]) Fact {
-	return th.fact.At(G, E, V, z, f, S)
-}
-
-type jointBillDefThm struct{ entry *registry.ProofEntry }
-
-func (th jointBillDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th jointBillDefThm) DepName() string { return th.entry.Name }
-
-func (th jointBillDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th jointBillDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th jointBillDefThm) Inst(bindA, bindB TypeBinding) Fact {
-	return Inst(th.entry, bindA, bindB)
-}
-
-func (th jointBillDefThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], H Typed[Fun[SiteTensor[Type0, Fun[Nat, Real]], Real]], G Typed[Fun[Nat, GroupOps[Type1]]], z Typed[Fun2[Nat, Nat, Type1]], f Typed[Fun2[Nat, Fun[Nat, Real], Real]], l Typed[Nat], I Typed[Fun2[Nat, Nat, Bool]], W Typed[Fun[Nat, Fun3[Fun[Nat, Real], Nat, Nat, Nat]]], p Typed[Op[Nat]], m Typed[Fun[Nat, Nat]], U Typed[Fun3[Nat, Nat, Fun[Nat, Real], Bool]]) Fact {
-	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, H, G, z, f, l, I, W, p, m, U)
-}
-
-type jointReadDefThm struct{ entry *registry.ProofEntry }
-
-func (th jointReadDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th jointReadDefThm) DepName() string { return th.entry.Name }
-
-func (th jointReadDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th jointReadDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th jointReadDefThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th jointReadDefThm) At[Type0 TypePhantom](E Typed[Set[Nat]], V Typed[Fun3[Fun[Nat, Real], Nat, Nat, Nat]], G Typed[Fun[Nat, GroupOps[Type0]]], z Typed[Fun2[Nat, Nat, Type0]], f Typed[Fun2[Nat, Fun[Nat, Real], Real]], l Typed[Nat], I Typed[Fun2[Nat, Nat, Bool]], W Typed[Fun[Nat, Fun3[Fun[Nat, Real], Nat, Nat, Nat]]], p Typed[Op[Nat]], m Typed[Fun[Nat, Nat]], U Typed[Fun3[Nat, Nat, Fun[Nat, Real], Bool]]) Fact {
-	return th.Inst[Type0]().At(E, V, G, z, f, l, I, W, p, m, U)
-}
-
-type knowledgeThm struct{ entry *registry.ProofEntry }
-
-func (th knowledgeThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th knowledgeThm) DepName() string { return th.entry.Name }
-
-func (th knowledgeThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th knowledgeThm) Inst(bindA, bindB TypeBinding) Fact {
-	return Inst(th.entry, bindA, bindB)
-}
-
-func (th knowledgeThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], H Typed[Fun[SiteTensor[Type0, Fun[Nat, Real]], Real]], E Typed[Set[Nat]], V Typed[Fun3[Fun[Nat, Real], Nat, Nat, Nat]], q Typed[Nat], G Typed[Fun[Nat, GroupOps[Type1]]], z Typed[Fun2[Nat, Nat, Type1]], f Typed[Fun2[Nat, Fun[Nat, Real], Real]], l Typed[Nat], I Typed[Fun2[Nat, Nat, Bool]], W Typed[Fun[Nat, Fun3[Fun[Nat, Real], Nat, Nat, Nat]]], p Typed[Op[Nat]], m Typed[Fun[Nat, Nat]], U Typed[Fun3[Nat, Nat, Fun[Nat, Real], Bool]], L Typed[Set[Nat]], T Typed[Fun3[Fun[Nat, Real], Nat, Nat, Nat]], u Typed[Fun[Nat, Nat]]) Fact {
-	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, H, E, V, q, G, z, f, l, I, W, p, m, U, L, T, u)
-}
-
-type knowledgeReading struct{ fact Fact }
-
-func (th knowledgeReading) AsFact() Fact { return th.fact }
-
-func (th knowledgeThm) Read(instance any) knowledgeReading {
-	return knowledgeReading{fact: Read(th.entry, instance)}
-}
-
-func (th knowledgeReading) At[Type1 TypePhantom](E Typed[Set[Nat]], V Typed[Fun3[Fun[Nat, Real], Nat, Nat, Nat]], q Typed[Nat], G Typed[Fun[Nat, GroupOps[Type1]]], z Typed[Fun2[Nat, Nat, Type1]], f Typed[Fun2[Nat, Fun[Nat, Real], Real]], l Typed[Nat], I Typed[Fun2[Nat, Nat, Bool]], W Typed[Fun[Nat, Fun3[Fun[Nat, Real], Nat, Nat, Nat]]], p Typed[Op[Nat]], m Typed[Fun[Nat, Nat]], U Typed[Fun3[Nat, Nat, Fun[Nat, Real], Bool]], L Typed[Set[Nat]], T Typed[Fun3[Fun[Nat, Real], Nat, Nat, Nat]], u Typed[Fun[Nat, Nat]]) Fact {
-	return th.fact.At(E, V, q, G, z, f, l, I, W, p, m, U, L, T, u)
-}
-
-type knowledgeDefThm struct{ entry *registry.ProofEntry }
-
-func (th knowledgeDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th knowledgeDefThm) DepName() string { return th.entry.Name }
-
-func (th knowledgeDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th knowledgeDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th knowledgeDefThm) Inst(bindA, bindB TypeBinding) Fact {
-	return Inst(th.entry, bindA, bindB)
-}
-
-func (th knowledgeDefThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], H Typed[Fun[SiteTensor[Type0, Fun[Nat, Real]], Real]], G Typed[GroupOps[Type1]], E Typed[Set[Nat]], V Typed[Fun3[Fun[Nat, Real], Nat, Nat, Nat]], z Typed[Fun[Nat, Type1]], f Typed[Fun[Fun[Nat, Real], Real]]) Fact {
-	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, H, G, E, V, z, f)
-}
-
-type linearCopiesDefThm struct{ entry *registry.ProofEntry }
-
-func (th linearCopiesDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th linearCopiesDefThm) DepName() string { return th.entry.Name }
-
-func (th linearCopiesDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th linearCopiesDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th linearCopiesDefThm) At(E Typed[Set[Nat]], V Typed[Fun3[Fun[Nat, Real], Nat, Nat, Nat]], m, a Typed[Nat], z Typed[Op[Nat]], I Typed[Set[Nat]], v Typed[Fun2[Nat, Nat, Real]], L Typed[Op[Nat]], W Typed[Fun3[Fun[Nat, Real], Nat, Nat, Nat]]) Fact {
-	return At(th.entry, E, V, m, a, z, I, v, L, W)
-}
-
-type linearViewDefThm struct{ entry *registry.ProofEntry }
-
-func (th linearViewDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th linearViewDefThm) DepName() string { return th.entry.Name }
-
-func (th linearViewDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th linearViewDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th linearViewDefThm) At(m, a Typed[Nat], z Typed[Op[Nat]], I Typed[Set[Nat]], v Typed[Fun2[Nat, Nat, Real]], L Typed[Op[Nat]], e, i Typed[Nat]) Fact {
-	return At(th.entry, m, a, z, I, v, L, e, i)
-}
-
-type marginalReadThm struct{ entry *registry.ProofEntry }
-
-func (th marginalReadThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th marginalReadThm) DepName() string { return th.entry.Name }
-
-func (th marginalReadThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th marginalReadThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th marginalReadThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], H Typed[Fun[SiteTensor[Type0, Fun[Nat, Real]], Real]], E Typed[Set[Nat]], V Typed[Fun3[Fun[Nat, Real], Nat, Nat, Nat]], q, e, a Typed[Nat], z, y, L Typed[Op[Nat]], I, J, B Typed[Set[Nat]], v Typed[Fun2[Nat, Nat, Real]], W, U, T, X, Y Typed[Fun3[Fun[Nat, Real], Nat, Nat, Nat]]) Fact {
-	return th.Inst[Type0]().At(R, H, E, V, q, e, a, z, y, L, I, J, B, v, W, U, T, X, Y)
-}
-
-type marginalReadReading struct{ fact Fact }
-
-func (th marginalReadReading) AsFact() Fact { return th.fact }
-
-func (th marginalReadThm) Read(instance any) marginalReadReading {
-	return marginalReadReading{fact: Read(th.entry, instance)}
-}
-
-func (th marginalReadReading) At(E Typed[Set[Nat]], V Typed[Fun3[Fun[Nat, Real], Nat, Nat, Nat]], q, e, a Typed[Nat], z, y, L Typed[Op[Nat]], I, J, B Typed[Set[Nat]], v Typed[Fun2[Nat, Nat, Real]], W, U, T, X, Y Typed[Fun3[Fun[Nat, Real], Nat, Nat, Nat]]) Fact {
-	return th.fact.At(E, V, q, e, a, z, y, L, I, J, B, v, W, U, T, X, Y)
-}
-
-type readBaselineThm struct{ entry *registry.ProofEntry }
-
-func (th readBaselineThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th readBaselineThm) DepName() string { return th.entry.Name }
-
-func (th readBaselineThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th readBaselineThm) Inst(bindA, bindB TypeBinding) Fact {
-	return Inst(th.entry, bindA, bindB)
-}
-
-func (th readBaselineThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], H Typed[Fun[SiteTensor[Type0, Fun[Nat, Real]], Real]], G Typed[GroupOps[Type1]], E Typed[Set[Nat]], V Typed[Fun3[Fun[Nat, Real], Nat, Nat, Nat]], z Typed[Fun[Nat, Type1]], f Typed[Fun[Fun[Nat, Real], Real]], n Typed[Nat], U Typed[Fun2[Nat, Fun[Nat, Real], Bool]], I Typed[Set[Nat]], W Typed[Fun3[Fun[Nat, Real], Nat, Nat, Nat]]) Fact {
-	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, H, G, E, V, z, f, n, U, I, W)
-}
-
-type readBaselineReading struct{ fact Fact }
-
-func (th readBaselineReading) AsFact() Fact { return th.fact }
-
-func (th readBaselineThm) Read(instance any) readBaselineReading {
-	return readBaselineReading{fact: Read(th.entry, instance)}
-}
-
-func (th readBaselineReading) At[Type1 TypePhantom](G Typed[GroupOps[Type1]], E Typed[Set[Nat]], V Typed[Fun3[Fun[Nat, Real], Nat, Nat, Nat]], z Typed[Fun[Nat, Type1]], f Typed[Fun[Fun[Nat, Real], Real]], n Typed[Nat], U Typed[Fun2[Nat, Fun[Nat, Real], Bool]], I Typed[Set[Nat]], W Typed[Fun3[Fun[Nat, Real], Nat, Nat, Nat]]) Fact {
-	return th.fact.At(G, E, V, z, f, n, U, I, W)
-}
-
-type readCostDefThm struct{ entry *registry.ProofEntry }
-
-func (th readCostDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th readCostDefThm) DepName() string { return th.entry.Name }
-
-func (th readCostDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th readCostDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th readCostDefThm) Inst(bindA, bindB TypeBinding) Fact {
-	return Inst(th.entry, bindA, bindB)
-}
-
-func (th readCostDefThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], H Typed[Fun[SiteTensor[Type0, Fun[Nat, Real]], Real]], G Typed[GroupOps[Type1]], E Typed[Set[Nat]], V Typed[Fun3[Fun[Nat, Real], Nat, Nat, Nat]], z Typed[Fun[Nat, Type1]], f Typed[Fun[Fun[Nat, Real], Real]]) Fact {
-	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, H, G, E, V, z, f)
-}
-
-type readCoverDefThm struct{ entry *registry.ProofEntry }
-
-func (th readCoverDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th readCoverDefThm) DepName() string { return th.entry.Name }
-
-func (th readCoverDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th readCoverDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th readCoverDefThm) At(n Typed[Nat], U Typed[Fun2[Nat, Fun[Nat, Real], Bool]], f Typed[Fun[Fun[Nat, Real], Real]]) Fact {
-	return At(th.entry, n, U, f)
-}
-
-type readDerivationDefThm struct{ entry *registry.ProofEntry }
-
-func (th readDerivationDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th readDerivationDefThm) DepName() string { return th.entry.Name }
-
-func (th readDerivationDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th readDerivationDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th readDerivationDefThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th readDerivationDefThm) At[Type0 TypePhantom](q Typed[Nat], E Typed[Set[Nat]], V Typed[Fun3[Fun[Nat, Real], Nat, Nat, Nat]], D Typed[Fun3[GroupOps[Type0], Fun[Nat, Type0], Fun[Fun[Nat, Real], Real], Bool]]) Fact {
-	return th.Inst[Type0]().At(q, E, V, D)
-}
-
-type readGroupDefThm struct{ entry *registry.ProofEntry }
-
-func (th readGroupDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th readGroupDefThm) DepName() string { return th.entry.Name }
-
-func (th readGroupDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th readGroupDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th readGroupDefThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th readGroupDefThm) At[Type0 TypePhantom](q Typed[Nat], G Typed[GroupOps[Type0]]) Fact {
-	return th.Inst[Type0]().At(q, G)
-}
-
-type readProvableDefThm struct{ entry *registry.ProofEntry }
-
-func (th readProvableDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th readProvableDefThm) DepName() string { return th.entry.Name }
-
-func (th readProvableDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th readProvableDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th readProvableDefThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th readProvableDefThm) At[Type0 TypePhantom](q Typed[Nat], E Typed[Set[Nat]], V Typed[Fun3[Fun[Nat, Real], Nat, Nat, Nat]], G Typed[GroupOps[Type0]], z Typed[Fun[Nat, Type0]], f Typed[Fun[Fun[Nat, Real], Real]]) Fact {
-	return th.Inst[Type0]().At(q, E, V, G, z, f)
-}
-
-type readableProfileDefThm struct{ entry *registry.ProofEntry }
-
-func (th readableProfileDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th readableProfileDefThm) DepName() string { return th.entry.Name }
-
-func (th readableProfileDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th readableProfileDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th readableProfileDefThm) At(f Typed[Fun[Fun[Nat, Real], Real]]) Fact {
-	return At(th.entry, f)
-}
-
-type sharedSignalDefThm struct{ entry *registry.ProofEntry }
-
-func (th sharedSignalDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th sharedSignalDefThm) DepName() string { return th.entry.Name }
-
-func (th sharedSignalDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th sharedSignalDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th sharedSignalDefThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th sharedSignalDefThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], E Typed[Set[Nat]], V Typed[Fun3[Fun[Nat, Real], Nat, Nat, Nat]], z Typed[Fun[Nat, Type0]], n Typed[Nat], U Typed[Fun2[Nat, Fun[Nat, Real], Bool]], I Typed[Set[Nat]], W Typed[Fun3[Fun[Nat, Real], Nat, Nat, Nat]]) Fact {
-	return th.Inst[Type0]().At(G, E, V, z, n, U, I, W)
-}
-
-type signalRingDefThm struct{ entry *registry.ProofEntry }
-
-func (th signalRingDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th signalRingDefThm) DepName() string { return th.entry.Name }
-
-func (th signalRingDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th signalRingDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th signalRingDefThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th signalRingDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]]) Fact {
-	return th.Inst[Type0]().At(R)
 }

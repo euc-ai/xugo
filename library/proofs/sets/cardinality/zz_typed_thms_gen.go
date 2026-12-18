@@ -8,6 +8,7 @@ package cardinality
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
@@ -26,7 +27,7 @@ func (th atMostOneIffInSingletonThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th atMostOneIffInSingletonThm) At[Type0 TypePhantom](s Typed[Set[Type0]]) Fact {
+func (th atMostOneIffInSingletonThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s)
 }
 
@@ -42,7 +43,7 @@ func (th boundedCountOfImageThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th boundedCountOfImageThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], s Typed[Set[Type0]], n Typed[Nat]) Fact {
+func (th boundedCountOfImageThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], s ext.Typed[ext.Set[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, s, n)
 }
 
@@ -54,7 +55,7 @@ func (th boundedCountOfImageThm) Read(instance any) boundedCountOfImageReading {
 	return boundedCountOfImageReading{fact: Read(th.entry, instance)}
 }
 
-func (th boundedCountOfImageReading) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], n Typed[Nat]) Fact {
+func (th boundedCountOfImageReading) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], n ext.Typed[Nat]) Fact {
 	return th.fact.At(f, n)
 }
 
@@ -70,7 +71,7 @@ func (th boundedCountOfSubsetThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th boundedCountOfSubsetThm) At[Type0 TypePhantom](s, t Typed[Set[Type0]], n Typed[Nat]) Fact {
+func (th boundedCountOfSubsetThm) At[Type0 TypePhantom](s, t ext.Typed[ext.Set[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(s, t, n)
 }
 
@@ -82,7 +83,7 @@ func (th boundedCountOfSubsetThm) Read(instance any) boundedCountOfSubsetReading
 	return boundedCountOfSubsetReading{fact: Read(th.entry, instance)}
 }
 
-func (th boundedCountOfSubsetReading) At(n Typed[Nat]) Fact {
+func (th boundedCountOfSubsetReading) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -98,7 +99,7 @@ func (th boundedFiniteSubsetsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th boundedFiniteSubsetsThm) At[Type0 TypePhantom](n Typed[Nat], Z Typed[Set[Type0]]) Fact {
+func (th boundedFiniteSubsetsThm) At[Type0 TypePhantom](n ext.Typed[Nat], Z ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(n, Z)
 }
 
@@ -136,7 +137,7 @@ func (th cardDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th cardDefThm) At[Type0 TypePhantom](s Typed[Set[Type0]]) Fact {
+func (th cardDefThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s)
 }
 
@@ -152,7 +153,7 @@ func (th cardDeleteThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th cardDeleteThm) At[Type0 TypePhantom](s Typed[Set[Type0]], x Typed[Type0]) Fact {
+func (th cardDeleteThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(s, x)
 }
 
@@ -164,7 +165,7 @@ func (th cardDeleteThm) Read(instance any) cardDeleteReading {
 	return cardDeleteReading{fact: Read(th.entry, instance)}
 }
 
-func (th cardDeleteReading) At[Type0 TypePhantom](x Typed[Type0]) Fact {
+func (th cardDeleteReading) At[Type0 TypePhantom](x ext.Typed[Type0]) Fact {
 	return th.fact.At(x)
 }
 
@@ -180,7 +181,7 @@ func (th cardDiffThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th cardDiffThm) At[Type0 TypePhantom](s, t Typed[Set[Type0]]) Fact {
+func (th cardDiffThm) At[Type0 TypePhantom](s, t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s, t)
 }
 
@@ -192,7 +193,7 @@ func (th cardDiffThm) Read(instance any) cardDiffReading {
 	return cardDiffReading{fact: Read(th.entry, instance)}
 }
 
-func (th cardDiffReading) At[Type0 TypePhantom](t Typed[Set[Type0]]) Fact {
+func (th cardDiffReading) At[Type0 TypePhantom](t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(t)
 }
 
@@ -208,7 +209,7 @@ func (th cardEqBijectionThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th cardEqBijectionThm) At[Type0, Type1 TypePhantom](s Typed[Set[Type0]], t Typed[Set[Type1]]) Fact {
+func (th cardEqBijectionThm) At[Type0, Type1 TypePhantom](s ext.Typed[ext.Set[Type0]], t ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(s, t)
 }
 
@@ -220,7 +221,7 @@ func (th cardEqBijectionThm) Read(instance any) cardEqBijectionReading {
 	return cardEqBijectionReading{fact: Read(th.entry, instance)}
 }
 
-func (th cardEqBijectionReading) At[Type1 TypePhantom](t Typed[Set[Type1]]) Fact {
+func (th cardEqBijectionReading) At[Type1 TypePhantom](t ext.Typed[ext.Set[Type1]]) Fact {
 	return th.fact.At(t)
 }
 
@@ -236,7 +237,7 @@ func (th cardEqMutualInversesThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th cardEqMutualInversesThm) At[Type0, Type1 TypePhantom](s Typed[Set[Type0]], t Typed[Set[Type1]]) Fact {
+func (th cardEqMutualInversesThm) At[Type0, Type1 TypePhantom](s ext.Typed[ext.Set[Type0]], t ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(s, t)
 }
 
@@ -248,7 +249,7 @@ func (th cardEqMutualInversesThm) Read(instance any) cardEqMutualInversesReading
 	return cardEqMutualInversesReading{fact: Read(th.entry, instance)}
 }
 
-func (th cardEqMutualInversesReading) At[Type1 TypePhantom](t Typed[Set[Type1]]) Fact {
+func (th cardEqMutualInversesReading) At[Type1 TypePhantom](t ext.Typed[ext.Set[Type1]]) Fact {
 	return th.fact.At(t)
 }
 
@@ -264,7 +265,7 @@ func (th cardEqZeroThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th cardEqZeroThm) At[Type0 TypePhantom](s Typed[Set[Type0]]) Fact {
+func (th cardEqZeroThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s)
 }
 
@@ -288,7 +289,7 @@ func (th cardFunspaceThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th cardFunspaceThm) At[Type0, Type1 TypePhantom](s Typed[Set[Type0]], t Typed[Set[Type1]], d Typed[Type1]) Fact {
+func (th cardFunspaceThm) At[Type0, Type1 TypePhantom](s ext.Typed[ext.Set[Type0]], t ext.Typed[ext.Set[Type1]], d ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(s, t, d)
 }
 
@@ -300,7 +301,7 @@ func (th cardFunspaceThm) Read(instance any) cardFunspaceReading {
 	return cardFunspaceReading{fact: Read(th.entry, instance)}
 }
 
-func (th cardFunspaceReading) At[Type1 TypePhantom](t Typed[Set[Type1]], d Typed[Type1]) Fact {
+func (th cardFunspaceReading) At[Type1 TypePhantom](t ext.Typed[ext.Set[Type1]], d ext.Typed[Type1]) Fact {
 	return th.fact.At(t, d)
 }
 
@@ -328,7 +329,7 @@ func (th cardImageInjThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th cardImageInjThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], s Typed[Set[Type0]]) Fact {
+func (th cardImageInjThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, s)
 }
 
@@ -352,7 +353,7 @@ func (th cardImageLeThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th cardImageLeThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], s Typed[Set[Type0]]) Fact {
+func (th cardImageLeThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, s)
 }
 
@@ -364,7 +365,7 @@ func (th cardImageLeThm) Read(instance any) cardImageLeReading {
 	return cardImageLeReading{fact: Read(th.entry, instance)}
 }
 
-func (th cardImageLeReading) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]]) Fact {
+func (th cardImageLeReading) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.fact.At(f)
 }
 
@@ -380,7 +381,7 @@ func (th cardImageSameFibresThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindC)
 }
 
-func (th cardImageSameFibresThm) At[Type0, Type1, Type2 TypePhantom](f Typed[Fun[Type0, Type1]], g Typed[Fun[Type0, Type2]], s Typed[Set[Type0]]) Fact {
+func (th cardImageSameFibresThm) At[Type0, Type1, Type2 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], g ext.Typed[ext.Fun[Type0, Type2]], s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(f, g, s)
 }
 
@@ -396,7 +397,7 @@ func (th cardLeDiffAddThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th cardLeDiffAddThm) At[Type0 TypePhantom](s, t Typed[Set[Type0]]) Fact {
+func (th cardLeDiffAddThm) At[Type0 TypePhantom](s, t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s, t)
 }
 
@@ -408,7 +409,7 @@ func (th cardLeDiffAddThm) Read(instance any) cardLeDiffAddReading {
 	return cardLeDiffAddReading{fact: Read(th.entry, instance)}
 }
 
-func (th cardLeDiffAddReading) At[Type0 TypePhantom](s Typed[Set[Type0]]) Fact {
+func (th cardLeDiffAddReading) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(s)
 }
 
@@ -424,7 +425,7 @@ func (th cardLeInjThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th cardLeInjThm) At[Type0, Type1 TypePhantom](s Typed[Set[Type0]], t Typed[Set[Type1]]) Fact {
+func (th cardLeInjThm) At[Type0, Type1 TypePhantom](s ext.Typed[ext.Set[Type0]], t ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(s, t)
 }
 
@@ -436,7 +437,7 @@ func (th cardLeInjThm) Read(instance any) cardLeInjReading {
 	return cardLeInjReading{fact: Read(th.entry, instance)}
 }
 
-func (th cardLeInjReading) At[Type1 TypePhantom](t Typed[Set[Type1]]) Fact {
+func (th cardLeInjReading) At[Type1 TypePhantom](t ext.Typed[ext.Set[Type1]]) Fact {
 	return th.fact.At(t)
 }
 
@@ -452,7 +453,7 @@ func (th cardOfDisjointPartsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th cardOfDisjointPartsThm) At[Type0 TypePhantom](s, t, u Typed[Set[Type0]]) Fact {
+func (th cardOfDisjointPartsThm) At[Type0 TypePhantom](s, t, u ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s, t, u)
 }
 
@@ -464,7 +465,7 @@ func (th cardOfDisjointPartsThm) Read(instance any) cardOfDisjointPartsReading {
 	return cardOfDisjointPartsReading{fact: Read(th.entry, instance)}
 }
 
-func (th cardOfDisjointPartsReading) At[Type0 TypePhantom](s, t Typed[Set[Type0]]) Fact {
+func (th cardOfDisjointPartsReading) At[Type0 TypePhantom](s, t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(s, t)
 }
 
@@ -480,7 +481,7 @@ func (th cardOfPredicatePartsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th cardOfPredicatePartsThm) At[Type0 TypePhantom](T, P Typed[Set[Type0]]) Fact {
+func (th cardOfPredicatePartsThm) At[Type0 TypePhantom](T, P ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, P)
 }
 
@@ -492,7 +493,7 @@ func (th cardOfPredicatePartsThm) Read(instance any) cardOfPredicatePartsReading
 	return cardOfPredicatePartsReading{fact: Read(th.entry, instance)}
 }
 
-func (th cardOfPredicatePartsReading) At[Type0 TypePhantom](P Typed[Set[Type0]]) Fact {
+func (th cardOfPredicatePartsReading) At[Type0 TypePhantom](P ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(P)
 }
 
@@ -508,7 +509,7 @@ func (th cardOfSizedThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th cardOfSizedThm) At[Type0 TypePhantom](s Typed[Set[Type0]], n Typed[Nat]) Fact {
+func (th cardOfSizedThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(s, n)
 }
 
@@ -532,7 +533,7 @@ func (th cardOfUniquePreimagesThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th cardOfUniquePreimagesThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], s Typed[Set[Type0]], t Typed[Set[Type1]]) Fact {
+func (th cardOfUniquePreimagesThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], s ext.Typed[ext.Set[Type0]], t ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, s, t)
 }
 
@@ -544,8 +545,36 @@ func (th cardOfUniquePreimagesThm) Read(instance any) cardOfUniquePreimagesReadi
 	return cardOfUniquePreimagesReading{fact: Read(th.entry, instance)}
 }
 
-func (th cardOfUniquePreimagesReading) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], t Typed[Set[Type1]]) Fact {
+func (th cardOfUniquePreimagesReading) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], t ext.Typed[ext.Set[Type1]]) Fact {
 	return th.fact.At(f, t)
+}
+
+type cardOneSingletonThm struct{ entry *registry.ProofEntry }
+
+func (th cardOneSingletonThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cardOneSingletonThm) DepName() string { return th.entry.Name }
+
+func (th cardOneSingletonThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cardOneSingletonThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th cardOneSingletonThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], a ext.Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(s, a)
+}
+
+type cardOneSingletonReading struct{ fact Fact }
+
+func (th cardOneSingletonReading) AsFact() Fact { return th.fact }
+
+func (th cardOneSingletonThm) Read(instance any) cardOneSingletonReading {
+	return cardOneSingletonReading{fact: Read(th.entry, instance)}
+}
+
+func (th cardOneSingletonReading) At[Type0 TypePhantom](a *proof.Member[Type0, on.Any]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(a), a)
 }
 
 type cardPowersetThm struct{ entry *registry.ProofEntry }
@@ -560,7 +589,7 @@ func (th cardPowersetThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th cardPowersetThm) At[Type0 TypePhantom](s Typed[Set[Type0]]) Fact {
+func (th cardPowersetThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s)
 }
 
@@ -584,7 +613,7 @@ func (th cardProductThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th cardProductThm) At[Type0, Type1 TypePhantom](s Typed[Set[Type0]], t Typed[Set[Type1]]) Fact {
+func (th cardProductThm) At[Type0, Type1 TypePhantom](s ext.Typed[ext.Set[Type0]], t ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(s, t)
 }
 
@@ -596,7 +625,7 @@ func (th cardProductThm) Read(instance any) cardProductReading {
 	return cardProductReading{fact: Read(th.entry, instance)}
 }
 
-func (th cardProductReading) At[Type1 TypePhantom](t Typed[Set[Type1]]) Fact {
+func (th cardProductReading) At[Type1 TypePhantom](t ext.Typed[ext.Set[Type1]]) Fact {
 	return th.fact.At(t)
 }
 
@@ -612,7 +641,7 @@ func (th cardPsubsetThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th cardPsubsetThm) At[Type0 TypePhantom](s, t Typed[Set[Type0]]) Fact {
+func (th cardPsubsetThm) At[Type0 TypePhantom](s, t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s, t)
 }
 
@@ -624,7 +653,7 @@ func (th cardPsubsetThm) Read(instance any) cardPsubsetReading {
 	return cardPsubsetReading{fact: Read(th.entry, instance)}
 }
 
-func (th cardPsubsetReading) At[Type0 TypePhantom](s Typed[Set[Type0]]) Fact {
+func (th cardPsubsetReading) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(s)
 }
 
@@ -640,7 +669,7 @@ func (th cardSingThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th cardSingThm) At[Type0 TypePhantom](a Typed[Type0]) Fact {
+func (th cardSingThm) At[Type0 TypePhantom](a ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(a)
 }
 
@@ -656,7 +685,7 @@ func (th cardSubsetThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th cardSubsetThm) At[Type0 TypePhantom](s, t Typed[Set[Type0]]) Fact {
+func (th cardSubsetThm) At[Type0 TypePhantom](s, t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s, t)
 }
 
@@ -668,7 +697,7 @@ func (th cardSubsetThm) Read(instance any) cardSubsetReading {
 	return cardSubsetReading{fact: Read(th.entry, instance)}
 }
 
-func (th cardSubsetReading) At[Type0 TypePhantom](s Typed[Set[Type0]]) Fact {
+func (th cardSubsetReading) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(s)
 }
 
@@ -684,7 +713,7 @@ func (th cardSubsetEqThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th cardSubsetEqThm) At[Type0 TypePhantom](s, t Typed[Set[Type0]]) Fact {
+func (th cardSubsetEqThm) At[Type0 TypePhantom](s, t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s, t)
 }
 
@@ -696,7 +725,7 @@ func (th cardSubsetEqThm) Read(instance any) cardSubsetEqReading {
 	return cardSubsetEqReading{fact: Read(th.entry, instance)}
 }
 
-func (th cardSubsetEqReading) At[Type0 TypePhantom](s Typed[Set[Type0]]) Fact {
+func (th cardSubsetEqReading) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(s)
 }
 
@@ -712,7 +741,7 @@ func (th cardSubsetLeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th cardSubsetLeThm) At[Type0 TypePhantom](s, t Typed[Set[Type0]]) Fact {
+func (th cardSubsetLeThm) At[Type0 TypePhantom](s, t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s, t)
 }
 
@@ -724,7 +753,7 @@ func (th cardSubsetLeThm) Read(instance any) cardSubsetLeReading {
 	return cardSubsetLeReading{fact: Read(th.entry, instance)}
 }
 
-func (th cardSubsetLeReading) At[Type0 TypePhantom](s Typed[Set[Type0]]) Fact {
+func (th cardSubsetLeReading) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(s)
 }
 
@@ -740,7 +769,7 @@ func (th cardUnionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th cardUnionThm) At[Type0 TypePhantom](s, t Typed[Set[Type0]]) Fact {
+func (th cardUnionThm) At[Type0 TypePhantom](s, t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s, t)
 }
 
@@ -752,7 +781,7 @@ func (th cardUnionThm) Read(instance any) cardUnionReading {
 	return cardUnionReading{fact: Read(th.entry, instance)}
 }
 
-func (th cardUnionReading) At[Type0 TypePhantom](t Typed[Set[Type0]]) Fact {
+func (th cardUnionReading) At[Type0 TypePhantom](t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(t)
 }
 
@@ -768,7 +797,7 @@ func (th cardUnionLeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th cardUnionLeThm) At[Type0 TypePhantom](s, t Typed[Set[Type0]]) Fact {
+func (th cardUnionLeThm) At[Type0 TypePhantom](s, t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s, t)
 }
 
@@ -780,7 +809,7 @@ func (th cardUnionLeThm) Read(instance any) cardUnionLeReading {
 	return cardUnionLeReading{fact: Read(th.entry, instance)}
 }
 
-func (th cardUnionLeReading) At[Type0 TypePhantom](t Typed[Set[Type0]]) Fact {
+func (th cardUnionLeReading) At[Type0 TypePhantom](t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(t)
 }
 
@@ -796,7 +825,7 @@ func (th cardUnionMinusOverlapThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th cardUnionMinusOverlapThm) At[Type0 TypePhantom](s, t Typed[Set[Type0]]) Fact {
+func (th cardUnionMinusOverlapThm) At[Type0 TypePhantom](s, t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s, t)
 }
 
@@ -808,7 +837,7 @@ func (th cardUnionMinusOverlapThm) Read(instance any) cardUnionMinusOverlapReadi
 	return cardUnionMinusOverlapReading{fact: Read(th.entry, instance)}
 }
 
-func (th cardUnionMinusOverlapReading) At[Type0 TypePhantom](t Typed[Set[Type0]]) Fact {
+func (th cardUnionMinusOverlapReading) At[Type0 TypePhantom](t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(t)
 }
 
@@ -824,7 +853,7 @@ func (th chooseSubsetThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chooseSubsetThm) At[Type0 TypePhantom](s Typed[Set[Type0]], n Typed[Nat]) Fact {
+func (th chooseSubsetThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(s, n)
 }
 
@@ -840,7 +869,7 @@ func (th chooseSubsetBetweenThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chooseSubsetBetweenThm) At[Type0 TypePhantom](n Typed[Nat], s, u Typed[Set[Type0]]) Fact {
+func (th chooseSubsetBetweenThm) At[Type0 TypePhantom](n ext.Typed[Nat], s, u ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(n, s, u)
 }
 
@@ -852,7 +881,7 @@ func (th chooseSubsetBetweenThm) Read(instance any) chooseSubsetBetweenReading {
 	return chooseSubsetBetweenReading{fact: Read(th.entry, instance)}
 }
 
-func (th chooseSubsetBetweenReading) At[Type0 TypePhantom](n Typed[Nat], u Typed[Set[Type0]]) Fact {
+func (th chooseSubsetBetweenReading) At[Type0 TypePhantom](n ext.Typed[Nat], u ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(n, u)
 }
 
@@ -868,7 +897,7 @@ func (th chooseSubsetStrongThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chooseSubsetStrongThm) At[Type0 TypePhantom](n Typed[Nat], s Typed[Set[Type0]]) Fact {
+func (th chooseSubsetStrongThm) At[Type0 TypePhantom](n ext.Typed[Nat], s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(n, s)
 }
 
@@ -884,7 +913,7 @@ func (th countsOneMoreThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th countsOneMoreThm) At[Type0 TypePhantom](s Typed[Set[Type0]], a Typed[Type0]) Fact {
+func (th countsOneMoreThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], a ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(s, a)
 }
 
@@ -896,7 +925,7 @@ func (th countsOneMoreThm) Read(instance any) countsOneMoreReading {
 	return countsOneMoreReading{fact: Read(th.entry, instance)}
 }
 
-func (th countsOneMoreReading) At[Type0 TypePhantom](a *Member[Type0, on.Any]) proof.PremiseGroup {
+func (th countsOneMoreReading) At[Type0 TypePhantom](a *proof.Member[Type0, on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(a), a)
 }
 
@@ -912,7 +941,7 @@ func (th disjointIffCountsAddThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th disjointIffCountsAddThm) At[Type0 TypePhantom](s, t Typed[Set[Type0]]) Fact {
+func (th disjointIffCountsAddThm) At[Type0 TypePhantom](s, t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s, t)
 }
 
@@ -924,7 +953,7 @@ func (th disjointIffCountsAddThm) Read(instance any) disjointIffCountsAddReading
 	return disjointIffCountsAddReading{fact: Read(th.entry, instance)}
 }
 
-func (th disjointIffCountsAddReading) At[Type0 TypePhantom](t Typed[Set[Type0]]) Fact {
+func (th disjointIffCountsAddReading) At[Type0 TypePhantom](t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(t)
 }
 
@@ -940,7 +969,7 @@ func (th existsSmallSubsetImageThm) Inst(bindB, bindA TypeBinding) Fact {
 	return Inst(th.entry, bindB, bindA)
 }
 
-func (th existsSmallSubsetImageThm) At[Type0, Type1 TypePhantom](n Typed[Nat], P Typed[Set[Set[Type0]]], s Typed[Set[Type1]], f Typed[Fun[Type1, Type0]]) Fact {
+func (th existsSmallSubsetImageThm) At[Type0, Type1 TypePhantom](n ext.Typed[Nat], P ext.Typed[ext.Set[ext.Set[Type0]]], s ext.Typed[ext.Set[Type1]], f ext.Typed[ext.Fun[Type1, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1]()).At(n, P, s, f)
 }
 
@@ -956,7 +985,7 @@ func (th existsSmallSubsetImageInjThm) Inst(bindB, bindA TypeBinding) Fact {
 	return Inst(th.entry, bindB, bindA)
 }
 
-func (th existsSmallSubsetImageInjThm) At[Type0, Type1 TypePhantom](n Typed[Nat], P Typed[Set[Set[Type0]]], s Typed[Set[Type1]], f Typed[Fun[Type1, Type0]]) Fact {
+func (th existsSmallSubsetImageInjThm) At[Type0, Type1 TypePhantom](n ext.Typed[Nat], P ext.Typed[ext.Set[ext.Set[Type0]]], s ext.Typed[ext.Set[Type1]], f ext.Typed[ext.Fun[Type1, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1]()).At(n, P, s, f)
 }
 
@@ -980,7 +1009,7 @@ func (th finiteFunspaceThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th finiteFunspaceThm) At[Type0, Type1 TypePhantom](s Typed[Set[Type0]], t Typed[Set[Type1]], d Typed[Type1]) Fact {
+func (th finiteFunspaceThm) At[Type0, Type1 TypePhantom](s ext.Typed[ext.Set[Type0]], t ext.Typed[ext.Set[Type1]], d ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(s, t, d)
 }
 
@@ -992,7 +1021,7 @@ func (th finiteFunspaceThm) Read(instance any) finiteFunspaceReading {
 	return finiteFunspaceReading{fact: Read(th.entry, instance)}
 }
 
-func (th finiteFunspaceReading) At[Type1 TypePhantom](t Typed[Set[Type1]], d Typed[Type1]) Fact {
+func (th finiteFunspaceReading) At[Type1 TypePhantom](t ext.Typed[ext.Set[Type1]], d ext.Typed[Type1]) Fact {
 	return th.fact.At(t, d)
 }
 
@@ -1020,7 +1049,7 @@ func (th finiteHasSizeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th finiteHasSizeThm) At[Type0 TypePhantom](s Typed[Set[Type0]]) Fact {
+func (th finiteHasSizeThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s)
 }
 
@@ -1036,7 +1065,7 @@ func (th finiteRecursionThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th finiteRecursionThm) At[Type0, Type1 TypePhantom](f Typed[Fun2[Type0, Type1, Type1]], b Typed[Type1]) Fact {
+func (th finiteRecursionThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun2[Type0, Type1, Type1]], b ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, b)
 }
 
@@ -1052,7 +1081,7 @@ func (th finiteRecursionDeleteThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th finiteRecursionDeleteThm) At[Type0, Type1 TypePhantom](f Typed[Fun2[Type0, Type1, Type1]], b Typed[Type1]) Fact {
+func (th finiteRecursionDeleteThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun2[Type0, Type1, Type1]], b ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, b)
 }
 
@@ -1068,7 +1097,7 @@ func (th finiteRecursionWithinThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th finiteRecursionWithinThm) At[Type0, Type1 TypePhantom](f Typed[Fun2[Type0, Type1, Type1]], b Typed[Type1], K Typed[Set[Type1]]) Fact {
+func (th finiteRecursionWithinThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun2[Type0, Type1, Type1]], b ext.Typed[Type1], K ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, b, K)
 }
 
@@ -1080,7 +1109,7 @@ func (th finiteRecursionWithinThm) Read(instance any) finiteRecursionWithinReadi
 	return finiteRecursionWithinReading{fact: Read(th.entry, instance)}
 }
 
-func (th finiteRecursionWithinReading) At[Type0, Type1 TypePhantom](f Typed[Fun2[Type0, Type1, Type1]]) Fact {
+func (th finiteRecursionWithinReading) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun2[Type0, Type1, Type1]]) Fact {
 	return th.fact.At(f)
 }
 
@@ -1096,7 +1125,7 @@ func (th foldOfAgreeingStepsThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th foldOfAgreeingStepsThm) At[Type0, Type1 TypePhantom](s Typed[Set[Type0]], f, g Typed[Fun2[Type0, Type1, Type1]], b Typed[Type1]) Fact {
+func (th foldOfAgreeingStepsThm) At[Type0, Type1 TypePhantom](s ext.Typed[ext.Set[Type0]], f, g ext.Typed[ext.Fun2[Type0, Type1, Type1]], b ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(s, f, g, b)
 }
 
@@ -1108,7 +1137,7 @@ func (th foldOfAgreeingStepsThm) Read(instance any) foldOfAgreeingStepsReading {
 	return foldOfAgreeingStepsReading{fact: Read(th.entry, instance)}
 }
 
-func (th foldOfAgreeingStepsReading) At[Type0, Type1 TypePhantom](f, g Typed[Fun2[Type0, Type1, Type1]], b Typed[Type1]) Fact {
+func (th foldOfAgreeingStepsReading) At[Type0, Type1 TypePhantom](f, g ext.Typed[ext.Fun2[Type0, Type1, Type1]], b ext.Typed[Type1]) Fact {
 	return th.fact.At(f, g, b)
 }
 
@@ -1124,7 +1153,7 @@ func (th foldOfAgreeingStepsWithinThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th foldOfAgreeingStepsWithinThm) At[Type0, Type1 TypePhantom](s Typed[Set[Type0]], f, g Typed[Fun2[Type0, Type1, Type1]], b Typed[Type1], K Typed[Set[Type1]]) Fact {
+func (th foldOfAgreeingStepsWithinThm) At[Type0, Type1 TypePhantom](s ext.Typed[ext.Set[Type0]], f, g ext.Typed[ext.Fun2[Type0, Type1, Type1]], b ext.Typed[Type1], K ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(s, f, g, b, K)
 }
 
@@ -1136,7 +1165,7 @@ func (th foldOfAgreeingStepsWithinThm) Read(instance any) foldOfAgreeingStepsWit
 	return foldOfAgreeingStepsWithinReading{fact: Read(th.entry, instance)}
 }
 
-func (th foldOfAgreeingStepsWithinReading) At[Type0, Type1 TypePhantom](f, g Typed[Fun2[Type0, Type1, Type1]], b Typed[Type1], K Typed[Set[Type1]]) Fact {
+func (th foldOfAgreeingStepsWithinReading) At[Type0, Type1 TypePhantom](f, g ext.Typed[ext.Fun2[Type0, Type1, Type1]], b ext.Typed[Type1], K ext.Typed[ext.Set[Type1]]) Fact {
 	return th.fact.At(f, g, b, K)
 }
 
@@ -1152,7 +1181,7 @@ func (th forallSmallSubsetImageThm) Inst(bindB, bindA TypeBinding) Fact {
 	return Inst(th.entry, bindB, bindA)
 }
 
-func (th forallSmallSubsetImageThm) At[Type0, Type1 TypePhantom](n Typed[Nat], P Typed[Set[Set[Type0]]], s Typed[Set[Type1]], f Typed[Fun[Type1, Type0]]) Fact {
+func (th forallSmallSubsetImageThm) At[Type0, Type1 TypePhantom](n ext.Typed[Nat], P ext.Typed[ext.Set[ext.Set[Type0]]], s ext.Typed[ext.Set[Type1]], f ext.Typed[ext.Fun[Type1, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1]()).At(n, P, s, f)
 }
 
@@ -1168,7 +1197,7 @@ func (th forallSmallSubsetImageInjThm) Inst(bindB, bindA TypeBinding) Fact {
 	return Inst(th.entry, bindB, bindA)
 }
 
-func (th forallSmallSubsetImageInjThm) At[Type0, Type1 TypePhantom](n Typed[Nat], P Typed[Set[Set[Type0]]], s Typed[Set[Type1]], f Typed[Fun[Type1, Type0]]) Fact {
+func (th forallSmallSubsetImageInjThm) At[Type0, Type1 TypePhantom](n ext.Typed[Nat], P ext.Typed[ext.Set[ext.Set[Type0]]], s ext.Typed[ext.Set[Type1]], f ext.Typed[ext.Fun[Type1, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1]()).At(n, P, s, f)
 }
 
@@ -1192,7 +1221,7 @@ func (th hasSizeClausesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th hasSizeClausesThm) At[Type0 TypePhantom](s Typed[Set[Type0]], n Typed[Nat]) Fact {
+func (th hasSizeClausesThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(s, n)
 }
 
@@ -1212,7 +1241,7 @@ func (th hasSizeDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th hasSizeDefThm) At[Type0 TypePhantom](s Typed[Set[Type0]], n Typed[Nat]) Fact {
+func (th hasSizeDefThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(s, n)
 }
 
@@ -1228,7 +1257,7 @@ func (th hasSizeDiffThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th hasSizeDiffThm) At[Type0 TypePhantom](s, t Typed[Set[Type0]], m, n Typed[Nat]) Fact {
+func (th hasSizeDiffThm) At[Type0 TypePhantom](s, t ext.Typed[ext.Set[Type0]], m, n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(s, t, m, n)
 }
 
@@ -1240,7 +1269,7 @@ func (th hasSizeDiffThm) Read(instance any) hasSizeDiffReading {
 	return hasSizeDiffReading{fact: Read(th.entry, instance)}
 }
 
-func (th hasSizeDiffReading) At[Type0 TypePhantom](t Typed[Set[Type0]], n Typed[Nat]) Fact {
+func (th hasSizeDiffReading) At[Type0 TypePhantom](t ext.Typed[ext.Set[Type0]], n ext.Typed[Nat]) Fact {
 	return th.fact.At(t, n)
 }
 
@@ -1256,7 +1285,7 @@ func (th hasSizeFunspaceThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th hasSizeFunspaceThm) At[Type0, Type1 TypePhantom](s Typed[Set[Type0]], t Typed[Set[Type1]], m, n Typed[Nat], d Typed[Type1]) Fact {
+func (th hasSizeFunspaceThm) At[Type0, Type1 TypePhantom](s ext.Typed[ext.Set[Type0]], t ext.Typed[ext.Set[Type1]], m, n ext.Typed[Nat], d ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(s, t, m, n, d)
 }
 
@@ -1268,7 +1297,7 @@ func (th hasSizeFunspaceThm) Read(instance any) hasSizeFunspaceReading {
 	return hasSizeFunspaceReading{fact: Read(th.entry, instance)}
 }
 
-func (th hasSizeFunspaceReading) At[Type1 TypePhantom](t Typed[Set[Type1]], n Typed[Nat], d Typed[Type1]) Fact {
+func (th hasSizeFunspaceReading) At[Type1 TypePhantom](t ext.Typed[ext.Set[Type1]], n ext.Typed[Nat], d ext.Typed[Type1]) Fact {
 	return th.fact.At(t, n, d)
 }
 
@@ -1284,7 +1313,7 @@ func (th hasSizeFunspaceUnivThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th hasSizeFunspaceUnivThm) At[Type0, Type1 TypePhantom](m, n Typed[Nat]) Fact {
+func (th hasSizeFunspaceUnivThm) At[Type0, Type1 TypePhantom](m, n ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(m, n)
 }
 
@@ -1300,7 +1329,7 @@ func (th hasSizeImageInjThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th hasSizeImageInjThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], s Typed[Set[Type0]], n Typed[Nat]) Fact {
+func (th hasSizeImageInjThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], s ext.Typed[ext.Set[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, s, n)
 }
 
@@ -1312,7 +1341,7 @@ func (th hasSizeImageInjThm) Read(instance any) hasSizeImageInjReading {
 	return hasSizeImageInjReading{fact: Read(th.entry, instance)}
 }
 
-func (th hasSizeImageInjReading) At(n Typed[Nat]) Fact {
+func (th hasSizeImageInjReading) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -1328,7 +1357,7 @@ func (th hasSizeImageInjEqThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th hasSizeImageInjEqThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], s Typed[Set[Type0]], n Typed[Nat]) Fact {
+func (th hasSizeImageInjEqThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], s ext.Typed[ext.Set[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, s, n)
 }
 
@@ -1340,7 +1369,7 @@ func (th hasSizeImageInjEqThm) Read(instance any) hasSizeImageInjEqReading {
 	return hasSizeImageInjEqReading{fact: Read(th.entry, instance)}
 }
 
-func (th hasSizeImageInjEqReading) At(n Typed[Nat]) Fact {
+func (th hasSizeImageInjEqReading) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -1356,7 +1385,7 @@ func (th hasSizePairThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th hasSizePairThm) At[Type0 TypePhantom](a, b Typed[Type0]) Fact {
+func (th hasSizePairThm) At[Type0 TypePhantom](a, b ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(a, b)
 }
 
@@ -1372,7 +1401,7 @@ func (th hasSizePowersetThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th hasSizePowersetThm) At[Type0 TypePhantom](s Typed[Set[Type0]], n Typed[Nat]) Fact {
+func (th hasSizePowersetThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(s, n)
 }
 
@@ -1396,7 +1425,7 @@ func (th hasSizeProductThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th hasSizeProductThm) At[Type0, Type1 TypePhantom](s Typed[Set[Type0]], t Typed[Set[Type1]], m, n Typed[Nat]) Fact {
+func (th hasSizeProductThm) At[Type0, Type1 TypePhantom](s ext.Typed[ext.Set[Type0]], t ext.Typed[ext.Set[Type1]], m, n ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(s, t, m, n)
 }
 
@@ -1408,7 +1437,7 @@ func (th hasSizeProductThm) Read(instance any) hasSizeProductReading {
 	return hasSizeProductReading{fact: Read(th.entry, instance)}
 }
 
-func (th hasSizeProductReading) At[Type1 TypePhantom](t Typed[Set[Type1]], n Typed[Nat]) Fact {
+func (th hasSizeProductReading) At[Type1 TypePhantom](t ext.Typed[ext.Set[Type1]], n ext.Typed[Nat]) Fact {
 	return th.fact.At(t, n)
 }
 
@@ -1424,7 +1453,7 @@ func (th hasSizeProductDependentThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th hasSizeProductDependentThm) At[Type0, Type1 TypePhantom](s Typed[Set[Type0]], t Typed[Fun2[Type0, Type1, Bool]], m, n Typed[Nat]) Fact {
+func (th hasSizeProductDependentThm) At[Type0, Type1 TypePhantom](s ext.Typed[ext.Set[Type0]], t ext.Typed[ext.Fun2[Type0, Type1, Bool]], m, n ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(s, t, m, n)
 }
 
@@ -1436,7 +1465,7 @@ func (th hasSizeProductDependentThm) Read(instance any) hasSizeProductDependentR
 	return hasSizeProductDependentReading{fact: Read(th.entry, instance)}
 }
 
-func (th hasSizeProductDependentReading) At[Type0, Type1 TypePhantom](t Typed[Fun2[Type0, Type1, Bool]], n Typed[Nat]) Fact {
+func (th hasSizeProductDependentReading) At[Type0, Type1 TypePhantom](t ext.Typed[ext.Fun2[Type0, Type1, Bool]], n ext.Typed[Nat]) Fact {
 	return th.fact.At(t, n)
 }
 
@@ -1452,7 +1481,7 @@ func (th hasSizeProductImageThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindC)
 }
 
-func (th hasSizeProductImageThm) At[Type0, Type1, Type2 TypePhantom](f Typed[Fun2[Type0, Type1, Type2]], s Typed[Set[Type0]], t Typed[Set[Type1]], m, n Typed[Nat]) Fact {
+func (th hasSizeProductImageThm) At[Type0, Type1, Type2 TypePhantom](f ext.Typed[ext.Fun2[Type0, Type1, Type2]], s ext.Typed[ext.Set[Type0]], t ext.Typed[ext.Set[Type1]], m, n ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(f, s, t, m, n)
 }
 
@@ -1464,7 +1493,7 @@ func (th hasSizeProductImageThm) Read(instance any) hasSizeProductImageReading {
 	return hasSizeProductImageReading{fact: Read(th.entry, instance)}
 }
 
-func (th hasSizeProductImageReading) At[Type0, Type1, Type2 TypePhantom](f Typed[Fun2[Type0, Type1, Type2]], t Typed[Set[Type1]], n Typed[Nat]) Fact {
+func (th hasSizeProductImageReading) At[Type0, Type1, Type2 TypePhantom](f ext.Typed[ext.Fun2[Type0, Type1, Type2]], t ext.Typed[ext.Set[Type1]], n ext.Typed[Nat]) Fact {
 	return th.fact.At(f, t, n)
 }
 
@@ -1480,7 +1509,7 @@ func (th hasSizeSucThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th hasSizeSucThm) At[Type0 TypePhantom](s Typed[Set[Type0]], n Typed[Nat]) Fact {
+func (th hasSizeSucThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(s, n)
 }
 
@@ -1496,7 +1525,7 @@ func (th hasSizeUnionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th hasSizeUnionThm) At[Type0 TypePhantom](s, t Typed[Set[Type0]], m, n Typed[Nat]) Fact {
+func (th hasSizeUnionThm) At[Type0 TypePhantom](s, t ext.Typed[ext.Set[Type0]], m, n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(s, t, m, n)
 }
 
@@ -1508,7 +1537,7 @@ func (th hasSizeUnionThm) Read(instance any) hasSizeUnionReading {
 	return hasSizeUnionReading{fact: Read(th.entry, instance)}
 }
 
-func (th hasSizeUnionReading) At[Type0 TypePhantom](t Typed[Set[Type0]], n Typed[Nat]) Fact {
+func (th hasSizeUnionReading) At[Type0 TypePhantom](t ext.Typed[ext.Set[Type0]], n ext.Typed[Nat]) Fact {
 	return th.fact.At(t, n)
 }
 
@@ -1524,7 +1553,7 @@ func (th hasSizeUnionsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th hasSizeUnionsThm) At[Type0 TypePhantom](P Typed[Set[Set[Type0]]], m Typed[Nat]) Fact {
+func (th hasSizeUnionsThm) At[Type0 TypePhantom](P ext.Typed[ext.Set[ext.Set[Type0]]], m ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(P, m)
 }
 
@@ -1536,7 +1565,7 @@ func (th hasSizeUnionsThm) Read(instance any) hasSizeUnionsReading {
 	return hasSizeUnionsReading{fact: Read(th.entry, instance)}
 }
 
-func (th hasSizeUnionsReading) At(m Typed[Nat]) Fact {
+func (th hasSizeUnionsReading) At(m ext.Typed[Nat]) Fact {
 	return th.fact.At(m)
 }
 
@@ -1552,7 +1581,7 @@ func (th hasSizeZeroThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th hasSizeZeroThm) At[Type0 TypePhantom](s Typed[Set[Type0]]) Fact {
+func (th hasSizeZeroThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s)
 }
 
@@ -1568,7 +1597,7 @@ func (th imageImpInjectiveThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th imageImpInjectiveThm) At[Type0 TypePhantom](s Typed[Set[Type0]], f Typed[Fun[Type0, Type0]]) Fact {
+func (th imageImpInjectiveThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.Inst[Type0]().At(s, f)
 }
 
@@ -1580,7 +1609,7 @@ func (th imageImpInjectiveThm) Read(instance any) imageImpInjectiveReading {
 	return imageImpInjectiveReading{fact: Read(th.entry, instance)}
 }
 
-func (th imageImpInjectiveReading) At[Type0 TypePhantom](f Typed[Fun[Type0, Type0]]) Fact {
+func (th imageImpInjectiveReading) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.fact.At(f)
 }
 
@@ -1596,7 +1625,7 @@ func (th imageImpInjectiveGenThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th imageImpInjectiveGenThm) At[Type0, Type1 TypePhantom](s Typed[Set[Type0]], t Typed[Set[Type1]], f Typed[Fun[Type0, Type1]]) Fact {
+func (th imageImpInjectiveGenThm) At[Type0, Type1 TypePhantom](s ext.Typed[ext.Set[Type0]], t ext.Typed[ext.Set[Type1]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(s, t, f)
 }
 
@@ -1608,7 +1637,7 @@ func (th imageImpInjectiveGenThm) Read(instance any) imageImpInjectiveGenReading
 	return imageImpInjectiveGenReading{fact: Read(th.entry, instance)}
 }
 
-func (th imageImpInjectiveGenReading) At[Type0, Type1 TypePhantom](t Typed[Set[Type1]], f Typed[Fun[Type0, Type1]]) Fact {
+func (th imageImpInjectiveGenReading) At[Type0, Type1 TypePhantom](t ext.Typed[ext.Set[Type1]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.fact.At(t, f)
 }
 
@@ -1624,7 +1653,7 @@ func (th injectiveImpImageThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th injectiveImpImageThm) At[Type0 TypePhantom](s Typed[Set[Type0]], f Typed[Fun[Type0, Type0]]) Fact {
+func (th injectiveImpImageThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.Inst[Type0]().At(s, f)
 }
 
@@ -1636,7 +1665,7 @@ func (th injectiveImpImageThm) Read(instance any) injectiveImpImageReading {
 	return injectiveImpImageReading{fact: Read(th.entry, instance)}
 }
 
-func (th injectiveImpImageReading) At[Type0 TypePhantom](f Typed[Fun[Type0, Type0]]) Fact {
+func (th injectiveImpImageReading) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.fact.At(f)
 }
 
@@ -1652,7 +1681,7 @@ func (th insertCountsAtMostOneMoreThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th insertCountsAtMostOneMoreThm) At[Type0 TypePhantom](s Typed[Set[Type0]], x Typed[Type0], n Typed[Nat]) Fact {
+func (th insertCountsAtMostOneMoreThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], x ext.Typed[Type0], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(s, x, n)
 }
 
@@ -1664,7 +1693,7 @@ func (th insertCountsAtMostOneMoreThm) Read(instance any) insertCountsAtMostOneM
 	return insertCountsAtMostOneMoreReading{fact: Read(th.entry, instance)}
 }
 
-func (th insertCountsAtMostOneMoreReading) At[Type0 TypePhantom](x Typed[Type0], n Typed[Nat]) Fact {
+func (th insertCountsAtMostOneMoreReading) At[Type0 TypePhantom](x ext.Typed[Type0], n ext.Typed[Nat]) Fact {
 	return th.fact.At(x, n)
 }
 
@@ -1680,7 +1709,7 @@ func (th insertCountsOneMoreThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th insertCountsOneMoreThm) At[Type0 TypePhantom](s Typed[Set[Type0]], x Typed[Type0]) Fact {
+func (th insertCountsOneMoreThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(s, x)
 }
 
@@ -1692,8 +1721,52 @@ func (th insertCountsOneMoreThm) Read(instance any) insertCountsOneMoreReading {
 	return insertCountsOneMoreReading{fact: Read(th.entry, instance)}
 }
 
-func (th insertCountsOneMoreReading) At[Type0 TypePhantom](x Typed[Type0]) Fact {
+func (th insertCountsOneMoreReading) At[Type0 TypePhantom](x ext.Typed[Type0]) Fact {
 	return th.fact.At(x)
+}
+
+type involutionRepresentativesThm struct{ entry *registry.ProofEntry }
+
+func (th involutionRepresentativesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th involutionRepresentativesThm) DepName() string { return th.entry.Name }
+
+func (th involutionRepresentativesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th involutionRepresentativesThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th involutionRepresentativesThm) At[Type0 TypePhantom](I ext.Typed[ext.Set[Type0]], σ ext.Typed[ext.Fun[Type0, Type0]]) Fact {
+	return th.Inst[Type0]().At(I, σ)
+}
+
+type involutionRepresentativesReading struct{ fact Fact }
+
+func (th involutionRepresentativesReading) AsFact() Fact { return th.fact }
+
+func (th involutionRepresentativesThm) Read(instance any) involutionRepresentativesReading {
+	return involutionRepresentativesReading{fact: Read(th.entry, instance)}
+}
+
+func (th involutionRepresentativesReading) At[Type0 TypePhantom](σ ext.Typed[ext.Fun[Type0, Type0]]) Fact {
+	return th.fact.At(σ)
+}
+
+type leastRecursionThm struct{ entry *registry.ProofEntry }
+
+func (th leastRecursionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th leastRecursionThm) DepName() string { return th.entry.Name }
+
+func (th leastRecursionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th leastRecursionThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th leastRecursionThm) At[Type0 TypePhantom](c ext.Typed[Type0], h ext.Typed[ext.Fun3[ext.Set[Nat], Nat, Type0, Type0]]) Fact {
+	return th.Inst[Type0]().At(c, h)
 }
 
 type mutualInversesCardThm struct{ entry *registry.ProofEntry }
@@ -1708,7 +1781,7 @@ func (th mutualInversesCardThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th mutualInversesCardThm) At[Type0, Type1 TypePhantom](s Typed[Set[Type0]], t Typed[Set[Type1]], f Typed[Fun[Type0, Type1]], g Typed[Fun[Type1, Type0]]) Fact {
+func (th mutualInversesCardThm) At[Type0, Type1 TypePhantom](s ext.Typed[ext.Set[Type0]], t ext.Typed[ext.Set[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], g ext.Typed[ext.Fun[Type1, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(s, t, f, g)
 }
 
@@ -1720,7 +1793,7 @@ func (th mutualInversesCardThm) Read(instance any) mutualInversesCardReading {
 	return mutualInversesCardReading{fact: Read(th.entry, instance)}
 }
 
-func (th mutualInversesCardReading) At[Type0, Type1 TypePhantom](t Typed[Set[Type1]], f Typed[Fun[Type0, Type1]], g Typed[Fun[Type1, Type0]]) Fact {
+func (th mutualInversesCardReading) At[Type0, Type1 TypePhantom](t ext.Typed[ext.Set[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], g ext.Typed[ext.Fun[Type1, Type0]]) Fact {
 	return th.fact.At(t, f, g)
 }
 
@@ -1736,7 +1809,7 @@ func (th mutualInversesHasSizeThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th mutualInversesHasSizeThm) At[Type0, Type1 TypePhantom](s Typed[Set[Type0]], t Typed[Set[Type1]], f Typed[Fun[Type0, Type1]], g Typed[Fun[Type1, Type0]], n Typed[Nat]) Fact {
+func (th mutualInversesHasSizeThm) At[Type0, Type1 TypePhantom](s ext.Typed[ext.Set[Type0]], t ext.Typed[ext.Set[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], g ext.Typed[ext.Fun[Type1, Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(s, t, f, g, n)
 }
 
@@ -1748,7 +1821,7 @@ func (th mutualInversesHasSizeThm) Read(instance any) mutualInversesHasSizeReadi
 	return mutualInversesHasSizeReading{fact: Read(th.entry, instance)}
 }
 
-func (th mutualInversesHasSizeReading) At[Type0, Type1 TypePhantom](t Typed[Set[Type1]], f Typed[Fun[Type0, Type1]], g Typed[Fun[Type1, Type0]]) Fact {
+func (th mutualInversesHasSizeReading) At[Type0, Type1 TypePhantom](t ext.Typed[ext.Set[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], g ext.Typed[ext.Fun[Type1, Type0]]) Fact {
 	return th.fact.At(t, f, g)
 }
 
@@ -1764,7 +1837,7 @@ func (th mutualInversesHasSizeEqThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th mutualInversesHasSizeEqThm) At[Type0, Type1 TypePhantom](s Typed[Set[Type0]], t Typed[Set[Type1]], f Typed[Fun[Type0, Type1]], g Typed[Fun[Type1, Type0]], n Typed[Nat]) Fact {
+func (th mutualInversesHasSizeEqThm) At[Type0, Type1 TypePhantom](s ext.Typed[ext.Set[Type0]], t ext.Typed[ext.Set[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], g ext.Typed[ext.Fun[Type1, Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(s, t, f, g, n)
 }
 
@@ -1780,7 +1853,7 @@ func (th overlapOfShortUnionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th overlapOfShortUnionThm) At[Type0 TypePhantom](s, t Typed[Set[Type0]]) Fact {
+func (th overlapOfShortUnionThm) At[Type0 TypePhantom](s, t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s, t)
 }
 
@@ -1792,7 +1865,7 @@ func (th overlapOfShortUnionThm) Read(instance any) overlapOfShortUnionReading {
 	return overlapOfShortUnionReading{fact: Read(th.entry, instance)}
 }
 
-func (th overlapOfShortUnionReading) At[Type0 TypePhantom](t Typed[Set[Type0]]) Fact {
+func (th overlapOfShortUnionReading) At[Type0 TypePhantom](t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(t)
 }
 
@@ -1808,7 +1881,7 @@ func (th psubsetIffFewerElementsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th psubsetIffFewerElementsThm) At[Type0 TypePhantom](s, t Typed[Set[Type0]]) Fact {
+func (th psubsetIffFewerElementsThm) At[Type0 TypePhantom](s, t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s, t)
 }
 
@@ -1820,7 +1893,7 @@ func (th psubsetIffFewerElementsThm) Read(instance any) psubsetIffFewerElementsR
 	return psubsetIffFewerElementsReading{fact: Read(th.entry, instance)}
 }
 
-func (th psubsetIffFewerElementsReading) At[Type0 TypePhantom](s Typed[Set[Type0]]) Fact {
+func (th psubsetIffFewerElementsReading) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(s)
 }
 
@@ -1836,7 +1909,7 @@ func (th psubsetOfDifferentCountThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th psubsetOfDifferentCountThm) At[Type0 TypePhantom](s, t Typed[Set[Type0]]) Fact {
+func (th psubsetOfDifferentCountThm) At[Type0 TypePhantom](s, t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s, t)
 }
 
@@ -1860,7 +1933,7 @@ func (th sameCountIffInjectiveThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th sameCountIffInjectiveThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], s Typed[Set[Type0]]) Fact {
+func (th sameCountIffInjectiveThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, s)
 }
 
@@ -1872,7 +1945,7 @@ func (th sameCountIffInjectiveThm) Read(instance any) sameCountIffInjectiveReadi
 	return sameCountIffInjectiveReading{fact: Read(th.entry, instance)}
 }
 
-func (th sameCountIffInjectiveReading) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]]) Fact {
+func (th sameCountIffInjectiveReading) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.fact.At(f)
 }
 
@@ -1892,7 +1965,7 @@ func (th setFoldDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th setFoldDefThm) At[Type0, Type1 TypePhantom](f Typed[Fun2[Type0, Type1, Type1]], s Typed[Set[Type0]], b Typed[Type1]) Fact {
+func (th setFoldDefThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun2[Type0, Type1, Type1]], s ext.Typed[ext.Set[Type0]], b ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, s, b)
 }
 
@@ -1908,7 +1981,7 @@ func (th subsetEqIffSameCountThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th subsetEqIffSameCountThm) At[Type0 TypePhantom](s, t Typed[Set[Type0]]) Fact {
+func (th subsetEqIffSameCountThm) At[Type0 TypePhantom](s, t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s, t)
 }
 
@@ -1920,7 +1993,7 @@ func (th subsetEqIffSameCountThm) Read(instance any) subsetEqIffSameCountReading
 	return subsetEqIffSameCountReading{fact: Read(th.entry, instance)}
 }
 
-func (th subsetEqIffSameCountReading) At[Type0 TypePhantom](s Typed[Set[Type0]]) Fact {
+func (th subsetEqIffSameCountReading) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(s)
 }
 
@@ -1936,7 +2009,7 @@ func (th subsetOfSizeIffLargeEnoughThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th subsetOfSizeIffLargeEnoughThm) At[Type0 TypePhantom](n Typed[Nat], s Typed[Set[Type0]]) Fact {
+func (th subsetOfSizeIffLargeEnoughThm) At[Type0 TypePhantom](n ext.Typed[Nat], s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(n, s)
 }
 
@@ -1952,7 +2025,7 @@ func (th surjectiveIffInjectiveThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th surjectiveIffInjectiveThm) At[Type0 TypePhantom](s Typed[Set[Type0]], f Typed[Fun[Type0, Type0]]) Fact {
+func (th surjectiveIffInjectiveThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.Inst[Type0]().At(s, f)
 }
 
@@ -1964,7 +2037,7 @@ func (th surjectiveIffInjectiveThm) Read(instance any) surjectiveIffInjectiveRea
 	return surjectiveIffInjectiveReading{fact: Read(th.entry, instance)}
 }
 
-func (th surjectiveIffInjectiveReading) At[Type0 TypePhantom](f Typed[Fun[Type0, Type0]]) Fact {
+func (th surjectiveIffInjectiveReading) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.fact.At(f)
 }
 
@@ -1980,7 +2053,7 @@ func (th surjectiveIffInjectiveGenThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th surjectiveIffInjectiveGenThm) At[Type0, Type1 TypePhantom](s Typed[Set[Type0]], t Typed[Set[Type1]], f Typed[Fun[Type0, Type1]]) Fact {
+func (th surjectiveIffInjectiveGenThm) At[Type0, Type1 TypePhantom](s ext.Typed[ext.Set[Type0]], t ext.Typed[ext.Set[Type1]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(s, t, f)
 }
 
@@ -1992,7 +2065,7 @@ func (th surjectiveIffInjectiveGenThm) Read(instance any) surjectiveIffInjective
 	return surjectiveIffInjectiveGenReading{fact: Read(th.entry, instance)}
 }
 
-func (th surjectiveIffInjectiveGenReading) At[Type0, Type1 TypePhantom](t Typed[Set[Type1]], f Typed[Fun[Type0, Type1]]) Fact {
+func (th surjectiveIffInjectiveGenReading) At[Type0, Type1 TypePhantom](t ext.Typed[ext.Set[Type1]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.fact.At(t, f)
 }
 
@@ -2008,7 +2081,7 @@ func (th taggedCopySizeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th taggedCopySizeThm) At[Type0 TypePhantom](b Typed[Bool], Z Typed[Set[Type0]], n Typed[Nat]) Fact {
+func (th taggedCopySizeThm) At[Type0 TypePhantom](b ext.Typed[Bool], Z ext.Typed[ext.Set[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(b, Z, n)
 }
 
@@ -2020,7 +2093,7 @@ func (th taggedCopySizeThm) Read(instance any) taggedCopySizeReading {
 	return taggedCopySizeReading{fact: Read(th.entry, instance)}
 }
 
-func (th taggedCopySizeReading) At(b Typed[Bool]) Fact {
+func (th taggedCopySizeReading) At(b ext.Typed[Bool]) Fact {
 	return th.fact.At(b)
 }
 
@@ -2036,7 +2109,7 @@ func (th taggedUnionCountThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th taggedUnionCountThm) At[Type0 TypePhantom](X, Y Typed[Set[Type0]]) Fact {
+func (th taggedUnionCountThm) At[Type0 TypePhantom](X, Y ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(X, Y)
 }
 
@@ -2048,7 +2121,7 @@ func (th taggedUnionCountThm) Read(instance any) taggedUnionCountReading {
 	return taggedUnionCountReading{fact: Read(th.entry, instance)}
 }
 
-func (th taggedUnionCountReading) At[Type0 TypePhantom](Y Typed[Set[Type0]]) Fact {
+func (th taggedUnionCountReading) At[Type0 TypePhantom](Y ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(Y)
 }
 
@@ -2064,7 +2137,7 @@ func (th countsAtLeastOneThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th countsAtLeastOneThm) At[Type0 TypePhantom](s Typed[Set[Type0]]) Fact {
+func (th countsAtLeastOneThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s)
 }
 
@@ -2088,7 +2161,7 @@ func (th countsLeftAndSurplusThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th countsLeftAndSurplusThm) At[Type0 TypePhantom](s, t Typed[Set[Type0]]) Fact {
+func (th countsLeftAndSurplusThm) At[Type0 TypePhantom](s, t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s, t)
 }
 
@@ -2100,7 +2173,7 @@ func (th countsLeftAndSurplusThm) Read(instance any) countsLeftAndSurplusReading
 	return countsLeftAndSurplusReading{fact: Read(th.entry, instance)}
 }
 
-func (th countsLeftAndSurplusReading) At[Type0 TypePhantom](t Typed[Set[Type0]]) Fact {
+func (th countsLeftAndSurplusReading) At[Type0 TypePhantom](t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(t)
 }
 
@@ -2116,7 +2189,7 @@ func (th countsSubsetAndRestThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th countsSubsetAndRestThm) At[Type0 TypePhantom](s, t Typed[Set[Type0]]) Fact {
+func (th countsSubsetAndRestThm) At[Type0 TypePhantom](s, t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s, t)
 }
 
@@ -2128,7 +2201,7 @@ func (th countsSubsetAndRestThm) Read(instance any) countsSubsetAndRestReading {
 	return countsSubsetAndRestReading{fact: Read(th.entry, instance)}
 }
 
-func (th countsSubsetAndRestReading) At[Type0 TypePhantom](s Typed[Set[Type0]]) Fact {
+func (th countsSubsetAndRestReading) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(s)
 }
 
@@ -2144,7 +2217,7 @@ func (th funspaceHasSizeAtCountsThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th funspaceHasSizeAtCountsThm) At[Type0, Type1 TypePhantom](s Typed[Set[Type0]], t Typed[Set[Type1]], d Typed[Type1]) Fact {
+func (th funspaceHasSizeAtCountsThm) At[Type0, Type1 TypePhantom](s ext.Typed[ext.Set[Type0]], t ext.Typed[ext.Set[Type1]], d ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(s, t, d)
 }
 
@@ -2156,7 +2229,7 @@ func (th funspaceHasSizeAtCountsThm) Read(instance any) funspaceHasSizeAtCountsR
 	return funspaceHasSizeAtCountsReading{fact: Read(th.entry, instance)}
 }
 
-func (th funspaceHasSizeAtCountsReading) At[Type1 TypePhantom](t Typed[Set[Type1]], d Typed[Type1]) Fact {
+func (th funspaceHasSizeAtCountsReading) At[Type1 TypePhantom](t ext.Typed[ext.Set[Type1]], d ext.Typed[Type1]) Fact {
 	return th.fact.At(t, d)
 }
 

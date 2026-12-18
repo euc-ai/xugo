@@ -22,6 +22,9 @@ The ring predicate `characteristic_zero` is defined by `ring.CharacteristicZeroD
 | `IntegerImageCommRing` | The integer image is a commutative subring. |
 | `IntegerMapIntoImage` | The integer map is a ring homomorphism from the integer ring into the integer image. |
 | `IntegerMapHomomorphism` | The integer map is a ring homomorphism from the integers into any commutative ring. |
+| `IntegerMapNatural` | A ring homomorphism carries the integer map of its source to the integer map of its target. |
+| `IntegerMapRestriction` | Restricting a ring to a subset keeps the image of each integer. |
+| `IntegerImageRestriction` | Restricting a ring to a subset keeps its integer image. |
 | `IntegerMapSum` | The integer map carries an integer sum over a finite set to the ring's sum of the images. |
 | `IntegerMapPow` | The integers' map into a ring takes a ^ n to the n-th power of the image of a. |
 | `IntegerValueRightInverse` | On the integer image, the integer map undoes `integer_value`. |

@@ -83,6 +83,7 @@ and Bertrand's postulate run on, in `nat_num/prime_distribution`.
 | `ColumnOne` | `∀n:num. binomial(n, 1) = n` |
 | `ColumnTwo` | `∀n:num. 2 * binomial(n, 2) + n = n * n` — twice binomial(n, 2) is n(n − 1) |
 | `FactorialFormula` | `∀n k:num. k ≤ n ⇒ factorial(k) * factorial(n - k) * binomial(n, k) = factorial(n)` |
+| `TrinomialRevision` | `∀r j k:num. binomial(r + j, j) * binomial(r, k) = binomial(j + k, j) * binomial(r + j, j + k)` — choose j beside r then k of r, or the j + k first and then j of them |
 | `Symmetry` | `∀n k:num. k ≤ n ⇒ binomial(n, k) = binomial(n, n - k)` |
 | `BinomialNextRatio` | `∀n k:num. (k + 1) * binomial(n, k + 1) = (n - k) * binomial(n, k)` — one step along a row |
 | `Expansion` | `∀n:num. ∀x y:num. nat_pow(x + y, n) = sum(0 .. n, λk:num. binomial(n, k) * nat_pow(x, k) * nat_pow(y, n - k))` |
@@ -91,6 +92,7 @@ and Bertrand's postulate run on, in `nat_num/prime_distribution`.
 | `CentralBinomialRecurrence` | `∀n:num. (n + 1) * binomial(2 * n + 2, n + 1) = 2 * (2 * n + 1) * binomial(2 * n, n)` — one step along the central coefficients |
 | `CentralBinomialLowerBound` | `∀n:num. 4 ^ n ≤ (2 * n + 1) * binomial(2 * n, n)` |
 | `MiddleBinomialOddBound` | `∀m:num. binomial(2 * m + 1, m) ≤ 4 ^ m` |
+| `Vandermonde` | Vandermonde's identity: C(i + k, i) is the sum over m below any n > i of C(i, m)·C(k, m) |
 
 ## Reading the proofs
 

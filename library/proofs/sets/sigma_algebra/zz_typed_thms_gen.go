@@ -8,6 +8,7 @@ package sigma_algebra
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -32,7 +33,7 @@ func (th generatedSigmaAlgebraThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th generatedSigmaAlgebraThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], C Typed[Set[Set[Type0]]]) Fact {
+func (th generatedSigmaAlgebraThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], C ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(Ω, C)
 }
 
@@ -52,7 +53,7 @@ func (th generatedSigmaDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th generatedSigmaDefThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], C Typed[Set[Set[Type0]]]) Fact {
+func (th generatedSigmaDefThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], C ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(Ω, C)
 }
 
@@ -68,7 +69,7 @@ func (th generatedSigmaInsideThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th generatedSigmaInsideThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S, D Typed[Set[Set[Type0]]]) Fact {
+func (th generatedSigmaInsideThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S, D ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, D)
 }
 
@@ -80,7 +81,7 @@ func (th generatedSigmaInsideThm) Read(instance any) generatedSigmaInsideReading
 	return generatedSigmaInsideReading{fact: Read(th.entry, instance)}
 }
 
-func (th generatedSigmaInsideReading) At[Type0 TypePhantom](D Typed[Set[Set[Type0]]]) Fact {
+func (th generatedSigmaInsideReading) At[Type0 TypePhantom](D ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.fact.At(D)
 }
 
@@ -96,7 +97,7 @@ func (th generatedSigmaLeastThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th generatedSigmaLeastThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], C, S Typed[Set[Set[Type0]]]) Fact {
+func (th generatedSigmaLeastThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], C, S ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(Ω, C, S)
 }
 
@@ -108,7 +109,7 @@ func (th generatedSigmaLeastThm) Read(instance any) generatedSigmaLeastReading {
 	return generatedSigmaLeastReading{fact: Read(th.entry, instance)}
 }
 
-func (th generatedSigmaLeastReading) At[Type0 TypePhantom](C Typed[Set[Set[Type0]]]) Fact {
+func (th generatedSigmaLeastReading) At[Type0 TypePhantom](C ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.fact.At(C)
 }
 
@@ -128,7 +129,7 @@ func (th lambdaSystemDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th lambdaSystemDefThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], D Typed[Set[Set[Type0]]]) Fact {
+func (th lambdaSystemDefThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], D ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(Ω, D)
 }
 
@@ -144,7 +145,7 @@ func (th piLambdaThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th piLambdaThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], C, D Typed[Set[Set[Type0]]]) Fact {
+func (th piLambdaThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], C, D ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(Ω, C, D)
 }
 
@@ -156,7 +157,7 @@ func (th piLambdaThm) Read(instance any) piLambdaReading {
 	return piLambdaReading{fact: Read(th.entry, instance)}
 }
 
-func (th piLambdaReading) At[Type0 TypePhantom](D Typed[Set[Set[Type0]]]) Fact {
+func (th piLambdaReading) At[Type0 TypePhantom](D ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.fact.At(D)
 }
 
@@ -176,7 +177,7 @@ func (th piSystemDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th piSystemDefThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], C Typed[Set[Set[Type0]]]) Fact {
+func (th piSystemDefThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], C ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(Ω, C)
 }
 
@@ -196,7 +197,7 @@ func (th sigmaAlgebraOnDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th sigmaAlgebraOnDefThm) At[Type0 TypePhantom](X Typed[Set[Type0]], S Typed[Set[Set[Type0]]]) Fact {
+func (th sigmaAlgebraOnDefThm) At[Type0 TypePhantom](X ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(X, S)
 }
 
@@ -212,7 +213,7 @@ func (th sigmaCountableIntersectionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th sigmaCountableIntersectionThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], a Typed[Fun2[Nat, Type0, Bool]]) Fact {
+func (th sigmaCountableIntersectionThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], a ext.Typed[ext.Fun2[Nat, Type0, Bool]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, a)
 }
 
@@ -224,7 +225,7 @@ func (th sigmaCountableIntersectionThm) Read(instance any) sigmaCountableInterse
 	return sigmaCountableIntersectionReading{fact: Read(th.entry, instance)}
 }
 
-func (th sigmaCountableIntersectionReading) At[Type0 TypePhantom](a Typed[Fun2[Nat, Type0, Bool]]) Fact {
+func (th sigmaCountableIntersectionReading) At[Type0 TypePhantom](a ext.Typed[ext.Fun2[Nat, Type0, Bool]]) Fact {
 	return th.fact.At(a)
 }
 
@@ -240,7 +241,7 @@ func (th sigmaFiniteIntersectionThm) Inst(bindA, bindI TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindI)
 }
 
-func (th sigmaFiniteIntersectionThm) At[Type0, Type1 TypePhantom](Ω Typed[Set[Type0]], T Typed[Set[Set[Type0]]], M Typed[Set[Type1]], E Typed[Fun2[Type1, Type0, Bool]]) Fact {
+func (th sigmaFiniteIntersectionThm) At[Type0, Type1 TypePhantom](Ω ext.Typed[ext.Set[Type0]], T ext.Typed[ext.Set[ext.Set[Type0]]], M ext.Typed[ext.Set[Type1]], E ext.Typed[ext.Fun2[Type1, Type0, Bool]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindI[Type1]()).At(Ω, T, M, E)
 }
 
@@ -252,7 +253,7 @@ func (th sigmaFiniteIntersectionThm) Read(instance any) sigmaFiniteIntersectionR
 	return sigmaFiniteIntersectionReading{fact: Read(th.entry, instance)}
 }
 
-func (th sigmaFiniteIntersectionReading) At[Type0, Type1 TypePhantom](M Typed[Set[Type1]], E Typed[Fun2[Type1, Type0, Bool]]) Fact {
+func (th sigmaFiniteIntersectionReading) At[Type0, Type1 TypePhantom](M ext.Typed[ext.Set[Type1]], E ext.Typed[ext.Fun2[Type1, Type0, Bool]]) Fact {
 	return th.fact.At(M, E)
 }
 
@@ -268,7 +269,7 @@ func (th sigmaFiniteOperationsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th sigmaFiniteOperationsThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]]) Fact {
+func (th sigmaFiniteOperationsThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(Ω, S)
 }
 
@@ -278,6 +279,34 @@ func (th sigmaFiniteOperationsReading) AsFact() Fact { return th.fact }
 
 func (th sigmaFiniteOperationsThm) Read(instance any) sigmaFiniteOperationsReading {
 	return sigmaFiniteOperationsReading{fact: Read(th.entry, instance)}
+}
+
+type sigmaFiniteUnionThm struct{ entry *registry.ProofEntry }
+
+func (th sigmaFiniteUnionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th sigmaFiniteUnionThm) DepName() string { return th.entry.Name }
+
+func (th sigmaFiniteUnionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th sigmaFiniteUnionThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th sigmaFiniteUnionThm) At[Type0, Type1 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], E ext.Typed[ext.Fun2[Type1, Type0, Bool]], k ext.Typed[ext.Set[Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(Ω, S, E, k)
+}
+
+type sigmaFiniteUnionReading struct{ fact Fact }
+
+func (th sigmaFiniteUnionReading) AsFact() Fact { return th.fact }
+
+func (th sigmaFiniteUnionThm) Read(instance any) sigmaFiniteUnionReading {
+	return sigmaFiniteUnionReading{fact: Read(th.entry, instance)}
+}
+
+func (th sigmaFiniteUnionReading) At[Type0, Type1 TypePhantom](E ext.Typed[ext.Fun2[Type1, Type0, Bool]], k ext.Typed[ext.Set[Type1]]) Fact {
+	return th.fact.At(E, k)
 }
 
 type sigmaJoinDefThm struct{ entry *registry.ProofEntry }
@@ -296,7 +325,7 @@ func (th sigmaJoinDefThm) Inst(bindA, bindI TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindI)
 }
 
-func (th sigmaJoinDefThm) At[Type0, Type1 TypePhantom](Ω Typed[Set[Type0]], F Typed[Fun2[Type1, Set[Type0], Bool]], K Typed[Set[Type1]]) Fact {
+func (th sigmaJoinDefThm) At[Type0, Type1 TypePhantom](Ω ext.Typed[ext.Set[Type0]], F ext.Typed[ext.Fun2[Type1, ext.Set[Type0], Bool]], K ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindI[Type1]()).At(Ω, F, K)
 }
 
@@ -312,7 +341,7 @@ func (th sigmaJoinEmptyThm) Inst(bindA, bindI TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindI)
 }
 
-func (th sigmaJoinEmptyThm) At[Type0, Type1 TypePhantom](Ω Typed[Set[Type0]], F Typed[Fun2[Type1, Set[Type0], Bool]]) Fact {
+func (th sigmaJoinEmptyThm) At[Type0, Type1 TypePhantom](Ω ext.Typed[ext.Set[Type0]], F ext.Typed[ext.Fun2[Type1, ext.Set[Type0], Bool]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindI[Type1]()).At(Ω, F)
 }
 
@@ -328,6 +357,6 @@ func (th sigmaJoinUnionThm) Inst(bindA, bindI TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindI)
 }
 
-func (th sigmaJoinUnionThm) At[Type0, Type1 TypePhantom](Ω Typed[Set[Type0]], F Typed[Fun2[Type1, Set[Type0], Bool]], K, L Typed[Set[Type1]]) Fact {
+func (th sigmaJoinUnionThm) At[Type0, Type1 TypePhantom](Ω ext.Typed[ext.Set[Type0]], F ext.Typed[ext.Fun2[Type1, ext.Set[Type0], Bool]], K, L ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindI[Type1]()).At(Ω, F, K, L)
 }

@@ -17,4 +17,8 @@ var familyCNF []byte
 
 var family = registry.NewFamily(
 	"algebra/field/number_field/number_field_lattice", familyCNF).WithCoerceDomain(
-	RealDomain)
+	RealDomain).WithAbbrev(Abbrev{
+	{Name: "dual", Text: "λX:set(complex). " +
+		"    trace_dual(K, rational_image(K), X, integer_image(field_ring(K)))"},
+	{Name: "D", Text: "«dual»(ring_of_integers(field_ring(K)))"},
+})

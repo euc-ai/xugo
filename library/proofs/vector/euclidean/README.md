@@ -46,6 +46,7 @@ induction free of a case split.
 |---|---|
 | `vec_norm⟨n⟩(u)`, written `‖u‖_n` | `real_sqrt(dot⟨n⟩(u, u))` |
 | `vec_dist⟨n⟩(u, v)` | `‖vec_sub(u, v)‖_n` |
+| `vec_plane` | `{x \| vec⟨2⟩(x)}` — the plane ℝ²; a membership in it reads, in every closer, as the vector's dimension (`MembershipRead`) |
 | `vec_op_norm⟨n, m⟩(L)` | `sup({‖L(u)‖_m \| u \| vec⟨n⟩(u) ∧ ‖u‖_n ≤ &1})` — the operator norm; for a linear L the set holds ‖L(vec_zero)‖ and is bounded (`LinearBasisEstimate`), so the value is the least nonnegative factor by which L stretches the n-vectors (`OpNormLessEqIff`) |
 
 ## The form at ℝ (dot.go)
@@ -203,3 +204,4 @@ and the basis total is one such factor.
 | `LinearBasisBound` | `vec_linear(f) ⇒ vec_op_norm⟨m, n⟩(f) ≤ Σ_{i<m} ‖f(basis_vector(i))‖_n` — the basis total bounds every stretch (`LinearBasisEstimate`), and the operator norm is the least such factor |
 | `OpNormTriangle` | `vec_linear(L) ∧ vec_linear(K) ⇒ vec_op_norm⟨n, m⟩(λv. L(v) + K(v)) ≤ vec_op_norm⟨n, m⟩(L) + vec_op_norm⟨n, m⟩(K)` — `NormTriangle` and `OpNormBound` at each vector |
 | `OpNormSmul` | `vec_linear(L) ⇒ vec_op_norm⟨n, m⟩(λv. c • L(v)) = \|c\| * vec_op_norm⟨n, m⟩(L)` — `NormSmul` each way, through 1/\|c\| for c ≠ 0 |
+| `CauchySchwarzSquared` | ⟨u, v⟩² ≤ ⟨u, u⟩⟨v, v⟩ |

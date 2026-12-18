@@ -210,7 +210,7 @@ func TestProveBoundedEnum(t *testing.T) {
 	hyps := []Term{le(n, Numeral(2))}
 	goal := le(star(n, n), Numeral(4))
 
-	w, ok := proveBoundedEnum(hyps, goal)
+	w, ok := proveBoundedEnum(t.Context(), hyps, goal)
 	if !ok {
 		t.Fatal("proveBoundedEnum did not close {n≤2} ⊢ n*n ≤ 4")
 	}
@@ -224,7 +224,7 @@ func TestProveBoundedEnum(t *testing.T) {
 	}
 
 	// A `<` bound works too: n < 3 ⊢ n*n ≤ 4 (enumerates n ∈ {0,1,2}).
-	if _, ok := proveBoundedEnum([]Term{lt(n, Numeral(3))}, goal); !ok {
+	if _, ok := proveBoundedEnum(t.Context(), []Term{lt(n, Numeral(3))}, goal); !ok {
 		t.Error("proveBoundedEnum did not close {n<3} ⊢ n*n ≤ 4")
 	}
 
@@ -232,17 +232,17 @@ func TestProveBoundedEnum(t *testing.T) {
 	// the bounded var must be the one occurring nonlinearly. Use m: m≤n, n≤2 imply
 	// m≤2 transitively (ℚ-linarith), enabling enumeration of m ∈ {0,1,2}.
 	m := numVar("m")
-	if _, ok := proveBoundedEnum(
+	if _, ok := proveBoundedEnum(t.Context(),
 		[]Term{le(m, n), le(n, Numeral(2))}, le(star(m, m), Numeral(4))); !ok {
 		t.Error("proveBoundedEnum did not derive m≤2 from {m≤n, n≤2} to close m*m ≤ 4")
 	}
 
 	// Linear goal: enumeration declines (ComparisonSidesLinear gate) — linarith's job.
-	if _, ok := proveBoundedEnum([]Term{le(n, Numeral(2))}, le(n, Numeral(5))); ok {
+	if _, ok := proveBoundedEnum(t.Context(), []Term{le(n, Numeral(2))}, le(n, Numeral(5))); ok {
 		t.Error("proveBoundedEnum fired on a purely-linear goal")
 	}
 	// No bounded var occurring nonlinearly: declines.
-	if _, ok := proveBoundedEnum(nil, goal); ok {
+	if _, ok := proveBoundedEnum(t.Context(), nil, goal); ok {
 		t.Error("proveBoundedEnum fired without a bounding hypothesis")
 	}
 }
@@ -257,7 +257,7 @@ func TestProveBoundedEnumIgnoresNonNumVars(t *testing.T) {
 	if fvs := freeNumVars(goal); slices.ContainsFunc(fvs, f.AlphaEquals) {
 		t.Fatalf("freeNumVars included non-num variable %v in %v", f, fvs)
 	}
-	if _, ok := proveBoundedEnum(nil, goal); ok {
+	if _, ok := proveBoundedEnum(t.Context(), nil, goal); ok {
 		t.Fatal("proveBoundedEnum fired without a num bound")
 	}
 	if _, ok := enumLeDisj(f, 0); ok {

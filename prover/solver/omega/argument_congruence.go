@@ -411,6 +411,12 @@ func (r ringRead) unread(t Term) bool {
 	return true
 }
 
+// operation reports whether t is an operation or a literal of a ring at
+// its carrier.
+func (r ringRead) operation(t Term) bool {
+	return slices.ContainsFunc(r.domains(t), func(d *Domain) bool { return d.readsOperation(t) })
+}
+
 // readsOperation reports whether t is one of d's operations or literals.
 func (d *Domain) readsOperation(t Term) bool {
 	if _, shaped, _ := d.asLiteral(t); shaped {

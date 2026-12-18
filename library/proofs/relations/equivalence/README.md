@@ -218,6 +218,7 @@ under the class map.
 | `RespectsOnDef` | `respects_on(c, R, f) ⇔ ∀x y. x ∈ c ∧ y ∈ c ∧ R(x, y) ⇒ f(x) = f(y)` |
 | `InducedMapDef` | `induced_map(f, s) = f(εx. x ∈ s)` |
 | `InducedMapClass` | `equivalence_on(c, R) ⇒ (respects_on(c, R, f) ⇒ (x ∈ c ⇒ induced_map(f, equivalence_class(relation_on(c, R), x)) = f(x)))` |
+| `QuotientCountTransfer` | A map that reads one relation as an equivalence and meets every class carries a finite quotient one to one onto the other. |
 
 The induced map is the lift of f to the quotient: on the class of x it
 is f(x), whichever member was chosen.

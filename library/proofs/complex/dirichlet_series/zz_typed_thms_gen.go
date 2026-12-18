@@ -8,6 +8,7 @@ package dirichlet_series
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	"github.com/euc-ai/xugo/library/registry"
@@ -32,7 +33,7 @@ func (th absolutelyConvergentRightThm) DepName() string { return th.entry.Name }
 
 func (th absolutelyConvergentRightThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th absolutelyConvergentRightThm) At(a Typed[Fun[Nat, Complex]], σ, t Typed[Real], s Typed[Complex]) Fact {
+func (th absolutelyConvergentRightThm) At(a ext.Typed[ext.Fun[Nat, Complex]], σ, t ext.Typed[Real], s ext.Typed[Complex]) Fact {
 	return At(th.entry, a, σ, t, s)
 }
 
@@ -44,7 +45,7 @@ func (th absolutelySummableRightThm) DepName() string { return th.entry.Name }
 
 func (th absolutelySummableRightThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th absolutelySummableRightThm) At(a Typed[Fun[Nat, Complex]], σ, t Typed[Real], s Typed[Complex]) Fact {
+func (th absolutelySummableRightThm) At(a ext.Typed[ext.Fun[Nat, Complex]], σ, t ext.Typed[Real], s ext.Typed[Complex]) Fact {
 	return At(th.entry, a, σ, t, s)
 }
 
@@ -56,7 +57,7 @@ func (th boundedAbsolutelySummableThm) DepName() string { return th.entry.Name }
 
 func (th boundedAbsolutelySummableThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th boundedAbsolutelySummableThm) At(a Typed[Fun[Nat, Complex]], B, σ Typed[Real]) Fact {
+func (th boundedAbsolutelySummableThm) At(a ext.Typed[ext.Fun[Nat, Complex]], B, σ ext.Typed[Real]) Fact {
 	return At(th.entry, a, B, σ)
 }
 
@@ -68,7 +69,7 @@ func (th boundedCoefficientsConvergeThm) DepName() string { return th.entry.Name
 
 func (th boundedCoefficientsConvergeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th boundedCoefficientsConvergeThm) At(a Typed[Fun[Nat, Complex]], B Typed[Real], s Typed[Complex]) Fact {
+func (th boundedCoefficientsConvergeThm) At(a ext.Typed[ext.Fun[Nat, Complex]], B ext.Typed[Real], s ext.Typed[Complex]) Fact {
 	return At(th.entry, a, B, s)
 }
 
@@ -80,7 +81,7 @@ func (th boundedSumsConvergeThm) DepName() string { return th.entry.Name }
 
 func (th boundedSumsConvergeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th boundedSumsConvergeThm) At(a Typed[Fun[Nat, Complex]], B Typed[Real], s Typed[Complex], N Typed[Nat]) Fact {
+func (th boundedSumsConvergeThm) At(a ext.Typed[ext.Fun[Nat, Complex]], B ext.Typed[Real], s ext.Typed[Complex], N ext.Typed[Nat]) Fact {
 	return At(th.entry, a, B, s, N)
 }
 
@@ -92,7 +93,7 @@ func (th boundedSumsHolomorphicThm) DepName() string { return th.entry.Name }
 
 func (th boundedSumsHolomorphicThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th boundedSumsHolomorphicThm) At(a Typed[Fun[Nat, Complex]], B Typed[Real]) Fact {
+func (th boundedSumsHolomorphicThm) At(a ext.Typed[ext.Fun[Nat, Complex]], B ext.Typed[Real]) Fact {
 	return At(th.entry, a, B)
 }
 
@@ -104,7 +105,7 @@ func (th convolutionTwistThm) DepName() string { return th.entry.Name }
 
 func (th convolutionTwistThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th convolutionTwistThm) At(f, a, b Typed[Fun[Nat, Complex]], n Typed[Nat]) Fact {
+func (th convolutionTwistThm) At(f, a, b ext.Typed[ext.Fun[Nat, Complex]], n ext.Typed[Nat]) Fact {
 	return At(th.entry, f, a, b, n)
 }
 
@@ -120,7 +121,7 @@ func (th dirichletConvolutionDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th dirichletConvolutionDefThm) At(a, b Typed[Fun[Nat, Complex]], n Typed[Nat]) Fact {
+func (th dirichletConvolutionDefThm) At(a, b ext.Typed[ext.Fun[Nat, Complex]], n ext.Typed[Nat]) Fact {
 	return At(th.entry, a, b, n)
 }
 
@@ -132,7 +133,7 @@ func (th dirichletPartialSummationThm) DepName() string { return th.entry.Name }
 
 func (th dirichletPartialSummationThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th dirichletPartialSummationThm) At(a Typed[Fun[Nat, Complex]], s Typed[Complex], N Typed[Nat]) Fact {
+func (th dirichletPartialSummationThm) At(a ext.Typed[ext.Fun[Nat, Complex]], s ext.Typed[Complex], N ext.Typed[Nat]) Fact {
 	return At(th.entry, a, s, N)
 }
 
@@ -144,7 +145,7 @@ func (th dirichletProductThm) DepName() string { return th.entry.Name }
 
 func (th dirichletProductThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th dirichletProductThm) At(a, b Typed[Fun[Nat, Complex]], σ, t, u Typed[Real], s Typed[Complex]) Fact {
+func (th dirichletProductThm) At(a, b ext.Typed[ext.Fun[Nat, Complex]], σ, t, u ext.Typed[Real], s ext.Typed[Complex]) Fact {
 	return At(th.entry, a, b, σ, t, u, s)
 }
 
@@ -156,7 +157,7 @@ func (th dirichletSeriesAtInfinityThm) DepName() string { return th.entry.Name }
 
 func (th dirichletSeriesAtInfinityThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th dirichletSeriesAtInfinityThm) At(a Typed[Fun[Nat, Complex]], B, ε Typed[Real]) Fact {
+func (th dirichletSeriesAtInfinityThm) At(a ext.Typed[ext.Fun[Nat, Complex]], B, ε ext.Typed[Real]) Fact {
 	return At(th.entry, a, B, ε)
 }
 
@@ -172,7 +173,7 @@ func (th dirichletSeriesDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th dirichletSeriesDefThm) At(a Typed[Fun[Nat, Complex]], s Typed[Complex]) Fact {
+func (th dirichletSeriesDefThm) At(a ext.Typed[ext.Fun[Nat, Complex]], s ext.Typed[Complex]) Fact {
 	return At(th.entry, a, s)
 }
 
@@ -184,7 +185,7 @@ func (th dirichletSeriesDerivativeThm) DepName() string { return th.entry.Name }
 
 func (th dirichletSeriesDerivativeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th dirichletSeriesDerivativeThm) At(a Typed[Fun[Nat, Complex]], c Typed[Real], s Typed[Complex]) Fact {
+func (th dirichletSeriesDerivativeThm) At(a ext.Typed[ext.Fun[Nat, Complex]], c ext.Typed[Real], s ext.Typed[Complex]) Fact {
 	return At(th.entry, a, c, s)
 }
 
@@ -196,7 +197,7 @@ func (th dirichletSeriesDifferenceBoundThm) DepName() string { return th.entry.N
 
 func (th dirichletSeriesDifferenceBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th dirichletSeriesDifferenceBoundThm) At(F, G, U Typed[Fun[Nat, Real]], σ, t Typed[Real]) Fact {
+func (th dirichletSeriesDifferenceBoundThm) At(F, G, U ext.Typed[ext.Fun[Nat, Real]], σ, t ext.Typed[Real]) Fact {
 	return At(th.entry, F, G, U, σ, t)
 }
 
@@ -208,7 +209,7 @@ func (th dirichletSeriesDifferenceBoundThm) Read(instance any) dirichletSeriesDi
 	return dirichletSeriesDifferenceBoundReading{fact: Read(th.entry, instance)}
 }
 
-func (th dirichletSeriesDifferenceBoundReading) At(F, G Typed[Fun[Nat, Real]], σ Typed[Real]) Fact {
+func (th dirichletSeriesDifferenceBoundReading) At(F, G ext.Typed[ext.Fun[Nat, Real]], σ ext.Typed[Real]) Fact {
 	return th.fact.At(F, G, σ)
 }
 
@@ -220,7 +221,7 @@ func (th dirichletSeriesHolomorphicThm) DepName() string { return th.entry.Name 
 
 func (th dirichletSeriesHolomorphicThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th dirichletSeriesHolomorphicThm) At(a Typed[Fun[Nat, Complex]], c Typed[Real]) Fact {
+func (th dirichletSeriesHolomorphicThm) At(a ext.Typed[ext.Fun[Nat, Complex]], c ext.Typed[Real]) Fact {
 	return At(th.entry, a, c)
 }
 
@@ -232,7 +233,7 @@ func (th dirichletSeriesLocalMajorantThm) DepName() string { return th.entry.Nam
 
 func (th dirichletSeriesLocalMajorantThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th dirichletSeriesLocalMajorantThm) At(a Typed[Fun[Nat, Complex]], c Typed[Real], u Typed[Complex]) Fact {
+func (th dirichletSeriesLocalMajorantThm) At(a ext.Typed[ext.Fun[Nat, Complex]], c ext.Typed[Real], u ext.Typed[Complex]) Fact {
 	return At(th.entry, a, c, u)
 }
 
@@ -244,7 +245,7 @@ func (th dirichletSeriesNonzeroThm) DepName() string { return th.entry.Name }
 
 func (th dirichletSeriesNonzeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th dirichletSeriesNonzeroThm) At(f Typed[Fun[Nat, Complex]], s Typed[Complex]) Fact {
+func (th dirichletSeriesNonzeroThm) At(f ext.Typed[ext.Fun[Nat, Complex]], s ext.Typed[Complex]) Fact {
 	return At(th.entry, f, s)
 }
 
@@ -256,7 +257,7 @@ func (th dirichletSeriesOfRealThm) DepName() string { return th.entry.Name }
 
 func (th dirichletSeriesOfRealThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th dirichletSeriesOfRealThm) At(f Typed[Fun[Nat, Real]], σ, v Typed[Real]) Fact {
+func (th dirichletSeriesOfRealThm) At(f ext.Typed[ext.Fun[Nat, Real]], σ, v ext.Typed[Real]) Fact {
 	return At(th.entry, f, σ, v)
 }
 
@@ -268,7 +269,7 @@ func (th dirichletSeriesValueThm) DepName() string { return th.entry.Name }
 
 func (th dirichletSeriesValueThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th dirichletSeriesValueThm) At(a Typed[Fun[Nat, Complex]], s, v Typed[Complex]) Fact {
+func (th dirichletSeriesValueThm) At(a ext.Typed[ext.Fun[Nat, Complex]], s, v ext.Typed[Complex]) Fact {
 	return At(th.entry, a, s, v)
 }
 
@@ -288,7 +289,7 @@ func (th dirichletSumsAddThm) DepName() string { return th.entry.Name }
 
 func (th dirichletSumsAddThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th dirichletSumsAddThm) At(a, b Typed[Fun[Nat, Complex]], s, v, w Typed[Complex]) Fact {
+func (th dirichletSumsAddThm) At(a, b ext.Typed[ext.Fun[Nat, Complex]], s, v, w ext.Typed[Complex]) Fact {
 	return At(th.entry, a, b, s, v, w)
 }
 
@@ -300,8 +301,24 @@ func (th dirichletSumsAddThm) Read(instance any) dirichletSumsAddReading {
 	return dirichletSumsAddReading{fact: Read(th.entry, instance)}
 }
 
-func (th dirichletSumsAddReading) At(b Typed[Fun[Nat, Complex]], w Typed[Complex]) Fact {
+func (th dirichletSumsAddReading) At(b ext.Typed[ext.Fun[Nat, Complex]], w ext.Typed[Complex]) Fact {
 	return th.fact.At(b, w)
+}
+
+type dirichletSumsByFiniteFibresThm struct{ entry *registry.ProofEntry }
+
+func (th dirichletSumsByFiniteFibresThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th dirichletSumsByFiniteFibresThm) DepName() string { return th.entry.Name }
+
+func (th dirichletSumsByFiniteFibresThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th dirichletSumsByFiniteFibresThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th dirichletSumsByFiniteFibresThm) At[Type0 TypePhantom](J ext.Typed[ext.Set[Type0]], N ext.Typed[ext.Fun[Type0, Nat]], s, v, r ext.Typed[Complex]) Fact {
+	return th.Inst[Type0]().At(J, N, s, v, r)
 }
 
 type dirichletSumsDefThm struct{ entry *registry.ProofEntry }
@@ -316,7 +333,7 @@ func (th dirichletSumsDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th dirichletSumsDefThm) At(a Typed[Fun[Nat, Complex]], s, v Typed[Complex]) Fact {
+func (th dirichletSumsDefThm) At(a ext.Typed[ext.Fun[Nat, Complex]], s, v ext.Typed[Complex]) Fact {
 	return At(th.entry, a, s, v)
 }
 
@@ -332,7 +349,7 @@ func (th dirichletSumsFiniteSumThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th dirichletSumsFiniteSumThm) At[Type0 TypePhantom](F Typed[Fun2[Type0, Nat, Complex]], V Typed[Fun[Type0, Complex]], s Typed[Complex], S Typed[Set[Type0]]) Fact {
+func (th dirichletSumsFiniteSumThm) At[Type0 TypePhantom](F ext.Typed[ext.Fun2[Type0, Nat, Complex]], V ext.Typed[ext.Fun[Type0, Complex]], s ext.Typed[Complex], S ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(F, V, s, S)
 }
 
@@ -344,7 +361,7 @@ func (th dirichletSumsFiniteSumThm) Read(instance any) dirichletSumsFiniteSumRea
 	return dirichletSumsFiniteSumReading{fact: Read(th.entry, instance)}
 }
 
-func (th dirichletSumsFiniteSumReading) At[Type0 TypePhantom](F Typed[Fun2[Type0, Nat, Complex]], V Typed[Fun[Type0, Complex]], s Typed[Complex]) Fact {
+func (th dirichletSumsFiniteSumReading) At[Type0 TypePhantom](F ext.Typed[ext.Fun2[Type0, Nat, Complex]], V ext.Typed[ext.Fun[Type0, Complex]], s ext.Typed[Complex]) Fact {
 	return th.fact.At(F, V, s)
 }
 
@@ -356,7 +373,7 @@ func (th dirichletSumsScaleThm) DepName() string { return th.entry.Name }
 
 func (th dirichletSumsScaleThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th dirichletSumsScaleThm) At(a Typed[Fun[Nat, Complex]], s, v, c Typed[Complex]) Fact {
+func (th dirichletSumsScaleThm) At(a ext.Typed[ext.Fun[Nat, Complex]], s, v, c ext.Typed[Complex]) Fact {
 	return At(th.entry, a, s, v, c)
 }
 
@@ -368,7 +385,7 @@ func (th dirichletSumsScaleThm) Read(instance any) dirichletSumsScaleReading {
 	return dirichletSumsScaleReading{fact: Read(th.entry, instance)}
 }
 
-func (th dirichletSumsScaleReading) At(c Typed[Complex]) Fact {
+func (th dirichletSumsScaleReading) At(c ext.Typed[Complex]) Fact {
 	return th.fact.At(c)
 }
 
@@ -380,7 +397,7 @@ func (th dirichletSumsZeroThm) DepName() string { return th.entry.Name }
 
 func (th dirichletSumsZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th dirichletSumsZeroThm) At(s Typed[Complex]) Fact {
+func (th dirichletSumsZeroThm) At(s ext.Typed[Complex]) Fact {
 	return At(th.entry, s)
 }
 
@@ -392,7 +409,7 @@ func (th dirichletTermDerivativeThm) DepName() string { return th.entry.Name }
 
 func (th dirichletTermDerivativeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th dirichletTermDerivativeThm) At(a Typed[Fun[Nat, Complex]], n Typed[Nat], z Typed[Complex]) Fact {
+func (th dirichletTermDerivativeThm) At(a ext.Typed[ext.Fun[Nat, Complex]], n ext.Typed[Nat], z ext.Typed[Complex]) Fact {
 	return At(th.entry, a, n, z)
 }
 
@@ -404,7 +421,7 @@ func (th dominatedSeriesHolomorphicThm) DepName() string { return th.entry.Name 
 
 func (th dominatedSeriesHolomorphicThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th dominatedSeriesHolomorphicThm) At(g Typed[Fun2[Nat, Complex, Complex]], C Typed[Real]) Fact {
+func (th dominatedSeriesHolomorphicThm) At(g ext.Typed[ext.Fun2[Nat, Complex, Complex]], C ext.Typed[Real]) Fact {
 	return At(th.entry, g, C)
 }
 
@@ -416,7 +433,7 @@ func (th landauSingularityThm) DepName() string { return th.entry.Name }
 
 func (th landauSingularityThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th landauSingularityThm) At(a Typed[Fun[Nat, Real]], c Typed[Real]) Fact {
+func (th landauSingularityThm) At(a ext.Typed[ext.Fun[Nat, Real]], c ext.Typed[Real]) Fact {
 	return At(th.entry, a, c)
 }
 
@@ -428,7 +445,7 @@ func (th logBoundedAbsolutelySummableThm) DepName() string { return th.entry.Nam
 
 func (th logBoundedAbsolutelySummableThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th logBoundedAbsolutelySummableThm) At(a Typed[Fun[Nat, Complex]], σ Typed[Real]) Fact {
+func (th logBoundedAbsolutelySummableThm) At(a ext.Typed[ext.Fun[Nat, Complex]], σ ext.Typed[Real]) Fact {
 	return At(th.entry, a, σ)
 }
 
@@ -440,7 +457,7 @@ func (th logBoundedCoefficientsConvergeThm) DepName() string { return th.entry.N
 
 func (th logBoundedCoefficientsConvergeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th logBoundedCoefficientsConvergeThm) At(f Typed[Fun[Nat, Complex]], s Typed[Complex]) Fact {
+func (th logBoundedCoefficientsConvergeThm) At(f ext.Typed[ext.Fun[Nat, Complex]], s ext.Typed[Complex]) Fact {
 	return At(th.entry, f, s)
 }
 
@@ -452,7 +469,7 @@ func (th logSeriesProductThm) DepName() string { return th.entry.Name }
 
 func (th logSeriesProductThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th logSeriesProductThm) At(f Typed[Fun[Nat, Complex]], s Typed[Complex]) Fact {
+func (th logSeriesProductThm) At(f ext.Typed[ext.Fun[Nat, Complex]], s ext.Typed[Complex]) Fact {
 	return At(th.entry, f, s)
 }
 
@@ -464,7 +481,7 @@ func (th logarithmicDerivativeThm) DepName() string { return th.entry.Name }
 
 func (th logarithmicDerivativeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th logarithmicDerivativeThm) At(f Typed[Fun[Nat, Complex]], s Typed[Complex]) Fact {
+func (th logarithmicDerivativeThm) At(f ext.Typed[ext.Fun[Nat, Complex]], s ext.Typed[Complex]) Fact {
 	return At(th.entry, f, s)
 }
 
@@ -476,7 +493,7 @@ func (th logarithmicSeriesThm) DepName() string { return th.entry.Name }
 
 func (th logarithmicSeriesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th logarithmicSeriesThm) At(f Typed[Fun[Nat, Complex]], s Typed[Complex]) Fact {
+func (th logarithmicSeriesThm) At(f ext.Typed[ext.Fun[Nat, Complex]], s ext.Typed[Complex]) Fact {
 	return At(th.entry, f, s)
 }
 
@@ -488,6 +505,6 @@ func (th partialSumHolomorphicThm) DepName() string { return th.entry.Name }
 
 func (th partialSumHolomorphicThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th partialSumHolomorphicThm) At(a Typed[Fun[Nat, Complex]], N Typed[Nat]) Fact {
+func (th partialSumHolomorphicThm) At(a ext.Typed[ext.Fun[Nat, Complex]], N ext.Typed[Nat]) Fact {
 	return At(th.entry, a, N)
 }

@@ -8,6 +8,7 @@ package baire_category
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/topology/topological_space"
@@ -31,7 +32,7 @@ func (th bairePropertyDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th bairePropertyDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], s Typed[Set[Type0]]) Fact {
+func (th bairePropertyDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, s)
 }
 
@@ -51,7 +52,7 @@ func (th baireSpaceDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th baireSpaceDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th baireSpaceDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -67,7 +68,7 @@ func (th borelBairePropertyThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th borelBairePropertyThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], s Typed[Set[Type0]]) Fact {
+func (th borelBairePropertyThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, s)
 }
 
@@ -82,7 +83,7 @@ func (th borelBairePropertyThm) Read[S interface {
 	return borelBairePropertyReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th borelBairePropertyReading[Car0]) At[Type0 TypePhantom](s Typed[Set[Type0]]) Fact {
+func (th borelBairePropertyReading[Car0]) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(s)
 }
 
@@ -98,7 +99,7 @@ func (th closedNowhereDenseComplementThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th closedNowhereDenseComplementThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], c Typed[Set[Type0]]) Fact {
+func (th closedNowhereDenseComplementThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], c ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, c)
 }
 
@@ -113,7 +114,7 @@ func (th closedNowhereDenseComplementThm) Read[S interface {
 	return closedNowhereDenseComplementReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th closedNowhereDenseComplementReading[Car0]) At[Type0 TypePhantom](c Typed[Set[Type0]]) Fact {
+func (th closedNowhereDenseComplementReading[Car0]) At[Type0 TypePhantom](c ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(c)
 }
 
@@ -129,7 +130,7 @@ func (th closedNowhereDenseIffEmptyInteriorThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th closedNowhereDenseIffEmptyInteriorThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], c Typed[Set[Type0]]) Fact {
+func (th closedNowhereDenseIffEmptyInteriorThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], c ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, c)
 }
 
@@ -153,7 +154,7 @@ func (th closureNowhereDenseThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th closureNowhereDenseThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], s Typed[Set[Type0]]) Fact {
+func (th closureNowhereDenseThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, s)
 }
 
@@ -168,7 +169,7 @@ func (th closureNowhereDenseThm) Read[S interface {
 	return closureNowhereDenseReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th closureNowhereDenseReading[Car0]) At[Type0 TypePhantom](s Typed[Set[Type0]]) Fact {
+func (th closureNowhereDenseReading[Car0]) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(s)
 }
 
@@ -184,7 +185,7 @@ func (th diagonalClosedNowhereDenseThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th diagonalClosedNowhereDenseThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th diagonalClosedNowhereDenseThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -211,7 +212,7 @@ func (th meagerClosedCoverThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th meagerClosedCoverThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], s Typed[Set[Type0]]) Fact {
+func (th meagerClosedCoverThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, s)
 }
 
@@ -226,7 +227,7 @@ func (th meagerClosedCoverThm) Read[S interface {
 	return meagerClosedCoverReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th meagerClosedCoverReading[Car0]) At[Type0 TypePhantom](s Typed[Set[Type0]]) Fact {
+func (th meagerClosedCoverReading[Car0]) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(s)
 }
 
@@ -242,7 +243,7 @@ func (th meagerCountableUnionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th meagerCountableUnionThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], a Typed[Fun2[Nat, Type0, Bool]]) Fact {
+func (th meagerCountableUnionThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], a ext.Typed[ext.Fun2[Nat, Type0, Bool]]) Fact {
 	return th.Inst[Type0]().At(T, a)
 }
 
@@ -262,7 +263,7 @@ func (th meagerDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th meagerDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], s Typed[Set[Type0]]) Fact {
+func (th meagerDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, s)
 }
 
@@ -278,7 +279,7 @@ func (th mycielskiIndependentCantorSetThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th mycielskiIndependentCantorSetThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], r Typed[Set[Prod[Type0, Type0]]]) Fact {
+func (th mycielskiIndependentCantorSetThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], r ext.Typed[ext.Set[ext.Prod[Type0, Type0]]]) Fact {
 	return th.Inst[Type0]().At(T, r)
 }
 
@@ -290,7 +291,7 @@ func (th mycielskiIndependentCantorSetThm) Read(instance any) mycielskiIndepende
 	return mycielskiIndependentCantorSetReading{fact: Read(th.entry, instance)}
 }
 
-func (th mycielskiIndependentCantorSetReading) At[Type0 TypePhantom](r Typed[Set[Prod[Type0, Type0]]]) Fact {
+func (th mycielskiIndependentCantorSetReading) At[Type0 TypePhantom](r ext.Typed[ext.Set[ext.Prod[Type0, Type0]]]) Fact {
 	return th.fact.At(r)
 }
 
@@ -310,7 +311,7 @@ func (th nowhereDenseDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th nowhereDenseDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], s Typed[Set[Type0]]) Fact {
+func (th nowhereDenseDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, s)
 }
 
@@ -326,7 +327,7 @@ func (th nowhereDenseUnionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th nowhereDenseUnionThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], c, d Typed[Set[Type0]]) Fact {
+func (th nowhereDenseUnionThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], c, d ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, c, d)
 }
 
@@ -341,7 +342,7 @@ func (th nowhereDenseUnionThm) Read[S interface {
 	return nowhereDenseUnionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th nowhereDenseUnionReading[Car0]) At[Type0 TypePhantom](c, d Typed[Set[Type0]]) Fact {
+func (th nowhereDenseUnionReading[Car0]) At[Type0 TypePhantom](c, d ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(c, d)
 }
 
@@ -357,7 +358,7 @@ func (th openMapMeagerPreimageThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th openMapMeagerPreimageThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], f Typed[Fun[Type0, Type1]], s Typed[Set[Type1]]) Fact {
+func (th openMapMeagerPreimageThm) At[Type0, Type1 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], S ext.Typed[ext.Set[ext.Set[Type1]]], f ext.Typed[ext.Fun[Type0, Type1]], s ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, S, f, s)
 }
 
@@ -372,7 +373,7 @@ func (th openMapMeagerPreimageThm) Read[S interface {
 	return openMapMeagerPreimageReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th openMapMeagerPreimageReading[Car0]) At[Type0, Type1 TypePhantom](S Typed[Set[Set[Type1]]], f Typed[Fun[Type0, Type1]], s Typed[Set[Type1]]) Fact {
+func (th openMapMeagerPreimageReading[Car0]) At[Type0, Type1 TypePhantom](S ext.Typed[ext.Set[ext.Set[Type1]]], f ext.Typed[ext.Fun[Type0, Type1]], s ext.Typed[ext.Set[Type1]]) Fact {
 	return th.fact.At(S, f, s)
 }
 
@@ -388,7 +389,7 @@ func (th polishBaireThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th polishBaireThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th polishBaireThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 

@@ -8,6 +8,7 @@ package bose_measure
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/real/extended_nonneg_real"
 	"github.com/euc-ai/xugo/library/registry"
@@ -36,7 +37,7 @@ func (th boseHingesDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th boseHingesDefThm) At(m Typed[Fun[Set[Fun[Nat, Real]], ExtendedNonnegReal]]) Fact {
+func (th boseHingesDefThm) At(m ext.Typed[ext.Fun[ext.Set[ext.Fun[Nat, Real]], ExtendedNonnegReal]]) Fact {
 	return At(th.entry, m)
 }
 
@@ -68,7 +69,7 @@ func (th finiteFourierUniquenessThm) DepName() string { return th.entry.Name }
 
 func (th finiteFourierUniquenessThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th finiteFourierUniquenessThm) At(m, n Typed[Fun[Set[Fun[Nat, Real]], ExtendedNonnegReal]], B Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th finiteFourierUniquenessThm) At(m, n ext.Typed[ext.Fun[ext.Set[ext.Fun[Nat, Real]], ExtendedNonnegReal]], B ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, m, n, B)
 }
 
@@ -80,7 +81,7 @@ func (th hingeUniquenessThm) DepName() string { return th.entry.Name }
 
 func (th hingeUniquenessThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th hingeUniquenessThm) At(m Typed[Fun[Set[Fun[Nat, Real]], ExtendedNonnegReal]], B Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th hingeUniquenessThm) At(m ext.Typed[ext.Fun[ext.Set[ext.Fun[Nat, Real]], ExtendedNonnegReal]], B ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, m, B)
 }
 
@@ -92,6 +93,6 @@ func (th hingeUniquenessThm) Read(instance any) hingeUniquenessReading {
 	return hingeUniquenessReading{fact: Read(th.entry, instance)}
 }
 
-func (th hingeUniquenessReading) At(B Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th hingeUniquenessReading) At(B ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return th.fact.At(B)
 }

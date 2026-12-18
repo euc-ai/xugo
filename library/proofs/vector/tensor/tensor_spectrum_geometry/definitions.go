@@ -4,18 +4,6 @@ import (
 	"github.com/euc-ai/xugo/library/registry"
 )
 
-var SiteNonzeroDef = siteNonzeroDefThm{family.Define(registry.DefEntry{
-	Name:  "SiteNonzeroDef",
-	Key:   "prop_54c0334de4abe221",
-	Deps:  []registry.EntryLike{},
-	Const: "site_nonzero",
-	Type:  "ring_ops(A) → site_tensor(A, B) → bool",
-	Equations: []string{
-		"∀R:ring_ops(A). ∀T:site_tensor(A, B). " +
-			"    site_nonzero(R, T) ⇔ ∃x:(B → num → num). T.coeff(x) ≠ R.zero",
-	},
-})}
-
 var CompactSpectrumDef = compactSpectrumDefThm{family.Define(registry.DefEntry{
 	Name:  "CompactSpectrumDef",
 	Key:   "prop_51e6ee000ad77fef",

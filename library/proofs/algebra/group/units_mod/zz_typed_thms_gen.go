@@ -8,6 +8,7 @@ package units_mod
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -21,7 +22,7 @@ func (th abelianGroupOnThm) DepName() string { return th.entry.Name }
 
 func (th abelianGroupOnThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th abelianGroupOnThm) At(n Typed[Nat]) Fact {
+func (th abelianGroupOnThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -33,7 +34,7 @@ func (th carrierHasSizeThm) DepName() string { return th.entry.Name }
 
 func (th carrierHasSizeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th carrierHasSizeThm) At(n Typed[Nat]) Fact {
+func (th carrierHasSizeThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -45,7 +46,7 @@ func (th eulerThm) DepName() string { return th.entry.Name }
 
 func (th eulerThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th eulerThm) At(n, a Typed[Nat]) Fact {
+func (th eulerThm) At(n, a ext.Typed[Nat]) Fact {
 	return At(th.entry, n, a)
 }
 
@@ -65,7 +66,7 @@ func (th minusOneSquareThm) DepName() string { return th.entry.Name }
 
 func (th minusOneSquareThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th minusOneSquareThm) At(p Typed[Nat]) Fact {
+func (th minusOneSquareThm) At(p ext.Typed[Nat]) Fact {
 	return At(th.entry, p)
 }
 
@@ -85,7 +86,7 @@ func (th minusOneSquareExistsThm) DepName() string { return th.entry.Name }
 
 func (th minusOneSquareExistsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th minusOneSquareExistsThm) At(p Typed[Nat]) Fact {
+func (th minusOneSquareExistsThm) At(p ext.Typed[Nat]) Fact {
 	return At(th.entry, p)
 }
 
@@ -105,7 +106,7 @@ func (th mulEqOneThm) DepName() string { return th.entry.Name }
 
 func (th mulEqOneThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th mulEqOneThm) At(n, a, b Typed[Nat]) Fact {
+func (th mulEqOneThm) At(n, a, b ext.Typed[Nat]) Fact {
 	return At(th.entry, n, a, b)
 }
 
@@ -117,7 +118,7 @@ func (th productPairedInversesThm) DepName() string { return th.entry.Name }
 
 func (th productPairedInversesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th productPairedInversesThm) At(n Typed[Nat], σ Typed[Fun[Nat, Nat]], s Typed[Set[Nat]]) Fact {
+func (th productPairedInversesThm) At(n ext.Typed[Nat], σ ext.Typed[ext.Fun[Nat, Nat]], s ext.Typed[ext.Set[Nat]]) Fact {
 	return At(th.entry, n, σ, s)
 }
 
@@ -129,7 +130,7 @@ func (th productPairedInversesThm) Read(instance any) productPairedInversesReadi
 	return productPairedInversesReading{fact: Read(th.entry, instance)}
 }
 
-func (th productPairedInversesReading) At(n Typed[Nat], σ Typed[Fun[Nat, Nat]]) Fact {
+func (th productPairedInversesReading) At(n ext.Typed[Nat], σ ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return th.fact.At(n, σ)
 }
 
@@ -141,7 +142,7 @@ func (th residueInThm) DepName() string { return th.entry.Name }
 
 func (th residueInThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th residueInThm) At(n, a Typed[Nat]) Fact {
+func (th residueInThm) At(n, a ext.Typed[Nat]) Fact {
 	return At(th.entry, n, a)
 }
 
@@ -165,7 +166,7 @@ func (th unitsModDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th unitsModDefThm) At(n Typed[Nat]) Fact {
+func (th unitsModDefThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -177,7 +178,7 @@ func (th unitsModPrimeThm) DepName() string { return th.entry.Name }
 
 func (th unitsModPrimeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th unitsModPrimeThm) At(p Typed[Nat]) Fact {
+func (th unitsModPrimeThm) At(p ext.Typed[Nat]) Fact {
 	return At(th.entry, p)
 }
 
@@ -197,7 +198,7 @@ func (th unitsPowModThm) DepName() string { return th.entry.Name }
 
 func (th unitsPowModThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th unitsPowModThm) At(n, a, k Typed[Nat]) Fact {
+func (th unitsPowModThm) At(n, a, k ext.Typed[Nat]) Fact {
 	return At(th.entry, n, a, k)
 }
 
@@ -209,7 +210,7 @@ func (th wilsonThm) DepName() string { return th.entry.Name }
 
 func (th wilsonThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th wilsonThm) At(p Typed[Nat]) Fact {
+func (th wilsonThm) At(p ext.Typed[Nat]) Fact {
 	return At(th.entry, p)
 }
 
@@ -229,6 +230,6 @@ func (th wilsonConverseThm) DepName() string { return th.entry.Name }
 
 func (th wilsonConverseThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th wilsonConverseThm) At(n Typed[Nat]) Fact {
+func (th wilsonConverseThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }

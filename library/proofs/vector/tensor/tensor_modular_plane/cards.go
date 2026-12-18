@@ -14,7 +14,7 @@ import (
 
 var NonTreePlane = nonTreePlaneThm{family.Add(registry.ProofEntry{
 	Name: "NonTreePlane",
-	Key:  "prop_22ec4b7d6383b3d5",
+	Key:  "prop_16e11e8a09f12d7c",
 	Reading: "A rational modular wire metric strictly violates the tree four-point condition. " +
 		"Consequently every finite planar distance table is realized by the rational modular spectrum.",
 	Deps: []registry.EntryLike{
@@ -27,7 +27,7 @@ var NonTreePlane = nonTreePlaneThm{family.Add(registry.ProofEntry{
 		Binders: "∀S:set(num → real).",
 		Hypotheses: []string{
 			"finite(S)",
-			"S ⊆ {x:num → real | vec⟨2⟩(real_of_num(0), x)}",
+			"S ⊆ vec_plane",
 			"2 ≤ card(S)",
 		},
 		Conclusion: "¬(∀S:set(num). ∀p:(site_tensor(complex, num) → real). " +
@@ -42,14 +42,14 @@ var NonTreePlane = nonTreePlaneThm{family.Add(registry.ProofEntry{
 			"    modular_point(S, p) ∧ " +
 			"    (∀x y:(num → real). x ∈ S ∧ y ∈ S ⇒ modular_length(p, x, y) = c * ‖λi:num. x(i) - y(i)‖_2))",
 	},
-		"A36 · §4 · Tensor/WireGeometry/Kirsz. If every metric were a tree metric, "+
-			"A27 would contradict A15. Apply G20 to the closed family from A35. The "+
-			"sides and diagonals of a square give a check on the resulting realization."),
+		"If every metric were a tree metric, TreeCrossingRule would contradict "+
+			"NoCrossing. Apply NonTreeFlat to the closed family from RationalMidpoints. "+
+			"The sides and diagonals of a square give a check on the resulting realization."),
 })}
 
 var RationalModularPlane = rationalModularPlaneThm{family.Add(registry.ProofEntry{
 	Name: "RationalModularPlane",
-	Key:  "prop_345b33b4523a3794",
+	Key:  "prop_1ba85eee68a98463",
 	Reading: "The rational plane has a coherent spectral functional with " +
 		"Euclidean wire distances that is monotone for unblocked two-error comparison.",
 	Deps: []registry.EntryLike{
@@ -65,7 +65,7 @@ var RationalModularPlane = rationalModularPlaneThm{family.Add(registry.ProofEntr
 		"∃H:(site_tensor(complex, num → real) → real). "+
 			"    geom_price(field_ring(modular_base), H) ∧ "+
 			"    (∀S:set(num → real). ∀X Y:site_tensor(complex, num → real). "+
-			"        S ⊆ {x:num → real | vec⟨2⟩(real_of_num(0), x)} ∧ "+
+			"        S ⊆ vec_plane ∧ "+
 			"        2 ≤ card(S) ∧ "+
 			"        site_tensor_on(field_ring(modular_base), S, X) ∧ "+
 			"        site_tensor_on(field_ring(modular_base), S, Y) ∧ "+
@@ -73,8 +73,7 @@ var RationalModularPlane = rationalModularPlaneThm{family.Add(registry.ProofEntr
 			"        site_nonzero(complex_ring, Y) ∧ "+
 			"        modular_rational(S, X, Y) ⇒ "+
 			"        H(X) ≤ H(Y))",
-		"A16 · §4 · TensorRate/PlaneProfile. Bound all coordinates on finite "+
-			"placements and impose closed compatibility conditions. Use A36 once on "+
-			"the union for each finite list. Compactness fixes all formats, repeated "+
-			"points and subconfigurations simultaneously. Normalize the width by G07."),
+		"Bound all coordinates on finite placements and impose closed compatibility conditions. "+
+			"Use NonTreePlane once on the union for each finite list. Compactness fixes all formats, "+
+			"repeated points and subconfigurations simultaneously. Normalize the width by FlatLaw."),
 })}

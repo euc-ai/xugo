@@ -123,19 +123,18 @@ var FiniteBasisIndexed = finiteBasisIndexedThm{family.Add(registry.ProofEntry{
 		assumptions Fact,
 	) {
 		I := a.TermAs[Set[Nat]]("{i:num | i < card(E)}")
-		size := a.Have(
-			"the initial segment has the basis cardinality",
-			"finite({i:num | i < card(E)}) ∧ card({i:num | i < card(E)}) = card(E)",
-			By(
-				num_segment.HasSizeBelowStrict.At(a.TermAs[Nat]("card(E)")),
-				cardinality.HasSizeDef.Inst[Nat]().At(I, a.TermAs[Nat]("card(E)"))))
+		count := a.TermAs[Nat]("card(E)")
 		e, bijection := a.ObtainAs[Fun[Nat, B]](
 			"enumerate the finite basis by its cardinality",
 			"∃e:(num → B). "+
 				"    (∀i:num. i ∈ {j:num | j < card(E)} ⇒ e(i) ∈ E) ∧ "+
 				"    (∀v:B. v ∈ E ⇒ ∃i:num. i ∈ {j:num | j < card(E)} ∧ e(i) = v) ∧ "+
 				"    injective_on({i:num | i < card(E)}, e)",
-			By(size, assumptions, cardinality.CardEqBijection.At(I, E)),
+			By(
+				num_segment.FiniteBelowStrict.At(count),
+				num_segment.CardBelowStrict.At(count),
+				assumptions,
+				cardinality.CardEqBijection.At(I, E)),
 			Named("e"))
 		image := a.Have(
 			"the indexed comprehension equals the basis set",

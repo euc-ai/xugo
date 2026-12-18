@@ -8,6 +8,7 @@ package tensor_adelic
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
@@ -44,7 +45,7 @@ func (th compactTestProjectionThm) DepName() string { return th.entry.Name }
 
 func (th compactTestProjectionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th compactTestProjectionThm) At(K Typed[FieldOps[Complex]], S Typed[Set[Fun[Nat, Real]]], T Typed[SiteTensor[Complex, Fun[Nat, Real]]], V Typed[Set[Set[Complex]]], t Typed[Real]) Fact {
+func (th compactTestProjectionThm) At(K ext.Typed[FieldOps[Complex]], S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], T ext.Typed[SiteTensor[Complex, ext.Fun[Nat, Real]]], V ext.Typed[ext.Set[ext.Set[Complex]]], t ext.Typed[Real]) Fact {
 	return At(th.entry, K, S, T, V, t)
 }
 
@@ -56,7 +57,7 @@ func (th compactTestProjectionThm) Read(instance any) compactTestProjectionReadi
 	return compactTestProjectionReading{fact: Read(th.entry, instance)}
 }
 
-func (th compactTestProjectionReading) At(S Typed[Set[Fun[Nat, Real]]], T Typed[SiteTensor[Complex, Fun[Nat, Real]]], V Typed[Set[Set[Complex]]], t Typed[Real]) Fact {
+func (th compactTestProjectionReading) At(S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], T ext.Typed[SiteTensor[Complex, ext.Fun[Nat, Real]]], V ext.Typed[ext.Set[ext.Set[Complex]]], t ext.Typed[Real]) Fact {
 	return th.fact.At(S, T, V, t)
 }
 
@@ -68,7 +69,7 @@ func (th descentThm) DepName() string { return th.entry.Name }
 
 func (th descentThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th descentThm) At(K, L Typed[FieldOps[Complex]], H Typed[Fun[SiteTensor[Complex, Fun[Nat, Real]], Real]]) Fact {
+func (th descentThm) At(K, L ext.Typed[FieldOps[Complex]], H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]]) Fact {
 	return At(th.entry, K, L, H)
 }
 
@@ -80,9 +81,17 @@ func (th descentThm) Read(instance any) descentReading {
 	return descentReading{fact: Read(th.entry, instance)}
 }
 
-func (th descentReading) At(H Typed[Fun[SiteTensor[Complex, Fun[Nat, Real]], Real]]) Fact {
+func (th descentReading) At(H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]]) Fact {
 	return th.fact.At(H)
 }
+
+type homogeneousAdelicComparisonThm struct{ entry *registry.ProofEntry }
+
+func (th homogeneousAdelicComparisonThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th homogeneousAdelicComparisonThm) DepName() string { return th.entry.Name }
+
+func (th homogeneousAdelicComparisonThm) AsFact() Fact { return proof.NamedFact(th) }
 
 type residuePriceThm struct{ entry *registry.ProofEntry }
 
@@ -92,7 +101,7 @@ func (th residuePriceThm) DepName() string { return th.entry.Name }
 
 func (th residuePriceThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th residuePriceThm) At(K Typed[FieldOps[Complex]], S Typed[Set[Fun[Nat, Real]]], T Typed[SiteTensor[Complex, Fun[Nat, Real]]], H Typed[Fun[SiteTensor[Complex, Fun[Nat, Real]], Real]], V Typed[Set[Set[Complex]]], t Typed[Real], p Typed[Fun2[Set[Complex], SiteTensor[Complex, Fun[Nat, Real]], Real]], P Typed[Set[Complex]]) Fact {
+func (th residuePriceThm) At(K ext.Typed[FieldOps[Complex]], S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], T ext.Typed[SiteTensor[Complex, ext.Fun[Nat, Real]]], H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], V ext.Typed[ext.Set[ext.Set[Complex]]], t ext.Typed[Real], p ext.Typed[ext.Fun2[ext.Set[Complex], SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], P ext.Typed[ext.Set[Complex]]) Fact {
 	return At(th.entry, K, S, T, H, V, t, p, P)
 }
 
@@ -104,7 +113,7 @@ func (th residuePriceThm) Read(instance any) residuePriceReading {
 	return residuePriceReading{fact: Read(th.entry, instance)}
 }
 
-func (th residuePriceReading) At(S Typed[Set[Fun[Nat, Real]]], T Typed[SiteTensor[Complex, Fun[Nat, Real]]], H Typed[Fun[SiteTensor[Complex, Fun[Nat, Real]], Real]], V Typed[Set[Set[Complex]]], t Typed[Real], p Typed[Fun2[Set[Complex], SiteTensor[Complex, Fun[Nat, Real]], Real]], P Typed[Set[Complex]]) Fact {
+func (th residuePriceReading) At(S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], T ext.Typed[SiteTensor[Complex, ext.Fun[Nat, Real]]], H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], V ext.Typed[ext.Set[ext.Set[Complex]]], t ext.Typed[Real], p ext.Typed[ext.Fun2[ext.Set[Complex], SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], P ext.Typed[ext.Set[Complex]]) Fact {
 	return th.fact.At(S, T, H, V, t, p, P)
 }
 

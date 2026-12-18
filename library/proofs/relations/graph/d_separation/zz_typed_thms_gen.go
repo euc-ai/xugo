@@ -8,6 +8,7 @@ package d_separation
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/relations/graph/dag"
@@ -40,7 +41,7 @@ func (th addRootSeparationCertificateThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th addRootSeparationCertificateThm) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], U, S, Y, Z, W Typed[Set[Type0]]) Fact {
+func (th addRootSeparationCertificateThm) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], U, S, Y, Z, W ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(E, U, S, Y, Z, W)
 }
 
@@ -52,7 +53,7 @@ func (th addRootSeparationCertificateThm) Read(instance any) addRootSeparationCe
 	return addRootSeparationCertificateReading{fact: Read(th.entry, instance)}
 }
 
-func (th addRootSeparationCertificateReading) At[Type0 TypePhantom](S, Y, Z, W Typed[Set[Type0]]) Fact {
+func (th addRootSeparationCertificateReading) At[Type0 TypePhantom](S, Y, Z, W ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S, Y, Z, W)
 }
 
@@ -72,7 +73,7 @@ func (th backdoorCriterionDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th backdoorCriterionDefThm) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], X, Y, Z Typed[Set[Type0]]) Fact {
+func (th backdoorCriterionDefThm) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], X, Y, Z ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(E, X, Y, Z)
 }
 
@@ -88,7 +89,7 @@ func (th dSeparatedAncestorsReachConditioningSetThm) Inst[Type0 TypePhantom]() F
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th dSeparatedAncestorsReachConditioningSetThm) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], X, Y, W Typed[Set[Type0]]) Fact {
+func (th dSeparatedAncestorsReachConditioningSetThm) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], X, Y, W ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(E, X, Y, W)
 }
 
@@ -112,7 +113,7 @@ func (th dSeparatedAncestralRestrictThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th dSeparatedAncestralRestrictThm) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], P, X, Y, Z Typed[Set[Type0]]) Fact {
+func (th dSeparatedAncestralRestrictThm) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], P, X, Y, Z ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(E, P, X, Y, Z)
 }
 
@@ -124,7 +125,7 @@ func (th dSeparatedAncestralRestrictThm) Read(instance any) dSeparatedAncestralR
 	return dSeparatedAncestralRestrictReading{fact: Read(th.entry, instance)}
 }
 
-func (th dSeparatedAncestralRestrictReading) At[Type0 TypePhantom](X, Y, Z Typed[Set[Type0]]) Fact {
+func (th dSeparatedAncestralRestrictReading) At[Type0 TypePhantom](X, Y, Z ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(X, Y, Z)
 }
 
@@ -144,7 +145,7 @@ func (th dSeparatedDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th dSeparatedDefThm) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], X, Y, Z Typed[Set[Type0]]) Fact {
+func (th dSeparatedDefThm) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], X, Y, Z ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(E, X, Y, Z)
 }
 
@@ -160,7 +161,7 @@ func (th dSeparatedEdgeMonotoneThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th dSeparatedEdgeMonotoneThm) At[Type0 TypePhantom](E, F Typed[Fun2[Type0, Type0, Bool]], X, Y, Z Typed[Set[Type0]]) Fact {
+func (th dSeparatedEdgeMonotoneThm) At[Type0 TypePhantom](E, F ext.Typed[ext.Fun2[Type0, Type0, Bool]], X, Y, Z ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(E, F, X, Y, Z)
 }
 
@@ -172,7 +173,7 @@ func (th dSeparatedEdgeMonotoneThm) Read(instance any) dSeparatedEdgeMonotoneRea
 	return dSeparatedEdgeMonotoneReading{fact: Read(th.entry, instance)}
 }
 
-func (th dSeparatedEdgeMonotoneReading) At[Type0 TypePhantom](F Typed[Fun2[Type0, Type0, Bool]]) Fact {
+func (th dSeparatedEdgeMonotoneReading) At[Type0 TypePhantom](F ext.Typed[ext.Fun2[Type0, Type0, Bool]]) Fact {
 	return th.fact.At(F)
 }
 
@@ -188,7 +189,7 @@ func (th dSeparatedIsolatedRootsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th dSeparatedIsolatedRootsThm) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], X, Y, Z Typed[Set[Type0]]) Fact {
+func (th dSeparatedIsolatedRootsThm) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], X, Y, Z ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(E, X, Y, Z)
 }
 
@@ -204,7 +205,7 @@ func (th dSeparatedRemoveInterveneThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th dSeparatedRemoveInterveneThm) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], D, X, Y, W Typed[Set[Type0]]) Fact {
+func (th dSeparatedRemoveInterveneThm) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], D, X, Y, W ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(E, D, X, Y, W)
 }
 
@@ -220,7 +221,7 @@ func (th dSeparatedSymmetricThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th dSeparatedSymmetricThm) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], X, Y, Z Typed[Set[Type0]]) Fact {
+func (th dSeparatedSymmetricThm) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], X, Y, Z ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(E, X, Y, Z)
 }
 
@@ -244,7 +245,7 @@ func (th deleteInSeparatesNonDescendantsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th deleteInSeparatesNonDescendantsThm) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], X, Y Typed[Set[Type0]]) Fact {
+func (th deleteInSeparatesNonDescendantsThm) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], X, Y ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(E, X, Y)
 }
 
@@ -264,7 +265,7 @@ func (th frontdoorCriterionDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th frontdoorCriterionDefThm) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], X, Y, Z Typed[Set[Type0]]) Fact {
+func (th frontdoorCriterionDefThm) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], X, Y, Z ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(E, X, Y, Z)
 }
 
@@ -280,7 +281,7 @@ func (th localToGlobalMarkovThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th localToGlobalMarkovThm) At[Type0 TypePhantom](V Typed[Set[Type0]], E Typed[Fun2[Type0, Type0, Bool]], R Typed[Fun3[Set[Type0], Set[Type0], Set[Type0], Bool]], X, Y, Z Typed[Set[Type0]]) Fact {
+func (th localToGlobalMarkovThm) At[Type0 TypePhantom](V ext.Typed[ext.Set[Type0]], E ext.Typed[ext.Fun2[Type0, Type0, Bool]], R ext.Typed[ext.Fun3[ext.Set[Type0], ext.Set[Type0], ext.Set[Type0], Bool]], X, Y, Z ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(V, E, R, X, Y, Z)
 }
 
@@ -295,7 +296,7 @@ func (th localToGlobalMarkovThm) Read[S interface {
 	return localToGlobalMarkovReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th localToGlobalMarkovReading[Car0]) At[Type0 TypePhantom](R Typed[Fun3[Set[Type0], Set[Type0], Set[Type0], Bool]], X, Y, Z Typed[Set[Type0]]) Fact {
+func (th localToGlobalMarkovReading[Car0]) At[Type0 TypePhantom](R ext.Typed[ext.Fun3[ext.Set[Type0], ext.Set[Type0], ext.Set[Type0], Bool]], X, Y, Z ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(R, X, Y, Z)
 }
 
@@ -313,7 +314,7 @@ func (th moralDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th moralDefThm) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], U Typed[Set[Type0]], u, v Typed[Type0]) Fact {
+func (th moralDefThm) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], U ext.Typed[ext.Set[Type0]], u, v ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(E, U, u, v)
 }
 
@@ -329,7 +330,7 @@ func (th regimeSeparationDeleteThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th regimeSeparationDeleteThm) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], Y, Z, W Typed[Set[Type0]]) Fact {
+func (th regimeSeparationDeleteThm) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], Y, Z, W ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(E, Y, Z, W)
 }
 
@@ -345,7 +346,7 @@ func (th regimeSeparationExchangeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th regimeSeparationExchangeThm) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], Y, Z, W Typed[Set[Type0]]) Fact {
+func (th regimeSeparationExchangeThm) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], Y, Z, W ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(E, Y, Z, W)
 }
 
@@ -361,7 +362,7 @@ func (th semigraphoidOnThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.ProofEntry)
 }
 
-func (th semigraphoidOnThm) At[Type0 TypePhantom](V Typed[Set[Type0]], R Typed[Fun3[Set[Type0], Set[Type0], Set[Type0], Bool]]) Fact {
+func (th semigraphoidOnThm) At[Type0 TypePhantom](V ext.Typed[ext.Set[Type0]], R ext.Typed[ext.Fun3[ext.Set[Type0], ext.Set[Type0], ext.Set[Type0], Bool]]) Fact {
 	return th.Inst[Type0]().At(V, R)
 }
 
@@ -377,7 +378,7 @@ func (th separationCertificateThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th separationCertificateThm) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], X, Y, Z, U, S Typed[Set[Type0]]) Fact {
+func (th separationCertificateThm) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], X, Y, Z, U, S ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(E, X, Y, Z, U, S)
 }
 
@@ -389,7 +390,7 @@ func (th separationCertificateThm) Read(instance any) separationCertificateReadi
 	return separationCertificateReading{fact: Read(th.entry, instance)}
 }
 
-func (th separationCertificateReading) At[Type0 TypePhantom](X, Y, Z, S Typed[Set[Type0]]) Fact {
+func (th separationCertificateReading) At[Type0 TypePhantom](X, Y, Z, S ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(X, Y, Z, S)
 }
 
@@ -405,7 +406,7 @@ func (th separationGivesCertificateThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th separationGivesCertificateThm) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], X, Y, Z, U Typed[Set[Type0]]) Fact {
+func (th separationGivesCertificateThm) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], X, Y, Z, U ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(E, X, Y, Z, U)
 }
 
@@ -417,6 +418,6 @@ func (th separationGivesCertificateThm) Read(instance any) separationGivesCertif
 	return separationGivesCertificateReading{fact: Read(th.entry, instance)}
 }
 
-func (th separationGivesCertificateReading) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], Y, Z Typed[Set[Type0]]) Fact {
+func (th separationGivesCertificateReading) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], Y, Z ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(E, Y, Z)
 }

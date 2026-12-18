@@ -34,7 +34,7 @@ var FiniteTupleAddresses = finiteTupleAddressesThm{family.Add(registry.ProofEntr
 		size := a.Have(
 			"the product is finite and the initial segment has the same size",
 			"finite(set_cross(B,T)) ∧ finite(«slots») ∧ card(«slots»)=card(set_cross(B,T))",
-			By(fb, ft, fs.FiniteProduct.At(B, T), HasSizeBelowStrict.At(N), card.HasSizeDef.At(S, N)))
+			By(fb, ft, fs.FiniteProduct.At(B, T), FiniteBelowStrict.At(N), CardBelowStrict.At(N)))
 		_, _, inv := a.Obtain2As[Fun[cell, Nat], Fun[Nat, cell]](
 			"number the cells and retain the decoding map",
 			"∃f:(prod(C,num)→num). ∃g:(num→prod(C,num)). "+

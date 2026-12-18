@@ -82,7 +82,8 @@ func TestLift_AParameterNameAVariableHoldsMovesTheVariable(t *testing.T) {
 			{binder.Name(), binder.Type().Key()}: "c_2",
 			{skolem.Name(), skolem.Type().Key()}: "c_0",
 		},
-		varDecl: map[string]core.VarTerm{"c": other, "c_2": binder, "c_0": skolem},
+		varDecl:   map[string]core.VarTerm{"c": other, "c_2": binder, "c_0": skolem},
+		goUsedVar: map[string]bool{"c": true},
 	}
 	root, rest := &msNode{step: &proof.StepProto{}}, &msNode{step: &proof.StepProto{}}
 	slots := []liftSlot{{forall: true, binder: "c", typ: ring, skolem: skolem}}
@@ -97,6 +98,8 @@ func TestLift_AParameterNameAVariableHoldsMovesTheVariable(t *testing.T) {
 	moved := e.varIdent[_VarKey{other.Name(), other.Type().Key()}]
 	assert.NotEqual(t, "c", moved, "the variable that held the name moved aside")
 	assert.True(t, any(other) == any(e.varDecl[moved]))
+	assert.True(t, e.goUsedVar[moved], "the declaration under the fresh name still has its use")
+	assert.NotContains(t, e.goUsedVar, "c", "the parameter does not inherit the old declaration use")
 	_, declared := e.varDecl["c"]
 	assert.False(t, declared, "no declaration binds the parameter's name")
 
@@ -133,6 +136,88 @@ func TestLift_AFactHandleIsNoBindersName(t *testing.T) {
 	b := e.liftSlots(root, slots, rest, e.declSet())
 	require.True(t, b.bound())
 	assert.Equal(t, ", h *Arrow[Nat, Nat], x *Expr[Nat], h2, h3 Fact", b.signature())
+}
+
+// TestLift_EndsBeforeFactsTheBoundaryBindsOtherwise: the boundary reads
+// an antecedent as its conjuncts, and fact parameters standing together
+// take one each, so two Facts for `p ∧ q ⇒ r ∧ s ⇒ …` are refused there.
+// The lift binds the slots before such a run, and the body renders from
+// the run's first strip; with nothing before it, from the root. A lone
+// Fact takes its conjunction whole, Facts of one hypothesis each lift
+// together, and a Fact that a later premise over the binders before it
+// would join ends the lift before it too.
+func TestLift_EndsBeforeFactsTheBoundaryBindsOtherwise(t *testing.T) {
+	p := ext.Var("p", core.TypeBool())
+	q := ext.Var("q", core.TypeBool())
+	r := ext.Var("r", core.TypeBool())
+	s := ext.Var("s", core.TypeBool())
+	x := ext.Var("x_0", dsl.NumType).Core().(core.VarTerm)
+	y := ext.Var("y_0", dsl.NumType).Core().(core.VarTerm)
+	R := ext.Var("R", core.MakeFun(dsl.NumType, core.TypeBool()))
+	node := func() *msNode { return &msNode{step: &proof.StepProto{}} }
+	root, rest := node(), node()
+	quant, first, second, third := node(), node(), node(), node()
+	fix := func(skolem core.VarTerm, binder string, at *msNode) liftSlot {
+		return liftSlot{forall: true, binder: binder, typ: dsl.NumType, skolem: skolem, node: at}
+	}
+	assume := func(ante *ext.TermWrapper, at *msNode) liftSlot { return liftSlot{ante: ante.Core(), node: at} }
+	e := &_Emitter{varIdent: map[_VarKey]string{}, varDecl: map[string]core.VarTerm{}}
+
+	for _, tc := range []struct {
+		name      string
+		slots     []liftSlot
+		signature string
+		rest      *msNode
+	}{
+		{"two conjunctions", []liftSlot{fix(x, "x", quant), assume(p.And(q), first), assume(r.And(s), second)}, ", x *Expr[Nat]", first},
+		{"a conjunction second", []liftSlot{fix(x, "x", quant), assume(p, first), assume(r.And(s), second)}, ", x *Expr[Nat]", first},
+		{"a conjunction first", []liftSlot{fix(x, "x", quant), assume(p.And(q), first), assume(s, second)}, ", x *Expr[Nat]", first},
+		{"nothing before the run", []liftSlot{assume(p.And(q), first), assume(r.And(s), second)}, "", root},
+		{"a lone conjunction", []liftSlot{fix(x, "x", quant), assume(p.And(q), first)}, ", x *Expr[Nat], h Fact", rest},
+		{"one hypothesis each", []liftSlot{fix(x, "x", quant), assume(p, first), assume(s, second)}, ", x *Expr[Nat], h, h2 Fact", rest},
+		{"a later premise over x", []liftSlot{fix(x, "x", quant), assume(p, first), fix(y, "y", second), assume(R.Apply(x), third)}, ", x *Expr[Nat]", first},
+		{"a later premise over y", []liftSlot{fix(x, "x", quant), assume(p, first), fix(y, "y", second), assume(R.Apply(y), third)}, ", x *Expr[Nat], h Fact, y *Expr[Nat], h2 Fact", rest},
+	} {
+		binding := e.liftSlots(root, tc.slots, rest, e.declSet())
+		assert.Equal(t, tc.signature, binding.signature(), tc.name)
+		assert.Equal(t, tc.signature != "", binding.bound(), tc.name)
+		assert.Same(t, tc.rest, binding.rest, tc.name)
+	}
+}
+
+// TestEmit_ConjunctivePremisesLiftTheirBinders: a session that strips
+// `∀p q r s. p ∧ q ⇒ r ∧ s ⇒ q ∧ t` binds the binders on the boundary
+// and keeps its two assumptions as steps — the boundary would split
+// each conjunction between two Fact parameters — rather than rendering
+// every strip as a step.
+func TestEmit_ConjunctivePremisesLiftTheirBinders(t *testing.T) {
+	env := makeTestEnv(t)
+	b := core.TypeBool()
+	p, q, r, s := ext.Var("p", b), ext.Var("q", b), ext.Var("r", b), ext.Var("s", b)
+	p0, q0, r0, s0 := ext.Var("p_0", b), ext.Var("q_0", b), ext.Var("r_0", b), ext.Var("s_0", b)
+	// t is a proposition the statement leaves free, which keeps it from
+	// normalizing to ⊤.
+	t0 := ext.Var("t", b)
+	root := prop.MakeProp(ext.ForAll(p, q, r, s)(p.And(q).Imply(r.And(s).Imply(q.And(t0)))).Core())
+	stripped := prop.MakeProp(p0.And(q0).Imply(r0.And(s0).Imply(q0.And(t0))).Core())
+	once := prop.MakeProp(r0.And(s0).Imply(q0.And(t0)).Core(), p0.And(q0).Core())
+	twice := prop.MakeProp(q0.And(t0).Core(), p0.And(q0).Core(), r0.And(s0).Core())
+	pb := ext.NewPoolBuilder()
+	step := func(goal, child core.Prop, ministep *proof.StepProto) *proof.StepProto {
+		ministep.Goal = pb.PropRef(goal)
+		ministep.SubGoals = []*ext.HolPropProto{pb.PropRef(child)}
+		return ministep
+	}
+	record := detailed(pb,
+		step(root, stripped, &proof.StepProto{Step: &proof.StepProto_StripQuant{}}),
+		step(stripped, once, &proof.StepProto{Step: &proof.StepProto_StripImp{}}),
+		step(once, twice, &proof.StepProto{Step: &proof.StepProto_StripImp{}}),
+		&proof.StepProto{Goal: pb.PropRef(twice), Step: &proof.StepProto_TrivialSimplify{}},
+	)
+	src := emitMember(t, env, EmitOptions{FuncName: "Build_ConjunctivePremises"}, record).Source
+	assert.Contains(t, src, "func(a *Argument, p, q, r, s ", "--- source: ---\n%s", src)
+	assert.Equal(t, 2, strings.Count(src, "StripImp()"), "--- source: ---\n%s", src)
+	assert.NotContains(t, src, "StripQuant()", "--- source: ---\n%s", src)
 }
 
 // TestBinderComment_TheSuggestedSignatureIsGo: the signature a comment

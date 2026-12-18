@@ -8,6 +8,7 @@ package lebesgue_measure
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
@@ -22,7 +23,7 @@ func (th countableCoverLengthThm) DepName() string { return th.entry.Name }
 
 func (th countableCoverLengthThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th countableCoverLengthThm) At(c, d Typed[Fun[Nat, Real]], a, b Typed[Real]) Fact {
+func (th countableCoverLengthThm) At(c, d ext.Typed[ext.Fun[Nat, Real]], a, b ext.Typed[Real]) Fact {
 	return At(th.entry, c, d, a, b)
 }
 
@@ -34,7 +35,7 @@ func (th countableCoverLengthThm) Read(instance any) countableCoverLengthReading
 	return countableCoverLengthReading{fact: Read(th.entry, instance)}
 }
 
-func (th countableCoverLengthReading) At(c, d Typed[Fun[Nat, Real]]) Fact {
+func (th countableCoverLengthReading) At(c, d ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return th.fact.At(c, d)
 }
 
@@ -50,7 +51,7 @@ func (th finiteCoverLengthThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th finiteCoverLengthThm) At[Type0 TypePhantom](c, d Typed[Fun[Type0, Real]], k Typed[Set[Type0]], a, b Typed[Real]) Fact {
+func (th finiteCoverLengthThm) At[Type0 TypePhantom](c, d ext.Typed[ext.Fun[Type0, Real]], k ext.Typed[ext.Set[Type0]], a, b ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(c, d, k, a, b)
 }
 
@@ -62,7 +63,7 @@ func (th finiteCoverLengthThm) Read(instance any) finiteCoverLengthReading {
 	return finiteCoverLengthReading{fact: Read(th.entry, instance)}
 }
 
-func (th finiteCoverLengthReading) At[Type0 TypePhantom](c, d Typed[Fun[Type0, Real]], a, b Typed[Real]) Fact {
+func (th finiteCoverLengthReading) At[Type0 TypePhantom](c, d ext.Typed[ext.Fun[Type0, Real]], a, b ext.Typed[Real]) Fact {
 	return th.fact.At(c, d, a, b)
 }
 
@@ -78,7 +79,7 @@ func (th lebesgueMeasurableDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th lebesgueMeasurableDefThm) At(s Typed[Set[Real]]) Fact {
+func (th lebesgueMeasurableDefThm) At(s ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, s)
 }
 
@@ -106,7 +107,7 @@ func (th lebesgueOuterMeasureDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th lebesgueOuterMeasureDefThm) At(s Typed[Set[Real]]) Fact {
+func (th lebesgueOuterMeasureDefThm) At(s ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, s)
 }
 
@@ -146,7 +147,7 @@ func (th measurableAtLeastThm) DepName() string { return th.entry.Name }
 
 func (th measurableAtLeastThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th measurableAtLeastThm) At(c Typed[Real]) Fact {
+func (th measurableAtLeastThm) At(c ext.Typed[Real]) Fact {
 	return At(th.entry, c)
 }
 
@@ -158,7 +159,7 @@ func (th measurableAtMostThm) DepName() string { return th.entry.Name }
 
 func (th measurableAtMostThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th measurableAtMostThm) At(c Typed[Real]) Fact {
+func (th measurableAtMostThm) At(c ext.Typed[Real]) Fact {
 	return At(th.entry, c)
 }
 
@@ -170,7 +171,7 @@ func (th measurableBelowThm) DepName() string { return th.entry.Name }
 
 func (th measurableBelowThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th measurableBelowThm) At(c Typed[Real]) Fact {
+func (th measurableBelowThm) At(c ext.Typed[Real]) Fact {
 	return At(th.entry, c)
 }
 
@@ -182,7 +183,7 @@ func (th measurableBorelThm) DepName() string { return th.entry.Name }
 
 func (th measurableBorelThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th measurableBorelThm) At(s Typed[Set[Real]]) Fact {
+func (th measurableBorelThm) At(s ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, s)
 }
 
@@ -194,7 +195,7 @@ func (th measurableClosedIntervalThm) DepName() string { return th.entry.Name }
 
 func (th measurableClosedIntervalThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th measurableClosedIntervalThm) At(a, b Typed[Real]) Fact {
+func (th measurableClosedIntervalThm) At(a, b ext.Typed[Real]) Fact {
 	return At(th.entry, a, b)
 }
 
@@ -206,7 +207,7 @@ func (th measurableHalfLineThm) DepName() string { return th.entry.Name }
 
 func (th measurableHalfLineThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th measurableHalfLineThm) At(c Typed[Real]) Fact {
+func (th measurableHalfLineThm) At(c ext.Typed[Real]) Fact {
 	return At(th.entry, c)
 }
 
@@ -218,7 +219,7 @@ func (th measurableIffCaratheodoryThm) DepName() string { return th.entry.Name }
 
 func (th measurableIffCaratheodoryThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th measurableIffCaratheodoryThm) At(s Typed[Set[Real]]) Fact {
+func (th measurableIffCaratheodoryThm) At(s ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, s)
 }
 
@@ -230,7 +231,7 @@ func (th measurableOpenThm) DepName() string { return th.entry.Name }
 
 func (th measurableOpenThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th measurableOpenThm) At(u Typed[Set[Real]]) Fact {
+func (th measurableOpenThm) At(u ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, u)
 }
 
@@ -242,7 +243,7 @@ func (th measurableOpenIntervalThm) DepName() string { return th.entry.Name }
 
 func (th measurableOpenIntervalThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th measurableOpenIntervalThm) At(a, b Typed[Real]) Fact {
+func (th measurableOpenIntervalThm) At(a, b ext.Typed[Real]) Fact {
 	return At(th.entry, a, b)
 }
 
@@ -254,7 +255,7 @@ func (th outerMeasureClosedIntervalThm) DepName() string { return th.entry.Name 
 
 func (th outerMeasureClosedIntervalThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th outerMeasureClosedIntervalThm) At(a, b Typed[Real]) Fact {
+func (th outerMeasureClosedIntervalThm) At(a, b ext.Typed[Real]) Fact {
 	return At(th.entry, a, b)
 }
 
@@ -274,7 +275,7 @@ func (th outerMeasureCountableSubadditiveThm) DepName() string { return th.entry
 
 func (th outerMeasureCountableSubadditiveThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th outerMeasureCountableSubadditiveThm) At(A Typed[Fun2[Nat, Real, Bool]]) Fact {
+func (th outerMeasureCountableSubadditiveThm) At(A ext.Typed[ext.Fun2[Nat, Real, Bool]]) Fact {
 	return At(th.entry, A)
 }
 
@@ -286,7 +287,7 @@ func (th outerMeasureCoverApproxThm) DepName() string { return th.entry.Name }
 
 func (th outerMeasureCoverApproxThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th outerMeasureCoverApproxThm) At(s Typed[Set[Real]], e Typed[Real]) Fact {
+func (th outerMeasureCoverApproxThm) At(s ext.Typed[ext.Set[Real]], e ext.Typed[Real]) Fact {
 	return At(th.entry, s, e)
 }
 
@@ -298,7 +299,7 @@ func (th outerMeasureCoverBoundThm) DepName() string { return th.entry.Name }
 
 func (th outerMeasureCoverBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th outerMeasureCoverBoundThm) At(s Typed[Set[Real]], a, b Typed[Fun[Nat, Real]]) Fact {
+func (th outerMeasureCoverBoundThm) At(s ext.Typed[ext.Set[Real]], a, b ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, s, a, b)
 }
 
@@ -318,7 +319,7 @@ func (th outerMeasureHalfLineCutThm) DepName() string { return th.entry.Name }
 
 func (th outerMeasureHalfLineCutThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th outerMeasureHalfLineCutThm) At(a, b Typed[Fun[Nat, Real]], c Typed[Real], t Typed[Set[Real]]) Fact {
+func (th outerMeasureHalfLineCutThm) At(a, b ext.Typed[ext.Fun[Nat, Real]], c ext.Typed[Real], t ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, a, b, c, t)
 }
 
@@ -330,7 +331,7 @@ func (th outerMeasureInsideIntervalThm) DepName() string { return th.entry.Name 
 
 func (th outerMeasureInsideIntervalThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th outerMeasureInsideIntervalThm) At(s Typed[Set[Real]], c, d Typed[Real]) Fact {
+func (th outerMeasureInsideIntervalThm) At(s ext.Typed[ext.Set[Real]], c, d ext.Typed[Real]) Fact {
 	return At(th.entry, s, c, d)
 }
 
@@ -342,7 +343,7 @@ func (th outerMeasureIntervalCutThm) DepName() string { return th.entry.Name }
 
 func (th outerMeasureIntervalCutThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th outerMeasureIntervalCutThm) At(a, b, c Typed[Real]) Fact {
+func (th outerMeasureIntervalCutThm) At(a, b, c ext.Typed[Real]) Fact {
 	return At(th.entry, a, b, c)
 }
 
@@ -354,7 +355,7 @@ func (th outerMeasureMonoThm) DepName() string { return th.entry.Name }
 
 func (th outerMeasureMonoThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th outerMeasureMonoThm) At(s, t Typed[Set[Real]]) Fact {
+func (th outerMeasureMonoThm) At(s, t ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, s, t)
 }
 
@@ -374,7 +375,7 @@ func (th outerMeasureOpenIntervalThm) DepName() string { return th.entry.Name }
 
 func (th outerMeasureOpenIntervalThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th outerMeasureOpenIntervalThm) At(a, b Typed[Real]) Fact {
+func (th outerMeasureOpenIntervalThm) At(a, b ext.Typed[Real]) Fact {
 	return At(th.entry, a, b)
 }
 
@@ -394,6 +395,6 @@ func (th outerMeasureSingletonThm) DepName() string { return th.entry.Name }
 
 func (th outerMeasureSingletonThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th outerMeasureSingletonThm) At(c Typed[Real]) Fact {
+func (th outerMeasureSingletonThm) At(c ext.Typed[Real]) Fact {
 	return At(th.entry, c)
 }

@@ -22,6 +22,7 @@ universe is built.
   some pair encoding the number — `num_pair_fst`/`num_pair_snd` and
   `num_tag_bit`/`num_tag_value` — which injectivity makes unique, and that is
   what `NumPairProjections` and `NumTagProjections` say. A pair is never 0 (`NumPairNonzero`).
+  The pair code is strictly larger than either component (`NumPairBounds`).
 - **The universe.** `encoded_node(c, i, r)` encodes a node from its tag,
   label and children, `encoded_bottom` the empty tree, and they are distinct.
   `is_recspace` is the smallest predicate closed under `encoded_bottom` and

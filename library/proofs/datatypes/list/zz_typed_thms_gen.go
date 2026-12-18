@@ -8,6 +8,7 @@ package list
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
@@ -34,7 +35,7 @@ func (th appendAssocThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th appendAssocThm) At[Type0 TypePhantom](l, m, n Typed[List[Type0]]) Fact {
+func (th appendAssocThm) At[Type0 TypePhantom](l, m, n ext.Typed[List[Type0]]) Fact {
 	return th.Inst[Type0]().At(l, m, n)
 }
 
@@ -50,7 +51,7 @@ func (th appendEqNilThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th appendEqNilThm) At[Type0 TypePhantom](l, m Typed[List[Type0]]) Fact {
+func (th appendEqNilThm) At[Type0 TypePhantom](l, m ext.Typed[List[Type0]]) Fact {
 	return th.Inst[Type0]().At(l, m)
 }
 
@@ -66,7 +67,7 @@ func (th appendLeftCancelThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th appendLeftCancelThm) At[Type0 TypePhantom](l, m, n Typed[List[Type0]]) Fact {
+func (th appendLeftCancelThm) At[Type0 TypePhantom](l, m, n ext.Typed[List[Type0]]) Fact {
 	return th.Inst[Type0]().At(l, m, n)
 }
 
@@ -82,7 +83,7 @@ func (th appendNilThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th appendNilThm) At[Type0 TypePhantom](l Typed[List[Type0]]) Fact {
+func (th appendNilThm) At[Type0 TypePhantom](l ext.Typed[List[Type0]]) Fact {
 	return th.Inst[Type0]().At(l)
 }
 
@@ -98,7 +99,7 @@ func (th appendRightCancelThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th appendRightCancelThm) At[Type0 TypePhantom](l, m, n Typed[List[Type0]]) Fact {
+func (th appendRightCancelThm) At[Type0 TypePhantom](l, m, n ext.Typed[List[Type0]]) Fact {
 	return th.Inst[Type0]().At(l, m, n)
 }
 
@@ -122,7 +123,7 @@ func (th ascendingListMemberThm) DepName() string { return th.entry.Name }
 
 func (th ascendingListMemberThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th ascendingListMemberThm) At(n Typed[Nat], P Typed[Set[Nat]], i Typed[Nat]) Fact {
+func (th ascendingListMemberThm) At(n ext.Typed[Nat], P ext.Typed[ext.Set[Nat]], i ext.Typed[Nat]) Fact {
 	return At(th.entry, n, P, i)
 }
 
@@ -134,7 +135,7 @@ func (th ascendingListSortedThm) DepName() string { return th.entry.Name }
 
 func (th ascendingListSortedThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th ascendingListSortedThm) At(n Typed[Nat], P Typed[Set[Nat]]) Fact {
+func (th ascendingListSortedThm) At(n ext.Typed[Nat], P ext.Typed[ext.Set[Nat]]) Fact {
 	return At(th.entry, n, P)
 }
 
@@ -146,7 +147,7 @@ func (th ascendingListUniqueThm) DepName() string { return th.entry.Name }
 
 func (th ascendingListUniqueThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th ascendingListUniqueThm) At(n Typed[Nat], P Typed[Set[Nat]], l Typed[List[Nat]]) Fact {
+func (th ascendingListUniqueThm) At(n ext.Typed[Nat], P ext.Typed[ext.Set[Nat]], l ext.Typed[List[Nat]]) Fact {
 	return At(th.entry, n, P, l)
 }
 
@@ -158,7 +159,7 @@ func (th ascendingListUniqueThm) Read(instance any) ascendingListUniqueReading {
 	return ascendingListUniqueReading{fact: Read(th.entry, instance)}
 }
 
-func (th ascendingListUniqueReading) At(n Typed[Nat], P Typed[Set[Nat]]) Fact {
+func (th ascendingListUniqueReading) At(n ext.Typed[Nat], P ext.Typed[ext.Set[Nat]]) Fact {
 	return th.fact.At(n, P)
 }
 
@@ -170,7 +171,7 @@ func (th boolListsOfLengthFiniteThm) DepName() string { return th.entry.Name }
 
 func (th boolListsOfLengthFiniteThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th boolListsOfLengthFiniteThm) At(n Typed[Nat]) Fact {
+func (th boolListsOfLengthFiniteThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -186,7 +187,7 @@ func (th casesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th casesThm) At[Type0 TypePhantom](l Typed[List[Type0]]) Fact {
+func (th casesThm) At[Type0 TypePhantom](l ext.Typed[List[Type0]]) Fact {
 	return th.Inst[Type0]().At(l)
 }
 
@@ -202,7 +203,7 @@ func (th commMonoidFoldThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th commMonoidFoldThm) At[Type0 TypePhantom](S Typed[Set[Type0]], op Typed[Op[Type0]], e Typed[Type0], l Typed[List[Type0]]) Fact {
+func (th commMonoidFoldThm) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], op ext.Typed[ext.Op[Type0]], e ext.Typed[Type0], l ext.Typed[List[Type0]]) Fact {
 	return th.Inst[Type0]().At(S, op, e, l)
 }
 
@@ -217,7 +218,7 @@ func (th commMonoidFoldThm) Read[S interface {
 	return commMonoidFoldReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th commMonoidFoldReading[Car0]) At[Type0 TypePhantom](l Typed[List[Type0]]) Fact {
+func (th commMonoidFoldReading[Car0]) At[Type0 TypePhantom](l ext.Typed[List[Type0]]) Fact {
 	return th.fact.At(l)
 }
 
@@ -233,7 +234,7 @@ func (th commMonoidFoldAppendThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th commMonoidFoldAppendThm) At[Type0 TypePhantom](S Typed[Set[Type0]], op Typed[Op[Type0]], e Typed[Type0], l, b Typed[List[Type0]]) Fact {
+func (th commMonoidFoldAppendThm) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], op ext.Typed[ext.Op[Type0]], e ext.Typed[Type0], l, b ext.Typed[List[Type0]]) Fact {
 	return th.Inst[Type0]().At(S, op, e, l, b)
 }
 
@@ -248,7 +249,7 @@ func (th commMonoidFoldAppendThm) Read[S interface {
 	return commMonoidFoldAppendReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th commMonoidFoldAppendReading[Car0]) At[Type0 TypePhantom](l, b Typed[List[Type0]]) Fact {
+func (th commMonoidFoldAppendReading[Car0]) At[Type0 TypePhantom](l, b ext.Typed[List[Type0]]) Fact {
 	return th.fact.At(l, b)
 }
 
@@ -264,7 +265,7 @@ func (th commMonoidFoldConsRepeatAppendThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th commMonoidFoldConsRepeatAppendThm) At[Type0 TypePhantom](S Typed[Set[Type0]], op Typed[Op[Type0]], e Typed[Type0], T Typed[Set[Type0]], x Typed[Type0], l, b Typed[List[Type0]], n Typed[Nat]) Fact {
+func (th commMonoidFoldConsRepeatAppendThm) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], op ext.Typed[ext.Op[Type0]], e ext.Typed[Type0], T ext.Typed[ext.Set[Type0]], x ext.Typed[Type0], l, b ext.Typed[List[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(S, op, e, T, x, l, b, n)
 }
 
@@ -279,7 +280,7 @@ func (th commMonoidFoldConsRepeatAppendThm) Read[S interface {
 	return commMonoidFoldConsRepeatAppendReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th commMonoidFoldConsRepeatAppendReading[Car0]) At[Type0 TypePhantom](T Typed[Set[Type0]], x Typed[Type0], l, b Typed[List[Type0]], n Typed[Nat]) Fact {
+func (th commMonoidFoldConsRepeatAppendReading[Car0]) At[Type0 TypePhantom](T ext.Typed[ext.Set[Type0]], x ext.Typed[Type0], l, b ext.Typed[List[Type0]], n ext.Typed[Nat]) Fact {
 	return th.fact.At(T, x, l, b, n)
 }
 
@@ -295,7 +296,7 @@ func (th commMonoidFoldRepeatThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th commMonoidFoldRepeatThm) At[Type0 TypePhantom](S Typed[Set[Type0]], op Typed[Op[Type0]], e Typed[Type0], T Typed[Set[Type0]], l Typed[List[Type0]], n Typed[Nat]) Fact {
+func (th commMonoidFoldRepeatThm) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], op ext.Typed[ext.Op[Type0]], e ext.Typed[Type0], T ext.Typed[ext.Set[Type0]], l ext.Typed[List[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(S, op, e, T, l, n)
 }
 
@@ -310,7 +311,7 @@ func (th commMonoidFoldRepeatThm) Read[S interface {
 	return commMonoidFoldRepeatReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th commMonoidFoldRepeatReading[Car0]) At[Type0 TypePhantom](T Typed[Set[Type0]], l Typed[List[Type0]], n Typed[Nat]) Fact {
+func (th commMonoidFoldRepeatReading[Car0]) At[Type0 TypePhantom](T ext.Typed[ext.Set[Type0]], l ext.Typed[List[Type0]], n ext.Typed[Nat]) Fact {
 	return th.fact.At(T, l, n)
 }
 
@@ -326,7 +327,7 @@ func (th concatenationLookupThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th concatenationLookupThm) At[Type0 TypePhantom](g Typed[Nat], p, q Typed[Type0], b, d Typed[List[Type0]]) Fact {
+func (th concatenationLookupThm) At[Type0 TypePhantom](g ext.Typed[Nat], p, q ext.Typed[Type0], b, d ext.Typed[List[Type0]]) Fact {
 	return th.Inst[Type0]().At(g, p, q, b, d)
 }
 
@@ -342,7 +343,7 @@ func (th consInjectiveThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th consInjectiveThm) At[Type0 TypePhantom](a0 Typed[Type0], a1 Typed[List[Type0]], a0_ Typed[Type0], a1_ Typed[List[Type0]]) Fact {
+func (th consInjectiveThm) At[Type0 TypePhantom](a0 ext.Typed[Type0], a1 ext.Typed[List[Type0]], a0_ ext.Typed[Type0], a1_ ext.Typed[List[Type0]]) Fact {
 	return th.Inst[Type0]().At(a0, a1, a0_, a1_)
 }
 
@@ -358,7 +359,7 @@ func (th consecutiveListThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th consecutiveListThm) At[Type0 TypePhantom](k, g Typed[Nat]) Fact {
+func (th consecutiveListThm) At[Type0 TypePhantom](k, g ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(k, g)
 }
 
@@ -374,7 +375,7 @@ func (th constantListFoldThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th constantListFoldThm) At[Type0 TypePhantom](op Typed[Op[Type0]], e, x Typed[Type0], l Typed[List[Type0]]) Fact {
+func (th constantListFoldThm) At[Type0 TypePhantom](op ext.Typed[ext.Op[Type0]], e, x ext.Typed[Type0], l ext.Typed[List[Type0]]) Fact {
 	return th.Inst[Type0]().At(op, e, x, l)
 }
 
@@ -390,7 +391,7 @@ func (th distinctAppendThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th distinctAppendThm) At[Type0 TypePhantom](l, m Typed[List[Type0]]) Fact {
+func (th distinctAppendThm) At[Type0 TypePhantom](l, m ext.Typed[List[Type0]]) Fact {
 	return th.Inst[Type0]().At(l, m)
 }
 
@@ -406,7 +407,7 @@ func (th foldAppendThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th foldAppendThm) At[Type0, Type1 TypePhantom](f Typed[Fun2[Type0, Type1, Type1]], b Typed[Type1], l, m Typed[List[Type0]]) Fact {
+func (th foldAppendThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun2[Type0, Type1, Type1]], b ext.Typed[Type1], l, m ext.Typed[List[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, b, l, m)
 }
 
@@ -422,7 +423,7 @@ func (th foldMapThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindC)
 }
 
-func (th foldMapThm) At[Type0, Type1, Type2 TypePhantom](f Typed[Fun[Type0, Type1]], op Typed[Fun2[Type1, Type2, Type2]], e Typed[Type2], l Typed[List[Type0]]) Fact {
+func (th foldMapThm) At[Type0, Type1, Type2 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], op ext.Typed[ext.Fun2[Type1, Type2, Type2]], e ext.Typed[Type2], l ext.Typed[List[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(f, op, e, l)
 }
 
@@ -438,7 +439,7 @@ func (th gradedFoldFactorizationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th gradedFoldFactorizationThm) At[Type0 TypePhantom](G Typed[Fun2[Nat, Type0, Bool]], T Typed[Set[Type0]], op Typed[Op[Type0]], e Typed[Type0], n Typed[Nat], x Typed[Type0]) Fact {
+func (th gradedFoldFactorizationThm) At[Type0 TypePhantom](G ext.Typed[ext.Fun2[Nat, Type0, Bool]], T ext.Typed[ext.Set[Type0]], op ext.Typed[ext.Op[Type0]], e ext.Typed[Type0], n ext.Typed[Nat], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(G, T, op, e, n, x)
 }
 
@@ -454,7 +455,7 @@ func (th inductionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th inductionThm) At[Type0 TypePhantom](P Typed[Set[List[Type0]]], x Typed[List[Type0]]) Fact {
+func (th inductionThm) At[Type0 TypePhantom](P ext.Typed[ext.Set[List[Type0]]], x ext.Typed[List[Type0]]) Fact {
 	return th.Inst[Type0]().At(P, x)
 }
 
@@ -470,7 +471,7 @@ func (th lengthAppendThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th lengthAppendThm) At[Type0 TypePhantom](l, m Typed[List[Type0]]) Fact {
+func (th lengthAppendThm) At[Type0 TypePhantom](l, m ext.Typed[List[Type0]]) Fact {
 	return th.Inst[Type0]().At(l, m)
 }
 
@@ -486,7 +487,7 @@ func (th lengthEqConsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th lengthEqConsThm) At[Type0 TypePhantom](l Typed[List[Type0]], n Typed[Nat]) Fact {
+func (th lengthEqConsThm) At[Type0 TypePhantom](l ext.Typed[List[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(l, n)
 }
 
@@ -502,7 +503,7 @@ func (th lengthEqConsOverThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th lengthEqConsOverThm) At[Type0 TypePhantom](s Typed[Set[Type0]], n Typed[Nat], l Typed[List[Type0]]) Fact {
+func (th lengthEqConsOverThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], n ext.Typed[Nat], l ext.Typed[List[Type0]]) Fact {
 	return th.Inst[Type0]().At(s, n, l)
 }
 
@@ -518,7 +519,7 @@ func (th lengthEqNilThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th lengthEqNilThm) At[Type0 TypePhantom](l Typed[List[Type0]]) Fact {
+func (th lengthEqNilThm) At[Type0 TypePhantom](l ext.Typed[List[Type0]]) Fact {
 	return th.Inst[Type0]().At(l)
 }
 
@@ -534,7 +535,7 @@ func (th lengthMapThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th lengthMapThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], l Typed[List[Type0]]) Fact {
+func (th lengthMapThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], l ext.Typed[List[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, l)
 }
 
@@ -550,7 +551,7 @@ func (th lengthReverseThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th lengthReverseThm) At[Type0 TypePhantom](l Typed[List[Type0]]) Fact {
+func (th lengthReverseThm) At[Type0 TypePhantom](l ext.Typed[List[Type0]]) Fact {
 	return th.Inst[Type0]().At(l)
 }
 
@@ -578,7 +579,7 @@ func (th listAscendingConsThm) DepName() string { return th.entry.Name }
 
 func (th listAscendingConsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th listAscendingConsThm) At(h Typed[Nat], t Typed[List[Nat]]) Fact {
+func (th listAscendingConsThm) At(h ext.Typed[Nat], t ext.Typed[List[Nat]]) Fact {
 	return At(th.entry, h, t)
 }
 
@@ -594,7 +595,7 @@ func (th listAscendingDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th listAscendingDefThm) At(l Typed[List[Nat]]) Fact {
+func (th listAscendingDefThm) At(l ext.Typed[List[Nat]]) Fact {
 	return At(th.entry, l)
 }
 
@@ -606,7 +607,7 @@ func (th listAscendingExtThm) DepName() string { return th.entry.Name }
 
 func (th listAscendingExtThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th listAscendingExtThm) At(l, m Typed[List[Nat]]) Fact {
+func (th listAscendingExtThm) At(l, m ext.Typed[List[Nat]]) Fact {
 	return At(th.entry, l, m)
 }
 
@@ -618,7 +619,7 @@ func (th listAscendingExtThm) Read(instance any) listAscendingExtReading {
 	return listAscendingExtReading{fact: Read(th.entry, instance)}
 }
 
-func (th listAscendingExtReading) At(m Typed[List[Nat]]) Fact {
+func (th listAscendingExtReading) At(m ext.Typed[List[Nat]]) Fact {
 	return th.fact.At(m)
 }
 
@@ -718,7 +719,7 @@ func (th listMonoidProductDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th listMonoidProductDefThm) At[Type0 TypePhantom](op Typed[Op[Type0]], e Typed[Type0], l Typed[List[Type0]]) Fact {
+func (th listMonoidProductDefThm) At[Type0 TypePhantom](op ext.Typed[ext.Op[Type0]], e ext.Typed[Type0], l ext.Typed[List[Type0]]) Fact {
 	return th.Inst[Type0]().At(op, e, l)
 }
 
@@ -750,7 +751,7 @@ func (th listPermutationCasesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th listPermutationCasesThm) At[Type0 TypePhantom](a0, a1 Typed[List[Type0]]) Fact {
+func (th listPermutationCasesThm) At[Type0 TypePhantom](a0, a1 ext.Typed[List[Type0]]) Fact {
 	return th.Inst[Type0]().At(a0, a1)
 }
 
@@ -766,7 +767,7 @@ func (th listPermutationInductThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th listPermutationInductThm) At[Type0 TypePhantom](P Typed[Fun2[List[Type0], List[Type0], Bool]], x0, x1 Typed[List[Type0]]) Fact {
+func (th listPermutationInductThm) At[Type0 TypePhantom](P ext.Typed[ext.Fun2[List[Type0], List[Type0], Bool]], x0, x1 ext.Typed[List[Type0]]) Fact {
 	return th.Inst[Type0]().At(P, x0, x1)
 }
 
@@ -778,7 +779,7 @@ func (th listPermutationInductThm) Read(instance any) listPermutationInductReadi
 	return listPermutationInductReading{fact: Read(th.entry, instance)}
 }
 
-func (th listPermutationInductReading) At[Type0 TypePhantom](P Typed[Fun2[List[Type0], List[Type0], Bool]]) Fact {
+func (th listPermutationInductReading) At[Type0 TypePhantom](P ext.Typed[ext.Fun2[List[Type0], List[Type0], Bool]]) Fact {
 	return th.fact.At(P)
 }
 
@@ -794,7 +795,7 @@ func (th listPermutationInductStrongThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th listPermutationInductStrongThm) At[Type0 TypePhantom](P Typed[Fun2[List[Type0], List[Type0], Bool]], x0, x1 Typed[List[Type0]]) Fact {
+func (th listPermutationInductStrongThm) At[Type0 TypePhantom](P ext.Typed[ext.Fun2[List[Type0], List[Type0], Bool]], x0, x1 ext.Typed[List[Type0]]) Fact {
 	return th.Inst[Type0]().At(P, x0, x1)
 }
 
@@ -806,7 +807,7 @@ func (th listPermutationInductStrongThm) Read(instance any) listPermutationInduc
 	return listPermutationInductStrongReading{fact: Read(th.entry, instance)}
 }
 
-func (th listPermutationInductStrongReading) At[Type0 TypePhantom](P Typed[Fun2[List[Type0], List[Type0], Bool]]) Fact {
+func (th listPermutationInductStrongReading) At[Type0 TypePhantom](P ext.Typed[ext.Fun2[List[Type0], List[Type0], Bool]]) Fact {
 	return th.fact.At(P)
 }
 
@@ -842,7 +843,7 @@ func (th listProductDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th listProductDefThm) At(l Typed[List[Nat]]) Fact {
+func (th listProductDefThm) At(l ext.Typed[List[Nat]]) Fact {
 	return At(th.entry, l)
 }
 
@@ -870,7 +871,7 @@ func (th listSumAppendThm) DepName() string { return th.entry.Name }
 
 func (th listSumAppendThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th listSumAppendThm) At(l, m Typed[List[Nat]]) Fact {
+func (th listSumAppendThm) At(l, m ext.Typed[List[Nat]]) Fact {
 	return At(th.entry, l, m)
 }
 
@@ -894,7 +895,7 @@ func (th listSumDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th listSumDefThm) At(l Typed[List[Nat]]) Fact {
+func (th listSumDefThm) At(l ext.Typed[List[Nat]]) Fact {
 	return At(th.entry, l)
 }
 
@@ -906,7 +907,7 @@ func (th listSumReverseThm) DepName() string { return th.entry.Name }
 
 func (th listSumReverseThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th listSumReverseThm) At(l Typed[List[Nat]]) Fact {
+func (th listSumReverseThm) At(l ext.Typed[List[Nat]]) Fact {
 	return At(th.entry, l)
 }
 
@@ -922,7 +923,7 @@ func (th listsCountThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th listsCountThm) At[Type0 TypePhantom](s Typed[Set[Type0]], n Typed[Nat]) Fact {
+func (th listsCountThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(s, n)
 }
 
@@ -934,7 +935,7 @@ func (th listsCountThm) Read(instance any) listsCountReading {
 	return listsCountReading{fact: Read(th.entry, instance)}
 }
 
-func (th listsCountReading) At(n Typed[Nat]) Fact {
+func (th listsCountReading) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -950,7 +951,7 @@ func (th mapAgreesOnMembersThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th mapAgreesOnMembersThm) At[Type0, Type1 TypePhantom](f, g Typed[Fun[Type0, Type1]], l Typed[List[Type0]], x Typed[Type0]) Fact {
+func (th mapAgreesOnMembersThm) At[Type0, Type1 TypePhantom](f, g ext.Typed[ext.Fun[Type0, Type1]], l ext.Typed[List[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, g, l, x)
 }
 
@@ -962,7 +963,7 @@ func (th mapAgreesOnMembersThm) Read(instance any) mapAgreesOnMembersReading {
 	return mapAgreesOnMembersReading{fact: Read(th.entry, instance)}
 }
 
-func (th mapAgreesOnMembersReading) At[Type0, Type1 TypePhantom](f, g Typed[Fun[Type0, Type1]]) Fact {
+func (th mapAgreesOnMembersReading) At[Type0, Type1 TypePhantom](f, g ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.fact.At(f, g)
 }
 
@@ -978,7 +979,7 @@ func (th mapAppendThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th mapAppendThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], l, m Typed[List[Type0]]) Fact {
+func (th mapAppendThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], l, m ext.Typed[List[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, l, m)
 }
 
@@ -994,7 +995,7 @@ func (th mapCongruenceThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th mapCongruenceThm) At[Type0, Type1 TypePhantom](f, g Typed[Fun[Type0, Type1]], l Typed[List[Type0]]) Fact {
+func (th mapCongruenceThm) At[Type0, Type1 TypePhantom](f, g ext.Typed[ext.Fun[Type0, Type1]], l ext.Typed[List[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, g, l)
 }
 
@@ -1010,7 +1011,7 @@ func (th mapEqNilThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th mapEqNilThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], l Typed[List[Type0]]) Fact {
+func (th mapEqNilThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], l ext.Typed[List[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, l)
 }
 
@@ -1026,7 +1027,7 @@ func (th mapIdThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th mapIdThm) At[Type0 TypePhantom](l Typed[List[Type0]]) Fact {
+func (th mapIdThm) At[Type0 TypePhantom](l ext.Typed[List[Type0]]) Fact {
 	return th.Inst[Type0]().At(l)
 }
 
@@ -1042,7 +1043,7 @@ func (th mapMapThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindC)
 }
 
-func (th mapMapThm) At[Type0, Type1, Type2 TypePhantom](f Typed[Fun[Type0, Type1]], g Typed[Fun[Type1, Type2]], l Typed[List[Type0]]) Fact {
+func (th mapMapThm) At[Type0, Type1, Type2 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], g ext.Typed[ext.Fun[Type1, Type2]], l ext.Typed[List[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(f, g, l)
 }
 
@@ -1058,7 +1059,7 @@ func (th mapReverseThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th mapReverseThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], l Typed[List[Type0]]) Fact {
+func (th mapReverseThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], l ext.Typed[List[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, l)
 }
 
@@ -1074,7 +1075,7 @@ func (th memberAppendThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th memberAppendThm) At[Type0 TypePhantom](x Typed[Type0], l, m Typed[List[Type0]]) Fact {
+func (th memberAppendThm) At[Type0 TypePhantom](x ext.Typed[Type0], l, m ext.Typed[List[Type0]]) Fact {
 	return th.Inst[Type0]().At(x, l, m)
 }
 
@@ -1090,7 +1091,7 @@ func (th memberMapThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th memberMapThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], y Typed[Type1], l Typed[List[Type0]]) Fact {
+func (th memberMapThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], y ext.Typed[Type1], l ext.Typed[List[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, y, l)
 }
 
@@ -1106,7 +1107,7 @@ func (th memberNthThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th memberNthThm) At[Type0 TypePhantom](x Typed[Type0], l Typed[List[Type0]]) Fact {
+func (th memberNthThm) At[Type0 TypePhantom](x ext.Typed[Type0], l ext.Typed[List[Type0]]) Fact {
 	return th.Inst[Type0]().At(x, l)
 }
 
@@ -1122,7 +1123,7 @@ func (th memberReverseThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th memberReverseThm) At[Type0 TypePhantom](x Typed[Type0], l Typed[List[Type0]]) Fact {
+func (th memberReverseThm) At[Type0 TypePhantom](x ext.Typed[Type0], l ext.Typed[List[Type0]]) Fact {
 	return th.Inst[Type0]().At(x, l)
 }
 
@@ -1138,7 +1139,7 @@ func (th memberSplitThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th memberSplitThm) At[Type0 TypePhantom](x Typed[Type0], l Typed[List[Type0]]) Fact {
+func (th memberSplitThm) At[Type0 TypePhantom](x ext.Typed[Type0], l ext.Typed[List[Type0]]) Fact {
 	return th.Inst[Type0]().At(x, l)
 }
 
@@ -1162,7 +1163,7 @@ func (th nilNotConsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th nilNotConsThm) At[Type0 TypePhantom](a0_ Typed[Type0], a1_ Typed[List[Type0]]) Fact {
+func (th nilNotConsThm) At[Type0 TypePhantom](a0_ ext.Typed[Type0], a1_ ext.Typed[List[Type0]]) Fact {
 	return th.Inst[Type0]().At(a0_, a1_)
 }
 
@@ -1178,7 +1179,7 @@ func (th nthAppendLeftThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th nthAppendLeftThm) At[Type0 TypePhantom](l, m Typed[List[Type0]], i Typed[Nat]) Fact {
+func (th nthAppendLeftThm) At[Type0 TypePhantom](l, m ext.Typed[List[Type0]], i ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(l, m, i)
 }
 
@@ -1194,7 +1195,7 @@ func (th nthAppendRightThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th nthAppendRightThm) At[Type0 TypePhantom](l, m Typed[List[Type0]], i Typed[Nat]) Fact {
+func (th nthAppendRightThm) At[Type0 TypePhantom](l, m ext.Typed[List[Type0]], i ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(l, m, i)
 }
 
@@ -1210,7 +1211,7 @@ func (th nthExtensionalityThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th nthExtensionalityThm) At[Type0 TypePhantom](l, m Typed[List[Type0]]) Fact {
+func (th nthExtensionalityThm) At[Type0 TypePhantom](l, m ext.Typed[List[Type0]]) Fact {
 	return th.Inst[Type0]().At(l, m)
 }
 
@@ -1226,7 +1227,7 @@ func (th nthHeadThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th nthHeadThm) At[Type0 TypePhantom](h Typed[Type0], t Typed[List[Type0]]) Fact {
+func (th nthHeadThm) At[Type0 TypePhantom](h ext.Typed[Type0], t ext.Typed[List[Type0]]) Fact {
 	return th.Inst[Type0]().At(h, t)
 }
 
@@ -1242,7 +1243,7 @@ func (th nthMapThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th nthMapThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], l Typed[List[Type0]], i Typed[Nat]) Fact {
+func (th nthMapThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], l ext.Typed[List[Type0]], i ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, l, i)
 }
 
@@ -1258,7 +1259,7 @@ func (th nthTailThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th nthTailThm) At[Type0 TypePhantom](h Typed[Type0], t Typed[List[Type0]], i Typed[Nat]) Fact {
+func (th nthTailThm) At[Type0 TypePhantom](h ext.Typed[Type0], t ext.Typed[List[Type0]], i ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(h, t, i)
 }
 
@@ -1274,7 +1275,7 @@ func (th permutationConsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th permutationConsThm) At[Type0 TypePhantom](x Typed[Type0], l, m Typed[List[Type0]]) Fact {
+func (th permutationConsThm) At[Type0 TypePhantom](x ext.Typed[Type0], l, m ext.Typed[List[Type0]]) Fact {
 	return th.Inst[Type0]().At(x, l, m)
 }
 
@@ -1286,7 +1287,7 @@ func (th permutationConsThm) Read(instance any) permutationConsReading {
 	return permutationConsReading{fact: Read(th.entry, instance)}
 }
 
-func (th permutationConsReading) At[Type0 TypePhantom](x Typed[Type0]) Fact {
+func (th permutationConsReading) At[Type0 TypePhantom](x ext.Typed[Type0]) Fact {
 	return th.fact.At(x)
 }
 
@@ -1298,7 +1299,7 @@ func (th permutationListProductThm) DepName() string { return th.entry.Name }
 
 func (th permutationListProductThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th permutationListProductThm) At(l, m Typed[List[Nat]]) Fact {
+func (th permutationListProductThm) At(l, m ext.Typed[List[Nat]]) Fact {
 	return At(th.entry, l, m)
 }
 
@@ -1322,7 +1323,7 @@ func (th permutationMemberThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th permutationMemberThm) At[Type0 TypePhantom](x Typed[Type0], l, m Typed[List[Type0]]) Fact {
+func (th permutationMemberThm) At[Type0 TypePhantom](x ext.Typed[Type0], l, m ext.Typed[List[Type0]]) Fact {
 	return th.Inst[Type0]().At(x, l, m)
 }
 
@@ -1334,7 +1335,7 @@ func (th permutationMemberThm) Read(instance any) permutationMemberReading {
 	return permutationMemberReading{fact: Read(th.entry, instance)}
 }
 
-func (th permutationMemberReading) At[Type0 TypePhantom](x Typed[Type0]) Fact {
+func (th permutationMemberReading) At[Type0 TypePhantom](x ext.Typed[Type0]) Fact {
 	return th.fact.At(x)
 }
 
@@ -1350,7 +1351,7 @@ func (th permutationMoveToFrontThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th permutationMoveToFrontThm) At[Type0 TypePhantom](x Typed[Type0], m Typed[List[Type0]]) Fact {
+func (th permutationMoveToFrontThm) At[Type0 TypePhantom](x ext.Typed[Type0], m ext.Typed[List[Type0]]) Fact {
 	return th.Inst[Type0]().At(x, m)
 }
 
@@ -1386,7 +1387,7 @@ func (th permutationReflThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th permutationReflThm) At[Type0 TypePhantom](l Typed[List[Type0]]) Fact {
+func (th permutationReflThm) At[Type0 TypePhantom](l ext.Typed[List[Type0]]) Fact {
 	return th.Inst[Type0]().At(l)
 }
 
@@ -1402,7 +1403,7 @@ func (th permutationSwapThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th permutationSwapThm) At[Type0 TypePhantom](x, y Typed[Type0], l Typed[List[Type0]]) Fact {
+func (th permutationSwapThm) At[Type0 TypePhantom](x, y ext.Typed[Type0], l ext.Typed[List[Type0]]) Fact {
 	return th.Inst[Type0]().At(x, y, l)
 }
 
@@ -1418,7 +1419,7 @@ func (th permutationSymThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th permutationSymThm) At[Type0 TypePhantom](l, m Typed[List[Type0]]) Fact {
+func (th permutationSymThm) At[Type0 TypePhantom](l, m ext.Typed[List[Type0]]) Fact {
 	return th.Inst[Type0]().At(l, m)
 }
 
@@ -1442,7 +1443,7 @@ func (th permutationTransThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th permutationTransThm) At[Type0 TypePhantom](l, m, n Typed[List[Type0]]) Fact {
+func (th permutationTransThm) At[Type0 TypePhantom](l, m, n ext.Typed[List[Type0]]) Fact {
 	return th.Inst[Type0]().At(l, m, n)
 }
 
@@ -1454,7 +1455,7 @@ func (th permutationTransThm) Read(instance any) permutationTransReading {
 	return permutationTransReading{fact: Read(th.entry, instance)}
 }
 
-func (th permutationTransReading) At[Type0 TypePhantom](n Typed[List[Type0]]) Fact {
+func (th permutationTransReading) At[Type0 TypePhantom](n ext.Typed[List[Type0]]) Fact {
 	return th.fact.At(n)
 }
 
@@ -1470,7 +1471,7 @@ func (th recursionThm) Inst(bindZ, bindA TypeBinding) Fact {
 	return Inst(th.entry, bindZ, bindA)
 }
 
-func (th recursionThm) At[Type0, Type1 TypePhantom](nil_ Typed[Type0], cons_ Typed[Fun3[Type1, List[Type1], Type0, Type0]]) Fact {
+func (th recursionThm) At[Type0, Type1 TypePhantom](nil_ ext.Typed[Type0], cons_ ext.Typed[ext.Fun3[Type1, List[Type1], Type0, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindZ[Type0](), TypeBinder.BindA[Type1]()).At(nil_, cons_)
 }
 
@@ -1486,7 +1487,7 @@ func (th repeatedConcatenationThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th repeatedConcatenationThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], l Typed[List[Type0]], n Typed[Nat]) Fact {
+func (th repeatedConcatenationThm) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], l ext.Typed[List[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, l, n)
 }
 
@@ -1502,7 +1503,7 @@ func (th reverseAppendThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th reverseAppendThm) At[Type0 TypePhantom](l, m Typed[List[Type0]]) Fact {
+func (th reverseAppendThm) At[Type0 TypePhantom](l, m ext.Typed[List[Type0]]) Fact {
 	return th.Inst[Type0]().At(l, m)
 }
 
@@ -1518,7 +1519,7 @@ func (th reverseEqNilThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th reverseEqNilThm) At[Type0 TypePhantom](l Typed[List[Type0]]) Fact {
+func (th reverseEqNilThm) At[Type0 TypePhantom](l ext.Typed[List[Type0]]) Fact {
 	return th.Inst[Type0]().At(l)
 }
 
@@ -1534,7 +1535,7 @@ func (th reverseReverseThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th reverseReverseThm) At[Type0 TypePhantom](l Typed[List[Type0]]) Fact {
+func (th reverseReverseThm) At[Type0 TypePhantom](l ext.Typed[List[Type0]]) Fact {
 	return th.Inst[Type0]().At(l)
 }
 
@@ -1550,6 +1551,6 @@ func (th tabulatedListThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th tabulatedListThm) At[Type0 TypePhantom](f Typed[Fun[Nat, Type0]], n Typed[Nat]) Fact {
+func (th tabulatedListThm) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Nat, Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(f, n)
 }

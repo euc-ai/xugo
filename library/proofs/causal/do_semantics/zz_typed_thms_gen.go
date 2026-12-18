@@ -8,6 +8,7 @@ package do_semantics
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/causal/do_derivation"
 	"github.com/euc-ai/xugo/library/proofs/causal/structural_model"
@@ -45,7 +46,7 @@ func (th derivationIdentifiesThm) Inst(bindI, bindB, bindA TypeBinding) Fact {
 	return Inst(th.entry, bindI, bindB, bindA)
 }
 
-func (th derivationIdentifiesThm) At[Type0, Type1, Type2 TypePhantom](V Typed[Set[Type0]], E Typed[Fun2[Type0, Type0, Bool]], O Typed[Set[Type0]], D Typed[Fun2[Type0, Type1, Bool]], X, Y Typed[Set[Type0]], v Typed[Fun[Type0, Type1]], e Typed[DoExpr[Type0]]) Fact {
+func (th derivationIdentifiesThm) At[Type0, Type1, Type2 TypePhantom](V ext.Typed[ext.Set[Type0]], E ext.Typed[ext.Fun2[Type0, Type0, Bool]], O ext.Typed[ext.Set[Type0]], D ext.Typed[ext.Fun2[Type0, Type1, Bool]], X, Y ext.Typed[ext.Set[Type0]], v ext.Typed[ext.Fun[Type0, Type1]], e ext.Typed[DoExpr[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindI[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindA[Type2]()).At(V, E, O, D, X, Y, v, e)
 }
 
@@ -57,7 +58,7 @@ func (th derivationIdentifiesThm) Read(instance any) derivationIdentifiesReading
 	return derivationIdentifiesReading{fact: Read(th.entry, instance)}
 }
 
-func (th derivationIdentifiesReading) At[Type0, Type1 TypePhantom](V Typed[Set[Type0]], E Typed[Fun2[Type0, Type0, Bool]], O Typed[Set[Type0]], D Typed[Fun2[Type0, Type1, Bool]], X, Y Typed[Set[Type0]], v Typed[Fun[Type0, Type1]]) Fact {
+func (th derivationIdentifiesReading) At[Type0, Type1 TypePhantom](V ext.Typed[ext.Set[Type0]], E ext.Typed[ext.Fun2[Type0, Type0, Bool]], O ext.Typed[ext.Set[Type0]], D ext.Typed[ext.Fun2[Type0, Type1, Bool]], X, Y ext.Typed[ext.Set[Type0]], v ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.fact.At(V, E, O, D, X, Y, v)
 }
 
@@ -73,7 +74,7 @@ func (th doDerivationSoundThm) Inst(bindI, bindB, bindA TypeBinding) Fact {
 	return Inst(th.entry, bindI, bindB, bindA)
 }
 
-func (th doDerivationSoundThm) At[Type0, Type1, Type2 TypePhantom](V Typed[Set[Type0]], E Typed[Fun2[Type0, Type0, Bool]], O Typed[Set[Type0]], D Typed[Fun2[Type0, Type1, Bool]], M Typed[ScmModel[Type2, Type1, Type0]], v Typed[Fun[Type0, Type1]], e_1, e_2 Typed[DoExpr[Type0]]) Fact {
+func (th doDerivationSoundThm) At[Type0, Type1, Type2 TypePhantom](V ext.Typed[ext.Set[Type0]], E ext.Typed[ext.Fun2[Type0, Type0, Bool]], O ext.Typed[ext.Set[Type0]], D ext.Typed[ext.Fun2[Type0, Type1, Bool]], M ext.Typed[ScmModel[Type2, Type1, Type0]], v ext.Typed[ext.Fun[Type0, Type1]], e_1, e_2 ext.Typed[DoExpr[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindI[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindA[Type2]()).At(V, E, O, D, M, v, e_1, e_2)
 }
 
@@ -85,7 +86,7 @@ func (th doDerivationSoundThm) Read(instance any) doDerivationSoundReading {
 	return doDerivationSoundReading{fact: Read(th.entry, instance)}
 }
 
-func (th doDerivationSoundReading) At[Type0, Type1, Type2 TypePhantom](V Typed[Set[Type0]], D Typed[Fun2[Type0, Type1, Bool]], M Typed[ScmModel[Type2, Type1, Type0]], v Typed[Fun[Type0, Type1]]) Fact {
+func (th doDerivationSoundReading) At[Type0, Type1, Type2 TypePhantom](V ext.Typed[ext.Set[Type0]], D ext.Typed[ext.Fun2[Type0, Type1, Bool]], M ext.Typed[ScmModel[Type2, Type1, Type0]], v ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.fact.At(V, D, M, v)
 }
 
@@ -101,7 +102,7 @@ func (th evalCoincidenceThm) Inst(bindA, bindB, bindI TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindI)
 }
 
-func (th evalCoincidenceThm) At[Type0, Type1, Type2 TypePhantom](M Typed[ScmModel[Type0, Type1, Type2]], v, w Typed[Fun[Type2, Type1]], e Typed[DoExpr[Type2]]) Fact {
+func (th evalCoincidenceThm) At[Type0, Type1, Type2 TypePhantom](M ext.Typed[ScmModel[Type0, Type1, Type2]], v, w ext.Typed[ext.Fun[Type2, Type1]], e ext.Typed[DoExpr[Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindI[Type2]()).At(M, v, w, e)
 }
 
@@ -131,7 +132,7 @@ func (th evalPositiveThm) Inst(bindI, bindB, bindA TypeBinding) Fact {
 	return Inst(th.entry, bindI, bindB, bindA)
 }
 
-func (th evalPositiveThm) At[Type0, Type1, Type2 TypePhantom](V Typed[Set[Type0]], E Typed[Fun2[Type0, Type0, Bool]], O Typed[Set[Type0]], D Typed[Fun2[Type0, Type1, Bool]], M Typed[ScmModel[Type2, Type1, Type0]], v Typed[Fun[Type0, Type1]], e Typed[DoExpr[Type0]]) Fact {
+func (th evalPositiveThm) At[Type0, Type1, Type2 TypePhantom](V ext.Typed[ext.Set[Type0]], E ext.Typed[ext.Fun2[Type0, Type0, Bool]], O ext.Typed[ext.Set[Type0]], D ext.Typed[ext.Fun2[Type0, Type1, Bool]], M ext.Typed[ScmModel[Type2, Type1, Type0]], v ext.Typed[ext.Fun[Type0, Type1]], e ext.Typed[DoExpr[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindI[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindA[Type2]()).At(V, E, O, D, M, v, e)
 }
 
@@ -143,7 +144,7 @@ func (th evalPositiveThm) Read(instance any) evalPositiveReading {
 	return evalPositiveReading{fact: Read(th.entry, instance)}
 }
 
-func (th evalPositiveReading) At[Type0, Type1 TypePhantom](v Typed[Fun[Type0, Type1]], e Typed[DoExpr[Type0]]) Fact {
+func (th evalPositiveReading) At[Type0, Type1 TypePhantom](v ext.Typed[ext.Fun[Type0, Type1]], e ext.Typed[DoExpr[Type0]]) Fact {
 	return th.fact.At(v, e)
 }
 
@@ -159,7 +160,7 @@ func (th observationalEvalAgreesThm) Inst(bindI, bindB, bindA TypeBinding) Fact 
 	return Inst(th.entry, bindI, bindB, bindA)
 }
 
-func (th observationalEvalAgreesThm) At[Type0, Type1, Type2 TypePhantom](V Typed[Set[Type0]], E Typed[Fun2[Type0, Type0, Bool]], O Typed[Set[Type0]], D Typed[Fun2[Type0, Type1, Bool]], M_1, M_2 Typed[ScmModel[Type2, Type1, Type0]], v Typed[Fun[Type0, Type1]], e Typed[DoExpr[Type0]]) Fact {
+func (th observationalEvalAgreesThm) At[Type0, Type1, Type2 TypePhantom](V ext.Typed[ext.Set[Type0]], E ext.Typed[ext.Fun2[Type0, Type0, Bool]], O ext.Typed[ext.Set[Type0]], D ext.Typed[ext.Fun2[Type0, Type1, Bool]], M_1, M_2 ext.Typed[ScmModel[Type2, Type1, Type0]], v ext.Typed[ext.Fun[Type0, Type1]], e ext.Typed[DoExpr[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindI[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindA[Type2]()).At(V, E, O, D, M_1, M_2, v, e)
 }
 
@@ -171,6 +172,6 @@ func (th observationalEvalAgreesThm) Read(instance any) observationalEvalAgreesR
 	return observationalEvalAgreesReading{fact: Read(th.entry, instance)}
 }
 
-func (th observationalEvalAgreesReading) At[Type0, Type1, Type2 TypePhantom](M_2 Typed[ScmModel[Type2, Type1, Type0]], v Typed[Fun[Type0, Type1]], e Typed[DoExpr[Type0]]) Fact {
+func (th observationalEvalAgreesReading) At[Type0, Type1, Type2 TypePhantom](M_2 ext.Typed[ScmModel[Type2, Type1, Type0]], v ext.Typed[ext.Fun[Type0, Type1]], e ext.Typed[DoExpr[Type0]]) Fact {
 	return th.fact.At(M_2, v, e)
 }

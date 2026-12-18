@@ -1,3 +1,6 @@
+// definitions.go — the chapter's constants: the signal price, the signal code and the copied
+// labels, decoding, the digit axis, centered labels, the label tensor and what a label holds.
+
 package tensor_reveal
 
 import (
@@ -87,23 +90,11 @@ var DigitAxisDef = digitAxisDefThm{family.Define(registry.DefEntry{
 	},
 })}
 
-var DigitPlaneDef = digitPlaneDefThm{family.Define(registry.DefEntry{
-	Name:  "DigitPlaneDef",
-	Key:   "prop_a887838e449732e9",
-	Deps:  []registry.EntryLike{},
-	Const: "digit_plane",
-	Type:  "(num → real) → bool",
-	Equations: []string{
-		"∀u:(num → real). digit_plane(u) ⇔ ∀i:num. 2 ≤ i ⇒ u(i) = &0",
-	},
-})}
-
 var CenteredLabelsDef = centeredLabelsDefThm{family.Define(registry.DefEntry{
 	Name: "CenteredLabelsDef",
-	Key:  "prop_3a4750d5fe6b631d",
+	Key:  "prop_162e602ffc2cfddc",
 	Deps: []registry.EntryLike{
 		DigitAxisDef,
-		DigitPlaneDef,
 	},
 	Const: "centered_labels",
 	Type:  "set(num) → ((num → real) → num → num → num) → bool",
@@ -113,7 +104,7 @@ var CenteredLabelsDef = centeredLabelsDefThm{family.Define(registry.DefEntry{
 			"    finite(E) ∧ " +
 			"    E ≠ ∅ ∧ " +
 			"    finite({u:(num → real) | ∃e:num. e ∈ E ∧ V(u, e) ≠ (λi:num. 0)}) ∧ " +
-			"    (∀u:(num → real). ∀e:num. ¬digit_plane(u) ∨ e ∉ E ⇒ V(u, e) = (λi:num. 0)) ∧ " +
+			"    (∀u:(num → real). ∀e:num. u ∉ vec_plane ∨ e ∉ E ⇒ V(u, e) = (λi:num. 0)) ∧ " +
 			"    (∀e f:num. e ∈ E ∧ f ∈ E ∧ V(digit_axis(&0), e) = V(digit_axis(&0), f) ⇒ e = f)",
 	},
 })}
@@ -130,30 +121,5 @@ var LabelTensorDef = labelTensorDefThm{family.Define(registry.DefEntry{
 			"    site_tensor_of(λu:(num → real). image(V(u), E), " +
 			"        λz:((num → real) → num → num). " +
 			"            COND(∃e:num. e ∈ E ∧ (∀u:(num → real). z(u) = V(u, e)), R.one, R.zero))",
-	},
-})}
-
-var LabelHoldsDef = labelHoldsDefThm{family.Define(registry.DefEntry{
-	Name: "LabelHoldsDef",
-	Key:  "prop_f7df0fa4e9138244",
-	Deps: []registry.EntryLike{
-		DigitPlaneDef,
-	},
-	Const: "label_holds",
-	Type:  "set(num) → ((num → real) → num → num → num) → (num → real) → (num → A) → bool",
-	Equations: []string{
-		"∀E:set(num). ∀V:((num → real) → num → num → num). ∀u:(num → real). ∀z:(num → A). " +
-			"    label_holds(E, V, u, z) ⇔ " +
-			"    ∀H:((num → real) → (num → num → bool) → bool). " +
-			"        (∀v:(num → real). digit_plane(v) ⇒ H(v, λe:num. λf:num. V(v, e) = V(v, f))) ∧ " +
-			"        (∀v:(num → real). ∀X Y Z:(num → num → bool). " +
-			"            H(v, X) ∧ " +
-			"            H(v, Y) ∧ " +
-			"            equivalence_on(E, Z) ∧ " +
-			"            (∀e f:num. e ∈ E ∧ f ∈ E ∧ X(e, f) ∧ Y(e, f) ⇒ Z(e, f)) ⇒ " +
-			"            H(v, Z)) ∧ " +
-			"        (∀v w:(num → real). ∀X:(num → num → bool). ∀a:real. " +
-			"            H(v, X) ∧ H(w, X) ∧ &0 ≤ a ∧ a ≤ &1 ⇒ H(λi:num. a * v(i) + (&1 - a) * w(i), X)) ⇒ " +
-			"        H(u, λe:num. λf:num. z(e) = z(f))",
 	},
 })}

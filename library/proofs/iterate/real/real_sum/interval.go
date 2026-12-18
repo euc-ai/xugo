@@ -290,6 +290,31 @@ var SplitAt = splitAtThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// BelowSplit — a sum over the indices below n + m is the sum over the
+// first n indices and the sum over the m after them: one more index adds the
+// same last summand to both sides.
+var BelowSplit = belowSplitThm{family.Add(registry.ProofEntry{
+	Name: "BelowSplit",
+	Key:  "prop_ed82164a026400f2",
+	Build: family.Theorem("∀n m:num. ∀x:(num → real). "+
+		"    Σ_{i<n + m} x(i) = Σ_{i<n} x(i) + Σ_{i<m} x(n + i)",
+		func(a *Argument, n, m *Expr[Nat], x *Arrow[Nat, Real]) {
+			a.Induct(m)
+			a.Base(
+				"an empty tail contributes zero",
+				Simp(Fwd(nat_arith.AddZero), Fwd(BelowClauses), Fwd(real_ring.AddRightId)),
+				Basic())
+			a.Step(
+				"one more tail index adds the same summand on each side",
+				func(b *Argument, ih Fact) {
+					b.Show(
+						"peel the last summand and regroup the two partial sums",
+						Simp(Fwd(nat_arith.AddSuc), Fwd(BelowClauses)),
+						By(ih, real_construction.AddAssoc))
+				})
+		}),
+})}
+
 // ZeroPad — a sum from 0 up to m may be read over any longer interval
 // 0 .. n once the summand is silenced past m: guarded by `i ≤ m`, it
 // reads as itself up to m and as &0 beyond. Within 0 .. m the guard
@@ -580,6 +605,29 @@ var TelescopeDown = telescopeDownThm{family.Add(registry.ProofEntry{
 					"and the sign passes into both arms: the difference turns round, and zero stays zero",
 					By(real_ring.NegSub.At(f.Apply(above), f.Apply(m)), real_ring.NegZero)),
 			))
+		}),
+})}
+
+// TelescopeBelow — the consecutive differences of a sequence below n sum to its value at n minus
+// its value at 0: each further difference adds the next value and removes the last.
+var TelescopeBelow = telescopeBelowThm{family.Add(registry.ProofEntry{
+	Name: "TelescopeBelow",
+	Key:  "prop_da6ae6ab84d15684",
+	Build: family.Theorem(
+		"∀f:(num → real). ∀n:num. Σ_{i<n} (f(i + 1) - f(i)) = f(n) - f(0)",
+		func(a *Argument, f *Arrow[Nat, Real], n *Expr[Nat]) {
+			differences := a.TermAs[Fun[Nat, Real]]("λi:num. f(i + 1) - f(i)")
+			a.Induct(n)
+			a.Base(
+				"no difference is summed below zero",
+				ByArith(BelowClauses.At(differences)))
+			a.Step(
+				"one more difference adds the next value and removes the last",
+				func(b *Argument, shorter Fact) {
+					b.Show(
+						"peel the last difference off the sum",
+						ByArith(shorter, BelowClauses.At(differences)))
+				})
 		}),
 })}
 

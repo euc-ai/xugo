@@ -316,3 +316,25 @@ func TestScriptAtTypes_InductionObligations(t *testing.T) {
 			"base obligation is P at the instantiated zero")
 	}
 }
+
+// TestScriptAtTypeVars_RegisteredEntryReadThroughDep: a registered entry
+// handed to the type-instance spellings is read through Dep, so a member
+// cited before its typed wrapper exists instantiates exactly as the
+// `ctx.Dep(entry)` spelling does, instead of compiling and then panicking.
+func TestScriptAtTypeVars_RegisteredEntryReadThroughDep(t *testing.T) {
+	env := makeStepTestEnv()
+	ctx := NewScript(env)
+
+	elem := core.MakeVarType("A")
+	env.ProofService.LoadOrStoreConstMeta(core.MakeConstMeta("PPdep", MakeFun(elem, TypeBool)))
+	P := ctx.Const("PPdep", MakeFun(elem, TypeBool))
+	x := Var("x", elem)
+	serveThm(ctx, "zz_type_dep", core.TestThm(ext.ForAll(x)(P.Apply(x).Or(P.Apply(x)))))
+	entry := depName("zz_type_dep")
+
+	viaDep := ctx.AtTypeVars(ctx.Dep(entry), typeVarBinding[ext.Bool]("A"))
+	viaEntry := ctx.AtTypeVars(entry, typeVarBinding[ext.Bool]("A"))
+	assert.True(t, viaEntry.AlphaEquals(viaDep))
+	assert.True(t, ctx.AtTypes(entry, TypeBool).AlphaEquals(viaDep))
+	assert.True(t, ctx.AtSoleType(entry, TypeBool).AlphaEquals(viaDep))
+}

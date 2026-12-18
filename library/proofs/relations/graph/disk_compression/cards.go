@@ -17,7 +17,7 @@ var PolygonUncrossing = polygonUncrossingThm{family.Add(registry.ProofEntry{
 	Deps: []registry.EntryLike{
 		port_map.PortContraction,
 		port_map.PortProjection,
-		port_map.PortFlow,
+		port_map.PortAreaSplit,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀N C A D:num.",
@@ -66,51 +66,12 @@ var PolygonUncrossing = polygonUncrossingThm{family.Add(registry.ProofEntry{
 			"                    polygon_value(N, s, w, u, g, x), " +
 			"                    real_sum({j:num | j < m}, λj:num. polygon_value(N, s, w, v(j), f(j), x)))))",
 	},
-		"A88 · §4 · Diagonal/PatchUncross. Assign each vertex its own position and use the first "+
-			"s positions for the terminal words. Bundle parallel equality wires by concatenation and "+
-			"sum out loops locally. Extract k bits from each alternating diagonal. Apply the "+
-			"crossing rule at precision covering the product of all local heights and the number of "+
-			"interior assignments. Sum the new corner matrices into the four endpoint tables. Each "+
-			"side pairing strictly decreases the sum of chord length times complementary length."),
-})}
-
-var DiskGluing = diskGluingThm{family.Add(registry.ProofEntry{
-	Name: "DiskGluing",
-	Key:  "prop_382b0fb919a9a819",
-	Reading: "Each terminal polygon admits an exact sum of small disk contractions " +
-		"with the prescribed terminal order. The total width of thin chords is at most w.",
-	Deps: []registry.EntryLike{
-		PolygonUncrossing,
-		port_map.PortFlow,
-		port_map.DiskEuler,
-		port_map.PortContraction,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀N s w:num. ∀u:(prod(num, num) → num). ∀g:(num → num → (num → num) → real). ∀k C:num.",
-		Hypotheses: []string{
-			"polygon_web(N, s, w, u, g, C)",
-			"k = div(w, N ^ 2 + 1)",
-			"0 < k",
-			"polygon_straight(N, k, u)",
-		},
-		Conclusion: "nat_sum({a:prod(num, num) | fst(a) < snd(a) ∧ snd(a) < N ∧ u(a) < k}, u) ≤ w ∧ " +
-			"(∃m:num. ∃F:(num → (num → num) → int). ∃e:(num → int). " +
-			"    m ≤ (2 * N * (C + 32) * w + 1) ^ (4 * N) ∧ " +
-			"    (∀i:num. " +
-			"        i < m ⇒ " +
-			"        disk_bounded_piece(s, w, 1000 * w, F(i)) ∧ |e(i)| ≤ int_of_num(N * (C + 32) * w)) ∧ " +
-			"    (∀x:(num → num). " +
-			"        (∀i:num. i < s ⇒ x(i) < 2 ^ w) ⇒ " +
-			"        polygon_value(N, s, w, u, g, x) = " +
-			"        real_sum({i:num | i < m}, " +
-			"            λi:num. real_zpow(real_of_num(2), e(i)) * real_of_int(F(i, x)))))",
-	},
-		"A89 · §4 · Diagonal/PatchStraighten. Carry the thin chord assignment as a shared word of "+
-			"at most w bits. Recursively split the noninterleaving chords into intervals and record "+
-			"their interface words. Reverse each joining interval and negate its flow so that the two "+
-			"area contributions and their mixed terms cancel. Contract regions with no terminal, then "+
-			"suppress unary joins. Split the resulting dyadic entries by bit position and retain "+
-			"their signs. The choices of positions are independent of the exterior assignment."),
+		"Assign each vertex its own position and use the first s positions for the "+
+			"terminal words. Bundle parallel equality wires by concatenation and sum out loops "+
+			"locally. Extract k bits from each alternating diagonal. Apply the crossing rule "+
+			"at precision covering the product of all local heights and the number of interior "+
+			"assignments. Sum the new corner matrices into the four endpoint tables. Each side "+
+			"pairing strictly decreases the sum of chord length times complementary length."),
 })}
 
 var PatchWindows = patchWindowsThm{family.Add(registry.ProofEntry{
@@ -123,7 +84,7 @@ var PatchWindows = patchWindowsThm{family.Add(registry.ProofEntry{
 		port_map.OpenRouting,
 		PolygonUncrossing,
 		DiskGluing,
-		port_map.PortFlow,
+		port_map.PortAreaSplit,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀K:num.",
@@ -164,11 +125,11 @@ var PatchWindows = patchWindowsThm{family.Add(registry.ProofEntry{
 			"                    real_sum({i:num | i < m}, " +
 			"                        λi:num. real_zpow(real_of_num(2), e(i)) * real_of_int(F(i, x)))))",
 	},
-		"A60 · §4 · Tensor/Diagonal/PatchLocal. Induct on the quotient of energy by k, choosing "+
-			"the accuracy before each child height bound. Sum the two errors over the children and "+
-			"apply disk gluing at the leaves. Split the powers of two into a central interval, an "+
-			"integral high multiple and a low remainder. Tabulate the two end corrections on the "+
-			"ordered boundary by wide disks. Only the central interval requires the narrower tables."),
+		"Induct on the quotient of energy by k, choosing the accuracy before each child "+
+			"height bound. Sum the two errors over the children and apply disk gluing at "+
+			"the leaves. Split the powers of two into a central interval, an integral high "+
+			"multiple and a low remainder. Tabulate the two end corrections on the ordered "+
+			"boundary by wide disks. Only the central interval requires the narrower tables."),
 })}
 
 var PlanarPatch = planarPatchThm{family.Add(registry.ProofEntry{
@@ -181,7 +142,7 @@ var PlanarPatch = planarPatchThm{family.Add(registry.ProofEntry{
 		port_map.OpenRouting,
 		port_map.PortContraction,
 		PatchWindows,
-		port_map.PortFlow,
+		port_map.PortAreaSplit,
 		port_map.DiskEuler,
 		DiskGluing,
 	},
@@ -218,9 +179,9 @@ var PlanarPatch = planarPatchThm{family.Add(registry.ProofEntry{
 			"                    real_sum({i:num | i < r}, " +
 			"                        λi:num. real_zpow(real_of_num(2), s(i)) * real_of_int(F(i, x))))",
 	},
-		"A29 · §4 · Tensor/Diagonal/PatchSpec. Regroup the integral tables from A60. In [−Lw,(H+M)w] "+
-			"retain narrow central tables and allow wider ones at the two ends. Use a single identity "+
-			"for every assignment to the distinct marked openings. Defer truncation until summation."),
+		"Regroup the integral tables from PatchWindows. In [−Lw,(H+M)w] retain narrow "+
+			"central tables and allow wider ones at the two ends. Use a single identity for "+
+			"every assignment to the distinct marked openings. Defer truncation until summation."),
 })}
 
 var CompressionGrammar = compressionGrammarThm{family.Add(registry.ProofEntry{
@@ -270,12 +231,11 @@ var CompressionGrammar = compressionGrammarThm{family.Add(registry.ProofEntry{
 			"                            real_zpow(real_of_num(2), b + int_sum(J, λi:num. e(a(i), z(i)))) * " +
 			"                            real_product(J, λi:num. real_of_int(P(a(i), z(i), x(i)))))))",
 	},
-		"A64 · §4 · Tensor/Diagonal/GrammarSpec. Use the unique local partition and list "+
-			"every cut port in its prescribed order. Apply the window expansion once per patch "+
-			"type. Each occurrence selects a record of at most 2w bits, with at most three "+
-			"replacement vertices per terminal. Multiply the finite sums with their occurrence "+
-			"indices intact. Matching assignments on the two copies of each socket gives the "+
-			"same contraction after summing, with one common power of two outside the batch."),
+		"Use the unique local partition and list every cut port in its prescribed order. Apply the "+
+			"window expansion once per patch type. Each occurrence selects a record of at most 2w "+
+			"bits, with at most three replacement vertices per terminal. Multiply the finite sums with "+
+			"their occurrence indices intact. Matching assignments on the two copies of each socket "+
+			"gives the same contraction after summing, with one common power of two outside the batch."),
 })}
 
 var CircuitCompression = circuitCompressionThm{family.Add(registry.ProofEntry{
@@ -339,10 +299,10 @@ var CircuitCompression = circuitCompressionThm{family.Add(registry.ProofEntry{
 			"                    x, " +
 			"                    b)))",
 	},
-		"A31 · §4 · Tensor/Diagonal/GrammarStep. Use the separator at each round, marking the "+
-			"boundary so that each terminal is read once. Keep the patch selector and the two copies "+
-			"of every socket in the record alphabet. Charge each occurrence by the signed window costs "+
-			"and test their totals together with the exterior exponent. Iterate the size and width "+
-			"bounds, using wider tables only at the ends. Positive final exponents vanish modulo two. "+
-			"Sum the discarded low contributions after multiplication by the common exterior factor."),
+		"Use the separator at each round, marking the boundary so that each terminal is read "+
+			"once. Keep the patch selector and the two copies of every socket in the record "+
+			"alphabet. Charge each occurrence by the signed window costs and test their totals "+
+			"together with the exterior exponent. Iterate the size and width bounds, using wider "+
+			"tables only at the ends. Positive final exponents vanish modulo two. Sum the "+
+			"discarded low contributions after multiplication by the common exterior factor."),
 })}

@@ -8,6 +8,7 @@ package twisted_counting
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
@@ -37,7 +38,7 @@ func (th freeActionTwistedCountByInvariantThm) Inst(bindA, bindB, bindC TypeBind
 	return Inst(th.entry, bindA, bindB, bindC)
 }
 
-func (th freeActionTwistedCountByInvariantThm) At[Type0, Type1, Type2 TypePhantom](G Typed[GroupOps[Type0]], H Typed[Set[Type0]], X Typed[Set[Type1]], act Typed[Fun2[Type0, Type1, Type1]], phi Typed[Fun[Type1, Type1]], r Typed[Fun[Type1, Type2]]) Fact {
+func (th freeActionTwistedCountByInvariantThm) At[Type0, Type1, Type2 TypePhantom](G ext.Typed[GroupOps[Type0]], H ext.Typed[ext.Set[Type0]], X ext.Typed[ext.Set[Type1]], act ext.Typed[ext.Fun2[Type0, Type1, Type1]], phi ext.Typed[ext.Fun[Type1, Type1]], r ext.Typed[ext.Fun[Type1, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(G, H, X, act, phi, r)
 }
 
@@ -49,7 +50,7 @@ func (th freeActionTwistedCountByInvariantThm) Read(instance any) freeActionTwis
 	return freeActionTwistedCountByInvariantReading{fact: Read(th.entry, instance)}
 }
 
-func (th freeActionTwistedCountByInvariantReading) At[Type0, Type1, Type2 TypePhantom](H Typed[Set[Type0]], phi Typed[Fun[Type1, Type1]], r Typed[Fun[Type1, Type2]]) Fact {
+func (th freeActionTwistedCountByInvariantReading) At[Type0, Type1, Type2 TypePhantom](H ext.Typed[ext.Set[Type0]], phi ext.Typed[ext.Fun[Type1, Type1]], r ext.Typed[ext.Fun[Type1, Type2]]) Fact {
 	return th.fact.At(H, phi, r)
 }
 
@@ -65,7 +66,7 @@ func (th freeActionTwistedFixedPointsThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th freeActionTwistedFixedPointsThm) At[Type0, Type1 TypePhantom](G Typed[GroupOps[Type0]], H Typed[Set[Type0]], X Typed[Set[Type1]], act Typed[Fun2[Type0, Type1, Type1]], phi Typed[Fun[Type1, Type1]]) Fact {
+func (th freeActionTwistedFixedPointsThm) At[Type0, Type1 TypePhantom](G ext.Typed[GroupOps[Type0]], H ext.Typed[ext.Set[Type0]], X ext.Typed[ext.Set[Type1]], act ext.Typed[ext.Fun2[Type0, Type1, Type1]], phi ext.Typed[ext.Fun[Type1, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(G, H, X, act, phi)
 }
 
@@ -77,7 +78,7 @@ func (th freeActionTwistedFixedPointsThm) Read(instance any) freeActionTwistedFi
 	return freeActionTwistedFixedPointsReading{fact: Read(th.entry, instance)}
 }
 
-func (th freeActionTwistedFixedPointsReading) At[Type0, Type1 TypePhantom](H Typed[Set[Type0]], phi Typed[Fun[Type1, Type1]]) Fact {
+func (th freeActionTwistedFixedPointsReading) At[Type0, Type1 TypePhantom](H ext.Typed[ext.Set[Type0]], phi ext.Typed[ext.Fun[Type1, Type1]]) Fact {
 	return th.fact.At(H, phi)
 }
 
@@ -97,7 +98,7 @@ func (th freeFiniteActionDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th freeFiniteActionDefThm) At[Type0, Type1 TypePhantom](G Typed[GroupOps[Type0]], X Typed[Set[Type1]], act Typed[Fun2[Type0, Type1, Type1]]) Fact {
+func (th freeFiniteActionDefThm) At[Type0, Type1 TypePhantom](G ext.Typed[GroupOps[Type0]], X ext.Typed[ext.Set[Type1]], act ext.Typed[ext.Fun2[Type0, Type1, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(G, X, act)
 }
 
@@ -113,7 +114,7 @@ func (th subgroupSumInverseThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th subgroupSumInverseThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], H Typed[Set[Type0]], f Typed[Fun[Type0, Nat]]) Fact {
+func (th subgroupSumInverseThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], H ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Type0, Nat]]) Fact {
 	return th.Inst[Type0]().At(G, H, f)
 }
 
@@ -128,6 +129,6 @@ func (th subgroupSumInverseThm) Read[S interface {
 	return subgroupSumInverseReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th subgroupSumInverseReading[Car0]) At[Type0 TypePhantom](H Typed[Set[Type0]], f Typed[Fun[Type0, Nat]]) Fact {
+func (th subgroupSumInverseReading[Car0]) At[Type0 TypePhantom](H ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Type0, Nat]]) Fact {
 	return th.fact.At(H, f)
 }

@@ -7,6 +7,7 @@
 package real_closed_instance
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
@@ -21,7 +22,7 @@ func (th polynomialFunctionBridgeThm) DepName() string { return th.entry.Name }
 
 func (th polynomialFunctionBridgeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th polynomialFunctionBridgeThm) At(p Typed[Fun[Nat, Real]]) Fact {
+func (th polynomialFunctionBridgeThm) At(p ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, p)
 }
 
@@ -33,7 +34,7 @@ func (th polynomialIntermediateValueThm) DepName() string { return th.entry.Name
 
 func (th polynomialIntermediateValueThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th polynomialIntermediateValueThm) At(p Typed[Fun[Nat, Real]], a, b Typed[Real]) Fact {
+func (th polynomialIntermediateValueThm) At(p ext.Typed[ext.Fun[Nat, Real]], a, b ext.Typed[Real]) Fact {
 	return At(th.entry, p, a, b)
 }
 
@@ -45,7 +46,7 @@ func (th polynomialIntermediateValueThm) Read(instance any) polynomialIntermedia
 	return polynomialIntermediateValueReading{fact: Read(th.entry, instance)}
 }
 
-func (th polynomialIntermediateValueReading) At(p Typed[Fun[Nat, Real]]) Fact {
+func (th polynomialIntermediateValueReading) At(p ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return th.fact.At(p)
 }
 

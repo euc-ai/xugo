@@ -1,4 +1,6 @@
-// orbit_polynomial.go — a finite orbit as the roots of a polynomial over the fixed field.
+// orbit_polynomial.go — a finite orbit as the roots of a polynomial over the
+// fixed field, and a finite set that ring endomorphisms of a domain permute as
+// the roots of a polynomial whose coefficients they fix.
 
 package field_automorphism
 
@@ -11,6 +13,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/symmetric_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_roots"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/separable_polynomial"
@@ -404,5 +407,164 @@ var FiniteOrbitPolynomial = finiteOrbitPolynomialThm{family.Add(registry.ProofEn
 				"the orbit product witnesses the required polynomial",
 				By(oDef, overM, overFixed))
 		})
+	}),
+})}
+
+// ConjugatePolynomial — a finite subset S of an integral domain that a set G
+// of ring endomorphisms permutes is the root set of a monic polynomial whose
+// coefficients lie in the domain and are fixed by G: the product of the
+// linear factors X − z over S vanishes on S, and each element of G, which
+// permutes its roots, fixes it coefficient by coefficient.
+var ConjugatePolynomial = conjugatePolynomialThm{family.Add(registry.ProofEntry{
+	Name: "ConjugatePolynomial",
+	Key:  "prop_45a71ee58739c378",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:integral_domain_on(A). ∀M K S:set(A). ∀G:set(permutation(A)).",
+		Hypotheses: []string{
+			"finite(S)",
+			"S ⊆ R.carrier",
+			"R.carrier ⊆ M",
+			"K = fixed_field(M, G)",
+			"∀g:permutation(A). " +
+				"    g ∈ G ⇒ ring_homomorphism(R, R, permutation_map(g)) ∧ image(permutation_map(g), S) = S",
+		},
+		Conclusion: "∃q:(num → A). " +
+			"    polynomial_over(R.carrier, q) ∧ " +
+			"    (∀i:num. q(i) ∈ R.carrier ∩ K) ∧ " +
+			"    (∀y:A. y ∈ S ⇒ polynomial_eval(q, y) = R.zero) ∧ " +
+			"    (∀t:A. t ∈ R.carrier ⇒ polynomial_eval(q, t) = module_sum(R.mul, R.one, S, λz:A. t - z))",
+	}, func(
+		a *Argument,
+		R integral_domain.IntegralDomainFact[on.R],
+		M, K, S *Expr[Set[A]],
+		G *Expr[Set[Permutation[A]]],
+		finite, inR, inM, fixedK, permuted Fact,
+	) {
+		r := a.TermAs[RingOps[A]]("R")
+		ring := integral_domain.Ring.Read(R)
+		p, pDef := a.LetAs[Fun[Nat, A]](
+			"p", "module_sum(polynomial_mul(R.add, R.zero, R.mul), "+
+				"    basis_vector(R.zero, R.one, 0), "+
+				"    S, "+
+				"    λz:A. "+
+				"        vec_sub(R.sub, "+
+				"            basis_vector(R.zero, R.one, 1), "+
+				"            vec_scalar_mul(R.mul, z, basis_vector(R.zero, R.one, 0))))")
+		linearProduct := a.Have(
+			"p is the product of the linear factors over S",
+			"polynomial_over(R.carrier, p) ∧ "+
+				"polynomial_monic(p) ∧ "+
+				"polynomial_degree(p) = card(S) ∧ "+
+				"(∀t:A. t ∈ R.carrier ⇒ polynomial_eval(p, t) = module_sum(R.mul, R.one, S, λz:A. t - z))",
+			By(
+				Normalized,
+				pDef,
+				finite,
+				inR,
+				integral_domain.OneNotZero.Read(R),
+				separable_polynomial.LinearFactorProduct.Read(ring).At(S)))
+		product := a.Conjuncts(
+			linearProduct,
+			"p has its coefficients in R",
+			"p is monic",
+			"p has degree |S|",
+			"p takes the value Π (t − z) at t")
+		over, monic, degree, values := product[0], product[1], product[2], product[3]
+		roots := a.Have(
+			"p vanishes on S: at y in S the factor y − y is zero",
+			"∀y:A. y ∈ S ⇒ polynomial_eval(p, y) = R.zero",
+			Derive(func(b *Argument) {
+				y := b.FixAs[A]("y")
+				yInS := b.Assume()
+				yIn := b.Have(
+					"y lies in R",
+					"y ∈ R.carrier",
+					BySets(yInS, inR))
+				ym := b.MemberOf[on.R](y, yIn)
+				differences := b.Have(
+					"every difference y − z lies in R",
+					"∀z:A. z ∈ S ⇒ y - z ∈ R.carrier",
+					Derive(func(c *Argument) {
+						z := c.FixAs[A]("z")
+						zIn := c.Have(
+							"z lies in R",
+							"z ∈ R.carrier",
+							BySets(c.Assume(), inR))
+						c.Show(
+							"R is closed under subtraction",
+							By(comm_ring.SubIn.Read(ring).At(ym, c.MemberOf[on.R](z, zIn))))
+					}))
+				vanishing := b.Have(
+					"the product has the zero factor y − y, which absorbs the rest",
+					"module_sum(R.mul, R.one, S, λz:A. y - z) = R.zero",
+					By(
+						finite,
+						yInS,
+						differences,
+						comm_ring.SubEqZeroIffOn.Read(ring).At(ym, ym),
+						comm_ring.MulLeftZeroOn.Read(ring).AsFact(),
+						finite_sum.ModuleSumAbsorbing.Read(comm_ring.MulMonoidOn.Read(ring)).At(
+							S, y, b.TermAs[A]("R.zero"), b.TermAs[Fun[A, A]]("λz:A. y - z"))))
+				b.Show(
+					"so p takes the value zero at y",
+					By(yIn, values.At(y), vanishing))
+			}))
+		fixedCoefficients := a.Have(
+			"each g in G fixes every coefficient of p, which is "+
+				"monic of degree |S| and vanishes on the set g permutes",
+			"∀g:permutation(A). g ∈ G ⇒ (λi:num. permutation_map(g, p(i))) = p",
+			Derive(func(b *Argument) {
+				g := b.FixAs[Permutation[A]]("g")
+				gParts := b.Conjuncts(
+					GroupPremises(b.Assume(), permuted.At(g)),
+					"g is a ring endomorphism of R",
+					"g permutes S")
+				preimages := b.Have(
+					"every member of S is the image of a member of S",
+					"∀s:A. s ∈ S ⇒ ∃z:A. z ∈ S ∧ permutation_map(g, z) = s",
+					BySets(gParts[1]))
+				b.Show(
+					"a monic polynomial of degree |S| vanishing on S is fixed by g",
+					By(
+						R,
+						finite,
+						inR,
+						over,
+						monic,
+						degree,
+						roots,
+						preimages,
+						gParts[0],
+						polynomial_roots.MonicVanishingFixed.At(r, S, b.TermAs[Fun[A, A]]("permutation_map(g)"), p)))
+			}))
+		coefficients := a.Have(
+			"every coefficient of p lies in R and in the fixed field K",
+			"∀i:num. p(i) ∈ R.carrier ∩ K",
+			Derive(func(b *Argument) {
+				b.FixAs[Nat]("i")
+				inRing := b.Have(
+					"the coefficient lies in R and so in M",
+					"p(i) ∈ R.carrier ∧ p(i) ∈ M",
+					BySets(
+						polynomial.PolynomialOverDef.At(b.TermAs[A]("R.zero"), b.TermAs[Set[A]]("R.carrier"), p),
+						over,
+						inM))
+				fixed := b.Have(
+					"every g in G fixes the coefficient",
+					"∀g:permutation(A). g ∈ G ⇒ permutation_map(g, p(i)) = p(i)",
+					Derive(func(c *Argument) {
+						g := c.FixAs[Permutation[A]]("g")
+						c.Show(
+							"g fixes p",
+							By(Normalized, c.Assume(), fixedCoefficients.At(g)))
+					}))
+				b.Show(
+					"so it lies in the fixed field K",
+					BySets(inRing, fixed, fixedK, FixedFieldDef.At(M, G)))
+			}))
+		a.Take(p)
+		a.Show(
+			"p has the stated coefficients, roots and values",
+			By(over, coefficients, roots, values))
 	}),
 })}

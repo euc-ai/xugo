@@ -41,9 +41,8 @@ var LargeExtension = largeExtensionThm{family.Add(registry.ProofEntry{
 			"    B < (&extension_degree(L, K.carrier, L.carrier) - &1) * d ∧ " +
 			"    tensor_arch_lifts(K, L, f)",
 	},
-		"A44 · §4 · Arith/Geometry/Transference. Adjoin a primitive root of unity "+
-			"of large prime order p. Choose p using [L:E] ≥ (p−1)/[E:ℚ]. Choose one "+
-			"representative per conjugate pair and enumerate its extensions."),
+		"Adjoin a primitive root of unity of large prime order p. Choose p using [L:E] ≥ "+
+			"(p−1)/[E:ℚ]. Choose one representative per conjugate pair and enumerate its extensions."),
 })}
 
 var UnitBalancedLifts = unitBalancedLiftsThm{family.Add(registry.ProofEntry{
@@ -93,11 +92,11 @@ var UnitBalancedLifts = unitBalancedLiftsThm{family.Add(registry.ProofEntry{
 			"                        λy:complex. complex_of_real(p(y)) * v(y)) = " +
 			"                    complex_of_real(&0)))",
 	},
-		"A17 · §4 · Schanuel/TensorHeight/Amplification. Fix L from A44 and apply Z05. Subtract "+
-			"the positive weighted mean from the logarithmic tolerances and scale the entire "+
-			"integral basis by one unit. Expand the distinguished targets and remaining zeros in "+
-			"this real basis. Round each coefficient independently and without bias to neighbouring "+
-			"integers. Finite ranges of lengths yield finite tables with product weights."),
+		"Fix L from LargeExtension and apply UnitLattice. Subtract the positive weighted "+
+			"mean from the logarithmic tolerances and scale the entire integral basis by one "+
+			"unit. Expand the distinguished targets and remaining zeros in this real basis. "+
+			"Round each coefficient independently and without bias to neighbouring integers. "+
+			"Finite ranges of lengths yield finite tables with product weights."),
 })}
 
 var TileTail = tileTailThm{family.Add(registry.ProofEntry{
@@ -157,11 +156,11 @@ var TileTail = tileTailThm{family.Add(registry.ProofEntry{
 			"    (∀v:(complex → complex). " +
 			"        v ∈ nf_embeddings(K) ⇒ tensor_arch_norm(U, Q, v) ≤ exp(-real_of_num(10) * &(a * n)))",
 	},
-		"A67 · §4 · Schanuel/TensorHeight/Weights. Expand the an labelled occurrences in their "+
-			"original product order. Sum one subset family for each side of the threshold, omitting "+
-			"zero products. Each negative choice pays at most exp(−100an) before the scaffold and "+
-			"boundary. Bound the binary scaffold by the square root of its support and the boundary "+
-			"by exp(MJn). Absorb both costs and the at most 2^(an) choices into the common margin."),
+		"Expand the an labelled occurrences in their original product order. Sum one "+
+			"subset family for each side of the threshold, omitting zero products. Each "+
+			"negative choice pays at most exp(−100an) before the scaffold and boundary. Bound "+
+			"the binary scaffold by the square root of its support and the boundary by "+
+			"exp(MJn). Absorb both costs and the at most 2^(an) choices into the common margin."),
 })}
 
 var LiftExpansion = liftExpansionThm{family.Add(registry.ProofEntry{
@@ -256,10 +255,10 @@ var LiftExpansion = liftExpansionThm{family.Add(registry.ProofEntry{
 			"                                    S, " +
 			"                                    λu:(num → real). F(j)(u, x(u), y(u)))))))",
 	},
-		"A91 · §4 · Schanuel/TensorHeight/Weights. Pack whole seed classes greedily and merge a final "+
-			"short class. For each eligible subset of erroneous blocks expand each difference into its two "+
-			"signed products. The three choices per block give the first bound. For a fixed realization "+
-			"expand each point matrix on each block once in the chosen basis. Multiply the basis elements "+
+		"Pack whole seed classes greedily and merge a final short class. For each eligible "+
+			"subset of erroneous blocks expand each difference into its two signed products. The "+
+			"three choices per block give the first bound. For a fixed realization expand each "+
+			"point matrix on each block once in the chosen basis. Multiply the basis elements "+
 			"into a scalar and collect the finitely many coordinate maps over the base field."),
 })}
 
@@ -332,12 +331,12 @@ var LiftedErrors = liftedErrorsThm{family.Add(registry.ProofEntry{
 			"                        |v(Q(modular_power(R, n), x)) - v(Q(X, x))| ≤ " +
 			"                        exp(-real_of_num(3) * &(a * n))))))",
 	},
-		"A47 · §4 · Schanuel/TensorHeight/Weights. Choose θ and δ so the unlifted fraction and the other "+
-			"embeddings cost less than a per copy. Fix the designated precision, the field and then d. Round "+
-			"each matrix occurrence independently and round the scalar at length n. Keep the short error "+
-			"subsets from the signed expansion. At the selected lifts the omitted blocks supply exponential "+
-			"decay. At other lifts cancel cross terms only within one product, then use the L² triangle "+
-			"inequality and a union bound over entries and embeddings. Fix one outcome for both estimates."),
+		"Choose θ and δ so the unlifted fraction and the other embeddings cost less than a per copy. "+
+			"Fix the designated precision, the field and then d. Round each matrix occurrence "+
+			"independently and round the scalar at length n. Keep the short error subsets from the "+
+			"signed expansion. At the selected lifts the omitted blocks supply exponential decay. At "+
+			"other lifts cancel cross terms only within one product, then use the L² triangle inequality "+
+			"and a union bound over entries and embeddings. Fix one outcome for both estimates."),
 })}
 
 var IntegralTrace = integralTraceThm{family.Add(registry.ProofEntry{
@@ -428,19 +427,18 @@ var IntegralTrace = integralTraceThm{family.Add(registry.ProofEntry{
 			"                            P, " +
 			"                            Q))))",
 	},
-		"A24 · §4 · Schanuel/TensorHeight/Amplification. Fix c and the rate, then choose a grid "+
-			"with a dominating (c+4)J and the log dimension. Take the original test at twice that "+
-			"precision and one hundredth of the rate. Lift the coefficients and all block maps "+
-			"together. Separate the distinguished extension from the remaining trace, substitute the "+
-			"common nonnegative tensor there and expand in a fixed basis. Apply the finite chunk "+
-			"comparison before rounding the negatives of the scalar tuples simultaneously. The trace "+
-			"stays divisible without division by the extension degree. Sum the low errors, absorb "+
-			"the column count and batch back to the requested power without splitting seeds."),
+		"Fix c and the rate, then choose a grid with a dominating (c+4)J and the log dimension. Take "+
+			"the original test at twice that precision and one hundredth of the rate. Lift the coefficients "+
+			"and all block maps together. Separate the distinguished extension from the remaining trace, "+
+			"substitute the common nonnegative tensor there and expand in a fixed basis. Apply the finite "+
+			"chunk comparison before rounding the negatives of the scalar tuples simultaneously. The trace "+
+			"stays divisible without division by the extension degree. Sum the low errors, absorb the "+
+			"column count and batch back to the requested power without splitting seeds."),
 })}
 
 var ArchProfile = archProfileThm{family.Add(registry.ProofEntry{
 	Name: "ArchProfile",
-	Key:  "prop_17497f2c28c910bd",
+	Key:  "prop_6cf1a3344c0d889c",
 	Reading: "An archimedean counterexample would give both H(Y) " +
 		"< H(D) and the blocked comparison D ≼ Y for the same price.",
 	Deps: []registry.EntryLike{
@@ -458,7 +456,7 @@ var ArchProfile = archProfileThm{family.Add(registry.ProofEntry{
 			"∀H:(site_tensor(complex, num → real) → real).",
 		Hypotheses: []string{
 			"nf_host(K)",
-			"S ⊆ {x:num → real | vec⟨2⟩(real_of_num(0), x)}",
+			"S ⊆ vec_plane",
 			"S ≠ ∅",
 			"site_tensor_on(field_ring(K), S, T)",
 			"site_nonzero(field_ring(K), T)",
@@ -475,14 +473,15 @@ var ArchProfile = archProfileThm{family.Add(registry.ProofEntry{
 			"    H(Y) < H(D) ∧ " +
 			"    blocked_preorder(K, S, D, Y)",
 	},
-		"A08 · §4 · Price/TensorHeight. Rescale the tile by A45. Use the shared coarse grid "+
-			"of A84–86, A83 and A22 to fix the boundary tensors by A23. Apply A24 at every "+
-			"precision, rate and seed bound. Modular monotonicity then gives a contradiction."),
+		"Rescale the tile by DyadicTile. Use the shared coarse grid of "+
+			"FinitePriceTest–86, OrdinaryCubeUpper and ModularCubeLower to fix the boundary "+
+			"tensors by BoundaryComparison. Apply IntegralTrace at every precision, rate "+
+			"and seed bound. Modular monotonicity then gives a contradiction."),
 })}
 
 var ArchOnly = archOnlyThm{family.Add(registry.ProofEntry{
 	Name: "ArchOnly",
-	Key:  "prop_e4673ad0fa71637f",
+	Key:  "prop_7be1769c36857287",
 	Reading: "Over a number field containing i one geometric price satisfies the algebraic cost " +
 		"bound and rules out splitting every power of a nonzero integral T into a common error of norm " +
 		"at most exp(−n) at all infinite places and a remainder of price at most n(H(T)−1) or zero.",
@@ -501,15 +500,15 @@ var ArchOnly = archOnlyThm{family.Add(registry.ProofEntry{
 			"    blocked_minimal(K, H) ∧ " +
 			"    arch_only(K, H) ∧ " +
 			"    (∀S:set(num → real). ∀T:site_tensor(complex, num → real). ∀b:real. " +
-			"        S ⊆ {x:num → real | vec⟨2⟩(real_of_num(0), x)} ∧ " +
+			"        S ⊆ vec_plane ∧ " +
 			"        S ≠ ∅ ∧ " +
 			"        site_tensor_on(field_ring(K), S, T) ∧ " +
 			"        site_nonzero(field_ring(K), T) ∧ " +
 			"        algebraic_tensor_quote(S, T, b) ⇒ " +
 			"        H(T) ≤ b * log(real_of_num(2)))",
 	},
-		"A09 · §4 · Price/Height/ArchOnly. Use A08 for the obstruction and A51 for the same "+
-			"price, converting bits by log 2. Require integrality only of T. Both components "+
-			"may have field coefficients. An integral error smaller than one at every embedding "+
-			"would vanish by the norm formula, which would omit the splits needed for A11."),
+		"Use ArchProfile for the obstruction and AlgebraicTPUpper for the same price, "+
+			"converting bits by log 2. Require integrality only of T. Both components may "+
+			"have field coefficients. An integral error smaller than one at every embedding "+
+			"would vanish by the norm formula, which would omit the splits needed for Amplify."),
 })}

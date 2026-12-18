@@ -24,7 +24,10 @@ import (
 // (congruence_subst.go): the three number carriers and the structure
 // rings' carriers. It reads the equation and cites no lemma, so no bundle
 // and no policy gates it. An equation between two compound terms is that
-// pass's, oriented by size; the two do not compete over one equation.
+// pass's, oriented by size, unless it gives an application no ring reads
+// as a bigger term of a ring: that one defines the application, in a
+// decision ("The application-sided rule", below). No two of the three
+// compete over one equation.
 //
 // An equation need not be stated to be one. Two comparisons that bound one
 // difference from both sides, `t ≤ &0` beside `&0 ≤ t`, are the equation
@@ -350,28 +353,48 @@ type definitionReading struct {
 	// target reads a target: `{definitions} ⊢ t = t′`, nil where t names
 	// no defined variable.
 	target prop.Rewrite
+	// applications marks a reading that holds an application rule.
+	applications bool
 }
 
 // readAtDefinitions reads hyps at the rules they hold under policy, the
-// function definitions among them; nil where they hold none.
-func readAtDefinitions(hyps []Term, policy ArithPolicy) *definitionReading {
+// function definitions among them, and, where rings is given, the
+// application rules the rings under hyps admit (appEqSubsts); nil where
+// they hold none.
+func readAtDefinitions(hyps []Term, policy ArithPolicy, rings *ringRead) *definitionReading {
 	elem, fixed := ruleScopeUnder(hyps)
 	subs := varEqSubsts(hyps, elem, fixed, policy)
 	fns := fnEqSubsts(hyps, fixed, subs)
-	if len(subs) == 0 && len(fns) == 0 {
-		return nil
-	}
 	anyHyp := func(pred func(prop.Term) bool) bool { return slices.ContainsFunc(hyps, pred) }
-	d := &definitionReading{
-		read:    make([]Term, len(hyps)),
-		bridges: make([]*prop.PropWrapper, len(hyps)),
-		defines: make([]bool, len(hyps)),
-		target:  prop.DeepRewriteWithEnv(anyHyp, fnSubstLeaf(fns), varSubstLeaf(subs)),
-	}
+	defines := make([]bool, len(hyps))
 	for _, s := range slices.Concat(subs, fns) {
 		for _, at := range s.at {
-			d.defines[at] = true
+			defines[at] = true
 		}
+	}
+	leaves := []prop.Rewrite{fnSubstLeaf(fns), varSubstLeaf(subs)}
+	if rings != nil {
+		var first prop.Rewrite
+		if len(subs)+len(fns) > 0 {
+			first = prop.DeepRewriteWithEnv(anyHyp, leaves...)
+		}
+		apps := appEqSubsts(hyps, defines, elem, first, *rings, anyHyp)
+		for _, s := range apps {
+			defines[s.at[0]] = true
+		}
+		if len(apps) > 0 {
+			leaves = append(leaves, appSubstLeaf(apps))
+		}
+	}
+	if !slices.Contains(defines, true) {
+		return nil
+	}
+	d := &definitionReading{
+		read:         make([]Term, len(hyps)),
+		bridges:      make([]*prop.PropWrapper, len(hyps)),
+		defines:      defines,
+		target:       prop.DeepRewriteWithEnv(anyHyp, leaves...),
+		applications: len(leaves) > 2,
 	}
 	for j, h := range hyps {
 		d.read[j] = h
@@ -384,6 +407,142 @@ func readAtDefinitions(hyps []Term, policy ArithPolicy) *definitionReading {
 		}
 	}
 	return d
+}
+
+// The application-sided rule.
+//
+// An application no ring reads is an unknown to the deciders, as a
+// variable is, and an equation that gives it as a term of a ring,
+// `h(r) = h(p) + h(q)`, defines it as `s = p + q` defines s: read at the
+// equation, `h(p) * u + h(q) * u = h(r) * u` is a ring identity. The
+// ground-congruence pass (congruence_subst.go) orients such an equation by
+// size and folds the sum into the application, which a goal that spells
+// the sum multiplied out has no redex for, and the linear layers combine
+// equations by numbers, where this one wants the cofactor u.
+//
+// The rule is read where a decision reads its target and its context
+// together (ArithCtx.decideAtDefinitions), and not by the rounds' reading
+// of a leaf (LeafAtDefinitions): that reading drops a definition's
+// equation, and an application dropped is lost to the passes that compare
+// it with another spelling of itself. The decision as the hypotheses spell
+// it comes first, as for a variable, so a goal that closes with the
+// application as one unknown closes that way.
+//
+// Which equations are rules. One side is an application no ring at its
+// carrier reads, the other an operation of a ring there, and the
+// application is not the bigger side: an application bigger than what it
+// equals is the congruence pass's to rewrite, and the two do not compete
+// over one equation. The equations are read off the hypotheses as the
+// variable and function rules read them, so a rule names no defined
+// variable.
+//
+// Solved form. The rules are kept solved: a rule's definition is read at
+// the rules taken before it, and theirs at it, so `h(a + b + c) = h(a + b)
+// + h(c)` beside `h(a + b) = h(a) + h(b)` reads the first application as
+// `h(a) + h(b) + h(c)`, in either order of the two.
+//
+// Termination. A rule a → e is taken only where, over the solved rules
+// with it, no rule's application occurs in a rule's definition and no
+// rule's definition is a proper subterm of a rule's application. So a
+// fire at a position leaves no application of a rule inside what it
+// wrote, and makes none above it: a term above that became a rule's
+// application would hold the definition written as a proper subterm. Each
+// fire therefore removes an occurrence of a rule's application and adds
+// none; a variable's or a function's fire may add some, and lowers the
+// rank of the variables left, of which an application rule's definition
+// holds none.
+
+// appEqSubsts reads the application rules off hyps, each hypothesis read
+// by first, the rewrite of the variable and function rules (nil for
+// none), the hypotheses defines marks left out. elem names the carriers
+// and rings what is read at each; anyHyp is the hypotheses a rule's
+// equation may carry.
+func appEqSubsts(hyps []Term, defines []bool, elem func(Term) bool, first prop.Rewrite, rings ringRead,
+	anyHyp func(func(Term) bool) bool) []varSubst {
+
+	occurs := func(a, t Term) bool {
+		return !walkTerm(t, func(s Term) bool { return !s.AlphaEquals(a) })
+	}
+	defined := func(a, e Term) bool {
+		return rings.unread(a) && rings.operation(e) && congSize(a) <= congSize(e) && !occurs(a, e)
+	}
+	// admissible is the termination condition over a solved rule set.
+	admissible := func(rules []varSubst) bool {
+		for _, s := range rules {
+			for _, t := range rules {
+				if occurs(s.from, t.to) || (!t.to.AlphaEquals(s.from) && occurs(t.to, s.from)) {
+					return false
+				}
+			}
+		}
+		return true
+	}
+	// readAt is s with its definition read at rules.
+	readAt := func(s varSubst, rules []varSubst) varSubst {
+		if w := prop.DeepRewriteWithEnv(anyHyp, appSubstLeaf(rules))(s.to); w != nil {
+			s.eq, s.to = s.eq.EqTrans(w), prop.Rhs(w)
+		}
+		return s
+	}
+	var apps []varSubst
+	for at, h := range hyps {
+		if defines[at] {
+			continue
+		}
+		if l, _, ok := ext.MatchesEQ(h); !ok || !elem(l) {
+			continue
+		}
+		eq := prop.Assume(h)
+		if first != nil {
+			if w := first(h); w != nil {
+				eq = w.EqMP(eq) // {h, definitions} ⊢ h as read
+			}
+		}
+		l, r, ok := ext.MatchesEQ(eq.Conclusion())
+		if !ok || !rings.carrier(l) {
+			continue
+		}
+		var s varSubst
+		switch {
+		case defined(l, r):
+			s = varSubst{from: l, to: r, eq: eq, at: []int{at}}
+		case defined(r, l):
+			s = varSubst{from: r, to: l, eq: eq.EqSym(), at: []int{at}}
+		default:
+			continue
+		}
+		if slices.ContainsFunc(apps, func(t varSubst) bool { return t.from.AlphaEquals(s.from) }) {
+			continue
+		}
+		s = readAt(s, apps)
+		if occurs(s.from, s.to) {
+			continue
+		}
+		solved := make([]varSubst, 0, len(apps)+1)
+		for _, t := range apps {
+			solved = append(solved, readAt(t, []varSubst{s}))
+		}
+		if solved = append(solved, s); admissible(solved) {
+			apps = solved
+		}
+	}
+	return apps
+}
+
+// appSubstLeaf is the leaf of the application rules: a rule's application
+// reads as its definition.
+func appSubstLeaf(apps []varSubst) prop.Rewrite {
+	return func(s Term) *prop.PropWrapper {
+		if _, ok := s.AsAppliedTerm(); !ok {
+			return nil
+		}
+		for _, sb := range apps {
+			if s.Type().Equals(sb.from.Type()) && s.AlphaEquals(sb.from) {
+				return sb.eq
+			}
+		}
+		return nil
+	}
 }
 
 // ruleScopeUnder is the rule's scope under hyps: elem, the carriers — the

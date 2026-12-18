@@ -8,6 +8,7 @@ package finite_sum
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/abelian_group"
@@ -46,7 +47,7 @@ func (th moduleSumAbsorbingThm) Inst(bindA, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindD)
 }
 
-func (th moduleSumAbsorbingThm) At[Type0, Type1 TypePhantom](c Typed[Set[Type0]], op Typed[Op[Type0]], e Typed[Type0], s Typed[Set[Type1]], x Typed[Type1], z Typed[Type0], F Typed[Fun[Type1, Type0]]) Fact {
+func (th moduleSumAbsorbingThm) At[Type0, Type1 TypePhantom](c ext.Typed[ext.Set[Type0]], op ext.Typed[ext.Op[Type0]], e ext.Typed[Type0], s ext.Typed[ext.Set[Type1]], x ext.Typed[Type1], z ext.Typed[Type0], F ext.Typed[ext.Fun[Type1, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindD[Type1]()).At(c, op, e, s, x, z, F)
 }
 
@@ -61,7 +62,7 @@ func (th moduleSumAbsorbingThm) Read[S interface {
 	return moduleSumAbsorbingReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th moduleSumAbsorbingReading[Car0]) At[Type0, Type1 TypePhantom](s Typed[Set[Type1]], x Typed[Type1], z Typed[Type0], F Typed[Fun[Type1, Type0]]) Fact {
+func (th moduleSumAbsorbingReading[Car0]) At[Type0, Type1 TypePhantom](s ext.Typed[ext.Set[Type1]], x ext.Typed[Type1], z ext.Typed[Type0], F ext.Typed[ext.Fun[Type1, Type0]]) Fact {
 	return th.fact.At(s, x, z, F)
 }
 
@@ -77,7 +78,7 @@ func (th moduleSumAddThm) Inst(bindA, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindD)
 }
 
-func (th moduleSumAddThm) At[Type0, Type1 TypePhantom](c Typed[Set[Type0]], op Typed[Op[Type0]], e Typed[Type0], s Typed[Set[Type1]], F, G Typed[Fun[Type1, Type0]]) Fact {
+func (th moduleSumAddThm) At[Type0, Type1 TypePhantom](c ext.Typed[ext.Set[Type0]], op ext.Typed[ext.Op[Type0]], e ext.Typed[Type0], s ext.Typed[ext.Set[Type1]], F, G ext.Typed[ext.Fun[Type1, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindD[Type1]()).At(c, op, e, s, F, G)
 }
 
@@ -92,7 +93,7 @@ func (th moduleSumAddThm) Read[S interface {
 	return moduleSumAddReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th moduleSumAddReading[Car0]) At[Type0, Type1 TypePhantom](s Typed[Set[Type1]], F, G Typed[Fun[Type1, Type0]]) Fact {
+func (th moduleSumAddReading[Car0]) At[Type0, Type1 TypePhantom](s ext.Typed[ext.Set[Type1]], F, G ext.Typed[ext.Fun[Type1, Type0]]) Fact {
 	return th.fact.At(s, F, G)
 }
 
@@ -108,7 +109,7 @@ func (th moduleSumAdjacentPairsCancelThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th moduleSumAdjacentPairsCancelThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], L Typed[Fun2[Nat, Nat, Type0]], k Typed[Nat]) Fact {
+func (th moduleSumAdjacentPairsCancelThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], L ext.Typed[ext.Fun2[Nat, Nat, Type0]], k ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(G, L, k)
 }
 
@@ -123,7 +124,7 @@ func (th moduleSumAdjacentPairsCancelThm) Read[S interface {
 	return moduleSumAdjacentPairsCancelReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th moduleSumAdjacentPairsCancelReading[Car0]) At[Type0 TypePhantom](L Typed[Fun2[Nat, Nat, Type0]], k Typed[Nat]) Fact {
+func (th moduleSumAdjacentPairsCancelReading[Car0]) At[Type0 TypePhantom](L ext.Typed[ext.Fun2[Nat, Nat, Type0]], k ext.Typed[Nat]) Fact {
 	return th.fact.At(L, k)
 }
 
@@ -139,7 +140,7 @@ func (th moduleSumAlternatingPairsCancelThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th moduleSumAlternatingPairsCancelThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], L Typed[Fun2[Nat, Nat, Type0]], k Typed[Nat]) Fact {
+func (th moduleSumAlternatingPairsCancelThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], L ext.Typed[ext.Fun2[Nat, Nat, Type0]], k ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(G, L, k)
 }
 
@@ -154,7 +155,7 @@ func (th moduleSumAlternatingPairsCancelThm) Read[S interface {
 	return moduleSumAlternatingPairsCancelReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th moduleSumAlternatingPairsCancelReading[Car0]) At[Type0 TypePhantom](L Typed[Fun2[Nat, Nat, Type0]], k Typed[Nat]) Fact {
+func (th moduleSumAlternatingPairsCancelReading[Car0]) At[Type0 TypePhantom](L ext.Typed[ext.Fun2[Nat, Nat, Type0]], k ext.Typed[Nat]) Fact {
 	return th.fact.At(L, k)
 }
 
@@ -170,7 +171,7 @@ func (th moduleSumAtOneIndexThm) Inst(bindA, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindD)
 }
 
-func (th moduleSumAtOneIndexThm) At[Type0, Type1 TypePhantom](c Typed[Set[Type0]], op Typed[Op[Type0]], e Typed[Type0], s Typed[Set[Type1]], x Typed[Type1], F Typed[Fun[Type1, Type0]]) Fact {
+func (th moduleSumAtOneIndexThm) At[Type0, Type1 TypePhantom](c ext.Typed[ext.Set[Type0]], op ext.Typed[ext.Op[Type0]], e ext.Typed[Type0], s ext.Typed[ext.Set[Type1]], x ext.Typed[Type1], F ext.Typed[ext.Fun[Type1, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindD[Type1]()).At(c, op, e, s, x, F)
 }
 
@@ -185,7 +186,7 @@ func (th moduleSumAtOneIndexThm) Read[S interface {
 	return moduleSumAtOneIndexReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th moduleSumAtOneIndexReading[Car0]) At[Type0, Type1 TypePhantom](s Typed[Set[Type1]], x Typed[Type1], F Typed[Fun[Type1, Type0]]) Fact {
+func (th moduleSumAtOneIndexReading[Car0]) At[Type0, Type1 TypePhantom](s ext.Typed[ext.Set[Type1]], x ext.Typed[Type1], F ext.Typed[ext.Fun[Type1, Type0]]) Fact {
 	return th.fact.At(s, x, F)
 }
 
@@ -201,7 +202,7 @@ func (th moduleSumBelowClausesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th moduleSumBelowClausesThm) At[Type0 TypePhantom](c Typed[Set[Type0]], op Typed[Op[Type0]], e Typed[Type0], F Typed[Fun[Nat, Type0]]) Fact {
+func (th moduleSumBelowClausesThm) At[Type0 TypePhantom](c ext.Typed[ext.Set[Type0]], op ext.Typed[ext.Op[Type0]], e ext.Typed[Type0], F ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(c, op, e, F)
 }
 
@@ -216,8 +217,39 @@ func (th moduleSumBelowClausesThm) Read[S interface {
 	return moduleSumBelowClausesReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th moduleSumBelowClausesReading[Car0]) At[Type0 TypePhantom](F Typed[Fun[Nat, Type0]]) Fact {
+func (th moduleSumBelowClausesReading[Car0]) At[Type0 TypePhantom](F ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(F)
+}
+
+type moduleSumCompareThm struct{ entry *registry.ProofEntry }
+
+func (th moduleSumCompareThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th moduleSumCompareThm) DepName() string { return th.entry.Name }
+
+func (th moduleSumCompareThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th moduleSumCompareThm) Inst(bindA, bindI TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindI)
+}
+
+func (th moduleSumCompareThm) At[Type0, Type1 TypePhantom](M ext.Typed[ext.Set[Type0]], a ext.Typed[ext.Op[Type0]], z ext.Typed[Type0], r ext.Typed[ext.Fun2[Type0, Type0, Bool]], S ext.Typed[ext.Set[Type1]], F, G ext.Typed[ext.Fun[Type1, Type0]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindI[Type1]()).At(M, a, z, r, S, F, G)
+}
+
+type moduleSumCompareReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th moduleSumCompareReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th moduleSumCompareThm) Read[S interface {
+	proof.StructurePhantom
+	comm_monoid.CommMonoidStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) moduleSumCompareReading[Car0] {
+	return moduleSumCompareReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th moduleSumCompareReading[Car0]) At[Type0, Type1 TypePhantom](r ext.Typed[ext.Fun2[Type0, Type0, Bool]], S ext.Typed[ext.Set[Type1]], F, G ext.Typed[ext.Fun[Type1, Type0]]) Fact {
+	return th.fact.At(r, S, F, G)
 }
 
 type moduleSumCongruenceThm struct{ entry *registry.ProofEntry }
@@ -232,7 +264,7 @@ func (th moduleSumCongruenceThm) Inst(bindB, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindB, bindD)
 }
 
-func (th moduleSumCongruenceThm) At[Type0, Type1 TypePhantom](add Typed[Op[Type0]], zero Typed[Type0], s Typed[Set[Type1]], F, G Typed[Fun[Type1, Type0]]) Fact {
+func (th moduleSumCongruenceThm) At[Type0, Type1 TypePhantom](add ext.Typed[ext.Op[Type0]], zero ext.Typed[Type0], s ext.Typed[ext.Set[Type1]], F, G ext.Typed[ext.Fun[Type1, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindD[Type1]()).At(add, zero, s, F, G)
 }
 
@@ -248,7 +280,7 @@ func (th moduleSumConstantThm) Inst(bindA, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindD)
 }
 
-func (th moduleSumConstantThm) At[Type0, Type1 TypePhantom](c Typed[Set[Type0]], op Typed[Op[Type0]], e Typed[Type0], s Typed[Set[Type1]], a Typed[Type0]) Fact {
+func (th moduleSumConstantThm) At[Type0, Type1 TypePhantom](c ext.Typed[ext.Set[Type0]], op ext.Typed[ext.Op[Type0]], e ext.Typed[Type0], s ext.Typed[ext.Set[Type1]], a ext.Typed[Type0]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindD[Type1]()).At(c, op, e, s, a)
 }
 
@@ -263,7 +295,7 @@ func (th moduleSumConstantThm) Read[S interface {
 	return moduleSumConstantReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th moduleSumConstantReading[Car0]) At[Type0, Type1 TypePhantom](s Typed[Set[Type1]], a *Member[Type0, Car0]) proof.PremiseGroup {
+func (th moduleSumConstantReading[Car0]) At[Type0, Type1 TypePhantom](s ext.Typed[ext.Set[Type1]], a *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(s, a), a)
 }
 
@@ -279,7 +311,7 @@ func (th moduleSumCrossThm) Inst(bindA, bindD, bindE TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindD, bindE)
 }
 
-func (th moduleSumCrossThm) At[Type0, Type1, Type2 TypePhantom](c Typed[Set[Type0]], op Typed[Op[Type0]], e Typed[Type0], s Typed[Set[Type1]], t Typed[Set[Type2]], F Typed[Fun2[Type1, Type2, Type0]]) Fact {
+func (th moduleSumCrossThm) At[Type0, Type1, Type2 TypePhantom](c ext.Typed[ext.Set[Type0]], op ext.Typed[ext.Op[Type0]], e ext.Typed[Type0], s ext.Typed[ext.Set[Type1]], t ext.Typed[ext.Set[Type2]], F ext.Typed[ext.Fun2[Type1, Type2, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindD[Type1](), TypeBinder.BindE[Type2]()).At(c, op, e, s, t, F)
 }
 
@@ -294,7 +326,7 @@ func (th moduleSumCrossThm) Read[S interface {
 	return moduleSumCrossReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th moduleSumCrossReading[Car0]) At[Type0, Type1, Type2 TypePhantom](s Typed[Set[Type1]], t Typed[Set[Type2]], F Typed[Fun2[Type1, Type2, Type0]]) Fact {
+func (th moduleSumCrossReading[Car0]) At[Type0, Type1, Type2 TypePhantom](s ext.Typed[ext.Set[Type1]], t ext.Typed[ext.Set[Type2]], F ext.Typed[ext.Fun2[Type1, Type2, Type0]]) Fact {
 	return th.fact.At(s, t, F)
 }
 
@@ -310,7 +342,7 @@ func (th moduleSumCyclicPrimitiveThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th moduleSumCyclicPrimitiveThm) At[Type0 TypePhantom](c Typed[Set[Type0]], op Typed[Op[Type0]], e Typed[Type0], F Typed[Fun[Nat, Type0]], d Typed[Nat]) Fact {
+func (th moduleSumCyclicPrimitiveThm) At[Type0 TypePhantom](c ext.Typed[ext.Set[Type0]], op ext.Typed[ext.Op[Type0]], e ext.Typed[Type0], F ext.Typed[ext.Fun[Nat, Type0]], d ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(c, op, e, F, d)
 }
 
@@ -325,7 +357,7 @@ func (th moduleSumCyclicPrimitiveThm) Read[S interface {
 	return moduleSumCyclicPrimitiveReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th moduleSumCyclicPrimitiveReading[Car0]) At[Type0 TypePhantom](F Typed[Fun[Nat, Type0]], d Typed[Nat]) Fact {
+func (th moduleSumCyclicPrimitiveReading[Car0]) At[Type0 TypePhantom](F ext.Typed[ext.Fun[Nat, Type0]], d ext.Typed[Nat]) Fact {
 	return th.fact.At(F, d)
 }
 
@@ -345,7 +377,7 @@ func (th moduleSumDefThm) Inst(bindB, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindB, bindD)
 }
 
-func (th moduleSumDefThm) At[Type0, Type1 TypePhantom](add Typed[Op[Type0]], zero Typed[Type0], s Typed[Set[Type1]], F Typed[Fun[Type1, Type0]]) Fact {
+func (th moduleSumDefThm) At[Type0, Type1 TypePhantom](add ext.Typed[ext.Op[Type0]], zero ext.Typed[Type0], s ext.Typed[ext.Set[Type1]], F ext.Typed[ext.Fun[Type1, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindD[Type1]()).At(add, zero, s, F)
 }
 
@@ -361,7 +393,7 @@ func (th moduleSumDeleteThm) Inst(bindA, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindD)
 }
 
-func (th moduleSumDeleteThm) At[Type0, Type1 TypePhantom](c Typed[Set[Type0]], op Typed[Op[Type0]], e Typed[Type0], s Typed[Set[Type1]], x Typed[Type1], F Typed[Fun[Type1, Type0]]) Fact {
+func (th moduleSumDeleteThm) At[Type0, Type1 TypePhantom](c ext.Typed[ext.Set[Type0]], op ext.Typed[ext.Op[Type0]], e ext.Typed[Type0], s ext.Typed[ext.Set[Type1]], x ext.Typed[Type1], F ext.Typed[ext.Fun[Type1, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindD[Type1]()).At(c, op, e, s, x, F)
 }
 
@@ -376,7 +408,7 @@ func (th moduleSumDeleteThm) Read[S interface {
 	return moduleSumDeleteReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th moduleSumDeleteReading[Car0]) At[Type0, Type1 TypePhantom](s Typed[Set[Type1]], x Typed[Type1], F Typed[Fun[Type1, Type0]]) Fact {
+func (th moduleSumDeleteReading[Car0]) At[Type0, Type1 TypePhantom](s ext.Typed[ext.Set[Type1]], x ext.Typed[Type1], F ext.Typed[ext.Fun[Type1, Type0]]) Fact {
 	return th.fact.At(s, x, F)
 }
 
@@ -392,7 +424,7 @@ func (th moduleSumDisjointUnionThm) Inst(bindA, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindD)
 }
 
-func (th moduleSumDisjointUnionThm) At[Type0, Type1 TypePhantom](c Typed[Set[Type0]], op Typed[Op[Type0]], e Typed[Type0], s, t Typed[Set[Type1]], F Typed[Fun[Type1, Type0]]) Fact {
+func (th moduleSumDisjointUnionThm) At[Type0, Type1 TypePhantom](c ext.Typed[ext.Set[Type0]], op ext.Typed[ext.Op[Type0]], e ext.Typed[Type0], s, t ext.Typed[ext.Set[Type1]], F ext.Typed[ext.Fun[Type1, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindD[Type1]()).At(c, op, e, s, t, F)
 }
 
@@ -407,7 +439,7 @@ func (th moduleSumDisjointUnionThm) Read[S interface {
 	return moduleSumDisjointUnionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th moduleSumDisjointUnionReading[Car0]) At[Type0, Type1 TypePhantom](s, t Typed[Set[Type1]], F Typed[Fun[Type1, Type0]]) Fact {
+func (th moduleSumDisjointUnionReading[Car0]) At[Type0, Type1 TypePhantom](s, t ext.Typed[ext.Set[Type1]], F ext.Typed[ext.Fun[Type1, Type0]]) Fact {
 	return th.fact.At(s, t, F)
 }
 
@@ -423,7 +455,7 @@ func (th moduleSumEmptyThm) Inst(bindB, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindB, bindD)
 }
 
-func (th moduleSumEmptyThm) At[Type0, Type1 TypePhantom](add Typed[Op[Type0]], zero Typed[Type0], F Typed[Fun[Type1, Type0]]) Fact {
+func (th moduleSumEmptyThm) At[Type0, Type1 TypePhantom](add ext.Typed[ext.Op[Type0]], zero ext.Typed[Type0], F ext.Typed[ext.Fun[Type1, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindD[Type1]()).At(add, zero, F)
 }
 
@@ -439,7 +471,7 @@ func (th moduleSumFibresThm) Inst(bindA, bindD, bindE TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindD, bindE)
 }
 
-func (th moduleSumFibresThm) At[Type0, Type1, Type2 TypePhantom](c Typed[Set[Type0]], op Typed[Op[Type0]], e Typed[Type0], s Typed[Set[Type1]], t Typed[Set[Type2]], f Typed[Fun[Type1, Type2]], F Typed[Fun[Type1, Type0]]) Fact {
+func (th moduleSumFibresThm) At[Type0, Type1, Type2 TypePhantom](c ext.Typed[ext.Set[Type0]], op ext.Typed[ext.Op[Type0]], e ext.Typed[Type0], s ext.Typed[ext.Set[Type1]], t ext.Typed[ext.Set[Type2]], f ext.Typed[ext.Fun[Type1, Type2]], F ext.Typed[ext.Fun[Type1, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindD[Type1](), TypeBinder.BindE[Type2]()).At(c, op, e, s, t, f, F)
 }
 
@@ -454,7 +486,7 @@ func (th moduleSumFibresThm) Read[S interface {
 	return moduleSumFibresReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th moduleSumFibresReading[Car0]) At[Type0, Type1, Type2 TypePhantom](s Typed[Set[Type1]], t Typed[Set[Type2]], f Typed[Fun[Type1, Type2]], F Typed[Fun[Type1, Type0]]) Fact {
+func (th moduleSumFibresReading[Car0]) At[Type0, Type1, Type2 TypePhantom](s ext.Typed[ext.Set[Type1]], t ext.Typed[ext.Set[Type2]], f ext.Typed[ext.Fun[Type1, Type2]], F ext.Typed[ext.Fun[Type1, Type0]]) Fact {
 	return th.fact.At(s, t, f, F)
 }
 
@@ -470,7 +502,7 @@ func (th moduleSumIdentityThm) Inst(bindA, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindD)
 }
 
-func (th moduleSumIdentityThm) At[Type0, Type1 TypePhantom](c Typed[Set[Type0]], op Typed[Op[Type0]], e Typed[Type0], s Typed[Set[Type1]], F Typed[Fun[Type1, Type0]]) Fact {
+func (th moduleSumIdentityThm) At[Type0, Type1 TypePhantom](c ext.Typed[ext.Set[Type0]], op ext.Typed[ext.Op[Type0]], e ext.Typed[Type0], s ext.Typed[ext.Set[Type1]], F ext.Typed[ext.Fun[Type1, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindD[Type1]()).At(c, op, e, s, F)
 }
 
@@ -485,7 +517,7 @@ func (th moduleSumIdentityThm) Read[S interface {
 	return moduleSumIdentityReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th moduleSumIdentityReading[Car0]) At[Type0, Type1 TypePhantom](s Typed[Set[Type1]], F Typed[Fun[Type1, Type0]]) Fact {
+func (th moduleSumIdentityReading[Car0]) At[Type0, Type1 TypePhantom](s ext.Typed[ext.Set[Type1]], F ext.Typed[ext.Fun[Type1, Type0]]) Fact {
 	return th.fact.At(s, F)
 }
 
@@ -501,7 +533,7 @@ func (th moduleSumImageThm) Inst(bindA, bindD, bindE TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindD, bindE)
 }
 
-func (th moduleSumImageThm) At[Type0, Type1, Type2 TypePhantom](c Typed[Set[Type0]], op Typed[Op[Type0]], e Typed[Type0], s Typed[Set[Type1]], g Typed[Fun[Type1, Type2]], F Typed[Fun[Type2, Type0]]) Fact {
+func (th moduleSumImageThm) At[Type0, Type1, Type2 TypePhantom](c ext.Typed[ext.Set[Type0]], op ext.Typed[ext.Op[Type0]], e ext.Typed[Type0], s ext.Typed[ext.Set[Type1]], g ext.Typed[ext.Fun[Type1, Type2]], F ext.Typed[ext.Fun[Type2, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindD[Type1](), TypeBinder.BindE[Type2]()).At(c, op, e, s, g, F)
 }
 
@@ -516,7 +548,7 @@ func (th moduleSumImageThm) Read[S interface {
 	return moduleSumImageReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th moduleSumImageReading[Car0]) At[Type0, Type1, Type2 TypePhantom](s Typed[Set[Type1]], g Typed[Fun[Type1, Type2]], F Typed[Fun[Type2, Type0]]) Fact {
+func (th moduleSumImageReading[Car0]) At[Type0, Type1, Type2 TypePhantom](s ext.Typed[ext.Set[Type1]], g ext.Typed[ext.Fun[Type1, Type2]], F ext.Typed[ext.Fun[Type2, Type0]]) Fact {
 	return th.fact.At(s, g, F)
 }
 
@@ -532,7 +564,7 @@ func (th moduleSumInThm) Inst(bindA, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindD)
 }
 
-func (th moduleSumInThm) At[Type0, Type1 TypePhantom](c Typed[Set[Type0]], op Typed[Op[Type0]], e Typed[Type0], s Typed[Set[Type1]], F Typed[Fun[Type1, Type0]]) Fact {
+func (th moduleSumInThm) At[Type0, Type1 TypePhantom](c ext.Typed[ext.Set[Type0]], op ext.Typed[ext.Op[Type0]], e ext.Typed[Type0], s ext.Typed[ext.Set[Type1]], F ext.Typed[ext.Fun[Type1, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindD[Type1]()).At(c, op, e, s, F)
 }
 
@@ -547,7 +579,7 @@ func (th moduleSumInThm) Read[S interface {
 	return moduleSumInReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th moduleSumInReading[Car0]) At[Type0, Type1 TypePhantom](s Typed[Set[Type1]], F Typed[Fun[Type1, Type0]]) Fact {
+func (th moduleSumInReading[Car0]) At[Type0, Type1 TypePhantom](s ext.Typed[ext.Set[Type1]], F ext.Typed[ext.Fun[Type1, Type0]]) Fact {
 	return th.fact.At(s, F)
 }
 
@@ -563,7 +595,7 @@ func (th moduleSumIndexedFunctionsInsertThm) Inst(bindA, bindI, bindD TypeBindin
 	return Inst(th.entry, bindA, bindI, bindD)
 }
 
-func (th moduleSumIndexedFunctionsInsertThm) At[Type0, Type1, Type2 TypePhantom](c Typed[Set[Type0]], op Typed[Op[Type0]], e Typed[Type0], K Typed[Set[Type1]], a Typed[Type1], z Typed[Fun[Type1, Type2]], X Typed[Fun2[Type1, Type2, Bool]], F Typed[Fun[Fun[Type1, Type2], Type0]]) Fact {
+func (th moduleSumIndexedFunctionsInsertThm) At[Type0, Type1, Type2 TypePhantom](c ext.Typed[ext.Set[Type0]], op ext.Typed[ext.Op[Type0]], e ext.Typed[Type0], K ext.Typed[ext.Set[Type1]], a ext.Typed[Type1], z ext.Typed[ext.Fun[Type1, Type2]], X ext.Typed[ext.Fun2[Type1, Type2, Bool]], F ext.Typed[ext.Fun[ext.Fun[Type1, Type2], Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindI[Type1](), TypeBinder.BindD[Type2]()).At(c, op, e, K, a, z, X, F)
 }
 
@@ -578,7 +610,7 @@ func (th moduleSumIndexedFunctionsInsertThm) Read[S interface {
 	return moduleSumIndexedFunctionsInsertReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th moduleSumIndexedFunctionsInsertReading[Car0]) At[Type0, Type1, Type2 TypePhantom](K Typed[Set[Type1]], a Typed[Type1], z Typed[Fun[Type1, Type2]], X Typed[Fun2[Type1, Type2, Bool]], F Typed[Fun[Fun[Type1, Type2], Type0]]) Fact {
+func (th moduleSumIndexedFunctionsInsertReading[Car0]) At[Type0, Type1, Type2 TypePhantom](K ext.Typed[ext.Set[Type1]], a ext.Typed[Type1], z ext.Typed[ext.Fun[Type1, Type2]], X ext.Typed[ext.Fun2[Type1, Type2, Bool]], F ext.Typed[ext.Fun[ext.Fun[Type1, Type2], Type0]]) Fact {
 	return th.fact.At(K, a, z, X, F)
 }
 
@@ -594,7 +626,7 @@ func (th moduleSumInsertThm) Inst(bindA, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindD)
 }
 
-func (th moduleSumInsertThm) At[Type0, Type1 TypePhantom](c Typed[Set[Type0]], op Typed[Op[Type0]], e Typed[Type0], s Typed[Set[Type1]], x Typed[Type1], F Typed[Fun[Type1, Type0]]) Fact {
+func (th moduleSumInsertThm) At[Type0, Type1 TypePhantom](c ext.Typed[ext.Set[Type0]], op ext.Typed[ext.Op[Type0]], e ext.Typed[Type0], s ext.Typed[ext.Set[Type1]], x ext.Typed[Type1], F ext.Typed[ext.Fun[Type1, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindD[Type1]()).At(c, op, e, s, x, F)
 }
 
@@ -609,8 +641,36 @@ func (th moduleSumInsertThm) Read[S interface {
 	return moduleSumInsertReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th moduleSumInsertReading[Car0]) At[Type0, Type1 TypePhantom](s Typed[Set[Type1]], x Typed[Type1], F Typed[Fun[Type1, Type0]]) Fact {
+func (th moduleSumInsertReading[Car0]) At[Type0, Type1 TypePhantom](s ext.Typed[ext.Set[Type1]], x ext.Typed[Type1], F ext.Typed[ext.Fun[Type1, Type0]]) Fact {
 	return th.fact.At(s, x, F)
+}
+
+type moduleSumInterleavedThm struct{ entry *registry.ProofEntry }
+
+func (th moduleSumInterleavedThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th moduleSumInterleavedThm) DepName() string { return th.entry.Name }
+
+func (th moduleSumInterleavedThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th moduleSumInterleavedThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th moduleSumInterleavedThm) At[Type0 TypePhantom](op ext.Typed[ext.Op[Type0]], e ext.Typed[Type0], s, t ext.Typed[Nat], F ext.Typed[ext.Fun[Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(op, e, s, t, F)
+}
+
+type moduleSumInterleavedReading struct{ fact Fact }
+
+func (th moduleSumInterleavedReading) AsFact() Fact { return th.fact }
+
+func (th moduleSumInterleavedThm) Read(instance any) moduleSumInterleavedReading {
+	return moduleSumInterleavedReading{fact: Read(th.entry, instance)}
+}
+
+func (th moduleSumInterleavedReading) At[Type0 TypePhantom](s, t ext.Typed[Nat], F ext.Typed[ext.Fun[Nat, Type0]]) Fact {
+	return th.fact.At(s, t, F)
 }
 
 type moduleSumIteratedOpThm struct{ entry *registry.ProofEntry }
@@ -625,7 +685,7 @@ func (th moduleSumIteratedOpThm) Inst(bindA, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindD)
 }
 
-func (th moduleSumIteratedOpThm) At[Type0, Type1 TypePhantom](op Typed[Op[Type0]], e Typed[Type0], s Typed[Set[Type1]], F Typed[Fun[Type1, Type0]]) Fact {
+func (th moduleSumIteratedOpThm) At[Type0, Type1 TypePhantom](op ext.Typed[ext.Op[Type0]], e ext.Typed[Type0], s ext.Typed[ext.Set[Type1]], F ext.Typed[ext.Fun[Type1, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindD[Type1]()).At(op, e, s, F)
 }
 
@@ -637,7 +697,7 @@ func (th moduleSumIteratedOpThm) Read(instance any) moduleSumIteratedOpReading {
 	return moduleSumIteratedOpReading{fact: Read(th.entry, instance)}
 }
 
-func (th moduleSumIteratedOpReading) At[Type0, Type1 TypePhantom](s Typed[Set[Type1]], F Typed[Fun[Type1, Type0]]) Fact {
+func (th moduleSumIteratedOpReading) At[Type0, Type1 TypePhantom](s ext.Typed[ext.Set[Type1]], F ext.Typed[ext.Fun[Type1, Type0]]) Fact {
 	return th.fact.At(s, F)
 }
 
@@ -653,7 +713,7 @@ func (th moduleSumMonoidHomomorphismThm) Inst(bindA, bindB, bindD TypeBinding) F
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th moduleSumMonoidHomomorphismThm) At[Type0, Type1, Type2 TypePhantom](c Typed[Set[Type0]], op Typed[Op[Type0]], e Typed[Type0], op_2 Typed[Op[Type1]], e_2 Typed[Type1], h Typed[Fun[Type0, Type1]], s Typed[Set[Type2]], F Typed[Fun[Type2, Type0]]) Fact {
+func (th moduleSumMonoidHomomorphismThm) At[Type0, Type1, Type2 TypePhantom](c ext.Typed[ext.Set[Type0]], op ext.Typed[ext.Op[Type0]], e ext.Typed[Type0], op_2 ext.Typed[ext.Op[Type1]], e_2 ext.Typed[Type1], h ext.Typed[ext.Fun[Type0, Type1]], s ext.Typed[ext.Set[Type2]], F ext.Typed[ext.Fun[Type2, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(c, op, e, op_2, e_2, h, s, F)
 }
 
@@ -668,7 +728,7 @@ func (th moduleSumMonoidHomomorphismThm) Read[S interface {
 	return moduleSumMonoidHomomorphismReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th moduleSumMonoidHomomorphismReading[Car0]) At[Type0, Type1, Type2 TypePhantom](op_2 Typed[Op[Type1]], e_2 Typed[Type1], h Typed[Fun[Type0, Type1]], s Typed[Set[Type2]], F Typed[Fun[Type2, Type0]]) Fact {
+func (th moduleSumMonoidHomomorphismReading[Car0]) At[Type0, Type1, Type2 TypePhantom](op_2 ext.Typed[ext.Op[Type1]], e_2 ext.Typed[Type1], h ext.Typed[ext.Fun[Type0, Type1]], s ext.Typed[ext.Set[Type2]], F ext.Typed[ext.Fun[Type2, Type0]]) Fact {
 	return th.fact.At(op_2, e_2, h, s, F)
 }
 
@@ -684,7 +744,7 @@ func (th moduleSumNegThm) Inst(bindA, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindD)
 }
 
-func (th moduleSumNegThm) At[Type0, Type1 TypePhantom](G Typed[GroupOps[Type0]], s Typed[Set[Type1]], F Typed[Fun[Type1, Type0]]) Fact {
+func (th moduleSumNegThm) At[Type0, Type1 TypePhantom](G ext.Typed[GroupOps[Type0]], s ext.Typed[ext.Set[Type1]], F ext.Typed[ext.Fun[Type1, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindD[Type1]()).At(G, s, F)
 }
 
@@ -699,7 +759,7 @@ func (th moduleSumNegThm) Read[S interface {
 	return moduleSumNegReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th moduleSumNegReading[Car0]) At[Type0, Type1 TypePhantom](s Typed[Set[Type1]], F Typed[Fun[Type1, Type0]]) Fact {
+func (th moduleSumNegReading[Car0]) At[Type0, Type1 TypePhantom](s ext.Typed[ext.Set[Type1]], F ext.Typed[ext.Fun[Type1, Type0]]) Fact {
 	return th.fact.At(s, F)
 }
 
@@ -715,7 +775,7 @@ func (th moduleSumReindexThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th moduleSumReindexThm) At[Type0 TypePhantom](c Typed[Set[Type0]], op Typed[Op[Type0]], e Typed[Type0], n Typed[Nat], σ Typed[Fun[Nat, Nat]], G Typed[Fun[Nat, Type0]]) Fact {
+func (th moduleSumReindexThm) At[Type0 TypePhantom](c ext.Typed[ext.Set[Type0]], op ext.Typed[ext.Op[Type0]], e ext.Typed[Type0], n ext.Typed[Nat], σ ext.Typed[ext.Fun[Nat, Nat]], G ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(c, op, e, n, σ, G)
 }
 
@@ -730,7 +790,7 @@ func (th moduleSumReindexThm) Read[S interface {
 	return moduleSumReindexReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th moduleSumReindexReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], σ Typed[Fun[Nat, Nat]], G Typed[Fun[Nat, Type0]]) Fact {
+func (th moduleSumReindexReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], σ ext.Typed[ext.Fun[Nat, Nat]], G ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(n, σ, G)
 }
 
@@ -746,7 +806,7 @@ func (th moduleSumRightTranslationThm) Inst(bindA, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindD)
 }
 
-func (th moduleSumRightTranslationThm) At[Type0, Type1 TypePhantom](c Typed[Set[Type0]], op Typed[Op[Type0]], e Typed[Type0], G Typed[GroupOps[Type1]], h Typed[Type1], F Typed[Fun[Type1, Type0]]) Fact {
+func (th moduleSumRightTranslationThm) At[Type0, Type1 TypePhantom](c ext.Typed[ext.Set[Type0]], op ext.Typed[ext.Op[Type0]], e ext.Typed[Type0], G ext.Typed[GroupOps[Type1]], h ext.Typed[Type1], F ext.Typed[ext.Fun[Type1, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindD[Type1]()).At(c, op, e, G, h, F)
 }
 
@@ -761,7 +821,7 @@ func (th moduleSumRightTranslationThm) Read[S interface {
 	return moduleSumRightTranslationReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th moduleSumRightTranslationReading[Car0]) At[Type0, Type1 TypePhantom](G Typed[GroupOps[Type1]], h Typed[Type1], F Typed[Fun[Type1, Type0]]) Fact {
+func (th moduleSumRightTranslationReading[Car0]) At[Type0, Type1 TypePhantom](G ext.Typed[GroupOps[Type1]], h ext.Typed[Type1], F ext.Typed[ext.Fun[Type1, Type0]]) Fact {
 	return th.fact.At(G, h, F)
 }
 
@@ -777,7 +837,7 @@ func (th moduleSumSegmentClausesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th moduleSumSegmentClausesThm) At[Type0 TypePhantom](c Typed[Set[Type0]], op Typed[Op[Type0]], e Typed[Type0], F Typed[Fun[Nat, Type0]]) Fact {
+func (th moduleSumSegmentClausesThm) At[Type0 TypePhantom](c ext.Typed[ext.Set[Type0]], op ext.Typed[ext.Op[Type0]], e ext.Typed[Type0], F ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(c, op, e, F)
 }
 
@@ -792,7 +852,7 @@ func (th moduleSumSegmentClausesThm) Read[S interface {
 	return moduleSumSegmentClausesReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th moduleSumSegmentClausesReading[Car0]) At[Type0 TypePhantom](F Typed[Fun[Nat, Type0]]) Fact {
+func (th moduleSumSegmentClausesReading[Car0]) At[Type0 TypePhantom](F ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(F)
 }
 
@@ -808,7 +868,7 @@ func (th moduleSumSegmentFirstThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th moduleSumSegmentFirstThm) At[Type0 TypePhantom](c Typed[Set[Type0]], op Typed[Op[Type0]], e Typed[Type0], n Typed[Nat], F Typed[Fun[Nat, Type0]]) Fact {
+func (th moduleSumSegmentFirstThm) At[Type0 TypePhantom](c ext.Typed[ext.Set[Type0]], op ext.Typed[ext.Op[Type0]], e ext.Typed[Type0], n ext.Typed[Nat], F ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(c, op, e, n, F)
 }
 
@@ -823,7 +883,7 @@ func (th moduleSumSegmentFirstThm) Read[S interface {
 	return moduleSumSegmentFirstReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th moduleSumSegmentFirstReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], F Typed[Fun[Nat, Type0]]) Fact {
+func (th moduleSumSegmentFirstReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], F ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(n, F)
 }
 
@@ -839,7 +899,7 @@ func (th moduleSumSingleThm) Inst(bindA, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindD)
 }
 
-func (th moduleSumSingleThm) At[Type0, Type1 TypePhantom](c Typed[Set[Type0]], op Typed[Op[Type0]], e Typed[Type0], t Typed[Set[Type1]], x Typed[Type1], F Typed[Fun[Type1, Type0]]) Fact {
+func (th moduleSumSingleThm) At[Type0, Type1 TypePhantom](c ext.Typed[ext.Set[Type0]], op ext.Typed[ext.Op[Type0]], e ext.Typed[Type0], t ext.Typed[ext.Set[Type1]], x ext.Typed[Type1], F ext.Typed[ext.Fun[Type1, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindD[Type1]()).At(c, op, e, t, x, F)
 }
 
@@ -854,7 +914,7 @@ func (th moduleSumSingleThm) Read[S interface {
 	return moduleSumSingleReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th moduleSumSingleReading[Car0]) At[Type0, Type1 TypePhantom](t Typed[Set[Type1]], x Typed[Type1], F Typed[Fun[Type1, Type0]]) Fact {
+func (th moduleSumSingleReading[Car0]) At[Type0, Type1 TypePhantom](t ext.Typed[ext.Set[Type1]], x ext.Typed[Type1], F ext.Typed[ext.Fun[Type1, Type0]]) Fact {
 	return th.fact.At(t, x, F)
 }
 
@@ -870,7 +930,7 @@ func (th moduleSumSupportThm) Inst(bindA, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindD)
 }
 
-func (th moduleSumSupportThm) At[Type0, Type1 TypePhantom](c Typed[Set[Type0]], op Typed[Op[Type0]], e Typed[Type0], s, t Typed[Set[Type1]], F Typed[Fun[Type1, Type0]]) Fact {
+func (th moduleSumSupportThm) At[Type0, Type1 TypePhantom](c ext.Typed[ext.Set[Type0]], op ext.Typed[ext.Op[Type0]], e ext.Typed[Type0], s, t ext.Typed[ext.Set[Type1]], F ext.Typed[ext.Fun[Type1, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindD[Type1]()).At(c, op, e, s, t, F)
 }
 
@@ -885,7 +945,7 @@ func (th moduleSumSupportThm) Read[S interface {
 	return moduleSumSupportReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th moduleSumSupportReading[Car0]) At[Type0, Type1 TypePhantom](s, t Typed[Set[Type1]], F Typed[Fun[Type1, Type0]]) Fact {
+func (th moduleSumSupportReading[Car0]) At[Type0, Type1 TypePhantom](s, t ext.Typed[ext.Set[Type1]], F ext.Typed[ext.Fun[Type1, Type0]]) Fact {
 	return th.fact.At(s, t, F)
 }
 
@@ -901,7 +961,7 @@ func (th moduleSumSwapThm) Inst(bindA, bindD, bindE TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindD, bindE)
 }
 
-func (th moduleSumSwapThm) At[Type0, Type1, Type2 TypePhantom](c Typed[Set[Type0]], op Typed[Op[Type0]], e Typed[Type0], s Typed[Set[Type1]], t Typed[Set[Type2]], F Typed[Fun2[Type1, Type2, Type0]]) Fact {
+func (th moduleSumSwapThm) At[Type0, Type1, Type2 TypePhantom](c ext.Typed[ext.Set[Type0]], op ext.Typed[ext.Op[Type0]], e ext.Typed[Type0], s ext.Typed[ext.Set[Type1]], t ext.Typed[ext.Set[Type2]], F ext.Typed[ext.Fun2[Type1, Type2, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindD[Type1](), TypeBinder.BindE[Type2]()).At(c, op, e, s, t, F)
 }
 
@@ -916,7 +976,7 @@ func (th moduleSumSwapThm) Read[S interface {
 	return moduleSumSwapReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th moduleSumSwapReading[Car0]) At[Type0, Type1, Type2 TypePhantom](s Typed[Set[Type1]], t Typed[Set[Type2]], F Typed[Fun2[Type1, Type2, Type0]]) Fact {
+func (th moduleSumSwapReading[Car0]) At[Type0, Type1, Type2 TypePhantom](s ext.Typed[ext.Set[Type1]], t ext.Typed[ext.Set[Type2]], F ext.Typed[ext.Fun2[Type1, Type2, Type0]]) Fact {
 	return th.fact.At(s, t, F)
 }
 
@@ -932,7 +992,7 @@ func (th moduleSumTriangleSwapThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th moduleSumTriangleSwapThm) At[Type0 TypePhantom](c Typed[Set[Type0]], op Typed[Op[Type0]], e Typed[Type0], n Typed[Nat], G Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th moduleSumTriangleSwapThm) At[Type0 TypePhantom](c ext.Typed[ext.Set[Type0]], op ext.Typed[ext.Op[Type0]], e ext.Typed[Type0], n ext.Typed[Nat], G ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(c, op, e, n, G)
 }
 
@@ -947,7 +1007,7 @@ func (th moduleSumTriangleSwapThm) Read[S interface {
 	return moduleSumTriangleSwapReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th moduleSumTriangleSwapReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], G Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th moduleSumTriangleSwapReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], G ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.fact.At(n, G)
 }
 
@@ -963,7 +1023,7 @@ func (th powNatSumThm) Inst(bindA, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindD)
 }
 
-func (th powNatSumThm) At[Type0, Type1 TypePhantom](c Typed[Set[Type0]], op Typed[Op[Type0]], e, x Typed[Type0], s Typed[Set[Type1]], m Typed[Fun[Type1, Nat]]) Fact {
+func (th powNatSumThm) At[Type0, Type1 TypePhantom](c ext.Typed[ext.Set[Type0]], op ext.Typed[ext.Op[Type0]], e, x ext.Typed[Type0], s ext.Typed[ext.Set[Type1]], m ext.Typed[ext.Fun[Type1, Nat]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindD[Type1]()).At(c, op, e, x, s, m)
 }
 
@@ -978,7 +1038,7 @@ func (th powNatSumThm) Read[S interface {
 	return powNatSumReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th powNatSumReading[Car0]) At[Type0, Type1 TypePhantom](x *Member[Type0, Car0], s Typed[Set[Type1]], m Typed[Fun[Type1, Nat]]) proof.PremiseGroup {
+func (th powNatSumReading[Car0]) At[Type0, Type1 TypePhantom](x *proof.Member[Type0, Car0], s ext.Typed[ext.Set[Type1]], m ext.Typed[ext.Fun[Type1, Nat]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x, s, m), x)
 }
 
@@ -994,7 +1054,7 @@ func (th supportSumAdditiveThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindC)
 }
 
-func (th supportSumAdditiveThm) At[Type0, Type1, Type2 TypePhantom](c Typed[Set[Type0]], op Typed[Op[Type0]], e Typed[Type0], s Typed[Set[Type1]], add Typed[Op[Type2]], zero Typed[Type2], D, E Typed[Fun[Type1, Type2]], F Typed[Fun2[Type1, Type2, Type0]]) Fact {
+func (th supportSumAdditiveThm) At[Type0, Type1, Type2 TypePhantom](c ext.Typed[ext.Set[Type0]], op ext.Typed[ext.Op[Type0]], e ext.Typed[Type0], s ext.Typed[ext.Set[Type1]], add ext.Typed[ext.Op[Type2]], zero ext.Typed[Type2], D, E ext.Typed[ext.Fun[Type1, Type2]], F ext.Typed[ext.Fun2[Type1, Type2, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(c, op, e, s, add, zero, D, E, F)
 }
 
@@ -1009,6 +1069,6 @@ func (th supportSumAdditiveThm) Read[S interface {
 	return supportSumAdditiveReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th supportSumAdditiveReading[Car0]) At[Type0, Type1, Type2 TypePhantom](s Typed[Set[Type1]], add Typed[Op[Type2]], zero Typed[Type2], D, E Typed[Fun[Type1, Type2]], F Typed[Fun2[Type1, Type2, Type0]]) Fact {
+func (th supportSumAdditiveReading[Car0]) At[Type0, Type1, Type2 TypePhantom](s ext.Typed[ext.Set[Type1]], add ext.Typed[ext.Op[Type2]], zero ext.Typed[Type2], D, E ext.Typed[ext.Fun[Type1, Type2]], F ext.Typed[ext.Fun2[Type1, Type2, Type0]]) Fact {
 	return th.fact.At(s, add, zero, D, E, F)
 }

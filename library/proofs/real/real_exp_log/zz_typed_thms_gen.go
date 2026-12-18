@@ -8,6 +8,7 @@ package real_exp_log
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -21,7 +22,7 @@ func (th expAddThm) DepName() string { return th.entry.Name }
 
 func (th expAddThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th expAddThm) At(x, y Typed[Real]) Fact {
+func (th expAddThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -41,7 +42,7 @@ func (th expDerivativeThm) DepName() string { return th.entry.Name }
 
 func (th expDerivativeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th expDerivativeThm) At(c Typed[Real]) Fact {
+func (th expDerivativeThm) At(c ext.Typed[Real]) Fact {
 	return At(th.entry, c)
 }
 
@@ -53,7 +54,7 @@ func (th expDominatesPolynomialThm) DepName() string { return th.entry.Name }
 
 func (th expDominatesPolynomialThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th expDominatesPolynomialThm) At(p Typed[Fun[Real, Real]], ε Typed[Real]) Fact {
+func (th expDominatesPolynomialThm) At(p ext.Typed[ext.Fun[Real, Real]], ε ext.Typed[Real]) Fact {
 	return At(th.entry, p, ε)
 }
 
@@ -65,7 +66,7 @@ func (th expDominatesPolynomialThm) Read(instance any) expDominatesPolynomialRea
 	return expDominatesPolynomialReading{fact: Read(th.entry, instance)}
 }
 
-func (th expDominatesPolynomialReading) At(ε Typed[Real]) Fact {
+func (th expDominatesPolynomialReading) At(ε ext.Typed[Real]) Fact {
 	return th.fact.At(ε)
 }
 
@@ -77,7 +78,7 @@ func (th expInjectiveThm) DepName() string { return th.entry.Name }
 
 func (th expInjectiveThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th expInjectiveThm) At(x, y Typed[Real]) Fact {
+func (th expInjectiveThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -89,7 +90,7 @@ func (th expLessIffThm) DepName() string { return th.entry.Name }
 
 func (th expLessIffThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th expLessIffThm) At(x, y Typed[Real]) Fact {
+func (th expLessIffThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -101,7 +102,7 @@ func (th expLogThm) DepName() string { return th.entry.Name }
 
 func (th expLogThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th expLogThm) At(y Typed[Real]) Fact {
+func (th expLogThm) At(y ext.Typed[Real]) Fact {
 	return At(th.entry, y)
 }
 
@@ -113,7 +114,7 @@ func (th expLowerBoundThm) DepName() string { return th.entry.Name }
 
 func (th expLowerBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th expLowerBoundThm) At(x Typed[Real]) Fact {
+func (th expLowerBoundThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -125,7 +126,7 @@ func (th expNatMulThm) DepName() string { return th.entry.Name }
 
 func (th expNatMulThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th expNatMulThm) At(n Typed[Nat], x Typed[Real]) Fact {
+func (th expNatMulThm) At(n ext.Typed[Nat], x ext.Typed[Real]) Fact {
 	return At(th.entry, n, x)
 }
 
@@ -137,8 +138,20 @@ func (th expNegThm) DepName() string { return th.entry.Name }
 
 func (th expNegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th expNegThm) At(x Typed[Real]) Fact {
+func (th expNegThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
+}
+
+type expNegDerivativeThm struct{ entry *registry.ProofEntry }
+
+func (th expNegDerivativeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th expNegDerivativeThm) DepName() string { return th.entry.Name }
+
+func (th expNegDerivativeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th expNegDerivativeThm) At(t ext.Typed[Real]) Fact {
+	return At(th.entry, t)
 }
 
 type expNegMulBoundThm struct{ entry *registry.ProofEntry }
@@ -149,7 +162,7 @@ func (th expNegMulBoundThm) DepName() string { return th.entry.Name }
 
 func (th expNegMulBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th expNegMulBoundThm) At(x Typed[Real]) Fact {
+func (th expNegMulBoundThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -161,20 +174,20 @@ func (th expPositiveThm) DepName() string { return th.entry.Name }
 
 func (th expPositiveThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th expPositiveThm) At(x Typed[Real]) Fact {
+func (th expPositiveThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
-type expProductTermThm struct{ entry *registry.ProofEntry }
+type expPowerApproximationThm struct{ entry *registry.ProofEntry }
 
-func (th expProductTermThm) Entry() *registry.ProofEntry { return th.entry }
+func (th expPowerApproximationThm) Entry() *registry.ProofEntry { return th.entry }
 
-func (th expProductTermThm) DepName() string { return th.entry.Name }
+func (th expPowerApproximationThm) DepName() string { return th.entry.Name }
 
-func (th expProductTermThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th expPowerApproximationThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th expProductTermThm) At(x, y Typed[Real], n Typed[Nat]) Fact {
-	return At(th.entry, x, y, n)
+func (th expPowerApproximationThm) At(n ext.Typed[Nat], t ext.Typed[Real]) Fact {
+	return At(th.entry, n, t)
 }
 
 type expQuadraticBoundThm struct{ entry *registry.ProofEntry }
@@ -185,7 +198,7 @@ func (th expQuadraticBoundThm) DepName() string { return th.entry.Name }
 
 func (th expQuadraticBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th expQuadraticBoundThm) At(h Typed[Real]) Fact {
+func (th expQuadraticBoundThm) At(h ext.Typed[Real]) Fact {
 	return At(th.entry, h)
 }
 
@@ -197,7 +210,7 @@ func (th expSumsThm) DepName() string { return th.entry.Name }
 
 func (th expSumsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th expSumsThm) At(x Typed[Real]) Fact {
+func (th expSumsThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -209,8 +222,20 @@ func (th expSurjectiveThm) DepName() string { return th.entry.Name }
 
 func (th expSurjectiveThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th expSurjectiveThm) At(y Typed[Real]) Fact {
+func (th expSurjectiveThm) At(y ext.Typed[Real]) Fact {
 	return At(th.entry, y)
+}
+
+type expTangentThm struct{ entry *registry.ProofEntry }
+
+func (th expTangentThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th expTangentThm) DepName() string { return th.entry.Name }
+
+func (th expTangentThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th expTangentThm) At(x ext.Typed[Real]) Fact {
+	return At(th.entry, x)
 }
 
 type expZeroThm struct{ entry *registry.ProofEntry }
@@ -229,8 +254,20 @@ func (th exponentialQuadraticContinuousThm) DepName() string { return th.entry.N
 
 func (th exponentialQuadraticContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th exponentialQuadraticContinuousThm) At(m, b, c Typed[Real]) Fact {
+func (th exponentialQuadraticContinuousThm) At(m, b, c ext.Typed[Real]) Fact {
 	return At(th.entry, m, b, c)
+}
+
+type logBlockPowerEventuallyBoundedThm struct{ entry *registry.ProofEntry }
+
+func (th logBlockPowerEventuallyBoundedThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th logBlockPowerEventuallyBoundedThm) DepName() string { return th.entry.Name }
+
+func (th logBlockPowerEventuallyBoundedThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th logBlockPowerEventuallyBoundedThm) At(p, k, B ext.Typed[Nat], e ext.Typed[Real]) Fact {
+	return At(th.entry, p, k, B, e)
 }
 
 type logContinuousThm struct{ entry *registry.ProofEntry }
@@ -241,7 +278,7 @@ func (th logContinuousThm) DepName() string { return th.entry.Name }
 
 func (th logContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th logContinuousThm) At(y Typed[Real]) Fact {
+func (th logContinuousThm) At(y ext.Typed[Real]) Fact {
 	return At(th.entry, y)
 }
 
@@ -253,7 +290,7 @@ func (th logDerivativeThm) DepName() string { return th.entry.Name }
 
 func (th logDerivativeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th logDerivativeThm) At(y Typed[Real]) Fact {
+func (th logDerivativeThm) At(y ext.Typed[Real]) Fact {
 	return At(th.entry, y)
 }
 
@@ -265,7 +302,7 @@ func (th logDivThm) DepName() string { return th.entry.Name }
 
 func (th logDivThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th logDivThm) At(x, y Typed[Real]) Fact {
+func (th logDivThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -277,7 +314,7 @@ func (th logExpThm) DepName() string { return th.entry.Name }
 
 func (th logExpThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th logExpThm) At(x Typed[Real]) Fact {
+func (th logExpThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -289,7 +326,7 @@ func (th logInvThm) DepName() string { return th.entry.Name }
 
 func (th logInvThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th logInvThm) At(x Typed[Real]) Fact {
+func (th logInvThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -301,7 +338,7 @@ func (th logLessIffThm) DepName() string { return th.entry.Name }
 
 func (th logLessIffThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th logLessIffThm) At(x, y Typed[Real]) Fact {
+func (th logLessIffThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -313,7 +350,7 @@ func (th logMulThm) DepName() string { return th.entry.Name }
 
 func (th logMulThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th logMulThm) At(x, y Typed[Real]) Fact {
+func (th logMulThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -325,8 +362,32 @@ func (th logNonnegThm) DepName() string { return th.entry.Name }
 
 func (th logNonnegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th logNonnegThm) At(x Typed[Real]) Fact {
+func (th logNonnegThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
+}
+
+type logOfNatMulThm struct{ entry *registry.ProofEntry }
+
+func (th logOfNatMulThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th logOfNatMulThm) DepName() string { return th.entry.Name }
+
+func (th logOfNatMulThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th logOfNatMulThm) At(k, l ext.Typed[Nat]) Fact {
+	return At(th.entry, k, l)
+}
+
+type logOfNatPowMulThm struct{ entry *registry.ProofEntry }
+
+func (th logOfNatPowMulThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th logOfNatPowMulThm) DepName() string { return th.entry.Name }
+
+func (th logOfNatPowMulThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th logOfNatPowMulThm) At(k, B, q ext.Typed[Nat]) Fact {
+	return At(th.entry, k, B, q)
 }
 
 type logOneThm struct{ entry *registry.ProofEntry }
@@ -345,7 +406,7 @@ func (th logPosThm) DepName() string { return th.entry.Name }
 
 func (th logPosThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th logPosThm) At(x Typed[Real]) Fact {
+func (th logPosThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -357,7 +418,7 @@ func (th logPowThm) DepName() string { return th.entry.Name }
 
 func (th logPowThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th logPowThm) At(x Typed[Real], n Typed[Nat]) Fact {
+func (th logPowThm) At(x ext.Typed[Real], n ext.Typed[Nat]) Fact {
 	return At(th.entry, x, n)
 }
 
@@ -369,7 +430,7 @@ func (th logPowerLessEqThm) DepName() string { return th.entry.Name }
 
 func (th logPowerLessEqThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th logPowerLessEqThm) At(a, b, k, l Typed[Nat]) Fact {
+func (th logPowerLessEqThm) At(a, b, k, l ext.Typed[Nat]) Fact {
 	return At(th.entry, a, b, k, l)
 }
 
@@ -385,7 +446,7 @@ func (th logProductThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th logProductThm) At[Type0 TypePhantom](k Typed[Set[Type0]], x Typed[Fun[Type0, Real]]) Fact {
+func (th logProductThm) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], x ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(k, x)
 }
 
@@ -397,8 +458,72 @@ func (th logProductThm) Read(instance any) logProductReading {
 	return logProductReading{fact: Read(th.entry, instance)}
 }
 
-func (th logProductReading) At[Type0 TypePhantom](x Typed[Fun[Type0, Real]]) Fact {
+func (th logProductReading) At[Type0 TypePhantom](x ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(x)
+}
+
+type polynomialFactorsKeepOrderThm struct{ entry *registry.ProofEntry }
+
+func (th polynomialFactorsKeepOrderThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th polynomialFactorsKeepOrderThm) DepName() string { return th.entry.Name }
+
+func (th polynomialFactorsKeepOrderThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th polynomialFactorsKeepOrderThm) At(d ext.Typed[Nat], s, t ext.Typed[Real]) Fact {
+	return At(th.entry, d, s, t)
+}
+
+type powersOutgrowConstantThm struct{ entry *registry.ProofEntry }
+
+func (th powersOutgrowConstantThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th powersOutgrowConstantThm) DepName() string { return th.entry.Name }
+
+func (th powersOutgrowConstantThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th powersOutgrowConstantThm) At(a, b, c ext.Typed[Real]) Fact {
+	return At(th.entry, a, b, c)
+}
+
+type powersOutgrowConstantReading struct{ fact Fact }
+
+func (th powersOutgrowConstantReading) AsFact() Fact { return th.fact }
+
+func (th powersOutgrowConstantThm) Read(instance any) powersOutgrowConstantReading {
+	return powersOutgrowConstantReading{fact: Read(th.entry, instance)}
+}
+
+func (th powersOutgrowConstantReading) At(c ext.Typed[Real]) Fact {
+	return th.fact.At(c)
+}
+
+type productExpThm struct{ entry *registry.ProofEntry }
+
+func (th productExpThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th productExpThm) DepName() string { return th.entry.Name }
+
+func (th productExpThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th productExpThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th productExpThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], g ext.Typed[ext.Fun[Type0, Real]]) Fact {
+	return th.Inst[Type0]().At(s, g)
+}
+
+type productExpReading struct{ fact Fact }
+
+func (th productExpReading) AsFact() Fact { return th.fact }
+
+func (th productExpThm) Read(instance any) productExpReading {
+	return productExpReading{fact: Read(th.entry, instance)}
+}
+
+func (th productExpReading) At[Type0 TypePhantom](g ext.Typed[ext.Fun[Type0, Real]]) Fact {
+	return th.fact.At(g)
 }
 
 type realExpDefThm struct{ entry *registry.ProofEntry }
@@ -413,7 +538,7 @@ func (th realExpDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th realExpDefThm) At(x Typed[Real]) Fact {
+func (th realExpDefThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -429,7 +554,7 @@ func (th realLogDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th realLogDefThm) At(y Typed[Real]) Fact {
+func (th realLogDefThm) At(y ext.Typed[Real]) Fact {
 	return At(th.entry, y)
 }
 
@@ -440,3 +565,15 @@ func (th reciprocalLogTendsToZeroThm) Entry() *registry.ProofEntry { return th.e
 func (th reciprocalLogTendsToZeroThm) DepName() string { return th.entry.Name }
 
 func (th reciprocalLogTendsToZeroThm) AsFact() Fact { return proof.NamedFact(th) }
+
+type subexponentialFactorsKeepOrderThm struct{ entry *registry.ProofEntry }
+
+func (th subexponentialFactorsKeepOrderThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th subexponentialFactorsKeepOrderThm) DepName() string { return th.entry.Name }
+
+func (th subexponentialFactorsKeepOrderThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th subexponentialFactorsKeepOrderThm) At(s, t ext.Typed[Real]) Fact {
+	return At(th.entry, s, t)
+}

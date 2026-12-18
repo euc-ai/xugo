@@ -20,6 +20,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/topology/product_topology"
 	"github.com/euc-ai/xugo/library/proofs/topology/real_valued"
 	"github.com/euc-ai/xugo/library/proofs/topology/topological_space"
+	"github.com/euc-ai/xugo/library/proofs/vector/determinant"
 	"github.com/euc-ai/xugo/library/proofs/vector/euclidean"
 	"github.com/euc-ai/xugo/library/proofs/vector/euclidean_topology"
 	"github.com/euc-ai/xugo/library/proofs/vector/vec_derivative"
@@ -4215,7 +4216,10 @@ var ChordMinimizerLocalPatch = chordMinimizerLocalPatchThm{family.Add(registry.P
 			determinant := a.Have(
 				"the real square Jacobian has nonzero determinant",
 				"determinant(real_ring, 2 * M.dim + 1 + M.dim, J) ≠ &0",
-				By(sized, kernel, At(MatrixKernelDeterminantNonzero, d, a.TermAs[Fun2[Nat, Nat, Real]]("J"))))
+				By(
+					sized,
+					kernel,
+					At(determinant.MatrixKernelDeterminantNonzero, d, a.TermAs[Fun2[Nat, Nat, Real]]("J"))))
 			nonsingular := a.Have(
 				"the gradient map has nonzero Jacobian determinant at the centre",
 				"vec_jacobian_determinant⟨2 * M.dim + 1 + M.dim⟩( "+

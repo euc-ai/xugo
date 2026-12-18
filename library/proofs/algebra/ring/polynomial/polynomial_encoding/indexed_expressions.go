@@ -51,7 +51,7 @@ var IndexedParameterExpressions = indexedParameterExpressionsThm{family.Add(regi
 		size := a.Have(
 			"the indexing interval has the size of S",
 			"finite({j:num | j < card(S)}) ∧ card({j:num | j < card(S)}) = card(S)",
-			By(num_segment.HasSizeBelowStrict.At(m), cardinality.HasSizeDef.At(segment, m)))
+			By(num_segment.FiniteBelowStrict.At(m), num_segment.CardBelowStrict.At(m)))
 		_, _, numbering := a.Obtain2As[Fun[B, Nat], Fun[Nat, B]](
 			"number the finite index set",
 			"∃f:(B → num). ∃g:(num → B). "+

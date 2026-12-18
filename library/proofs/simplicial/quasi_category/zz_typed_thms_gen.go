@@ -8,6 +8,7 @@ package quasi_category
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/category/category"
@@ -51,7 +52,7 @@ func (th classInHomotopyCategoryMorphismsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th classInHomotopyCategoryMorphismsThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], f Typed[Type0]) Fact {
+func (th classInHomotopyCategoryMorphismsThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], f ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(X, f)
 }
 
@@ -63,7 +64,7 @@ func (th classInHomotopyCategoryMorphismsThm) Read(instance any) classInHomotopy
 	return classInHomotopyCategoryMorphismsReading{fact: Read(th.entry, instance)}
 }
 
-func (th classInHomotopyCategoryMorphismsReading) At[Type0 TypePhantom](f Typed[Type0]) Fact {
+func (th classInHomotopyCategoryMorphismsReading) At[Type0 TypePhantom](f ext.Typed[Type0]) Fact {
 	return th.fact.At(f)
 }
 
@@ -79,7 +80,7 @@ func (th composeClassThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th composeClassThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], f, g, w Typed[Type0]) Fact {
+func (th composeClassThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], f, g, w ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(X, f, g, w)
 }
 
@@ -91,7 +92,7 @@ func (th composeClassThm) Read(instance any) composeClassReading {
 	return composeClassReading{fact: Read(th.entry, instance)}
 }
 
-func (th composeClassReading) At[Type0 TypePhantom](f, g, w Typed[Type0]) Fact {
+func (th composeClassReading) At[Type0 TypePhantom](f, g, w ext.Typed[Type0]) Fact {
 	return th.fact.At(f, g, w)
 }
 
@@ -107,7 +108,7 @@ func (th compositeExistsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th compositeExistsThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], f, g Typed[Type0]) Fact {
+func (th compositeExistsThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], f, g ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(X, f, g)
 }
 
@@ -119,7 +120,7 @@ func (th compositeExistsThm) Read(instance any) compositeExistsReading {
 	return compositeExistsReading{fact: Read(th.entry, instance)}
 }
 
-func (th compositeExistsReading) At[Type0 TypePhantom](f, g Typed[Type0]) Fact {
+func (th compositeExistsReading) At[Type0 TypePhantom](f, g ext.Typed[Type0]) Fact {
 	return th.fact.At(f, g)
 }
 
@@ -135,7 +136,7 @@ func (th compositeHomotopicThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th compositeHomotopicThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], f, f_, g, g_, w, w_ Typed[Type0]) Fact {
+func (th compositeHomotopicThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], f, f_, g, g_, w, w_ ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(X, f, f_, g, g_, w, w_)
 }
 
@@ -147,7 +148,7 @@ func (th compositeHomotopicThm) Read(instance any) compositeHomotopicReading {
 	return compositeHomotopicReading{fact: Read(th.entry, instance)}
 }
 
-func (th compositeHomotopicReading) At[Type0 TypePhantom](f, f_, g, g_, w, w_ Typed[Type0]) Fact {
+func (th compositeHomotopicReading) At[Type0 TypePhantom](f, f_, g, g_, w, w_ ext.Typed[Type0]) Fact {
 	return th.fact.At(f, f_, g, g_, w, w_)
 }
 
@@ -163,7 +164,7 @@ func (th compositeTriangleExistsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th compositeTriangleExistsThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], f, g, h Typed[Type0]) Fact {
+func (th compositeTriangleExistsThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], f, g, h ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(X, f, g, h)
 }
 
@@ -175,7 +176,7 @@ func (th compositeTriangleExistsThm) Read(instance any) compositeTriangleExistsR
 	return compositeTriangleExistsReading{fact: Read(th.entry, instance)}
 }
 
-func (th compositeTriangleExistsReading) At[Type0 TypePhantom](f, g, h Typed[Type0]) Fact {
+func (th compositeTriangleExistsReading) At[Type0 TypePhantom](f, g, h ext.Typed[Type0]) Fact {
 	return th.fact.At(f, g, h)
 }
 
@@ -191,7 +192,7 @@ func (th coneProjectionLeftFibrationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th coneProjectionLeftFibrationThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], r Typed[Nat], k Typed[Type0]) Fact {
+func (th coneProjectionLeftFibrationThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], r ext.Typed[Nat], k ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(X, r, k)
 }
 
@@ -203,7 +204,7 @@ func (th coneProjectionLeftFibrationThm) Read(instance any) coneProjectionLeftFi
 	return coneProjectionLeftFibrationReading{fact: Read(th.entry, instance)}
 }
 
-func (th coneProjectionLeftFibrationReading) At[Type0 TypePhantom](r Typed[Nat], k Typed[Type0]) Fact {
+func (th coneProjectionLeftFibrationReading) At[Type0 TypePhantom](r ext.Typed[Nat], k ext.Typed[Type0]) Fact {
 	return th.fact.At(r, k)
 }
 
@@ -219,7 +220,7 @@ func (th coneRestrictionLeftFibrationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th coneRestrictionLeftFibrationThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], r Typed[Nat], k Typed[Type0]) Fact {
+func (th coneRestrictionLeftFibrationThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], r ext.Typed[Nat], k ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(X, r, k)
 }
 
@@ -231,7 +232,7 @@ func (th coneRestrictionLeftFibrationThm) Read(instance any) coneRestrictionLeft
 	return coneRestrictionLeftFibrationReading{fact: Read(th.entry, instance)}
 }
 
-func (th coneRestrictionLeftFibrationReading) At[Type0 TypePhantom](r Typed[Nat], k Typed[Type0]) Fact {
+func (th coneRestrictionLeftFibrationReading) At[Type0 TypePhantom](r ext.Typed[Nat], k ext.Typed[Type0]) Fact {
 	return th.fact.At(r, k)
 }
 
@@ -247,7 +248,7 @@ func (th edgeClassEqIffThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th edgeClassEqIffThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], f, g Typed[Type0]) Fact {
+func (th edgeClassEqIffThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], f, g ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(X, f, g)
 }
 
@@ -259,7 +260,7 @@ func (th edgeClassEqIffThm) Read(instance any) edgeClassEqIffReading {
 	return edgeClassEqIffReading{fact: Read(th.entry, instance)}
 }
 
-func (th edgeClassEqIffReading) At[Type0 TypePhantom](f, g Typed[Type0]) Fact {
+func (th edgeClassEqIffReading) At[Type0 TypePhantom](f, g ext.Typed[Type0]) Fact {
 	return th.fact.At(f, g)
 }
 
@@ -275,7 +276,7 @@ func (th edgeClassMorphismThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th edgeClassMorphismThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], f Typed[Type0]) Fact {
+func (th edgeClassMorphismThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], f ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(X, f)
 }
 
@@ -287,7 +288,7 @@ func (th edgeClassMorphismThm) Read(instance any) edgeClassMorphismReading {
 	return edgeClassMorphismReading{fact: Read(th.entry, instance)}
 }
 
-func (th edgeClassMorphismReading) At[Type0 TypePhantom](f Typed[Type0]) Fact {
+func (th edgeClassMorphismReading) At[Type0 TypePhantom](f ext.Typed[Type0]) Fact {
 	return th.fact.At(f)
 }
 
@@ -307,7 +308,7 @@ func (th edgeEquivalenceDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th edgeEquivalenceDefThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], f Typed[Type0]) Fact {
+func (th edgeEquivalenceDefThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], f ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(X, f)
 }
 
@@ -323,7 +324,7 @@ func (th edgeEquivalenceIffInverseTrianglesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th edgeEquivalenceIffInverseTrianglesThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], f Typed[Type0]) Fact {
+func (th edgeEquivalenceIffInverseTrianglesThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], f ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(X, f)
 }
 
@@ -335,7 +336,7 @@ func (th edgeEquivalenceIffInverseTrianglesThm) Read(instance any) edgeEquivalen
 	return edgeEquivalenceIffInverseTrianglesReading{fact: Read(th.entry, instance)}
 }
 
-func (th edgeEquivalenceIffInverseTrianglesReading) At[Type0 TypePhantom](f Typed[Type0]) Fact {
+func (th edgeEquivalenceIffInverseTrianglesReading) At[Type0 TypePhantom](f ext.Typed[Type0]) Fact {
 	return th.fact.At(f)
 }
 
@@ -351,7 +352,7 @@ func (th edgeEquivalenceOppositeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th edgeEquivalenceOppositeThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], f Typed[Type0]) Fact {
+func (th edgeEquivalenceOppositeThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], f ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(X, f)
 }
 
@@ -363,7 +364,7 @@ func (th edgeEquivalenceOppositeThm) Read(instance any) edgeEquivalenceOppositeR
 	return edgeEquivalenceOppositeReading{fact: Read(th.entry, instance)}
 }
 
-func (th edgeEquivalenceOppositeReading) At[Type0 TypePhantom](f Typed[Type0]) Fact {
+func (th edgeEquivalenceOppositeReading) At[Type0 TypePhantom](f ext.Typed[Type0]) Fact {
 	return th.fact.At(f)
 }
 
@@ -383,7 +384,7 @@ func (th edgeHomotopicDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th edgeHomotopicDefThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], f, g Typed[Type0]) Fact {
+func (th edgeHomotopicDefThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], f, g ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(X, f, g)
 }
 
@@ -399,7 +400,7 @@ func (th edgeHomotopicEndsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th edgeHomotopicEndsThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], f, g Typed[Type0]) Fact {
+func (th edgeHomotopicEndsThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], f, g ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(X, f, g)
 }
 
@@ -411,7 +412,7 @@ func (th edgeHomotopicEndsThm) Read(instance any) edgeHomotopicEndsReading {
 	return edgeHomotopicEndsReading{fact: Read(th.entry, instance)}
 }
 
-func (th edgeHomotopicEndsReading) At[Type0 TypePhantom](f, g Typed[Type0]) Fact {
+func (th edgeHomotopicEndsReading) At[Type0 TypePhantom](f, g ext.Typed[Type0]) Fact {
 	return th.fact.At(f, g)
 }
 
@@ -427,7 +428,7 @@ func (th edgeHomotopicEquivalenceOnThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th edgeHomotopicEquivalenceOnThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]]) Fact {
+func (th edgeHomotopicEquivalenceOnThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(X)
 }
 
@@ -455,7 +456,7 @@ func (th edgeHomotopicReflThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th edgeHomotopicReflThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], f Typed[Type0]) Fact {
+func (th edgeHomotopicReflThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], f ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(X, f)
 }
 
@@ -467,7 +468,7 @@ func (th edgeHomotopicReflThm) Read(instance any) edgeHomotopicReflReading {
 	return edgeHomotopicReflReading{fact: Read(th.entry, instance)}
 }
 
-func (th edgeHomotopicReflReading) At[Type0 TypePhantom](f Typed[Type0]) Fact {
+func (th edgeHomotopicReflReading) At[Type0 TypePhantom](f ext.Typed[Type0]) Fact {
 	return th.fact.At(f)
 }
 
@@ -483,7 +484,7 @@ func (th edgeHomotopicSymThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th edgeHomotopicSymThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], f, g Typed[Type0]) Fact {
+func (th edgeHomotopicSymThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], f, g ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(X, f, g)
 }
 
@@ -495,7 +496,7 @@ func (th edgeHomotopicSymThm) Read(instance any) edgeHomotopicSymReading {
 	return edgeHomotopicSymReading{fact: Read(th.entry, instance)}
 }
 
-func (th edgeHomotopicSymReading) At[Type0 TypePhantom](f, g Typed[Type0]) Fact {
+func (th edgeHomotopicSymReading) At[Type0 TypePhantom](f, g ext.Typed[Type0]) Fact {
 	return th.fact.At(f, g)
 }
 
@@ -511,7 +512,7 @@ func (th edgeHomotopicTransThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th edgeHomotopicTransThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], f, g, k Typed[Type0]) Fact {
+func (th edgeHomotopicTransThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], f, g, k ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(X, f, g, k)
 }
 
@@ -523,7 +524,7 @@ func (th edgeHomotopicTransThm) Read(instance any) edgeHomotopicTransReading {
 	return edgeHomotopicTransReading{fact: Read(th.entry, instance)}
 }
 
-func (th edgeHomotopicTransReading) At[Type0 TypePhantom](f, g, k Typed[Type0]) Fact {
+func (th edgeHomotopicTransReading) At[Type0 TypePhantom](f, g, k ext.Typed[Type0]) Fact {
 	return th.fact.At(f, g, k)
 }
 
@@ -539,7 +540,7 @@ func (th edgeRepresentativeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th edgeRepresentativeThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], E Typed[Set[Type0]]) Fact {
+func (th edgeRepresentativeThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], E ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(X, E)
 }
 
@@ -551,7 +552,7 @@ func (th edgeRepresentativeThm) Read(instance any) edgeRepresentativeReading {
 	return edgeRepresentativeReading{fact: Read(th.entry, instance)}
 }
 
-func (th edgeRepresentativeReading) At[Type0 TypePhantom](E Typed[Set[Type0]]) Fact {
+func (th edgeRepresentativeReading) At[Type0 TypePhantom](E ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(E)
 }
 
@@ -567,7 +568,7 @@ func (th homotopyCategoryThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th homotopyCategoryThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]]) Fact {
+func (th homotopyCategoryThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(X)
 }
 
@@ -599,7 +600,7 @@ func (th homotopyCategoryDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th homotopyCategoryDefThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]]) Fact {
+func (th homotopyCategoryDefThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(X)
 }
 
@@ -619,7 +620,7 @@ func (th homotopyCategoryMorphismsDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th homotopyCategoryMorphismsDefThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]]) Fact {
+func (th homotopyCategoryMorphismsDefThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(X)
 }
 
@@ -635,7 +636,7 @@ func (th homotopyNerveAdjunctionThm) Inst(bindA, bindB, bindN TypeBinding) Fact 
 	return Inst(th.entry, bindA, bindB, bindN)
 }
 
-func (th homotopyNerveAdjunctionThm) At[Type0, Type1, Type2 TypePhantom](X Typed[SimplicialOps[Type0]], C Typed[CategoryOps[Type1, Type2]]) Fact {
+func (th homotopyNerveAdjunctionThm) At[Type0, Type1, Type2 TypePhantom](X ext.Typed[SimplicialOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindN[Type2]()).At(X, C)
 }
 
@@ -647,7 +648,7 @@ func (th homotopyNerveAdjunctionThm) Read(instance any) homotopyNerveAdjunctionR
 	return homotopyNerveAdjunctionReading{fact: Read(th.entry, instance)}
 }
 
-func (th homotopyNerveAdjunctionReading) At[Type1, Type2 TypePhantom](C Typed[CategoryOps[Type1, Type2]]) Fact {
+func (th homotopyNerveAdjunctionReading) At[Type1, Type2 TypePhantom](C ext.Typed[CategoryOps[Type1, Type2]]) Fact {
 	return th.fact.At(C)
 }
 
@@ -663,7 +664,7 @@ func (th inHomotopyCategoryMorphismsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th inHomotopyCategoryMorphismsThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], E Typed[Set[Type0]]) Fact {
+func (th inHomotopyCategoryMorphismsThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], E ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(X, E)
 }
 
@@ -675,7 +676,7 @@ func (th inHomotopyCategoryMorphismsThm) Read(instance any) inHomotopyCategoryMo
 	return inHomotopyCategoryMorphismsReading{fact: Read(th.entry, instance)}
 }
 
-func (th inHomotopyCategoryMorphismsReading) At[Type0 TypePhantom](E Typed[Set[Type0]]) Fact {
+func (th inHomotopyCategoryMorphismsReading) At[Type0 TypePhantom](E ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(E)
 }
 
@@ -691,7 +692,7 @@ func (th innerFillThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th innerFillThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], n, k Typed[Nat], y Typed[Fun[Nat, Type0]]) Fact {
+func (th innerFillThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], n, k ext.Typed[Nat], y ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(X, n, k, y)
 }
 
@@ -703,7 +704,7 @@ func (th innerFillThm) Read(instance any) innerFillReading {
 	return innerFillReading{fact: Read(th.entry, instance)}
 }
 
-func (th innerFillReading) At[Type0 TypePhantom](n, k Typed[Nat], y Typed[Fun[Nat, Type0]]) Fact {
+func (th innerFillReading) At[Type0 TypePhantom](n, k ext.Typed[Nat], y ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(n, k, y)
 }
 
@@ -719,7 +720,7 @@ func (th kanHomotopyGroupoidThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th kanHomotopyGroupoidThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]]) Fact {
+func (th kanHomotopyGroupoidThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(X)
 }
 
@@ -743,7 +744,7 @@ func (th kanIffHomotopyGroupoidThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th kanIffHomotopyGroupoidThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]]) Fact {
+func (th kanIffHomotopyGroupoidThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(X)
 }
 
@@ -767,7 +768,7 @@ func (th kanQuasiThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th kanQuasiThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]]) Fact {
+func (th kanQuasiThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(X)
 }
 
@@ -795,7 +796,7 @@ func (th leftFibrationLiftEquivalenceToTargetThm) Inst(bindA, bindB TypeBinding)
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th leftFibrationLiftEquivalenceToTargetThm) At[Type0, Type1 TypePhantom](X Typed[SimplicialOps[Type0]], Y Typed[SimplicialOps[Type1]], p Typed[Fun2[Nat, Type0, Type1]], e Typed[Type1], v Typed[Type0]) Fact {
+func (th leftFibrationLiftEquivalenceToTargetThm) At[Type0, Type1 TypePhantom](X ext.Typed[SimplicialOps[Type0]], Y ext.Typed[SimplicialOps[Type1]], p ext.Typed[ext.Fun2[Nat, Type0, Type1]], e ext.Typed[Type1], v ext.Typed[Type0]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(X, Y, p, e, v)
 }
 
@@ -807,7 +808,7 @@ func (th leftFibrationLiftEquivalenceToTargetThm) Read(instance any) leftFibrati
 	return leftFibrationLiftEquivalenceToTargetReading{fact: Read(th.entry, instance)}
 }
 
-func (th leftFibrationLiftEquivalenceToTargetReading) At[Type0, Type1 TypePhantom](e Typed[Type1], v Typed[Type0]) Fact {
+func (th leftFibrationLiftEquivalenceToTargetReading) At[Type0, Type1 TypePhantom](e ext.Typed[Type1], v ext.Typed[Type0]) Fact {
 	return th.fact.At(e, v)
 }
 
@@ -823,7 +824,7 @@ func (th leftFibrationReflectsEquivalenceThm) Inst(bindA, bindB TypeBinding) Fac
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th leftFibrationReflectsEquivalenceThm) At[Type0, Type1 TypePhantom](X Typed[SimplicialOps[Type0]], Y Typed[SimplicialOps[Type1]], p Typed[Fun2[Nat, Type0, Type1]], f Typed[Type0]) Fact {
+func (th leftFibrationReflectsEquivalenceThm) At[Type0, Type1 TypePhantom](X ext.Typed[SimplicialOps[Type0]], Y ext.Typed[SimplicialOps[Type1]], p ext.Typed[ext.Fun2[Nat, Type0, Type1]], f ext.Typed[Type0]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(X, Y, p, f)
 }
 
@@ -835,7 +836,7 @@ func (th leftFibrationReflectsEquivalenceThm) Read(instance any) leftFibrationRe
 	return leftFibrationReflectsEquivalenceReading{fact: Read(th.entry, instance)}
 }
 
-func (th leftFibrationReflectsEquivalenceReading) At[Type0 TypePhantom](f Typed[Type0]) Fact {
+func (th leftFibrationReflectsEquivalenceReading) At[Type0 TypePhantom](f ext.Typed[Type0]) Fact {
 	return th.fact.At(f)
 }
 
@@ -851,7 +852,7 @@ func (th leftFibrationTotalQuasiThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th leftFibrationTotalQuasiThm) At[Type0, Type1 TypePhantom](X Typed[SimplicialOps[Type0]], Y Typed[SimplicialOps[Type1]], p Typed[Fun2[Nat, Type0, Type1]]) Fact {
+func (th leftFibrationTotalQuasiThm) At[Type0, Type1 TypePhantom](X ext.Typed[SimplicialOps[Type0]], Y ext.Typed[SimplicialOps[Type1]], p ext.Typed[ext.Fun2[Nat, Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(X, Y, p)
 }
 
@@ -875,7 +876,7 @@ func (th leftSpecialHornFillThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th leftSpecialHornFillThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], n Typed[Nat], y Typed[Fun[Nat, Type0]]) Fact {
+func (th leftSpecialHornFillThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], n ext.Typed[Nat], y ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(X, n, y)
 }
 
@@ -887,7 +888,7 @@ func (th leftSpecialHornFillThm) Read(instance any) leftSpecialHornFillReading {
 	return leftSpecialHornFillReading{fact: Read(th.entry, instance)}
 }
 
-func (th leftSpecialHornFillReading) At[Type0 TypePhantom](n Typed[Nat], y Typed[Fun[Nat, Type0]]) Fact {
+func (th leftSpecialHornFillReading) At[Type0 TypePhantom](n ext.Typed[Nat], y ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(n, y)
 }
 
@@ -903,7 +904,7 @@ func (th nerveEdgeHomotopicEqThm) Inst(bindA, bindM TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindM)
 }
 
-func (th nerveEdgeHomotopicEqThm) At[Type0, Type1 TypePhantom](C Typed[CategoryOps[Type0, Type1]], f, g Typed[Fun[Nat, Type1]]) Fact {
+func (th nerveEdgeHomotopicEqThm) At[Type0, Type1 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]], f, g ext.Typed[ext.Fun[Nat, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1]()).At(C, f, g)
 }
 
@@ -915,7 +916,7 @@ func (th nerveEdgeHomotopicEqThm) Read(instance any) nerveEdgeHomotopicEqReading
 	return nerveEdgeHomotopicEqReading{fact: Read(th.entry, instance)}
 }
 
-func (th nerveEdgeHomotopicEqReading) At[Type1 TypePhantom](f, g Typed[Fun[Nat, Type1]]) Fact {
+func (th nerveEdgeHomotopicEqReading) At[Type1 TypePhantom](f, g ext.Typed[ext.Fun[Nat, Type1]]) Fact {
 	return th.fact.At(f, g)
 }
 
@@ -931,7 +932,7 @@ func (th nerveHomotopyCategoryThm) Inst(bindA, bindM TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindM)
 }
 
-func (th nerveHomotopyCategoryThm) At[Type0, Type1 TypePhantom](C Typed[CategoryOps[Type0, Type1]]) Fact {
+func (th nerveHomotopyCategoryThm) At[Type0, Type1 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1]()).At(C)
 }
 
@@ -955,7 +956,7 @@ func (th nerveKanIffGroupoidThm) Inst(bindA, bindM TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindM)
 }
 
-func (th nerveKanIffGroupoidThm) At[Type0, Type1 TypePhantom](C Typed[CategoryOps[Type0, Type1]]) Fact {
+func (th nerveKanIffGroupoidThm) At[Type0, Type1 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1]()).At(C)
 }
 
@@ -979,7 +980,7 @@ func (th nerveQuasiThm) Inst(bindA, bindM TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindM)
 }
 
-func (th nerveQuasiThm) At[Type0, Type1 TypePhantom](C Typed[CategoryOps[Type0, Type1]]) Fact {
+func (th nerveQuasiThm) At[Type0, Type1 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1]()).At(C)
 }
 
@@ -1007,7 +1008,7 @@ func (th oppositeQuasiThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th oppositeQuasiThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]]) Fact {
+func (th oppositeQuasiThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(X)
 }
 
@@ -1035,7 +1036,7 @@ func (th partialConeHornFillThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th partialConeHornFillThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], p, q, i, t Typed[Nat], y Typed[Fun[Nat, Type0]], b Typed[Type0]) Fact {
+func (th partialConeHornFillThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], p, q, i, t ext.Typed[Nat], y ext.Typed[ext.Fun[Nat, Type0]], b ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(X, p, q, i, t, y, b)
 }
 
@@ -1047,7 +1048,7 @@ func (th partialConeHornFillThm) Read(instance any) partialConeHornFillReading {
 	return partialConeHornFillReading{fact: Read(th.entry, instance)}
 }
 
-func (th partialConeHornFillReading) At[Type0 TypePhantom](p, q, i, t Typed[Nat], y Typed[Fun[Nat, Type0]], b Typed[Type0]) Fact {
+func (th partialConeHornFillReading) At[Type0 TypePhantom](p, q, i, t ext.Typed[Nat], y ext.Typed[ext.Fun[Nat, Type0]], b ext.Typed[Type0]) Fact {
 	return th.fact.At(p, q, i, t, y, b)
 }
 
@@ -1063,7 +1064,7 @@ func (th quasiCategoryThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.ProofEntry)
 }
 
-func (th quasiCategoryThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]]) Fact {
+func (th quasiCategoryThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(X)
 }
 
@@ -1079,7 +1080,7 @@ func (th quasiSimplicialSetThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th quasiSimplicialSetThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]]) Fact {
+func (th quasiSimplicialSetThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(X)
 }
 
@@ -1107,7 +1108,7 @@ func (th rightSpecialHornFillThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th rightSpecialHornFillThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], n Typed[Nat], y Typed[Fun[Nat, Type0]]) Fact {
+func (th rightSpecialHornFillThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], n ext.Typed[Nat], y ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(X, n, y)
 }
 
@@ -1119,7 +1120,7 @@ func (th rightSpecialHornFillThm) Read(instance any) rightSpecialHornFillReading
 	return rightSpecialHornFillReading{fact: Read(th.entry, instance)}
 }
 
-func (th rightSpecialHornFillReading) At[Type0 TypePhantom](n Typed[Nat], y Typed[Fun[Nat, Type0]]) Fact {
+func (th rightSpecialHornFillReading) At[Type0 TypePhantom](n ext.Typed[Nat], y ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(n, y)
 }
 
@@ -1139,7 +1140,7 @@ func (th segalCompositeDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th segalCompositeDefThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], g, f Typed[Type0]) Fact {
+func (th segalCompositeDefThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], g, f ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(X, g, f)
 }
 
@@ -1155,7 +1156,7 @@ func (th threeHornFillOneThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th threeHornFillOneThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], a, b, c Typed[Type0]) Fact {
+func (th threeHornFillOneThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], a, b, c ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(X, a, b, c)
 }
 
@@ -1167,7 +1168,7 @@ func (th threeHornFillOneThm) Read(instance any) threeHornFillOneReading {
 	return threeHornFillOneReading{fact: Read(th.entry, instance)}
 }
 
-func (th threeHornFillOneReading) At[Type0 TypePhantom](a, b, c Typed[Type0]) Fact {
+func (th threeHornFillOneReading) At[Type0 TypePhantom](a, b, c ext.Typed[Type0]) Fact {
 	return th.fact.At(a, b, c)
 }
 
@@ -1183,7 +1184,7 @@ func (th threeHornFillTwoThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th threeHornFillTwoThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], a, b, c Typed[Type0]) Fact {
+func (th threeHornFillTwoThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], a, b, c ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(X, a, b, c)
 }
 
@@ -1195,7 +1196,7 @@ func (th threeHornFillTwoThm) Read(instance any) threeHornFillTwoReading {
 	return threeHornFillTwoReading{fact: Read(th.entry, instance)}
 }
 
-func (th threeHornFillTwoReading) At[Type0 TypePhantom](a, b, c Typed[Type0]) Fact {
+func (th threeHornFillTwoReading) At[Type0 TypePhantom](a, b, c ext.Typed[Type0]) Fact {
 	return th.fact.At(a, b, c)
 }
 
@@ -1211,7 +1212,7 @@ func (th uniqueInnerQuasiThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th uniqueInnerQuasiThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]]) Fact {
+func (th uniqueInnerQuasiThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(X)
 }
 
@@ -1243,7 +1244,7 @@ func (th edgeClassComposeDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th edgeClassComposeDefThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], G, F Typed[Set[Type0]]) Fact {
+func (th edgeClassComposeDefThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], G, F ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(X, G, F)
 }
 
@@ -1263,7 +1264,7 @@ func (th edgeClassIdentityDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th edgeClassIdentityDefThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], x Typed[Type0]) Fact {
+func (th edgeClassIdentityDefThm) At[Type0 TypePhantom](X ext.Typed[SimplicialOps[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(X, x)
 }
 
@@ -1283,7 +1284,7 @@ func (th edgeClassSourceDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th edgeClassSourceDefThm) At[Type0 TypePhantom](d Typed[Fun3[Nat, Nat, Type0, Type0]], E Typed[Set[Type0]]) Fact {
+func (th edgeClassSourceDefThm) At[Type0 TypePhantom](d ext.Typed[ext.Fun3[Nat, Nat, Type0, Type0]], E ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(d, E)
 }
 
@@ -1303,7 +1304,7 @@ func (th edgeClassTargetDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th edgeClassTargetDefThm) At[Type0 TypePhantom](d Typed[Fun3[Nat, Nat, Type0, Type0]], E Typed[Set[Type0]]) Fact {
+func (th edgeClassTargetDefThm) At[Type0 TypePhantom](d ext.Typed[ext.Fun3[Nat, Nat, Type0, Type0]], E ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(d, E)
 }
 
@@ -1323,6 +1324,6 @@ func (th homotopyNerveAdjunctDefThm) Inst(bindA, bindB, bindN TypeBinding) Fact 
 	return Inst(th.entry, bindA, bindB, bindN)
 }
 
-func (th homotopyNerveAdjunctDefThm) At[Type0, Type1, Type2 TypePhantom](X Typed[SimplicialOps[Type0]], F Typed[FunctorOps[Type0, Set[Type0], Type1, Type2]]) Fact {
+func (th homotopyNerveAdjunctDefThm) At[Type0, Type1, Type2 TypePhantom](X ext.Typed[SimplicialOps[Type0]], F ext.Typed[FunctorOps[Type0, ext.Set[Type0], Type1, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindN[Type2]()).At(X, F)
 }

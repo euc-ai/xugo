@@ -38,7 +38,7 @@ var ArtinHasseIntegral = artinHasseIntegralThm{family.Add(registry.ProofEntry{
 			"            G)) ∧ " +
 			"(∀i:num. dwork_integral(p, artin_hasse(p, i)))",
 	},
-		"U17 · §9 · Pressure/Tag/ArtinHasse. Prove the Dieudonné–Dwork criterion by induction "+
-			"on coefficient degree. For the Artin–Hasse exponential the quotient is exp(pT). Apply "+
-			"vₚ(n!)≤n−1 at positive degree and justify the identities by coefficientwise truncation."),
+		"Prove the Dieudonné–Dwork criterion by induction on coefficient degree. For "+
+			"the Artin–Hasse exponential the quotient is exp(pT). Apply vₚ(n!)≤n−1 at "+
+			"positive degree and justify the identities by coefficientwise truncation."),
 })}

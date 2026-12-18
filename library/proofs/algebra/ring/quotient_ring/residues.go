@@ -1,7 +1,9 @@
 // residues.go — the proper ideals of a subring containing a field k whose
 // residues all lie in k: such an ideal is maximal, meets k only at zero, and
 // is the kernel of a ring map to k fixing k, and the kernels of those maps
-// are such ideals; a ring map fixing k pulls such an ideal back to one.
+// are such ideals; a ring map fixing k pulls such an ideal back to one. And a
+// residue modulo one of finitely many maximal ideals lifts to an element of
+// all the others.
 
 package quotient_ring
 
@@ -9,6 +11,7 @@ import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
@@ -732,5 +735,105 @@ var RationalIdealPreimage = rationalIdealPreimageThm{family.Add(registry.ProofEn
 				proper,
 				residues,
 				RationalIdealDef.At(ring, k, S, a.TermAs[Set[A]]("{x:A | x ∈ S ∧ σ(x) ∈ I}"))))
+	}),
+})}
+
+// IsolatedResidueLift — a residue modulo one of finitely many maximal ideals
+// lifts to an element lying in all the others: for a representative c of the
+// residue and the separator e of W from the others, c·e reduces to c times
+// one, and every other ideal absorbs it from e.
+var IsolatedResidueLift = isolatedResidueLiftThm{family.Add(registry.ProofEntry{
+	Name: "IsolatedResidueLift",
+	Key:  "prop_5936c005973628d4",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:comm_ring_on(A). ∀S:set(set(A)). ∀W z:set(A).",
+		Hypotheses: []string{
+			"finite(S)",
+			"W ∈ S",
+			"∀V:set(A). V ∈ S ⇒ maximal_ideal(R, V)",
+			"z ∈ ideal_quotient_ring(R, W).carrier",
+		},
+		Conclusion: "∃y:A. " +
+			"    y ∈ R.carrier ∧ ideal_quotient_projection(R, W, y) = z ∧ (∀V:set(A). V ∈ S ∧ V ≠ W ⇒ y ∈ V)",
+	}, func(
+		a *Argument,
+		R comm_ring.CommRingFact[on.R],
+		S *Expr[Set[Set[A]]],
+		W, z *Expr[Set[A]],
+		finite, chosen, maximals, residue Fact,
+	) {
+		r := a.TermAs[RingOps[A]]("R")
+		ideal := a.Have(
+			"W is an ideal",
+			"ring_ideal(R, W)",
+			By(chosen, maximals.At(W), ring_ideal.MaximalIdealIdeal.At(r, W)))
+		projection := a.Conjuncts(
+			GroupPremises(ideal, IdealQuotientProjection.Read(R).At(W)),
+			"reduction modulo W is a ring homomorphism",
+			"every residue is the reduction of an element of R",
+			"the kernel of reduction is W")
+		reduction, onto := projection[0], projection[1]
+		c, cFacts := a.ObtainAs[A](
+			"a representative c of the residue z",
+			"∃c:A. c ∈ R.carrier ∧ ideal_quotient_projection(R, W, c) = z",
+			BySets(residue, onto))
+		e, eFacts := a.ObtainAs[A](
+			"the separator e of W from the other ideals",
+			"∃e:A. e ∈ R.carrier ∧ e - R.one ∈ W ∧ (∀V:set(A). V ∈ S ∧ V ≠ W ⇒ e ∈ V)",
+			By(finite, chosen, maximals, ring_ideal.MaximalSeparator.Read(R).At(S, W)))
+		cParts := a.Conjuncts(
+			cFacts,
+			"c lies in R",
+			"c reduces to z")
+		eParts := a.Conjuncts(
+			eFacts,
+			"e lies in R",
+			"e is one modulo W",
+			"e lies in every other ideal")
+		cm, em := a.MemberOf[on.R](c, cParts[0]), a.MemberOf[on.R](e, eParts[0])
+		one := a.MemberOf[on.R](a.TermAs[A]("R.one"), comm_ring.OneIn.Read(R))
+		eReducesToOne := a.Have(
+			"e and one have the same reduction, their difference lying in W",
+			"ideal_quotient_projection(R, W, e) = ideal_quotient_projection(R, W, R.one)",
+			By(
+				Normalized,
+				ideal,
+				eParts[1],
+				CosetEqIff.Read(R).At(W, em, one),
+				IdealQuotientProjectionDef.At(r, W, e),
+				IdealQuotientProjectionDef.At(r, W, one)))
+		reduced := a.Have(
+			"c·e reduces to the reduction of c times that of one, which is z",
+			"ideal_quotient_projection(R, W, c * e) = z",
+			By(
+				Normalized,
+				cParts[1],
+				eReducesToOne,
+				cm,
+				em,
+				one,
+				ring_homomorphism.MapMul.Read(reduction).AsFact().At(c, e),
+				ring_homomorphism.MapMul.Read(reduction).AsFact().At(c, one),
+				comm_monoid.RightIdentityOn.Read(comm_ring.MulMonoidOn.Read(R)).At(cm)))
+		absorbed := a.Have(
+			"every other ideal absorbs c·e from e",
+			"∀V:set(A). V ∈ S ∧ V ≠ W ⇒ c * e ∈ V",
+			Derive(func(b *Argument) {
+				V := b.FixAs[Set[A]]("V")
+				other := b.Assume()
+				b.Show(
+					"V is a maximal ideal holding e",
+					By(
+						other,
+						maximals.At(V),
+						eParts[2].At(V),
+						cm,
+						ring_ideal.MaximalIdealIdeal.At(r, V),
+						ring_ideal.IdealMul.At(r, V, c, e)))
+			}))
+		a.Take(a.TermAs[A]("c * e"))
+		a.Show(
+			"c·e lies in R, reduces to z and lies in every other ideal",
+			By(comm_ring.MulIn.Read(R).At(cm, em), reduced, absorbed))
 	}),
 })}

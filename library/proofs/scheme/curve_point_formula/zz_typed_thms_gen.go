@@ -8,6 +8,7 @@ package curve_point_formula
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -45,7 +46,7 @@ func (th affineBranchPresentationDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th affineBranchPresentationDefThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0], A_0, A_1, A_01, E Typed[Set[Type0]], slot Typed[Fun[Type0, Nat]], i Typed[Nat], S Typed[Set[Nat]], D Typed[Fun2[Bool, Fun[Fun[Nat, Nat], Type0], Bool]], M Typed[Set[Type0]], N Typed[Fun2[Bool, Type0, Bool]], H Typed[Fun2[Type0, Fun[Nat, Nat], Type0]], G Typed[Fun3[Bool, Type0, Fun[Nat, Nat], Type0]], c Typed[Fun[Fun[Nat, Nat], Type0]], d Typed[Fun2[Bool, Fun[Nat, Nat], Type0]]) Fact {
+func (th affineBranchPresentationDefThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], A_0, A_1, A_01, E ext.Typed[ext.Set[Type0]], slot ext.Typed[ext.Fun[Type0, Nat]], i ext.Typed[Nat], S ext.Typed[ext.Set[Nat]], D ext.Typed[ext.Fun2[Bool, ext.Fun[ext.Fun[Nat, Nat], Type0], Bool]], M ext.Typed[ext.Set[Type0]], N ext.Typed[ext.Fun2[Bool, Type0, Bool]], H ext.Typed[ext.Fun2[Type0, ext.Fun[Nat, Nat], Type0]], G ext.Typed[ext.Fun3[Bool, Type0, ext.Fun[Nat, Nat], Type0]], c ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]], d ext.Typed[ext.Fun2[Bool, ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.Inst[Type0]().At(L, k, t, A_0, A_1, A_01, E, slot, i, S, D, M, N, H, G, c, d)
 }
 
@@ -61,7 +62,7 @@ func (th affinePointBranchRowsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th affinePointBranchRowsThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01, E Typed[Set[Type0]], t Typed[Type0], S Typed[Set[Nat]], slot Typed[Fun[Type0, Nat]], i Typed[Nat], D_0 Typed[Set[Fun[Fun[Nat, Nat], Type0]]], J_0, J_1 Typed[Set[Type0]], H_0, G_0 Typed[Fun2[Type0, Fun[Nat, Nat], Type0]]) Fact {
+func (th affinePointBranchRowsThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, A_0, A_1, A_01, E ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], S ext.Typed[ext.Set[Nat]], slot ext.Typed[ext.Fun[Type0, Nat]], i ext.Typed[Nat], D_0 ext.Typed[ext.Set[ext.Fun[ext.Fun[Nat, Nat], Type0]]], J_0, J_1 ext.Typed[ext.Set[Type0]], H_0, G_0 ext.Typed[ext.Fun2[Type0, ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, E, t, S, slot, i, D_0, J_0, J_1, H_0, G_0)
 }
 
@@ -76,7 +77,7 @@ func (th affinePointBranchRowsThm) Read[S interface {
 	return affinePointBranchRowsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th affinePointBranchRowsReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01, E Typed[Set[Type0]], t Typed[Type0], S Typed[Set[Nat]], slot Typed[Fun[Type0, Nat]], i Typed[Nat], D_0 Typed[Set[Fun[Fun[Nat, Nat], Type0]]], J_0, J_1 Typed[Set[Type0]], H_0, G_0 Typed[Fun2[Type0, Fun[Nat, Nat], Type0]]) Fact {
+func (th affinePointBranchRowsReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01, E ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], S ext.Typed[ext.Set[Nat]], slot ext.Typed[ext.Fun[Type0, Nat]], i ext.Typed[Nat], D_0 ext.Typed[ext.Set[ext.Fun[ext.Fun[Nat, Nat], Type0]]], J_0, J_1 ext.Typed[ext.Set[Type0]], H_0, G_0 ext.Typed[ext.Fun2[Type0, ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, E, t, S, slot, i, D_0, J_0, J_1, H_0, G_0)
 }
 
@@ -92,7 +93,7 @@ func (th affinePointCharactersThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th affinePointCharactersThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th affinePointCharactersThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t, P)
 }
 
@@ -107,7 +108,7 @@ func (th affinePointCharactersThm) Read[S interface {
 	return affinePointCharactersReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th affinePointCharactersReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th affinePointCharactersReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, t, P)
 }
 
@@ -123,7 +124,7 @@ func (th affinePointCoordinateTupleThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th affinePointCoordinateTupleThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01, E Typed[Set[Type0]], t Typed[Type0], slot Typed[Fun[Type0, Nat]], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th affinePointCoordinateTupleThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, A_0, A_1, A_01, E ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], slot ext.Typed[ext.Fun[Type0, Nat]], P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, E, t, slot, P)
 }
 
@@ -138,7 +139,7 @@ func (th affinePointCoordinateTupleThm) Read[S interface {
 	return affinePointCoordinateTupleReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th affinePointCoordinateTupleReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01, E Typed[Set[Type0]], t Typed[Type0], slot Typed[Fun[Type0, Nat]], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th affinePointCoordinateTupleReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01, E ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], slot ext.Typed[ext.Fun[Type0, Nat]], P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, E, t, slot, P)
 }
 
@@ -154,7 +155,7 @@ func (th affinePointPolynomialBlockThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th affinePointPolynomialBlockThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01, E, F Typed[Set[Type0]], t Typed[Type0], S Typed[Set[Nat]], slot Typed[Fun[Type0, Nat]], i Typed[Nat]) Fact {
+func (th affinePointPolynomialBlockThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, A_0, A_1, A_01, E, F ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], S ext.Typed[ext.Set[Nat]], slot ext.Typed[ext.Fun[Type0, Nat]], i ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, E, F, t, S, slot, i)
 }
 
@@ -169,7 +170,7 @@ func (th affinePointPolynomialBlockThm) Read[S interface {
 	return affinePointPolynomialBlockReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th affinePointPolynomialBlockReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01, E, F Typed[Set[Type0]], t Typed[Type0], S Typed[Set[Nat]], slot Typed[Fun[Type0, Nat]], i Typed[Nat]) Fact {
+func (th affinePointPolynomialBlockReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01, E, F ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], S ext.Typed[ext.Set[Nat]], slot ext.Typed[ext.Fun[Type0, Nat]], i ext.Typed[Nat]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, E, F, t, S, slot, i)
 }
 
@@ -185,7 +186,7 @@ func (th characterCoordinateDifferencesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th characterCoordinateDifferencesThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], h Typed[Fun[Type0, Type0]], d Typed[Type0]) Fact {
+func (th characterCoordinateDifferencesThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], h ext.Typed[ext.Fun[Type0, Type0]], d ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t, h, d)
 }
 
@@ -200,7 +201,7 @@ func (th characterCoordinateDifferencesThm) Read[S interface {
 	return characterCoordinateDifferencesReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th characterCoordinateDifferencesReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], h Typed[Fun[Type0, Type0]], d Typed[Type0]) Fact {
+func (th characterCoordinateDifferencesReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], h ext.Typed[ext.Fun[Type0, Type0]], d ext.Typed[Type0]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, t, h, d)
 }
 
@@ -216,7 +217,7 @@ func (th characterIdealPolynomialFamiliesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th characterIdealPolynomialFamiliesThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01, E, F Typed[Set[Type0]], t Typed[Type0], S Typed[Set[Nat]], i Typed[Nat], Q Typed[Fun2[Type0, Fun[Nat, Nat], Type0]]) Fact {
+func (th characterIdealPolynomialFamiliesThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, A_0, A_1, A_01, E, F ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], S ext.Typed[ext.Set[Nat]], i ext.Typed[Nat], Q ext.Typed[ext.Fun2[Type0, ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, E, F, t, S, i, Q)
 }
 
@@ -231,7 +232,7 @@ func (th characterIdealPolynomialFamiliesThm) Read[S interface {
 	return characterIdealPolynomialFamiliesReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th characterIdealPolynomialFamiliesReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01, E, F Typed[Set[Type0]], t Typed[Type0], S Typed[Set[Nat]], i Typed[Nat], Q Typed[Fun2[Type0, Fun[Nat, Nat], Type0]]) Fact {
+func (th characterIdealPolynomialFamiliesReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01, E, F ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], S ext.Typed[ext.Set[Nat]], i ext.Typed[Nat], Q ext.Typed[ext.Fun2[Type0, ext.Fun[Nat, Nat], Type0]]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, E, F, t, S, i, Q)
 }
 
@@ -247,7 +248,7 @@ func (th chartPointSignatureFormulaThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th chartPointSignatureFormulaThm) At[Type0, Type1 TypePhantom](L Typed[FieldOps[Type0]], k, U, V, W Typed[Set[Type0]], t Typed[Type0], I Typed[Set[Type1]], n Typed[Nat], i, j Typed[List[Type1]], N Typed[Fun2[Fun[Nat, Type0], Type1, Prod[Set[Type0], Set[Type0]]]], valid Typed[Set[Fun[Nat, Type0]]], J Typed[Set[Nat]], ξ Typed[Fun[Nat, Type0]]) Fact {
+func (th chartPointSignatureFormulaThm) At[Type0, Type1 TypePhantom](L ext.Typed[FieldOps[Type0]], k, U, V, W ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], I ext.Typed[ext.Set[Type1]], n ext.Typed[Nat], i, j ext.Typed[List[Type1]], N ext.Typed[ext.Fun2[ext.Fun[Nat, Type0], Type1, ext.Prod[ext.Set[Type0], ext.Set[Type0]]]], valid ext.Typed[ext.Set[ext.Fun[Nat, Type0]]], J ext.Typed[ext.Set[Nat]], ξ ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(L, k, U, V, W, t, I, n, i, j, N, valid, J, ξ)
 }
 
@@ -262,7 +263,7 @@ func (th chartPointSignatureFormulaThm) Read[S interface {
 	return chartPointSignatureFormulaReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th chartPointSignatureFormulaReading[Car0]) At[Type0, Type1 TypePhantom](k, U, V, W Typed[Set[Type0]], t Typed[Type0], I Typed[Set[Type1]], n Typed[Nat], i, j Typed[List[Type1]], N Typed[Fun2[Fun[Nat, Type0], Type1, Prod[Set[Type0], Set[Type0]]]], valid Typed[Set[Fun[Nat, Type0]]], J Typed[Set[Nat]], ξ Typed[Fun[Nat, Type0]]) Fact {
+func (th chartPointSignatureFormulaReading[Car0]) At[Type0, Type1 TypePhantom](k, U, V, W ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], I ext.Typed[ext.Set[Type1]], n ext.Typed[Nat], i, j ext.Typed[List[Type1]], N ext.Typed[ext.Fun2[ext.Fun[Nat, Type0], Type1, ext.Prod[ext.Set[Type0], ext.Set[Type0]]]], valid ext.Typed[ext.Set[ext.Fun[Nat, Type0]]], J ext.Typed[ext.Set[Nat]], ξ ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(k, U, V, W, t, I, n, i, j, N, valid, J, ξ)
 }
 
@@ -278,7 +279,7 @@ func (th constantPointPolynomialBlockThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th constantPointPolynomialBlockThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, U, V, W Typed[Set[Type0]], t Typed[Type0], P Typed[Prod[Set[Type0], Set[Type0]]], T Typed[Set[Nat]]) Fact {
+func (th constantPointPolynomialBlockThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, U, V, W ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]], T ext.Typed[ext.Set[Nat]]) Fact {
 	return th.Inst[Type0]().At(L, k, U, V, W, t, P, T)
 }
 
@@ -293,7 +294,7 @@ func (th constantPointPolynomialBlockThm) Read[S interface {
 	return constantPointPolynomialBlockReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th constantPointPolynomialBlockReading[Car0]) At[Type0 TypePhantom](k, U, V, W Typed[Set[Type0]], t Typed[Type0], P Typed[Prod[Set[Type0], Set[Type0]]], T Typed[Set[Nat]]) Fact {
+func (th constantPointPolynomialBlockReading[Car0]) At[Type0 TypePhantom](k, U, V, W ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]], T ext.Typed[ext.Set[Nat]]) Fact {
 	return th.fact.At(k, U, V, W, t, P, T)
 }
 
@@ -309,7 +310,7 @@ func (th constantPointPolynomialFamiliesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th constantPointPolynomialFamiliesThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, U, V, W Typed[Set[Type0]], t Typed[Type0], T Typed[Set[Nat]], X Typed[Set[Prod[Set[Type0], Set[Type0]]]]) Fact {
+func (th constantPointPolynomialFamiliesThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, U, V, W ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], T ext.Typed[ext.Set[Nat]], X ext.Typed[ext.Set[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]]) Fact {
 	return th.Inst[Type0]().At(L, k, U, V, W, t, T, X)
 }
 
@@ -324,7 +325,7 @@ func (th constantPointPolynomialFamiliesThm) Read[S interface {
 	return constantPointPolynomialFamiliesReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th constantPointPolynomialFamiliesReading[Car0]) At[Type0 TypePhantom](k, U, V, W Typed[Set[Type0]], t Typed[Type0], T Typed[Set[Nat]], X Typed[Set[Prod[Set[Type0], Set[Type0]]]]) Fact {
+func (th constantPointPolynomialFamiliesReading[Car0]) At[Type0 TypePhantom](k, U, V, W ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], T ext.Typed[ext.Set[Nat]], X ext.Typed[ext.Set[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]]) Fact {
 	return th.fact.At(k, U, V, W, t, T, X)
 }
 
@@ -340,7 +341,7 @@ func (th curvePointParameterSignaturesThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th curvePointParameterSignaturesThm) At[Type0, Type1 TypePhantom](L Typed[FieldOps[Type0]], k, U, V, W, E, F Typed[Set[Type0]], t Typed[Type0], I, Afix Typed[Set[Type1]], o Typed[Type1], p_0 Typed[Prod[Set[Type0], Set[Type0]]], fixed Typed[Fun[Type1, Prod[Set[Type0], Set[Type0]]]]) Fact {
+func (th curvePointParameterSignaturesThm) At[Type0, Type1 TypePhantom](L ext.Typed[FieldOps[Type0]], k, U, V, W, E, F ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], I, Afix ext.Typed[ext.Set[Type1]], o ext.Typed[Type1], p_0 ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]], fixed ext.Typed[ext.Fun[Type1, ext.Prod[ext.Set[Type0], ext.Set[Type0]]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(L, k, U, V, W, E, F, t, I, Afix, o, p_0, fixed)
 }
 
@@ -355,7 +356,7 @@ func (th curvePointParameterSignaturesThm) Read[S interface {
 	return curvePointParameterSignaturesReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th curvePointParameterSignaturesReading[Car0]) At[Type0, Type1 TypePhantom](k, U, V, W, E, F Typed[Set[Type0]], t Typed[Type0], I, Afix Typed[Set[Type1]], o Typed[Type1], p_0 Typed[Prod[Set[Type0], Set[Type0]]], fixed Typed[Fun[Type1, Prod[Set[Type0], Set[Type0]]]]) Fact {
+func (th curvePointParameterSignaturesReading[Car0]) At[Type0, Type1 TypePhantom](k, U, V, W, E, F ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], I, Afix ext.Typed[ext.Set[Type1]], o ext.Typed[Type1], p_0 ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]], fixed ext.Typed[ext.Fun[Type1, ext.Prod[ext.Set[Type0], ext.Set[Type0]]]]) Fact {
 	return th.fact.At(k, U, V, W, E, F, t, I, Afix, o, p_0, fixed)
 }
 
@@ -371,7 +372,7 @@ func (th curvePointPolynomialPresentationsThm) Inst(bindA, bindB TypeBinding) Fa
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th curvePointPolynomialPresentationsThm) At[Type0, Type1 TypePhantom](L Typed[FieldOps[Type0]], k, U, V, W, E Typed[Set[Type0]], t Typed[Type0], T, S Typed[Set[Nat]], slot Typed[Fun[Type0, Nat]], i Typed[Nat], D Typed[Fun2[Bool, Fun[Fun[Nat, Nat], Type0], Bool]], M Typed[Set[Type0]], N Typed[Fun2[Bool, Type0, Bool]], H Typed[Fun2[Type0, Fun[Nat, Nat], Type0]], G Typed[Fun3[Bool, Type0, Fun[Nat, Nat], Type0]], c Typed[Fun[Fun[Nat, Nat], Type0]], d Typed[Fun2[Bool, Fun[Nat, Nat], Type0]], I, Afix Typed[Set[Type1]], o Typed[Type1], X Typed[Set[Prod[Set[Type0], Set[Type0]]]], p_0 Typed[Prod[Set[Type0], Set[Type0]]], fixed Typed[Fun[Type1, Prod[Set[Type0], Set[Type0]]]], j Typed[Fun2[Type1, Nat, Nat]]) Fact {
+func (th curvePointPolynomialPresentationsThm) At[Type0, Type1 TypePhantom](L ext.Typed[FieldOps[Type0]], k, U, V, W, E ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], T, S ext.Typed[ext.Set[Nat]], slot ext.Typed[ext.Fun[Type0, Nat]], i ext.Typed[Nat], D ext.Typed[ext.Fun2[Bool, ext.Fun[ext.Fun[Nat, Nat], Type0], Bool]], M ext.Typed[ext.Set[Type0]], N ext.Typed[ext.Fun2[Bool, Type0, Bool]], H ext.Typed[ext.Fun2[Type0, ext.Fun[Nat, Nat], Type0]], G ext.Typed[ext.Fun3[Bool, Type0, ext.Fun[Nat, Nat], Type0]], c ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]], d ext.Typed[ext.Fun2[Bool, ext.Fun[Nat, Nat], Type0]], I, Afix ext.Typed[ext.Set[Type1]], o ext.Typed[Type1], X ext.Typed[ext.Set[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]], p_0 ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]], fixed ext.Typed[ext.Fun[Type1, ext.Prod[ext.Set[Type0], ext.Set[Type0]]]], j ext.Typed[ext.Fun2[Type1, Nat, Nat]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(L, k, U, V, W, E, t, T, S, slot, i, D, M, N, H, G, c, d, I, Afix, o, X, p_0, fixed, j)
 }
 
@@ -386,7 +387,7 @@ func (th curvePointPolynomialPresentationsThm) Read[S interface {
 	return curvePointPolynomialPresentationsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th curvePointPolynomialPresentationsReading[Car0]) At[Type0, Type1 TypePhantom](k, U, V, W, E Typed[Set[Type0]], t Typed[Type0], T, S Typed[Set[Nat]], slot Typed[Fun[Type0, Nat]], i Typed[Nat], D Typed[Fun2[Bool, Fun[Fun[Nat, Nat], Type0], Bool]], M Typed[Set[Type0]], N Typed[Fun2[Bool, Type0, Bool]], H Typed[Fun2[Type0, Fun[Nat, Nat], Type0]], G Typed[Fun3[Bool, Type0, Fun[Nat, Nat], Type0]], c Typed[Fun[Fun[Nat, Nat], Type0]], d Typed[Fun2[Bool, Fun[Nat, Nat], Type0]], I, Afix Typed[Set[Type1]], o Typed[Type1], X Typed[Set[Prod[Set[Type0], Set[Type0]]]], p_0 Typed[Prod[Set[Type0], Set[Type0]]], fixed Typed[Fun[Type1, Prod[Set[Type0], Set[Type0]]]], j Typed[Fun2[Type1, Nat, Nat]]) Fact {
+func (th curvePointPolynomialPresentationsReading[Car0]) At[Type0, Type1 TypePhantom](k, U, V, W, E ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], T, S ext.Typed[ext.Set[Nat]], slot ext.Typed[ext.Fun[Type0, Nat]], i ext.Typed[Nat], D ext.Typed[ext.Fun2[Bool, ext.Fun[ext.Fun[Nat, Nat], Type0], Bool]], M ext.Typed[ext.Set[Type0]], N ext.Typed[ext.Fun2[Bool, Type0, Bool]], H ext.Typed[ext.Fun2[Type0, ext.Fun[Nat, Nat], Type0]], G ext.Typed[ext.Fun3[Bool, Type0, ext.Fun[Nat, Nat], Type0]], c ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]], d ext.Typed[ext.Fun2[Bool, ext.Fun[Nat, Nat], Type0]], I, Afix ext.Typed[ext.Set[Type1]], o ext.Typed[Type1], X ext.Typed[ext.Set[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]], p_0 ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]], fixed ext.Typed[ext.Fun[Type1, ext.Prod[ext.Set[Type0], ext.Set[Type0]]]], j ext.Typed[ext.Fun2[Type1, Nat, Nat]]) Fact {
 	return th.fact.At(k, U, V, W, E, t, T, S, slot, i, D, M, N, H, G, c, d, I, Afix, o, X, p_0, fixed, j)
 }
 
@@ -402,7 +403,7 @@ func (th curvePointSignatureCoverageThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th curvePointSignatureCoverageThm) At[Type0, Type1 TypePhantom](L Typed[FieldOps[Type0]], k, U, V, W, E Typed[Set[Type0]], t Typed[Type0], T Typed[Set[Nat]], slot Typed[Fun[Type0, Nat]], i Typed[Nat], D Typed[Fun2[Bool, Fun[Fun[Nat, Nat], Type0], Bool]], M Typed[Set[Type0]], N Typed[Fun2[Bool, Type0, Bool]], H Typed[Fun2[Type0, Fun[Nat, Nat], Type0]], G Typed[Fun3[Bool, Type0, Fun[Nat, Nat], Type0]], c Typed[Fun[Fun[Nat, Nat], Type0]], d Typed[Fun2[Bool, Fun[Nat, Nat], Type0]], I, Afix Typed[Set[Type1]], o Typed[Type1], X Typed[Set[Prod[Set[Type0], Set[Type0]]]], p_0 Typed[Prod[Set[Type0], Set[Type0]]], fixed Typed[Fun[Type1, Prod[Set[Type0], Set[Type0]]]], j Typed[Fun2[Type1, Nat, Nat]]) Fact {
+func (th curvePointSignatureCoverageThm) At[Type0, Type1 TypePhantom](L ext.Typed[FieldOps[Type0]], k, U, V, W, E ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], T ext.Typed[ext.Set[Nat]], slot ext.Typed[ext.Fun[Type0, Nat]], i ext.Typed[Nat], D ext.Typed[ext.Fun2[Bool, ext.Fun[ext.Fun[Nat, Nat], Type0], Bool]], M ext.Typed[ext.Set[Type0]], N ext.Typed[ext.Fun2[Bool, Type0, Bool]], H ext.Typed[ext.Fun2[Type0, ext.Fun[Nat, Nat], Type0]], G ext.Typed[ext.Fun3[Bool, Type0, ext.Fun[Nat, Nat], Type0]], c ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]], d ext.Typed[ext.Fun2[Bool, ext.Fun[Nat, Nat], Type0]], I, Afix ext.Typed[ext.Set[Type1]], o ext.Typed[Type1], X ext.Typed[ext.Set[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]], p_0 ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]], fixed ext.Typed[ext.Fun[Type1, ext.Prod[ext.Set[Type0], ext.Set[Type0]]]], j ext.Typed[ext.Fun2[Type1, Nat, Nat]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(L, k, U, V, W, E, t, T, slot, i, D, M, N, H, G, c, d, I, Afix, o, X, p_0, fixed, j)
 }
 
@@ -417,7 +418,7 @@ func (th curvePointSignatureCoverageThm) Read[S interface {
 	return curvePointSignatureCoverageReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th curvePointSignatureCoverageReading[Car0]) At[Type0, Type1 TypePhantom](k, U, V, W, E Typed[Set[Type0]], t Typed[Type0], T Typed[Set[Nat]], slot Typed[Fun[Type0, Nat]], i Typed[Nat], D Typed[Fun2[Bool, Fun[Fun[Nat, Nat], Type0], Bool]], M Typed[Set[Type0]], N Typed[Fun2[Bool, Type0, Bool]], H Typed[Fun2[Type0, Fun[Nat, Nat], Type0]], G Typed[Fun3[Bool, Type0, Fun[Nat, Nat], Type0]], c Typed[Fun[Fun[Nat, Nat], Type0]], d Typed[Fun2[Bool, Fun[Nat, Nat], Type0]], I, Afix Typed[Set[Type1]], o Typed[Type1], X Typed[Set[Prod[Set[Type0], Set[Type0]]]], p_0 Typed[Prod[Set[Type0], Set[Type0]]], fixed Typed[Fun[Type1, Prod[Set[Type0], Set[Type0]]]], j Typed[Fun2[Type1, Nat, Nat]]) Fact {
+func (th curvePointSignatureCoverageReading[Car0]) At[Type0, Type1 TypePhantom](k, U, V, W, E ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], T ext.Typed[ext.Set[Nat]], slot ext.Typed[ext.Fun[Type0, Nat]], i ext.Typed[Nat], D ext.Typed[ext.Fun2[Bool, ext.Fun[ext.Fun[Nat, Nat], Type0], Bool]], M ext.Typed[ext.Set[Type0]], N ext.Typed[ext.Fun2[Bool, Type0, Bool]], H ext.Typed[ext.Fun2[Type0, ext.Fun[Nat, Nat], Type0]], G ext.Typed[ext.Fun3[Bool, Type0, ext.Fun[Nat, Nat], Type0]], c ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]], d ext.Typed[ext.Fun2[Bool, ext.Fun[Nat, Nat], Type0]], I, Afix ext.Typed[ext.Set[Type1]], o ext.Typed[Type1], X ext.Typed[ext.Set[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]], p_0 ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]], fixed ext.Typed[ext.Fun[Type1, ext.Prod[ext.Set[Type0], ext.Set[Type0]]]], j ext.Typed[ext.Fun2[Type1, Nat, Nat]]) Fact {
 	return th.fact.At(k, U, V, W, E, t, T, slot, i, D, M, N, H, G, c, d, I, Afix, o, X, p_0, fixed, j)
 }
 
@@ -433,7 +434,7 @@ func (th finiteTaggedBlocksThm) Inst(bindC, bindB, bindA TypeBinding) Fact {
 	return Inst(th.entry, bindC, bindB, bindA)
 }
 
-func (th finiteTaggedBlocksThm) At[Type0, Type1, Type2 TypePhantom](E Typed[Set[Type0]], T Typed[Set[Nat]], J Typed[Set[Type1]], d Typed[Type1], k Typed[Set[Type2]], j Typed[Fun2[Type0, Nat, Nat]], W Typed[Fun3[Type0, Type1, Fun[Nat, Type2], Bool]]) Fact {
+func (th finiteTaggedBlocksThm) At[Type0, Type1, Type2 TypePhantom](E ext.Typed[ext.Set[Type0]], T ext.Typed[ext.Set[Nat]], J ext.Typed[ext.Set[Type1]], d ext.Typed[Type1], k ext.Typed[ext.Set[Type2]], j ext.Typed[ext.Fun2[Type0, Nat, Nat]], W ext.Typed[ext.Fun3[Type0, Type1, ext.Fun[Nat, Type2], Bool]]) Fact {
 	return th.Inst(TypeBinder.BindC[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindA[Type2]()).At(E, T, J, d, k, j, W)
 }
 
@@ -445,7 +446,7 @@ func (th finiteTaggedBlocksThm) Read(instance any) finiteTaggedBlocksReading {
 	return finiteTaggedBlocksReading{fact: Read(th.entry, instance)}
 }
 
-func (th finiteTaggedBlocksReading) At[Type0, Type1, Type2 TypePhantom](T Typed[Set[Nat]], J Typed[Set[Type1]], d Typed[Type1], k Typed[Set[Type2]], j Typed[Fun2[Type0, Nat, Nat]], W Typed[Fun3[Type0, Type1, Fun[Nat, Type2], Bool]]) Fact {
+func (th finiteTaggedBlocksReading) At[Type0, Type1, Type2 TypePhantom](T ext.Typed[ext.Set[Nat]], J ext.Typed[ext.Set[Type1]], d ext.Typed[Type1], k ext.Typed[ext.Set[Type2]], j ext.Typed[ext.Fun2[Type0, Nat, Nat]], W ext.Typed[ext.Fun3[Type0, Type1, ext.Fun[Nat, Type2], Bool]]) Fact {
 	return th.fact.At(T, J, d, k, j, W)
 }
 
@@ -461,7 +462,7 @@ func (th fixedAndAffinePointSignaturesThm) Inst(bindB, bindC, bindA TypeBinding)
 	return Inst(th.entry, bindB, bindC, bindA)
 }
 
-func (th fixedAndAffinePointSignaturesThm) At[Type0, Type1, Type2 TypePhantom](I, Afix Typed[Set[Type0]], o Typed[Type0], Y, A_0, X Typed[Set[Type1]], p_0 Typed[Type1], fixed Typed[Fun[Type0, Type1]], k Typed[Set[Type2]], e Typed[Type2], T Typed[Set[Nat]], j Typed[Fun2[Type0, Nat, Nat]], W Typed[Fun2[Bool, Fun[Nat, Type2], Bool]], N Typed[Fun2[Bool, Fun[Nat, Type2], Type1]], F Typed[Fun2[Type1, Fun[Nat, Type2], Bool]]) Fact {
+func (th fixedAndAffinePointSignaturesThm) At[Type0, Type1, Type2 TypePhantom](I, Afix ext.Typed[ext.Set[Type0]], o ext.Typed[Type0], Y, A_0, X ext.Typed[ext.Set[Type1]], p_0 ext.Typed[Type1], fixed ext.Typed[ext.Fun[Type0, Type1]], k ext.Typed[ext.Set[Type2]], e ext.Typed[Type2], T ext.Typed[ext.Set[Nat]], j ext.Typed[ext.Fun2[Type0, Nat, Nat]], W ext.Typed[ext.Fun2[Bool, ext.Fun[Nat, Type2], Bool]], N ext.Typed[ext.Fun2[Bool, ext.Fun[Nat, Type2], Type1]], F ext.Typed[ext.Fun2[Type1, ext.Fun[Nat, Type2], Bool]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindA[Type2]()).At(I, Afix, o, Y, A_0, X, p_0, fixed, k, e, T, j, W, N, F)
 }
 
@@ -473,7 +474,7 @@ func (th fixedAndAffinePointSignaturesThm) Read(instance any) fixedAndAffinePoin
 	return fixedAndAffinePointSignaturesReading{fact: Read(th.entry, instance)}
 }
 
-func (th fixedAndAffinePointSignaturesReading) At[Type0, Type1, Type2 TypePhantom](Afix Typed[Set[Type0]], o *Member[Type0, on.Any], Y, A_0, X Typed[Set[Type1]], p_0 Typed[Type1], fixed Typed[Fun[Type0, Type1]], k Typed[Set[Type2]], e Typed[Type2], T Typed[Set[Nat]], j Typed[Fun2[Type0, Nat, Nat]], W Typed[Fun2[Bool, Fun[Nat, Type2], Bool]], N Typed[Fun2[Bool, Fun[Nat, Type2], Type1]], F Typed[Fun2[Type1, Fun[Nat, Type2], Bool]]) proof.PremiseGroup {
+func (th fixedAndAffinePointSignaturesReading) At[Type0, Type1, Type2 TypePhantom](Afix ext.Typed[ext.Set[Type0]], o *proof.Member[Type0, on.Any], Y, A_0, X ext.Typed[ext.Set[Type1]], p_0 ext.Typed[Type1], fixed ext.Typed[ext.Fun[Type0, Type1]], k ext.Typed[ext.Set[Type2]], e ext.Typed[Type2], T ext.Typed[ext.Set[Nat]], j ext.Typed[ext.Fun2[Type0, Nat, Nat]], W ext.Typed[ext.Fun2[Bool, ext.Fun[Nat, Type2], Bool]], N ext.Typed[ext.Fun2[Bool, ext.Fun[Nat, Type2], Type1]], F ext.Typed[ext.Fun2[Type1, ext.Fun[Nat, Type2], Bool]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(Afix, o, Y, A_0, X, p_0, fixed, k, e, T, j, W, N, F), o)
 }
 
@@ -489,7 +490,7 @@ func (th pinnedSignatureWitnessesThm) Inst(bindB, bindA, bindC, bindD TypeBindin
 	return Inst(th.entry, bindB, bindA, bindC, bindD)
 }
 
-func (th pinnedSignatureWitnessesThm) At[Type0, Type1, Type2, Type3 TypePhantom](I Typed[Set[Type0]], o Typed[Type0], k Typed[Set[Type1]], S Typed[Set[Type2]], W Typed[Fun2[Type2, Fun[Nat, Type1], Bool]], N Typed[Fun3[Type2, Fun[Nat, Type1], Type0, Type3]], allow, T Typed[Set[Fun[Type0, Type3]]], aff Typed[Set[Type3]], pin Typed[Fun2[Type3, Fun[Nat, Type1], Bool]], p Typed[Type3]) Fact {
+func (th pinnedSignatureWitnessesThm) At[Type0, Type1, Type2, Type3 TypePhantom](I ext.Typed[ext.Set[Type0]], o ext.Typed[Type0], k ext.Typed[ext.Set[Type1]], S ext.Typed[ext.Set[Type2]], W ext.Typed[ext.Fun2[Type2, ext.Fun[Nat, Type1], Bool]], N ext.Typed[ext.Fun3[Type2, ext.Fun[Nat, Type1], Type0, Type3]], allow, T ext.Typed[ext.Set[ext.Fun[Type0, Type3]]], aff ext.Typed[ext.Set[Type3]], pin ext.Typed[ext.Fun2[Type3, ext.Fun[Nat, Type1], Bool]], p ext.Typed[Type3]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindC[Type2](), TypeBinder.BindD[Type3]()).At(I, o, k, S, W, N, allow, T, aff, pin, p)
 }
 
@@ -501,7 +502,7 @@ func (th pinnedSignatureWitnessesThm) Read(instance any) pinnedSignatureWitnesse
 	return pinnedSignatureWitnessesReading{fact: Read(th.entry, instance)}
 }
 
-func (th pinnedSignatureWitnessesReading) At[Type0, Type1, Type2, Type3 TypePhantom](k Typed[Set[Type1]], S Typed[Set[Type2]], W Typed[Fun2[Type2, Fun[Nat, Type1], Bool]], N Typed[Fun3[Type2, Fun[Nat, Type1], Type0, Type3]], allow, T Typed[Set[Fun[Type0, Type3]]], aff Typed[Set[Type3]], pin Typed[Fun2[Type3, Fun[Nat, Type1], Bool]], p Typed[Type3]) Fact {
+func (th pinnedSignatureWitnessesReading) At[Type0, Type1, Type2, Type3 TypePhantom](k ext.Typed[ext.Set[Type1]], S ext.Typed[ext.Set[Type2]], W ext.Typed[ext.Fun2[Type2, ext.Fun[Nat, Type1], Bool]], N ext.Typed[ext.Fun3[Type2, ext.Fun[Nat, Type1], Type0, Type3]], allow, T ext.Typed[ext.Set[ext.Fun[Type0, Type3]]], aff ext.Typed[ext.Set[Type3]], pin ext.Typed[ext.Fun2[Type3, ext.Fun[Nat, Type1], Bool]], p ext.Typed[Type3]) Fact {
 	return th.fact.At(k, S, W, N, allow, T, aff, pin, p)
 }
 
@@ -517,7 +518,7 @@ func (th taggedChartPointPolynomialsThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th taggedChartPointPolynomialsThm) At[Type0, Type1 TypePhantom](L Typed[FieldOps[Type0]], k, U, V, W, E Typed[Set[Type0]], t Typed[Type0], slot Typed[Fun[Type0, Nat]], i Typed[Nat], I Typed[Set[Type1]], T, S Typed[Set[Nat]], j Typed[Fun2[Type1, Nat, Nat]], X Typed[Set[Prod[Set[Type0], Set[Type0]]]], θ Typed[Fun[Type1, Prod[Bool, Prod[Bool, Prod[Set[Type0], Set[Type0]]]]]], D Typed[Fun2[Bool, Fun[Fun[Nat, Nat], Type0], Bool]], M Typed[Set[Type0]], N Typed[Fun2[Bool, Type0, Bool]], H Typed[Fun2[Type0, Fun[Nat, Nat], Type0]], G Typed[Fun3[Bool, Type0, Fun[Nat, Nat], Type0]], c Typed[Fun[Fun[Nat, Nat], Type0]], d Typed[Fun2[Bool, Fun[Nat, Nat], Type0]], Q_0, Q_1 Typed[Fun2[Prod[Set[Type0], Set[Type0]], Type0, Bool]], q_0, q_1 Typed[Fun[Prod[Set[Type0], Set[Type0]], Type0]]) Fact {
+func (th taggedChartPointPolynomialsThm) At[Type0, Type1 TypePhantom](L ext.Typed[FieldOps[Type0]], k, U, V, W, E ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], slot ext.Typed[ext.Fun[Type0, Nat]], i ext.Typed[Nat], I ext.Typed[ext.Set[Type1]], T, S ext.Typed[ext.Set[Nat]], j ext.Typed[ext.Fun2[Type1, Nat, Nat]], X ext.Typed[ext.Set[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]], θ ext.Typed[ext.Fun[Type1, ext.Prod[Bool, ext.Prod[Bool, ext.Prod[ext.Set[Type0], ext.Set[Type0]]]]]], D ext.Typed[ext.Fun2[Bool, ext.Fun[ext.Fun[Nat, Nat], Type0], Bool]], M ext.Typed[ext.Set[Type0]], N ext.Typed[ext.Fun2[Bool, Type0, Bool]], H ext.Typed[ext.Fun2[Type0, ext.Fun[Nat, Nat], Type0]], G ext.Typed[ext.Fun3[Bool, Type0, ext.Fun[Nat, Nat], Type0]], c ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]], d ext.Typed[ext.Fun2[Bool, ext.Fun[Nat, Nat], Type0]], Q_0, Q_1 ext.Typed[ext.Fun2[ext.Prod[ext.Set[Type0], ext.Set[Type0]], Type0, Bool]], q_0, q_1 ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Set[Type0]], Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(L, k, U, V, W, E, t, slot, i, I, T, S, j, X, θ, D, M, N, H, G, c, d, Q_0, Q_1, q_0, q_1)
 }
 
@@ -532,7 +533,7 @@ func (th taggedChartPointPolynomialsThm) Read[S interface {
 	return taggedChartPointPolynomialsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th taggedChartPointPolynomialsReading[Car0]) At[Type0, Type1 TypePhantom](k, U, V, W, E Typed[Set[Type0]], t Typed[Type0], slot Typed[Fun[Type0, Nat]], i Typed[Nat], I Typed[Set[Type1]], T, S Typed[Set[Nat]], j Typed[Fun2[Type1, Nat, Nat]], X Typed[Set[Prod[Set[Type0], Set[Type0]]]], θ Typed[Fun[Type1, Prod[Bool, Prod[Bool, Prod[Set[Type0], Set[Type0]]]]]], D Typed[Fun2[Bool, Fun[Fun[Nat, Nat], Type0], Bool]], M Typed[Set[Type0]], N Typed[Fun2[Bool, Type0, Bool]], H Typed[Fun2[Type0, Fun[Nat, Nat], Type0]], G Typed[Fun3[Bool, Type0, Fun[Nat, Nat], Type0]], c Typed[Fun[Fun[Nat, Nat], Type0]], d Typed[Fun2[Bool, Fun[Nat, Nat], Type0]], Q_0, Q_1 Typed[Fun2[Prod[Set[Type0], Set[Type0]], Type0, Bool]], q_0, q_1 Typed[Fun[Prod[Set[Type0], Set[Type0]], Type0]]) Fact {
+func (th taggedChartPointPolynomialsReading[Car0]) At[Type0, Type1 TypePhantom](k, U, V, W, E ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], slot ext.Typed[ext.Fun[Type0, Nat]], i ext.Typed[Nat], I ext.Typed[ext.Set[Type1]], T, S ext.Typed[ext.Set[Nat]], j ext.Typed[ext.Fun2[Type1, Nat, Nat]], X ext.Typed[ext.Set[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]], θ ext.Typed[ext.Fun[Type1, ext.Prod[Bool, ext.Prod[Bool, ext.Prod[ext.Set[Type0], ext.Set[Type0]]]]]], D ext.Typed[ext.Fun2[Bool, ext.Fun[ext.Fun[Nat, Nat], Type0], Bool]], M ext.Typed[ext.Set[Type0]], N ext.Typed[ext.Fun2[Bool, Type0, Bool]], H ext.Typed[ext.Fun2[Type0, ext.Fun[Nat, Nat], Type0]], G ext.Typed[ext.Fun3[Bool, Type0, ext.Fun[Nat, Nat], Type0]], c ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]], d ext.Typed[ext.Fun2[Bool, ext.Fun[Nat, Nat], Type0]], Q_0, Q_1 ext.Typed[ext.Fun2[ext.Prod[ext.Set[Type0], ext.Set[Type0]], Type0, Bool]], q_0, q_1 ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Set[Type0]], Type0]]) Fact {
 	return th.fact.At(k, U, V, W, E, t, slot, i, I, T, S, j, X, θ, D, M, N, H, G, c, d, Q_0, Q_1, q_0, q_1)
 }
 
@@ -548,7 +549,7 @@ func (th taggedPointAssignmentsThm) Inst(bindC, bindB, bindA, bindD TypeBinding)
 	return Inst(th.entry, bindC, bindB, bindA, bindD)
 }
 
-func (th taggedPointAssignmentsThm) At[Type0, Type1, Type2, Type3 TypePhantom](I Typed[Set[Type0]], T Typed[Set[Nat]], J Typed[Set[Type1]], d Typed[Type1], k Typed[Set[Type2]], j Typed[Fun2[Type0, Nat, Nat]], W Typed[Fun3[Type0, Type1, Fun[Nat, Type2], Bool]], N Typed[Fun3[Type0, Type1, Fun[Nat, Type2], Type3]], F Typed[Fun3[Type0, Type3, Fun[Nat, Type2], Bool]], P Typed[Fun2[Type0, Type3, Bool]]) Fact {
+func (th taggedPointAssignmentsThm) At[Type0, Type1, Type2, Type3 TypePhantom](I ext.Typed[ext.Set[Type0]], T ext.Typed[ext.Set[Nat]], J ext.Typed[ext.Set[Type1]], d ext.Typed[Type1], k ext.Typed[ext.Set[Type2]], j ext.Typed[ext.Fun2[Type0, Nat, Nat]], W ext.Typed[ext.Fun3[Type0, Type1, ext.Fun[Nat, Type2], Bool]], N ext.Typed[ext.Fun3[Type0, Type1, ext.Fun[Nat, Type2], Type3]], F ext.Typed[ext.Fun3[Type0, Type3, ext.Fun[Nat, Type2], Bool]], P ext.Typed[ext.Fun2[Type0, Type3, Bool]]) Fact {
 	return th.Inst(TypeBinder.BindC[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindA[Type2](), TypeBinder.BindD[Type3]()).At(I, T, J, d, k, j, W, N, F, P)
 }
 
@@ -560,6 +561,6 @@ func (th taggedPointAssignmentsThm) Read(instance any) taggedPointAssignmentsRea
 	return taggedPointAssignmentsReading{fact: Read(th.entry, instance)}
 }
 
-func (th taggedPointAssignmentsReading) At[Type0, Type1, Type2, Type3 TypePhantom](T Typed[Set[Nat]], J Typed[Set[Type1]], d Typed[Type1], k Typed[Set[Type2]], j Typed[Fun2[Type0, Nat, Nat]], W Typed[Fun3[Type0, Type1, Fun[Nat, Type2], Bool]], N Typed[Fun3[Type0, Type1, Fun[Nat, Type2], Type3]], F Typed[Fun3[Type0, Type3, Fun[Nat, Type2], Bool]], P Typed[Fun2[Type0, Type3, Bool]]) Fact {
+func (th taggedPointAssignmentsReading) At[Type0, Type1, Type2, Type3 TypePhantom](T ext.Typed[ext.Set[Nat]], J ext.Typed[ext.Set[Type1]], d ext.Typed[Type1], k ext.Typed[ext.Set[Type2]], j ext.Typed[ext.Fun2[Type0, Nat, Nat]], W ext.Typed[ext.Fun3[Type0, Type1, ext.Fun[Nat, Type2], Bool]], N ext.Typed[ext.Fun3[Type0, Type1, ext.Fun[Nat, Type2], Type3]], F ext.Typed[ext.Fun3[Type0, Type3, ext.Fun[Nat, Type2], Bool]], P ext.Typed[ext.Fun2[Type0, Type3, Bool]]) Fact {
 	return th.fact.At(T, J, d, k, j, W, N, F, P)
 }

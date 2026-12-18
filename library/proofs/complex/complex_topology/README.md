@@ -96,6 +96,9 @@ convergent sequence is Cauchy, read at the plane's metric).
 | `LimitIffDistanceToZero` | `a ⟶ l ⇔ (λn. \|a(n) − l\|) ⟶ &0` |
 | `GeometricStepsConverge` | `&0 ≤ q ∧ q < &1 ∧ (∀n ≥ N. \|a(n + 1) − a(n)\| ≤ qⁿ) ⇒ ∃l. a ⟶ l` |
 | `BolzanoWeierstrass` | `(∀n. \|a(n)\| ≤ B) ⇒ ∃σ l. (∀j. σ(j) < σ(j + 1)) ∧ a ∘ σ ⟶ l` |
+| `ConvergentByTailBound` | A complex sequence whose later terms stay within a vanishing ρ(n) of a(n) converges. |
+| `LimitEventualSqueeze` | A complex sequence tends to l when from some N on it stays within a vanishing g(n) of a sequence tending to l. |
+| `LimitShiftedSqueeze` | A complex sequence tends to l when its shift stays within a vanishing g(n) of a sequence tending to l. |
 
 ## Limits at a point (limits.go)
 

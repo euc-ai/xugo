@@ -8,6 +8,7 @@ package complex_log
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	"github.com/euc-ai/xugo/library/registry"
@@ -32,7 +33,7 @@ func (th argBoundsThm) DepName() string { return th.entry.Name }
 
 func (th argBoundsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th argBoundsThm) At(z Typed[Complex]) Fact {
+func (th argBoundsThm) At(z ext.Typed[Complex]) Fact {
 	return At(th.entry, z)
 }
 
@@ -44,7 +45,7 @@ func (th argContinuousThm) DepName() string { return th.entry.Name }
 
 func (th argContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th argContinuousThm) At(z Typed[Complex]) Fact {
+func (th argContinuousThm) At(z ext.Typed[Complex]) Fact {
 	return At(th.entry, z)
 }
 
@@ -56,7 +57,7 @@ func (th argHalfAngleThm) DepName() string { return th.entry.Name }
 
 func (th argHalfAngleThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th argHalfAngleThm) At(z Typed[Complex]) Fact {
+func (th argHalfAngleThm) At(z ext.Typed[Complex]) Fact {
 	return At(th.entry, z)
 }
 
@@ -68,7 +69,7 @@ func (th argNegativeRealThm) DepName() string { return th.entry.Name }
 
 func (th argNegativeRealThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th argNegativeRealThm) At(x Typed[Real]) Fact {
+func (th argNegativeRealThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -80,7 +81,7 @@ func (th argPolarThm) DepName() string { return th.entry.Name }
 
 func (th argPolarThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th argPolarThm) At(z Typed[Complex]) Fact {
+func (th argPolarThm) At(z ext.Typed[Complex]) Fact {
 	return At(th.entry, z)
 }
 
@@ -92,7 +93,7 @@ func (th argPositiveRealThm) DepName() string { return th.entry.Name }
 
 func (th argPositiveRealThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th argPositiveRealThm) At(x Typed[Real]) Fact {
+func (th argPositiveRealThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -104,7 +105,7 @@ func (th argSpecThm) DepName() string { return th.entry.Name }
 
 func (th argSpecThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th argSpecThm) At(z Typed[Complex]) Fact {
+func (th argSpecThm) At(z ext.Typed[Complex]) Fact {
 	return At(th.entry, z)
 }
 
@@ -116,7 +117,7 @@ func (th argUniqueThm) DepName() string { return th.entry.Name }
 
 func (th argUniqueThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th argUniqueThm) At(z Typed[Complex], t Typed[Real]) Fact {
+func (th argUniqueThm) At(z ext.Typed[Complex], t ext.Typed[Real]) Fact {
 	return At(th.entry, z, t)
 }
 
@@ -132,7 +133,7 @@ func (th complexArgDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th complexArgDefThm) At(z Typed[Complex]) Fact {
+func (th complexArgDefThm) At(z ext.Typed[Complex]) Fact {
 	return At(th.entry, z)
 }
 
@@ -148,7 +149,7 @@ func (th complexLogDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th complexLogDefThm) At(z Typed[Complex]) Fact {
+func (th complexLogDefThm) At(z ext.Typed[Complex]) Fact {
 	return At(th.entry, z)
 }
 
@@ -160,7 +161,7 @@ func (th expLogThm) DepName() string { return th.entry.Name }
 
 func (th expLogThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th expLogThm) At(z Typed[Complex]) Fact {
+func (th expLogThm) At(z ext.Typed[Complex]) Fact {
 	return At(th.entry, z)
 }
 
@@ -172,7 +173,7 @@ func (th logContinuousThm) DepName() string { return th.entry.Name }
 
 func (th logContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th logContinuousThm) At(z Typed[Complex]) Fact {
+func (th logContinuousThm) At(z ext.Typed[Complex]) Fact {
 	return At(th.entry, z)
 }
 
@@ -184,7 +185,7 @@ func (th logDerivativeThm) DepName() string { return th.entry.Name }
 
 func (th logDerivativeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th logDerivativeThm) At(z Typed[Complex]) Fact {
+func (th logDerivativeThm) At(z ext.Typed[Complex]) Fact {
 	return At(th.entry, z)
 }
 
@@ -196,7 +197,7 @@ func (th logExpThm) DepName() string { return th.entry.Name }
 
 func (th logExpThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th logExpThm) At(z Typed[Complex]) Fact {
+func (th logExpThm) At(z ext.Typed[Complex]) Fact {
 	return At(th.entry, z)
 }
 
@@ -208,7 +209,7 @@ func (th logPartsThm) DepName() string { return th.entry.Name }
 
 func (th logPartsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th logPartsThm) At(z Typed[Complex]) Fact {
+func (th logPartsThm) At(z ext.Typed[Complex]) Fact {
 	return At(th.entry, z)
 }
 
@@ -220,7 +221,7 @@ func (th logPositiveRealThm) DepName() string { return th.entry.Name }
 
 func (th logPositiveRealThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th logPositiveRealThm) At(x Typed[Real]) Fact {
+func (th logPositiveRealThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -232,7 +233,7 @@ func (th polarFormExistsThm) DepName() string { return th.entry.Name }
 
 func (th polarFormExistsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th polarFormExistsThm) At(z Typed[Complex]) Fact {
+func (th polarFormExistsThm) At(z ext.Typed[Complex]) Fact {
 	return At(th.entry, z)
 }
 
@@ -244,7 +245,7 @@ func (th polarPartsThm) DepName() string { return th.entry.Name }
 
 func (th polarPartsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th polarPartsThm) At(z Typed[Complex], r, t Typed[Real]) Fact {
+func (th polarPartsThm) At(z ext.Typed[Complex], r, t ext.Typed[Real]) Fact {
 	return At(th.entry, z, r, t)
 }
 
@@ -256,7 +257,7 @@ func (th slitPlaneAbsPosThm) DepName() string { return th.entry.Name }
 
 func (th slitPlaneAbsPosThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th slitPlaneAbsPosThm) At(z Typed[Complex]) Fact {
+func (th slitPlaneAbsPosThm) At(z ext.Typed[Complex]) Fact {
 	return At(th.entry, z)
 }
 
@@ -280,7 +281,7 @@ func (th slitPlaneIffThm) DepName() string { return th.entry.Name }
 
 func (th slitPlaneIffThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th slitPlaneIffThm) At(z Typed[Complex]) Fact {
+func (th slitPlaneIffThm) At(z ext.Typed[Complex]) Fact {
 	return At(th.entry, z)
 }
 
@@ -292,6 +293,6 @@ func (th slitPlaneNearOneThm) DepName() string { return th.entry.Name }
 
 func (th slitPlaneNearOneThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th slitPlaneNearOneThm) At(w Typed[Complex]) Fact {
+func (th slitPlaneNearOneThm) At(w ext.Typed[Complex]) Fact {
 	return At(th.entry, w)
 }

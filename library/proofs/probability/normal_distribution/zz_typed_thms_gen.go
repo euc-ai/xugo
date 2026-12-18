@@ -8,6 +8,7 @@ package normal_distribution
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/real/extended_nonneg_real"
 	"github.com/euc-ai/xugo/library/registry"
@@ -32,7 +33,7 @@ func (th normalDensityContinuousThm) DepName() string { return th.entry.Name }
 
 func (th normalDensityContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th normalDensityContinuousThm) At(m, v Typed[Real], J Typed[Set[Real]]) Fact {
+func (th normalDensityContinuousThm) At(m, v ext.Typed[Real], J ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, m, v, J)
 }
 
@@ -48,7 +49,7 @@ func (th normalDensityDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th normalDensityDefThm) At(m, v, x Typed[Real]) Fact {
+func (th normalDensityDefThm) At(m, v, x ext.Typed[Real]) Fact {
 	return At(th.entry, m, v, x)
 }
 
@@ -60,7 +61,7 @@ func (th normalDensityEvenThm) DepName() string { return th.entry.Name }
 
 func (th normalDensityEvenThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th normalDensityEvenThm) At(v, x Typed[Real]) Fact {
+func (th normalDensityEvenThm) At(v, x ext.Typed[Real]) Fact {
 	return At(th.entry, v, x)
 }
 
@@ -72,7 +73,7 @@ func (th normalDensityExpTiltThm) DepName() string { return th.entry.Name }
 
 func (th normalDensityExpTiltThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th normalDensityExpTiltThm) At(m, v, x Typed[Real]) Fact {
+func (th normalDensityExpTiltThm) At(m, v, x ext.Typed[Real]) Fact {
 	return At(th.entry, m, v, x)
 }
 
@@ -84,7 +85,7 @@ func (th normalDensityNonnegThm) DepName() string { return th.entry.Name }
 
 func (th normalDensityNonnegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th normalDensityNonnegThm) At(m, v, x Typed[Real]) Fact {
+func (th normalDensityNonnegThm) At(m, v, x ext.Typed[Real]) Fact {
 	return At(th.entry, m, v, x)
 }
 
@@ -96,7 +97,7 @@ func (th normalDistributionAffineThm) DepName() string { return th.entry.Name }
 
 func (th normalDistributionAffineThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th normalDistributionAffineThm) At(m, v Typed[Real], h Typed[Fun[Real, Real]]) Fact {
+func (th normalDistributionAffineThm) At(m, v ext.Typed[Real], h ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return At(th.entry, m, v, h)
 }
 
@@ -112,7 +113,7 @@ func (th normalDistributionDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th normalDistributionDefThm) At(m, v Typed[Real], E Typed[Set[Real]]) Fact {
+func (th normalDistributionDefThm) At(m, v ext.Typed[Real], E ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, m, v, E)
 }
 
@@ -124,7 +125,7 @@ func (th normalDistributionExpTiltThm) DepName() string { return th.entry.Name }
 
 func (th normalDistributionExpTiltThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th normalDistributionExpTiltThm) At(m, v Typed[Real], h Typed[Fun[Real, Real]]) Fact {
+func (th normalDistributionExpTiltThm) At(m, v ext.Typed[Real], h ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return At(th.entry, m, v, h)
 }
 
@@ -136,7 +137,7 @@ func (th normalDistributionIntervalMassThm) DepName() string { return th.entry.N
 
 func (th normalDistributionIntervalMassThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th normalDistributionIntervalMassThm) At(m, v, l, u Typed[Real]) Fact {
+func (th normalDistributionIntervalMassThm) At(m, v, l, u ext.Typed[Real]) Fact {
 	return At(th.entry, m, v, l, u)
 }
 
@@ -148,7 +149,7 @@ func (th normalDistributionIntervalMassThm) Read(instance any) normalDistributio
 	return normalDistributionIntervalMassReading{fact: Read(th.entry, instance)}
 }
 
-func (th normalDistributionIntervalMassReading) At(m, v Typed[Real]) Fact {
+func (th normalDistributionIntervalMassReading) At(m, v ext.Typed[Real]) Fact {
 	return th.fact.At(m, v)
 }
 
@@ -160,7 +161,7 @@ func (th normalDistributionLebesgueIntegralThm) DepName() string { return th.ent
 
 func (th normalDistributionLebesgueIntegralThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th normalDistributionLebesgueIntegralThm) At(m, v Typed[Real], h Typed[Fun[Real, Real]]) Fact {
+func (th normalDistributionLebesgueIntegralThm) At(m, v ext.Typed[Real], h ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return At(th.entry, m, v, h)
 }
 
@@ -172,7 +173,7 @@ func (th normalDistributionLowerTailThm) DepName() string { return th.entry.Name
 
 func (th normalDistributionLowerTailThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th normalDistributionLowerTailThm) At(m, v, t Typed[Real]) Fact {
+func (th normalDistributionLowerTailThm) At(m, v, t ext.Typed[Real]) Fact {
 	return At(th.entry, m, v, t)
 }
 
@@ -184,7 +185,7 @@ func (th normalDistributionNoAtomThm) DepName() string { return th.entry.Name }
 
 func (th normalDistributionNoAtomThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th normalDistributionNoAtomThm) At(m, v, t Typed[Real]) Fact {
+func (th normalDistributionNoAtomThm) At(m, v, t ext.Typed[Real]) Fact {
 	return At(th.entry, m, v, t)
 }
 
@@ -196,7 +197,7 @@ func (th normalDistributionProbabilityThm) DepName() string { return th.entry.Na
 
 func (th normalDistributionProbabilityThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th normalDistributionProbabilityThm) At(m, v Typed[Real]) Fact {
+func (th normalDistributionProbabilityThm) At(m, v ext.Typed[Real]) Fact {
 	return At(th.entry, m, v)
 }
 
@@ -208,7 +209,7 @@ func (th normalDistributionUpperTailThm) DepName() string { return th.entry.Name
 
 func (th normalDistributionUpperTailThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th normalDistributionUpperTailThm) At(m, v, c Typed[Real]) Fact {
+func (th normalDistributionUpperTailThm) At(m, v, c ext.Typed[Real]) Fact {
 	return At(th.entry, m, v, c)
 }
 
@@ -220,7 +221,7 @@ func (th standardNormalCdfBoundsThm) DepName() string { return th.entry.Name }
 
 func (th standardNormalCdfBoundsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th standardNormalCdfBoundsThm) At(t Typed[Real]) Fact {
+func (th standardNormalCdfBoundsThm) At(t ext.Typed[Real]) Fact {
 	return At(th.entry, t)
 }
 
@@ -236,7 +237,7 @@ func (th standardNormalCdfDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th standardNormalCdfDefThm) At(t Typed[Real]) Fact {
+func (th standardNormalCdfDefThm) At(t ext.Typed[Real]) Fact {
 	return At(th.entry, t)
 }
 
@@ -248,7 +249,7 @@ func (th standardNormalCdfDerivativeThm) DepName() string { return th.entry.Name
 
 func (th standardNormalCdfDerivativeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th standardNormalCdfDerivativeThm) At(t Typed[Real]) Fact {
+func (th standardNormalCdfDerivativeThm) At(t ext.Typed[Real]) Fact {
 	return At(th.entry, t)
 }
 
@@ -260,7 +261,7 @@ func (th standardNormalCdfIntegralThm) DepName() string { return th.entry.Name }
 
 func (th standardNormalCdfIntegralThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th standardNormalCdfIntegralThm) At(a, b Typed[Real]) Fact {
+func (th standardNormalCdfIntegralThm) At(a, b ext.Typed[Real]) Fact {
 	return At(th.entry, a, b)
 }
 
@@ -288,7 +289,7 @@ func (th standardNormalCdfMonoThm) DepName() string { return th.entry.Name }
 
 func (th standardNormalCdfMonoThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th standardNormalCdfMonoThm) At(a, b Typed[Real]) Fact {
+func (th standardNormalCdfMonoThm) At(a, b ext.Typed[Real]) Fact {
 	return At(th.entry, a, b)
 }
 
@@ -308,7 +309,7 @@ func (th standardNormalCdfReflectThm) DepName() string { return th.entry.Name }
 
 func (th standardNormalCdfReflectThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th standardNormalCdfReflectThm) At(t Typed[Real]) Fact {
+func (th standardNormalCdfReflectThm) At(t ext.Typed[Real]) Fact {
 	return At(th.entry, t)
 }
 
@@ -320,7 +321,7 @@ func (th standardNormalDistributionFunctionLimitThm) DepName() string { return t
 
 func (th standardNormalDistributionFunctionLimitThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th standardNormalDistributionFunctionLimitThm) At(ν Typed[Fun2[Nat, Set[Real], ExtendedNonnegReal]], t Typed[Real]) Fact {
+func (th standardNormalDistributionFunctionLimitThm) At(ν ext.Typed[ext.Fun2[Nat, ext.Set[Real], ExtendedNonnegReal]], t ext.Typed[Real]) Fact {
 	return At(th.entry, ν, t)
 }
 
@@ -332,7 +333,7 @@ func (th standardNormalUpperRayThm) DepName() string { return th.entry.Name }
 
 func (th standardNormalUpperRayThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th standardNormalUpperRayThm) At(s Typed[Real]) Fact {
+func (th standardNormalUpperRayThm) At(s ext.Typed[Real]) Fact {
 	return At(th.entry, s)
 }
 
@@ -344,7 +345,7 @@ func (th cdfTendsToOneAlongShiftsThm) DepName() string { return th.entry.Name }
 
 func (th cdfTendsToOneAlongShiftsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cdfTendsToOneAlongShiftsThm) At(t Typed[Real]) Fact {
+func (th cdfTendsToOneAlongShiftsThm) At(t ext.Typed[Real]) Fact {
 	return At(th.entry, t)
 }
 
@@ -356,7 +357,7 @@ func (th cdfTendsToZeroAlongShiftsThm) DepName() string { return th.entry.Name }
 
 func (th cdfTendsToZeroAlongShiftsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cdfTendsToZeroAlongShiftsThm) At(t Typed[Real]) Fact {
+func (th cdfTendsToZeroAlongShiftsThm) At(t ext.Typed[Real]) Fact {
 	return At(th.entry, t)
 }
 
@@ -368,6 +369,6 @@ func (th normalDensityScaledThm) DepName() string { return th.entry.Name }
 
 func (th normalDensityScaledThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th normalDensityScaledThm) At(m, v, z Typed[Real]) Fact {
+func (th normalDensityScaledThm) At(m, v, z ext.Typed[Real]) Fact {
 	return At(th.entry, m, v, z)
 }

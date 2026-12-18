@@ -958,7 +958,7 @@ var CompactNullSlices = compactNullSlicesThm{family.Add(registry.ProofEntry{
 									BySets(b.Simplified(inZ, Fwd(ZDef), Fwd(UDef))))
 								b.Show(
 									"so it is an (n + 1)-vector",
-									By(Normalized, from, tubeCovers.At(k, j)))
+									By(from, tubeCovers.At(k, j)))
 							})),
 						Case(
 							"a point of the tube over the cube j at k lies within 4δ of a grid point C(k, j), a point of Z",
@@ -1460,17 +1460,14 @@ var CompactNullSlices = compactNullSlicesThm{family.Add(registry.ProofEntry{
 								"J ⊆ {k:num | k < P + 1}",
 								Simp(Fwd(JDef)),
 								BySets())
-							segmentSize := b.Have(
-								"there are P + 1 grid heights",
-								"card({k:num | k < P + 1}) = P + 1",
-								By(num_segment.HasSizeBelowStrict, cardinality.HasSizeDef))
+							gridCount := b.TermAs[Nat]("P + 1")
 							countJ := b.Have(
 								"so J is finite, with at most P + 1 members",
 								"finite(J) ∧ card(J) ≤ P + 1",
 								By(
 									inSegment,
-									segmentSize,
-									num_segment.FiniteBelowStrict.At(b.TermAs[Nat]("P + 1")),
+									num_segment.FiniteBelowStrict.At(gridCount),
+									num_segment.CardBelowStrict.At(gridCount),
 									cardinality.CardSubset.At(J, segment),
 									finite_set.FiniteSubset.At(J, segment)))
 							countParts := b.Conjuncts(

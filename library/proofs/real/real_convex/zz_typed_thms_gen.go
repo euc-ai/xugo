@@ -8,6 +8,7 @@ package real_convex
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
@@ -22,7 +23,7 @@ func (th amGmThm) DepName() string { return th.entry.Name }
 
 func (th amGmThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th amGmThm) At(x Typed[Fun[Nat, Real]], n Typed[Nat]) Fact {
+func (th amGmThm) At(x ext.Typed[ext.Fun[Nat, Real]], n ext.Typed[Nat]) Fact {
 	return At(th.entry, x, n)
 }
 
@@ -34,7 +35,7 @@ func (th convexChordSlopesThm) DepName() string { return th.entry.Name }
 
 func (th convexChordSlopesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th convexChordSlopesThm) At(f Typed[Fun[Real, Real]], s Typed[Set[Real]], x, y, z Typed[Real]) Fact {
+func (th convexChordSlopesThm) At(f ext.Typed[ext.Fun[Real, Real]], s ext.Typed[ext.Set[Real]], x, y, z ext.Typed[Real]) Fact {
 	return At(th.entry, f, s, x, y, z)
 }
 
@@ -46,7 +47,7 @@ func (th convexChordSlopesThm) Read(instance any) convexChordSlopesReading {
 	return convexChordSlopesReading{fact: Read(th.entry, instance)}
 }
 
-func (th convexChordSlopesReading) At(x *Member[Real, on.Any], y Typed[Real], z *Member[Real, on.Any]) proof.PremiseGroup {
+func (th convexChordSlopesReading) At(x *proof.Member[Real, on.Any], y ext.Typed[Real], z *proof.Member[Real, on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x, y, z), x, z)
 }
 
@@ -62,7 +63,7 @@ func (th convexCombinationInThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th convexCombinationInThm) At[Type0 TypePhantom](s Typed[Set[Real]], k Typed[Set[Type0]], w, x Typed[Fun[Type0, Real]]) Fact {
+func (th convexCombinationInThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Real]], k ext.Typed[ext.Set[Type0]], w, x ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(s, k, w, x)
 }
 
@@ -74,7 +75,7 @@ func (th convexCombinationInThm) Read(instance any) convexCombinationInReading {
 	return convexCombinationInReading{fact: Read(th.entry, instance)}
 }
 
-func (th convexCombinationInReading) At[Type0 TypePhantom](k Typed[Set[Type0]], w, x Typed[Fun[Type0, Real]]) Fact {
+func (th convexCombinationInReading) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], w, x ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(k, w, x)
 }
 
@@ -90,7 +91,7 @@ func (th convexCombinationInsertThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th convexCombinationInsertThm) At[Type0 TypePhantom](u Typed[Set[Type0]], j Typed[Type0], w, y Typed[Fun[Type0, Real]]) Fact {
+func (th convexCombinationInsertThm) At[Type0 TypePhantom](u ext.Typed[ext.Set[Type0]], j ext.Typed[Type0], w, y ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(u, j, w, y)
 }
 
@@ -102,7 +103,7 @@ func (th convexCombinationInsertThm) Read(instance any) convexCombinationInsertR
 	return convexCombinationInsertReading{fact: Read(th.entry, instance)}
 }
 
-func (th convexCombinationInsertReading) At[Type0 TypePhantom](j Typed[Type0], w, y Typed[Fun[Type0, Real]]) Fact {
+func (th convexCombinationInsertReading) At[Type0 TypePhantom](j ext.Typed[Type0], w, y ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(j, w, y)
 }
 
@@ -114,7 +115,7 @@ func (th convexIffChordSlopesThm) DepName() string { return th.entry.Name }
 
 func (th convexIffChordSlopesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th convexIffChordSlopesThm) At(f Typed[Fun[Real, Real]], s Typed[Set[Real]]) Fact {
+func (th convexIffChordSlopesThm) At(f ext.Typed[ext.Fun[Real, Real]], s ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, f, s)
 }
 
@@ -126,7 +127,7 @@ func (th derivativeIncreasingConvexThm) DepName() string { return th.entry.Name 
 
 func (th derivativeIncreasingConvexThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th derivativeIncreasingConvexThm) At(f, f_ Typed[Fun[Real, Real]], s Typed[Set[Real]]) Fact {
+func (th derivativeIncreasingConvexThm) At(f, f_ ext.Typed[ext.Fun[Real, Real]], s ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, f, f_, s)
 }
 
@@ -138,7 +139,7 @@ func (th derivativeIncreasingConvexThm) Read(instance any) derivativeIncreasingC
 	return derivativeIncreasingConvexReading{fact: Read(th.entry, instance)}
 }
 
-func (th derivativeIncreasingConvexReading) At(f, f_ Typed[Fun[Real, Real]]) Fact {
+func (th derivativeIncreasingConvexReading) At(f, f_ ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return th.fact.At(f, f_)
 }
 
@@ -162,7 +163,7 @@ func (th holderThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th holderThm) At[Type0 TypePhantom](k Typed[Set[Type0]], a, b Typed[Fun[Type0, Real]], p, q Typed[Real]) Fact {
+func (th holderThm) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], a, b ext.Typed[ext.Fun[Type0, Real]], p, q ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(k, a, b, p, q)
 }
 
@@ -174,7 +175,7 @@ func (th holderThm) Read(instance any) holderReading {
 	return holderReading{fact: Read(th.entry, instance)}
 }
 
-func (th holderReading) At[Type0 TypePhantom](a, b Typed[Fun[Type0, Real]], p, q Typed[Real]) Fact {
+func (th holderReading) At[Type0 TypePhantom](a, b ext.Typed[ext.Fun[Type0, Real]], p, q ext.Typed[Real]) Fact {
 	return th.fact.At(a, b, p, q)
 }
 
@@ -190,7 +191,7 @@ func (th jensenThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th jensenThm) At[Type0 TypePhantom](f Typed[Fun[Real, Real]], s Typed[Set[Real]], k Typed[Set[Type0]], w, x Typed[Fun[Type0, Real]]) Fact {
+func (th jensenThm) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Real, Real]], s ext.Typed[ext.Set[Real]], k ext.Typed[ext.Set[Type0]], w, x ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(f, s, k, w, x)
 }
 
@@ -202,7 +203,7 @@ func (th jensenThm) Read(instance any) jensenReading {
 	return jensenReading{fact: Read(th.entry, instance)}
 }
 
-func (th jensenReading) At[Type0 TypePhantom](k Typed[Set[Type0]], w, x Typed[Fun[Type0, Real]]) Fact {
+func (th jensenReading) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], w, x ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(k, w, x)
 }
 
@@ -218,7 +219,7 @@ func (th minkowskiThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th minkowskiThm) At[Type0 TypePhantom](k Typed[Set[Type0]], a, b Typed[Fun[Type0, Real]], p Typed[Real]) Fact {
+func (th minkowskiThm) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], a, b ext.Typed[ext.Fun[Type0, Real]], p ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(k, a, b, p)
 }
 
@@ -230,7 +231,7 @@ func (th minkowskiThm) Read(instance any) minkowskiReading {
 	return minkowskiReading{fact: Read(th.entry, instance)}
 }
 
-func (th minkowskiReading) At[Type0 TypePhantom](a, b Typed[Fun[Type0, Real]], p Typed[Real]) Fact {
+func (th minkowskiReading) At[Type0 TypePhantom](a, b ext.Typed[ext.Fun[Type0, Real]], p ext.Typed[Real]) Fact {
 	return th.fact.At(a, b, p)
 }
 
@@ -254,7 +255,7 @@ func (th powerSumZeroThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th powerSumZeroThm) At[Type0 TypePhantom](k Typed[Set[Type0]], a Typed[Fun[Type0, Real]], p Typed[Real], j Typed[Type0]) Fact {
+func (th powerSumZeroThm) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], a ext.Typed[ext.Fun[Type0, Real]], p ext.Typed[Real], j ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(k, a, p, j)
 }
 
@@ -266,7 +267,7 @@ func (th powerSumZeroThm) Read(instance any) powerSumZeroReading {
 	return powerSumZeroReading{fact: Read(th.entry, instance)}
 }
 
-func (th powerSumZeroReading) At[Type0 TypePhantom](a Typed[Fun[Type0, Real]], p Typed[Real], j *Member[Type0, on.Any]) proof.PremiseGroup {
+func (th powerSumZeroReading) At[Type0 TypePhantom](a ext.Typed[ext.Fun[Type0, Real]], p ext.Typed[Real], j *proof.Member[Type0, on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(a, p, j), j)
 }
 
@@ -282,7 +283,7 @@ func (th realConvexOnDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th realConvexOnDefThm) At(s Typed[Set[Real]], f Typed[Fun[Real, Real]]) Fact {
+func (th realConvexOnDefThm) At(s ext.Typed[ext.Set[Real]], f ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return At(th.entry, s, f)
 }
 
@@ -294,7 +295,7 @@ func (th secondDerivativeNonnegConvexThm) DepName() string { return th.entry.Nam
 
 func (th secondDerivativeNonnegConvexThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th secondDerivativeNonnegConvexThm) At(f, f_, f__ Typed[Fun[Real, Real]], s Typed[Set[Real]]) Fact {
+func (th secondDerivativeNonnegConvexThm) At(f, f_, f__ ext.Typed[ext.Fun[Real, Real]], s ext.Typed[ext.Set[Real]]) Fact {
 	return At(th.entry, f, f_, f__, s)
 }
 
@@ -306,7 +307,7 @@ func (th secondDerivativeNonnegConvexThm) Read(instance any) secondDerivativeNon
 	return secondDerivativeNonnegConvexReading{fact: Read(th.entry, instance)}
 }
 
-func (th secondDerivativeNonnegConvexReading) At(f, f_, f__ Typed[Fun[Real, Real]]) Fact {
+func (th secondDerivativeNonnegConvexReading) At(f, f_, f__ ext.Typed[ext.Fun[Real, Real]]) Fact {
 	return th.fact.At(f, f_, f__)
 }
 
@@ -322,7 +323,7 @@ func (th weightedAmGmThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th weightedAmGmThm) At[Type0 TypePhantom](k Typed[Set[Type0]], w, x Typed[Fun[Type0, Real]]) Fact {
+func (th weightedAmGmThm) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], w, x ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(k, w, x)
 }
 
@@ -334,7 +335,7 @@ func (th weightedAmGmThm) Read(instance any) weightedAmGmReading {
 	return weightedAmGmReading{fact: Read(th.entry, instance)}
 }
 
-func (th weightedAmGmReading) At[Type0 TypePhantom](w, x Typed[Fun[Type0, Real]]) Fact {
+func (th weightedAmGmReading) At[Type0 TypePhantom](w, x ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(w, x)
 }
 
@@ -346,6 +347,6 @@ func (th youngThm) DepName() string { return th.entry.Name }
 
 func (th youngThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th youngThm) At(a, b, p, q Typed[Real]) Fact {
+func (th youngThm) At(a, b, p, q ext.Typed[Real]) Fact {
 	return At(th.entry, a, b, p, q)
 }

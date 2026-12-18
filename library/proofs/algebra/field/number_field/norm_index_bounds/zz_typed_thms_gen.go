@@ -8,6 +8,7 @@ package norm_index_bounds
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/symmetric_group"
@@ -28,6 +29,86 @@ type (
 	Permutation[X TypePhantom] = symmetric_group.Permutation[X]
 )
 
+type absoluteGroupAntitoneThm struct{ entry *registry.ProofEntry }
+
+func (th absoluteGroupAntitoneThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th absoluteGroupAntitoneThm) DepName() string { return th.entry.Name }
+
+func (th absoluteGroupAntitoneThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th absoluteGroupAntitoneThm) At(L, M ext.Typed[FieldOps[Complex]]) Fact {
+	return At(th.entry, L, M)
+}
+
+type absoluteRestrictionThm struct{ entry *registry.ProofEntry }
+
+func (th absoluteRestrictionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th absoluteRestrictionThm) DepName() string { return th.entry.Name }
+
+func (th absoluteRestrictionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th absoluteRestrictionThm) At(F, E ext.Typed[FieldOps[Complex]]) Fact {
+	return At(th.entry, F, E)
+}
+
+type absoluteRestrictionReading struct{ fact Fact }
+
+func (th absoluteRestrictionReading) AsFact() Fact { return th.fact }
+
+func (th absoluteRestrictionThm) Read(instance any) absoluteRestrictionReading {
+	return absoluteRestrictionReading{fact: Read(th.entry, instance)}
+}
+
+type characterThroughLevelThm struct{ entry *registry.ProofEntry }
+
+func (th characterThroughLevelThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th characterThroughLevelThm) DepName() string { return th.entry.Name }
+
+func (th characterThroughLevelThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th characterThroughLevelThm) At(F, M ext.Typed[FieldOps[Complex]], ρ ext.Typed[ext.Fun[Permutation[Complex], Complex]]) Fact {
+	return At(th.entry, F, M, ρ)
+}
+
+type characterThroughLevelReading struct{ fact Fact }
+
+func (th characterThroughLevelReading) AsFact() Fact { return th.fact }
+
+func (th characterThroughLevelThm) Read(instance any) characterThroughLevelReading {
+	return characterThroughLevelReading{fact: Read(th.entry, instance)}
+}
+
+func (th characterThroughLevelReading) At(ρ ext.Typed[ext.Fun[Permutation[Complex], Complex]]) Fact {
+	return th.fact.At(ρ)
+}
+
+type commonGaloisLevelThm struct{ entry *registry.ProofEntry }
+
+func (th commonGaloisLevelThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th commonGaloisLevelThm) DepName() string { return th.entry.Name }
+
+func (th commonGaloisLevelThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th commonGaloisLevelThm) At(E ext.Typed[FieldOps[Complex]], T ext.Typed[ext.Set[FieldOps[Complex]]]) Fact {
+	return At(th.entry, E, T)
+}
+
+type commonGaloisLevelReading struct{ fact Fact }
+
+func (th commonGaloisLevelReading) AsFact() Fact { return th.fact }
+
+func (th commonGaloisLevelThm) Read(instance any) commonGaloisLevelReading {
+	return commonGaloisLevelReading{fact: Read(th.entry, instance)}
+}
+
+func (th commonGaloisLevelReading) At(T ext.Typed[ext.Set[FieldOps[Complex]]]) Fact {
+	return th.fact.At(T)
+}
+
 type finiteGaloisLevelsThm struct{ entry *registry.ProofEntry }
 
 func (th finiteGaloisLevelsThm) Entry() *registry.ProofEntry { return th.entry }
@@ -36,7 +117,7 @@ func (th finiteGaloisLevelsThm) DepName() string { return th.entry.Name }
 
 func (th finiteGaloisLevelsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th finiteGaloisLevelsThm) At(F, E Typed[FieldOps[Complex]], T Typed[Set[FieldOps[Complex]]]) Fact {
+func (th finiteGaloisLevelsThm) At(F, E ext.Typed[FieldOps[Complex]], T ext.Typed[ext.Set[FieldOps[Complex]]]) Fact {
 	return At(th.entry, F, E, T)
 }
 
@@ -48,8 +129,60 @@ func (th finiteGaloisLevelsThm) Read(instance any) finiteGaloisLevelsReading {
 	return finiteGaloisLevelsReading{fact: Read(th.entry, instance)}
 }
 
-func (th finiteGaloisLevelsReading) At(T Typed[Set[FieldOps[Complex]]]) Fact {
+func (th finiteGaloisLevelsReading) At(T ext.Typed[ext.Set[FieldOps[Complex]]]) Fact {
 	return th.fact.At(T)
+}
+
+type galoisLevelHostThm struct{ entry *registry.ProofEntry }
+
+func (th galoisLevelHostThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th galoisLevelHostThm) DepName() string { return th.entry.Name }
+
+func (th galoisLevelHostThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th galoisLevelHostThm) At(P ext.Typed[ext.Set[Complex]]) Fact {
+	return At(th.entry, P)
+}
+
+type hostAlgebraicThm struct{ entry *registry.ProofEntry }
+
+func (th hostAlgebraicThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th hostAlgebraicThm) DepName() string { return th.entry.Name }
+
+func (th hostAlgebraicThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th hostAlgebraicThm) At(K ext.Typed[FieldOps[Complex]]) Fact {
+	return At(th.entry, K)
+}
+
+type hostAlgebraicReading struct{ fact Fact }
+
+func (th hostAlgebraicReading) AsFact() Fact { return th.fact }
+
+func (th hostAlgebraicThm) Read(instance any) hostAlgebraicReading {
+	return hostAlgebraicReading{fact: Read(th.entry, instance)}
+}
+
+type hostGaloisClosureThm struct{ entry *registry.ProofEntry }
+
+func (th hostGaloisClosureThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th hostGaloisClosureThm) DepName() string { return th.entry.Name }
+
+func (th hostGaloisClosureThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th hostGaloisClosureThm) At(L ext.Typed[FieldOps[Complex]]) Fact {
+	return At(th.entry, L)
+}
+
+type hostGaloisClosureReading struct{ fact Fact }
+
+func (th hostGaloisClosureReading) AsFact() Fact { return th.fact }
+
+func (th hostGaloisClosureThm) Read(instance any) hostGaloisClosureReading {
+	return hostGaloisClosureReading{fact: Read(th.entry, instance)}
 }
 
 type matchBaseChangeThm struct{ entry *registry.ProofEntry }
@@ -60,7 +193,7 @@ func (th matchBaseChangeThm) DepName() string { return th.entry.Name }
 
 func (th matchBaseChangeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th matchBaseChangeThm) At(F Typed[FieldOps[Complex]], ρ Typed[Fun[Permutation[Complex], Complex]], ψ Typed[Fun[Prod[Fun[Set[Complex], Complex], Fun[Fun[Complex, Complex], Complex]], Complex]], E Typed[FieldOps[Complex]], n Typed[Nat]) Fact {
+func (th matchBaseChangeThm) At(F ext.Typed[FieldOps[Complex]], ρ ext.Typed[ext.Fun[Permutation[Complex], Complex]], ψ ext.Typed[ext.Fun[ext.Prod[ext.Fun[ext.Set[Complex], Complex], ext.Fun[ext.Fun[Complex, Complex], Complex]], Complex]], E ext.Typed[FieldOps[Complex]], n ext.Typed[Nat]) Fact {
 	return At(th.entry, F, ρ, ψ, E, n)
 }
 
@@ -72,7 +205,7 @@ func (th matchBaseChangeThm) Read(instance any) matchBaseChangeReading {
 	return matchBaseChangeReading{fact: Read(th.entry, instance)}
 }
 
-func (th matchBaseChangeReading) At(ρ Typed[Fun[Permutation[Complex], Complex]], ψ Typed[Fun[Prod[Fun[Set[Complex], Complex], Fun[Fun[Complex, Complex], Complex]], Complex]], E Typed[FieldOps[Complex]], n Typed[Nat]) Fact {
+func (th matchBaseChangeReading) At(ρ ext.Typed[ext.Fun[Permutation[Complex], Complex]], ψ ext.Typed[ext.Fun[ext.Prod[ext.Fun[ext.Set[Complex], Complex], ext.Fun[ext.Fun[Complex, Complex], Complex]], Complex]], E ext.Typed[FieldOps[Complex]], n ext.Typed[Nat]) Fact {
 	return th.fact.At(ρ, ψ, E, n)
 }
 
@@ -84,7 +217,7 @@ func (th matchUniquenessThm) DepName() string { return th.entry.Name }
 
 func (th matchUniquenessThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th matchUniquenessThm) At(F Typed[FieldOps[Complex]], ρ Typed[Fun[Permutation[Complex], Complex]], ψ Typed[Fun[Prod[Fun[Set[Complex], Complex], Fun[Fun[Complex, Complex], Complex]], Complex]]) Fact {
+func (th matchUniquenessThm) At(F ext.Typed[FieldOps[Complex]], ρ ext.Typed[ext.Fun[Permutation[Complex], Complex]], ψ ext.Typed[ext.Fun[ext.Prod[ext.Fun[ext.Set[Complex], Complex], ext.Fun[ext.Fun[Complex, Complex], Complex]], Complex]]) Fact {
 	return At(th.entry, F, ρ, ψ)
 }
 
@@ -96,7 +229,7 @@ func (th matchUniquenessThm) Read(instance any) matchUniquenessReading {
 	return matchUniquenessReading{fact: Read(th.entry, instance)}
 }
 
-func (th matchUniquenessReading) At(ρ Typed[Fun[Permutation[Complex], Complex]], ψ Typed[Fun[Prod[Fun[Set[Complex], Complex], Fun[Fun[Complex, Complex], Complex]], Complex]]) Fact {
+func (th matchUniquenessReading) At(ρ ext.Typed[ext.Fun[Permutation[Complex], Complex]], ψ ext.Typed[ext.Fun[ext.Prod[ext.Fun[ext.Set[Complex], Complex], ext.Fun[ext.Fun[Complex, Complex], Complex]], Complex]]) Fact {
 	return th.fact.At(ρ, ψ)
 }
 
@@ -112,7 +245,7 @@ func (th nfAbsoluteDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th nfAbsoluteDefThm) At(F Typed[FieldOps[Complex]]) Fact {
+func (th nfAbsoluteDefThm) At(F ext.Typed[FieldOps[Complex]]) Fact {
 	return At(th.entry, F)
 }
 
@@ -126,7 +259,7 @@ func (th nfAnnDefThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th nfAnnDefThm) DefinedConstant() core.ConstTermMeta { return registry.DefinedConstant(th.entry) }
 
-func (th nfAnnDefThm) At(F Typed[FieldOps[Complex]], ρ Typed[Fun[Permutation[Complex], Complex]]) Fact {
+func (th nfAnnDefThm) At(F ext.Typed[FieldOps[Complex]], ρ ext.Typed[ext.Fun[Permutation[Complex], Complex]]) Fact {
 	return At(th.entry, F, ρ)
 }
 
@@ -142,7 +275,7 @@ func (th nfCharPowerDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th nfCharPowerDefThm) At(F Typed[FieldOps[Complex]], ρ Typed[Fun[Permutation[Complex], Complex]], n Typed[Nat]) Fact {
+func (th nfCharPowerDefThm) At(F ext.Typed[FieldOps[Complex]], ρ ext.Typed[ext.Fun[Permutation[Complex], Complex]], n ext.Typed[Nat]) Fact {
 	return At(th.entry, F, ρ, n)
 }
 
@@ -158,7 +291,7 @@ func (th nfCharacterDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th nfCharacterDefThm) At(F Typed[FieldOps[Complex]], ρ Typed[Fun[Permutation[Complex], Complex]]) Fact {
+func (th nfCharacterDefThm) At(F ext.Typed[FieldOps[Complex]], ρ ext.Typed[ext.Fun[Permutation[Complex], Complex]]) Fact {
 	return At(th.entry, F, ρ)
 }
 
@@ -174,7 +307,7 @@ func (th nfCharacterValueDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th nfCharacterValueDefThm) At(F Typed[FieldOps[Complex]], ρ Typed[Fun[Permutation[Complex], Complex]], P Typed[Set[Complex]]) Fact {
+func (th nfCharacterValueDefThm) At(F ext.Typed[FieldOps[Complex]], ρ ext.Typed[ext.Fun[Permutation[Complex], Complex]], P ext.Typed[ext.Set[Complex]]) Fact {
 	return At(th.entry, F, ρ, P)
 }
 
@@ -190,7 +323,7 @@ func (th nfGoodCharacterDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th nfGoodCharacterDefThm) At(F Typed[FieldOps[Complex]], ρ Typed[Fun[Permutation[Complex], Complex]], P Typed[Set[Complex]]) Fact {
+func (th nfGoodCharacterDefThm) At(F ext.Typed[FieldOps[Complex]], ρ ext.Typed[ext.Fun[Permutation[Complex], Complex]], P ext.Typed[ext.Set[Complex]]) Fact {
 	return At(th.entry, F, ρ, P)
 }
 
@@ -206,7 +339,7 @@ func (th nfHeckePullDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th nfHeckePullDefThm) At(F, E Typed[FieldOps[Complex]], ψ Typed[Fun[Prod[Fun[Set[Complex], Complex], Fun[Fun[Complex, Complex], Complex]], Complex]]) Fact {
+func (th nfHeckePullDefThm) At(F, E ext.Typed[FieldOps[Complex]], ψ ext.Typed[ext.Fun[ext.Prod[ext.Fun[ext.Set[Complex], Complex], ext.Fun[ext.Fun[Complex, Complex], Complex]], Complex]]) Fact {
 	return At(th.entry, F, E, ψ)
 }
 
@@ -222,7 +355,7 @@ func (th nfKernelFieldDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th nfKernelFieldDefThm) At(F Typed[FieldOps[Complex]], ρ Typed[Fun[Permutation[Complex], Complex]]) Fact {
+func (th nfKernelFieldDefThm) At(F ext.Typed[FieldOps[Complex]], ρ ext.Typed[ext.Fun[Permutation[Complex], Complex]]) Fact {
 	return At(th.entry, F, ρ)
 }
 
@@ -238,7 +371,7 @@ func (th nfMatchDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th nfMatchDefThm) At(F Typed[FieldOps[Complex]], ρ Typed[Fun[Permutation[Complex], Complex]], ψ Typed[Fun[Prod[Fun[Set[Complex], Complex], Fun[Fun[Complex, Complex], Complex]], Complex]]) Fact {
+func (th nfMatchDefThm) At(F ext.Typed[FieldOps[Complex]], ρ ext.Typed[ext.Fun[Permutation[Complex], Complex]], ψ ext.Typed[ext.Fun[ext.Prod[ext.Fun[ext.Set[Complex], Complex], ext.Fun[ext.Fun[Complex, Complex], Complex]], Complex]]) Fact {
 	return At(th.entry, F, ρ, ψ)
 }
 
@@ -254,7 +387,7 @@ func (th nfMatchableDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th nfMatchableDefThm) At(F Typed[FieldOps[Complex]], ρ Typed[Fun[Permutation[Complex], Complex]]) Fact {
+func (th nfMatchableDefThm) At(F ext.Typed[FieldOps[Complex]], ρ ext.Typed[ext.Fun[Permutation[Complex], Complex]]) Fact {
 	return At(th.entry, F, ρ)
 }
 
@@ -270,7 +403,7 @@ func (th nfRestrictCharDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th nfRestrictCharDefThm) At(E Typed[FieldOps[Complex]], ρ Typed[Fun[Permutation[Complex], Complex]]) Fact {
+func (th nfRestrictCharDefThm) At(E ext.Typed[FieldOps[Complex]], ρ ext.Typed[ext.Fun[Permutation[Complex], Complex]]) Fact {
 	return At(th.entry, E, ρ)
 }
 
@@ -282,7 +415,7 @@ func (th normAnnihilatorThm) DepName() string { return th.entry.Name }
 
 func (th normAnnihilatorThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th normAnnihilatorThm) At(F Typed[FieldOps[Complex]], ρ Typed[Fun[Permutation[Complex], Complex]]) Fact {
+func (th normAnnihilatorThm) At(F ext.Typed[FieldOps[Complex]], ρ ext.Typed[ext.Fun[Permutation[Complex], Complex]]) Fact {
 	return At(th.entry, F, ρ)
 }
 
@@ -294,7 +427,7 @@ func (th normAnnihilatorThm) Read(instance any) normAnnihilatorReading {
 	return normAnnihilatorReading{fact: Read(th.entry, instance)}
 }
 
-func (th normAnnihilatorReading) At(ρ Typed[Fun[Permutation[Complex], Complex]]) Fact {
+func (th normAnnihilatorReading) At(ρ ext.Typed[ext.Fun[Permutation[Complex], Complex]]) Fact {
 	return th.fact.At(ρ)
 }
 
@@ -306,7 +439,7 @@ func (th normLowerThm) DepName() string { return th.entry.Name }
 
 func (th normLowerThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th normLowerThm) At(F, E Typed[FieldOps[Complex]]) Fact {
+func (th normLowerThm) At(F, E ext.Typed[FieldOps[Complex]]) Fact {
 	return At(th.entry, F, E)
 }
 
@@ -326,7 +459,7 @@ func (th normUpperThm) DepName() string { return th.entry.Name }
 
 func (th normUpperThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th normUpperThm) At(F, E Typed[FieldOps[Complex]]) Fact {
+func (th normUpperThm) At(F, E ext.Typed[FieldOps[Complex]]) Fact {
 	return At(th.entry, F, E)
 }
 

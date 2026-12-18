@@ -7,6 +7,7 @@
 package balanced_monoid
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -20,6 +21,6 @@ func (th balancedMonoidThm) DepName() string { return th.entry.Name }
 
 func (th balancedMonoidThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th balancedMonoidThm) At(n Typed[Nat], w Typed[Fun[Nat, Real]]) Fact {
+func (th balancedMonoidThm) At(n ext.Typed[Nat], w ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, n, w)
 }

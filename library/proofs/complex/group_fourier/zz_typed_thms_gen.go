@@ -7,6 +7,7 @@
 package group_fourier
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/abelian_group"
@@ -39,7 +40,7 @@ func (th fourierConvolutionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fourierConvolutionThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], f, g, χ Typed[Fun[Type0, Complex]]) Fact {
+func (th fourierConvolutionThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], f, g, χ ext.Typed[ext.Fun[Type0, Complex]]) Fact {
 	return th.Inst[Type0]().At(G, f, g, χ)
 }
 
@@ -55,7 +56,7 @@ func (th fourierInversionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fourierInversionThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], f Typed[Fun[Type0, Complex]], t Typed[Type0]) Fact {
+func (th fourierInversionThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], f ext.Typed[ext.Fun[Type0, Complex]], t ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(G, f, t)
 }
 
@@ -70,7 +71,7 @@ func (th fourierInversionThm) Read[S interface {
 	return fourierInversionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fourierInversionReading[Car0]) At[Type0 TypePhantom](f Typed[Fun[Type0, Complex]], t *Member[Type0, Car0]) proof.PremiseGroup {
+func (th fourierInversionReading[Car0]) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0, Complex]], t *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(f, t), t)
 }
 
@@ -86,7 +87,7 @@ func (th fourierTranslationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fourierTranslationThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], f, χ Typed[Fun[Type0, Complex]], a Typed[Type0]) Fact {
+func (th fourierTranslationThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], f, χ ext.Typed[ext.Fun[Type0, Complex]], a ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(G, f, χ, a)
 }
 
@@ -102,7 +103,7 @@ func (th fourierUniquenessThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fourierUniquenessThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], f Typed[Fun[Type0, Complex]], t Typed[Type0]) Fact {
+func (th fourierUniquenessThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], f ext.Typed[ext.Fun[Type0, Complex]], t ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(G, f, t)
 }
 
@@ -117,6 +118,6 @@ func (th fourierUniquenessThm) Read[S interface {
 	return fourierUniquenessReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fourierUniquenessReading[Car0]) At[Type0 TypePhantom](f Typed[Fun[Type0, Complex]], t *Member[Type0, Car0]) proof.PremiseGroup {
+func (th fourierUniquenessReading[Car0]) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0, Complex]], t *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(f, t), t)
 }

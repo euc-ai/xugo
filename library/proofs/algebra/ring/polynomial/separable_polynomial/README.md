@@ -52,6 +52,7 @@ all linear; the laws ask for nonzero polynomials where it matters.
 | `SeparableMul` | over a commutative ring, a product of coprime separable polynomials is separable |
 | `DistinctLinearProduct` | over a field, the product of the linear factors `x - a` over a finite `S` is over the field, separable and split, has root set exactly `S`, and is coprime to `x - a` at each point of the field off `S` |
 | `LinearProductMonic` | over a commutative ring in which `1 ≠ 0`, the product of the linear factors `x - a` over a finite `S` is monic of degree `card(S)` |
+| `LinearFactorProduct` | over a commutative ring in which `1 ≠ 0`, the product of the linear factors `x - z` over a finite `S` is a monic polynomial over the ring of degree `card(S)`, whose value at `t` is the product of the `t - z` |
 | `MonicRootsProduct` | over a field, a monic polynomial whose root set `S` has as many points as its degree is the product of `x - a` over `S` |
 | `MonicRootsSplits` | over a field, a monic polynomial with as many roots as its degree splits |
 | `PowerMinusOneMonic` | over a commutative ring in which `1 ≠ 0`, `xⁿ − 1` for `0 < n` is monic of degree `n` with integer coefficients |

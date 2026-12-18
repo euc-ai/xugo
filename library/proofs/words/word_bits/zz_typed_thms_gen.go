@@ -7,6 +7,7 @@
 package word_bits
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -20,7 +21,7 @@ func (th bitAndThm) DepName() string { return th.entry.Name }
 
 func (th bitAndThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th bitAndThm) At(n, x, y, k Typed[Nat]) Fact {
+func (th bitAndThm) At(n, x, y, k ext.Typed[Nat]) Fact {
 	return At(th.entry, n, x, y, k)
 }
 
@@ -32,7 +33,7 @@ func (th bitBelowBoundThm) DepName() string { return th.entry.Name }
 
 func (th bitBelowBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th bitBelowBoundThm) At(n, x, k Typed[Nat]) Fact {
+func (th bitBelowBoundThm) At(n, x, k ext.Typed[Nat]) Fact {
 	return At(th.entry, n, x, k)
 }
 
@@ -44,7 +45,7 @@ func (th bitBelowBoundThm) Read(instance any) bitBelowBoundReading {
 	return bitBelowBoundReading{fact: Read(th.entry, instance)}
 }
 
-func (th bitBelowBoundReading) At(n Typed[Nat]) Fact {
+func (th bitBelowBoundReading) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -56,7 +57,7 @@ func (th bitGuardThm) DepName() string { return th.entry.Name }
 
 func (th bitGuardThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th bitGuardThm) At(n, x, i Typed[Nat]) Fact {
+func (th bitGuardThm) At(n, x, i ext.Typed[Nat]) Fact {
 	return At(th.entry, n, x, i)
 }
 
@@ -68,7 +69,7 @@ func (th bitLsbThm) DepName() string { return th.entry.Name }
 
 func (th bitLsbThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th bitLsbThm) At(x Typed[Nat]) Fact {
+func (th bitLsbThm) At(x ext.Typed[Nat]) Fact {
 	return At(th.entry, x)
 }
 
@@ -80,7 +81,7 @@ func (th bitNotThm) DepName() string { return th.entry.Name }
 
 func (th bitNotThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th bitNotThm) At(n, x, k Typed[Nat]) Fact {
+func (th bitNotThm) At(n, x, k ext.Typed[Nat]) Fact {
 	return At(th.entry, n, x, k)
 }
 
@@ -92,7 +93,7 @@ func (th bitOfAndThm) DepName() string { return th.entry.Name }
 
 func (th bitOfAndThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th bitOfAndThm) At(x, y, k Typed[Nat]) Fact {
+func (th bitOfAndThm) At(x, y, k ext.Typed[Nat]) Fact {
 	return At(th.entry, x, y, k)
 }
 
@@ -104,7 +105,7 @@ func (th bitOfBitSetThm) DepName() string { return th.entry.Name }
 
 func (th bitOfBitSetThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th bitOfBitSetThm) At(n, i Typed[Nat], s Typed[Set[Nat]]) Fact {
+func (th bitOfBitSetThm) At(n, i ext.Typed[Nat], s ext.Typed[ext.Set[Nat]]) Fact {
 	return At(th.entry, n, i, s)
 }
 
@@ -116,7 +117,7 @@ func (th bitOfOrThm) DepName() string { return th.entry.Name }
 
 func (th bitOfOrThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th bitOfOrThm) At(x, y, k Typed[Nat]) Fact {
+func (th bitOfOrThm) At(x, y, k ext.Typed[Nat]) Fact {
 	return At(th.entry, x, y, k)
 }
 
@@ -128,7 +129,7 @@ func (th bitOfXorThm) DepName() string { return th.entry.Name }
 
 func (th bitOfXorThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th bitOfXorThm) At(x, y, k Typed[Nat]) Fact {
+func (th bitOfXorThm) At(x, y, k ext.Typed[Nat]) Fact {
 	return At(th.entry, x, y, k)
 }
 
@@ -140,7 +141,7 @@ func (th bitOrThm) DepName() string { return th.entry.Name }
 
 func (th bitOrThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th bitOrThm) At(n, x, y, k Typed[Nat]) Fact {
+func (th bitOrThm) At(n, x, y, k ext.Typed[Nat]) Fact {
 	return At(th.entry, n, x, y, k)
 }
 
@@ -152,7 +153,7 @@ func (th bitPowTwoThm) DepName() string { return th.entry.Name }
 
 func (th bitPowTwoThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th bitPowTwoThm) At(i, k Typed[Nat]) Fact {
+func (th bitPowTwoThm) At(i, k ext.Typed[Nat]) Fact {
 	return At(th.entry, i, k)
 }
 
@@ -164,7 +165,7 @@ func (th bitTrivialThm) DepName() string { return th.entry.Name }
 
 func (th bitTrivialThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th bitTrivialThm) At(n, w, i Typed[Nat]) Fact {
+func (th bitTrivialThm) At(n, w, i ext.Typed[Nat]) Fact {
 	return At(th.entry, n, w, i)
 }
 
@@ -176,7 +177,7 @@ func (th bitValModThm) DepName() string { return th.entry.Name }
 
 func (th bitValModThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th bitValModThm) At(x, k Typed[Nat]) Fact {
+func (th bitValModThm) At(x, k ext.Typed[Nat]) Fact {
 	return At(th.entry, x, k)
 }
 
@@ -188,7 +189,7 @@ func (th bitValueBoundThm) DepName() string { return th.entry.Name }
 
 func (th bitValueBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th bitValueBoundThm) At(b Typed[Bool]) Fact {
+func (th bitValueBoundThm) At(b ext.Typed[Bool]) Fact {
 	return At(th.entry, b)
 }
 
@@ -208,7 +209,7 @@ func (th bitValueEqOneThm) DepName() string { return th.entry.Name }
 
 func (th bitValueEqOneThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th bitValueEqOneThm) At(b Typed[Bool]) Fact {
+func (th bitValueEqOneThm) At(b ext.Typed[Bool]) Fact {
 	return At(th.entry, b)
 }
 
@@ -220,7 +221,7 @@ func (th bitValueEqZeroThm) DepName() string { return th.entry.Name }
 
 func (th bitValueEqZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th bitValueEqZeroThm) At(b Typed[Bool]) Fact {
+func (th bitValueEqZeroThm) At(b ext.Typed[Bool]) Fact {
 	return At(th.entry, b)
 }
 
@@ -232,7 +233,7 @@ func (th bitValueOfOddThm) DepName() string { return th.entry.Name }
 
 func (th bitValueOfOddThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th bitValueOfOddThm) At(n Typed[Nat]) Fact {
+func (th bitValueOfOddThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -244,7 +245,7 @@ func (th bitWordThm) DepName() string { return th.entry.Name }
 
 func (th bitWordThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th bitWordThm) At(n_, i, n Typed[Nat]) Fact {
+func (th bitWordThm) At(n_, i, n ext.Typed[Nat]) Fact {
 	return At(th.entry, n_, i, n)
 }
 
@@ -256,7 +257,7 @@ func (th bitWordOneThm) DepName() string { return th.entry.Name }
 
 func (th bitWordOneThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th bitWordOneThm) At(i Typed[Nat]) Fact {
+func (th bitWordOneThm) At(i ext.Typed[Nat]) Fact {
 	return At(th.entry, i)
 }
 
@@ -268,7 +269,7 @@ func (th bitWordZeroThm) DepName() string { return th.entry.Name }
 
 func (th bitWordZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th bitWordZeroThm) At(i Typed[Nat]) Fact {
+func (th bitWordZeroThm) At(i ext.Typed[Nat]) Fact {
 	return At(th.entry, i)
 }
 
@@ -280,7 +281,7 @@ func (th bitXorThm) DepName() string { return th.entry.Name }
 
 func (th bitXorThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th bitXorThm) At(n, x, y, k Typed[Nat]) Fact {
+func (th bitXorThm) At(n, x, y, k ext.Typed[Nat]) Fact {
 	return At(th.entry, n, x, y, k)
 }
 
@@ -292,7 +293,7 @@ func (th bitsEqThm) DepName() string { return th.entry.Name }
 
 func (th bitsEqThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th bitsEqThm) At(n, v, w Typed[Nat]) Fact {
+func (th bitsEqThm) At(n, v, w ext.Typed[Nat]) Fact {
 	return At(th.entry, n, v, w)
 }
 
@@ -304,7 +305,7 @@ func (th bitsEqAllThm) DepName() string { return th.entry.Name }
 
 func (th bitsEqAllThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th bitsEqAllThm) At(v, w Typed[Nat]) Fact {
+func (th bitsEqAllThm) At(v, w ext.Typed[Nat]) Fact {
 	return At(th.entry, v, w)
 }
 
@@ -316,7 +317,7 @@ func (th bitsEqBoundedThm) DepName() string { return th.entry.Name }
 
 func (th bitsEqBoundedThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th bitsEqBoundedThm) At(n, v, w Typed[Nat]) Fact {
+func (th bitsEqBoundedThm) At(n, v, w ext.Typed[Nat]) Fact {
 	return At(th.entry, n, v, w)
 }
 
@@ -328,7 +329,7 @@ func (th bitwiseBinaryAsBitsThm) DepName() string { return th.entry.Name }
 
 func (th bitwiseBinaryAsBitsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th bitwiseBinaryAsBitsThm) At(n Typed[Nat], op Typed[Op[Bool]], x, y Typed[Nat]) Fact {
+func (th bitwiseBinaryAsBitsThm) At(n ext.Typed[Nat], op ext.Typed[ext.Op[Bool]], x, y ext.Typed[Nat]) Fact {
 	return At(th.entry, n, op, x, y)
 }
 
@@ -340,7 +341,7 @@ func (th bitwiseBinaryBoundThm) DepName() string { return th.entry.Name }
 
 func (th bitwiseBinaryBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th bitwiseBinaryBoundThm) At(n Typed[Nat], op Typed[Op[Bool]], x, y Typed[Nat]) Fact {
+func (th bitwiseBinaryBoundThm) At(n ext.Typed[Nat], op ext.Typed[ext.Op[Bool]], x, y ext.Typed[Nat]) Fact {
 	return At(th.entry, n, op, x, y)
 }
 
@@ -352,7 +353,7 @@ func (th bitwiseBinaryProjectionThm) DepName() string { return th.entry.Name }
 
 func (th bitwiseBinaryProjectionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th bitwiseBinaryProjectionThm) At(n Typed[Nat], op Typed[Op[Bool]], x, y, k Typed[Nat]) Fact {
+func (th bitwiseBinaryProjectionThm) At(n ext.Typed[Nat], op ext.Typed[ext.Op[Bool]], x, y, k ext.Typed[Nat]) Fact {
 	return At(th.entry, n, op, x, y, k)
 }
 
@@ -364,7 +365,7 @@ func (th bitwiseUnaryAsBitsThm) DepName() string { return th.entry.Name }
 
 func (th bitwiseUnaryAsBitsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th bitwiseUnaryAsBitsThm) At(n Typed[Nat], op Typed[Set[Bool]], x Typed[Nat]) Fact {
+func (th bitwiseUnaryAsBitsThm) At(n ext.Typed[Nat], op ext.Typed[ext.Set[Bool]], x ext.Typed[Nat]) Fact {
 	return At(th.entry, n, op, x)
 }
 
@@ -376,7 +377,7 @@ func (th bitwiseUnaryBoundThm) DepName() string { return th.entry.Name }
 
 func (th bitwiseUnaryBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th bitwiseUnaryBoundThm) At(n Typed[Nat], op Typed[Set[Bool]], x Typed[Nat]) Fact {
+func (th bitwiseUnaryBoundThm) At(n ext.Typed[Nat], op ext.Typed[ext.Set[Bool]], x ext.Typed[Nat]) Fact {
 	return At(th.entry, n, op, x)
 }
 
@@ -388,7 +389,7 @@ func (th bitwiseUnaryProjectionThm) DepName() string { return th.entry.Name }
 
 func (th bitwiseUnaryProjectionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th bitwiseUnaryProjectionThm) At(n Typed[Nat], op Typed[Set[Bool]], x, k Typed[Nat]) Fact {
+func (th bitwiseUnaryProjectionThm) At(n ext.Typed[Nat], op ext.Typed[ext.Set[Bool]], x, k ext.Typed[Nat]) Fact {
 	return At(th.entry, n, op, x, k)
 }
 
@@ -400,7 +401,7 @@ func (th clearBitsBoundThm) DepName() string { return th.entry.Name }
 
 func (th clearBitsBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th clearBitsBoundThm) At(k, x, n Typed[Nat]) Fact {
+func (th clearBitsBoundThm) At(k, x, n ext.Typed[Nat]) Fact {
 	return At(th.entry, k, x, n)
 }
 
@@ -412,7 +413,7 @@ func (th lowerBitsZeroThm) DepName() string { return th.entry.Name }
 
 func (th lowerBitsZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lowerBitsZeroThm) At(x, n Typed[Nat]) Fact {
+func (th lowerBitsZeroThm) At(x, n ext.Typed[Nat]) Fact {
 	return At(th.entry, x, n)
 }
 
@@ -424,7 +425,7 @@ func (th msbValThm) DepName() string { return th.entry.Name }
 
 func (th msbValThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th msbValThm) At(n, w Typed[Nat]) Fact {
+func (th msbValThm) At(n, w ext.Typed[Nat]) Fact {
 	return At(th.entry, n, w)
 }
 
@@ -436,7 +437,7 @@ func (th oddBitValueThm) DepName() string { return th.entry.Name }
 
 func (th oddBitValueThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th oddBitValueThm) At(b Typed[Bool]) Fact {
+func (th oddBitValueThm) At(b ext.Typed[Bool]) Fact {
 	return At(th.entry, b)
 }
 
@@ -448,7 +449,7 @@ func (th upperBitsZeroThm) DepName() string { return th.entry.Name }
 
 func (th upperBitsZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th upperBitsZeroThm) At(n_, x, n Typed[Nat]) Fact {
+func (th upperBitsZeroThm) At(n_, x, n ext.Typed[Nat]) Fact {
 	return At(th.entry, n_, x, n)
 }
 
@@ -460,7 +461,7 @@ func (th wordOfBitsBoundThm) DepName() string { return th.entry.Name }
 
 func (th wordOfBitsBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th wordOfBitsBoundThm) At(n Typed[Nat], s Typed[Set[Nat]]) Fact {
+func (th wordOfBitsBoundThm) At(n ext.Typed[Nat], s ext.Typed[ext.Set[Nat]]) Fact {
 	return At(th.entry, n, s)
 }
 
@@ -472,7 +473,7 @@ func (th bitHalfThm) DepName() string { return th.entry.Name }
 
 func (th bitHalfThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th bitHalfThm) At(i, x Typed[Nat]) Fact {
+func (th bitHalfThm) At(i, x ext.Typed[Nat]) Fact {
 	return At(th.entry, i, x)
 }
 
@@ -484,6 +485,6 @@ func (th sameBitsEqualThm) DepName() string { return th.entry.Name }
 
 func (th sameBitsEqualThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sameBitsEqualThm) At(n, v, w Typed[Nat]) Fact {
+func (th sameBitsEqualThm) At(n, v, w ext.Typed[Nat]) Fact {
 	return At(th.entry, n, v, w)
 }

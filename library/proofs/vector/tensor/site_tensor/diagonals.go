@@ -1,5 +1,6 @@
 // diagonals.go — the laws of the diagonal tensors, which share one label
-// among a set of sites: how a diagonal combines with other tensors.
+// among a set of sites: how a diagonal combines with other tensors, and the
+// diagonal every tensor restricts from.
 
 package site_tensor
 
@@ -7,7 +8,9 @@ import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
@@ -16,6 +19,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/sets/set_algebra"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -762,19 +766,606 @@ var DiagonalBelow = diagonalBelowThm{family.Add(registry.ProofEntry{
 	}),
 })}
 
+// DiagonalWordSum — a sum against the coefficients of a diagonal on finitely
+// many sites, at least one, is a sum over its labels: only the constant words
+// carry a coefficient, it is one, and a label is read back off its constant
+// word at any site.
+var DiagonalWordSum = diagonalWordSumThm{family.Add(registry.ProofEntry{
+	Name: "DiagonalWordSum",
+	Key:  "prop_e4415816ded0e169",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:comm_ring_on(A). ∀J:set(B). ∀L:set(num → num). ∀F:((B → num → num) → A).",
+		Hypotheses: []string{
+			"finite(J)",
+			"J ≠ ∅",
+			"finite(L)",
+			"∀w:(B → num → num). F(w) ∈ R.carrier",
+		},
+		Conclusion: "module_sum(R.add, " +
+			"    R.zero, " +
+			"    «words»(site_diagonal(R, J, L)), " +
+			"    λw:(B → num → num). F(w) * site_diagonal(R, J, L).coeff(w)) = " +
+			"module_sum(R.add, R.zero, L, λu:(num → num). F(«constantWord»(u)))",
+		Abbrev: Abbrev{
+			{Name: "words", Text: "λX:site_tensor(A, B). indexed_functions(J, λs:B. λk:num. 0, X.labels)"},
+			{Name: "constantWord", Text: "λu:(num → num). λs:B. COND(s ∈ J, u, λk:num. 0)"},
+		},
+	}, func(
+		a *Argument,
+		R comm_ring.CommRingFact[on.R],
+		J *Expr[Set[B]],
+		L *Expr[Set[Fun[Nat, Nat]]],
+		F *Arrow[Fun2[B, Nat, Nat], A],
+		finiteJ, nonempty, finiteL, valuesIn Fact,
+	) {
+		constants := a.TermAs[Set[Fun2[B, Nat, Nat]]]("image(«constantWord», L)")
+		summand := a.TermAs[Fun[Fun2[B, Nat, Nat], A]](
+			"λw:(B → num → num). F(w) * site_diagonal(R, J, L).coeff(w)")
+		diagonalOn := a.Have(
+			"the diagonal is a tensor on J",
+			"site_tensor_on(R, J, site_diagonal(R, J, L))",
+			By(finiteJ, finiteL, At(set_order.SubsetRefl.Inst[B](), J), DiagonalOn.Read(R).At(J, J, L)))
+		wordsFinite := a.Have(
+			"the diagonal has finitely many words",
+			"finite(«words»(site_diagonal(R, J, L)))",
+			By(
+				OnLabelsFinite.Read(diagonalOn),
+				At(
+					indexed_functions.IndexedFunctionsFinite.Inst(
+						TypeBinder.BindA[Fun[Nat, Nat]](), TypeBinder.BindI[B]()),
+					J,
+					a.TermAs[Fun2[B, Nat, Nat]]("λs:B. λk:num. 0"),
+					a.TermAs[Fun2[B, Fun[Nat, Nat], Bool]]("site_diagonal(R, J, L).labels")),
+				At(
+					OnFinite.Inst(TypeBinder.BindA[A](), TypeBinder.BindB[B]()),
+					a.TermAs[RingOps[A]]("R"),
+					J,
+					a.TermAs[SiteTensor[A, B]]("site_diagonal(R, J, L)"))))
+		constantsAreWords := a.Have(
+			"each constant word is a word of the diagonal",
+			"image(«constantWord», L) ⊆ «words»(site_diagonal(R, J, L))",
+			Simp(
+				Fwd(SiteDiagonalDef),
+				Fwd(SiteLabelsDef),
+				Fwd(set_basic.SubsetDef.Inst[Fun2[B, Nat, Nat]]()),
+				Fwd(set_basic.InImage.Inst(
+					TypeBinder.BindA[Fun[Nat, Nat]](), TypeBinder.BindB[Fun2[B, Nat, Nat]]())),
+				Fwd(indexed_functions.IndexedFunctionsDef)),
+			SetTacLegacy())
+		summandsIn := a.Have(
+			"each weighted coefficient lies in the ring",
+			"∀w:(B → num → num). F(w) * site_diagonal(R, J, L).coeff(w) ∈ R.carrier",
+			Derive(func(b *Argument) {
+				w := b.FixAs[Fun2[B, Nat, Nat]]("w")
+				b.Show(
+					"a product of two elements of the ring",
+					By(
+						diagonalOn,
+						At(valuesIn, w),
+						OnCoeffIn.Read(R).At(J, b.TermAs[SiteTensor[A, B]]("site_diagonal(R, J, L)"), w),
+						At(comm_ring.MulIn.Read(R), b.TermAs[A]("F(w)"), b.TermAs[A]("site_diagonal(R, J, L).coeff(w)"))))
+			}))
+		vanishesOffConstants := a.Have(
+			"a word of the diagonal that is no constant word contributes zero",
+			Statement{
+				Binders: "∀w:(B → num → num).",
+				Hypotheses: []string{
+					"w ∈ «words»(site_diagonal(R, J, L))",
+					"w ∉ image(«constantWord», L)",
+				},
+				Conclusion: "F(w) * site_diagonal(R, J, L).coeff(w) = R.zero",
+			},
+			Derive(func(b *Argument) {
+				w := b.FixAs[Fun2[B, Nat, Nat]]("w")
+				outside := b.Assume()
+				zero := b.Have(
+					"its coefficient is zero",
+					"site_diagonal(R, J, L).coeff(w) = R.zero",
+					Simp(Fwd(SiteDiagonalDef), Fwd(SiteCoeffDef)),
+					By(
+						outside,
+						set_basic.InImage.At(b.TermAs[Fun3[Fun[Nat, Nat], B, Nat, Nat]]("«constantWord»"), L, w)))
+				b.Show(
+					"and a zero coefficient makes the summand zero",
+					By(zero, At(valuesIn, w), At(comm_ring.MulRightZeroOn.Read(R), b.TermAs[A]("F(w)"))))
+			}))
+		coefficientOne := a.Have(
+			"the diagonal's coefficient at a constant word is one",
+			"∀u:(num → num). u ∈ L ⇒ site_diagonal(R, J, L).coeff(«constantWord»(u)) = R.one",
+			Derive(func(b *Argument) {
+				b.FixAs[Fun[Nat, Nat]]("u")
+				label := b.Assume()
+				b.Show(
+					"by the definition of the diagonal",
+					Simp(Fwd(SiteDiagonalDef), Fwd(SiteCoeffDef)),
+					By(label))
+			}))
+		constantWordInjective := a.Have(
+			"a label is read back off its constant word at any site of J",
+			"injective_on(L, «constantWord»)",
+			Simp(Fwd(functions.InjectiveOnDef)),
+			Derive(func(b *Argument) {
+				b.FixAs[Fun[Nat, Nat]]("x")
+				b.FixAs[Fun[Nat, Nat]]("y")
+				sameWord := b.Assume()
+				_, site := b.ObtainAs[B](
+					"J has a site",
+					"∃s:B. s ∈ J",
+					BySets(nonempty))
+				b.Show(
+					"the two words agree there, so the labels agree",
+					By(site, sameWord))
+			}))
+		unitWeights := a.Have(
+			"at a label the weighted coefficient is the value of F",
+			Statement{
+				Binders:    "∀u:(num → num).",
+				Hypotheses: []string{"u ∈ L"},
+				Conclusion: "F(«constantWord»(u)) * site_diagonal(R, J, L).coeff(«constantWord»(u)) = " +
+					"F(«constantWord»(u))",
+			},
+			Derive(func(b *Argument) {
+				u := b.FixAs[Fun[Nat, Nat]]("u")
+				label := b.Assume()
+				b.Show(
+					"the coefficient there is one",
+					By(
+						label,
+						At(coefficientOne, u),
+						At(valuesIn, b.TermAs[Fun2[B, Nat, Nat]]("«constantWord»(u)")),
+						At(ring.MulOneOn.Read(comm_ring.RingOn.Read(R)), b.TermAs[A]("F(«constantWord»(u))"))))
+			}))
+		a.Show(
+			"sum over the constant words, reindexed by their labels",
+			CalcEq(
+				Leg(
+					a.TermAs[A]("module_sum(R.add, "+
+						"    R.zero, "+
+						"    image(«constantWord», L), "+
+						"    λw:(B → num → num). F(w) * site_diagonal(R, J, L).coeff(w))"),
+					"only the constant words carry a coefficient",
+					By(
+						wordsFinite,
+						constantsAreWords,
+						summandsIn,
+						vanishesOffConstants,
+						At(finite_sum.ModuleSumSupport.Read(comm_ring.AddMonoidOn.Read(R)),
+							a.TermAs[Set[Fun2[B, Nat, Nat]]]("«words»(site_diagonal(R, J, L))"), constants, summand))),
+				Leg(
+					a.TermAs[A]("module_sum(R.add, "+
+						"    R.zero, "+
+						"    L, "+
+						"    λu:(num → num). F(«constantWord»(u)) * site_diagonal(R, J, L).coeff(«constantWord»(u)))"),
+					"the constant words are indexed one to one by their labels",
+					By(
+						finiteL,
+						constantWordInjective,
+						summandsIn,
+						At(finite_sum.ModuleSumImage.Read(comm_ring.AddMonoidOn.Read(R)),
+							L, a.TermAs[Fun3[Fun[Nat, Nat], B, Nat, Nat]]("«constantWord»"), summand))),
+				FinalLeg(
+					"each constant word has coefficient one",
+					By(
+						unitWeights,
+						At(
+							finite_sum.ModuleSumCongruence.Inst(TypeBinder.BindB[A](), TypeBinder.BindD[Fun[Nat, Nat]]()),
+							a.TermAs[Op[A]]("R.add"),
+							a.TermAs[A]("R.zero"),
+							L,
+							a.TermAs[Fun[Fun[Nat, Nat], A]](
+								"λu:(num → num). F(«constantWord»(u)) * site_diagonal(R, J, L).coeff(«constantWord»(u))"),
+							a.TermAs[Fun[Fun[Nat, Nat], A]]("λu:(num → num). F(«constantWord»(u))"))))))
+	}),
+})}
+
+// RestrictsFromWordDiagonal — a tensor on finitely many sites, at least one,
+// is a restriction of the diagonal with one label for each of its words. Enumerate
+// the words of T by the labels; at a site s the matrix M sends a label u to
+// the letter its word has at s, and at one chosen site c it also carries the
+// coefficient of that word. The product of the entries along a label then
+// picks out the one word it enumerates, with its coefficient.
+var RestrictsFromWordDiagonal = restrictsFromWordDiagonalThm{family.Add(registry.ProofEntry{
+	Name: "RestrictsFromWordDiagonal",
+	Key:  "prop_8a8d76c3ca74de09",
+	Build: family.Sections(Statement{
+		Binders: "∀R:comm_ring_on(A). ∀J:set(B). ∀T:site_tensor(A, B).",
+		Hypotheses: []string{
+			"J ≠ ∅",
+			"site_tensor_on(R, J, T)",
+		},
+		Conclusion: "site_restriction(R, J, T, site_diagonal(R, J, «labels»))",
+		Abbrev: Abbrev{
+			{Name: "words", Text: "λX:site_tensor(A, B). indexed_functions(J, λs:B. λk:num. 0, X.labels)"},
+			{Name: "labels", Text: "number_labels(card(«words»(T)))"},
+		},
+	}, func(ctx *Script, headline string) *GoalStackNode {
+		// The product over J of the local factors at two words x and y of T,
+		// which match the letters of y against those of x and carry the
+		// coefficient of x at the site a, is that coefficient when x = y and
+		// zero otherwise.
+		localProduct := ctx.Lemma(Statement{
+			Binders: "∀R:comm_ring_on(A). ∀J:set(B). ∀T:site_tensor(A, B). ∀a:B. ∀x y:(B → num → num).",
+			Hypotheses: []string{
+				"site_tensor_on(R, J, T)",
+				"a ∈ J",
+				"x ∈ «words»(T)",
+				"y ∈ «words»(T)",
+			},
+			Conclusion: "module_sum(R.mul, R.one, J, «factor») = COND(x = y, T.coeff(y), R.zero)",
+			Abbrev: Abbrev{
+				{Name: "factor", Text: "λi:B. COND(y(i) = x(i), COND(i = a, T.coeff(x), R.one), R.zero)"},
+			},
+		}, func(
+			arg *Argument,
+			R comm_ring.CommRingFact[on.R],
+			J *Expr[Set[B]],
+			T *Expr[SiteTensor[A, B]],
+			a *Expr[B],
+			x, y *Arrow2[B, Nat, Nat],
+			onT, aIn, xWord, yWord Fact,
+		) {
+			factor := arg.TermAs[Fun[B, A]]("«factor»")
+			sitesFinite := arg.Have(
+				"a tensor on J lives on finitely many sites",
+				"finite(J)",
+				By(
+					onT,
+					At(
+						OnFinite.Inst(TypeBinder.BindA[A](), TypeBinder.BindB[B]()),
+						arg.TermAs[RingOps[A]]("R"),
+						J,
+						T)))
+			factorsIn := arg.Have(
+				"each factor is one, zero or the coefficient of x, all in the ring",
+				"∀i:B. «factor»(i) ∈ R.carrier",
+				Derive(func(b *Argument) {
+					b.FixAs[B]("i")
+					b.Show(
+						"by cases on the factor",
+						By(comm_ring.OneIn.Read(R), comm_ring.ZeroIn.Read(R), onT, OnCoeffIn.Read(R).At(J, T, x)))
+				}))
+			arg.Cases(arg.TermAs[Bool]("x = y"))
+			arg.When(
+				"when x = y, every factor but the one at a is one",
+				func(b *Argument, same Fact) {
+					others := b.Have(
+						"off a the letters agree and the factor is one",
+						"∀i:B. i ∈ J ∧ i ≠ a ⇒ «factor»(i) = R.one",
+						Derive(func(d *Argument) {
+							d.FixAs[B]("i")
+							offA := d.Assume()
+							d.Show(
+								"the factor reads one",
+								By(Normalized, same, offA))
+						}))
+					atA := b.Have(
+						"at a the factor is the coefficient of y",
+						"«factor»(a) = T.coeff(y)",
+						By(Normalized, same))
+					b.Show(
+						"so the product is the factor at a",
+						By(
+							sitesFinite,
+							aIn,
+							others,
+							factorsIn,
+							atA,
+							same,
+							At(finite_sum.ModuleSumAtOneIndex.Read(comm_ring.MulMonoidOn.Read(R)), J, a, factor)))
+				})
+			arg.Otherwise(
+				"when x ≠ y, the two words differ at a site of J, where the factor is zero",
+				func(b *Argument, different Fact) {
+					i, differ := b.ObtainAs[B](
+						"two different words of T differ at a site of J",
+						"∃i:B. i ∈ J ∧ y(i) ≠ x(i)",
+						By(
+							different,
+							xWord,
+							yWord,
+							At(
+								indexed_functions.IndexedFunctionsExtensional.Inst(
+									TypeBinder.BindA[Fun[Nat, Nat]](), TypeBinder.BindI[B]()),
+								J,
+								b.TermAs[Fun2[B, Nat, Nat]]("λs:B. λk:num. 0"),
+								b.TermAs[Fun2[B, Fun[Nat, Nat], Bool]]("T.labels"),
+								x,
+								y)))
+					zero := b.Have(
+						"the factor at that site is zero",
+						"«factor»(i) = R.zero",
+						By(Normalized, differ))
+					b.Show(
+						"and zero absorbs the product",
+						By(
+							comm_ring.MulLeftZeroOn.Read(R),
+							sitesFinite,
+							differ,
+							zero,
+							factorsIn,
+							different,
+							At(finite_sum.ModuleSumAbsorbing.Read(comm_ring.MulMonoidOn.Read(R)),
+								J, i, b.TermAs[A]("R.zero"), factor)))
+				})
+		})
+		return ctx.Theorem(headline, func(
+			a *Argument,
+			R comm_ring.CommRingFact[on.R],
+			J *Expr[Set[B]],
+			T *Expr[SiteTensor[A, B]],
+			nonempty, onT Fact,
+		) {
+			ring := a.TermAs[RingOps[A]]("R")
+			labels := a.TermAs[Set[Fun[Nat, Nat]]]("«labels»")
+			diagonal := a.TermAs[SiteTensor[A, B]]("site_diagonal(R, J, «labels»)")
+			sitesFinite := a.Have(
+				"a tensor on J lives on finitely many sites",
+				"finite(J)",
+				By(onT, At(OnFinite.Inst(TypeBinder.BindA[A](), TypeBinder.BindB[B]()), ring, J, T)))
+			wordsFinite := a.Have(
+				"T has finitely many words",
+				"finite(«words»(T))",
+				By(
+					OnLabelsFinite.Read(onT),
+					sitesFinite,
+					At(
+						indexed_functions.IndexedFunctionsFinite.Inst(
+							TypeBinder.BindA[Fun[Nat, Nat]](), TypeBinder.BindI[B]()),
+						J,
+						a.TermAs[Fun2[B, Nat, Nat]]("λs:B. λk:num. 0"),
+						a.TermAs[Fun2[B, Fun[Nat, Nat], Bool]]("T.labels"))))
+			labelCount := a.Have(
+				"there are as many labels as words",
+				"finite(«labels») ∧ card(«labels») = card(«words»(T))",
+				By(At(NumberLabelsCard, a.TermAs[Nat]("card(«words»(T))"))))
+			diagonalOn := a.Have(
+				"the word diagonal is a tensor on J",
+				"site_tensor_on(R, J, site_diagonal(R, J, «labels»))",
+				By(
+					sitesFinite,
+					labelCount,
+					At(set_order.SubsetRefl.Inst[B](), J),
+					DiagonalOn.Read(R).At(J, J, labels)))
+			c, cIn := a.ObtainAs[B](
+				"choose a site c of J to carry the coefficients",
+				"∃c:B. c ∈ J",
+				BySets(nonempty))
+			e, enumerates := a.ObtainAs[Fun[Fun[Nat, Nat], Fun2[B, Nat, Nat]]](
+				"enumerate the words of T by the labels, one to one",
+				"∃e:((num → num) → B → num → num). "+
+					"    (∀u:(num → num). u ∈ «labels» ⇒ e(u) ∈ «words»(T)) ∧ "+
+					"    ((∀v:(B → num → num). v ∈ «words»(T) ⇒ ∃u:(num → num). u ∈ «labels» ∧ e(u) = v) ∧ "+
+					"        injective_on(«labels», e))",
+				By(
+					wordsFinite,
+					labelCount,
+					At(
+						cardinality.CardEqBijection.Inst(
+							TypeBinder.BindA[Fun[Nat, Nat]](), TypeBinder.BindB[Fun2[B, Nat, Nat]]()),
+						labels,
+						a.TermAs[Set[Fun2[B, Nat, Nat]]]("«words»(T)"))))
+			M, matrices := a.LetAs[Fun3[B, Fun[Nat, Nat], Fun[Nat, Nat], A]](
+				"M",
+				"λs:B. λv:(num → num). λu:(num → num). "+
+					"    COND(v = e(u, s), COND(s = c, T.coeff(e(u)), R.one), R.zero)")
+			entries := a.Have(
+				"every entry of M is one, zero or a coefficient of T, all in the ring",
+				"∀s:B. ∀v u:(num → num). M(s, v, u) ∈ R.carrier",
+				Derive(func(b *Argument) {
+					b.FixAs[B]("s")
+					b.FixAs[Fun[Nat, Nat]]("v")
+					b.FixAs[Fun[Nat, Nat]]("u")
+					b.Show(
+						"by cases on the entry",
+						By(
+							matrices,
+							comm_ring.OneIn.Read(R),
+							comm_ring.ZeroIn.Read(R),
+							onT,
+							OnCoeffIn.Read(R).At(J, T, b.TermAs[Fun2[B, Nat, Nat]]("e(u)"))))
+				}))
+			coefficients := a.Have(
+				"each coefficient of T is the sum of the diagonal's "+
+					"coefficients weighted by products of entries of M",
+				Statement{
+					Binders:    "∀y:(B → num → num).",
+					Hypotheses: []string{"y ∈ «words»(T)"},
+					Conclusion: "T.coeff(y) = " +
+						"module_sum(R.add, " +
+						"    R.zero, " +
+						"    «words»(site_diagonal(R, J, «labels»)), " +
+						"    λw:(B → num → num). " +
+						"        module_sum(R.mul, R.one, J, λs:B. M(s, y(s), w(s))) * " +
+						"        site_diagonal(R, J, «labels»).coeff(w))",
+				},
+				Derive(func(b *Argument) {
+					y := b.FixAs[Fun2[B, Nat, Nat]]("y")
+					yWord := b.Assume()
+					products := b.Have(
+						"each product of entries lies in the ring",
+						"∀w:(B → num → num). module_sum(R.mul, R.one, J, λs:B. M(s, y(s), w(s))) ∈ R.carrier",
+						Derive(func(d *Argument) {
+							d.FixAs[Fun2[B, Nat, Nat]]("w")
+							d.Show(
+								"a finite product of entries of M",
+								By(
+									sitesFinite,
+									entries,
+									At(finite_sum.ModuleSumIn.Read(comm_ring.MulMonoidOn.Read(R)),
+										J, d.TermAs[Fun[B, A]]("λs:B. M(s, y(s), w(s))"))))
+						}))
+					atLabels := b.Have(
+						"the product along a label is the coefficient of y if the label enumerates y, and zero otherwise",
+						Statement{
+							Binders:    "∀u:(num → num).",
+							Hypotheses: []string{"u ∈ «labels»"},
+							Conclusion: "module_sum(R.mul, R.one, J, λs:B. M(s, y(s), COND(s ∈ J, u, λk:num. 0))) = " +
+								"COND(e(u) = y, T.coeff(y), R.zero)",
+						},
+						Derive(func(d *Argument) {
+							d.FixAs[Fun[Nat, Nat]]("u")
+							label := d.Assume()
+							word := d.TermAs[Fun2[B, Nat, Nat]]("e(u)")
+							onSites := d.Have(
+								"on J the label of the constant word is u, so the entry compares y with the word e(u)",
+								Statement{
+									Binders:    "∀i:B.",
+									Hypotheses: []string{"i ∈ J"},
+									Conclusion: "M(i, y(i), COND(i ∈ J, u, λk:num. 0)) = " +
+										"COND(y(i) = e(u, i), COND(i = c, T.coeff(e(u)), R.one), R.zero)",
+								},
+								Derive(func(g *Argument) {
+									g.FixAs[B]("i")
+									site := g.Assume()
+									g.Show(
+										"by the definition of M",
+										By(Normalized, matrices, site))
+								}))
+							sameProduct := d.Have(
+								"so the product along u is the local product of e(u) against y",
+								"module_sum(R.mul, R.one, J, λs:B. M(s, y(s), COND(s ∈ J, u, λk:num. 0))) = "+
+									"module_sum(R.mul, "+
+									"    R.one, "+
+									"    J, "+
+									"    λi:B. COND(y(i) = e(u, i), COND(i = c, T.coeff(e(u)), R.one), R.zero))",
+								By(
+									onSites,
+									At(
+										finite_sum.ModuleSumCongruence.Inst(TypeBinder.BindB[A](), TypeBinder.BindD[B]()),
+										d.TermAs[Op[A]]("R.mul"),
+										d.TermAs[A]("R.one"),
+										J,
+										d.TermAs[Fun[B, A]]("λi:B. M(i, y(i), COND(i ∈ J, u, λk:num. 0))"),
+										d.TermAs[Fun[B, A]]("λi:B. COND(y(i) = e(u, i), COND(i = c, T.coeff(e(u)), R.one), R.zero)"))))
+							enumerated := d.Have(
+								"e(u) is a word of T",
+								"e(u) ∈ «words»(T)",
+								By(enumerates, label))
+							d.Show(
+								"which picks out the coefficient of y exactly when e(u) = y",
+								By(
+									R,
+									sameProduct,
+									cIn,
+									yWord,
+									enumerated,
+									onT,
+									At(
+										ctx.AtTypeVars(localProduct, TypeBinder.BindA[A](), TypeBinder.BindB[B]()),
+										ring,
+										J,
+										T,
+										c,
+										word,
+										y)))
+						}))
+					m, enumeratesY := b.ObtainAs[Fun[Nat, Nat]](
+						"y is enumerated by a label m",
+						"∃m:(num → num). m ∈ «labels» ∧ e(m) = y",
+						By(yWord, enumerates))
+					weightsIn := b.Have(
+						"each of these values lies in the ring",
+						"∀v:(num → num). v ∈ «labels» ⇒ COND(e(v) = y, T.coeff(y), R.zero) ∈ R.carrier",
+						Derive(func(d *Argument) {
+							d.FixAs[Fun[Nat, Nat]]("v")
+							d.Assume()
+							d.Show(
+								"it is zero or a coefficient of T",
+								By(comm_ring.ZeroIn.Read(R), onT, OnCoeffIn.Read(R).At(J, T, y)))
+						}))
+					atM := b.Have(
+						"at m the value is the coefficient of y",
+						"COND(e(m) = y, T.coeff(y), R.zero) = T.coeff(y)",
+						By(Normalized, enumeratesY))
+					elsewhere := b.Have(
+						"at any other label it is zero, e being one to one",
+						"∀v:(num → num). v ∈ «labels» ∧ v ≠ m ⇒ COND(e(v) = y, T.coeff(y), R.zero) = R.zero",
+						Derive(func(d *Argument) {
+							d.FixAs[Fun[Nat, Nat]]("v")
+							other := d.Assume()
+							d.Show(
+								"e(v) = y would make v the label m",
+								By(
+									other,
+									enumeratesY,
+									enumerates,
+									At(
+										functions.InjectiveOnDef.Inst(
+											TypeBinder.BindA[Fun[Nat, Nat]](), TypeBinder.BindB[Fun2[B, Nat, Nat]]()),
+										labels,
+										e)))
+						}))
+					b.Show(
+						"sum over the labels, of which only m contributes",
+						CalcEq(
+							Leg(
+								b.TermAs[A](
+									"module_sum(R.add, R.zero, «labels», λu:(num → num). COND(e(u) = y, T.coeff(y), R.zero))"),
+								"only the label m contributes, and it contributes the coefficient of y",
+								By(
+									weightsIn,
+									elsewhere,
+									atM,
+									labelCount,
+									enumeratesY,
+									At(finite_sum.ModuleSumAtOneIndex.Read(comm_ring.AddMonoidOn.Read(R)),
+										labels,
+										m,
+										b.TermAs[Fun[Fun[Nat, Nat], A]]("λu:(num → num). COND(e(u) = y, T.coeff(y), R.zero)")))),
+							Leg(
+								b.TermAs[A]("module_sum(R.add, "+
+									"    R.zero, "+
+									"    «labels», "+
+									"    λu:(num → num). module_sum(R.mul, R.one, J, λs:B. M(s, y(s), COND(s ∈ J, u, λk:num. 0))))"),
+								"each value is the product of entries along its label",
+								By(
+									atLabels,
+									At(
+										finite_sum.ModuleSumCongruence.Inst(TypeBinder.BindB[A](), TypeBinder.BindD[Fun[Nat, Nat]]()),
+										b.TermAs[Op[A]]("R.add"),
+										b.TermAs[A]("R.zero"),
+										labels,
+										b.TermAs[Fun[Fun[Nat, Nat], A]](
+											"λu:(num → num). module_sum(R.mul, R.one, J, λs:B. M(s, y(s), COND(s ∈ J, u, λk:num. 0)))"),
+										b.TermAs[Fun[Fun[Nat, Nat], A]]("λu:(num → num). COND(e(u) = y, T.coeff(y), R.zero)")))),
+							FinalLeg(
+								"a sum against the diagonal's coefficients is the sum over its labels",
+								By(
+									sitesFinite,
+									nonempty,
+									labelCount,
+									products,
+									Read(DiagonalWordSum, R).At(
+										J,
+										labels,
+										b.TermAs[Fun[Fun2[B, Nat, Nat], A]](
+											"λw:(B → num → num). module_sum(R.mul, R.one, J, λs:B. M(s, y(s), w(s)))"))))))
+				}))
+			a.Show(
+				"T restricts from the word diagonal by the local matrices M",
+				By(
+					entries,
+					coefficients,
+					onT,
+					diagonalOn,
+					RestrictionByMatricesEverySite.Read(R).At(J, T, diagonal, M)))
+		})
+	}),
+})}
+
 // DiagonalNonzero — over a nonzero ring a diagonal with at least one label is
 // not zero: at the choice that puts one label l of L at every site of S, and
 // λk. 0 at the other sites, its coefficient is one.
 var DiagonalNonzero = diagonalNonzeroThm{family.Add(registry.ProofEntry{
 	Name: "DiagonalNonzero",
-	Key:  "prop_e5bfd123d4991bbe",
+	Key:  "prop_d42a094d799a8b7f",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:ring_ops(A). ∀S:set(B). ∀L:set(num → num).",
 		Hypotheses: []string{
 			"R.one ≠ R.zero",
 			"L ≠ ∅",
 		},
-		Conclusion: "∃y:(B → num → num). site_diagonal(R, S, L).coeff(y) ≠ R.zero",
+		Conclusion: "site_nonzero(R, site_diagonal(R, S, L))",
 	}, func(
 		a *Argument,
 		R *Expr[RingOps[A]],
@@ -786,10 +1377,10 @@ var DiagonalNonzero = diagonalNonzeroThm{family.Add(registry.ProofEntry{
 			"L has a label l",
 			"∃l:(num → num). l ∈ L",
 			BySets(nonempty))
+		a.Do(Simp(Fwd(SiteNonzeroDef)))
 		a.Take(a.TermAs[Fun2[B, Nat, Nat]]("λs:B. COND(s ∈ S, l, λk:num. 0)"))
 		a.Show(
 			"there every site of S carries the one label l of L, so the coefficient is one, which is not zero",
-			Simp(Fwd(SiteDiagonalDef), Fwd(SiteCoeffDef)),
 			By(nontrivial, label))
 	}),
 })}

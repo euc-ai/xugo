@@ -8,6 +8,7 @@ package real_product
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
@@ -22,7 +23,7 @@ func (th belowClausesThm) DepName() string { return th.entry.Name }
 
 func (th belowClausesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th belowClausesThm) At(f Typed[Fun[Nat, Real]]) Fact {
+func (th belowClausesThm) At(f ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, f)
 }
 
@@ -38,7 +39,7 @@ func (th congruenceThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th congruenceThm) At[Type0 TypePhantom](s Typed[Set[Type0]], g, f Typed[Fun[Type0, Real]]) Fact {
+func (th congruenceThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], g, f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(s, g, f)
 }
 
@@ -54,7 +55,7 @@ func (th deleteThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th deleteThm) At[Type0 TypePhantom](s Typed[Set[Type0]], f Typed[Fun[Type0, Real]], a Typed[Type0]) Fact {
+func (th deleteThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Type0, Real]], a ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(s, f, a)
 }
 
@@ -66,7 +67,7 @@ func (th deleteThm) Read(instance any) deleteReading {
 	return deleteReading{fact: Read(th.entry, instance)}
 }
 
-func (th deleteReading) At[Type0 TypePhantom](f Typed[Fun[Type0, Real]], a *Member[Type0, on.Any]) proof.PremiseGroup {
+func (th deleteReading) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0, Real]], a *proof.Member[Type0, on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(f, a), a)
 }
 
@@ -82,7 +83,7 @@ func (th diffThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th diffThm) At[Type0 TypePhantom](s, t Typed[Set[Type0]], f Typed[Fun[Type0, Real]]) Fact {
+func (th diffThm) At[Type0 TypePhantom](s, t ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(s, t, f)
 }
 
@@ -94,7 +95,7 @@ func (th diffThm) Read(instance any) diffReading {
 	return diffReading{fact: Read(th.entry, instance)}
 }
 
-func (th diffReading) At[Type0 TypePhantom](t Typed[Set[Type0]], f Typed[Fun[Type0, Real]]) Fact {
+func (th diffReading) At[Type0 TypePhantom](t ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(t, f)
 }
 
@@ -110,8 +111,48 @@ func (th eqOneThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th eqOneThm) At[Type0 TypePhantom](s Typed[Set[Type0]], f Typed[Fun[Type0, Real]]) Fact {
+func (th eqOneThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(s, f)
+}
+
+type indexedProductsSumThm struct{ entry *registry.ProofEntry }
+
+func (th indexedProductsSumThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th indexedProductsSumThm) DepName() string { return th.entry.Name }
+
+func (th indexedProductsSumThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th indexedProductsSumThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th indexedProductsSumThm) At[Type0, Type1 TypePhantom](K ext.Typed[ext.Set[Type0]], X ext.Typed[ext.Fun2[Type0, Type1, Bool]], z ext.Typed[ext.Fun[Type0, Type1]], q ext.Typed[ext.Fun2[Type0, Type1, Real]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(K, X, z, q)
+}
+
+type indexedProductsSumReading struct{ fact Fact }
+
+func (th indexedProductsSumReading) AsFact() Fact { return th.fact }
+
+func (th indexedProductsSumThm) Read(instance any) indexedProductsSumReading {
+	return indexedProductsSumReading{fact: Read(th.entry, instance)}
+}
+
+func (th indexedProductsSumReading) At[Type0, Type1 TypePhantom](X ext.Typed[ext.Fun2[Type0, Type1, Bool]], z ext.Typed[ext.Fun[Type0, Type1]], q ext.Typed[ext.Fun2[Type0, Type1, Real]]) Fact {
+	return th.fact.At(X, z, q)
+}
+
+type interleavedProductThm struct{ entry *registry.ProofEntry }
+
+func (th interleavedProductThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th interleavedProductThm) DepName() string { return th.entry.Name }
+
+func (th interleavedProductThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th interleavedProductThm) At(s, t ext.Typed[Nat], F ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, s, t, F)
 }
 
 type nonnegThm struct{ entry *registry.ProofEntry }
@@ -126,7 +167,7 @@ func (th nonnegThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th nonnegThm) At[Type0 TypePhantom](s Typed[Set[Type0]], f Typed[Fun[Type0, Real]]) Fact {
+func (th nonnegThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(s, f)
 }
 
@@ -138,7 +179,7 @@ func (th oneSubProductTelescopeThm) DepName() string { return th.entry.Name }
 
 func (th oneSubProductTelescopeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th oneSubProductTelescopeThm) At(a Typed[Fun[Nat, Real]], N Typed[Nat]) Fact {
+func (th oneSubProductTelescopeThm) At(a ext.Typed[ext.Fun[Nat, Real]], N ext.Typed[Nat]) Fact {
 	return At(th.entry, a, N)
 }
 
@@ -154,7 +195,7 @@ func (th pointwiseThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pointwiseThm) At[Type0 TypePhantom](s Typed[Set[Type0]], f, g Typed[Fun[Type0, Real]]) Fact {
+func (th pointwiseThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], f, g ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(s, f, g)
 }
 
@@ -166,7 +207,7 @@ func (th pointwiseThm) Read(instance any) pointwiseReading {
 	return pointwiseReading{fact: Read(th.entry, instance)}
 }
 
-func (th pointwiseReading) At[Type0 TypePhantom](f, g Typed[Fun[Type0, Real]]) Fact {
+func (th pointwiseReading) At[Type0 TypePhantom](f, g ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(f, g)
 }
 
@@ -194,7 +235,7 @@ func (th productConstThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th productConstThm) At[Type0 TypePhantom](s Typed[Set[Type0]], c Typed[Real]) Fact {
+func (th productConstThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], c ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(s, c)
 }
 
@@ -206,7 +247,7 @@ func (th productConstThm) Read(instance any) productConstReading {
 	return productConstReading{fact: Read(th.entry, instance)}
 }
 
-func (th productConstReading) At(c Typed[Real]) Fact {
+func (th productConstReading) At(c ext.Typed[Real]) Fact {
 	return th.fact.At(c)
 }
 
@@ -222,7 +263,7 @@ func (th productOfBinomialsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th productOfBinomialsThm) At[Type0 TypePhantom](F Typed[Set[Type0]], a, b Typed[Fun[Type0, Real]]) Fact {
+func (th productOfBinomialsThm) At[Type0 TypePhantom](F ext.Typed[ext.Set[Type0]], a, b ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(F, a, b)
 }
 
@@ -234,7 +275,7 @@ func (th productOfBinomialsThm) Read(instance any) productOfBinomialsReading {
 	return productOfBinomialsReading{fact: Read(th.entry, instance)}
 }
 
-func (th productOfBinomialsReading) At[Type0 TypePhantom](a, b Typed[Fun[Type0, Real]]) Fact {
+func (th productOfBinomialsReading) At[Type0 TypePhantom](a, b ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(a, b)
 }
 
@@ -250,7 +291,7 @@ func (th productOfHalvesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th productOfHalvesThm) At[Type0 TypePhantom](N Typed[Set[Type0]], f Typed[Fun[Type0, Real]]) Fact {
+func (th productOfHalvesThm) At[Type0 TypePhantom](N ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(N, f)
 }
 
@@ -262,7 +303,7 @@ func (th productOfHalvesThm) Read(instance any) productOfHalvesReading {
 	return productOfHalvesReading{fact: Read(th.entry, instance)}
 }
 
-func (th productOfHalvesReading) At[Type0 TypePhantom](f Typed[Fun[Type0, Real]]) Fact {
+func (th productOfHalvesReading) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(f)
 }
 
@@ -278,7 +319,7 @@ func (th productSquareOneThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th productSquareOneThm) At[Type0 TypePhantom](s Typed[Set[Type0]], f Typed[Fun[Type0, Real]]) Fact {
+func (th productSquareOneThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(s, f)
 }
 
@@ -294,7 +335,7 @@ func (th productZeroThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th productZeroThm) At[Type0 TypePhantom](k Typed[Set[Type0]], x Typed[Fun[Type0, Real]], j Typed[Type0]) Fact {
+func (th productZeroThm) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], x ext.Typed[ext.Fun[Type0, Real]], j ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(k, x, j)
 }
 
@@ -306,7 +347,7 @@ func (th productZeroThm) Read(instance any) productZeroReading {
 	return productZeroReading{fact: Read(th.entry, instance)}
 }
 
-func (th productZeroReading) At[Type0 TypePhantom](x Typed[Fun[Type0, Real]], j *Member[Type0, on.Any]) proof.PremiseGroup {
+func (th productZeroReading) At[Type0 TypePhantom](x ext.Typed[ext.Fun[Type0, Real]], j *proof.Member[Type0, on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x, j), j)
 }
 
@@ -322,7 +363,7 @@ func (th realOfNatProductThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th realOfNatProductThm) At[Type0 TypePhantom](s Typed[Set[Type0]], f Typed[Fun[Type0, Nat]]) Fact {
+func (th realOfNatProductThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Type0, Nat]]) Fact {
 	return th.Inst[Type0]().At(s, f)
 }
 
@@ -334,7 +375,7 @@ func (th realOfNatProductThm) Read(instance any) realOfNatProductReading {
 	return realOfNatProductReading{fact: Read(th.entry, instance)}
 }
 
-func (th realOfNatProductReading) At[Type0 TypePhantom](f Typed[Fun[Type0, Nat]]) Fact {
+func (th realOfNatProductReading) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0, Nat]]) Fact {
 	return th.fact.At(f)
 }
 
@@ -366,7 +407,7 @@ func (th restrictThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th restrictThm) At[Type0 TypePhantom](s, P Typed[Set[Type0]], f Typed[Fun[Type0, Real]]) Fact {
+func (th restrictThm) At[Type0 TypePhantom](s, P ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(s, P, f)
 }
 
@@ -382,7 +423,7 @@ func (th singThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th singThm) At[Type0 TypePhantom](f Typed[Fun[Type0, Real]], x Typed[Type0]) Fact {
+func (th singThm) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0, Real]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(f, x)
 }
 
@@ -398,7 +439,7 @@ func (th subsetProductsSumThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th subsetProductsSumThm) At[Type0 TypePhantom](U Typed[Set[Type0]], b Typed[Fun[Type0, Real]]) Fact {
+func (th subsetProductsSumThm) At[Type0 TypePhantom](U ext.Typed[ext.Set[Type0]], b ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(U, b)
 }
 
@@ -410,7 +451,7 @@ func (th subsetProductsSumThm) Read(instance any) subsetProductsSumReading {
 	return subsetProductsSumReading{fact: Read(th.entry, instance)}
 }
 
-func (th subsetProductsSumReading) At[Type0 TypePhantom](b Typed[Fun[Type0, Real]]) Fact {
+func (th subsetProductsSumReading) At[Type0 TypePhantom](b ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(b)
 }
 
@@ -426,7 +467,7 @@ func (th supersetThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th supersetThm) At[Type0 TypePhantom](u, v Typed[Set[Type0]], f Typed[Fun[Type0, Real]]) Fact {
+func (th supersetThm) At[Type0 TypePhantom](u, v ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(u, v, f)
 }
 
@@ -438,7 +479,7 @@ func (th supersetThm) Read(instance any) supersetReading {
 	return supersetReading{fact: Read(th.entry, instance)}
 }
 
-func (th supersetReading) At[Type0 TypePhantom](f Typed[Fun[Type0, Real]]) Fact {
+func (th supersetReading) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(f)
 }
 
@@ -454,7 +495,7 @@ func (th swapThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th swapThm) At[Type0, Type1 TypePhantom](s Typed[Set[Type0]], t Typed[Set[Type1]], f Typed[Fun2[Type0, Type1, Real]]) Fact {
+func (th swapThm) At[Type0, Type1 TypePhantom](s ext.Typed[ext.Set[Type0]], t ext.Typed[ext.Set[Type1]], f ext.Typed[ext.Fun2[Type0, Type1, Real]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(s, t, f)
 }
 
@@ -466,8 +507,36 @@ func (th swapThm) Read(instance any) swapReading {
 	return swapReading{fact: Read(th.entry, instance)}
 }
 
-func (th swapReading) At[Type0, Type1 TypePhantom](t Typed[Set[Type1]], f Typed[Fun2[Type0, Type1, Real]]) Fact {
+func (th swapReading) At[Type0, Type1 TypePhantom](t ext.Typed[ext.Set[Type1]], f ext.Typed[ext.Fun2[Type0, Type1, Real]]) Fact {
 	return th.fact.At(t, f)
+}
+
+type twoFactorsThm struct{ entry *registry.ProofEntry }
+
+func (th twoFactorsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th twoFactorsThm) DepName() string { return th.entry.Name }
+
+func (th twoFactorsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th twoFactorsThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th twoFactorsThm) At[Type0 TypePhantom](K ext.Typed[ext.Set[Type0]], i, j ext.Typed[Type0], h ext.Typed[ext.Fun[Type0, Real]]) Fact {
+	return th.Inst[Type0]().At(K, i, j, h)
+}
+
+type twoFactorsReading struct{ fact Fact }
+
+func (th twoFactorsReading) AsFact() Fact { return th.fact }
+
+func (th twoFactorsThm) Read(instance any) twoFactorsReading {
+	return twoFactorsReading{fact: Read(th.entry, instance)}
+}
+
+func (th twoFactorsReading) At[Type0 TypePhantom](j *proof.Member[Type0, on.Any], h ext.Typed[ext.Fun[Type0, Real]]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(j, h), j)
 }
 
 type unionThm struct{ entry *registry.ProofEntry }
@@ -482,7 +551,7 @@ func (th unionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th unionThm) At[Type0 TypePhantom](s, t Typed[Set[Type0]], f Typed[Fun[Type0, Real]]) Fact {
+func (th unionThm) At[Type0 TypePhantom](s, t ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(s, t, f)
 }
 
@@ -494,6 +563,6 @@ func (th unionThm) Read(instance any) unionReading {
 	return unionReading{fact: Read(th.entry, instance)}
 }
 
-func (th unionReading) At[Type0 TypePhantom](t Typed[Set[Type0]], f Typed[Fun[Type0, Real]]) Fact {
+func (th unionReading) At[Type0 TypePhantom](t ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(t, f)
 }

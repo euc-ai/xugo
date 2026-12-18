@@ -7,6 +7,7 @@
 package projective_affine_piece
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -36,7 +37,7 @@ func (th affinePieceCotangentLineThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th affinePieceCotangentLineThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k Typed[Set[Type0]], n, j Typed[Nat], E Typed[Set[Fun[Fun[Nat, Nat], Type0]]], x Typed[Fun[Nat, Type0]], m Typed[Set[Type0]], φ Typed[Fun[Type0, Type0]]) Fact {
+func (th affinePieceCotangentLineThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], n, j ext.Typed[Nat], E ext.Typed[ext.Set[ext.Fun[ext.Fun[Nat, Nat], Type0]]], x ext.Typed[ext.Fun[Nat, Type0]], m ext.Typed[ext.Set[Type0]], φ ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.Inst[Type0]().At(M, k, n, j, E, x, m, φ)
 }
 
@@ -51,7 +52,7 @@ func (th affinePieceCotangentLineThm) Read[S interface {
 	return affinePieceCotangentLineReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th affinePieceCotangentLineReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], n, j Typed[Nat], E Typed[Set[Fun[Fun[Nat, Nat], Type0]]], x Typed[Fun[Nat, Type0]], m Typed[Set[Type0]], φ Typed[Fun[Type0, Type0]]) Fact {
+func (th affinePieceCotangentLineReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], n, j ext.Typed[Nat], E ext.Typed[ext.Set[ext.Fun[ext.Fun[Nat, Nat], Type0]]], x ext.Typed[ext.Fun[Nat, Type0]], m ext.Typed[ext.Set[Type0]], φ ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.fact.At(k, n, j, E, x, m, φ)
 }
 
@@ -67,7 +68,7 @@ func (th affinePieceDegreeFiltrationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th affinePieceDegreeFiltrationThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k Typed[Set[Type0]], n, j Typed[Nat], x Typed[Fun[Nat, Type0]]) Fact {
+func (th affinePieceDegreeFiltrationThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], n, j ext.Typed[Nat], x ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(M, k, n, j, x)
 }
 
@@ -82,7 +83,7 @@ func (th affinePieceDegreeFiltrationThm) Read[S interface {
 	return affinePieceDegreeFiltrationReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th affinePieceDegreeFiltrationReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], n, j Typed[Nat], x Typed[Fun[Nat, Type0]]) Fact {
+func (th affinePieceDegreeFiltrationReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], n, j ext.Typed[Nat], x ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(k, n, j, x)
 }
 
@@ -98,7 +99,7 @@ func (th affinePieceFractionFieldThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th affinePieceFractionFieldThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, K Typed[Set[Type0]], n, j Typed[Nat], x Typed[Fun[Nat, Type0]]) Fact {
+func (th affinePieceFractionFieldThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k, K ext.Typed[ext.Set[Type0]], n, j ext.Typed[Nat], x ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(M, k, K, n, j, x)
 }
 
@@ -113,7 +114,7 @@ func (th affinePieceFractionFieldThm) Read[S interface {
 	return affinePieceFractionFieldReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th affinePieceFractionFieldReading[Car0]) At[Type0 TypePhantom](k, K Typed[Set[Type0]], n, j Typed[Nat], x Typed[Fun[Nat, Type0]]) Fact {
+func (th affinePieceFractionFieldReading[Car0]) At[Type0 TypePhantom](k, K ext.Typed[ext.Set[Type0]], n, j ext.Typed[Nat], x ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(k, K, n, j, x)
 }
 
@@ -129,7 +130,7 @@ func (th affinePieceGradientRankThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th affinePieceGradientRankThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k Typed[Set[Type0]], n, j Typed[Nat], E Typed[Set[Fun[Fun[Nat, Nat], Type0]]], x Typed[Fun[Nat, Type0]], φ Typed[Fun[Type0, Type0]]) Fact {
+func (th affinePieceGradientRankThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], n, j ext.Typed[Nat], E ext.Typed[ext.Set[ext.Fun[ext.Fun[Nat, Nat], Type0]]], x ext.Typed[ext.Fun[Nat, Type0]], φ ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.Inst[Type0]().At(M, k, n, j, E, x, φ)
 }
 
@@ -144,7 +145,7 @@ func (th affinePieceGradientRankThm) Read[S interface {
 	return affinePieceGradientRankReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th affinePieceGradientRankReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], n, j Typed[Nat], E Typed[Set[Fun[Fun[Nat, Nat], Type0]]], x Typed[Fun[Nat, Type0]], φ Typed[Fun[Type0, Type0]]) Fact {
+func (th affinePieceGradientRankReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], n, j ext.Typed[Nat], E ext.Typed[ext.Set[ext.Fun[ext.Fun[Nat, Nat], Type0]]], x ext.Typed[ext.Fun[Nat, Type0]], φ ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.fact.At(k, n, j, E, x, φ)
 }
 
@@ -160,7 +161,7 @@ func (th affinePieceLayerClassesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th affinePieceLayerClassesThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k Typed[Set[Type0]], n, j Typed[Nat], E Typed[Set[Fun[Fun[Nat, Nat], Type0]]], x Typed[Fun[Nat, Type0]], H Typed[Set[Type0]], r Typed[Nat], F Typed[Fun[Fun[Nat, Nat], Type0]], d Typed[Nat]) Fact {
+func (th affinePieceLayerClassesThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], n, j ext.Typed[Nat], E ext.Typed[ext.Set[ext.Fun[ext.Fun[Nat, Nat], Type0]]], x ext.Typed[ext.Fun[Nat, Type0]], H ext.Typed[ext.Set[Type0]], r ext.Typed[Nat], F ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]], d ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, k, n, j, E, x, H, r, F, d)
 }
 
@@ -175,7 +176,7 @@ func (th affinePieceLayerClassesThm) Read[S interface {
 	return affinePieceLayerClassesReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th affinePieceLayerClassesReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], n, j Typed[Nat], E Typed[Set[Fun[Fun[Nat, Nat], Type0]]], x Typed[Fun[Nat, Type0]], H Typed[Set[Type0]], r Typed[Nat], F Typed[Fun[Fun[Nat, Nat], Type0]], d Typed[Nat]) Fact {
+func (th affinePieceLayerClassesReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], n, j ext.Typed[Nat], E ext.Typed[ext.Set[ext.Fun[ext.Fun[Nat, Nat], Type0]]], x ext.Typed[ext.Fun[Nat, Type0]], H ext.Typed[ext.Set[Type0]], r ext.Typed[Nat], F ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Type0]], d ext.Typed[Nat]) Fact {
 	return th.fact.At(k, n, j, E, x, H, r, F, d)
 }
 
@@ -191,7 +192,7 @@ func (th affinePieceMaximalLocallyPrincipalThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th affinePieceMaximalLocallyPrincipalThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k Typed[Set[Type0]], n, j Typed[Nat], E Typed[Set[Fun[Fun[Nat, Nat], Type0]]], x Typed[Fun[Nat, Type0]], m Typed[Set[Type0]]) Fact {
+func (th affinePieceMaximalLocallyPrincipalThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], n, j ext.Typed[Nat], E ext.Typed[ext.Set[ext.Fun[ext.Fun[Nat, Nat], Type0]]], x ext.Typed[ext.Fun[Nat, Type0]], m ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, k, n, j, E, x, m)
 }
 
@@ -206,7 +207,7 @@ func (th affinePieceMaximalLocallyPrincipalThm) Read[S interface {
 	return affinePieceMaximalLocallyPrincipalReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th affinePieceMaximalLocallyPrincipalReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], n, j Typed[Nat], E Typed[Set[Fun[Fun[Nat, Nat], Type0]]], x Typed[Fun[Nat, Type0]], m Typed[Set[Type0]]) Fact {
+func (th affinePieceMaximalLocallyPrincipalReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], n, j ext.Typed[Nat], E ext.Typed[ext.Set[ext.Fun[ext.Fun[Nat, Nat], Type0]]], x ext.Typed[ext.Fun[Nat, Type0]], m ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(k, n, j, E, x, m)
 }
 
@@ -222,7 +223,7 @@ func (th affinePieceQuotientsFiniteThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th affinePieceQuotientsFiniteThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k Typed[Set[Type0]], n, j Typed[Nat], E Typed[Set[Fun[Fun[Nat, Nat], Type0]]], x Typed[Fun[Nat, Type0]], H Typed[Set[Type0]]) Fact {
+func (th affinePieceQuotientsFiniteThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k ext.Typed[ext.Set[Type0]], n, j ext.Typed[Nat], E ext.Typed[ext.Set[ext.Fun[ext.Fun[Nat, Nat], Type0]]], x ext.Typed[ext.Fun[Nat, Type0]], H ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, k, n, j, E, x, H)
 }
 
@@ -237,7 +238,7 @@ func (th affinePieceQuotientsFiniteThm) Read[S interface {
 	return affinePieceQuotientsFiniteReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th affinePieceQuotientsFiniteReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], n, j Typed[Nat], E Typed[Set[Fun[Fun[Nat, Nat], Type0]]], x Typed[Fun[Nat, Type0]], H Typed[Set[Type0]]) Fact {
+func (th affinePieceQuotientsFiniteReading[Car0]) At[Type0 TypePhantom](k ext.Typed[ext.Set[Type0]], n, j ext.Typed[Nat], E ext.Typed[ext.Set[ext.Fun[ext.Fun[Nat, Nat], Type0]]], x ext.Typed[ext.Fun[Nat, Type0]], H ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(k, n, j, E, x, H)
 }
 
@@ -253,7 +254,7 @@ func (th affinePiecesIntegrallyClosedThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th affinePiecesIntegrallyClosedThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, K Typed[Set[Type0]], n, j Typed[Nat], E Typed[Set[Fun[Fun[Nat, Nat], Type0]]], x Typed[Fun[Nat, Type0]]) Fact {
+func (th affinePiecesIntegrallyClosedThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k, K ext.Typed[ext.Set[Type0]], n, j ext.Typed[Nat], E ext.Typed[ext.Set[ext.Fun[ext.Fun[Nat, Nat], Type0]]], x ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(M, k, K, n, j, E, x)
 }
 
@@ -268,6 +269,6 @@ func (th affinePiecesIntegrallyClosedThm) Read[S interface {
 	return affinePiecesIntegrallyClosedReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th affinePiecesIntegrallyClosedReading[Car0]) At[Type0 TypePhantom](k, K Typed[Set[Type0]], n, j Typed[Nat], E Typed[Set[Fun[Fun[Nat, Nat], Type0]]], x Typed[Fun[Nat, Type0]]) Fact {
+func (th affinePiecesIntegrallyClosedReading[Car0]) At[Type0 TypePhantom](k, K ext.Typed[ext.Set[Type0]], n, j ext.Typed[Nat], E ext.Typed[ext.Set[ext.Fun[ext.Fun[Nat, Nat], Type0]]], x ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(k, K, n, j, E, x)
 }

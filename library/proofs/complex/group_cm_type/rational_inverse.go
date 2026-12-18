@@ -72,7 +72,7 @@ var complexRationalImage = complexRationalImageThm{family.Add(registry.ProofEntr
 					m, d, fraction := b.Obtain2As[Int, Nat](
 						"write r as an integer m over a positive natural d",
 						"∃m:int. ∃d:num. 0 < d ∧ r = real_of_int(m) / &d",
-						By(isRational, rational_image.RationalIntegerFraction.At(r)))
+						By(isRational, rational.RationalIntegerFraction.At(r)))
 					b.Show(
 						"m/d goes to the image of m over the image of d, the reals m and d",
 						By(

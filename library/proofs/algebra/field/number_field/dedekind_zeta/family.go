@@ -12,4 +12,7 @@ var familyCNF []byte
 
 var family = registry.NewFamily(
 	"algebra/field/number_field/dedekind_zeta", familyCNF).WithCoerceDomain(
-	RealDomain)
+	RealDomain).WithAbbrev(Abbrev{
+	{Name: "dual", Text: "λX:set(complex). " +
+		"    trace_dual(K, rational_image(K), X, integer_image(field_ring(K)))"},
+})

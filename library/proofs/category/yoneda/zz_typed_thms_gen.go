@@ -8,6 +8,7 @@ package yoneda
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/category/category"
@@ -46,7 +47,7 @@ func (th yonedaFamilyFromElementThm) Inst(bindA, bindM, bindB TypeBinding) Fact 
 	return Inst(th.entry, bindA, bindM, bindB)
 }
 
-func (th yonedaFamilyFromElementThm) At[Type0, Type1, Type2 TypePhantom](C Typed[CategoryOps[Type0, Type1]], c Typed[Type0], P Typed[FunctorOps[Type0, Type1, Set[Type2], MorphismTriple[Set[Type2], Fun[Type2, Type2]]]], α Typed[Fun2[Type0, Type1, Type2]], x Typed[Type0], g Typed[Type1]) Fact {
+func (th yonedaFamilyFromElementThm) At[Type0, Type1, Type2 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]], c ext.Typed[Type0], P ext.Typed[FunctorOps[Type0, Type1, ext.Set[Type2], MorphismTriple[ext.Set[Type2], ext.Fun[Type2, Type2]]]], α ext.Typed[ext.Fun2[Type0, Type1, Type2]], x ext.Typed[Type0], g ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1](), TypeBinder.BindB[Type2]()).At(C, c, P, α, x, g)
 }
 
@@ -58,7 +59,7 @@ func (th yonedaFamilyFromElementThm) Read(instance any) yonedaFamilyFromElementR
 	return yonedaFamilyFromElementReading{fact: Read(th.entry, instance)}
 }
 
-func (th yonedaFamilyFromElementReading) At[Type0, Type1, Type2 TypePhantom](c Typed[Type0], P Typed[FunctorOps[Type0, Type1, Set[Type2], MorphismTriple[Set[Type2], Fun[Type2, Type2]]]], α Typed[Fun2[Type0, Type1, Type2]], x Typed[Type0], g Typed[Type1]) Fact {
+func (th yonedaFamilyFromElementReading) At[Type0, Type1, Type2 TypePhantom](c ext.Typed[Type0], P ext.Typed[FunctorOps[Type0, Type1, ext.Set[Type2], MorphismTriple[ext.Set[Type2], ext.Fun[Type2, Type2]]]], α ext.Typed[ext.Fun2[Type0, Type1, Type2]], x ext.Typed[Type0], g ext.Typed[Type1]) Fact {
 	return th.fact.At(c, P, α, x, g)
 }
 
@@ -74,7 +75,7 @@ func (th yonedaLemmaThm) Inst(bindA, bindM, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindM, bindB)
 }
 
-func (th yonedaLemmaThm) At[Type0, Type1, Type2 TypePhantom](C Typed[CategoryOps[Type0, Type1]], c Typed[Type0], P Typed[FunctorOps[Type0, Type1, Set[Type2], MorphismTriple[Set[Type2], Fun[Type2, Type2]]]]) Fact {
+func (th yonedaLemmaThm) At[Type0, Type1, Type2 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]], c ext.Typed[Type0], P ext.Typed[FunctorOps[Type0, Type1, ext.Set[Type2], MorphismTriple[ext.Set[Type2], ext.Fun[Type2, Type2]]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1](), TypeBinder.BindB[Type2]()).At(C, c, P)
 }
 
@@ -86,7 +87,7 @@ func (th yonedaLemmaThm) Read(instance any) yonedaLemmaReading {
 	return yonedaLemmaReading{fact: Read(th.entry, instance)}
 }
 
-func (th yonedaLemmaReading) At[Type0, Type1, Type2 TypePhantom](c *Member[Type0, on.Any], P Typed[FunctorOps[Type0, Type1, Set[Type2], MorphismTriple[Set[Type2], Fun[Type2, Type2]]]]) proof.PremiseGroup {
+func (th yonedaLemmaReading) At[Type0, Type1, Type2 TypePhantom](c *proof.Member[Type0, on.Any], P ext.Typed[FunctorOps[Type0, Type1, ext.Set[Type2], MorphismTriple[ext.Set[Type2], ext.Fun[Type2, Type2]]]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(c, P), c)
 }
 
@@ -102,7 +103,7 @@ func (th yonedaNaturalThm) Inst(bindA, bindM, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindM, bindB)
 }
 
-func (th yonedaNaturalThm) At[Type0, Type1, Type2 TypePhantom](C Typed[CategoryOps[Type0, Type1]], c, c_ Typed[Type0], h Typed[Type1], P Typed[FunctorOps[Type0, Type1, Set[Type2], MorphismTriple[Set[Type2], Fun[Type2, Type2]]]], α Typed[Fun2[Type0, Type1, Type2]]) Fact {
+func (th yonedaNaturalThm) At[Type0, Type1, Type2 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]], c, c_ ext.Typed[Type0], h ext.Typed[Type1], P ext.Typed[FunctorOps[Type0, Type1, ext.Set[Type2], MorphismTriple[ext.Set[Type2], ext.Fun[Type2, Type2]]]], α ext.Typed[ext.Fun2[Type0, Type1, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1](), TypeBinder.BindB[Type2]()).At(C, c, c_, h, P, α)
 }
 
@@ -114,7 +115,7 @@ func (th yonedaNaturalThm) Read(instance any) yonedaNaturalReading {
 	return yonedaNaturalReading{fact: Read(th.entry, instance)}
 }
 
-func (th yonedaNaturalReading) At[Type0, Type1, Type2 TypePhantom](c, c_ Typed[Type0], h Typed[Type1], P Typed[FunctorOps[Type0, Type1, Set[Type2], MorphismTriple[Set[Type2], Fun[Type2, Type2]]]], α Typed[Fun2[Type0, Type1, Type2]]) Fact {
+func (th yonedaNaturalReading) At[Type0, Type1, Type2 TypePhantom](c, c_ ext.Typed[Type0], h ext.Typed[Type1], P ext.Typed[FunctorOps[Type0, Type1, ext.Set[Type2], MorphismTriple[ext.Set[Type2], ext.Fun[Type2, Type2]]]], α ext.Typed[ext.Fun2[Type0, Type1, Type2]]) Fact {
 	return th.fact.At(c, c_, h, P, α)
 }
 
@@ -134,7 +135,7 @@ func (th yonedaElementDefThm) Inst(bindA, bindM, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindM, bindB)
 }
 
-func (th yonedaElementDefThm) At[Type0, Type1, Type2 TypePhantom](C Typed[CategoryOps[Type0, Type1]], c Typed[Type0], α Typed[Fun2[Type0, Type1, Type2]]) Fact {
+func (th yonedaElementDefThm) At[Type0, Type1, Type2 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]], c ext.Typed[Type0], α ext.Typed[ext.Fun2[Type0, Type1, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1](), TypeBinder.BindB[Type2]()).At(C, c, α)
 }
 
@@ -154,7 +155,7 @@ func (th yonedaFamilyDefThm) Inst(bindA, bindM, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindM, bindB)
 }
 
-func (th yonedaFamilyDefThm) At[Type0, Type1, Type2 TypePhantom](C Typed[CategoryOps[Type0, Type1]], c Typed[Type0], P Typed[FunctorOps[Type0, Type1, Set[Type2], MorphismTriple[Set[Type2], Fun[Type2, Type2]]]], α Typed[Fun2[Type0, Type1, Type2]]) Fact {
+func (th yonedaFamilyDefThm) At[Type0, Type1, Type2 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]], c ext.Typed[Type0], P ext.Typed[FunctorOps[Type0, Type1, ext.Set[Type2], MorphismTriple[ext.Set[Type2], ext.Fun[Type2, Type2]]]], α ext.Typed[ext.Fun2[Type0, Type1, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1](), TypeBinder.BindB[Type2]()).At(C, c, P, α)
 }
 
@@ -174,7 +175,7 @@ func (th yonedaFamilySetDefThm) Inst(bindA, bindM, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindM, bindB)
 }
 
-func (th yonedaFamilySetDefThm) At[Type0, Type1, Type2 TypePhantom](C Typed[CategoryOps[Type0, Type1]], c Typed[Type0], P Typed[FunctorOps[Type0, Type1, Set[Type2], MorphismTriple[Set[Type2], Fun[Type2, Type2]]]]) Fact {
+func (th yonedaFamilySetDefThm) At[Type0, Type1, Type2 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]], c ext.Typed[Type0], P ext.Typed[FunctorOps[Type0, Type1, ext.Set[Type2], MorphismTriple[ext.Set[Type2], ext.Fun[Type2, Type2]]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1](), TypeBinder.BindB[Type2]()).At(C, c, P)
 }
 
@@ -194,6 +195,6 @@ func (th yonedaInverseDefThm) Inst(bindA, bindM, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindM, bindB)
 }
 
-func (th yonedaInverseDefThm) At[Type0, Type1, Type2 TypePhantom](C Typed[CategoryOps[Type0, Type1]], c Typed[Type0], P Typed[FunctorOps[Type0, Type1, Set[Type2], MorphismTriple[Set[Type2], Fun[Type2, Type2]]]], u Typed[Type2]) Fact {
+func (th yonedaInverseDefThm) At[Type0, Type1, Type2 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]], c ext.Typed[Type0], P ext.Typed[FunctorOps[Type0, Type1, ext.Set[Type2], MorphismTriple[ext.Set[Type2], ext.Fun[Type2, Type2]]]], u ext.Typed[Type2]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1](), TypeBinder.BindB[Type2]()).At(C, c, P, u)
 }

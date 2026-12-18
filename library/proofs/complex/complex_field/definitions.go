@@ -233,3 +233,14 @@ var ComplexFieldOpsDef = complexFieldOpsDefThm{family.Define(registry.DefEntry{
 	},
 	Deps: []registry.EntryLike{ComplexRingDef, ComplexInvDef, ComplexDivDef},
 })}
+
+// ComplexRisingDef — the rising factorial s(s + 1)…(s + n − 1), the product
+// of the first n shifts of s by the naturals; the product of none is 1.
+var ComplexRisingDef = complexRisingDefThm{family.Define(registry.DefEntry{
+	Name:      "ComplexRisingDef",
+	Key:       "prop_9adc7c4b1b5a806f",
+	Const:     "complex_rising",
+	Type:      "complex → num → complex",
+	Equations: []string{"∀s:complex. ∀n:num. complex_rising(s, n) = Π_{j<n} (s + &j)"},
+	Deps:      []registry.EntryLike{ComplexProductDef, ComplexAddDef, ComplexOfRealDef},
+})}

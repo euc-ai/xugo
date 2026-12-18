@@ -77,6 +77,33 @@ against its cofactors gives Jacobi's formula: L(det P) is the trace of
 adj(P) times the matrix of the derivatives of the entries of P
 (`DeterminantDerivativeTrace`).
 
+Over a field the converse of `MatrixColumnMapInjective` holds: a matrix
+whose column map has trivial kernel has nonzero determinant
+(`ColumnMapKernelNonsingular`). The column map is then one to one, its
+image has the full dimension of the coordinate module and so is all of it,
+and the columns, the images of the indicators, form a basis. A diagonal
+matrix has the sum of its diagonal as trace and their product as
+determinant (`DiagonalTraceDeterminant`), and matrices P and D intertwined
+by a nonsingular V, P·V = V·D, have one trace and one determinant
+(`SimilarTraceDeterminant`): D is V⁻¹·(P·V), the trace of a product does
+not see the order of its factors, and a change of basis keeps the
+determinant.
+
+Over ℝ the determinant meets the kernel of a matrix whose action is
+written with sums below n. A real square matrix with trivial kernel has
+nonzero determinant (`MatrixKernelDeterminantNonzero`), the field fact read
+at the real field. Any real array,
+cut off to zero outside the n × n square (`MatrixOverTruncation`), keeps its
+determinant of size n (`DeterminantSquareAgree`), so an array whose first n
+rows kill no nonzero vector below n has nonzero determinant
+(`TrivialKernelNonsingular`). Conversely a nonzero determinant gives a
+two-sided inverse written with sums below n, the cofactor inverse of the cut
+(`RealMatrixInverse`), and with it the rows kill no nonzero vector
+(`NonsingularTrivialKernel`). An array within R of c times the identity,
+entry by entry, with n·R < c, is nonsingular
+(`DiagonalDominanceNonsingular`): a vector its rows kill has
+|c|·Σ|v(k)| ≤ n·R·Σ|v(k)|, so it vanishes below n.
+
 The statements read [matrix](../matrix/README.md)'s table of
 abbreviations — the column map, a scalar multiple c·P of a matrix — and
 add two names of their own: the maps pinned at k, and the sign of a
@@ -126,5 +153,23 @@ permutation as a member of the ring.
 | `RightInverseDeterminantNonzero` | Over an integral domain, a square matrix with a right inverse has nonzero determinant |
 | `MatrixColumnMapInjective` | Over an integral domain a matrix with nonzero determinant acts injectively on finite coordinate vectors |
 | `DeterminantZeroIffDependent` | Over a field, a matrix has nonzero determinant exactly when its columns form a basis, and exactly when it has a two-sided inverse |
+| `ColumnMapKernelNonsingular` | Over a field, a square matrix whose column map has trivial kernel has nonzero determinant |
+| `DiagonalTraceDeterminant` | A diagonal matrix with its diagonal values in a commutative ring is a matrix over the ring, with the sum of the values as trace and their product as determinant |
+| `SimilarTraceDeterminant` | Over a field, square matrices P and D with P·V = V·D for a nonsingular V have the same trace and the same determinant |
 | `MatrixRightInverseOnto` | Over a field on the whole type, P acts onto when P·Q has nonzero determinant for some Q |
 | `IntegerMatrixNonsingularLift` | Every square integer matrix is congruent entry by entry, modulo a positive integer, to a matrix with nonzero determinant |
+| `DeterminantRestrictRing` | Restricting a ring to a set leaves every determinant unchanged |
+| `DeterminantSquareAgree` | Two matrices with the same entries on the n × n square have the same determinant of size n |
+| `DeterminantRowAddition` | Adding a multiple of another row keeps the determinant |
+| `DeterminantRowScale` | Scaling a row by t scales the determinant by t |
+| `DeterminantRowPair` | Rows x + s·y and x + t·y in place of x and y multiply the determinant by t − s |
+| `MatrixOverTruncation` | An array cut off outside the n × n block is a matrix over R |
+| `MatrixKernelDeterminantNonzero` | A square real matrix with trivial kernel has nonzero determinant |
+| `DiagonalDominanceNonsingular` | A real n × n matrix within R of c times the identity, entry by entry, with n·R < c, has nonzero determinant |
+| `TrivialKernelNonsingular` | A real n × n matrix whose rows kill no nonzero vector has nonzero determinant |
+| `RealMatrixInverse` | A real n × n matrix of nonzero determinant has a two-sided inverse, written with sums below n |
+| `NonsingularTrivialKernel` | The rows of a real n × n matrix of nonzero determinant kill no nonzero vector |
+| `LeftInverseRecoversVector` | A left inverse of a real square matrix recovers a vector from its image. |
+| `DualColumns` | A real n × n matrix of nonzero determinant whose rows are dual to the rows of N has its columns dual to those of N, written with sums below n |
+| `CommonPerpendicular` | [Proof](plane.go) Plane vectors any two of which are dependent share a nonzero perpendicular direction. |
+| `PlaneCramer` | Cramer's rule for two linear equations in two unknowns whose coefficients have a nonzero determinant. |

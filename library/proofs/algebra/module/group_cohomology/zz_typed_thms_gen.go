@@ -8,6 +8,7 @@ package group_cohomology
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
@@ -44,7 +45,7 @@ func (th coinducedAcyclicThm) Inst(bindA, bindC, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindC, bindB)
 }
 
-func (th coinducedAcyclicThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], G Typed[GroupOps[Type1]], N Typed[ModuleOps[Type0, Type2]]) Fact {
+func (th coinducedAcyclicThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], G ext.Typed[GroupOps[Type1]], N ext.Typed[ModuleOps[Type0, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindB[Type2]()).At(R, G, N)
 }
 
@@ -59,7 +60,7 @@ func (th coinducedAcyclicThm) Read[S interface {
 	return coinducedAcyclicReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th coinducedAcyclicReading[Car0]) At[Type0, Type2 TypePhantom](R Typed[RingOps[Type0]], N Typed[ModuleOps[Type0, Type2]]) Fact {
+func (th coinducedAcyclicReading[Car0]) At[Type0, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], N ext.Typed[ModuleOps[Type0, Type2]]) Fact {
 	return th.fact.At(R, N)
 }
 
@@ -75,7 +76,7 @@ func (th coinducedAugmentationConstantThm) Inst(bindA, bindC, bindB TypeBinding)
 	return Inst(th.entry, bindA, bindC, bindB)
 }
 
-func (th coinducedAugmentationConstantThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], G Typed[GroupOps[Type1]], M Typed[ModuleOps[Type0, Type2]], act Typed[Fun2[Type1, Type2, Type2]], m Typed[Type2]) Fact {
+func (th coinducedAugmentationConstantThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], G ext.Typed[GroupOps[Type1]], M ext.Typed[ModuleOps[Type0, Type2]], act ext.Typed[ext.Fun2[Type1, Type2, Type2]], m ext.Typed[Type2]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindB[Type2]()).At(R, G, M, act, m)
 }
 
@@ -87,7 +88,7 @@ func (th coinducedAugmentationConstantThm) Read(instance any) coinducedAugmentat
 	return coinducedAugmentationConstantReading{fact: Read(th.entry, instance)}
 }
 
-func (th coinducedAugmentationConstantReading) At[Type2 TypePhantom](m *Member[Type2, on.Any]) proof.PremiseGroup {
+func (th coinducedAugmentationConstantReading) At[Type2 TypePhantom](m *proof.Member[Type2, on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(m), m)
 }
 
@@ -103,7 +104,7 @@ func (th coinducedAugmentationEquivariantThm) Inst(bindA, bindC, bindB TypeBindi
 	return Inst(th.entry, bindA, bindC, bindB)
 }
 
-func (th coinducedAugmentationEquivariantThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], G Typed[GroupOps[Type1]], M Typed[ModuleOps[Type0, Type2]], act Typed[Fun2[Type1, Type2, Type2]]) Fact {
+func (th coinducedAugmentationEquivariantThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], G ext.Typed[GroupOps[Type1]], M ext.Typed[ModuleOps[Type0, Type2]], act ext.Typed[ext.Fun2[Type1, Type2, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindB[Type2]()).At(R, G, M, act)
 }
 
@@ -127,7 +128,7 @@ func (th coinducedAugmentationSequenceThm) Inst(bindA, bindC, bindB TypeBinding)
 	return Inst(th.entry, bindA, bindC, bindB)
 }
 
-func (th coinducedAugmentationSequenceThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], G Typed[GroupOps[Type1]], M Typed[ModuleOps[Type0, Type2]], act Typed[Fun2[Type1, Type2, Type2]]) Fact {
+func (th coinducedAugmentationSequenceThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], G ext.Typed[GroupOps[Type1]], M ext.Typed[ModuleOps[Type0, Type2]], act ext.Typed[ext.Fun2[Type1, Type2, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindB[Type2]()).At(R, G, M, act)
 }
 
@@ -151,7 +152,7 @@ func (th coinducedEmbeddingThm) Inst(bindA, bindC, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindC, bindB)
 }
 
-func (th coinducedEmbeddingThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], G Typed[GroupOps[Type1]], M Typed[ModuleOps[Type0, Type2]], act Typed[Fun2[Type1, Type2, Type2]]) Fact {
+func (th coinducedEmbeddingThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], G ext.Typed[GroupOps[Type1]], M ext.Typed[ModuleOps[Type0, Type2]], act ext.Typed[ext.Fun2[Type1, Type2, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindB[Type2]()).At(R, G, M, act)
 }
 
@@ -175,7 +176,7 @@ func (th coinducedInvariantConstantsThm) Inst(bindA, bindC, bindB TypeBinding) F
 	return Inst(th.entry, bindA, bindC, bindB)
 }
 
-func (th coinducedInvariantConstantsThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], G Typed[GroupOps[Type1]], M Typed[ModuleOps[Type0, Type2]], act Typed[Fun2[Type1, Type2, Type2]]) Fact {
+func (th coinducedInvariantConstantsThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], G ext.Typed[GroupOps[Type1]], M ext.Typed[ModuleOps[Type0, Type2]], act ext.Typed[ext.Fun2[Type1, Type2, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindB[Type2]()).At(R, G, M, act)
 }
 
@@ -199,7 +200,7 @@ func (th coinducedSequenceTransportThm) Inst(bindA, bindC, bindB TypeBinding) Fa
 	return Inst(th.entry, bindA, bindC, bindB)
 }
 
-func (th coinducedSequenceTransportThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], G Typed[GroupOps[Type1]], M Typed[ModuleOps[Type0, Fun[Fun[Nat, Type1], Type2]]], act Typed[Fun3[Type1, Fun[Fun[Nat, Type1], Type2], Fun[Nat, Type1], Type2]]) Fact {
+func (th coinducedSequenceTransportThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], G ext.Typed[GroupOps[Type1]], M ext.Typed[ModuleOps[Type0, ext.Fun[ext.Fun[Nat, Type1], Type2]]], act ext.Typed[ext.Fun3[Type1, ext.Fun[ext.Fun[Nat, Type1], Type2], ext.Fun[Nat, Type1], Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindB[Type2]()).At(R, G, M, act)
 }
 
@@ -227,7 +228,7 @@ func (th groupCoboundaryDefThm) Inst(bindA, bindC, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindC, bindB)
 }
 
-func (th groupCoboundaryDefThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], G Typed[GroupOps[Type1]], M Typed[ModuleOps[Type0, Type2]], act Typed[Fun2[Type1, Type2, Type2]], n Typed[Nat], c Typed[Fun[Fun[Nat, Type1], Type2]], t Typed[Fun[Nat, Type1]]) Fact {
+func (th groupCoboundaryDefThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], G ext.Typed[GroupOps[Type1]], M ext.Typed[ModuleOps[Type0, Type2]], act ext.Typed[ext.Fun2[Type1, Type2, Type2]], n ext.Typed[Nat], c ext.Typed[ext.Fun[ext.Fun[Nat, Type1], Type2]], t ext.Typed[ext.Fun[Nat, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindB[Type2]()).At(R, G, M, act, n, c, t)
 }
 
@@ -243,7 +244,7 @@ func (th groupCoboundaryOneAtThm) Inst(bindA, bindC, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindC, bindB)
 }
 
-func (th groupCoboundaryOneAtThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], G Typed[GroupOps[Type1]], M Typed[ModuleOps[Type0, Type2]], act Typed[Fun2[Type1, Type2, Type2]], c Typed[Fun[Fun[Nat, Type1], Type2]], t Typed[Fun[Nat, Type1]]) Fact {
+func (th groupCoboundaryOneAtThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], G ext.Typed[GroupOps[Type1]], M ext.Typed[ModuleOps[Type0, Type2]], act ext.Typed[ext.Fun2[Type1, Type2, Type2]], c ext.Typed[ext.Fun[ext.Fun[Nat, Type1], Type2]], t ext.Typed[ext.Fun[Nat, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindB[Type2]()).At(R, G, M, act, c, t)
 }
 
@@ -258,7 +259,7 @@ func (th groupCoboundaryOneAtThm) Read[S interface {
 	return groupCoboundaryOneAtReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th groupCoboundaryOneAtReading[Car0, Car1]) At[Type1, Type2 TypePhantom](G Typed[GroupOps[Type1]], act Typed[Fun2[Type1, Type2, Type2]], c Typed[Fun[Fun[Nat, Type1], Type2]], t Typed[Fun[Nat, Type1]]) Fact {
+func (th groupCoboundaryOneAtReading[Car0, Car1]) At[Type1, Type2 TypePhantom](G ext.Typed[GroupOps[Type1]], act ext.Typed[ext.Fun2[Type1, Type2, Type2]], c ext.Typed[ext.Fun[ext.Fun[Nat, Type1], Type2]], t ext.Typed[ext.Fun[Nat, Type1]]) Fact {
 	return th.fact.At(G, act, c, t)
 }
 
@@ -274,7 +275,7 @@ func (th groupCoboundaryOutsideThm) Inst(bindA, bindC, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindC, bindB)
 }
 
-func (th groupCoboundaryOutsideThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], G Typed[GroupOps[Type1]], M Typed[ModuleOps[Type0, Type2]], act Typed[Fun2[Type1, Type2, Type2]], n Typed[Nat], c Typed[Fun[Fun[Nat, Type1], Type2]], t Typed[Fun[Nat, Type1]]) Fact {
+func (th groupCoboundaryOutsideThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], G ext.Typed[GroupOps[Type1]], M ext.Typed[ModuleOps[Type0, Type2]], act ext.Typed[ext.Fun2[Type1, Type2, Type2]], n ext.Typed[Nat], c ext.Typed[ext.Fun[ext.Fun[Nat, Type1], Type2]], t ext.Typed[ext.Fun[Nat, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindB[Type2]()).At(R, G, M, act, n, c, t)
 }
 
@@ -290,7 +291,7 @@ func (th groupCoboundaryZeroAtThm) Inst(bindA, bindC, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindC, bindB)
 }
 
-func (th groupCoboundaryZeroAtThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], G Typed[GroupOps[Type1]], M Typed[ModuleOps[Type0, Type2]], act Typed[Fun2[Type1, Type2, Type2]], c Typed[Fun[Fun[Nat, Type1], Type2]], t Typed[Fun[Nat, Type1]]) Fact {
+func (th groupCoboundaryZeroAtThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], G ext.Typed[GroupOps[Type1]], M ext.Typed[ModuleOps[Type0, Type2]], act ext.Typed[ext.Fun2[Type1, Type2, Type2]], c ext.Typed[ext.Fun[ext.Fun[Nat, Type1], Type2]], t ext.Typed[ext.Fun[Nat, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindB[Type2]()).At(R, G, M, act, c, t)
 }
 
@@ -305,7 +306,7 @@ func (th groupCoboundaryZeroAtThm) Read[S interface {
 	return groupCoboundaryZeroAtReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th groupCoboundaryZeroAtReading[Car0, Car1]) At[Type1, Type2 TypePhantom](G Typed[GroupOps[Type1]], act Typed[Fun2[Type1, Type2, Type2]], c Typed[Fun[Fun[Nat, Type1], Type2]], t Typed[Fun[Nat, Type1]]) Fact {
+func (th groupCoboundaryZeroAtReading[Car0, Car1]) At[Type1, Type2 TypePhantom](G ext.Typed[GroupOps[Type1]], act ext.Typed[ext.Fun2[Type1, Type2, Type2]], c ext.Typed[ext.Fun[ext.Fun[Nat, Type1], Type2]], t ext.Typed[ext.Fun[Nat, Type1]]) Fact {
 	return th.fact.At(G, act, c, t)
 }
 
@@ -321,7 +322,7 @@ func (th groupCochainComplexThm) Inst(bindA, bindC, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindC, bindB)
 }
 
-func (th groupCochainComplexThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], G Typed[GroupOps[Type1]], M Typed[ModuleOps[Type0, Type2]], act Typed[Fun2[Type1, Type2, Type2]]) Fact {
+func (th groupCochainComplexThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], G ext.Typed[GroupOps[Type1]], M ext.Typed[ModuleOps[Type0, Type2]], act ext.Typed[ext.Fun2[Type1, Type2, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindB[Type2]()).At(R, G, M, act)
 }
 
@@ -353,7 +354,7 @@ func (th groupCochainComplexDefThm) Inst(bindA, bindC, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindC, bindB)
 }
 
-func (th groupCochainComplexDefThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], G Typed[GroupOps[Type1]], M Typed[ModuleOps[Type0, Type2]], act Typed[Fun2[Type1, Type2, Type2]]) Fact {
+func (th groupCochainComplexDefThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], G ext.Typed[GroupOps[Type1]], M ext.Typed[ModuleOps[Type0, Type2]], act ext.Typed[ext.Fun2[Type1, Type2, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindB[Type2]()).At(R, G, M, act)
 }
 
@@ -369,7 +370,7 @@ func (th groupCochainMapDifferentialThm) Inst(bindA, bindC, bindB, bindD TypeBin
 	return Inst(th.entry, bindA, bindC, bindB, bindD)
 }
 
-func (th groupCochainMapDifferentialThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], G Typed[GroupOps[Type1]], X Typed[ModuleOps[Type0, Type2]], Y Typed[ModuleOps[Type0, Type3]], a Typed[Fun2[Type1, Type2, Type2]], b Typed[Fun2[Type1, Type3, Type3]], f Typed[Fun[Type2, Type3]], n Typed[Nat], c Typed[Fun[Fun[Nat, Type1], Type2]]) Fact {
+func (th groupCochainMapDifferentialThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], G ext.Typed[GroupOps[Type1]], X ext.Typed[ModuleOps[Type0, Type2]], Y ext.Typed[ModuleOps[Type0, Type3]], a ext.Typed[ext.Fun2[Type1, Type2, Type2]], b ext.Typed[ext.Fun2[Type1, Type3, Type3]], f ext.Typed[ext.Fun[Type2, Type3]], n ext.Typed[Nat], c ext.Typed[ext.Fun[ext.Fun[Nat, Type1], Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindB[Type2](), TypeBinder.BindD[Type3]()).At(R, G, X, Y, a, b, f, n, c)
 }
 
@@ -381,7 +382,7 @@ func (th groupCochainMapDifferentialThm) Read(instance any) groupCochainMapDiffe
 	return groupCochainMapDifferentialReading{fact: Read(th.entry, instance)}
 }
 
-func (th groupCochainMapDifferentialReading) At[Type1, Type2 TypePhantom](n Typed[Nat], c Typed[Fun[Fun[Nat, Type1], Type2]]) Fact {
+func (th groupCochainMapDifferentialReading) At[Type1, Type2 TypePhantom](n ext.Typed[Nat], c ext.Typed[ext.Fun[ext.Fun[Nat, Type1], Type2]]) Fact {
 	return th.fact.At(n, c)
 }
 
@@ -401,7 +402,7 @@ func (th groupCochainPullbackDefThm) Inst(bindD, bindA, bindB, bindC TypeBinding
 	return Inst(th.entry, bindD, bindA, bindB, bindC)
 }
 
-func (th groupCochainPullbackDefThm) At[Type0, Type1, Type2, Type3 TypePhantom](H Typed[GroupOps[Type0]], M Typed[ModuleOps[Type1, Type2]], f Typed[Fun[Type0, Type3]], n Typed[Nat], c Typed[Fun[Fun[Nat, Type3], Type2]], t Typed[Fun[Nat, Type0]]) Fact {
+func (th groupCochainPullbackDefThm) At[Type0, Type1, Type2, Type3 TypePhantom](H ext.Typed[GroupOps[Type0]], M ext.Typed[ModuleOps[Type1, Type2]], f ext.Typed[ext.Fun[Type0, Type3]], n ext.Typed[Nat], c ext.Typed[ext.Fun[ext.Fun[Nat, Type3], Type2]], t ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindB[Type2](), TypeBinder.BindC[Type3]()).At(H, M, f, n, c, t)
 }
 
@@ -417,7 +418,7 @@ func (th groupCocycleConditionThm) Inst(bindA, bindC, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindC, bindB)
 }
 
-func (th groupCocycleConditionThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], G Typed[GroupOps[Type1]], M Typed[ModuleOps[Type0, Type2]], act Typed[Fun2[Type1, Type2, Type2]], n Typed[Nat], c Typed[Fun[Fun[Nat, Type1], Type2]]) Fact {
+func (th groupCocycleConditionThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], G ext.Typed[GroupOps[Type1]], M ext.Typed[ModuleOps[Type0, Type2]], act ext.Typed[ext.Fun2[Type1, Type2, Type2]], n ext.Typed[Nat], c ext.Typed[ext.Fun[ext.Fun[Nat, Type1], Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindB[Type2]()).At(R, G, M, act, n, c)
 }
 
@@ -433,7 +434,7 @@ func (th groupCocycleOneCrossedThm) Inst(bindA, bindC, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindC, bindB)
 }
 
-func (th groupCocycleOneCrossedThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], G Typed[GroupOps[Type1]], M Typed[ModuleOps[Type0, Type2]], act Typed[Fun2[Type1, Type2, Type2]], c Typed[Fun[Fun[Nat, Type1], Type2]]) Fact {
+func (th groupCocycleOneCrossedThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], G ext.Typed[GroupOps[Type1]], M ext.Typed[ModuleOps[Type0, Type2]], act ext.Typed[ext.Fun2[Type1, Type2, Type2]], c ext.Typed[ext.Fun[ext.Fun[Nat, Type1], Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindB[Type2]()).At(R, G, M, act, c)
 }
 
@@ -445,7 +446,7 @@ func (th groupCocycleOneCrossedThm) Read(instance any) groupCocycleOneCrossedRea
 	return groupCocycleOneCrossedReading{fact: Read(th.entry, instance)}
 }
 
-func (th groupCocycleOneCrossedReading) At[Type1, Type2 TypePhantom](c Typed[Fun[Fun[Nat, Type1], Type2]]) Fact {
+func (th groupCocycleOneCrossedReading) At[Type1, Type2 TypePhantom](c ext.Typed[ext.Fun[ext.Fun[Nat, Type1], Type2]]) Fact {
 	return th.fact.At(c)
 }
 
@@ -461,7 +462,7 @@ func (th groupCoefficientCochainMapThm) Inst(bindA, bindC, bindB, bindD TypeBind
 	return Inst(th.entry, bindA, bindC, bindB, bindD)
 }
 
-func (th groupCoefficientCochainMapThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], G Typed[GroupOps[Type1]], M Typed[ModuleOps[Type0, Type2]], act Typed[Fun2[Type1, Type2, Type2]], N Typed[ModuleOps[Type0, Type3]], act_ Typed[Fun2[Type1, Type3, Type3]], f Typed[Fun[Type2, Type3]]) Fact {
+func (th groupCoefficientCochainMapThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], G ext.Typed[GroupOps[Type1]], M ext.Typed[ModuleOps[Type0, Type2]], act ext.Typed[ext.Fun2[Type1, Type2, Type2]], N ext.Typed[ModuleOps[Type0, Type3]], act_ ext.Typed[ext.Fun2[Type1, Type3, Type3]], f ext.Typed[ext.Fun[Type2, Type3]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindB[Type2](), TypeBinder.BindD[Type3]()).At(R, G, M, act, N, act_, f)
 }
 
@@ -489,7 +490,7 @@ func (th groupCohomologyDefThm) Inst(bindA, bindC, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindC, bindB)
 }
 
-func (th groupCohomologyDefThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], G Typed[GroupOps[Type1]], M Typed[ModuleOps[Type0, Type2]], act Typed[Fun2[Type1, Type2, Type2]], n Typed[Nat]) Fact {
+func (th groupCohomologyDefThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], G ext.Typed[GroupOps[Type1]], M ext.Typed[ModuleOps[Type0, Type2]], act ext.Typed[ext.Fun2[Type1, Type2, Type2]], n ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindB[Type2]()).At(R, G, M, act, n)
 }
 
@@ -505,7 +506,7 @@ func (th groupCohomologyLongExactThm) Inst(bindA, bindC, bindB, bindD, bindE Typ
 	return Inst(th.entry, bindA, bindC, bindB, bindD, bindE)
 }
 
-func (th groupCohomologyLongExactThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R Typed[RingOps[Type0]], G Typed[GroupOps[Type1]], M_ Typed[ModuleOps[Type0, Type2]], act_ Typed[Fun2[Type1, Type2, Type2]], M Typed[ModuleOps[Type0, Type3]], act Typed[Fun2[Type1, Type3, Type3]], M__ Typed[ModuleOps[Type0, Type4]], act__ Typed[Fun2[Type1, Type4, Type4]], i Typed[Fun[Type2, Type3]], p Typed[Fun[Type3, Type4]]) Fact {
+func (th groupCohomologyLongExactThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R ext.Typed[RingOps[Type0]], G ext.Typed[GroupOps[Type1]], M_ ext.Typed[ModuleOps[Type0, Type2]], act_ ext.Typed[ext.Fun2[Type1, Type2, Type2]], M ext.Typed[ModuleOps[Type0, Type3]], act ext.Typed[ext.Fun2[Type1, Type3, Type3]], M__ ext.Typed[ModuleOps[Type0, Type4]], act__ ext.Typed[ext.Fun2[Type1, Type4, Type4]], i ext.Typed[ext.Fun[Type2, Type3]], p ext.Typed[ext.Fun[Type3, Type4]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindB[Type2](), TypeBinder.BindD[Type3](), TypeBinder.BindE[Type4]()).At(R, G, M_, act_, M, act, M__, act__, i, p)
 }
 
@@ -517,7 +518,7 @@ func (th groupCohomologyLongExactThm) Read(instance any) groupCohomologyLongExac
 	return groupCohomologyLongExactReading{fact: Read(th.entry, instance)}
 }
 
-func (th groupCohomologyLongExactReading) At[Type0, Type1, Type3, Type4 TypePhantom](M__ Typed[ModuleOps[Type0, Type4]], act__ Typed[Fun2[Type1, Type4, Type4]], p Typed[Fun[Type3, Type4]]) Fact {
+func (th groupCohomologyLongExactReading) At[Type0, Type1, Type3, Type4 TypePhantom](M__ ext.Typed[ModuleOps[Type0, Type4]], act__ ext.Typed[ext.Fun2[Type1, Type4, Type4]], p ext.Typed[ext.Fun[Type3, Type4]]) Fact {
 	return th.fact.At(M__, act__, p)
 }
 
@@ -533,7 +534,7 @@ func (th groupCohomologyZeroThm) Inst(bindA, bindC, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindC, bindB)
 }
 
-func (th groupCohomologyZeroThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], G Typed[GroupOps[Type1]], M Typed[ModuleOps[Type0, Type2]], act Typed[Fun2[Type1, Type2, Type2]]) Fact {
+func (th groupCohomologyZeroThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], G ext.Typed[GroupOps[Type1]], M ext.Typed[ModuleOps[Type0, Type2]], act ext.Typed[ext.Fun2[Type1, Type2, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindB[Type2]()).At(R, G, M, act)
 }
 
@@ -557,7 +558,7 @@ func (th groupFirstCohomologyCokernelThm) Inst(bindA, bindC, bindB, bindD, bindE
 	return Inst(th.entry, bindA, bindC, bindB, bindD, bindE)
 }
 
-func (th groupFirstCohomologyCokernelThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R Typed[RingOps[Type0]], G Typed[GroupOps[Type1]], M_ Typed[ModuleOps[Type0, Type2]], act_ Typed[Fun2[Type1, Type2, Type2]], M Typed[ModuleOps[Type0, Type3]], act Typed[Fun2[Type1, Type3, Type3]], M__ Typed[ModuleOps[Type0, Type4]], act__ Typed[Fun2[Type1, Type4, Type4]], i Typed[Fun[Type2, Type3]], p Typed[Fun[Type3, Type4]]) Fact {
+func (th groupFirstCohomologyCokernelThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R ext.Typed[RingOps[Type0]], G ext.Typed[GroupOps[Type1]], M_ ext.Typed[ModuleOps[Type0, Type2]], act_ ext.Typed[ext.Fun2[Type1, Type2, Type2]], M ext.Typed[ModuleOps[Type0, Type3]], act ext.Typed[ext.Fun2[Type1, Type3, Type3]], M__ ext.Typed[ModuleOps[Type0, Type4]], act__ ext.Typed[ext.Fun2[Type1, Type4, Type4]], i ext.Typed[ext.Fun[Type2, Type3]], p ext.Typed[ext.Fun[Type3, Type4]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindB[Type2](), TypeBinder.BindD[Type3](), TypeBinder.BindE[Type4]()).At(R, G, M_, act_, M, act, M__, act__, i, p)
 }
 
@@ -569,7 +570,7 @@ func (th groupFirstCohomologyCokernelThm) Read(instance any) groupFirstCohomolog
 	return groupFirstCohomologyCokernelReading{fact: Read(th.entry, instance)}
 }
 
-func (th groupFirstCohomologyCokernelReading) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](M_ Typed[ModuleOps[Type0, Type2]], act_ Typed[Fun2[Type1, Type2, Type2]], M__ Typed[ModuleOps[Type0, Type4]], act__ Typed[Fun2[Type1, Type4, Type4]], i Typed[Fun[Type2, Type3]], p Typed[Fun[Type3, Type4]]) Fact {
+func (th groupFirstCohomologyCokernelReading) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](M_ ext.Typed[ModuleOps[Type0, Type2]], act_ ext.Typed[ext.Fun2[Type1, Type2, Type2]], M__ ext.Typed[ModuleOps[Type0, Type4]], act__ ext.Typed[ext.Fun2[Type1, Type4, Type4]], i ext.Typed[ext.Fun[Type2, Type3]], p ext.Typed[ext.Fun[Type3, Type4]]) Fact {
 	return th.fact.At(M_, act_, M__, act__, i, p)
 }
 
@@ -585,7 +586,7 @@ func (th groupHomCochainPullbackThm) Inst(bindA, bindD, bindC, bindB TypeBinding
 	return Inst(th.entry, bindA, bindD, bindC, bindB)
 }
 
-func (th groupHomCochainPullbackThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], H Typed[GroupOps[Type1]], G Typed[GroupOps[Type2]], M Typed[ModuleOps[Type0, Type3]], act Typed[Fun2[Type2, Type3, Type3]], f Typed[Fun[Type1, Type2]]) Fact {
+func (th groupHomCochainPullbackThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], H ext.Typed[GroupOps[Type1]], G ext.Typed[GroupOps[Type2]], M ext.Typed[ModuleOps[Type0, Type3]], act ext.Typed[ext.Fun2[Type2, Type3, Type3]], f ext.Typed[ext.Fun[Type1, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindD[Type1](), TypeBinder.BindC[Type2](), TypeBinder.BindB[Type3]()).At(R, H, G, M, act, f)
 }
 
@@ -600,7 +601,7 @@ func (th groupHomCochainPullbackThm) Read[S interface {
 	return groupHomCochainPullbackReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th groupHomCochainPullbackReading[Car0, Car1]) At[Type0, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type3]], act Typed[Fun2[Type2, Type3, Type3]]) Fact {
+func (th groupHomCochainPullbackReading[Car0, Car1]) At[Type0, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ModuleOps[Type0, Type3]], act ext.Typed[ext.Fun2[Type2, Type3, Type3]]) Fact {
 	return th.fact.At(R, M, act)
 }
 
@@ -620,7 +621,7 @@ func (th groupTupleFaceDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th groupTupleFaceDefThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], n, i Typed[Nat], t Typed[Fun[Nat, Type0]], j Typed[Nat]) Fact {
+func (th groupTupleFaceDefThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], n, i ext.Typed[Nat], t ext.Typed[ext.Fun[Nat, Type0]], j ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(G, n, i, t, j)
 }
 
@@ -636,7 +637,7 @@ func (th groupTupleFaceInThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th groupTupleFaceInThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], n, i Typed[Nat], t Typed[Fun[Nat, Type0]]) Fact {
+func (th groupTupleFaceInThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], n, i ext.Typed[Nat], t ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(G, n, i, t)
 }
 
@@ -651,7 +652,7 @@ func (th groupTupleFaceInThm) Read[S interface {
 	return groupTupleFaceInReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th groupTupleFaceInReading[Car0]) At[Type0 TypePhantom](n, i Typed[Nat], t Typed[Fun[Nat, Type0]]) Fact {
+func (th groupTupleFaceInReading[Car0]) At[Type0 TypePhantom](n, i ext.Typed[Nat], t ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(n, i, t)
 }
 
@@ -667,7 +668,7 @@ func (th groupTupleFaceProductsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th groupTupleFaceProductsThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], n, i Typed[Nat], u Typed[Fun[Nat, Type0]], j Typed[Nat]) Fact {
+func (th groupTupleFaceProductsThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], n, i ext.Typed[Nat], u ext.Typed[ext.Fun[Nat, Type0]], j ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(G, n, i, u, j)
 }
 
@@ -682,7 +683,7 @@ func (th groupTupleFaceProductsThm) Read[S interface {
 	return groupTupleFaceProductsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th groupTupleFaceProductsReading[Car0]) At[Type0 TypePhantom](n, i Typed[Nat], u Typed[Fun[Nat, Type0]], j Typed[Nat]) Fact {
+func (th groupTupleFaceProductsReading[Car0]) At[Type0 TypePhantom](n, i ext.Typed[Nat], u ext.Typed[ext.Fun[Nat, Type0]], j ext.Typed[Nat]) Fact {
 	return th.fact.At(n, i, u, j)
 }
 
@@ -698,7 +699,7 @@ func (th groupTupleHeadTailThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th groupTupleHeadTailThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], n Typed[Nat], t Typed[Fun[Nat, Type0]]) Fact {
+func (th groupTupleHeadTailThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], n ext.Typed[Nat], t ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(G, n, t)
 }
 
@@ -714,7 +715,7 @@ func (th groupTupleHeadTailCurryingThm) Inst(bindC, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindC, bindB)
 }
 
-func (th groupTupleHeadTailCurryingThm) At[Type0, Type1 TypePhantom](P Typed[Fun2[Type0, Fun[Nat, Type0], Type1]], u Typed[Fun[Fun[Nat, Type0], Type1]]) Fact {
+func (th groupTupleHeadTailCurryingThm) At[Type0, Type1 TypePhantom](P ext.Typed[ext.Fun2[Type0, ext.Fun[Nat, Type0], Type1]], u ext.Typed[ext.Fun[ext.Fun[Nat, Type0], Type1]]) Fact {
 	return th.Inst(TypeBinder.BindC[Type0](), TypeBinder.BindB[Type1]()).At(P, u)
 }
 
@@ -730,7 +731,7 @@ func (th groupTupleImagesThm) Inst(bindD, bindC TypeBinding) Fact {
 	return Inst(th.entry, bindD, bindC)
 }
 
-func (th groupTupleImagesThm) At[Type0, Type1 TypePhantom](H Typed[GroupOps[Type0]], G Typed[GroupOps[Type1]], f Typed[Fun[Type0, Type1]], n Typed[Nat], t Typed[Fun[Nat, Type0]]) Fact {
+func (th groupTupleImagesThm) At[Type0, Type1 TypePhantom](H ext.Typed[GroupOps[Type0]], G ext.Typed[GroupOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], n ext.Typed[Nat], t ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindC[Type1]()).At(H, G, f, n, t)
 }
 
@@ -745,7 +746,7 @@ func (th groupTupleImagesThm) Read[S interface {
 	return groupTupleImagesReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th groupTupleImagesReading[Car0, Car1]) At[Type0 TypePhantom](n Typed[Nat], t Typed[Fun[Nat, Type0]]) Fact {
+func (th groupTupleImagesReading[Car0, Car1]) At[Type0 TypePhantom](n ext.Typed[Nat], t ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(n, t)
 }
 
@@ -761,7 +762,7 @@ func (th groupTupleImagesOntoThm) Inst(bindD, bindC TypeBinding) Fact {
 	return Inst(th.entry, bindD, bindC)
 }
 
-func (th groupTupleImagesOntoThm) At[Type0, Type1 TypePhantom](H Typed[GroupOps[Type0]], G Typed[GroupOps[Type1]], f Typed[Fun[Type0, Type1]], n Typed[Nat], u Typed[Fun[Nat, Type1]]) Fact {
+func (th groupTupleImagesOntoThm) At[Type0, Type1 TypePhantom](H ext.Typed[GroupOps[Type0]], G ext.Typed[GroupOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], n ext.Typed[Nat], u ext.Typed[ext.Fun[Nat, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindC[Type1]()).At(H, G, f, n, u)
 }
 
@@ -776,7 +777,7 @@ func (th groupTupleImagesOntoThm) Read[S interface {
 	return groupTupleImagesOntoReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th groupTupleImagesOntoReading[Car0, Car1]) At[Type1 TypePhantom](n Typed[Nat], u Typed[Fun[Nat, Type1]]) Fact {
+func (th groupTupleImagesOntoReading[Car0, Car1]) At[Type1 TypePhantom](n ext.Typed[Nat], u ext.Typed[ext.Fun[Nat, Type1]]) Fact {
 	return th.fact.At(n, u)
 }
 
@@ -792,7 +793,7 @@ func (th groupTupleOneThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th groupTupleOneThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], g Typed[Type0]) Fact {
+func (th groupTupleOneThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], g ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(G, g)
 }
 
@@ -808,7 +809,7 @@ func (th groupTupleOneCanonicalThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th groupTupleOneCanonicalThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], t Typed[Fun[Nat, Type0]]) Fact {
+func (th groupTupleOneCanonicalThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], t ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(G, t)
 }
 
@@ -824,7 +825,7 @@ func (th groupTuplePrependThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th groupTuplePrependThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], n Typed[Nat], g Typed[Type0], t Typed[Fun[Nat, Type0]]) Fact {
+func (th groupTuplePrependThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], n ext.Typed[Nat], g ext.Typed[Type0], t ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(G, n, g, t)
 }
 
@@ -856,7 +857,7 @@ func (th groupTupleProductRestrictThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th groupTupleProductRestrictThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], S Typed[Set[Type0]], u Typed[Fun[Nat, Type0]], j Typed[Nat]) Fact {
+func (th groupTupleProductRestrictThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], S ext.Typed[ext.Set[Type0]], u ext.Typed[ext.Fun[Nat, Type0]], j ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(G, S, u, j)
 }
 
@@ -872,7 +873,7 @@ func (th groupTupleProductsInThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th groupTupleProductsInThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], n Typed[Nat], u Typed[Fun[Nat, Type0]], j Typed[Nat]) Fact {
+func (th groupTupleProductsInThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], n ext.Typed[Nat], u ext.Typed[ext.Fun[Nat, Type0]], j ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(G, n, u, j)
 }
 
@@ -887,7 +888,7 @@ func (th groupTupleProductsInThm) Read[S interface {
 	return groupTupleProductsInReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th groupTupleProductsInReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], u Typed[Fun[Nat, Type0]], j Typed[Nat]) Fact {
+func (th groupTupleProductsInReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], u ext.Typed[ext.Fun[Nat, Type0]], j ext.Typed[Nat]) Fact {
 	return th.fact.At(n, u, j)
 }
 
@@ -903,7 +904,7 @@ func (th groupTupleSuccessiveQuotientsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th groupTupleSuccessiveQuotientsThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], n Typed[Nat], v Typed[Fun[Nat, Type0]]) Fact {
+func (th groupTupleSuccessiveQuotientsThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], n ext.Typed[Nat], v ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(G, n, v)
 }
 
@@ -918,7 +919,7 @@ func (th groupTupleSuccessiveQuotientsThm) Read[S interface {
 	return groupTupleSuccessiveQuotientsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th groupTupleSuccessiveQuotientsReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], v Typed[Fun[Nat, Type0]]) Fact {
+func (th groupTupleSuccessiveQuotientsReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], v ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(n, v)
 }
 
@@ -934,7 +935,7 @@ func (th groupTupleTailProductsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th groupTupleTailProductsThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], n Typed[Nat], u Typed[Fun[Nat, Type0]], j Typed[Nat]) Fact {
+func (th groupTupleTailProductsThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], n ext.Typed[Nat], u ext.Typed[ext.Fun[Nat, Type0]], j ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(G, n, u, j)
 }
 
@@ -949,7 +950,7 @@ func (th groupTupleTailProductsThm) Read[S interface {
 	return groupTupleTailProductsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th groupTupleTailProductsReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], u Typed[Fun[Nat, Type0]], j Typed[Nat]) Fact {
+func (th groupTupleTailProductsReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], u ext.Typed[ext.Fun[Nat, Type0]], j ext.Typed[Nat]) Fact {
 	return th.fact.At(n, u, j)
 }
 
@@ -965,7 +966,7 @@ func (th groupTupleTwoThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th groupTupleTwoThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], g, h Typed[Type0]) Fact {
+func (th groupTupleTwoThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], g, h ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(G, g, h)
 }
 
@@ -985,7 +986,7 @@ func (th groupTuplesDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th groupTuplesDefThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], n Typed[Nat]) Fact {
+func (th groupTuplesDefThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(G, n)
 }
 
@@ -1001,7 +1002,7 @@ func (th groupTuplesDeterminedByProductsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th groupTuplesDeterminedByProductsThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], n Typed[Nat], u, v Typed[Fun[Nat, Type0]]) Fact {
+func (th groupTuplesDeterminedByProductsThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], n ext.Typed[Nat], u, v ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(G, n, u, v)
 }
 
@@ -1016,7 +1017,7 @@ func (th groupTuplesDeterminedByProductsThm) Read[S interface {
 	return groupTuplesDeterminedByProductsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th groupTuplesDeterminedByProductsReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], u, v Typed[Fun[Nat, Type0]]) Fact {
+func (th groupTuplesDeterminedByProductsReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], u, v ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(n, u, v)
 }
 
@@ -1032,7 +1033,7 @@ func (th groupTuplesZeroThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th groupTuplesZeroThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]]) Fact {
+func (th groupTuplesZeroThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(G)
 }
 
@@ -1048,7 +1049,7 @@ func (th restrictionCorestrictionThm) Inst(bindA, bindC, bindB TypeBinding) Fact
 	return Inst(th.entry, bindA, bindC, bindB)
 }
 
-func (th restrictionCorestrictionThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], G Typed[GroupOps[Type1]], M Typed[ModuleOps[Type0, Type2]], act Typed[Fun2[Type1, Type2, Type2]], n Typed[Nat]) Fact {
+func (th restrictionCorestrictionThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], G ext.Typed[GroupOps[Type1]], M ext.Typed[ModuleOps[Type0, Type2]], act ext.Typed[ext.Fun2[Type1, Type2, Type2]], n ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindB[Type2]()).At(R, G, M, act, n)
 }
 
@@ -1060,7 +1061,7 @@ func (th restrictionCorestrictionThm) Read(instance any) restrictionCorestrictio
 	return restrictionCorestrictionReading{fact: Read(th.entry, instance)}
 }
 
-func (th restrictionCorestrictionReading) At(n Typed[Nat]) Fact {
+func (th restrictionCorestrictionReading) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -1076,7 +1077,7 @@ func (th splitCoefficientAcyclicityThm) Inst(bindA, bindC, bindB, bindD TypeBind
 	return Inst(th.entry, bindA, bindC, bindB, bindD)
 }
 
-func (th splitCoefficientAcyclicityThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], G Typed[GroupOps[Type1]], M Typed[ModuleOps[Type0, Type2]], N Typed[ModuleOps[Type0, Type3]], act Typed[Fun2[Type1, Type2, Type2]], act_ Typed[Fun2[Type1, Type3, Type3]], f Typed[Fun[Type2, Type3]], g Typed[Fun[Type3, Type2]], n Typed[Nat]) Fact {
+func (th splitCoefficientAcyclicityThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], G ext.Typed[GroupOps[Type1]], M ext.Typed[ModuleOps[Type0, Type2]], N ext.Typed[ModuleOps[Type0, Type3]], act ext.Typed[ext.Fun2[Type1, Type2, Type2]], act_ ext.Typed[ext.Fun2[Type1, Type3, Type3]], f ext.Typed[ext.Fun[Type2, Type3]], g ext.Typed[ext.Fun[Type3, Type2]], n ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindB[Type2](), TypeBinder.BindD[Type3]()).At(R, G, M, N, act, act_, f, g, n)
 }
 
@@ -1088,7 +1089,7 @@ func (th splitCoefficientAcyclicityThm) Read(instance any) splitCoefficientAcycl
 	return splitCoefficientAcyclicityReading{fact: Read(th.entry, instance)}
 }
 
-func (th splitCoefficientAcyclicityReading) At[Type2, Type3 TypePhantom](g Typed[Fun[Type3, Type2]], n Typed[Nat]) Fact {
+func (th splitCoefficientAcyclicityReading) At[Type2, Type3 TypePhantom](g ext.Typed[ext.Fun[Type3, Type2]], n ext.Typed[Nat]) Fact {
 	return th.fact.At(g, n)
 }
 
@@ -1104,7 +1105,7 @@ func (th subgroupRestrictionCochainMapThm) Inst(bindA, bindC, bindB TypeBinding)
 	return Inst(th.entry, bindA, bindC, bindB)
 }
 
-func (th subgroupRestrictionCochainMapThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], G Typed[GroupOps[Type1]], M Typed[ModuleOps[Type0, Type2]], act Typed[Fun2[Type1, Type2, Type2]], H Typed[Set[Type1]]) Fact {
+func (th subgroupRestrictionCochainMapThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], G ext.Typed[GroupOps[Type1]], M ext.Typed[ModuleOps[Type0, Type2]], act ext.Typed[ext.Fun2[Type1, Type2, Type2]], H ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindB[Type2]()).At(R, G, M, act, H)
 }
 
@@ -1116,7 +1117,7 @@ func (th subgroupRestrictionCochainMapThm) Read(instance any) subgroupRestrictio
 	return subgroupRestrictionCochainMapReading{fact: Read(th.entry, instance)}
 }
 
-func (th subgroupRestrictionCochainMapReading) At[Type1 TypePhantom](H Typed[Set[Type1]]) Fact {
+func (th subgroupRestrictionCochainMapReading) At[Type1 TypePhantom](H ext.Typed[ext.Set[Type1]]) Fact {
 	return th.fact.At(H)
 }
 
@@ -1132,7 +1133,7 @@ func (th cochainDegreeModuleThm) Inst(bindA, bindC, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindC, bindB)
 }
 
-func (th cochainDegreeModuleThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], G Typed[GroupOps[Type1]], M Typed[ModuleOps[Type0, Type2]], act Typed[Fun2[Type1, Type2, Type2]], n Typed[Nat]) Fact {
+func (th cochainDegreeModuleThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], G ext.Typed[GroupOps[Type1]], M ext.Typed[ModuleOps[Type0, Type2]], act ext.Typed[ext.Fun2[Type1, Type2, Type2]], n ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindB[Type2]()).At(R, G, M, act, n)
 }
 
@@ -1148,7 +1149,7 @@ func (th coinducedRestrictAcyclicThm) Inst(bindA, bindC, bindB TypeBinding) Fact
 	return Inst(th.entry, bindA, bindC, bindB)
 }
 
-func (th coinducedRestrictAcyclicThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], G Typed[GroupOps[Type1]], M Typed[ModuleOps[Type0, Type2]], H Typed[Set[Type1]], n Typed[Nat]) Fact {
+func (th coinducedRestrictAcyclicThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], G ext.Typed[GroupOps[Type1]], M ext.Typed[ModuleOps[Type0, Type2]], H ext.Typed[ext.Set[Type1]], n ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindB[Type2]()).At(R, G, M, H, n)
 }
 
@@ -1163,7 +1164,7 @@ func (th coinducedRestrictAcyclicThm) Read[S interface {
 	return coinducedRestrictAcyclicReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th coinducedRestrictAcyclicReading[Car0]) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type2]], H Typed[Set[Type1]], n Typed[Nat]) Fact {
+func (th coinducedRestrictAcyclicReading[Car0]) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ModuleOps[Type0, Type2]], H ext.Typed[ext.Set[Type1]], n ext.Typed[Nat]) Fact {
 	return th.fact.At(R, M, H, n)
 }
 
@@ -1179,7 +1180,7 @@ func (th cosetNormLiftThm) Inst(bindA, bindC, bindB, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindC, bindB, bindD)
 }
 
-func (th cosetNormLiftThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], G Typed[GroupOps[Type1]], M Typed[ModuleOps[Type0, Type2]], act Typed[Fun2[Type1, Type2, Type2]], N Typed[ModuleOps[Type0, Type3]], β Typed[Fun2[Type1, Type3, Type3]], f Typed[Fun[Type2, Type3]], H Typed[Set[Type1]], x Typed[Type2]) Fact {
+func (th cosetNormLiftThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], G ext.Typed[GroupOps[Type1]], M ext.Typed[ModuleOps[Type0, Type2]], act ext.Typed[ext.Fun2[Type1, Type2, Type2]], N ext.Typed[ModuleOps[Type0, Type3]], β ext.Typed[ext.Fun2[Type1, Type3, Type3]], f ext.Typed[ext.Fun[Type2, Type3]], H ext.Typed[ext.Set[Type1]], x ext.Typed[Type2]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindB[Type2](), TypeBinder.BindD[Type3]()).At(R, G, M, act, N, β, f, H, x)
 }
 
@@ -1191,7 +1192,7 @@ func (th cosetNormLiftThm) Read(instance any) cosetNormLiftReading {
 	return cosetNormLiftReading{fact: Read(th.entry, instance)}
 }
 
-func (th cosetNormLiftReading) At[Type1, Type2 TypePhantom](H Typed[Set[Type1]], x *Member[Type2, on.Any]) proof.PremiseGroup {
+func (th cosetNormLiftReading) At[Type1, Type2 TypePhantom](H ext.Typed[ext.Set[Type1]], x *proof.Member[Type2, on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(H, x), x)
 }
 
@@ -1207,7 +1208,7 @@ func (th groupFaceImagesThm) Inst(bindD, bindC TypeBinding) Fact {
 	return Inst(th.entry, bindD, bindC)
 }
 
-func (th groupFaceImagesThm) At[Type0, Type1 TypePhantom](H Typed[GroupOps[Type0]], G Typed[GroupOps[Type1]], f Typed[Fun[Type0, Type1]], n, i Typed[Nat], t Typed[Fun[Nat, Type0]]) Fact {
+func (th groupFaceImagesThm) At[Type0, Type1 TypePhantom](H ext.Typed[GroupOps[Type0]], G ext.Typed[GroupOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], n, i ext.Typed[Nat], t ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindC[Type1]()).At(H, G, f, n, i, t)
 }
 
@@ -1222,7 +1223,7 @@ func (th groupFaceImagesThm) Read[S interface {
 	return groupFaceImagesReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th groupFaceImagesReading[Car0, Car1]) At[Type0 TypePhantom](n, i Typed[Nat], t Typed[Fun[Nat, Type0]]) Fact {
+func (th groupFaceImagesReading[Car0, Car1]) At[Type0 TypePhantom](n, i ext.Typed[Nat], t ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(n, i, t)
 }
 
@@ -1238,7 +1239,7 @@ func (th groupTupleProductNextThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th groupTupleProductNextThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], u Typed[Fun[Nat, Type0]], j Typed[Nat]) Fact {
+func (th groupTupleProductNextThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], u ext.Typed[ext.Fun[Nat, Type0]], j ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(G, u, j)
 }
 
@@ -1254,7 +1255,7 @@ func (th initialFaceHeadTailThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th initialFaceHeadTailThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], n Typed[Nat], t Typed[Fun[Nat, Type0]]) Fact {
+func (th initialFaceHeadTailThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], n ext.Typed[Nat], t ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(G, n, t)
 }
 
@@ -1270,7 +1271,7 @@ func (th kernelSequenceThm) Inst(bindA, bindC, bindB, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindC, bindB, bindD)
 }
 
-func (th kernelSequenceThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], G Typed[GroupOps[Type1]], N Typed[ModuleOps[Type0, Type2]], α Typed[Fun2[Type1, Type2, Type2]], M Typed[ModuleOps[Type0, Type3]], act Typed[Fun2[Type1, Type3, Type3]], e Typed[Fun[Type2, Type3]]) Fact {
+func (th kernelSequenceThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], G ext.Typed[GroupOps[Type1]], N ext.Typed[ModuleOps[Type0, Type2]], α ext.Typed[ext.Fun2[Type1, Type2, Type2]], M ext.Typed[ModuleOps[Type0, Type3]], act ext.Typed[ext.Fun2[Type1, Type3, Type3]], e ext.Typed[ext.Fun[Type2, Type3]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindB[Type2](), TypeBinder.BindD[Type3]()).At(R, G, N, α, M, act, e)
 }
 
@@ -1294,7 +1295,7 @@ func (th laterFaceHeadTailThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th laterFaceHeadTailThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], n, i Typed[Nat], t Typed[Fun[Nat, Type0]]) Fact {
+func (th laterFaceHeadTailThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], n, i ext.Typed[Nat], t ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(G, n, i, t)
 }
 
@@ -1310,7 +1311,7 @@ func (th multiplicationFacesCommuteThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th multiplicationFacesCommuteThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], n, i, j Typed[Nat], t Typed[Fun[Nat, Type0]]) Fact {
+func (th multiplicationFacesCommuteThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], n, i, j ext.Typed[Nat], t ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(G, n, i, j, t)
 }
 
@@ -1325,7 +1326,7 @@ func (th multiplicationFacesCommuteThm) Read[S interface {
 	return multiplicationFacesCommuteReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th multiplicationFacesCommuteReading[Car0]) At[Type0 TypePhantom](n, i, j Typed[Nat], t Typed[Fun[Nat, Type0]]) Fact {
+func (th multiplicationFacesCommuteReading[Car0]) At[Type0 TypePhantom](n, i, j ext.Typed[Nat], t ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(n, i, j, t)
 }
 
@@ -1341,7 +1342,7 @@ func (th pullbackCochainDifferentialThm) Inst(bindA, bindD, bindC, bindB TypeBin
 	return Inst(th.entry, bindA, bindD, bindC, bindB)
 }
 
-func (th pullbackCochainDifferentialThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], H Typed[GroupOps[Type1]], G Typed[GroupOps[Type2]], M Typed[ModuleOps[Type0, Type3]], act Typed[Fun2[Type2, Type3, Type3]], f Typed[Fun[Type1, Type2]], n Typed[Nat], c Typed[Fun[Fun[Nat, Type2], Type3]]) Fact {
+func (th pullbackCochainDifferentialThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], H ext.Typed[GroupOps[Type1]], G ext.Typed[GroupOps[Type2]], M ext.Typed[ModuleOps[Type0, Type3]], act ext.Typed[ext.Fun2[Type2, Type3, Type3]], f ext.Typed[ext.Fun[Type1, Type2]], n ext.Typed[Nat], c ext.Typed[ext.Fun[ext.Fun[Nat, Type2], Type3]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindD[Type1](), TypeBinder.BindC[Type2](), TypeBinder.BindB[Type3]()).At(R, H, G, M, act, f, n, c)
 }
 
@@ -1356,7 +1357,7 @@ func (th pullbackCochainDifferentialThm) Read[S interface {
 	return pullbackCochainDifferentialReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th pullbackCochainDifferentialReading[Car0, Car1]) At[Type0, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type3]], act Typed[Fun2[Type2, Type3, Type3]], n Typed[Nat], c Typed[Fun[Fun[Nat, Type2], Type3]]) Fact {
+func (th pullbackCochainDifferentialReading[Car0, Car1]) At[Type0, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ModuleOps[Type0, Type3]], act ext.Typed[ext.Fun2[Type2, Type3, Type3]], n ext.Typed[Nat], c ext.Typed[ext.Fun[ext.Fun[Nat, Type2], Type3]]) Fact {
 	return th.fact.At(R, M, act, n, c)
 }
 
@@ -1372,7 +1373,7 @@ func (th pullbackCochainLinearThm) Inst(bindA, bindC, bindB, bindD TypeBinding) 
 	return Inst(th.entry, bindA, bindC, bindB, bindD)
 }
 
-func (th pullbackCochainLinearThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], G Typed[GroupOps[Type1]], M Typed[ModuleOps[Type0, Type2]], act Typed[Fun2[Type1, Type2, Type2]], H Typed[GroupOps[Type3]], f Typed[Fun[Type3, Type1]], n Typed[Nat]) Fact {
+func (th pullbackCochainLinearThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], G ext.Typed[GroupOps[Type1]], M ext.Typed[ModuleOps[Type0, Type2]], act ext.Typed[ext.Fun2[Type1, Type2, Type2]], H ext.Typed[GroupOps[Type3]], f ext.Typed[ext.Fun[Type3, Type1]], n ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindB[Type2](), TypeBinder.BindD[Type3]()).At(R, G, M, act, H, f, n)
 }
 
@@ -1384,7 +1385,7 @@ func (th pullbackCochainLinearThm) Read(instance any) pullbackCochainLinearReadi
 	return pullbackCochainLinearReading{fact: Read(th.entry, instance)}
 }
 
-func (th pullbackCochainLinearReading) At[Type1, Type3 TypePhantom](H Typed[GroupOps[Type3]], f Typed[Fun[Type3, Type1]], n Typed[Nat]) Fact {
+func (th pullbackCochainLinearReading) At[Type1, Type3 TypePhantom](H ext.Typed[GroupOps[Type3]], f ext.Typed[ext.Fun[Type3, Type1]], n ext.Typed[Nat]) Fact {
 	return th.fact.At(H, f, n)
 }
 
@@ -1400,7 +1401,7 @@ func (th restrictionCoefficientSquareThm) Inst(bindC, bindA, bindB, bindD TypeBi
 	return Inst(th.entry, bindC, bindA, bindB, bindD)
 }
 
-func (th restrictionCoefficientSquareThm) At[Type0, Type1, Type2, Type3 TypePhantom](G Typed[GroupOps[Type0]], M Typed[ModuleOps[Type1, Type2]], N Typed[ModuleOps[Type1, Type3]], f Typed[Fun[Type2, Type3]], H Typed[Set[Type0]], n Typed[Nat], c Typed[Fun[Fun[Nat, Type0], Type2]]) Fact {
+func (th restrictionCoefficientSquareThm) At[Type0, Type1, Type2, Type3 TypePhantom](G ext.Typed[GroupOps[Type0]], M ext.Typed[ModuleOps[Type1, Type2]], N ext.Typed[ModuleOps[Type1, Type3]], f ext.Typed[ext.Fun[Type2, Type3]], H ext.Typed[ext.Set[Type0]], n ext.Typed[Nat], c ext.Typed[ext.Fun[ext.Fun[Nat, Type0], Type2]]) Fact {
 	return th.Inst(TypeBinder.BindC[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindB[Type2](), TypeBinder.BindD[Type3]()).At(G, M, N, f, H, n, c)
 }
 
@@ -1416,7 +1417,7 @@ func (th restrictionFiniteOrderThm) Inst(bindA, bindC, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindC, bindB)
 }
 
-func (th restrictionFiniteOrderThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], G Typed[GroupOps[Type1]], M Typed[ModuleOps[Type0, Type2]], act Typed[Fun2[Type1, Type2, Type2]], n Typed[Nat], c Typed[Fun[Fun[Nat, Type1], Type2]]) Fact {
+func (th restrictionFiniteOrderThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], G ext.Typed[GroupOps[Type1]], M ext.Typed[ModuleOps[Type0, Type2]], act ext.Typed[ext.Fun2[Type1, Type2, Type2]], n ext.Typed[Nat], c ext.Typed[ext.Fun[ext.Fun[Nat, Type1], Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindB[Type2]()).At(R, G, M, act, n, c)
 }
 
@@ -1428,7 +1429,7 @@ func (th restrictionFiniteOrderThm) Read(instance any) restrictionFiniteOrderRea
 	return restrictionFiniteOrderReading{fact: Read(th.entry, instance)}
 }
 
-func (th restrictionFiniteOrderReading) At[Type1, Type2 TypePhantom](n Typed[Nat], c Typed[Fun[Fun[Nat, Type1], Type2]]) Fact {
+func (th restrictionFiniteOrderReading) At[Type1, Type2 TypePhantom](n ext.Typed[Nat], c ext.Typed[ext.Fun[ext.Fun[Nat, Type1], Type2]]) Fact {
 	return th.fact.At(n, c)
 }
 
@@ -1444,7 +1445,7 @@ func (th restrictionFixedHostThm) Inst(bindA, bindC, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindC, bindB)
 }
 
-func (th restrictionFixedHostThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], G Typed[GroupOps[Type1]], H Typed[Set[Type1]], n Typed[Nat], M Typed[ModuleOps[Type0, Type2]], act Typed[Fun2[Type1, Type2, Type2]], c Typed[Fun[Fun[Nat, Type1], Type2]]) Fact {
+func (th restrictionFixedHostThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], G ext.Typed[GroupOps[Type1]], H ext.Typed[ext.Set[Type1]], n ext.Typed[Nat], M ext.Typed[ModuleOps[Type0, Type2]], act ext.Typed[ext.Fun2[Type1, Type2, Type2]], c ext.Typed[ext.Fun[ext.Fun[Nat, Type1], Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindB[Type2]()).At(R, G, H, n, M, act, c)
 }
 
@@ -1456,7 +1457,7 @@ func (th restrictionFixedHostThm) Read(instance any) restrictionFixedHostReading
 	return restrictionFixedHostReading{fact: Read(th.entry, instance)}
 }
 
-func (th restrictionFixedHostReading) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], n Typed[Nat], M Typed[ModuleOps[Type0, Type2]], act Typed[Fun2[Type1, Type2, Type2]], c Typed[Fun[Fun[Nat, Type1], Type2]]) Fact {
+func (th restrictionFixedHostReading) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], n ext.Typed[Nat], M ext.Typed[ModuleOps[Type0, Type2]], act ext.Typed[ext.Fun2[Type1, Type2, Type2]], c ext.Typed[ext.Fun[ext.Fun[Nat, Type1], Type2]]) Fact {
 	return th.fact.At(R, n, M, act, c)
 }
 
@@ -1472,7 +1473,7 @@ func (th restrictionFromRetractThm) Inst(bindA, bindC, bindB, bindD TypeBinding)
 	return Inst(th.entry, bindA, bindC, bindB, bindD)
 }
 
-func (th restrictionFromRetractThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], G Typed[GroupOps[Type1]], M Typed[ModuleOps[Type0, Type2]], act Typed[Fun2[Type1, Type2, Type2]], N Typed[ModuleOps[Type0, Type3]], β Typed[Fun2[Type1, Type3, Type3]], f Typed[Fun[Type2, Type3]], g Typed[Fun[Type3, Type2]], H Typed[Set[Type1]], n Typed[Nat], c Typed[Fun[Fun[Nat, Type1], Type2]]) Fact {
+func (th restrictionFromRetractThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], G ext.Typed[GroupOps[Type1]], M ext.Typed[ModuleOps[Type0, Type2]], act ext.Typed[ext.Fun2[Type1, Type2, Type2]], N ext.Typed[ModuleOps[Type0, Type3]], β ext.Typed[ext.Fun2[Type1, Type3, Type3]], f ext.Typed[ext.Fun[Type2, Type3]], g ext.Typed[ext.Fun[Type3, Type2]], H ext.Typed[ext.Set[Type1]], n ext.Typed[Nat], c ext.Typed[ext.Fun[ext.Fun[Nat, Type1], Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindB[Type2](), TypeBinder.BindD[Type3]()).At(R, G, M, act, N, β, f, g, H, n, c)
 }
 
@@ -1484,7 +1485,7 @@ func (th restrictionFromRetractThm) Read(instance any) restrictionFromRetractRea
 	return restrictionFromRetractReading{fact: Read(th.entry, instance)}
 }
 
-func (th restrictionFromRetractReading) At[Type1, Type2, Type3 TypePhantom](g Typed[Fun[Type3, Type2]], H Typed[Set[Type1]], n Typed[Nat], c Typed[Fun[Fun[Nat, Type1], Type2]]) Fact {
+func (th restrictionFromRetractReading) At[Type1, Type2, Type3 TypePhantom](g ext.Typed[ext.Fun[Type3, Type2]], H ext.Typed[ext.Set[Type1]], n ext.Typed[Nat], c ext.Typed[ext.Fun[ext.Fun[Nat, Type1], Type2]]) Fact {
 	return th.fact.At(g, H, n, c)
 }
 
@@ -1500,7 +1501,7 @@ func (th restrictionGroupStepThm) Inst(bindA, bindC, bindB, bindD, bindE TypeBin
 	return Inst(th.entry, bindA, bindC, bindB, bindD, bindE)
 }
 
-func (th restrictionGroupStepThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R Typed[RingOps[Type0]], G Typed[GroupOps[Type1]], H Typed[Set[Type1]], M Typed[ModuleOps[Type0, Type2]], act Typed[Fun2[Type1, Type2, Type2]], P Typed[ModuleOps[Type0, Type3]], α Typed[Fun2[Type1, Type3, Type3]], N Typed[ModuleOps[Type0, Type4]], β Typed[Fun2[Type1, Type4, Type4]], i Typed[Fun[Type2, Type3]], p Typed[Fun[Type3, Type4]], n Typed[Nat], c Typed[Fun[Fun[Nat, Type1], Type2]]) Fact {
+func (th restrictionGroupStepThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R ext.Typed[RingOps[Type0]], G ext.Typed[GroupOps[Type1]], H ext.Typed[ext.Set[Type1]], M ext.Typed[ModuleOps[Type0, Type2]], act ext.Typed[ext.Fun2[Type1, Type2, Type2]], P ext.Typed[ModuleOps[Type0, Type3]], α ext.Typed[ext.Fun2[Type1, Type3, Type3]], N ext.Typed[ModuleOps[Type0, Type4]], β ext.Typed[ext.Fun2[Type1, Type4, Type4]], i ext.Typed[ext.Fun[Type2, Type3]], p ext.Typed[ext.Fun[Type3, Type4]], n ext.Typed[Nat], c ext.Typed[ext.Fun[ext.Fun[Nat, Type1], Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindB[Type2](), TypeBinder.BindD[Type3](), TypeBinder.BindE[Type4]()).At(R, G, H, M, act, P, α, N, β, i, p, n, c)
 }
 
@@ -1512,7 +1513,7 @@ func (th restrictionGroupStepThm) Read(instance any) restrictionGroupStepReading
 	return restrictionGroupStepReading{fact: Read(th.entry, instance)}
 }
 
-func (th restrictionGroupStepReading) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type2]], act Typed[Fun2[Type1, Type2, Type2]], P Typed[ModuleOps[Type0, Type3]], α Typed[Fun2[Type1, Type3, Type3]], N Typed[ModuleOps[Type0, Type4]], β Typed[Fun2[Type1, Type4, Type4]], i Typed[Fun[Type2, Type3]], p Typed[Fun[Type3, Type4]], n Typed[Nat], c Typed[Fun[Fun[Nat, Type1], Type2]]) Fact {
+func (th restrictionGroupStepReading) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ModuleOps[Type0, Type2]], act ext.Typed[ext.Fun2[Type1, Type2, Type2]], P ext.Typed[ModuleOps[Type0, Type3]], α ext.Typed[ext.Fun2[Type1, Type3, Type3]], N ext.Typed[ModuleOps[Type0, Type4]], β ext.Typed[ext.Fun2[Type1, Type4, Type4]], i ext.Typed[ext.Fun[Type2, Type3]], p ext.Typed[ext.Fun[Type3, Type4]], n ext.Typed[Nat], c ext.Typed[ext.Fun[ext.Fun[Nat, Type1], Type2]]) Fact {
 	return th.fact.At(R, M, act, P, α, N, β, i, p, n, c)
 }
 
@@ -1528,7 +1529,7 @@ func (th restrictionInDegreeZeroThm) Inst(bindA, bindC, bindB TypeBinding) Fact 
 	return Inst(th.entry, bindA, bindC, bindB)
 }
 
-func (th restrictionInDegreeZeroThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], G Typed[GroupOps[Type1]], M Typed[ModuleOps[Type0, Type2]], act Typed[Fun2[Type1, Type2, Type2]], H Typed[Set[Type1]], c Typed[Fun[Fun[Nat, Type1], Type2]]) Fact {
+func (th restrictionInDegreeZeroThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], G ext.Typed[GroupOps[Type1]], M ext.Typed[ModuleOps[Type0, Type2]], act ext.Typed[ext.Fun2[Type1, Type2, Type2]], H ext.Typed[ext.Set[Type1]], c ext.Typed[ext.Fun[ext.Fun[Nat, Type1], Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindB[Type2]()).At(R, G, M, act, H, c)
 }
 
@@ -1544,7 +1545,7 @@ func (th subgroupTuplesSubsetThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th subgroupTuplesSubsetThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], H Typed[Set[Type0]], n Typed[Nat]) Fact {
+func (th subgroupTuplesSubsetThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], H ext.Typed[ext.Set[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(G, H, n)
 }
 
@@ -1560,7 +1561,7 @@ func (th trivialGroupAcyclicThm) Inst(bindA, bindC, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindC, bindB)
 }
 
-func (th trivialGroupAcyclicThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], G Typed[GroupOps[Type1]], M Typed[ModuleOps[Type0, Type2]], act Typed[Fun2[Type1, Type2, Type2]], n Typed[Nat]) Fact {
+func (th trivialGroupAcyclicThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], G ext.Typed[GroupOps[Type1]], M ext.Typed[ModuleOps[Type0, Type2]], act ext.Typed[ext.Fun2[Type1, Type2, Type2]], n ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindB[Type2]()).At(R, G, M, act, n)
 }
 
@@ -1572,7 +1573,7 @@ func (th trivialGroupAcyclicThm) Read(instance any) trivialGroupAcyclicReading {
 	return trivialGroupAcyclicReading{fact: Read(th.entry, instance)}
 }
 
-func (th trivialGroupAcyclicReading) At(n Typed[Nat]) Fact {
+func (th trivialGroupAcyclicReading) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -1588,7 +1589,7 @@ func (th zeroDegreeNormLiftThm) Inst(bindA, bindC, bindB, bindD TypeBinding) Fac
 	return Inst(th.entry, bindA, bindC, bindB, bindD)
 }
 
-func (th zeroDegreeNormLiftThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], G Typed[GroupOps[Type1]], M Typed[ModuleOps[Type0, Type2]], act Typed[Fun2[Type1, Type2, Type2]], N Typed[ModuleOps[Type0, Type3]], β Typed[Fun2[Type1, Type3, Type3]], f Typed[Fun[Type2, Type3]], H Typed[Set[Type1]], w Typed[Fun[Fun[Nat, Type1], Type3]], u Typed[Fun[Fun[Nat, Type1], Type2]]) Fact {
+func (th zeroDegreeNormLiftThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], G ext.Typed[GroupOps[Type1]], M ext.Typed[ModuleOps[Type0, Type2]], act ext.Typed[ext.Fun2[Type1, Type2, Type2]], N ext.Typed[ModuleOps[Type0, Type3]], β ext.Typed[ext.Fun2[Type1, Type3, Type3]], f ext.Typed[ext.Fun[Type2, Type3]], H ext.Typed[ext.Set[Type1]], w ext.Typed[ext.Fun[ext.Fun[Nat, Type1], Type3]], u ext.Typed[ext.Fun[ext.Fun[Nat, Type1], Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindB[Type2](), TypeBinder.BindD[Type3]()).At(R, G, M, act, N, β, f, H, w, u)
 }
 
@@ -1600,6 +1601,6 @@ func (th zeroDegreeNormLiftThm) Read(instance any) zeroDegreeNormLiftReading {
 	return zeroDegreeNormLiftReading{fact: Read(th.entry, instance)}
 }
 
-func (th zeroDegreeNormLiftReading) At[Type1, Type2, Type3 TypePhantom](H Typed[Set[Type1]], w Typed[Fun[Fun[Nat, Type1], Type3]], u Typed[Fun[Fun[Nat, Type1], Type2]]) Fact {
+func (th zeroDegreeNormLiftReading) At[Type1, Type2, Type3 TypePhantom](H ext.Typed[ext.Set[Type1]], w ext.Typed[ext.Fun[ext.Fun[Nat, Type1], Type3]], u ext.Typed[ext.Fun[ext.Fun[Nat, Type1], Type2]]) Fact {
 	return th.fact.At(H, w, u)
 }

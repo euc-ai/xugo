@@ -1,6 +1,7 @@
 package main
 
 import (
+	"os"
 	"path/filepath"
 	"testing"
 	"time"
@@ -22,6 +23,25 @@ func TestParseBrowseArgs(t *testing.T) {
 	require.Equal(t, browsePort, parsed.port)
 	_, err = parseBrowseArgs([]string{"--pages", "x"})
 	require.ErrorContains(t, err, "--landmarks DIR")
+}
+
+// Where --landmarks names no directory, browse reads the site's
+// directory of the module its library/proofs lies in, and none where
+// that module holds no landmarks list.
+func TestSiteOf(t *testing.T) {
+	mod := t.TempDir()
+	root := filepath.Join(mod, "library", "proofs")
+	require.NoError(t, os.MkdirAll(root, 0o755))
+	require.Empty(t, siteOf(root))
+	site := filepath.Join(mod, "site")
+	require.NoError(t, os.MkdirAll(site, 0o755))
+	require.Empty(t, siteOf(root))
+	require.NoError(t, os.WriteFile(filepath.Join(site, landmarks.ListFile), []byte("{}"), 0o644))
+	require.Equal(t, site, siteOf(root))
+
+	here, err := moduleRoot()
+	require.NoError(t, err)
+	require.Equal(t, filepath.Join(here, "site"), siteOf(filepath.Join(here, "library", "proofs")))
 }
 
 // A landmarks page links each row's member at the path a site written

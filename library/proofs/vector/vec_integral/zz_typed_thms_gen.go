@@ -8,6 +8,8 @@ package vec_integral
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
+	"github.com/euc-ai/xugo/ext/dimtypes"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/symmetric_group"
@@ -33,7 +35,7 @@ func (th appendDotThm) DepName() string { return th.entry.Name }
 
 func (th appendDotThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th appendDotThm) At[DimN DimPhantom](x *Vec[Real, DimN], t Typed[Real]) Fact {
+func (th appendDotThm) At[DimN DimPhantom](x *dimtypes.Vec[Real, DimN], t ext.Typed[Real]) Fact {
 	return At(th.entry, proof.SameDimension(x.Dim()), x, t)
 }
 
@@ -45,7 +47,7 @@ func (th ccRapidThm) DepName() string { return th.entry.Name }
 
 func (th ccRapidThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th ccRapidThm) At(n Typed[Nat], g Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+func (th ccRapidThm) At(n ext.Typed[Nat], g ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
 	return At(th.entry, n, g)
 }
 
@@ -57,7 +59,7 @@ func (th changeOfVariablesThm) DepName() string { return th.entry.Name }
 
 func (th changeOfVariablesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th changeOfVariablesThm) At[DimN DimPhantom](U, V Typed[Set[Fun[Nat, Real]]], φ *VecFun[Real, DimN, DimN], g Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+func (th changeOfVariablesThm) At[DimN DimPhantom](U, V ext.Typed[ext.Set[ext.Fun[Nat, Real]]], φ *dimtypes.VecFun[Real, DimN, DimN], g ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
 	return At(th.entry, proof.SameDimension(φ.Source(), φ.Target()), U, V, φ, g)
 }
 
@@ -69,7 +71,7 @@ func (th changeOfVariablesThm) Read(instance any) changeOfVariablesReading {
 	return changeOfVariablesReading{fact: Read(th.entry, instance)}
 }
 
-func (th changeOfVariablesReading) At(g Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+func (th changeOfVariablesReading) At(g ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
 	return th.fact.At(g)
 }
 
@@ -81,7 +83,7 @@ func (th changeOfVariablesLocalThm) DepName() string { return th.entry.Name }
 
 func (th changeOfVariablesLocalThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th changeOfVariablesLocalThm) At[DimN DimPhantom](U, V Typed[Set[Fun[Nat, Real]]], φ *VecFun[Real, DimN, DimN], a Typed[Fun[Nat, Real]]) Fact {
+func (th changeOfVariablesLocalThm) At[DimN DimPhantom](U, V ext.Typed[ext.Set[ext.Fun[Nat, Real]]], φ *dimtypes.VecFun[Real, DimN, DimN], a ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, proof.SameDimension(φ.Source(), φ.Target()), U, V, φ, a)
 }
 
@@ -93,7 +95,7 @@ func (th changeOfVariablesLocalThm) Read(instance any) changeOfVariablesLocalRea
 	return changeOfVariablesLocalReading{fact: Read(th.entry, instance)}
 }
 
-func (th changeOfVariablesLocalReading) At(a *Member[Fun[Nat, Real], on.Any]) proof.PremiseGroup {
+func (th changeOfVariablesLocalReading) At(a *proof.Member[ext.Fun[Nat, Real], on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(a), a)
 }
 
@@ -105,7 +107,7 @@ func (th compactSupportBoundThm) DepName() string { return th.entry.Name }
 
 func (th compactSupportBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th compactSupportBoundThm) At(n Typed[Nat], U Typed[Set[Fun[Nat, Real]]], g Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+func (th compactSupportBoundThm) At(n ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], g ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
 	return At(th.entry, n, U, g)
 }
 
@@ -125,7 +127,7 @@ func (th cutOffIntegralScaleThm) DepName() string { return th.entry.Name }
 
 func (th cutOffIntegralScaleThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cutOffIntegralScaleThm) At(n Typed[Nat], r Typed[Real], S Typed[Set[Fun[Nat, Real]]], h, g Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+func (th cutOffIntegralScaleThm) At(n ext.Typed[Nat], r ext.Typed[Real], S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], h, g ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
 	return At(th.entry, n, r, S, h, g)
 }
 
@@ -137,7 +139,7 @@ func (th evenRadialIntegralThm) DepName() string { return th.entry.Name }
 
 func (th evenRadialIntegralThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th evenRadialIntegralThm) At(n Typed[Nat], ψ Typed[Fun[Real, Real]], R Typed[Real]) Fact {
+func (th evenRadialIntegralThm) At(n ext.Typed[Nat], ψ ext.Typed[ext.Fun[Real, Real]], R ext.Typed[Real]) Fact {
 	return At(th.entry, n, ψ, R)
 }
 
@@ -149,7 +151,7 @@ func (th fubiniThm) DepName() string { return th.entry.Name }
 
 func (th fubiniThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th fubiniThm) At(n, m Typed[Nat], g Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+func (th fubiniThm) At(n, m ext.Typed[Nat], g ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
 	return At(th.entry, n, m, g)
 }
 
@@ -161,7 +163,7 @@ func (th fubiniPlaneThm) DepName() string { return th.entry.Name }
 
 func (th fubiniPlaneThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th fubiniPlaneThm) At(F Typed[Op[Real]], C Typed[Real]) Fact {
+func (th fubiniPlaneThm) At(F ext.Typed[ext.Op[Real]], C ext.Typed[Real]) Fact {
 	return At(th.entry, F, C)
 }
 
@@ -173,7 +175,7 @@ func (th gaussianIntegralThm) DepName() string { return th.entry.Name }
 
 func (th gaussianIntegralThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th gaussianIntegralThm) At(n Typed[Nat]) Fact {
+func (th gaussianIntegralThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -185,7 +187,7 @@ func (th innerIntegralContinuousThm) DepName() string { return th.entry.Name }
 
 func (th innerIntegralContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th innerIntegralContinuousThm) At(n, m Typed[Nat], g Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+func (th innerIntegralContinuousThm) At(n, m ext.Typed[Nat], g ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
 	return At(th.entry, n, m, g)
 }
 
@@ -197,7 +199,7 @@ func (th integralAddThm) DepName() string { return th.entry.Name }
 
 func (th integralAddThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th integralAddThm) At(n Typed[Nat], g, h Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+func (th integralAddThm) At(n ext.Typed[Nat], g, h ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
 	return At(th.entry, n, g, h)
 }
 
@@ -209,7 +211,7 @@ func (th integralBoundThm) DepName() string { return th.entry.Name }
 
 func (th integralBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th integralBoundThm) At(n Typed[Nat], g Typed[Fun[Fun[Nat, Real], Real]], B, R Typed[Real]) Fact {
+func (th integralBoundThm) At(n ext.Typed[Nat], g ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]], B, R ext.Typed[Real]) Fact {
 	return At(th.entry, n, g, B, R)
 }
 
@@ -221,7 +223,7 @@ func (th integralCongruenceThm) DepName() string { return th.entry.Name }
 
 func (th integralCongruenceThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th integralCongruenceThm) At(n Typed[Nat], g, h Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+func (th integralCongruenceThm) At(n ext.Typed[Nat], g, h ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
 	return At(th.entry, n, g, h)
 }
 
@@ -233,7 +235,7 @@ func (th integralLinearChangeThm) DepName() string { return th.entry.Name }
 
 func (th integralLinearChangeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th integralLinearChangeThm) At(n Typed[Nat], g Typed[Fun[Fun[Nat, Real], Real]], L Typed[Fun2[Fun[Nat, Real], Nat, Real]]) Fact {
+func (th integralLinearChangeThm) At(n ext.Typed[Nat], g ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]], L ext.Typed[ext.Fun2[ext.Fun[Nat, Real], Nat, Real]]) Fact {
 	return At(th.entry, n, g, L)
 }
 
@@ -245,7 +247,7 @@ func (th integralMonoThm) DepName() string { return th.entry.Name }
 
 func (th integralMonoThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th integralMonoThm) At(n Typed[Nat], g, h Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+func (th integralMonoThm) At(n ext.Typed[Nat], g, h ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
 	return At(th.entry, n, g, h)
 }
 
@@ -257,7 +259,7 @@ func (th integralPartialZeroThm) DepName() string { return th.entry.Name }
 
 func (th integralPartialZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th integralPartialZeroThm) At(n Typed[Nat], g Typed[Fun[Fun[Nat, Real], Real]], j Typed[Nat]) Fact {
+func (th integralPartialZeroThm) At(n ext.Typed[Nat], g ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]], j ext.Typed[Nat]) Fact {
 	return At(th.entry, n, g, j)
 }
 
@@ -269,7 +271,7 @@ func (th integralPartialZeroThm) Read(instance any) integralPartialZeroReading {
 	return integralPartialZeroReading{fact: Read(th.entry, instance)}
 }
 
-func (th integralPartialZeroReading) At(g Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+func (th integralPartialZeroReading) At(g ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
 	return th.fact.At(g)
 }
 
@@ -281,7 +283,7 @@ func (th integralPermuteCoordinatesThm) DepName() string { return th.entry.Name 
 
 func (th integralPermuteCoordinatesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th integralPermuteCoordinatesThm) At(n Typed[Nat], g Typed[Fun[Fun[Nat, Real], Real]], p Typed[Permutation[Nat]]) Fact {
+func (th integralPermuteCoordinatesThm) At(n ext.Typed[Nat], g ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]], p ext.Typed[Permutation[Nat]]) Fact {
 	return At(th.entry, n, g, p)
 }
 
@@ -293,7 +295,7 @@ func (th integralProductThm) DepName() string { return th.entry.Name }
 
 func (th integralProductThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th integralProductThm) At(n Typed[Nat], φ Typed[Fun2[Nat, Real, Real]]) Fact {
+func (th integralProductThm) At(n ext.Typed[Nat], φ ext.Typed[ext.Fun2[Nat, Real, Real]]) Fact {
 	return At(th.entry, n, φ)
 }
 
@@ -305,7 +307,7 @@ func (th integralScaleThm) DepName() string { return th.entry.Name }
 
 func (th integralScaleThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th integralScaleThm) At(n Typed[Nat], g Typed[Fun[Fun[Nat, Real], Real]], a Typed[Real]) Fact {
+func (th integralScaleThm) At(n ext.Typed[Nat], g ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]], a ext.Typed[Real]) Fact {
 	return At(th.entry, n, g, a)
 }
 
@@ -317,7 +319,7 @@ func (th integralSliceContinuousThm) DepName() string { return th.entry.Name }
 
 func (th integralSliceContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th integralSliceContinuousThm) At(n Typed[Nat], g Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+func (th integralSliceContinuousThm) At(n ext.Typed[Nat], g ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
 	return At(th.entry, n, g)
 }
 
@@ -329,7 +331,7 @@ func (th integralSplitThm) DepName() string { return th.entry.Name }
 
 func (th integralSplitThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th integralSplitThm) At(n, m Typed[Nat], g Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+func (th integralSplitThm) At(n, m ext.Typed[Nat], g ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
 	return At(th.entry, n, m, g)
 }
 
@@ -341,7 +343,7 @@ func (th integralSumThm) DepName() string { return th.entry.Name }
 
 func (th integralSumThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th integralSumThm) At(n, N Typed[Nat], h Typed[Fun2[Nat, Fun[Nat, Real], Real]]) Fact {
+func (th integralSumThm) At(n, N ext.Typed[Nat], h ext.Typed[ext.Fun2[Nat, ext.Fun[Nat, Real], Real]]) Fact {
 	return At(th.entry, n, N, h)
 }
 
@@ -353,7 +355,7 @@ func (th integralTranslateThm) DepName() string { return th.entry.Name }
 
 func (th integralTranslateThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th integralTranslateThm) At[DimN DimPhantom](g Typed[Fun[Fun[Nat, Real], Real]], a *Inhabited[Real, DimN]) proof.PremiseGroup {
+func (th integralTranslateThm) At[DimN DimPhantom](g ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]], a *proof.Inhabited[Real, DimN]) proof.PremiseGroup {
 	return GroupPremises(a, At(th.entry, proof.SameDimension(a.Dim()), g, a))
 }
 
@@ -365,7 +367,7 @@ func (th integralWeightedThm) DepName() string { return th.entry.Name }
 
 func (th integralWeightedThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th integralWeightedThm) At(n Typed[Nat]) Fact {
+func (th integralWeightedThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -377,7 +379,7 @@ func (th integralZeroThm) DepName() string { return th.entry.Name }
 
 func (th integralZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th integralZeroThm) At(n Typed[Nat], g Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+func (th integralZeroThm) At(n ext.Typed[Nat], g ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
 	return At(th.entry, n, g)
 }
 
@@ -389,7 +391,7 @@ func (th joinAppendThm) DepName() string { return th.entry.Name }
 
 func (th joinAppendThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th joinAppendThm) At(n, m Typed[Nat], x, y Typed[Fun[Nat, Real]], t Typed[Real], i Typed[Nat]) Fact {
+func (th joinAppendThm) At(n, m ext.Typed[Nat], x, y ext.Typed[ext.Fun[Nat, Real]], t ext.Typed[Real], i ext.Typed[Nat]) Fact {
 	return At(th.entry, n, m, x, y, t, i)
 }
 
@@ -401,7 +403,7 @@ func (th joinContinuousThm) DepName() string { return th.entry.Name }
 
 func (th joinContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th joinContinuousThm) At(n, m Typed[Nat]) Fact {
+func (th joinContinuousThm) At(n, m ext.Typed[Nat]) Fact {
 	return At(th.entry, n, m)
 }
 
@@ -413,7 +415,7 @@ func (th joinDotThm) DepName() string { return th.entry.Name }
 
 func (th joinDotThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th joinDotThm) At[DimN, DimM DimPhantom](x *Vec[Real, DimN], y *Vec[Real, DimM]) Fact {
+func (th joinDotThm) At[DimN, DimM DimPhantom](x *dimtypes.Vec[Real, DimN], y *dimtypes.Vec[Real, DimM]) Fact {
 	return At(th.entry, proof.SameDimension(x.Dim()), proof.SameDimension(y.Dim()), x, y)
 }
 
@@ -425,7 +427,7 @@ func (th joinSlicesContinuousThm) DepName() string { return th.entry.Name }
 
 func (th joinSlicesContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th joinSlicesContinuousThm) At(n, m Typed[Nat], g Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+func (th joinSlicesContinuousThm) At(n, m ext.Typed[Nat], g ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
 	return At(th.entry, n, m, g)
 }
 
@@ -437,7 +439,7 @@ func (th joinVecThm) DepName() string { return th.entry.Name }
 
 func (th joinVecThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th joinVecThm) At[DimM DimPhantom](n Typed[Nat], x Typed[Fun[Nat, Real]], y *Inhabited[Real, DimM]) proof.PremiseGroup {
+func (th joinVecThm) At[DimM DimPhantom](n ext.Typed[Nat], x ext.Typed[ext.Fun[Nat, Real]], y *proof.Inhabited[Real, DimM]) proof.PremiseGroup {
 	return GroupPremises(y, At(th.entry, n, proof.SameDimension(y.Dim()), x, y))
 }
 
@@ -449,7 +451,7 @@ func (th polarCoordinatesThm) DepName() string { return th.entry.Name }
 
 func (th polarCoordinatesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th polarCoordinatesThm) At(g Typed[Fun[Fun[Nat, Real], Real]], R Typed[Real]) Fact {
+func (th polarCoordinatesThm) At(g ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]], R ext.Typed[Real]) Fact {
 	return At(th.entry, g, R)
 }
 
@@ -461,7 +463,7 @@ func (th rapidComposeThm) DepName() string { return th.entry.Name }
 
 func (th rapidComposeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rapidComposeThm) At(m, n Typed[Nat], g Typed[Fun[Fun[Nat, Real], Real]], σ Typed[Fun2[Fun[Nat, Real], Nat, Real]]) Fact {
+func (th rapidComposeThm) At(m, n ext.Typed[Nat], g ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]], σ ext.Typed[ext.Fun2[ext.Fun[Nat, Real], Nat, Real]]) Fact {
 	return At(th.entry, m, n, g, σ)
 }
 
@@ -473,7 +475,7 @@ func (th rapidInnerIntegralThm) DepName() string { return th.entry.Name }
 
 func (th rapidInnerIntegralThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rapidInnerIntegralThm) At(n, m Typed[Nat], g Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+func (th rapidInnerIntegralThm) At(n, m ext.Typed[Nat], g ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
 	return At(th.entry, n, m, g)
 }
 
@@ -485,7 +487,7 @@ func (th rapidJoinSliceThm) DepName() string { return th.entry.Name }
 
 func (th rapidJoinSliceThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rapidJoinSliceThm) At(n, m Typed[Nat], g Typed[Fun[Fun[Nat, Real], Real]], w Typed[Fun[Nat, Real]]) Fact {
+func (th rapidJoinSliceThm) At(n, m ext.Typed[Nat], g ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]], w ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, n, m, g, w)
 }
 
@@ -497,7 +499,7 @@ func (th rapidLastIntegralThm) DepName() string { return th.entry.Name }
 
 func (th rapidLastIntegralThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rapidLastIntegralThm) At(n Typed[Nat], g Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+func (th rapidLastIntegralThm) At(n ext.Typed[Nat], g ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
 	return At(th.entry, n, g)
 }
 
@@ -509,7 +511,7 @@ func (th rapidSliceIntegralThm) DepName() string { return th.entry.Name }
 
 func (th rapidSliceIntegralThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rapidSliceIntegralThm) At(n Typed[Nat], g Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+func (th rapidSliceIntegralThm) At(n ext.Typed[Nat], g ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
 	return At(th.entry, n, g)
 }
 
@@ -521,7 +523,7 @@ func (th slicesContinuousThm) DepName() string { return th.entry.Name }
 
 func (th slicesContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th slicesContinuousThm) At(n Typed[Nat], h Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+func (th slicesContinuousThm) At(n ext.Typed[Nat], h ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
 	return At(th.entry, n, h)
 }
 
@@ -545,6 +547,6 @@ func (th weightPowerBoundThm) DepName() string { return th.entry.Name }
 
 func (th weightPowerBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th weightPowerBoundThm) At[DimN DimPhantom](x *Vec[Real, DimN]) Fact {
+func (th weightPowerBoundThm) At[DimN DimPhantom](x *dimtypes.Vec[Real, DimN]) Fact {
 	return At(th.entry, proof.SameDimension(x.Dim()), x)
 }

@@ -8,6 +8,7 @@ package set_product
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -25,7 +26,7 @@ func (th crossDifferenceThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th crossDifferenceThm) At[Type0, Type1 TypePhantom](s, u Typed[Set[Type0]], t, v Typed[Set[Type1]]) Fact {
+func (th crossDifferenceThm) At[Type0, Type1 TypePhantom](s, u ext.Typed[ext.Set[Type0]], t, v ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(s, u, t, v)
 }
 
@@ -41,7 +42,7 @@ func (th crossEmptyIffThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th crossEmptyIffThm) At[Type0, Type1 TypePhantom](s Typed[Set[Type0]], t Typed[Set[Type1]]) Fact {
+func (th crossEmptyIffThm) At[Type0, Type1 TypePhantom](s ext.Typed[ext.Set[Type0]], t ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(s, t)
 }
 
@@ -57,7 +58,7 @@ func (th crossInterThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th crossInterThm) At[Type0, Type1 TypePhantom](s, u Typed[Set[Type0]], t, v Typed[Set[Type1]]) Fact {
+func (th crossInterThm) At[Type0, Type1 TypePhantom](s, u ext.Typed[ext.Set[Type0]], t, v ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(s, u, t, v)
 }
 
@@ -73,7 +74,7 @@ func (th crossSubsetIffThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th crossSubsetIffThm) At[Type0, Type1 TypePhantom](s, u Typed[Set[Type0]], t, v Typed[Set[Type1]]) Fact {
+func (th crossSubsetIffThm) At[Type0, Type1 TypePhantom](s, u ext.Typed[ext.Set[Type0]], t, v ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(s, u, t, v)
 }
 
@@ -89,7 +90,7 @@ func (th crossSwapThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th crossSwapThm) At[Type0, Type1 TypePhantom](s Typed[Set[Type0]], t Typed[Set[Type1]]) Fact {
+func (th crossSwapThm) At[Type0, Type1 TypePhantom](s ext.Typed[ext.Set[Type0]], t ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(s, t)
 }
 
@@ -105,7 +106,7 @@ func (th crossUnionLeftThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th crossUnionLeftThm) At[Type0, Type1 TypePhantom](s, u Typed[Set[Type0]], t Typed[Set[Type1]]) Fact {
+func (th crossUnionLeftThm) At[Type0, Type1 TypePhantom](s, u ext.Typed[ext.Set[Type0]], t ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(s, u, t)
 }
 
@@ -121,7 +122,7 @@ func (th crossUnionRightThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th crossUnionRightThm) At[Type0, Type1 TypePhantom](s Typed[Set[Type0]], t, v Typed[Set[Type1]]) Fact {
+func (th crossUnionRightThm) At[Type0, Type1 TypePhantom](s ext.Typed[ext.Set[Type0]], t, v ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(s, t, v)
 }
 
@@ -137,7 +138,7 @@ func (th diagonalSubsetCrossThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th diagonalSubsetCrossThm) At[Type0 TypePhantom](s Typed[Set[Type0]]) Fact {
+func (th diagonalSubsetCrossThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s)
 }
 
@@ -153,7 +154,7 @@ func (th imageCrossPairwiseThm) Inst(bindA, bindC, bindD, bindB TypeBinding) Fac
 	return Inst(th.entry, bindA, bindC, bindD, bindB)
 }
 
-func (th imageCrossPairwiseThm) At[Type0, Type1, Type2, Type3 TypePhantom](m Typed[Fun2[Type0, Type1, Type2]], h Typed[Fun[Type3, Type1]], s Typed[Set[Type0]], t Typed[Set[Type3]]) Fact {
+func (th imageCrossPairwiseThm) At[Type0, Type1, Type2, Type3 TypePhantom](m ext.Typed[ext.Fun2[Type0, Type1, Type2]], h ext.Typed[ext.Fun[Type3, Type1]], s ext.Typed[ext.Set[Type0]], t ext.Typed[ext.Set[Type3]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindB[Type3]()).At(m, h, s, t)
 }
 
@@ -169,7 +170,7 @@ func (th imageFstCrossThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th imageFstCrossThm) At[Type0, Type1 TypePhantom](s Typed[Set[Type0]], t Typed[Set[Type1]]) Fact {
+func (th imageFstCrossThm) At[Type0, Type1 TypePhantom](s ext.Typed[ext.Set[Type0]], t ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(s, t)
 }
 
@@ -185,7 +186,7 @@ func (th imageSndCrossThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th imageSndCrossThm) At[Type0, Type1 TypePhantom](s Typed[Set[Type0]], t Typed[Set[Type1]]) Fact {
+func (th imageSndCrossThm) At[Type0, Type1 TypePhantom](s ext.Typed[ext.Set[Type0]], t ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(s, t)
 }
 
@@ -201,7 +202,7 @@ func (th inCrossThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th inCrossThm) At[Type0, Type1 TypePhantom](s Typed[Set[Type0]], t Typed[Set[Type1]], x Typed[Type0], y Typed[Type1]) Fact {
+func (th inCrossThm) At[Type0, Type1 TypePhantom](s ext.Typed[ext.Set[Type0]], t ext.Typed[ext.Set[Type1]], x ext.Typed[Type0], y ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(s, t, x, y)
 }
 
@@ -217,7 +218,7 @@ func (th inCrossProjectionsThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th inCrossProjectionsThm) At[Type0, Type1 TypePhantom](s Typed[Set[Type0]], t Typed[Set[Type1]], p Typed[Prod[Type0, Type1]]) Fact {
+func (th inCrossProjectionsThm) At[Type0, Type1 TypePhantom](s ext.Typed[ext.Set[Type0]], t ext.Typed[ext.Set[Type1]], p ext.Typed[ext.Prod[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(s, t, p)
 }
 
@@ -233,7 +234,7 @@ func (th inDiagonalThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th inDiagonalThm) At[Type0 TypePhantom](s Typed[Set[Type0]], x, y Typed[Type0]) Fact {
+func (th inDiagonalThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], x, y ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(s, x, y)
 }
 
@@ -249,7 +250,7 @@ func (th inDiagonalProjectionsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th inDiagonalProjectionsThm) At[Type0 TypePhantom](s Typed[Set[Type0]], p Typed[Prod[Type0, Type0]]) Fact {
+func (th inDiagonalProjectionsThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], p ext.Typed[ext.Prod[Type0, Type0]]) Fact {
 	return th.Inst[Type0]().At(s, p)
 }
 
@@ -269,7 +270,7 @@ func (th setCrossDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th setCrossDefThm) At[Type0, Type1 TypePhantom](s Typed[Set[Type0]], t Typed[Set[Type1]]) Fact {
+func (th setCrossDefThm) At[Type0, Type1 TypePhantom](s ext.Typed[ext.Set[Type0]], t ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(s, t)
 }
 
@@ -289,6 +290,6 @@ func (th setDiagonalDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th setDiagonalDefThm) At[Type0 TypePhantom](s Typed[Set[Type0]]) Fact {
+func (th setDiagonalDefThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s)
 }

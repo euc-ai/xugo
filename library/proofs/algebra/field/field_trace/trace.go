@@ -862,12 +862,7 @@ var CharZeroTraceNondegenerate = charZeroTraceNondegenerateThm{family.Add(regist
 var FieldTraceInSubring = fieldTraceInSubringThm{family.Add(registry.ProofEntry{
 	Name: "FieldTraceInSubring",
 	Key:  "prop_27552887b9bc29ea",
-	Deps: []registry.EntryLike{
-		FieldTraceFromBasis,
-		module_dimension.BasisCoordinatesUnique,
-		module_dimension.BasisCoordinatesSpec,
-	},
-	Build: family.Card(Statement{
+	Build: family.Theorem(Statement{
 		Binders: "∀L:field_on(A). ∀K S B E:set(A). ∀z:A.",
 		Hypotheses: []string{
 			"subfield(L, K)",
@@ -884,7 +879,143 @@ var FieldTraceInSubring = fieldTraceInSubringThm{family.Add(registry.ProofEntry{
 			"z ∈ B",
 		},
 		Conclusion: "field_trace(L, K, z) ∈ S",
-	},
-		"The S-basis coordinates of each z·e belong to S. Their expansion "+
-			"is also the K-expansion, so its diagonal sum is the field trace."),
+		Abbrev: Abbrev{
+			{Name: "Kring", Text: "restrict_ring(field_ring(L), K)"},
+			{Name: "Sring", Text: "restrict_ring(field_ring(L), S)"},
+			{Name: "Bring", Text: "restrict_ring(field_ring(L), B)"},
+			{Name: "Lmodule", Text: "regular_module(field_ring(L))"},
+			{Name: "Bmodule", Text: "restrict_module(«Lmodule», B)"},
+			{Name: "KCoordinates", Text: "module_basis_coordinates(«Kring», «Lmodule», E)"},
+			{Name: "SCoordinates", Text: "module_basis_coordinates(«Sring», «Bmodule», E)"},
+			{Name: "diagonal", Text: "λe:A. «KCoordinates»(z * e, e)"},
+		},
+	}, func(
+		a *Argument,
+		L field.FieldFact[on.L],
+		K, S, B, E *Expr[Set[A]],
+		z *Expr[A],
+		hypotheses Fact,
+	) {
+		given := a.Conjuncts(
+			hypotheses,
+			"K is a subfield of L",
+			"L is finite dimensional over K",
+			"S is a subring of L",
+			"S lies in K",
+			"B is a subring of L",
+			"S lies in B",
+			"E is finite",
+			"E is an S-basis of B",
+			"E is a K-basis of L",
+			"z lies in B")
+		subK, subS, subB := given[0], given[2], given[4]
+		sInK, sInB := given[3], given[5]
+		finiteE, basisS, basisK, zInB := given[6], given[7], given[8], given[9]
+
+		fieldRing := a.TermAs[module_record.RingOps[A]]("field_ring(L)")
+		ambient := field.RingOn.Read(L)
+		moduleK := a.Have(
+			"L is a module over K",
+			"module_on(«Kring», «Lmodule»)",
+			By(subK, field_extension.SubfieldScalars.Read(L).At(K)))
+		bInL := a.Have(
+			"B lies in the carrier of L",
+			"B ⊆ «Lmodule».carrier",
+			By(comm_ring.SubringSubset.Read(subB)))
+		zInL := a.MemberOf[on.L](z, a.Have(
+			"z is an element of L",
+			"z ∈ L.carrier",
+			By(zInB, bInL, set_basic.SubsetDef)))
+
+		ringB := a.Have(
+			"B carries the restricted commutative ring",
+			"comm_ring_on(«Bring»)",
+			By(subB, comm_ring.SubringRingOn.Read(ambient).At(B)))
+		subringOfB := a.Have(
+			"S is a subring of B",
+			"subring(«Bring», S)",
+			By(subS, sInB, comm_ring.SubringRestrict.At(fieldRing, S, B)))
+		scalarsInB := a.Have(
+			"restricting the ring of B to S gives the ring of S",
+			"restrict_ring(«Bring», S) = «Sring»",
+			By(module_record.RestrictRingTwice.At(fieldRing, B, S)))
+		regularOnB := a.Have(
+			"the regular module of B is the ambient module restricted to B",
+			"regular_module(«Bring») = «Bmodule»",
+			By(module_record.RegularModuleRestrict.At(fieldRing, B)))
+		moduleS := a.Have(
+			"B is a module over S by restriction of scalars in its regular module",
+			"module_on(«Sring», «Bmodule»)",
+			Simp(Rev(scalarsInB), Rev(regularOnB)),
+			By(subringOfB, module.RegularModuleOverSubring.Read(ringB).At(S)))
+		eInB := a.Have(
+			"the common basis lies in B",
+			"E ⊆ B",
+			By(linear_independence.BasisInCarrier.Read(basisS)))
+
+		restrictToS := a.Have(
+			"restricting the ring of K to S also gives the ring of S",
+			"restrict_ring(«Kring», S) = «Sring»",
+			By(module_record.RestrictRingTwice.At(fieldRing, K, S)))
+		diagonalInS := a.Have(
+			"each diagonal coordinate of multiplication by z belongs to S",
+			"∀e:A. e ∈ E ⇒ «KCoordinates»(z * e, e) ∈ S",
+			Derive(func(b *Argument) {
+				e := b.FixAs[A]("e")
+				inE := b.Assume()
+				inB := b.Have(
+					"the basis vector e lies in B",
+					"e ∈ B",
+					By(eInB, inE, set_basic.SubsetDef.At(E, B)))
+				product := b.TermAs[A]("z * e")
+				productInB := b.Have(
+					"multiplication by z keeps e in B",
+					"z * e ∈ B",
+					By(comm_ring.SubringMul.Read(subB).At(proof.MemberOf(z, zInB), proof.MemberOf(e, inB))))
+				coordinates := b.Have(
+					"the K- and S-coordinates of z times e agree",
+					"«KCoordinates»(z * e) = «SCoordinates»(z * e)",
+					Simp(Rev(restrictToS)),
+					By(
+						sInK,
+						bInL,
+						moduleS,
+						finiteE,
+						basisS,
+						basisK,
+						productInB,
+						restrictToS,
+						module_dimension.BasisCoordinatesRestrict.Read(moduleK).At(S, B, E, product)))
+				b.Show(
+					"the coordinate at e is a scalar of S",
+					Simp(Fwd(coordinates)),
+					By(
+						finiteE,
+						basisS,
+						inE,
+						module_dimension.BasisCoordinatesSpec.Read(moduleS).At(E, proof.MemberOf(product, productInB))))
+			}))
+
+		basisTrace := a.Have(
+			"the common basis computes the field trace",
+			"field_trace(L, K, z) = module_basis_trace(«Kring», «Lmodule», E, L.mul(z))",
+			By(subK, finiteE, basisK, FieldTraceFromBasis.Read(L).At(K, E, zInL)))
+		ringS := a.Have(
+			"S carries the restricted commutative ring",
+			"comm_ring_on(«Sring»)",
+			By(subS, comm_ring.SubringRingOn.Read(ambient).At(S)))
+		// The restrictions to K and S inherit the same addition and zero from L.
+		total := a.Have(
+			"the finite diagonal sum belongs to the additive carrier of S",
+			"module_sum(«Kring».add, «Kring».zero, E, «diagonal») ∈ S",
+			By(
+				finiteE,
+				diagonalInS,
+				finite_sum.ModuleSumIn.Read(comm_ring.AddMonoidOn.Read(ringS)).At(
+					E, a.TermAs[Fun[A, A]]("«diagonal»"))))
+		a.Show(
+			"the field trace is this diagonal sum",
+			Simp(Fwd(basisTrace), Fwd(module_dimension.ModuleBasisTraceDef)),
+			By(total))
+	}),
 })}

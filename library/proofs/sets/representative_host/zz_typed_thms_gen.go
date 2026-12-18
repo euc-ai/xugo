@@ -7,6 +7,7 @@
 package representative_host
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -20,6 +21,6 @@ func (th representativeHostThm) DepName() string { return th.entry.Name }
 
 func (th representativeHostThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th representativeHostThm) At(X Typed[Set[Fun[Nat, Real]]], E Typed[Fun2[Fun[Nat, Real], Fun[Nat, Real], Bool]]) Fact {
+func (th representativeHostThm) At(X ext.Typed[ext.Set[ext.Fun[Nat, Real]]], E ext.Typed[ext.Fun2[ext.Fun[Nat, Real], ext.Fun[Nat, Real], Bool]]) Fact {
 	return At(th.entry, X, E)
 }

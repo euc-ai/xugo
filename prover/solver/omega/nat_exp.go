@@ -1,11 +1,13 @@
 package omega
 
 import (
+	"context"
 	"slices"
 
 	"github.com/euc-ai/xugo/core"
 	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/prop"
+	"github.com/euc-ai/xugo/utils"
 )
 
 // nat_pow (exponentiation) layer. nat_pow is unbounded in general, so
@@ -305,7 +307,7 @@ const enumMax = 12
 
 // proveBoundedEnum tries `{hyps} ⊢ goal` for a comparison atom that is nonlinear
 // in a literal-bounded variable, by enumerating that variable's values.
-func proveBoundedEnum(hyps []Term, goal Term) (*prop.PropWrapper, bool) {
+func proveBoundedEnum(ctx context.Context, hyps []Term, goal Term) (*prop.PropWrapper, bool) {
 	if lessEqSplitThm() == nil || lessThanSucIffLessEqThm() == nil {
 		return nil, false // enumeration lemmas unbundled — decline gracefully.
 	}
@@ -321,9 +323,13 @@ func proveBoundedEnum(hyps []Term, goal Term) (*prop.PropWrapper, bool) {
 
 	eqs := make([]Term, 0, k+1)
 	imps := make([]*prop.PropWrapper, 0, k+1)
+	stop := utils.Stopper(ctx)
 	for v := uint64(0); v <= k; v++ {
+		if stop != nil {
+			stop("between values of a bounded natural-number variable")
+		}
 		eqv := eqT(x, Numeral(v))
-		gv, ok := proveAtValue(hyps, goal, eqv)
+		gv, ok := proveAtValue(ctx, hyps, goal, eqv)
 		if !ok {
 			return nil, false // this value doesn't close — enumeration fails.
 		}
@@ -343,10 +349,12 @@ func proveBoundedEnum(hyps []Term, goal Term) (*prop.PropWrapper, bool) {
 // decision rewrite with x pinned to the literal v: eqHypSubst substitutes x→v,
 // the literal simps evaluate the now-ground opaque atom, and the comparison
 // decides. ok=false unless the goal reduces all the way to ⊤.
-func proveAtValue(hyps []Term, goal, eqv Term) (*prop.PropWrapper, bool) {
+func proveAtValue(ctx context.Context, hyps []Term, goal, eqv Term) (*prop.PropWrapper, bool) {
 	// Raw (no pre-simp): the augmented value-pin `eqv = (x=v)` must roundtrip
 	// shape-intact — see arithDecideWithHypsRaw.
-	w := arithDecideWithHypsRaw(append(slices.Clone(hyps), eqv))(goal)
+	policy := UnscopedArithPolicy()
+	policy.Stop = ctx
+	w := arithDecideWithHypsRawPolicy(append(slices.Clone(hyps), eqv), policy, nil)(goal)
 	if w == nil || !prop.Rhs(w).AlphaEquals(prop.T) {
 		return nil, false
 	}

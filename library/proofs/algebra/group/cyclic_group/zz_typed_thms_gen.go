@@ -8,6 +8,7 @@ package cyclic_group
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
@@ -38,7 +39,7 @@ func (th cardCyclicSubgroupThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th cardCyclicSubgroupThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], x Typed[Type0]) Fact {
+func (th cardCyclicSubgroupThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(G, x)
 }
 
@@ -53,7 +54,7 @@ func (th cardCyclicSubgroupThm) Read[S interface {
 	return cardCyclicSubgroupReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th cardCyclicSubgroupReading[Car0]) At[Type0 TypePhantom](x *Member[Type0, Car0]) proof.PremiseGroup {
+func (th cardCyclicSubgroupReading[Car0]) At[Type0 TypePhantom](x *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x), x)
 }
 
@@ -69,7 +70,7 @@ func (th cyclicAbelianThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th cyclicAbelianThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]]) Fact {
+func (th cyclicAbelianThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(G)
 }
 
@@ -96,7 +97,7 @@ func (th cyclicCriterionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th cyclicCriterionThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]]) Fact {
+func (th cyclicCriterionThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(G)
 }
 
@@ -123,7 +124,7 @@ func (th cyclicGeneratorCentralThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th cyclicGeneratorCentralThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], s, x Typed[Type0]) Fact {
+func (th cyclicGeneratorCentralThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], s, x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(G, s, x)
 }
 
@@ -138,7 +139,7 @@ func (th cyclicGeneratorCentralThm) Read[S interface {
 	return cyclicGeneratorCentralReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th cyclicGeneratorCentralReading[Car0]) At[Type0 TypePhantom](s, x *Member[Type0, Car0]) proof.PremiseGroup {
+func (th cyclicGeneratorCentralReading[Car0]) At[Type0 TypePhantom](s, x *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(s, x), s, x)
 }
 
@@ -158,7 +159,7 @@ func (th cyclicGroupDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th cyclicGroupDefThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]]) Fact {
+func (th cyclicGroupDefThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(G)
 }
 
@@ -178,7 +179,7 @@ func (th cyclicSubgroupDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th cyclicSubgroupDefThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], x Typed[Type0]) Fact {
+func (th cyclicSubgroupDefThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(G, x)
 }
 
@@ -194,7 +195,7 @@ func (th cyclicSubgroupPowersBelowOrderThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th cyclicSubgroupPowersBelowOrderThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], x Typed[Type0]) Fact {
+func (th cyclicSubgroupPowersBelowOrderThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(G, x)
 }
 
@@ -209,7 +210,7 @@ func (th cyclicSubgroupPowersBelowOrderThm) Read[S interface {
 	return cyclicSubgroupPowersBelowOrderReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th cyclicSubgroupPowersBelowOrderReading[Car0]) At[Type0 TypePhantom](x *Member[Type0, Car0]) proof.PremiseGroup {
+func (th cyclicSubgroupPowersBelowOrderReading[Car0]) At[Type0 TypePhantom](x *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x), x)
 }
 
@@ -225,7 +226,7 @@ func (th cyclicSubgroupSubgroupThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th cyclicSubgroupSubgroupThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], x Typed[Type0]) Fact {
+func (th cyclicSubgroupSubgroupThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(G, x)
 }
 
@@ -240,7 +241,7 @@ func (th cyclicSubgroupSubgroupThm) Read[S interface {
 	return cyclicSubgroupSubgroupReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th cyclicSubgroupSubgroupReading[Car0]) At[Type0 TypePhantom](x *Member[Type0, Car0]) proof.PremiseGroup {
+func (th cyclicSubgroupSubgroupReading[Car0]) At[Type0 TypePhantom](x *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x), x)
 }
 
@@ -256,7 +257,7 @@ func (th elementOfFullOrderGeneratesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th elementOfFullOrderGeneratesThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], x Typed[Type0]) Fact {
+func (th elementOfFullOrderGeneratesThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(G, x)
 }
 
@@ -271,7 +272,7 @@ func (th elementOfFullOrderGeneratesThm) Read[S interface {
 	return elementOfFullOrderGeneratesReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th elementOfFullOrderGeneratesReading[Car0]) At[Type0 TypePhantom](x *Member[Type0, Car0]) proof.PremiseGroup {
+func (th elementOfFullOrderGeneratesReading[Car0]) At[Type0 TypePhantom](x *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x), x)
 }
 
@@ -287,7 +288,7 @@ func (th elementsOfOrderInCyclicThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th elementsOfOrderInCyclicThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], x Typed[Type0]) Fact {
+func (th elementsOfOrderInCyclicThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(G, x)
 }
 
@@ -302,7 +303,7 @@ func (th elementsOfOrderInCyclicThm) Read[S interface {
 	return elementsOfOrderInCyclicReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th elementsOfOrderInCyclicReading[Car0]) At[Type0 TypePhantom](x *Member[Type0, Car0]) proof.PremiseGroup {
+func (th elementsOfOrderInCyclicReading[Car0]) At[Type0 TypePhantom](x *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x), x)
 }
 
@@ -318,7 +319,7 @@ func (th elementsOfOrderUnderRootBoundThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th elementsOfOrderUnderRootBoundThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], x Typed[Type0]) Fact {
+func (th elementsOfOrderUnderRootBoundThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(G, x)
 }
 
@@ -333,7 +334,7 @@ func (th elementsOfOrderUnderRootBoundThm) Read[S interface {
 	return elementsOfOrderUnderRootBoundReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th elementsOfOrderUnderRootBoundReading[Car0]) At[Type0 TypePhantom](x *Member[Type0, Car0]) proof.PremiseGroup {
+func (th elementsOfOrderUnderRootBoundReading[Car0]) At[Type0 TypePhantom](x *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x), x)
 }
 
@@ -349,7 +350,7 @@ func (th finiteOrderPositiveThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th finiteOrderPositiveThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], x Typed[Type0]) Fact {
+func (th finiteOrderPositiveThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(G, x)
 }
 
@@ -364,7 +365,7 @@ func (th finiteOrderPositiveThm) Read[S interface {
 	return finiteOrderPositiveReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th finiteOrderPositiveReading[Car0]) At[Type0 TypePhantom](x *Member[Type0, Car0]) proof.PremiseGroup {
+func (th finiteOrderPositiveReading[Car0]) At[Type0 TypePhantom](x *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x), x)
 }
 
@@ -380,7 +381,7 @@ func (th generatorInvariantConstantThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th generatorInvariantConstantThm) At[Type0, Type1 TypePhantom](G Typed[GroupOps[Type0]], s Typed[Type0], f Typed[Fun[Type0, Type1]], x Typed[Type0]) Fact {
+func (th generatorInvariantConstantThm) At[Type0, Type1 TypePhantom](G ext.Typed[GroupOps[Type0]], s ext.Typed[Type0], f ext.Typed[ext.Fun[Type0, Type1]], x ext.Typed[Type0]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(G, s, f, x)
 }
 
@@ -395,7 +396,7 @@ func (th generatorInvariantConstantThm) Read[S interface {
 	return generatorInvariantConstantReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th generatorInvariantConstantReading[Car0]) At[Type0, Type1 TypePhantom](s *Member[Type0, Car0], f Typed[Fun[Type0, Type1]], x *Member[Type0, Car0]) proof.PremiseGroup {
+func (th generatorInvariantConstantReading[Car0]) At[Type0, Type1 TypePhantom](s *proof.Member[Type0, Car0], f ext.Typed[ext.Fun[Type0, Type1]], x *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(s, f, x), s, x)
 }
 
@@ -415,7 +416,7 @@ func (th groupElementOrderDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th groupElementOrderDefThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], x Typed[Type0]) Fact {
+func (th groupElementOrderDefThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(G, x)
 }
 
@@ -431,7 +432,7 @@ func (th imageOfCyclicThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th imageOfCyclicThm) At[Type0, Type1 TypePhantom](G Typed[GroupOps[Type0]], H Typed[GroupOps[Type1]], f Typed[Fun[Type0, Type1]]) Fact {
+func (th imageOfCyclicThm) At[Type0, Type1 TypePhantom](G ext.Typed[GroupOps[Type0]], H ext.Typed[GroupOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(G, H, f)
 }
 
@@ -458,7 +459,7 @@ func (th iterateOnPowersThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th iterateOnPowersThm) At[Type0, Type1 TypePhantom](G Typed[GroupOps[Type0]], x Typed[Type0], f Typed[Fun[Type1, Type1]], y Typed[Type1]) Fact {
+func (th iterateOnPowersThm) At[Type0, Type1 TypePhantom](G ext.Typed[GroupOps[Type0]], x ext.Typed[Type0], f ext.Typed[ext.Fun[Type1, Type1]], y ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(G, x, f, y)
 }
 
@@ -473,7 +474,7 @@ func (th iterateOnPowersThm) Read[S interface {
 	return iterateOnPowersReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th iterateOnPowersReading[Car0]) At[Type0, Type1 TypePhantom](x *Member[Type0, Car0], f Typed[Fun[Type1, Type1]], y Typed[Type1]) proof.PremiseGroup {
+func (th iterateOnPowersReading[Car0]) At[Type0, Type1 TypePhantom](x *proof.Member[Type0, Car0], f ext.Typed[ext.Fun[Type1, Type1]], y ext.Typed[Type1]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x, f, y), x)
 }
 
@@ -489,7 +490,7 @@ func (th mapCyclicSubgroupThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th mapCyclicSubgroupThm) At[Type0, Type1 TypePhantom](G Typed[GroupOps[Type0]], H Typed[GroupOps[Type1]], f Typed[Fun[Type0, Type1]], x Typed[Type0]) Fact {
+func (th mapCyclicSubgroupThm) At[Type0, Type1 TypePhantom](G ext.Typed[GroupOps[Type0]], H ext.Typed[GroupOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], x ext.Typed[Type0]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(G, H, f, x)
 }
 
@@ -504,7 +505,7 @@ func (th mapCyclicSubgroupThm) Read[S interface {
 	return mapCyclicSubgroupReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th mapCyclicSubgroupReading[Car0, Car1]) At[Type0 TypePhantom](x *Member[Type0, Car0]) proof.PremiseGroup {
+func (th mapCyclicSubgroupReading[Car0, Car1]) At[Type0 TypePhantom](x *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x), x)
 }
 
@@ -520,7 +521,7 @@ func (th orderAtMostGapThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th orderAtMostGapThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], x Typed[Type0], i, j Typed[Nat]) Fact {
+func (th orderAtMostGapThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], x ext.Typed[Type0], i, j ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(G, x, i, j)
 }
 
@@ -535,7 +536,7 @@ func (th orderAtMostGapThm) Read[S interface {
 	return orderAtMostGapReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th orderAtMostGapReading[Car0]) At[Type0 TypePhantom](x *Member[Type0, Car0], i, j Typed[Nat]) proof.PremiseGroup {
+func (th orderAtMostGapReading[Car0]) At[Type0 TypePhantom](x *proof.Member[Type0, Car0], i, j ext.Typed[Nat]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x, i, j), x)
 }
 
@@ -551,7 +552,7 @@ func (th orderDividesCardThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th orderDividesCardThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], x Typed[Type0]) Fact {
+func (th orderDividesCardThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(G, x)
 }
 
@@ -566,7 +567,7 @@ func (th orderDividesCardThm) Read[S interface {
 	return orderDividesCardReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th orderDividesCardReading[Car0]) At[Type0 TypePhantom](x *Member[Type0, Car0]) proof.PremiseGroup {
+func (th orderDividesCardReading[Car0]) At[Type0 TypePhantom](x *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x), x)
 }
 
@@ -582,7 +583,7 @@ func (th orderDividesIffThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th orderDividesIffThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], x Typed[Type0], n Typed[Nat]) Fact {
+func (th orderDividesIffThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], x ext.Typed[Type0], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(G, x, n)
 }
 
@@ -597,7 +598,7 @@ func (th orderDividesIffThm) Read[S interface {
 	return orderDividesIffReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th orderDividesIffReading[Car0]) At[Type0 TypePhantom](x *Member[Type0, Car0], n Typed[Nat]) proof.PremiseGroup {
+func (th orderDividesIffReading[Car0]) At[Type0 TypePhantom](x *proof.Member[Type0, Car0], n ext.Typed[Nat]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x, n), x)
 }
 
@@ -613,7 +614,7 @@ func (th orderLeastThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th orderLeastThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], x Typed[Type0], n Typed[Nat]) Fact {
+func (th orderLeastThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], x ext.Typed[Type0], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(G, x, n)
 }
 
@@ -629,7 +630,7 @@ func (th orderOfPowerCoprimeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th orderOfPowerCoprimeThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], x Typed[Type0], k Typed[Nat]) Fact {
+func (th orderOfPowerCoprimeThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], x ext.Typed[Type0], k ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(G, x, k)
 }
 
@@ -644,7 +645,7 @@ func (th orderOfPowerCoprimeThm) Read[S interface {
 	return orderOfPowerCoprimeReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th orderOfPowerCoprimeReading[Car0]) At[Type0 TypePhantom](x *Member[Type0, Car0], k Typed[Nat]) proof.PremiseGroup {
+func (th orderOfPowerCoprimeReading[Car0]) At[Type0 TypePhantom](x *proof.Member[Type0, Car0], k ext.Typed[Nat]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x, k), x)
 }
 
@@ -660,7 +661,7 @@ func (th powCardIsOneThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th powCardIsOneThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], x Typed[Type0]) Fact {
+func (th powCardIsOneThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(G, x)
 }
 
@@ -675,7 +676,7 @@ func (th powCardIsOneThm) Read[S interface {
 	return powCardIsOneReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th powCardIsOneReading[Car0]) At[Type0 TypePhantom](x *Member[Type0, Car0]) proof.PremiseGroup {
+func (th powCardIsOneReading[Car0]) At[Type0 TypePhantom](x *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x), x)
 }
 
@@ -691,7 +692,7 @@ func (th powOrderIsOneThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th powOrderIsOneThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], x Typed[Type0]) Fact {
+func (th powOrderIsOneThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(G, x)
 }
 
@@ -707,7 +708,7 @@ func (th powOrderMulIsOneThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th powOrderMulIsOneThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], x Typed[Type0], k Typed[Nat]) Fact {
+func (th powOrderMulIsOneThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], x ext.Typed[Type0], k ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(G, x, k)
 }
 
@@ -722,7 +723,7 @@ func (th powOrderMulIsOneThm) Read[S interface {
 	return powOrderMulIsOneReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th powOrderMulIsOneReading[Car0]) At[Type0 TypePhantom](x *Member[Type0, Car0], k Typed[Nat]) proof.PremiseGroup {
+func (th powOrderMulIsOneReading[Car0]) At[Type0 TypePhantom](x *proof.Member[Type0, Car0], k ext.Typed[Nat]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x, k), x)
 }
 
@@ -738,7 +739,7 @@ func (th powRemOrderThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th powRemOrderThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], x Typed[Type0], n Typed[Nat]) Fact {
+func (th powRemOrderThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], x ext.Typed[Type0], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(G, x, n)
 }
 
@@ -753,7 +754,7 @@ func (th powRemOrderThm) Read[S interface {
 	return powRemOrderReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th powRemOrderReading[Car0]) At[Type0 TypePhantom](x *Member[Type0, Car0], n Typed[Nat]) proof.PremiseGroup {
+func (th powRemOrderReading[Car0]) At[Type0 TypePhantom](x *proof.Member[Type0, Car0], n ext.Typed[Nat]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x, n), x)
 }
 
@@ -769,7 +770,7 @@ func (th powersBelowOrderInjectiveThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th powersBelowOrderInjectiveThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], x Typed[Type0]) Fact {
+func (th powersBelowOrderInjectiveThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(G, x)
 }
 
@@ -784,7 +785,7 @@ func (th powersBelowOrderInjectiveThm) Read[S interface {
 	return powersBelowOrderInjectiveReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th powersBelowOrderInjectiveReading[Car0]) At[Type0 TypePhantom](x *Member[Type0, Car0]) proof.PremiseGroup {
+func (th powersBelowOrderInjectiveReading[Car0]) At[Type0 TypePhantom](x *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x), x)
 }
 
@@ -800,7 +801,7 @@ func (th primaryPowerRepresentativeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th primaryPowerRepresentativeThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], x Typed[Type0], n, l Typed[Nat]) Fact {
+func (th primaryPowerRepresentativeThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], x ext.Typed[Type0], n, l ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(G, x, n, l)
 }
 
@@ -815,7 +816,7 @@ func (th primaryPowerRepresentativeThm) Read[S interface {
 	return primaryPowerRepresentativeReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th primaryPowerRepresentativeReading[Car0]) At[Type0 TypePhantom](x *Member[Type0, Car0], n, l Typed[Nat]) proof.PremiseGroup {
+func (th primaryPowerRepresentativeReading[Car0]) At[Type0 TypePhantom](x *proof.Member[Type0, Car0], n, l ext.Typed[Nat]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x, n, l), x)
 }
 
@@ -831,7 +832,7 @@ func (th primeOrderCyclicThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th primeOrderCyclicThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], p Typed[Nat]) Fact {
+func (th primeOrderCyclicThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], p ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(G, p)
 }
 
@@ -846,7 +847,7 @@ func (th primeOrderCyclicThm) Read[S interface {
 	return primeOrderCyclicReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th primeOrderCyclicReading[Car0]) At(p Typed[Nat]) Fact {
+func (th primeOrderCyclicReading[Car0]) At(p ext.Typed[Nat]) Fact {
 	return th.fact.At(p)
 }
 
@@ -862,7 +863,7 @@ func (th primeOrderPowerThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th primeOrderPowerThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], x Typed[Type0], n Typed[Nat]) Fact {
+func (th primeOrderPowerThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], x ext.Typed[Type0], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(G, x, n)
 }
 
@@ -877,7 +878,7 @@ func (th primeOrderPowerThm) Read[S interface {
 	return primeOrderPowerReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th primeOrderPowerReading[Car0]) At[Type0 TypePhantom](x *Member[Type0, Car0], n Typed[Nat]) proof.PremiseGroup {
+func (th primeOrderPowerReading[Car0]) At[Type0 TypePhantom](x *proof.Member[Type0, Car0], n ext.Typed[Nat]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x, n), x)
 }
 
@@ -893,7 +894,7 @@ func (th subgroupOfCyclicThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th subgroupOfCyclicThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], H Typed[Set[Type0]]) Fact {
+func (th subgroupOfCyclicThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], H ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(G, H)
 }
 
@@ -908,6 +909,6 @@ func (th subgroupOfCyclicThm) Read[S interface {
 	return subgroupOfCyclicReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th subgroupOfCyclicReading[Car0]) At[Type0 TypePhantom](H Typed[Set[Type0]]) Fact {
+func (th subgroupOfCyclicReading[Car0]) At[Type0 TypePhantom](H ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(H)
 }

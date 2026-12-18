@@ -8,10 +8,12 @@ package group_character
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/abelian_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/group_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -40,7 +42,7 @@ func (th characterClosureThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th characterClosureThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], χ, ψ Typed[Fun[Type0, Complex]]) Fact {
+func (th characterClosureThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], χ, ψ ext.Typed[ext.Fun[Type0, Complex]]) Fact {
 	return th.Inst[Type0]().At(G, χ, ψ)
 }
 
@@ -52,7 +54,7 @@ func (th characterClosureThm) Read(instance any) characterClosureReading {
 	return characterClosureReading{fact: Read(th.entry, instance)}
 }
 
-func (th characterClosureReading) At[Type0 TypePhantom](ψ Typed[Fun[Type0, Complex]]) Fact {
+func (th characterClosureReading) At[Type0 TypePhantom](ψ ext.Typed[ext.Fun[Type0, Complex]]) Fact {
 	return th.fact.At(ψ)
 }
 
@@ -68,7 +70,7 @@ func (th characterConjugateInverseThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th characterConjugateInverseThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], χ Typed[Fun[Type0, Complex]], x Typed[Type0]) Fact {
+func (th characterConjugateInverseThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], χ ext.Typed[ext.Fun[Type0, Complex]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(G, χ, x)
 }
 
@@ -84,7 +86,7 @@ func (th characterCountThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th characterCountThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]]) Fact {
+func (th characterCountThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(G)
 }
 
@@ -99,6 +101,37 @@ func (th characterCountThm) Read[S interface {
 	return characterCountReading[Car0]{fact: Read(th.entry, instance)}
 }
 
+type characterDescendsThm struct{ entry *registry.ProofEntry }
+
+func (th characterDescendsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th characterDescendsThm) DepName() string { return th.entry.Name }
+
+func (th characterDescendsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th characterDescendsThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th characterDescendsThm) At[Type0, Type1 TypePhantom](G ext.Typed[GroupOps[Type0]], H ext.Typed[GroupOps[Type1]], r ext.Typed[ext.Fun[Type0, Type1]], ρ ext.Typed[ext.Fun[Type0, Complex]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(G, H, r, ρ)
+}
+
+type characterDescendsReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th characterDescendsReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th characterDescendsThm) Read[S interface {
+	proof.StructurePhantom
+	group_homomorphism.GroupHomomorphismStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) characterDescendsReading[Car0, Car1] {
+	return characterDescendsReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}
+
+func (th characterDescendsReading[Car0, Car1]) At[Type0 TypePhantom](ρ ext.Typed[ext.Fun[Type0, Complex]]) Fact {
+	return th.fact.At(ρ)
+}
+
 type characterExtendsThm struct{ entry *registry.ProofEntry }
 
 func (th characterExtendsThm) Entry() *registry.ProofEntry { return th.entry }
@@ -111,7 +144,7 @@ func (th characterExtendsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th characterExtendsThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], K Typed[Set[Type0]], χ Typed[Fun[Type0, Complex]]) Fact {
+func (th characterExtendsThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], K ext.Typed[ext.Set[Type0]], χ ext.Typed[ext.Fun[Type0, Complex]]) Fact {
 	return th.Inst[Type0]().At(G, K, χ)
 }
 
@@ -126,7 +159,7 @@ func (th characterExtendsThm) Read[S interface {
 	return characterExtendsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th characterExtendsReading[Car0]) At[Type0 TypePhantom](K Typed[Set[Type0]], χ Typed[Fun[Type0, Complex]]) Fact {
+func (th characterExtendsReading[Car0]) At[Type0 TypePhantom](K ext.Typed[ext.Set[Type0]], χ ext.Typed[ext.Fun[Type0, Complex]]) Fact {
 	return th.fact.At(K, χ)
 }
 
@@ -142,7 +175,7 @@ func (th characterExtendsOneStepThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th characterExtendsOneStepThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], K Typed[Set[Type0]], χ Typed[Fun[Type0, Complex]], x Typed[Type0], d Typed[Nat], w Typed[Complex]) Fact {
+func (th characterExtendsOneStepThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], K ext.Typed[ext.Set[Type0]], χ ext.Typed[ext.Fun[Type0, Complex]], x ext.Typed[Type0], d ext.Typed[Nat], w ext.Typed[Complex]) Fact {
 	return th.Inst[Type0]().At(G, K, χ, x, d, w)
 }
 
@@ -157,7 +190,7 @@ func (th characterExtendsOneStepThm) Read[S interface {
 	return characterExtendsOneStepReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th characterExtendsOneStepReading[Car0]) At[Type0 TypePhantom](K Typed[Set[Type0]], χ Typed[Fun[Type0, Complex]], x *Member[Type0, Car0], d Typed[Nat], w Typed[Complex]) proof.PremiseGroup {
+func (th characterExtendsOneStepReading[Car0]) At[Type0 TypePhantom](K ext.Typed[ext.Set[Type0]], χ ext.Typed[ext.Fun[Type0, Complex]], x *proof.Member[Type0, Car0], d ext.Typed[Nat], w ext.Typed[Complex]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(K, χ, x, d, w), x)
 }
 
@@ -173,7 +206,7 @@ func (th characterKernelPowerThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th characterKernelPowerThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], χ, ψ Typed[Fun[Type0, Complex]]) Fact {
+func (th characterKernelPowerThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], χ, ψ ext.Typed[ext.Fun[Type0, Complex]]) Fact {
 	return th.Inst[Type0]().At(G, χ, ψ)
 }
 
@@ -189,7 +222,7 @@ func (th characterMulThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th characterMulThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], χ Typed[Fun[Type0, Complex]], x, y Typed[Type0]) Fact {
+func (th characterMulThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], χ ext.Typed[ext.Fun[Type0, Complex]], x, y ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(G, χ, x, y)
 }
 
@@ -205,7 +238,7 @@ func (th characterSecondOrthogonalityThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th characterSecondOrthogonalityThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], s, t Typed[Type0]) Fact {
+func (th characterSecondOrthogonalityThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], s, t ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(G, s, t)
 }
 
@@ -220,7 +253,7 @@ func (th characterSecondOrthogonalityThm) Read[S interface {
 	return characterSecondOrthogonalityReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th characterSecondOrthogonalityReading[Car0]) At[Type0 TypePhantom](s, t *Member[Type0, Car0]) proof.PremiseGroup {
+func (th characterSecondOrthogonalityReading[Car0]) At[Type0 TypePhantom](s, t *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(s, t), s, t)
 }
 
@@ -236,7 +269,7 @@ func (th characterSumThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th characterSumThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], χ Typed[Fun[Type0, Complex]]) Fact {
+func (th characterSumThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], χ ext.Typed[ext.Fun[Type0, Complex]]) Fact {
 	return th.Inst[Type0]().At(G, χ)
 }
 
@@ -252,7 +285,7 @@ func (th characterSumOverCharactersThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th characterSumOverCharactersThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], x Typed[Type0]) Fact {
+func (th characterSumOverCharactersThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(G, x)
 }
 
@@ -267,7 +300,7 @@ func (th characterSumOverCharactersThm) Read[S interface {
 	return characterSumOverCharactersReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th characterSumOverCharactersReading[Car0]) At[Type0 TypePhantom](x *Member[Type0, Car0]) proof.PremiseGroup {
+func (th characterSumOverCharactersReading[Car0]) At[Type0 TypePhantom](x *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x), x)
 }
 
@@ -283,7 +316,7 @@ func (th characterUnitModulusThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th characterUnitModulusThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], χ Typed[Fun[Type0, Complex]], x Typed[Type0]) Fact {
+func (th characterUnitModulusThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], χ ext.Typed[ext.Fun[Type0, Complex]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(G, χ, x)
 }
 
@@ -299,7 +332,7 @@ func (th characterValueAlgebraicThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th characterValueAlgebraicThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], χ Typed[Fun[Type0, Complex]], g Typed[Type0]) Fact {
+func (th characterValueAlgebraicThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], χ ext.Typed[ext.Fun[Type0, Complex]], g ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(G, χ, g)
 }
 
@@ -315,7 +348,7 @@ func (th characterValuePowersThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th characterValuePowersThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], χ Typed[Fun[Type0, Complex]]) Fact {
+func (th characterValuePowersThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], χ ext.Typed[ext.Fun[Type0, Complex]]) Fact {
 	return th.Inst[Type0]().At(G, χ)
 }
 
@@ -331,7 +364,7 @@ func (th charactersFiniteThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th charactersFiniteThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]]) Fact {
+func (th charactersFiniteThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(G)
 }
 
@@ -347,7 +380,7 @@ func (th cyclicCharacterThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th cyclicCharacterThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], x Typed[Type0]) Fact {
+func (th cyclicCharacterThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(G, x)
 }
 
@@ -362,7 +395,7 @@ func (th cyclicCharacterThm) Read[S interface {
 	return cyclicCharacterReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th cyclicCharacterReading[Car0]) At[Type0 TypePhantom](x *Member[Type0, Car0]) proof.PremiseGroup {
+func (th cyclicCharacterReading[Car0]) At[Type0 TypePhantom](x *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x), x)
 }
 
@@ -382,7 +415,7 @@ func (th groupCharacterDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th groupCharacterDefThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], χ Typed[Fun[Type0, Complex]]) Fact {
+func (th groupCharacterDefThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], χ ext.Typed[ext.Fun[Type0, Complex]]) Fact {
 	return th.Inst[Type0]().At(G, χ)
 }
 
@@ -398,7 +431,7 @@ func (th separatingCharacterThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th separatingCharacterThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], x Typed[Type0]) Fact {
+func (th separatingCharacterThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(G, x)
 }
 
@@ -413,7 +446,7 @@ func (th separatingCharacterThm) Read[S interface {
 	return separatingCharacterReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th separatingCharacterReading[Car0]) At[Type0 TypePhantom](x *Member[Type0, Car0]) proof.PremiseGroup {
+func (th separatingCharacterReading[Car0]) At[Type0 TypePhantom](x *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x), x)
 }
 
@@ -429,7 +462,7 @@ func (th subgroupCharacterSumThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th subgroupCharacterSumThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], K Typed[Set[Type0]], ψ Typed[Fun[Type0, Complex]]) Fact {
+func (th subgroupCharacterSumThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]], K ext.Typed[ext.Set[Type0]], ψ ext.Typed[ext.Fun[Type0, Complex]]) Fact {
 	return th.Inst[Type0]().At(G, K, ψ)
 }
 
@@ -441,7 +474,7 @@ func (th subgroupCharacterSumThm) Read(instance any) subgroupCharacterSumReading
 	return subgroupCharacterSumReading{fact: Read(th.entry, instance)}
 }
 
-func (th subgroupCharacterSumReading) At[Type0 TypePhantom](ψ Typed[Fun[Type0, Complex]]) Fact {
+func (th subgroupCharacterSumReading) At[Type0 TypePhantom](ψ ext.Typed[ext.Fun[Type0, Complex]]) Fact {
 	return th.fact.At(ψ)
 }
 
@@ -457,7 +490,7 @@ func (th trivialCharacterThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th trivialCharacterThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]]) Fact {
+func (th trivialCharacterThm) At[Type0 TypePhantom](G ext.Typed[GroupOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(G)
 }
 

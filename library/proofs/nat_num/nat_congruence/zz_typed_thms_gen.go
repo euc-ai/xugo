@@ -8,6 +8,7 @@ package nat_congruence
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
@@ -22,7 +23,7 @@ func (th addCancelThm) DepName() string { return th.entry.Name }
 
 func (th addCancelThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th addCancelThm) At(x, y, z, n Typed[Nat]) Fact {
+func (th addCancelThm) At(x, y, z, n ext.Typed[Nat]) Fact {
 	return At(th.entry, x, y, z, n)
 }
 
@@ -34,7 +35,7 @@ func (th addCongruentThm) DepName() string { return th.entry.Name }
 
 func (th addCongruentThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th addCongruentThm) At(x, y, u, v, n Typed[Nat]) Fact {
+func (th addCongruentThm) At(x, y, u, v, n ext.Typed[Nat]) Fact {
 	return At(th.entry, x, y, u, v, n)
 }
 
@@ -46,7 +47,7 @@ func (th addCongruentThm) Read(instance any) addCongruentReading {
 	return addCongruentReading{fact: Read(th.entry, instance)}
 }
 
-func (th addCongruentReading) At(u, v Typed[Nat]) Fact {
+func (th addCongruentReading) At(u, v ext.Typed[Nat]) Fact {
 	return th.fact.At(u, v)
 }
 
@@ -58,7 +59,7 @@ func (th chineseThm) DepName() string { return th.entry.Name }
 
 func (th chineseThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th chineseThm) At(a, b, x, y Typed[Nat]) Fact {
+func (th chineseThm) At(a, b, x, y ext.Typed[Nat]) Fact {
 	return At(th.entry, a, b, x, y)
 }
 
@@ -70,7 +71,7 @@ func (th chineseThm) Read(instance any) chineseReading {
 	return chineseReading{fact: Read(th.entry, instance)}
 }
 
-func (th chineseReading) At(x, y Typed[Nat]) Fact {
+func (th chineseReading) At(x, y ext.Typed[Nat]) Fact {
 	return th.fact.At(x, y)
 }
 
@@ -82,7 +83,7 @@ func (th chineseRemainderThm) DepName() string { return th.entry.Name }
 
 func (th chineseRemainderThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th chineseRemainderThm) At(a, b, u, v Typed[Nat]) Fact {
+func (th chineseRemainderThm) At(a, b, u, v ext.Typed[Nat]) Fact {
 	return At(th.entry, a, b, u, v)
 }
 
@@ -94,7 +95,7 @@ func (th chineseRemainderThm) Read(instance any) chineseRemainderReading {
 	return chineseRemainderReading{fact: Read(th.entry, instance)}
 }
 
-func (th chineseRemainderReading) At(u, v Typed[Nat]) Fact {
+func (th chineseRemainderReading) At(u, v ext.Typed[Nat]) Fact {
 	return th.fact.At(u, v)
 }
 
@@ -108,7 +109,7 @@ func (th congDefThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th congDefThm) DefinedConstant() core.ConstTermMeta { return registry.DefinedConstant(th.entry) }
 
-func (th congDefThm) At(x, y, n Typed[Nat]) Fact {
+func (th congDefThm) At(x, y, n ext.Typed[Nat]) Fact {
 	return At(th.entry, x, y, n)
 }
 
@@ -124,7 +125,7 @@ func (th congruenceEquivalenceThm) InstanceOf(proof.AnyStructure, on.Any) {}
 
 func (th congruenceEquivalenceThm) InstanceOf2(proof.AnyStructure, on.Any, on.Any) {}
 
-func (th congruenceEquivalenceThm) At(n Typed[Nat]) Fact {
+func (th congruenceEquivalenceThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -136,7 +137,7 @@ func (th distIffDividesThm) DepName() string { return th.entry.Name }
 
 func (th distIffDividesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th distIffDividesThm) At(x, y, n Typed[Nat]) Fact {
+func (th distIffDividesThm) At(x, y, n ext.Typed[Nat]) Fact {
 	return At(th.entry, x, y, n)
 }
 
@@ -148,7 +149,7 @@ func (th factorialSplitModThm) DepName() string { return th.entry.Name }
 
 func (th factorialSplitModThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th factorialSplitModThm) At(p, k, m Typed[Nat]) Fact {
+func (th factorialSplitModThm) At(p, k, m ext.Typed[Nat]) Fact {
 	return At(th.entry, p, k, m)
 }
 
@@ -160,7 +161,7 @@ func (th inverseExistsThm) DepName() string { return th.entry.Name }
 
 func (th inverseExistsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th inverseExistsThm) At(n, a Typed[Nat]) Fact {
+func (th inverseExistsThm) At(n, a ext.Typed[Nat]) Fact {
 	return At(th.entry, n, a)
 }
 
@@ -180,7 +181,7 @@ func (th modLeftThm) DepName() string { return th.entry.Name }
 
 func (th modLeftThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th modLeftThm) At(x, y, n Typed[Nat]) Fact {
+func (th modLeftThm) At(x, y, n ext.Typed[Nat]) Fact {
 	return At(th.entry, x, y, n)
 }
 
@@ -192,7 +193,7 @@ func (th modRightThm) DepName() string { return th.entry.Name }
 
 func (th modRightThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th modRightThm) At(x, y, n Typed[Nat]) Fact {
+func (th modRightThm) At(x, y, n ext.Typed[Nat]) Fact {
 	return At(th.entry, x, y, n)
 }
 
@@ -204,7 +205,7 @@ func (th mulCancelThm) DepName() string { return th.entry.Name }
 
 func (th mulCancelThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th mulCancelThm) At(c, x, y, n Typed[Nat]) Fact {
+func (th mulCancelThm) At(c, x, y, n ext.Typed[Nat]) Fact {
 	return At(th.entry, c, x, y, n)
 }
 
@@ -216,7 +217,7 @@ func (th mulCancelThm) Read(instance any) mulCancelReading {
 	return mulCancelReading{fact: Read(th.entry, instance)}
 }
 
-func (th mulCancelReading) At(x, y Typed[Nat]) Fact {
+func (th mulCancelReading) At(x, y ext.Typed[Nat]) Fact {
 	return th.fact.At(x, y)
 }
 
@@ -228,7 +229,7 @@ func (th mulCongruentThm) DepName() string { return th.entry.Name }
 
 func (th mulCongruentThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th mulCongruentThm) At(x, y, u, v, n Typed[Nat]) Fact {
+func (th mulCongruentThm) At(x, y, u, v, n ext.Typed[Nat]) Fact {
 	return At(th.entry, x, y, u, v, n)
 }
 
@@ -240,7 +241,7 @@ func (th mulCongruentThm) Read(instance any) mulCongruentReading {
 	return mulCongruentReading{fact: Read(th.entry, instance)}
 }
 
-func (th mulCongruentReading) At(u, v Typed[Nat]) Fact {
+func (th mulCongruentReading) At(u, v ext.Typed[Nat]) Fact {
 	return th.fact.At(u, v)
 }
 
@@ -252,7 +253,7 @@ func (th offsetIffDividesThm) DepName() string { return th.entry.Name }
 
 func (th offsetIffDividesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th offsetIffDividesThm) At(x, d, n Typed[Nat]) Fact {
+func (th offsetIffDividesThm) At(x, d, n ext.Typed[Nat]) Fact {
 	return At(th.entry, x, d, n)
 }
 
@@ -264,7 +265,7 @@ func (th powCongruentThm) DepName() string { return th.entry.Name }
 
 func (th powCongruentThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th powCongruentThm) At(x, y, n, k Typed[Nat]) Fact {
+func (th powCongruentThm) At(x, y, n, k ext.Typed[Nat]) Fact {
 	return At(th.entry, x, y, n, k)
 }
 
@@ -276,7 +277,7 @@ func (th powCongruentThm) Read(instance any) powCongruentReading {
 	return powCongruentReading{fact: Read(th.entry, instance)}
 }
 
-func (th powCongruentReading) At(k Typed[Nat]) Fact {
+func (th powCongruentReading) At(k ext.Typed[Nat]) Fact {
 	return th.fact.At(k)
 }
 
@@ -288,7 +289,7 @@ func (th productOfComplementsThm) DepName() string { return th.entry.Name }
 
 func (th productOfComplementsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th productOfComplementsThm) At(p, a, b, c, d Typed[Nat]) Fact {
+func (th productOfComplementsThm) At(p, a, b, c, d ext.Typed[Nat]) Fact {
 	return At(th.entry, p, a, b, c, d)
 }
 
@@ -300,6 +301,6 @@ func (th residueCongruentThm) DepName() string { return th.entry.Name }
 
 func (th residueCongruentThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th residueCongruentThm) At(x, n Typed[Nat]) Fact {
+func (th residueCongruentThm) At(x, n ext.Typed[Nat]) Fact {
 	return At(th.entry, x, n)
 }

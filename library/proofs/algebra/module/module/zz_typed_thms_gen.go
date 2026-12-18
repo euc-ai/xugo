@@ -7,6 +7,7 @@
 package module
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/abelian_group"
@@ -55,7 +56,7 @@ func (th addAbelianGroupOnThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th addAbelianGroupOnThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]]) Fact {
+func (th addAbelianGroupOnThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ModuleOps[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M)
 }
 
@@ -78,7 +79,7 @@ func (th addCommThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th addCommThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], u, v Typed[Type1]) Fact {
+func (th addCommThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ModuleOps[Type0, Type1]], u, v ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, u, v)
 }
 
@@ -93,7 +94,7 @@ func (th addCommThm) Read[S interface {
 	return addCommReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th addCommReading[Car0, Car1]) At[Type1 TypePhantom](u, v *Member[Type1, Car1]) proof.PremiseGroup {
+func (th addCommReading[Car0, Car1]) At[Type1 TypePhantom](u, v *proof.Member[Type1, Car1]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(u, v), u, v)
 }
 
@@ -109,7 +110,7 @@ func (th addGroupOnThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th addGroupOnThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]]) Fact {
+func (th addGroupOnThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ModuleOps[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M)
 }
 
@@ -132,7 +133,7 @@ func (th addMonoidOnThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th addMonoidOnThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]]) Fact {
+func (th addMonoidOnThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ModuleOps[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M)
 }
 
@@ -155,7 +156,7 @@ func (th alternatingPairSumZeroThm) Inst(bindB, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindB, bindD)
 }
 
-func (th alternatingPairSumZeroThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], N Typed[ModuleOps[Type0, Type1]], v Typed[Fun[Nat, Type1]]) Fact {
+func (th alternatingPairSumZeroThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], N ext.Typed[ModuleOps[Type0, Type1]], v ext.Typed[ext.Fun[Nat, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindD[Type1]()).At(R, N, v)
 }
 
@@ -170,7 +171,7 @@ func (th alternatingPairSumZeroThm) Read[S interface {
 	return alternatingPairSumZeroReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th alternatingPairSumZeroReading[Car0, Car1]) At[Type1 TypePhantom](v Typed[Fun[Nat, Type1]]) Fact {
+func (th alternatingPairSumZeroReading[Car0, Car1]) At[Type1 TypePhantom](v ext.Typed[ext.Fun[Nat, Type1]]) Fact {
 	return th.fact.At(v)
 }
 
@@ -186,7 +187,7 @@ func (th alternatingSignSmulThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th alternatingSignSmulThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], j, i Typed[Nat], x Typed[Type1]) Fact {
+func (th alternatingSignSmulThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ModuleOps[Type0, Type1]], j, i ext.Typed[Nat], x ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, j, i, x)
 }
 
@@ -201,7 +202,7 @@ func (th alternatingSignSmulThm) Read[S interface {
 	return alternatingSignSmulReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th alternatingSignSmulReading[Car0, Car1]) At[Type1 TypePhantom](j, i Typed[Nat], x *Member[Type1, Car1]) proof.PremiseGroup {
+func (th alternatingSignSmulReading[Car0, Car1]) At[Type1 TypePhantom](j, i ext.Typed[Nat], x *proof.Member[Type1, Car1]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(j, i, x), x)
 }
 
@@ -217,7 +218,7 @@ func (th alternatingSumFirstTermThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th alternatingSumFirstTermThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], n Typed[Nat], F, G Typed[Fun[Nat, Type1]]) Fact {
+func (th alternatingSumFirstTermThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ModuleOps[Type0, Type1]], n ext.Typed[Nat], F, G ext.Typed[ext.Fun[Nat, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, n, F, G)
 }
 
@@ -232,7 +233,7 @@ func (th alternatingSumFirstTermThm) Read[S interface {
 	return alternatingSumFirstTermReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th alternatingSumFirstTermReading[Car0, Car1]) At[Type1 TypePhantom](n Typed[Nat], F, G Typed[Fun[Nat, Type1]]) Fact {
+func (th alternatingSumFirstTermReading[Car0, Car1]) At[Type1 TypePhantom](n ext.Typed[Nat], F, G ext.Typed[ext.Fun[Nat, Type1]]) Fact {
 	return th.fact.At(n, F, G)
 }
 
@@ -248,7 +249,7 @@ func (th moduleOnThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.ProofEntry, bindA, bindB)
 }
 
-func (th moduleOnThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]]) Fact {
+func (th moduleOnThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ModuleOps[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M)
 }
 
@@ -264,7 +265,7 @@ func (th moduleOnFromCommonImagesThm) Inst(bindA, bindC, bindD, bindB TypeBindin
 	return Inst(th.entry, bindA, bindC, bindD, bindB)
 }
 
-func (th moduleOnFromCommonImagesThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], N Typed[ModuleOps[Type0, Type1]], I Typed[Set[Type2]], M Typed[Fun[Type2, ModuleOps[Type0, Type3]]], π Typed[Fun2[Type2, Type3, Type1]]) Fact {
+func (th moduleOnFromCommonImagesThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], N ext.Typed[ModuleOps[Type0, Type1]], I ext.Typed[ext.Set[Type2]], M ext.Typed[ext.Fun[Type2, ModuleOps[Type0, Type3]]], π ext.Typed[ext.Fun2[Type2, Type3, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindB[Type3]()).At(R, N, I, M, π)
 }
 
@@ -280,7 +281,7 @@ func (th moduleRestrictScalarsThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th moduleRestrictScalarsThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], S Typed[Set[Type0]]) Fact {
+func (th moduleRestrictScalarsThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ModuleOps[Type0, Type1]], S ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, S)
 }
 
@@ -295,7 +296,7 @@ func (th moduleRestrictScalarsThm) Read[S interface {
 	return moduleRestrictScalarsReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th moduleRestrictScalarsReading[Car0, Car1]) At[Type0 TypePhantom](S Typed[Set[Type0]]) Fact {
+func (th moduleRestrictScalarsReading[Car0, Car1]) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S)
 }
 
@@ -311,7 +312,7 @@ func (th moduleSumAlternatingFirstThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th moduleSumAlternatingFirstThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], k Typed[Nat], g Typed[Fun[Nat, Type1]]) Fact {
+func (th moduleSumAlternatingFirstThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ModuleOps[Type0, Type1]], k ext.Typed[Nat], g ext.Typed[ext.Fun[Nat, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, k, g)
 }
 
@@ -326,7 +327,7 @@ func (th moduleSumAlternatingFirstThm) Read[S interface {
 	return moduleSumAlternatingFirstReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th moduleSumAlternatingFirstReading[Car0, Car1]) At[Type1 TypePhantom](k Typed[Nat], g Typed[Fun[Nat, Type1]]) Fact {
+func (th moduleSumAlternatingFirstReading[Car0, Car1]) At[Type1 TypePhantom](k ext.Typed[Nat], g ext.Typed[ext.Fun[Nat, Type1]]) Fact {
 	return th.fact.At(k, g)
 }
 
@@ -342,7 +343,7 @@ func (th moduleSumConstantThm) Inst(bindA, bindB, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th moduleSumConstantThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], s Typed[Set[Type2]], v Typed[Type1]) Fact {
+func (th moduleSumConstantThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ModuleOps[Type0, Type1]], s ext.Typed[ext.Set[Type2]], v ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(R, M, s, v)
 }
 
@@ -357,7 +358,7 @@ func (th moduleSumConstantThm) Read[S interface {
 	return moduleSumConstantReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th moduleSumConstantReading[Car0, Car1]) At[Type1, Type2 TypePhantom](s Typed[Set[Type2]], v *Member[Type1, Car1]) proof.PremiseGroup {
+func (th moduleSumConstantReading[Car0, Car1]) At[Type1, Type2 TypePhantom](s ext.Typed[ext.Set[Type2]], v *proof.Member[Type1, Car1]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(s, v), v)
 }
 
@@ -373,7 +374,7 @@ func (th moduleSumInThm) Inst(bindA, bindB, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th moduleSumInThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], s Typed[Set[Type2]], F Typed[Fun[Type2, Type1]]) Fact {
+func (th moduleSumInThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ModuleOps[Type0, Type1]], s ext.Typed[ext.Set[Type2]], F ext.Typed[ext.Fun[Type2, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(R, M, s, F)
 }
 
@@ -388,7 +389,7 @@ func (th moduleSumInThm) Read[S interface {
 	return moduleSumInReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th moduleSumInReading[Car0, Car1]) At[Type1, Type2 TypePhantom](s Typed[Set[Type2]], F Typed[Fun[Type2, Type1]]) Fact {
+func (th moduleSumInReading[Car0, Car1]) At[Type1, Type2 TypePhantom](s ext.Typed[ext.Set[Type2]], F ext.Typed[ext.Fun[Type2, Type1]]) Fact {
 	return th.fact.At(s, F)
 }
 
@@ -404,7 +405,7 @@ func (th moduleSumSmulThm) Inst(bindA, bindB, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th moduleSumSmulThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], s Typed[Set[Type2]], c Typed[Type0], F Typed[Fun[Type2, Type1]]) Fact {
+func (th moduleSumSmulThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ModuleOps[Type0, Type1]], s ext.Typed[ext.Set[Type2]], c ext.Typed[Type0], F ext.Typed[ext.Fun[Type2, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(R, M, s, c, F)
 }
 
@@ -419,7 +420,7 @@ func (th moduleSumSmulThm) Read[S interface {
 	return moduleSumSmulReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th moduleSumSmulReading[Car0, Car1]) At[Type0, Type1, Type2 TypePhantom](s Typed[Set[Type2]], c *Member[Type0, Car0], F Typed[Fun[Type2, Type1]]) proof.PremiseGroup {
+func (th moduleSumSmulReading[Car0, Car1]) At[Type0, Type1, Type2 TypePhantom](s ext.Typed[ext.Set[Type2]], c *proof.Member[Type0, Car0], F ext.Typed[ext.Fun[Type2, Type1]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(s, c, F), c)
 }
 
@@ -435,7 +436,7 @@ func (th moduleSumSmulRightThm) Inst(bindA, bindB, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th moduleSumSmulRightThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], s Typed[Set[Type2]], a Typed[Fun[Type2, Type0]], v Typed[Type1]) Fact {
+func (th moduleSumSmulRightThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ModuleOps[Type0, Type1]], s ext.Typed[ext.Set[Type2]], a ext.Typed[ext.Fun[Type2, Type0]], v ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(R, M, s, a, v)
 }
 
@@ -450,7 +451,7 @@ func (th moduleSumSmulRightThm) Read[S interface {
 	return moduleSumSmulRightReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th moduleSumSmulRightReading[Car0, Car1]) At[Type0, Type1, Type2 TypePhantom](s Typed[Set[Type2]], a Typed[Fun[Type2, Type0]], v *Member[Type1, Car1]) proof.PremiseGroup {
+func (th moduleSumSmulRightReading[Car0, Car1]) At[Type0, Type1, Type2 TypePhantom](s ext.Typed[ext.Set[Type2]], a ext.Typed[ext.Fun[Type2, Type0]], v *proof.Member[Type1, Car1]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(s, a, v), v)
 }
 
@@ -466,7 +467,7 @@ func (th negOneSmulThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th negOneSmulThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], u Typed[Type1]) Fact {
+func (th negOneSmulThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ModuleOps[Type0, Type1]], u ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, u)
 }
 
@@ -481,7 +482,7 @@ func (th negOneSmulThm) Read[S interface {
 	return negOneSmulReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th negOneSmulReading[Car0, Car1]) At[Type1 TypePhantom](u *Member[Type1, Car1]) proof.PremiseGroup {
+func (th negOneSmulReading[Car0, Car1]) At[Type1 TypePhantom](u *proof.Member[Type1, Car1]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(u), u)
 }
 
@@ -497,7 +498,7 @@ func (th negSmulThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th negSmulThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], c Typed[Type0], u Typed[Type1]) Fact {
+func (th negSmulThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ModuleOps[Type0, Type1]], c ext.Typed[Type0], u ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, c, u)
 }
 
@@ -512,7 +513,7 @@ func (th negSmulThm) Read[S interface {
 	return negSmulReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th negSmulReading[Car0, Car1]) At[Type0, Type1 TypePhantom](c *Member[Type0, Car0], u *Member[Type1, Car1]) proof.PremiseGroup {
+func (th negSmulReading[Car0, Car1]) At[Type0, Type1 TypePhantom](c *proof.Member[Type0, Car0], u *proof.Member[Type1, Car1]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(c, u), c, u)
 }
 
@@ -528,7 +529,7 @@ func (th regularModuleOnThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th regularModuleOnThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]]) Fact {
+func (th regularModuleOnThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(R)
 }
 
@@ -551,7 +552,7 @@ func (th regularModuleOverSubringThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th regularModuleOverSubringThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], S Typed[Set[Type0]]) Fact {
+func (th regularModuleOverSubringThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(R, S)
 }
 
@@ -566,7 +567,7 @@ func (th regularModuleOverSubringThm) Read[S interface {
 	return regularModuleOverSubringReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th regularModuleOverSubringReading[Car0]) At[Type0 TypePhantom](S Typed[Set[Type0]]) Fact {
+func (th regularModuleOverSubringReading[Car0]) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S)
 }
 
@@ -582,7 +583,7 @@ func (th ringOnThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th ringOnThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]]) Fact {
+func (th ringOnThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ModuleOps[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M)
 }
 
@@ -605,7 +606,7 @@ func (th smulAddLeftThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th smulAddLeftThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], c Typed[Type0], u, v Typed[Type1]) Fact {
+func (th smulAddLeftThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ModuleOps[Type0, Type1]], c ext.Typed[Type0], u, v ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, c, u, v)
 }
 
@@ -620,7 +621,7 @@ func (th smulAddLeftThm) Read[S interface {
 	return smulAddLeftReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th smulAddLeftReading[Car0, Car1]) At[Type0, Type1 TypePhantom](c *Member[Type0, Car0], u, v *Member[Type1, Car1]) proof.PremiseGroup {
+func (th smulAddLeftReading[Car0, Car1]) At[Type0, Type1 TypePhantom](c *proof.Member[Type0, Car0], u, v *proof.Member[Type1, Car1]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(c, u, v), c, u, v)
 }
 
@@ -636,7 +637,7 @@ func (th smulAddRightThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th smulAddRightThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], c, d Typed[Type0], u Typed[Type1]) Fact {
+func (th smulAddRightThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ModuleOps[Type0, Type1]], c, d ext.Typed[Type0], u ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, c, d, u)
 }
 
@@ -651,7 +652,7 @@ func (th smulAddRightThm) Read[S interface {
 	return smulAddRightReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th smulAddRightReading[Car0, Car1]) At[Type0, Type1 TypePhantom](c, d *Member[Type0, Car0], u *Member[Type1, Car1]) proof.PremiseGroup {
+func (th smulAddRightReading[Car0, Car1]) At[Type0, Type1 TypePhantom](c, d *proof.Member[Type0, Car0], u *proof.Member[Type1, Car1]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(c, d, u), c, d, u)
 }
 
@@ -667,7 +668,7 @@ func (th smulInThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th smulInThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], c Typed[Type0], u Typed[Type1]) Fact {
+func (th smulInThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ModuleOps[Type0, Type1]], c ext.Typed[Type0], u ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, c, u)
 }
 
@@ -686,7 +687,7 @@ func (th smulInThm) Read[S interface {
 	return smulInReading[Car0, Car1]{fact: Read(th.entry, instance), entry: th.entry, instance: instance}
 }
 
-func (th smulInReading[Car0, Car1]) At[Type0, Type1 TypePhantom](c *Member[Type0, Car0], u *Member[Type1, Car1]) *Member[Type1, Car1] {
+func (th smulInReading[Car0, Car1]) At[Type0, Type1 TypePhantom](c *proof.Member[Type0, Car0], u *proof.Member[Type1, Car1]) *proof.Member[Type1, Car1] {
 	return proof.ReadMember[Type1, Car1](th.entry.Statement().Prop, th.fact, th.instance, c, u)
 }
 
@@ -702,7 +703,7 @@ func (th smulMulThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th smulMulThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], c, d Typed[Type0], u Typed[Type1]) Fact {
+func (th smulMulThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ModuleOps[Type0, Type1]], c, d ext.Typed[Type0], u ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, c, d, u)
 }
 
@@ -717,7 +718,7 @@ func (th smulMulThm) Read[S interface {
 	return smulMulReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th smulMulReading[Car0, Car1]) At[Type0, Type1 TypePhantom](c, d *Member[Type0, Car0], u *Member[Type1, Car1]) proof.PremiseGroup {
+func (th smulMulReading[Car0, Car1]) At[Type0, Type1 TypePhantom](c, d *proof.Member[Type0, Car0], u *proof.Member[Type1, Car1]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(c, d, u), c, d, u)
 }
 
@@ -733,7 +734,7 @@ func (th smulNegThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th smulNegThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], c Typed[Type0], u Typed[Type1]) Fact {
+func (th smulNegThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ModuleOps[Type0, Type1]], c ext.Typed[Type0], u ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, c, u)
 }
 
@@ -748,7 +749,7 @@ func (th smulNegThm) Read[S interface {
 	return smulNegReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th smulNegReading[Car0, Car1]) At[Type0, Type1 TypePhantom](c *Member[Type0, Car0], u *Member[Type1, Car1]) proof.PremiseGroup {
+func (th smulNegReading[Car0, Car1]) At[Type0, Type1 TypePhantom](c *proof.Member[Type0, Car0], u *proof.Member[Type1, Car1]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(c, u), c, u)
 }
 
@@ -764,7 +765,7 @@ func (th smulOneThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th smulOneThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], u Typed[Type1]) Fact {
+func (th smulOneThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ModuleOps[Type0, Type1]], u ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, u)
 }
 
@@ -779,7 +780,7 @@ func (th smulOneThm) Read[S interface {
 	return smulOneReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th smulOneReading[Car0, Car1]) At[Type1 TypePhantom](u *Member[Type1, Car1]) proof.PremiseGroup {
+func (th smulOneReading[Car0, Car1]) At[Type1 TypePhantom](u *proof.Member[Type1, Car1]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(u), u)
 }
 
@@ -795,7 +796,7 @@ func (th smulZeroThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th smulZeroThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], c Typed[Type0]) Fact {
+func (th smulZeroThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ModuleOps[Type0, Type1]], c ext.Typed[Type0]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, c)
 }
 
@@ -810,7 +811,7 @@ func (th smulZeroThm) Read[S interface {
 	return smulZeroReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th smulZeroReading[Car0, Car1]) At[Type0 TypePhantom](c *Member[Type0, Car0]) proof.PremiseGroup {
+func (th smulZeroReading[Car0, Car1]) At[Type0 TypePhantom](c *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(c), c)
 }
 
@@ -826,7 +827,7 @@ func (th zeroSmulThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th zeroSmulThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], u Typed[Type1]) Fact {
+func (th zeroSmulThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ModuleOps[Type0, Type1]], u ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, u)
 }
 
@@ -841,6 +842,6 @@ func (th zeroSmulThm) Read[S interface {
 	return zeroSmulReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th zeroSmulReading[Car0, Car1]) At[Type1 TypePhantom](u *Member[Type1, Car1]) proof.PremiseGroup {
+func (th zeroSmulReading[Car0, Car1]) At[Type1 TypePhantom](u *proof.Member[Type1, Car1]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(u), u)
 }

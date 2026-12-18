@@ -866,8 +866,8 @@ var BoundedMonomialsCardBounds = boundedMonomialsCardBoundsThm{family.Add(regist
 							nat_sum.Congruence.At(
 								below, b.TermAs[_Monomial]("λi:num. m(i) + (d - m(i))"), b.TermAs[_Monomial]("λi:num. d")),
 							nat_sum.SumConst.At(below, d),
-							num_segment.HasSizeBelowStrict.At(n),
-							cardinality.HasSizeDef.At(below, n)))
+							num_segment.FiniteBelowStrict.At(n),
+							num_segment.CardBelowStrict.At(n)))
 					degree := b.Have(
 						"so the degree of m is at most n·d",
 						"sum({i:num | i < n}, m) ≤ n * d",

@@ -8,6 +8,7 @@ package countability
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/topology/topological_space"
@@ -27,7 +28,7 @@ func (th compactImpLindelofThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th compactImpLindelofThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th compactImpLindelofThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -47,7 +48,7 @@ func (th firstCountableSpaceDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th firstCountableSpaceDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th firstCountableSpaceDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -63,7 +64,7 @@ func (th lindelofCountableCoverThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th lindelofCountableCoverThm) At[Type0 TypePhantom](T, C Typed[Set[Set[Type0]]]) Fact {
+func (th lindelofCountableCoverThm) At[Type0 TypePhantom](T, C ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T, C)
 }
 
@@ -75,7 +76,7 @@ func (th lindelofCountableCoverThm) Read(instance any) lindelofCountableCoverRea
 	return lindelofCountableCoverReading{fact: Read(th.entry, instance)}
 }
 
-func (th lindelofCountableCoverReading) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th lindelofCountableCoverReading) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.fact.At(T)
 }
 
@@ -95,7 +96,7 @@ func (th lindelofSpaceDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th lindelofSpaceDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th lindelofSpaceDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -111,7 +112,7 @@ func (th locallyCompactExhaustionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th locallyCompactExhaustionThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th locallyCompactExhaustionThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -138,7 +139,7 @@ func (th regularLindelofNormalThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th regularLindelofNormalThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th regularLindelofNormalThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -165,7 +166,7 @@ func (th secondCountableImpLindelofThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th secondCountableImpLindelofThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th secondCountableImpLindelofThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -189,7 +190,7 @@ func (th secondCountableImpSeparableThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th secondCountableImpSeparableThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th secondCountableImpSeparableThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -216,7 +217,7 @@ func (th secondCountableOpenCoverThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th secondCountableOpenCoverThm) At[Type0 TypePhantom](T, C Typed[Set[Set[Type0]]]) Fact {
+func (th secondCountableOpenCoverThm) At[Type0 TypePhantom](T, C ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T, C)
 }
 
@@ -231,7 +232,7 @@ func (th secondCountableOpenCoverThm) Read[S interface {
 	return secondCountableOpenCoverReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th secondCountableOpenCoverReading[Car0]) At[Type0 TypePhantom](C Typed[Set[Set[Type0]]]) Fact {
+func (th secondCountableOpenCoverReading[Car0]) At[Type0 TypePhantom](C ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.fact.At(C)
 }
 
@@ -251,7 +252,7 @@ func (th secondCountableSpaceDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th secondCountableSpaceDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th secondCountableSpaceDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -267,7 +268,7 @@ func (th secondCountableSubtopologyThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th secondCountableSubtopologyThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], s Typed[Set[Type0]]) Fact {
+func (th secondCountableSubtopologyThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, s)
 }
 
@@ -279,7 +280,7 @@ func (th secondCountableSubtopologyThm) Read(instance any) secondCountableSubtop
 	return secondCountableSubtopologyReading{fact: Read(th.entry, instance)}
 }
 
-func (th secondCountableSubtopologyReading) At[Type0 TypePhantom](s Typed[Set[Type0]]) Fact {
+func (th secondCountableSubtopologyReading) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(s)
 }
 
@@ -299,6 +300,6 @@ func (th separableSpaceDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th separableSpaceDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th separableSpaceDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }

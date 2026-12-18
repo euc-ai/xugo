@@ -2021,6 +2021,19 @@ var HasSizeBelowStrict = hasSizeBelowStrictThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// CardBelowStrict — the numbers strictly below n are n in number: the count of the
+// segment HasSizeBelowStrict sizes.
+var CardBelowStrict = cardBelowStrictThm{family.Add(registry.ProofEntry{
+	Name: "CardBelowStrict",
+	Key:  "prop_7f74c9fc5bdf401f",
+	Build: family.Theorem("∀n:num. card({x:num | x < n}) = n",
+		func(a *Argument, n *Expr[Nat]) {
+			a.Show(
+				"a set of size n counts n",
+				By(At(HasSizeBelowStrict, n), cardinality.HasSizeDef))
+		}),
+})}
+
 // BelowStrictInjectiveOnto — a map of the numbers below k into
 // themselves that never repeats a value misses none of them.
 //
@@ -2261,8 +2274,8 @@ var FiniteEnumeration = finiteEnumerationThm{family.Add(registry.ProofEntry{
 					"points, so they are matched with s point for point",
 				By(
 					finite,
-					HasSizeBelowStrict.At(size),
-					cardinality.HasSizeDef.At(below, size),
+					FiniteBelowStrict.At(size),
+					CardBelowStrict.At(size),
 					cardinality.CardEqBijection.At(below, s)))
 		}),
 })}
@@ -2280,16 +2293,16 @@ var FiniteNumberingFrom = finiteNumberingFromThm{family.Add(registry.ProofEntry{
 	}, func(a *Argument, s *Expr[Set[A]], o *Expr[Nat], finite Fact) {
 		size := a.TermAs[Nat]("card(s)")
 		below := a.TermAs[Set[Nat]]("{i:num | i < card(s)}")
-		count := a.Have(
-			"the numbers below card(s) are as many as the points of s",
-			"finite({i:num | i < card(s)}) ∧ card({i:num | i < card(s)}) = card(s)",
-			By(HasSizeBelowStrict.At(size), cardinality.HasSizeDef.At(below, size)))
 		_, _, matching := a.Obtain2As[Fun[A, Nat], Fun[Nat, A]](
 			"match s with the numbers below card(s)",
 			"∃f:(A → num). ∃g:(num → A). "+
 				"    (∀x:A. x ∈ s ⇒ f(x) ∈ {i:num | i < card(s)} ∧ g(f(x)) = x) ∧ "+
 				"    (∀i:num. i ∈ {j:num | j < card(s)} ⇒ g(i) ∈ s ∧ f(g(i)) = i)",
-			By(finite, count, cardinality.CardEqMutualInverses.At(s, below)),
+			By(
+				finite,
+				FiniteBelowStrict.At(size),
+				CardBelowStrict.At(size),
+				cardinality.CardEqMutualInverses.At(s, below)),
 			Named("f", "g"))
 		inverse := a.Conjuncts(
 			matching,
@@ -2354,16 +2367,16 @@ var RelabelIntoSegment = relabelIntoSegmentThm{family.Add(registry.ProofEntry{
 	}, func(a *Argument, E *Expr[Set[B]], n *Expr[Nat], finite Fact) {
 		size := a.TermAs[Nat]("card(E)")
 		below := a.TermAs[Set[Nat]]("{i:num | i < card(E)}")
-		count := a.Have(
-			"the numbers below card(E) are as many as the members of E",
-			"finite({i:num | i < card(E)}) ∧ card({i:num | i < card(E)}) = card(E)",
-			By(HasSizeBelowStrict.At(size), cardinality.HasSizeDef.At(below, size)))
 		_, _, matching := a.Obtain2As[Fun[B, Nat], Fun[Nat, B]](
 			"match E with the numbers below card(E)",
 			"∃f:(B → num). ∃g:(num → B). "+
 				"    (∀e:B. e ∈ E ⇒ f(e) ∈ {i:num | i < card(E)} ∧ g(f(e)) = e) ∧ "+
 				"    (∀i:num. i ∈ {j:num | j < card(E)} ⇒ g(i) ∈ E ∧ f(g(i)) = i)",
-			By(finite, count, cardinality.CardEqMutualInverses.At(E, below)),
+			By(
+				finite,
+				FiniteBelowStrict.At(size),
+				CardBelowStrict.At(size),
+				cardinality.CardEqMutualInverses.At(E, below)),
 			Named("f", "g"))
 		inverse := a.Have(
 			"f numbers E below card(E), g reads a number back, and g sends the numbers below card(E) into E",

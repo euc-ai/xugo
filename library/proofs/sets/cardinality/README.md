@@ -793,6 +793,15 @@ size, and the group above has already done the counting.
   parent chapter states it as `FinitePowerset`, by an induction that
   never counts.
 
+- **`CardOneSingleton`** — a finite set of one element is the singleton
+  of any element it holds: removing it leaves nothing.
+
+- **`LeastRecursion`** (`least_recursion.go`) — a function on sets of
+  numbers may be defined by recursion along the least element: a value at
+  ∅ and a step taking a finite set, its least element and the value at the
+  rest. Peeling the least element lowers the count by one, so the function
+  is a primitive recursion on the count.
+
 ## What is not here
 
 The count of a union of many sets of DIFFERENT sizes. Where the members
@@ -837,4 +846,5 @@ and the pointwise fold that explains where `Normalized` appears.
 |---|---|
 | `TaggedCopySize` | Tagging a sized set by a fixed boolean keeps its size |
 | `TaggedUnionCount` | Tagging two finite sets by false and true adds their sizes |
+| `InvolutionRepresentatives` | An involution without fixed points of a finite set I splits I into a set H of representatives, one from each pair, and its disjoint image, so I has twice as many elements as H |
 | `BoundedFiniteSubsets` | A set whose finite subsets all have at most n points is finite with at most n points |

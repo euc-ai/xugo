@@ -29,6 +29,9 @@
 // - functions — the maps themselves: composition and the identity,
 // and what injectivity, surjectivity and bijectivity amount to in
 // terms of inverses.
+// - function_iterate — the orbits of a map of a set into itself: on a
+// finite set every orbit is eventually periodic, and the first step at
+// which an orbit reaches a point is below the size of the set.
 // - finite_set — finiteness and cardinality: has_size's recursion
 // clauses and the finite pigeonhole principle; and listing, the set of
 // a list's elements and a list enumerating a finite set.
@@ -113,6 +116,7 @@ import (
 	// blank import belongs here rather than in the parent — the
 	// reverse would be an import cycle.
 	_ "github.com/euc-ai/xugo/library/proofs/sets/cardinality"
+	_ "github.com/euc-ai/xugo/library/proofs/sets/function_iterate"
 	_ "github.com/euc-ai/xugo/library/proofs/sets/functions"
 	_ "github.com/euc-ai/xugo/library/proofs/sets/listing"
 	_ "github.com/euc-ai/xugo/library/proofs/sets/num_segment"

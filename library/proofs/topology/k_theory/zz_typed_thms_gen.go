@@ -8,6 +8,7 @@ package k_theory
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/topology/projection_bundle"
@@ -54,7 +55,7 @@ func (th addDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th addDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], C, D Typed[Set[VirtualBundle[Type0]]]) Fact {
+func (th addDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], C, D ext.Typed[ext.Set[VirtualBundle[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T, C, D)
 }
 
@@ -72,7 +73,7 @@ func (th classDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th classDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], v Typed[VirtualBundle[Type0]]) Fact {
+func (th classDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], v ext.Typed[VirtualBundle[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, v)
 }
 
@@ -88,7 +89,7 @@ func (th classEqualityThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th classEqualityThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], u, v Typed[VirtualBundle[Type0]]) Fact {
+func (th classEqualityThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], u, v ext.Typed[VirtualBundle[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, u, v)
 }
 
@@ -103,7 +104,7 @@ func (th classEqualityThm) Read[S interface {
 	return classEqualityReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th classEqualityReading[Car0]) At[Type0 TypePhantom](u, v Typed[VirtualBundle[Type0]]) Fact {
+func (th classEqualityReading[Car0]) At[Type0 TypePhantom](u, v ext.Typed[VirtualBundle[Type0]]) Fact {
 	return th.fact.At(u, v)
 }
 
@@ -119,7 +120,7 @@ func (th commutativeRingThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th commutativeRingThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th commutativeRingThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -150,7 +151,7 @@ func (th homotopyInvarianceThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th homotopyInvarianceThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], f, g Typed[Fun[Type0, Type1]], a Typed[Set[VirtualBundle[Type1]]]) Fact {
+func (th homotopyInvarianceThm) At[Type0, Type1 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], S ext.Typed[ext.Set[ext.Set[Type1]]], f, g ext.Typed[ext.Fun[Type0, Type1]], a ext.Typed[ext.Set[VirtualBundle[Type1]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, S, f, g, a)
 }
 
@@ -165,7 +166,7 @@ func (th homotopyInvarianceThm) Read[S interface {
 	return homotopyInvarianceReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th homotopyInvarianceReading[Car0]) At[Type0, Type1 TypePhantom](S Typed[Set[Set[Type1]]], f, g Typed[Fun[Type0, Type1]], a Typed[Set[VirtualBundle[Type1]]]) Fact {
+func (th homotopyInvarianceReading[Car0]) At[Type0, Type1 TypePhantom](S ext.Typed[ext.Set[ext.Set[Type1]]], f, g ext.Typed[ext.Fun[Type0, Type1]], a ext.Typed[ext.Set[VirtualBundle[Type1]]]) Fact {
 	return th.fact.At(S, f, g, a)
 }
 
@@ -181,7 +182,7 @@ func (th mkVirtualInjectiveThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th mkVirtualInjectiveThm) At[Type0 TypePhantom](a0, a1, a0_, a1_ Typed[ProjectionBundleOps[Type0]]) Fact {
+func (th mkVirtualInjectiveThm) At[Type0 TypePhantom](a0, a1, a0_, a1_ ext.Typed[ProjectionBundleOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(a0, a1, a0_, a1_)
 }
 
@@ -201,7 +202,7 @@ func (th multiplyDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th multiplyDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], C, D Typed[Set[VirtualBundle[Type0]]]) Fact {
+func (th multiplyDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], C, D ext.Typed[ext.Set[VirtualBundle[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T, C, D)
 }
 
@@ -221,7 +222,7 @@ func (th negateDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th negateDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], C Typed[Set[VirtualBundle[Type0]]]) Fact {
+func (th negateDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], C ext.Typed[ext.Set[VirtualBundle[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T, C)
 }
 
@@ -237,7 +238,7 @@ func (th operationsDescendThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th operationsDescendThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], u, v Typed[VirtualBundle[Type0]]) Fact {
+func (th operationsDescendThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], u, v ext.Typed[VirtualBundle[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, u, v)
 }
 
@@ -252,7 +253,7 @@ func (th operationsDescendThm) Read[S interface {
 	return operationsDescendReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th operationsDescendReading[Car0]) At[Type0 TypePhantom](u, v Typed[VirtualBundle[Type0]]) Fact {
+func (th operationsDescendReading[Car0]) At[Type0 TypePhantom](u, v ext.Typed[VirtualBundle[Type0]]) Fact {
 	return th.fact.At(u, v)
 }
 
@@ -268,7 +269,7 @@ func (th pointNormalizationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pointNormalizationThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], x Typed[Type0]) Fact {
+func (th pointNormalizationThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(T, x)
 }
 
@@ -283,7 +284,7 @@ func (th pointNormalizationThm) Read[S interface {
 	return pointNormalizationReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th pointNormalizationReading[Car0]) At[Type0 TypePhantom](x Typed[Type0]) Fact {
+func (th pointNormalizationReading[Car0]) At[Type0 TypePhantom](x ext.Typed[Type0]) Fact {
 	return th.fact.At(x)
 }
 
@@ -299,7 +300,7 @@ func (th pullbackCompositionThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindC)
 }
 
-func (th pullbackCompositionThm) At[Type0, Type1, Type2 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], U Typed[Set[Set[Type2]]], f Typed[Fun[Type0, Type1]], g Typed[Fun[Type1, Type2]], a Typed[Set[VirtualBundle[Type2]]]) Fact {
+func (th pullbackCompositionThm) At[Type0, Type1, Type2 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], S ext.Typed[ext.Set[ext.Set[Type1]]], U ext.Typed[ext.Set[ext.Set[Type2]]], f ext.Typed[ext.Fun[Type0, Type1]], g ext.Typed[ext.Fun[Type1, Type2]], a ext.Typed[ext.Set[VirtualBundle[Type2]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(T, S, U, f, g, a)
 }
 
@@ -314,7 +315,7 @@ func (th pullbackCompositionThm) Read[S interface {
 	return pullbackCompositionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th pullbackCompositionReading[Car0]) At[Type0, Type1, Type2 TypePhantom](S Typed[Set[Set[Type1]]], U Typed[Set[Set[Type2]]], f Typed[Fun[Type0, Type1]], g Typed[Fun[Type1, Type2]], a Typed[Set[VirtualBundle[Type2]]]) Fact {
+func (th pullbackCompositionReading[Car0]) At[Type0, Type1, Type2 TypePhantom](S ext.Typed[ext.Set[ext.Set[Type1]]], U ext.Typed[ext.Set[ext.Set[Type2]]], f ext.Typed[ext.Fun[Type0, Type1]], g ext.Typed[ext.Fun[Type1, Type2]], a ext.Typed[ext.Set[VirtualBundle[Type2]]]) Fact {
 	return th.fact.At(S, U, f, g, a)
 }
 
@@ -334,7 +335,7 @@ func (th pullbackDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th pullbackDefThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], f Typed[Fun[Type0, Type1]], C Typed[Set[VirtualBundle[Type1]]]) Fact {
+func (th pullbackDefThm) At[Type0, Type1 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], f ext.Typed[ext.Fun[Type0, Type1]], C ext.Typed[ext.Set[VirtualBundle[Type1]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, f, C)
 }
 
@@ -350,7 +351,7 @@ func (th pullbackHomomorphismThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th pullbackHomomorphismThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], f Typed[Fun[Type0, Type1]]) Fact {
+func (th pullbackHomomorphismThm) At[Type0, Type1 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], S ext.Typed[ext.Set[ext.Set[Type1]]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, S, f)
 }
 
@@ -365,7 +366,7 @@ func (th pullbackHomomorphismThm) Read[S interface {
 	return pullbackHomomorphismReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th pullbackHomomorphismReading[Car0]) At[Type0, Type1 TypePhantom](S Typed[Set[Set[Type1]]], f Typed[Fun[Type0, Type1]]) Fact {
+func (th pullbackHomomorphismReading[Car0]) At[Type0, Type1 TypePhantom](S ext.Typed[ext.Set[ext.Set[Type1]]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.fact.At(S, f)
 }
 
@@ -383,7 +384,7 @@ func (th rankDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th rankDefThm) At[Type0 TypePhantom](C Typed[Set[VirtualBundle[Type0]]], x Typed[Type0]) Fact {
+func (th rankDefThm) At[Type0 TypePhantom](C ext.Typed[ext.Set[VirtualBundle[Type0]]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(C, x)
 }
 
@@ -401,7 +402,7 @@ func (th ringDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th ringDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th ringDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -421,7 +422,7 @@ func (th stableDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th stableDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], u, v Typed[VirtualBundle[Type0]]) Fact {
+func (th stableDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], u, v ext.Typed[VirtualBundle[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, u, v)
 }
 
@@ -441,7 +442,7 @@ func (th stableEquivalenceThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th stableEquivalenceThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th stableEquivalenceThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -457,7 +458,7 @@ func (th virtualBundleEqThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th virtualBundleEqThm) At[Type0 TypePhantom](u, v Typed[VirtualBundle[Type0]]) Fact {
+func (th virtualBundleEqThm) At[Type0 TypePhantom](u, v ext.Typed[VirtualBundle[Type0]]) Fact {
 	return th.Inst[Type0]().At(u, v)
 }
 
@@ -473,7 +474,7 @@ func (th virtualBundleInductionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th virtualBundleInductionThm) At[Type0 TypePhantom](P Typed[Set[VirtualBundle[Type0]]], x Typed[VirtualBundle[Type0]]) Fact {
+func (th virtualBundleInductionThm) At[Type0 TypePhantom](P ext.Typed[ext.Set[VirtualBundle[Type0]]], x ext.Typed[VirtualBundle[Type0]]) Fact {
 	return th.Inst[Type0]().At(P, x)
 }
 
@@ -493,7 +494,7 @@ func (th virtualBundleNegDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th virtualBundleNegDefThm) At[Type0 TypePhantom](a, b Typed[ProjectionBundleOps[Type0]]) Fact {
+func (th virtualBundleNegDefThm) At[Type0 TypePhantom](a, b ext.Typed[ProjectionBundleOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(a, b)
 }
 
@@ -513,7 +514,7 @@ func (th virtualBundlePosDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th virtualBundlePosDefThm) At[Type0 TypePhantom](a, b Typed[ProjectionBundleOps[Type0]]) Fact {
+func (th virtualBundlePosDefThm) At[Type0 TypePhantom](a, b ext.Typed[ProjectionBundleOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(a, b)
 }
 
@@ -529,7 +530,7 @@ func (th virtualBundleRecursionThm) Inst(bindA, bindZ TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindZ)
 }
 
-func (th virtualBundleRecursionThm) At[Type0, Type1 TypePhantom](mk_virtual_ Typed[Fun2[ProjectionBundleOps[Type0], ProjectionBundleOps[Type0], Type1]]) Fact {
+func (th virtualBundleRecursionThm) At[Type0, Type1 TypePhantom](mk_virtual_ ext.Typed[ext.Fun2[ProjectionBundleOps[Type0], ProjectionBundleOps[Type0], Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindZ[Type1]()).At(mk_virtual_)
 }
 
@@ -549,7 +550,7 @@ func (th addRepresentativeDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th addRepresentativeDefThm) At[Type0 TypePhantom](u, v Typed[VirtualBundle[Type0]]) Fact {
+func (th addRepresentativeDefThm) At[Type0 TypePhantom](u, v ext.Typed[VirtualBundle[Type0]]) Fact {
 	return th.Inst[Type0]().At(u, v)
 }
 
@@ -569,7 +570,7 @@ func (th multiplyRepresentativeDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th multiplyRepresentativeDefThm) At[Type0 TypePhantom](u, v Typed[VirtualBundle[Type0]]) Fact {
+func (th multiplyRepresentativeDefThm) At[Type0 TypePhantom](u, v ext.Typed[VirtualBundle[Type0]]) Fact {
 	return th.Inst[Type0]().At(u, v)
 }
 
@@ -589,6 +590,6 @@ func (th virtualDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th virtualDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], v Typed[VirtualBundle[Type0]]) Fact {
+func (th virtualDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], v ext.Typed[VirtualBundle[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, v)
 }

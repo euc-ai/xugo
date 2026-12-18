@@ -8,10 +8,19 @@ package real_cardinality
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
 )
+
+type complexSequencesInjectThm struct{ entry *registry.ProofEntry }
+
+func (th complexSequencesInjectThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th complexSequencesInjectThm) DepName() string { return th.entry.Name }
+
+func (th complexSequencesInjectThm) AsFact() Fact { return proof.NamedFact(th) }
 
 type countableIntegerThm struct{ entry *registry.ProofEntry }
 
@@ -93,7 +102,7 @@ func (th ternaryConvergesThm) DepName() string { return th.entry.Name }
 
 func (th ternaryConvergesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th ternaryConvergesThm) At(s Typed[Set[Nat]]) Fact {
+func (th ternaryConvergesThm) At(s ext.Typed[ext.Set[Nat]]) Fact {
 	return At(th.entry, s)
 }
 
@@ -105,7 +114,7 @@ func (th ternaryDigitBoundsThm) DepName() string { return th.entry.Name }
 
 func (th ternaryDigitBoundsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th ternaryDigitBoundsThm) At(s Typed[Set[Nat]], n Typed[Nat]) Fact {
+func (th ternaryDigitBoundsThm) At(s ext.Typed[ext.Set[Nat]], n ext.Typed[Nat]) Fact {
 	return At(th.entry, s, n)
 }
 
@@ -117,7 +126,7 @@ func (th ternaryFirstDifferenceThm) DepName() string { return th.entry.Name }
 
 func (th ternaryFirstDifferenceThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th ternaryFirstDifferenceThm) At(s, t Typed[Set[Nat]], x, y Typed[Real], n Typed[Nat]) Fact {
+func (th ternaryFirstDifferenceThm) At(s, t ext.Typed[ext.Set[Nat]], x, y ext.Typed[Real], n ext.Typed[Nat]) Fact {
 	return At(th.entry, s, t, x, y, n)
 }
 
@@ -129,7 +138,7 @@ func (th ternaryFirstDifferenceThm) Read(instance any) ternaryFirstDifferenceRea
 	return ternaryFirstDifferenceReading{fact: Read(th.entry, instance)}
 }
 
-func (th ternaryFirstDifferenceReading) At(t Typed[Set[Nat]], x, y Typed[Real]) Fact {
+func (th ternaryFirstDifferenceReading) At(t ext.Typed[ext.Set[Nat]], x, y ext.Typed[Real]) Fact {
 	return th.fact.At(t, x, y)
 }
 
@@ -141,7 +150,7 @@ func (th ternaryInjectiveThm) DepName() string { return th.entry.Name }
 
 func (th ternaryInjectiveThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th ternaryInjectiveThm) At(s, t Typed[Set[Nat]], x Typed[Real]) Fact {
+func (th ternaryInjectiveThm) At(s, t ext.Typed[ext.Set[Nat]], x ext.Typed[Real]) Fact {
 	return At(th.entry, s, t, x)
 }
 
@@ -157,6 +166,6 @@ func (th ternaryDigitsDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th ternaryDigitsDefThm) At(s Typed[Set[Nat]], n Typed[Nat]) Fact {
+func (th ternaryDigitsDefThm) At(s ext.Typed[ext.Set[Nat]], n ext.Typed[Nat]) Fact {
 	return At(th.entry, s, n)
 }

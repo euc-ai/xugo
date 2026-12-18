@@ -1,0 +1,851 @@
+{
+ "watershed": {
+  "title": "De Rham, Čech and singular cohomology all compute the sheaf cohomology of the locally constant functions",
+  "root": "FourCohomologyComparisons",
+  "direction": "premise_to_conclusion",
+  "outline": {
+   "steps": 90,
+   "landmarks": 18,
+   "streams": 8,
+   "add": [
+    "category/site/open_site.OpenSiteResolutionComparison",
+    "category/site/sheaf_cech_comparison.LerayAcyclicCover",
+    "category/site/acyclic_resolution.ResolutionMapComparison",
+    "simplicial/singular_local_cochain.CochainsToLocalQuotient"
+   ],
+   "drop": [
+    "real/real_sqrt.Works"
+   ]
+  },
+  "nodes": {
+   "AcyclicResolutionComparisonNaturality": "category/site/acyclic_resolution.AcyclicResolutionComparisonNaturality",
+   "AdjacentSwapOut": "vector/simplex_integral.AdjacentSwapOut",
+   "AugmentationIsomorphism": "manifold/de_rham_sheaf.AugmentationIsomorphism",
+   "ChartBallContraction": "manifold/singular_sheaf.ChartBallContraction",
+   "ChartPoincareLemma": "manifold/de_rham_sheaf.ChartPoincareLemma",
+   "ClosedFunctionForm": "manifold/de_rham_sheaf.ClosedFunctionForm",
+   "CochainsToLocalQuotient": "simplicial/singular_local_cochain.CochainsToLocalQuotient",
+   "ComparisonHomomorphisms": "manifold/de_rham_comparison.ComparisonHomomorphisms",
+   "Complex": "manifold/de_rham.Complex",
+   "ContinuousBall": "manifold/singular_sheaf.ContinuousBall",
+   "ConvexOpenContraction": "manifold/smooth_manifold.ConvexOpenContraction",
+   "CoordinateDivergence": "vector/simplex_integral.CoordinateDivergence",
+   "CountableSmoothPartition": "manifold/smooth_manifold.CountableSmoothPartition",
+   "CutOffForm": "manifold/de_rham_sheaf.CutOffForm",
+   "CutOffNatural": "manifold/de_rham_sheaf.CutOffNatural",
+   "DeRhamAcyclicCoverLeray": "manifold/de_rham_sheaf.DeRhamAcyclicCoverLeray",
+   "DeRhamAcyclicCoverRefinement": "manifold/de_rham_sheaf.DeRhamAcyclicCoverRefinement",
+   "DeRhamComparisonIsomorphisms": "manifold/de_rham_comparison.DeRhamComparisonIsomorphisms",
+   "DeRhamSheafCochainComplex": "manifold/de_rham_sheaf.DeRhamSheafCochainComplex",
+   "DeRhamSheafTheorem": "manifold/de_rham_sheaf.DeRhamSheafTheorem",
+   "DifferentialFormSheafAcyclic": "manifold/de_rham_sheaf.DifferentialFormSheafAcyclic",
+   "DifferentialFormSheafComplex": "manifold/de_rham_sheaf.DifferentialFormSheafComplex",
+   "EuclideanSimplexStokes": "vector/simplex_integral.EuclideanSimplexStokes",
+   "ExteriorDerivativeForm": "manifold/differential_form.ExteriorDerivativeForm",
+   "ExteriorDerivativeLinear": "manifold/differential_form.ExteriorDerivativeLinear",
+   "FineSheafAcyclic": "category/site/open_site.FineSheafAcyclic",
+   "FlipInvariance": "vector/simplex_integral.FlipInvariance",
+   "FormAtlasExtension": "manifold/differential_form.FormAtlasExtension",
+   "FormPartitionOperators": "manifold/de_rham_sheaf.FormPartitionOperators",
+   "FormRestrictionModules": "manifold/de_rham_sheaf.FormRestrictionModules",
+   "FormSheaf": "manifold/de_rham_sheaf.FormSheaf",
+   "FormSiteSheaf": "manifold/de_rham_sheaf.FormSiteSheaf",
+   "FourCohomologyComparisons": "manifold/de_rham_comparison.FourCohomologyComparisons",
+   "FunctionBump": "manifold/smooth_manifold.FunctionBump",
+   "GodementExactWhereDeRhamExact": "manifold/de_rham_sheaf.GodementExactWhereDeRhamExact",
+   "GodementKernelSequences": "category/site/sheaf_cohomology.GodementKernelSequences",
+   "GodementTermsCechAcyclic": "category/site/godement/godement_acyclic.GodementTermsCechAcyclic",
+   "HomotopyChainHomotopy": "manifold/smooth_singular.HomotopyChainHomotopy",
+   "HomotopyForm": "vector/form_homotopy.HomotopyForm",
+   "HomotopyInvariance": "manifold/smooth_singular.HomotopyInvariance",
+   "IntegrateOut": "vector/simplex_integral.IntegrateOut",
+   "IntegrationCochain": "manifold/smooth_singular.IntegrationCochain",
+   "IntegrationNaturality": "manifold/smooth_singular.IntegrationNaturality",
+   "IntegrationResolutionMap": "manifold/de_rham_comparison.IntegrationResolutionMap",
+   "IntegrationRestriction": "manifold/smooth_singular.IntegrationRestriction",
+   "LebesgueIntegralInterval": "real/lebesgue_riemann.LebesgueIntegralInterval",
+   "LerayAcyclicCover": "category/site/sheaf_cech_comparison.LerayAcyclicCover",
+   "LerayRefinementIsomorphism": "category/site/sheaf_cech_comparison.LerayRefinementIsomorphism",
+   "LocalCochainQuotientSheaf": "manifold/singular_sheaf.LocalCochainQuotientSheaf",
+   "LocalCochainResolution": "manifold/singular_sheaf.LocalCochainResolution",
+   "LocalPrimitives": "manifold/de_rham_sheaf.LocalPrimitives",
+   "LocalQuotientGlue": "manifold/singular_sheaf.LocalQuotientGlue",
+   "LocalQuotientResolution": "manifold/singular_sheaf.LocalQuotientResolution",
+   "LocalQuotientSheaf": "manifold/singular_sheaf.LocalQuotientSheaf",
+   "LocallyFiniteSmoothPartition": "manifold/smooth_manifold.LocallyFiniteSmoothPartition",
+   "NestedIntegrationRestriction": "manifold/smooth_singular.NestedIntegrationRestriction",
+   "OneChartForms": "manifold/de_rham_sheaf.OneChartForms",
+   "OpenSiteResolutionComparison": "category/site/open_site.OpenSiteResolutionComparison",
+   "OpenSubmanifoldIntegrationCochain": "manifold/smooth_singular.OpenSubmanifoldIntegrationCochain",
+   "OpenSubmanifoldPartition": "manifold/smooth_manifold.OpenSubmanifoldPartition",
+   "OuterMeasureCountableSubadditive": "real/lebesgue_measure.OuterMeasureCountableSubadditive",
+   "PartitionOfUnity": "manifold/smooth_manifold.PartitionOfUnity",
+   "PoincareLemma": "vector/form_homotopy.PoincareLemma",
+   "PoincareSheafResolution": "manifold/de_rham_sheaf.PoincareSheafResolution",
+   "PointBump": "manifold/smooth_manifold.PointBump",
+   "PrismSimplicialHomotopy": "manifold/smooth_singular.PrismSimplicialHomotopy",
+   "PullbackChartForm": "manifold/differential_form.PullbackChartForm",
+   "PullbackCompose": "manifold/differential_form.PullbackCompose",
+   "PullbackExteriorDerivative": "manifold/differential_form.PullbackExteriorDerivative",
+   "PullbackForm": "manifold/differential_form.PullbackForm",
+   "PullbackOpenInclusion": "manifold/differential_form.PullbackOpenInclusion",
+   "PutInvariance": "vector/simplex_integral.PutInvariance",
+   "ReducedSimplexIntegralAdd": "vector/simplex_integral.ReducedSimplexIntegralAdd",
+   "ReducedSimplexIntegralSum": "vector/simplex_integral.ReducedSimplexIntegralSum",
+   "ResolutionMapComparison": "category/site/acyclic_resolution.ResolutionMapComparison",
+   "RestrictedCocycle": "manifold/de_rham_sheaf.RestrictedCocycle",
+   "RestrictionDerivative": "manifold/de_rham_sheaf.RestrictionDerivative",
+   "RestrictionExteriorDerivative": "manifold/differential_form.RestrictionExteriorDerivative",
+   "SheafComparisonAgreement": "manifold/de_rham_comparison.SheafComparisonAgreement",
+   "SheafIntegrationTriangle": "manifold/de_rham_comparison.SheafIntegrationTriangle",
+   "SimplexAlternatingDivergence": "vector/simplex_integral.SimplexAlternatingDivergence",
+   "SimplexDivergence": "vector/simplex_integral.SimplexDivergence",
+   "SimplexFaceIntegral": "manifold/smooth_singular.SimplexFaceIntegral",
+   "SimplexIntegralAdd": "manifold/smooth_singular.SimplexIntegralAdd",
+   "SimplexIntegralExtension": "manifold/smooth_singular.SimplexIntegralExtension",
+   "SimplexStokes": "manifold/smooth_singular.SimplexStokes",
+   "SingularSheafComparison": "manifold/singular_sheaf.SingularSheafComparison",
+   "SlantedFaceInvariance": "vector/simplex_integral.SlantedFaceInvariance",
+   "SmallChainsHomotopyEquivalence": "simplicial/singular_homology.SmallChainsHomotopyEquivalence",
+   "SmallCochainsOverOpen": "manifold/singular_sheaf.SmallCochainsOverOpen",
+   "SmallCochainsQuasiIsomorphism": "simplicial/singular_cohomology.SmallCochainsQuasiIsomorphism",
+   "SmallCochainsQuasiIsomorphismOf": "simplicial/singular_cohomology.SmallCochainsQuasiIsomorphismOf",
+   "SmoothBall": "manifold/singular_sheaf.SmoothBall",
+   "SmoothContractibleCochains": "manifold/singular_sheaf.SmoothContractibleCochains",
+   "SmoothSmallCochainsQuasiIsomorphism": "manifold/smooth_singular.SmoothSmallCochainsQuasiIsomorphism",
+   "SmoothStep": "vector/vec_smooth.SmoothStep",
+   "SubordinateBumpSequence": "manifold/smooth_manifold.SubordinateBumpSequence",
+   "SwapInvariance": "vector/simplex_integral.SwapInvariance",
+   "VertexAugmentationIsomorphism": "manifold/singular_sheaf.VertexAugmentationIsomorphism",
+   "WedgeForm": "manifold/differential_form.WedgeForm",
+   "WeightForm": "manifold/differential_form.WeightForm",
+   "WholeOpenSubmanifold": "manifold/smooth_singular.WholeOpenSubmanifold",
+   "lerayGodementTowerOnSections": "category/site/sheaf_cech_comparison.lerayGodementTowerOnSections",
+   "retractionChainMap": "simplicial/singular_homology.retractionChainMap",
+   "retractionSmall": "simplicial/singular_homology.retractionSmall"
+  },
+  "streams": [
+   {
+    "title": "The four cohomologies agree",
+    "description": "Let open sets $\\mathcal{S}$ cover an open set $U$ of a smooth manifold, their nonempty finite intersections having no de Rham cohomology in positive degrees. Three maps into the sheaf cohomology $H^k(U, \\mathbb{R})$ of the locally constant functions are isomorphisms: $\\alpha$ from de Rham cohomology, by [the sheaf form of de Rham's theorem](xugo:manifold/de_rham_sheaf.DeRhamSheafTheorem); $\\beta$ from singular cohomology, by [its singular counterpart](xugo:manifold/singular_sheaf.SingularSheafComparison); Leray's comparison from the Čech cohomology of $\\mathcal{S}$, by [Leray's theorem on the cover](xugo:manifold/de_rham_sheaf.DeRhamAcyclicCoverLeray). [$\\beta$ after the classical comparison by integration is $\\alpha$](xugo:manifold/de_rham_comparison.SheafComparisonAgreement), and [refining the cover is an isomorphism on Čech cohomology](xugo:manifold/de_rham_sheaf.DeRhamAcyclicCoverRefinement). The theorem assembles these five clauses.",
+    "edges": []
+   },
+   {
+    "title": "The classical comparison is the sheaf comparison",
+    "description": "The classical de Rham map integrates a closed form over smooth simplices and then reads the class as one on all continuous simplices. Write $I$ for integration into smooth singular cohomology and $r$ for the restriction from continuous to smooth simplices; the classical map is $r^{-1} \\circ I$. Here [$I$ and $r$ are isomorphisms on every smooth manifold](xugo:manifold/de_rham_comparison.DeRhamComparisonIsomorphisms), because the comparison $b_\\infty$ of smooth singular cohomology with sheaf cohomology carries $I$ to $\\alpha$ and $r$ to $\\beta$, and all three comparisons are isomorphisms. So [$\\beta$ after the classical map is $\\alpha$](xugo:manifold/de_rham_comparison.SheafComparisonAgreement).",
+    "edges": [
+     [
+      "DeRhamComparisonIsomorphisms",
+      "SheafComparisonAgreement"
+     ],
+     [
+      "ComparisonHomomorphisms",
+      "DeRhamComparisonIsomorphisms"
+     ],
+     [
+      "WholeOpenSubmanifold",
+      "DeRhamComparisonIsomorphisms"
+     ],
+     [
+      "SheafComparisonAgreement",
+      "FourCohomologyComparisons"
+     ]
+    ]
+   },
+   {
+    "title": "De Rham's theorem for sheaves, and Leray's for a cover",
+    "description": "[On every open set, de Rham cohomology is the sheaf cohomology of the locally constant functions](xugo:manifold/de_rham_sheaf.DeRhamSheafTheorem): the de Rham complex resolves that sheaf by acyclic sheaves, and [such a resolution computes the sheaf's cohomology](xugo:category/site/open_site.OpenSiteResolutionComparison). That gives $\\alpha$ at the root, though the figure routes it through its two other uses: the classical comparison and Leray's. [Leray's theorem](xugo:category/site/sheaf_cech_comparison.LerayAcyclicCover) asks that the sheaf be acyclic on the cover's finite intersections, and [the de Rham theorem there translates the hypothesis on forms](xugo:manifold/de_rham_sheaf.GodementExactWhereDeRhamExact). Underneath lie the Godement resolution sequences.",
+    "edges": [
+     [
+      "DeRhamAcyclicCoverLeray",
+      "DeRhamAcyclicCoverRefinement"
+     ],
+     [
+      "LerayRefinementIsomorphism",
+      "DeRhamAcyclicCoverRefinement"
+     ],
+     [
+      "GodementExactWhereDeRhamExact",
+      "DeRhamAcyclicCoverLeray"
+     ],
+     [
+      "DeRhamSheafTheorem",
+      "GodementExactWhereDeRhamExact"
+     ],
+     [
+      "OpenSiteResolutionComparison",
+      "DeRhamSheafTheorem"
+     ],
+     [
+      "LerayAcyclicCover",
+      "LerayRefinementIsomorphism"
+     ],
+     [
+      "lerayGodementTowerOnSections",
+      "LerayAcyclicCover"
+     ],
+     [
+      "GodementKernelSequences",
+      "lerayGodementTowerOnSections"
+     ],
+     [
+      "DeRhamAcyclicCoverRefinement",
+      "FourCohomologyComparisons"
+     ],
+     [
+      "DeRhamSheafTheorem",
+      "DeRhamComparisonIsomorphisms"
+     ],
+     [
+      "OpenSiteResolutionComparison",
+      "SingularSheafComparison"
+     ],
+     [
+      "LerayAcyclicCover",
+      "DeRhamAcyclicCoverLeray"
+     ],
+     [
+      "GodementKernelSequences",
+      "FineSheafAcyclic"
+     ],
+     [
+      "DeRhamAcyclicCoverLeray",
+      "FourCohomologyComparisons"
+     ]
+    ]
+   },
+   {
+    "title": "Singular cohomology is sheaf cohomology",
+    "description": "[The singular cohomology of every open set is the same sheaf cohomology](xugo:manifold/singular_sheaf.SingularSheafComparison): for continuous simplices this gives $\\beta$ directly to the root, and for smooth ones $b_\\infty$, which draws the column into the integration comparison. Singular cochains are not a sheaf, so the proof divides out those vanishing on simplices small for an open cover. [The quotient keeps the cohomology](xugo:simplicial/singular_local_cochain.CochainsToLocalQuotient) by subdivision: [small chains are chain homotopy equivalent to all chains](xugo:simplicial/singular_homology.SmallChainsHomotopyEquivalence). Each quotient term is [acyclic](xugo:manifold/singular_sheaf.LocalCochainQuotientSheaf), by [the fine-sheaf criterion](xugo:category/site/open_site.FineSheafAcyclic) housed here for forms too.",
+    "edges": [
+     [
+      "SmallCochainsOverOpen",
+      "SingularSheafComparison"
+     ],
+     [
+      "LocalCochainQuotientSheaf",
+      "SingularSheafComparison"
+     ],
+     [
+      "CochainsToLocalQuotient",
+      "SingularSheafComparison"
+     ],
+     [
+      "FineSheafAcyclic",
+      "LocalCochainQuotientSheaf"
+     ],
+     [
+      "SmallCochainsQuasiIsomorphism",
+      "SmallCochainsOverOpen"
+     ],
+     [
+      "SmoothSmallCochainsQuasiIsomorphism",
+      "SmallCochainsOverOpen"
+     ],
+     [
+      "SmallCochainsQuasiIsomorphismOf",
+      "SmallCochainsQuasiIsomorphism"
+     ],
+     [
+      "SmallChainsHomotopyEquivalence",
+      "SmallCochainsQuasiIsomorphismOf"
+     ],
+     [
+      "retractionChainMap",
+      "SmallChainsHomotopyEquivalence"
+     ],
+     [
+      "retractionSmall",
+      "retractionChainMap"
+     ],
+     [
+      "GodementTermsCechAcyclic",
+      "FineSheafAcyclic"
+     ],
+     [
+      "SingularSheafComparison",
+      "DeRhamComparisonIsomorphisms"
+     ],
+     [
+      "SmallCochainsQuasiIsomorphismOf",
+      "SmoothSmallCochainsQuasiIsomorphism"
+     ],
+     [
+      "FineSheafAcyclic",
+      "DifferentialFormSheafAcyclic"
+     ],
+     [
+      "GodementTermsCechAcyclic",
+      "LerayAcyclicCover"
+     ]
+    ]
+   },
+   {
+    "title": "The de Rham complex resolves the locally constant functions",
+    "description": "[The de Rham complexes of the open sets are a resolution of the sheaf of locally constant real functions](xugo:manifold/de_rham_sheaf.PoincareSheafResolution). Three things are checked. Forms of each degree restrict and glue, and $d$ commutes with restriction. [A function $f$ has $df = 0$ exactly when it is locally constant](xugo:manifold/de_rham_sheaf.ClosedFunctionForm). And every closed form of positive degree is exact near each point: this is the Poincaré lemma, [read in a chart](xugo:manifold/de_rham_sheaf.ChartPoincareLemma) on an open set whose image is smoothly contractible. This is the local half of the sheaf de Rham theorem, and it is also the resolution that integration starts from.",
+    "edges": [
+     [
+      "AugmentationIsomorphism",
+      "PoincareSheafResolution"
+     ],
+     [
+      "DifferentialFormSheafComplex",
+      "PoincareSheafResolution"
+     ],
+     [
+      "LocalPrimitives",
+      "PoincareSheafResolution"
+     ],
+     [
+      "ClosedFunctionForm",
+      "AugmentationIsomorphism"
+     ],
+     [
+      "ChartPoincareLemma",
+      "ClosedFunctionForm"
+     ],
+     [
+      "RestrictedCocycle",
+      "ClosedFunctionForm"
+     ],
+     [
+      "OneChartForms",
+      "ChartPoincareLemma"
+     ],
+     [
+      "PoincareLemma",
+      "ChartPoincareLemma"
+     ],
+     [
+      "FormRestrictionModules",
+      "DifferentialFormSheafComplex"
+     ],
+     [
+      "FormSiteSheaf",
+      "FormRestrictionModules"
+     ],
+     [
+      "HomotopyForm",
+      "PoincareLemma"
+     ],
+     [
+      "FormSheaf",
+      "FormSiteSheaf"
+     ],
+     [
+      "RestrictionDerivative",
+      "RestrictedCocycle"
+     ],
+     [
+      "RestrictionExteriorDerivative",
+      "RestrictionDerivative"
+     ],
+     [
+      "PullbackExteriorDerivative",
+      "RestrictionExteriorDerivative"
+     ],
+     [
+      "PullbackOpenInclusion",
+      "RestrictionExteriorDerivative"
+     ],
+     [
+      "FormAtlasExtension",
+      "OneChartForms"
+     ],
+     [
+      "PoincareSheafResolution",
+      "DeRhamSheafTheorem"
+     ],
+     [
+      "PoincareSheafResolution",
+      "SheafIntegrationTriangle"
+     ],
+     [
+      "ChartPoincareLemma",
+      "LocalPrimitives"
+     ],
+     [
+      "FormRestrictionModules",
+      "DifferentialFormSheafAcyclic"
+     ],
+     [
+      "RestrictedCocycle",
+      "LocalPrimitives"
+     ],
+     [
+      "RestrictionDerivative",
+      "FormRestrictionModules"
+     ],
+     [
+      "FormSheaf",
+      "ClosedFunctionForm"
+     ],
+     [
+      "PullbackExteriorDerivative",
+      "SimplexStokes"
+     ],
+     [
+      "FormAtlasExtension",
+      "FormSheaf"
+     ],
+     [
+      "PullbackOpenInclusion",
+      "IntegrationRestriction"
+     ]
+    ]
+   },
+   {
+    "title": "Integration is a map of resolutions",
+    "description": "[On every open set, integration followed by the smooth comparison $b_\\infty$ is $\\alpha$, and restriction to smooth simplices followed by $b_\\infty$ is $\\beta$](xugo:manifold/de_rham_comparison.SheafIntegrationTriangle). This is formal once [integration is a map from the de Rham resolution to the resolution by smooth cochains](xugo:manifold/de_rham_comparison.IntegrationResolutionMap), since [a map of resolutions carries one comparison to the other](xugo:category/site/acyclic_resolution.ResolutionMapComparison). The substance is that integration commutes with the differentials: [Stokes' theorem on a smooth simplex](xugo:manifold/smooth_singular.SimplexStokes). Most of the stream proves it from the ground: the divergence theorem on the standard simplex, exchanging coordinates in an iterated integral, and the Lebesgue integral on the line.",
+    "edges": [
+     [
+      "IntegrationResolutionMap",
+      "SheafIntegrationTriangle"
+     ],
+     [
+      "ResolutionMapComparison",
+      "SheafIntegrationTriangle"
+     ],
+     [
+      "OpenSubmanifoldIntegrationCochain",
+      "IntegrationResolutionMap"
+     ],
+     [
+      "NestedIntegrationRestriction",
+      "IntegrationResolutionMap"
+     ],
+     [
+      "IntegrationCochain",
+      "OpenSubmanifoldIntegrationCochain"
+     ],
+     [
+      "SimplexStokes",
+      "IntegrationCochain"
+     ],
+     [
+      "SimplexIntegralAdd",
+      "IntegrationCochain"
+     ],
+     [
+      "EuclideanSimplexStokes",
+      "SimplexStokes"
+     ],
+     [
+      "SimplexFaceIntegral",
+      "SimplexStokes"
+     ],
+     [
+      "SimplexAlternatingDivergence",
+      "EuclideanSimplexStokes"
+     ],
+     [
+      "SimplexDivergence",
+      "SimplexAlternatingDivergence"
+     ],
+     [
+      "ReducedSimplexIntegralSum",
+      "SimplexAlternatingDivergence"
+     ],
+     [
+      "SlantedFaceInvariance",
+      "SimplexDivergence"
+     ],
+     [
+      "CoordinateDivergence",
+      "SimplexDivergence"
+     ],
+     [
+      "PutInvariance",
+      "SlantedFaceInvariance"
+     ],
+     [
+      "FlipInvariance",
+      "SlantedFaceInvariance"
+     ],
+     [
+      "IntegrationRestriction",
+      "NestedIntegrationRestriction"
+     ],
+     [
+      "IntegrationNaturality",
+      "IntegrationRestriction"
+     ],
+     [
+      "PullbackCompose",
+      "SimplexFaceIntegral"
+     ],
+     [
+      "SimplexIntegralExtension",
+      "SimplexFaceIntegral"
+     ],
+     [
+      "ReducedSimplexIntegralAdd",
+      "ReducedSimplexIntegralSum"
+     ],
+     [
+      "SwapInvariance",
+      "PutInvariance"
+     ],
+     [
+      "AdjacentSwapOut",
+      "SwapInvariance"
+     ],
+     [
+      "PullbackForm",
+      "PullbackCompose"
+     ],
+     [
+      "PullbackChartForm",
+      "PullbackForm"
+     ],
+     [
+      "IntegrateOut",
+      "ReducedSimplexIntegralAdd"
+     ],
+     [
+      "LebesgueIntegralInterval",
+      "IntegrateOut"
+     ],
+     [
+      "OuterMeasureCountableSubadditive",
+      "LebesgueIntegralInterval"
+     ],
+     [
+      "AcyclicResolutionComparisonNaturality",
+      "ResolutionMapComparison"
+     ],
+     [
+      "SheafIntegrationTriangle",
+      "DeRhamComparisonIsomorphisms"
+     ],
+     [
+      "IntegrationCochain",
+      "ComparisonHomomorphisms"
+     ],
+     [
+      "IntegrationRestriction",
+      "WholeOpenSubmanifold"
+     ],
+     [
+      "SimplexIntegralExtension",
+      "IntegrationNaturality"
+     ],
+     [
+      "PullbackCompose",
+      "IntegrationNaturality"
+     ],
+     [
+      "PullbackChartForm",
+      "SimplexIntegralAdd"
+     ],
+     [
+      "ReducedSimplexIntegralAdd",
+      "CoordinateDivergence"
+     ],
+     [
+      "ReducedSimplexIntegralAdd",
+      "SimplexIntegralAdd"
+     ],
+     [
+      "IntegrateOut",
+      "AdjacentSwapOut"
+     ],
+     [
+      "LebesgueIntegralInterval",
+      "FlipInvariance"
+     ],
+     [
+      "AcyclicResolutionComparisonNaturality",
+      "OpenSiteResolutionComparison"
+     ],
+     [
+      "SheafIntegrationTriangle",
+      "SheafComparisonAgreement"
+     ],
+     [
+      "OpenSubmanifoldIntegrationCochain",
+      "SheafIntegrationTriangle"
+     ],
+     [
+      "PutInvariance",
+      "SimplexDivergence"
+     ]
+    ]
+   },
+   {
+    "title": "Sheaves of forms have no higher cohomology",
+    "description": "[The sheaf of forms of each degree has no sheaf cohomology in positive degrees](xugo:manifold/de_rham_sheaf.DifferentialFormSheafAcyclic). A form can be multiplied by a smooth function, so a partition of unity subordinate to an open cover [cuts a form into pieces, each extended by zero from one member](xugo:manifold/de_rham_sheaf.FormPartitionOperators), and a sheaf with such cut-offs on every cover is acyclic. With this, the global half of the sheaf de Rham theorem, the de Rham complex computes sheaf cohomology. The stream also carries its calculus: [forms with $d$ are a cochain complex](xugo:manifold/de_rham.Complex), and a form weighted by a smooth function is a form.",
+    "edges": [
+     [
+      "FormPartitionOperators",
+      "DifferentialFormSheafAcyclic"
+     ],
+     [
+      "CutOffNatural",
+      "FormPartitionOperators"
+     ],
+     [
+      "DeRhamSheafCochainComplex",
+      "FormPartitionOperators"
+     ],
+     [
+      "CutOffForm",
+      "CutOffNatural"
+     ],
+     [
+      "Complex",
+      "DeRhamSheafCochainComplex"
+     ],
+     [
+      "WeightForm",
+      "CutOffForm"
+     ],
+     [
+      "ExteriorDerivativeLinear",
+      "Complex"
+     ],
+     [
+      "ExteriorDerivativeForm",
+      "ExteriorDerivativeLinear"
+     ],
+     [
+      "WedgeForm",
+      "WeightForm"
+     ],
+     [
+      "DifferentialFormSheafAcyclic",
+      "DeRhamSheafTheorem"
+     ],
+     [
+      "DeRhamSheafCochainComplex",
+      "FormRestrictionModules"
+     ],
+     [
+      "DeRhamSheafCochainComplex",
+      "LocalPrimitives"
+     ],
+     [
+      "DeRhamSheafCochainComplex",
+      "AugmentationIsomorphism"
+     ],
+     [
+      "Complex",
+      "WholeOpenSubmanifold"
+     ],
+     [
+      "Complex",
+      "ComparisonHomomorphisms"
+     ],
+     [
+      "ExteriorDerivativeForm",
+      "PullbackExteriorDerivative"
+     ],
+     [
+      "ExteriorDerivativeForm",
+      "ChartPoincareLemma"
+     ],
+     [
+      "CutOffForm",
+      "FormPartitionOperators"
+     ]
+    ]
+   },
+   {
+    "title": "Singular cochains, taken locally, resolve the same sheaf",
+    "description": "[Singular cochains modulo the locally zero ones are a resolution of the locally constant functions](xugo:manifold/singular_sheaf.LocalCochainResolution), for continuous and for smooth simplices. Classes on the members of a cover [glue, by a partition of unity](xugo:manifold/singular_sheaf.LocalQuotientGlue); evaluation at vertices identifies the locally constant functions with the 0-cocycles; and near each point every cocycle of positive degree is a coboundary: an open set with convex image in a chart has the cochains of a point, [by a cone for continuous simplices](xugo:manifold/singular_sheaf.ContinuousBall) and [by a smooth contraction for smooth ones](xugo:manifold/singular_sheaf.SmoothBall). The lower half builds [smooth partitions of unity](xugo:manifold/smooth_manifold.LocallyFiniteSmoothPartition), which two other streams draw on.",
+    "edges": [
+     [
+      "LocalQuotientResolution",
+      "LocalCochainResolution"
+     ],
+     [
+      "SmoothBall",
+      "LocalCochainResolution"
+     ],
+     [
+      "ContinuousBall",
+      "LocalCochainResolution"
+     ],
+     [
+      "LocalQuotientSheaf",
+      "LocalQuotientResolution"
+     ],
+     [
+      "VertexAugmentationIsomorphism",
+      "LocalQuotientResolution"
+     ],
+     [
+      "LocalQuotientGlue",
+      "LocalQuotientSheaf"
+     ],
+     [
+      "SmoothContractibleCochains",
+      "SmoothBall"
+     ],
+     [
+      "ChartBallContraction",
+      "SmoothBall"
+     ],
+     [
+      "OpenSubmanifoldPartition",
+      "LocalQuotientGlue"
+     ],
+     [
+      "HomotopyInvariance",
+      "SmoothContractibleCochains"
+     ],
+     [
+      "HomotopyChainHomotopy",
+      "HomotopyInvariance"
+     ],
+     [
+      "PrismSimplicialHomotopy",
+      "HomotopyChainHomotopy"
+     ],
+     [
+      "ConvexOpenContraction",
+      "ChartBallContraction"
+     ],
+     [
+      "LocallyFiniteSmoothPartition",
+      "OpenSubmanifoldPartition"
+     ],
+     [
+      "CountableSmoothPartition",
+      "LocallyFiniteSmoothPartition"
+     ],
+     [
+      "SubordinateBumpSequence",
+      "CountableSmoothPartition"
+     ],
+     [
+      "FunctionBump",
+      "SubordinateBumpSequence"
+     ],
+     [
+      "PartitionOfUnity",
+      "FunctionBump"
+     ],
+     [
+      "PointBump",
+      "PartitionOfUnity"
+     ],
+     [
+      "SmoothStep",
+      "PointBump"
+     ],
+     [
+      "LocalCochainResolution",
+      "SingularSheafComparison"
+     ],
+     [
+      "LocalCochainResolution",
+      "SheafIntegrationTriangle"
+     ],
+     [
+      "LocalQuotientSheaf",
+      "LocalCochainQuotientSheaf"
+     ],
+     [
+      "OpenSubmanifoldPartition",
+      "DifferentialFormSheafAcyclic"
+     ],
+     [
+      "SmoothStep",
+      "ConvexOpenContraction"
+     ],
+     [
+      "SmoothStep",
+      "ClosedFunctionForm"
+     ],
+     [
+      "SmoothStep",
+      "LocalPrimitives"
+     ]
+    ]
+   }
+  ]
+ },
+ "qa": [
+  {
+   "question": "Why should differential forms, open covers and singular simplices measure the same thing?",
+   "answer": "Take the plane with the origin removed. The angle around the origin is not a function there, and three constructions record this. The 1-form $d\\theta$ is closed but is the differential of no function. Cover the punctured plane by three open sectors, each narrower than a half-plane: each carries a branch of the angle, and on the three overlaps the branches differ by constants that no change of branches removes. And the integral of $d\\theta$ over a loop round the origin is $2\\pi$, the value of a singular cocycle on a cycle.\n\nThe theorem says the agreement is general. For an open set $U$ of any smooth manifold, with a cover $\\mathcal{S}$ of the right kind, the de Rham cohomology of $U$, the Čech cohomology of $\\mathcal{S}$ and the real singular cohomology of $U$ are isomorphic in every degree, by named maps. The maps do not run between the three. [Each goes to a fourth module, the sheaf cohomology $H^k(U, \\mathbb{R})$ of the locally constant real functions, and each is an isomorphism](xugo:manifold/de_rham_comparison.FourCohomologyComparisons). The proof has that shape too: forms and singular cochains each [resolve that one sheaf](xugo:category/site/open_site.OpenSiteResolutionComparison), and the cover computes its cohomology by [Leray's theorem](xugo:manifold/de_rham_sheaf.DeRhamAcyclicCoverLeray).",
+   "zh": {
+    "question": "微分形式、开覆盖、奇异单形，为什么量出的是同一样东西？",
+    "answer": "取去掉原点的平面。在上面，绕原点的极角无法定义成全局函数，而有三种构造从各自的角度记下了这件事：1-形式 $d\\theta$ 是闭形式，却不是任何函数的微分；用三个窄于半平面的开扇形盖住去心平面，每个扇形上各取一个角度分支，三处交叠上分支之间相差非零常数，怎么改选分支也消不掉；而 $d\\theta$ 沿绕原点闭路的积分等于 $2\\pi$，这正是奇异上闭链在闭链上的配对值。\n\n定理指出这种吻合具有普遍性。对任意光滑流形的开集 $U$ 及合适的开覆盖 $\\mathcal{S}$，$U$ 的 de Rham 上同调、$\\mathcal{S}$ 的 Čech 上同调与 $U$ 的实系数奇异上同调在每个次数上都同构。同构都由明确构造的映射给出，而且这些映射并非直接架在三者之间：[每一个都映向第四个模——局部常值实函数层的层上同调 $H^k(U, \\mathbb{R})$，并且每一个都是同构](xugo:manifold/de_rham_comparison.FourCohomologyComparisons)。证明也是同样的格局：微分形式与奇异上链各自[给出这同一个层的分解](xugo:category/site/open_site.OpenSiteResolutionComparison)，而开覆盖则通过 [Leray 定理](xugo:manifold/de_rham_sheaf.DeRhamAcyclicCoverLeray)算出它的上同调。"
+   }
+  },
+  {
+   "question": "What is the fourth cohomology, and why is everything compared with it?",
+   "answer": "A locally constant real function on $U$ is a real function that is constant near each point; on a connected $U$ it is one number. Such functions restrict to smaller open sets and glue from an open cover, so they form a sheaf. [Its cohomology is defined from the sheaf alone](xugo:category/site/sheaf_cohomology.SheafCohomologyDef), as the cohomology of the sections of its Godement resolution, whose first term over $U$ is the product of the stalks at the points of $U$. In degree 0 it is the locally constant functions on $U$ themselves. No form, simplex or cover enters the definition.\n\nThat neutrality is why it is the hub. [A resolution of the sheaf by sheaves without higher cohomology computes it](xugo:category/site/open_site.OpenSiteResolutionComparison), by a comparison map that commutes with restriction to smaller open sets: in positive degrees, [splitting the resolution into short exact rows of cocycle sheaves](xugo:category/site/acyclic_resolution.ResolutionKernelRows) and [passing to their Godement complexes](xugo:category/site/acyclic_resolution.ResolutionGodementRows) composes $k$ connecting maps from the resolution's $k$-th cohomology onto $H^k(U, \\mathbb{R})$. No direct map between forms or simplices and point-stalks is needed. Each spoke is proved alone by exhibiting one resolution, and two spokes are compared by [a map between their resolutions](xugo:category/site/acyclic_resolution.ResolutionMapComparison), not by a new construction.",
+   "zh": {
+    "question": "第四种上同调是什么？为什么都拿它作中介来比较？",
+    "answer": "$U$ 上的局部常值实函数，是在每点附近取常值的实函数；若 $U$ 连通，它就只是一个实常数。这类函数既能限制到更小的开集，又能从开覆盖粘合起来，因此构成一个层。[它的上同调完全由这个层本身定义](xugo:category/site/sheaf_cohomology.SheafCohomologyDef)：对其 Godement 分解取全局截面再取上同调，其中分解在 $U$ 上的首项是 $U$ 中各点处茎的直积。在 0 次，它就是 $U$ 上的局部常值函数本身。整个定义里既没有微分形式，也没有单形或开覆盖。\n\n这种不偏不倚的中立性使它成为天然的轮毂。[只要用没有高次上同调的层给它作分解，就能算出它的上同调](xugo:category/site/open_site.OpenSiteResolutionComparison)，所得比较映射自动与开集限制相容：在正次数上，[把分解拆成上闭链层组成的短正合列](xugo:category/site/acyclic_resolution.ResolutionKernelRows)并[取对应的 Godement 复形](xugo:category/site/acyclic_resolution.ResolutionGodementRows)，复合 $k$ 次连接同态，就把分解在 $k$ 次的上同调同构地送到 $H^k(U, \\mathbb{R})$，无需在微分形式或单形与点茎之间直接构造映射。因此每一根辐条只需单独给出一个分解；而比较两根辐条，靠的只是[两个分解之间的态射](xugo:category/site/acyclic_resolution.ResolutionMapComparison)，不必另起炉灶。"
+   }
+  },
+  {
+   "question": "Why do differential forms compute the cohomology of locally constant functions?",
+   "answer": "For two reasons of different kinds. Locally, forms see only constants. On a small enough open set, one that a chart carries onto a smoothly contractible set, a function with $df = 0$ is constant and a closed form of positive degree is $d$ of another form. [The Poincaré lemma](xugo:vector/form_homotopy.PoincareLemma) gets the primitive by integrating the form along the contraction. Said for sheaves, [the de Rham complex is a resolution of the locally constant functions](xugo:manifold/de_rham_sheaf.PoincareSheafResolution).\n\nGlobally, forms are flexible where constants are rigid. A form times a smooth bump function is still a form, so a partition of unity [cuts any form into pieces carried by the members of a cover](xugo:manifold/de_rham_sheaf.FormPartitionOperators). A locally constant function times a bump function is no longer locally constant. The cutting [makes the sheaf cohomology of the forms vanish in positive degrees](xugo:manifold/de_rham_sheaf.DifferentialFormSheafAcyclic), and a resolution by such sheaves computes the cohomology of what it resolves. The two together are [de Rham's theorem in its sheaf form](xugo:manifold/de_rham_sheaf.DeRhamSheafTheorem), on every open set and compatible with restriction.",
+   "zh": {
+    "question": "为什么微分形式算出的恰好是局部常值函数的上同调？",
+    "answer": "这背后有两层性质截然不同的原因。局部上，微分形式只看得见常数。只要开集小到能被一张坐标卡映成光滑可缩集，其上满足 $df = 0$ 的函数就是常数，正次数的闭形式则是低一阶形式的微分 $d$。[Poincaré 引理](xugo:vector/form_homotopy.PoincareLemma)沿着收缩同伦对闭形式积分，直接给出它的原形式。换用层的语言说，[de Rham 复形是局部常值函数层的一个分解](xugo:manifold/de_rham_sheaf.PoincareSheafResolution)。\n\n整体上，微分形式柔软，而局部常值函数僵硬。微分形式乘上光滑鼓包函数仍是微分形式，因此单位分解可以[把任意微分形式拆成一族分块，每块支集落在覆盖的单个开集内](xugo:manifold/de_rham_sheaf.FormPartitionOperators)；相反，局部常值函数一乘鼓包函数就不再局部常值了。这种切分[使各阶微分形式层的正次数层上同调全为零](xugo:manifold/de_rham_sheaf.DifferentialFormSheafAcyclic)，而由这类无高次上同调的层构成的分解，算出的正是被分解层的上同调。局部与整体两半合起来，就是[层版本的 de Rham 定理](xugo:manifold/de_rham_sheaf.DeRhamSheafTheorem)，对所有开集成立且与限制相容。"
+   }
+  },
+  {
+   "question": "Singular cochains are not a sheaf. How can they resolve one?",
+   "answer": "A singular cochain is any real function on simplices. Take the one that is 1 on a single large simplex and 0 elsewhere, and a cover by open sets too small to hold that simplex: the cochain restricts to zero on every member and is not zero. Cochains are not determined locally. The proof removes exactly this defect: over each open set it divides the cochains by [those that vanish on every simplex small for some open cover](xugo:simplicial/singular_local_cochain.SingularLocalZeroDef). [The quotients are a sheaf of complexes](xugo:manifold/singular_sheaf.LocalQuotientSheaf).\n\nTwo things must then be verified. First, the quotient must keep the cohomology of the cochains. [It does](xugo:simplicial/singular_local_cochain.CochainsToLocalQuotient), because [restricting cochains to small simplices is an isomorphism on cohomology](xugo:manifold/singular_sheaf.SmallCochainsOverOpen): every simplex becomes small after finitely many subdivisions, [a retraction adjusts for faces needing fewer subdivisions than the simplex](xugo:simplicial/singular_homology.retractionSmall), and [the same argument serves both continuous and smooth simplices](xugo:simplicial/singular_cohomology.SmallCochainsQuasiIsomorphismOf). Second, each degree of the quotient must be free of higher sheaf cohomology. A partition of unity acts on cochains too, [weighting the value on a simplex by the function at the simplex's first vertex](xugo:manifold/singular_sheaf.CutOffPartitionOperators), so [the argument that served the forms applies](xugo:manifold/singular_sheaf.LocalCochainQuotientSheaf).",
+   "zh": {
+    "question": "奇异上链并不构成层，怎么拿它去分解一个层？",
+    "answer": "奇异上链是单形上的任意实值函数。不妨取这样一个上链：在某一个大单形上取 1，在其余单形上取 0；再取一族开集覆盖空间，使每个开集都小得装不下那个大单形。于是该上链限制到覆盖的每个开集上都是零，本身却不为零——上链无法由局部决定。证明精准地剔除了这一缺陷：在每个开集上，将上链模掉[在某个开覆盖的全体小单形上恒为零的上链](xugo:simplicial/singular_local_cochain.SingularLocalZeroDef)。[所得的商按开集拼成一个上链复形层](xugo:manifold/singular_sheaf.LocalQuotientSheaf)。\n\n这一步需要补上两项验证。第一，取商不能改变上链复形的上同调。[事实确实如此](xugo:simplicial/singular_local_cochain.CochainsToLocalQuotient)，因为[把上链限制到小单形上会诱导上同调同构](xugo:manifold/singular_sheaf.SmallCochainsOverOpen)：任何单形经有限次重心重分后都会变得足够小，[收缩映射用同伦修正了各面所需重分次数少于单形本身的落差](xugo:simplicial/singular_homology.retractionSmall)，而且[同一套论证对连续单形与光滑单形同时适用](xugo:simplicial/singular_cohomology.SmallCochainsQuasiIsomorphismOf)。第二，商层在每个次数上都不能有高次层上同调。单位分解同样可以作用在上链上——[用鼓包函数在单形首个顶点处的值给单形上的取值加权](xugo:manifold/singular_sheaf.CutOffPartitionOperators)，因此[前面用于微分形式层的消没论证在这里照样奏效](xugo:manifold/singular_sheaf.LocalCochainQuotientSheaf)。"
+   }
+  },
+  {
+   "question": "The proof shows three times that a small ball has the cohomology of a point. Why three?",
+   "answer": "There are three complexes, and shrinking a ball to its centre means something different in each. For forms the shrinking is integrated: [a homotopy operator $K$ with $dK + Kd$ equal to the difference of the two ends](xugo:vector/form_homotopy.HomotopyOperator) turns a closed form into $d$ of another. For continuous simplices it is a cone: [joining each simplex of a convex set to a fixed point](xugo:manifold/singular_sheaf.ConvexConeAcyclic) gives a simplex one dimension higher, and a cocycle read on the cones is a cochain whose coboundary it is. For smooth simplices [a smooth homotopy is cut into prisms](xugo:manifold/smooth_singular.PrismSimplicialHomotopy), which makes [smoothly homotopic maps agree on cohomology](xugo:manifold/smooth_singular.HomotopyInvariance).\n\nAll three fill the same slot, the local exactness that makes a complex of sheaves a resolution: [closed forms of positive degree are exact on the members of a cover](xugo:manifold/de_rham_sheaf.LocalPrimitives), and so are the cocycles of [continuous](xugo:manifold/singular_sheaf.ContinuousBall) and of [smooth](xugo:manifold/singular_sheaf.SmoothBall) cochains over an open set with convex image in a chart. The smooth case hides one difficulty. The straight-line contraction of an open convex set can leave the set just after time 1, while a smooth homotopy must be defined on an open interval of times, so [the contraction runs on a smooth clock that stops](xugo:manifold/smooth_manifold.ConvexOpenContraction). That clock and the bump functions of the partitions of unity come from [one smooth step function](xugo:vector/vec_smooth.SmoothStep).",
+   "zh": {
+    "question": "小球的上同调与单点相同，这件事在证明里证了三遍。为什么要证三遍？",
+    "answer": "因为这里涉及三个不同的复形，而“把球缩回球心”在三个复形里是三件不同的事。对微分形式，收缩靠积分实现：[同伦算子 $K$ 满足 $dK + Kd$ 等于首尾两端之差](xugo:vector/form_homotopy.HomotopyOperator)，直接把闭形式变成低一阶形式的微分 $d$。对连续单形，收缩靠取锥：[把凸集中的每个单形与一个固定点相连](xugo:manifold/singular_sheaf.ConvexConeAcyclic)就得到高一维的单形；把上闭链放到这些锥上取值，便得到低一阶的上链，其上边缘恰好回到原来的上闭链。对光滑单形，直接取锥会破坏光滑性，因此先[把光滑同伦剖分成棱柱](xugo:manifold/smooth_singular.PrismSimplicialHomotopy)，由此证出[光滑同伦的映射诱导相同的上同调](xugo:manifold/smooth_singular.HomotopyInvariance)。\n\n这三套论证填的是同一个结构位置——使层复形成为分解所需的那条局部正合性：[正次数的闭形式在局部覆盖片上是恰当的](xugo:manifold/de_rham_sheaf.LocalPrimitives)；若一个开集在坐标卡下的像是凸集，其上的[连续](xugo:manifold/singular_sheaf.ContinuousBall)奇异上闭链与[光滑](xugo:manifold/singular_sheaf.SmoothBall)奇异上闭链也同样是上边缘。其中光滑情形还藏着一处微妙的技术难点：开凸集上的直线收缩一旦越过时刻 1 就可能跑出该开集，而光滑同伦必须定义在开时间区间上，因此证明让[收缩按一只到点即平稳停住的光滑时钟来走](xugo:manifold/smooth_manifold.ConvexOpenContraction)。这只时钟与单位分解中的鼓包函数，底层都出自[同一个光滑阶梯函数](xugo:vector/vec_smooth.SmoothStep)。"
+   }
+  },
+  {
+   "question": "The Čech clause mentions only locally constant functions. Why is its hypothesis about differential forms?",
+   "answer": "A Čech cochain of the cover is combinatorial: in degree $q$ it gives, in effect, a locally constant function on each intersection of $q + 1$ members. Such a complex sees only what the cover lets it see. Cover a circle by one open set, the circle itself, and the Čech complex of that cover has no cohomology in degree 1, whatever the circle has. The pieces of a cover must carry no cohomology of their own. [Leray's theorem](xugo:category/site/sheaf_cech_comparison.LerayAcyclicCover) asks exactly this, that the sheaf have no cohomology in positive degrees on the overlaps.\n\nThe theorem states the condition in terms one can check on a manifold: [every nonempty finite intersection of members has no de Rham cohomology in positive degrees](xugo:manifold/de_rham_sheaf.DeRhamAcyclicCoverDef). The proof translates it. On each intersection [the sheaf de Rham theorem makes sheaf cohomology vanish where de Rham cohomology does](xugo:manifold/de_rham_sheaf.GodementExactWhereDeRhamExact), and then [Leray's comparison is an isomorphism](xugo:manifold/de_rham_sheaf.DeRhamAcyclicCoverLeray). So the Čech clause, in which no form appears, is proved through forms. Such covers exist: [a good cover is one](xugo:manifold/de_rham_sheaf.GoodCoverDeRhamAcyclic), and [every open cover of an open set has a countable good refinement](xugo:manifold/good_cover.CountableSmoothGoodCover). These two results lie outside the present proof.",
+   "zh": {
+    "question": "Čech 上同调那一条只涉及局部常值函数，为什么它的假设却用微分形式来写？",
+    "answer": "覆盖的 Čech 上链本质上是组合性的：在 $q$ 次，它相当于在每 $q + 1$ 个覆盖成员的交集上各指派一个局部常值函数。这样的复形只能看见覆盖允许它看见的拓扑。若是只拿圆周本身这一个开集去盖住圆周，所得 Čech 复形在 1 次就没有上同调，完全反映不出圆周本身的洞。因此覆盖的各个分块及其交集自身不能带有高次上同调。[Leray 定理](xugo:category/site/sheaf_cech_comparison.LerayAcyclicCover)要求的正是这一点：被计算的层在各个非空有限交上没有正次数层上同调。\n\n主定理把这条抽象要求写成了流形上便于直接检验的条件：[覆盖成员的每个非空有限交在正次数上都没有 de Rham 上同调](xugo:manifold/de_rham_sheaf.DeRhamAcyclicCoverDef)。证明随后完成翻译：在每个交集上，[层版本的 de Rham 定理保证凡是 de Rham 上同调为零之处，层上同调也随之消没](xugo:manifold/de_rham_sheaf.GodementExactWhereDeRhamExact)，从而使 [Leray 比较映射成为同构](xugo:manifold/de_rham_sheaf.DeRhamAcyclicCoverLeray)。所以 Čech 这一条的结论里虽然不出现微分形式，证明却要借道微分形式。满足条件的覆盖在流形上总是存在的：[好覆盖（good cover）就是一例](xugo:manifold/de_rham_sheaf.GoodCoverDeRhamAcyclic)，而且[开集的任意开覆盖都存在可数的好覆盖加细](xugo:manifold/good_cover.CountableSmoothGoodCover)；这两条存在性定理在本证明范围之外。"
+   }
+  },
+  {
+   "question": "Does the Čech cohomology depend on the cover?",
+   "answer": "Not among covers of this kind: the Čech cohomology of each is isomorphic to the same sheaf cohomology. The last clause says more when one cover refines the other: the natural map between them is such an isomorphism. Let $\\mathcal{S}'$ be a second cover of $U$ of this kind, each member of which lies in a chosen member of $\\mathcal{S}$. Restricting along the choices maps the Čech cochains of $\\mathcal{S}$ to those of $\\mathcal{S}'$, and [this refinement map is an isomorphism on cohomology through which Leray's two comparisons agree](xugo:manifold/de_rham_sheaf.DeRhamAcyclicCoverRefinement).\n\nOver Leray's theorem the proof is one step of algebra. [Leray's comparison of the finer cover, after the refinement map, is that of the coarser](xugo:category/site/sheaf_cech_comparison.LerayComparisonRefinement). Both comparisons are isomorphisms. And [a map that commutes with isomorphisms of its source and its target onto one module is an isomorphism](xugo:algebra/module/module_homomorphism.IsomorphismTriangle). The same small lemma is what makes integration an isomorphism, in the comparison with the classical map.",
+   "zh": {
+    "question": "Čech 上同调依赖于开覆盖的选取吗？",
+    "answer": "在这类无高次 de Rham 上同调的覆盖之间并不依赖：每个覆盖算出的 Čech 上同调都同构于同一个层上同调。定理的最后一条结论进一步指出：当一个覆盖加细另一个覆盖时，两者之间的自然映射本身就是同构。设 $\\mathcal{S}'$ 是 $U$ 的另一个同类覆盖，其每个成员都包含在 $\\mathcal{S}$ 的某个选定成员之中。沿着这组选择作限制，就把 $\\mathcal{S}$ 的 Čech 上链映到 $\\mathcal{S}'$ 的 Čech 上链；[这一加细映射在上同调上是同构，且粗细两个覆盖的 Leray 比较映射经由它彼此相容](xugo:manifold/de_rham_sheaf.DeRhamAcyclicCoverRefinement)。\n\n有了 Leray 定理，剩下的只是一步简单的代数推理。[细覆盖的 Leray 比较与加细映射复合后，恰好等于粗覆盖的 Leray 比较](xugo:category/site/sheaf_cech_comparison.LerayComparisonRefinement)。由于两个 Leray 比较都是同构，而[若一个映射的两端各自同构于同一个模、且该映射与这两个同构构成交换三角形，则它本身也是同构](xugo:algebra/module/module_homomorphism.IsomorphismTriangle)。后面与经典积分映射作比较时，推出积分映射是同构用的也是同一条小引理。"
+   }
+  },
+  {
+   "question": "Is the isomorphism from de Rham to singular cohomology the classical one, by integration?",
+   "answer": "Yes, and the fourth clause says so. A closed $k$-form can be integrated over a smooth $k$-simplex, not over a merely continuous one. So the classical comparison has two steps: integration $I$, into the cohomology of cochains on smooth simplices, and then the inverse of the restriction $r$ from continuous to smooth simplices. The clause reads $\\beta(r^{-1}(I(c))) = \\alpha(c)$ for every de Rham class $c$: [read in sheaf cohomology, the classical map is the comparison](xugo:manifold/de_rham_comparison.SheafComparisonAgreement).\n\nThe delicate point is that $r$ can be inverted. The proof does not approximate continuous simplices by smooth ones. Smooth singular cochains have their own comparison $b_\\infty$ with sheaf cohomology, an isomorphism for the same reasons as $\\beta$, and [$b_\\infty \\circ I = \\alpha$ and $b_\\infty \\circ r = \\beta$](xugo:manifold/de_rham_comparison.SheafIntegrationTriangle). Two maps of each triangle being isomorphisms, [so is the third: $I$ and $r$ are isomorphisms on every smooth manifold](xugo:manifold/de_rham_comparison.DeRhamComparisonIsomorphisms).",
+   "zh": {
+    "question": "从 de Rham 上同调到奇异上同调的同构，就是经典的积分同构吗？",
+    "answer": "是的，定理的第四条结论说的正是这件事。闭 $k$-形式可以在光滑 $k$-单形上积分，却没法直接在仅仅连续的单形上积分。因此经典的 de Rham 比较映射分两步走：先通过积分 $I$ 映到光滑奇异上链的上同调，再取限制映射 $r$（从连续单形上链限制到光滑单形上链）的逆。第四条结论对每个 de Rham 上同调类 $c$ 给出 $\\beta(r^{-1}(I(c))) = \\alpha(c)$：[放到层上同调里看，经典积分映射与层分解给出的比较完全一致](xugo:manifold/de_rham_comparison.SheafComparisonAgreement)。\n\n其中最微妙的一点在于说明 $r$ 确实可逆。证明并没有去用光滑单形逼近连续单形，而是走了一条更整齐的路：光滑奇异上链自身也有一个通向层上同调的比较映射 $b_\\infty$，它成为同构的理由与 $\\beta$ 完全平行，而且满足 [$b_\\infty \\circ I = \\alpha$ 与 $b_\\infty \\circ r = \\beta$](xugo:manifold/de_rham_comparison.SheafIntegrationTriangle)。两个交换三角形中各有两条边已知是同构，[第三条边便自动也是同构：在任意光滑流形上，$I$ 与 $r$ 都是同构](xugo:manifold/de_rham_comparison.DeRhamComparisonIsomorphisms)。"
+   }
+  },
+  {
+   "question": "Why does comparing cohomologies need Stokes' theorem, and how far down does that go?",
+   "answer": "Integration sends a form $\\omega$ to the cochain whose value on a smooth simplex is the integral of $\\omega$ over it. To pass to cohomology it must send $d\\omega$ to the coboundary of that cochain: the integral of $d\\omega$ over a simplex has to be the alternating sum of the integrals of $\\omega$ over its faces. That is [Stokes' theorem on a smooth simplex](xugo:manifold/smooth_singular.SimplexStokes), and it makes [integration a cochain map](xugo:manifold/smooth_singular.IntegrationCochain). With compatibility under restriction to open subsets, and the fact that integrating a function over a point evaluates it, [integration becomes a map of resolutions](xugo:manifold/de_rham_comparison.IntegrationResolutionMap), which is all the abstract comparison asks.\n\nNone of this is assumed. The form is pulled back along the simplex to [the standard simplex of Euclidean space](xugo:vector/simplex_integral.EuclideanSimplexStokes), where Stokes becomes [a divergence theorem, one coordinate at a time](xugo:vector/simplex_integral.SimplexDivergence). The integral is an iterated Lebesgue integral. The fundamental theorem of calculus handles the innermost coordinate, and any other must first be moved there, so one needs that [exchanging two coordinates does not change the integral over a simplex](xugo:vector/simplex_integral.SwapInvariance), a Fubini theorem on a triangle. Underneath is [the agreement of the Lebesgue and Riemann integrals of a continuous function on an interval](xugo:real/lebesgue_riemann.LebesgueIntegralInterval). About a tenth of the members the theorem stands on are reached only through the cochain-map statement.",
+   "zh": {
+    "question": "比较上同调为什么离不开 Stokes 定理？这一支在证明里往下追了多深？",
+    "answer": "积分把微分形式 $\\omega$ 变成一个光滑奇异上链，它在光滑单形上的取值就是 $\\omega$ 在该单形上的积分。要想诱导上同调之间的映射，积分就必须把外微分 $d\\omega$ 映成该上链的上边缘——也就是说，$d\\omega$ 在单形上的积分必须等于 $\\omega$ 在单形各个面上的积分的交错和。这正是[光滑单形上的 Stokes 定理](xugo:manifold/smooth_singular.SimplexStokes)，它使[积分成为上链映射](xugo:manifold/smooth_singular.IntegrationCochain)。再配上它与开子集限制的相容性，以及在零维单形（单点）上积分一个函数就是求函数值这一事实，[积分便构成两个分解之间的态射](xugo:manifold/de_rham_comparison.IntegrationResolutionMap)，恰好满足抽象比较定理所需的全部前提。\n\n这些分析基础在库里全是从零证起的。微分形式先沿光滑单形拉回到[欧氏空间中的标准单形](xugo:vector/simplex_integral.EuclideanSimplexStokes)，在那里 Stokes 定理化归为[逐个坐标处理的散度定理](xugo:vector/simplex_integral.SimplexDivergence)。标准单形上的积分定义为累次 Lebesgue 积分：最里层坐标由微积分基本定理处理，其余坐标则要先换到最里层，因此必须证明[交换两个积分坐标不改变单形上的积分值](xugo:vector/simplex_integral.SwapInvariance)——相当于直角三角形区域上的 Fubini 定理。再往底层走，则是[闭区间上连续函数的 Lebesgue 积分与 Riemann 积分一致](xugo:real/lebesgue_riemann.LebesgueIntegralInterval)。整个主定理所依赖的全部命题中，约有十分之一纯粹是为证明“积分构成上链映射”这一步而引入的。"
+   }
+  },
+  {
+   "question": "What does the theorem leave out of its hypotheses, and what does it not say?",
+   "answer": "The manifold is [Hausdorff and second countable, with a smooth atlas of one dimension](xugo:manifold/smooth_manifold.SmoothManifoldOn), and nothing else: it need not be compact, connected or oriented, and it may be empty. The cover may be infinite. Only its nonempty finite intersections are constrained, and they need not be contractible or connected, only without de Rham cohomology in positive degrees. $U$ is not asked to be open, being [the union of the cover](xugo:manifold/de_rham_sheaf.DeRhamAcyclicCoverOpen). Second countability is used: [the partitions of unity](xugo:manifold/smooth_manifold.CountableSmoothPartition) come from it, and both vanishing arguments, for forms and for cochains, rest on them.\n\nOn the other side, the coefficients are real throughout and the isomorphisms are of real vector spaces. The statement says nothing about products, the wedge of forms against the cup of cochains, and nothing about maps between different manifolds. Compatibility with restriction to a smaller open set is proved along the way, [for $\\alpha$](xugo:manifold/de_rham_sheaf.DeRhamSheafTheorem) and [for $\\beta$](xugo:manifold/singular_sheaf.SingularSheafComparison), but is not repeated in the theorem.",
+   "zh": {
+    "question": "定理的假设省去了哪些常见限制？又有哪些内容没有涉及？",
+    "answer": "对流形只要求 [Hausdorff、第二可数，并带有维数固定的光滑图册](xugo:manifold/smooth_manifold.SmoothManifoldOn)，此外别无附加条件：不必紧致，不必连通，不必可定向，甚至可以是空流形。开覆盖允许是无穷族，受约束的只是其中成员的非空有限交——这些交集既不必可缩也不必连通，只要在正次数上没有 de Rham 上同调即可。条件里甚至不必单独声明 $U$ 是开集，因为 $U$ 定义为[开覆盖之并，自动为开集](xugo:manifold/de_rham_sheaf.DeRhamAcyclicCoverOpen)。不过第二可数性确实用到了：[光滑单位分解](xugo:manifold/smooth_manifold.CountableSmoothPartition)由它构造出来，而微分形式层与局部奇异上链商层两处高次消没的证明都建立在单位分解之上。\n\n另一方面，定理全程固定实数系数，给出的都是实向量空间的线性同构。命题没有讨论乘法结构（即微分形式的外积与奇异上链的杯积是否对应），也没有涉及不同流形之间光滑映射的拉回自然性。至于向更小开子集作限制时的自然性，证明途中其实已经[对 $\\alpha$](xugo:manifold/de_rham_sheaf.DeRhamSheafTheorem) 和[对 $\\beta$](xugo:manifold/singular_sheaf.SingularSheafComparison) 分别证出，只是没有在最终定理的结论里重复列出。"
+   }
+  }
+ ]
+}

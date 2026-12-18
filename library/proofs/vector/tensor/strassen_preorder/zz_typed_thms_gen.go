@@ -8,11 +8,230 @@ package strassen_preorder
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
 )
+
+// Z is the statement letter this family's statements bind beyond
+// the shared A–E: the phantom of the HOL type variable :Z, declared
+// here for every proof file of the family.
+type Z struct{}
+
+func (Z) Reify() HolType { return MakeVarType("Z") }
+
+// StrassenOrderStructure is the structure phantom of strassen_order_on: its predicate and the
+// argument positions of its carriers, what a fact of it is typed by
+// (proof.StructureFact).
+type StrassenOrderStructure struct{}
+
+func (StrassenOrderStructure) Predicate() string { return "strassen_order_on" }
+
+func (StrassenOrderStructure) Carriers() []int { return []int{0} }
+
+// StrassenOrderFact is a fact of strassen_order_on on the carrier Car, a phantom of package on
+// naming the carrier's binder: what a law of it is read at, typed.
+type StrassenOrderFact[Car on.Carrier] = proof.StructureFact[StrassenOrderStructure, Car]
+
+// The record fields' projection equations, each under the name its
+// field registers: what a Deps list, a Simp rule and a cite spell.
+var (
+	StrassenAddDef     = strassenAddDefThm{StrassenOpsData.Fields[1]}
+	StrassenCarrierDef = strassenCarrierDefThm{StrassenOpsData.Fields[0]}
+	StrassenLeDef      = strassenLeDefThm{StrassenOpsData.Fields[5]}
+	StrassenMulDef     = strassenMulDefThm{StrassenOpsData.Fields[2]}
+	StrassenOneDef     = strassenOneDefThm{StrassenOpsData.Fields[4]}
+	StrassenZeroDef    = strassenZeroDefThm{StrassenOpsData.Fields[3]}
+)
+
+type absorbPowerBlocksThm struct{ entry *registry.ProofEntry }
+
+func (th absorbPowerBlocksThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th absorbPowerBlocksThm) DepName() string { return th.entry.Name }
+
+func (th absorbPowerBlocksThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th absorbPowerBlocksThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th absorbPowerBlocksThm) At[Type0 TypePhantom](S ext.Typed[StrassenOps[Type0]], x, y, c ext.Typed[Type0], d, h ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(S, x, y, c, d, h)
+}
+
+type absorbPowerBlocksReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th absorbPowerBlocksReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th absorbPowerBlocksThm) Read[S interface {
+	proof.StructurePhantom
+	StrassenOrderStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) absorbPowerBlocksReading[Car0] {
+	return absorbPowerBlocksReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th absorbPowerBlocksReading[Car0]) At[Type0 TypePhantom](x, y, c *proof.Member[Type0, Car0], d, h ext.Typed[Nat]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(x, y, c, d, h), x, y, c)
+}
+
+type addComparisonsThm struct{ entry *registry.ProofEntry }
+
+func (th addComparisonsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th addComparisonsThm) DepName() string { return th.entry.Name }
+
+func (th addComparisonsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th addComparisonsThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th addComparisonsThm) At[Type0 TypePhantom](S ext.Typed[StrassenOps[Type0]], x, y, s, t ext.Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(S, x, y, s, t)
+}
+
+type addComparisonsReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th addComparisonsReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th addComparisonsThm) Read[S interface {
+	proof.StructurePhantom
+	StrassenOrderStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) addComparisonsReading[Car0] {
+	return addComparisonsReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th addComparisonsReading[Car0]) At[Type0 TypePhantom](x, y, s, t *proof.Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(x, y, s, t), x, y, s, t)
+}
+
+type asymptoticAddMonotoneThm struct{ entry *registry.ProofEntry }
+
+func (th asymptoticAddMonotoneThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th asymptoticAddMonotoneThm) DepName() string { return th.entry.Name }
+
+func (th asymptoticAddMonotoneThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th asymptoticAddMonotoneThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th asymptoticAddMonotoneThm) At[Type0 TypePhantom](S ext.Typed[StrassenOps[Type0]], x, y, t ext.Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(S, x, y, t)
+}
+
+type asymptoticAddMonotoneReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th asymptoticAddMonotoneReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th asymptoticAddMonotoneThm) Read[S interface {
+	proof.StructurePhantom
+	StrassenOrderStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) asymptoticAddMonotoneReading[Car0] {
+	return asymptoticAddMonotoneReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th asymptoticAddMonotoneReading[Car0]) At[Type0 TypePhantom](x, y, t *proof.Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(x, y, t), x, y, t)
+}
+
+type asymptoticBelowZeroIsZeroThm struct{ entry *registry.ProofEntry }
+
+func (th asymptoticBelowZeroIsZeroThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th asymptoticBelowZeroIsZeroThm) DepName() string { return th.entry.Name }
+
+func (th asymptoticBelowZeroIsZeroThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th asymptoticBelowZeroIsZeroThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th asymptoticBelowZeroIsZeroThm) At[Type0 TypePhantom](S ext.Typed[StrassenOps[Type0]], x ext.Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(S, x)
+}
+
+type asymptoticBelowZeroIsZeroReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th asymptoticBelowZeroIsZeroReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th asymptoticBelowZeroIsZeroThm) Read[S interface {
+	proof.StructurePhantom
+	StrassenOrderStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) asymptoticBelowZeroIsZeroReading[Car0] {
+	return asymptoticBelowZeroIsZeroReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th asymptoticBelowZeroIsZeroReading[Car0]) At[Type0 TypePhantom](x *proof.Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(x), x)
+}
+
+type asymptoticCancelFactorThm struct{ entry *registry.ProofEntry }
+
+func (th asymptoticCancelFactorThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th asymptoticCancelFactorThm) DepName() string { return th.entry.Name }
+
+func (th asymptoticCancelFactorThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th asymptoticCancelFactorThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th asymptoticCancelFactorThm) At[Type0 TypePhantom](S ext.Typed[StrassenOps[Type0]], x, y, t ext.Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(S, x, y, t)
+}
+
+type asymptoticCancelFactorReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th asymptoticCancelFactorReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th asymptoticCancelFactorThm) Read[S interface {
+	proof.StructurePhantom
+	StrassenOrderStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) asymptoticCancelFactorReading[Car0] {
+	return asymptoticCancelFactorReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th asymptoticCancelFactorReading[Car0]) At[Type0 TypePhantom](x, y, t *proof.Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(x, y, t), x, y, t)
+}
+
+type asymptoticCancelSummandThm struct{ entry *registry.ProofEntry }
+
+func (th asymptoticCancelSummandThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th asymptoticCancelSummandThm) DepName() string { return th.entry.Name }
+
+func (th asymptoticCancelSummandThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th asymptoticCancelSummandThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th asymptoticCancelSummandThm) At[Type0 TypePhantom](S ext.Typed[StrassenOps[Type0]], x, y, t ext.Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(S, x, y, t)
+}
+
+type asymptoticCancelSummandReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th asymptoticCancelSummandReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th asymptoticCancelSummandThm) Read[S interface {
+	proof.StructurePhantom
+	StrassenOrderStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) asymptoticCancelSummandReading[Car0] {
+	return asymptoticCancelSummandReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th asymptoticCancelSummandReading[Car0]) At[Type0 TypePhantom](x, y, t *proof.Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(x, y, t), x, y, t)
+}
 
 type asymptoticCancellationThm struct{ entry *registry.ProofEntry }
 
@@ -26,20 +245,1137 @@ func (th asymptoticCancellationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th asymptoticCancellationThm) At[Type0 TypePhantom](M Typed[Set[Type0]], a, m Typed[Op[Type0]], z, u Typed[Type0], r Typed[Fun2[Type0, Type0, Bool]], x, y Typed[Type0]) Fact {
-	return th.Inst[Type0]().At(M, a, m, z, u, r, x, y)
+func (th asymptoticCancellationThm) At[Type0 TypePhantom](S ext.Typed[StrassenOps[Type0]], x, y ext.Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(S, x, y)
 }
 
-type asymptoticCancellationReading struct{ fact Fact }
+type asymptoticCancellationReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th asymptoticCancellationReading) AsFact() Fact { return th.fact }
+func (th asymptoticCancellationReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th asymptoticCancellationThm) Read(instance any) asymptoticCancellationReading {
-	return asymptoticCancellationReading{fact: Read(th.entry, instance)}
+func (th asymptoticCancellationThm) Read[S interface {
+	proof.StructurePhantom
+	StrassenOrderStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) asymptoticCancellationReading[Car0] {
+	return asymptoticCancellationReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th asymptoticCancellationReading) At[Type0 TypePhantom](x, y *Member[Type0, on.Any]) proof.PremiseGroup {
+func (th asymptoticCancellationReading[Car0]) At[Type0 TypePhantom](x, y *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x, y), x, y)
+}
+
+type asymptoticExtendsOrderThm struct{ entry *registry.ProofEntry }
+
+func (th asymptoticExtendsOrderThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th asymptoticExtendsOrderThm) DepName() string { return th.entry.Name }
+
+func (th asymptoticExtendsOrderThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th asymptoticExtendsOrderThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th asymptoticExtendsOrderThm) At[Type0 TypePhantom](S ext.Typed[StrassenOps[Type0]], x, y ext.Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(S, x, y)
+}
+
+type asymptoticExtendsOrderReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th asymptoticExtendsOrderReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th asymptoticExtendsOrderThm) Read[S interface {
+	proof.StructurePhantom
+	StrassenOrderStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) asymptoticExtendsOrderReading[Car0] {
+	return asymptoticExtendsOrderReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th asymptoticExtendsOrderReading[Car0]) At[Type0 TypePhantom](x, y *proof.Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(x, y), x, y)
+}
+
+type asymptoticFavorableBlockThm struct{ entry *registry.ProofEntry }
+
+func (th asymptoticFavorableBlockThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th asymptoticFavorableBlockThm) DepName() string { return th.entry.Name }
+
+func (th asymptoticFavorableBlockThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th asymptoticFavorableBlockThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th asymptoticFavorableBlockThm) At[Type0 TypePhantom](S ext.Typed[StrassenOps[Type0]], x, y ext.Typed[Type0], e ext.Typed[Real]) Fact {
+	return th.Inst[Type0]().At(S, x, y, e)
+}
+
+type asymptoticFavorableBlockReading struct{ fact Fact }
+
+func (th asymptoticFavorableBlockReading) AsFact() Fact { return th.fact }
+
+func (th asymptoticFavorableBlockThm) Read(instance any) asymptoticFavorableBlockReading {
+	return asymptoticFavorableBlockReading{fact: Read(th.entry, instance)}
+}
+
+func (th asymptoticFavorableBlockReading) At(e ext.Typed[Real]) Fact {
+	return th.fact.At(e)
+}
+
+type asymptoticIdempotentThm struct{ entry *registry.ProofEntry }
+
+func (th asymptoticIdempotentThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th asymptoticIdempotentThm) DepName() string { return th.entry.Name }
+
+func (th asymptoticIdempotentThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th asymptoticIdempotentThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th asymptoticIdempotentThm) At[Type0 TypePhantom](S ext.Typed[StrassenOps[Type0]], x, y ext.Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(S, x, y)
+}
+
+type asymptoticIdempotentReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th asymptoticIdempotentReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th asymptoticIdempotentThm) Read[S interface {
+	proof.StructurePhantom
+	StrassenOrderStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) asymptoticIdempotentReading[Car0] {
+	return asymptoticIdempotentReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th asymptoticIdempotentReading[Car0]) At[Type0 TypePhantom](x, y *proof.Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(x, y), x, y)
+}
+
+type asymptoticMulMonotoneThm struct{ entry *registry.ProofEntry }
+
+func (th asymptoticMulMonotoneThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th asymptoticMulMonotoneThm) DepName() string { return th.entry.Name }
+
+func (th asymptoticMulMonotoneThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th asymptoticMulMonotoneThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th asymptoticMulMonotoneThm) At[Type0 TypePhantom](S ext.Typed[StrassenOps[Type0]], x, y, t ext.Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(S, x, y, t)
+}
+
+type asymptoticMulMonotoneReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th asymptoticMulMonotoneReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th asymptoticMulMonotoneThm) Read[S interface {
+	proof.StructurePhantom
+	StrassenOrderStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) asymptoticMulMonotoneReading[Car0] {
+	return asymptoticMulMonotoneReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th asymptoticMulMonotoneReading[Car0]) At[Type0 TypePhantom](x, y, t *proof.Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(x, y, t), x, y, t)
+}
+
+type asymptoticOfLinearCopiesThm struct{ entry *registry.ProofEntry }
+
+func (th asymptoticOfLinearCopiesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th asymptoticOfLinearCopiesThm) DepName() string { return th.entry.Name }
+
+func (th asymptoticOfLinearCopiesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th asymptoticOfLinearCopiesThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th asymptoticOfLinearCopiesThm) At[Type0 TypePhantom](S ext.Typed[StrassenOps[Type0]], x, y ext.Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(S, x, y)
+}
+
+type asymptoticStrassenOrderThm struct{ entry *registry.ProofEntry }
+
+func (th asymptoticStrassenOrderThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th asymptoticStrassenOrderThm) DepName() string { return th.entry.Name }
+
+func (th asymptoticStrassenOrderThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th asymptoticStrassenOrderThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th asymptoticStrassenOrderThm) At[Type0 TypePhantom](S ext.Typed[StrassenOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(S)
+}
+
+func (th asymptoticStrassenOrderThm) Read[S interface {
+	proof.StructurePhantom
+	StrassenOrderStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) StrassenOrderFact[Car0] {
+	return proof.ReadAs(StrassenOrderFact[Car0]{}, th.entry, th.entry.Statement().Prop, instance)
+}
+
+type asymptoticTransitiveThm struct{ entry *registry.ProofEntry }
+
+func (th asymptoticTransitiveThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th asymptoticTransitiveThm) DepName() string { return th.entry.Name }
+
+func (th asymptoticTransitiveThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th asymptoticTransitiveThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th asymptoticTransitiveThm) At[Type0 TypePhantom](S ext.Typed[StrassenOps[Type0]], x, y, t ext.Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(S, x, y, t)
+}
+
+type asymptoticTransitiveReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th asymptoticTransitiveReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th asymptoticTransitiveThm) Read[S interface {
+	proof.StructurePhantom
+	StrassenOrderStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) asymptoticTransitiveReading[Car0] {
+	return asymptoticTransitiveReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th asymptoticTransitiveReading[Car0]) At[Type0 TypePhantom](x, y, t *proof.Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(x, y, t), x, y, t)
+}
+
+type belowZeroIsZeroThm struct{ entry *registry.ProofEntry }
+
+func (th belowZeroIsZeroThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th belowZeroIsZeroThm) DepName() string { return th.entry.Name }
+
+func (th belowZeroIsZeroThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th belowZeroIsZeroThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th belowZeroIsZeroThm) At[Type0 TypePhantom](S ext.Typed[StrassenOps[Type0]], x ext.Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(S, x)
+}
+
+type belowZeroIsZeroReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th belowZeroIsZeroReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th belowZeroIsZeroThm) Read[S interface {
+	proof.StructurePhantom
+	StrassenOrderStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) belowZeroIsZeroReading[Car0] {
+	return belowZeroIsZeroReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th belowZeroIsZeroReading[Car0]) At[Type0 TypePhantom](x *proof.Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(x), x)
+}
+
+type boundedByCopiesThm struct{ entry *registry.ProofEntry }
+
+func (th boundedByCopiesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th boundedByCopiesThm) DepName() string { return th.entry.Name }
+
+func (th boundedByCopiesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th boundedByCopiesThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th boundedByCopiesThm) At[Type0 TypePhantom](S ext.Typed[StrassenOps[Type0]], t ext.Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(S, t)
+}
+
+type boundedByCopiesReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th boundedByCopiesReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th boundedByCopiesThm) Read[S interface {
+	proof.StructurePhantom
+	StrassenOrderStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) boundedByCopiesReading[Car0] {
+	return boundedByCopiesReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th boundedByCopiesReading[Car0]) At[Type0 TypePhantom](t *proof.Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(t), t)
+}
+
+type characterCopiesThm struct{ entry *registry.ProofEntry }
+
+func (th characterCopiesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th characterCopiesThm) DepName() string { return th.entry.Name }
+
+func (th characterCopiesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th characterCopiesThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th characterCopiesThm) At[Type0 TypePhantom](S ext.Typed[StrassenOps[Type0]], f ext.Typed[ext.Fun[Type0, Real]], k ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(S, f, k)
+}
+
+type characterCopiesReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th characterCopiesReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th characterCopiesThm) Read[S interface {
+	proof.StructurePhantom
+	StrassenOrderStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) characterCopiesReading[Car0] {
+	return characterCopiesReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th characterCopiesReading[Car0]) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0, Real]], k ext.Typed[Nat]) Fact {
+	return th.fact.At(f, k)
+}
+
+type characterFromGapThm struct{ entry *registry.ProofEntry }
+
+func (th characterFromGapThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th characterFromGapThm) DepName() string { return th.entry.Name }
+
+func (th characterFromGapThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th characterFromGapThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th characterFromGapThm) At[Type0 TypePhantom](S ext.Typed[StrassenOps[Type0]], x, y ext.Typed[Type0], n ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(S, x, y, n)
+}
+
+type characterFromGapReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th characterFromGapReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th characterFromGapThm) Read[S interface {
+	proof.StructurePhantom
+	StrassenOrderStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) characterFromGapReading[Car0] {
+	return characterFromGapReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th characterFromGapReading[Car0]) At[Type0 TypePhantom](x, y *proof.Member[Type0, Car0], n ext.Typed[Nat]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(x, y, n), x, y)
+}
+
+type characterFromStateThm struct{ entry *registry.ProofEntry }
+
+func (th characterFromStateThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th characterFromStateThm) DepName() string { return th.entry.Name }
+
+func (th characterFromStateThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th characterFromStateThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th characterFromStateThm) At[Type0 TypePhantom](S ext.Typed[StrassenOps[Type0]], R ext.Typed[ext.Fun2[Type0, Type0, Bool]], x, y ext.Typed[Type0], n ext.Typed[Nat], f ext.Typed[ext.Fun[Type0, Real]]) Fact {
+	return th.Inst[Type0]().At(S, R, x, y, n, f)
+}
+
+type characterFromStateReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th characterFromStateReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th characterFromStateThm) Read[S interface {
+	proof.StructurePhantom
+	StrassenOrderStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) characterFromStateReading[Car0] {
+	return characterFromStateReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th characterFromStateReading[Car0]) At[Type0 TypePhantom](R ext.Typed[ext.Fun2[Type0, Type0, Bool]], x, y *proof.Member[Type0, Car0], n ext.Typed[Nat], f ext.Typed[ext.Fun[Type0, Real]]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(R, x, y, n, f), x, y)
+}
+
+type characterPowerThm struct{ entry *registry.ProofEntry }
+
+func (th characterPowerThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th characterPowerThm) DepName() string { return th.entry.Name }
+
+func (th characterPowerThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th characterPowerThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th characterPowerThm) At[Type0 TypePhantom](S ext.Typed[StrassenOps[Type0]], f ext.Typed[ext.Fun[Type0, Real]], x ext.Typed[Type0], n ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(S, f, x, n)
+}
+
+type characterPowerReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th characterPowerReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th characterPowerThm) Read[S interface {
+	proof.StructurePhantom
+	StrassenOrderStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) characterPowerReading[Car0] {
+	return characterPowerReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th characterPowerReading[Car0]) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0, Real]], x *proof.Member[Type0, Car0], n ext.Typed[Nat]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(f, x, n), x)
+}
+
+type copiesAddThm struct{ entry *registry.ProofEntry }
+
+func (th copiesAddThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th copiesAddThm) DepName() string { return th.entry.Name }
+
+func (th copiesAddThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th copiesAddThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th copiesAddThm) At[Type0 TypePhantom](S ext.Typed[StrassenOps[Type0]], x ext.Typed[Type0], i, j ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(S, x, i, j)
+}
+
+type copiesAddReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th copiesAddReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th copiesAddThm) Read[S interface {
+	proof.StructurePhantom
+	StrassenOrderStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) copiesAddReading[Car0] {
+	return copiesAddReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th copiesAddReading[Car0]) At[Type0 TypePhantom](x *proof.Member[Type0, Car0], i, j ext.Typed[Nat]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(x, i, j), x)
+}
+
+type copiesInThm struct{ entry *registry.ProofEntry }
+
+func (th copiesInThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th copiesInThm) DepName() string { return th.entry.Name }
+
+func (th copiesInThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th copiesInThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th copiesInThm) At[Type0 TypePhantom](S ext.Typed[StrassenOps[Type0]], k ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(S, k)
+}
+
+type copiesInReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th copiesInReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th copiesInThm) Read[S interface {
+	proof.StructurePhantom
+	StrassenOrderStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) copiesInReading[Car0] {
+	return copiesInReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th copiesInReading[Car0]) At(k ext.Typed[Nat]) Fact {
+	return th.fact.At(k)
+}
+
+type copiesMonotoneThm struct{ entry *registry.ProofEntry }
+
+func (th copiesMonotoneThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th copiesMonotoneThm) DepName() string { return th.entry.Name }
+
+func (th copiesMonotoneThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th copiesMonotoneThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th copiesMonotoneThm) At[Type0 TypePhantom](S ext.Typed[StrassenOps[Type0]], x ext.Typed[Type0], k, l ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(S, x, k, l)
+}
+
+type copiesMonotoneReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th copiesMonotoneReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th copiesMonotoneThm) Read[S interface {
+	proof.StructurePhantom
+	StrassenOrderStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) copiesMonotoneReading[Car0] {
+	return copiesMonotoneReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th copiesMonotoneReading[Car0]) At[Type0 TypePhantom](x *proof.Member[Type0, Car0], k, l ext.Typed[Nat]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(x, k, l), x)
+}
+
+type copiesMulThm struct{ entry *registry.ProofEntry }
+
+func (th copiesMulThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th copiesMulThm) DepName() string { return th.entry.Name }
+
+func (th copiesMulThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th copiesMulThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th copiesMulThm) At[Type0 TypePhantom](S ext.Typed[StrassenOps[Type0]], k, l ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(S, k, l)
+}
+
+type copiesMulReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th copiesMulReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th copiesMulThm) Read[S interface {
+	proof.StructurePhantom
+	StrassenOrderStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) copiesMulReading[Car0] {
+	return copiesMulReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th copiesMulReading[Car0]) At(k, l ext.Typed[Nat]) Fact {
+	return th.fact.At(k, l)
+}
+
+type copiesNonzeroThm struct{ entry *registry.ProofEntry }
+
+func (th copiesNonzeroThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th copiesNonzeroThm) DepName() string { return th.entry.Name }
+
+func (th copiesNonzeroThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th copiesNonzeroThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th copiesNonzeroThm) At[Type0 TypePhantom](S ext.Typed[StrassenOps[Type0]], k ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(S, k)
+}
+
+type copiesNonzeroReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th copiesNonzeroReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th copiesNonzeroThm) Read[S interface {
+	proof.StructurePhantom
+	StrassenOrderStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) copiesNonzeroReading[Car0] {
+	return copiesNonzeroReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th copiesNonzeroReading[Car0]) At(k ext.Typed[Nat]) Fact {
+	return th.fact.At(k)
+}
+
+type copiesPowThm struct{ entry *registry.ProofEntry }
+
+func (th copiesPowThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th copiesPowThm) DepName() string { return th.entry.Name }
+
+func (th copiesPowThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th copiesPowThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th copiesPowThm) At[Type0 TypePhantom](S ext.Typed[StrassenOps[Type0]], k, n ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(S, k, n)
+}
+
+type copiesPowReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th copiesPowReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th copiesPowThm) Read[S interface {
+	proof.StructurePhantom
+	StrassenOrderStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) copiesPowReading[Car0] {
+	return copiesPowReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th copiesPowReading[Car0]) At(k, n ext.Typed[Nat]) Fact {
+	return th.fact.At(k, n)
+}
+
+type extensionAddComparisonsThm struct{ entry *registry.ProofEntry }
+
+func (th extensionAddComparisonsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th extensionAddComparisonsThm) DepName() string { return th.entry.Name }
+
+func (th extensionAddComparisonsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th extensionAddComparisonsThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th extensionAddComparisonsThm) At[Type0 TypePhantom](S ext.Typed[StrassenOps[Type0]], p, q, x, y, v, w ext.Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(S, p, q, x, y, v, w)
+}
+
+type extensionAddComparisonsReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th extensionAddComparisonsReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th extensionAddComparisonsThm) Read[S interface {
+	proof.StructurePhantom
+	StrassenOrderStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) extensionAddComparisonsReading[Car0] {
+	return extensionAddComparisonsReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th extensionAddComparisonsReading[Car0]) At[Type0 TypePhantom](p, q, x, y, v, w *proof.Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(p, q, x, y, v, w), p, q, x, y, v, w)
+}
+
+type extensionContainsOrderThm struct{ entry *registry.ProofEntry }
+
+func (th extensionContainsOrderThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th extensionContainsOrderThm) DepName() string { return th.entry.Name }
+
+func (th extensionContainsOrderThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th extensionContainsOrderThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th extensionContainsOrderThm) At[Type0 TypePhantom](S ext.Typed[StrassenOps[Type0]], p, q, x, y ext.Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(S, p, q, x, y)
+}
+
+type extensionContainsOrderReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th extensionContainsOrderReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th extensionContainsOrderThm) Read[S interface {
+	proof.StructurePhantom
+	StrassenOrderStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) extensionContainsOrderReading[Car0] {
+	return extensionContainsOrderReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th extensionContainsOrderReading[Car0]) At[Type0 TypePhantom](p, q, x, y *proof.Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(p, q, x, y), p, q, x, y)
+}
+
+type extensionExcludesExcessThm struct{ entry *registry.ProofEntry }
+
+func (th extensionExcludesExcessThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th extensionExcludesExcessThm) DepName() string { return th.entry.Name }
+
+func (th extensionExcludesExcessThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th extensionExcludesExcessThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th extensionExcludesExcessThm) At[Type0 TypePhantom](S ext.Typed[StrassenOps[Type0]], p, q, h ext.Typed[Type0], k ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(S, p, q, h, k)
+}
+
+type extensionExcludesExcessReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th extensionExcludesExcessReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th extensionExcludesExcessThm) Read[S interface {
+	proof.StructurePhantom
+	StrassenOrderStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) extensionExcludesExcessReading[Car0] {
+	return extensionExcludesExcessReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th extensionExcludesExcessReading[Car0]) At[Type0 TypePhantom](p, q, h *proof.Member[Type0, Car0], k ext.Typed[Nat]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(p, q, h, k), p, q, h)
+}
+
+type extensionMulMonotoneThm struct{ entry *registry.ProofEntry }
+
+func (th extensionMulMonotoneThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th extensionMulMonotoneThm) DepName() string { return th.entry.Name }
+
+func (th extensionMulMonotoneThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th extensionMulMonotoneThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th extensionMulMonotoneThm) At[Type0 TypePhantom](S ext.Typed[StrassenOps[Type0]], p, q, x, y, w ext.Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(S, p, q, x, y, w)
+}
+
+type extensionMulMonotoneReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th extensionMulMonotoneReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th extensionMulMonotoneThm) Read[S interface {
+	proof.StructurePhantom
+	StrassenOrderStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) extensionMulMonotoneReading[Car0] {
+	return extensionMulMonotoneReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th extensionMulMonotoneReading[Car0]) At[Type0 TypePhantom](p, q, x, y, w *proof.Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(p, q, x, y, w), p, q, x, y, w)
+}
+
+type extensionReversesComparisonThm struct{ entry *registry.ProofEntry }
+
+func (th extensionReversesComparisonThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th extensionReversesComparisonThm) DepName() string { return th.entry.Name }
+
+func (th extensionReversesComparisonThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th extensionReversesComparisonThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th extensionReversesComparisonThm) At[Type0 TypePhantom](S ext.Typed[StrassenOps[Type0]], p, q, t ext.Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(S, p, q, t)
+}
+
+type extensionReversesComparisonReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th extensionReversesComparisonReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th extensionReversesComparisonThm) Read[S interface {
+	proof.StructurePhantom
+	StrassenOrderStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) extensionReversesComparisonReading[Car0] {
+	return extensionReversesComparisonReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th extensionReversesComparisonReading[Car0]) At[Type0 TypePhantom](p, q, t *proof.Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(p, q, t), p, q, t)
+}
+
+type finiteNormalizedStateThm struct{ entry *registry.ProofEntry }
+
+func (th finiteNormalizedStateThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th finiteNormalizedStateThm) DepName() string { return th.entry.Name }
+
+func (th finiteNormalizedStateThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th finiteNormalizedStateThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th finiteNormalizedStateThm) At[Type0 TypePhantom](M ext.Typed[ext.Set[Type0]], a ext.Typed[ext.Op[Type0]], z, u ext.Typed[Type0], S ext.Typed[ext.Set[Type0]], r ext.Typed[ext.Fun2[Type0, Type0, Bool]], K ext.Typed[ext.Fun[Type0, Nat]]) Fact {
+	return th.Inst[Type0]().At(M, a, z, u, S, r, K)
+}
+
+type finiteNormalizedStateReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th finiteNormalizedStateReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th finiteNormalizedStateThm) Read[S interface {
+	proof.StructurePhantom
+	comm_monoid.CommMonoidStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) finiteNormalizedStateReading[Car0] {
+	return finiteNormalizedStateReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th finiteNormalizedStateReading[Car0]) At[Type0 TypePhantom](u *proof.Member[Type0, Car0], S ext.Typed[ext.Set[Type0]], r ext.Typed[ext.Fun2[Type0, Type0, Bool]], K ext.Typed[ext.Fun[Type0, Nat]]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(u, S, r, K), u)
+}
+
+type mkStrassenInjectiveThm struct{ entry *registry.ProofEntry }
+
+func (th mkStrassenInjectiveThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th mkStrassenInjectiveThm) DepName() string { return th.entry.Name }
+
+func (th mkStrassenInjectiveThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th mkStrassenInjectiveThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th mkStrassenInjectiveThm) At[Type0 TypePhantom](a0 ext.Typed[ext.Set[Type0]], a1, a2 ext.Typed[ext.Op[Type0]], a3, a4 ext.Typed[Type0], a5 ext.Typed[ext.Fun2[Type0, Type0, Bool]], a0_ ext.Typed[ext.Set[Type0]], a1_, a2_ ext.Typed[ext.Op[Type0]], a3_, a4_ ext.Typed[Type0], a5_ ext.Typed[ext.Fun2[Type0, Type0, Bool]]) Fact {
+	return th.Inst[Type0]().At(a0, a1, a2, a3, a4, a5, a0_, a1_, a2_, a3_, a4_, a5_)
+}
+
+type mulComparisonsThm struct{ entry *registry.ProofEntry }
+
+func (th mulComparisonsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th mulComparisonsThm) DepName() string { return th.entry.Name }
+
+func (th mulComparisonsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th mulComparisonsThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th mulComparisonsThm) At[Type0 TypePhantom](S ext.Typed[StrassenOps[Type0]], x, y, s, t ext.Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(S, x, y, s, t)
+}
+
+type mulComparisonsReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th mulComparisonsReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th mulComparisonsThm) Read[S interface {
+	proof.StructurePhantom
+	StrassenOrderStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) mulComparisonsReading[Car0] {
+	return mulComparisonsReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th mulComparisonsReading[Car0]) At[Type0 TypePhantom](x, y, s, t *proof.Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(x, y, s, t), x, y, s, t)
+}
+
+type mulCopiesThm struct{ entry *registry.ProofEntry }
+
+func (th mulCopiesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th mulCopiesThm) DepName() string { return th.entry.Name }
+
+func (th mulCopiesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th mulCopiesThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th mulCopiesThm) At[Type0 TypePhantom](S ext.Typed[StrassenOps[Type0]], x ext.Typed[Type0], k ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(S, x, k)
+}
+
+type mulCopiesReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th mulCopiesReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th mulCopiesThm) Read[S interface {
+	proof.StructurePhantom
+	StrassenOrderStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) mulCopiesReading[Car0] {
+	return mulCopiesReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th mulCopiesReading[Car0]) At[Type0 TypePhantom](x *proof.Member[Type0, Car0], k ext.Typed[Nat]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(x, k), x)
+}
+
+type multiplicativeStateThm struct{ entry *registry.ProofEntry }
+
+func (th multiplicativeStateThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th multiplicativeStateThm) DepName() string { return th.entry.Name }
+
+func (th multiplicativeStateThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th multiplicativeStateThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th multiplicativeStateThm) At[Type0 TypePhantom](S ext.Typed[StrassenOps[Type0]], r ext.Typed[ext.Fun2[Type0, Type0, Bool]], K ext.Typed[ext.Fun[Type0, Nat]]) Fact {
+	return th.Inst[Type0]().At(S, r, K)
+}
+
+type multiplicativeStateReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th multiplicativeStateReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th multiplicativeStateThm) Read[S interface {
+	proof.StructurePhantom
+	StrassenOrderStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) multiplicativeStateReading[Car0] {
+	return multiplicativeStateReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th multiplicativeStateReading[Car0]) At[Type0 TypePhantom](r ext.Typed[ext.Fun2[Type0, Type0, Bool]], K ext.Typed[ext.Fun[Type0, Nat]]) Fact {
+	return th.fact.At(r, K)
+}
+
+type nonzeroCopiesDominateThm struct{ entry *registry.ProofEntry }
+
+func (th nonzeroCopiesDominateThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th nonzeroCopiesDominateThm) DepName() string { return th.entry.Name }
+
+func (th nonzeroCopiesDominateThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th nonzeroCopiesDominateThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th nonzeroCopiesDominateThm) At[Type0 TypePhantom](S ext.Typed[StrassenOps[Type0]], x, y ext.Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(S, x, y)
+}
+
+type nonzeroCopiesDominateReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th nonzeroCopiesDominateReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th nonzeroCopiesDominateThm) Read[S interface {
+	proof.StructurePhantom
+	StrassenOrderStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) nonzeroCopiesDominateReading[Car0] {
+	return nonzeroCopiesDominateReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th nonzeroCopiesDominateReading[Car0]) At[Type0 TypePhantom](x, y *proof.Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(x, y), x, y)
+}
+
+type normalizedStateThm struct{ entry *registry.ProofEntry }
+
+func (th normalizedStateThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th normalizedStateThm) DepName() string { return th.entry.Name }
+
+func (th normalizedStateThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th normalizedStateThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th normalizedStateThm) At[Type0 TypePhantom](M ext.Typed[ext.Set[Type0]], a ext.Typed[ext.Op[Type0]], z, u ext.Typed[Type0], r ext.Typed[ext.Fun2[Type0, Type0, Bool]], K ext.Typed[ext.Fun[Type0, Nat]]) Fact {
+	return th.Inst[Type0]().At(M, a, z, u, r, K)
+}
+
+type normalizedStateReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th normalizedStateReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th normalizedStateThm) Read[S interface {
+	proof.StructurePhantom
+	comm_monoid.CommMonoidStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) normalizedStateReading[Car0] {
+	return normalizedStateReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th normalizedStateReading[Car0]) At[Type0 TypePhantom](u *proof.Member[Type0, Car0], r ext.Typed[ext.Fun2[Type0, Type0, Bool]], K ext.Typed[ext.Fun[Type0, Nat]]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(u, r, K), u)
+}
+
+type powerInThm struct{ entry *registry.ProofEntry }
+
+func (th powerInThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th powerInThm) DepName() string { return th.entry.Name }
+
+func (th powerInThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th powerInThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th powerInThm) At[Type0 TypePhantom](S ext.Typed[StrassenOps[Type0]], x ext.Typed[Type0], n ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(S, x, n)
+}
+
+type powerInReading[Car0 on.Carrier] struct {
+	fact     Fact
+	entry    *registry.ProofEntry
+	instance any
+}
+
+func (th powerInReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th powerInThm) Read[S interface {
+	proof.StructurePhantom
+	StrassenOrderStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) powerInReading[Car0] {
+	return powerInReading[Car0]{fact: Read(th.entry, instance), entry: th.entry, instance: instance}
+}
+
+func (th powerInReading[Car0]) At[Type0 TypePhantom](x *proof.Member[Type0, Car0], n ext.Typed[Nat]) *proof.Member[Type0, Car0] {
+	return proof.ReadMember[Type0, Car0](th.entry.Statement().Prop, th.fact, th.instance, x, n)
+}
+
+type powerMonotoneThm struct{ entry *registry.ProofEntry }
+
+func (th powerMonotoneThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th powerMonotoneThm) DepName() string { return th.entry.Name }
+
+func (th powerMonotoneThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th powerMonotoneThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th powerMonotoneThm) At[Type0 TypePhantom](S ext.Typed[StrassenOps[Type0]], x, y ext.Typed[Type0], n ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(S, x, y, n)
+}
+
+type powerMonotoneReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th powerMonotoneReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th powerMonotoneThm) Read[S interface {
+	proof.StructurePhantom
+	StrassenOrderStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) powerMonotoneReading[Car0] {
+	return powerMonotoneReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th powerMonotoneReading[Car0]) At[Type0 TypePhantom](x, y *proof.Member[Type0, Car0], n ext.Typed[Nat]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(x, y, n), x, y)
+}
+
+type rowComparisonsFeasibleThm struct{ entry *registry.ProofEntry }
+
+func (th rowComparisonsFeasibleThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rowComparisonsFeasibleThm) DepName() string { return th.entry.Name }
+
+func (th rowComparisonsFeasibleThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rowComparisonsFeasibleThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th rowComparisonsFeasibleThm) At[Type0 TypePhantom](M ext.Typed[ext.Set[Type0]], a ext.Typed[ext.Op[Type0]], z, u ext.Typed[Type0], v ext.Typed[ext.Fun[Nat, Type0]], m, n ext.Typed[Nat], r ext.Typed[ext.Fun2[Type0, Type0, Bool]], l, t ext.Typed[ext.Fun[Nat, Nat]], L, R ext.Typed[ext.Op[Nat]]) Fact {
+	return th.Inst[Type0]().At(M, a, z, u, v, m, n, r, l, t, L, R)
+}
+
+type rowComparisonsFeasibleReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th rowComparisonsFeasibleReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th rowComparisonsFeasibleThm) Read[S interface {
+	proof.StructurePhantom
+	comm_monoid.CommMonoidStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) rowComparisonsFeasibleReading[Car0] {
+	return rowComparisonsFeasibleReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th rowComparisonsFeasibleReading[Car0]) At[Type0 TypePhantom](u *proof.Member[Type0, Car0], v ext.Typed[ext.Fun[Nat, Type0]], m, n ext.Typed[Nat], r ext.Typed[ext.Fun2[Type0, Type0, Bool]], l, t ext.Typed[ext.Fun[Nat, Nat]], L, R ext.Typed[ext.Op[Nat]]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(u, v, m, n, r, l, t, L, R), u)
+}
+
+type scaledInThm struct{ entry *registry.ProofEntry }
+
+func (th scaledInThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th scaledInThm) DepName() string { return th.entry.Name }
+
+func (th scaledInThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th scaledInThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th scaledInThm) At[Type0 TypePhantom](S ext.Typed[StrassenOps[Type0]], x ext.Typed[Type0], k ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(S, x, k)
+}
+
+type scaledInReading[Car0 on.Carrier] struct {
+	fact     Fact
+	entry    *registry.ProofEntry
+	instance any
+}
+
+func (th scaledInReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th scaledInThm) Read[S interface {
+	proof.StructurePhantom
+	StrassenOrderStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) scaledInReading[Car0] {
+	return scaledInReading[Car0]{fact: Read(th.entry, instance), entry: th.entry, instance: instance}
+}
+
+func (th scaledInReading[Car0]) At[Type0 TypePhantom](x *proof.Member[Type0, Car0], k ext.Typed[Nat]) *proof.Member[Type0, Car0] {
+	return proof.ReadMember[Type0, Car0](th.entry.Statement().Prop, th.fact, th.instance, x, k)
+}
+
+type scaledMulThm struct{ entry *registry.ProofEntry }
+
+func (th scaledMulThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th scaledMulThm) DepName() string { return th.entry.Name }
+
+func (th scaledMulThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th scaledMulThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th scaledMulThm) At[Type0 TypePhantom](S ext.Typed[StrassenOps[Type0]], x, y ext.Typed[Type0], k, l ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(S, x, y, k, l)
+}
+
+type scaledMulReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th scaledMulReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th scaledMulThm) Read[S interface {
+	proof.StructurePhantom
+	StrassenOrderStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) scaledMulReading[Car0] {
+	return scaledMulReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th scaledMulReading[Car0]) At[Type0 TypePhantom](x, y *proof.Member[Type0, Car0], k, l ext.Typed[Nat]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(x, y, k, l), x, y)
+}
+
+type scaledPowThm struct{ entry *registry.ProofEntry }
+
+func (th scaledPowThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th scaledPowThm) DepName() string { return th.entry.Name }
+
+func (th scaledPowThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th scaledPowThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th scaledPowThm) At[Type0 TypePhantom](S ext.Typed[StrassenOps[Type0]], x ext.Typed[Type0], k, n ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(S, x, k, n)
+}
+
+type scaledPowReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th scaledPowReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th scaledPowThm) Read[S interface {
+	proof.StructurePhantom
+	StrassenOrderStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) scaledPowReading[Car0] {
+	return scaledPowReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th scaledPowReading[Car0]) At[Type0 TypePhantom](x *proof.Member[Type0, Car0], k, n ext.Typed[Nat]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(x, k, n), x)
 }
 
 type separatingCharacterThm struct{ entry *registry.ProofEntry }
@@ -54,20 +1390,223 @@ func (th separatingCharacterThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th separatingCharacterThm) At[Type0 TypePhantom](M Typed[Set[Type0]], a, m Typed[Op[Type0]], z, u Typed[Type0], r Typed[Fun2[Type0, Type0, Bool]], x, y Typed[Type0]) Fact {
-	return th.Inst[Type0]().At(M, a, m, z, u, r, x, y)
+func (th separatingCharacterThm) At[Type0 TypePhantom](S ext.Typed[StrassenOps[Type0]], x, y ext.Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(S, x, y)
 }
 
-type separatingCharacterReading struct{ fact Fact }
+type separatingCharacterReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th separatingCharacterReading) AsFact() Fact { return th.fact }
+func (th separatingCharacterReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th separatingCharacterThm) Read(instance any) separatingCharacterReading {
-	return separatingCharacterReading{fact: Read(th.entry, instance)}
+func (th separatingCharacterThm) Read[S interface {
+	proof.StructurePhantom
+	StrassenOrderStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) separatingCharacterReading[Car0] {
+	return separatingCharacterReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th separatingCharacterReading) At[Type0 TypePhantom](x, y *Member[Type0, on.Any]) proof.PremiseGroup {
+func (th separatingCharacterReading[Car0]) At[Type0 TypePhantom](x, y *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x, y), x, y)
+}
+
+type separatingMultipleThm struct{ entry *registry.ProofEntry }
+
+func (th separatingMultipleThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th separatingMultipleThm) DepName() string { return th.entry.Name }
+
+func (th separatingMultipleThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th separatingMultipleThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th separatingMultipleThm) At[Type0 TypePhantom](S ext.Typed[StrassenOps[Type0]], x, y ext.Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(S, x, y)
+}
+
+type separatingMultipleReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th separatingMultipleReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th separatingMultipleThm) Read[S interface {
+	proof.StructurePhantom
+	StrassenOrderStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) separatingMultipleReading[Car0] {
+	return separatingMultipleReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th separatingMultipleReading[Car0]) At[Type0 TypePhantom](x, y *proof.Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(x, y), x, y)
+}
+
+type stateSpaceMembershipThm struct{ entry *registry.ProofEntry }
+
+func (th stateSpaceMembershipThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th stateSpaceMembershipThm) DepName() string { return th.entry.Name }
+
+func (th stateSpaceMembershipThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th stateSpaceMembershipThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th stateSpaceMembershipThm) At[Type0 TypePhantom](M ext.Typed[ext.Set[Type0]], a ext.Typed[ext.Op[Type0]], z ext.Typed[Type0], r ext.Typed[ext.Fun2[Type0, Type0, Bool]], f ext.Typed[ext.Fun[Type0, Real]]) Fact {
+	return th.Inst[Type0]().At(M, a, z, r, f)
+}
+
+type stateSpaceMembershipReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th stateSpaceMembershipReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th stateSpaceMembershipThm) Read[S interface {
+	proof.StructurePhantom
+	comm_monoid.CommMonoidStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) stateSpaceMembershipReading[Car0] {
+	return stateSpaceMembershipReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th stateSpaceMembershipReading[Car0]) At[Type0 TypePhantom](r ext.Typed[ext.Fun2[Type0, Type0, Bool]], f ext.Typed[ext.Fun[Type0, Real]]) Fact {
+	return th.fact.At(r, f)
+}
+
+type statesClosedThm struct{ entry *registry.ProofEntry }
+
+func (th statesClosedThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th statesClosedThm) DepName() string { return th.entry.Name }
+
+func (th statesClosedThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th statesClosedThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th statesClosedThm) At[Type0 TypePhantom](g ext.Typed[ext.Fun[Type0, Real]], M, S ext.Typed[ext.Set[Type0]], a ext.Typed[ext.Op[Type0]], z ext.Typed[Type0], r ext.Typed[ext.Fun2[Type0, Type0, Bool]]) Fact {
+	return th.Inst[Type0]().At(g, M, S, a, z, r)
+}
+
+type statesFormConeThm struct{ entry *registry.ProofEntry }
+
+func (th statesFormConeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th statesFormConeThm) DepName() string { return th.entry.Name }
+
+func (th statesFormConeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th statesFormConeThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th statesFormConeThm) At[Type0 TypePhantom](M ext.Typed[ext.Set[Type0]], a ext.Typed[ext.Op[Type0]], z ext.Typed[Type0], r ext.Typed[ext.Fun2[Type0, Type0, Bool]]) Fact {
+	return th.Inst[Type0]().At(M, a, z, r)
+}
+
+type statesFormConeReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th statesFormConeReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th statesFormConeThm) Read[S interface {
+	proof.StructurePhantom
+	comm_monoid.CommMonoidStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) statesFormConeReading[Car0] {
+	return statesFormConeReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th statesFormConeReading[Car0]) At[Type0 TypePhantom](r ext.Typed[ext.Fun2[Type0, Type0, Bool]]) Fact {
+	return th.fact.At(r)
+}
+
+type statesTranslationInvariantThm struct{ entry *registry.ProofEntry }
+
+func (th statesTranslationInvariantThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th statesTranslationInvariantThm) DepName() string { return th.entry.Name }
+
+func (th statesTranslationInvariantThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th statesTranslationInvariantThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th statesTranslationInvariantThm) At[Type0 TypePhantom](S ext.Typed[StrassenOps[Type0]], r ext.Typed[ext.Fun2[Type0, Type0, Bool]], w ext.Typed[Type0], f ext.Typed[ext.Fun[Type0, Real]]) Fact {
+	return th.Inst[Type0]().At(S, r, w, f)
+}
+
+type statesTranslationInvariantReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th statesTranslationInvariantReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th statesTranslationInvariantThm) Read[S interface {
+	proof.StructurePhantom
+	StrassenOrderStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) statesTranslationInvariantReading[Car0] {
+	return statesTranslationInvariantReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th statesTranslationInvariantReading[Car0]) At[Type0 TypePhantom](r ext.Typed[ext.Fun2[Type0, Type0, Bool]], w *proof.Member[Type0, Car0], f ext.Typed[ext.Fun[Type0, Real]]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(r, w, f), w)
+}
+
+type strassenAddDefThm struct{ entry *registry.ProofEntry }
+
+func (th strassenAddDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th strassenAddDefThm) DepName() string { return th.entry.Name }
+
+func (th strassenAddDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th strassenAddDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th strassenAddDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th strassenAddDefThm) At[Type0 TypePhantom](a ext.Typed[ext.Set[Type0]], b, c ext.Typed[ext.Op[Type0]], d, e ext.Typed[Type0], f ext.Typed[ext.Fun2[Type0, Type0, Bool]]) Fact {
+	return th.Inst[Type0]().At(a, b, c, d, e, f)
+}
+
+type strassenAsymptoticDefThm struct{ entry *registry.ProofEntry }
+
+func (th strassenAsymptoticDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th strassenAsymptoticDefThm) DepName() string { return th.entry.Name }
+
+func (th strassenAsymptoticDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th strassenAsymptoticDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th strassenAsymptoticDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th strassenAsymptoticDefThm) At[Type0 TypePhantom](S ext.Typed[StrassenOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(S)
+}
+
+type strassenCarrierDefThm struct{ entry *registry.ProofEntry }
+
+func (th strassenCarrierDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th strassenCarrierDefThm) DepName() string { return th.entry.Name }
+
+func (th strassenCarrierDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th strassenCarrierDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th strassenCarrierDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th strassenCarrierDefThm) At[Type0 TypePhantom](a ext.Typed[ext.Set[Type0]], b, c ext.Typed[ext.Op[Type0]], d, e ext.Typed[Type0], f ext.Typed[ext.Fun2[Type0, Type0, Bool]]) Fact {
+	return th.Inst[Type0]().At(a, b, c, d, e, f)
 }
 
 type strassenCharacterDefThm struct{ entry *registry.ProofEntry }
@@ -86,28 +1625,159 @@ func (th strassenCharacterDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th strassenCharacterDefThm) At[Type0 TypePhantom](M Typed[Set[Type0]], a, m Typed[Op[Type0]], z, u Typed[Type0], r Typed[Fun2[Type0, Type0, Bool]], f Typed[Fun[Type0, Real]]) Fact {
-	return th.Inst[Type0]().At(M, a, m, z, u, r, f)
+func (th strassenCharacterDefThm) At[Type0 TypePhantom](S ext.Typed[StrassenOps[Type0]], f ext.Typed[ext.Fun[Type0, Real]]) Fact {
+	return th.Inst[Type0]().At(S, f)
 }
 
-type strassenOrderDefThm struct{ entry *registry.ProofEntry }
+type strassenLeDefThm struct{ entry *registry.ProofEntry }
 
-func (th strassenOrderDefThm) Entry() *registry.ProofEntry { return th.entry }
+func (th strassenLeDefThm) Entry() *registry.ProofEntry { return th.entry }
 
-func (th strassenOrderDefThm) DepName() string { return th.entry.Name }
+func (th strassenLeDefThm) DepName() string { return th.entry.Name }
 
-func (th strassenOrderDefThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th strassenLeDefThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th strassenOrderDefThm) DefinedConstant() core.ConstTermMeta {
+func (th strassenLeDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th strassenOrderDefThm) Inst[Type0 TypePhantom]() Fact {
+func (th strassenLeDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th strassenOrderDefThm) At[Type0 TypePhantom](M Typed[Set[Type0]], a, m Typed[Op[Type0]], z, u Typed[Type0], r Typed[Fun2[Type0, Type0, Bool]]) Fact {
-	return th.Inst[Type0]().At(M, a, m, z, u, r)
+func (th strassenLeDefThm) At[Type0 TypePhantom](a ext.Typed[ext.Set[Type0]], b, c ext.Typed[ext.Op[Type0]], d, e ext.Typed[Type0], f ext.Typed[ext.Fun2[Type0, Type0, Bool]]) Fact {
+	return th.Inst[Type0]().At(a, b, c, d, e, f)
+}
+
+type strassenMulDefThm struct{ entry *registry.ProofEntry }
+
+func (th strassenMulDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th strassenMulDefThm) DepName() string { return th.entry.Name }
+
+func (th strassenMulDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th strassenMulDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th strassenMulDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th strassenMulDefThm) At[Type0 TypePhantom](a ext.Typed[ext.Set[Type0]], b, c ext.Typed[ext.Op[Type0]], d, e ext.Typed[Type0], f ext.Typed[ext.Fun2[Type0, Type0, Bool]]) Fact {
+	return th.Inst[Type0]().At(a, b, c, d, e, f)
+}
+
+type strassenOneDefThm struct{ entry *registry.ProofEntry }
+
+func (th strassenOneDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th strassenOneDefThm) DepName() string { return th.entry.Name }
+
+func (th strassenOneDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th strassenOneDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th strassenOneDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th strassenOneDefThm) At[Type0 TypePhantom](a ext.Typed[ext.Set[Type0]], b, c ext.Typed[ext.Op[Type0]], d, e ext.Typed[Type0], f ext.Typed[ext.Fun2[Type0, Type0, Bool]]) Fact {
+	return th.Inst[Type0]().At(a, b, c, d, e, f)
+}
+
+type strassenOpsEqThm struct{ entry *registry.ProofEntry }
+
+func (th strassenOpsEqThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th strassenOpsEqThm) DepName() string { return th.entry.Name }
+
+func (th strassenOpsEqThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th strassenOpsEqThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th strassenOpsEqThm) At[Type0 TypePhantom](u, v ext.Typed[StrassenOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(u, v)
+}
+
+type strassenOpsInductionThm struct{ entry *registry.ProofEntry }
+
+func (th strassenOpsInductionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th strassenOpsInductionThm) DepName() string { return th.entry.Name }
+
+func (th strassenOpsInductionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th strassenOpsInductionThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th strassenOpsInductionThm) At[Type0 TypePhantom](P ext.Typed[ext.Set[StrassenOps[Type0]]], x ext.Typed[StrassenOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(P, x)
+}
+
+type strassenOpsRecursionThm struct{ entry *registry.ProofEntry }
+
+func (th strassenOpsRecursionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th strassenOpsRecursionThm) DepName() string { return th.entry.Name }
+
+func (th strassenOpsRecursionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th strassenOpsRecursionThm) Inst(bindA, bindZ TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindZ)
+}
+
+func (th strassenOpsRecursionThm) At[Type0, Type1 TypePhantom](mk_strassen_ ext.Typed[ext.Fun[ext.Set[Type0], ext.Fun[ext.Op[Type0], ext.Fun[ext.Op[Type0], ext.Fun3[Type0, Type0, ext.Fun2[Type0, Type0, Bool], Type1]]]]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindZ[Type1]()).At(mk_strassen_)
+}
+
+type strassenOrderHasCharacterThm struct{ entry *registry.ProofEntry }
+
+func (th strassenOrderHasCharacterThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th strassenOrderHasCharacterThm) DepName() string { return th.entry.Name }
+
+func (th strassenOrderHasCharacterThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th strassenOrderHasCharacterThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th strassenOrderHasCharacterThm) At[Type0 TypePhantom](S ext.Typed[StrassenOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(S)
+}
+
+type strassenOrderHasCharacterReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th strassenOrderHasCharacterReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th strassenOrderHasCharacterThm) Read[S interface {
+	proof.StructurePhantom
+	StrassenOrderStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) strassenOrderHasCharacterReading[Car0] {
+	return strassenOrderHasCharacterReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+type strassenOrderOnThm struct{ *registry.Structure }
+
+func (th strassenOrderOnThm) Entry() *registry.ProofEntry { return th.ProofEntry }
+
+func (th strassenOrderOnThm) DepName() string { return th.ProofEntry.Name }
+
+func (th strassenOrderOnThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th strassenOrderOnThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.ProofEntry)
+}
+
+func (th strassenOrderOnThm) At[Type0 TypePhantom](S ext.Typed[StrassenOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(S)
 }
 
 type strassenPreorderThm struct{ entry *registry.ProofEntry }
@@ -122,20 +1792,63 @@ func (th strassenPreorderThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th strassenPreorderThm) At[Type0 TypePhantom](M Typed[Set[Type0]], a, m Typed[Op[Type0]], z, u Typed[Type0], r Typed[Fun2[Type0, Type0, Bool]], x, y Typed[Type0]) Fact {
-	return th.Inst[Type0]().At(M, a, m, z, u, r, x, y)
+func (th strassenPreorderThm) At[Type0 TypePhantom](S ext.Typed[StrassenOps[Type0]], x, y ext.Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(S, x, y)
 }
 
-type strassenPreorderReading struct{ fact Fact }
+type strassenPreorderReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th strassenPreorderReading) AsFact() Fact { return th.fact }
+func (th strassenPreorderReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th strassenPreorderThm) Read(instance any) strassenPreorderReading {
-	return strassenPreorderReading{fact: Read(th.entry, instance)}
+func (th strassenPreorderThm) Read[S interface {
+	proof.StructurePhantom
+	StrassenOrderStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) strassenPreorderReading[Car0] {
+	return strassenPreorderReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th strassenPreorderReading) At[Type0 TypePhantom](x, y *Member[Type0, on.Any]) proof.PremiseGroup {
+func (th strassenPreorderReading[Car0]) At[Type0 TypePhantom](x, y *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x, y), x, y)
+}
+
+type strassenStatesDefThm struct{ entry *registry.ProofEntry }
+
+func (th strassenStatesDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th strassenStatesDefThm) DepName() string { return th.entry.Name }
+
+func (th strassenStatesDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th strassenStatesDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th strassenStatesDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th strassenStatesDefThm) At[Type0 TypePhantom](M ext.Typed[ext.Set[Type0]], a ext.Typed[ext.Op[Type0]], z ext.Typed[Type0], r ext.Typed[ext.Fun2[Type0, Type0, Bool]]) Fact {
+	return th.Inst[Type0]().At(M, a, z, r)
+}
+
+type strassenZeroDefThm struct{ entry *registry.ProofEntry }
+
+func (th strassenZeroDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th strassenZeroDefThm) DepName() string { return th.entry.Name }
+
+func (th strassenZeroDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th strassenZeroDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th strassenZeroDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th strassenZeroDefThm) At[Type0 TypePhantom](a ext.Typed[ext.Set[Type0]], b, c ext.Typed[ext.Op[Type0]], d, e ext.Typed[Type0], f ext.Typed[ext.Fun2[Type0, Type0, Bool]]) Fact {
+	return th.Inst[Type0]().At(a, b, c, d, e, f)
 }
 
 type strictCopiesThm struct{ entry *registry.ProofEntry }
@@ -150,19 +1863,22 @@ func (th strictCopiesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th strictCopiesThm) At[Type0 TypePhantom](M Typed[Set[Type0]], a, m Typed[Op[Type0]], z, u Typed[Type0], r Typed[Fun2[Type0, Type0, Bool]], x, y Typed[Type0]) Fact {
-	return th.Inst[Type0]().At(M, a, m, z, u, r, x, y)
+func (th strictCopiesThm) At[Type0 TypePhantom](S ext.Typed[StrassenOps[Type0]], x, y ext.Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(S, x, y)
 }
 
-type strictCopiesReading struct{ fact Fact }
+type strictCopiesReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th strictCopiesReading) AsFact() Fact { return th.fact }
+func (th strictCopiesReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th strictCopiesThm) Read(instance any) strictCopiesReading {
-	return strictCopiesReading{fact: Read(th.entry, instance)}
+func (th strictCopiesThm) Read[S interface {
+	proof.StructurePhantom
+	StrassenOrderStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) strictCopiesReading[Car0] {
+	return strictCopiesReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th strictCopiesReading) At[Type0 TypePhantom](x, y *Member[Type0, on.Any]) proof.PremiseGroup {
+func (th strictCopiesReading[Car0]) At[Type0 TypePhantom](x, y *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x, y), x, y)
 }
 
@@ -182,6 +1898,130 @@ func (th subexpCopiesDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th subexpCopiesDefThm) At[Type0 TypePhantom](M Typed[Set[Type0]], a, m Typed[Op[Type0]], z, u Typed[Type0], r Typed[Fun2[Type0, Type0, Bool]], x, y Typed[Type0]) Fact {
-	return th.Inst[Type0]().At(M, a, m, z, u, r, x, y)
+func (th subexpCopiesDefThm) At[Type0 TypePhantom](S ext.Typed[StrassenOps[Type0]], x, y ext.Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(S, x, y)
+}
+
+type telescopeCopiesThm struct{ entry *registry.ProofEntry }
+
+func (th telescopeCopiesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th telescopeCopiesThm) DepName() string { return th.entry.Name }
+
+func (th telescopeCopiesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th telescopeCopiesThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th telescopeCopiesThm) At[Type0 TypePhantom](S ext.Typed[StrassenOps[Type0]], x, y ext.Typed[Type0], n, i ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(S, x, y, n, i)
+}
+
+type telescopeCopiesReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th telescopeCopiesReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th telescopeCopiesThm) Read[S interface {
+	proof.StructurePhantom
+	StrassenOrderStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) telescopeCopiesReading[Car0] {
+	return telescopeCopiesReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th telescopeCopiesReading[Car0]) At[Type0 TypePhantom](x, y *proof.Member[Type0, Car0], n, i ext.Typed[Nat]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(x, y, n, i), x, y)
+}
+
+type uniformCopiesFromBlocksThm struct{ entry *registry.ProofEntry }
+
+func (th uniformCopiesFromBlocksThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th uniformCopiesFromBlocksThm) DepName() string { return th.entry.Name }
+
+func (th uniformCopiesFromBlocksThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th uniformCopiesFromBlocksThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th uniformCopiesFromBlocksThm) At[Type0 TypePhantom](S ext.Typed[StrassenOps[Type0]], x, y ext.Typed[Type0], e ext.Typed[Real]) Fact {
+	return th.Inst[Type0]().At(S, x, y, e)
+}
+
+type uniformCopiesFromBlocksReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th uniformCopiesFromBlocksReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th uniformCopiesFromBlocksThm) Read[S interface {
+	proof.StructurePhantom
+	StrassenOrderStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) uniformCopiesFromBlocksReading[Car0] {
+	return uniformCopiesFromBlocksReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th uniformCopiesFromBlocksReading[Car0]) At[Type0 TypePhantom](x, y *proof.Member[Type0, Car0], e ext.Typed[Real]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(x, y, e), x, y)
+}
+
+type unitBelowPowerThm struct{ entry *registry.ProofEntry }
+
+func (th unitBelowPowerThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th unitBelowPowerThm) DepName() string { return th.entry.Name }
+
+func (th unitBelowPowerThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th unitBelowPowerThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th unitBelowPowerThm) At[Type0 TypePhantom](S ext.Typed[StrassenOps[Type0]], y ext.Typed[Type0], n ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(S, y, n)
+}
+
+type unitBelowPowerReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th unitBelowPowerReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th unitBelowPowerThm) Read[S interface {
+	proof.StructurePhantom
+	StrassenOrderStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) unitBelowPowerReading[Car0] {
+	return unitBelowPowerReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th unitBelowPowerReading[Car0]) At[Type0 TypePhantom](y *proof.Member[Type0, Car0], n ext.Typed[Nat]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(y, n), y)
+}
+
+type zeroPowThm struct{ entry *registry.ProofEntry }
+
+func (th zeroPowThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th zeroPowThm) DepName() string { return th.entry.Name }
+
+func (th zeroPowThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th zeroPowThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th zeroPowThm) At[Type0 TypePhantom](S ext.Typed[StrassenOps[Type0]], n ext.Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(S, n)
+}
+
+type zeroPowReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th zeroPowReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th zeroPowThm) Read[S interface {
+	proof.StructurePhantom
+	StrassenOrderStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) zeroPowReading[Car0] {
+	return zeroPowReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th zeroPowReading[Car0]) At(n ext.Typed[Nat]) Fact {
+	return th.fact.At(n)
 }

@@ -8,6 +8,7 @@ package fredholm
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
@@ -40,7 +41,7 @@ func (th atkinsonThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th atkinsonThm) At[Type0, Type1 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]], N Typed[ModuleOps[Complex, Type1]], q Typed[Fun2[Type1, Type1, Complex]], T Typed[Fun[Type0, Type1]]) Fact {
+func (th atkinsonThm) At[Type0, Type1 TypePhantom](M ext.Typed[ModuleOps[Complex, Type0]], p ext.Typed[ext.Fun2[Type0, Type0, Complex]], N ext.Typed[ModuleOps[Complex, Type1]], q ext.Typed[ext.Fun2[Type1, Type1, Complex]], T ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, p, N, q, T)
 }
 
@@ -55,7 +56,7 @@ func (th atkinsonThm) Read[S interface {
 	return atkinsonReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th atkinsonReading[Car0]) At[Type0, Type1 TypePhantom](N Typed[ModuleOps[Complex, Type1]], q Typed[Fun2[Type1, Type1, Complex]], T Typed[Fun[Type0, Type1]]) Fact {
+func (th atkinsonReading[Car0]) At[Type0, Type1 TypePhantom](N ext.Typed[ModuleOps[Complex, Type1]], q ext.Typed[ext.Fun2[Type1, Type1, Complex]], T ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.fact.At(N, q, T)
 }
 
@@ -75,7 +76,7 @@ func (th cokernelDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th cokernelDefThm) At[Type0, Type1 TypePhantom](M Typed[ModuleOps[Complex, Type0]], N Typed[ModuleOps[Complex, Type1]], q Typed[Fun2[Type1, Type1, Complex]], T Typed[Fun[Type0, Type1]]) Fact {
+func (th cokernelDefThm) At[Type0, Type1 TypePhantom](M ext.Typed[ModuleOps[Complex, Type0]], N ext.Typed[ModuleOps[Complex, Type1]], q ext.Typed[ext.Fun2[Type1, Type1, Complex]], T ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, N, q, T)
 }
 
@@ -91,7 +92,7 @@ func (th compactPerturbationThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th compactPerturbationThm) At[Type0, Type1 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]], N Typed[ModuleOps[Complex, Type1]], q Typed[Fun2[Type1, Type1, Complex]], T, K Typed[Fun[Type0, Type1]]) Fact {
+func (th compactPerturbationThm) At[Type0, Type1 TypePhantom](M ext.Typed[ModuleOps[Complex, Type0]], p ext.Typed[ext.Fun2[Type0, Type0, Complex]], N ext.Typed[ModuleOps[Complex, Type1]], q ext.Typed[ext.Fun2[Type1, Type1, Complex]], T, K ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, p, N, q, T, K)
 }
 
@@ -103,7 +104,7 @@ func (th compactPerturbationThm) Read(instance any) compactPerturbationReading {
 	return compactPerturbationReading{fact: Read(th.entry, instance)}
 }
 
-func (th compactPerturbationReading) At[Type0, Type1 TypePhantom](K Typed[Fun[Type0, Type1]]) Fact {
+func (th compactPerturbationReading) At[Type0, Type1 TypePhantom](K ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.fact.At(K)
 }
 
@@ -119,7 +120,7 @@ func (th finiteDimensionalStabilizationThm) Inst(bindA, bindB TypeBinding) Fact 
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th finiteDimensionalStabilizationThm) At[Type0, Type1 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]], N Typed[ModuleOps[Complex, Type1]], q Typed[Fun2[Type1, Type1, Complex]], T Typed[Fun[Type0, Type1]]) Fact {
+func (th finiteDimensionalStabilizationThm) At[Type0, Type1 TypePhantom](M ext.Typed[ModuleOps[Complex, Type0]], p ext.Typed[ext.Fun2[Type0, Type0, Complex]], N ext.Typed[ModuleOps[Complex, Type1]], q ext.Typed[ext.Fun2[Type1, Type1, Complex]], T ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, p, N, q, T)
 }
 
@@ -147,7 +148,7 @@ func (th fredholmDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th fredholmDefThm) At[Type0, Type1 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]], N Typed[ModuleOps[Complex, Type1]], q Typed[Fun2[Type1, Type1, Complex]], T Typed[Fun[Type0, Type1]]) Fact {
+func (th fredholmDefThm) At[Type0, Type1 TypePhantom](M ext.Typed[ModuleOps[Complex, Type0]], p ext.Typed[ext.Fun2[Type0, Type0, Complex]], N ext.Typed[ModuleOps[Complex, Type1]], q ext.Typed[ext.Fun2[Type1, Type1, Complex]], T ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, p, N, q, T)
 }
 
@@ -163,7 +164,7 @@ func (th fredholmOpenIndexLocallyConstantThm) Inst(bindA, bindB TypeBinding) Fac
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th fredholmOpenIndexLocallyConstantThm) At[Type0, Type1 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]], N Typed[ModuleOps[Complex, Type1]], q Typed[Fun2[Type1, Type1, Complex]], T Typed[Fun[Type0, Type1]]) Fact {
+func (th fredholmOpenIndexLocallyConstantThm) At[Type0, Type1 TypePhantom](M ext.Typed[ModuleOps[Complex, Type0]], p ext.Typed[ext.Fun2[Type0, Type0, Complex]], N ext.Typed[ModuleOps[Complex, Type1]], q ext.Typed[ext.Fun2[Type1, Type1, Complex]], T ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, p, N, q, T)
 }
 
@@ -187,7 +188,7 @@ func (th indexAdjointThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th indexAdjointThm) At[Type0, Type1 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]], N Typed[ModuleOps[Complex, Type1]], q Typed[Fun2[Type1, Type1, Complex]], T Typed[Fun[Type0, Type1]]) Fact {
+func (th indexAdjointThm) At[Type0, Type1 TypePhantom](M ext.Typed[ModuleOps[Complex, Type0]], p ext.Typed[ext.Fun2[Type0, Type0, Complex]], N ext.Typed[ModuleOps[Complex, Type1]], q ext.Typed[ext.Fun2[Type1, Type1, Complex]], T ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, p, N, q, T)
 }
 
@@ -211,7 +212,7 @@ func (th indexCompositionThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindC)
 }
 
-func (th indexCompositionThm) At[Type0, Type1, Type2 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]], N Typed[ModuleOps[Complex, Type1]], q Typed[Fun2[Type1, Type1, Complex]], P Typed[ModuleOps[Complex, Type2]], r Typed[Fun2[Type2, Type2, Complex]], T Typed[Fun[Type0, Type1]], S Typed[Fun[Type1, Type2]]) Fact {
+func (th indexCompositionThm) At[Type0, Type1, Type2 TypePhantom](M ext.Typed[ModuleOps[Complex, Type0]], p ext.Typed[ext.Fun2[Type0, Type0, Complex]], N ext.Typed[ModuleOps[Complex, Type1]], q ext.Typed[ext.Fun2[Type1, Type1, Complex]], P ext.Typed[ModuleOps[Complex, Type2]], r ext.Typed[ext.Fun2[Type2, Type2, Complex]], T ext.Typed[ext.Fun[Type0, Type1]], S ext.Typed[ext.Fun[Type1, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(M, p, N, q, P, r, T, S)
 }
 
@@ -223,7 +224,7 @@ func (th indexCompositionThm) Read(instance any) indexCompositionReading {
 	return indexCompositionReading{fact: Read(th.entry, instance)}
 }
 
-func (th indexCompositionReading) At[Type1, Type2 TypePhantom](P Typed[ModuleOps[Complex, Type2]], r Typed[Fun2[Type2, Type2, Complex]], S Typed[Fun[Type1, Type2]]) Fact {
+func (th indexCompositionReading) At[Type1, Type2 TypePhantom](P ext.Typed[ModuleOps[Complex, Type2]], r ext.Typed[ext.Fun2[Type2, Type2, Complex]], S ext.Typed[ext.Fun[Type1, Type2]]) Fact {
 	return th.fact.At(P, r, S)
 }
 
@@ -241,7 +242,7 @@ func (th indexDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th indexDefThm) At[Type0, Type1 TypePhantom](M Typed[ModuleOps[Complex, Type0]], N Typed[ModuleOps[Complex, Type1]], q Typed[Fun2[Type1, Type1, Complex]], T Typed[Fun[Type0, Type1]]) Fact {
+func (th indexDefThm) At[Type0, Type1 TypePhantom](M ext.Typed[ModuleOps[Complex, Type0]], N ext.Typed[ModuleOps[Complex, Type1]], q ext.Typed[ext.Fun2[Type1, Type1, Complex]], T ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, N, q, T)
 }
 
@@ -257,7 +258,7 @@ func (th indexDirectSumThm) Inst(bindA, bindB, bindC, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindC, bindD)
 }
 
-func (th indexDirectSumThm) At[Type0, Type1, Type2, Type3 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]], N Typed[ModuleOps[Complex, Type1]], q Typed[Fun2[Type1, Type1, Complex]], P Typed[ModuleOps[Complex, Type2]], r Typed[Fun2[Type2, Type2, Complex]], Q Typed[ModuleOps[Complex, Type3]], s Typed[Fun2[Type3, Type3, Complex]], T Typed[Fun[Type0, Type1]], S Typed[Fun[Type2, Type3]]) Fact {
+func (th indexDirectSumThm) At[Type0, Type1, Type2, Type3 TypePhantom](M ext.Typed[ModuleOps[Complex, Type0]], p ext.Typed[ext.Fun2[Type0, Type0, Complex]], N ext.Typed[ModuleOps[Complex, Type1]], q ext.Typed[ext.Fun2[Type1, Type1, Complex]], P ext.Typed[ModuleOps[Complex, Type2]], r ext.Typed[ext.Fun2[Type2, Type2, Complex]], Q ext.Typed[ModuleOps[Complex, Type3]], s ext.Typed[ext.Fun2[Type3, Type3, Complex]], T ext.Typed[ext.Fun[Type0, Type1]], S ext.Typed[ext.Fun[Type2, Type3]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2](), TypeBinder.BindD[Type3]()).At(M, p, N, q, P, r, Q, s, T, S)
 }
 
@@ -269,7 +270,7 @@ func (th indexDirectSumThm) Read(instance any) indexDirectSumReading {
 	return indexDirectSumReading{fact: Read(th.entry, instance)}
 }
 
-func (th indexDirectSumReading) At[Type2, Type3 TypePhantom](P Typed[ModuleOps[Complex, Type2]], r Typed[Fun2[Type2, Type2, Complex]], Q Typed[ModuleOps[Complex, Type3]], s Typed[Fun2[Type3, Type3, Complex]], S Typed[Fun[Type2, Type3]]) Fact {
+func (th indexDirectSumReading) At[Type2, Type3 TypePhantom](P ext.Typed[ModuleOps[Complex, Type2]], r ext.Typed[ext.Fun2[Type2, Type2, Complex]], Q ext.Typed[ModuleOps[Complex, Type3]], s ext.Typed[ext.Fun2[Type3, Type3, Complex]], S ext.Typed[ext.Fun[Type2, Type3]]) Fact {
 	return th.fact.At(P, r, Q, s, S)
 }
 
@@ -285,7 +286,7 @@ func (th indexHomotopyThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th indexHomotopyThm) At[Type0, Type1 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]], N Typed[ModuleOps[Complex, Type1]], q Typed[Fun2[Type1, Type1, Complex]], F Typed[Fun2[Real, Type0, Type1]]) Fact {
+func (th indexHomotopyThm) At[Type0, Type1 TypePhantom](M ext.Typed[ModuleOps[Complex, Type0]], p ext.Typed[ext.Fun2[Type0, Type0, Complex]], N ext.Typed[ModuleOps[Complex, Type1]], q ext.Typed[ext.Fun2[Type1, Type1, Complex]], F ext.Typed[ext.Fun2[Real, Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, p, N, q, F)
 }
 
@@ -305,6 +306,6 @@ func (th parametrixDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th parametrixDefThm) At[Type0, Type1 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]], N Typed[ModuleOps[Complex, Type1]], q Typed[Fun2[Type1, Type1, Complex]], T Typed[Fun[Type0, Type1]], S Typed[Fun[Type1, Type0]]) Fact {
+func (th parametrixDefThm) At[Type0, Type1 TypePhantom](M ext.Typed[ModuleOps[Complex, Type0]], p ext.Typed[ext.Fun2[Type0, Type0, Complex]], N ext.Typed[ModuleOps[Complex, Type1]], q ext.Typed[ext.Fun2[Type1, Type1, Complex]], T ext.Typed[ext.Fun[Type0, Type1]], S ext.Typed[ext.Fun[Type1, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, p, N, q, T, S)
 }

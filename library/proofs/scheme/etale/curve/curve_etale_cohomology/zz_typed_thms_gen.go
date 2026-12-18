@@ -7,6 +7,7 @@
 package curve_etale_cohomology
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/symmetric_group"
@@ -44,7 +45,7 @@ func (th chartAutomorphismGodementTransportThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chartAutomorphismGodementTransportThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], G Typed[Fun[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], ModuleOps[Int, Type0]]], p Typed[Permutation[Type0]]) Fact {
+func (th chartAutomorphismGodementTransportThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]], G ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]], ModuleOps[Int, Type0]]], p ext.Typed[Permutation[Type0]]) Fact {
 	return th.Inst[Type0]().At(X, G, p)
 }
 
@@ -56,7 +57,7 @@ func (th chartAutomorphismGodementTransportThm) Read(instance any) chartAutomorp
 	return chartAutomorphismGodementTransportReading{fact: Read(th.entry, instance)}
 }
 
-func (th chartAutomorphismGodementTransportReading) At[Type0 TypePhantom](G Typed[Fun[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], ModuleOps[Int, Type0]]], p Typed[Permutation[Type0]]) Fact {
+func (th chartAutomorphismGodementTransportReading) At[Type0 TypePhantom](G ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]], ModuleOps[Int, Type0]]], p ext.Typed[Permutation[Type0]]) Fact {
 	return th.fact.At(G, p)
 }
 
@@ -72,7 +73,7 @@ func (th divisorsAcyclicThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th divisorsAcyclicThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]]) Fact {
+func (th divisorsAcyclicThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]]) Fact {
 	return th.Inst[Type0]().At(X)
 }
 
@@ -96,7 +97,7 @@ func (th etaleCohomologyOfCurveThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th etaleCohomologyOfCurveThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], l Typed[Nat]) Fact {
+func (th etaleCohomologyOfCurveThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]], l ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(X, l)
 }
 
@@ -108,7 +109,7 @@ func (th etaleCohomologyOfCurveThm) Read(instance any) etaleCohomologyOfCurveRea
 	return etaleCohomologyOfCurveReading{fact: Read(th.entry, instance)}
 }
 
-func (th etaleCohomologyOfCurveReading) At(l Typed[Nat]) Fact {
+func (th etaleCohomologyOfCurveReading) At(l ext.Typed[Nat]) Fact {
 	return th.fact.At(l)
 }
 
@@ -124,7 +125,7 @@ func (th rationalUnitsAcyclicThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th rationalUnitsAcyclicThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]]) Fact {
+func (th rationalUnitsAcyclicThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]]) Fact {
 	return th.Inst[Type0]().At(X)
 }
 
@@ -148,7 +149,7 @@ func (th unitsComparisonTransportThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th unitsComparisonTransportThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], p Typed[Permutation[Type0]], κ Typed[Set[Fun2[Nat, Fun[Prod[Nat, Fun[Nat, Prod[Set[Type0], Fun[Type0, Type0]]]], Prod[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Prod[Fun[Type0, Type0], Type0]]], Bool]]]) Fact {
+func (th unitsComparisonTransportThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]], p ext.Typed[Permutation[Type0]], κ ext.Typed[ext.Set[ext.Fun2[Nat, ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[ext.Set[Type0], ext.Fun[Type0, Type0]]]], ext.Prod[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]], ext.Prod[ext.Fun[Type0, Type0], Type0]]], Bool]]]) Fact {
 	return th.Inst[Type0]().At(X, p, κ)
 }
 
@@ -160,7 +161,7 @@ func (th unitsComparisonTransportThm) Read(instance any) unitsComparisonTranspor
 	return unitsComparisonTransportReading{fact: Read(th.entry, instance)}
 }
 
-func (th unitsComparisonTransportReading) At[Type0 TypePhantom](p Typed[Permutation[Type0]], κ Typed[Set[Fun2[Nat, Fun[Prod[Nat, Fun[Nat, Prod[Set[Type0], Fun[Type0, Type0]]]], Prod[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Prod[Fun[Type0, Type0], Type0]]], Bool]]]) Fact {
+func (th unitsComparisonTransportReading) At[Type0 TypePhantom](p ext.Typed[Permutation[Type0]], κ ext.Typed[ext.Set[ext.Fun2[Nat, ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[ext.Set[Type0], ext.Fun[Type0, Type0]]]], ext.Prod[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]], ext.Prod[ext.Fun[Type0, Type0], Type0]]], Bool]]]) Fact {
 	return th.fact.At(p, κ)
 }
 
@@ -176,7 +177,7 @@ func (th unitsGodementFirstCohomologyThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th unitsGodementFirstCohomologyThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]]) Fact {
+func (th unitsGodementFirstCohomologyThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]]) Fact {
 	return th.Inst[Type0]().At(X)
 }
 
@@ -200,6 +201,6 @@ func (th unitsScalarPowerThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th unitsScalarPowerThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], U Typed[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]]], n Typed[Nat], s Typed[Type0]) Fact {
+func (th unitsScalarPowerThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], U ext.Typed[ext.Prod[ext.Set[Type0], ext.Prod[ext.Set[Type0], ext.Set[Type0]]]], n ext.Typed[Nat], s ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(F, U, n, s)
 }

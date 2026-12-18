@@ -29,6 +29,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/submodule"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
+	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
@@ -736,6 +737,217 @@ var IndependentPairingsOnto = independentPairingsOntoThm{family.Add(registry.Pro
 	}),
 })}
 
+// ColumnsSpan — for an independent finite set E of vectors of F^J, J finite, the columns (the
+// coordinate j of every vector of E, for each j ∈ J) span F^E: row rank is column rank.
+var ColumnsSpan = columnsSpanThm{family.Add(registry.ProofEntry{
+	Name: "ColumnsSpan",
+	Key:  "prop_636ed3626e32c618",
+	Build: family.Theorem(Statement{
+		Binders: "∀F:field_on(A). ∀J:set(B). ∀E:set(B → A).",
+		Hypotheses: []string{
+			"finite(J)",
+			"finite(E)",
+			"module_independent(field_ring(F), free_module_record(field_ring(F), J), E)",
+		},
+		Conclusion: "module_span(field_ring(F), " +
+			"    free_module_record(field_ring(F), E), " +
+			"    image(λj:B. λu:(B → A). COND(u ∈ E, u(j), F.zero), J)) = " +
+			"free_module_record(field_ring(F), E).carrier",
+	},
+		func(
+			a *Argument,
+			F field.FieldFact[on.F],
+			J *Expr[Set[B]],
+			E *Expr[Set[Fun[B, A]]],
+			finiteJ, finiteE, independent Fact,
+		) {
+			ring := a.Have(
+				"the field supplies a commutative coefficient ring",
+				"comm_ring_on(field_ring(F))",
+				By(F, field.RingOn),
+			)
+			rowsIn := a.Have(
+				"the independent vectors lie in F^J",
+				"E ⊆ free_module_record(field_ring(F), J).carrier",
+				By(
+					independent,
+					At(
+						linear_independence.IndependentInCarrier.Inst(TypeBinder.BindA[A](), TypeBinder.BindB[Fun[B, A]]()),
+						a.Term("field_ring(F)"),
+						a.Term("free_module_record(field_ring(F), J)"),
+						E)),
+			)
+			h, hDef := a.LetAs[Fun2[Fun[B, A], Fun[B, A], A]](
+				"h",
+				"λa:(B → A). λu:(B → A). COND(u ∈ E, module_sum(F.add, F.zero, J, λi:B. u(i) * a(i)), F.zero)")
+			V, VDef := a.LetAs[module_record.ModuleOps[A, Fun[B, A]]](
+				"V", "free_module_record(field_ring(F), J)")
+			W, WDef := a.LetAs[module_record.ModuleOps[A, Fun[Fun[B, A], A]]](
+				"W",
+				"free_module_record(field_ring(F), E)")
+			onto := a.Have(
+				"pairing against independent vectors is onto F^E",
+				"image(h, V.carrier) = W.carrier",
+				By(
+					Normalized,
+					F,
+					finiteJ,
+					independent,
+					VDef,
+					WDef,
+					hDef,
+					At(
+						IndependentPairingsOnto.Inst(TypeBinder.BindA[A](), TypeBinder.BindD[B]()),
+						a.TermAs[FieldOps[A]]("F"),
+						J,
+						E)),
+			)
+			linear := a.Have(
+				"and linear",
+				"module_homomorphism(field_ring(F), V, W, h)",
+				By(
+					Normalized,
+					ring,
+					finiteJ,
+					finiteE,
+					rowsIn,
+					VDef,
+					WDef,
+					hDef,
+					At(
+						PairingMapLinear.Inst(TypeBinder.BindA[A](), TypeBinder.BindD[B]()),
+						a.Term("field_ring(F)"),
+						J,
+						E),
+					At(field.FieldRingDef.Inst[A](), a.TermAs[FieldOps[A]]("F"))),
+			)
+			standard := a.Have(
+				"the point masses are the standard basis of F^J",
+				"module_basis(field_ring(F), V, image(delta_at(F.zero, F.one), J))",
+				By(
+					Normalized,
+					ring,
+					VDef,
+					At(
+						free_module.DeltaAtBasis.Inst(TypeBinder.BindA[A](), TypeBinder.BindD[B]()),
+						a.Term("field_ring(F)"),
+						J),
+					At(field.FieldRingDef.Inst[A](), a.TermAs[FieldOps[A]]("F"))),
+			)
+			standardSpans := a.Have(
+				"so they span F^J",
+				"module_span(field_ring(F), V, image(delta_at(F.zero, F.one), J)) = V.carrier",
+				By(standard, linear_independence.ModuleBasisDef),
+			)
+			standardIn := a.Have(
+				"and lie in it",
+				"image(delta_at(F.zero, F.one), J) ⊆ V.carrier",
+				By(standard, linear_independence.BasisInCarrier),
+			)
+			imageSpans := a.Have(
+				"an onto linear map carries a spanning set to a spanning set",
+				"module_span(field_ring(F), W, image(h, image(delta_at(F.zero, F.one), J))) = W.carrier",
+				By(
+					linear,
+					standardIn,
+					standardSpans,
+					onto,
+					At(
+						linear_independence.HomSpan.Inst(
+							TypeBinder.BindA[A](), TypeBinder.BindB[Fun[B, A]](), TypeBinder.BindC[Fun[Fun[B, A], A]]()),
+						a.Term("field_ring(F)"),
+						V,
+						W,
+						h,
+						a.TermAs[Set[Fun[B, A]]]("image(delta_at(F.zero, F.one), J)"))),
+			)
+			columns := a.Have(
+				"h carries the point mass at j to the column at j",
+				"∀j:B. j ∈ J ⇒ h(delta_at(F.zero, F.one, j)) = (λj:B. λu:(B → A). COND(u ∈ E, u(j), F.zero))(j)",
+				Derive(func(b *Argument) {
+					j := b.FixAs[B]("j")
+					jInJ := b.Assume()
+					b.Do(Funext())
+					u := b.FixAs[Fun[B, A]]("u")
+
+					b.Cases(b.TermAs[Bool]("u ∈ E"))
+					b.When(
+						"at a vector u of E, pairing with the point mass at j reads u(j)",
+						func(c *Argument, uInE Fact) {
+							uInV := c.Have(
+								"u is a vector of F^J",
+								"u ∈ V.carrier",
+								BySets(uInE, rowsIn),
+							)
+							entries := c.Have(
+								"its entries are scalars",
+								"∀i:B. i ∈ J ⇒ u(i) ∈ field_ring(F).carrier",
+								VDef.Rw(),
+								By(
+									uInV,
+									At(
+										free_module.FreeModuleValueIn.Inst(TypeBinder.BindA[A](), TypeBinder.BindB[B]()),
+										c.Term("field_ring(F)"),
+										J,
+										u)),
+							)
+							sifted := c.Have(
+								"the point mass at j picks out the entry u(j)",
+								"module_sum(F.add, F.zero, J, λi:B. u(i) * delta_at(F.zero, F.one, j, i)) = u(j)",
+								By(
+									F,
+									finiteJ,
+									jInJ,
+									entries,
+									At(
+										free_module.DeltaSelectsCoordinate.Inst(TypeBinder.BindA[A](), TypeBinder.BindB[B]()),
+										c.TermAs[FieldOps[A]]("F"),
+										J,
+										u,
+										j)),
+							)
+							c.Show(
+								"which is the column at j read at u",
+								By(hDef, uInE, sifted),
+							)
+						})
+					b.Otherwise(
+						"off E both sides are zero",
+						func(c *Argument, uOutE Fact) {
+							c.Show(
+								"h and the column are padded by zero off E",
+								By(hDef, uOutE),
+							)
+						})
+				}),
+			)
+			images := a.Have(
+				"so h carries the standard basis to the columns",
+				"image(h, image(delta_at(F.zero, F.one), J)) = "+
+					"image(λj:B. λu:(B → A). COND(u ∈ E, u(j), F.zero), J)",
+				By(
+					Normalized,
+					columns,
+					At(
+						set_image.ImageCompose.Inst(
+							TypeBinder.BindA[B](), TypeBinder.BindB[Fun[B, A]](), TypeBinder.BindC[Fun[Fun[B, A], A]]()),
+						h,
+						a.TermAs[Fun2[B, B, A]]("delta_at(F.zero, F.one)"),
+						J),
+					functions.ComposeApply,
+					At(
+						set_image.ImageCongruence.Inst(TypeBinder.BindA[B](), TypeBinder.BindB[Fun[Fun[B, A], A]]()),
+						a.TermAs[Fun2[B, Fun[B, A], A]]("λj:B. h(delta_at(F.zero, F.one, j))"),
+						a.TermAs[Fun2[B, Fun[B, A], A]]("λj:B. λu:(B → A). COND(u ∈ E, u(j), F.zero)"),
+						J)),
+			)
+			a.Show(
+				"the columns span F^E",
+				By(imageSpans, images),
+			)
+		}),
+})}
+
 // AnnihilatorSubspace — over a commutative ring R and a finite set S, the
 // vectors of R^S pairing to zero with every member of a set V of vectors
 // form a submodule. Pairing against each v of V is linear in the second
@@ -1184,5 +1396,380 @@ var PairingKernelVector = pairingKernelVectorThm{family.Add(registry.ProofEntry{
 				LinearKernelVector.At(R, a.TermAs[ModuleOps[A, Fun[D, A]]]("free_module_record(R, S)"), inv,
 					a.TermAs[ModuleOps[A, Fun[Fun[D, A], A]]]("free_module_record(R, X)"),
 					a.TermAs[Fun2[Fun[D, A], Fun[D, A], A]]("«pairings»"))))
+	}),
+})}
+
+// PairingInterpolation — over a field F and a finite set S, a vector v of F^S that pairs to zero with
+// every vector pairing to zero with the vectors h(x), x ∈ P, is a combination of at most card(S) of
+// them: v = Σ_{i ∈ E} c(i)·h(X(i)). An independent subset E of the available vectors spans them all;
+// v lies in its span, since otherwise v could be adjoined to E and a pairing would separate it from
+// E; the coordinates of v in E are the weights, and each vector of E is h at a chosen point of P.
+var PairingInterpolation = pairingInterpolationThm{family.Add(registry.ProofEntry{
+	Name: "PairingInterpolation",
+	Key:  "prop_be1fda8fb62d2675",
+	Build: family.Sections(Statement{
+		Binders: "∀F:field_on(A). ∀S:set(D). ∀P:set(C). ∀h:(C → D → A). ∀v:(D → A).",
+		Hypotheses: []string{
+			"finite(S)",
+			"∀x:C. x ∈ P ⇒ h(x) ∈ «space».carrier",
+			"v ∈ «space».carrier",
+			"∀p:(D → A). " +
+				"    p ∈ «space».carrier ∧ " +
+				"    (∀x:C. x ∈ P ⇒ module_sum(F.add, F.zero, S, λm:D. h(x, m) * p(m)) = F.zero) ⇒ " +
+				"    module_sum(F.add, F.zero, S, λm:D. v(m) * p(m)) = F.zero",
+		},
+		Conclusion: "∃E:set(D → A). ∃X:((D → A) → C). ∃c:((D → A) → A). " +
+			"    finite(E) ∧ " +
+			"    card(E) ≤ card(S) ∧ " +
+			"    (∀i:(D → A). i ∈ E ⇒ X(i) ∈ P ∧ c(i) ∈ F.carrier) ∧ " +
+			"    (∀m:D. v(m) = module_sum(F.add, F.zero, E, λi:(D → A). c(i) * h(X(i), m)))",
+		Abbrev: Abbrev{{Name: "space", Text: "free_module_record(field_ring(F), S)"}},
+	}, func(ctx *Script, headline string) *GoalStackNode {
+		// A vector pairing to zero with everything that pairs to zero with an independent set E lies in the
+		// span of E: otherwise E with v adjoined is independent, and a pairing is one at v and zero on E.
+		detectsSpan := ctx.Lemma(Statement{
+			Binders: "∀F:field_on(A). ∀S:set(D). ∀E:set(D → A). ∀v:(D → A).",
+			Hypotheses: []string{
+				"finite(S)",
+				"E ⊆ free_module_record(field_ring(F), S).carrier",
+				"v ∈ free_module_record(field_ring(F), S).carrier",
+				"module_independent(field_ring(F), free_module_record(field_ring(F), S), E)",
+				"∀p:(D → A). " +
+					"    p ∈ free_module_record(field_ring(F), S).carrier ∧ " +
+					"    (∀x:(D → A). x ∈ E ⇒ module_sum(F.add, F.zero, S, λi:D. x(i) * p(i)) = F.zero) ⇒ " +
+					"    module_sum(F.add, F.zero, S, λi:D. v(i) * p(i)) = F.zero",
+			},
+			Conclusion: "v ∈ module_span(field_ring(F), free_module_record(field_ring(F), S), E)",
+		}, func(
+			a *Argument,
+			F field.FieldFact[on.F],
+			S *Expr[Set[D]],
+			E *Expr[Set[Fun[D, A]]],
+			v *Arrow[D, A],
+			finiteS, inSpace, vIn, independent, vanishing Fact,
+		) {
+			outside := a.SupposeNot()
+			scalars := a.Have(
+				"the field is a commutative ring",
+				"comm_ring_on(field_ring(F))",
+				By(F, field.RingOn))
+			space := a.Have(
+				"the coordinate vectors form a module over it",
+				"module_on(field_ring(F), free_module_record(field_ring(F), S))",
+				By(scalars, free_module.FreeModuleOn))
+			subfield := a.Have(
+				"its whole carrier is a field",
+				"ring_subfield(field_ring(F), F.inv, field_ring(F).carrier)",
+				By(F, field.FieldRingSubfield))
+			notInE := a.Have(
+				"v is not in E, which lies in its span",
+				"v ∉ E",
+				BySets(
+					outside,
+					At(
+						submodule.SubsetSpan.Inst(TypeBinder.BindA[A](), TypeBinder.BindB[Fun[D, A]]()),
+						a.TermAs[RingOps[A]]("field_ring(F)"),
+						a.Term("free_module_record(field_ring(F), S)"),
+						E)))
+			extended := a.Have(
+				"so adjoining v to E keeps it independent",
+				"module_independent(field_ring(F), free_module_record(field_ring(F), S), insert(v, E))",
+				By(
+					space,
+					subfield,
+					inSpace,
+					vIn,
+					notInE,
+					independent,
+					outside,
+					linear_independence.IndependentInsertIff))
+			onto := a.Have(
+				"the pairings with an independent set take every prescribed value on it",
+				"image(λa:(D → A). λu:(D → A). "+
+					"        COND(u ∈ insert(v, E), module_sum(F.add, F.zero, S, λi:D. u(i) * a(i)), F.zero), "+
+					"    free_module_record(field_ring(F), S).carrier) = "+
+					"free_module_record(field_ring(F), insert(v, E)).carrier",
+				By(F, finiteS, extended, IndependentPairingsOnto))
+			delta := a.Have(
+				"the delta at v is such a value",
+				"delta_at(F.zero, F.one, v) ∈ free_module_record(field_ring(F), insert(v, E)).carrier",
+				By(
+					scalars,
+					set_basic.InInsert,
+					free_module.FreeModuleRecordFiniteSupp,
+					free_module.DeltaAtIn,
+					field.FieldRingDef))
+			realized := a.Have(
+				"so a pairing realizes it",
+				"delta_at(F.zero, F.one, v) ∈ "+
+					"image(λp:(D → A). λu:(D → A). "+
+					"        COND(u ∈ insert(v, E), module_sum(F.add, F.zero, S, λi:D. u(i) * p(i)), F.zero), "+
+					"    free_module_record(field_ring(F), S).carrier)",
+				By(onto, delta))
+			p, chosen := a.ObtainAs[Fun[D, A]](
+				"choose a vector p pairing to one with v and to zero with E",
+				"∃p:(D → A). "+
+					"    p ∈ free_module_record(field_ring(F), S).carrier ∧ "+
+					"    (λu:(D → A). "+
+					"        COND(u ∈ insert(v, E), module_sum(F.add, F.zero, S, λi:D. u(i) * p(i)), F.zero)) = "+
+					"    delta_at(F.zero, F.one, v)",
+				By(realized, set_basic.InImage),
+				Named("p"))
+			pairing := a.Conjuncts(
+				chosen,
+				"p is a coordinate vector",
+				"its pairings with v and E form the delta at v")
+			zeroOnE := a.Have(
+				"p pairs to zero with every vector of E",
+				"∀x:(D → A). x ∈ E ⇒ module_sum(F.add, F.zero, S, λi:D. x(i) * p(i)) = F.zero",
+				Derive(func(b *Argument) {
+					b.FixAs[Fun[D, A]]("x")
+					inE := b.Assume()
+					atX := b.Have(
+						"read the prescribed pairing at x",
+						"(λu:(D → A). COND(u ∈ insert(v, E), module_sum(F.add, F.zero, S, λi:D. u(i) * p(i)), F.zero))( "+
+							"    x) = "+
+							"delta_at(F.zero, F.one, v, x)",
+						By(Normalized, pairing[1]))
+					b.Show(
+						"x is not v, so the delta vanishes there",
+						By(Normalized, notInE, inE, atX, set_basic.InInsert, free_module.DeltaAtDef))
+				}))
+			atV := a.Have(
+				"read the prescribed pairing at v",
+				"(λu:(D → A). COND(u ∈ insert(v, E), module_sum(F.add, F.zero, S, λi:D. u(i) * p(i)), F.zero))( "+
+					"    v) = "+
+					"delta_at(F.zero, F.one, v, v)",
+				By(Normalized, pairing[1]))
+			one := a.Have(
+				"p pairs to one with v",
+				"module_sum(F.add, F.zero, S, λi:D. v(i) * p(i)) = F.one",
+				By(atV, set_basic.InInsert, free_module.DeltaAtDef))
+			zero := a.Have(
+				"yet the hypothesis on v makes the same pairing zero",
+				"module_sum(F.add, F.zero, S, λi:D. v(i) * p(i)) = F.zero",
+				By(vanishing.At(p), zeroOnE, pairing[0]))
+			a.Show(
+				"one is not zero in a field",
+				By(F, one, zero, field.OneNotZeroOn))
+		})
+
+		return ctx.Theorem(headline, func(
+			a *Argument,
+			F field.FieldFact[on.F],
+			S *Expr[Set[D]],
+			P *Expr[Set[C]],
+			h *Arrow2[C, D, A],
+			v *Arrow[D, A],
+			finiteS, tables, target, vanishing Fact,
+		) {
+			images := a.Have(
+				"the vectors h(x) lie in F^S",
+				"image(h, P) ⊆ «space».carrier",
+				BySets(Normalized, tables))
+			basis, spanning := a.ObtainAs[Set[Fun[D, A]]](
+				"choose an independent subset of them spanning them all",
+				"∃E:set(D → A). "+
+					"    E ⊆ image(h, P) ∧ "+
+					"    finite(E) ∧ "+
+					"    card(E) ≤ card(S) ∧ "+
+					"    module_independent(field_ring(F), «space», E) ∧ "+
+					"    module_span(field_ring(F), «space», E) = module_span(field_ring(F), «space», image(h, P))",
+				By(F, finiteS, images, IndependentSpanningSubset),
+				Named("basis"))
+			basisFacts := a.Conjuncts(
+				spanning,
+				"the basis consists of vectors h(x)",
+				"the basis is finite",
+				"the number of coordinates bounds its size",
+				"the basis is independent",
+				"the basis spans every h(x)")
+			available, finiteBasis, basisBound := basisFacts[0], basisFacts[1], basisFacts[2]
+			independent, spans := basisFacts[3], basisFacts[4]
+			basisInSpace := a.Have(
+				"the basis lies in F^S",
+				"basis ⊆ «space».carrier",
+				By(available, images, set_order.SubsetTrans))
+			scalars := a.Have(
+				"the field is a commutative ring",
+				"comm_ring_on(field_ring(F))",
+				By(F, field.RingOn))
+			testOnBasis := a.Have(
+				"a vector pairing to zero with the basis pairs to zero with v",
+				Statement{
+					Binders: "∀p:(D → A).",
+					Hypotheses: []string{
+						"p ∈ «space».carrier",
+						"∀x:(D → A). x ∈ basis ⇒ module_sum(F.add, F.zero, S, λm:D. x(m) * p(m)) = F.zero",
+					},
+					Conclusion: "module_sum(F.add, F.zero, S, λm:D. v(m) * p(m)) = F.zero",
+				},
+				Derive(func(b *Argument) {
+					p := b.FixAs[Fun[D, A]]("p")
+					test := b.Conjuncts(
+						b.Assume(),
+						"p is a coordinate vector",
+						"p pairs to zero with the basis")
+					imageOfP := b.Have(
+						"each point of P gives a vector h(x)",
+						"∀x:C. x ∈ P ⇒ h(x) ∈ image(h, P)",
+						BySets(Normalized))
+					inSpan := b.Have(
+						"every h(x) lies in the span of the basis",
+						"∀x:C. x ∈ P ⇒ h(x) ∈ module_span(field_ring(F), «space», basis)",
+						By(
+							imageOfP,
+							spans,
+							At(
+								submodule.SubsetSpan.Inst(TypeBinder.BindA[A](), TypeBinder.BindB[Fun[D, A]]()),
+								b.TermAs[RingOps[A]]("field_ring(F)"),
+								b.Term("«space»"),
+								b.TermAs[Set[Fun[D, A]]]("image(h, P)")),
+							set_basic.SubsetDef))
+					annihilates := b.Have(
+						"so p pairs to zero with every h(x)",
+						"∀x:C. x ∈ P ⇒ module_sum(F.add, F.zero, S, λm:D. h(x, m) * p(m)) = F.zero",
+						Derive(func(c *Argument) {
+							x := c.FixAs[C]("x")
+							inP := c.Assume()
+							c.Show(
+								"a pairing vanishing on a set vanishes on its span",
+								By(
+									scalars,
+									finiteS,
+									inP,
+									inSpan.At(x),
+									test[1],
+									test[0],
+									basisInSpace,
+									StandardPairingVanishesOnSpan,
+									field.FieldRingDef))
+						}))
+					b.Show(
+						"hence p pairs to zero with v",
+						By(test[0], annihilates, vanishing.At(p)))
+				}))
+			inBasisSpan := a.Have(
+				"so v lies in the span of the basis",
+				"v ∈ module_span(field_ring(F), «space», basis)",
+				By(F, finiteS, basisInSpace, target, independent, testOnBasis, detectsSpan))
+			space := a.Have(
+				"the coordinate vectors form a module",
+				"module_on(field_ring(F), «space»)",
+				By(scalars, free_module.FreeModuleOn))
+			identity := a.Have(
+				"the basis is its own image under the identity",
+				"image(λi:(D → A). i, basis) = basis",
+				By(set_image.ImageIdentity))
+			indexed := a.Have(
+				"so v lies in the span of the basis indexed by itself",
+				"v ∈ module_span(field_ring(F), «space», image(λi:(D → A). i, basis))",
+				By(Normalized, inBasisSpan, identity))
+			weights, combination := a.ObtainAs[Fun[Fun[D, A], A]](
+				"choose the coordinates of v in the basis",
+				"∃c:((D → A) → A). "+
+					"    (∀i:(D → A). i ∈ basis ⇒ c(i) ∈ field_ring(F).carrier) ∧ "+
+					"    v = module_sum(«space».add, «space».zero, basis, λi:(D → A). «space».smul(c(i), i))",
+				By(
+					space,
+					finiteBasis,
+					basisInSpace,
+					indexed,
+					Where(
+						FiniteFamilySpan,
+						"f",
+						a.TermAs[Fun[Fun[D, A], Fun[D, A]]]("λi:(D → A). i")),
+					set_basic.SubsetDef),
+				Named("weights"))
+			coordinates := a.Conjuncts(
+				combination,
+				"the weights are scalars",
+				"the weights express v in the basis")
+			weightsIn, expansion := coordinates[0], coordinates[1]
+			selection, selectionDef := a.LetAs[Fun[Fun[D, A], C]](
+				"select", "λi:(D → A). εx:C. x ∈ P ∧ h(x) = i")
+			selected := a.Have(
+				"each basis vector is h at its selected point of P",
+				"∀i:(D → A). i ∈ basis ⇒ select(i) ∈ P ∧ h(select(i)) = i",
+				Derive(func(b *Argument) {
+					b.FixAs[Fun[D, A]]("i")
+					inBasis := b.Assume()
+					preimage := b.Have(
+						"a basis vector is some h(x) with x in P",
+						"∃x:C. x ∈ P ∧ h(x) = i",
+						BySets(Normalized, available, inBasis))
+					b.Show(
+						"the selection chooses such a point",
+						selectionDef.Rw(),
+						By(preimage))
+				}))
+			scaledIn := a.Have(
+				"each scaled basis vector lies in F^S",
+				"∀i:(D → A). i ∈ basis ⇒ «space».smul(weights(i), i) ∈ «space».carrier",
+				By(space, basisInSpace, weightsIn, module.SmulIn, set_basic.SubsetDef))
+			a.Take(basis)
+			a.Take(selection)
+			a.Take(weights)
+			a.Show(
+				"the basis, the selected points and the weights interpolate v",
+				SplitConjAll(
+					Case(
+						"the basis is finite",
+						By(finiteBasis)),
+					Case(
+						"the dimension bounds its size",
+						By(basisBound)),
+					Case(
+						"each selected point lies in P and each weight in the field",
+						By(weightsIn, selected, field.FieldRingDef)),
+					Case(
+						"the combination gives every coordinate of v",
+						Derive(func(b *Argument) {
+							b.FixAs[D]("m")
+							projection := b.Have(
+								"reading the coordinate at m is linear",
+								"module_homomorphism(field_ring(F), «space», regular_module(field_ring(F)), λu:(D → A). u(m))",
+								By(scalars, free_module.CoordinateProjectionLinear))
+							readSum := b.Have(
+								"so the coordinate of the combination is the sum of the coordinates",
+								"module_sum(«space».add, «space».zero, basis, λi:(D → A). «space».smul(weights(i), i), m) = "+
+									"module_sum(regular_module(field_ring(F)).add, "+
+									"    regular_module(field_ring(F)).zero, "+
+									"    basis, "+
+									"    λi:(D → A). «space».smul(weights(i), i, m))",
+								By(Normalized, projection, finiteBasis, scaledIn, module_homomorphism.HomSum))
+							pointwise := b.Have(
+								"a scaled basis vector has the weight times h at the selected point as coordinate",
+								"∀i:(D → A). i ∈ basis ⇒ «space».smul(weights(i), i, m) = weights(i) * h(select(i), m)",
+								By(Normalized, selected, free_module.FreeModulePointwise, field.FieldRingDef))
+							termwise := b.Have(
+								"the two coordinate sums agree term by term",
+								"module_sum(regular_module(field_ring(F)).add, "+
+									"    regular_module(field_ring(F)).zero, "+
+									"    basis, "+
+									"    λi:(D → A). «space».smul(weights(i), i, m)) = "+
+									"module_sum(regular_module(field_ring(F)).add, "+
+									"    regular_module(field_ring(F)).zero, "+
+									"    basis, "+
+									"    λi:(D → A). F.mul(weights(i), h(select(i), m)))",
+								By(pointwise, finite_sum.ModuleSumCongruence))
+							coordinate := b.Have(
+								"so the coordinate of v at m is the weighted sum",
+								"v(m) = "+
+									"module_sum(regular_module(field_ring(F)).add, "+
+									"    regular_module(field_ring(F)).zero, "+
+									"    basis, "+
+									"    λi:(D → A). weights(i) * h(select(i), m))",
+								By(expansion, readSum, termwise))
+							b.Show(
+								"the sums of the regular module are the field's",
+								By(
+									coordinate,
+									module_record.RegularModuleDef,
+									module_record.ModAddDef,
+									module_record.ModZeroDef,
+									field.FieldRingDef))
+						}))))
+		})
 	}),
 })}

@@ -870,8 +870,7 @@ var ProductNonnegIntegral = productNonnegIntegralThm{family.Add(registry.ProofEn
 			Hypotheses: []string{
 				"measure_on(Ω, S, μ)",
 				"measure_on(V, T, ν)",
-				"measurable_map(Ω, S, V, T, F)",
-				"∀E:set(B). E ∈ T ⇒ ν(E) = μ(preimage_on(Ω, F, E))",
+				"measure_preserving(Ω, S, μ, V, T, ν, F)",
 				"extended_measurable(V, T, h)",
 			},
 			Conclusion: "extended_measurable(Ω, S, λx:A. h(F(x))) ∧ " +
@@ -886,7 +885,7 @@ var ProductNonnegIntegral = productNonnegIntegralThm{family.Add(registry.ProofEn
 			ν *Arrow[Set[B], ExtendedNonnegReal],
 			F *Arrow[A, B],
 			h *Arrow[B, ExtendedNonnegReal],
-			source, target, fmap, masses, measurable Fact,
+			source, target, preserving, measurable Fact,
 		) {
 			pulled := a.TermAs[Fun[A, ExtendedNonnegReal]]("λx:A. h(F(x))")
 			pulledMeasurable := a.Have(
@@ -894,7 +893,10 @@ var ProductNonnegIntegral = productNonnegIntegralThm{family.Add(registry.ProofEn
 				"extended_measurable(Ω, S, λx:A. h(F(x)))",
 				By(
 					Normalized,
-					fmap,
+					a.Conjuncts(
+						a.Unfolded(preserving, measure_space.MeasurePreservingDef),
+						"F is measurable",
+						"and carries μ to ν")[0],
 					measurable,
 					functions.ComposeApply.At(h, F),
 					measurable_function.ExtendedMeasurableDef.At(V, T, h),
@@ -907,8 +909,7 @@ var ProductNonnegIntegral = productNonnegIntegralThm{family.Add(registry.ProofEn
 					pulledMeasurable,
 					source,
 					target,
-					fmap,
-					masses,
+					preserving,
 					measurable,
 					nonneg_integral.NonnegIntegralPushforward.At(Ω, S, μ, V, T, ν, F, h)))
 		})
@@ -921,10 +922,14 @@ var ProductNonnegIntegral = productNonnegIntegralThm{family.Add(registry.ProofEn
 				"∀T:set(set(B)). " +
 				"∀ν:(set(B) → extended_nonneg_real).",
 			Hypotheses: []string{"sigma_finite_on(Ω, S, μ)", "sigma_finite_on(V, T, ν)"},
-			Conclusion: "measurable_map(set_cross(V, Ω), «reverseP», set_cross(Ω, V), «P», «swap») ∧ " +
-				"image(«swap», set_cross(V, Ω)) = set_cross(Ω, V) ∧ " +
-				"(∀E:set(prod(A, B)). " +
-				"    E ∈ «P» ⇒ «mass»(E) = «reverseMass»(preimage_on(set_cross(V, Ω), «swap», E)))",
+			Conclusion: "measure_preserving(set_cross(V, Ω), " +
+				"    «reverseP», " +
+				"    «reverseMass», " +
+				"    set_cross(Ω, V), " +
+				"    «P», " +
+				"    «mass», " +
+				"    «swap») ∧ " +
+				"image(«swap», set_cross(V, Ω)) = set_cross(Ω, V)",
 		}, func(a *Argument, Ω *Expr[Set[A]], S *Expr[Set[Set[A]]], μ *Arrow[Set[A], ExtendedNonnegReal],
 			V *Expr[Set[B]], T *Expr[Set[Set[B]]], ν *Arrow[Set[B], ExtendedNonnegReal], first, second Fact) {
 			K := a.TermAs[Set[Prod[A, B]]]("set_cross(Ω, V)")
@@ -1048,6 +1053,7 @@ var ProductNonnegIntegral = productNonnegIntegralThm{family.Add(registry.ProofEn
 				}))
 			a.Show(
 				"the swap is measurable, onto and preserves product masses",
+				Unfold(measure_space.MeasurePreservingDef),
 				By(measurable, onto, masses))
 		})
 
@@ -1085,11 +1091,15 @@ var ProductNonnegIntegral = productNonnegIntegralThm{family.Add(registry.ProofEn
 					ProductMeasureOn.At(Ω, S, μ, V, T, ν),
 					ProductMeasureOn.At(V, T, ν, Ω, S, μ)))
 			swapping := a.Have(
-				"the swap is measurable and onto, and preserves product masses",
-				"measurable_map(set_cross(V, Ω), «reverseP», set_cross(Ω, V), «P», «swap») ∧ "+
-					"image(«swap», set_cross(V, Ω)) = set_cross(Ω, V) ∧ "+
-					"(∀E:set(prod(A, B)). "+
-					"    E ∈ «P» ⇒ «mass»(E) = «reverseMass»(preimage_on(set_cross(V, Ω), «swap», E)))",
+				"the swap carries the reverse product to the product, and is onto",
+				"measure_preserving(set_cross(V, Ω), "+
+					"    «reverseP», "+
+					"    «reverseMass», "+
+					"    set_cross(Ω, V), "+
+					"    «P», "+
+					"    «mass», "+
+					"    «swap») ∧ "+
+					"image(«swap», set_cross(V, Ω)) = set_cross(Ω, V)",
 				By(first, second, At(swapProduct, Ω, S, μ, V, T, ν)))
 			transfer := a.Have(
 				"the product integral is invariant under exchanging the factors and coordinates",

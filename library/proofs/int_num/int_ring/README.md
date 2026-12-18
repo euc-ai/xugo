@@ -286,3 +286,11 @@ The integer power's defining clauses are `int_num/int_pow`'s
 `MulAssoc` and `LeftDistrib` are the pair that carries Bézout's
 combination step — `e·(p·x) + e·(q·y) = e·(p·x + q·y)` — for both gcd
 chapters, which is the whole reason they are here rather than absent.
+
+Beside the laws stands one fact about integer values on a finite set,
+read wherever an order or a degree is minimized over finitely many
+terms:
+
+| Member | Statement |
+|---|---|
+| `FiniteLeastValue` | An integer function on a nonempty finite set takes a least value. |

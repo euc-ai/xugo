@@ -8,6 +8,7 @@ package godement_germ_families
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
@@ -64,7 +65,7 @@ func (th cechAcyclicDefThm) Inst(bindB, bindA, bindM, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindB, bindA, bindM, bindD)
 }
 
-func (th cechAcyclicDefThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], F Typed[Fun[Type1, ModuleOps[Type0, Type3]]], res Typed[Fun2[Type2, Type3, Type3]]) Fact {
+func (th cechAcyclicDefThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type3]]], res ext.Typed[ext.Fun2[Type2, Type3, Type3]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindD[Type3]()).At(R, C, J, F, res)
 }
 
@@ -80,7 +81,7 @@ func (th godementCechAcyclicThm) Inst(bindB, bindA, bindM, bindI, bindZ, bindD T
 	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD)
 }
 
-func (th godementCechAcyclicThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]]) Fact {
+func (th godementCechAcyclicThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5]()).At(R, C, J, X, P, a, F, res)
 }
 
@@ -92,7 +93,7 @@ func (th godementCechAcyclicThm) Read(instance any) godementCechAcyclicReading {
 	return godementCechAcyclicReading{fact: Read(th.entry, instance)}
 }
 
-func (th godementCechAcyclicReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]]) Fact {
+func (th godementCechAcyclicReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]]) Fact {
 	return th.fact.At(R, X, P, a, F, res)
 }
 
@@ -108,7 +109,7 @@ func (th godementFamiliesIdentityThm) Inst(bindB, bindA, bindM, bindI, bindZ, bi
 	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD)
 }
 
-func (th godementFamiliesIdentityThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U Typed[Type1], s Typed[Fun2[Prod[Type3, Type4], Prod[Type1, Prod[Type4, Type5]], Bool]]) Fact {
+func (th godementFamiliesIdentityThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], U ext.Typed[Type1], s ext.Typed[ext.Fun2[ext.Prod[Type3, Type4], ext.Prod[Type1, ext.Prod[Type4, Type5]], Bool]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5]()).At(R, C, J, X, P, a, F, res, U, s)
 }
 
@@ -123,7 +124,7 @@ func (th godementFamiliesIdentityThm) Read[S interface {
 	return godementFamiliesIdentityReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th godementFamiliesIdentityReading[Car0]) At[Type1, Type2, Type3, Type4, Type5 TypePhantom](J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], U Typed[Type1], s Typed[Fun2[Prod[Type3, Type4], Prod[Type1, Prod[Type4, Type5]], Bool]]) Fact {
+func (th godementFamiliesIdentityReading[Car0]) At[Type1, Type2, Type3, Type4, Type5 TypePhantom](J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], U ext.Typed[Type1], s ext.Typed[ext.Fun2[ext.Prod[Type3, Type4], ext.Prod[Type1, ext.Prod[Type4, Type5]], Bool]]) Fact {
 	return th.fact.At(J, X, P, a, U, s)
 }
 
@@ -139,7 +140,7 @@ func (th godementFamiliesLiftMapThm) Inst(bindB, bindA, bindM, bindI, bindZ, bin
 	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD, bindE, bindH, bindN)
 }
 
-func (th godementFamiliesLiftMapThm) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6, Type7, Type8 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], G Typed[Fun[Type1, ModuleOps[Type0, Type6]]], r Typed[Fun2[Type2, Type6, Type6]], φ Typed[Fun2[Type1, Type5, Type6]], K Typed[Fun[Type1, ModuleOps[Type0, Type7]]], k Typed[Fun2[Type2, Type7, Type7]], L Typed[Fun[Type1, ModuleOps[Type0, Type8]]], l Typed[Fun2[Type2, Type8, Type8]], α Typed[Fun[Type1, Fun3[Type7, Prod[Type3, Type4], Prod[Type1, Prod[Type4, Type5]], Bool]]], β Typed[Fun[Type1, Fun3[Type8, Prod[Type3, Type4], Prod[Type1, Prod[Type4, Type6]], Bool]]]) Fact {
+func (th godementFamiliesLiftMapThm) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6, Type7, Type8 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], G ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type6]]], r ext.Typed[ext.Fun2[Type2, Type6, Type6]], φ ext.Typed[ext.Fun2[Type1, Type5, Type6]], K ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type7]]], k ext.Typed[ext.Fun2[Type2, Type7, Type7]], L ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type8]]], l ext.Typed[ext.Fun2[Type2, Type8, Type8]], α ext.Typed[ext.Fun[Type1, ext.Fun3[Type7, ext.Prod[Type3, Type4], ext.Prod[Type1, ext.Prod[Type4, Type5]], Bool]]], β ext.Typed[ext.Fun[Type1, ext.Fun3[Type8, ext.Prod[Type3, Type4], ext.Prod[Type1, ext.Prod[Type4, Type6]], Bool]]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5](), TypeBinder.BindE[Type6](), TypeBinder.BindH[Type7](), TypeBinder.BindN[Type8]()).At(R, C, J, X, P, a, F, res, G, r, φ, K, k, L, l, α, β)
 }
 
@@ -151,7 +152,7 @@ func (th godementFamiliesLiftMapThm) Read(instance any) godementFamiliesLiftMapR
 	return godementFamiliesLiftMapReading{fact: Read(th.entry, instance)}
 }
 
-func (th godementFamiliesLiftMapReading) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6, Type7, Type8 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], G Typed[Fun[Type1, ModuleOps[Type0, Type6]]], r Typed[Fun2[Type2, Type6, Type6]], φ Typed[Fun2[Type1, Type5, Type6]], K Typed[Fun[Type1, ModuleOps[Type0, Type7]]], k Typed[Fun2[Type2, Type7, Type7]], L Typed[Fun[Type1, ModuleOps[Type0, Type8]]], l Typed[Fun2[Type2, Type8, Type8]], α Typed[Fun[Type1, Fun3[Type7, Prod[Type3, Type4], Prod[Type1, Prod[Type4, Type5]], Bool]]], β Typed[Fun[Type1, Fun3[Type8, Prod[Type3, Type4], Prod[Type1, Prod[Type4, Type6]], Bool]]]) Fact {
+func (th godementFamiliesLiftMapReading) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6, Type7, Type8 TypePhantom](R ext.Typed[RingOps[Type0]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], G ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type6]]], r ext.Typed[ext.Fun2[Type2, Type6, Type6]], φ ext.Typed[ext.Fun2[Type1, Type5, Type6]], K ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type7]]], k ext.Typed[ext.Fun2[Type2, Type7, Type7]], L ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type8]]], l ext.Typed[ext.Fun2[Type2, Type8, Type8]], α ext.Typed[ext.Fun[Type1, ext.Fun3[Type7, ext.Prod[Type3, Type4], ext.Prod[Type1, ext.Prod[Type4, Type5]], Bool]]], β ext.Typed[ext.Fun[Type1, ext.Fun3[Type8, ext.Prod[Type3, Type4], ext.Prod[Type1, ext.Prod[Type4, Type6]], Bool]]]) Fact {
 	return th.fact.At(R, X, P, a, F, res, G, r, φ, K, k, L, l, α, β)
 }
 
@@ -167,7 +168,7 @@ func (th godementFamiliesMapThm) Inst(bindB, bindA, bindM, bindI, bindZ, bindD, 
 	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD, bindE)
 }
 
-func (th godementFamiliesMapThm) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], G Typed[Fun[Type1, ModuleOps[Type0, Type6]]], r Typed[Fun2[Type2, Type6, Type6]], φ Typed[Fun2[Type1, Type5, Type6]]) Fact {
+func (th godementFamiliesMapThm) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], G ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type6]]], r ext.Typed[ext.Fun2[Type2, Type6, Type6]], φ ext.Typed[ext.Fun2[Type1, Type5, Type6]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5](), TypeBinder.BindE[Type6]()).At(R, C, J, X, P, a, F, res, G, r, φ)
 }
 
@@ -179,7 +180,7 @@ func (th godementFamiliesMapThm) Read(instance any) godementFamiliesMapReading {
 	return godementFamiliesMapReading{fact: Read(th.entry, instance)}
 }
 
-func (th godementFamiliesMapReading) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], G Typed[Fun[Type1, ModuleOps[Type0, Type6]]], r Typed[Fun2[Type2, Type6, Type6]], φ Typed[Fun2[Type1, Type5, Type6]]) Fact {
+func (th godementFamiliesMapReading) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6 TypePhantom](R ext.Typed[RingOps[Type0]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], G ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type6]]], r ext.Typed[ext.Fun2[Type2, Type6, Type6]], φ ext.Typed[ext.Fun2[Type1, Type5, Type6]]) Fact {
 	return th.fact.At(R, X, P, a, F, res, G, r, φ)
 }
 
@@ -195,7 +196,7 @@ func (th godementFamiliesMapIsomorphismThm) Inst(bindB, bindA, bindM, bindI, bin
 	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD, bindE)
 }
 
-func (th godementFamiliesMapIsomorphismThm) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], G Typed[Fun[Type1, ModuleOps[Type0, Type6]]], res_ Typed[Fun2[Type2, Type6, Type6]], φ Typed[Fun2[Type1, Type5, Type6]], J Typed[Fun2[Type1, Set[Type2], Bool]], U Typed[Type1]) Fact {
+func (th godementFamiliesMapIsomorphismThm) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], G ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type6]]], res_ ext.Typed[ext.Fun2[Type2, Type6, Type6]], φ ext.Typed[ext.Fun2[Type1, Type5, Type6]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], U ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5](), TypeBinder.BindE[Type6]()).At(R, C, X, P, a, F, res, G, res_, φ, J, U)
 }
 
@@ -207,7 +208,7 @@ func (th godementFamiliesMapIsomorphismThm) Read(instance any) godementFamiliesM
 	return godementFamiliesMapIsomorphismReading{fact: Read(th.entry, instance)}
 }
 
-func (th godementFamiliesMapIsomorphismReading) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], G Typed[Fun[Type1, ModuleOps[Type0, Type6]]], res_ Typed[Fun2[Type2, Type6, Type6]], φ Typed[Fun2[Type1, Type5, Type6]], U Typed[Type1]) Fact {
+func (th godementFamiliesMapIsomorphismReading) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6 TypePhantom](R ext.Typed[RingOps[Type0]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], G ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type6]]], res_ ext.Typed[ext.Fun2[Type2, Type6, Type6]], φ ext.Typed[ext.Fun2[Type1, Type5, Type6]], U ext.Typed[Type1]) Fact {
 	return th.fact.At(R, X, P, a, F, res, G, res_, φ, U)
 }
 
@@ -223,7 +224,7 @@ func (th godementFamiliesPresheafThm) Inst(bindB, bindA, bindM, bindI, bindZ, bi
 	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD)
 }
 
-func (th godementFamiliesPresheafThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]]) Fact {
+func (th godementFamiliesPresheafThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5]()).At(R, C, J, X, P, a, F, res)
 }
 
@@ -235,7 +236,7 @@ func (th godementFamiliesPresheafThm) Read(instance any) godementFamiliesPreshea
 	return godementFamiliesPresheafReading{fact: Read(th.entry, instance)}
 }
 
-func (th godementFamiliesPresheafReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]]) Fact {
+func (th godementFamiliesPresheafReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]]) Fact {
 	return th.fact.At(R, J, X, P, a, F, res)
 }
 
@@ -251,7 +252,7 @@ func (th godementFamiliesSheafThm) Inst(bindB, bindA, bindM, bindI, bindZ, bindD
 	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD)
 }
 
-func (th godementFamiliesSheafThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]]) Fact {
+func (th godementFamiliesSheafThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5]()).At(R, C, J, X, P, a, F, res)
 }
 
@@ -263,7 +264,7 @@ func (th godementFamiliesSheafThm) Read(instance any) godementFamiliesSheafReadi
 	return godementFamiliesSheafReading{fact: Read(th.entry, instance)}
 }
 
-func (th godementFamiliesSheafReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]]) Fact {
+func (th godementFamiliesSheafReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]]) Fact {
 	return th.fact.At(R, X, P, a, F, res)
 }
 
@@ -279,7 +280,7 @@ func (th godementFamiliesShortExactThm) Inst(bindB, bindA, bindM, bindI, bindZ, 
 	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD, bindE, bindH)
 }
 
-func (th godementFamiliesShortExactThm) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6, Type7 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F_ Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res_ Typed[Fun2[Type2, Type5, Type5]], F Typed[Fun[Type1, ModuleOps[Type0, Type6]]], res Typed[Fun2[Type2, Type6, Type6]], F__ Typed[Fun[Type1, ModuleOps[Type0, Type7]]], res__ Typed[Fun2[Type2, Type7, Type7]], i Typed[Fun2[Type1, Type5, Type6]], p Typed[Fun2[Type1, Type6, Type7]], U Typed[Type1]) Fact {
+func (th godementFamiliesShortExactThm) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6, Type7 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F_ ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res_ ext.Typed[ext.Fun2[Type2, Type5, Type5]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type6]]], res ext.Typed[ext.Fun2[Type2, Type6, Type6]], F__ ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type7]]], res__ ext.Typed[ext.Fun2[Type2, Type7, Type7]], i ext.Typed[ext.Fun2[Type1, Type5, Type6]], p ext.Typed[ext.Fun2[Type1, Type6, Type7]], U ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5](), TypeBinder.BindE[Type6](), TypeBinder.BindH[Type7]()).At(R, C, J, X, P, a, F_, res_, F, res, F__, res__, i, p, U)
 }
 
@@ -291,7 +292,7 @@ func (th godementFamiliesShortExactThm) Read(instance any) godementFamiliesShort
 	return godementFamiliesShortExactReading{fact: Read(th.entry, instance)}
 }
 
-func (th godementFamiliesShortExactReading) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6, Type7 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F_ Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res_ Typed[Fun2[Type2, Type5, Type5]], F Typed[Fun[Type1, ModuleOps[Type0, Type6]]], res Typed[Fun2[Type2, Type6, Type6]], F__ Typed[Fun[Type1, ModuleOps[Type0, Type7]]], res__ Typed[Fun2[Type2, Type7, Type7]], i Typed[Fun2[Type1, Type5, Type6]], p Typed[Fun2[Type1, Type6, Type7]], U Typed[Type1]) Fact {
+func (th godementFamiliesShortExactReading) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6, Type7 TypePhantom](R ext.Typed[RingOps[Type0]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F_ ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res_ ext.Typed[ext.Fun2[Type2, Type5, Type5]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type6]]], res ext.Typed[ext.Fun2[Type2, Type6, Type6]], F__ ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type7]]], res__ ext.Typed[ext.Fun2[Type2, Type7, Type7]], i ext.Typed[ext.Fun2[Type1, Type5, Type6]], p ext.Typed[ext.Fun2[Type1, Type6, Type7]], U ext.Typed[Type1]) Fact {
 	return th.fact.At(R, X, P, a, F_, res_, F, res, F__, res__, i, p, U)
 }
 
@@ -307,7 +308,7 @@ func (th godementFamiliesSquareThm) Inst(bindB, bindA, bindM, bindI, bindZ, bind
 	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD, bindE, bindH, bindG)
 }
 
-func (th godementFamiliesSquareThm) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6, Type7, Type8 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], L Typed[Fun[Type1, ModuleOps[Type0, Type6]]], l Typed[Fun2[Type2, Type6, Type6]], N Typed[Fun[Type1, ModuleOps[Type0, Type7]]], r Typed[Fun2[Type2, Type7, Type7]], T Typed[Fun[Type1, ModuleOps[Type0, Type8]]], t Typed[Fun2[Type2, Type8, Type8]], f Typed[Fun2[Type1, Type5, Type6]], g Typed[Fun2[Type1, Type6, Type8]], p Typed[Fun2[Type1, Type5, Type7]], v Typed[Fun2[Type1, Type7, Type8]], U Typed[Type1], s Typed[Fun2[Prod[Type3, Type4], Prod[Type1, Prod[Type4, Type5]], Bool]]) Fact {
+func (th godementFamiliesSquareThm) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6, Type7, Type8 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], L ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type6]]], l ext.Typed[ext.Fun2[Type2, Type6, Type6]], N ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type7]]], r ext.Typed[ext.Fun2[Type2, Type7, Type7]], T ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type8]]], t ext.Typed[ext.Fun2[Type2, Type8, Type8]], f ext.Typed[ext.Fun2[Type1, Type5, Type6]], g ext.Typed[ext.Fun2[Type1, Type6, Type8]], p ext.Typed[ext.Fun2[Type1, Type5, Type7]], v ext.Typed[ext.Fun2[Type1, Type7, Type8]], U ext.Typed[Type1], s ext.Typed[ext.Fun2[ext.Prod[Type3, Type4], ext.Prod[Type1, ext.Prod[Type4, Type5]], Bool]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5](), TypeBinder.BindE[Type6](), TypeBinder.BindH[Type7](), TypeBinder.BindG[Type8]()).At(R, C, J, X, P, a, F, res, L, l, N, r, T, t, f, g, p, v, U, s)
 }
 
@@ -322,7 +323,7 @@ func (th godementFamiliesSquareThm) Read[S interface {
 	return godementFamiliesSquareReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th godementFamiliesSquareReading[Car0]) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6, Type7, Type8 TypePhantom](J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], L Typed[Fun[Type1, ModuleOps[Type0, Type6]]], l Typed[Fun2[Type2, Type6, Type6]], N Typed[Fun[Type1, ModuleOps[Type0, Type7]]], r Typed[Fun2[Type2, Type7, Type7]], T Typed[Fun[Type1, ModuleOps[Type0, Type8]]], t Typed[Fun2[Type2, Type8, Type8]], f Typed[Fun2[Type1, Type5, Type6]], g Typed[Fun2[Type1, Type6, Type8]], p Typed[Fun2[Type1, Type5, Type7]], v Typed[Fun2[Type1, Type7, Type8]], U Typed[Type1], s Typed[Fun2[Prod[Type3, Type4], Prod[Type1, Prod[Type4, Type5]], Bool]]) Fact {
+func (th godementFamiliesSquareReading[Car0]) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6, Type7, Type8 TypePhantom](J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], L ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type6]]], l ext.Typed[ext.Fun2[Type2, Type6, Type6]], N ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type7]]], r ext.Typed[ext.Fun2[Type2, Type7, Type7]], T ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type8]]], t ext.Typed[ext.Fun2[Type2, Type8, Type8]], f ext.Typed[ext.Fun2[Type1, Type5, Type6]], g ext.Typed[ext.Fun2[Type1, Type6, Type8]], p ext.Typed[ext.Fun2[Type1, Type5, Type7]], v ext.Typed[ext.Fun2[Type1, Type7, Type8]], U ext.Typed[Type1], s ext.Typed[ext.Fun2[ext.Prod[Type3, Type4], ext.Prod[Type1, ext.Prod[Type4, Type5]], Bool]]) Fact {
 	return th.fact.At(J, X, P, a, L, l, N, r, T, t, f, g, p, v, U, s)
 }
 
@@ -338,7 +339,7 @@ func (th godementFamiliesUnitSquareThm) Inst(bindB, bindA, bindM, bindI, bindZ, 
 	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD, bindE)
 }
 
-func (th godementFamiliesUnitSquareThm) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], G Typed[Fun[Type1, ModuleOps[Type0, Type6]]], r Typed[Fun2[Type2, Type6, Type6]], φ Typed[Fun2[Type1, Type5, Type6]], U Typed[Type1], s Typed[Type5]) Fact {
+func (th godementFamiliesUnitSquareThm) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], G ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type6]]], r ext.Typed[ext.Fun2[Type2, Type6, Type6]], φ ext.Typed[ext.Fun2[Type1, Type5, Type6]], U ext.Typed[Type1], s ext.Typed[Type5]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5](), TypeBinder.BindE[Type6]()).At(R, C, J, X, P, a, F, res, G, r, φ, U, s)
 }
 
@@ -353,7 +354,7 @@ func (th godementFamiliesUnitSquareThm) Read[S interface {
 	return godementFamiliesUnitSquareReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th godementFamiliesUnitSquareReading[Car0]) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6 TypePhantom](J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], G Typed[Fun[Type1, ModuleOps[Type0, Type6]]], r Typed[Fun2[Type2, Type6, Type6]], φ Typed[Fun2[Type1, Type5, Type6]], U *Member[Type1, on.Any], s Typed[Type5]) proof.PremiseGroup {
+func (th godementFamiliesUnitSquareReading[Car0]) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6 TypePhantom](J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], G ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type6]]], r ext.Typed[ext.Fun2[Type2, Type6, Type6]], φ ext.Typed[ext.Fun2[Type1, Type5, Type6]], U *proof.Member[Type1, on.Any], s ext.Typed[Type5]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(J, X, P, a, G, r, φ, U, s), U)
 }
 
@@ -369,7 +370,7 @@ func (th godementFamilyCounitThm) Inst(bindB, bindA, bindM, bindI, bindZ, bindD 
 	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD)
 }
 
-func (th godementFamilyCounitThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]]) Fact {
+func (th godementFamilyCounitThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5]()).At(R, C, J, X, P, a, F, res)
 }
 
@@ -381,7 +382,7 @@ func (th godementFamilyCounitThm) Read(instance any) godementFamilyCounitReading
 	return godementFamilyCounitReading{fact: Read(th.entry, instance)}
 }
 
-func (th godementFamilyCounitReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]]) Fact {
+func (th godementFamilyCounitReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]]) Fact {
 	return th.fact.At(R, X, P, a, F, res)
 }
 
@@ -397,7 +398,7 @@ func (th godementFamilyMembershipThm) Inst(bindA, bindM, bindI, bindZ, bindB, bi
 	return Inst(th.entry, bindA, bindM, bindI, bindZ, bindB, bindD)
 }
 
-func (th godementFamilyMembershipThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](C Typed[CategoryOps[Type0, Type1]], X Typed[Set[Type2]], P Typed[Fun3[Type2, Type0, Type3, Bool]], a Typed[Fun3[Type2, Type1, Type3, Type3]], F Typed[Fun[Type0, ModuleOps[Type4, Type5]]], res Typed[Fun2[Type1, Type5, Type5]], U Typed[Type0], s Typed[Fun2[Prod[Type2, Type3], Prod[Type0, Prod[Type3, Type5]], Bool]]) Fact {
+func (th godementFamilyMembershipThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]], X ext.Typed[ext.Set[Type2]], P ext.Typed[ext.Fun3[Type2, Type0, Type3, Bool]], a ext.Typed[ext.Fun3[Type2, Type1, Type3, Type3]], F ext.Typed[ext.Fun[Type0, ModuleOps[Type4, Type5]]], res ext.Typed[ext.Fun2[Type1, Type5, Type5]], U ext.Typed[Type0], s ext.Typed[ext.Fun2[ext.Prod[Type2, Type3], ext.Prod[Type0, ext.Prod[Type3, Type5]], Bool]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1](), TypeBinder.BindI[Type2](), TypeBinder.BindZ[Type3](), TypeBinder.BindB[Type4](), TypeBinder.BindD[Type5]()).At(C, X, P, a, F, res, U, s)
 }
 
@@ -413,7 +414,7 @@ func (th godementFamilyProjectionThm) Inst(bindB, bindA, bindM, bindI, bindZ, bi
 	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD)
 }
 
-func (th godementFamilyProjectionThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U Typed[Type1], q Typed[Prod[Type3, Type4]]) Fact {
+func (th godementFamilyProjectionThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], U ext.Typed[Type1], q ext.Typed[ext.Prod[Type3, Type4]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5]()).At(R, C, J, X, P, a, F, res, U, q)
 }
 
@@ -425,7 +426,7 @@ func (th godementFamilyProjectionThm) Read(instance any) godementFamilyProjectio
 	return godementFamilyProjectionReading{fact: Read(th.entry, instance)}
 }
 
-func (th godementFamilyProjectionReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U *Member[Type1, on.Any], q Typed[Prod[Type3, Type4]]) proof.PremiseGroup {
+func (th godementFamilyProjectionReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], U *proof.Member[Type1, on.Any], q ext.Typed[ext.Prod[Type3, Type4]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(R, X, P, a, F, res, U, q), U)
 }
 
@@ -441,7 +442,7 @@ func (th godementReadLeafThm) Inst(bindB, bindA, bindM, bindI, bindZ, bindD Type
 	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD)
 }
 
-func (th godementReadLeafThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U Typed[Type1], σ Typed[Set[Fun[Prod[Nat, Fun[Nat, Prod[Type3, Type4]]], Prod[Type1, Prod[Type4, Type5]]]]], τ Typed[Fun[Prod[Nat, Fun[Nat, Prod[Type3, Type4]]], Prod[Type1, Prod[Type4, Type5]]]], q Typed[Prod[Type3, Type4]]) Fact {
+func (th godementReadLeafThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], U ext.Typed[Type1], σ ext.Typed[ext.Set[ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type3, Type4]]], ext.Prod[Type1, ext.Prod[Type4, Type5]]]]], τ ext.Typed[ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type3, Type4]]], ext.Prod[Type1, ext.Prod[Type4, Type5]]]], q ext.Typed[ext.Prod[Type3, Type4]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5]()).At(R, C, J, X, P, a, F, res, U, σ, τ, q)
 }
 
@@ -456,7 +457,7 @@ func (th godementReadLeafThm) Read[S interface {
 	return godementReadLeafReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th godementReadLeafReading[Car0]) At[Type1, Type2, Type3, Type4, Type5 TypePhantom](J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], U Typed[Type1], σ Typed[Set[Fun[Prod[Nat, Fun[Nat, Prod[Type3, Type4]]], Prod[Type1, Prod[Type4, Type5]]]]], τ Typed[Fun[Prod[Nat, Fun[Nat, Prod[Type3, Type4]]], Prod[Type1, Prod[Type4, Type5]]]], q Typed[Prod[Type3, Type4]]) Fact {
+func (th godementReadLeafReading[Car0]) At[Type1, Type2, Type3, Type4, Type5 TypePhantom](J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], U ext.Typed[Type1], σ ext.Typed[ext.Set[ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type3, Type4]]], ext.Prod[Type1, ext.Prod[Type4, Type5]]]]], τ ext.Typed[ext.Fun[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type3, Type4]]], ext.Prod[Type1, ext.Prod[Type4, Type5]]]], q ext.Typed[ext.Prod[Type3, Type4]]) Fact {
 	return th.fact.At(J, X, P, a, U, σ, τ, q)
 }
 
@@ -472,7 +473,7 @@ func (th godementSectionGermsLinearThm) Inst(bindB, bindA, bindM, bindI, bindZ, 
 	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD)
 }
 
-func (th godementSectionGermsLinearThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U Typed[Type1]) Fact {
+func (th godementSectionGermsLinearThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], U ext.Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5]()).At(R, C, J, X, P, a, F, res, U)
 }
 
@@ -487,7 +488,7 @@ func (th godementSectionGermsLinearThm) Read[S interface {
 	return godementSectionGermsLinearReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th godementSectionGermsLinearReading[Car0]) At[Type1, Type2, Type3, Type4 TypePhantom](J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], U *Member[Type1, on.Any]) proof.PremiseGroup {
+func (th godementSectionGermsLinearReading[Car0]) At[Type1, Type2, Type3, Type4 TypePhantom](J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], U *proof.Member[Type1, on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(J, X, P, a, U), U)
 }
 
@@ -503,7 +504,7 @@ func (th godementSectionGermsNaturalThm) Inst(bindB, bindA, bindM, bindI, bindZ,
 	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD)
 }
 
-func (th godementSectionGermsNaturalThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]]) Fact {
+func (th godementSectionGermsNaturalThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5]()).At(R, C, J, X, P, a, F, res)
 }
 
@@ -515,7 +516,7 @@ func (th godementSectionGermsNaturalThm) Read(instance any) godementSectionGerms
 	return godementSectionGermsNaturalReading{fact: Read(th.entry, instance)}
 }
 
-func (th godementSectionGermsNaturalReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]]) Fact {
+func (th godementSectionGermsNaturalReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]]) Fact {
 	return th.fact.At(R, X, P, a, F, res)
 }
 
@@ -535,7 +536,7 @@ func (th godementSheafDefThm) Inst(bindA, bindM, bindI, bindZ, bindB, bindD Type
 	return Inst(th.entry, bindA, bindM, bindI, bindZ, bindB, bindD)
 }
 
-func (th godementSheafDefThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](C Typed[CategoryOps[Type0, Type1]], X Typed[Set[Type2]], P Typed[Fun3[Type2, Type0, Type3, Bool]], a Typed[Fun3[Type2, Type1, Type3, Type3]], F Typed[Fun[Type0, ModuleOps[Type4, Type5]]], res Typed[Fun2[Type1, Type5, Type5]], W Typed[Type0]) Fact {
+func (th godementSheafDefThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]], X ext.Typed[ext.Set[Type2]], P ext.Typed[ext.Fun3[Type2, Type0, Type3, Bool]], a ext.Typed[ext.Fun3[Type2, Type1, Type3, Type3]], F ext.Typed[ext.Fun[Type0, ModuleOps[Type4, Type5]]], res ext.Typed[ext.Fun2[Type1, Type5, Type5]], W ext.Typed[Type0]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1](), TypeBinder.BindI[Type2](), TypeBinder.BindZ[Type3](), TypeBinder.BindB[Type4](), TypeBinder.BindD[Type5]()).At(C, X, P, a, F, res, W)
 }
 
@@ -555,7 +556,7 @@ func (th godementSheafRestrictionDefThm) Inst(bindA, bindM, bindI, bindZ, bindB,
 	return Inst(th.entry, bindA, bindM, bindI, bindZ, bindB, bindD)
 }
 
-func (th godementSheafRestrictionDefThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](C Typed[CategoryOps[Type0, Type1]], X Typed[Set[Type2]], P Typed[Fun3[Type2, Type0, Type3, Bool]], a Typed[Fun3[Type2, Type1, Type3, Type3]], F Typed[Fun[Type0, ModuleOps[Type4, Type5]]], res Typed[Fun2[Type1, Type5, Type5]]) Fact {
+func (th godementSheafRestrictionDefThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]], X ext.Typed[ext.Set[Type2]], P ext.Typed[ext.Fun3[Type2, Type0, Type3, Bool]], a ext.Typed[ext.Fun3[Type2, Type1, Type3, Type3]], F ext.Typed[ext.Fun[Type0, ModuleOps[Type4, Type5]]], res ext.Typed[ext.Fun2[Type1, Type5, Type5]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1](), TypeBinder.BindI[Type2](), TypeBinder.BindZ[Type3](), TypeBinder.BindB[Type4](), TypeBinder.BindD[Type5]()).At(C, X, P, a, F, res)
 }
 
@@ -571,7 +572,7 @@ func (th godementCounitGermCombinationThm) Inst(bindB, bindA, bindM, bindI, bind
 	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD)
 }
 
-func (th godementCounitGermCombinationThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], i Typed[Type3], U, V, W Typed[Type1], x, y, w Typed[Type4], u, v Typed[Type0], s, t, r Typed[Fun2[Prod[Type3, Type4], Prod[Type1, Prod[Type4, Type5]], Bool]]) Fact {
+func (th godementCounitGermCombinationThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], i ext.Typed[Type3], U, V, W ext.Typed[Type1], x, y, w ext.Typed[Type4], u, v ext.Typed[Type0], s, t, r ext.Typed[ext.Fun2[ext.Prod[Type3, Type4], ext.Prod[Type1, ext.Prod[Type4, Type5]], Bool]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5]()).At(R, C, J, X, P, a, F, res, i, U, V, W, x, y, w, u, v, s, t, r)
 }
 
@@ -583,7 +584,7 @@ func (th godementCounitGermCombinationThm) Read(instance any) godementCounitGerm
 	return godementCounitGermCombinationReading{fact: Read(th.entry, instance)}
 }
 
-func (th godementCounitGermCombinationReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], i Typed[Type3], U, V, W *Member[Type1, on.Any], x, y, w Typed[Type4], u, v Typed[Type0], s, t, r Typed[Fun2[Prod[Type3, Type4], Prod[Type1, Prod[Type4, Type5]], Bool]]) proof.PremiseGroup {
+func (th godementCounitGermCombinationReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], i ext.Typed[Type3], U, V, W *proof.Member[Type1, on.Any], x, y, w ext.Typed[Type4], u, v ext.Typed[Type0], s, t, r ext.Typed[ext.Fun2[ext.Prod[Type3, Type4], ext.Prod[Type1, ext.Prod[Type4, Type5]], Bool]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(R, X, P, a, F, res, i, U, V, W, x, y, w, u, v, s, t, r), U, V, W)
 }
 
@@ -599,7 +600,7 @@ func (th godementCounitOnGermThm) Inst(bindB, bindA, bindM, bindI, bindZ, bindD 
 	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD)
 }
 
-func (th godementCounitOnGermThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], i Typed[Type3], U Typed[Type1], x Typed[Type4], s Typed[Fun2[Prod[Type3, Type4], Prod[Type1, Prod[Type4, Type5]], Bool]]) Fact {
+func (th godementCounitOnGermThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], i ext.Typed[Type3], U ext.Typed[Type1], x ext.Typed[Type4], s ext.Typed[ext.Fun2[ext.Prod[Type3, Type4], ext.Prod[Type1, ext.Prod[Type4, Type5]], Bool]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5]()).At(R, C, J, X, P, a, F, res, i, U, x, s)
 }
 
@@ -611,7 +612,7 @@ func (th godementCounitOnGermThm) Read(instance any) godementCounitOnGermReading
 	return godementCounitOnGermReading{fact: Read(th.entry, instance)}
 }
 
-func (th godementCounitOnGermReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], i Typed[Type3], U *Member[Type1, on.Any], x Typed[Type4], s Typed[Fun2[Prod[Type3, Type4], Prod[Type1, Prod[Type4, Type5]], Bool]]) proof.PremiseGroup {
+func (th godementCounitOnGermReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], i ext.Typed[Type3], U *proof.Member[Type1, on.Any], x ext.Typed[Type4], s ext.Typed[ext.Fun2[ext.Prod[Type3, Type4], ext.Prod[Type1, ext.Prod[Type4, Type5]], Bool]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(R, X, P, a, F, res, i, U, x, s), U)
 }
 
@@ -627,7 +628,7 @@ func (th godementCoverFibreDecompositionThm) Inst(bindA, bindM, bindI, bindZ Typ
 	return Inst(th.entry, bindA, bindM, bindI, bindZ)
 }
 
-func (th godementCoverFibreDecompositionThm) At[Type0, Type1, Type2, Type3 TypePhantom](C Typed[CategoryOps[Type0, Type1]], J Typed[Fun2[Type0, Set[Type1], Bool]], X Typed[Set[Type2]], P Typed[Fun3[Type2, Type0, Type3, Bool]], a Typed[Fun3[Type2, Type1, Type3, Type3]], U Typed[Type0], S Typed[Set[Type1]], n Typed[Nat], K Typed[Set[Prod[Nat, Fun[Nat, Prod[Type1, Type1]]]]]) Fact {
+func (th godementCoverFibreDecompositionThm) At[Type0, Type1, Type2, Type3 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]], J ext.Typed[ext.Fun2[Type0, ext.Set[Type1], Bool]], X ext.Typed[ext.Set[Type2]], P ext.Typed[ext.Fun3[Type2, Type0, Type3, Bool]], a ext.Typed[ext.Fun3[Type2, Type1, Type3, Type3]], U ext.Typed[Type0], S ext.Typed[ext.Set[Type1]], n ext.Typed[Nat], K ext.Typed[ext.Set[ext.Prod[Nat, ext.Fun[Nat, ext.Prod[Type1, Type1]]]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1](), TypeBinder.BindI[Type2](), TypeBinder.BindZ[Type3]()).At(C, J, X, P, a, U, S, n, K)
 }
 
@@ -639,7 +640,7 @@ func (th godementCoverFibreDecompositionThm) Read(instance any) godementCoverFib
 	return godementCoverFibreDecompositionReading{fact: Read(th.entry, instance)}
 }
 
-func (th godementCoverFibreDecompositionReading) At[Type0, Type1, Type2, Type3 TypePhantom](J Typed[Fun2[Type0, Set[Type1], Bool]], X Typed[Set[Type2]], P Typed[Fun3[Type2, Type0, Type3, Bool]], a Typed[Fun3[Type2, Type1, Type3, Type3]], U Typed[Type0]) Fact {
+func (th godementCoverFibreDecompositionReading) At[Type0, Type1, Type2, Type3 TypePhantom](J ext.Typed[ext.Fun2[Type0, ext.Set[Type1], Bool]], X ext.Typed[ext.Set[Type2]], P ext.Typed[ext.Fun3[Type2, Type0, Type3, Bool]], a ext.Typed[ext.Fun3[Type2, Type1, Type3, Type3]], U ext.Typed[Type0]) Fact {
 	return th.fact.At(J, X, P, a, U)
 }
 
@@ -655,7 +656,7 @@ func (th godementFamilyCoordinatesThm) Inst(bindA, bindM, bindI, bindZ, bindB, b
 	return Inst(th.entry, bindA, bindM, bindI, bindZ, bindB, bindD)
 }
 
-func (th godementFamilyCoordinatesThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](C Typed[CategoryOps[Type0, Type1]], X Typed[Set[Type2]], P Typed[Fun3[Type2, Type0, Type3, Bool]], a Typed[Fun3[Type2, Type1, Type3, Type3]], F Typed[Fun[Type0, ModuleOps[Type4, Type5]]], res Typed[Fun2[Type1, Type5, Type5]]) Fact {
+func (th godementFamilyCoordinatesThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]], X ext.Typed[ext.Set[Type2]], P ext.Typed[ext.Fun3[Type2, Type0, Type3, Bool]], a ext.Typed[ext.Fun3[Type2, Type1, Type3, Type3]], F ext.Typed[ext.Fun[Type0, ModuleOps[Type4, Type5]]], res ext.Typed[ext.Fun2[Type1, Type5, Type5]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1](), TypeBinder.BindI[Type2](), TypeBinder.BindZ[Type3](), TypeBinder.BindB[Type4](), TypeBinder.BindD[Type5]()).At(C, X, P, a, F, res)
 }
 
@@ -671,7 +672,7 @@ func (th godementLiftOverlapThm) Inst(bindA, bindM, bindI, bindZ TypeBinding) Fa
 	return Inst(th.entry, bindA, bindM, bindI, bindZ)
 }
 
-func (th godementLiftOverlapThm) At[Type0, Type1, Type2, Type3 TypePhantom](C Typed[CategoryOps[Type0, Type1]], J Typed[Fun2[Type0, Set[Type1], Bool]], X Typed[Set[Type2]], P Typed[Fun3[Type2, Type0, Type3, Bool]], a Typed[Fun3[Type2, Type1, Type3, Type3]], f, g Typed[Type1], p, q Typed[Prod[Type2, Type3]]) Fact {
+func (th godementLiftOverlapThm) At[Type0, Type1, Type2, Type3 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]], J ext.Typed[ext.Fun2[Type0, ext.Set[Type1], Bool]], X ext.Typed[ext.Set[Type2]], P ext.Typed[ext.Fun3[Type2, Type0, Type3, Bool]], a ext.Typed[ext.Fun3[Type2, Type1, Type3, Type3]], f, g ext.Typed[Type1], p, q ext.Typed[ext.Prod[Type2, Type3]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1](), TypeBinder.BindI[Type2](), TypeBinder.BindZ[Type3]()).At(C, J, X, P, a, f, g, p, q)
 }
 
@@ -687,7 +688,7 @@ func (th godementStalkCounitLinearThm) Inst(bindB, bindA, bindM, bindI, bindZ, b
 	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD)
 }
 
-func (th godementStalkCounitLinearThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], i Typed[Type3]) Fact {
+func (th godementStalkCounitLinearThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], i ext.Typed[Type3]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5]()).At(R, C, J, X, P, a, F, res, i)
 }
 
@@ -699,7 +700,7 @@ func (th godementStalkCounitLinearThm) Read(instance any) godementStalkCounitLin
 	return godementStalkCounitLinearReading{fact: Read(th.entry, instance)}
 }
 
-func (th godementStalkCounitLinearReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], i Typed[Type3]) Fact {
+func (th godementStalkCounitLinearReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], i ext.Typed[Type3]) Fact {
 	return th.fact.At(R, X, P, a, F, res, i)
 }
 
@@ -715,7 +716,7 @@ func (th godementStalkEvaluationAgreesThm) Inst(bindB, bindA, bindM, bindI, bind
 	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD)
 }
 
-func (th godementStalkEvaluationAgreesThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], i Typed[Type3], U, V Typed[Type1], x, y Typed[Type4], s, t Typed[Fun2[Prod[Type3, Type4], Prod[Type1, Prod[Type4, Type5]], Bool]]) Fact {
+func (th godementStalkEvaluationAgreesThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], C ext.Typed[CategoryOps[Type1, Type2]], J ext.Typed[ext.Fun2[Type1, ext.Set[Type2], Bool]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], i ext.Typed[Type3], U, V ext.Typed[Type1], x, y ext.Typed[Type4], s, t ext.Typed[ext.Fun2[ext.Prod[Type3, Type4], ext.Prod[Type1, ext.Prod[Type4, Type5]], Bool]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5]()).At(R, C, J, X, P, a, F, res, i, U, V, x, y, s, t)
 }
 
@@ -727,6 +728,6 @@ func (th godementStalkEvaluationAgreesThm) Read(instance any) godementStalkEvalu
 	return godementStalkEvaluationAgreesReading{fact: Read(th.entry, instance)}
 }
 
-func (th godementStalkEvaluationAgreesReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], i Typed[Type3], U, V *Member[Type1, on.Any], x, y Typed[Type4], s, t Typed[Fun2[Prod[Type3, Type4], Prod[Type1, Prod[Type4, Type5]], Bool]]) proof.PremiseGroup {
+func (th godementStalkEvaluationAgreesReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R ext.Typed[RingOps[Type0]], X ext.Typed[ext.Set[Type3]], P ext.Typed[ext.Fun3[Type3, Type1, Type4, Bool]], a ext.Typed[ext.Fun3[Type3, Type2, Type4, Type4]], F ext.Typed[ext.Fun[Type1, ModuleOps[Type0, Type5]]], res ext.Typed[ext.Fun2[Type2, Type5, Type5]], i ext.Typed[Type3], U, V *proof.Member[Type1, on.Any], x, y ext.Typed[Type4], s, t ext.Typed[ext.Fun2[ext.Prod[Type3, Type4], ext.Prod[Type1, ext.Prod[Type4, Type5]], Bool]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(R, X, P, a, F, res, i, U, V, x, y, s, t), U, V)
 }

@@ -8,6 +8,7 @@ package torus_manifold
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	"github.com/euc-ai/xugo/library/registry"
@@ -36,7 +37,7 @@ func (th carrierDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th carrierDefThm) At(n Typed[Nat]) Fact {
+func (th carrierDefThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -48,7 +49,7 @@ func (th closedTorusThm) DepName() string { return th.entry.Name }
 
 func (th closedTorusThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th closedTorusThm) At(n Typed[Nat]) Fact {
+func (th closedTorusThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -60,7 +61,7 @@ func (th cubeDiffeomorphismThm) DepName() string { return th.entry.Name }
 
 func (th cubeDiffeomorphismThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cubeDiffeomorphismThm) At(n Typed[Nat]) Fact {
+func (th cubeDiffeomorphismThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -76,7 +77,7 @@ func (th euclideanMapDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th euclideanMapDefThm) At(n Typed[Nat], x Typed[Fun[Nat, Real]], j Typed[Nat]) Fact {
+func (th euclideanMapDefThm) At(n ext.Typed[Nat], x ext.Typed[ext.Fun[Nat, Real]], j ext.Typed[Nat]) Fact {
 	return At(th.entry, n, x, j)
 }
 
@@ -88,7 +89,7 @@ func (th euclideanOpenEmbeddingThm) DepName() string { return th.entry.Name }
 
 func (th euclideanOpenEmbeddingThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th euclideanOpenEmbeddingThm) At(n Typed[Nat]) Fact {
+func (th euclideanOpenEmbeddingThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -104,7 +105,7 @@ func (th torusManifoldDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th torusManifoldDefThm) At(n Typed[Nat]) Fact {
+func (th torusManifoldDefThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -118,7 +119,7 @@ func (th chartDefThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th chartDefThm) DefinedConstant() core.ConstTermMeta { return registry.DefinedConstant(th.entry) }
 
-func (th chartDefThm) At(n Typed[Nat], c Typed[Fun[Nat, Complex]]) Fact {
+func (th chartDefThm) At(n ext.Typed[Nat], c ext.Typed[ext.Fun[Nat, Complex]]) Fact {
 	return At(th.entry, n, c)
 }
 
@@ -134,6 +135,6 @@ func (th cubeMapDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th cubeMapDefThm) At(n Typed[Nat], x Typed[Fun[Nat, Real]], j Typed[Nat]) Fact {
+func (th cubeMapDefThm) At(n ext.Typed[Nat], x ext.Typed[ext.Fun[Nat, Real]], j ext.Typed[Nat]) Fact {
 	return At(th.entry, n, x, j)
 }

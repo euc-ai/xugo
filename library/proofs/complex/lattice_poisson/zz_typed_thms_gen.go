@@ -8,6 +8,8 @@ package lattice_poisson
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
+	"github.com/euc-ai/xugo/ext/dimtypes"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	"github.com/euc-ai/xugo/library/registry"
@@ -24,6 +26,346 @@ type (
 	Complex = complex_field.Complex
 )
 
+type coefficientIntegrableThm struct{ entry *registry.ProofEntry }
+
+func (th coefficientIntegrableThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th coefficientIntegrableThm) DepName() string { return th.entry.Name }
+
+func (th coefficientIntegrableThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th coefficientIntegrableThm) At(n ext.Typed[Nat], f ext.Typed[ext.Fun[ext.Fun[Nat, Real], Complex]], c ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, n, f, c)
+}
+
+type columnFormThm struct{ entry *registry.ProofEntry }
+
+func (th columnFormThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th columnFormThm) DepName() string { return th.entry.Name }
+
+func (th columnFormThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th columnFormThm) At(n ext.Typed[Nat], P, Q ext.Typed[ext.Fun2[Nat, Nat, Real]], v ext.Typed[ext.Fun[Nat, Real]], i ext.Typed[Nat]) Fact {
+	return At(th.entry, n, P, Q, v, i)
+}
+
+type columnFormReading struct{ fact Fact }
+
+func (th columnFormReading) AsFact() Fact { return th.fact }
+
+func (th columnFormThm) Read(instance any) columnFormReading {
+	return columnFormReading{fact: Read(th.entry, instance)}
+}
+
+func (th columnFormReading) At(P, Q ext.Typed[ext.Fun2[Nat, Nat, Real]], v ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return th.fact.At(P, Q, v)
+}
+
+type continuousCompositeThm struct{ entry *registry.ProofEntry }
+
+func (th continuousCompositeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th continuousCompositeThm) DepName() string { return th.entry.Name }
+
+func (th continuousCompositeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th continuousCompositeThm) At(n ext.Typed[Nat], θ ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]], φ ext.Typed[ext.Fun[Real, Complex]], x ext.Typed[ext.Fun[Nat, Real]], ε ext.Typed[Real]) Fact {
+	return At(th.entry, n, θ, φ, x, ε)
+}
+
+type continuousOperationsThm struct{ entry *registry.ProofEntry }
+
+func (th continuousOperationsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th continuousOperationsThm) DepName() string { return th.entry.Name }
+
+func (th continuousOperationsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th continuousOperationsThm) At(n ext.Typed[Nat], f, g ext.Typed[ext.Fun[ext.Fun[Nat, Real], Complex]]) Fact {
+	return At(th.entry, n, f, g)
+}
+
+type coordinatewiseContinuousThm struct{ entry *registry.ProofEntry }
+
+func (th coordinatewiseContinuousThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th coordinatewiseContinuousThm) DepName() string { return th.entry.Name }
+
+func (th coordinatewiseContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th coordinatewiseContinuousThm) At(n ext.Typed[Nat], h ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
+	return At(th.entry, n, h)
+}
+
+type cosAsPhasesThm struct{ entry *registry.ProofEntry }
+
+func (th cosAsPhasesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cosAsPhasesThm) DepName() string { return th.entry.Name }
+
+func (th cosAsPhasesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cosAsPhasesThm) At(s, t ext.Typed[Real]) Fact {
+	return At(th.entry, s, t)
+}
+
+type cosNearIntegerThm struct{ entry *registry.ProofEntry }
+
+func (th cosNearIntegerThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cosNearIntegerThm) DepName() string { return th.entry.Name }
+
+func (th cosNearIntegerThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cosNearIntegerThm) At(r, s, m ext.Typed[Real]) Fact {
+	return At(th.entry, r, s, m)
+}
+
+type cosNearIntegerReading struct{ fact Fact }
+
+func (th cosNearIntegerReading) AsFact() Fact { return th.fact }
+
+func (th cosNearIntegerThm) Read(instance any) cosNearIntegerReading {
+	return cosNearIntegerReading{fact: Read(th.entry, instance)}
+}
+
+func (th cosNearIntegerReading) At(r, s ext.Typed[Real]) Fact {
+	return th.fact.At(r, s)
+}
+
+type cubeCharacterIntegralThm struct{ entry *registry.ProofEntry }
+
+func (th cubeCharacterIntegralThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cubeCharacterIntegralThm) DepName() string { return th.entry.Name }
+
+func (th cubeCharacterIntegralThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cubeCharacterIntegralThm) At(d ext.Typed[ext.Fun[Nat, Int]], n ext.Typed[Nat]) Fact {
+	return At(th.entry, d, n)
+}
+
+type cubeIntegrableThm struct{ entry *registry.ProofEntry }
+
+func (th cubeIntegrableThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cubeIntegrableThm) DepName() string { return th.entry.Name }
+
+func (th cubeIntegrableThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cubeIntegrableThm) At(n ext.Typed[Nat], g ext.Typed[ext.Fun[ext.Fun[Nat, Real], Complex]], B ext.Typed[Real]) Fact {
+	return At(th.entry, n, g, B)
+}
+
+type cutMatrixActThm struct{ entry *registry.ProofEntry }
+
+func (th cutMatrixActThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cutMatrixActThm) DepName() string { return th.entry.Name }
+
+func (th cutMatrixActThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cutMatrixActThm) At[DimN DimPhantom](M ext.Typed[ext.Fun2[Nat, Nat, Real]], x *dimtypes.Vec[Real, DimN]) Fact {
+	return At(th.entry, proof.SameDimension(x.Dim()), M, x)
+}
+
+type dotContinuousThm struct{ entry *registry.ProofEntry }
+
+func (th dotContinuousThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th dotContinuousThm) DepName() string { return th.entry.Name }
+
+func (th dotContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th dotContinuousThm) At(n ext.Typed[Nat], c ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, n, c)
+}
+
+type dualFormsThm struct{ entry *registry.ProofEntry }
+
+func (th dualFormsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th dualFormsThm) DepName() string { return th.entry.Name }
+
+func (th dualFormsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th dualFormsThm) At(n ext.Typed[Nat], P, Q ext.Typed[ext.Fun2[Nat, Nat, Real]], v, w ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, n, P, Q, v, w)
+}
+
+type dualPhaseThm struct{ entry *registry.ProofEntry }
+
+func (th dualPhaseThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th dualPhaseThm) DepName() string { return th.entry.Name }
+
+func (th dualPhaseThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th dualPhaseThm) At(n ext.Typed[Nat], M, N ext.Typed[ext.Fun2[Nat, Nat, Real]], b, x ext.Typed[ext.Fun[Nat, Real]], l, k ext.Typed[ext.Fun[Nat, Int]]) Fact {
+	return At(th.entry, n, M, N, b, x, l, k)
+}
+
+type euclideanContinuousCubeBoundThm struct{ entry *registry.ProofEntry }
+
+func (th euclideanContinuousCubeBoundThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th euclideanContinuousCubeBoundThm) DepName() string { return th.entry.Name }
+
+func (th euclideanContinuousCubeBoundThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th euclideanContinuousCubeBoundThm) At(n ext.Typed[Nat], h ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
+	return At(th.entry, n, h)
+}
+
+type euclideanContinuousMeasurableThm struct{ entry *registry.ProofEntry }
+
+func (th euclideanContinuousMeasurableThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th euclideanContinuousMeasurableThm) DepName() string { return th.entry.Name }
+
+func (th euclideanContinuousMeasurableThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th euclideanContinuousMeasurableThm) At(n ext.Typed[Nat], h ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
+	return At(th.entry, n, h)
+}
+
+type expLineContinuousThm struct{ entry *registry.ProofEntry }
+
+func (th expLineContinuousThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th expLineContinuousThm) DepName() string { return th.entry.Name }
+
+func (th expLineContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th expLineContinuousThm) At(w ext.Typed[Complex]) Fact {
+	return At(th.entry, w)
+}
+
+type finiteSumContinuousThm struct{ entry *registry.ProofEntry }
+
+func (th finiteSumContinuousThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th finiteSumContinuousThm) DepName() string { return th.entry.Name }
+
+func (th finiteSumContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th finiteSumContinuousThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th finiteSumContinuousThm) At[Type0 TypePhantom](n ext.Typed[Nat], F ext.Typed[ext.Set[Type0]], g ext.Typed[ext.Fun2[Type0, ext.Fun[Nat, Real], Complex]], x ext.Typed[ext.Fun[Nat, Real]], ε ext.Typed[Real]) Fact {
+	return th.Inst[Type0]().At(n, F, g, x, ε)
+}
+
+type finiteSumContinuousReading struct{ fact Fact }
+
+func (th finiteSumContinuousReading) AsFact() Fact { return th.fact }
+
+func (th finiteSumContinuousThm) Read(instance any) finiteSumContinuousReading {
+	return finiteSumContinuousReading{fact: Read(th.entry, instance)}
+}
+
+func (th finiteSumContinuousReading) At[Type0 TypePhantom](n ext.Typed[Nat], g ext.Typed[ext.Fun2[Type0, ext.Fun[Nat, Real], Complex]], x ext.Typed[ext.Fun[Nat, Real]], ε ext.Typed[Real]) Fact {
+	return th.fact.At(n, g, x, ε)
+}
+
+type fourierSeriesThm struct{ entry *registry.ProofEntry }
+
+func (th fourierSeriesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th fourierSeriesThm) DepName() string { return th.entry.Name }
+
+func (th fourierSeriesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th fourierSeriesThm) At(n ext.Typed[Nat], c ext.Typed[ext.Fun[ext.Fun[Nat, Int], Complex]], C ext.Typed[Real]) Fact {
+	return At(th.entry, n, c, C)
+}
+
+type gaussianContinuousThm struct{ entry *registry.ProofEntry }
+
+func (th gaussianContinuousThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th gaussianContinuousThm) DepName() string { return th.entry.Name }
+
+func (th gaussianContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th gaussianContinuousThm) At(t ext.Typed[Real]) Fact {
+	return At(th.entry, t)
+}
+
+type gaussianEnvelopeThm struct{ entry *registry.ProofEntry }
+
+func (th gaussianEnvelopeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th gaussianEnvelopeThm) DepName() string { return th.entry.Name }
+
+func (th gaussianEnvelopeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th gaussianEnvelopeThm) At(n ext.Typed[Nat], a, R ext.Typed[Real], u, x, y ext.Typed[ext.Fun[Nat, Real]], J ext.Typed[ext.Set[Nat]]) Fact {
+	return At(th.entry, n, a, R, u, x, y, J)
+}
+
+type gaussianExponentialIntegralThm struct{ entry *registry.ProofEntry }
+
+func (th gaussianExponentialIntegralThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th gaussianExponentialIntegralThm) DepName() string { return th.entry.Name }
+
+func (th gaussianExponentialIntegralThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th gaussianExponentialIntegralThm) At(t, c ext.Typed[Real]) Fact {
+	return At(th.entry, t, c)
+}
+
+type gaussianFourierLineThm struct{ entry *registry.ProofEntry }
+
+func (th gaussianFourierLineThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th gaussianFourierLineThm) DepName() string { return th.entry.Name }
+
+func (th gaussianFourierLineThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th gaussianFourierLineThm) At(t, y ext.Typed[Real], b ext.Typed[Bool]) Fact {
+	return At(th.entry, t, y, b)
+}
+
+type gaussianFourierWindowsThm struct{ entry *registry.ProofEntry }
+
+func (th gaussianFourierWindowsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th gaussianFourierWindowsThm) DepName() string { return th.entry.Name }
+
+func (th gaussianFourierWindowsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th gaussianFourierWindowsThm) At(t, y ext.Typed[Real], b ext.Typed[Bool]) Fact {
+	return At(th.entry, t, y, b)
+}
+
+type gaussianLaplaceTransformThm struct{ entry *registry.ProofEntry }
+
+func (th gaussianLaplaceTransformThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th gaussianLaplaceTransformThm) DepName() string { return th.entry.Name }
+
+func (th gaussianLaplaceTransformThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th gaussianLaplaceTransformThm) At(t ext.Typed[Real], z ext.Typed[Complex]) Fact {
+	return At(th.entry, t, z)
+}
+
+type gaussianLatticePoissonThm struct{ entry *registry.ProofEntry }
+
+func (th gaussianLatticePoissonThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th gaussianLatticePoissonThm) DepName() string { return th.entry.Name }
+
+func (th gaussianLatticePoissonThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th gaussianLatticePoissonThm) At(n ext.Typed[Nat], M, N ext.Typed[ext.Fun2[Nat, Nat, Real]], t ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, n, M, N, t)
+}
+
 type gaussianPoissonThm struct{ entry *registry.ProofEntry }
 
 func (th gaussianPoissonThm) Entry() *registry.ProofEntry { return th.entry }
@@ -32,8 +374,20 @@ func (th gaussianPoissonThm) DepName() string { return th.entry.Name }
 
 func (th gaussianPoissonThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th gaussianPoissonThm) At(n Typed[Nat], M, N Typed[Fun2[Nat, Nat, Real]], t, b Typed[Fun[Nat, Real]], J Typed[Set[Nat]], x Typed[Fun[Nat, Real]]) Fact {
+func (th gaussianPoissonThm) At(n ext.Typed[Nat], M, N ext.Typed[ext.Fun2[Nat, Nat, Real]], t, b ext.Typed[ext.Fun[Nat, Real]], J ext.Typed[ext.Set[Nat]], x ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, n, M, N, t, b, J, x)
+}
+
+type gaussianProductTransformThm struct{ entry *registry.ProofEntry }
+
+func (th gaussianProductTransformThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th gaussianProductTransformThm) DepName() string { return th.entry.Name }
+
+func (th gaussianProductTransformThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th gaussianProductTransformThm) At(a, u ext.Typed[ext.Fun[Nat, Real]], J ext.Typed[ext.Set[Nat]], n ext.Typed[Nat]) Fact {
+	return At(th.entry, a, u, J, n)
 }
 
 type gaussianTransformThm struct{ entry *registry.ProofEntry }
@@ -44,8 +398,192 @@ func (th gaussianTransformThm) DepName() string { return th.entry.Name }
 
 func (th gaussianTransformThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th gaussianTransformThm) At(t, y Typed[Real], b Typed[Bool]) Fact {
+func (th gaussianTransformThm) At(t, y ext.Typed[Real], b ext.Typed[Bool]) Fact {
 	return At(th.entry, t, y, b)
+}
+
+type gaussianWaveContinuousThm struct{ entry *registry.ProofEntry }
+
+func (th gaussianWaveContinuousThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th gaussianWaveContinuousThm) DepName() string { return th.entry.Name }
+
+func (th gaussianWaveContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th gaussianWaveContinuousThm) At(t, y ext.Typed[Real], b ext.Typed[Bool]) Fact {
+	return At(th.entry, t, y, b)
+}
+
+type indexProductSumBoundThm struct{ entry *registry.ProofEntry }
+
+func (th indexProductSumBoundThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th indexProductSumBoundThm) DepName() string { return th.entry.Name }
+
+func (th indexProductSumBoundThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th indexProductSumBoundThm) At(h ext.Typed[ext.Fun[Int, Real]], H ext.Typed[Real], n ext.Typed[Nat], T ext.Typed[ext.Set[ext.Fun[Nat, Int]]]) Fact {
+	return At(th.entry, h, H, n, T)
+}
+
+type indexProductSumBoundReading struct{ fact Fact }
+
+func (th indexProductSumBoundReading) AsFact() Fact { return th.fact }
+
+func (th indexProductSumBoundThm) Read(instance any) indexProductSumBoundReading {
+	return indexProductSumBoundReading{fact: Read(th.entry, instance)}
+}
+
+func (th indexProductSumBoundReading) At(h ext.Typed[ext.Fun[Int, Real]], H ext.Typed[Real], n ext.Typed[Nat]) Fact {
+	return th.fact.At(h, H, n)
+}
+
+type indicesCountableThm struct{ entry *registry.ProofEntry }
+
+func (th indicesCountableThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th indicesCountableThm) DepName() string { return th.entry.Name }
+
+func (th indicesCountableThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th indicesCountableThm) At(n ext.Typed[Nat]) Fact {
+	return At(th.entry, n)
+}
+
+type integerGaussianSumThm struct{ entry *registry.ProofEntry }
+
+func (th integerGaussianSumThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th integerGaussianSumThm) DepName() string { return th.entry.Name }
+
+func (th integerGaussianSumThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th integerGaussianSumThm) At(δ ext.Typed[Real], U ext.Typed[ext.Set[Int]]) Fact {
+	return At(th.entry, δ, U)
+}
+
+type integerGaussianSumReading struct{ fact Fact }
+
+func (th integerGaussianSumReading) AsFact() Fact { return th.fact }
+
+func (th integerGaussianSumThm) Read(instance any) integerGaussianSumReading {
+	return integerGaussianSumReading{fact: Read(th.entry, instance)}
+}
+
+func (th integerGaussianSumReading) At(δ ext.Typed[Real]) Fact {
+	return th.fact.At(δ)
+}
+
+type integerSumBelowThm struct{ entry *registry.ProofEntry }
+
+func (th integerSumBelowThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th integerSumBelowThm) DepName() string { return th.entry.Name }
+
+func (th integerSumBelowThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th integerSumBelowThm) At(n ext.Typed[Nat], f ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, n, f)
+}
+
+type integralCoordinatesLatticeThm struct{ entry *registry.ProofEntry }
+
+func (th integralCoordinatesLatticeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th integralCoordinatesLatticeThm) DepName() string { return th.entry.Name }
+
+func (th integralCoordinatesLatticeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th integralCoordinatesLatticeThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th integralCoordinatesLatticeThm) At[Type0 TypePhantom](n ext.Typed[Nat], M, T ext.Typed[ext.Fun2[Nat, Nat, Real]], Λ ext.Typed[ext.Set[Type0]], χ ext.Typed[ext.Fun2[Type0, Nat, Real]]) Fact {
+	return th.Inst[Type0]().At(n, M, T, Λ, χ)
+}
+
+type kernelAnnihilatedThm struct{ entry *registry.ProofEntry }
+
+func (th kernelAnnihilatedThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th kernelAnnihilatedThm) DepName() string { return th.entry.Name }
+
+func (th kernelAnnihilatedThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th kernelAnnihilatedThm) At(n ext.Typed[Nat], f ext.Typed[ext.Fun[ext.Fun[Nat, Real], Complex]], x ext.Typed[ext.Fun[Nat, Real]], a, b ext.Typed[Real], m ext.Typed[Nat]) Fact {
+	return At(th.entry, n, f, x, a, b, m)
+}
+
+type kernelAwayFromPeakThm struct{ entry *registry.ProofEntry }
+
+func (th kernelAwayFromPeakThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th kernelAwayFromPeakThm) DepName() string { return th.entry.Name }
+
+func (th kernelAwayFromPeakThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th kernelAwayFromPeakThm) At(n ext.Typed[Nat], x, y ext.Typed[ext.Fun[Nat, Real]], ε ext.Typed[Real], i ext.Typed[Nat]) Fact {
+	return At(th.entry, n, x, y, ε, i)
+}
+
+type kernelAwayFromPeakReading struct{ fact Fact }
+
+func (th kernelAwayFromPeakReading) AsFact() Fact { return th.fact }
+
+func (th kernelAwayFromPeakThm) Read(instance any) kernelAwayFromPeakReading {
+	return kernelAwayFromPeakReading{fact: Read(th.entry, instance)}
+}
+
+func (th kernelAwayFromPeakReading) At(x, y ext.Typed[ext.Fun[Nat, Real]], ε ext.Typed[Real]) Fact {
+	return th.fact.At(x, y, ε)
+}
+
+type kernelPeakThm struct{ entry *registry.ProofEntry }
+
+func (th kernelPeakThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th kernelPeakThm) DepName() string { return th.entry.Name }
+
+func (th kernelPeakThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th kernelPeakThm) At(n ext.Typed[Nat], x, y ext.Typed[ext.Fun[Nat, Real]], ε, η ext.Typed[Real]) Fact {
+	return At(th.entry, n, x, y, ε, η)
+}
+
+type latticeGaussianSumThm struct{ entry *registry.ProofEntry }
+
+func (th latticeGaussianSumThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th latticeGaussianSumThm) DepName() string { return th.entry.Name }
+
+func (th latticeGaussianSumThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th latticeGaussianSumThm) At(n ext.Typed[Nat], P, Q ext.Typed[ext.Fun2[Nat, Nat, Real]], δ ext.Typed[Real], S ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
+	return At(th.entry, n, P, Q, δ, S)
+}
+
+type latticeGaussianSumReading struct{ fact Fact }
+
+func (th latticeGaussianSumReading) AsFact() Fact { return th.fact }
+
+func (th latticeGaussianSumThm) Read(instance any) latticeGaussianSumReading {
+	return latticeGaussianSumReading{fact: Read(th.entry, instance)}
+}
+
+func (th latticeGaussianSumReading) At(n ext.Typed[Nat], P, Q ext.Typed[ext.Fun2[Nat, Nat, Real]], δ ext.Typed[Real]) Fact {
+	return th.fact.At(n, P, Q, δ)
+}
+
+type latticeIndexingThm struct{ entry *registry.ProofEntry }
+
+func (th latticeIndexingThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th latticeIndexingThm) DepName() string { return th.entry.Name }
+
+func (th latticeIndexingThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th latticeIndexingThm) At(n ext.Typed[Nat], P, Q ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
+	return At(th.entry, n, P, Q)
 }
 
 type latticePeriodizationThm struct{ entry *registry.ProofEntry }
@@ -56,8 +594,120 @@ func (th latticePeriodizationThm) DepName() string { return th.entry.Name }
 
 func (th latticePeriodizationThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th latticePeriodizationThm) At(n Typed[Nat], M, N Typed[Fun2[Nat, Nat, Real]], t, b Typed[Fun[Nat, Real]], J Typed[Set[Nat]], k Typed[Fun[Nat, Int]]) Fact {
+func (th latticePeriodizationThm) At(n ext.Typed[Nat], M, N ext.Typed[ext.Fun2[Nat, Nat, Real]], t, b ext.Typed[ext.Fun[Nat, Real]], J ext.Typed[ext.Set[Nat]], k ext.Typed[ext.Fun[Nat, Int]]) Fact {
 	return At(th.entry, n, M, N, t, b, J, k)
+}
+
+type latticeStretchThm struct{ entry *registry.ProofEntry }
+
+func (th latticeStretchThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th latticeStretchThm) DepName() string { return th.entry.Name }
+
+func (th latticeStretchThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th latticeStretchThm) At(n ext.Typed[Nat], P, Q ext.Typed[ext.Fun2[Nat, Nat, Real]], v ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, n, P, Q, v)
+}
+
+type latticeTailsThm struct{ entry *registry.ProofEntry }
+
+func (th latticeTailsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th latticeTailsThm) DepName() string { return th.entry.Name }
+
+func (th latticeTailsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th latticeTailsThm) At(n ext.Typed[Nat], M, N ext.Typed[ext.Fun2[Nat, Nat, Real]], J ext.Typed[ext.Set[Nat]], a, R, ε ext.Typed[Real]) Fact {
+	return At(th.entry, n, M, N, J, a, R, ε)
+}
+
+type latticeThetaCongruenceThm struct{ entry *registry.ProofEntry }
+
+func (th latticeThetaCongruenceThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th latticeThetaCongruenceThm) DepName() string { return th.entry.Name }
+
+func (th latticeThetaCongruenceThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th latticeThetaCongruenceThm) At(n ext.Typed[Nat], M ext.Typed[ext.Fun2[Nat, Nat, Real]], s, t ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, n, M, s, t)
+}
+
+type latticeThetaDecayThm struct{ entry *registry.ProofEntry }
+
+func (th latticeThetaDecayThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th latticeThetaDecayThm) DepName() string { return th.entry.Name }
+
+func (th latticeThetaDecayThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th latticeThetaDecayThm) At(n ext.Typed[Nat], M, N ext.Typed[ext.Fun2[Nat, Nat, Real]], δ ext.Typed[Real]) Fact {
+	return At(th.entry, n, M, N, δ)
+}
+
+type latticeThetaDefThm struct{ entry *registry.ProofEntry }
+
+func (th latticeThetaDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th latticeThetaDefThm) DepName() string { return th.entry.Name }
+
+func (th latticeThetaDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th latticeThetaDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th latticeThetaDefThm) At(n ext.Typed[Nat], M ext.Typed[ext.Fun2[Nat, Nat, Real]], t ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, n, M, t)
+}
+
+type latticeTranslateThm struct{ entry *registry.ProofEntry }
+
+func (th latticeTranslateThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th latticeTranslateThm) DepName() string { return th.entry.Name }
+
+func (th latticeTranslateThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th latticeTranslateThm) At(n ext.Typed[Nat], M ext.Typed[ext.Fun2[Nat, Nat, Real]], w ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, n, M, w)
+}
+
+type linearAddThm struct{ entry *registry.ProofEntry }
+
+func (th linearAddThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th linearAddThm) DepName() string { return th.entry.Name }
+
+func (th linearAddThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th linearAddThm) At(n ext.Typed[Nat], M ext.Typed[ext.Fun2[Nat, Nat, Real]], x, y ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, n, M, x, y)
+}
+
+type nearModuloLatticeThm struct{ entry *registry.ProofEntry }
+
+func (th nearModuloLatticeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th nearModuloLatticeThm) DepName() string { return th.entry.Name }
+
+func (th nearModuloLatticeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th nearModuloLatticeThm) At(n ext.Typed[Nat], f ext.Typed[ext.Fun[ext.Fun[Nat, Real], Complex]], x, y ext.Typed[ext.Fun[Nat, Real]], r, ε ext.Typed[Real]) Fact {
+	return At(th.entry, n, f, x, y, r, ε)
+}
+
+type peakedIntegralPositiveThm struct{ entry *registry.ProofEntry }
+
+func (th peakedIntegralPositiveThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th peakedIntegralPositiveThm) DepName() string { return th.entry.Name }
+
+func (th peakedIntegralPositiveThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th peakedIntegralPositiveThm) At[DimN DimPhantom](u, p ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]], a *dimtypes.Vec[Real, DimN], η, c, M, A ext.Typed[Real], m ext.Typed[Nat]) Fact {
+	return At(th.entry, proof.SameDimension(a.Dim()), u, p, a, η, c, M, A, m)
 }
 
 type periodicUniquenessThm struct{ entry *registry.ProofEntry }
@@ -68,8 +718,56 @@ func (th periodicUniquenessThm) DepName() string { return th.entry.Name }
 
 func (th periodicUniquenessThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th periodicUniquenessThm) At(n Typed[Nat], f Typed[Fun[Fun[Nat, Real], Complex]], x Typed[Fun[Nat, Real]]) Fact {
+func (th periodicUniquenessThm) At(n ext.Typed[Nat], f ext.Typed[ext.Fun[ext.Fun[Nat, Real], Complex]], x ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, n, f, x)
+}
+
+type periodizationContinuousThm struct{ entry *registry.ProofEntry }
+
+func (th periodizationContinuousThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th periodizationContinuousThm) DepName() string { return th.entry.Name }
+
+func (th periodizationContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th periodizationContinuousThm) At(n ext.Typed[Nat], M, N ext.Typed[ext.Fun2[Nat, Nat, Real]], t, b ext.Typed[ext.Fun[Nat, Real]], J ext.Typed[ext.Set[Nat]], x ext.Typed[ext.Fun[Nat, Real]], ε ext.Typed[Real]) Fact {
+	return At(th.entry, n, M, N, t, b, J, x, ε)
+}
+
+type periodizationPeriodicThm struct{ entry *registry.ProofEntry }
+
+func (th periodizationPeriodicThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th periodizationPeriodicThm) DepName() string { return th.entry.Name }
+
+func (th periodizationPeriodicThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th periodizationPeriodicThm) At(n ext.Typed[Nat], M ext.Typed[ext.Fun2[Nat, Nat, Real]], t, b ext.Typed[ext.Fun[Nat, Real]], J ext.Typed[ext.Set[Nat]], z ext.Typed[ext.Fun[Nat, Real]], k ext.Typed[ext.Fun[Nat, Int]]) Fact {
+	return At(th.entry, n, M, t, b, J, z, k)
+}
+
+type phaseCoefficientThm struct{ entry *registry.ProofEntry }
+
+func (th phaseCoefficientThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th phaseCoefficientThm) DepName() string { return th.entry.Name }
+
+func (th phaseCoefficientThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th phaseCoefficientThm) At(n ext.Typed[Nat], m, k ext.Typed[ext.Fun[Nat, Int]]) Fact {
+	return At(th.entry, n, m, k)
+}
+
+type phaseMeasurableThm struct{ entry *registry.ProofEntry }
+
+func (th phaseMeasurableThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th phaseMeasurableThm) DepName() string { return th.entry.Name }
+
+func (th phaseMeasurableThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th phaseMeasurableThm) At(n ext.Typed[Nat], c ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, n, c)
 }
 
 type poissonCoefDefThm struct{ entry *registry.ProofEntry }
@@ -84,8 +782,20 @@ func (th poissonCoefDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th poissonCoefDefThm) At(n Typed[Nat], f Typed[Fun[Fun[Nat, Real], Complex]], k Typed[Fun[Nat, Int]]) Fact {
+func (th poissonCoefDefThm) At(n ext.Typed[Nat], f ext.Typed[ext.Fun[ext.Fun[Nat, Real], Complex]], k ext.Typed[ext.Fun[Nat, Int]]) Fact {
 	return At(th.entry, n, f, k)
+}
+
+type poissonDotCommThm struct{ entry *registry.ProofEntry }
+
+func (th poissonDotCommThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th poissonDotCommThm) DepName() string { return th.entry.Name }
+
+func (th poissonDotCommThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th poissonDotCommThm) At(n ext.Typed[Nat], x, y ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, n, x, y)
 }
 
 type poissonDotDefThm struct{ entry *registry.ProofEntry }
@@ -100,8 +810,20 @@ func (th poissonDotDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th poissonDotDefThm) At(n Typed[Nat], x, y Typed[Fun[Nat, Real]]) Fact {
+func (th poissonDotDefThm) At(n ext.Typed[Nat], x, y ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, n, x, y)
+}
+
+type poissonDotSelfNonnegThm struct{ entry *registry.ProofEntry }
+
+func (th poissonDotSelfNonnegThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th poissonDotSelfNonnegThm) DepName() string { return th.entry.Name }
+
+func (th poissonDotSelfNonnegThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th poissonDotSelfNonnegThm) At(n ext.Typed[Nat], x ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, n, x)
 }
 
 type poissonDualDefThm struct{ entry *registry.ProofEntry }
@@ -116,8 +838,32 @@ func (th poissonDualDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th poissonDualDefThm) At(n Typed[Nat], t Typed[Fun[Nat, Real]], J Typed[Set[Nat]], x Typed[Fun[Nat, Real]]) Fact {
+func (th poissonDualDefThm) At(n ext.Typed[Nat], t ext.Typed[ext.Fun[Nat, Real]], J ext.Typed[ext.Set[Nat]], x ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, n, t, J, x)
+}
+
+type poissonDualPlainThm struct{ entry *registry.ProofEntry }
+
+func (th poissonDualPlainThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th poissonDualPlainThm) DepName() string { return th.entry.Name }
+
+func (th poissonDualPlainThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th poissonDualPlainThm) At(m ext.Typed[Nat], t, y ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, m, t, y)
+}
+
+type poissonDualStepThm struct{ entry *registry.ProofEntry }
+
+func (th poissonDualStepThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th poissonDualStepThm) DepName() string { return th.entry.Name }
+
+func (th poissonDualStepThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th poissonDualStepThm) At(n ext.Typed[Nat], a, u ext.Typed[ext.Fun[Nat, Real]], J ext.Typed[ext.Set[Nat]]) Fact {
+	return At(th.entry, n, a, u, J)
 }
 
 type poissonGaussianDefThm struct{ entry *registry.ProofEntry }
@@ -132,8 +878,20 @@ func (th poissonGaussianDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th poissonGaussianDefThm) At(n Typed[Nat], t Typed[Fun[Nat, Real]], J Typed[Set[Nat]], x Typed[Fun[Nat, Real]]) Fact {
+func (th poissonGaussianDefThm) At(n ext.Typed[Nat], t ext.Typed[ext.Fun[Nat, Real]], J ext.Typed[ext.Set[Nat]], x ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, n, t, J, x)
+}
+
+type poissonGaussianPlainThm struct{ entry *registry.ProofEntry }
+
+func (th poissonGaussianPlainThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th poissonGaussianPlainThm) DepName() string { return th.entry.Name }
+
+func (th poissonGaussianPlainThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th poissonGaussianPlainThm) At(n ext.Typed[Nat], t, y ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, n, t, y)
 }
 
 type poissonIndicesDefThm struct{ entry *registry.ProofEntry }
@@ -148,8 +906,32 @@ func (th poissonIndicesDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th poissonIndicesDefThm) At(n Typed[Nat]) Fact {
+func (th poissonIndicesDefThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
+}
+
+type poissonIndicesZeroTailThm struct{ entry *registry.ProofEntry }
+
+func (th poissonIndicesZeroTailThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th poissonIndicesZeroTailThm) DepName() string { return th.entry.Name }
+
+func (th poissonIndicesZeroTailThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th poissonIndicesZeroTailThm) At(n ext.Typed[Nat]) Fact {
+	return At(th.entry, n)
+}
+
+type poissonIntegrandStepThm struct{ entry *registry.ProofEntry }
+
+func (th poissonIntegrandStepThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th poissonIntegrandStepThm) DepName() string { return th.entry.Name }
+
+func (th poissonIntegrandStepThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th poissonIntegrandStepThm) At(n ext.Typed[Nat], a, u ext.Typed[ext.Fun[Nat, Real]], J ext.Typed[ext.Set[Nat]], x ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, n, a, u, J, x)
 }
 
 type poissonLatticeDefThm struct{ entry *registry.ProofEntry }
@@ -164,7 +946,7 @@ func (th poissonLatticeDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th poissonLatticeDefThm) At(n Typed[Nat], M Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th poissonLatticeDefThm) At(n ext.Typed[Nat], M ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return At(th.entry, n, M)
 }
 
@@ -180,8 +962,20 @@ func (th poissonLinearDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th poissonLinearDefThm) At(n Typed[Nat], M Typed[Fun2[Nat, Nat, Real]], x Typed[Fun[Nat, Real]]) Fact {
+func (th poissonLinearDefThm) At(n ext.Typed[Nat], M ext.Typed[ext.Fun2[Nat, Nat, Real]], x ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, n, M, x)
+}
+
+type poissonLinearZeroThm struct{ entry *registry.ProofEntry }
+
+func (th poissonLinearZeroThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th poissonLinearZeroThm) DepName() string { return th.entry.Name }
+
+func (th poissonLinearZeroThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th poissonLinearZeroThm) At(n ext.Typed[Nat], M ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
+	return At(th.entry, n, M)
 }
 
 type poissonPeriodDefThm struct{ entry *registry.ProofEntry }
@@ -196,7 +990,7 @@ func (th poissonPeriodDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th poissonPeriodDefThm) At(n Typed[Nat], M Typed[Fun2[Nat, Nat, Real]], t Typed[Fun[Nat, Real]], J Typed[Set[Nat]], b, x Typed[Fun[Nat, Real]]) Fact {
+func (th poissonPeriodDefThm) At(n ext.Typed[Nat], M ext.Typed[ext.Fun2[Nat, Nat, Real]], t ext.Typed[ext.Fun[Nat, Real]], J ext.Typed[ext.Set[Nat]], b, x ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, n, M, t, J, b, x)
 }
 
@@ -212,6 +1006,130 @@ func (th poissonPhaseDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th poissonPhaseDefThm) At(n Typed[Nat], x, y Typed[Fun[Nat, Real]]) Fact {
+func (th poissonPhaseDefThm) At(n ext.Typed[Nat], x, y ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, n, x, y)
+}
+
+type poissonPhaseUnitThm struct{ entry *registry.ProofEntry }
+
+func (th poissonPhaseUnitThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th poissonPhaseUnitThm) DepName() string { return th.entry.Name }
+
+func (th poissonPhaseUnitThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th poissonPhaseUnitThm) At(n ext.Typed[Nat], u, w ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, n, u, w)
+}
+
+type poissonWidthBoundsThm struct{ entry *registry.ProofEntry }
+
+func (th poissonWidthBoundsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th poissonWidthBoundsThm) DepName() string { return th.entry.Name }
+
+func (th poissonWidthBoundsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th poissonWidthBoundsThm) At(n ext.Typed[Nat], t, s ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, n, t, s)
+}
+
+type realPartNearPeakThm struct{ entry *registry.ProofEntry }
+
+func (th realPartNearPeakThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th realPartNearPeakThm) DepName() string { return th.entry.Name }
+
+func (th realPartNearPeakThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th realPartNearPeakThm) At(c, w ext.Typed[Complex]) Fact {
+	return At(th.entry, c, w)
+}
+
+type shiftedDualSumsThm struct{ entry *registry.ProofEntry }
+
+func (th shiftedDualSumsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th shiftedDualSumsThm) DepName() string { return th.entry.Name }
+
+func (th shiftedDualSumsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th shiftedDualSumsThm) At(n ext.Typed[Nat], M, N ext.Typed[ext.Fun2[Nat, Nat, Real]], J ext.Typed[ext.Set[Nat]], a, R ext.Typed[Real], S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], u, x ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, n, M, N, J, a, R, S, u, x)
+}
+
+type shiftedDualSumsReading struct{ fact Fact }
+
+func (th shiftedDualSumsReading) AsFact() Fact { return th.fact }
+
+func (th shiftedDualSumsThm) Read(instance any) shiftedDualSumsReading {
+	return shiftedDualSumsReading{fact: Read(th.entry, instance)}
+}
+
+func (th shiftedDualSumsReading) At(n ext.Typed[Nat], M, N ext.Typed[ext.Fun2[Nat, Nat, Real]], J ext.Typed[ext.Set[Nat]], a, R ext.Typed[Real], u, x ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return th.fact.At(n, M, N, J, a, R, u, x)
+}
+
+type shiftedGaussianSumsThm struct{ entry *registry.ProofEntry }
+
+func (th shiftedGaussianSumsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th shiftedGaussianSumsThm) DepName() string { return th.entry.Name }
+
+func (th shiftedGaussianSumsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th shiftedGaussianSumsThm) At(n ext.Typed[Nat], M, N ext.Typed[ext.Fun2[Nat, Nat, Real]], J ext.Typed[ext.Set[Nat]], a, R ext.Typed[Real], S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], u, x ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, n, M, N, J, a, R, S, u, x)
+}
+
+type shiftedGaussianSumsReading struct{ fact Fact }
+
+func (th shiftedGaussianSumsReading) AsFact() Fact { return th.fact }
+
+func (th shiftedGaussianSumsThm) Read(instance any) shiftedGaussianSumsReading {
+	return shiftedGaussianSumsReading{fact: Read(th.entry, instance)}
+}
+
+func (th shiftedGaussianSumsReading) At(n ext.Typed[Nat], M, N ext.Typed[ext.Fun2[Nat, Nat, Real]], J ext.Typed[ext.Set[Nat]], a, R ext.Typed[Real], u, x ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return th.fact.At(n, M, N, J, a, R, u, x)
+}
+
+type sumContinuousThm struct{ entry *registry.ProofEntry }
+
+func (th sumContinuousThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th sumContinuousThm) DepName() string { return th.entry.Name }
+
+func (th sumContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th sumContinuousThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th sumContinuousThm) At[Type0 TypePhantom](n ext.Typed[Nat], S ext.Typed[ext.Set[Type0]], g ext.Typed[ext.Fun2[Type0, ext.Fun[Nat, Real], Complex]]) Fact {
+	return th.Inst[Type0]().At(n, S, g)
+}
+
+type unitIntervalCharacterThm struct{ entry *registry.ProofEntry }
+
+func (th unitIntervalCharacterThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th unitIntervalCharacterThm) DepName() string { return th.entry.Name }
+
+func (th unitIntervalCharacterThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th unitIntervalCharacterThm) At(d ext.Typed[Int]) Fact {
+	return At(th.entry, d)
+}
+
+type waveContinuousThm struct{ entry *registry.ProofEntry }
+
+func (th waveContinuousThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th waveContinuousThm) DepName() string { return th.entry.Name }
+
+func (th waveContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th waveContinuousThm) At(n ext.Typed[Nat], a, u ext.Typed[ext.Fun[Nat, Real]], J ext.Typed[ext.Set[Nat]], m ext.Typed[Nat], w ext.Typed[ext.Fun2[ext.Fun[Nat, Real], Nat, Real]], x ext.Typed[ext.Fun[Nat, Real]], ε ext.Typed[Real]) Fact {
+	return At(th.entry, n, a, u, J, m, w, x, ε)
 }

@@ -7,6 +7,7 @@
 package option
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -31,7 +32,7 @@ func (th casesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th casesThm) At[Type0 TypePhantom](t Typed[Option[Type0]]) Fact {
+func (th casesThm) At[Type0 TypePhantom](t ext.Typed[Option[Type0]]) Fact {
 	return th.Inst[Type0]().At(t)
 }
 
@@ -47,7 +48,7 @@ func (th inductionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th inductionThm) At[Type0 TypePhantom](P Typed[Set[Option[Type0]]], x Typed[Option[Type0]]) Fact {
+func (th inductionThm) At[Type0 TypePhantom](P ext.Typed[ext.Set[Option[Type0]]], x ext.Typed[Option[Type0]]) Fact {
 	return th.Inst[Type0]().At(P, x)
 }
 
@@ -63,7 +64,7 @@ func (th noneNotSomeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th noneNotSomeThm) At[Type0 TypePhantom](a0_ Typed[Type0]) Fact {
+func (th noneNotSomeThm) At[Type0 TypePhantom](a0_ ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(a0_)
 }
 
@@ -79,7 +80,7 @@ func (th recursionThm) Inst(bindZ, bindA TypeBinding) Fact {
 	return Inst(th.entry, bindZ, bindA)
 }
 
-func (th recursionThm) At[Type0, Type1 TypePhantom](none_ Typed[Type0], some_ Typed[Fun[Type1, Type0]]) Fact {
+func (th recursionThm) At[Type0, Type1 TypePhantom](none_ ext.Typed[Type0], some_ ext.Typed[ext.Fun[Type1, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindZ[Type0](), TypeBinder.BindA[Type1]()).At(none_, some_)
 }
 
@@ -95,6 +96,6 @@ func (th someInjectiveThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th someInjectiveThm) At[Type0 TypePhantom](a0, a0_ Typed[Type0]) Fact {
+func (th someInjectiveThm) At[Type0 TypePhantom](a0, a0_ ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(a0, a0_)
 }

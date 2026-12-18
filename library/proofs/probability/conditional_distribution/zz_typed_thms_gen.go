@@ -8,6 +8,7 @@ package conditional_distribution
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/real/extended_nonneg_real"
 	"github.com/euc-ai/xugo/library/registry"
@@ -36,7 +37,7 @@ func (th condIndepDisintegrationThm) Inst(bindA, bindB, bindC, bindD TypeBinding
 	return Inst(th.entry, bindA, bindB, bindC, bindD)
 }
 
-func (th condIndepDisintegrationThm) At[Type0, Type1, Type2, Type3 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], W Typed[Set[Type1]], U Typed[Set[Set[Type1]]], R Typed[Set[Type2]], Q Typed[Set[Set[Type2]]], V Typed[Set[Type3]], T Typed[Set[Set[Type3]]], Z Typed[Fun[Type0, Type1]], X Typed[Fun[Type0, Type2]], Y Typed[Fun[Type0, Type3]], K Typed[Fun2[Type1, Set[Type3], ExtendedNonnegReal]]) Fact {
+func (th condIndepDisintegrationThm) At[Type0, Type1, Type2, Type3 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], W ext.Typed[ext.Set[Type1]], U ext.Typed[ext.Set[ext.Set[Type1]]], R ext.Typed[ext.Set[Type2]], Q ext.Typed[ext.Set[ext.Set[Type2]]], V ext.Typed[ext.Set[Type3]], T ext.Typed[ext.Set[ext.Set[Type3]]], Z ext.Typed[ext.Fun[Type0, Type1]], X ext.Typed[ext.Fun[Type0, Type2]], Y ext.Typed[ext.Fun[Type0, Type3]], K ext.Typed[ext.Fun2[Type1, ext.Set[Type3], ExtendedNonnegReal]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2](), TypeBinder.BindD[Type3]()).At(Ω, S, μ, W, U, R, Q, V, T, Z, X, Y, K)
 }
 
@@ -48,7 +49,7 @@ func (th condIndepDisintegrationThm) Read(instance any) condIndepDisintegrationR
 	return condIndepDisintegrationReading{fact: Read(th.entry, instance)}
 }
 
-func (th condIndepDisintegrationReading) At[Type0, Type1, Type2, Type3 TypePhantom](W Typed[Set[Type1]], U Typed[Set[Set[Type1]]], R Typed[Set[Type2]], Q Typed[Set[Set[Type2]]], V Typed[Set[Type3]], T Typed[Set[Set[Type3]]], Z Typed[Fun[Type0, Type1]], X Typed[Fun[Type0, Type2]], Y Typed[Fun[Type0, Type3]], K Typed[Fun2[Type1, Set[Type3], ExtendedNonnegReal]]) Fact {
+func (th condIndepDisintegrationReading) At[Type0, Type1, Type2, Type3 TypePhantom](W ext.Typed[ext.Set[Type1]], U ext.Typed[ext.Set[ext.Set[Type1]]], R ext.Typed[ext.Set[Type2]], Q ext.Typed[ext.Set[ext.Set[Type2]]], V ext.Typed[ext.Set[Type3]], T ext.Typed[ext.Set[ext.Set[Type3]]], Z ext.Typed[ext.Fun[Type0, Type1]], X ext.Typed[ext.Fun[Type0, Type2]], Y ext.Typed[ext.Fun[Type0, Type3]], K ext.Typed[ext.Fun2[Type1, ext.Set[Type3], ExtendedNonnegReal]]) Fact {
 	return th.fact.At(W, U, R, Q, V, T, Z, X, Y, K)
 }
 
@@ -64,7 +65,7 @@ func (th disintegrationExistsThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th disintegrationExistsThm) At[Type0, Type1 TypePhantom](W Typed[Set[Type0]], U Typed[Set[Set[Type0]]], V Typed[Set[Type1]], T Typed[Set[Set[Type1]]], π Typed[Fun[Set[Prod[Type0, Type1]], ExtendedNonnegReal]]) Fact {
+func (th disintegrationExistsThm) At[Type0, Type1 TypePhantom](W ext.Typed[ext.Set[Type0]], U ext.Typed[ext.Set[ext.Set[Type0]]], V ext.Typed[ext.Set[Type1]], T ext.Typed[ext.Set[ext.Set[Type1]]], π ext.Typed[ext.Fun[ext.Set[ext.Prod[Type0, Type1]], ExtendedNonnegReal]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(W, U, V, T, π)
 }
 
@@ -76,7 +77,7 @@ func (th disintegrationExistsThm) Read(instance any) disintegrationExistsReading
 	return disintegrationExistsReading{fact: Read(th.entry, instance)}
 }
 
-func (th disintegrationExistsReading) At[Type0, Type1 TypePhantom](V Typed[Set[Type1]], T Typed[Set[Set[Type1]]], π Typed[Fun[Set[Prod[Type0, Type1]], ExtendedNonnegReal]]) Fact {
+func (th disintegrationExistsReading) At[Type0, Type1 TypePhantom](V ext.Typed[ext.Set[Type1]], T ext.Typed[ext.Set[ext.Set[Type1]]], π ext.Typed[ext.Fun[ext.Set[ext.Prod[Type0, Type1]], ExtendedNonnegReal]]) Fact {
 	return th.fact.At(V, T, π)
 }
 
@@ -92,7 +93,7 @@ func (th disintegrationJointThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th disintegrationJointThm) At[Type0, Type1 TypePhantom](W Typed[Set[Type0]], U Typed[Set[Set[Type0]]], V Typed[Set[Type1]], T Typed[Set[Set[Type1]]], π Typed[Fun[Set[Prod[Type0, Type1]], ExtendedNonnegReal]], K Typed[Fun2[Type0, Set[Type1], ExtendedNonnegReal]]) Fact {
+func (th disintegrationJointThm) At[Type0, Type1 TypePhantom](W ext.Typed[ext.Set[Type0]], U ext.Typed[ext.Set[ext.Set[Type0]]], V ext.Typed[ext.Set[Type1]], T ext.Typed[ext.Set[ext.Set[Type1]]], π ext.Typed[ext.Fun[ext.Set[ext.Prod[Type0, Type1]], ExtendedNonnegReal]], K ext.Typed[ext.Fun2[Type0, ext.Set[Type1], ExtendedNonnegReal]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(W, U, V, T, π, K)
 }
 
@@ -108,7 +109,7 @@ func (th disintegrationUniqueThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th disintegrationUniqueThm) At[Type0, Type1 TypePhantom](W Typed[Set[Type0]], U Typed[Set[Set[Type0]]], V Typed[Set[Type1]], T Typed[Set[Set[Type1]]], π Typed[Fun[Set[Prod[Type0, Type1]], ExtendedNonnegReal]], K, L Typed[Fun2[Type0, Set[Type1], ExtendedNonnegReal]]) Fact {
+func (th disintegrationUniqueThm) At[Type0, Type1 TypePhantom](W ext.Typed[ext.Set[Type0]], U ext.Typed[ext.Set[ext.Set[Type0]]], V ext.Typed[ext.Set[Type1]], T ext.Typed[ext.Set[ext.Set[Type1]]], π ext.Typed[ext.Fun[ext.Set[ext.Prod[Type0, Type1]], ExtendedNonnegReal]], K, L ext.Typed[ext.Fun2[Type0, ext.Set[Type1], ExtendedNonnegReal]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(W, U, V, T, π, K, L)
 }
 
@@ -120,7 +121,7 @@ func (th disintegrationUniqueThm) Read(instance any) disintegrationUniqueReading
 	return disintegrationUniqueReading{fact: Read(th.entry, instance)}
 }
 
-func (th disintegrationUniqueReading) At[Type0, Type1 TypePhantom](W Typed[Set[Type0]], U Typed[Set[Set[Type0]]], π Typed[Fun[Set[Prod[Type0, Type1]], ExtendedNonnegReal]], K, L Typed[Fun2[Type0, Set[Type1], ExtendedNonnegReal]]) Fact {
+func (th disintegrationUniqueReading) At[Type0, Type1 TypePhantom](W ext.Typed[ext.Set[Type0]], U ext.Typed[ext.Set[ext.Set[Type0]]], π ext.Typed[ext.Fun[ext.Set[ext.Prod[Type0, Type1]], ExtendedNonnegReal]], K, L ext.Typed[ext.Fun2[Type0, ext.Set[Type1], ExtendedNonnegReal]]) Fact {
 	return th.fact.At(W, U, π, K, L)
 }
 
@@ -140,6 +141,6 @@ func (th isDisintegrationDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th isDisintegrationDefThm) At[Type0, Type1 TypePhantom](W Typed[Set[Type0]], U Typed[Set[Set[Type0]]], V Typed[Set[Type1]], T Typed[Set[Set[Type1]]], π Typed[Fun[Set[Prod[Type0, Type1]], ExtendedNonnegReal]], K Typed[Fun2[Type0, Set[Type1], ExtendedNonnegReal]]) Fact {
+func (th isDisintegrationDefThm) At[Type0, Type1 TypePhantom](W ext.Typed[ext.Set[Type0]], U ext.Typed[ext.Set[ext.Set[Type0]]], V ext.Typed[ext.Set[Type1]], T ext.Typed[ext.Set[ext.Set[Type1]]], π ext.Typed[ext.Fun[ext.Set[ext.Prod[Type0, Type1]], ExtendedNonnegReal]], K ext.Typed[ext.Fun2[Type0, ext.Set[Type1], ExtendedNonnegReal]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(W, U, V, T, π, K)
 }

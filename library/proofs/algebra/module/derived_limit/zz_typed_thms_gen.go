@@ -8,6 +8,7 @@ package derived_limit
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
@@ -38,7 +39,7 @@ func (th countableTowerPolishModelThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th countableTowerPolishModelThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[Fun[Nat, ModuleOps[Type0, Type1]]], f Typed[Fun2[Nat, Type1, Type1]]) Fact {
+func (th countableTowerPolishModelThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ext.Fun[Nat, ModuleOps[Type0, Type1]]], f ext.Typed[ext.Fun2[Nat, Type1, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, f)
 }
 
@@ -66,7 +67,7 @@ func (th derivedLimitDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th derivedLimitDefThm) At[Type0, Type1 TypePhantom](M Typed[Fun[Nat, ModuleOps[Type0, Type1]]], f Typed[Fun2[Nat, Type1, Type1]]) Fact {
+func (th derivedLimitDefThm) At[Type0, Type1 TypePhantom](M ext.Typed[ext.Fun[Nat, ModuleOps[Type0, Type1]]], f ext.Typed[ext.Fun2[Nat, Type1, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, f)
 }
 
@@ -82,7 +83,7 @@ func (th derivedLimitHasPolishCoverThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th derivedLimitHasPolishCoverThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[Fun[Nat, ModuleOps[Type0, Type1]]], f Typed[Fun2[Nat, Type1, Type1]]) Fact {
+func (th derivedLimitHasPolishCoverThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ext.Fun[Nat, ModuleOps[Type0, Type1]]], f ext.Typed[ext.Fun2[Nat, Type1, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, f)
 }
 
@@ -106,7 +107,7 @@ func (th derivedLimitZeroOrContinuumThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th derivedLimitZeroOrContinuumThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[Fun[Nat, ModuleOps[Type0, Type1]]], f Typed[Fun2[Nat, Type1, Type1]]) Fact {
+func (th derivedLimitZeroOrContinuumThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ext.Fun[Nat, ModuleOps[Type0, Type1]]], f ext.Typed[ext.Fun2[Nat, Type1, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, f)
 }
 
@@ -130,7 +131,7 @@ func (th finiteSupportInShiftImageThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th finiteSupportInShiftImageThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[Fun[Nat, ModuleOps[Type0, Type1]]], f Typed[Fun2[Nat, Type1, Type1]], s Typed[Fun[Nat, Type1]]) Fact {
+func (th finiteSupportInShiftImageThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ext.Fun[Nat, ModuleOps[Type0, Type1]]], f ext.Typed[ext.Fun2[Nat, Type1, Type1]], s ext.Typed[ext.Fun[Nat, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, f, s)
 }
 
@@ -142,7 +143,7 @@ func (th finiteSupportInShiftImageThm) Read(instance any) finiteSupportInShiftIm
 	return finiteSupportInShiftImageReading{fact: Read(th.entry, instance)}
 }
 
-func (th finiteSupportInShiftImageReading) At[Type1 TypePhantom](s Typed[Fun[Nat, Type1]]) Fact {
+func (th finiteSupportInShiftImageReading) At[Type1 TypePhantom](s ext.Typed[ext.Fun[Nat, Type1]]) Fact {
 	return th.fact.At(s)
 }
 
@@ -158,7 +159,7 @@ func (th inverseLimitAdditiveGroupThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th inverseLimitAdditiveGroupThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[Fun[Nat, ModuleOps[Type0, Type1]]], f Typed[Fun2[Nat, Type1, Type1]]) Fact {
+func (th inverseLimitAdditiveGroupThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ext.Fun[Nat, ModuleOps[Type0, Type1]]], f ext.Typed[ext.Fun2[Nat, Type1, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, f)
 }
 
@@ -182,7 +183,7 @@ func (th inverseLimitCocyclesThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th inverseLimitCocyclesThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[Fun[Nat, ModuleOps[Type0, Type1]]], f Typed[Fun2[Nat, Type1, Type1]]) Fact {
+func (th inverseLimitCocyclesThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ext.Fun[Nat, ModuleOps[Type0, Type1]]], f ext.Typed[ext.Fun2[Nat, Type1, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, f)
 }
 
@@ -210,7 +211,7 @@ func (th inverseLimitDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th inverseLimitDefThm) At[Type0, Type1 TypePhantom](M Typed[Fun[Nat, ModuleOps[Type0, Type1]]], f Typed[Fun2[Nat, Type1, Type1]]) Fact {
+func (th inverseLimitDefThm) At[Type0, Type1 TypePhantom](M ext.Typed[ext.Fun[Nat, ModuleOps[Type0, Type1]]], f ext.Typed[ext.Fun2[Nat, Type1, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, f)
 }
 
@@ -226,7 +227,7 @@ func (th inverseLimitMapIntoThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindC)
 }
 
-func (th inverseLimitMapIntoThm) At[Type0, Type1, Type2 TypePhantom](X Typed[Fun[Nat, ModuleOps[Type0, Type1]]], Y Typed[Fun[Nat, ModuleOps[Type0, Type2]]], f Typed[Fun2[Nat, Type1, Type1]], g Typed[Fun2[Nat, Type2, Type2]], ν Typed[Fun2[Nat, Type1, Type2]], s Typed[Fun[Nat, Type1]]) Fact {
+func (th inverseLimitMapIntoThm) At[Type0, Type1, Type2 TypePhantom](X ext.Typed[ext.Fun[Nat, ModuleOps[Type0, Type1]]], Y ext.Typed[ext.Fun[Nat, ModuleOps[Type0, Type2]]], f ext.Typed[ext.Fun2[Nat, Type1, Type1]], g ext.Typed[ext.Fun2[Nat, Type2, Type2]], ν ext.Typed[ext.Fun2[Nat, Type1, Type2]], s ext.Typed[ext.Fun[Nat, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(X, Y, f, g, ν, s)
 }
 
@@ -242,7 +243,7 @@ func (th inverseLimitMembershipThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th inverseLimitMembershipThm) At[Type0, Type1 TypePhantom](M Typed[Fun[Nat, ModuleOps[Type0, Type1]]], f Typed[Fun2[Nat, Type1, Type1]], s Typed[Fun[Nat, Type1]]) Fact {
+func (th inverseLimitMembershipThm) At[Type0, Type1 TypePhantom](M ext.Typed[ext.Fun[Nat, ModuleOps[Type0, Type1]]], f ext.Typed[ext.Fun2[Nat, Type1, Type1]], s ext.Typed[ext.Fun[Nat, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, f, s)
 }
 
@@ -258,7 +259,7 @@ func (th polishDerivedLimitZeroOrContinuumThm) Inst(bindA, bindB TypeBinding) Fa
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th polishDerivedLimitZeroOrContinuumThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[Fun[Nat, ModuleOps[Type0, Type1]]], f Typed[Fun2[Nat, Type1, Type1]], T Typed[Fun2[Nat, Set[Type1], Bool]]) Fact {
+func (th polishDerivedLimitZeroOrContinuumThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ext.Fun[Nat, ModuleOps[Type0, Type1]]], f ext.Typed[ext.Fun2[Nat, Type1, Type1]], T ext.Typed[ext.Fun2[Nat, ext.Set[Type1], Bool]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, f, T)
 }
 
@@ -282,7 +283,7 @@ func (th polishInverseLimitClosedThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th polishInverseLimitClosedThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[Fun[Nat, ModuleOps[Type0, Type1]]], f Typed[Fun2[Nat, Type1, Type1]], T Typed[Fun2[Nat, Set[Type1], Bool]]) Fact {
+func (th polishInverseLimitClosedThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ext.Fun[Nat, ModuleOps[Type0, Type1]]], f ext.Typed[ext.Fun2[Nat, Type1, Type1]], T ext.Typed[ext.Fun2[Nat, ext.Set[Type1], Bool]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, f, T)
 }
 
@@ -310,7 +311,7 @@ func (th polishTowerDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th polishTowerDefThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[Fun[Nat, ModuleOps[Type0, Type1]]], f Typed[Fun2[Nat, Type1, Type1]], T Typed[Fun2[Nat, Set[Type1], Bool]]) Fact {
+func (th polishTowerDefThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ext.Fun[Nat, ModuleOps[Type0, Type1]]], f ext.Typed[ext.Fun2[Nat, Type1, Type1]], T ext.Typed[ext.Fun2[Nat, ext.Set[Type1], Bool]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, f, T)
 }
 
@@ -326,7 +327,7 @@ func (th polishTowerModelThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th polishTowerModelThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[Fun[Nat, ModuleOps[Type0, Type1]]], f Typed[Fun2[Nat, Type1, Type1]], T Typed[Fun2[Nat, Set[Type1], Bool]]) Fact {
+func (th polishTowerModelThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ext.Fun[Nat, ModuleOps[Type0, Type1]]], f ext.Typed[ext.Fun2[Nat, Type1, Type1]], T ext.Typed[ext.Fun2[Nat, ext.Set[Type1], Bool]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, f, T)
 }
 
@@ -354,7 +355,7 @@ func (th polishTowerTopologiesDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th polishTowerTopologiesDefThm) At[Type0, Type1 TypePhantom](M Typed[Fun[Nat, ModuleOps[Type0, Type1]]], T Typed[Fun2[Nat, Set[Type1], Bool]], n Typed[Nat]) Fact {
+func (th polishTowerTopologiesDefThm) At[Type0, Type1 TypePhantom](M ext.Typed[ext.Fun[Nat, ModuleOps[Type0, Type1]]], T ext.Typed[ext.Fun2[Nat, ext.Set[Type1], Bool]], n ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, T, n)
 }
 
@@ -370,7 +371,7 @@ func (th sequenceModuleAdditiveGroupThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th sequenceModuleAdditiveGroupThm) At[Type0, Type1 TypePhantom](M Typed[Fun[Nat, ModuleOps[Type0, Type1]]]) Fact {
+func (th sequenceModuleAdditiveGroupThm) At[Type0, Type1 TypePhantom](M ext.Typed[ext.Fun[Nat, ModuleOps[Type0, Type1]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M)
 }
 
@@ -386,7 +387,7 @@ func (th sequenceModuleCoordinatesThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th sequenceModuleCoordinatesThm) At[Type0, Type1 TypePhantom](M Typed[Fun[Nat, ModuleOps[Type0, Type1]]], k Typed[Nat], s, t Typed[Fun[Nat, Type1]], c Typed[Type0]) Fact {
+func (th sequenceModuleCoordinatesThm) At[Type0, Type1 TypePhantom](M ext.Typed[ext.Fun[Nat, ModuleOps[Type0, Type1]]], k ext.Typed[Nat], s, t ext.Typed[ext.Fun[Nat, Type1]], c ext.Typed[Type0]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, k, s, t, c)
 }
 
@@ -406,7 +407,7 @@ func (th sequenceModuleDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th sequenceModuleDefThm) At[Type0, Type1 TypePhantom](M Typed[Fun[Nat, ModuleOps[Type0, Type1]]]) Fact {
+func (th sequenceModuleDefThm) At[Type0, Type1 TypePhantom](M ext.Typed[ext.Fun[Nat, ModuleOps[Type0, Type1]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M)
 }
 
@@ -422,7 +423,7 @@ func (th sequenceModuleMembershipThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th sequenceModuleMembershipThm) At[Type0, Type1 TypePhantom](M Typed[Fun[Nat, ModuleOps[Type0, Type1]]], s Typed[Fun[Nat, Type1]]) Fact {
+func (th sequenceModuleMembershipThm) At[Type0, Type1 TypePhantom](M ext.Typed[ext.Fun[Nat, ModuleOps[Type0, Type1]]], s ext.Typed[ext.Fun[Nat, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, s)
 }
 
@@ -438,7 +439,7 @@ func (th towerComplexCochainThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th towerComplexCochainThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[Fun[Nat, ModuleOps[Type0, Type1]]], f Typed[Fun2[Nat, Type1, Type1]]) Fact {
+func (th towerComplexCochainThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ext.Fun[Nat, ModuleOps[Type0, Type1]]], f ext.Typed[ext.Fun2[Nat, Type1, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, f)
 }
 
@@ -470,7 +471,7 @@ func (th towerComplexDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th towerComplexDefThm) At[Type0, Type1 TypePhantom](M Typed[Fun[Nat, ModuleOps[Type0, Type1]]], f Typed[Fun2[Nat, Type1, Type1]]) Fact {
+func (th towerComplexDefThm) At[Type0, Type1 TypePhantom](M ext.Typed[ext.Fun[Nat, ModuleOps[Type0, Type1]]], f ext.Typed[ext.Fun2[Nat, Type1, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, f)
 }
 
@@ -488,7 +489,7 @@ func (th towerDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th towerDefThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[Fun[Nat, ModuleOps[Type0, Type1]]], f Typed[Fun2[Nat, Type1, Type1]]) Fact {
+func (th towerDefThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ext.Fun[Nat, ModuleOps[Type0, Type1]]], f ext.Typed[ext.Fun2[Nat, Type1, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, f)
 }
 
@@ -504,7 +505,7 @@ func (th towerOneCocyclesThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th towerOneCocyclesThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[Fun[Nat, ModuleOps[Type0, Type1]]], f Typed[Fun2[Nat, Type1, Type1]]) Fact {
+func (th towerOneCocyclesThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ext.Fun[Nat, ModuleOps[Type0, Type1]]], f ext.Typed[ext.Fun2[Nat, Type1, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, f)
 }
 
@@ -532,7 +533,7 @@ func (th towerOntoDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th towerOntoDefThm) At[Type0, Type1 TypePhantom](M Typed[Fun[Nat, ModuleOps[Type0, Type1]]], f Typed[Fun2[Nat, Type1, Type1]]) Fact {
+func (th towerOntoDefThm) At[Type0, Type1 TypePhantom](M ext.Typed[ext.Fun[Nat, ModuleOps[Type0, Type1]]], f ext.Typed[ext.Fun2[Nat, Type1, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, f)
 }
 
@@ -548,7 +549,7 @@ func (th towerOntoShiftOntoThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th towerOntoShiftOntoThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[Fun[Nat, ModuleOps[Type0, Type1]]], f Typed[Fun2[Nat, Type1, Type1]]) Fact {
+func (th towerOntoShiftOntoThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ext.Fun[Nat, ModuleOps[Type0, Type1]]], f ext.Typed[ext.Fun2[Nat, Type1, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, f)
 }
 
@@ -576,7 +577,7 @@ func (th towerShiftDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th towerShiftDefThm) At[Type0, Type1 TypePhantom](M Typed[Fun[Nat, ModuleOps[Type0, Type1]]], f Typed[Fun2[Nat, Type1, Type1]], s Typed[Fun[Nat, Type1]], k Typed[Nat]) Fact {
+func (th towerShiftDefThm) At[Type0, Type1 TypePhantom](M ext.Typed[ext.Fun[Nat, ModuleOps[Type0, Type1]]], f ext.Typed[ext.Fun2[Nat, Type1, Type1]], s ext.Typed[ext.Fun[Nat, Type1]], k ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, f, s, k)
 }
 
@@ -596,7 +597,7 @@ func (th towerTermsDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th towerTermsDefThm) At[Type0, Type1 TypePhantom](M Typed[Fun[Nat, ModuleOps[Type0, Type1]]], n Typed[Nat]) Fact {
+func (th towerTermsDefThm) At[Type0, Type1 TypePhantom](M ext.Typed[ext.Fun[Nat, ModuleOps[Type0, Type1]]], n ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, n)
 }
 
@@ -616,7 +617,7 @@ func (th towerTopologiesDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th towerTopologiesDefThm) At[Type0, Type1 TypePhantom](M Typed[Fun[Nat, ModuleOps[Type0, Type1]]], n Typed[Nat]) Fact {
+func (th towerTopologiesDefThm) At[Type0, Type1 TypePhantom](M ext.Typed[ext.Fun[Nat, ModuleOps[Type0, Type1]]], n ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, n)
 }
 
@@ -636,6 +637,6 @@ func (th towerZeroDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th towerZeroDefThm) At[Type0, Type1 TypePhantom](M Typed[Fun[Nat, ModuleOps[Type0, Type1]]], k Typed[Nat]) Fact {
+func (th towerZeroDefThm) At[Type0, Type1 TypePhantom](M ext.Typed[ext.Fun[Nat, ModuleOps[Type0, Type1]]], k ext.Typed[Nat]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, k)
 }

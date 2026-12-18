@@ -439,3 +439,49 @@ var Infinite = infiniteThm{family.Add(registry.ProofEntry{
 					finite_set.InfiniteSuperset.Inst[Real]().At(embedded, reals)))
 		}),
 })}
+
+// NaturalFloor — a nonnegative real number below a natural number m lies in a
+// half-open unit interval [k, k + 1) with a natural left end k below m. By
+// induction on m: below m + 1 the number is either below m, where the
+// induction hypothesis places it, or it lies in [m, m + 1).
+var NaturalFloor = naturalFloorThm{family.Add(registry.ProofEntry{
+	Name: "NaturalFloor",
+	Key:  "prop_d26358cc27bdbb19",
+	Build: family.Theorem(Statement{
+		Binders: "∀m:num. ∀y:real.",
+		Hypotheses: []string{
+			"&0 ≤ y",
+			"y < &m",
+		},
+		Conclusion: "∃k:num. k < m ∧ &k ≤ y ∧ y < &k + &1",
+	}, func(a *Argument) {
+		a.Induct("m")
+		a.Base(
+			"no nonnegative number lies below 0",
+			ByArith())
+		a.Step(
+			"below m + 1 a number is below m, or lies in [m, m + 1)",
+			func(b *Argument, below Fact) {
+				y := b.FixAs[Real]("y")
+				bounds := b.Assume()
+				b.Cases(b.Term("y < &m"))
+				b.When(
+					"below m the induction hypothesis gives the interval",
+					func(c *Argument, belowM Fact) {
+						k, found := c.UnpackAs[Nat](GroupPremises(belowM, bounds, below.At(y)), "k")
+						c.Take(k)
+						c.Show(
+							"a left end below m is below m + 1",
+							ByArith(found))
+					})
+				b.Otherwise(
+					"at or above m the interval is [m, m + 1)",
+					func(c *Argument, notBelowM Fact) {
+						c.Take(c.Term("m"))
+						c.Show(
+							"m ≤ y < m + 1",
+							ByArith(notBelowM, bounds))
+					})
+			})
+	}),
+})}

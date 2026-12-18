@@ -7,6 +7,7 @@
 package prime_asymptotics
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	"github.com/euc-ai/xugo/library/registry"
@@ -31,7 +32,7 @@ func (th primeCountingUpperAsymptoticThm) DepName() string { return th.entry.Nam
 
 func (th primeCountingUpperAsymptoticThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th primeCountingUpperAsymptoticThm) At(ε Typed[Real]) Fact {
+func (th primeCountingUpperAsymptoticThm) At(ε ext.Typed[Real]) Fact {
 	return At(th.entry, ε)
 }
 
@@ -67,7 +68,7 @@ func (th psiCorrectionSumsThm) DepName() string { return th.entry.Name }
 
 func (th psiCorrectionSumsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th psiCorrectionSumsThm) At(s Typed[Complex]) Fact {
+func (th psiCorrectionSumsThm) At(s ext.Typed[Complex]) Fact {
 	return At(th.entry, s)
 }
 
@@ -79,7 +80,7 @@ func (th psiCorrectionTermBoundThm) DepName() string { return th.entry.Name }
 
 func (th psiCorrectionTermBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th psiCorrectionTermBoundThm) At(s Typed[Complex], n Typed[Nat], C Typed[Real]) Fact {
+func (th psiCorrectionTermBoundThm) At(s ext.Typed[Complex], n ext.Typed[Nat], C ext.Typed[Real]) Fact {
 	return At(th.entry, s, n, C)
 }
 
@@ -91,7 +92,7 @@ func (th psiLowerAsymptoticThm) DepName() string { return th.entry.Name }
 
 func (th psiLowerAsymptoticThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th psiLowerAsymptoticThm) At(ε Typed[Real]) Fact {
+func (th psiLowerAsymptoticThm) At(ε ext.Typed[Real]) Fact {
 	return At(th.entry, ε)
 }
 
@@ -119,7 +120,7 @@ func (th psiSeriesIdentityThm) DepName() string { return th.entry.Name }
 
 func (th psiSeriesIdentityThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th psiSeriesIdentityThm) At(s Typed[Complex]) Fact {
+func (th psiSeriesIdentityThm) At(s ext.Typed[Complex]) Fact {
 	return At(th.entry, s)
 }
 
@@ -131,7 +132,7 @@ func (th psiUpperAsymptoticThm) DepName() string { return th.entry.Name }
 
 func (th psiUpperAsymptoticThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th psiUpperAsymptoticThm) At(ε Typed[Real]) Fact {
+func (th psiUpperAsymptoticThm) At(ε ext.Typed[Real]) Fact {
 	return At(th.entry, ε)
 }
 
@@ -143,6 +144,6 @@ func (th centeredBlockMassThm) DepName() string { return th.entry.Name }
 
 func (th centeredBlockMassThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th centeredBlockMassThm) At(ε Typed[Real]) Fact {
+func (th centeredBlockMassThm) At(ε ext.Typed[Real]) Fact {
 	return At(th.entry, ε)
 }

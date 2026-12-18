@@ -135,6 +135,9 @@ the product distributes over a linear combination P + c·Q in either
 factor, the combination being a matrix over R again
 (`MatrixProductDistributes`); a product with a weighted finite sum of
 matrices is the weighted sum of the products (`MatrixProductWeightedSum`).
+The trace of a product does not depend on the order of its two factors
+(`MatrixTraceProductCommute`): both traces are the double sum of the
+products P(i, j)·Q(j, i), summed in the two orders.
 The powers `matrix_pow(R, n, P, m)` are those of the product's monoid,
 the identity at m = 0, and they add and multiply their exponents.
 Congruence modulo a member c of the ring, entry by entry, is respected by
@@ -145,7 +148,9 @@ P·Q ≡ P′·Q′ (`MatrixProductCongruent`), and P ≡ Q gives Pᵐ ≡ Qᵐ
 The column map of P sends a coordinate vector u to the vector whose
 entry at r is the sum over k < n of P(r, k)·u(k): a linear map of the
 free module on the points below n to itself (`MatrixColumnMapLinear`)
-that sends the indicator of j to column j (`MatrixColumnMapOnDelta`). An
+that sends the indicator of j to column j (`MatrixColumnMapOnDelta`). A
+vector killed by every row of an array is killed by every combination of
+the rows (`RowCombinationKills`), over any ring and any finite index set. An
 alternating matrix is square and zero-padded, has its active entries in
 the ring, and satisfies P(j, i) = −P(i, j) with zero diagonal; the
 diagonal condition is explicit so the definition works in characteristic
@@ -191,6 +196,7 @@ under it, spelling the same names.
 | `MatrixProductZero` | the zero matrix is a matrix over R, and it annihilates either factor of a product with a matrix over R |
 | `MatrixProductDistributes` | for c in R and P, Q, Z over R, the combination P + c·Q is a matrix over R, and the product with Z on either side distributes over it |
 | `MatrixProductWeightedSum` | the product of P with a weighted finite sum of matrices, the weights and every entry in R, is the weighted sum of the products, entry by entry |
+| `MatrixTraceProductCommute` | over a commutative ring, the trace of a product of two matrices over R does not depend on the order of the factors |
 
 ### Powers
 
@@ -215,3 +221,20 @@ under it, spelling the same names.
 | `CoordinateVectorMember` | a vector lies in the free module on the points below n exactly when its entries lie in the carrier and vanish from n onward |
 | `MatrixColumnMapLinear` | the column map of a matrix over R is a linear map of that free module to itself: it keeps the module and preserves its sums and scalar multiples |
 | `MatrixColumnMapOnDelta` | the column map sends the indicator of an index j below n to column j of the matrix |
+| `RowCombinationKills` | over a ring and a finite index set, if every row of an array kills a vector, so does every combination of its rows |
+
+### Integer matrices on a finite set
+
+A matrix indexed by a finite set S, with integer entries and the product
+summed over S (`set_indexed_inverse.go`), is unitriangular for a weight f
+when it is 1 on the diagonal and its other nonzero entries reach only
+towards indices of smaller weight. Such a matrix has an integer left
+inverse, built by induction on the size of S: the row at a lightest
+index is the unit row, and an inverse on the rest extends by correcting
+each row at that index. A product LU of two matrices with integer left
+inverses V and W has one, WV.
+
+| Member | Statement |
+|---|---|
+| `UnitriangularInverse` | A unitriangular integer matrix on a finite set has an integer left inverse |
+| `ProductLeftInverse` | On a finite set, a product of two integer matrices that have integer left inverses has one |

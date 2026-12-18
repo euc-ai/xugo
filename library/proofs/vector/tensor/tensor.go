@@ -37,34 +37,32 @@
 // parts, and a one-site map acts on the juxtaposition of two arrays
 // through the array its site belongs to.
 //
-// The ERH cards connect finite spectral geometry to two bounds on the
-// same price difference. erh_comparison_defs holds the scales and
-// admissibility tests, erh_upper the arithmetic bound, and digit_assembly
-// the construction with unbounded gain.
+// The cards toward the Riemann hypothesis stand on the adelic comparison
+// of tensor_adelic, which samples local prices of tensor_local_price at
+// the finite places of a number field. erh_comparison_defs holds the
+// prime bands with their Frobenius density and the momentum of a profile.
 package tensor
 
 import (
+	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/arithmetic_jet"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/bose_pressure"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/chunk_boundary"
+	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/cone_value"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/diagonal_host"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/diagonal_scale"
-	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/digit_assembly"
-	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/digit_clock"
-	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/digit_defs"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/erh_comparison_defs"
-	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/erh_upper"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/finite_spectral_geometry"
-	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/integer_split"
+	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/gauss_extension"
+	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/marked_system"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/momentum_compact"
-	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/pulse_circuit"
-	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/pulse_secant"
-	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/pulse_tangent"
-	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/sensor_boost"
+	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/momentum_profile"
+	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/power_query"
+	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/price_average"
+	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/probe_lattice"
+	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/probe_limit"
+	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/scalar_comparison"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/spectral_extension"
-	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/spectral_separation"
-	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/spectral_transfer"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/strassen_preorder"
-	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_activation"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_adelic"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_arch_height"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_blocked_spectrum"
@@ -73,16 +71,21 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_envelope"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_height"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_local_price"
-	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_masks"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_mean_width"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_modular_plane"
-	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_probe"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_rational_modular"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_read"
-	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_reflection"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_reveal"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_spectrum_geometry"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_tag"
+	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_window"
+	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/term_circuit"
+	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/tree_calibration"
+	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/two_slot_probe"
+	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/window_penalty"
+	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/window_product_formula"
+	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/window_sensor"
+	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/window_supply"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/wire_geometry"
 
 	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor/asymptotic_spectrum"

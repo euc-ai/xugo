@@ -11,6 +11,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/iterate/monoidal"
+	"github.com/euc-ai/xugo/library/proofs/iterate/real/real_product"
 	"github.com/euc-ai/xugo/library/proofs/iterate/real/real_sum"
 	"github.com/euc-ai/xugo/library/proofs/real/real_field"
 	"github.com/euc-ai/xugo/library/proofs/real/real_pow"
@@ -199,6 +200,38 @@ var OfRealSum = ofRealSumThm{family.Add(registry.ProofEntry{
 				real_ring.NeutralAdd,
 				comm_ring.NeutralAdd.Read(CommRing),
 				OfRealAdd))
+	}),
+})}
+
+// OfRealProduct — the embedding carries finite products to products: a
+// real product is the fold at real multiplication, and the embedding keeps
+// one and carries a product of two to the product of the images (OfRealMul),
+// so it carries every finite fold (monoidal.Homomorphic).
+var OfRealProduct = ofRealProductThm{family.Add(registry.ProofEntry{
+	Name: "OfRealProduct",
+	Key:  "prop_5697826650a26d64",
+	Build: family.Theorem(Statement{
+		Binders:    "∀s:set(A). ∀f:(A → real).",
+		Hypotheses: []string{"finite(s)"},
+		Conclusion: "complex_of_real(Π_{i∈s} f(i)) = Π_{i∈s} complex_of_real(f(i))",
+	}, func(a *Argument, s *Expr[Set[A]], f *Arrow[A, Real], finite Fact) {
+		a.Show(
+			"the embedding keeps one and carries products of two to products, so it carries the fold",
+			Unfold(real_product.RealProductDef),
+			Unfold(ComplexProductDef),
+			By(
+				finite,
+				monoidal.Homomorphic.At(
+					a.TermAs[Op[Real]]("real_mul"),
+					a.TermAs[Op[Complex]]("complex_mul"),
+					a.TermAs[Fun[Real, Complex]]("complex_of_real"),
+					s,
+					f),
+				real_ring.MonoidalMul,
+				comm_monoid.Monoidal.Read(MulMonoid),
+				real_ring.NeutralMul,
+				comm_monoid.Neutral.Read(MulMonoid),
+				OfRealMul))
 	}),
 })}
 

@@ -8,6 +8,7 @@ package simplex_category
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/category/category"
@@ -35,7 +36,7 @@ func (th canonicalFactorizationThm) DepName() string { return th.entry.Name }
 
 func (th canonicalFactorizationThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th canonicalFactorizationThm) At(t Typed[MorphismTriple[Nat, Fun[Nat, Nat]]]) Fact {
+func (th canonicalFactorizationThm) At(t ext.Typed[MorphismTriple[Nat, ext.Fun[Nat, Nat]]]) Fact {
 	return At(th.entry, t)
 }
 
@@ -51,7 +52,7 @@ func (th codegeneracyCompositeDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th codegeneracyCompositeDefThm) At(l Typed[List[Nat]]) Fact {
+func (th codegeneracyCompositeDefThm) At(l ext.Typed[List[Nat]]) Fact {
 	return At(th.entry, l)
 }
 
@@ -67,7 +68,7 @@ func (th codegeneracyDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th codegeneracyDefThm) At(j Typed[Nat]) Fact {
+func (th codegeneracyDefThm) At(j ext.Typed[Nat]) Fact {
 	return At(th.entry, j)
 }
 
@@ -83,7 +84,7 @@ func (th codegeneracyIndicesDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th codegeneracyIndicesDefThm) At(t Typed[MorphismTriple[Nat, Fun[Nat, Nat]]]) Fact {
+func (th codegeneracyIndicesDefThm) At(t ext.Typed[MorphismTriple[Nat, ext.Fun[Nat, Nat]]]) Fact {
 	return At(th.entry, t)
 }
 
@@ -99,7 +100,7 @@ func (th codegeneracyMapDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th codegeneracyMapDefThm) At(n, j Typed[Nat]) Fact {
+func (th codegeneracyMapDefThm) At(n, j ext.Typed[Nat]) Fact {
 	return At(th.entry, n, j)
 }
 
@@ -111,7 +112,7 @@ func (th codegeneracyMorphismThm) DepName() string { return th.entry.Name }
 
 func (th codegeneracyMorphismThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th codegeneracyMorphismThm) At(n, j Typed[Nat]) Fact {
+func (th codegeneracyMorphismThm) At(n, j ext.Typed[Nat]) Fact {
 	return At(th.entry, n, j)
 }
 
@@ -135,7 +136,7 @@ func (th cofaceCompositeDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th cofaceCompositeDefThm) At(l Typed[List[Nat]]) Fact {
+func (th cofaceCompositeDefThm) At(l ext.Typed[List[Nat]]) Fact {
 	return At(th.entry, l)
 }
 
@@ -151,7 +152,7 @@ func (th cofaceDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th cofaceDefThm) At(i Typed[Nat]) Fact {
+func (th cofaceDefThm) At(i ext.Typed[Nat]) Fact {
 	return At(th.entry, i)
 }
 
@@ -167,7 +168,7 @@ func (th cofaceIndicesDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th cofaceIndicesDefThm) At(t Typed[MorphismTriple[Nat, Fun[Nat, Nat]]]) Fact {
+func (th cofaceIndicesDefThm) At(t ext.Typed[MorphismTriple[Nat, ext.Fun[Nat, Nat]]]) Fact {
 	return At(th.entry, t)
 }
 
@@ -183,7 +184,7 @@ func (th cofaceMapDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th cofaceMapDefThm) At(n, i Typed[Nat]) Fact {
+func (th cofaceMapDefThm) At(n, i ext.Typed[Nat]) Fact {
 	return At(th.entry, n, i)
 }
 
@@ -195,7 +196,7 @@ func (th cofaceMorphismThm) DepName() string { return th.entry.Name }
 
 func (th cofaceMorphismThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cofaceMorphismThm) At(n, i Typed[Nat]) Fact {
+func (th cofaceMorphismThm) At(n, i ext.Typed[Nat]) Fact {
 	return At(th.entry, n, i)
 }
 
@@ -207,7 +208,7 @@ func (th factorizationUniqueThm) DepName() string { return th.entry.Name }
 
 func (th factorizationUniqueThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th factorizationUniqueThm) At(t Typed[MorphismTriple[Nat, Fun[Nat, Nat]]], l, l_ Typed[List[Nat]]) Fact {
+func (th factorizationUniqueThm) At(t ext.Typed[MorphismTriple[Nat, ext.Fun[Nat, Nat]]], l, l_ ext.Typed[List[Nat]]) Fact {
 	return At(th.entry, t, l, l_)
 }
 
@@ -219,7 +220,7 @@ func (th factorizationUniqueThm) Read(instance any) factorizationUniqueReading {
 	return factorizationUniqueReading{fact: Read(th.entry, instance)}
 }
 
-func (th factorizationUniqueReading) At(t Typed[MorphismTriple[Nat, Fun[Nat, Nat]]], l_ Typed[List[Nat]]) Fact {
+func (th factorizationUniqueReading) At(t ext.Typed[MorphismTriple[Nat, ext.Fun[Nat, Nat]]], l_ ext.Typed[List[Nat]]) Fact {
 	return th.fact.At(t, l_)
 }
 
@@ -235,7 +236,7 @@ func (th ordinalCategoryDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th ordinalCategoryDefThm) At(n Typed[Nat]) Fact {
+func (th ordinalCategoryDefThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -271,7 +272,7 @@ func (th simplexDegeneracyCodegeneracyThm) DepName() string { return th.entry.Na
 
 func (th simplexDegeneracyCodegeneracyThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th simplexDegeneracyCodegeneracyThm) At(j Typed[Nat], f Typed[Fun[Nat, Nat]]) Fact {
+func (th simplexDegeneracyCodegeneracyThm) At(j ext.Typed[Nat], f ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return At(th.entry, j, f)
 }
 
@@ -283,7 +284,7 @@ func (th simplexFaceCofaceThm) DepName() string { return th.entry.Name }
 
 func (th simplexFaceCofaceThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th simplexFaceCofaceThm) At(i Typed[Nat], f Typed[Fun[Nat, Nat]]) Fact {
+func (th simplexFaceCofaceThm) At(i ext.Typed[Nat], f ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return At(th.entry, i, f)
 }
 
@@ -295,6 +296,6 @@ func (th standardSimplexNerveThm) DepName() string { return th.entry.Name }
 
 func (th standardSimplexNerveThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th standardSimplexNerveThm) At(n Typed[Nat]) Fact {
+func (th standardSimplexNerveThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }

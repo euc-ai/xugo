@@ -8,6 +8,7 @@ package connected
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/topology/topological_space"
@@ -27,7 +28,7 @@ func (th componentClassThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th componentClassThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], x Typed[Type0]) Fact {
+func (th componentClassThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(T, x)
 }
 
@@ -43,7 +44,7 @@ func (th componentClosedThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th componentClosedThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], x Typed[Type0]) Fact {
+func (th componentClosedThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(T, x)
 }
 
@@ -58,7 +59,7 @@ func (th componentClosedThm) Read[S interface {
 	return componentClosedReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th componentClosedReading[Car0]) At[Type0 TypePhantom](x Typed[Type0]) Fact {
+func (th componentClosedReading[Car0]) At[Type0 TypePhantom](x ext.Typed[Type0]) Fact {
 	return th.fact.At(x)
 }
 
@@ -74,7 +75,7 @@ func (th componentConnectedThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th componentConnectedThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], x Typed[Type0]) Fact {
+func (th componentConnectedThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(T, x)
 }
 
@@ -90,7 +91,7 @@ func (th componentEmptyIffThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th componentEmptyIffThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], x Typed[Type0]) Fact {
+func (th componentEmptyIffThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(T, x)
 }
 
@@ -106,7 +107,7 @@ func (th componentEqThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th componentEqThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], x, y Typed[Type0]) Fact {
+func (th componentEqThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], x, y ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(T, x, y)
 }
 
@@ -126,7 +127,7 @@ func (th componentEquivalenceThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th componentEquivalenceThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th componentEquivalenceThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -142,7 +143,7 @@ func (th componentMaximalThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th componentMaximalThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], s Typed[Set[Type0]], x Typed[Type0]) Fact {
+func (th componentMaximalThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], s ext.Typed[ext.Set[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(T, s, x)
 }
 
@@ -154,7 +155,7 @@ func (th componentMaximalThm) Read(instance any) componentMaximalReading {
 	return componentMaximalReading{fact: Read(th.entry, instance)}
 }
 
-func (th componentMaximalReading) At[Type0 TypePhantom](x *Member[Type0, on.Any]) proof.PremiseGroup {
+func (th componentMaximalReading) At[Type0 TypePhantom](x *proof.Member[Type0, on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x), x)
 }
 
@@ -170,7 +171,7 @@ func (th componentSelfIffThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th componentSelfIffThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], x Typed[Type0]) Fact {
+func (th componentSelfIffThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(T, x)
 }
 
@@ -186,7 +187,7 @@ func (th componentSubsetSpaceThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th componentSubsetSpaceThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], x Typed[Type0]) Fact {
+func (th componentSubsetSpaceThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(T, x)
 }
 
@@ -202,7 +203,7 @@ func (th componentsCoverThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th componentsCoverThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th componentsCoverThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -218,7 +219,7 @@ func (th componentsDisjointThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th componentsDisjointThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], x, y Typed[Type0]) Fact {
+func (th componentsDisjointThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], x, y ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(T, x, y)
 }
 
@@ -234,7 +235,7 @@ func (th componentsQuotientThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th componentsQuotientThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th componentsQuotientThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -250,7 +251,7 @@ func (th connectedClopenThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th connectedClopenThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], c, t Typed[Set[Type0]]) Fact {
+func (th connectedClopenThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], c, t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, c, t)
 }
 
@@ -262,7 +263,7 @@ func (th connectedClopenThm) Read(instance any) connectedClopenReading {
 	return connectedClopenReading{fact: Read(th.entry, instance)}
 }
 
-func (th connectedClopenReading) At[Type0 TypePhantom](t *Member[Set[Type0], on.Any]) proof.PremiseGroup {
+func (th connectedClopenReading) At[Type0 TypePhantom](t *proof.Member[ext.Set[Type0], on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(t), t)
 }
 
@@ -278,7 +279,7 @@ func (th connectedClosureThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th connectedClosureThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], s Typed[Set[Type0]]) Fact {
+func (th connectedClosureThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, s)
 }
 
@@ -293,7 +294,7 @@ func (th connectedClosureThm) Read[S interface {
 	return connectedClosureReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th connectedClosureReading[Car0]) At[Type0 TypePhantom](s Typed[Set[Type0]]) Fact {
+func (th connectedClosureReading[Car0]) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(s)
 }
 
@@ -313,7 +314,7 @@ func (th connectedComponentDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th connectedComponentDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], x Typed[Type0]) Fact {
+func (th connectedComponentDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(T, x)
 }
 
@@ -329,7 +330,7 @@ func (th connectedCrossesFrontierThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th connectedCrossesFrontierThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], u, k Typed[Set[Type0]], x, y Typed[Type0]) Fact {
+func (th connectedCrossesFrontierThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], u, k ext.Typed[ext.Set[Type0]], x, y ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(T, u, k, x, y)
 }
 
@@ -344,7 +345,7 @@ func (th connectedCrossesFrontierThm) Read[S interface {
 	return connectedCrossesFrontierReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th connectedCrossesFrontierReading[Car0]) At[Type0 TypePhantom](u *Member[Set[Type0], Car0], k Typed[Set[Type0]], x, y Typed[Type0]) proof.PremiseGroup {
+func (th connectedCrossesFrontierReading[Car0]) At[Type0 TypePhantom](u *proof.Member[ext.Set[Type0], Car0], k ext.Typed[ext.Set[Type0]], x, y ext.Typed[Type0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(u, k, x, y), u)
 }
 
@@ -360,7 +361,7 @@ func (th connectedIffNoClopenThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th connectedIffNoClopenThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th connectedIffNoClopenThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -376,7 +377,7 @@ func (th connectedIffOneComponentThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th connectedIffOneComponentThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th connectedIffOneComponentThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -396,7 +397,7 @@ func (th connectedInDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th connectedInDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], k Typed[Set[Type0]]) Fact {
+func (th connectedInDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], k ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, k)
 }
 
@@ -412,7 +413,7 @@ func (th connectedInSubtopologyThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th connectedInSubtopologyThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], s, k Typed[Set[Type0]]) Fact {
+func (th connectedInSubtopologyThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], s, k ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, s, k)
 }
 
@@ -424,7 +425,7 @@ func (th connectedInSubtopologyThm) Read(instance any) connectedInSubtopologyRea
 	return connectedInSubtopologyReading{fact: Read(th.entry, instance)}
 }
 
-func (th connectedInSubtopologyReading) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th connectedInSubtopologyReading) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.fact.At(T)
 }
 
@@ -440,7 +441,7 @@ func (th connectedIntermediateClosureThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th connectedIntermediateClosureThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], s, t Typed[Set[Type0]]) Fact {
+func (th connectedIntermediateClosureThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], s, t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, s, t)
 }
 
@@ -455,7 +456,7 @@ func (th connectedIntermediateClosureThm) Read[S interface {
 	return connectedIntermediateClosureReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th connectedIntermediateClosureReading[Car0]) At[Type0 TypePhantom](s, t Typed[Set[Type0]]) Fact {
+func (th connectedIntermediateClosureReading[Car0]) At[Type0 TypePhantom](s, t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(s, t)
 }
 
@@ -471,7 +472,7 @@ func (th connectedUnionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th connectedUnionThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], s, t Typed[Set[Type0]]) Fact {
+func (th connectedUnionThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], s, t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, s, t)
 }
 
@@ -483,7 +484,7 @@ func (th connectedUnionThm) Read(instance any) connectedUnionReading {
 	return connectedUnionReading{fact: Read(th.entry, instance)}
 }
 
-func (th connectedUnionReading) At[Type0 TypePhantom](t Typed[Set[Type0]]) Fact {
+func (th connectedUnionReading) At[Type0 TypePhantom](t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(t)
 }
 
@@ -499,7 +500,7 @@ func (th connectedUnionsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th connectedUnionsThm) At[Type0 TypePhantom](T, f Typed[Set[Set[Type0]]]) Fact {
+func (th connectedUnionsThm) At[Type0 TypePhantom](T, f ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T, f)
 }
 
@@ -515,7 +516,7 @@ func (th emptyConnectedThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th emptyConnectedThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th emptyConnectedThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -531,7 +532,7 @@ func (th finiteComponentsOpenThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th finiteComponentsOpenThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], x Typed[Type0]) Fact {
+func (th finiteComponentsOpenThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(T, x)
 }
 
@@ -546,7 +547,7 @@ func (th finiteComponentsOpenThm) Read[S interface {
 	return finiteComponentsOpenReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th finiteComponentsOpenReading[Car0]) At[Type0 TypePhantom](x Typed[Type0]) Fact {
+func (th finiteComponentsOpenReading[Car0]) At[Type0 TypePhantom](x ext.Typed[Type0]) Fact {
 	return th.fact.At(x)
 }
 
@@ -562,7 +563,7 @@ func (th locallyConnectedComponentOpenThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th locallyConnectedComponentOpenThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], x Typed[Type0]) Fact {
+func (th locallyConnectedComponentOpenThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(T, x)
 }
 
@@ -577,7 +578,7 @@ func (th locallyConnectedComponentOpenThm) Read[S interface {
 	return locallyConnectedComponentOpenReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th locallyConnectedComponentOpenReading[Car0]) At[Type0 TypePhantom](x Typed[Type0]) Fact {
+func (th locallyConnectedComponentOpenReading[Car0]) At[Type0 TypePhantom](x ext.Typed[Type0]) Fact {
 	return th.fact.At(x)
 }
 
@@ -593,7 +594,7 @@ func (th locallyConnectedIffComponentsOpenThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th locallyConnectedIffComponentsOpenThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th locallyConnectedIffComponentsOpenThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -620,7 +621,7 @@ func (th locallyConnectedOpenSubtopologyThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th locallyConnectedOpenSubtopologyThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], u Typed[Set[Type0]]) Fact {
+func (th locallyConnectedOpenSubtopologyThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], u ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, u)
 }
 
@@ -635,7 +636,7 @@ func (th locallyConnectedOpenSubtopologyThm) Read[S interface {
 	return locallyConnectedOpenSubtopologyReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th locallyConnectedOpenSubtopologyReading[Car0]) At[Type0 TypePhantom](u *Member[Set[Type0], Car0]) proof.PremiseGroup {
+func (th locallyConnectedOpenSubtopologyReading[Car0]) At[Type0 TypePhantom](u *proof.Member[ext.Set[Type0], Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(u), u)
 }
 
@@ -655,7 +656,7 @@ func (th locallyConnectedSpaceDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th locallyConnectedSpaceDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th locallyConnectedSpaceDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -675,7 +676,7 @@ func (th locallyConstantOnDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th locallyConstantOnDefThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], U Typed[Set[Type0]], s Typed[Fun[Type0, Type1]]) Fact {
+func (th locallyConstantOnDefThm) At[Type0, Type1 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], U ext.Typed[ext.Set[Type0]], s ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, U, s)
 }
 
@@ -691,6 +692,6 @@ func (th singletonConnectedThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th singletonConnectedThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], x Typed[Type0]) Fact {
+func (th singletonConnectedThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(T, x)
 }

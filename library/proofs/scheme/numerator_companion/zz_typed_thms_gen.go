@@ -8,6 +8,7 @@ package numerator_companion
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/scheme/smooth_curve"
@@ -42,7 +43,7 @@ func (th curveNumeratorMatrixDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th curveNumeratorMatrixDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]]) Fact {
+func (th curveNumeratorMatrixDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(R, k, A_0, A_1, A_01)
 }
 
@@ -58,7 +59,7 @@ func (th extensionClassNumberDeterminantThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th extensionClassNumberDeterminantThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], r Typed[Nat]) Fact {
+func (th extensionClassNumberDeterminantThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]], r ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(X, r)
 }
 
@@ -70,7 +71,7 @@ func (th extensionClassNumberDeterminantThm) Read(instance any) extensionClassNu
 	return extensionClassNumberDeterminantReading{fact: Read(th.entry, instance)}
 }
 
-func (th extensionClassNumberDeterminantReading) At(r Typed[Nat]) Fact {
+func (th extensionClassNumberDeterminantReading) At(r ext.Typed[Nat]) Fact {
 	return th.fact.At(r)
 }
 
@@ -86,7 +87,7 @@ func (th numeratorCompanionTracesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th numeratorCompanionTracesThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]]) Fact {
+func (th numeratorCompanionTracesThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]]) Fact {
 	return th.Inst[Type0]().At(X)
 }
 

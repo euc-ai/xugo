@@ -8,6 +8,7 @@ package trace_dual
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -37,7 +38,7 @@ func (th codifferentBoundedFractionalIdealThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th codifferentBoundedFractionalIdealThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], K, S, B, E Typed[Set[Type0]]) Fact {
+func (th codifferentBoundedFractionalIdealThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], K, S, B, E ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, K, S, B, E)
 }
 
@@ -52,7 +53,7 @@ func (th codifferentBoundedFractionalIdealThm) Read[S interface {
 	return codifferentBoundedFractionalIdealReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th codifferentBoundedFractionalIdealReading[Car0]) At[Type0 TypePhantom](K, S, B, E Typed[Set[Type0]]) Fact {
+func (th codifferentBoundedFractionalIdealReading[Car0]) At[Type0 TypePhantom](K, S, B, E ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(K, S, B, E)
 }
 
@@ -68,7 +69,7 @@ func (th codifferentInvertibleThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th codifferentInvertibleThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], K, S, B, E Typed[Set[Type0]]) Fact {
+func (th codifferentInvertibleThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], K, S, B, E ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, K, S, B, E)
 }
 
@@ -83,7 +84,7 @@ func (th codifferentInvertibleThm) Read[S interface {
 	return codifferentInvertibleReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th codifferentInvertibleReading[Car0]) At[Type0 TypePhantom](K, S, B, E Typed[Set[Type0]]) Fact {
+func (th codifferentInvertibleReading[Car0]) At[Type0 TypePhantom](K, S, B, E ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(K, S, B, E)
 }
 
@@ -99,7 +100,7 @@ func (th monogenicCodifferentThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th monogenicCodifferentThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], K, S Typed[Set[Type0]], y Typed[Type0]) Fact {
+func (th monogenicCodifferentThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], K, S ext.Typed[ext.Set[Type0]], y ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, K, S, y)
 }
 
@@ -114,7 +115,7 @@ func (th monogenicCodifferentThm) Read[S interface {
 	return monogenicCodifferentReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th monogenicCodifferentReading[Car0]) At[Type0 TypePhantom](K, S Typed[Set[Type0]], y *Member[Type0, Car0]) proof.PremiseGroup {
+func (th monogenicCodifferentReading[Car0]) At[Type0 TypePhantom](K, S ext.Typed[ext.Set[Type0]], y *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(K, S, y), y)
 }
 
@@ -134,7 +135,7 @@ func (th traceDualDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th traceDualDefThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], K, B, N Typed[Set[Type0]]) Fact {
+func (th traceDualDefThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], K, B, N ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, K, B, N)
 }
 
@@ -150,7 +151,7 @@ func (th traceDualFreeLatticeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th traceDualFreeLatticeThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], K, S, E Typed[Set[Type0]]) Fact {
+func (th traceDualFreeLatticeThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], K, S, E ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, K, S, E)
 }
 
@@ -165,7 +166,7 @@ func (th traceDualFreeLatticeThm) Read[S interface {
 	return traceDualFreeLatticeReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th traceDualFreeLatticeReading[Car0]) At[Type0 TypePhantom](K, S, E Typed[Set[Type0]]) Fact {
+func (th traceDualFreeLatticeReading[Car0]) At[Type0 TypePhantom](K, S, E ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(K, S, E)
 }
 
@@ -181,7 +182,7 @@ func (th traceDualHomIsoThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th traceDualHomIsoThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], K, S, B, E, N Typed[Set[Type0]]) Fact {
+func (th traceDualHomIsoThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], K, S, B, E, N ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, K, S, B, E, N)
 }
 
@@ -196,8 +197,39 @@ func (th traceDualHomIsoThm) Read[S interface {
 	return traceDualHomIsoReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th traceDualHomIsoReading[Car0]) At[Type0 TypePhantom](K, S, B, E, N Typed[Set[Type0]]) Fact {
+func (th traceDualHomIsoReading[Car0]) At[Type0 TypePhantom](K, S, B, E, N ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(K, S, B, E, N)
+}
+
+type traceDualIndexedBasisThm struct{ entry *registry.ProofEntry }
+
+func (th traceDualIndexedBasisThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th traceDualIndexedBasisThm) DepName() string { return th.entry.Name }
+
+func (th traceDualIndexedBasisThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th traceDualIndexedBasisThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th traceDualIndexedBasisThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], K, S ext.Typed[ext.Set[Type0]], n ext.Typed[Nat], b ext.Typed[ext.Fun[Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(L, K, S, n, b)
+}
+
+type traceDualIndexedBasisReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th traceDualIndexedBasisReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th traceDualIndexedBasisThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) traceDualIndexedBasisReading[Car0] {
+	return traceDualIndexedBasisReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th traceDualIndexedBasisReading[Car0]) At[Type0 TypePhantom](K, S ext.Typed[ext.Set[Type0]], n ext.Typed[Nat], b ext.Typed[ext.Fun[Nat, Type0]]) Fact {
+	return th.fact.At(K, S, n, b)
 }
 
 type traceDualIsFunctionalDualThm struct{ entry *registry.ProofEntry }
@@ -212,7 +244,7 @@ func (th traceDualIsFunctionalDualThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th traceDualIsFunctionalDualThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], K, B, N Typed[Set[Type0]]) Fact {
+func (th traceDualIsFunctionalDualThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], K, B, N ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, K, B, N)
 }
 
@@ -228,7 +260,7 @@ func (th traceDualLocalizesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th traceDualLocalizesThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], K, S, X, N Typed[Set[Type0]], s Typed[Type0]) Fact {
+func (th traceDualLocalizesThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], K, S, X, N ext.Typed[ext.Set[Type0]], s ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, K, S, X, N, s)
 }
 
@@ -243,7 +275,7 @@ func (th traceDualLocalizesThm) Read[S interface {
 	return traceDualLocalizesReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th traceDualLocalizesReading[Car0]) At[Type0 TypePhantom](K, S, X, N Typed[Set[Type0]], s Typed[Type0]) Fact {
+func (th traceDualLocalizesReading[Car0]) At[Type0 TypePhantom](K, S, X, N ext.Typed[ext.Set[Type0]], s ext.Typed[Type0]) Fact {
 	return th.fact.At(K, S, X, N, s)
 }
 
@@ -259,7 +291,7 @@ func (th traceDualMonotoneThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th traceDualMonotoneThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], K, X, Y, N, P Typed[Set[Type0]]) Fact {
+func (th traceDualMonotoneThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], K, X, Y, N, P ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, K, X, Y, N, P)
 }
 
@@ -274,7 +306,7 @@ func (th traceDualMonotoneThm) Read[S interface {
 	return traceDualMonotoneReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th traceDualMonotoneReading[Car0]) At[Type0 TypePhantom](K, X, Y, N, P Typed[Set[Type0]]) Fact {
+func (th traceDualMonotoneReading[Car0]) At[Type0 TypePhantom](K, X, Y, N, P ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(K, X, Y, N, P)
 }
 
@@ -290,7 +322,7 @@ func (th traceDualSubmoduleThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th traceDualSubmoduleThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], K, S, B, N Typed[Set[Type0]]) Fact {
+func (th traceDualSubmoduleThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], K, S, B, N ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, K, S, B, N)
 }
 
@@ -305,7 +337,7 @@ func (th traceDualSubmoduleThm) Read[S interface {
 	return traceDualSubmoduleReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th traceDualSubmoduleReading[Car0]) At[Type0 TypePhantom](K, S, B, N Typed[Set[Type0]]) Fact {
+func (th traceDualSubmoduleReading[Car0]) At[Type0 TypePhantom](K, S, B, N ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(K, S, B, N)
 }
 
@@ -321,7 +353,7 @@ func (th traceDualTestIdealInvertibleThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th traceDualTestIdealInvertibleThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], K, S, B, I, N Typed[Set[Type0]]) Fact {
+func (th traceDualTestIdealInvertibleThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], K, S, B, I, N ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, K, S, B, I, N)
 }
 
@@ -336,7 +368,7 @@ func (th traceDualTestIdealInvertibleThm) Read[S interface {
 	return traceDualTestIdealInvertibleReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th traceDualTestIdealInvertibleReading[Car0]) At[Type0 TypePhantom](K, S, B, I, N Typed[Set[Type0]]) Fact {
+func (th traceDualTestIdealInvertibleReading[Car0]) At[Type0 TypePhantom](K, S, B, I, N ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(K, S, B, I, N)
 }
 
@@ -352,7 +384,7 @@ func (th traceDualValueInvertibleThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th traceDualValueInvertibleThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], K, S, B, N Typed[Set[Type0]]) Fact {
+func (th traceDualValueInvertibleThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], K, S, B, N ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, K, S, B, N)
 }
 
@@ -367,6 +399,6 @@ func (th traceDualValueInvertibleThm) Read[S interface {
 	return traceDualValueInvertibleReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th traceDualValueInvertibleReading[Car0]) At[Type0 TypePhantom](K, S, B, N Typed[Set[Type0]]) Fact {
+func (th traceDualValueInvertibleReading[Car0]) At[Type0 TypePhantom](K, S, B, N ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(K, S, B, N)
 }

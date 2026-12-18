@@ -76,6 +76,9 @@ being its meet with the closed set's open complement.
 | `UnionClosed` | `closed_in(c) ∧ closed_in(d) ⇒ closed_in(c ∪ d)` — the complement of the union is the intersection of the two open complements |
 | `InterClosed` | `closed_in(c) ∧ closed_in(d) ⇒ closed_in(c ∩ d)` — the complement of the meet is the union of the two open complements |
 | `IntersClosed` | `¬(f = ∅) ∧ (∀c. c ∈ f ⇒ closed_in(c)) ⇒ closed_in(⋂f)` |
+| `IntersClosedWhole` | In a topology on the whole type, every intersection of closed sets is closed, the empty one included. |
+| `IndexedIntersClosedWhole` | In a topology on the whole type, the points lying in each of an indexed family of closed sets form a closed set. |
+| `ClosedWhereAll` | The set where every test of a family holds is closed when each test cuts out a closed set, the empty family included. |
 | `DiffOpen` | `u ∈ T ∧ closed_in(c) ⇒ u ∖ c ∈ T` — removing c is meeting its open complement |
 
 ## Interior and closure

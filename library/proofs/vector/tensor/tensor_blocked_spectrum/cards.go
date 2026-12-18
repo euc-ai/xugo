@@ -9,8 +9,8 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/topology/compact"
 	"github.com/euc-ai/xugo/library/proofs/topology/product_topology"
 	"github.com/euc-ai/xugo/library/proofs/topology/real_valued"
+	"github.com/euc-ai/xugo/library/proofs/topology/spectral_separation"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/finite_spectral_geometry"
-	"github.com/euc-ai/xugo/library/proofs/vector/tensor/spectral_separation"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/strassen_preorder"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_mean_width"
 	"github.com/euc-ai/xugo/library/proofs/vector/tensor/tensor_modular_plane"
@@ -45,11 +45,11 @@ var BlockedComparison = blockedComparisonThm{family.Add(registry.ProofEntry{
 		},
 		Conclusion: "modular_rational(S, X, Y)",
 	},
-		"A20 · §4 · TensorRate/Modular. Respect the outer partition in every inner test and "+
-			"choose inner accuracy last to absorb the outer denominators. Group direct sums by "+
-			"counts and expand rare branches directly. Combine site maps before expanding in an "+
-			"integral basis containing one, then project onto its first coordinate. Simultaneous "+
-			"dyadic approximation by Z02 gives scalar invariance and 1 ≼ T for nonzero T."),
+		"Respect the outer partition in every inner test and choose inner accuracy last to "+
+			"absorb the outer denominators. Group direct sums by counts and expand rare "+
+			"branches directly. Combine site maps before expanding in an integral basis "+
+			"containing one, then project onto its first coordinate. Simultaneous dyadic "+
+			"approximation by MinkowskiLattice gives scalar invariance and 1 ≼ T for nonzero T."),
 })}
 
 var ExtendModularPoint = extendModularPointThm{family.Add(registry.ProofEntry{
@@ -85,11 +85,11 @@ var ExtendModularPoint = extendModularPointThm{family.Add(registry.ProofEntry{
 			"        (∀Z:site_tensor(complex, B). " +
 			"            site_tensor_on(field_ring(modular_base), S, Z) ⇒ q(Z) = p(Z)))",
 	},
-		"A40 · §4 · TensorRate/Modular. Use G14 for subexponential copies. Regroup seeds, "+
-			"control remainders and repeat the arbitrary-precision test to remove the copies. "+
-			"A missing point in the restriction image would be separated by two rational "+
-			"tensors using Urysohn and P23, contradicting descent in A20. G35 handles strict "+
-			"separation with fixed copies. Weak comparison requires recovering the seeds."),
+		"Use StrassenPreorder for subexponential copies. Regroup seeds, control remainders and "+
+			"repeat the arbitrary-precision test to remove the copies. A missing point in the "+
+			"restriction image would be separated by two rational tensors using Urysohn and "+
+			"LogLatticeSeparation, contradicting descent in BlockedComparison. StrictCopies handles "+
+			"strict separation with fixed copies. Weak comparison requires recovering the seeds."),
 })}
 
 var ModularMidpoints = modularMidpointsThm{family.Add(registry.ProofEntry{
@@ -102,7 +102,8 @@ var ModularMidpoints = modularMidpointsThm{family.Add(registry.ProofEntry{
 		ExtendModularPoint,
 		tensor_spectrum_geometry.JointMotion,
 		finite_spectral_geometry.SoftDirectSum,
-		wire_geometry.WireMetricLaws,
+		wire_geometry.PriceDistanceCrossing,
+		wire_geometry.TightSector,
 		finite_spectral_geometry.ZeroDistanceQuotient,
 		cat_comparison.CATComparison,
 		representative_host.RepresentativeHost,
@@ -129,15 +130,16 @@ var ModularMidpoints = modularMidpointsThm{family.Add(registry.ProofEntry{
 			"    &2 * modular_length(q, i, a) = modular_length(p, i, j) ∧ " +
 			"    modular_length(q, i, a) = modular_length(q, j, a)",
 	},
-		"A41 · §4 · Schanuel/Cube/Geodesic. Check that merging zero-distance representatives, pulling "+
-			"back and adding trivial legs preserve seeded comparisons under A20. Apply G29. Separate by "+
-			"A40 and eliminate a new site by contracting along its leg while keeping the outer seeds, "+
-			"error rate and finite table. Use G16 and P05 for the square law and dyadic chords."),
+		"Check that merging zero-distance representatives, pulling back and adding "+
+			"trivial legs preserve seeded comparisons under BlockedComparison. Apply "+
+			"ZeroDistanceQuotient. Separate by ExtendModularPoint and eliminate a new site by "+
+			"contracting along its leg while keeping the outer seeds, error rate and finite "+
+			"table. Use TightSector and CATComparison for the square law and dyadic chords."),
 })}
 
 var MinimalModularPlane = minimalModularPlaneThm{family.Add(registry.ProofEntry{
 	Name: "MinimalModularPlane",
-	Key:  "prop_18faf118fde6173f",
+	Key:  "prop_31cae1a2d1648d07",
 	Reading: "Every number field E containing i admits a pointwise minimal homogeneous " +
 		"modular plane with H_E(T) = W(S) log φ_S(T) on nondegenerate configurations.",
 	Deps: []registry.EntryLike{
@@ -156,7 +158,7 @@ var MinimalModularPlane = minimalModularPlaneThm{family.Add(registry.ProofEntry{
 		Conclusion: "∃H:(site_tensor(complex, num → real) → real). " +
 			"    blocked_minimal(K, H) ∧ " +
 			"    (∀S:set(num → real). " +
-			"        S ⊆ {x:num → real | vec⟨2⟩(real_of_num(0), x)} ∧ finite(S) ∧ 2 ≤ card(S) ⇒ " +
+			"        S ⊆ vec_plane ∧ finite(S) ∧ 2 ≤ card(S) ⇒ " +
 			"        ∃p:(site_tensor(complex, num → real) → real). " +
 			"            blocked_point(K, S, p) ∧ " +
 			"            (∀T:site_tensor(complex, num → real). " +
@@ -170,16 +172,15 @@ var MinimalModularPlane = minimalModularPlaneThm{family.Add(registry.ProofEntry{
 			"        H(site_group(complex_ring, X, λi:num. λj:num. a * x(i, j))) = " +
 			"        a * H(site_group(complex_ring, X, x)))",
 	},
-		"A21 · §4 · Schanuel/Cube/Plane. Use A40 for existence. Intersect descending "+
-			"chains in the compact space of coherent blocked modular prices with Euclidean "+
-			"wire distances. For 0 < t ≤ 1, G05 from the collapsed placement gives H(t·)/t "+
-			"≤ H. The rescaled price belongs to the same class, so minimality forces "+
-			"equality. Use reciprocal scales above one and handle zero separately."),
+		"Use ExtendModularPoint for existence. Intersect descending chains in the compact space of "+
+			"coherent blocked modular prices with Euclidean wire distances. For 0 < t ≤ 1, JointMotion "+
+			"from the collapsed placement gives H(t·)/t ≤ H. The rescaled price belongs to the same class, "+
+			"so minimality forces equality. Use reciprocal scales above one and handle zero separately."),
 })}
 
 var AlgebraicTPUpper = algebraicTPUpperThm{family.Add(registry.ProofEntry{
 	Name: "AlgebraicTPUpper",
-	Key:  "prop_43f38b01cddfc004",
+	Key:  "prop_237a962c0fc75f6a",
 	Reading: "For a nonzero tensor over E, a finite algebraic " +
 		"tensor-price certificate costing p bits implies H_E(T) ≤ p log 2.",
 	Deps: []registry.EntryLike{
@@ -196,7 +197,7 @@ var AlgebraicTPUpper = algebraicTPUpperThm{family.Add(registry.ProofEntry{
 			"∀b:real.",
 		Hypotheses: []string{
 			"nf_host(K)",
-			"S ⊆ {x:num → real | vec⟨2⟩(real_of_num(0), x)}",
+			"S ⊆ vec_plane",
 			"S ≠ ∅",
 			"site_tensor_on(field_ring(K), S, T)",
 			"site_nonzero(field_ring(K), T)",
@@ -206,8 +207,8 @@ var AlgebraicTPUpper = algebraicTPUpperThm{family.Add(registry.ProofEntry{
 		},
 		Conclusion: "H(T) ≤ b * log(real_of_num(2))",
 	},
-		"A51 · §4 · Price/Height/Spec. Check wires, shared labels, local restrictions, finite "+
-			"sums and powers. Put all algebraic matrices and degeneration coefficients in one "+
-			"finite extension. Apply G02 for invariance and G03 for degeneration. Use the algebraic "+
+		"Check wires, shared labels, local restrictions, finite sums and powers. Put all "+
+			"algebraic matrices and degeneration coefficients in one finite extension. Apply "+
+			"ScalarExtension for invariance and Degeneration for degeneration. Use the algebraic "+
 			"subfield of the complex numbers with its inclusion to keep the coefficient type fixed."),
 })}

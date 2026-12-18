@@ -1,6 +1,6 @@
 // functions.go — the chapter: maps, and what their properties amount to.
 //
-// Eight parts, marked by banners:
+// Nine parts, marked by banners:
 //
 // - The identity and composition
 // - Injectivity, and what a left inverse is worth
@@ -12,6 +12,7 @@
 // - Injectivity as a predicate: the identity, restriction, and composites
 // - Factoring a map through another map
 // - The sets a map names: its preimages and its support
+// - An involution and the pairs it selects
 
 package functions
 
@@ -769,4 +770,123 @@ var InFunSupport = inFunSupportThm{family.Add(registry.ProofEntry{
 				Unfold(FunSupportDef),
 				BySets())
 		}),
+})}
+
+// ---------------------------------------------------------------------------
+// An involution and the pairs it selects
+// ---------------------------------------------------------------------------
+//
+// A map σ that undoes itself on a set I pairs each point x of I with σ(x).
+// A subset K of I selects the pairs it meets, and K ∪ σ(K) is their union:
+// the first member says which points it holds, the second that σ keeps it.
+
+// SelectedPairsMember — for an involution σ of I and a subset K, an element of I
+// lies in K ∪ σ(K) exactly when it or its image lies in K.
+var SelectedPairsMember = selectedPairsMemberThm{family.Add(registry.ProofEntry{
+	Name: "SelectedPairsMember",
+	Key:  "prop_f67dac1d43abc447",
+	Build: family.Theorem(Statement{
+		Binders: "∀I K:set(A). ∀σ:(A → A). ∀x:A.",
+		Hypotheses: []string{
+			"K ⊆ I",
+			"∀y:A. y ∈ I ⇒ σ(σ(y)) = y",
+			"x ∈ I",
+		},
+		Conclusion: "x ∈ K ∪ image(σ, K) ⇔ x ∈ K ∨ σ(x) ∈ K",
+	}, func(
+		a *Argument,
+		I, K *Expr[Set[A]],
+		σ *Arrow[A, A],
+		x *Expr[A],
+		included, involution, inI Fact,
+	) {
+		a.Iff()
+		a.Forward(
+			"an image σ(y) of an element y of K has y = σ(σ(y)) in K",
+			func(b *Argument, selected Fact) {
+				b.Cases(b.TermAs[Bool]("x ∈ K"))
+				b.When(
+					"x itself lies in K",
+					func(c *Argument, inK Fact) {
+						c.Show(
+							"then x is in K",
+							By(inK))
+					})
+				b.Otherwise(
+					"otherwise x is the image of an element y of K",
+					func(c *Argument, notInK Fact) {
+						y, image := c.ObtainAs[A](
+							"x = σ(y) for some y in K",
+							"∃y:A. y ∈ K ∧ x = σ(y)",
+							BySets(selected, notInK))
+						yIn := c.Have(
+							"y lies in I",
+							"y ∈ I",
+							BySets(image, included))
+						c.Show(
+							"so σ(x) = σ(σ(y)) = y lies in K",
+							By(Normalized, image, yIn, involution.At(y)))
+					})
+			})
+		a.Backward(
+			"x is in K, or x = σ(σ(x)) is the image of σ(x) in K",
+			func(b *Argument, oneInK Fact) {
+				b.Show(
+					"σ undoes itself at x",
+					BySets(oneInK, inI, involution.At(x)))
+			})
+	}),
+})}
+
+// SelectedPairsInvolution — for an involution σ of I and a subset K, the union
+// K ∪ σ(K) of the pairs of K lies in I and σ maps it into itself.
+var SelectedPairsInvolution = selectedPairsInvolutionThm{family.Add(registry.ProofEntry{
+	Name: "SelectedPairsInvolution",
+	Key:  "prop_70b20763064eae75",
+	Build: family.Theorem(Statement{
+		Binders: "∀I K:set(A). ∀σ:(A → A).",
+		Hypotheses: []string{
+			"K ⊆ I",
+			"∀x:A. x ∈ I ⇒ σ(x) ∈ I ∧ σ(σ(x)) = x",
+		},
+		Conclusion: "K ∪ image(σ, K) ⊆ I ∧ (∀x:A. x ∈ K ∪ image(σ, K) ⇒ σ(x) ∈ K ∪ image(σ, K))",
+	}, func(a *Argument, I, K *Expr[Set[A]], σ *Arrow[A, A], included, involution Fact) {
+		inside := a.Have(
+			"K and its image lie in I",
+			"K ∪ image(σ, K) ⊆ I",
+			BySets(included, involution))
+		closed := a.Have(
+			"σ exchanges the two elements of each pair",
+			"∀x:A. x ∈ K ∪ image(σ, K) ⇒ σ(x) ∈ K ∪ image(σ, K)",
+			Derive(func(b *Argument) {
+				b.FixAs[A]("x")
+				selected := b.Assume()
+				b.Cases(b.TermAs[Bool]("x ∈ K"))
+				b.When(
+					"for x in K, σ(x) is its image",
+					func(c *Argument, inK Fact) {
+						c.Show(
+							"σ(x) lies in σ(K)",
+							BySets(inK))
+					})
+				b.Otherwise(
+					"otherwise x is the image of an element y of K",
+					func(c *Argument, notInK Fact) {
+						y, image := c.ObtainAs[A](
+							"x = σ(y) for some y in K",
+							"∃y:A. y ∈ K ∧ x = σ(y)",
+							BySets(selected, notInK))
+						yIn := c.Have(
+							"y lies in I",
+							"y ∈ I",
+							BySets(image, included))
+						c.Show(
+							"so σ(x) = σ(σ(y)) = y lies in K",
+							BySets(image, yIn, involution.At(y)))
+					})
+			}))
+		a.Show(
+			"both halves",
+			By(inside, closed))
+	}),
 })}

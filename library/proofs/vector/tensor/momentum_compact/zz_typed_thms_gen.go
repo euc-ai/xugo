@@ -7,6 +7,7 @@
 package momentum_compact
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -20,7 +21,7 @@ func (th compactProfilesThm) DepName() string { return th.entry.Name }
 
 func (th compactProfilesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th compactProfilesThm) At(f Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+func (th compactProfilesThm) At(f ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
 	return At(th.entry, f)
 }
 
@@ -40,7 +41,7 @@ func (th momentumClosureThm) DepName() string { return th.entry.Name }
 
 func (th momentumClosureThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th momentumClosureThm) At(P, Q, Z Typed[Fun[Fun[Nat, Real], Real]], u Typed[Fun[Nat, Real]], a, b Typed[Real]) Fact {
+func (th momentumClosureThm) At(P, Q, Z ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]], u ext.Typed[ext.Fun[Nat, Real]], a, b ext.Typed[Real]) Fact {
 	return At(th.entry, P, Q, Z, u, a, b)
 }
 
@@ -52,6 +53,6 @@ func (th momentumClosureThm) Read(instance any) momentumClosureReading {
 	return momentumClosureReading{fact: Read(th.entry, instance)}
 }
 
-func (th momentumClosureReading) At(Q, Z Typed[Fun[Fun[Nat, Real], Real]], u Typed[Fun[Nat, Real]], a, b Typed[Real]) Fact {
+func (th momentumClosureReading) At(Q, Z ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]], u ext.Typed[ext.Fun[Nat, Real]], a, b ext.Typed[Real]) Fact {
 	return th.fact.At(Q, Z, u, a, b)
 }

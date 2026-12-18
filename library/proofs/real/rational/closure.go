@@ -387,3 +387,24 @@ var RationalSum = rationalSumThm{family.Add(registry.ProofEntry{
 				monoidal.Closed.At(a.TermAs[Op[Real]]("real_add"), a.TermAs[Set[Real]]("rational"), s, v)))
 	}),
 })}
+
+// RationalRingOn — the rationals are a commutative ring under the
+// operations of ℝ: they hold 0 and 1 and are closed under the sum, the
+// negation and the product, so ℝ's ring restricted to them is a ring on
+// its own set.
+var RationalRingOn = rationalRingOnThm{family.Add(registry.ProofEntry{
+	Name: "RationalRingOn",
+	Key:  "prop_24e311862608f552",
+	Build: family.Theorem("comm_ring_on(restrict_ring(real_ring, {r:real | rational(r)}))",
+		func(a *Argument) {
+			rationals := a.TermAs[Set[Real]]("{r:real | rational(r)}")
+			a.Show(
+				"a subset of ℝ closed under the ring operations",
+				BySets(
+					comm_ring.ClosedSubsetRingOn.Read(real_ring.CommRingOn).At(rationals),
+					RationalAdd,
+					RationalNeg,
+					RationalMul,
+					OfNumRational))
+		}),
+})}

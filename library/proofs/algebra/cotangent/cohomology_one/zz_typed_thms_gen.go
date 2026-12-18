@@ -8,6 +8,7 @@ package cohomology_one
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
@@ -46,7 +47,7 @@ func (th cocycleConormalLinearInverseThm) Inst(bindA, bindB, bindD, bindU TypeBi
 	return Inst(th.entry, bindA, bindB, bindD, bindU)
 }
 
-func (th cocycleConormalLinearInverseThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], S Typed[RingOps[Type1]], f Typed[Fun[Type0, Type1]], N Typed[ModuleOps[Type1, Type2]]) Fact {
+func (th cocycleConormalLinearInverseThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[RingOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], N ext.Typed[ModuleOps[Type1, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindU[Type3]()).At(R, S, f, N)
 }
 
@@ -61,7 +62,7 @@ func (th cocycleConormalLinearInverseThm) Read[S interface {
 	return cocycleConormalLinearInverseReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th cocycleConormalLinearInverseReading[Car0, Car1]) At[Type1, Type2 TypePhantom](N Typed[ModuleOps[Type1, Type2]]) Fact {
+func (th cocycleConormalLinearInverseReading[Car0, Car1]) At[Type1, Type2 TypePhantom](N ext.Typed[ModuleOps[Type1, Type2]]) Fact {
 	return th.fact.At(N)
 }
 
@@ -77,7 +78,7 @@ func (th cocycleToConormalThm) Inst(bindA, bindB, bindD, bindU TypeBinding) Fact
 	return Inst(th.entry, bindA, bindB, bindD, bindU)
 }
 
-func (th cocycleToConormalThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], S Typed[RingOps[Type1]], f Typed[Fun[Type0, Type1]], N Typed[ModuleOps[Type1, Type2]], c Typed[Fun[Type3, Type2]]) Fact {
+func (th cocycleToConormalThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[RingOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], N ext.Typed[ModuleOps[Type1, Type2]], c ext.Typed[ext.Fun[Type3, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindU[Type3]()).At(R, S, f, N, c)
 }
 
@@ -92,7 +93,7 @@ func (th cocycleToConormalThm) Read[S interface {
 	return cocycleToConormalReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th cocycleToConormalReading[Car0, Car1]) At[Type1, Type2, Type3 TypePhantom](N Typed[ModuleOps[Type1, Type2]], c Typed[Fun[Type3, Type2]]) Fact {
+func (th cocycleToConormalReading[Car0, Car1]) At[Type1, Type2, Type3 TypePhantom](N ext.Typed[ModuleOps[Type1, Type2]], c ext.Typed[ext.Fun[Type3, Type2]]) Fact {
 	return th.fact.At(N, c)
 }
 
@@ -112,7 +113,7 @@ func (th cocycleToConormalDefThm) Inst(bindA, bindB, bindD, bindU TypeBinding) F
 	return Inst(th.entry, bindA, bindB, bindD, bindU)
 }
 
-func (th cocycleToConormalDefThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], S Typed[RingOps[Type1]], f Typed[Fun[Type0, Type1]], N Typed[ModuleOps[Type1, Type2]], c Typed[Fun[Type3, Type2]], x Typed[Type3]) Fact {
+func (th cocycleToConormalDefThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[RingOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], N ext.Typed[ModuleOps[Type1, Type2]], c ext.Typed[ext.Fun[Type3, Type2]], x ext.Typed[Type3]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindU[Type3]()).At(R, S, f, N, c, x)
 }
 
@@ -132,7 +133,7 @@ func (th conormalClassDefThm) Inst(bindA, bindB, bindD, bindU TypeBinding) Fact 
 	return Inst(th.entry, bindA, bindB, bindD, bindU)
 }
 
-func (th conormalClassDefThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], S Typed[RingOps[Type1]], f Typed[Fun[Type0, Type1]], N Typed[ModuleOps[Type1, Type2]], γ Typed[Fun[Type3, Type2]]) Fact {
+func (th conormalClassDefThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[RingOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], N ext.Typed[ModuleOps[Type1, Type2]], γ ext.Typed[ext.Fun[Type3, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindU[Type3]()).At(R, S, f, N, γ)
 }
 
@@ -148,7 +149,7 @@ func (th conormalClassEqIffDerivationThm) Inst(bindA, bindB, bindD, bindU TypeBi
 	return Inst(th.entry, bindA, bindB, bindD, bindU)
 }
 
-func (th conormalClassEqIffDerivationThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], S Typed[RingOps[Type1]], f Typed[Fun[Type0, Type1]], N Typed[ModuleOps[Type1, Type2]], γ_1, γ_2 Typed[Fun[Type3, Type2]]) Fact {
+func (th conormalClassEqIffDerivationThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[RingOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], N ext.Typed[ModuleOps[Type1, Type2]], γ_1, γ_2 ext.Typed[ext.Fun[Type3, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindU[Type3]()).At(R, S, f, N, γ_1, γ_2)
 }
 
@@ -163,7 +164,7 @@ func (th conormalClassEqIffDerivationThm) Read[S interface {
 	return conormalClassEqIffDerivationReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th conormalClassEqIffDerivationReading[Car0, Car1]) At[Type1, Type2, Type3 TypePhantom](N Typed[ModuleOps[Type1, Type2]], γ_1, γ_2 Typed[Fun[Type3, Type2]]) Fact {
+func (th conormalClassEqIffDerivationReading[Car0, Car1]) At[Type1, Type2, Type3 TypePhantom](N ext.Typed[ModuleOps[Type1, Type2]], γ_1, γ_2 ext.Typed[ext.Fun[Type3, Type2]]) Fact {
 	return th.fact.At(N, γ_1, γ_2)
 }
 
@@ -179,7 +180,7 @@ func (th conormalClassSurjectiveThm) Inst(bindA, bindB, bindD, bindU TypeBinding
 	return Inst(th.entry, bindA, bindB, bindD, bindU)
 }
 
-func (th conormalClassSurjectiveThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], S Typed[RingOps[Type1]], f Typed[Fun[Type0, Type1]], N Typed[ModuleOps[Type1, Type2]]) Fact {
+func (th conormalClassSurjectiveThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[RingOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], N ext.Typed[ModuleOps[Type1, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindU[Type3]()).At(R, S, f, N)
 }
 
@@ -194,7 +195,7 @@ func (th conormalClassSurjectiveThm) Read[S interface {
 	return conormalClassSurjectiveReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th conormalClassSurjectiveReading[Car0, Car1]) At[Type1, Type2 TypePhantom](N Typed[ModuleOps[Type1, Type2]]) Fact {
+func (th conormalClassSurjectiveReading[Car0, Car1]) At[Type1, Type2 TypePhantom](N ext.Typed[ModuleOps[Type1, Type2]]) Fact {
 	return th.fact.At(N)
 }
 
@@ -210,7 +211,7 @@ func (th conormalToCocycleThm) Inst(bindA, bindB, bindD, bindU TypeBinding) Fact
 	return Inst(th.entry, bindA, bindB, bindD, bindU)
 }
 
-func (th conormalToCocycleThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], S Typed[RingOps[Type1]], f Typed[Fun[Type0, Type1]], N Typed[ModuleOps[Type1, Type2]], γ Typed[Fun[Type3, Type2]]) Fact {
+func (th conormalToCocycleThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[RingOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], N ext.Typed[ModuleOps[Type1, Type2]], γ ext.Typed[ext.Fun[Type3, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindU[Type3]()).At(R, S, f, N, γ)
 }
 
@@ -225,7 +226,7 @@ func (th conormalToCocycleThm) Read[S interface {
 	return conormalToCocycleReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th conormalToCocycleReading[Car0, Car1]) At[Type1, Type2, Type3 TypePhantom](N Typed[ModuleOps[Type1, Type2]], γ Typed[Fun[Type3, Type2]]) Fact {
+func (th conormalToCocycleReading[Car0, Car1]) At[Type1, Type2, Type3 TypePhantom](N ext.Typed[ModuleOps[Type1, Type2]], γ ext.Typed[ext.Fun[Type3, Type2]]) Fact {
 	return th.fact.At(N, γ)
 }
 
@@ -245,7 +246,7 @@ func (th conormalToCocycleDefThm) Inst(bindA, bindB, bindD, bindU TypeBinding) F
 	return Inst(th.entry, bindA, bindB, bindD, bindU)
 }
 
-func (th conormalToCocycleDefThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], S Typed[RingOps[Type1]], f Typed[Fun[Type0, Type1]], N Typed[ModuleOps[Type1, Type2]], γ Typed[Fun[Type3, Type2]], u Typed[Type3]) Fact {
+func (th conormalToCocycleDefThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[RingOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], N ext.Typed[ModuleOps[Type1, Type2]], γ ext.Typed[ext.Fun[Type3, Type2]], u ext.Typed[Type3]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindU[Type3]()).At(R, S, f, N, γ, u)
 }
 
@@ -261,7 +262,7 @@ func (th cotangentCoboundaryConormalThm) Inst(bindA, bindB, bindD, bindU TypeBin
 	return Inst(th.entry, bindA, bindB, bindD, bindU)
 }
 
-func (th cotangentCoboundaryConormalThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], S Typed[RingOps[Type1]], f Typed[Fun[Type0, Type1]], N Typed[ModuleOps[Type1, Type2]]) Fact {
+func (th cotangentCoboundaryConormalThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[RingOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], N ext.Typed[ModuleOps[Type1, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindU[Type3]()).At(R, S, f, N)
 }
 
@@ -276,7 +277,7 @@ func (th cotangentCoboundaryConormalThm) Read[S interface {
 	return cotangentCoboundaryConormalReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th cotangentCoboundaryConormalReading[Car0, Car1]) At[Type1, Type2 TypePhantom](N Typed[ModuleOps[Type1, Type2]]) Fact {
+func (th cotangentCoboundaryConormalReading[Car0, Car1]) At[Type1, Type2 TypePhantom](N ext.Typed[ModuleOps[Type1, Type2]]) Fact {
 	return th.fact.At(N)
 }
 
@@ -292,7 +293,7 @@ func (th cotangentLowCoboundariesThm) Inst(bindA, bindB, bindD, bindU TypeBindin
 	return Inst(th.entry, bindA, bindB, bindD, bindU)
 }
 
-func (th cotangentLowCoboundariesThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], S Typed[RingOps[Type1]], f Typed[Fun[Type0, Type1]], N Typed[ModuleOps[Type1, Type2]]) Fact {
+func (th cotangentLowCoboundariesThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[RingOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], N ext.Typed[ModuleOps[Type1, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindU[Type3]()).At(R, S, f, N)
 }
 
@@ -307,6 +308,6 @@ func (th cotangentLowCoboundariesThm) Read[S interface {
 	return cotangentLowCoboundariesReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th cotangentLowCoboundariesReading[Car0, Car1]) At[Type1, Type2 TypePhantom](N Typed[ModuleOps[Type1, Type2]]) Fact {
+func (th cotangentLowCoboundariesReading[Car0, Car1]) At[Type1, Type2 TypePhantom](N ext.Typed[ModuleOps[Type1, Type2]]) Fact {
 	return th.fact.At(N)
 }

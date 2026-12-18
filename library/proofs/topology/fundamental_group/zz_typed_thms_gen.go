@@ -8,6 +8,7 @@ package fundamental_group
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
@@ -39,7 +40,7 @@ func (th basepointChangeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th basepointChangeThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], g Typed[Fun[Real, Type0]]) Fact {
+func (th basepointChangeThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], g ext.Typed[ext.Fun[Real, Type0]]) Fact {
 	return th.Inst[Type0]().At(T, g)
 }
 
@@ -63,7 +64,7 @@ func (th contractibleSimplyConnectedThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th contractibleSimplyConnectedThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th contractibleSimplyConnectedThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -91,7 +92,7 @@ func (th fundamentalGroupDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fundamentalGroupDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], x Typed[Type0]) Fact {
+func (th fundamentalGroupDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(T, x)
 }
 
@@ -107,7 +108,7 @@ func (th fundamentalGroupMemberThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fundamentalGroupMemberThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], x Typed[Type0], C Typed[Set[Fun[Real, Type0]]]) Fact {
+func (th fundamentalGroupMemberThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], x ext.Typed[Type0], C ext.Typed[ext.Set[ext.Fun[Real, Type0]]]) Fact {
 	return th.Inst[Type0]().At(T, x, C)
 }
 
@@ -123,7 +124,7 @@ func (th fundamentalGroupOnThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fundamentalGroupOnThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], x Typed[Type0]) Fact {
+func (th fundamentalGroupOnThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(T, x)
 }
 
@@ -139,7 +140,7 @@ func (th fundamentalMapClassThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th fundamentalMapClassThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], f Typed[Fun[Type0, Type1]], g Typed[Fun[Real, Type0]]) Fact {
+func (th fundamentalMapClassThm) At[Type0, Type1 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], S ext.Typed[ext.Set[ext.Set[Type1]]], f ext.Typed[ext.Fun[Type0, Type1]], g ext.Typed[ext.Fun[Real, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, S, f, g)
 }
 
@@ -154,7 +155,7 @@ func (th fundamentalMapClassThm) Read[S interface {
 	return fundamentalMapClassReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th fundamentalMapClassReading[Car0, Car1]) At[Type0 TypePhantom](g Typed[Fun[Real, Type0]]) Fact {
+func (th fundamentalMapClassReading[Car0, Car1]) At[Type0 TypePhantom](g ext.Typed[ext.Fun[Real, Type0]]) Fact {
 	return th.fact.At(g)
 }
 
@@ -170,7 +171,7 @@ func (th fundamentalMapComposeThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindC)
 }
 
-func (th fundamentalMapComposeThm) At[Type0, Type1, Type2 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], U Typed[Set[Set[Type2]]], f Typed[Fun[Type0, Type1]], h Typed[Fun[Type1, Type2]], x Typed[Type0], D Typed[Set[Fun[Real, Type0]]]) Fact {
+func (th fundamentalMapComposeThm) At[Type0, Type1, Type2 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], S ext.Typed[ext.Set[ext.Set[Type1]]], U ext.Typed[ext.Set[ext.Set[Type2]]], f ext.Typed[ext.Fun[Type0, Type1]], h ext.Typed[ext.Fun[Type1, Type2]], x ext.Typed[Type0], D ext.Typed[ext.Set[ext.Fun[Real, Type0]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(T, S, U, f, h, x, D)
 }
 
@@ -185,7 +186,7 @@ func (th fundamentalMapComposeThm) Read[S interface {
 	return fundamentalMapComposeReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th fundamentalMapComposeReading[Car0, Car1]) At[Type0, Type1, Type2 TypePhantom](U Typed[Set[Set[Type2]]], h Typed[Fun[Type1, Type2]], x Typed[Type0], D Typed[Set[Fun[Real, Type0]]]) Fact {
+func (th fundamentalMapComposeReading[Car0, Car1]) At[Type0, Type1, Type2 TypePhantom](U ext.Typed[ext.Set[ext.Set[Type2]]], h ext.Typed[ext.Fun[Type1, Type2]], x ext.Typed[Type0], D ext.Typed[ext.Set[ext.Fun[Real, Type0]]]) Fact {
 	return th.fact.At(U, h, x, D)
 }
 
@@ -205,7 +206,7 @@ func (th fundamentalMapDefThm) Inst(bindB, bindA TypeBinding) Fact {
 	return Inst(th.entry, bindB, bindA)
 }
 
-func (th fundamentalMapDefThm) At[Type0, Type1 TypePhantom](S Typed[Set[Set[Type0]]], f Typed[Fun[Type1, Type0]], C Typed[Set[Fun[Real, Type1]]]) Fact {
+func (th fundamentalMapDefThm) At[Type0, Type1 TypePhantom](S ext.Typed[ext.Set[ext.Set[Type0]]], f ext.Typed[ext.Fun[Type1, Type0]], C ext.Typed[ext.Set[ext.Fun[Real, Type1]]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1]()).At(S, f, C)
 }
 
@@ -221,7 +222,7 @@ func (th fundamentalMapFreeHomotopyThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th fundamentalMapFreeHomotopyThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], H Typed[Fun[Prod[Type0, Real], Type1]], f, h Typed[Fun[Type0, Type1]], x Typed[Type0], D Typed[Set[Fun[Real, Type0]]]) Fact {
+func (th fundamentalMapFreeHomotopyThm) At[Type0, Type1 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], S ext.Typed[ext.Set[ext.Set[Type1]]], H ext.Typed[ext.Fun[ext.Prod[Type0, Real], Type1]], f, h ext.Typed[ext.Fun[Type0, Type1]], x ext.Typed[Type0], D ext.Typed[ext.Set[ext.Fun[Real, Type0]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, S, H, f, h, x, D)
 }
 
@@ -237,7 +238,7 @@ func (th fundamentalMapHomThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th fundamentalMapHomThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], f Typed[Fun[Type0, Type1]], x Typed[Type0]) Fact {
+func (th fundamentalMapHomThm) At[Type0, Type1 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], S ext.Typed[ext.Set[ext.Set[Type1]]], f ext.Typed[ext.Fun[Type0, Type1]], x ext.Typed[Type0]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, S, f, x)
 }
 
@@ -252,7 +253,7 @@ func (th fundamentalMapHomThm) Read[S interface {
 	return fundamentalMapHomReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th fundamentalMapHomReading[Car0, Car1]) At[Type0 TypePhantom](x Typed[Type0]) Fact {
+func (th fundamentalMapHomReading[Car0, Car1]) At[Type0 TypePhantom](x ext.Typed[Type0]) Fact {
 	return th.fact.At(x)
 }
 
@@ -268,7 +269,7 @@ func (th fundamentalMapHomotopicThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th fundamentalMapHomotopicThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], f, h Typed[Fun[Type0, Type1]], x Typed[Type0], D Typed[Set[Fun[Real, Type0]]]) Fact {
+func (th fundamentalMapHomotopicThm) At[Type0, Type1 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], S ext.Typed[ext.Set[ext.Set[Type1]]], f, h ext.Typed[ext.Fun[Type0, Type1]], x ext.Typed[Type0], D ext.Typed[ext.Set[ext.Fun[Real, Type0]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, S, f, h, x, D)
 }
 
@@ -284,7 +285,7 @@ func (th fundamentalMapIdentityThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fundamentalMapIdentityThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], x Typed[Type0], C Typed[Set[Fun[Real, Type0]]]) Fact {
+func (th fundamentalMapIdentityThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], x ext.Typed[Type0], C ext.Typed[ext.Set[ext.Fun[Real, Type0]]]) Fact {
 	return th.Inst[Type0]().At(T, x, C)
 }
 
@@ -300,7 +301,7 @@ func (th homotopyEquivalenceFundamentalGroupThm) Inst(bindA, bindB TypeBinding) 
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th homotopyEquivalenceFundamentalGroupThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], f Typed[Fun[Type0, Type1]], g Typed[Fun[Type1, Type0]], x Typed[Type0]) Fact {
+func (th homotopyEquivalenceFundamentalGroupThm) At[Type0, Type1 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], S ext.Typed[ext.Set[ext.Set[Type1]]], f ext.Typed[ext.Fun[Type0, Type1]], g ext.Typed[ext.Fun[Type1, Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, S, f, g, x)
 }
 
@@ -312,7 +313,7 @@ func (th homotopyEquivalenceFundamentalGroupThm) Read(instance any) homotopyEqui
 	return homotopyEquivalenceFundamentalGroupReading{fact: Read(th.entry, instance)}
 }
 
-func (th homotopyEquivalenceFundamentalGroupReading) At[Type0 TypePhantom](x Typed[Type0]) Fact {
+func (th homotopyEquivalenceFundamentalGroupReading) At[Type0 TypePhantom](x ext.Typed[Type0]) Fact {
 	return th.fact.At(x)
 }
 
@@ -332,7 +333,7 @@ func (th loopsAtDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th loopsAtDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], x Typed[Type0]) Fact {
+func (th loopsAtDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(T, x)
 }
 
@@ -352,7 +353,7 @@ func (th pathClassDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pathClassDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], g Typed[Fun[Real, Type0]]) Fact {
+func (th pathClassDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], g ext.Typed[ext.Fun[Real, Type0]]) Fact {
 	return th.Inst[Type0]().At(T, g)
 }
 
@@ -368,7 +369,7 @@ func (th pathClassEqThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pathClassEqThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], g, h Typed[Fun[Real, Type0]]) Fact {
+func (th pathClassEqThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], g, h ext.Typed[ext.Fun[Real, Type0]]) Fact {
 	return th.Inst[Type0]().At(T, g, h)
 }
 
@@ -380,7 +381,7 @@ func (th pathClassEqThm) Read(instance any) pathClassEqReading {
 	return pathClassEqReading{fact: Read(th.entry, instance)}
 }
 
-func (th pathClassEqReading) At[Type0 TypePhantom](h Typed[Fun[Real, Type0]]) Fact {
+func (th pathClassEqReading) At[Type0 TypePhantom](h ext.Typed[ext.Fun[Real, Type0]]) Fact {
 	return th.fact.At(h)
 }
 
@@ -396,7 +397,7 @@ func (th pathClassJoinClassThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pathClassJoinClassThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], g, h Typed[Fun[Real, Type0]]) Fact {
+func (th pathClassJoinClassThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], g, h ext.Typed[ext.Fun[Real, Type0]]) Fact {
 	return th.Inst[Type0]().At(T, g, h)
 }
 
@@ -408,7 +409,7 @@ func (th pathClassJoinClassThm) Read(instance any) pathClassJoinClassReading {
 	return pathClassJoinClassReading{fact: Read(th.entry, instance)}
 }
 
-func (th pathClassJoinClassReading) At[Type0 TypePhantom](h Typed[Fun[Real, Type0]]) Fact {
+func (th pathClassJoinClassReading) At[Type0 TypePhantom](h ext.Typed[ext.Fun[Real, Type0]]) Fact {
 	return th.fact.At(h)
 }
 
@@ -428,7 +429,7 @@ func (th pathClassJoinDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pathClassJoinDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], C, D Typed[Set[Fun[Real, Type0]]]) Fact {
+func (th pathClassJoinDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], C, D ext.Typed[ext.Set[ext.Fun[Real, Type0]]]) Fact {
 	return th.Inst[Type0]().At(T, C, D)
 }
 
@@ -444,7 +445,7 @@ func (th pathClassReverseClassThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pathClassReverseClassThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], g Typed[Fun[Real, Type0]]) Fact {
+func (th pathClassReverseClassThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], g ext.Typed[ext.Fun[Real, Type0]]) Fact {
 	return th.Inst[Type0]().At(T, g)
 }
 
@@ -472,7 +473,7 @@ func (th pathClassReverseDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pathClassReverseDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], C Typed[Set[Fun[Real, Type0]]]) Fact {
+func (th pathClassReverseDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], C ext.Typed[ext.Set[ext.Fun[Real, Type0]]]) Fact {
 	return th.Inst[Type0]().At(T, C)
 }
 
@@ -488,7 +489,7 @@ func (th simplyConnectedPathsHomotopicThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th simplyConnectedPathsHomotopicThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], g, h Typed[Fun[Real, Type0]]) Fact {
+func (th simplyConnectedPathsHomotopicThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], g, h ext.Typed[ext.Fun[Real, Type0]]) Fact {
 	return th.Inst[Type0]().At(T, g, h)
 }
 
@@ -500,7 +501,7 @@ func (th simplyConnectedPathsHomotopicThm) Read(instance any) simplyConnectedPat
 	return simplyConnectedPathsHomotopicReading{fact: Read(th.entry, instance)}
 }
 
-func (th simplyConnectedPathsHomotopicReading) At[Type0 TypePhantom](g, h Typed[Fun[Real, Type0]]) Fact {
+func (th simplyConnectedPathsHomotopicReading) At[Type0 TypePhantom](g, h ext.Typed[ext.Fun[Real, Type0]]) Fact {
 	return th.fact.At(g, h)
 }
 
@@ -520,7 +521,7 @@ func (th simplyConnectedSpaceDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th simplyConnectedSpaceDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th simplyConnectedSpaceDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -536,7 +537,7 @@ func (th simplyConnectedUnionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th simplyConnectedUnionThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], u, v Typed[Set[Type0]]) Fact {
+func (th simplyConnectedUnionThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], u, v ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, u, v)
 }
 
@@ -551,7 +552,7 @@ func (th simplyConnectedUnionThm) Read[S interface {
 	return simplyConnectedUnionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th simplyConnectedUnionReading[Car0]) At[Type0 TypePhantom](u, v *Member[Set[Type0], Car0]) proof.PremiseGroup {
+func (th simplyConnectedUnionReading[Car0]) At[Type0 TypePhantom](u, v *proof.Member[ext.Set[Type0], Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(u, v), u, v)
 }
 
@@ -567,7 +568,7 @@ func (th vanKampenExtensionThm) Inst(bindA, bindE TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindE)
 }
 
-func (th vanKampenExtensionThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], u, v Typed[Set[Type0]], x Typed[Type0], G Typed[GroupOps[Type1]], φ, ψ Typed[Fun[Set[Fun[Real, Type0]], Type1]]) Fact {
+func (th vanKampenExtensionThm) At[Type0, Type1 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], u, v ext.Typed[ext.Set[Type0]], x ext.Typed[Type0], G ext.Typed[GroupOps[Type1]], φ, ψ ext.Typed[ext.Fun[ext.Set[ext.Fun[Real, Type0]], Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindE[Type1]()).At(T, u, v, x, G, φ, ψ)
 }
 
@@ -582,7 +583,7 @@ func (th vanKampenExtensionThm) Read[S interface {
 	return vanKampenExtensionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th vanKampenExtensionReading[Car0]) At[Type0, Type1 TypePhantom](u, v *Member[Set[Type0], Car0], x Typed[Type0], G Typed[GroupOps[Type1]], φ, ψ Typed[Fun[Set[Fun[Real, Type0]], Type1]]) proof.PremiseGroup {
+func (th vanKampenExtensionReading[Car0]) At[Type0, Type1 TypePhantom](u, v *proof.Member[ext.Set[Type0], Car0], x ext.Typed[Type0], G ext.Typed[GroupOps[Type1]], φ, ψ ext.Typed[ext.Fun[ext.Set[ext.Fun[Real, Type0]], Type1]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(u, v, x, G, φ, ψ), u, v)
 }
 
@@ -598,7 +599,7 @@ func (th vanKampenGeneratedThm) Inst(bindA, bindE TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindE)
 }
 
-func (th vanKampenGeneratedThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], u, v Typed[Set[Type0]], x Typed[Type0], G Typed[GroupOps[Type1]], φ, ψ Typed[Fun[Set[Fun[Real, Type0]], Type1]], D Typed[Set[Fun[Real, Type0]]]) Fact {
+func (th vanKampenGeneratedThm) At[Type0, Type1 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], u, v ext.Typed[ext.Set[Type0]], x ext.Typed[Type0], G ext.Typed[GroupOps[Type1]], φ, ψ ext.Typed[ext.Fun[ext.Set[ext.Fun[Real, Type0]], Type1]], D ext.Typed[ext.Set[ext.Fun[Real, Type0]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindE[Type1]()).At(T, u, v, x, G, φ, ψ, D)
 }
 
@@ -613,6 +614,6 @@ func (th vanKampenGeneratedThm) Read[S interface {
 	return vanKampenGeneratedReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th vanKampenGeneratedReading[Car0]) At[Type0, Type1 TypePhantom](u, v *Member[Set[Type0], Car0], x Typed[Type0], G Typed[GroupOps[Type1]], φ, ψ Typed[Fun[Set[Fun[Real, Type0]], Type1]], D Typed[Set[Fun[Real, Type0]]]) proof.PremiseGroup {
+func (th vanKampenGeneratedReading[Car0]) At[Type0, Type1 TypePhantom](u, v *proof.Member[ext.Set[Type0], Car0], x ext.Typed[Type0], G ext.Typed[GroupOps[Type1]], φ, ψ ext.Typed[ext.Fun[ext.Set[ext.Fun[Real, Type0]], Type1]], D ext.Typed[ext.Set[ext.Fun[Real, Type0]]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(u, v, x, G, φ, ψ, D), u, v)
 }

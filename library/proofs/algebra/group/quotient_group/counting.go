@@ -4,9 +4,11 @@
 // cosets are, the index is multiplicative along a tower of subgroups of any
 // group, and a strictly larger subgroup has a strictly smaller finite
 // index. Counted by its fibres, the kernel of an endomorphism of a finite
-// group has the order of the index of its image, and two endomorphisms
-// induced on two quotients that kill each other's images have kernels of
-// one order. None of it needs the quotient group.
+// group has the order of the index of its image, the kernel of a
+// homomorphism onto a group has the order of its source divided by its
+// target's, and two endomorphisms induced on two quotients that kill each
+// other's images have kernels of one order. None of it needs the quotient
+// group.
 //
 // The group hypothesis is named `grp` throughout: this package imports
 // the group chapter as `group`, and the group chapter's usual name for its
@@ -1048,6 +1050,107 @@ var FiniteEndomorphismKernelIndex = finiteEndomorphismKernelIndexThm{family.Add(
 				positive,
 				nat_arith.MulSym.At(n, i),
 				nat_arith.MulEqLCancel.At(i, n, j)))
+	}),
+})}
+
+// SurjectionKernelOrder — a homomorphism of a finite group D of order e·f
+// onto a group of order f has a kernel of order e, and is one to one when
+// e = 1. The fibres of the homomorphism are the cosets of its kernel, so
+// |D| = |ker|·|H| by Lagrange, and H, the image of D, is finite and not
+// empty, so f cancels; at e = 1 the two groups have one size and the map
+// onto H is one to one.
+var SurjectionKernelOrder = surjectionKernelOrderThm{family.Add(registry.ProofEntry{
+	Name: "SurjectionKernelOrder",
+	Key:  "prop_b9875dc22c0c0a4d",
+	Build: family.Theorem(Statement{
+		Binders: "∀D:group_ops(A). ∀H:group_ops(B). ∀d:(A → B). ∀e f:num.",
+		Hypotheses: []string{
+			"group_homomorphism(D, H, d)",
+			"finite(D.carrier)",
+			"image(d, D.carrier) = H.carrier",
+			"card(D.carrier) = e * f",
+			"card(H.carrier) = f",
+		},
+		Conclusion: "card(group_kernel(H.one, D.carrier, d)) = e ∧ (e = 1 ⇒ injective_on(D.carrier, d))",
+	}, func(
+		a *Argument,
+		D *Expr[group.GroupOps[A]],
+		H *Expr[group.GroupOps[B]],
+		d *Arrow[A, B],
+		e, f *Expr[Nat],
+		hom, finiteD, onto, orderD, orderH Fact,
+	) {
+		kernel := a.TermAs[Set[A]]("group_kernel(H.one, D.carrier, d)")
+		carrierD := a.TermAs[Set[A]]("D.carrier")
+		groupD := a.Have(
+			"D is a group",
+			"group_on(D)",
+			By(hom, group_homomorphism.Source.At(D, H, d)))
+		groupH := a.Have(
+			"H is a group",
+			"group_on(H)",
+			By(hom, group_homomorphism.Target.At(D, H, d)))
+		kernelSubgroup := a.Have(
+			"the kernel is a subgroup of D",
+			"subgroup(D, group_kernel(H.one, D.carrier, d))",
+			By(hom, group_homomorphism.KernelSubgroup.At(D, H, d)))
+		fibres := a.Have(
+			"d identifies two elements exactly when they differ by the kernel",
+			Statement{
+				Binders:    "∀x y:A.",
+				Hypotheses: []string{"x ∈ D.carrier", "y ∈ D.carrier"},
+				Conclusion: "d(x) = d(y) ⇔ D.mul(D.inv(x), y) ∈ group_kernel(H.one, D.carrier, d)",
+			},
+			By(
+				hom,
+				At(group_homomorphism.EqIffInKernel.Inst(TypeBinder.BindA[A](), TypeBinder.BindB[B]()), D, H, d)))
+		lagrange := a.Have(
+			"the fibres of d are the cosets of the kernel, so |D| = |ker d|·|d(D)|",
+			"card(D.carrier) = card(group_kernel(H.one, D.carrier, d)) * card(image(d, D.carrier))",
+			By(
+				groupD,
+				kernelSubgroup,
+				finiteD,
+				fibres,
+				group.CarrierSubgroupOn.At(D),
+				group.SubgroupSubset.At(D, kernel),
+				finite_group.LagrangeCosetFibres.At(D, kernel, carrierD, d)))
+		finiteH := a.Have(
+			"H is finite, the image of D",
+			"finite(H.carrier)",
+			By(Normalized, onto, finiteD, finite_set.FiniteImage.At(d, carrierD)))
+		positive := a.Have(
+			"H is not empty",
+			"0 < card(H.carrier)",
+			By(groupH, finiteH, finite_group.CarrierCardPositive.At(H)))
+		imageOrder := a.Have(
+			"d(D) is H, of order f",
+			"card(image(d, D.carrier)) = f",
+			By(Normalized, onto, orderH))
+		kernelOrder := a.Have(
+			"cancel f from |ker d|·f = e·f",
+			"card(group_kernel(H.one, D.carrier, d)) = e",
+			ByArith(lagrange, imageOrder, orderD, orderH, positive))
+		injective := a.Have(
+			"at e = 1 the groups have one size, and a map onto H of a set of its size is one to one",
+			"e = 1 ⇒ injective_on(D.carrier, d)",
+			Derive(func(b *Argument) {
+				unramified := b.Assume()
+				sameSize := b.Have(
+					"|D| = |H|",
+					"card(D.carrier) = card(H.carrier)",
+					ByArith(unramified, orderD, orderH))
+				b.Show(
+					"d is onto H from a set of the same finite size",
+					By(
+						sameSize,
+						onto,
+						finiteD,
+						cardinality.ImageImpInjectiveGen.At(carrierD, b.TermAs[Set[B]]("H.carrier"), d)))
+			}))
+		a.Show(
+			"the kernel has order e, and d is one to one at e = 1",
+			By(kernelOrder, injective))
 	}),
 })}
 

@@ -7,6 +7,7 @@
 package ideal_colength
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -36,7 +37,7 @@ func (th finiteColengthUpFiniteExtensionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th finiteColengthUpFiniteExtensionThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, S, P, I, E Typed[Set[Type0]]) Fact {
+func (th finiteColengthUpFiniteExtensionThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, S, P, I, E ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, k, S, P, I, E)
 }
 
@@ -51,7 +52,7 @@ func (th finiteColengthUpFiniteExtensionThm) Read[S interface {
 	return finiteColengthUpFiniteExtensionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th finiteColengthUpFiniteExtensionReading[Car0]) At[Type0 TypePhantom](k, S, P, I, E Typed[Set[Type0]]) Fact {
+func (th finiteColengthUpFiniteExtensionReading[Car0]) At[Type0 TypePhantom](k, S, P, I, E ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(k, S, P, I, E)
 }
 
@@ -67,7 +68,7 @@ func (th idealIndexMultiplicativeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th idealIndexMultiplicativeThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, I, J Typed[Set[Type0]]) Fact {
+func (th idealIndexMultiplicativeThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, I, J ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, S, I, J)
 }
 
@@ -82,7 +83,7 @@ func (th idealIndexMultiplicativeThm) Read[S interface {
 	return idealIndexMultiplicativeReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th idealIndexMultiplicativeReading[Car0]) At[Type0 TypePhantom](S, I, J Typed[Set[Type0]]) Fact {
+func (th idealIndexMultiplicativeReading[Car0]) At[Type0 TypePhantom](S, I, J ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S, I, J)
 }
 
@@ -98,7 +99,7 @@ func (th invertibleColengthQuotientThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th invertibleColengthQuotientThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, S, N, I Typed[Set[Type0]]) Fact {
+func (th invertibleColengthQuotientThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, S, N, I ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, k, S, N, I)
 }
 
@@ -113,7 +114,7 @@ func (th invertibleColengthQuotientThm) Read[S interface {
 	return invertibleColengthQuotientReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th invertibleColengthQuotientReading[Car0]) At[Type0 TypePhantom](k, S, N, I Typed[Set[Type0]]) Fact {
+func (th invertibleColengthQuotientReading[Car0]) At[Type0 TypePhantom](k, S, N, I ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(k, S, N, I)
 }
 
@@ -129,7 +130,7 @@ func (th invertibleFractionalQuotientDimThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th invertibleFractionalQuotientDimThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, S, I, J, M Typed[Set[Type0]]) Fact {
+func (th invertibleFractionalQuotientDimThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, S, I, J, M ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, k, S, I, J, M)
 }
 
@@ -144,7 +145,7 @@ func (th invertibleFractionalQuotientDimThm) Read[S interface {
 	return invertibleFractionalQuotientDimReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th invertibleFractionalQuotientDimReading[Car0]) At[Type0 TypePhantom](k, S, I, J, M Typed[Set[Type0]]) Fact {
+func (th invertibleFractionalQuotientDimReading[Car0]) At[Type0 TypePhantom](k, S, I, J, M ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(k, S, I, J, M)
 }
 
@@ -160,7 +161,7 @@ func (th invertibleIdealResidueLineThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th invertibleIdealResidueLineThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, M, m Typed[Set[Type0]]) Fact {
+func (th invertibleIdealResidueLineThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, M, m ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, S, M, m)
 }
 
@@ -175,7 +176,7 @@ func (th invertibleIdealResidueLineThm) Read[S interface {
 	return invertibleIdealResidueLineReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th invertibleIdealResidueLineReading[Car0]) At[Type0 TypePhantom](S, M, m Typed[Set[Type0]]) Fact {
+func (th invertibleIdealResidueLineReading[Car0]) At[Type0 TypePhantom](S, M, m ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S, M, m)
 }
 
@@ -191,7 +192,7 @@ func (th invertibleMeetQuotientsFiniteThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th invertibleMeetQuotientsFiniteThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, S, J Typed[Set[Type0]]) Fact {
+func (th invertibleMeetQuotientsFiniteThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, S, J ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, k, S, J)
 }
 
@@ -206,7 +207,7 @@ func (th invertibleMeetQuotientsFiniteThm) Read[S interface {
 	return invertibleMeetQuotientsFiniteReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th invertibleMeetQuotientsFiniteReading[Car0]) At[Type0 TypePhantom](k, S, J Typed[Set[Type0]]) Fact {
+func (th invertibleMeetQuotientsFiniteReading[Car0]) At[Type0 TypePhantom](k, S, J ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(k, S, J)
 }
 
@@ -222,7 +223,7 @@ func (th invertibleQuotientCardinalityThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th invertibleQuotientCardinalityThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, M, I, J Typed[Set[Type0]]) Fact {
+func (th invertibleQuotientCardinalityThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, M, I, J ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, S, M, I, J)
 }
 
@@ -237,7 +238,7 @@ func (th invertibleQuotientCardinalityThm) Read[S interface {
 	return invertibleQuotientCardinalityReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th invertibleQuotientCardinalityReading[Car0]) At[Type0 TypePhantom](S, M, I, J Typed[Set[Type0]]) Fact {
+func (th invertibleQuotientCardinalityReading[Car0]) At[Type0 TypePhantom](S, M, I, J ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S, M, I, J)
 }
 
@@ -253,7 +254,7 @@ func (th invertibleQuotientDimThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th invertibleQuotientDimThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, S, M, I, J Typed[Set[Type0]]) Fact {
+func (th invertibleQuotientDimThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, S, M, I, J ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, k, S, M, I, J)
 }
 
@@ -268,7 +269,7 @@ func (th invertibleQuotientDimThm) Read[S interface {
 	return invertibleQuotientDimReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th invertibleQuotientDimReading[Car0]) At[Type0 TypePhantom](k, S, M, I, J Typed[Set[Type0]]) Fact {
+func (th invertibleQuotientDimReading[Car0]) At[Type0 TypePhantom](k, S, M, I, J ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(k, S, M, I, J)
 }
 
@@ -284,7 +285,7 @@ func (th invertibleResidueLineOverSubfieldThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th invertibleResidueLineOverSubfieldThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, S, M, m Typed[Set[Type0]]) Fact {
+func (th invertibleResidueLineOverSubfieldThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, S, M, m ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, k, S, M, m)
 }
 
@@ -299,7 +300,7 @@ func (th invertibleResidueLineOverSubfieldThm) Read[S interface {
 	return invertibleResidueLineOverSubfieldReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th invertibleResidueLineOverSubfieldReading[Car0]) At[Type0 TypePhantom](k, S, M, m Typed[Set[Type0]]) Fact {
+func (th invertibleResidueLineOverSubfieldReading[Car0]) At[Type0 TypePhantom](k, S, M, m ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(k, S, M, m)
 }
 
@@ -315,7 +316,7 @@ func (th invertibleSimpleLayerThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th invertibleSimpleLayerThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, M, I, J Typed[Set[Type0]]) Fact {
+func (th invertibleSimpleLayerThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, M, I, J ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, S, M, I, J)
 }
 
@@ -330,7 +331,7 @@ func (th invertibleSimpleLayerThm) Read[S interface {
 	return invertibleSimpleLayerReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th invertibleSimpleLayerReading[Car0]) At[Type0 TypePhantom](S, M, I, J Typed[Set[Type0]]) Fact {
+func (th invertibleSimpleLayerReading[Car0]) At[Type0 TypePhantom](S, M, I, J ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S, M, I, J)
 }
 
@@ -346,7 +347,7 @@ func (th nonzeroIdealQuotientFiniteThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th nonzeroIdealQuotientFiniteThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, S, I Typed[Set[Type0]]) Fact {
+func (th nonzeroIdealQuotientFiniteThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, S, I ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, k, S, I)
 }
 
@@ -361,7 +362,7 @@ func (th nonzeroIdealQuotientFiniteThm) Read[S interface {
 	return nonzeroIdealQuotientFiniteReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th nonzeroIdealQuotientFiniteReading[Car0]) At[Type0 TypePhantom](k, S, I Typed[Set[Type0]]) Fact {
+func (th nonzeroIdealQuotientFiniteReading[Car0]) At[Type0 TypePhantom](k, S, I ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(k, S, I)
 }
 
@@ -377,7 +378,7 @@ func (th rationalPowerColengthThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th rationalPowerColengthThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, S, p Typed[Set[Type0]]) Fact {
+func (th rationalPowerColengthThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, S, p ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, k, S, p)
 }
 
@@ -392,7 +393,7 @@ func (th rationalPowerColengthThm) Read[S interface {
 	return rationalPowerColengthReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th rationalPowerColengthReading[Car0]) At[Type0 TypePhantom](k, S, p Typed[Set[Type0]]) Fact {
+func (th rationalPowerColengthReading[Car0]) At[Type0 TypePhantom](k, S, p ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(k, S, p)
 }
 
@@ -408,7 +409,7 @@ func (th scaleQuotientDimThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th scaleQuotientDimThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, S, M, N Typed[Set[Type0]], a Typed[Type0]) Fact {
+func (th scaleQuotientDimThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, S, M, N ext.Typed[ext.Set[Type0]], a ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, k, S, M, N, a)
 }
 
@@ -423,7 +424,7 @@ func (th scaleQuotientDimThm) Read[S interface {
 	return scaleQuotientDimReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th scaleQuotientDimReading[Car0]) At[Type0 TypePhantom](k, S, M, N Typed[Set[Type0]], a *Member[Type0, Car0]) proof.PremiseGroup {
+func (th scaleQuotientDimReading[Car0]) At[Type0 TypePhantom](k, S, M, N ext.Typed[ext.Set[Type0]], a *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(k, S, M, N, a), a)
 }
 
@@ -439,7 +440,7 @@ func (th scaleQuotientHomThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th scaleQuotientHomThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, X, Y, K, H Typed[Set[Type0]], c Typed[Type0]) Fact {
+func (th scaleQuotientHomThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, X, Y, K, H ext.Typed[ext.Set[Type0]], c ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, S, X, Y, K, H, c)
 }
 
@@ -454,6 +455,6 @@ func (th scaleQuotientHomThm) Read[S interface {
 	return scaleQuotientHomReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th scaleQuotientHomReading[Car0]) At[Type0 TypePhantom](S, X, Y, K, H Typed[Set[Type0]], c *Member[Type0, Car0]) proof.PremiseGroup {
+func (th scaleQuotientHomReading[Car0]) At[Type0 TypePhantom](S, X, Y, K, H ext.Typed[ext.Set[Type0]], c *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(S, X, Y, K, H, c), c)
 }

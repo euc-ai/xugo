@@ -7,6 +7,7 @@
 package tensor_modular_plane
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -20,7 +21,7 @@ func (th nonTreePlaneThm) DepName() string { return th.entry.Name }
 
 func (th nonTreePlaneThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th nonTreePlaneThm) At(S Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th nonTreePlaneThm) At(S ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, S)
 }
 

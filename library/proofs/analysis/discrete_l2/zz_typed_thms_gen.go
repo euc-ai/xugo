@@ -7,6 +7,7 @@
 package discrete_l2
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	"github.com/euc-ai/xugo/library/registry"
@@ -42,7 +43,7 @@ func (th discreteComplexIntegralThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th discreteComplexIntegralThm) At[Type0 TypePhantom](J Typed[Set[Type0]], w Typed[Fun[Type0, Real]], f Typed[Fun[Type0, Complex]]) Fact {
+func (th discreteComplexIntegralThm) At[Type0 TypePhantom](J ext.Typed[ext.Set[Type0]], w ext.Typed[ext.Fun[Type0, Real]], f ext.Typed[ext.Fun[Type0, Complex]]) Fact {
 	return th.Inst[Type0]().At(J, w, f)
 }
 
@@ -58,6 +59,6 @@ func (th sequenceL2IsometryThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th sequenceL2IsometryThm) At[Type0 TypePhantom](J Typed[Set[Type0]], w Typed[Fun[Type0, Real]]) Fact {
+func (th sequenceL2IsometryThm) At[Type0 TypePhantom](J ext.Typed[ext.Set[Type0]], w ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(J, w)
 }

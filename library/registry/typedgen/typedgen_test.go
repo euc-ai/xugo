@@ -22,9 +22,10 @@ import (
 // A rendered file carries the package's doc comment on its package
 // clause, names the proof surface through aliases, and imports exactly the
 // packages its declarations name: a statement with a binder gives a
-// wrapper over Typed and Fact, supplied by library/authoring, and every
-// wrapper is a cite target through proof.NamedFact, which the authoring
-// surface leaves out.
+// wrapper over Fact and Bool, supplied by library/authoring, and over
+// ext.Typed, a generic type spelled by its own name; every wrapper is a
+// cite target through proof.NamedFact, which the authoring surface leaves
+// out.
 func TestRender_PackageDocAndBareNames(t *testing.T) {
 	fam := registry.NewFamily("zz_typedgen_qualified", nil)
 	fam.Add(registry.ProofEntry{
@@ -38,16 +39,17 @@ func TestRender_PackageDocAndBareNames(t *testing.T) {
 	src := string(rendered.Source)
 	for _, want := range []string{
 		"\n// Package zz_typedgen_qualified — a fixture chapter.\npackage zz_typedgen_qualified\n",
-		"func (th memberThm) At(p Typed[Bool]) Fact {",
+		"func (th memberThm) At(p ext.Typed[Bool]) Fact {",
 		"\treturn At(th.entry, p)",
 		"func (th memberThm) AsFact() Fact { return proof.NamedFact(th) }",
 		"\t. \"github.com/euc-ai/xugo/library/authoring\"\n",
+		"\t\"github.com/euc-ai/xugo/ext\"\n",
 	} {
 		if !strings.Contains(src, want) {
 			t.Errorf("the rendered file lacks %q\n--- source: ---\n%s", want, src)
 		}
 	}
-	for _, refused := range []string{"ext", "ext/dsl", "ext/dimtypes"} {
+	for _, refused := range []string{"ext/dsl", "ext/dimtypes"} {
 		if strings.Contains(src, "\""+"github.com/euc-ai/xugo/"+refused+"\"") {
 			t.Errorf("the rendered file imports %s, which no declaration of it names\n--- source: ---\n%s", refused, src)
 		}
@@ -100,8 +102,8 @@ func TestRender_IntegerPolynomialByItsAuthoringAlias(t *testing.T) {
 		t.Fatalf("Render: %v", err)
 	}
 	src := string(rendered.Source)
-	want := "func (th memberThm) At(p Typed[IntegerPolynomial], g Typed[Fun[Nat, IntegerPolynomial]], " +
-		"s Typed[Set[IntegerPolynomial]], q Typed[Fun[Fun[Nat, Nat], Nat]], r Typed[Fun[Fun[Nat, Int], Int]]) Fact {"
+	want := "func (th memberThm) At(p ext.Typed[IntegerPolynomial], g ext.Typed[ext.Fun[Nat, IntegerPolynomial]], " +
+		"s ext.Typed[ext.Set[IntegerPolynomial]], q ext.Typed[ext.Fun[ext.Fun[Nat, Nat], Nat]], r ext.Typed[ext.Fun[ext.Fun[Nat, Int], Int]]) Fact {"
 	if !strings.Contains(src, want) {
 		t.Errorf("the rendered file lacks %q\n--- source: ---\n%s", want, src)
 	}
@@ -207,7 +209,7 @@ func TestRender_ShadowedSurfaceNameStaysQualified(t *testing.T) {
 		t.Fatal(err)
 	}
 	source := string(rendered.Source)
-	for _, want := range []string{"At Typed[Bool]", "return proof.At(th.entry, At)"} {
+	for _, want := range []string{"At ext.Typed[Bool]", "return proof.At(th.entry, At)"} {
 		if !strings.Contains(source, want) {
 			t.Errorf("rendered file lacks %q:\n%s", want, source)
 		}
@@ -455,7 +457,7 @@ func TestRender_ReadingMemberGuardAtAnyLevel(t *testing.T) {
 	}
 	src := string(rendered.Source)
 	for _, reading := range []string{"oneLevelReading", "nestedReading", "telescopeReading"} {
-		want := "func (th " + reading + ") At[Type0 TypePhantom](x, y *Member[Type0, on.Any]) proof.PremiseGroup {\n" +
+		want := "func (th " + reading + ") At[Type0 TypePhantom](x, y *proof.Member[Type0, on.Any]) proof.PremiseGroup {\n" +
 			"\treturn WithMembers(th.fact.At(x, y), x, y)\n}\n"
 		if !strings.Contains(src, want) {
 			t.Errorf("%s's At does not take Members and bundle their evidence; want\n%s\n--- source: ---\n%s", reading, want, src)
@@ -479,7 +481,7 @@ func TestRender_ReadingKeepsABinderAheadOfItsComponents(t *testing.T) {
 		t.Fatalf("Render: %v", err)
 	}
 	src := string(rendered.Source)
-	want := "func (th lawReading) At[Type0 TypePhantom](f Typed[Fun[Type0, Type0]], x *Member[Type0, on.Any]) proof.PremiseGroup {\n" +
+	want := "func (th lawReading) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0, Type0]], x *proof.Member[Type0, on.Any]) proof.PremiseGroup {\n" +
 		"\treturn WithMembers(th.fact.At(f, x), x)\n}\n"
 	if !strings.Contains(src, want) {
 		t.Errorf("the reading's At does not take the prefix map and the guarded point; want\n%s\n--- source: ---\n%s", want, src)

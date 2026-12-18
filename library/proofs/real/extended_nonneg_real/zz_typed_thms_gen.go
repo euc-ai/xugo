@@ -8,6 +8,7 @@ package extended_nonneg_real
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/datatypes/option"
@@ -33,7 +34,7 @@ func (th absolutelySummableRegroupThm) DepName() string { return th.entry.Name }
 
 func (th absolutelySummableRegroupThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th absolutelySummableRegroupThm) At(u Typed[Fun2[Nat, Nat, Real]], φ Typed[Op[Nat]], R Typed[Fun[Nat, Real]], T Typed[Real]) Fact {
+func (th absolutelySummableRegroupThm) At(u ext.Typed[ext.Fun2[Nat, Nat, Real]], φ ext.Typed[ext.Op[Nat]], R ext.Typed[ext.Fun[Nat, Real]], T ext.Typed[Real]) Fact {
 	return At(th.entry, u, φ, R, T)
 }
 
@@ -45,7 +46,7 @@ func (th absolutelySummableRegroupThm) Read(instance any) absolutelySummableRegr
 	return absolutelySummableRegroupReading{fact: Read(th.entry, instance)}
 }
 
-func (th absolutelySummableRegroupReading) At(u Typed[Fun2[Nat, Nat, Real]], φ Typed[Op[Nat]]) Fact {
+func (th absolutelySummableRegroupReading) At(u ext.Typed[ext.Fun2[Nat, Nat, Real]], φ ext.Typed[ext.Op[Nat]]) Fact {
 	return th.fact.At(u, φ)
 }
 
@@ -57,7 +58,7 @@ func (th addAssocThm) DepName() string { return th.entry.Name }
 
 func (th addAssocThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th addAssocThm) At(x, y, z Typed[ExtendedNonnegReal]) Fact {
+func (th addAssocThm) At(x, y, z ext.Typed[ExtendedNonnegReal]) Fact {
 	return At(th.entry, x, y, z)
 }
 
@@ -69,7 +70,7 @@ func (th addCommThm) DepName() string { return th.entry.Name }
 
 func (th addCommThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th addCommThm) At(x, y Typed[ExtendedNonnegReal]) Fact {
+func (th addCommThm) At(x, y ext.Typed[ExtendedNonnegReal]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -81,7 +82,7 @@ func (th addEqInfinityThm) DepName() string { return th.entry.Name }
 
 func (th addEqInfinityThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th addEqInfinityThm) At(x, y Typed[ExtendedNonnegReal]) Fact {
+func (th addEqInfinityThm) At(x, y ext.Typed[ExtendedNonnegReal]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -93,7 +94,7 @@ func (th addEqZeroThm) DepName() string { return th.entry.Name }
 
 func (th addEqZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th addEqZeroThm) At(x, y Typed[ExtendedNonnegReal]) Fact {
+func (th addEqZeroThm) At(x, y ext.Typed[ExtendedNonnegReal]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -105,7 +106,7 @@ func (th addInfinityThm) DepName() string { return th.entry.Name }
 
 func (th addInfinityThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th addInfinityThm) At(x Typed[ExtendedNonnegReal]) Fact {
+func (th addInfinityThm) At(x ext.Typed[ExtendedNonnegReal]) Fact {
 	return At(th.entry, x)
 }
 
@@ -117,7 +118,7 @@ func (th addLeAddThm) DepName() string { return th.entry.Name }
 
 func (th addLeAddThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th addLeAddThm) At(x_1, y_1, x_2, y_2 Typed[ExtendedNonnegReal]) Fact {
+func (th addLeAddThm) At(x_1, y_1, x_2, y_2 ext.Typed[ExtendedNonnegReal]) Fact {
 	return At(th.entry, x_1, y_1, x_2, y_2)
 }
 
@@ -129,7 +130,7 @@ func (th addLeAddThm) Read(instance any) addLeAddReading {
 	return addLeAddReading{fact: Read(th.entry, instance)}
 }
 
-func (th addLeAddReading) At(y_1, y_2 Typed[ExtendedNonnegReal]) Fact {
+func (th addLeAddReading) At(y_1, y_2 ext.Typed[ExtendedNonnegReal]) Fact {
 	return th.fact.At(y_1, y_2)
 }
 
@@ -141,7 +142,7 @@ func (th addLeCancelThm) DepName() string { return th.entry.Name }
 
 func (th addLeCancelThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th addLeCancelThm) At(x, y, z Typed[ExtendedNonnegReal]) Fact {
+func (th addLeCancelThm) At(x, y, z ext.Typed[ExtendedNonnegReal]) Fact {
 	return At(th.entry, x, y, z)
 }
 
@@ -153,7 +154,7 @@ func (th addLeMonoThm) DepName() string { return th.entry.Name }
 
 func (th addLeMonoThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th addLeMonoThm) At(x, y, z Typed[ExtendedNonnegReal]) Fact {
+func (th addLeMonoThm) At(x, y, z ext.Typed[ExtendedNonnegReal]) Fact {
 	return At(th.entry, x, y, z)
 }
 
@@ -165,7 +166,7 @@ func (th addLeMonoThm) Read(instance any) addLeMonoReading {
 	return addLeMonoReading{fact: Read(th.entry, instance)}
 }
 
-func (th addLeMonoReading) At(z Typed[ExtendedNonnegReal]) Fact {
+func (th addLeMonoReading) At(z ext.Typed[ExtendedNonnegReal]) Fact {
 	return th.fact.At(z)
 }
 
@@ -189,7 +190,7 @@ func (th addZeroThm) DepName() string { return th.entry.Name }
 
 func (th addZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th addZeroThm) At(x Typed[ExtendedNonnegReal]) Fact {
+func (th addZeroThm) At(x ext.Typed[ExtendedNonnegReal]) Fact {
 	return At(th.entry, x)
 }
 
@@ -201,7 +202,7 @@ func (th eqInfinityIffAboveNaturalsThm) DepName() string { return th.entry.Name 
 
 func (th eqInfinityIffAboveNaturalsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th eqInfinityIffAboveNaturalsThm) At(y Typed[ExtendedNonnegReal]) Fact {
+func (th eqInfinityIffAboveNaturalsThm) At(y ext.Typed[ExtendedNonnegReal]) Fact {
 	return At(th.entry, y)
 }
 
@@ -217,7 +218,7 @@ func (th extendedAddDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th extendedAddDefThm) At(x, y Typed[ExtendedNonnegReal]) Fact {
+func (th extendedAddDefThm) At(x, y ext.Typed[ExtendedNonnegReal]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -229,7 +230,7 @@ func (th extendedCasesThm) DepName() string { return th.entry.Name }
 
 func (th extendedCasesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th extendedCasesThm) At(x Typed[ExtendedNonnegReal]) Fact {
+func (th extendedCasesThm) At(x ext.Typed[ExtendedNonnegReal]) Fact {
 	return At(th.entry, x)
 }
 
@@ -241,7 +242,7 @@ func (th extendedEqThm) DepName() string { return th.entry.Name }
 
 func (th extendedEqThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th extendedEqThm) At(x, y Typed[ExtendedNonnegReal]) Fact {
+func (th extendedEqThm) At(x, y ext.Typed[ExtendedNonnegReal]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -257,7 +258,7 @@ func (th extendedInfDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th extendedInfDefThm) At(s Typed[Set[ExtendedNonnegReal]]) Fact {
+func (th extendedInfDefThm) At(s ext.Typed[ext.Set[ExtendedNonnegReal]]) Fact {
 	return At(th.entry, s)
 }
 
@@ -285,7 +286,7 @@ func (th extendedLeDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th extendedLeDefThm) At(x, y Typed[ExtendedNonnegReal]) Fact {
+func (th extendedLeDefThm) At(x, y ext.Typed[ExtendedNonnegReal]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -301,7 +302,7 @@ func (th extendedLiminfDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th extendedLiminfDefThm) At(a Typed[Fun[Nat, ExtendedNonnegReal]]) Fact {
+func (th extendedLiminfDefThm) At(a ext.Typed[ext.Fun[Nat, ExtendedNonnegReal]]) Fact {
 	return At(th.entry, a)
 }
 
@@ -317,7 +318,7 @@ func (th extendedLtDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th extendedLtDefThm) At(x, y Typed[ExtendedNonnegReal]) Fact {
+func (th extendedLtDefThm) At(x, y ext.Typed[ExtendedNonnegReal]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -333,7 +334,7 @@ func (th extendedMulDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th extendedMulDefThm) At(x, y Typed[ExtendedNonnegReal]) Fact {
+func (th extendedMulDefThm) At(x, y ext.Typed[ExtendedNonnegReal]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -353,7 +354,7 @@ func (th extendedNonnegRealMembershipThm) DepName() string { return th.entry.Nam
 
 func (th extendedNonnegRealMembershipThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th extendedNonnegRealMembershipThm) At(r Typed[Option[Real]]) Fact {
+func (th extendedNonnegRealMembershipThm) At(r ext.Typed[Option[Real]]) Fact {
 	return At(th.entry, r)
 }
 
@@ -365,7 +366,7 @@ func (th extendedNonnegRealRetractionThm) DepName() string { return th.entry.Nam
 
 func (th extendedNonnegRealRetractionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th extendedNonnegRealRetractionThm) At(a Typed[ExtendedNonnegReal]) Fact {
+func (th extendedNonnegRealRetractionThm) At(a ext.Typed[ExtendedNonnegReal]) Fact {
 	return At(th.entry, a)
 }
 
@@ -381,7 +382,7 @@ func (th extendedOfRealDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th extendedOfRealDefThm) At(r Typed[Real]) Fact {
+func (th extendedOfRealDefThm) At(r ext.Typed[Real]) Fact {
 	return At(th.entry, r)
 }
 
@@ -397,7 +398,7 @@ func (th extendedSeriesDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th extendedSeriesDefThm) At(a Typed[Fun[Nat, ExtendedNonnegReal]]) Fact {
+func (th extendedSeriesDefThm) At(a ext.Typed[ext.Fun[Nat, ExtendedNonnegReal]]) Fact {
 	return At(th.entry, a)
 }
 
@@ -429,7 +430,7 @@ func (th extendedSumZeroThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th extendedSumZeroThm) At[Type0 TypePhantom](f Typed[Fun[Type0, ExtendedNonnegReal]], s Typed[Set[Type0]]) Fact {
+func (th extendedSumZeroThm) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0, ExtendedNonnegReal]], s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(f, s)
 }
 
@@ -445,7 +446,7 @@ func (th extendedSupDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th extendedSupDefThm) At(s Typed[Set[ExtendedNonnegReal]]) Fact {
+func (th extendedSupDefThm) At(s ext.Typed[ext.Set[ExtendedNonnegReal]]) Fact {
 	return At(th.entry, s)
 }
 
@@ -461,7 +462,7 @@ func (th extendedToRealDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th extendedToRealDefThm) At(x Typed[ExtendedNonnegReal]) Fact {
+func (th extendedToRealDefThm) At(x ext.Typed[ExtendedNonnegReal]) Fact {
 	return At(th.entry, x)
 }
 
@@ -473,7 +474,7 @@ func (th increasingLeThm) DepName() string { return th.entry.Name }
 
 func (th increasingLeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th increasingLeThm) At(a Typed[Fun[Nat, ExtendedNonnegReal]], m, n Typed[Nat]) Fact {
+func (th increasingLeThm) At(a ext.Typed[ext.Fun[Nat, ExtendedNonnegReal]], m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, a, m, n)
 }
 
@@ -485,7 +486,7 @@ func (th increasingLeThm) Read(instance any) increasingLeReading {
 	return increasingLeReading{fact: Read(th.entry, instance)}
 }
 
-func (th increasingLeReading) At(a Typed[Fun[Nat, ExtendedNonnegReal]]) Fact {
+func (th increasingLeReading) At(a ext.Typed[ext.Fun[Nat, ExtendedNonnegReal]]) Fact {
 	return th.fact.At(a)
 }
 
@@ -497,7 +498,7 @@ func (th infAntitoneThm) DepName() string { return th.entry.Name }
 
 func (th infAntitoneThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th infAntitoneThm) At(s, t Typed[Set[ExtendedNonnegReal]]) Fact {
+func (th infAntitoneThm) At(s, t ext.Typed[ext.Set[ExtendedNonnegReal]]) Fact {
 	return At(th.entry, s, t)
 }
 
@@ -517,7 +518,7 @@ func (th infApproxThm) DepName() string { return th.entry.Name }
 
 func (th infApproxThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th infApproxThm) At(s Typed[Set[ExtendedNonnegReal]], x Typed[ExtendedNonnegReal]) Fact {
+func (th infApproxThm) At(s ext.Typed[ext.Set[ExtendedNonnegReal]], x ext.Typed[ExtendedNonnegReal]) Fact {
 	return At(th.entry, s, x)
 }
 
@@ -537,7 +538,7 @@ func (th infExistsThm) DepName() string { return th.entry.Name }
 
 func (th infExistsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th infExistsThm) At(s Typed[Set[ExtendedNonnegReal]]) Fact {
+func (th infExistsThm) At(s ext.Typed[ext.Set[ExtendedNonnegReal]]) Fact {
 	return At(th.entry, s)
 }
 
@@ -549,7 +550,7 @@ func (th infGreatestThm) DepName() string { return th.entry.Name }
 
 func (th infGreatestThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th infGreatestThm) At(s Typed[Set[ExtendedNonnegReal]], z Typed[ExtendedNonnegReal]) Fact {
+func (th infGreatestThm) At(s ext.Typed[ext.Set[ExtendedNonnegReal]], z ext.Typed[ExtendedNonnegReal]) Fact {
 	return At(th.entry, s, z)
 }
 
@@ -561,7 +562,7 @@ func (th infLowerThm) DepName() string { return th.entry.Name }
 
 func (th infLowerThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th infLowerThm) At(s Typed[Set[ExtendedNonnegReal]], x Typed[ExtendedNonnegReal]) Fact {
+func (th infLowerThm) At(s ext.Typed[ext.Set[ExtendedNonnegReal]], x ext.Typed[ExtendedNonnegReal]) Fact {
 	return At(th.entry, s, x)
 }
 
@@ -581,7 +582,7 @@ func (th infSequenceGreatestThm) DepName() string { return th.entry.Name }
 
 func (th infSequenceGreatestThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th infSequenceGreatestThm) At(a Typed[Fun[Nat, ExtendedNonnegReal]], z Typed[ExtendedNonnegReal]) Fact {
+func (th infSequenceGreatestThm) At(a ext.Typed[ext.Fun[Nat, ExtendedNonnegReal]], z ext.Typed[ExtendedNonnegReal]) Fact {
 	return At(th.entry, a, z)
 }
 
@@ -593,7 +594,7 @@ func (th leAddRightThm) DepName() string { return th.entry.Name }
 
 func (th leAddRightThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th leAddRightThm) At(x, y Typed[ExtendedNonnegReal]) Fact {
+func (th leAddRightThm) At(x, y ext.Typed[ExtendedNonnegReal]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -605,7 +606,7 @@ func (th leAntisymThm) DepName() string { return th.entry.Name }
 
 func (th leAntisymThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th leAntisymThm) At(x, y Typed[ExtendedNonnegReal]) Fact {
+func (th leAntisymThm) At(x, y ext.Typed[ExtendedNonnegReal]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -625,7 +626,7 @@ func (th leInfinityThm) DepName() string { return th.entry.Name }
 
 func (th leInfinityThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th leInfinityThm) At(x Typed[ExtendedNonnegReal]) Fact {
+func (th leInfinityThm) At(x ext.Typed[ExtendedNonnegReal]) Fact {
 	return At(th.entry, x)
 }
 
@@ -637,7 +638,7 @@ func (th leOfLeAddPositiveThm) DepName() string { return th.entry.Name }
 
 func (th leOfLeAddPositiveThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th leOfLeAddPositiveThm) At(x, y Typed[ExtendedNonnegReal]) Fact {
+func (th leOfLeAddPositiveThm) At(x, y ext.Typed[ExtendedNonnegReal]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -649,7 +650,7 @@ func (th leOfRealFiniteThm) DepName() string { return th.entry.Name }
 
 func (th leOfRealFiniteThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th leOfRealFiniteThm) At(u Typed[ExtendedNonnegReal], C Typed[Real]) Fact {
+func (th leOfRealFiniteThm) At(u ext.Typed[ExtendedNonnegReal], C ext.Typed[Real]) Fact {
 	return At(th.entry, u, C)
 }
 
@@ -661,7 +662,7 @@ func (th leOfScaledLeThm) DepName() string { return th.entry.Name }
 
 func (th leOfScaledLeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th leOfScaledLeThm) At(x, y Typed[ExtendedNonnegReal]) Fact {
+func (th leOfScaledLeThm) At(x, y ext.Typed[ExtendedNonnegReal]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -673,7 +674,7 @@ func (th leReflThm) DepName() string { return th.entry.Name }
 
 func (th leReflThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th leReflThm) At(x Typed[ExtendedNonnegReal]) Fact {
+func (th leReflThm) At(x ext.Typed[ExtendedNonnegReal]) Fact {
 	return At(th.entry, x)
 }
 
@@ -685,7 +686,7 @@ func (th leTotalThm) DepName() string { return th.entry.Name }
 
 func (th leTotalThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th leTotalThm) At(x, y Typed[ExtendedNonnegReal]) Fact {
+func (th leTotalThm) At(x, y ext.Typed[ExtendedNonnegReal]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -697,7 +698,7 @@ func (th leTransThm) DepName() string { return th.entry.Name }
 
 func (th leTransThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th leTransThm) At(x, y, z Typed[ExtendedNonnegReal]) Fact {
+func (th leTransThm) At(x, y, z ext.Typed[ExtendedNonnegReal]) Fact {
 	return At(th.entry, x, y, z)
 }
 
@@ -709,7 +710,7 @@ func (th leTransThm) Read(instance any) leTransReading {
 	return leTransReading{fact: Read(th.entry, instance)}
 }
 
-func (th leTransReading) At(z Typed[ExtendedNonnegReal]) Fact {
+func (th leTransReading) At(z ext.Typed[ExtendedNonnegReal]) Fact {
 	return th.fact.At(z)
 }
 
@@ -721,7 +722,7 @@ func (th liminfLeEventualBoundThm) DepName() string { return th.entry.Name }
 
 func (th liminfLeEventualBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th liminfLeEventualBoundThm) At(a Typed[Fun[Nat, ExtendedNonnegReal]], B Typed[ExtendedNonnegReal], N Typed[Nat]) Fact {
+func (th liminfLeEventualBoundThm) At(a ext.Typed[ext.Fun[Nat, ExtendedNonnegReal]], B ext.Typed[ExtendedNonnegReal], N ext.Typed[Nat]) Fact {
 	return At(th.entry, a, B, N)
 }
 
@@ -733,7 +734,7 @@ func (th limitLeLiminfThm) DepName() string { return th.entry.Name }
 
 func (th limitLeLiminfThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th limitLeLiminfThm) At(a Typed[Fun[Nat, Real]], l Typed[Real]) Fact {
+func (th limitLeLiminfThm) At(a ext.Typed[ext.Fun[Nat, Real]], l ext.Typed[Real]) Fact {
 	return At(th.entry, a, l)
 }
 
@@ -753,7 +754,7 @@ func (th lowerLimitEventuallyThm) DepName() string { return th.entry.Name }
 
 func (th lowerLimitEventuallyThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lowerLimitEventuallyThm) At(a Typed[Fun[Nat, Real]], l, ε Typed[Real]) Fact {
+func (th lowerLimitEventuallyThm) At(a ext.Typed[ext.Fun[Nat, Real]], l, ε ext.Typed[Real]) Fact {
 	return At(th.entry, a, l, ε)
 }
 
@@ -765,7 +766,7 @@ func (th ltIffNotLeThm) DepName() string { return th.entry.Name }
 
 func (th ltIffNotLeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th ltIffNotLeThm) At(x, y Typed[ExtendedNonnegReal]) Fact {
+func (th ltIffNotLeThm) At(x, y ext.Typed[ExtendedNonnegReal]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -789,7 +790,7 @@ func (th mulAddDistribThm) DepName() string { return th.entry.Name }
 
 func (th mulAddDistribThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th mulAddDistribThm) At(x, y, z Typed[ExtendedNonnegReal]) Fact {
+func (th mulAddDistribThm) At(x, y, z ext.Typed[ExtendedNonnegReal]) Fact {
 	return At(th.entry, x, y, z)
 }
 
@@ -801,7 +802,7 @@ func (th mulAssocThm) DepName() string { return th.entry.Name }
 
 func (th mulAssocThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th mulAssocThm) At(x, y, z Typed[ExtendedNonnegReal]) Fact {
+func (th mulAssocThm) At(x, y, z ext.Typed[ExtendedNonnegReal]) Fact {
 	return At(th.entry, x, y, z)
 }
 
@@ -813,7 +814,7 @@ func (th mulCommThm) DepName() string { return th.entry.Name }
 
 func (th mulCommThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th mulCommThm) At(x, y Typed[ExtendedNonnegReal]) Fact {
+func (th mulCommThm) At(x, y ext.Typed[ExtendedNonnegReal]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -825,7 +826,7 @@ func (th mulEqInfinityThm) DepName() string { return th.entry.Name }
 
 func (th mulEqInfinityThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th mulEqInfinityThm) At(x, y Typed[ExtendedNonnegReal]) Fact {
+func (th mulEqInfinityThm) At(x, y ext.Typed[ExtendedNonnegReal]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -837,7 +838,7 @@ func (th mulEqZeroThm) DepName() string { return th.entry.Name }
 
 func (th mulEqZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th mulEqZeroThm) At(x, y Typed[ExtendedNonnegReal]) Fact {
+func (th mulEqZeroThm) At(x, y ext.Typed[ExtendedNonnegReal]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -849,7 +850,7 @@ func (th mulInfinityThm) DepName() string { return th.entry.Name }
 
 func (th mulInfinityThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th mulInfinityThm) At(x Typed[ExtendedNonnegReal]) Fact {
+func (th mulInfinityThm) At(x ext.Typed[ExtendedNonnegReal]) Fact {
 	return At(th.entry, x)
 }
 
@@ -861,7 +862,7 @@ func (th mulLeCancelThm) DepName() string { return th.entry.Name }
 
 func (th mulLeCancelThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th mulLeCancelThm) At(a Typed[Real], x, y Typed[ExtendedNonnegReal]) Fact {
+func (th mulLeCancelThm) At(a ext.Typed[Real], x, y ext.Typed[ExtendedNonnegReal]) Fact {
 	return At(th.entry, a, x, y)
 }
 
@@ -873,7 +874,7 @@ func (th mulLeMonoThm) DepName() string { return th.entry.Name }
 
 func (th mulLeMonoThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th mulLeMonoThm) At(x, y, z Typed[ExtendedNonnegReal]) Fact {
+func (th mulLeMonoThm) At(x, y, z ext.Typed[ExtendedNonnegReal]) Fact {
 	return At(th.entry, x, y, z)
 }
 
@@ -885,7 +886,7 @@ func (th mulLeMonoThm) Read(instance any) mulLeMonoReading {
 	return mulLeMonoReading{fact: Read(th.entry, instance)}
 }
 
-func (th mulLeMonoReading) At(z Typed[ExtendedNonnegReal]) Fact {
+func (th mulLeMonoReading) At(z ext.Typed[ExtendedNonnegReal]) Fact {
 	return th.fact.At(z)
 }
 
@@ -897,7 +898,7 @@ func (th mulOneThm) DepName() string { return th.entry.Name }
 
 func (th mulOneThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th mulOneThm) At(x Typed[ExtendedNonnegReal]) Fact {
+func (th mulOneThm) At(x ext.Typed[ExtendedNonnegReal]) Fact {
 	return At(th.entry, x)
 }
 
@@ -909,7 +910,7 @@ func (th mulZeroThm) DepName() string { return th.entry.Name }
 
 func (th mulZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th mulZeroThm) At(x Typed[ExtendedNonnegReal]) Fact {
+func (th mulZeroThm) At(x ext.Typed[ExtendedNonnegReal]) Fact {
 	return At(th.entry, x)
 }
 
@@ -929,7 +930,7 @@ func (th nonnegativeSummableRegroupThm) DepName() string { return th.entry.Name 
 
 func (th nonnegativeSummableRegroupThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th nonnegativeSummableRegroupThm) At(u Typed[Fun2[Nat, Nat, Real]], φ Typed[Op[Nat]], R Typed[Fun[Nat, Real]], T Typed[Real]) Fact {
+func (th nonnegativeSummableRegroupThm) At(u ext.Typed[ext.Fun2[Nat, Nat, Real]], φ ext.Typed[ext.Op[Nat]], R ext.Typed[ext.Fun[Nat, Real]], T ext.Typed[Real]) Fact {
 	return At(th.entry, u, φ, R, T)
 }
 
@@ -941,7 +942,7 @@ func (th nonnegativeSummableRegroupThm) Read(instance any) nonnegativeSummableRe
 	return nonnegativeSummableRegroupReading{fact: Read(th.entry, instance)}
 }
 
-func (th nonnegativeSummableRegroupReading) At(u Typed[Fun2[Nat, Nat, Real]], φ Typed[Op[Nat]]) Fact {
+func (th nonnegativeSummableRegroupReading) At(u ext.Typed[ext.Fun2[Nat, Nat, Real]], φ ext.Typed[ext.Op[Nat]]) Fact {
 	return th.fact.At(u, φ)
 }
 
@@ -953,7 +954,7 @@ func (th ofRealAddThm) DepName() string { return th.entry.Name }
 
 func (th ofRealAddThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th ofRealAddThm) At(r, s Typed[Real]) Fact {
+func (th ofRealAddThm) At(r, s ext.Typed[Real]) Fact {
 	return At(th.entry, r, s)
 }
 
@@ -965,7 +966,7 @@ func (th ofRealInjectiveThm) DepName() string { return th.entry.Name }
 
 func (th ofRealInjectiveThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th ofRealInjectiveThm) At(r, s Typed[Real]) Fact {
+func (th ofRealInjectiveThm) At(r, s ext.Typed[Real]) Fact {
 	return At(th.entry, r, s)
 }
 
@@ -977,7 +978,7 @@ func (th ofRealLeThm) DepName() string { return th.entry.Name }
 
 func (th ofRealLeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th ofRealLeThm) At(r, s Typed[Real]) Fact {
+func (th ofRealLeThm) At(r, s ext.Typed[Real]) Fact {
 	return At(th.entry, r, s)
 }
 
@@ -989,7 +990,7 @@ func (th ofRealLtThm) DepName() string { return th.entry.Name }
 
 func (th ofRealLtThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th ofRealLtThm) At(r, y Typed[Real]) Fact {
+func (th ofRealLtThm) At(r, y ext.Typed[Real]) Fact {
 	return At(th.entry, r, y)
 }
 
@@ -1001,7 +1002,7 @@ func (th ofRealMonoThm) DepName() string { return th.entry.Name }
 
 func (th ofRealMonoThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th ofRealMonoThm) At(r, s Typed[Real]) Fact {
+func (th ofRealMonoThm) At(r, s ext.Typed[Real]) Fact {
 	return At(th.entry, r, s)
 }
 
@@ -1021,7 +1022,7 @@ func (th ofRealMulThm) DepName() string { return th.entry.Name }
 
 func (th ofRealMulThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th ofRealMulThm) At(r, s Typed[Real]) Fact {
+func (th ofRealMulThm) At(r, s ext.Typed[Real]) Fact {
 	return At(th.entry, r, s)
 }
 
@@ -1033,7 +1034,7 @@ func (th ofRealNegThm) DepName() string { return th.entry.Name }
 
 func (th ofRealNegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th ofRealNegThm) At(r Typed[Real]) Fact {
+func (th ofRealNegThm) At(r ext.Typed[Real]) Fact {
 	return At(th.entry, r)
 }
 
@@ -1045,7 +1046,7 @@ func (th ofRealNotInfinityThm) DepName() string { return th.entry.Name }
 
 func (th ofRealNotInfinityThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th ofRealNotInfinityThm) At(r Typed[Real]) Fact {
+func (th ofRealNotInfinityThm) At(r ext.Typed[Real]) Fact {
 	return At(th.entry, r)
 }
 
@@ -1057,7 +1058,7 @@ func (th ofRealPositivePartThm) DepName() string { return th.entry.Name }
 
 func (th ofRealPositivePartThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th ofRealPositivePartThm) At(r Typed[Real]) Fact {
+func (th ofRealPositivePartThm) At(r ext.Typed[Real]) Fact {
 	return At(th.entry, r)
 }
 
@@ -1069,7 +1070,7 @@ func (th ofRealRepresentativeThm) DepName() string { return th.entry.Name }
 
 func (th ofRealRepresentativeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th ofRealRepresentativeThm) At(r Typed[Real]) Fact {
+func (th ofRealRepresentativeThm) At(r ext.Typed[Real]) Fact {
 	return At(th.entry, r)
 }
 
@@ -1081,7 +1082,7 @@ func (th ofRealToRealThm) DepName() string { return th.entry.Name }
 
 func (th ofRealToRealThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th ofRealToRealThm) At(x Typed[ExtendedNonnegReal]) Fact {
+func (th ofRealToRealThm) At(x ext.Typed[ExtendedNonnegReal]) Fact {
 	return At(th.entry, x)
 }
 
@@ -1093,7 +1094,7 @@ func (th seriesAddThm) DepName() string { return th.entry.Name }
 
 func (th seriesAddThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th seriesAddThm) At(a, b Typed[Fun[Nat, ExtendedNonnegReal]]) Fact {
+func (th seriesAddThm) At(a, b ext.Typed[ext.Fun[Nat, ExtendedNonnegReal]]) Fact {
 	return At(th.entry, a, b)
 }
 
@@ -1105,7 +1106,7 @@ func (th seriesAddLeThm) DepName() string { return th.entry.Name }
 
 func (th seriesAddLeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th seriesAddLeThm) At(a Typed[Fun[Nat, ExtendedNonnegReal]], y, z Typed[ExtendedNonnegReal]) Fact {
+func (th seriesAddLeThm) At(a ext.Typed[ext.Fun[Nat, ExtendedNonnegReal]], y, z ext.Typed[ExtendedNonnegReal]) Fact {
 	return At(th.entry, a, y, z)
 }
 
@@ -1117,7 +1118,7 @@ func (th seriesEventuallyZeroThm) DepName() string { return th.entry.Name }
 
 func (th seriesEventuallyZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th seriesEventuallyZeroThm) At(a Typed[Fun[Nat, ExtendedNonnegReal]], N Typed[Nat]) Fact {
+func (th seriesEventuallyZeroThm) At(a ext.Typed[ext.Fun[Nat, ExtendedNonnegReal]], N ext.Typed[Nat]) Fact {
 	return At(th.entry, a, N)
 }
 
@@ -1129,7 +1130,7 @@ func (th seriesExchangeThm) DepName() string { return th.entry.Name }
 
 func (th seriesExchangeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th seriesExchangeThm) At(a Typed[Fun2[Nat, Nat, ExtendedNonnegReal]]) Fact {
+func (th seriesExchangeThm) At(a ext.Typed[ext.Fun2[Nat, Nat, ExtendedNonnegReal]]) Fact {
 	return At(th.entry, a)
 }
 
@@ -1141,7 +1142,7 @@ func (th seriesFiniteThm) DepName() string { return th.entry.Name }
 
 func (th seriesFiniteThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th seriesFiniteThm) At(a Typed[Fun[Nat, Real]]) Fact {
+func (th seriesFiniteThm) At(a ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, a)
 }
 
@@ -1153,7 +1154,7 @@ func (th seriesFinitePairsThm) DepName() string { return th.entry.Name }
 
 func (th seriesFinitePairsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th seriesFinitePairsThm) At(s Typed[Set[Prod[Nat, Nat]]], a Typed[Fun2[Nat, Nat, ExtendedNonnegReal]]) Fact {
+func (th seriesFinitePairsThm) At(s ext.Typed[ext.Set[ext.Prod[Nat, Nat]]], a ext.Typed[ext.Fun2[Nat, Nat, ExtendedNonnegReal]]) Fact {
 	return At(th.entry, s, a)
 }
 
@@ -1165,7 +1166,7 @@ func (th seriesFinitePairsThm) Read(instance any) seriesFinitePairsReading {
 	return seriesFinitePairsReading{fact: Read(th.entry, instance)}
 }
 
-func (th seriesFinitePairsReading) At(a Typed[Fun2[Nat, Nat, ExtendedNonnegReal]]) Fact {
+func (th seriesFinitePairsReading) At(a ext.Typed[ext.Fun2[Nat, Nat, ExtendedNonnegReal]]) Fact {
 	return th.fact.At(a)
 }
 
@@ -1177,7 +1178,7 @@ func (th seriesGeometricThm) DepName() string { return th.entry.Name }
 
 func (th seriesGeometricThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th seriesGeometricThm) At(e Typed[Real]) Fact {
+func (th seriesGeometricThm) At(e ext.Typed[Real]) Fact {
 	return At(th.entry, e)
 }
 
@@ -1189,7 +1190,7 @@ func (th seriesGeometricRatioThm) DepName() string { return th.entry.Name }
 
 func (th seriesGeometricRatioThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th seriesGeometricRatioThm) At(q Typed[Real]) Fact {
+func (th seriesGeometricRatioThm) At(q ext.Typed[Real]) Fact {
 	return At(th.entry, q)
 }
 
@@ -1201,7 +1202,7 @@ func (th seriesLeastThm) DepName() string { return th.entry.Name }
 
 func (th seriesLeastThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th seriesLeastThm) At(a Typed[Fun[Nat, ExtendedNonnegReal]], z Typed[ExtendedNonnegReal]) Fact {
+func (th seriesLeastThm) At(a ext.Typed[ext.Fun[Nat, ExtendedNonnegReal]], z ext.Typed[ExtendedNonnegReal]) Fact {
 	return At(th.entry, a, z)
 }
 
@@ -1213,7 +1214,7 @@ func (th seriesMonoThm) DepName() string { return th.entry.Name }
 
 func (th seriesMonoThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th seriesMonoThm) At(a, b Typed[Fun[Nat, ExtendedNonnegReal]]) Fact {
+func (th seriesMonoThm) At(a, b ext.Typed[ext.Fun[Nat, ExtendedNonnegReal]]) Fact {
 	return At(th.entry, a, b)
 }
 
@@ -1225,7 +1226,7 @@ func (th seriesOfRealThm) DepName() string { return th.entry.Name }
 
 func (th seriesOfRealThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th seriesOfRealThm) At(a Typed[Fun[Nat, Real]], s Typed[Real]) Fact {
+func (th seriesOfRealThm) At(a ext.Typed[ext.Fun[Nat, Real]], s ext.Typed[Real]) Fact {
 	return At(th.entry, a, s)
 }
 
@@ -1245,7 +1246,7 @@ func (th seriesOfRealPartialLeThm) DepName() string { return th.entry.Name }
 
 func (th seriesOfRealPartialLeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th seriesOfRealPartialLeThm) At(a Typed[Fun[Nat, Real]], n Typed[Nat]) Fact {
+func (th seriesOfRealPartialLeThm) At(a ext.Typed[ext.Fun[Nat, Real]], n ext.Typed[Nat]) Fact {
 	return At(th.entry, a, n)
 }
 
@@ -1257,7 +1258,7 @@ func (th seriesPairingThm) DepName() string { return th.entry.Name }
 
 func (th seriesPairingThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th seriesPairingThm) At(a Typed[Fun2[Nat, Nat, ExtendedNonnegReal]], σ Typed[Fun[Nat, Prod[Nat, Nat]]]) Fact {
+func (th seriesPairingThm) At(a ext.Typed[ext.Fun2[Nat, Nat, ExtendedNonnegReal]], σ ext.Typed[ext.Fun[Nat, ext.Prod[Nat, Nat]]]) Fact {
 	return At(th.entry, a, σ)
 }
 
@@ -1269,7 +1270,7 @@ func (th seriesPartialLeThm) DepName() string { return th.entry.Name }
 
 func (th seriesPartialLeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th seriesPartialLeThm) At(a Typed[Fun[Nat, ExtendedNonnegReal]], n Typed[Nat]) Fact {
+func (th seriesPartialLeThm) At(a ext.Typed[ext.Fun[Nat, ExtendedNonnegReal]], n ext.Typed[Nat]) Fact {
 	return At(th.entry, a, n)
 }
 
@@ -1281,7 +1282,7 @@ func (th seriesRegroupThm) DepName() string { return th.entry.Name }
 
 func (th seriesRegroupThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th seriesRegroupThm) At(a Typed[Fun2[Nat, Nat, ExtendedNonnegReal]], φ Typed[Op[Nat]]) Fact {
+func (th seriesRegroupThm) At(a ext.Typed[ext.Fun2[Nat, Nat, ExtendedNonnegReal]], φ ext.Typed[ext.Op[Nat]]) Fact {
 	return At(th.entry, a, φ)
 }
 
@@ -1293,7 +1294,7 @@ func (th seriesScaleThm) DepName() string { return th.entry.Name }
 
 func (th seriesScaleThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th seriesScaleThm) At(c Typed[Real], a Typed[Fun[Nat, ExtendedNonnegReal]]) Fact {
+func (th seriesScaleThm) At(c ext.Typed[Real], a ext.Typed[ext.Fun[Nat, ExtendedNonnegReal]]) Fact {
 	return At(th.entry, c, a)
 }
 
@@ -1305,7 +1306,7 @@ func (th seriesSegmentSumThm) DepName() string { return th.entry.Name }
 
 func (th seriesSegmentSumThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th seriesSegmentSumThm) At(a Typed[Fun2[Nat, Nat, ExtendedNonnegReal]], M Typed[Nat]) Fact {
+func (th seriesSegmentSumThm) At(a ext.Typed[ext.Fun2[Nat, Nat, ExtendedNonnegReal]], M ext.Typed[Nat]) Fact {
 	return At(th.entry, a, M)
 }
 
@@ -1317,7 +1318,7 @@ func (th seriesSingletonThm) DepName() string { return th.entry.Name }
 
 func (th seriesSingletonThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th seriesSingletonThm) At(x Typed[ExtendedNonnegReal], N Typed[Nat]) Fact {
+func (th seriesSingletonThm) At(x ext.Typed[ExtendedNonnegReal], N ext.Typed[Nat]) Fact {
 	return At(th.entry, x, N)
 }
 
@@ -1329,7 +1330,7 @@ func (th seriesTailInfZeroThm) DepName() string { return th.entry.Name }
 
 func (th seriesTailInfZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th seriesTailInfZeroThm) At(a Typed[Fun[Nat, ExtendedNonnegReal]]) Fact {
+func (th seriesTailInfZeroThm) At(a ext.Typed[ext.Fun[Nat, ExtendedNonnegReal]]) Fact {
 	return At(th.entry, a)
 }
 
@@ -1353,7 +1354,7 @@ func (th sumAddThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th sumAddThm) At[Type0 TypePhantom](f, g Typed[Fun[Type0, ExtendedNonnegReal]], s Typed[Set[Type0]]) Fact {
+func (th sumAddThm) At[Type0 TypePhantom](f, g ext.Typed[ext.Fun[Type0, ExtendedNonnegReal]], s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(f, g, s)
 }
 
@@ -1365,7 +1366,7 @@ func (th sumAddThm) Read(instance any) sumAddReading {
 	return sumAddReading{fact: Read(th.entry, instance)}
 }
 
-func (th sumAddReading) At[Type0 TypePhantom](f, g Typed[Fun[Type0, ExtendedNonnegReal]]) Fact {
+func (th sumAddReading) At[Type0 TypePhantom](f, g ext.Typed[ext.Fun[Type0, ExtendedNonnegReal]]) Fact {
 	return th.fact.At(f, g)
 }
 
@@ -1393,7 +1394,7 @@ func (th sumEqInfinityThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th sumEqInfinityThm) At[Type0 TypePhantom](f Typed[Fun[Type0, ExtendedNonnegReal]], s Typed[Set[Type0]]) Fact {
+func (th sumEqInfinityThm) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0, ExtendedNonnegReal]], s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(f, s)
 }
 
@@ -1405,7 +1406,7 @@ func (th sumEqInfinityThm) Read(instance any) sumEqInfinityReading {
 	return sumEqInfinityReading{fact: Read(th.entry, instance)}
 }
 
-func (th sumEqInfinityReading) At[Type0 TypePhantom](f Typed[Fun[Type0, ExtendedNonnegReal]]) Fact {
+func (th sumEqInfinityReading) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0, ExtendedNonnegReal]]) Fact {
 	return th.fact.At(f)
 }
 
@@ -1421,7 +1422,7 @@ func (th sumMonoThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th sumMonoThm) At[Type0 TypePhantom](f, g Typed[Fun[Type0, ExtendedNonnegReal]], s Typed[Set[Type0]]) Fact {
+func (th sumMonoThm) At[Type0 TypePhantom](f, g ext.Typed[ext.Fun[Type0, ExtendedNonnegReal]], s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(f, g, s)
 }
 
@@ -1433,7 +1434,7 @@ func (th sumMonoThm) Read(instance any) sumMonoReading {
 	return sumMonoReading{fact: Read(th.entry, instance)}
 }
 
-func (th sumMonoReading) At[Type0 TypePhantom](f, g Typed[Fun[Type0, ExtendedNonnegReal]]) Fact {
+func (th sumMonoReading) At[Type0 TypePhantom](f, g ext.Typed[ext.Fun[Type0, ExtendedNonnegReal]]) Fact {
 	return th.fact.At(f, g)
 }
 
@@ -1449,7 +1450,7 @@ func (th sumOfRealThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th sumOfRealThm) At[Type0 TypePhantom](f Typed[Fun[Type0, Real]], s Typed[Set[Type0]]) Fact {
+func (th sumOfRealThm) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0, Real]], s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(f, s)
 }
 
@@ -1461,7 +1462,7 @@ func (th sumOfRealThm) Read(instance any) sumOfRealReading {
 	return sumOfRealReading{fact: Read(th.entry, instance)}
 }
 
-func (th sumOfRealReading) At[Type0 TypePhantom](f Typed[Fun[Type0, Real]]) Fact {
+func (th sumOfRealReading) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(f)
 }
 
@@ -1477,7 +1478,7 @@ func (th sumScaleThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th sumScaleThm) At[Type0 TypePhantom](c Typed[ExtendedNonnegReal], f Typed[Fun[Type0, ExtendedNonnegReal]], s Typed[Set[Type0]]) Fact {
+func (th sumScaleThm) At[Type0 TypePhantom](c ext.Typed[ExtendedNonnegReal], f ext.Typed[ext.Fun[Type0, ExtendedNonnegReal]], s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(c, f, s)
 }
 
@@ -1489,7 +1490,7 @@ func (th sumScaleThm) Read(instance any) sumScaleReading {
 	return sumScaleReading{fact: Read(th.entry, instance)}
 }
 
-func (th sumScaleReading) At[Type0 TypePhantom](c Typed[ExtendedNonnegReal], f Typed[Fun[Type0, ExtendedNonnegReal]]) Fact {
+func (th sumScaleReading) At[Type0 TypePhantom](c ext.Typed[ExtendedNonnegReal], f ext.Typed[ext.Fun[Type0, ExtendedNonnegReal]]) Fact {
 	return th.fact.At(c, f)
 }
 
@@ -1501,7 +1502,7 @@ func (th sumSegmentPeelThm) DepName() string { return th.entry.Name }
 
 func (th sumSegmentPeelThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sumSegmentPeelThm) At(a Typed[Fun[Nat, ExtendedNonnegReal]], n Typed[Nat]) Fact {
+func (th sumSegmentPeelThm) At(a ext.Typed[ext.Fun[Nat, ExtendedNonnegReal]], n ext.Typed[Nat]) Fact {
 	return At(th.entry, a, n)
 }
 
@@ -1513,7 +1514,7 @@ func (th sumSegmentZeroThm) DepName() string { return th.entry.Name }
 
 func (th sumSegmentZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sumSegmentZeroThm) At(a Typed[Fun[Nat, ExtendedNonnegReal]]) Fact {
+func (th sumSegmentZeroThm) At(a ext.Typed[ext.Fun[Nat, ExtendedNonnegReal]]) Fact {
 	return At(th.entry, a)
 }
 
@@ -1529,7 +1530,7 @@ func (th sumSubsetLeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th sumSubsetLeThm) At[Type0 TypePhantom](f Typed[Fun[Type0, ExtendedNonnegReal]], s, t Typed[Set[Type0]]) Fact {
+func (th sumSubsetLeThm) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0, ExtendedNonnegReal]], s, t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(f, s, t)
 }
 
@@ -1541,7 +1542,7 @@ func (th sumSubsetLeThm) Read(instance any) sumSubsetLeReading {
 	return sumSubsetLeReading{fact: Read(th.entry, instance)}
 }
 
-func (th sumSubsetLeReading) At[Type0 TypePhantom](f Typed[Fun[Type0, ExtendedNonnegReal]], s Typed[Set[Type0]]) Fact {
+func (th sumSubsetLeReading) At[Type0 TypePhantom](f ext.Typed[ext.Fun[Type0, ExtendedNonnegReal]], s ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(f, s)
 }
 
@@ -1553,7 +1554,7 @@ func (th supAddLeThm) DepName() string { return th.entry.Name }
 
 func (th supAddLeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th supAddLeThm) At(s Typed[Set[ExtendedNonnegReal]], y, z Typed[ExtendedNonnegReal]) Fact {
+func (th supAddLeThm) At(s ext.Typed[ext.Set[ExtendedNonnegReal]], y, z ext.Typed[ExtendedNonnegReal]) Fact {
 	return At(th.entry, s, y, z)
 }
 
@@ -1565,7 +1566,7 @@ func (th supApproxThm) DepName() string { return th.entry.Name }
 
 func (th supApproxThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th supApproxThm) At(s Typed[Set[ExtendedNonnegReal]], x Typed[ExtendedNonnegReal]) Fact {
+func (th supApproxThm) At(s ext.Typed[ext.Set[ExtendedNonnegReal]], x ext.Typed[ExtendedNonnegReal]) Fact {
 	return At(th.entry, s, x)
 }
 
@@ -1585,7 +1586,7 @@ func (th supExistsThm) DepName() string { return th.entry.Name }
 
 func (th supExistsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th supExistsThm) At(s Typed[Set[ExtendedNonnegReal]]) Fact {
+func (th supExistsThm) At(s ext.Typed[ext.Set[ExtendedNonnegReal]]) Fact {
 	return At(th.entry, s)
 }
 
@@ -1597,7 +1598,7 @@ func (th supLeastThm) DepName() string { return th.entry.Name }
 
 func (th supLeastThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th supLeastThm) At(s Typed[Set[ExtendedNonnegReal]], z Typed[ExtendedNonnegReal]) Fact {
+func (th supLeastThm) At(s ext.Typed[ext.Set[ExtendedNonnegReal]], z ext.Typed[ExtendedNonnegReal]) Fact {
 	return At(th.entry, s, z)
 }
 
@@ -1609,7 +1610,7 @@ func (th supMonoThm) DepName() string { return th.entry.Name }
 
 func (th supMonoThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th supMonoThm) At(s, t Typed[Set[ExtendedNonnegReal]]) Fact {
+func (th supMonoThm) At(s, t ext.Typed[ext.Set[ExtendedNonnegReal]]) Fact {
 	return At(th.entry, s, t)
 }
 
@@ -1629,7 +1630,7 @@ func (th supScaleThm) DepName() string { return th.entry.Name }
 
 func (th supScaleThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th supScaleThm) At(c Typed[ExtendedNonnegReal], T Typed[Set[ExtendedNonnegReal]]) Fact {
+func (th supScaleThm) At(c ext.Typed[ExtendedNonnegReal], T ext.Typed[ext.Set[ExtendedNonnegReal]]) Fact {
 	return At(th.entry, c, T)
 }
 
@@ -1641,7 +1642,7 @@ func (th supSequenceAddThm) DepName() string { return th.entry.Name }
 
 func (th supSequenceAddThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th supSequenceAddThm) At(a, b Typed[Fun[Nat, ExtendedNonnegReal]]) Fact {
+func (th supSequenceAddThm) At(a, b ext.Typed[ext.Fun[Nat, ExtendedNonnegReal]]) Fact {
 	return At(th.entry, a, b)
 }
 
@@ -1653,7 +1654,7 @@ func (th supSequenceLeastThm) DepName() string { return th.entry.Name }
 
 func (th supSequenceLeastThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th supSequenceLeastThm) At(a Typed[Fun[Nat, ExtendedNonnegReal]], z Typed[ExtendedNonnegReal]) Fact {
+func (th supSequenceLeastThm) At(a ext.Typed[ext.Fun[Nat, ExtendedNonnegReal]], z ext.Typed[ExtendedNonnegReal]) Fact {
 	return At(th.entry, a, z)
 }
 
@@ -1665,7 +1666,7 @@ func (th supSequenceOfRealThm) DepName() string { return th.entry.Name }
 
 func (th supSequenceOfRealThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th supSequenceOfRealThm) At(a Typed[Fun[Nat, Real]], l Typed[Real]) Fact {
+func (th supSequenceOfRealThm) At(a ext.Typed[ext.Fun[Nat, Real]], l ext.Typed[Real]) Fact {
 	return At(th.entry, a, l)
 }
 
@@ -1677,7 +1678,7 @@ func (th supSequenceScaleThm) DepName() string { return th.entry.Name }
 
 func (th supSequenceScaleThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th supSequenceScaleThm) At(c Typed[Real], a Typed[Fun[Nat, ExtendedNonnegReal]]) Fact {
+func (th supSequenceScaleThm) At(c ext.Typed[Real], a ext.Typed[ext.Fun[Nat, ExtendedNonnegReal]]) Fact {
 	return At(th.entry, c, a)
 }
 
@@ -1689,7 +1690,7 @@ func (th supSequenceScaleExtendedThm) DepName() string { return th.entry.Name }
 
 func (th supSequenceScaleExtendedThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th supSequenceScaleExtendedThm) At(c Typed[ExtendedNonnegReal], a Typed[Fun[Nat, ExtendedNonnegReal]]) Fact {
+func (th supSequenceScaleExtendedThm) At(c ext.Typed[ExtendedNonnegReal], a ext.Typed[ext.Fun[Nat, ExtendedNonnegReal]]) Fact {
 	return At(th.entry, c, a)
 }
 
@@ -1705,7 +1706,7 @@ func (th supSequenceSumThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th supSequenceSumThm) At[Type0 TypePhantom](a Typed[Fun2[Type0, Nat, ExtendedNonnegReal]], k Typed[Set[Type0]]) Fact {
+func (th supSequenceSumThm) At[Type0 TypePhantom](a ext.Typed[ext.Fun2[Type0, Nat, ExtendedNonnegReal]], k ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(a, k)
 }
 
@@ -1717,7 +1718,7 @@ func (th supSequenceSumThm) Read(instance any) supSequenceSumReading {
 	return supSequenceSumReading{fact: Read(th.entry, instance)}
 }
 
-func (th supSequenceSumReading) At[Type0 TypePhantom](a Typed[Fun2[Type0, Nat, ExtendedNonnegReal]]) Fact {
+func (th supSequenceSumReading) At[Type0 TypePhantom](a ext.Typed[ext.Fun2[Type0, Nat, ExtendedNonnegReal]]) Fact {
 	return th.fact.At(a)
 }
 
@@ -1729,7 +1730,7 @@ func (th supSequenceUpperThm) DepName() string { return th.entry.Name }
 
 func (th supSequenceUpperThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th supSequenceUpperThm) At(a Typed[Fun[Nat, ExtendedNonnegReal]], n Typed[Nat]) Fact {
+func (th supSequenceUpperThm) At(a ext.Typed[ext.Fun[Nat, ExtendedNonnegReal]], n ext.Typed[Nat]) Fact {
 	return At(th.entry, a, n)
 }
 
@@ -1741,7 +1742,7 @@ func (th supUpperThm) DepName() string { return th.entry.Name }
 
 func (th supUpperThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th supUpperThm) At(s Typed[Set[ExtendedNonnegReal]], x Typed[ExtendedNonnegReal]) Fact {
+func (th supUpperThm) At(s ext.Typed[ext.Set[ExtendedNonnegReal]], x ext.Typed[ExtendedNonnegReal]) Fact {
 	return At(th.entry, s, x)
 }
 
@@ -1761,7 +1762,7 @@ func (th toRealAddThm) DepName() string { return th.entry.Name }
 
 func (th toRealAddThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th toRealAddThm) At(x, y Typed[ExtendedNonnegReal]) Fact {
+func (th toRealAddThm) At(x, y ext.Typed[ExtendedNonnegReal]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -1781,7 +1782,7 @@ func (th toRealMulThm) DepName() string { return th.entry.Name }
 
 func (th toRealMulThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th toRealMulThm) At(x, y Typed[ExtendedNonnegReal]) Fact {
+func (th toRealMulThm) At(x, y ext.Typed[ExtendedNonnegReal]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -1793,7 +1794,7 @@ func (th toRealNonnegThm) DepName() string { return th.entry.Name }
 
 func (th toRealNonnegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th toRealNonnegThm) At(x Typed[ExtendedNonnegReal]) Fact {
+func (th toRealNonnegThm) At(x ext.Typed[ExtendedNonnegReal]) Fact {
 	return At(th.entry, x)
 }
 
@@ -1805,7 +1806,7 @@ func (th toRealOfRealThm) DepName() string { return th.entry.Name }
 
 func (th toRealOfRealThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th toRealOfRealThm) At(r Typed[Real]) Fact {
+func (th toRealOfRealThm) At(r ext.Typed[Real]) Fact {
 	return At(th.entry, r)
 }
 
@@ -1817,7 +1818,7 @@ func (th toRealOfRealMaxThm) DepName() string { return th.entry.Name }
 
 func (th toRealOfRealMaxThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th toRealOfRealMaxThm) At(r Typed[Real]) Fact {
+func (th toRealOfRealMaxThm) At(r ext.Typed[Real]) Fact {
 	return At(th.entry, r)
 }
 
@@ -1837,7 +1838,7 @@ func (th zeroLeThm) DepName() string { return th.entry.Name }
 
 func (th zeroLeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th zeroLeThm) At(x Typed[ExtendedNonnegReal]) Fact {
+func (th zeroLeThm) At(x ext.Typed[ExtendedNonnegReal]) Fact {
 	return At(th.entry, x)
 }
 

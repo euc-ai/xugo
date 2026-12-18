@@ -8,6 +8,7 @@ package integral_convergence
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/measure/measure_space"
@@ -45,7 +46,7 @@ func (th boundedTruncationL1Thm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th boundedTruncationL1Thm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], X Typed[Fun[Type0, Real]]) Fact {
+func (th boundedTruncationL1Thm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], X ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, X)
 }
 
@@ -60,7 +61,7 @@ func (th boundedTruncationL1Thm) Read[S interface {
 	return boundedTruncationL1Reading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th boundedTruncationL1Reading[Car0, Car1]) At[Type0 TypePhantom](X Typed[Fun[Type0, Real]]) Fact {
+func (th boundedTruncationL1Reading[Car0, Car1]) At[Type0 TypePhantom](X ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(X)
 }
 
@@ -80,7 +81,7 @@ func (th convergesInMeasureDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th convergesInMeasureDefThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], Y Typed[Fun2[Nat, Type0, Real]], Z Typed[Fun[Type0, Real]]) Fact {
+func (th convergesInMeasureDefThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], Y ext.Typed[ext.Fun2[Nat, Type0, Real]], Z ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, μ, Y, Z)
 }
 
@@ -96,7 +97,7 @@ func (th convergesInMeasureDeviationMassThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th convergesInMeasureDeviationMassThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], V Typed[Fun2[Nat, Type0, Real]], Z Typed[Fun[Type0, Real]], δ, ρ Typed[Real]) Fact {
+func (th convergesInMeasureDeviationMassThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], V ext.Typed[ext.Fun2[Nat, Type0, Real]], Z ext.Typed[ext.Fun[Type0, Real]], δ, ρ ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(Ω, μ, V, Z, δ, ρ)
 }
 
@@ -108,7 +109,7 @@ func (th convergesInMeasureDeviationMassThm) Read(instance any) convergesInMeasu
 	return convergesInMeasureDeviationMassReading{fact: Read(th.entry, instance)}
 }
 
-func (th convergesInMeasureDeviationMassReading) At(δ, ρ Typed[Real]) Fact {
+func (th convergesInMeasureDeviationMassReading) At(δ, ρ ext.Typed[Real]) Fact {
 	return th.fact.At(δ, ρ)
 }
 
@@ -124,7 +125,7 @@ func (th discreteNonnegIntegralThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th discreteNonnegIntegralThm) At[Type0 TypePhantom](J Typed[Set[Type0]], w, f Typed[Fun[Type0, ExtendedNonnegReal]]) Fact {
+func (th discreteNonnegIntegralThm) At[Type0 TypePhantom](J ext.Typed[ext.Set[Type0]], w, f ext.Typed[ext.Fun[Type0, ExtendedNonnegReal]]) Fact {
 	return th.Inst[Type0]().At(J, w, f)
 }
 
@@ -140,7 +141,7 @@ func (th dominatedConvergenceThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th dominatedConvergenceThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], f Typed[Fun2[Nat, Type0, Real]], g, h Typed[Fun[Type0, Real]]) Fact {
+func (th dominatedConvergenceThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], f ext.Typed[ext.Fun2[Nat, Type0, Real]], g, h ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, f, g, h)
 }
 
@@ -155,7 +156,7 @@ func (th dominatedConvergenceThm) Read[S interface {
 	return dominatedConvergenceReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th dominatedConvergenceReading[Car0, Car1]) At[Type0 TypePhantom](f Typed[Fun2[Nat, Type0, Real]], g, h Typed[Fun[Type0, Real]]) Fact {
+func (th dominatedConvergenceReading[Car0, Car1]) At[Type0 TypePhantom](f ext.Typed[ext.Fun2[Nat, Type0, Real]], g, h ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(f, g, h)
 }
 
@@ -171,7 +172,7 @@ func (th dominatedConvergenceAEThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th dominatedConvergenceAEThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], f Typed[Fun2[Nat, Type0, Real]], g, h Typed[Fun[Type0, Real]]) Fact {
+func (th dominatedConvergenceAEThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], f ext.Typed[ext.Fun2[Nat, Type0, Real]], g, h ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, f, g, h)
 }
 
@@ -186,7 +187,7 @@ func (th dominatedConvergenceAEThm) Read[S interface {
 	return dominatedConvergenceAEReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th dominatedConvergenceAEReading[Car0, Car1]) At[Type0 TypePhantom](f Typed[Fun2[Nat, Type0, Real]], g, h Typed[Fun[Type0, Real]]) Fact {
+func (th dominatedConvergenceAEReading[Car0, Car1]) At[Type0 TypePhantom](f ext.Typed[ext.Fun2[Nat, Type0, Real]], g, h ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(f, g, h)
 }
 
@@ -202,7 +203,7 @@ func (th dominatedConvergenceL1Thm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th dominatedConvergenceL1Thm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], f Typed[Fun2[Nat, Type0, Real]], g, h Typed[Fun[Type0, Real]]) Fact {
+func (th dominatedConvergenceL1Thm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], f ext.Typed[ext.Fun2[Nat, Type0, Real]], g, h ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, f, g, h)
 }
 
@@ -217,7 +218,7 @@ func (th dominatedConvergenceL1Thm) Read[S interface {
 	return dominatedConvergenceL1Reading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th dominatedConvergenceL1Reading[Car0, Car1]) At[Type0 TypePhantom](f Typed[Fun2[Nat, Type0, Real]], g, h Typed[Fun[Type0, Real]]) Fact {
+func (th dominatedConvergenceL1Reading[Car0, Car1]) At[Type0 TypePhantom](f ext.Typed[ext.Fun2[Nat, Type0, Real]], g, h ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(f, g, h)
 }
 
@@ -233,7 +234,7 @@ func (th dominatedLimitIntegrableThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th dominatedLimitIntegrableThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], f Typed[Fun2[Nat, Type0, Real]], g, h Typed[Fun[Type0, Real]]) Fact {
+func (th dominatedLimitIntegrableThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], f ext.Typed[ext.Fun2[Nat, Type0, Real]], g, h ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, f, g, h)
 }
 
@@ -245,7 +246,7 @@ func (th dominatedLimitIntegrableThm) Read(instance any) dominatedLimitIntegrabl
 	return dominatedLimitIntegrableReading{fact: Read(th.entry, instance)}
 }
 
-func (th dominatedLimitIntegrableReading) At[Type0 TypePhantom](μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], f Typed[Fun2[Nat, Type0, Real]], g, h Typed[Fun[Type0, Real]]) Fact {
+func (th dominatedLimitIntegrableReading) At[Type0 TypePhantom](μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], f ext.Typed[ext.Fun2[Nat, Type0, Real]], g, h ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(μ, f, g, h)
 }
 
@@ -261,7 +262,7 @@ func (th dominatedLowerLimitThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th dominatedLowerLimitThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], f Typed[Fun2[Nat, Type0, Real]], g, h Typed[Fun[Type0, Real]], ε Typed[Real]) Fact {
+func (th dominatedLowerLimitThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], f ext.Typed[ext.Fun2[Nat, Type0, Real]], g, h ext.Typed[ext.Fun[Type0, Real]], ε ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, f, g, h, ε)
 }
 
@@ -276,7 +277,7 @@ func (th dominatedLowerLimitThm) Read[S interface {
 	return dominatedLowerLimitReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th dominatedLowerLimitReading[Car0, Car1]) At[Type0 TypePhantom](f Typed[Fun2[Nat, Type0, Real]], g, h Typed[Fun[Type0, Real]], ε Typed[Real]) Fact {
+func (th dominatedLowerLimitReading[Car0, Car1]) At[Type0 TypePhantom](f ext.Typed[ext.Fun2[Nat, Type0, Real]], g, h ext.Typed[ext.Fun[Type0, Real]], ε ext.Typed[Real]) Fact {
 	return th.fact.At(f, g, h, ε)
 }
 
@@ -292,7 +293,7 @@ func (th fatouThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fatouThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], f Typed[Fun2[Nat, Type0, ExtendedNonnegReal]]) Fact {
+func (th fatouThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], f ext.Typed[ext.Fun2[Nat, Type0, ExtendedNonnegReal]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, f)
 }
 
@@ -307,7 +308,7 @@ func (th fatouThm) Read[S interface {
 	return fatouReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th fatouReading[Car0, Car1]) At[Type0 TypePhantom](f Typed[Fun2[Nat, Type0, ExtendedNonnegReal]]) Fact {
+func (th fatouReading[Car0, Car1]) At[Type0 TypePhantom](f ext.Typed[ext.Fun2[Nat, Type0, ExtendedNonnegReal]]) Fact {
 	return th.fact.At(f)
 }
 
@@ -323,7 +324,7 @@ func (th fatouAEThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fatouAEThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], f Typed[Fun2[Nat, Type0, ExtendedNonnegReal]], g Typed[Fun[Type0, ExtendedNonnegReal]]) Fact {
+func (th fatouAEThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], f ext.Typed[ext.Fun2[Nat, Type0, ExtendedNonnegReal]], g ext.Typed[ext.Fun[Type0, ExtendedNonnegReal]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, f, g)
 }
 
@@ -338,7 +339,7 @@ func (th fatouAEThm) Read[S interface {
 	return fatouAEReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th fatouAEReading[Car0, Car1]) At[Type0 TypePhantom](f Typed[Fun2[Nat, Type0, ExtendedNonnegReal]], g Typed[Fun[Type0, ExtendedNonnegReal]]) Fact {
+func (th fatouAEReading[Car0, Car1]) At[Type0 TypePhantom](f ext.Typed[ext.Fun2[Nat, Type0, ExtendedNonnegReal]], g ext.Typed[ext.Fun[Type0, ExtendedNonnegReal]]) Fact {
 	return th.fact.At(f, g)
 }
 
@@ -354,7 +355,7 @@ func (th finiteDiscreteIntegralThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th finiteDiscreteIntegralThm) At[Type0 TypePhantom](J Typed[Set[Type0]], w, f Typed[Fun[Type0, Real]]) Fact {
+func (th finiteDiscreteIntegralThm) At[Type0 TypePhantom](J ext.Typed[ext.Set[Type0]], w, f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(J, w, f)
 }
 
@@ -366,7 +367,7 @@ func (th finiteDiscreteIntegralThm) Read(instance any) finiteDiscreteIntegralRea
 	return finiteDiscreteIntegralReading{fact: Read(th.entry, instance)}
 }
 
-func (th finiteDiscreteIntegralReading) At[Type0 TypePhantom](w, f Typed[Fun[Type0, Real]]) Fact {
+func (th finiteDiscreteIntegralReading) At[Type0 TypePhantom](w, f ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(w, f)
 }
 
@@ -382,7 +383,7 @@ func (th integralL1LimitThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integralL1LimitThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], f Typed[Fun2[Nat, Type0, Real]], g Typed[Fun[Type0, Real]]) Fact {
+func (th integralL1LimitThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], f ext.Typed[ext.Fun2[Nat, Type0, Real]], g ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, f, g)
 }
 
@@ -397,7 +398,7 @@ func (th integralL1LimitThm) Read[S interface {
 	return integralL1LimitReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th integralL1LimitReading[Car0, Car1]) At[Type0 TypePhantom](f Typed[Fun2[Nat, Type0, Real]], g Typed[Fun[Type0, Real]]) Fact {
+func (th integralL1LimitReading[Car0, Car1]) At[Type0 TypePhantom](f ext.Typed[ext.Fun2[Nat, Type0, Real]], g ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(f, g)
 }
 
@@ -413,7 +414,7 @@ func (th monotoneConvergenceAEThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th monotoneConvergenceAEThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], f Typed[Fun2[Nat, Type0, ExtendedNonnegReal]], g Typed[Fun[Type0, ExtendedNonnegReal]]) Fact {
+func (th monotoneConvergenceAEThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], f ext.Typed[ext.Fun2[Nat, Type0, ExtendedNonnegReal]], g ext.Typed[ext.Fun[Type0, ExtendedNonnegReal]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, f, g)
 }
 
@@ -428,6 +429,6 @@ func (th monotoneConvergenceAEThm) Read[S interface {
 	return monotoneConvergenceAEReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th monotoneConvergenceAEReading[Car0, Car1]) At[Type0 TypePhantom](f Typed[Fun2[Nat, Type0, ExtendedNonnegReal]], g Typed[Fun[Type0, ExtendedNonnegReal]]) Fact {
+func (th monotoneConvergenceAEReading[Car0, Car1]) At[Type0 TypePhantom](f ext.Typed[ext.Fun2[Nat, Type0, ExtendedNonnegReal]], g ext.Typed[ext.Fun[Type0, ExtendedNonnegReal]]) Fact {
 	return th.fact.At(f, g)
 }

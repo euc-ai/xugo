@@ -3641,3 +3641,168 @@ var TaggedUnionCount = taggedUnionCountThm{family.Add(registry.ProofEntry{
 					CardUnion.At(copyOfX, copyOfY)))
 		}),
 })}
+
+// InvolutionRepresentatives — an involution of a finite set I without fixed
+// points splits I into a set H of representatives, one from each pair
+// {x, σ(x)}, and its disjoint image σ(H), so I has twice as many elements as
+// H.
+var InvolutionRepresentatives = involutionRepresentativesThm{family.Add(registry.ProofEntry{
+	Name: "InvolutionRepresentatives",
+	Key:  "prop_452b82b8679b8563",
+	Build: family.Theorem(Statement{
+		Binders: "∀I:set(A). ∀σ:(A → A).",
+		Hypotheses: []string{
+			"finite(I)",
+			"∀x:A. x ∈ I ⇒ σ(x) ∈ I ∧ σ(σ(x)) = x ∧ σ(x) ≠ x",
+		},
+		Conclusion: "∃H:set(A). H ⊆ I ∧ I = H ∪ image(σ, H) ∧ H ∩ image(σ, H) = ∅ ∧ card(I) = 2 * card(H)",
+		Abbrev:     Abbrev{{Name: "pair of", Text: "λx:A. {x, σ(x)}"}},
+	}, func(a *Argument, I *Expr[Set[A]], σ *Arrow[A, A], finite, involution Fact) {
+		pairOf := a.TermAs[Fun[A, Set[A]]]("«pair of»")
+		pairs := a.Have(
+			"the set of all pairs {x, σ(x)} is a finite set of pairs",
+			"∃t:set(set(A)). finite(t) ∧ t ⊆ image(«pair of», I) ∧ t = image(«pair of», I)",
+			Derive(func(b *Argument) {
+				b.Take(b.TermAs[Set[Set[A]]]("image(«pair of», I)"))
+				b.Show(
+					"the image of a finite set is finite",
+					BySets(finite, finite_set.FiniteImage.At(pairOf, I)))
+			}))
+		H, chosen := a.ObtainAs[Set[A]](
+			"choose one element in each pair, so that distinct choices have distinct pairs",
+			"∃H:set(A). "+
+				"    finite(H) ∧ H ⊆ I ∧ injective_on(H, «pair of») ∧ image(«pair of», H) = image(«pair of», I)",
+			By(
+				pairs,
+				finite_set.ExistsFiniteSubsetImageInj.At(
+					a.TermAs[Set[Set[Set[A]]]]("λt:set(set(A)). t = image(«pair of», I)"),
+					pairOf,
+					I)))
+		injective := a.Have(
+			"σ is one-to-one on H, being its own inverse on I",
+			"injective_on(H, σ)",
+			BySets(chosen, involution, functions.InjectiveOnDef.At(H, σ)))
+		covers := a.Have(
+			"each element of I is a chosen element or the image of one",
+			"I = H ∪ image(σ, H)",
+			Simp(Fwd(set_basic.Extension)),
+			Derive(func(b *Argument) {
+				b.FixAs[A]("x")
+				b.Iff()
+				b.Forward(
+					"an element of I shares its pair with a chosen element",
+					func(c *Argument, inI Fact) {
+						inPairs := c.Have(
+							"the pair of x is one of the pairs of I",
+							"«pair of»(x) ∈ image(«pair of», I)",
+							BySets(inI))
+						pair := c.Have(
+							"the chosen elements meet every pair, so also this one",
+							"«pair of»(x) ∈ image(«pair of», H)",
+							By(inPairs, chosen))
+						_, same := c.ObtainAs[A](
+							"let e be that chosen element",
+							"∃e:A. e ∈ H ∧ «pair of»(e) = «pair of»(x)",
+							BySets(pair))
+						c.Show(
+							"x is e or σ(e)",
+							BySets(same))
+					})
+				b.Backward(
+					"a chosen element and its image lie in I",
+					func(c *Argument, inUnion Fact) {
+						c.Show(
+							"σ maps I into itself",
+							BySets(inUnion, chosen, involution))
+					})
+			}))
+		disjoint := a.Have(
+			"no chosen element is the image of a chosen element",
+			"H ∩ image(σ, H) = ∅",
+			Simp(Fwd(set_basic.Extension)),
+			Derive(func(b *Argument) {
+				b.FixAs[A]("x")
+				b.Iff()
+				b.Forward(
+					"a chosen x = σ(e) with e chosen would make x and e one choice",
+					func(c *Argument, both Fact) {
+						e, image := c.ObtainAs[A](
+							"x is the image of a chosen e",
+							"∃e:A. x ∈ H ∧ e ∈ H ∧ x = σ(e)",
+							BySets(both))
+						eIn := c.Have(
+							"e lies in I",
+							"e ∈ I",
+							BySets(image, chosen))
+						moved := c.Have(
+							"σ moves e and sends x back to it",
+							"σ(x) = e ∧ σ(e) ≠ e",
+							By(Normalized, image, eIn, involution.At(e)))
+						same := c.Have(
+							"x and e have the same pair",
+							"«pair of»(x) = «pair of»(e)",
+							BySets(image, moved))
+						equal := c.Have(
+							"distinct choices have distinct pairs, so x = e",
+							"x = e",
+							BySets(image, same, chosen, functions.InjectiveOnDef.At(H, pairOf)))
+						c.Show(
+							"then σ(e) = e, which σ does not allow",
+							By(Normalized, image, equal, moved))
+					})
+				b.Backward(
+					"nothing lies in the empty set",
+					func(c *Argument, none Fact) {
+						c.Show(
+							"the empty set has no elements",
+							BySets(none))
+					})
+			}))
+		mates := a.Have(
+			"σ(H) is finite and has as many elements as H",
+			"finite(image(σ, H)) ∧ card(image(σ, H)) = card(H)",
+			By(chosen, injective, finite_set.FiniteImage.At(σ, H), CardImageInj.At(σ, H)))
+		count := a.Have(
+			"I is the disjoint union of H and σ(H)",
+			"card(I) = card(H) + card(H)",
+			By(Normalized, covers, disjoint, chosen, mates, CardUnion.At(H, a.TermAs[Set[A]]("image(σ, H)"))))
+		a.Take(H)
+		a.Show(
+			"so I has twice as many elements as H",
+			ByArith(chosen, covers, disjoint, count))
+	}),
+})}
+
+// CardOneSingleton — a finite set of one element is the singleton of any element it
+// holds: removing that element leaves a set of no elements, which is empty.
+var CardOneSingleton = cardOneSingletonThm{family.Add(registry.ProofEntry{
+	Name: "CardOneSingleton",
+	Key:  "prop_146f05faf23eb804",
+	Build: family.Theorem(Statement{
+		Binders:    "∀s:set(A). ∀a:A.",
+		Hypotheses: []string{"finite(s)", "a ∈ s", "card(s) = 1"},
+		Conclusion: "s = {a}",
+	}, func(arg *Argument, s *Expr[Set[A]], a *Expr[A], finite, occupied, one Fact) {
+		deleted := arg.Have(
+			"removing a is deleting it",
+			"s ∖ {a} = delete(s, a)",
+			BySets())
+		rest := arg.Have(
+			"s ∖ {a} is finite",
+			"finite(s ∖ {a})",
+			By(finite, At(finite_set.FiniteDiff, s, arg.TermAs[Set[A]]("{a}"))))
+		empty := arg.Have(
+			"nothing is left without a",
+			"s ∖ {a} = ∅",
+			By(
+				rest,
+				arg.Have(
+					"s ∖ {a} has no elements",
+					"card(s ∖ {a}) = 0",
+					ByArith(one, deleted, At(CountsOneMore, s, a), finite, occupied)),
+				At(CardEqZero, arg.TermAs[Set[A]]("s ∖ {a}"))))
+		arg.Show(
+			"so s is {a}",
+			BySets(occupied, empty))
+	}),
+})}

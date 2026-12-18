@@ -366,7 +366,7 @@ var ExteriorTermSwap = exteriorTermSwapThm{family.Add(registry.ProofEntry{
 // sum.
 var ExteriorTermNonzero = exteriorTermNonzeroThm{family.Add(registry.ProofEntry{
 	Name: "ExteriorTermNonzero",
-	Key:  "prop_aa5f8e3159abafa5",
+	Key:  "prop_69b5c07c64c7e4f9",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:comm_ring_on(A). " +
 			"∀V:site_tensor(A, num). " +
@@ -378,7 +378,7 @@ var ExteriorTermNonzero = exteriorTermNonzeroThm{family.Add(registry.ProofEntry{
 			"∀i r s j:num. E(i, r, s, j) ∈ R.carrier",
 			"«term»(V, m, α, β, Q, L, E).coeff(y) ≠ R.zero",
 		},
-		Conclusion: "∃z:(num → num → num). V.coeff(z) ≠ R.zero",
+		Conclusion: "site_nonzero(R, V)",
 	}, func(
 		a *Argument,
 		R comm_ring.CommRingFact[on.R],
@@ -407,7 +407,7 @@ var ExteriorTermNonzero = exteriorTermNonzeroThm{family.Add(registry.ProofEntry{
 			}))
 		a.Show(
 			"the term is nonzero at y, so V is nonzero somewhere",
-			By(nonzero, vanishing))
+			By(nonzero, vanishing, site_tensor.SiteNonzeroDef))
 	}),
 })}
 

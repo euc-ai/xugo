@@ -73,16 +73,19 @@ var MartingaleLindebergSmoothing = martingaleLindebergSmoothingThm{family.Add(re
 			"&0 < ε",
 		},
 		Conclusion: "|expectation(Ω, " +
-			"    S, " +
-			"    μ, " +
-			"    λx:A. " +
-			"        expectation(𝕌, " +
-			"            borel_sets(real_topology), " +
-			"            normal_distribution(&0, &1), " +
-			"            λy:real. " +
-			"                D(0)(real_sum({k:num | k < n}, λk:num. ξ(k, x)) + " +
-			"                    real_sqrt(c - real_sum({k:num | k < n}, λk:num. v(k, x))) * y))) - " +
-			"expectation(𝕌, borel_sets(real_topology), normal_distribution(&0, &1), λy:real. D(0)(real_sqrt(c) * y))| ≤ " +
+			"        S, " +
+			"        μ, " +
+			"        λx:A. " +
+			"            expectation(𝕌, " +
+			"                borel_sets(real_topology), " +
+			"                normal_distribution(&0, &1), " +
+			"                λy:real. " +
+			"                    D(0)(real_sum({k:num | k < n}, λk:num. ξ(k, x)) + " +
+			"                        real_sqrt(c - real_sum({k:num | k < n}, λk:num. v(k, x))) * y))) - " +
+			"    expectation(𝕌, " +
+			"        borel_sets(real_topology), " +
+			"        normal_distribution(&0, &1), " +
+			"        λy:real. D(0)(real_sqrt(c) * y))| ≤ " +
 			"M₃ * ε / &6 * c + " +
 			"M₂ * lindeberg_sum(Ω, S, μ, n, ξ, ε) + " +
 			"M₃ / &3 * c * real_sqrt(real_pow(ε, 2) + lindeberg_sum(Ω, S, μ, n, ξ, ε))",
@@ -1284,8 +1287,8 @@ var MartingaleLindebergSmoothing = martingaleLindebergSmoothingThm{family.Add(re
 				},
 				Conclusion: "real_integrable(𝕌, borel_sets(real_topology), ν, λz:real. D(0)(a + s * z)) ∧ " +
 					"|measure_integral(𝕌, borel_sets(real_topology), ν, λz:real. D(0)(a + s * z)) - " +
-					"D(0)(a) - " +
-					"D(2)(a) * s * s / &2| ≤ " +
+					"    D(0)(a) - " +
+					"    D(2)(a) * s * s / &2| ≤ " +
 					"&2 * (M₃ * s * s * s / &6)",
 				Abbrev: Abbrev{
 					{Name: "quadratic", Text: "λz:real. D(0)(a) + D(1)(a) * s * z + D(2)(a) * s * s / &2 * (z * z)"},
@@ -1754,9 +1757,9 @@ var MartingaleLindebergSmoothing = martingaleLindebergSmoothingThm{family.Add(re
 					"∀x:A. x ∈ Ω ⇒ |f(x) - g(x) - a * u(x) - b * v(x)| ≤ C",
 				},
 				Conclusion: "|measure_integral(Ω, S, μ, f) - " +
-					"measure_integral(Ω, S, μ, g) - " +
-					"a * measure_integral(Ω, S, μ, u) - " +
-					"b * measure_integral(Ω, S, μ, v)| ≤ " +
+					"    measure_integral(Ω, S, μ, g) - " +
+					"    a * measure_integral(Ω, S, μ, u) - " +
+					"    b * measure_integral(Ω, S, μ, v)| ≤ " +
 					"C",
 			}, func(
 				arg *Argument,
@@ -1917,9 +1920,9 @@ var MartingaleLindebergSmoothing = martingaleLindebergSmoothingThm{family.Add(re
 						"    λy:real. D(2)(p + s * y))",
 				},
 				Conclusion: "|«gauss»(λy:real. D(0)(p + s * y + h)) - " +
-					"«gauss»(λy:real. «gauss»(λz:real. D(0)(p + s * y + real_sqrt(v) * z))) - " +
-					"h * «gauss»(λy:real. D(1)(p + s * y)) - " +
-					"(h * h - v) / &2 * «gauss»(λy:real. D(2)(p + s * y))| ≤ " +
+					"    «gauss»(λy:real. «gauss»(λz:real. D(0)(p + s * y + real_sqrt(v) * z))) - " +
+					"    h * «gauss»(λy:real. D(1)(p + s * y)) - " +
+					"    (h * h - v) / &2 * «gauss»(λy:real. D(2)(p + s * y))| ≤ " +
 					"«cost»",
 				Abbrev: Abbrev{
 					{Name: "cost", Text: "M₃ * ε / &6 * h * h + " +
@@ -1987,9 +1990,9 @@ var MartingaleLindebergSmoothing = martingaleLindebergSmoothingThm{family.Add(re
 							"y ∈ 𝕌",
 						},
 						Conclusion: "|D(0)(p + s * y + h) - " +
-							"«gauss»(λz:real. D(0)(p + s * y + real_sqrt(v) * z)) - " +
-							"h * D(1)(p + s * y) - " +
-							"(h * h - v) / &2 * D(2)(p + s * y)| ≤ " +
+							"    «gauss»(λz:real. D(0)(p + s * y + real_sqrt(v) * z)) - " +
+							"    h * D(1)(p + s * y) - " +
+							"    (h * h - v) / &2 * D(2)(p + s * y)| ≤ " +
 							"«cost»",
 					},
 					Derive(func(b *Argument) {
@@ -2048,18 +2051,18 @@ var MartingaleLindebergSmoothing = martingaleLindebergSmoothingThm{family.Add(re
 						secondOrder := b.Have(
 							"the normal average at p + s·y with spread √v, to second order",
 							"|measure_integral(𝕌, "+
-								"    borel_sets(real_topology), "+
-								"    normal_distribution(&0, &1), "+
-								"    λz:real. D(0)(p + s * y + real_sqrt(v) * z)) - "+
-								"D(0)(p + s * y) - "+
-								"D(2)(p + s * y) * real_sqrt(v) * real_sqrt(v) / &2| ≤ "+
+								"        borel_sets(real_topology), "+
+								"        normal_distribution(&0, &1), "+
+								"        λz:real. D(0)(p + s * y + real_sqrt(v) * z)) - "+
+								"    D(0)(p + s * y) - "+
+								"    D(2)(p + s * y) * real_sqrt(v) * real_sqrt(v) / &2| ≤ "+
 								"&2 * (M₃ * real_sqrt(v) * real_sqrt(v) * real_sqrt(v) / &6)",
 							By(moments, tower, bounds, signs, At(gaussianSecondOrder, gaussian, D, M2, M3, point, root)))
 						spent := b.Have(
 							"the variance v costs at most M₃·v·√v/3",
 							"|«gauss»(λz:real. D(0)(p + s * y + real_sqrt(v) * z)) - "+
-								"D(0)(p + s * y) - "+
-								"D(2)(p + s * y) * v / &2| ≤ "+
+								"    D(0)(p + s * y) - "+
+								"    D(2)(p + s * y) * v / &2| ≤ "+
 								"M₃ / &3 * v * real_sqrt(v)",
 							Derive(func(c *Argument) {
 								regrouped := c.Have(
@@ -2106,10 +2109,12 @@ var MartingaleLindebergSmoothing = martingaleLindebergSmoothingThm{family.Add(re
 						combined := b.Have(
 							"the two costs add",
 							"|D(0)(p + s * y + h) - "+
-								"D(0)(p + s * y) - "+
-								"D(1)(p + s * y) * h - "+
-								"D(2)(p + s * y) * h * h / &2 - "+
-								"(«gauss»(λz:real. D(0)(p + s * y + real_sqrt(v) * z)) - D(0)(p + s * y) - D(2)(p + s * y) * v / &2)| ≤ "+
+								"    D(0)(p + s * y) - "+
+								"    D(1)(p + s * y) * h - "+
+								"    D(2)(p + s * y) * h * h / &2 - "+
+								"    («gauss»(λz:real. D(0)(p + s * y + real_sqrt(v) * z)) - "+
+								"        D(0)(p + s * y) - "+
+								"        D(2)(p + s * y) * v / &2)| ≤ "+
 								"«cost»",
 							ByArith(
 								Normalized,
@@ -2135,21 +2140,24 @@ var MartingaleLindebergSmoothing = martingaleLindebergSmoothingThm{family.Add(re
 				averaged := arg.Have(
 					"averaging in y integrates the pointwise bound",
 					"|measure_integral(𝕌, "+
-						"    borel_sets(real_topology), "+
-						"    normal_distribution(&0, &1), "+
-						"    λy:real. D(0)(p + s * y + h)) - "+
-						"measure_integral(𝕌, "+
-						"    borel_sets(real_topology), "+
-						"    normal_distribution(&0, &1), "+
-						"    λy:real. «gauss»(λz:real. D(0)(p + s * y + real_sqrt(v) * z))) - "+
-						"h * "+
-						"measure_integral(𝕌, "+
-						"    borel_sets(real_topology), "+
-						"    normal_distribution(&0, &1), "+
-						"    λy:real. D(1)(p + s * y)) - "+
-						"(h * h - v) / "+
-						"&2 * "+
-						"measure_integral(𝕌, borel_sets(real_topology), normal_distribution(&0, &1), λy:real. D(2)(p + s * y))| ≤ "+
+						"        borel_sets(real_topology), "+
+						"        normal_distribution(&0, &1), "+
+						"        λy:real. D(0)(p + s * y + h)) - "+
+						"    measure_integral(𝕌, "+
+						"        borel_sets(real_topology), "+
+						"        normal_distribution(&0, &1), "+
+						"        λy:real. «gauss»(λz:real. D(0)(p + s * y + real_sqrt(v) * z))) - "+
+						"    h * "+
+						"    measure_integral(𝕌, "+
+						"        borel_sets(real_topology), "+
+						"        normal_distribution(&0, &1), "+
+						"        λy:real. D(1)(p + s * y)) - "+
+						"    (h * h - v) / "+
+						"    &2 * "+
+						"    measure_integral(𝕌, "+
+						"        borel_sets(real_topology), "+
+						"        normal_distribution(&0, &1), "+
+						"        λy:real. D(2)(p + s * y))| ≤ "+
 						"«cost»",
 					By(
 						shiftIntegrable,
@@ -2316,7 +2324,10 @@ var MartingaleLindebergSmoothing = martingaleLindebergSmoothingThm{family.Add(re
 						"    borel_sets(real_topology), "+
 						"    normal_distribution(&0, &1), "+
 						"    λy:real. f(a + s * y)) ∧ "+
-						"|measure_integral(𝕌, borel_sets(real_topology), normal_distribution(&0, &1), λy:real. f(a + s * y))| ≤ "+
+						"|measure_integral(𝕌, "+
+						"        borel_sets(real_topology), "+
+						"        normal_distribution(&0, &1), "+
+						"        λy:real. f(a + s * y))| ≤ "+
 						"measure_integral(𝕌, borel_sets(real_topology), normal_distribution(&0, &1), «majorant»)",
 					By(
 						law,
@@ -3635,9 +3646,9 @@ var MartingaleLindebergSmoothing = martingaleLindebergSmoothingThm{family.Add(re
 					"&0 < ε",
 				},
 				Conclusion: "|«gauss»(λy:real. D(0)(p + h + real_sqrt(r) * y)) - " +
-					"«gauss»(λy:real. D(0)(p + real_sqrt(r + w) * y)) - " +
-					"«gauss»(λy:real. D(1)(p + real_sqrt(r) * y)) * h - " +
-					"&1 / &2 * («gauss»(λy:real. D(2)(p + real_sqrt(r) * y)) * (h * h - w))| ≤ " +
+					"    «gauss»(λy:real. D(0)(p + real_sqrt(r + w) * y)) - " +
+					"    «gauss»(λy:real. D(1)(p + real_sqrt(r) * y)) * h - " +
+					"    &1 / &2 * («gauss»(λy:real. D(2)(p + real_sqrt(r) * y)) * (h * h - w))| ≤ " +
 					"M₃ * ε / &6 * (h * h) + M₂ * COND(ε < |h|, h * h, &0) + M₃ / &3 * (w * real_sqrt(w))",
 			}, func(
 				a *Argument,
@@ -3669,9 +3680,9 @@ var MartingaleLindebergSmoothing = martingaleLindebergSmoothingThm{family.Add(re
 				taylor := a.Have(
 					"Taylor's formula at p + √r·y in h, the variance w spent on a second normal variable",
 					"|«gauss»(λy:real. D(0)(p + real_sqrt(r) * y + h)) - "+
-						"«gauss»(λy:real. «gauss»(λz:real. D(0)(p + real_sqrt(r) * y + real_sqrt(w) * z))) - "+
-						"h * «gauss»(λy:real. D(1)(p + real_sqrt(r) * y)) - "+
-						"(h * h - w) / &2 * «gauss»(λy:real. D(2)(p + real_sqrt(r) * y))| ≤ "+
+						"    «gauss»(λy:real. «gauss»(λz:real. D(0)(p + real_sqrt(r) * y + real_sqrt(w) * z))) - "+
+						"    h * «gauss»(λy:real. D(1)(p + real_sqrt(r) * y)) - "+
+						"    (h * h - w) / &2 * «gauss»(λy:real. D(2)(p + real_sqrt(r) * y))| ≤ "+
 						"M₃ * ε / &6 * h * h + M₂ * COND(ε < |h|, h * h, &0) + M₃ / &3 * w * real_sqrt(w)",
 					By(
 						tower,
@@ -4151,9 +4162,9 @@ var MartingaleLindebergSmoothing = martingaleLindebergSmoothingThm{family.Add(re
 						Binders:    "∀x:A.",
 						Hypotheses: []string{"x ∈ Ω ∧ «withinClock»(x)"},
 						Conclusion: "|«smoothed»(k + 1, x) - " +
-							"«smoothed»(k, x) - " +
-							"«derivativeAverage»(1, k, x) * ξ(k, x) - " +
-							"&1 / &2 * («derivativeAverage»(2, k, x) * (ξ(k, x) * ξ(k, x) - v(k, x)))| ≤ " +
+							"    «smoothed»(k, x) - " +
+							"    «derivativeAverage»(1, k, x) * ξ(k, x) - " +
+							"    &1 / &2 * («derivativeAverage»(2, k, x) * (ξ(k, x) * ξ(k, x) - v(k, x)))| ≤ " +
 							"«stepCost»(k, x)",
 					},
 					Derive(func(b *Argument) {
@@ -4200,9 +4211,9 @@ var MartingaleLindebergSmoothing = martingaleLindebergSmoothingThm{family.Add(re
 						"    μ, "+
 						"    λx:A. "+
 						"        |«smoothed»(k + 1, x) - "+
-						"        «smoothed»(k, x) - "+
-						"        «derivativeAverage»(1, k, x) * ξ(k, x) - "+
-						"        &1 / &2 * («derivativeAverage»(2, k, x) * (ξ(k, x) * ξ(k, x) - v(k, x)))| ≤ "+
+						"            «smoothed»(k, x) - "+
+						"            «derivativeAverage»(1, k, x) * ξ(k, x) - "+
+						"            &1 / &2 * («derivativeAverage»(2, k, x) * (ξ(k, x) * ξ(k, x) - v(k, x)))| ≤ "+
 						"        «stepCost»(k, x))",
 					By(
 						onClock,
@@ -4210,9 +4221,9 @@ var MartingaleLindebergSmoothing = martingaleLindebergSmoothingThm{family.Add(re
 						measure_space.AEMono.At(Ω, S, μ, clock,
 							a.TermAs[Fun[A, Bool]]("λx:A. "+
 								"    |«smoothed»(k + 1, x) - "+
-								"    «smoothed»(k, x) - "+
-								"    «derivativeAverage»(1, k, x) * ξ(k, x) - "+
-								"    &1 / &2 * («derivativeAverage»(2, k, x) * (ξ(k, x) * ξ(k, x) - v(k, x)))| ≤ "+
+								"        «smoothed»(k, x) - "+
+								"        «derivativeAverage»(1, k, x) * ξ(k, x) - "+
+								"        &1 / &2 * («derivativeAverage»(2, k, x) * (ξ(k, x) * ξ(k, x) - v(k, x)))| ≤ "+
 								"    «stepCost»(k, x)"))))
 				cancel := a.Have(
 					"A·ξ(k) and B·(ξ(k)² − v(k)) have expectation zero, leaving the integral of the cost",

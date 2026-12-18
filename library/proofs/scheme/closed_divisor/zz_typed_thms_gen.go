@@ -8,6 +8,7 @@ package closed_divisor
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -39,7 +40,7 @@ func (th chartDivideByIdealThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chartDivideByIdealThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], H, Q Typed[Set[Type0]]) Fact {
+func (th chartDivideByIdealThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], H, Q ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t, H, Q)
 }
 
@@ -54,7 +55,7 @@ func (th chartDivideByIdealThm) Read[S interface {
 	return chartDivideByIdealReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th chartDivideByIdealReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], H, Q Typed[Set[Type0]]) Fact {
+func (th chartDivideByIdealReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], H, Q ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, t, H, Q)
 }
 
@@ -70,7 +71,7 @@ func (th chartIdealProductThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chartIdealProductThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], H_1, H_2 Typed[Set[Type0]]) Fact {
+func (th chartIdealProductThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], H_1, H_2 ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t, H_1, H_2)
 }
 
@@ -85,7 +86,7 @@ func (th chartIdealProductThm) Read[S interface {
 	return chartIdealProductReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th chartIdealProductReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], H_1, H_2 Typed[Set[Type0]]) Fact {
+func (th chartIdealProductReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], H_1, H_2 ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, t, H_1, H_2)
 }
 
@@ -101,7 +102,7 @@ func (th chartIdealsInvertiblePairThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chartIdealsInvertiblePairThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th chartIdealsInvertiblePairThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t, P)
 }
 
@@ -116,7 +117,7 @@ func (th chartIdealsInvertiblePairThm) Read[S interface {
 	return chartIdealsInvertiblePairReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th chartIdealsInvertiblePairReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th chartIdealsInvertiblePairReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, t, P)
 }
 
@@ -132,7 +133,7 @@ func (th chartPointInvertibleThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th chartPointInvertibleThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], H Typed[Set[Type0]]) Fact {
+func (th chartPointInvertibleThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], H ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t, H)
 }
 
@@ -147,7 +148,7 @@ func (th chartPointInvertibleThm) Read[S interface {
 	return chartPointInvertibleReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th chartPointInvertibleReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], H Typed[Set[Type0]]) Fact {
+func (th chartPointInvertibleReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], H ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, t, H)
 }
 
@@ -163,7 +164,7 @@ func (th closedDivisorAddThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th closedDivisorAddThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], D, E Typed[Fun[Prod[Set[Type0], Set[Type0]], Int]]) Fact {
+func (th closedDivisorAddThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], D, E ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Set[Type0]], Int]]) Fact {
 	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t, D, E)
 }
 
@@ -178,7 +179,7 @@ func (th closedDivisorAddThm) Read[S interface {
 	return closedDivisorAddReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th closedDivisorAddReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], D, E Typed[Fun[Prod[Set[Type0], Set[Type0]], Int]]) Fact {
+func (th closedDivisorAddReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], D, E ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Set[Type0]], Int]]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, t, D, E)
 }
 
@@ -198,7 +199,7 @@ func (th closedDivisorDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th closedDivisorDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], A_0, A_1, A_01 Typed[Set[Type0]], D Typed[Fun[Prod[Set[Type0], Set[Type0]], Int]]) Fact {
+func (th closedDivisorDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], D ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Set[Type0]], Int]]) Fact {
 	return th.Inst[Type0]().At(R, A_0, A_1, A_01, D)
 }
 
@@ -218,7 +219,7 @@ func (th closedDivisorDegreeDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th closedDivisorDegreeDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], k, A_0, A_1 Typed[Set[Type0]], D Typed[Fun[Prod[Set[Type0], Set[Type0]], Int]]) Fact {
+func (th closedDivisorDegreeDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], k, A_0, A_1 ext.Typed[ext.Set[Type0]], D ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Set[Type0]], Int]]) Fact {
 	return th.Inst[Type0]().At(R, k, A_0, A_1, D)
 }
 
@@ -234,7 +235,7 @@ func (th closedDivisorFactorizationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th closedDivisorFactorizationThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
+func (th closedDivisorFactorizationThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t)
 }
 
@@ -249,7 +250,7 @@ func (th closedDivisorFactorizationThm) Read[S interface {
 	return closedDivisorFactorizationReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th closedDivisorFactorizationReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
+func (th closedDivisorFactorizationReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, t)
 }
 
@@ -265,7 +266,7 @@ func (th closedDivisorNegateThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th closedDivisorNegateThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], D Typed[Fun[Prod[Set[Type0], Set[Type0]], Int]]) Fact {
+func (th closedDivisorNegateThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], D ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Set[Type0]], Int]]) Fact {
 	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t, D)
 }
 
@@ -280,7 +281,7 @@ func (th closedDivisorNegateThm) Read[S interface {
 	return closedDivisorNegateReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th closedDivisorNegateReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], D Typed[Fun[Prod[Set[Type0], Set[Type0]], Int]]) Fact {
+func (th closedDivisorNegateReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], D ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Set[Type0]], Int]]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, t, D)
 }
 
@@ -296,7 +297,7 @@ func (th closedDivisorOfSupportThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th closedDivisorOfSupportThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], A_0, A_1, A_01 Typed[Set[Type0]], s Typed[Set[Prod[Set[Type0], Set[Type0]]]], D Typed[Fun[Prod[Set[Type0], Set[Type0]], Int]]) Fact {
+func (th closedDivisorOfSupportThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], s ext.Typed[ext.Set[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]], D ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Set[Type0]], Int]]) Fact {
 	return th.Inst[Type0]().At(R, A_0, A_1, A_01, s, D)
 }
 
@@ -308,7 +309,7 @@ func (th closedDivisorOfSupportThm) Read(instance any) closedDivisorOfSupportRea
 	return closedDivisorOfSupportReading{fact: Read(th.entry, instance)}
 }
 
-func (th closedDivisorOfSupportReading) At[Type0 TypePhantom](R Typed[RingOps[Type0]], A_0, A_1, A_01 Typed[Set[Type0]], D Typed[Fun[Prod[Set[Type0], Set[Type0]], Int]]) Fact {
+func (th closedDivisorOfSupportReading) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], D ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Set[Type0]], Int]]) Fact {
 	return th.fact.At(R, A_0, A_1, A_01, D)
 }
 
@@ -328,7 +329,7 @@ func (th closedDivisorPairDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th closedDivisorPairDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], A_0, A_1, A_01 Typed[Set[Type0]], D Typed[Fun[Prod[Set[Type0], Set[Type0]], Int]]) Fact {
+func (th closedDivisorPairDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], D ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Set[Type0]], Int]]) Fact {
 	return th.Inst[Type0]().At(R, A_0, A_1, A_01, D)
 }
 
@@ -344,7 +345,7 @@ func (th closedDivisorPairProductThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th closedDivisorPairProductThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
+func (th closedDivisorPairProductThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t)
 }
 
@@ -359,7 +360,7 @@ func (th closedDivisorPairProductThm) Read[S interface {
 	return closedDivisorPairProductReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th closedDivisorPairProductReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
+func (th closedDivisorPairProductReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, t)
 }
 
@@ -375,7 +376,7 @@ func (th closedDivisorPointThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th closedDivisorPointThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], P Typed[Prod[Set[Type0], Set[Type0]]], n Typed[Int]) Fact {
+func (th closedDivisorPointThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]], n ext.Typed[Int]) Fact {
 	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t, P, n)
 }
 
@@ -390,7 +391,7 @@ func (th closedDivisorPointThm) Read[S interface {
 	return closedDivisorPointReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th closedDivisorPointReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], P Typed[Prod[Set[Type0], Set[Type0]]], n Typed[Int]) Fact {
+func (th closedDivisorPointReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]], n ext.Typed[Int]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, t, P, n)
 }
 
@@ -406,7 +407,7 @@ func (th closedDivisorShiftThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th closedDivisorShiftThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], D Typed[Fun[Prod[Set[Type0], Set[Type0]], Int]], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th closedDivisorShiftThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], D ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Set[Type0]], Int]], P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t, D, P)
 }
 
@@ -421,7 +422,7 @@ func (th closedDivisorShiftThm) Read[S interface {
 	return closedDivisorShiftReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th closedDivisorShiftReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], D Typed[Fun[Prod[Set[Type0], Set[Type0]], Int]], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th closedDivisorShiftReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], D ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Set[Type0]], Int]], P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, t, D, P)
 }
 
@@ -437,7 +438,7 @@ func (th closedDivisorSubThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th closedDivisorSubThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], D, E Typed[Fun[Prod[Set[Type0], Set[Type0]], Int]]) Fact {
+func (th closedDivisorSubThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], D, E ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Set[Type0]], Int]]) Fact {
 	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t, D, E)
 }
 
@@ -452,7 +453,7 @@ func (th closedDivisorSubThm) Read[S interface {
 	return closedDivisorSubReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th closedDivisorSubReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], D, E Typed[Fun[Prod[Set[Type0], Set[Type0]], Int]]) Fact {
+func (th closedDivisorSubReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], D, E ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Set[Type0]], Int]]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, t, D, E)
 }
 
@@ -468,7 +469,7 @@ func (th closedDivisorZeroThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th closedDivisorZeroThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
+func (th closedDivisorZeroThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t)
 }
 
@@ -483,7 +484,7 @@ func (th closedDivisorZeroThm) Read[S interface {
 	return closedDivisorZeroReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th closedDivisorZeroReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
+func (th closedDivisorZeroReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, t)
 }
 
@@ -499,7 +500,7 @@ func (th closedPointBelowPointThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th closedPointBelowPointThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], Q, P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th closedPointBelowPointThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], Q, P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t, Q, P)
 }
 
@@ -514,7 +515,7 @@ func (th closedPointBelowPointThm) Read[S interface {
 	return closedPointBelowPointReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th closedPointBelowPointReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], Q, P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th closedPointBelowPointReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], Q, P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, t, Q, P)
 }
 
@@ -530,7 +531,7 @@ func (th closedPointChartBelowThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th closedPointChartBelowThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], Q, P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th closedPointChartBelowThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], Q, P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t, Q, P)
 }
 
@@ -545,7 +546,7 @@ func (th closedPointChartBelowThm) Read[S interface {
 	return closedPointChartBelowReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th closedPointChartBelowReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], Q, P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th closedPointChartBelowReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], Q, P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, t, Q, P)
 }
 
@@ -561,7 +562,7 @@ func (th closedPointInChartsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th closedPointInChartsThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], A_0, A_1, A_01 Typed[Set[Type0]], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th closedPointInChartsThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(R, A_0, A_1, A_01, P)
 }
 
@@ -585,7 +586,7 @@ func (th closedPointInvertibleThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th closedPointInvertibleThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th closedPointInvertibleThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t, P)
 }
 
@@ -600,7 +601,7 @@ func (th closedPointInvertibleThm) Read[S interface {
 	return closedPointInvertibleReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th closedPointInvertibleReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th closedPointInvertibleReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, t, P)
 }
 
@@ -616,7 +617,7 @@ func (th closedPointPrimeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th closedPointPrimeThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], X, Y, P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th closedPointPrimeThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], X, Y, P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t, X, Y, P)
 }
 
@@ -631,7 +632,7 @@ func (th closedPointPrimeThm) Read[S interface {
 	return closedPointPrimeReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th closedPointPrimeReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], X, Y, P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th closedPointPrimeReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], X, Y, P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, t, X, Y, P)
 }
 
@@ -647,7 +648,7 @@ func (th closedPointProperThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th closedPointProperThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], A_0, A_1, A_01 Typed[Set[Type0]], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th closedPointProperThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(R, A_0, A_1, A_01, P)
 }
 
@@ -671,7 +672,7 @@ func (th curveDivisorPairProductThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th curveDivisorPairProductThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
+func (th curveDivisorPairProductThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t)
 }
 
@@ -686,7 +687,7 @@ func (th curveDivisorPairProductThm) Read[S interface {
 	return curveDivisorPairProductReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th curveDivisorPairProductReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
+func (th curveDivisorPairProductReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, t)
 }
 
@@ -702,7 +703,7 @@ func (th dedekindChartsSwapThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th dedekindChartsSwapThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], A_0, A_1, A_01 Typed[Set[Type0]]) Fact {
+func (th dedekindChartsSwapThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], A_0, A_1, A_01 ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, A_0, A_1, A_01)
 }
 
@@ -718,7 +719,7 @@ func (th effectiveDivisorLowerThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th effectiveDivisorLowerThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], E Typed[Fun[Prod[Set[Type0], Set[Type0]], Int]], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th effectiveDivisorLowerThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], E ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Set[Type0]], Int]], P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t, E, P)
 }
 
@@ -733,7 +734,7 @@ func (th effectiveDivisorLowerThm) Read[S interface {
 	return effectiveDivisorLowerReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th effectiveDivisorLowerReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], E Typed[Fun[Prod[Set[Type0], Set[Type0]], Int]], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th effectiveDivisorLowerReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], E ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Set[Type0]], Int]], P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, t, E, P)
 }
 
@@ -749,7 +750,7 @@ func (th effectivePairAvoidsPointThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th effectivePairAvoidsPointThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], E Typed[Fun[Prod[Set[Type0], Set[Type0]], Int]], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th effectivePairAvoidsPointThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], E ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Set[Type0]], Int]], P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t, E, P)
 }
 
@@ -764,7 +765,7 @@ func (th effectivePairAvoidsPointThm) Read[S interface {
 	return effectivePairAvoidsPointReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th effectivePairAvoidsPointReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], E Typed[Fun[Prod[Set[Type0], Set[Type0]], Int]], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th effectivePairAvoidsPointReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], E ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Set[Type0]], Int]], P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, t, E, P)
 }
 
@@ -780,7 +781,7 @@ func (th effectivePairBelowSupportThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th effectivePairBelowSupportThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], E Typed[Fun[Prod[Set[Type0], Set[Type0]], Int]], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th effectivePairBelowSupportThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], E ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Set[Type0]], Int]], P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t, E, P)
 }
 
@@ -795,7 +796,7 @@ func (th effectivePairBelowSupportThm) Read[S interface {
 	return effectivePairBelowSupportReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th effectivePairBelowSupportReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], E Typed[Fun[Prod[Set[Type0], Set[Type0]], Int]], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th effectivePairBelowSupportReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], E ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Set[Type0]], Int]], P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, t, E, P)
 }
 
@@ -811,7 +812,7 @@ func (th effectivePairInThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th effectivePairInThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], T Typed[Set[Prod[Set[Type0], Set[Type0]]]], E Typed[Fun[Prod[Set[Type0], Set[Type0]], Int]]) Fact {
+func (th effectivePairInThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], T ext.Typed[ext.Set[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]], E ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Set[Type0]], Int]]) Fact {
 	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t, T, E)
 }
 
@@ -826,7 +827,7 @@ func (th effectivePairInThm) Read[S interface {
 	return effectivePairInReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th effectivePairInReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], T Typed[Set[Prod[Set[Type0], Set[Type0]]]], E Typed[Fun[Prod[Set[Type0], Set[Type0]], Int]]) Fact {
+func (th effectivePairInReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], T ext.Typed[ext.Set[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]], E ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Set[Type0]], Int]]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, t, T, E)
 }
 
@@ -842,7 +843,7 @@ func (th effectivePairIntegralThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th effectivePairIntegralThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], E Typed[Fun[Prod[Set[Type0], Set[Type0]], Int]]) Fact {
+func (th effectivePairIntegralThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], E ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Set[Type0]], Int]]) Fact {
 	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t, E)
 }
 
@@ -857,7 +858,7 @@ func (th effectivePairIntegralThm) Read[S interface {
 	return effectivePairIntegralReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th effectivePairIntegralReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], E Typed[Fun[Prod[Set[Type0], Set[Type0]], Int]]) Fact {
+func (th effectivePairIntegralReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], E ext.Typed[ext.Fun[ext.Prod[ext.Set[Type0], ext.Set[Type0]], Int]]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, t, E)
 }
 
@@ -873,7 +874,7 @@ func (th integralPairHasDivisorThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integralPairHasDivisorThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], I Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th integralPairHasDivisorThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], I ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t, I)
 }
 
@@ -888,7 +889,7 @@ func (th integralPairHasDivisorThm) Read[S interface {
 	return integralPairHasDivisorReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th integralPairHasDivisorReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], I Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th integralPairHasDivisorReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], I ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, t, I)
 }
 
@@ -904,7 +905,7 @@ func (th invertibleChartIdealThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th invertibleChartIdealThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], H Typed[Set[Type0]]) Fact {
+func (th invertibleChartIdealThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], H ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t, H)
 }
 
@@ -919,7 +920,7 @@ func (th invertibleChartIdealThm) Read[S interface {
 	return invertibleChartIdealReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th invertibleChartIdealReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], H Typed[Set[Type0]]) Fact {
+func (th invertibleChartIdealReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], H ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, t, H)
 }
 
@@ -935,7 +936,7 @@ func (th invertibleChartMemberThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th invertibleChartMemberThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], J Typed[Set[Type0]]) Fact {
+func (th invertibleChartMemberThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], J ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t, J)
 }
 
@@ -950,7 +951,7 @@ func (th invertibleChartMemberThm) Read[S interface {
 	return invertibleChartMemberReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th invertibleChartMemberReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], J Typed[Set[Type0]]) Fact {
+func (th invertibleChartMemberReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], J ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, t, J)
 }
 
@@ -966,7 +967,7 @@ func (th pairBelowClosedPointThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pairBelowClosedPointThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], I, P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th pairBelowClosedPointThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], I, P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t, I, P)
 }
 
@@ -981,7 +982,7 @@ func (th pairBelowClosedPointThm) Read[S interface {
 	return pairBelowClosedPointReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th pairBelowClosedPointReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], I, P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th pairBelowClosedPointReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], I, P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, t, I, P)
 }
 
@@ -997,7 +998,7 @@ func (th pairDivideByPointThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pairDivideByPointThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], I, P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th pairDivideByPointThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], I, P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t, I, P)
 }
 
@@ -1012,7 +1013,7 @@ func (th pairDivideByPointThm) Read[S interface {
 	return pairDivideByPointReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th pairDivideByPointReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], I, P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th pairDivideByPointReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], I, P ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, t, I, P)
 }
 
@@ -1028,7 +1029,7 @@ func (th pairProductIntegralThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pairProductIntegralThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], X, Y Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th pairProductIntegralThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], X, Y ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t, X, Y)
 }
 
@@ -1043,7 +1044,7 @@ func (th pairProductIntegralThm) Read[S interface {
 	return pairProductIntegralReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th pairProductIntegralReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], X, Y Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th pairProductIntegralReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], X, Y ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, t, X, Y)
 }
 
@@ -1059,7 +1060,7 @@ func (th pairQuotientThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pairQuotientThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], X, Y Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th pairQuotientThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], X, Y ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t, X, Y)
 }
 
@@ -1074,7 +1075,7 @@ func (th pairQuotientThm) Read[S interface {
 	return pairQuotientReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th pairQuotientReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], X, Y Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th pairQuotientReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], X, Y ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, t, X, Y)
 }
 
@@ -1090,7 +1091,7 @@ func (th properChartBelowPointThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th properChartBelowPointThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], I Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th properChartBelowPointThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], I ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t, I)
 }
 
@@ -1105,7 +1106,7 @@ func (th properChartBelowPointThm) Read[S interface {
 	return properChartBelowPointReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th properChartBelowPointReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], I Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th properChartBelowPointReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], I ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, t, I)
 }
 
@@ -1121,7 +1122,7 @@ func (th properPairBelowPointThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th properPairBelowPointThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], I Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th properPairBelowPointThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], I ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t, I)
 }
 
@@ -1136,7 +1137,7 @@ func (th properPairBelowPointThm) Read[S interface {
 	return properPairBelowPointReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th properPairBelowPointReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], I Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+func (th properPairBelowPointReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], I ext.Typed[ext.Prod[ext.Set[Type0], ext.Set[Type0]]]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, t, I)
 }
 
@@ -1152,7 +1153,7 @@ func (th smoothCurveDedekindThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th smoothCurveDedekindThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
+func (th smoothCurveDedekindThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t)
 }
 
@@ -1167,6 +1168,6 @@ func (th smoothCurveDedekindThm) Read[S interface {
 	return smoothCurveDedekindReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th smoothCurveDedekindReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
+func (th smoothCurveDedekindReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 ext.Typed[ext.Set[Type0]], t ext.Typed[Type0]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, t)
 }

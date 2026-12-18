@@ -8,6 +8,7 @@ package singular_local_cochain
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
@@ -40,7 +41,7 @@ func (th cochainsToLocalQuotientThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th cochainsToLocalQuotientThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], U Typed[Set[Type0]], k Typed[Nat]) Fact {
+func (th cochainsToLocalQuotientThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]], U ext.Typed[ext.Set[Type0]], k ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(T, K, U, k)
 }
 
@@ -55,7 +56,7 @@ func (th cochainsToLocalQuotientThm) Read[S interface {
 	return cochainsToLocalQuotientReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th cochainsToLocalQuotientReading[Car0]) At[Type0 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], U *Member[Set[Type0], Car0], k Typed[Nat]) proof.PremiseGroup {
+func (th cochainsToLocalQuotientReading[Car0]) At[Type0 TypePhantom](K ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]], U *proof.Member[ext.Set[Type0], Car0], k ext.Typed[Nat]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(K, U, k), U)
 }
 
@@ -71,7 +72,7 @@ func (th localClassOntoThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th localClassOntoThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], W Typed[Set[Type0]], m Typed[Nat]) Fact {
+func (th localClassOntoThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]], W ext.Typed[ext.Set[Type0]], m ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(T, K, W, m)
 }
 
@@ -86,7 +87,7 @@ func (th localClassOntoThm) Read[S interface {
 	return localClassOntoReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th localClassOntoReading[Car0]) At[Type0 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], W *Member[Set[Type0], Car0], m Typed[Nat]) proof.PremiseGroup {
+func (th localClassOntoReading[Car0]) At[Type0 TypePhantom](K ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]], W *proof.Member[ext.Set[Type0], Car0], m ext.Typed[Nat]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(K, W, m), W)
 }
 
@@ -102,7 +103,7 @@ func (th localCochainComplexThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th localCochainComplexThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], U Typed[Set[Type0]]) Fact {
+func (th localCochainComplexThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]], U ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, K, U)
 }
 
@@ -118,7 +119,7 @@ func (th localCochainPresheafThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th localCochainPresheafThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]]) Fact {
+func (th localCochainPresheafThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]]) Fact {
 	return th.Inst[Type0]().At(T, K)
 }
 
@@ -134,7 +135,7 @@ func (th localCochainsToSubsetThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th localCochainsToSubsetThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], K, K_ Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]]) Fact {
+func (th localCochainsToSubsetThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], K, K_ ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]]) Fact {
 	return th.Inst[Type0]().At(T, K, K_)
 }
 
@@ -146,7 +147,7 @@ func (th localCochainsToSubsetThm) Read(instance any) localCochainsToSubsetReadi
 	return localCochainsToSubsetReading{fact: Read(th.entry, instance)}
 }
 
-func (th localCochainsToSubsetReading) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+func (th localCochainsToSubsetReading) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.fact.At(T)
 }
 
@@ -162,7 +163,7 @@ func (th localQuotientCochainComplexThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th localQuotientCochainComplexThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], W Typed[Set[Type0]]) Fact {
+func (th localQuotientCochainComplexThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]], W ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, K, W)
 }
 
@@ -177,7 +178,7 @@ func (th localQuotientCochainComplexThm) Read[S interface {
 	return localQuotientCochainComplexReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th localQuotientCochainComplexReading[Car0]) At[Type0 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], W *Member[Set[Type0], Car0]) proof.PremiseGroup {
+func (th localQuotientCochainComplexReading[Car0]) At[Type0 TypePhantom](K ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]], W *proof.Member[ext.Set[Type0], Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(K, W), W)
 }
 
@@ -193,7 +194,7 @@ func (th localQuotientComplexThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th localQuotientComplexThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]]) Fact {
+func (th localQuotientComplexThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]]) Fact {
 	return th.Inst[Type0]().At(T, K)
 }
 
@@ -208,7 +209,7 @@ func (th localQuotientComplexThm) Read[S interface {
 	return localQuotientComplexReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th localQuotientComplexReading[Car0]) At[Type0 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]]) Fact {
+func (th localQuotientComplexReading[Car0]) At[Type0 TypePhantom](K ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]]) Fact {
 	return th.fact.At(K)
 }
 
@@ -224,7 +225,7 @@ func (th localQuotientPassageThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th localQuotientPassageThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], W Typed[Set[Type0]], Q_ Typed[ComplexOps[Real, Fun[Fun[Fun[Nat, Real], Type0], Real]]], N_ Typed[Fun2[Nat, Fun[Fun[Fun[Nat, Real], Type0], Real], Bool]], g Typed[Fun3[Nat, Fun[Fun[Fun[Nat, Real], Type0], Real], Fun[Fun[Nat, Real], Type0], Real]]) Fact {
+func (th localQuotientPassageThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]], W ext.Typed[ext.Set[Type0]], Q_ ext.Typed[ComplexOps[Real, ext.Fun[ext.Fun[ext.Fun[Nat, Real], Type0], Real]]], N_ ext.Typed[ext.Fun2[Nat, ext.Fun[ext.Fun[ext.Fun[Nat, Real], Type0], Real], Bool]], g ext.Typed[ext.Fun3[Nat, ext.Fun[ext.Fun[ext.Fun[Nat, Real], Type0], Real], ext.Fun[ext.Fun[Nat, Real], Type0], Real]]) Fact {
 	return th.Inst[Type0]().At(T, K, W, Q_, N_, g)
 }
 
@@ -239,7 +240,7 @@ func (th localQuotientPassageThm) Read[S interface {
 	return localQuotientPassageReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th localQuotientPassageReading[Car0]) At[Type0 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], W *Member[Set[Type0], Car0], Q_ Typed[ComplexOps[Real, Fun[Fun[Fun[Nat, Real], Type0], Real]]], N_ Typed[Fun2[Nat, Fun[Fun[Fun[Nat, Real], Type0], Real], Bool]], g Typed[Fun3[Nat, Fun[Fun[Fun[Nat, Real], Type0], Real], Fun[Fun[Nat, Real], Type0], Real]]) proof.PremiseGroup {
+func (th localQuotientPassageReading[Car0]) At[Type0 TypePhantom](K ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]], W *proof.Member[ext.Set[Type0], Car0], Q_ ext.Typed[ComplexOps[Real, ext.Fun[ext.Fun[ext.Fun[Nat, Real], Type0], Real]]], N_ ext.Typed[ext.Fun2[Nat, ext.Fun[ext.Fun[ext.Fun[Nat, Real], Type0], Real], Bool]], g ext.Typed[ext.Fun3[Nat, ext.Fun[ext.Fun[ext.Fun[Nat, Real], Type0], Real], ext.Fun[ext.Fun[Nat, Real], Type0], Real]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(K, W, Q_, N_, g), W)
 }
 
@@ -255,7 +256,7 @@ func (th localQuotientToSubsetThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th localQuotientToSubsetThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], K, K_ Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], W Typed[Set[Type0]]) Fact {
+func (th localQuotientToSubsetThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], K, K_ ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]], W ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, K, K_, W)
 }
 
@@ -270,7 +271,7 @@ func (th localQuotientToSubsetThm) Read[S interface {
 	return localQuotientToSubsetReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th localQuotientToSubsetReading[Car0]) At[Type0 TypePhantom](K, K_ Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], W *Member[Set[Type0], Car0]) proof.PremiseGroup {
+func (th localQuotientToSubsetReading[Car0]) At[Type0 TypePhantom](K, K_ ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]], W *proof.Member[ext.Set[Type0], Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(K, K_, W), W)
 }
 
@@ -286,7 +287,7 @@ func (th localQuotientToSubsetResolutionMapThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th localQuotientToSubsetResolutionMapThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], K, K_ Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]]) Fact {
+func (th localQuotientToSubsetResolutionMapThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], K, K_ ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]]) Fact {
 	return th.Inst[Type0]().At(T, K, K_)
 }
 
@@ -301,7 +302,7 @@ func (th localQuotientToSubsetResolutionMapThm) Read[S interface {
 	return localQuotientToSubsetResolutionMapReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th localQuotientToSubsetResolutionMapReading[Car0]) At[Type0 TypePhantom](K, K_ Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]]) Fact {
+func (th localQuotientToSubsetResolutionMapReading[Car0]) At[Type0 TypePhantom](K, K_ ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]]) Fact {
 	return th.fact.At(K, K_)
 }
 
@@ -317,7 +318,7 @@ func (th locallyZeroAcyclicThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th locallyZeroAcyclicThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], U Typed[Set[Type0]], n Typed[Nat]) Fact {
+func (th locallyZeroAcyclicThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]], U ext.Typed[ext.Set[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(T, K, U, n)
 }
 
@@ -332,7 +333,7 @@ func (th locallyZeroAcyclicThm) Read[S interface {
 	return locallyZeroAcyclicReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th locallyZeroAcyclicReading[Car0]) At[Type0 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], U *Member[Set[Type0], Car0], n Typed[Nat]) proof.PremiseGroup {
+func (th locallyZeroAcyclicReading[Car0]) At[Type0 TypePhantom](K ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]], U *proof.Member[ext.Set[Type0], Car0], n ext.Typed[Nat]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(K, U, n), U)
 }
 
@@ -348,7 +349,7 @@ func (th locallyZeroIffThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th locallyZeroIffThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], U Typed[Set[Type0]], q Typed[Nat], c Typed[Fun[Fun[Fun[Nat, Real], Type0], Real]]) Fact {
+func (th locallyZeroIffThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]], U ext.Typed[ext.Set[Type0]], q ext.Typed[Nat], c ext.Typed[ext.Fun[ext.Fun[ext.Fun[Nat, Real], Type0], Real]]) Fact {
 	return th.Inst[Type0]().At(T, K, U, q, c)
 }
 
@@ -364,7 +365,7 @@ func (th locallyZeroSubcomplexThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th locallyZeroSubcomplexThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], U Typed[Set[Type0]]) Fact {
+func (th locallyZeroSubcomplexThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]], U ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, K, U)
 }
 
@@ -379,7 +380,7 @@ func (th locallyZeroSubcomplexThm) Read[S interface {
 	return locallyZeroSubcomplexReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th locallyZeroSubcomplexReading[Car0]) At[Type0 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], U *Member[Set[Type0], Car0]) proof.PremiseGroup {
+func (th locallyZeroSubcomplexReading[Car0]) At[Type0 TypePhantom](K ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]], U *proof.Member[ext.Set[Type0], Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(K, U), U)
 }
 
@@ -395,7 +396,7 @@ func (th restrictedSetNestedThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th restrictedSetNestedThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], U, V Typed[Set[Type0]]) Fact {
+func (th restrictedSetNestedThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]], U, V ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, K, U, V)
 }
 
@@ -407,7 +408,7 @@ func (th restrictedSetNestedThm) Read(instance any) restrictedSetNestedReading {
 	return restrictedSetNestedReading{fact: Read(th.entry, instance)}
 }
 
-func (th restrictedSetNestedReading) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]]) Fact {
+func (th restrictedSetNestedReading) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]]) Fact {
 	return th.fact.At(T, K)
 }
 
@@ -423,7 +424,7 @@ func (th restrictedSetOfSubsetThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th restrictedSetOfSubsetThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], K, K_ Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], U Typed[Set[Type0]]) Fact {
+func (th restrictedSetOfSubsetThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], K, K_ ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]], U ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, K, K_, U)
 }
 
@@ -435,7 +436,7 @@ func (th restrictedSetOfSubsetThm) Read(instance any) restrictedSetOfSubsetReadi
 	return restrictedSetOfSubsetReading{fact: Read(th.entry, instance)}
 }
 
-func (th restrictedSetOfSubsetReading) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], U Typed[Set[Type0]]) Fact {
+func (th restrictedSetOfSubsetReading) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], U ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(T, U)
 }
 
@@ -451,7 +452,7 @@ func (th restrictedSetSubsetThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th restrictedSetSubsetThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], U Typed[Set[Type0]]) Fact {
+func (th restrictedSetSubsetThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]], U ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, K, U)
 }
 
@@ -471,7 +472,7 @@ func (th singularLocalZeroDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th singularLocalZeroDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], U Typed[Set[Type0]], q Typed[Nat]) Fact {
+func (th singularLocalZeroDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]], U ext.Typed[ext.Set[Type0]], q ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(T, K, U, q)
 }
 
@@ -491,7 +492,7 @@ func (th singularSheafComparisonDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th singularSheafComparisonDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], U Typed[Set[Type0]], k Typed[Nat]) Fact {
+func (th singularSheafComparisonDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]], U ext.Typed[ext.Set[Type0]], k ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(T, K, U, k)
 }
 
@@ -507,7 +508,7 @@ func (th smallKernelAcyclicThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th smallKernelAcyclicThm) At[Type0 TypePhantom](T, 𝒰 Typed[Set[Set[Type0]]], K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], U Typed[Set[Type0]], n Typed[Nat]) Fact {
+func (th smallKernelAcyclicThm) At[Type0 TypePhantom](T, 𝒰 ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]], U ext.Typed[ext.Set[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(T, 𝒰, K, U, n)
 }
 
@@ -523,6 +524,6 @@ func (th smallSetSubsetThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th smallSetSubsetThm) At[Type0 TypePhantom](T, 𝒰 Typed[Set[Set[Type0]]], K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]]) Fact {
+func (th smallSetSubsetThm) At[Type0 TypePhantom](T, 𝒰 ext.Typed[ext.Set[ext.Set[Type0]]], K ext.Typed[SimplicialOps[ext.Fun[ext.Fun[Nat, Real], Type0]]]) Fact {
 	return th.Inst[Type0]().At(T, 𝒰, K)
 }

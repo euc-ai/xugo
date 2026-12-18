@@ -38,6 +38,7 @@ a real one (`WithCoerceDomain(RealDomain)`).
 |---|---|
 | `euclidean_topology(n)` | `metric_topology({u \| vec⟨n⟩(u)}, vec_dist⟨n⟩)` |
 | `euclidean_open_box⟨n⟩(a, b)` | `{u \| vec⟨n⟩(u) ∧ ∀i < n. a(i) < u(i) ∧ u(i) < b(i)}` |
+| `euclidean_box⟨n⟩(a, b)` | `{u \| vec⟨n⟩(u) ∧ ∀i < n. a(i) ≤ u(i) ∧ u(i) < b(i)}` — the half-open box |
 | `unit_cube(n)` | `{u \| vec⟨n⟩(u) ∧ ∀i. i < n ⇒ &0 ≤ u(i) ∧ u(i) ≤ &1}` |
 | `euclidean_sphere(n)` | `{u \| vec⟨n + 1⟩(u) ∧ ‖u‖_(n + 1) = &1}` — the unit sphere Sⁿ in ℝⁿ⁺¹ |
 | `euclidean_sphere_topology(n)` | `subtopology(euclidean_topology(n + 1), euclidean_sphere(n))` — Sⁿ as a space |
@@ -100,6 +101,7 @@ so it is closed; it holds the zero vector, so it is not empty.
 | member | statement |
 |---|---|
 | `CoordinateContinuous` | `continuous_map(euclidean_topology(n), real_topology, λx. x(i))` |
+| `LinearFunctionalContinuous` | `continuous_map(euclidean_topology(2), real_topology, λx. a(0) * x(0) + a(1) * x(1))` — a linear functional on the plane is continuous |
 | `ContinuousIffCoordinates` | `is_topology(T) ⇒ (continuous_map(T, euclidean_topology(n), f) ⇔ (∀x. x ∈ ⋃T ⇒ vec⟨n⟩(f(x))) ∧ (∀i. i < n ⇒ continuous_map(T, real_topology, λx. f(x)(i))))` |
 | `ContinuousAtCoordinates` | `is_topology(T) ∧ s ∈ T ∧ x ∈ s ∧ (∀y. y ∈ s ⇒ vec⟨n⟩(f(y))) ∧ (∀i. i < n ⇒ continuous_map_at(T, real_topology, λy. f(y)(i), x)) ⇒ continuous_map_at(T, euclidean_topology(n), f, x)` |
 | `AppendCoordinateVec` | `vec⟨n⟩(a) ⇒ vec⟨n + 1⟩(«append»(a, t))` |

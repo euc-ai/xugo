@@ -8,6 +8,7 @@ package subring_localization
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -39,7 +40,7 @@ func (th clearedOffMaximalIntegralThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th clearedOffMaximalIntegralThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, p Typed[Set[Type0]], g, b Typed[Type0], j Typed[Nat]) Fact {
+func (th clearedOffMaximalIntegralThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, p ext.Typed[ext.Set[Type0]], g, b ext.Typed[Type0], j ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(L, S, p, g, b, j)
 }
 
@@ -54,7 +55,7 @@ func (th clearedOffMaximalIntegralThm) Read[S interface {
 	return clearedOffMaximalIntegralReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th clearedOffMaximalIntegralReading[Car0]) At[Type0 TypePhantom](S, p Typed[Set[Type0]], g, b Typed[Type0], j Typed[Nat]) Fact {
+func (th clearedOffMaximalIntegralReading[Car0]) At[Type0 TypePhantom](S, p ext.Typed[ext.Set[Type0]], g, b ext.Typed[Type0], j ext.Typed[Nat]) Fact {
 	return th.fact.At(S, p, g, b, j)
 }
 
@@ -70,7 +71,7 @@ func (th extensionOfInvertibleThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th extensionOfInvertibleThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, T, X Typed[Set[Type0]]) Fact {
+func (th extensionOfInvertibleThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, T, X ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, S, T, X)
 }
 
@@ -85,7 +86,7 @@ func (th extensionOfInvertibleThm) Read[S interface {
 	return extensionOfInvertibleReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th extensionOfInvertibleReading[Car0]) At[Type0 TypePhantom](S, T, X Typed[Set[Type0]]) Fact {
+func (th extensionOfInvertibleReading[Car0]) At[Type0 TypePhantom](S, T, X ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S, T, X)
 }
 
@@ -101,7 +102,7 @@ func (th extensionOfProductThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th extensionOfProductThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, T, X, Y Typed[Set[Type0]]) Fact {
+func (th extensionOfProductThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, T, X, Y ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, S, T, X, Y)
 }
 
@@ -116,7 +117,7 @@ func (th extensionOfProductThm) Read[S interface {
 	return extensionOfProductReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th extensionOfProductReading[Car0]) At[Type0 TypePhantom](S, T, X, Y Typed[Set[Type0]]) Fact {
+func (th extensionOfProductReading[Car0]) At[Type0 TypePhantom](S, T, X, Y ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S, T, X, Y)
 }
 
@@ -132,7 +133,7 @@ func (th extensionOfSignedPowersThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th extensionOfSignedPowersThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, T, I Typed[Set[Type0]], j Typed[Int]) Fact {
+func (th extensionOfSignedPowersThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, T, I ext.Typed[ext.Set[Type0]], j ext.Typed[Int]) Fact {
 	return th.Inst[Type0]().At(L, S, T, I, j)
 }
 
@@ -147,7 +148,7 @@ func (th extensionOfSignedPowersThm) Read[S interface {
 	return extensionOfSignedPowersReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th extensionOfSignedPowersReading[Car0]) At[Type0 TypePhantom](S, T, I Typed[Set[Type0]], j Typed[Int]) Fact {
+func (th extensionOfSignedPowersReading[Car0]) At[Type0 TypePhantom](S, T, I ext.Typed[ext.Set[Type0]], j ext.Typed[Int]) Fact {
 	return th.fact.At(S, T, I, j)
 }
 
@@ -163,7 +164,7 @@ func (th intersectionOfMaximalLocalizationsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th intersectionOfMaximalLocalizationsThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S Typed[Set[Type0]], g Typed[Type0]) Fact {
+func (th intersectionOfMaximalLocalizationsThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S ext.Typed[ext.Set[Type0]], g ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, S, g)
 }
 
@@ -178,7 +179,7 @@ func (th intersectionOfMaximalLocalizationsThm) Read[S interface {
 	return intersectionOfMaximalLocalizationsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th intersectionOfMaximalLocalizationsReading[Car0]) At[Type0 TypePhantom](S Typed[Set[Type0]], g *Member[Type0, Car0]) proof.PremiseGroup {
+func (th intersectionOfMaximalLocalizationsReading[Car0]) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], g *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(S, g), g)
 }
 
@@ -194,7 +195,7 @@ func (th localExtensionClearedThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th localExtensionClearedThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, p, M Typed[Set[Type0]]) Fact {
+func (th localExtensionClearedThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, p, M ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, S, p, M)
 }
 
@@ -209,7 +210,7 @@ func (th localExtensionClearedThm) Read[S interface {
 	return localExtensionClearedReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th localExtensionClearedReading[Car0]) At[Type0 TypePhantom](S, p, M Typed[Set[Type0]]) Fact {
+func (th localExtensionClearedReading[Car0]) At[Type0 TypePhantom](S, p, M ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S, p, M)
 }
 
@@ -225,7 +226,7 @@ func (th localExtensionLawsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th localExtensionLawsThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, m Typed[Set[Type0]]) Fact {
+func (th localExtensionLawsThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, m ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, S, m)
 }
 
@@ -240,7 +241,7 @@ func (th localExtensionLawsThm) Read[S interface {
 	return localExtensionLawsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th localExtensionLawsReading[Car0]) At[Type0 TypePhantom](S, m Typed[Set[Type0]]) Fact {
+func (th localExtensionLawsReading[Car0]) At[Type0 TypePhantom](S, m ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S, m)
 }
 
@@ -256,7 +257,7 @@ func (th localHoldsSignedPowersThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th localHoldsSignedPowersThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, m, C Typed[Set[Type0]], j Typed[Int]) Fact {
+func (th localHoldsSignedPowersThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, m, C ext.Typed[ext.Set[Type0]], j ext.Typed[Int]) Fact {
 	return th.Inst[Type0]().At(L, S, m, C, j)
 }
 
@@ -271,7 +272,7 @@ func (th localHoldsSignedPowersThm) Read[S interface {
 	return localHoldsSignedPowersReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th localHoldsSignedPowersReading[Car0]) At[Type0 TypePhantom](S, m, C Typed[Set[Type0]], j Typed[Int]) Fact {
+func (th localHoldsSignedPowersReading[Car0]) At[Type0 TypePhantom](S, m, C ext.Typed[ext.Set[Type0]], j ext.Typed[Int]) Fact {
 	return th.fact.At(S, m, C, j)
 }
 
@@ -287,7 +288,7 @@ func (th localIdealProperThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th localIdealProperThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, m Typed[Set[Type0]]) Fact {
+func (th localIdealProperThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, m ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, S, m)
 }
 
@@ -302,7 +303,7 @@ func (th localIdealProperThm) Read[S interface {
 	return localIdealProperReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th localIdealProperReading[Car0]) At[Type0 TypePhantom](S, m Typed[Set[Type0]]) Fact {
+func (th localIdealProperReading[Car0]) At[Type0 TypePhantom](S, m ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S, m)
 }
 
@@ -318,7 +319,7 @@ func (th localPowerContractionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th localPowerContractionThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, p Typed[Set[Type0]], n Typed[Nat]) Fact {
+func (th localPowerContractionThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, p ext.Typed[ext.Set[Type0]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(L, S, p, n)
 }
 
@@ -333,7 +334,7 @@ func (th localPowerContractionThm) Read[S interface {
 	return localPowerContractionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th localPowerContractionReading[Car0]) At[Type0 TypePhantom](S, p Typed[Set[Type0]], n Typed[Nat]) Fact {
+func (th localPowerContractionReading[Car0]) At[Type0 TypePhantom](S, p ext.Typed[ext.Set[Type0]], n ext.Typed[Nat]) Fact {
 	return th.fact.At(S, p, n)
 }
 
@@ -349,7 +350,7 @@ func (th localRingSubringThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th localRingSubringThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, m Typed[Set[Type0]]) Fact {
+func (th localRingSubringThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, m ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, S, m)
 }
 
@@ -364,7 +365,7 @@ func (th localRingSubringThm) Read[S interface {
 	return localRingSubringReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th localRingSubringReading[Car0]) At[Type0 TypePhantom](S, m Typed[Set[Type0]]) Fact {
+func (th localRingSubringReading[Car0]) At[Type0 TypePhantom](S, m ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S, m)
 }
 
@@ -380,7 +381,7 @@ func (th localizationImageThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th localizationImageThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], T Typed[RingOps[Type1]], f Typed[Fun[Type0, Type1]], S, q Typed[Set[Type0]]) Fact {
+func (th localizationImageThm) At[Type0, Type1 TypePhantom](R ext.Typed[RingOps[Type0]], T ext.Typed[RingOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], S, q ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, T, f, S, q)
 }
 
@@ -392,7 +393,7 @@ func (th localizationImageThm) Read(instance any) localizationImageReading {
 	return localizationImageReading{fact: Read(th.entry, instance)}
 }
 
-func (th localizationImageReading) At[Type0 TypePhantom](S, q Typed[Set[Type0]]) Fact {
+func (th localizationImageReading) At[Type0 TypePhantom](S, q ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S, q)
 }
 
@@ -408,7 +409,7 @@ func (th orderAtChartPointThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th orderAtChartPointThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, S, p Typed[Set[Type0]]) Fact {
+func (th orderAtChartPointThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], k, S, p ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, k, S, p)
 }
 
@@ -423,7 +424,7 @@ func (th orderAtChartPointThm) Read[S interface {
 	return orderAtChartPointReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th orderAtChartPointReading[Car0]) At[Type0 TypePhantom](k, S, p Typed[Set[Type0]]) Fact {
+func (th orderAtChartPointReading[Car0]) At[Type0 TypePhantom](k, S, p ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(k, S, p)
 }
 
@@ -439,7 +440,7 @@ func (th subfieldLocalizationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th subfieldLocalizationThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], K, S, m Typed[Set[Type0]]) Fact {
+func (th subfieldLocalizationThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], K, S, m ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, K, S, m)
 }
 
@@ -454,7 +455,7 @@ func (th subfieldLocalizationThm) Read[S interface {
 	return subfieldLocalizationReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th subfieldLocalizationReading[Car0]) At[Type0 TypePhantom](K, S, m Typed[Set[Type0]]) Fact {
+func (th subfieldLocalizationReading[Car0]) At[Type0 TypePhantom](K, S, m ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(K, S, m)
 }
 
@@ -470,7 +471,7 @@ func (th subringLocalizationAtZeroThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th subringLocalizationAtZeroThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S Typed[Set[Type0]]) Fact {
+func (th subringLocalizationAtZeroThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, S)
 }
 
@@ -485,7 +486,7 @@ func (th subringLocalizationAtZeroThm) Read[S interface {
 	return subringLocalizationAtZeroReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th subringLocalizationAtZeroReading[Car0]) At[Type0 TypePhantom](S Typed[Set[Type0]]) Fact {
+func (th subringLocalizationAtZeroReading[Car0]) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S)
 }
 
@@ -505,7 +506,7 @@ func (th subringLocalizationDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th subringLocalizationDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], S, p Typed[Set[Type0]]) Fact {
+func (th subringLocalizationDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], S, p ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(R, S, p)
 }
 
@@ -521,7 +522,7 @@ func (th unitModuloMaximalPowersThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th unitModuloMaximalPowersThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, p Typed[Set[Type0]], b Typed[Type0], n Typed[Nat]) Fact {
+func (th unitModuloMaximalPowersThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, p ext.Typed[ext.Set[Type0]], b ext.Typed[Type0], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(L, S, p, b, n)
 }
 
@@ -536,6 +537,6 @@ func (th unitModuloMaximalPowersThm) Read[S interface {
 	return unitModuloMaximalPowersReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th unitModuloMaximalPowersReading[Car0]) At[Type0 TypePhantom](S, p Typed[Set[Type0]], b Typed[Type0], n Typed[Nat]) Fact {
+func (th unitModuloMaximalPowersReading[Car0]) At[Type0 TypePhantom](S, p ext.Typed[ext.Set[Type0]], b ext.Typed[Type0], n ext.Typed[Nat]) Fact {
 	return th.fact.At(S, p, b, n)
 }

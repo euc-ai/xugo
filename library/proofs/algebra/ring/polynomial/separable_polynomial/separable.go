@@ -3,7 +3,9 @@
 // polynomial that splits has as many roots as its degree, a root removed
 // at a time with separability keeping it out of the quotient's roots, and a
 // monic polynomial with as many roots as its degree is the product of x − a
-// over them. xⁿ − 1 is the example: separable wherever n·1 ≠ 0.
+// over them; that product, over any nontrivial commutative ring, is monic of
+// degree the number of factors, its value at t the product of the t − a.
+// xⁿ − 1 is the example: separable wherever n·1 ≠ 0.
 
 package separable_polynomial
 
@@ -2184,6 +2186,213 @@ var LinearProductMonic = linearProductMonicThm{family.Add(registry.ProofEntry{
 								polynomial.MonicMul.Read(R).At(line, product),
 								cardinality.CardClauses))
 					}))))
+	}),
+})}
+
+// LinearFactorProduct — over a nontrivial commutative ring, the product of
+// the linear factors X − z over a finite subset S is a monic polynomial of
+// degree |S| with coefficients in the ring, and at t it takes the value
+// Π_{z∈S} (t − z): evaluation at t is a ring homomorphism, so it passes
+// through the finite product, and it sends X − z to t − z.
+var LinearFactorProduct = linearFactorProductThm{family.Add(registry.ProofEntry{
+	Name: "LinearFactorProduct",
+	Key:  "prop_98372a35d07a4e46",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:comm_ring_on(A). ∀S:set(A).",
+		Hypotheses: []string{
+			"R.one ≠ R.zero",
+			"finite(S)",
+			"S ⊆ R.carrier",
+		},
+		Conclusion: "polynomial_over(R.carrier, «product») ∧ " +
+			"polynomial_monic(«product») ∧ " +
+			"polynomial_degree(«product») = card(S) ∧ " +
+			"(∀t:A. t ∈ R.carrier ⇒ polynomial_eval(«product», t) = module_sum(R.mul, R.one, S, λz:A. t - z))",
+		Abbrev: Abbrev{
+			{Name: "product", Text: "module_sum(polynomial_mul, basis_vector(0), S, λz:A. «linear»(z))"},
+		},
+	}, func(
+		a *Argument,
+		R comm_ring.CommRingFact[on.R],
+		S *Expr[Set[A]],
+		nontrivial, finite, inR Fact,
+	) {
+		r := a.TermAs[RingOps[A]]("R")
+		polynomials := a.TermAs[RingOps[Fun[Nat, A]]]("polynomial_ring(R)")
+		polynomialCarrier := a.TermAs[Set[Fun[Nat, A]]]("polynomial_ring(R).carrier")
+		polynomialMul := a.TermAs[Fun3[Fun[Nat, A], Fun[Nat, A], Nat, A]]("polynomial_ring(R).mul")
+		polynomialOne := a.TermAs[Fun[Nat, A]]("polynomial_ring(R).one")
+		factor := a.TermAs[Fun2[A, Nat, A]]("λz:A. " +
+			"    vec_sub(R.sub, " +
+			"        basis_vector(R.zero, R.one, 1), " +
+			"        vec_scalar_mul(R.mul, z, basis_vector(R.zero, R.one, 0)))")
+		polynomialRing := a.Have(
+			"the polynomials over R form a commutative ring",
+			"comm_ring_on(polynomial_ring(R))",
+			By(R, polynomial.PolynomialRingOn.At(r)))
+		products := a.Have(
+			"the polynomials over R form a commutative monoid under multiplication",
+			"comm_monoid_on(polynomial_ring(R).carrier, polynomial_ring(R).mul, polynomial_ring(R).one)",
+			By(polynomialRing, comm_ring.MulMonoidOn.At(polynomials)))
+		operations := a.Have(
+			"the polynomial ring multiplies by polynomial_mul and has unit the constant one",
+			"polynomial_ring(R).mul = polynomial_mul(R.add, R.zero, R.mul) ∧ "+
+				"polynomial_ring(R).one = basis_vector(R.zero, R.one, 0)",
+			Simp(
+				Fwd(polynomial.PolynomialRingDef),
+				Fwd(module_record.RingMulDef),
+				Fwd(module_record.RingOneDef)),
+			Basic())
+		factorsIn := a.Have(
+			"each factor X − z is a polynomial over R",
+			Statement{
+				Binders: "∀z:A.",
+				Hypotheses: []string{
+					"z ∈ S",
+				},
+				Conclusion: "vec_sub(R.sub, " +
+					"    basis_vector(R.zero, R.one, 1), " +
+					"    vec_scalar_mul(R.mul, z, basis_vector(R.zero, R.one, 0))) ∈ " +
+					"polynomial_ring(R).carrier",
+			},
+			Derive(func(b *Argument) {
+				z := b.FixAs[A]("z")
+				zIn := b.Have(
+					"z lies in R",
+					"z ∈ R.carrier",
+					BySets(b.Assume(), inR))
+				b.Show(
+					"X − z is the linear factor at z",
+					BySets(R, zIn, polynomial_roots.LinearFactor.At(r, z)))
+			}))
+		productIn := a.Have(
+			"the product of the factors is a polynomial over R",
+			"module_sum(polynomial_ring(R).mul, "+
+				"    polynomial_ring(R).one, "+
+				"    S, "+
+				"    λz:A. "+
+				"        vec_sub(R.sub, "+
+				"            basis_vector(R.zero, R.one, 1), "+
+				"            vec_scalar_mul(R.mul, z, basis_vector(R.zero, R.one, 0)))) ∈ "+
+				"polynomial_ring(R).carrier",
+			By(
+				polynomialRing,
+				products,
+				finite,
+				factorsIn,
+				finite_sum.ModuleSumIn.At(polynomialCarrier, polynomialMul, polynomialOne, S, factor)))
+		over := a.Have(
+			"so its coefficients lie in R",
+			"polynomial_over(R.carrier, «product»)",
+			BySets(productIn))
+		monic := a.Have(
+			"a product of monic linear factors is monic of degree |S|",
+			"polynomial_monic(«product») ∧ polynomial_degree(«product») = card(S)",
+			By(R, nontrivial, finite, inR, LinearProductMonic.At(r, S)))
+		values := a.Have(
+			"evaluation at t passes through the product and sends X − z to t − z",
+			"∀t:A. t ∈ R.carrier ⇒ polynomial_eval(«product», t) = module_sum(R.mul, R.one, S, λz:A. t - z)",
+			Derive(func(b *Argument) {
+				t := b.FixAs[A]("t")
+				tIn := b.Assume()
+				evaluation := b.Have(
+					"evaluation at t is a ring homomorphism",
+					"ring_homomorphism(polynomial_ring(R), R, λp:(num → A). polynomial_eval(p, t))",
+					By(R, tIn, polynomial_evaluation.EvalHomomorphism.At(r, t)))
+				multiplicative := b.Have(
+					"evaluation at t is multiplicative on polynomials",
+					Statement{
+						Binders:    "∀p q:(num → A).",
+						Hypotheses: []string{"p ∈ polynomial_ring(R).carrier", "q ∈ polynomial_ring(R).carrier"},
+						Conclusion: "polynomial_eval(polynomial_ring(R).mul(p, q), t) = " +
+							"polynomial_eval(p, t) * polynomial_eval(q, t)",
+					},
+					Derive(func(c *Argument) {
+						p, q := c.FixAs[Fun[Nat, A]]("p"), c.FixAs[Fun[Nat, A]]("q")
+						c.Show(
+							"evaluation keeps products",
+							By(c.Assume(), ring_homomorphism.MapMul.Read(evaluation).AsFact().At(p, q)))
+					}))
+				unit := b.Have(
+					"evaluation at t sends the unit polynomial to one",
+					"polynomial_eval(polynomial_ring(R).one, t) = R.one",
+					By(ring_homomorphism.MapOne.Read(evaluation)))
+				throughProduct := b.Have(
+					"evaluation at t passes through the finite product",
+					"polynomial_eval(module_sum(polynomial_ring(R).mul, "+
+						"        polynomial_ring(R).one, "+
+						"        S, "+
+						"        λz:A. "+
+						"            vec_sub(R.sub, "+
+						"                basis_vector(R.zero, R.one, 1), "+
+						"                vec_scalar_mul(R.mul, z, basis_vector(R.zero, R.one, 0)))), "+
+						"    t) = "+
+						"module_sum(R.mul, "+
+						"    R.one, "+
+						"    S, "+
+						"    λz:A. "+
+						"        polynomial_eval(vec_sub(R.sub, "+
+						"                basis_vector(R.zero, R.one, 1), "+
+						"                vec_scalar_mul(R.mul, z, basis_vector(R.zero, R.one, 0))), "+
+						"            t))",
+					By(
+						products,
+						finite,
+						factorsIn,
+						multiplicative,
+						unit,
+						finite_sum.ModuleSumMonoidHomomorphism.At(
+							polynomialCarrier,
+							polynomialMul,
+							polynomialOne,
+							b.TermAs[Op[A]]("R.mul"),
+							b.TermAs[A]("R.one"),
+							b.TermAs[Fun[Fun[Nat, A], A]]("λp:(num → A). polynomial_eval(p, t)"),
+							S,
+							factor)))
+				linearValues := b.Have(
+					"each factor X − z takes the value t − z",
+					Statement{
+						Binders: "∀z:A.",
+						Hypotheses: []string{
+							"z ∈ S",
+						},
+						Conclusion: "polynomial_eval(vec_sub(R.sub, " +
+							"        basis_vector(R.zero, R.one, 1), " +
+							"        vec_scalar_mul(R.mul, z, basis_vector(R.zero, R.one, 0))), " +
+							"    t) = " +
+							"t - z",
+					},
+					Derive(func(c *Argument) {
+						z := c.FixAs[A]("z")
+						zIn := c.Have(
+							"z lies in R",
+							"z ∈ R.carrier",
+							BySets(c.Assume(), inR))
+						c.Show(
+							"the linear factor at z takes the value t − z",
+							By(R, zIn, tIn, polynomial_roots.LinearFactor.At(r, z)))
+					}))
+				b.Show(
+					"so the product takes the value Π (t − z)",
+					By(
+						throughProduct,
+						operations,
+						linearValues,
+						finite_sum.ModuleSumCongruence.At(
+							b.TermAs[Op[A]]("R.mul"),
+							b.TermAs[A]("R.one"),
+							S,
+							b.TermAs[Fun[A, A]]("λz:A. "+
+								"    polynomial_eval(vec_sub(R.sub, "+
+								"            basis_vector(R.zero, R.one, 1), "+
+								"            vec_scalar_mul(R.mul, z, basis_vector(R.zero, R.one, 0))), "+
+								"        t)"),
+							b.TermAs[Fun[A, A]]("λz:A. t - z"))))
+			}))
+		a.Show(
+			"the product is monic of degree |S| over R, with the stated values",
+			By(over, monic, values))
 	}),
 })}
 

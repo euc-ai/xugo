@@ -6,7 +6,7 @@ import (
 
 var TensorMinorantDef = tensorMinorantDefThm{family.Define(registry.DefEntry{
 	Name:  "TensorMinorantDef",
-	Key:   "prop_b9333b507c0ec795",
+	Key:   "prop_b3282647f059f4b7",
 	Deps:  []registry.EntryLike{},
 	Const: "tensor_minorant",
 	Type: "field_ops(complex) → " +
@@ -24,7 +24,7 @@ var TensorMinorantDef = tensorMinorantDefThm{family.Define(registry.DefEntry{
 			"    tensor_minorant(K, P, t, H, p) ⇔ " +
 			"    p(site_unit⟨A:complex, B:num → real⟩(complex_ring)) = &0 ∧ " +
 			"    (∀S:set(num → real). ∀T:site_tensor(complex, num → real). " +
-			"        S ⊆ {x:num → real | vec⟨2⟩(real_of_num(0), x)} ∧ " +
+			"        S ⊆ vec_plane ∧ " +
 			"        S ≠ ∅ ∧ " +
 			"        site_tensor_on(field_ring(K), S, T) ∧ " +
 			"        site_nonzero(field_ring(K), T) ⇒ " +
@@ -35,7 +35,7 @@ var TensorMinorantDef = tensorMinorantDefThm{family.Define(registry.DefEntry{
 			"    (∀S:set(num → real). " +
 			"    ∀T:site_tensor(complex, num → real). " +
 			"    ∀U:site_tensor(complex, num → real). " +
-			"        S ⊆ {x:num → real | vec⟨2⟩(real_of_num(0), x)} ∧ " +
+			"        S ⊆ vec_plane ∧ " +
 			"        S ≠ ∅ ∧ " +
 			"        site_tensor_on(field_ring(K), S, T) ∧ " +
 			"        site_nonzero(field_ring(K), T) ∧ " +
@@ -116,7 +116,7 @@ var TensorHullDef = tensorHullDefThm{family.Define(registry.DefEntry{
 
 var TensorTightDef = tensorTightDefThm{family.Define(registry.DefEntry{
 	Name:  "TensorTightDef",
-	Key:   "prop_b6751ededc4448b0",
+	Key:   "prop_d3ac1bb6f521b60b",
 	Deps:  []registry.EntryLike{},
 	Const: "tensor_tight",
 	Type: "(site_tensor(complex, num → real) → real) → " +
@@ -129,11 +129,7 @@ var TensorTightDef = tensorTightDefThm{family.Define(registry.DefEntry{
 			"∀d:num. " +
 			"    tensor_tight(H, p, d) ⇔ " +
 			"    ∀S:set(num → real). ∀n:num. " +
-			"        finite(S) ∧ " +
-			"        S ≠ ∅ ∧ " +
-			"        S ⊆ {x:num → real | vec⟨2⟩(real_of_num(0), x)} ∧ " +
-			"        0 < n ∧ " +
-			"        (d = 0 ∨ card(S) ≤ d) ⇒ " +
+			"        finite(S) ∧ S ≠ ∅ ∧ S ⊆ vec_plane ∧ 0 < n ∧ (d = 0 ∨ card(S) ≤ d) ⇒ " +
 			"        p(site_diagonal(complex_ring, S, number_labels(n))) = " +
 			"        H(site_diagonal(complex_ring, S, number_labels(n)))",
 	},

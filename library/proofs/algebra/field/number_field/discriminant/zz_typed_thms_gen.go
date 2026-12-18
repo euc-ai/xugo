@@ -8,6 +8,7 @@ package discriminant
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -37,7 +38,7 @@ func (th discriminantBasisChangeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th discriminantBasisChangeThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], n Typed[Nat], e, f Typed[Fun[Nat, Type0]], U Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th discriminantBasisChangeThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], n ext.Typed[Nat], e, f ext.Typed[ext.Fun[Nat, Type0]], U ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(L, n, e, f, U)
 }
 
@@ -52,7 +53,7 @@ func (th discriminantBasisChangeThm) Read[S interface {
 	return discriminantBasisChangeReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th discriminantBasisChangeReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], e, f Typed[Fun[Nat, Type0]], U Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th discriminantBasisChangeReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], e, f ext.Typed[ext.Fun[Nat, Type0]], U ext.Typed[ext.Fun2[Nat, Nat, Type0]]) Fact {
 	return th.fact.At(n, e, f, U)
 }
 
@@ -72,7 +73,7 @@ func (th discriminantDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th discriminantDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], n Typed[Nat], e Typed[Fun[Nat, Type0]]) Fact {
+func (th discriminantDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], n ext.Typed[Nat], e ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(F, n, e)
 }
 
@@ -88,7 +89,7 @@ func (th discriminantIndexSquareThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th discriminantIndexSquareThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], M Typed[Set[Type0]], n Typed[Nat], e Typed[Fun[Nat, Type0]]) Fact {
+func (th discriminantIndexSquareThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], M ext.Typed[ext.Set[Type0]], n ext.Typed[Nat], e ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(L, M, n, e)
 }
 
@@ -103,7 +104,7 @@ func (th discriminantIndexSquareThm) Read[S interface {
 	return discriminantIndexSquareReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th discriminantIndexSquareReading[Car0]) At[Type0 TypePhantom](M Typed[Set[Type0]], n Typed[Nat], e Typed[Fun[Nat, Type0]]) Fact {
+func (th discriminantIndexSquareReading[Car0]) At[Type0 TypePhantom](M ext.Typed[ext.Set[Type0]], n ext.Typed[Nat], e ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(M, n, e)
 }
 
@@ -119,7 +120,7 @@ func (th discriminantNonzeroThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th discriminantNonzeroThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], n Typed[Nat], e Typed[Fun[Nat, Type0]]) Fact {
+func (th discriminantNonzeroThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], n ext.Typed[Nat], e ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(L, n, e)
 }
 
@@ -134,7 +135,7 @@ func (th discriminantNonzeroThm) Read[S interface {
 	return discriminantNonzeroReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th discriminantNonzeroReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], e Typed[Fun[Nat, Type0]]) Fact {
+func (th discriminantNonzeroReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], e ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(n, e)
 }
 
@@ -150,7 +151,7 @@ func (th gaussMonicFactorThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th gaussMonicFactorThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], p, q, r Typed[Fun[Nat, Type0]]) Fact {
+func (th gaussMonicFactorThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], p, q, r ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(L, p, q, r)
 }
 
@@ -165,7 +166,7 @@ func (th gaussMonicFactorThm) Read[S interface {
 	return gaussMonicFactorReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th gaussMonicFactorReading[Car0]) At[Type0 TypePhantom](p, q, r Typed[Fun[Nat, Type0]]) Fact {
+func (th gaussMonicFactorReading[Car0]) At[Type0 TypePhantom](p, q, r ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(p, q, r)
 }
 
@@ -185,7 +186,7 @@ func (th integerFieldDiscriminantDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integerFieldDiscriminantDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]]) Fact {
+func (th integerFieldDiscriminantDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(F)
 }
 
@@ -201,7 +202,7 @@ func (th integralBasisDiscriminantIndependentThm) Inst[Type0 TypePhantom]() Fact
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integralBasisDiscriminantIndependentThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], n Typed[Nat], e Typed[Fun[Nat, Type0]]) Fact {
+func (th integralBasisDiscriminantIndependentThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], n ext.Typed[Nat], e ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(L, n, e)
 }
 
@@ -216,7 +217,7 @@ func (th integralBasisDiscriminantIndependentThm) Read[S interface {
 	return integralBasisDiscriminantIndependentReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th integralBasisDiscriminantIndependentReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], e Typed[Fun[Nat, Type0]]) Fact {
+func (th integralBasisDiscriminantIndependentReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], e ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(n, e)
 }
 
@@ -232,7 +233,7 @@ func (th integralMinimalPolynomialCoefficientsThm) Inst[Type0 TypePhantom]() Fac
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integralMinimalPolynomialCoefficientsThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], x Typed[Type0]) Fact {
+func (th integralMinimalPolynomialCoefficientsThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, x)
 }
 
@@ -247,6 +248,6 @@ func (th integralMinimalPolynomialCoefficientsThm) Read[S interface {
 	return integralMinimalPolynomialCoefficientsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th integralMinimalPolynomialCoefficientsReading[Car0]) At[Type0 TypePhantom](x *Member[Type0, Car0]) proof.PremiseGroup {
+func (th integralMinimalPolynomialCoefficientsReading[Car0]) At[Type0 TypePhantom](x *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x), x)
 }

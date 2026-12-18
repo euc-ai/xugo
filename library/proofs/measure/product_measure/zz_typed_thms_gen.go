@@ -8,6 +8,7 @@ package product_measure
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/measure/measure_space"
@@ -38,7 +39,7 @@ func (th caratheodoryFunctionMeasurableThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th caratheodoryFunctionMeasurableThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], T Typed[Set[Set[Real]]], F Typed[Fun2[Type0, Real, Real]]) Fact {
+func (th caratheodoryFunctionMeasurableThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], T ext.Typed[ext.Set[ext.Set[Real]]], F ext.Typed[ext.Fun2[Type0, Real, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, T, F)
 }
 
@@ -50,7 +51,7 @@ func (th caratheodoryFunctionMeasurableThm) Read(instance any) caratheodoryFunct
 	return caratheodoryFunctionMeasurableReading{fact: Read(th.entry, instance)}
 }
 
-func (th caratheodoryFunctionMeasurableReading) At[Type0 TypePhantom](T Typed[Set[Set[Real]]], F Typed[Fun2[Type0, Real, Real]]) Fact {
+func (th caratheodoryFunctionMeasurableReading) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Real]]], F ext.Typed[ext.Fun2[Type0, Real, Real]]) Fact {
 	return th.fact.At(T, F)
 }
 
@@ -66,7 +67,7 @@ func (th productIntegralThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th productIntegralThm) At[Type0, Type1 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], V Typed[Set[Type1]], T Typed[Set[Set[Type1]]], ν Typed[Fun[Set[Type1], ExtendedNonnegReal]], f Typed[Fun2[Type0, Type1, Real]]) Fact {
+func (th productIntegralThm) At[Type0, Type1 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], V ext.Typed[ext.Set[Type1]], T ext.Typed[ext.Set[ext.Set[Type1]]], ν ext.Typed[ext.Fun[ext.Set[Type1], ExtendedNonnegReal]], f ext.Typed[ext.Fun2[Type0, Type1, Real]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(Ω, S, μ, V, T, ν, f)
 }
 
@@ -78,7 +79,7 @@ func (th productIntegralThm) Read(instance any) productIntegralReading {
 	return productIntegralReading{fact: Read(th.entry, instance)}
 }
 
-func (th productIntegralReading) At[Type0, Type1 TypePhantom](V Typed[Set[Type1]], T Typed[Set[Set[Type1]]], ν Typed[Fun[Set[Type1], ExtendedNonnegReal]], f Typed[Fun2[Type0, Type1, Real]]) Fact {
+func (th productIntegralReading) At[Type0, Type1 TypePhantom](V ext.Typed[ext.Set[Type1]], T ext.Typed[ext.Set[ext.Set[Type1]]], ν ext.Typed[ext.Fun[ext.Set[Type1], ExtendedNonnegReal]], f ext.Typed[ext.Fun2[Type0, Type1, Real]]) Fact {
 	return th.fact.At(V, T, ν, f)
 }
 
@@ -98,7 +99,7 @@ func (th productMeasureDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th productMeasureDefThm) At[Type0, Type1 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], ν Typed[Fun[Set[Type1], ExtendedNonnegReal]], E Typed[Set[Prod[Type0, Type1]]]) Fact {
+func (th productMeasureDefThm) At[Type0, Type1 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], ν ext.Typed[ext.Fun[ext.Set[Type1], ExtendedNonnegReal]], E ext.Typed[ext.Set[ext.Prod[Type0, Type1]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(Ω, S, μ, ν, E)
 }
 
@@ -114,7 +115,7 @@ func (th productMeasureOnThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th productMeasureOnThm) At[Type0, Type1 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], V Typed[Set[Type1]], T Typed[Set[Set[Type1]]], ν Typed[Fun[Set[Type1], ExtendedNonnegReal]]) Fact {
+func (th productMeasureOnThm) At[Type0, Type1 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], V ext.Typed[ext.Set[Type1]], T ext.Typed[ext.Set[ext.Set[Type1]]], ν ext.Typed[ext.Fun[ext.Set[Type1], ExtendedNonnegReal]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(Ω, S, μ, V, T, ν)
 }
 
@@ -129,7 +130,7 @@ func (th productMeasureOnThm) Read[S interface {
 	return productMeasureOnReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th productMeasureOnReading[Car0, Car1]) At[Type1 TypePhantom](V Typed[Set[Type1]], T Typed[Set[Set[Type1]]], ν Typed[Fun[Set[Type1], ExtendedNonnegReal]]) Fact {
+func (th productMeasureOnReading[Car0, Car1]) At[Type1 TypePhantom](V ext.Typed[ext.Set[Type1]], T ext.Typed[ext.Set[ext.Set[Type1]]], ν ext.Typed[ext.Fun[ext.Set[Type1], ExtendedNonnegReal]]) Fact {
 	return th.fact.At(V, T, ν)
 }
 
@@ -145,7 +146,7 @@ func (th productMeasureRectangleThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th productMeasureRectangleThm) At[Type0, Type1 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], ν Typed[Fun[Set[Type1], ExtendedNonnegReal]], s Typed[Set[Type0]], t Typed[Set[Type1]]) Fact {
+func (th productMeasureRectangleThm) At[Type0, Type1 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], ν ext.Typed[ext.Fun[ext.Set[Type1], ExtendedNonnegReal]], s ext.Typed[ext.Set[Type0]], t ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(Ω, S, μ, ν, s, t)
 }
 
@@ -160,7 +161,7 @@ func (th productMeasureRectangleThm) Read[S interface {
 	return productMeasureRectangleReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th productMeasureRectangleReading[Car0, Car1]) At[Type0, Type1 TypePhantom](ν Typed[Fun[Set[Type1], ExtendedNonnegReal]], s *Member[Set[Type0], Car1], t Typed[Set[Type1]]) proof.PremiseGroup {
+func (th productMeasureRectangleReading[Car0, Car1]) At[Type0, Type1 TypePhantom](ν ext.Typed[ext.Fun[ext.Set[Type1], ExtendedNonnegReal]], s *proof.Member[ext.Set[Type0], Car1], t ext.Typed[ext.Set[Type1]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(ν, s, t), s)
 }
 
@@ -176,7 +177,7 @@ func (th productMeasureUniqueThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th productMeasureUniqueThm) At[Type0, Type1 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], V Typed[Set[Type1]], T Typed[Set[Set[Type1]]], ν Typed[Fun[Set[Type1], ExtendedNonnegReal]], m Typed[Fun[Set[Prod[Type0, Type1]], ExtendedNonnegReal]], E Typed[Set[Prod[Type0, Type1]]]) Fact {
+func (th productMeasureUniqueThm) At[Type0, Type1 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], V ext.Typed[ext.Set[Type1]], T ext.Typed[ext.Set[ext.Set[Type1]]], ν ext.Typed[ext.Fun[ext.Set[Type1], ExtendedNonnegReal]], m ext.Typed[ext.Fun[ext.Set[ext.Prod[Type0, Type1]], ExtendedNonnegReal]], E ext.Typed[ext.Set[ext.Prod[Type0, Type1]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(Ω, S, μ, V, T, ν, m, E)
 }
 
@@ -188,7 +189,7 @@ func (th productMeasureUniqueThm) Read(instance any) productMeasureUniqueReading
 	return productMeasureUniqueReading{fact: Read(th.entry, instance)}
 }
 
-func (th productMeasureUniqueReading) At[Type0, Type1 TypePhantom](V Typed[Set[Type1]], T Typed[Set[Set[Type1]]], ν Typed[Fun[Set[Type1], ExtendedNonnegReal]], m Typed[Fun[Set[Prod[Type0, Type1]], ExtendedNonnegReal]], E Typed[Set[Prod[Type0, Type1]]]) Fact {
+func (th productMeasureUniqueReading) At[Type0, Type1 TypePhantom](V ext.Typed[ext.Set[Type1]], T ext.Typed[ext.Set[ext.Set[Type1]]], ν ext.Typed[ext.Fun[ext.Set[Type1], ExtendedNonnegReal]], m ext.Typed[ext.Fun[ext.Set[ext.Prod[Type0, Type1]], ExtendedNonnegReal]], E ext.Typed[ext.Set[ext.Prod[Type0, Type1]]]) Fact {
 	return th.fact.At(V, T, ν, m, E)
 }
 
@@ -204,7 +205,7 @@ func (th productNonnegIntegralThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th productNonnegIntegralThm) At[Type0, Type1 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], V Typed[Set[Type1]], T Typed[Set[Set[Type1]]], ν Typed[Fun[Set[Type1], ExtendedNonnegReal]], f Typed[Fun2[Type0, Type1, ExtendedNonnegReal]]) Fact {
+func (th productNonnegIntegralThm) At[Type0, Type1 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], V ext.Typed[ext.Set[Type1]], T ext.Typed[ext.Set[ext.Set[Type1]]], ν ext.Typed[ext.Fun[ext.Set[Type1], ExtendedNonnegReal]], f ext.Typed[ext.Fun2[Type0, Type1, ExtendedNonnegReal]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(Ω, S, μ, V, T, ν, f)
 }
 
@@ -216,7 +217,7 @@ func (th productNonnegIntegralThm) Read(instance any) productNonnegIntegralReadi
 	return productNonnegIntegralReading{fact: Read(th.entry, instance)}
 }
 
-func (th productNonnegIntegralReading) At[Type0, Type1 TypePhantom](V Typed[Set[Type1]], T Typed[Set[Set[Type1]]], ν Typed[Fun[Set[Type1], ExtendedNonnegReal]], f Typed[Fun2[Type0, Type1, ExtendedNonnegReal]]) Fact {
+func (th productNonnegIntegralReading) At[Type0, Type1 TypePhantom](V ext.Typed[ext.Set[Type1]], T ext.Typed[ext.Set[ext.Set[Type1]]], ν ext.Typed[ext.Fun[ext.Set[Type1], ExtendedNonnegReal]], f ext.Typed[ext.Fun2[Type0, Type1, ExtendedNonnegReal]]) Fact {
 	return th.fact.At(V, T, ν, f)
 }
 
@@ -232,7 +233,7 @@ func (th productSectionMassMeasurableThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th productSectionMassMeasurableThm) At[Type0, Type1 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], V Typed[Set[Type1]], T Typed[Set[Set[Type1]]], ν Typed[Fun[Set[Type1], ExtendedNonnegReal]], E Typed[Set[Prod[Type0, Type1]]]) Fact {
+func (th productSectionMassMeasurableThm) At[Type0, Type1 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], V ext.Typed[ext.Set[Type1]], T ext.Typed[ext.Set[ext.Set[Type1]]], ν ext.Typed[ext.Fun[ext.Set[Type1], ExtendedNonnegReal]], E ext.Typed[ext.Set[ext.Prod[Type0, Type1]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(Ω, S, V, T, ν, E)
 }
 
@@ -244,7 +245,7 @@ func (th productSectionMassMeasurableThm) Read(instance any) productSectionMassM
 	return productSectionMassMeasurableReading{fact: Read(th.entry, instance)}
 }
 
-func (th productSectionMassMeasurableReading) At[Type0, Type1 TypePhantom](V Typed[Set[Type1]], T Typed[Set[Set[Type1]]], ν Typed[Fun[Set[Type1], ExtendedNonnegReal]], E Typed[Set[Prod[Type0, Type1]]]) Fact {
+func (th productSectionMassMeasurableReading) At[Type0, Type1 TypePhantom](V ext.Typed[ext.Set[Type1]], T ext.Typed[ext.Set[ext.Set[Type1]]], ν ext.Typed[ext.Fun[ext.Set[Type1], ExtendedNonnegReal]], E ext.Typed[ext.Set[ext.Prod[Type0, Type1]]]) Fact {
 	return th.fact.At(V, T, ν, E)
 }
 
@@ -260,7 +261,7 @@ func (th productSectionMeasurableThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th productSectionMeasurableThm) At[Type0, Type1 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], V Typed[Set[Type1]], T Typed[Set[Set[Type1]]], E Typed[Set[Prod[Type0, Type1]]], x Typed[Type0]) Fact {
+func (th productSectionMeasurableThm) At[Type0, Type1 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], V ext.Typed[ext.Set[Type1]], T ext.Typed[ext.Set[ext.Set[Type1]]], E ext.Typed[ext.Set[ext.Prod[Type0, Type1]]], x ext.Typed[Type0]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(Ω, S, V, T, E, x)
 }
 
@@ -272,6 +273,34 @@ func (th productSectionMeasurableThm) Read(instance any) productSectionMeasurabl
 	return productSectionMeasurableReading{fact: Read(th.entry, instance)}
 }
 
-func (th productSectionMeasurableReading) At[Type0, Type1 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], E Typed[Set[Prod[Type0, Type1]]], x Typed[Type0]) Fact {
+func (th productSectionMeasurableReading) At[Type0, Type1 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], E ext.Typed[ext.Set[ext.Prod[Type0, Type1]]], x ext.Typed[Type0]) Fact {
 	return th.fact.At(Ω, S, E, x)
+}
+
+type realProductIntegralThm struct{ entry *registry.ProofEntry }
+
+func (th realProductIntegralThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th realProductIntegralThm) DepName() string { return th.entry.Name }
+
+func (th realProductIntegralThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th realProductIntegralThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th realProductIntegralThm) At[Type0, Type1 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], V ext.Typed[ext.Set[Type1]], T ext.Typed[ext.Set[ext.Set[Type1]]], ν ext.Typed[ext.Fun[ext.Set[Type1], ExtendedNonnegReal]], u ext.Typed[ext.Fun[Type0, Real]], v ext.Typed[ext.Fun[Type1, Real]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(Ω, S, μ, V, T, ν, u, v)
+}
+
+type realProductIntegralReading struct{ fact Fact }
+
+func (th realProductIntegralReading) AsFact() Fact { return th.fact }
+
+func (th realProductIntegralThm) Read(instance any) realProductIntegralReading {
+	return realProductIntegralReading{fact: Read(th.entry, instance)}
+}
+
+func (th realProductIntegralReading) At[Type0, Type1 TypePhantom](V ext.Typed[ext.Set[Type1]], T ext.Typed[ext.Set[ext.Set[Type1]]], ν ext.Typed[ext.Fun[ext.Set[Type1], ExtendedNonnegReal]], u ext.Typed[ext.Fun[Type0, Real]], v ext.Typed[ext.Fun[Type1, Real]]) Fact {
+	return th.fact.At(V, T, ν, u, v)
 }

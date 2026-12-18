@@ -7,6 +7,7 @@
 package curve_tate_module
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/scheme/smooth_curve"
 	"github.com/euc-ai/xugo/library/registry"
@@ -35,7 +36,7 @@ func (th geometricPicZeroDivisibleThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th geometricPicZeroDivisibleThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], l Typed[Nat]) Fact {
+func (th geometricPicZeroDivisibleThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]], l ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(X, l)
 }
 
@@ -47,7 +48,7 @@ func (th geometricPicZeroDivisibleThm) Read(instance any) geometricPicZeroDivisi
 	return geometricPicZeroDivisibleReading{fact: Read(th.entry, instance)}
 }
 
-func (th geometricPicZeroDivisibleReading) At(l Typed[Nat]) Fact {
+func (th geometricPicZeroDivisibleReading) At(l ext.Typed[Nat]) Fact {
 	return th.fact.At(l)
 }
 
@@ -63,7 +64,7 @@ func (th geometricPicZeroTateRankThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th geometricPicZeroTateRankThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], l Typed[Nat]) Fact {
+func (th geometricPicZeroTateRankThm) At[Type0 TypePhantom](X ext.Typed[CurveModel[Type0]], l ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(X, l)
 }
 
@@ -75,6 +76,6 @@ func (th geometricPicZeroTateRankThm) Read(instance any) geometricPicZeroTateRan
 	return geometricPicZeroTateRankReading{fact: Read(th.entry, instance)}
 }
 
-func (th geometricPicZeroTateRankReading) At(l Typed[Nat]) Fact {
+func (th geometricPicZeroTateRankReading) At(l ext.Typed[Nat]) Fact {
 	return th.fact.At(l)
 }

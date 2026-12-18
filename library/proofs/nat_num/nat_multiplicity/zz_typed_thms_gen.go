@@ -8,6 +8,7 @@ package nat_multiplicity
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -21,8 +22,56 @@ func (th dividesIffThm) DepName() string { return th.entry.Name }
 
 func (th dividesIffThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th dividesIffThm) At(p, n, e Typed[Nat]) Fact {
+func (th dividesIffThm) At(p, n, e ext.Typed[Nat]) Fact {
 	return At(th.entry, p, n, e)
+}
+
+type factorialMultiplicityBoundThm struct{ entry *registry.ProofEntry }
+
+func (th factorialMultiplicityBoundThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th factorialMultiplicityBoundThm) DepName() string { return th.entry.Name }
+
+func (th factorialMultiplicityBoundThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th factorialMultiplicityBoundThm) At(p, k ext.Typed[Nat]) Fact {
+	return At(th.entry, p, k)
+}
+
+type factorialMultiplicityBoundReading struct{ fact Fact }
+
+func (th factorialMultiplicityBoundReading) AsFact() Fact { return th.fact }
+
+func (th factorialMultiplicityBoundThm) Read(instance any) factorialMultiplicityBoundReading {
+	return factorialMultiplicityBoundReading{fact: Read(th.entry, instance)}
+}
+
+func (th factorialMultiplicityBoundReading) At(k ext.Typed[Nat]) Fact {
+	return th.fact.At(k)
+}
+
+type factorialMultiplicityDescentThm struct{ entry *registry.ProofEntry }
+
+func (th factorialMultiplicityDescentThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th factorialMultiplicityDescentThm) DepName() string { return th.entry.Name }
+
+func (th factorialMultiplicityDescentThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th factorialMultiplicityDescentThm) At(p, k ext.Typed[Nat]) Fact {
+	return At(th.entry, p, k)
+}
+
+type factorialMultiplicityDescentReading struct{ fact Fact }
+
+func (th factorialMultiplicityDescentReading) AsFact() Fact { return th.fact }
+
+func (th factorialMultiplicityDescentThm) Read(instance any) factorialMultiplicityDescentReading {
+	return factorialMultiplicityDescentReading{fact: Read(th.entry, instance)}
+}
+
+func (th factorialMultiplicityDescentReading) At(k ext.Typed[Nat]) Fact {
+	return th.fact.At(k)
 }
 
 type legendreThm struct{ entry *registry.ProofEntry }
@@ -33,7 +82,7 @@ func (th legendreThm) DepName() string { return th.entry.Name }
 
 func (th legendreThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th legendreThm) At(p, n Typed[Nat]) Fact {
+func (th legendreThm) At(p, n ext.Typed[Nat]) Fact {
 	return At(th.entry, p, n)
 }
 
@@ -45,7 +94,7 @@ func (th legendreThm) Read(instance any) legendreReading {
 	return legendreReading{fact: Read(th.entry, instance)}
 }
 
-func (th legendreReading) At(n Typed[Nat]) Fact {
+func (th legendreReading) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -57,8 +106,32 @@ func (th multiplicityAsCountThm) DepName() string { return th.entry.Name }
 
 func (th multiplicityAsCountThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th multiplicityAsCountThm) At(p, n Typed[Nat]) Fact {
+func (th multiplicityAsCountThm) At(p, n ext.Typed[Nat]) Fact {
 	return At(th.entry, p, n)
+}
+
+type multiplicityBoundThm struct{ entry *registry.ProofEntry }
+
+func (th multiplicityBoundThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th multiplicityBoundThm) DepName() string { return th.entry.Name }
+
+func (th multiplicityBoundThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th multiplicityBoundThm) At(p, i ext.Typed[Nat]) Fact {
+	return At(th.entry, p, i)
+}
+
+type multiplicityBoundReading struct{ fact Fact }
+
+func (th multiplicityBoundReading) AsFact() Fact { return th.fact }
+
+func (th multiplicityBoundThm) Read(instance any) multiplicityBoundReading {
+	return multiplicityBoundReading{fact: Read(th.entry, instance)}
+}
+
+func (th multiplicityBoundReading) At(i ext.Typed[Nat]) Fact {
+	return th.fact.At(i)
 }
 
 type multiplicityCofactorThm struct{ entry *registry.ProofEntry }
@@ -69,7 +142,7 @@ func (th multiplicityCofactorThm) DepName() string { return th.entry.Name }
 
 func (th multiplicityCofactorThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th multiplicityCofactorThm) At(p, n Typed[Nat]) Fact {
+func (th multiplicityCofactorThm) At(p, n ext.Typed[Nat]) Fact {
 	return At(th.entry, p, n)
 }
 
@@ -81,7 +154,7 @@ func (th multiplicityMulThm) DepName() string { return th.entry.Name }
 
 func (th multiplicityMulThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th multiplicityMulThm) At(p, m, n Typed[Nat]) Fact {
+func (th multiplicityMulThm) At(p, m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, p, m, n)
 }
 
@@ -93,7 +166,7 @@ func (th multiplicityMulThm) Read(instance any) multiplicityMulReading {
 	return multiplicityMulReading{fact: Read(th.entry, instance)}
 }
 
-func (th multiplicityMulReading) At(m, n Typed[Nat]) Fact {
+func (th multiplicityMulReading) At(m, n ext.Typed[Nat]) Fact {
 	return th.fact.At(m, n)
 }
 
@@ -105,7 +178,7 @@ func (th multiplicityOfNonDivisorThm) DepName() string { return th.entry.Name }
 
 func (th multiplicityOfNonDivisorThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th multiplicityOfNonDivisorThm) At(p, n Typed[Nat]) Fact {
+func (th multiplicityOfNonDivisorThm) At(p, n ext.Typed[Nat]) Fact {
 	return At(th.entry, p, n)
 }
 
@@ -117,7 +190,7 @@ func (th multiplicityPrimePowerThm) DepName() string { return th.entry.Name }
 
 func (th multiplicityPrimePowerThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th multiplicityPrimePowerThm) At(p, d Typed[Nat]) Fact {
+func (th multiplicityPrimePowerThm) At(p, d ext.Typed[Nat]) Fact {
 	return At(th.entry, p, d)
 }
 
@@ -129,7 +202,7 @@ func (th multiplicityPrimePowerThm) Read(instance any) multiplicityPrimePowerRea
 	return multiplicityPrimePowerReading{fact: Read(th.entry, instance)}
 }
 
-func (th multiplicityPrimePowerReading) At(d Typed[Nat]) Fact {
+func (th multiplicityPrimePowerReading) At(d ext.Typed[Nat]) Fact {
 	return th.fact.At(d)
 }
 
@@ -141,7 +214,7 @@ func (th multiplicitySelfThm) DepName() string { return th.entry.Name }
 
 func (th multiplicitySelfThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th multiplicitySelfThm) At(p Typed[Nat]) Fact {
+func (th multiplicitySelfThm) At(p ext.Typed[Nat]) Fact {
 	return At(th.entry, p)
 }
 
@@ -153,7 +226,7 @@ func (th multiplicitySpecThm) DepName() string { return th.entry.Name }
 
 func (th multiplicitySpecThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th multiplicitySpecThm) At(p, n Typed[Nat]) Fact {
+func (th multiplicitySpecThm) At(p, n ext.Typed[Nat]) Fact {
 	return At(th.entry, p, n)
 }
 
@@ -165,7 +238,7 @@ func (th multiplicityUniqueThm) DepName() string { return th.entry.Name }
 
 func (th multiplicityUniqueThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th multiplicityUniqueThm) At(p, n, e Typed[Nat]) Fact {
+func (th multiplicityUniqueThm) At(p, n, e ext.Typed[Nat]) Fact {
 	return At(th.entry, p, n, e)
 }
 
@@ -181,7 +254,7 @@ func (th natMultiplicityDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th natMultiplicityDefThm) At(p, n Typed[Nat]) Fact {
+func (th natMultiplicityDefThm) At(p, n ext.Typed[Nat]) Fact {
 	return At(th.entry, p, n)
 }
 
@@ -193,7 +266,7 @@ func (th primeFactorizationProductThm) DepName() string { return th.entry.Name }
 
 func (th primeFactorizationProductThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th primeFactorizationProductThm) At(N, n Typed[Nat]) Fact {
+func (th primeFactorizationProductThm) At(N, n ext.Typed[Nat]) Fact {
 	return At(th.entry, N, n)
 }
 
@@ -205,7 +278,7 @@ func (th productOfPrimesDividesThm) DepName() string { return th.entry.Name }
 
 func (th productOfPrimesDividesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th productOfPrimesDividesThm) At(s Typed[Set[Nat]], N Typed[Nat]) Fact {
+func (th productOfPrimesDividesThm) At(s ext.Typed[ext.Set[Nat]], N ext.Typed[Nat]) Fact {
 	return At(th.entry, s, N)
 }
 
@@ -217,7 +290,7 @@ func (th productOfPrimesDividesThm) Read(instance any) productOfPrimesDividesRea
 	return productOfPrimesDividesReading{fact: Read(th.entry, instance)}
 }
 
-func (th productOfPrimesDividesReading) At(N Typed[Nat]) Fact {
+func (th productOfPrimesDividesReading) At(N ext.Typed[Nat]) Fact {
 	return th.fact.At(N)
 }
 
@@ -229,6 +302,6 @@ func (th solePrimeDivisorPowerThm) DepName() string { return th.entry.Name }
 
 func (th solePrimeDivisorPowerThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th solePrimeDivisorPowerThm) At(p, n Typed[Nat]) Fact {
+func (th solePrimeDivisorPowerThm) At(p, n ext.Typed[Nat]) Fact {
 	return At(th.entry, p, n)
 }

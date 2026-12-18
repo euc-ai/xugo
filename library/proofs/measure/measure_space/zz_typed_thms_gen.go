@@ -8,6 +8,7 @@ package measure_space
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/real/extended_nonneg_real"
@@ -51,7 +52,7 @@ func (th aEConjunctionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th aEConjunctionThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], P, Q Typed[Set[Type0]]) Fact {
+func (th aEConjunctionThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], P, Q ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, P, Q)
 }
 
@@ -66,7 +67,7 @@ func (th aEConjunctionThm) Read[S interface {
 	return aEConjunctionReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th aEConjunctionReading[Car0, Car1]) At[Type0 TypePhantom](P, Q Typed[Set[Type0]]) Fact {
+func (th aEConjunctionReading[Car0, Car1]) At[Type0 TypePhantom](P, Q ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(P, Q)
 }
 
@@ -82,7 +83,7 @@ func (th aECountableThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th aECountableThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], P Typed[Fun2[Nat, Type0, Bool]]) Fact {
+func (th aECountableThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], P ext.Typed[ext.Fun2[Nat, Type0, Bool]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, P)
 }
 
@@ -97,7 +98,7 @@ func (th aECountableThm) Read[S interface {
 	return aECountableReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th aECountableReading[Car0, Car1]) At[Type0 TypePhantom](P Typed[Fun2[Nat, Type0, Bool]]) Fact {
+func (th aECountableReading[Car0, Car1]) At[Type0 TypePhantom](P ext.Typed[ext.Fun2[Nat, Type0, Bool]]) Fact {
 	return th.fact.At(P)
 }
 
@@ -117,7 +118,7 @@ func (th aEEqualDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th aEEqualDefThm) At[Type0, Type1 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], f, g Typed[Fun[Type0, Type1]]) Fact {
+func (th aEEqualDefThm) At[Type0, Type1 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], f, g ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(Ω, S, μ, f, g)
 }
 
@@ -133,7 +134,7 @@ func (th aEEqualEquivalenceThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th aEEqualEquivalenceThm) At[Type0, Type1 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]]) Fact {
+func (th aEEqualEquivalenceThm) At[Type0, Type1 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(Ω, S, μ)
 }
 
@@ -160,7 +161,7 @@ func (th aEMonoThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th aEMonoThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], P, Q Typed[Set[Type0]]) Fact {
+func (th aEMonoThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], P, Q ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, P, Q)
 }
 
@@ -172,7 +173,7 @@ func (th aEMonoThm) Read(instance any) aEMonoReading {
 	return aEMonoReading{fact: Read(th.entry, instance)}
 }
 
-func (th aEMonoReading) At[Type0 TypePhantom](Q Typed[Set[Type0]]) Fact {
+func (th aEMonoReading) At[Type0 TypePhantom](Q ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(Q)
 }
 
@@ -188,7 +189,7 @@ func (th aEOfEverywhereThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th aEOfEverywhereThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], P Typed[Set[Type0]]) Fact {
+func (th aEOfEverywhereThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], P ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, P)
 }
 
@@ -203,8 +204,36 @@ func (th aEOfEverywhereThm) Read[S interface {
 	return aEOfEverywhereReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th aEOfEverywhereReading[Car0, Car1]) At[Type0 TypePhantom](P Typed[Set[Type0]]) Fact {
+func (th aEOfEverywhereReading[Car0, Car1]) At[Type0 TypePhantom](P ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(P)
+}
+
+type aEOffNullThm struct{ entry *registry.ProofEntry }
+
+func (th aEOffNullThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th aEOffNullThm) DepName() string { return th.entry.Name }
+
+func (th aEOffNullThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th aEOffNullThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th aEOffNullThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], N, P ext.Typed[ext.Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(Ω, S, μ, N, P)
+}
+
+type aEOffNullReading struct{ fact Fact }
+
+func (th aEOffNullReading) AsFact() Fact { return th.fact }
+
+func (th aEOffNullThm) Read(instance any) aEOffNullReading {
+	return aEOffNullReading{fact: Read(th.entry, instance)}
+}
+
+func (th aEOffNullReading) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], P ext.Typed[ext.Set[Type0]]) Fact {
+	return th.fact.At(Ω, μ, P)
 }
 
 type aEOffNullSetThm struct{ entry *registry.ProofEntry }
@@ -219,7 +248,7 @@ func (th aEOffNullSetThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th aEOffNullSetThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], N Typed[Set[Type0]]) Fact {
+func (th aEOffNullSetThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], N ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, N)
 }
 
@@ -231,7 +260,7 @@ func (th aEOffNullSetThm) Read(instance any) aEOffNullSetReading {
 	return aEOffNullSetReading{fact: Read(th.entry, instance)}
 }
 
-func (th aEOffNullSetReading) At[Type0 TypePhantom](Ω Typed[Set[Type0]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]]) Fact {
+func (th aEOffNullSetReading) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]]) Fact {
 	return th.fact.At(Ω, μ)
 }
 
@@ -247,7 +276,7 @@ func (th aEOperationThm) Inst(bindA, bindB, bindC, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindC, bindD)
 }
 
-func (th aEOperationThm) At[Type0, Type1, Type2, Type3 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], f, g Typed[Fun[Type0, Type1]], h, k Typed[Fun[Type0, Type2]], op Typed[Fun2[Type1, Type2, Type3]]) Fact {
+func (th aEOperationThm) At[Type0, Type1, Type2, Type3 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], f, g ext.Typed[ext.Fun[Type0, Type1]], h, k ext.Typed[ext.Fun[Type0, Type2]], op ext.Typed[ext.Fun2[Type1, Type2, Type3]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2](), TypeBinder.BindD[Type3]()).At(Ω, S, μ, f, g, h, k, op)
 }
 
@@ -262,7 +291,7 @@ func (th aEOperationThm) Read[S interface {
 	return aEOperationReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th aEOperationReading[Car0, Car1]) At[Type0, Type1, Type2, Type3 TypePhantom](f, g Typed[Fun[Type0, Type1]], h, k Typed[Fun[Type0, Type2]], op Typed[Fun2[Type1, Type2, Type3]]) Fact {
+func (th aEOperationReading[Car0, Car1]) At[Type0, Type1, Type2, Type3 TypePhantom](f, g ext.Typed[ext.Fun[Type0, Type1]], h, k ext.Typed[ext.Fun[Type0, Type2]], op ext.Typed[ext.Fun2[Type1, Type2, Type3]]) Fact {
 	return th.fact.At(f, g, h, k, op)
 }
 
@@ -282,7 +311,7 @@ func (th almostEverywhereDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th almostEverywhereDefThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], P Typed[Set[Type0]]) Fact {
+func (th almostEverywhereDefThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], P ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, P)
 }
 
@@ -298,7 +327,7 @@ func (th borelCantelliThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th borelCantelliThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], a Typed[Fun2[Nat, Type0, Bool]]) Fact {
+func (th borelCantelliThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], a ext.Typed[ext.Fun2[Nat, Type0, Bool]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, a)
 }
 
@@ -313,7 +342,7 @@ func (th borelCantelliThm) Read[S interface {
 	return borelCantelliReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th borelCantelliReading[Car0, Car1]) At[Type0 TypePhantom](a Typed[Fun2[Nat, Type0, Bool]]) Fact {
+func (th borelCantelliReading[Car0, Car1]) At[Type0 TypePhantom](a ext.Typed[ext.Fun2[Nat, Type0, Bool]]) Fact {
 	return th.fact.At(a)
 }
 
@@ -329,7 +358,7 @@ func (th diracMeasureThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th diracMeasureThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], a Typed[Type0]) Fact {
+func (th diracMeasureThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], a ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(Ω, S, a)
 }
 
@@ -341,7 +370,7 @@ func (th diracMeasureThm) Read(instance any) diracMeasureReading {
 	return diracMeasureReading{fact: Read(th.entry, instance)}
 }
 
-func (th diracMeasureReading) At[Type0 TypePhantom](a *Member[Type0, on.Any]) proof.PremiseGroup {
+func (th diracMeasureReading) At[Type0 TypePhantom](a *proof.Member[Type0, on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(a), a)
 }
 
@@ -361,7 +390,7 @@ func (th diracMeasureDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th diracMeasureDefThm) At[Type0 TypePhantom](a Typed[Type0], E Typed[Set[Type0]]) Fact {
+func (th diracMeasureDefThm) At[Type0 TypePhantom](a ext.Typed[Type0], E ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(a, E)
 }
 
@@ -381,7 +410,7 @@ func (th discreteMeasureThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th discreteMeasureThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], w Typed[Fun[Type0, ExtendedNonnegReal]]) Fact {
+func (th discreteMeasureThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], w ext.Typed[ext.Fun[Type0, ExtendedNonnegReal]]) Fact {
 	return th.Inst[Type0]().At(Ω, w)
 }
 
@@ -401,7 +430,7 @@ func (th discreteMeasureDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th discreteMeasureDefThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], w Typed[Fun[Type0, ExtendedNonnegReal]], E Typed[Set[Type0]]) Fact {
+func (th discreteMeasureDefThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], w ext.Typed[ext.Fun[Type0, ExtendedNonnegReal]], E ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(Ω, w, E)
 }
 
@@ -421,7 +450,7 @@ func (th finiteMeasureDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th finiteMeasureDefThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]]) Fact {
+func (th finiteMeasureDefThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ)
 }
 
@@ -437,7 +466,7 @@ func (th finiteMeasureSigmaFiniteThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th finiteMeasureSigmaFiniteThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]]) Fact {
+func (th finiteMeasureSigmaFiniteThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ)
 }
 
@@ -461,7 +490,7 @@ func (th measureAddDiffThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th measureAddDiffThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], s, t Typed[Set[Type0]]) Fact {
+func (th measureAddDiffThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], s, t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, s, t)
 }
 
@@ -476,7 +505,7 @@ func (th measureAddDiffThm) Read[S interface {
 	return measureAddDiffReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th measureAddDiffReading[Car0, Car1]) At[Type0 TypePhantom](s, t *Member[Set[Type0], Car1]) proof.PremiseGroup {
+func (th measureAddDiffReading[Car0, Car1]) At[Type0 TypePhantom](s, t *proof.Member[ext.Set[Type0], Car1]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(s, t), s, t)
 }
 
@@ -492,7 +521,7 @@ func (th measureAdditiveThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th measureAdditiveThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], E, D Typed[Set[Type0]]) Fact {
+func (th measureAdditiveThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], E, D ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, E, D)
 }
 
@@ -507,7 +536,7 @@ func (th measureAdditiveThm) Read[S interface {
 	return measureAdditiveReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th measureAdditiveReading[Car0, Car1]) At[Type0 TypePhantom](E, D *Member[Set[Type0], Car1]) proof.PremiseGroup {
+func (th measureAdditiveReading[Car0, Car1]) At[Type0 TypePhantom](E, D *proof.Member[ext.Set[Type0], Car1]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(E, D), E, D)
 }
 
@@ -523,7 +552,7 @@ func (th measureContinuousDecreasingThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th measureContinuousDecreasingThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], b Typed[Fun2[Nat, Type0, Bool]]) Fact {
+func (th measureContinuousDecreasingThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], b ext.Typed[ext.Fun2[Nat, Type0, Bool]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, b)
 }
 
@@ -538,7 +567,7 @@ func (th measureContinuousDecreasingThm) Read[S interface {
 	return measureContinuousDecreasingReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th measureContinuousDecreasingReading[Car0, Car1]) At[Type0 TypePhantom](b Typed[Fun2[Nat, Type0, Bool]]) Fact {
+func (th measureContinuousDecreasingReading[Car0, Car1]) At[Type0 TypePhantom](b ext.Typed[ext.Fun2[Nat, Type0, Bool]]) Fact {
 	return th.fact.At(b)
 }
 
@@ -554,7 +583,7 @@ func (th measureContinuousIncreasingThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th measureContinuousIncreasingThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], a Typed[Fun2[Nat, Type0, Bool]]) Fact {
+func (th measureContinuousIncreasingThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], a ext.Typed[ext.Fun2[Nat, Type0, Bool]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, a)
 }
 
@@ -569,7 +598,7 @@ func (th measureContinuousIncreasingThm) Read[S interface {
 	return measureContinuousIncreasingReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th measureContinuousIncreasingReading[Car0, Car1]) At[Type0 TypePhantom](a Typed[Fun2[Nat, Type0, Bool]]) Fact {
+func (th measureContinuousIncreasingReading[Car0, Car1]) At[Type0 TypePhantom](a ext.Typed[ext.Fun2[Nat, Type0, Bool]]) Fact {
 	return th.fact.At(a)
 }
 
@@ -585,7 +614,7 @@ func (th measureCountableSubadditiveThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th measureCountableSubadditiveThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], a Typed[Fun2[Nat, Type0, Bool]]) Fact {
+func (th measureCountableSubadditiveThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], a ext.Typed[ext.Fun2[Nat, Type0, Bool]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, a)
 }
 
@@ -600,7 +629,7 @@ func (th measureCountableSubadditiveThm) Read[S interface {
 	return measureCountableSubadditiveReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th measureCountableSubadditiveReading[Car0, Car1]) At[Type0 TypePhantom](a Typed[Fun2[Nat, Type0, Bool]]) Fact {
+func (th measureCountableSubadditiveReading[Car0, Car1]) At[Type0 TypePhantom](a ext.Typed[ext.Fun2[Nat, Type0, Bool]]) Fact {
 	return th.fact.At(a)
 }
 
@@ -616,7 +645,7 @@ func (th measureDeterminedByPiThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th measureDeterminedByPiThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], C, S Typed[Set[Set[Type0]]], μ, ν Typed[Fun[Set[Type0], ExtendedNonnegReal]], E Typed[Set[Type0]]) Fact {
+func (th measureDeterminedByPiThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], C, S ext.Typed[ext.Set[ext.Set[Type0]]], μ, ν ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], E ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(Ω, C, S, μ, ν, E)
 }
 
@@ -631,7 +660,7 @@ func (th measureDeterminedByPiThm) Read[S interface {
 	return measureDeterminedByPiReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th measureDeterminedByPiReading[Car0, Car1]) At[Type0 TypePhantom](C Typed[Set[Set[Type0]]], ν Typed[Fun[Set[Type0], ExtendedNonnegReal]], E *Member[Set[Type0], Car1]) proof.PremiseGroup {
+func (th measureDeterminedByPiReading[Car0, Car1]) At[Type0 TypePhantom](C ext.Typed[ext.Set[ext.Set[Type0]]], ν ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], E *proof.Member[ext.Set[Type0], Car1]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(C, ν, E), E)
 }
 
@@ -647,7 +676,7 @@ func (th measureDeterminedByPiExhaustionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th measureDeterminedByPiExhaustionThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], C, S Typed[Set[Set[Type0]]], μ, ν Typed[Fun[Set[Type0], ExtendedNonnegReal]], K Typed[Fun2[Nat, Type0, Bool]], E Typed[Set[Type0]]) Fact {
+func (th measureDeterminedByPiExhaustionThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], C, S ext.Typed[ext.Set[ext.Set[Type0]]], μ, ν ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], K ext.Typed[ext.Fun2[Nat, Type0, Bool]], E ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(Ω, C, S, μ, ν, K, E)
 }
 
@@ -662,7 +691,7 @@ func (th measureDeterminedByPiExhaustionThm) Read[S interface {
 	return measureDeterminedByPiExhaustionReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th measureDeterminedByPiExhaustionReading[Car0, Car1]) At[Type0 TypePhantom](C Typed[Set[Set[Type0]]], ν Typed[Fun[Set[Type0], ExtendedNonnegReal]], K Typed[Fun2[Nat, Type0, Bool]], E *Member[Set[Type0], Car1]) proof.PremiseGroup {
+func (th measureDeterminedByPiExhaustionReading[Car0, Car1]) At[Type0 TypePhantom](C ext.Typed[ext.Set[ext.Set[Type0]]], ν ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], K ext.Typed[ext.Fun2[Nat, Type0, Bool]], E *proof.Member[ext.Set[Type0], Car1]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(C, ν, K, E), E)
 }
 
@@ -678,7 +707,7 @@ func (th measureFiniteAdditiveThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th measureFiniteAdditiveThm) At[Type0, Type1 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], E Typed[Fun2[Type1, Type0, Bool]], k Typed[Set[Type1]]) Fact {
+func (th measureFiniteAdditiveThm) At[Type0, Type1 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], E ext.Typed[ext.Fun2[Type1, Type0, Bool]], k ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(Ω, S, μ, E, k)
 }
 
@@ -693,7 +722,7 @@ func (th measureFiniteAdditiveThm) Read[S interface {
 	return measureFiniteAdditiveReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th measureFiniteAdditiveReading[Car0, Car1]) At[Type0, Type1 TypePhantom](E Typed[Fun2[Type1, Type0, Bool]], k Typed[Set[Type1]]) Fact {
+func (th measureFiniteAdditiveReading[Car0, Car1]) At[Type0, Type1 TypePhantom](E ext.Typed[ext.Fun2[Type1, Type0, Bool]], k ext.Typed[ext.Set[Type1]]) Fact {
 	return th.fact.At(E, k)
 }
 
@@ -709,7 +738,7 @@ func (th measureFromContinuousIncreasingThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th measureFromContinuousIncreasingThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]]) Fact {
+func (th measureFromContinuousIncreasingThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ)
 }
 
@@ -721,7 +750,7 @@ func (th measureFromContinuousIncreasingThm) Read(instance any) measureFromConti
 	return measureFromContinuousIncreasingReading{fact: Read(th.entry, instance)}
 }
 
-func (th measureFromContinuousIncreasingReading) At[Type0 TypePhantom](μ Typed[Fun[Set[Type0], ExtendedNonnegReal]]) Fact {
+func (th measureFromContinuousIncreasingReading) At[Type0 TypePhantom](μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]]) Fact {
 	return th.fact.At(μ)
 }
 
@@ -737,7 +766,7 @@ func (th measureMonoThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th measureMonoThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], s, t Typed[Set[Type0]]) Fact {
+func (th measureMonoThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], s, t ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, s, t)
 }
 
@@ -752,7 +781,7 @@ func (th measureMonoThm) Read[S interface {
 	return measureMonoReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th measureMonoReading[Car0, Car1]) At[Type0 TypePhantom](s, t *Member[Set[Type0], Car1]) proof.PremiseGroup {
+func (th measureMonoReading[Car0, Car1]) At[Type0 TypePhantom](s, t *proof.Member[ext.Set[Type0], Car1]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(s, t), s, t)
 }
 
@@ -768,8 +797,28 @@ func (th measureOnThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.ProofEntry)
 }
 
-func (th measureOnThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]]) Fact {
+func (th measureOnThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ)
+}
+
+type measurePreservingDefThm struct{ entry *registry.ProofEntry }
+
+func (th measurePreservingDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th measurePreservingDefThm) DepName() string { return th.entry.Name }
+
+func (th measurePreservingDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th measurePreservingDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th measurePreservingDefThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th measurePreservingDefThm) At[Type0, Type1 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], V ext.Typed[ext.Set[Type1]], T ext.Typed[ext.Set[ext.Set[Type1]]], ν ext.Typed[ext.Fun[ext.Set[Type1], ExtendedNonnegReal]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(Ω, S, μ, V, T, ν, f)
 }
 
 type measureSigmaAlgebraThm struct{ entry *registry.ProofEntry }
@@ -784,7 +833,7 @@ func (th measureSigmaAlgebraThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th measureSigmaAlgebraThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]]) Fact {
+func (th measureSigmaAlgebraThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ)
 }
 
@@ -811,7 +860,7 @@ func (th nullCountableUnionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th nullCountableUnionThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], E Typed[Fun2[Nat, Type0, Bool]]) Fact {
+func (th nullCountableUnionThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], E ext.Typed[ext.Fun2[Nat, Type0, Bool]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, E)
 }
 
@@ -826,7 +875,7 @@ func (th nullCountableUnionThm) Read[S interface {
 	return nullCountableUnionReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th nullCountableUnionReading[Car0, Car1]) At[Type0 TypePhantom](E Typed[Fun2[Nat, Type0, Bool]]) Fact {
+func (th nullCountableUnionReading[Car0, Car1]) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Nat, Type0, Bool]]) Fact {
 	return th.fact.At(E)
 }
 
@@ -846,7 +895,7 @@ func (th nullSetDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th nullSetDefThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], E Typed[Set[Type0]]) Fact {
+func (th nullSetDefThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], E ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, E)
 }
 
@@ -862,7 +911,7 @@ func (th pushforwardMeasureThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th pushforwardMeasureThm) At[Type0, Type1 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], V Typed[Set[Type1]], T Typed[Set[Set[Type1]]], f Typed[Fun[Type0, Type1]]) Fact {
+func (th pushforwardMeasureThm) At[Type0, Type1 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], V ext.Typed[ext.Set[Type1]], T ext.Typed[ext.Set[ext.Set[Type1]]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(Ω, S, μ, V, T, f)
 }
 
@@ -877,7 +926,7 @@ func (th pushforwardMeasureThm) Read[S interface {
 	return pushforwardMeasureReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th pushforwardMeasureReading[Car0, Car1]) At[Type0, Type1 TypePhantom](V Typed[Set[Type1]], T Typed[Set[Set[Type1]]], f Typed[Fun[Type0, Type1]]) Fact {
+func (th pushforwardMeasureReading[Car0, Car1]) At[Type0, Type1 TypePhantom](V ext.Typed[ext.Set[Type1]], T ext.Typed[ext.Set[ext.Set[Type1]]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.fact.At(V, T, f)
 }
 
@@ -897,7 +946,7 @@ func (th pushforwardMeasureDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th pushforwardMeasureDefThm) At[Type0, Type1 TypePhantom](Ω Typed[Set[Type0]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], f Typed[Fun[Type0, Type1]], E Typed[Set[Type1]]) Fact {
+func (th pushforwardMeasureDefThm) At[Type0, Type1 TypePhantom](Ω ext.Typed[ext.Set[Type0]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], f ext.Typed[ext.Fun[Type0, Type1]], E ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(Ω, μ, f, E)
 }
 
@@ -913,7 +962,7 @@ func (th restrictMeasureThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th restrictMeasureThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], E Typed[Set[Type0]]) Fact {
+func (th restrictMeasureThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], E ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, E)
 }
 
@@ -928,7 +977,7 @@ func (th restrictMeasureThm) Read[S interface {
 	return restrictMeasureReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th restrictMeasureReading[Car0, Car1]) At[Type0 TypePhantom](E *Member[Set[Type0], Car1]) proof.PremiseGroup {
+func (th restrictMeasureReading[Car0, Car1]) At[Type0 TypePhantom](E *proof.Member[ext.Set[Type0], Car1]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(E), E)
 }
 
@@ -948,7 +997,7 @@ func (th restrictMeasureDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th restrictMeasureDefThm) At[Type0 TypePhantom](μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], E, U Typed[Set[Type0]]) Fact {
+func (th restrictMeasureDefThm) At[Type0 TypePhantom](μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], E, U ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(μ, E, U)
 }
 
@@ -964,7 +1013,7 @@ func (th restrictMeasureOnCarrierThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th restrictMeasureOnCarrierThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], E Typed[Set[Type0]]) Fact {
+func (th restrictMeasureOnCarrierThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], E ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, E)
 }
 
@@ -979,7 +1028,7 @@ func (th restrictMeasureOnCarrierThm) Read[S interface {
 	return restrictMeasureOnCarrierReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th restrictMeasureOnCarrierReading[Car0, Car1]) At[Type0 TypePhantom](E *Member[Set[Type0], Car1]) proof.PremiseGroup {
+func (th restrictMeasureOnCarrierReading[Car0, Car1]) At[Type0 TypePhantom](E *proof.Member[ext.Set[Type0], Car1]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(E), E)
 }
 
@@ -999,7 +1048,7 @@ func (th sigmaFiniteDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th sigmaFiniteDefThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]]) Fact {
+func (th sigmaFiniteDefThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ)
 }
 
@@ -1015,7 +1064,7 @@ func (th sigmaFiniteIncreasingCoverThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th sigmaFiniteIncreasingCoverThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]]) Fact {
+func (th sigmaFiniteIncreasingCoverThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ)
 }
 
@@ -1039,7 +1088,7 @@ func (th subSigmaMeasureThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th subSigmaMeasureThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], G Typed[Set[Set[Type0]]]) Fact {
+func (th subSigmaMeasureThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], G ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, G)
 }
 
@@ -1054,6 +1103,6 @@ func (th subSigmaMeasureThm) Read[S interface {
 	return subSigmaMeasureReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th subSigmaMeasureReading[Car0, Car1]) At[Type0 TypePhantom](G Typed[Set[Set[Type0]]]) Fact {
+func (th subSigmaMeasureReading[Car0, Car1]) At[Type0 TypePhantom](G ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.fact.At(G)
 }

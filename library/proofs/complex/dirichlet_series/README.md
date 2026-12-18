@@ -57,6 +57,12 @@ $\lvert n^{-s} - (n+1)^{-s} \rvert \le \lvert s \rvert \cdot n^{-\operatorname{R
 | `BoundedSumsConverge` | `∀a:(num → complex). ∀B:real. ∀s:complex. ∀N:num. (∀M:num. \|Σ_{k∈1 .. M} a(k)\| ≤ B) ∧ &0 < re(s) ∧ 0 < N ⇒ ∃v:complex. dirichlet_sums(a, s, v) ∧ \|v - Σ_{n∈1 .. N} a(n) * complex_cpow(&n, -s)\| ≤ &2 * B * \|s\| / (re(s) * real_rpow(&N, re(s)))` |
 | `DirichletSeriesAtInfinity` | `∀a:(num → complex). ∀B ε:real. (∀n:num. \|a(n)\| ≤ B) ∧ &0 < ε ⇒ ∃c:real. ∀σ:real. c ≤ σ ⇒ \|dirichlet_series(a, &σ) - a(1)\| < ε` |
 
+## Sums grouped by an index ([finite_fibres.go](finite_fibres.go))
+
+| Member | Statement |
+|---|---|
+| `DirichletSumsByFiniteFibres` | For an index map N positive on J with finite fibres, the terms N(j)^(−s) over J have as unordered sum the Dirichlet series of the fibre sizes, when that series also converges at re(s). |
+
 ## Holomorphy (holomorphy.go)
 
 The terms are entire functions of s, and so is each partial sum. On an
@@ -110,4 +116,4 @@ family.go's header and the constitution's.
 
 | Member | Statement |
 |---|---|
-| `LandauSingularity` | [H24](../../../erh_card_graph.md#h24) A Dirichlet series with nonnegative real coefficients and finite convergence abscissa c has no holomorphic continuation through the real point c. — card |
+| `LandauSingularity` | A Dirichlet series with nonnegative real coefficients and finite convergence abscissa c has no holomorphic continuation through the real point c. — card |

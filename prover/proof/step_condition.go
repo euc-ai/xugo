@@ -578,11 +578,10 @@ func (c *conditioner) groundStage(root *GoalStackNode, bareKey core.PropKey, bar
 				}
 				return
 			}
-			// The entry no longer locates its hyps on this leaf (an
-			// engine change since it was recorded — applyPlanEntry
-			// panics in strict mode, so reaching here is live mode):
-			// fall through to a fresh search, whose success overwrites
-			// the stale entry.
+			// The entry no longer applies to this leaf, which stands as
+			// it stood (applyPlanEntry panics in strict mode, so reaching
+			// here is live mode): fall through to a fresh search, whose
+			// success overwrites the stale entry.
 		}
 	}
 	if c.env.RequireCNFCacheHit || storedPlansOnly(c.ctx) {
@@ -731,25 +730,58 @@ func (c *conditioner) clearReplaced(root *GoalStackNode, replaced []core.Term) {
 	if leaf == nil {
 		return
 	}
+	if idxs := replacedIndices(leaf.Goal, replaced); len(idxs) > 0 {
+		ApplyClearHyps(leaf, idxs)
+	}
+}
+
+// replacedIndices is where goal holds the listed sources, each located
+// by α-key; one it does not hold is left out.
+func replacedIndices(goal Prop, replaced []core.Term) []int {
 	var idxs []int
 	for _, r := range replaced {
-		if idx, err := findHypIndex(leaf.Goal, r); err == nil {
+		if idx, err := findHypIndex(goal, r); err == nil {
 			idxs = append(idxs, idx)
 		}
 	}
-	if len(idxs) > 0 {
-		ApplyClearHyps(leaf, idxs)
+	return idxs
+}
+
+// planLanding is the leaf a plan's two steps leave of goal — the batch
+// specs with its sources kept, then the clear of replaced — computed
+// with no step run on a node and nothing read in a proof's scope: the
+// specialize takes the record equations of its instances' normal form
+// through the installed fallback, as a step outside any proof does
+// (tactic.InstanceNormal), and its derivation is dropped. goal itself
+// where neither step applies.
+func planLanding(goal Prop, specs []SpecializeHyp, replaced []core.Term) Prop {
+	if len(specs) > 0 {
+		if grounded := (_SpecializeStep{specs: specs, keepSources: true}).apply(goal); grounded != nil {
+			goal = grounded.ChildGoal(0)
+		}
 	}
+	if idxs := replacedIndices(goal, replaced); len(idxs) > 0 {
+		if cleared := (_ClearHypsStep{hypIndices: idxs}).apply(goal); cleared != nil {
+			goal = cleared.ChildGoal(0)
+		}
+	}
+	return goal
 }
 
 // applyPlanEntry replays one recorded conditioning plan on the working
 // leaf: locate each grounding's hyp by α-key, apply the batch (sources
 // kept), clear the recorded replaced set, and verify the leaf landed
-// on the recorded conditioned key. Pre-validates every grounding
-// BEFORE mutating, so a stale entry in live mode returns false with
-// the leaf untouched (the caller then searches fresh); in strict mode
-// any divergence panics — the recorded row's conditioning no longer
-// reproduces, which is an engine drift to fix, never to re-search.
+// on the recorded conditioned key.
+//
+// An entry that no longer applies — a hyp it grounds is gone, a witness
+// tuple no longer fits its binders, its steps no longer land on the key
+// it records — is the recording of another leaf under this one's key,
+// or of a stage that conditioned otherwise. In strict mode it panics:
+// the recorded row's conditioning no longer reproduces, which is an
+// engine drift to fix, never to re-search. In live mode every one of
+// these is asked BEFORE the leaf is stepped, the landing by planLanding,
+// so a stale entry returns false with the leaf untouched and no read
+// left in the proof's record, and the caller searches fresh.
 func (c *conditioner) applyPlanEntry(root *GoalStackNode,
 	leaf *GoalStackNode, entry *ByConditionPlanProto) bool {
 	strict := c.env.RequireCNFCacheHit
@@ -769,10 +801,15 @@ func (c *conditioner) applyPlanEntry(root *GoalStackNode,
 		return t.Substitute(back...)
 	}
 	fail := func(format string, args ...any) bool {
+		reason := fmt.Sprintf(format, args...)
 		if strict {
-			panic(fmt.Sprintf("By[S4]: the recorded conditioning plan no longer applies — "+
-				format+"\nThe executor no longer reproduces the recorded grounding "+
-				"(engine drift): re-record the member; do NOT re-search at replay.", args...))
+			panic("By[S4]: the recorded conditioning plan no longer applies — " +
+				reason + "\nThe executor no longer reproduces the recorded grounding " +
+				"(engine drift): re-record the member; do NOT re-search at replay.")
+		}
+		if c.s4 != nil {
+			c.s4.describe = append(c.s4.describe,
+				"passed over the stored conditioning plan, which no longer applies — "+reason)
 		}
 		return false
 	}
@@ -800,12 +837,6 @@ func (c *conditioner) applyPlanEntry(root *GoalStackNode,
 		descs = append(descs, fmt.Sprintf("applied recorded grounding of %s",
 			clipRunes(ext.PrintTerm(hypTerm), 60)))
 	}
-	if len(specs) > 0 {
-		// A false return means every instance is already resident —
-		// deterministic on the recorded leaf, so replay reproduces
-		// whichever way record time went; proceed to the clears.
-		ApplySpecialize(leaf, specs, true)
-	}
 	var replaced []core.Term
 	for ri, r := range entry.Replaced {
 		t := term(r)
@@ -813,6 +844,19 @@ func (c *conditioner) applyPlanEntry(root *GoalStackNode,
 			return fail("replaced entry %d has no term in the plan pool", ri)
 		}
 		replaced = append(replaced, t)
+	}
+	// Where a fresh search can take the entry's place, the landing is
+	// asked before the leaf is stepped.
+	if !strict && entry.ConditionedGoalKey != "" {
+		if lands := string(planKey(planLanding(leaf.Goal, specs, replaced))); lands != entry.ConditionedGoalKey {
+			return fail("its steps land on %s, and it records conditioned key %s", lands, entry.ConditionedGoalKey)
+		}
+	}
+	if len(specs) > 0 {
+		// A false return means every instance is already resident —
+		// deterministic on the recorded leaf, so replay reproduces
+		// whichever way record time went; proceed to the clears.
+		ApplySpecialize(leaf, specs, true)
 	}
 	c.clearReplaced(root, replaced)
 	if entry.ConditionedGoalKey != "" {
@@ -822,9 +866,11 @@ func (c *conditioner) applyPlanEntry(root *GoalStackNode,
 			if wl != nil {
 				got = string(planKey(wl.Goal))
 			}
-			// Post-mutation divergence cannot fall back to a fresh
-			// search (the leaf is already transformed): loud in both
-			// modes, naming the drift.
+			// A live run asked planLanding first: the steps land on the
+			// leaf where they landed there.
+			Assert(strict)
+			// The leaf is stepped, and a strict replay searches for
+			// nothing: loud, naming the drift.
 			panic(fmt.Sprintf("By[S4]: applying the recorded conditioning plan landed on %s, "+
 				"but the plan records conditioned key %s — the executor no longer reproduces "+
 				"the recorded conditioning (engine drift): re-record the member.",

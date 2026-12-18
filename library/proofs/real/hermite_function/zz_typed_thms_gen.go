@@ -8,6 +8,7 @@ package hermite_function
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -21,7 +22,7 @@ func (th hermiteDerivativeThm) DepName() string { return th.entry.Name }
 
 func (th hermiteDerivativeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th hermiteDerivativeThm) At(k Typed[Nat], x Typed[Real]) Fact {
+func (th hermiteDerivativeThm) At(k ext.Typed[Nat], x ext.Typed[Real]) Fact {
 	return At(th.entry, k, x)
 }
 
@@ -37,7 +38,7 @@ func (th hermiteFunctionDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th hermiteFunctionDefThm) At(n Typed[Nat], α Typed[Fun[Nat, Nat]], x Typed[Fun[Nat, Real]]) Fact {
+func (th hermiteFunctionDefThm) At(n ext.Typed[Nat], α ext.Typed[ext.Fun[Nat, Nat]], x ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, n, α, x)
 }
 
@@ -49,7 +50,7 @@ func (th hermiteLadderThm) DepName() string { return th.entry.Name }
 
 func (th hermiteLadderThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th hermiteLadderThm) At(n Typed[Nat], α Typed[Fun[Nat, Nat]], i Typed[Nat], x Typed[Fun[Nat, Real]]) Fact {
+func (th hermiteLadderThm) At(n ext.Typed[Nat], α ext.Typed[ext.Fun[Nat, Nat]], i ext.Typed[Nat], x ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, n, α, i, x)
 }
 
@@ -61,7 +62,7 @@ func (th hermiteLadderThm) Read(instance any) hermiteLadderReading {
 	return hermiteLadderReading{fact: Read(th.entry, instance)}
 }
 
-func (th hermiteLadderReading) At(α Typed[Fun[Nat, Nat]], x Typed[Fun[Nat, Real]]) Fact {
+func (th hermiteLadderReading) At(α ext.Typed[ext.Fun[Nat, Nat]], x ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return th.fact.At(α, x)
 }
 
@@ -73,7 +74,7 @@ func (th hermiteOrthogonalityThm) DepName() string { return th.entry.Name }
 
 func (th hermiteOrthogonalityThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th hermiteOrthogonalityThm) At(j, k Typed[Nat]) Fact {
+func (th hermiteOrthogonalityThm) At(j, k ext.Typed[Nat]) Fact {
 	return At(th.entry, j, k)
 }
 
@@ -85,7 +86,7 @@ func (th hermiteOrthonormalThm) DepName() string { return th.entry.Name }
 
 func (th hermiteOrthonormalThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th hermiteOrthonormalThm) At(n Typed[Nat], α, β Typed[Fun[Nat, Nat]]) Fact {
+func (th hermiteOrthonormalThm) At(n ext.Typed[Nat], α, β ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return At(th.entry, n, α, β)
 }
 
@@ -101,7 +102,7 @@ func (th hermitePolynomialDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th hermitePolynomialDefThm) At(k Typed[Nat], x Typed[Real]) Fact {
+func (th hermitePolynomialDefThm) At(k ext.Typed[Nat], x ext.Typed[Real]) Fact {
 	return At(th.entry, k, x)
 }
 
@@ -113,6 +114,6 @@ func (th hermiteRecurrenceThm) DepName() string { return th.entry.Name }
 
 func (th hermiteRecurrenceThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th hermiteRecurrenceThm) At(k Typed[Nat], x Typed[Real]) Fact {
+func (th hermiteRecurrenceThm) At(k ext.Typed[Nat], x ext.Typed[Real]) Fact {
 	return At(th.entry, k, x)
 }

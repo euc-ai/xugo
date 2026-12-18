@@ -8,6 +8,7 @@ package dyadic_integers
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -65,7 +66,7 @@ func (th dyadicIntegerEmbeddingDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th dyadicIntegerEmbeddingDefThm) At(a Typed[Int], k Typed[Nat]) Fact {
+func (th dyadicIntegerEmbeddingDefThm) At(a ext.Typed[Int], k ext.Typed[Nat]) Fact {
 	return At(th.entry, a, k)
 }
 
@@ -81,6 +82,6 @@ func (th dyadicSeriesDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th dyadicSeriesDefThm) At(a Typed[Fun[Nat, Int]], k Typed[Nat]) Fact {
+func (th dyadicSeriesDefThm) At(a ext.Typed[ext.Fun[Nat, Int]], k ext.Typed[Nat]) Fact {
 	return At(th.entry, a, k)
 }

@@ -8,6 +8,7 @@ package hedge_criterion
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/relations/graph/dag"
@@ -34,7 +35,7 @@ func (th classMarginalsParityThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th classMarginalsParityThm) At[Type0 TypePhantom](O, X, Y, T Typed[Set[Type0]], L, M Typed[Fun[Set[Type0], Real]]) Fact {
+func (th classMarginalsParityThm) At[Type0 TypePhantom](O, X, Y, T ext.Typed[ext.Set[Type0]], L, M ext.Typed[ext.Fun[ext.Set[Type0], Real]]) Fact {
 	return th.Inst[Type0]().At(O, X, Y, T, L, M)
 }
 
@@ -46,7 +47,7 @@ func (th classMarginalsParityThm) Read(instance any) classMarginalsParityReading
 	return classMarginalsParityReading{fact: Read(th.entry, instance)}
 }
 
-func (th classMarginalsParityReading) At[Type0 TypePhantom](X, Y, T Typed[Set[Type0]], L, M Typed[Fun[Set[Type0], Real]]) Fact {
+func (th classMarginalsParityReading) At[Type0 TypePhantom](X, Y, T ext.Typed[ext.Set[Type0]], L, M ext.Typed[ext.Fun[ext.Set[Type0], Real]]) Fact {
 	return th.fact.At(X, Y, T, L, M)
 }
 
@@ -62,7 +63,7 @@ func (th doDerivationCompleteThm) Inst(bindI, bindB, bindA TypeBinding) Fact {
 	return Inst(th.entry, bindI, bindB, bindA)
 }
 
-func (th doDerivationCompleteThm) At[Type0, Type1, Type2 TypePhantom](V Typed[Set[Type0]], E Typed[Fun2[Type0, Type0, Bool]], O Typed[Set[Type0]], D Typed[Fun2[Type0, Type1, Bool]], X, Y Typed[Set[Type0]]) Fact {
+func (th doDerivationCompleteThm) At[Type0, Type1, Type2 TypePhantom](V ext.Typed[ext.Set[Type0]], E ext.Typed[ext.Fun2[Type0, Type0, Bool]], O ext.Typed[ext.Set[Type0]], D ext.Typed[ext.Fun2[Type0, Type1, Bool]], X, Y ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindI[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindA[Type2]()).At(V, E, O, D, X, Y)
 }
 
@@ -77,7 +78,7 @@ func (th doDerivationCompleteThm) Read[S interface {
 	return doDerivationCompleteReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th doDerivationCompleteReading[Car0]) At[Type0, Type1 TypePhantom](O Typed[Set[Type0]], D Typed[Fun2[Type0, Type1, Bool]], X, Y Typed[Set[Type0]]) Fact {
+func (th doDerivationCompleteReading[Car0]) At[Type0, Type1 TypePhantom](O ext.Typed[ext.Set[Type0]], D ext.Typed[ext.Fun2[Type0, Type1, Bool]], X, Y ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(O, D, X, Y)
 }
 
@@ -93,7 +94,7 @@ func (th dyadicNetworkRealizedThm) Inst(bindI, bindB, bindA TypeBinding) Fact {
 	return Inst(th.entry, bindI, bindB, bindA)
 }
 
-func (th dyadicNetworkRealizedThm) At[Type0, Type1, Type2 TypePhantom](V Typed[Set[Type0]], E Typed[Fun2[Type0, Type0, Bool]], S Typed[Fun2[Type0, Type1, Bool]], d Typed[Fun[Type0, Type1]], m Typed[Nat], κ Typed[Fun3[Type0, Fun[Type0, Type1], Type1, Nat]]) Fact {
+func (th dyadicNetworkRealizedThm) At[Type0, Type1, Type2 TypePhantom](V ext.Typed[ext.Set[Type0]], E ext.Typed[ext.Fun2[Type0, Type0, Bool]], S ext.Typed[ext.Fun2[Type0, Type1, Bool]], d ext.Typed[ext.Fun[Type0, Type1]], m ext.Typed[Nat], κ ext.Typed[ext.Fun3[Type0, ext.Fun[Type0, Type1], Type1, Nat]]) Fact {
 	return th.Inst(TypeBinder.BindI[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindA[Type2]()).At(V, E, S, d, m, κ)
 }
 
@@ -108,7 +109,7 @@ func (th dyadicNetworkRealizedThm) Read[S interface {
 	return dyadicNetworkRealizedReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th dyadicNetworkRealizedReading[Car0]) At[Type0, Type1 TypePhantom](S Typed[Fun2[Type0, Type1, Bool]], d Typed[Fun[Type0, Type1]], m Typed[Nat], κ Typed[Fun3[Type0, Fun[Type0, Type1], Type1, Nat]]) Fact {
+func (th dyadicNetworkRealizedReading[Car0]) At[Type0, Type1 TypePhantom](S ext.Typed[ext.Fun2[Type0, Type1, Bool]], d ext.Typed[ext.Fun[Type0, Type1]], m ext.Typed[Nat], κ ext.Typed[ext.Fun3[Type0, ext.Fun[Type0, Type1], Type1, Nat]]) Fact {
 	return th.fact.At(S, d, m, κ)
 }
 
@@ -124,7 +125,7 @@ func (th forestSignProgramThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th forestSignProgramThm) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], O, F, R, U Typed[Set[Type0]], Ed Typed[Set[Prod[Type0, Type0]]], Λ Typed[Set[Prod[Prod[Type0, Type0], Set[Type0]]]], τ Typed[Fun[Type0, Type0]], W, κ Typed[Fun2[Type0, Set[Type0], Real]], α Typed[Fun[Type0, Real]], m Typed[Nat]) Fact {
+func (th forestSignProgramThm) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], O, F, R, U ext.Typed[ext.Set[Type0]], Ed ext.Typed[ext.Set[ext.Prod[Type0, Type0]]], Λ ext.Typed[ext.Set[ext.Prod[ext.Prod[Type0, Type0], ext.Set[Type0]]]], τ ext.Typed[ext.Fun[Type0, Type0]], W, κ ext.Typed[ext.Fun2[Type0, ext.Set[Type0], Real]], α ext.Typed[ext.Fun[Type0, Real]], m ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(E, O, F, R, U, Ed, Λ, τ, W, κ, α, m)
 }
 
@@ -136,7 +137,7 @@ func (th forestSignProgramThm) Read(instance any) forestSignProgramReading {
 	return forestSignProgramReading{fact: Read(th.entry, instance)}
 }
 
-func (th forestSignProgramReading) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], F, R, U Typed[Set[Type0]], Ed Typed[Set[Prod[Type0, Type0]]], Λ Typed[Set[Prod[Prod[Type0, Type0], Set[Type0]]]], τ Typed[Fun[Type0, Type0]], W, κ Typed[Fun2[Type0, Set[Type0], Real]], α Typed[Fun[Type0, Real]], m Typed[Nat]) Fact {
+func (th forestSignProgramReading) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], F, R, U ext.Typed[ext.Set[Type0]], Ed ext.Typed[ext.Set[ext.Prod[Type0, Type0]]], Λ ext.Typed[ext.Set[ext.Prod[ext.Prod[Type0, Type0], ext.Set[Type0]]]], τ ext.Typed[ext.Fun[Type0, Type0]], W, κ ext.Typed[ext.Fun2[Type0, ext.Set[Type0], Real]], α ext.Typed[ext.Fun[Type0, Real]], m ext.Typed[Nat]) Fact {
 	return th.fact.At(E, F, R, U, Ed, Λ, τ, W, κ, α, m)
 }
 
@@ -152,7 +153,7 @@ func (th hedgeCriterionThm) Inst(bindI, bindB, bindA TypeBinding) Fact {
 	return Inst(th.entry, bindI, bindB, bindA)
 }
 
-func (th hedgeCriterionThm) At[Type0, Type1, Type2 TypePhantom](V Typed[Set[Type0]], E Typed[Fun2[Type0, Type0, Bool]], O Typed[Set[Type0]], D Typed[Fun2[Type0, Type1, Bool]], X, Y Typed[Set[Type0]]) Fact {
+func (th hedgeCriterionThm) At[Type0, Type1, Type2 TypePhantom](V ext.Typed[ext.Set[Type0]], E ext.Typed[ext.Fun2[Type0, Type0, Bool]], O ext.Typed[ext.Set[Type0]], D ext.Typed[ext.Fun2[Type0, Type1, Bool]], X, Y ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindI[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindA[Type2]()).At(V, E, O, D, X, Y)
 }
 
@@ -167,7 +168,7 @@ func (th hedgeCriterionThm) Read[S interface {
 	return hedgeCriterionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th hedgeCriterionReading[Car0]) At[Type0, Type1 TypePhantom](O Typed[Set[Type0]], D Typed[Fun2[Type0, Type1, Bool]], X, Y Typed[Set[Type0]]) Fact {
+func (th hedgeCriterionReading[Car0]) At[Type0, Type1 TypePhantom](O ext.Typed[ext.Set[Type0]], D ext.Typed[ext.Fun2[Type0, Type1, Bool]], X, Y ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(O, D, X, Y)
 }
 
@@ -183,7 +184,7 @@ func (th hedgeForestDataThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th hedgeForestDataThm) At[Type0 TypePhantom](V Typed[Set[Type0]], E Typed[Fun2[Type0, Type0, Bool]], O, X, Y, F, F_ Typed[Set[Type0]]) Fact {
+func (th hedgeForestDataThm) At[Type0 TypePhantom](V ext.Typed[ext.Set[Type0]], E ext.Typed[ext.Fun2[Type0, Type0, Bool]], O, X, Y, F, F_ ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(V, E, O, X, Y, F, F_)
 }
 
@@ -198,7 +199,7 @@ func (th hedgeForestDataThm) Read[S interface {
 	return hedgeForestDataReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th hedgeForestDataReading[Car0]) At[Type0 TypePhantom](O, X, Y, F, F_ Typed[Set[Type0]]) Fact {
+func (th hedgeForestDataReading[Car0]) At[Type0 TypePhantom](O, X, Y, F, F_ ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(O, X, Y, F, F_)
 }
 
@@ -214,7 +215,7 @@ func (th hedgeNotIdentifiableThm) Inst(bindI, bindB, bindA TypeBinding) Fact {
 	return Inst(th.entry, bindI, bindB, bindA)
 }
 
-func (th hedgeNotIdentifiableThm) At[Type0, Type1, Type2 TypePhantom](V Typed[Set[Type0]], E Typed[Fun2[Type0, Type0, Bool]], O Typed[Set[Type0]], D Typed[Fun2[Type0, Type1, Bool]], X, Y, F, F_ Typed[Set[Type0]]) Fact {
+func (th hedgeNotIdentifiableThm) At[Type0, Type1, Type2 TypePhantom](V ext.Typed[ext.Set[Type0]], E ext.Typed[ext.Fun2[Type0, Type0, Bool]], O ext.Typed[ext.Set[Type0]], D ext.Typed[ext.Fun2[Type0, Type1, Bool]], X, Y, F, F_ ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindI[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindA[Type2]()).At(V, E, O, D, X, Y, F, F_)
 }
 
@@ -229,7 +230,7 @@ func (th hedgeNotIdentifiableThm) Read[S interface {
 	return hedgeNotIdentifiableReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th hedgeNotIdentifiableReading[Car0]) At[Type0, Type1 TypePhantom](O Typed[Set[Type0]], D Typed[Fun2[Type0, Type1, Bool]], X, Y, F, F_ Typed[Set[Type0]]) Fact {
+func (th hedgeNotIdentifiableReading[Car0]) At[Type0, Type1 TypePhantom](O ext.Typed[ext.Set[Type0]], D ext.Typed[ext.Fun2[Type0, Type1, Bool]], X, Y, F, F_ ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(O, D, X, Y, F, F_)
 }
 
@@ -245,7 +246,7 @@ func (th hedgeSpinProgramsExistThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th hedgeSpinProgramsExistThm) At[Type0 TypePhantom](V Typed[Set[Type0]], E Typed[Fun2[Type0, Type0, Bool]], O, X, Y, F, F_ Typed[Set[Type0]]) Fact {
+func (th hedgeSpinProgramsExistThm) At[Type0 TypePhantom](V ext.Typed[ext.Set[Type0]], E ext.Typed[ext.Fun2[Type0, Type0, Bool]], O, X, Y, F, F_ ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(V, E, O, X, Y, F, F_)
 }
 
@@ -260,7 +261,7 @@ func (th hedgeSpinProgramsExistThm) Read[S interface {
 	return hedgeSpinProgramsExistReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th hedgeSpinProgramsExistReading[Car0]) At[Type0 TypePhantom](O, X, Y, F, F_ Typed[Set[Type0]]) Fact {
+func (th hedgeSpinProgramsExistReading[Car0]) At[Type0 TypePhantom](O, X, Y, F, F_ ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(O, X, Y, F, F_)
 }
 
@@ -276,7 +277,7 @@ func (th idcReductionThm) Inst(bindI, bindB, bindA TypeBinding) Fact {
 	return Inst(th.entry, bindI, bindB, bindA)
 }
 
-func (th idcReductionThm) At[Type0, Type1, Type2 TypePhantom](V Typed[Set[Type0]], E Typed[Fun2[Type0, Type0, Bool]], O Typed[Set[Type0]], D Typed[Fun2[Type0, Type1, Bool]], X, Y, W Typed[Set[Type0]]) Fact {
+func (th idcReductionThm) At[Type0, Type1, Type2 TypePhantom](V ext.Typed[ext.Set[Type0]], E ext.Typed[ext.Fun2[Type0, Type0, Bool]], O ext.Typed[ext.Set[Type0]], D ext.Typed[ext.Fun2[Type0, Type1, Bool]], X, Y, W ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindI[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindA[Type2]()).At(V, E, O, D, X, Y, W)
 }
 
@@ -291,7 +292,7 @@ func (th idcReductionThm) Read[S interface {
 	return idcReductionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th idcReductionReading[Car0]) At[Type0, Type1 TypePhantom](O Typed[Set[Type0]], D Typed[Fun2[Type0, Type1, Bool]], X, Y, W Typed[Set[Type0]]) Fact {
+func (th idcReductionReading[Car0]) At[Type0, Type1 TypePhantom](O ext.Typed[ext.Set[Type0]], D ext.Typed[ext.Fun2[Type0, Type1, Bool]], X, Y, W ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(O, D, X, Y, W)
 }
 
@@ -307,7 +308,7 @@ func (th projectionKernelsRealizedThm) Inst(bindI, bindB, bindC, bindA TypeBindi
 	return Inst(th.entry, bindI, bindB, bindC, bindA)
 }
 
-func (th projectionKernelsRealizedThm) At[Type0, Type1, Type2, Type3 TypePhantom](V Typed[Set[Type0]], E Typed[Fun2[Type0, Type0, Bool]], O Typed[Set[Type0]], D Typed[Fun2[Type0, Type1, Bool]], Λ Typed[Set[Type2]], N Typed[Fun2[Type2, Type0, Bool]], m Typed[Nat], K Typed[Fun[Type0, Fun3[Fun[Type0, Type1], Set[Type2], Type1, Nat]]]) Fact {
+func (th projectionKernelsRealizedThm) At[Type0, Type1, Type2, Type3 TypePhantom](V ext.Typed[ext.Set[Type0]], E ext.Typed[ext.Fun2[Type0, Type0, Bool]], O ext.Typed[ext.Set[Type0]], D ext.Typed[ext.Fun2[Type0, Type1, Bool]], Λ ext.Typed[ext.Set[Type2]], N ext.Typed[ext.Fun2[Type2, Type0, Bool]], m ext.Typed[Nat], K ext.Typed[ext.Fun[Type0, ext.Fun3[ext.Fun[Type0, Type1], ext.Set[Type2], Type1, Nat]]]) Fact {
 	return th.Inst(TypeBinder.BindI[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2](), TypeBinder.BindA[Type3]()).At(V, E, O, D, Λ, N, m, K)
 }
 
@@ -322,7 +323,7 @@ func (th projectionKernelsRealizedThm) Read[S interface {
 	return projectionKernelsRealizedReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th projectionKernelsRealizedReading[Car0]) At[Type0, Type1, Type2 TypePhantom](O Typed[Set[Type0]], D Typed[Fun2[Type0, Type1, Bool]], Λ Typed[Set[Type2]], N Typed[Fun2[Type2, Type0, Bool]], m Typed[Nat], K Typed[Fun[Type0, Fun3[Fun[Type0, Type1], Set[Type2], Type1, Nat]]]) Fact {
+func (th projectionKernelsRealizedReading[Car0]) At[Type0, Type1, Type2 TypePhantom](O ext.Typed[ext.Set[Type0]], D ext.Typed[ext.Fun2[Type0, Type1, Bool]], Λ ext.Typed[ext.Set[Type2]], N ext.Typed[ext.Fun2[Type2, Type0, Bool]], m ext.Typed[Nat], K ext.Typed[ext.Fun[Type0, ext.Fun3[ext.Fun[Type0, Type1], ext.Set[Type2], Type1, Nat]]]) Fact {
 	return th.fact.At(O, D, Λ, N, m, K)
 }
 
@@ -338,7 +339,7 @@ func (th spinProgramRealizedThm) Inst(bindI, bindB, bindA, bindC TypeBinding) Fa
 	return Inst(th.entry, bindI, bindB, bindA, bindC)
 }
 
-func (th spinProgramRealizedThm) At[Type0, Type1, Type2, Type3 TypePhantom](V Typed[Set[Type0]], E Typed[Fun2[Type0, Type0, Bool]], O Typed[Set[Type0]], D Typed[Fun2[Type0, Type1, Bool]], a Typed[Fun[Type0, Type1]]) Fact {
+func (th spinProgramRealizedThm) At[Type0, Type1, Type2, Type3 TypePhantom](V ext.Typed[ext.Set[Type0]], E ext.Typed[ext.Fun2[Type0, Type0, Bool]], O ext.Typed[ext.Set[Type0]], D ext.Typed[ext.Fun2[Type0, Type1, Bool]], a ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindI[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindA[Type2](), TypeBinder.BindC[Type3]()).At(V, E, O, D, a)
 }
 
@@ -353,7 +354,7 @@ func (th spinProgramRealizedThm) Read[S interface {
 	return spinProgramRealizedReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th spinProgramRealizedReading[Car0]) At[Type0, Type1 TypePhantom](O Typed[Set[Type0]], D Typed[Fun2[Type0, Type1, Bool]], a Typed[Fun[Type0, Type1]]) Fact {
+func (th spinProgramRealizedReading[Car0]) At[Type0, Type1 TypePhantom](O ext.Typed[ext.Set[Type0]], D ext.Typed[ext.Fun2[Type0, Type1, Bool]], a ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.fact.At(O, D, a)
 }
 
@@ -369,7 +370,7 @@ func (th stepSignTelescopeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th stepSignTelescopeThm) At[Type0 TypePhantom](F, R, A Typed[Set[Type0]], τ Typed[Fun[Type0, Type0]], z Typed[Fun[Type0, Real]]) Fact {
+func (th stepSignTelescopeThm) At[Type0 TypePhantom](F, R, A ext.Typed[ext.Set[Type0]], τ ext.Typed[ext.Fun[Type0, Type0]], z ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(F, R, A, τ, z)
 }
 
@@ -381,7 +382,7 @@ func (th stepSignTelescopeThm) Read(instance any) stepSignTelescopeReading {
 	return stepSignTelescopeReading{fact: Read(th.entry, instance)}
 }
 
-func (th stepSignTelescopeReading) At[Type0 TypePhantom](R, A Typed[Set[Type0]], τ Typed[Fun[Type0, Type0]], z Typed[Fun[Type0, Real]]) Fact {
+func (th stepSignTelescopeReading) At[Type0 TypePhantom](R, A ext.Typed[ext.Set[Type0]], τ ext.Typed[ext.Fun[Type0, Type0]], z ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(R, A, τ, z)
 }
 
@@ -397,7 +398,7 @@ func (th connectedSpinAverageThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th connectedSpinAverageThm) At[Type0 TypePhantom](F Typed[Set[Type0]], Ed Typed[Set[Prod[Type0, Type0]]], S Typed[Set[Type0]]) Fact {
+func (th connectedSpinAverageThm) At[Type0 TypePhantom](F ext.Typed[ext.Set[Type0]], Ed ext.Typed[ext.Set[ext.Prod[Type0, Type0]]], S ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(F, Ed, S)
 }
 
@@ -409,7 +410,7 @@ func (th connectedSpinAverageThm) Read(instance any) connectedSpinAverageReading
 	return connectedSpinAverageReading{fact: Read(th.entry, instance)}
 }
 
-func (th connectedSpinAverageReading) At[Type0 TypePhantom](F, S Typed[Set[Type0]]) Fact {
+func (th connectedSpinAverageReading) At[Type0 TypePhantom](F, S ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(F, S)
 }
 
@@ -425,7 +426,7 @@ func (th edgeSetConnectedGraphThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th edgeSetConnectedGraphThm) At[Type0 TypePhantom](F Typed[Set[Type0]], Ed Typed[Set[Prod[Type0, Type0]]]) Fact {
+func (th edgeSetConnectedGraphThm) At[Type0 TypePhantom](F ext.Typed[ext.Set[Type0]], Ed ext.Typed[ext.Set[ext.Prod[Type0, Type0]]]) Fact {
 	return th.Inst[Type0]().At(F, Ed)
 }
 
@@ -437,7 +438,7 @@ func (th edgeSetConnectedGraphThm) Read(instance any) edgeSetConnectedGraphReadi
 	return edgeSetConnectedGraphReading{fact: Read(th.entry, instance)}
 }
 
-func (th edgeSetConnectedGraphReading) At[Type0 TypePhantom](F Typed[Set[Type0]]) Fact {
+func (th edgeSetConnectedGraphReading) At[Type0 TypePhantom](F ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(F)
 }
 
@@ -453,7 +454,7 @@ func (th forestSignLawThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th forestSignLawThm) At[Type0 TypePhantom](O, X, F, R, U Typed[Set[Type0]], Ed Typed[Set[Prod[Type0, Type0]]], Λ Typed[Set[Prod[Prod[Type0, Type0], Set[Type0]]]], τ Typed[Fun[Type0, Type0]], W, κ Typed[Fun2[Type0, Set[Type0], Real]], α Typed[Fun[Type0, Real]], z Typed[Set[Type0]]) Fact {
+func (th forestSignLawThm) At[Type0 TypePhantom](O, X, F, R, U ext.Typed[ext.Set[Type0]], Ed ext.Typed[ext.Set[ext.Prod[Type0, Type0]]], Λ ext.Typed[ext.Set[ext.Prod[ext.Prod[Type0, Type0], ext.Set[Type0]]]], τ ext.Typed[ext.Fun[Type0, Type0]], W, κ ext.Typed[ext.Fun2[Type0, ext.Set[Type0], Real]], α ext.Typed[ext.Fun[Type0, Real]], z ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(O, X, F, R, U, Ed, Λ, τ, W, κ, α, z)
 }
 
@@ -465,7 +466,7 @@ func (th forestSignLawThm) Read(instance any) forestSignLawReading {
 	return forestSignLawReading{fact: Read(th.entry, instance)}
 }
 
-func (th forestSignLawReading) At[Type0 TypePhantom](X, F, R, U Typed[Set[Type0]], Ed Typed[Set[Prod[Type0, Type0]]], Λ Typed[Set[Prod[Prod[Type0, Type0], Set[Type0]]]], τ Typed[Fun[Type0, Type0]], W, κ Typed[Fun2[Type0, Set[Type0], Real]], α Typed[Fun[Type0, Real]], z Typed[Set[Type0]]) Fact {
+func (th forestSignLawReading) At[Type0 TypePhantom](X, F, R, U ext.Typed[ext.Set[Type0]], Ed ext.Typed[ext.Set[ext.Prod[Type0, Type0]]], Λ ext.Typed[ext.Set[ext.Prod[ext.Prod[Type0, Type0], ext.Set[Type0]]]], τ ext.Typed[ext.Fun[Type0, Type0]], W, κ ext.Typed[ext.Fun2[Type0, ext.Set[Type0], Real]], α ext.Typed[ext.Fun[Type0, Real]], z ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(X, F, R, U, Ed, Λ, τ, W, κ, α, z)
 }
 
@@ -485,7 +486,7 @@ func (th forestSignMeanDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th forestSignMeanDefThm) At[Type0 TypePhantom](W, κ Typed[Fun2[Type0, Set[Type0], Real]], α Typed[Fun[Type0, Real]], F, R, U Typed[Set[Type0]], Ed Typed[Set[Prod[Type0, Type0]]], τ Typed[Fun[Type0, Type0]], v Typed[Type0], z Typed[Set[Type0]], σ Typed[Set[Prod[Prod[Type0, Type0], Set[Type0]]]]) Fact {
+func (th forestSignMeanDefThm) At[Type0 TypePhantom](W, κ ext.Typed[ext.Fun2[Type0, ext.Set[Type0], Real]], α ext.Typed[ext.Fun[Type0, Real]], F, R, U ext.Typed[ext.Set[Type0]], Ed ext.Typed[ext.Set[ext.Prod[Type0, Type0]]], τ ext.Typed[ext.Fun[Type0, Type0]], v ext.Typed[Type0], z ext.Typed[ext.Set[Type0]], σ ext.Typed[ext.Set[ext.Prod[ext.Prod[Type0, Type0], ext.Set[Type0]]]]) Fact {
 	return th.Inst[Type0]().At(W, κ, α, F, R, U, Ed, τ, v, z, σ)
 }
 
@@ -501,7 +502,7 @@ func (th forestSignMeanLocalThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th forestSignMeanLocalThm) At[Type0 TypePhantom](F, R, U Typed[Set[Type0]], Ed Typed[Set[Prod[Type0, Type0]]], τ Typed[Fun[Type0, Type0]], W, κ Typed[Fun2[Type0, Set[Type0], Real]], α Typed[Fun[Type0, Real]], v Typed[Type0], z Typed[Set[Type0]], σ, σ_ Typed[Set[Prod[Prod[Type0, Type0], Set[Type0]]]]) Fact {
+func (th forestSignMeanLocalThm) At[Type0 TypePhantom](F, R, U ext.Typed[ext.Set[Type0]], Ed ext.Typed[ext.Set[ext.Prod[Type0, Type0]]], τ ext.Typed[ext.Fun[Type0, Type0]], W, κ ext.Typed[ext.Fun2[Type0, ext.Set[Type0], Real]], α ext.Typed[ext.Fun[Type0, Real]], v ext.Typed[Type0], z ext.Typed[ext.Set[Type0]], σ, σ_ ext.Typed[ext.Set[ext.Prod[ext.Prod[Type0, Type0], ext.Set[Type0]]]]) Fact {
 	return th.Inst[Type0]().At(F, R, U, Ed, τ, W, κ, α, v, z, σ, σ_)
 }
 
@@ -517,7 +518,7 @@ func (th forestTrackProductThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th forestTrackProductThm) At[Type0 TypePhantom](F, R, A Typed[Set[Type0]], τ Typed[Fun[Type0, Type0]], W, κ Typed[Fun2[Type0, Set[Type0], Real]], α Typed[Fun[Type0, Real]], z Typed[Set[Type0]]) Fact {
+func (th forestTrackProductThm) At[Type0 TypePhantom](F, R, A ext.Typed[ext.Set[Type0]], τ ext.Typed[ext.Fun[Type0, Type0]], W, κ ext.Typed[ext.Fun2[Type0, ext.Set[Type0], Real]], α ext.Typed[ext.Fun[Type0, Real]], z ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(F, R, A, τ, W, κ, α, z)
 }
 
@@ -529,7 +530,7 @@ func (th forestTrackProductThm) Read(instance any) forestTrackProductReading {
 	return forestTrackProductReading{fact: Read(th.entry, instance)}
 }
 
-func (th forestTrackProductReading) At[Type0 TypePhantom](R, A Typed[Set[Type0]], τ Typed[Fun[Type0, Type0]], W, κ Typed[Fun2[Type0, Set[Type0], Real]], α Typed[Fun[Type0, Real]], z Typed[Set[Type0]]) Fact {
+func (th forestTrackProductReading) At[Type0 TypePhantom](R, A ext.Typed[ext.Set[Type0]], τ ext.Typed[ext.Fun[Type0, Type0]], W, κ ext.Typed[ext.Fun2[Type0, ext.Set[Type0], Real]], α ext.Typed[ext.Fun[Type0, Real]], z ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(R, A, τ, W, κ, α, z)
 }
 
@@ -545,7 +546,7 @@ func (th incidenceProductSwapThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th incidenceProductSwapThm) At[Type0 TypePhantom](Ed Typed[Set[Prod[Type0, Type0]]], S Typed[Set[Type0]], f Typed[Fun[Prod[Type0, Type0], Real]]) Fact {
+func (th incidenceProductSwapThm) At[Type0 TypePhantom](Ed ext.Typed[ext.Set[ext.Prod[Type0, Type0]]], S ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[ext.Prod[Type0, Type0], Real]]) Fact {
 	return th.Inst[Type0]().At(Ed, S, f)
 }
 
@@ -557,7 +558,7 @@ func (th incidenceProductSwapThm) Read(instance any) incidenceProductSwapReading
 	return incidenceProductSwapReading{fact: Read(th.entry, instance)}
 }
 
-func (th incidenceProductSwapReading) At[Type0 TypePhantom](S Typed[Set[Type0]], f Typed[Fun[Prod[Type0, Type0], Real]]) Fact {
+func (th incidenceProductSwapReading) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[ext.Prod[Type0, Type0], Real]]) Fact {
 	return th.fact.At(S, f)
 }
 
@@ -573,7 +574,7 @@ func (th routeParitySumThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th routeParitySumThm) At[Type0 TypePhantom](N, H, R, T Typed[Set[Type0]], τ Typed[Fun[Type0, Type0]], β Typed[Real]) Fact {
+func (th routeParitySumThm) At[Type0 TypePhantom](N, H, R, T ext.Typed[ext.Set[Type0]], τ ext.Typed[ext.Fun[Type0, Type0]], β ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(N, H, R, T, τ, β)
 }
 
@@ -585,7 +586,7 @@ func (th routeParitySumThm) Read(instance any) routeParitySumReading {
 	return routeParitySumReading{fact: Read(th.entry, instance)}
 }
 
-func (th routeParitySumReading) At[Type0 TypePhantom](H, R, T Typed[Set[Type0]], τ Typed[Fun[Type0, Type0]], β Typed[Real]) Fact {
+func (th routeParitySumReading) At[Type0 TypePhantom](H, R, T ext.Typed[ext.Set[Type0]], τ ext.Typed[ext.Fun[Type0, Type0]], β ext.Typed[Real]) Fact {
 	return th.fact.At(H, R, T, τ, β)
 }
 
@@ -605,7 +606,7 @@ func (th signLawDefThm) Inst(bindI, bindC TypeBinding) Fact {
 	return Inst(th.entry, bindI, bindC)
 }
 
-func (th signLawDefThm) At[Type0, Type1 TypePhantom](O Typed[Set[Type0]], Λ Typed[Set[Type1]], g Typed[Fun3[Type0, Set[Type0], Set[Type1], Real]], X, z Typed[Set[Type0]]) Fact {
+func (th signLawDefThm) At[Type0, Type1 TypePhantom](O ext.Typed[ext.Set[Type0]], Λ ext.Typed[ext.Set[Type1]], g ext.Typed[ext.Fun3[Type0, ext.Set[Type0], ext.Set[Type1], Real]], X, z ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindI[Type0](), TypeBinder.BindC[Type1]()).At(O, Λ, g, X, z)
 }
 
@@ -621,7 +622,7 @@ func (th signLawOnReadLabelsThm) Inst(bindI, bindC TypeBinding) Fact {
 	return Inst(th.entry, bindI, bindC)
 }
 
-func (th signLawOnReadLabelsThm) At[Type0, Type1 TypePhantom](O, X Typed[Set[Type0]], Λ, Γ Typed[Set[Type1]], g Typed[Fun3[Type0, Set[Type0], Set[Type1], Real]], z Typed[Set[Type0]]) Fact {
+func (th signLawOnReadLabelsThm) At[Type0, Type1 TypePhantom](O, X ext.Typed[ext.Set[Type0]], Λ, Γ ext.Typed[ext.Set[Type1]], g ext.Typed[ext.Fun3[Type0, ext.Set[Type0], ext.Set[Type1], Real]], z ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindI[Type0](), TypeBinder.BindC[Type1]()).At(O, X, Λ, Γ, g, z)
 }
 
@@ -633,7 +634,7 @@ func (th signLawOnReadLabelsThm) Read(instance any) signLawOnReadLabelsReading {
 	return signLawOnReadLabelsReading{fact: Read(th.entry, instance)}
 }
 
-func (th signLawOnReadLabelsReading) At[Type0, Type1 TypePhantom](O, X Typed[Set[Type0]], Γ Typed[Set[Type1]], g Typed[Fun3[Type0, Set[Type0], Set[Type1], Real]], z Typed[Set[Type0]]) Fact {
+func (th signLawOnReadLabelsReading) At[Type0, Type1 TypePhantom](O, X ext.Typed[ext.Set[Type0]], Γ ext.Typed[ext.Set[Type1]], g ext.Typed[ext.Fun3[Type0, ext.Set[Type0], ext.Set[Type1], Real]], z ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(O, X, Γ, g, z)
 }
 
@@ -649,7 +650,7 @@ func (th signProductUnitThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th signProductUnitThm) At[Type0 TypePhantom](S, z Typed[Set[Type0]]) Fact {
+func (th signProductUnitThm) At[Type0 TypePhantom](S, z ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(S, z)
 }
 
@@ -669,7 +670,7 @@ func (th signProgramDefThm) Inst(bindI, bindC TypeBinding) Fact {
 	return Inst(th.entry, bindI, bindC)
 }
 
-func (th signProgramDefThm) At[Type0, Type1 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], O Typed[Set[Type0]], Λ Typed[Set[Type1]], N Typed[Fun2[Type1, Type0, Bool]], g Typed[Fun3[Type0, Set[Type0], Set[Type1], Real]]) Fact {
+func (th signProgramDefThm) At[Type0, Type1 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], O ext.Typed[ext.Set[Type0]], Λ ext.Typed[ext.Set[Type1]], N ext.Typed[ext.Fun2[Type1, Type0, Bool]], g ext.Typed[ext.Fun3[Type0, ext.Set[Type0], ext.Set[Type1], Real]]) Fact {
 	return th.Inst(TypeBinder.BindI[Type0](), TypeBinder.BindC[Type1]()).At(E, O, Λ, N, g)
 }
 
@@ -685,7 +686,7 @@ func (th singleTrackExpansionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th singleTrackExpansionThm) At[Type0 TypePhantom](F, G Typed[Set[Type0]], Ed Typed[Set[Prod[Type0, Type0]]], c, t Typed[Fun[Type0, Real]]) Fact {
+func (th singleTrackExpansionThm) At[Type0 TypePhantom](F, G ext.Typed[ext.Set[Type0]], Ed ext.Typed[ext.Set[ext.Prod[Type0, Type0]]], c, t ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(F, G, Ed, c, t)
 }
 
@@ -697,7 +698,7 @@ func (th singleTrackExpansionThm) Read(instance any) singleTrackExpansionReading
 	return singleTrackExpansionReading{fact: Read(th.entry, instance)}
 }
 
-func (th singleTrackExpansionReading) At[Type0 TypePhantom](F, G Typed[Set[Type0]], c, t Typed[Fun[Type0, Real]]) Fact {
+func (th singleTrackExpansionReading) At[Type0 TypePhantom](F, G ext.Typed[ext.Set[Type0]], c, t ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(F, G, c, t)
 }
 
@@ -713,7 +714,7 @@ func (th spinTrackExpansionThm) Inst(bindI, bindC TypeBinding) Fact {
 	return Inst(th.entry, bindI, bindC)
 }
 
-func (th spinTrackExpansionThm) At[Type0, Type1 TypePhantom](F, G Typed[Set[Type0]], Ed Typed[Set[Prod[Type0, Type0]]], Θ Typed[Set[Type1]], c Typed[Fun[Type0, Real]], t Typed[Fun2[Type0, Type1, Real]]) Fact {
+func (th spinTrackExpansionThm) At[Type0, Type1 TypePhantom](F, G ext.Typed[ext.Set[Type0]], Ed ext.Typed[ext.Set[ext.Prod[Type0, Type0]]], Θ ext.Typed[ext.Set[Type1]], c ext.Typed[ext.Fun[Type0, Real]], t ext.Typed[ext.Fun2[Type0, Type1, Real]]) Fact {
 	return th.Inst(TypeBinder.BindI[Type0](), TypeBinder.BindC[Type1]()).At(F, G, Ed, Θ, c, t)
 }
 
@@ -725,7 +726,7 @@ func (th spinTrackExpansionThm) Read(instance any) spinTrackExpansionReading {
 	return spinTrackExpansionReading{fact: Read(th.entry, instance)}
 }
 
-func (th spinTrackExpansionReading) At[Type0, Type1 TypePhantom](F, G Typed[Set[Type0]], Θ Typed[Set[Type1]], c Typed[Fun[Type0, Real]], t Typed[Fun2[Type0, Type1, Real]]) Fact {
+func (th spinTrackExpansionReading) At[Type0, Type1 TypePhantom](F, G ext.Typed[ext.Set[Type0]], Θ ext.Typed[ext.Set[Type1]], c ext.Typed[ext.Fun[Type0, Real]], t ext.Typed[ext.Fun2[Type0, Type1, Real]]) Fact {
 	return th.fact.At(F, G, Θ, c, t)
 }
 
@@ -741,7 +742,7 @@ func (th trackSumSplitThm) Inst(bindI, bindC TypeBinding) Fact {
 	return Inst(th.entry, bindI, bindC)
 }
 
-func (th trackSumSplitThm) At[Type0, Type1 TypePhantom](Ed Typed[Set[Prod[Type0, Type0]]], Θ Typed[Set[Type1]], θ Typed[Type1], Y, Z Typed[Set[Prod[Prod[Type0, Type0], Type1]]], t Typed[Fun[Type1, Real]], v Typed[Type0]) Fact {
+func (th trackSumSplitThm) At[Type0, Type1 TypePhantom](Ed ext.Typed[ext.Set[ext.Prod[Type0, Type0]]], Θ ext.Typed[ext.Set[Type1]], θ ext.Typed[Type1], Y, Z ext.Typed[ext.Set[ext.Prod[ext.Prod[Type0, Type0], Type1]]], t ext.Typed[ext.Fun[Type1, Real]], v ext.Typed[Type0]) Fact {
 	return th.Inst(TypeBinder.BindI[Type0](), TypeBinder.BindC[Type1]()).At(Ed, Θ, θ, Y, Z, t, v)
 }
 
@@ -753,6 +754,6 @@ func (th trackSumSplitThm) Read(instance any) trackSumSplitReading {
 	return trackSumSplitReading{fact: Read(th.entry, instance)}
 }
 
-func (th trackSumSplitReading) At[Type0, Type1 TypePhantom](Ed Typed[Set[Prod[Type0, Type0]]], θ Typed[Type1], Y, Z Typed[Set[Prod[Prod[Type0, Type0], Type1]]], t Typed[Fun[Type1, Real]], v Typed[Type0]) Fact {
+func (th trackSumSplitReading) At[Type0, Type1 TypePhantom](Ed ext.Typed[ext.Set[ext.Prod[Type0, Type0]]], θ ext.Typed[Type1], Y, Z ext.Typed[ext.Set[ext.Prod[ext.Prod[Type0, Type0], Type1]]], t ext.Typed[ext.Fun[Type1, Real]], v ext.Typed[Type0]) Fact {
 	return th.fact.At(Ed, θ, Y, Z, t, v)
 }

@@ -8,6 +8,7 @@ package covering_space
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -25,7 +26,7 @@ func (th coveringFundamentalMapInjectiveThm) Inst(bindA, bindB TypeBinding) Fact
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th coveringFundamentalMapInjectiveThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], p Typed[Fun[Type0, Type1]], e Typed[Type0]) Fact {
+func (th coveringFundamentalMapInjectiveThm) At[Type0, Type1 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], S ext.Typed[ext.Set[ext.Set[Type1]]], p ext.Typed[ext.Fun[Type0, Type1]], e ext.Typed[Type0]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, S, p, e)
 }
 
@@ -37,7 +38,7 @@ func (th coveringFundamentalMapInjectiveThm) Read(instance any) coveringFundamen
 	return coveringFundamentalMapInjectiveReading{fact: Read(th.entry, instance)}
 }
 
-func (th coveringFundamentalMapInjectiveReading) At[Type0 TypePhantom](e Typed[Type0]) Fact {
+func (th coveringFundamentalMapInjectiveReading) At[Type0 TypePhantom](e ext.Typed[Type0]) Fact {
 	return th.fact.At(e)
 }
 
@@ -57,7 +58,7 @@ func (th coveringMapDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th coveringMapDefThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], p Typed[Fun[Type0, Type1]]) Fact {
+func (th coveringMapDefThm) At[Type0, Type1 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], S ext.Typed[ext.Set[ext.Set[Type1]]], p ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, S, p)
 }
 
@@ -77,7 +78,7 @@ func (th evenlyCoveredDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th evenlyCoveredDefThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], p Typed[Fun[Type0, Type1]], u Typed[Set[Type1]]) Fact {
+func (th evenlyCoveredDefThm) At[Type0, Type1 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], S ext.Typed[ext.Set[ext.Set[Type1]]], p ext.Typed[ext.Fun[Type0, Type1]], u ext.Typed[ext.Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, S, p, u)
 }
 
@@ -93,7 +94,7 @@ func (th liftUniqueThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindC)
 }
 
-func (th liftUniqueThm) At[Type0, Type1, Type2 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], p Typed[Fun[Type0, Type1]], R Typed[Set[Set[Type2]]], f, g Typed[Fun[Type2, Type0]], z, y Typed[Type2]) Fact {
+func (th liftUniqueThm) At[Type0, Type1, Type2 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], S ext.Typed[ext.Set[ext.Set[Type1]]], p ext.Typed[ext.Fun[Type0, Type1]], R ext.Typed[ext.Set[ext.Set[Type2]]], f, g ext.Typed[ext.Fun[Type2, Type0]], z, y ext.Typed[Type2]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(T, S, p, R, f, g, z, y)
 }
 
@@ -105,7 +106,7 @@ func (th liftUniqueThm) Read(instance any) liftUniqueReading {
 	return liftUniqueReading{fact: Read(th.entry, instance)}
 }
 
-func (th liftUniqueReading) At[Type0, Type2 TypePhantom](R Typed[Set[Set[Type2]]], f, g Typed[Fun[Type2, Type0]], z, y Typed[Type2]) Fact {
+func (th liftUniqueReading) At[Type0, Type2 TypePhantom](R ext.Typed[ext.Set[ext.Set[Type2]]], f, g ext.Typed[ext.Fun[Type2, Type0]], z, y ext.Typed[Type2]) Fact {
 	return th.fact.At(R, f, g, z, y)
 }
 
@@ -121,7 +122,7 @@ func (th liftsLocallyAgreeOrDifferThm) Inst(bindA, bindB, bindC TypeBinding) Fac
 	return Inst(th.entry, bindA, bindB, bindC)
 }
 
-func (th liftsLocallyAgreeOrDifferThm) At[Type0, Type1, Type2 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], p Typed[Fun[Type0, Type1]], R Typed[Set[Set[Type2]]], f, g Typed[Fun[Type2, Type0]], q Typed[Type2]) Fact {
+func (th liftsLocallyAgreeOrDifferThm) At[Type0, Type1, Type2 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], S ext.Typed[ext.Set[ext.Set[Type1]]], p ext.Typed[ext.Fun[Type0, Type1]], R ext.Typed[ext.Set[ext.Set[Type2]]], f, g ext.Typed[ext.Fun[Type2, Type0]], q ext.Typed[Type2]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(T, S, p, R, f, g, q)
 }
 
@@ -133,7 +134,7 @@ func (th liftsLocallyAgreeOrDifferThm) Read(instance any) liftsLocallyAgreeOrDif
 	return liftsLocallyAgreeOrDifferReading{fact: Read(th.entry, instance)}
 }
 
-func (th liftsLocallyAgreeOrDifferReading) At[Type0, Type2 TypePhantom](R Typed[Set[Set[Type2]]], f, g Typed[Fun[Type2, Type0]], q Typed[Type2]) Fact {
+func (th liftsLocallyAgreeOrDifferReading) At[Type0, Type2 TypePhantom](R ext.Typed[ext.Set[ext.Set[Type2]]], f, g ext.Typed[ext.Fun[Type2, Type0]], q ext.Typed[Type2]) Fact {
 	return th.fact.At(R, f, g, q)
 }
 
@@ -149,7 +150,7 @@ func (th pathHomotopyLiftingThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th pathHomotopyLiftingThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], p Typed[Fun[Type0, Type1]], g, h Typed[Fun[Real, Type1]], g_, h_ Typed[Fun[Real, Type0]]) Fact {
+func (th pathHomotopyLiftingThm) At[Type0, Type1 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], S ext.Typed[ext.Set[ext.Set[Type1]]], p ext.Typed[ext.Fun[Type0, Type1]], g, h ext.Typed[ext.Fun[Real, Type1]], g_, h_ ext.Typed[ext.Fun[Real, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, S, p, g, h, g_, h_)
 }
 
@@ -161,7 +162,7 @@ func (th pathHomotopyLiftingThm) Read(instance any) pathHomotopyLiftingReading {
 	return pathHomotopyLiftingReading{fact: Read(th.entry, instance)}
 }
 
-func (th pathHomotopyLiftingReading) At[Type0, Type1 TypePhantom](g, h Typed[Fun[Real, Type1]], g_, h_ Typed[Fun[Real, Type0]]) Fact {
+func (th pathHomotopyLiftingReading) At[Type0, Type1 TypePhantom](g, h ext.Typed[ext.Fun[Real, Type1]], g_, h_ ext.Typed[ext.Fun[Real, Type0]]) Fact {
 	return th.fact.At(g, h, g_, h_)
 }
 
@@ -177,7 +178,7 @@ func (th pathLiftingThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th pathLiftingThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], p Typed[Fun[Type0, Type1]], g Typed[Fun[Real, Type1]], e Typed[Type0]) Fact {
+func (th pathLiftingThm) At[Type0, Type1 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], S ext.Typed[ext.Set[ext.Set[Type1]]], p ext.Typed[ext.Fun[Type0, Type1]], g ext.Typed[ext.Fun[Real, Type1]], e ext.Typed[Type0]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, S, p, g, e)
 }
 
@@ -189,7 +190,7 @@ func (th pathLiftingThm) Read(instance any) pathLiftingReading {
 	return pathLiftingReading{fact: Read(th.entry, instance)}
 }
 
-func (th pathLiftingReading) At[Type0, Type1 TypePhantom](g Typed[Fun[Real, Type1]], e Typed[Type0]) Fact {
+func (th pathLiftingReading) At[Type0, Type1 TypePhantom](g ext.Typed[ext.Fun[Real, Type1]], e ext.Typed[Type0]) Fact {
 	return th.fact.At(g, e)
 }
 
@@ -205,7 +206,7 @@ func (th squareLiftingThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th squareLiftingThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], p Typed[Fun[Type0, Type1]], H Typed[Fun[Prod[Real, Real], Type1]], e Typed[Type0]) Fact {
+func (th squareLiftingThm) At[Type0, Type1 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], S ext.Typed[ext.Set[ext.Set[Type1]]], p ext.Typed[ext.Fun[Type0, Type1]], H ext.Typed[ext.Fun[ext.Prod[Real, Real], Type1]], e ext.Typed[Type0]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, S, p, H, e)
 }
 
@@ -217,6 +218,6 @@ func (th squareLiftingThm) Read(instance any) squareLiftingReading {
 	return squareLiftingReading{fact: Read(th.entry, instance)}
 }
 
-func (th squareLiftingReading) At[Type0, Type1 TypePhantom](H Typed[Fun[Prod[Real, Real], Type1]], e Typed[Type0]) Fact {
+func (th squareLiftingReading) At[Type0, Type1 TypePhantom](H ext.Typed[ext.Fun[ext.Prod[Real, Real], Type1]], e ext.Typed[Type0]) Fact {
 	return th.fact.At(H, e)
 }

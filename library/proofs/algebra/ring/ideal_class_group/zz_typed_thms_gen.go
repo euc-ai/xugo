@@ -8,6 +8,7 @@ package ideal_class_group
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -43,7 +44,7 @@ func (th idealClassDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th idealClassDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], S, I Typed[Set[Type0]]) Fact {
+func (th idealClassDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], S, I ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(R, S, I)
 }
 
@@ -59,7 +60,7 @@ func (th idealClassEqIffScaleThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th idealClassEqIffScaleThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, I, J Typed[Set[Type0]]) Fact {
+func (th idealClassEqIffScaleThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, I, J ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, S, I, J)
 }
 
@@ -74,7 +75,7 @@ func (th idealClassEqIffScaleThm) Read[S interface {
 	return idealClassEqIffScaleReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th idealClassEqIffScaleReading[Car0]) At[Type0 TypePhantom](S, I, J Typed[Set[Type0]]) Fact {
+func (th idealClassEqIffScaleReading[Car0]) At[Type0 TypePhantom](S, I, J ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S, I, J)
 }
 
@@ -90,7 +91,7 @@ func (th idealClassMulThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th idealClassMulThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, I, J Typed[Set[Type0]]) Fact {
+func (th idealClassMulThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S, I, J ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, S, I, J)
 }
 
@@ -105,7 +106,7 @@ func (th idealClassMulThm) Read[S interface {
 	return idealClassMulReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th idealClassMulReading[Car0]) At[Type0 TypePhantom](S, I, J Typed[Set[Type0]]) Fact {
+func (th idealClassMulReading[Car0]) At[Type0 TypePhantom](S, I, J ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S, I, J)
 }
 
@@ -125,7 +126,7 @@ func (th idealClassesDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th idealClassesDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], S Typed[Set[Type0]]) Fact {
+func (th idealClassesDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(R, S)
 }
 
@@ -141,7 +142,7 @@ func (th integralClassRepresentativeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integralClassRepresentativeThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S Typed[Set[Type0]], c Typed[Set[Set[Type0]]]) Fact {
+func (th integralClassRepresentativeThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S ext.Typed[ext.Set[Type0]], c ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(L, S, c)
 }
 
@@ -156,7 +157,7 @@ func (th integralClassRepresentativeThm) Read[S interface {
 	return integralClassRepresentativeReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th integralClassRepresentativeReading[Car0]) At[Type0 TypePhantom](S Typed[Set[Type0]], c Typed[Set[Set[Type0]]]) Fact {
+func (th integralClassRepresentativeReading[Car0]) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], c ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.fact.At(S, c)
 }
 
@@ -172,7 +173,7 @@ func (th invertibleIdealClassGroupAbelianThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th invertibleIdealClassGroupAbelianThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S Typed[Set[Type0]]) Fact {
+func (th invertibleIdealClassGroupAbelianThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, S)
 }
 
@@ -187,7 +188,7 @@ func (th invertibleIdealClassGroupAbelianThm) Read[S interface {
 	return invertibleIdealClassGroupAbelianReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th invertibleIdealClassGroupAbelianReading[Car0]) At[Type0 TypePhantom](S Typed[Set[Type0]]) Fact {
+func (th invertibleIdealClassGroupAbelianReading[Car0]) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S)
 }
 
@@ -203,7 +204,7 @@ func (th invertibleIdealsAbelianGroupThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th invertibleIdealsAbelianGroupThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S Typed[Set[Type0]]) Fact {
+func (th invertibleIdealsAbelianGroupThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, S)
 }
 
@@ -218,7 +219,7 @@ func (th invertibleIdealsAbelianGroupThm) Read[S interface {
 	return invertibleIdealsAbelianGroupReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th invertibleIdealsAbelianGroupReading[Car0]) At[Type0 TypePhantom](S Typed[Set[Type0]]) Fact {
+func (th invertibleIdealsAbelianGroupReading[Car0]) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S)
 }
 
@@ -238,7 +239,7 @@ func (th invertibleIdealsDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th invertibleIdealsDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], S Typed[Set[Type0]]) Fact {
+func (th invertibleIdealsDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(R, S)
 }
 
@@ -258,7 +259,7 @@ func (th principalFractionalIdealsDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th principalFractionalIdealsDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], S Typed[Set[Type0]]) Fact {
+func (th principalFractionalIdealsDefThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], S ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(R, S)
 }
 
@@ -274,7 +275,7 @@ func (th principalIdealsSubgroupThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th principalIdealsSubgroupThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S Typed[Set[Type0]]) Fact {
+func (th principalIdealsSubgroupThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], S ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, S)
 }
 
@@ -289,6 +290,6 @@ func (th principalIdealsSubgroupThm) Read[S interface {
 	return principalIdealsSubgroupReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th principalIdealsSubgroupReading[Car0]) At[Type0 TypePhantom](S Typed[Set[Type0]]) Fact {
+func (th principalIdealsSubgroupReading[Car0]) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(S)
 }

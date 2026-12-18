@@ -966,3 +966,53 @@ var NonnegIntegralZeroVanishes = nonnegIntegralZeroVanishesThm{family.Add(regist
 				ByArith(total, outer, middle, half, stretch))
 		}),
 })}
+
+// IntegralUpperEndMonotone — the integral of a continuous function from a fixed start
+// grows with its upper end wherever the function is not negative beyond the lower one:
+// from x to y the integral over the added piece is not negative.
+var IntegralUpperEndMonotone = integralUpperEndMonotoneThm{family.Add(registry.ProofEntry{
+	Name: "IntegralUpperEndMonotone",
+	Key:  "prop_9956c8f7857a63c6",
+	Build: family.Theorem(Statement{
+		Binders: "∀f:(real → real). ∀a x y:real.",
+		Hypotheses: []string{
+			"real_continuous_on(⟦a, y⟧, f)",
+			"a ≤ x",
+			"x ≤ y",
+			"∀t:real. x ≤ t ∧ t ≤ y ⇒ &0 ≤ f(t)",
+		},
+		Conclusion: "real_integral(f, a, x) ≤ real_integral(f, a, y)",
+	}, func(
+		arg *Argument,
+		f *Arrow[Real, Real],
+		a, x, y *Expr[Real],
+		continuous, start, ordered, positive Fact,
+	) {
+		integrable := arg.Have(
+			"f has an integral from x to y",
+			"real_has_integral(f, x, y, real_integral(f, x, y))",
+			By(
+				continuous,
+				start,
+				ordered,
+				At(real_order_ring.LessEqRefl, y),
+				At(SubintervalHasIntegral, f, a, y, x, y)))
+		added := arg.Have(
+			"the integral over the added piece is not negative",
+			"&0 ≤ real_integral(f, x, y)",
+			By(
+				positive,
+				integrable,
+				At(RiemannIntegralNonneg, f, x, y, arg.TermAs[Real]("real_integral(f, x, y)"))))
+		arg.Show(
+			"the integral to y is the integral to x plus the added piece",
+			ByArith(
+				continuous,
+				added,
+				start,
+				ordered,
+				At(real_order_ring.LessEqRefl, a),
+				At(real_order_ring.LessEqRefl, y),
+				At(IntegralAdditive, f, a, y, a, x, y)))
+	}),
+})}

@@ -8,6 +8,7 @@ package truncated_witt
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/algebraic_closure"
@@ -40,7 +41,7 @@ func (th truncatedWittAdditionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th truncatedWittAdditionThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], q, e Typed[Nat]) Fact {
+func (th truncatedWittAdditionThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], q, e ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(F, q, e)
 }
 
@@ -55,7 +56,7 @@ func (th truncatedWittAdditionThm) Read[S interface {
 	return truncatedWittAdditionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th truncatedWittAdditionReading[Car0]) At(q, e Typed[Nat]) Fact {
+func (th truncatedWittAdditionReading[Car0]) At(q, e ext.Typed[Nat]) Fact {
 	return th.fact.At(q, e)
 }
 
@@ -75,7 +76,7 @@ func (th wittAdditionDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th wittAdditionDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], q, e Typed[Nat], G Typed[GroupOps[Fun[Nat, Type0]]]) Fact {
+func (th wittAdditionDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], q, e ext.Typed[Nat], G ext.Typed[GroupOps[ext.Fun[Nat, Type0]]]) Fact {
 	return th.Inst[Type0]().At(F, q, e, G)
 }
 
@@ -91,7 +92,7 @@ func (th wittPackingThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th wittPackingThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], q, e, n Typed[Nat]) Fact {
+func (th wittPackingThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], q, e, n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(F, q, e, n)
 }
 
@@ -106,6 +107,6 @@ func (th wittPackingThm) Read[S interface {
 	return wittPackingReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th wittPackingReading[Car0]) At(q, e, n Typed[Nat]) Fact {
+func (th wittPackingReading[Car0]) At(q, e, n ext.Typed[Nat]) Fact {
 	return th.fact.At(q, e, n)
 }

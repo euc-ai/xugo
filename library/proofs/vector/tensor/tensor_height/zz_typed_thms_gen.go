@@ -7,6 +7,7 @@
 package tensor_height
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
@@ -35,7 +36,7 @@ func (th amplifyThm) DepName() string { return th.entry.Name }
 
 func (th amplifyThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th amplifyThm) At(K Typed[FieldOps[Complex]], S Typed[Set[Fun[Nat, Real]]], T Typed[SiteTensor[Complex, Fun[Nat, Real]]], H Typed[Fun[SiteTensor[Complex, Fun[Nat, Real]], Real]], V Typed[Set[Set[Complex]]], a Typed[Fun[Set[Complex], Real]], d Typed[Real]) Fact {
+func (th amplifyThm) At(K ext.Typed[FieldOps[Complex]], S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], T ext.Typed[SiteTensor[Complex, ext.Fun[Nat, Real]]], H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], V ext.Typed[ext.Set[ext.Set[Complex]]], a ext.Typed[ext.Fun[ext.Set[Complex], Real]], d ext.Typed[Real]) Fact {
 	return At(th.entry, K, S, T, H, V, a, d)
 }
 
@@ -47,7 +48,7 @@ func (th amplifyThm) Read(instance any) amplifyReading {
 	return amplifyReading{fact: Read(th.entry, instance)}
 }
 
-func (th amplifyReading) At(S Typed[Set[Fun[Nat, Real]]], T Typed[SiteTensor[Complex, Fun[Nat, Real]]], H Typed[Fun[SiteTensor[Complex, Fun[Nat, Real]], Real]], V Typed[Set[Set[Complex]]], a Typed[Fun[Set[Complex], Real]], d Typed[Real]) Fact {
+func (th amplifyReading) At(S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], T ext.Typed[SiteTensor[Complex, ext.Fun[Nat, Real]]], H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], V ext.Typed[ext.Set[ext.Set[Complex]]], a ext.Typed[ext.Fun[ext.Set[Complex], Real]], d ext.Typed[Real]) Fact {
 	return th.fact.At(S, T, H, V, a, d)
 }
 
@@ -59,7 +60,7 @@ func (th heightComparisonThm) DepName() string { return th.entry.Name }
 
 func (th heightComparisonThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th heightComparisonThm) At(K Typed[FieldOps[Complex]]) Fact {
+func (th heightComparisonThm) At(K ext.Typed[FieldOps[Complex]]) Fact {
 	return At(th.entry, K)
 }
 
@@ -79,7 +80,7 @@ func (th patchAndScaleThm) DepName() string { return th.entry.Name }
 
 func (th patchAndScaleThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th patchAndScaleThm) At(K Typed[FieldOps[Complex]], S Typed[Set[Fun[Nat, Real]]], T Typed[SiteTensor[Complex, Fun[Nat, Real]]], H Typed[Fun[SiteTensor[Complex, Fun[Nat, Real]], Real]], V Typed[Set[Set[Complex]]], a Typed[Fun[Set[Complex], Real]], d Typed[Real]) Fact {
+func (th patchAndScaleThm) At(K ext.Typed[FieldOps[Complex]], S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], T ext.Typed[SiteTensor[Complex, ext.Fun[Nat, Real]]], H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], V ext.Typed[ext.Set[ext.Set[Complex]]], a ext.Typed[ext.Fun[ext.Set[Complex], Real]], d ext.Typed[Real]) Fact {
 	return At(th.entry, K, S, T, H, V, a, d)
 }
 
@@ -91,6 +92,6 @@ func (th patchAndScaleThm) Read(instance any) patchAndScaleReading {
 	return patchAndScaleReading{fact: Read(th.entry, instance)}
 }
 
-func (th patchAndScaleReading) At(S Typed[Set[Fun[Nat, Real]]], T Typed[SiteTensor[Complex, Fun[Nat, Real]]], H Typed[Fun[SiteTensor[Complex, Fun[Nat, Real]], Real]], V Typed[Set[Set[Complex]]], a Typed[Fun[Set[Complex], Real]], d Typed[Real]) Fact {
+func (th patchAndScaleReading) At(S ext.Typed[ext.Set[ext.Fun[Nat, Real]]], T ext.Typed[SiteTensor[Complex, ext.Fun[Nat, Real]]], H ext.Typed[ext.Fun[SiteTensor[Complex, ext.Fun[Nat, Real]], Real]], V ext.Typed[ext.Set[ext.Set[Complex]]], a ext.Typed[ext.Fun[ext.Set[Complex], Real]], d ext.Typed[Real]) Fact {
 	return th.fact.At(S, T, H, V, a, d)
 }

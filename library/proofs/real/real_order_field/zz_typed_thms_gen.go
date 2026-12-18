@@ -7,6 +7,7 @@
 package real_order_field
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -20,7 +21,7 @@ func (th divPosThm) DepName() string { return th.entry.Name }
 
 func (th divPosThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th divPosThm) At(x, y Typed[Real]) Fact {
+func (th divPosThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -32,7 +33,7 @@ func (th eqDivMulLeftThm) DepName() string { return th.entry.Name }
 
 func (th eqDivMulLeftThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th eqDivMulLeftThm) At(x, y, z Typed[Real]) Fact {
+func (th eqDivMulLeftThm) At(x, y, z ext.Typed[Real]) Fact {
 	return At(th.entry, x, y, z)
 }
 
@@ -44,7 +45,7 @@ func (th existsSmallerPosThm) DepName() string { return th.entry.Name }
 
 func (th existsSmallerPosThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th existsSmallerPosThm) At(d Typed[Real]) Fact {
+func (th existsSmallerPosThm) At(d ext.Typed[Real]) Fact {
 	return At(th.entry, d)
 }
 
@@ -56,7 +57,7 @@ func (th invAntitoneThm) DepName() string { return th.entry.Name }
 
 func (th invAntitoneThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th invAntitoneThm) At(x, y Typed[Real]) Fact {
+func (th invAntitoneThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -76,7 +77,7 @@ func (th invAntitoneWeakThm) DepName() string { return th.entry.Name }
 
 func (th invAntitoneWeakThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th invAntitoneWeakThm) At(x, y Typed[Real]) Fact {
+func (th invAntitoneWeakThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -96,7 +97,7 @@ func (th invNonnegThm) DepName() string { return th.entry.Name }
 
 func (th invNonnegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th invNonnegThm) At(x Typed[Real]) Fact {
+func (th invNonnegThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -108,7 +109,7 @@ func (th invPosThm) DepName() string { return th.entry.Name }
 
 func (th invPosThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th invPosThm) At(x Typed[Real]) Fact {
+func (th invPosThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -120,7 +121,7 @@ func (th lessEqDivMulLeftThm) DepName() string { return th.entry.Name }
 
 func (th lessEqDivMulLeftThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessEqDivMulLeftThm) At(x, y, z Typed[Real]) Fact {
+func (th lessEqDivMulLeftThm) At(x, y, z ext.Typed[Real]) Fact {
 	return At(th.entry, x, y, z)
 }
 
@@ -132,7 +133,7 @@ func (th lessEqDivMulRightThm) DepName() string { return th.entry.Name }
 
 func (th lessEqDivMulRightThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessEqDivMulRightThm) At(x, y, z Typed[Real]) Fact {
+func (th lessEqDivMulRightThm) At(x, y, z ext.Typed[Real]) Fact {
 	return At(th.entry, x, y, z)
 }
 
@@ -144,7 +145,7 @@ func (th lessThanDivMulLeftThm) DepName() string { return th.entry.Name }
 
 func (th lessThanDivMulLeftThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessThanDivMulLeftThm) At(x, y, z Typed[Real]) Fact {
+func (th lessThanDivMulLeftThm) At(x, y, z ext.Typed[Real]) Fact {
 	return At(th.entry, x, y, z)
 }
 
@@ -156,7 +157,7 @@ func (th lessThanDivMulRightThm) DepName() string { return th.entry.Name }
 
 func (th lessThanDivMulRightThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessThanDivMulRightThm) At(x, y, z Typed[Real]) Fact {
+func (th lessThanDivMulRightThm) At(x, y, z ext.Typed[Real]) Fact {
 	return At(th.entry, x, y, z)
 }
 
@@ -168,7 +169,7 @@ func (th nonnegQuadraticDiscriminantThm) DepName() string { return th.entry.Name
 
 func (th nonnegQuadraticDiscriminantThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th nonnegQuadraticDiscriminantThm) At(a, b, c Typed[Real]) Fact {
+func (th nonnegQuadraticDiscriminantThm) At(a, b, c ext.Typed[Real]) Fact {
 	return At(th.entry, a, b, c)
 }
 
@@ -180,7 +181,7 @@ func (th nonposOfSmallMultiplesThm) DepName() string { return th.entry.Name }
 
 func (th nonposOfSmallMultiplesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th nonposOfSmallMultiplesThm) At(x, C, η Typed[Real]) Fact {
+func (th nonposOfSmallMultiplesThm) At(x, C, η ext.Typed[Real]) Fact {
 	return At(th.entry, x, C, η)
 }
 
@@ -192,7 +193,7 @@ func (th invNonnegOfNonnegThm) DepName() string { return th.entry.Name }
 
 func (th invNonnegOfNonnegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th invNonnegOfNonnegThm) At(x Typed[Real]) Fact {
+func (th invNonnegOfNonnegThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -204,6 +205,6 @@ func (th invPosOfPosThm) DepName() string { return th.entry.Name }
 
 func (th invPosOfPosThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th invPosOfPosThm) At(x Typed[Real]) Fact {
+func (th invPosOfPosThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }

@@ -8,6 +8,7 @@ package conditional_projection
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	"github.com/euc-ai/xugo/library/proofs/real/extended_nonneg_real"
@@ -42,7 +43,7 @@ func (th condExpDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th condExpDefThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], G Typed[Set[Set[Type0]]], X Typed[Fun[Type0, Real]]) Fact {
+func (th condExpDefThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], G ext.Typed[ext.Set[ext.Set[Type0]]], X ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, G, X)
 }
 
@@ -58,7 +59,7 @@ func (th condExpExistsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th condExpExistsThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], G Typed[Set[Set[Type0]]], X Typed[Fun[Type0, Real]]) Fact {
+func (th condExpExistsThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], G ext.Typed[ext.Set[ext.Set[Type0]]], X ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, G, X)
 }
 
@@ -70,7 +71,7 @@ func (th condExpExistsThm) Read(instance any) condExpExistsReading {
 	return condExpExistsReading{fact: Read(th.entry, instance)}
 }
 
-func (th condExpExistsReading) At[Type0 TypePhantom](G Typed[Set[Set[Type0]]], X Typed[Fun[Type0, Real]]) Fact {
+func (th condExpExistsReading) At[Type0 TypePhantom](G ext.Typed[ext.Set[ext.Set[Type0]]], X ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(G, X)
 }
 
@@ -86,7 +87,7 @@ func (th condExpExistsL2Thm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th condExpExistsL2Thm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], G Typed[Set[Set[Type0]]], X Typed[Fun[Type0, Real]]) Fact {
+func (th condExpExistsL2Thm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], G ext.Typed[ext.Set[ext.Set[Type0]]], X ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, G, X)
 }
 
@@ -98,7 +99,7 @@ func (th condExpExistsL2Thm) Read(instance any) condExpExistsL2Reading {
 	return condExpExistsL2Reading{fact: Read(th.entry, instance)}
 }
 
-func (th condExpExistsL2Reading) At[Type0 TypePhantom](G Typed[Set[Set[Type0]]], X Typed[Fun[Type0, Real]]) Fact {
+func (th condExpExistsL2Reading) At[Type0 TypePhantom](G ext.Typed[ext.Set[ext.Set[Type0]]], X ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(G, X)
 }
 
@@ -114,7 +115,7 @@ func (th condExpIffProjectionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th condExpIffProjectionThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], G Typed[Set[Set[Type0]]], X, Y Typed[Fun[Type0, Real]]) Fact {
+func (th condExpIffProjectionThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], G ext.Typed[ext.Set[ext.Set[Type0]]], X, Y ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, G, X, Y)
 }
 
@@ -126,7 +127,7 @@ func (th condExpIffProjectionThm) Read(instance any) condExpIffProjectionReading
 	return condExpIffProjectionReading{fact: Read(th.entry, instance)}
 }
 
-func (th condExpIffProjectionReading) At[Type0 TypePhantom](G Typed[Set[Set[Type0]]], X, Y Typed[Fun[Type0, Real]]) Fact {
+func (th condExpIffProjectionReading) At[Type0 TypePhantom](G ext.Typed[ext.Set[ext.Set[Type0]]], X, Y ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(G, X, Y)
 }
 
@@ -142,7 +143,7 @@ func (th condExpL2BoundThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th condExpL2BoundThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], G Typed[Set[Set[Type0]]], X, Y Typed[Fun[Type0, Real]]) Fact {
+func (th condExpL2BoundThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], G ext.Typed[ext.Set[ext.Set[Type0]]], X, Y ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, G, X, Y)
 }
 
@@ -154,7 +155,7 @@ func (th condExpL2BoundThm) Read(instance any) condExpL2BoundReading {
 	return condExpL2BoundReading{fact: Read(th.entry, instance)}
 }
 
-func (th condExpL2BoundReading) At[Type0 TypePhantom](G Typed[Set[Set[Type0]]], X, Y Typed[Fun[Type0, Real]]) Fact {
+func (th condExpL2BoundReading) At[Type0 TypePhantom](G ext.Typed[ext.Set[ext.Set[Type0]]], X, Y ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(G, X, Y)
 }
 
@@ -170,7 +171,7 @@ func (th condExpResidualOrthogonalThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th condExpResidualOrthogonalThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], G Typed[Set[Set[Type0]]], X, Y, Z Typed[Fun[Type0, Real]]) Fact {
+func (th condExpResidualOrthogonalThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], G ext.Typed[ext.Set[ext.Set[Type0]]], X, Y, Z ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, G, X, Y, Z)
 }
 
@@ -182,7 +183,7 @@ func (th condExpResidualOrthogonalThm) Read(instance any) condExpResidualOrthogo
 	return condExpResidualOrthogonalReading{fact: Read(th.entry, instance)}
 }
 
-func (th condExpResidualOrthogonalReading) At[Type0 TypePhantom](G Typed[Set[Set[Type0]]], X, Y, Z Typed[Fun[Type0, Real]]) Fact {
+func (th condExpResidualOrthogonalReading) At[Type0 TypePhantom](G ext.Typed[ext.Set[ext.Set[Type0]]], X, Y, Z ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(G, X, Y, Z)
 }
 
@@ -198,7 +199,7 @@ func (th condExpSpecificationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th condExpSpecificationThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], G Typed[Set[Set[Type0]]], X Typed[Fun[Type0, Real]]) Fact {
+func (th condExpSpecificationThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], G ext.Typed[ext.Set[ext.Set[Type0]]], X ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, G, X)
 }
 
@@ -210,7 +211,7 @@ func (th condExpSpecificationThm) Read(instance any) condExpSpecificationReading
 	return condExpSpecificationReading{fact: Read(th.entry, instance)}
 }
 
-func (th condExpSpecificationReading) At[Type0 TypePhantom](G Typed[Set[Set[Type0]]], X Typed[Fun[Type0, Real]]) Fact {
+func (th condExpSpecificationReading) At[Type0 TypePhantom](G ext.Typed[ext.Set[ext.Set[Type0]]], X ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.fact.At(G, X)
 }
 
@@ -226,7 +227,7 @@ func (th conditionalClassOperatorThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th conditionalClassOperatorThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], G Typed[Set[Set[Type0]]]) Fact {
+func (th conditionalClassOperatorThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], G ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, G)
 }
 
@@ -238,7 +239,7 @@ func (th conditionalClassOperatorThm) Read(instance any) conditionalClassOperato
 	return conditionalClassOperatorReading{fact: Read(th.entry, instance)}
 }
 
-func (th conditionalClassOperatorReading) At[Type0 TypePhantom](G Typed[Set[Set[Type0]]]) Fact {
+func (th conditionalClassOperatorReading) At[Type0 TypePhantom](G ext.Typed[ext.Set[ext.Set[Type0]]]) Fact {
 	return th.fact.At(G)
 }
 
@@ -254,7 +255,7 @@ func (th conditionalClassProjectionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th conditionalClassProjectionThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], G Typed[Set[Set[Type0]]], Q Typed[Set[Fun[Type0, Complex]]]) Fact {
+func (th conditionalClassProjectionThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], G ext.Typed[ext.Set[ext.Set[Type0]]], Q ext.Typed[ext.Set[ext.Fun[Type0, Complex]]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, G, Q)
 }
 
@@ -266,7 +267,7 @@ func (th conditionalClassProjectionThm) Read(instance any) conditionalClassProje
 	return conditionalClassProjectionReading{fact: Read(th.entry, instance)}
 }
 
-func (th conditionalClassProjectionReading) At[Type0 TypePhantom](G Typed[Set[Set[Type0]]], Q Typed[Set[Fun[Type0, Complex]]]) Fact {
+func (th conditionalClassProjectionReading) At[Type0 TypePhantom](G ext.Typed[ext.Set[ext.Set[Type0]]], Q ext.Typed[ext.Set[ext.Fun[Type0, Complex]]]) Fact {
 	return th.fact.At(G, Q)
 }
 
@@ -282,7 +283,7 @@ func (th conditionalClassRealContractionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th conditionalClassRealContractionThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], G Typed[Set[Set[Type0]]], Q Typed[Set[Fun[Type0, Complex]]]) Fact {
+func (th conditionalClassRealContractionThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], G ext.Typed[ext.Set[ext.Set[Type0]]], Q ext.Typed[ext.Set[ext.Fun[Type0, Complex]]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, G, Q)
 }
 
@@ -294,7 +295,7 @@ func (th conditionalClassRealContractionThm) Read(instance any) conditionalClass
 	return conditionalClassRealContractionReading{fact: Read(th.entry, instance)}
 }
 
-func (th conditionalClassRealContractionReading) At[Type0 TypePhantom](G Typed[Set[Set[Type0]]], Q Typed[Set[Fun[Type0, Complex]]]) Fact {
+func (th conditionalClassRealContractionReading) At[Type0 TypePhantom](G ext.Typed[ext.Set[ext.Set[Type0]]], Q ext.Typed[ext.Set[ext.Fun[Type0, Complex]]]) Fact {
 	return th.fact.At(G, Q)
 }
 
@@ -314,7 +315,7 @@ func (th complexCondExpDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th complexCondExpDefThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], G Typed[Set[Set[Type0]]], f Typed[Fun[Type0, Complex]], x Typed[Type0]) Fact {
+func (th complexCondExpDefThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], G ext.Typed[ext.Set[ext.Set[Type0]]], f ext.Typed[ext.Fun[Type0, Complex]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, G, f, x)
 }
 
@@ -334,6 +335,6 @@ func (th conditionalClassDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th conditionalClassDefThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], G Typed[Set[Set[Type0]]], Q Typed[Set[Fun[Type0, Complex]]]) Fact {
+func (th conditionalClassDefThm) At[Type0 TypePhantom](Ω ext.Typed[ext.Set[Type0]], S ext.Typed[ext.Set[ext.Set[Type0]]], μ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]], G ext.Typed[ext.Set[ext.Set[Type0]]], Q ext.Typed[ext.Set[ext.Fun[Type0, Complex]]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, G, Q)
 }

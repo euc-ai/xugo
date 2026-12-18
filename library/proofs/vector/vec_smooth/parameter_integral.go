@@ -329,7 +329,7 @@ var PartialDerivativeUnderIntegral = partialDerivativeUnderIntegralThm{family.Ad
 							Conclusion: "∀σ:real. " +
 								"    |σ| < min(δ, ρ) ⇒ " +
 								"    |partial_derivative(H, j, «append»(x, t) + σ • basis_vector(j)) - " +
-								"    partial_derivative(H, j, «append»(x, t))| ≤ " +
+								"        partial_derivative(H, j, «append»(x, t))| ≤ " +
 								"    ε / &2",
 						},
 						Derive(func(c *Argument) {
@@ -372,8 +372,8 @@ var PartialDerivativeUnderIntegral = partialDerivativeUnderIntegralThm{family.Ad
 												"t ≤ &1",
 											},
 											Conclusion: "|H(«append»(x + s • basis_vector(j), t)) - " +
-												"H(«append»(x, t)) - " +
-												"s * partial_derivative(H, j, «append»(x, t))| ≤ " +
+												"    H(«append»(x, t)) - " +
+												"    s * partial_derivative(H, j, «append»(x, t))| ≤ " +
 												"ε / &2 * |s|",
 										},
 										Derive(func(d *Argument) {

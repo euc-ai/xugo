@@ -31,7 +31,7 @@ var PlaneWidthDef = planeWidthDefThm{family.Define(registry.DefEntry{
 
 var GeomPriceDef = geomPriceDefThm{family.Define(registry.DefEntry{
 	Name: "GeomPriceDef",
-	Key:  "prop_f3283229d3c79a6c",
+	Key:  "prop_c3601463c418ee1e",
 	Deps: []registry.EntryLike{
 		PlaneWidthDef,
 	},
@@ -41,11 +41,9 @@ var GeomPriceDef = geomPriceDefThm{family.Define(registry.DefEntry{
 		"∀R:ring_ops(A). ∀H:(site_tensor(A, num → real) → real). " +
 			"    geom_price(R, H) ⇔ " +
 			"    (∃F:field_ops(A). field_on(F) ∧ R = field_ring(F)) ∧ " +
-			"    spectral_prices(R, " +
-			"        {x:num → real | vec⟨2⟩(real_of_num(0), x)}, " +
-			"        λT:site_tensor(A, num → real). H(T) / log(real_of_num(2))) ∧ " +
+			"    spectral_prices(R, vec_plane, λT:site_tensor(A, num → real). H(T) / log(real_of_num(2))) ∧ " +
 			"    (∀S:set(num → real). " +
-			"        finite(S) ∧ S ≠ ∅ ∧ S ⊆ {x:num → real | vec⟨2⟩(real_of_num(0), x)} ⇒ " +
+			"        finite(S) ∧ S ≠ ∅ ∧ S ⊆ vec_plane ⇒ " +
 			"        H(site_diagonal(R, S, number_labels(2))) = plane_width(S) * log(real_of_num(2)))",
 	},
 })}

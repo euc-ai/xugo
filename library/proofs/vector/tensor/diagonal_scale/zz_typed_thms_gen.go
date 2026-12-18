@@ -8,6 +8,7 @@ package diagonal_scale
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -21,7 +22,7 @@ func (th bitwiseArithmeticGatesThm) DepName() string { return th.entry.Name }
 
 func (th bitwiseArithmeticGatesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th bitwiseArithmeticGatesThm) At(w Typed[Nat]) Fact {
+func (th bitwiseArithmeticGatesThm) At(w ext.Typed[Nat]) Fact {
 	return At(th.entry, w)
 }
 
@@ -37,7 +38,7 @@ func (th diagBudgetDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th diagBudgetDefThm) At(T, i Typed[Nat]) Fact {
+func (th diagBudgetDefThm) At(T, i ext.Typed[Nat]) Fact {
 	return At(th.entry, T, i)
 }
 
@@ -53,7 +54,7 @@ func (th diagGatesDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th diagGatesDefThm) At(m, n Typed[Nat], l, r Typed[Fun[Nat, Nat]], g Typed[Fun3[Nat, Bool, Bool, Bool]], x, y Typed[Set[Nat]]) Fact {
+func (th diagGatesDefThm) At(m, n ext.Typed[Nat], l, r ext.Typed[ext.Fun[Nat, Nat]], g ext.Typed[ext.Fun3[Nat, Bool, Bool, Bool]], x, y ext.Typed[ext.Set[Nat]]) Fact {
 	return At(th.entry, m, n, l, r, g, x, y)
 }
 
@@ -69,7 +70,7 @@ func (th diagProgramDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th diagProgramDefThm) At(m, w, n Typed[Nat], f Typed[Fun[Nat, Nat]]) Fact {
+func (th diagProgramDefThm) At(m, w, n ext.Typed[Nat], f ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return At(th.entry, m, w, n, f)
 }
 
@@ -81,7 +82,7 @@ func (th diagonalScaleThm) DepName() string { return th.entry.Name }
 
 func (th diagonalScaleThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th diagonalScaleThm) At(m, n Typed[Nat], l, r Typed[Fun[Nat, Nat]], g Typed[Fun3[Nat, Bool, Bool, Bool]], x Typed[Set[Nat]]) Fact {
+func (th diagonalScaleThm) At(m, n ext.Typed[Nat], l, r ext.Typed[ext.Fun[Nat, Nat]], g ext.Typed[ext.Fun3[Nat, Bool, Bool, Bool]], x ext.Typed[ext.Set[Nat]]) Fact {
 	return At(th.entry, m, n, l, r, g, x)
 }
 
@@ -97,7 +98,7 @@ func (th diagonalScaleAtDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th diagonalScaleAtDefThm) At(a, T, n, L, N, D Typed[Nat]) Fact {
+func (th diagonalScaleAtDefThm) At(a, T, n, L, N, D ext.Typed[Nat]) Fact {
 	return At(th.entry, a, T, n, L, N, D)
 }
 
@@ -109,6 +110,6 @@ func (th recordArithmeticThm) DepName() string { return th.entry.Name }
 
 func (th recordArithmeticThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th recordArithmeticThm) At(w, b Typed[Nat]) Fact {
+func (th recordArithmeticThm) At(w, b ext.Typed[Nat]) Fact {
 	return At(th.entry, w, b)
 }

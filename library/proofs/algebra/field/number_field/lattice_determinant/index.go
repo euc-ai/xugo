@@ -497,11 +497,7 @@ var LatticeIndexEqAbsDet = latticeIndexEqAbsDetThm{family.Add(registry.ProofEntr
 			finiteI := a.Have(
 				"the index set has size n",
 				"finite(I) ∧ card(I) = n",
-				By(
-					iDef,
-					num_segment.FiniteBelowStrict.At(n),
-					num_segment.HasSizeBelowStrict.At(n),
-					cardinality.CardOfSized.Inst[Nat]().At(I, n)))
+				By(iDef, num_segment.FiniteBelowStrict.At(n), num_segment.CardBelowStrict.At(n)))
 			finiteBases := a.Have(
 				"both basis sets have size n",
 				"finite(E) ∧ finite(F) ∧ card(E) = n ∧ card(F) = n",

@@ -8,6 +8,7 @@ package dirac_index
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	"github.com/euc-ai/xugo/library/proofs/manifold/smooth_manifold"
@@ -44,7 +45,7 @@ func (th aHatDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th aHatDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]]) Fact {
+func (th aHatDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(M)
 }
 
@@ -60,7 +61,7 @@ func (th aHatSquareThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th aHatSquareThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]]) Fact {
+func (th aHatSquareThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(M)
 }
 
@@ -84,7 +85,7 @@ func (th diracEllipticThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th diracEllipticThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], σ Typed[SpinStructureOps[Type0]], E Typed[ProjectionBundleOps[Type0]], Δ Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]]) Fact {
+func (th diracEllipticThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], σ ext.Typed[SpinStructureOps[Type0]], E ext.Typed[ProjectionBundleOps[Type0]], Δ ext.Typed[ext.Fun[Nat, ext.Fun[Nat, ext.Fun3[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Complex]]]]) Fact {
 	return th.Inst[Type0]().At(M, σ, E, Δ)
 }
 
@@ -96,7 +97,7 @@ func (th diracEllipticThm) Read(instance any) diracEllipticReading {
 	return diracEllipticReading{fact: Read(th.entry, instance)}
 }
 
-func (th diracEllipticReading) At[Type0 TypePhantom](E Typed[ProjectionBundleOps[Type0]], Δ Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]]) Fact {
+func (th diracEllipticReading) At[Type0 TypePhantom](E ext.Typed[ProjectionBundleOps[Type0]], Δ ext.Typed[ext.Fun[Nat, ext.Fun[Nat, ext.Fun3[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Complex]]]]) Fact {
 	return th.fact.At(E, Δ)
 }
 
@@ -116,7 +117,7 @@ func (th integrandDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integrandDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], E Typed[ProjectionBundleOps[Type0]]) Fact {
+func (th integrandDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], E ext.Typed[ProjectionBundleOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, E)
 }
 
@@ -136,7 +137,7 @@ func (th operatorDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th operatorDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], σ Typed[SpinStructureOps[Type0]], E Typed[ProjectionBundleOps[Type0]], Δ Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]], s Typed[Fun2[Type0, Nat, Complex]], x Typed[Type0], i Typed[Nat]) Fact {
+func (th operatorDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], σ ext.Typed[SpinStructureOps[Type0]], E ext.Typed[ProjectionBundleOps[Type0]], Δ ext.Typed[ext.Fun[Nat, ext.Fun[Nat, ext.Fun3[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Complex]]]], s ext.Typed[ext.Fun2[Type0, Nat, Complex]], x ext.Typed[Type0], i ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, σ, E, Δ, s, x, i)
 }
 
@@ -156,7 +157,7 @@ func (th symbolDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th symbolDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], σ Typed[SpinStructureOps[Type0]], E Typed[ProjectionBundleOps[Type0]], p Typed[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]]], i, j Typed[Nat]) Fact {
+func (th symbolDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], σ ext.Typed[SpinStructureOps[Type0]], E ext.Typed[ProjectionBundleOps[Type0]], p ext.Typed[ext.Prod[Type0, ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]]], i, j ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, σ, E, p, i, j)
 }
 
@@ -172,7 +173,7 @@ func (th twistedDiracIndexThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th twistedDiracIndexThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], σ Typed[SpinStructureOps[Type0]], E Typed[ProjectionBundleOps[Type0]], Δ Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]]) Fact {
+func (th twistedDiracIndexThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], σ ext.Typed[SpinStructureOps[Type0]], E ext.Typed[ProjectionBundleOps[Type0]], Δ ext.Typed[ext.Fun[Nat, ext.Fun[Nat, ext.Fun3[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Complex]]]]) Fact {
 	return th.Inst[Type0]().At(M, σ, E, Δ)
 }
 
@@ -184,7 +185,7 @@ func (th twistedDiracIndexThm) Read(instance any) twistedDiracIndexReading {
 	return twistedDiracIndexReading{fact: Read(th.entry, instance)}
 }
 
-func (th twistedDiracIndexReading) At[Type0 TypePhantom](E Typed[ProjectionBundleOps[Type0]], Δ Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]]) Fact {
+func (th twistedDiracIndexReading) At[Type0 TypePhantom](E ext.Typed[ProjectionBundleOps[Type0]], Δ ext.Typed[ext.Fun[Nat, ext.Fun[Nat, ext.Fun3[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Complex]]]]) Fact {
 	return th.fact.At(E, Δ)
 }
 
@@ -204,7 +205,7 @@ func (th cliffordMatrixDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th cliffordMatrixDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], σ Typed[SpinStructureOps[Type0]], x Typed[Type0], v Typed[Fun[Nat, Real]], i, j Typed[Nat]) Fact {
+func (th cliffordMatrixDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], σ ext.Typed[SpinStructureOps[Type0]], x ext.Typed[Type0], v ext.Typed[ext.Fun[Nat, Real]], i, j ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, σ, x, v, i, j)
 }
 
@@ -224,7 +225,7 @@ func (th covariantDerivativeDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th covariantDerivativeDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], P Typed[ProjectionBundleOps[Type0]], Γ Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]], s Typed[Fun2[Type0, Nat, Complex]], x Typed[Type0], v Typed[Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], i Typed[Nat]) Fact {
+func (th covariantDerivativeDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], P ext.Typed[ProjectionBundleOps[Type0]], Γ ext.Typed[ext.Fun[Nat, ext.Fun[Nat, ext.Fun3[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Complex]]]], s ext.Typed[ext.Fun2[Type0, Nat, Complex]], x ext.Typed[Type0], v ext.Typed[ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]], i ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, P, Γ, s, x, v, i)
 }
 
@@ -244,7 +245,7 @@ func (th directionalDerivativeDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th directionalDerivativeDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], h Typed[Fun[Type0, Complex]], x Typed[Type0], v Typed[Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]]) Fact {
+func (th directionalDerivativeDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], h ext.Typed[ext.Fun[Type0, Complex]], x ext.Typed[Type0], v ext.Typed[ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]]) Fact {
 	return th.Inst[Type0]().At(M, h, x, v)
 }
 
@@ -264,7 +265,7 @@ func (th oneFormPairingDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th oneFormPairingDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], ω Typed[Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]], x Typed[Type0], v Typed[Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]]) Fact {
+func (th oneFormPairingDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], ω ext.Typed[ext.Fun3[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Complex]], x ext.Typed[Type0], v ext.Typed[ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]]) Fact {
 	return th.Inst[Type0]().At(M, ω, x, v)
 }
 
@@ -284,6 +285,6 @@ func (th tensorConnectionDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th tensorConnectionDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], S, E Typed[ProjectionBundleOps[Type0]], Γ, Δ Typed[Fun[Nat, Fun[Nat, Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Complex]]]], i, j Typed[Nat], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], y Typed[Fun[Nat, Real]], V Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th tensorConnectionDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], S, E ext.Typed[ProjectionBundleOps[Type0]], Γ, Δ ext.Typed[ext.Fun[Nat, ext.Fun[Nat, ext.Fun3[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], ext.Fun[Nat, Real], ext.Fun2[Nat, Nat, Real], Complex]]]], i, j ext.Typed[Nat], c ext.Typed[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]], y ext.Typed[ext.Fun[Nat, Real]], V ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return th.Inst[Type0]().At(M, S, E, Γ, Δ, i, j, c, y, V)
 }

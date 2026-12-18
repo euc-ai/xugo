@@ -8,6 +8,7 @@ package nat_divides
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -21,7 +22,7 @@ func (th divAddThm) DepName() string { return th.entry.Name }
 
 func (th divAddThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th divAddThm) At(d, a, b Typed[Nat]) Fact {
+func (th divAddThm) At(d, a, b ext.Typed[Nat]) Fact {
 	return At(th.entry, d, a, b)
 }
 
@@ -33,7 +34,7 @@ func (th divSucIndicatorThm) DepName() string { return th.entry.Name }
 
 func (th divSucIndicatorThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th divSucIndicatorThm) At(n, d Typed[Nat]) Fact {
+func (th divSucIndicatorThm) At(n, d ext.Typed[Nat]) Fact {
 	return At(th.entry, n, d)
 }
 
@@ -45,7 +46,7 @@ func (th dividesAddCancelThm) DepName() string { return th.entry.Name }
 
 func (th dividesAddCancelThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th dividesAddCancelThm) At(d, a, b Typed[Nat]) Fact {
+func (th dividesAddCancelThm) At(d, a, b ext.Typed[Nat]) Fact {
 	return At(th.entry, d, a, b)
 }
 
@@ -57,7 +58,7 @@ func (th dividesAddCancelThm) Read(instance any) dividesAddCancelReading {
 	return dividesAddCancelReading{fact: Read(th.entry, instance)}
 }
 
-func (th dividesAddCancelReading) At(b Typed[Nat]) Fact {
+func (th dividesAddCancelReading) At(b ext.Typed[Nat]) Fact {
 	return th.fact.At(b)
 }
 
@@ -69,7 +70,7 @@ func (th dividesAntisymThm) DepName() string { return th.entry.Name }
 
 func (th dividesAntisymThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th dividesAntisymThm) At(m, n Typed[Nat]) Fact {
+func (th dividesAntisymThm) At(m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -85,7 +86,7 @@ func (th dividesFactorThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th dividesFactorThm) At(d, n Typed[Nat]) Fact {
+func (th dividesFactorThm) At(d, n ext.Typed[Nat]) Fact {
 	return At(th.entry, d, n)
 }
 
@@ -97,7 +98,7 @@ func (th dividesFactorialThm) DepName() string { return th.entry.Name }
 
 func (th dividesFactorialThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th dividesFactorialThm) At(d, m Typed[Nat]) Fact {
+func (th dividesFactorialThm) At(d, m ext.Typed[Nat]) Fact {
 	return At(th.entry, d, m)
 }
 
@@ -117,7 +118,7 @@ func (th dividesLessEqThm) DepName() string { return th.entry.Name }
 
 func (th dividesLessEqThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th dividesLessEqThm) At(m, n Typed[Nat]) Fact {
+func (th dividesLessEqThm) At(m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -137,7 +138,7 @@ func (th dividesLessEqStrongThm) DepName() string { return th.entry.Name }
 
 func (th dividesLessEqStrongThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th dividesLessEqStrongThm) At(m, n Typed[Nat]) Fact {
+func (th dividesLessEqStrongThm) At(m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -157,7 +158,7 @@ func (th dividesModThm) DepName() string { return th.entry.Name }
 
 func (th dividesModThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th dividesModThm) At(m, n Typed[Nat]) Fact {
+func (th dividesModThm) At(m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -169,7 +170,7 @@ func (th dividesMulThm) DepName() string { return th.entry.Name }
 
 func (th dividesMulThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th dividesMulThm) At(m, n, k Typed[Nat]) Fact {
+func (th dividesMulThm) At(m, n, k ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n, k)
 }
 
@@ -181,7 +182,7 @@ func (th dividesMulThm) Read(instance any) dividesMulReading {
 	return dividesMulReading{fact: Read(th.entry, instance)}
 }
 
-func (th dividesMulReading) At(k Typed[Nat]) Fact {
+func (th dividesMulReading) At(k ext.Typed[Nat]) Fact {
 	return th.fact.At(k)
 }
 
@@ -193,7 +194,7 @@ func (th dividesOneThm) DepName() string { return th.entry.Name }
 
 func (th dividesOneThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th dividesOneThm) At(n Typed[Nat]) Fact {
+func (th dividesOneThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -205,7 +206,7 @@ func (th dividesOwnMultipleThm) DepName() string { return th.entry.Name }
 
 func (th dividesOwnMultipleThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th dividesOwnMultipleThm) At(d, c Typed[Nat]) Fact {
+func (th dividesOwnMultipleThm) At(d, c ext.Typed[Nat]) Fact {
 	return At(th.entry, d, c)
 }
 
@@ -217,7 +218,7 @@ func (th dividesReflThm) DepName() string { return th.entry.Name }
 
 func (th dividesReflThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th dividesReflThm) At(n Typed[Nat]) Fact {
+func (th dividesReflThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -229,7 +230,7 @@ func (th dividesTransThm) DepName() string { return th.entry.Name }
 
 func (th dividesTransThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th dividesTransThm) At(a, b, c Typed[Nat]) Fact {
+func (th dividesTransThm) At(a, b, c ext.Typed[Nat]) Fact {
 	return At(th.entry, a, b, c)
 }
 
@@ -241,7 +242,7 @@ func (th dividesTransThm) Read(instance any) dividesTransReading {
 	return dividesTransReading{fact: Read(th.entry, instance)}
 }
 
-func (th dividesTransReading) At(c Typed[Nat]) Fact {
+func (th dividesTransReading) At(c ext.Typed[Nat]) Fact {
 	return th.fact.At(c)
 }
 
@@ -253,7 +254,7 @@ func (th dividesZeroThm) DepName() string { return th.entry.Name }
 
 func (th dividesZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th dividesZeroThm) At(d Typed[Nat]) Fact {
+func (th dividesZeroThm) At(d ext.Typed[Nat]) Fact {
 	return At(th.entry, d)
 }
 
@@ -269,7 +270,7 @@ func (th divisibilityUnionFiniteSubsetThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th divisibilityUnionFiniteSubsetThm) At[Type0 TypePhantom](L Typed[Fun2[Nat, Type0, Bool]], S Typed[Set[Type0]]) Fact {
+func (th divisibilityUnionFiniteSubsetThm) At[Type0 TypePhantom](L ext.Typed[ext.Fun2[Nat, Type0, Bool]], S ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, S)
 }
 
@@ -281,7 +282,7 @@ func (th divisibilityUnionFiniteSubsetThm) Read(instance any) divisibilityUnionF
 	return divisibilityUnionFiniteSubsetReading{fact: Read(th.entry, instance)}
 }
 
-func (th divisibilityUnionFiniteSubsetReading) At[Type0 TypePhantom](L Typed[Fun2[Nat, Type0, Bool]]) Fact {
+func (th divisibilityUnionFiniteSubsetReading) At[Type0 TypePhantom](L ext.Typed[ext.Fun2[Nat, Type0, Bool]]) Fact {
 	return th.fact.At(L)
 }
 
@@ -293,7 +294,7 @@ func (th divisorQuotientThm) DepName() string { return th.entry.Name }
 
 func (th divisorQuotientThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th divisorQuotientThm) At(d, n Typed[Nat]) Fact {
+func (th divisorQuotientThm) At(d, n ext.Typed[Nat]) Fact {
 	return At(th.entry, d, n)
 }
 
@@ -313,7 +314,7 @@ func (th divisorsFiniteThm) DepName() string { return th.entry.Name }
 
 func (th divisorsFiniteThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th divisorsFiniteThm) At(n Typed[Nat]) Fact {
+func (th divisorsFiniteThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -325,7 +326,7 @@ func (th mulDividesLCancelThm) DepName() string { return th.entry.Name }
 
 func (th mulDividesLCancelThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th mulDividesLCancelThm) At(c, m, n Typed[Nat]) Fact {
+func (th mulDividesLCancelThm) At(c, m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, c, m, n)
 }
 
@@ -337,7 +338,7 @@ func (th mulDividesMulLeftThm) DepName() string { return th.entry.Name }
 
 func (th mulDividesMulLeftThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th mulDividesMulLeftThm) At(c, m, n Typed[Nat]) Fact {
+func (th mulDividesMulLeftThm) At(c, m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, c, m, n)
 }
 
@@ -349,7 +350,7 @@ func (th mulDividesMulLeftThm) Read(instance any) mulDividesMulLeftReading {
 	return mulDividesMulLeftReading{fact: Read(th.entry, instance)}
 }
 
-func (th mulDividesMulLeftReading) At(c Typed[Nat]) Fact {
+func (th mulDividesMulLeftReading) At(c ext.Typed[Nat]) Fact {
 	return th.fact.At(c)
 }
 
@@ -369,7 +370,7 @@ func (th multiplesBelowCountThm) DepName() string { return th.entry.Name }
 
 func (th multiplesBelowCountThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th multiplesBelowCountThm) At(p, m Typed[Nat]) Fact {
+func (th multiplesBelowCountThm) At(p, m ext.Typed[Nat]) Fact {
 	return At(th.entry, p, m)
 }
 
@@ -381,7 +382,7 @@ func (th oneDividesThm) DepName() string { return th.entry.Name }
 
 func (th oneDividesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th oneDividesThm) At(n Typed[Nat]) Fact {
+func (th oneDividesThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -393,7 +394,7 @@ func (th powDividesPowThm) DepName() string { return th.entry.Name }
 
 func (th powDividesPowThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th powDividesPowThm) At(p, m, n Typed[Nat]) Fact {
+func (th powDividesPowThm) At(p, m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, p, m, n)
 }
 
@@ -405,7 +406,7 @@ func (th powDividesPowThm) Read(instance any) powDividesPowReading {
 	return powDividesPowReading{fact: Read(th.entry, instance)}
 }
 
-func (th powDividesPowReading) At(p Typed[Nat]) Fact {
+func (th powDividesPowReading) At(p ext.Typed[Nat]) Fact {
 	return th.fact.At(p)
 }
 
@@ -417,6 +418,6 @@ func (th zeroDividesThm) DepName() string { return th.entry.Name }
 
 func (th zeroDividesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th zeroDividesThm) At(n Typed[Nat]) Fact {
+func (th zeroDividesThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }

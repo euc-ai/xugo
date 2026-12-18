@@ -454,6 +454,24 @@ var ReflexiveTransitiveClosureDef = reflexiveTransitiveClosureDefThm{family.Defi
 	Deps: []registry.EntryLike{TransitiveClosureRules},
 })}
 
+// ReflexiveTransitiveClosureStep — one step of R is a stretch of the
+// reflexive–transitive closure: a step of the transitive closure by its first
+// rule.
+var ReflexiveTransitiveClosureStep = reflexiveTransitiveClosureStepThm{family.Add(registry.ProofEntry{
+	Name: "ReflexiveTransitiveClosureStep",
+	Key:  "prop_59913797dc3d2904",
+	Build: family.Theorem(Statement{
+		Binders:    "∀R:(A → A → bool). ∀x y:A.",
+		Hypotheses: []string{"R(x, y)"},
+		Conclusion: "reflexive_transitive_closure(R, x, y)",
+	}, func(a *Argument, R *Arrow2[A, A, Bool], x, y *Expr[A], step Fact) {
+		a.Show(
+			"the step belongs to the transitive closure",
+			Simp(Fwd(ReflexiveTransitiveClosureDef)),
+			By(step, TransitiveClosureRules.At(R)))
+	}),
+})}
+
 // ReflexiveTransitiveClosureTransitive — two stretches of the
 // reflexive–transitive closure meeting at a point make one: an empty
 // stretch leaves the other as it is, and two steps of the transitive
@@ -523,6 +541,46 @@ var ReflexiveTransitiveClosurePreserves = reflexiveTransitiveClosurePreservesThm
 		a.Show(
 			"P holds at the end of an empty stretch and of a step of the transitive closure",
 			By(Normalized, start, closureSteps.At(u, v), reaches, ReflexiveTransitiveClosureDef.At(R, u, v)))
+	}),
+})}
+
+// ReflexiveTransitiveClosureInvariant — a map that no step of R out of S
+// changes, where those steps stay in S, takes the same value at both ends of
+// a walk that starts in S: the walk stays in the part of S where the map
+// keeps its value at the start.
+var ReflexiveTransitiveClosureInvariant = reflexiveTransitiveClosureInvariantThm{family.Add(registry.ProofEntry{
+	Name: "ReflexiveTransitiveClosureInvariant",
+	Key:  "prop_bf201a1edc2b7509",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:(A → A → bool). ∀S:set(A). ∀f:(A → B). ∀x y:A.",
+		Hypotheses: []string{
+			"∀u v:A. u ∈ S ∧ R(u, v) ⇒ v ∈ S ∧ f(u) = f(v)",
+			"x ∈ S",
+			"reflexive_transitive_closure(R, x, y)",
+		},
+		Conclusion: "f(x) = f(y)",
+	}, func(
+		a *Argument,
+		R *Arrow2[A, A, Bool],
+		S *Expr[Set[A]],
+		f *Arrow[A, B],
+		x, y *Expr[A],
+		step, start, walk Fact,
+	) {
+		fibre := a.TermAs[Set[A]]("λz:A. z ∈ S ∧ f(x) = f(z)")
+		preserved := a.Have(
+			"a step out of the part of S where f keeps its value at x stays in it",
+			"∀u v:A. R(u, v) ∧ (u ∈ S ∧ f(x) = f(u)) ⇒ v ∈ S ∧ f(x) = f(v)",
+			Derive(func(b *Argument) {
+				u, v := b.FixAs[A](), b.FixAs[A]()
+				along := b.Assume()
+				b.Show(
+					"the step stays in S and keeps the value of f",
+					By(Normalized, along, step.At(u, v)))
+			}))
+		a.Show(
+			"the walk carries that part of S from x to y",
+			By(preserved, start, walk, ReflexiveTransitiveClosurePreserves.At(R, fibre, x, y)))
 	}),
 })}
 

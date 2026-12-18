@@ -7,6 +7,7 @@
 package polynomial_quotient
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -39,7 +40,7 @@ func (th irreduciblePrincipalMaximalThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th irreduciblePrincipalMaximalThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], p Typed[Fun[Nat, Type0]]) Fact {
+func (th irreduciblePrincipalMaximalThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(F, p)
 }
 
@@ -54,7 +55,7 @@ func (th irreduciblePrincipalMaximalThm) Read[S interface {
 	return irreduciblePrincipalMaximalReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th irreduciblePrincipalMaximalReading[Car0]) At[Type0 TypePhantom](p Typed[Fun[Nat, Type0]]) Fact {
+func (th irreduciblePrincipalMaximalReading[Car0]) At[Type0 TypePhantom](p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(p)
 }
 
@@ -70,7 +71,7 @@ func (th polynomialPrincipalIdealDividesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th polynomialPrincipalIdealDividesThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], p, r Typed[Fun[Nat, Type0]]) Fact {
+func (th polynomialPrincipalIdealDividesThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], p, r ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(F, p, r)
 }
 
@@ -85,7 +86,7 @@ func (th polynomialPrincipalIdealDividesThm) Read[S interface {
 	return polynomialPrincipalIdealDividesReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th polynomialPrincipalIdealDividesReading[Car0]) At[Type0 TypePhantom](p, r Typed[Fun[Nat, Type0]]) Fact {
+func (th polynomialPrincipalIdealDividesReading[Car0]) At[Type0 TypePhantom](p, r ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(p, r)
 }
 
@@ -101,7 +102,7 @@ func (th polynomialQuotientRemainderThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th polynomialQuotientRemainderThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], p, r Typed[Fun[Nat, Type0]]) Fact {
+func (th polynomialQuotientRemainderThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], p, r ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(F, p, r)
 }
 
@@ -116,7 +117,7 @@ func (th polynomialQuotientRemainderThm) Read[S interface {
 	return polynomialQuotientRemainderReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th polynomialQuotientRemainderReading[Car0]) At[Type0 TypePhantom](p, r Typed[Fun[Nat, Type0]]) Fact {
+func (th polynomialQuotientRemainderReading[Car0]) At[Type0 TypePhantom](p, r ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(p, r)
 }
 
@@ -132,7 +133,7 @@ func (th quotientAlgebraicExtensionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th quotientAlgebraicExtensionThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], p Typed[Fun[Nat, Type0]]) Fact {
+func (th quotientAlgebraicExtensionThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(F, p)
 }
 
@@ -147,7 +148,7 @@ func (th quotientAlgebraicExtensionThm) Read[S interface {
 	return quotientAlgebraicExtensionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th quotientAlgebraicExtensionReading[Car0]) At[Type0 TypePhantom](p Typed[Fun[Nat, Type0]]) Fact {
+func (th quotientAlgebraicExtensionReading[Car0]) At[Type0 TypePhantom](p ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(p)
 }
 
@@ -163,7 +164,7 @@ func (th quotientClassIsEvaluationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th quotientClassIsEvaluationThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], I Typed[Set[Fun[Nat, Type0]]], f Typed[Fun[Nat, Type0]]) Fact {
+func (th quotientClassIsEvaluationThm) At[Type0 TypePhantom](R ext.Typed[RingOps[Type0]], I ext.Typed[ext.Set[ext.Fun[Nat, Type0]]], f ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, I, f)
 }
 
@@ -178,7 +179,7 @@ func (th quotientClassIsEvaluationThm) Read[S interface {
 	return quotientClassIsEvaluationReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th quotientClassIsEvaluationReading[Car0]) At[Type0 TypePhantom](I Typed[Set[Fun[Nat, Type0]]], f Typed[Fun[Nat, Type0]]) Fact {
+func (th quotientClassIsEvaluationReading[Car0]) At[Type0 TypePhantom](I ext.Typed[ext.Set[ext.Fun[Nat, Type0]]], f ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(I, f)
 }
 
@@ -194,7 +195,7 @@ func (th quotientConstantsEmbedThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th quotientConstantsEmbedThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], I Typed[Set[Fun[Nat, Type0]]]) Fact {
+func (th quotientConstantsEmbedThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], I ext.Typed[ext.Set[ext.Fun[Nat, Type0]]]) Fact {
 	return th.Inst[Type0]().At(F, I)
 }
 
@@ -209,6 +210,6 @@ func (th quotientConstantsEmbedThm) Read[S interface {
 	return quotientConstantsEmbedReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th quotientConstantsEmbedReading[Car0]) At[Type0 TypePhantom](I Typed[Set[Fun[Nat, Type0]]]) Fact {
+func (th quotientConstantsEmbedReading[Car0]) At[Type0 TypePhantom](I ext.Typed[ext.Set[ext.Fun[Nat, Type0]]]) Fact {
 	return th.fact.At(I)
 }

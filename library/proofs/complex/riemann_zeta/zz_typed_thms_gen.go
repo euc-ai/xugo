@@ -8,6 +8,7 @@ package riemann_zeta
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	"github.com/euc-ai/xugo/library/registry"
@@ -32,7 +33,7 @@ func (th eulerProductThm) DepName() string { return th.entry.Name }
 
 func (th eulerProductThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th eulerProductThm) At(s Typed[Complex]) Fact {
+func (th eulerProductThm) At(s ext.Typed[Complex]) Fact {
 	return At(th.entry, s)
 }
 
@@ -60,7 +61,7 @@ func (th mangoldtSeriesPoleThm) DepName() string { return th.entry.Name }
 
 func (th mangoldtSeriesPoleThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th mangoldtSeriesPoleThm) At(ε Typed[Real]) Fact {
+func (th mangoldtSeriesPoleThm) At(ε ext.Typed[Real]) Fact {
 	return At(th.entry, ε)
 }
 
@@ -72,7 +73,7 @@ func (th mertensInequalityThm) DepName() string { return th.entry.Name }
 
 func (th mertensInequalityThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th mertensInequalityThm) At(f Typed[Fun[Nat, Complex]], σ Typed[Real]) Fact {
+func (th mertensInequalityThm) At(f ext.Typed[ext.Fun[Nat, Complex]], σ ext.Typed[Real]) Fact {
 	return At(th.entry, f, σ)
 }
 
@@ -84,7 +85,7 @@ func (th mertensNonvanishingThm) DepName() string { return th.entry.Name }
 
 func (th mertensNonvanishingThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th mertensNonvanishingThm) At(F, G Typed[Fun[Complex, Complex]], l Typed[Complex]) Fact {
+func (th mertensNonvanishingThm) At(F, G ext.Typed[ext.Fun[Complex, Complex]], l ext.Typed[Complex]) Fact {
 	return At(th.entry, F, G, l)
 }
 
@@ -100,7 +101,7 @@ func (th riemannZetaDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th riemannZetaDefThm) At(s Typed[Complex]) Fact {
+func (th riemannZetaDefThm) At(s ext.Typed[Complex]) Fact {
 	return At(th.entry, s)
 }
 
@@ -128,7 +129,7 @@ func (th xiNonzeroThm) DepName() string { return th.entry.Name }
 
 func (th xiNonzeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th xiNonzeroThm) At(s Typed[Complex]) Fact {
+func (th xiNonzeroThm) At(s ext.Typed[Complex]) Fact {
 	return At(th.entry, s)
 }
 
@@ -140,7 +141,7 @@ func (th xiSumsThm) DepName() string { return th.entry.Name }
 
 func (th xiSumsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th xiSumsThm) At(s Typed[Complex]) Fact {
+func (th xiSumsThm) At(s ext.Typed[Complex]) Fact {
 	return At(th.entry, s)
 }
 
@@ -160,7 +161,7 @@ func (th zetaDerivativeSeriesThm) DepName() string { return th.entry.Name }
 
 func (th zetaDerivativeSeriesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th zetaDerivativeSeriesThm) At(s Typed[Complex]) Fact {
+func (th zetaDerivativeSeriesThm) At(s ext.Typed[Complex]) Fact {
 	return At(th.entry, s)
 }
 
@@ -172,7 +173,7 @@ func (th zetaExponentialThm) DepName() string { return th.entry.Name }
 
 func (th zetaExponentialThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th zetaExponentialThm) At(s Typed[Complex]) Fact {
+func (th zetaExponentialThm) At(s ext.Typed[Complex]) Fact {
 	return At(th.entry, s)
 }
 
@@ -192,7 +193,7 @@ func (th zetaMangoldtThm) DepName() string { return th.entry.Name }
 
 func (th zetaMangoldtThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th zetaMangoldtThm) At(s Typed[Complex]) Fact {
+func (th zetaMangoldtThm) At(s ext.Typed[Complex]) Fact {
 	return At(th.entry, s)
 }
 
@@ -204,7 +205,7 @@ func (th zetaMertensThm) DepName() string { return th.entry.Name }
 
 func (th zetaMertensThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th zetaMertensThm) At(v Typed[Complex], σ Typed[Real]) Fact {
+func (th zetaMertensThm) At(v ext.Typed[Complex], σ ext.Typed[Real]) Fact {
 	return At(th.entry, v, σ)
 }
 
@@ -216,7 +217,7 @@ func (th zetaNonzeroOnLineThm) DepName() string { return th.entry.Name }
 
 func (th zetaNonzeroOnLineThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th zetaNonzeroOnLineThm) At(s Typed[Complex]) Fact {
+func (th zetaNonzeroOnLineThm) At(s ext.Typed[Complex]) Fact {
 	return At(th.entry, s)
 }
 
@@ -228,7 +229,7 @@ func (th zetaNonzeroRightThm) DepName() string { return th.entry.Name }
 
 func (th zetaNonzeroRightThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th zetaNonzeroRightThm) At(s Typed[Complex]) Fact {
+func (th zetaNonzeroRightThm) At(s ext.Typed[Complex]) Fact {
 	return At(th.entry, s)
 }
 
@@ -248,7 +249,7 @@ func (th zetaRealBoundsThm) DepName() string { return th.entry.Name }
 
 func (th zetaRealBoundsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th zetaRealBoundsThm) At(σ Typed[Real]) Fact {
+func (th zetaRealBoundsThm) At(σ ext.Typed[Real]) Fact {
 	return At(th.entry, σ)
 }
 
@@ -260,7 +261,7 @@ func (th zetaShiftThm) DepName() string { return th.entry.Name }
 
 func (th zetaShiftThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th zetaShiftThm) At(g Typed[Fun[Nat, Complex]], v, s Typed[Complex]) Fact {
+func (th zetaShiftThm) At(g ext.Typed[ext.Fun[Nat, Complex]], v, s ext.Typed[Complex]) Fact {
 	return At(th.entry, g, v, s)
 }
 
@@ -272,6 +273,6 @@ func (th zetaSumsThm) DepName() string { return th.entry.Name }
 
 func (th zetaSumsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th zetaSumsThm) At(s Typed[Complex]) Fact {
+func (th zetaSumsThm) At(s ext.Typed[Complex]) Fact {
 	return At(th.entry, s)
 }

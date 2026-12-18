@@ -19,7 +19,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_encoding"
 	"github.com/euc-ai/xugo/library/proofs/iterate/nat/nat_sum"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
-	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
@@ -160,7 +159,7 @@ var FormDeterminant = formDeterminantThm{family.Add(registry.ProofEntry{
 		finite := a.Have(
 			"there are m row indices",
 			"finite(«indices») ∧ card(«indices») = m",
-			By(At(num_segment.HasSizeBelowStrict, m), cardinality.HasSizeDef.At(rows, m)))
+			By(num_segment.FiniteBelowStrict.At(m), num_segment.CardBelowStrict.At(m)))
 		signs := a.Have(
 			"both signs are constants, of degree zero",
 			"∀p:permutation(num). homogeneous_polynomial(R,n,0,«sign»(p))",

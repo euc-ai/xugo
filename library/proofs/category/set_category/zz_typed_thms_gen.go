@@ -8,6 +8,7 @@ package set_category
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/category/category"
@@ -50,7 +51,7 @@ func (th normalizedMapsCategoryThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th normalizedMapsCategoryThm) At[Type0, Type1 TypePhantom](O Typed[Set[Type0]], σ Typed[Fun2[Type0, Type1, Bool]], H Typed[Fun3[Type0, Type0, Fun[Type1, Type1], Bool]]) Fact {
+func (th normalizedMapsCategoryThm) At[Type0, Type1 TypePhantom](O ext.Typed[ext.Set[Type0]], σ ext.Typed[ext.Fun2[Type0, Type1, Bool]], H ext.Typed[ext.Fun3[Type0, Type0, ext.Fun[Type1, Type1], Bool]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(O, σ, H)
 }
 
@@ -98,7 +99,7 @@ func (th setComposeValueThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th setComposeValueThm) At[Type0 TypePhantom](f, g Typed[MorphismTriple[Set[Type0], Fun[Type0, Type0]]], t Typed[Type0]) Fact {
+func (th setComposeValueThm) At[Type0 TypePhantom](f, g ext.Typed[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]], t ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(f, g, t)
 }
 
@@ -114,7 +115,7 @@ func (th setFunctorComposeValueThm) Inst(bindA, bindN, bindM TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindN, bindM)
 }
 
-func (th setFunctorComposeValueThm) At[Type0, Type1, Type2 TypePhantom](C Typed[CategoryOps[Type0, Type1]], F Typed[FunctorOps[Type0, Type1, Set[Type2], MorphismTriple[Set[Type2], Fun[Type2, Type2]]]], f, g Typed[Type1], t Typed[Type2]) Fact {
+func (th setFunctorComposeValueThm) At[Type0, Type1, Type2 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]], F ext.Typed[FunctorOps[Type0, Type1, ext.Set[Type2], MorphismTriple[ext.Set[Type2], ext.Fun[Type2, Type2]]]], f, g ext.Typed[Type1], t ext.Typed[Type2]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindN[Type1](), TypeBinder.BindM[Type2]()).At(C, F, f, g, t)
 }
 
@@ -130,7 +131,7 @@ func (th setFunctorIdentityValueThm) Inst(bindA, bindN, bindM TypeBinding) Fact 
 	return Inst(th.entry, bindA, bindN, bindM)
 }
 
-func (th setFunctorIdentityValueThm) At[Type0, Type1, Type2 TypePhantom](C Typed[CategoryOps[Type0, Type1]], F Typed[FunctorOps[Type0, Type1, Set[Type2], MorphismTriple[Set[Type2], Fun[Type2, Type2]]]], x Typed[Type0], t Typed[Type2]) Fact {
+func (th setFunctorIdentityValueThm) At[Type0, Type1, Type2 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]], F ext.Typed[FunctorOps[Type0, Type1, ext.Set[Type2], MorphismTriple[ext.Set[Type2], ext.Fun[Type2, Type2]]]], x ext.Typed[Type0], t ext.Typed[Type2]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindN[Type1](), TypeBinder.BindM[Type2]()).At(C, F, x, t)
 }
 
@@ -146,7 +147,7 @@ func (th setFunctorMapsIntoThm) Inst(bindA, bindN, bindM TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindN, bindM)
 }
 
-func (th setFunctorMapsIntoThm) At[Type0, Type1, Type2 TypePhantom](C Typed[CategoryOps[Type0, Type1]], F Typed[FunctorOps[Type0, Type1, Set[Type2], MorphismTriple[Set[Type2], Fun[Type2, Type2]]]], f Typed[Type1], t Typed[Type2]) Fact {
+func (th setFunctorMapsIntoThm) At[Type0, Type1, Type2 TypePhantom](C ext.Typed[CategoryOps[Type0, Type1]], F ext.Typed[FunctorOps[Type0, Type1, ext.Set[Type2], MorphismTriple[ext.Set[Type2], ext.Fun[Type2, Type2]]]], f ext.Typed[Type1], t ext.Typed[Type2]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindN[Type1](), TypeBinder.BindM[Type2]()).At(C, F, f, t)
 }
 
@@ -162,7 +163,7 @@ func (th setIdentityValueThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th setIdentityValueThm) At[Type0 TypePhantom](S Typed[Set[Type0]], t Typed[Type0]) Fact {
+func (th setIdentityValueThm) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], t ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(S, t)
 }
 
@@ -186,7 +187,7 @@ func (th setIsomorphismIffThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th setIsomorphismIffThm) At[Type0 TypePhantom](S, T Typed[Set[Type0]], f Typed[Fun[Type0, Type0]]) Fact {
+func (th setIsomorphismIffThm) At[Type0 TypePhantom](S, T ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Type0, Type0]]) Fact {
 	return th.Inst[Type0]().At(S, T, f)
 }
 
@@ -202,7 +203,7 @@ func (th setMorphismMapsIntoThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th setMorphismMapsIntoThm) At[Type0 TypePhantom](f Typed[MorphismTriple[Set[Type0], Fun[Type0, Type0]]], S, T Typed[Set[Type0]], t Typed[Type0]) Fact {
+func (th setMorphismMapsIntoThm) At[Type0 TypePhantom](f ext.Typed[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]], S, T ext.Typed[ext.Set[Type0]], t ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(f, S, T, t)
 }
 
@@ -214,6 +215,6 @@ func (th setMorphismMapsIntoThm) Read(instance any) setMorphismMapsIntoReading {
 	return setMorphismMapsIntoReading{fact: Read(th.entry, instance)}
 }
 
-func (th setMorphismMapsIntoReading) At[Type0 TypePhantom](f Typed[MorphismTriple[Set[Type0], Fun[Type0, Type0]]], T Typed[Set[Type0]]) Fact {
+func (th setMorphismMapsIntoReading) At[Type0 TypePhantom](f ext.Typed[MorphismTriple[ext.Set[Type0], ext.Fun[Type0, Type0]]], T ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(f, T)
 }

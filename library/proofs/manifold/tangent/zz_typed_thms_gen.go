@@ -8,6 +8,7 @@ package tangent
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/manifold/smooth_manifold"
 	"github.com/euc-ai/xugo/library/registry"
@@ -36,7 +37,7 @@ func (th differentialComposeThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindC)
 }
 
-func (th differentialComposeThm) At[Type0, Type1, Type2 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[ManifoldOps[Type1]], P Typed[ManifoldOps[Type2]], f Typed[Fun[Type0, Type1]], g Typed[Fun[Type1, Type2]], x Typed[Type0], v Typed[Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]]) Fact {
+func (th differentialComposeThm) At[Type0, Type1, Type2 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[ManifoldOps[Type1]], P ext.Typed[ManifoldOps[Type2]], f ext.Typed[ext.Fun[Type0, Type1]], g ext.Typed[ext.Fun[Type1, Type2]], x ext.Typed[Type0], v ext.Typed[ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(M, N, P, f, g, x, v)
 }
 
@@ -48,7 +49,7 @@ func (th differentialComposeThm) Read(instance any) differentialComposeReading {
 	return differentialComposeReading{fact: Read(th.entry, instance)}
 }
 
-func (th differentialComposeReading) At[Type0, Type1, Type2 TypePhantom](P Typed[ManifoldOps[Type2]], g Typed[Fun[Type1, Type2]], x Typed[Type0], v Typed[Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]]) Fact {
+func (th differentialComposeReading) At[Type0, Type1, Type2 TypePhantom](P ext.Typed[ManifoldOps[Type2]], g ext.Typed[ext.Fun[Type1, Type2]], x ext.Typed[Type0], v ext.Typed[ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]]) Fact {
 	return th.fact.At(P, g, x, v)
 }
 
@@ -64,7 +65,7 @@ func (th differentialCoordinateThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th differentialCoordinateThm) At[Type0, Type1 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[ManifoldOps[Type1]], f Typed[Fun[Type0, Type1]], x Typed[Type0], v Typed[Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], d Typed[Prod[Set[Type1], Fun2[Type1, Nat, Real]]]) Fact {
+func (th differentialCoordinateThm) At[Type0, Type1 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[ManifoldOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], x ext.Typed[Type0], v ext.Typed[ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]], c ext.Typed[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]], d ext.Typed[ext.Prod[ext.Set[Type1], ext.Fun2[Type1, Nat, Real]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, N, f, x, v, c, d)
 }
 
@@ -76,7 +77,7 @@ func (th differentialCoordinateThm) Read(instance any) differentialCoordinateRea
 	return differentialCoordinateReading{fact: Read(th.entry, instance)}
 }
 
-func (th differentialCoordinateReading) At[Type0, Type1 TypePhantom](x Typed[Type0], v Typed[Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], d Typed[Prod[Set[Type1], Fun2[Type1, Nat, Real]]]) Fact {
+func (th differentialCoordinateReading) At[Type0, Type1 TypePhantom](x ext.Typed[Type0], v ext.Typed[ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]], c ext.Typed[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]], d ext.Typed[ext.Prod[ext.Set[Type1], ext.Fun2[Type1, Nat, Real]]]) Fact {
 	return th.fact.At(x, v, c, d)
 }
 
@@ -96,7 +97,7 @@ func (th differentialDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th differentialDefThm) At[Type0, Type1 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[ManifoldOps[Type1]], f Typed[Fun[Type0, Type1]], x Typed[Type0], v Typed[Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], d Typed[Prod[Set[Type1], Fun2[Type1, Nat, Real]]]) Fact {
+func (th differentialDefThm) At[Type0, Type1 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[ManifoldOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], x ext.Typed[Type0], v ext.Typed[ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]], d ext.Typed[ext.Prod[ext.Set[Type1], ext.Fun2[Type1, Nat, Real]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, N, f, x, v, d)
 }
 
@@ -112,7 +113,7 @@ func (th differentialIdentityThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th differentialIdentityThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], x Typed[Type0], v Typed[Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]]) Fact {
+func (th differentialIdentityThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], x ext.Typed[Type0], v ext.Typed[ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]]) Fact {
 	return th.Inst[Type0]().At(M, x, v)
 }
 
@@ -136,7 +137,7 @@ func (th differentialLinearThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th differentialLinearThm) At[Type0, Type1 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[ManifoldOps[Type1]], f Typed[Fun[Type0, Type1]], x Typed[Type0]) Fact {
+func (th differentialLinearThm) At[Type0, Type1 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[ManifoldOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], x ext.Typed[Type0]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, N, f, x)
 }
 
@@ -148,7 +149,7 @@ func (th differentialLinearThm) Read(instance any) differentialLinearReading {
 	return differentialLinearReading{fact: Read(th.entry, instance)}
 }
 
-func (th differentialLinearReading) At[Type0 TypePhantom](x Typed[Type0]) Fact {
+func (th differentialLinearReading) At[Type0 TypePhantom](x ext.Typed[Type0]) Fact {
 	return th.fact.At(x)
 }
 
@@ -164,7 +165,7 @@ func (th differentialTangentThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th differentialTangentThm) At[Type0, Type1 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[ManifoldOps[Type1]], f Typed[Fun[Type0, Type1]], x Typed[Type0], v Typed[Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]]) Fact {
+func (th differentialTangentThm) At[Type0, Type1 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[ManifoldOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], x ext.Typed[Type0], v ext.Typed[ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, N, f, x, v)
 }
 
@@ -176,7 +177,7 @@ func (th differentialTangentThm) Read(instance any) differentialTangentReading {
 	return differentialTangentReading{fact: Read(th.entry, instance)}
 }
 
-func (th differentialTangentReading) At[Type0 TypePhantom](x Typed[Type0], v Typed[Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]]) Fact {
+func (th differentialTangentReading) At[Type0 TypePhantom](x ext.Typed[Type0], v ext.Typed[ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]]) Fact {
 	return th.fact.At(x, v)
 }
 
@@ -192,7 +193,7 @@ func (th euclideanDifferentialBundleSmoothThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th euclideanDifferentialBundleSmoothThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], i Typed[Fun2[Type0, Nat, Real]]) Fact {
+func (th euclideanDifferentialBundleSmoothThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[Nat], i ext.Typed[ext.Fun2[Type0, Nat, Real]]) Fact {
 	return th.Inst[Type0]().At(M, N, i)
 }
 
@@ -208,7 +209,7 @@ func (th euclideanDifferentialCoordinateThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th euclideanDifferentialCoordinateThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], i Typed[Fun2[Type0, Nat, Real]], x Typed[Type0], v Typed[Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]) Fact {
+func (th euclideanDifferentialCoordinateThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[Nat], i ext.Typed[ext.Fun2[Type0, Nat, Real]], x ext.Typed[Type0], v ext.Typed[ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]], c ext.Typed[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]]) Fact {
 	return th.Inst[Type0]().At(M, N, i, x, v, c)
 }
 
@@ -220,7 +221,7 @@ func (th euclideanDifferentialCoordinateThm) Read(instance any) euclideanDiffere
 	return euclideanDifferentialCoordinateReading{fact: Read(th.entry, instance)}
 }
 
-func (th euclideanDifferentialCoordinateReading) At[Type0 TypePhantom](N Typed[Nat], i Typed[Fun2[Type0, Nat, Real]], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]) Fact {
+func (th euclideanDifferentialCoordinateReading) At[Type0 TypePhantom](N ext.Typed[Nat], i ext.Typed[ext.Fun2[Type0, Nat, Real]], c ext.Typed[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]]) Fact {
 	return th.fact.At(N, i, c)
 }
 
@@ -240,7 +241,7 @@ func (th euclideanDifferentialDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th euclideanDifferentialDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], i Typed[Fun2[Type0, Nat, Real]], x Typed[Type0], v Typed[Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]]) Fact {
+func (th euclideanDifferentialDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[Nat], i ext.Typed[ext.Fun2[Type0, Nat, Real]], x ext.Typed[Type0], v ext.Typed[ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]]) Fact {
 	return th.Inst[Type0]().At(M, N, i, x, v)
 }
 
@@ -256,7 +257,7 @@ func (th euclideanDifferentialInjectiveThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th euclideanDifferentialInjectiveThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], i Typed[Fun2[Type0, Nat, Real]], x Typed[Type0]) Fact {
+func (th euclideanDifferentialInjectiveThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[Nat], i ext.Typed[ext.Fun2[Type0, Nat, Real]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, N, i, x)
 }
 
@@ -272,7 +273,7 @@ func (th euclideanDifferentialLinearThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th euclideanDifferentialLinearThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[Nat], i Typed[Fun2[Type0, Nat, Real]], x Typed[Type0]) Fact {
+func (th euclideanDifferentialLinearThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[Nat], i ext.Typed[ext.Fun2[Type0, Nat, Real]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, N, i, x)
 }
 
@@ -288,7 +289,7 @@ func (th immersionDifferentialIffThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th immersionDifferentialIffThm) At[Type0, Type1 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[ManifoldOps[Type1]], f Typed[Fun[Type0, Type1]]) Fact {
+func (th immersionDifferentialIffThm) At[Type0, Type1 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[ManifoldOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, N, f)
 }
 
@@ -312,7 +313,7 @@ func (th tangentAtlasExtensionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th tangentAtlasExtensionThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], x Typed[Type0], h Typed[Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]]) Fact {
+func (th tangentAtlasExtensionThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], x ext.Typed[Type0], h ext.Typed[ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]]) Fact {
 	return th.Inst[Type0]().At(M, x, h)
 }
 
@@ -324,7 +325,7 @@ func (th tangentAtlasExtensionThm) Read(instance any) tangentAtlasExtensionReadi
 	return tangentAtlasExtensionReading{fact: Read(th.entry, instance)}
 }
 
-func (th tangentAtlasExtensionReading) At[Type0 TypePhantom](x Typed[Type0], h Typed[Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]]) Fact {
+func (th tangentAtlasExtensionReading) At[Type0 TypePhantom](x ext.Typed[Type0], h ext.Typed[ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]]) Fact {
 	return th.fact.At(x, h)
 }
 
@@ -344,7 +345,7 @@ func (th tangentBundleDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th tangentBundleDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]]) Fact {
+func (th tangentBundleDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(M)
 }
 
@@ -364,7 +365,7 @@ func (th tangentChartDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th tangentChartDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]) Fact {
+func (th tangentChartDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], c ext.Typed[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]]) Fact {
 	return th.Inst[Type0]().At(M, c)
 }
 
@@ -380,7 +381,7 @@ func (th tangentChartImageThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th tangentChartImageThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]) Fact {
+func (th tangentChartImageThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], c ext.Typed[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]]) Fact {
 	return th.Inst[Type0]().At(M, c)
 }
 
@@ -392,7 +393,7 @@ func (th tangentChartImageThm) Read(instance any) tangentChartImageReading {
 	return tangentChartImageReading{fact: Read(th.entry, instance)}
 }
 
-func (th tangentChartImageReading) At[Type0 TypePhantom](c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]) Fact {
+func (th tangentChartImageReading) At[Type0 TypePhantom](c ext.Typed[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]]) Fact {
 	return th.fact.At(c)
 }
 
@@ -408,7 +409,7 @@ func (th tangentChartInverseThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th tangentChartInverseThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], z Typed[Fun[Nat, Real]]) Fact {
+func (th tangentChartInverseThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], c ext.Typed[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]], z ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return th.Inst[Type0]().At(M, c, z)
 }
 
@@ -420,7 +421,7 @@ func (th tangentChartInverseThm) Read(instance any) tangentChartInverseReading {
 	return tangentChartInverseReading{fact: Read(th.entry, instance)}
 }
 
-func (th tangentChartInverseReading) At[Type0 TypePhantom](c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], z Typed[Fun[Nat, Real]]) Fact {
+func (th tangentChartInverseReading) At[Type0 TypePhantom](c ext.Typed[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]], z ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return th.fact.At(c, z)
 }
 
@@ -436,7 +437,7 @@ func (th tangentChartIsomorphismThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th tangentChartIsomorphismThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], x Typed[Type0]) Fact {
+func (th tangentChartIsomorphismThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], c ext.Typed[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, c, x)
 }
 
@@ -448,7 +449,7 @@ func (th tangentChartIsomorphismThm) Read(instance any) tangentChartIsomorphismR
 	return tangentChartIsomorphismReading{fact: Read(th.entry, instance)}
 }
 
-func (th tangentChartIsomorphismReading) At[Type0 TypePhantom](c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], x Typed[Type0]) Fact {
+func (th tangentChartIsomorphismReading) At[Type0 TypePhantom](c ext.Typed[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]], x ext.Typed[Type0]) Fact {
 	return th.fact.At(c, x)
 }
 
@@ -464,7 +465,7 @@ func (th tangentChartReconstructThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th tangentChartReconstructThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], x Typed[Type0], v Typed[Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]]) Fact {
+func (th tangentChartReconstructThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], c ext.Typed[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]], x ext.Typed[Type0], v ext.Typed[ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]]) Fact {
 	return th.Inst[Type0]().At(M, c, x, v)
 }
 
@@ -476,7 +477,7 @@ func (th tangentChartReconstructThm) Read(instance any) tangentChartReconstructR
 	return tangentChartReconstructReading{fact: Read(th.entry, instance)}
 }
 
-func (th tangentChartReconstructReading) At[Type0 TypePhantom](c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]) Fact {
+func (th tangentChartReconstructReading) At[Type0 TypePhantom](c ext.Typed[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]]) Fact {
 	return th.fact.At(c)
 }
 
@@ -492,7 +493,7 @@ func (th tangentChartTransitionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th tangentChartTransitionThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], c, d Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], z Typed[Fun[Nat, Real]]) Fact {
+func (th tangentChartTransitionThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], c, d ext.Typed[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]], z ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return th.Inst[Type0]().At(M, c, d, z)
 }
 
@@ -504,7 +505,7 @@ func (th tangentChartTransitionThm) Read(instance any) tangentChartTransitionRea
 	return tangentChartTransitionReading{fact: Read(th.entry, instance)}
 }
 
-func (th tangentChartTransitionReading) At[Type0 TypePhantom](c, d Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], z Typed[Fun[Nat, Real]]) Fact {
+func (th tangentChartTransitionReading) At[Type0 TypePhantom](c, d ext.Typed[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]], z ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return th.fact.At(c, d, z)
 }
 
@@ -520,7 +521,7 @@ func (th tangentFromChartThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th tangentFromChartThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], x Typed[Type0], u Typed[Fun[Nat, Real]]) Fact {
+func (th tangentFromChartThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], c ext.Typed[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]], x ext.Typed[Type0], u ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return th.Inst[Type0]().At(M, c, x, u)
 }
 
@@ -532,7 +533,7 @@ func (th tangentFromChartThm) Read(instance any) tangentFromChartReading {
 	return tangentFromChartReading{fact: Read(th.entry, instance)}
 }
 
-func (th tangentFromChartReading) At[Type0 TypePhantom](c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], x Typed[Type0], u Typed[Fun[Nat, Real]]) Fact {
+func (th tangentFromChartReading) At[Type0 TypePhantom](c ext.Typed[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]], x ext.Typed[Type0], u ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return th.fact.At(c, x, u)
 }
 
@@ -552,7 +553,7 @@ func (th tangentFromChartDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th tangentFromChartDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], x Typed[Type0], u Typed[Fun[Nat, Real]], d Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]) Fact {
+func (th tangentFromChartDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], c ext.Typed[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]], x ext.Typed[Type0], u ext.Typed[ext.Fun[Nat, Real]], d ext.Typed[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]]]) Fact {
 	return th.Inst[Type0]().At(M, c, x, u, d)
 }
 
@@ -568,7 +569,7 @@ func (th tangentManifoldThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th tangentManifoldThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]]) Fact {
+func (th tangentManifoldThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(M)
 }
 
@@ -596,7 +597,7 @@ func (th tangentManifoldDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th tangentManifoldDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]]) Fact {
+func (th tangentManifoldDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(M)
 }
 
@@ -612,7 +613,7 @@ func (th tangentMapComposeThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindC)
 }
 
-func (th tangentMapComposeThm) At[Type0, Type1, Type2 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[ManifoldOps[Type1]], P Typed[ManifoldOps[Type2]], f Typed[Fun[Type0, Type1]], g Typed[Fun[Type1, Type2]], p Typed[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]]]) Fact {
+func (th tangentMapComposeThm) At[Type0, Type1, Type2 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[ManifoldOps[Type1]], P ext.Typed[ManifoldOps[Type2]], f ext.Typed[ext.Fun[Type0, Type1]], g ext.Typed[ext.Fun[Type1, Type2]], p ext.Typed[ext.Prod[Type0, ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(M, N, P, f, g, p)
 }
 
@@ -624,7 +625,7 @@ func (th tangentMapComposeThm) Read(instance any) tangentMapComposeReading {
 	return tangentMapComposeReading{fact: Read(th.entry, instance)}
 }
 
-func (th tangentMapComposeReading) At[Type0, Type1, Type2 TypePhantom](P Typed[ManifoldOps[Type2]], g Typed[Fun[Type1, Type2]], p Typed[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]]]) Fact {
+func (th tangentMapComposeReading) At[Type0, Type1, Type2 TypePhantom](P ext.Typed[ManifoldOps[Type2]], g ext.Typed[ext.Fun[Type1, Type2]], p ext.Typed[ext.Prod[Type0, ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]]]) Fact {
 	return th.fact.At(P, g, p)
 }
 
@@ -644,7 +645,7 @@ func (th tangentMapDefThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th tangentMapDefThm) At[Type0, Type1 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[ManifoldOps[Type1]], f Typed[Fun[Type0, Type1]], p Typed[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]]]) Fact {
+func (th tangentMapDefThm) At[Type0, Type1 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[ManifoldOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]], p ext.Typed[ext.Prod[Type0, ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, N, f, p)
 }
 
@@ -660,7 +661,7 @@ func (th tangentMapIdentityThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th tangentMapIdentityThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], p Typed[Prod[Type0, Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]]]) Fact {
+func (th tangentMapIdentityThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], p ext.Typed[ext.Prod[Type0, ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]]]) Fact {
 	return th.Inst[Type0]().At(M, p)
 }
 
@@ -676,7 +677,7 @@ func (th tangentMapSmoothThm) Inst(bindA, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB)
 }
 
-func (th tangentMapSmoothThm) At[Type0, Type1 TypePhantom](M Typed[ManifoldOps[Type0]], N Typed[ManifoldOps[Type1]], f Typed[Fun[Type0, Type1]]) Fact {
+func (th tangentMapSmoothThm) At[Type0, Type1 TypePhantom](M ext.Typed[ManifoldOps[Type0]], N ext.Typed[ManifoldOps[Type1]], f ext.Typed[ext.Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, N, f)
 }
 
@@ -700,7 +701,7 @@ func (th tangentModuleThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th tangentModuleThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], x Typed[Type0]) Fact {
+func (th tangentModuleThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, x)
 }
 
@@ -712,7 +713,7 @@ func (th tangentModuleThm) Read(instance any) tangentModuleReading {
 	return tangentModuleReading{fact: Read(th.entry, instance)}
 }
 
-func (th tangentModuleReading) At[Type0 TypePhantom](x Typed[Type0]) Fact {
+func (th tangentModuleReading) At[Type0 TypePhantom](x ext.Typed[Type0]) Fact {
 	return th.fact.At(x)
 }
 
@@ -732,7 +733,7 @@ func (th tangentModuleDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th tangentModuleDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], x Typed[Type0]) Fact {
+func (th tangentModuleDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, x)
 }
 
@@ -748,7 +749,7 @@ func (th tangentProjectionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th tangentProjectionThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]]) Fact {
+func (th tangentProjectionThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(M)
 }
 
@@ -776,7 +777,7 @@ func (th tangentVectorDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th tangentVectorDefThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]], x Typed[Type0], v Typed[Fun2[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Nat, Real]]) Fact {
+func (th tangentVectorDefThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]], x ext.Typed[Type0], v ext.Typed[ext.Fun2[ext.Prod[ext.Set[Type0], ext.Fun2[Type0, Nat, Real]], Nat, Real]]) Fact {
 	return th.Inst[Type0]().At(M, x, v)
 }
 
@@ -792,7 +793,7 @@ func (th tangentZeroSectionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th tangentZeroSectionThm) At[Type0 TypePhantom](M Typed[ManifoldOps[Type0]]) Fact {
+func (th tangentZeroSectionThm) At[Type0 TypePhantom](M ext.Typed[ManifoldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(M)
 }
 
@@ -820,6 +821,6 @@ func (th zeroSectionDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th zeroSectionDefThm) At[Type0 TypePhantom](x Typed[Type0]) Fact {
+func (th zeroSectionDefThm) At[Type0 TypePhantom](x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(x)
 }

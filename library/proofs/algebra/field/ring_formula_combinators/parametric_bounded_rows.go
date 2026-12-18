@@ -84,16 +84,16 @@ var ParametricBoundedRows = parametricBoundedRowsThm{family.Add(registry.ProofEn
 		FF := a.TermAs[field.FieldOps[A]]("F")
 		r := a.TermAs[Nat]("card(E)")
 		rangeSet := a.TermAs[Set[Nat]]("{i:num|i<card(E)}")
-		size := a.Have(
-			"the numeric row set has the size of E",
-			"finite({i:num|i<card(E)}) ∧ card({i:num|i<card(E)})=card(E)",
-			By(num_segment.HasSizeBelowStrict.At(r), cardinality.HasSizeDef.At(rangeSet, r)))
 		rank, f, index := a.Obtain2As[Fun[C, Nat], Fun[Nat, C]](
 			"number the row set",
 			"∃h:(C→num). ∃f:(num→C). "+
 				"    (∀e:C. e∈E ⇒ h(e)∈{i:num|i<card(E)} ∧ f(h(e))=e) ∧ "+
 				"    (∀i:num. i∈{j:num|j<card(E)} ⇒ f(i)∈E ∧ h(f(i))=i)",
-			By(h[2], size, cardinality.CardEqMutualInverses.At(E, rangeSet)))
+			By(
+				h[2],
+				num_segment.FiniteBelowStrict.At(r),
+				num_segment.CardBelowStrict.At(r),
+				cardinality.CardEqMutualInverses.At(E, rangeSet)))
 		numbering := a.Have(
 			"the numbering visits each row and provides an index for its recovery",
 			"(∀i:num. i<card(E) ⇒ f(i)∈E) ∧ (∀e:C. e∈E ⇒ h(e)<card(E) ∧ f(h(e))=e)",

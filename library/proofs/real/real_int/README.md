@@ -13,7 +13,8 @@ statement reads is the ± form, `IntegerIffPlusMinusNat`: a real is an
 integer exactly when it is &n or −&n. The integers are closed under
 negation, products and sums (`IntegerClosedUnder…`), so they are a
 subring of ℝ; an integer of magnitude below 1 is 0
-(`IntegerAbsLessOne`), and the square of an integer is the square of a
+(`IntegerAbsLessOne`), so a nonzero integer has square at least 1
+(`IntegerSquareAtLeastOne`), and the square of an integer is the square of a
 natural (`IntegerSquareNatural`).
 
 ## The embedding

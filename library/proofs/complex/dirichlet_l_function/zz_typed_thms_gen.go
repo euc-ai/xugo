@@ -7,6 +7,7 @@
 package dirichlet_l_function
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	"github.com/euc-ai/xugo/library/registry"
@@ -33,7 +34,7 @@ func (th characterDivisorSumEvenPrimePowerAtLeastOneThm) DepName() string { retu
 
 func (th characterDivisorSumEvenPrimePowerAtLeastOneThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th characterDivisorSumEvenPrimePowerAtLeastOneThm) At(q, p, k Typed[Nat], χ Typed[Fun[Nat, Complex]]) Fact {
+func (th characterDivisorSumEvenPrimePowerAtLeastOneThm) At(q, p, k ext.Typed[Nat], χ ext.Typed[ext.Fun[Nat, Complex]]) Fact {
 	return At(th.entry, q, p, k, χ)
 }
 
@@ -45,7 +46,7 @@ func (th characterDivisorSumEvenPrimePowerAtLeastOneThm) Read(instance any) char
 	return characterDivisorSumEvenPrimePowerAtLeastOneReading{fact: Read(th.entry, instance)}
 }
 
-func (th characterDivisorSumEvenPrimePowerAtLeastOneReading) At(p, k Typed[Nat]) Fact {
+func (th characterDivisorSumEvenPrimePowerAtLeastOneReading) At(p, k ext.Typed[Nat]) Fact {
 	return th.fact.At(p, k)
 }
 
@@ -57,7 +58,7 @@ func (th characterDivisorSumNonnegThm) DepName() string { return th.entry.Name }
 
 func (th characterDivisorSumNonnegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th characterDivisorSumNonnegThm) At(q, n Typed[Nat], χ Typed[Fun[Nat, Complex]]) Fact {
+func (th characterDivisorSumNonnegThm) At(q, n ext.Typed[Nat], χ ext.Typed[ext.Fun[Nat, Complex]]) Fact {
 	return At(th.entry, q, n, χ)
 }
 
@@ -69,7 +70,7 @@ func (th characterDivisorSumNonnegThm) Read(instance any) characterDivisorSumNon
 	return characterDivisorSumNonnegReading{fact: Read(th.entry, instance)}
 }
 
-func (th characterDivisorSumNonnegReading) At(n Typed[Nat]) Fact {
+func (th characterDivisorSumNonnegReading) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -81,7 +82,7 @@ func (th characterDivisorSumPrimePowerNonnegThm) DepName() string { return th.en
 
 func (th characterDivisorSumPrimePowerNonnegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th characterDivisorSumPrimePowerNonnegThm) At(q, p, k Typed[Nat], χ Typed[Fun[Nat, Complex]]) Fact {
+func (th characterDivisorSumPrimePowerNonnegThm) At(q, p, k ext.Typed[Nat], χ ext.Typed[ext.Fun[Nat, Complex]]) Fact {
 	return At(th.entry, q, p, k, χ)
 }
 
@@ -93,7 +94,7 @@ func (th characterDivisorSumPrimePowerNonnegThm) Read(instance any) characterDiv
 	return characterDivisorSumPrimePowerNonnegReading{fact: Read(th.entry, instance)}
 }
 
-func (th characterDivisorSumPrimePowerNonnegReading) At(p, k Typed[Nat]) Fact {
+func (th characterDivisorSumPrimePowerNonnegReading) At(p, k ext.Typed[Nat]) Fact {
 	return th.fact.At(p, k)
 }
 
@@ -105,7 +106,7 @@ func (th characterDivisorSumSquareAtLeastOneThm) DepName() string { return th.en
 
 func (th characterDivisorSumSquareAtLeastOneThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th characterDivisorSumSquareAtLeastOneThm) At(q, m Typed[Nat], χ Typed[Fun[Nat, Complex]]) Fact {
+func (th characterDivisorSumSquareAtLeastOneThm) At(q, m ext.Typed[Nat], χ ext.Typed[ext.Fun[Nat, Complex]]) Fact {
 	return At(th.entry, q, m, χ)
 }
 
@@ -117,7 +118,7 @@ func (th characterDivisorSumSquareAtLeastOneThm) Read(instance any) characterDiv
 	return characterDivisorSumSquareAtLeastOneReading{fact: Read(th.entry, instance)}
 }
 
-func (th characterDivisorSumSquareAtLeastOneReading) At(m Typed[Nat]) Fact {
+func (th characterDivisorSumSquareAtLeastOneReading) At(m ext.Typed[Nat]) Fact {
 	return th.fact.At(m)
 }
 
@@ -129,7 +130,7 @@ func (th divisorSumMultiplicativeThm) DepName() string { return th.entry.Name }
 
 func (th divisorSumMultiplicativeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th divisorSumMultiplicativeThm) At(f Typed[Fun[Nat, Real]], m, n Typed[Nat]) Fact {
+func (th divisorSumMultiplicativeThm) At(f ext.Typed[ext.Fun[Nat, Real]], m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, f, m, n)
 }
 
@@ -141,7 +142,7 @@ func (th divisorSumMultiplicativeThm) Read(instance any) divisorSumMultiplicativ
 	return divisorSumMultiplicativeReading{fact: Read(th.entry, instance)}
 }
 
-func (th divisorSumMultiplicativeReading) At(f Typed[Fun[Nat, Real]]) Fact {
+func (th divisorSumMultiplicativeReading) At(f ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return th.fact.At(f)
 }
 
@@ -153,7 +154,7 @@ func (th lSeriesConvergesThm) DepName() string { return th.entry.Name }
 
 func (th lSeriesConvergesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lSeriesConvergesThm) At(q Typed[Nat], χ Typed[Fun[Nat, Complex]], s Typed[Complex]) Fact {
+func (th lSeriesConvergesThm) At(q ext.Typed[Nat], χ ext.Typed[ext.Fun[Nat, Complex]], s ext.Typed[Complex]) Fact {
 	return At(th.entry, q, χ, s)
 }
 
@@ -165,7 +166,7 @@ func (th lSeriesConvergesThm) Read(instance any) lSeriesConvergesReading {
 	return lSeriesConvergesReading{fact: Read(th.entry, instance)}
 }
 
-func (th lSeriesConvergesReading) At(s Typed[Complex]) Fact {
+func (th lSeriesConvergesReading) At(s ext.Typed[Complex]) Fact {
 	return th.fact.At(s)
 }
 
@@ -177,7 +178,7 @@ func (th lSeriesHolomorphicThm) DepName() string { return th.entry.Name }
 
 func (th lSeriesHolomorphicThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lSeriesHolomorphicThm) At(q Typed[Nat], χ Typed[Fun[Nat, Complex]]) Fact {
+func (th lSeriesHolomorphicThm) At(q ext.Typed[Nat], χ ext.Typed[ext.Fun[Nat, Complex]]) Fact {
 	return At(th.entry, q, χ)
 }
 
@@ -197,7 +198,7 @@ func (th lSeriesMangoldtThm) DepName() string { return th.entry.Name }
 
 func (th lSeriesMangoldtThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lSeriesMangoldtThm) At(q Typed[Nat], χ Typed[Fun[Nat, Complex]], s Typed[Complex]) Fact {
+func (th lSeriesMangoldtThm) At(q ext.Typed[Nat], χ ext.Typed[ext.Fun[Nat, Complex]], s ext.Typed[Complex]) Fact {
 	return At(th.entry, q, χ, s)
 }
 
@@ -209,7 +210,7 @@ func (th lSeriesMangoldtThm) Read(instance any) lSeriesMangoldtReading {
 	return lSeriesMangoldtReading{fact: Read(th.entry, instance)}
 }
 
-func (th lSeriesMangoldtReading) At(s Typed[Complex]) Fact {
+func (th lSeriesMangoldtReading) At(s ext.Typed[Complex]) Fact {
 	return th.fact.At(s)
 }
 
@@ -221,7 +222,7 @@ func (th lSeriesNonzeroAtOneThm) DepName() string { return th.entry.Name }
 
 func (th lSeriesNonzeroAtOneThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lSeriesNonzeroAtOneThm) At(q Typed[Nat], χ Typed[Fun[Nat, Complex]]) Fact {
+func (th lSeriesNonzeroAtOneThm) At(q ext.Typed[Nat], χ ext.Typed[ext.Fun[Nat, Complex]]) Fact {
 	return At(th.entry, q, χ)
 }
 
@@ -241,7 +242,7 @@ func (th lSeriesNonzeroAtOneComplexThm) DepName() string { return th.entry.Name 
 
 func (th lSeriesNonzeroAtOneComplexThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lSeriesNonzeroAtOneComplexThm) At(q Typed[Nat], χ Typed[Fun[Nat, Complex]]) Fact {
+func (th lSeriesNonzeroAtOneComplexThm) At(q ext.Typed[Nat], χ ext.Typed[ext.Fun[Nat, Complex]]) Fact {
 	return At(th.entry, q, χ)
 }
 
@@ -261,7 +262,7 @@ func (th lSeriesNonzeroAtOneRealThm) DepName() string { return th.entry.Name }
 
 func (th lSeriesNonzeroAtOneRealThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lSeriesNonzeroAtOneRealThm) At(q Typed[Nat], χ Typed[Fun[Nat, Complex]]) Fact {
+func (th lSeriesNonzeroAtOneRealThm) At(q ext.Typed[Nat], χ ext.Typed[ext.Fun[Nat, Complex]]) Fact {
 	return At(th.entry, q, χ)
 }
 
@@ -273,6 +274,30 @@ func (th lSeriesNonzeroAtOneRealThm) Read(instance any) lSeriesNonzeroAtOneRealR
 	return lSeriesNonzeroAtOneRealReading{fact: Read(th.entry, instance)}
 }
 
+type lSeriesNonzeroOnLineThm struct{ entry *registry.ProofEntry }
+
+func (th lSeriesNonzeroOnLineThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th lSeriesNonzeroOnLineThm) DepName() string { return th.entry.Name }
+
+func (th lSeriesNonzeroOnLineThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th lSeriesNonzeroOnLineThm) At(q ext.Typed[Nat], χ ext.Typed[ext.Fun[Nat, Complex]], s ext.Typed[Complex]) Fact {
+	return At(th.entry, q, χ, s)
+}
+
+type lSeriesNonzeroOnLineReading struct{ fact Fact }
+
+func (th lSeriesNonzeroOnLineReading) AsFact() Fact { return th.fact }
+
+func (th lSeriesNonzeroOnLineThm) Read(instance any) lSeriesNonzeroOnLineReading {
+	return lSeriesNonzeroOnLineReading{fact: Read(th.entry, instance)}
+}
+
+func (th lSeriesNonzeroOnLineReading) At(s ext.Typed[Complex]) Fact {
+	return th.fact.At(s)
+}
+
 type lSeriesNonzeroRightThm struct{ entry *registry.ProofEntry }
 
 func (th lSeriesNonzeroRightThm) Entry() *registry.ProofEntry { return th.entry }
@@ -281,7 +306,7 @@ func (th lSeriesNonzeroRightThm) DepName() string { return th.entry.Name }
 
 func (th lSeriesNonzeroRightThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lSeriesNonzeroRightThm) At(q Typed[Nat], χ Typed[Fun[Nat, Complex]], s Typed[Complex]) Fact {
+func (th lSeriesNonzeroRightThm) At(q ext.Typed[Nat], χ ext.Typed[ext.Fun[Nat, Complex]], s ext.Typed[Complex]) Fact {
 	return At(th.entry, q, χ, s)
 }
 
@@ -293,7 +318,7 @@ func (th lSeriesNonzeroRightThm) Read(instance any) lSeriesNonzeroRightReading {
 	return lSeriesNonzeroRightReading{fact: Read(th.entry, instance)}
 }
 
-func (th lSeriesNonzeroRightReading) At(s Typed[Complex]) Fact {
+func (th lSeriesNonzeroRightReading) At(s ext.Typed[Complex]) Fact {
 	return th.fact.At(s)
 }
 
@@ -305,7 +330,7 @@ func (th monskyBoundThm) DepName() string { return th.entry.Name }
 
 func (th monskyBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th monskyBoundThm) At(q Typed[Nat], χ Typed[Fun[Nat, Complex]], t, S Typed[Real]) Fact {
+func (th monskyBoundThm) At(q ext.Typed[Nat], χ ext.Typed[ext.Fun[Nat, Complex]], t, S ext.Typed[Real]) Fact {
 	return At(th.entry, q, χ, t, S)
 }
 
@@ -317,7 +342,7 @@ func (th monskyBoundThm) Read(instance any) monskyBoundReading {
 	return monskyBoundReading{fact: Read(th.entry, instance)}
 }
 
-func (th monskyBoundReading) At(t, S Typed[Real]) Fact {
+func (th monskyBoundReading) At(t, S ext.Typed[Real]) Fact {
 	return th.fact.At(t, S)
 }
 
@@ -329,7 +354,7 @@ func (th monskyWeightsThm) DepName() string { return th.entry.Name }
 
 func (th monskyWeightsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th monskyWeightsThm) At(t Typed[Real], n Typed[Nat]) Fact {
+func (th monskyWeightsThm) At(t ext.Typed[Real], n ext.Typed[Nat]) Fact {
 	return At(th.entry, t, n)
 }
 
@@ -341,7 +366,7 @@ func (th nonprincipalMangoldtContinuousThm) DepName() string { return th.entry.N
 
 func (th nonprincipalMangoldtContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th nonprincipalMangoldtContinuousThm) At(q Typed[Nat], χ Typed[Fun[Nat, Complex]]) Fact {
+func (th nonprincipalMangoldtContinuousThm) At(q ext.Typed[Nat], χ ext.Typed[ext.Fun[Nat, Complex]]) Fact {
 	return At(th.entry, q, χ)
 }
 

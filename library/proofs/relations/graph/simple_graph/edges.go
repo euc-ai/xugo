@@ -56,6 +56,50 @@ var EdgeSize = edgeSizeThm{family.Add(registry.ProofEntry{
 	}),
 })}
 
+// EdgeAdjacent — for adjacency symmetric on V, the pair {u, v} of two vertices
+// is an edge exactly when u is adjacent to v.
+var EdgeAdjacent = edgeAdjacentThm{family.Add(registry.ProofEntry{
+	Name: "EdgeAdjacent",
+	Key:  "prop_ae4d403723bc892",
+	Build: family.Theorem(Statement{
+		Binders: "∀V:set(A). ∀R:(A → A → bool). ∀u v:A.",
+		Hypotheses: []string{
+			"symmetric_on(V, R)",
+			"u ∈ V",
+			"v ∈ V",
+		},
+		Conclusion: "{u, v} ∈ graph_edges(V, R) ⇔ R(u, v)",
+	}, func(
+		a *Argument,
+		V *Expr[Set[A]],
+		R *Arrow2[A, A, Bool],
+		u, v *Expr[A],
+		symmetric, uIn, vIn Fact,
+	) {
+		a.Iff()
+		a.Forward(
+			"an edge {x, y} equal to {u, v} joins u and v in one order or the other",
+			func(b *Argument, edge Fact) {
+				_, _, ends := b.Unpack2As[A, A](b.Unfolded(edge, EdgesDef), "x", "y")
+				order := b.Have(
+					"{u, v} = {x, y} matches the ends in one of the two orders",
+					"u = x ∧ v = y ∨ u = y ∧ v = x",
+					BySets(ends))
+				b.Show(
+					"in either order u is adjacent to v, by symmetry",
+					By(order, ends, symmetric, equivalence.SymmetricOnDef.At(V, R)))
+			})
+		a.Backward(
+			"an adjacency between vertices gives the edge",
+			func(b *Argument, adjacent Fact) {
+				b.Show(
+					"{u, v} is an edge by definition",
+					Simp(Fwd(EdgesDef)),
+					BySets(adjacent, uIn, vIn))
+			})
+	}),
+})}
+
 // EdgesFinite embeds the edges in the powerset of the finite vertex set.
 var EdgesFinite = edgesFiniteThm{family.Add(registry.ProofEntry{
 	Name: "EdgesFinite",

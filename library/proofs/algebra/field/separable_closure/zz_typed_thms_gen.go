@@ -8,6 +8,7 @@ package separable_closure
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -39,7 +40,7 @@ func (th absoluteGaloisRestrictionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th absoluteGaloisRestrictionThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, L Typed[Set[Type0]]) Fact {
+func (th absoluteGaloisRestrictionThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, L ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, K, L)
 }
 
@@ -54,7 +55,7 @@ func (th absoluteGaloisRestrictionThm) Read[S interface {
 	return absoluteGaloisRestrictionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th absoluteGaloisRestrictionReading[Car0]) At[Type0 TypePhantom](K, L Typed[Set[Type0]]) Fact {
+func (th absoluteGaloisRestrictionReading[Car0]) At[Type0 TypePhantom](K, L ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(K, L)
 }
 
@@ -70,7 +71,7 @@ func (th finiteLevelFixedFieldThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th finiteLevelFixedFieldThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, L Typed[Set[Type0]]) Fact {
+func (th finiteLevelFixedFieldThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, L ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, K, L)
 }
 
@@ -85,7 +86,7 @@ func (th finiteLevelFixedFieldThm) Read[S interface {
 	return finiteLevelFixedFieldReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th finiteLevelFixedFieldReading[Car0]) At[Type0 TypePhantom](K, L Typed[Set[Type0]]) Fact {
+func (th finiteLevelFixedFieldReading[Car0]) At[Type0 TypePhantom](K, L ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(K, L)
 }
 
@@ -101,7 +102,7 @@ func (th finiteLevelQuotientThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th finiteLevelQuotientThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, L Typed[Set[Type0]]) Fact {
+func (th finiteLevelQuotientThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, L ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, K, L)
 }
 
@@ -116,7 +117,7 @@ func (th finiteLevelQuotientThm) Read[S interface {
 	return finiteLevelQuotientReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th finiteLevelQuotientReading[Car0]) At[Type0 TypePhantom](K, L Typed[Set[Type0]]) Fact {
+func (th finiteLevelQuotientReading[Car0]) At[Type0 TypePhantom](K, L ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(K, L)
 }
 
@@ -132,7 +133,7 @@ func (th finiteLevelsDirectedThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th finiteLevelsDirectedThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, E, F Typed[Set[Type0]]) Fact {
+func (th finiteLevelsDirectedThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, E, F ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, K, E, F)
 }
 
@@ -147,7 +148,7 @@ func (th finiteLevelsDirectedThm) Read[S interface {
 	return finiteLevelsDirectedReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th finiteLevelsDirectedReading[Car0]) At[Type0 TypePhantom](K, E, F Typed[Set[Type0]]) Fact {
+func (th finiteLevelsDirectedReading[Car0]) At[Type0 TypePhantom](K, E, F ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(K, E, F)
 }
 
@@ -163,7 +164,7 @@ func (th nthRootSeparableThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th nthRootSeparableThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]], x Typed[Type0], n Typed[Nat]) Fact {
+func (th nthRootSeparableThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]], x ext.Typed[Type0], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, K, x, n)
 }
 
@@ -178,7 +179,7 @@ func (th nthRootSeparableThm) Read[S interface {
 	return nthRootSeparableReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th nthRootSeparableReading[Car0]) At[Type0 TypePhantom](K Typed[Set[Type0]], x *Member[Type0, Car0], n Typed[Nat]) proof.PremiseGroup {
+func (th nthRootSeparableReading[Car0]) At[Type0 TypePhantom](K ext.Typed[ext.Set[Type0]], x *proof.Member[Type0, Car0], n ext.Typed[Nat]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(K, x, n), x)
 }
 
@@ -198,7 +199,7 @@ func (th separableClosureDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th separableClosureDefThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]]) Fact {
+func (th separableClosureDefThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, K)
 }
 
@@ -214,7 +215,7 @@ func (th separableClosureIntermediateThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th separableClosureIntermediateThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, E Typed[Set[Type0]]) Fact {
+func (th separableClosureIntermediateThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, E ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, K, E)
 }
 
@@ -229,7 +230,7 @@ func (th separableClosureIntermediateThm) Read[S interface {
 	return separableClosureIntermediateReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th separableClosureIntermediateReading[Car0]) At[Type0 TypePhantom](K, E Typed[Set[Type0]]) Fact {
+func (th separableClosureIntermediateReading[Car0]) At[Type0 TypePhantom](K, E ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(K, E)
 }
 
@@ -245,7 +246,7 @@ func (th separableClosureSubfieldThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th separableClosureSubfieldThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]]) Fact {
+func (th separableClosureSubfieldThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, K)
 }
 
@@ -260,7 +261,7 @@ func (th separableClosureSubfieldThm) Read[S interface {
 	return separableClosureSubfieldReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th separableClosureSubfieldReading[Car0]) At[Type0 TypePhantom](K Typed[Set[Type0]]) Fact {
+func (th separableClosureSubfieldReading[Car0]) At[Type0 TypePhantom](K ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(K)
 }
 
@@ -276,7 +277,7 @@ func (th separableClosureUnionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th separableClosureUnionThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]]) Fact {
+func (th separableClosureUnionThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, K)
 }
 
@@ -291,7 +292,7 @@ func (th separableClosureUnionThm) Read[S interface {
 	return separableClosureUnionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th separableClosureUnionReading[Car0]) At[Type0 TypePhantom](K Typed[Set[Type0]]) Fact {
+func (th separableClosureUnionReading[Car0]) At[Type0 TypePhantom](K ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(K)
 }
 
@@ -307,7 +308,7 @@ func (th separableFiniteGaloisThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th separableFiniteGaloisThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, S Typed[Set[Type0]]) Fact {
+func (th separableFiniteGaloisThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, S ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, K, S)
 }
 
@@ -322,7 +323,7 @@ func (th separableFiniteGaloisThm) Read[S interface {
 	return separableFiniteGaloisReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th separableFiniteGaloisReading[Car0]) At[Type0 TypePhantom](K, S Typed[Set[Type0]]) Fact {
+func (th separableFiniteGaloisReading[Car0]) At[Type0 TypePhantom](K, S ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(K, S)
 }
 
@@ -338,7 +339,7 @@ func (th separableOverIntermediateThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th separableOverIntermediateThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, E Typed[Set[Type0]], x Typed[Type0]) Fact {
+func (th separableOverIntermediateThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, E ext.Typed[ext.Set[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, K, E, x)
 }
 
@@ -353,7 +354,7 @@ func (th separableOverIntermediateThm) Read[S interface {
 	return separableOverIntermediateReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th separableOverIntermediateReading[Car0]) At[Type0 TypePhantom](K, E Typed[Set[Type0]], x *Member[Type0, Car0]) proof.PremiseGroup {
+func (th separableOverIntermediateReading[Car0]) At[Type0 TypePhantom](K, E ext.Typed[ext.Set[Type0]], x *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(K, E, x), x)
 }
 
@@ -369,7 +370,7 @@ func (th separableClosureAutomorphismExtendsThm) Inst[Type0 TypePhantom]() Fact 
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th separableClosureAutomorphismExtendsThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, E Typed[Set[Type0]], p Typed[Permutation[Type0]]) Fact {
+func (th separableClosureAutomorphismExtendsThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, E ext.Typed[ext.Set[Type0]], p ext.Typed[Permutation[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, K, E, p)
 }
 
@@ -384,6 +385,6 @@ func (th separableClosureAutomorphismExtendsThm) Read[S interface {
 	return separableClosureAutomorphismExtendsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th separableClosureAutomorphismExtendsReading[Car0]) At[Type0 TypePhantom](K, E Typed[Set[Type0]], p Typed[Permutation[Type0]]) Fact {
+func (th separableClosureAutomorphismExtendsReading[Car0]) At[Type0 TypePhantom](K, E ext.Typed[ext.Set[Type0]], p ext.Typed[Permutation[Type0]]) Fact {
 	return th.fact.At(K, E, p)
 }

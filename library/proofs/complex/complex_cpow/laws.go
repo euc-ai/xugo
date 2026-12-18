@@ -566,7 +566,7 @@ var CpowTangentRemainderBound = cpowTangentRemainderBoundThm{family.Add(registry
 			"0 < n",
 		},
 		Conclusion: "|(s - &1) * complex_cpow(&n, -s) - " +
-			"(complex_cpow(&n, &1 - s) - complex_cpow(&(n + 1), &1 - s))| ≤ " +
+			"    (complex_cpow(&n, &1 - s) - complex_cpow(&(n + 1), &1 - s))| ≤ " +
 			"|s - &1| * |s| * real_rpow(&n, -re(s) - &1)",
 		Abbrev: Abbrev{
 			{Name: "rightEnd", Text: "real_of_num(n + 1)"},

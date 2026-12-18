@@ -13,6 +13,7 @@ Measures assign extended nonnegative mass to measurable subsets of an explicit c
 | `AEEqualDef` | measure_ae_eq |
 | `RestrictMeasureDef` | restricted_measure |
 | `PushforwardMeasureDef` | pushforward_measure |
+| `MeasurePreservingDef` | `measure_preserving(Ω, S, μ, V, T, ν, f)`: f is a measurable map from (Ω, S) to (V, T) carrying μ to ν, each set of T having under ν the μ-measure of its preimage |
 | `DiscreteMeasureDef` | discrete_measure |
 | `SigmaFiniteDef` | `sigma_finite_on(Ω, S, μ)`: a measure with Ω a countable union of measurable sets of finite measure |
 | `DiracMeasureDef` | `dirac_measure(a, E) = COND(a ∈ E, &1, &0)` |
@@ -26,12 +27,13 @@ Measures assign extended nonnegative mass to measurable subsets of an explicit c
 | `AEOfEverywhere` | `(∀x. x ∈ Ω ⇒ P(x)) ⇒ measure_ae(Ω, S, μ, P)` under `measure_on(Ω, S, μ)` |
 | `AEMono` | `measure_ae(Ω, S, μ, P) ∧ (∀x. x ∈ Ω ∧ P(x) ⇒ Q(x)) ⇒ measure_ae(Ω, S, μ, Q)`, no structure hypothesis |
 | `AEOffNullSet` | `N ∈ S ∧ μ(N) = &0 ⇒ measure_ae(Ω, S, μ, λx. x ∉ N)`, no structure hypothesis |
+| `AEOffNull` | A property holding at every point of Ω outside a null set N holds almost everywhere. |
 | `BorelCantelli` | `measure_on(Ω, S, μ) ∧ (∀n. a(n) ∈ S) ∧ extended_series(λn. μ(a(n))) ≠ ∞ ⇒ measure_ae(Ω, S, μ, λx. ∃N. ∀n. N ≤ n ⇒ x ∉ a(n))`: almost every point lies in only finitely many of the sets |
 | `AEEqualEquivalence` | (∀f:(A → B). measure_ae_eq(Ω, S, μ, f, f)) ∧ (∀f g:(A → B). measure_ae_eq(Ω, S, μ, f, g) ⇒ measure_ae_eq(Ω, S, μ, g, f)) ∧ (∀f g h:(A → B). measure_ae_eq(Ω, S, μ, f, g) ∧ measure_ae_eq(Ω, S, μ, g, h) ⇒ measure_ae_eq(Ω, S, μ, f, h)) |
 | `AEOperation` | measure_ae_eq(Ω, S, μ, λx:A. op(f(x), h(x)), λx:A. op(g(x), k(x))) |
 | `PushforwardMeasure` | measure_on(V, T, pushforward_measure(Ω, μ, f)) |
 | `DiscreteMeasure` | measure_on(Ω, {E:set(A) \| E ⊆ Ω}, discrete_measure(Ω, w)) |
-| `DiracMeasure` | for a ∈ Ω, `dirac_measure(a)` is a measure on any σ-algebra on Ω, of total mass one — card |
+| `DiracMeasure` | for a ∈ Ω, `dirac_measure(a)` is a measure on any σ-algebra on Ω, of total mass one |
 | `FiniteMeasureSigmaFinite` | `finite_measure_on(Ω, S, μ) ⇒ sigma_finite_on(Ω, S, μ)` |
 | `SigmaFiniteIncreasingCover` | `sigma_finite_on(Ω, S, μ) ⇒ ∃a. (∀n. a(n) ∈ S ∧ μ(a(n)) ≠ extended_infinity) ∧ (∀n. a(n) ⊆ a(n + 1)) ∧ ⋃image(a, 𝕌) = Ω` |
 | `MeasureAdditive` | `E ∈ S ∧ D ∈ S ∧ E ∩ D = ∅ ⇒ μ(E ∪ D) = μ(E) + μ(D)` under `measure_on(Ω, S, μ)` |

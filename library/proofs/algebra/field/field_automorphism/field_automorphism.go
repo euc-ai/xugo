@@ -3,7 +3,8 @@
 // point outside M; the group they form, where over a finite extension each
 // member has an order dividing the group's size, a map of a finite extension
 // that keeps its operations and fixes the base is one of them, and two of
-// them that agree on generators are equal; and the field a set of them
+// them that agree on generators are equal; the automorphisms of a field over
+// k read as its ring automorphisms fixing k; and the field a set of them
 // fixes.
 
 package field_automorphism
@@ -1061,6 +1062,155 @@ var AutomorphismRingIsomorphism = automorphismRingIsomorphismThm{family.Add(regi
 					supported,
 					symmetric_group.SymmetricGroupMapsOnto.At(M, q),
 					ring_homomorphism.RingIsomorphismDef.At(r, r, f)))
+		}),
+})}
+
+// FieldAutomorphismsAsRingAutomorphisms — the automorphisms of a field L over
+// k are its ring automorphisms fixing k, and an automorphism is determined by
+// its values on L: a ring automorphism of L fixing k agrees on L with one of
+// them, each of them is a ring automorphism of L fixing k, and two of them
+// agreeing on L, both fixing every point outside L, are equal.
+var FieldAutomorphismsAsRingAutomorphisms = fieldAutomorphismsAsRingAutomorphismsThm{family.Add(registry.ProofEntry{
+	Name: "FieldAutomorphismsAsRingAutomorphisms",
+	Key:  "prop_7030e79c4f6ad723",
+	Build: family.Theorem(
+		"∀L:field_on(A). ∀k:set(A). "+
+			"    (∀u:(A → A). "+
+			"        ring_isomorphism(field_ring(L), field_ring(L), u) ∧ (∀x:A. x ∈ k ⇒ u(x) = x) ⇒ "+
+			"        ∃p:permutation(A). "+
+			"            p ∈ field_automorphisms(L, k, L.carrier) ∧ "+
+			"            (∀c:A. c ∈ L.carrier ⇒ permutation_map(p, c) = u(c))) ∧ "+
+			"    (∀p:permutation(A). "+
+			"        p ∈ field_automorphisms(L, k, L.carrier) ⇒ "+
+			"        ring_isomorphism(field_ring(L), field_ring(L), permutation_map(p)) ∧ "+
+			"        (∀x:A. x ∈ k ⇒ permutation_map(p, x) = x)) ∧ "+
+			"    (∀p q:permutation(A). "+
+			"        p ∈ field_automorphisms(L, k, L.carrier) ∧ "+
+			"        q ∈ field_automorphisms(L, k, L.carrier) ∧ "+
+			"        (∀x:A. x ∈ L.carrier ⇒ permutation_map(p, x) = permutation_map(q, x)) ⇒ "+
+			"        p = q)",
+		func(a *Argument, L field.FieldFact[on.L], k *Expr[Set[A]]) {
+			f := a.TermAs[FieldOps[A]]("L")
+			ringL := a.TermAs[module_record.RingOps[A]]("field_ring(L)")
+			carrier := a.TermAs[Set[A]]("L.carrier")
+			whole := field.CarrierSubfield.Read(L)
+			ringCarrier := a.Have(
+				"the field ring of L has carrier L",
+				"field_ring(L).carrier = L.carrier",
+				Simp(Fwd(field.FieldRingDef), Fwd(module_record.RingCarrierDef)),
+				Basic())
+			unrestricted := a.Have(
+				"restricting the field ring of L to L changes nothing",
+				"restrict_ring(field_ring(L), L.carrier) = field_ring(L)",
+				Simp(
+					Fwd(module_record.RingOpsData.Ext),
+					Fwd(module_record.RestrictRingDef),
+					Fwd(field.FieldRingDef),
+					Fwd(module_record.RingCarrierDef)),
+				Basic())
+			unrestrictedField := a.Have(
+				"restricting L to its carrier changes nothing",
+				"restrict_field(L, L.carrier) = L",
+				Simp(
+					Fwd(field.FieldOpsData.Ext),
+					Fwd(field.RestrictFieldDef),
+					Fwd(field.FieldCarrierDef),
+					Fwd(field.FieldAddDef),
+					Fwd(field.FieldZeroDef),
+					Fwd(field.FieldNegDef),
+					Fwd(field.FieldMulDef),
+					Fwd(field.FieldOneDef),
+					Fwd(field.FieldSubDef),
+					Fwd(field.FieldInvDef),
+					Fwd(field.FieldDivDef)),
+				Basic())
+			ringToField := a.Have(
+				"a ring automorphism of L fixing k is a field automorphism over k on L",
+				Statement{
+					Binders: "∀u:(A → A).",
+					Hypotheses: []string{
+						"ring_isomorphism(field_ring(L), field_ring(L), u)",
+						"∀x:A. x ∈ k ⇒ u(x) = x",
+					},
+					Conclusion: "∃p:permutation(A). " +
+						"    p ∈ field_automorphisms(L, k, L.carrier) ∧ " +
+						"    (∀c:A. c ∈ L.carrier ⇒ permutation_map(p, c) = u(c))",
+				},
+				Derive(func(b *Argument) {
+					u := b.FixAs[Fun[A, A]]("u")
+					given := b.Conjuncts(
+						b.Assume(),
+						"u is a ring automorphism of L",
+						"u fixes k")
+					onto := b.Have(
+						"u is a ring homomorphism of L onto L",
+						"ring_homomorphism(restrict_ring(field_ring(L), L.carrier), field_ring(L), u) ∧ "+
+							"image(u, L.carrier) = L.carrier",
+						By(
+							Normalized,
+							ringCarrier,
+							unrestricted,
+							given[0],
+							ring_homomorphism.RingIsomorphismDef.At(ringL, ringL, u)))
+					b.Show(
+						"so u is a permutation of L fixing k",
+						By(whole, onto, given[1], EmbeddingPermutation.Read(L).At(k, carrier, u)))
+				}))
+			fieldToRing := a.Have(
+				"a field automorphism over k is a ring automorphism of L fixing k",
+				Statement{
+					Binders: "∀p:permutation(A).",
+					Hypotheses: []string{
+						"p ∈ field_automorphisms(L, k, L.carrier)",
+					},
+					Conclusion: "ring_isomorphism(field_ring(L), field_ring(L), permutation_map(p)) ∧ " +
+						"(∀x:A. x ∈ k ⇒ permutation_map(p, x) = x)",
+				},
+				Derive(func(b *Argument) {
+					p := b.FixAs[Permutation[A]]("p")
+					automorphism := b.Assume()
+					isomorphism := b.Have(
+						"p is a ring automorphism of L",
+						"ring_isomorphism(field_ring(L), field_ring(L), permutation_map(p))",
+						By(
+							Normalized,
+							whole,
+							unrestrictedField,
+							automorphism,
+							AutomorphismRingIsomorphism.Read(L).At(k, carrier, p)))
+					b.Show(
+						"and it fixes k by definition",
+						BySets(isomorphism, automorphism, FieldAutomorphismsDef.At(f, k, carrier)))
+				}))
+			determined := a.Have(
+				"two field automorphisms over k agreeing on L are equal: both fix every point outside L",
+				Statement{
+					Binders: "∀p q:permutation(A).",
+					Hypotheses: []string{
+						"p ∈ field_automorphisms(L, k, L.carrier)",
+						"q ∈ field_automorphisms(L, k, L.carrier)",
+						"∀x:A. x ∈ L.carrier ⇒ permutation_map(p, x) = permutation_map(q, x)",
+					},
+					Conclusion: "p = q",
+				},
+				Derive(func(b *Argument) {
+					p, q := b.FixAs[Permutation[A]]("p"), b.FixAs[Permutation[A]]("q")
+					agree := b.Assume()
+					permutations := b.Have(
+						"p and q permute L",
+						"p ∈ symmetric_group(L.carrier) ∧ q ∈ symmetric_group(L.carrier)",
+						BySets(agree, FieldAutomorphismsDef.At(f, k, carrier)))
+					everywhere := b.Have(
+						"so they agree everywhere",
+						"∀x:A. permutation_map(p, x) = permutation_map(q, x)",
+						BySets(agree, permutations, symmetric_group.SymmetricGroupDef.At(carrier)))
+					b.Show(
+						"permutations agreeing everywhere are equal",
+						By(everywhere, symmetric_group.PermutationEq.At(p, q)))
+				}))
+			a.Show(
+				"so the automorphisms over k are the ring automorphisms fixing k, each determined on L",
+				By(ringToField, fieldToRing, determined))
 		}),
 })}
 

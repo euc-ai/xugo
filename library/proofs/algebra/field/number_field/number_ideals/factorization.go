@@ -1,7 +1,7 @@
 // factorization.go — ideal factorization in the ring of integers of a
 // number field: every nonzero ideal is invertible and factors uniquely into
-// prime ideals, and a fractional ideal is invertible exactly when it is
-// bounded.
+// prime ideals, a fractional ideal is invertible exactly when it is
+// bounded, and 𝒪 itself has exponent 0 at every maximal ideal.
 
 package number_ideals
 
@@ -11,6 +11,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/integral_closure"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/ring_of_integers"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/group_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ideal_factorization"
@@ -274,5 +275,72 @@ var NumberFractionalIdeals = numberFractionalIdealsThm{family.Add(registry.Proof
 				numberField,
 				invertible,
 				ideal_factorization.FractionalIdealInvertibleIffBounded.Read(L).At(integers, I)))
+	}),
+})}
+
+// UnitIdealExponents — the ring of integers of a number field, as a
+// fractional ideal of itself, has exponent 0 at every maximal ideal. It is a
+// Dedekind subring of L: its nonzero ideals have finite height and its
+// nonzero maximal ideals are invertible. So the exponents are a group
+// isomorphism from the invertible
+// fractional ideals onto the exponent vectors; an isomorphism sends the
+// identity 𝒪 to the identity, the zero vector.
+var UnitIdealExponents = unitIdealExponentsThm{family.Add(registry.ProofEntry{
+	Name: "UnitIdealExponents",
+	Key:  "prop_beb68713abc37f91",
+	Build: family.Theorem(Statement{
+		Binders: "∀L:field_on(A).",
+		Hypotheses: []string{
+			"number_field(L)",
+		},
+		Conclusion: "fractional_exponents(field_ring(L), «O», «O») = (λm:set(A). int_of_num(0))",
+	}, func(a *Argument, L field.FieldFact[on.L], numberField Fact) {
+		integers := a.TermAs[Set[A]]("«O»")
+		ring := a.TermAs[module_record.RingOps[A]]("«R»")
+		subring := a.Have(
+			"the algebraic integers form a subring of the field",
+			"subring(field_ring(L), «O»)",
+			By(numberField, integral_closure.IntegralClosureSubring.Read(L)))
+		integerRing := a.Have(
+			"so the integer ring is commutative",
+			"comm_ring_on(«R»)",
+			By(subring, comm_ring.SubringRingOn.Read(field.RingOn.Read(L)).At(integers)))
+		heights := a.Have(
+			"every nonzero ideal of 𝒪 has finite index, so finite height",
+			"∀H:set(A). ring_ideal(«R», H) ∧ H ≠ {L.zero} ⇒ finite_ideal_height(«R», H)",
+			Derive(func(b *Argument) {
+				H := b.FixAs[Set[A]]("H")
+				nonzero := b.Assume()
+				b.Show(
+					"a finite quotient bounds the ideal height",
+					By(
+						numberField,
+						nonzero,
+						integerRing,
+						ring_of_integers.NonzeroIdealFiniteIndex.Read(L).At(H),
+						ideal_factorization.FiniteQuotientIdealHeight.At(ring, H)))
+			}))
+		maximal := a.Have(
+			"every nonzero maximal ideal of 𝒪 is an ideal, so invertible",
+			"∀m:set(A). maximal_ideal(«R», m) ∧ m ≠ {L.zero} ⇒ invertible_fractional(field_ring(L), «O», m)",
+			Derive(func(b *Argument) {
+				m := b.FixAs[Set[A]]("m")
+				nonzero := b.Assume()
+				b.Show(
+					"nonzero ideals of a number ring are invertible",
+					By(numberField, nonzero, NumberRingFactorization.Read(L).At(m), ring_ideal.MaximalIdealDef))
+			}))
+		dedekind := a.Have(
+			"with L the field of fractions of 𝒪, 𝒪 is a Dedekind subring of L",
+			"dedekind_subring(L, «O»)",
+			Simp(Fwd(ideal_factorization.DedekindSubringDef)),
+			By(numberField, subring, heights, maximal, ring_of_integers.RingOfIntegersFractionField.Read(L)))
+		a.Show(
+			"the exponents are an isomorphism of groups, which sends the identity 𝒪 to the zero vector",
+			By(
+				dedekind,
+				ideal_factorization.FractionalIdealsFreeAbelian.Read(L).At(integers),
+				group_homomorphism.GroupIsomorphismDef,
+				group_homomorphism.MapOne))
 	}),
 })}

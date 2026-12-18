@@ -212,3 +212,69 @@ var SigmaCountableIntersection = sigmaCountableIntersectionThm{family.Add(regist
 			By(complements, union))
 	}),
 })}
+
+// SigmaFiniteUnion — a σ-algebra holds the union of finitely many of its
+// members. By induction on the finite index set: the empty union is the empty
+// set, and one more index adds one more member to the union.
+var SigmaFiniteUnion = sigmaFiniteUnionThm{family.Add(registry.ProofEntry{
+	Name: "SigmaFiniteUnion",
+	Key:  "prop_2ad1570b35743e1",
+	Build: family.Theorem(Statement{
+		Binders: "∀Ω:set(A). ∀S:set(set(A)). ∀E:(B → set(A)). ∀k:set(B).",
+		Hypotheses: []string{
+			"sigma_algebra_on(Ω, S)",
+			"finite(k)",
+			"∀i:B. i ∈ k ⇒ E(i) ∈ S",
+		},
+		Conclusion: "⋃image(E, k) ∈ S",
+	}, func(
+		arg *Argument,
+		Ω *Expr[Set[A]],
+		S *Expr[Set[Set[A]]],
+		E *Arrow[B, Set[A]],
+		k *Expr[Set[B]],
+		sigma, finiteK, members Fact,
+	) {
+		operations := SigmaFiniteOperations.At(Ω, S)
+		arg.Show(
+			"by induction on the finite index set",
+			ByInduction(finite_set.FiniteInduct, finiteK, Generalizing(members),
+				Case(
+					"no index: the empty union is the empty set",
+					Derive(func(b *Argument) {
+						b.Assume()
+						b.Show(
+							"∅ lies in S",
+							By(
+								Normalized,
+								b.Have(
+									"the empty union is empty",
+									"⋃image(E, ∅) = ∅",
+									SetTac()),
+								sigma,
+								operations))
+					})),
+				Case(
+					"one more index adds one more member to the union",
+					Derive(func(b *Argument) {
+						b.FixAs[B]("x")
+						b.FixAs[Set[B]]("s")
+						smaller := b.Assume()
+						inserted := b.Assume()
+						b.Show(
+							"the union of two members is a member",
+							By(
+								Normalized,
+								b.Have(
+									"the union over insert(x, s) adds E(x) to the union over s",
+									"⋃image(E, insert(x, s)) = E(x) ∪ ⋃image(E, s)",
+									SetTac()),
+								sigma,
+								b.Have(
+									"E(x) is a member, and so is the union over s",
+									"E(x) ∈ S ∧ ⋃image(E, s) ∈ S",
+									By(inserted, smaller, set_basic.InInsert)),
+								operations))
+					}))))
+	}),
+})}

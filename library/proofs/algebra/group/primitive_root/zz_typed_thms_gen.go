@@ -7,6 +7,7 @@
 package primitive_root
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -20,7 +21,7 @@ func (th congruentWithPExactlyDividingThm) DepName() string { return th.entry.Na
 
 func (th congruentWithPExactlyDividingThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th congruentWithPExactlyDividingThm) At(p, g Typed[Nat]) Fact {
+func (th congruentWithPExactlyDividingThm) At(p, g ext.Typed[Nat]) Fact {
 	return At(th.entry, p, g)
 }
 
@@ -32,7 +33,7 @@ func (th congruentWithPExactlyDividingThm) Read(instance any) congruentWithPExac
 	return congruentWithPExactlyDividingReading{fact: Read(th.entry, instance)}
 }
 
-func (th congruentWithPExactlyDividingReading) At(g Typed[Nat]) Fact {
+func (th congruentWithPExactlyDividingReading) At(g ext.Typed[Nat]) Fact {
 	return th.fact.At(g)
 }
 
@@ -44,7 +45,7 @@ func (th divisorPinnedByPrimePowerThm) DepName() string { return th.entry.Name }
 
 func (th divisorPinnedByPrimePowerThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th divisorPinnedByPrimePowerThm) At(p, n, j, e Typed[Nat]) Fact {
+func (th divisorPinnedByPrimePowerThm) At(p, n, j, e ext.Typed[Nat]) Fact {
 	return At(th.entry, p, n, j, e)
 }
 
@@ -56,7 +57,7 @@ func (th divisorPinnedByPrimePowerThm) Read(instance any) divisorPinnedByPrimePo
 	return divisorPinnedByPrimePowerReading{fact: Read(th.entry, instance)}
 }
 
-func (th divisorPinnedByPrimePowerReading) At(n, j, e Typed[Nat]) Fact {
+func (th divisorPinnedByPrimePowerReading) At(n, j, e ext.Typed[Nat]) Fact {
 	return th.fact.At(n, j, e)
 }
 
@@ -68,7 +69,7 @@ func (th onePlusPPowersNotOneThm) DepName() string { return th.entry.Name }
 
 func (th onePlusPPowersNotOneThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th onePlusPPowersNotOneThm) At(p, t, i Typed[Nat]) Fact {
+func (th onePlusPPowersNotOneThm) At(p, t, i ext.Typed[Nat]) Fact {
 	return At(th.entry, p, t, i)
 }
 
@@ -80,7 +81,7 @@ func (th onePlusPPowersNotOneThm) Read(instance any) onePlusPPowersNotOneReading
 	return onePlusPPowersNotOneReading{fact: Read(th.entry, instance)}
 }
 
-func (th onePlusPPowersNotOneReading) At(t, i Typed[Nat]) Fact {
+func (th onePlusPPowersNotOneReading) At(t, i ext.Typed[Nat]) Fact {
 	return th.fact.At(t, i)
 }
 
@@ -92,7 +93,7 @@ func (th primitiveRootModPrimeThm) DepName() string { return th.entry.Name }
 
 func (th primitiveRootModPrimeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th primitiveRootModPrimeThm) At(p Typed[Nat]) Fact {
+func (th primitiveRootModPrimeThm) At(p ext.Typed[Nat]) Fact {
 	return At(th.entry, p)
 }
 
@@ -112,7 +113,7 @@ func (th pthPowerOfOnePlusMultipleThm) DepName() string { return th.entry.Name }
 
 func (th pthPowerOfOnePlusMultipleThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th pthPowerOfOnePlusMultipleThm) At(p, a Typed[Nat]) Fact {
+func (th pthPowerOfOnePlusMultipleThm) At(p, a ext.Typed[Nat]) Fact {
 	return At(th.entry, p, a)
 }
 
@@ -124,7 +125,7 @@ func (th pthPowerOfOnePlusMultipleThm) Read(instance any) pthPowerOfOnePlusMulti
 	return pthPowerOfOnePlusMultipleReading{fact: Read(th.entry, instance)}
 }
 
-func (th pthPowerOfOnePlusMultipleReading) At(a Typed[Nat]) Fact {
+func (th pthPowerOfOnePlusMultipleReading) At(a ext.Typed[Nat]) Fact {
 	return th.fact.At(a)
 }
 
@@ -136,7 +137,7 @@ func (th residueRootsBoundThm) DepName() string { return th.entry.Name }
 
 func (th residueRootsBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th residueRootsBoundThm) At(p, d Typed[Nat]) Fact {
+func (th residueRootsBoundThm) At(p, d ext.Typed[Nat]) Fact {
 	return At(th.entry, p, d)
 }
 
@@ -148,7 +149,7 @@ func (th residueRootsBoundThm) Read(instance any) residueRootsBoundReading {
 	return residueRootsBoundReading{fact: Read(th.entry, instance)}
 }
 
-func (th residueRootsBoundReading) At(d Typed[Nat]) Fact {
+func (th residueRootsBoundReading) At(d ext.Typed[Nat]) Fact {
 	return th.fact.At(d)
 }
 
@@ -160,7 +161,7 @@ func (th unitsModPrimeCyclicThm) DepName() string { return th.entry.Name }
 
 func (th unitsModPrimeCyclicThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th unitsModPrimeCyclicThm) At(p Typed[Nat]) Fact {
+func (th unitsModPrimeCyclicThm) At(p ext.Typed[Nat]) Fact {
 	return At(th.entry, p)
 }
 
@@ -180,7 +181,7 @@ func (th unitsModPrimePowerCyclicThm) DepName() string { return th.entry.Name }
 
 func (th unitsModPrimePowerCyclicThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th unitsModPrimePowerCyclicThm) At(p, k Typed[Nat]) Fact {
+func (th unitsModPrimePowerCyclicThm) At(p, k ext.Typed[Nat]) Fact {
 	return At(th.entry, p, k)
 }
 
@@ -192,6 +193,6 @@ func (th unitsModPrimePowerCyclicThm) Read(instance any) unitsModPrimePowerCycli
 	return unitsModPrimePowerCyclicReading{fact: Read(th.entry, instance)}
 }
 
-func (th unitsModPrimePowerCyclicReading) At(k Typed[Nat]) Fact {
+func (th unitsModPrimePowerCyclicReading) At(k ext.Typed[Nat]) Fact {
 	return th.fact.At(k)
 }

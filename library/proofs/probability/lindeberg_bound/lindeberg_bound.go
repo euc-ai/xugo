@@ -50,7 +50,7 @@ var MartingaleLindebergBound = martingaleLindebergBoundThm{family.Add(registry.P
 		},
 		Conclusion: "real_integrable(Ω, S, μ, λx:A. D(0)(real_sum({k:num | k < n}, λk:num. ξ(k, x)))) ∧ " +
 			"|expectation(Ω, S, μ, λx:A. D(0)(real_sum({k:num | k < n}, λk:num. ξ(k, x)))) - " +
-			"expectation(𝕌, borel_sets(real_topology), normal_distribution(&0, &1), D(0))| ≤ " +
+			"    expectation(𝕌, borel_sets(real_topology), normal_distribution(&0, &1), D(0))| ≤ " +
 			"M₃ * ε / &6 + " +
 			"M₂ * lindeberg_sum(Ω, S, μ, n, ξ, ε) + " +
 			"M₃ / &3 * real_sqrt(real_pow(ε, 2) + lindeberg_sum(Ω, S, μ, n, ξ, ε))",
@@ -162,7 +162,10 @@ var MartingaleLindebergBound = martingaleLindebergBoundThm{family.Add(registry.P
 			smoothing := a.Have(
 				"MartingaleLindebergSmoothing at the clock 1",
 				"|expectation(Ω, S, μ, «smoothed») - "+
-					"expectation(𝕌, borel_sets(real_topology), normal_distribution(&0, &1), λy:real. D(0)(real_sqrt(&1) * y))| ≤ "+
+					"    expectation(𝕌, "+
+					"        borel_sets(real_topology), "+
+					"        normal_distribution(&0, &1), "+
+					"        λy:real. D(0)(real_sqrt(&1) * y))| ≤ "+
 					"M₃ * ε / &6 * &1 + "+
 					"M₂ * lindeberg_sum(Ω, S, μ, n, ξ, ε) + "+
 					"M₃ / &3 * &1 * real_sqrt(real_pow(ε, 2) + lindeberg_sum(Ω, S, μ, n, ξ, ε))",

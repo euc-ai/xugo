@@ -7,6 +7,7 @@
 package constant_galois
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -36,7 +37,7 @@ func (th constantCompositeDataThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th constantCompositeDataThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k Typed[Set[Type0]], r Typed[Nat]) Fact {
+func (th constantCompositeDataThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, k ext.Typed[ext.Set[Type0]], r ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, K, k, r)
 }
 
@@ -51,7 +52,7 @@ func (th constantCompositeDataThm) Read[S interface {
 	return constantCompositeDataReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th constantCompositeDataReading[Car0]) At[Type0 TypePhantom](K, k Typed[Set[Type0]], r Typed[Nat]) Fact {
+func (th constantCompositeDataReading[Car0]) At[Type0 TypePhantom](K, k ext.Typed[ext.Set[Type0]], r ext.Typed[Nat]) Fact {
 	return th.fact.At(K, k, r)
 }
 
@@ -67,7 +68,7 @@ func (th constantCompositeGaloisThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th constantCompositeGaloisThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k Typed[Set[Type0]], r Typed[Nat]) Fact {
+func (th constantCompositeGaloisThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, k ext.Typed[ext.Set[Type0]], r ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, K, k, r)
 }
 
@@ -82,7 +83,7 @@ func (th constantCompositeGaloisThm) Read[S interface {
 	return constantCompositeGaloisReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th constantCompositeGaloisReading[Car0]) At[Type0 TypePhantom](K, k Typed[Set[Type0]], r Typed[Nat]) Fact {
+func (th constantCompositeGaloisReading[Car0]) At[Type0 TypePhantom](K, k ext.Typed[ext.Set[Type0]], r ext.Typed[Nat]) Fact {
 	return th.fact.At(K, k, r)
 }
 
@@ -98,7 +99,7 @@ func (th constantStableSubspaceThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th constantStableSubspaceThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k Typed[Set[Type0]], r Typed[Nat], N Typed[Set[Type0]]) Fact {
+func (th constantStableSubspaceThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, k ext.Typed[ext.Set[Type0]], r ext.Typed[Nat], N ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(M, K, k, r, N)
 }
 
@@ -113,7 +114,7 @@ func (th constantStableSubspaceThm) Read[S interface {
 	return constantStableSubspaceReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th constantStableSubspaceReading[Car0]) At[Type0 TypePhantom](K, k Typed[Set[Type0]], r Typed[Nat], N Typed[Set[Type0]]) Fact {
+func (th constantStableSubspaceReading[Car0]) At[Type0 TypePhantom](K, k ext.Typed[ext.Set[Type0]], r ext.Typed[Nat], N ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(K, k, r, N)
 }
 
@@ -129,7 +130,7 @@ func (th constantTraceDualThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th constantTraceDualThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, E Typed[Set[Type0]], r Typed[Nat]) Fact {
+func (th constantTraceDualThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, k, E ext.Typed[ext.Set[Type0]], r ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, K, k, E, r)
 }
 
@@ -144,7 +145,7 @@ func (th constantTraceDualThm) Read[S interface {
 	return constantTraceDualReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th constantTraceDualReading[Car0]) At[Type0 TypePhantom](K, k, E Typed[Set[Type0]], r Typed[Nat]) Fact {
+func (th constantTraceDualReading[Car0]) At[Type0 TypePhantom](K, k, E ext.Typed[ext.Set[Type0]], r ext.Typed[Nat]) Fact {
 	return th.fact.At(K, k, E, r)
 }
 
@@ -160,7 +161,7 @@ func (th constantTraceFormThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th constantTraceFormThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k Typed[Set[Type0]], r Typed[Nat]) Fact {
+func (th constantTraceFormThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], K, k ext.Typed[ext.Set[Type0]], r ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, K, k, r)
 }
 
@@ -175,7 +176,7 @@ func (th constantTraceFormThm) Read[S interface {
 	return constantTraceFormReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th constantTraceFormReading[Car0]) At[Type0 TypePhantom](K, k Typed[Set[Type0]], r Typed[Nat]) Fact {
+func (th constantTraceFormReading[Car0]) At[Type0 TypePhantom](K, k ext.Typed[ext.Set[Type0]], r ext.Typed[Nat]) Fact {
 	return th.fact.At(K, k, r)
 }
 
@@ -191,7 +192,7 @@ func (th geometricGaloisBaseChangeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th geometricGaloisBaseChangeThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, l, K, L Typed[Set[Type0]], t Typed[Type0], r, R Typed[Nat]) Fact {
+func (th geometricGaloisBaseChangeThm) At[Type0 TypePhantom](M ext.Typed[FieldOps[Type0]], k, l, K, L ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], r, R ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(M, k, l, K, L, t, r, R)
 }
 
@@ -206,6 +207,6 @@ func (th geometricGaloisBaseChangeThm) Read[S interface {
 	return geometricGaloisBaseChangeReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th geometricGaloisBaseChangeReading[Car0]) At[Type0 TypePhantom](k, l, K, L Typed[Set[Type0]], t Typed[Type0], r, R Typed[Nat]) Fact {
+func (th geometricGaloisBaseChangeReading[Car0]) At[Type0 TypePhantom](k, l, K, L ext.Typed[ext.Set[Type0]], t ext.Typed[Type0], r, R ext.Typed[Nat]) Fact {
 	return th.fact.At(k, l, K, L, t, r, R)
 }

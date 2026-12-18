@@ -6,7 +6,6 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/iterate/real/real_sum"
 	"github.com/euc-ai/xugo/library/proofs/real/real_sgn_abs"
-	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
 	"github.com/euc-ai/xugo/library/proofs/vector/euclidean"
 	"github.com/euc-ai/xugo/library/registry"
@@ -179,14 +178,10 @@ var OrderedPartialSegmentSlopes = orderedPartialSegmentSlopesThm{family.Add(regi
 		sum := a.BigOpAs[Nat, Real](
 			"Σ_{j<n} partial_derivative(ordered_partial_derivative(g, k, v), j, y) * w(j)")
 		perCoordinate := a.TermAs[Real]("‖w‖_n * b")
-		count := a.Have(
-			"the coordinate index set has n elements",
-			"card({j:num | j < n}) = n",
-			By(num_segment.HasSizeBelowStrict.At(n), cardinality.HasSizeDef.At(rangeSet, n)))
 		cast := a.Have(
 			"the embedded index count is n",
 			"&card({j:num | j < n}) = &n",
-			By(count))
+			By(num_segment.CardBelowStrict.At(n)))
 		total := a.Have(
 			"the magnitude of the sum is at most its term count times the bound",
 			"|Σ_{j<n} partial_derivative(ordered_partial_derivative(g, k, v), j, y) * w(j)| ≤ "+

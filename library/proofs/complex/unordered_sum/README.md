@@ -11,14 +11,22 @@ evaluation, absolute summability from a uniform bound on finite modulus sums,
 nonnegative summation to the supremum of finite subsums, linearity and
 conjugation, and iterated summation over a product index set.
 
-## Definitions (definitions.go)
+## Definitions
 
 | member | reading |
 |---|---|
 | `SumsDef` | Definition of `unordered_complex_sums(J, a, z)`: the directed net of finite subsums of `a` over `J` converges to `z` |
 | `SumDef` | Definition of `unordered_complex_sum(J, a)`: the limit chosen by `unordered_complex_sums(J, a, ·)` |
 
-## Cards (cards.go)
+## Elementary facts
+
+| member | statement |
+|---|---|
+| `SumsEqOn` | Two families that agree on J have the same unordered sums over J. |
+| `SumsSingle` | A family vanishing on J off one index i sums to its value at i. |
+| `SumIsLimit` | The chosen unordered sum of a summable family is its sum. |
+
+## Cards
 
 | member | statement |
 |---|---|
@@ -29,3 +37,5 @@ conjugation, and iterated summation over a product index set.
 | `SumNonneg` | A nonnegative family with bounded finite subsums sums to their supremum — card |
 | `SumLinear` | The unordered sum relation is additive, homogeneous and commutes with conjugation — card |
 | `SumIterated` | An absolutely summable family on a product sums row by row to its sum over the product — card |
+| `TailApproximation` | A family whose sums of moduli outside a finite F stay below η sums, within η of its sum over F. |
+| `SumAlongEnumeration` | Along a sequence running through J, the finite sums over the parts of J it enumerates first converge to the unordered sum. |

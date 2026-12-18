@@ -8,6 +8,7 @@ package cyclic_zero_lift
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/symmetric_group"
@@ -36,7 +37,7 @@ func (th cyclicMarksThm) DepName() string { return th.entry.Name }
 
 func (th cyclicMarksThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cyclicMarksThm) At(K Typed[FieldOps[Complex]], H Typed[Set[Permutation[Complex]]]) Fact {
+func (th cyclicMarksThm) At(K ext.Typed[FieldOps[Complex]], H ext.Typed[ext.Set[Permutation[Complex]]]) Fact {
 	return At(th.entry, K, H)
 }
 
@@ -48,7 +49,7 @@ func (th cyclicMarksThm) Read(instance any) cyclicMarksReading {
 	return cyclicMarksReading{fact: Read(th.entry, instance)}
 }
 
-func (th cyclicMarksReading) At(H Typed[Set[Permutation[Complex]]]) Fact {
+func (th cyclicMarksReading) At(H ext.Typed[ext.Set[Permutation[Complex]]]) Fact {
 	return th.fact.At(H)
 }
 
@@ -60,7 +61,7 @@ func (th cyclicZeroLiftThm) DepName() string { return th.entry.Name }
 
 func (th cyclicZeroLiftThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cyclicZeroLiftThm) At(K, F Typed[FieldOps[Complex]], z Typed[Complex]) Fact {
+func (th cyclicZeroLiftThm) At(K, F ext.Typed[FieldOps[Complex]], z ext.Typed[Complex]) Fact {
 	return At(th.entry, K, F, z)
 }
 
@@ -72,7 +73,7 @@ func (th cyclicZeroLiftThm) Read(instance any) cyclicZeroLiftReading {
 	return cyclicZeroLiftReading{fact: Read(th.entry, instance)}
 }
 
-func (th cyclicZeroLiftReading) At(F Typed[FieldOps[Complex]], z Typed[Complex]) Fact {
+func (th cyclicZeroLiftReading) At(F ext.Typed[FieldOps[Complex]], z ext.Typed[Complex]) Fact {
 	return th.fact.At(F, z)
 }
 
@@ -88,6 +89,6 @@ func (th nfMarksDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th nfMarksDefThm) At(K Typed[FieldOps[Complex]], H Typed[Set[Permutation[Complex]]], g Typed[Permutation[Complex]]) Fact {
+func (th nfMarksDefThm) At(K ext.Typed[FieldOps[Complex]], H ext.Typed[ext.Set[Permutation[Complex]]], g ext.Typed[Permutation[Complex]]) Fact {
 	return At(th.entry, K, H, g)
 }

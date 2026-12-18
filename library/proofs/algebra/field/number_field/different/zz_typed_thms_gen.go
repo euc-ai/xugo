@@ -8,6 +8,7 @@ package different
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -37,7 +38,7 @@ func (th codifferentIndexDiscriminantThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th codifferentIndexDiscriminantThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]]) Fact {
+func (th codifferentIndexDiscriminantThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(L)
 }
 
@@ -52,6 +53,64 @@ func (th codifferentIndexDiscriminantThm) Read[S interface {
 	return codifferentIndexDiscriminantReading[Car0]{fact: Read(th.entry, instance)}
 }
 
+type codifferentNormThm struct{ entry *registry.ProofEntry }
+
+func (th codifferentNormThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th codifferentNormThm) DepName() string { return th.entry.Name }
+
+func (th codifferentNormThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th codifferentNormThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th codifferentNormThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(L)
+}
+
+type codifferentNormReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th codifferentNormReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th codifferentNormThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) codifferentNormReading[Car0] {
+	return codifferentNormReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+type codifferentPrimeTorsionThm struct{ entry *registry.ProofEntry }
+
+func (th codifferentPrimeTorsionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th codifferentPrimeTorsionThm) DepName() string { return th.entry.Name }
+
+func (th codifferentPrimeTorsionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th codifferentPrimeTorsionThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th codifferentPrimeTorsionThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], p ext.Typed[Nat], t ext.Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(L, p, t)
+}
+
+type codifferentPrimeTorsionReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th codifferentPrimeTorsionReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th codifferentPrimeTorsionThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) codifferentPrimeTorsionReading[Car0] {
+	return codifferentPrimeTorsionReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th codifferentPrimeTorsionReading[Car0]) At[Type0 TypePhantom](p ext.Typed[Nat], t ext.Typed[Type0]) Fact {
+	return th.fact.At(p, t)
+}
+
 type codifferentStructureThm struct{ entry *registry.ProofEntry }
 
 func (th codifferentStructureThm) Entry() *registry.ProofEntry { return th.entry }
@@ -64,7 +123,7 @@ func (th codifferentStructureThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th codifferentStructureThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]]) Fact {
+func (th codifferentStructureThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(L)
 }
 
@@ -95,7 +154,7 @@ func (th differentDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th differentDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]]) Fact {
+func (th differentDefThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(F)
 }
 
@@ -111,7 +170,7 @@ func (th differentNormDiscriminantThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th differentNormDiscriminantThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]]) Fact {
+func (th differentNormDiscriminantThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]]) Fact {
 	return th.Inst[Type0]().At(L)
 }
 
@@ -138,7 +197,7 @@ func (th monogenicDifferentThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th monogenicDifferentThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], y Typed[Type0]) Fact {
+func (th monogenicDifferentThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], y ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(L, y)
 }
 
@@ -153,8 +212,101 @@ func (th monogenicDifferentThm) Read[S interface {
 	return monogenicDifferentReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th monogenicDifferentReading[Car0]) At[Type0 TypePhantom](y *Member[Type0, Car0]) proof.PremiseGroup {
+func (th monogenicDifferentReading[Car0]) At[Type0 TypePhantom](y *proof.Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(y), y)
+}
+
+type ramifiedDividesDiscriminantThm struct{ entry *registry.ProofEntry }
+
+func (th ramifiedDividesDiscriminantThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th ramifiedDividesDiscriminantThm) DepName() string { return th.entry.Name }
+
+func (th ramifiedDividesDiscriminantThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th ramifiedDividesDiscriminantThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th ramifiedDividesDiscriminantThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], p ext.Typed[Nat], P ext.Typed[ext.Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(L, p, P)
+}
+
+type ramifiedDividesDiscriminantReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th ramifiedDividesDiscriminantReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th ramifiedDividesDiscriminantThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) ramifiedDividesDiscriminantReading[Car0] {
+	return ramifiedDividesDiscriminantReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th ramifiedDividesDiscriminantReading[Car0]) At[Type0 TypePhantom](p ext.Typed[Nat], P ext.Typed[ext.Set[Type0]]) Fact {
+	return th.fact.At(p, P)
+}
+
+type ramifiedInverseElementThm struct{ entry *registry.ProofEntry }
+
+func (th ramifiedInverseElementThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th ramifiedInverseElementThm) DepName() string { return th.entry.Name }
+
+func (th ramifiedInverseElementThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th ramifiedInverseElementThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th ramifiedInverseElementThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], p ext.Typed[Nat], P ext.Typed[ext.Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(L, p, P)
+}
+
+type ramifiedInverseElementReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th ramifiedInverseElementReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th ramifiedInverseElementThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) ramifiedInverseElementReading[Car0] {
+	return ramifiedInverseElementReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th ramifiedInverseElementReading[Car0]) At[Type0 TypePhantom](p ext.Typed[Nat], P ext.Typed[ext.Set[Type0]]) Fact {
+	return th.fact.At(p, P)
+}
+
+type squareZeroTraceDivisibleThm struct{ entry *registry.ProofEntry }
+
+func (th squareZeroTraceDivisibleThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th squareZeroTraceDivisibleThm) DepName() string { return th.entry.Name }
+
+func (th squareZeroTraceDivisibleThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th squareZeroTraceDivisibleThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th squareZeroTraceDivisibleThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], p ext.Typed[Nat], y, z ext.Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(L, p, y, z)
+}
+
+type squareZeroTraceDivisibleReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th squareZeroTraceDivisibleReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th squareZeroTraceDivisibleThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) squareZeroTraceDivisibleReading[Car0] {
+	return squareZeroTraceDivisibleReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th squareZeroTraceDivisibleReading[Car0]) At[Type0 TypePhantom](p ext.Typed[Nat], y, z ext.Typed[Type0]) Fact {
+	return th.fact.At(p, y, z)
 }
 
 type traceDualInclusionAndBidualThm struct{ entry *registry.ProofEntry }
@@ -169,7 +321,7 @@ func (th traceDualInclusionAndBidualThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th traceDualInclusionAndBidualThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], M, N Typed[Set[Type0]]) Fact {
+func (th traceDualInclusionAndBidualThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], M, N ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, M, N)
 }
 
@@ -184,6 +336,6 @@ func (th traceDualInclusionAndBidualThm) Read[S interface {
 	return traceDualInclusionAndBidualReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th traceDualInclusionAndBidualReading[Car0]) At[Type0 TypePhantom](M, N Typed[Set[Type0]]) Fact {
+func (th traceDualInclusionAndBidualReading[Car0]) At[Type0 TypePhantom](M, N ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(M, N)
 }

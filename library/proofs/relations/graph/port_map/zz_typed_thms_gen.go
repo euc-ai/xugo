@@ -8,10 +8,64 @@ package port_map
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
+	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
 )
+
+type balancedFlowExistsThm struct{ entry *registry.ProofEntry }
+
+func (th balancedFlowExistsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th balancedFlowExistsThm) DepName() string { return th.entry.Name }
+
+func (th balancedFlowExistsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th balancedFlowExistsThm) At(V ext.Typed[ext.Set[Nat]], σ ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ext.Prod[Nat, Nat]]], C ext.Typed[ext.Set[ext.Prod[Nat, Nat]]], f ext.Typed[ext.Fun[ext.Prod[Nat, Nat], Real]]) Fact {
+	return At(th.entry, V, σ, C, f)
+}
+
+type balancedFlowExistsReading struct{ fact Fact }
+
+func (th balancedFlowExistsReading) AsFact() Fact { return th.fact }
+
+func (th balancedFlowExistsThm) Read(instance any) balancedFlowExistsReading {
+	return balancedFlowExistsReading{fact: Read(th.entry, instance)}
+}
+
+func (th balancedFlowExistsReading) At(C ext.Typed[ext.Set[ext.Prod[Nat, Nat]]], f ext.Typed[ext.Fun[ext.Prod[Nat, Nat], Real]]) Fact {
+	return th.fact.At(C, f)
+}
+
+type cardProductDependentThm struct{ entry *registry.ProofEntry }
+
+func (th cardProductDependentThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cardProductDependentThm) DepName() string { return th.entry.Name }
+
+func (th cardProductDependentThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cardProductDependentThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th cardProductDependentThm) At[Type0, Type1 TypePhantom](s ext.Typed[ext.Set[Type0]], t ext.Typed[ext.Fun2[Type0, Type1, Bool]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(s, t)
+}
+
+type cardProductDependentReading struct{ fact Fact }
+
+func (th cardProductDependentReading) AsFact() Fact { return th.fact }
+
+func (th cardProductDependentThm) Read(instance any) cardProductDependentReading {
+	return cardProductDependentReading{fact: Read(th.entry, instance)}
+}
+
+func (th cardProductDependentReading) At[Type0, Type1 TypePhantom](t ext.Typed[ext.Fun2[Type0, Type1, Bool]]) Fact {
+	return th.fact.At(t)
+}
 
 type clusterProjectionThm struct{ entry *registry.ProofEntry }
 
@@ -21,7 +75,7 @@ func (th clusterProjectionThm) DepName() string { return th.entry.Name }
 
 func (th clusterProjectionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th clusterProjectionThm) At(V Typed[Set[Nat]], σ Typed[Fun[Prod[Nat, Nat], Prod[Nat, Nat]]], p Typed[Fun[Nat, Nat]], S Typed[Set[Nat]]) Fact {
+func (th clusterProjectionThm) At(V ext.Typed[ext.Set[Nat]], σ ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ext.Prod[Nat, Nat]]], p ext.Typed[ext.Fun[Nat, Nat]], S ext.Typed[ext.Set[Nat]]) Fact {
 	return At(th.entry, V, σ, p, S)
 }
 
@@ -33,7 +87,7 @@ func (th clusterProjectionThm) Read(instance any) clusterProjectionReading {
 	return clusterProjectionReading{fact: Read(th.entry, instance)}
 }
 
-func (th clusterProjectionReading) At(p Typed[Fun[Nat, Nat]], S Typed[Set[Nat]]) Fact {
+func (th clusterProjectionReading) At(p ext.Typed[ext.Fun[Nat, Nat]], S ext.Typed[ext.Set[Nat]]) Fact {
 	return th.fact.At(p, S)
 }
 
@@ -45,7 +99,7 @@ func (th contractFlowThm) DepName() string { return th.entry.Name }
 
 func (th contractFlowThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th contractFlowThm) At(V Typed[Set[Nat]], σ Typed[Fun[Prod[Nat, Nat], Prod[Nat, Nat]]], p Typed[Fun[Nat, Nat]], S Typed[Set[Nat]], k Typed[Nat]) Fact {
+func (th contractFlowThm) At(V ext.Typed[ext.Set[Nat]], σ ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ext.Prod[Nat, Nat]]], p ext.Typed[ext.Fun[Nat, Nat]], S ext.Typed[ext.Set[Nat]], k ext.Typed[Nat]) Fact {
 	return At(th.entry, V, σ, p, S, k)
 }
 
@@ -57,7 +111,7 @@ func (th contractFlowThm) Read(instance any) contractFlowReading {
 	return contractFlowReading{fact: Read(th.entry, instance)}
 }
 
-func (th contractFlowReading) At(p Typed[Fun[Nat, Nat]], S Typed[Set[Nat]], k Typed[Nat]) Fact {
+func (th contractFlowReading) At(p ext.Typed[ext.Fun[Nat, Nat]], S ext.Typed[ext.Set[Nat]], k ext.Typed[Nat]) Fact {
 	return th.fact.At(p, S, k)
 }
 
@@ -73,8 +127,32 @@ func (th cornerGradientDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th cornerGradientDefThm) At(V Typed[Set[Nat]], σ Typed[Fun[Prod[Nat, Nat], Prod[Nat, Nat]]], n Typed[Nat], b Typed[Fun[Nat, Prod[Nat, Nat]]], x Typed[Fun[Prod[Nat, Nat], Real]]) Fact {
+func (th cornerGradientDefThm) At(V ext.Typed[ext.Set[Nat]], σ ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ext.Prod[Nat, Nat]]], n ext.Typed[Nat], b ext.Typed[ext.Fun[Nat, ext.Prod[Nat, Nat]]], x ext.Typed[ext.Fun[ext.Prod[Nat, Nat], Real]]) Fact {
 	return At(th.entry, V, σ, n, b, x)
+}
+
+type cornerGradientFreedomThm struct{ entry *registry.ProofEntry }
+
+func (th cornerGradientFreedomThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cornerGradientFreedomThm) DepName() string { return th.entry.Name }
+
+func (th cornerGradientFreedomThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cornerGradientFreedomThm) At(V ext.Typed[ext.Set[Nat]], σ ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ext.Prod[Nat, Nat]]], n ext.Typed[Nat], b ext.Typed[ext.Fun[Nat, ext.Prod[Nat, Nat]]]) Fact {
+	return At(th.entry, V, σ, n, b)
+}
+
+type cornerGradientFreedomReading struct{ fact Fact }
+
+func (th cornerGradientFreedomReading) AsFact() Fact { return th.fact }
+
+func (th cornerGradientFreedomThm) Read(instance any) cornerGradientFreedomReading {
+	return cornerGradientFreedomReading{fact: Read(th.entry, instance)}
+}
+
+func (th cornerGradientFreedomReading) At(n ext.Typed[Nat], b ext.Typed[ext.Fun[Nat, ext.Prod[Nat, Nat]]]) Fact {
+	return th.fact.At(n, b)
 }
 
 type cornerPotentialThm struct{ entry *registry.ProofEntry }
@@ -85,7 +163,7 @@ func (th cornerPotentialThm) DepName() string { return th.entry.Name }
 
 func (th cornerPotentialThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cornerPotentialThm) At(V Typed[Set[Nat]], σ Typed[Fun[Prod[Nat, Nat], Prod[Nat, Nat]]], n Typed[Nat], b Typed[Fun[Nat, Prod[Nat, Nat]]], f Typed[Fun[Prod[Nat, Nat], Real]]) Fact {
+func (th cornerPotentialThm) At(V ext.Typed[ext.Set[Nat]], σ ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ext.Prod[Nat, Nat]]], n ext.Typed[Nat], b ext.Typed[ext.Fun[Nat, ext.Prod[Nat, Nat]]], f ext.Typed[ext.Fun[ext.Prod[Nat, Nat], Real]]) Fact {
 	return At(th.entry, V, σ, n, b, f)
 }
 
@@ -97,8 +175,32 @@ func (th cornerPotentialThm) Read(instance any) cornerPotentialReading {
 	return cornerPotentialReading{fact: Read(th.entry, instance)}
 }
 
-func (th cornerPotentialReading) At(n Typed[Nat], b Typed[Fun[Nat, Prod[Nat, Nat]]], f Typed[Fun[Prod[Nat, Nat], Real]]) Fact {
-	return th.fact.At(n, b, f)
+func (th cornerPotentialReading) At(f ext.Typed[ext.Fun[ext.Prod[Nat, Nat], Real]]) Fact {
+	return th.fact.At(f)
+}
+
+type cornerPotentialConstantThm struct{ entry *registry.ProofEntry }
+
+func (th cornerPotentialConstantThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cornerPotentialConstantThm) DepName() string { return th.entry.Name }
+
+func (th cornerPotentialConstantThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cornerPotentialConstantThm) At(V ext.Typed[ext.Set[Nat]], σ ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ext.Prod[Nat, Nat]]], C ext.Typed[ext.Set[ext.Prod[Nat, Nat]]], f ext.Typed[ext.Fun[ext.Prod[Nat, Nat], Real]], d, e ext.Typed[ext.Prod[Nat, Nat]]) Fact {
+	return At(th.entry, V, σ, C, f, d, e)
+}
+
+type cornerPotentialConstantReading struct{ fact Fact }
+
+func (th cornerPotentialConstantReading) AsFact() Fact { return th.fact }
+
+func (th cornerPotentialConstantThm) Read(instance any) cornerPotentialConstantReading {
+	return cornerPotentialConstantReading{fact: Read(th.entry, instance)}
+}
+
+func (th cornerPotentialConstantReading) At(C ext.Typed[ext.Set[ext.Prod[Nat, Nat]]], f ext.Typed[ext.Fun[ext.Prod[Nat, Nat], Real]], d, e ext.Typed[ext.Prod[Nat, Nat]]) Fact {
+	return th.fact.At(C, f, d, e)
 }
 
 type cornerRunsThm struct{ entry *registry.ProofEntry }
@@ -109,7 +211,7 @@ func (th cornerRunsThm) DepName() string { return th.entry.Name }
 
 func (th cornerRunsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cornerRunsThm) At(V Typed[Set[Nat]], σ Typed[Fun[Prod[Nat, Nat], Prod[Nat, Nat]]], n Typed[Nat], b Typed[Fun[Nat, Prod[Nat, Nat]]]) Fact {
+func (th cornerRunsThm) At(V ext.Typed[ext.Set[Nat]], σ ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ext.Prod[Nat, Nat]]], n ext.Typed[Nat], b ext.Typed[ext.Fun[Nat, ext.Prod[Nat, Nat]]]) Fact {
 	return At(th.entry, V, σ, n, b)
 }
 
@@ -121,7 +223,7 @@ func (th cornerRunsThm) Read(instance any) cornerRunsReading {
 	return cornerRunsReading{fact: Read(th.entry, instance)}
 }
 
-func (th cornerRunsReading) At(n Typed[Nat], b Typed[Fun[Nat, Prod[Nat, Nat]]]) Fact {
+func (th cornerRunsReading) At(n ext.Typed[Nat], b ext.Typed[ext.Fun[Nat, ext.Prod[Nat, Nat]]]) Fact {
 	return th.fact.At(n, b)
 }
 
@@ -133,7 +235,7 @@ func (th diskEulerThm) DepName() string { return th.entry.Name }
 
 func (th diskEulerThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th diskEulerThm) At(V Typed[Set[Nat]], σ Typed[Fun[Prod[Nat, Nat], Prod[Nat, Nat]]], n Typed[Nat], b Typed[Fun[Nat, Prod[Nat, Nat]]]) Fact {
+func (th diskEulerThm) At(V ext.Typed[ext.Set[Nat]], σ ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ext.Prod[Nat, Nat]]], n ext.Typed[Nat], b ext.Typed[ext.Fun[Nat, ext.Prod[Nat, Nat]]]) Fact {
 	return At(th.entry, V, σ, n, b)
 }
 
@@ -145,10 +247,6 @@ func (th diskEulerThm) Read(instance any) diskEulerReading {
 	return diskEulerReading{fact: Read(th.entry, instance)}
 }
 
-func (th diskEulerReading) At(n Typed[Nat], b Typed[Fun[Nat, Prod[Nat, Nat]]]) Fact {
-	return th.fact.At(n, b)
-}
-
 type diskSparseThm struct{ entry *registry.ProofEntry }
 
 func (th diskSparseThm) Entry() *registry.ProofEntry { return th.entry }
@@ -157,7 +255,7 @@ func (th diskSparseThm) DepName() string { return th.entry.Name }
 
 func (th diskSparseThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th diskSparseThm) At(V Typed[Set[Nat]], σ Typed[Fun[Prod[Nat, Nat], Prod[Nat, Nat]]], k Typed[Nat]) Fact {
+func (th diskSparseThm) At(V ext.Typed[ext.Set[Nat]], σ ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ext.Prod[Nat, Nat]]], k ext.Typed[Nat]) Fact {
 	return At(th.entry, V, σ, k)
 }
 
@@ -169,8 +267,132 @@ func (th diskSparseThm) Read(instance any) diskSparseReading {
 	return diskSparseReading{fact: Read(th.entry, instance)}
 }
 
-func (th diskSparseReading) At(k Typed[Nat]) Fact {
+func (th diskSparseReading) At(k ext.Typed[Nat]) Fact {
 	return th.fact.At(k)
+}
+
+type finiteSubsetOfImageThm struct{ entry *registry.ProofEntry }
+
+func (th finiteSubsetOfImageThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th finiteSubsetOfImageThm) DepName() string { return th.entry.Name }
+
+func (th finiteSubsetOfImageThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th finiteSubsetOfImageThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th finiteSubsetOfImageThm) At[Type0, Type1 TypePhantom](s ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Type0, Type1]], t ext.Typed[ext.Set[Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(s, f, t)
+}
+
+type finiteSubsetOfImageReading struct{ fact Fact }
+
+func (th finiteSubsetOfImageReading) AsFact() Fact { return th.fact }
+
+func (th finiteSubsetOfImageThm) Read(instance any) finiteSubsetOfImageReading {
+	return finiteSubsetOfImageReading{fact: Read(th.entry, instance)}
+}
+
+func (th finiteSubsetOfImageReading) At[Type0, Type1 TypePhantom](f ext.Typed[ext.Fun[Type0, Type1]], t ext.Typed[ext.Set[Type1]]) Fact {
+	return th.fact.At(f, t)
+}
+
+type flowAnnihilatorThm struct{ entry *registry.ProofEntry }
+
+func (th flowAnnihilatorThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th flowAnnihilatorThm) DepName() string { return th.entry.Name }
+
+func (th flowAnnihilatorThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th flowAnnihilatorThm) At(V ext.Typed[ext.Set[Nat]], σ ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ext.Prod[Nat, Nat]]], C ext.Typed[ext.Set[ext.Prod[Nat, Nat]]], w ext.Typed[ext.Fun[ext.Prod[Nat, Nat], Real]]) Fact {
+	return At(th.entry, V, σ, C, w)
+}
+
+type flowAnnihilatorReading struct{ fact Fact }
+
+func (th flowAnnihilatorReading) AsFact() Fact { return th.fact }
+
+func (th flowAnnihilatorThm) Read(instance any) flowAnnihilatorReading {
+	return flowAnnihilatorReading{fact: Read(th.entry, instance)}
+}
+
+func (th flowAnnihilatorReading) At(C ext.Typed[ext.Set[ext.Prod[Nat, Nat]]], w ext.Typed[ext.Fun[ext.Prod[Nat, Nat], Real]]) Fact {
+	return th.fact.At(C, w)
+}
+
+type freeModulePointwiseHomThm struct{ entry *registry.ProofEntry }
+
+func (th freeModulePointwiseHomThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th freeModulePointwiseHomThm) DepName() string { return th.entry.Name }
+
+func (th freeModulePointwiseHomThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th freeModulePointwiseHomThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th freeModulePointwiseHomThm) At[Type0, Type1 TypePhantom](S ext.Typed[ext.Set[Type0]], T ext.Typed[ext.Set[Type1]], f ext.Typed[ext.Fun2[ext.Fun[Type0, Real], Type1, Real]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(S, T, f)
+}
+
+type freeModulePointwiseHomReading struct{ fact Fact }
+
+func (th freeModulePointwiseHomReading) AsFact() Fact { return th.fact }
+
+func (th freeModulePointwiseHomThm) Read(instance any) freeModulePointwiseHomReading {
+	return freeModulePointwiseHomReading{fact: Read(th.entry, instance)}
+}
+
+func (th freeModulePointwiseHomReading) At[Type0, Type1 TypePhantom](S ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun2[ext.Fun[Type0, Real], Type1, Real]]) Fact {
+	return th.fact.At(S, f)
+}
+
+type listingInjectiveThm struct{ entry *registry.ProofEntry }
+
+func (th listingInjectiveThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th listingInjectiveThm) DepName() string { return th.entry.Name }
+
+func (th listingInjectiveThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th listingInjectiveThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th listingInjectiveThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(s, f)
+}
+
+type natSumMonotoneThm struct{ entry *registry.ProofEntry }
+
+func (th natSumMonotoneThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th natSumMonotoneThm) DepName() string { return th.entry.Name }
+
+func (th natSumMonotoneThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th natSumMonotoneThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th natSumMonotoneThm) At[Type0 TypePhantom](s ext.Typed[ext.Set[Type0]], f, g ext.Typed[ext.Fun[Type0, Nat]]) Fact {
+	return th.Inst[Type0]().At(s, f, g)
+}
+
+type natSumMonotoneReading struct{ fact Fact }
+
+func (th natSumMonotoneReading) AsFact() Fact { return th.fact }
+
+func (th natSumMonotoneThm) Read(instance any) natSumMonotoneReading {
+	return natSumMonotoneReading{fact: Read(th.entry, instance)}
+}
+
+func (th natSumMonotoneReading) At[Type0 TypePhantom](f, g ext.Typed[ext.Fun[Type0, Nat]]) Fact {
+	return th.fact.At(f, g)
 }
 
 type openRoutingThm struct{ entry *registry.ProofEntry }
@@ -181,7 +403,7 @@ func (th openRoutingThm) DepName() string { return th.entry.Name }
 
 func (th openRoutingThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th openRoutingThm) At(V Typed[Set[Nat]], σ Typed[Fun[Prod[Nat, Nat], Prod[Nat, Nat]]], C Typed[Set[Prod[Nat, Nat]]], n Typed[Nat]) Fact {
+func (th openRoutingThm) At(V ext.Typed[ext.Set[Nat]], σ ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ext.Prod[Nat, Nat]]], C ext.Typed[ext.Set[ext.Prod[Nat, Nat]]], n ext.Typed[Nat]) Fact {
 	return At(th.entry, V, σ, C, n)
 }
 
@@ -193,8 +415,20 @@ func (th openRoutingThm) Read(instance any) openRoutingReading {
 	return openRoutingReading{fact: Read(th.entry, instance)}
 }
 
-func (th openRoutingReading) At(C Typed[Set[Prod[Nat, Nat]]], n Typed[Nat]) Fact {
+func (th openRoutingReading) At(C ext.Typed[ext.Set[ext.Prod[Nat, Nat]]], n ext.Typed[Nat]) Fact {
 	return th.fact.At(C, n)
+}
+
+type portArcMemberThm struct{ entry *registry.ProofEntry }
+
+func (th portArcMemberThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th portArcMemberThm) DepName() string { return th.entry.Name }
+
+func (th portArcMemberThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th portArcMemberThm) At(V ext.Typed[ext.Set[Nat]], σ ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ext.Prod[Nat, Nat]]], p ext.Typed[ext.Fun[Nat, Nat]], S ext.Typed[ext.Set[Nat]], e ext.Typed[ext.Prod[Nat, Nat]]) Fact {
+	return At(th.entry, V, σ, p, S, e)
 }
 
 type portArcsDefThm struct{ entry *registry.ProofEntry }
@@ -209,8 +443,44 @@ func (th portArcsDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th portArcsDefThm) At(V Typed[Set[Nat]], σ Typed[Fun[Prod[Nat, Nat], Prod[Nat, Nat]]], p Typed[Fun[Nat, Nat]], S Typed[Set[Nat]]) Fact {
+func (th portArcsDefThm) At(V ext.Typed[ext.Set[Nat]], σ ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ext.Prod[Nat, Nat]]], p ext.Typed[ext.Fun[Nat, Nat]], S ext.Typed[ext.Set[Nat]]) Fact {
 	return At(th.entry, V, σ, p, S)
+}
+
+type portArcsFiniteThm struct{ entry *registry.ProofEntry }
+
+func (th portArcsFiniteThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th portArcsFiniteThm) DepName() string { return th.entry.Name }
+
+func (th portArcsFiniteThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th portArcsFiniteThm) At(V ext.Typed[ext.Set[Nat]], σ ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ext.Prod[Nat, Nat]]], p ext.Typed[ext.Fun[Nat, Nat]], S ext.Typed[ext.Set[Nat]]) Fact {
+	return At(th.entry, V, σ, p, S)
+}
+
+type portArcsFiniteReading struct{ fact Fact }
+
+func (th portArcsFiniteReading) AsFact() Fact { return th.fact }
+
+func (th portArcsFiniteThm) Read(instance any) portArcsFiniteReading {
+	return portArcsFiniteReading{fact: Read(th.entry, instance)}
+}
+
+func (th portArcsFiniteReading) At(V ext.Typed[ext.Set[Nat]], σ ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ext.Prod[Nat, Nat]]], p ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return th.fact.At(V, σ, p)
+}
+
+type portAreaConcatThm struct{ entry *registry.ProofEntry }
+
+func (th portAreaConcatThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th portAreaConcatThm) DepName() string { return th.entry.Name }
+
+func (th portAreaConcatThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th portAreaConcatThm) At(n, m ext.Typed[Nat], x, y ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, n, m, x, y)
 }
 
 type portAreaDefThm struct{ entry *registry.ProofEntry }
@@ -225,7 +495,43 @@ func (th portAreaDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th portAreaDefThm) At(n Typed[Nat], x, y Typed[Fun[Nat, Real]]) Fact {
+func (th portAreaDefThm) At(n ext.Typed[Nat], x, y ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, n, x, y)
+}
+
+type portAreaPrimitiveThm struct{ entry *registry.ProofEntry }
+
+func (th portAreaPrimitiveThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th portAreaPrimitiveThm) DepName() string { return th.entry.Name }
+
+func (th portAreaPrimitiveThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th portAreaPrimitiveThm) At(n ext.Typed[Nat], x, y, q ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, n, x, y, q)
+}
+
+type portAreaSplitThm struct{ entry *registry.ProofEntry }
+
+func (th portAreaSplitThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th portAreaSplitThm) DepName() string { return th.entry.Name }
+
+func (th portAreaSplitThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th portAreaSplitThm) At(n, m ext.Typed[Nat], x, y ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, n, m, x, y)
+}
+
+type portAreaSuccThm struct{ entry *registry.ProofEntry }
+
+func (th portAreaSuccThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th portAreaSuccThm) DepName() string { return th.entry.Name }
+
+func (th portAreaSuccThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th portAreaSuccThm) At(n ext.Typed[Nat], x, y ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, n, x, y)
 }
 
@@ -241,7 +547,7 @@ func (th portBoundaryDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th portBoundaryDefThm) At(n Typed[Nat], b Typed[Fun[Nat, Prod[Nat, Nat]]]) Fact {
+func (th portBoundaryDefThm) At(n ext.Typed[Nat], b ext.Typed[ext.Fun[Nat, ext.Prod[Nat, Nat]]]) Fact {
 	return At(th.entry, n, b)
 }
 
@@ -257,7 +563,7 @@ func (th portClustersDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th portClustersDefThm) At(V Typed[Set[Nat]], σ Typed[Fun[Prod[Nat, Nat], Prod[Nat, Nat]]], p Typed[Fun[Nat, Nat]]) Fact {
+func (th portClustersDefThm) At(V ext.Typed[ext.Set[Nat]], σ ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ext.Prod[Nat, Nat]]], p ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return At(th.entry, V, σ, p)
 }
 
@@ -273,7 +579,7 @@ func (th portContractDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th portContractDefThm) At(V Typed[Set[Nat]], σ Typed[Fun[Prod[Nat, Nat], Prod[Nat, Nat]]], m Typed[Nat], w Typed[Fun[Nat, IntegerPolynomial]], x Typed[Fun[Prod[Nat, Nat], Nat]]) Fact {
+func (th portContractDefThm) At(V ext.Typed[ext.Set[Nat]], σ ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ext.Prod[Nat, Nat]]], m ext.Typed[Nat], w ext.Typed[ext.Fun[Nat, IntegerPolynomial]], x ext.Typed[ext.Fun[ext.Prod[Nat, Nat], Nat]]) Fact {
 	return At(th.entry, V, σ, m, w, x)
 }
 
@@ -285,7 +591,7 @@ func (th portContractionThm) DepName() string { return th.entry.Name }
 
 func (th portContractionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th portContractionThm) At(V Typed[Set[Nat]], σ Typed[Fun[Prod[Nat, Nat], Prod[Nat, Nat]]], m Typed[Nat], w Typed[Fun[Nat, IntegerPolynomial]], x Typed[Fun[Prod[Nat, Nat], Nat]], C Typed[Set[Prod[Nat, Nat]]]) Fact {
+func (th portContractionThm) At(V ext.Typed[ext.Set[Nat]], σ ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ext.Prod[Nat, Nat]]], m ext.Typed[Nat], w ext.Typed[ext.Fun[Nat, IntegerPolynomial]], x ext.Typed[ext.Fun[ext.Prod[Nat, Nat], Nat]], C ext.Typed[ext.Set[ext.Prod[Nat, Nat]]]) Fact {
 	return At(th.entry, V, σ, m, w, x, C)
 }
 
@@ -297,7 +603,7 @@ func (th portContractionThm) Read(instance any) portContractionReading {
 	return portContractionReading{fact: Read(th.entry, instance)}
 }
 
-func (th portContractionReading) At(m Typed[Nat], w Typed[Fun[Nat, IntegerPolynomial]], x Typed[Fun[Prod[Nat, Nat], Nat]], C Typed[Set[Prod[Nat, Nat]]]) Fact {
+func (th portContractionReading) At(m ext.Typed[Nat], w ext.Typed[ext.Fun[Nat, IntegerPolynomial]], x ext.Typed[ext.Fun[ext.Prod[Nat, Nat], Nat]], C ext.Typed[ext.Set[ext.Prod[Nat, Nat]]]) Fact {
 	return th.fact.At(m, w, x, C)
 }
 
@@ -313,8 +619,56 @@ func (th portCrossDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th portCrossDefThm) At(V Typed[Set[Nat]], σ Typed[Fun[Prod[Nat, Nat], Prod[Nat, Nat]]], p Typed[Fun[Nat, Nat]]) Fact {
+func (th portCrossDefThm) At(V ext.Typed[ext.Set[Nat]], σ ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ext.Prod[Nat, Nat]]], p ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return At(th.entry, V, σ, p)
+}
+
+type portDartAtThm struct{ entry *registry.ProofEntry }
+
+func (th portDartAtThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th portDartAtThm) DepName() string { return th.entry.Name }
+
+func (th portDartAtThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th portDartAtThm) At(V ext.Typed[ext.Set[Nat]], v, i ext.Typed[Nat]) Fact {
+	return At(th.entry, V, v, i)
+}
+
+type portDartMemberThm struct{ entry *registry.ProofEntry }
+
+func (th portDartMemberThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th portDartMemberThm) DepName() string { return th.entry.Name }
+
+func (th portDartMemberThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th portDartMemberThm) At(V ext.Typed[ext.Set[Nat]], d ext.Typed[ext.Prod[Nat, Nat]]) Fact {
+	return At(th.entry, V, d)
+}
+
+type portDartSumThm struct{ entry *registry.ProofEntry }
+
+func (th portDartSumThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th portDartSumThm) DepName() string { return th.entry.Name }
+
+func (th portDartSumThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th portDartSumThm) At(V ext.Typed[ext.Set[Nat]], f ext.Typed[ext.Fun[ext.Prod[Nat, Nat], Real]]) Fact {
+	return At(th.entry, V, f)
+}
+
+type portDartSumReading struct{ fact Fact }
+
+func (th portDartSumReading) AsFact() Fact { return th.fact }
+
+func (th portDartSumThm) Read(instance any) portDartSumReading {
+	return portDartSumReading{fact: Read(th.entry, instance)}
+}
+
+func (th portDartSumReading) At(f ext.Typed[ext.Fun[ext.Prod[Nat, Nat], Real]]) Fact {
+	return th.fact.At(f)
 }
 
 type portDartsDefThm struct{ entry *registry.ProofEntry }
@@ -329,8 +683,48 @@ func (th portDartsDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th portDartsDefThm) At(V Typed[Set[Nat]]) Fact {
+func (th portDartsDefThm) At(V ext.Typed[ext.Set[Nat]]) Fact {
 	return At(th.entry, V)
+}
+
+type portDartsFiniteThm struct{ entry *registry.ProofEntry }
+
+func (th portDartsFiniteThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th portDartsFiniteThm) DepName() string { return th.entry.Name }
+
+func (th portDartsFiniteThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th portDartsFiniteThm) At(V ext.Typed[ext.Set[Nat]]) Fact {
+	return At(th.entry, V)
+}
+
+type portDartsFiniteReading struct{ fact Fact }
+
+func (th portDartsFiniteReading) AsFact() Fact { return th.fact }
+
+func (th portDartsFiniteThm) Read(instance any) portDartsFiniteReading {
+	return portDartsFiniteReading{fact: Read(th.entry, instance)}
+}
+
+type portDartsMonotoneThm struct{ entry *registry.ProofEntry }
+
+func (th portDartsMonotoneThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th portDartsMonotoneThm) DepName() string { return th.entry.Name }
+
+func (th portDartsMonotoneThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th portDartsMonotoneThm) At(U, V ext.Typed[ext.Set[Nat]]) Fact {
+	return At(th.entry, U, V)
+}
+
+type portDartsMonotoneReading struct{ fact Fact }
+
+func (th portDartsMonotoneReading) AsFact() Fact { return th.fact }
+
+func (th portDartsMonotoneThm) Read(instance any) portDartsMonotoneReading {
+	return portDartsMonotoneReading{fact: Read(th.entry, instance)}
 }
 
 type portDegreesOfFreedomDefThm struct{ entry *registry.ProofEntry }
@@ -345,7 +739,7 @@ func (th portDegreesOfFreedomDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th portDegreesOfFreedomDefThm) At(V Typed[Set[Nat]], P Typed[Set[Fun[Prod[Nat, Nat], Real]]], n Typed[Nat]) Fact {
+func (th portDegreesOfFreedomDefThm) At(V ext.Typed[ext.Set[Nat]], P ext.Typed[ext.Set[ext.Fun[ext.Prod[Nat, Nat], Real]]], n ext.Typed[Nat]) Fact {
 	return At(th.entry, V, P, n)
 }
 
@@ -361,20 +755,56 @@ func (th portDiskDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th portDiskDefThm) At(V Typed[Set[Nat]], σ Typed[Fun[Prod[Nat, Nat], Prod[Nat, Nat]]], n Typed[Nat], b Typed[Fun[Nat, Prod[Nat, Nat]]]) Fact {
+func (th portDiskDefThm) At(V ext.Typed[ext.Set[Nat]], σ ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ext.Prod[Nat, Nat]]], n ext.Typed[Nat], b ext.Typed[ext.Fun[Nat, ext.Prod[Nat, Nat]]]) Fact {
 	return At(th.entry, V, σ, n, b)
 }
 
-type portFlowThm struct{ entry *registry.ProofEntry }
+type portEdgesRepresentedThm struct{ entry *registry.ProofEntry }
 
-func (th portFlowThm) Entry() *registry.ProofEntry { return th.entry }
+func (th portEdgesRepresentedThm) Entry() *registry.ProofEntry { return th.entry }
 
-func (th portFlowThm) DepName() string { return th.entry.Name }
+func (th portEdgesRepresentedThm) DepName() string { return th.entry.Name }
 
-func (th portFlowThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th portEdgesRepresentedThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th portFlowThm) At(n, m Typed[Nat], x, y Typed[Fun[Nat, Real]]) Fact {
-	return At(th.entry, n, m, x, y)
+func (th portEdgesRepresentedThm) At(V ext.Typed[ext.Set[Nat]], σ ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ext.Prod[Nat, Nat]]], H ext.Typed[ext.Set[ext.Prod[Nat, Nat]]]) Fact {
+	return At(th.entry, V, σ, H)
+}
+
+type portEdgesRepresentedReading struct{ fact Fact }
+
+func (th portEdgesRepresentedReading) AsFact() Fact { return th.fact }
+
+func (th portEdgesRepresentedThm) Read(instance any) portEdgesRepresentedReading {
+	return portEdgesRepresentedReading{fact: Read(th.entry, instance)}
+}
+
+func (th portEdgesRepresentedReading) At(H ext.Typed[ext.Set[ext.Prod[Nat, Nat]]]) Fact {
+	return th.fact.At(H)
+}
+
+type portFlowBoundaryBalanceThm struct{ entry *registry.ProofEntry }
+
+func (th portFlowBoundaryBalanceThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th portFlowBoundaryBalanceThm) DepName() string { return th.entry.Name }
+
+func (th portFlowBoundaryBalanceThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th portFlowBoundaryBalanceThm) At(V ext.Typed[ext.Set[Nat]], σ ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ext.Prod[Nat, Nat]]], C ext.Typed[ext.Set[ext.Prod[Nat, Nat]]], f ext.Typed[ext.Fun[ext.Prod[Nat, Nat], Real]]) Fact {
+	return At(th.entry, V, σ, C, f)
+}
+
+type portFlowBoundaryBalanceReading struct{ fact Fact }
+
+func (th portFlowBoundaryBalanceReading) AsFact() Fact { return th.fact }
+
+func (th portFlowBoundaryBalanceThm) Read(instance any) portFlowBoundaryBalanceReading {
+	return portFlowBoundaryBalanceReading{fact: Read(th.entry, instance)}
+}
+
+func (th portFlowBoundaryBalanceReading) At(C ext.Typed[ext.Set[ext.Prod[Nat, Nat]]], f ext.Typed[ext.Fun[ext.Prod[Nat, Nat], Real]]) Fact {
+	return th.fact.At(C, f)
 }
 
 type portFlowDefThm struct{ entry *registry.ProofEntry }
@@ -389,8 +819,172 @@ func (th portFlowDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th portFlowDefThm) At(V Typed[Set[Nat]], σ Typed[Fun[Prod[Nat, Nat], Prod[Nat, Nat]]], C Typed[Set[Prod[Nat, Nat]]], x Typed[Fun[Prod[Nat, Nat], Real]]) Fact {
+func (th portFlowDefThm) At(V ext.Typed[ext.Set[Nat]], σ ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ext.Prod[Nat, Nat]]], C ext.Typed[ext.Set[ext.Prod[Nat, Nat]]], x ext.Typed[ext.Fun[ext.Prod[Nat, Nat], Real]]) Fact {
 	return At(th.entry, V, σ, C, x)
+}
+
+type portFlowFreedomThm struct{ entry *registry.ProofEntry }
+
+func (th portFlowFreedomThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th portFlowFreedomThm) DepName() string { return th.entry.Name }
+
+func (th portFlowFreedomThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th portFlowFreedomThm) At(V ext.Typed[ext.Set[Nat]], σ ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ext.Prod[Nat, Nat]]], n ext.Typed[Nat], b ext.Typed[ext.Fun[Nat, ext.Prod[Nat, Nat]]]) Fact {
+	return At(th.entry, V, σ, n, b)
+}
+
+type portFlowFreedomReading struct{ fact Fact }
+
+func (th portFlowFreedomReading) AsFact() Fact { return th.fact }
+
+func (th portFlowFreedomThm) Read(instance any) portFlowFreedomReading {
+	return portFlowFreedomReading{fact: Read(th.entry, instance)}
+}
+
+func (th portFlowFreedomReading) At(n ext.Typed[Nat], b ext.Typed[ext.Fun[Nat, ext.Prod[Nat, Nat]]]) Fact {
+	return th.fact.At(n, b)
+}
+
+type portFlowRestrictThm struct{ entry *registry.ProofEntry }
+
+func (th portFlowRestrictThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th portFlowRestrictThm) DepName() string { return th.entry.Name }
+
+func (th portFlowRestrictThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th portFlowRestrictThm) At(V, U ext.Typed[ext.Set[Nat]], σ, μ ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ext.Prod[Nat, Nat]]], C, D ext.Typed[ext.Set[ext.Prod[Nat, Nat]]], h ext.Typed[ext.Fun[ext.Prod[Nat, Nat], Real]]) Fact {
+	return At(th.entry, V, U, σ, μ, C, D, h)
+}
+
+type portFlowRestrictReading struct{ fact Fact }
+
+func (th portFlowRestrictReading) AsFact() Fact { return th.fact }
+
+func (th portFlowRestrictThm) Read(instance any) portFlowRestrictReading {
+	return portFlowRestrictReading{fact: Read(th.entry, instance)}
+}
+
+func (th portFlowRestrictReading) At(σ, μ ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ext.Prod[Nat, Nat]]], C, D ext.Typed[ext.Set[ext.Prod[Nat, Nat]]], h ext.Typed[ext.Fun[ext.Prod[Nat, Nat], Real]]) Fact {
+	return th.fact.At(σ, μ, C, D, h)
+}
+
+type portFlowTerminalSumThm struct{ entry *registry.ProofEntry }
+
+func (th portFlowTerminalSumThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th portFlowTerminalSumThm) DepName() string { return th.entry.Name }
+
+func (th portFlowTerminalSumThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th portFlowTerminalSumThm) At(V ext.Typed[ext.Set[Nat]], σ ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ext.Prod[Nat, Nat]]], n ext.Typed[Nat], b ext.Typed[ext.Fun[Nat, ext.Prod[Nat, Nat]]], x ext.Typed[ext.Fun[ext.Prod[Nat, Nat], Real]]) Fact {
+	return At(th.entry, V, σ, n, b, x)
+}
+
+type portFlowTerminalSumReading struct{ fact Fact }
+
+func (th portFlowTerminalSumReading) AsFact() Fact { return th.fact }
+
+func (th portFlowTerminalSumThm) Read(instance any) portFlowTerminalSumReading {
+	return portFlowTerminalSumReading{fact: Read(th.entry, instance)}
+}
+
+func (th portFlowTerminalSumReading) At(n ext.Typed[Nat], b ext.Typed[ext.Fun[Nat, ext.Prod[Nat, Nat]]], x ext.Typed[ext.Fun[ext.Prod[Nat, Nat], Real]]) Fact {
+	return th.fact.At(n, b, x)
+}
+
+type portFreedomNestedThm struct{ entry *registry.ProofEntry }
+
+func (th portFreedomNestedThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th portFreedomNestedThm) DepName() string { return th.entry.Name }
+
+func (th portFreedomNestedThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th portFreedomNestedThm) At(V ext.Typed[ext.Set[Nat]], P, Q ext.Typed[ext.Set[ext.Fun[ext.Prod[Nat, Nat], Real]]], p, q ext.Typed[Nat]) Fact {
+	return At(th.entry, V, P, Q, p, q)
+}
+
+type portFreedomNestedReading struct{ fact Fact }
+
+func (th portFreedomNestedReading) AsFact() Fact { return th.fact }
+
+func (th portFreedomNestedThm) Read(instance any) portFreedomNestedReading {
+	return portFreedomNestedReading{fact: Read(th.entry, instance)}
+}
+
+func (th portFreedomNestedReading) At(P, Q ext.Typed[ext.Set[ext.Fun[ext.Prod[Nat, Nat], Real]]], p, q ext.Typed[Nat]) Fact {
+	return th.fact.At(P, Q, p, q)
+}
+
+type portInnerMateThm struct{ entry *registry.ProofEntry }
+
+func (th portInnerMateThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th portInnerMateThm) DepName() string { return th.entry.Name }
+
+func (th portInnerMateThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th portInnerMateThm) At(V ext.Typed[ext.Set[Nat]], σ ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ext.Prod[Nat, Nat]]], d ext.Typed[ext.Prod[Nat, Nat]]) Fact {
+	return At(th.entry, V, σ, d)
+}
+
+type portInnerMateReading struct{ fact Fact }
+
+func (th portInnerMateReading) AsFact() Fact { return th.fact }
+
+func (th portInnerMateThm) Read(instance any) portInnerMateReading {
+	return portInnerMateReading{fact: Read(th.entry, instance)}
+}
+
+func (th portInnerMateReading) At(d ext.Typed[ext.Prod[Nat, Nat]]) Fact {
+	return th.fact.At(d)
+}
+
+type portInnerPairCountThm struct{ entry *registry.ProofEntry }
+
+func (th portInnerPairCountThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th portInnerPairCountThm) DepName() string { return th.entry.Name }
+
+func (th portInnerPairCountThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th portInnerPairCountThm) At(V ext.Typed[ext.Set[Nat]], σ ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ext.Prod[Nat, Nat]]]) Fact {
+	return At(th.entry, V, σ)
+}
+
+type portInnerPairCountReading struct{ fact Fact }
+
+func (th portInnerPairCountReading) AsFact() Fact { return th.fact }
+
+func (th portInnerPairCountThm) Read(instance any) portInnerPairCountReading {
+	return portInnerPairCountReading{fact: Read(th.entry, instance)}
+}
+
+type portInternalConnectedThm struct{ entry *registry.ProofEntry }
+
+func (th portInternalConnectedThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th portInternalConnectedThm) DepName() string { return th.entry.Name }
+
+func (th portInternalConnectedThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th portInternalConnectedThm) At(V, U ext.Typed[ext.Set[Nat]], σ ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ext.Prod[Nat, Nat]]]) Fact {
+	return At(th.entry, V, U, σ)
+}
+
+type portInternalConnectedReading struct{ fact Fact }
+
+func (th portInternalConnectedReading) AsFact() Fact { return th.fact }
+
+func (th portInternalConnectedThm) Read(instance any) portInternalConnectedReading {
+	return portInternalConnectedReading{fact: Read(th.entry, instance)}
+}
+
+func (th portInternalConnectedReading) At(U ext.Typed[ext.Set[Nat]]) Fact {
+	return th.fact.At(U)
 }
 
 type portInternalDefThm struct{ entry *registry.ProofEntry }
@@ -405,8 +999,56 @@ func (th portInternalDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th portInternalDefThm) At(U Typed[Set[Nat]], σ Typed[Fun[Prod[Nat, Nat], Prod[Nat, Nat]]], d Typed[Prod[Nat, Nat]]) Fact {
+func (th portInternalDefThm) At(U ext.Typed[ext.Set[Nat]], σ ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ext.Prod[Nat, Nat]]], d ext.Typed[ext.Prod[Nat, Nat]]) Fact {
 	return At(th.entry, U, σ, d)
+}
+
+type portInternalMapThm struct{ entry *registry.ProofEntry }
+
+func (th portInternalMapThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th portInternalMapThm) DepName() string { return th.entry.Name }
+
+func (th portInternalMapThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th portInternalMapThm) At(V, U ext.Typed[ext.Set[Nat]], σ ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ext.Prod[Nat, Nat]]]) Fact {
+	return At(th.entry, V, U, σ)
+}
+
+type portInternalMapReading struct{ fact Fact }
+
+func (th portInternalMapReading) AsFact() Fact { return th.fact }
+
+func (th portInternalMapThm) Read(instance any) portInternalMapReading {
+	return portInternalMapReading{fact: Read(th.entry, instance)}
+}
+
+func (th portInternalMapReading) At(U ext.Typed[ext.Set[Nat]]) Fact {
+	return th.fact.At(U)
+}
+
+type portInternalSimpleThm struct{ entry *registry.ProofEntry }
+
+func (th portInternalSimpleThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th portInternalSimpleThm) DepName() string { return th.entry.Name }
+
+func (th portInternalSimpleThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th portInternalSimpleThm) At(V, U ext.Typed[ext.Set[Nat]], σ ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ext.Prod[Nat, Nat]]], u, v ext.Typed[Nat]) Fact {
+	return At(th.entry, V, U, σ, u, v)
+}
+
+type portInternalSimpleReading struct{ fact Fact }
+
+func (th portInternalSimpleReading) AsFact() Fact { return th.fact }
+
+func (th portInternalSimpleThm) Read(instance any) portInternalSimpleReading {
+	return portInternalSimpleReading{fact: Read(th.entry, instance)}
+}
+
+func (th portInternalSimpleReading) At(U ext.Typed[ext.Set[Nat]], u, v ext.Typed[Nat]) Fact {
+	return th.fact.At(U, u, v)
 }
 
 type portLiftDefThm struct{ entry *registry.ProofEntry }
@@ -421,7 +1063,7 @@ func (th portLiftDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th portLiftDefThm) At(n Typed[Nat], a Typed[Fun2[Prod[Nat, Nat], Nat, Real]], x Typed[Fun[Nat, Real]], d Typed[Prod[Nat, Nat]]) Fact {
+func (th portLiftDefThm) At(n ext.Typed[Nat], a ext.Typed[ext.Fun2[ext.Prod[Nat, Nat], Nat, Real]], x ext.Typed[ext.Fun[Nat, Real]], d ext.Typed[ext.Prod[Nat, Nat]]) Fact {
 	return At(th.entry, n, a, x, d)
 }
 
@@ -437,8 +1079,32 @@ func (th portLimitedDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th portLimitedDefThm) At(V Typed[Set[Nat]], σ Typed[Fun[Prod[Nat, Nat], Prod[Nat, Nat]]], k Typed[Nat]) Fact {
+func (th portLimitedDefThm) At(V ext.Typed[ext.Set[Nat]], σ ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ext.Prod[Nat, Nat]]], k ext.Typed[Nat]) Fact {
 	return At(th.entry, V, σ, k)
+}
+
+type portMapDartThm struct{ entry *registry.ProofEntry }
+
+func (th portMapDartThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th portMapDartThm) DepName() string { return th.entry.Name }
+
+func (th portMapDartThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th portMapDartThm) At(V ext.Typed[ext.Set[Nat]], σ ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ext.Prod[Nat, Nat]]], w, i ext.Typed[Nat]) Fact {
+	return At(th.entry, V, σ, w, i)
+}
+
+type portMapDartReading struct{ fact Fact }
+
+func (th portMapDartReading) AsFact() Fact { return th.fact }
+
+func (th portMapDartThm) Read(instance any) portMapDartReading {
+	return portMapDartReading{fact: Read(th.entry, instance)}
+}
+
+func (th portMapDartReading) At(w *proof.Member[Nat, on.Any], i ext.Typed[Nat]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(w, i), w)
 }
 
 type portMapOnDefThm struct{ entry *registry.ProofEntry }
@@ -453,8 +1119,32 @@ func (th portMapOnDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th portMapOnDefThm) At(V Typed[Set[Nat]], σ Typed[Fun[Prod[Nat, Nat], Prod[Nat, Nat]]]) Fact {
+func (th portMapOnDefThm) At(V ext.Typed[ext.Set[Nat]], σ ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ext.Prod[Nat, Nat]]]) Fact {
 	return At(th.entry, V, σ)
+}
+
+type portMateOffOpeningsThm struct{ entry *registry.ProofEntry }
+
+func (th portMateOffOpeningsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th portMateOffOpeningsThm) DepName() string { return th.entry.Name }
+
+func (th portMateOffOpeningsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th portMateOffOpeningsThm) At(V ext.Typed[ext.Set[Nat]], σ ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ext.Prod[Nat, Nat]]], C ext.Typed[ext.Set[ext.Prod[Nat, Nat]]], d ext.Typed[ext.Prod[Nat, Nat]]) Fact {
+	return At(th.entry, V, σ, C, d)
+}
+
+type portMateOffOpeningsReading struct{ fact Fact }
+
+func (th portMateOffOpeningsReading) AsFact() Fact { return th.fact }
+
+func (th portMateOffOpeningsThm) Read(instance any) portMateOffOpeningsReading {
+	return portMateOffOpeningsReading{fact: Read(th.entry, instance)}
+}
+
+func (th portMateOffOpeningsReading) At(C ext.Typed[ext.Set[ext.Prod[Nat, Nat]]], d ext.Typed[ext.Prod[Nat, Nat]]) Fact {
+	return th.fact.At(C, d)
 }
 
 type portNeighboursDefThm struct{ entry *registry.ProofEntry }
@@ -469,8 +1159,32 @@ func (th portNeighboursDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th portNeighboursDefThm) At(A Typed[Set[Prod[Nat, Nat]]], v Typed[Nat]) Fact {
+func (th portNeighboursDefThm) At(A ext.Typed[ext.Set[ext.Prod[Nat, Nat]]], v ext.Typed[Nat]) Fact {
 	return At(th.entry, A, v)
+}
+
+type portNeighboursFiniteThm struct{ entry *registry.ProofEntry }
+
+func (th portNeighboursFiniteThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th portNeighboursFiniteThm) DepName() string { return th.entry.Name }
+
+func (th portNeighboursFiniteThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th portNeighboursFiniteThm) At(A ext.Typed[ext.Set[ext.Prod[Nat, Nat]]], u ext.Typed[Nat]) Fact {
+	return At(th.entry, A, u)
+}
+
+type portNeighboursFiniteReading struct{ fact Fact }
+
+func (th portNeighboursFiniteReading) AsFact() Fact { return th.fact }
+
+func (th portNeighboursFiniteThm) Read(instance any) portNeighboursFiniteReading {
+	return portNeighboursFiniteReading{fact: Read(th.entry, instance)}
+}
+
+func (th portNeighboursFiniteReading) At(u ext.Typed[Nat]) Fact {
+	return th.fact.At(u)
 }
 
 type portOpenDefThm struct{ entry *registry.ProofEntry }
@@ -485,8 +1199,24 @@ func (th portOpenDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th portOpenDefThm) At(V Typed[Set[Nat]], σ Typed[Fun[Prod[Nat, Nat], Prod[Nat, Nat]]]) Fact {
+func (th portOpenDefThm) At(V ext.Typed[ext.Set[Nat]], σ ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ext.Prod[Nat, Nat]]]) Fact {
 	return At(th.entry, V, σ)
+}
+
+type portPatchDefThm struct{ entry *registry.ProofEntry }
+
+func (th portPatchDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th portPatchDefThm) DepName() string { return th.entry.Name }
+
+func (th portPatchDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th portPatchDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th portPatchDefThm) At(V ext.Typed[ext.Set[Nat]], σ ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ext.Prod[Nat, Nat]]], n ext.Typed[Nat], b ext.Typed[ext.Fun[Nat, ext.Prod[Nat, Nat]]]) Fact {
+	return At(th.entry, V, σ, n, b)
 }
 
 type portProjectionThm struct{ entry *registry.ProofEntry }
@@ -497,7 +1227,7 @@ func (th portProjectionThm) DepName() string { return th.entry.Name }
 
 func (th portProjectionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th portProjectionThm) At(V Typed[Set[Nat]], σ Typed[Fun[Prod[Nat, Nat], Prod[Nat, Nat]]]) Fact {
+func (th portProjectionThm) At(V ext.Typed[ext.Set[Nat]], σ ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ext.Prod[Nat, Nat]]]) Fact {
 	return At(th.entry, V, σ)
 }
 
@@ -507,6 +1237,30 @@ func (th portProjectionReading) AsFact() Fact { return th.fact }
 
 func (th portProjectionThm) Read(instance any) portProjectionReading {
 	return portProjectionReading{fact: Read(th.entry, instance)}
+}
+
+type portRotCycleThm struct{ entry *registry.ProofEntry }
+
+func (th portRotCycleThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th portRotCycleThm) DepName() string { return th.entry.Name }
+
+func (th portRotCycleThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th portRotCycleThm) At(v ext.Typed[Nat]) Fact {
+	return At(th.entry, v)
+}
+
+type portRotDartThm struct{ entry *registry.ProofEntry }
+
+func (th portRotDartThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th portRotDartThm) DepName() string { return th.entry.Name }
+
+func (th portRotDartThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th portRotDartThm) At(V ext.Typed[ext.Set[Nat]], d ext.Typed[ext.Prod[Nat, Nat]]) Fact {
+	return At(th.entry, V, d)
 }
 
 type portRotDefThm struct{ entry *registry.ProofEntry }
@@ -521,7 +1275,19 @@ func (th portRotDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th portRotDefThm) At(d Typed[Prod[Nat, Nat]]) Fact {
+func (th portRotDefThm) At(d ext.Typed[ext.Prod[Nat, Nat]]) Fact {
+	return At(th.entry, d)
+}
+
+type portRotVertexThm struct{ entry *registry.ProofEntry }
+
+func (th portRotVertexThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th portRotVertexThm) DepName() string { return th.entry.Name }
+
+func (th portRotVertexThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th portRotVertexThm) At(d ext.Typed[ext.Prod[Nat, Nat]]) Fact {
 	return At(th.entry, d)
 }
 
@@ -537,7 +1303,7 @@ func (th portRowFlowDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th portRowFlowDefThm) At(S Typed[Set[Nat]], A Typed[Set[Prod[Nat, Nat]]], x Typed[Fun[Prod[Nat, Nat], Real]]) Fact {
+func (th portRowFlowDefThm) At(S ext.Typed[ext.Set[Nat]], A ext.Typed[ext.Set[ext.Prod[Nat, Nat]]], x ext.Typed[ext.Fun[ext.Prod[Nat, Nat], Real]]) Fact {
 	return At(th.entry, S, A, x)
 }
 
@@ -553,7 +1319,7 @@ func (th portRowsDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th portRowsDefThm) At(S Typed[Set[Nat]], A Typed[Set[Prod[Nat, Nat]]], k Typed[Nat], r Typed[Op[Nat]]) Fact {
+func (th portRowsDefThm) At(S ext.Typed[ext.Set[Nat]], A ext.Typed[ext.Set[ext.Prod[Nat, Nat]]], k ext.Typed[Nat], r ext.Typed[ext.Op[Nat]]) Fact {
 	return At(th.entry, S, A, k, r)
 }
 
@@ -569,8 +1335,20 @@ func (th portRunDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th portRunDefThm) At(σ Typed[Fun[Prod[Nat, Nat], Prod[Nat, Nat]]], C Typed[Set[Prod[Nat, Nat]]], d, e Typed[Prod[Nat, Nat]]) Fact {
+func (th portRunDefThm) At(σ ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ext.Prod[Nat, Nat]]], C ext.Typed[ext.Set[ext.Prod[Nat, Nat]]], d, e ext.Typed[ext.Prod[Nat, Nat]]) Fact {
 	return At(th.entry, σ, C, d, e)
+}
+
+type portRunStepThm struct{ entry *registry.ProofEntry }
+
+func (th portRunStepThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th portRunStepThm) DepName() string { return th.entry.Name }
+
+func (th portRunStepThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th portRunStepThm) At(σ ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ext.Prod[Nat, Nat]]], C ext.Typed[ext.Set[ext.Prod[Nat, Nat]]], d ext.Typed[ext.Prod[Nat, Nat]]) Fact {
+	return At(th.entry, σ, C, d)
 }
 
 type portRunsDefThm struct{ entry *registry.ProofEntry }
@@ -585,8 +1363,32 @@ func (th portRunsDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th portRunsDefThm) At(V Typed[Set[Nat]], σ Typed[Fun[Prod[Nat, Nat], Prod[Nat, Nat]]], n Typed[Nat], b Typed[Fun[Nat, Prod[Nat, Nat]]]) Fact {
+func (th portRunsDefThm) At(V ext.Typed[ext.Set[Nat]], σ ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ext.Prod[Nat, Nat]]], n ext.Typed[Nat], b ext.Typed[ext.Fun[Nat, ext.Prod[Nat, Nat]]]) Fact {
 	return At(th.entry, V, σ, n, b)
+}
+
+type portSimpleDartThm struct{ entry *registry.ProofEntry }
+
+func (th portSimpleDartThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th portSimpleDartThm) DepName() string { return th.entry.Name }
+
+func (th portSimpleDartThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th portSimpleDartThm) At(V ext.Typed[ext.Set[Nat]], σ ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ext.Prod[Nat, Nat]]], u, v ext.Typed[Nat]) Fact {
+	return At(th.entry, V, σ, u, v)
+}
+
+type portSimpleDartReading struct{ fact Fact }
+
+func (th portSimpleDartReading) AsFact() Fact { return th.fact }
+
+func (th portSimpleDartThm) Read(instance any) portSimpleDartReading {
+	return portSimpleDartReading{fact: Read(th.entry, instance)}
+}
+
+func (th portSimpleDartReading) At(σ ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ext.Prod[Nat, Nat]]], v ext.Typed[Nat]) Fact {
+	return th.fact.At(σ, v)
 }
 
 type portSimpleDefThm struct{ entry *registry.ProofEntry }
@@ -601,8 +1403,28 @@ func (th portSimpleDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th portSimpleDefThm) At(σ Typed[Fun[Prod[Nat, Nat], Prod[Nat, Nat]]], u, v Typed[Nat]) Fact {
+func (th portSimpleDefThm) At(σ ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ext.Prod[Nat, Nat]]], u, v ext.Typed[Nat]) Fact {
 	return At(th.entry, σ, u, v)
+}
+
+type portSimpleSymmetricThm struct{ entry *registry.ProofEntry }
+
+func (th portSimpleSymmetricThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th portSimpleSymmetricThm) DepName() string { return th.entry.Name }
+
+func (th portSimpleSymmetricThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th portSimpleSymmetricThm) At(V ext.Typed[ext.Set[Nat]], σ ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ext.Prod[Nat, Nat]]]) Fact {
+	return At(th.entry, V, σ)
+}
+
+type portSimpleSymmetricReading struct{ fact Fact }
+
+func (th portSimpleSymmetricReading) AsFact() Fact { return th.fact }
+
+func (th portSimpleSymmetricThm) Read(instance any) portSimpleSymmetricReading {
+	return portSimpleSymmetricReading{fact: Read(th.entry, instance)}
 }
 
 type portSparseDefThm struct{ entry *registry.ProofEntry }
@@ -617,7 +1439,7 @@ func (th portSparseDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th portSparseDefThm) At(V Typed[Set[Nat]], σ Typed[Fun[Prod[Nat, Nat], Prod[Nat, Nat]]], k Typed[Nat]) Fact {
+func (th portSparseDefThm) At(V ext.Typed[ext.Set[Nat]], σ ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ext.Prod[Nat, Nat]]], k ext.Typed[Nat]) Fact {
 	return At(th.entry, V, σ, k)
 }
 
@@ -633,7 +1455,7 @@ func (th portStatesDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th portStatesDefThm) At(D Typed[Set[Prod[Nat, Nat]]], m Typed[Nat]) Fact {
+func (th portStatesDefThm) At(D ext.Typed[ext.Set[ext.Prod[Nat, Nat]]], m ext.Typed[Nat]) Fact {
 	return At(th.entry, D, m)
 }
 
@@ -649,7 +1471,7 @@ func (th portStepDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th portStepDefThm) At(σ Typed[Fun[Prod[Nat, Nat], Prod[Nat, Nat]]], u, v Typed[Nat]) Fact {
+func (th portStepDefThm) At(σ ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ext.Prod[Nat, Nat]]], u, v ext.Typed[Nat]) Fact {
 	return At(th.entry, σ, u, v)
 }
 
@@ -665,8 +1487,60 @@ func (th portTotalDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th portTotalDefThm) At(V Typed[Set[Nat]], x, y Typed[Fun[Prod[Nat, Nat], Real]]) Fact {
+func (th portTotalDefThm) At(V ext.Typed[ext.Set[Nat]], x, y ext.Typed[ext.Fun[ext.Prod[Nat, Nat], Real]]) Fact {
 	return At(th.entry, V, x, y)
+}
+
+type realSumTransposeThm struct{ entry *registry.ProofEntry }
+
+func (th realSumTransposeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th realSumTransposeThm) DepName() string { return th.entry.Name }
+
+func (th realSumTransposeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th realSumTransposeThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th realSumTransposeThm) At[Type0, Type1 TypePhantom](Q ext.Typed[ext.Set[Type0]], D ext.Typed[ext.Set[Type1]], w ext.Typed[ext.Fun[Type0, Real]], H ext.Typed[ext.Fun2[Type0, Type1, Real]], t ext.Typed[ext.Fun[Type1, Real]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(Q, D, w, H, t)
+}
+
+type realSumTransposeReading struct{ fact Fact }
+
+func (th realSumTransposeReading) AsFact() Fact { return th.fact }
+
+func (th realSumTransposeThm) Read(instance any) realSumTransposeReading {
+	return realSumTransposeReading{fact: Read(th.entry, instance)}
+}
+
+func (th realSumTransposeReading) At[Type0, Type1 TypePhantom](D ext.Typed[ext.Set[Type1]], w ext.Typed[ext.Fun[Type0, Real]], H ext.Typed[ext.Fun2[Type0, Type1, Real]], t ext.Typed[ext.Fun[Type1, Real]]) Fact {
+	return th.fact.At(D, w, H, t)
+}
+
+type rowFlowLiftThm struct{ entry *registry.ProofEntry }
+
+func (th rowFlowLiftThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rowFlowLiftThm) DepName() string { return th.entry.Name }
+
+func (th rowFlowLiftThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rowFlowLiftThm) At(V ext.Typed[ext.Set[Nat]], σ ext.Typed[ext.Fun[ext.Prod[Nat, Nat], ext.Prod[Nat, Nat]]], p ext.Typed[ext.Fun[Nat, Nat]], S ext.Typed[ext.Set[Nat]]) Fact {
+	return At(th.entry, V, σ, p, S)
+}
+
+type rowFlowLiftReading struct{ fact Fact }
+
+func (th rowFlowLiftReading) AsFact() Fact { return th.fact }
+
+func (th rowFlowLiftThm) Read(instance any) rowFlowLiftReading {
+	return rowFlowLiftReading{fact: Read(th.entry, instance)}
+}
+
+func (th rowFlowLiftReading) At(p ext.Typed[ext.Fun[Nat, Nat]], S ext.Typed[ext.Set[Nat]]) Fact {
+	return th.fact.At(p, S)
 }
 
 type slotBoundThm struct{ entry *registry.ProofEntry }
@@ -677,8 +1551,8 @@ func (th slotBoundThm) DepName() string { return th.entry.Name }
 
 func (th slotBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th slotBoundThm) At(V Typed[Set[Nat]], σ Typed[Fun[Prod[Nat, Nat], Prod[Nat, Nat]]], p Typed[Fun[Nat, Nat]], S Typed[Set[Nat]], k Typed[Nat], r Typed[Op[Nat]], c Typed[Fun[Nat, Nat]]) Fact {
-	return At(th.entry, V, σ, p, S, k, r, c)
+func (th slotBoundThm) At(S ext.Typed[ext.Set[Nat]], A ext.Typed[ext.Set[ext.Prod[Nat, Nat]]], k ext.Typed[Nat], r ext.Typed[ext.Op[Nat]], c ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return At(th.entry, S, A, k, r, c)
 }
 
 type slotBoundReading struct{ fact Fact }
@@ -689,6 +1563,6 @@ func (th slotBoundThm) Read(instance any) slotBoundReading {
 	return slotBoundReading{fact: Read(th.entry, instance)}
 }
 
-func (th slotBoundReading) At(p Typed[Fun[Nat, Nat]], S Typed[Set[Nat]], k Typed[Nat], r Typed[Op[Nat]], c Typed[Fun[Nat, Nat]]) Fact {
-	return th.fact.At(p, S, k, r, c)
+func (th slotBoundReading) At(A ext.Typed[ext.Set[ext.Prod[Nat, Nat]]], k ext.Typed[Nat], r ext.Typed[ext.Op[Nat]], c ext.Typed[ext.Fun[Nat, Nat]]) Fact {
+	return th.fact.At(A, k, r, c)
 }

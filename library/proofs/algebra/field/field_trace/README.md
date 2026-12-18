@@ -24,7 +24,7 @@ For a simple separable extension L=K(y), work over L in the ordinary polynomial 
 | `TracePairingBilinear` | The trace pairing (x, y) ↦ Tr(x * y) is a symmetric base-field bilinear pairing |
 | `FieldTraceOfScalar` | A base scalar has trace equal to the extension degree times that scalar. |
 | `CharZeroTraceNondegenerate` | A finite characteristic-zero extension has positive degree and a nondegenerate trace pairing |
-| `FieldTraceInSubring` | A common integral and field basis puts the trace back in the coefficient subring. — card |
+| `FieldTraceInSubring` | A common integral and field basis puts the trace back in the coefficient subring. |
 
 ### Quotient
 

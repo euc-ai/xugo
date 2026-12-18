@@ -8,6 +8,7 @@ package dag
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/datatypes/option"
@@ -50,7 +51,7 @@ func (th addRootDagThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th addRootDagThm) At[Type0 TypePhantom](V, Z Typed[Set[Type0]], E Typed[Fun2[Type0, Type0, Bool]]) Fact {
+func (th addRootDagThm) At[Type0 TypePhantom](V, Z ext.Typed[ext.Set[Type0]], E ext.Typed[ext.Fun2[Type0, Type0, Bool]]) Fact {
 	return th.Inst[Type0]().At(V, Z, E)
 }
 
@@ -65,7 +66,7 @@ func (th addRootDagThm) Read[S interface {
 	return addRootDagReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th addRootDagReading[Car0]) At[Type0 TypePhantom](Z Typed[Set[Type0]]) Fact {
+func (th addRootDagReading[Car0]) At[Type0 TypePhantom](Z ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(Z)
 }
 
@@ -85,7 +86,7 @@ func (th addRootDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th addRootDefThm) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], Z Typed[Set[Type0]], p, q Typed[Option[Type0]]) Fact {
+func (th addRootDefThm) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], Z ext.Typed[ext.Set[Type0]], p, q ext.Typed[Option[Type0]]) Fact {
 	return th.Inst[Type0]().At(E, Z, p, q)
 }
 
@@ -101,7 +102,7 @@ func (th ancestorsClosedThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th ancestorsClosedThm) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], X Typed[Set[Type0]]) Fact {
+func (th ancestorsClosedThm) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], X ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(E, X)
 }
 
@@ -121,7 +122,7 @@ func (th ancestorsDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th ancestorsDefThm) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], X Typed[Set[Type0]]) Fact {
+func (th ancestorsDefThm) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], X ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(E, X)
 }
 
@@ -137,7 +138,7 @@ func (th ancestorsDeleteInThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th ancestorsDeleteInThm) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], X, Z Typed[Set[Type0]]) Fact {
+func (th ancestorsDeleteInThm) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], X, Z ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(E, X, Z)
 }
 
@@ -153,7 +154,7 @@ func (th ancestorsDeleteOutThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th ancestorsDeleteOutThm) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], X, Z Typed[Set[Type0]]) Fact {
+func (th ancestorsDeleteOutThm) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], X, Z ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(E, X, Z)
 }
 
@@ -165,7 +166,7 @@ func (th ancestorsDeleteOutThm) Read(instance any) ancestorsDeleteOutReading {
 	return ancestorsDeleteOutReading{fact: Read(th.entry, instance)}
 }
 
-func (th ancestorsDeleteOutReading) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]]) Fact {
+func (th ancestorsDeleteOutReading) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]]) Fact {
 	return th.fact.At(E)
 }
 
@@ -181,7 +182,7 @@ func (th ancestorsMonotoneThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th ancestorsMonotoneThm) At[Type0 TypePhantom](E, F Typed[Fun2[Type0, Type0, Bool]], X, Y Typed[Set[Type0]]) Fact {
+func (th ancestorsMonotoneThm) At[Type0 TypePhantom](E, F ext.Typed[ext.Fun2[Type0, Type0, Bool]], X, Y ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(E, F, X, Y)
 }
 
@@ -193,7 +194,7 @@ func (th ancestorsMonotoneThm) Read(instance any) ancestorsMonotoneReading {
 	return ancestorsMonotoneReading{fact: Read(th.entry, instance)}
 }
 
-func (th ancestorsMonotoneReading) At[Type0 TypePhantom](E, F Typed[Fun2[Type0, Type0, Bool]]) Fact {
+func (th ancestorsMonotoneReading) At[Type0 TypePhantom](E, F ext.Typed[ext.Fun2[Type0, Type0, Bool]]) Fact {
 	return th.fact.At(E, F)
 }
 
@@ -209,7 +210,7 @@ func (th ancestorsRootUnionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th ancestorsRootUnionThm) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], X, W Typed[Set[Type0]]) Fact {
+func (th ancestorsRootUnionThm) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], X, W ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(E, X, W)
 }
 
@@ -225,7 +226,7 @@ func (th ancestorsUpperBoundThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th ancestorsUpperBoundThm) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], X, U Typed[Set[Type0]]) Fact {
+func (th ancestorsUpperBoundThm) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], X, U ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(E, X, U)
 }
 
@@ -237,7 +238,7 @@ func (th ancestorsUpperBoundThm) Read(instance any) ancestorsUpperBoundReading {
 	return ancestorsUpperBoundReading{fact: Read(th.entry, instance)}
 }
 
-func (th ancestorsUpperBoundReading) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]]) Fact {
+func (th ancestorsUpperBoundReading) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]]) Fact {
 	return th.fact.At(E)
 }
 
@@ -257,7 +258,7 @@ func (th ancestralDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th ancestralDefThm) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], U Typed[Set[Type0]]) Fact {
+func (th ancestralDefThm) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], U ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(E, U)
 }
 
@@ -273,7 +274,7 @@ func (th dagOnThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.ProofEntry)
 }
 
-func (th dagOnThm) At[Type0 TypePhantom](V Typed[Set[Type0]], E Typed[Fun2[Type0, Type0, Bool]]) Fact {
+func (th dagOnThm) At[Type0 TypePhantom](V ext.Typed[ext.Set[Type0]], E ext.Typed[ext.Fun2[Type0, Type0, Bool]]) Fact {
 	return th.Inst[Type0]().At(V, E)
 }
 
@@ -289,7 +290,7 @@ func (th dagSinkExistsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th dagSinkExistsThm) At[Type0 TypePhantom](V, U Typed[Set[Type0]], E Typed[Fun2[Type0, Type0, Bool]]) Fact {
+func (th dagSinkExistsThm) At[Type0 TypePhantom](V, U ext.Typed[ext.Set[Type0]], E ext.Typed[ext.Fun2[Type0, Type0, Bool]]) Fact {
 	return th.Inst[Type0]().At(V, U, E)
 }
 
@@ -304,7 +305,7 @@ func (th dagSinkExistsThm) Read[S interface {
 	return dagSinkExistsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th dagSinkExistsReading[Car0]) At[Type0 TypePhantom](U Typed[Set[Type0]]) Fact {
+func (th dagSinkExistsReading[Car0]) At[Type0 TypePhantom](U ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(U)
 }
 
@@ -320,7 +321,7 @@ func (th dagSubrelationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th dagSubrelationThm) At[Type0 TypePhantom](V Typed[Set[Type0]], E, F Typed[Fun2[Type0, Type0, Bool]]) Fact {
+func (th dagSubrelationThm) At[Type0 TypePhantom](V ext.Typed[ext.Set[Type0]], E, F ext.Typed[ext.Fun2[Type0, Type0, Bool]]) Fact {
 	return th.Inst[Type0]().At(V, E, F)
 }
 
@@ -335,7 +336,7 @@ func (th dagSubrelationThm) Read[S interface {
 	return dagSubrelationReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th dagSubrelationReading[Car0]) At[Type0 TypePhantom](F Typed[Fun2[Type0, Type0, Bool]]) Fact {
+func (th dagSubrelationReading[Car0]) At[Type0 TypePhantom](F ext.Typed[ext.Fun2[Type0, Type0, Bool]]) Fact {
 	return th.fact.At(F)
 }
 
@@ -351,7 +352,7 @@ func (th dagWellfoundedThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th dagWellfoundedThm) At[Type0 TypePhantom](V Typed[Set[Type0]], E Typed[Fun2[Type0, Type0, Bool]]) Fact {
+func (th dagWellfoundedThm) At[Type0 TypePhantom](V ext.Typed[ext.Set[Type0]], E ext.Typed[ext.Fun2[Type0, Type0, Bool]]) Fact {
 	return th.Inst[Type0]().At(V, E)
 }
 
@@ -382,7 +383,7 @@ func (th deleteInDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th deleteInDefThm) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], X Typed[Set[Type0]], u, v Typed[Type0]) Fact {
+func (th deleteInDefThm) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], X ext.Typed[ext.Set[Type0]], u, v ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(E, X, u, v)
 }
 
@@ -402,7 +403,7 @@ func (th deleteOutDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th deleteOutDefThm) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], Z Typed[Set[Type0]], u, v Typed[Type0]) Fact {
+func (th deleteOutDefThm) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], Z ext.Typed[ext.Set[Type0]], u, v ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(E, Z, u, v)
 }
 
@@ -418,7 +419,7 @@ func (th descendantsAncestorsDualThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th descendantsAncestorsDualThm) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], X, Z Typed[Set[Type0]]) Fact {
+func (th descendantsAncestorsDualThm) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], X, Z ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(E, X, Z)
 }
 
@@ -438,7 +439,7 @@ func (th descendantsDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th descendantsDefThm) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], X Typed[Set[Type0]]) Fact {
+func (th descendantsDefThm) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], X ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(E, X)
 }
 
@@ -458,7 +459,7 @@ func (th pairRelationDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pairRelationDefThm) At[Type0 TypePhantom](P Typed[Set[Prod[Type0, Type0]]], x, y Typed[Type0]) Fact {
+func (th pairRelationDefThm) At[Type0 TypePhantom](P ext.Typed[ext.Set[ext.Prod[Type0, Type0]]], x, y ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(P, x, y)
 }
 
@@ -478,6 +479,6 @@ func (th parentsDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th parentsDefThm) At[Type0 TypePhantom](E Typed[Fun2[Type0, Type0, Bool]], v Typed[Type0]) Fact {
+func (th parentsDefThm) At[Type0 TypePhantom](E ext.Typed[ext.Fun2[Type0, Type0, Bool]], v ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(E, v)
 }

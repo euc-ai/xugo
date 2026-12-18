@@ -62,9 +62,17 @@ The subfield (closure.go):
 | `RationalAdd` | `rational(x) ∧ rational(y) ⇒ rational(x + y)` | $\frac{m_1 n_2 + m_2 n_1}{n_1 n_2}$, the identity by clearing denominators and dividing back |
 | `RationalSub` | `rational(x) ∧ rational(y) ⇒ rational(x - y)` | x − y is x + −y |
 | `RationalMul` | `rational(x) ∧ rational(y) ⇒ rational(x * y)` | $\frac{m_1 m_2}{n_1 n_2}$, n₁n₂ inverted factor by factor |
+| `RationalRingOn` | `comm_ring_on(restrict_ring(real_ring, {r \| rational(r)}))` | the rationals are a subset of ℝ closed under the ring operations, read through `comm_ring.ClosedSubsetRingOn` |
 | `RationalInv` | `rational(x) ⇒ rational(real_inv(x))` | zero inverts to zero; otherwise m ≠ 0 and the inverse of m/n is n/m |
 | `RationalDiv` | `rational(x) ∧ rational(y) ⇒ rational(x / y)` | x / y is x · y⁻¹ |
 | `RationalSum` | `(∀x. x ∈ s ⇒ rational(v(x))) ⇒ rational(Σ_{x∈s} v(x))` | the sum is a fold from 0 by real addition; 0 is rational and a sum of two rationals is rational |
+
+Fractions (fractions.go):
+
+| entry | statement | argument |
+|---|---|---|
+| `RationalIntegerFraction` | Every rational is a native integer divided by a positive natural. | a signed natural denominator gives the magnitude, and its sign moves into the numerator |
+| `RationalCommonDenominator` | A finite set of rationals has a common positive denominator: some d > 0 makes d·r an integer for each r. | finite induction; on inserting a rational, multiply the old denominator by its positive denominator |
 
 Density (density.go):
 

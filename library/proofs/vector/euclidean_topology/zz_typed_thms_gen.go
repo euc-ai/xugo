@@ -8,6 +8,8 @@ package euclidean_topology
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
+	"github.com/euc-ai/xugo/ext/dimtypes"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/topology/topological_space"
@@ -23,7 +25,7 @@ func (th almostFixedCellThm) DepName() string { return th.entry.Name }
 
 func (th almostFixedCellThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th almostFixedCellThm) At(n, p Typed[Nat], f Typed[Fun2[Fun[Nat, Real], Nat, Real]]) Fact {
+func (th almostFixedCellThm) At(n, p ext.Typed[Nat], f ext.Typed[ext.Fun2[ext.Fun[Nat, Real], Nat, Real]]) Fact {
 	return At(th.entry, n, p, f)
 }
 
@@ -35,7 +37,7 @@ func (th appendContinuousThm) DepName() string { return th.entry.Name }
 
 func (th appendContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th appendContinuousThm) At(n Typed[Nat]) Fact {
+func (th appendContinuousThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -51,7 +53,7 @@ func (th appendCoordinateContinuousThm) InstanceOf(proof.AnyStructure, on.Any) {
 
 func (th appendCoordinateContinuousThm) InstanceOf2(proof.AnyStructure, on.Any, on.Any) {}
 
-func (th appendCoordinateContinuousThm) At(n Typed[Nat]) Fact {
+func (th appendCoordinateContinuousThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -63,7 +65,7 @@ func (th appendCoordinateVecThm) DepName() string { return th.entry.Name }
 
 func (th appendCoordinateVecThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th appendCoordinateVecThm) At[DimN DimPhantom](a *Inhabited[Real, DimN], t Typed[Real]) proof.PremiseGroup {
+func (th appendCoordinateVecThm) At[DimN DimPhantom](a *proof.Inhabited[Real, DimN], t ext.Typed[Real]) proof.PremiseGroup {
 	return GroupPremises(a, At(th.entry, proof.SameDimension(a.Dim()), a, t))
 }
 
@@ -75,7 +77,7 @@ func (th appendCylinderCompactThm) DepName() string { return th.entry.Name }
 
 func (th appendCylinderCompactThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th appendCylinderCompactThm) At(n Typed[Nat], K Typed[Set[Fun[Nat, Real]]], a, b Typed[Real]) Fact {
+func (th appendCylinderCompactThm) At(n ext.Typed[Nat], K ext.Typed[ext.Set[ext.Fun[Nat, Real]]], a, b ext.Typed[Real]) Fact {
 	return At(th.entry, n, K, a, b)
 }
 
@@ -87,7 +89,7 @@ func (th appendDistanceThm) DepName() string { return th.entry.Name }
 
 func (th appendDistanceThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th appendDistanceThm) At(n Typed[Nat], x, y Typed[Fun[Nat, Real]], t Typed[Real]) Fact {
+func (th appendDistanceThm) At(n ext.Typed[Nat], x, y ext.Typed[ext.Fun[Nat, Real]], t ext.Typed[Real]) Fact {
 	return At(th.entry, n, x, y, t)
 }
 
@@ -99,7 +101,7 @@ func (th appendSliceContinuousThm) DepName() string { return th.entry.Name }
 
 func (th appendSliceContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th appendSliceContinuousThm) At[DimN DimPhantom](W Typed[Set[Fun[Nat, Real]]], G Typed[Fun[Fun[Nat, Real], Real]], y *Inhabited[Real, DimN], a, b Typed[Real]) proof.PremiseGroup {
+func (th appendSliceContinuousThm) At[DimN DimPhantom](W ext.Typed[ext.Set[ext.Fun[Nat, Real]]], G ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]], y *proof.Inhabited[Real, DimN], a, b ext.Typed[Real]) proof.PremiseGroup {
 	return GroupPremises(y, At(th.entry, proof.SameDimension(y.Dim()), W, G, y, a, b))
 }
 
@@ -111,7 +113,7 @@ func (th appendTruncationThm) DepName() string { return th.entry.Name }
 
 func (th appendTruncationThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th appendTruncationThm) At(n Typed[Nat], a Typed[Fun[Nat, Real]], t Typed[Real]) Fact {
+func (th appendTruncationThm) At(n ext.Typed[Nat], a ext.Typed[ext.Fun[Nat, Real]], t ext.Typed[Real]) Fact {
 	return At(th.entry, n, a, t)
 }
 
@@ -123,7 +125,7 @@ func (th ballCompactThm) DepName() string { return th.entry.Name }
 
 func (th ballCompactThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th ballCompactThm) At(n Typed[Nat]) Fact {
+func (th ballCompactThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -135,7 +137,7 @@ func (th ballMinusSphereThm) DepName() string { return th.entry.Name }
 
 func (th ballMinusSphereThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th ballMinusSphereThm) At(n Typed[Nat]) Fact {
+func (th ballMinusSphereThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -147,7 +149,7 @@ func (th ballOpenThm) DepName() string { return th.entry.Name }
 
 func (th ballOpenThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th ballOpenThm) At[DimN DimPhantom](c *Inhabited[Real, DimN], r Typed[Real]) proof.PremiseGroup {
+func (th ballOpenThm) At[DimN DimPhantom](c *proof.Inhabited[Real, DimN], r ext.Typed[Real]) proof.PremiseGroup {
 	return GroupPremises(c, At(th.entry, proof.SameDimension(c.Dim()), c, r))
 }
 
@@ -163,7 +165,7 @@ func (th blockHomeomorphismThm) InstanceOf(proof.AnyStructure, on.Any) {}
 
 func (th blockHomeomorphismThm) InstanceOf2(proof.AnyStructure, on.Any, on.Any) {}
 
-func (th blockHomeomorphismThm) At(m, n Typed[Nat]) Fact {
+func (th blockHomeomorphismThm) At(m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -175,7 +177,7 @@ func (th boxAppendCoordinateThm) DepName() string { return th.entry.Name }
 
 func (th boxAppendCoordinateThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th boxAppendCoordinateThm) At(n Typed[Nat], a, b Typed[Real]) Fact {
+func (th boxAppendCoordinateThm) At(n ext.Typed[Nat], a, b ext.Typed[Real]) Fact {
 	return At(th.entry, n, a, b)
 }
 
@@ -187,8 +189,22 @@ func (th boxCompactThm) DepName() string { return th.entry.Name }
 
 func (th boxCompactThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th boxCompactThm) At(n Typed[Nat], a, b Typed[Real]) Fact {
+func (th boxCompactThm) At(n ext.Typed[Nat], a, b ext.Typed[Real]) Fact {
 	return At(th.entry, n, a, b)
+}
+
+type boxDefThm struct{ entry *registry.ProofEntry }
+
+func (th boxDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th boxDefThm) DepName() string { return th.entry.Name }
+
+func (th boxDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th boxDefThm) DefinedConstant() core.ConstTermMeta { return registry.DefinedConstant(th.entry) }
+
+func (th boxDefThm) At[DimN DimPhantom](a, b *dimtypes.Vec[Real, DimN]) Fact {
+	return At(th.entry, proof.SameDimension(a.Dim(), b.Dim()), a, b)
 }
 
 type boxGridCoverThm struct{ entry *registry.ProofEntry }
@@ -199,7 +215,7 @@ func (th boxGridCoverThm) DepName() string { return th.entry.Name }
 
 func (th boxGridCoverThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th boxGridCoverThm) At(n, p Typed[Nat], B Typed[Real]) Fact {
+func (th boxGridCoverThm) At(n, p ext.Typed[Nat], B ext.Typed[Real]) Fact {
 	return At(th.entry, n, p, B)
 }
 
@@ -211,7 +227,7 @@ func (th brouwerCubeThm) DepName() string { return th.entry.Name }
 
 func (th brouwerCubeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th brouwerCubeThm) At(n Typed[Nat], f Typed[Fun2[Fun[Nat, Real], Nat, Real]]) Fact {
+func (th brouwerCubeThm) At(n ext.Typed[Nat], f ext.Typed[ext.Fun2[ext.Fun[Nat, Real], Nat, Real]]) Fact {
 	return At(th.entry, n, f)
 }
 
@@ -223,7 +239,7 @@ func (th closedBallCompactThm) DepName() string { return th.entry.Name }
 
 func (th closedBallCompactThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th closedBallCompactThm) At[DimN DimPhantom](c *Inhabited[Real, DimN], r Typed[Real]) proof.PremiseGroup {
+func (th closedBallCompactThm) At[DimN DimPhantom](c *proof.Inhabited[Real, DimN], r ext.Typed[Real]) proof.PremiseGroup {
 	return GroupPremises(c, At(th.entry, proof.SameDimension(c.Dim()), c, r))
 }
 
@@ -235,7 +251,7 @@ func (th closedBallCompleteThm) DepName() string { return th.entry.Name }
 
 func (th closedBallCompleteThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th closedBallCompleteThm) At[DimN DimPhantom](c *Inhabited[Real, DimN], r Typed[Real]) proof.PremiseGroup {
+func (th closedBallCompleteThm) At[DimN DimPhantom](c *proof.Inhabited[Real, DimN], r ext.Typed[Real]) proof.PremiseGroup {
 	return GroupPremises(c, At(th.entry, proof.SameDimension(c.Dim()), c, r))
 }
 
@@ -251,7 +267,7 @@ func (th combinationContinuousThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th combinationContinuousThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], f, g Typed[Fun[Type0, Real]], u, v Typed[Fun2[Type0, Nat, Real]]) Fact {
+func (th combinationContinuousThm) At[Type0 TypePhantom](n ext.Typed[Nat], T ext.Typed[ext.Set[ext.Set[Type0]]], f, g ext.Typed[ext.Fun[Type0, Real]], u, v ext.Typed[ext.Fun2[Type0, Nat, Real]]) Fact {
 	return th.Inst[Type0]().At(n, T, f, g, u, v)
 }
 
@@ -266,7 +282,7 @@ func (th combinationContinuousThm) Read[S interface {
 	return combinationContinuousReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th combinationContinuousReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], f, g Typed[Fun[Type0, Real]], u, v Typed[Fun2[Type0, Nat, Real]]) Fact {
+func (th combinationContinuousReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], f, g ext.Typed[ext.Fun[Type0, Real]], u, v ext.Typed[ext.Fun2[Type0, Nat, Real]]) Fact {
 	return th.fact.At(n, f, g, u, v)
 }
 
@@ -278,7 +294,7 @@ func (th compactCoordinateExtremesThm) DepName() string { return th.entry.Name }
 
 func (th compactCoordinateExtremesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th compactCoordinateExtremesThm) At(n, i Typed[Nat], k Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th compactCoordinateExtremesThm) At(n, i ext.Typed[Nat], k ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, n, i, k)
 }
 
@@ -290,7 +306,7 @@ func (th compactCylinderAboutThm) DepName() string { return th.entry.Name }
 
 func (th compactCylinderAboutThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th compactCylinderAboutThm) At(n Typed[Nat], U, W Typed[Set[Fun[Nat, Real]]], x Typed[Fun[Nat, Real]]) Fact {
+func (th compactCylinderAboutThm) At(n ext.Typed[Nat], U, W ext.Typed[ext.Set[ext.Fun[Nat, Real]]], x ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, n, U, W, x)
 }
 
@@ -302,7 +318,7 @@ func (th compactCylinderAboutThm) Read(instance any) compactCylinderAboutReading
 	return compactCylinderAboutReading{fact: Read(th.entry, instance)}
 }
 
-func (th compactCylinderAboutReading) At(n Typed[Nat], W Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th compactCylinderAboutReading) At(n ext.Typed[Nat], W ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return th.fact.At(n, W)
 }
 
@@ -314,7 +330,7 @@ func (th compactExhaustionThm) DepName() string { return th.entry.Name }
 
 func (th compactExhaustionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th compactExhaustionThm) At(n Typed[Nat], U Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th compactExhaustionThm) At(n ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, n, U)
 }
 
@@ -326,7 +342,7 @@ func (th compactIffClosedBoundedThm) DepName() string { return th.entry.Name }
 
 func (th compactIffClosedBoundedThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th compactIffClosedBoundedThm) At(n Typed[Nat], k Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th compactIffClosedBoundedThm) At(n ext.Typed[Nat], k ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, n, k)
 }
 
@@ -338,7 +354,7 @@ func (th compactPlaneRectangleOrientationThm) DepName() string { return th.entry
 
 func (th compactPlaneRectangleOrientationThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th compactPlaneRectangleOrientationThm) At(c Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th compactPlaneRectangleOrientationThm) At(c ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, c)
 }
 
@@ -350,7 +366,7 @@ func (th compactSubspaceUniformlyContinuousThm) DepName() string { return th.ent
 
 func (th compactSubspaceUniformlyContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th compactSubspaceUniformlyContinuousThm) At(n Typed[Nat], K Typed[Set[Fun[Nat, Real]]], f Typed[Fun[Fun[Nat, Real], Real]], ε Typed[Real]) Fact {
+func (th compactSubspaceUniformlyContinuousThm) At(n ext.Typed[Nat], K ext.Typed[ext.Set[ext.Fun[Nat, Real]]], f ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]], ε ext.Typed[Real]) Fact {
 	return At(th.entry, n, K, f, ε)
 }
 
@@ -362,7 +378,7 @@ func (th compactUniformlyContinuousThm) DepName() string { return th.entry.Name 
 
 func (th compactUniformlyContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th compactUniformlyContinuousThm) At(n Typed[Nat], K Typed[Set[Fun[Nat, Real]]], f Typed[Fun[Fun[Nat, Real], Real]], ε Typed[Real]) Fact {
+func (th compactUniformlyContinuousThm) At(n ext.Typed[Nat], K ext.Typed[ext.Set[ext.Fun[Nat, Real]]], f ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]], ε ext.Typed[Real]) Fact {
 	return At(th.entry, n, K, f, ε)
 }
 
@@ -378,7 +394,7 @@ func (th constantContinuousThm) InstanceOf(proof.AnyStructure, on.Any) {}
 
 func (th constantContinuousThm) InstanceOf2(proof.AnyStructure, on.Any, on.Any) {}
 
-func (th constantContinuousThm) At(n Typed[Nat], c Typed[Real]) Fact {
+func (th constantContinuousThm) At(n ext.Typed[Nat], c ext.Typed[Real]) Fact {
 	return At(th.entry, n, c)
 }
 
@@ -394,7 +410,7 @@ func (th continuousAtCoordinatesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th continuousAtCoordinatesThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], f Typed[Fun2[Type0, Nat, Real]], s Typed[Set[Type0]], x Typed[Type0]) Fact {
+func (th continuousAtCoordinatesThm) At[Type0 TypePhantom](n ext.Typed[Nat], T ext.Typed[ext.Set[ext.Set[Type0]]], f ext.Typed[ext.Fun2[Type0, Nat, Real]], s ext.Typed[ext.Set[Type0]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(n, T, f, s, x)
 }
 
@@ -409,7 +425,7 @@ func (th continuousAtCoordinatesThm) Read[S interface {
 	return continuousAtCoordinatesReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th continuousAtCoordinatesReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], f Typed[Fun2[Type0, Nat, Real]], s *Member[Set[Type0], Car0], x Typed[Type0]) proof.PremiseGroup {
+func (th continuousAtCoordinatesReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], f ext.Typed[ext.Fun2[Type0, Nat, Real]], s *proof.Member[ext.Set[Type0], Car0], x ext.Typed[Type0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(n, f, s, x), s)
 }
 
@@ -421,7 +437,7 @@ func (th continuousAtEpsilonDeltaThm) DepName() string { return th.entry.Name }
 
 func (th continuousAtEpsilonDeltaThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th continuousAtEpsilonDeltaThm) At[DimN DimPhantom](f Typed[Fun[Fun[Nat, Real], Real]], x *Inhabited[Real, DimN]) proof.PremiseGroup {
+func (th continuousAtEpsilonDeltaThm) At[DimN DimPhantom](f ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]], x *proof.Inhabited[Real, DimN]) proof.PremiseGroup {
 	return GroupPremises(x, At(th.entry, proof.SameDimension(x.Dim()), f, x))
 }
 
@@ -437,7 +453,7 @@ func (th continuousIffCoordinatesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th continuousIffCoordinatesThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], f Typed[Fun2[Type0, Nat, Real]]) Fact {
+func (th continuousIffCoordinatesThm) At[Type0 TypePhantom](n ext.Typed[Nat], T ext.Typed[ext.Set[ext.Set[Type0]]], f ext.Typed[ext.Fun2[Type0, Nat, Real]]) Fact {
 	return th.Inst[Type0]().At(n, T, f)
 }
 
@@ -452,7 +468,7 @@ func (th continuousIffCoordinatesThm) Read[S interface {
 	return continuousIffCoordinatesReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th continuousIffCoordinatesReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], f Typed[Fun2[Type0, Nat, Real]]) Fact {
+func (th continuousIffCoordinatesReading[Car0]) At[Type0 TypePhantom](n ext.Typed[Nat], f ext.Typed[ext.Fun2[Type0, Nat, Real]]) Fact {
 	return th.fact.At(n, f)
 }
 
@@ -464,7 +480,7 @@ func (th continuousThroughMapThm) DepName() string { return th.entry.Name }
 
 func (th continuousThroughMapThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th continuousThroughMapThm) At(m, n Typed[Nat], K, U Typed[Set[Fun[Nat, Real]]], P Typed[Fun2[Fun[Nat, Real], Nat, Real]], f Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+func (th continuousThroughMapThm) At(m, n ext.Typed[Nat], K, U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], P ext.Typed[ext.Fun2[ext.Fun[Nat, Real], Nat, Real]], f ext.Typed[ext.Fun[ext.Fun[Nat, Real], Real]]) Fact {
 	return At(th.entry, m, n, K, U, P, f)
 }
 
@@ -476,7 +492,7 @@ func (th convergesIffCoordinatesThm) DepName() string { return th.entry.Name }
 
 func (th convergesIffCoordinatesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th convergesIffCoordinatesThm) At[DimN DimPhantom](x Typed[Fun2[Nat, Nat, Real]], l *Inhabited[Real, DimN]) proof.PremiseGroup {
+func (th convergesIffCoordinatesThm) At[DimN DimPhantom](x ext.Typed[ext.Fun2[Nat, Nat, Real]], l *proof.Inhabited[Real, DimN]) proof.PremiseGroup {
 	return GroupPremises(l, At(th.entry, proof.SameDimension(l.Dim()), x, l))
 }
 
@@ -492,7 +508,7 @@ func (th coordinateContinuousThm) InstanceOf(proof.AnyStructure, on.Any) {}
 
 func (th coordinateContinuousThm) InstanceOf2(proof.AnyStructure, on.Any, on.Any) {}
 
-func (th coordinateContinuousThm) At(n, i Typed[Nat]) Fact {
+func (th coordinateContinuousThm) At(n, i ext.Typed[Nat]) Fact {
 	return At(th.entry, n, i)
 }
 
@@ -504,7 +520,7 @@ func (th cubeClosedThm) DepName() string { return th.entry.Name }
 
 func (th cubeClosedThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cubeClosedThm) At(n Typed[Nat]) Fact {
+func (th cubeClosedThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -516,7 +532,7 @@ func (th cubeNonemptyThm) DepName() string { return th.entry.Name }
 
 func (th cubeNonemptyThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cubeNonemptyThm) At(n Typed[Nat]) Fact {
+func (th cubeNonemptyThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -528,7 +544,7 @@ func (th cubeSubsequenceThm) DepName() string { return th.entry.Name }
 
 func (th cubeSubsequenceThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cubeSubsequenceThm) At(n Typed[Nat], x Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th cubeSubsequenceThm) At(n ext.Typed[Nat], x ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return At(th.entry, n, x)
 }
 
@@ -544,7 +560,7 @@ func (th euclideanBallDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th euclideanBallDefThm) At(n Typed[Nat]) Fact {
+func (th euclideanBallDefThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -556,7 +572,7 @@ func (th euclideanCompleteThm) DepName() string { return th.entry.Name }
 
 func (th euclideanCompleteThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th euclideanCompleteThm) At(n Typed[Nat]) Fact {
+func (th euclideanCompleteThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -568,7 +584,7 @@ func (th euclideanHausdorffThm) DepName() string { return th.entry.Name }
 
 func (th euclideanHausdorffThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th euclideanHausdorffThm) At(n Typed[Nat]) Fact {
+func (th euclideanHausdorffThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -580,7 +596,7 @@ func (th euclideanSecondCountableThm) DepName() string { return th.entry.Name }
 
 func (th euclideanSecondCountableThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th euclideanSecondCountableThm) At(n Typed[Nat]) Fact {
+func (th euclideanSecondCountableThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -592,7 +608,7 @@ func (th euclideanSpaceThm) DepName() string { return th.entry.Name }
 
 func (th euclideanSpaceThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th euclideanSpaceThm) At(n Typed[Nat]) Fact {
+func (th euclideanSpaceThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -604,7 +620,7 @@ func (th euclideanSpaceOpenThm) DepName() string { return th.entry.Name }
 
 func (th euclideanSpaceOpenThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th euclideanSpaceOpenThm) At(n Typed[Nat]) Fact {
+func (th euclideanSpaceOpenThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -620,7 +636,7 @@ func (th euclideanSphereDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th euclideanSphereDefThm) At(n Typed[Nat]) Fact {
+func (th euclideanSphereDefThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -636,7 +652,7 @@ func (th euclideanSphereTopologyDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th euclideanSphereTopologyDefThm) At(n Typed[Nat]) Fact {
+func (th euclideanSphereTopologyDefThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -652,7 +668,7 @@ func (th euclideanTopologyThm) InstanceOf(proof.AnyStructure, on.Any) {}
 
 func (th euclideanTopologyThm) InstanceOf2(proof.AnyStructure, on.Any, on.Any) {}
 
-func (th euclideanTopologyThm) At(n Typed[Nat]) Fact {
+func (th euclideanTopologyThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -668,7 +684,7 @@ func (th euclideanTopologyDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th euclideanTopologyDefThm) At(n Typed[Nat]) Fact {
+func (th euclideanTopologyDefThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -680,7 +696,7 @@ func (th heineBorelThm) DepName() string { return th.entry.Name }
 
 func (th heineBorelThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th heineBorelThm) At(n Typed[Nat], k Typed[Set[Fun[Nat, Real]]], B Typed[Real]) Fact {
+func (th heineBorelThm) At(n ext.Typed[Nat], k ext.Typed[ext.Set[ext.Fun[Nat, Real]]], B ext.Typed[Real]) Fact {
 	return At(th.entry, n, k, B)
 }
 
@@ -692,7 +708,7 @@ func (th homeomorphismTransfersRegionsThm) DepName() string { return th.entry.Na
 
 func (th homeomorphismTransfersRegionsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th homeomorphismTransfersRegionsThm) At(n Typed[Nat], f Typed[Fun2[Fun[Nat, Real], Nat, Real]], c, u, v, k Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th homeomorphismTransfersRegionsThm) At(n ext.Typed[Nat], f ext.Typed[ext.Fun2[ext.Fun[Nat, Real], Nat, Real]], c, u, v, k ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, n, f, c, u, v, k)
 }
 
@@ -704,7 +720,7 @@ func (th homeomorphismTransfersRegionsThm) Read(instance any) homeomorphismTrans
 	return homeomorphismTransfersRegionsReading{fact: Read(th.entry, instance)}
 }
 
-func (th homeomorphismTransfersRegionsReading) At(n Typed[Nat], f Typed[Fun2[Fun[Nat, Real], Nat, Real]], c, v Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th homeomorphismTransfersRegionsReading) At(n ext.Typed[Nat], f ext.Typed[ext.Fun2[ext.Fun[Nat, Real], Nat, Real]], c, v ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return th.fact.At(n, f, c, v)
 }
 
@@ -716,7 +732,7 @@ func (th kuhnLabellingThm) DepName() string { return th.entry.Name }
 
 func (th kuhnLabellingThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th kuhnLabellingThm) At(n Typed[Nat], f Typed[Fun2[Fun[Nat, Real], Nat, Real]]) Fact {
+func (th kuhnLabellingThm) At(n ext.Typed[Nat], f ext.Typed[ext.Fun2[ext.Fun[Nat, Real], Nat, Real]]) Fact {
 	return At(th.entry, n, f)
 }
 
@@ -728,8 +744,24 @@ func (th linearContinuousThm) DepName() string { return th.entry.Name }
 
 func (th linearContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th linearContinuousThm) At(m, n Typed[Nat], f Typed[Fun2[Fun[Nat, Real], Nat, Real]]) Fact {
+func (th linearContinuousThm) At(m, n ext.Typed[Nat], f ext.Typed[ext.Fun2[ext.Fun[Nat, Real], Nat, Real]]) Fact {
 	return At(th.entry, m, n, f)
+}
+
+type linearFunctionalContinuousThm struct{ entry *registry.ProofEntry }
+
+func (th linearFunctionalContinuousThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th linearFunctionalContinuousThm) DepName() string { return th.entry.Name }
+
+func (th linearFunctionalContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th linearFunctionalContinuousThm) InstanceOf(proof.AnyStructure, on.Any) {}
+
+func (th linearFunctionalContinuousThm) InstanceOf2(proof.AnyStructure, on.Any, on.Any) {}
+
+func (th linearFunctionalContinuousThm) At(a ext.Typed[ext.Fun[Nat, Real]]) Fact {
+	return At(th.entry, a)
 }
 
 type normContinuousThm struct{ entry *registry.ProofEntry }
@@ -744,7 +776,7 @@ func (th normContinuousThm) InstanceOf(proof.AnyStructure, on.Any) {}
 
 func (th normContinuousThm) InstanceOf2(proof.AnyStructure, on.Any, on.Any) {}
 
-func (th normContinuousThm) At(n Typed[Nat]) Fact {
+func (th normContinuousThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -756,7 +788,7 @@ func (th openBoxBasisThm) DepName() string { return th.entry.Name }
 
 func (th openBoxBasisThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th openBoxBasisThm) At(n Typed[Nat], U Typed[Set[Fun[Nat, Real]]], x Typed[Fun[Nat, Real]]) Fact {
+func (th openBoxBasisThm) At(n ext.Typed[Nat], U ext.Typed[ext.Set[ext.Fun[Nat, Real]]], x ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, n, U, x)
 }
 
@@ -768,7 +800,7 @@ func (th openBoxBasisThm) Read(instance any) openBoxBasisReading {
 	return openBoxBasisReading{fact: Read(th.entry, instance)}
 }
 
-func (th openBoxBasisReading) At(n Typed[Nat]) Fact {
+func (th openBoxBasisReading) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -780,7 +812,7 @@ func (th openBoxConvexThm) DepName() string { return th.entry.Name }
 
 func (th openBoxConvexThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th openBoxConvexThm) At[DimN DimPhantom](a, b *Vec[Real, DimN]) Fact {
+func (th openBoxConvexThm) At[DimN DimPhantom](a, b *dimtypes.Vec[Real, DimN]) Fact {
 	return At(th.entry, proof.SameDimension(a.Dim(), b.Dim()), a, b)
 }
 
@@ -796,7 +828,7 @@ func (th openBoxDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th openBoxDefThm) At[DimN DimPhantom](a, b *Vec[Real, DimN]) Fact {
+func (th openBoxDefThm) At[DimN DimPhantom](a, b *dimtypes.Vec[Real, DimN]) Fact {
 	return At(th.entry, proof.SameDimension(a.Dim(), b.Dim()), a, b)
 }
 
@@ -808,7 +840,7 @@ func (th openBoxOpenThm) DepName() string { return th.entry.Name }
 
 func (th openBoxOpenThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th openBoxOpenThm) At[DimN DimPhantom](a, b *Vec[Real, DimN]) Fact {
+func (th openBoxOpenThm) At[DimN DimPhantom](a, b *dimtypes.Vec[Real, DimN]) Fact {
 	return At(th.entry, proof.SameDimension(a.Dim(), b.Dim()), a, b)
 }
 
@@ -820,7 +852,7 @@ func (th openIffThm) DepName() string { return th.entry.Name }
 
 func (th openIffThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th openIffThm) At(n Typed[Nat], u Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th openIffThm) At(n ext.Typed[Nat], u ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, n, u)
 }
 
@@ -832,7 +864,7 @@ func (th openIffNormThm) DepName() string { return th.entry.Name }
 
 func (th openIffNormThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th openIffNormThm) At(n Typed[Nat], u Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th openIffNormThm) At(n ext.Typed[Nat], u ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, n, u)
 }
 
@@ -844,7 +876,7 @@ func (th openSubsetSpaceThm) DepName() string { return th.entry.Name }
 
 func (th openSubsetSpaceThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th openSubsetSpaceThm) At(n Typed[Nat], u Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th openSubsetSpaceThm) At(n ext.Typed[Nat], u ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, n, u)
 }
 
@@ -856,7 +888,7 @@ func (th openSubspaceLocallyPathConnectedThm) DepName() string { return th.entry
 
 func (th openSubspaceLocallyPathConnectedThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th openSubspaceLocallyPathConnectedThm) At(n Typed[Nat], u Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th openSubspaceLocallyPathConnectedThm) At(n ext.Typed[Nat], u ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, n, u)
 }
 
@@ -868,7 +900,7 @@ func (th openSubspacePathComponentThm) DepName() string { return th.entry.Name }
 
 func (th openSubspacePathComponentThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th openSubspacePathComponentThm) At(n Typed[Nat], u Typed[Set[Fun[Nat, Real]]], x Typed[Fun[Nat, Real]]) Fact {
+func (th openSubspacePathComponentThm) At(n ext.Typed[Nat], u ext.Typed[ext.Set[ext.Fun[Nat, Real]]], x ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, n, u, x)
 }
 
@@ -880,7 +912,7 @@ func (th openSubspacePathComponentThm) Read(instance any) openSubspacePathCompon
 	return openSubspacePathComponentReading{fact: Read(th.entry, instance)}
 }
 
-func (th openSubspacePathComponentReading) At(n Typed[Nat]) Fact {
+func (th openSubspacePathComponentReading) At(n ext.Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -892,7 +924,7 @@ func (th segmentPathThm) DepName() string { return th.entry.Name }
 
 func (th segmentPathThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th segmentPathThm) At[DimN DimPhantom](x, y *Inhabited[Real, DimN]) proof.PremiseGroup {
+func (th segmentPathThm) At[DimN DimPhantom](x, y *proof.Inhabited[Real, DimN]) proof.PremiseGroup {
 	return GroupPremises(x, y, At(th.entry, proof.SameDimension(x.Dim(), y.Dim()), x, y))
 }
 
@@ -904,7 +936,7 @@ func (th sphereCompactThm) DepName() string { return th.entry.Name }
 
 func (th sphereCompactThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sphereCompactThm) At(n Typed[Nat]) Fact {
+func (th sphereCompactThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -916,7 +948,7 @@ func (th sphereSpaceThm) DepName() string { return th.entry.Name }
 
 func (th sphereSpaceThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sphereSpaceThm) At(n Typed[Nat]) Fact {
+func (th sphereSpaceThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -928,7 +960,7 @@ func (th sphereSubsetBallThm) DepName() string { return th.entry.Name }
 
 func (th sphereSubsetBallThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sphereSubsetBallThm) At(n Typed[Nat]) Fact {
+func (th sphereSubsetBallThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -940,7 +972,7 @@ func (th tubeGridCoverThm) DepName() string { return th.entry.Name }
 
 func (th tubeGridCoverThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th tubeGridCoverThm) At(n Typed[Nat], c Typed[Fun[Nat, Real]], r, δ, h Typed[Real]) Fact {
+func (th tubeGridCoverThm) At(n ext.Typed[Nat], c ext.Typed[ext.Fun[Nat, Real]], r, δ, h ext.Typed[Real]) Fact {
 	return At(th.entry, n, c, r, δ, h)
 }
 
@@ -952,7 +984,7 @@ func (th tubeGridCoverThm) Read(instance any) tubeGridCoverReading {
 	return tubeGridCoverReading{fact: Read(th.entry, instance)}
 }
 
-func (th tubeGridCoverReading) At(n Typed[Nat], c Typed[Fun[Nat, Real]], h Typed[Real]) Fact {
+func (th tubeGridCoverReading) At(n ext.Typed[Nat], c ext.Typed[ext.Fun[Nat, Real]], h ext.Typed[Real]) Fact {
 	return th.fact.At(n, c, h)
 }
 
@@ -968,6 +1000,6 @@ func (th unitCubeDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th unitCubeDefThm) At(n Typed[Nat]) Fact {
+func (th unitCubeDefThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }

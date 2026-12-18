@@ -8,10 +8,13 @@
 // for every ε, one index past which both hold. So an inequality between
 // two sequences that holds past a given index N carries over to their
 // limits; read against a constant sequence, a bound every term keeps is
-// kept by the limit, and read for a sequence against itself, both ways,
-// that is uniqueness. And a sequence pinned past N between two with one
-// limit has that limit; so has one that agrees past N with a convergent
-// sequence.
+// kept by the limit, and read against the larger of two sequences, so is
+// a bound by the larger of their limits; read for a sequence against
+// itself, both ways, that is uniqueness. And a sequence pinned past N
+// between two with one limit has that limit; so has one that agrees past
+// N with a convergent sequence. Last, two sequences the Archimedean
+// property settles: the reciprocals 1/n tend to 0, and a positive
+// multiple of n² passes every bound.
 //
 // Read from index 0 on, LimitLessEq and LimitSqueeze ask for their fact
 // under the guard `0 ≤ n ⇒`: a fact about every index supplies that as
@@ -26,6 +29,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/real/real_archimedean"
 	"github.com/euc-ai/xugo/library/proofs/real/real_order_field"
 	"github.com/euc-ai/xugo/library/proofs/real/real_order_ring"
+	"github.com/euc-ai/xugo/library/proofs/real/real_sup_inf"
 	"github.com/euc-ai/xugo/library/proofs/real/tower/real_construction"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -190,6 +194,54 @@ var BoundLessEqLimit = boundLessEqLimitThm{family.Add(registry.ProofEntry{
 				"the constant sequence at M lies below a and tends to M, and limits keep order",
 				By(bounded, converges, LimitConst, LimitLessEq.At(constant, a, M, l, arg.TermAs[Nat]("0"))))
 		}),
+})}
+
+// LimitLessEqMax — a sequence that lies below the larger of two others past
+// an index N has its limit below the larger of their limits. Were the limit
+// x above max(y, z), a third of the gap is an ε; past N and the indices at
+// which a is within ε of x and b, c within ε of y, z, both b and c lie below
+// a, against the comparison.
+var LimitLessEqMax = limitLessEqMaxThm{family.Add(registry.ProofEntry{
+	Name: "LimitLessEqMax",
+	Key:  "prop_ca342462717e53f6",
+	Build: family.Theorem(Statement{
+		Binders: "∀a b c:(num → real). ∀x y z:real. ∀N:num.",
+		Hypotheses: []string{
+			"∀n:num. N ≤ n ⇒ a(n) ≤ max(b(n), c(n))",
+			"a ⟶ x",
+			"b ⟶ y",
+			"c ⟶ z",
+		},
+		Conclusion: "x ≤ max(y, z)",
+		Abbrev:     Abbrev{{Name: "gap", Text: "(x - max(y, z)) / &3"}},
+	}, func(arg *Argument, a, b, c *Arrow[Nat, Real], x, y, z *Expr[Real], N *Expr[Nat],
+		comparison, toX, toY, toZ Fact) {
+		above := arg.SupposeNot()
+		gap := arg.TermAs[Real]("«gap»")
+		_, nearY := arg.ObtainAs[Nat](
+			"past an index N₁, a lies within the gap of x and b within it of y",
+			"∃M:num. ∀n:num. M ≤ n ⇒ |a(n) - x| < «gap» ∧ |b(n) - y| < «gap»",
+			ByArith(above, toX, toY, LimitCommonIndex.At(a, b, x, y, gap)),
+			Named("N₁"))
+		_, nearZ := arg.ObtainAs[Nat](
+			"past an index N₂, a lies within the gap of x and c within it of z",
+			"∃M:num. ∀n:num. M ≤ n ⇒ |a(n) - x| < «gap» ∧ |c(n) - z| < «gap»",
+			ByArith(above, toX, toZ, LimitCommonIndex.At(a, c, x, z, gap)),
+			Named("N₂"))
+		index := arg.TermAs[Nat]("N + N₁ + N₂")
+		inverted := arg.Have(
+			"past N, N₁ and N₂ both bounds lie strictly below a",
+			"max(b(N + N₁ + N₂), c(N + N₁ + N₂)) < a(N + N₁ + N₂)",
+			ByArith(
+				above,
+				nearY.At(index),
+				nearZ.At(index),
+				real_sup_inf.MaxLessEq.At(y, z, arg.TermAs[Real]("max(y, z)")),
+				real_sup_inf.MaxLessThan.At(b.Apply(index), c.Apply(index), a.Apply(index))))
+		arg.Show(
+			"which the comparison at that index rules out",
+			ByArith(comparison.At(index), inverted))
+	}),
 })}
 
 // LimitUnique — a sequence has at most one limit.
@@ -394,5 +446,62 @@ var LimitAboveIff = limitAboveIffThm{family.Add(registry.ProofEntry{
 					"so the limit lies above c",
 					ByArith(limitAbove, positive))
 			})
+	}),
+})}
+
+// ReciprocalTendsToZero — the reciprocals 1/n tend to 0: the Archimedean
+// property puts some 1/(k + 1) below ε, and past k + 1 the reciprocals are
+// positive and only decrease.
+var ReciprocalTendsToZero = reciprocalTendsToZeroThm{family.Add(registry.ProofEntry{
+	Name: "ReciprocalTendsToZero",
+	Key:  "prop_7e0e8950ac8a159e",
+	Build: family.Theorem("(λn:num. real_inv(&n)) ⟶ &0", func(arg *Argument) {
+		arg.Do(Unfold(RealConvergesToDef))
+		ε := arg.FixAs[Real]("ε")
+		positive := arg.Assume()
+		_, below := arg.ObtainAs[Nat](
+			"the Archimedean property gives a reciprocal below ε",
+			"∃k:num. real_inv(&k + &1) < ε",
+			By(positive, real_archimedean.ExistsReciprocalBelow.At(ε)),
+			Named("k"))
+		arg.Take(arg.TermAs[Nat]("k + 1"))
+		arg.FixAs[Nat]("n")
+		beyond := arg.Assume()
+		arg.Show(
+			"later reciprocals are positive and only decrease",
+			ByArith(
+				beyond,
+				below,
+				real_order_field.InvAntitoneWeak.At(arg.TermAs[Real]("&k + &1"), arg.TermAs[Real]("&n")),
+				real_order_field.InvPos.At(arg.TermAs[Real]("&n"))))
+	}),
+})}
+
+// SquareMultipleEventuallyAbove — a positive multiple of n² passes every
+// bound B: past the index K above B/x and one more, n² ≥ K, so x·n² ≥ x·K
+// ≥ B.
+var SquareMultipleEventuallyAbove = squareMultipleEventuallyAboveThm{family.Add(registry.ProofEntry{
+	Name: "SquareMultipleEventuallyAbove",
+	Key:  "prop_833b363be1fa1d7e",
+	Build: family.Theorem(Statement{
+		Binders:    "∀x B:real.",
+		Hypotheses: []string{"&0 < x"},
+		Conclusion: "∃N:num. ∀n:num. N ≤ n ⇒ B ≤ x * &n ^ 2",
+	}, func(arg *Argument, x, B *Expr[Real], positive Fact) {
+		_, above := arg.UnpackAs[Nat](real_archimedean.ExistsNumAbove.At(arg.TermAs[Real]("B / x")), "K")
+		arg.Take(arg.TermAs[Nat]("K + 1"))
+		n := arg.FixAs[Nat]("n")
+		past := arg.Assume()
+		pastSquare := arg.Have(
+			"n² is at least K",
+			"K ≤ n ^ 2",
+			ByArith(past, nat_order.LessEqMul2.At(arg.TermAs[Nat]("K"), n, arg.TermAs[Nat]("1"), n)))
+		arg.Show(
+			"multiplying by x takes n² above B",
+			ByArith(
+				pastSquare,
+				above,
+				positive,
+				real_order_ring.LessEqMulRight.At(arg.TermAs[Real]("&K"), arg.TermAs[Real]("&n ^ 2"), x)))
 	}),
 })}

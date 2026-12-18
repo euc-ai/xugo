@@ -15,6 +15,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
+	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
@@ -613,8 +614,8 @@ func determinantColumnsBasis(
 				iDef,
 				vDef,
 				field.FieldRingSubfield.Read(L),
-				num_segment.HasSizeBelowStrict.At(n),
-				cardinality.HasSizeDef.At(I, n),
+				num_segment.FiniteBelowStrict.At(n),
+				num_segment.CardBelowStrict.At(n),
 				module_dimension.FreeModuleFiniteDim.At(R, a.TermAs[Fun[A, A]]("L.inv"), I)))
 		columnsImage := a.Have(
 			"the column set is the image of the column index map",
@@ -1133,3 +1134,222 @@ func determinantZeroIffDependent(ctx *Script, headline string) *GoalStackNode {
 				RightInverseDeterminantNonzero.Read(field.FieldIntegralDomain.Read(L)).AsFact().At(n, P)))
 	})
 }
+
+// ColumnMapKernelNonsingular — over a field, a square matrix whose column
+// map has trivial kernel has nonzero determinant: the column map is then one
+// to one, its image has the full dimension of the coordinate module and so is
+// all of it, the images of the indicator vectors, which are the columns, form
+// a basis, and a matrix whose columns form a basis is nonsingular.
+var ColumnMapKernelNonsingular = columnMapKernelNonsingularThm{family.Add(registry.ProofEntry{
+	Name: "ColumnMapKernelNonsingular",
+	Key:  "prop_4999517300ff08e1",
+	Build: family.Theorem(Statement{
+		Binders: "∀F:field_on(A). ∀n:num. ∀P:(num → num → A).",
+		Hypotheses: []string{
+			"matrix_over(field_ring(F), n, P)",
+			"∀v:(num → A). " +
+				"    v ∈ «coordinates».carrier ∧ «matrixAction»(v) = «coordinates».zero ⇒ v = «coordinates».zero",
+		},
+		Conclusion: "determinant(field_ring(F), n, P) ≠ F.zero",
+		Abbrev: Abbrev{
+			{Name: "coordinates", Text: "free_module_record(field_ring(F), {i:num | i < n})"},
+			{Name: "matrixAction", Text: "λv:(num → A). λi:num. " +
+				"    module_sum(field_ring(F).add, " +
+				"        field_ring(F).zero, " +
+				"        {i:num | i < n}, " +
+				"        λj:num. F.mul(P(i,j), v(j)))"},
+		},
+	}, func(a *Argument, F field.FieldFact[on.F], n *Expr[Nat], P *Arrow2[Nat, Nat, A], h Fact) {
+		ring := a.TermAs[RingOps[A]]("field_ring(F)")
+		coordinates := a.TermAs[module_record.ModuleOps[A, Fun[Nat, A]]](
+			"«coordinates»")
+		action := a.TermAs[Fun2[Fun[Nat, A], Nat, A]]("«matrixAction»")
+		inverse := a.TermAs[Fun[A, A]]("F.inv")
+		indices := a.TermAs[Set[Nat]]("{i:num | i < n}")
+		fieldRing := a.Have(
+			"the field has a commutative underlying ring",
+			"comm_ring_on(field_ring(F))",
+			By(F, field.RingOn.At(a.TermAs[FieldOps[A]]("F"))),
+		)
+		linearAction := a.Have(
+			"the matrix acts linearly on coordinate vectors",
+			"module_homomorphism(field_ring(F), «coordinates», «coordinates», «matrixAction»)",
+			By(fieldRing, h, matrix.MatrixColumnMapLinear.At(ring, n, P)),
+		)
+		injective := a.Have(
+			"its trivial kernel makes the action injective",
+			"injective_on(«coordinates».carrier, «matrixAction»)",
+			By(
+				h,
+				linearAction,
+				At(
+					module_homomorphism.ZeroKernelInjective.Inst(
+						TypeBinder.BindA[A](), TypeBinder.BindB[Fun[Nat, A]](), TypeBinder.BindC[Fun[Nat, A]]()),
+					ring,
+					coordinates,
+					coordinates,
+					action)),
+		)
+		fieldScalars := a.Have(
+			"the field is a subfield of itself",
+			"ring_subfield(field_ring(F), F.inv, field_ring(F).carrier)",
+			By(F, field.FieldRingSubfield.At(a.TermAs[FieldOps[A]]("F"))),
+		)
+		indicesFinite := a.Have(
+			"there are finitely many coordinates",
+			"finite({i:num | i < n})",
+			By(num_segment.FiniteBelowStrict.At(n)),
+		)
+		finiteDimensional := a.Have(
+			"the coordinate module is finite-dimensional",
+			"finite_dimensional(field_ring(F), «coordinates»)",
+			By(fieldScalars, indicesFinite, module_dimension.FreeModuleFiniteDim.At(ring, inverse, indices)),
+		)
+		imageDimension := a.Have(
+			"the image of the injective action has the full dimension",
+			"module_dim(field_ring(F), "+
+				"    restrict_module(«coordinates», image(«matrixAction», «coordinates».carrier))) = "+
+				"module_dim(field_ring(F), «coordinates»)",
+			By(
+				fieldScalars,
+				linearAction,
+				injective,
+				finiteDimensional,
+				At(
+					module_dimension.InjectiveImageDim.Inst(
+						TypeBinder.BindA[A](), TypeBinder.BindB[Fun[Nat, A]](), TypeBinder.BindC[Fun[Nat, A]]()),
+					ring,
+					inverse,
+					coordinates,
+					coordinates,
+					action)),
+		)
+		coordinateModule := a.Have(
+			"the coordinate vectors form a module over the field",
+			"module_on(field_ring(F), «coordinates»)",
+			By(
+				linearAction,
+				At(
+					module_homomorphism.HomSource.Inst(
+						TypeBinder.BindA[A](), TypeBinder.BindB[Fun[Nat, A]](), TypeBinder.BindC[Fun[Nat, A]]()),
+					ring,
+					coordinates,
+					coordinates,
+					action)),
+		)
+		imageSubmodule := a.Have(
+			"the image of the action is a submodule",
+			"submodule(field_ring(F), «coordinates», image(«matrixAction», «coordinates».carrier))",
+			By(
+				linearAction,
+				At(
+					module_homomorphism.ImageSubmodule.Inst(
+						TypeBinder.BindA[A](), TypeBinder.BindB[Fun[Nat, A]](), TypeBinder.BindC[Fun[Nat, A]]()),
+					ring,
+					coordinates,
+					coordinates,
+					action)),
+		)
+		onto := a.Have(
+			"a submodule of full dimension is the whole module, so the action is onto",
+			"image(«matrixAction», «coordinates».carrier) = «coordinates».carrier",
+			By(
+				coordinateModule,
+				fieldScalars,
+				finiteDimensional,
+				imageSubmodule,
+				imageDimension,
+				module_dimension.SubmoduleDimEq.At(
+					ring,
+					coordinates,
+					inverse,
+					a.TermAs[Set[Fun[Nat, A]]](
+						"image(«matrixAction», «coordinates».carrier)"))),
+		)
+		wholeImage := a.Have(
+			"restricted to the image, the coordinate module is unchanged",
+			"restrict_module(«coordinates», image(«matrixAction», «coordinates».carrier)) = «coordinates»",
+			By(onto, module_record.RestrictModuleCarrier.At(coordinates)),
+		)
+		standardBasis := a.Have(
+			"the indicator vectors are a finite basis",
+			"finite(image(delta_at(field_ring(F).zero, field_ring(F).one), {i:num | i < n})) ∧ "+
+				"module_basis(field_ring(F), "+
+				"    «coordinates», "+
+				"    image(delta_at(field_ring(F).zero, field_ring(F).one), {i:num | i < n}))",
+			By(
+				indicesFinite,
+				finite_set.FiniteImage.At(
+					a.TermAs[Fun2[Nat, Nat, A]]("delta_at(field_ring(F).zero, field_ring(F).one)"),
+					indices),
+				At(free_module.DeltaAtBasis.Read(fieldRing), indices)),
+		)
+		imageBasis := a.Have(
+			"the images of the indicator vectors are a basis",
+			"module_basis(field_ring(F), "+
+				"    «coordinates», "+
+				"    image(«matrixAction», "+
+				"        image(delta_at(field_ring(F).zero, field_ring(F).one), {i:num | i < n})))",
+			By(
+				linearAction,
+				injective,
+				standardBasis,
+				wholeImage,
+				At(
+					linear_independence.InjectiveImageBasis.Inst(
+						TypeBinder.BindA[A](), TypeBinder.BindB[Fun[Nat, A]](), TypeBinder.BindC[Fun[Nat, A]]()),
+					ring,
+					coordinates,
+					coordinates,
+					action,
+					a.TermAs[Set[Fun[Nat, A]]](
+						"image(delta_at(field_ring(F).zero, field_ring(F).one), {i:num | i < n})"))),
+		)
+		columns := a.Have(
+			"the indicator vector at j is sent to column j",
+			Statement{
+				Binders:    "∀j:num.",
+				Hypotheses: []string{"j ∈ {i:num | i < n}"},
+				Conclusion: "(λi:num. «matrixAction»(delta_at(field_ring(F).zero, field_ring(F).one, j), i)) = " +
+					"transpose(P, j)",
+			},
+			Derive(func(b *Argument) {
+				j := b.FixAs[Nat]("j")
+				below := b.Assume()
+				b.Show(
+					"the action on an indicator vector picks out a column",
+					BySets(h, fieldRing, below, matrix.MatrixColumnMapOnDelta.At(ring, n, P, j)))
+			}),
+		)
+		columnSet := a.Have(
+			"the images of the indicator vectors are the columns",
+			"image(«matrixAction», "+
+				"    image(delta_at(field_ring(F).zero, field_ring(F).one), {i:num | i < n})) = "+
+				"{transpose(P, j):num → A | j:num | j < n}",
+			Derive(func(b *Argument) {
+				pointwise := b.Have(
+					"the two index maps agree on every index",
+					"image(λj:num. «matrixAction»(delta_at(field_ring(F).zero, field_ring(F).one, j)), "+
+						"    {i:num | i < n}) = "+
+						"image(transpose(P), {i:num | i < n})",
+					By(
+						columns,
+						At(
+							set_image.ImageCongruence,
+							b.TermAs[Fun2[Nat, Nat, A]](
+								"λj:num. «matrixAction»(delta_at(field_ring(F).zero, field_ring(F).one, j))"),
+							b.TermAs[Fun2[Nat, Nat, A]]("transpose(P)"),
+							indices)),
+				)
+				b.Show(
+					"the image of the standard basis is the set of columns",
+					Simp(Rev(set_image.ImageCompose), Fwd(functions.ComposeApply)),
+					BySets(pointwise))
+			}),
+		)
+		a.Show(
+			"a matrix whose columns form a basis has nonzero determinant",
+			By(F, h, imageBasis, columnSet, DeterminantZeroIffDependent.At(a.TermAs[FieldOps[A]]("F"), n, P)),
+		)
+	}),
+})}

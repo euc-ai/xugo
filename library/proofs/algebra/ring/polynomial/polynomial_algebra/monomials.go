@@ -1,12 +1,13 @@
 // monomials.go — facts about monomials: a monomial of S is nonzero at
 // finitely many variables, all of them in S, and so a monomial of every set
-// containing S; the monomial of a variable is one at that variable and zero
-// elsewhere, and a monomial of S when the variable lies in S; lowering an
-// exponent by at most itself and raising it again gives the monomial back;
-// two monomials of S add to a monomial of S; a finitely supported monomial
-// has finitely many monomials below it, over which a double sum may be
-// regrouped; and the monomials of degree d in the variables 0, …, n number
-// binomial(d + n, n).
+// containing S; on a finite S every table of exponents that vanishes off S
+// is a monomial of S; the monomial of a variable is one at that variable
+// and zero elsewhere, and a monomial of S when the variable lies in S;
+// lowering an exponent by at most itself and raising it again gives the
+// monomial back; two monomials of S add to a monomial of S; a finitely
+// supported monomial has finitely many monomials below it, over which a
+// double sum may be regrouped; and the monomials of degree d in the
+// variables 0, …, n number binomial(d + n, n).
 
 package polynomial_algebra
 
@@ -25,7 +26,9 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
+	"github.com/euc-ai/xugo/library/proofs/sets/indexed_functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
 	"github.com/euc-ai/xugo/library/registry"
@@ -87,6 +90,26 @@ var MonomialsSubset = monomialsSubsetThm{family.Add(registry.ProofEntry{
 				Simp(Fwd(MonomialsDef)),
 				BySets(sub))
 		}),
+})}
+
+// ExponentTablesAreMonomials — on a finite set S, every table of exponents that vanishes off S is a
+// monomial over S: its support lies in S, so it is finite.
+var ExponentTablesAreMonomials = exponentTablesAreMonomialsThm{family.Add(registry.ProofEntry{
+	Name: "ExponentTablesAreMonomials",
+	Key:  "prop_3c8018f65d11006d",
+	Build: family.Theorem(Statement{
+		Binders:    "∀S:set(D). ∀L:(D → set(num)).",
+		Hypotheses: []string{"finite(S)"},
+		Conclusion: "indexed_functions(S, λx:D. 0, L) ⊆ monomials(S)",
+	}, func(a *Argument, S *Expr[Set[D]], L *Arrow[D, Set[Nat]], finiteS Fact) {
+		supported := a.Have(
+			"a table of the family vanishes off S, so its support lies in S",
+			"∀m:(D → num). m ∈ indexed_functions(S, λx:D. 0, L) ⇒ fun_support(0, m) ⊆ S",
+			BySets(Normalized, indexed_functions.IndexedFunctionsInactive))
+		a.Show(
+			"a support inside the finite set S is finite",
+			By(finiteS, supported, finite_set.FiniteSubset, MonomialsMember, set_basic.SubsetDef))
+	}),
 })}
 
 // ---------------------------------------------------------------------------

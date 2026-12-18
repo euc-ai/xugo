@@ -106,7 +106,10 @@ var PlacedWirePrice = placedWirePriceThm{family.Add(registry.ProofEntry{
 				set_image.ImageClauses.At(p, β, a.TermAs[Set[Nat]]("∅"))))
 
 		y, wireNonzero := a.UnpackAs[Fun2[Nat, Nat, Nat]](
-			GroupPremises(nontrivial, nonempty, At(site_tensor.DiagonalNonzero, ring, pair, L)), "y")
+			a.Unfolded(
+				GroupPremises(nontrivial, nonempty, At(site_tensor.DiagonalNonzero, ring, pair, L)),
+				site_tensor.SiteNonzeroDef),
+			"y")
 		wireOn := a.Have(
 			"the wire on its two indices is a tensor on {α, β}",
 			"site_tensor_on(R, {α, β}, site_diagonal(R, {α, β}, L))",
@@ -117,7 +120,7 @@ var PlacedWirePrice = placedWirePriceThm{family.Add(registry.ProofEntry{
 				set_order.SubsetRefl.At(pair)))
 		placedNonzero := a.Have(
 			"with a nonzero coefficient, so the placed wire has one",
-			"∃z:(B → num → num). «placedWire».coeff(z) ≠ R.zero",
+			"site_nonzero(R, «placedWire»)",
 			By(
 				wireNonzero,
 				site_tensor.OnOutside.Read(wireOn),
@@ -160,7 +163,7 @@ var PlacedWirePrice = placedWirePriceThm{family.Add(registry.ProofEntry{
 // so the wired coefficient there is V's at y.
 var WiredNonzero = wiredNonzeroThm{family.Add(registry.ProofEntry{
 	Name: "WiredNonzero",
-	Key:  "prop_a832268563d23e2f",
+	Key:  "prop_80e7e31833e5ef3",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:ring_ops(A). ∀I:set(num). ∀V:site_tensor(A, num). ∀α β:num. ∀L:set(num → num).",
 		Hypotheses: []string{
@@ -168,9 +171,9 @@ var WiredNonzero = wiredNonzeroThm{family.Add(registry.ProofEntry{
 			"α ∉ I",
 			"β ∉ I",
 			"L ≠ ∅",
-			"∃y:(num → num → num). V.coeff(y) ≠ R.zero",
+			"site_nonzero(R, V)",
 		},
-		Conclusion: "∃y:(num → num → num). «wired»(V, α, β, L).coeff(y) ≠ R.zero",
+		Conclusion: "site_nonzero(R, «wired»(V, α, β, L))",
 	}, func(
 		a *Argument,
 		R *Expr[module_record.RingOps[A]],
@@ -180,7 +183,7 @@ var WiredNonzero = wiredNonzeroThm{family.Add(registry.ProofEntry{
 		L *Expr[Set[Fun[Nat, Nat]]],
 		onI, αOut, βOut, nonempty, nonzero Fact,
 	) {
-		_, atY := a.UnpackAs[Fun2[Nat, Nat, Nat]](nonzero, "y")
+		_, atY := a.UnpackAs[Fun2[Nat, Nat, Nat]](a.Unfolded(nonzero, site_tensor.SiteNonzeroDef), "y")
 		_, label := a.ObtainAs[Fun[Nat, Nat]](
 			"L has a label l",
 			"∃l:(num → num). l ∈ L",
@@ -200,6 +203,7 @@ var WiredNonzero = wiredNonzeroThm{family.Add(registry.ProofEntry{
 					I,
 					a.TermAs[Fun2[Nat, Nat, Nat]]("λs:num. λk:num. 0"),
 					a.TermAs[Fun[Nat, Set[Fun[Nat, Nat]]]]("V.labels"))))
+		a.Do(Simp(Fwd(site_tensor.SiteNonzeroDef)))
 		a.Take(a.TermAs[Fun2[Nat, Nat, Nat]]("λi:num. COND(i = α ∨ i = β, l, y(i))"))
 		cleared := a.Have(
 			"with the ends cleared, the choice that puts l at both ends of y is y again",
@@ -518,7 +522,7 @@ var WiredOn = wiredOnThm{family.Add(registry.ProofEntry{
 // (PlacedWirePrice).
 var WiredPrice = wiredPriceThm{family.Add(registry.ProofEntry{
 	Name: "WiredPrice",
-	Key:  "prop_47f4382a6b7626a1",
+	Key:  "prop_ab588a9dcdd4b860",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:integral_domain_on(A). " +
 			"∀M:set(B). " +
@@ -532,7 +536,7 @@ var WiredPrice = wiredPriceThm{family.Add(registry.ProofEntry{
 			"spectral_prices(R, M, H)",
 			"∃e f:B. e ∈ M ∧ f ∈ M ∧ e ≠ f",
 			"site_tensor_on(R, I, V)",
-			"∃y:(num → num → num). V.coeff(y) ≠ R.zero",
+			"site_nonzero(R, V)",
 			"α ∉ I",
 			"β ∉ I",
 			"finite(L)",
@@ -595,7 +599,7 @@ var WiredPrice = wiredPriceThm{family.Add(registry.ProofEntry{
 		wireNonzero := a.Have(
 			"spectral prices on two distinct sites live over a nonzero "+
 				"ring, where the wire, with at least one label, is not zero",
-			"∃z:(num → num → num). «wire».coeff(z) ≠ R.zero",
+			"site_nonzero(R, «wire»)",
 			By(
 				prices,
 				twoSites,
@@ -621,21 +625,24 @@ var WiredPrice = wiredPriceThm{family.Add(registry.ProofEntry{
 				"site_restriction(R, I ∪ {α, β}, «product», «wired»(V, α, β, L))",
 			By(onI, αOut, βOut, finiteL, Read(WiredProduct, ring).At(I, V, α, β, L)))
 		w, atW := a.UnpackAs[Fun2[Nat, Nat, Nat]](
-			GroupPremises(onI, αOut, βOut, nonempty, nonzero, At(WiredNonzero, ringOps, I, V, α, β, L)), "w")
+			a.Unfolded(
+				GroupPremises(onI, αOut, βOut, nonempty, nonzero, At(WiredNonzero, ringOps, I, V, α, β, L)),
+				site_tensor.SiteNonzeroDef),
+			"w")
 		wiredOn := a.Have(
 			"the wired tensor is a tensor on the indices of V and the ends",
 			"site_tensor_on(R, I ∪ {α, β}, «wired»(V, α, β, L))",
 			By(onI, αOut, βOut, finiteL, Read(WiredOn, ring).At(I, V, α, β, L)))
 		placedWiredNonzero := a.Have(
 			"with a nonzero coefficient, so placed it has one",
-			"∃u:(B → num → num). site_group(R, «wired»(V, α, β, L), p).coeff(u) ≠ R.zero",
+			"site_nonzero(R, site_group(R, «wired»(V, α, β, L), p))",
 			By(
 				atW,
 				site_tensor.OnOutside.Read(wiredOn),
 				site_tensor.OnOffChoiceZero.Read(wiredOn),
 				At(index_placement.GroupNonzero, ringOps, sites, wired, p, w)))
-		y, atY := a.UnpackAs[Fun2[Nat, Nat, Nat]](nonzero, "y")
-		z, atZ := a.UnpackAs[Fun2[Nat, Nat, Nat]](wireNonzero, "z")
+		y, atY := a.UnpackAs[Fun2[Nat, Nat, Nat]](a.Unfolded(nonzero, site_tensor.SiteNonzeroDef), "y")
+		z, atZ := a.UnpackAs[Fun2[Nat, Nat, Nat]](a.Unfolded(wireNonzero, site_tensor.SiteNonzeroDef), "z")
 		productOn := a.Have(
 			"V ⊗ wire is a tensor on the indices of V and the ends",
 			"site_tensor_on(R, I ∪ {α, β}, «product»)",
@@ -643,7 +650,7 @@ var WiredPrice = wiredPriceThm{family.Add(registry.ProofEntry{
 		placedProductNonzero := a.Have(
 			"V ⊗ wire is nonzero at the pairing of y and z, a "+
 				"domain having no zero divisors, and so is its placing",
-			"∃u:(B → num → num). site_group(R, «product», p).coeff(u) ≠ R.zero",
+			"site_nonzero(R, site_group(R, «product», p))",
 			By(
 				factors,
 				atY,

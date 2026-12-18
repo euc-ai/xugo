@@ -8,6 +8,7 @@ package toeplitz_operator
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	"github.com/euc-ai/xugo/library/registry"
@@ -32,7 +33,7 @@ func (th circleApproximationThm) DepName() string { return th.entry.Name }
 
 func (th circleApproximationThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th circleApproximationThm) At(f Typed[Fun[Real, Complex]], ε Typed[Real]) Fact {
+func (th circleApproximationThm) At(f ext.Typed[ext.Fun[Real, Complex]], ε ext.Typed[Real]) Fact {
 	return At(th.entry, f, ε)
 }
 
@@ -44,7 +45,7 @@ func (th circleApproximationThm) Read(instance any) circleApproximationReading {
 	return circleApproximationReading{fact: Read(th.entry, instance)}
 }
 
-func (th circleApproximationReading) At(ε Typed[Real]) Fact {
+func (th circleApproximationReading) At(ε ext.Typed[Real]) Fact {
 	return th.fact.At(ε)
 }
 
@@ -60,7 +61,7 @@ func (th circleSymbolDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th circleSymbolDefThm) At(f Typed[Fun[Real, Complex]]) Fact {
+func (th circleSymbolDefThm) At(f ext.Typed[ext.Fun[Real, Complex]]) Fact {
 	return At(th.entry, f)
 }
 
@@ -76,7 +77,7 @@ func (th circleWindingDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th circleWindingDefThm) At(f, d Typed[Fun[Real, Complex]]) Fact {
+func (th circleWindingDefThm) At(f, d ext.Typed[ext.Fun[Real, Complex]]) Fact {
 	return At(th.entry, f, d)
 }
 
@@ -88,7 +89,7 @@ func (th compactSemicommutatorThm) DepName() string { return th.entry.Name }
 
 func (th compactSemicommutatorThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th compactSemicommutatorThm) At(f, g Typed[Fun[Real, Complex]]) Fact {
+func (th compactSemicommutatorThm) At(f, g ext.Typed[ext.Fun[Real, Complex]]) Fact {
 	return At(th.entry, f, g)
 }
 
@@ -100,7 +101,7 @@ func (th compactSemicommutatorThm) Read(instance any) compactSemicommutatorReadi
 	return compactSemicommutatorReading{fact: Read(th.entry, instance)}
 }
 
-func (th compactSemicommutatorReading) At(g Typed[Fun[Real, Complex]]) Fact {
+func (th compactSemicommutatorReading) At(g ext.Typed[ext.Fun[Real, Complex]]) Fact {
 	return th.fact.At(g)
 }
 
@@ -148,7 +149,7 @@ func (th loopWindingIntegerThm) DepName() string { return th.entry.Name }
 
 func (th loopWindingIntegerThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th loopWindingIntegerThm) At(f, d Typed[Fun[Real, Complex]]) Fact {
+func (th loopWindingIntegerThm) At(f, d ext.Typed[ext.Fun[Real, Complex]]) Fact {
 	return At(th.entry, f, d)
 }
 
@@ -160,7 +161,7 @@ func (th loopWindingIntegerThm) Read(instance any) loopWindingIntegerReading {
 	return loopWindingIntegerReading{fact: Read(th.entry, instance)}
 }
 
-func (th loopWindingIntegerReading) At(d Typed[Fun[Real, Complex]]) Fact {
+func (th loopWindingIntegerReading) At(d ext.Typed[ext.Fun[Real, Complex]]) Fact {
 	return th.fact.At(d)
 }
 
@@ -172,7 +173,7 @@ func (th nonvanishingFredholmThm) DepName() string { return th.entry.Name }
 
 func (th nonvanishingFredholmThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th nonvanishingFredholmThm) At(f Typed[Fun[Real, Complex]]) Fact {
+func (th nonvanishingFredholmThm) At(f ext.Typed[ext.Fun[Real, Complex]]) Fact {
 	return At(th.entry, f)
 }
 
@@ -192,7 +193,7 @@ func (th polynomialSemicommutatorThm) DepName() string { return th.entry.Name }
 
 func (th polynomialSemicommutatorThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th polynomialSemicommutatorThm) At(f, g Typed[Fun[Real, Complex]]) Fact {
+func (th polynomialSemicommutatorThm) At(f, g ext.Typed[ext.Fun[Real, Complex]]) Fact {
 	return At(th.entry, f, g)
 }
 
@@ -204,7 +205,7 @@ func (th polynomialSemicommutatorThm) Read(instance any) polynomialSemicommutato
 	return polynomialSemicommutatorReading{fact: Read(th.entry, instance)}
 }
 
-func (th polynomialSemicommutatorReading) At(g Typed[Fun[Real, Complex]]) Fact {
+func (th polynomialSemicommutatorReading) At(g ext.Typed[ext.Fun[Real, Complex]]) Fact {
 	return th.fact.At(g)
 }
 
@@ -224,7 +225,7 @@ func (th symbolHomotopyToPowerThm) DepName() string { return th.entry.Name }
 
 func (th symbolHomotopyToPowerThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th symbolHomotopyToPowerThm) At(f, d Typed[Fun[Real, Complex]]) Fact {
+func (th symbolHomotopyToPowerThm) At(f, d ext.Typed[ext.Fun[Real, Complex]]) Fact {
 	return At(th.entry, f, d)
 }
 
@@ -236,7 +237,7 @@ func (th symbolHomotopyToPowerThm) Read(instance any) symbolHomotopyToPowerReadi
 	return symbolHomotopyToPowerReading{fact: Read(th.entry, instance)}
 }
 
-func (th symbolHomotopyToPowerReading) At(d Typed[Fun[Real, Complex]]) Fact {
+func (th symbolHomotopyToPowerReading) At(d ext.Typed[ext.Fun[Real, Complex]]) Fact {
 	return th.fact.At(d)
 }
 
@@ -248,7 +249,7 @@ func (th toeplitzBoundedThm) DepName() string { return th.entry.Name }
 
 func (th toeplitzBoundedThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th toeplitzBoundedThm) At(f Typed[Fun[Real, Complex]]) Fact {
+func (th toeplitzBoundedThm) At(f ext.Typed[ext.Fun[Real, Complex]]) Fact {
 	return At(th.entry, f)
 }
 
@@ -272,7 +273,7 @@ func (th toeplitzDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th toeplitzDefThm) At(f Typed[Fun[Real, Complex]]) Fact {
+func (th toeplitzDefThm) At(f ext.Typed[ext.Fun[Real, Complex]]) Fact {
 	return At(th.entry, f)
 }
 
@@ -284,7 +285,7 @@ func (th toeplitzIndexThm) DepName() string { return th.entry.Name }
 
 func (th toeplitzIndexThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th toeplitzIndexThm) At(f, d Typed[Fun[Real, Complex]]) Fact {
+func (th toeplitzIndexThm) At(f, d ext.Typed[ext.Fun[Real, Complex]]) Fact {
 	return At(th.entry, f, d)
 }
 
@@ -296,7 +297,7 @@ func (th toeplitzIndexThm) Read(instance any) toeplitzIndexReading {
 	return toeplitzIndexReading{fact: Read(th.entry, instance)}
 }
 
-func (th toeplitzIndexReading) At(d Typed[Fun[Real, Complex]]) Fact {
+func (th toeplitzIndexReading) At(d ext.Typed[ext.Fun[Real, Complex]]) Fact {
 	return th.fact.At(d)
 }
 
@@ -308,7 +309,7 @@ func (th toeplitzNormContinuityThm) DepName() string { return th.entry.Name }
 
 func (th toeplitzNormContinuityThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th toeplitzNormContinuityThm) At(f, g Typed[Fun[Real, Complex]]) Fact {
+func (th toeplitzNormContinuityThm) At(f, g ext.Typed[ext.Fun[Real, Complex]]) Fact {
 	return At(th.entry, f, g)
 }
 
@@ -320,7 +321,7 @@ func (th toeplitzNormContinuityThm) Read(instance any) toeplitzNormContinuityRea
 	return toeplitzNormContinuityReading{fact: Read(th.entry, instance)}
 }
 
-func (th toeplitzNormContinuityReading) At(g Typed[Fun[Real, Complex]]) Fact {
+func (th toeplitzNormContinuityReading) At(g ext.Typed[ext.Fun[Real, Complex]]) Fact {
 	return th.fact.At(g)
 }
 
@@ -336,7 +337,7 @@ func (th unilateralShiftDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th unilateralShiftDefThm) At(u Typed[Fun[Nat, Complex]], m Typed[Nat]) Fact {
+func (th unilateralShiftDefThm) At(u ext.Typed[ext.Fun[Nat, Complex]], m ext.Typed[Nat]) Fact {
 	return At(th.entry, u, m)
 }
 
@@ -352,7 +353,7 @@ func (th circleCoefficientDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th circleCoefficientDefThm) At(f Typed[Fun[Real, Complex]], k Typed[Int]) Fact {
+func (th circleCoefficientDefThm) At(f ext.Typed[ext.Fun[Real, Complex]], k ext.Typed[Int]) Fact {
 	return At(th.entry, f, k)
 }
 
@@ -368,7 +369,7 @@ func (th circlePolynomialDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th circlePolynomialDefThm) At(f Typed[Fun[Real, Complex]]) Fact {
+func (th circlePolynomialDefThm) At(f ext.Typed[ext.Fun[Real, Complex]]) Fact {
 	return At(th.entry, f)
 }
 
@@ -384,7 +385,7 @@ func (th symbolHomotopyDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th symbolHomotopyDefThm) At(F Typed[Fun2[Real, Real, Complex]]) Fact {
+func (th symbolHomotopyDefThm) At(F ext.Typed[ext.Fun2[Real, Real, Complex]]) Fact {
 	return At(th.entry, F)
 }
 
@@ -400,6 +401,6 @@ func (th symbolNormDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th symbolNormDefThm) At(f Typed[Fun[Real, Complex]]) Fact {
+func (th symbolNormDefThm) At(f ext.Typed[ext.Fun[Real, Complex]]) Fact {
 	return At(th.entry, f)
 }

@@ -8,6 +8,7 @@ package real_order_ring
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -21,7 +22,7 @@ func (th addNonnegThm) DepName() string { return th.entry.Name }
 
 func (th addNonnegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th addNonnegThm) At(x, y Typed[Real]) Fact {
+func (th addNonnegThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -37,7 +38,7 @@ func (th commonRadiusThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th commonRadiusThm) At[Type0 TypePhantom](k Typed[Nat], d Typed[Fun[Type0, Real]], R Typed[Fun2[Nat, Type0, Bool]]) Fact {
+func (th commonRadiusThm) At[Type0 TypePhantom](k ext.Typed[Nat], d ext.Typed[ext.Fun[Type0, Real]], R ext.Typed[ext.Fun2[Nat, Type0, Bool]]) Fact {
 	return th.Inst[Type0]().At(k, d, R)
 }
 
@@ -49,7 +50,7 @@ func (th lessEqAdd2Thm) DepName() string { return th.entry.Name }
 
 func (th lessEqAdd2Thm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessEqAdd2Thm) At(w, x, y, z Typed[Real]) Fact {
+func (th lessEqAdd2Thm) At(w, x, y, z ext.Typed[Real]) Fact {
 	return At(th.entry, w, x, y, z)
 }
 
@@ -61,7 +62,7 @@ func (th lessEqAdd2Thm) Read(instance any) lessEqAdd2Reading {
 	return lessEqAdd2Reading{fact: Read(th.entry, instance)}
 }
 
-func (th lessEqAdd2Reading) At(y, z Typed[Real]) Fact {
+func (th lessEqAdd2Reading) At(y, z ext.Typed[Real]) Fact {
 	return th.fact.At(y, z)
 }
 
@@ -73,7 +74,7 @@ func (th lessEqAddLeftThm) DepName() string { return th.entry.Name }
 
 func (th lessEqAddLeftThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessEqAddLeftThm) At(x, y, z Typed[Real]) Fact {
+func (th lessEqAddLeftThm) At(x, y, z ext.Typed[Real]) Fact {
 	return At(th.entry, x, y, z)
 }
 
@@ -85,7 +86,7 @@ func (th lessEqAddRightThm) DepName() string { return th.entry.Name }
 
 func (th lessEqAddRightThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessEqAddRightThm) At(x, y, z Typed[Real]) Fact {
+func (th lessEqAddRightThm) At(x, y, z ext.Typed[Real]) Fact {
 	return At(th.entry, x, y, z)
 }
 
@@ -97,7 +98,7 @@ func (th lessEqCancelMulLeftThm) DepName() string { return th.entry.Name }
 
 func (th lessEqCancelMulLeftThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessEqCancelMulLeftThm) At(x, y, z Typed[Real]) Fact {
+func (th lessEqCancelMulLeftThm) At(x, y, z ext.Typed[Real]) Fact {
 	return At(th.entry, x, y, z)
 }
 
@@ -109,7 +110,7 @@ func (th lessEqCancelMulRightThm) DepName() string { return th.entry.Name }
 
 func (th lessEqCancelMulRightThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessEqCancelMulRightThm) At(x, y, z Typed[Real]) Fact {
+func (th lessEqCancelMulRightThm) At(x, y, z ext.Typed[Real]) Fact {
 	return At(th.entry, x, y, z)
 }
 
@@ -121,7 +122,7 @@ func (th lessEqLessThanAdd2Thm) DepName() string { return th.entry.Name }
 
 func (th lessEqLessThanAdd2Thm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessEqLessThanAdd2Thm) At(w, x, y, z Typed[Real]) Fact {
+func (th lessEqLessThanAdd2Thm) At(w, x, y, z ext.Typed[Real]) Fact {
 	return At(th.entry, w, x, y, z)
 }
 
@@ -133,7 +134,7 @@ func (th lessEqLessThanAdd2Thm) Read(instance any) lessEqLessThanAdd2Reading {
 	return lessEqLessThanAdd2Reading{fact: Read(th.entry, instance)}
 }
 
-func (th lessEqLessThanAdd2Reading) At(y, z Typed[Real]) Fact {
+func (th lessEqLessThanAdd2Reading) At(y, z ext.Typed[Real]) Fact {
 	return th.fact.At(y, z)
 }
 
@@ -145,7 +146,7 @@ func (th lessEqLessThanTransThm) DepName() string { return th.entry.Name }
 
 func (th lessEqLessThanTransThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessEqLessThanTransThm) At(x, y, z Typed[Real]) Fact {
+func (th lessEqLessThanTransThm) At(x, y, z ext.Typed[Real]) Fact {
 	return At(th.entry, x, y, z)
 }
 
@@ -157,7 +158,7 @@ func (th lessEqLessThanTransThm) Read(instance any) lessEqLessThanTransReading {
 	return lessEqLessThanTransReading{fact: Read(th.entry, instance)}
 }
 
-func (th lessEqLessThanTransReading) At(z Typed[Real]) Fact {
+func (th lessEqLessThanTransReading) At(z ext.Typed[Real]) Fact {
 	return th.fact.At(z)
 }
 
@@ -169,7 +170,7 @@ func (th lessEqMul2Thm) DepName() string { return th.entry.Name }
 
 func (th lessEqMul2Thm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessEqMul2Thm) At(w, x, y, z Typed[Real]) Fact {
+func (th lessEqMul2Thm) At(w, x, y, z ext.Typed[Real]) Fact {
 	return At(th.entry, w, x, y, z)
 }
 
@@ -181,7 +182,7 @@ func (th lessEqMul2Thm) Read(instance any) lessEqMul2Reading {
 	return lessEqMul2Reading{fact: Read(th.entry, instance)}
 }
 
-func (th lessEqMul2Reading) At(y, z Typed[Real]) Fact {
+func (th lessEqMul2Reading) At(y, z ext.Typed[Real]) Fact {
 	return th.fact.At(y, z)
 }
 
@@ -193,7 +194,7 @@ func (th lessEqMulLeftThm) DepName() string { return th.entry.Name }
 
 func (th lessEqMulLeftThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessEqMulLeftThm) At(x, y, z Typed[Real]) Fact {
+func (th lessEqMulLeftThm) At(x, y, z ext.Typed[Real]) Fact {
 	return At(th.entry, x, y, z)
 }
 
@@ -205,7 +206,7 @@ func (th lessEqMulLeftThm) Read(instance any) lessEqMulLeftReading {
 	return lessEqMulLeftReading{fact: Read(th.entry, instance)}
 }
 
-func (th lessEqMulLeftReading) At(x Typed[Real]) Fact {
+func (th lessEqMulLeftReading) At(x ext.Typed[Real]) Fact {
 	return th.fact.At(x)
 }
 
@@ -217,7 +218,7 @@ func (th lessEqMulRightThm) DepName() string { return th.entry.Name }
 
 func (th lessEqMulRightThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessEqMulRightThm) At(x, y, z Typed[Real]) Fact {
+func (th lessEqMulRightThm) At(x, y, z ext.Typed[Real]) Fact {
 	return At(th.entry, x, y, z)
 }
 
@@ -229,7 +230,7 @@ func (th lessEqMulRightThm) Read(instance any) lessEqMulRightReading {
 	return lessEqMulRightReading{fact: Read(th.entry, instance)}
 }
 
-func (th lessEqMulRightReading) At(z Typed[Real]) Fact {
+func (th lessEqMulRightReading) At(z ext.Typed[Real]) Fact {
 	return th.fact.At(z)
 }
 
@@ -241,7 +242,7 @@ func (th lessEqMulRightEqThm) DepName() string { return th.entry.Name }
 
 func (th lessEqMulRightEqThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessEqMulRightEqThm) At(x, y, z Typed[Real]) Fact {
+func (th lessEqMulRightEqThm) At(x, y, z ext.Typed[Real]) Fact {
 	return At(th.entry, x, y, z)
 }
 
@@ -253,7 +254,7 @@ func (th lessEqNeg2Thm) DepName() string { return th.entry.Name }
 
 func (th lessEqNeg2Thm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessEqNeg2Thm) At(x, y Typed[Real]) Fact {
+func (th lessEqNeg2Thm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -265,7 +266,7 @@ func (th lessEqNegTotalThm) DepName() string { return th.entry.Name }
 
 func (th lessEqNegTotalThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessEqNegTotalThm) At(x Typed[Real]) Fact {
+func (th lessEqNegTotalThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -277,7 +278,7 @@ func (th lessEqOfEqThm) DepName() string { return th.entry.Name }
 
 func (th lessEqOfEqThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessEqOfEqThm) At(x, y Typed[Real]) Fact {
+func (th lessEqOfEqThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -297,7 +298,7 @@ func (th lessEqOfLessThanThm) DepName() string { return th.entry.Name }
 
 func (th lessEqOfLessThanThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessEqOfLessThanThm) At(x, y Typed[Real]) Fact {
+func (th lessEqOfLessThanThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -317,7 +318,7 @@ func (th lessEqReflThm) DepName() string { return th.entry.Name }
 
 func (th lessEqReflThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessEqReflThm) At(x Typed[Real]) Fact {
+func (th lessEqReflThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -329,7 +330,7 @@ func (th lessEqSelfAddLeftThm) DepName() string { return th.entry.Name }
 
 func (th lessEqSelfAddLeftThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessEqSelfAddLeftThm) At(x, y Typed[Real]) Fact {
+func (th lessEqSelfAddLeftThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -341,7 +342,7 @@ func (th lessEqSelfAddRightThm) DepName() string { return th.entry.Name }
 
 func (th lessEqSelfAddRightThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessEqSelfAddRightThm) At(x, y Typed[Real]) Fact {
+func (th lessEqSelfAddRightThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -353,7 +354,7 @@ func (th lessEqSplitThm) DepName() string { return th.entry.Name }
 
 func (th lessEqSplitThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessEqSplitThm) At(x, y Typed[Real]) Fact {
+func (th lessEqSplitThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -365,7 +366,7 @@ func (th lessEqSubAddLeftThm) DepName() string { return th.entry.Name }
 
 func (th lessEqSubAddLeftThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessEqSubAddLeftThm) At(x, y, z Typed[Real]) Fact {
+func (th lessEqSubAddLeftThm) At(x, y, z ext.Typed[Real]) Fact {
 	return At(th.entry, x, y, z)
 }
 
@@ -377,7 +378,7 @@ func (th lessEqSubAddRightThm) DepName() string { return th.entry.Name }
 
 func (th lessEqSubAddRightThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessEqSubAddRightThm) At(x, y, z Typed[Real]) Fact {
+func (th lessEqSubAddRightThm) At(x, y, z ext.Typed[Real]) Fact {
 	return At(th.entry, x, y, z)
 }
 
@@ -389,7 +390,7 @@ func (th lessThanAdd2Thm) DepName() string { return th.entry.Name }
 
 func (th lessThanAdd2Thm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessThanAdd2Thm) At(w, x, y, z Typed[Real]) Fact {
+func (th lessThanAdd2Thm) At(w, x, y, z ext.Typed[Real]) Fact {
 	return At(th.entry, w, x, y, z)
 }
 
@@ -401,7 +402,7 @@ func (th lessThanAdd2Thm) Read(instance any) lessThanAdd2Reading {
 	return lessThanAdd2Reading{fact: Read(th.entry, instance)}
 }
 
-func (th lessThanAdd2Reading) At(y, z Typed[Real]) Fact {
+func (th lessThanAdd2Reading) At(y, z ext.Typed[Real]) Fact {
 	return th.fact.At(y, z)
 }
 
@@ -413,7 +414,7 @@ func (th lessThanAddLeftThm) DepName() string { return th.entry.Name }
 
 func (th lessThanAddLeftThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessThanAddLeftThm) At(x, y, z Typed[Real]) Fact {
+func (th lessThanAddLeftThm) At(x, y, z ext.Typed[Real]) Fact {
 	return At(th.entry, x, y, z)
 }
 
@@ -425,7 +426,7 @@ func (th lessThanAddLeftImpThm) DepName() string { return th.entry.Name }
 
 func (th lessThanAddLeftImpThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessThanAddLeftImpThm) At(x, y, z Typed[Real]) Fact {
+func (th lessThanAddLeftImpThm) At(x, y, z ext.Typed[Real]) Fact {
 	return At(th.entry, x, y, z)
 }
 
@@ -437,7 +438,7 @@ func (th lessThanAddLeftImpThm) Read(instance any) lessThanAddLeftImpReading {
 	return lessThanAddLeftImpReading{fact: Read(th.entry, instance)}
 }
 
-func (th lessThanAddLeftImpReading) At(x Typed[Real]) Fact {
+func (th lessThanAddLeftImpReading) At(x ext.Typed[Real]) Fact {
 	return th.fact.At(x)
 }
 
@@ -449,7 +450,7 @@ func (th lessThanAddOneThm) DepName() string { return th.entry.Name }
 
 func (th lessThanAddOneThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessThanAddOneThm) At(x, y Typed[Real]) Fact {
+func (th lessThanAddOneThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -469,7 +470,7 @@ func (th lessThanAddRightThm) DepName() string { return th.entry.Name }
 
 func (th lessThanAddRightThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessThanAddRightThm) At(x, y, z Typed[Real]) Fact {
+func (th lessThanAddRightThm) At(x, y, z ext.Typed[Real]) Fact {
 	return At(th.entry, x, y, z)
 }
 
@@ -481,7 +482,7 @@ func (th lessThanAsymThm) DepName() string { return th.entry.Name }
 
 func (th lessThanAsymThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessThanAsymThm) At(x, y Typed[Real]) Fact {
+func (th lessThanAsymThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -493,7 +494,7 @@ func (th lessThanCancelMulLeftThm) DepName() string { return th.entry.Name }
 
 func (th lessThanCancelMulLeftThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessThanCancelMulLeftThm) At(x, y, z Typed[Real]) Fact {
+func (th lessThanCancelMulLeftThm) At(x, y, z ext.Typed[Real]) Fact {
 	return At(th.entry, x, y, z)
 }
 
@@ -505,7 +506,7 @@ func (th lessThanCancelMulRightThm) DepName() string { return th.entry.Name }
 
 func (th lessThanCancelMulRightThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessThanCancelMulRightThm) At(x, y, z Typed[Real]) Fact {
+func (th lessThanCancelMulRightThm) At(x, y, z ext.Typed[Real]) Fact {
 	return At(th.entry, x, y, z)
 }
 
@@ -517,7 +518,7 @@ func (th lessThanIrreflThm) DepName() string { return th.entry.Name }
 
 func (th lessThanIrreflThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessThanIrreflThm) At(x Typed[Real]) Fact {
+func (th lessThanIrreflThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -529,7 +530,7 @@ func (th lessThanLessEqAdd2Thm) DepName() string { return th.entry.Name }
 
 func (th lessThanLessEqAdd2Thm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessThanLessEqAdd2Thm) At(w, x, y, z Typed[Real]) Fact {
+func (th lessThanLessEqAdd2Thm) At(w, x, y, z ext.Typed[Real]) Fact {
 	return At(th.entry, w, x, y, z)
 }
 
@@ -541,7 +542,7 @@ func (th lessThanLessEqAdd2Thm) Read(instance any) lessThanLessEqAdd2Reading {
 	return lessThanLessEqAdd2Reading{fact: Read(th.entry, instance)}
 }
 
-func (th lessThanLessEqAdd2Reading) At(y, z Typed[Real]) Fact {
+func (th lessThanLessEqAdd2Reading) At(y, z ext.Typed[Real]) Fact {
 	return th.fact.At(y, z)
 }
 
@@ -553,7 +554,7 @@ func (th lessThanLessEqTransThm) DepName() string { return th.entry.Name }
 
 func (th lessThanLessEqTransThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessThanLessEqTransThm) At(x, y, z Typed[Real]) Fact {
+func (th lessThanLessEqTransThm) At(x, y, z ext.Typed[Real]) Fact {
 	return At(th.entry, x, y, z)
 }
 
@@ -565,7 +566,7 @@ func (th lessThanLessEqTransThm) Read(instance any) lessThanLessEqTransReading {
 	return lessThanLessEqTransReading{fact: Read(th.entry, instance)}
 }
 
-func (th lessThanLessEqTransReading) At(z Typed[Real]) Fact {
+func (th lessThanLessEqTransReading) At(z ext.Typed[Real]) Fact {
 	return th.fact.At(z)
 }
 
@@ -577,7 +578,7 @@ func (th lessThanMul2Thm) DepName() string { return th.entry.Name }
 
 func (th lessThanMul2Thm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessThanMul2Thm) At(w, x, y, z Typed[Real]) Fact {
+func (th lessThanMul2Thm) At(w, x, y, z ext.Typed[Real]) Fact {
 	return At(th.entry, w, x, y, z)
 }
 
@@ -589,7 +590,7 @@ func (th lessThanMul2Thm) Read(instance any) lessThanMul2Reading {
 	return lessThanMul2Reading{fact: Read(th.entry, instance)}
 }
 
-func (th lessThanMul2Reading) At(y, z Typed[Real]) Fact {
+func (th lessThanMul2Reading) At(y, z ext.Typed[Real]) Fact {
 	return th.fact.At(y, z)
 }
 
@@ -601,7 +602,7 @@ func (th lessThanMulLeftThm) DepName() string { return th.entry.Name }
 
 func (th lessThanMulLeftThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessThanMulLeftThm) At(x, y, z Typed[Real]) Fact {
+func (th lessThanMulLeftThm) At(x, y, z ext.Typed[Real]) Fact {
 	return At(th.entry, x, y, z)
 }
 
@@ -613,7 +614,7 @@ func (th lessThanMulLeftThm) Read(instance any) lessThanMulLeftReading {
 	return lessThanMulLeftReading{fact: Read(th.entry, instance)}
 }
 
-func (th lessThanMulLeftReading) At(x Typed[Real]) Fact {
+func (th lessThanMulLeftReading) At(x ext.Typed[Real]) Fact {
 	return th.fact.At(x)
 }
 
@@ -625,7 +626,7 @@ func (th lessThanMulRightThm) DepName() string { return th.entry.Name }
 
 func (th lessThanMulRightThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessThanMulRightThm) At(x, y, z Typed[Real]) Fact {
+func (th lessThanMulRightThm) At(x, y, z ext.Typed[Real]) Fact {
 	return At(th.entry, x, y, z)
 }
 
@@ -637,7 +638,7 @@ func (th lessThanMulRightThm) Read(instance any) lessThanMulRightReading {
 	return lessThanMulRightReading{fact: Read(th.entry, instance)}
 }
 
-func (th lessThanMulRightReading) At(z Typed[Real]) Fact {
+func (th lessThanMulRightReading) At(z ext.Typed[Real]) Fact {
 	return th.fact.At(z)
 }
 
@@ -649,7 +650,7 @@ func (th lessThanMulRightEqThm) DepName() string { return th.entry.Name }
 
 func (th lessThanMulRightEqThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessThanMulRightEqThm) At(x, y, z Typed[Real]) Fact {
+func (th lessThanMulRightEqThm) At(x, y, z ext.Typed[Real]) Fact {
 	return At(th.entry, x, y, z)
 }
 
@@ -661,7 +662,7 @@ func (th lessThanNeg2Thm) DepName() string { return th.entry.Name }
 
 func (th lessThanNeg2Thm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessThanNeg2Thm) At(x, y Typed[Real]) Fact {
+func (th lessThanNeg2Thm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -673,7 +674,7 @@ func (th lessThanNegTotalThm) DepName() string { return th.entry.Name }
 
 func (th lessThanNegTotalThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessThanNegTotalThm) At(x Typed[Real]) Fact {
+func (th lessThanNegTotalThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -685,7 +686,7 @@ func (th lessThanSelfAddRightThm) DepName() string { return th.entry.Name }
 
 func (th lessThanSelfAddRightThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessThanSelfAddRightThm) At(x, y Typed[Real]) Fact {
+func (th lessThanSelfAddRightThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -697,7 +698,7 @@ func (th lessThanSplitThm) DepName() string { return th.entry.Name }
 
 func (th lessThanSplitThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessThanSplitThm) At(x, y Typed[Real]) Fact {
+func (th lessThanSplitThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -709,7 +710,7 @@ func (th lessThanSubAddLeftThm) DepName() string { return th.entry.Name }
 
 func (th lessThanSubAddLeftThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessThanSubAddLeftThm) At(x, y, z Typed[Real]) Fact {
+func (th lessThanSubAddLeftThm) At(x, y, z ext.Typed[Real]) Fact {
 	return At(th.entry, x, y, z)
 }
 
@@ -721,7 +722,7 @@ func (th lessThanSubAddRightThm) DepName() string { return th.entry.Name }
 
 func (th lessThanSubAddRightThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessThanSubAddRightThm) At(x, y, z Typed[Real]) Fact {
+func (th lessThanSubAddRightThm) At(x, y, z ext.Typed[Real]) Fact {
 	return At(th.entry, x, y, z)
 }
 
@@ -733,7 +734,7 @@ func (th lessThanTransThm) DepName() string { return th.entry.Name }
 
 func (th lessThanTransThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessThanTransThm) At(x, y, z Typed[Real]) Fact {
+func (th lessThanTransThm) At(x, y, z ext.Typed[Real]) Fact {
 	return At(th.entry, x, y, z)
 }
 
@@ -745,7 +746,7 @@ func (th lessThanTransThm) Read(instance any) lessThanTransReading {
 	return lessThanTransReading{fact: Read(th.entry, instance)}
 }
 
-func (th lessThanTransReading) At(z Typed[Real]) Fact {
+func (th lessThanTransReading) At(z ext.Typed[Real]) Fact {
 	return th.fact.At(z)
 }
 
@@ -757,7 +758,7 @@ func (th lessThanTrichotomyThm) DepName() string { return th.entry.Name }
 
 func (th lessThanTrichotomyThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessThanTrichotomyThm) At(x, y Typed[Real]) Fact {
+func (th lessThanTrichotomyThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -769,7 +770,7 @@ func (th mulPosThm) DepName() string { return th.entry.Name }
 
 func (th mulPosThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th mulPosThm) At(x, y Typed[Real]) Fact {
+func (th mulPosThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -781,7 +782,7 @@ func (th negNegativeIffPositiveThm) DepName() string { return th.entry.Name }
 
 func (th negNegativeIffPositiveThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th negNegativeIffPositiveThm) At(x Typed[Real]) Fact {
+func (th negNegativeIffPositiveThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -793,7 +794,7 @@ func (th negNonnegativeIffNonpositiveThm) DepName() string { return th.entry.Nam
 
 func (th negNonnegativeIffNonpositiveThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th negNonnegativeIffNonpositiveThm) At(x Typed[Real]) Fact {
+func (th negNonnegativeIffNonpositiveThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -805,7 +806,7 @@ func (th negNonpositiveIffNonnegativeThm) DepName() string { return th.entry.Nam
 
 func (th negNonpositiveIffNonnegativeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th negNonpositiveIffNonnegativeThm) At(x Typed[Real]) Fact {
+func (th negNonpositiveIffNonnegativeThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -817,7 +818,7 @@ func (th negPositiveIffNegativeThm) DepName() string { return th.entry.Name }
 
 func (th negPositiveIffNegativeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th negPositiveIffNegativeThm) At(x Typed[Real]) Fact {
+func (th negPositiveIffNegativeThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -829,7 +830,7 @@ func (th nonzeroOfPositiveThm) DepName() string { return th.entry.Name }
 
 func (th nonzeroOfPositiveThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th nonzeroOfPositiveThm) At(x Typed[Real]) Fact {
+func (th nonzeroOfPositiveThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -841,7 +842,7 @@ func (th notEqualOfLessThanThm) DepName() string { return th.entry.Name }
 
 func (th notEqualOfLessThanThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th notEqualOfLessThanThm) At(x, y Typed[Real]) Fact {
+func (th notEqualOfLessThanThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -865,7 +866,7 @@ func (th notLessEqThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th notLessEqThm) At(x, y Typed[Real]) Fact {
+func (th notLessEqThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -877,7 +878,7 @@ func (th notLessThanThm) DepName() string { return th.entry.Name }
 
 func (th notLessThanThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th notLessThanThm) At(x, y Typed[Real]) Fact {
+func (th notLessThanThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -889,7 +890,7 @@ func (th numNonnegThm) DepName() string { return th.entry.Name }
 
 func (th numNonnegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th numNonnegThm) At(n Typed[Nat]) Fact {
+func (th numNonnegThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -901,7 +902,7 @@ func (th ofNumLessThanThm) DepName() string { return th.entry.Name }
 
 func (th ofNumLessThanThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th ofNumLessThanThm) At(m, n Typed[Nat]) Fact {
+func (th ofNumLessThanThm) At(m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n)
 }
 
@@ -917,7 +918,7 @@ func (th realGeDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th realGeDefThm) At(x, y Typed[Real]) Fact {
+func (th realGeDefThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -933,7 +934,7 @@ func (th realGtDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th realGtDefThm) At(x, y Typed[Real]) Fact {
+func (th realGtDefThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -945,7 +946,7 @@ func (th squareNonnegThm) DepName() string { return th.entry.Name }
 
 func (th squareNonnegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th squareNonnegThm) At(x Typed[Real]) Fact {
+func (th squareNonnegThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -957,7 +958,7 @@ func (th squarePosThm) DepName() string { return th.entry.Name }
 
 func (th squarePosThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th squarePosThm) At(x Typed[Real]) Fact {
+func (th squarePosThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -969,7 +970,7 @@ func (th subNonnegThm) DepName() string { return th.entry.Name }
 
 func (th subNonnegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th subNonnegThm) At(x, y Typed[Real]) Fact {
+func (th subNonnegThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -981,7 +982,7 @@ func (th subPosThm) DepName() string { return th.entry.Name }
 
 func (th subPosThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th subPosThm) At(x, y Typed[Real]) Fact {
+func (th subPosThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -993,7 +994,7 @@ func (th sumSquaresEqZeroThm) DepName() string { return th.entry.Name }
 
 func (th sumSquaresEqZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th sumSquaresEqZeroThm) At(x, y Typed[Real]) Fact {
+func (th sumSquaresEqZeroThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -1021,7 +1022,7 @@ func (th lessEqLeftNegThm) DepName() string { return th.entry.Name }
 
 func (th lessEqLeftNegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessEqLeftNegThm) At(x, y Typed[Real]) Fact {
+func (th lessEqLeftNegThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -1033,7 +1034,7 @@ func (th lessEqOrLessThanThm) DepName() string { return th.entry.Name }
 
 func (th lessEqOrLessThanThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessEqOrLessThanThm) At(x, y Typed[Real]) Fact {
+func (th lessEqOrLessThanThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -1045,7 +1046,7 @@ func (th lessEqRightNegThm) DepName() string { return th.entry.Name }
 
 func (th lessEqRightNegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessEqRightNegThm) At(x, y Typed[Real]) Fact {
+func (th lessEqRightNegThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -1057,7 +1058,7 @@ func (th lessEqSelfNegThm) DepName() string { return th.entry.Name }
 
 func (th lessEqSelfNegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessEqSelfNegThm) At(x Typed[Real]) Fact {
+func (th lessEqSelfNegThm) At(x ext.Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
@@ -1069,7 +1070,7 @@ func (th lessThanLeftNegThm) DepName() string { return th.entry.Name }
 
 func (th lessThanLeftNegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessThanLeftNegThm) At(x, y Typed[Real]) Fact {
+func (th lessThanLeftNegThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -1081,7 +1082,7 @@ func (th lessThanLessEqAsymThm) DepName() string { return th.entry.Name }
 
 func (th lessThanLessEqAsymThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessThanLessEqAsymThm) At(x, y Typed[Real]) Fact {
+func (th lessThanLessEqAsymThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -1093,7 +1094,7 @@ func (th lessThanRightNegThm) DepName() string { return th.entry.Name }
 
 func (th lessThanRightNegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lessThanRightNegThm) At(x, y Typed[Real]) Fact {
+func (th lessThanRightNegThm) At(x, y ext.Typed[Real]) Fact {
 	return At(th.entry, x, y)
 }
 
@@ -1105,6 +1106,6 @@ func (th ofNumGreaterThanThm) DepName() string { return th.entry.Name }
 
 func (th ofNumGreaterThanThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th ofNumGreaterThanThm) At(m, n Typed[Nat]) Fact {
+func (th ofNumGreaterThanThm) At(m, n ext.Typed[Nat]) Fact {
 	return At(th.entry, m, n)
 }

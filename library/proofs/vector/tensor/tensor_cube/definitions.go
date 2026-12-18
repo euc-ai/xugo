@@ -64,7 +64,7 @@ var CubeBoundaryNearDef = cubeBoundaryNearDefThm{family.Define(registry.DefEntry
 
 var CubeBoundaryDef = cubeBoundaryDefThm{family.Define(registry.DefEntry{
 	Name:  "CubeBoundaryDef",
-	Key:   "prop_c03e8162c08f6a08",
+	Key:   "prop_a1440458a2b0e6ae",
 	Deps:  []registry.EntryLike{},
 	Const: "cube_boundary",
 	Type: "field_ops(complex) → " +
@@ -82,7 +82,7 @@ var CubeBoundaryDef = cubeBoundaryDefThm{family.Define(registry.DefEntry{
 			"    cube_boundary(K, B, H, A, e) ⇔ " +
 			"    finite(B) ∧ " +
 			"    2 ≤ card(B) ∧ " +
-			"    B ⊆ {x:num → real | vec⟨2⟩(real_of_num(0), x)} ∧ " +
+			"    B ⊆ vec_plane ∧ " +
 			"    finite(A) ∧ " +
 			"    (∀X:site_tensor(complex, num → real). " +
 			"        X ∈ A ⇒ site_tensor_on(field_ring(K), B, X) ∧ site_nonzero(complex_ring, X)) ∧ " +

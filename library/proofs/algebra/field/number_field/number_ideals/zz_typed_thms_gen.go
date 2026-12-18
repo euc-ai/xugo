@@ -7,6 +7,7 @@
 package number_ideals
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -36,7 +37,7 @@ func (th numberFractionalIdealsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th numberFractionalIdealsThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], I Typed[Set[Type0]]) Fact {
+func (th numberFractionalIdealsThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], I ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, I)
 }
 
@@ -51,7 +52,7 @@ func (th numberFractionalIdealsThm) Read[S interface {
 	return numberFractionalIdealsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th numberFractionalIdealsReading[Car0]) At[Type0 TypePhantom](I Typed[Set[Type0]]) Fact {
+func (th numberFractionalIdealsReading[Car0]) At[Type0 TypePhantom](I ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(I)
 }
 
@@ -67,7 +68,7 @@ func (th numberRingFactorizationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th numberRingFactorizationThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], I Typed[Set[Type0]]) Fact {
+func (th numberRingFactorizationThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]], I ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(L, I)
 }
 
@@ -82,6 +83,33 @@ func (th numberRingFactorizationThm) Read[S interface {
 	return numberRingFactorizationReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th numberRingFactorizationReading[Car0]) At[Type0 TypePhantom](I Typed[Set[Type0]]) Fact {
+func (th numberRingFactorizationReading[Car0]) At[Type0 TypePhantom](I ext.Typed[ext.Set[Type0]]) Fact {
 	return th.fact.At(I)
+}
+
+type unitIdealExponentsThm struct{ entry *registry.ProofEntry }
+
+func (th unitIdealExponentsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th unitIdealExponentsThm) DepName() string { return th.entry.Name }
+
+func (th unitIdealExponentsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th unitIdealExponentsThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th unitIdealExponentsThm) At[Type0 TypePhantom](L ext.Typed[FieldOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(L)
+}
+
+type unitIdealExponentsReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th unitIdealExponentsReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th unitIdealExponentsThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) unitIdealExponentsReading[Car0] {
+	return unitIdealExponentsReading[Car0]{fact: Read(th.entry, instance)}
 }

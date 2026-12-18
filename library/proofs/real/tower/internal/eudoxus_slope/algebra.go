@@ -285,8 +285,8 @@ var AddSym = addSymThm{family.Add(registry.ProofEntry{
 			lemma2 := ctx.Lemma("∀x y:nadd. "+
 				"    mk_nadd(λn:num. dest_nadd(x, n) + dest_nadd(y, n)) = "+
 				"    mk_nadd(λn:num. dest_nadd(y, n) + dest_nadd(x, n))",
-				func(a *Argument) {
-					a.Do(StripQuant(), Congr(), CiteNode(lemma1))
+				func(a *Argument, x, y Term) {
+					a.Do(Congr(), CiteNode(lemma1))
 				})
 
 			// lemma3: ⊢ ∀x y. nadd_eq(mk_nadd(λn. ...), mk_nadd(λn. ...))
@@ -347,10 +347,7 @@ var AddAssoc = addAssocThm{family.Add(registry.ProofEntry{
 			x := ctx.Var("x", MakeType("nadd"))
 			y := ctx.Var("y", MakeType("nadd"))
 			z := ctx.Var("z", MakeType("nadd"))
-			// The goal's Skolem constants, minted by its StripQuant below.
-			x_0 := ctx.Var("x_0", MakeType("nadd"))
-			y_0 := ctx.Var("y_0", MakeType("nadd"))
-			z_0 := ctx.Var("z_0", MakeType("nadd"))
+			// The goal's evaluation point, minted by its StripQuant below.
 			n_0 := ctx.Var("n_0", NumType)
 
 			// lemma1: x, y, z : nadd, n : num
@@ -384,17 +381,16 @@ var AddAssoc = addAssocThm{family.Add(registry.ProofEntry{
 			// goal: the pointwise defect from lemma1 is zero, so B := 0 witnesses
 			// the slope-equivalence bound.
 			return ctx.Theorem(headline,
-				func(a *Argument) {
+				func(a *Argument, x, y, z Term) {
 					a.Do(
-						StripQuant(), // fix the slopes x₀, y₀, z₀
 						// Unfold nadd_eq: ⊢ ∃B.∀n. nat_dist(LHS(n), RHS(n)) ≤ B.
 						Unfold(NaddEqDef),
 						// The defect is identically zero, so B := 0 bounds it.
 						Witness(ctx.Numeral(0)),
 						StripQuant(), // fix the evaluation point n₀
-						// lemma1 at (x₀, y₀, z₀, n₀) equates the two dests, and
+						// lemma1 at (x, y, z, n₀) equates the two dests, and
 						// equal numbers have distance 0, so the bound holds.
-						ByArith(At(lemma1, x_0, y_0, z_0, n_0)),
+						ByArith(At(lemma1, x, y, z, n_0)),
 					)
 				})
 		}),
@@ -964,11 +960,7 @@ var MulAssoc = mulAssocThm{family.Add(registry.ProofEntry{
 			x := ctx.Var("x", MakeType("nadd"))
 			y := ctx.Var("y", MakeType("nadd"))
 			z := ctx.Var("z", MakeType("nadd"))
-			// The goal's Skolem constants: x_0/y_0/z_0 are declared at nadd here
-			// and at num elsewhere in the family, so they stay per-member.
-			x_0 := ctx.Var("x_0", MakeType("nadd"))
-			y_0 := ctx.Var("y_0", MakeType("nadd"))
-			z_0 := ctx.Var("z_0", MakeType("nadd"))
+			// The goal's evaluation point, minted by its StripQuant below.
 			n_0 := ctx.Var("n_0", NumType)
 
 			// lemma1: x, y, z : nadd, n : num
@@ -1004,23 +996,22 @@ var MulAssoc = mulAssocThm{family.Add(registry.ProofEntry{
 			// the slope-equivalence bound; nat_monus.DistRefl + ZeroLessEq discharge 0 ≤ 0
 			// without touching arith.
 			return ctx.Theorem(headline,
-				func(a *Argument) {
+				func(a *Argument, x, y, z Term) {
 					a.Do(
-						StripQuant(), // fix the slopes x₀, y₀, z₀
 						// Unfold nadd_eq: ⊢ ∃B.∀n. nat_dist(LHS(n), RHS(n)) ≤ B.
 						Unfold(NaddEqDef),
 						// The defect is identically zero, so B := 0 bounds it.
 						Witness(ctx.Numeral(0)),
 						StripQuant(), // fix the evaluation point n₀
-						// lemma1 at (x₀, y₀, z₀, n₀) equates the two dests.
-						Cite(lemma1, x_0, y_0, z_0, n_0),
+						// lemma1 at (x, y, z, n₀) equates the two dests.
+						Cite(lemma1, x, y, z, n_0),
 						// Residual: nat_dist(t, t) ≤ 0. The t here is the goal's own LEFT
-						// dest, dest_nadd(x₀ * (y₀ * z₀), n₀) — the triple composition
-						// x₀(y₀(z₀(n₀))) is lemma1's internal waypoint and is not
+						// dest, dest_nadd(x * (y * z), n₀) — the triple composition
+						// x(y(z(n₀))) is lemma1's internal waypoint and is not
 						// visible at this leaf, where all lemma1 contributes is that
 						// the two dests are equal. nat_monus.DistRefl at that t gives
 						// nat_dist((t, t)) = 0; nat_order.ZeroLessEq at 0 gives 0 ≤ 0.
-						Cite(nat_monus.DistRefl, v.at(v.NaddMul.Apply(x_0, v.NaddMul.Apply(y_0, z_0)), n_0)),
+						Cite(nat_monus.DistRefl, v.at(v.NaddMul.Apply(x, v.NaddMul.Apply(y, z)), n_0)),
 						Cite(nat_order.ZeroLessEq, ctx.Numeral(0)),
 						CnfRefute(),
 					)
@@ -1065,11 +1056,6 @@ var MulLeftId = mulLeftIdThm{family.Add(registry.ProofEntry{
 			v := ops(ctx)
 			one := ctx.Numeral(1) // argument of nadd_of_num and the multiplier we erase
 
-			// x₀ — the outer ∀x; n₀ — the point (lemma1) / the evaluation
-			// point at which the pointwise defect is measured (goal).
-			x_0 := ctx.Var("x_0", MakeType("nadd"))
-			n_0 := ctx.Var("n_0", NumType)
-
 			// lemma1: x : nadd, n : num
 			//
 			//	⊢ dest_nadd((nadd_of_num(1) * x), n) = dest_nadd(x, n)
@@ -1080,27 +1066,25 @@ var MulLeftId = mulLeftIdThm{family.Add(registry.ProofEntry{
 			// into `1 · ·`; nat_arith.MulClauses contributes `n = 1 · n` which erases
 			// the leading `1·` from both sides propositionally.
 			//
-			// The binders peel to Skolems (x_0, n_0), so the three facts
-			// below are ground instances.
+			// The binders are bound at x and n, so the three facts below are
+			// ground instances.
 			lemma1 := ctx.Lemma("∀x:nadd. ∀n:num. dest_nadd(nadd_of_num(1) * x, n) = dest_nadd(x, n)",
-				func(a *Argument) {
-					a.Do(StripQuant())
+				func(a *Argument, x, n Term) {
 					a.Show(
 						"the leading 1· erases pointwise: Mul opens the composition, OfNum "+
 							"reads nadd_of_num(1) at a point as 1·(that point), and 1·n = n",
 						By(
 							Normalized,
-							At(Mul, n_0, v.NaddOfNum.Apply(one), x_0),
-							At(OfNum, one, v.at(x_0, n_0)),
+							At(Mul, n, v.NaddOfNum.Apply(one), x),
+							At(OfNum, one, v.at(x, n)),
 							nat_arith.MulClauses))
 				})
 
 			// goal: the pointwise defect from lemma1 is zero, so B := 0 witnesses
 			// the slope-equivalence bound; nat_monus.DistRefl + ZeroLessEq discharge 0 ≤ 0.
 			return ctx.Theorem(headline,
-				func(a *Argument) {
+				func(a *Argument, x Term) {
 					a.Do(
-						StripQuant(), // fix the slope x₀
 						// Unfold nadd_eq: ⊢ ∃B.∀n. nat_dist(LHS(n), RHS(n)) ≤ B.
 						Unfold(NaddEqDef),
 						// The defect is identically zero, so B := 0 bounds it.
@@ -1791,26 +1775,23 @@ var recipCauchy = recipCauchyThm{family.Add(registry.ProofEntry{
 			// since the defect vanishes at the origin, nat_order.BoundsNotZero
 			// upgrades affine to linear, and its constant C₀ is the witness.
 			zero := ctx.Numeral(0)
-			// The top strips its own ∀x; with the ambient x taken by the
-			// estimate sections, the fresh instance is named x₀.
-			x0 := ctx.Var("x_0", MakeType("nadd"))
-			dAt := func(i, j Term) *TermWrapper {
-				return v.d(v.mul(i, v.NaddRinv.Apply(x0, j)), v.mul(j, v.NaddRinv.Apply(x0, i)))
-			}
-			goalD := dAt(m_0, n_0)
-			goalDflip := dAt(n_0, m_0)
 			goalMpn := v.sum(m_0, n_0)
 			affA := v.sum(B_0, A_0) // the affine slope B₀ + A₀
 
 			return ctx.Theorem(headline,
-				func(a *Argument) {
-					a.Do(StripQuant())     // fix the slope x₀
-					xNonzero := a.Assume() // assume x₀ ≁ 0
+				func(a *Argument, x Term, xNonzero Fact) {
+					// The reciprocal defect of x at (m₀, n₀), and flipped.
+					dAt := func(i, j Term) *TermWrapper {
+						return v.d(v.mul(i, v.NaddRinv.Apply(x, j)), v.mul(j, v.NaddRinv.Apply(x, i)))
+					}
+					goalD := dAt(m_0, n_0)
+					goalDflip := dAt(n_0, m_0)
+
 					// The large leg at our x — its premise is ours — Skolemized
 					// at its bound B₀ and threshold N₀.
-					_, _, liBody := a.Unpack2(GroupPremises(xNonzero, At(largeIndex, x0)))
+					_, _, liBody := a.Unpack2(GroupPremises(xNonzero, At(largeIndex, x)))
 					// The small leg at exactly that threshold: A₀, B₁.
-					_, _, siBody := a.Unpack2(GroupPremises(xNonzero, At(smallIndex, x0, N_0)))
+					_, _, siBody := a.Unpack2(GroupPremises(xNonzero, At(smallIndex, x, N_0)))
 
 					a.Do(
 						// The affine claim, ∀-closed over m, n.
@@ -1822,14 +1803,14 @@ var recipCauchy = recipCauchyThm{family.Add(registry.ProofEntry{
 								origin := b.Have(
 									"the defect vanishes at the origin — both arguments are the same term",
 									MakeProp(
-										v.d(v.mul(zero, v.NaddRinv.Apply(x0, zero)), v.mul(zero, v.NaddRinv.Apply(x0, zero))).Eq(zero)),
+										v.d(v.mul(zero, v.NaddRinv.Apply(x, zero)), v.mul(zero, v.NaddRinv.Apply(x, zero))).Eq(zero)),
 									Cite(nat_monus.DistRefl))
 								// The cross defect of the reciprocal estimate as a
 								// function of both indices — the object every leg of
 								// this proof bounds.
 								crossDefect := m.To(n.To(v.d(
-									v.mul(m, v.NaddRinv.Apply(x0, n)),
-									v.mul(n, v.NaddRinv.Apply(x0, m)))))
+									v.mul(m, v.NaddRinv.Apply(x, n)),
+									v.mul(n, v.NaddRinv.Apply(x, m)))))
 
 								// nat_order.BoundsNotZero at the defect function: its
 								// two guards — the origin value and the affine claim,

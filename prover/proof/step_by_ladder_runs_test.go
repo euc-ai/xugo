@@ -17,6 +17,7 @@ import (
 	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/prop"
 	"github.com/stretchr/testify/require"
+	"google.golang.org/protobuf/proto"
 )
 
 // zpConst and zqConst are test-local opaque predicates (constantly true
@@ -409,6 +410,75 @@ func TestByLadder_AStoredPlanTheLeafDoesNotCloseOnIsNotPassedOver(t *testing.T) 
 	requireFirstRun(t, route)
 	require.Same(t, plan, onlyPlan(t, st), "the stored plan stands: no run of the rung grounded afresh")
 	require.Len(t, st.Proofs(), 1, "the bare retry's certificate")
+}
+
+// TestByLadder_AStoredPlanThatNoLongerLandsOnItsKeyIsPassedOver: the
+// store holds, for the leaf, a plan whose steps no longer land on the
+// conditioned key it records — the recording of another leaf under this
+// one's key, or of a stage that conditioned otherwise; here, the plan of
+// a pruning stage with two of its groundings lost. A live run passes
+// over it with the leaf as it stood: the stage grounds afresh, the rung
+// closes in its first run, and the close's plan takes the stored one's
+// place, so the recording replays. A strict replay stops at it: its
+// recording no longer reproduces.
+func TestByLadder_AStoredPlanThatNoLongerLandsOnItsKeyIsPassedOver(t *testing.T) {
+	goal := lawElsewhereFixture(t, true)
+	law := forallHypOver(t, goal, "zz_kept_wide_p")
+	// stored is a store holding the plan, and the plan.
+	stored := func() (*MemoryCNFStore, *ByConditionPlanProto) {
+		st := NewMemoryCNFStore()
+		require.False(t, recordPruned(t, st, goal), "the pruned leaf does not close: the store holds no certificate")
+		lost := proto.Clone(onlyPlan(t, st)).(*ByConditionPlanProto)
+		require.Len(t, lost.Groundings, 3, "each law grounded at a")
+		lost.Groundings = lost.Groundings[:1]
+		for key := range st.Plans() {
+			st.WritePlan(key, lost)
+		}
+		return st, lost
+	}
+
+	st, _ := stored()
+	env := ladderRunsEnv(t)
+	env.ProofService.CNFStore = st
+	c := &conditioner{env: env, ctx: t.Context(), s4: &byS4State{}}
+	root := CreateGoalStack(goal)
+	c.conditionLeaf(root, conditionOpts{ground: true})
+	leaf := byWorkingLeaf(root, nil)
+	require.Same(t, root.Child(0), leaf, "one step on the leaf, the fresh grounding's: the stored plan's were not run")
+	require.True(t, leaf.Goal.HasHyp(law), "the law the stored plan replaces stands")
+	require.Equal(t, goal.NumHyps()+3, leaf.Goal.NumHyps(), "beside each law's instance at a")
+	require.Len(t, c.s4.pending, 1, "and the grounding is the close's to record")
+	require.Contains(t, strings.Join(c.s4.describe, "\n"), "passed over the stored conditioning plan",
+		"the stage's account names the plan it passed over")
+
+	st, lost := stored()
+	live := ladderRunsEnv(t)
+	live.ProofService.CNFStore = st
+	closed, route := byRoute(t, live, goal)
+	require.True(t, closed, "the By closes")
+	requireFirstRun(t, route)
+	fresh := onlyPlan(t, st)
+	require.NotSame(t, lost, fresh, "the close's plan takes the stored one's place")
+	require.Len(t, fresh.Groundings, 3, "each law grounded at a")
+	require.Empty(t, fresh.Replaced, "and none replaced")
+
+	replay := ladderRunsEnv(t)
+	replay.ProofService.CNFStore = st
+	replay.RequireCNFCacheHit = true
+	closed, _ = byRoute(t, replay, goal)
+	require.True(t, closed, "strict replay applies the plan the live run left and reads its certificate")
+
+	st, lost = stored()
+	strict := ladderRunsEnv(t)
+	strict.ProofService.CNFStore = st
+	strict.RequireCNFCacheHit = true
+	failure := func() (r any) {
+		defer func() { r = recover() }()
+		byRoute(t, strict, goal)
+		return nil
+	}()
+	require.Contains(t, anyToString(failure), "re-record the member", "a strict replay stops at the plan")
+	require.Same(t, lost, onlyPlan(t, st), "which stands")
 }
 
 // TestGroundStage_TheWideClosersStagePassesOverAPlanThatReplaces: the

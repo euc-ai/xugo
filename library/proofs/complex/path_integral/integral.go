@@ -746,3 +746,121 @@ var ComplexNewtonLeibniz = complexNewtonLeibnizThm{family.Add(registry.ProofEntr
 					ComplexNewtonLeibnizOffFinite.At(G, g, a, b, I, arg.TermAs[Set[Real]]("∅"))))
 		}),
 })}
+
+// ComplexIntegralCongruence — two integrands that agree on the interval have
+// the same integral: their real and imaginary parts agree there.
+var ComplexIntegralCongruence = complexIntegralCongruenceThm{family.Add(registry.ProofEntry{
+	Name: "ComplexIntegralCongruence",
+	Key:  "prop_f6822efe38540f10",
+	Build: family.Theorem(Statement{
+		Binders:    "∀f g:(real → complex). ∀a b:real.",
+		Hypotheses: []string{"∀t:real. min(a, b) ≤ t ∧ t ≤ max(a, b) ⇒ f(t) = g(t)"},
+		Conclusion: "complex_integral(f, a, b) = complex_integral(g, a, b)",
+	}, func(arg *Argument, f, g *Arrow[Real, Complex], a, b *Expr[Real], agree Fact) {
+		realParts := arg.Have(
+			"the real parts agree on the interval",
+			"∀t:real. min(a, b) ≤ t ∧ t ≤ max(a, b) ⇒ re(f(t)) = re(g(t))",
+			Derive(func(c *Argument) {
+				t := c.FixAs[Real]("t")
+				inside := c.Assume()
+				c.Show(
+					"f(t) = g(t)",
+					ByArith(GroupPremises(inside, agree.At(t))))
+			}))
+		imaginaryParts := arg.Have(
+			"and so do the imaginary parts",
+			"∀t:real. min(a, b) ≤ t ∧ t ≤ max(a, b) ⇒ im(f(t)) = im(g(t))",
+			Derive(func(c *Argument) {
+				t := c.FixAs[Real]("t")
+				inside := c.Assume()
+				c.Show(
+					"f(t) = g(t)",
+					ByArith(GroupPremises(inside, agree.At(t))))
+			}))
+		realIntegral := arg.Have(
+			"so the real parts have one integral",
+			"real_integral(λt:real. re(f(t)), a, b) = real_integral(λt:real. re(g(t)), a, b)",
+			By(
+				realParts,
+				real_integral.IntegralCongruence.At(
+					arg.TermAs[Fun[Real, Real]]("λt:real. re(f(t))"),
+					arg.TermAs[Fun[Real, Real]]("λt:real. re(g(t))"),
+					a,
+					b)))
+		imaginaryIntegral := arg.Have(
+			"and so do the imaginary parts",
+			"real_integral(λt:real. im(f(t)), a, b) = real_integral(λt:real. im(g(t)), a, b)",
+			By(
+				imaginaryParts,
+				real_integral.IntegralCongruence.At(
+					arg.TermAs[Fun[Real, Real]]("λt:real. im(f(t))"),
+					arg.TermAs[Fun[Real, Real]]("λt:real. im(g(t))"),
+					a,
+					b)))
+		arg.Do(Unfold(ComplexIntegralDef), realIntegral.Rw(), imaginaryIntegral.Rw(), Basic())
+	}),
+})}
+
+// ComplexIntegralSubstitution — the substitution u = g(t) in a complex
+// integral: ∫_a^b F(g(t))·g'(t) dt = ∫_{g(a)}^{g(b)} F(u) du when g is
+// differentiable on ⟦a, b⟧ with continuous derivative and maps it inside an
+// interval on whose closure F is continuous. The real factor g'(t) passes
+// through the real and imaginary parts, each of which substitutes by
+// IntegralSubstitution.
+var ComplexIntegralSubstitution = complexIntegralSubstitutionThm{family.Add(registry.ProofEntry{
+	Name: "ComplexIntegralSubstitution",
+	Key:  "prop_ac2745a4ff8aa653",
+	Build: family.Theorem(Statement{
+		Binders: "∀F:(real → complex). ∀g g':(real → real). ∀a b l r:real.",
+		Hypotheses: []string{
+			"a ≤ b",
+			"∀t:real. a ≤ t ∧ t ≤ b ⇒ real_derivative_at(g, t, g'(t)) ∧ l < g(t) ∧ g(t) < r",
+			"real_continuous_on(⟦a, b⟧, g')",
+			"real_continuous_on(⟦l, r⟧, λu:real. re(F(u)))",
+			"real_continuous_on(⟦l, r⟧, λu:real. im(F(u)))",
+		},
+		Conclusion: "complex_integral(λt:real. F(g(t)) * &g'(t), a, b) = complex_integral(F, g(a), g(b))",
+	}, func(
+		arg *Argument,
+		F *Arrow[Real, Complex],
+		g, gPrime *Arrow[Real, Real],
+		a, b, l, r *Expr[Real],
+		ordered, inside, gPrimeContinuous, realContinuous, imaginaryContinuous Fact,
+	) {
+		realPart := arg.Have(
+			"the real part of F(g(t))·g'(t) is Re F(g(t))·g'(t)",
+			"∀t:real. re(F(g(t)) * &g'(t)) = re(F(g(t))) * g'(t)",
+			Derive(func(b *Argument) {
+				b.FixAs[Real]("t")
+				b.Show(
+					"a real factor scales both parts",
+					ByArith(
+						complex_field.PartsMul.At(b.TermAs[Complex]("F(g(t))"), b.TermAs[Complex]("&g'(t)")),
+						complex_field.PartsOfReal.At(b.TermAs[Real]("g'(t)"))))
+			}))
+		imaginaryPart := arg.Have(
+			"and its imaginary part is Im F(g(t))·g'(t)",
+			"∀t:real. im(F(g(t)) * &g'(t)) = im(F(g(t))) * g'(t)",
+			Derive(func(b *Argument) {
+				b.FixAs[Real]("t")
+				b.Show(
+					"a real factor scales both parts",
+					ByArith(
+						complex_field.PartsMul.At(b.TermAs[Complex]("F(g(t))"), b.TermAs[Complex]("&g'(t)")),
+						complex_field.PartsOfReal.At(b.TermAs[Real]("g'(t)"))))
+			}))
+		arg.Do(Unfold(ComplexIntegralDef), Simp(Fwd(realPart), Fwd(imaginaryPart)))
+		arg.Show(
+			"each part substitutes",
+			By(
+				ordered,
+				inside,
+				gPrimeContinuous,
+				realContinuous,
+				imaginaryContinuous,
+				real_integral.IntegralSubstitution.At(
+					arg.TermAs[Fun[Real, Real]]("λu:real. re(F(u))"), g, gPrime, a, b, l, r),
+				real_integral.IntegralSubstitution.At(
+					arg.TermAs[Fun[Real, Real]]("λu:real. im(F(u))"), g, gPrime, a, b, l, r)))
+	}),
+})}

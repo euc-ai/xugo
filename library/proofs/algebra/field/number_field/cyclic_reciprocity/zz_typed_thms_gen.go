@@ -8,6 +8,7 @@ package cyclic_reciprocity
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/symmetric_group"
@@ -36,7 +37,7 @@ func (th annihilatorPowerDescentThm) DepName() string { return th.entry.Name }
 
 func (th annihilatorPowerDescentThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th annihilatorPowerDescentThm) At(F Typed[FieldOps[Complex]], ρ Typed[Fun[Permutation[Complex], Complex]], ψ Typed[Fun[Prod[Fun[Set[Complex], Complex], Fun[Fun[Complex, Complex], Complex]], Complex]]) Fact {
+func (th annihilatorPowerDescentThm) At(F ext.Typed[FieldOps[Complex]], ρ ext.Typed[ext.Fun[Permutation[Complex], Complex]], ψ ext.Typed[ext.Fun[ext.Prod[ext.Fun[ext.Set[Complex], Complex], ext.Fun[ext.Fun[Complex, Complex], Complex]], Complex]]) Fact {
 	return At(th.entry, F, ρ, ψ)
 }
 
@@ -48,7 +49,7 @@ func (th annihilatorPowerDescentThm) Read(instance any) annihilatorPowerDescentR
 	return annihilatorPowerDescentReading{fact: Read(th.entry, instance)}
 }
 
-func (th annihilatorPowerDescentReading) At(ρ Typed[Fun[Permutation[Complex], Complex]], ψ Typed[Fun[Prod[Fun[Set[Complex], Complex], Fun[Fun[Complex, Complex], Complex]], Complex]]) Fact {
+func (th annihilatorPowerDescentReading) At(ρ ext.Typed[ext.Fun[Permutation[Complex], Complex]], ψ ext.Typed[ext.Fun[ext.Prod[ext.Fun[ext.Set[Complex], Complex], ext.Fun[ext.Fun[Complex, Complex], Complex]], Complex]]) Fact {
 	return th.fact.At(ρ, ψ)
 }
 
@@ -64,7 +65,7 @@ func (th cyclicArtinDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th cyclicArtinDefThm) At(F, E Typed[FieldOps[Complex]], u Typed[Fun[Prod[Fun[Set[Complex], Complex], Fun[Fun[Complex, Complex], Complex]], Permutation[Complex]]]) Fact {
+func (th cyclicArtinDefThm) At(F, E ext.Typed[FieldOps[Complex]], u ext.Typed[ext.Fun[ext.Prod[ext.Fun[ext.Set[Complex], Complex], ext.Fun[ext.Fun[Complex, Complex], Complex]], Permutation[Complex]]]) Fact {
 	return At(th.entry, F, E, u)
 }
 
@@ -76,7 +77,7 @@ func (th cyclicCharactersThm) DepName() string { return th.entry.Name }
 
 func (th cyclicCharactersThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cyclicCharactersThm) At(F, E Typed[FieldOps[Complex]], u Typed[Fun[Prod[Fun[Set[Complex], Complex], Fun[Fun[Complex, Complex], Complex]], Permutation[Complex]]], ρ Typed[Fun[Permutation[Complex], Complex]]) Fact {
+func (th cyclicCharactersThm) At(F, E ext.Typed[FieldOps[Complex]], u ext.Typed[ext.Fun[ext.Prod[ext.Fun[ext.Set[Complex], Complex], ext.Fun[ext.Fun[Complex, Complex], Complex]], Permutation[Complex]]], ρ ext.Typed[ext.Fun[Permutation[Complex], Complex]]) Fact {
 	return At(th.entry, F, E, u, ρ)
 }
 
@@ -88,7 +89,7 @@ func (th cyclicCharactersThm) Read(instance any) cyclicCharactersReading {
 	return cyclicCharactersReading{fact: Read(th.entry, instance)}
 }
 
-func (th cyclicCharactersReading) At(u Typed[Fun[Prod[Fun[Set[Complex], Complex], Fun[Fun[Complex, Complex], Complex]], Permutation[Complex]]], ρ Typed[Fun[Permutation[Complex], Complex]]) Fact {
+func (th cyclicCharactersReading) At(u ext.Typed[ext.Fun[ext.Prod[ext.Fun[ext.Set[Complex], Complex], ext.Fun[ext.Fun[Complex, Complex], Complex]], Permutation[Complex]]], ρ ext.Typed[ext.Fun[Permutation[Complex], Complex]]) Fact {
 	return th.fact.At(u, ρ)
 }
 
@@ -100,7 +101,7 @@ func (th cyclicReciprocityThm) DepName() string { return th.entry.Name }
 
 func (th cyclicReciprocityThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cyclicReciprocityThm) At(F, E Typed[FieldOps[Complex]]) Fact {
+func (th cyclicReciprocityThm) At(F, E ext.Typed[FieldOps[Complex]]) Fact {
 	return At(th.entry, F, E)
 }
 
@@ -120,7 +121,7 @@ func (th cyclotomicLawThm) DepName() string { return th.entry.Name }
 
 func (th cyclotomicLawThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cyclotomicLawThm) At(F Typed[FieldOps[Complex]], ρ Typed[Fun[Permutation[Complex], Complex]], m Typed[Nat]) Fact {
+func (th cyclotomicLawThm) At(F ext.Typed[FieldOps[Complex]], ρ ext.Typed[ext.Fun[Permutation[Complex], Complex]], m ext.Typed[Nat]) Fact {
 	return At(th.entry, F, ρ, m)
 }
 
@@ -132,7 +133,7 @@ func (th cyclotomicLawThm) Read(instance any) cyclotomicLawReading {
 	return cyclotomicLawReading{fact: Read(th.entry, instance)}
 }
 
-func (th cyclotomicLawReading) At(ρ Typed[Fun[Permutation[Complex], Complex]], m Typed[Nat]) Fact {
+func (th cyclotomicLawReading) At(ρ ext.Typed[ext.Fun[Permutation[Complex], Complex]], m ext.Typed[Nat]) Fact {
 	return th.fact.At(ρ, m)
 }
 
@@ -144,7 +145,7 @@ func (th faithfulMatchThm) DepName() string { return th.entry.Name }
 
 func (th faithfulMatchThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th faithfulMatchThm) At(F Typed[FieldOps[Complex]], ρ Typed[Fun[Permutation[Complex], Complex]]) Fact {
+func (th faithfulMatchThm) At(F ext.Typed[FieldOps[Complex]], ρ ext.Typed[ext.Fun[Permutation[Complex], Complex]]) Fact {
 	return At(th.entry, F, ρ)
 }
 
@@ -156,7 +157,7 @@ func (th faithfulMatchThm) Read(instance any) faithfulMatchReading {
 	return faithfulMatchReading{fact: Read(th.entry, instance)}
 }
 
-func (th faithfulMatchReading) At(ρ Typed[Fun[Permutation[Complex], Complex]]) Fact {
+func (th faithfulMatchReading) At(ρ ext.Typed[ext.Fun[Permutation[Complex], Complex]]) Fact {
 	return th.fact.At(ρ)
 }
 
@@ -168,7 +169,7 @@ func (th freshInertiaTwistThm) DepName() string { return th.entry.Name }
 
 func (th freshInertiaTwistThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th freshInertiaTwistThm) At(F Typed[FieldOps[Complex]], ρ Typed[Fun[Permutation[Complex], Complex]], B Typed[FieldOps[Complex]]) Fact {
+func (th freshInertiaTwistThm) At(F ext.Typed[FieldOps[Complex]], ρ ext.Typed[ext.Fun[Permutation[Complex], Complex]], B ext.Typed[FieldOps[Complex]]) Fact {
 	return At(th.entry, F, ρ, B)
 }
 
@@ -180,7 +181,7 @@ func (th freshInertiaTwistThm) Read(instance any) freshInertiaTwistReading {
 	return freshInertiaTwistReading{fact: Read(th.entry, instance)}
 }
 
-func (th freshInertiaTwistReading) At(ρ Typed[Fun[Permutation[Complex], Complex]], B Typed[FieldOps[Complex]]) Fact {
+func (th freshInertiaTwistReading) At(ρ ext.Typed[ext.Fun[Permutation[Complex], Complex]], B ext.Typed[FieldOps[Complex]]) Fact {
 	return th.fact.At(ρ, B)
 }
 
@@ -192,7 +193,7 @@ func (th freshPrimeInertiaThm) DepName() string { return th.entry.Name }
 
 func (th freshPrimeInertiaThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th freshPrimeInertiaThm) At(K Typed[FieldOps[Complex]], n, M Typed[Nat]) Fact {
+func (th freshPrimeInertiaThm) At(K ext.Typed[FieldOps[Complex]], n, M ext.Typed[Nat]) Fact {
 	return At(th.entry, K, n, M)
 }
 
@@ -204,7 +205,7 @@ func (th freshPrimeInertiaThm) Read(instance any) freshPrimeInertiaReading {
 	return freshPrimeInertiaReading{fact: Read(th.entry, instance)}
 }
 
-func (th freshPrimeInertiaReading) At(n, M Typed[Nat]) Fact {
+func (th freshPrimeInertiaReading) At(n, M ext.Typed[Nat]) Fact {
 	return th.fact.At(n, M)
 }
 
@@ -216,7 +217,7 @@ func (th frobeniusDescentThm) DepName() string { return th.entry.Name }
 
 func (th frobeniusDescentThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th frobeniusDescentThm) At(F Typed[FieldOps[Complex]], ρ Typed[Fun[Permutation[Complex], Complex]], ψ Typed[Fun[Prod[Fun[Set[Complex], Complex], Fun[Fun[Complex, Complex], Complex]], Complex]], n Typed[Nat]) Fact {
+func (th frobeniusDescentThm) At(F ext.Typed[FieldOps[Complex]], ρ ext.Typed[ext.Fun[Permutation[Complex], Complex]], ψ ext.Typed[ext.Fun[ext.Prod[ext.Fun[ext.Set[Complex], Complex], ext.Fun[ext.Fun[Complex, Complex], Complex]], Complex]], n ext.Typed[Nat]) Fact {
 	return At(th.entry, F, ρ, ψ, n)
 }
 
@@ -228,7 +229,7 @@ func (th frobeniusDescentThm) Read(instance any) frobeniusDescentReading {
 	return frobeniusDescentReading{fact: Read(th.entry, instance)}
 }
 
-func (th frobeniusDescentReading) At(ρ Typed[Fun[Permutation[Complex], Complex]], ψ Typed[Fun[Prod[Fun[Set[Complex], Complex], Fun[Fun[Complex, Complex], Complex]], Complex]], n Typed[Nat]) Fact {
+func (th frobeniusDescentReading) At(ρ ext.Typed[ext.Fun[Permutation[Complex], Complex]], ψ ext.Typed[ext.Fun[ext.Prod[ext.Fun[ext.Set[Complex], Complex], ext.Fun[ext.Fun[Complex, Complex], Complex]], Complex]], n ext.Typed[Nat]) Fact {
 	return th.fact.At(ρ, ψ, n)
 }
 
@@ -244,7 +245,7 @@ func (th nfCyclotomicDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th nfCyclotomicDefThm) At(F Typed[FieldOps[Complex]], ρ Typed[Fun[Permutation[Complex], Complex]], m Typed[Nat]) Fact {
+func (th nfCyclotomicDefThm) At(F ext.Typed[FieldOps[Complex]], ρ ext.Typed[ext.Fun[Permutation[Complex], Complex]], m ext.Typed[Nat]) Fact {
 	return At(th.entry, F, ρ, m)
 }
 
@@ -256,7 +257,7 @@ func (th singlePlaceTestThm) DepName() string { return th.entry.Name }
 
 func (th singlePlaceTestThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th singlePlaceTestThm) At(F Typed[FieldOps[Complex]], ρ Typed[Fun[Permutation[Complex], Complex]], P Typed[Set[Complex]]) Fact {
+func (th singlePlaceTestThm) At(F ext.Typed[FieldOps[Complex]], ρ ext.Typed[ext.Fun[Permutation[Complex], Complex]], P ext.Typed[ext.Set[Complex]]) Fact {
 	return At(th.entry, F, ρ, P)
 }
 
@@ -268,7 +269,7 @@ func (th singlePlaceTestThm) Read(instance any) singlePlaceTestReading {
 	return singlePlaceTestReading{fact: Read(th.entry, instance)}
 }
 
-func (th singlePlaceTestReading) At(ρ Typed[Fun[Permutation[Complex], Complex]], P Typed[Set[Complex]]) Fact {
+func (th singlePlaceTestReading) At(ρ ext.Typed[ext.Fun[Permutation[Complex], Complex]], P ext.Typed[ext.Set[Complex]]) Fact {
 	return th.fact.At(ρ, P)
 }
 
@@ -280,7 +281,7 @@ func (th unramifiedMatchThm) DepName() string { return th.entry.Name }
 
 func (th unramifiedMatchThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th unramifiedMatchThm) At(F Typed[FieldOps[Complex]], ρ Typed[Fun[Permutation[Complex], Complex]], ψ Typed[Fun[Prod[Fun[Set[Complex], Complex], Fun[Fun[Complex, Complex], Complex]], Complex]], P Typed[Set[Complex]]) Fact {
+func (th unramifiedMatchThm) At(F ext.Typed[FieldOps[Complex]], ρ ext.Typed[ext.Fun[Permutation[Complex], Complex]], ψ ext.Typed[ext.Fun[ext.Prod[ext.Fun[ext.Set[Complex], Complex], ext.Fun[ext.Fun[Complex, Complex], Complex]], Complex]], P ext.Typed[ext.Set[Complex]]) Fact {
 	return At(th.entry, F, ρ, ψ, P)
 }
 
@@ -292,6 +293,6 @@ func (th unramifiedMatchThm) Read(instance any) unramifiedMatchReading {
 	return unramifiedMatchReading{fact: Read(th.entry, instance)}
 }
 
-func (th unramifiedMatchReading) At(ρ Typed[Fun[Permutation[Complex], Complex]], ψ Typed[Fun[Prod[Fun[Set[Complex], Complex], Fun[Fun[Complex, Complex], Complex]], Complex]], P Typed[Set[Complex]]) Fact {
+func (th unramifiedMatchReading) At(ρ ext.Typed[ext.Fun[Permutation[Complex], Complex]], ψ ext.Typed[ext.Fun[ext.Prod[ext.Fun[ext.Set[Complex], Complex], ext.Fun[ext.Fun[Complex, Complex], Complex]], Complex]], P ext.Typed[ext.Set[Complex]]) Fact {
 	return th.fact.At(ρ, ψ, P)
 }

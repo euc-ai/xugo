@@ -8,6 +8,7 @@ package parametric_sign_table
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -38,7 +39,7 @@ func (th constantFamilySignTableThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th constantFamilySignTableThm) At[Type0 TypePhantom](U Typed[Set[Nat]], C Typed[Fun3[FieldOps[Type0], Fun2[Type0, Type0, Bool], Fun[Nat, Type0], Bool]], m Typed[Nat], g Typed[Fun2[Nat, Nat, IntegerPolynomial]]) Fact {
+func (th constantFamilySignTableThm) At[Type0 TypePhantom](U ext.Typed[ext.Set[Nat]], C ext.Typed[ext.Fun3[FieldOps[Type0], ext.Fun2[Type0, Type0, Bool], ext.Fun[Nat, Type0], Bool]], m ext.Typed[Nat], g ext.Typed[ext.Fun2[Nat, Nat, IntegerPolynomial]]) Fact {
 	return th.Inst[Type0]().At(U, C, m, g)
 }
 
@@ -54,7 +55,7 @@ func (th derivativeRemainderStepThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th derivativeRemainderStepThm) At[Type0 TypePhantom](U Typed[Set[Nat]], C Typed[Fun3[FieldOps[Type0], Fun2[Type0, Type0, Bool], Fun[Nat, Type0], Bool]], m, d Typed[Nat], τ Typed[Int], g, h Typed[Fun2[Nat, Nat, IntegerPolynomial]]) Fact {
+func (th derivativeRemainderStepThm) At[Type0 TypePhantom](U ext.Typed[ext.Set[Nat]], C ext.Typed[ext.Fun3[FieldOps[Type0], ext.Fun2[Type0, Type0, Bool], ext.Fun[Nat, Type0], Bool]], m, d ext.Typed[Nat], τ ext.Typed[Int], g, h ext.Typed[ext.Fun2[Nat, Nat, IntegerPolynomial]]) Fact {
 	return th.Inst[Type0]().At(U, C, m, d, τ, g, h)
 }
 
@@ -70,7 +71,7 @@ func (th gapSplitThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th gapSplitThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], p Typed[Fun[Nat, Type0]], S Typed[Set[Type0]], σ, L, R Typed[Int]) Fact {
+func (th gapSplitThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], p ext.Typed[ext.Fun[Nat, Type0]], S ext.Typed[ext.Set[Type0]], σ, L, R ext.Typed[Int]) Fact {
 	return th.Inst[Type0]().At(F, lt, p, S, σ, L, R)
 }
 
@@ -85,7 +86,7 @@ func (th gapSplitThm) Read[S interface {
 	return gapSplitReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th gapSplitReading[Car0]) At[Type0 TypePhantom](p Typed[Fun[Nat, Type0]], S Typed[Set[Type0]], σ, L, R Typed[Int]) Fact {
+func (th gapSplitReading[Car0]) At[Type0 TypePhantom](p ext.Typed[ext.Fun[Nat, Type0]], S ext.Typed[ext.Set[Type0]], σ, L, R ext.Typed[Int]) Fact {
 	return th.fact.At(p, S, σ, L, R)
 }
 
@@ -101,7 +102,7 @@ func (th modelSpecializationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th modelSpecializationThm) At[Type0 TypePhantom](U Typed[Set[Nat]], C Typed[Fun3[FieldOps[Type0], Fun2[Type0, Type0, Bool], Fun[Nat, Type0], Bool]], F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], ρ Typed[Fun[Nat, Type0]]) Fact {
+func (th modelSpecializationThm) At[Type0 TypePhantom](U ext.Typed[ext.Set[Nat]], C ext.Typed[ext.Fun3[FieldOps[Type0], ext.Fun2[Type0, Type0, Bool], ext.Fun[Nat, Type0], Bool]], F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], ρ ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(U, C, F, lt, ρ)
 }
 
@@ -116,7 +117,7 @@ func (th modelSpecializationThm) Read[S interface {
 	return modelSpecializationReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th modelSpecializationReading[Car0]) At[Type0 TypePhantom](U Typed[Set[Nat]], C Typed[Fun3[FieldOps[Type0], Fun2[Type0, Type0, Bool], Fun[Nat, Type0], Bool]], ρ Typed[Fun[Nat, Type0]]) Fact {
+func (th modelSpecializationReading[Car0]) At[Type0 TypePhantom](U ext.Typed[ext.Set[Nat]], C ext.Typed[ext.Fun3[FieldOps[Type0], ext.Fun2[Type0, Type0, Bool], ext.Fun[Nat, Type0], Bool]], ρ ext.Typed[ext.Fun[Nat, Type0]]) Fact {
 	return th.fact.At(U, C, ρ)
 }
 
@@ -132,7 +133,7 @@ func (th monotoneRefinementThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th monotoneRefinementThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], m Typed[Nat], p Typed[Fun[Nat, Type0]], f, G Typed[Fun2[Nat, Nat, Type0]], q Typed[Nat], r Typed[Fun[Nat, Type0]], t Typed[Fun2[Nat, Nat, Int]], P Typed[Fun[Nat, Int]], L, R Typed[Int]) Fact {
+func (th monotoneRefinementThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], m ext.Typed[Nat], p ext.Typed[ext.Fun[Nat, Type0]], f, G ext.Typed[ext.Fun2[Nat, Nat, Type0]], q ext.Typed[Nat], r ext.Typed[ext.Fun[Nat, Type0]], t ext.Typed[ext.Fun2[Nat, Nat, Int]], P ext.Typed[ext.Fun[Nat, Int]], L, R ext.Typed[Int]) Fact {
 	return th.Inst[Type0]().At(F, lt, m, p, f, G, q, r, t, P, L, R)
 }
 
@@ -147,7 +148,7 @@ func (th monotoneRefinementThm) Read[S interface {
 	return monotoneRefinementReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th monotoneRefinementReading[Car0]) At[Type0 TypePhantom](m Typed[Nat], p Typed[Fun[Nat, Type0]], f, G Typed[Fun2[Nat, Nat, Type0]], q Typed[Nat], r Typed[Fun[Nat, Type0]], t Typed[Fun2[Nat, Nat, Int]], P Typed[Fun[Nat, Int]], L, R Typed[Int]) Fact {
+func (th monotoneRefinementReading[Car0]) At[Type0 TypePhantom](m ext.Typed[Nat], p ext.Typed[ext.Fun[Nat, Type0]], f, G ext.Typed[ext.Fun2[Nat, Nat, Type0]], q ext.Typed[Nat], r ext.Typed[ext.Fun[Nat, Type0]], t ext.Typed[ext.Fun2[Nat, Nat, Int]], P ext.Typed[ext.Fun[Nat, Int]], L, R ext.Typed[Int]) Fact {
 	return th.fact.At(m, p, f, G, q, r, t, P, L, R)
 }
 
@@ -167,7 +168,7 @@ func (th parametricSignTableDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th parametricSignTableDefThm) At[Type0 TypePhantom](U Typed[Set[Nat]], C Typed[Fun3[FieldOps[Type0], Fun2[Type0, Type0, Bool], Fun[Nat, Type0], Bool]], m Typed[Nat], g Typed[Fun2[Nat, Nat, IntegerPolynomial]]) Fact {
+func (th parametricSignTableDefThm) At[Type0 TypePhantom](U ext.Typed[ext.Set[Nat]], C ext.Typed[ext.Fun3[FieldOps[Type0], ext.Fun2[Type0, Type0, Bool], ext.Fun[Nat, Type0], Bool]], m ext.Typed[Nat], g ext.Typed[ext.Fun2[Nat, Nat, IntegerPolynomial]]) Fact {
 	return th.Inst[Type0]().At(U, C, m, g)
 }
 
@@ -183,7 +184,7 @@ func (th signTableByAgreementThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th signTableByAgreementThm) At[Type0 TypePhantom](U Typed[Set[Nat]], C Typed[Fun3[FieldOps[Type0], Fun2[Type0, Type0, Bool], Fun[Nat, Type0], Bool]], m, n Typed[Nat], g, k Typed[Fun2[Nat, Nat, IntegerPolynomial]], π Typed[Fun[Nat, Nat]]) Fact {
+func (th signTableByAgreementThm) At[Type0 TypePhantom](U ext.Typed[ext.Set[Nat]], C ext.Typed[ext.Fun3[FieldOps[Type0], ext.Fun2[Type0, Type0, Bool], ext.Fun[Nat, Type0], Bool]], m, n ext.Typed[Nat], g, k ext.Typed[ext.Fun2[Nat, Nat, IntegerPolynomial]], π ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return th.Inst[Type0]().At(U, C, m, n, g, k, π)
 }
 
@@ -195,7 +196,7 @@ func (th signTableByAgreementThm) Read(instance any) signTableByAgreementReading
 	return signTableByAgreementReading{fact: Read(th.entry, instance)}
 }
 
-func (th signTableByAgreementReading) At(n Typed[Nat], k Typed[Fun2[Nat, Nat, IntegerPolynomial]], π Typed[Fun[Nat, Nat]]) Fact {
+func (th signTableByAgreementReading) At(n ext.Typed[Nat], k ext.Typed[ext.Fun2[Nat, Nat, IntegerPolynomial]], π ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return th.fact.At(n, k, π)
 }
 
@@ -211,7 +212,7 @@ func (th signTableByCasesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th signTableByCasesThm) At[Type0 TypePhantom](U Typed[Set[Nat]], C Typed[Fun3[FieldOps[Type0], Fun2[Type0, Type0, Bool], Fun[Nat, Type0], Bool]], c Typed[IntegerPolynomial], m Typed[Nat], g Typed[Fun2[Nat, Nat, IntegerPolynomial]]) Fact {
+func (th signTableByCasesThm) At[Type0 TypePhantom](U ext.Typed[ext.Set[Nat]], C ext.Typed[ext.Fun3[FieldOps[Type0], ext.Fun2[Type0, Type0, Bool], ext.Fun[Nat, Type0], Bool]], c ext.Typed[IntegerPolynomial], m ext.Typed[Nat], g ext.Typed[ext.Fun2[Nat, Nat, IntegerPolynomial]]) Fact {
 	return th.Inst[Type0]().At(U, C, c, m, g)
 }
 
@@ -227,7 +228,7 @@ func (th signTableBySignsThm) Inst(bindB, bindA TypeBinding) Fact {
 	return Inst(th.entry, bindB, bindA)
 }
 
-func (th signTableBySignsThm) At[Type0, Type1 TypePhantom](U Typed[Set[Nat]], I Typed[Set[Type0]], q Typed[Fun[Type0, IntegerPolynomial]], m Typed[Nat], g Typed[Fun2[Nat, Nat, IntegerPolynomial]], C Typed[Fun3[FieldOps[Type1], Fun2[Type1, Type1, Bool], Fun[Nat, Type1], Bool]]) Fact {
+func (th signTableBySignsThm) At[Type0, Type1 TypePhantom](U ext.Typed[ext.Set[Nat]], I ext.Typed[ext.Set[Type0]], q ext.Typed[ext.Fun[Type0, IntegerPolynomial]], m ext.Typed[Nat], g ext.Typed[ext.Fun2[Nat, Nat, IntegerPolynomial]], C ext.Typed[ext.Fun3[FieldOps[Type1], ext.Fun2[Type1, Type1, Bool], ext.Fun[Nat, Type1], Bool]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1]()).At(U, I, q, m, g, C)
 }
 
@@ -239,7 +240,7 @@ func (th signTableBySignsThm) Read(instance any) signTableBySignsReading {
 	return signTableBySignsReading{fact: Read(th.entry, instance)}
 }
 
-func (th signTableBySignsReading) At[Type0, Type1 TypePhantom](U Typed[Set[Nat]], q Typed[Fun[Type0, IntegerPolynomial]], m Typed[Nat], g Typed[Fun2[Nat, Nat, IntegerPolynomial]], C Typed[Fun3[FieldOps[Type1], Fun2[Type1, Type1, Bool], Fun[Nat, Type1], Bool]]) Fact {
+func (th signTableBySignsReading) At[Type0, Type1 TypePhantom](U ext.Typed[ext.Set[Nat]], q ext.Typed[ext.Fun[Type0, IntegerPolynomial]], m ext.Typed[Nat], g ext.Typed[ext.Fun2[Nat, Nat, IntegerPolynomial]], C ext.Typed[ext.Fun3[FieldOps[Type1], ext.Fun2[Type1, Type1, Bool], ext.Fun[Nat, Type1], Bool]]) Fact {
 	return th.fact.At(U, q, m, g, C)
 }
 
@@ -255,7 +256,7 @@ func (th signTableUnderStrongerConditionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th signTableUnderStrongerConditionThm) At[Type0 TypePhantom](U Typed[Set[Nat]], C, K Typed[Fun3[FieldOps[Type0], Fun2[Type0, Type0, Bool], Fun[Nat, Type0], Bool]], m Typed[Nat], g Typed[Fun2[Nat, Nat, IntegerPolynomial]]) Fact {
+func (th signTableUnderStrongerConditionThm) At[Type0 TypePhantom](U ext.Typed[ext.Set[Nat]], C, K ext.Typed[ext.Fun3[FieldOps[Type0], ext.Fun2[Type0, Type0, Bool], ext.Fun[Nat, Type0], Bool]], m ext.Typed[Nat], g ext.Typed[ext.Fun2[Nat, Nat, IntegerPolynomial]]) Fact {
 	return th.Inst[Type0]().At(U, C, K, m, g)
 }
 
@@ -267,7 +268,7 @@ func (th signTableUnderStrongerConditionThm) Read(instance any) signTableUnderSt
 	return signTableUnderStrongerConditionReading{fact: Read(th.entry, instance)}
 }
 
-func (th signTableUnderStrongerConditionReading) At[Type0 TypePhantom](C Typed[Fun3[FieldOps[Type0], Fun2[Type0, Type0, Bool], Fun[Nat, Type0], Bool]]) Fact {
+func (th signTableUnderStrongerConditionReading) At[Type0 TypePhantom](C ext.Typed[ext.Fun3[FieldOps[Type0], ext.Fun2[Type0, Type0, Bool], ext.Fun[Nat, Type0], Bool]]) Fact {
 	return th.fact.At(C)
 }
 
@@ -283,7 +284,7 @@ func (th vanishingCutsTableThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th vanishingCutsTableThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], M, m Typed[Nat], f Typed[Fun2[Nat, Nat, Type0]], k Typed[Nat], r Typed[Fun[Nat, Type0]], t Typed[Fun2[Nat, Nat, Int]], q Typed[Nat], e Typed[Fun[Nat, Nat]]) Fact {
+func (th vanishingCutsTableThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], M, m ext.Typed[Nat], f ext.Typed[ext.Fun2[Nat, Nat, Type0]], k ext.Typed[Nat], r ext.Typed[ext.Fun[Nat, Type0]], t ext.Typed[ext.Fun2[Nat, Nat, Int]], q ext.Typed[Nat], e ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return th.Inst[Type0]().At(F, lt, M, m, f, k, r, t, q, e)
 }
 
@@ -298,6 +299,6 @@ func (th vanishingCutsTableThm) Read[S interface {
 	return vanishingCutsTableReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th vanishingCutsTableReading[Car0]) At[Type0 TypePhantom](M, m Typed[Nat], f Typed[Fun2[Nat, Nat, Type0]], k Typed[Nat], r Typed[Fun[Nat, Type0]], t Typed[Fun2[Nat, Nat, Int]], q Typed[Nat], e Typed[Fun[Nat, Nat]]) Fact {
+func (th vanishingCutsTableReading[Car0]) At[Type0 TypePhantom](M, m ext.Typed[Nat], f ext.Typed[ext.Fun2[Nat, Nat, Type0]], k ext.Typed[Nat], r ext.Typed[ext.Fun[Nat, Type0]], t ext.Typed[ext.Fun2[Nat, Nat, Int]], q ext.Typed[Nat], e ext.Typed[ext.Fun[Nat, Nat]]) Fact {
 	return th.fact.At(M, m, f, k, r, t, q, e)
 }

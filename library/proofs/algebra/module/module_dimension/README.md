@@ -59,6 +59,7 @@ dimensions.
 | member | statement |
 |---|---|
 | `IndependentBound` | an independent subset of a finite-dimensional `M` has at most `module_dim(R, M)` members |
+| `IndependentSpanningSubset` | over a field, a set U ⊆ F^J, J finite, contains an independent E with at most `card(J)` members spanning what U spans |
 | `SpanningBound` | a finite spanning subset has at least `module_dim(R, M)` members |
 | `IndependentFullBasis` | in a finite-dimensional `M`, an independent subset with `module_dim(R, M)` members is a basis |
 | `SpanningFullBasis` | a set spanning M with `module_dim(R, M)` members is a basis |
@@ -107,8 +108,10 @@ On the coordinate space R^S of a finite S, $\langle v, a \rangle = \sum_{i \in S
 | `PairingMapLinear` | for a finite X ⊆ R^S, `a ↦ (u ↦ COND(u ∈ X, ⟨u, a⟩, 0))` is linear from R^S into R^X |
 | `PairingKernelVector` | over a field, fewer than `card(S)` coordinate rows have a common nonzero kernel vector |
 | `IndependentPairingsOnto` | over a field, pairing against an independent B ⊆ F^S maps F^S onto F^B |
+| `ColumnsSpan` | over a field, the columns of an independent finite E ⊆ F^J, J finite (the coordinate j of every vector of E, for each j ∈ J), span F^E: row rank is column rank |
 | `AnnihilatorSubspace` | over a commutative ring, the vectors of R^S pairing to zero with every member of V ⊆ R^S form a submodule |
 | `AnnihilatorDimension` | over a field, the span of V ⊆ F^S and the vectors pairing to zero with all of V have dimensions adding to `card(S)` |
+| `PairingInterpolation` | over a field, a vector of F^S, S finite, that pairs to zero with every vector pairing to zero with all the vectors h(x), x ∈ P, is a combination of at most `card(S)` of them |
 
 ## A change of scalars, and codimension one
 
@@ -163,6 +166,7 @@ The coordinate and trace results hold over any commutative scalar ring; the imag
 | `ModuleBasisTraceDef` | The sum of the diagonal coordinate functionals in a finite set basis. |
 | `ModuleTraceDef` | The common finite-basis trace of an endomorphism. |
 | `BasisCoordinatesSpec` | The chosen coefficients lie in the scalar ring, vanish off the basis and expand the vector. |
+| `DeltaBasisExpansionEntry` | the coordinates of the point mass δⱼ in a basis K of F^E, E finite, weight the entries u(i) of the basis vectors into δⱼ(i) |
 | `BasisCoordinatesUnique` | A normalized finite-basis expansion has the chosen coefficient function. |
 | `FiniteBasisCombinations` | Over a finite basis E the members of M are exactly the combinations Σ a(e)•e with scalar coefficients, and a combination is zero only at zero coefficients. |
 | `BasisCoordinatesRestrict` | A basis of M over R that is also a basis of a part S over a subring P gives each vector of S the same coordinates over R as over P. |
@@ -200,3 +204,4 @@ The coordinate and trace results hold over any commutative scalar ring; the imag
 | `QuotientComplementLift` | a finite-dimensional U/W has such a T with card(T) = dim U/W |
 | `QuotientDirectSumDim` | dim (U₁ + U₂)/(W₁ + W₂) = dim U₁/W₁ + dim U₂/W₂ when U₁ ∩ U₂ ⊆ {0} |
 | `QuotientSpannedFinite` | over a field, U/W is finite-dimensional once U lies in the span of finitely many of its members plus W |
+| `IndexedBasisCombination` | An indexed basis writes every vector as a combination, and a vanishing combination has zero coefficients. |

@@ -23,11 +23,11 @@ import (
 // onto a curve, which circle.CurveTwoArcs splits at the two contacts.
 var NormalizeCurveArcs = normalizeCurveArcsThm{family.Add(registry.ProofEntry{
 	Name: "NormalizeCurveArcs",
-	Key:  "prop_c258e58acb93ead8",
+	Key:  "prop_57e0a32095f7627f",
 	Build: family.Theorem(Statement{
 		Binders: "∀c:set(num → real).",
 		Hypotheses: []string{
-			"c ⊆ «plane»",
+			"c ⊆ vec_plane",
 			"homeomorphic(euclidean_sphere_topology(1), subtopology(euclidean_topology(2), c))",
 		},
 		Conclusion: "∃f:((num → real) → num → real). ∃l r b t:real. " +
@@ -90,21 +90,18 @@ var NormalizeCurveArcs = normalizeCurveArcsThm{family.Add(registry.ProofEntry{
 					"    subtopology(euclidean_topology(2), image(f, c)))",
 				Simp(Fwd(continuous.HomeomorphicDef)),
 				Witness(f),
-				By(
-					inPlane,
-					euclidean_topology.EuclideanSpace,
-					continuous.HomeomorphismSubtopologies.Read(homeomorphism).At(c)))
+				By(inPlane, EuclideanPlanePoints, continuous.HomeomorphismSubtopologies.Read(homeomorphism).At(c)))
 			jordanImage := arg.Have(
 				"so the image is a Jordan curve",
 				"homeomorphic(euclidean_sphere_topology(1), subtopology(euclidean_topology(2), image(f, c)))",
 				By(jordan, restricted, continuous.HomeomorphicTrans))
 			imageInPlane := arg.Have(
 				"f maps the plane into itself, so the image lies in the plane",
-				"image(f, c) ⊆ «plane»",
+				"image(f, c) ⊆ vec_plane",
 				BySets(
 					inPlane,
 					continuous.MapsInto.Read(continuous.HomeomorphismContinuous.Read(homeomorphism)),
-					euclidean_topology.EuclideanSpace.At(arg.TermAs[Nat]("2"))))
+					EuclideanPlanePoints))
 			inBox := arg.Have(
 				"the image lies in the rectangle [l, r] × [b, t]",
 				"image(f, c) ⊆ «coordBox»(⟦l, r⟧, ⟦b, t⟧)",
@@ -114,7 +111,7 @@ var NormalizeCurveArcs = normalizeCurveArcsThm{family.Add(registry.ProofEntry{
 					onImage := d.Assume()
 					inPlane := d.Have(
 						"x lies in the plane",
-						"x ∈ «plane»",
+						"x ∈ vec_plane",
 						BySets(onImage, imageInPlane))
 					d.Show(
 						"and its coordinates lie in ⟦l, r⟧ and ⟦b, t⟧",
@@ -207,7 +204,7 @@ var NormalizeCurveArcs = normalizeCurveArcsThm{family.Add(registry.ProofEntry{
 // their frontier (CurveComplementComponentFrontier).
 var JordanComplementPartition = jordanComplementPartitionThm{family.Add(registry.ProofEntry{
 	Name: "JordanComplementPartition",
-	Key:  "prop_8a0358368cfdf87e",
+	Key:  "prop_bf8f9ae7214909d2",
 	Build: family.Theorem(Statement{
 		Binders: "∀l r b t:real. ∀C:set(num → real). ∀a e z w n s:(num → real). ∀P:set(num → real).",
 		Hypotheses: []string{
@@ -218,9 +215,9 @@ var JordanComplementPartition = jordanComplementPartitionThm{family.Add(registry
 			"a(0) = l",
 			"e(0) = r",
 			"z ∈ «D»",
-			"w ∈ «plane» ∖ «coordBox»(⟦l, r⟧, ⟦b, t⟧)",
+			"w ∈ vec_plane ∖ «coordBox»(⟦l, r⟧, ⟦b, t⟧)",
 			"«U» ⊆ «coordBox»(⟦l, r⟧, ⟦b, t⟧)",
-			"«plane» ∖ «coordBox»(⟦l, r⟧, ⟦b, t⟧) ⊆ «V»",
+			"vec_plane ∖ «coordBox»(⟦l, r⟧, ⟦b, t⟧) ⊆ «V»",
 			"closed_in(euclidean_topology(2), P)",
 			"path_connected_in(euclidean_topology(2), P)",
 			"P ⊆ «coordBox»(⟦l, r⟧, ⟦b, t⟧)",
@@ -243,7 +240,7 @@ var JordanComplementPartition = jordanComplementPartitionThm{family.Add(registry
 			"frontier(euclidean_topology(2), «U») = C ∧ " +
 			"frontier(euclidean_topology(2), «V») = C",
 		Abbrev: Abbrev{
-			{Name: "D", Text: "«plane» ∖ C"},
+			{Name: "D", Text: "vec_plane ∖ C"},
 			{Name: "S", Text: "subtopology(euclidean_topology(2), «D»)"},
 			{Name: "component", Text: "λq:(num → real). path_component(«S», q)"},
 			{Name: "U", Text: "«component»(z)"},
@@ -287,7 +284,7 @@ var JordanComplementPartition = jordanComplementPartitionThm{family.Add(registry
 			subspace := arg.TermAs[Set[Set[point]]]("«S»")
 			curveInPlane := arg.Have(
 				"the curve lies in the plane",
-				"C ⊆ «plane»",
+				"C ⊆ vec_plane",
 				BySets(premises[0]))
 			curveClosed := arg.Have(
 				"the curve, compact, is closed",
@@ -300,10 +297,7 @@ var JordanComplementPartition = jordanComplementPartitionThm{family.Add(registry
 			complementOpen := arg.Have(
 				"so the plane less the curve is open",
 				"«D» ∈ euclidean_topology(2)",
-				By(
-					curveClosed,
-					topological_space.ClosedInDef.At(plane, C),
-					euclidean_topology.EuclideanSpace.At(two)))
+				By(curveClosed, topological_space.ClosedInDef.At(plane, C), EuclideanPlanePoints))
 			wOffCurve := arg.Have(
 				"w, outside the rectangle, is off the curve",
 				"w ∈ «D»",
@@ -334,11 +328,11 @@ var JordanComplementPartition = jordanComplementPartitionThm{family.Add(registry
 				By(outer[4], wOutsideU, path_connected.PathComponentDisjoint.At(subspace, z, w)))
 			wOutside := arg.Have(
 				"w lies off the curve and outside U",
-				"w ∈ «plane» ∖ (C ∪ «U»)",
+				"w ∈ vec_plane ∖ (C ∪ «U»)",
 				BySets(wOffCurve, wOutsideU))
 			zOutside := arg.Have(
 				"z lies off the curve and outside V",
-				"z ∈ «plane» ∖ (C ∪ «V»)",
+				"z ∈ vec_plane ∖ (C ∪ «V»)",
 				BySets(premises[6], inner[4], disjoint))
 			innerFrontier := arg.Have(
 				"U has the whole curve for its frontier",
@@ -391,10 +385,35 @@ var JordanComplementPartition = jordanComplementPartitionThm{family.Add(registry
 					inRectangle := c.Have(
 						"missing V, which holds the exterior, it lies in the rectangle",
 						"«component»(x) ⊆ «coordBox»(⟦l, r⟧, ⟦b, t⟧)",
-						BySets(third[3], missesV, premises[9]))
+						Simp(Fwd(set_basic.SubsetDef)),
+						Derive(func(d *Argument) {
+							y := d.FixAs[point]("y")
+							inComponent := d.Assume()
+							inPlane := d.Have(
+								"a point y of the component lies in the plane",
+								"y ∈ vec_plane",
+								BySets(third[3], inComponent))
+							outsideV := d.Have(
+								"and outside V",
+								"y ∉ «V»",
+								BySets(missesV, inComponent))
+							d.Show(
+								"so y is not in the exterior, which V holds",
+								By(
+									premises[9],
+									inPlane,
+									outsideV,
+									set_basic.SubsetDef.At(
+										d.TermAs[Set[point]]("vec_plane ∖ «coordBox»(⟦l, r⟧, ⟦b, t⟧)"),
+										d.TermAs[Set[point]]("«V»")),
+									set_basic.InDiff.At(
+										d.TermAs[Set[point]]("vec_plane"),
+										d.TermAs[Set[point]]("«coordBox»(⟦l, r⟧, ⟦b, t⟧)"),
+										y)))
+						}))
 					zOutside := c.Have(
 						"z lies off the curve and outside the component of x",
-						"z ∈ «plane» ∖ (C ∪ «component»(x))",
+						"z ∈ vec_plane ∖ (C ∪ «component»(x))",
 						BySets(premises[6], inner[4], missesU))
 					frontier := c.Have(
 						"the component of x has the whole curve for its frontier",
@@ -455,7 +474,13 @@ var JordanComplementPartition = jordanComplementPartitionThm{family.Add(registry
 			cover := arg.Have(
 				"U and V exhaust the complement",
 				"«U» ∪ «V» = «D»",
-				BySets(noThirdComponent, inner[3], outer[3]))
+				Simp(Fwd(set_basic.Extension)),
+				Derive(func(d *Argument) {
+					d.FixAs[point]("y")
+					d.Show(
+						"a point lies in U or in V exactly when it lies in the complement, no third component existing",
+						By(noThirdComponent, inner[3], outer[3], set_basic.InUnion, set_basic.SubsetDef))
+				}))
 			arg.Show(
 				"U and V, nonempty, disjoint and covering the complement, with the curve as frontier",
 				By(inner[0], outer[0], nonempty, disjoint, cover, inner[2], outer[2], innerFrontier, outerFrontier))
@@ -473,14 +498,14 @@ var JordanComplementPartition = jordanComplementPartitionThm{family.Add(registry
 // components back (euclidean_topology.HomeomorphismTransfersRegions).
 var JordanCurve = jordanCurveThm{family.Add(registry.ProofEntry{
 	Name: "JordanCurve",
-	Key:  "prop_e679a39cb530727e",
+	Key:  "prop_d45445a97377099e",
 	Reading: "c ⊆ ℝ² makes the subspace's points c; the homeomorphism with S¹ is " +
 		"load-bearing. u is the inner region, which meets the boundedness clause; u " +
 		"and v being open, each frontier is its closure less itself, which is c.",
 	Build: family.Theorem(Statement{
 		Binders: "∀c:set(num → real).",
 		Hypotheses: []string{
-			"c ⊆ «plane»",
+			"c ⊆ vec_plane",
 			"homeomorphic(euclidean_sphere_topology(1), subtopology(euclidean_topology(2), c))",
 		},
 		Conclusion: "∃u v:set(num → real). " +
@@ -489,7 +514,7 @@ var JordanCurve = jordanCurveThm{family.Add(registry.ProofEntry{
 			"    u ≠ ∅ ∧ " +
 			"    v ≠ ∅ ∧ " +
 			"    u ∩ v = ∅ ∧ " +
-			"    u ∪ v = «plane» ∖ c ∧ " +
+			"    u ∪ v = vec_plane ∖ c ∧ " +
 			"    path_connected_in(euclidean_topology(2), u) ∧ " +
 			"    path_connected_in(euclidean_topology(2), v) ∧ " +
 			"    (∃r:real. ∀x:(num → real). x ∈ u ⇒ ‖x‖_2 ≤ r) ∧ " +
@@ -608,27 +633,27 @@ var JordanCurve = jordanCurveThm{family.Add(registry.ProofEntry{
 			// Transfer back: f carries U and V back to two regions of the plane less
 			// the curve, the one in the compact rectangle bounded.
 			U := arg.TermAs[Set[point]](
-				"path_component(subtopology(euclidean_topology(2), «plane» ∖ image(f, c)), z)")
+				"path_component(subtopology(euclidean_topology(2), vec_plane ∖ image(f, c)), z)")
 			V := arg.TermAs[Set[point]](
-				"path_component(subtopology(euclidean_topology(2), «plane» ∖ image(f, c)), w)")
+				"path_component(subtopology(euclidean_topology(2), vec_plane ∖ image(f, c)), w)")
 			box := arg.TermAs[Set[point]]("«coordBox»(⟦l, r⟧, ⟦b, t⟧)")
 			// euclidean_topology.HomeomorphismTransfersRegions names the plane by
 			// the points of its topology.
-			points := euclidean_topology.EuclideanSpace.At(two)
+			points := EuclideanPlanePoints
 			curveInSpace := arg.Have(
 				"the curve lies in the space of the plane",
 				"c ⊆ ⋃euclidean_topology(2)",
 				By(inPlane, points))
 			coverInSpace := arg.Have(
 				"U and V make up the space of the plane less the image",
-				"path_component(subtopology(euclidean_topology(2), «plane» ∖ image(f, c)), z) ∪ "+
-					"path_component(subtopology(euclidean_topology(2), «plane» ∖ image(f, c)), w) = "+
+				"path_component(subtopology(euclidean_topology(2), vec_plane ∖ image(f, c)), z) ∪ "+
+					"path_component(subtopology(euclidean_topology(2), vec_plane ∖ image(f, c)), w) = "+
 					"⋃euclidean_topology(2) ∖ image(f, c)",
 				By(partition[5], points))
 			arg.Show(
 				"f carries U and V back to two regions of the plane "+
 					"less the curve, the one in the rectangle bounded",
-				Simp(Rev(euclidean_topology.EuclideanSpace)),
+				Simp(Rev(EuclideanPlanePoints)),
 				By(
 					curveInSpace,
 					normal[0],

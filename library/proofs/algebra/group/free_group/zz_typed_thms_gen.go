@@ -8,6 +8,7 @@ package free_group
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/datatypes/list"
@@ -37,7 +38,7 @@ func (th appendCongruenceThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th appendCongruenceThm) At[Type0 TypePhantom](u_1, u_2, v_1, v_2 Typed[List[Prod[Type0, Bool]]]) Fact {
+func (th appendCongruenceThm) At[Type0 TypePhantom](u_1, u_2, v_1, v_2 ext.Typed[List[ext.Prod[Type0, Bool]]]) Fact {
 	return th.Inst[Type0]().At(u_1, u_2, v_1, v_2)
 }
 
@@ -49,7 +50,7 @@ func (th appendCongruenceThm) Read(instance any) appendCongruenceReading {
 	return appendCongruenceReading{fact: Read(th.entry, instance)}
 }
 
-func (th appendCongruenceReading) At[Type0 TypePhantom](v_1, v_2 Typed[List[Prod[Type0, Bool]]]) Fact {
+func (th appendCongruenceReading) At[Type0 TypePhantom](v_1, v_2 ext.Typed[List[ext.Prod[Type0, Bool]]]) Fact {
 	return th.fact.At(v_1, v_2)
 }
 
@@ -65,7 +66,7 @@ func (th appendCongruenceLeftThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th appendCongruenceLeftThm) At[Type0 TypePhantom](u, v, w Typed[List[Prod[Type0, Bool]]]) Fact {
+func (th appendCongruenceLeftThm) At[Type0 TypePhantom](u, v, w ext.Typed[List[ext.Prod[Type0, Bool]]]) Fact {
 	return th.Inst[Type0]().At(u, v, w)
 }
 
@@ -77,7 +78,7 @@ func (th appendCongruenceLeftThm) Read(instance any) appendCongruenceLeftReading
 	return appendCongruenceLeftReading{fact: Read(th.entry, instance)}
 }
 
-func (th appendCongruenceLeftReading) At[Type0 TypePhantom](w Typed[List[Prod[Type0, Bool]]]) Fact {
+func (th appendCongruenceLeftReading) At[Type0 TypePhantom](w ext.Typed[List[ext.Prod[Type0, Bool]]]) Fact {
 	return th.fact.At(w)
 }
 
@@ -93,7 +94,7 @@ func (th appendCongruenceRightThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th appendCongruenceRightThm) At[Type0 TypePhantom](u, v, w Typed[List[Prod[Type0, Bool]]]) Fact {
+func (th appendCongruenceRightThm) At[Type0 TypePhantom](u, v, w ext.Typed[List[ext.Prod[Type0, Bool]]]) Fact {
 	return th.Inst[Type0]().At(u, v, w)
 }
 
@@ -105,7 +106,7 @@ func (th appendCongruenceRightThm) Read(instance any) appendCongruenceRightReadi
 	return appendCongruenceRightReading{fact: Read(th.entry, instance)}
 }
 
-func (th appendCongruenceRightReading) At[Type0 TypePhantom](u Typed[List[Prod[Type0, Bool]]]) Fact {
+func (th appendCongruenceRightReading) At[Type0 TypePhantom](u ext.Typed[List[ext.Prod[Type0, Bool]]]) Fact {
 	return th.fact.At(u)
 }
 
@@ -121,7 +122,7 @@ func (th freeGroupEqThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th freeGroupEqThm) At[Type0 TypePhantom](x, y Typed[List[Prod[Type0, Bool]]]) Fact {
+func (th freeGroupEqThm) At[Type0 TypePhantom](x, y ext.Typed[List[ext.Prod[Type0, Bool]]]) Fact {
 	return th.Inst[Type0]().At(x, y)
 }
 
@@ -137,7 +138,7 @@ func (th freeGroupExactThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th freeGroupExactThm) At[Type0 TypePhantom](x, y Typed[List[Prod[Type0, Bool]]]) Fact {
+func (th freeGroupExactThm) At[Type0 TypePhantom](x, y ext.Typed[List[ext.Prod[Type0, Bool]]]) Fact {
 	return th.Inst[Type0]().At(x, y)
 }
 
@@ -153,7 +154,7 @@ func (th freeGroupExistsOnImageThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th freeGroupExistsOnImageThm) At[Type0 TypePhantom](P Typed[Set[FreeGroup[Type0]]]) Fact {
+func (th freeGroupExistsOnImageThm) At[Type0 TypePhantom](P ext.Typed[ext.Set[FreeGroup[Type0]]]) Fact {
 	return th.Inst[Type0]().At(P)
 }
 
@@ -169,7 +170,7 @@ func (th freeGroupForallOnImageThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th freeGroupForallOnImageThm) At[Type0 TypePhantom](P Typed[Set[FreeGroup[Type0]]]) Fact {
+func (th freeGroupForallOnImageThm) At[Type0 TypePhantom](P ext.Typed[ext.Set[FreeGroup[Type0]]]) Fact {
 	return th.Inst[Type0]().At(P)
 }
 
@@ -185,7 +186,7 @@ func (th freeGroupInductThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th freeGroupInductThm) At[Type0 TypePhantom](P Typed[Set[FreeGroup[Type0]]], q Typed[FreeGroup[Type0]]) Fact {
+func (th freeGroupInductThm) At[Type0 TypePhantom](P ext.Typed[ext.Set[FreeGroup[Type0]]], q ext.Typed[FreeGroup[Type0]]) Fact {
 	return th.Inst[Type0]().At(P, q)
 }
 
@@ -201,7 +202,7 @@ func (th freeGroupSoundThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th freeGroupSoundThm) At[Type0 TypePhantom](x, y Typed[List[Prod[Type0, Bool]]]) Fact {
+func (th freeGroupSoundThm) At[Type0 TypePhantom](x, y ext.Typed[List[ext.Prod[Type0, Bool]]]) Fact {
 	return th.Inst[Type0]().At(x, y)
 }
 
@@ -225,7 +226,7 @@ func (th freeGroupSurjectivityThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th freeGroupSurjectivityThm) At[Type0 TypePhantom](q Typed[FreeGroup[Type0]]) Fact {
+func (th freeGroupSurjectivityThm) At[Type0 TypePhantom](q ext.Typed[FreeGroup[Type0]]) Fact {
 	return th.Inst[Type0]().At(q)
 }
 
@@ -245,7 +246,7 @@ func (th freeInvDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th freeInvDefThm) At[Type0 TypePhantom](u Typed[List[Prod[Type0, Bool]]]) Fact {
+func (th freeInvDefThm) At[Type0 TypePhantom](u ext.Typed[List[ext.Prod[Type0, Bool]]]) Fact {
 	return th.Inst[Type0]().At(u)
 }
 
@@ -265,7 +266,7 @@ func (th freeMulDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th freeMulDefThm) At[Type0 TypePhantom](u, v Typed[List[Prod[Type0, Bool]]]) Fact {
+func (th freeMulDefThm) At[Type0 TypePhantom](u, v ext.Typed[List[ext.Prod[Type0, Bool]]]) Fact {
 	return th.Inst[Type0]().At(u, v)
 }
 
@@ -313,7 +314,7 @@ func (th inverseAppendThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th inverseAppendThm) At[Type0 TypePhantom](u, v Typed[List[Prod[Type0, Bool]]]) Fact {
+func (th inverseAppendThm) At[Type0 TypePhantom](u, v ext.Typed[List[ext.Prod[Type0, Bool]]]) Fact {
 	return th.Inst[Type0]().At(u, v)
 }
 
@@ -329,7 +330,7 @@ func (th inverseCancelThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th inverseCancelThm) At[Type0 TypePhantom](w Typed[List[Prod[Type0, Bool]]]) Fact {
+func (th inverseCancelThm) At[Type0 TypePhantom](w ext.Typed[List[ext.Prod[Type0, Bool]]]) Fact {
 	return th.Inst[Type0]().At(w)
 }
 
@@ -345,7 +346,7 @@ func (th inverseCongruenceThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th inverseCongruenceThm) At[Type0 TypePhantom](u, v Typed[List[Prod[Type0, Bool]]]) Fact {
+func (th inverseCongruenceThm) At[Type0 TypePhantom](u, v ext.Typed[List[ext.Prod[Type0, Bool]]]) Fact {
 	return th.Inst[Type0]().At(u, v)
 }
 
@@ -369,7 +370,7 @@ func (th inverseInverseThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th inverseInverseThm) At[Type0 TypePhantom](w Typed[List[Prod[Type0, Bool]]]) Fact {
+func (th inverseInverseThm) At[Type0 TypePhantom](w ext.Typed[List[ext.Prod[Type0, Bool]]]) Fact {
 	return th.Inst[Type0]().At(w)
 }
 
@@ -385,7 +386,7 @@ func (th letterInverseInverseThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th letterInverseInverseThm) At[Type0 TypePhantom](x Typed[Prod[Type0, Bool]]) Fact {
+func (th letterInverseInverseThm) At[Type0 TypePhantom](x ext.Typed[ext.Prod[Type0, Bool]]) Fact {
 	return th.Inst[Type0]().At(x)
 }
 
@@ -421,7 +422,7 @@ func (th letterInverseDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th letterInverseDefThm) At[Type0 TypePhantom](x Typed[Prod[Type0, Bool]]) Fact {
+func (th letterInverseDefThm) At[Type0 TypePhantom](x ext.Typed[ext.Prod[Type0, Bool]]) Fact {
 	return th.Inst[Type0]().At(x)
 }
 
@@ -437,7 +438,7 @@ func (th wordEquivCasesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th wordEquivCasesThm) At[Type0 TypePhantom](a0, a1 Typed[List[Prod[Type0, Bool]]]) Fact {
+func (th wordEquivCasesThm) At[Type0 TypePhantom](a0, a1 ext.Typed[List[ext.Prod[Type0, Bool]]]) Fact {
 	return th.Inst[Type0]().At(a0, a1)
 }
 
@@ -453,7 +454,7 @@ func (th wordEquivInductThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th wordEquivInductThm) At[Type0 TypePhantom](P Typed[Fun2[List[Prod[Type0, Bool]], List[Prod[Type0, Bool]], Bool]], x0, x1 Typed[List[Prod[Type0, Bool]]]) Fact {
+func (th wordEquivInductThm) At[Type0 TypePhantom](P ext.Typed[ext.Fun2[List[ext.Prod[Type0, Bool]], List[ext.Prod[Type0, Bool]], Bool]], x0, x1 ext.Typed[List[ext.Prod[Type0, Bool]]]) Fact {
 	return th.Inst[Type0]().At(P, x0, x1)
 }
 
@@ -465,7 +466,7 @@ func (th wordEquivInductThm) Read(instance any) wordEquivInductReading {
 	return wordEquivInductReading{fact: Read(th.entry, instance)}
 }
 
-func (th wordEquivInductReading) At[Type0 TypePhantom](P Typed[Fun2[List[Prod[Type0, Bool]], List[Prod[Type0, Bool]], Bool]]) Fact {
+func (th wordEquivInductReading) At[Type0 TypePhantom](P ext.Typed[ext.Fun2[List[ext.Prod[Type0, Bool]], List[ext.Prod[Type0, Bool]], Bool]]) Fact {
 	return th.fact.At(P)
 }
 
@@ -481,7 +482,7 @@ func (th wordEquivInductStrongThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th wordEquivInductStrongThm) At[Type0 TypePhantom](P Typed[Fun2[List[Prod[Type0, Bool]], List[Prod[Type0, Bool]], Bool]], x0, x1 Typed[List[Prod[Type0, Bool]]]) Fact {
+func (th wordEquivInductStrongThm) At[Type0 TypePhantom](P ext.Typed[ext.Fun2[List[ext.Prod[Type0, Bool]], List[ext.Prod[Type0, Bool]], Bool]], x0, x1 ext.Typed[List[ext.Prod[Type0, Bool]]]) Fact {
 	return th.Inst[Type0]().At(P, x0, x1)
 }
 
@@ -493,7 +494,7 @@ func (th wordEquivInductStrongThm) Read(instance any) wordEquivInductStrongReadi
 	return wordEquivInductStrongReading{fact: Read(th.entry, instance)}
 }
 
-func (th wordEquivInductStrongReading) At[Type0 TypePhantom](P Typed[Fun2[List[Prod[Type0, Bool]], List[Prod[Type0, Bool]], Bool]]) Fact {
+func (th wordEquivInductStrongReading) At[Type0 TypePhantom](P ext.Typed[ext.Fun2[List[ext.Prod[Type0, Bool]], List[ext.Prod[Type0, Bool]], Bool]]) Fact {
 	return th.fact.At(P)
 }
 
@@ -525,6 +526,6 @@ func (th wordInverseDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th wordInverseDefThm) At[Type0 TypePhantom](w Typed[List[Prod[Type0, Bool]]]) Fact {
+func (th wordInverseDefThm) At[Type0 TypePhantom](w ext.Typed[List[ext.Prod[Type0, Bool]]]) Fact {
 	return th.Inst[Type0]().At(w)
 }

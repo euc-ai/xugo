@@ -174,6 +174,7 @@ type caseSplit struct {
 	first  func(hyps []Term, goal Term, done []Term) (splittableAtom, bool)
 	prove  proveFn
 	leaf   proveFn
+	stop   func(string)
 }
 
 // split attempts `{hyps} ⊢ goal` by eliminating ONE splittable atom via its
@@ -218,6 +219,9 @@ func (c caseSplit) splitAt(sa splittableAtom, hyps []Term, goal Term, path split
 // guard of the branch and a comparison beside it may be an equation only
 // the branch holds, as it alone holds its pins.
 func (c caseSplit) branch(hyps []Term, goal Term, path splitPath) (*prop.PropWrapper, bool) {
+	if c.stop != nil {
+		c.stop("before an arithmetic case-split branch")
+	}
 	if w, ok := c.prove(slices.Values(hyps), goal); ok {
 		return w, true
 	}
@@ -271,8 +275,8 @@ func (c caseSplit) pairedRules(hyps []Term) []varSubst {
 }
 
 // proveSplit is the num case split (firstSplittable) with the given provers.
-func proveSplit(prove, leaf proveFn, hyps []Term, goal Term, done []Term) (*prop.PropWrapper, bool) {
-	return caseSplit{domain: natDomain, first: firstSplittable, prove: prove, leaf: leaf}.split(hyps, goal, done)
+func proveSplit(ctx context.Context, prove, leaf proveFn, hyps []Term, goal Term, done []Term) (*prop.PropWrapper, bool) {
+	return caseSplit{domain: natDomain, first: firstSplittable, prove: prove, leaf: leaf, stop: utils.Stopper(ctx)}.split(hyps, goal, done)
 }
 
 // natProveLeaf is the num split's leaf prover. ℕ has no products pass, so a
@@ -285,10 +289,10 @@ func proveSplit(prove, leaf proveFn, hyps []Term, goal Term, done []Term) (*prop
 // disjunction could not. An operator's pin is not variable-sided; where it
 // stands inside an unknown the split reads the branch at it before this is
 // asked (pin_reading.go).
-func natProveLeaf(hyps iter.Seq[Term], goal Term) (*prop.PropWrapper, bool) {
+func natProveLeaf(ctx context.Context, hyps iter.Seq[Term], goal Term) (*prop.PropWrapper, bool) {
 	hs := slices.Collect(hyps)
 	anyHyp := func(pred func(prop.Term) bool) bool { return slices.ContainsFunc(hs, pred) }
-	if w := prop.DeepRewriteWithEnv(anyHyp, eqHypSubst(hs, isNat, ArithPolicy{Nat: true, Stop: context.Background()}))(goal); w != nil { // {pins} ⊢ goal = read
+	if w := prop.DeepRewriteWithEnv(anyHyp, eqHypSubst(hs, isNat, ArithPolicy{Nat: true, Stop: ctx}))(goal); w != nil { // {pins} ⊢ goal = read
 		read := prop.Rhs(w)
 		if l, r, ok := ext.MatchesEQ(read); ok && isNat(l) {
 			if proof, ok := RingProveFull(l, r); ok {
@@ -317,7 +321,7 @@ func natProveLeaf(hyps iter.Seq[Term], goal Term) (*prop.PropWrapper, bool) {
 			return w, true
 		}
 	}
-	return proveBoundedEnum(hs, goal)
+	return proveBoundedEnum(ctx, hs, goal)
 }
 
 // collectRawSubterms returns the distinct subterms (by α-equality, in walk order)
@@ -543,10 +547,14 @@ type ArithCtx struct {
 	// pre-simp left hyps[j] alone.
 	bridges []*prop.PropWrapper
 	// defs is hyps read at the definitions they hold (variable_subst.go),
-	// nil where they hold none: the second reading a decision is tried
-	// in. atDefs is its context, built when a decision first needs it.
+	// of variables, functions and applications, nil where they hold none:
+	// the second reading a decision is tried in. atDefs is its context,
+	// built when a decision first needs it.
 	defs   *definitionReading
 	atDefs *definitionContext
+	// leafDefs is the reading a leaf is rewritten at (LeafAtDefinitions):
+	// defs without its application rules.
+	leafDefs *definitionReading
 	// hypFreeSimp is the pre-simp of a hypothesis, kept for atDefs.
 	hypFreeSimp prop.Rewrite
 	policy      ArithPolicy
@@ -599,11 +607,25 @@ func NewArithCtxWithPolicy(hyps []Term, policy ArithPolicy, reader *LibraryReade
 	hypFreeLeaves = append(hypFreeLeaves, groundComparisonDecide(policy))
 	hypFreeSimp := prop.BasicRewritesWith(hypFreeLeaves...)
 	simplifiedHyps, bridges := preSimpHyps(hyps, hypFreeSimp)
+	defs, leafDefs := decisionAndLeafDefinitions(hyps, policy, reader)
 	return &ArithCtx{
 		hyps: hyps, simplifiedHyps: simplifiedHyps, bridges: bridges,
-		defs: readAtDefinitions(hyps, policy), hypFreeSimp: hypFreeSimp,
+		defs: defs, leafDefs: leafDefs, hypFreeSimp: hypFreeSimp,
 		policy: policy, reader: reader,
 	}
+}
+
+// decisionAndLeafDefinitions reads hyps at their definitions twice: as a
+// decision reads them, the application rules among them, and as a leaf is
+// rewritten, without those. The two are one reading where hyps hold no
+// application rule.
+func decisionAndLeafDefinitions(hyps []Term, policy ArithPolicy, reader *LibraryReader) (decision, leaf *definitionReading) {
+	rings := ringReading(hyps, policy, reader)
+	decision = readAtDefinitions(hyps, policy, &rings)
+	if decision == nil || !decision.applications {
+		return decision, decision
+	}
+	return decision, readAtDefinitions(hyps, policy, nil)
 }
 
 // LeafReading is a leaf read whole, for a caller that rewrites the leaf
@@ -628,13 +650,13 @@ type LeafReading struct {
 // LeafAtDefinitions reads the context's hypotheses and concl at the
 // definitions the hypotheses hold; ok=false where they hold none.
 func (c *ArithCtx) LeafAtDefinitions(concl Term) (LeafReading, bool) {
-	if c.defs == nil {
+	if c.leafDefs == nil {
 		return LeafReading{}, false
 	}
-	leaf := LeafReading{Hyps: make([]Term, len(c.hyps)), Bridges: c.defs.bridges, Concl: c.defs.target(concl)}
+	leaf := LeafReading{Hyps: make([]Term, len(c.hyps)), Bridges: c.leafDefs.bridges, Concl: c.leafDefs.target(concl)}
 	for j := range c.hyps {
-		if !c.defs.defines[j] {
-			leaf.Hyps[j] = c.defs.read[j]
+		if !c.leafDefs.defines[j] {
+			leaf.Hyps[j] = c.leafDefs.read[j]
 		}
 	}
 	return leaf, true
@@ -735,13 +757,13 @@ func decides(w *prop.PropWrapper) bool {
 func groundComparisonDecide(policy ArithPolicy) prop.Rewrite {
 	var leaves []prop.Rewrite
 	if policy.Nat {
-		leaves = append(leaves, arithDecideLeaf(nil))
+		leaves = append(leaves, arithDecideLeaf(nil, proveDecAtom))
 	}
 	if realLemmaBundle != nil && policy.Real {
 		leaves = append(leaves, realArithDecideLeaf(nil))
 	}
 	if intLemmaBundle != nil && policy.Int {
-		leaves = append(leaves, intArithDecideLeafNoSignSplit(nil))
+		leaves = append(leaves, intArithDecideLeafNoSignSplit(policy.Stop, nil))
 	}
 	anyVar := func(core.VarTerm) bool { return true }
 	return func(t Term) *prop.PropWrapper {
@@ -767,10 +789,11 @@ func groundComparisonDecide(policy ArithPolicy) prop.Rewrite {
 // written out in the difference's terms does not; `t = &0` beside
 // `t * A = &0` is decided only with t read as &0. So t is decided as the
 // hypotheses spell it, and, where that does not decide it, with every
-// defined variable read at its definition in t and in the context
-// together. What that second reading decides is taken; a target it does
-// not decide keeps the rewrite the first gave it, if any, so nothing is
-// respelled at a definition by a decision.
+// defined variable, and every application an equation gives as a term of
+// a ring, read at its definition in t and in the context together. What
+// that second reading decides is taken; a target it does not decide keeps
+// the rewrite the first gave it, if any, so nothing is respelled at a
+// definition by a decision.
 //
 // A target neither reading decides, and that denies a variable a value,
 // is decided by the value read into the hypotheses (denied_value.go).
@@ -940,7 +963,9 @@ func arithDecideWithHypsRawPolicy(hyps []Term, policy ArithPolicy, reader *Libra
 		})
 	}
 	if intLemmaBundle != nil && policy.Int {
-		extra = append(extra, intArithBoolLeaf)
+		extra = append(extra, func(hyps []Term) prop.Rewrite {
+			return intArithBoolLeafWithin(policy.Stop, hyps)
+		})
 	}
 	return composeArithLeavesWithPolicy(hyps, policy, reader, extra...)
 }
@@ -1017,9 +1042,12 @@ func composeArithLeavesWithPolicy(hyps []Term, policy ArithPolicy, reader *Libra
 	// the carriers the policy admits. The bundle-backed leaves below are
 	// gated. The COND leaf is bundle-free too.
 	if policy.Nat {
+		prove := func(hyps iter.Seq[Term], goal Term) (*prop.PropWrapper, bool) {
+			return proveDecAtomWithin(policy.Stop, hyps, goal)
+		}
 		leaves = append(leaves,
 			arithSimpStep, parityBridge,
-			arithDecideLeaf(hyps), arithDisjLeaf(hyps), arithIffLeaf(hyps),
+			arithDecideLeaf(hyps, prove), arithDisjLeaf(hyps, prove), arithIffLeaf(hyps, prove),
 		)
 	}
 	// UNIFIED num + real dispatch: a real atom dispatches to the real leaves
@@ -1080,7 +1108,7 @@ func composeArithLeavesWithPolicy(hyps []Term, policy ArithPolicy, reader *Libra
 	if intLemmaBundle != nil && policy.Int {
 		// intMoveAcrossLeaf mirrors the dedicated int stack
 		// (intComposeArithLeavesWith) for the same reason as the real branch.
-		intDecide := intArithDecideLeafNoSignSplit(hyps)
+		intDecide := intArithDecideLeafNoSignSplit(policy.Stop, hyps)
 		leaves = append(leaves, intArithSimpStep, intMoveAcrossLeaf, intDecide)
 		// The read-back through int_of_num, as through real_of_num above.
 		if policy.Nat && !policy.hypothesis {
@@ -1160,7 +1188,7 @@ func ArithDecide(t Term) *prop.PropWrapper { return ArithDecideWithHyps(nil)(t) 
 
 // arithIffLeaf is the shallow leaf for a contingent comparison-iff `P ⇔ Q`:
 // returns `⊢ (P ⇔ Q) ⇔ ⊤` when both directions prove, else nil.
-func arithIffLeaf(hyps []Term) prop.Rewrite {
+func arithIffLeaf(hyps []Term, prove proveFn) prop.Rewrite {
 	return func(t Term) *prop.PropWrapper {
 		// `⇔` is `=` at bool; the IsLinComparisonGoal guards on BOTH sides pin t to
 		// a bool iff of comparison atoms (a comparison is bool-typed), keeping this
@@ -1172,7 +1200,6 @@ func arithIffLeaf(hyps []Term) prop.Rewrite {
 		if p.AlphaEquals(q) {
 			return nil // reflexive iff — BoolRewrite's `(l=l) → ⊤` already folds it.
 		}
-		prove := proveDecAtom
 		q2p, ok1 := prove(slices.Values(append(slices.Clone(hyps), q)), p) // {hyps,Q} ⊢ P
 		if !ok1 {
 			return nil

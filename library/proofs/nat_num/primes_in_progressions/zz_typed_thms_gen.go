@@ -7,6 +7,7 @@
 package primes_in_progressions
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	"github.com/euc-ai/xugo/library/registry"
@@ -31,7 +32,7 @@ func (th primesInProgressionThm) DepName() string { return th.entry.Name }
 
 func (th primesInProgressionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th primesInProgressionThm) At(q, a Typed[Nat]) Fact {
+func (th primesInProgressionThm) At(q, a ext.Typed[Nat]) Fact {
 	return At(th.entry, q, a)
 }
 
@@ -51,7 +52,7 @@ func (th principalMangoldtPoleThm) DepName() string { return th.entry.Name }
 
 func (th principalMangoldtPoleThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th principalMangoldtPoleThm) At(q Typed[Nat], ε Typed[Real]) Fact {
+func (th principalMangoldtPoleThm) At(q ext.Typed[Nat], ε ext.Typed[Real]) Fact {
 	return At(th.entry, q, ε)
 }
 
@@ -63,7 +64,7 @@ func (th progressionMangoldtDensityThm) DepName() string { return th.entry.Name 
 
 func (th progressionMangoldtDensityThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th progressionMangoldtDensityThm) At(q, a Typed[Nat], ε Typed[Real]) Fact {
+func (th progressionMangoldtDensityThm) At(q, a ext.Typed[Nat], ε ext.Typed[Real]) Fact {
 	return At(th.entry, q, a, ε)
 }
 
@@ -75,7 +76,7 @@ func (th progressionMangoldtDensityThm) Read(instance any) progressionMangoldtDe
 	return progressionMangoldtDensityReading{fact: Read(th.entry, instance)}
 }
 
-func (th progressionMangoldtDensityReading) At(ε Typed[Real]) Fact {
+func (th progressionMangoldtDensityReading) At(ε ext.Typed[Real]) Fact {
 	return th.fact.At(ε)
 }
 
@@ -87,7 +88,7 @@ func (th progressionMangoldtSeriesThm) DepName() string { return th.entry.Name }
 
 func (th progressionMangoldtSeriesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th progressionMangoldtSeriesThm) At(q, a Typed[Nat], s Typed[Complex]) Fact {
+func (th progressionMangoldtSeriesThm) At(q, a ext.Typed[Nat], s ext.Typed[Complex]) Fact {
 	return At(th.entry, q, a, s)
 }
 
@@ -99,7 +100,7 @@ func (th progressionMangoldtSeriesThm) Read(instance any) progressionMangoldtSer
 	return progressionMangoldtSeriesReading{fact: Read(th.entry, instance)}
 }
 
-func (th progressionMangoldtSeriesReading) At(s Typed[Complex]) Fact {
+func (th progressionMangoldtSeriesReading) At(s ext.Typed[Complex]) Fact {
 	return th.fact.At(s)
 }
 
@@ -111,7 +112,7 @@ func (th progressionPrimeDensityThm) DepName() string { return th.entry.Name }
 
 func (th progressionPrimeDensityThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th progressionPrimeDensityThm) At(q, a Typed[Nat], ε Typed[Real]) Fact {
+func (th progressionPrimeDensityThm) At(q, a ext.Typed[Nat], ε ext.Typed[Real]) Fact {
 	return At(th.entry, q, a, ε)
 }
 
@@ -123,6 +124,6 @@ func (th progressionPrimeDensityThm) Read(instance any) progressionPrimeDensityR
 	return progressionPrimeDensityReading{fact: Read(th.entry, instance)}
 }
 
-func (th progressionPrimeDensityReading) At(ε Typed[Real]) Fact {
+func (th progressionPrimeDensityReading) At(ε ext.Typed[Real]) Fact {
 	return th.fact.At(ε)
 }

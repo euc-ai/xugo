@@ -14,6 +14,7 @@ import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/relations/order"
@@ -325,6 +326,83 @@ var PrimeIdealMulSubset = primeIdealMulSubsetThm{family.Add(registry.ProofEntry{
 		a.Show(
 			"p holds x or y, and holds neither",
 			By(prime, inCarrier, inP, xOut, yOut, PrimeIdealPrime.At(R, p, x, y)))
+	}),
+})}
+
+// PrimeContainsProduct — a prime ideal holds a finite product exactly when it
+// holds one of the factors. By induction on the index set: the empty product
+// is the unit, which no prime holds; and a product with one factor more is
+// that factor times the rest, which the prime holds exactly when it holds the
+// factor or the rest.
+var PrimeContainsProduct = primeContainsProductThm{family.Add(registry.ProofEntry{
+	Name: "PrimeContainsProduct",
+	Key:  "prop_4f80a884bf6b1fe4",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:comm_ring_on(A). ∀P:set(A). ∀S:set(B). ∀f:(B → A).",
+		Hypotheses: []string{
+			"prime_ideal(R, P)",
+			"finite(S)",
+			"∀x:B. x ∈ S ⇒ f(x) ∈ R.carrier",
+		},
+		Conclusion: "module_sum(R.mul, R.one, S, f) ∈ P ⇔ ∃x:B. x ∈ S ∧ f(x) ∈ P",
+	}, func(
+		a *Argument,
+		R comm_ring.CommRingFact[on.R],
+		P *Expr[Set[A]],
+		S *Expr[Set[B]],
+		f *Arrow[B, A],
+		prime, finite, factorsIn Fact,
+	) {
+		r := a.TermAs[RingOps[A]]("R")
+		products := comm_ring.MulMonoidOn.Read(R)
+		ideal := PrimeIdealIdeal.At(r, P)
+		a.Show(
+			"by induction on the finite index set S",
+			ByInduction(finite_set.FiniteInductFreshOn, finite, factorsIn,
+				Case(
+					"the empty product is the unit, which the prime does not hold",
+					Simp(Fwd(finite_sum.ModuleSumEmpty)),
+					BySets(prime, PrimeIdealProper.At(r, P))),
+				Case(
+					"one factor more: the prime holds f(x) times the rest exactly when it holds one of the two",
+					Derive(func(b *Argument) {
+						x := b.FixAs[B]("x")
+						t := b.FixAs[Set[B]]("t")
+						step := b.Conjuncts(
+							b.Assume(),
+							"the prime holds the product over t exactly when it holds one of its factors",
+							"x is not in t",
+							"t is finite",
+							"f(x) lies in R",
+							"every factor over t lies in R")
+						ih, fresh, finiteT, fxIn, restIn := step[0], step[1], step[2], step[3], step[4]
+						fx := f.Apply(x)
+						rest := b.TermAs[A]("module_sum(R.mul, R.one, t, f)")
+						restMember := b.Have(
+							"the product over t lies in R",
+							"module_sum(R.mul, R.one, t, f) ∈ R.carrier",
+							By(finiteT, restIn, finite_sum.ModuleSumIn.Read(products).At(t, f)))
+						split := b.Have(
+							"the product over insert(x, t) is f(x) times the product over t",
+							"module_sum(R.mul, R.one, insert(x, t), f) = f(x) * module_sum(R.mul, R.one, t, f)",
+							By(finiteT, fresh, fxIn, restIn, finite_sum.ModuleSumInsert.Read(products).At(t, x, f)))
+						fxM, restM := b.MemberOf[on.R](fx, fxIn), b.MemberOf[on.R](rest, restMember)
+						either := b.Have(
+							"P holds f(x) times the rest exactly when it holds f(x) or the rest",
+							"f(x) * module_sum(R.mul, R.one, t, f) ∈ P ⇔ f(x) ∈ P ∨ module_sum(R.mul, R.one, t, f) ∈ P",
+							By(
+								prime,
+								fxM,
+								restM,
+								PrimeIdealPrime.At(r, P, fx, rest),
+								IdealMul.At(r, P, fx, rest),
+								IdealMul.At(r, P, rest, fx),
+								ideal,
+								comm_ring.MulCommOn.Read(R).At(fxM, restM)))
+						b.Show(
+							"so P holds the product over insert(x, t) exactly when it holds one of its factors",
+							BySets(split, either, ih))
+					}))))
 	}),
 })}
 
@@ -2914,6 +2992,100 @@ var MaximalUnitModulo = maximalUnitModuloThm{family.Add(registry.ProofEntry{
 				"b is an inverse of a modulo m",
 				By(bIn, negInM, difference))
 		}),
+})}
+
+// MaximalSeparator — finitely many maximal ideals are separated by one
+// element: for W among them some e in R is one modulo W and lies in every
+// other. No other ideal lies inside W, being maximal and different from it,
+// so prime avoidance gives x outside W in all the others; W is maximal, so x
+// is invertible modulo W, and v·x for an inverse v serves.
+var MaximalSeparator = maximalSeparatorThm{family.Add(registry.ProofEntry{
+	Name: "MaximalSeparator",
+	Key:  "prop_1ef2fa56258f42c3",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:comm_ring_on(A). ∀S:set(set(A)). ∀W:set(A).",
+		Hypotheses: []string{
+			"finite(S)",
+			"W ∈ S",
+			"∀I:set(A). I ∈ S ⇒ maximal_ideal(R, I)",
+		},
+		Conclusion: "∃e:A. e ∈ R.carrier ∧ e - R.one ∈ W ∧ (∀V:set(A). V ∈ S ∧ V ≠ W ⇒ e ∈ V)",
+	}, func(
+		a *Argument,
+		R comm_ring.CommRingFact[on.R],
+		S *Expr[Set[Set[A]]],
+		W *Expr[Set[A]],
+		finite, chosen, maximals Fact,
+	) {
+		r := a.TermAs[RingOps[A]]("R")
+		others := a.TermAs[Set[Set[A]]]("delete(S, W)")
+		maximal := a.Have(
+			"W is maximal",
+			"maximal_ideal(R, W)",
+			By(chosen, maximals.At(W)))
+		othersOutside := a.Have(
+			"no other of the ideals lies inside W: each is maximal and differs from W",
+			"∀J:set(A). J ∈ delete(S, W) ⇒ ring_ideal(R, J) ∧ ¬(J ⊆ W)",
+			Derive(func(b *Argument) {
+				J := b.FixAs[Set[A]]("J")
+				other := b.Have(
+					"J is one of the ideals other than W",
+					"J ∈ S ∧ J ≠ W",
+					BySets(b.Assume()))
+				b.Show(
+					"J is an ideal, and inside the proper ideal W it would be W",
+					By(
+						other,
+						maximals.At(J),
+						maximal,
+						MaximalIdealIdeal.At(r, J),
+						MaximalIdealIdeal.At(r, W),
+						MaximalIdealMaximal.At(r, J, W),
+						MaximalIdealProper.At(r, W)))
+			}))
+		x, xFacts := a.ObtainAs[A](
+			"prime avoidance: some x in R lies outside W and in every other ideal",
+			"∃x:A. x ∈ R.carrier ∧ x ∉ W ∧ (∀I:set(A). I ∈ delete(S, W) ⇒ x ∈ I)",
+			By(
+				maximal,
+				finite,
+				othersOutside,
+				finite_set.FiniteDelete.At(S, W),
+				MaximalIsPrime.Read(R).At(W),
+				PrimeAvoidsFiniteIntersection.Read(R).At(W, others)))
+		xParts := a.Conjuncts(
+			xFacts,
+			"x lies in R",
+			"x lies outside W",
+			"x lies in every other ideal")
+		xm := a.MemberOf[on.R](x, xParts[0])
+		v, inverse := a.ObtainAs[A](
+			"W is maximal, so x is invertible modulo W",
+			"∃v:A. v ∈ R.carrier ∧ v * x - R.one ∈ W",
+			By(maximal, xParts[1], MaximalUnitModulo.Read(R).At(W, xm)))
+		vParts := a.Conjuncts(
+			inverse,
+			"v lies in R",
+			"v·x is one modulo W")
+		vm := a.MemberOf[on.R](v, vParts[0])
+		absorbed := a.Have(
+			"every other ideal holds x and so absorbs v·x",
+			"∀V:set(A). V ∈ S ∧ V ≠ W ⇒ v * x ∈ V",
+			Derive(func(b *Argument) {
+				V := b.FixAs[Set[A]]("V")
+				other := b.Have(
+					"V is one of the ideals other than W",
+					"V ∈ delete(S, W)",
+					BySets(b.Assume()))
+				b.Show(
+					"V is an ideal holding x",
+					By(other, othersOutside.At(V), xParts[2].At(V), vm, IdealMul.At(r, V, v, x)))
+			}))
+		a.Take(a.TermAs[A]("v * x"))
+		a.Show(
+			"v·x lies in R, is one modulo W and lies in every other ideal",
+			By(comm_ring.MulIn.Read(R).At(vm, xm), vParts[1], absorbed))
+	}),
 })}
 
 // MaximalPowerUnitModulo — an element outside a maximal ideal is a unit

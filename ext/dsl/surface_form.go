@@ -42,6 +42,34 @@ func SurfaceForm(text string, reads func(string) bool) string {
 	return implicitNumericSurface(text, reads)
 }
 
+// SpellPrintedRealCoercions restores the real_of_num applications that
+// the kernel term printer writes as &. It takes the raw printer output,
+// before chapter spelling can introduce & for other embeddings. The
+// caller checks the resulting statement at its actual parse door.
+func SpellPrintedRealCoercions(text string) (string, error) {
+	if !strings.Contains(text, "&") {
+		return text, nil
+	}
+	work, err := parseStmtAST(text)
+	if err != nil {
+		return "", err
+	}
+	printer := stmtPrinter{replacements: map[astNode]astNode{}}
+	explicit := func(n astNode) {
+		if coercion, ok := n.(*astCoerce); ok {
+			printer.replacements[n] = &astApp{
+				fun:  &astVar{name: "real_of_num"},
+				args: []astNode{coercion.operand},
+			}
+		}
+	}
+	for _, d := range work.decls {
+		walkAST(d.hyp, explicit)
+	}
+	walkAST(work.body, explicit)
+	return printer.prop(work)
+}
+
 // implicitNumericSurface tries removing embeddings together, then one
 // at a time from right to left, retaining the anchors the reading needs.
 // The AST printer preserves precedence: dropping int_of_num(a - b)

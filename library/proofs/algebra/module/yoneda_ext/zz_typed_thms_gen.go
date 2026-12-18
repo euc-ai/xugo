@@ -8,6 +8,7 @@ package yoneda_ext
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
@@ -48,7 +49,7 @@ func (th extClassRepresentedThm) Inst(bindA, bindB, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th extClassRepresentedThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], N Typed[ModuleOps[Type0, Type2]]) Fact {
+func (th extClassRepresentedThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ModuleOps[Type0, Type1]], N ext.Typed[ModuleOps[Type0, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(R, M, N)
 }
 
@@ -63,7 +64,7 @@ func (th extClassRepresentedThm) Read[S interface {
 	return extClassRepresentedReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th extClassRepresentedReading[Car0, Car1]) At[Type0, Type2 TypePhantom](N Typed[ModuleOps[Type0, Type2]]) Fact {
+func (th extClassRepresentedReading[Car0, Car1]) At[Type0, Type2 TypePhantom](N ext.Typed[ModuleOps[Type0, Type2]]) Fact {
 	return th.fact.At(N)
 }
 
@@ -79,7 +80,7 @@ func (th extCoboundaryRestrictionThm) Inst(bindA, bindB, bindD TypeBinding) Fact
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th extCoboundaryRestrictionThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], N Typed[ModuleOps[Type0, Type2]]) Fact {
+func (th extCoboundaryRestrictionThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ModuleOps[Type0, Type1]], N ext.Typed[ModuleOps[Type0, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(R, M, N)
 }
 
@@ -94,7 +95,7 @@ func (th extCoboundaryRestrictionThm) Read[S interface {
 	return extCoboundaryRestrictionReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th extCoboundaryRestrictionReading[Car0, Car1]) At[Type0, Type2 TypePhantom](N Typed[ModuleOps[Type0, Type2]]) Fact {
+func (th extCoboundaryRestrictionReading[Car0, Car1]) At[Type0, Type2 TypePhantom](N ext.Typed[ModuleOps[Type0, Type2]]) Fact {
 	return th.fact.At(N)
 }
 
@@ -110,7 +111,7 @@ func (th extCocycleSyzygyMapThm) Inst(bindA, bindB, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th extCocycleSyzygyMapThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], N Typed[ModuleOps[Type0, Type2]]) Fact {
+func (th extCocycleSyzygyMapThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ModuleOps[Type0, Type1]], N ext.Typed[ModuleOps[Type0, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(R, M, N)
 }
 
@@ -125,7 +126,7 @@ func (th extCocycleSyzygyMapThm) Read[S interface {
 	return extCocycleSyzygyMapReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th extCocycleSyzygyMapReading[Car0, Car1]) At[Type0, Type2 TypePhantom](N Typed[ModuleOps[Type0, Type2]]) Fact {
+func (th extCocycleSyzygyMapReading[Car0, Car1]) At[Type0, Type2 TypePhantom](N ext.Typed[ModuleOps[Type0, Type2]]) Fact {
 	return th.fact.At(N)
 }
 
@@ -141,7 +142,7 @@ func (th extSyzygyCocycleThm) Inst(bindA, bindB, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th extSyzygyCocycleThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], N Typed[ModuleOps[Type0, Type2]], φ Typed[Fun[Fun[Set[Prod[Nat, Prod[Type0, Type1]]], Type0], Type2]]) Fact {
+func (th extSyzygyCocycleThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ModuleOps[Type0, Type1]], N ext.Typed[ModuleOps[Type0, Type2]], φ ext.Typed[ext.Fun[ext.Fun[ext.Set[ext.Prod[Nat, ext.Prod[Type0, Type1]]], Type0], Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(R, M, N, φ)
 }
 
@@ -156,7 +157,7 @@ func (th extSyzygyCocycleThm) Read[S interface {
 	return extSyzygyCocycleReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th extSyzygyCocycleReading[Car0, Car1]) At[Type0, Type1, Type2 TypePhantom](N Typed[ModuleOps[Type0, Type2]], φ Typed[Fun[Fun[Set[Prod[Nat, Prod[Type0, Type1]]], Type0], Type2]]) Fact {
+func (th extSyzygyCocycleReading[Car0, Car1]) At[Type0, Type1, Type2 TypePhantom](N ext.Typed[ModuleOps[Type0, Type2]], φ ext.Typed[ext.Fun[ext.Fun[ext.Set[ext.Prod[Nat, ext.Prod[Type0, Type1]]], Type0], Type2]]) Fact {
 	return th.fact.At(N, φ)
 }
 
@@ -172,7 +173,7 @@ func (th syzygyClassEqIffExtendsThm) Inst(bindA, bindB, bindD TypeBinding) Fact 
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th syzygyClassEqIffExtendsThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], N Typed[ModuleOps[Type0, Type2]], φ_1, φ_2 Typed[Fun[Fun[Set[Prod[Nat, Prod[Type0, Type1]]], Type0], Type2]]) Fact {
+func (th syzygyClassEqIffExtendsThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ModuleOps[Type0, Type1]], N ext.Typed[ModuleOps[Type0, Type2]], φ_1, φ_2 ext.Typed[ext.Fun[ext.Fun[ext.Set[ext.Prod[Nat, ext.Prod[Type0, Type1]]], Type0], Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(R, M, N, φ_1, φ_2)
 }
 
@@ -187,7 +188,7 @@ func (th syzygyClassEqIffExtendsThm) Read[S interface {
 	return syzygyClassEqIffExtendsReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th syzygyClassEqIffExtendsReading[Car0, Car1]) At[Type0, Type1, Type2 TypePhantom](N Typed[ModuleOps[Type0, Type2]], φ_1, φ_2 Typed[Fun[Fun[Set[Prod[Nat, Prod[Type0, Type1]]], Type0], Type2]]) Fact {
+func (th syzygyClassEqIffExtendsReading[Car0, Car1]) At[Type0, Type1, Type2 TypePhantom](N ext.Typed[ModuleOps[Type0, Type2]], φ_1, φ_2 ext.Typed[ext.Fun[ext.Fun[ext.Set[ext.Prod[Nat, ext.Prod[Type0, Type1]]], Type0], Type2]]) Fact {
 	return th.fact.At(N, φ_1, φ_2)
 }
 
@@ -203,7 +204,7 @@ func (th syzygyCocycleLinearInverseThm) Inst(bindA, bindB, bindD TypeBinding) Fa
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th syzygyCocycleLinearInverseThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], N Typed[ModuleOps[Type0, Type2]]) Fact {
+func (th syzygyCocycleLinearInverseThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ModuleOps[Type0, Type1]], N ext.Typed[ModuleOps[Type0, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(R, M, N)
 }
 
@@ -218,7 +219,7 @@ func (th syzygyCocycleLinearInverseThm) Read[S interface {
 	return syzygyCocycleLinearInverseReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th syzygyCocycleLinearInverseReading[Car0, Car1]) At[Type0, Type2 TypePhantom](N Typed[ModuleOps[Type0, Type2]]) Fact {
+func (th syzygyCocycleLinearInverseReading[Car0, Car1]) At[Type0, Type2 TypePhantom](N ext.Typed[ModuleOps[Type0, Type2]]) Fact {
 	return th.fact.At(N)
 }
 
@@ -238,7 +239,7 @@ func (th yonedaClassDefThm) Inst(bindA, bindB, bindD, bindC TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindD, bindC)
 }
 
-func (th yonedaClassDefThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], N Typed[ModuleOps[Type0, Type2]], E Typed[ModuleExtensionOps[Type0, Type1, Type3, Type2]]) Fact {
+func (th yonedaClassDefThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ModuleOps[Type0, Type1]], N ext.Typed[ModuleOps[Type0, Type2]], E ext.Typed[ModuleExtensionOps[Type0, Type1, Type3, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindC[Type3]()).At(R, M, N, E)
 }
 
@@ -254,7 +255,7 @@ func (th yonedaClassWellDefinedThm) Inst(bindA, bindB, bindD, bindC, bindI TypeB
 	return Inst(th.entry, bindA, bindB, bindD, bindC, bindI)
 }
 
-func (th yonedaClassWellDefinedThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], N Typed[ModuleOps[Type0, Type2]], E Typed[ModuleExtensionOps[Type0, Type1, Type3, Type2]]) Fact {
+func (th yonedaClassWellDefinedThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ModuleOps[Type0, Type1]], N ext.Typed[ModuleOps[Type0, Type2]], E ext.Typed[ModuleExtensionOps[Type0, Type1, Type3, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindC[Type3](), TypeBinder.BindI[Type4]()).At(R, M, N, E)
 }
 
@@ -269,7 +270,7 @@ func (th yonedaClassWellDefinedThm) Read[S interface {
 	return yonedaClassWellDefinedReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th yonedaClassWellDefinedReading[Car0, Car1]) At[Type0, Type1, Type2, Type3 TypePhantom](N Typed[ModuleOps[Type0, Type2]], E Typed[ModuleExtensionOps[Type0, Type1, Type3, Type2]]) Fact {
+func (th yonedaClassWellDefinedReading[Car0, Car1]) At[Type0, Type1, Type2, Type3 TypePhantom](N ext.Typed[ModuleOps[Type0, Type2]], E ext.Typed[ModuleExtensionOps[Type0, Type1, Type3, Type2]]) Fact {
 	return th.fact.At(N, E)
 }
 
@@ -285,7 +286,7 @@ func (th yonedaIsoIffSameClassThm) Inst(bindA, bindB, bindD, bindC, bindI TypeBi
 	return Inst(th.entry, bindA, bindB, bindD, bindC, bindI)
 }
 
-func (th yonedaIsoIffSameClassThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], N Typed[ModuleOps[Type0, Type2]], E Typed[ModuleExtensionOps[Type0, Type1, Type3, Type2]], E_ Typed[ModuleExtensionOps[Type0, Type1, Type4, Type2]]) Fact {
+func (th yonedaIsoIffSameClassThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ModuleOps[Type0, Type1]], N ext.Typed[ModuleOps[Type0, Type2]], E ext.Typed[ModuleExtensionOps[Type0, Type1, Type3, Type2]], E_ ext.Typed[ModuleExtensionOps[Type0, Type1, Type4, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindC[Type3](), TypeBinder.BindI[Type4]()).At(R, M, N, E, E_)
 }
 
@@ -300,7 +301,7 @@ func (th yonedaIsoIffSameClassThm) Read[S interface {
 	return yonedaIsoIffSameClassReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th yonedaIsoIffSameClassReading[Car0, Car1]) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](N Typed[ModuleOps[Type0, Type2]], E Typed[ModuleExtensionOps[Type0, Type1, Type3, Type2]], E_ Typed[ModuleExtensionOps[Type0, Type1, Type4, Type2]]) Fact {
+func (th yonedaIsoIffSameClassReading[Car0, Car1]) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](N ext.Typed[ModuleOps[Type0, Type2]], E ext.Typed[ModuleExtensionOps[Type0, Type1, Type3, Type2]], E_ ext.Typed[ModuleExtensionOps[Type0, Type1, Type4, Type2]]) Fact {
 	return th.fact.At(N, E, E_)
 }
 
@@ -316,7 +317,7 @@ func (th yonedaRealizeClassThm) Inst(bindA, bindB, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th yonedaRealizeClassThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], N Typed[ModuleOps[Type0, Type2]], ξ Typed[Set[Fun[Set[Prod[Nat, Prod[Type0, Type1]]], Type2]]]) Fact {
+func (th yonedaRealizeClassThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ModuleOps[Type0, Type1]], N ext.Typed[ModuleOps[Type0, Type2]], ξ ext.Typed[ext.Set[ext.Fun[ext.Set[ext.Prod[Nat, ext.Prod[Type0, Type1]]], Type2]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(R, M, N, ξ)
 }
 
@@ -331,7 +332,7 @@ func (th yonedaRealizeClassThm) Read[S interface {
 	return yonedaRealizeClassReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th yonedaRealizeClassReading[Car0, Car1]) At[Type0, Type1, Type2 TypePhantom](N Typed[ModuleOps[Type0, Type2]], ξ Typed[Set[Fun[Set[Prod[Nat, Prod[Type0, Type1]]], Type2]]]) Fact {
+func (th yonedaRealizeClassReading[Car0, Car1]) At[Type0, Type1, Type2 TypePhantom](N ext.Typed[ModuleOps[Type0, Type2]], ξ ext.Typed[ext.Set[ext.Fun[ext.Set[ext.Prod[Nat, ext.Prod[Type0, Type1]]], Type2]]]) Fact {
 	return th.fact.At(N, ξ)
 }
 
@@ -347,7 +348,7 @@ func (th yonedaRealizeRoundTripThm) Inst(bindA, bindB, bindD, bindC TypeBinding)
 	return Inst(th.entry, bindA, bindB, bindD, bindC)
 }
 
-func (th yonedaRealizeRoundTripThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], N Typed[ModuleOps[Type0, Type2]], E Typed[ModuleExtensionOps[Type0, Type1, Type3, Type2]]) Fact {
+func (th yonedaRealizeRoundTripThm) At[Type0, Type1, Type2, Type3 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ModuleOps[Type0, Type1]], N ext.Typed[ModuleOps[Type0, Type2]], E ext.Typed[ModuleExtensionOps[Type0, Type1, Type3, Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindC[Type3]()).At(R, M, N, E)
 }
 
@@ -362,7 +363,7 @@ func (th yonedaRealizeRoundTripThm) Read[S interface {
 	return yonedaRealizeRoundTripReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th yonedaRealizeRoundTripReading[Car0, Car1]) At[Type0, Type1, Type2, Type3 TypePhantom](N Typed[ModuleOps[Type0, Type2]], E Typed[ModuleExtensionOps[Type0, Type1, Type3, Type2]]) Fact {
+func (th yonedaRealizeRoundTripReading[Car0, Car1]) At[Type0, Type1, Type2, Type3 TypePhantom](N ext.Typed[ModuleOps[Type0, Type2]], E ext.Typed[ModuleExtensionOps[Type0, Type1, Type3, Type2]]) Fact {
 	return th.fact.At(N, E)
 }
 
@@ -382,7 +383,7 @@ func (th syzygyClassDefThm) Inst(bindA, bindB, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th syzygyClassDefThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], N Typed[ModuleOps[Type0, Type2]], φ Typed[Fun[Fun[Set[Prod[Nat, Prod[Type0, Type1]]], Type0], Type2]]) Fact {
+func (th syzygyClassDefThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ModuleOps[Type0, Type1]], N ext.Typed[ModuleOps[Type0, Type2]], φ ext.Typed[ext.Fun[ext.Fun[ext.Set[ext.Prod[Nat, ext.Prod[Type0, Type1]]], Type0], Type2]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(R, M, N, φ)
 }
 
@@ -402,7 +403,7 @@ func (th syzygyCocycleDefThm) Inst(bindA, bindB, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th syzygyCocycleDefThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], N Typed[ModuleOps[Type0, Type2]], φ Typed[Fun[Fun[Set[Prod[Nat, Prod[Type0, Type1]]], Type0], Type2]], x Typed[Set[Prod[Nat, Prod[Type0, Type1]]]]) Fact {
+func (th syzygyCocycleDefThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ModuleOps[Type0, Type1]], N ext.Typed[ModuleOps[Type0, Type2]], φ ext.Typed[ext.Fun[ext.Fun[ext.Set[ext.Prod[Nat, ext.Prod[Type0, Type1]]], Type0], Type2]], x ext.Typed[ext.Set[ext.Prod[Nat, ext.Prod[Type0, Type1]]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(R, M, N, φ, x)
 }
 
@@ -422,7 +423,7 @@ func (th syzygyMapDefThm) Inst(bindA, bindB, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th syzygyMapDefThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], N Typed[ModuleOps[Type0, Type2]], g Typed[Fun[Set[Prod[Nat, Prod[Type0, Type1]]], Type2]], k Typed[Fun[Set[Prod[Nat, Prod[Type0, Type1]]], Type0]]) Fact {
+func (th syzygyMapDefThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ModuleOps[Type0, Type1]], N ext.Typed[ModuleOps[Type0, Type2]], g ext.Typed[ext.Fun[ext.Set[ext.Prod[Nat, ext.Prod[Type0, Type1]]], Type2]], k ext.Typed[ext.Fun[ext.Set[ext.Prod[Nat, ext.Prod[Type0, Type1]]], Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(R, M, N, g, k)
 }
 
@@ -442,6 +443,6 @@ func (th yonedaRealizationDefThm) Inst(bindA, bindB, bindD TypeBinding) Fact {
 	return Inst(th.entry, bindA, bindB, bindD)
 }
 
-func (th yonedaRealizationDefThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], N Typed[ModuleOps[Type0, Type2]], ξ Typed[Set[Fun[Set[Prod[Nat, Prod[Type0, Type1]]], Type2]]]) Fact {
+func (th yonedaRealizationDefThm) At[Type0, Type1, Type2 TypePhantom](R ext.Typed[RingOps[Type0]], M ext.Typed[ModuleOps[Type0, Type1]], N ext.Typed[ModuleOps[Type0, Type2]], ξ ext.Typed[ext.Set[ext.Fun[ext.Set[ext.Prod[Nat, ext.Prod[Type0, Type1]]], Type2]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(R, M, N, ξ)
 }

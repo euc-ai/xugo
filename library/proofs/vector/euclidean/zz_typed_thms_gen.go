@@ -8,6 +8,8 @@ package euclidean
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
+	"github.com/euc-ai/xugo/ext/dimtypes"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
@@ -22,7 +24,7 @@ func (th bilinearBasisBoundThm) DepName() string { return th.entry.Name }
 
 func (th bilinearBasisBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th bilinearBasisBoundThm) At[DimM, DimN DimPhantom](k Typed[Nat], h Typed[Fun3[Fun[Nat, Real], Fun[Nat, Real], Nat, Real]], x *Inhabited[Real, DimM], y *Inhabited[Real, DimN]) proof.PremiseGroup {
+func (th bilinearBasisBoundThm) At[DimM, DimN DimPhantom](k ext.Typed[Nat], h ext.Typed[ext.Fun3[ext.Fun[Nat, Real], ext.Fun[Nat, Real], Nat, Real]], x *proof.Inhabited[Real, DimM], y *proof.Inhabited[Real, DimN]) proof.PremiseGroup {
 	return GroupPremises(x, y, At(th.entry, proof.SameDimension(x.Dim()), proof.SameDimension(y.Dim()), k, h, x, y))
 }
 
@@ -34,7 +36,19 @@ func (th cauchySchwarzThm) DepName() string { return th.entry.Name }
 
 func (th cauchySchwarzThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th cauchySchwarzThm) At[DimN DimPhantom](u, v *Vec[Real, DimN]) Fact {
+func (th cauchySchwarzThm) At[DimN DimPhantom](u, v *dimtypes.Vec[Real, DimN]) Fact {
+	return At(th.entry, proof.SameDimension(u.Dim(), v.Dim()), u, v)
+}
+
+type cauchySchwarzSquaredThm struct{ entry *registry.ProofEntry }
+
+func (th cauchySchwarzSquaredThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cauchySchwarzSquaredThm) DepName() string { return th.entry.Name }
+
+func (th cauchySchwarzSquaredThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cauchySchwarzSquaredThm) At[DimN DimPhantom](u, v *dimtypes.Vec[Real, DimN]) Fact {
 	return At(th.entry, proof.SameDimension(u.Dim(), v.Dim()), u, v)
 }
 
@@ -46,7 +60,7 @@ func (th componentLeNormThm) DepName() string { return th.entry.Name }
 
 func (th componentLeNormThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th componentLeNormThm) At[DimN DimPhantom](i Typed[Nat], u *Vec[Real, DimN]) Fact {
+func (th componentLeNormThm) At[DimN DimPhantom](i ext.Typed[Nat], u *dimtypes.Vec[Real, DimN]) Fact {
 	return At(th.entry, proof.SameDimension(u.Dim()), i, u)
 }
 
@@ -58,7 +72,7 @@ func (th componentLeNormThm) Read(instance any) componentLeNormReading {
 	return componentLeNormReading{fact: Read(th.entry, instance)}
 }
 
-func (th componentLeNormReading) At[DimN DimPhantom](u *Vec[Real, DimN]) Fact {
+func (th componentLeNormReading) At[DimN DimPhantom](u *dimtypes.Vec[Real, DimN]) Fact {
 	return th.fact.At(u)
 }
 
@@ -70,7 +84,7 @@ func (th coordinateDistBoundThm) DepName() string { return th.entry.Name }
 
 func (th coordinateDistBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th coordinateDistBoundThm) At[DimN DimPhantom](x, y *Vec[Real, DimN], r Typed[Real]) Fact {
+func (th coordinateDistBoundThm) At[DimN DimPhantom](x, y *dimtypes.Vec[Real, DimN], r ext.Typed[Real]) Fact {
 	return At(th.entry, proof.SameDimension(x.Dim(), y.Dim()), x, y, r)
 }
 
@@ -82,7 +96,7 @@ func (th coordinateNormBoundThm) DepName() string { return th.entry.Name }
 
 func (th coordinateNormBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th coordinateNormBoundThm) At[DimN DimPhantom](u *Vec[Real, DimN], b Typed[Real]) Fact {
+func (th coordinateNormBoundThm) At[DimN DimPhantom](u *dimtypes.Vec[Real, DimN], b ext.Typed[Real]) Fact {
 	return At(th.entry, proof.SameDimension(u.Dim()), u, b)
 }
 
@@ -94,7 +108,7 @@ func (th decompositionUniqueThm) DepName() string { return th.entry.Name }
 
 func (th decompositionUniqueThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th decompositionUniqueThm) At[DimN DimPhantom](s Typed[Set[Fun[Nat, Real]]], y Typed[Fun[Nat, Real]], z *Vec[Real, DimN], y_ Typed[Fun[Nat, Real]], z_ *Vec[Real, DimN]) Fact {
+func (th decompositionUniqueThm) At[DimN DimPhantom](s ext.Typed[ext.Set[ext.Fun[Nat, Real]]], y ext.Typed[ext.Fun[Nat, Real]], z *dimtypes.Vec[Real, DimN], y_ ext.Typed[ext.Fun[Nat, Real]], z_ *dimtypes.Vec[Real, DimN]) Fact {
 	return At(th.entry, proof.SameDimension(z.Dim(), z_.Dim()), s, y, z, y_, z_)
 }
 
@@ -106,7 +120,7 @@ func (th decompositionUniqueThm) Read(instance any) decompositionUniqueReading {
 	return decompositionUniqueReading{fact: Read(th.entry, instance)}
 }
 
-func (th decompositionUniqueReading) At[DimN DimPhantom](z *Vec[Real, DimN], y_ *Member[Fun[Nat, Real], on.Any], z_ *Vec[Real, DimN]) proof.PremiseGroup {
+func (th decompositionUniqueReading) At[DimN DimPhantom](z *dimtypes.Vec[Real, DimN], y_ *proof.Member[ext.Fun[Nat, Real], on.Any], z_ *dimtypes.Vec[Real, DimN]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(proof.SameDimension(z.Dim(), z_.Dim()), z, y_, z_), y_)
 }
 
@@ -118,7 +132,7 @@ func (th distEqZeroThm) DepName() string { return th.entry.Name }
 
 func (th distEqZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th distEqZeroThm) At[DimN DimPhantom](u, v *Inhabited[Real, DimN]) proof.PremiseGroup {
+func (th distEqZeroThm) At[DimN DimPhantom](u, v *proof.Inhabited[Real, DimN]) proof.PremiseGroup {
 	return GroupPremises(u, v, At(th.entry, proof.SameDimension(u.Dim(), v.Dim()), u, v))
 }
 
@@ -130,7 +144,7 @@ func (th distSymThm) DepName() string { return th.entry.Name }
 
 func (th distSymThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th distSymThm) At[DimN DimPhantom](u, v *Vec[Real, DimN]) Fact {
+func (th distSymThm) At[DimN DimPhantom](u, v *dimtypes.Vec[Real, DimN]) Fact {
 	return At(th.entry, proof.SameDimension(u.Dim(), v.Dim()), u, v)
 }
 
@@ -142,7 +156,7 @@ func (th distTriangleThm) DepName() string { return th.entry.Name }
 
 func (th distTriangleThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th distTriangleThm) At[DimN DimPhantom](u, v, w *Vec[Real, DimN]) Fact {
+func (th distTriangleThm) At[DimN DimPhantom](u, v, w *dimtypes.Vec[Real, DimN]) Fact {
 	return At(th.entry, proof.SameDimension(u.Dim(), v.Dim(), w.Dim()), u, v, w)
 }
 
@@ -154,7 +168,7 @@ func (th dotEqZeroThm) DepName() string { return th.entry.Name }
 
 func (th dotEqZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th dotEqZeroThm) At[DimN DimPhantom](u *Inhabited[Real, DimN]) proof.PremiseGroup {
+func (th dotEqZeroThm) At[DimN DimPhantom](u *proof.Inhabited[Real, DimN]) proof.PremiseGroup {
 	return GroupPremises(u, At(th.entry, proof.SameDimension(u.Dim()), u))
 }
 
@@ -166,7 +180,7 @@ func (th dotIsSumThm) DepName() string { return th.entry.Name }
 
 func (th dotIsSumThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th dotIsSumThm) At[DimN DimPhantom](u, v *Vec[Real, DimN]) Fact {
+func (th dotIsSumThm) At[DimN DimPhantom](u, v *dimtypes.Vec[Real, DimN]) Fact {
 	return At(th.entry, proof.SameDimension(u.Dim(), v.Dim()), u, v)
 }
 
@@ -178,7 +192,7 @@ func (th dotPosLeThm) DepName() string { return th.entry.Name }
 
 func (th dotPosLeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th dotPosLeThm) At[DimN DimPhantom](u *Vec[Real, DimN]) Fact {
+func (th dotPosLeThm) At[DimN DimPhantom](u *dimtypes.Vec[Real, DimN]) Fact {
 	return At(th.entry, proof.SameDimension(u.Dim()), u)
 }
 
@@ -194,7 +208,7 @@ func (th euclideanMetricThm) InstanceOf(proof.AnyStructure, on.Any) {}
 
 func (th euclideanMetricThm) InstanceOf2(proof.AnyStructure, on.Any, on.Any) {}
 
-func (th euclideanMetricThm) At(n Typed[Nat]) Fact {
+func (th euclideanMetricThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -206,7 +220,7 @@ func (th lineThroughPointThm) DepName() string { return th.entry.Name }
 
 func (th lineThroughPointThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lineThroughPointThm) At[DimN DimPhantom](c, u *Inhabited[Real, DimN]) proof.PremiseGroup {
+func (th lineThroughPointThm) At[DimN DimPhantom](c, u *proof.Inhabited[Real, DimN]) proof.PremiseGroup {
 	return GroupPremises(c, u, At(th.entry, proof.SameDimension(c.Dim(), u.Dim()), c, u))
 }
 
@@ -218,7 +232,7 @@ func (th linearBasisBoundThm) DepName() string { return th.entry.Name }
 
 func (th linearBasisBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th linearBasisBoundThm) At[DimM, DimN DimPhantom](f *VecFun[Real, DimM, DimN]) Fact {
+func (th linearBasisBoundThm) At[DimM, DimN DimPhantom](f *dimtypes.VecFun[Real, DimM, DimN]) Fact {
 	return At(th.entry, proof.SameDimension(f.Source()), proof.SameDimension(f.Target()), f)
 }
 
@@ -230,7 +244,7 @@ func (th linearBasisEstimateThm) DepName() string { return th.entry.Name }
 
 func (th linearBasisEstimateThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th linearBasisEstimateThm) At[DimM DimPhantom](n Typed[Nat], f Typed[Fun2[Fun[Nat, Real], Nat, Real]], x *Inhabited[Real, DimM]) proof.PremiseGroup {
+func (th linearBasisEstimateThm) At[DimM DimPhantom](n ext.Typed[Nat], f ext.Typed[ext.Fun2[ext.Fun[Nat, Real], Nat, Real]], x *proof.Inhabited[Real, DimM]) proof.PremiseGroup {
 	return GroupPremises(x, At(th.entry, proof.SameDimension(x.Dim()), n, f, x))
 }
 
@@ -242,7 +256,7 @@ func (th normBasisVectorThm) DepName() string { return th.entry.Name }
 
 func (th normBasisVectorThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th normBasisVectorThm) At(n, j Typed[Nat]) Fact {
+func (th normBasisVectorThm) At(n, j ext.Typed[Nat]) Fact {
 	return At(th.entry, n, j)
 }
 
@@ -262,7 +276,7 @@ func (th normEqZeroThm) DepName() string { return th.entry.Name }
 
 func (th normEqZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th normEqZeroThm) At[DimN DimPhantom](u *Inhabited[Real, DimN]) proof.PremiseGroup {
+func (th normEqZeroThm) At[DimN DimPhantom](u *proof.Inhabited[Real, DimN]) proof.PremiseGroup {
 	return GroupPremises(u, At(th.entry, proof.SameDimension(u.Dim()), u))
 }
 
@@ -274,7 +288,7 @@ func (th normIterateLeThm) DepName() string { return th.entry.Name }
 
 func (th normIterateLeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th normIterateLeThm) At(n Typed[Nat], s Typed[Set[Nat]], F Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th normIterateLeThm) At(n ext.Typed[Nat], s ext.Typed[ext.Set[Nat]], F ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return At(th.entry, n, s, F)
 }
 
@@ -286,7 +300,7 @@ func (th normIterateLeThm) Read(instance any) normIterateLeReading {
 	return normIterateLeReading{fact: Read(th.entry, instance)}
 }
 
-func (th normIterateLeReading) At(n Typed[Nat], F Typed[Fun2[Nat, Nat, Real]]) Fact {
+func (th normIterateLeReading) At(n ext.Typed[Nat], F ext.Typed[ext.Fun2[Nat, Nat, Real]]) Fact {
 	return th.fact.At(n, F)
 }
 
@@ -298,7 +312,7 @@ func (th normLeAddDistThm) DepName() string { return th.entry.Name }
 
 func (th normLeAddDistThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th normLeAddDistThm) At[DimN DimPhantom](x, y *Vec[Real, DimN]) Fact {
+func (th normLeAddDistThm) At[DimN DimPhantom](x, y *dimtypes.Vec[Real, DimN]) Fact {
 	return At(th.entry, proof.SameDimension(x.Dim(), y.Dim()), x, y)
 }
 
@@ -310,7 +324,7 @@ func (th normNonnegThm) DepName() string { return th.entry.Name }
 
 func (th normNonnegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th normNonnegThm) At[DimN DimPhantom](u *Vec[Real, DimN]) Fact {
+func (th normNonnegThm) At[DimN DimPhantom](u *dimtypes.Vec[Real, DimN]) Fact {
 	return At(th.entry, proof.SameDimension(u.Dim()), u)
 }
 
@@ -322,7 +336,7 @@ func (th normNormalizeThm) DepName() string { return th.entry.Name }
 
 func (th normNormalizeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th normNormalizeThm) At[DimN DimPhantom](u *Vec[Real, DimN]) Fact {
+func (th normNormalizeThm) At[DimN DimPhantom](u *dimtypes.Vec[Real, DimN]) Fact {
 	return At(th.entry, proof.SameDimension(u.Dim()), u)
 }
 
@@ -334,7 +348,7 @@ func (th normPow2Thm) DepName() string { return th.entry.Name }
 
 func (th normPow2Thm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th normPow2Thm) At[DimN DimPhantom](u *Vec[Real, DimN]) Fact {
+func (th normPow2Thm) At[DimN DimPhantom](u *dimtypes.Vec[Real, DimN]) Fact {
 	return At(th.entry, proof.SameDimension(u.Dim()), u)
 }
 
@@ -346,7 +360,7 @@ func (th normSmulThm) DepName() string { return th.entry.Name }
 
 func (th normSmulThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th normSmulThm) At[DimN DimPhantom](c Typed[Real], u *Vec[Real, DimN]) Fact {
+func (th normSmulThm) At[DimN DimPhantom](c ext.Typed[Real], u *dimtypes.Vec[Real, DimN]) Fact {
 	return At(th.entry, proof.SameDimension(u.Dim()), c, u)
 }
 
@@ -358,7 +372,7 @@ func (th normSubReflThm) DepName() string { return th.entry.Name }
 
 func (th normSubReflThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th normSubReflThm) At(n Typed[Nat], u Typed[Fun[Nat, Real]]) Fact {
+func (th normSubReflThm) At(n ext.Typed[Nat], u ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, n, u)
 }
 
@@ -370,7 +384,7 @@ func (th normTriangleThm) DepName() string { return th.entry.Name }
 
 func (th normTriangleThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th normTriangleThm) At[DimN DimPhantom](u, v *Vec[Real, DimN]) Fact {
+func (th normTriangleThm) At[DimN DimPhantom](u, v *dimtypes.Vec[Real, DimN]) Fact {
 	return At(th.entry, proof.SameDimension(u.Dim(), v.Dim()), u, v)
 }
 
@@ -382,7 +396,7 @@ func (th normVecZeroThm) DepName() string { return th.entry.Name }
 
 func (th normVecZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th normVecZeroThm) At(n Typed[Nat]) Fact {
+func (th normVecZeroThm) At(n ext.Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -394,7 +408,7 @@ func (th nullVectorOrthogonalThm) DepName() string { return th.entry.Name }
 
 func (th nullVectorOrthogonalThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th nullVectorOrthogonalThm) At[DimN DimPhantom](u, v *Vec[Real, DimN]) Fact {
+func (th nullVectorOrthogonalThm) At[DimN DimPhantom](u, v *dimtypes.Vec[Real, DimN]) Fact {
 	return At(th.entry, proof.SameDimension(u.Dim(), v.Dim()), u, v)
 }
 
@@ -406,7 +420,7 @@ func (th opNormBoundThm) DepName() string { return th.entry.Name }
 
 func (th opNormBoundThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th opNormBoundThm) At[DimN, DimM DimPhantom](L *VecFun[Real, DimN, DimM], h *Inhabited[Real, DimN]) proof.PremiseGroup {
+func (th opNormBoundThm) At[DimN, DimM DimPhantom](L *dimtypes.VecFun[Real, DimN, DimM], h *proof.Inhabited[Real, DimN]) proof.PremiseGroup {
 	return GroupPremises(h, At(th.entry, proof.SameDimension(L.Source(), h.Dim()), proof.SameDimension(L.Target()), L, h))
 }
 
@@ -418,7 +432,7 @@ func (th opNormLessEqIffThm) DepName() string { return th.entry.Name }
 
 func (th opNormLessEqIffThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th opNormLessEqIffThm) At[DimN, DimM DimPhantom](L *VecFun[Real, DimN, DimM], B Typed[Real]) Fact {
+func (th opNormLessEqIffThm) At[DimN, DimM DimPhantom](L *dimtypes.VecFun[Real, DimN, DimM], B ext.Typed[Real]) Fact {
 	return At(th.entry, proof.SameDimension(L.Source()), proof.SameDimension(L.Target()), L, B)
 }
 
@@ -430,7 +444,7 @@ func (th opNormNonnegThm) DepName() string { return th.entry.Name }
 
 func (th opNormNonnegThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th opNormNonnegThm) At[DimN, DimM DimPhantom](L *VecFun[Real, DimN, DimM]) Fact {
+func (th opNormNonnegThm) At[DimN, DimM DimPhantom](L *dimtypes.VecFun[Real, DimN, DimM]) Fact {
 	return At(th.entry, proof.SameDimension(L.Source()), proof.SameDimension(L.Target()), L)
 }
 
@@ -442,7 +456,7 @@ func (th opNormSmulThm) DepName() string { return th.entry.Name }
 
 func (th opNormSmulThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th opNormSmulThm) At[DimN, DimM DimPhantom](L *VecFun[Real, DimN, DimM], c Typed[Real]) Fact {
+func (th opNormSmulThm) At[DimN, DimM DimPhantom](L *dimtypes.VecFun[Real, DimN, DimM], c ext.Typed[Real]) Fact {
 	return At(th.entry, proof.SameDimension(L.Source()), proof.SameDimension(L.Target()), L, c)
 }
 
@@ -454,7 +468,7 @@ func (th opNormTriangleThm) DepName() string { return th.entry.Name }
 
 func (th opNormTriangleThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th opNormTriangleThm) At[DimN, DimM DimPhantom](L, K *VecFun[Real, DimN, DimM]) Fact {
+func (th opNormTriangleThm) At[DimN, DimM DimPhantom](L, K *dimtypes.VecFun[Real, DimN, DimM]) Fact {
 	return At(th.entry, proof.SameDimension(L.Source(), K.Source()), proof.SameDimension(L.Target(), K.Target()), L, K)
 }
 
@@ -466,7 +480,7 @@ func (th opNormUnitBallThm) DepName() string { return th.entry.Name }
 
 func (th opNormUnitBallThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th opNormUnitBallThm) At[DimN, DimM DimPhantom](L *VecFun[Real, DimN, DimM], u *Inhabited[Real, DimN]) proof.PremiseGroup {
+func (th opNormUnitBallThm) At[DimN, DimM DimPhantom](L *dimtypes.VecFun[Real, DimN, DimM], u *proof.Inhabited[Real, DimN]) proof.PremiseGroup {
 	return GroupPremises(u, At(th.entry, proof.SameDimension(L.Source(), u.Dim()), proof.SameDimension(L.Target()), L, u))
 }
 
@@ -478,7 +492,7 @@ func (th orthogonalDecompositionThm) DepName() string { return th.entry.Name }
 
 func (th orthogonalDecompositionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th orthogonalDecompositionThm) At(n, k Typed[Nat], e Typed[Fun2[Nat, Nat, Real]], x Typed[Fun[Nat, Real]]) Fact {
+func (th orthogonalDecompositionThm) At(n, k ext.Typed[Nat], e ext.Typed[ext.Fun2[Nat, Nat, Real]], x ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, n, k, e, x)
 }
 
@@ -490,7 +504,7 @@ func (th projectionExistsThm) DepName() string { return th.entry.Name }
 
 func (th projectionExistsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th projectionExistsThm) At(n, k Typed[Nat], e Typed[Fun2[Nat, Nat, Real]], x Typed[Fun[Nat, Real]]) Fact {
+func (th projectionExistsThm) At(n, k ext.Typed[Nat], e ext.Typed[ext.Fun2[Nat, Nat, Real]], x ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, n, k, e, x)
 }
 
@@ -502,7 +516,7 @@ func (th residualOrthogonalThm) DepName() string { return th.entry.Name }
 
 func (th residualOrthogonalThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th residualOrthogonalThm) At[DimN DimPhantom](x, g *Vec[Real, DimN]) Fact {
+func (th residualOrthogonalThm) At[DimN DimPhantom](x, g *dimtypes.Vec[Real, DimN]) Fact {
 	return At(th.entry, proof.SameDimension(x.Dim(), g.Dim()), x, g)
 }
 
@@ -514,7 +528,7 @@ func (th segmentInBallThm) DepName() string { return th.entry.Name }
 
 func (th segmentInBallThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th segmentInBallThm) At(n Typed[Nat], c, u, w Typed[Fun[Nat, Real]], r, t Typed[Real]) Fact {
+func (th segmentInBallThm) At(n ext.Typed[Nat], c, u, w ext.Typed[ext.Fun[Nat, Real]], r, t ext.Typed[Real]) Fact {
 	return At(th.entry, n, c, u, w, r, t)
 }
 
@@ -526,7 +540,7 @@ func (th spanDecompositionThm) DepName() string { return th.entry.Name }
 
 func (th spanDecompositionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th spanDecompositionThm) At(n, k Typed[Nat], e Typed[Fun2[Nat, Nat, Real]], x Typed[Fun[Nat, Real]]) Fact {
+func (th spanDecompositionThm) At(n, k ext.Typed[Nat], e ext.Typed[ext.Fun2[Nat, Nat, Real]], x ext.Typed[ext.Fun[Nat, Real]]) Fact {
 	return At(th.entry, n, k, e, x)
 }
 
@@ -538,7 +552,7 @@ func (th subspaceComplementProjectionThm) DepName() string { return th.entry.Nam
 
 func (th subspaceComplementProjectionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th subspaceComplementProjectionThm) At(n Typed[Nat], S Typed[Set[Fun[Nat, Real]]]) Fact {
+func (th subspaceComplementProjectionThm) At(n ext.Typed[Nat], S ext.Typed[ext.Set[ext.Fun[Nat, Real]]]) Fact {
 	return At(th.entry, n, S)
 }
 
@@ -554,7 +568,7 @@ func (th vecDistDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th vecDistDefThm) At[DimN DimPhantom](u, v *Vec[Real, DimN]) Fact {
+func (th vecDistDefThm) At[DimN DimPhantom](u, v *dimtypes.Vec[Real, DimN]) Fact {
 	return At(th.entry, proof.SameDimension(u.Dim(), v.Dim()), u, v)
 }
 
@@ -570,7 +584,7 @@ func (th vecNormDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th vecNormDefThm) At[DimN DimPhantom](u *Vec[Real, DimN]) Fact {
+func (th vecNormDefThm) At[DimN DimPhantom](u *dimtypes.Vec[Real, DimN]) Fact {
 	return At(th.entry, proof.SameDimension(u.Dim()), u)
 }
 
@@ -586,6 +600,18 @@ func (th vecOpNormDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th vecOpNormDefThm) At[DimN, DimM DimPhantom](L *VecFun[Real, DimN, DimM]) Fact {
+func (th vecOpNormDefThm) At[DimN, DimM DimPhantom](L *dimtypes.VecFun[Real, DimN, DimM]) Fact {
 	return At(th.entry, proof.SameDimension(L.Source()), proof.SameDimension(L.Target()), L)
+}
+
+type vecPlaneDefThm struct{ entry *registry.ProofEntry }
+
+func (th vecPlaneDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th vecPlaneDefThm) DepName() string { return th.entry.Name }
+
+func (th vecPlaneDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th vecPlaneDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
 }

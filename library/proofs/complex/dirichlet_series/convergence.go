@@ -618,7 +618,7 @@ var DirichletSeriesDifferenceBound = dirichletSeriesDifferenceBoundThm{family.Ad
 			"real_sums(U, t)",
 		},
 		Conclusion: "|dirichlet_series(λn:num. complex_of_real(F(n)), complex_of_real(σ)) - " +
-			"dirichlet_series(λn:num. complex_of_real(G(n)), complex_of_real(σ))| ≤ " +
+			"    dirichlet_series(λn:num. complex_of_real(G(n)), complex_of_real(σ))| ≤ " +
 			"t",
 	}, func(
 		a *Argument,

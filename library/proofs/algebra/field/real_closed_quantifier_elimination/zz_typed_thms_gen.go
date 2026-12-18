@@ -7,6 +7,7 @@
 package real_closed_quantifier_elimination
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/datatypes/first_order"
@@ -39,7 +40,7 @@ func (th oneVariableEliminationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th oneVariableEliminationThm) At[Type0 TypePhantom](φ Typed[Formula[IntegerPolynomial]], v Typed[Nat]) Fact {
+func (th oneVariableEliminationThm) At[Type0 TypePhantom](φ ext.Typed[Formula[IntegerPolynomial]], v ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(φ, v)
 }
 
@@ -51,7 +52,7 @@ func (th oneVariableEliminationThm) Read(instance any) oneVariableEliminationRea
 	return oneVariableEliminationReading{fact: Read(th.entry, instance)}
 }
 
-func (th oneVariableEliminationReading) At(v Typed[Nat]) Fact {
+func (th oneVariableEliminationReading) At(v ext.Typed[Nat]) Fact {
 	return th.fact.At(v)
 }
 
@@ -67,7 +68,7 @@ func (th quantifierEliminationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th quantifierEliminationThm) At[Type0 TypePhantom](φ Typed[Formula[IntegerPolynomial]]) Fact {
+func (th quantifierEliminationThm) At[Type0 TypePhantom](φ ext.Typed[Formula[IntegerPolynomial]]) Fact {
 	return th.Inst[Type0]().At(φ)
 }
 
@@ -91,7 +92,7 @@ func (th signConditionFormulaThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th signConditionFormulaThm) At[Type0 TypePhantom](U Typed[Set[Nat]], E Typed[List[IntegerPolynomial]], G Typed[Set[List[Int]]]) Fact {
+func (th signConditionFormulaThm) At[Type0 TypePhantom](U ext.Typed[ext.Set[Nat]], E ext.Typed[List[IntegerPolynomial]], G ext.Typed[ext.Set[List[Int]]]) Fact {
 	return th.Inst[Type0]().At(U, E, G)
 }
 
@@ -103,7 +104,7 @@ func (th signConditionFormulaThm) Read(instance any) signConditionFormulaReading
 	return signConditionFormulaReading{fact: Read(th.entry, instance)}
 }
 
-func (th signConditionFormulaReading) At(G Typed[Set[List[Int]]]) Fact {
+func (th signConditionFormulaReading) At(G ext.Typed[ext.Set[List[Int]]]) Fact {
 	return th.fact.At(G)
 }
 
@@ -119,7 +120,7 @@ func (th signVectorValueThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th signVectorValueThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], ρ Typed[Fun[Nat, Type0]], P Typed[List[IntegerPolynomial]], σ Typed[Fun[IntegerPolynomial, Int]], φ Typed[Formula[IntegerPolynomial]]) Fact {
+func (th signVectorValueThm) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], ρ ext.Typed[ext.Fun[Nat, Type0]], P ext.Typed[List[IntegerPolynomial]], σ ext.Typed[ext.Fun[IntegerPolynomial, Int]], φ ext.Typed[Formula[IntegerPolynomial]]) Fact {
 	return th.Inst[Type0]().At(F, lt, ρ, P, σ, φ)
 }
 
@@ -131,6 +132,6 @@ func (th signVectorValueThm) Read(instance any) signVectorValueReading {
 	return signVectorValueReading{fact: Read(th.entry, instance)}
 }
 
-func (th signVectorValueReading) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], lt Typed[Fun2[Type0, Type0, Bool]], ρ Typed[Fun[Nat, Type0]], P Typed[List[IntegerPolynomial]], σ Typed[Fun[IntegerPolynomial, Int]]) Fact {
+func (th signVectorValueReading) At[Type0 TypePhantom](F ext.Typed[FieldOps[Type0]], lt ext.Typed[ext.Fun2[Type0, Type0, Bool]], ρ ext.Typed[ext.Fun[Nat, Type0]], P ext.Typed[List[IntegerPolynomial]], σ ext.Typed[ext.Fun[IntegerPolynomial, Int]]) Fact {
 	return th.fact.At(F, lt, ρ, P, σ)
 }

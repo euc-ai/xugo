@@ -8,6 +8,7 @@ package unordered_sum
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	"github.com/euc-ai/xugo/library/registry"
@@ -43,7 +44,7 @@ func (th finiteSumThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th finiteSumThm) At[Type0 TypePhantom](J, F Typed[Set[Type0]], a Typed[Fun[Type0, Complex]]) Fact {
+func (th finiteSumThm) At[Type0 TypePhantom](J, F ext.Typed[ext.Set[Type0]], a ext.Typed[ext.Fun[Type0, Complex]]) Fact {
 	return th.Inst[Type0]().At(J, F, a)
 }
 
@@ -55,7 +56,7 @@ func (th finiteSumThm) Read(instance any) finiteSumReading {
 	return finiteSumReading{fact: Read(th.entry, instance)}
 }
 
-func (th finiteSumReading) At[Type0 TypePhantom](J Typed[Set[Type0]], a Typed[Fun[Type0, Complex]]) Fact {
+func (th finiteSumReading) At[Type0 TypePhantom](J ext.Typed[ext.Set[Type0]], a ext.Typed[ext.Fun[Type0, Complex]]) Fact {
 	return th.fact.At(J, a)
 }
 
@@ -71,8 +72,36 @@ func (th sumAbsoluteThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th sumAbsoluteThm) At[Type0 TypePhantom](J Typed[Set[Type0]], a Typed[Fun[Type0, Complex]], C Typed[Real]) Fact {
+func (th sumAbsoluteThm) At[Type0 TypePhantom](J ext.Typed[ext.Set[Type0]], a ext.Typed[ext.Fun[Type0, Complex]], C ext.Typed[Real]) Fact {
 	return th.Inst[Type0]().At(J, a, C)
+}
+
+type sumAlongEnumerationThm struct{ entry *registry.ProofEntry }
+
+func (th sumAlongEnumerationThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th sumAlongEnumerationThm) DepName() string { return th.entry.Name }
+
+func (th sumAlongEnumerationThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th sumAlongEnumerationThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th sumAlongEnumerationThm) At[Type0 TypePhantom](J ext.Typed[ext.Set[Type0]], e ext.Typed[ext.Fun[Nat, Type0]], a ext.Typed[ext.Fun[Type0, Complex]], z ext.Typed[Complex]) Fact {
+	return th.Inst[Type0]().At(J, e, a, z)
+}
+
+type sumAlongEnumerationReading struct{ fact Fact }
+
+func (th sumAlongEnumerationReading) AsFact() Fact { return th.fact }
+
+func (th sumAlongEnumerationThm) Read(instance any) sumAlongEnumerationReading {
+	return sumAlongEnumerationReading{fact: Read(th.entry, instance)}
+}
+
+func (th sumAlongEnumerationReading) At[Type0 TypePhantom](e ext.Typed[ext.Fun[Nat, Type0]]) Fact {
+	return th.fact.At(e)
 }
 
 type sumDefThm struct{ entry *registry.ProofEntry }
@@ -89,8 +118,32 @@ func (th sumDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th sumDefThm) At[Type0 TypePhantom](J Typed[Set[Type0]], a Typed[Fun[Type0, Complex]]) Fact {
+func (th sumDefThm) At[Type0 TypePhantom](J ext.Typed[ext.Set[Type0]], a ext.Typed[ext.Fun[Type0, Complex]]) Fact {
 	return th.Inst[Type0]().At(J, a)
+}
+
+type sumIsLimitThm struct{ entry *registry.ProofEntry }
+
+func (th sumIsLimitThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th sumIsLimitThm) DepName() string { return th.entry.Name }
+
+func (th sumIsLimitThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th sumIsLimitThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th sumIsLimitThm) At[Type0 TypePhantom](J ext.Typed[ext.Set[Type0]], a ext.Typed[ext.Fun[Type0, Complex]], z ext.Typed[Complex]) Fact {
+	return th.Inst[Type0]().At(J, a, z)
+}
+
+type sumIsLimitReading struct{ fact Fact }
+
+func (th sumIsLimitReading) AsFact() Fact { return th.fact }
+
+func (th sumIsLimitThm) Read(instance any) sumIsLimitReading {
+	return sumIsLimitReading{fact: Read(th.entry, instance)}
 }
 
 type sumIteratedThm struct{ entry *registry.ProofEntry }
@@ -105,7 +158,7 @@ func (th sumIteratedThm) Inst(bindI, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindI, bindB)
 }
 
-func (th sumIteratedThm) At[Type0, Type1 TypePhantom](J Typed[Set[Type0]], K Typed[Set[Type1]], a Typed[Fun2[Type0, Type1, Complex]], C Typed[Real]) Fact {
+func (th sumIteratedThm) At[Type0, Type1 TypePhantom](J ext.Typed[ext.Set[Type0]], K ext.Typed[ext.Set[Type1]], a ext.Typed[ext.Fun2[Type0, Type1, Complex]], C ext.Typed[Real]) Fact {
 	return th.Inst(TypeBinder.BindI[Type0](), TypeBinder.BindB[Type1]()).At(J, K, a, C)
 }
 
@@ -121,7 +174,7 @@ func (th sumLinearThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th sumLinearThm) At[Type0 TypePhantom](J Typed[Set[Type0]], a, b Typed[Fun[Type0, Complex]], c, y, z Typed[Complex]) Fact {
+func (th sumLinearThm) At[Type0 TypePhantom](J ext.Typed[ext.Set[Type0]], a, b ext.Typed[ext.Fun[Type0, Complex]], c, y, z ext.Typed[Complex]) Fact {
 	return th.Inst[Type0]().At(J, a, b, c, y, z)
 }
 
@@ -133,7 +186,7 @@ func (th sumLinearThm) Read(instance any) sumLinearReading {
 	return sumLinearReading{fact: Read(th.entry, instance)}
 }
 
-func (th sumLinearReading) At[Type0 TypePhantom](b Typed[Fun[Type0, Complex]], c, z Typed[Complex]) Fact {
+func (th sumLinearReading) At[Type0 TypePhantom](b ext.Typed[ext.Fun[Type0, Complex]], c, z ext.Typed[Complex]) Fact {
 	return th.fact.At(b, c, z)
 }
 
@@ -149,7 +202,7 @@ func (th sumNonnegThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th sumNonnegThm) At[Type0 TypePhantom](J Typed[Set[Type0]], r Typed[Fun[Type0, Real]]) Fact {
+func (th sumNonnegThm) At[Type0 TypePhantom](J ext.Typed[ext.Set[Type0]], r ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(J, r)
 }
 
@@ -165,7 +218,7 @@ func (th sumReindexThm) Inst(bindI, bindB TypeBinding) Fact {
 	return Inst(th.entry, bindI, bindB)
 }
 
-func (th sumReindexThm) At[Type0, Type1 TypePhantom](J Typed[Set[Type0]], K Typed[Set[Type1]], e Typed[Fun[Type0, Type1]], a Typed[Fun[Type1, Complex]], z Typed[Complex]) Fact {
+func (th sumReindexThm) At[Type0, Type1 TypePhantom](J ext.Typed[ext.Set[Type0]], K ext.Typed[ext.Set[Type1]], e ext.Typed[ext.Fun[Type0, Type1]], a ext.Typed[ext.Fun[Type1, Complex]], z ext.Typed[Complex]) Fact {
 	return th.Inst(TypeBinder.BindI[Type0](), TypeBinder.BindB[Type1]()).At(J, K, e, a, z)
 }
 
@@ -177,7 +230,7 @@ func (th sumReindexThm) Read(instance any) sumReindexReading {
 	return sumReindexReading{fact: Read(th.entry, instance)}
 }
 
-func (th sumReindexReading) At[Type1 TypePhantom](K Typed[Set[Type1]], a Typed[Fun[Type1, Complex]], z Typed[Complex]) Fact {
+func (th sumReindexReading) At[Type1 TypePhantom](K ext.Typed[ext.Set[Type1]], a ext.Typed[ext.Fun[Type1, Complex]], z ext.Typed[Complex]) Fact {
 	return th.fact.At(K, a, z)
 }
 
@@ -193,7 +246,7 @@ func (th sumUniqueThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th sumUniqueThm) At[Type0 TypePhantom](J Typed[Set[Type0]], a Typed[Fun[Type0, Complex]], z, w Typed[Complex]) Fact {
+func (th sumUniqueThm) At[Type0 TypePhantom](J ext.Typed[ext.Set[Type0]], a ext.Typed[ext.Fun[Type0, Complex]], z, w ext.Typed[Complex]) Fact {
 	return th.Inst[Type0]().At(J, a, z, w)
 }
 
@@ -205,7 +258,7 @@ func (th sumUniqueThm) Read(instance any) sumUniqueReading {
 	return sumUniqueReading{fact: Read(th.entry, instance)}
 }
 
-func (th sumUniqueReading) At(w Typed[Complex]) Fact {
+func (th sumUniqueReading) At(w ext.Typed[Complex]) Fact {
 	return th.fact.At(w)
 }
 
@@ -223,6 +276,90 @@ func (th sumsDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th sumsDefThm) At[Type0 TypePhantom](J Typed[Set[Type0]], a Typed[Fun[Type0, Complex]], z Typed[Complex]) Fact {
+func (th sumsDefThm) At[Type0 TypePhantom](J ext.Typed[ext.Set[Type0]], a ext.Typed[ext.Fun[Type0, Complex]], z ext.Typed[Complex]) Fact {
 	return th.Inst[Type0]().At(J, a, z)
+}
+
+type sumsEqOnThm struct{ entry *registry.ProofEntry }
+
+func (th sumsEqOnThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th sumsEqOnThm) DepName() string { return th.entry.Name }
+
+func (th sumsEqOnThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th sumsEqOnThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th sumsEqOnThm) At[Type0 TypePhantom](J ext.Typed[ext.Set[Type0]], a, b ext.Typed[ext.Fun[Type0, Complex]], z ext.Typed[Complex]) Fact {
+	return th.Inst[Type0]().At(J, a, b, z)
+}
+
+type sumsEqOnReading struct{ fact Fact }
+
+func (th sumsEqOnReading) AsFact() Fact { return th.fact }
+
+func (th sumsEqOnThm) Read(instance any) sumsEqOnReading {
+	return sumsEqOnReading{fact: Read(th.entry, instance)}
+}
+
+func (th sumsEqOnReading) At[Type0 TypePhantom](b ext.Typed[ext.Fun[Type0, Complex]]) Fact {
+	return th.fact.At(b)
+}
+
+type sumsSingleThm struct{ entry *registry.ProofEntry }
+
+func (th sumsSingleThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th sumsSingleThm) DepName() string { return th.entry.Name }
+
+func (th sumsSingleThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th sumsSingleThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th sumsSingleThm) At[Type0 TypePhantom](J ext.Typed[ext.Set[Type0]], a ext.Typed[ext.Fun[Type0, Complex]], i ext.Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(J, a, i)
+}
+
+type sumsSingleReading struct{ fact Fact }
+
+func (th sumsSingleReading) AsFact() Fact { return th.fact }
+
+func (th sumsSingleThm) Read(instance any) sumsSingleReading {
+	return sumsSingleReading{fact: Read(th.entry, instance)}
+}
+
+func (th sumsSingleReading) At[Type0 TypePhantom](a ext.Typed[ext.Fun[Type0, Complex]]) Fact {
+	return th.fact.At(a)
+}
+
+type tailApproximationThm struct{ entry *registry.ProofEntry }
+
+func (th tailApproximationThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th tailApproximationThm) DepName() string { return th.entry.Name }
+
+func (th tailApproximationThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th tailApproximationThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th tailApproximationThm) At[Type0 TypePhantom](S, F ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Type0, Complex]], η ext.Typed[Real]) Fact {
+	return th.Inst[Type0]().At(S, F, f, η)
+}
+
+type tailApproximationReading struct{ fact Fact }
+
+func (th tailApproximationReading) AsFact() Fact { return th.fact }
+
+func (th tailApproximationThm) Read(instance any) tailApproximationReading {
+	return tailApproximationReading{fact: Read(th.entry, instance)}
+}
+
+func (th tailApproximationReading) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], f ext.Typed[ext.Fun[Type0, Complex]], η ext.Typed[Real]) Fact {
+	return th.fact.At(S, f, η)
 }

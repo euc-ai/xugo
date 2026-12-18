@@ -8,6 +8,7 @@ package weighted_divisors
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
@@ -26,7 +27,7 @@ func (th weightedCountAtLeastThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th weightedCountAtLeastThm) At[Type0 TypePhantom](S Typed[Set[Type0]], w Typed[Fun[Type0, Nat]], n Typed[Nat], x Typed[Type0], k Typed[Nat]) Fact {
+func (th weightedCountAtLeastThm) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], w ext.Typed[ext.Fun[Type0, Nat]], n ext.Typed[Nat], x ext.Typed[Type0], k ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(S, w, n, x, k)
 }
 
@@ -38,7 +39,7 @@ func (th weightedCountAtLeastThm) Read(instance any) weightedCountAtLeastReading
 	return weightedCountAtLeastReading{fact: Read(th.entry, instance)}
 }
 
-func (th weightedCountAtLeastReading) At[Type0 TypePhantom](w Typed[Fun[Type0, Nat]], n, k Typed[Nat]) Fact {
+func (th weightedCountAtLeastReading) At[Type0 TypePhantom](w ext.Typed[ext.Fun[Type0, Nat]], n, k ext.Typed[Nat]) Fact {
 	return th.fact.At(w, n, k)
 }
 
@@ -58,7 +59,7 @@ func (th weightedCountDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th weightedCountDefThm) At[Type0 TypePhantom](S Typed[Set[Type0]], w Typed[Fun[Type0, Nat]], n Typed[Nat]) Fact {
+func (th weightedCountDefThm) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], w ext.Typed[ext.Fun[Type0, Nat]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(S, w, n)
 }
 
@@ -74,7 +75,7 @@ func (th weightedCountFibreThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th weightedCountFibreThm) At[Type0 TypePhantom](T Typed[Set[Type0]], w Typed[Fun[Type0, Nat]], x Typed[Type0], m, i Typed[Nat]) Fact {
+func (th weightedCountFibreThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[Type0]], w ext.Typed[ext.Fun[Type0, Nat]], x ext.Typed[Type0], m, i ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(T, w, x, m, i)
 }
 
@@ -86,7 +87,7 @@ func (th weightedCountFibreThm) Read(instance any) weightedCountFibreReading {
 	return weightedCountFibreReading{fact: Read(th.entry, instance)}
 }
 
-func (th weightedCountFibreReading) At[Type0 TypePhantom](w Typed[Fun[Type0, Nat]], x Typed[Type0], m, i Typed[Nat]) Fact {
+func (th weightedCountFibreReading) At[Type0 TypePhantom](w ext.Typed[ext.Fun[Type0, Nat]], x ext.Typed[Type0], m, i ext.Typed[Nat]) Fact {
 	return th.fact.At(w, x, m, i)
 }
 
@@ -102,7 +103,7 @@ func (th weightedCountFoldThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th weightedCountFoldThm) At[Type0 TypePhantom](T Typed[Set[Type0]], w Typed[Fun[Type0, Nat]], m Typed[Nat]) Fact {
+func (th weightedCountFoldThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[Type0]], w ext.Typed[ext.Fun[Type0, Nat]], m ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(T, w, m)
 }
 
@@ -114,7 +115,7 @@ func (th weightedCountFoldThm) Read(instance any) weightedCountFoldReading {
 	return weightedCountFoldReading{fact: Read(th.entry, instance)}
 }
 
-func (th weightedCountFoldReading) At[Type0 TypePhantom](w Typed[Fun[Type0, Nat]], m Typed[Nat]) Fact {
+func (th weightedCountFoldReading) At[Type0 TypePhantom](w ext.Typed[ext.Fun[Type0, Nat]], m ext.Typed[Nat]) Fact {
 	return th.fact.At(w, m)
 }
 
@@ -130,7 +131,7 @@ func (th weightedCountInsertThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th weightedCountInsertThm) At[Type0 TypePhantom](T Typed[Set[Type0]], w Typed[Fun[Type0, Nat]], x Typed[Type0], m Typed[Nat]) Fact {
+func (th weightedCountInsertThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[Type0]], w ext.Typed[ext.Fun[Type0, Nat]], x ext.Typed[Type0], m ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(T, w, x, m)
 }
 
@@ -142,7 +143,7 @@ func (th weightedCountInsertThm) Read(instance any) weightedCountInsertReading {
 	return weightedCountInsertReading{fact: Read(th.entry, instance)}
 }
 
-func (th weightedCountInsertReading) At[Type0 TypePhantom](w Typed[Fun[Type0, Nat]], x Typed[Type0], m Typed[Nat]) Fact {
+func (th weightedCountInsertReading) At[Type0 TypePhantom](w ext.Typed[ext.Fun[Type0, Nat]], x ext.Typed[Type0], m ext.Typed[Nat]) Fact {
 	return th.fact.At(w, x, m)
 }
 
@@ -158,7 +159,7 @@ func (th weightedCountProductThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th weightedCountProductThm) At[Type0 TypePhantom](S Typed[Set[Type0]], w Typed[Fun[Type0, Nat]], n Typed[Nat]) Fact {
+func (th weightedCountProductThm) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], w ext.Typed[ext.Fun[Type0, Nat]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(S, w, n)
 }
 
@@ -174,7 +175,7 @@ func (th weightedCountRecurrenceThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th weightedCountRecurrenceThm) At[Type0 TypePhantom](S Typed[Set[Type0]], w Typed[Fun[Type0, Nat]], n Typed[Nat]) Fact {
+func (th weightedCountRecurrenceThm) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], w ext.Typed[ext.Fun[Type0, Nat]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(S, w, n)
 }
 
@@ -190,7 +191,7 @@ func (th weightedCountZeroThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th weightedCountZeroThm) At[Type0 TypePhantom](S Typed[Set[Type0]], w Typed[Fun[Type0, Nat]]) Fact {
+func (th weightedCountZeroThm) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], w ext.Typed[ext.Fun[Type0, Nat]]) Fact {
 	return th.Inst[Type0]().At(S, w)
 }
 
@@ -210,7 +211,7 @@ func (th weightedDegreeDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th weightedDegreeDefThm) At[Type0 TypePhantom](w, D Typed[Fun[Type0, Nat]]) Fact {
+func (th weightedDegreeDefThm) At[Type0 TypePhantom](w, D ext.Typed[ext.Fun[Type0, Nat]]) Fact {
 	return th.Inst[Type0]().At(w, D)
 }
 
@@ -226,7 +227,7 @@ func (th weightedDegreeOverThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th weightedDegreeOverThm) At[Type0 TypePhantom](w, D Typed[Fun[Type0, Nat]], T Typed[Set[Type0]]) Fact {
+func (th weightedDegreeOverThm) At[Type0 TypePhantom](w, D ext.Typed[ext.Fun[Type0, Nat]], T ext.Typed[ext.Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(w, D, T)
 }
 
@@ -242,7 +243,7 @@ func (th weightedDegreeSplitThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th weightedDegreeSplitThm) At[Type0 TypePhantom](w, D Typed[Fun[Type0, Nat]], x Typed[Type0]) Fact {
+func (th weightedDegreeSplitThm) At[Type0 TypePhantom](w, D ext.Typed[ext.Fun[Type0, Nat]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(w, D, x)
 }
 
@@ -258,7 +259,7 @@ func (th weightedDivisorsFiniteThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th weightedDivisorsFiniteThm) At[Type0 TypePhantom](S Typed[Set[Type0]], w Typed[Fun[Type0, Nat]], n Typed[Nat]) Fact {
+func (th weightedDivisorsFiniteThm) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], w ext.Typed[ext.Fun[Type0, Nat]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(S, w, n)
 }
 
@@ -278,7 +279,7 @@ func (th weightedEffectiveDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th weightedEffectiveDefThm) At[Type0 TypePhantom](S Typed[Set[Type0]], w, D Typed[Fun[Type0, Nat]]) Fact {
+func (th weightedEffectiveDefThm) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], w, D ext.Typed[ext.Fun[Type0, Nat]]) Fact {
 	return th.Inst[Type0]().At(S, w, D)
 }
 
@@ -294,7 +295,7 @@ func (th weightedEulerProductThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th weightedEulerProductThm) At[Type0 TypePhantom](S Typed[Set[Type0]], w Typed[Fun[Type0, Nat]], n Typed[Nat]) Fact {
+func (th weightedEulerProductThm) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], w ext.Typed[ext.Fun[Type0, Nat]], n ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(S, w, n)
 }
 
@@ -314,7 +315,7 @@ func (th weightedMultiplesDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th weightedMultiplesDefThm) At[Type0 TypePhantom](S Typed[Set[Type0]], w Typed[Fun[Type0, Nat]], m Typed[Nat]) Fact {
+func (th weightedMultiplesDefThm) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], w ext.Typed[ext.Fun[Type0, Nat]], m ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(S, w, m)
 }
 
@@ -330,7 +331,7 @@ func (th weightedMultiplicitySumThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th weightedMultiplicitySumThm) At[Type0 TypePhantom](S Typed[Set[Type0]], w Typed[Fun[Type0, Nat]], n Typed[Nat], x Typed[Type0]) Fact {
+func (th weightedMultiplicitySumThm) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], w ext.Typed[ext.Fun[Type0, Nat]], n ext.Typed[Nat], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(S, w, n, x)
 }
 
@@ -342,7 +343,7 @@ func (th weightedMultiplicitySumThm) Read(instance any) weightedMultiplicitySumR
 	return weightedMultiplicitySumReading{fact: Read(th.entry, instance)}
 }
 
-func (th weightedMultiplicitySumReading) At[Type0 TypePhantom](w Typed[Fun[Type0, Nat]], n Typed[Nat]) Fact {
+func (th weightedMultiplicitySumReading) At[Type0 TypePhantom](w ext.Typed[ext.Fun[Type0, Nat]], n ext.Typed[Nat]) Fact {
 	return th.fact.At(w, n)
 }
 
@@ -358,7 +359,7 @@ func (th weightedRaiseThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th weightedRaiseThm) At[Type0 TypePhantom](S Typed[Set[Type0]], w, D Typed[Fun[Type0, Nat]], x Typed[Type0], k Typed[Nat]) Fact {
+func (th weightedRaiseThm) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], w, D ext.Typed[ext.Fun[Type0, Nat]], x ext.Typed[Type0], k ext.Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(S, w, D, x, k)
 }
 
@@ -370,7 +371,7 @@ func (th weightedRaiseThm) Read(instance any) weightedRaiseReading {
 	return weightedRaiseReading{fact: Read(th.entry, instance)}
 }
 
-func (th weightedRaiseReading) At[Type0 TypePhantom](x *Member[Type0, on.Any], k Typed[Nat]) proof.PremiseGroup {
+func (th weightedRaiseReading) At[Type0 TypePhantom](x *proof.Member[Type0, on.Any], k ext.Typed[Nat]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x, k), x)
 }
 
@@ -386,7 +387,7 @@ func (th weightedSupportBoundThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th weightedSupportBoundThm) At[Type0 TypePhantom](S Typed[Set[Type0]], w, D Typed[Fun[Type0, Nat]], x Typed[Type0]) Fact {
+func (th weightedSupportBoundThm) At[Type0 TypePhantom](S ext.Typed[ext.Set[Type0]], w, D ext.Typed[ext.Fun[Type0, Nat]], x ext.Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(S, w, D, x)
 }
 
@@ -398,6 +399,6 @@ func (th weightedSupportBoundThm) Read(instance any) weightedSupportBoundReading
 	return weightedSupportBoundReading{fact: Read(th.entry, instance)}
 }
 
-func (th weightedSupportBoundReading) At[Type0 TypePhantom](x Typed[Type0]) Fact {
+func (th weightedSupportBoundReading) At[Type0 TypePhantom](x ext.Typed[Type0]) Fact {
 	return th.fact.At(x)
 }

@@ -7,12 +7,45 @@
 package cone_eigenvector
 
 import (
+	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
 )
+
+type commonComparabilityThm struct{ entry *registry.ProofEntry }
+
+func (th commonComparabilityThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th commonComparabilityThm) DepName() string { return th.entry.Name }
+
+func (th commonComparabilityThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th commonComparabilityThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th commonComparabilityThm) At[Type0 TypePhantom](z, k ext.Typed[ext.Fun[Type0, Real]], u ext.Typed[Type0], U ext.Typed[ext.Set[Type0]], τ ext.Typed[ext.Op[Type0]], C ext.Typed[ext.Set[ext.Fun[Type0, Real]]]) Fact {
+	return th.Inst[Type0]().At(z, k, u, U, τ, C)
+}
+
+type commutingComparisonConeThm struct{ entry *registry.ProofEntry }
+
+func (th commutingComparisonConeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th commutingComparisonConeThm) DepName() string { return th.entry.Name }
+
+func (th commutingComparisonConeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th commutingComparisonConeThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th commutingComparisonConeThm) At[Type0 TypePhantom](z ext.Typed[ext.Fun[Type0, Real]], U ext.Typed[ext.Set[Type0]], τ ext.Typed[ext.Op[Type0]], v, w ext.Typed[ext.Fun[Type0, Type0]], b, c ext.Typed[Real]) Fact {
+	return th.Inst[Type0]().At(z, U, τ, v, w, b, c)
+}
 
 type commutingConeEigenvectorThm struct{ entry *registry.ProofEntry }
 
@@ -26,7 +59,7 @@ func (th commutingConeEigenvectorThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th commutingConeEigenvectorThm) At[Type0 TypePhantom](M Typed[Set[Type0]], op Typed[Op[Type0]], u, x Typed[Type0], C Typed[Set[Fun[Type0, Real]]], p Typed[Fun[Type0, Real]]) Fact {
+func (th commutingConeEigenvectorThm) At[Type0 TypePhantom](M ext.Typed[ext.Set[Type0]], op ext.Typed[ext.Op[Type0]], u, x ext.Typed[Type0], C ext.Typed[ext.Set[ext.Fun[Type0, Real]]], p ext.Typed[ext.Fun[Type0, Real]]) Fact {
 	return th.Inst[Type0]().At(M, op, u, x, C, p)
 }
 
@@ -41,6 +74,284 @@ func (th commutingConeEigenvectorThm) Read[S interface {
 	return commutingConeEigenvectorReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th commutingConeEigenvectorReading[Car0]) At[Type0 TypePhantom](x *Member[Type0, Car0], C Typed[Set[Fun[Type0, Real]]], p Typed[Fun[Type0, Real]]) proof.PremiseGroup {
+func (th commutingConeEigenvectorReading[Car0]) At[Type0 TypePhantom](x *proof.Member[Type0, Car0], C ext.Typed[ext.Set[ext.Fun[Type0, Real]]], p ext.Typed[ext.Fun[Type0, Real]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x, C, p), x)
+}
+
+type comparableMultiplicativeThm struct{ entry *registry.ProofEntry }
+
+func (th comparableMultiplicativeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th comparableMultiplicativeThm) DepName() string { return th.entry.Name }
+
+func (th comparableMultiplicativeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th comparableMultiplicativeThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th comparableMultiplicativeThm) At[Type0 TypePhantom](M ext.Typed[ext.Set[Type0]], op ext.Typed[ext.Op[Type0]], u ext.Typed[Type0], q ext.Typed[ext.Fun[Type0, Real]], c, d ext.Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(M, op, u, q, c, d)
+}
+
+type comparableMultiplicativeReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th comparableMultiplicativeReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th comparableMultiplicativeThm) Read[S interface {
+	proof.StructurePhantom
+	comm_monoid.CommMonoidStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) comparableMultiplicativeReading[Car0] {
+	return comparableMultiplicativeReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th comparableMultiplicativeReading[Car0]) At[Type0 TypePhantom](q ext.Typed[ext.Fun[Type0, Real]], c, d *proof.Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(q, c, d), c, d)
+}
+
+type coneRecurrenceThm struct{ entry *registry.ProofEntry }
+
+func (th coneRecurrenceThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th coneRecurrenceThm) DepName() string { return th.entry.Name }
+
+func (th coneRecurrenceThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th coneRecurrenceThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th coneRecurrenceThm) At[Type0 TypePhantom](C ext.Typed[ext.Set[ext.Fun[Type0, Real]]], p ext.Typed[ext.Fun[Type0, Real]], τ ext.Typed[ext.Fun[Type0, Type0]], b ext.Typed[Real]) Fact {
+	return th.Inst[Type0]().At(C, p, τ, b)
+}
+
+type coneRecurrenceReading struct{ fact Fact }
+
+func (th coneRecurrenceReading) AsFact() Fact { return th.fact }
+
+func (th coneRecurrenceThm) Read(instance any) coneRecurrenceReading {
+	return coneRecurrenceReading{fact: Read(th.entry, instance)}
+}
+
+func (th coneRecurrenceReading) At[Type0 TypePhantom](τ ext.Typed[ext.Fun[Type0, Type0]], b ext.Typed[Real]) Fact {
+	return th.fact.At(τ, b)
+}
+
+type invariantConeIntersectionThm struct{ entry *registry.ProofEntry }
+
+func (th invariantConeIntersectionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th invariantConeIntersectionThm) DepName() string { return th.entry.Name }
+
+func (th invariantConeIntersectionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th invariantConeIntersectionThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th invariantConeIntersectionThm) At[Type0 TypePhantom](z ext.Typed[ext.Fun[Type0, Real]], U ext.Typed[ext.Set[Type0]], τ ext.Typed[ext.Op[Type0]], F ext.Typed[ext.Set[ext.Set[ext.Fun[Type0, Real]]]]) Fact {
+	return th.Inst[Type0]().At(z, U, τ, F)
+}
+
+type invariantConePairIntersectionThm struct{ entry *registry.ProofEntry }
+
+func (th invariantConePairIntersectionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th invariantConePairIntersectionThm) DepName() string { return th.entry.Name }
+
+func (th invariantConePairIntersectionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th invariantConePairIntersectionThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th invariantConePairIntersectionThm) At[Type0 TypePhantom](z ext.Typed[ext.Fun[Type0, Real]], U ext.Typed[ext.Set[Type0]], τ ext.Typed[ext.Op[Type0]], D, E ext.Typed[ext.Set[ext.Fun[Type0, Real]]]) Fact {
+	return th.Inst[Type0]().At(z, U, τ, D, E)
+}
+
+type monoidTranslationsThm struct{ entry *registry.ProofEntry }
+
+func (th monoidTranslationsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th monoidTranslationsThm) DepName() string { return th.entry.Name }
+
+func (th monoidTranslationsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th monoidTranslationsThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th monoidTranslationsThm) At[Type0 TypePhantom](M ext.Typed[ext.Set[Type0]], op ext.Typed[ext.Op[Type0]], u, x ext.Typed[Type0], C ext.Typed[ext.Set[ext.Fun[Type0, Real]]]) Fact {
+	return th.Inst[Type0]().At(M, op, u, x, C)
+}
+
+type monoidTranslationsReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th monoidTranslationsReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th monoidTranslationsThm) Read[S interface {
+	proof.StructurePhantom
+	comm_monoid.CommMonoidStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) monoidTranslationsReading[Car0] {
+	return monoidTranslationsReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th monoidTranslationsReading[Car0]) At[Type0 TypePhantom](x *proof.Member[Type0, Car0], C ext.Typed[ext.Set[ext.Fun[Type0, Real]]]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(x, C), x)
+}
+
+type orbitLowerComparisonThm struct{ entry *registry.ProofEntry }
+
+func (th orbitLowerComparisonThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th orbitLowerComparisonThm) DepName() string { return th.entry.Name }
+
+func (th orbitLowerComparisonThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th orbitLowerComparisonThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th orbitLowerComparisonThm) At[Type0 TypePhantom](z, k, p ext.Typed[ext.Fun[Type0, Real]], u ext.Typed[Type0], C ext.Typed[ext.Set[ext.Fun[Type0, Real]]], τ ext.Typed[ext.Fun[Type0, Type0]], b ext.Typed[Real], w ext.Typed[ext.Fun[Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(z, k, p, u, C, τ, b, w)
+}
+
+type orbitLowerComparisonReading struct{ fact Fact }
+
+func (th orbitLowerComparisonReading) AsFact() Fact { return th.fact }
+
+func (th orbitLowerComparisonThm) Read(instance any) orbitLowerComparisonReading {
+	return orbitLowerComparisonReading{fact: Read(th.entry, instance)}
+}
+
+func (th orbitLowerComparisonReading) At[Type0 TypePhantom](z, k ext.Typed[ext.Fun[Type0, Real]], u ext.Typed[Type0], τ ext.Typed[ext.Fun[Type0, Type0]], b ext.Typed[Real], w ext.Typed[ext.Fun[Nat, Type0]]) Fact {
+	return th.fact.At(z, k, u, τ, b, w)
+}
+
+type partialSumComparisonsThm struct{ entry *registry.ProofEntry }
+
+func (th partialSumComparisonsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th partialSumComparisonsThm) DepName() string { return th.entry.Name }
+
+func (th partialSumComparisonsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th partialSumComparisonsThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th partialSumComparisonsThm) At[Type0 TypePhantom](z, k, p ext.Typed[ext.Fun[Type0, Real]], u ext.Typed[Type0], C ext.Typed[ext.Set[ext.Fun[Type0, Real]]], τ ext.Typed[ext.Fun[Type0, Type0]], b ext.Typed[Real], S ext.Typed[ext.Fun2[Nat, Type0, Real]]) Fact {
+	return th.Inst[Type0]().At(z, k, p, u, C, τ, b, S)
+}
+
+type partialSumComparisonsReading struct{ fact Fact }
+
+func (th partialSumComparisonsReading) AsFact() Fact { return th.fact }
+
+func (th partialSumComparisonsThm) Read(instance any) partialSumComparisonsReading {
+	return partialSumComparisonsReading{fact: Read(th.entry, instance)}
+}
+
+func (th partialSumComparisonsReading) At[Type0 TypePhantom](z, k ext.Typed[ext.Fun[Type0, Real]], u ext.Typed[Type0], τ ext.Typed[ext.Fun[Type0, Type0]], b ext.Typed[Real], S ext.Typed[ext.Fun2[Nat, Type0, Real]]) Fact {
+	return th.fact.At(z, k, u, τ, b, S)
+}
+
+type refineByComparisonThm struct{ entry *registry.ProofEntry }
+
+func (th refineByComparisonThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th refineByComparisonThm) DepName() string { return th.entry.Name }
+
+func (th refineByComparisonThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th refineByComparisonThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th refineByComparisonThm) At[Type0 TypePhantom](z, k ext.Typed[ext.Fun[Type0, Real]], u ext.Typed[Type0], U ext.Typed[ext.Set[Type0]], τ ext.Typed[ext.Op[Type0]], s ext.Typed[Type0], b ext.Typed[Real], D ext.Typed[ext.Set[ext.Fun[Type0, Real]]]) Fact {
+	return th.Inst[Type0]().At(z, k, u, U, τ, s, b, D)
+}
+
+type refineByComparisonReading struct{ fact Fact }
+
+func (th refineByComparisonReading) AsFact() Fact { return th.fact }
+
+func (th refineByComparisonThm) Read(instance any) refineByComparisonReading {
+	return refineByComparisonReading{fact: Read(th.entry, instance)}
+}
+
+func (th refineByComparisonReading) At[Type0 TypePhantom](z, k ext.Typed[ext.Fun[Type0, Real]], u ext.Typed[Type0], τ ext.Typed[ext.Op[Type0]], b ext.Typed[Real], D ext.Typed[ext.Set[ext.Fun[Type0, Real]]]) Fact {
+	return th.fact.At(z, k, u, τ, b, D)
+}
+
+type retainOrbitBoundsThm struct{ entry *registry.ProofEntry }
+
+func (th retainOrbitBoundsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th retainOrbitBoundsThm) DepName() string { return th.entry.Name }
+
+func (th retainOrbitBoundsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th retainOrbitBoundsThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th retainOrbitBoundsThm) At[Type0 TypePhantom](z, k, p ext.Typed[ext.Fun[Type0, Real]], u, x ext.Typed[Type0], U ext.Typed[ext.Set[Type0]], τ ext.Typed[ext.Op[Type0]], C ext.Typed[ext.Set[ext.Fun[Type0, Real]]], w ext.Typed[ext.Fun[Nat, Type0]], R ext.Typed[ext.Set[Real]]) Fact {
+	return th.Inst[Type0]().At(z, k, p, u, x, U, τ, C, w, R)
+}
+
+type retainOrbitBoundsReading struct{ fact Fact }
+
+func (th retainOrbitBoundsReading) AsFact() Fact { return th.fact }
+
+func (th retainOrbitBoundsThm) Read(instance any) retainOrbitBoundsReading {
+	return retainOrbitBoundsReading{fact: Read(th.entry, instance)}
+}
+
+func (th retainOrbitBoundsReading) At[Type0 TypePhantom](z, k ext.Typed[ext.Fun[Type0, Real]], u, x ext.Typed[Type0], U ext.Typed[ext.Set[Type0]], τ ext.Typed[ext.Op[Type0]], w ext.Typed[ext.Fun[Nat, Type0]], R ext.Typed[ext.Set[Real]]) Fact {
+	return th.fact.At(z, k, u, x, U, τ, w, R)
+}
+
+type translationComparableThm struct{ entry *registry.ProofEntry }
+
+func (th translationComparableThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th translationComparableThm) DepName() string { return th.entry.Name }
+
+func (th translationComparableThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th translationComparableThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th translationComparableThm) At[Type0 TypePhantom](z, k, p ext.Typed[ext.Fun[Type0, Real]], u ext.Typed[Type0], C ext.Typed[ext.Set[ext.Fun[Type0, Real]]], τ ext.Typed[ext.Fun[Type0, Type0]], b ext.Typed[Real]) Fact {
+	return th.Inst[Type0]().At(z, k, p, u, C, τ, b)
+}
+
+type translationComparableReading struct{ fact Fact }
+
+func (th translationComparableReading) AsFact() Fact { return th.fact }
+
+func (th translationComparableThm) Read(instance any) translationComparableReading {
+	return translationComparableReading{fact: Read(th.entry, instance)}
+}
+
+func (th translationComparableReading) At[Type0 TypePhantom](z, k ext.Typed[ext.Fun[Type0, Real]], u ext.Typed[Type0], τ ext.Typed[ext.Fun[Type0, Type0]], b ext.Typed[Real]) Fact {
+	return th.fact.At(z, k, u, τ, b)
+}
+
+type unitSliceCompactThm struct{ entry *registry.ProofEntry }
+
+func (th unitSliceCompactThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th unitSliceCompactThm) DepName() string { return th.entry.Name }
+
+func (th unitSliceCompactThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th unitSliceCompactThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th unitSliceCompactThm) At[Type0 TypePhantom](z, k ext.Typed[ext.Fun[Type0, Real]], u ext.Typed[Type0], C ext.Typed[ext.Set[ext.Fun[Type0, Real]]]) Fact {
+	return th.Inst[Type0]().At(z, k, u, C)
 }

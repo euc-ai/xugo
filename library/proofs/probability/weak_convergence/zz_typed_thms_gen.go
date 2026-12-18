@@ -8,6 +8,7 @@ package weak_convergence
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/real/extended_nonneg_real"
 	"github.com/euc-ai/xugo/library/registry"
@@ -32,7 +33,7 @@ func (th weakConvergenceDistributionFunctionThm) DepName() string { return th.en
 
 func (th weakConvergenceDistributionFunctionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th weakConvergenceDistributionFunctionThm) At(ν Typed[Fun2[Nat, Set[Real], ExtendedNonnegReal]], ρ Typed[Fun[Set[Real], ExtendedNonnegReal]], t Typed[Real]) Fact {
+func (th weakConvergenceDistributionFunctionThm) At(ν ext.Typed[ext.Fun2[Nat, ext.Set[Real], ExtendedNonnegReal]], ρ ext.Typed[ext.Fun[ext.Set[Real], ExtendedNonnegReal]], t ext.Typed[Real]) Fact {
 	return At(th.entry, ν, ρ, t)
 }
 
@@ -44,7 +45,7 @@ func (th weakConvergenceSmoothTestsThm) DepName() string { return th.entry.Name 
 
 func (th weakConvergenceSmoothTestsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th weakConvergenceSmoothTestsThm) At(ν Typed[Fun2[Nat, Set[Real], ExtendedNonnegReal]], ρ Typed[Fun[Set[Real], ExtendedNonnegReal]]) Fact {
+func (th weakConvergenceSmoothTestsThm) At(ν ext.Typed[ext.Fun2[Nat, ext.Set[Real], ExtendedNonnegReal]], ρ ext.Typed[ext.Fun[ext.Set[Real], ExtendedNonnegReal]]) Fact {
 	return At(th.entry, ν, ρ)
 }
 
@@ -64,6 +65,6 @@ func (th weaklyConvergesDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th weaklyConvergesDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], ν Typed[Fun2[Nat, Set[Type0], ExtendedNonnegReal]], ρ Typed[Fun[Set[Type0], ExtendedNonnegReal]]) Fact {
+func (th weaklyConvergesDefThm) At[Type0 TypePhantom](T ext.Typed[ext.Set[ext.Set[Type0]]], ν ext.Typed[ext.Fun2[Nat, ext.Set[Type0], ExtendedNonnegReal]], ρ ext.Typed[ext.Fun[ext.Set[Type0], ExtendedNonnegReal]]) Fact {
 	return th.Inst[Type0]().At(T, ν, ρ)
 }
